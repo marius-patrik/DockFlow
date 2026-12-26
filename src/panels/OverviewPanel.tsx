@@ -1,6 +1,7 @@
 import { Dialog } from '@base-ui/react/dialog';
 import { RocketIcon, SparklesIcon } from 'lucide-animated';
 import { Database, LayoutDashboard, Workflow } from 'lucide-react';
+import { motion } from 'motion/react';
 import { useTranslation } from 'react-i18next';
 import { siBun, siGithub, siPostgresql, siReact, siTauri, siTypescript } from 'simple-icons';
 import { Button } from '@/components/ui/button';
@@ -26,6 +27,12 @@ const stack = [
   'shadcn/ui',
   'Base UI',
   'Biome',
+  'tRPC',
+  'TanStack Query',
+  'xterm.js',
+  'Monaco',
+  'Motion',
+  'Dagre',
 ];
 
 const brandIcons = [siReact, siTypescript, siBun, siTauri, siPostgresql, siGithub];
@@ -36,7 +43,12 @@ export function OverviewPanel() {
 
   return (
     <div className="h-full overflow-auto bg-background p-4 text-foreground">
-      <div className="mx-auto grid max-w-3xl gap-4">
+      <motion.div
+        initial={{ opacity: 0, y: 12 }}
+        animate={{ opacity: 1, y: 0 }}
+        transition={{ duration: 0.4 }}
+        className="mx-auto grid max-w-3xl gap-4"
+      >
         <Card>
           <CardHeader>
             <CardTitle className="flex items-center gap-2">
@@ -47,12 +59,13 @@ export function OverviewPanel() {
           <CardContent className="grid gap-4">
             <div className="flex flex-wrap gap-1.5">
               {stack.map((item) => (
-                <span
+                <motion.span
                   key={item}
+                  whileHover={{ scale: 1.08 }}
                   className="rounded-full border border-border bg-secondary px-2.5 py-1 text-xs text-secondary-foreground"
                 >
                   {item}
-                </span>
+                </motion.span>
               ))}
             </div>
             <div className="flex items-center gap-3 text-muted-foreground">
@@ -122,7 +135,7 @@ export function OverviewPanel() {
             </CardContent>
           </Card>
         </div>
-      </div>
+      </motion.div>
     </div>
   );
 }

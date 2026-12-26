@@ -1,62 +1,80 @@
-import { desc } from 'drizzle-orm';
-import { checkDatabase, getDb } from '../db';
-import { notes } from '../db/schema';
+import { fetchRequestHandler } from '@trpc/server/adapters/fetch';
+import { checkDatabase } from '../db';
+import { appRouter } from './trpc';
 
 const port = Number(process.env.API_PORT ?? 3001);
 
-function json(data: unknown, status = 200): Response {
-  return Response.json(data, {
-    status,
-    headers: { 'access-control-allow-origin': '*' },
-  });
+interface TerminalSession {
+  terminal?: InstanceType<typeof Bun.Terminal>;
+  proc?: ReturnType<typeof Bun.spawn>;
 }
 
-const server = Bun.serve({
+const server = Bun.serve<TerminalSession>({
   hostname: '127.0.0.1',
   port,
-  async fetch(request) {
+  async fetch(request, bunServer) {
     const url = new URL(request.url);
 
-    if (request.method === 'OPTIONS') {
-      return new Response(null, {
-        headers: {
-          'access-control-allow-origin': '*',
-          'access-control-allow-methods': 'GET, POST, OPTIONS',
-          'access-control-allow-headers': 'content-type',
-        },
-      });
+    if (url.pathname === '/api/terminal') {
+      const upgraded = bunServer.upgrade(request, { data: {} });
+      return upgraded ? undefined : new Response('WebSocket upgrade failed', { status: 400 });
     }
 
     if (url.pathname === '/api/health') {
-      return json({ ok: true, database: await checkDatabase() });
+      return Response.json(
+        { ok: true, database: await checkDatabase() },
+        { headers: { 'access-control-allow-origin': '*' } },
+      );
     }
 
-    if (url.pathname === '/api/notes' && request.method === 'GET') {
-      const db = getDb();
-      if (!db) return json([]);
+    if (url.pathname.startsWith('/api/trpc')) {
+      return fetchRequestHandler({
+        endpoint: '/api/trpc',
+        req: request,
+        router: appRouter,
+        createContext: () => ({}),
+      });
+    }
+
+    return Response.json({ error: 'not found' }, { status: 404 });
+  },
+  websocket: {
+    open(ws) {
+      const terminal = new Bun.Terminal({
+        cols: 100,
+        rows: 30,
+        name: 'xterm-256color',
+        data(_term, data) {
+          ws.send(data);
+        },
+      });
+      const proc = Bun.spawn([process.env.SHELL ?? 'bash', '-i'], {
+        cwd: process.cwd(),
+        env: { ...process.env, TERM: 'xterm-256color' },
+        terminal,
+      });
+      ws.data.terminal = terminal;
+      ws.data.proc = proc;
+    },
+    message(ws, message) {
+      const terminal = ws.data.terminal;
+      if (!terminal) return;
+      const text = typeof message === 'string' ? message : new TextDecoder().decode(message);
       try {
-        return json(await db.select().from(notes).orderBy(desc(notes.createdAt)).limit(50));
+        const parsed = JSON.parse(text) as
+          | { type: 'input'; data: string }
+          | { type: 'resize'; cols: number; rows: number };
+        if (parsed.type === 'input') terminal.write(parsed.data);
+        else if (parsed.type === 'resize') terminal.resize(parsed.cols, parsed.rows);
       } catch {
-        return json({ error: 'database unreachable or table missing — run bun run db:push' }, 503);
+        terminal.write(text);
       }
-    }
-
-    if (url.pathname === '/api/notes' && request.method === 'POST') {
-      const db = getDb();
-      if (!db) return json({ error: 'DATABASE_URL is not configured' }, 503);
-      const payload = (await request.json().catch(() => null)) as { body?: unknown } | null;
-      const body = typeof payload?.body === 'string' ? payload.body.trim() : '';
-      if (!body) return json({ error: 'body is required' }, 400);
-      try {
-        const [note] = await db.insert(notes).values({ body }).returning();
-        return json(note, 201);
-      } catch {
-        return json({ error: 'database unreachable or table missing — run bun run db:push' }, 503);
-      }
-    }
-
-    return json({ error: 'not found' }, 404);
+    },
+    close(ws) {
+      ws.data.proc?.kill();
+      ws.data.terminal?.close();
+    },
   },
 });
 
-console.log(`Dockflow API listening on http://127.0.0.1:${server.port}`);
+console.log(`Dockflow API (tRPC + terminal WS) listening on http://127.0.0.1:${server.port}`);

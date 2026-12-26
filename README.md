@@ -6,40 +6,45 @@ A starter workbench app scaffolded by Percy (Muse) for Patrik.
 
 - **Client:** Rsbuild + React 19 + TypeScript, packaged with Tauri 2
 - **Package manager / API runtime:** Bun
+- **API:** tRPC (`@trpc/server` fetch adapter on Bun) + TanStack Query client
 - **Layout:** Dockview (`dockview-react`)
-- **Graph:** React Flow (`@xyflow/react`)
+- **Graph:** React Flow (`@xyflow/react`) with Dagre auto-layout
+- **Editor / terminal:** Monaco (`@monaco-editor/react`), xterm.js with a
+  Bun PTY shell over WebSocket
+- **Animation:** Motion (`motion/react`)
 - **i18n:** i18next + react-i18next (EN / CS / SK)
 - **State:** Zustand
 - **Database:** PostgreSQL + Drizzle ORM / drizzle-kit
 - **Icons:** Lucide, Lucide Animated, Simple Icons
 - **Lists:** TanStack Virtual (`@tanstack/react-virtual`)
-- **Styling / UI:** Tailwind CSS 4, shadcn/ui-style components (`components.json`,
-  `src/components/ui`) built on Base UI (`@base-ui/react`)
-- **Lint / format:** Biome
+- **Styling / UI:** Tailwind CSS 4, shadcn/ui (Base UI, Nova style — every
+  component added via the shadcn CLI into `src/components/ui`, showcased in
+  the Components panel)
+- **Lint / format:** Biome (generated shadcn components are lint-exempt via
+  an override in `biome.json`)
 
-The demo UI is a Dockview layout with four panels: an overview (stack,
-Zustand counter, Base UI dialog, brand + animated icons), a React Flow
-diagram of the architecture, a 10,000-row virtualised list, and a data
-panel talking to the Bun API.
+The demo UI is a Dockview layout: overview, a gallery importing every
+shadcn component, a React Flow architecture diagram with Dagre layout
+buttons, a Monaco editor, a 10,000-row virtualised list, a tRPC/Postgres
+notes panel, and a live xterm.js terminal into the host shell.
 
-## Run the client (hot reload)
+## Run everything
 
 ```sh
 bun install
-bun run dev        # Rsbuild dev server on http://127.0.0.1:5173 with HMR
-```
-
-## Run the API + database
-
-```sh
 cp .env.example .env
-docker compose up -d     # PostgreSQL on 127.0.0.1:5432
-bun run db:push          # create tables from src/db/schema.ts via Drizzle
-bun run server           # Bun API on http://127.0.0.1:3001
+bun run db:embedded   # real PostgreSQL from node_modules, no Docker needed
+bun run db:push       # create tables from src/db/schema.ts via Drizzle
+bun run server        # Bun API: tRPC at /api/trpc, terminal WS at /api/terminal
+bun run dev           # Rsbuild dev server on http://127.0.0.1:5173 with HMR
 ```
 
-The Rsbuild dev server proxies `/api/*` to the Bun API. Without
-`DATABASE_URL`, the API still runs and reports `database: "not-configured"`.
+The Rsbuild dev server proxies `/api/*` (including WebSockets) to the Bun
+API on port 3001.
+
+Database alternatives: `docker compose up -d` runs PostgreSQL 17 in Docker
+instead of the embedded cluster. Data for the embedded cluster persists in
+`./.postgres-data` (gitignored).
 
 Useful database commands: `bun run db:generate`, `bun run db:migrate`,
 `bun run db:studio`.

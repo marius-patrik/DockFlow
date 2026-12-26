@@ -38,5 +38,13 @@
     "parser": {
       "tailwindDirectives": true
     }
-  }
+  },
+  "overrides": [
+    {
+      "includes": ["src/components/ui/**", "src/lib/highlighter.tsx"],
+      "linter": {
+        "enabled": false
+      }
+    }
+  ]
 }
