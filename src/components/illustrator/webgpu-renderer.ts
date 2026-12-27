@@ -735,7 +735,7 @@ export class IllustratorRenderer {
               if (sp.closed) ctx.closePath();
               ctx.strokeStyle = paint;
               ctx.lineWidth = style.weight;
-              ctx.lineCap = style.cap;
+              ctx.lineCap = style.cap === 'projecting' ? 'square' : style.cap;
               ctx.lineJoin = style.join;
               ctx.miterLimit = style.miterLimit;
               ctx.setLineDash(style.dash);

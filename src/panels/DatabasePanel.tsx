@@ -281,13 +281,15 @@ export function DatabasePanel() {
   const showInternalTables = useSetting<boolean>('database.showInternalTables');
   const tables = useQuery({
     ...trpc.db.tables.queryOptions({ connectionId, schema }),
-    // Refetch when the reveal setting flips (server enforces it).
-    queryKey: [
-      ...trpc.db.tables.queryOptions({ connectionId, schema }).queryKey,
-      showInternalTables === true,
-    ],
     enabled: Boolean(session) && (schemas.data?.schemas.includes(schema) ?? false),
   });
+  // Refetch when the reveal setting flips (server enforces it).
+  const previousShowInternalTables = useRef(showInternalTables);
+  useEffect(() => {
+    if (previousShowInternalTables.current === showInternalTables) return;
+    previousShowInternalTables.current = showInternalTables;
+    void invalidate();
+  }, [showInternalTables, invalidate]);
 
   const switchConnection = (id: number | null) => {
     setConnectionId(id);

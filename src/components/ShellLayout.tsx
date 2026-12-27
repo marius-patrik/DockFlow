@@ -652,9 +652,7 @@ function RegionVisibility() {
   };
   return (
     <div className="grid gap-1.5">
-      <p className="text-xs font-medium tracking-wide text-muted-foreground uppercase">
-        Bars
-      </p>
+      <p className="text-xs font-medium tracking-wide text-muted-foreground uppercase">Bars</p>
       {SHELL_REGIONS.filter(({ id }) => id !== 'sidebar').map(({ id, label }) => (
         <label key={id} className="flex items-center gap-2 text-xs">
           <input

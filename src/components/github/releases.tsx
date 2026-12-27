@@ -35,7 +35,7 @@ interface ReleaseShape {
   body: string;
   draft: boolean;
   prerelease: boolean;
-  target: string;
+  target?: string;
   author: { login: string; avatarUrl: string } | null;
   createdAt: string;
   publishedAt: string | null;

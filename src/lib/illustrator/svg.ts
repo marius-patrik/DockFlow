@@ -300,7 +300,7 @@ export function parsePathData(d: string): Subpath[] {
       }
       case 'Q':
       case 'T': {
-        const q =
+        const q: Vec =
           cmd.toUpperCase() === 'Q'
             ? point(relative)
             : prevControl

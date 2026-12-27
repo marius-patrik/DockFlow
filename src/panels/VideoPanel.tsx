@@ -162,7 +162,7 @@ export function VideoPanel() {
       setSubtitleIndex(null);
       const source = result.manifestUrl ?? result.streamUrl;
       if (source) await loadSource(source, Boolean(result.manifestUrl));
-      toast.success(`${result.title} — ${result.pipeline}`);
+      toast.add({ title: `${result.title} — ${result.pipeline}` });
     } catch (cause) {
       setError(cause instanceof Error ? cause.message : String(cause));
     }

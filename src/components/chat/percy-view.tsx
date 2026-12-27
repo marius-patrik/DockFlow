@@ -177,7 +177,7 @@ export function PercyView({ conversation, available, onPersisted }: PercyViewPro
             ],
           },
         ]);
-        if (result.bridgeId) {
+        if ('bridgeId' in result && result.bridgeId) {
           setPoll({
             kind: 'polling',
             id: result.bridgeId,

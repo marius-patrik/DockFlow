@@ -138,7 +138,7 @@ function useLayoutSync() {
         if (!isCurrentAccount(epoch)) return;
         reportSyncStart();
         const result = await client.layouts.save.mutate({
-          data: blob,
+          data: { ...blob },
           baseUpdatedAt: layoutBaseRef.current,
         });
         reportSyncSuccess();
@@ -436,6 +436,7 @@ function DockflowShell() {
   // Warm panel chunks on idle so first panel opens are instant;
   // general.prefetchStrategy picks pinned (default) / recents / all / off.
   const prefetchStrategy = useSetting<string>('general.prefetchStrategy');
+  // biome-ignore lint/correctness/useExhaustiveDependencies: once per launch, launch strategy value
   useEffect(() => {
     const state = useAppStore.getState();
     const layoutText = state.layoutBlob ? JSON.stringify(state.layoutBlob) : '';
@@ -445,8 +446,6 @@ function DockflowShell() {
         ? prefetchStrategy
         : 'pinned';
     prefetchPanelsOnIdle(strategy, state.pinnedPanels, recents);
-    // Once per launch: the strategy read here is the launch value.
-    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
   // Sidebar collapsed setting applies live.
@@ -465,6 +464,7 @@ function DockflowShell() {
   }, [secondaryLocationSetting]);
 
   // Secondary areas disabled (setting/profile) hide immediately.
+  // biome-ignore lint/correctness/useExhaustiveDependencies: settings are the trigger; the helper re-reads them
   useEffect(() => {
     applySecondaryEnabledSettings();
   }, [secondaryPanelEnabled, secondarySidebarEnabled]);

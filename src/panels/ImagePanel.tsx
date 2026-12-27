@@ -1,6 +1,8 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import {
+  Blend,
   Brush,
+  Circle,
   Eraser,
   Eye,
   EyeOff,
@@ -10,9 +12,7 @@ import {
   Pipette,
   Plus,
   RectangleHorizontal,
-  Circle,
   Trash2,
-  Blend,
 } from 'lucide-react';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { ColorPicker } from '@/components/ColorPicker';
@@ -359,78 +359,80 @@ export function ImagePanel() {
       }),
     [create, newDocForm, color],
   );
-  useToolbarContributions('image', [
-    { id: 'image.new', label: 'New image', onSelect: newDoc },
-    { id: 'image.open', label: 'Open PSD/image…', onSelect: () => fileRef.current?.click() },
-    {
-      id: 'image.savePsd',
-      label: 'Save PSD',
-      disabled: !docId,
-      onSelect: () => docId && savePsd.mutate({ id: docId }),
-    },
-    {
-      id: 'image.exportPng',
-      label: 'Export PNG',
-      disabled: !docId,
-      onSelect: () => docId && exportPng.mutate({ id: docId }),
-    },
-    {
-      id: 'edit.undo',
-      label: 'Undo',
-      shortcut: 'mod+z',
-      disabled: !docId,
-      onSelect: () => docId && undo.mutate({ id: docId }),
-    },
-    {
-      id: 'edit.redo',
-      label: 'Redo',
-      shortcut: 'mod+shift+z',
-      disabled: !docId,
-      onSelect: () => docId && redo.mutate({ id: docId }),
-    },
-    {
-      id: 'image.selectAll',
-      label: 'Select all',
-      disabled: !doc,
-      onSelect: () =>
-        docId &&
-        doc &&
-        setSelection.mutate({
-          id: docId,
-          selection: { kind: 'rect', x: 0, y: 0, width: doc.width, height: doc.height },
-        }),
-    },
-    {
-      id: 'image.deselect',
-      label: 'Deselect',
-      disabled: !docId,
-      onSelect: () => docId && setSelection.mutate({ id: docId, selection: null }),
-    },
-    {
-      id: 'image.invertSelection',
-      label: 'Invert selection',
-      disabled: !docId,
-      onSelect: () => docId && invertSelection.mutate({ id: docId }),
-    },
-    {
-      id: 'image.flatten',
-      label: 'Flatten image',
-      disabled: !docId,
-      onSelect: () => docId && flatten.mutate({ id: docId }),
-    },
-    {
-      id: 'image.trim',
-      label: 'Trim transparent',
-      disabled: !docId,
-      onSelect: () => docId && trim.mutate({ id: docId }),
-    },
-    {
-      id: 'image.addLayer',
-      label: 'New layer',
-      disabled: !docId,
-      onSelect: () => docId && addLayer.mutate({ id: docId }),
-    },
-  ]);
+  useToolbarContributions('image', {
+    actions: [
+      { id: 'image.new', label: 'New image', onSelect: newDoc },
+      { id: 'image.open', label: 'Open PSD/image…', onSelect: () => fileRef.current?.click() },
+      {
+        id: 'image.savePsd',
+        label: 'Save PSD',
+        disabled: !docId,
+        onSelect: () => docId && savePsd.mutate({ id: docId }),
+      },
+      {
+        id: 'image.exportPng',
+        label: 'Export PNG',
+        disabled: !docId,
+        onSelect: () => docId && exportPng.mutate({ id: docId }),
+      },
+      {
+        id: 'edit.undo',
+        label: 'Undo',
+        shortcut: 'mod+z',
+        disabled: !docId,
+        onSelect: () => docId && undo.mutate({ id: docId }),
+      },
+      {
+        id: 'edit.redo',
+        label: 'Redo',
+        shortcut: 'mod+shift+z',
+        disabled: !docId,
+        onSelect: () => docId && redo.mutate({ id: docId }),
+      },
+      {
+        id: 'image.selectAll',
+        label: 'Select all',
+        disabled: !doc,
+        onSelect: () =>
+          docId &&
+          doc &&
+          setSelection.mutate({
+            id: docId,
+            selection: { kind: 'rect', x: 0, y: 0, width: doc.width, height: doc.height },
+          }),
+      },
+      {
+        id: 'image.deselect',
+        label: 'Deselect',
+        disabled: !docId,
+        onSelect: () => docId && setSelection.mutate({ id: docId, selection: null }),
+      },
+      {
+        id: 'image.invertSelection',
+        label: 'Invert selection',
+        disabled: !docId,
+        onSelect: () => docId && invertSelection.mutate({ id: docId }),
+      },
+      {
+        id: 'image.flatten',
+        label: 'Flatten image',
+        disabled: !docId,
+        onSelect: () => docId && flatten.mutate({ id: docId }),
+      },
+      {
+        id: 'image.trim',
+        label: 'Trim transparent',
+        disabled: !docId,
+        onSelect: () => docId && trim.mutate({ id: docId }),
+      },
+      {
+        id: 'image.addLayer',
+        label: 'New layer',
+        disabled: !docId,
+        onSelect: () => docId && addLayer.mutate({ id: docId }),
+      },
+    ],
+  });
 
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {

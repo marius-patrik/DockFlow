@@ -198,9 +198,7 @@ export const PdfPage = memo(function PdfPage({
           <div
             key={`search-${highlight.rect.x}-${highlight.rect.y}-${highlight.active}`}
             className={`absolute rounded-[2px] ${
-              highlight.active
-                ? 'bg-warning/60 outline outline-1 outline-warning'
-                : 'bg-warning/50'
+              highlight.active ? 'bg-warning/60 outline outline-1 outline-warning' : 'bg-warning/50'
             }`}
             style={rectStyle(rotateRect(highlight.rect, highlight.rotation, rotation))}
           />

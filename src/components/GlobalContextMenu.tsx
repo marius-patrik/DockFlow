@@ -56,6 +56,7 @@ import {
   writeClipboardRich,
   writeClipboardText,
 } from '@/lib/clipboard';
+import { hasContextProducer, sendTargetToComposer } from '@/lib/context-bus';
 import {
   contextGroupLabel,
   contextGroupOrder,
@@ -63,7 +64,6 @@ import {
   fillContextTemplate,
   parseContextMenuConfig,
 } from '@/lib/context-menu-config';
-import { hasContextProducer, sendTargetToComposer } from '@/lib/context-bus';
 import {
   type ContextTarget,
   resolveContextActions,
@@ -561,7 +561,9 @@ export function GlobalContextMenu({ onOpenPalette }: { onOpenPalette: () => void
     targetActions.length > 0 ? <ToolbarDropdownItems items={targetActions} /> : null;
   const sendToSubmenu =
     targetInfo && hasContextProducer(targetInfo.type)
-      ? submenu('Send to', <Command />, (
+      ? submenu(
+          'Send to',
+          <Command />,
           <ToolbarDropdownItems
             items={[
               {
@@ -580,8 +582,8 @@ export function GlobalContextMenu({ onOpenPalette }: { onOpenPalette: () => void
                 onSelect: () => void sendTargetToComposer(targetInfo, { kind: 'acp' }),
               },
             ]}
-          />
-        ))
+          />,
+        )
       : null;
   const providerExtrasList = customizeContextActions(providerExtraActions, targetScope, menuConfig);
   const providerExtras =

@@ -420,9 +420,7 @@ export function GistDetail({
             disabled={star.isPending}
             onClick={() => star.mutate({ id, starred: !data.starred })}
           >
-            <Star
-              className={data.starred ? 'size-3.5 fill-warning text-warning' : 'size-3.5'}
-            />
+            <Star className={data.starred ? 'size-3.5 fill-warning text-warning' : 'size-3.5'} />
             {data.starred ? 'Unstar' : 'Star'}
           </Button>
           <Button

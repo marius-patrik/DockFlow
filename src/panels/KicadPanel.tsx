@@ -73,7 +73,7 @@ export function KicadPanel() {
   const selectedSymbol = schematic.symbols.find((symbol) => symbol.uuid === selected);
 
   const toSheet = useCallback(
-    (event: React.PointerEvent): [number, number] => {
+    (event: { clientX: number; clientY: number; currentTarget: EventTarget }): [number, number] => {
       const rect = (event.currentTarget as HTMLElement).getBoundingClientRect();
       return [
         snap((event.clientX - rect.left - view.x) / view.scale),
@@ -276,14 +276,14 @@ export function KicadPanel() {
     const foreground = styles.getPropertyValue('--foreground').trim() || '#e5e5e5';
     const muted = styles.getPropertyValue('--muted-foreground').trim() || '#888';
     const accent = styles.getPropertyValue('--primary').trim() || '#4da3ff';
-    const X = (x: number) => view.x + x * view.scale;
-    const Y = (y: number) => view.y + y * view.scale;
+    const toScreenX = (x: number) => view.x + x * view.scale;
+    const toScreenY = (y: number) => view.y + y * view.scale;
     ctx.clearRect(0, 0, parent.clientWidth, parent.clientHeight);
     ctx.fillStyle = muted;
     ctx.globalAlpha = 0.35;
     for (let gx = 0; gx < 300; gx += GRID * 2) {
       for (let gy = 0; gy < 220; gy += GRID * 2) {
-        ctx.fillRect(X(gx), Y(gy), 1, 1);
+        ctx.fillRect(toScreenX(gx), toScreenY(gy), 1, 1);
       }
     }
     ctx.globalAlpha = 1;
@@ -292,36 +292,36 @@ export function KicadPanel() {
     for (const wire of schematic.wires) {
       ctx.beginPath();
       wire.points.forEach(([x, y], index) => {
-        if (index === 0) ctx.moveTo(X(x), Y(y));
-        else ctx.lineTo(X(x), Y(y));
+        if (index === 0) ctx.moveTo(toScreenX(x), toScreenY(y));
+        else ctx.lineTo(toScreenX(x), toScreenY(y));
       });
       ctx.stroke();
     }
     if (wireStart) {
       ctx.setLineDash([4, 3]);
       ctx.beginPath();
-      ctx.moveTo(X(wireStart[0]), Y(wireStart[1]));
-      ctx.lineTo(X(cursor[0]), Y(wireStart[1]));
-      ctx.lineTo(X(cursor[0]), Y(cursor[1]));
+      ctx.moveTo(toScreenX(wireStart[0]), toScreenY(wireStart[1]));
+      ctx.lineTo(toScreenX(cursor[0]), toScreenY(wireStart[1]));
+      ctx.lineTo(toScreenX(cursor[0]), toScreenY(cursor[1]));
       ctx.stroke();
       ctx.setLineDash([]);
     }
     ctx.fillStyle = accent;
     for (const junction of schematic.junctions) {
       ctx.beginPath();
-      ctx.arc(X(junction.x), Y(junction.y), 3, 0, Math.PI * 2);
+      ctx.arc(toScreenX(junction.x), toScreenY(junction.y), 3, 0, Math.PI * 2);
       ctx.fill();
     }
     ctx.font = '12px sans-serif';
     for (const label of schematic.labels) {
       ctx.fillStyle = accent;
-      ctx.fillText(label.text, X(label.x) + 3, Y(label.y) - 3);
+      ctx.fillText(label.text, toScreenX(label.x) + 3, toScreenY(label.y) - 3);
     }
     for (const placed of schematic.symbols) {
       const def = symbolDefFor(schematic, placed.libId);
       const isSelected = placed.uuid === selected;
       ctx.save();
-      ctx.translate(X(placed.x), Y(placed.y));
+      ctx.translate(toScreenX(placed.x), toScreenY(placed.y));
       ctx.rotate((placed.angle * Math.PI) / 180);
       if (placed.mirror === 'y') ctx.scale(-1, 1);
       if (placed.mirror === 'x') ctx.scale(1, -1);
@@ -361,20 +361,20 @@ export function KicadPanel() {
       }
       ctx.restore();
       ctx.fillStyle = foreground;
-      ctx.fillText(placed.reference, X(placed.x) + 10, Y(placed.y) - 8);
+      ctx.fillText(placed.reference, toScreenX(placed.x) + 10, toScreenY(placed.y) - 8);
       ctx.fillStyle = muted;
-      ctx.fillText(placed.value, X(placed.x) + 10, Y(placed.y) + 14);
+      ctx.fillText(placed.value, toScreenX(placed.x) + 10, toScreenY(placed.y) + 14);
       ctx.fillStyle = accent;
       for (const pin of placedPins(schematic, placed)) {
         ctx.beginPath();
-        ctx.arc(X(pin.x), Y(pin.y), 2.2, 0, Math.PI * 2);
+        ctx.arc(toScreenX(pin.x), toScreenY(pin.y), 2.2, 0, Math.PI * 2);
         ctx.fill();
       }
     }
     if (placing) {
       ctx.globalAlpha = 0.6;
       ctx.strokeStyle = accent;
-      ctx.strokeRect(X(cursor[0]) - 10, Y(cursor[1]) - 10, 20, 20);
+      ctx.strokeRect(toScreenX(cursor[0]) - 10, toScreenY(cursor[1]) - 10, 20, 20);
       ctx.globalAlpha = 1;
     }
   }, [schematic, view, selected, wireStart, cursor, placing]);

@@ -108,7 +108,7 @@ export function SheetPanel() {
     try {
       return univerRef.current?.save() ?? null;
     } catch {
-      toast.error('Workbook is not ready yet');
+      toast.add({ type: 'error', title: 'Workbook is not ready yet' });
       return null;
     }
   }, []);
@@ -133,9 +133,12 @@ export function SheetPanel() {
       setWorkbookId(row.id);
       setDirty(false);
       await queryClient.invalidateQueries({ queryKey: trpc.sheet.list.queryKey() });
-      toast.success(t('sheet.saved'));
+      toast.add({ type: 'success', title: t('sheet.saved') });
     } catch (error) {
-      toast.error(error instanceof Error ? error.message : 'Save failed');
+      toast.add({
+        type: 'error',
+        title: error instanceof Error ? error.message : 'Save failed',
+      });
     }
   }, [snapshot, name, workbookId, create, update, queryClient, trpc, t]);
 
@@ -163,64 +166,70 @@ export function SheetPanel() {
         loadWorkbook(row.workbook, row.id);
         await queryClient.invalidateQueries({ queryKey: trpc.sheet.list.queryKey() });
       } catch (error) {
-        toast.error(error instanceof Error ? error.message : 'Import failed');
+        toast.add({
+          type: 'error',
+          title: error instanceof Error ? error.message : 'Import failed',
+        });
       }
     },
     [importXlsx, loadWorkbook, queryClient, trpc],
   );
 
-  useToolbarContributions('sheet', [
-    {
-      id: 'file.new',
-      label: 'New workbook',
-      icon: FilePlus2,
-      onSelect: () => loadWorkbook(blankWorkbook(), null),
-    },
-    {
-      id: 'sheet.import',
-      label: 'Open .xlsx…',
-      icon: Upload,
-      onSelect: () => fileRef.current?.click(),
-    },
-    {
-      id: 'file.save',
-      label: 'Save workbook',
-      icon: Save,
-      shortcut: 'mod+s',
-      onSelect: () => void save(),
-    },
-    {
-      id: 'sheet.export',
-      label: 'Export .xlsx',
-      icon: Download,
-      onSelect: () => {
-        const workbook = snapshot();
-        if (!workbook) return;
-        void exportXlsx
-          .mutateAsync({ workbook: { ...workbook, name } })
-          .then((r) => downloadBase64(r.name, r.dataBase64))
-          .catch((e: Error) => toast.error(e.message));
+  useToolbarContributions('sheet', {
+    actions: [
+      {
+        id: 'file.new',
+        label: 'New workbook',
+        icon: FilePlus2,
+        onSelect: () => loadWorkbook(blankWorkbook(), null),
       },
-    },
-    {
-      id: 'sheet.calculate',
-      label: 'Recalculate (server)',
-      icon: Calculator,
-      onSelect: () => {
-        const workbook = snapshot();
-        if (!workbook) return;
-        void calculate
-          .mutateAsync({ workbook })
-          .then((r) => {
-            const errors = r.computed.filter((c) => c.error).length;
-            toast.success(
-              `Calculated ${r.computed.length} formula cells${errors ? `, ${errors} errors` : ''}`,
-            );
-          })
-          .catch((e: Error) => toast.error(e.message));
+      {
+        id: 'sheet.import',
+        label: 'Open .xlsx…',
+        icon: Upload,
+        onSelect: () => fileRef.current?.click(),
       },
-    },
-  ]);
+      {
+        id: 'file.save',
+        label: 'Save workbook',
+        icon: Save,
+        shortcut: 'mod+s',
+        onSelect: () => void save(),
+      },
+      {
+        id: 'sheet.export',
+        label: 'Export .xlsx',
+        icon: Download,
+        onSelect: () => {
+          const workbook = snapshot();
+          if (!workbook) return;
+          void exportXlsx
+            .mutateAsync({ workbook: { ...workbook, name } })
+            .then((r) => downloadBase64(r.name, r.dataBase64))
+            .catch((e: Error) => toast.add({ type: 'error', title: e.message }));
+        },
+      },
+      {
+        id: 'sheet.calculate',
+        label: 'Recalculate (server)',
+        icon: Calculator,
+        onSelect: () => {
+          const workbook = snapshot();
+          if (!workbook) return;
+          void calculate
+            .mutateAsync({ workbook })
+            .then((r) => {
+              const errors = r.computed.filter((c) => c.error).length;
+              toast.add({
+                type: 'success',
+                title: `Calculated ${r.computed.length} formula cells${errors ? `, ${errors} errors` : ''}`,
+              });
+            })
+            .catch((e: Error) => toast.add({ type: 'error', title: e.message }));
+        },
+      },
+    ],
+  });
 
   if (isPending) return <PanelLoading label="Loading Sheet…" />;
   if (!session) return <SignInRequired description="Sign in to use Sheet workbooks." />;

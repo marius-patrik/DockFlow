@@ -56,6 +56,20 @@ import { useTRPC } from '@/lib/trpc';
  * ship in repo profiles/, user profiles persist in the settings record
  * (localStorage + Postgres) and mirror to data/profiles/<userId>/.
  */
+/**
+ * Sync input for one profile folder: only present layers are sent
+ * (absent ones stay absent at runtime, so the server removes their
+ * files); the input type lists every layer kind.
+ */
+function profileSyncInput(profile: ProfileFolder) {
+  const layers = {} as Record<ThemeLayerKind, Record<string, unknown>>;
+  for (const kind of THEME_LAYER_KINDS) {
+    const layer = profile.layers[kind];
+    if (layer) layers[kind] = { ...layer };
+  }
+  return { manifest: profile.manifest, layers };
+}
+
 export function ProfileStackEditor() {
   const trpc = useTRPC();
   const { data: session } = useSession();
@@ -79,7 +93,7 @@ export function ProfileStackEditor() {
     updateSettingsValues({ ...patch, 'appearance.profileState': next });
     if (session) {
       syncMutation.mutate(
-        { profiles: next.userProfiles },
+        { profiles: next.userProfiles.map(profileSyncInput) },
         {
           onError: (error) =>
             toast.add({ title: 'Profile folder sync failed', description: error.message }),
