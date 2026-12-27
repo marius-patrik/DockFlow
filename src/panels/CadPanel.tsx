@@ -16,6 +16,7 @@ import {
 import { useCallback, useEffect, useRef, useState } from 'react';
 import * as Three from 'three';
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
+import { SheetMetalSection } from '@/components/cad/SheetMetalSection';
 import { PanelSidebar } from '@/components/PanelSidebar';
 import { PanelError, PanelLoading, SignInRequired } from '@/components/PanelStates';
 import { Button } from '@/components/ui/button';
@@ -1101,6 +1102,121 @@ export function CadPanel() {
       },
 
       {
+        id: 'cad.sheetMetal',
+        label: 'Sheet Metal',
+        icon: Square,
+        submenu: [
+          {
+            id: 'cad.sheetMetal.flange',
+            label: 'Base flange (sketch)',
+            disabled: !sketch,
+            onSelect: () =>
+              sketch &&
+              addSolidFeature({
+                id: nextFeatureId('flange'),
+                kind: 'flange',
+                name: 'Base flange',
+                sketchId: sketch.id,
+                operation: 'new',
+              }),
+          },
+          ...(['north', 'south', 'east', 'west'] as const).map((edge) => ({
+            id: `cad.sheetMetal.edgeFlange.${edge}`,
+            label: `Edge flange ${edge}`,
+            onSelect: () =>
+              addSolidFeature({
+                id: nextFeatureId('edgeFlange'),
+                kind: 'edgeFlange' as const,
+                name: `Edge flange ${edge}`,
+                edges: [edge],
+                height: 20,
+                angle: 90,
+              }),
+          })),
+          {
+            id: 'cad.sheetMetal.edgeFlange.all',
+            label: 'Edge flange all edges (tray)',
+            onSelect: () =>
+              addSolidFeature({
+                id: nextFeatureId('edgeFlange'),
+                kind: 'edgeFlange',
+                name: 'Tray flanges',
+                edges: ['north', 'south', 'east', 'west'],
+                height: 20,
+                angle: 90,
+                cornerTreatment: 'miter',
+              }),
+          },
+          {
+            id: 'cad.sheetMetal.hem',
+            label: 'Hem north (closed)',
+            onSelect: () =>
+              addSolidFeature({
+                id: nextFeatureId('hem'),
+                kind: 'hem',
+                name: 'Hem',
+                edge: 'north',
+                hemType: 'closed',
+                length: 10,
+              }),
+          },
+          {
+            id: 'cad.sheetMetal.contourFlange',
+            label: 'Contour flange north',
+            onSelect: () =>
+              addSolidFeature({
+                id: nextFeatureId('contourFlange'),
+                kind: 'contourFlange',
+                name: 'Contour flange',
+                edge: 'north',
+                profile: [
+                  [0, 0],
+                  [0, 15],
+                  [10, 15],
+                ],
+              }),
+          },
+          {
+            id: 'cad.sheetMetal.bend',
+            label: 'Bend north edge',
+            onSelect: () =>
+              addSolidFeature({
+                id: nextFeatureId('bend'),
+                kind: 'bend',
+                name: 'Bend',
+                edge: 'north',
+                distanceFromEdge: 24,
+                angle: 90,
+              }),
+          },
+          {
+            id: 'cad.sheetMetal.punch',
+            label: 'Punch slot',
+            onSelect: () =>
+              addSolidFeature({
+                id: nextFeatureId('punch'),
+                kind: 'punch',
+                name: 'Punch',
+                shape: 'slot',
+                position: [0, 0],
+                diameter: 6,
+                size: 16,
+              }),
+          },
+          {
+            id: 'cad.sheetMetal.unfold',
+            label: 'Unfold (flatten bends)',
+            onSelect: () =>
+              addSolidFeature({
+                id: nextFeatureId('unfold'),
+                kind: 'unfold',
+                name: 'Unfold',
+              }),
+          },
+        ],
+      },
+
+      {
         id: 'cad.exportStep',
         label: 'Export STEP',
         icon: Download,
@@ -1705,6 +1821,10 @@ export function CadPanel() {
             </div>
           </div>
         )}
+        <SheetMetalSection
+          design={design}
+          onApplyRule={(rule) => applyDesign({ ...design, sheetMetalRule: rule })}
+        />
         {(list.data?.length ?? 0) > 1 && (
           <div>
             <div className="mb-1 text-xs font-medium text-muted-foreground">Designs</div>
