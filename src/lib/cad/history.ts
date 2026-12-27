@@ -413,9 +413,7 @@ export function configurationsFromCsv(text: string): CadConfiguration[] {
       } else {
         const value = Number(cell);
         if (!Number.isFinite(value)) {
-          throw new Error(
-            `configuration CSV: ${name}.${columnName} "${cell}" is not a number`,
-          );
+          throw new Error(`configuration CSV: ${name}.${columnName} "${cell}" is not a number`);
         }
         parameterValues[columnName] = value;
       }

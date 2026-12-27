@@ -102,7 +102,11 @@ describe('cad history: marker, configuration, healing', () => {
   });
 
   test('timeline marker rolls back later features', () => {
-    const report = applyCadHistory({ ...historyDesign(), activeConfigurationId: undefined, timelineMarker: 2 });
+    const report = applyCadHistory({
+      ...historyDesign(),
+      activeConfigurationId: undefined,
+      timelineMarker: 2,
+    });
     expect(report.document.features).toHaveLength(2);
     expect(report.rolledBackFeatureIds).toEqual(['fillet-1']);
   });
@@ -135,8 +139,22 @@ describe('cad parameter and configuration CSV', () => {
     const parameters = historyDesign().parameters ?? [];
     const parsed = parametersFromCsv(parametersToCsv(parameters));
     expect(parsed).toEqual([
-      { name: 'wall', value: 4, unit: 'mm', expression: undefined, comment: 'wall, outer', favourite: true },
-      { name: 'depth', value: 10, unit: 'mm', expression: undefined, comment: undefined, favourite: undefined },
+      {
+        name: 'wall',
+        value: 4,
+        unit: 'mm',
+        expression: undefined,
+        comment: 'wall, outer',
+        favourite: true,
+      },
+      {
+        name: 'depth',
+        value: 10,
+        unit: 'mm',
+        expression: undefined,
+        comment: undefined,
+        favourite: undefined,
+      },
     ]);
   });
 

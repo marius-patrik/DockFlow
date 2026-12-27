@@ -17,12 +17,14 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 import * as Three from 'three';
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 import { AssemblySection } from '@/components/cad/AssemblySection';
+import { HistorySection } from '@/components/cad/HistorySection';
 import { SheetMetalSection } from '@/components/cad/SheetMetalSection';
 import { PanelSidebar } from '@/components/PanelSidebar';
 import { PanelError, PanelLoading, SignInRequired } from '@/components/PanelStates';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { useSession } from '@/lib/auth-client';
+import { deleteFeatureWithHealing } from '@/lib/cad/history';
 import {
   type CadConstraint,
   type CadDesign,
@@ -1266,17 +1268,24 @@ export function CadPanel() {
         <div>
           <div className="mb-1 text-xs font-medium text-muted-foreground">Timeline</div>
           <ul className="space-y-1">
-            {design.features.map((feature) => {
+            {design.features.map((feature, featureIndex) => {
               const state = result?.featureStates.find((f) => f.featureId === feature.id);
               const suppressed = feature.kind !== 'sketch' && feature.suppressed;
+              const rolledBack =
+                design.timelineMarker !== undefined && featureIndex >= design.timelineMarker;
+              const inCollapsedGroup = (design.featureGroups ?? []).some(
+                (group) => group.collapsed && group.featureIds.includes(feature.id),
+              );
+              if (inCollapsedGroup) return null;
               return (
                 <li
                   key={feature.id}
                   className={cn(
                     'flex items-center gap-1 rounded-md bg-muted/50 px-2 py-1 text-sm',
                     selectedFeatureId === feature.id && 'bg-muted',
-                    suppressed && 'opacity-50',
+                    (suppressed || rolledBack) && 'opacity-50',
                     state?.status === 'error' && 'text-destructive',
+                    state?.status === 'warning' && 'text-warning',
                   )}
                 >
                   <button
@@ -1288,7 +1297,11 @@ export function CadPanel() {
                     <Box className="size-4 shrink-0" />
                     <span className="min-w-0 flex-1 truncate">{feature.name}</span>
                     <span className="text-xs text-muted-foreground">
-                      {state?.status === 'error' ? 'error' : feature.kind}
+                      {state?.status === 'error' || state?.status === 'warning'
+                        ? state.status
+                        : rolledBack
+                          ? 'rolled back'
+                          : feature.kind}
                     </span>
                   </button>
                   {feature.kind !== 'sketch' && (
@@ -1325,12 +1338,13 @@ export function CadPanel() {
                         variant="ghost"
                         className="h-6 px-1"
                         aria-label={`Delete ${feature.name}`}
-                        onClick={() =>
-                          applyDesign({
-                            ...design,
-                            features: design.features.filter((f) => f.id !== feature.id),
-                          })
-                        }
+                        onClick={() => {
+                          const healed = deleteFeatureWithHealing(design, feature.id);
+                          applyDesign(healed.document);
+                          if (healed.healed.length > 0) {
+                            setError(`Deleted ${feature.name}: ${healed.healed.join('; ')}`);
+                          }
+                        }}
                       >
                         <Trash2 className="size-3" />
                       </Button>
@@ -1439,79 +1453,13 @@ export function CadPanel() {
             </div>
           )}
           <div className="mt-3">
-            <div className="mb-1 flex items-center justify-between text-xs font-medium text-muted-foreground">
-              <span>Parameters</span>
-              <Button
-                size="sm"
-                variant="ghost"
-                className="h-6 px-1 text-xs"
-                onClick={() =>
-                  applyDesign({
-                    ...design,
-                    parameters: [
-                      ...(design.parameters ?? []),
-                      { name: `param${(design.parameters?.length ?? 0) + 1}`, value: 10 },
-                    ],
-                  })
-                }
-              >
-                <Plus className="size-3" /> Add
-              </Button>
-            </div>
-            <ul className="space-y-1">
-              {(design.parameters ?? []).map((parameter, index) => (
-                <li key={parameter.name} className="flex items-center gap-1 text-xs">
-                  <Input
-                    aria-label="Parameter name"
-                    className="h-6 w-24 text-xs"
-                    defaultValue={parameter.name}
-                    onBlur={(event) => {
-                      const name = event.target.value.trim();
-                      if (!/^[A-Za-z_][A-Za-z0-9_]*$/.test(name)) return;
-                      applyDesign({
-                        ...design,
-                        parameters: (design.parameters ?? []).map((entry, i) =>
-                          i === index ? { ...entry, name } : entry,
-                        ),
-                      });
-                    }}
-                  />
-                  <Input
-                    aria-label={`Parameter ${parameter.name} value or expression`}
-                    className="h-6 flex-1 text-xs"
-                    defaultValue={parameter.expression ?? String(parameter.value)}
-                    onBlur={(event) => {
-                      const text = event.target.value.trim();
-                      const numeric = Number(text);
-                      applyDesign({
-                        ...design,
-                        parameters: (design.parameters ?? []).map((entry, i) =>
-                          i === index
-                            ? Number.isFinite(numeric) && text !== ''
-                              ? { ...entry, value: numeric, expression: undefined }
-                              : { ...entry, expression: text }
-                            : entry,
-                        ),
-                      });
-                    }}
-                  />
-                  <Button
-                    size="sm"
-                    variant="ghost"
-                    className="h-6 px-1"
-                    aria-label={`Delete parameter ${parameter.name}`}
-                    onClick={() =>
-                      applyDesign({
-                        ...design,
-                        parameters: (design.parameters ?? []).filter((_, i) => i !== index),
-                      })
-                    }
-                  >
-                    <Trash2 className="size-3" />
-                  </Button>
-                </li>
-              ))}
-            </ul>
+            <HistorySection
+              design={design}
+              selectedFeatureId={selectedFeatureId}
+              warnings={result?.warnings ?? []}
+              onChange={applyDesign}
+              onNotice={setError}
+            />
           </div>
         </div>
         <div>

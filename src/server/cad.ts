@@ -137,7 +137,10 @@ function prepareDesign(document: CadDesign): CadDesign {
 }
 
 /** Merge history warnings / rolled-back / warning states into a result. */
-function withHistoryStates(result: CadRecomputeResult, prepared: PreparedDesign): CadRecomputeResult {
+function withHistoryStates(
+  result: CadRecomputeResult,
+  prepared: PreparedDesign,
+): CadRecomputeResult {
   const states = [...result.featureStates];
   for (const warning of prepared.warningFeatureIds) {
     if (!states.some((state) => state.featureId === warning.featureId)) {
