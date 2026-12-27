@@ -20,6 +20,7 @@ import { ScrollArea } from '@/components/ui/scroll-area';
 import { Skeleton } from '@/components/ui/skeleton';
 import { Textarea } from '@/components/ui/textarea';
 import { toast } from '@/components/ui/toast';
+import { suggestionBlock } from '@/lib/github-review-threads';
 import type { GitHubRoute } from '@/lib/github-route';
 import { useTRPC } from '@/lib/trpc';
 import { IssueRelations } from './issue-relations';
@@ -279,6 +280,20 @@ function InlineCommentForm({
         className="min-w-0"
       />
       <span className="flex justify-end gap-1.5">
+        <Button
+          size="sm"
+          variant="ghost"
+          className="mr-auto h-7 px-1.5"
+          onClick={() =>
+            setBody((current) =>
+              current.includes('```suggestion')
+                ? current
+                : `${current}${current && !current.endsWith('\n') ? '\n' : ''}${suggestionBlock()}`,
+            )
+          }
+        >
+          <Plus className="size-3.5" /> {t('repository.thread.insertSuggestion')}
+        </Button>
         <Button size="sm" variant="outline" className="h-7" onClick={() => setOpen(false)}>
           {t('repository.cancel')}
         </Button>
@@ -315,6 +330,33 @@ function ReviewComments({ owner, repo, number }: { owner: string; repo: string; 
   const [replyTo, setReplyTo] = useState<number | null>(null);
   const comments = useQuery(
     trpc.integrations.githubReviewComments.queryOptions({ owner, repo, number }),
+  );
+  const resolveThread = useMutation(
+    trpc.integrations.githubResolveReviewThread.mutationOptions({
+      onSuccess: () => {
+        toast.add({ title: t('repository.thread.threadResolvedToast') });
+        invalidate();
+      },
+      onError: githubErrorToast(t('repository.thread.couldNotResolveThread')),
+    }),
+  );
+  const unresolveThread = useMutation(
+    trpc.integrations.githubUnresolveReviewThread.mutationOptions({
+      onSuccess: () => {
+        toast.add({ title: t('repository.thread.threadUnresolvedToast') });
+        invalidate();
+      },
+      onError: githubErrorToast(t('repository.thread.couldNotResolveThread')),
+    }),
+  );
+  const applySuggestion = useMutation(
+    trpc.integrations.githubApplySuggestion.mutationOptions({
+      onSuccess: () => {
+        toast.add({ title: t('repository.thread.suggestionApplied') });
+        invalidate();
+      },
+      onError: githubErrorToast(t('repository.thread.couldNotApplySuggestion')),
+    }),
   );
   const reply = useMutation(
     trpc.integrations.githubReplyReviewComment.mutationOptions({
@@ -356,8 +398,47 @@ function ReviewComments({ owner, repo, number }: { owner: string; repo: string; 
           </Badge>
         ) : null}
         <span>{relativeTime(item.createdAt)}</span>
+        {!isReply && item.isResolved ? (
+          <Badge variant="secondary">{t('repository.thread.threadResolved')}</Badge>
+        ) : null}
+        {!isReply && item.isOutdated ? (
+          <Badge variant="outline">{t('repository.thread.threadOutdated')}</Badge>
+        ) : null}
       </span>
       <CommentCard author={item.author} createdAt={item.createdAt} body={item.body} />
+      {!isReply && item.suggestion !== null ? (
+        <div className="grid gap-1.5 rounded-md border border-border p-2">
+          <span className="text-xs font-medium text-muted-foreground">
+            {t('repository.thread.suggestedChange')}
+            {item.startLine && item.line && item.startLine !== item.line
+              ? ` · ${item.path}:${item.startLine}-${item.line}`
+              : ''}
+          </span>
+          {item.suggestion === '' ? (
+            <p className="text-sm text-muted-foreground">
+              {t('repository.thread.suggestionDeletesLines')}
+            </p>
+          ) : (
+            <pre className="min-w-0 overflow-x-auto whitespace-pre-wrap font-mono text-xs">
+              {item.suggestion}
+            </pre>
+          )}
+          <span>
+            <Button
+              size="sm"
+              variant="outline"
+              className="h-7"
+              disabled={applySuggestion.isPending || item.side !== 'RIGHT'}
+              onClick={() => applySuggestion.mutate({ owner, repo, number, commentId: item.id })}
+            >
+              <Check className="size-3.5" />{' '}
+              {applySuggestion.isPending
+                ? t('repository.thread.applyingSuggestion')
+                : t('repository.thread.applySuggestion')}
+            </Button>
+          </span>
+        </div>
+      ) : null}
     </div>
   );
   return (
@@ -375,7 +456,7 @@ function ReviewComments({ owner, repo, number }: { owner: string; repo: string; 
               />
             </div>
           ) : (
-            <span className="ml-6">
+            <span className="ml-6 flex flex-wrap items-center gap-1.5">
               <Button
                 size="sm"
                 variant="ghost"
@@ -384,6 +465,26 @@ function ReviewComments({ owner, repo, number }: { owner: string; repo: string; 
               >
                 {t('repository.reply')}
               </Button>
+              {item.threadId ? (
+                <Button
+                  size="sm"
+                  variant="ghost"
+                  className="h-7 px-1.5"
+                  disabled={resolveThread.isPending || unresolveThread.isPending}
+                  onClick={() =>
+                    item.isResolved
+                      ? unresolveThread.mutate({ threadId: item.threadId ?? '' })
+                      : resolveThread.mutate({ threadId: item.threadId ?? '' })
+                  }
+                >
+                  <Check className="size-3.5" />{' '}
+                  {t(
+                    item.isResolved
+                      ? 'repository.thread.unresolveThread'
+                      : 'repository.thread.resolveThread',
+                  )}
+                </Button>
+              ) : null}
             </span>
           )}
         </div>
@@ -441,6 +542,15 @@ function ReviewPanel({
         invalidate();
       },
       onError: githubErrorToast(t('repository.thread.couldNotRequestReviewers')),
+    }),
+  );
+  const requestCopilot = useMutation(
+    trpc.integrations.githubRequestCopilotReview.mutationOptions({
+      onSuccess: () => {
+        toast.add({ title: t('repository.thread.copilotReviewRequested') });
+        invalidate();
+      },
+      onError: githubErrorToast(t('repository.thread.couldNotRequestCopilot')),
     }),
   );
   const createPending = useMutation(
@@ -551,6 +661,15 @@ function ReviewPanel({
           }
         >
           <UserPlus className="size-3.5" /> {t('repository.thread.requestReview')}
+        </Button>
+        <Button
+          size="sm"
+          variant="outline"
+          className="h-7"
+          disabled={requestCopilot.isPending}
+          onClick={() => requestCopilot.mutate(base)}
+        >
+          <UserPlus className="size-3.5" /> {t('repository.thread.requestCopilotReview')}
         </Button>
       </span>
 
