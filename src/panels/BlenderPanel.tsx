@@ -27,6 +27,7 @@ import { EditModeSidebar } from '@/components/blender/EditModeSidebar';
 import { GeometryNodesProperties } from '@/components/blender/GeometryNodesProperties';
 import { GreasePencilProperties } from '@/components/blender/GreasePencilProperties';
 import { RenderProperties } from '@/components/blender/RenderProperties';
+import { SequencerProperties } from '@/components/blender/SequencerProperties';
 import { LatticeProperties } from '@/components/blender/LatticeProperties';
 import { MaterialProperties } from '@/components/blender/MaterialProperties';
 import { MetaballProperties } from '@/components/blender/MetaballProperties';
@@ -213,6 +214,7 @@ export function BlenderPanel() {
   const animationOperator = useMutation(trpc.blender.animationOperator.mutationOptions());
   const greasePencilOperator = useMutation(trpc.blender.greasePencilOperator.mutationOptions());
   const renderOperator = useMutation(trpc.blender.renderOperator.mutationOptions());
+  const sequencerOperator = useMutation(trpc.blender.sequencerOperator.mutationOptions());
   const [particleFrame, setParticleFrame] = useState(30);
   const materialUpdateTimer = useRef<number | null>(null);
 
@@ -1460,6 +1462,31 @@ export function BlenderPanel() {
                     ...(options?.nodeType ? { nodeType: options.nodeType } : {}),
                     ...(options?.amount !== undefined ? { amount: options.amount } : {}),
                     ...(options?.settings ? { settings: options.settings } : {}),
+                  }),
+                )
+              }
+            />
+          </div>
+        )}
+        {sceneId !== null && document && (
+          <div className="max-h-[45%] shrink-0 overflow-y-auto">
+            <SequencerProperties
+              document={document}
+              onOperator={(operator, options) =>
+                void runOperator(() =>
+                  sequencerOperator.mutateAsync({
+                    sceneId,
+                    operator,
+                    ...(options?.stripId ? { stripId: options.stripId } : {}),
+                    ...(options?.stripType ? { stripType: options.stripType } : {}),
+                    ...(options?.effectType ? { effectType: options.effectType } : {}),
+                    ...(options?.modifierType ? { modifierType: options.modifierType } : {}),
+                    ...(options?.name ? { name: options.name } : {}),
+                    ...(options?.frame !== undefined ? { frame: options.frame } : {}),
+                    ...(options?.amount !== undefined ? { amount: options.amount } : {}),
+                    ...(options?.channel !== undefined ? { channel: options.channel } : {}),
+                    ...(options?.settings ? { settings: options.settings } : {}),
+                    ...(options?.strip ? { strip: options.strip } : {}),
                   }),
                 )
               }
