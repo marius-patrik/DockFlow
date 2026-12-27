@@ -92,7 +92,7 @@ export function DocumentReviewBar({
   const { t } = useTranslation();
   const [tab, setTab] = useState(initialTab);
   const [version, setVersion] = useState(0);
-  const [author, setAuthor] = useState(() => localStorage.getItem(REVIEW_AUTHOR_KEY) ?? 'Patrik');
+  const [author, setAuthor] = useState(() => localStorage.getItem(REVIEW_AUTHOR_KEY) ?? '');
   const [tracking, setTracking] = useState(() => localStorage.getItem(TRACK_CHANGES_KEY) === '1');
   const [draft, setDraft] = useState('');
   const [replyDrafts, setReplyDrafts] = useState<Record<string, string>>({});

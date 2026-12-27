@@ -5172,3 +5172,10 @@ Older entries: `docs/maintenance-log-archive.md`.
   (`merge-queue`); direct `dev`/`main` commits blocked
   (`worktree-guard`); `main` is release/promotion only via PR
   dev -> main. CI `Verify` not required yet (currently red).
+- 2026-12-27 anyone audit (`docs/ANYONE-AUDIT.md`, TODO 89):
+  inventoried not-designed-for-anyone surfaces (Percy identity/
+  owner rule, shared workspace/data, operator ops paths, auth
+  origin defaults, locale/timezone). Fixed obvious defaults:
+  context-bus destination Chat not Percy, review author empty not
+  Patrik, SSH username placeholder generic, music user-agent
+  de-personalised, i18n first-run browser-language detection.

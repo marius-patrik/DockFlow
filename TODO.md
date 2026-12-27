@@ -218,6 +218,16 @@ Waiting on Patrik.
       Space; stack self-recovers (systemd + watchdog); health
       flapping from parallel API restarts is known
 
+- [ ] **89** Anyone audit (`docs/ANYONE-AUDIT.md`, 2026-12-27):
+      generalise Percy bridge to configurable assistant + real
+      owner/admin/member roles (first-registered-user rule today);
+      per-user workspace roots/data dirs/SSH identity/MCP tokens
+      (shared cwd + `data/` today); parameterise ops/systemd/
+      tunnel/tool paths (no `/home/hatch`, no `patrik-mac`);
+      deployment origin setup (auth defaults assume 127.0.0.1:5173);
+      account locale/region/timezone settings; generic fixtures.
+      Obvious defaults fixed in the audit slice.
+
 ## ✅ Done recently (2026-12-27)
 
 - [x] **68** Repository 37–40 merged — i18n complete (171/5,
