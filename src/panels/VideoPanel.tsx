@@ -19,6 +19,7 @@ import { VideoPlaylistSection } from '@/components/video/VideoPlaylistSection';
 import { VideoSubtitlesSection } from '@/components/video/VideoSubtitlesSection';
 import { VideoTransport } from '@/components/video/VideoTransport';
 import { useSession } from '@/lib/auth-client';
+import { getSettingsValues } from '@/lib/settings';
 import { useToolbarContributions } from '@/lib/toolbar';
 import { useTRPC } from '@/lib/trpc';
 import {
@@ -70,6 +71,11 @@ import {
   parsePlaybackPrefs,
 } from '@/lib/video-playback';
 import { insertPlayNext, nextPlayIndex, shufflePlaylistOrder } from '@/lib/video-playlist';
+import {
+  deriveVideoPreferenceEffects,
+  expandFilenamePattern,
+  videoPreferencesFromSettings,
+} from '@/lib/video-preferences';
 import {
   chooseSubtitleTrack,
   DEFAULT_SUBTITLE_PREFERENCES,
@@ -822,14 +828,19 @@ export function VideoPanel() {
   );
   const takeSnapshot = useCallback(async () => {
     if (!opened?.id) return;
+    const effects = deriveVideoPreferenceEffects(videoPreferencesFromSettings(getSettingsValues()));
     const result = await snapshotMutation.mutateAsync({
       id: opened.id,
       positionSec: videoRef.current?.currentTime ?? 0,
       display: options.display,
+      format: effects.snapshotFormat,
     });
     const a = document.createElement('a');
     a.href = result.url;
-    a.download = `${opened.title}-${Math.round(result.positionSec)}s.jpg`;
+    a.download = `${expandFilenamePattern(effects.snapshotPattern, {
+      title: opened.title,
+      positionSec: result.positionSec,
+    })}.${effects.snapshotFormat === 'png' ? 'png' : 'jpg'}`;
     a.click();
     toast.add({ title: 'Snapshot saved' });
   }, [opened, options.display, snapshotMutation]);
@@ -1232,7 +1243,19 @@ export function VideoPanel() {
               setBuffered(normalizeBufferedRanges(ranges, event.currentTarget.duration || 0));
             }}
             onWheel={(event) => {
-              if (opened) jump(event.deltaY > 0 ? -5 : 5);
+              if (!opened) return;
+              const effects = deriveVideoPreferenceEffects(
+                videoPreferencesFromSettings(getSettingsValues()),
+              );
+              if (effects.mouseWheel === 'seek') {
+                jump(event.deltaY > 0 ? -effects.wheelStepSec : effects.wheelStepSec);
+              } else if (effects.mouseWheel === 'volume' && videoRef.current) {
+                const step = effects.volumeStepPercent / 100;
+                videoRef.current.volume = Math.min(
+                  1,
+                  Math.max(0, videoRef.current.volume + (event.deltaY > 0 ? -step : step)),
+                );
+              }
             }}
             onPlay={() => {
               setPlaying(true);

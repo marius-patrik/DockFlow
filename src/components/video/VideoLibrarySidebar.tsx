@@ -10,6 +10,7 @@ import { VideoDiscCaptureSection } from '@/components/video/VideoDiscCaptureSect
 import { VideoMetadataSection } from '@/components/video/VideoMetadataSection';
 import { VideoMoreSection } from '@/components/video/VideoMoreSection';
 import { VideoNetworkSection } from '@/components/video/VideoNetworkSection';
+import { VideoPreferencesSection } from '@/components/video/VideoPreferencesSection';
 import { useTRPC } from '@/lib/trpc';
 
 /** Video library sidebar (slice 3): scan, continue watching, library
@@ -282,6 +283,7 @@ export function VideoLibrarySidebar({
       />
       <VideoDiscCaptureSection onPlayPath={(itemPath) => onPlay(itemPath, 0)} />
       <VideoConvertSection currentPath={currentPath} />
+      <VideoPreferencesSection />
       <VideoMoreSection
         currentPath={currentPath}
         positionSec={positionSec}
