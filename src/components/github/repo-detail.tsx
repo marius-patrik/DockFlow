@@ -817,7 +817,7 @@ function CreateFileBar({
   const [name, setName] = useState('');
   const [content, setContent] = useState('');
   const [message, setMessage] = useState('');
-  const fail = (error: Error) =>
+  const fail = (error: { message: string }) =>
     toast.add({ title: 'GitHub write failed', description: error.message });
   const write = useMutation(
     trpc.integrations.githubWriteFile.mutationOptions({

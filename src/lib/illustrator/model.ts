@@ -995,6 +995,9 @@ export interface GuideDef {
   closed?: boolean | undefined;
 }
 export interface VectorDocument {
+  // Index signature: documents cross the bounded-JSON tRPC boundary
+  // as Record<string, unknown> (server normalises the tree).
+  [key: string]: unknown;
   version: 2;
   name: string;
   /** Document colour mode (Document Setup / print, §1/§21). */

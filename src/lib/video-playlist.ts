@@ -178,9 +178,9 @@ export function nextPlayIndex(input: {
   length: number;
   current: number;
   repeat: RepeatMode;
-  order?: number[];
-  watched?: boolean[];
-  skipWatched?: boolean;
+  order?: number[] | undefined;
+  watched?: boolean[] | undefined;
+  skipWatched?: boolean | undefined;
 }): number | null {
   const { length, current, repeat } = input;
   if (length === 0) return null;
@@ -333,11 +333,11 @@ export function serializeXspf(name: string, rows: PlaylistRow[]): string {
 
 /** Normalise a playlist-item metadata edit (title/rating/tags). */
 export function normalizeItemMetadataPatch(input: {
-  title?: string;
-  rating?: number;
-  artist?: string;
-  album?: string;
-  track?: number | null;
+  title?: string | undefined;
+  rating?: number | undefined;
+  artist?: string | undefined;
+  album?: string | undefined;
+  track?: number | null | undefined;
 }): {
   title?: string;
   rating?: number;

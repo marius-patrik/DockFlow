@@ -1224,7 +1224,7 @@ const cadWorkspaceInput = z.enum([
   'electronics',
 ]);
 export const customisationInput = z.object({
-  toolbarPins: z.record(cadWorkspaceInput, z.array(z.string().max(100)).max(64)),
+  toolbarPins: z.partialRecord(cadWorkspaceInput, z.array(z.string().max(100)).max(64)),
   shortcutBar: z.array(z.string().max(100)).max(64),
   markingMenus: z.record(z.string().max(40), z.array(z.string().max(100)).max(64)),
   mousePreset: z.enum(['fusion', 'solidworks', 'inventor', 'tinkercad']),

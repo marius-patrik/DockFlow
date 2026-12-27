@@ -234,13 +234,13 @@ export function bufferedAheadSec(ranges: BufferedRange[], positionSec: number): 
 }
 
 export interface FilePlaybackPrefs {
-  rate?: number;
-  volume?: number;
-  muted?: boolean;
-  audioDelayMs?: number;
-  subtitleDelayMs?: number;
-  subtitleFpsFrom?: number;
-  subtitleFpsTo?: number;
+  rate?: number | undefined;
+  volume?: number | undefined;
+  muted?: boolean | undefined;
+  audioDelayMs?: number | undefined;
+  subtitleDelayMs?: number | undefined;
+  subtitleFpsFrom?: number | undefined;
+  subtitleFpsTo?: number | undefined;
 }
 export type PlaybackPrefsStore = Record<string, FilePlaybackPrefs>;
 const MAX_PREF_ENTRIES = 200;

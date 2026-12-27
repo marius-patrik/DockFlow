@@ -25,19 +25,19 @@ export type UvUnwrapMethod =
 
 export interface UvUnwrapOptions {
   /** Smart project / seam-from-sharp angle limit, degrees. */
-  angleLimitDeg?: number;
+  angleLimitDeg?: number | undefined;
   /** Island packing margin in UV units. */
-  margin?: number;
+  margin?: number | undefined;
   /** Pack islands into 0..1 after unwrapping (default true). */
-  pack?: boolean;
+  pack?: boolean | undefined;
   /** Allow 90° rotation while packing. */
-  rotatePack?: boolean;
+  rotatePack?: boolean | undefined;
   /** Project-from-view axis: 0=x, 1=y, 2=z (default z). */
-  viewAxis?: 0 | 1 | 2;
+  viewAxis?: 0 | 1 | 2 | undefined;
   /** Follow-active-quads seed face. */
-  activeFace?: number;
+  activeFace?: number | undefined;
   /** UDIM tile number (1001 = origin tile) for packing offset. */
-  udimTile?: number;
+  udimTile?: number | undefined;
 }
 
 export type UvMapOperator =
@@ -67,24 +67,24 @@ export type UvEditOperator =
   | 'transform';
 
 export interface UvEditOptions {
-  margin?: number;
-  rotatePack?: boolean;
-  udimTile?: number;
-  iterations?: number;
+  margin?: number | undefined;
+  rotatePack?: boolean | undefined;
+  udimTile?: number | undefined;
+  iterations?: number | undefined;
   /** Minimize-stretch blend 0..1 (default 0.5). */
-  blend?: number;
+  blend?: number | undefined;
   /** Weld distance in UV units. */
-  distance?: number;
+  distance?: number | undefined;
   /** Snap-pixels texture resolution. */
-  resolution?: number;
+  resolution?: number | undefined;
   /** Snap-grid step in UV units. */
-  step?: number;
+  step?: number | undefined;
   /** Restrict island operators to one island index. */
-  island?: number;
+  island?: number | undefined;
   /** Transform operator deltas (island or whole map). */
-  move?: Vec2;
-  rotateDeg?: number;
-  scale?: Vec2;
+  move?: Vec2 | undefined;
+  rotateDeg?: number | undefined;
+  scale?: Vec2 | undefined;
 }
 
 const EPS = 1e-9;
@@ -721,7 +721,7 @@ export function unwrapMesh(
 export function applyUvMapOperator(
   mesh: BlenderMesh,
   operator: UvMapOperator,
-  options: { name?: string; index?: number } = {},
+  options: { name?: string | undefined; index?: number | undefined } = {},
 ): BlenderMesh {
   const { result, data } = withUv(mesh);
   const uniqueName = (base: string) => {
@@ -784,7 +784,10 @@ export function applyUvMapOperator(
 export function applyUvSeamOperator(
   mesh: BlenderMesh,
   operator: UvSeamOperator,
-  options: { edges?: Array<[number, number]>; angleLimitDeg?: number } = {},
+  options: {
+    edges?: Array<[number, number]> | undefined;
+    angleLimitDeg?: number | undefined;
+  } = {},
 ): BlenderMesh {
   const { result, data, map } = withUv(mesh);
   const seamSet = new Set(data.seams.map(([a, b]) => edgeKey(a, b)));

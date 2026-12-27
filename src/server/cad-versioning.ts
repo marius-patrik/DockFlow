@@ -107,9 +107,9 @@ export async function snapshotCadVersion(
   design: CadDesign,
   options: {
     source: CadVersionInfo['source'];
-    comment?: string;
-    milestone?: boolean;
-    force?: boolean;
+    comment?: string | undefined;
+    milestone?: boolean | undefined;
+    force?: boolean | undefined;
   },
 ): Promise<{ info: CadVersionInfo; created: boolean }> {
   const db = requireDb();

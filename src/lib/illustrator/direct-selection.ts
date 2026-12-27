@@ -138,7 +138,7 @@ export function moveDirectionHandle(
   ref: AnchorRef,
   which: 'in' | 'out',
   to: Vec,
-  options: { breakHandles?: boolean } = {},
+  options: { breakHandles?: boolean | undefined } = {},
 ): VectorDocument {
   return mapPathNode(doc, ref.nodeId, (node) => ({
     ...node,

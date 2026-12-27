@@ -63,7 +63,7 @@ export function GitStatusElement({ region }: StatusElementProps) {
     await queryClient.invalidateQueries(trpc.git.status.queryFilter());
     await queryClient.invalidateQueries(trpc.git.branches.queryFilter());
   };
-  const onError = (error: Error) =>
+  const onError = (error: { message: string }) =>
     toast.add({ title: 'Branch switch failed', description: error.message, type: 'error' });
   const checkout = useMutation(
     trpc.git.checkout.mutationOptions({

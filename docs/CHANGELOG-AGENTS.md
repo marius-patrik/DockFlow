@@ -4533,3 +4533,14 @@ Older entries: `docs/maintenance-log-archive.md`.
   conflict readout, numpad/global status) EN/CS/SK;
   `video.hotkeyCatalogue/hotkeyConflicts` auto-MCP. Parity
   242 -> 254 checked. Contract `docs/plans/video-hotkeys.md`.
+- 2026-12-27: strict-plus exactOptionalPropertyTypes slice 7:
+  regrowth from post-slice-6 surfaces (585 diagnostics, 47
+  exact-optional) widened to zero TS2375/2379; TS2304/TS2307
+  missing-name cluster restored (incl. WS_CONTROL_PREFIX,
+  pdf annotationToClient, SourceControl ChangeKind/STAGE_VERB);
+  root-cause fixes: CAD toolbarPins z.partialRecord (exhaustive
+  enum record rejected default customisation at runtime),
+  toast.success/error added to gated wrapper, VectorDocument
+  index signature, tRPC error helpers take {message}. Measured
+  585 -> 347; baseline shrunk 395 -> 347. Unit tests 166/166
+  targeted.

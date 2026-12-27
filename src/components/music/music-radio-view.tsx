@@ -124,7 +124,8 @@ export function MusicRadioView({
 
   const invalidate = () =>
     queryClient.invalidateQueries({ queryKey: trpc.music.radioStations.queryKey() });
-  const onError = (error: Error) => toast.add({ type: 'error', title: error.message });
+  const onError = (error: { message: string }) =>
+    toast.add({ type: 'error', title: error.message });
 
   const addAndMaybePlay = (input: Parameters<typeof addStation.mutate>[0], play: boolean) => {
     addStation.mutate(input, {

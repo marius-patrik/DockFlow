@@ -348,13 +348,13 @@ export interface CadLibraryEntry {
 }
 
 export interface CadLibraryQuery {
-  search?: string;
-  project?: string;
-  folder?: string;
-  includeTrashed?: boolean;
-  includeArchived?: boolean;
-  modifiedAfter?: string;
-  modifiedBefore?: string;
+  search?: string | undefined;
+  project?: string | undefined;
+  folder?: string | undefined;
+  includeTrashed?: boolean | undefined;
+  includeArchived?: boolean | undefined;
+  modifiedAfter?: string | undefined;
+  modifiedBefore?: string | undefined;
 }
 
 function fold(value: string): string {

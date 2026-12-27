@@ -349,7 +349,7 @@ export function RepoSocialActions({
   const [defaultBranchOnly, setDefaultBranchOnly] = useState(false);
   const social = useQuery(trpc.integrations.githubRepoSocial.queryOptions(base));
   const invalidate = () => void queryClient.invalidateQueries(trpc.integrations.pathFilter());
-  const onError = (title: string) => (error: Error) =>
+  const onError = (title: string) => (error: { message: string }) =>
     toast.add({ title, description: error.message });
   const setStarred = useMutation(
     trpc.integrations.githubSetStarred.mutationOptions({

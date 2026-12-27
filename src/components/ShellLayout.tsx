@@ -11,7 +11,6 @@ import {
   useSensor,
   useSensors,
 } from '@dnd-kit/core';
-import {
   arrayMove,
   horizontalListSortingStrategy,
   SortableContext,
@@ -21,7 +20,6 @@ import {
 } from '@dnd-kit/sortable';
 import { CSS } from '@dnd-kit/utilities';
 import { Trash2 } from 'lucide-react';
-import {
   type CSSProperties,
   lazy,
   type ReactNode,

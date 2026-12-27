@@ -72,7 +72,7 @@ export interface BlenderUvMap {
   /** Per face, per corner UV coordinates. */
   uvs: Vec2[][];
   /** Pinned corners (minimize stretch / unwrap keep them fixed). */
-  pinned?: boolean[][];
+  pinned?: boolean[][] | undefined;
 }
 
 export interface BlenderUvData {

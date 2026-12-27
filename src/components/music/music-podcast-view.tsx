@@ -102,7 +102,8 @@ export function MusicPodcastView({
   const exportOpml = useMutation(trpc.music.podcastExportOpml.mutationOptions());
   const importOpml = useMutation(trpc.music.podcastImportOpml.mutationOptions());
 
-  const onError = (error: Error) => toast.add({ type: 'error', title: error.message });
+  const onError = (error: { message: string }) =>
+    toast.add({ type: 'error', title: error.message });
   const invalidate = () => {
     void queryClient.invalidateQueries({ queryKey: trpc.music.podcastSubscriptions.queryKey() });
     void queryClient.invalidateQueries({ queryKey: trpc.music.podcastEpisodes.queryKey() });

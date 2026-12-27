@@ -109,13 +109,13 @@ async function fetchAdvanced(
 
 export interface DigestProbeInput {
   url: string;
-  headers?: Record<string, string>;
-  referrer?: string;
-  cookie?: string;
-  userAgent?: string;
-  proxyUrl?: string;
-  username?: string;
-  password?: string;
+  headers?: Record<string, string> | undefined;
+  referrer?: string | undefined;
+  cookie?: string | undefined;
+  userAgent?: string | undefined;
+  proxyUrl?: string | undefined;
+  username?: string | undefined;
+  password?: string | undefined;
 }
 
 /** Digest/basic-auth probe core; exported for the smoke script. */
