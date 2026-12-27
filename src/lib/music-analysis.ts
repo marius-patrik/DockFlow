@@ -84,7 +84,8 @@ export function estimateBpm(samples: Float32Array, sampleRate: number): BpmResul
   if (zeroScore <= 0) return null;
   for (let lag = minLag; lag <= maxLag && lag < envelope.length; lag++) {
     let score = 0;
-    for (let i = lag; i < envelope.length; i++) score += (envelope[i] ?? 0) * (envelope[i - lag] ?? 0);
+    for (let i = lag; i < envelope.length; i++)
+      score += (envelope[i] ?? 0) * (envelope[i - lag] ?? 0);
     // Mild prior favouring the 70-180 BPM range over octave errors.
     const bpm = 60_000 / (lag * hopMs);
     const prior = bpm >= 70 && bpm <= 180 ? 1 : 0.82;
@@ -98,7 +99,8 @@ export function estimateBpm(samples: Float32Array, sampleRate: number): BpmResul
   // Parabolic interpolation around the peak for sub-hop precision.
   const scoreAt = (lag: number) => {
     let score = 0;
-    for (let i = lag; i < envelope.length; i++) score += (envelope[i] ?? 0) * (envelope[i - lag] ?? 0);
+    for (let i = lag; i < envelope.length; i++)
+      score += (envelope[i] ?? 0) * (envelope[i - lag] ?? 0);
     return score / Math.max(1, envelope.length - lag);
   };
   const before = scoreAt(bestLag - 1);
@@ -248,7 +250,10 @@ export function estimateKey(samples: Float32Array, sampleRate: number): KeyResul
     }
   }
   if (!best) return null;
-  return { ...best, confidence: round2(clamp01((best.confidence - Math.max(0, second)) * 2 + best.confidence / 2)) };
+  return {
+    ...best,
+    confidence: round2(clamp01((best.confidence - Math.max(0, second)) * 2 + best.confidence / 2)),
+  };
 }
 
 export interface EnergyResult {
@@ -351,7 +356,11 @@ export function detectSegments(samples: Float32Array, sampleRate: number): Segme
   for (let w = span; w + span <= windows; w++) {
     const before = levels.slice(w - span, w).reduce((a, b) => a + b, 0) / span;
     const after = levels.slice(w, w + span).reduce((a, b) => a + b, 0) / span;
-    if (before > threshold && after > threshold && Math.abs(after - before) / Math.max(before, after) > 0.45) {
+    if (
+      before > threshold &&
+      after > threshold &&
+      Math.abs(after - before) / Math.max(before, after) > 0.45
+    ) {
       const at = round2(w * windowSec);
       if (markers.length === 0 || at - (markers[markers.length - 1] ?? 0) >= 8) markers.push(at);
     }

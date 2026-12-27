@@ -26,7 +26,22 @@ const FFMPEG = () => process.env.DOCKFLOW_FFMPEG ?? 'ffmpeg';
 
 async function decodePcm(file: string): Promise<Float32Array> {
   const proc = Bun.spawn(
-    [FFMPEG(), '-v', 'error', '-i', file, '-map', '0:a:0', '-ac', '1', '-ar', String(SAMPLE_RATE), '-f', 's16le', '-'],
+    [
+      FFMPEG(),
+      '-v',
+      'error',
+      '-i',
+      file,
+      '-map',
+      '0:a:0',
+      '-ac',
+      '1',
+      '-ar',
+      String(SAMPLE_RATE),
+      '-f',
+      's16le',
+      '-',
+    ],
     { stdout: 'pipe', stderr: 'pipe' },
   );
   const timer = setTimeout(() => proc.kill(), 120_000);
@@ -64,7 +79,19 @@ async function decodePcm(file: string): Promise<Float32Array> {
 
 async function measureLoudness(file: string): Promise<LoudnessResult | null> {
   const proc = Bun.spawn(
-    [FFMPEG(), '-hide_banner', '-i', file, '-map', '0:a:0', '-af', 'loudnorm=print_format=json', '-f', 'null', '-'],
+    [
+      FFMPEG(),
+      '-hide_banner',
+      '-i',
+      file,
+      '-map',
+      '0:a:0',
+      '-af',
+      'loudnorm=print_format=json',
+      '-f',
+      'null',
+      '-',
+    ],
     { stdout: 'pipe', stderr: 'pipe' },
   );
   const timer = setTimeout(() => proc.kill(), 180_000);
@@ -218,7 +245,12 @@ export const musicAnalysisProcedures = {
         errors: [],
       };
       jobs.set(userId, job);
-      if (rows.length) void runAnalysisQueue(userId, rows.map((row) => row.id), job);
+      if (rows.length)
+        void runAnalysisQueue(
+          userId,
+          rows.map((row) => row.id),
+          job,
+        );
       return job;
     }),
   analysisQueue: protectedProcedure.query(({ ctx }) => jobs.get(ctx.session.user.id) ?? null),

@@ -22,7 +22,11 @@ for (let beat = 0; beat < 32; beat++) {
 const clickResult = analyzePcm(click, sr);
 check('bpm 120 click track', Math.abs((clickResult.bpm ?? 0) - 120) < 2, String(clickResult.bpm));
 check('bpm confidence high', (clickResult.bpmConfidence ?? 0) > 0.5);
-check('intro silence detected', clickResult.introSilenceSec > 0.4, String(clickResult.introSilenceSec));
+check(
+  'intro silence detected',
+  clickResult.introSilenceSec > 0.4,
+  String(clickResult.introSilenceSec),
+);
 check('danceability high for steady beat', clickResult.danceability > 0.7);
 
 function chord(freqs: number[]): Float32Array {
@@ -40,7 +44,10 @@ const aMinor = analyzePcm(chord([220, 261.63, 329.63, 440]), sr);
 check('key A minor', aMinor.key === 'A' && aMinor.mode === 'minor', `${aMinor.key} ${aMinor.mode}`);
 check('camelot 8A', aMinor.camelot === '8A');
 check('valence major > minor', cMajor.valence > aMinor.valence);
-check('camelot neighbours compatible', camelotCompatible('8A', '9A') && camelotCompatible('8A', '8B'));
+check(
+  'camelot neighbours compatible',
+  camelotCompatible('8A', '9A') && camelotCompatible('8A', '8B'),
+);
 check('camelot distant incompatible', !camelotCompatible('8A', '3A'));
 
 const loudness = parseLoudnormJson(
@@ -52,15 +59,39 @@ check('loudnorm junk rejected', parseLoudnormJson('no json here') === null);
 
 const tracks = [
   {
-    id: 1, title: 'Loud', artist: 'A', album: '', durationMs: 1, artworkUrl: null,
-    residency: 'server', format: 'flac', sizeBytes: 1, favourite: false,
-    energy: 0.9, danceability: 0.8, valence: 0.7, loudnessLufs: -8, bpm: 128,
+    id: 1,
+    title: 'Loud',
+    artist: 'A',
+    album: '',
+    durationMs: 1,
+    artworkUrl: null,
+    residency: 'server',
+    format: 'flac',
+    sizeBytes: 1,
+    favourite: false,
+    energy: 0.9,
+    danceability: 0.8,
+    valence: 0.7,
+    loudnessLufs: -8,
+    bpm: 128,
     createdAt: new Date(),
   },
   {
-    id: 2, title: 'Quiet', artist: 'B', album: '', durationMs: 1, artworkUrl: null,
-    residency: 'server', format: 'flac', sizeBytes: 1, favourite: false,
-    energy: 0.2, danceability: 0.3, valence: 0.4, loudnessLufs: -22, bpm: 80,
+    id: 2,
+    title: 'Quiet',
+    artist: 'B',
+    album: '',
+    durationMs: 1,
+    artworkUrl: null,
+    residency: 'server',
+    format: 'flac',
+    sizeBytes: 1,
+    favourite: false,
+    energy: 0.2,
+    danceability: 0.3,
+    valence: 0.4,
+    loudnessLufs: -22,
+    bpm: 80,
     createdAt: new Date(),
   },
 ];
@@ -84,7 +115,13 @@ const { musicRouter } = await import('../src/server/music');
 const procedures = Object.keys(
   (musicRouter as unknown as { _def: { procedures: Record<string, unknown> } })._def.procedures,
 );
-for (const name of ['analyzeTrack', 'analyzeLibrary', 'analysisQueue', 'analysisQueueControl', 'analysisOverview'])
+for (const name of [
+  'analyzeTrack',
+  'analyzeLibrary',
+  'analysisQueue',
+  'analysisQueueControl',
+  'analysisOverview',
+])
   check(`procedure music.${name}`, procedures.includes(name));
 
 if (failures) {

@@ -23,6 +23,7 @@ import {
 } from 'lucide-react';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
+import { MusicAnalysisView } from '@/components/music/music-analysis-view';
 import {
   type MusicLibrarySection,
   type MusicLibraryTrack,
@@ -63,8 +64,8 @@ import {
   previousQueueIndex,
 } from '@/lib/music-queue';
 import { parseSmartPlaylistRules } from '@/lib/music-smart-playlist';
-import { parseVisualizerPrefs } from '@/lib/music-visualizer';
 import type { MusicStatsPeriod } from '@/lib/music-stats';
+import { parseVisualizerPrefs } from '@/lib/music-visualizer';
 import { useToolbarContributions } from '@/lib/toolbar';
 import { useTRPC } from '@/lib/trpc';
 
@@ -111,7 +112,15 @@ export function MusicPanel() {
   const [residency, setResidency] = useState<'client' | 'server'>('server');
   const [queue, setQueue] = useState<MusicQueueState>(emptyQueue);
   const [view, setView] = useState<
-    'browse' | 'queue' | 'stats' | 'radio' | 'podcasts' | 'now' | MusicLibrarySection | number
+    | 'browse'
+    | 'queue'
+    | 'stats'
+    | 'radio'
+    | 'podcasts'
+    | 'analysis'
+    | 'now'
+    | MusicLibrarySection
+    | number
   >('browse');
   const [positionMs, setPositionMs] = useState(0);
   const [durationMs, setDurationMs] = useState(0);
@@ -308,8 +317,7 @@ export function MusicPanel() {
         document.hidden &&
         'Notification' in window &&
         Notification.permission === 'granted' &&
-        parseVisualizerPrefs(localStorage.getItem('dockflow.music.visualizer'))
-          .notifyOnTrackChange
+        parseVisualizerPrefs(localStorage.getItem('dockflow.music.visualizer')).notifyOnTrackChange
       )
         new Notification(track.title, {
           body: track.artist,
@@ -719,6 +727,7 @@ export function MusicPanel() {
               'recent',
               'radio',
               'podcasts',
+              'analysis',
               'stats',
             ] as const
           ).map((section) => (
@@ -1083,6 +1092,7 @@ export function MusicPanel() {
             }}
           />
         )}
+        {view === 'analysis' && <MusicAnalysisView />}
         {view === 'stats' && (
           <MusicStatsView
             data={statistics.data}
