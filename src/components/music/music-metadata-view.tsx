@@ -220,14 +220,14 @@ export function MusicMetadataView(props: { trackId: number | null; trackTitle: s
                 </div>
               ))}
             </dl>
-            {extended.embeddedLyrics && (
+            {extended.lyrics && (
               <div className="mt-3">
                 <p className="text-sm font-medium">
                   {t('music.field_embeddedLyrics')}
-                  {extended.embeddedLyricsSynced ? ` · ${t('music.metadataSynced')}` : ''}
+                  {extended.lyricsSynced ? ` · ${t('music.metadataSynced')}` : ''}
                 </p>
                 <pre className="mt-1 max-h-40 overflow-auto whitespace-pre-wrap rounded-md bg-muted p-2 text-xs">
-                  {extended.embeddedLyrics}
+                  {extended.lyrics}
                 </pre>
               </div>
             )}
@@ -250,9 +250,9 @@ export function MusicMetadataView(props: { trackId: number | null; trackTitle: s
                       <tr key={conflict.field} className="border-t">
                         <td className="py-1 pr-3">{conflict.field}</td>
                         <td className="max-w-56 truncate py-1 pr-3">
-                          {displayValue(conflict.database)}
+                          {displayValue(conflict.databaseValue)}
                         </td>
-                        <td className="max-w-56 truncate py-1">{displayValue(conflict.file)}</td>
+                        <td className="max-w-56 truncate py-1">{displayValue(conflict.fileValue)}</td>
                       </tr>
                     ))}
                   </tbody>

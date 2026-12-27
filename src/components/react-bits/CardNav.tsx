@@ -495,7 +495,7 @@ const CardNav = ({
       {
         className: wide ? CTA_WIDE : CTA,
         tabIndex: wide && !open ? -1 : undefined,
-        onClick: event => {
+        onClick: (event: ReactMouseEvent<HTMLElement>) => {
           target.onClick?.(event);
           if (wide) setOpen(false);
         }
