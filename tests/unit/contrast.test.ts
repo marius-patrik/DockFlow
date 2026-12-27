@@ -1,0 +1,137 @@
+import { describe, expect, test } from 'bun:test';
+import { checkContrast } from '../../src/lib/contrast/check-contrast';
+import { contrastPairs } from '../../src/lib/contrast/contrast-pairs';
+import { contrastRatio } from '../../src/lib/contrast/contrast-ratio';
+import { resolveVarColor } from '../../src/lib/contrast/resolve-var-color';
+
+const vars = (entries: Record<string, string>) => new Map(Object.entries(entries));
+
+describe('resolveVarColor', () => {
+  test('plain colours, var chains and fallbacks', () => {
+    const map = vars({ '--a': '#112233', '--b': 'var(--a)', '--c': 'var(--missing, #ffffff)' });
+    expect(resolveVarColor('var(--b)', map)).toEqual({ r: 17, g: 34, b: 51, a: 1 });
+    expect(resolveVarColor('var(--c)', map)).toEqual({ r: 255, g: 255, b: 255, a: 1 });
+    expect(resolveVarColor('var(--missing)', map)).toBeNull();
+    expect(resolveVarColor('oklch(1 0 0)', map)).toEqual({ r: 255, g: 255, b: 255, a: 1 });
+  });
+  test('color-mix with transparent scales alpha, two-colour mix blends', () => {
+    const map = vars({ '--a': '#ff0000' });
+    const tint = resolveVarColor('color-mix(in oklch, var(--a) 25%, transparent)', map);
+    expect(tint?.a).toBeCloseTo(0.25);
+    expect(tint?.r).toBeCloseTo(255);
+    const blend = resolveVarColor('color-mix(in oklch, #000000 50%, #ffffff)', map);
+    expect(blend?.r).toBeCloseTo(127.5);
+    expect(blend?.a).toBe(1);
+  });
+  test('cycles and junk resolve to null', () => {
+    const map = vars({ '--a': 'var(--b)', '--b': 'var(--a)' });
+    expect(resolveVarColor('var(--a)', map)).toBeNull();
+    expect(resolveVarColor('not-a-colour', map)).toBeNull();
+  });
+});
+
+describe('contrastRatio', () => {
+  test('black on white is 21, identical colours are 1', () => {
+    const black = { r: 0, g: 0, b: 0, a: 1 };
+    const white = { r: 255, g: 255, b: 255, a: 1 };
+    expect(contrastRatio(black, white)).toBeCloseTo(21);
+    expect(contrastRatio(white, white)).toBeCloseTo(1);
+  });
+  test('translucent foreground composites over the background', () => {
+    const halfBlack = { r: 0, g: 0, b: 0, a: 0.5 };
+    const white = { r: 255, g: 255, b: 255, a: 1 };
+    const grey = { r: 127.5, g: 127.5, b: 127.5, a: 1 };
+    expect(contrastRatio(halfBlack, white)).toBeCloseTo(contrastRatio(grey, white));
+  });
+});
+
+describe('contrastPairs', () => {
+  test('foreground vars pair with their surface at AA thresholds', () => {
+    const pairs = contrastPairs([
+      '--background',
+      '--foreground',
+      '--card',
+      '--card-foreground',
+      '--muted-foreground',
+      '--tab-inactive-foreground',
+      '--ring',
+      '--window-control-close-glyph-foreground',
+    ]);
+    expect(pairs).toContainEqual({
+      foreground: '--foreground',
+      background: '--background',
+      threshold: 4.5,
+    });
+    expect(pairs).toContainEqual({
+      foreground: '--card-foreground',
+      background: '--card',
+      threshold: 4.5,
+    });
+    expect(pairs).toContainEqual({
+      foreground: '--muted-foreground',
+      background: '--background',
+      threshold: 4.5,
+    });
+    expect(pairs).toContainEqual({
+      foreground: '--tab-inactive-foreground',
+      background: '--background',
+      threshold: 3,
+    });
+    expect(pairs).toContainEqual({
+      foreground: '--ring',
+      background: '--background',
+      threshold: 3,
+    });
+    expect(pairs.some((pair) => pair.foreground.includes('-glyph-'))).toBe(false);
+  });
+  test('-background surface wins over the base var', () => {
+    const pairs = contrastPairs([
+      '--background',
+      '--status-error',
+      '--status-error-background',
+      '--status-error-foreground',
+    ]);
+    expect(pairs).toContainEqual({
+      foreground: '--status-error-foreground',
+      background: '--status-error-background',
+      threshold: 4.5,
+    });
+  });
+});
+
+describe('checkContrast', () => {
+  test('measures, flags failures worst-first, skips unresolvable pairs', () => {
+    const results = checkContrast(
+      vars({
+        '--background': '#ffffff',
+        '--foreground': '#000000',
+        '--card': '#ffffff',
+        '--card-foreground': '#eeeeee',
+        '--broken-foreground': 'var(--missing)',
+      }),
+    );
+    const card = results.find((result) => result.foreground === '--card-foreground');
+    expect(card?.pass).toBe(false);
+    expect(card?.ratio).toBeLessThan(1.2);
+    expect(results[0].foreground).toBe('--card-foreground');
+    expect(results.find((result) => result.foreground === '--foreground')?.pass).toBe(true);
+    expect(results.some((result) => result.foreground === '--broken-foreground')).toBe(false);
+  });
+  test('transparent button background falls back to the base surface', () => {
+    const results = checkContrast(
+      vars({
+        '--background': '#ffffff',
+        '--primary': '#000000',
+        '--primary-button-background': 'transparent',
+        '--primary-foreground': '#ffffff',
+      }),
+    );
+    expect(results).toContainEqual(
+      expect.objectContaining({
+        foreground: '--primary-foreground',
+        background: '--primary',
+        pass: true,
+      }),
+    );
+  });
+});

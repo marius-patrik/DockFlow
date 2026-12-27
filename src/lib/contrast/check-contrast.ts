@@ -1,4 +1,4 @@
-import { contrastPairs, type ContrastPair } from './contrast-pairs';
+import { type ContrastPair, contrastPairs } from './contrast-pairs';
 import { contrastRatio } from './contrast-ratio';
 import { resolveVarColor } from './resolve-var-color';
 

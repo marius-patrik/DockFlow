@@ -38,7 +38,9 @@ export function resolveVarColor(
     // result alpha also scales by total/100 when percentages sum < 100.
     const alpha = (first.a * weight + second.a * (1 - weight)) * Math.min(1, total / 100);
     const blend = (a: number, b: number, aAlpha: number, bAlpha: number) =>
-      alpha > 0 ? (a * aAlpha * weight + b * bAlpha * (1 - weight)) / (alpha / Math.min(1, total / 100)) : 0;
+      alpha > 0
+        ? (a * aAlpha * weight + b * bAlpha * (1 - weight)) / (alpha / Math.min(1, total / 100))
+        : 0;
     return {
       r: blend(first.r, second.r, first.a, second.a),
       g: blend(first.g, second.g, first.a, second.a),

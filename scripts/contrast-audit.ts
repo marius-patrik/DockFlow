@@ -77,10 +77,14 @@ const pinned = new Map(baseline.map((f) => [f.key, f.ratio]));
 const fresh = all.filter((f) => !pinned.has(f.key) || f.ratio < (pinned.get(f.key) ?? 0) - 0.01);
 const fixed = baseline.filter((f) => !all.some((a) => a.key === f.key));
 for (const f of all) {
-  console.log(`  ${pinned.has(f.key) ? 'pinned' : 'NEW   '} ${f.key}: ${f.ratio}:1 < ${f.threshold}:1`);
+  console.log(
+    `  ${pinned.has(f.key) ? 'pinned' : 'NEW   '} ${f.key}: ${f.ratio}:1 < ${f.threshold}:1`,
+  );
 }
 if (fixed.length) {
-  console.log(`contrast-audit: ${fixed.length} pinned failure(s) fixed — shrink baseline (--write-baseline)`);
+  console.log(
+    `contrast-audit: ${fixed.length} pinned failure(s) fixed — shrink baseline (--write-baseline)`,
+  );
 }
 if (fresh.length) {
   console.error(`contrast-audit: ${fresh.length} new/worsened contrast failure(s)`);

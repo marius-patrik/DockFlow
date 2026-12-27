@@ -16,6 +16,7 @@ import { Separator } from '@/components/ui/separator';
 import { Slider } from '@/components/ui/slider';
 import { Textarea } from '@/components/ui/textarea';
 import { toast } from '@/components/ui/toast';
+import { checkContrast } from '@/lib/contrast/check-contrast';
 import { updateSettingsValues, useSetting } from '@/lib/settings';
 import {
   parseThemeOverrides,
@@ -144,6 +145,28 @@ export function ThemeEditor() {
 
   const overriddenCount = Object.keys(overrides[mode]).length;
 
+  // WCAG contrast over the declared pairs (src/lib/contrast), measured on
+  // the effective editor values: registry defaults + this mode's
+  // overrides (profile activation writes its stack into the same
+  // overrides, so this is what the shell paints).
+  const contrast = useMemo(() => {
+    const vars = new Map<string, string>();
+    for (const variable of THEME_VARIABLES) {
+      if (variable.type === 'color') vars.set(variable.name, themeValue(variable, mode, overrides));
+    }
+    return checkContrast(vars);
+  }, [mode, overrides]);
+  const contrastFailures = useMemo(() => contrast.filter((result) => !result.pass), [contrast]);
+  const contrastWarningByVar = useMemo(() => {
+    const byVar = new Map<string, string>();
+    for (const failure of contrastFailures) {
+      const text = `${failure.ratio}:1 < ${failure.threshold}:1`;
+      if (!byVar.has(failure.foreground)) byVar.set(failure.foreground, text);
+      if (!byVar.has(failure.background)) byVar.set(failure.background, text);
+    }
+    return byVar;
+  }, [contrastFailures]);
+
   const query = search.trim().toLowerCase();
   const searchMatches = useMemo(() => {
     if (!query) return null;
@@ -219,6 +242,42 @@ export function ThemeEditor() {
         aria-label="Search theme variables"
       />
 
+      {contrastFailures.length > 0 ? (
+        <div
+          role="status"
+          className="space-y-1.5 rounded-md border border-warning/50 bg-warning/10 px-3 py-2"
+        >
+          <p className="text-sm font-medium text-warning">
+            {contrastFailures.length} contrast pair{contrastFailures.length === 1 ? '' : 's'} below
+            WCAG AA in {mode} mode
+          </p>
+          <ul className="space-y-0.5">
+            {contrastFailures.slice(0, 12).map((failure) => (
+              <li key={`${failure.foreground} on ${failure.background}`}>
+                <button
+                  type="button"
+                  className="font-mono text-xs text-muted-foreground hover:text-foreground"
+                  onClick={() => setSearch(failure.foreground)}
+                >
+                  {failure.foreground} on {failure.background}: {failure.ratio}:1 &lt;{' '}
+                  {failure.threshold}:1
+                </button>
+              </li>
+            ))}
+          </ul>
+          {contrastFailures.length > 12 ? (
+            <p className="text-xs text-muted-foreground">
+              …and {contrastFailures.length - 12} more, worst first. Rows involved carry a contrast
+              badge.
+            </p>
+          ) : null}
+        </div>
+      ) : (
+        <p role="status" className="text-xs text-muted-foreground">
+          All {contrast.length} declared contrast pairs meet WCAG AA in {mode} mode.
+        </p>
+      )}
+
       {searchMatches ? (
         <div className="space-y-2">
           <p className="text-xs text-muted-foreground">
@@ -234,6 +293,7 @@ export function ThemeEditor() {
                 variable={variable}
                 value={themeValue(variable, mode, overrides)}
                 overridden={variable.name in overrides[mode]}
+                contrastWarning={contrastWarningByVar.get(variable.name) ?? null}
                 onChange={setVar}
                 onReset={resetVar}
               />
@@ -281,6 +341,7 @@ export function ThemeEditor() {
                       variable={variable}
                       value={themeValue(variable, mode, overrides)}
                       overridden={variable.name in overrides[mode]}
+                      contrastWarning={contrastWarningByVar.get(variable.name) ?? null}
                       onChange={setVar}
                       onReset={resetVar}
                     />
@@ -320,12 +381,15 @@ const ThemeVarRow = memo(function ThemeVarRow({
   variable,
   value,
   overridden,
+  contrastWarning,
   onChange,
   onReset,
 }: {
   variable: ThemeVariable;
   value: string;
   overridden: boolean;
+  /** Worst failing contrast pair involving this var, e.g. "3.2:1 < 4.5:1". */
+  contrastWarning: string | null;
   onChange: (variable: ThemeVariable, value: string) => void;
   onReset: (variable: ThemeVariable) => void;
 }) {
@@ -343,6 +407,13 @@ const ThemeVarRow = memo(function ThemeVarRow({
         </Label>
         <p className="truncate font-mono text-[11px] text-muted-foreground">{variable.name}</p>
       </div>
+      {contrastWarning ? (
+        <Tip content={`Below WCAG AA contrast: ${contrastWarning}`}>
+          <span className="shrink-0 rounded border border-warning/50 px-1.5 py-0.5 font-mono text-[11px] text-warning">
+            {contrastWarning}
+          </span>
+        </Tip>
+      ) : null}
       {variable.type === 'color' ? (
         <ColorPicker
           id={id}
