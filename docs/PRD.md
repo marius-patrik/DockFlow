@@ -1,0 +1,382 @@
+# Dockflow — Product Requirements Document
+
+> **Self-maintaining.** Every change that adds/removes a panel or feature,
+> changes a requirement, a status, or the roadmap updates this file **in the
+> same change**. Statuses must be honest: `done` = implemented + verified in
+> the live client, `partial` = implemented with named gaps, `planned` = not
+> built. Never mark `done` for stubs. Architecture decisions go in
+> `docs/adr/` (new ADR, supersede old ones — don't rewrite history).
+> Working conventions/gotchas go in `AGENTS.md`. Office parity detail lives
+> in `docs/parity/`. Run `bun run verify` before reporting work done.
+>
+> Last backfilled: 2026-12-27, from `AGENTS.md`, `README.md`, `TODO.md`,
+> `docs/parity/*`, git history (scaffold 2026-12-27 → `48401ab`), and the
+> code. Owner: Patrik. Name "Dockflow" is a placeholder chosen by Percy;
+> Patrik has not specified a final name/purpose statement.
+
+## 1. Vision
+
+One desktop-style workspace that replaces the pile of separate apps Patrik
+works in: code editor, file explorer, git/GitHub client, terminal, database
+client, diagram editor, AI chat + coding agents, web browser, password/
+passkey keychain, and office documents (Word/Excel/PowerPoint parity) —
+all in a single dockable shell, all state synced per account, all heavy
+processing on the server so the client is a thin frontend that can run
+anywhere (browser tab today, Tauri desktop build later).
+
+The bar is not "a demo of each": each app aims at parity with the best
+dedicated tool (VS Code, TablePlus, 1Password, Word/Excel/PowerPoint),
+tracked feature-by-feature where that matters (`docs/parity/`).
+
+## 2. Users
+
+- **Primary (only, today): Patrik.** Technical, terse, stacks requirements
+  mid-task, pushes back on claimed limitations, wants dependency choices
+  discussed before features are added. Works from his Mac; Dockflow dev
+  runs on Muse's VM, live client at `http://127.0.0.1:5173` (reverse SSH
+  tunnel) and tailnet-only `https://mac.taildbbf82.ts.net:8443`.
+- Future multi-user is not a goal; per-account data separation exists
+  because auth exists, not because of a SaaS plan.
+
+## 3. Product principles (binding, from Patrik)
+
+1. **Discuss dependencies first.** Propose options with trade-offs and ask
+   before adding libraries/features. Never pick unilaterally.
+2. **Everything through the server; client is frontend only.** Formula
+   calc, parsing/conversion/export, search, git, DB, AI, browser proxy,
+   heavy rendering: server. Client renders UI, sends edits, receives
+   results/diffs. Exceptions by design: keychain vault crypto
+   (zero-knowledge) and UI state. See ADR-0017.
+3. **Data everywhere.** Everything persists localStorage + Postgres per
+   account; newer copy wins on sign-in.
+4. **Content-only panels.** No secondary headers/toolbars inside panels.
+   Tools live in the titlebar via hook/contribution systems (toolbar,
+   context menu, keybindings, tooltips, omnibar). Apps may have their own
+   sidebars, consistent with the main sidebar. ADR-0007, ADR-0008.
+   The context menu is fully customisable per target type (show/hide/
+   rename/reorder/regroup, submenu structure, custom command/panel/file/
+   URL/shell actions) via Settings → Context menu and the stackable
+   `context-menu.json` profile layer.
+5. **Unified chrome.** Sidebar/titlebar/statusbar are one shell surface,
+   no borders between them; main area is a rounded inset card; one uniform
+   spacing token governs every gap/margin/padding (no stacked
+   margin+padding+gap). ADR-0009.
+6. **Tab shape ≠ highlight.** Tab style chooses shape only; highlight
+   style chooses the active indication, consistently across the whole UI.
+   ADR-0010.
+7. **Parity means verified.** A feature/parity box is done only when
+   implemented and verified end-to-end, not when UI exists. ADR-0022.
+8. **No silent limits.** Hard walls (DRM, antibot, Apple sign-in) are
+   explained precisely with the mechanism, not waved away.
+9. **Production commercial grade** (Patrik 2026-12-27). Dockflow targets
+   Anthropic/OpenAI-grade UX: guided first run, designed empty/loading/
+   error/success/offline states on every surface, deliberate microcopy,
+   WCAG 2.2 AA, full keyboard operation, undo/data-loss protection,
+   in-app help. The exhaustive prioritised checklist with acceptance
+   criteria is `docs/UX-IMPROVEMENTS.md` (206 items, P0/P1/P2, screenshot
+   audit evidence); boxes flip only with verification. Ultracustomizable
+   is a feature: production polish works across all profiles/themes/
+   placements and never removes customisation.
+
+## 4. Shell / UX requirements
+
+| Requirement | Status |
+|---|---|
+| Dockview workspace: split, float, maximise, drag tabs between main + secondary panel area (`mod+j`, configurable location, close-X closes all tabs + collapses) | done |
+| Secondary sidebar tab area: Dockview edge group left/right, side independent of main sidebar, toggle element + `mod+alt+b` + View menu, drag tabs to/from main + secondary panel, +/layout controls, hover-only centred sash, uniform gaps, corners follow mainCorners, persisted per account, close-X closes tabs + collapses; side/width/toggle-location settings; same-side conflict flips the other area | done |
+| Default layout = Patrik's screenshot (right sidebar: Pinned, Files tree, account; titlebar menubar; statusbar workspace switcher + omnibar + git status; empty main) | done |
+| Layout remember/recover (localStorage + Postgres), corrupt blobs pruned, reset = close all; empty default layout | done |
+| No pop-out windows (removed; saved popouts restore as floating) | done |
+| Pinned sidebar (not "Panels"), Settings unpinned by default, collapsed icon rail exactly centred, click empty rail expands, width 180–480 drag + slider, sidebar left/right, toggle icon flips with side and matches panel-toggle style | done |
+| Pinned apps placement: sidebar / VS Code activity bar (left/right independent) / macOS floating dock (magnification) / Windows edge dock (labels), drag-reorder, context Placement submenu, highlight style, profile defaults (VS Code/macos/Windows/Dockflow), persisted per account, live switch (ADR-0025) | done |
+| Global toolbar: one titlebar toolbar for every tab (shell element `toolbar-actions`, movable in edit mode, overflow menu, icons/labels setting), focused-target actions first (file/folder, db cell, diagram node/edge, git change, document text) then active panel actions; no toolbars inside tabs — Browser nav, Document mode/formatting, PDF page bars are contributions (ADR-0026, `docs/plans/global-toolbar.md`) | done |
+| Repo selector: status-bar dropdown (shell element `repo-selector`, shell-layout v4) over workspace folders + clones, ALL the user's GitHub repos (full pagination) and public GitHub search; uncloned repos offer clone & open or open in GitHub tab (in-app); active repo drives Files / Source Control / GitHub selection / new terminal cwd, persisted per account + recent list (`docs/plans/repo-selector.md`) | done |
+| Sidebar lower-section dropdown: Files / Source Control / GitHub / Outline / Search; tab and sidebar views are unified components (density variant only) | done |
+| One merged titlebar; titlebar/statusbar/sidebar placement settings; no logo/"Dockflow" text in toolbar; no titlebar layout button (layout controls in every tab bar) | done |
+| Shell layout edit mode: 18 element types movable between titlebar/statusbar/sidebar (dnd-kit), inspector (flex/align/style), add-element palette, reset; reachable from View menu, `Cmd+Shift+L`, Settings, account menu, right-click chrome, palette | done |
+| Omnibar contribution system: active panel drives omnibar (files, settings, chat send, DB tables, code+symbols, diagrams, git, GitHub, terminal, browser address, keychain, document); `Cmd+K` global palette, mode chip, Escape returns, `mod+l` focus; placement header/statusbar/sidebar/hidden/floating | done |
+| Omnibar backdrop: none (default, blur off) / blur / frosted / colour + amount/opacity | done |
+| Tab styles (shape): pill (default) / molded / filled / flat; pill = solid button variables, button radius, equal gaps edge→icon→text→close→edge, identical geometry all states | done |
+| Highlight styles: fill (default) / bottom-line / top-line / side-line / border / dot / glow, theme vars, applied UI-wide | done |
+| `+` button in every tab bar (all tab types, opens in that group), alignment setting; layout controls flush right, no border | done |
+| Parametric theming: 125+ variables, 9 groups + Shell, dark/light defaults, presets/import/export, react-colorful picker everywhere (no native colour inputs); Monaco/xterm/Mermaid/Dockview follow vars; Monaco chrome/syntax/widgets derived from shell palette + per-profile editor vars, shared `useMonacoOptions` (font/density/motion) on every Monaco surface | done |
+| Stacking themes + profiles (ADR-0024): profile = folder of JSONs (profile/layout/color/ui-icons/file-icons/context-menu), built-in Dockflow/VS Code/Claude/ChatGPT/macOS/Windows, ordered stack editor, user tweaks preserved on top, folder/zip import-export, VS Code theme import, icon packs/mappings/custom SVG uploads | partial (built + smoke/headless verified; server restart needed for data/profiles folder mirroring) |
+| Density (compact/comfortable/spacious) actually scales rows/controls/menus/tables/bars; accent colour derives primary/ring/tints/selection | done |
+| Animated icons (Lucide Animated) everywhere an equivalent exists, parent-hover trigger, reduced-motion, `appearance.animateIcons` toggle | done |
+| i18n EN/CS/SK (i18next), language button location setting | done |
+| Settings: schema in repo-root `settings.json`, custom renderer, shadcn field + zod, in-panel section nav, JSON view, keybindings rebindable, pinned editor, theme editor; lazy sections (instant open) | done |
+| Async ownership (ADR-0027): revisioned save queue for Document/Diagram/Settings/Layout (single-flight, coalescing, delete tombstone), `baseUpdatedAt` optimistic concurrency on whole-record saves, per-account settings/clipboard mirrors + account epoch guards, vault lock epoch (key/plaintext cleared on vault change), deterministic shell-layout ids (settings writes keep shell mounted) | done (smoke 30/30; API restart needed for server precondition) |
+| Clipboard: cut/copy/paste/select-all in right-click menus everywhere with correct enablement; history manager (text/rich/image, pin/search/delete/re-copy, `mod+shift+v`), persisted per account, sensitive copies excluded | done |
+| Context menus, tooltips (custom, never native `title=`), keybinding registry — all contribution systems | done |
+| Panel error boundaries; corrupt/unknown panels in saved layouts skipped | done |
+| Right-clicking a non-active tab acts on that tab (by-id layout ops) | done |
+
+## 5. Panels / apps
+
+### 5.1 Files — done
+Full tab + compact sidebar tree (shared `FileTree`), Simple Icons, ripgrep
+search, @parcel/watcher live updates, real file CRUD, `.env` 403 (except
+`.env.example`), path-traversal/symlink guards. Document-type files open in
+Document tab. Sidebar highlight derives from active panel (clears on close).
+
+### 5.2 Code (editor) — done
+Monaco, per-file Dockview tabs `editor:<path>`, dirty dot, untitled buffer
+with save-as, no internal header, Save via File menu + Cmd+S, outline/
+symbol search via omnibar, reveal requests from sidebar search/outline.
+
+### 5.3 Git / Source Control — done
+simple-git + dugite bundled git: status, stage/unstage/discard
+(worktree/staged/untracked), commit, branches, fetch/pull/push, log,
+Monaco DiffEditor + react-diff-view word diffs. Unified tab/sidebar
+component; sidebar diff click opens Git tab with pending selection.
+
+### 5.4 GitHub — partial (full-parity programme)
+Full in-app GitHub client (`docs/plans/github-client.md`,
+`docs/parity/github.md`): ALL accessible repos (paginated) with
+search/sort/filter, repo detail (README, files, branches, commits,
+issues, PRs, Actions runs/jobs, releases), issue/PR view + comment +
+create + close/reopen + merge, notifications with mark-read, search.
+Nothing opens an external website; "Open in browser tab" is an explicit
+context action targeting Dockflow's Browser tab. Login via `gh` CLI
+device flow (no OAuth app; ADR-0018), verified working 2026-12-27.
+OAuth-app provider also wired but unconfigured (see §7).
+
+### 5.5 Terminal — done
+xterm.js + Bun PTY over WebSocket, session-gated (unauthenticated WS
+rejected). Cosmetic "no job control" bash warning known.
+
+### 5.6 Database — partial
+TanStack Table grid, server pagination/sort/filter, inline edit/insert/
+delete (PK-validated), structure/DDL, Monaco SQL console with read-only
+toggle default ON (single-statement, engine-enforced on every engine),
+tables sidebar (collapsible, drag-resizable, persisted). Any database:
+Postgres + MySQL/MariaDB (mysql2, **untested live — no server**) +
+SQLite (bun:sqlite, files restricted to project `data/`), saved
+connections, AES-256-GCM encrypted passwords, built-in Dockflow
+Postgres default. App-internal tables stay hidden and unreachable
+(raw SQL runs under a restricted role) until the machine-owner account
+reveals them in Settings.
+
+### 5.7 Diagram — partial
+Interactive-first React Flow visual editor (shape palette, drag-connect
+edges with labels/styles, grouping, alignment, minimap, undo/redo) +
+Monaco Mermaid code view, bidirectional sync for the flowchart subset;
+non-flowchart types code+preview with notice; unparsed lines preserved
+verbatim, never dropped. Templates, SVG/PNG export, library
+localStorage + Postgres, opens blank untitled, lazy-loaded (instant open).
+Gaps: full Mermaid grammar ↔ visual round-trip beyond flowcharts.
+
+### 5.8 Chat + AI — partial
+- **Models:** LiteLLM gateway (127.0.0.1:4000, 9 placeholder models,
+  starts with zero provider keys) + AI SDK streaming chat, conversation
+  sidebar, attachments ≤10 MB, stop/regenerate/edit-last, model picker +
+  free-text, XSS-safe markdown, localStorage + Postgres. **Blocked on
+  Patrik adding a provider key to `.env`** (then restart gateway).
+  Token-usage footer likely never shows; model not persisted per
+  conversation.
+- **ACP agents:** Claude Code/Codex/Gemini/Mock presets, spawn-on-action
+  stdio, SSE with replay, permission queue UI, fs/terminal restricted to
+  project root (`.env*` refused), env allowlist. Mock smoke-tested;
+  **real agents untested** (CLIs/keys absent). Sessions in-memory.
+- **Percy bridge:** pinned Percy conversation wired to this exact Muse
+  chat via file mailbox (`ops/percy-bridge.md`), owner-only, async
+  (seconds, no token streaming). Proven end-to-end 2026-12-27. ADR-0013.
+
+### 5.9 Browser — partial
+Scramjet rewriting proxy, native iframe rendering, per-page tabs, history/
+bookmarks/downloads/session in Postgres + local, private tabs, ad/tracker
+blocklist (~90 domains), find/zoom/view-source/eruda devtools, popup→tab,
+PDF→Document handoff, clear-data, SSRF guard, keychain autofill +
+`navigator.credentials` forwarding, auth-gated wisp endpoint for a future
+TLS transport. Accepted hard limits: Widevine DRM (CDM attestation,
+origin-bound licences — cannot forge), antibot (VM datacenter IP + server
+TLS fingerprint), hardware-attestation sites refuse. Known gaps: buffered
+transport (64 MB cap, no streaming), blob URLs, Content-Disposition
+downloads not intercepted. Companion extension deferred (§9). ADR-0014.
+
+### 5.10 Keychain — partial
+Client-side envelope crypto (Argon2id KEK → wrapped vault key → per-item
+XChaCha20-Poly1305, AAD-bound), recovery key, auto-lock, clipboard clear,
+HIBP k-anonymity proxy. 7 item types (login+TOTP, passkey, OTP, card,
+identity, note, API/SSH key), folders/tags/favourites/trash, generator +
+zxcvbn, Bitwarden/CSV import, encrypted export, OTP QR enrol/scan.
+Virtual passkey authenticator (ES256, fmt-`none` attestation, confirmation
+dialog, injection into proxied pages); smoke-verified signature + wrong-RP
+rejection. Bridge trust boundary: shell-mounted host, registered-frame
+source binding, panel-read page identity, rpId/autofill host validation,
+confirmation before every secret release, origin-pinned responses;
+browser iframe sensitive permissions default-denied
+(`docs/plans/browser-keychain-trust-boundary.md`). Metadata (title/username/urls) plaintext for search —
+documented trade-off. **Real-RP passkey registration untested live.**
+ADR-0015.
+
+### 5.11 Document — partial
+One editor for any file type. Tiptap WYSIWYG (styles/tables/tasks/images/
+links/highlight/align/find-replace/outline/comments/word count), Typst
+source (Monaco + server-compile PDF preview), LaTeX, Markdown;
+WYSIWYG↔Typst serializer (server `document.typst.*`); DOCX/MD/LaTeX/HTML/ODT via server pandoc
+`--sandbox`; PDF export via Typst. PDF mode: pdf.js render/annotations/
+search (client rendering) + server pdf-lib form fill/merge/split/reorder/redact and server pdf.js text extraction (`document.pdf.*`, docs/plans/server-processing-phase-1.md). Templates,
+page setup + header/footer, autosave workspace + account. Word parity
+tracked in `docs/parity/document.md` (789 items, 0 checked — parity
+verification has not started; existing features must be verified against
+the list before boxes flip). ADR-0016.
+
+### 5.12 Sheet (Excel parity) — planned
+Not built. 854-item checklist in `docs/parity/sheet.md`. Stack choice
+pending Patrik (Univer recommended vs FortuneSheet vs custom); server-side
+formula engine + xlsx parse/export per ADR-0017/0021.
+
+### 5.13 Slide (PowerPoint parity) — planned
+Not built. 596-item checklist in `docs/parity/slide.md`. No good OSS
+PowerPoint editor exists; custom canvas editor + server pptx parse/export
+recommended; stack choice pending Patrik.
+
+### 5.13b Image (Photoshop parity) — planned
+Not built. 602-item checklist in `docs/parity/photoshop.md`; plan+contract
+`docs/plans/photoshop-editor.md` (panel `image`, tile-based server document,
+latency tiers). Stack choices D1–D9 pending Patrik; no implementation/deps
+until picks land.
+
+### 5.14 KiCad (PCB designer parity) — planned
+Not built. 531-item checklist in `docs/parity/kicad.md`; plan + contract in
+`docs/plans/kicad-editor.md` (schematic/PCB/symbol/footprint/3D sub-editor
+tabs, server-side ERC/DRC/routing/SPICE/exports, native KiCad file formats).
+Dependency choices pending Patrik (geometry kernel, autorouter, ngspice,
+3D/STEP, parser — options with trade-offs in the plan §7).
+
+### 5.15 CAD (Fusion 360 parity) — planned
+Not built. 718-item checklist in `docs/parity/fusion360.md`; plan + contract
+in `docs/plans/fusion360-editor.md` (parametric feature-tree document,
+server-side B-rep kernel/sketch solver/simulation/CAM, tessellated viewport
+client, sketch+extrude first slice). Dependency choices pending Patrik
+(OpenCascade server-native vs WASM, three.js viewport, planegcs vs custom
+sketch solver, CalculiX FEA, CAM engine — options with trade-offs in plan).
+
+### 5.16 Blender (3D editor parity) — planned
+Not built. 715-item checklist in `docs/parity/blender.md`; plan + contract
+in `docs/plans/blender-editor.md` (scene/data-block model, server-side
+evaluation/simulation/baking/path tracing, client viewport interaction
+tiers, viewport+modelling first slice). Dependency choices pending Patrik
+(three.js vs Babylon vs custom WebGPU, mesh kernel, physics, Cycles
+service, `.blend` bridge, sculpt structures — options with trade-offs in
+plan §7).
+
+### 5.17 Settings — done (see §4)
+Sections: general, appearance, editor, terminal, chat, browser, keychain,
+clipboard, document (+ theme/pinned/keybindings/JSON views).
+
+### 5.18 Removed (do not resurrect without Patrik)
+Overview, Components, Virtual, Data/notes, standalone PDF (merged into
+Document), pop-out windows.
+
+## 6. Architecture requirements
+
+- Stack: Bun, React 19, TypeScript, Rsbuild, Tauri (desktop; never
+  Electron), Dockview, Zustand, i18next, Tailwind 4 + shadcn Base UI Nova
+  (33 ui primitives in use; toast/field are the Base UI forms), Biome, tRPC 11 +
+  TanStack Query, Drizzle. ADR-0001…0006.
+- Plain PostgreSQL (embedded cluster on VM), never Supabase. ADR-0002.
+- Dev topology: Rsbuild 127.0.0.1:5173 proxies `/api` → Bun API
+  127.0.0.1:3001; LiteLLM 127.0.0.1:4000; everything binds VM localhost;
+  Mac access via private tunnel + tailnet-only Tailscale Serve. No public
+  exposure, no GitHub push, no Docker on Mac without Patrik's instruction.
+- Self-recovery: systemd `dockflow-db/api/dev/tunnel/litellm`
+  (Restart=always), tunnel retry loop heals Mac sleep/wake, 10-min
+  watchdog runs `ops/ensure-stack.sh` on health failure (silent when
+  healthy; worst ~10 min after VM replacement).
+- Vendor component libraries: Hairline UI 319/343 (24 Pro blocks need
+  All-Access), React Bits 242 TS-Tailwind variants; lint-exempt.
+- Verification: `bun run verify` (format, lint, typecheck, unit tests
+  in `tests/unit/` for pure libs, build, smoke tests, headless
+  screenshot + flow tests in `scripts/e2e-flow.ts` — sign in, open
+  panels, settings change, terminal echo — parity counts, docs
+  freshness; contract `docs/plans/test-floor.md`).
+  Headless Chrome at `~/workspace/tools/pwtest/`; screenshot + measure
+  geometry for visual fixes; never use Patrik's credentials.
+
+## 7. Auth requirements
+
+- Better Auth email/password: **live**. Notes/settings/layouts/etc.
+  per-user, session-gated; terminal WS rejects unauthenticated.
+- One account control only: sidebar footer; global sign-in dialog; every
+  SignInRequired panel has a working Sign in button.
+- GitHub: `gh` CLI device flow (no OAuth app) primary; OAuth provider
+  wired with service scopes + account linking, env-gated, unconfigured.
+- Google: provider wired (Drive/Calendar/Gmail read scopes), env-gated,
+  **pending Patrik creating OAuth client** (`TODO.md`).
+- Apple: code ready, **cannot go live on 127.0.0.1** — paid developer
+  account + verified HTTPS domain required.
+- Social providers must use the services' APIs, not just authenticate.
+
+## 8. Security requirements
+
+- Secrets in `.env`, never chat; `.env*` refused by file APIs and ACP fs.
+- Path traversal/symlink guards on all file access; SQLite files confined
+  to `data/`; ACP fs/terminal confined to project root with env allowlist.
+- DB connection passwords + GitHub token AES-256-GCM encrypted at rest;
+  `gh` config per-user `0700`.
+- Keychain zero-knowledge: server stores ciphertext only; sensitive copies
+  never enter clipboard history; clipboard clears after keychain copy.
+- Browser proxy SSRF guard (loopback/metadata refused); wisp + fetch
+  routes auth-gated; private tabs never persisted.
+- Database SQL console read-only by default, single-statement
+  engine-enforced; built-in internal tables owner-reveal only, raw SQL
+  under a restricted role otherwise. App-internal directories (`data/`
+  incl. GitHub tokens, `.git/`, `.postgres-data/`) are unreachable
+  through file/document/git/agent surfaces.
+- No public exposure of dev/API/DB/terminal/gateway.
+
+## 9. Roadmap
+
+1. **Fix GitHub device-flow login** (reported failing 2026-12-27).
+2. **Chat provider key** — Patrik adds key to `.env`; verify models +
+   streaming end-to-end. ACP real agents once CLIs/keys exist.
+3. **Sheet + Slide** — Patrik picks stack, then implement top-down against
+   `docs/parity/` (server processing). Document parity verification pass.
+4. **Companion browser extension** (deferred by Patrik, build later):
+   strips X-Frame-Options/CSP frame-ancestors in his real browser →
+   real-origin iframes; DRM/passkeys/antibot solved natively; bridges
+   navigation/history/downloads/permissions/autofill; proxy fallback.
+   Detection stub exists. Possible antibot egress via Mac companion.
+5. **Social login credentials** — Google (and GitHub OAuth if wanted)
+   per `TODO.md`; Apple when a verified HTTPS domain exists.
+6. Hairline Pro blocks (needs All-Access token); MySQL first real
+   connection as its live test; Tauri desktop build on Mac.
+7. **Illustrator-parity vector editor** — plan + contract in
+   `docs/plans/illustrator-editor.md`, checklist `docs/parity/illustrator.md`
+   (714 boxes); Patrik picks renderer/scene-graph/boolean/PDF-interpreter
+   dependencies (plan §9), then implement in slices (server processing).
+
+## 9.5 Performance requirements (2026-12-27)
+
+Patrik: everything too slow; **lag/input latency prioritised over load
+time**. Budgets: typing/omnibar/tab switch < 50 ms to paint; panel open
+instant from idle-prefetched chunk; shell interactive < 2 s; initial
+initial JS ≤ 2.6 MB raw / 700 kB gzip, CSS ≤ 550 kB raw / 80 kB gzip
+(single source `scripts/perf-budget.ts`, enforced in `bun run verify`
+with headless latency medians). Rules in
+AGENTS.md "Performance". 2026-12-27 pass: simple-icons subset (dev
+initial decoded 16.8 → 9.4 MB), Tailwind vendor source exclusion (prod
+initial CSS 1,095 → 438 kB), all panels/dialogs/palette lazy +
+idle prefetch, per-key settings subscriptions, query caching defaults,
+chat message memoization, Rsbuild lazyCompilation/buildCache (needs dev
+restart to take effect).
+
+## 10. Non-goals
+
+- Electron. Supabase. Public/multi-tenant SaaS. Pop-out windows.
+- Forging DRM licences / bypassing CDM attestation (impossible, not just
+  unwanted). VBA macro execution parity is tracked in parity docs as a
+  status item, not promised.
+- Resurrecting removed panels (§5.18) without Patrik asking.
+
+## 11. Open questions
+
+- Final product name/purpose statement (Patrik).
+- Sheet/Slide stack choice (Univer + custom Slide recommended).
+- Whether `.md/.txt/.html` opening in Document (not Code) is wanted.
+- Toolbar-actions element missing from default layout — wanted back?
+- Audit 2026-12-27 (`docs/AUDIT.md`): browser tab load failure, security
+  items, spacing leftovers, perf — fix order proposed there.
+- Audit test accounts in DB — delete or keep as fixtures?

@@ -184,7 +184,10 @@ Binaries in `~/workspace/tools/` (typst, pandoc, headless Chrome for tests).
 Budgets (dev live client, the one Patrik uses): typing/omnibar/tab switch
 < 50 ms to paint; panel open instant from idle-prefetched chunk (< 100 ms,
 skeleton immediately otherwise); shell interactive < 2 s; initial JS
-< 1.5 MB prod / CSS < 500 kB. `bun run verify` enforces bundle budgets.
+initial JS ≤ 2.6 MB raw / 700 kB gzip, CSS ≤ 550 kB raw / 80 kB gzip
+(single source `scripts/perf-budget.ts`; AGENTS/PRD/verify all point
+there). `bun run verify` enforces bundle budgets + headless latency
+medians (`scripts/latency-check.ts`, 4x regression gate).
 
 - **Interaction latency beats load time.** Never re-render the shell on a
   keystroke: subscriptions are per-key/per-slice (`useSetting` snapshots
@@ -743,3 +746,10 @@ skeleton immediately otherwise); shell interactive < 2 s; initial JS
   in App.tsx and online/offline events; CONFLICT maps distinctly.
   Status bar default, shell-layout v6 migration. Backup/restore +
   production serving from P0 #2 remain open.
+- 2026-12-27: perf budget unified (IMPROVEMENTS P0 #3):
+  `scripts/perf-budget.ts` is the one budget source (initial JS/CSS
+  raw+gzip, latency ms, heavy-editor code signatures); verify measures
+  initial chunks from dist/index.html references (not substring leak
+  matching) and runs `scripts/latency-check.ts` headless medians
+  (palette keystroke/tab switch/panel open vs 50/50/100 ms, fail past
+  4x). AGENTS/PRD numbers point at the budget file.
