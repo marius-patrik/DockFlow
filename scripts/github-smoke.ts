@@ -1,4 +1,6 @@
+import { generateKeyPairSync } from 'node:crypto';
 import { gitHubRouteUrl, parseGitHubUrl } from '../src/lib/github-route';
+import { openSealedGitHubSecret, sealGitHubSecret } from '../src/server/github-sealed-box';
 
 let passed = 0;
 let failed = 0;
@@ -230,6 +232,71 @@ check(
       ].every((n) => src.includes(n)) && trpc.includes('...githubThreadsProcedures'),
   ),
 );
+
+check(
+  'settings url',
+  JSON.stringify(parseGitHubUrl('https://github.com/a/b/settings/actions')) ===
+    JSON.stringify({ kind: 'repo', repo: 'a/b', tab: 'settings' }),
+);
+check(
+  'slice7 procedures present and wired',
+  await Promise.all(
+    [
+      '../src/server/github-admin.ts',
+      '../src/server/github-admin-actions.ts',
+      '../src/server/trpc.ts',
+    ].map((path) => Bun.file(new URL(path, import.meta.url)).text()),
+  ).then(
+    ([admin, actions, trpc]) =>
+      [
+        'githubRepoSettings',
+        'githubUpdateRepoSettings',
+        'githubCollaborators',
+        'githubAddCollaborator',
+        'githubRulesets',
+        'githubCreateRuleset',
+        'githubWebhooks',
+        'githubWebhookDeliveries',
+        'githubDeployKeys',
+        'githubPages',
+        'githubInteractionLimits',
+        'githubTransferRepo',
+        'githubDeleteRepo',
+      ].every((n) => admin.includes(n)) &&
+      [
+        'githubActionsPermissions',
+        'githubActionsSecrets',
+        'githubSetActionsSecret',
+        'githubActionsVariables',
+        'githubEnvironments',
+        'githubUpsertEnvironment',
+        'githubReviewPendingDeployments',
+      ].every((n) => actions.includes(n)) &&
+      trpc.includes('...githubAdminProcedures') &&
+      trpc.includes('...githubAdminActionsProcedures'),
+  ),
+);
+{
+  const pair = generateKeyPairSync('x25519');
+  const publicRaw = Buffer.from(
+    (pair.publicKey.export({ format: 'jwk' }) as { x: string }).x,
+    'base64url',
+  );
+  const secretRaw = Buffer.from(
+    (pair.privateKey.export({ format: 'jwk' }) as { d: string }).d,
+    'base64url',
+  );
+  const sealed = await sealGitHubSecret(publicRaw.toString('base64'), 'smoke-secret-value');
+  check(
+    'sealed box overhead is 48 bytes',
+    Buffer.from(sealed, 'base64').length === 'smoke-secret-value'.length + 48,
+  );
+  check(
+    'sealed box round-trips',
+    (await openSealedGitHubSecret(new Uint8Array(secretRaw), new Uint8Array(publicRaw), sealed)) ===
+      'smoke-secret-value',
+  );
+}
 
 console.log(`github-smoke: ${passed} passed, ${failed} failed`);
 if (failed) process.exit(1);
