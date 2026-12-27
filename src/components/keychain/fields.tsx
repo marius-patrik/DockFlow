@@ -1,6 +1,7 @@
 import { cn } from 'cn';
 import { type ReactNode, useState } from 'react';
 import { useTranslation } from 'react-i18next';
+import { RequiredMark } from '@/components/FormErrorSummary';
 import { Tip } from '@/components/Tip';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -131,6 +132,10 @@ export function EditField({
   placeholder,
   mono = false,
   autoComplete,
+  id,
+  required = false,
+  invalid = false,
+  describedBy,
 }: {
   label: string;
   value: string;
@@ -139,15 +144,26 @@ export function EditField({
   placeholder?: string;
   mono?: boolean;
   autoComplete?: string;
+  id?: string;
+  required?: boolean;
+  invalid?: boolean;
+  describedBy?: string;
 }) {
   return (
     <div className="flex flex-col gap-1">
-      <Label className="text-xs text-muted-foreground">{label}</Label>
+      <Label htmlFor={id} className="text-xs text-muted-foreground">
+        {label}
+        {required ? <RequiredMark /> : null}
+      </Label>
       <Input
+        id={id}
         type={type}
         value={value}
         placeholder={placeholder}
         autoComplete={autoComplete}
+        aria-required={required || undefined}
+        aria-invalid={invalid || undefined}
+        aria-describedby={describedBy}
         className={cn('h-8 text-sm', mono && 'font-mono text-[13px]')}
         onChange={(event) => onChange(event.target.value)}
       />

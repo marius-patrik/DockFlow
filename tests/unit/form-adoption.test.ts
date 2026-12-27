@@ -121,3 +121,33 @@ describe('validateHostDraft', () => {
     );
   });
 });
+
+describe('UX phase 46 form-error adoption wave 4 wiring', () => {
+  const read = (path: string) => Bun.file(new URL(`../../${path}`, import.meta.url)).text();
+
+  test('keychain OTP paste URI explains blank and invalid instead of silent no-op', async () => {
+    const source = await read('src/components/keychain/item-editor.tsx');
+    expect(source).toContain('keychain-otp-paste-uri');
+    expect(source).toContain('keychain.otp.invalidUri');
+    expect(source).toContain('<FormErrorSummary errors={pasteErrors} />');
+    expect(source).not.toContain('disabled={!paste.trim()}');
+    const fields = await read('src/components/keychain/fields.tsx');
+    expect(fields).toContain('aria-invalid={invalid || undefined}');
+    expect(fields).toContain('<RequiredMark />');
+  });
+
+  test('document create style labels the name and explains missing capture', async () => {
+    const source = await read('src/components/document/DocumentStylesPane.tsx');
+    expect(source).toContain('document-new-style-name');
+    expect(source).toContain('document.createStyleNoSelection');
+    expect(source).toContain('<FormErrorSummary errors={createErrors} />');
+    expect(source).not.toContain('disabled={!newName.trim() || !captured}');
+  });
+
+  test('document new comment labels the box and explains blank', async () => {
+    const source = await read('src/components/document/DocumentSidebar.tsx');
+    expect(source).toContain('document-new-comment');
+    expect(source).toContain('<FormErrorSummary errors={commentErrors} />');
+    expect(source).not.toContain('disabled={!draft.trim()}');
+  });
+});

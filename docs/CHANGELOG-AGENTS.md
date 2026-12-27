@@ -4072,3 +4072,4 @@ Older entries: `docs/maintenance-log-archive.md`.
   ERC sidebar section with live debounced server ERC, unit tests
   9/9, kicad-smoke all ok. 11 parity boxes flipped
   (354 checked / 177 open).
+- 2026-12-27: UX phase 46 form-error adoption wave 4 (docs/plans/ux-phase46.md): Keychain OTP paste-URI, Document create-style and Document new comment gain visible labels, required markers, inline + summary errors and focus-to-first-error; submit no longer silently disabled/no-op. New EN/CS/SK keys `keychain.otp.invalidUri`, `document.createStyleNoSelection`. Unit tests form-adoption/form-errors/i18n-parity 16/16.

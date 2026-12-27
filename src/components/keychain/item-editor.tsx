@@ -1,6 +1,7 @@
 import { Dices } from 'lucide-react';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
+import { FormErrorSummary, focusFormField } from '@/components/FormErrorSummary';
 import { NumericInput } from '@/components/NumericInput';
 import { Button } from '@/components/ui/button';
 import { Label } from '@/components/ui/label';
@@ -12,6 +13,7 @@ import {
   SelectValue,
 } from '@/components/ui/select';
 import { Switch } from '@/components/ui/switch';
+import { collectFormErrors } from '@/lib/form-errors/collect-form-errors';
 import { defaultOtpConfig, parseOtpInput } from '@/lib/keychain-otp';
 import type {
   CardPayload,
@@ -69,6 +71,23 @@ function OtpConfigEditor({
 }) {
   const { t } = useTranslation();
   const [paste, setPaste] = useState('');
+  const [pasteSubmitted, setPasteSubmitted] = useState(false);
+  const pasteLabel = t('keychain.otp.pasteUri', { defaultValue: 'Or paste an otpauth:// URI' });
+  const pasteErrors = pasteSubmitted
+    ? collectFormErrors([
+        {
+          fieldId: 'keychain-otp-paste-uri',
+          label: pasteLabel,
+          message: !paste.trim()
+            ? t('formFieldRequired')
+            : parseOtpInput(paste)
+              ? null
+              : t('keychain.otp.invalidUri', {
+                  defaultValue: 'That is not a valid otpauth:// URI or base32 secret.',
+                }),
+        },
+      ])
+    : [];
   return (
     <div className="flex flex-col gap-2 rounded-md border border-border p-2.5">
       <span className="text-xs font-medium">
@@ -180,27 +199,40 @@ function OtpConfigEditor({
           />
         </div>
       )}
+      <FormErrorSummary errors={pasteErrors} />
       <div className="flex items-end gap-1.5">
         <div className="min-w-0 flex-1">
           <EditField
-            label={t('keychain.otp.pasteUri', { defaultValue: 'Or paste an otpauth:// URI' })}
+            id="keychain-otp-paste-uri"
+            label={pasteLabel}
             value={paste}
             mono
+            required
+            invalid={pasteErrors.length > 0}
+            describedBy={pasteErrors.length > 0 ? 'keychain-otp-paste-uri-error' : undefined}
             placeholder="otpauth://totp/…"
             onChange={setPaste}
           />
+          {pasteErrors[0] ? (
+            <p id="keychain-otp-paste-uri-error" className="mt-1 text-xs text-destructive">
+              {pasteErrors[0].message}
+            </p>
+          ) : null}
         </div>
         <Button
           size="sm"
           variant="outline"
           className="h-8"
-          disabled={!paste.trim()}
           onClick={() => {
+            setPasteSubmitted(true);
             const parsed = parseOtpInput(paste);
-            if (parsed) {
-              onChange(parsed);
-              setPaste('');
+            if (!parsed) {
+              focusFormField('keychain-otp-paste-uri');
+              return;
             }
+            onChange(parsed);
+            setPaste('');
+            setPasteSubmitted(false);
           }}
         >
           {t('keychain.otp.applyUri', { defaultValue: 'Apply' })}

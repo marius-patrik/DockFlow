@@ -525,7 +525,12 @@ UX-fix screenshot sets (`profile-*.png`, `ux-*.png`, `toolbar-*.png`,
   markers + associated labels, submit disabled only while busy,
   failed submit summarises + focuses first error, invalid ports
   explained instead of silently defaulted; unit tests 5/5.
-  Remaining: the long tail of smaller forms.)
+  Remaining: the long tail of smaller forms. Phase 46,
+  docs/plans/ux-phase46.md: adoption wave 4 — Keychain OTP
+  paste-URI (blank/invalid explained, no silent no-op), Document
+  create-style (visible label, missing capture explained) and
+  Document new comment (visible label, blank explained); wiring
+  pins in form-adoption tests.)
 - [x] **P0** Autocomplete/inputmode/autocapitalize correct per field
   (email, URL, code, search); paste never blocked. (Phase 29,
   docs/plans/ux-phase29.md: pure `src/lib/input-attributes/`
