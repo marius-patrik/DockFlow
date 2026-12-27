@@ -4612,3 +4612,7 @@ Older entries: `docs/maintenance-log-archive.md`.
   files associations/encoding, chat send key/message alignment) and
   a missing comma in `profiles/macos/layout.json`.
   STYLING-ENGINE 236 → 238 done / 37 open. Client-only.
+- 2026-12-27: TODO.md final format per Patrik 21:56 — sections
+  numbered, entries lettered (1a, 2b… stable IDs, moves keep ID),
+  emojis on section headers only, features+parity merged into one
+  Active section, Decisions section. AGENTS TODO rule updated.
