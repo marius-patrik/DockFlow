@@ -790,3 +790,4 @@ Older entries: `docs/maintenance-log-archive.md`.
   shell chrome + edge areas hide/restore, Esc exit, Monaco line
   numbers follow zen, empty-workspace watermark hints. Note: a chord
   prefix delays its own command by up to 500ms (palette `mod+k`).
+- 2026-12-27 code quality: DiagramVisualEditor god-file split into `src/components/diagram/*` (2228 → 1170 lines, mechanical verbatim extraction).

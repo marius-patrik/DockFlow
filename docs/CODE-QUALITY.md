@@ -39,12 +39,20 @@ Baseline 2026-12-27: 149 first-party TS/TSX files, ~55.6k lines
   `noUnusedVariables`/`noUnusedImports` (error). Format + lint + typecheck
   already run in `bun run verify`.
 
+- [x] `src/panels/DiagramVisualEditor.tsx` split (2228 → 1170): types/context/prefs
+  in `components/diagram/diagram-types.ts`, RF conversion one function per file
+  (`marker`, `dash-array`, `to-rf-nodes`, `to-rf-edges`, `from-rf`), node/edge/
+  palette/inspector/shape/label components and the visual CSS extracted verbatim;
+  `filesOver1200Lines` ratchet 13 → 12. Behaviour identical (mechanical move).
+
 ## Worst offenders (multi-function / oversized)
 
 | File | Lines | Exports | Plan |
 | --- | ---: | ---: | --- |
 | `src/lib/layout.ts` | 1430 | 54 | Phase 2 started: panel registry extracted to `layout/panel-registry.ts` (407). Next: `open-panel.ts`, `float-group.ts`, `secondary-panel.ts`, … one function per file. |
 | `src/panels/DiagramVisualEditor.tsx` | 2089 | 1 | Extract node/edge components, palette, inspector. |
+| `src/panels/DatabasePanel.tsx` | 2410 | 1 | Extract grid/toolbar/dialogs into `components/database/*`, hooks into `hooks/*`. |
+| `src/panels/DiagramVisualEditor.tsx` | 1170 | 1 | Node/edge/palette/inspector extracted to `components/diagram/*` (2026-12-27, was 2228). Next: extract context-actions/toolbar hooks from the inner component. |
 | `src/panels/PdfPanel.tsx` | 1863 | 3 | Merge into Document panel components; extract annotation layer. |
 | `src/panels/DocumentPanel.tsx` | 1739 | 2 | Extract modes (wysiwyg/source/pdf) into `components/document/*`. |
 | `src/panels/KeychainPanel.tsx` | 1521 | 1 | Extract item list/detail/dialogs into `components/keychain/*`. |

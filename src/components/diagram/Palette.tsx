@@ -1,0 +1,107 @@
+import { Code2, Grid3x3, Magnet, Map as MapIcon } from 'lucide-react';
+import { Tip } from '@/components/Tip';
+import { Button } from '@/components/ui/button';
+import { PALETTE_SHAPES, type ShapeKind } from '@/lib/diagram-model';
+import type { VisualPrefs } from './diagram-types';
+import { ShapeSvg } from './ShapeSvg';
+
+export function PaletteGlyph({ shape }: { shape: ShapeKind }) {
+  return (
+    <span className="relative block h-5 w-8">
+      <ShapeSvg shape={shape} fill="transparent" stroke="currentColor" strokeWidth={5} />
+    </span>
+  );
+}
+
+function _Palette({
+  prefs,
+  onPrefsChange,
+  onAdd,
+  onOpenCode,
+}: {
+  prefs: VisualPrefs;
+  onPrefsChange: (prefs: VisualPrefs) => void;
+  onAdd: (shape: ShapeKind) => void;
+  onOpenCode: () => void;
+}) {
+  return (
+    <div className="flex w-[4.5rem] shrink-0 flex-col items-center gap-1 overflow-y-auto border-r border-border bg-muted/20 py-2">
+      {PALETTE_SHAPES.map((entry) => (
+        <Tip key={entry.shape} content={`${entry.label} — click or drag onto canvas`} side="right">
+          <button
+            type="button"
+            aria-label={`Add ${entry.label}`}
+            draggable
+            onDragStart={(event) => {
+              event.dataTransfer.setData('application/dockflow-diagram-shape', entry.shape);
+              event.dataTransfer.effectAllowed = 'copy';
+            }}
+            onClick={() => onAdd(entry.shape)}
+            className="flex h-12 w-14 cursor-grab flex-col items-center justify-center gap-0.5 rounded-md px-1 text-muted-foreground transition-colors hover:bg-muted hover:text-foreground active:cursor-grabbing"
+          >
+            <PaletteGlyph shape={entry.shape} />
+            <span className="max-w-full truncate text-[9px] leading-none">{entry.label}</span>
+          </button>
+        </Tip>
+      ))}
+      <div className="mt-auto flex flex-col items-center gap-1 pt-2">
+        <Tip content={prefs.grid ? 'Hide grid' : 'Show grid'} side="right">
+          <Button
+            size="icon-sm"
+            variant={prefs.grid ? 'secondary' : 'ghost'}
+            aria-label="Toggle grid"
+            aria-pressed={prefs.grid}
+            onClick={() => onPrefsChange({ ...prefs, grid: !prefs.grid })}
+          >
+            <Grid3x3 className="size-4" />
+          </Button>
+        </Tip>
+        <Tip content={prefs.snap ? 'Snap to grid on' : 'Snap to grid off'} side="right">
+          <Button
+            size="icon-sm"
+            variant={prefs.snap ? 'secondary' : 'ghost'}
+            aria-label="Toggle snap to grid"
+            aria-pressed={prefs.snap}
+            onClick={() => onPrefsChange({ ...prefs, snap: !prefs.snap })}
+          >
+            <Magnet className="size-4" />
+          </Button>
+        </Tip>
+        <Tip content={prefs.minimap ? 'Hide minimap' : 'Show minimap'} side="right">
+          <Button
+            size="icon-sm"
+            variant={prefs.minimap ? 'secondary' : 'ghost'}
+            aria-label="Toggle minimap"
+            aria-pressed={prefs.minimap}
+            onClick={() => onPrefsChange({ ...prefs, minimap: !prefs.minimap })}
+          >
+            <MapIcon className="size-4" />
+          </Button>
+        </Tip>
+        <Tip content="Edit Mermaid code" side="right">
+          <Button size="icon-sm" variant="ghost" aria-label="Edit code" onClick={onOpenCode}>
+            <Code2 className="size-4" />
+          </Button>
+        </Tip>
+      </div>
+    </div>
+  );
+}
+
+const _SHAPE_OPTIONS: Array<{ value: ShapeKind; label: string }> = [
+  { value: 'rect', label: 'Rectangle' },
+  { value: 'rounded', label: 'Rounded' },
+  { value: 'stadium', label: 'Stadium' },
+  { value: 'diamond', label: 'Diamond' },
+  { value: 'circle', label: 'Circle' },
+  { value: 'parallelogram', label: 'Parallelogram' },
+  { value: 'parallelogram-alt', label: 'Parallelogram (alt)' },
+  { value: 'trapezoid', label: 'Trapezoid' },
+  { value: 'database', label: 'Database' },
+  { value: 'subroutine', label: 'Subroutine' },
+  { value: 'hexagon', label: 'Hexagon' },
+  { value: 'asymmetric', label: 'Flag' },
+  { value: 'actor', label: 'Actor' },
+  { value: 'note', label: 'Note' },
+  { value: 'group', label: 'Group' },
+];
