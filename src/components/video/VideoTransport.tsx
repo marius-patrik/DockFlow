@@ -25,6 +25,7 @@ import {
   type TimeDisplayMode,
   timeDisplayLabel,
 } from '@/lib/video-playback';
+import { chapterIndexAt, chapterMarkers } from '@/lib/video-playlist';
 
 /**
  * Transport bar + playback/sync controls (VLC parity §5/§6 slice 9).
@@ -181,25 +182,32 @@ export function VideoTransport(props: VideoTransportProps) {
           {props.buffering ? ' · buffering…' : ''}
         </Button>
         <div className="relative min-w-0 flex-1">
-          {hoverSec !== null && props.storyboard ? (
+          {hoverSec !== null ? (
             <div
               className="pointer-events-none absolute bottom-8 z-10 -translate-x-1/2 rounded border bg-background p-1 shadow"
               style={{ left: percent(hoverSec) }}
             >
-              <img
-                alt=""
-                className="w-40"
-                src={props.storyboard.urlTemplate.replace(
-                  '{index}',
-                  String(
-                    Math.min(
-                      props.storyboard.count,
-                      Math.floor(hoverSec / props.storyboard.intervalSec) + 1,
-                    ),
-                  ).padStart(3, '0'),
-                )}
-              />
-              <div className="text-center text-xs tabular-nums">{formatPlaybackTime(hoverSec)}</div>
+              {props.storyboard ? (
+                <img
+                  alt=""
+                  className="w-40"
+                  src={props.storyboard.urlTemplate.replace(
+                    '{index}',
+                    String(
+                      Math.min(
+                        props.storyboard.count,
+                        Math.floor(hoverSec / props.storyboard.intervalSec) + 1,
+                      ),
+                    ).padStart(3, '0'),
+                  )}
+                />
+              ) : null}
+              <div className="text-center text-xs tabular-nums">
+                {formatPlaybackTime(hoverSec)}
+                {props.chapters[chapterIndexAt(props.chapters, hoverSec)]?.title
+                  ? ` · ${props.chapters[chapterIndexAt(props.chapters, hoverSec)]?.title}`
+                  : ''}
+              </div>
             </div>
           ) : null}
           <div className="pointer-events-none absolute inset-x-0 top-1/2 h-1 -translate-y-1/2 rounded bg-muted">
@@ -240,11 +248,11 @@ export function VideoTransport(props: VideoTransportProps) {
             className="relative w-full"
             aria-label="Seek"
           />
-          {props.chapters.map((chapter, i) => (
+          {chapterMarkers(props.chapters, duration).map((marker) => (
             <span
-              key={`${chapter.startSec}-${chapter.title ?? i}`}
+              key={`${marker.startSec}-${marker.label}`}
               className="pointer-events-none absolute top-1/2 h-2 w-px bg-foreground/60"
-              style={{ left: percent(chapter.startSec) }}
+              style={{ left: `${marker.percent}%` }}
             />
           ))}
         </div>

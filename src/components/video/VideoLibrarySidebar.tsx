@@ -28,6 +28,7 @@ export function VideoLibrarySidebar({
   subtitlesSection,
   displaySection,
   audioSection,
+  playlistSection,
 }: {
   currentPath: string;
   positionSec: number;
@@ -42,6 +43,7 @@ export function VideoLibrarySidebar({
   subtitlesSection?: ReactNode;
   displaySection?: ReactNode;
   audioSection?: ReactNode;
+  playlistSection?: ReactNode;
 }) {
   const trpc = useTRPC();
   const queryClient = useQueryClient();
@@ -85,6 +87,7 @@ export function VideoLibrarySidebar({
       className="flex flex-col gap-3 overflow-y-auto p-3"
     >
       {openSection}
+      {playlistSection}
       <div className="flex items-center gap-2 text-sm font-medium">
         <Clapperboard className="size-4" /> Library
         {stats.data ? (

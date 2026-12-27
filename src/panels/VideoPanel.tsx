@@ -15,6 +15,7 @@ import { VideoAudioSection, VideoAudioVisualisation } from '@/components/video/V
 import { VideoDisplaySection } from '@/components/video/VideoDisplaySection';
 import { VideoLibrarySidebar } from '@/components/video/VideoLibrarySidebar';
 import { VideoOpenSection } from '@/components/video/VideoOpenSection';
+import { VideoPlaylistSection } from '@/components/video/VideoPlaylistSection';
 import { VideoSubtitlesSection } from '@/components/video/VideoSubtitlesSection';
 import { VideoTransport } from '@/components/video/VideoTransport';
 import { useSession } from '@/lib/auth-client';
@@ -68,6 +69,7 @@ import {
   osdVisible,
   parsePlaybackPrefs,
 } from '@/lib/video-playback';
+import { insertPlayNext, nextPlayIndex, shufflePlaylistOrder } from '@/lib/video-playlist';
 import {
   chooseSubtitleTrack,
   DEFAULT_SUBTITLE_PREFERENCES,
@@ -228,6 +230,10 @@ export function VideoPanel() {
   const [queue, setQueue] = useState<QueueItem[]>([]);
   const [queueIndex, setQueueIndex] = useState(-1);
   const [loop, setLoop] = useState<'off' | 'one' | 'all'>('off');
+  const [shuffle, setShuffle] = useState(false);
+  const [skipWatched, setSkipWatched] = useState(
+    () => localStorage.getItem('dockflow.video.skipWatched') === '1',
+  );
   const [openWith, setOpenWith] = useState<OpenWithOptions>(normalizeOpenWithOptions({}));
   const [externalVttUrl, setExternalVttUrl] = useState<string | null>(null);
   const [recent, setRecent] = useState<RecentMedia[]>(() => {
@@ -673,13 +679,44 @@ export function VideoPanel() {
     },
     [resolveTargetsMutation],
   );
+  const playNextTargets = useCallback(
+    async (targets: string[]) => {
+      const result = await resolveTargetsMutation.mutateAsync({ targets }).catch(() => null);
+      if (!result) return;
+      for (const failure of result.errors) toast.add({ title: failure.message });
+      if (queue.length === 0) {
+        playQueueItem(result.queue, 0);
+        return;
+      }
+      setQueue((prior) => insertPlayNext(prior, queueIndex, result.queue));
+      toast.add({ title: `Playing next: ${result.queue.length} item(s)` });
+    },
+    [resolveTargetsMutation, queue.length, queueIndex, playQueueItem],
+  );
+  const toggleShuffle = useCallback(
+    (enabled: boolean) => {
+      setShuffle(enabled);
+      if (enabled && queue.length > 1) {
+        // Materialise the shuffle order, playing entry stays first.
+        setQueue(shufflePlaylistOrder(queue, Date.now() % 100_000, queueIndex));
+        setQueueIndex(0);
+      }
+    },
+    [queue, queueIndex],
+  );
   const playNext = useCallback(() => {
-    const next = nextQueueIndex(queue, queueIndex, loop);
+    const next = nextPlayIndex({
+      length: queue.length,
+      current: queueIndex,
+      repeat: loop,
+      watched: queue.map((item) => item.watched ?? false),
+      skipWatched,
+    });
     if (next !== null) {
       if (audioClientPrefsRef.current.crossfadeSec > 0) fadeInStartRef.current = Date.now();
       playQueueItem(queue, next);
     }
-  }, [queue, queueIndex, loop, playQueueItem]);
+  }, [queue, queueIndex, loop, skipWatched, playQueueItem]);
   const playPrevious = useCallback(() => {
     const prev = previousQueueIndex(queue, queueIndex);
     if (prev !== null) playQueueItem(queue, prev);
@@ -1070,6 +1107,35 @@ export function VideoPanel() {
                   ? void openNetworkUrl(item.target)
                   : void playTargets([item.target], openWith)
               }
+            />
+          }
+          playlistSection={
+            <VideoPlaylistSection
+              queue={queue}
+              queueIndex={queueIndex}
+              loop={loop}
+              shuffle={shuffle}
+              skipWatched={skipWatched}
+              chapters={opened?.chapters ?? []}
+              currentPath={currentPath}
+              positionSec={position}
+              onQueueChange={(nextQueue, nextIndex) => {
+                setQueue(nextQueue);
+                setQueueIndex(nextIndex);
+              }}
+              onPlayQueueIndex={(index) => playQueueItem(queue, index)}
+              onLoopChange={setLoop}
+              onShuffleChange={toggleShuffle}
+              onSkipWatchedChange={(skip) => {
+                setSkipWatched(skip);
+                localStorage.setItem('dockflow.video.skipWatched', skip ? '1' : '0');
+              }}
+              onSeek={(sec) => {
+                if (videoRef.current) videoRef.current.currentTime = sec;
+              }}
+              onPlayTargets={(targets) => void playTargets(targets, openWith)}
+              onEnqueueTargets={(targets) => void enqueueTargets(targets)}
+              onPlayNextTargets={(targets) => void playNextTargets(targets)}
             />
           }
           displaySection={
