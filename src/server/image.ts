@@ -87,6 +87,7 @@ import { detailSummary, PROOF_PRESETS, searchDetailCases } from '../lib/image-de
 import { interactiveSummary, searchInteractiveCases } from '../lib/image-interactive';
 import { metadataSummary, searchMetadataCases } from '../lib/image-metadata';
 import { colourSummary, searchColourCases } from '../lib/image-colour';
+import { searchSelectionCases, selectionSummary } from '../lib/image-selection';
 import { edgeSummary, searchEdgeCases } from '../lib/image-edge-states';
 import {
   applyMenuCustomisation,
@@ -320,6 +321,13 @@ import {
   parseProfileFile,
   verifyColour,
 } from './image-colour';
+import {
+  rangeReport,
+  refineSelection,
+  selectionProbe,
+  selectionReport,
+  verifySelection,
+} from './image-selection';
 import {
   conflictPlanForDocs,
   edgeProbe,
@@ -6659,6 +6667,42 @@ export const imageRouter = t.router({
   parseProfile: protectedProcedure
     .input(z.object({ base64: z.string().max(32 * 1024 * 1024) }))
     .query(({ input }) => parseProfileFile(input.base64)),
+  // --- Slice 30: selection & masking verification (§45) ---
+  selectionCatalogue: protectedProcedure
+    .input(z.object({ query: z.string().max(200).optional() }).optional())
+    .query(({ input }) => ({
+      cases: searchSelectionCases(input?.query ?? ''),
+      summary: selectionSummary(),
+    })),
+  verifySelection: protectedProcedure.query(() => verifySelection()),
+  selectionProbe: protectedProcedure
+    .input(z.object({ id: z.string().max(100) }))
+    .query(({ input }) => {
+      try {
+        return selectionProbe(input.id);
+      } catch (e) {
+        throw new TRPCError({ code: 'NOT_FOUND', message: (e as Error).message });
+      }
+    }),
+  selectionReport: protectedProcedure
+    .input(idInput)
+    .query(async ({ ctx, input }) => {
+      const doc = await load(ctx.session.user.id, input.id);
+      return { ...selectionReport(doc), ranges: await rangeReport(doc) };
+    }),
+  refineSelection: protectedProcedure
+    .input(
+      idInput.extend({
+        radius: z.number().min(0).max(250),
+        smartRadius: z.boolean(),
+        contrast: z.number().min(0).max(1),
+        shiftEdge: z.number().min(-100).max(100),
+        feather: z.number().min(0).max(250),
+      }),
+    )
+    .query(async ({ ctx, input }) =>
+      refineSelection(await load(ctx.session.user.id, input.id), input),
+    ),
   verifyMatrices: protectedProcedure
     .input(
       z
