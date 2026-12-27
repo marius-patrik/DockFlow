@@ -258,6 +258,10 @@ export function applySettings(values: SettingsValues): void {
     root.setProperty('--sidebar-ring', accent);
   }
 
+  const floatingCorners = values['appearance.floatingCorners'];
+  document.documentElement.dataset.floatingCorners =
+    floatingCorners === 'straight' ? 'straight' : 'rounded';
+
   const density = values['appearance.density'];
   if (typeof density === 'string') {
     document.documentElement.dataset.density = density;

@@ -387,6 +387,40 @@
               "value": "inset"
             }
           ]
+        },
+        {
+          "key": "appearance.mainCorners",
+          "label": "Main area corners",
+          "description": "Rounded uses the theme main-area radius; straight squares the corners. Applies immediately.",
+          "type": "select",
+          "default": "rounded",
+          "options": [
+            {
+              "label": "Rounded",
+              "value": "rounded"
+            },
+            {
+              "label": "Straight",
+              "value": "straight"
+            }
+          ]
+        },
+        {
+          "key": "appearance.floatingCorners",
+          "label": "Floating window corners",
+          "description": "Rounded uses the theme floating radius; straight squares floating windows. Applies immediately.",
+          "type": "select",
+          "default": "rounded",
+          "options": [
+            {
+              "label": "Rounded",
+              "value": "rounded"
+            },
+            {
+              "label": "Straight",
+              "value": "straight"
+            }
+          ]
         }
       ],
       "id": "appearance",

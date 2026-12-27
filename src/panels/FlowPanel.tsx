@@ -34,7 +34,7 @@ import {
 } from '@/lib/mermaid-lang';
 import { useMonacoTheme } from '@/lib/monaco';
 import { confirmDestructiveEnabled, useSetting } from '@/lib/settings';
-import { computedThemeVar } from '@/lib/theme';
+import { computedThemeVar, themeColorHex } from '@/lib/theme';
 import { useToolbarContributions } from '@/lib/toolbar';
 import { useTRPC } from '@/lib/trpc';
 import { useAppStore } from '@/store/app-store';
@@ -329,7 +329,10 @@ export function FlowPanel() {
       void (async () => {
         try {
           const mermaid = await loadMermaid();
-          const v = (name: string, fallback: string) => computedThemeVar(name) || fallback;
+          const v = (name: string, fallback: string) =>
+            fallback === 'transparent' && computedThemeVar(name) === 'transparent'
+              ? 'transparent'
+              : themeColorHex(name, fallback);
           mermaid.initialize({
             startOnLoad: false,
             securityLevel: 'strict',
@@ -390,7 +393,7 @@ export function FlowPanel() {
       canvas.height = image.naturalHeight * 2;
       const context = canvas.getContext('2d');
       if (!context) return;
-      context.fillStyle = computedThemeVar('--background') || '#111113';
+      context.fillStyle = themeColorHex('--background', '#111113');
       context.fillRect(0, 0, canvas.width, canvas.height);
       context.drawImage(image, 0, 0, canvas.width, canvas.height);
       URL.revokeObjectURL(url);

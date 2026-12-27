@@ -171,6 +171,7 @@ function DockflowShell() {
   const sidebarPosition = useSetting<string>('appearance.sidebarPosition');
   const titlebarFull = useSetting<string>('appearance.titlebarPlacement') !== 'inset';
   const statusbarFull = useSetting<string>('appearance.statusbarPlacement') !== 'inset';
+  const mainCorners = useSetting<string>('appearance.mainCorners');
   const [sidebarOpen, setSidebarOpen] = useState(
     () => loadLocalSettings().values['appearance.sidebarCollapsed'] !== true,
   );
@@ -319,7 +320,7 @@ function DockflowShell() {
 
   return (
     <div
-      className={`${resolvedTheme === 'dark' ? 'dark' : 'light'} h-dvh bg-background text-foreground`}
+      className={`${resolvedTheme === 'dark' ? 'dark' : 'light'} h-dvh bg-(--shell-background) text-(--shell-foreground)`}
       style={
         {
           '--shell-sidebar-top': titlebarFull ? 'var(--titlebar-height)' : '0px',
@@ -340,26 +341,45 @@ function DockflowShell() {
           <AppSidebar />
           <SidebarInset className="min-h-0 min-w-0">
             {!titlebarFull ? <TitleBar onOpenPalette={() => setPaletteOpen(true)} /> : null}
-            <main className="relative min-h-0 flex-1">
-              <DockviewReact
-                className={`h-full ${resolvedTheme === 'dark' ? 'dockview-theme-dark' : 'dockview-theme-light'}`}
-                theme={resolvedTheme === 'dark' ? themeDark : themeLight}
-                components={dockviewComponents}
-                tabComponents={dockviewTabComponents}
-                defaultTabComponent={dockviewDefaultTabComponent}
-                rightHeaderActionsComponent={GroupHeaderActions}
-                // No dedicated drag bar above floating groups: the tab
-                // bar's empty space is the move handle (shift+drag /
-                // long-press redocks, per Dockview's tabbar mode).
-                floatingGroupDragHandle="tabbar"
-                onReady={(event) => {
-                  initLayout(event);
-                  setLayoutReady(true);
-                }}
-              />
-              {layoutReady && panelIds.length === 0 ? (
-                <EmptyWorkspace onOpenPalette={() => setPaletteOpen(true)} />
-              ) : null}
+            <main className="relative min-h-0 flex-1 bg-transparent p-(--main-inset)">
+              <div
+                // No overflow-hidden here: floating windows must be able to
+                // overlap the shell chrome. The grid itself is clipped to
+                // the card radius in index.css (.dv-dockview > .dv-grid-view).
+                className={`relative h-full border border-(--main-border) bg-(--main-background) text-(--main-foreground) shadow-(--shadow-sm) ${
+                  mainCorners === 'straight' ? 'rounded-none' : 'rounded-(--main-radius)'
+                }`}
+                style={
+                  {
+                    '--main-effective-radius':
+                      mainCorners === 'straight' ? '0px' : 'var(--main-radius)',
+                  } as React.CSSProperties
+                }
+              >
+                <DockviewReact
+                  className={`h-full ${resolvedTheme === 'dark' ? 'dockview-theme-dark' : 'dockview-theme-light'}`}
+                  theme={resolvedTheme === 'dark' ? themeDark : themeLight}
+                  components={dockviewComponents}
+                  tabComponents={dockviewTabComponents}
+                  defaultTabComponent={dockviewDefaultTabComponent}
+                  rightHeaderActionsComponent={GroupHeaderActions}
+                  // No dedicated drag bar above floating groups: the tab
+                  // bar's empty space is the move handle (shift+drag /
+                  // long-press redocks, per Dockview's tabbar mode).
+                  floatingGroupDragHandle="tabbar"
+                  // Floating windows may overlap sidebar/titlebar/statusbar
+                  // (z 40 via --dv-overlay-z-index, below menus/dialogs z-50);
+                  // dragging is bounded by the viewport, not the card.
+                  floatingGroupBounds="boundedWithinViewport"
+                  onReady={(event) => {
+                    initLayout(event);
+                    setLayoutReady(true);
+                  }}
+                />
+                {layoutReady && panelIds.length === 0 ? (
+                  <EmptyWorkspace onOpenPalette={() => setPaletteOpen(true)} />
+                ) : null}
+              </div>
             </main>
             {!statusbarFull ? <AppFooter /> : null}
           </SidebarInset>

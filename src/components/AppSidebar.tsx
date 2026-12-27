@@ -96,7 +96,7 @@ export function AppSidebar() {
         // biome-ignore lint/a11y/noStaticElementInteractions: empty-space expand affordance; keyboard uses Cmd+B / trigger
         // biome-ignore lint/a11y/useKeyWithClickEvents: same as above
         <div
-          className="flex shrink-0 items-center border-b border-sidebar-border px-1 pt-1 pb-1 group-data-[collapsible=icon]:cursor-e-resize group-data-[collapsible=icon]:px-2"
+          className="flex shrink-0 items-center px-1 pt-1 pb-1 group-data-[collapsible=icon]:cursor-e-resize group-data-[collapsible=icon]:px-2"
           onClick={expandOnEmptyClick}
         >
           <div className="min-w-0 flex-1">

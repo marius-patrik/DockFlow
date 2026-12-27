@@ -45,6 +45,10 @@
   --color-sidebar-accent-foreground: var(--sidebar-accent-foreground);
   --color-sidebar-border: var(--sidebar-border);
   --color-sidebar-ring: var(--sidebar-ring);
+  --color-shell: var(--shell-background);
+  --color-shell-foreground: var(--shell-foreground);
+  --color-shell-accent: var(--shell-accent);
+  --color-shell-accent-foreground: var(--shell-accent-foreground);
   --color-destructive-foreground: var(--destructive-foreground);
   --color-success: var(--success);
   --color-warning: var(--warning);
@@ -364,10 +368,22 @@
   --selection: oklch(0.55 0.14 275 / 45%);
   --scrollbar-thumb: oklch(1 0 0 / 18%);
   --scrollbar-track: transparent;
-  --titlebar-background: var(--sidebar);
-  --titlebar-foreground: var(--sidebar-foreground);
-  --statusbar-background: var(--background);
-  --statusbar-foreground: var(--muted-foreground);
+  /* Unified chrome surface: sidebar = titlebar = status bar, no borders
+     between them; the main area is a rounded inset card on top of it. */
+  --shell-background: var(--sidebar);
+  --shell-foreground: var(--sidebar-foreground);
+  --shell-accent: var(--sidebar-accent);
+  --shell-accent-foreground: var(--sidebar-accent-foreground);
+  --main-background: var(--background);
+  --main-foreground: var(--foreground);
+  --main-border: var(--border);
+  --main-radius: 0.75rem;
+  --main-inset: 0.25rem;
+  --floating-radius: 0.75rem;
+  --titlebar-background: var(--shell-background);
+  --titlebar-foreground: var(--shell-foreground);
+  --statusbar-background: var(--shell-background);
+  --statusbar-foreground: var(--shell-foreground);
   --titlebar-height: 2.5rem;
   --statusbar-height: 2rem;
   --tab-background: var(--muted);
@@ -383,9 +399,9 @@
   --group-control-active-background: var(--secondary);
   --group-control-close-hover-background: var(--destructive);
   --group-control-close-hover-foreground: var(--destructive-foreground);
-  --tabbar-height: 2.5rem;
-  --tabbar-control-size: 2rem;
-  --tabbar-control-icon-size: 1.125rem;
+  --tabbar-height: 2.25rem;
+  --tabbar-control-size: 1.75rem;
+  --tabbar-control-icon-size: 1rem;
   --tabbar-control-gap: 0.25rem;
   --tabbar-control-radius: 0.375rem;
   --editor-background: #1e1e1e;
@@ -495,7 +511,7 @@ body {
   --dv-tabs-and-actions-container-height: var(--tabbar-height);
   --dv-drag-over-background-color: var(--accent);
   --dv-drag-over-border-color: var(--ring);
-  --dv-floating-border: var(--border-width) solid var(--border);
+  --dv-floating-border: var(--border-width) solid var(--main-border);
   --dv-floating-box-shadow: var(--shadow-lg);
   --dv-overlay-z-index: 40;
   --dv-border-radius: var(--radius);
@@ -505,11 +521,55 @@ body {
   --dv-icon-hover-background-color: var(--group-control-hover-background);
 }
 
+/* Main card grid clipped to the card radius; floating overlay host is a
+   sibling, so floating windows escape the card and overlap shell chrome
+   (overlay z 40 > titlebar 20 / sidebar 10, < menus/dialogs/tooltips 50). */
+.dockview-theme-dark > .dv-grid-view,
+.dockview-theme-light > .dv-grid-view {
+  border-radius: var(--main-effective-radius, var(--main-radius));
+  overflow: hidden;
+}
+.dockview-theme-dark .dv-floating-overlay-host,
+.dockview-theme-light .dv-floating-overlay-host {
+  z-index: var(--dv-overlay-z-index);
+}
+
+/* Floating windows: rounded like the main card, content clipped to the
+   radius on the inner grid view so resize handles (positioned outside the
+   container) stay usable. Straight via appearance.floatingCorners. */
+.dockview-theme-dark .dv-resize-container,
+.dockview-theme-light .dv-resize-container {
+  border-radius: var(--floating-radius);
+}
+.dockview-theme-dark .dv-resize-container > .dv-grid-view,
+.dockview-theme-light .dv-resize-container > .dv-grid-view {
+  border-radius: var(--floating-radius);
+  overflow: hidden;
+}
+html[data-floating-corners="straight"] .dv-resize-container,
+html[data-floating-corners="straight"] .dv-resize-container > .dv-grid-view {
+  border-radius: 0;
+}
+.dockview-theme-dark .dv-tabs-and-actions-container,
+.dockview-theme-light .dv-tabs-and-actions-container {
+  align-items: stretch;
+}
+.dockview-theme-dark .dv-tabs-and-actions-container .dv-tabs-container,
+.dockview-theme-light .dv-tabs-and-actions-container .dv-tabs-container {
+  align-items: stretch;
+}
+.dockview-theme-dark .dv-tabs-and-actions-container .dv-tab,
+.dockview-theme-light .dv-tabs-and-actions-container .dv-tab {
+  display: flex;
+  align-items: center;
+}
 .dockview-theme-dark .dv-tabs-and-actions-container .dv-right-actions-container,
 .dockview-theme-light .dv-tabs-and-actions-container .dv-right-actions-container {
   margin-left: auto;
   padding-right: 0.25rem;
+  height: 100%;
   align-items: center;
+  align-self: stretch;
 }
 
 /* react-diff-view dark theme (word-level diff in the Git panel) */

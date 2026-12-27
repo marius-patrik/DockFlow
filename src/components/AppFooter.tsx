@@ -34,7 +34,7 @@ export function AppFooter() {
     : 0;
 
   return (
-    <footer className="flex h-(--statusbar-height) shrink-0 items-center gap-3 border-t border-border bg-(--statusbar-background) px-3 text-xs text-(--statusbar-foreground)">
+    <footer className="flex h-(--statusbar-height) shrink-0 items-center gap-3 bg-(--shell-background) px-3 text-xs text-(--shell-foreground)">
       {gitStatus.data ? (
         <span className="flex items-center gap-1.5">
           <GitBranch className="size-3.5" />

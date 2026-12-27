@@ -7,6 +7,8 @@
  * Mermaid all follow the same variables.
  */
 
+import { normalizeCssColor } from '@/lib/color';
+
 export type ThemeVarType = 'color' | 'length' | 'number' | 'font' | 'shadow' | 'text';
 
 export interface ThemeVariable {
@@ -139,27 +141,74 @@ export const THEME_VARIABLES: ThemeVariable[] = [
   ),
   color('Shell', 'sidebar-border', 'Sidebar border', 'oklch(1 0 0 / 10%)', 'oklch(0.922 0 0)'),
   color('Shell', 'sidebar-ring', 'Sidebar ring', 'oklch(0.556 0 0)', 'oklch(0.708 0 0)'),
-  color('Shell', 'titlebar-background', 'Titlebar background', 'var(--sidebar)', 'var(--sidebar)'),
+  // Unified chrome: sidebar, titlebar and status bar share ONE surface.
+  color('Shell', 'shell-background', 'Shell background', 'var(--sidebar)', 'var(--sidebar)'),
+  color(
+    'Shell',
+    'shell-foreground',
+    'Shell foreground',
+    'var(--sidebar-foreground)',
+    'var(--sidebar-foreground)',
+  ),
+  color(
+    'Shell',
+    'shell-accent',
+    'Shell hover/active',
+    'var(--sidebar-accent)',
+    'var(--sidebar-accent)',
+  ),
+  color(
+    'Shell',
+    'shell-accent-foreground',
+    'Shell hover fg',
+    'var(--sidebar-accent-foreground)',
+    'var(--sidebar-accent-foreground)',
+  ),
+  color(
+    'Shell',
+    'main-background',
+    'Main area background',
+    'var(--background)',
+    'var(--background)',
+  ),
+  color(
+    'Shell',
+    'main-foreground',
+    'Main area foreground',
+    'var(--foreground)',
+    'var(--foreground)',
+  ),
+  color('Shell', 'main-border', 'Main area border', 'var(--border)', 'var(--border)'),
+  length('Shell', 'main-radius', 'Main area corner radius', '0.75rem', 0, 2, 0.125, 'rem'),
+  length('Shell', 'main-inset', 'Main area inset', '0.25rem', 0, 1.5, 0.125, 'rem'),
+  length('Shell', 'floating-radius', 'Floating window radius', '0.75rem', 0, 2, 0.125, 'rem'),
+  color(
+    'Shell',
+    'titlebar-background',
+    'Titlebar background',
+    'var(--shell-background)',
+    'var(--shell-background)',
+  ),
   color(
     'Shell',
     'titlebar-foreground',
     'Titlebar foreground',
-    'var(--sidebar-foreground)',
-    'var(--sidebar-foreground)',
+    'var(--shell-foreground)',
+    'var(--shell-foreground)',
   ),
   color(
     'Shell',
     'statusbar-background',
     'Status bar background',
-    'var(--background)',
-    'var(--background)',
+    'var(--shell-background)',
+    'var(--shell-background)',
   ),
   color(
     'Shell',
     'statusbar-foreground',
     'Status bar foreground',
-    'var(--muted-foreground)',
-    'var(--muted-foreground)',
+    'var(--shell-foreground)',
+    'var(--shell-foreground)',
   ),
   length('Shell', 'titlebar-height', 'Titlebar height', '2.5rem', 2, 4, 0.125, 'rem'),
   length('Shell', 'statusbar-height', 'Status bar height', '2rem', 1.5, 3.5, 0.125, 'rem'),
@@ -233,13 +282,13 @@ export const THEME_VARIABLES: ThemeVariable[] = [
     'var(--destructive-foreground)',
     'var(--destructive-foreground)',
   ),
-  length('Tabs', 'tabbar-height', 'Tab bar height', '2.5rem', 2, 3.5, 0.125, 'rem'),
-  length('Tabs', 'tabbar-control-size', 'Group control size', '2rem', 1.5, 2.5, 0.125, 'rem'),
+  length('Tabs', 'tabbar-height', 'Tab bar height', '2.25rem', 1.75, 3.5, 0.125, 'rem'),
+  length('Tabs', 'tabbar-control-size', 'Group control size', '1.75rem', 1.5, 2.5, 0.125, 'rem'),
   length(
     'Tabs',
     'tabbar-control-icon-size',
     'Group control icon size',
-    '1.125rem',
+    '1rem',
     0.875,
     1.5,
     0.0625,
@@ -613,4 +662,19 @@ export function applyThemeOverrides(overrides: ThemeOverrides, mode: 'dark' | 'l
 /** Read a theme variable's computed value (for Monaco/xterm/Mermaid). */
 export function computedThemeVar(name: string): string {
   return getComputedStyle(document.documentElement).getPropertyValue(name).trim();
+}
+
+/**
+ * Theme variable as #rrggbb[aa] for canvas consumers (Monaco, xterm,
+ * Mermaid) that reject short hex / oklch / rgba. Resolves var() chains,
+ * expands #rgb/#rgba, converts oklch/rgba, falls back safely.
+ */
+export function themeColorHex(name: string, fallback: string): string {
+  let value = computedThemeVar(name);
+  for (let depth = 0; depth < 5; depth++) {
+    const ref = value.match(/^var\(\s*(--[\w-]+)\s*(?:,[^)]*)?\)$/);
+    if (!ref) break;
+    value = computedThemeVar(ref[1]);
+  }
+  return normalizeCssColor(value, fallback);
 }

@@ -94,7 +94,7 @@ export function GroupHeaderActions(props: IDockviewHeaderActionsProps) {
 
   return (
     <div
-      className="ml-2 flex shrink-0 items-center gap-(--tabbar-control-gap) self-center"
+      className="ml-2 flex h-full shrink-0 items-center gap-(--tabbar-control-gap) self-stretch [&_svg]:block"
       data-group-id={group.id}
     >
       <DropdownMenu>

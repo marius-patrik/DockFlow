@@ -4,12 +4,12 @@ import { Eraser } from 'lucide-react';
 import { useEffect, useRef } from 'react';
 import { useSession } from '@/lib/auth-client';
 import { useSetting } from '@/lib/settings';
-import { computedThemeVar } from '@/lib/theme';
+import { computedThemeVar, themeColorHex } from '@/lib/theme';
 import { useToolbarContributions } from '@/lib/toolbar';
 import { useAppStore } from '@/store/app-store';
 
 function terminalTheme() {
-  const v = (name: string, fallback: string) => computedThemeVar(name) || fallback;
+  const v = (name: string, fallback: string) => themeColorHex(name, fallback);
   return {
     background: v('--terminal-background', '#0a0a0a'),
     foreground: v('--terminal-foreground', '#e5e5e5'),

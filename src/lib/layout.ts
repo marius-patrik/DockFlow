@@ -6,6 +6,7 @@ import type {
 } from 'dockview-react';
 import { type ComponentType, createElement, type FunctionComponent, lazy, Suspense } from 'react';
 import { DockviewTab } from '@/components/DockviewTab';
+import { PanelErrorBoundary } from '@/components/PanelStates';
 import i18n from '@/i18n';
 import { loadLocalSettings } from '@/lib/settings';
 import { FileExplorerPanel } from '@/panels/FileExplorerPanel';
@@ -18,9 +19,15 @@ function lazyPanel(loader: () => Promise<{ default: unknown }>, label: string): 
   // biome-ignore lint/correctness/noComponentHookFactories: registry is built once at module level
   return function LazyPanel(props: Record<string, unknown>) {
     return createElement(
-      Suspense,
-      { fallback: createElement('div', { className: 'p-4 text-sm text-muted-foreground' }, label) },
-      createElement(Lazy as ComponentType<Record<string, unknown>>, props),
+      PanelErrorBoundary,
+      { label: label.replace(/^Loading |…$/g, '') },
+      createElement(
+        Suspense,
+        {
+          fallback: createElement('div', { className: 'p-4 text-sm text-muted-foreground' }, label),
+        },
+        createElement(Lazy as ComponentType<Record<string, unknown>>, props),
+      ),
     );
   };
 }
@@ -106,12 +113,25 @@ export const PANEL_REGISTRY: Record<PanelId, PanelDefinition> = {
 /** Component map for DockviewReact (component name === panel id, plus the
  * dynamic per-file editor component; saved layouts restore editor:<path>
  * panels through it, with the path in params). */
+function withErrorBoundary(
+  component: ComponentType,
+  label: string,
+): FunctionComponent<IDockviewPanelProps> {
+  // biome-ignore lint/correctness/noComponentHookFactories: registry built once at module level
+  return function BoundedPanel(props: IDockviewPanelProps) {
+    return createElement(
+      PanelErrorBoundary,
+      { label },
+      createElement(component as ComponentType<Record<string, unknown>>, {
+        ...(props as unknown as Record<string, unknown>),
+      }),
+    );
+  };
+}
+
 export const dockviewComponents: Record<string, FunctionComponent<IDockviewPanelProps>> = {
   ...Object.fromEntries(
-    PANEL_IDS.map((id) => [
-      id,
-      PANEL_REGISTRY[id].component as FunctionComponent<IDockviewPanelProps>,
-    ]),
+    PANEL_IDS.map((id) => [id, withErrorBoundary(PANEL_REGISTRY[id].component, panelTitle(id))]),
   ),
   [EDITOR_FILE_COMPONENT]: lazyPanel(
     () =>

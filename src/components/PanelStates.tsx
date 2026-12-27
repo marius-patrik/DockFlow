@@ -1,5 +1,5 @@
 import { CircleAlert, Lock, LogIn } from 'lucide-react';
-import type { ReactNode } from 'react';
+import { Component, type ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert';
 import { Button } from '@/components/ui/button';
@@ -80,4 +80,38 @@ export function PanelEmpty({
       {children}
     </Empty>
   );
+}
+
+/** One panel crashing must not take the whole app down. */
+export class PanelErrorBoundary extends Component<
+  { children?: ReactNode; label?: string },
+  { error: Error | null }
+> {
+  state: { error: Error | null } = { error: null };
+
+  static getDerivedStateFromError(error: Error) {
+    return { error };
+  }
+
+  componentDidCatch(error: Error) {
+    console.error('Panel crashed', error);
+  }
+
+  render() {
+    if (this.state.error) {
+      return (
+        <div className="flex h-full flex-col items-start gap-3 p-4">
+          <Alert variant="destructive">
+            <CircleAlert />
+            <AlertTitle>{this.props.label ?? 'Panel'} crashed</AlertTitle>
+            <AlertDescription>{this.state.error.message}</AlertDescription>
+          </Alert>
+          <Button size="sm" variant="outline" onClick={() => this.setState({ error: null })}>
+            Retry
+          </Button>
+        </div>
+      );
+    }
+    return this.props.children;
+  }
 }

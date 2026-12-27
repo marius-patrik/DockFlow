@@ -227,7 +227,7 @@ export function TitleBar({ onOpenPalette }: { onOpenPalette: () => void }) {
   const panelMenu = contributions.menus.panel;
 
   return (
-    <header className="relative z-20 flex h-(--titlebar-height) shrink-0 items-center gap-2 border-b border-border bg-(--titlebar-background) px-2 text-(--titlebar-foreground) select-none">
+    <header className="relative z-20 flex h-(--titlebar-height) shrink-0 items-center gap-2 bg-(--shell-background) px-2 text-(--shell-foreground) select-none">
       <SidebarTrigger />
       <Separator orientation="vertical" className="h-4" />
       <Menubar className="h-7 border-none bg-transparent p-0 shadow-none">
