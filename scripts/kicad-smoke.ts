@@ -1118,8 +1118,8 @@ check(
     fields22
       .variantBomFile(schematic22, { preset: 'jlcpcb', variant: variant22 })
       .content.includes('C25804') &&
-    fields22.bulkEditFields(schematic22, [{ field: 'Value', find: '10k', value: '10kΩ' }])
-      .changes.length === 2 &&
+    fields22.bulkEditFields(schematic22, [{ field: 'Value', find: '10k', value: '10kΩ' }]).changes
+      .length === 2 &&
     fields22.supplierLinks(schematic22.symbols[0]!).length === 5,
 );
 check(

@@ -39,8 +39,7 @@ export function symbolFieldValue(symbol: PlacedSymbol, name: string): string {
       return symbol.datasheet ?? '';
     default:
       return (
-        symbol.fields?.find((field) => field.name.toLowerCase() === name.toLowerCase())?.value ??
-        ''
+        symbol.fields?.find((field) => field.name.toLowerCase() === name.toLowerCase())?.value ?? ''
       );
   }
 }
@@ -268,10 +267,7 @@ export function normalizeVariants(input: unknown): AssemblyVariant[] {
 }
 
 /** Overrides naming references the schematic does not have (typo guard). */
-export function variantUnknownReferences(
-  schematic: Schematic,
-  variant: AssemblyVariant,
-): string[] {
+export function variantUnknownReferences(schematic: Schematic, variant: AssemblyVariant): string[] {
   const known = new Set(schematic.symbols.map((symbol) => symbol.reference));
   return Object.keys(variant.overrides).filter((reference) => !known.has(reference));
 }
@@ -361,7 +357,16 @@ export const BOM_PRESETS: BomPreset[] = [
   {
     id: 'pcbway',
     label: 'PCBWay assembly BOM',
-    columns: ['Item', 'Designator', 'Quantity', 'Manufacturer', 'MPN', 'Value', 'Footprint', 'Type'],
+    columns: [
+      'Item',
+      'Designator',
+      'Quantity',
+      'Manufacturer',
+      'MPN',
+      'Value',
+      'Footprint',
+      'Type',
+    ],
     dnp: 'mark',
   },
   {
@@ -413,7 +418,8 @@ export function bomRows(
   schematic: Schematic,
   options: BomOptions = {},
 ): { preset: BomPreset; rows: BomRow[]; dnp: string[] } {
-  const preset = BOM_PRESETS.find((candidate) => candidate.id === options.preset) ?? BOM_PRESETS[0]!;
+  const preset =
+    BOM_PRESETS.find((candidate) => candidate.id === options.preset) ?? BOM_PRESETS[0]!;
   const effective = options.variant ? applyVariant(schematic, options.variant) : schematic;
   const identityFields = ['MPN', 'LCSC', 'Supplier Part', ...(options.groupByFields ?? [])];
   const groups = new Map<string, BomRow & { symbols: PlacedSymbol[] }>();
@@ -479,11 +485,11 @@ export function variantBomFile(
 ): { filename: string; content: string; rows: BomRow[]; dnp: string[] } {
   const { preset, rows, dnp } = bomRows(schematic, options);
   const delimiter = options.format === 'tsv' ? '\t' : ',';
-  const escape = options.format === 'tsv' ? (value: string) => value : csvCell;
+  const escapeCell = options.format === 'tsv' ? (value: string) => value : csvCell;
   const lines = [
     preset.columns.join(delimiter),
     ...rows.map((row) =>
-      preset.columns.map((column) => escape(row.values[column] ?? '')).join(delimiter),
+      preset.columns.map((column) => escapeCell(row.values[column] ?? '')).join(delimiter),
     ),
   ];
   const suffix = options.variant ? `-${options.variant.name.replaceAll(/[^\w-]+/g, '_')}` : '';
@@ -514,7 +520,10 @@ export function supplierLinks(symbol: PlacedSymbol): SupplierLink[] {
   if (mpn) {
     const query = encodeURIComponent(mpn);
     links.push(
-      { label: `DigiKey: ${mpn}`, url: `https://www.digikey.com/en/products/result?keywords=${query}` },
+      {
+        label: `DigiKey: ${mpn}`,
+        url: `https://www.digikey.com/en/products/result?keywords=${query}`,
+      },
       { label: `Mouser: ${mpn}`, url: `https://www.mouser.com/Search/Refine?Keyword=${query}` },
       { label: `LCSC: ${mpn}`, url: `https://www.lcsc.com/search?q=${query}` },
     );

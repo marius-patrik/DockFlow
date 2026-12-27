@@ -103,7 +103,12 @@ describe('fields table and bulk edit', () => {
     ]);
     expect(set.changes).toHaveLength(2);
     const regex = bulkEditFields(set.schematic, [
-      { field: 'Value', find: '^(\\d+)k$', value: '$1kΩ', onlyWhere: { field: 'Value', value: '10k' } },
+      {
+        field: 'Value',
+        find: '^(\\d+)k$',
+        value: '$1kΩ',
+        onlyWhere: { field: 'Value', value: '10k' },
+      },
     ]);
     expect(regex.changes.map((c) => c.reference)).toEqual(['R1', 'R2', 'R3']);
     expect(regex.schematic.symbols.find((s) => s.reference === 'C1')!.value).toBe('100n');

@@ -18,6 +18,7 @@ import { useTranslation } from 'react-i18next';
 import { Board3dView } from '@/components/kicad/Board3dView';
 import { BoardEditor } from '@/components/kicad/BoardEditor';
 import { CalculatorsPanel } from '@/components/kicad/CalculatorsPanel';
+import { FieldsPanel } from '@/components/kicad/FieldsPanel';
 import { FootprintEditor } from '@/components/kicad/FootprintEditor';
 import { LibrariesPanel } from '@/components/kicad/LibrariesPanel';
 import { OutputsPanel } from '@/components/kicad/OutputsPanel';
@@ -127,6 +128,7 @@ export function KicadPanel() {
     | 'preferences'
     | 'verification'
     | 'project'
+    | 'fields'
   >('schematic');
   const subEditorRef = useRef(subEditor);
   subEditorRef.current = subEditor;
@@ -857,6 +859,7 @@ export function KicadPanel() {
             'preferences',
             'verification',
             'project',
+            'fields',
           ] as const
         ).map((mode) => (
           <Button
@@ -874,7 +877,13 @@ export function KicadPanel() {
           Update PCB from schematic
         </Button>
       </div>
-      {subEditor === 'project' ? (
+      {subEditor === 'fields' ? (
+        <FieldsPanel
+          schematic={schematic}
+          onChange={setSchematic}
+          accountKey={session?.user?.id ?? 'anonymous'}
+        />
+      ) : subEditor === 'project' ? (
         <ProjectPanel
           board={board}
           schematic={schematic}
