@@ -5,17 +5,17 @@ import {
   Command,
   FilePlus2,
   Info,
+  Minus,
   PanelBottom,
   PanelLeft,
   PanelRight,
   PanelTop,
   PictureInPicture2,
-  PinOff,
   Rows2,
   Save,
+  Square,
 } from 'lucide-react';
 import { type ComponentType, useEffect, useState } from 'react';
-import { useTranslation } from 'react-i18next';
 import {
   ArrowDown,
   ArrowUp,
@@ -37,22 +37,20 @@ import {
 import { AccountMenu } from '@/components/AuthControls';
 import { ClipboardButton } from '@/components/ClipboardManager';
 import { getFileTreeActions } from '@/components/FileTree';
+import { GlobalToolbar } from '@/components/GlobalToolbar';
 import { ShellLanguageMenu } from '@/components/LanguageMenu';
 import { LocationSwitcher } from '@/components/LocationSwitcher';
 import { ShellOmnibar } from '@/components/Omnibar';
+import { usePinnedDragReorder, usePinnedPlacement } from '@/components/PinnedApps';
 import { PANEL_ICONS } from '@/components/panel-icons';
+import { RepoSelector } from '@/components/RepoSelector';
 import { ShellSettingsButton } from '@/components/SettingsButton';
+import { SetupStatusElement } from '@/components/SetupStatusElement';
 import { SidebarSection } from '@/components/SidebarSection';
 import { Tip } from '@/components/Tip';
 import { ToolbarMenubarItems } from '@/components/toolbar-items';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
-import {
-  ContextMenu,
-  ContextMenuContent,
-  ContextMenuItem,
-  ContextMenuTrigger,
-} from '@/components/ui/context-menu';
 import {
   Dialog,
   DialogContent,
@@ -73,7 +71,6 @@ import { Separator } from '@/components/ui/separator';
 import {
   SidebarGroup,
   SidebarGroupContent,
-  SidebarGroupLabel,
   SidebarMenu,
   SidebarMenuBadge,
   SidebarMenuButton,
@@ -92,6 +89,7 @@ import {
   selectionTextIn,
   writeClipboardText,
 } from '@/lib/clipboard';
+import { ctxAttrs } from '@/lib/context-target';
 import { bindingLabel, listCommands, useKeybindingsVersion } from '@/lib/keybindings';
 import {
   closeActivePanel,
@@ -105,8 +103,9 @@ import {
   saveLayout,
   splitPanel,
   toggleSecondaryPanel,
+  toggleSecondarySidebar,
 } from '@/lib/layout';
-import { updateSettingsValues, useSetting } from '@/lib/settings';
+import { useSetting } from '@/lib/settings';
 import type { ShellElementInstance, ShellRegionId } from '@/lib/shell-layout';
 import { mergeMenuItems, type ToolbarAction, useActiveToolbarContributions } from '@/lib/toolbar';
 import { useTRPC } from '@/lib/trpc';
@@ -134,6 +133,8 @@ function MenubarElement() {
   const shellEditMode = useAppStore((state) => state.shellEditMode);
   const secondaryLocation = useAppStore((state) => state.secondaryLocation);
   const secondaryOpen = useAppStore((state) => state.secondaryOpen);
+  const secondarySidebarSide = useAppStore((state) => state.secondarySidebarSide);
+  const secondarySidebarOpen = useAppStore((state) => state.secondarySidebarOpen);
   const setShellEditMode = useAppStore((state) => state.setShellEditMode);
   const contributions = useActiveToolbarContributions();
   useKeybindingsVersion();
@@ -282,6 +283,14 @@ function MenubarElement() {
       shortcut: bindingLabel('view.toggle-secondary-panel'),
       checked: secondaryOpen,
       onSelect: toggleSecondaryPanel,
+    },
+    {
+      id: 'view.toggle-secondary-sidebar',
+      label: `${secondarySidebarOpen ? 'Hide' : 'Show'} secondary sidebar`,
+      icon: SECONDARY_PANEL_ICONS[secondarySidebarSide],
+      shortcut: bindingLabel('view.toggle-secondary-sidebar'),
+      checked: secondarySidebarOpen,
+      onSelect: toggleSecondarySidebar,
     },
     {
       id: 'view.panels',
@@ -446,31 +455,13 @@ function MenubarElement() {
   );
 }
 
+/** The global toolbar element: one toolbar for every tab, driven by the
+ * focused target + active panel (docs/plans/global-toolbar.md). */
 function ToolbarActionsElement({ region }: ShellElementProps) {
-  const contributions = useActiveToolbarContributions();
-  if (contributions.actions.length === 0) return null;
-  return (
-    <div className={`flex items-center gap-0.5 ${region === 'sidebar' ? 'flex-wrap' : ''}`}>
-      {contributions.actions.map((action) => (
-        <Tip key={action.id} content={action.label} shortcut={action.shortcut}>
-          <Button
-            variant="ghost"
-            size="icon"
-            className="size-7"
-            disabled={action.disabled}
-            aria-label={action.label}
-            onClick={() => action.onSelect?.()}
-          >
-            {action.icon ? <action.icon className="size-4" /> : null}
-          </Button>
-        </Tip>
-      ))}
-    </div>
-  );
+  return <GlobalToolbar region={region} />;
 }
 
 function PinnedListElement({ region }: ShellElementProps) {
-  const { t } = useTranslation();
   const trpc = useTRPC();
   const { data: session } = useSession();
   const activePanelId = useAppStore((state) => state.activePanelId);
@@ -488,7 +479,20 @@ function PinnedListElement({ region }: ShellElementProps) {
   const pinned = pinnedPanels.filter((id): id is PanelId =>
     (PANEL_IDS as readonly string[]).includes(id),
   );
-  const setPinned = (next: string[]) => updateSettingsValues({ 'general.pinnedPanels': next });
+  const placement = usePinnedPlacement();
+  const editMode = useAppStore((state) => state.shellEditMode);
+  const drag = usePinnedDragReorder(pinnedPanels);
+  // Context actions are registered once by the always-mounted pinned
+  // surface in App (PinnedApps.tsx), whichever placement is active.
+  // A non-sidebar placement owns the pinned apps; this element only
+  // shows a placeholder in shell-layout edit mode so it stays findable.
+  if (placement !== 'sidebar') {
+    return editMode ? (
+      <p className="px-1.5 py-1 text-xs text-muted-foreground">
+        Pinned apps: {placement} (Settings → Pinned apps placement)
+      </p>
+    ) : null;
+  }
 
   if (region !== 'sidebar') {
     return (
@@ -498,6 +502,8 @@ function PinnedListElement({ region }: ShellElementProps) {
           return (
             <Tip key={id} content={panelTitle(id)}>
               <Button
+                {...ctxAttrs('pinned-app', { 'panel-id': id, label: panelTitle(id) })}
+                {...drag.propsFor(id)}
                 variant="ghost"
                 size="icon"
                 data-highlight-active={activePanelId === id || undefined}
@@ -523,36 +529,26 @@ function PinnedListElement({ region }: ShellElementProps) {
 
   return (
     <SidebarGroup className="w-full min-w-0 shrink-0 p-0">
-      <SidebarGroupLabel className="h-6 px-1.5">{t('pinned')}</SidebarGroupLabel>
       <SidebarGroupContent>
         <SidebarMenu className="gap-0.5">
           {pinned.map((id) => {
             const Icon = PANEL_ICONS[id];
             return (
               <SidebarMenuItem key={id}>
-                <ContextMenu>
-                  <ContextMenuTrigger
-                    render={
-                      <SidebarMenuButton
-                        className="h-7"
-                        tooltip={panelTitle(id)}
-                        isActive={activePanelId === id}
-                        onClick={() => openPanel(id)}
-                      >
-                        <Icon size={16} animateOnHover />
-                        <span className="min-w-0 truncate">{panelTitle(id)}</span>
-                      </SidebarMenuButton>
-                    }
-                  />
-                  <ContextMenuContent>
-                    <ContextMenuItem onClick={() => openPanel(id)}>Open</ContextMenuItem>
-                    <ContextMenuItem
-                      onClick={() => setPinned(pinnedPanels.filter((entry) => entry !== id))}
-                    >
-                      <PinOff /> Unpin from sidebar
-                    </ContextMenuItem>
-                  </ContextMenuContent>
-                </ContextMenu>
+                <SidebarMenuButton
+                  {...ctxAttrs('pinned-app', {
+                    'panel-id': id,
+                    label: panelTitle(id),
+                  })}
+                  {...drag.propsFor(id)}
+                  className="h-7"
+                  tooltip={panelTitle(id)}
+                  isActive={activePanelId === id}
+                  onClick={() => openPanel(id)}
+                >
+                  <Icon size={16} animateOnHover />
+                  <span className="min-w-0 truncate">{panelTitle(id)}</span>
+                </SidebarMenuButton>
                 {id === 'git' && changedCount > 0 ? (
                   <SidebarMenuBadge>{changedCount}</SidebarMenuBadge>
                 ) : panelIds.includes(id) ? (
@@ -598,7 +594,7 @@ function GitStatusElement({ region }: ShellElementProps) {
     <button
       type="button"
       onClick={() => openPanel('git')}
-      className={`flex items-center gap-1.5 text-xs whitespace-nowrap hover:text-foreground ${
+      className={`flex items-center gap-1.5 text-xs whitespace-nowrap hover:text-foreground max-[720px]:[&>span]:hidden ${
         region === 'sidebar' ? 'w-full px-1.5 py-1' : ''
       }`}
     >
@@ -788,9 +784,10 @@ function SidebarToggleElement({ region }: ShellElementProps) {
 }
 
 /**
- * Secondary panel toggle: icon follows `general.secondaryPanelLocation`
- * (PanelBottom/Right/Left/Top; lucide-animated has no PanelBottom/Top, so
- * the plain lucide set keeps all four glyphs consistent). Placeable in
+ * Secondary panel / secondary sidebar toggles: icon follows the area's
+ * location/side setting (PanelBottom/Right/Left/Top; lucide-animated
+ * has no PanelBottom/Top, so the plain lucide set keeps all glyphs
+ * consistent — same style as the main sidebar toggle). Placeable in
  * any region via shell layout edit mode; default status bar right.
  */
 const SECONDARY_PANEL_ICONS = {
@@ -800,13 +797,26 @@ const SECONDARY_PANEL_ICONS = {
   top: PanelTop,
 } as const;
 
-function SecondaryPanelToggleElement({ region }: ShellElementProps) {
-  const location = useAppStore((state) => state.secondaryLocation);
-  const open = useAppStore((state) => state.secondaryOpen);
+function EdgeAreaToggleElement({
+  region,
+  name,
+  location,
+  open,
+  commandId,
+  onToggle,
+}: {
+  region: ShellRegionId;
+  /** e.g. 'secondary panel' / 'secondary sidebar' (lowercase, for labels). */
+  name: string;
+  location: keyof typeof SECONDARY_PANEL_ICONS;
+  open: boolean;
+  commandId: string;
+  onToggle: () => void;
+}) {
   useKeybindingsVersion();
-  const shortcut = bindingLabel('view.toggle-secondary-panel');
+  const shortcut = bindingLabel(commandId);
   const Icon = SECONDARY_PANEL_ICONS[location];
-  const label = `${open ? 'Hide' : 'Show'} secondary panel (${location})`;
+  const label = `${open ? 'Hide' : 'Show'} ${name} (${location})`;
   if (region === 'sidebar') {
     return (
       <SidebarMenu>
@@ -816,10 +826,10 @@ function SecondaryPanelToggleElement({ region }: ShellElementProps) {
             tooltip={`${label}${shortcut ? ` (${shortcut})` : ''}`}
             isActive={open}
             aria-pressed={open}
-            onClick={toggleSecondaryPanel}
+            onClick={onToggle}
           >
             <Icon className="size-4" />
-            <span>Secondary panel</span>
+            <span>{name[0].toUpperCase() + name.slice(1)}</span>
           </SidebarMenuButton>
         </SidebarMenuItem>
       </SidebarMenu>
@@ -834,7 +844,7 @@ function SecondaryPanelToggleElement({ region }: ShellElementProps) {
         className={`size-7 ${open ? 'bg-accent text-accent-foreground' : ''}`}
         aria-label={label}
         aria-pressed={open}
-        onClick={toggleSecondaryPanel}
+        onClick={onToggle}
       >
         <Icon className="size-4" />
       </Button>
@@ -842,10 +852,100 @@ function SecondaryPanelToggleElement({ region }: ShellElementProps) {
   );
 }
 
+function SecondaryPanelToggleElement({ region }: ShellElementProps) {
+  const location = useAppStore((state) => state.secondaryLocation);
+  const open = useAppStore((state) => state.secondaryOpen);
+  return (
+    <EdgeAreaToggleElement
+      region={region}
+      name="secondary panel"
+      location={location}
+      open={open}
+      commandId="view.toggle-secondary-panel"
+      onToggle={toggleSecondaryPanel}
+    />
+  );
+}
+
+function SecondarySidebarToggleElement({ region }: ShellElementProps) {
+  const side = useAppStore((state) => state.secondarySidebarSide);
+  const open = useAppStore((state) => state.secondarySidebarOpen);
+  return (
+    <EdgeAreaToggleElement
+      region={region}
+      name="secondary sidebar"
+      location={side}
+      open={open}
+      commandId="view.toggle-secondary-sidebar"
+      onToggle={toggleSecondarySidebar}
+    />
+  );
+}
+
+function WindowControlsElement() {
+  const style = useSetting<string>('appearance.windowControls');
+  const { toggleSidebar } = useSidebar();
+  if (style === 'macos') {
+    const dot = 'size-3 rounded-full shrink-0';
+    return (
+      <span className="flex items-center gap-2 self-center px-1" aria-label="Window controls">
+        <button
+          type="button"
+          aria-label="Close panel"
+          className={`${dot} bg-[#ff5f57]`}
+          onClick={closeActivePanel}
+        />
+        <button
+          type="button"
+          aria-label="Collapse sidebar"
+          className={`${dot} bg-[#febc2e]`}
+          onClick={toggleSidebar}
+        />
+        <button
+          type="button"
+          aria-label="Maximize panel"
+          className={`${dot} bg-[#28c840]`}
+          onClick={maximizeActivePanel}
+        />
+      </span>
+    );
+  }
+  if (style === 'windows') {
+    const btn = 'flex h-full w-11 items-center justify-center self-stretch hover:bg-accent';
+    return (
+      <span className="flex items-stretch self-stretch" aria-label="Window controls">
+        <button type="button" aria-label="Collapse sidebar" className={btn} onClick={toggleSidebar}>
+          <Minus className="size-4" />
+        </button>
+        <button
+          type="button"
+          aria-label="Maximize panel"
+          className={btn}
+          onClick={maximizeActivePanel}
+        >
+          <Square className="size-3.5" />
+        </button>
+        <button
+          type="button"
+          aria-label="Close panel"
+          className={`${btn} hover:bg-destructive hover:text-destructive-foreground`}
+          onClick={closeActivePanel}
+        >
+          <X className="size-4" />
+        </button>
+      </span>
+    );
+  }
+  return null;
+}
+
 export const SHELL_ELEMENT_RENDERERS: Record<string, ComponentType<ShellElementProps>> = {
   'sidebar-toggle': SidebarToggleElement,
   'secondary-panel-toggle': SecondaryPanelToggleElement,
+  'secondary-sidebar-toggle': SecondarySidebarToggleElement,
+  'window-controls': () => <WindowControlsElement />,
   menubar: () => <MenubarElement />,
+  'repo-selector': ({ region }) => <RepoSelector region={region} />,
   'location-switcher': () => <LocationSwitcher />,
   omnibar: ({ region }) => <ShellOmnibar region={region} />,
   'toolbar-actions': ToolbarActionsElement,
@@ -859,15 +959,23 @@ export const SHELL_ELEMENT_RENDERERS: Record<string, ComponentType<ShellElementP
   'pinned-list': PinnedListElement,
   'file-tree': () => <FileTreeElement />,
   'git-status': GitStatusElement,
+  'setup-status': () => <SetupStatusElement />,
   'db-health': DbHealthElement,
   'panel-status': PanelStatusElement,
   'active-panel': ActivePanelElement,
   clock: ClockElement,
+  // Separator owns no spacing: region flex gap (1x) is the only separation
+  // on both sides; margins here stacked on it (my-1 + gap in the sidebar,
+  // fixed h-4 off-centre in bars). Bar height matches omnibar chip/badge
+  // (element - 2x), so its top/bottom margins are also exactly 1x.
   separator: ({ region }) =>
     region === 'sidebar' ? (
-      <Separator orientation="horizontal" className="my-1 w-full" />
+      <Separator orientation="horizontal" className="w-full" />
     ) : (
-      <Separator orientation="vertical" className="h-4" />
+      <Separator
+        orientation="vertical"
+        className="h-[calc(var(--chrome-element-height)-2*var(--shell-spacing))] self-center"
+      />
     ),
   spacer: () => <span aria-hidden="true" className="block min-h-1 min-w-1 flex-1 self-stretch" />,
   label: ({ instance, region }) => (

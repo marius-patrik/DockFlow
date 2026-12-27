@@ -19,7 +19,7 @@ no GitHub push without Patrik's instruction.
 Bun, React 19, TypeScript, Rsbuild, Tauri (scaffold; builds on Mac, no Rust on
 VM), Dockview, i18next (EN/CS/SK), Zustand, PostgreSQL (plain, never Supabase;
 embedded cluster, data `.postgres-data/`) + Drizzle, tRPC + TanStack Query,
-Better Auth, Tailwind 4 + shadcn Base UI Nova (63/65; sonner→toast, form→field),
+Better Auth, Tailwind 4 + shadcn Base UI Nova (33 ui primitives in use; toast/field are the Base UI forms),
 Biome, Monaco, xterm.js (Bun PTY), Motion, Lucide Animated (UI icons),
 Simple Icons (file/product icons), TanStack Virtual/Table, React Flow + Dagre,
 simple-git + dugite, Octokit, @vscode/ripgrep, @parcel/watcher,
@@ -143,6 +143,16 @@ Binaries in `~/workspace/tools/` (typst, pandoc, headless Chrome for tests).
   design: keychain vault crypto (client-side, zero-knowledge) and UI state.
 - Office parity: Sheet (Excel), Slide (PowerPoint), Document (Word) feature
   checklists in `docs/parity/` — parity means every box checked + verified.
+  KiCad PCB designer parity likewise: `docs/parity/kicad.md` (531 items,
+  planned 2026-12-27), contract `docs/plans/kicad-editor.md`; dependency
+  choices in plan §7 wait for Patrik before any installation.
+  Fusion 360 CAD parity likewise: `docs/parity/fusion360.md` (718 items,
+  planned 2026-12-27), contract `docs/plans/fusion360-editor.md`; kernel/
+  solver/viewport/FEA/CAM dependency choices wait for Patrik.
+  Blender 3D parity likewise: `docs/parity/blender.md` (715 items,
+  planned 2026-12-27), contract `docs/plans/blender-editor.md`;
+  renderer/kernel/physics/Cycles/`.blend`-bridge dependency choices
+  (plan §7, D1–D7) wait for Patrik before any installation.
 - **Code quality (Patrik 2026-12-27, binding):** DRY; self-explanatory names
   — a function is named for exactly what it does, no vague
   `handle/process/do/getData/utils` names; **one function per file, file
@@ -224,6 +234,13 @@ skeleton immediately otherwise); shell interactive < 2 s; initial JS
   zod, values localStorage + Postgres. Parametric theming `src/lib/theme.ts`
   (125+ vars); Monaco/xterm/Mermaid/Dockview follow vars. Colour parsing
   `src/lib/color/` (one function per file); `themeColorHex()` normalises for Monaco/xterm.
+  Monaco: `--editor-*` vars default to shell var() chains (syntax rides the
+  terminal palette; profiles set editor+syntax+`--font-mono` explicitly);
+  `buildMonacoTheme` derives every chrome surface (widgets/minimap/
+  scrollbars/brackets/diff/peek) from the palette, `useMonacoOptions`
+  (font/density/motion) is the one options source for all Monaco surfaces,
+  widget radius/shadow/font CSS in index.css. Re-derives on theme-stack,
+  accent, density, highlight and <html> attribute changes.
 - Shell layout edit mode: element registry `src/lib/shell-layout.ts`,
   config persisted `general.shellLayout`; seeded from location settings
   until first edit.
@@ -254,12 +271,27 @@ skeleton immediately otherwise); shell interactive < 2 s; initial JS
 - Browser: Scramjet rewriting proxy, native iframes, SW scope `/scramjet/`,
   server-mediated transport, auth-gated wisp endpoint. Hard limits accepted:
   Widevine DRM origin-binding, antibot (VM IP/TLS fingerprint). Companion
-  extension deferred (build later).
+  extension deferred (build later). Iframe permissions default-deny:
+  sandbox `allow-scripts allow-same-origin allow-forms allow-popups
+  allow-downloads`, `allow="autoplay; fullscreen"` only.
 - Keychain: client-side envelope crypto (Argon2id KEK → wrapped vault key →
   per-item XChaCha20-Poly1305), virtual passkey authenticator (ES256,
   fmt-none). Metadata plaintext for search (documented trade-off).
+  Page→vault requests go through the one shell-mounted
+  `KeychainBridgeHost` (lazy chunk): source binds to a registered
+  Browser iframe (`src/lib/browser-frame-registry.ts`), page identity is
+  the panel-read proxied URL, rpId/autofill host validate against it
+  (`src/lib/keychain-bridge-validation.ts`), user confirms every secret
+  release, responses are origin-pinned. Contract:
+  `docs/plans/browser-keychain-trust-boundary.md`.
 - Document: one editor any file type; Tiptap WYSIWYG + Typst source +
-  LaTeX/Markdown; pandoc `--sandbox` conversions; PDF via pdf.js/pdf-lib.
+  LaTeX/Markdown; pandoc `--sandbox` conversions. Processing is
+  server-side (`document.pdf.*` pdf-lib ops + pdf.js text extraction,
+  `document.typst.*` Tiptap↔Typst serialization; contract
+  `docs/plans/server-processing-phase-1.md`); client keeps PDF
+  rendering/search, redaction-box drawing + page rasterisation, and
+  outline/plain-text UI derivation. Shared contract types:
+  `src/lib/document-types.ts` (import-free, server-safe).
   Full Word parity is not achievable custom — gaps documented to Patrik.
 - Database: Postgres/MySQL/SQLite, saved connections, AES-256-GCM encrypted
   passwords, SQL console read-only toggle default ON (engine-enforced).
@@ -282,6 +314,19 @@ skeleton immediately otherwise); shell interactive < 2 s; initial JS
   `[data-clipboard-sensitive]`) never enter history. Context-menu
   clipboard section everywhere; per-surface providers (Monaco, xterm,
   DB grid, file tree, browser iframe via inject bridge).
+
+- Async ownership (ADR-0027, contract `docs/plans/async-ownership.md`):
+  every save sequences through `createRevisionedSaveQueue`
+  (`src/lib/save-queue/`, single-flight + coalescing + revisions +
+  generation tombstone) — Document per document, Diagram per diagram
+  key, Settings one shared queue (`settings-save-queue.ts`), Layout in
+  App. Whole-record server saves accept `baseUpdatedAt` (CONFLICT when
+  stale). Account epoch (`src/lib/account-epoch.ts`) guards async
+  completions; settings/clipboard mirrors are per-account keys
+  (`<base>:<userId|anonymous>`, legacy claimed once by first account).
+  Vault epoch: lock/unlock/vault-change bump it, key+plaintext exist
+  only in one epoch of one vault. Shell-layout instance ids are
+  deterministic; applySettings reuses an unchanged layout object.
 
 ## Gotchas (do not regress)
 
@@ -383,19 +428,53 @@ skeleton immediately otherwise); shell interactive < 2 s; initial JS
   connection — per-request policy lives in the fetch/WS transport, so
   wisp cannot reach private/loopback even with allowLocalNetwork on.
   Terminal PTY env is an allowlist (`src/server/terminal-env.ts`),
-  never `process.env`. Built-in DB internal tables are hidden/blocked
-  unless `database.showInternalTables` (read server-side from stored
-  settings). Regression checks: `scripts/security-smoke.ts`.
+  never `process.env`. Root internal dirs `data/` (GitHub tokens in
+  `data/gh/*/hosts.yml`, profile mirrors, SQLite files), `.git/` and
+  `.postgres-data/` are refused read+write by the shared guard
+  (requested and symlink-resolved; nested `src/data/` stays ordinary),
+  hidden in listings/search/watcher/git, and `data/` is gitignored.
+  Built-in DB internal tables are hidden/blocked unless the owner
+  account (Percy-bridge rule) enables `database.showInternalTables`
+  (server-protected key, stripped for non-owners on settings save);
+  raw SQL on the built-in connection runs single-statement under the
+  restricted `dockflow_panel` role (internal tables revoked, COPY to
+  file/program and server-file functions denied) whenever they are not
+  revealed. Read-only SQL is single-statement engine-enforced on every
+  engine: PG extended protocol + read-only txn, MySQL dedicated
+  `multipleStatements:false` connection + read-only txn, SQLite
+  separate readonly connection (ATTACH/load_extension refused).
+  Regression checks: `scripts/security-smoke.ts`.
+- **Caps before buffering, one upstream fetch** (2026-12-27, plan
+  `docs/plans/streaming-caps.md`): every server body read goes through
+  `readBodyWithCap` (streaming counter, cancels producer at cap);
+  `fetchUpstream` (`src/server/fetch-upstream.ts`) is the one upstream
+  fetch — manual redirects, per-hop SSRF guard, `Authorization`/`Cookie`/
+  URL userinfo stripped when a hop changes origin or downgrades
+  https→http, declared content-length refused pre-read. Request bodies
+  capped at the edge in `index.ts` (`capRequestBody`: auth 2 MB, chat
+  32 MB, tRPC 64 MB, browser transport 96 MB); base64 uploads
+  length-checked pre-decode (`decodeBase64WithCap`). SSRF guard
+  classifies embedded-IPv4 IPv6 forms (mapped/compatible/NAT64/6to4/
+  Teredo) by the embedded address. Clipboard item combined cap 2 MB,
+  list byte budget 8 MB; ACP terminal output limit clamped 1 KB–4 MB
+  with byte-counted tail. Checks: `scripts/streaming-caps-smoke.ts`.
 
 ## Verification
 
 - `bun run verify` before reporting done (`scripts/verify.ts`; `--quick`
   skips build + headless): docs presence/freshness, parity checkbox counts,
-  format check, lint, typecheck, build, dead-code check (knip, config
+  format check, lint, typecheck, unit tests (`tests/unit/*.test.ts`,
+  `bun run test`; pure libs — theme-stack, context-menu config, colour,
+  spacing tokens, diagram parser, keychain crypto; always run incl.
+  `--quick`), build, dead-code check (knip, config
   `knip.json`, baseline `knip-baseline.json` for intentional exports —
   new dead files/deps/exports fail, shrink baseline when items are deleted),
   smoke tests (`scripts/*-smoke.ts`),
-  headless screenshot/DOM check when Chrome + dev server are available.
+  headless screenshot/DOM + flow tests (`scripts/e2e-flow.ts`,
+  `bun run test:e2e`: sign in as `e2e-test@example.com`, open panels,
+  settings change persists, terminal echo) when Chrome + dev server are
+  available. Contract: `docs/plans/test-floor.md`; new pure lib gets a
+  unit test file in the same change.
   Exit 1 on any failure; report failures honestly, never silently skip.
 - CI (`.github/workflows/ci.yml`, activates on first GitHub push) runs the
   actual `bun run verify` after checkout/Bun/cache/install and pinned
@@ -421,6 +500,21 @@ skeleton immediately otherwise); shell interactive < 2 s; initial JS
   layers (`src/lib/icon-theme.ts`); panel/file icons resolve dynamically.
 
 ## Maintenance log
+
+- 2026-12-27: test floor landed (see Verification): 63 unit tests +
+  headless flow tests wired into verify. Unit tests caught pinned-
+  placement keys missing from `THEME_MANAGED_KEYS` (profile pinned
+  defaults were silently dropped by stack resolution/import) — fixed.
+- 2026-12-27: browser/keychain trust boundary (code-review criticals 1, 2,
+  14): iframe sensitive permissions default-denied; bridge command ids
+  random, results/events origin+source bound, no `'*'` postMessage
+  anywhere in the bridge/inject/passkey script; keychain bridge moved
+  from KeychainPanel to shell-mounted KeychainBridgeHost with frame
+  registry binding, registry-URL page identity, rpId registrable-suffix
+  validation, autofill exact/page-subdomain matching with public-suffix
+  set (github.io tenants isolated), confirmation before secret release;
+  credentials-request relay wired end to end (inject rebuilds
+  PublicKeyCredential shape). `scripts/keychain-bridge-smoke.ts`.
 
 - 2026-12-27: production-grade UX programme written:
   `docs/UX-IMPROVEMENTS.md` (206 P0/P1/P2 checkboxes with acceptance
@@ -538,3 +632,94 @@ skeleton immediately otherwise); shell interactive < 2 s; initial JS
   EmptyWorkspace hint centres below its header. Empty-group split/
   float/maximize/close controls disabled (+ stays live); empty edge
   areas already kept their group/header, X still closes the area.
+- 2026-12-27: hand-mirrored tRPC clients deleted (browser/document/pdf/
+  keychain structural clients + casts); panels use the inferred
+  `useTRPCClient()` and domain types derive from `RouterInputs`/
+  `RouterOutputs` (`src/lib/trpc.ts`). Server opaque-JSON inputs
+  (layouts/settings/profile layers/document doc/chat parts/db cell
+  values) validate via bounded-JSON zod schemas
+  (`src/server/bounded-json.ts`, smoke `scripts/bounded-json-smoke.ts`);
+  contract in `docs/plans/typed-trpc-boundaries.md`. `document.convert`
+  returns uniform `{format, text, dataBase64, bytes}` (nulls included).
+  API restart required for server input changes.
+- 2026-12-27: async ownership landed (ADR-0027): revisioned save queue
+  (Document/Diagram/Settings/Layout), baseUpdatedAt preconditions,
+  per-account settings/clipboard mirrors + account epoch, vault lock
+  epoch + clear-on-vault-change, deterministic shell ids + layout
+  identity reuse, first-settings-change-after-sign-in syncs.
+  `scripts/async-ownership-smoke.ts` 30/30. API restart required for
+  server preconditions.
+- 2026-12-27: server-processing phase 1: pdf-lib ops, pdf.js text
+  extraction and Tiptap↔Typst serialization moved client -> server tRPC
+  (`document.pdf.*`, `document.typst.*`, `compileTypst` pageSetup);
+  `src/lib/document-pdf.ts`/`document-typst.ts` deleted, pdf-lib out of
+  the client bundle. Contract `docs/plans/server-processing-phase-1.md`.
+  API restart required.
+- 2026-12-27: Monaco styling unified with shell (derived theme + shared
+  options + widget CSS + per-profile editor/syntax/mono-font vars).
+- 2026-12-27: panels B polish (Chat/Browser/Keychain/Document/Diagram/
+  Settings): shared `PanelLoading` (labelled skeleton) + `PanelError`
+  retry in `PanelStates.tsx`, adopted across those panels; Keychain
+  load errors surface with retry, Document open errors retry in place,
+  Settings empty-search clear action + signed-out sign-in button,
+  Diagram loading deduped/i18n, lazy-panel fallback shows its label.
+- 2026-12-27: panels A polish (Files/Git/GitHub/Code/Terminal/Database):
+  `PanelLoading` labelled loading + `PanelError` retry everywhere;
+  Terminal connecting/disconnected badge with Reconnect + shared
+  sign-in state; Database tables-list error surfaces (never "No
+  tables"), search/filter-aware empty states with clear actions;
+  GitHub connection-check errors distinct from not-connected; Files
+  empty project offers New file/folder; clean-tree + no-commits states.
+- 2026-12-27: code-review criticals 3-5 fixed: read-only SQL is
+  single-statement engine-enforced (PG extended protocol, MySQL
+  dedicated no-multi-statements connection, SQLite readonly
+  connection); built-in raw SQL runs under restricted `dockflow_panel`
+  role with internal tables revoked unless owner+setting reveal;
+  `data/`/`.git/`/`.postgres-data/` refused by file/document/pdf/ACP/
+  git/search/watcher surfaces and `data/` gitignored;
+  `generatePassphrase` multi-byte rejection sampling (948-word list).
+  Smoke: security-smoke sections 7-10, keychain-smoke passphrase.
+  Server restart required to go live.
+- 2026-12-27: repo selector landed (`docs/plans/repo-selector.md`):
+  shell element `repo-selector` first in status bar (shell-layout v4
+  migration), dropdown over workspace folders + `data/repos/` clones +
+  ALL user GitHub repos (paginated `repos.mine`) + public search
+  (`repos.search`); uncloned -> clone & open / open in GitHub tab.
+  Active repo per account in `data/active-repo/<userId>.json` + recent;
+  `src/server/active-repo.ts` resolves the root Files/Git/new terminals
+  use (`workspace-path.ts` root param; `data/` internal only in the
+  Dockflow root, `.git/` + env refused everywhere). GitHub selection
+  follows `activeRepo.fullName` / `githubRepoRequest` in the store.
+  Smoke `scripts/repo-selector-smoke.ts`. API restart required.
+- 2026-12-27: Illustrator-parity vector editor planned (plan only):
+  `docs/parity/illustrator.md` (714 boxes, 28 sections) +
+  `docs/plans/illustrator-editor.md` (panel contract `illustrator`,
+  scene-graph/appearance/live-effect model, latency tiers T0-T3,
+  dependency options awaiting Patrik's picks: renderer, scene graph,
+  boolean kernel, PDF/EPS interpreter + licence, AI=PDF strategy,
+  HarfBuzz shaping). No implementation/deps until picks land.
+- 2026-12-27: Photoshop parity plan only: `docs/parity/photoshop.md` (602 items, 0 checked) + `docs/plans/photoshop-editor.md` (panel `image`, tile server model, latency tiers, dep options D1-D9 awaiting Patrik). No implementation/deps.
+- 2026-12-27: shell polish audit (headless, 4 sizes + 6 profiles +
+  palette/menus/dialog, `~/workspace/tools/pwtest/shell-polish/`):
+  `--shell-spacing` floors at 4px so flush profiles (`--main-inset: 0`)
+  keep chrome padding/gaps; sidebar Language value sits with its label
+  + chevron; empty-state buttons unified + balanced copy; statusbar
+  git text sheds under 720px. Boxes in `docs/UX-IMPROVEMENTS.md` §11.
+- 2026-12-27: GitHub client slice 1 (`docs/plans/github-client.md`,
+  `docs/parity/github.md`): repos paginated to completion (was
+  per_page:10 truncation), repo detail tabs (overview/README, files,
+  branches, commits, issues, PRs, Actions, releases), issue/PR
+  view+comment+create+merge, notifications, search; all in-app,
+  external open only via explicit "Open in browser tab"
+  (`openBrowserTab`); markdown github.com links route in-app
+  (`src/lib/github-route.ts`), other links to Browser tab. Server
+  `src/server/github.ts` Octokit + device-flow token; API restart
+  required for new procedures. Smoke `scripts/github-smoke.ts`.
+- 2026-12-27: setup state (IMPROVEMENTS P0 #1, contract
+  `docs/plans/setup-state.md`): public `setup.status` tRPC query
+  (`src/server/setup.ts`, facts degrade to unknown, provider keys
+  presence-only) drives the empty-workspace checklist (account/GitHub/
+  AI steps complete from server state) and the `setup-status` shell
+  element (status bar default, shell-layout v5 migration, attention
+  badge + checklist dialog). Smoke `scripts/setup-status-smoke.ts`.
+  API restart required for the new router.

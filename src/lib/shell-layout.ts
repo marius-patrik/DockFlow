@@ -41,7 +41,8 @@ export interface ShellElementInstance {
 }
 
 export interface ShellLayoutConfig {
-  version: 1;
+  /** 5 = setup-status migration applied (see parseShellLayout). */
+  version: 5;
   regions: Record<ShellRegionId, ShellElementInstance[]>;
 }
 
@@ -73,10 +74,29 @@ export const SHELL_ELEMENTS: ShellElementDef[] = [
     allowedRegions: ALL,
   },
   {
+    id: 'secondary-sidebar-toggle',
+    label: 'Secondary sidebar toggle',
+    description: 'Show / hide the secondary sidebar tab area. Icon follows its side setting.',
+    allowedRegions: ALL,
+  },
+  {
+    id: 'window-controls',
+    label: 'Window controls',
+    description: 'macOS traffic lights / Windows buttons (appearance.windowControls).',
+    allowedRegions: BARS,
+  },
+  {
     id: 'menubar',
     label: 'Menu bar',
     description: 'File / Edit / View / panel / Window / Help menus.',
     allowedRegions: BARS,
+  },
+  {
+    id: 'repo-selector',
+    label: 'Repo selector',
+    description:
+      'Select the active repo (workspace folders, clones, all your GitHub repos, public GitHub search). Files, Git, GitHub and new terminals follow it.',
+    allowedRegions: ALL,
   },
   {
     id: 'location-switcher',
@@ -92,8 +112,9 @@ export const SHELL_ELEMENTS: ShellElementDef[] = [
   },
   {
     id: 'toolbar-actions',
-    label: 'Panel actions',
-    description: 'Action buttons contributed by the active panel.',
+    label: 'Global toolbar',
+    description:
+      'The one toolbar for every tab: focused-target actions first, then the active panel’s tools. Lives in the titlebar by default; movable.',
     allowedRegions: ALL,
   },
   {
@@ -129,7 +150,8 @@ export const SHELL_ELEMENTS: ShellElementDef[] = [
   {
     id: 'pinned-list',
     label: 'Pinned panels',
-    description: 'Pinned panel buttons (icons in bars).',
+    description:
+      'Pinned apps. Placement setting chooses sidebar list, activity bar, floating dock or edge dock; non-sidebar placements render at their edge and this element shows a placeholder in edit mode.',
     allowedRegions: ALL,
   },
   {
@@ -145,6 +167,12 @@ export const SHELL_ELEMENTS: ShellElementDef[] = [
     id: 'git-status',
     label: 'Git status',
     description: 'Branch, ahead/behind and changed count.',
+    allowedRegions: ALL,
+  },
+  {
+    id: 'setup-status',
+    label: 'Setup status',
+    description: 'Setup checklist badge; click opens the checklist (setup.status).',
     allowedRegions: ALL,
   },
   {
@@ -225,6 +253,8 @@ export interface ShellLayoutSeed {
   settingsButtonLocation?: string;
   /** 'statusbar' (default) | 'header' | 'sidebar' | 'hidden'. */
   secondaryPanelToggleLocation?: string;
+  /** 'statusbar' (default) | 'header' | 'sidebar' | 'hidden'. */
+  secondarySidebarToggleLocation?: string;
 }
 
 /**
@@ -242,45 +272,69 @@ export function defaultShellLayout(seed: ShellLayoutSeed = {}): ShellLayoutConfi
   const language = seed.languageMenuLocation ?? 'account';
   const settingsButton = seed.settingsButtonLocation ?? 'account';
   const secondaryToggle = seed.secondaryPanelToggleLocation ?? 'statusbar';
+  const secondarySidebarToggle = seed.secondarySidebarToggleLocation ?? 'statusbar';
+  // Deterministic instance ids: applySettings regenerates this default on
+  // every settings write until the user edits the layout, and the ids are
+  // React keys — fresh ids would remount the whole shell per write
+  // (docs/plans/async-ownership.md).
+  const seen = new Map<string, number>();
   const inst = (
     elementId: string,
     region: ShellRegionId,
     overrides?: Partial<ShellElementInstance>,
-  ) => createShellInstance(elementId, region, overrides);
-  const titlebarExtras =
-    language === 'header' || settingsButton === 'header' || secondaryToggle === 'header';
-
+  ) => {
+    const base = `${elementId}@${region}`;
+    const count = seen.get(base) ?? 0;
+    seen.set(base, count + 1);
+    return createShellInstance(elementId, region, {
+      instanceId: count === 0 ? base : `${base}-${count}`,
+      ...overrides,
+    });
+  };
   return {
-    version: 1,
+    version: 5,
     regions: {
       titlebar: [
         inst('sidebar-toggle', 'titlebar'),
         inst('menubar', 'titlebar'),
-        ...(omnibar === 'header'
-          ? [inst('omnibar', 'titlebar', { flexGrow: 1 })]
-          : titlebarExtras
-            ? [inst('spacer', 'titlebar', { flexGrow: 1 })]
-            : []),
+        // Global toolbar sits at the right of the titlebar by default;
+        // the header omnibar (when seeded there) takes the flex space,
+        // otherwise a spacer pushes the toolbar right.
+        omnibar === 'header'
+          ? inst('omnibar', 'titlebar', { flexGrow: 1 })
+          : inst('spacer', 'titlebar', { flexGrow: 1 }),
+        inst('toolbar-actions', 'titlebar'),
         ...(language === 'header' ? [inst('language-menu', 'titlebar')] : []),
         ...(settingsButton === 'header' ? [inst('settings-button', 'titlebar')] : []),
         ...(secondaryToggle === 'header' ? [inst('secondary-panel-toggle', 'titlebar')] : []),
+        ...(secondarySidebarToggle === 'header'
+          ? [inst('secondary-sidebar-toggle', 'titlebar')]
+          : []),
       ],
       statusbar: [
+        inst('repo-selector', 'statusbar'),
         inst('location-switcher', 'statusbar'),
         omnibar === 'statusbar'
           ? inst('omnibar', 'statusbar', { flexGrow: 1 })
           : inst('spacer', 'statusbar', { flexGrow: 1 }),
         inst('git-status', 'statusbar'),
+        inst('setup-status', 'statusbar'),
         inst('clipboard-button', 'statusbar'),
         ...(settingsButton === 'statusbar' ? [inst('settings-button', 'statusbar')] : []),
         ...(language === 'statusbar' ? [inst('language-menu', 'statusbar')] : []),
         ...(secondaryToggle === 'statusbar' ? [inst('secondary-panel-toggle', 'statusbar')] : []),
+        ...(secondarySidebarToggle === 'statusbar'
+          ? [inst('secondary-sidebar-toggle', 'statusbar')]
+          : []),
       ],
       sidebar: [
         ...(omnibar === 'sidebar' ? [inst('omnibar', 'sidebar')] : []),
         inst('pinned-list', 'sidebar'),
         inst('file-tree', 'sidebar', { flexGrow: 1 }),
         ...(secondaryToggle === 'sidebar' ? [inst('secondary-panel-toggle', 'sidebar')] : []),
+        ...(secondarySidebarToggle === 'sidebar'
+          ? [inst('secondary-sidebar-toggle', 'sidebar')]
+          : []),
         inst('account-menu', 'sidebar', { style: { marginAuto: true } }),
       ],
     },
@@ -291,15 +345,21 @@ function isRecord(value: unknown): value is Record<string, unknown> {
   return typeof value === 'object' && value !== null && !Array.isArray(value);
 }
 
-function parseInstance(raw: unknown, region: ShellRegionId): ShellElementInstance | null {
+function parseInstance(
+  raw: unknown,
+  region: ShellRegionId,
+  index: number,
+): ShellElementInstance | null {
   if (!isRecord(raw)) return null;
   const elementId = typeof raw.elementId === 'string' ? raw.elementId : '';
   const def = SHELL_ELEMENT_MAP.get(elementId);
   if (!def?.allowedRegions.includes(region)) return null;
+  // Missing ids derive deterministically (element + region + position):
+  // parseShellLayout runs on every settings write and ids are React keys.
   const instanceId =
     typeof raw.instanceId === 'string' && raw.instanceId
       ? raw.instanceId
-      : createShellInstance(elementId, region).instanceId;
+      : `${elementId}@${region}-${index}`;
   const num = (value: unknown, fallback: number) =>
     typeof value === 'number' && Number.isFinite(value) ? value : fallback;
   const style = isRecord(raw.style) ? raw.style : {};
@@ -339,8 +399,8 @@ export function parseShellLayout(raw: unknown): ShellLayoutConfig | null {
   for (const { id: region } of SHELL_REGIONS) {
     const list = Array.isArray(raw.regions[region]) ? raw.regions[region] : [];
     regions[region] = [];
-    for (const entry of list) {
-      const instance = parseInstance(entry, region);
+    for (const [index, entry] of list.entries()) {
+      const instance = parseInstance(entry, region, index);
       if (!instance || seenInstances.has(instance.instanceId)) continue;
       const def = SHELL_ELEMENT_MAP.get(instance.elementId);
       if (def && !def.multi) {
@@ -359,10 +419,66 @@ export function parseShellLayout(raw: unknown): ShellLayoutConfig | null {
     SHELL_REGIONS.flatMap(({ id }) => regions[id].map((instance) => instance.elementId)),
   );
   if (!placed.has('clipboard-button') && !placed.has('secondary-panel-toggle')) {
-    regions.statusbar.push(createShellInstance('clipboard-button', 'statusbar'));
-    regions.statusbar.push(createShellInstance('secondary-panel-toggle', 'statusbar'));
+    regions.statusbar.push(
+      createShellInstance('clipboard-button', 'statusbar', {
+        instanceId: 'clipboard-button@statusbar',
+      }),
+    );
+    regions.statusbar.push(
+      createShellInstance('secondary-panel-toggle', 'statusbar', {
+        instanceId: 'secondary-panel-toggle@statusbar',
+      }),
+    );
   }
-  return { version: 1, regions };
+  // Migration (v1 -> v2): layouts saved before the secondary sidebar
+  // existed lack its toggle (invisible button). Append it to the status
+  // bar once; the version bump is persisted on the next shell-layout
+  // save, so removing the button afterwards sticks.
+  if (raw.version !== 2 && raw.version !== 3 && !placed.has('secondary-sidebar-toggle')) {
+    regions.statusbar.push(
+      createShellInstance('secondary-sidebar-toggle', 'statusbar', {
+        instanceId: 'secondary-sidebar-toggle@statusbar',
+      }),
+    );
+  }
+  // Migration (v2 -> v3): the global toolbar is the one toolbar for
+  // every tab and lives in the titlebar by default. Layouts saved
+  // before it was placed by default get it appended to the titlebar
+  // once; removing/moving it afterwards sticks.
+  if (
+    raw.version !== 3 &&
+    raw.version !== 4 &&
+    raw.version !== 5 &&
+    !placed.has('toolbar-actions')
+  ) {
+    regions.titlebar.push(
+      createShellInstance('toolbar-actions', 'titlebar', {
+        instanceId: 'toolbar-actions@titlebar',
+      }),
+    );
+  }
+  // Migration (v3 -> v4): the repo selector lives first in the status
+  // bar by default. Layouts saved before it existed (incl. profile
+  // layouts) get it prepended once; removing/moving it afterwards
+  // sticks.
+  if (raw.version !== 4 && raw.version !== 5 && !placed.has('repo-selector')) {
+    regions.statusbar.unshift(
+      createShellInstance('repo-selector', 'statusbar', {
+        instanceId: 'repo-selector@statusbar',
+      }),
+    );
+  }
+  // Migration (v4 -> v5): setup-status badges setup items needing
+  // attention in the status bar by default. Append once; removing or
+  // moving it afterwards sticks.
+  if (raw.version !== 5 && !placed.has('setup-status')) {
+    regions.statusbar.push(
+      createShellInstance('setup-status', 'statusbar', {
+        instanceId: 'setup-status@statusbar',
+      }),
+    );
+  }
+  return { version: 5, regions };
 }
 
 export function isShellElementPlaced(config: ShellLayoutConfig, elementId: string): boolean {
