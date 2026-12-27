@@ -45,10 +45,65 @@ Priority tracks, ahead of Active.
       hotspot-rank + flaky-quarantine + worktree-audit built
       merge-pending; `docs/plans/autonomy.md`)
 - [ ] **8** Integration verify 6 merged; slice 5 branch also unmerged
+      boundaries, nested per-area AGENTS.md, secret scan merged;
+      hotspot-rank + flaky-quarantine built merge-pending;
+      `docs/plans/autonomy.md`)
+      boundaries, nested AGENTS.md, secret scan merged; hotspot
+      rank + flaky quarantine + evidence bundle built
+      merge-pending; remaining Stryker/fast-check/type-aware lint
+      are Patrik dependency picks; `docs/plans/autonomy.md`)
+      merge-pending; failure-recovery built
+      (`agent/autonomy-failure-recovery`); `docs/plans/autonomy.md`)
+      boundaries, nested AGENTS.md, secret scan, worktree-audit
+      merged; hotspot-rank + flaky-quarantine + evidence-bundle +
+      autonomy-metrics built merge-pending; `docs/plans/autonomy.md`)
+      boundaries, nested AGENTS.md, secret scan, worktree-audit
+      merged; hotspot-rank + flaky-quarantine + evidence-bundle +
+      metrics + merge-forecast built merge-pending;
+      `docs/plans/autonomy.md`)
+- [ ] **8** Integration verify 5 (`agent/integration-verify-5`)
 - [ ] **9** Merge-backlog lander (49 branches landed 21:56;
       land the rest serially)
 - [ ] **10** Strict exact-optional slice 8 (slice 7 landed:
       347 diagnostics, zero TS2375/TS2379, baseline 395 → 347)
+- [ ] **2a** Remote tab slices 1–5 merged: full in-app Tailscale client
+      + SSH hosts — per-account node, login/auth-key, Serve HTTPS,
+      peers/ping/exit node/routes/DNS/accounts/lock/health, Taildrop,
+      share link + QR. Next: live login/serve verification (Patrik
+      auth), macOS/Windows managed install, daemon autostart,
+      Settings → Remote deep link
+- [ ] **2b** Desktop tiling + floating windows, both first-class
+      (`agent/desktop-tiling`) — layouts, snap, keyboard move/resize/
+      swap, minimize/maximize/fullscreen, alt-tab, overview,
+      workspaces, tile↔float preserving geometry
+- [ ] **2c** Zed theme/profile (`agent/zed-profile`) — Zed One Dark/Light
+      exact hex as layer data, Zed theme JSON import
+- [ ] **2d** Styling next slice (`agent/styling-region-density` built
+      merge-pending; rail-overflow-menu + zoom-level also pending)
+- [ ] **2e** UX phase 53 (phases 49–51 built merge-pending, 52 merged)
+- [ ] **2f** Code-quality next split (github-wiki built merge-pending)
+- [ ] **2g** Autonomy next slice (`docs/plans/autonomy.md`;
+      secret-scan + hotspot-rank done; remaining items need
+      Patrik dependency picks or GitHub push)
+- [ ] **2h** Integration verify 5 (`agent/integration-verify-5`)
+- [ ] **2i** Merge-backlog lander (land unmerged branches serially)
+- [ ] **2j** Strict exact-optional slice 8 (slice 7 built: 347 diagnostics,
+      zero TS2375/TS2379, baseline 395 → 347)
+- [ ] **2k** Repository 39 — orgs i18n, last deep surface (170/6)
+- [ ] **2l** Document §6 Layout (`agent/document-layout`; §5 Design built)
+- [ ] **2m** Vector 24 (slice 23 built: 377/337, stroke completion)
+- [ ] **2n** 3D 27 (`agent/blender-parity-slice27`; 25+26 built stacked)
+- [ ] **2p** PCB 34 built (`agent/pcb-parity-slice34` stacked on 33: 388/143, design blocks + cleanup)
+- [ ] **2o** CAD 30 built (`agent/cad-parity-slice30`, stacked
+      26+27+28+29+30: sketch hosts/roles/text/dimensions + hole/thread +
+      fillet/chamfer dress-up + patterns/mirror depth: 528/190); next §3 solver or §4 draft/combine
+- [ ] **2p** PCB 32 (slice 31 built: 361/170, board sync)
+- [ ] **2q** Music 32 (slice 31 built: 262/226, queue context)
+- [ ] **2r** Video 24 (`agent/video-parity-slice24`; 23 built: 242/232)
+- [ ] **2s** Image 25 — §40 Print & Prepress (merging)
+- [ ] **2t** VS Code next7 (`agent/vscode-next7`; next5/next6 built)
+- [ ] **2u** Sheet 5 (slice 4 built: 23/831, rules UI)
+- [ ] **2v** Slide 5 (slice 4 built: 31/565, File/backstage)
 
 ## ✨ Active
 
@@ -79,8 +134,9 @@ order.
 - [ ] **16** Vector 28 (27+28 merged/built: 431/283, §18 view)
 - [ ] **17** 3D 32 (29 physics + 30 rigging + 31 animation merged; §14 grease pencil next)
 - [ ] **16** Vector 31 (28 merged, 29+30+31 built merge-pending: 458/256, §23 preferences + §24 accessibility + §25 i18n)
+- [ ] **16** Vector 33 (28 merged, 29+30+31+32+33 built merge-pending: 468/246, §23 preferences + §24 accessibility + §25 i18n + §26 formats + §27 core engine)
 - [ ] **17** 3D 29 (25–28 merged, geometry nodes + particles/world)
-- [ ] **18** CAD 26 (21–25 merged: 481/237)
+- [ ] **18** CAD 30 merged (528/190, patterns/mirror)
 - [ ] **19** PCB 37 (36 merged: 400/131, design-rule settings)
 - [ ] **20** Music 34 (31–33 built stacked: 281/207, free sources
       live-verified)
@@ -103,6 +159,25 @@ merge.
       rail overflow, zoom, region density and the remaining
       customisation depth
 - [ ] **27** Repository 171/5 — remaining 5 boxes have no GitHub
+- [ ] **3a** Sheet 19/835 — largest backlog; Home clipboard/font/alignment,
+      File backstage remainder
+- [ ] **3b** Slide 23/573 — Clipboard, Font/Paragraph depth
+- [ ] **3c** Image 0/602 — compound boxes unchecked by convention, slices
+      1–25 landed; §40 prepress, then remaining sections
+- [ ] **3d** 3D Model 0/715 — same convention, slices 1–26 landed; image
+      editor scopes, geometry nodes
+- [ ] **3e** Document 162/627 — §6 Layout active, §3 Text/Symbols merging,
+      §9 Comments, sections
+- [ ] **3f** VS Code 178/475 — long-tail keys, debug/testing/extensions,
+      Light Modern + visual suite, Codicons/Seti decision
+- [ ] **3g** Vector 372/342 — Type remainder, Transforms/envelopes, Patterns
+- [ ] **3h** CAD 528/190 — export landed on stack; native-format decoders
+      are licence decisions
+- [ ] **3i** Music 259/229 — playback engine depth, library residency,
+      mini player, shell-level playback surviving panel close
+- [ ] **3j** Video 235/239 — hotkeys, privacy & safety, OpenSubtitles key
+- [ ] **3k** PCB 354/177 — graphics/text + page setup, canvas/navigation
+- [ ] **3l** Repository 170/6 — orgs i18n active; 5 boxes have no GitHub
       API (PATs, sessions, pin/unpin, social-preview upload, native
       convert-to-discussion)
 - [ ] **28** God-files / code quality: splits remaining —
@@ -113,6 +188,13 @@ merge.
       dependency picks), Renovate/CI activation on push;
       worktree/branch audit done merge-pending (174 safe-remove
       worktrees at first run — apply after merge)
+      dependency picks), Renovate/CI activation on first GitHub
+      push; flaky-quarantine gate built merge-pending
+      (`agent/autonomy-flaky-quarantine`)
+      worktree/branch audit merged (174 safe-remove worktrees at
+      first run — apply); autonomy metrics built merge-pending
+      merge-forecast done merge-pending (land cleanest first —
+      `bun scripts/merge-forecast.ts` before integrating)
 - [ ] **30** Strict-plus: exact-optional mass → adopt flag; then
       `noUncheckedIndexedAccess` baseline 13,286
 - [ ] **31** Sheet 112/742 — largest
@@ -129,7 +211,7 @@ merge.
 - [ ] **36** VS Code 186/467 merged (272/379 on stack) — long-tail
       keys, debug/testing/extensions, Light Modern + visual suite,
       Codicons/Seti decision
-- [ ] **37** Vector 458/256 — file formats, customisation,
+- [ ] **37** Vector 468/246 — verification, customisation,
       effects raster gallery, perspective draw/handles
 - [ ] **38** CAD 481/237 — sketch remainder, solid modelling;
       native-format decoders are licence decisions
@@ -251,3 +333,5 @@ Waiting on Patrik.
       (388/143)
 - [x] **87** Styling region-density + code-quality theme catalogue
       merged; pinned-shell fix merged
+- [x] **95** `docs/` renamed to `.agents/notes/`, root `docs` symlink
+      kept so existing `docs/…` references resolve (Patrik 22:54)

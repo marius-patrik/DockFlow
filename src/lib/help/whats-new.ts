@@ -16,6 +16,18 @@ export const WHATS_NEW: WhatsNewEntry[] = [
   {
     date: '2026-12-27',
     title:
+      'Windows XP profile: Luna blue gradient taskbar and title bars, green labelled Start button, beige surfaces, Tahoma type, red close button, taskbar labels always on and sound cues enabled — pick it in Settings or the welcome look picker',
+    surface: 'Settings → Profiles',
+  },
+  {
+    date: '2026-12-27',
+    title:
+      'CAD patterns and mirror completed: mirror about a face or arbitrary plane, rectangular patterns by extent or spacing in two directions, patterns along a path with tangent or fixed orientation, feature/body/component targets, optimised/identical/adjust compute types, and nested patterns',
+    surface: 'CAD',
+  },
+  {
+    date: '2026-12-27',
+    title:
       'Welcome "Pick a look" cards now apply the profile look instantly — the picker preloads the profile layers before activating, and the macOS colour layer loads again',
     surface: 'Welcome',
   },
@@ -24,6 +36,24 @@ export const WHATS_NEW: WhatsNewEntry[] = [
     title:
       'Slide Drawing: a searchable shape gallery (lines, rectangles, basic shapes, block arrows, equation, flowchart, stars and banners, callouts) with recently used shapes, Quick Styles, gradient/picture/texture fill, outline dashes and arrowheads, shape effects, align/distribute/group, and a selection pane — Shift-click to select several shapes',
     surface: 'Slide',
+  },
+  {
+    date: '2026-12-27',
+    title:
+      'CAD fillets can now vary along an edge (end radius or stations), size by chord length, round a whole face rim or full-round both rims, and taper into corners with setback; chamfers take two distances or distance + angle with flip, and both follow tangent edge chains',
+    surface: 'CAD',
+  },
+  {
+    date: '2026-12-27',
+    title:
+      'Vector core engine: scene-graph audit with stable-id checks, spatial index and viewport virtualisation for large documents, zoom-aware hit testing, drag-coalesced named undo, co-editing conflict model, deterministic export hash and a 16ms frame-budget estimate',
+    surface: 'Vector → File',
+  },
+  {
+    date: '2026-12-27',
+    title:
+      'Vector formats: full read/write status matrix for 22 formats (legacy DWG/EMF/FXG honestly status-only pending decoder decisions), content-based format detection, SVG construct audit, round-trip fidelity diff with score, deterministic document hash, categorised import reports, clipboard and placed-file matrices',
+    surface: 'Vector → File',
   },
   {
     date: '2026-12-27',
@@ -46,6 +76,12 @@ export const WHATS_NEW: WhatsNewEntry[] = [
   {
     date: '2026-12-27',
     title:
+      'Autonomy: failure recovery decides retry-the-step vs dead-letter — transient failures back off, code failures need a changed approach, permanent failures fail fast with a reason',
+    surface: 'Autonomy',
+  },
+  {
+    date: '2026-12-27',
+    title:
       'Image gains Selection & masking: selection algebra, feather/expand/smooth, refine edge with smart radius, contrast and shift edge over your actual selection, colour and focus range readouts, channel calculations and marching-ants contour — all processed server-side',
     surface: 'Image',
   },
@@ -59,6 +95,12 @@ export const WHATS_NEW: WhatsNewEntry[] = [
       sectionId: 'layout',
       fieldKey: 'general.locationSwitcherIconPosition',
     },
+  },
+  {
+    date: '2026-12-27',
+    title:
+      'Merge-conflict forecast for parallel agent work: every unmerged branch is rated clean/low/medium/high against main before integration, with pairwise branch collisions and a cleanest-first landing order',
+    surface: 'Autonomy tooling (scripts/merge-forecast.ts)',
   },
   {
     date: '2026-12-27',
@@ -199,6 +241,18 @@ export const WHATS_NEW: WhatsNewEntry[] = [
   {
     date: '2026-12-27',
     title:
+      'Flaky-test quarantine gate: a test can only be skipped via a registry entry with an owner, a reason and an expiry within 30 days — unregistered, expired or stale skips now fail verification, so quarantined tests cannot be forgotten',
+    surface: 'Verification',
+  },
+  {
+    date: '2026-12-27',
+    title:
+      'Evidence bundles for slice review: one command prints a branch\'s risk tier, diff by area and same-change checks (tests, docs, no profile special-cases, no secrets), blocking merge on missing evidence',
+    surface: 'Autonomy tooling',
+  },
+  {
+    date: '2026-12-27',
+    title:
       'Theme editor catalogue cleaned up: duplicate and legacy-alias variables removed, so each variable appears once with the default the app actually uses',
     surface: 'Settings → Appearance',
   },
@@ -243,6 +297,12 @@ export const WHATS_NEW: WhatsNewEntry[] = [
     title:
       'Window rules editor in Settings: decide how any panel opens — floating or tiled, snapped, always on top, or on a chosen workspace — with glob matches like editor:* and a tester that shows which rule wins',
     surface: 'Window manager',
+  },
+  {
+    date: '2026-12-27',
+    title:
+      'Debt work now has a picker: files are ranked by how often they change, how branchy they are, and whether any unit test touches them, so refactoring slots go to the real hotspots first',
+    surface: 'Autonomy',
   },
   {
     date: '2026-12-27',
@@ -302,6 +362,12 @@ export const WHATS_NEW: WhatsNewEntry[] = [
     title:
       'Image interactive checks: mixer-brush stroke simulation with wet/mix/flow sliders over your image, content-aware sampling mask preview, screen-reader announcements in English, Czech and Slovak, and 14 verified interactive checks covering variable fonts, presence, keyboard-only editing, autosave and recovery',
     surface: 'Image',
+  },
+  {
+    date: '2026-12-27',
+    title:
+      'CAD sketches can sit on XY/XZ/YZ, construction planes, top/bottom faces or tangent to a cylinder, with flip/swap orientation, construction/centreline/reference entity roles, sketch points, text that explodes to profile geometry (straight or on a path), projected origin axes, and DXF/SVG curve import into the active sketch',
+    surface: 'CAD',
   },
   {
     date: '2026-12-27',
@@ -1377,6 +1443,12 @@ export const WHATS_NEW: WhatsNewEntry[] = [
   {
     date: '2026-12-27',
     title:
+      'CAD sketch dimensions: ordinate, auto-dimension, expression entry, constraint glyphs and inference',
+    surface: 'CAD panel',
+  },
+  {
+    date: '2026-12-27',
+    title:
       'Sheet: workbook properties, custom properties, Mark as Final, Inspect, accessibility + compatibility checks, Save As',
     surface: 'Sheet panel',
   },
@@ -1428,6 +1500,18 @@ export const WHATS_NEW: WhatsNewEntry[] = [
   {
     date: '2026-12-27',
     title:
+      'Worktree/branch lifetime audit: safe-remove, merged-dirty, stale, orphan classification',
+    surface: 'Autonomy scripts',
+  },
+  {
+    date: '2026-12-27',
+    title:
+      'Autonomy metrics: merge/revert/fix/conflict-repair rates + integration backlog from git history',
+    surface: 'Autonomy scripts',
+  },
+  {
+    date: '2026-12-27',
+    title:
       'Sheet gains Cells & sheets: insert/delete cells, rows, columns and sheets with reference rewriting, clear, AutoFit, hide, rename, move/copy and tab colours',
     surface: 'Sheet panel',
   },
@@ -1447,5 +1531,11 @@ export const WHATS_NEW: WhatsNewEntry[] = [
     title:
       'Slide Insert: table grid/dialog/draw/embedded spreadsheet, pictures, stock + online search, screenshot, photo album, placeholder',
     surface: 'Slide panel',
+  },
+  {
+    date: '2026-12-27',
+    title:
+      'CAD hole & thread: ISO/UNC/UNF/BSP/NPT fits, concentric placement, cosmetic and modelled threads',
+    surface: 'CAD panel',
   },
 ];

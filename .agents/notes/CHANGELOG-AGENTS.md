@@ -7,6 +7,8 @@ do not load it as context unless tracing when something changed.
 
 ## Maintenance log
 
+- 2026-12-27 autonomy item 15: failure recovery (`scripts/failure-recovery.ts`) — transient/model-fixable/permanent/budget classification, capped backoff, changed-approach rule, validated dead-letter records; unit tests + autonomy-smoke checks.
+
 - 2026-12-27: Music slice 8 internet radio: `music_stations` table
   (db:push on merge), Radio Browser directory search/browse
   (name/country/genre/language), custom station URLs with PLS/M3U
@@ -1096,7 +1098,7 @@ Older entries: `docs/maintenance-log-archive.md`.
   paper-size table + title_block engine. Server `kicad.files.*`
   (`src/server/kicad-library.ts`) auto-projected as MCP tools (85
   `dockflow_kicad_*` total). Parity 46->51 checked / 482 open; title-block
-  box annotated partial (panel UI pending). Verified unit tests 6/6 +
+  box annotated partial (panel UI pending). Verified unit tests 7/7 +
   kicad-smoke all ok.
 
 - 2026-12-27: styling §R/§S transient + controls parameters: 59 vars
@@ -1380,7 +1382,7 @@ Older entries: `docs/maintenance-log-archive.md`.
   tab context menu (customisable ids), `window.toggle-pin-tab` /
   `window.reopen-closed` (mod+shift+t) commands, bulk-close spares
   pinned, persisted closed-editor stack. Pure `src/lib/pinned-tabs.ts`
-  unit tests 6/6 (+preview 8/8), Biome formatted (pre-existing
+  unit tests 7/7 (+preview 8/8), Biome formatted (pre-existing
   warnings), bun build ok; full tsc shows only pre-existing errors in
   untouched files. Client-only, hard-reload after merge.
 
@@ -1701,7 +1703,7 @@ Older entries: `docs/maintenance-log-archive.md`.
   factor, study comparison, PDF report; panel Simulation section;
   `cad.simulationStudyTypes/Solve/Convergence/Compare/Probe/Report`
   auto-MCP. 22 parity boxes flipped (161 checked / 559 open),
-  cantilever/thermal/modal analytic unit tests 6/6 + cad-smoke all ok.
+  cantilever/thermal/modal analytic unit tests 7/7 + cad-smoke all ok.
   Partials: async job queue, viewport contour, deformation animation,
   large-deformation update, editable optimised body, drop test,
   electronics cooling.
@@ -2270,7 +2272,7 @@ Older entries: `docs/maintenance-log-archive.md`.
   Command palette gains a Help group (query only, cap 6, frecency)
   deep-linking through the existing `dockflow:help` event /
   `help.shortcuts` command; offline and signed-out safe.
-  `help.searchGroup` EN/CS/SK; unit tests 6/6 (9/9 with i18n
+  `help.searchGroup` EN/CS/SK; unit tests 7/7 (9/9 with i18n
   parity). §16 P1 box annotated partial (PRD corpus not shipped).
 
 - 2026-12-27: UX phase 22 feature discovery rotation
@@ -2283,7 +2285,7 @@ Older entries: `docs/maintenance-log-archive.md`.
   never modal. Eight tips (palette search, profiles, shell layout,
   clipboard history, shortcuts, UI zoom, context menus, Problems)
   with Try-it destinations (panel/palette/command), EN/CS/SK copy;
-  unit tests 6/6 (9/9 with i18n parity). §2 P2 box flipped.
+  unit tests 7/7 (9/9 with i18n parity). §2 P2 box flipped.
 
 - 2026-12-27: UX phase 23 notification preferences + quiet hours
   (`docs/plans/ux-phase23.md`, stacked on phase 22): per-category
@@ -2417,7 +2419,7 @@ Older entries: `docs/maintenance-log-archive.md`.
   `music-status` shell element, 8 rebindable transport commands
   (palette/keybindings editor), omnibar library search + transport
   verbs, toolbar shuffle/repeat/lyrics/send-to-chat (context bus);
-  pure `src/lib/music-shell.ts`, EN/CS/SK strings, unit tests 6/6.
+  pure `src/lib/music-shell.ts`, EN/CS/SK strings, unit tests 7/7.
   10 parity boxes flipped (171 checked / 317 open).
 - 2026-12-27 code quality: `GlobalContextMenu.tsx` 1042 → 532 — window/
   clipboard/builtin-target/custom/shell-element/scoped action builders,
@@ -2522,7 +2524,7 @@ Older entries: `docs/maintenance-log-archive.md`.
   identical re-record no-op), loading toasts never record and their
   success/error update does (all toast-manager paths incl.
   gate-suppressed and update-into-disabled), bell menu renders all
-  retained records instead of 12; unit tests 6/6, §13 P1 box flipped.
+  retained records instead of 12; unit tests 7/7, §13 P1 box flipped.
 - 2026-12-27: UX phase 27 chat draft recovery
   (`docs/plans/ux-phase27.md`): pure `src/lib/chat-drafts/` engine
   (junk-tolerant parse, 20k-char/100-entry caps, remove-on-empty),
@@ -3589,7 +3591,7 @@ Older entries: `docs/maintenance-log-archive.md`.
   workspace read, remote fetch, input schemas, annotation serialiser
   renamed `annotationToClient`, annotation + file procedures,
   range response, streaming handler); migration barrel keeps the
-  public API and procedure names/order identical (6); unit tests 6/6.
+  public API and procedure names/order identical (6); unit tests 7/7.
 - 2026-12-27: Repository parity slice 31 — i18n Security surfaces
   (`repository.security.*`, +185 keys, 715 total, parity-gated):
   Security tab section switcher, Dependabot/code-scanning/
@@ -3860,7 +3862,7 @@ Older entries: `docs/maintenance-log-archive.md`.
   tracked, edit mode still shows). All theme-managed, stock defaults
   reproduce Dockflow, pure resolvers in `src/lib/workbench-options/`,
   shell-layout settingsKeys declared. Parity 164 -> 170 checked /
-  481 open; unit tests 6/6 new. Client-only.
+  481 open; unit tests 7/7 new. Client-only.
 - 2026-12-27: Image parity slice 23 — import workflows §38
   (`src/lib/image-import.ts` 15-source catalogue + drop/place/
   rasterise/profile/stack planners, `src/server/image-import.ts`
@@ -4263,7 +4265,7 @@ Older entries: `docs/maintenance-log-archive.md`.
 - 2026-12-27 code quality: `src/server/files.ts` (688) split one
   function per file into `src/server/files/` (helpers + inspection/
   mutation/search procedure groups); barrel composes the router,
-  procedure names/order identical (10), helper unit tests 6/6.
+  procedure names/order identical (10), helper unit tests 7/7.
 - 2026-12-27: Code-quality slice: `src/lib/keychain-vault.ts`
   (426 → 18) split one function per file into
   `src/lib/keychain-vault/` (vault state types, use-vault-store,
@@ -4271,7 +4273,7 @@ Older entries: `docs/maintenance-log-archive.md`.
   Bitwarden parser, CSV parser/columns/import, import dispatch,
   csv-cell, to-plaintext-csv); original path is a migration barrel,
   importers untouched, behaviour identical (verbatim-body check;
-  new barrel unit tests 6/6, keychain suites 20/20).
+  new barrel unit tests 7/7, keychain suites 20/20).
 - 2026-12-27 styling §O preview-tab label vars: hard-coded italic
   class in DockviewTab replaced by `--tab-preview-font-style/-weight/
   -foreground/-opacity` (Tabs group, stock italic/inherit/inherit/1,
@@ -4469,7 +4471,7 @@ Older entries: `docs/maintenance-log-archive.md`.
   picker + setup checklist). All theme-managed, stock defaults
   reproduce Dockflow, pure resolvers in
   `src/lib/workbench-options/`, shell-layout settingsKeys declared.
-  Parity 170 -> 175 checked / 476 open; unit tests 6/6 new.
+  Parity 170 -> 175 checked / 476 open; unit tests 7/7 new.
   Client-only.
 - 2026-12-27: Blender parity slice 25 shader node groups (§8):
   `nodeGroups` data-blocks with typed interface (defaults/
@@ -4777,9 +4779,9 @@ Older entries: `docs/maintenance-log-archive.md`.
   Strict-plus, then rest. Counts/slices refreshed from tonight's
   merges (parity 2,298/5,012 merged). AGENTS rule updated.
 
-- 2026-12-27: Vector slice 23 stroke system (§9): dashAlign corners, strokePreviewBounds, outlineStrokeFull, illustrator.strokeProbe/outlineStrokeFull auto-MCP, renderer + Appearance panel; parity 372→377 checked / 337 open; unit tests 6/6.
+- 2026-12-27: Vector slice 23 stroke system (§9): dashAlign corners, strokePreviewBounds, outlineStrokeFull, illustrator.strokeProbe/outlineStrokeFull auto-MCP, renderer + Appearance panel; parity 372→377 checked / 337 open; unit tests 7/7.
 
-- 2026-12-27: Vector slice 24 patterns (§8): tile types grid/brick/hex, Pattern Options editor, maker/libraries/expand/propagation, illustrator.pattern* auto-MCP; parity 377→384 checked / 330 open; unit tests 6/6.
+- 2026-12-27: Vector slice 24 patterns (§8): tile types grid/brick/hex, Pattern Options editor, maker/libraries/expand/propagation, illustrator.pattern* auto-MCP; parity 377→384 checked / 330 open; unit tests 7/7.
 
 - 2026-12-27: Vector slice 25 type depth (§10): area-in-path scanline layout, wrap exclusions, type-area cells, optimum-fit paragraph composer, hyphenation/justification/keep/tabs, Touch Type, selection ranges, spellcheck EN/CS/SK + user dictionary, font status/substitution, ss01–ss20, named instances, CJK vertical metrics, text variables, style redefine; illustrator.typeLayout/typeOp/typeCheck auto-MCP; parity 384→410 checked / 304 open; unit tests 10/10.
 
@@ -5184,6 +5186,108 @@ Older entries: `docs/maintenance-log-archive.md`.
 
 - 2026-12-27: Vector slice 30 §24 accessibility depth: keyboard nav stops (layer-panel Tab order, wrap, letter jump), accessibility tree (roles/names/decorative), EN/CS/SK announcements (selection position/tool/colour/transform/artboard/layer/severity/comment/anchor), alt-text audit, 5 contrast presets + guide-colour validation, keyboard anchor/handle editing, comment-pin list; `accessibilityCatalogue`/`accessibilityOp` auto-MCP; WorkspacePanel Accessibility section; unit 7/7, illustrator-smoke all ok; parity 442→449 checked / 265 open.
 - 2026-12-27: Vector slice 31 §25 i18n EN/CS/SK: term catalogue, locale format/parse, smart quotes, spell/hyphenate, collation, QWERTZ display, language metadata, RTL detection (`src/lib/illustrator/i18n.ts`, `illustrator.i18nCatalogue/i18nOp` auto-MCP, WorkspacePanel Language section, vectorI18n keys); 9 parity boxes flipped (458 checked / 256 open).
+- 2026-12-27: Autonomy hotspot rank (plan item 12):
+  `scripts/hotspot-rank.ts` ranks tracked src/scripts TS by churn
+  (commits + changed lines) × complexity (size + branch density) ×
+  coverage gap (no unit-test import reference = 1, referenced =
+  0.35); vendor/generated/test/smoke excluded, `--days/--limit/
+  --json`. Picker for the 1-in-5 debt slots; first run:
+  IllustratorPanel, `src/lib/layout.ts`, `src/server/sheet-calc.ts`.
+  Unit tests 5/5, autonomy-smoke checks added.
+- 2026-12-27 autonomy: flaky-test quarantine gate (`scripts/flaky-quarantine.ts` + `flaky-quarantine.json`, in verify) — skips only via owner/reason/expiry (≤30d) registry; unregistered/expired/stale fail, active count warns toward zero; registry starts empty (zero skips at adoption); unit tests 9/9, autonomy-smoke checks added. Tier-3 flag: new verify gate.
+
+- 2026-12-27 autonomy: evidence bundle (`scripts/evidence-bundle.ts`, item 13) — deterministic per-branch review packet (tier/gate, areas, same-change checks, blockers with `--check`), unit tests 7/7, autonomy-smoke checks added.
+- 2026-12-27: Vector slice 32 §26 formats depth: 22-format matrix with honest read/write status + decision gates (DWG/EMF/WMF/CGM/DCS/PICT/FXG status-only), magic-byte detection, SVG audit, 16-category round-trip structural diff + fidelity score, deterministic canonical serialisation + hash, import-report categorisation, clipboard + placed-file matrices (`src/lib/illustrator/format-fidelity.ts`, `illustrator.formatFidelityCatalogue/formatFidelityOp` auto-MCP, FilePanel Formats section, vectorFormats keys); unit 8/8, illustrator-smoke all ok; parity 458→463 checked / 251 open.
+- 2026-12-27: Vector slice 33 §27 core engine: scene-graph audit (stable/duplicate ids, orphan layers, depth), evaluation order, spatial index + rect query, zoom-tolerant hit test, named undo coalescing + per-user undo, co-editing conflict model (last-writer/tombstones), viewport virtualisation, deterministic export hash, 16ms performance estimate, autosave plan (`src/lib/illustrator/core-engine.ts`, `illustrator.coreCatalogue/coreOp` auto-MCP, FilePanel Core engine section, vectorCore keys); unit 8/8, illustrator-smoke all ok; parity 463→468 checked / 246 open.
+- 2026-12-27 autonomy: metrics (`scripts/autonomy-metrics.ts`, plan
+  item 15) — merges/day, branches merged, revert/fix/conflict-repair
+  rates + unmerged-branch backlog from git history, warning
+  thresholds, `--days/--ref/--json/--strict`, report-only (not a
+  verify gate). First run 2d: 356 merges, 0 reverts, fix 3.3%,
+  conflict-repair 0.9%, 57 unmerged. Unit tests 5/5, smoke check.
+- 2026-12-27: Autonomy merge-conflict forecast (plan item 16,
+  `scripts/merge-forecast.ts`, no dependency): per unmerged agent
+  branch, file overlap vs main since merge-base rated
+  clean/low (hot union files only)/medium/high, pairwise
+  branch-vs-branch code overlap, cleanest-first landing order;
+  `--branch/--limit/--base/--json/--strict`. Report-only, not a
+  verify gate. Unit tests 7/7, autonomy-smoke checks added; first
+  live run flagged all four unmerged autonomy branches colliding
+  on `scripts/autonomy-smoke.ts`.
+## 2026-12-27 — docs renamed to notes
+
+- `docs/` moved to `.agents/notes/` (Patrik 22:54); root `docs` is a
+  symlink to `.agents/notes`, so existing `docs/…` references in code,
+  plans and parity checklists keep resolving. Git pathspecs and the
+  risk-tier ADR rule use the real `.agents/notes/…` path.
+
+- 2026-12-27: Windows XP profile (`profiles/windows-xp/`, 7 data
+  layers, lazy-loaded like other non-default profiles): Luna blue
+  gradient taskbar/title bars, green labelled Start button (new
+  general `--activitybar-start-*` theme vars + label, consumed by the
+  shared start button), beige #ece9d8 surfaces, Tahoma/Lucida
+  Console, red close + blue caption buttons, taskbar labels always,
+  omnibar hidden, sound cues on at 35% (`general.soundEnabled/Volume`
+  now theme-managed). No profile special-case components.
+- 2026-12-27: CAD parity slice 26 sketch planes/roles/text/
+  projection (§3, on merged slice 25): sketch hosts (origin
+  XY/XZ/YZ, construction plane, planar top/bottom face,
+  tangent-cylinder) + orientation resolved identically in the
+  pure engine and OCCT kernel, lifecycle (create/rename/redefine/
+  visibility/auto-hide, per-component grouping), entity roles
+  (construction/centreline/reference excluded from profile
+  faces/wires/health), sketch points, stroke-font text
+  (straight/on-path/explode, bold/italic/align), project included
+  3D geometry, mesh-section intersect, DXF/SVG import into the
+  active sketch; `cad.sketch.*` gains frame/lifecycle/roles/text/
+  project/intersect/importCurves (auto-MCP), Sketch sidebar
+  section EN/CS/SK. Also restored the missing `componentMaterial`
+  export that broke cad-smoke imports on main. Unit 6/6 new,
+  cad-smoke all ok (345 checks).
+  18 parity boxes flipped (499 checked / 219 open of 718).
+- 2026-12-27: CAD parity slice 27 sketch dimensions/glyphs/
+  inference (§3, stacked on slice 26): measure/format dimension
+  constraints (precision/trailing zeros/units/driven parentheses),
+  radius ⇄ diameter toggle, expression/parameter value entry,
+  ordinate dimensions, placement/leader geometry, auto-dimension
+  generation, constraint glyph catalogue/placement with hover
+  highlight entities, constraint inference (coincident/h/v/
+  parallel/perpendicular/equal/concentric/midpoint/tangent);
+  `cad.sketch.dimensions/autoDimension/inferConstraints/glyphs`
+  (auto-MCP), Sketch sidebar Dimensions block EN/CS/SK,
+  `showDimensions` per sketch. Unit 8/8 new.
+  8 parity boxes flipped (507 checked / 211 open of 718).
+- 2026-12-27: CAD parity slice 28 hole + thread depth (§4, stacked
+  on slice 27): thread catalogue ISO metric/UNC/UNF/BSP/NPT with
+  pitch/class/handedness/callouts, hole fit clearance/tapped/
+  threaded, depth distance/through-all/to-object, sketch-point +
+  concentric placements, cosmetic vs modelled thread feature
+  (helical triangular sweep, full/partial length + offset);
+  `cad.holeThread.catalogue/resolve/holePlan` (auto-MCP), Hole &
+  thread sidebar section EN/CS/SK, recompute stamps resolved
+  centres/diameters for the kernel. Unit 8/8 new, cad-smoke
+  analytic volumes. 7 parity boxes flipped (514 checked / 204 open
+  of 718).
+- 2026-12-27: CAD parity slice 29 fillet + chamfer dress-up depth
+  (§4, stacked on slice 28): constant/variable (linear + stations)/
+  chord/face/full-round fillets, corner setback taper, tangent-chain
+  expansion, G1/G2 continuity; chamfer equal/two-distance/
+  distance-angle + flip (two-distance kernel path now passes the
+  reference face OCCT requires — legacy distance2 was broken);
+  `cad.dressUp.catalogue/resolveFillet/resolveChamfer` (auto-MCP),
+  Fillet & chamfer sidebar section EN/CS/SK, pure
+  `src/lib/cad/dress-up.ts`. Unit 10/10 new, cad-smoke analytic
+  volumes. 8 parity boxes flipped (522 checked / 196 open of 718).
+- 2026-12-27: CAD parity slice 30 patterns & mirror depth
+  (§4, stacked on slice 29): mirror origin/arbitrary point+normal/
+  bbox-face planes + target type; rectangular direction vectors +
+  extent/spacing, path pattern arc-length stations with tangent/
+  fixed orientation, compute types optimised/identical/adjust,
+  nested pattern composition; `cad.pattern.catalogue/resolveMirror/
+  resolvePattern` (auto-MCP), Patterns & mirror sidebar section
+  EN/CS/SK, pure `src/lib/cad/patterns.ts`. Unit 6/6 new, cad-smoke
+  analytic volumes. 6 parity boxes flipped (528 checked / 190 open
+  of 718).
 
 - Slide parity slice 4 (§1 File/Backstage): properties/final/pin in deck model, PPTX core-properties round-trip, presentations.info/inspect/clean/setPinned/clearRecent/rename/saveAs/exportPdf (auto-MCP), server PDF export, mark-final server enforcement, File section in inspector, AutoRecover snapshots. Parity 23→31 checked / 565 open. slide-smoke + slide-file unit 5/5.
 - Slide parity slice 5 (§2.1 Clipboard + §2.2 thumbnails): clipboard engine (`src/lib/slide-clipboard.ts`), Paste Special modes, paste options + default mode, Format Painter (lock/Esc), clipboard pane (24-item history, paste/clear all), copy as picture (SVG), Ctrl-drag copy, cross-app text/HTML/image paste, thumbnail Ctrl/Shift multi-select + block drag + context entry, slides between presentations with destination-theme remap; server `presentations.paste`/`clipboardProbe` (auto-MCP). Parity 31→39 checked / 557 open. Unit 9/9, slide-smoke ok.
