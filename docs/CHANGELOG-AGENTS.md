@@ -4169,3 +4169,16 @@ Older entries: `docs/maintenance-log-archive.md`.
   `insertIllustration`/`chartData`/`linkResolve` auto-MCP.
   11 parity boxes flipped (120 checked / 476 open).
   Unit slide-illustrations 7/7, i18n-parity 3/3, slide-smoke ok.
+- 2026-12-27: Slide slice 13 Comments + Text (§3.4/§3.5, plan
+  `docs/plans/slide-comments-text.md`, stacked on slice 12):
+  comment threads (slide/object/text-range anchors, reply,
+  resolve/reopen, delete, counts), horizontal/vertical text boxes,
+  Header & Footer resolution (fixed/auto date, footer, number,
+  don't-show-on-title, notes/handout variants), 12 WordArt styles,
+  date/time + slide-number fields (calendars/languages), OLE record
+  never executed, equation gallery/structures + linear→professional
+  (ink status-only), symbol subsets/code/recents, emoji search;
+  `presentations.commentsTextCatalogue`/`commentOp`/
+  `insertTextObject`/`fieldRender` auto-MCP.
+  12 parity boxes flipped (132 checked / 464 open).
+  Unit slide-comments-text 6/6, i18n-parity 3/3, slide-smoke ok.

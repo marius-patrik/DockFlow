@@ -206,22 +206,22 @@
 
 ### 3.4 Comments
 
-- [ ] New comment on slide / selected object / text range
-- [ ] Comment thread reply, resolve/reopen, delete (see §22)
+- [x] New comment on slide / selected object / text range (slice 13, slide-smoke)
+- [x] Comment thread reply, resolve/reopen, delete (see §22) (slice 13, slide-smoke)
 
 ### 3.5 Text
 
-- [ ] Text Box: draw horizontal / vertical text box
-- [ ] Header & Footer dialog (slide: date/time, footer, slide number, don't show on title; notes/handouts variants) (slice 2: footer/date/slide-number toggles, pptx export)
-- [ ] WordArt gallery + WordArt styles
-- [ ] Date & Time insert (fixed vs auto-update, calendar types, language)
-- [ ] Slide Number placeholder insert
-- [ ] Object: insert embedded/linked OLE object (create new / from file, icon display)
-- [ ] Equation: built-in equations gallery, insert new equation
-- [ ] Equation editor: structures (fractions, scripts, radicals, integrals, matrices, accents, limits, operators, brackets, functions)
-- [ ] Equation: professional/linear format, ink equation recognition
-- [ ] Symbol dialog (font, subset, character code, insert, recent symbols)
-- [ ] Emoji / special characters insert
+- [x] Text Box: draw horizontal / vertical text box (slice 13, slide-smoke)
+- [x] Header & Footer dialog (slide: date/time, footer, slide number, don't show on title; notes/handouts variants) (slice 13, slide-smoke; notes/handout variants recorded on deck)
+- [x] WordArt gallery + WordArt styles (slice 13, slide-smoke)
+- [x] Date & Time insert (fixed vs auto-update, calendar types, language) (slice 13, slide-smoke)
+- [x] Slide Number placeholder insert (slice 13, slide-smoke)
+- [x] Object: insert embedded/linked OLE object (create new / from file, icon display) (slice 13, slide-smoke)
+- [x] Equation: built-in equations gallery, insert new equation (slice 13, slide-smoke)
+- [x] Equation editor: structures (fractions, scripts, radicals, integrals, matrices, accents, limits, operators, brackets, functions) (slice 13, slide-smoke)
+- [ ] Equation: professional/linear format, ink equation recognition (slice 13: linear→professional Unicode conversion; ink recognition status-only, needs recogniser decision)
+- [x] Symbol dialog (font, subset, character code, insert, recent symbols) (slice 13, slide-smoke)
+- [x] Emoji / special characters insert (slice 13, slide-smoke)
 
 ### 3.6 Media: Audio / Video
 
