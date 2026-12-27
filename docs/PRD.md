@@ -313,7 +313,7 @@ metal (rule library, flange/edge-flange/hem/contour/bend/punch/unfold,
 flat pattern with DXF/bend table/nesting) — 86/720 parity boxes,
 analytic verification in `scripts/cad-smoke.ts`.
 
-### 5.16 3D Model (Blender parity) — slices 1–7 live
+### 5.16 3D Model (Blender parity) — slices 1–8 live
 715-item checklist in `docs/parity/blender.md`; plan + contract in
 `docs/plans/blender-editor.md`. Live: WebGPU viewport + object mode +
 glTF import/export, edit mode with server mesh operators (extrude,
@@ -323,8 +323,10 @@ mirror, normals, statistics), modifier stack (Array/Mirror/
 Subdivision/Solidify/Simple Deform/Triangulate/Smooth) and constraint
 stack evaluated server-side, curve objects (Bézier/NURBS/poly,
 bevel tube + extruded profile evaluation, curve operators,
-convert-to-mesh), all auto-projected as MCP tools.
-Remaining: knife project/modal tools, text/metaballs/surfaces, UV/shading,
+convert-to-mesh), metaball objects (five element types, implicit-field
+marching-tetrahedra evaluation, family sharing, wire/bounds display),
+all auto-projected as MCP tools.
+Remaining: knife project/modal tools, text/surfaces/lattice, UV/shading,
 sculpt, geometry nodes, rigging/animation, physics, rendering.
 
 ### 5.16b Music (Spotify + Apple Music parity) — slices 1-7 live in code

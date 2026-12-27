@@ -174,11 +174,11 @@ Binaries in `~/workspace/tools/` (typst, pandoc, headless Chrome for tests).
   outputs, calculators, board setup/stackup/net classes + expanded DRC),
   `kicad.*` auto-MCP; `scripts/kicad-smoke.ts`.
   Blender 3D parity likewise: `docs/parity/blender.md` (715 items),
-  contract `docs/plans/blender-editor.md`; slices 1–7 live 2026-12-27:
+  contract `docs/plans/blender-editor.md`; slices 1–8 live 2026-12-27:
   mesh operators (bevel/loop-cut/bisect/knife), modifier + constraint
-  stacks, curve objects (Bézier/NURBS/poly, bevel/extrude evaluation,
-  convert-to-mesh) — all server-side (`src/lib/blender/`), viewport
-  echo + glTF export applied, auto-MCP.
+  stacks, curve objects, metaballs (implicit field, family sharing)
+  — all server-side (`src/lib/blender/`), viewport echo + glTF
+  export applied, auto-MCP.
   Fusion 360 CAD parity likewise: `docs/parity/fusion360.md` (720 items),
   contract `docs/plans/fusion360-editor.md`. Slice 3 (2026-12-27): solid
   core in OCCT worker (primitives/revolve/fillet/chamfer/shell/draft/hole/

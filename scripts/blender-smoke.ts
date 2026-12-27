@@ -5,6 +5,11 @@ import {
   defaultCurve,
   evaluateCurveMesh,
 } from '../src/lib/blender/evaluate-curve';
+import {
+  defaultMetaball,
+  evaluateMetaballFamilyMesh,
+  metaballStatistics,
+} from '../src/lib/blender/evaluate-metaball';
 import { defaultModifier, evaluateModifiers } from '../src/lib/blender/evaluate-modifiers';
 import { exportGltf } from '../src/lib/blender/export-gltf';
 import { importGltfObjects, parseGltfJson } from '../src/lib/blender/import-gltf';
@@ -343,6 +348,58 @@ check(
     curveGltf.meshes.length === 2,
 );
 
+// Slice 8 metaballs: family sharing (Mball + Mball.001 one surface),
+// analytic ball volume, glTF export of the basis only.
+const mballDoc = defaultSceneDocument();
+const mballBasis = {
+  id: 'mball-1',
+  name: 'Mball',
+  kind: 'metaball' as const,
+  metaball: { ...defaultMetaball(), resolution: 0.06, renderResolution: 0.06 },
+  transform: {
+    position: [0, 0, 0] as [number, number, number],
+    rotation: [0, 0, 0] as [number, number, number],
+    scale: [1, 1, 1] as [number, number, number],
+  },
+  color: '#8a8f98',
+  visible: true,
+};
+const mballMember = {
+  ...mballBasis,
+  id: 'mball-2',
+  name: 'Mball.001',
+  transform: { ...mballBasis.transform, position: [0.7, 0, 0] as [number, number, number] },
+};
+mballDoc.objects.push(mballBasis, mballMember);
+const familyMesh = evaluateMetaballFamilyMesh(mballDoc, mballBasis);
+check(
+  'metaball family surface manifold with volume',
+  familyMesh !== null &&
+    meshStatistics(familyMesh).nonManifoldEdges === 0 &&
+    meshStatistics(familyMesh).volume > 0.5,
+);
+check(
+  'metaball non-basis member has no own surface',
+  evaluateMetaballFamilyMesh(mballDoc, mballMember) === null,
+);
+const analyticRadius = Math.sqrt(1 - Math.sqrt(0.6));
+const analyticVolume = (4 / 3) * Math.PI * analyticRadius ** 3;
+check(
+  'metaball ball volume matches analytic isosurface',
+  Math.abs(metaballStatistics({ ...defaultMetaball(), resolution: 0.05 }).volume - analyticVolume) /
+    analyticVolume <
+    0.08,
+);
+const mballGltf = parseGltfJson(Buffer.from(exportGltf(mballDoc, 'Mball'), 'utf8')) as {
+  nodes: Array<{ name: string; mesh?: number }>;
+  meshes: unknown[];
+};
+check(
+  'export evaluates metaball family basis only',
+  mballGltf.nodes.find((node) => node.name === 'Mball')?.mesh !== undefined &&
+    mballGltf.nodes.find((node) => node.name === 'Mball.001')?.mesh === undefined,
+);
+
 const tools = buildToolRegistry(appRouter).map((tool) => tool.name);
 for (const expected of [
   'dockflow_blender_list',
@@ -361,6 +418,9 @@ for (const expected of [
   'dockflow_blender_curveOperator',
   'dockflow_blender_curveStatistics',
   'dockflow_blender_convertToMesh',
+  'dockflow_blender_updateMetaball',
+  'dockflow_blender_metaballOperator',
+  'dockflow_blender_metaballStatistics',
 ]) {
   check(`MCP tool ${expected}`, tools.includes(expected));
 }

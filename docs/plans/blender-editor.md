@@ -1,6 +1,15 @@
 # Plan + contract: Blender-parity 3D editor panel
 
-Status: slice 7 implemented 2026-12-27 (curve objects §5: Bézier /
+Status: slice 8 implemented 2026-12-27 (metaball objects §5: ball /
+capsule / plane / ellipsoid / cube elements with radius, stiffness
+falloff exponent, size, rotation, negative influence; implicit field
+summed and polygonised server-side by marching tetrahedra with
+gradient-oriented winding (analytic ball volume verified), threshold
++ viewport/render resolution, name-prefix family sharing with the
+basis object owning the surface, wire/bounds display, element
+operators add/delete/duplicate/retype/move, convert-to-mesh, glTF
+export of the family basis at render resolution, MetaballProperties
+sidebar; all auto-MCP). Slice 7 implemented 2026-12-27 (curve objects §5: Bézier /
 NURBS / poly splines with handle types, radius/tilt/weight, cyclic,
 order + endpoint interpolation; server evaluation to bevel tube
 (parallel-transport/Z-up twist, fill caps) or extruded filled cyclic
@@ -43,7 +52,7 @@ menu, operator parameters + statistics in the sidebar, E/I/X/A keys);
 edited meshes render in the viewport and export through glTF.
 Remaining slice-2 scope: knife project, modal tools (bevel/loop-cut drag),
 loop-cut falloff type, bevel loop slide + miter types,
-proportional/mirror compose in modal tools, text/metaballs/surfaces
+proportional/mirror compose in modal tools, text/surfaces/lattice
 (§5 remainder), bevel profile/taper objects, curve pen/draw tools,
 multi-object editing. Parity checklist: `docs/parity/blender.md` (715 boxes,
 slice-1/2 items partial, none flipped until full parity behaviour
