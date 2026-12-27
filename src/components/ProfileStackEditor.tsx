@@ -36,12 +36,15 @@ import {
   allProfiles,
   BUILTIN_PROFILES,
   ensureBuiltinProfile,
+  expandedProfileStack,
   findProfile,
   type ProfileFolder,
   type ProfileState,
+  parseKeybindingOverrides,
   parseProfileFolder,
   parseProfileState,
   profileActivationPatch,
+  profileChain,
   profileFolderFiles,
   profileFromFiles,
   resolveStack,
@@ -115,7 +118,11 @@ export function ProfileStackEditor() {
   };
 
   const activate = async (profileId: string) => {
-    await ensureBuiltinProfile(profileId);
+    // Inheritance: every chain profile's layers must be loaded so the
+    // resolved base is complete.
+    await Promise.all(
+      profileChain(state, profileId).map((profile) => ensureBuiltinProfile(profile.manifest.id)),
+    );
     const patch = profileActivationPatch(values(), state, profileId);
     if (!patch) return;
     const nextState = patch['appearance.profileState'] as ProfileState;
@@ -167,22 +174,30 @@ export function ProfileStackEditor() {
       'ui-icons': {},
       'file-icons': {},
       'context-menu': {},
+      keybindings: {},
     };
     const kindOf = (key: string): ThemeLayerKind =>
-      key === 'general.contextMenu'
-        ? 'context-menu'
-        : key.includes('Icon') || key === 'appearance.animateIcons'
-          ? key.startsWith('appearance.file')
-            ? 'file-icons'
-            : 'ui-icons'
-          : key === 'appearance.theme' ||
-              key === 'appearance.accentColor' ||
-              key === 'appearance.themeVars'
-            ? 'color'
-            : 'layout';
+      key === 'keybindings.overrides'
+        ? 'keybindings'
+        : key === 'general.contextMenu'
+          ? 'context-menu'
+          : key.includes('Icon') || key === 'appearance.animateIcons'
+            ? key.startsWith('appearance.file')
+              ? 'file-icons'
+              : 'ui-icons'
+            : key === 'appearance.theme' ||
+                key === 'appearance.accentColor' ||
+                key === 'appearance.themeVars'
+              ? 'color'
+              : 'layout';
     for (const key of Object.keys(resolved)) {
       if (current[key] !== undefined) byKind[kindOf(key)][key] = current[key];
     }
+    // Live keybinding overrides become the profile's keybindings layer
+    // even when no stack layer set them.
+    byKind.keybindings['keybindings.overrides'] = parseKeybindingOverrides(
+      current['keybindings.overrides'],
+    );
     const profile: ProfileFolder = {
       manifest: {
         id,
@@ -240,6 +255,28 @@ export function ProfileStackEditor() {
         ? { activeProfileId: null, stack: [], base: {} }
         : {}),
     });
+  };
+
+  const setExtends = async (profile: ProfileFolder, parentId: string | null) => {
+    const userProfiles = state.userProfiles.map((entry) =>
+      entry.manifest.id === profile.manifest.id
+        ? { ...entry, manifest: { ...entry.manifest, extends: parentId ?? undefined } }
+        : entry,
+    );
+    const next: ProfileState = { ...state, userProfiles };
+    if (state.activeProfileId !== profile.manifest.id) {
+      persistState(next);
+      return;
+    }
+    // Active profile: re-apply its expanded stack as a stack edit
+    // within its own settings bucket.
+    await Promise.all(
+      profileChain(next, profile.manifest.id).map((entry) =>
+        ensureBuiltinProfile(entry.manifest.id),
+      ),
+    );
+    const patch = stackPatch(values(), next, expandedProfileStack(next, profile.manifest.id));
+    persistState(patch['appearance.profileState'] as ProfileState, patch);
   };
 
   const exportProfile = (profile: ProfileFolder) => {
@@ -346,9 +383,10 @@ export function ProfileStackEditor() {
         <div>
           <h3 className="text-sm font-medium">Profiles</h3>
           <p className="text-sm text-muted-foreground">
-            A profile is a folder of JSONs (layout, colour, UI icons, file icons, context menu)
-            applied as a stack. Settings are per profile: switching restores each profile's own
-            settings, and tweaks never leak across profiles.
+            A profile is a folder of JSONs (layout, colour, UI icons, file icons, context menu,
+            keybindings) applied as a stack; a user profile can extend another profile, whose layers
+            stack first. Settings are per profile: switching restores each profile's own settings,
+            and tweaks never leak across profiles.
           </p>
         </div>
         <div className="grid gap-2 sm:grid-cols-2 xl:grid-cols-3">
@@ -357,11 +395,7 @@ export function ProfileStackEditor() {
             const modified =
               active &&
               JSON.stringify(state.stack) !==
-                JSON.stringify(
-                  profile.manifest.stack
-                    .filter((kind) => profile.layers[kind])
-                    .map((kind) => ({ profileId: profile.manifest.id, kind, enabled: true })),
-                );
+                JSON.stringify(expandedProfileStack(state, profile.manifest.id));
             return (
               <div
                 key={profile.manifest.id}
@@ -380,7 +414,40 @@ export function ProfileStackEditor() {
                 </div>
                 <p className="min-h-8 text-xs text-muted-foreground">
                   {profile.manifest.description}
+                  {profile.manifest.extends
+                    ? ` Extends ${findProfile(state, profile.manifest.extends)?.manifest.label ?? profile.manifest.extends}.`
+                    : ''}
                 </p>
+                {!profile.builtin ? (
+                  <div className="flex items-center gap-2">
+                    <span className="text-xs text-muted-foreground">Extends</span>
+                    <Select
+                      value={profile.manifest.extends ?? '__none__'}
+                      onValueChange={(value) =>
+                        value && void setExtends(profile, value === '__none__' ? null : value)
+                      }
+                    >
+                      <SelectTrigger className="h-7 flex-1 text-xs">
+                        <SelectValue />
+                      </SelectTrigger>
+                      <SelectContent>
+                        <SelectItem value="__none__">No parent</SelectItem>
+                        {profiles
+                          .filter(
+                            (candidate) =>
+                              !profileChain(state, candidate.manifest.id).some(
+                                (entry) => entry.manifest.id === profile.manifest.id,
+                              ),
+                          )
+                          .map((candidate) => (
+                            <SelectItem key={candidate.manifest.id} value={candidate.manifest.id}>
+                              {candidate.manifest.label}
+                            </SelectItem>
+                          ))}
+                      </SelectContent>
+                    </Select>
+                  </div>
+                ) : null}
                 <div className="flex flex-wrap gap-1">
                   <Button
                     size="sm"

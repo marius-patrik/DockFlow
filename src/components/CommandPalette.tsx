@@ -61,6 +61,7 @@ import {
   ensureBuiltinProfile,
   parseProfileState,
   profileActivationPatch,
+  profileChain,
 } from '@/lib/theme-stack';
 import { flattenToolbarActions, useActiveToolbarContributions } from '@/lib/toolbar';
 import { useTRPC } from '@/lib/trpc';
@@ -356,7 +357,11 @@ export function CommandPalette({
                     value={`profile-${profile.manifest.id}`}
                     onSelect={() =>
                       run(`profile-${profile.manifest.id}`, async () => {
-                        await ensureBuiltinProfile(profile.manifest.id);
+                        await Promise.all(
+                          profileChain(profileState, profile.manifest.id).map((entry) =>
+                            ensureBuiltinProfile(entry.manifest.id),
+                          ),
+                        );
                         const patch = profileActivationPatch(
                           getSettingsValues(),
                           profileState,

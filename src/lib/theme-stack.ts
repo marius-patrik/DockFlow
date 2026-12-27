@@ -8,6 +8,10 @@
  *   profiles/<id>/ui-icons.json   {kind:'ui-icons',label, settings:{…}}
  *   profiles/<id>/file-icons.json {kind:'file-icons',label,settings:{…}}
  *   profiles/<id>/context-menu.json {kind:'context-menu',label,settings:{'general.contextMenu':{…}}}
+ *   profiles/<id>/keybindings.json  {kind:'keybindings',label,settings:{'keybindings.overrides':{…}}}
+ * A manifest may `extends` another profile: activation stacks the
+ * parent's layers first, then the child's (docs/plans/
+ * styling-profile-inheritance.md).
  * Built-ins ship as folders in the repo (imported below); user profiles
  * are the same folder shape stored in the settings record (localStorage +
  * Postgres per account) and mirrored to data/profiles/<userId>/<id>/ on
@@ -39,6 +43,7 @@ import claudeManifest from '../../profiles/claude/profile.json';
 import dockflowColor from '../../profiles/dockflow/color.json';
 import dockflowContextMenu from '../../profiles/dockflow/context-menu.json';
 import dockflowFileIcons from '../../profiles/dockflow/file-icons.json';
+import dockflowKeybindings from '../../profiles/dockflow/keybindings.json';
 import dockflowLayout from '../../profiles/dockflow/layout.json';
 import dockflowManifest from '../../profiles/dockflow/profile.json';
 import dockflowUiIcons from '../../profiles/dockflow/ui-icons.json';
@@ -46,13 +51,15 @@ import macosManifest from '../../profiles/macos/profile.json';
 import vscodeManifest from '../../profiles/vscode/profile.json';
 import windowsManifest from '../../profiles/windows/profile.json';
 
-export type ThemeLayerKind = 'layout' | 'color' | 'ui-icons' | 'file-icons' | 'context-menu';
+export type ThemeLayerKind =
+  'layout' | 'color' | 'ui-icons' | 'file-icons' | 'context-menu' | 'keybindings';
 export const THEME_LAYER_KINDS: ThemeLayerKind[] = [
   'layout',
   'color',
   'ui-icons',
   'file-icons',
   'context-menu',
+  'keybindings',
 ];
 
 export interface ThemeLayerDoc {
@@ -65,6 +72,8 @@ export interface ProfileManifest {
   id: string;
   label: string;
   description?: string;
+  /** Parent profile id: its layers stack first, this profile overrides. */
+  extends?: string;
   /** Layer file names in stack order, e.g. ['layout','color',…]. */
   stack: ThemeLayerKind[];
 }
@@ -118,6 +127,7 @@ const folder = (
   uiIcons: unknown,
   fileIcons: unknown,
   contextMenu: unknown,
+  keybindings: unknown,
 ): ProfileFolder => ({
   manifest: manifest as ProfileManifest,
   layers: {
@@ -126,6 +136,7 @@ const folder = (
     'ui-icons': uiIcons as ThemeLayerDoc,
     'file-icons': fileIcons as ThemeLayerDoc,
     'context-menu': contextMenu as ThemeLayerDoc,
+    keybindings: keybindings as ThemeLayerDoc,
   },
   builtin: true,
 });
@@ -138,6 +149,7 @@ export const BUILTIN_PROFILES: ProfileFolder[] = [
     dockflowUiIcons,
     dockflowFileIcons,
     dockflowContextMenu,
+    dockflowKeybindings,
   ),
   // Non-default profiles ship manifests only in the initial chunk; their
   // layer documents lazy-load via ensureBuiltinProfile (perf budget).
@@ -162,6 +174,7 @@ const builtinLayerLoaders: Record<
     'file-icons': (await import('../../profiles/vscode/file-icons.json')).default as ThemeLayerDoc,
     'context-menu': (await import('../../profiles/vscode/context-menu.json'))
       .default as ThemeLayerDoc,
+    keybindings: (await import('../../profiles/vscode/keybindings.json')).default as ThemeLayerDoc,
   }),
   claude: async () => ({
     layout: (await import('../../profiles/claude/layout.json')).default as ThemeLayerDoc,
@@ -170,6 +183,7 @@ const builtinLayerLoaders: Record<
     'file-icons': (await import('../../profiles/claude/file-icons.json')).default as ThemeLayerDoc,
     'context-menu': (await import('../../profiles/claude/context-menu.json'))
       .default as ThemeLayerDoc,
+    keybindings: (await import('../../profiles/claude/keybindings.json')).default as ThemeLayerDoc,
   }),
   chatgpt: async () => ({
     layout: (await import('../../profiles/chatgpt/layout.json')).default as ThemeLayerDoc,
@@ -178,6 +192,7 @@ const builtinLayerLoaders: Record<
     'file-icons': (await import('../../profiles/chatgpt/file-icons.json')).default as ThemeLayerDoc,
     'context-menu': (await import('../../profiles/chatgpt/context-menu.json'))
       .default as ThemeLayerDoc,
+    keybindings: (await import('../../profiles/chatgpt/keybindings.json')).default as ThemeLayerDoc,
   }),
   macos: async () => ({
     layout: (await import('../../profiles/macos/layout.json')).default as ThemeLayerDoc,
@@ -186,6 +201,7 @@ const builtinLayerLoaders: Record<
     'file-icons': (await import('../../profiles/macos/file-icons.json')).default as ThemeLayerDoc,
     'context-menu': (await import('../../profiles/macos/context-menu.json'))
       .default as ThemeLayerDoc,
+    keybindings: (await import('../../profiles/macos/keybindings.json')).default as ThemeLayerDoc,
   }),
   windows: async () => ({
     layout: (await import('../../profiles/windows/layout.json')).default as ThemeLayerDoc,
@@ -194,6 +210,7 @@ const builtinLayerLoaders: Record<
     'file-icons': (await import('../../profiles/windows/file-icons.json')).default as ThemeLayerDoc,
     'context-menu': (await import('../../profiles/windows/context-menu.json'))
       .default as ThemeLayerDoc,
+    keybindings: (await import('../../profiles/windows/keybindings.json')).default as ThemeLayerDoc,
   }),
 };
 
@@ -332,6 +349,8 @@ export const THEME_MANAGED_KEYS: readonly string[] = [
   'appearance.customIcons',
   // context menu customization (context-menu.json layer)
   'general.contextMenu',
+  // keybinding overrides (keybindings.json layer, merged per command)
+  'keybindings.overrides',
 ];
 const MANAGED = new Set(THEME_MANAGED_KEYS);
 
@@ -342,11 +361,24 @@ function isRecord(value: unknown): value is Record<string, unknown> {
   return typeof value === 'object' && value !== null && !Array.isArray(value);
 }
 
+/** Keybinding layer value: bounded {commandId: binding} string map. */
+export function parseKeybindingOverrides(raw: unknown): Record<string, string> {
+  const overrides: Record<string, string> = {};
+  if (!isRecord(raw)) return overrides;
+  for (const [commandId, binding] of Object.entries(raw)) {
+    if (Object.keys(overrides).length >= 512) break;
+    if (commandId.length > 128 || typeof binding !== 'string' || binding.length > 64) continue;
+    overrides[commandId] = binding;
+  }
+  return overrides;
+}
+
 function parseLayerDoc(raw: unknown, kind: ThemeLayerKind): ThemeLayerDoc | null {
   if (!isRecord(raw) || !isRecord(raw.settings)) return null;
   const settings: Record<string, unknown> = {};
   for (const [key, value] of Object.entries(migrateSettingKeys(raw.settings))) {
-    if (MANAGED.has(key)) settings[key] = value;
+    if (!MANAGED.has(key)) continue;
+    settings[key] = key === 'keybindings.overrides' ? parseKeybindingOverrides(value) : value;
   }
   return {
     kind,
@@ -369,12 +401,14 @@ export function parseProfileFolder(raw: unknown): ProfileFolder | null {
         THEME_LAYER_KINDS.includes(k as ThemeLayerKind),
       )
     : THEME_LAYER_KINDS.filter((kind) => layers[kind]);
+  const parent = typeof raw.manifest.extends === 'string' ? raw.manifest.extends.trim() : '';
   return {
     manifest: {
       id,
       label: typeof raw.manifest.label === 'string' && raw.manifest.label ? raw.manifest.label : id,
       description:
         typeof raw.manifest.description === 'string' ? raw.manifest.description : undefined,
+      extends: /^[a-z0-9][a-z0-9-_]*$/i.test(parent) && parent !== id ? parent : undefined,
       stack: stack.length > 0 ? stack : THEME_LAYER_KINDS.filter((kind) => layers[kind]),
     },
     layers,
@@ -435,6 +469,40 @@ export function findProfile(state: ProfileState, id: string): ProfileFolder | nu
   return allProfiles(state).find((profile) => profile.manifest.id === id) ?? null;
 }
 
+/**
+ * Inheritance chain for a profile, root first: each `extends` parent
+ * resolves before its child. Cycle-safe (a revisited id stops the
+ * walk), a missing parent stops it too, depth capped at 8.
+ */
+export function profileChain(state: ProfileState, profileId: string): ProfileFolder[] {
+  const chain: ProfileFolder[] = [];
+  const visited = new Set<string>();
+  let current: string | undefined = profileId;
+  while (current && !visited.has(current) && chain.length < 8) {
+    visited.add(current);
+    const profile = findProfile(state, current);
+    if (!profile) break;
+    chain.unshift(profile);
+    current = profile.manifest.extends;
+  }
+  return chain;
+}
+
+/**
+ * Activation stack for a profile: every chain profile's layers in
+ * manifest order, root first, so the child overrides the parent per
+ * key. Lazy built-ins contribute refs before their documents load
+ * (ensureStackProfiles loads by stack id and re-resolves); a user
+ * profile layer with no document contributes nothing.
+ */
+export function expandedProfileStack(state: ProfileState, profileId: string): StackLayerRef[] {
+  return profileChain(state, profileId).flatMap((profile) =>
+    profile.manifest.stack
+      .filter((kind) => profile.layers[kind] || profile.builtin)
+      .map((kind) => ({ profileId: profile.manifest.id, kind, enabled: true })),
+  );
+}
+
 /** Merge one layer's settings into an accumulator (per-key, themeVars deep). */
 function mergeLayerSettings(
   target: Record<string, unknown>,
@@ -460,6 +528,11 @@ function mergeLayerSettings(
         parseContextMenuConfig(target[key]),
         parseContextMenuConfig(value),
       );
+    } else if (key === 'keybindings.overrides') {
+      target[key] = {
+        ...parseKeybindingOverrides(target[key]),
+        ...parseKeybindingOverrides(value),
+      };
     } else if (
       (key === 'appearance.panelIconMappings' || key === 'appearance.fileIconMappings') &&
       isRecord(value)
@@ -505,6 +578,22 @@ export function userOverrides(
           Object.entries(mine).filter(([name, value]) => !sameValue(value, theirs[name])),
         );
         if (Object.keys(modeDiff).length > 0) diff[mode] = modeDiff;
+      }
+      if (Object.keys(diff).length > 0) overrides[key] = diff;
+      continue;
+    }
+    if (key === 'keybindings.overrides') {
+      // Per-command diff, like themeVars: a rebind survives stack edits
+      // without pinning the profile's other bindings; deleting a
+      // stack-bound command from the live record diffs as an unbind.
+      const mine = parseKeybindingOverrides(values[key]);
+      const theirs = parseKeybindingOverrides(base[key]);
+      const diff: Record<string, string> = {};
+      for (const [commandId, binding] of Object.entries(mine)) {
+        if (binding !== theirs[commandId]) diff[commandId] = binding;
+      }
+      for (const commandId of Object.keys(theirs)) {
+        if (!(commandId in mine)) diff[commandId] = '';
       }
       if (Object.keys(diff).length > 0) overrides[key] = diff;
       continue;
@@ -604,22 +693,19 @@ export function resolveThemedValues(
 }
 
 /**
- * Patch that activates a profile atomically: stack = the profile's layers
- * in manifest order, base = resolved stack, settings = the target
- * profile's own snapshot (see stackPatch). Caller passes the patch to
- * updateSettingsValues.
+ * Patch that activates a profile atomically: stack = the expanded
+ * inheritance stack (parents first), base = resolved stack, settings =
+ * the target profile's own snapshot (see stackPatch). Caller passes
+ * the patch to updateSettingsValues; pre-loading lazy built-ins for
+ * the whole chain first makes the resolved base complete.
  */
 export function profileActivationPatch(
   values: Record<string, unknown>,
   state: ProfileState,
   profileId: string,
 ): Record<string, unknown> | null {
-  const profile = findProfile(state, profileId);
-  if (!profile) return null;
-  const stack: StackLayerRef[] = profile.manifest.stack
-    .filter((kind) => profile.layers[kind])
-    .map((kind) => ({ profileId, kind, enabled: true }));
-  return stackPatch(values, state, stack, profileId);
+  if (!findProfile(state, profileId)) return null;
+  return stackPatch(values, state, expandedProfileStack(state, profileId), profileId);
 }
 
 /**
@@ -722,13 +808,7 @@ export function profileFromFiles(files: Record<string, string>): ProfileFolder |
   }
   return parseProfileFolder({
     manifest,
-    layers: {
-      layout: parse('layout.json'),
-      color: parse('color.json'),
-      'ui-icons': parse('ui-icons.json'),
-      'file-icons': parse('file-icons.json'),
-      'context-menu': parse('context-menu.json'),
-    },
+    layers: Object.fromEntries(THEME_LAYER_KINDS.map((kind) => [kind, parse(`${kind}.json`)])),
   });
 }
 

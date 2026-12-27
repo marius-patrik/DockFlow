@@ -1,0 +1,7 @@
+{
+  "kind": "keybindings",
+  "label": "VS Code keybindings",
+  "settings": {
+    "keybindings.overrides": {}
+  }
+}
