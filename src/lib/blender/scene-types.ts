@@ -517,6 +517,37 @@ export interface BlenderLight {
   useCustomDistance: boolean;
   cutoffDistance: number;
   specularFactor: number;
+  /** Node shading (slice 26, §8): Emission/Light Falloff/IES graph
+   * into Light Output; absent/false = colour + energy. */
+  useNodes?: boolean | undefined;
+  nodeTree?: BlenderShaderNodeTree | undefined;
+}
+
+/** World mist pass settings (slice 26, §8). */
+export type BlenderMistFalloff = 'quadratic' | 'linear' | 'inverseQuadratic';
+export interface BlenderWorldMist {
+  use: boolean;
+  start: number;
+  depth: number;
+  height: number;
+  falloff: BlenderMistFalloff;
+}
+
+/** World data-block (slice 26, §8): background colour/strength or a
+ * shader graph (Background/Sky/Environment/volume into World
+ * Output), mist settings, fake user. Multiple worlds per scene;
+ * the document's activeWorldId picks the live one. Engine:
+ * worlds.ts. */
+export interface BlenderWorld {
+  id: string;
+  name: string;
+  fakeUser: boolean;
+  useNodes: boolean;
+  /** Background colour, linear RGB. */
+  color: Vec3;
+  strength: number;
+  nodeTree?: BlenderShaderNodeTree | undefined;
+  mist: BlenderWorldMist;
 }
 
 export interface CameraBackgroundImage {
@@ -822,6 +853,9 @@ export interface BlenderSceneDocument {
   images?: BlenderImage[] | undefined;
   /** Shader node group data-blocks (slice 25, §8). */
   nodeGroups?: BlenderNodeGroup[] | undefined;
+  /** World data-blocks (slice 26, §8); absent on older scenes. */
+  worlds?: BlenderWorld[] | undefined;
+  activeWorldId?: string | undefined;
 }
 
 export const identityTransform = (): BlenderTransform => ({
@@ -834,6 +868,18 @@ export function defaultSceneDocument(): BlenderSceneDocument {
   return {
     schemaVersion: 1,
     assets: {},
+    worlds: [
+      {
+        id: 'world',
+        name: 'World',
+        fakeUser: false,
+        useNodes: true,
+        color: [0.05, 0.05, 0.05],
+        strength: 1,
+        mist: { use: false, start: 5, depth: 25, height: 0, falloff: 'quadratic' },
+      },
+    ],
+    activeWorldId: 'world',
     objects: [
       {
         id: 'cube',

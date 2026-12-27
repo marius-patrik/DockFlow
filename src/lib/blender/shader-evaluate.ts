@@ -20,6 +20,15 @@ import { normalizeShaderTree, shaderNodeDef } from './shader-nodes';
  * consume. Procedural textures are deterministic (seeded hash
  * noise), so previews and agents see identical results. */
 
+export type ShaderRayType =
+  | 'camera'
+  | 'shadow'
+  | 'diffuse'
+  | 'glossy'
+  | 'reflection'
+  | 'transmission'
+  | 'singular';
+
 export interface ShaderSample {
   uv?: Vec2;
   position?: Vec3;
@@ -29,6 +38,16 @@ export interface ShaderSample {
   objectColor?: Vec3;
   attributes?: Record<string, Vec3>;
   time?: number;
+  /** Distance to the light (Light Falloff, slice 26). */
+  distance?: number;
+  /** Ray classification for the Light Path node (slice 26). */
+  rayType?: ShaderRayType;
+  rayLength?: number;
+  rayDepth?: number;
+  diffuseDepth?: number;
+  glossyDepth?: number;
+  transparentDepth?: number;
+  transmissionDepth?: number;
 }
 
 export interface ShaderClosure {
@@ -205,6 +224,14 @@ export function evaluateShaderTree(
       objectColor: sample.objectColor ?? [1, 1, 1],
       attributes: sample.attributes ?? {},
       time: sample.time ?? 0,
+      distance: sample.distance ?? 1,
+      rayType: sample.rayType ?? 'camera',
+      rayLength: sample.rayLength ?? 0,
+      rayDepth: sample.rayDepth ?? 0,
+      diffuseDepth: sample.diffuseDepth ?? 0,
+      glossyDepth: sample.glossyDepth ?? 0,
+      transparentDepth: sample.transparentDepth ?? 0,
+      transmissionDepth: sample.transmissionDepth ?? 0,
     },
   };
   const output = tree.nodes.find((n) => n.type === 'output');
@@ -247,6 +274,70 @@ export function evaluateShaderTree(
     nodeCount: tree.nodes.length,
     linkCount: tree.links.length,
   };
+}
+
+/** Evaluates any shader tree (material/world/light, slice 26) at a
+ * sample: expands node groups, reads the named output node's
+ * Surface/Volume closures. Principled defaults seed closures that
+ * do not set every field. */
+export function evaluateNodeTree(
+  treeInput: BlenderShaderNodeTree | undefined,
+  outputType: string,
+  sample: ShaderSample = {},
+  images: BlenderImage[] = [],
+  groups: BlenderNodeGroup[] = [],
+  principledInput?: BlenderPrincipledBsdf,
+): { closure: ShaderClosure; displacement: number; nodeCount: number; linkCount: number } {
+  const principled = normalizePrincipled(principledInput);
+  const tree = treeInput
+    ? expandShaderTree(normalizeShaderTree(treeInput, groups), groups)
+    : { nodes: [], links: [] };
+  const ctx: Context = {
+    images,
+    tree,
+    principled,
+    cache: new Map(),
+    visiting: new Set(),
+    sample: {
+      uv: sample.uv ?? [0.5, 0.5],
+      position: sample.position ?? [0, 0, 0],
+      normal: normalize3(sample.normal ?? [0, 0, 1]),
+      view: normalize3(sample.view ?? [0, 0, 1]),
+      vertexColor: sample.vertexColor ?? [1, 1, 1],
+      objectColor: sample.objectColor ?? [1, 1, 1],
+      attributes: sample.attributes ?? {},
+      time: sample.time ?? 0,
+      distance: sample.distance ?? 1,
+      rayType: sample.rayType ?? 'camera',
+      rayLength: sample.rayLength ?? 0,
+      rayDepth: sample.rayDepth ?? 0,
+      diffuseDepth: sample.diffuseDepth ?? 0,
+      glossyDepth: sample.glossyDepth ?? 0,
+      transparentDepth: sample.transparentDepth ?? 0,
+      transmissionDepth: sample.transmissionDepth ?? 0,
+    },
+  };
+  const output = tree.nodes.find((n) => n.type === outputType);
+  let closure = defaultClosure(principled);
+  let displacement = 0;
+  if (output) {
+    const surface = inputValue(ctx, output, 'Surface');
+    if (surface?.kind === 'shader') closure = surface.value;
+    const volume = inputValue(ctx, output, 'Volume');
+    if (volume?.kind === 'shader') {
+      closure = {
+        ...closure,
+        volumeColor: volume.value.volumeColor,
+        volumeDensity: volume.value.volumeDensity,
+        emissionColor:
+          closure.emissionStrength > 0 ? closure.emissionColor : volume.value.emissionColor,
+        emissionStrength: Math.max(closure.emissionStrength, volume.value.emissionStrength),
+      };
+    }
+    const disp = inputValue(ctx, output, 'Displacement');
+    if (disp) displacement = asVector(disp, [0, 0, 0])[2];
+  }
+  return { closure, displacement, nodeCount: tree.nodes.length, linkCount: tree.links.length };
 }
 
 /** Material copy whose Principled values are the evaluated graph
@@ -527,24 +618,23 @@ function evaluateNode(ctx: Context, node: BlenderShaderNode): Map<string, Value>
       putF('View Z Depth', Math.hypot(...position));
       putF('View Distance', Math.hypot(...position));
       break;
-    case 'lightPath':
-      putF('Is Camera Ray', 1);
-      for (const name of [
-        'Is Shadow Ray',
-        'Is Diffuse Ray',
-        'Is Glossy Ray',
-        'Is Singular Ray',
-        'Is Reflection Ray',
-        'Is Transmission Ray',
-        'Ray Length',
-        'Ray Depth',
-        'Diffuse Depth',
-        'Glossy Depth',
-        'Transparent Depth',
-        'Transmission Depth',
-      ])
-        putF(name, 0);
+    case 'lightPath': {
+      const ray = ctx.sample.rayType;
+      putF('Is Camera Ray', ray === 'camera' ? 1 : 0);
+      putF('Is Shadow Ray', ray === 'shadow' ? 1 : 0);
+      putF('Is Diffuse Ray', ray === 'diffuse' ? 1 : 0);
+      putF('Is Glossy Ray', ray === 'glossy' ? 1 : 0);
+      putF('Is Singular Ray', ray === 'singular' ? 1 : 0);
+      putF('Is Reflection Ray', ray === 'reflection' ? 1 : 0);
+      putF('Is Transmission Ray', ray === 'transmission' ? 1 : 0);
+      putF('Ray Length', ctx.sample.rayLength);
+      putF('Ray Depth', ctx.sample.rayDepth);
+      putF('Diffuse Depth', ctx.sample.diffuseDepth);
+      putF('Glossy Depth', ctx.sample.glossyDepth);
+      putF('Transparent Depth', ctx.sample.transparentDepth);
+      putF('Transmission Depth', ctx.sample.transmissionDepth);
       break;
+    }
     case 'ambientOcclusion':
       putC('Color', [1, 1, 1]);
       putF('AO', 1);
@@ -771,6 +861,38 @@ function evaluateNode(ctx: Context, node: BlenderShaderNode): Map<string, Value>
       putF('Value', value);
       putF('Phase', wave);
       putC('Color', [value, value, value]);
+      break;
+    }
+    case 'background': {
+      const color = col('Color', [0.05, 0.05, 0.05]);
+      put('Background', {
+        kind: 'shader',
+        value: {
+          ...base,
+          baseColor: color,
+          emissionColor: color,
+          emissionStrength: Math.max(0, fl('Strength', 1)),
+          alpha: 1,
+        },
+      });
+      break;
+    }
+    case 'lightFalloff': {
+      const strength = fl('Strength', 100);
+      const smooth = Math.max(0, fl('Smooth'));
+      const d = Math.max(0.01, ctx.sample.distance);
+      putF('Quadratic', strength / (d * d + smooth));
+      putF('Linear', strength / (d + smooth));
+      putF('Constant', strength);
+      break;
+    }
+    case 'iesTexture': {
+      // Deterministic downward lobe: full strength straight down,
+      // cosine falloff to the horizon, nothing above it.
+      const linked = ctx.tree.links.some((l) => l.toNode === node.id && l.toSocket === 'Vector');
+      const dir = normalize3(linked ? vec('Vector') : [0, 0, -1]);
+      const cosDown = clamp(-dir[2]);
+      putF('Fac', cosDown ** 1.5);
       break;
     }
     case 'mixColor': {

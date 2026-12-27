@@ -12,13 +12,14 @@ import type {
 } from './scene-types';
 import { evaluateShaderTree } from './shader-evaluate';
 import { normalizeUvData, unwrapMesh } from './uv-unwrap';
+import { activeWorld, evaluateLight, evaluateWorld } from './worlds';
 
 /** Texture baking (slice 24, §8): rasterise an object's faces in
  * UV space server-side and shade every covered texel from the
  * evaluated shader graph + scene lights, writing into an image
  * data-block. Deterministic: same document + settings, same pixels.
  * Lighting is a documented approximation of Cycles (direct lights
- * with BVH shadow rays, hemisphere AO from geometry, gradient
+ * with BVH shadow rays, hemisphere AO from geometry, active-world
  * environment), not a path tracer. */
 
 export const BAKE_TYPES = [
@@ -410,41 +411,68 @@ function sceneTriangles(document: BlenderSceneDocument): Triangle[] {
 interface BakeLight {
   direction: Vec3; // toward the light (point/spot/area: from origin fallback)
   position: Vec3 | null;
-  color: Vec3;
-  intensity: number;
   shadow: boolean;
+  /** Colour + intensity at a shading distance (node lights,
+   * slice 26, evaluate Light Falloff/IES per distance, cached). */
+  sample: (distance: number) => { color: Vec3; intensity: number };
 }
 
 function sceneLights(document: BlenderSceneDocument): BakeLight[] {
   const lights: BakeLight[] = [];
   for (const object of document.objects) {
     if (object.kind !== 'light' || !object.light || !object.visible) continue;
-    const { type, energy, color, shadow } = object.light;
-    const intensity =
-      type === 'sun' ? clamp(energy / (energy + 2), 0, 1.5) * 1.6 : energy / (energy + 100);
+    const { type, shadow } = object.light;
+    const cache = new Map<number, { color: Vec3; intensity: number }>();
     lights.push({
       direction: normalize3(rotateEuler([0, 0, -1], object.transform.rotation)),
       position: type === 'sun' ? null : object.transform.position,
-      color: hexToLinear(color),
-      intensity: Math.max(0, intensity),
       shadow,
+      sample: (distance) => {
+        const key = Math.round(distance * 20) / 20;
+        let hit = cache.get(key);
+        if (!hit) {
+          const evaluated = evaluateLight(document, object, { distance: key });
+          const energy = evaluated.energy;
+          const intensity =
+            type === 'sun' ? clamp(energy / (energy + 2), 0, 1.5) * 1.6 : energy / (energy + 100);
+          hit = { color: evaluated.colorLinear, intensity: Math.max(0, intensity) };
+          cache.set(key, hit);
+        }
+        return hit;
+      },
     });
   }
   if (!lights.length)
     lights.push({
       direction: normalize3([0.5, 0.8, 0.6]),
       position: null,
-      color: [1, 1, 1],
-      intensity: 0.9,
       shadow: false,
+      sample: () => ({ color: [1, 1, 1] as Vec3, intensity: 0.9 }),
     });
   return lights;
 }
 
-const environmentColor = (normal: Vec3): Vec3 => {
-  const t = clamp01(normal[1] * 0.5 + 0.5);
-  return mix3([0.12, 0.1, 0.09], [0.55, 0.65, 0.8], t);
-};
+/** Environment radiance along the surface normal: the active
+ * world (slice 26) when the scene has one, else the neutral
+ * gradient. Cached per rounded normal. */
+function environmentSampler(document: BlenderSceneDocument): (normal: Vec3) => Vec3 {
+  const cache = new Map<string, Vec3>();
+  const hasWorld = activeWorld(document) !== null;
+  return (normal) => {
+    const key = normal.map((v) => Math.round(v * 10) / 10).join(',');
+    let hit = cache.get(key);
+    if (!hit) {
+      if (hasWorld) {
+        hit = evaluateWorld(document, { direction: normal, rayType: 'diffuse' }).radiance;
+      } else {
+        const t = clamp01(normal[1] * 0.5 + 0.5);
+        hit = mix3([0.12, 0.1, 0.09], [0.55, 0.65, 0.8], t);
+      }
+      cache.set(key, hit);
+    }
+    return hit;
+  };
+}
 
 interface ShadePoint {
   uv: Vec2;
@@ -534,6 +562,7 @@ export function bakeObject(
   const triangles = sceneTriangles(document);
   const bvh = buildBvh(triangles);
   const lights = sceneLights(document);
+  const environmentColor = environmentSampler(document);
   const boundsMin: Vec3 = [Infinity, Infinity, Infinity];
   const boundsMax: Vec3 = [-Infinity, -Infinity, -Infinity];
   for (const p of world.positions)
@@ -670,18 +699,19 @@ export function bakeObject(
           toLight,
           Math.min(dist, rayDistance),
         );
-      const weight = light.intensity * ndl;
+      const sampled = light.sample(dist);
+      const weight = sampled.intensity * ndl;
       visibility += (lit ? 1 : 0) * weight;
       visibilityWeight += weight;
       if (!lit) continue;
-      direct = add(direct, scale3(light.color, weight));
+      direct = add(direct, scale3(sampled.color, weight));
       // GGX-ish specular lobe toward the normal (view = normal).
       const half = normalize3(add(toLight, point.normal));
       const ndh = Math.max(0, dot(point.normal, half));
       const alpha = Math.max(0.02, p.roughness * p.roughness);
       const spec = (alpha * alpha) / Math.max(1e-6, (ndh * ndh * (alpha * alpha - 1) + 1) ** 2);
       const f0 = mix3([0.04, 0.04, 0.04], baseColor, p.metallic);
-      glossy = add(glossy, mul3(f0, scale3(light.color, weight * Math.min(2, spec * 0.25))));
+      glossy = add(glossy, mul3(f0, scale3(sampled.color, weight * Math.min(2, spec * 0.25))));
     }
     const shadowFactor = visibilityWeight > 0 ? visibility / visibilityWeight : 1;
     const indirect = scale3(environmentColor(point.normal), 0.35 * point.ao);

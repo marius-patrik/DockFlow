@@ -114,6 +114,44 @@ export const SHADER_NODE_CATALOGUE: ShaderNodeDef[] = [
   bsdf('transparent', 'Transparent BSDF', [c('Color', [1, 1, 1])]),
   bsdf('translucent', 'Translucent BSDF', [c('Color'), v('Normal', [0.5, 0.5, 1])]),
   bsdf('emission', 'Emission', [c('Color', [1, 1, 1]), f('Strength', 1)]),
+  // World + light shading (slice 26, §8)
+  {
+    type: 'worldOutput',
+    label: 'World Output',
+    category: 'Output',
+    inputs: [s('Surface'), s('Volume')],
+    outputs: [],
+  },
+  {
+    type: 'background',
+    label: 'Background',
+    category: 'Shader',
+    inputs: [c('Color', [0.05, 0.05, 0.05]), f('Strength', 1)],
+    outputs: [s('Background')],
+  },
+  {
+    type: 'lightOutput',
+    label: 'Light Output',
+    category: 'Output',
+    inputs: [s('Surface')],
+    outputs: [],
+  },
+  {
+    type: 'lightFalloff',
+    label: 'Light Falloff',
+    category: 'Color',
+    inputs: [f('Strength', 100), f('Smooth')],
+    outputs: [f('Quadratic'), f('Linear'), f('Constant')],
+  },
+  {
+    type: 'iesTexture',
+    label: 'IES Texture',
+    category: 'Texture',
+    inputs: [v('Vector')],
+    outputs: [f('Fac')],
+    props: { mode: 'internal', filepath: '' },
+    propOptions: { mode: ['internal', 'external'] },
+  },
   bsdf('holdout', 'Holdout', []),
   bsdf('toon', 'Toon BSDF', [c('Color'), f('Size', 0.5), f('Smooth'), v('Normal', [0.5, 0.5, 1])]),
   bsdf('velvet', 'Velvet BSDF', [c('Color'), f('Sigma', 1), v('Normal', [0.5, 0.5, 1])]),
@@ -1171,6 +1209,9 @@ export type ShaderNodeOperator =
   | 'reset';
 
 export interface ShaderNodeOperatorOptions {
+  /** Internal: tree seeded on reset / first edit for world + light
+   * holders (materials seed from Principled instead). */
+  defaultTree?: BlenderShaderNodeTree;
   nodeId?: string;
   nodeType?: string;
   groupId?: string;
@@ -1188,14 +1229,16 @@ export interface ShaderNodeOperatorOptions {
 
 /** Applies one graph edit in place; throws plain errors. */
 export function applyShaderNodeOperator(
-  material: BlenderMaterial,
+  material: BlenderMaterial | { nodeTree?: BlenderShaderNodeTree | undefined },
   operator: ShaderNodeOperator,
   options: ShaderNodeOperatorOptions = {},
   groups: BlenderNodeGroup[] = [],
   owner?: BlenderNodeGroup,
 ): BlenderShaderNodeTree {
   if (operator === 'reset' || !material.nodeTree) {
-    material.nodeTree = defaultShaderTree(material);
+    material.nodeTree =
+      options.defaultTree ??
+      ('principled' in material ? defaultShaderTree(material) : { nodes: [], links: [] });
     if (operator === 'reset') return material.nodeTree;
   }
   const tree = normalizeShaderTree(material.nodeTree, groups, owner);

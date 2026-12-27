@@ -16,7 +16,7 @@ import { normalizePointCloud } from '@/lib/blender/evaluate-point-cloud';
 import { evaluateSurfaceMesh } from '@/lib/blender/evaluate-surface';
 import { evaluateVolumeMesh } from '@/lib/blender/evaluate-volume';
 import { compositePaintChannel } from '@/lib/blender/images';
-import { materialViewportParams, normalizeMaterials } from '@/lib/blender/materials';
+import { linearToHex, materialViewportParams, normalizeMaterials } from '@/lib/blender/materials';
 import { faceNormal, meshEdges } from '@/lib/blender/mesh-operators';
 import { weightToColor } from '@/lib/blender/paint';
 import { primitiveMesh } from '@/lib/blender/primitive-mesh';
@@ -28,6 +28,7 @@ import type {
 } from '@/lib/blender/scene-types';
 import type { SculptDab } from '@/lib/blender/sculpt';
 import { effectiveMaterial } from '@/lib/blender/shader-evaluate';
+import { activeWorld, evaluateWorld } from '@/lib/blender/worlds';
 import { themeColorHex } from '@/lib/theme';
 import { sceneObjectHelper } from './scene-object-helpers';
 
@@ -315,7 +316,8 @@ export function BlenderViewport(props: Props) {
     let grid = new Three.GridHelper(20, 20, palette.gridMajor, palette.gridMinor);
     scene.add(grid);
     scene.add(new Three.AxesHelper(2));
-    scene.add(new Three.HemisphereLight(palette.foreground, palette.background, 1.2));
+    const hemisphere = new Three.HemisphereLight(palette.foreground, palette.background, 1.2);
+    scene.add(hemisphere);
 
     let renderer: WebGPURenderer | Three.WebGLRenderer | null = null;
     let orbit: OrbitControls | null = null;
@@ -336,7 +338,21 @@ export function BlenderViewport(props: Props) {
         editSelection: editSel,
       } = stateRef.current;
       const palette = viewportPalette();
-      scene.background = new Three.Color(palette.background);
+      // Active world (slice 26) drives background + hemisphere;
+      // worldless scenes keep the theme palette.
+      if (activeWorld(doc)) {
+        const up = evaluateWorld(doc, { direction: [0, 1, 0], rayType: 'camera' });
+        const down = evaluateWorld(doc, { direction: [0, -1, 0], rayType: 'diffuse' });
+        scene.background = new Three.Color(linearToHex(up.radiance));
+        hemisphere.color.set(linearToHex(up.radiance));
+        hemisphere.groundColor.set(linearToHex(down.radiance));
+        hemisphere.intensity = 0.4 + Math.min(2, up.strength);
+      } else {
+        scene.background = new Three.Color(palette.background);
+        hemisphere.color.set(palette.foreground);
+        hemisphere.groundColor.set(palette.background);
+        hemisphere.intensity = 1.2;
+      }
       scene.remove(grid);
       grid = new Three.GridHelper(20, 20, palette.gridMajor, palette.gridMinor);
       scene.add(grid);
