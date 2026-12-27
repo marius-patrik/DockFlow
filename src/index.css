@@ -2926,6 +2926,16 @@ html[data-tab-style][data-tab-height="spacious"] {
   --tabbar-height: calc(var(--tab-pill-height) + 2 * var(--shell-spacing));
   --tabbar-control-size: var(--tab-pill-height);
 }
+/* workbench.viewAlwaysShowHeaderActions: hover-revealed view action
+   clusters stay visible. */
+html[data-always-show-header-actions="on"] [data-view-header-actions] {
+  opacity: 1;
+}
+/* workbench.listKeyboardNavigation=highlight: type-ahead match mark. */
+[data-keyboard-nav-match] {
+  outline: 1px solid var(--ring);
+  outline-offset: -1px;
+}
 html[data-tab-style="pill"] .dockview-theme-dark,
 html[data-tab-style="pill"] .dockview-theme-light {
   --dv-tabs-and-actions-container-background-color: var(--tab-background);

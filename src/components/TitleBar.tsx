@@ -1,5 +1,8 @@
+import { useEffect, useState } from 'react';
 import { ShellRegion } from '@/components/ShellLayout';
+import { useSetting } from '@/lib/settings';
 import { isShellRegionHidden } from '@/lib/shell-layout';
+import { resolveCustomTitleBarVisibility } from '@/lib/workbench-options/resolve-custom-title-bar-visibility';
 import { useAppStore } from '@/store/app-store';
 
 /**
@@ -8,11 +11,24 @@ import { useAppStore } from '@/store/app-store';
  * mode). The menubar, location switcher, omnibar etc. are elements now.
  * A region listed in the config's hiddenRegions renders no bar at all
  * (general customisation; edit mode still shows it for editing).
+ * `window.customTitleBarVisibility` composes on top: `never` hides the
+ * bar, `windowed` hides it while fullscreen, `auto` is stock; edit
+ * mode always shows it so it stays configurable.
  */
 export function TitleBar() {
   const hidden = useAppStore((state) => isShellRegionHidden(state.shellLayout, 'titlebar'));
   const editMode = useAppStore((state) => state.shellEditMode);
-  if (hidden && !editMode) return null;
+  const visibility = resolveCustomTitleBarVisibility(useSetting('window.customTitleBarVisibility'));
+  const [fullscreen, setFullscreen] = useState(
+    () => typeof document !== 'undefined' && Boolean(document.fullscreenElement),
+  );
+  useEffect(() => {
+    const onChange = () => setFullscreen(Boolean(document.fullscreenElement));
+    document.addEventListener('fullscreenchange', onChange);
+    return () => document.removeEventListener('fullscreenchange', onChange);
+  }, []);
+  const settingHidden = visibility === 'never' || (visibility === 'windowed' && fullscreen);
+  if ((hidden || settingHidden) && !editMode) return null;
   return (
     <header className="relative z-20 flex h-(--titlebar-height-px) shrink-0 items-center bg-(--titlebar-background) px-(--shell-spacing) text-(--titlebar-foreground) border-b border-(--titlebar-border) select-none">
       <ShellRegion region="titlebar" className="flex-1 gap-(--shell-spacing) self-stretch" />

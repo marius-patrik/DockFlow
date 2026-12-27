@@ -1102,6 +1102,62 @@
           "description": "Scroll Explorer lists horizontally with full names instead of truncating them.",
           "type": "boolean",
           "default": false
+        },
+        {
+          "key": "workbench.activityBarCompact",
+          "label": "Activity bar compact",
+          "description": "Shrink the activity bar width, buttons and icons to three quarters of their themed size.",
+          "type": "boolean",
+          "default": false
+        },
+        {
+          "key": "workbench.listKeyboardNavigation",
+          "label": "List keyboard navigation",
+          "description": "Explorer type-ahead: jump to the first matching name, jump and mark it, or filter by the typed text.",
+          "type": "select",
+          "default": "highlight",
+          "options": [
+            { "value": "simple", "label": "Simple (jump)" },
+            { "value": "highlight", "label": "Highlight (jump and mark)" },
+            { "value": "filter", "label": "Filter" }
+          ]
+        },
+        {
+          "key": "workbench.secondarySideBarDefaultVisibility",
+          "label": "Secondary sidebar default visibility",
+          "description": "Whether the secondary sidebar starts shown. Changing this shows or hides it now; a restored layout wins on load.",
+          "type": "select",
+          "default": "hidden",
+          "options": [
+            { "value": "hidden", "label": "Hidden" },
+            { "value": "visible", "label": "Visible" }
+          ]
+        },
+        {
+          "key": "workbench.viewAlwaysShowHeaderActions",
+          "label": "Always show view header actions",
+          "description": "Keep hover-revealed view actions (close, row actions) visible at all times.",
+          "type": "boolean",
+          "default": false
+        },
+        {
+          "key": "chat.commandCenterEnabled",
+          "label": "Chat in command centre",
+          "description": "Show the chat button beside the command centre search box.",
+          "type": "boolean",
+          "default": true
+        },
+        {
+          "key": "window.customTitleBarVisibility",
+          "label": "Custom title bar visibility",
+          "description": "Show the title bar always, never, or only when not fullscreen. Shell layout edit mode always shows it.",
+          "type": "select",
+          "default": "auto",
+          "options": [
+            { "value": "auto", "label": "Auto" },
+            { "value": "never", "label": "Never" },
+            { "value": "windowed", "label": "Windowed only" }
+          ]
         }
       ]
     },

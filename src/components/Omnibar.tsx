@@ -622,6 +622,8 @@ export function CommandCentre() {
   const { t } = useTranslation();
   // window.commandCenter: master switch over the placed element.
   const commandCenter = useSetting<boolean>('window.commandCenter') !== false;
+  // chat.commandCenterEnabled: governs only the chat sparkle.
+  const chatEnabled = useSetting<boolean>('chat.commandCenterEnabled') !== false;
   const binding = usePaletteBinding();
   const activeRepo = useAppStore((state) => state.activeRepo);
   const workspace = activeRepo.fullName ?? activeRepo.label;
@@ -642,16 +644,18 @@ export function CommandCentre() {
           <span className="min-w-0 truncate">{workspace}</span>
         </button>
       </Tip>
-      <Tip content={t('chat', { defaultValue: 'Chat' })}>
-        <button
-          type="button"
-          onClick={() => openPanel('chat')}
-          aria-label={t('chat', { defaultValue: 'Chat' })}
-          className="flex size-(--chrome-element-height) shrink-0 items-center justify-center rounded-md text-muted-foreground hover:bg-accent hover:text-accent-foreground"
-        >
-          <Sparkles className="size-4" />
-        </button>
-      </Tip>
+      {chatEnabled ? (
+        <Tip content={t('chat', { defaultValue: 'Chat' })}>
+          <button
+            type="button"
+            onClick={() => openPanel('chat')}
+            aria-label={t('chat', { defaultValue: 'Chat' })}
+            className="flex size-(--chrome-element-height) shrink-0 items-center justify-center rounded-md text-muted-foreground hover:bg-accent hover:text-accent-foreground"
+          >
+            <Sparkles className="size-4" />
+          </button>
+        </Tip>
+      ) : null}
     </div>
   );
 }

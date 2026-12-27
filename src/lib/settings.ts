@@ -587,6 +587,14 @@ export function applySettings(unmigratedValues: SettingsValues): void {
         : 'auto',
   );
   document.documentElement.dataset.fontAliasing = workbench.fontAliasing;
+  // workbench.viewAlwaysShowHeaderActions: hover-revealed view action
+  // clusters stay visible (index.css rule over [data-view-header-actions]).
+  const alwaysShowHeaderActionsRaw =
+    'workbench.viewAlwaysShowHeaderActions' in values
+      ? values['workbench.viewAlwaysShowHeaderActions']
+      : previousValues['workbench.viewAlwaysShowHeaderActions'];
+  document.documentElement.dataset.alwaysShowHeaderActions =
+    alwaysShowHeaderActionsRaw === true ? 'on' : 'off';
   // window.title template (empty = stock title). Active-file changes
   // re-expand it via the store subscription below.
   document.title = formatWindowTitle(workbench.windowTitle, {

@@ -40,8 +40,10 @@ import { useToolbarFocus } from '@/lib/toolbar-focus';
 import { useTRPC } from '@/lib/trpc';
 import { compactFolderChild } from '@/lib/workbench-options/compact-folder-chain';
 import { incrementalName } from '@/lib/workbench-options/incremental-name';
+import { keyboardNavMatch } from '@/lib/workbench-options/keyboard-nav-match';
 import { isExcludedPath, parseFilesExclude } from '@/lib/workbench-options/match-files-exclude';
 import { resolveIncrementalNaming } from '@/lib/workbench-options/resolve-incremental-naming';
+import { resolveListKeyboardNavigation } from '@/lib/workbench-options/resolve-list-keyboard-navigation';
 import {
   resolveTreeExpandMode,
   type TreeExpandMode,
@@ -136,6 +138,13 @@ export function FileTree({
   const treeExpandMode = resolveTreeExpandMode(useSetting('workbench.treeExpandMode'));
   const listHorizontalScrolling = useSetting<boolean>('workbench.listHorizontalScrolling') === true;
   const incrementalNaming = resolveIncrementalNaming(useSetting('explorer.incrementalNaming'));
+  const listKeyboardNavigation = resolveListKeyboardNavigation(
+    useSetting('workbench.listKeyboardNavigation'),
+  );
+  const navBuffer = useRef<{ text: string; timer: ReturnType<typeof setTimeout> | null }>({
+    text: '',
+    timer: null,
+  });
   const [dragPath, setDragPath] = useState<string | null>(null);
   const [dropTargetPath, setDropTargetPath] = useState<string | null>(null);
   const workbench = resolveWorkbenchOptions({
@@ -544,6 +553,7 @@ export function FileTree({
           key={entry.path}
           type="button"
           data-explorer-path={entry.path}
+          data-explorer-name={entry.name}
           {...ctxAttrs('file', { path: entry.path, name: entry.name, label: entry.name })}
           data-highlight-active={selectedFile === entry.path || undefined}
           draggable
@@ -622,6 +632,48 @@ export function FileTree({
     // biome-ignore lint/a11y/noStaticElementInteractions: tree-wide drop/paste target; rows are the keyboard path
     <div
       className={cn('flex h-full min-h-0 w-full min-w-0 flex-col', !compact && 'bg-background')}
+      onKeyDown={(event) => {
+        // workbench.listKeyboardNavigation: Explorer type-ahead.
+        if (dialog) return;
+        const target = event.target as HTMLElement;
+        if (target.closest('input, textarea, select, [contenteditable]')) return;
+        const container = event.currentTarget;
+        const clearMark = () => {
+          container
+            .querySelector('[data-keyboard-nav-match]')
+            ?.removeAttribute('data-keyboard-nav-match');
+        };
+        if (event.key === 'Escape') {
+          navBuffer.current.text = '';
+          clearMark();
+          return;
+        }
+        if (event.key.length !== 1 || event.ctrlKey || event.metaKey || event.altKey) return;
+        navBuffer.current.text += event.key;
+        if (navBuffer.current.timer) clearTimeout(navBuffer.current.timer);
+        navBuffer.current.timer = setTimeout(() => {
+          navBuffer.current.text = '';
+          clearMark();
+        }, 800);
+        const buffer = navBuffer.current.text;
+        if (listKeyboardNavigation === 'filter' && !compact) {
+          setSearchInput(buffer);
+          return;
+        }
+        const rows = [...container.querySelectorAll<HTMLElement>('[data-explorer-path]')];
+        const index = keyboardNavMatch(
+          buffer,
+          rows.map((row) => row.dataset.explorerName ?? ''),
+        );
+        const row = index >= 0 ? rows[index] : undefined;
+        if (!row) return;
+        clearMark();
+        if (listKeyboardNavigation === 'highlight') {
+          row.setAttribute('data-keyboard-nav-match', '');
+        }
+        row.focus();
+        row.scrollIntoView({ block: 'nearest' });
+      }}
       onDragOver={(event) => {
         if (dragPath) event.preventDefault();
       }}
@@ -870,6 +922,8 @@ function DirectoryNode({
   const row = (
     <button
       type="button"
+      data-explorer-path={entry.path}
+      data-explorer-name={entry.name}
       {...ctxAttrs('folder', { path: entry.path, name: entry.name, label })}
       draggable
       onDragStart={(event) => dragAndDrop.onDragStartEntry(event, entry)}

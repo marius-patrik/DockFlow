@@ -169,7 +169,10 @@ export function ClipboardManagerDialog() {
                       </span>
                     </span>
                   </button>
-                  <span className="flex shrink-0 gap-0.5 opacity-0 transition-opacity group-hover:opacity-100 focus-within:opacity-100">
+                  <span
+                    data-view-header-actions=""
+                    className="flex shrink-0 gap-0.5 opacity-0 transition-opacity group-hover:opacity-100 focus-within:opacity-100"
+                  >
                     <Tip content={item.pinned ? 'Unpin' : 'Pin'}>
                       <Button
                         variant="ghost"

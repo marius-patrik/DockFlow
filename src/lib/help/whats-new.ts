@@ -33,6 +33,12 @@ export const WHATS_NEW: WhatsNewEntry[] = [
   {
     date: '2026-12-27',
     title:
+      'Workbench behaviour settings: compact activity bar, Explorer type-ahead keyboard navigation (jump / highlight / filter), secondary sidebar default visibility, always-visible view actions, chat button in the command centre, and title bar auto/never/windowed visibility',
+    surface: 'Settings → Layout / Workspace',
+  },
+  {
+    date: '2026-12-27',
+    title:
       'Workbench chrome settings: menu bar classic/compact/toggle/hidden, command centre and status bar switches, Explorer double-click expand, horizontal list scrolling, and simple/smart/off new-file naming (VS Code profile uses simple)',
     surface: 'Settings → Layout / Workspace',
   },

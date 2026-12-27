@@ -3776,3 +3776,18 @@ Older entries: `docs/maintenance-log-archive.md`.
   `kicad.schematicWiring.*` auto-MCP (348 kicad tools), Wiring
   sidebar section, unit tests 10/10, kicad-smoke all ok.
   19 parity boxes flipped (330 checked / 201 open).
+- 2026-12-27: VS Code slice 9 long tail 6 workbench behaviour
+  settings (contract `docs/plans/vscode-workbench-behaviour.md`):
+  `workbench.activityBarCompact` 0.75x activity-bar geometry
+  (vertical + horizontal), `workbench.listKeyboardNavigation`
+  Explorer type-ahead simple/highlight/filter (diacritics-folded,
+  800 ms buffer, Escape clears), `workbench.secondarySideBarDefaultVisibility`
+  (restored layout wins on load; changing it shows/hides via the
+  edge-area toggle), `workbench.viewAlwaysShowHeaderActions`
+  (html data attr + CSS over [data-view-header-actions] clusters),
+  `chat.commandCenterEnabled` sparkle switch,
+  `window.customTitleBarVisibility` auto/never/windowed (fullscreen
+  tracked, edit mode still shows). All theme-managed, stock defaults
+  reproduce Dockflow, pure resolvers in `src/lib/workbench-options/`,
+  shell-layout settingsKeys declared. Parity 164 -> 170 checked /
+  481 open; unit tests 6/6 new. Client-only.
