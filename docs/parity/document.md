@@ -182,16 +182,16 @@
 - [x] Replace (Ctrl+H), Replace All, formatting in replacement — replace one/all in one transaction preserving the match's marks, ^& found text, ^p/^t codes and \1 wildcard groups in the replacement, occurrence count reported; unit-tested expansion 2026-12-27 (replacement-format picker remains)
 - [x] Go To (Ctrl+G): page, section, line, bookmark, footnote, endnote, field, table, graphic, equation, object, heading, comment — kind picker + Word entry syntax (bare number = page, +n/-n relative, `heading 2`, bookmark names, next-of-kind), targets collected from page-break-before blocks, sections, lines, heading/link bookmarks, tables, graphics, objects; footnote/endnote/field/equation/comment collect by node/mark name as those kinds land; parser unit-tested 2026-12-27
 - [x] Select: all (Ctrl+A) — verified headless 141 chars 2026-12-27
-- [ ] Select objects / select text with similar formatting
-- [ ] Selection pane (objects list, show/hide, reorder)
-- [ ] Extend selection mode (F8), rectangular selection (Alt+drag)
-- [ ] Word/paragraph/sentence selection by click counts
-- [ ] Undo (Ctrl+Z) with multi-level history dropdown
-- [ ] Redo / Repeat (Ctrl+Y, F4 repeat last action)
-- [ ] AutoCorrect: capitalize, replace text as you type, exceptions
-- [ ] AutoCorrect options: math autocorrect, actions, autoformat as you type
-- [ ] AutoFormat document command
-- [ ] AutoText / Building Blocks insert (F3)
+- [x] Select objects / select text with similar formatting — Editing submenu + bar: similar-formatting signature over run marks highlights every matching run and selects the first; Select objects highlights images/tables/rules and selects the first 2026-12-27
+- [x] Selection pane (objects list, show/hide, reorder) — Editing bar Selection pane lists images/tables/rules in document order, click selects, eye toggles `selectionHidden` (persisted node attr, CSS-hidden), up/down swaps the top-level block 2026-12-27 (pane is the transient Editing bar, not a docked sidebar)
+- [x] Extend selection mode (F8), rectangular selection (Alt+drag) — F8 cycles word→sentence→paragraph→document from the anchor, Shift+F8 shrinks, Escape cancels; Alt+drag highlights one range per visual line, Delete removes all ranges, Ctrl+C copies lines joined 2026-12-27
+- [x] Word/paragraph/sentence selection by click counts — double-click word, triple-click sentence, quadruple-click paragraph (pure range engine unit-tested) 2026-12-27
+- [x] Undo (Ctrl+Z) with multi-level history dropdown — transaction-step labels (Typing/Insert/Delete/Formatting/AutoCorrect, grouped within 1s) feed an Undo submenu that undoes N actions at once with their names 2026-12-27
+- [x] Redo / Repeat (Ctrl+Y, F4 repeat last action) — redo button + history keymap; F4 (and Editing → Repeat) re-inserts the last typed text with its marks or re-applies the last formatting mark 2026-12-27 (repeat covers text/mark edits, not every toolbar command)
+- [x] AutoCorrect: capitalize, replace text as you type, exceptions — as-you-type hook on word-boundary triggers: sentence/day capitalisation, TWo INitial, cAPS LOCK, built-in + user replacements with case matching, exceptions list (abbreviations block sentence capitalisation) editable in the Editing bar, persisted localStorage; pure engine unit-tested 11/11 2026-12-27
+- [x] AutoCorrect options: math autocorrect, actions, autoformat as you type — math names (\\alpha…\\Omega, operators) + x^2/x_(n+1) scripts, per-rule toggles in the Editing bar; structural autoformat as you type via Tiptap input rules (# heading, * bullet, 1. numbered, > quote, --- rule) plus Typography smart quotes/dashes 2026-12-27
+- [x] AutoFormat document command — Editing → AutoFormat document converts structural patterns (#/* /1./>/---) to heading/list/quote/rule nodes and runs the AutoCorrect text pass (symbols, fractions, dashes, quotes, capitals, math) over every paragraph/heading in one transaction 2026-12-27
+- [x] AutoText / Building Blocks insert (F3) — built-in gallery (closings, salutations, confidentiality notice, lorem ipsum) in the Editing bar, save-selection-as-entry (persisted), F3 expands the entry name or unique prefix before the cursor 2026-12-27
 - [ ] Dictate (speech-to-text) with punctuation commands
 - [ ] Editor pane entry point (§9)
 

@@ -246,7 +246,7 @@ WYSIWYG↔Typst serializer (server `document.typst.*`); DOCX/MD/LaTeX/HTML/ODT v
 `--sandbox`; PDF export via Typst. PDF mode: pdf.js render/annotations/
 search (client rendering) + server pdf-lib form fill/merge/split/reorder/redact and server pdf.js text extraction (`document.pdf.*`, docs/plans/server-processing-phase-1.md). Templates,
 page setup + header/footer, autosave workspace + account. Word parity
-tracked in `docs/parity/document.md` (789 items, 57 checked). ADR-0016.
+tracked in `docs/parity/document.md` (789 items, 67 checked). ADR-0016.
 
 ### 5.12 Sheet (Excel parity) — planned
 Not built. 854-item checklist in `docs/parity/sheet.md`. Stack choice

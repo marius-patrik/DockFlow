@@ -1612,3 +1612,16 @@ Older entries: `docs/maintenance-log-archive.md`.
   footnote/endnote/field/equation/comment collect by name as those
   node kinds land), Ctrl+F/H/G. EN/CS/SK strings. Unit tests 11/11
   + i18n parity; parity 53→57 checked / 732 remain.
+- 2026-12-27 document editing slice (§2 Editing remainder): pure
+  `src/lib/document/autocorrect.ts` engine (capitalisation rules,
+  replacements + exceptions, math autocorrect + scripts, AutoText
+  expansion, word/sentence/paragraph ranges, formatting signature,
+  autoformat block patterns; unit tests 11/11) wired into
+  WysiwygEditor — AutoCorrect as you type, F8 extend selection,
+  Alt+drag rectangular selection (delete/copy), click-count
+  selection, multi-level undo dropdown with step labels, F4 repeat,
+  AutoFormat document command, and a transient Editing bar
+  (AutoCorrect toggles/exceptions/replacements, AutoText gallery +
+  save selection, Selection pane with show/hide/reorder). EN/CS/SK
+  strings; parity 57→67 checked / 722 remain (Dictate + Editor pane
+  entry remain in §2 Editing).
