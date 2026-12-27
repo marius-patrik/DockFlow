@@ -677,7 +677,58 @@ roles excluded from profiles, sketch points, stroke-font text
 straight/on-path/exploded, project + mesh-section intersect,
 DXF/SVG curve import into the active sketch), hole/thread depth, fillet/chamfer dress-up depth (variable/chord/face/full-round/setback, chamfer modes, tangent chains) and patterns/mirror depth (face/arbitrary mirror, rectangular extent, path pattern, target/compute types, nested) — 528/718 parity boxes, analytic verification in `scripts/cad-smoke.ts`.
 
-### 5.16 3D Model (Blender parity) — slices 1–28 live, 29–31 built
+### 5.16 3D Model (Blender parity) — slices 1–28 live, 29–34 built
+Slice 34 (§16 video sequencer core, stacked on 33):
+timeline/fps/preview-range/markers/snap settings, all strip types
+(movie/image/sequence/sound/scene/mask/meta/adjustment/text/
+colour/effect) with blend/alpha/fades/crop/transform/proxy/cache/
+colour-space, retiming keys/freeze/speed/reverse, transitions +
+effect strips, strip modifiers evaluated, sound volume/pan
+keyframes + pitch + audio mix, text/scene/mask/meta strips,
+scopes (histogram/waveform/vectorscope/luma), channel-overlap
+conflicts, magnetic snapping, multicam select, copy/paste,
+render/mixdown plan tied to §15, Video Sequencer sidebar section;
+`blender.sequencer/sequencerEvaluate/sequencerOperator` auto-MCP.
+Slice 36 (§18 scripting & add-ons, stacked on 35):
+text data-blocks + highlight/find-replace/templates, sandboxed
+Python-subset interpreter server-side (import allowlist bpy/math,
+step/output/time limits) against a bpy facade
+(data/context/ops/types/props/utils/path/app), script operators/
+panels/menus/property groups/gizmo groups registered and callable
+via bpy.ops, app handlers + timers + keymaps, console with
+persistent namespace + autocomplete, add-on manager (27 bundled,
+manifest install/update/enable/remove/search) + extension manifest
+validation/repositories, Node Wrangler core, driver custom
+functions, auto-run trust gate, headless jobs, Scripting sidebar
+section (EN/CS/SK); `blender.scripting/scriptingEvaluate/
+scriptingOperator` auto-MCP.
+Slice 35 (§17 motion tracking & masking, stacked on 34):
+clip/tracks/markers model, SAD+NCC pattern matching + search,
+motion-model fits (translation/similarity/affine/perspective),
+Brown distortion distort/undistort, camera-solve readout +
+scene setup, 2D stabilization transform, spline masks with
+feather/parent-track/layers/blends + raster coverage, JSON/USD
+export + JSON import, Motion Tracking sidebar section;
+`blender.tracking/trackingEvaluate/trackingOperator` auto-MCP.
+Slice 33 (§15 rendering & compositor core, stacked on 32):
+Eevee/Cycles/Workbench settings, output/colour-management/film/
+performance/freestyle/light-linking/stereoscopy/camera settings,
+view layers + full pass catalogue + AOVs, render plan (tiles/
+frames/#### outputs/sample+memory estimates/warnings), AgX/Filmic/
+PBR-Neutral/Raw/False-Colour transforms, compositor catalogue
+(70+ nodes) with topological RGBA-buffer evaluation (colour/filter/
+vector/converter/output subset live, rest catalogue + warnings),
+job queue state machine, render slots + metadata stamp, freestyle
+SVG, Rendering & Compositor sidebar section;
+`blender.renderSettings/renderPlan/renderOperator` auto-MCP.
+Slice 32 (§14 grease pencil core): blank/stroke/monkey/line-art
+presets, 10 brushes + draw capture (stabilizer/jitter/pressure),
+eraser point/stroke/soft, sculpt/vertex/weight paint strokes,
+layers/materials, keyframes + interpolation + onion skinning,
+24 modifiers + 8 shader effects evaluated, convert curve/mesh,
+SVG import/export, Grease Pencil sidebar section with draw pad;
+`blender.greasePencils/greasePencilEvaluate/greasePencilOperator`
+auto-MCP.
 Slice 31 (§13 animation core, stacked on 30): actions/F-curves
 (constant/linear/Bézier + easings, modifiers, extrapolation),
 keying sets + auto-key, NLA tracks/strips blending, drivers

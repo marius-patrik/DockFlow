@@ -5460,3 +5460,81 @@ Older entries: `docs/maintenance-log-archive.md`.
 - 2026-12-27: Video parity slice 36 playback/timeline depth (§5/§6): stop keep/clear, seeded shuffle + loop next-item, master volume, OSD style/message plan, renderer status, live-DVR window, timeshift buffer plan, timeline bookmarks, seek-strategy decision; `src/lib/video-playback-depth.ts`, `video.playback*` auto-MCP (12 procedures), Playback & timeline sidebar section, EN/CS/SK; parity 328/146 → 336/138 (8 boxes); unit 10/10 new + i18n-parity, smoke checks added.
 
 - 2026-12-28: Video parity slice 37 containers & formats (§2): 23-family catalogue, ffprobe-sniffing-wins classification (matroska/webm + ISO-BMFF/3GP disambiguation), playback plan with moov-at-end faststart + broken-AVI index repairs, animated-image loop plan, numbered image-sequence planner, SWF/Smooth-Streaming/torrent status in-app; `src/lib/video-containers.ts`, `video.containersCatalogue/container*` auto-MCP (5 procedures), Containers sidebar section, EN/CS/SK; parity 336/138 → 354/120 (18 boxes; image-sequence session wiring + archive streaming partial); unit 9/9 new + i18n-parity, video-smoke all ok.
+- 2026-12-27: 3D parity slice 32 grease pencil core
+  (`docs/plans/blender-grease-pencil.md`): pure engine
+  `grease-pencil.ts` (blank/stroke/monkey/line-art presets,
+  10-brush catalogue + capture with stabilizer/seeded jitter/
+  pressure curves, fill, eraser point/stroke/soft, sculpt
+  smooth/thickness/strength/grab/push/twist/pinch/randomize/
+  clone, vertex + weight paint, layers blend/mask/parent/lock,
+  materials stroke/fill styles, keyframes hold/blank/duplicate/
+  interpolation, onion-skin ghosts, all 24 modifiers + 8 shader
+  effects evaluated, convert curve/mesh, SVG import/export),
+  `blender.greasePencils/greasePencilEvaluate/
+  greasePencilOperator` auto-MCP, Grease Pencil sidebar section
+  with draw pad. Unit tests 9/9; blender-smoke grease-pencil +
+  MCP checks added. Compound parity boxes stay unchecked
+  (715 open), §14 annotated.
+- 2026-12-27: 3D parity slice 33 rendering & compositor core
+  (`docs/plans/blender-rendering.md`): pure engine `rendering.ts`
+  (Eevee/Cycles/Workbench + output/colour/film/performance/
+  freestyle/light-linking/stereo/camera/volumetrics/hair/SSS/
+  caustics/sound settings with junk-tolerant normalisation, view
+  layers + 25-pass catalogue + AOVs, render plan tiles/frames/
+  #### outputs/adaptive-sample + memory estimates/warnings,
+  AgX/Filmic/Standard/PBR-Neutral/Raw/False-Colour transforms,
+  70+ compositor node catalogue with topological RGBA-buffer
+  evaluation — colour/filter/vector/converter/output subset live,
+  catalogue-only types warn and pass through — job queue
+  queue/advance/cancel/resume, render slots + metadata stamp,
+  freestyle SVG), `blender.renderSettings/renderPlan/
+  renderOperator` auto-MCP, Rendering & Compositor sidebar
+  section. Unit tests 6/6; blender-smoke render + MCP checks
+  green. Compound parity boxes stay unchecked (715 open),
+  §15 annotated. No rasteriser/path-tracer backend yet —
+  settings/plan/compositor/jobs are real, image production
+  remains with viewport/baking.
+- 2026-12-27: 3D parity slice 34 video sequencer core
+  (`docs/plans/blender-sequencer.md`): pure engine `sequencer.ts`
+  + `sequencer-operators.ts` (timeline/fps/preview-range/markers/
+  magnetic snap, all strip types with blend/alpha/fades/crop/
+  transform/proxy/cache/colour-space/deinterlace/premultiply,
+  source-frame mapping speed/reverse/freeze/retiming-keys,
+  transitions + effect strips, strip modifiers evaluated, sound
+  volume/pan keyframes + pitch + audio mix, text/scene/mask/meta
+  strips, scopes histogram/waveform/vectorscope/luma, channel
+  overlap conflicts, multicam, copy/paste, render/mixdown plan
+  tied to §15), `blender.sequencer/sequencerEvaluate/
+  sequencerOperator` auto-MCP, Video Sequencer sidebar section.
+  Unit tests 6/6; blender-smoke sequencer + MCP checks green.
+  Compound parity boxes stay unchecked (715 open), §16 annotated.
+  No decoded media playback yet — timeline/blend/audio/scopes
+  model is real, frame production remains with §15 output.
+- 2026-12-27: 3D parity slice 35 motion tracking & masking core
+  (`docs/plans/blender-tracking.md`): pure engine `tracking.ts`
+  + `tracking-operators.ts` (clip/tracks/markers, SAD+NCC pattern
+  matching + search window, motion fits translation/similarity/
+  affine/perspective, Brown distortion distort/undistort, solve
+  readout + scene setup, stabilization transform, spline mask
+  rasterisation with feather/parent-track/layer blends, JSON/USD
+  export + JSON import), `blender.tracking/trackingEvaluate/
+  trackingOperator` auto-MCP, Motion Tracking sidebar section.
+  Unit tests 5/5; blender-smoke tracking + MCP checks green.
+  Compound parity boxes stay unchecked (715 open), §17 annotated.
+  No decoded footage/bundle adjustment yet — matching/solve/mask
+  maths are real over marker/patch data.
+- 2026-12-27: 3D parity slice 36 scripting & add-ons core
+  (`docs/plans/blender-scripting.md`): sandboxed Python-subset
+  interpreter `scripting-interpreter.ts` (import allowlist,
+  step/output/time caps) + engine `scripting.ts` /
+  `scripting-operators.ts` (bpy facade data/context/ops/types/
+  props/utils/path/app, class/handler/timer/keymap registry,
+  console namespace + autocomplete, templates, add-on manager +
+  extension manifest validation, Node Wrangler core, driver
+  functions, auto-run trust gate, headless jobs),
+  `blender.scripting/scriptingEvaluate/scriptingOperator`
+  auto-MCP, Scripting sidebar section EN/CS/SK.
+  Unit tests 11/11; blender-smoke scripting + MCP checks.
+  Compound parity boxes stay unchecked (715 open), §18 annotated.
+  No CPython/remote add-on download yet — interpreter and
+  management model are real over scene data.
