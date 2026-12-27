@@ -6,6 +6,7 @@ import { Plus } from '@/components/AnimatedIcon';
 import { AppFooter } from '@/components/AppFooter';
 import { AppSidebar } from '@/components/AppSidebar';
 import { ClipboardSync } from '@/components/ClipboardSync';
+import { McpUiCommandHost } from '@/components/McpUiCommandHost';
 import { ContextProducers } from '@/components/ContextProducers';
 import { GlobalContextMenu } from '@/components/GlobalContextMenu';
 import { GroupHeaderActions, GroupHeaderLeftActions } from '@/components/GroupHeaderActions';
@@ -775,6 +776,7 @@ function DockflowShell() {
       </SidebarProvider>
       <FloatingOmnibar />
       <ClipboardSync />
+      <McpUiCommandHost />
       <ContextProducers />
       <Suspense fallback={null}>
         <KeychainBridgeHost />

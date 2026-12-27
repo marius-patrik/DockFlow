@@ -18,6 +18,7 @@ import { gitRouter } from './git';
 import { githubProcedures } from './github';
 import { githubAuthRouter } from './github-auth';
 import { keychainRouter } from './keychain';
+import { mcpRouter } from './mcp/router';
 import { pdfRouter } from './pdf';
 import { percyRouter } from './percy';
 import { protectedProcedure, providerAccessToken, providerFetch, requireDb, t } from './procedure';
@@ -49,6 +50,7 @@ export const appRouter = t.router({
   githubAuth: githubAuthRouter,
   chat: chatRouter,
   context: contextRouter,
+  mcp: mcpRouter,
   clipboard: clipboardRouter,
   acp: acpRouter,
   percy: percyRouter,

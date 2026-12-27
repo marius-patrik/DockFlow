@@ -1,7 +1,7 @@
 import type { McpToolClass } from './types';
 
 const DESTRUCTIVE =
-  /(^|[._])(delete|remove|drop|truncate|purge|clear|revoke|disconnect|destroy|wipe|reset|forget|unlink|kill|terminate)/i;
+  /(delete|remove|drop|truncate|purge|clear|revoke|disconnect|destroy|wipe|reset|forget|unlink|kill|terminate|mergepull|closeissue|closepull)/i;
 const SECRET_PREFIXES = ['keychain.', 'githubAuth.'];
 
 /**

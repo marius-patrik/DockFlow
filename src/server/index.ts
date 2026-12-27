@@ -3,10 +3,14 @@ import watcher from '@parcel/watcher';
 import { fetchRequestHandler } from '@trpc/server/adapters/fetch';
 import { checkDatabase } from '../db';
 import { acpEventsResponse } from './acp';
+import { activeRepoRoot } from './active-repo';
 import { auth } from './auth';
 import { type BrowserSocketData, browserWebSocketHandlers, handleBrowserRequest } from './browser';
+import { capRequestBody } from './cap-request-body';
 import { handleChatRequest } from './chat';
+import { handleMcpRequest } from './mcp/http';
 import { handlePdfRequest } from './pdf';
+import { buildTerminalEnv } from './terminal-env';
 import { appRouter } from './trpc';
 
 const port = Number(process.env.API_PORT ?? 3001);
@@ -17,6 +21,8 @@ type SocketData =
   | {
       kind: 'terminal' | 'watch';
       shell?: string;
+      /** Active-repo root for new terminal sessions (repo selector). */
+      cwd?: string;
       terminal?: InstanceType<typeof Bun.Terminal>;
       proc?: ReturnType<typeof Bun.spawn>;
     }
@@ -24,6 +30,7 @@ type SocketData =
 
 type Socket = Bun.ServerWebSocket<SocketData>;
 
+const SETSID = process.platform === 'linux' ? Bun.which('setsid') : null;
 const watchSockets = new Set<Socket>();
 const pendingPaths = new Set<string>();
 let broadcastTimer: ReturnType<typeof setTimeout> | undefined;
@@ -61,6 +68,9 @@ function ensureWatcher(): void {
         if (!rel || rel.startsWith('../')) continue;
         const segments = rel.split('/');
         if (segments.some((segment) => WATCH_IGNORED.has(segment))) continue;
+        // Root data/ is app-internal runtime state (GitHub tokens, profile
+        // mirrors, SQLite files) — never broadcast its paths.
+        if (segments[0] === 'data') continue;
         const base = segments[segments.length - 1] ?? '';
         if ((base === '.env' || base.startsWith('.env.')) && base !== '.env.example') continue;
         pendingPaths.add(rel);
@@ -72,6 +82,7 @@ function ensureWatcher(): void {
         path.join(ROOT, 'node_modules'),
         path.join(ROOT, '.git'),
         path.join(ROOT, '.postgres-data'),
+        path.join(ROOT, 'data'),
         path.join(ROOT, 'dist'),
         path.join(ROOT, '.venv-litellm'),
       ],
@@ -91,7 +102,8 @@ const server = Bun.serve<SocketData>({
     const url = new URL(request.url);
 
     if (url.pathname.startsWith('/api/auth')) {
-      return auth.handler(request);
+      const capped = await capRequestBody(request, 2 * 1024 * 1024);
+      return capped instanceof Response ? capped : auth.handler(capped);
     }
 
     if (url.pathname === '/api/terminal' || url.pathname === '/api/watch') {
@@ -102,7 +114,8 @@ const server = Bun.serve<SocketData>({
       const kind = url.pathname === '/api/watch' ? 'watch' : 'terminal';
       // Optional shell from the terminal.shell setting; allowlisted below.
       const shell = url.searchParams.get('shell') ?? undefined;
-      const upgraded = bunServer.upgrade(request, { data: { kind, shell } });
+      const cwd = kind === 'terminal' ? await activeRepoRoot(session.user.id) : undefined;
+      const upgraded = bunServer.upgrade(request, { data: { kind, shell, cwd } });
       return upgraded ? undefined : new Response('WebSocket upgrade failed', { status: 400 });
     }
 
@@ -112,7 +125,8 @@ const server = Bun.serve<SocketData>({
       if (!session) {
         return Response.json({ error: 'unauthorized' }, { status: 401 });
       }
-      return handleChatRequest(request, session.user.id);
+      const capped = await capRequestBody(request, 32 * 1024 * 1024);
+      return capped instanceof Response ? capped : handleChatRequest(capped, session.user.id);
     }
 
     // ACP agent events (SSE), session required; 404 for unknown sessions
@@ -129,7 +143,10 @@ const server = Bun.serve<SocketData>({
 
     if (url.pathname.startsWith('/api/browser/')) {
       const session = await auth.api.getSession({ headers: request.headers });
-      return handleBrowserRequest(request, {
+      // 64 MB upstream body, base64-encoded, plus JSON envelope.
+      const capped = await capRequestBody(request, 96 * 1024 * 1024);
+      if (capped instanceof Response) return capped;
+      return handleBrowserRequest(capped, {
         session,
         upgrade: (data) => bunServer.upgrade(request, { data }),
       });
@@ -147,10 +164,20 @@ const server = Bun.serve<SocketData>({
       );
     }
 
+    // MCP server: entire app API as tools/resources/prompts
+    // (docs/plans/mcp-app-api.md). Session cookie or bearer token.
+    if (url.pathname === '/api/mcp') {
+      const capped = await capRequestBody(request, 64 * 1024 * 1024);
+      return capped instanceof Response ? capped : handleMcpRequest(capped);
+    }
+
     if (url.pathname.startsWith('/api/trpc')) {
+      // Largest legitimate payload: 48 MB base64 document/pdf upload.
+      const capped = await capRequestBody(request, 64 * 1024 * 1024);
+      if (capped instanceof Response) return capped;
       return fetchRequestHandler({
         endpoint: '/api/trpc',
-        req: request,
+        req: capped,
         router: appRouter,
         createContext: async ({ req }) => ({
           session: await auth.api.getSession({ headers: req.headers }),
@@ -172,12 +199,42 @@ const server = Bun.serve<SocketData>({
         ensureWatcher();
         return;
       }
+      // Output coalescing, latency-first: a lone chunk (keystroke echo)
+      // is sent immediately; chunks arriving within 4ms of the last send
+      // (burst output) are batched into one frame, flushed at 64KB max.
+      let pending: Uint8Array[] = [];
+      let pendingBytes = 0;
+      let lastSendAt = 0;
+      let flushTimer: ReturnType<typeof setTimeout> | undefined;
+      const flushOutput = () => {
+        flushTimer = undefined;
+        if (pendingBytes === 0) return;
+        const merged = new Uint8Array(pendingBytes);
+        let offset = 0;
+        for (const chunk of pending) {
+          merged.set(chunk, offset);
+          offset += chunk.length;
+        }
+        pending = [];
+        pendingBytes = 0;
+        lastSendAt = performance.now();
+        ws.send(merged);
+      };
       const terminal = new Bun.Terminal({
         cols: 100,
         rows: 30,
         name: 'xterm-256color',
         data(_term, data) {
-          ws.send(data);
+          const now = performance.now();
+          if (pendingBytes === 0 && now - lastSendAt >= 4) {
+            lastSendAt = now;
+            ws.send(data);
+            return;
+          }
+          pending.push(data);
+          pendingBytes += data.length;
+          if (pendingBytes >= 65536) flushOutput();
+          else if (!flushTimer) flushTimer = setTimeout(flushOutput, 4);
         },
       });
       const requested = ws.data.shell;
@@ -185,9 +242,15 @@ const server = Bun.serve<SocketData>({
         requested && /^\/(bin|usr\/bin)\/[a-z0-9_-]+$/.test(requested)
           ? requested
           : (process.env.SHELL ?? 'bash');
-      const proc = Bun.spawn([shell, '-i'], {
-        cwd: process.cwd(),
-        env: { ...process.env, TERM: 'xterm-256color' },
+      // Bun.Terminal allocates the PTY but does not make the child a
+      // session leader with that PTY as controlling terminal, so bash
+      // prints "cannot set terminal process group / no job control"
+      // and Ctrl+Z/fg/bg break. setsid -c (util-linux) does both;
+      // plain spawn elsewhere (macOS setsid has no -c).
+      const command = SETSID ? [SETSID, '-c', shell, '-i'] : [shell, '-i'];
+      const proc = Bun.spawn(command, {
+        cwd: ws.data.cwd ?? process.cwd(),
+        env: buildTerminalEnv(), // allowlist — never server secrets
         terminal,
       });
       ws.data.terminal = terminal;
@@ -201,7 +264,14 @@ const server = Bun.serve<SocketData>({
       if (ws.data.kind === 'watch') return;
       const terminal = ws.data.terminal;
       if (!terminal) return;
-      const text = typeof message === 'string' ? message : new TextDecoder().decode(message);
+      // Binary frames are raw PTY input (keystrokes): write immediately,
+      // no decode/JSON parse on the latency-critical path. Text frames
+      // carry JSON control messages (resize; legacy input).
+      if (typeof message !== 'string') {
+        terminal.write(message);
+        return;
+      }
+      const text = message;
       try {
         const parsed = JSON.parse(text) as
           | { type: 'input'; data: string }
