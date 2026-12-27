@@ -1038,3 +1038,11 @@ Older entries: `docs/maintenance-log-archive.md`.
   (all/before/range) auto-MCP, stats dashboard component with period
   picker + private listening mode (recordPlay gated, localStorage).
   Verified `scripts/music-stats-smoke.ts`. Parity 63/488.
+- 2026-12-27: Image parity slice 6 (type + shapes): type/shape/frame
+  layers with parameters stored on the layer + server-rendered PNG cache
+  (`src/server/image-type-shape.ts`, SVG rasterised by sharp, text measured
+  with the shared HarfBuzz engine), saved work paths (stroke/fill,
+  path↔selection), fonts/glyphs procedures, panel Type & Shapes section
+  (`src/components/image/TypeShapeSection.tsx`). All `image.*` auto-MCP;
+  verified `scripts/image-smoke.ts`. Compound parity boxes stay unchecked
+  (602 open) until every clause verifies.
