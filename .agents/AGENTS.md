@@ -753,3 +753,8 @@ medians (`scripts/latency-check.ts`, 4x regression gate).
   matching) and runs `scripts/latency-check.ts` headless medians
   (palette keystroke/tab switch/panel open vs 50/50/100 ms, fail past
   4x). AGENTS/PRD numbers point at the budget file.
+- 2026-12-27: prefetch policy (IMPROVEMENTS P0 #4):
+  `general.prefetchStrategy` pinned (default) / recents / all / off;
+  pure selection in `src/lib/prefetch-policy.ts` (unit-tested, heavy
+  editor chunks deferred last + extra idle rounds unless 'all');
+  hover/focus on pinned apps calls `prefetchPanel` immediately.

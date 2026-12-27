@@ -14,11 +14,11 @@
               "value": "en"
             },
             {
-              "label": "Čeština",
+              "label": "\u010ce\u0161tina",
               "value": "cs"
             },
             {
-              "label": "Slovenčina",
+              "label": "Sloven\u010dina",
               "value": "sk"
             }
           ],
@@ -100,8 +100,33 @@
           "type": "select"
         },
         {
+          "default": "pinned",
+          "description": "Which panel chunks warm up on idle so first opens are instant. Pinned warms pinned apps, Recents warms panels in your saved layout, All warms every panel, Off warms none. Hovering a pinned app always warms it.",
+          "key": "general.prefetchStrategy",
+          "label": "Panel prefetch",
+          "options": [
+            {
+              "label": "Pinned apps",
+              "value": "pinned"
+            },
+            {
+              "label": "Recent panels",
+              "value": "recents"
+            },
+            {
+              "label": "All panels",
+              "value": "all"
+            },
+            {
+              "label": "Off",
+              "value": "off"
+            }
+          ],
+          "type": "select"
+        },
+        {
           "default": "statusbar",
-          "description": "Where the command palette button lives. Applies immediately. Seeds the shell layout; once you edit the shell layout (View → Edit shell layout) the layout wins.",
+          "description": "Where the command palette button lives. Applies immediately. Seeds the shell layout; once you edit the shell layout (View \u2192 Edit shell layout) the layout wins.",
           "key": "general.omnibarLocation",
           "label": "Omnibar location",
           "options": [
@@ -159,7 +184,7 @@
         },
         {
           "default": "bottom",
-          "description": "Where the secondary panel area opens. Applies immediately, moving its tabs. Toggle it with the secondary panel button or its keybinding.",
+          "description": "Where the secondary panel area opens. Applies immediately, moving its tabs. If the secondary sidebar is on the same side, the sidebar flips to the opposite side (only one tab area fits per side). Toggle it with the secondary panel button or its keybinding.",
           "key": "general.secondaryPanelLocation",
           "label": "Secondary panel location",
           "options": [
@@ -184,7 +209,7 @@
         },
         {
           "default": "statusbar",
-          "description": "Where the secondary panel toggle button lives. Applies immediately. Seeds the shell layout; once you edit the shell layout (View → Edit shell layout) the layout wins and the button can be placed in any region.",
+          "description": "Where the secondary panel toggle button lives. Applies immediately. Seeds the shell layout; once you edit the shell layout (View \u2192 Edit shell layout) the layout wins and the button can be placed in any region.",
           "key": "general.secondaryPanelToggleLocation",
           "label": "Secondary panel toggle location",
           "options": [
@@ -206,6 +231,162 @@
             }
           ],
           "type": "select"
+        },
+        {
+          "default": "left",
+          "description": "Which side the secondary sidebar tab area opens on, independent of the main sidebar. Applies immediately, moving its tabs. If the secondary panel is on the same side, the panel flips to the opposite side (only one tab area fits per side). Toggle it with the secondary sidebar button or its keybinding.",
+          "key": "general.secondarySidebarSide",
+          "label": "Secondary sidebar side",
+          "options": [
+            {
+              "label": "Left",
+              "value": "left"
+            },
+            {
+              "label": "Right",
+              "value": "right"
+            }
+          ],
+          "type": "select"
+        },
+        {
+          "default": 280,
+          "description": "Default width of the secondary sidebar in pixels. Applies immediately when it is open; drag its edge to resize freely afterwards.",
+          "key": "general.secondarySidebarWidth",
+          "label": "Secondary sidebar width",
+          "max": 640,
+          "min": 160,
+          "step": 4,
+          "type": "number"
+        },
+        {
+          "default": "statusbar",
+          "description": "Where the secondary sidebar toggle button lives. Applies immediately. Seeds the shell layout; once you edit the shell layout (View \u2192 Edit shell layout) the layout wins and the button can be placed in any region.",
+          "key": "general.secondarySidebarToggleLocation",
+          "label": "Secondary sidebar toggle location",
+          "options": [
+            {
+              "label": "Status bar",
+              "value": "statusbar"
+            },
+            {
+              "label": "Titlebar",
+              "value": "header"
+            },
+            {
+              "label": "Sidebar",
+              "value": "sidebar"
+            },
+            {
+              "label": "Hidden",
+              "value": "hidden"
+            }
+          ],
+          "type": "select"
+        },
+        {
+          "key": "general.toolbarLabels",
+          "label": "Global toolbar labels",
+          "description": "The global toolbar in the titlebar shows the focused target's actions, then the active tab's tools. Icons only, or icons with text labels. Move or remove the toolbar itself in shell layout edit mode.",
+          "type": "select",
+          "default": "icons",
+          "options": [
+            {
+              "label": "Icons only",
+              "value": "icons"
+            },
+            {
+              "label": "Icons and labels",
+              "value": "icons-labels"
+            }
+          ]
+        },
+        {
+          "key": "general.pinnedPlacement",
+          "label": "Pinned apps placement",
+          "description": "Where pinned apps live: in the sidebar, a VS Code-style activity bar, a macOS-style floating dock, or a Windows taskbar-style edge dock. Layout themes set this (VS Code activity bar, macOS floating dock, Windows edge dock, Dockflow sidebar); your choice overrides. Applies immediately.",
+          "type": "select",
+          "default": "sidebar",
+          "options": [
+            {
+              "label": "Sidebar",
+              "value": "sidebar"
+            },
+            {
+              "label": "Activity bar",
+              "value": "activity-bar"
+            },
+            {
+              "label": "Floating dock",
+              "value": "dock-floating"
+            },
+            {
+              "label": "Edge dock (taskbar)",
+              "value": "dock-edge"
+            }
+          ]
+        },
+        {
+          "key": "general.pinnedActivityBarSide",
+          "label": "Activity bar side",
+          "description": "Which edge the activity bar sits on, independent of the main sidebar position.",
+          "type": "select",
+          "default": "left",
+          "options": [
+            {
+              "label": "Left",
+              "value": "left"
+            },
+            {
+              "label": "Right",
+              "value": "right"
+            }
+          ]
+        },
+        {
+          "key": "general.pinnedDockPosition",
+          "label": "Dock position",
+          "description": "Which edge the floating dock / edge dock sits on.",
+          "type": "select",
+          "default": "bottom",
+          "options": [
+            {
+              "label": "Bottom",
+              "value": "bottom"
+            },
+            {
+              "label": "Left",
+              "value": "left"
+            },
+            {
+              "label": "Right",
+              "value": "right"
+            }
+          ]
+        },
+        {
+          "key": "general.pinnedDockSize",
+          "label": "Dock icon size",
+          "description": "Pinned app button size in the dock, in pixels.",
+          "type": "number",
+          "default": 44,
+          "min": 28,
+          "max": 64,
+          "step": 2
+        },
+        {
+          "key": "general.pinnedDockMagnification",
+          "label": "Dock magnification",
+          "description": "Floating dock icons grow as the pointer approaches, macOS-style.",
+          "type": "boolean",
+          "default": true
+        },
+        {
+          "key": "general.pinnedDockLabels",
+          "label": "Edge dock labels",
+          "description": "Show app names next to icons in the bottom edge dock, taskbar-style.",
+          "type": "boolean",
+          "default": false
         },
         {
           "key": "general.confirmCloseDirty",
@@ -408,7 +589,7 @@
         },
         {
           "default": "pill",
-          "description": "Shape of panel tabs only — how the active tab is marked is the highlight style below. Applies immediately.",
+          "description": "Shape of panel tabs only \u2014 how the active tab is marked is the highlight style below. Applies immediately.",
           "key": "appearance.tabStyle",
           "label": "Tab style",
           "options": [
@@ -491,6 +672,31 @@
           "key": "appearance.animateIcons",
           "label": "Animate icons",
           "type": "boolean"
+        },
+        {
+          "default": "system",
+          "description": "Interface animation: follow your system reduced-motion setting, always full, reduced, or off. Applies immediately.",
+          "key": "appearance.motion",
+          "label": "Motion",
+          "options": [
+            {
+              "label": "System",
+              "value": "system"
+            },
+            {
+              "label": "Full",
+              "value": "full"
+            },
+            {
+              "label": "Reduced",
+              "value": "reduced"
+            },
+            {
+              "label": "Off",
+              "value": "off"
+            }
+          ],
+          "type": "select"
         },
         {
           "key": "appearance.sidebarPosition",
@@ -602,6 +808,135 @@
               "value": "straight"
             }
           ]
+        },
+        {
+          "key": "appearance.windowControls",
+          "label": "Window controls",
+          "description": "Decorative window controls in the titlebar (macOS traffic lights / Windows buttons / none). Place the Window controls element in shell layout edit mode.",
+          "type": "select",
+          "default": "none",
+          "options": [
+            {
+              "label": "None",
+              "value": "none"
+            },
+            {
+              "label": "macOS traffic lights",
+              "value": "macos"
+            },
+            {
+              "label": "Windows buttons",
+              "value": "windows"
+            }
+          ]
+        },
+        {
+          "key": "appearance.uiIconPack",
+          "label": "UI icon pack",
+          "description": "Icon pack for panel/UI icons. Animated = lucide-animated, Static = lucide-react.",
+          "type": "select",
+          "default": "animated",
+          "options": [
+            {
+              "label": "Lucide animated",
+              "value": "animated"
+            },
+            {
+              "label": "Lucide static",
+              "value": "static"
+            }
+          ]
+        },
+        {
+          "key": "appearance.fileIconPack",
+          "label": "File icon pack",
+          "description": "Icon pack for file tree icons. Brand = Simple Icons logos, Generic = lucide file glyphs.",
+          "type": "select",
+          "default": "brand",
+          "options": [
+            {
+              "label": "Brand (Simple Icons)",
+              "value": "brand"
+            },
+            {
+              "label": "Generic (lucide)",
+              "value": "generic"
+            }
+          ]
+        },
+        {
+          "key": "appearance.uiIconColorMode",
+          "label": "UI icon colour",
+          "description": "Inherit text colour, monochrome, or tint all UI icons.",
+          "type": "select",
+          "default": "inherit",
+          "options": [
+            {
+              "label": "Inherit",
+              "value": "inherit"
+            },
+            {
+              "label": "Monochrome",
+              "value": "monochrome"
+            },
+            {
+              "label": "Tint",
+              "value": "tint"
+            }
+          ]
+        },
+        {
+          "key": "appearance.uiIconTint",
+          "label": "UI icon tint",
+          "type": "color",
+          "default": "#7c6cf0"
+        },
+        {
+          "key": "appearance.fileIconColorMode",
+          "label": "File icon colour",
+          "description": "Brand colours, monochrome, or tint all file icons.",
+          "type": "select",
+          "default": "brand",
+          "options": [
+            {
+              "label": "Brand colours",
+              "value": "brand"
+            },
+            {
+              "label": "Monochrome",
+              "value": "monochrome"
+            },
+            {
+              "label": "Tint",
+              "value": "tint"
+            }
+          ]
+        },
+        {
+          "key": "appearance.fileIconTint",
+          "label": "File icon tint",
+          "type": "color",
+          "default": "#7c6cf0"
+        },
+        {
+          "key": "appearance.iconSize",
+          "label": "Icon size (px)",
+          "description": "Base size for panel and file icons.",
+          "type": "slider",
+          "default": 16,
+          "min": 12,
+          "max": 24,
+          "step": 1
+        },
+        {
+          "key": "appearance.iconStrokeWidth",
+          "label": "Icon stroke width",
+          "description": "Stroke width for static lucide icons (animated icons are fixed at 2).",
+          "type": "slider",
+          "default": 2,
+          "min": 1,
+          "max": 3,
+          "step": 0.25
         }
       ],
       "id": "appearance",
@@ -647,7 +982,9 @@
           "type": "boolean"
         },
         {
-          "default": ["80"],
+          "default": [
+            "80"
+          ],
           "description": "Column guides to show in the editor.",
           "key": "editor.rulers",
           "label": "Rulers",
@@ -719,6 +1056,23 @@
           "type": "number"
         },
         {
+          "default": "webgl",
+          "description": "WebGL is hardware-accelerated; falls back to DOM automatically if the GPU context is lost or unavailable.",
+          "key": "terminal.renderer",
+          "label": "Renderer",
+          "options": [
+            {
+              "label": "WebGL (accelerated)",
+              "value": "webgl"
+            },
+            {
+              "label": "DOM",
+              "value": "dom"
+            }
+          ],
+          "type": "select"
+        },
+        {
           "default": "",
           "description": "Leave empty for the server default shell.",
           "key": "terminal.shell",
@@ -746,7 +1100,7 @@
           "description": "System prompt sent with every model chat request. Empty = none.",
           "key": "chat.systemPrompt",
           "label": "System prompt",
-          "placeholder": "You are a helpful assistant…",
+          "placeholder": "You are a helpful assistant\u2026",
           "type": "textarea"
         },
         {
@@ -758,14 +1112,6 @@
           "min": 0,
           "step": 0.1,
           "type": "slider"
-        },
-        {
-          "default": "",
-          "description": "LiteLLM gateway URL override, stored for reference. The server environment (LITELLM_BASE_URL) wins unless the backend is changed to honour this; editing it here does not reroute requests.",
-          "key": "chat.gatewayUrl",
-          "label": "Gateway URL override",
-          "placeholder": "http://127.0.0.1:4000/v1",
-          "type": "text"
         }
       ],
       "id": "chat",
@@ -930,6 +1276,20 @@
       ]
     },
     {
+      "id": "database",
+      "title": "Database",
+      "description": "Database client preferences.",
+      "fields": [
+        {
+          "key": "database.showInternalTables",
+          "label": "Show app-internal tables",
+          "type": "boolean",
+          "default": false,
+          "description": "Machine-owner account only: reveal Dockflow's own tables (auth, keychain, saved connections, per-user app data) in the built-in database. Off hides them and blocks access (raw SQL runs under a restricted role); saved external connections are unaffected."
+        }
+      ]
+    },
+    {
       "id": "document",
       "title": "Document",
       "description": "Document editor preferences (WYSIWYG, Typst, LaTeX, Markdown, PDF).",
@@ -956,6 +1316,16 @@
           "type": "boolean",
           "default": true,
           "description": "Save to the workspace file and your account as you type."
+        },
+        {
+          "key": "document.autosaveInterval",
+          "label": "Autosave interval (seconds)",
+          "type": "number",
+          "default": 2,
+          "min": 0,
+          "max": 3600,
+          "step": 1,
+          "description": "How long after your last edit Autosave waits before saving. 0 saves immediately. Applies while Autosave is on."
         },
         {
           "key": "pdf.defaultZoom",

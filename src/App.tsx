@@ -445,9 +445,22 @@ function DockflowShell() {
   // Clipboard history capture (copy/cut/paste anywhere in the app).
   useEffect(() => installClipboardCapture(), []);
 
-  // Warm panel chunks on idle so first panel opens are instant.
+  // Warm panel chunks on idle so first panel opens are instant;
+  // general.prefetchStrategy picks pinned (default) / recents / all / off.
+  const prefetchStrategy = useSetting<string>('general.prefetchStrategy');
   useEffect(() => {
-    prefetchPanelsOnIdle();
+    const state = useAppStore.getState();
+    const layoutText = state.layoutBlob ? JSON.stringify(state.layoutBlob) : '';
+    const recents = PANEL_IDS.filter((id) => layoutText.includes(`"${id}"`));
+    const strategy =
+      prefetchStrategy === 'recents' ||
+      prefetchStrategy === 'all' ||
+      prefetchStrategy === 'off'
+        ? prefetchStrategy
+        : 'pinned';
+    prefetchPanelsOnIdle(strategy, state.pinnedPanels, recents);
+    // Once per launch: the strategy read here is the launch value.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
   // Sidebar collapsed setting applies live.
