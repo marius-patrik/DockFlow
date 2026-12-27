@@ -50,6 +50,8 @@ import {
 import { type ReactNode, useCallback, useEffect, useRef, useState } from 'react';
 import { HexColorPicker } from 'react-colorful';
 import { useTranslation } from 'react-i18next';
+import { DocumentDictateBar } from '@/components/document/DocumentDictateBar';
+import { DocumentEditorBar } from '@/components/document/DocumentEditorBar';
 import { DocumentEditingBar } from '@/components/document/DocumentEditingBar';
 import {
   DocumentFindBar,
@@ -843,6 +845,8 @@ export function WysiwygEditor({
   const { t } = useTranslation();
   const [findMode, setFindMode] = useState<DocumentFindMode | null>(null);
   const [editingOpen, setEditingOpen] = useState(false);
+  const [dictateOpen, setDictateOpen] = useState(false);
+  const [editorPaneOpen, setEditorPaneOpen] = useState(false);
   const [autoCorrectOptions, setAutoCorrectOptions] =
     useState<AutoCorrectOptions>(loadAutoCorrectOptions);
   const [userAutoText, setUserAutoText] = useState<Record<string, string>>(loadUserAutoText);
@@ -1244,6 +1248,12 @@ export function WysiwygEditor({
         return;
       }
       if (event.key === 'Escape') extendRef.current.level = -1;
+      // F7 opens the Editor proofing pane.
+      if (event.code === 'F7') {
+        event.preventDefault();
+        setEditorPaneOpen(true);
+        return;
+      }
       // F3 expands the AutoText entry named before the cursor.
       if (event.code === 'F3') {
         event.preventDefault();
@@ -3090,6 +3100,19 @@ export function WysiwygEditor({
                 onSelect: () => autoFormatDocument(editor, autoCorrectRef.current),
               },
               {
+                id: 'document.editing.dictate',
+                label: t('document.dictate', 'Dictate'),
+                checked: dictateOpen,
+                onSelect: () => setDictateOpen((open) => !open),
+              },
+              {
+                id: 'document.editing.editor-pane',
+                label: t('document.editorPane', 'Editor'),
+                shortcut: 'F7',
+                checked: editorPaneOpen,
+                onSelect: () => setEditorPaneOpen((open) => !open),
+              },
+              {
                 id: 'document.editing.repeat',
                 label: t('document.repeat', 'Repeat'),
                 shortcut: 'F4',
@@ -3220,6 +3243,12 @@ export function WysiwygEditor({
           onAutoFormat={() => autoFormatDocument(editor, autoCorrectRef.current)}
           onClose={() => setEditingOpen(false)}
         />
+      ) : null}
+      {dictateOpen && editor ? (
+        <DocumentDictateBar editor={editor} onClose={() => setDictateOpen(false)} />
+      ) : null}
+      {editorPaneOpen && editor ? (
+        <DocumentEditorBar editor={editor} onClose={() => setEditorPaneOpen(false)} />
       ) : null}
       {customStyles.length ? <style>{customStyleCssRules(customStyles)}</style> : null}
       {findMode && editor ? (

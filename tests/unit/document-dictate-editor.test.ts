@@ -9,10 +9,9 @@ import { analyzeProofing } from '../../src/lib/document/proofing';
 
 describe('dictation commands', () => {
   test('english punctuation attaches and capitalises the next sentence', () => {
-    const { segments } = parseDictation(
-      'hello world period how are you question mark',
-      { capitalizeFirst: true },
-    );
+    const { segments } = parseDictation('hello world period how are you question mark', {
+      capitalizeFirst: true,
+    });
     expect(dictationPlainText(segments)).toBe('Hello world. How are you?');
   });
 
@@ -30,12 +29,12 @@ describe('dictation commands', () => {
   });
 
   test('slovak and czech commands', () => {
-    expect(
-      dictationPlainText(parseDictation('ahoj svet bodka ako sa máš otáznik').segments),
-    ).toBe('ahoj svet. Ako sa máš?');
-    expect(
-      dictationPlainText(parseDictation('dobrý den čárka jak se máš otazník').segments),
-    ).toBe('dobrý den, jak se máš?');
+    expect(dictationPlainText(parseDictation('ahoj svet bodka ako sa máš otáznik').segments)).toBe(
+      'ahoj svet. Ako sa máš?',
+    );
+    expect(dictationPlainText(parseDictation('dobrý den čárka jak se máš otazník').segments)).toBe(
+      'dobrý den, jak se máš?',
+    );
   });
 
   test('quotes and parentheses glue, all caps next', () => {
@@ -56,7 +55,7 @@ describe('dictation commands', () => {
 describe('editor proofing', () => {
   test('categories, fixes and score', () => {
     const result = analyzeProofing([
-      'Teh the the report  is ready . in order to finish , we don\'t wait',
+      "Teh the the report  is ready . in order to finish , we don't wait",
     ]);
     const rules = result.issues.map((issue) => issue.rule);
     expect(rules).toContain('misspelling');

@@ -16,8 +16,7 @@ export type DictationAction =
   | 'all-caps-next';
 
 export type DictationSegment =
-  | { kind: 'text'; text: string }
-  | { kind: 'action'; action: DictationAction };
+  { kind: 'text'; text: string } | { kind: 'action'; action: DictationAction };
 
 export interface DictationLanguage {
   code: string;
@@ -71,13 +70,13 @@ const COMMANDS: Record<string, Command> = {
   // Slovak
   bodka: { type: 'punct', text: '.', sentenceEnd: true },
   čiarka: { type: 'punct', text: ',' },
-  otáznik: { type: 'punct', text: '?', sentenceEnd: true },
-  výkričník: { type: 'punct', text: '!', sentenceEnd: true },
+  'otáznik': { type: 'punct', text: '?', sentenceEnd: true },
+  'výkričník': { type: 'punct', text: '!', sentenceEnd: true },
   dvojbodka: { type: 'punct', text: ':' },
-  bodkočiarka: { type: 'punct', text: ';' },
+  'bodkočiarka': { type: 'punct', text: ';' },
   'tri bodky': { type: 'punct', text: '…' },
-  pomlčka: { type: 'punct', text: ' —' },
-  spojovník: { type: 'punct', text: '-' },
+  'pomlčka': { type: 'punct', text: ' —' },
+  'spojovník': { type: 'punct', text: '-' },
   'otváracia úvodzovka': { type: 'punct', text: '„', open: true },
   'zatváracia úvodzovka': { type: 'punct', text: '“' },
   'otváracia zátvorka': { type: 'punct', text: '(', open: true },
@@ -87,12 +86,12 @@ const COMMANDS: Record<string, Command> = {
   'zmaž posledné slovo': { type: 'action', action: 'delete-word' },
   'zmaž vetu': { type: 'action', action: 'delete-sentence' },
   // Czech
-  tečka: { type: 'punct', text: '.', sentenceEnd: true },
-  čárka: { type: 'punct', text: ',' },
-  otazník: { type: 'punct', text: '?', sentenceEnd: true },
-  vykřičník: { type: 'punct', text: '!', sentenceEnd: true },
-  dvojtečka: { type: 'punct', text: ':' },
-  středník: { type: 'punct', text: ';' },
+  'tečka': { type: 'punct', text: '.', sentenceEnd: true },
+  'čárka': { type: 'punct', text: ',' },
+  'otazník': { type: 'punct', text: '?', sentenceEnd: true },
+  'vykřičník': { type: 'punct', text: '!', sentenceEnd: true },
+  'dvojtečka': { type: 'punct', text: ':' },
+  'středník': { type: 'punct', text: ';' },
   'tři tečky': { type: 'punct', text: '…' },
   'otevírací uvozovka': { type: 'punct', text: '„', open: true },
   'zavírací uvozovka': { type: 'punct', text: '“' },
@@ -167,7 +166,7 @@ export function parseDictation(
     i += matched.phrase.split(' ').length - 1;
     const { command } = matched;
     if (command.type === 'punct') {
-      if (command.open && buffer && !/[\s(“„\[]$/.test(buffer)) buffer += ' ';
+      if (command.open && buffer && !/[\s(“„[]$/.test(buffer)) buffer += ' ';
       buffer += command.text;
       glueNext = Boolean(command.open);
       if (command.sentenceEnd) capNext = true;

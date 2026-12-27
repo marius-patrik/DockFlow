@@ -4,6 +4,8 @@ import { TRPCError } from '@trpc/server';
 import { and, desc, eq } from 'drizzle-orm';
 import { z } from 'zod';
 import { documentStates } from '../db/document-schema';
+import { dictationLanguages, parseDictation } from '../lib/document/dictation';
+import { analyzeProofing } from '../lib/document/proofing';
 import { normalizeCustomStyles } from '../lib/document/styles';
 import { assertWriteBaseCurrent } from './assert-write-base-current';
 import { jsonValueWithinBytes } from './bounded-json';
@@ -367,6 +369,33 @@ const typstProcedures = t.router({
 export const documentRouter = t.router({
   pdf: pdfProcedures,
   typst: typstProcedures,
+  /** Editor proofing (docs/plans/document-dictate-editor.md), server-side. */
+  proofing: t.router({
+    analyze: protectedProcedure
+      .input(
+        z.object({
+          paragraphs: z.array(z.string().max(100_000)).max(5000),
+          longSentenceWords: z.number().int().min(10).max(100).optional(),
+        }),
+      )
+      .mutation(({ input }) =>
+        analyzeProofing(input.paragraphs, { longSentenceWords: input.longSentenceWords }),
+      ),
+  }),
+  /** Dictation command parsing, identical to the Dictate bar. */
+  dictation: t.router({
+    languages: protectedProcedure.query(() => dictationLanguages()),
+    parse: protectedProcedure
+      .input(
+        z.object({
+          transcript: z.string().max(100_000),
+          capitalizeFirst: z.boolean().optional(),
+        }),
+      )
+      .mutation(({ input }) =>
+        parseDictation(input.transcript, { capitalizeFirst: input.capitalizeFirst }),
+      ),
+  }),
   tools: protectedProcedure.query(() => toolVersions()),
 
   state: t.router({

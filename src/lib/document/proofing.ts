@@ -6,13 +6,7 @@
  */
 
 export type ProofingCategory =
-  | 'spelling'
-  | 'grammar'
-  | 'clarity'
-  | 'conciseness'
-  | 'formality'
-  | 'vocabulary'
-  | 'punctuation';
+  'spelling' | 'grammar' | 'clarity' | 'conciseness' | 'formality' | 'vocabulary' | 'punctuation';
 
 export interface ProofingIssue {
   id: string;
@@ -51,16 +45,38 @@ export const PROOFING_CATEGORIES: ProofingCategory[] = [
 
 /** Common misspellings with an unambiguous correction. */
 const MISSPELLINGS: Record<string, string> = {
-  teh: 'the', recieve: 'receive', adress: 'address', occured: 'occurred',
-  seperate: 'separate', definately: 'definitely', goverment: 'government',
-  enviroment: 'environment', accomodate: 'accommodate', existance: 'existence',
-  independant: 'independent', neccessary: 'necessary', occassion: 'occasion',
-  posession: 'possession', publically: 'publicly', refering: 'referring',
-  rember: 'remember', rythm: 'rhythm', succesful: 'successful',
-  tendancy: 'tendency', tommorow: 'tomorrow', truely: 'truly',
-  untill: 'until', wich: 'which', writen: 'written', langauge: 'language',
-  libary: 'library', maintanance: 'maintenance', noticable: 'noticeable',
-  preceed: 'precede', pronounciation: 'pronunciation', questionaire: 'questionnaire',
+  teh: 'the',
+  recieve: 'receive',
+  adress: 'address',
+  occured: 'occurred',
+  seperate: 'separate',
+  definately: 'definitely',
+  goverment: 'government',
+  enviroment: 'environment',
+  accomodate: 'accommodate',
+  existance: 'existence',
+  independant: 'independent',
+  neccessary: 'necessary',
+  occassion: 'occasion',
+  posession: 'possession',
+  publically: 'publicly',
+  refering: 'referring',
+  rember: 'remember',
+  rythm: 'rhythm',
+  succesful: 'successful',
+  tendancy: 'tendency',
+  tommorow: 'tomorrow',
+  truely: 'truly',
+  untill: 'until',
+  wich: 'which',
+  writen: 'written',
+  langauge: 'language',
+  libary: 'library',
+  maintanance: 'maintenance',
+  noticable: 'noticeable',
+  preceed: 'precede',
+  pronounciation: 'pronunciation',
+  questionaire: 'questionnaire',
 };
 
 /** Filler phrases with a shorter equivalent (conciseness). */
@@ -80,16 +96,36 @@ const FILLER: Array<[RegExp, string]> = [
 ];
 
 const INFORMAL: Record<string, string> = {
-  gonna: 'going to', wanna: 'want to', gotta: 'have to', kinda: 'somewhat',
-  sorta: 'somewhat', yeah: 'yes', nope: 'no', stuff: 'material', things: 'items',
-  lots: 'many', get: 'obtain', buy: 'purchase',
+  gonna: 'going to',
+  wanna: 'want to',
+  gotta: 'have to',
+  kinda: 'somewhat',
+  sorta: 'somewhat',
+  yeah: 'yes',
+  nope: 'no',
+  stuff: 'material',
+  things: 'items',
+  lots: 'many',
+  get: 'obtain',
+  buy: 'purchase',
 };
 
 const CONTRACTIONS: Record<string, string> = {
-  "don't": 'do not', "doesn't": 'does not', "can't": 'cannot', "won't": 'will not',
-  "isn't": 'is not', "aren't": 'are not', "didn't": 'did not', "couldn't": 'could not',
-  "shouldn't": 'should not', "wouldn't": 'would not', "it's": 'it is',
-  "that's": 'that is', "there's": 'there is', "we're": 'we are', "you're": 'you are',
+  "don't": 'do not',
+  "doesn't": 'does not',
+  "can't": 'cannot',
+  "won't": 'will not',
+  "isn't": 'is not',
+  "aren't": 'are not',
+  "didn't": 'did not',
+  "couldn't": 'could not',
+  "shouldn't": 'should not',
+  "wouldn't": 'would not',
+  "it's": 'it is',
+  "that's": 'that is',
+  "there's": 'there is',
+  "we're": 'we are',
+  "you're": 'you are',
 };
 
 function matchCase(source: string, replacement: string): string {
@@ -105,7 +141,10 @@ export function analyzeProofing(
   const issues: ProofingIssue[] = [];
   const longSentence = options.longSentenceWords ?? 30;
   let wordCount = 0;
-  const wordUse = new Map<string, { count: number; paragraph: number; start: number; end: number }>();
+  const wordUse = new Map<
+    string,
+    { count: number; paragraph: number; start: number; end: number }
+  >();
 
   const add = (issue: Omit<ProofingIssue, 'id' | 'excerpt'>, text: string) => {
     issues.push({
@@ -127,7 +166,11 @@ export function analyzeProofing(
       if (MISSPELLINGS[lower]) {
         add(
           {
-            category: 'spelling', rule: 'misspelling', paragraph, start, end,
+            category: 'spelling',
+            rule: 'misspelling',
+            paragraph,
+            start,
+            end,
             message: `“${word}” may be misspelled.`,
             fix: matchCase(word, MISSPELLINGS[lower]),
           },
@@ -137,7 +180,11 @@ export function analyzeProofing(
       if (CONTRACTIONS[lower]) {
         add(
           {
-            category: 'formality', rule: 'contraction', paragraph, start, end,
+            category: 'formality',
+            rule: 'contraction',
+            paragraph,
+            start,
+            end,
             message: `Consider the formal form of “${word}”.`,
             fix: matchCase(word, CONTRACTIONS[lower]),
           },
@@ -146,7 +193,11 @@ export function analyzeProofing(
       } else if (INFORMAL[lower] && lower !== 'get' && lower !== 'things') {
         add(
           {
-            category: 'formality', rule: 'informal', paragraph, start, end,
+            category: 'formality',
+            rule: 'informal',
+            paragraph,
+            start,
+            end,
             message: `“${word}” is informal.`,
             fix: matchCase(word, INFORMAL[lower]),
           },
@@ -165,8 +216,11 @@ export function analyzeProofing(
       const start = match.index ?? 0;
       add(
         {
-          category: 'grammar', rule: 'repeated-word', paragraph,
-          start, end: start + match[0].length,
+          category: 'grammar',
+          rule: 'repeated-word',
+          paragraph,
+          start,
+          end: start + match[0].length,
           message: `“${match[1]}” is repeated.`,
           fix: match[1],
         },
@@ -178,8 +232,11 @@ export function analyzeProofing(
       const start = (match.index ?? 0) + match[1].length;
       add(
         {
-          category: 'grammar', rule: 'sentence-capital', paragraph,
-          start, end: start + 1,
+          category: 'grammar',
+          rule: 'sentence-capital',
+          paragraph,
+          start,
+          end: start + 1,
           message: 'Sentences start with a capital letter.',
           fix: match[2].toLocaleUpperCase(),
         },
@@ -191,8 +248,11 @@ export function analyzeProofing(
       const start = match.index ?? 0;
       add(
         {
-          category: 'punctuation', rule: 'space-before-punctuation', paragraph,
-          start, end: start + match[0].length,
+          category: 'punctuation',
+          rule: 'space-before-punctuation',
+          paragraph,
+          start,
+          end: start + match[0].length,
           message: 'No space before punctuation.',
           fix: match[1],
         },
@@ -203,8 +263,11 @@ export function analyzeProofing(
       const start = match.index ?? 0;
       add(
         {
-          category: 'punctuation', rule: 'double-space', paragraph,
-          start, end: start + match[0].length,
+          category: 'punctuation',
+          rule: 'double-space',
+          paragraph,
+          start,
+          end: start + match[0].length,
           message: 'Use a single space.',
           fix: ' ',
         },
@@ -215,8 +278,11 @@ export function analyzeProofing(
       const start = match.index ?? 0;
       add(
         {
-          category: 'punctuation', rule: 'double-punctuation', paragraph,
-          start, end: start + match[0].length,
+          category: 'punctuation',
+          rule: 'double-punctuation',
+          paragraph,
+          start,
+          end: start + match[0].length,
           message: 'Repeated punctuation.',
           fix: match[1],
         },
@@ -236,8 +302,11 @@ export function analyzeProofing(
       if (opens !== closes && text.trim()) {
         add(
           {
-            category: 'punctuation', rule: 'unbalanced', paragraph,
-            start: 0, end: text.length,
+            category: 'punctuation',
+            rule: 'unbalanced',
+            paragraph,
+            start: 0,
+            end: text.length,
             message: `Unbalanced ${name} in this paragraph (${opens} opening, ${closes} closing).`,
           },
           text,
@@ -250,8 +319,11 @@ export function analyzeProofing(
         const start = match.index ?? 0;
         add(
           {
-            category: 'conciseness', rule: 'filler', paragraph,
-            start, end: start + match[0].length,
+            category: 'conciseness',
+            rule: 'filler',
+            paragraph,
+            start,
+            end: start + match[0].length,
             message: `“${match[0]}” can be shorter.`,
             fix: matchCase(match[0], replacement),
           },
@@ -268,8 +340,11 @@ export function analyzeProofing(
       if (count > longSentence) {
         add(
           {
-            category: 'clarity', rule: 'long-sentence', paragraph,
-            start, end: start + sentence.length,
+            category: 'clarity',
+            rule: 'long-sentence',
+            paragraph,
+            start,
+            end: start + sentence.length,
             message: `This sentence is ${count} words long; consider splitting it.`,
           },
           text,
@@ -282,8 +357,11 @@ export function analyzeProofing(
     if (trimmed.length > 40 && !/[.!?:;”"')\]]$/.test(trimmed)) {
       add(
         {
-          category: 'punctuation', rule: 'missing-final-punctuation', paragraph,
-          start: text.length, end: text.length,
+          category: 'punctuation',
+          rule: 'missing-final-punctuation',
+          paragraph,
+          start: text.length,
+          end: text.length,
           message: 'This paragraph ends without punctuation.',
           fix: '.',
         },
@@ -318,6 +396,8 @@ export function analyzeProofing(
     0,
   );
   const score =
-    wordCount === 0 ? 100 : Math.max(0, Math.min(100, Math.round(100 - (weighted / wordCount) * 100)));
+    wordCount === 0
+      ? 100
+      : Math.max(0, Math.min(100, Math.round(100 - (weighted / wordCount) * 100)));
   return { score, wordCount, categories, issues };
 }
