@@ -83,13 +83,13 @@
 
 ## Catalogue search & acquisition
 
-- [ ] Catalogue search for any song (MusicBrainz + Discogs + Deezer + iTunes merged, deduped)
+- [x] Catalogue search for any song (MusicBrainz + Discogs + Deezer + iTunes merged, deduped) — merged/deduped by ISRC or folded artist+title; Discogs joins when `DISCOGS_TOKEN` is set, needs-key stated otherwise (slice 35)
 - [x] Diacritics-insensitive catalogue search with exact-match ranking (CZ/SK artists first-class)
-- [ ] Artist catalogue page (discography, aliases, credits) even with nothing owned
-- [ ] Album/track catalogue page (metadata, artwork, ISRC, credits, lyrics)
-- [ ] Lyrics for catalogue tracks (LRCLIB synced, Genius metadata/link within terms)
-- [ ] Catalogue hit actions: stream free provider, YouTube match/embed, import local, acquire via link, add to playlist/wishlist
-- [ ] Wishlist / wanted list from catalogue (notify when a source appears)
+- [x] Artist catalogue page (discography, aliases, credits) even with nothing owned — MusicBrainz artist page + grouped discography (albums/EPs/singles/other) in Music → Catalogue (slice 35)
+- [x] Album/track catalogue page (metadata, artwork, ISRC, credits, lyrics) — release page with label/catno/barcode/artwork + full tracklist; lyrics via LRCLIB route (slice 35)
+- [ ] Lyrics for catalogue tracks (LRCLIB synced, Genius metadata/link within terms) — LRCLIB synced/plain live; Genius link-out remains (slice 35)
+- [ ] Catalogue hit actions: stream free provider, YouTube match/embed, import local, acquire via link, add to playlist/wishlist — `catalogueHitActions` resolves every action with enabled/reason; wishlist/artist/album wired in Catalogue section, rest in their surfaces (slice 35)
+- [x] Wishlist / wanted list from catalogue (notify when a source appears) — deduped wishlist, owned/wanted matching vs library (ISRC then folded name), newly-available list is the notify surface (slice 35)
 - [ ] Stream from free providers (Jamendo, Internet Archive, Audius) with licence display
 - [ ] Download from free providers into chosen residency (client folder or server)
 - [ ] Paste magnet link to download + import (torrent client, progress, seeding off by default/caps)

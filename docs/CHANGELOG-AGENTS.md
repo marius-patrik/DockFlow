@@ -4210,3 +4210,11 @@ Older entries: `docs/maintenance-log-archive.md`.
   quota usage (`music-residency.ts`), `music.residency*` /
   `trackLocations` / `resolvePlayback` / location mutations auto-MCP,
   Residency section, EN/CS/SK. 3 boxes flipped (284/204).
+- 2026-12-27: Music slice 35 catalogue depth: Discogs parser +
+  token-gated provider in merged catalogue search, MusicBrainz
+  artist page + grouped discography, release/album page with
+  tracklist, wishlist dedupe + owned/wanted matching, hit-action
+  resolution (`music-catalogue-depth.ts`),
+  `music.catalogueProviders/Artist/Album`, `wishlistCheck`,
+  `catalogueActions` auto-MCP, Catalogue section, EN/CS/SK.
+  4 boxes flipped (288/200).

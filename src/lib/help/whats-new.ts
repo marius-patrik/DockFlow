@@ -16,6 +16,12 @@ export const WHATS_NEW: WhatsNewEntry[] = [
   {
     date: '2026-12-27',
     title:
+      'Music → Catalogue: artist pages with full discography and album tracklists even for music you do not own, provider status (Discogs joins with a token), and a wishlist that flags when a wanted track lands in your library',
+    surface: 'Music → Catalogue',
+  },
+  {
+    date: '2026-12-27',
+    title:
       'Music → Residency shows where every copy of each recording lives (this device, server, remote, relay, YouTube), with storage filters, usage by location and a preferred-copy choice',
     surface: 'Music → Residency',
   },
