@@ -9,6 +9,12 @@ export const WHATS_NEW: WhatsNewEntry[] = [
   {
     date: '2026-12-27',
     title:
+      'Music at scale: virtualised lists, paged server search with timing, artwork thumbnail cache, resumable folder scans',
+    surface: 'Music → Performance',
+  },
+  {
+    date: '2026-12-27',
+    title:
       'Window title element: place the title text in any bar, centred or left, with its own font vars',
     surface: 'Edit shell layout',
   },

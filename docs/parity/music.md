@@ -582,14 +582,14 @@
 
 ## Performance & scale
 
-- [ ] 100k-track library browsing without jank (virtualisation)
-- [ ] Search results under 100 ms perceived (server index + cache)
-- [ ] Scan 10k files with progress and resumability
-- [ ] Artwork thumbnail cache (multiple sizes, server-generated)
-- [ ] Initial panel chunk lazy, heavy visualizer code deferred
-- [ ] Playback starts under 300 ms from local server on LAN
-- [ ] No audio glitches during panel switches/tab churn
-- [ ] Memory-bounded artwork/queue caches
+- [x] 100k-track library browsing without jank (virtualisation) (slice 25: track lists virtualise above 60 rows — own scroll container, 56px pitch, spacer geometry from pure `virtualWindow`, keyboard focus scrolls into window; `music.libraryPage` pages server-side ≤200 so browsing never ships the whole catalogue; panel bulk library load still caps at 1000 for queue/omnibar)
+- [x] Search results under 100 ms perceived (server index + cache) (slice 25: `music.libraryPage` ILIKE search over title/artist/album/genre/composer with `(user_id,title/artist/created_at)` indexes + bounded 128-entry/8MB/5s-TTL LRU result cache, elapsed+ cached reported; pure token index answers 100k tracks in ~5 ms in smoke)
+- [x] Scan 10k files with progress and resumability (slice 25: host-gated `music.scanHostFolder` imports ≤250 files per chunk through the probe/content-addressed pipeline, returns total/percent/errors/nextOffset; Performance view drives chunks with progress bar + ETA, cancel keeps a localStorage checkpoint, resume continues from offset; workspace folders, SSH keeps `importFromHost`)
+- [x] Artwork thumbnail cache (multiple sizes, server-generated) (slice 25: `music.artworkThumbnail` 64/128/256/512 WebP via sharp, SSRF-guarded fetch, disk cache keyed by URL hash+size, LRU-pruned to 256 MB, stats + host-gated clear)
+- [x] Initial panel chunk lazy, heavy visualizer code deferred (slice 25: Now Playing — which carries the canvas visualizer — and the Performance view are `lazy()` out of the initial Music panel chunk)
+- [ ] Playback starts under 300 ms from local server on LAN (slice 25: 300 ms budget + `playbackStartStats` p50/p95 + next-track preload policy in the pure engine; live LAN measurement remains)
+- [ ] No audio glitches during panel switches/tab churn (audio element still lives in the panel; shell-level playback engine remains the follow-up)
+- [x] Memory-bounded artwork/queue caches (slice 25: `BoundedCache` LRU with entry+byte budgets — search cache 128 entries/8 MB, artwork disk cache 256 MB LRU-pruned; oversize values refused)
 
 ## Privacy, safety & legal
 

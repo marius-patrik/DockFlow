@@ -1,6 +1,21 @@
 # Plan + contract: Music app (Spotify + Apple Music parity, personal files)
 
-Status: slice 24 (accessibility & input) implemented
+Status: slice 25 (performance & scale) implemented
+2026-12-27: virtualised track lists above 60 rows (pure
+`virtualWindow`, keyboard focus scrolls into window), server-paged
+library search `music.libraryPage` (≤200/page, ILIKE + new
+`(user_id,title/artist/created_at)` indexes, bounded 128-entry/8MB/
+5s-TTL LRU result cache, elapsed/cached reported), sharp artwork
+thumbnails 64–512 WebP in a 256 MB LRU-pruned disk cache
+(stats + host-gated clear), chunked resumable host-folder scan
+`music.scanHostFolder` (≤250/chunk, progress/ETA/cancel/resume
+checkpoint in the new Performance section), Now Playing/visualizer
++ Performance lazy out of the initial panel chunk, preload policy +
+playback-start budget maths. Pure `src/lib/music-performance.ts`,
+EN/CS/SK strings, unit tests 12/12, `scripts/music-performance-
+smoke.ts` all ok (100k search ~5 ms). 6 parity boxes flipped
+(199 checked / 289 open). Contract `docs/plans/music-performance.md`.
+Slice 24 (accessibility & input) implemented
 2026-12-27: Accessibility sidebar section (announcements,
 large targets, high-contrast computed-scrim Now Playing,
 Okabe–Ito/Tol-bright/monochrome visualizer palettes,
