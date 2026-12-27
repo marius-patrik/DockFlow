@@ -10,7 +10,7 @@ const locales = {
   sk: flattenTranslations(sk),
 };
 
-describe('github i18n (Repository slices 27-36)', () => {
+describe('github i18n (Repository slices 27-37)', () => {
   test('github namespace exists with identical keys in EN/CS/SK', () => {
     const keys = Object.fromEntries(
       Object.entries(locales).map(([locale, flat]) => [
@@ -20,7 +20,7 @@ describe('github i18n (Repository slices 27-36)', () => {
           .sort(),
       ]),
     );
-    expect(keys.en.length).toBeGreaterThan(1400);
+    expect(keys.en.length).toBeGreaterThan(1500);
     expect(keys.cs).toEqual(keys.en);
     expect(keys.sk).toEqual(keys.en);
   });
@@ -149,6 +149,15 @@ describe('github i18n (Repository slices 27-36)', () => {
       'repository.accountPage.sponsorsSummary',
       'repository.accountPage.perMonth',
       'repository.accountPage.removeSocial',
+      'repository.projectsPage.createdToast',
+      'repository.projectsPage.itemsUpdated',
+      'repository.projectsPage.couldNotSetField',
+      'repository.projectsPage.notFoundDetail',
+      'repository.projectsPage.progress',
+      'repository.projectsPage.showing',
+      'repository.projectsPage.groupBy',
+      'repository.projectsPage.fieldsCount',
+      'repository.projectsPage.renameFieldAria',
     ]) {
       const placeholders = Object.values(locales).map((flat) =>
         [...(flat[key] ?? '').matchAll(/\{\{(\w+)\}\}/g)].map((match) => match[1]).sort(),
@@ -363,5 +372,29 @@ describe('github i18n (Repository slices 27-36)', () => {
     expect(locales.en['repository.notifications']).toBe('Notifications');
     expect(locales.en['repository.account']).toBe('Account');
     expect(locales.en['repository.search']).toBe('Search');
+  });
+
+  test('slice 37 projects surfaces are localised and actually translated', () => {
+    const count = Object.keys(locales.en).filter((key) =>
+      key.startsWith('repository.projectsPage.'),
+    ).length;
+    expect(count).toBeGreaterThan(120);
+    expect(locales.cs['repository.projectsPage.create']).not.toBe(
+      locales.en['repository.projectsPage.create'],
+    );
+    expect(locales.sk['repository.projectsPage.layoutBoard']).not.toBe(
+      locales.en['repository.projectsPage.layoutBoard'],
+    );
+    expect(locales.cs['repository.projectsPage.addDraft']).not.toBe(
+      locales.en['repository.projectsPage.addDraft'],
+    );
+    expect(locales.sk['repository.projectsPage.statusOnTrack']).not.toBe(
+      locales.en['repository.projectsPage.statusOnTrack'],
+    );
+    expect(locales.cs['repository.projectsPage.workflowsNote']).not.toBe(
+      locales.en['repository.projectsPage.workflowsNote'],
+    );
+    // Nav label stays a string beside the new namespace.
+    expect(locales.en['repository.projects']).toBe('Projects');
   });
 });

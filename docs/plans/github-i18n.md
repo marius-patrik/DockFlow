@@ -155,7 +155,18 @@ in-component with unknown values passing through raw; saved-search
 names, notification subjects, key titles, email addresses and
 GitHub/user content stay untranslated.
 
+Slice 37 moves the Projects surfaces onto the same namespace
+(`repository.projectsPage.*` — named to avoid the
+`repository.projects` nav-label string; +132 keys, 1549 total):
+project list scopes/search/state/create, board/table/roadmap detail,
+add draft/issue/PR, field management, settings/linked
+repositories/workflows/status updates and item cards, including
+toasts, placeholders, aria labels, empty states and interpolated
+counts. Item-kind, field-type, status-update and board-column labels
+localise in-component with unknown values passing through raw;
+project/field/option/view names and item titles stay untranslated.
+
 Remaining deep surfaces keep English chrome until follow-up slices move
 them onto the same namespace: settings/admin,
-projects, orgs. Each follow-up is mechanical:
+orgs. Each follow-up is mechanical:
 add keys in all three locales, swap literals for `t(...)`.
