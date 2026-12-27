@@ -90,4 +90,80 @@ describe('character format', () => {
       expect(marks.some((mark) => mark.type === 'textColour')).toBe(true);
     }
   });
+  test('advanced attrs normalize, render CSS and round-trip through Typst', () => {
+    const format = normalizeCharacterFormat({
+      scalePercent: 9999,
+      spacingPt: 1.5,
+      positionPt: 3,
+      kerningPt: 12,
+      textEffect: 'glow',
+      effectColor: '#FFC000',
+      shadingColor: '#ddebf7',
+      borderColor: '#4472c4',
+    });
+    expect(format.scalePercent).toBe(600);
+    expect(format.effectColor).toBe('#ffc000');
+    expect(normalizeCharacterFormat({ scalePercent: 100, spacingPt: 0 }).scalePercent).toBeNull();
+    expect(normalizeCharacterFormat({ effectColor: '#ffc000' }).effectColor).toBeNull();
+    const style = characterFormatStyle({ ...format, scalePercent: 150 });
+    expect(style).toContain('letter-spacing: 1.5pt');
+    expect(style).toContain('vertical-align: 3pt');
+    expect(style).toContain('transform: scaleX(1.5)');
+    expect(style).toContain('text-shadow: 0 0 4pt #ffc000');
+    expect(style).toContain('background-color: #ddebf7');
+    expect(style).toContain('border: 0.5pt solid #4472c4');
+
+    for (const textEffect of ['outline', 'shadow', 'reflection', 'glow'] as const) {
+      const doc = {
+        type: 'doc',
+        content: [
+          {
+            type: 'paragraph',
+            content: [
+              {
+                type: 'text',
+                text: 'Hello',
+                marks: [
+                  {
+                    type: 'characterFormat',
+                    attrs: {
+                      fontSizePt: 14,
+                      scalePercent: 150,
+                      spacingPt: 1.5,
+                      positionPt: -3,
+                      kerningPt: 12,
+                      textEffect,
+                      effectColor: '#ffc000',
+                      shadingColor: '#ddebf7',
+                      borderColor: '#4472c4',
+                    },
+                  },
+                ],
+              },
+            ],
+          },
+        ],
+      };
+      const { source, unsupported } = tiptapToTypst(doc);
+      expect(unsupported).toEqual([]);
+      expect(source).toContain('tracking: 1.5pt');
+      expect(source).toContain('#scale(x: 150%');
+      expect(source).toContain('#move(dy: 3pt)');
+      const back = typstToTiptap(source).doc;
+      const character = (back.content?.[0].content?.[0].marks ?? []).filter(
+        (mark) => mark.type === 'characterFormat',
+      );
+      expect(character.length).toBe(1);
+      const merged = normalizeCharacterFormat(character[0].attrs);
+      expect(merged.fontSizePt).toBe(14);
+      expect(merged.scalePercent).toBe(150);
+      expect(merged.spacingPt).toBe(1.5);
+      expect(merged.positionPt).toBe(-3);
+      expect(merged.kerningPt).toBe(12);
+      expect(merged.textEffect).toBe(textEffect);
+      expect(merged.effectColor).toBe('#ffc000');
+      expect(merged.shadingColor).toBe('#ddebf7');
+      expect(merged.borderColor).toBe('#4472c4');
+    }
+  });
 });

@@ -60,6 +60,8 @@ import {
   growFontSize,
   isEmptyCharacterFormat,
   normalizeCharacterFormat,
+  TEXT_EFFECTS,
+  type TextEffect,
   UNDERLINE_STYLES,
   type UnderlineStyle,
 } from '@/lib/document/character-format';
@@ -278,12 +280,22 @@ function capsMark(name: string, dataAttr: string, shortcut: string) {
 const CharacterFormatMark = Mark.create({
   name: 'characterFormat',
   addAttributes() {
-    return {
-      fontFamily: { default: null },
-      fontSizePt: { default: null },
-      underlineStyle: { default: null },
-      underlineColor: { default: null },
-    };
+    return Object.fromEntries(
+      [
+        'fontFamily',
+        'fontSizePt',
+        'underlineStyle',
+        'underlineColor',
+        'scalePercent',
+        'spacingPt',
+        'positionPt',
+        'kerningPt',
+        'textEffect',
+        'effectColor',
+        'shadingColor',
+        'borderColor',
+      ].map((name) => [name, { default: null }]),
+    );
   },
   parseHTML() {
     return [
@@ -291,11 +303,23 @@ const CharacterFormatMark = Mark.create({
         tag: 'span[data-character-format]',
         getAttrs: (element) => {
           const el = element as HTMLElement;
+          const num = (attr: string) => {
+            const value = el.getAttribute(attr);
+            return value === null ? null : Number(value);
+          };
           return normalizeCharacterFormat({
             fontFamily: el.getAttribute('data-font-family'),
-            fontSizePt: Number(el.getAttribute('data-font-size-pt')) || null,
+            fontSizePt: num('data-font-size-pt'),
             underlineStyle: el.getAttribute('data-underline-style'),
             underlineColor: el.getAttribute('data-underline-color'),
+            scalePercent: num('data-scale-percent'),
+            spacingPt: num('data-spacing-pt'),
+            positionPt: num('data-position-pt'),
+            kerningPt: num('data-kerning-pt'),
+            textEffect: el.getAttribute('data-text-effect'),
+            effectColor: el.getAttribute('data-effect-color'),
+            shadingColor: el.getAttribute('data-character-shading'),
+            borderColor: el.getAttribute('data-character-border'),
           });
         },
       },
@@ -308,6 +332,14 @@ const CharacterFormatMark = Mark.create({
     if (format.fontSizePt) attrs['data-font-size-pt'] = String(format.fontSizePt);
     if (format.underlineStyle) attrs['data-underline-style'] = format.underlineStyle;
     if (format.underlineColor) attrs['data-underline-color'] = format.underlineColor;
+    if (format.scalePercent) attrs['data-scale-percent'] = String(format.scalePercent);
+    if (format.spacingPt) attrs['data-spacing-pt'] = String(format.spacingPt);
+    if (format.positionPt) attrs['data-position-pt'] = String(format.positionPt);
+    if (format.kerningPt) attrs['data-kerning-pt'] = String(format.kerningPt);
+    if (format.textEffect) attrs['data-text-effect'] = format.textEffect;
+    if (format.effectColor) attrs['data-effect-color'] = format.effectColor;
+    if (format.shadingColor) attrs['data-character-shading'] = format.shadingColor;
+    if (format.borderColor) attrs['data-character-border'] = format.borderColor;
     const style = characterFormatStyle(format);
     if (style) attrs.style = style;
     return ['span', attrs, 0];
@@ -954,6 +986,151 @@ export function WysiwygEditor({
                   checked: Boolean(format.underlineStyle) && !format.underlineColor,
                   onSelect: () => apply({ underlineColor: null }),
                 },
+              ],
+            };
+          })(),
+          (() => {
+            const format = normalizeCharacterFormat(editor.getAttributes('characterFormat'));
+            const apply = (patch: Partial<typeof format>) => {
+              const next = normalizeCharacterFormat({ ...format, ...patch });
+              if (isEmptyCharacterFormat(next)) chain().unsetMark('characterFormat').run();
+              else chain().setMark('characterFormat', next).run();
+            };
+            const effectLabels: Record<TextEffect, string> = {
+              outline: 'Outline',
+              shadow: 'Shadow',
+              reflection: 'Reflection',
+              glow: 'Glow',
+            };
+            const preset = (
+              id: string,
+              label: string,
+              patch: Partial<typeof format>,
+              checked: boolean,
+              separatorBefore = false,
+            ) => ({
+              id: `document.character-advanced.${id}`,
+              label,
+              checked,
+              separatorBefore,
+              onSelect: () => apply(patch),
+            });
+            return {
+              id: 'document.character-advanced',
+              label: t('document.characterAdvanced', 'Character advanced'),
+              checked: Boolean(
+                format.scalePercent ||
+                  format.spacingPt ||
+                  format.positionPt ||
+                  format.kerningPt ||
+                  format.textEffect ||
+                  format.shadingColor ||
+                  format.borderColor,
+              ),
+              submenu: [
+                preset(
+                  'scale-normal',
+                  `${t('document.characterScale', 'Scale')}: 100%`,
+                  { scalePercent: null },
+                  !format.scalePercent,
+                ),
+                ...[50, 80, 90, 110, 150, 200].map((scale) =>
+                  preset(
+                    `scale-${scale}`,
+                    `${t('document.characterScale', 'Scale')}: ${scale}%`,
+                    { scalePercent: scale },
+                    format.scalePercent === scale,
+                  ),
+                ),
+                preset(
+                  'spacing-normal',
+                  `${t('document.characterSpacing', 'Spacing')}: ${t('document.fontDefault', 'Default')}`,
+                  { spacingPt: null },
+                  !format.spacingPt,
+                  true,
+                ),
+                ...[-1, -0.5, 0.5, 1, 2, 3].map((spacing) =>
+                  preset(
+                    `spacing-${spacing}`,
+                    `${t('document.characterSpacing', 'Spacing')}: ${spacing > 0 ? '+' : ''}${spacing}pt`,
+                    { spacingPt: spacing },
+                    format.spacingPt === spacing,
+                  ),
+                ),
+                preset(
+                  'position-normal',
+                  `${t('document.characterPosition', 'Position')}: ${t('document.fontDefault', 'Default')}`,
+                  { positionPt: null },
+                  !format.positionPt,
+                  true,
+                ),
+                ...[3, 6, -3, -6].map((position) =>
+                  preset(
+                    `position-${position}`,
+                    `${t('document.characterPosition', 'Position')}: ${position > 0 ? t('document.characterRaised', 'Raised') : t('document.characterLowered', 'Lowered')} ${Math.abs(position)}pt`,
+                    { positionPt: position },
+                    format.positionPt === position,
+                  ),
+                ),
+                preset(
+                  'kerning',
+                  t('document.characterKerning', 'Kerning for fonts 12pt and above'),
+                  { kerningPt: format.kerningPt ? null : 12 },
+                  Boolean(format.kerningPt),
+                  true,
+                ),
+                preset(
+                  'effect-none',
+                  `${t('document.textEffect', 'Text effect')}: ${t('document.fontDefault', 'Default')}`,
+                  { textEffect: null, effectColor: null },
+                  !format.textEffect,
+                  true,
+                ),
+                ...TEXT_EFFECTS.map((effect) =>
+                  preset(
+                    `effect-${effect}`,
+                    `${t('document.textEffect', 'Text effect')}: ${t(`document.textEffectName.${effect}`, effectLabels[effect])}`,
+                    { textEffect: effect },
+                    format.textEffect === effect,
+                  ),
+                ),
+                ...FONT_COLOURS.map(([name, colour]) => ({
+                  id: `document.character-advanced.effect-colour.${colour}`,
+                  label: `${t('document.textEffectColour', 'Effect colour')}: ${name}`,
+                  icon: swatchIcon(colour),
+                  separatorBefore: colour === FONT_COLOURS[0][1],
+                  checked: format.effectColor === colour,
+                  onSelect: () =>
+                    apply({ textEffect: format.textEffect ?? 'shadow', effectColor: colour }),
+                })),
+                ...FONT_COLOURS.map(([name, colour]) => ({
+                  id: `document.character-advanced.shading.${colour}`,
+                  label: `${t('document.characterShading', 'Character shading')}: ${name}`,
+                  icon: swatchIcon(colour),
+                  separatorBefore: colour === FONT_COLOURS[0][1],
+                  checked: format.shadingColor === colour,
+                  onSelect: () => apply({ shadingColor: colour }),
+                })),
+                preset(
+                  'shading-none',
+                  t('document.characterShadingNone', 'No character shading'),
+                  { shadingColor: null },
+                  !format.shadingColor,
+                ),
+                ...FONT_COLOURS.map(([name, colour]) => ({
+                  id: `document.character-advanced.border.${colour}`,
+                  label: `${t('document.characterBorder', 'Character border')}: ${name}`,
+                  icon: swatchIcon(colour),
+                  separatorBefore: colour === FONT_COLOURS[0][1],
+                  checked: format.borderColor === colour,
+                  onSelect: () => apply({ borderColor: colour }),
+                })),
+                preset(
+                  'border-none',
+                  t('document.characterBorderNone', 'No character border'),
+                  { borderColor: null },
+                  !format.borderColor,
+                ),
               ],
             };
           })(),
