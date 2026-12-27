@@ -121,6 +121,8 @@ export interface AppearanceItem {
   stroke?: StrokeStyle;
   /** Brush definition applied to this stroke item (parity §11). */
   brushId?: string;
+  /** Overprint this fill/stroke in print output (Attributes panel, §21). */
+  overprint?: boolean;
 }
 /** Warp styles (parity §14/§17): the 15 Illustrator warp presets. */
 export type WarpStyle =
@@ -548,9 +550,24 @@ export interface Artboard {
   width: number;
   height: number;
 }
+export interface DocumentMetadata {
+  title: string;
+  author: string;
+  description: string;
+  keywords: string[];
+  copyrightStatus: 'unknown' | 'copyrighted' | 'public-domain';
+  copyrightNotice: string;
+  copyrightUrl: string;
+}
 export interface VectorDocument {
   version: 2;
   name: string;
+  /** Document colour mode (Document Setup / print, §1/§21). */
+  colorMode: 'rgb' | 'cmyk';
+  /** Bleed per side in points (Document Setup, §1/§21). */
+  bleed: { top: number; right: number; bottom: number; left: number };
+  /** Document Info / XMP metadata (§1/§26). */
+  metadata: DocumentMetadata;
   artboards: Artboard[];
   nodes: VectorNode[];
   swatches: Swatch[];
@@ -833,6 +850,17 @@ export function createDocument(name = 'Untitled artwork'): VectorDocument {
   return {
     version: 2,
     name,
+    colorMode: 'rgb',
+    bleed: { top: 0, right: 0, bottom: 0, left: 0 },
+    metadata: {
+      title: name,
+      author: '',
+      description: '',
+      keywords: [],
+      copyrightStatus: 'unknown',
+      copyrightNotice: '',
+      copyrightUrl: '',
+    },
     artboards: [{ id: newId('artboard'), name: 'Artboard 1', x: 0, y: 0, width: 800, height: 600 }],
     nodes: [],
     swatches: structuredClone(DEFAULT_SWATCHES),
@@ -871,6 +899,35 @@ export function normalizeDocument(input: unknown): VectorDocument {
   if (Array.isArray(raw.symbols)) doc.symbols = raw.symbols as SymbolDef[];
   if (Array.isArray(raw.widthProfiles))
     doc.widthProfiles = raw.widthProfiles as VectorDocument['widthProfiles'];
+  if (raw.colorMode === 'cmyk' || raw.colorMode === 'rgb') doc.colorMode = raw.colorMode;
+  if (raw.bleed && typeof raw.bleed === 'object') {
+    const bleed = raw.bleed as Record<string, unknown>;
+    for (const side of ['top', 'right', 'bottom', 'left'] as const) {
+      const value = bleed[side];
+      if (typeof value === 'number' && Number.isFinite(value))
+        doc.bleed[side] = Math.min(2000, Math.max(0, value));
+    }
+  }
+  if (raw.metadata && typeof raw.metadata === 'object') {
+    const meta = raw.metadata as Record<string, unknown>;
+    for (const key of [
+      'title',
+      'author',
+      'description',
+      'copyrightNotice',
+      'copyrightUrl',
+    ] as const) {
+      if (typeof meta[key] === 'string') doc.metadata[key] = meta[key] as string;
+    }
+    if (Array.isArray(meta.keywords))
+      doc.metadata.keywords = meta.keywords.filter((k): k is string => typeof k === 'string');
+    if (
+      meta.copyrightStatus === 'copyrighted' ||
+      meta.copyrightStatus === 'public-domain' ||
+      meta.copyrightStatus === 'unknown'
+    )
+      doc.metadata.copyrightStatus = meta.copyrightStatus;
+  }
   if (typeof raw.rasterEffectsResolution === 'number')
     doc.rasterEffectsResolution = raw.rasterEffectsResolution;
   if (raw.transparencyGrid && typeof raw.transparencyGrid === 'object')
