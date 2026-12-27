@@ -44,7 +44,48 @@ export function fromClipperPaths(paths: {
   return rings;
 }
 type BoolOp = 'union' | 'intersect' | 'difference' | 'xor';
-export function boolRings(c: ClipperLike, op: BoolOp, subject: Ring[], clip: Ring[]): Ring[] {
+
+const ringArea = (ring: Ring): number => {
+  let area = 0;
+  for (let i = 0; i < ring.length; i++) {
+    const [x1, y1] = ring[i];
+    const [x2, y2] = ring[(i + 1) % ring.length];
+    area += x1 * y2 - x2 * y1;
+  }
+  return area / 2;
+};
+
+/**
+ * Boolean robustness (§6): drop duplicate/coincident points and
+ * zero-area sliver rings before Clipper2 sees them; self-intersecting
+ * and hole rings keep their meaning through the boolean.
+ */
+export function sanitizeRing(ring: Ring, epsilon = 1e-9): Ring {
+  const points: Ring = [];
+  for (const point of ring) {
+    const last = points[points.length - 1];
+    if (!last || Math.hypot(point[0] - last[0], point[1] - last[1]) > epsilon) {
+      points.push(point);
+    }
+  }
+  while (
+    points.length > 1 &&
+    Math.hypot(
+      points[0][0] - points[points.length - 1][0],
+      points[0][1] - points[points.length - 1][1],
+    ) <= epsilon
+  ) {
+    points.pop();
+  }
+  return points.length >= 3 && Math.abs(ringArea(points)) > epsilon ? points : [];
+}
+
+export const sanitizeRings = (rings: Ring[], epsilon = 1e-9): Ring[] =>
+  rings.map((ring) => sanitizeRing(ring, epsilon)).filter((ring) => ring.length >= 3);
+
+export function boolRings(c: ClipperLike, op: BoolOp, subjectIn: Ring[], clipIn: Ring[]): Ring[] {
+  const subject = sanitizeRings(subjectIn);
+  const clip = sanitizeRings(clipIn);
   if (subject.length === 0) return op === 'union' || op === 'xor' ? clip : [];
   if (clip.length === 0) return op === 'intersect' ? [] : subject;
   const fn = { union: c.UnionD, intersect: c.IntersectD, difference: c.DifferenceD, xor: c.XorD }[

@@ -10,7 +10,9 @@ import {
   type Vec,
   type VectorNode,
 } from './model';
-import type { PathfinderPiece, Ring } from './pathfinder';
+import { type PathfinderPiece, type Ring, sanitizeRings } from './pathfinder';
+
+export { sanitizeRing, sanitizeRings } from './pathfinder';
 import { simplifySubpaths } from './path-ops';
 
 /**
@@ -70,33 +72,6 @@ const ringArea = (ring: Ring): number => {
   }
   return area / 2;
 };
-
-/**
- * Boolean robustness: drop duplicate/coincident points and zero-area
- * sliver rings; self-intersecting and hole rings keep their meaning.
- */
-export function sanitizeRing(ring: Ring, epsilon = 1e-9): Ring {
-  const points: Ring = [];
-  for (const point of ring) {
-    const last = points[points.length - 1];
-    if (!last || Math.hypot(point[0] - last[0], point[1] - last[1]) > epsilon) {
-      points.push(point);
-    }
-  }
-  while (
-    points.length > 1 &&
-    Math.hypot(
-      points[0][0] - points[points.length - 1][0],
-      points[0][1] - points[points.length - 1][1],
-    ) <= epsilon
-  ) {
-    points.pop();
-  }
-  return points.length >= 3 && Math.abs(ringArea(points)) > epsilon ? points : [];
-}
-
-export const sanitizeRings = (rings: Ring[], epsilon = 1e-9): Ring[] =>
-  rings.map((ring) => sanitizeRing(ring, epsilon)).filter((ring) => ring.length >= 3);
 
 function removeCollinear(ring: Ring, epsilon: number): Ring {
   if (ring.length < 4) return ring;
