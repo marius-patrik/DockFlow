@@ -47,9 +47,9 @@ describe('sheet workbook file checks', () => {
 
   test('compatibility flags XLOOKUP and custom properties', () => {
     const findings = checkCompatibility(fixture());
-    expect(findings.some((f) => f.kind === 'modern-function' && f.message.includes('XLOOKUP'))).toBe(
-      true,
-    );
+    expect(
+      findings.some((f) => f.kind === 'modern-function' && f.message.includes('XLOOKUP')),
+    ).toBe(true);
     expect(findings.some((f) => f.kind === 'custom-properties')).toBe(true);
   });
 

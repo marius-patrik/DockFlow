@@ -6,6 +6,13 @@ import { z } from 'zod';
 import { sheetWorkbooks } from '../db/schema';
 import { SHEET_FUNCTION_CATEGORIES, searchSheetFunctions } from '../lib/sheet-function-catalogue';
 import { blankWorkbook, sheetWorkbookSchema } from '../lib/sheet-model';
+import {
+  checkAccessibility,
+  checkCompatibility,
+  inspectWorkbook,
+  removePersonalInfo,
+  validateCustomProperties,
+} from '../lib/sheet-workbook-file';
 import { assertWriteBaseCurrent } from './assert-write-base-current';
 import { decodeBase64WithCap } from './decode-base64-with-cap';
 import { hostProcedure, protectedProcedure, requireDb, t } from './procedure';
@@ -97,6 +104,17 @@ export const sheetRouter = t.router({
       const db = requireDb();
       const current = await ownedWorkbook(ctx.session.user.id, input.id);
       if (input.baseUpdatedAt) assertWriteBaseCurrent(input.baseUpdatedAt, current.updatedAt);
+      const currentWorkbook = sheetWorkbookSchema.parse(current.workbook);
+      if (currentWorkbook.final && input.workbook?.final !== false)
+        throw new TRPCError({
+          code: 'FORBIDDEN',
+          message: 'Workbook is marked as final (read-only). Clear final status to edit.',
+        });
+      if (input.workbook) {
+        const check = validateCustomProperties(input.workbook.customProperties);
+        if (!check.ok) throw new TRPCError({ code: 'BAD_REQUEST', message: check.error });
+        input.workbook = { ...input.workbook, customProperties: check.properties };
+      }
       const [row] = await db
         .update(sheetWorkbooks)
         .set({
@@ -277,6 +295,65 @@ export const sheetRouter = t.router({
       categories: [...SHEET_FUNCTION_CATEGORIES],
       functions: searchSheetFunctions(input.query ?? '', input.category),
     })),
+  /** Inspect Document report (docs/plans/sheet-workbook-file.md). */
+  inspect: protectedProcedure
+    .input(z.object({ workbook: sheetWorkbookSchema }))
+    .mutation(({ input }) => ({ findings: inspectWorkbook(input.workbook) })),
+  accessibility: protectedProcedure
+    .input(z.object({ workbook: sheetWorkbookSchema }))
+    .mutation(({ input }) => ({ findings: checkAccessibility(input.workbook) })),
+  compatibility: protectedProcedure
+    .input(z.object({ workbook: sheetWorkbookSchema }))
+    .mutation(({ input }) => ({ findings: checkCompatibility(input.workbook) })),
+  removePersonalInfo: protectedProcedure
+    .input(z.object({ workbook: sheetWorkbookSchema }))
+    .mutation(({ input }) => ({ workbook: removePersonalInfo(input.workbook) })),
+  /** Mark as Final on/off for a saved workbook. */
+  setFinal: protectedProcedure
+    .input(z.object({ id: z.number().int(), final: z.boolean() }))
+    .mutation(async ({ ctx, input }) => {
+      const db = requireDb();
+      const current = await ownedWorkbook(ctx.session.user.id, input.id);
+      const workbook = { ...sheetWorkbookSchema.parse(current.workbook), final: input.final };
+      const [row] = await db
+        .update(sheetWorkbooks)
+        .set({ workbook, updatedAt: new Date() })
+        .where(eq(sheetWorkbooks.id, input.id))
+        .returning();
+      return toClient(row);
+    }),
+  /** Save As: new saved workbook under a new name; original untouched. */
+  saveAs: protectedProcedure
+    .input(
+      z.object({
+        id: z.number().int().optional(),
+        workbook: sheetWorkbookSchema.optional(),
+        name: nameInput,
+      }),
+    )
+    .mutation(async ({ ctx, input }) => {
+      const source =
+        input.workbook ??
+        (input.id !== undefined
+          ? sheetWorkbookSchema.parse((await ownedWorkbook(ctx.session.user.id, input.id)).workbook)
+          : null);
+      if (!source) throw new TRPCError({ code: 'BAD_REQUEST', message: 'id or workbook required' });
+      const check = validateCustomProperties(source.customProperties);
+      if (!check.ok) throw new TRPCError({ code: 'BAD_REQUEST', message: check.error });
+      const workbook = {
+        ...source,
+        id: `workbook-${Date.now().toString(36)}`,
+        name: input.name,
+        customProperties: check.properties,
+        final: false,
+      };
+      const db = requireDb();
+      const [row] = await db
+        .insert(sheetWorkbooks)
+        .values({ userId: ctx.session.user.id, name: input.name, workbook })
+        .returning();
+      return toClient(row);
+    }),
   /** Open a workspace .xlsx file (host access). */
   openFile: hostProcedure
     .input(z.object({ path: z.string().min(1).max(1024) }))

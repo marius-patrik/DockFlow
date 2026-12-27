@@ -208,3 +208,35 @@ assert(Math.abs((calc5[0].value as number) - 125) < 1e-9, 'slice5 NPV+SUMSQ');
 assert(calc5[1].value === 2.5, 'slice5 PERCENTILE.INC');
 assert(searchSheetFunctions('irr')[0]?.name === 'IRR', 'slice5 catalogue search');
 console.log('sheet slice5 smoke: all ok');
+
+// Slice 6: workbook properties, inspect/accessibility/compatibility.
+import {
+  checkAccessibility,
+  checkCompatibility,
+  inspectWorkbook,
+  removePersonalInfo,
+} from '../src/lib/sheet-workbook-file';
+
+const wb6 = blankWorkbook('Slice6');
+wb6.properties = { title: 'Budget 2027', author: 'Ada', tags: 'finance', category: 'Reports' };
+wb6.customProperties = [{ name: 'Department', type: 'text', value: 'Finance' }];
+wb6.sheets[wb6.sheetOrder[0]].cellData = { '0': { '0': { f: '=XLOOKUP(1,A:A,B:B)' } } };
+const bytes6 = await workbookToXlsx(wb6);
+const rt6 = await xlsxToWorkbook(bytes6, 'Slice6');
+assert(rt6.properties.title === 'Budget 2027', 'slice6 xlsx title round-trips');
+assert(rt6.properties.author === 'Ada', 'slice6 xlsx author round-trips');
+assert(rt6.properties.tags === 'finance', 'slice6 xlsx tags round-trip');
+assert(
+  inspectWorkbook(wb6).some((f) => f.kind === 'personal-info'),
+  'slice6 inspect finds personal info',
+);
+assert(removePersonalInfo(wb6).properties.author === undefined, 'slice6 personal info removed');
+assert(
+  checkAccessibility(wb6).some((f) => f.kind === 'default-sheet-name'),
+  'slice6 accessibility default sheet name',
+);
+assert(
+  checkCompatibility(wb6).some((f) => f.kind === 'modern-function'),
+  'slice6 compatibility XLOOKUP',
+);
+console.log('sheet slice6 smoke: all ok');

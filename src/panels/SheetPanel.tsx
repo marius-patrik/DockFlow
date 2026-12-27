@@ -7,6 +7,7 @@ import { Calculator, Download, FilePlus2, Save, Table2, Trash2, Upload } from 'l
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { PanelLoading, SignInRequired } from '@/components/PanelStates';
+import { SheetFileSection } from '@/components/sheet/sheet-file-section';
 import { SheetFunctionsSection } from '@/components/sheet/sheet-functions-section';
 import { SheetRulesSection } from '@/components/sheet/sheet-rules-section';
 import { toast } from '@/components/ui/toast';
@@ -85,6 +86,12 @@ export function SheetPanel() {
   const createFromTemplate = useMutation(trpc.sheet.createFromTemplate.mutationOptions());
   const exportXlsx = useMutation(trpc.sheet.exportXlsx.mutationOptions());
   const evaluateRules = useMutation(trpc.sheet.evaluateRules.mutationOptions());
+  const inspect = useMutation(trpc.sheet.inspect.mutationOptions());
+  const accessibility = useMutation(trpc.sheet.accessibility.mutationOptions());
+  const compatibility = useMutation(trpc.sheet.compatibility.mutationOptions());
+  const removePersonal = useMutation(trpc.sheet.removePersonalInfo.mutationOptions());
+  const saveAs = useMutation(trpc.sheet.saveAs.mutationOptions());
+  const setFinal = useMutation(trpc.sheet.setFinal.mutationOptions());
 
   useEffect(() => {
     if (!containerRef.current || univerRef.current) return;
@@ -357,6 +364,38 @@ export function SheetPanel() {
             No saved workbooks. Save this one or open an .xlsx file.
           </p>
         )}
+        <SheetFileSection
+          snapshot={snapshot}
+          apply={(workbook) => {
+            loadWorkbook({ ...workbook, name }, workbookId);
+            setDirty(true);
+          }}
+          workbookId={workbookId}
+          runCheck={async (kind, workbook) => {
+            const mutation =
+              kind === 'inspect'
+                ? inspect
+                : kind === 'accessibility'
+                  ? accessibility
+                  : compatibility;
+            return (await mutation.mutateAsync({ workbook })).findings;
+          }}
+          removePersonalInfo={async (workbook) =>
+            (await removePersonal.mutateAsync({ workbook })).workbook
+          }
+          saveAs={async (workbook, saveName) => {
+            const row = await saveAs.mutateAsync({ workbook, name: saveName });
+            loadWorkbook(row.workbook, row.id);
+            await queryClient.invalidateQueries({ queryKey: trpc.sheet.list.queryKey() });
+            toast.add({ type: 'success', title: t('sheet.saved') });
+          }}
+          setFinal={async (final) => {
+            if (workbookId === null) return null;
+            const row = await setFinal.mutateAsync({ id: workbookId, final });
+            await queryClient.invalidateQueries({ queryKey: trpc.sheet.list.queryKey() });
+            return row.workbook;
+          }}
+        />
         <SheetFunctionsSection
           snapshot={snapshot}
           apply={(workbook) => {
