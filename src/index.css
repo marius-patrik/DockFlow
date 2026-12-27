@@ -943,6 +943,15 @@ svg.lucide.size-12,
   --menubar-item-font-weight: 500;
   --menubar-item-radius: var(--radius-sm);
   --menubar-item-hover-background: var(--muted);
+  --window-title-align: left;
+  --window-title-font: var(--font-sans);
+  --window-title-font-size: var(--text-sm);
+  --window-title-font-weight: 600;
+  --window-title-color: var(--foreground);
+  --window-title-letter-spacing: 0px;
+  --window-title-transform: none;
+  --window-title-max-width: 32rem;
+  --window-title-opacity: 1;
   --layout-controls-size: 1.75rem;
   --layout-controls-icon-size: 1rem;
   --layout-controls-radius: var(--button-radius);
@@ -2209,6 +2218,23 @@ html[data-density="spacious"] {
 }
 [data-shell-region="statusbar"] [data-slot="menubar-trigger"] {
   padding-inline: var(--statusbar-item-padding-x);
+}
+
+/* Window title element (§L): alignment/font are --window-title-* vars;
+   the element owns no spacing (region gap separates it), text truncates
+   at the max-width var. */
+[data-window-title] {
+  min-width: 0;
+  max-width: var(--window-title-max-width);
+  text-align: var(--window-title-align);
+  font-family: var(--window-title-font);
+  font-size: var(--window-title-font-size);
+  font-weight: var(--window-title-font-weight);
+  color: var(--window-title-color);
+  letter-spacing: var(--window-title-letter-spacing);
+  text-transform: var(--window-title-transform);
+  opacity: var(--window-title-opacity);
+  line-height: 1;
 }
 
 /* Omnibar internals, single-source: pill padding-inline is 1x minus its

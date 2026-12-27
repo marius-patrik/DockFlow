@@ -40,6 +40,14 @@
             "align": "auto"
           },
           {
+            "instanceId": "titlebar-window-title",
+            "elementId": "window-title",
+            "flexGrow": 1,
+            "flexShrink": 1,
+            "flexBasis": "auto",
+            "align": "auto"
+          },
+          {
             "instanceId": "titlebar-spacer",
             "elementId": "spacer",
             "flexGrow": 1,

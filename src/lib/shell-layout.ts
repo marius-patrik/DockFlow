@@ -144,6 +144,16 @@ export const SHELL_ELEMENTS: ShellElementDef[] = [
     settingsKeys: ['appearance.windowControls'],
   },
   {
+    id: 'window-title',
+    label: 'Window title',
+    description:
+      'Window title text (window.title template, else the active panel). Alignment and font are --window-title-* theme vars.',
+    allowedRegions: ALL,
+    settingsKeys: ['window.title'],
+    defaultFlexGrow: 1,
+    defaultFlexShrink: 1,
+  },
+  {
     id: 'menubar',
     label: 'Menu bar',
     description: 'File / Edit / View / panel / Window / Help menus.',

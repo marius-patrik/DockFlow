@@ -2748,3 +2748,10 @@ Older entries: `docs/maintenance-log-archive.md`.
   `src/server/music-accessibility.ts` (4 procedures, auto-MCP),
   EN/CS/SK strings, unit tests 12/12, smoke all ok. 9 parity
   boxes flipped (193 checked / 295 open).
+- 2026-12-27: Styling §L window title: general `window-title` shell
+  element (window.title template / active panel, Configure… owns the
+  template, grows by default) + 9 `--window-title-*` vars (align/font/
+  size/weight/colour/spacing/transform/max-width/opacity); macOS profile
+  centres it in the titlebar, Windows left-aligns as data. Plan
+  `docs/plans/styling-window-title.md`; STYLING-ENGINE §L complete,
+  179 done / 57 open on this base; unit tests window-title 4/4.
