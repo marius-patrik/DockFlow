@@ -1694,5 +1694,92 @@ check(
     ]) === 'clockwise',
 );
 
+// Slice 20: appearance panel stack + graphic styles (§7).
+const appearance20 = await import('../src/lib/illustrator/appearance-stack');
+const { illustratorAppearanceProcedures: appearanceProcs20 } = await import(
+  '../src/server/illustrator-appearance'
+);
+check(
+  'slice20 procedures present (auto-MCP)',
+  'appearanceRows' in appearanceProcs20 &&
+    'appearanceRowOp' in appearanceProcs20 &&
+    'appearanceCopy' in appearanceProcs20 &&
+    'appearanceTarget' in appearanceProcs20 &&
+    'graphicStyleOp' in appearanceProcs20 &&
+    'graphicStyleLibrary' in appearanceProcs20 &&
+    'defaultAppearance' in appearanceProcs20,
+);
+const doc20 = createDocument('Appearance smoke');
+const node20 = {
+  kind: 'path' as const,
+  id: 'node20',
+  name: 'node20',
+  subpaths: [
+    {
+      closed: true,
+      anchors: [
+        { point: { x: 0, y: 0 } },
+        { point: { x: 40, y: 0 } },
+        { point: { x: 40, y: 40 } },
+        { point: { x: 0, y: 40 } },
+      ],
+    },
+  ],
+  appearance: {
+    opacity: 0.8,
+    items: [strokeItem(solidPaint('#000000'), 3), fillItem(solidPaint('#00ff00'))],
+    effects: [
+      { id: 'fx20', kind: 'warp' as const, visible: true, style: 'arc' as const, bend: 10, horizontal: 0, vertical: 0 },
+    ],
+  },
+  visible: true,
+  locked: false,
+  layerId: 'layer-1',
+};
+doc20.nodes = [node20 as never, { ...node20, id: 'node20b', name: 'node20b' } as never];
+const rows20 = appearance20.appearanceRows(node20.appearance as never);
+check(
+  'slice20 unified rows + opacity last',
+  rows20.length === 4 && rows20[3].type === 'opacity' && rows20[2].type === 'effect',
+);
+const reordered20 = appearance20.reorderAppearanceRow(node20.appearance as never, 'fx20', 0);
+check(
+  'slice20 drag reorder interleaves effect',
+  appearance20.appearanceRows(reordered20)[0].id === 'fx20',
+);
+let styled20 = appearance20.createGraphicStyle(doc20, 'node20', 'Smoke style');
+const style20 = styled20.graphicStyles[0];
+styled20 = appearance20.applyGraphicStyleToNodes(styled20, style20.id, ['node20b']);
+check(
+  'slice20 style apply sets link',
+  styled20.nodes[1].appearance.graphicStyleId === style20.id &&
+    styled20.nodes[1].appearance.items.length === 2,
+);
+const library20 = appearance20.openGraphicStyleLibrary(doc20, 'Buttons');
+check('slice20 built-in library opens', library20.graphicStyles.length === 3);
+const exported20 = appearance20.exportGraphicStyleLibrary(library20);
+check(
+  'slice20 library export/import round-trip',
+  appearance20.importGraphicStyleLibrary(createDocument('x'), exported20).graphicStyles.length === 3,
+);
+const groupDoc20 = createDocument('Group appearance smoke');
+groupDoc20.nodes = [
+  {
+    kind: 'group',
+    id: 'group20',
+    name: 'group20',
+    children: [node20],
+    appearance: { items: [fillItem(solidPaint('#0000ff'))], opacity: 0.5 },
+    visible: true,
+    locked: false,
+    layerId: 'layer-1',
+  } as never,
+];
+check(
+  'slice20 group appearance overlay evaluates',
+  evaluateDocument(groupDoc20).some((entry) => entry.node.id === 'group20-group-appearance'),
+);
+
+
 if (failures) process.exit(1);
 console.log('illustrator smoke: all ok');
