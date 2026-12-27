@@ -66,3 +66,10 @@ Patrik, 2026-12-27: "settings need a big cleanup".
   options match panel ids.
 - Typecheck + biome on touched files; headless screenshot of the
   Settings panel (test account) for nav grouping/modified dots.
+
+## Status
+
+Done 2026-12-27 (plan, schema+aliases, UI commits). Verified: unit
+tests (alias ingress + schema sanity), headless Settings screenshot
+with legacy-key seed (Layout modified count 2 from aliased values).
+Full verify/typecheck carry parallel-tree errors outside this change.

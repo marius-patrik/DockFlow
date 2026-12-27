@@ -260,8 +260,12 @@ medians (`scripts/latency-check.ts`, 4x regression gate).
   in a trailing `%% dockflow:visual {json}` comment. Non-flowchart types stay
   code+preview with a notice; unparsed lines are preserved verbatim
   (`extraLines`) and warned about, never silently dropped.
-- Settings: schema repo-root `settings.json`, custom renderer, shadcn field +
-  zod, values localStorage + Postgres. Parametric theming `src/lib/theme.ts`
+- Settings: schema repo-root `settings.json` (sections General/Layout/
+  Appearance/per-app; every field described; cleanup contract
+  `docs/plans/settings-cleanup.md`), custom renderer, shadcn field +
+  zod, values localStorage + Postgres, per profile. Renamed keys keep
+  permanent read aliases (`src/lib/setting-key-aliases.ts`, migrated at
+  every ingress by `migrateSettingKeys`); write current names only. Parametric theming `src/lib/theme.ts`
   (125+ vars); Monaco/xterm/Mermaid/Dockview follow vars. Colour parsing
   `src/lib/color/` (one function per file); `themeColorHex()` normalises for Monaco/xterm.
   Monaco: `--editor-*` vars default to shell var() chains (syntax rides the
@@ -569,16 +573,11 @@ medians (`scripts/latency-check.ts`, 4x regression gate).
 
 ## Maintenance log
 
-- 2026-12-27: macOS profile hides omnibar + status bar and disables
-  secondary panel/sidebar completely, via general customisation only:
-  shell-layout config `hiddenRegions` (parse/migrations/editor bar
-  toggles; TitleBar/AppFooter render nothing for a hidden region
-  outside edit mode), `general.omnibarLocation: hidden`, and new
-  boolean settings `general.secondaryPanelEnabled` /
-  `general.secondarySidebarEnabled` (default on, theme-managed;
-  toggle elements vanish, layout.ts gates toggle/reveal/open-in-area
-  and hides an open area when turned off). macOS layer sets all of
-  them and drops the omnibar/secondary-toggle elements.
+- 2026-12-27: settings cleanup (plan above): Layout section split from
+  General, misnamed keys renamed with aliases, start-panel/sidebar
+  labels current, grouped Settings nav + modified dots/counts +
+  per-field reset. macOS profile hides omnibar/status bar, disables
+  secondary panel/sidebar via `hiddenRegions` + `general.secondary*Enabled`.
 
 - 2026-12-27: VS Code profile exact-match rebuild (plan
   `docs/plans/vscode-profile.md`, parity `docs/parity/vscode.md`):
