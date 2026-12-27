@@ -1150,6 +1150,8 @@ export interface VectorDocument {
   graphs: GraphSpec[];
   dimensions: DimensionSpec[];
   perspective: PerspectiveGrid;
+  /** Saved perspective grid presets (§18); absent in older documents. */
+  perspectivePresets?: { id: string; name: string; grid: PerspectiveGrid }[] | undefined;
   guides: GuideDef[];
   /** Named saved selections (parity §5). */
   savedSelections: SavedSelection[];
@@ -1183,6 +1185,20 @@ export interface VectorDocument {
     scaleStrokesAndEffects: boolean;
     /** Bounds include stroke weight (preview) vs geometry only (§4). */
     usePreviewBounds: boolean;
+    /** Grid line colour + draw order vs artwork (§18). */
+    gridColor: string;
+    gridInFront: boolean;
+    /** Guide rendering style (§18). */
+    guideStyle: 'solid' | 'dashed';
+    /** Pixel preview + align new objects to the pixel grid (§18). */
+    pixelPreview: boolean;
+    alignNewObjectsToPixelGrid: boolean;
+    /** Presentation mode hides panel chrome around the canvas (§18). */
+    presentationMode: boolean;
+    /** Preview renderer: GPU, CPU fallback, or outline (§18). */
+    previewMode: 'gpu' | 'cpu' | 'outline';
+    animatedZoom: boolean;
+    scrubbyZoom: boolean;
   };
 }
 let counter = 0;
@@ -1542,6 +1558,15 @@ export function createDocument(name = 'Untitled artwork'): VectorDocument {
       highlightAnchorsOnHover: true,
       scaleStrokesAndEffects: false,
       usePreviewBounds: false,
+      gridColor: '#adb5bd',
+      gridInFront: false,
+      guideStyle: 'solid',
+      pixelPreview: false,
+      alignNewObjectsToPixelGrid: false,
+      presentationMode: false,
+      previewMode: 'gpu',
+      animatedZoom: true,
+      scrubbyZoom: true,
     },
   };
 }

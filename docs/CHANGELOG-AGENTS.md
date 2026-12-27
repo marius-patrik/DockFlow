@@ -4886,3 +4886,9 @@ Older entries: `docs/maintenance-log-archive.md`.
 
 - 2026-12-27: Video slice 27 hard limits §30 — 8-entry catalogue (DRM/EME, Dolby/DTS:X, BD-J/AACS, DVD CSS/region, hardware codecs, bitstream passthrough, codec patents, capture/disc) with web vs Tauri statements + workarounds, live client probe (EME + MediaCapabilities), Hard limits sidebar section EN/CS/SK, `video.hardLimitsCatalogue/Assess` auto-MCP; parity 275 checked / 199 open; unit 4/4 + smoke check.
 - 2026-12-27: Video slice 28 server pipeline §31 — 15-entry catalogue, decision matrix, probe cache (hash+size+mtime) + conditional Range (ETag/304/If-Range/suffix/416) wired in server, segment-cache LRU quota, prioritised fair job queue, worker caps, HMAC signed expiring URLs, revisioned watch merge, context-bus payload, Server pipeline sidebar section EN/CS/SK, `video.pipeline*` auto-MCP; parity 289 checked / 185 open (bitmap burn-in partial, PGS OCR §32); unit 8/8 + smoke check.
+- 2026-12-27: Vector slice 28 view system (§18): `view-system.ts`
+  rulers/grid/guides/pixel/zoom-hand-rotation-navigator/info/
+  perspective-define+presets+handles+in-plane, View panel tab,
+  canvas rulers/grid/trim/outline overlay, Shift+P/Ctrl+Shift+I,
+  illustrator.viewCatalogue/viewInfo/viewOp auto-MCP; parity
+  420→431 checked / 283 open; unit tests 11/11.

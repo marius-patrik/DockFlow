@@ -216,7 +216,6 @@ check(
   }).length > 9 && patterns24.builtinPatternLibraries().length >= 2,
 );
 
-if (failures) process.exit(1);
 console.log('illustrator smoke: all ok');
 
 import { dashPolyline, strokePolygons } from '../src/components/illustrator/webgpu-renderer';
@@ -1985,6 +1984,22 @@ check(
         800,
   );
 }
+
+// Slice 28: view system (§18).
+const view28 = await import('../src/lib/illustrator/view-system');
+const { illustratorViewProcedures: viewProcs28 } = await import('../src/server/illustrator-view');
+check(
+  'slice28 procedures present (auto-MCP)',
+  'viewCatalogue' in viewProcs28 && 'viewInfo' in viewProcs28 && 'viewOp' in viewProcs28,
+);
+check(
+  'slice28 ruler/grid/zoom/info/perspective',
+  view28.rulerTicks(0, 200, 'pt', 0, 1).some((tick) => tick.major && tick.label === '0') &&
+    view28.gridLines({ x: 0, y: 0, width: 72, height: 72 }, 36, 4).length > 0 &&
+    view28.zoomAtPoint({ scale: 1, offsetX: 0, offsetY: 0 }, { x: 100, y: 50 }, 2).scale === 2 &&
+    view28.previewStatus('gpu', false).effective === 'canvas2d' &&
+    view28.definePerspectiveGrid(createDocument().perspective, { opacity: 5 }).opacity === 1,
+);
 
 if (failures) process.exit(1);
 console.log('illustrator smoke: all ok');

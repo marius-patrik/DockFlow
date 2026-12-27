@@ -1173,7 +1173,16 @@ export const WHATS_NEW: WhatsNewEntry[] = [
     date: '2026-12-27',
     title: 'Vector Align: key object/artboard, distribute spacing, pixel grid, glyph bounds',
     surface: 'Vector panel',
+  },
+  {
+    date: '2026-12-27',
     title: 'Sheet: workbook properties, custom properties, Mark as Final, Inspect, accessibility + compatibility checks, Save As',
     surface: 'Sheet panel',
+  },
+  {
+    date: '2026-12-27',
+    title:
+      'Vector View: rulers, grid, guides, navigator, trim/presentation, outline preview, perspective presets',
+    surface: 'Vector panel',
   },
 ];
