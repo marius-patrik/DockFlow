@@ -342,14 +342,14 @@
 - [x] Limit rules (N tracks, by most/least recent, random)
 - [x] Live updating smart playlists
 - [x] Smart playlist templates (never played, forgotten favourites, new this month, top rated)
-- [ ] Dynamic mixes (daily/weekly generated from listening)
-- [ ] On-repeat / repeat-rewind mixes
-- [ ] Discover weekly equivalent (from library + free sources)
-- [ ] Release radar equivalent (new from followed artists in free sources)
-- [ ] Blend equivalent (two accounts' tastes merged playlist)
-- [ ] Time-capsule / decade mixes
-- [ ] Mood/activity mixes (focus, workout, chill) from audio features
-- [ ] Smart shuffle seed mixes
+- [x] Dynamic mixes (daily/weekly generated from listening) — day/week-seeded affinity mixes in Music → Mixes (slice 38)
+- [x] On-repeat / repeat-rewind mixes — 14-day rotation + past-heavy/quiet-since windows (slice 38)
+- [x] Discover weekly equivalent (from library + free sources) — unplayed similar picks + ranked external candidates (slice 38)
+- [x] Release radar equivalent (new from followed artists in free sources) — followed-artist recent library + external candidates, newest first (slice 38)
+- [x] Blend equivalent (two accounts' tastes merged playlist) — own taste profile + supplied second profile, shared first, fair alternation (slice 38)
+- [x] Time-capsule / decade mixes — decade picker, most-played decade default (slice 38)
+- [x] Mood/activity mixes (focus, workout, chill) from audio features — bpm/energy/valence/danceability fit, genre fallback stated per pick (slice 38)
+- [x] Smart shuffle seed mixes — seed track similarity (artist/genre/tempo/key) with artist spacing (slice 38)
 - [x] Rule preview count before save
 - [x] Export smart playlist as static snapshot
 

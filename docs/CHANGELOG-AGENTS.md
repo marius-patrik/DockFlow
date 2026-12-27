@@ -4970,3 +4970,11 @@ Older entries: `docs/maintenance-log-archive.md`.
   174 safe-remove, 37 orphan-merged, 13 merged-dirty. Unit tests
   6/6, autonomy-smoke checks added. Also split a fused whats-new
   tail entry (Vector Align / Sheet) found en route.
+- 2026-12-27: Music slice 38 dynamic mixes: pure engine
+  (`music-dynamic-mixes.ts`) — daily/weekly day/week-seeded affinity,
+  on-repeat, repeat-rewind, discover (unplayed + external candidates),
+  release radar (followed), blend (two taste profiles, fair
+  alternation), time capsule/decade, mood from audio features,
+  smart shuffle seed; `music.dynamicMix*`/`tasteProfile`/
+  `saveDynamicMix` auto-MCP, Mixes section, EN/CS/SK.
+  8 boxes flipped (322/166).
