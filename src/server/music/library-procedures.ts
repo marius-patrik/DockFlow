@@ -272,7 +272,7 @@ export const musicLibraryProcedures = {
     .input(
       z.object({
         ids: z.array(z.number().int()).min(1).max(500),
-        patch: z.record(
+        patch: z.partialRecord(
           z.enum(MUSIC_METADATA_FIELDS),
           z.union([z.string().max(20000), z.number(), z.boolean(), z.null()]),
         ),
