@@ -17,18 +17,42 @@ export interface Subpath {
   anchors: Anchor[];
   closed: boolean;
 }
+/** The 16 Illustrator transparency blend modes (parity §16). */
 export type BlendMode =
   | 'normal'
-  | 'multiply'
-  | 'screen'
-  | 'overlay'
   | 'darken'
+  | 'multiply'
+  | 'color-burn'
   | 'lighten'
+  | 'screen'
+  | 'color-dodge'
+  | 'overlay'
+  | 'soft-light'
+  | 'hard-light'
   | 'difference'
+  | 'exclusion'
   | 'hue'
   | 'saturation'
   | 'color'
   | 'luminosity';
+export const BLEND_MODES: BlendMode[] = [
+  'normal',
+  'darken',
+  'multiply',
+  'color-burn',
+  'lighten',
+  'screen',
+  'color-dodge',
+  'overlay',
+  'soft-light',
+  'hard-light',
+  'difference',
+  'exclusion',
+  'hue',
+  'saturation',
+  'color',
+  'luminosity',
+];
 export interface GradientStop {
   offset: number; // 0..1
   color: string;
@@ -59,6 +83,15 @@ export type Paint =
   | GradientPaint
   | PatternPaint;
 export type Arrowhead = 'none' | 'triangle' | 'circle' | 'diamond' | 'bar';
+/** Width-tool point (parity §11): position 0..1 along the stroke. */
+export interface WidthPoint {
+  position: number;
+  /** Total width in points at this position. */
+  width: number;
+  /** Asymmetric sides (Alt-drag); absent = width split evenly. */
+  leftWidth?: number;
+  rightWidth?: number;
+}
 export interface StrokeStyle {
   weight: number;
   cap: 'butt' | 'round' | 'projecting';
@@ -70,6 +103,12 @@ export interface StrokeStyle {
   arrowStart: Arrowhead;
   arrowEnd: Arrowhead;
   arrowScale: number;
+  /** Variable-width profile points; absent/empty = uniform weight. */
+  widthPoints?: WidthPoint[];
+  /** Named width profile the points came from (§9 preset). */
+  widthProfile?: string;
+  /** Stylus pressure samples (0..1) captured by the paintbrush tool. */
+  pressureSamples?: number[];
 }
 /** One row of the appearance stack; items are stored top-first (panel order). */
 export interface AppearanceItem {
@@ -80,10 +119,20 @@ export interface AppearanceItem {
   blendMode: BlendMode;
   visible: boolean;
   stroke?: StrokeStyle;
+  /** Brush definition applied to this stroke item (parity §11). */
+  brushId?: string;
 }
 export interface Appearance {
   items: AppearanceItem[];
   opacity: number;
+  /** Object-level blend mode (Transparency panel); items keep their own. */
+  blendMode?: BlendMode;
+  /** Isolate blending: children blend only within the group/layer. */
+  isolateBlending?: boolean;
+  /** Knockout group: children punch through each other. */
+  knockoutGroup?: boolean;
+  /** Knockout shape: this object knocks out in a knockout group. */
+  knockout?: boolean;
 }
 export interface Swatch {
   id: string;
@@ -157,6 +206,82 @@ export interface ParagraphStyle {
   nextStyleId?: string;
   basedOnId?: string;
 }
+/** Brush artwork snapshot: geometry + appearance in its own box. */
+export interface BrushArtwork {
+  subpaths: Subpath[];
+  appearance: Appearance;
+  width: number;
+  height: number;
+}
+export type BrushKind = 'calligraphic' | 'scatter' | 'art' | 'pattern' | 'bristle';
+export type BrushVariation = 'fixed' | 'random' | 'pressure' | 'tilt' | 'bearing' | 'rotation';
+export type BrushColorization = 'none' | 'tints' | 'tints-shades' | 'hue-shift';
+/**
+ * Brush definition (parity §11). One record for every brush family;
+ * fields a family does not use keep their defaults, so the options
+ * dialog edits one shape and strokes reference the brush by id —
+ * editing a brush re-renders every stroke that uses it.
+ */
+export interface BrushDef {
+  id: string;
+  name: string;
+  kind: BrushKind;
+  builtin?: boolean;
+  library?: string;
+  // Calligraphic + bristle nib.
+  angle: number; // degrees
+  roundness: number; // percent
+  diameter: number; // points
+  variation: BrushVariation;
+  variationAmount: number; // percent
+  // Scatter.
+  size: number; // percent
+  spacing: number; // percent of artwork width
+  scatter: number; // percent of artwork height, perpendicular
+  rotation: number; // degrees
+  rotationRelative: 'path' | 'page';
+  // Art.
+  direction: 'left-to-right' | 'right-to-left' | 'top-to-bottom' | 'bottom-to-top';
+  scaleMode: 'stretch' | 'proportional' | 'between-guides';
+  overlap: 'none' | 'overlap' | 'adjust';
+  // Pattern.
+  fit: 'stretch' | 'add-space' | 'approximate';
+  tileScale: number; // percent
+  // Bristle.
+  bristleShape: 'round' | 'flat' | 'fan';
+  bristleLength: number; // percent
+  density: number; // percent
+  thickness: number; // percent
+  paintOpacity: number; // percent
+  stiffness: number; // percent
+  colorization: BrushColorization;
+  keyColor?: string;
+  artwork?: BrushArtwork;
+  cornerArtwork?: BrushArtwork;
+  startArtwork?: BrushArtwork;
+  endArtwork?: BrushArtwork;
+}
+/** Symbol definition (parity §12): artwork nodes in canvas coords. */
+export interface SymbolDef {
+  id: string;
+  name: string;
+  kind: 'static' | 'dynamic';
+  exportType: 'graphic' | 'movie-clip';
+  /** Registration point, 0..8 reading order over the 3×3 grid. */
+  registration: number;
+  nodes: VectorNode[];
+  builtin?: boolean;
+  library?: string;
+  /** 9-slice scaling guides, offsets from each edge (points). */
+  sliceGuides?: { left: number; right: number; top: number; bottom: number };
+}
+/** Opacity mask on a group (parity §16); mask artwork is luminance. */
+export interface OpacityMask {
+  nodes: VectorNode[];
+  clip: boolean;
+  invert: boolean;
+  linked: boolean;
+}
 export type TextMode = 'point' | 'area' | 'path' | 'vertical';
 export type TypeOnPathEffect = 'rainbow' | 'skew' | 'ribbon' | 'stair' | 'gravity';
 export type VectorNode =
@@ -215,8 +340,42 @@ export type VectorNode =
       appearance: Appearance;
       visible: boolean;
       locked: boolean;
+    }
+  | {
+      kind: 'group';
+      id: string;
+      name: string;
+      children: VectorNode[];
+      /** Clipping group: the topmost child clips the rest (§16). */
+      clip?: boolean;
+      /** Keep the clipping path's own fill/stroke visible. */
+      clipAppearanceRetained?: boolean;
+      opacityMask?: OpacityMask;
+      /** Symbol set: children are symbol instances (§12). */
+      symbolSet?: boolean;
+      appearance: Appearance;
+      visible: boolean;
+      locked: boolean;
+    }
+  | {
+      kind: 'symbol';
+      id: string;
+      name: string;
+      symbolId: string;
+      x: number;
+      y: number;
+      width: number;
+      height: number;
+      rotation?: number; // degrees about the centre
+      /** Dynamic-symbol instance overrides; the link stays live. */
+      overrides?: { fillColor?: string; strokeColor?: string; opacity?: number };
+      appearance: Appearance;
+      visible: boolean;
+      locked: boolean;
     };
 export type TextNode = Extract<VectorNode, { kind: 'text' }>;
+export type GroupNode = Extract<VectorNode, { kind: 'group' }>;
+export type SymbolNode = Extract<VectorNode, { kind: 'symbol' }>;
 export interface Artboard {
   id: string;
   name: string;
@@ -234,6 +393,12 @@ export interface VectorDocument {
   graphicStyles: GraphicStyle[];
   characterStyles: CharacterStyle[];
   paragraphStyles: ParagraphStyle[];
+  brushes: BrushDef[];
+  symbols: SymbolDef[];
+  /** Saved width profiles (§11): name → width points. */
+  widthProfiles: { id: string; name: string; points: WidthPoint[] }[];
+  /** Transparency grid (Document Setup, §16). */
+  transparencyGrid: { show: boolean; size: number; light: string; dark: string };
   recentColors: string[];
 }
 let counter = 0;
@@ -293,6 +458,211 @@ export const DEFAULT_SWATCHES: Swatch[] = [
   kind: 'process' as const,
   global: false,
 }));
+export function defaultBrush(kind: BrushKind, name = 'New brush'): BrushDef {
+  return {
+    id: newId('brush'),
+    name,
+    kind,
+    angle: 45,
+    roundness: 25,
+    diameter: 12,
+    variation: 'fixed',
+    variationAmount: 50,
+    size: 100,
+    spacing: 120,
+    scatter: 0,
+    rotation: 0,
+    rotationRelative: 'path',
+    direction: 'left-to-right',
+    scaleMode: 'stretch',
+    overlap: 'none',
+    fit: 'stretch',
+    tileScale: 100,
+    bristleShape: 'round',
+    bristleLength: 100,
+    density: 60,
+    thickness: 50,
+    paintOpacity: 80,
+    stiffness: 50,
+    colorization: 'tints',
+  };
+}
+const artworkOf = (subpaths: Subpath[], color: string): BrushArtwork => {
+  const pts = subpaths.flatMap((sp) => sp.anchors.map((a) => a.point));
+  const xs = pts.map((p) => p.x);
+  const ys = pts.map((p) => p.y);
+  return {
+    subpaths,
+    appearance: { items: [fillItem(solidPaint(color))], opacity: 1 },
+    width: Math.max(...xs) - Math.min(...xs) || 1,
+    height: Math.max(...ys) - Math.min(...ys) || 1,
+  };
+};
+const starSubpaths = (cx: number, cy: number, r: number): Subpath[] => [
+  {
+    closed: true,
+    anchors: Array.from({ length: 10 }, (_, i) => {
+      const a = (i / 10) * Math.PI * 2 - Math.PI / 2;
+      const rad = i % 2 === 0 ? r : r * 0.45;
+      return { point: { x: cx + rad * Math.cos(a), y: cy + rad * Math.sin(a) } };
+    }),
+  },
+];
+const circleSubpaths = (cx: number, cy: number, r: number): Subpath[] =>
+  shapeToSubpaths({
+    kind: 'shape',
+    id: 'tmp',
+    name: 'circle',
+    shape: 'ellipse',
+    x: cx - r,
+    y: cy - r,
+    width: r * 2,
+    height: r * 2,
+    appearance: defaultAppearance(),
+    visible: true,
+    locked: false,
+  });
+/** Built-in brush libraries (§11): artistic, borders, decorative. */
+export function builtinBrushes(): BrushDef[] {
+  const mk = (kind: BrushKind, name: string, library: string, patch: Partial<BrushDef>) => ({
+    ...defaultBrush(kind, name),
+    id: `brush-${name.toLowerCase().replace(/[^a-z0-9]+/g, '-')}`,
+    builtin: true,
+    library,
+    ...patch,
+  });
+  return [
+    mk('calligraphic', 'Calligraphic 6pt', 'Artistic', { diameter: 6, angle: 45, roundness: 20 }),
+    mk('calligraphic', 'Calligraphic 18pt', 'Artistic', { diameter: 18, angle: 30, roundness: 35 }),
+    mk('bristle', 'Bristle Round', 'Artistic', { diameter: 24, density: 70 }),
+    mk('bristle', 'Bristle Fan', 'Artistic', {
+      diameter: 32,
+      bristleShape: 'fan',
+      density: 45,
+      paintOpacity: 65,
+    }),
+    mk('scatter', 'Scatter Stars', 'Decorative', {
+      artwork: artworkOf(starSubpaths(10, 10, 10), '#f08c00'),
+      spacing: 160,
+      scatter: 60,
+      variation: 'random',
+    }),
+    mk('scatter', 'Scatter Dots', 'Decorative', {
+      artwork: artworkOf(circleSubpaths(6, 6, 6), '#1971c2'),
+      spacing: 140,
+    }),
+    mk('art', 'Art Arrow', 'Decorative', {
+      artwork: artworkOf(
+        [
+          {
+            closed: true,
+            anchors: [
+              { point: { x: 0, y: 8 } },
+              { point: { x: 44, y: 8 } },
+              { point: { x: 44, y: 2 } },
+              { point: { x: 60, y: 12 } },
+              { point: { x: 44, y: 22 } },
+              { point: { x: 44, y: 16 } },
+              { point: { x: 0, y: 16 } },
+            ],
+          },
+        ],
+        '#2f9e44',
+      ),
+    }),
+    mk('pattern', 'Pattern Diamonds', 'Borders', {
+      artwork: artworkOf(
+        [
+          {
+            closed: true,
+            anchors: [
+              { point: { x: 10, y: 0 } },
+              { point: { x: 20, y: 10 } },
+              { point: { x: 10, y: 20 } },
+              { point: { x: 0, y: 10 } },
+            ],
+          },
+        ],
+        '#7048e8',
+      ),
+      cornerArtwork: artworkOf(circleSubpaths(10, 10, 7), '#7048e8'),
+      startArtwork: artworkOf(circleSubpaths(6, 10, 6), '#e64980'),
+      endArtwork: artworkOf(circleSubpaths(6, 10, 6), '#e64980'),
+    }),
+    mk('pattern', 'Pattern Dots Border', 'Borders', {
+      artwork: artworkOf(circleSubpaths(8, 8, 8), '#1c1c1e'),
+      fit: 'add-space',
+    }),
+  ];
+}
+/** Built-in symbol libraries (§12). */
+export function builtinSymbols(): SymbolDef[] {
+  const node = (name: string, subpaths: Subpath[], color: string): VectorNode => ({
+    kind: 'path',
+    id: newId('symbol-node'),
+    name,
+    subpaths,
+    appearance: { items: [fillItem(solidPaint(color))], opacity: 1 },
+    visible: true,
+    locked: false,
+  });
+  return [
+    {
+      id: 'symbol-star',
+      name: 'Star',
+      kind: 'dynamic',
+      exportType: 'graphic',
+      registration: 4,
+      builtin: true,
+      library: 'Decorative',
+      nodes: [node('Star', starSubpaths(50, 50, 48), '#f08c00')],
+    },
+    {
+      id: 'symbol-badge',
+      name: 'Badge',
+      kind: 'static',
+      exportType: 'graphic',
+      registration: 4,
+      builtin: true,
+      library: 'Decorative',
+      nodes: [
+        node('Badge ring', circleSubpaths(50, 50, 48), '#1971c2'),
+        node('Badge centre', circleSubpaths(50, 50, 30), '#ffffff'),
+        node('Badge star', starSubpaths(50, 50, 24), '#1971c2'),
+      ],
+    },
+    {
+      id: 'symbol-arrow',
+      name: 'Arrow',
+      kind: 'dynamic',
+      exportType: 'graphic',
+      registration: 3,
+      builtin: true,
+      library: 'Arrows',
+      sliceGuides: { left: 12, right: 28, top: 10, bottom: 10 },
+      nodes: [
+        node(
+          'Arrow',
+          [
+            {
+              closed: true,
+              anchors: [
+                { point: { x: 0, y: 35 } },
+                { point: { x: 62, y: 35 } },
+                { point: { x: 62, y: 15 } },
+                { point: { x: 100, y: 50 } },
+                { point: { x: 62, y: 85 } },
+                { point: { x: 62, y: 65 } },
+                { point: { x: 0, y: 65 } },
+              ],
+            },
+          ],
+          '#2f9e44',
+        ),
+      ],
+    },
+  ];
+}
 export function createDocument(name = 'Untitled artwork'): VectorDocument {
   return {
     version: 2,
@@ -303,6 +673,10 @@ export function createDocument(name = 'Untitled artwork'): VectorDocument {
     graphicStyles: [],
     characterStyles: [],
     paragraphStyles: [],
+    brushes: builtinBrushes(),
+    symbols: builtinSymbols(),
+    widthProfiles: [],
+    transparencyGrid: { show: false, size: 16, light: '#ffffff', dark: '#cccccc' },
     recentColors: [],
   };
 }
@@ -320,15 +694,42 @@ export function normalizeDocument(input: unknown): VectorDocument {
   if (Array.isArray(raw.paragraphStyles))
     doc.paragraphStyles = raw.paragraphStyles as ParagraphStyle[];
   if (Array.isArray(raw.recentColors)) doc.recentColors = raw.recentColors as string[];
+  // Slice-5 collections: absent (older document) keeps the built-in
+  // libraries; a present array is respected exactly, deletions included.
+  if (Array.isArray(raw.brushes))
+    doc.brushes = (raw.brushes as BrushDef[]).map((b) => ({ ...defaultBrush(b.kind, b.name), ...b }));
+  if (Array.isArray(raw.symbols)) doc.symbols = raw.symbols as SymbolDef[];
+  if (Array.isArray(raw.widthProfiles))
+    doc.widthProfiles = raw.widthProfiles as VectorDocument['widthProfiles'];
+  if (raw.transparencyGrid && typeof raw.transparencyGrid === 'object')
+    doc.transparencyGrid = { ...doc.transparencyGrid, ...(raw.transparencyGrid as object) };
   const nodes = Array.isArray(raw.nodes) ? (raw.nodes as VectorNode[]) : [];
-  doc.nodes = nodes.map((node) => ({ ...node, appearance: normalizeAppearance(node.appearance) }));
+  doc.nodes = nodes.map(normalizeNode);
+  doc.symbols = doc.symbols.map((s) => ({ ...s, nodes: (s.nodes ?? []).map(normalizeNode) }));
   return doc;
+}
+function normalizeNode(node: VectorNode): VectorNode {
+  const base = { ...node, appearance: normalizeAppearance(node.appearance) };
+  if (base.kind === 'group') {
+    return {
+      ...base,
+      children: (base.children ?? []).map(normalizeNode),
+      opacityMask: base.opacityMask
+        ? { ...base.opacityMask, nodes: (base.opacityMask.nodes ?? []).map(normalizeNode) }
+        : undefined,
+    };
+  }
+  return base;
 }
 export function normalizeAppearance(input: unknown): Appearance {
   const raw = (input ?? {}) as Record<string, unknown>;
   if (Array.isArray(raw.items)) {
     return {
       opacity: typeof raw.opacity === 'number' ? raw.opacity : 1,
+      blendMode: (raw.blendMode as BlendMode | undefined) ?? undefined,
+      isolateBlending: raw.isolateBlending === true ? true : undefined,
+      knockoutGroup: raw.knockoutGroup === true ? true : undefined,
+      knockout: raw.knockout === true ? true : undefined,
       items: (raw.items as AppearanceItem[]).map((item) => ({
         ...item,
         id: item.id ?? newId(item.kind),
@@ -410,6 +811,21 @@ export function shapeToSubpaths(node: Extract<VectorNode, { kind: 'shape' }>): S
 export function nodeSubpaths(node: VectorNode): Subpath[] {
   if (node.kind === 'path') return node.subpaths;
   if (node.kind === 'shape') return shapeToSubpaths(node);
+  if (node.kind === 'group') return node.children.flatMap((child) => nodeSubpaths(child));
+  if (node.kind === 'symbol') {
+    // Instance box; evaluated artwork comes from evaluateDocument.
+    return [
+      {
+        closed: true,
+        anchors: [
+          { point: { x: node.x, y: node.y } },
+          { point: { x: node.x + node.width, y: node.y } },
+          { point: { x: node.x + node.width, y: node.y + node.height } },
+          { point: { x: node.x, y: node.y + node.height } },
+        ],
+      },
+    ];
+  }
   return (node.glyphSubpaths ?? []).map((sp) => ({
     closed: sp.closed,
     anchors: sp.anchors.map((a) => ({
@@ -456,6 +872,21 @@ export function nodeBounds(node: VectorNode): {
   if (node.kind === 'text' && node.mode === 'area' && node.width && node.height) {
     return { x: node.x, y: node.y, width: node.width, height: node.height };
   }
+  if (node.kind === 'symbol') {
+    return { x: node.x, y: node.y, width: node.width, height: node.height };
+  }
+  if (node.kind === 'group') {
+    const boxes = node.children.filter((c) => c.visible).map(nodeBounds);
+    if (boxes.length === 0) return { x: 0, y: 0, width: 0, height: 0 };
+    const x = Math.min(...boxes.map((b) => b.x));
+    const y = Math.min(...boxes.map((b) => b.y));
+    return {
+      x,
+      y,
+      width: Math.max(...boxes.map((b) => b.x + b.width)) - x,
+      height: Math.max(...boxes.map((b) => b.y + b.height)) - y,
+    };
+  }
   const pts = nodeSubpaths(node).flatMap((sp) => flattenSubpath(sp, 12));
   if (pts.length === 0) return { x: 0, y: 0, width: 0, height: 0 };
   const xs = pts.map((p) => p.x);
@@ -465,6 +896,20 @@ export function nodeBounds(node: VectorNode): {
   return { x, y, width: Math.max(...xs) - x, height: Math.max(...ys) - y };
 }
 export function translateNode(node: VectorNode, dx: number, dy: number): VectorNode {
+  if (node.kind === 'group') {
+    return {
+      ...node,
+      children: node.children.map((child) => translateNode(child, dx, dy)),
+      // Linked masks move with the artwork; unlinked masks stay put.
+      opacityMask:
+        node.opacityMask && node.opacityMask.linked
+          ? {
+              ...node.opacityMask,
+              nodes: node.opacityMask.nodes.map((n) => translateNode(n, dx, dy)),
+            }
+          : node.opacityMask,
+    };
+  }
   if (node.kind === 'path') {
     const move = (v?: Vec) => (v ? { x: v.x + dx, y: v.y + dy } : undefined);
     return {

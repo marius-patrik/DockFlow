@@ -96,6 +96,33 @@ export function transformSubpaths(subpaths: Subpath[], m: Matrix): Subpath[] {
  * converts to a path node (Illustrator transform semantics).
  */
 export function transformNode(node: VectorNode, m: Matrix): VectorNode {
+  if (node.kind === 'group') {
+    return {
+      ...node,
+      children: node.children.map((child) => transformNode(child, m)),
+      opacityMask:
+        node.opacityMask && node.opacityMask.linked
+          ? { ...node.opacityMask, nodes: node.opacityMask.nodes.map((n) => transformNode(n, m)) }
+          : node.opacityMask,
+    };
+  }
+  if (node.kind === 'symbol') {
+    const centre = applyMatrix(m, {
+      x: node.x + node.width / 2,
+      y: node.y + node.height / 2,
+    });
+    const width = node.width * Math.hypot(m.a, m.b);
+    const height = node.height * Math.hypot(m.c, m.d);
+    const rotation = (node.rotation ?? 0) + (Math.atan2(m.b, m.a) * 180) / Math.PI;
+    return {
+      ...node,
+      x: centre.x - width / 2,
+      y: centre.y - height / 2,
+      width,
+      height,
+      rotation,
+    };
+  }
   const axisAligned = Math.abs(m.b) < 1e-9 && Math.abs(m.c) < 1e-9;
   if (node.kind === 'shape' && node.shape !== 'polygon' && axisAligned) {
     const p1 = applyMatrix(m, { x: node.x, y: node.y });

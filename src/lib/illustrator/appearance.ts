@@ -238,17 +238,32 @@ export function mapDocumentColors(
   doc: VectorDocument,
   fn: (color: string) => string,
 ): VectorDocument {
+  const mapAppearance = (appearance: Appearance): Appearance => ({
+    ...appearance,
+    items: appearance.items.map((item) => ({ ...item, paint: mapPaintColors(item.paint, fn) })),
+  });
+  const mapNode = (node: VectorNode): VectorNode => {
+    const mapped = { ...node, appearance: mapAppearance(node.appearance) };
+    if (mapped.kind === 'group') {
+      return {
+        ...mapped,
+        children: mapped.children.map(mapNode),
+        opacityMask: mapped.opacityMask
+          ? { ...mapped.opacityMask, nodes: mapped.opacityMask.nodes.map(mapNode) }
+          : undefined,
+      };
+    }
+    return mapped;
+  };
   return {
     ...doc,
-    nodes: doc.nodes.map((node) => ({
-      ...node,
-      appearance: {
-        ...node.appearance,
-        items: node.appearance.items.map((item) => ({
-          ...item,
-          paint: mapPaintColors(item.paint, fn),
-        })),
-      },
+    nodes: doc.nodes.map(mapNode),
+    symbols: doc.symbols.map((symbol) => ({ ...symbol, nodes: symbol.nodes.map(mapNode) })),
+    brushes: doc.brushes.map((brush) => ({
+      ...brush,
+      artwork: brush.artwork
+        ? { ...brush.artwork, appearance: mapAppearance(brush.artwork.appearance) }
+        : undefined,
     })),
   };
 }
@@ -275,20 +290,28 @@ export function usedColors(doc: VectorDocument): string[] {
   const add = (color: string | null | undefined) => {
     if (color) seen.add(color.toLowerCase());
   };
-  for (const node of doc.nodes) {
-    for (const item of node.appearance.items) {
-      const paint = item.paint;
-      if (paint.type === 'solid') add(paintBaseColor(paint, doc.swatches));
-      else if (paint.type === 'gradient')
-        paint.stops.forEach((s) => {
-          add(stopColor(s, doc.swatches));
-        });
-      else if (paint.type === 'pattern') {
-        add(paint.foreground);
-        add(paint.background);
+  const walk = (nodes: VectorNode[]) => {
+    for (const node of nodes) {
+      if (node.kind === 'group') {
+        walk(node.children);
+        if (node.opacityMask) walk(node.opacityMask.nodes);
+      }
+      for (const item of node.appearance.items) {
+        const paint = item.paint;
+        if (paint.type === 'solid') add(paintBaseColor(paint, doc.swatches));
+        else if (paint.type === 'gradient')
+          paint.stops.forEach((stop) => {
+            add(stopColor(stop, doc.swatches));
+          });
+        else if (paint.type === 'pattern') {
+          add(paint.foreground);
+          add(paint.background);
+        }
       }
     }
-  }
+  };
+  walk(doc.nodes);
+  for (const symbol of doc.symbols) walk(symbol.nodes);
   return [...seen];
 }
 export function addUsedColorsToSwatches(doc: VectorDocument): VectorDocument {
@@ -307,16 +330,24 @@ export function addUsedColorsToSwatches(doc: VectorDocument): VectorDocument {
 export function deleteUnusedSwatches(doc: VectorDocument): VectorDocument {
   const used = new Set(usedColors(doc));
   const referenced = new Set<string>();
-  for (const node of doc.nodes) {
-    for (const item of node.appearance.items) {
-      if (item.paint.type === 'solid' && item.paint.swatchId) referenced.add(item.paint.swatchId);
-      if (item.paint.type === 'gradient') {
-        item.paint.stops.forEach((s) => {
-          if (s.swatchId) referenced.add(s.swatchId);
-        });
+  const walk = (nodes: VectorNode[]) => {
+    for (const node of nodes) {
+      if (node.kind === 'group') {
+        walk(node.children);
+        if (node.opacityMask) walk(node.opacityMask.nodes);
+      }
+      for (const item of node.appearance.items) {
+        if (item.paint.type === 'solid' && item.paint.swatchId) referenced.add(item.paint.swatchId);
+        if (item.paint.type === 'gradient') {
+          item.paint.stops.forEach((stop) => {
+            if (stop.swatchId) referenced.add(stop.swatchId);
+          });
+        }
       }
     }
-  }
+  };
+  walk(doc.nodes);
+  for (const symbol of doc.symbols) walk(symbol.nodes);
   return {
     ...doc,
     swatches: doc.swatches.filter((s) => referenced.has(s.id) || used.has(s.color.toLowerCase())),
