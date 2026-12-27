@@ -1409,6 +1409,53 @@ check(
     kicadTools.some((tool) => tool.name === 'dockflow_kicad_schematicSymbols_properties'),
 );
 
+// Slice 28: wiring routes, T-join junctions, bus members + entry,
+// label precedence, net colour, MCP projection.
+const wiring28 = await import('../src/lib/kicad/schematic-wiring');
+let schematic28 = emptySchematic();
+schematic28 = wiring28.addWire(
+  schematic28,
+  [
+    [25.4, 25.4],
+    [101.6, 25.4],
+  ],
+  { kind: 'bus' },
+).schematic;
+schematic28 = wiring28.placeLabel(schematic28, { text: 'DATA[0..7]', x: 25.4, y: 25.4 }).schematic;
+schematic28 = wiring28.addWire(schematic28, [
+  [50.8, 50.8],
+  [50.8, 30.48],
+  [53.34, 30.48],
+]).schematic;
+schematic28 = wiring28.placeLabel(schematic28, { text: 'DATA3', x: 50.8, y: 40.64 }).schematic;
+const entry28 = wiring28.addBusEntry(schematic28, [53.34, 30.48], { dx: 2.54, dy: -5.08 });
+schematic28 = entry28.schematic;
+const tJoin28 = wiring28.addWire(schematic28, [
+  [76.2, 50.8],
+  [76.2, 76.2],
+]);
+check(
+  'bus members + entry connectivity (slice 28)',
+  entry28.onBus &&
+    compileNets(schematic28).some((net) => net.name === 'DATA3') &&
+    compileNets(schematic28).some((net) => net.name === 'DATA7') &&
+    wiring28.busMembersAt(schematic28, [76.2, 25.4]).includes('DATA0'),
+);
+check(
+  'routing modes + snap + net colour (slice 28)',
+  wiring28.routeWire([0, 0], [10, 5], 'diagonal45').length === 3 &&
+    wiring28.snapEndpoint(schematic28, [50.8, 41])?.kind === 'wire-segment' &&
+    wiring28.assignNetColor(schematic28, 'DATA3', '#00ff00').netColors.DATA3 === '#00ff00' &&
+    tJoin28.wire.points.length === 2,
+);
+check(
+  'MCP schematic wiring tools projected (slice 28)',
+  kicadTools.some((tool) => tool.name === 'dockflow_kicad_schematicWiring_addWire') &&
+    kicadTools.some((tool) => tool.name === 'dockflow_kicad_schematicWiring_placeLabel') &&
+    kicadTools.some((tool) => tool.name === 'dockflow_kicad_schematicWiring_assignNetColor') &&
+    kicadTools.some((tool) => tool.name === 'dockflow_kicad_schematicWiring_netAtPoint'),
+);
+
 console.log(`  kicad tools total: ${kicadTools.length}`);
 
 console.log(`  tools: ${kicadTools.map((tool) => tool.name).join(', ')}`);

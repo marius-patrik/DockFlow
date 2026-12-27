@@ -21,7 +21,8 @@ export type RouteMode = 'orthogonal' | 'diagonal45' | 'free';
 export type Point = [number, number];
 
 const EPS = 0.001;
-const samePoint = (a: Point, b: Point) => Math.abs(a[0] - b[0]) < EPS && Math.abs(a[1] - b[1]) < EPS;
+const samePoint = (a: Point, b: Point) =>
+  Math.abs(a[0] - b[0]) < EPS && Math.abs(a[1] - b[1]) < EPS;
 
 /** Point list for a wire drawn from `from` to `to` in the given mode. */
 export function routeWire(from: Point, to: Point, mode: RouteMode): Point[] {
@@ -56,7 +57,10 @@ function segmentProjection(point: Point, a: Point, b: Point): { point: Point; di
       ? 0
       : Math.max(0, Math.min(1, ((point[0] - a[0]) * dx + (point[1] - a[1]) * dy) / lengthSq));
   const projected: Point = [a[0] + t * dx, a[1] + t * dy];
-  return { point: projected, distance: Math.hypot(point[0] - projected[0], point[1] - projected[1]) };
+  return {
+    point: projected,
+    distance: Math.hypot(point[0] - projected[0], point[1] - projected[1]),
+  };
 }
 
 /** Nearest connection target within tolerance, pins first on ties. */
@@ -78,7 +82,11 @@ export function snapEndpoint(
   for (const wire of schematic.wires) {
     wire.points.forEach((wirePoint, index) => {
       if (index === 0 || index === wire.points.length - 1) {
-        consider(wirePoint, 'wire-endpoint', wire.kind === 'bus' ? 'Bus endpoint' : 'Wire endpoint');
+        consider(
+          wirePoint,
+          'wire-endpoint',
+          wire.kind === 'bus' ? 'Bus endpoint' : 'Wire endpoint',
+        );
       }
       if (index > 0) {
         const projection = segmentProjection(point, wire.points[index - 1] as Point, wirePoint);
@@ -93,12 +101,12 @@ export function snapEndpoint(
       }
     });
   }
-  for (const label of schematic.labels) consider([label.x, label.y], 'label', `Label ${label.text}`);
-  for (const junction of schematic.junctions) consider([junction.x, junction.y], 'junction', 'Junction');
+  for (const label of schematic.labels)
+    consider([label.x, label.y], 'label', `Label ${label.text}`);
+  for (const junction of schematic.junctions)
+    consider([junction.x, junction.y], 'junction', 'Junction');
   const priority = { pin: 0, junction: 1, label: 2, 'wire-endpoint': 3, 'wire-segment': 4 };
-  candidates.sort(
-    (a, b) => a.distance - b.distance || priority[a.kind] - priority[b.kind],
-  );
+  candidates.sort((a, b) => a.distance - b.distance || priority[a.kind] - priority[b.kind]);
   return candidates[0] ?? null;
 }
 
@@ -126,7 +134,9 @@ export function addWire(
   points: Point[],
   options: { kind?: 'wire' | 'bus'; color?: string; width?: number } = {},
 ): AddWireResult {
-  const clean = points.filter((point, index) => index === 0 || !samePoint(point, points[index - 1] as Point));
+  const clean = points.filter(
+    (point, index) => index === 0 || !samePoint(point, points[index - 1] as Point),
+  );
   if (clean.length < 2) throw new Error('A wire needs at least two distinct points');
   const wire: Wire = {
     uuid: newUuid(),
@@ -155,9 +165,13 @@ export function addWire(
     }
     for (const existing of schematic.wires) {
       if (existing.kind === 'bus') continue;
-      for (const endpoint of [existing.points[0] as Point, existing.points[existing.points.length - 1] as Point]) {
+      for (const endpoint of [
+        existing.points[0] as Point,
+        existing.points[existing.points.length - 1] as Point,
+      ]) {
         for (let i = 1; i < clean.length; i++) {
-          if (isInterior(endpoint, clean[i - 1] as Point, clean[i] as Point)) maybeJunction(endpoint);
+          if (isInterior(endpoint, clean[i - 1] as Point, clean[i] as Point))
+            maybeJunction(endpoint);
         }
       }
     }
@@ -275,7 +289,11 @@ export function addBusEntry(
   for (const wire of schematic.wires) {
     if (wire.kind !== 'bus') continue;
     for (let i = 1; i < wire.points.length; i++) {
-      const projection = segmentProjection(far, wire.points[i - 1] as Point, wire.points[i] as Point);
+      const projection = segmentProjection(
+        far,
+        wire.points[i - 1] as Point,
+        wire.points[i] as Point,
+      );
       if (projection.distance <= 2.54) {
         dx = projection.point[0] - point[0];
         dy = projection.point[1] - point[1];
@@ -284,7 +302,11 @@ export function addBusEntry(
     }
   }
   const entry = { uuid: newUuid(), x: point[0], y: point[1], dx, dy };
-  return { entry, onBus, schematic: { ...schematic, busEntries: [...schematic.busEntries, entry] } };
+  return {
+    entry,
+    onBus,
+    schematic: { ...schematic, busEntries: [...schematic.busEntries, entry] },
+  };
 }
 
 /** Bus members carried by bus geometry under a point. */
@@ -521,7 +543,11 @@ export function assignNetColor(
   const pinPoints: Point[] = [];
   for (const placed of schematic.symbols) {
     for (const pin of placedPins(schematic, placed)) {
-      if (net.pins.some((netPin) => netPin.reference === placed.reference && netPin.pin === pin.number)) {
+      if (
+        net.pins.some(
+          (netPin) => netPin.reference === placed.reference && netPin.pin === pin.number,
+        )
+      ) {
         pinPoints.push([pin.x, pin.y]);
       }
     }
@@ -571,9 +597,11 @@ export function netAtPoint(schematic: Schematic, point: Point): NetAtPoint | nul
     )
     .map((wire) => wire.uuid);
   const label = schematic.labels.find((candidate) => samePoint([candidate.x, candidate.y], point));
-  const pin = schematic.symbols.flatMap((placed) =>
-    placedPins(schematic, placed).map((placedPin) => ({ placed, pin: placedPin })),
-  ).find(({ pin: candidate }) => samePoint([candidate.x, candidate.y], point));
+  const pin = schematic.symbols
+    .flatMap((placed) =>
+      placedPins(schematic, placed).map((placedPin) => ({ placed, pin: placedPin })),
+    )
+    .find(({ pin: candidate }) => samePoint([candidate.x, candidate.y], point));
   const net =
     (label && nets.find((candidate) => candidate.labels.includes(label.text))) ||
     (pin &&

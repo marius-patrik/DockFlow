@@ -64,9 +64,7 @@ export const schematicInput = z.object({
         x: z.number(),
         y: z.number(),
         kind: z.enum(['label', 'global_label', 'hierarchical_label']),
-        shape: z
-          .enum(['input', 'output', 'bidirectional', 'tri_state', 'passive'])
-          .optional(),
+        shape: z.enum(['input', 'output', 'bidirectional', 'tri_state', 'passive']).optional(),
         angle: z.number().optional(),
         justify: z.enum(['left', 'right', 'center']).optional(),
         fontSize: z.number().min(0.1).max(50).optional(),

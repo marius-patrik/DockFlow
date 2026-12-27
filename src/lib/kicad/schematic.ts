@@ -371,14 +371,14 @@ export function expandBusMembers(text: string, aliases: BusAlias[] = []): string
       .flatMap((member) => expandBusMembers(member, aliases) ?? []);
     return members.length ? members : null;
   }
-  if (/[\[\]{}]/.test(trimmed)) return null;
+  if (/[[\]{}]/.test(trimmed)) return null;
   return [trimmed];
 }
 
 /** True when label text names a bus (vector, group or alias). */
 export function isBusName(text: string, aliases: BusAlias[] = []): boolean {
   const members = expandBusMembers(text, aliases);
-  return Boolean(members && (members.length > 1 || /[\[{}]/.test(text.trim())));
+  return Boolean(members && (members.length > 1 || /[[{}]/.test(text.trim())));
 }
 
 export function symbolDefFor(schematic: Schematic, libId: string): SymbolDef | undefined {
@@ -526,8 +526,7 @@ export function compileNets(schematic: Schematic): Net[] {
     busWires.some((wire) =>
       wire.points.some(
         (point, index) =>
-          index > 0 &&
-          onSegment(x, y, wire.points[index - 1] as [number, number], point),
+          index > 0 && onSegment(x, y, wire.points[index - 1] as [number, number], point),
       ),
     );
   const memberRoots = new Map<string, string>();
@@ -547,7 +546,9 @@ export function compileNets(schematic: Schematic): Net[] {
     for (const [x, y] of ends) {
       const root = joinPoint(x, y);
       const labelsHere = schematic.labels.filter(
-        (label) => !isBusName(label.text, schematic.busAliases) && find(joinPoint(label.x, label.y)) === find(root),
+        (label) =>
+          !isBusName(label.text, schematic.busAliases) &&
+          find(joinPoint(label.x, label.y)) === find(root),
       );
       for (const label of labelsHere) {
         const memberRoot = memberRoots.get(label.text);
@@ -584,8 +585,7 @@ export function compileNets(schematic: Schematic): Net[] {
       ...net,
       labels: [...net.labels].sort((a, b) => priorityOf(a) - priorityOf(b)),
       name:
-        [...net.labels].sort((a, b) => priorityOf(a) - priorityOf(b))[0] ??
-        `Net-(${++unnamed})`,
+        [...net.labels].sort((a, b) => priorityOf(a) - priorityOf(b))[0] ?? `Net-(${++unnamed})`,
     }))
     .sort((a, b) => a.name.localeCompare(b.name));
 }
