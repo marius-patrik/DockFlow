@@ -1,4 +1,3 @@
-import type { BlenderSceneDocument } from './scene-types';
 import {
   defaultInput,
   exportKeymap,
@@ -8,6 +7,7 @@ import {
   normalizeInput,
   parseKeymap,
 } from './input';
+import type { BlenderSceneDocument } from './scene-types';
 
 /** Input operators (slice 38, §20): the only mutation path for
  * document.input, applied server-side. */
@@ -69,9 +69,7 @@ export function applyInputOperator(
       if (!operatorId) throw new Error('addBinding needs an operator id');
       if (!chord) throw new Error(`Invalid chord: ${input.chord ?? ''}`);
       if (state.bindings.length >= 512) throw new Error('Binding limit reached');
-      const context = (INPUT_CATALOGUE.contexts as readonly string[]).includes(
-        input.context ?? '',
-      )
+      const context = (INPUT_CATALOGUE.contexts as readonly string[]).includes(input.context ?? '')
         ? (input.context as string)
         : 'global';
       state.bindings.push({
@@ -131,7 +129,9 @@ export function applyInputOperator(
       if (!(key in prefs)) throw new Error(`Unknown input preference: ${key}`);
       prefs[key] = input.value;
       const repaired = normalizeInput(document);
-      return done(`Preference ${key} = ${String(repaired.preferences[key as keyof typeof repaired.preferences])}`);
+      return done(
+        `Preference ${key} = ${String(repaired.preferences[key as keyof typeof repaired.preferences])}`,
+      );
     }
     case 'addPaletteColor': {
       const hex = normalizeHex(input.color);

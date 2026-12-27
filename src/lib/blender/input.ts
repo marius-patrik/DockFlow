@@ -374,9 +374,7 @@ export function normalizeInput(document: BlenderSceneDocument): BlenderInput {
       id,
       operator,
       label:
-        typeof record.label === 'string' && record.label
-          ? record.label.slice(0, 120)
-          : operator,
+        typeof record.label === 'string' && record.label ? record.label.slice(0, 120) : operator,
       context:
         typeof record.context === 'string' && contexts.has(record.context)
           ? record.context
@@ -801,8 +799,7 @@ export function colorReadout(hex: string, gammaAware: boolean): ColorReadout {
   if (hue < 0) hue += 360;
   const saturationHsv = max === 0 ? 0 : delta / max;
   const lightness = (max + min) / 2;
-  const saturationHsl =
-    delta === 0 ? 0 : delta / (1 - Math.abs(2 * lightness - 1) || 1);
+  const saturationHsl = delta === 0 ? 0 : delta / (1 - Math.abs(2 * lightness - 1) || 1);
   const linear = rgb.map(srgbToLinear) as [number, number, number];
   return {
     hex: normalizeHex(hex) || '#000000',
@@ -862,12 +859,8 @@ export function inputReadout(
         ...binding,
         display: displayChord(binding.chord, state.preferences.shortcutOs),
       })),
-    resolved: options.chord
-      ? resolveChord(state, options.chord, context, true)
-      : null,
-    resolvedUnfocused: options.chord
-      ? resolveChord(state, options.chord, context, false)
-      : null,
+    resolved: options.chord ? resolveChord(state, options.chord, context, true) : null,
+    resolvedUnfocused: options.chord ? resolveChord(state, options.chord, context, false) : null,
     conflicts: inputConflicts(state),
     modalKeymaps: state.modalKeymaps,
     preferences: state.preferences,

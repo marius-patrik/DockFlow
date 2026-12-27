@@ -48,6 +48,7 @@ import { curveInput, curveOperatorInput } from './blender-curve-input';
 import { geometryNodeGroupInput, geometryNodeProcedures } from './blender-geometry-nodes';
 import { greasePencilInput, greasePencilProcedures } from './blender-grease-pencil';
 import { imageProcedures } from './blender-images';
+import { inputInput, inputProcedures } from './blender-input';
 import { latticeProcedures } from './blender-lattice';
 import { latticeInput } from './blender-lattice-input';
 import { materialProcedures } from './blender-materials';
@@ -94,7 +95,6 @@ import {
   volumeInput,
   volumePresetInput,
 } from './blender-volume-input';
-import { inputInput, inputProcedures } from './blender-input';
 import { workspacesInput, workspacesProcedures } from './blender-workspaces';
 import { worldInput, worldProcedures } from './blender-worlds';
 import { protectedProcedure, requireDb, t } from './procedure';

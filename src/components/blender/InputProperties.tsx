@@ -79,7 +79,11 @@ export function InputProperties({ document, onOperator }: Props) {
           value={prefs.spacebarAction}
           aria-label={t('blenderInput.spacebar')}
           onChange={(event) =>
-            onOperator({ operator: 'updatePreference', key: 'spacebarAction', value: event.target.value })
+            onOperator({
+              operator: 'updatePreference',
+              key: 'spacebarAction',
+              value: event.target.value,
+            })
           }
         >
           <option value="play">{t('blenderInput.spacebarPlay')}</option>
@@ -91,7 +95,11 @@ export function InputProperties({ document, onOperator }: Props) {
           value={prefs.selectMouse}
           aria-label={t('blenderInput.selectMouse')}
           onChange={(event) =>
-            onOperator({ operator: 'updatePreference', key: 'selectMouse', value: event.target.value })
+            onOperator({
+              operator: 'updatePreference',
+              key: 'selectMouse',
+              value: event.target.value,
+            })
           }
         >
           <option value="left">{t('blenderInput.selectLeft')}</option>
@@ -109,8 +117,7 @@ export function InputProperties({ document, onOperator }: Props) {
         {results.map((binding) => (
           <div key={binding.id} className="flex flex-wrap items-center gap-1 text-xs">
             <span className="min-w-0 flex-1 truncate">
-              {binding.label} · {binding.context} ·{' '}
-              {displayChord(binding.chord, prefs.shortcutOs)}
+              {binding.label} · {binding.context} · {displayChord(binding.chord, prefs.shortcutOs)}
             </span>
             <input
               className="h-7 w-24 rounded-md border border-input bg-background px-1 text-xs"

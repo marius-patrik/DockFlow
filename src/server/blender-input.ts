@@ -1,8 +1,8 @@
 import { TRPCError } from '@trpc/server';
 import { z } from 'zod';
-import type { BlenderSceneDocument } from '../lib/blender/scene-types';
 import { INPUT_CATALOGUE, inputReadout, normalizeInput } from '../lib/blender/input';
 import { applyInputOperator } from '../lib/blender/input-operators';
+import type { BlenderSceneDocument } from '../lib/blender/scene-types';
 import { loadScene, saveDocument } from './blender-scene-store';
 import { protectedProcedure } from './procedure';
 

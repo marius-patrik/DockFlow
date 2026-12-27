@@ -111,9 +111,9 @@ describe('blender input', () => {
     expect(
       state.bindings.find((binding) => binding.operator === 'transform.translate')?.chord,
     ).toBe('W');
-    expect(() =>
-      applyInputOperator(document, { operator: 'setPreset', preset: 'emacs' }),
-    ).toThrow('Unknown keymap preset');
+    expect(() => applyInputOperator(document, { operator: 'setPreset', preset: 'emacs' })).toThrow(
+      'Unknown keymap preset',
+    );
 
     const extrude = state.bindings.find((binding) => binding.operator === 'mesh.extrude');
     applyInputOperator(document, {
@@ -125,7 +125,11 @@ describe('blender input', () => {
       normalizeInput(document).bindings.find((binding) => binding.id === extrude?.id)?.chord,
     ).toBe('Alt+E');
     expect(() =>
-      applyInputOperator(document, { operator: 'rebindBinding', bindingId: extrude?.id, chord: '++' }),
+      applyInputOperator(document, {
+        operator: 'rebindBinding',
+        bindingId: extrude?.id,
+        chord: '++',
+      }),
     ).toThrow('Invalid chord');
 
     applyInputOperator(document, {

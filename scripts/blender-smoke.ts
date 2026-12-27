@@ -55,6 +55,8 @@ import {
   sampleImage,
 } from '../src/lib/blender/images';
 import { importGltfObjects, parseGltfJson } from '../src/lib/blender/import-gltf';
+import { evaluateNumericExpression, inputReadout, normalizeInput } from '../src/lib/blender/input';
+import { applyInputOperator } from '../src/lib/blender/input-operators';
 import {
   applySlotOperator,
   assignFacesToSlot,
@@ -136,8 +138,6 @@ import {
   uvLayoutSvg,
   uvStatistics,
 } from '../src/lib/blender/uv-unwrap';
-import { evaluateNumericExpression, inputReadout, normalizeInput } from '../src/lib/blender/input';
-import { applyInputOperator } from '../src/lib/blender/input-operators';
 import { normalizeWorkspaces, workspacesReadout } from '../src/lib/blender/workspaces';
 import { applyWorkspacesOperator } from '../src/lib/blender/workspaces-operators';
 import {
