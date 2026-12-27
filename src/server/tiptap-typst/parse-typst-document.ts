@@ -1,5 +1,6 @@
 import { coverTemplate } from '../../lib/document/insert-pages';
 import { listFormatFromTypstSet } from '../../lib/document/list-format';
+import { normalizeDocumentShape } from '../../lib/document/shapes';
 import type { TiptapNode } from '../../lib/document-types';
 import { listNodeFromLines } from './list-node-from-lines';
 import { paragraphNode } from './paragraph-node';
@@ -54,6 +55,22 @@ export function parseTypstDocument(source: string): { doc: TiptapNode; unsupport
         attrs: { coverTemplate: coverTemplate(cover[1]).id, coverField: cover[2] },
       });
       i += 1;
+      continue;
+    }
+    // Shape/icon marker emitted by the serializer; the following
+    // #box fallback line is its PDF rendering, not a paragraph.
+    const shapeMarker = /^\/\/ dockflow-shape: (\{.*\})$/.exec(line.trim());
+    if (shapeMarker) {
+      try {
+        blocks.push({
+          type: 'documentShape',
+          attrs: { shape: normalizeDocumentShape(JSON.parse(shapeMarker[1])) },
+        });
+      } catch {
+        unsupported.add('dockflow-shape');
+      }
+      i += 1;
+      if (i < lines.length && /^#box\(/.test(lines[i].trim())) i += 1;
       continue;
     }
     // Style definitions emitted by the serializer: the catalogue in

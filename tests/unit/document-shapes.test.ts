@@ -111,3 +111,29 @@ describe('document shapes engine', () => {
     expect(converted.outline).toBe('#c00000');
   });
 });
+
+describe('document shapes typst round-trip', () => {
+  test('shape and icon survive serialize/parse', async () => {
+    const { tiptapToTypst, typstToTiptap } = await import('../../src/server/tiptap-typst');
+    const shape = { ...defaultDocumentShape('flow-decision'), text: 'Approved?' };
+    const icon = defaultDocumentIcon('calendar');
+    const doc = {
+      type: 'doc',
+      content: [
+        { type: 'paragraph', content: [{ type: 'text', text: 'Before' }] },
+        { type: 'documentShape', attrs: { shape } },
+        { type: 'documentShape', attrs: { shape: icon } },
+      ],
+    };
+    const { source: typst, unsupported } = tiptapToTypst(doc as never);
+    expect(unsupported).not.toContain('documentShape');
+    expect(typst).toContain('// dockflow-shape:');
+    expect(typst).toContain('#box(');
+    const back = typstToTiptap(typst);
+    const shapes = (back.doc.content ?? []).filter((node) => node.type === 'documentShape');
+    expect(shapes.length).toBe(2);
+    expect((shapes[0].attrs?.shape as typeof shape).text).toBe('Approved?');
+    expect((shapes[1].attrs?.shape as typeof icon).kind).toBe('icon');
+    expect((shapes[1].attrs?.shape as typeof icon).shapeId).toBe('calendar');
+  });
+});

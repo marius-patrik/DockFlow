@@ -1,11 +1,13 @@
 import { coverTemplate } from '../../lib/document/insert-pages';
 import { documentNodeText } from '../../lib/document/links';
 import { normalizeParagraphFormat } from '../../lib/document/paragraph-format';
+import { normalizeDocumentShape } from '../../lib/document/shapes';
 import { normalizeStyleId, typstStyleFunction } from '../../lib/document/styles';
 import type { TiptapNode } from '../../lib/document-types';
 import { getActiveCatalogue } from './active-catalogue';
 import { nextHeadingLabel } from './active-heading-labels';
 import { coverMarker } from './cover-marker';
+import { escapeTypst } from './escape-typst';
 import { inlineToTypst } from './inline-to-typst';
 import { inlinesToTypst } from './inlines-to-typst';
 import { listToTypst } from './list-to-typst';
@@ -72,6 +74,22 @@ export function blockToTypst(node: TiptapNode, unsupported: Set<string>, depth: 
       return '#line(length: 100%)';
     case 'image':
       return inlineToTypst(node, unsupported);
+    case 'documentShape': {
+      // Shape/icon: marker carries the full model for round-trip;
+      // the box fallback shows text in a bordered box in PDF.
+      const shape = normalizeDocumentShape(node.attrs?.shape);
+      const fill =
+        shape.fillKind === 'solid' || shape.fillKind === 'gradient'
+          ? `, fill: rgb("${shape.fill}")`
+          : '';
+      const label = shape.text || shape.altText || shape.shapeId;
+      return (
+        `// dockflow-shape: ${JSON.stringify(shape)}\n` +
+        `#box(width: ${shape.widthCm}cm, height: ${shape.heightCm}cm, ` +
+        `stroke: ${shape.outlineWidthPt}pt + rgb("${shape.outline}")${fill}, inset: ${shape.marginCm}cm)` +
+        `[#align(center + horizon)[${escapeTypst(label)}]]`
+      );
+    }
     case 'table':
       return tableToTypst(node, unsupported);
     default:
