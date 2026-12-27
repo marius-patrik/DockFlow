@@ -1,3 +1,4 @@
+import { chartToText, normalizeChart } from '../../lib/document/chart';
 import { coverTemplate } from '../../lib/document/insert-pages';
 import { documentNodeText } from '../../lib/document/links';
 import { normalizeParagraphFormat } from '../../lib/document/paragraph-format';
@@ -100,6 +101,17 @@ export function blockToTypst(node: TiptapNode, unsupported: Set<string>, depth: 
         `#box(width: ${graphic.widthCm}cm, height: ${graphic.heightCm}cm, ` +
         `stroke: 1pt + rgb("#2f5597"), inset: 0.3cm)` +
         `[${escapeTypst(smartArtToText(graphic).replaceAll('\t', '  ')).replaceAll('\n', ' \\ ')}]`
+      );
+    }
+    case 'documentChart': {
+      // Chart: marker carries the full model for round-trip; the
+      // box fallback lists title + data table in PDF.
+      const chart = normalizeChart(node.attrs?.chart);
+      return (
+        `// dockflow-chart: ${JSON.stringify(chart)}\n` +
+        `#box(width: ${chart.widthCm}cm, height: ${chart.heightCm}cm, ` +
+        `stroke: 1pt + rgb("#4472c4"), inset: 0.3cm)` +
+        `[${escapeTypst(chartToText(chart)).replaceAll('\n', ' \\ ')}]`
       );
     }
     case 'table':

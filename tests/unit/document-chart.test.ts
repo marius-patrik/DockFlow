@@ -20,6 +20,7 @@ import {
   setChartCell,
 } from '../../src/lib/document/chart';
 import { chartSvg } from '../../src/lib/document/chart-svg';
+import { tiptapToTypst, typstToTiptap } from '../../src/server/tiptap-typst';
 
 describe('document chart engine', () => {
   test('catalogue covers the Word chart families', () => {
@@ -165,5 +166,21 @@ describe('document chart engine', () => {
     expect(svg).toContain('&lt;b&gt;');
     expect(svg).not.toContain('<b>');
     expect(svg).toContain('%');
+  });
+
+  test('typst marker round-trip', () => {
+    const chart = { ...defaultChart('combo'), title: 'Revenue', linkSource: 'data/sales.csv' };
+    const doc = { type: 'doc', content: [{ type: 'documentChart', attrs: { chart } }] };
+    const { source: typst, unsupported } = tiptapToTypst(doc as never);
+    expect(unsupported).not.toContain('documentChart');
+    expect(typst).toContain('// dockflow-chart:');
+    const back = typstToTiptap(typst);
+    const node = (back.doc.content ?? []).find((entry) => entry.type === 'documentChart');
+    expect(node).toBeDefined();
+    const restored = normalizeChart(node?.attrs?.chart);
+    expect(restored.typeId).toBe('combo');
+    expect(restored.title).toBe('Revenue');
+    expect(restored.linkSource).toBe('data/sales.csv');
+    expect(restored.series[0].values).toEqual(chart.series[0].values);
   });
 });

@@ -4,6 +4,18 @@ import { TRPCError } from '@trpc/server';
 import { and, desc, eq } from 'drizzle-orm';
 import { z } from 'zod';
 import { documentStates } from '../db/document-schema';
+import {
+  CHART_CATEGORIES,
+  CHART_COLOUR_SCHEMES,
+  CHART_QUICK_LAYOUTS,
+  CHART_STYLES,
+  CHART_TYPES,
+  chartDataToText,
+  chartToText,
+  normalizeChart,
+  parseChartDataText,
+} from '../lib/document/chart';
+import { chartSvg } from '../lib/document/chart-svg';
 import { dictationLanguages, parseDictation } from '../lib/document/dictation';
 import {
   buildCoverPage,
@@ -634,6 +646,62 @@ export const documentRouter = t.router({
           text: smartArtToText(smartart),
           shapes: smartArtToShapes(smartart),
         };
+      }),
+    /** Insert > Illustrations > Charts (docs/plans/document-charts.md). */
+    chartCatalogue: protectedProcedure.query(() => ({
+      categories: CHART_CATEGORIES,
+      types: CHART_TYPES,
+      colourSchemes: CHART_COLOUR_SCHEMES,
+      styles: CHART_STYLES,
+      quickLayouts: CHART_QUICK_LAYOUTS,
+    })),
+    chart: protectedProcedure.input(z.object({ chart: z.unknown() })).mutation(({ input }) => {
+      if (JSON.stringify(input.chart ?? null).length > 60_000) {
+        throw new TRPCError({ code: 'BAD_REQUEST', message: 'Chart is too large.' });
+      }
+      const chart = normalizeChart(input.chart);
+      return {
+        chart,
+        svg: chartSvg(chart),
+        text: chartToText(chart),
+        data: chartDataToText(chart),
+      };
+    }),
+    chartRefreshLink: hostProcedure
+      .input(z.object({ chart: z.unknown() }))
+      .mutation(async ({ input }) => {
+        const chart = normalizeChart(input.chart);
+        if (!chart.linkSource) {
+          throw new TRPCError({
+            code: 'BAD_REQUEST',
+            message: 'Chart has no linked data source; it is an embedded object.',
+          });
+        }
+        const { abs, rel } = resolveWorkspacePath(chart.linkSource);
+        await assertWorkspacePathAllowed(abs, { forbidInternalDirs: true });
+        let source: string;
+        try {
+          const info = await stat(abs);
+          if (info.isDirectory() || info.size > 2_000_000) {
+            throw new TRPCError({
+              code: 'BAD_REQUEST',
+              message: `Linked chart data must be a file under 2 MB: ${rel}`,
+            });
+          }
+          source = await readFile(abs, 'utf8');
+        } catch (error) {
+          if (error instanceof TRPCError) throw error;
+          throw new TRPCError({ code: 'NOT_FOUND', message: `Not found: ${rel}` });
+        }
+        const parsed = parseChartDataText(source);
+        if (!parsed) {
+          throw new TRPCError({
+            code: 'BAD_REQUEST',
+            message: `Could not parse chart data in ${rel} (expected a header row of series names, then category + values rows).`,
+          });
+        }
+        const refreshed = normalizeChart({ ...chart, ...parsed, hiddenCategories: [] });
+        return { chart: refreshed, svg: chartSvg(refreshed), source: rel };
       }),
     convertTableToText: protectedProcedure
       .input(
