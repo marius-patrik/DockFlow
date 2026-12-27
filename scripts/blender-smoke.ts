@@ -37,6 +37,14 @@ import {
 import { exportGltf } from '../src/lib/blender/export-gltf';
 import { importGltfObjects, parseGltfJson } from '../src/lib/blender/import-gltf';
 import { applyMeshOperator, meshEdges, meshStatistics } from '../src/lib/blender/mesh-operators';
+import {
+  applyPaintOperator,
+  applyPaintStroke,
+  applyVertexGroupOperator,
+  defaultPaintBrush,
+  paintStatistics,
+  samplePaint,
+} from '../src/lib/blender/paint';
 import { primitiveMesh } from '../src/lib/blender/primitive-mesh';
 import {
   cameraFieldOfView,
@@ -60,14 +68,14 @@ import {
   voxelRemesh,
 } from '../src/lib/blender/sculpt';
 import {
-  applySculptMultiresOperator,
-  multiresStatistics,
-} from '../src/lib/blender/sculpt-multires';
-import {
   applySculptHide,
   applySculptMaskBy,
   applySculptTrim,
 } from '../src/lib/blender/sculpt-advanced';
+import {
+  applySculptMultiresOperator,
+  multiresStatistics,
+} from '../src/lib/blender/sculpt-multires';
 import { sceneObjectStatistics } from '../src/server/blender-scene-objects';
 import { refreshTextMesh } from '../src/server/blender-text';
 import { buildToolRegistry } from '../src/server/mcp/build-tool-registry';
@@ -865,10 +873,52 @@ const maskByMesh = applySculptMaskBy(
 check(
   'mask by face set + hide + trim',
   (maskByMesh.sculpt?.mask ?? []).filter((m) => m === 1).length === 4 &&
-    sculptStatistics(applySculptHide(maskByMesh, 'hideFaceSet', { faceSetId: 1 }))
-      .hiddenFaces === 1 &&
-    applySculptTrim(primitiveMesh('cube'), 'box', { min: [-1, 0.4, -1], max: [1, 1, 1] })
-      .faces.length === 5,
+    sculptStatistics(applySculptHide(maskByMesh, 'hideFaceSet', { faceSetId: 1 })).hiddenFaces ===
+      1 &&
+    applySculptTrim(primitiveMesh('cube'), 'box', { min: [-1, 0.4, -1], max: [1, 1, 1] }).faces
+      .length === 5,
+);
+
+// Slice 17: vertex/weight paint.
+const paintDab = {
+  co: [0, 1, 0] as [number, number, number],
+  normal: [0, 1, 0] as [number, number, number],
+  pressure: 1,
+};
+const vertexPainted = applyPaintStroke(
+  primitiveMesh('cube'),
+  { ...defaultPaintBrush(), radius: 2, strength: 1, falloff: 'constant', color: [1, 0, 0] },
+  [paintDab],
+);
+check(
+  'vertex paint stroke + sample',
+  paintStatistics(vertexPainted).paintedVertices === vertexPainted.vertices.length &&
+    samplePaint(vertexPainted, [0, 1, 0]).color[1] < 0.1,
+);
+let weightPainted = applyPaintOperator(primitiveMesh('cube'), 'assignWeight', {
+  group: 'Arm.L',
+  weight: 0.5,
+});
+weightPainted = applyPaintStroke(
+  weightPainted,
+  {
+    ...defaultPaintBrush(),
+    mode: 'weight',
+    group: 'Arm.L',
+    weight: 1,
+    radius: 2,
+    strength: 1,
+    falloff: 'constant',
+  },
+  [paintDab],
+);
+weightPainted = applyPaintOperator(weightPainted, 'mirrorWeights', { group: 'Arm.L' });
+weightPainted = applyVertexGroupOperator(weightPainted, 'lock', { name: 'Arm.R' });
+check(
+  'weight paint + mirror .L/.R + lock + statistics',
+  paintStatistics(weightPainted).groups.length === 2 &&
+    paintStatistics(weightPainted).groups.every((g) => g.maxWeight === 1) &&
+    paintStatistics(weightPainted).groups.find((g) => g.name === 'Arm.R')?.locked === true,
 );
 
 const tools = buildToolRegistry(appRouter).map((tool) => tool.name);
@@ -924,6 +974,11 @@ for (const expected of [
   'dockflow_blender_sculptMaskBy',
   'dockflow_blender_sculptHide',
   'dockflow_blender_sculptTrim',
+  'dockflow_blender_paintStroke',
+  'dockflow_blender_paintOperator',
+  'dockflow_blender_vertexGroup',
+  'dockflow_blender_paintSample',
+  'dockflow_blender_paintStatistics',
 ]) {
   check(`MCP tool ${expected}`, tools.includes(expected));
 }

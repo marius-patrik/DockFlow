@@ -384,7 +384,7 @@ balloon annotations, BOM/hole/bend tables, out-of-date update, PDF/DXF/
 SVG export, print calibration) —
 269/720 parity boxes, analytic verification in `scripts/cad-smoke.ts`.
 
-### 5.16 3D Model (Blender parity) — slices 1–16 live
+### 5.16 3D Model (Blender parity) — slices 1–17 live
 715-item checklist in `docs/parity/blender.md`; plan + contract in
 `docs/plans/blender-editor.md`. Live: WebGPU viewport + object mode +
 glTF import/export, edit mode with server mesh operators (extrude,
@@ -419,7 +419,10 @@ paint colour + hidden faces on the mesh, mask/face-set/mask-by/
 hide/trim operators, 10 filters incl. cloth, voxel remesh,
 dyntopo flood, multiresolution levels with propagate/reshape/
 apply-base/delete/unsubdivide/rebuild; viewport stroke capture +
-brush ring),
+brush ring), vertex + weight paint modes (draw/blur/smear/fill/
+gradient tools, 8 blend modes, vertex groups with lock/
+auto-normalize/mirror-weights, dirty vertex colours, palettes,
+weight-ramp viewport),
 all auto-projected as MCP tools.
 Remaining: knife project/modal tools, UV/shading,
 geometry nodes, rigging/animation, physics, rendering.
