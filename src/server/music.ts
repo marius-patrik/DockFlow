@@ -9,6 +9,7 @@ import { musicStatisticsProcedures } from './music/statistics-procedures';
 import { musicAccessibilityProcedures } from './music-accessibility';
 import { musicAnalysisProcedures } from './music-analysis';
 import { musicAutomationProcedures } from './music-automation';
+import { musicBrowsingDepthProcedures } from './music-browsing-depth';
 import { musicAutomixProcedures } from './music-automix';
 import { musicCatalogueDepthProcedures } from './music-catalogue-depth';
 import { musicCreationProcedures } from './music-creation';
@@ -69,6 +70,7 @@ export const musicRouter = t.router({
   ...musicPlaybackProcedures,
   ...musicCatalogueProcedures,
   ...musicCatalogueDepthProcedures,
+  ...musicBrowsingDepthProcedures,
   ...musicLibraryProcedures,
   ...musicMetadataDepthProcedures,
   ...musicPlaylistProcedures,
