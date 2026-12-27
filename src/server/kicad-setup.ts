@@ -79,7 +79,7 @@ const constraintsInput = z.object({
 });
 
 /** Partial setup merged over defaults, so callers send only what changes. */
-const setupInput = z
+export const setupInput = z
   .object({
     copperLayers: z.number().int().min(1).max(32).optional(),
     layerTypes: z
@@ -106,7 +106,7 @@ const setupInput = z
   })
   .optional();
 
-function toSetup(input: z.infer<typeof setupInput>): BoardDesignSetup {
+export function toSetup(input: z.infer<typeof setupInput>): BoardDesignSetup {
   const defaults = defaultBoardDesignSetup();
   if (!input) return defaults;
   return {
