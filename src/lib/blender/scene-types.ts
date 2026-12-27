@@ -1177,6 +1177,148 @@ export interface BlenderAsset {
   dataBase64: string;
 }
 
+
+/** Animation (slice 31, §13): actions/F-curves/drivers/NLA/markers/
+ * shape keys evaluated by animation.ts; contract
+ * docs/plans/blender-animation.md. */
+export type BlenderKeyframeType = 'keyframe' | 'breakdown' | 'extreme' | 'jitter' | 'movingHold';
+export type BlenderInterpolation = 'constant' | 'linear' | 'bezier';
+export type BlenderEasing =
+  | 'auto' | 'sine' | 'quad' | 'cubic' | 'quart' | 'quint' | 'expo' | 'circ' | 'back' | 'bounce' | 'elastic';
+export type BlenderEasingMode = 'in' | 'out' | 'inOut';
+export type BlenderHandleType = 'free' | 'aligned' | 'vector' | 'auto' | 'autoClamped';
+export type BlenderExtrapolation = 'constant' | 'linear';
+export type BlenderFCurveModifierType = 'generator' | 'builtIn' | 'cycles' | 'noise' | 'limits' | 'stepped';
+export type BlenderDriverType = 'scripted' | 'averaged' | 'sum' | 'min' | 'max';
+export type BlenderNlaBlend = 'replace' | 'combine' | 'add' | 'subtract' | 'multiply';
+export type BlenderNlaExtrapolation = 'hold' | 'holdForward' | 'nothing';
+
+export interface BlenderKeyframe {
+  frame: number;
+  value: number;
+  type: BlenderKeyframeType;
+  interpolation: BlenderInterpolation;
+  easing: BlenderEasing;
+  easingMode: BlenderEasingMode;
+  handleLeft: [number, number];
+  handleRight: [number, number];
+  handleType: BlenderHandleType;
+}
+export interface BlenderFCurveModifier {
+  id: string;
+  type: BlenderFCurveModifierType;
+  mute: boolean;
+  /** generator coefficients / built-in amplitude,phase / cycles counts /
+   * noise scale,strength,offset,seed / limits minX,maxX,minY,maxY / stepped size,offset */
+  params: number[];
+  mode: string;
+}
+export interface BlenderFCurve {
+  id: string;
+  /** e.g. objects.cube.transform.position */
+  dataPath: string;
+  arrayIndex: number;
+  group: string;
+  mute: boolean;
+  extrapolation: BlenderExtrapolation;
+  keyframes: BlenderKeyframe[];
+  modifiers: BlenderFCurveModifier[];
+}
+export interface BlenderAction {
+  id: string;
+  name: string;
+  fakeUser: boolean;
+  stashed: boolean;
+  slot: string;
+  curves: BlenderFCurve[];
+}
+export interface BlenderDriverVariable {
+  name: string;
+  type: 'singleProperty' | 'transformChannel' | 'rotationalDifference' | 'distance' | 'contextProperty';
+  objectId?: string | undefined;
+  dataPath: string;
+  arrayIndex: number;
+  targetObjectId?: string | undefined;
+}
+export interface BlenderDriver {
+  id: string;
+  dataPath: string;
+  arrayIndex: number;
+  type: BlenderDriverType;
+  expression: string;
+  variables: BlenderDriverVariable[];
+  mute: boolean;
+}
+export interface BlenderNlaStrip {
+  id: string;
+  name: string;
+  actionId: string;
+  start: number;
+  end: number;
+  actionStart: number;
+  actionEnd: number;
+  blend: BlenderNlaBlend;
+  influence: number;
+  extrapolation: BlenderNlaExtrapolation;
+  repeat: number;
+  scale: number;
+  reverse: boolean;
+  mute: boolean;
+  meta: boolean;
+}
+export interface BlenderNlaTrack {
+  id: string;
+  name: string;
+  mute: boolean;
+  solo: boolean;
+  lock: boolean;
+  strips: BlenderNlaStrip[];
+}
+export interface BlenderMarker {
+  id: string;
+  name: string;
+  frame: number;
+  cameraObjectId?: string | undefined;
+}
+export interface BlenderShapeKey {
+  id: string;
+  name: string;
+  objectId: string;
+  value: number;
+  mute: boolean;
+  pin: boolean;
+  relative: boolean;
+  /** Per-vertex offsets; empty = basis/placeholder. */
+  offsets: Vec3[];
+}
+export interface BlenderKeyingSet {
+  id: string;
+  name: string;
+  paths: string[];
+}
+export interface BlenderAnimationData {
+  frameStart: number;
+  frameEnd: number;
+  frameStep: number;
+  fps: number;
+  previewStart: number;
+  previewEnd: number;
+  usePreviewRange: boolean;
+  timeRemapOld: number;
+  timeRemapNew: number;
+  autoKey: boolean;
+  autoKeyMode: 'addReplace' | 'replace';
+  autoKeyOnlyActiveSet: boolean;
+  activeKeyingSetId: string;
+  activeActionId?: string | undefined;
+  actions: BlenderAction[];
+  drivers: BlenderDriver[];
+  nlaTracks: BlenderNlaTrack[];
+  markers: BlenderMarker[];
+  shapeKeys: BlenderShapeKey[];
+  keyingSets: BlenderKeyingSet[];
+}
+
 export interface BlenderSceneDocument {
   schemaVersion: 1;
   objects: BlenderObject[];
@@ -1200,6 +1342,8 @@ export interface BlenderSceneDocument {
   physics?: BlenderPhysicsWorld | undefined;
   /** Armatures (slice 30, §12); absent on older scenes. */
   armatures?: BlenderArmature[] | undefined;
+  /** Animation data (slice 31, §13); absent on older scenes. */
+  animation?: BlenderAnimationData | undefined;
 }
 
 export const identityTransform = (): BlenderTransform => ({
