@@ -4385,3 +4385,9 @@ Older entries: `docs/maintenance-log-archive.md`.
   Edit Mode/brush-texture/UV/Bake/Shader sections render the
   shared NumericInput/OptionalNumericInput; adoption pins
   extended, unit tests 16/16 with i18n parity.
+- 2026-12-27: TODO.md canonicalised per Patrik 21:46 — backlog+active
+  reorganised into one structured todo (Active / Backlog by category
+  with measured parity counts / Decisions / Infra / Done recently);
+  rule added: every completion/merge/request/decision updates TODO.md
+  same-change, todo answers read from it complete. Duplicate stacking-
+  themes paragraph in AGENTS.md merged to make room.
