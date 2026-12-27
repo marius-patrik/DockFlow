@@ -8,6 +8,15 @@ import {
   toggleStickyPanel,
 } from '@/lib/window-manager/desktop-ops';
 import { directionalNeighbor } from '@/lib/window-manager/directional-neighbor';
+import {
+  adjacentDisplayZoneIndex,
+  cycleDisplayZoneLayout,
+  displayZoneIndexAtPoint,
+  displayZoneIndexForRect,
+  displayZoneRects,
+  isDisplayZoneLayoutId,
+  moveRectToDisplayZone,
+} from '@/lib/window-manager/display-zones';
 import { cascadeRects, centreRect, cycleIndex } from '@/lib/window-manager/floating-arrange';
 import {
   MAX_LAYOUT_PRESETS,
@@ -508,5 +517,57 @@ describe('layout presets (slice 7)', () => {
     expect(parseLayoutPresets('junk')).toEqual([]);
     expect(parseWindowsMeta({ presets: parsed }).presets).toEqual(parsed);
     expect(defaultWindowsMeta().presets).toEqual([]);
+  });
+});
+
+describe('display zones (slice 8)', () => {
+  const area = { x: 0, y: 0, width: 1200, height: 800 };
+  test('layouts partition the area; single is gap-free full', () => {
+    expect(displayZoneRects('single', area, 12)).toEqual([area]);
+    expect(displayZoneRects('halves', area)).toEqual([
+      { x: 0, y: 0, width: 600, height: 800 },
+      { x: 600, y: 0, width: 600, height: 800 },
+    ]);
+    expect(displayZoneRects('thirds', area).map((zone) => zone.width)).toEqual([400, 400, 400]);
+    expect(displayZoneRects('quadrants', area)).toHaveLength(4);
+    expect(displayZoneRects('main-side', area)[0].width).toBe(744);
+    const gapped = displayZoneRects('halves', area, 12);
+    expect(gapped[1].x - (gapped[0].x + gapped[0].width)).toBe(12);
+  });
+  test('zone lookup by point/centre, nearest outside, adjacency wraps', () => {
+    const zones = displayZoneRects('quadrants', area);
+    expect(displayZoneIndexAtPoint(zones, 900, 100)).toBe(1);
+    expect(displayZoneIndexAtPoint(zones, 900, 700)).toBe(3);
+    expect(displayZoneIndexAtPoint(zones, 5000, 100)).toBe(1);
+    expect(displayZoneIndexForRect(zones, { x: 100, y: 500, width: 200, height: 100 })).toBe(2);
+    expect(adjacentDisplayZoneIndex(4, 3, 1)).toBe(0);
+    expect(adjacentDisplayZoneIndex(4, 0, -1)).toBe(3);
+    expect(adjacentDisplayZoneIndex(1, 0, 1)).toBe(-1);
+    expect(adjacentDisplayZoneIndex(4, 99, 1)).toBe(1);
+  });
+  test('move preserves relative geometry; full-zone fills next zone', () => {
+    const zones = displayZoneRects('halves', area);
+    expect(moveRectToDisplayZone(zones[0], zones[0], zones[1])).toEqual(zones[1]);
+    const half = { x: 300, y: 200, width: 300, height: 400 };
+    expect(moveRectToDisplayZone(half, zones[0], zones[1])).toEqual({
+      x: 900,
+      y: 200,
+      width: 300,
+      height: 400,
+    });
+    const oversized = { x: -50, y: 700, width: 900, height: 400 };
+    const moved = moveRectToDisplayZone(oversized, zones[0], zones[1]);
+    expect(moved.x).toBeGreaterThanOrEqual(zones[1].x);
+    expect(moved.x + moved.width).toBeLessThanOrEqual(zones[1].x + zones[1].width);
+    expect(moved.y + moved.height).toBeLessThanOrEqual(zones[1].y + zones[1].height);
+  });
+  test('cycle + guard + meta parse junk to single', () => {
+    expect(cycleDisplayZoneLayout('single')).toBe('halves');
+    expect(cycleDisplayZoneLayout('single', -1)).toBe('main-side');
+    expect(isDisplayZoneLayoutId('thirds')).toBe(true);
+    expect(isDisplayZoneLayoutId('junk')).toBe(false);
+    expect(parseWindowsMeta({ displayZones: 'quadrants' }).displayZones).toBe('quadrants');
+    expect(parseWindowsMeta({ displayZones: 'junk' }).displayZones).toBe('single');
+    expect(defaultWindowsMeta().displayZones).toBe('single');
   });
 });

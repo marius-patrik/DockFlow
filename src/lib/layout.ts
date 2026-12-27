@@ -44,6 +44,14 @@ import {
 } from '@/lib/window-manager/desktop-ops';
 import { directionalNeighbor } from '@/lib/window-manager/directional-neighbor';
 import {
+  adjacentDisplayZoneIndex,
+  cycleDisplayZoneLayout,
+  type DisplayZoneLayoutId,
+  displayZoneIndexForRect,
+  displayZoneRects,
+  moveRectToDisplayZone,
+} from '@/lib/window-manager/display-zones';
+import {
   nextPresetName,
   removeLayoutPreset,
   renameLayoutPreset,
@@ -111,6 +119,7 @@ export type {
   WindowRect,
 } from '@/lib/window-manager/window-types';
 export { TILING_LAYOUTS } from '@/lib/window-manager/window-types';
+export { DISPLAY_ZONE_LAYOUTS, type DisplayZoneLayoutId } from '@/lib/window-manager/display-zones';
 export type { SecondaryPanelLocation, SecondarySidebarSide };
 export { windowIndexAtPoint };
 
@@ -2810,6 +2819,77 @@ export function renameLayoutPresetById(id: string, name: string): boolean {
   const presets = renameLayoutPreset(windowsMeta.presets, id, name);
   if (!presets) return false;
   setWindowsMeta({ ...windowsMeta, presets });
+  saveLayout();
+  return true;
+}
+
+// --- display zones (slice 8) ------------------------------------------------
+// Virtual monitors inside the viewport: floating windows snap to a
+// zone and move between zones keeping relative geometry, exactly the
+// multi-monitor move semantic, ahead of native Tauri displays.
+
+export function setDisplayZoneLayout(layout: DisplayZoneLayoutId): void {
+  setWindowsMeta({ ...windowsMeta, displayZones: layout });
+  saveLayout();
+}
+
+export function cycleDisplayZones(): DisplayZoneLayoutId {
+  const next = cycleDisplayZoneLayout(windowsMeta.displayZones);
+  setDisplayZoneLayout(next);
+  return next;
+}
+
+/** Current zone rects in viewport coords. */
+export function currentDisplayZoneRects(): WindowRect[] {
+  return displayZoneRects(windowsMeta.displayZones, viewportRect(), windowGap());
+}
+
+/** Snap a window to display zone `index`; tiled windows float first. */
+export function snapPanelToDisplayZone(id: string, index: number): boolean {
+  const panel = api?.getPanel(id);
+  const rect = currentDisplayZoneRects()[index];
+  if (!api || !panel || !rect) return false;
+  if (panel.api.location.type === 'edge') floatGroup(panel.group);
+  api.addFloatingGroup(panel, rect);
+  setWindowsMeta({
+    ...windowsMeta,
+    floatGeometry: { ...windowsMeta.floatGeometry, [id]: rect },
+  });
+  panel.api.setActive();
+  applyAlwaysOnTop();
+  syncStore();
+  saveLayout();
+  return true;
+}
+
+export function snapActivePanelToDisplayZone(index: number): boolean {
+  const id = api?.activePanel?.id;
+  return id ? snapPanelToDisplayZone(id, index) : false;
+}
+
+/**
+ * Move the active floating window to the next/previous display zone,
+ * preserving relative position/size. Tiled windows snap-float into
+ * the adjacent zone from the zone their centre sits in.
+ */
+export function moveActivePanelToAdjacentDisplayZone(delta: -1 | 1): boolean {
+  const panel = api?.activePanel;
+  if (!api || !panel) return false;
+  const zones = currentDisplayZoneRects();
+  const rect = groupRect(panel.group);
+  if (!rect) return false;
+  const current = displayZoneIndexForRect(zones, rect);
+  const target = adjacentDisplayZoneIndex(zones.length, current, delta);
+  if (target < 0) return false;
+  if (panel.api.location.type !== 'floating') {
+    return snapPanelToDisplayZone(panel.id, target);
+  }
+  const next = moveRectToDisplayZone(rect, zones[current], zones[target]);
+  placeFloatingGroup(panel.group, next);
+  panel.api.setActive();
+  raiseFloatingWindow(panel.id);
+  applyAlwaysOnTop();
+  syncStore();
   saveLayout();
   return true;
 }

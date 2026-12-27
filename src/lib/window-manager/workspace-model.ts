@@ -1,3 +1,4 @@
+import { type DisplayZoneLayoutId, isDisplayZoneLayoutId } from './display-zones';
 import { type LayoutPreset, parseLayoutPresets } from './layout-presets';
 import { parseScratchpad, type ScratchpadEntry } from './scratchpad';
 import { parseWindowRules, type WindowRule } from './window-rules';
@@ -39,6 +40,8 @@ export interface WindowsMeta {
   scratchpad: ScratchpadEntry[];
   /** Named layout presets (slice 7). */
   presets: LayoutPreset[];
+  /** Virtual display zones inside the viewport (slice 8). */
+  displayZones: DisplayZoneLayoutId;
 }
 
 export function defaultWindowsMeta(): WindowsMeta {
@@ -54,6 +57,7 @@ export function defaultWindowsMeta(): WindowsMeta {
     showDesktopRestore: [],
     scratchpad: [],
     presets: [],
+    displayZones: 'single',
   };
 }
 
@@ -133,6 +137,7 @@ export function parseWindowsMeta(value: unknown): WindowsMeta {
       : [],
     scratchpad: parseScratchpad(raw.scratchpad),
     presets: parseLayoutPresets(raw.presets),
+    displayZones: isDisplayZoneLayoutId(raw.displayZones) ? raw.displayZones : 'single',
   };
 }
 
