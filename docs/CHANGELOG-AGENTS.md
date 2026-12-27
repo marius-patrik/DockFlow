@@ -2775,3 +2775,7 @@ Older entries: `docs/maintenance-log-archive.md`.
   verified unit tests 12/12 + `scripts/image-smoke.ts`. Fixed duplicate
   `shortcutConflicts` import (workspace vs engine) exposed by Biome
   import reordering. Compound boxes stay unchecked (602 open).
+- 2026-12-27 code quality: `src/server/files.ts` (688) split one
+  function per file into `src/server/files/` (helpers + inspection/
+  mutation/search procedure groups); barrel composes the router,
+  procedure names/order identical (10), helper unit tests 6/6.
