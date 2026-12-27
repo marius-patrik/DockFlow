@@ -1,4 +1,6 @@
+import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
+import { FormErrorSummary, focusFormField, RequiredMark } from '@/components/FormErrorSummary';
 import {
   AlertDialog,
   AlertDialogAction,
@@ -19,6 +21,9 @@ import {
   DialogTitle,
 } from '@/components/ui/dialog';
 import { Input } from '@/components/ui/input';
+import { Label } from '@/components/ui/label';
+import { firstFormErrorFieldId } from '@/lib/form-errors/first-form-error-field-id';
+import { validateRequiredText } from '@/lib/form-errors/validate-required-text';
 import { type Conversation, conversationTitle } from './api';
 
 export interface ConversationDialogsProps {
@@ -36,13 +41,43 @@ export interface ConversationDialogsProps {
 export function ConversationDialogs(props: ConversationDialogsProps) {
   const { t } = useTranslation();
   const { renameTarget, renameValue, deleteTarget } = props;
+  const [submitted, setSubmitted] = useState(false);
+  // Every exit (cancel, dismiss, successful rename) resets the form.
+  const closeRename = () => {
+    setSubmitted(false);
+    props.onRenameClose();
+  };
+  const formErrors = submitted
+    ? validateRequiredText(
+        [{ fieldId: 'conversation-rename-name', label: 'Conversation name', value: renameValue }],
+        t('formFieldRequired'),
+      )
+    : [];
+  const nameError = formErrors[0]?.message;
   return (
     <>
-      <Dialog open={renameTarget !== null} onOpenChange={(open) => !open && props.onRenameClose()}>
+      <Dialog open={renameTarget !== null} onOpenChange={(open) => !open && closeRename()}>
         <DialogContent>
           <form
             onSubmit={(event) => {
               event.preventDefault();
+              setSubmitted(true);
+              const errors = validateRequiredText(
+                [
+                  {
+                    fieldId: 'conversation-rename-name',
+                    label: 'Conversation name',
+                    value: renameValue,
+                  },
+                ],
+                t('formFieldRequired'),
+              );
+              const first = firstFormErrorFieldId(errors);
+              if (first) {
+                focusFormField(first);
+                return;
+              }
+              setSubmitted(false);
               props.onRenameSubmit();
             }}
           >
@@ -50,20 +85,35 @@ export function ConversationDialogs(props: ConversationDialogsProps) {
               <DialogTitle>{t('rename')} conversation</DialogTitle>
               <DialogDescription>Shown in the conversations sidebar.</DialogDescription>
             </DialogHeader>
-            <Input
-              value={renameValue}
-              onChange={(event) => props.onRenameValueChange(event.target.value)}
-              className="mt-3"
-              autoFocus
-              maxLength={200}
-            />
+            <div className="mt-3 grid gap-2">
+              <FormErrorSummary errors={formErrors} />
+              <div className="grid gap-1">
+                <Label htmlFor="conversation-rename-name">
+                  Conversation name
+                  <RequiredMark />
+                </Label>
+                <Input
+                  id="conversation-rename-name"
+                  aria-required
+                  aria-invalid={nameError ? true : undefined}
+                  aria-describedby={nameError ? 'conversation-rename-name-error' : undefined}
+                  value={renameValue}
+                  onChange={(event) => props.onRenameValueChange(event.target.value)}
+                  autoFocus
+                  maxLength={200}
+                />
+                {nameError ? (
+                  <p id="conversation-rename-name-error" className="text-xs text-destructive">
+                    {nameError}
+                  </p>
+                ) : null}
+              </div>
+            </div>
             <DialogFooter className="mt-4">
-              <Button type="button" variant="outline" onClick={props.onRenameClose}>
+              <Button type="button" variant="outline" onClick={closeRename}>
                 Cancel
               </Button>
-              <Button type="submit" disabled={!renameValue.trim()}>
-                {t('rename')}
-              </Button>
+              <Button type="submit">{t('rename')}</Button>
             </DialogFooter>
           </form>
         </DialogContent>
