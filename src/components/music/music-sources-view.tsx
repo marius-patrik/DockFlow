@@ -71,6 +71,7 @@ export function MusicSourcesView() {
         <p className="text-xs text-muted-foreground">{t('music.sourcesHint')}</p>
       </div>
 
+      {/* biome-ignore lint/a11y/noStaticElementInteractions: drop zone; keyboard path is the Choose files button inside */}
       <section
         className="rounded-lg border border-dashed p-4 text-center"
         onDragOver={(event) => event.preventDefault()}
