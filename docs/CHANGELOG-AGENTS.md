@@ -763,3 +763,8 @@ Older entries: `docs/maintenance-log-archive.md`.
   materialise remote files to cache. Binary transport
   `hosts/remote-source.ts`, forwarding `hosts/db-forward.ts`;
   hosts-smoke slice4 ok.
+- 2026-12-27 code quality: DatabasePanel god-file split (2597 -> 646):
+  sidebar/tabs/dialogs/types/helpers extracted to
+  `src/components/database/*` (largest rows-tab 610), mechanical,
+  behaviour identical; ratchet baseline maxFileLines 2598 -> 2236,
+  filesOver1200Lines 13 -> 12.

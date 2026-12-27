@@ -27,6 +27,12 @@ Baseline 2026-12-27: 149 first-party TS/TSX files, ~55.6k lines
   paths remain migration barrels re-exporting the same public API, so
   importers are untouched; behaviour identical (keychain smoke, SQLite
   driver + password-encryption round-trip, clipboard history store checks).
+- [x] God-file split: `src/panels/DatabasePanel.tsx` (2597 → 646) —
+  sidebar, rows/structure/SQL tabs and row/connection/create-table/confirm
+  dialogs extracted to `src/components/database/*`, shared types/constants
+  and one-function helpers (`format-value`, `parse-value`, `draft-of`,
+  `use-invalidate-db`, `mutation-toast`) alongside; largest piece
+  `rows-tab.tsx` (610). Behaviour identical (mechanical extraction).
 - [x] Biome: `noExcessiveCognitiveComplexity` (30, warn),
   `noExcessiveLinesPerFunction` (200, warn), `noExcessiveLinesPerFile`
   (800, warn), `useNamingConvention` (warn, non-strict),
@@ -38,7 +44,6 @@ Baseline 2026-12-27: 149 first-party TS/TSX files, ~55.6k lines
 | File | Lines | Exports | Plan |
 | --- | ---: | ---: | --- |
 | `src/lib/layout.ts` | 1430 | 54 | Phase 2 started: panel registry extracted to `layout/panel-registry.ts` (407). Next: `open-panel.ts`, `float-group.ts`, `secondary-panel.ts`, … one function per file. |
-| `src/panels/DatabasePanel.tsx` | 2410 | 1 | Extract grid/toolbar/dialogs into `components/database/*`, hooks into `hooks/*`. |
 | `src/panels/DiagramVisualEditor.tsx` | 2089 | 1 | Extract node/edge components, palette, inspector. |
 | `src/panels/PdfPanel.tsx` | 1863 | 3 | Merge into Document panel components; extract annotation layer. |
 | `src/panels/DocumentPanel.tsx` | 1739 | 2 | Extract modes (wysiwyg/source/pdf) into `components/document/*`. |

@@ -1,0 +1,143 @@
+import { useMutation } from '@tanstack/react-query';
+import { Trash2 } from 'lucide-react';
+import { useState } from 'react';
+import { Plus } from '@/components/AnimatedIcon';
+import { Button } from '@/components/ui/button';
+import {
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogFooter,
+  DialogHeader,
+  DialogTitle,
+} from '@/components/ui/dialog';
+import { Input } from '@/components/ui/input';
+import { Label } from '@/components/ui/label';
+import { toast } from '@/components/ui/toast';
+import { useTRPC } from '@/lib/trpc';
+import { ColumnFields } from './column-fields';
+import type { Engine, NewColumn } from './database-types';
+import { mutationToast } from './mutation-toast';
+import { useInvalidateDb } from './use-invalidate-db';
+
+export function CreateTableDialog({
+  open,
+  onOpenChange,
+  connectionId,
+  engine,
+  schema,
+  onCreated,
+}: {
+  open: boolean;
+  onOpenChange: (open: boolean) => void;
+  connectionId: number | null;
+  engine: Engine;
+  schema: string;
+  onCreated: (name: string) => void;
+}) {
+  const trpc = useTRPC();
+  const invalidate = useInvalidateDb();
+  const [name, setName] = useState('');
+  const [columns, setColumns] = useState<NewColumn[]>([
+    {
+      name: 'id',
+      type: engine === 'sqlite' ? 'serial' : 'bigserial',
+      nullable: false,
+      primaryKey: true,
+      default: '',
+    },
+    { name: '', type: 'text', nullable: true, primaryKey: false, default: '' },
+  ]);
+
+  const createTable = useMutation(
+    trpc.db.createTable.mutationOptions({
+      ...mutationToast('Table created', invalidate),
+      onSuccess: async (_data, variables) => {
+        onOpenChange(false);
+        onCreated(variables.name);
+        toast.add({ title: 'Table created' });
+        await invalidate();
+      },
+    }),
+  );
+
+  return (
+    <Dialog open={open} onOpenChange={onOpenChange}>
+      <DialogContent className="max-h-[85vh] overflow-y-auto sm:max-w-lg">
+        <DialogHeader>
+          <DialogTitle>Create table</DialogTitle>
+          <DialogDescription>In schema {schema}.</DialogDescription>
+        </DialogHeader>
+        <div className="grid gap-1">
+          <Label>Table name</Label>
+          <Input
+            value={name}
+            onChange={(event) => setName(event.target.value)}
+            className="font-mono text-xs"
+            placeholder="my_table"
+          />
+        </div>
+        <div className="grid gap-4">
+          {columns.map((column, index) => (
+            // biome-ignore lint/suspicious/noArrayIndexKey: editable draft rows have no stable id yet
+            <div key={index} className="rounded-md border border-border p-3">
+              <div className="mb-2 flex items-center">
+                <span className="text-xs font-medium text-muted-foreground">
+                  Column {index + 1}
+                </span>
+                <Button
+                  size="icon"
+                  variant="ghost"
+                  className="ml-auto size-7"
+                  disabled={columns.length === 1}
+                  onClick={() => setColumns(columns.filter((_, i) => i !== index))}
+                >
+                  <Trash2 className="size-3.5" />
+                </Button>
+              </div>
+              <ColumnFields
+                engine={engine}
+                value={column}
+                onChange={(next) =>
+                  setColumns(columns.map((entry, i) => (i === index ? next : entry)))
+                }
+              />
+            </div>
+          ))}
+          <Button
+            variant="outline"
+            size="sm"
+            onClick={() =>
+              setColumns([
+                ...columns,
+                { name: '', type: 'text', nullable: true, primaryKey: false, default: '' },
+              ])
+            }
+          >
+            <Plus className="size-4" /> Add column
+          </Button>
+        </div>
+        <DialogFooter>
+          <Button variant="ghost" onClick={() => onOpenChange(false)}>
+            Cancel
+          </Button>
+          <Button
+            disabled={
+              !name.trim() || columns.some((column) => !column.name.trim()) || createTable.isPending
+            }
+            onClick={() =>
+              createTable.mutate({
+                connectionId,
+                schema,
+                name: name.trim(),
+                columns: columns.map((column) => ({ ...column, name: column.name.trim() })),
+              })
+            }
+          >
+            Create table
+          </Button>
+        </DialogFooter>
+      </DialogContent>
+    </Dialog>
+  );
+}
