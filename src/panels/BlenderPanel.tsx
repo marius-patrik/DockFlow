@@ -26,9 +26,6 @@ import { CurveProperties } from '@/components/blender/CurveProperties';
 import { EditModeSidebar } from '@/components/blender/EditModeSidebar';
 import { GeometryNodesProperties } from '@/components/blender/GeometryNodesProperties';
 import { GreasePencilProperties } from '@/components/blender/GreasePencilProperties';
-import { RenderProperties } from '@/components/blender/RenderProperties';
-import { SequencerProperties } from '@/components/blender/SequencerProperties';
-import { TrackingProperties } from '@/components/blender/TrackingProperties';
 import { LatticeProperties } from '@/components/blender/LatticeProperties';
 import { MaterialProperties } from '@/components/blender/MaterialProperties';
 import { MetaballProperties } from '@/components/blender/MetaballProperties';
@@ -37,10 +34,14 @@ import { PaintProperties } from '@/components/blender/PaintProperties';
 import { ParticleProperties } from '@/components/blender/ParticleProperties';
 import { PhysicsProperties } from '@/components/blender/PhysicsProperties';
 import { PointCloudProperties } from '@/components/blender/PointCloudProperties';
+import { RenderProperties } from '@/components/blender/RenderProperties';
 import { SceneObjectProperties } from '@/components/blender/SceneObjectProperties';
+import { ScriptingProperties } from '@/components/blender/ScriptingProperties';
 import { SculptProperties } from '@/components/blender/SculptProperties';
+import { SequencerProperties } from '@/components/blender/SequencerProperties';
 import { SurfaceProperties } from '@/components/blender/SurfaceProperties';
 import { TextProperties } from '@/components/blender/TextProperties';
+import { TrackingProperties } from '@/components/blender/TrackingProperties';
 import { UvProperties } from '@/components/blender/UvProperties';
 import { VolumeProperties } from '@/components/blender/VolumeProperties';
 import { WorldLightProperties } from '@/components/blender/WorldLightProperties';
@@ -217,6 +218,7 @@ export function BlenderPanel() {
   const renderOperator = useMutation(trpc.blender.renderOperator.mutationOptions());
   const sequencerOperator = useMutation(trpc.blender.sequencerOperator.mutationOptions());
   const trackingOperator = useMutation(trpc.blender.trackingOperator.mutationOptions());
+  const scriptingOperator = useMutation(trpc.blender.scriptingOperator.mutationOptions());
   const [particleFrame, setParticleFrame] = useState(30);
   const materialUpdateTimer = useRef<number | null>(null);
 
@@ -1504,10 +1506,21 @@ export function BlenderPanel() {
                   trackingOperator.mutateAsync({
                     sceneId,
                     operator: input.operator as
-                      | 'addTrack' | 'deleteTrack' | 'addMarker' | 'clearTrackPath'
-                      | 'copyTrack' | 'joinTracks' | 'averageTracks' | 'filterTracks'
-                      | 'refineTrack' | 'solveCamera' | 'setupScene' | 'addMask'
-                      | 'addMaskLayer' | 'addMaskPoint' | 'exportTracking',
+                      | 'addTrack'
+                      | 'deleteTrack'
+                      | 'addMarker'
+                      | 'clearTrackPath'
+                      | 'copyTrack'
+                      | 'joinTracks'
+                      | 'averageTracks'
+                      | 'filterTracks'
+                      | 'refineTrack'
+                      | 'solveCamera'
+                      | 'setupScene'
+                      | 'addMask'
+                      | 'addMaskLayer'
+                      | 'addMaskPoint'
+                      | 'exportTracking',
                     ...(input.trackId ? { trackId: input.trackId } : {}),
                     ...(input.otherTrackId ? { otherTrackId: input.otherTrackId } : {}),
                     ...(input.maskId ? { maskId: input.maskId } : {}),
@@ -1517,6 +1530,34 @@ export function BlenderPanel() {
                     ...(input.x !== undefined ? { x: input.x } : {}),
                     ...(input.y !== undefined ? { y: input.y } : {}),
                     ...(input.maxError !== undefined ? { maxError: input.maxError } : {}),
+                  }),
+                )
+              }
+            />
+          </div>
+        )}
+        {sceneId !== null && document && (
+          <div className="max-h-[45%] shrink-0 overflow-y-auto">
+            <ScriptingProperties
+              document={document}
+              onOperator={(input) =>
+                void runOperator(() =>
+                  scriptingOperator.mutateAsync({
+                    sceneId,
+                    operator: input.operator,
+                    ...(input.textId ? { textId: input.textId } : {}),
+                    ...(input.name ? { name: input.name } : {}),
+                    ...(input.source !== undefined ? { source: input.source } : {}),
+                    ...(input.template ? { template: input.template } : {}),
+                    ...(input.find !== undefined ? { find: input.find } : {}),
+                    ...(input.replace !== undefined ? { replace: input.replace } : {}),
+                    ...(input.addonId ? { addonId: input.addonId } : {}),
+                    ...(input.manifest ? { manifest: input.manifest } : {}),
+                    ...(input.event ? { event: input.event } : {}),
+                    ...(input.nodeOp ? { nodeOp: input.nodeOp } : {}),
+                    ...(input.nodeId ? { nodeId: input.nodeId } : {}),
+                    ...(input.expression ? { expression: input.expression } : {}),
+                    ...(input.value !== undefined ? { value: input.value } : {}),
                   }),
                 )
               }
