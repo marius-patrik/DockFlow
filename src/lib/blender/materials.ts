@@ -185,6 +185,11 @@ export function normalizeMaterial(value: unknown): BlenderMaterial {
     viewportColor: hex(m.viewportColor, linearToHex(principled.baseColor)),
     preview: PREVIEWS.includes(m.preview as never) ? (m.preview as never) : 'sphere',
     fakeUser: m.fakeUser === true,
+    // Node tree shape is normalised by shader-nodes.ts on use;
+    // preserve it verbatim here so saves never strip the graph.
+    ...(m.nodeTree && Array.isArray(m.nodeTree.nodes) && Array.isArray(m.nodeTree.links)
+      ? { nodeTree: m.nodeTree }
+      : {}),
   };
 }
 

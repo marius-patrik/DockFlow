@@ -129,6 +129,40 @@ export type BlenderMaterialShadowMode = 'opaque' | 'alphaClip' | 'alphaBlend' | 
 export type BlenderDisplacementMethod = 'bump' | 'displacement' | 'both';
 export type BlenderMaterialPreview = 'sphere' | 'cube' | 'hair' | 'cloth';
 
+/** Shader node graph (slice 22, §8): nodes + links driving the
+ * Principled inputs. Socket values are float, linear colour or
+ * vector; `props` carries enum/string node properties (math
+ * operation, blend type, image name…); colour-ramp stops ride on
+ * the node. Engine + catalogue: shader-nodes.ts, evaluation:
+ * shader-evaluate.ts (server-side). */
+export type BlenderSocketType = 'shader' | 'color' | 'float' | 'vector';
+export type BlenderSocketValue = number | Vec3;
+
+export interface BlenderShaderNode {
+  id: string;
+  type: string;
+  name: string;
+  x: number;
+  y: number;
+  muted?: boolean | undefined;
+  inputs: Record<string, BlenderSocketValue>;
+  props: Record<string, string | number | boolean>;
+  stops?: Array<{ position: number; color: Vec3 }> | undefined;
+}
+
+export interface BlenderShaderLink {
+  id: string;
+  fromNode: string;
+  fromSocket: string;
+  toNode: string;
+  toSocket: string;
+}
+
+export interface BlenderShaderNodeTree {
+  nodes: BlenderShaderNode[];
+  links: BlenderShaderLink[];
+}
+
 /** Material data-block (slice 21): shared by every slot that links
  * it, fake-user keeps it alive with zero users, as in Blender. */
 export interface BlenderMaterial {
@@ -149,6 +183,8 @@ export interface BlenderMaterial {
   viewportColor: string;
   preview: BlenderMaterialPreview;
   fakeUser: boolean;
+  /** Shader graph (slice 22); absent = Principled defaults only. */
+  nodeTree?: BlenderShaderNodeTree | undefined;
 }
 
 /** One material slot on an object; link 'data' shares the slot list
