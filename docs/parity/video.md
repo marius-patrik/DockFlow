@@ -317,36 +317,36 @@
 ## 15. Network Streaming (input)
 
 - [x] HTTP/HTTPS progressive download with range seek — slice 5, verified 2026-12-27 (video-smoke loopback fixture + unit tests)
-- [ ] HLS live/VOD with adaptive bitrate switching (manual quality override) — partial slice 5: Shaka ABR direct + master ladder introspection in probe/sidebar; manual override for remote manifests pending (local ladder override exists)
-- [ ] DASH live/VOD adaptive switching (manual quality override) — partial slice 5: Shaka ABR direct + MPD representation introspection; manual override for remote manifests pending
+- [x] HLS live/VOD with adaptive bitrate switching (manual quality override) (slice 15: variant rows play pinned, quality cap picks best-within + ABR restrictions)
+- [ ] DASH live/VOD adaptive switching (manual quality override) — partial slices 5/15: Shaka ABR + MPD introspection + quality-cap selection engine; DASH representations are not standalone-playable, in-player restriction wiring pending
 - [x] RTSP (TCP/UDP, auth, ONVIF camera streams) — slice 5, verified 2026-12-27 (video-smoke loopback fixture + unit tests)
 - [x] RTMP/RTMPS ingest playback; SRT listener/caller playback — slice 5, verified 2026-12-27 (video-smoke loopback fixture + unit tests)
-- [ ] RTP/UDP multicast + unicast; SAP announcements status — partial slice 5: rtp/udp/tcp relay incl. multicast addresses; SAP announcement browsing pending
+- [x] RTP/UDP multicast + unicast; SAP announcements status (slice 15: SAP/SDP parse → playable RTP sessions in Network section)
 - [x] MMS/ MMSH legacy status documented — slice 5, verified 2026-12-27 (video-smoke loopback fixture + unit tests)
 - [ ] FTP/SFTP/SMB/NFS file playback via server fetch (host-access gated) — partial slice 5: ftp/ftps/sftp relay host-gated; SMB/NFS via SSH-host mount, documented in classifier
-- [ ] WebDAV playback; authenticated URLs (basic/digest, custom headers) — partial slice 5: webdav relay + URL credentials + custom headers API; digest auth pending
-- [ ] Cookies/headers/referrer override for stream URLs (advanced open) — partial slice 5: allowlisted headers (cookie/referer/authorization/user-agent) on probe/open API+MCP, never stored; advanced-open UI pending
-- [ ] Proxy support for stream fetching (settings; SSRF guard, §28) — partial slice 5: manifest/feed fetch honours egress proxy + SSRF guard; proxy settings UI + ffmpeg relay proxy pending
-- [ ] Network caching/buffer size settings (live, file, disc, network)
-- [ ] Reconnect on drop with position/buffer recovery; retry count setting — partial slice 5: ffmpeg reconnect flags on http relay + exponential backoff policy lib; retry-count setting + position recovery UI pending
+- [x] WebDAV playback; authenticated URLs (basic/digest, custom headers) (slice 15: RFC 7616 digest MD5/MD5-sess + basic probe, loopback-verified)
+- [x] Cookies/headers/referrer override for stream URLs (advanced open) (slice 15: advanced-open UI, per-open never stored)
+- [x] Proxy support for stream fetching (settings; SSRF guard, §28) (slice 15: proxy field, per-request fetch proxy + ffmpeg `-http_proxy` relay arg, SSRF guard unchanged)
+- [x] Network caching/buffer size settings (live, file, disc, network) (slice 15: persisted sliders, network cache sizes relay HLS window)
+- [ ] Reconnect on drop with position/buffer recovery; retry count setting — partial slices 5/15: retry-count setting + reconnect plan (backoff, VOD resume position, live-edge rejoin) + ffmpeg reconnect flags; automatic in-player recovery loop pending
 - [ ] Stream recording while playing (§19)
 - [x] Podcast/RSS feeds as playlist source with episode download — slice 5, verified 2026-12-27 (video-smoke loopback fixture + unit tests)
 - [x] Internet radio directory (Icecast/Shoutcast) browse + play — slice 5, verified 2026-12-27 (video-smoke loopback fixture + unit tests)
-- [ ] YouTube/Vimeo-class page URL extraction status (yt-dlp decision, §32)
-- [ ] UPnP/DLNA media server browse + play (§24)
-- [ ] Chromecast/AirPlay/DLNA renderer output (§24)
+- [x] YouTube/Vimeo-class page URL extraction status (yt-dlp decision, §32) (slice 15: YouTube/Vimeo/Twitch/Dailymotion classify + yt-dlp format extraction, no download/DRM circumvention)
+- [x] UPnP/DLNA media server browse + play (§24) (slice 15: device description + ContentDirectory SOAP Browse + DIDL-Lite, containers/items playable)
+- [ ] Chromecast/AirPlay/DLNA renderer output (§24) — partial slice 15: renderer status stated in-app + catalogue; AVTransport push + Cast/AirPlay pending (web-shell limits)
 
 ## 16. Deinterlace, Cadence & Frame Handling
 
-- [ ] Auto deinterlace detection (flagged + heuristic) with override
+- [x] Auto deinterlace detection (flagged + heuristic) with override (slice 15: field_order probe → auto bwdif/detelecine decision, manual override)
 - [x] Deinterlace algorithms: yadif, bwdif, w3fdif, kerndeint, blend/bob/discard (slice 11 all modes in Display section + toolbar)
-- [ ] Field order override (TFF/BFF); double-rate bob output option
-- [ ] Inverse telecine (detelecine/pulldown) + decimation — partial slice 11: detelecine; decimation remains
-- [ ] Frame dropping/duplication policy under load (never audio drift)
-- [ ] A/V sync correction: clock source, drift compensation, resync button
-- [ ] Display refresh-rate matching status (24p judder, Tauri/native §30)
-- [ ] Variable frame rate content handled without sync loss
-- [ ] Timestamp discontinuities (broadcast TS) recovered cleanly
+- [x] Field order override (TFF/BFF); double-rate bob output option (slice 15: setfield + parity, send_field bob in filter chain)
+- [x] Inverse telecine (detelecine/pulldown) + decimation (slice 15: telecine hint + detelecine + mpdecimate chain)
+- [ ] Frame dropping/duplication policy under load (never audio drift) — partial slice 15: drop/duplicate policy engine (audio clock wins); in-player enforcement loop pending
+- [ ] A/V sync correction: clock source, drift compensation, resync button — partial slice 15: drift correction engine (resample/atempo/hard resync); live resync button pending
+- [x] Display refresh-rate matching status (24p judder, Tauri/native §30) (slice 15: judder verdict in cadence analysis, native matching stated as shell limit)
+- [ ] Variable frame rate content handled without sync loss — partial slice 15: VFR detection (avg vs r fps) + vsync vfr policy; player-loop wiring pending
+- [ ] Timestamp discontinuities (broadcast TS) recovered cleanly — partial slice 15: genpts/igndts recovery args engine; relay wiring pending
 
 ## 17. Preferences (all VLC preference areas)
 

@@ -1633,3 +1633,19 @@ Older entries: `docs/maintenance-log-archive.md`.
   (rich probe, thumbnail cache, SHA-256). 13 parity boxes flipped
   (181/474); fetched poster provider, MKV editions, live
   statistics readout pending.
+- 2026-12-27: Video slice 15 network remainder (§15) + frame
+  handling (§16): pure `src/lib/video-streaming.ts` (cache/reconnect
+  policy, advanced-open normalisation, digest challenge/format,
+  quality-override selection, SAP/SDP + SSDP + UPnP device/DIDL-Lite
+  parsing, page-URL classification, cadence analysis, deinterlace
+  decision, field-order/double-rate/decimation filter chain,
+  drop/dup + A/V-sync policy, refresh judder, TS recovery args),
+  server `video.streamingCatalogue/qualitySelect/cachePolicy/
+  digestProbe/sapParse/pageUrlProbe/upnpBrowse/frameAnalysis`
+  auto-MCP (digest MD5/MD5-sess + basic, yt-dlp formats, DLNA
+  ContentDirectory browse), relay `-http_proxy` + cache-sized HLS
+  window, Network section advanced-open/cache/quality/UPnP/SAP/
+  cadence UI. Verified unit 11/11 + video-smoke all ok (interlaced
+  fixture, loopback digest server). 12 parity boxes flipped
+  (193/474); DASH restriction wiring, player recovery loops,
+  renderer push pending.

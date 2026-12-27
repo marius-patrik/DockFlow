@@ -1,6 +1,17 @@
 # Video Player (VLC Parity) — Plan + Contract
 
-Status: **slice 14 implemented** (library views §12 remainder +
+Status: **slice 15 implemented** (network remainder §15 + frame
+handling §16: manual HLS quality override/cap, digest+basic auth
+probe, advanced-open UI, proxy, cache/reconnect settings + plan,
+SAP/SDP sessions, page-URL yt-dlp format extraction, UPnP/DLNA
+browse, renderer status; cadence analysis — auto-deinterlace,
+field-order/double-rate/decimation filter chain, drop/dup + A/V
+sync policy, refresh judder, VFR + TS recovery engines;
+`video.streamingCatalogue/qualitySelect/cachePolicy/digestProbe/
+sapParse/pageUrlProbe/upnpBrowse/frameAnalysis` auto-MCP;
+193/474 parity. DASH in-player restriction, automatic reconnect/
+frame-policy player loops, renderer push pending).
+**slice 14 implemented** (library views §12 remainder +
 metadata §13: movies/shows/music-videos/other classification,
 season grouping with missing episodes, collections, duplicate
 detection, grid/list browse with genre/year/rating/watched/
