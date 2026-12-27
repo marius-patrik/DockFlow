@@ -1,9 +1,10 @@
 import { loader } from '@monaco-editor/react';
 import * as monaco from 'monaco-editor';
-import { useEffect } from 'react';
+import { useEffect, useMemo } from 'react';
+import { buildMonacoTheme } from '@/lib/build-monaco-theme';
 import { readClipboardText, registerClipboardProvider, writeClipboardText } from '@/lib/clipboard';
 import { useSetting } from '@/lib/settings';
-import { themeColorHex } from '@/lib/theme';
+import { computedThemeVar } from '@/lib/theme';
 import { useAppStore } from '@/store/app-store';
 
 self.MonacoEnvironment = {
@@ -39,49 +40,137 @@ loader.config({ monaco });
 
 export { monaco };
 
-function hexVar(name: string, fallback: string): string {
-  // Normalise ALL colours: expand #rgb/#rgba, convert oklch/rgba, safe
-  // fallback — Monaco rejects short hex ("Illegal value for token color").
-  return themeColorHex(name, fallback);
-}
-
-/** Monaco theme built from the parametric --editor-* variables. */
+/**
+ * Apply the Dockflow Monaco theme and keep it applied: re-derives when the
+ * resolved mode, theme stack, accent, density or highlight style change,
+ * and whenever <html> style/class/data attributes mutate (profile applies
+ * and theme-editor edits land there even if a setting identity is reused).
+ */
 export function useMonacoTheme(): string {
   const resolvedTheme = useAppStore((state) => state.resolvedTheme);
   const themeVars = useSetting<unknown>('appearance.themeVars');
-  // biome-ignore lint/correctness/useExhaustiveDependencies: themeVars re-applies theme from CSS vars
+  const accentColor = useSetting<unknown>('appearance.accentColor');
+  const density = useSetting<unknown>('appearance.density');
+  const highlightStyle = useSetting<unknown>('appearance.highlightStyle');
+  // biome-ignore lint/correctness/useExhaustiveDependencies: settings re-apply theme from CSS vars
   useEffect(() => {
     const dark = resolvedTheme === 'dark';
-    try {
-      monaco.editor.defineTheme('dockflow', {
-        base: dark ? 'vs-dark' : 'vs',
-        inherit: true,
-        rules: [],
-        colors: {
-          'editor.background': hexVar('--editor-background', dark ? '#1e1e1e' : '#ffffff'),
-          'editor.foreground': hexVar('--editor-foreground', dark ? '#d4d4d4' : '#000000'),
-          'editor.lineHighlightBackground': hexVar('--editor-line-highlight', '#ffffff0a'),
-          'editor.selectionBackground': hexVar('--editor-selection', '#264f78'),
-          'editorCursor.foreground': hexVar('--editor-cursor', '#aeafad'),
-          'editorLineNumber.foreground': hexVar('--editor-line-number', '#858585'),
-          'editorLineNumber.activeForeground': hexVar('--editor-line-number-active', '#c6c6c6'),
-          'editorIndentGuide.background1': hexVar('--editor-indent-guide', '#404040'),
-          'editorWidget.background': hexVar('--editor-widget-background', '#252526'),
-          'editorWidget.border': hexVar('--editor-widget-border', '#454545'),
-        },
-      });
-      monaco.editor.setTheme('dockflow');
-    } catch (error) {
-      // A bad theme variable must never crash a panel; keep the base theme.
-      console.warn('Dockflow Monaco theme failed, keeping base theme', error);
+    const apply = () => {
       try {
-        monaco.editor.setTheme(dark ? 'vs-dark' : 'vs');
-      } catch {
-        // Nothing sensible left to do.
+        monaco.editor.defineTheme('dockflow', buildMonacoTheme(dark));
+        monaco.editor.setTheme('dockflow');
+      } catch (error) {
+        // A bad theme variable must never crash a panel; keep the base theme.
+        console.warn('Dockflow Monaco theme failed, keeping base theme', error);
+        try {
+          monaco.editor.setTheme(dark ? 'vs-dark' : 'vs');
+        } catch {
+          // Nothing sensible left to do.
+        }
       }
-    }
-  }, [resolvedTheme, themeVars]);
+    };
+    apply();
+    let frame = 0;
+    const observer = new MutationObserver(() => {
+      cancelAnimationFrame(frame);
+      frame = requestAnimationFrame(apply);
+    });
+    observer.observe(document.documentElement, {
+      attributes: true,
+      attributeFilter: ['style', 'class', 'data-density', 'data-highlight-style'],
+    });
+    return () => {
+      cancelAnimationFrame(frame);
+      observer.disconnect();
+    };
+  }, [resolvedTheme, themeVars, accentColor, density, highlightStyle]);
   return 'dockflow';
+}
+
+export type MonacoEditorOptions = monaco.editor.IStandaloneEditorConstructionOptions &
+  monaco.editor.IDiffEditorConstructionOptions;
+
+/**
+ * Shared editor options so every Monaco surface (Code, diff, SQL, Diagram,
+ * Document source, Settings JSON) matches the shell: --font-mono family,
+ * editor.fontSize, density line-height/scrollbar/padding, motion setting,
+ * shell scrollbar behaviour, global context menu (no Monaco menu).
+ * Caller options win; nested minimap/scrollbar/guides/padding merge.
+ */
+export function useMonacoOptions(overrides: MonacoEditorOptions = {}): MonacoEditorOptions {
+  const resolvedTheme = useAppStore((state) => state.resolvedTheme);
+  const themeVars = useSetting<unknown>('appearance.themeVars');
+  const density = useSetting<string>('appearance.density');
+  const motion = useSetting<string>('appearance.motion');
+  const editorFontSize = useSetting<number>('editor.fontSize');
+  const { minimap, scrollbar, guides, padding, ...rest } = overrides;
+  // biome-ignore lint/correctness/useExhaustiveDependencies: themeVars/density re-read CSS vars
+  return useMemo<MonacoEditorOptions>(() => {
+    const compact = density === 'compact';
+    const spacious = density === 'spacious';
+    const reducedMotion =
+      motion === 'off' ||
+      motion === 'reduced' ||
+      (motion !== 'full' &&
+        typeof window !== 'undefined' &&
+        window.matchMedia('(prefers-reduced-motion: reduce)').matches);
+    const shellSpacing = Number.parseFloat(computedThemeVar('--main-gap')) || 4;
+    const options: MonacoEditorOptions = {
+      fontFamily: computedThemeVar('--font-mono') || 'ui-monospace, monospace',
+      fontSize: typeof editorFontSize === 'number' ? editorFontSize : 13,
+      lineHeight: compact ? 1.4 : spacious ? 1.7 : 1.55,
+      letterSpacing: 0,
+      fontLigatures: true,
+      automaticLayout: true,
+      scrollBeyondLastLine: false,
+      smoothScrolling: !reducedMotion,
+      cursorBlinking: reducedMotion ? 'solid' : 'smooth',
+      cursorSmoothCaretAnimation: reducedMotion ? 'off' : 'on',
+      cursorWidth: 2,
+      renderLineHighlight: 'gutter',
+      renderWhitespace: 'selection',
+      renderControlCharacters: false,
+      occurrencesHighlight: 'singleFile',
+      selectionHighlight: true,
+      bracketPairColorization: { enabled: true },
+      guides: {
+        indentation: true,
+        bracketPairs: true,
+        bracketPairsHorizontal: false,
+        highlightActiveIndentation: true,
+        highlightActiveBracketPair: true,
+        ...guides,
+      },
+      minimap: {
+        enabled: false,
+        side: 'right',
+        showSlider: 'mouseover',
+        renderCharacters: false,
+        scale: 1,
+        ...minimap,
+      },
+      scrollbar: {
+        vertical: 'auto',
+        horizontal: 'auto',
+        verticalScrollbarSize: compact ? 10 : spacious ? 14 : 12,
+        horizontalScrollbarSize: compact ? 10 : spacious ? 14 : 12,
+        useShadows: false,
+        alwaysConsumeMouseWheel: false,
+        ...scrollbar,
+      },
+      padding: { top: shellSpacing, bottom: shellSpacing, ...padding },
+      stickyScroll: { enabled: true },
+      contextmenu: false,
+      mouseWheelZoom: false,
+      find: { addExtraSpaceOnTop: false, autoFindInSelection: 'multiline', loop: true },
+      suggest: { showIcons: true, preview: true },
+      hover: { enabled: 'on', delay: 300, sticky: true },
+      parameterHints: { enabled: true, cycle: true },
+      inlayHints: { enabled: 'on' },
+      ...rest,
+    };
+    return options;
+  }, [resolvedTheme, themeVars, density, motion, editorFontSize, JSON.stringify(overrides)]);
 }
 
 /**

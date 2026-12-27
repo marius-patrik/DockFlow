@@ -1,0 +1,87 @@
+import { withAlpha } from '@/lib/color/with-alpha';
+import { themeColorHex } from '@/lib/theme';
+
+function hexVar(name: string, fallback: string): string {
+  // Normalise ALL colours: expand #rgb/#rgba, convert oklch/rgba, safe
+  // fallback — Monaco rejects short hex ("Illegal value for token color").
+  return themeColorHex(name, fallback);
+}
+
+/** Shell-palette colours Monaco derives its chrome from (see build-monaco-theme). */
+export function monacoThemePalette(dark: boolean) {
+  const bg = hexVar('--editor-background', dark ? '#1e1e1e' : '#ffffff');
+  const fg = hexVar('--editor-foreground', dark ? '#d4d4d4' : '#000000');
+  const mutedFg = hexVar('--muted-foreground', dark ? '#a3a3a3' : '#737373');
+  const border = hexVar('--editor-widget-border', dark ? '#454545' : '#c8c8c8');
+  const widgetBg = hexVar('--editor-widget-background', dark ? '#252526' : '#f3f3f3');
+  const widgetFg = hexVar('--editor-widget-foreground', fg);
+  const accent = hexVar('--accent', dark ? '#262626' : '#f5f5f5');
+  const accentFg = hexVar('--accent-foreground', fg);
+  const highlight = hexVar('--highlight-color', hexVar('--primary', fg));
+  const ring = hexVar('--ring', highlight);
+  const selection = hexVar('--editor-selection', dark ? '#264f78' : '#add6ff');
+  const lineHighlight = withAlpha(hexVar('--editor-line-highlight', accent), dark ? 0.5 : 0.65);
+  const inputBg = hexVar('--background', bg);
+  const inputBorder = hexVar('--input', border);
+  const destructive = hexVar('--destructive', '#f14c4c');
+  const warning = hexVar('--warning', '#cca700');
+  const success = hexVar('--success', '#23d18b');
+  const info = hexVar('--info', '#3794ff');
+  const scrollbarThumb = hexVar('--scrollbar-thumb', dark ? '#ffffff2e' : '#00000038');
+  const bracket = [
+    hexVar('--editor-keyword', '#bc3fbc'),
+    hexVar('--editor-function', '#2472c8'),
+    hexVar('--editor-type', '#11a8cd'),
+    hexVar('--editor-string', '#0dbc79'),
+    hexVar('--editor-number', '#e5e510'),
+    hexVar('--editor-tag', '#cd3131'),
+  ];
+  const cursor = hexVar('--editor-cursor', highlight);
+  const lineNumber = hexVar('--editor-line-number', mutedFg);
+  const lineNumberActive = hexVar('--editor-line-number-active', fg);
+  const indentGuide = hexVar('--editor-indent-guide', border);
+  const primary = hexVar('--primary', highlight);
+  const primaryForeground = hexVar('--primary-foreground', bg);
+  const diffInsert = hexVar('--diff-code-insert-background-color', dark ? '#1d3325' : '#e6ffed');
+  const diffDelete = hexVar('--diff-code-delete-background-color', dark ? '#3d1d1d' : '#ffeef0');
+  const diffInsertWord = hexVar(
+    '--diff-code-insert-edit-background-color',
+    dark ? '#2a5a3a' : '#acf2bd',
+  );
+  const diffDeleteWord = hexVar(
+    '--diff-code-delete-edit-background-color',
+    dark ? '#6e2a2a' : '#fdb8c0',
+  );
+  return {
+    bg,
+    fg,
+    mutedFg,
+    border,
+    widgetBg,
+    widgetFg,
+    accent,
+    accentFg,
+    highlight,
+    ring,
+    selection,
+    lineHighlight,
+    inputBg,
+    inputBorder,
+    destructive,
+    warning,
+    success,
+    info,
+    scrollbarThumb,
+    bracket,
+    diffInsert,
+    diffDelete,
+    diffInsertWord,
+    diffDeleteWord,
+    cursor,
+    lineNumber,
+    lineNumberActive,
+    indentGuide,
+    primary,
+    primaryForeground,
+  };
+}

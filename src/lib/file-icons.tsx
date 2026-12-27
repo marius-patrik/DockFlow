@@ -1,4 +1,6 @@
+import { cn } from 'cn';
 import { File, FileCode2, FileImage, FileJson2, FileText, Folder, FolderOpen } from 'lucide-react';
+import { CustomSvgIcon } from '@/components/CustomSvgIcon';
 import {
   type SimpleIcon,
   siBiome,
@@ -26,8 +28,8 @@ import {
   siVite,
   siYaml,
   siYarn,
-} from 'simple-icons';
-import { cn } from '@/lib/utils';
+} from '@/lib/brand-icons';
+import { useIconTheme } from '@/lib/icon-theme';
 
 const byExtension: Record<string, SimpleIcon> = {
   ts: siTypescript,
@@ -79,6 +81,34 @@ const byFilename: Record<string, SimpleIcon> = {
   'tailwind.config.js': siTailwindcss,
 };
 
+export const BRAND_ICONS: Record<string, SimpleIcon> = {
+  biome: siBiome,
+  bun: siBun,
+  css: siCss,
+  docker: siDocker,
+  drizzle: siDrizzle,
+  git: siGit,
+  html5: siHtml5,
+  javascript: siJavascript,
+  json: siJson,
+  markdown: siMarkdown,
+  nodedotjs: siNodedotjs,
+  npm: siNpm,
+  pnpm: siPnpm,
+  postgresql: siPostgresql,
+  prettier: siPrettier,
+  python: siPython,
+  react: siReact,
+  rust: siRust,
+  tailwindcss: siTailwindcss,
+  tauri: siTauri,
+  toml: siToml,
+  typescript: siTypescript,
+  vite: siVite,
+  yaml: siYaml,
+  yarn: siYarn,
+};
+
 export function simpleIconForFile(name: string): SimpleIcon | null {
   const lower = name.toLowerCase();
   if (byFilename[lower]) return byFilename[lower];
@@ -86,12 +116,24 @@ export function simpleIconForFile(name: string): SimpleIcon | null {
   return (extension && byExtension[extension]) || null;
 }
 
-export function BrandIcon({ icon, className }: { icon: SimpleIcon; className?: string }) {
+export function BrandIcon({
+  icon,
+  className,
+  color,
+  size,
+}: {
+  icon: SimpleIcon;
+  className?: string;
+  color?: string;
+  size?: number;
+}) {
   return (
     <svg
       viewBox="0 0 24 24"
+      width={size}
+      height={size}
       className={cn('size-4 shrink-0', className)}
-      style={{ fill: `#${icon.hex}` }}
+      style={{ fill: color ?? `#${icon.hex}` }}
       aria-hidden="true"
     >
       <title>{icon.title}</title>
@@ -104,9 +146,42 @@ const imageExtensions = new Set(['png', 'jpg', 'jpeg', 'gif', 'webp', 'svg', 'ic
 const textExtensions = new Set(['txt', 'log', 'env', 'example', 'lock', 'gitignore']);
 
 export function FileTypeIcon({ name, className }: { name: string; className?: string }) {
-  const brand = simpleIconForFile(name);
-  if (brand) return <BrandIcon icon={brand} className={className} />;
-  const extension = name.toLowerCase().split('.').pop() ?? '';
+  const theme = useIconTheme();
+  const lower = name.toLowerCase();
+  const extension = lower.includes('.') ? (lower.split('.').pop() ?? '') : '';
+  const mapping = theme.fileMappings[lower] ?? theme.fileMappings[extension];
+  const mappingColor =
+    mapping?.color ??
+    (theme.fileColorMode === 'tint'
+      ? theme.fileTint
+      : theme.fileColorMode === 'monochrome'
+        ? 'currentColor'
+        : undefined);
+  if (mapping?.icon.startsWith('custom:')) {
+    const custom = theme.customIcons.find((entry) => entry.id === mapping.icon.slice(7));
+    if (custom) {
+      return (
+        <CustomSvgIcon
+          svg={custom.svg}
+          size={theme.size}
+          className={className}
+          color={mappingColor}
+        />
+      );
+    }
+  }
+  if (mapping?.icon.startsWith('brand:')) {
+    const brand = BRAND_ICONS[mapping.icon.slice(6)];
+    if (brand) {
+      return (
+        <BrandIcon icon={brand} className={className} color={mappingColor} size={theme.size} />
+      );
+    }
+  }
+  const brand = theme.filePack === 'brand' ? simpleIconForFile(name) : null;
+  if (brand) {
+    return <BrandIcon icon={brand} className={className} color={mappingColor} size={theme.size} />;
+  }
   const Icon = imageExtensions.has(extension)
     ? FileImage
     : extension === 'json'
@@ -116,10 +191,46 @@ export function FileTypeIcon({ name, className }: { name: string; className?: st
         : ['sh', 'bash', 'zsh'].includes(extension)
           ? FileCode2
           : File;
-  return <Icon className={cn('size-4 shrink-0 text-muted-foreground', className)} />;
+  return (
+    <Icon
+      className={cn('size-4 shrink-0 text-muted-foreground', className)}
+      size={theme.size}
+      strokeWidth={theme.strokeWidth}
+      style={mappingColor ? { color: mappingColor } : undefined}
+    />
+  );
 }
 
 export function FolderTypeIcon({ open, className }: { open?: boolean; className?: string }) {
+  const theme = useIconTheme();
+  const mapping = theme.fileMappings[open ? 'folder-open' : 'folder'];
+  if (mapping?.icon.startsWith('custom:')) {
+    const custom = theme.customIcons.find((entry) => entry.id === mapping.icon.slice(7));
+    if (custom) {
+      return (
+        <CustomSvgIcon
+          svg={custom.svg}
+          size={theme.size}
+          className={className}
+          color={mapping.color}
+        />
+      );
+    }
+  }
   const Icon = open ? FolderOpen : Folder;
-  return <Icon className={cn('size-4 shrink-0 text-amber-400/80', className)} />;
+  const color =
+    mapping?.color ??
+    (theme.fileColorMode === 'tint'
+      ? theme.fileTint
+      : theme.fileColorMode === 'monochrome'
+        ? undefined
+        : undefined);
+  return (
+    <Icon
+      className={cn('size-4 shrink-0', color ? '' : 'text-amber-400/80', className)}
+      size={theme.size}
+      strokeWidth={theme.strokeWidth}
+      style={color ? { color } : undefined}
+    />
+  );
 }

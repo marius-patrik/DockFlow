@@ -1,0 +1,130 @@
+import type * as monaco from 'monaco-editor';
+import { buildMonacoTokenRules } from '@/lib/build-monaco-token-rules';
+import { buildMonacoWidgetColors } from '@/lib/build-monaco-widget-colors';
+import { mixColors } from '@/lib/color/mix-colors';
+import { withAlpha } from '@/lib/color/with-alpha';
+import { monacoThemePalette } from '@/lib/monaco-theme-palette';
+
+/**
+ * Monaco theme derived from the shell palette. The --editor-* variables
+ * default to var() chains into the shell vars (index.css / theme.ts), so
+ * profiles, the theme stack and the accent colour all flow through; every
+ * other Monaco surface (find/suggest/hover widgets, minimap, scrollbars,
+ * bracket guides, diff, peek, sticky scroll, menus) is derived here from
+ * the same vars instead of inheriting the vs/vs-dark stock blues.
+ * Syntax token colours come from --editor-{keyword,string,...}.
+ */
+export function buildMonacoTheme(dark: boolean): monaco.editor.IStandaloneThemeData {
+  const palette = monacoThemePalette(dark);
+  const {
+    bg,
+    fg,
+    mutedFg,
+    border,
+    accent,
+    highlight,
+    ring,
+    selection,
+    lineHighlight,
+    destructive,
+    warning,
+    success,
+    info,
+    bracket,
+    cursor,
+    lineNumber,
+    lineNumberActive,
+    indentGuide,
+    widgetBg,
+  } = palette;
+  return {
+    base: dark ? 'vs-dark' : 'vs',
+    inherit: true,
+    rules: buildMonacoTokenRules(fg),
+    colors: {
+      focusBorder: ring,
+      foreground: fg,
+      disabledForeground: withAlpha(mutedFg, 0.6),
+      'widget.border': border,
+      'widget.shadow': withAlpha('#000000', dark ? 0.45 : 0.18),
+      'selection.background': selection,
+      'icon.foreground': mutedFg,
+      'editor.background': bg,
+      'editor.foreground': fg,
+      'editor.lineHighlightBackground': lineHighlight,
+      'editor.lineHighlightBorder': '#00000000',
+      'editor.selectionBackground': selection,
+      'editor.selectionForeground': fg,
+      'editor.inactiveSelectionBackground': withAlpha(selection, 0.45),
+      'editor.selectionHighlightBackground': withAlpha(highlight, 0.16),
+      'editor.selectionHighlightBorder': withAlpha(highlight, 0.45),
+      'editor.wordHighlightBackground': withAlpha(highlight, 0.13),
+      'editor.wordHighlightBorder': withAlpha(highlight, 0.4),
+      'editor.wordHighlightStrongBackground': withAlpha(highlight, 0.2),
+      'editor.wordHighlightStrongBorder': withAlpha(highlight, 0.55),
+      'editor.findMatchBackground': withAlpha(highlight, 0.45),
+      'editor.findMatchBorder': highlight,
+      'editor.findMatchHighlightBackground': withAlpha(highlight, 0.22),
+      'editor.findRangeHighlightBackground': withAlpha(accent, 0.6),
+      'editor.hoverHighlightBackground': withAlpha(highlight, 0.12),
+      'editor.rangeHighlightBackground': withAlpha(accent, 0.55),
+      'editor.rangeHighlightBorder': '#00000000',
+      'editorCursor.foreground': cursor,
+      'editorCursor.background': bg,
+      'editorLineNumber.foreground': withAlpha(lineNumber, 0.75),
+      'editorLineNumber.activeForeground': lineNumberActive,
+      'editorLineNumber.dimmedForeground': withAlpha(mutedFg, 0.45),
+      'editorGutter.background': bg,
+      'editorGutter.modifiedBackground': info,
+      'editorGutter.addedBackground': success,
+      'editorGutter.deletedBackground': destructive,
+      'editorIndentGuide.background1': withAlpha(indentGuide, 0.7),
+      'editorIndentGuide.activeBackground1': withAlpha(highlight, 0.55),
+      'editorWhitespace.foreground': withAlpha(mutedFg, 0.35),
+      'editorRuler.foreground': withAlpha(border, 0.8),
+      'editorCodeLens.foreground': withAlpha(mutedFg, 0.85),
+      'editorLightBulb.foreground': warning,
+      'editorBracketMatch.background': withAlpha(highlight, 0.18),
+      'editorBracketMatch.border': withAlpha(highlight, 0.6),
+      ...Object.fromEntries(
+        bracket.flatMap((colour, index) => [
+          [`editorBracketHighlight.foreground${index + 1}`, colour],
+          [`editorBracketPairGuide.background${index + 1}`, withAlpha(colour, 0.25)],
+          [`editorBracketPairGuide.activeBackground${index + 1}`, withAlpha(colour, 0.65)],
+        ]),
+      ),
+      'editorBracketHighlight.unexpectedBracket.foreground': destructive,
+      'editorOverviewRuler.border': '#00000000',
+      'editorOverviewRuler.findMatchForeground': withAlpha(highlight, 0.8),
+      'editorOverviewRuler.selectionHighlightForeground': withAlpha(highlight, 0.6),
+      'editorOverviewRuler.wordHighlightForeground': withAlpha(highlight, 0.5),
+      'editorOverviewRuler.errorForeground': destructive,
+      'editorOverviewRuler.warningForeground': warning,
+      'editorOverviewRuler.infoForeground': info,
+      'editorOverviewRuler.addedForeground': success,
+      'editorOverviewRuler.deletedForeground': destructive,
+      'editorOverviewRuler.modifiedForeground': info,
+      'editorError.foreground': destructive,
+      'editorWarning.foreground': warning,
+      'editorInfo.foreground': info,
+      'editorHint.foreground': withAlpha(mutedFg, 0.9),
+      'editorMarkerNavigation.background': widgetBg,
+      'editorMarkerNavigationError.background': destructive,
+      'editorMarkerNavigationWarning.background': warning,
+      'editorMarkerNavigationInfo.background': info,
+      'editorLink.activeForeground': highlight,
+      'editorGhostText.foreground': withAlpha(mutedFg, 0.65),
+      'editorInlayHint.background': withAlpha(accent, 0.8),
+      'editorInlayHint.foreground': mutedFg,
+      'editorInlayHint.typeBackground': withAlpha(accent, 0.8),
+      'editorInlayHint.typeForeground': mutedFg,
+      'editorInlayHint.parameterBackground': withAlpha(accent, 0.8),
+      'editorInlayHint.parameterForeground': mutedFg,
+      'editorStickyScroll.background': mixColors(bg, widgetBg, 0.55),
+      'editorStickyScrollHover.background': accent,
+      'editorStickyScroll.border': border,
+      'editorStickyScroll.shadow': withAlpha('#000000', dark ? 0.35 : 0.12),
+      ...buildMonacoWidgetColors(palette, dark),
+    },
+  };
+}

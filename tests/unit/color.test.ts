@@ -1,0 +1,67 @@
+import { describe, expect, test } from 'bun:test';
+import { clampToByte } from '../../src/lib/color/clamp-to-byte';
+import { cssColorToHex } from '../../src/lib/color/css-color-to-hex';
+import { normalizeCssColor } from '../../src/lib/color/normalize-css-color';
+import { parseCssColor } from '../../src/lib/color/parse-css-color';
+import { rgbaToHex } from '../../src/lib/color/rgba-to-hex';
+
+describe('clampToByte', () => {
+  test('clamps and rounds into 0-255', () => {
+    expect(clampToByte(-5)).toBe(0);
+    expect(clampToByte(300)).toBe(255);
+    expect(clampToByte(12.6)).toBe(13);
+    expect(clampToByte(128)).toBe(128);
+  });
+});
+
+describe('parseCssColor', () => {
+  test('short hex expands digits (Monaco crash class)', () => {
+    expect(parseCssColor('#000')).toEqual({ r: 0, g: 0, b: 0, a: 1 });
+    expect(parseCssColor('#f80')).toEqual({ r: 255, g: 136, b: 0, a: 1 });
+  });
+
+  test('long hex with and without alpha', () => {
+    expect(parseCssColor('#1e1e1e')).toEqual({ r: 30, g: 30, b: 30, a: 1 });
+    const withAlpha = parseCssColor('#ffffff0a');
+    expect(withAlpha?.r).toBe(255);
+    expect(withAlpha?.a).toBeCloseTo(10 / 255);
+  });
+
+  test('rgb/rgba comma and space syntax, percent alpha', () => {
+    expect(parseCssColor('rgb(10, 20, 30)')).toEqual({ r: 10, g: 20, b: 30, a: 1 });
+    expect(parseCssColor('rgb(10 20 30 / 50%)')?.a).toBe(0.5);
+    expect(parseCssColor('rgba(999, 0, 0, 0.25)')).toEqual({ r: 255, g: 0, b: 0, a: 0.25 });
+  });
+
+  test('oklch converts to sRGB', () => {
+    expect(parseCssColor('oklch(1 0 0)')).toEqual({ r: 255, g: 255, b: 255, a: 1 });
+    expect(parseCssColor('oklch(0 0 0)')).toEqual({ r: 0, g: 0, b: 0, a: 1 });
+    expect(parseCssColor('oklch(70% 0.1 200 / 0.5)')?.a).toBe(0.5);
+  });
+
+  test('transparent and garbage', () => {
+    expect(parseCssColor('transparent')).toEqual({ r: 0, g: 0, b: 0, a: 0 });
+    expect(parseCssColor('not-a-color')).toBeNull();
+    expect(parseCssColor('#12')).toBeNull();
+    expect(parseCssColor('')).toBeNull();
+  });
+});
+
+describe('rgbaToHex / cssColorToHex / normalizeCssColor', () => {
+  test('hex output pads and appends alpha only when translucent', () => {
+    expect(rgbaToHex({ r: 0, g: 5, b: 255, a: 1 })).toBe('#0005ff');
+    expect(rgbaToHex({ r: 255, g: 255, b: 255, a: 0 })).toBe('#ffffff00');
+  });
+
+  test('round-trip through hex', () => {
+    expect(cssColorToHex('#abc')).toBe('#aabbcc');
+    expect(cssColorToHex('rgb(30, 30, 30)')).toBe('#1e1e1e');
+    expect(cssColorToHex('garbage')).toBeNull();
+  });
+
+  test('normalize falls back safely', () => {
+    expect(normalizeCssColor('#fff', '#000')).toBe('#ffffff');
+    expect(normalizeCssColor('garbage', '#123456')).toBe('#123456');
+    expect(normalizeCssColor('garbage', 'also-garbage')).toBe('#000000');
+  });
+});

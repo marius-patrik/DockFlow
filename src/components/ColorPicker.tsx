@@ -1,11 +1,13 @@
+import { cn } from 'cn';
 import { useState } from 'react';
 import { HexAlphaColorPicker } from 'react-colorful';
 import { Input } from '@/components/ui/input';
 import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover';
-import { cssColorToHex } from '@/lib/color';
-import { cn } from '@/lib/utils';
+import { cssColorToHex } from '@/lib/color/css-color-to-hex';
 
-export { cssColorToHex, parseCssColor, rgbaToHex } from '@/lib/color';
+export { cssColorToHex } from '@/lib/color/css-color-to-hex';
+export { parseCssColor } from '@/lib/color/parse-css-color';
+export { rgbaToHex } from '@/lib/color/rgba-to-hex';
 
 /**
  * Proper colour picker (react-colorful) used everywhere colours are edited:
