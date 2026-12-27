@@ -5199,3 +5199,9 @@ Older entries: `docs/maintenance-log-archive.md`.
 - 2026-12-27 autonomy: evidence bundle (`scripts/evidence-bundle.ts`, item 13) — deterministic per-branch review packet (tier/gate, areas, same-change checks, blockers with `--check`), unit tests 7/7, autonomy-smoke checks added.
 - 2026-12-27: Vector slice 32 §26 formats depth: 22-format matrix with honest read/write status + decision gates (DWG/EMF/WMF/CGM/DCS/PICT/FXG status-only), magic-byte detection, SVG audit, 16-category round-trip structural diff + fidelity score, deterministic canonical serialisation + hash, import-report categorisation, clipboard + placed-file matrices (`src/lib/illustrator/format-fidelity.ts`, `illustrator.formatFidelityCatalogue/formatFidelityOp` auto-MCP, FilePanel Formats section, vectorFormats keys); unit 8/8, illustrator-smoke all ok; parity 458→463 checked / 251 open.
 - 2026-12-27: Vector slice 33 §27 core engine: scene-graph audit (stable/duplicate ids, orphan layers, depth), evaluation order, spatial index + rect query, zoom-tolerant hit test, named undo coalescing + per-user undo, co-editing conflict model (last-writer/tombstones), viewport virtualisation, deterministic export hash, 16ms performance estimate, autosave plan (`src/lib/illustrator/core-engine.ts`, `illustrator.coreCatalogue/coreOp` auto-MCP, FilePanel Core engine section, vectorCore keys); unit 8/8, illustrator-smoke all ok; parity 463→468 checked / 246 open.
+- 2026-12-27 autonomy: metrics (`scripts/autonomy-metrics.ts`, plan
+  item 15) — merges/day, branches merged, revert/fix/conflict-repair
+  rates + unmerged-branch backlog from git history, warning
+  thresholds, `--days/--ref/--json/--strict`, report-only (not a
+  verify gate). First run 2d: 356 merges, 0 reverts, fix 3.3%,
+  conflict-repair 0.9%, 57 unmerged. Unit tests 5/5, smoke check.

@@ -1419,11 +1419,15 @@ export const WHATS_NEW: WhatsNewEntry[] = [
     date: '2026-12-27',
     title: 'Video Menus: VLC menu tree with live disabled reasons, command ids and MCP tools',
     surface: 'Video panel',
+    title:
+      'Worktree/branch lifetime audit: safe-remove, merged-dirty, stale, orphan classification',
+    surface: 'Autonomy scripts',
   },
   {
     date: '2026-12-27',
     title:
       'Worktree/branch lifetime audit: safe-remove, merged-dirty, stale, orphan classification',
+      'Autonomy metrics: merge/revert/fix/conflict-repair rates + integration backlog from git history',
     surface: 'Autonomy scripts',
   },
   {

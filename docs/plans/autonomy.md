@@ -37,6 +37,7 @@ main stays green — that is what makes max parallel survivable.)
 | Task brief template | `docs/templates/task-brief.md` |
 | Golden-task eval set + rubric | `docs/eval/golden-tasks.md` |
 | Worktree/branch lifetime audit (safe-remove/stale/orphan) | `scripts/worktree-audit.ts` |
+| Autonomy metrics (merge/revert/fix/conflict-repair rates, backlog) | `scripts/autonomy-metrics.ts` |
 | Smoke for all of the above | `scripts/autonomy-smoke.ts` (verify glob) |
 | Rules in agent instructions | `.agents/AGENTS.md` § Autonomy & gates |
 | Worktree-by-default dispatch + serial merge queue + main-commit guard/hook | `scripts/dispatch.ts`, `scripts/merge-queue.ts`, `scripts/worktree-guard.ts`, `.githooks/pre-commit` |
@@ -380,6 +381,18 @@ checklists, ADR discipline, MCP app API, watchdog self-recovery.
     become a silent infinite requeue. (Items 12-13 hotspot-rank /
     flaky-quarantine and evidence/metrics/merge-forecast are built
     on unmerged branches; numbering to reconcile at merge.)
+15. **Autonomy metrics** — DONE 2026-12-27:
+    `scripts/autonomy-metrics.ts`, no dependency. The "metrics to
+    watch" above computed from git history on a ref: merges/day,
+    branches merged, revert rate (of merges), fix rate and
+    conflict-repair rate (of non-merge commits, subject-classified
+    proxies), unmerged-branch integration backlog; warning
+    thresholds revert >5%, fix >25%, conflict-repair >10%;
+    `--days/--ref/--json/--strict`. Report-only, not a verify gate
+    (history legitimately churns during integration); review
+    minutes/cost stay with the golden-eval runner. First live run
+    (2d): 356 merges, 0 reverts, fix rate 3.3%, conflict-repair
+    0.9%, 57 unmerged branches, no thresholds tripped.
 
 ## Hard rules (also in AGENTS.md)
 

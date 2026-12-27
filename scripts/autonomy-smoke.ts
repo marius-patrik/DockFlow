@@ -6,6 +6,7 @@
 import { existsSync, mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import path from 'node:path';
+import { computeMetrics, parseGitLog } from './autonomy-metrics';
 import { classifyFailure, findTestWeakening, fingerprint } from './ci-classify';
 import { isRankable, parseNumstat, scoreHotspots } from './hotspot-rank';
 import { evaluateQuarantine, findSkips } from './flaky-quarantine';
@@ -350,6 +351,20 @@ check(
   check(
     'failure-recovery permanent dead-letters validly',
     !dead.retry && validateDeadLetter(dead.deadLetter).length === 0,
+  );
+}
+
+// Autonomy metrics
+{
+  const now = 1_800_000_000;
+  const records = parseGitLog(
+    `a\x1fp1 p2\x1f${now}\x1fMerge branch 'agent/x'\x1e` +
+      `b\x1fp1\x1f${now}\x1ffix: unfuse entries\x1e`,
+  );
+  const m = computeMetrics(records, { days: 7, now, unmergedBranches: 3 });
+  check(
+    'autonomy-metrics parses + rates + warns',
+    records.length === 2 && m.merges === 1 && m.conflictRepairs === 1 && m.warnings.length > 0,
   );
 }
 
