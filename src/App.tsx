@@ -348,6 +348,10 @@ function DockflowShell() {
                 tabComponents={dockviewTabComponents}
                 defaultTabComponent={dockviewDefaultTabComponent}
                 rightHeaderActionsComponent={GroupHeaderActions}
+                // No dedicated drag bar above floating groups: the tab
+                // bar's empty space is the move handle (shift+drag /
+                // long-press redocks, per Dockview's tabbar mode).
+                floatingGroupDragHandle="tabbar"
                 onReady={(event) => {
                   initLayout(event);
                   setLayoutReady(true);
