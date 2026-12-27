@@ -21,7 +21,7 @@ export interface MinimizeKeyframeOptions {
 }
 
 function clamp(value: number, min: number, max: number): number {
-  return Math.min(max, Math.max(min, value));
+  return Number.isFinite(value) ? Math.min(max, Math.max(min, value)) : min;
 }
 
 function frame(
