@@ -154,7 +154,7 @@ export class LspSession {
       rootUri,
       workspaceFolders: [{ uri: rootUri, name: path.basename(this.workspaceRoot) }],
       capabilities: clientCapabilities(),
-      initializationOptions: {},
+      initializationOptions: this.definition.initializationOptions ?? {},
     });
     connection.notify('initialized', {});
     this.state = 'running';
@@ -236,7 +236,7 @@ export class LspSession {
     switch (method) {
       case 'workspace/configuration': {
         const items = (params as { items?: unknown[] })?.items ?? [];
-        return items.map(() => null);
+        return items.map(() => ({}));
       }
       case 'workspace/applyEdit':
         return this.applyWorkspaceEdit(params as { edit?: WorkspaceEditLike });
@@ -389,7 +389,16 @@ export class LspSession {
   async refreshDiagnostics(doc: OpenDocument): Promise<Diagnostic[]> {
     if (!this.connection || !this.running) return this.diagnostics.get(documentKey(doc.uri)) ?? [];
     const provider = this.initializeResult?.capabilities.diagnosticProvider;
-    if (!provider) return this.diagnostics.get(documentKey(doc.uri)) ?? [];
+    if (!provider) {
+      // Push-only server: wait for its publishDiagnostics for this
+      // document (an empty publish still creates the cache entry).
+      const key = documentKey(doc.uri);
+      const deadline = Date.now() + 5000;
+      while (!this.diagnostics.has(key) && Date.now() < deadline) {
+        await Bun.sleep(50);
+      }
+      return this.diagnostics.get(key) ?? [];
+    }
     try {
       const report = await this.connection.request<{
         kind: string;

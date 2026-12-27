@@ -8,8 +8,15 @@ definition opener, agent `lsp.*` read tools, `scripts/lsp-smoke.ts`.
 Slice 2 shipped 2026-12-27: agent rename/prepareRename/codeActions/
 applyCodeAction/format tools, applyEdit broker for editor-open buffers
 (through Monaco, undoable) + documentChanges resource operations,
-Problems panel. Slice 3 next: Settings → Language Servers, trust
-prompt, registry breadth/managed installs.
+Problems panel. Slice 3 shipped 2026-12-27: tier-1 registry breadth
+(16 servers: TypeScript, Biome, ESLint, JSON/HTML/CSS, Tailwind,
+Pyright, Ruff, rust-analyzer, gopls, clangd, YAML, Taplo, Bash,
+Marksman) with priority selection among resolvable servers, generic
+resolution workspace-local -> managed -> bundled -> PATH, pinned
+managed npm installs via explicit `lsp.install` (hint recipes for
+native binaries), editor language map for the tier-1 primaries,
+push-diagnostics wait. Remaining: Settings → Language Servers UI,
+trust prompt, user-defined servers, multi-server sessions.
 
 ## Goal
 
