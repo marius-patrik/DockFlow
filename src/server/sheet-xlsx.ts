@@ -13,6 +13,26 @@ import { withComputedValues } from './sheet-calc';
  * panes and basic font/fill/alignment/number-format styles round-trip.
  */
 
+function parseRange(ref: string) {
+  const [start, end] = ref.split(':');
+  const parse = (r: string) => {
+    const m = /^\$?([A-Z]+)\$?(\d+)$/i.exec(r.trim());
+    let col = 0;
+    for (const ch of (m?.[1] ?? 'A').toUpperCase()) col = col * 26 + (ch.charCodeAt(0) - 64);
+    return { row: Number(m?.[2] ?? 1) - 1, col: col - 1 };
+  };
+  const a = parse(start);
+  const b = parse(end ?? start);
+  return { startRow: a.row, startColumn: a.col, endRow: b.row, endColumn: b.col };
+}
+function rangeRef(range: {
+  startRow: number;
+  startColumn: number;
+  endRow: number;
+  endColumn: number;
+}) {
+  return `${columnLetters(range.startColumn)}${range.startRow + 1}:${columnLetters(range.endColumn)}${range.endRow + 1}`;
+}
 function argb(color?: Partial<ExcelJS.Color>): string | undefined {
   return color?.argb ? `#${color.argb.slice(-6)}` : undefined;
 }
@@ -132,6 +152,59 @@ export async function xlsxToWorkbook(bytes: Buffer, name: string): Promise<Sheet
       mergeData,
       rowData,
       columnData,
+      conditionalFormats: (
+        (
+          ws as unknown as {
+            conditionalFormattings?: { ref: string; rules: Record<string, unknown>[] }[];
+          }
+        ).conditionalFormattings ?? []
+      ).flatMap((cf) =>
+        cf.rules.map((rule) => ({
+          range: parseRange(cf.ref),
+          type: (rule.type === 'containsText'
+            ? 'containsText'
+            : rule.type === 'top10'
+              ? 'top10'
+              : rule.type === 'aboveAverage'
+                ? 'aboveAverage'
+                : rule.type === 'expression'
+                  ? 'expression'
+                  : 'cellIs') as never,
+          operator: rule.operator as never,
+          formulae: ((rule.formulae as unknown[]) ?? []).map(String),
+          text: rule.text as string | undefined,
+          rank: rule.rank as number | undefined,
+          percent: rule.percent as boolean | undefined,
+          bottom: rule.bottom as boolean | undefined,
+          aboveAverage: rule.aboveAverage as boolean | undefined,
+          priority: Number(rule.priority ?? 1),
+          style: {},
+        })),
+      ),
+      dataValidations: Object.entries(
+        (ws as unknown as { dataValidations?: { model?: Record<string, Record<string, unknown>> } })
+          .dataValidations?.model ?? {},
+      ).map(([ref, rule]) => ({
+        range: parseRange(ref),
+        type: (rule.type === 'whole' ||
+        rule.type === 'decimal' ||
+        rule.type === 'list' ||
+        rule.type === 'date' ||
+        rule.type === 'time' ||
+        rule.type === 'textLength' ||
+        rule.type === 'custom'
+          ? rule.type
+          : 'any') as never,
+        operator: rule.operator as never,
+        formulae: ((rule.formulae as unknown[]) ?? []).map(String),
+        allowBlank: rule.allowBlank !== false,
+        showDropDown: rule.showDropDown as boolean | undefined,
+        promptTitle: rule.promptTitle as string | undefined,
+        prompt: rule.prompt as string | undefined,
+        errorTitle: rule.errorTitle as string | undefined,
+        error: rule.error as string | undefined,
+        errorStyle: rule.errorStyle as never,
+      })),
       freeze:
         view?.state === 'frozen'
           ? {
@@ -144,7 +217,12 @@ export async function xlsxToWorkbook(bytes: Buffer, name: string): Promise<Sheet
     };
   });
   if (!sheetOrder.length) throw new Error('Workbook has no sheets');
+  const definedNames: SheetWorkbook['definedNames'] = [];
+  for (const entry of wb.definedNames.model ?? []) {
+    for (const refersTo of entry.ranges ?? []) definedNames.push({ name: entry.name, refersTo });
+  }
   return {
+    definedNames,
     id: `workbook-${Date.now().toString(36)}`,
     name,
     appVersion: '1.7.0',
@@ -237,9 +315,67 @@ export async function workbookToXlsx(workbook: SheetWorkbook): Promise<Buffer> {
         `${columnLetters(merge.startColumn)}${merge.startRow + 1}:${columnLetters(merge.endColumn)}${merge.endRow + 1}`,
       );
     }
+    for (const rule of sheet.conditionalFormats) {
+      if (rule.type === 'duplicate' || rule.type === 'unique') continue;
+      ws.addConditionalFormatting({
+        ref: rangeRef(rule.range),
+        rules: [
+          {
+            type: rule.type,
+            priority: rule.priority,
+            operator: rule.operator,
+            formulae: rule.formulae,
+            text: rule.text,
+            rank: rule.rank ?? 10,
+            percent: rule.percent ?? false,
+            bottom: rule.bottom ?? false,
+            aboveAverage: rule.aboveAverage ?? true,
+            style: {
+              fill: rule.style.bg
+                ? {
+                    type: 'pattern',
+                    pattern: 'solid',
+                    bgColor: { argb: `FF${rule.style.bg.replace('#', '')}` },
+                  }
+                : undefined,
+              font:
+                rule.style.color || rule.style.bold
+                  ? {
+                      color: rule.style.color
+                        ? { argb: `FF${rule.style.color.replace('#', '')}` }
+                        : undefined,
+                      bold: rule.style.bold,
+                    }
+                  : undefined,
+            },
+          } as never,
+        ],
+      });
+    }
+    for (const rule of sheet.dataValidations) {
+      if (rule.type === 'any') continue;
+      const validation = {
+        type: rule.type,
+        operator: rule.operator,
+        formulae: rule.formulae,
+        allowBlank: rule.allowBlank,
+        showDropDown: rule.showDropDown,
+        promptTitle: rule.promptTitle,
+        prompt: rule.prompt,
+        errorTitle: rule.errorTitle,
+        error: rule.error,
+        errorStyle: rule.errorStyle,
+      };
+      for (let r = rule.range.startRow; r <= rule.range.endRow; r++)
+        for (let c = rule.range.startColumn; c <= rule.range.endColumn; c++)
+          ws.getCell(r + 1, c + 1).dataValidation = validation as never;
+    }
     if (sheet.freeze && (sheet.freeze.xSplit || sheet.freeze.ySplit)) {
       ws.views = [{ state: 'frozen', xSplit: sheet.freeze.xSplit, ySplit: sheet.freeze.ySplit }];
     }
+  }
+  for (const defined of computed.definedNames) {
+    if (!defined.scopeSheetId) wb.definedNames.add(defined.refersTo, defined.name);
   }
   const buffer = await wb.xlsx.writeBuffer();
   return Buffer.from(buffer as ArrayBuffer);

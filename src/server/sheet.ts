@@ -10,6 +10,7 @@ import { decodeBase64WithCap } from './decode-base64-with-cap';
 import { hostProcedure, protectedProcedure, requireDb, t } from './procedure';
 import { calculateWorkbook, withComputedValues } from './sheet-calc';
 import { delimitedToWorkbook, workbookToDelimited } from './sheet-csv';
+import { evaluateConditionalFormats, evaluateDataValidations } from './sheet-rules';
 import { SHEET_TEMPLATES, workbookFromTemplate, workbookStatistics } from './sheet-templates';
 import { workbookToXlsx, xlsxToWorkbook } from './sheet-xlsx';
 import { assertWorkspacePathAllowed, resolveWorkspacePath } from './workspace-path';
@@ -256,6 +257,13 @@ export const sheetRouter = t.router({
         bytes: Buffer.byteLength(text),
       };
     }),
+  /** Evaluate conditional formats + data validations server-side. */
+  evaluateRules: protectedProcedure
+    .input(z.object({ workbook: sheetWorkbookSchema }))
+    .mutation(({ input }) => ({
+      conditionalMatches: evaluateConditionalFormats(input.workbook),
+      invalidCells: evaluateDataValidations(input.workbook),
+    })),
   /** Open a workspace .xlsx file (host access). */
   openFile: hostProcedure
     .input(z.object({ path: z.string().min(1).max(1024) }))

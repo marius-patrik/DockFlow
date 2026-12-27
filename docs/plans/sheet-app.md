@@ -1,6 +1,6 @@
 # Sheet app — contract
 
-Status: slice 2 implemented 2026-12-27 (criteria/lookup/text/date/statistical functions, CSV/TSV import+export, built-in templates, duplicate/save-a-copy, statistics). Parity: `docs/parity/sheet.md`.
+Status: slice 3 implemented 2026-12-27 (defined names workbook/sheet-scoped in calc + xlsx, conditional formatting + data validation model/server evaluation via `sheet.evaluateRules` + xlsx round-trip). Slice 2: criteria/lookup/text/date/statistical functions, CSV/TSV, templates, duplicate, statistics. Parity: `docs/parity/sheet.md`.
 
 ## Architecture
 
@@ -38,5 +38,5 @@ basic font/fill/alignment/number-format styles.
 ## Next slices
 
 Viewport-windowed sync + WebSocket computed diffs, broader function set,
-conditional formatting, data validation, charts, pivot tables, print/PDF —
+CF/validation panel UI, charts, pivot tables, print/PDF —
 worked top-down through `docs/parity/sheet.md`.

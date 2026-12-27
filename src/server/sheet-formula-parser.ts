@@ -7,7 +7,8 @@ export type FormulaNode =
   | { kind: 'bool'; value: boolean }
   | { kind: 'ref'; sheet?: string; row: number; col: number }
   | { kind: 'range'; sheet?: string; r1: number; c1: number; r2: number; c2: number }
-  | { kind: 'call'; name: string; args: Node[] }
+  | { kind: 'call'; name: string; args: FormulaNode[] }
+  | { kind: 'name'; name: string; sheet?: string }
   | { kind: 'unary'; op: string; arg: Node }
   | { kind: 'binary'; op: string; left: Node; right: Node };
 
@@ -139,7 +140,7 @@ export class FormulaParser {
     const name = m[0];
     this.pos += name.length;
     if (!sheet && this.eat('(')) {
-      const args: FormulaFormulaNode[] = [];
+      const args: FormulaNode[] = [];
       if (!this.eat(')')) {
         for (;;) {
           args.push(this.comparison());
@@ -153,7 +154,7 @@ export class FormulaParser {
       return { kind: 'bool', value: name.toUpperCase() === 'TRUE' };
     }
     const ref = parseRef(name, sheet);
-    if (!ref || ref.kind !== 'ref') throw new FormulaError('#NAME?');
+    if (!ref || ref.kind !== 'ref') return { kind: 'name', name, sheet };
     if (this.eat(':')) {
       const m2 = /^\$?[A-Za-z]{1,3}\$?\d+/.exec(this.src.slice(this.pos));
       if (!m2) throw new FormulaError('#REF!');
