@@ -157,10 +157,9 @@ interface ClipperModule {
 }
 let clipperPromise: Promise<ClipperModule> | null = null;
 function loadClipper(): Promise<ClipperModule> {
-  clipperPromise ??= import(
-    // @ts-expect-error clipper2-wasm ships no types; shape is ClipperModule
-    'clipper2-wasm/dist/es/clipper2z.js'
-  ).then((m) => (m.default as () => Promise<ClipperModule>)());
+  clipperPromise ??= import('clipper2-wasm/dist/es/clipper2z.js').then((m) =>
+    (m.default as () => Promise<ClipperModule>)(),
+  );
   return clipperPromise;
 }
 const toPaths = toClipperPaths;

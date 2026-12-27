@@ -228,8 +228,7 @@ function ToolbarRow({
       <div
         ref={measureRef}
         aria-hidden="true"
-        // @ts-expect-error inert is valid HTML; React types lag
-        inert=""
+        inert
         className="pointer-events-none invisible absolute top-0 left-0 flex items-center gap-0.5"
       >
         {actions.map((action) => (

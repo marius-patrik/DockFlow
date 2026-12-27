@@ -83,7 +83,7 @@ export function ThreadFilterBar({
             setDraft({ ...draft, draft: event.target.value as ThreadFilterValue['draft'] })
           }
         >
-          <option value="">Draft: any</option>
+          <option value="">Draft: all</option>
           <option value="true">Draft only</option>
           <option value="false">Ready only</option>
         </select>
