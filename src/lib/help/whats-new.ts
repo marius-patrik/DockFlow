@@ -9,6 +9,12 @@ export const WHATS_NEW: WhatsNewEntry[] = [
   {
     date: '2026-12-27',
     title:
+      'Document Review: threaded comments on selections (reply, resolve, like, @mentions, previous/next), track changes with accept/reject and a reviewing pane, markup display modes and filters, document compare, restrict-editing modes, custom proofing dictionaries, thesaurus (Shift+F7) and a full word count',
+    surface: 'Document → Review',
+  },
+  {
+    date: '2026-12-27',
+    title:
       'Document Arrange: position presets and more layout options, wrap text (square, tight, through, top and bottom, behind, in front) with wrap points and distance from text, bring forward/send backward, a Selection pane with z-order and visibility, align and distribute, group/ungroup/regroup, rotate and flip, numeric and relative size, and anchor controls — one shared engine for pictures, shapes, drawings, charts, SmartArt, tables and text boxes, with a floating Layout Options button on selection',
     surface: 'Document → Layout → Arrange',
   },

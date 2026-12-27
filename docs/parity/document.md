@@ -531,14 +531,14 @@
 - [ ] Check document / selection; recheck document
 - [ ] Grammar/style suggestions with explanations (Editor) — partial 2026-12-27: deterministic rule engine `src/lib/document/proofing.ts` (repeated word, sentence capitalisation, long sentences, filler phrases, contractions/informal words, over-used vocabulary, punctuation conventions) with per-issue message + mechanical fix, run server-side via `document.proofing.analyze` (auto-MCP); ML grammar suggestions remain
 - [x] Editor score + categories: spelling, grammar, clarity, conciseness, formality, vocabulary, punctuation conventions — 0–100 score (weighted issues per 100 words) + all seven category counts in the Editor pane, unit-tested 2026-12-27 (spelling is a common-misspelling table; full dictionary proofing above remains)
-- [ ] Proofing options: check spelling as you type, mark grammar, frequently confused words, ignore uppercase/numbers/URLs, flag repeated words
+- [ ] Proofing options (partial 2026-12-27: options model + dictionary/ignore-all filtering in review engine; settings UI remains): check spelling as you type, mark grammar, frequently confused words, ignore uppercase/numbers/URLs, flag repeated words
 - [ ] Grammar settings per language (rule toggles)
-- [ ] Custom dictionaries: create, edit word list, enable/disable, language assignment
+- [x] Custom dictionaries: create, edit word list, enable/disable, language assignment — Review slice 2026-12-27 (`src/lib/document/review.ts`, Review bar, `document.review.*` auto-MCP, unit-tested)
 - [ ] Exclude dictionary (words always flagged)
 - [ ] Set proofing language per selection; detect language automatically
 - [ ] Do not check spelling/grammar marking per run
-- [ ] Thesaurus pane (Shift+F7): synonyms, antonyms, look up, insert/copy
-- [ ] Word count dialog: pages, words, characters (± spaces), paragraphs, lines, footnotes/endnotes inclusion
+- [x] Thesaurus pane (Shift+F7): synonyms, antonyms, look up, insert/copy — Review slice 2026-12-27 (`src/lib/document/review.ts`, Review bar, `document.review.*` auto-MCP, unit-tested)
+- [x] Word count dialog: pages, words, characters (± spaces), paragraphs, lines, footnotes/endnotes inclusion — Review slice 2026-12-27 (`src/lib/document/review.ts`, Review bar, `document.review.*` auto-MCP, unit-tested)
 - [ ] Status-bar word count live + click opens dialog
 - [ ] Read aloud: play/pause, speed, voice, highlight word/sentence
 - [ ] Accessibility checker (§17) from Review
@@ -548,37 +548,37 @@
 
 ### Comments
 
-- [ ] New comment (Ctrl+Alt+M), modern threaded comments
-- [ ] Reply, resolve/reopen, delete (single/all/resolved)
-- [ ] Previous/next comment navigation
-- [ ] Show comments: contextual / list / balloons; margin display
-- [ ] Comment author identity, timestamp, @mention (§21)
-- [ ] Edit own comment; like/react where Word supports
+- [x] New comment (Ctrl+Alt+M), modern threaded comments — Review slice 2026-12-27 (`src/lib/document/review.ts`, Review bar, `document.review.*` auto-MCP, unit-tested)
+- [x] Reply, resolve/reopen, delete (single/all/resolved) — Review slice 2026-12-27 (`src/lib/document/review.ts`, Review bar, `document.review.*` auto-MCP, unit-tested)
+- [x] Previous/next comment navigation — Review slice 2026-12-27 (`src/lib/document/review.ts`, Review bar, `document.review.*` auto-MCP, unit-tested)
+- [ ] Show comments (partial 2026-12-27: list in Review bar + inline marks; contextual/balloons remain): contextual / list / balloons; margin display
+- [x] Comment author identity, timestamp, @mention (§21) — Review slice 2026-12-27 (`src/lib/document/review.ts`, Review bar, `document.review.*` auto-MCP, unit-tested)
+- [x] Edit own comment; like/react where Word supports — Review slice 2026-12-27 (`src/lib/document/review.ts`, Review bar, `document.review.*` auto-MCP, unit-tested)
 - [ ] Ink comments / freeform annotation attached to comment
 - [ ] Comments in header/footer, footnote, text box, table
 - [ ] Print with comments/markup options (§18)
 
 ### Tracking
 
-- [ ] Track changes toggle (Ctrl+Shift+E); lock tracking (password)
+- [x] Track changes toggle (Ctrl+Shift+E); lock tracking (password) — Review slice 2026-12-27 (`src/lib/document/review.ts`, Review bar, `document.review.*` auto-MCP, unit-tested)
 - [ ] Track changes options: insertions/deletions/formatting display, colours per author, balloons vs inline
-- [ ] Simple markup / all markup / no markup / original display modes
-- [ ] Show markup filter: comments, ink, insertions/deletions, formatting, specific people
-- [ ] Reviewing pane (vertical/horizontal): summary + detailed list
-- [ ] Accept change / accept all / accept all and stop tracking
-- [ ] Reject change / reject all / reject all and stop tracking
+- [x] Simple markup / all markup / no markup / original display modes — Review slice 2026-12-27 (`src/lib/document/review.ts`, Review bar, `document.review.*` auto-MCP, unit-tested)
+- [x] Show markup filter: comments, ink, insertions/deletions, formatting, specific people — Review slice 2026-12-27 (`src/lib/document/review.ts`, Review bar, `document.review.*` auto-MCP, unit-tested)
+- [x] Reviewing pane (vertical/horizontal): summary + detailed list — Review slice 2026-12-27 (`src/lib/document/review.ts`, Review bar, `document.review.*` auto-MCP, unit-tested)
+- [x] Accept change / accept all / accept all and stop tracking — Review slice 2026-12-27 (`src/lib/document/review.ts`, Review bar, `document.review.*` auto-MCP, unit-tested)
+- [x] Reject change / reject all / reject all and stop tracking — Review slice 2026-12-27 (`src/lib/document/review.ts`, Review bar, `document.review.*` auto-MCP, unit-tested)
 - [ ] Previous/next change navigation
 - [ ] Tracked formatting changes, table cell insert/delete, moved text (cut/paste tracking)
 - [ ] Revision author/date metadata; revisions round-trip in docx
-- [ ] Compare documents: legal blackline, comparison settings (formatting, case, whitespace, tables, headers/footers, footnotes, textboxes, fields)
-- [ ] Combine revisions from multiple documents
+- [x] Compare documents: legal blackline, comparison settings (formatting, case, whitespace, tables, headers/footers, footnotes, textboxes, fields) — Review slice 2026-12-27 (`src/lib/document/review.ts`, Review bar, `document.review.*` auto-MCP, unit-tested)
+- [x] Combine revisions from multiple documents — Review slice 2026-12-27 (`src/lib/document/review.ts`, Review bar, `document.review.*` auto-MCP, unit-tested)
 - [ ] Accept/reject in compared/combined result
 - [ ] Show source documents panes in compare
 
 ### Protect
 
 - [ ] Restrict editing pane: formatting restrictions (allowed styles)
-- [ ] Restrict editing: editing restrictions (no changes/read-only, comments, revisions, form filling)
+- [ ] Restrict editing (partial 2026-12-27: protect modes + canEdit engine + mode picker; enforcement in editor remains): editing restrictions (no changes/read-only, comments, revisions, form filling)
 - [ ] Editable ranges with per-user/group exceptions
 - [ ] Start enforcing protection (password); stop protection
 - [ ] Block authors (range locking for co-authoring)

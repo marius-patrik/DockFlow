@@ -4127,3 +4127,13 @@ Older entries: `docs/maintenance-log-archive.md`.
   bar, floating Layout Options button, `document.arrange.*` auto-MCP,
   Typst float/place export + marker round-trip, EN/CS/SK. Parity
   173 checked / 616 open (grep). Stacked on `agent/document-layout`.
+
+- 2026-12-27 Document §9 Review slice: shared review engine
+  (`src/lib/document/review.ts`) — word-count stats, thesaurus,
+  threaded comments, revisions + markup modes/filters + reviewing
+  summary, word-diff compare/combine, proofing options/dictionaries,
+  restrict-editing `canEdit`; comment/revision marks persist in the
+  document JSON, Review bar (toolbar submenu, Ctrl+Alt+M,
+  Ctrl+Shift+E, Shift+F7), tracked typing marks insertions,
+  `document.review.*` auto-MCP, EN/CS/SK. Parity 189 checked /
+  600 open (grep). Stacked on `agent/document-arrange`.
