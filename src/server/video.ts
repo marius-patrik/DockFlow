@@ -59,6 +59,7 @@ import { hasHostAccess } from './host-access';
 import { effectiveHost } from './hosts/effective-host';
 import { fetchRemoteToCache } from './hosts/remote-source';
 import { hostProcedure, protectedProcedure, t } from './procedure';
+import { videoAccessProcedures } from './video-access';
 import { videoAudioProcedures } from './video-audio';
 import { handleDlnaRequest, videoCastProcedures } from './video-cast';
 import { handleSoutRequest, videoConvertProcedures } from './video-convert';
@@ -1437,6 +1438,7 @@ export const videoRouter = t.router({
   ...videoHomeProcedures,
   ...videoEffectProcedures,
   ...videoMenuProcedures,
+  ...videoAccessProcedures,
   ...videoPerformanceProcedures,
   ...videoPipelineProcedures,
   ...videoPrivacyProcedures,
