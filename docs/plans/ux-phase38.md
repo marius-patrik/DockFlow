@@ -27,7 +27,8 @@ keystroke:
   Simulation (temperature, force Z, deformed scale), Sheet Metal
   stock size, Drawing print-calibration measurement, History
   configuration parameter values (uncontrolled `defaultValue` +
-  blur commit; invalid text silently reverts with no message).
+  blur commit; invalid text silently reverts with no message),
+  Documents autosave interval minutes (clamped 1–120).
 
 Decimal commas do not parse, there is no Esc undo, no locale
 formatting, and invalid text is swallowed.
