@@ -183,15 +183,15 @@ glTF/VRML, symbol + footprint editors: wizards/checkers/pad arrays, SPICE simula
   export applied, auto-MCP.
   Fusion 360 CAD parity likewise: `docs/parity/fusion360.md` (720 items),
   contract `docs/plans/fusion360-editor.md`. Slice 3 (2026-12-27): solid
-  core in OCCT worker (primitives/revolve/fillet/chamfer/shell/draft/hole/
-  mirror/patterns/scale/move), parameters+expressions server-resolved,
+  core in OCCT worker (primitives/revolve/fillet/chamfer/shell/draft/
+  hole/mirror/patterns/scale/move), parameters+expressions resolved,
   timeline suppress/reorder, feature error states keep previous body.
   Slices 4-6: sweep/loft/coil/pipe/split, construction geometry, surfaces,
   sheet metal, assemblies (components/external+derive, 7 joint types,
   motion links, interference/clearance/BOM), history/configurations,
   materials/appearance, simulation, generative SIMP outcomes, CAM
-  setups/tools/2D toolpaths/simulation/posts (201). Custom LM sketch
-  solver stands in for planegcs (Patrik confirmation pending).
+  setups/tools/2D+3D/turning/probing/additive/cutting/inspection/
+  simulation/posts (230). Custom LM sketch solver stands in for planegcs (Patrik confirmation pending).
 - **Code quality (Patrik 2026-12-27, binding):** DRY; self-explanatory names
   — a function is named for exactly what it does, no vague
   `handle/process/do/getData/utils` names; **one function per file, file

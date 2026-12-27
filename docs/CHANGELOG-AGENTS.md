@@ -1884,3 +1884,18 @@ Older entries: `docs/maintenance-log-archive.md`.
   its lazy colour picker) extracted verbatim to
   `src/components/settings/*`; behaviour identical, Biome clean on
   touched files apart from pre-existing panel warnings.
+- 2026-12-27: CAD slice 13 CAM completion (§13): 3D milling strategies
+  (adaptive rest, horizontal, parallel/contour/scallop/pencil/radial/
+  spiral/morphed/flow/steep-shallow/flat, 3+2, swarf, multi-axis with
+  axis limits + holder risk) over analytic/heightfield surfaces,
+  external thread milling, turning (lathe setup, grooving-aware rough,
+  finish, groove/part, multi-start thread, centreline drill, live-tool,
+  sub-spindle transfer), probing cycles + work-offset solver, additive
+  FFF/SLA/SLS/metal orientation/supports/slicing/3MF, laser/plasma/
+  waterjet kerf cutting + nesting, deviation inspection + per-op stock
+  verification; posts A/B/C + lathe G50/G76 + probe macros; panel op
+  kinds + additive/cutting/inspection section;
+  `cad.camAdditive/camCutting/camInspection/camProbeOffset` auto-MCP;
+  30 parity boxes flipped (230 checked / 488 open), unit tests 15/15
+  new + cad-smoke all ok. B-rep CAM geometry picking and body-mesh
+  additive slicing remain.

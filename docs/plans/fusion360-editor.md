@@ -121,8 +121,27 @@ comments/tool-change/coolant options, HTML setup sheet, machining
 time estimates; panel CAM section with toolpath preview + remaining-
 stock heightmap; `cad.camLibrary/Generate/Start/Job/Cancel/Simulate/
 Post/SetupSheet/ImportTools/ExportTools` auto-MCP; 201 parity boxes
-checked, unit tests + cad-smoke CAM checks). Remaining §13: 3D
-milling, turning, additive/cutting/inspection.
+checked, unit tests + cad-smoke CAM checks); slice 13 landed
+2026-12-27 (CAM §13 completion: 3D milling strategies in
+`src/lib/cad/cam-surface.ts` — adaptive rest, horizontal, parallel/
+contour/scallop/pencil/radial/spiral/morphed-spiral/flow/steep-and-
+shallow/flat finishing, 3+2 indexed planes, swarf, simultaneous
+multi-axis contour with tool-axis limits + holder-risk reporting, over
+analytic/heightfield target surfaces; external thread milling;
+turning in `src/lib/cad/cam-turning.ts` — lathe setup (chuck/stock/
+spindle limit/sub-spindle), grooving-aware roughing, finishing,
+groove/parting, multi-start thread turning with infeed strategies,
+centreline drill/bore, live-tool face/cross drilling, sub-spindle
+transfer, probing cycles + work-offset solver; additive/cutting/
+inspection in `src/lib/cad/cam-additive.ts` — FFF/SLA/SLS/metal
+machines, orientation optimisation, support pillars, slicing, 3MF
+part+supports, laser/plasma/waterjet kerf-compensated cutting +
+sheet nesting, deviation inspection + per-operation stock
+verification; posts emit A/B/C rotary, lathe X/Z + G50/G76, probe
+macros; panel operation kinds + additive/cutting/inspection section;
+`cad.camAdditive/camCutting/camInspection/camProbeOffset` auto-MCP;
+230 parity boxes checked, unit tests + cad-smoke checks). Remaining
+CAM depth: B-rep face/profile picking, body-mesh additive slicing.
 Implementation tracked in
 `docs/parity/fusion360.md` (720 items). Positive statements only;
 this file is the contract the code is built against. **Every dependency

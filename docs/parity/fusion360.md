@@ -716,7 +716,7 @@
 - [x] 2D pocket (rough + finish passes, stepover, ramp entry)
 - [x] 2D contour (compensation type, lead-in/out, tabs for part holding)
 - [x] Slot milling
-- [ ] Thread milling (internal/external, pitch, passes) — partial: internal helical thread milling with pitch + spring pass; external threads remain
+- [x] Thread milling (internal/external, pitch, passes) — slice 13 external orbit added
 - [x] Bore / circular pocket finishing
 - [x] Engrave (V-bit centreline)
 - [x] Trace (follow sketch curve)
@@ -726,41 +726,47 @@
 
 ### 3D milling
 
-- [ ] 3D adaptive clearing (rest machining from previous stock)
-- [ ] Pocket clearing / horizontal clearing
-- [ ] Parallel finishing
-- [ ] Contour finishing (constant Z)
-- [ ] Scallop finishing (constant stepover)
-- [ ] Pencil finishing (corner cleanup)
-- [ ] Radial / spiral finishing
-- [ ] Morphed spiral / flow finishing along guide curves
-- [ ] Steep-and-shallow finishing split by slope angle
-- [ ] Flat-area finishing detection
-- [ ] 3+2 positional machining (indexed work planes)
-- [ ] Simultaneous 4/5-axis toolpaths: swarf, multi-axis contour
-- [ ] Tool orientation limits + collision avoidance (holder/machine)
+Slice 13: strategies over analytic/heightfield target surfaces inside the operation boundary (`src/lib/cad/cam-surface.ts`), verified `tests/unit/cad-cam-advanced.test.ts` + `scripts/cad-smoke.ts`. B-rep face picking for CAM geometry remains.
+
+- [x] 3D adaptive clearing (rest machining from previous stock)
+- [x] Pocket clearing / horizontal clearing
+- [x] Parallel finishing
+- [x] Contour finishing (constant Z)
+- [x] Scallop finishing (constant stepover)
+- [x] Pencil finishing (corner cleanup)
+- [x] Radial / spiral finishing
+- [x] Morphed spiral / flow finishing along guide curves
+- [x] Steep-and-shallow finishing split by slope angle
+- [x] Flat-area finishing detection
+- [x] 3+2 positional machining (indexed work planes)
+- [x] Simultaneous 4/5-axis toolpaths: swarf, multi-axis contour
+- [x] Tool orientation limits + collision avoidance (holder/machine)
 
 ### Turning
 
-- [ ] Lathe setup: chuck, stock, spindle speed limits
-- [ ] Turning profile roughing (grooving-aware)
-- [ ] Turning profile finishing
-- [ ] Groove / parting operations
-- [ ] Thread turning (single/multi-start, infeed type)
-- [ ] Drilling/boring on centreline
-- [ ] Live-tool milling on mill-turn (face contour, cross drilling)
-- [ ] Sub-spindle transfer / cutoff handling status
+Slice 13: profile-polyline lathe operations + lathe setup (`src/lib/cad/cam-turning.ts`), G76/G50 posts, verified as above.
+
+- [x] Lathe setup: chuck, stock, spindle speed limits
+- [x] Turning profile roughing (grooving-aware)
+- [x] Turning profile finishing
+- [x] Groove / parting operations
+- [x] Thread turning (single/multi-start, infeed type)
+- [x] Drilling/boring on centreline
+- [x] Live-tool milling on mill-turn (face contour, cross drilling)
+- [x] Sub-spindle transfer / cutoff handling status
 
 ### Additive, cutting, inspection
 
-- [ ] Additive setup: FFF/SLA/SLS/metal machine definitions
-- [ ] Build orientation optimisation, support generation
-- [ ] Slice + export build file (3MF with supports)
-- [ ] Laser/plasma/waterjet cutting toolpaths (kerf compensation)
-- [ ] Sheet-metal nesting integration (§7 flat patterns)
-- [ ] Probing cycles: surface/edge/bore probing, work-offset update
-- [ ] Inspection: measured points vs model deviation report
-- [ ] In-process stock verification after each operation
+Slice 13: `src/lib/cad/cam-additive.ts` + `cad.camAdditive/camCutting/camInspection/camProbeOffset` auto-MCP, verified as above. Additive shapes are box/cylinder/sphere/heightfield; body-mesh slicing remains.
+
+- [x] Additive setup: FFF/SLA/SLS/metal machine definitions
+- [x] Build orientation optimisation, support generation
+- [x] Slice + export build file (3MF with supports)
+- [x] Laser/plasma/waterjet cutting toolpaths (kerf compensation)
+- [x] Sheet-metal nesting integration (§7 flat patterns)
+- [x] Probing cycles: surface/edge/bore probing, work-offset update
+- [x] Inspection: measured points vs model deviation report
+- [x] In-process stock verification after each operation
 
 ## 14. Drawings
 
