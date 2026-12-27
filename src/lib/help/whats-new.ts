@@ -30,6 +30,8 @@ export const WHATS_NEW: WhatsNewEntry[] = [
     title:
       'Image gains Adjustments & tone verification: brightness/contrast, levels and monotone curves with auto and eyedroppers, HDR exposure, hue/saturation ranges with colourize and vibrance, colour balance, black & white and photo filter, channel mixer and selective colour, shadows/highlights and HDR toning, match/replace colour and apply image — with a server-rendered split test-chart preview',
     surface: 'Image',
+      'Pull requests now merge only when up to date with their base branch, and branches update themselves: pushes to dev/main auto-update open PRs, with /update-branch and /rebase commands for on-demand fixes',
+    surface: 'Repository',
   },
   {
     date: '2026-12-27',
