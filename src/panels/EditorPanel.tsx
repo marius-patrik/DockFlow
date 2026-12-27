@@ -89,7 +89,7 @@ type RevealableEditor = {
 };
 
 /**
- * Omnibar for Code panels ('editor' untitled + 'editor:<path>' per file):
+ * Omnibar for code surfaces (Document code mode + 'editor:<path>' per file):
  * file search plus the open file's symbol outline; selecting a symbol
  * reveals its line in Monaco.
  */
@@ -593,12 +593,13 @@ function RealFileEditor({ path }: { path: string }) {
 const UNTITLED_KEY = 'dockflow-untitled';
 
 /**
- * The Code panel with no file opened: an empty untitled buffer, immediately
- * editable (draft kept in localStorage). Save / Save As prompts for a path,
- * writes via the files API, and becomes a normal editor:<path> tab.
- * Opening Code again focuses this same panel (openPanel), never duplicates.
+ * Code mode of the unified Document app: an empty untitled buffer,
+ * immediately editable (draft kept in localStorage). Save / Save As
+ * prompts for a path, writes via the files API, and opens a normal
+ * editor:<path> file tab. Contributions register under the hosting
+ * panel id (`document`, or legacy `editor` restored from old layouts).
  */
-function UntitledEditor() {
+export function UntitledCodeEditor({ panelId = 'document' }: { panelId?: string }) {
   const { t } = useTranslation();
   const recentFiles = useAppStore((state) => state.recentFiles);
   const openFile = useAppStore((state) => state.openFile);
@@ -641,15 +642,16 @@ function UntitledEditor() {
         await queryClient.invalidateQueries(trpc.files.list.queryFilter());
         await queryClient.invalidateQueries(trpc.git.status.queryFilter());
         openFileInEditor(variables.path);
-        closePanelById('editor');
+        // Legacy Code tab closes into the file tab; the Document app stays.
+        if (panelId === 'editor') closePanelById(panelId);
       },
       onError: (error) => toast.add({ title: 'Save failed', description: error.message }),
     }),
   );
 
-  useEditorOmnibar('editor', null, content, editorRef);
+  useEditorOmnibar(panelId, null, content, editorRef);
 
-  useToolbarContributions('editor', {
+  useToolbarContributions(panelId, {
     menus: {
       file: [
         {
@@ -812,11 +814,6 @@ function UntitledEditor() {
       </Dialog>
     </div>
   );
-}
-
-/** Code panel: untitled buffer when no file tab is open. */
-export function EditorPanel() {
-  return <UntitledEditor />;
 }
 
 /** Per-file editor panel (id editor:<path>, path arrives via Dockview params). */

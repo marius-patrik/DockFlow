@@ -64,10 +64,6 @@
               "label": "Repository"
             },
             {
-              "value": "editor",
-              "label": "Code"
-            },
-            {
               "value": "flow",
               "label": "Diagram"
             },

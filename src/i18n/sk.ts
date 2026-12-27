@@ -4814,6 +4814,8 @@ export default {
     zoomReset: 'Resetovať priblíženie',
   },
   document: {
+    appModeRich: 'Dokument',
+    appModeCode: 'Kód',
     addComment: 'Pridať komentár',
     editing: 'Úpravy',
     undo: 'Späť',

@@ -30,6 +30,7 @@ import { resolveMotionPreference } from '@/lib/motion-preference/resolve-motion-
 import { parseThemeVarNumber } from '@/lib/parse-theme-var-number';
 import { closableTabIds, popClosedFile, pushClosedFile } from '@/lib/pinned-tabs';
 import { decidePreviewOpen, keepPreviewOpen } from '@/lib/preview-tabs';
+import { DOCUMENT_APP_MODE_KEY } from '@/lib/resolve-document-app-mode';
 import { getSettingsValues, loadLocalSettings, updateSettingsValues } from '@/lib/settings';
 import { computedThemeVar } from '@/lib/theme';
 import { computeTilingRects, tilingSplitTree } from '@/lib/window-manager/compute-tiling-rects';
@@ -1325,7 +1326,15 @@ export function initLayout(event: DockviewReadyEvent) {
   // unless a start panel is explicitly set in settings).
   if (api.panels.length === 0) {
     const startPanel = loadLocalSettings().values['general.startPanel'];
-    if (
+    if (startPanel === 'editor') {
+      // Legacy Code start panel: Document app in code mode.
+      try {
+        localStorage.setItem(DOCUMENT_APP_MODE_KEY, 'code');
+      } catch {
+        // ignore
+      }
+      openPanel('document');
+    } else if (
       typeof startPanel === 'string' &&
       startPanel !== 'none' &&
       (PANEL_IDS as readonly string[]).includes(startPanel)
@@ -2378,7 +2387,14 @@ export function restoreMinimizedPanel(id: string): boolean {
 function openPanelByWindowId(id: string) {
   const path = pathFromPanelId(id);
   if (path) openFileInEditor(path, { permanent: true });
-  else if ((PANEL_IDS as readonly string[]).includes(id)) openPanel(id as PanelId);
+  else if (id === 'editor') {
+    try {
+      localStorage.setItem(DOCUMENT_APP_MODE_KEY, 'code');
+    } catch {
+      // ignore
+    }
+    openPanel('document');
+  } else if ((PANEL_IDS as readonly string[]).includes(id)) openPanel(id as PanelId);
 }
 
 // --- workspaces -------------------------------------------------------------
