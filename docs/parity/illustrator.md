@@ -786,19 +786,19 @@
 
 ## 25. Internationalisation EN/CS/SK
 
-- [ ] All panel/menu/dialog strings in EN, CS, SK via i18next; no hard-coded UI strings
-- [ ] Tool names, effect names, blend modes, harmony rules translated EN/CS/SK
-- [ ] Number/date/unit formatting per locale (decimal comma CS/SK) with pt/mm parsing both separators
-- [ ] Spelling dictionaries EN/CS/SK selectable per document/paragraph
-- [ ] Hyphenation dictionaries EN/CS/SK with correct syllabification
-- [ ] Smart quotes per language (EN “ ”, CS/SK „ “) and punctuation spacing rules
-- [ ] Diacritics input + font fallback for CS/SK glyphs (č ď ě ň ř š ť ů ž á í ý)
-- [ ] Collation/sorting of swatches, layers, fonts per locale
-- [ ] Keyboard shortcut display adapts to layout (QWERTZ CS/SK) without breaking bindings
-- [ ] Template/preset names localised; user content never auto-translated
-- [ ] PDF/SVG language metadata from document language setting
-- [ ] RTL/complex-script text support independent of UI language (§10)
-- [ ] Missing-translation fallback to EN with dev-mode reporting
+- [ ] All panel/menu/dialog strings in EN, CS, SK via i18next; no hard-coded UI strings — slice 31 partial: vectorI18n keys EN/CS/SK, full audit pending
+- [x] Tool names, effect names, blend modes, harmony rules translated EN/CS/SK — slice 31: term catalogue 40 entries, EN fallback + missing report
+- [x] Number/date/unit formatting per locale (decimal comma CS/SK) with pt/mm parsing both separators — slice 31: Intl formatting, parseMeasurement both separators pt/mm/cm/in/px
+- [ ] Spelling dictionaries EN/CS/SK selectable per document/paragraph — slice 31 partial: built-in wordlists + suggestions, full Hunspell pending
+- [ ] Hyphenation dictionaries EN/CS/SK with correct syllabification — slice 31 partial: syllable-rule points, dictionary exceptions pending
+- [x] Smart quotes per language (EN “ ”, CS/SK „ “) and punctuation spacing rules — slice 31: smartQuotes + CS/SK non-breaking %/unit spacing
+- [x] Diacritics input + font fallback for CS/SK glyphs (č ď ě ň ř š ť ů ž á í ý) — slice 31: glyph coverage check + font fallback chain
+- [x] Collation/sorting of swatches, layers, fonts per locale — slice 31: Intl.Collator numeric, base sensitivity
+- [x] Keyboard shortcut display adapts to layout (QWERTZ CS/SK) without breaking bindings — slice 31: Y/Z display swap, binding unchanged
+- [x] Template/preset names localised; user content never auto-translated — slice 31: template terms localised, localizeName guard
+- [x] PDF/SVG language metadata from document language setting — slice 31: languageMetadata pdfLang/svgLang/dcLanguage
+- [ ] RTL/complex-script text support independent of UI language (§10) — slice 31 partial: direction detection, shaping in §10
+- [x] Missing-translation fallback to EN with dev-mode reporting — slice 31: lookupTerm fellBack + missingTranslations report
 
 ## 26. File Formats & Round-Trip Fidelity
 

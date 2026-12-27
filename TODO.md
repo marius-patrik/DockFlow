@@ -73,7 +73,7 @@ order.
       no GitHub API)
 - [ ] **15** Document next (§5 Design, §6 Layout, §7 References
       built merge-pending: 192/599 on stack)
-- [ ] **16** Vector 30 (28 merged, 29+30 built merge-pending: 449/265, §23 preferences + §24 accessibility)
+- [ ] **16** Vector 31 (28 merged, 29+30+31 built merge-pending: 458/256, §23 preferences + §24 accessibility + §25 i18n)
 - [ ] **17** 3D 29 (25–28 merged, geometry nodes + particles/world)
 - [ ] **18** CAD 26 (21–25 merged: 481/237)
 - [ ] **19** PCB 35 (33+34 merged: 388/143)
@@ -123,7 +123,7 @@ merge.
 - [ ] **36** VS Code 186/467 merged (272/379 on stack) — long-tail
       keys, debug/testing/extensions, Light Modern + visual suite,
       Codicons/Seti decision
-- [ ] **37** Vector 449/265 — file formats, customisation,
+- [ ] **37** Vector 458/256 — file formats, customisation,
       effects raster gallery, perspective draw/handles
 - [ ] **38** CAD 481/237 — sketch remainder, solid modelling;
       native-format decoders are licence decisions
