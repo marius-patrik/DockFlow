@@ -2419,3 +2419,8 @@ Older entries: `docs/maintenance-log-archive.md`.
   verbs, toolbar shuffle/repeat/lyrics/send-to-chat (context bus);
   pure `src/lib/music-shell.ts`, EN/CS/SK strings, unit tests 6/6.
   10 parity boxes flipped (171 checked / 317 open).
+- 2026-12-27 code quality: `GlobalContextMenu.tsx` 1042 → 532 — window/
+  clipboard/builtin-target/custom/shell-element/scoped action builders,
+  submenu renderer and `MenuState` type (previously undefined) extracted
+  to `src/components/context-menu/*`; behaviour identical (builder unit
+  tests 4/4, Biome clean apart from pre-existing naming warnings).

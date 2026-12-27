@@ -114,6 +114,15 @@ Baseline 2026-12-27: 149 first-party TS/TSX files, ~55.6k lines
   identical (36 core procedures, same names/order; 109 total with the
   flat `music-*.ts` slice modules; music unit tests 52/52, devices
   smoke pass). `filesOver800Lines` drops by one.
+- [x] `src/components/GlobalContextMenu.tsx` split (1042 → 532): action
+  builders extracted to `src/components/context-menu/*`
+  (`window-actions`, `clipboard-actions` incl. the clipboard runner,
+  `builtin-target-actions`, `custom-actions`, `shell-element-actions`,
+  `scoped-action-lists`, `context-submenu`, `menu-state` — the last also
+  defines the previously-undefined `MenuState` type). Behaviour
+  identical (mechanical extraction; new builder unit tests 4/4 with
+  layout/store/settings mocked; Biome clean apart from pre-existing
+  naming warnings). `filesOver800Lines` drops by one.
 
 ## Worst offenders (multi-function / oversized)
 
@@ -151,10 +160,10 @@ consider raising to error.
    branches, split once those land) — server-processing rule makes
    these grow.
 3. Panel component extraction, one panel per change, verified headlessly
-   (Database, Diagram, Browser, Flow, Chat, Keychain, Settings done;
-   Slide + Diagram context/toolbar hooks + ACP server split are built on
-   unmerged branches; Settings nav/form/dialogs done; next untouched:
-   GlobalContextMenu, App).
+   (Database, Diagram, Browser, Flow, Chat, Keychain, Settings,
+   GlobalContextMenu done; Slide + Diagram context/toolbar hooks + ACP
+   server split are built on unmerged branches; next untouched: App —
+   touched by unmerged styling/UX branches, split once those land).
 4. `layout.ts` last (most importers, actively changing).
 5. Raise Biome warn rules to error per rule as counts reach zero;
    add a verify check that no `utils/helpers/misc` file reappears.
