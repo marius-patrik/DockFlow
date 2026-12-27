@@ -83,6 +83,8 @@ import { primitiveMesh } from '../src/lib/blender/primitive-mesh';
 import { applyRenderOperator, evaluateCompositor, renderPlan } from '../src/lib/blender/rendering';
 import { evaluateSequencer, sequencerPlan } from '../src/lib/blender/sequencer';
 import { applySequencerOperator } from '../src/lib/blender/sequencer-operators';
+import { maskCoverage, solveReadout, normalizeTracking } from '../src/lib/blender/tracking';
+import { applyTrackingOperator } from '../src/lib/blender/tracking-operators';
 import {
   cameraFieldOfView,
   defaultCamera,
@@ -1472,6 +1474,15 @@ applySequencerOperator(materialDoc, 'splitStrip', { frame: 124 });
 check('sequencer split', sequencerPlan(materialDoc).stripCount === 5);
 check('sequencer plan output ties to render', sequencerPlan(materialDoc).output.includes('640x360'));
 
+applyTrackingOperator(materialDoc, { operator: 'addTrack', frame: 1, x: 0.4, y: 0.5 });
+applyTrackingOperator(materialDoc, { operator: 'addMarker', frame: 50, x: 0.6, y: 0.5 });
+check('tracking track + markers', solveReadout(normalizeTracking(materialDoc)).markerCount === 2);
+applyTrackingOperator(materialDoc, { operator: 'addMask' });
+applyTrackingOperator(materialDoc, { operator: 'addMaskLayer' });
+for (const [x, y] of [[0.25, 0.25], [0.75, 0.25], [0.75, 0.75], [0.25, 0.75]] as const)
+  applyTrackingOperator(materialDoc, { operator: 'addMaskPoint', x, y });
+check('tracking mask coverage', Math.abs(maskCoverage(normalizeTracking(materialDoc), materialDoc.tracking?.masks[0]?.id ?? '', 1) - 0.25) < 0.05);
+
 const tools = buildToolRegistry(appRouter).map((tool) => tool.name);
 for (const expected of [
   'dockflow_blender_list',
@@ -1597,6 +1608,9 @@ for (const expected of [
   'dockflow_blender_sequencer',
   'dockflow_blender_sequencerEvaluate',
   'dockflow_blender_sequencerOperator',
+  'dockflow_blender_tracking',
+  'dockflow_blender_trackingEvaluate',
+  'dockflow_blender_trackingOperator',
 ]) {
   check(`MCP tool ${expected}`, tools.includes(expected));
 }
