@@ -417,18 +417,18 @@
 
 ## Free & legal remote sources
 
-- [ ] Jamendo catalogue browse/search/stream (CC-licensed)
-- [ ] Internet Archive audio collections browse/stream
-- [ ] Free Music Archive where available
-- [ ] Bandcamp artist pages link-out / owned purchases import guidance
-- [ ] SoundCloud public streams where terms allow (link-out fallback)
+- [x] Jamendo catalogue browse/search/stream (CC-licensed) — Free sources view; needs free `JAMENDO_CLIENT_ID` in `.env`, honest needs-key status until then (slice 33)
+- [x] Internet Archive audio collections browse/stream — advancedsearch + collection browse (netlabels, Live Music, 78 RPM…), item expansion to files, direct stream (slice 33, live-verified)
+- [x] Free Music Archive where available — link-out source with search deep-link + CC guidance (slice 33)
+- [x] Bandcamp artist pages link-out / owned purchases import guidance — link-out search + licence/import guidance in Free sources (slice 33)
+- [x] SoundCloud public streams where terms allow (link-out fallback) — link-out search, streams stay on soundcloud.com (slice 33)
 - [ ] YouTube embed playback + auto-matched sources; download only via user-pasted link acquisition (plan §6.1)
 - [ ] Magnatune/CC catalogue sources pluggable via source plugins
-- [ ] Source plugin API (new legal free sources without core changes)
-- [ ] Per-source enable/disable and attribution display
-- [ ] Licence display per remote track (CC terms)
-- [ ] Download remote track where licence permits
-- [ ] Unified search across local + remote with source badges
+- [x] Source plugin API (new legal free sources without core changes) — descriptor registry in `music-remote-sources.ts`; new source = descriptor + parser + fetcher (slice 33)
+- [x] Per-source enable/disable and attribution display — toggles persisted locally, licence model + attribution per source and per track (slice 33)
+- [x] Licence display per remote track (CC terms) — CC badge + deed link, public-domain, honest not-stated state (slice 33)
+- [x] Download remote track where licence permits — host-gated `music.remoteDownload` re-resolves and verifies eligibility server-side, then acquisition pipeline (slice 33)
+- [x] Unified search across local + remote with source badges — local matches + Archive/Jamendo/Audius fan-out, deduped/ranked, per-source errors surfaced (slice 33)
 - [ ] Remote track add to playlist (stream reference)
 - [ ] Offline cache of remote streams where licence permits
 
@@ -596,7 +596,7 @@
 - [x] No DRM circumvention; no bundled piracy index/search (slice 26: stated in Music → Privacy protections; acquisition stays user-supplied links only, CSS/AACS-style protections are never stripped)
 - [x] Acquisition is user-initiated per item with rights attestation; user responsibility stated in UI (plan §6.1) (slice 26: attestation checkbox + `attested: literal(true)` server gate, responsibility restated in Privacy view)
 - [x] Client folder handles/absolute paths never leave the device; server sees relative manifest only (slice 26: `validateClientRelPath` enforced in `registerClientTrack` — absolute/drive/UNC/`..` refused, backslashes normalised)
-- [ ] Licence/attribution shown for remote CC content (slice 26: remote-source licence/attribution catalogue + CC badge parser in Privacy view; per-track CC badge lights up when a CC catalogue source is integrated)
+- [x] Licence/attribution shown for remote CC content — per-track CC badge + attribution in Free sources (slice 33, on slice-26 catalogue/parser)
 - [x] Private session and history controls (slice 7 private mode + history export/delete; slice 26: state surfaced in Privacy view)
 - [x] Per-account isolation of library/history/playlists (slice 26: every music query account-scoped incl. export/delete; verified across router)
 - [x] Path traversal protection on library roots and downloads (workspace path guard + internal-dir refusal; slice 26: client manifest guard + delete-my-data unlink confined to object store)

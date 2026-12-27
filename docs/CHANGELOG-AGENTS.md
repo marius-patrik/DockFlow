@@ -4196,3 +4196,10 @@ Older entries: `docs/maintenance-log-archive.md`.
   `music.playbackCatalogue/Resolve/Recovery` auto-MCP, panel graph
   EQ→tone→panner→compressor→gain execution, now-playing buffered
   bar + remaining, EN/CS/SK. 11 parity boxes flipped (270/218).
+- 2026-12-27: Music slice 33 free & legal remote sources: source-plugin
+  registry + Archive/Jamendo/Audius parsers (`music-remote-sources.ts`),
+  `music.remoteSources/Search/Browse/Resolve/Download` auto-MCP
+  (download licence-verified server-side, host-gated), Free sources
+  view with unified local+remote search, source/licence badges,
+  per-source toggles, link-outs, EN/CS/SK. Archive + Audius
+  live-verified; Jamendo needs `JAMENDO_CLIENT_ID`. 11 boxes (281/207).

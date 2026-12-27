@@ -734,4 +734,9 @@ export const WHATS_NEW: WhatsNewEntry[] = [
     title: 'Music playback: normalisation, tone/balance/night DSP, buffered seek, resume',
     surface: 'Music panel',
   },
+  {
+    date: '2026-12-27',
+    title: 'Music Free sources: Internet Archive, Audius, Jamendo, licence badges + download',
+    surface: 'Music panel',
+  },
 ];
