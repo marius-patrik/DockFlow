@@ -1177,18 +1177,28 @@ export interface BlenderAsset {
   dataBase64: string;
 }
 
-
 /** Animation (slice 31, §13): actions/F-curves/drivers/NLA/markers/
  * shape keys evaluated by animation.ts; contract
  * docs/plans/blender-animation.md. */
 export type BlenderKeyframeType = 'keyframe' | 'breakdown' | 'extreme' | 'jitter' | 'movingHold';
 export type BlenderInterpolation = 'constant' | 'linear' | 'bezier';
 export type BlenderEasing =
-  | 'auto' | 'sine' | 'quad' | 'cubic' | 'quart' | 'quint' | 'expo' | 'circ' | 'back' | 'bounce' | 'elastic';
+  | 'auto'
+  | 'sine'
+  | 'quad'
+  | 'cubic'
+  | 'quart'
+  | 'quint'
+  | 'expo'
+  | 'circ'
+  | 'back'
+  | 'bounce'
+  | 'elastic';
 export type BlenderEasingMode = 'in' | 'out' | 'inOut';
 export type BlenderHandleType = 'free' | 'aligned' | 'vector' | 'auto' | 'autoClamped';
 export type BlenderExtrapolation = 'constant' | 'linear';
-export type BlenderFCurveModifierType = 'generator' | 'builtIn' | 'cycles' | 'noise' | 'limits' | 'stepped';
+export type BlenderFCurveModifierType =
+  'generator' | 'builtIn' | 'cycles' | 'noise' | 'limits' | 'stepped';
 export type BlenderDriverType = 'scripted' | 'averaged' | 'sum' | 'min' | 'max';
 export type BlenderNlaBlend = 'replace' | 'combine' | 'add' | 'subtract' | 'multiply';
 export type BlenderNlaExtrapolation = 'hold' | 'holdForward' | 'nothing';
@@ -1234,7 +1244,12 @@ export interface BlenderAction {
 }
 export interface BlenderDriverVariable {
   name: string;
-  type: 'singleProperty' | 'transformChannel' | 'rotationalDifference' | 'distance' | 'contextProperty';
+  type:
+    | 'singleProperty'
+    | 'transformChannel'
+    | 'rotationalDifference'
+    | 'distance'
+    | 'contextProperty';
   objectId?: string | undefined;
   dataPath: string;
   arrayIndex: number;

@@ -13,6 +13,8 @@ import {
   Volume2,
 } from 'lucide-react';
 import { useEffect, useRef, useState } from 'react';
+import { AnimationProperties } from '@/components/blender/AnimationProperties';
+import { ArmatureProperties } from '@/components/blender/ArmatureProperties';
 import {
   BlenderViewport,
   displayMesh,
@@ -29,8 +31,6 @@ import { MetaballProperties } from '@/components/blender/MetaballProperties';
 import { ModifierConstraintStack } from '@/components/blender/ModifierConstraintStack';
 import { PaintProperties } from '@/components/blender/PaintProperties';
 import { ParticleProperties } from '@/components/blender/ParticleProperties';
-import { AnimationProperties } from '@/components/blender/AnimationProperties';
-import { ArmatureProperties } from '@/components/blender/ArmatureProperties';
 import { PhysicsProperties } from '@/components/blender/PhysicsProperties';
 import { PointCloudProperties } from '@/components/blender/PointCloudProperties';
 import { SceneObjectProperties } from '@/components/blender/SceneObjectProperties';
@@ -1380,7 +1380,9 @@ export function BlenderPanel() {
                     ...(options?.amount !== undefined ? { amount: options.amount } : {}),
                     ...(options?.keyingSetId ? { keyingSetId: options.keyingSetId } : {}),
                     ...(options?.dataPath ? { dataPath: options.dataPath } : {}),
-                    ...(options?.arrayIndex !== undefined ? { arrayIndex: options.arrayIndex } : {}),
+                    ...(options?.arrayIndex !== undefined
+                      ? { arrayIndex: options.arrayIndex }
+                      : {}),
                     ...(options?.value !== undefined ? { value: options.value } : {}),
                     ...(options?.modifierType ? { modifierType: options.modifierType } : {}),
                     ...(options?.settings ? { settings: options.settings as never } : {}),

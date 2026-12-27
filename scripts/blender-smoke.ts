@@ -1,3 +1,5 @@
+import { applyAnimationOperator, evaluateAnimation } from '../src/lib/blender/animation';
+import { applyArmatureOperator, evaluateArmature } from '../src/lib/blender/armature';
 import { BAKE_TYPES, bakeObject } from '../src/lib/blender/baking';
 import {
   builtinBrushAssets,
@@ -75,7 +77,6 @@ import {
   samplePaint,
 } from '../src/lib/blender/paint';
 import { applyParticleOperator, evaluateParticleSystem } from '../src/lib/blender/particles';
-import { applyArmatureOperator, evaluateArmature } from '../src/lib/blender/armature';
 import { applyPhysicsOperator, evaluatePhysics } from '../src/lib/blender/physics';
 import { primitiveMesh } from '../src/lib/blender/primitive-mesh';
 import {
@@ -1394,6 +1395,27 @@ check(
   (materialDoc.objects[0]?.mesh?.paint?.vertexGroups.length ?? 0) >= 1,
 );
 
+applyAnimationOperator(materialDoc, 'insertKeyframe', {
+  objectId: 'mat-cube',
+  frame: 1,
+  keyingSetId: 'location',
+});
+check(
+  'animation keyframe insert + evaluate',
+  evaluateAnimation(materialDoc, 1).values['objects.mat-cube.transform.position[1]'] !== undefined,
+);
+applyAnimationOperator(materialDoc, 'pushDownAction', {});
+check('animation NLA push-down', (materialDoc.animation?.nlaTracks[0]?.strips.length ?? 0) === 1);
+applyAnimationOperator(materialDoc, 'addDriver', {
+  dataPath: 'objects.mat-cube.transform.position',
+  arrayIndex: 1,
+  driver: { type: 'scripted', expression: 'frame * 2', variables: [] },
+});
+check(
+  'animation driver evaluates',
+  evaluateAnimation(materialDoc, 5).values['objects.mat-cube.transform.position[1]'] === 10,
+);
+
 const tools = buildToolRegistry(appRouter).map((tool) => tool.name);
 for (const expected of [
   'dockflow_blender_list',
@@ -1507,6 +1529,9 @@ for (const expected of [
   'dockflow_blender_armatures',
   'dockflow_blender_armatureEvaluate',
   'dockflow_blender_armatureOperator',
+  'dockflow_blender_animation',
+  'dockflow_blender_animationEvaluate',
+  'dockflow_blender_animationOperator',
 ]) {
   check(`MCP tool ${expected}`, tools.includes(expected));
 }

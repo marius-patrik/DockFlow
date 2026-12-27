@@ -41,6 +41,8 @@ import {
   identityTransform,
 } from '../lib/blender/scene-types';
 import { assertWriteBaseCurrent } from './assert-write-base-current';
+import { animationInput, animationProcedures } from './blender-animation';
+import { armatureInput, armatureProcedures } from './blender-armature';
 import { bakingProcedures } from './blender-baking';
 import { curveInput, curveOperatorInput } from './blender-curve-input';
 import { geometryNodeGroupInput, geometryNodeProcedures } from './blender-geometry-nodes';
@@ -61,8 +63,6 @@ import { nodeGroupProcedures } from './blender-node-groups';
 import { paintProcedures } from './blender-paint';
 import { paintBrushInput } from './blender-paint-input';
 import { particleProcedures, particleSystemInput } from './blender-particles';
-import { animationInput, animationProcedures } from './blender-animation';
-import { armatureInput, armatureProcedures } from './blender-armature';
 import { physicsProcedures, physicsWorldInput } from './blender-physics';
 import { sceneObjectProcedures } from './blender-scene-objects';
 import {
