@@ -17,11 +17,11 @@
               "value": "en"
             },
             {
-              "label": "Čeština",
+              "label": "\u010ce\u0161tina",
               "value": "cs"
             },
             {
-              "label": "Slovenčina",
+              "label": "Sloven\u010dina",
               "value": "sk"
             }
           ]
@@ -304,7 +304,7 @@
         {
           "key": "general.secondaryPanelToggleLocation",
           "label": "Secondary panel toggle location",
-          "description": "Where the secondary panel toggle button lives. Applies immediately. Seeds the shell layout; once you edit the shell layout (View → Edit shell layout) the layout wins and the button can be placed in any region.",
+          "description": "Where the secondary panel toggle button lives. Applies immediately. Seeds the shell layout; once you edit the shell layout (View \u2192 Edit shell layout) the layout wins and the button can be placed in any region.",
           "type": "select",
           "default": "statusbar",
           "options": [
@@ -363,7 +363,7 @@
         {
           "key": "general.secondarySidebarToggleLocation",
           "label": "Secondary sidebar toggle location",
-          "description": "Where the secondary sidebar toggle button lives. Applies immediately. Seeds the shell layout; once you edit the shell layout (View → Edit shell layout) the layout wins and the button can be placed in any region.",
+          "description": "Where the secondary sidebar toggle button lives. Applies immediately. Seeds the shell layout; once you edit the shell layout (View \u2192 Edit shell layout) the layout wins and the button can be placed in any region.",
           "type": "select",
           "default": "statusbar",
           "options": [
@@ -580,7 +580,7 @@
         {
           "key": "general.omnibarLocation",
           "label": "Omnibar location",
-          "description": "Where the omnibar lives. Activity bar puts it in the pinned-apps surface (search field in a horizontal bar, search button in a vertical one, field above the sidebar pinned list). Applies immediately. Seeds the shell layout; once you edit the shell layout (View → Edit shell layout) the layout wins.",
+          "description": "Where the omnibar lives. Activity bar puts it in the pinned-apps surface (search field in a horizontal bar, search button in a vertical one, field above the sidebar pinned list). Applies immediately. Seeds the shell layout; once you edit the shell layout (View \u2192 Edit shell layout) the layout wins.",
           "type": "select",
           "default": "statusbar",
           "options": [
@@ -711,7 +711,7 @@
         {
           "key": "appearance.density",
           "label": "Density",
-          "description": "Control height and padding scale across the shell.",
+          "description": "Preset bundle over the registered --density-* theme variables (control/row heights, padding, gaps). Explicit theme-variable values win over the preset, so a profile can express a custom density.",
           "type": "select",
           "default": "comfortable",
           "options": [
@@ -763,7 +763,7 @@
         {
           "key": "appearance.tabStyle",
           "label": "Tab style",
-          "description": "Shape of panel tabs only — how the active tab is marked is the highlight style below. Applies immediately.",
+          "description": "Shape of panel tabs only \u2014 how the active tab is marked is the highlight style below. Applies immediately.",
           "type": "select",
           "default": "pill",
           "options": [
@@ -876,7 +876,7 @@
         {
           "key": "appearance.windowControls",
           "label": "Window controls",
-          "description": "Functional window controls in the titlebar (macOS traffic lights / Windows buttons / none): close panel, toggle sidebar, maximise/restore panel. Colours and size follow the theme (--window-control-* vars). Place the Window controls element in shell layout edit mode.",
+          "description": "Functional window controls in the titlebar: close panel, toggle sidebar, maximise/restore panel. macOS and Windows are parameter presets over one --window-control-* theme-variable set (button box, disc, glyph, order, hover/disabled); Custom uses the variable defaults so every value is yours. Place the Window controls element in shell layout edit mode.",
           "type": "select",
           "default": "none",
           "options": [
@@ -891,13 +891,17 @@
             {
               "label": "Windows buttons",
               "value": "windows"
+            },
+            {
+              "label": "Custom (theme variables)",
+              "value": "custom"
             }
           ]
         },
         {
           "key": "appearance.motion",
           "label": "Motion",
-          "description": "Interface animation: follow your system reduced-motion setting, always full, reduced, or off. Applies immediately.",
+          "description": "Interface animation: follow your system reduced-motion setting, always full, reduced, or off. Durations/easings are --motion-* theme variables; reduced/off and OS reduced-motion always win over them. Applies immediately.",
           "type": "select",
           "default": "system",
           "options": [
@@ -1367,7 +1371,7 @@
           "description": "System prompt sent with every model chat request. Empty = none.",
           "type": "textarea",
           "default": "",
-          "placeholder": "You are a helpful assistant…"
+          "placeholder": "You are a helpful assistant\u2026"
         },
         {
           "key": "chat.composerLayout",
@@ -1376,8 +1380,14 @@
           "type": "select",
           "default": "stacked",
           "options": [
-            { "label": "Stacked", "value": "stacked" },
-            { "label": "Inline pill", "value": "inline" }
+            {
+              "label": "Stacked",
+              "value": "stacked"
+            },
+            {
+              "label": "Inline pill",
+              "value": "inline"
+            }
           ]
         },
         {
