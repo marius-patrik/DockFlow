@@ -1870,6 +1870,11 @@ export const githubProcedures = {
     .input(ownerRepoInput.extend({ number: z.number().int().positive() }))
     .query(async ({ ctx, input }) => {
       const octokit = await githubClient(ctx.headers, ctx.session.user.id);
+      type ReactionGroupNode = {
+        content: string;
+        viewerHasReacted: boolean;
+        reactors: { totalCount: number };
+      };
       type CommentNode = {
         id: string;
         body: string;
@@ -1877,6 +1882,10 @@ export const githubProcedures = {
         createdAt: string;
         isAnswer: boolean;
         upvoteCount: number;
+        viewerHasUpvoted: boolean;
+        viewerCanUpdate: boolean;
+        viewerCanDelete: boolean;
+        reactionGroups: ReactionGroupNode[] | null;
         replies: {
           nodes: Array<{
             id: string;
@@ -1884,6 +1893,11 @@ export const githubProcedures = {
             author: GraphqlAuthor;
             createdAt: string;
             isAnswer: boolean;
+            upvoteCount: number;
+            viewerHasUpvoted: boolean;
+            viewerCanUpdate: boolean;
+            viewerCanDelete: boolean;
+            reactionGroups: ReactionGroupNode[] | null;
           } | null>;
         };
       };
@@ -1906,11 +1920,7 @@ export const githubProcedures = {
             viewerCanLabel: boolean;
             url: string;
             labels: { nodes: Array<{ id: string; name: string; color: string } | null> } | null;
-            reactionGroups: Array<{
-              content: string;
-              viewerHasReacted: boolean;
-              reactors: { totalCount: number };
-            }> | null;
+            reactionGroups: ReactionGroupNode[] | null;
             poll: {
               question: string;
               totalVoteCount: number;
@@ -1946,11 +1956,15 @@ export const githubProcedures = {
                 }
                 comments(first: 100) {
                   nodes {
-                    id body createdAt isAnswer upvoteCount
+                    id body createdAt isAnswer upvoteCount viewerHasUpvoted
+                    viewerCanUpdate viewerCanDelete
+                    reactionGroups { content viewerHasReacted reactors { totalCount } }
                     author { login avatarUrl }
                     replies(first: 50) {
                       nodes {
-                        id body createdAt isAnswer
+                        id body createdAt isAnswer upvoteCount viewerHasUpvoted
+                        viewerCanUpdate viewerCanDelete
+                        reactionGroups { content viewerHasReacted reactors { totalCount } }
                         author { login avatarUrl }
                       }
                     }
@@ -1966,6 +1980,12 @@ export const githubProcedures = {
       if (!discussion) {
         throw new TRPCError({ code: 'NOT_FOUND', message: 'Discussion not found' });
       }
+      const mapReactions = (groups: ReactionGroupNode[] | null) =>
+        (groups ?? []).map((group) => ({
+          content: group.content,
+          count: group.reactors.totalCount,
+          viewerHasReacted: group.viewerHasReacted,
+        }));
       return {
         id: discussion.id,
         number: discussion.number,
@@ -1983,11 +2003,7 @@ export const githubProcedures = {
         viewerCanLabel: discussion.viewerCanLabel,
         url: discussion.url,
         labels: compact(discussion.labels?.nodes ?? []),
-        reactions: (discussion.reactionGroups ?? []).map((group) => ({
-          content: group.content,
-          count: group.reactors.totalCount,
-          viewerHasReacted: group.viewerHasReacted,
-        })),
+        reactions: mapReactions(discussion.reactionGroups),
         poll: discussion.poll
           ? {
               question: discussion.poll.question,
@@ -2003,12 +2019,21 @@ export const githubProcedures = {
           createdAt: comment.createdAt,
           isAnswer: comment.isAnswer,
           upvotes: comment.upvoteCount,
+          viewerHasUpvoted: comment.viewerHasUpvoted,
+          viewerCanUpdate: comment.viewerCanUpdate,
+          viewerCanDelete: comment.viewerCanDelete,
+          reactions: mapReactions(comment.reactionGroups),
           replies: compact(comment.replies.nodes).map((reply) => ({
             id: reply.id,
             body: reply.body,
             author: mapGraphqlAuthor(reply.author),
             createdAt: reply.createdAt,
             isAnswer: reply.isAnswer,
+            upvotes: reply.upvoteCount,
+            viewerHasUpvoted: reply.viewerHasUpvoted,
+            viewerCanUpdate: reply.viewerCanUpdate,
+            viewerCanDelete: reply.viewerCanDelete,
+            reactions: mapReactions(reply.reactionGroups),
           })),
         })),
       };

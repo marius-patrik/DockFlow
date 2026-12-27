@@ -5,8 +5,10 @@ import { protectedProcedure } from './procedure';
 
 /**
  * Discussion depth (slice 42): labels, reactions, upvotes, poll votes,
- * close/reopen/delete. GraphQL only — discussions have no REST surface.
- * Poll creation has no GraphQL mutation, so polls are vote/display only.
+ * close/reopen/delete. Slice 45: comment/reply reactions + upvotes reuse
+ * the subject-generic procedures; comment edit/delete added. GraphQL
+ * only — discussions have no REST surface. Poll creation has no GraphQL
+ * mutation, so polls are vote/display only.
  */
 const nodeId = z
   .string()
@@ -117,16 +119,46 @@ export const githubDiscussionsProcedures = {
         input.add
           ? octokit.graphql(
               `mutation ($input: AddUpvoteInput!) {
-                addUpvote(input: $input) { subject { ... on Discussion { id upvoteCount } } }
+                addUpvote(input: $input) { subject { ... on Discussion { id upvoteCount } ... on DiscussionComment { id upvoteCount } } }
               }`,
               { input: { subjectId: input.subjectId } },
             )
           : octokit.graphql(
               `mutation ($input: RemoveUpvoteInput!) {
-                removeUpvote(input: $input) { subject { ... on Discussion { id upvoteCount } } }
+                removeUpvote(input: $input) { subject { ... on Discussion { id upvoteCount } ... on DiscussionComment { id upvoteCount } } }
               }`,
               { input: { subjectId: input.subjectId } },
             ),
+      );
+      return { ok: true };
+    }),
+
+  githubUpdateDiscussionComment: protectedProcedure
+    .input(z.object({ commentId: nodeId, body: z.string().trim().min(1).max(65_536) }))
+    .mutation(async ({ ctx, input }) => {
+      const octokit = await githubClient(ctx.headers, ctx.session.user.id);
+      await runGithub(() =>
+        octokit.graphql(
+          `mutation ($input: UpdateDiscussionCommentInput!) {
+            updateDiscussionComment(input: $input) { comment { id } }
+          }`,
+          { input: { commentId: input.commentId, body: input.body } },
+        ),
+      );
+      return { ok: true };
+    }),
+
+  githubDeleteDiscussionComment: protectedProcedure
+    .input(z.object({ commentId: nodeId }))
+    .mutation(async ({ ctx, input }) => {
+      const octokit = await githubClient(ctx.headers, ctx.session.user.id);
+      await runGithub(() =>
+        octokit.graphql(
+          `mutation ($input: DeleteDiscussionCommentInput!) {
+            deleteDiscussionComment(input: $input) { comment { id } }
+          }`,
+          { input: { id: input.commentId } },
+        ),
       );
       return { ok: true };
     }),
