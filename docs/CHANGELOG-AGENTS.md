@@ -715,3 +715,5 @@ Older entries: `docs/maintenance-log-archive.md`.
   retired, `lsp.enabled`), agents via `lsp.*` tRPC auto-MCP.
   Verified `scripts/lsp-smoke.ts`. Monaco lowercases didOpen URIs:
   registry identity case-insensitive, canonical URI stored.
+
+- 2026-12-27 UX contrast audit: `scripts/contrast-audit.ts` in verify (WCAG AA over theme vars, all profiles light+dark, shrink-only baseline, 35 pinned exact-match failures). Fixed dark window-control glyph (near-black on dark), dark destructive, light focus ring.

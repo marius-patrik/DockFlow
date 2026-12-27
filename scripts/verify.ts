@@ -166,6 +166,7 @@ await run('unit tests (bun test)', ['bun', 'test', 'tests/unit'], { timeoutMs: 3
 // --- Quality ratchets + docs drift (docs/plans/autonomy.md) --------------
 await run('quality ratchets', ['bun', 'scripts/ratchets.ts']);
 await run('theme registry/CSS drift', ['bun', 'scripts/theme-drift.ts']);
+await run('WCAG contrast audit', ['bun', 'scripts/contrast-audit.ts']);
 await run('docs drift', ['bun', 'scripts/docs-drift.ts']);
 
 // --- Dead code (knip vs knip-baseline.json) -------------------------------

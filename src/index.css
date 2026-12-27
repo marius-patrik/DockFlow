@@ -419,7 +419,7 @@ svg.lucide.size-12, [data-icon].size-12 { width: calc(var(--icon-size) * 3); hei
   --muted-foreground: oklch(0.708 0 0);
   --accent: oklch(0.269 0 0);
   --accent-foreground: oklch(0.985 0 0);
-  --destructive: oklch(0.704 0.191 22.216);
+  --destructive: oklch(0.6 0.21 25);
   --border: oklch(1 0 0 / 10%);
   --input: oklch(1 0 0 / 15%);
   --ring: oklch(0.556 0 0);
@@ -584,7 +584,7 @@ svg.lucide.size-12, [data-icon].size-12 { width: calc(var(--icon-size) * 3); hei
   --window-control-close: var(--destructive);
   --window-control-minimize: var(--warning);
   --window-control-maximize: var(--success);
-  --window-control-foreground: oklch(0.2 0 0 / 65%);
+  --window-control-foreground: var(--foreground);
   --window-control-disabled: var(--muted);
   --window-control-hover-background: var(--shell-accent);
   --window-control-size: 12px;
@@ -1050,7 +1050,7 @@ html[data-tab-style] .tab-plus-after-tabs {
   --diff-text-color: var(--foreground);
 
   --primary: oklch(0.205 0 0);
-  --ring: oklch(0.708 0 0);
+  --ring: oklch(0.6 0 0);
   --chart-1: oklch(0.646 0.222 41.116);
   --chart-2: oklch(0.6 0.118 184.704);
   --chart-3: oklch(0.398 0.07 227.392);
