@@ -21,7 +21,11 @@ import { useTRPC } from '@/lib/trpc';
 import { SocialPreviewSection } from './explore';
 import { relativeTime, saveBase64Download, splitRepo, UserChip } from './shared';
 
-async function copyText(text: string, label: string, t: (key: string, opts?: Record<string, string>) => string) {
+async function copyText(
+  text: string,
+  label: string,
+  t: (key: string, opts?: Record<string, string>) => string,
+) {
   try {
     await navigator.clipboard.writeText(text);
     toast.add({ title: t('repository.homePage.copied', { label }) });
