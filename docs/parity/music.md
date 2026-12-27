@@ -107,29 +107,29 @@
 
 ## Formats & codecs
 
-- [ ] MP3 playback
-- [ ] AAC/M4A playback
-- [ ] ALAC playback
-- [ ] FLAC playback (incl. 24-bit/192 kHz)
-- [ ] WAV/AIFF playback
-- [ ] Ogg Vorbis playback
-- [ ] Opus playback
-- [ ] WebM audio playback
-- [ ] WMA playback via server transcode
-- [ ] APE/Monkey's Audio via server transcode
-- [ ] Musepack/WavPack/TAK/TTA via server transcode
-- [ ] DSF/DFF (DSD) via server transcode to PCM
-- [ ] MIDI file playback (server synth to audio)
-- [ ] Tracker modules (MOD/XM/IT/S3M) via server render
-- [ ] CUE sheet albums (single file + cue -> virtual tracks)
-- [ ] Embedded chapters in audio files (seekable chapter list)
-- [ ] Multichannel audio (5.1/7.1) downmix and passthrough where supported
-- [ ] Hi-res lossless badge (bit depth/sample rate display)
-- [ ] Lossless vs lossy quality indicator per track
-- [ ] Codec/container/bitrate/sample-rate info panel per track
-- [ ] Server transcode profiles (original, 320/256/192/128/96 kbps, Opus/AAC/MP3)
-- [ ] Adaptive quality by network (auto downgrade on slow link)
-- [ ] Download in chosen format/quality (transcoded copy)
+- [x] MP3 playback — browser-native route in the format catalogue (slice 28)
+- [x] AAC/M4A playback — browser-native; codec disambiguates ALAC in .m4a (slice 28)
+- [x] ALAC playback — server transcode route, stream endpoint auto-transcodes non-native formats to Opus 256 (slice 28)
+- [x] FLAC playback (incl. 24-bit/192 kHz) — browser-native, hi-res badge from ffprobe bit depth/sample rate (slice 28)
+- [x] WAV/AIFF playback — WAV native, AIFF server transcode (slice 28)
+- [x] Ogg Vorbis playback — browser-native route (slice 28)
+- [x] Opus playback — browser-native route (slice 28)
+- [x] WebM audio playback — browser-native route (slice 28)
+- [x] WMA playback via server transcode — auto-transcode on stream, host scan imports .wma (slice 28)
+- [x] APE/Monkey's Audio via server transcode — auto-transcode on stream, scan/upload accept .ape (slice 28)
+- [ ] Musepack/WavPack/TAK/TTA via server transcode — Musepack/WavPack/TTA transcode routes live (slice 28); TAK decode depends on the ffmpeg build and is stated as status, never faked
+- [x] DSF/DFF (DSD) via server transcode to PCM — transcode route, scan/upload accept .dsf/.dff (slice 28)
+- [ ] MIDI file playback (server synth to audio) — catalogue `render` route stated plainly (slice 28); synth is a dependency decision
+- [ ] Tracker modules (MOD/XM/IT/S3M) via server render — catalogue `render` route stated plainly (slice 28); renderer is a dependency decision
+- [ ] CUE sheet albums (single file + cue -> virtual tracks) — `music.parseCueSheet` virtual-track plan with pregap boundaries (slice 28); import wiring remains
+- [ ] Embedded chapters in audio files (seekable chapter list) — ffprobe chapters listed in Music → Formats (slice 28); click-to-seek remains
+- [ ] Multichannel audio (5.1/7.1) downmix and passthrough where supported — layout naming + downmix decision explicit in format info (slice 28); device passthrough remains
+- [x] Hi-res lossless badge (bit depth/sample rate display) — `qualityBadge` in Music → Formats (slice 28)
+- [x] Lossless vs lossy quality indicator per track — badge kind + label per track (slice 28)
+- [x] Codec/container/bitrate/sample-rate info panel per track — `music.trackFormatInfo` ffprobe read + Formats section (slice 28)
+- [x] Server transcode profiles (original, 320/256/192/128/96 kbps, Opus/AAC/MP3) — 16 profiles, cached renders (slice 28)
+- [x] Adaptive quality by network (auto downgrade on slow link) — `adaptiveProfile` decision + metered stream quality (slices 20/28)
+- [x] Download in chosen format/quality (transcoded copy) — stream `?profile=&download=1` per-profile links with size estimates (slice 28)
 
 ## Metadata & artwork
 

@@ -9,6 +9,12 @@ export const WHATS_NEW: WhatsNewEntry[] = [
   {
     date: '2026-12-27',
     title:
+      'Music formats: WMA/APE/DSD/ALAC and friends play via server transcode, hi-res badges, codec info and chapters, downloads in Opus/AAC/MP3 at your quality',
+    surface: 'Music → Formats',
+  },
+  {
+    date: '2026-12-27',
+    title:
       'Live Shape canvas widgets: drag corner radius, pie angles, polygon sides, star inner radius and line endpoints on the canvas; preview-bounds preference',
     surface: 'Vector',
   },
