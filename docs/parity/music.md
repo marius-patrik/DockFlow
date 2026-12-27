@@ -1,0 +1,549 @@
+# Music — Spotify + Apple Music Parity (and more) Checklist
+
+> **Parity = every box checked + verified.** A box is checked only when the
+> feature works end-to-end and has been verified against Spotify / Apple
+> Music behaviour (adapted to personal files + legal free sources), not
+> merely when UI exists. Implementation works through this list
+> **top-down**; update boxes as each item lands.
+>
+> Scope rule (Patrik, 2026-12-27): OSS/free based, personal-files library.
+> No commercial catalogue, no DRM circumvention. Remote sources are
+> legal free/CC catalogues, internet radio, podcasts, and the user's own
+> servers (Subsonic/Navidrome, Jellyfin, WebDAV, S3).
+
+## Architecture (Patrik rule)
+
+- **All processing is server-side; the client is frontend only** (playback rendering and visualizers are the client exception, like terminal rendering).
+- Library scanning, tag parsing/writing, artwork extraction/thumbnails, fingerprinting, loudness/BPM/key analysis, transcoding, stem separation, lyrics fetching, and recommendation computation run on the server.
+- The client renders lists/player/visualizers, captures commands, and plays the audio stream the server serves (range-requested original or transcoded).
+- Latency strategy: shell-level playback engine survives panel close; next-track preload for gapless/crossfade; optimistic queue/playlist edits reconciled with server revision; artwork/list virtualisation; search served from server index with client cache.
+- Offline downloads are a client cache of server-served files; the server library remains authoritative.
+
+---
+
+## Library — sources & ingestion
+
+- [ ] Add local folder as library source (recursive)
+- [ ] Add single files / drag-and-drop files into library
+- [ ] Add multiple library roots with per-root enable/disable
+- [ ] Watch folders for changes (add/remove/rename) with debounce
+- [ ] Manual rescan (full and incremental, changed-files-only)
+- [ ] Scan progress with counts, ETA, cancel, and error list
+- [ ] Import from Explorer panel (send-to Music)
+- [ ] Import from browser downloads / clipboard audio files
+- [ ] Upload audio files from client device to server library
+- [ ] Import M3U/M3U8/PLS/XSPF playlists with relative-path resolution
+- [ ] Import iTunes/Music library XML
+- [ ] Import Spotify/Apple Music playlist exports (CSV/JSON/text tracklists, matched to local files)
+- [ ] Import from Subsonic/Navidrome server (library mirror)
+- [ ] Import from Jellyfin server (library mirror)
+- [ ] Import from WebDAV share
+- [ ] Import from S3-compatible bucket
+- [ ] Import from SMB/NFS mounted path (server-side path)
+- [ ] Per-source storage quota and usage display
+- [ ] Missing-file detection with relink suggestions (moved/renamed)
+- [ ] Duplicate detection (same recording, multiple files) with keep-best flow
+- [ ] Corrupt/unreadable file quarantine list with reasons
+- [ ] Library statistics (tracks, albums, artists, hours, size, formats)
+- [ ] Export library catalogue (CSV/JSON)
+- [ ] Backup/restore library database + playlists
+- [ ] Multi-account libraries (per-account isolation, host-access gated roots)
+- [ ] Shared library (owner shares read/play access to another account)
+
+## Formats & codecs
+
+- [ ] MP3 playback
+- [ ] AAC/M4A playback
+- [ ] ALAC playback
+- [ ] FLAC playback (incl. 24-bit/192 kHz)
+- [ ] WAV/AIFF playback
+- [ ] Ogg Vorbis playback
+- [ ] Opus playback
+- [ ] WebM audio playback
+- [ ] WMA playback via server transcode
+- [ ] APE/Monkey's Audio via server transcode
+- [ ] Musepack/WavPack/TAK/TTA via server transcode
+- [ ] DSF/DFF (DSD) via server transcode to PCM
+- [ ] MIDI file playback (server synth to audio)
+- [ ] Tracker modules (MOD/XM/IT/S3M) via server render
+- [ ] CUE sheet albums (single file + cue -> virtual tracks)
+- [ ] Embedded chapters in audio files (seekable chapter list)
+- [ ] Multichannel audio (5.1/7.1) downmix and passthrough where supported
+- [ ] Hi-res lossless badge (bit depth/sample rate display)
+- [ ] Lossless vs lossy quality indicator per track
+- [ ] Codec/container/bitrate/sample-rate info panel per track
+- [ ] Server transcode profiles (original, 320/256/192/128/96 kbps, Opus/AAC/MP3)
+- [ ] Adaptive quality by network (auto downgrade on slow link)
+- [ ] Download in chosen format/quality (transcoded copy)
+
+## Metadata & artwork
+
+- [ ] Read ID3v2.3/v2.4 tags
+- [ ] Read Vorbis comments (FLAC/Ogg/Opus)
+- [ ] Read MP4/M4A atoms
+- [ ] Read APE tags
+- [ ] Title/artist/album/album-artist/composer/genre/year/track/disc fields
+- [ ] Multiple artists (feat./&/comma splitting rules, configurable)
+- [ ] Embedded artwork extraction (front cover + booklet images)
+- [ ] Folder artwork (cover.jpg/folder.png) fallback
+- [ ] Artist images from library folders
+- [ ] Lyrics embedded in tags (plain + synced LRC)
+- [ ] ReplayGain tags read (track + album gain/peak)
+- [ ] BPM, musical key, rating, play count from tags where present
+- [ ] ISRC, barcode, catalogue number, label, copyright fields
+- [ ] MusicBrainz IDs in tags honoured
+- [ ] Tag editor (single track, all fields)
+- [ ] Batch tag editor (multi-select, common fields, per-field clear)
+- [ ] Tag write-back to files (server-side, format-correct, atomic)
+- [ ] Artwork replace/remove/embed from file or URL
+- [ ] Filename-to-tag and tag-to-filename patterns
+- [ ] Auto-tag from MusicBrainz (release lookup by fingerprint/metadata)
+- [ ] Acoustic fingerprint identification (Chromaprint/AcoustID)
+- [ ] Cover art fetch from MusicBrainz Cover Art Archive
+- [ ] Lyrics fetch from LRCLIB (synced where available)
+- [ ] Artist bio/image fetch from MusicBrainz/Wikipedia (cached, attributed)
+- [ ] Genre normalisation / genre tree editing
+- [ ] Album grouping rules (album artist, compilation flag, disc handling)
+- [ ] Various-artists/compilation handling
+- [ ] Classical metadata (work, movement, conductor, orchestra, soloist)
+- [ ] Sort-name fields (artist/album sort order)
+- [ ] Metadata conflict view (tag vs database override, non-destructive overrides)
+- [ ] Undo for batch metadata edits
+
+## Playback engine
+
+- [ ] Play/pause/stop
+- [ ] Next/previous track
+- [ ] Seek bar with buffered ranges and time remaining
+- [ ] Seek by +/-10s/30s buttons and keyboard
+- [ ] Playback speed 0.5x-3x with pitch correction
+- [ ] Pitch shift independent of speed (DJ/karaoke)
+- [ ] Gapless playback (album-accurate, no silence inserted)
+- [ ] Crossfade (0-12s, configurable curve)
+- [ ] Automix-style transition (beat/energy-aware crossfade)
+- [ ] Volume control with mute and per-output memory
+- [ ] ReplayGain / loudness normalisation (track/album/off, pre-amp)
+- [ ] Equaliser (10-band graphic, presets, custom, per-output)
+- [ ] Parametric EQ (advanced mode)
+- [ ] Bass/treble tone controls
+- [ ] Balance and mono mixdown
+- [ ] Spatial audio / headphone virtualisation (HRTF) toggle
+- [ ] Dolby Atmos / spatial mixes where source provides them
+- [ ] Dynamic range compression (night mode)
+- [ ] Silence trimming (skip leading/trailing silence)
+- [ ] Intro skip / preview mode (play first N seconds of each track)
+- [ ] A-B loop repeat section
+- [ ] Repeat off/all/one
+- [ ] Shuffle (true random)
+- [ ] Smart shuffle (avoids repeats, artist spacing)
+- [ ] Shuffle respects queue order preview
+- [ ] Resume position per track (podcasts/audiobooks/long mixes)
+- [ ] Resume playback across sessions/devices (continue where left off)
+- [ ] Sleep timer (minutes, end of track/album/playlist)
+- [ ] Wake/alarm playback (scheduled start playlist)
+- [ ] Playback error recovery (skip corrupt, retry stream, surface reason)
+- [ ] Buffering indicator and stall handling
+- [ ] Preload next track (gapless/crossfade readiness)
+- [ ] Bit-perfect/exclusive output where platform allows (Tauri)
+- [ ] Sample-rate switching to match source (Tauri)
+
+## Queue
+
+- [ ] Play next (insert after current)
+- [ ] Add to queue (append)
+- [ ] Queue view (up next list with artwork/durations)
+- [ ] Reorder queue by drag
+- [ ] Remove from queue
+- [ ] Clear queue
+- [ ] Queue history (previously played, replay from history)
+- [ ] Queue persistence across reload/restart
+- [ ] Queue from album/playlist/artist/radio with context label
+- [ ] Context-aware next (continues album/playlist after queued items)
+- [ ] Save queue as playlist
+- [ ] Queue total duration and end time
+- [ ] Jump to queue item
+- [ ] Shuffle queue in place
+- [ ] Deduplicate queue action
+- [ ] Queue survives panel close (playback is shell-level, not panel-bound)
+
+## Now playing & player surfaces
+
+- [ ] Full now-playing view (artwork, title, artist, album)
+- [ ] Mini player bar (shell-level, always available when playing)
+- [ ] Mini player window / picture-in-picture artwork player
+- [ ] Lock-screen / OS media controls (Media Session API)
+- [ ] Media keys (play/pause/next/prev/seek) global
+- [ ] Tray/menu-bar controls (Tauri)
+- [ ] Notification on track change (optional, artwork + actions)
+- [ ] Animated artwork / canvas loops where provided
+- [ ] Artwork colour extraction driving now-playing theme
+- [ ] Blurred artwork backdrop
+- [ ] Credits view (performers, producers, writers from metadata)
+- [ ] About the song / artist story panel
+- [ ] Lyrics button, queue button, devices button, share button in player
+- [ ] Like/favourite button in player
+- [ ] Add to playlist from player
+- [ ] Go to artist/album from player
+- [ ] Sleep timer, speed, EQ shortcuts in player
+- [ ] Fullscreen now playing
+- [ ] Screensaver/kiosk mode (artwork + lyrics, idle)
+
+## Lyrics
+
+- [ ] Synced lyrics with line highlighting and auto-scroll
+- [ ] Word-by-word (karaoke) synced lyrics where available
+- [ ] Plain lyrics display
+- [ ] Lyrics from embedded tags
+- [ ] Lyrics from sidecar .lrc files
+- [ ] Lyrics fetch (LRCLIB) with manual search override
+- [ ] Lyrics offset adjustment (+/- ms, remembered per track)
+- [ ] Click lyric line to seek
+- [ ] Lyrics translation display (side-by-side where available)
+- [ ] Romanisation/transliteration toggle
+- [ ] Lyrics in mini player / PiP
+- [ ] Karaoke mode (large type, countdown, vocal reduction)
+- [ ] Vocal reduction / instrumental via stem separation (server)
+- [ ] Lyrics editing and save to tags/sidecar
+- [ ] Share lyric snippet (image/text card)
+- [ ] Lyrics availability indicator in track lists
+
+## Visualizers
+
+- [ ] Spectrum bars visualizer
+- [ ] Waveform visualizer (live + track overview waveform)
+- [ ] Oscilloscope visualizer
+- [ ] Particle/aurora WebGPU visualizer
+- [ ] MilkDrop-style preset visualizer (projectM-compatible presets)
+- [ ] Album-art reactive visualizer (colour/motion from artwork)
+- [ ] Beat-reactive lighting effects in now playing
+- [ ] Visualizer fullscreen with auto-hide controls
+- [ ] Visualizer presets gallery + custom preset import
+- [ ] Visualizer quality/perf settings (resolution, fps cap, reduced motion)
+- [ ] Visualizer in mini player thumbnail
+- [ ] Export visualizer clip (server render, shareable video)
+- [ ] Ambient mode (slow colour wash from artwork, low power)
+
+## Library browsing
+
+- [ ] Songs view (all tracks, sortable columns)
+- [ ] Albums grid/list with artwork
+- [ ] Artists list with images
+- [ ] Album artists vs track artists toggle
+- [ ] Genres view
+- [ ] Composers view
+- [ ] Years/decades view
+- [ ] Folders view (filesystem tree playback)
+- [ ] Playlists section in sidebar
+- [ ] Recently added
+- [ ] Recently played
+- [ ] Most played / top tracks (period selectable)
+- [ ] Favourites/liked songs
+- [ ] Downloaded/offline section
+- [ ] Local files section distinct from remote sources
+- [ ] Sort by title/artist/album/year/duration/date added/play count/rating
+- [ ] Group by album/artist/genre/year
+- [ ] Column chooser (bitrate, format, plays, rating, BPM, key, size, path)
+- [ ] Filter chips (lossless, favourites, downloaded, explicit, decade)
+- [ ] Infinite scroll / virtualised lists for 100k+ tracks
+- [ ] Alphabet jump scrubber
+- [ ] Grid density and artwork size settings
+- [ ] Album page (tracklist, disc grouping, total time, credits, more by artist)
+- [ ] Artist page (top tracks, albums, singles/EPs, appears-on, bio, similar artists)
+- [ ] Genre page (albums, artists, playlists, radio)
+- [ ] Composer page (works, recordings)
+- [ ] Playlist page (cover collage, description, stats, collaborators)
+- [ ] Search within library page
+- [ ] Empty-library onboarding (add folder, import, sample tracks)
+
+## Playlists
+
+- [ ] Create/rename/delete playlist
+- [ ] Playlist description and custom cover image
+- [ ] Add tracks/albums/artists to playlist (menus, drag)
+- [ ] Remove/reorder tracks (drag, multi-select)
+- [ ] Playlist folders (nested organisation)
+- [ ] Duplicate playlist
+- [ ] Merge playlists
+- [ ] Playlist deduplication tool
+- [ ] Sort playlist by field (permanent reorder with undo)
+- [ ] Filter within playlist
+- [ ] Playlist total duration, track count, size
+- [ ] Export playlist (M3U8, XSPF, CSV, JSON)
+- [ ] Import playlist from file/URL/text tracklist with matching report
+- [ ] Collaborative playlists (other accounts add/remove, activity log)
+- [ ] Public/private playlist visibility
+- [ ] Playlist sharing link (read-only web view where exposed)
+- [ ] Pin playlist to sidebar/home
+- [ ] Playlist artwork auto-collage
+- [ ] Enhance playlist (suggested additions from library, accept/reject)
+- [ ] Playlist radio (endless similar tracks from playlist seed)
+- [ ] Recover deleted playlist (trash, 30 days)
+- [ ] Playlist version history
+
+## Smart playlists & rules
+
+- [ ] Rule builder (field/operator/value, AND/OR groups)
+- [ ] Rules: artist, album, genre, year, rating, plays, last played, date added, duration, BPM, key, format, lossless, favourite, source
+- [ ] Limit rules (N tracks, by most/least recent, random)
+- [ ] Live updating smart playlists
+- [ ] Smart playlist templates (never played, forgotten favourites, new this month, top rated)
+- [ ] Dynamic mixes (daily/weekly generated from listening)
+- [ ] On-repeat / repeat-rewind mixes
+- [ ] Discover weekly equivalent (from library + free sources)
+- [ ] Release radar equivalent (new from followed artists in free sources)
+- [ ] Blend equivalent (two accounts' tastes merged playlist)
+- [ ] Time-capsule / decade mixes
+- [ ] Mood/activity mixes (focus, workout, chill) from audio features
+- [ ] Smart shuffle seed mixes
+- [ ] Rule preview count before save
+- [ ] Export smart playlist as static snapshot
+
+## Search & discovery
+
+- [ ] Global search (tracks, albums, artists, playlists, lyrics)
+- [ ] Instant search with typo tolerance and ranking
+- [ ] Search filters (type, genre, year, lossless, source)
+- [ ] Search history and recent searches
+- [ ] Voice search where platform supports
+- [ ] Browse home (quick picks, jump back in, made for you, new releases from sources)
+- [ ] Charts from free sources (e.g. ListenBrainz/Last.fm charts, Jamendo)
+- [ ] New releases from followed artists (MusicBrainz/free sources)
+- [ ] Similar artists graph exploration
+- [ ] Audio-feature discovery (tempo/energy/key similarity from local analysis)
+- [ ] Sample/cover/original relationship browsing (MusicBrainz relationships)
+- [ ] Concerts/events for followed artists (free listings where available, links out)
+- [ ] Podcast discovery (free RSS directories)
+- [ ] Radio station discovery (Radio Browser directory)
+- [ ] Editorial-style curated collections from free sources (Jamendo/Internet Archive)
+- [ ] Search across connected remote servers
+- [ ] Search by lyric line
+- [ ] Search by humming/audio fingerprint upload (identify track)
+
+## Artist/album enrichment
+
+- [ ] Artist bio, images, discography completeness vs MusicBrainz
+- [ ] Missing-album detection (in discography, not in library)
+- [ ] Follow artist (new-release alerts from free sources)
+- [ ] Artist top tracks from own play counts
+- [ ] Related/similar artists (ListenBrainz/MusicBrainz)
+- [ ] Album credits and liner notes (booklet images)
+- [ ] Release variants grouping (deluxe/remaster/regional)
+- [ ] Explicit/clean version badges
+- [ ] Album review/ratings from free sources where licensed
+- [ ] Track popularity from own stats + scrobble services
+
+## Podcasts & audiobooks
+
+- [ ] Subscribe by RSS feed URL
+- [ ] Podcast directory search (Podcast Index / Apple catalogue metadata)
+- [ ] Episode list with descriptions, chapters, transcripts where provided
+- [ ] Auto-download new episodes, retention rules
+- [ ] Playback speed, silence trimming, voice boost for speech
+- [ ] Resume per episode, played/unplayed state
+- [ ] Sleep timer and queue for episodes
+- [ ] Audiobook library (M4B chapters, bookmarks, speed)
+- [ ] Bookmark with note at timestamp
+- [ ] Transcript search and click-to-seek
+- [ ] OPML import/export subscriptions
+
+## Radio & live streams
+
+- [ ] Internet radio playback (Icecast/Shoutcast/HLS streams)
+- [ ] Radio Browser directory search/browse by country/genre/language
+- [ ] Custom station URL add with metadata (ICY titles)
+- [ ] Station favourites and recently played
+- [ ] Record radio stream to file (server, scheduled)
+- [ ] Song radio (endless from seed track, library + free sources)
+- [ ] Artist radio
+- [ ] Genre/mood radio
+- [ ] Live concert streams from free sources (Internet Archive live music)
+- [ ] Stream health/buffering and bitrate display
+- [ ] Now-playing metadata from stream with artwork lookup
+
+## Free & legal remote sources
+
+- [ ] Jamendo catalogue browse/search/stream (CC-licensed)
+- [ ] Internet Archive audio collections browse/stream
+- [ ] Free Music Archive where available
+- [ ] Bandcamp artist pages link-out / owned purchases import guidance
+- [ ] SoundCloud public streams where terms allow (link-out fallback)
+- [ ] YouTube link-out for music videos (no scraping)
+- [ ] Magnatune/CC catalogue sources pluggable via source plugins
+- [ ] Source plugin API (new legal free sources without core changes)
+- [ ] Per-source enable/disable and attribution display
+- [ ] Licence display per remote track (CC terms)
+- [ ] Download remote track where licence permits
+- [ ] Unified search across local + remote with source badges
+- [ ] Remote track add to playlist (stream reference)
+- [ ] Offline cache of remote streams where licence permits
+
+## Recommendations & stats
+
+- [ ] Listening history (full, searchable, exportable)
+- [ ] Play counts, skip counts, completion rate per track
+- [ ] Last.fm scrobbling
+- [ ] ListenBrainz submission
+- [ ] Stats dashboard (top artists/albums/tracks/genres, by period)
+- [ ] Listening clock / heatmap (hour, weekday)
+- [ ] Year-in-review (Wrapped equivalent, shareable cards)
+- [ ] Streaks and milestones
+- [ ] Taste profile (genre/artist affinity, audio-feature averages)
+- [ ] Recommendation engine from local history + ListenBrainz similar users
+- [ ] Because-you-listened rows with explanations
+- [ ] Skip-feedback learning (dislike/hide artist/track)
+- [ ] Private listening mode (no history/scrobble)
+- [ ] Delete history range / reset stats
+
+## Social & sharing
+
+- [ ] Profile page (public playlists, top artists, recent plays opt-in)
+- [ ] Follow other accounts, activity feed (opt-in)
+- [ ] Share track/album/playlist link
+- [ ] Share with timestamp (start at mm:ss)
+- [ ] Share card image generation (artwork + title)
+- [ ] Collaborative queue / group session (Jam equivalent, host controls)
+- [ ] Listening party (synchronised playback across accounts)
+- [ ] Friend activity sidebar (opt-in, privacy controls)
+- [ ] Comments on shared playlists
+- [ ] Playlist likes/followers
+- [ ] Block/report for shared content
+- [ ] Privacy controls per surface (history, top artists, activity)
+
+## Devices & remote control
+
+- [ ] Device list (this browser, Tauri app, other signed-in clients)
+- [ ] Transfer playback between devices (handoff with position)
+- [ ] Remote control another device (play/pause/queue/volume)
+- [ ] Connect-style session (one queue, many controllers)
+- [ ] DLNA/UPnP renderer output (server pushes to LAN device)
+- [ ] Chromecast output where platform allows
+- [ ] AirPlay via OS output picker guidance (Tauri/macOS)
+- [ ] Bluetooth output indication and latency compensation
+- [ ] Multi-room sync playback (server-coordinated, drift correction)
+- [ ] Headphone detection pause/resume where platform allows
+- [ ] Car mode (large targets, voice-friendly, Android Auto/CarPlay via Tauri mobile later)
+
+## Offline & downloads
+
+- [ ] Download album/playlist/artist for offline (client cache)
+- [ ] Download quality selection
+- [ ] Storage management (usage, per-playlist, clear)
+- [ ] Auto-download favourites / smart playlists
+- [ ] Download only on unmetered connection setting
+- [ ] Offline mode indicator and library filter
+- [ ] Server-side transcode cache management
+- [ ] Portable export (copy files + playlists to folder/USB structure)
+- [ ] Sync library to phone via local network (server endpoint + QR)
+
+## Audio analysis (server)
+
+- [ ] Loudness analysis (LUFS, true peak) for normalisation
+- [ ] BPM detection
+- [ ] Musical key detection (Camelot notation)
+- [ ] Energy/danceability/valence estimation (open models)
+- [ ] Waveform peaks generation (overview + detailed)
+- [ ] Fingerprinting for dedupe/identify
+- [ ] Stem separation (vocals/drums/bass/other) for karaoke/remix
+- [ ] Transcription of lyrics from audio (Whisper-class, server)
+- [ ] Genre/mood auto-tagging suggestions
+- [ ] Silence/segment detection (intro/chorus markers)
+- [ ] Analysis queue with progress, pause, per-library opt-in
+- [ ] Analysis results stored and searchable/filterable
+
+## DJ & creation tools
+
+- [ ] DJ mode (two decks, crossfader, cue points)
+- [ ] Hot cues and loops per track (saved)
+- [ ] Beatgrid display and sync
+- [ ] Key-mix suggestions (harmonic mixing)
+- [ ] Setlist builder with energy curve
+- [ ] Record mix to file (server/client capture)
+- [ ] Sample/slice a track region to new file
+- [ ] Trim/convert tool (format, fade in/out, normalise) server-side
+- [ ] Ringtone maker (clip export)
+- [ ] Playlist-to-mixtape export (single file with chapters/cue)
+
+## Settings & customisation
+
+- [ ] Audio quality settings (stream/download, per network)
+- [ ] Normalisation, crossfade, gapless, automix toggles
+- [ ] EQ presets management
+- [ ] Library roots and scan schedule settings
+- [ ] Metadata sources and auto-tag behaviour settings
+- [ ] Lyrics source priority settings
+- [ ] Visualizer defaults
+- [ ] Home screen section customisation (show/hide/reorder)
+- [ ] Sidebar section customisation
+- [ ] Density, artwork size, column defaults
+- [ ] Explicit content filter
+- [ ] Autoplay similar after queue ends toggle
+- [ ] Notifications settings
+- [ ] Scrobble service connections
+- [ ] Storage/cache limits
+- [ ] Keyboard shortcut customisation (via shell registry)
+- [ ] Theme/profile integration (artwork accent on/off)
+- [ ] Language (EN/CS/SK) for all Music strings
+
+## Shell integration (Dockflow)
+
+- [ ] Panel id music with pinned app entry and icon
+- [ ] Global toolbar contributions (transport, shuffle/repeat, queue, lyrics)
+- [ ] Focused-target actions (track/album/artist/playlist context)
+- [ ] Context menus per target type (grouped, customisable)
+- [ ] Omnibar contributions (search library, play commands)
+- [ ] Command palette commands (play/pause/next, play album X)
+- [ ] Keybindings scoped + global media keys, rebindable
+- [ ] Status-bar now-playing shell element (optional)
+- [ ] Sidebar lower-section Music switcher entry
+- [ ] Explorer open-with for audio files/folders
+- [ ] Document/Chat context send (track/playlist as context item)
+- [ ] Send-to from other panels (audio file to Music library)
+- [ ] Profile/theme variables honoured (no hardcoded colours)
+- [ ] Settings schema section music.* in settings.json
+- [ ] Per-account persistence localStorage + Postgres
+- [ ] Host-access gating for filesystem roots and downloads
+
+## MCP & automation
+
+- [ ] music.* tRPC procedures auto-projected as MCP tools
+- [ ] Play/pause/queue/playlist/library search via MCP
+- [ ] Confirmation gates for destructive ops (delete playlist/files, tag write-back)
+- [ ] Resources: now playing, queue, library stats
+- [ ] Prompts: build playlist, rediscover library, focus mix
+- [ ] Agent can build smart playlist from natural language via rules API
+- [ ] Webhooks/automation hooks (track change, playlist updated) where shell supports
+
+## Accessibility & input
+
+- [ ] Full keyboard navigation of lists/player
+- [ ] Screen-reader labels and live region for track changes
+- [ ] Focus ring consistent with shell
+- [ ] Reduced motion honoured (visualizers, transitions)
+- [ ] High-contrast artwork-independent text
+- [ ] Large-target car/touch mode
+- [ ] Voice control commands where platform supports
+- [ ] Captions/transcripts for podcasts and music videos
+- [ ] Colour-blind safe visualizer palettes
+
+## Performance & scale
+
+- [ ] 100k-track library browsing without jank (virtualisation)
+- [ ] Search results under 100 ms perceived (server index + cache)
+- [ ] Scan 10k files with progress and resumability
+- [ ] Artwork thumbnail cache (multiple sizes, server-generated)
+- [ ] Initial panel chunk lazy, heavy visualizer code deferred
+- [ ] Playback starts under 300 ms from local server on LAN
+- [ ] No audio glitches during panel switches/tab churn
+- [ ] Memory-bounded artwork/queue caches
+
+## Privacy, safety & legal
+
+- [ ] No DRM circumvention; only personal files and legal free sources
+- [ ] Licence/attribution shown for remote CC content
+- [ ] Private session and history controls
+- [ ] Per-account isolation of library/history/playlists
+- [ ] Path traversal protection on library roots and downloads
+- [ ] Upload type/size validation and malware-safe handling (no exec)
+- [ ] Rate limits on remote source APIs with caching
+- [ ] Explicit-content labelling from metadata
+- [ ] Data export (history, playlists, favourites) and account deletion cascade

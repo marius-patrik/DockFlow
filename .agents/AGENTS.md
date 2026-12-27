@@ -840,3 +840,11 @@ medians (`scripts/latency-check.ts`, 4x regression gate).
 - 2026-12-27 Panel renames: Files -> Explorer, Git -> Source Control,
   GitHub -> Repository (display names only, EN/CS/SK; internal ids
   `files`/`git`/`github` unchanged; GitHub client stays separate).
+
+- 2026-12-27 Music app plan+prep only: `docs/parity/music.md` (443 boxes,
+  Spotify + Apple Music parity and more over personal files + legal
+  free/CC sources, no commercial catalogue/DRM) and
+  `docs/plans/music-app.md` (panel/shell contract, data model, server
+  processing split, playback engine, `music.*` MCP surface, dependency
+  options D1–D12 with recommendations, 7 slices). No implementation or
+  deps until Patrik picks D1–D12.

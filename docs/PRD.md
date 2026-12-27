@@ -280,6 +280,14 @@ tiers, viewport+modelling first slice). Dependency choices pending Patrik
 service, `.blend` bridge, sculpt structures — options with trade-offs in
 plan §7).
 
+### 5.16b Music (Spotify + Apple Music parity) — planned
+Not built. Plan + prep only (2026-12-27): 443-item checklist in
+`docs/parity/music.md`; plan + contract in `docs/plans/music-app.md`
+(personal-files library, OSS/free only, legal free/CC remote sources +
+own servers, server-side scan/tags/transcode/analysis, shell-level
+playback engine, `music.*` MCP tools). Dependency choices D1–D12
+pending Patrik; no implementation/deps until picks land.
+
 ### 5.17 Settings — done (see §4)
 Sections: general, appearance, editor, terminal, chat, browser, keychain,
 clipboard, document (+ theme/pinned/keybindings/JSON views).
