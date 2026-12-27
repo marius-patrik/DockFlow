@@ -41,6 +41,13 @@ import {
 } from '../lib/document/draw';
 import { recognizeMath, recognizeText } from '../lib/document/draw-recognition';
 import {
+  collectFields,
+  evaluateField,
+  fieldCatalogue,
+  parseFieldInstruction,
+  updateAllFields,
+} from '../lib/document/fields';
+import {
   FOOTER_GALLERY,
   HEADER_GALLERY,
   headerFooterTypst,
@@ -81,18 +88,6 @@ import {
 import { normalizePictureFormat, PICTURE_FORMATS } from '../lib/document/picture-format';
 import { analyzeProofing } from '../lib/document/proofing';
 import {
-  browseTargets,
-  immersiveTransform,
-  navigationSearch,
-  normalizeViewSettings,
-  outlineEntries,
-  pageEstimates,
-  statusStats,
-  viewCatalogue,
-  visibleOutline,
-  zoomFitPercent,
-} from '../lib/document/view';
-import {
   applyCommentOp,
   canEdit,
   combineRevisions,
@@ -125,6 +120,18 @@ import {
   smartArtToText,
 } from '../lib/document/smartart';
 import { normalizeCustomStyles } from '../lib/document/styles';
+import {
+  browseTargets,
+  immersiveTransform,
+  navigationSearch,
+  normalizeViewSettings,
+  outlineEntries,
+  pageEstimates,
+  statusStats,
+  viewCatalogue,
+  visibleOutline,
+  zoomFitPercent,
+} from '../lib/document/view';
 import { assertWriteBaseCurrent } from './assert-write-base-current';
 import { jsonValueWithinBytes } from './bounded-json';
 import { preparePicture } from './document-picture';
@@ -856,6 +863,34 @@ export const documentRouter = t.router({
         }),
         browseTargets: browseTargets(input.doc, input.browseKind ?? 'page'),
       })),
+  }),
+  /** Fields (docs/plans/document-fields.md); pure computation. */
+  fields: t.router({
+    catalogue: protectedProcedure.query(() => fieldCatalogue()),
+    parse: protectedProcedure
+      .input(z.object({ instruction: z.string().max(2000) }))
+      .query(({ input }) => parseFieldInstruction(input.instruction)),
+    evaluate: protectedProcedure
+      .input(
+        z.object({
+          instruction: z.string().max(2000),
+          context: z.record(z.string(), z.unknown()).optional(),
+        }),
+      )
+      .mutation(({ input }) => ({
+        result: evaluateField(input.instruction, (input.context ?? {}) as never),
+      })),
+    update: protectedProcedure
+      .input(
+        z.object({
+          doc: z.unknown(),
+          context: z.record(z.string(), z.unknown()).optional(),
+        }),
+      )
+      .mutation(({ input }) => {
+        const { doc, report } = updateAllFields(input.doc, (input.context ?? {}) as never);
+        return { doc, report, fields: collectFields(doc) };
+      }),
   }),
   /** Insert > Pages cover gallery (docs/plans/document-insert-pages.md). */
   insert: t.router({
