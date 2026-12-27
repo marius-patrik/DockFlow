@@ -1,6 +1,6 @@
 # Sheet slice 16 — Page Layout > Page Setup & Scale to Fit
 
-Status: planned 2026-12-28. Base: slice 15 tip (144 checked / 710
+Status: implemented 2026-12-28. Parity 144 → 161 checked / 693 open (17 boxes; background picture and Arrange objects stay open). Base: slice 15 tip (144 checked / 710
 open, Insert Links & Symbols, unmerged — this slice stacks on it).
 Parity: `docs/parity/sheet.md` Page Layout > Page Setup (15 open
 boxes) and Scale to Fit / Sheet Options (4 open boxes). No new

@@ -85,7 +85,7 @@ order.
       ICC, 363 image tools; compound boxes 0/640 by convention)
 - [ ] **23** VS Code next9 (next7+next8 built stacked: 272/379,
       colour keys + commands batch 2)
-- [ ] **24** Sheet 16 (slice 15 built stacked: 144/710, Insert Links & Symbols)
+- [ ] **24** Sheet 17 (slice 16 built stacked: 161/693, Page Setup & Scale to Fit)
 - [ ] **25** Slide 7 (4–6 built stacked: 52/544)
 
 ## 📦 Backlog
@@ -111,7 +111,7 @@ merge.
       worktrees at first run — apply after merge)
 - [ ] **30** Strict-plus: exact-optional mass → adopt flag; then
       `noUncheckedIndexedAccess` baseline 13,286
-- [ ] **31** Sheet 144/710 — largest
+- [ ] **31** Sheet 161/693 — largest
       backlog; Sort & Filter / Data Tools, Charts
 - [ ] **32** Slide 23/573 merged (52/544 on stack) — Paragraph and
       remaining sections

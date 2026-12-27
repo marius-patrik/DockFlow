@@ -5106,3 +5106,17 @@ Older entries: `docs/maintenance-log-archive.md`.
   round-trip via ExcelJS (tooltip read from sheet XML, which
   ExcelJS drops). Stacks on slice 14 (unmerged).
   10 parity boxes flipped (144 checked / 710 open).
+- 2026-12-28: Sheet slice 16 Page Layout > Page Setup & Scale to
+  Fit (docs/plans/sheet-page-setup.md): per-worksheet pageSetup model
+  (orientation, 14 paper sizes, margins presets/custom, fit/scale,
+  page order, first page number, multi-range print area, print
+  titles, column breaks, odd/even/first header-footer with server
+  code renderer, sheet print properties, view toggles), pure engine
+  src/lib/sheet-page-setup.ts, 10 sheet.* procedures auto-MCP, Page
+  setup sidebar section (Page/Margins/Header & Footer/Sheet groups)
+  EN/CS/SK, pageSetup preserved across Univer snapshots, xlsx
+  round-trip via ExcelJS pageSetup/headerFooter plus zip
+  post-processing for colBreaks (no ExcelJS writer) and multi-range
+  Print_Area (ExcelJS mangles it); print area read back from
+  workbook.xml defined names. Stacks on slice 15 (unmerged).
+  17 parity boxes flipped (161 checked / 693 open).

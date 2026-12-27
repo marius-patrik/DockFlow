@@ -14,6 +14,12 @@ export interface WhatsNewEntry {
 /** Newest first. Each entry names the surface it changed (§16 P1). */
 export const WHATS_NEW: WhatsNewEntry[] = [
   {
+    date: '2026-12-28',
+    title:
+      'Sheet gains Page Setup & Scale to Fit: orientation, paper size, margin presets and custom margins, fit-to-pages or scale %, print area and repeating print titles, manual row/column page breaks, headers and footers with page/date/file codes and different first or odd/even pages, print gridlines/headings, black-and-white and draft options, and copying the setup to every sheet — all round-tripping through xlsx',
+    surface: 'Sheet sidebar → Page setup',
+  },
+  {
     date: '2026-12-27',
     title:
       'Sheet gains Insert Links & Symbols: hyperlink cells to web pages, files, e-mail addresses with a subject, places in the workbook or a new document, follow them from the sidebar, auto-detect URL and e-mail cells, and insert symbols or emoji from a searchable catalogue with recently used',
