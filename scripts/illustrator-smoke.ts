@@ -149,6 +149,47 @@ fresh.nodes.push({
 });
 check('export shape as exact rect element', exportSvg(fresh).includes('<rect x="0" y="0"'));
 
+// Slice 21: colour system depth (§8).
+const colour21 = await import('../src/lib/illustrator/colour-system');
+const { illustratorColourProcedures: colourProcs21 } = await import(
+  '../src/server/illustrator-colour'
+);
+check(
+  'slice21 procedures present (auto-MCP)',
+  'colourDefine' in colourProcs21 &&
+    'swatchOp' in colourProcs21 &&
+    'swatchLibrary' in colourProcs21 &&
+    'colorGroupOp' in colourProcs21 &&
+    'colourGuide' in colourProcs21 &&
+    'recolorArtwork' in colourProcs21 &&
+    'editColors' in colourProcs21,
+);
+check(
+  'slice21 colour definition modes',
+  colour21.defineColor('cmyk', [0, 100, 100, 0]) === '#ff0000' &&
+    colour21.defineColor('web', [254, 1, 2]) === '#ff0000' &&
+    colour21.labToHex(...(colour21.colorValues('#3366cc', 'lab') as [number, number, number])) ===
+      '#3366cc',
+);
+let doc21 = colour21.ensureRegistrationAndNone(createDocument('Colour smoke'));
+doc21 = colour21.openSwatchLibrary(doc21, 'nature');
+check(
+  'slice21 registration + library open',
+  doc21.swatches.some((s) => s.registration) && doc21.swatches.some((s) => s.library === 'Nature'),
+);
+const tint21 = colour21.createTintSwatch(
+  doc21,
+  doc21.swatches.find((s) => s.name === 'Forest')!.id,
+  50,
+);
+check('slice21 tint swatch resolves', Boolean(tint21.swatch?.tintOf));
+const exported21 = colour21.exportSwatchLibrary(doc21);
+check(
+  'slice21 library export/import round-trip',
+  colour21.importSwatchLibrary(createDocument('x'), exported21).swatches.length >=
+    doc21.swatches.length,
+);
+
 if (failures) process.exit(1);
 console.log('illustrator smoke: all ok');
 
