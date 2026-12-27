@@ -367,9 +367,9 @@ Slices 2–6 add ABR ladder/burn-in/effects, library/playlists, convert/
 record/stream-out, network relay/podcast/radio, and disc (DVD/Blu-ray/
 VCD/SVCD/audio-CD + ISO9660/Joliet, title extraction, freedb) + capture
 (browser camera/screen/mic, server device capture to HLS).
-474-item checklist in `docs/parity/video.md` (57 checked); smoke
+474-item checklist in `docs/parity/video.md` (143 checked); smoke
 `scripts/video-smoke.ts`. Remaining: DLNA/cast, AI subs/transcript,
-watch-together, menu execution.
+watch-together, menu execution, audio output/effects (§10 next).
 
 ### 5.17 Settings — done (see §4)
 Sections: general, appearance, editor, terminal, chat, browser, keychain,

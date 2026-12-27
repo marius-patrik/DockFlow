@@ -1570,3 +1570,17 @@ Older entries: `docs/maintenance-log-archive.md`.
   .env), embedded-font endpoint for JASSUB, Subtitles sidebar section
   with dual-track + editor + provider UI. Verified unit 8/8 +
   video-smoke all ok. 18 parity boxes flipped (109/474).
+- 2026-12-27: Video slice 11 display & adjustments + window (§8/§9):
+  pure `src/lib/video-display.ts` (aspect/crop/zoom/fit/rotate/flip
+  geometry, effect-filter catalogue, deinterlace-mode mapping, HDR
+  tone-map + colour-space chains, overlay graph stages, global/
+  per-file prefs, touch classification), server filter graph
+  (`videoFilterGraph`: -vf vs -filter_complex for mirror/
+  kaleidoscope/puzzle/gradient/scopes/logo, bitmap burn-in composed
+  after graph stages), `video.displayCatalogue` auto-MCP, snapshot
+  honours geometry+effects with state-hashed filenames, Display
+  sidebar section + `use-video-window` hook (fullscreen/PiP/mini/
+  minimal, wake lock, pause-when-hidden, tab title, auto-hide,
+  touch/pinch, A/C/Z/O hotkeys). Verified unit 11/11 + video-smoke
+  all ok incl. real ffmpeg renders of every effect/graph stage/
+  deinterlace mode/tone-map. 34 parity boxes flipped (143/474).

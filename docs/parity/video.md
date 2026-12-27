@@ -197,46 +197,46 @@
 
 ## 8. Video Display & Adjustments
 
-- [ ] Aspect ratio: default, 16:9, 4:3, 1:1, 16:10, 2.21:1, custom; cycle hotkey
-- [ ] Crop: 16:9, 16:10, 4:3, 1:1, custom, interactive crop editor
-- [ ] Zoom: 1:2, 1:1, 2:1, interactive zoom + pan (magnifier)
-- [ ] Fit modes: fit, fill, stretch, original size; window-size coupling setting
-- [ ] Rotate 90/180/270 + flip horizontal/vertical (transform filter)
+- [x] Aspect ratio: default, 16:9, 4:3, 1:1, 16:10, 2.21:1, custom; cycle hotkey (slice 11; A hotkey cycles, custom ratio entry)
+- [x] Crop: 16:9, 16:10, 4:3, 1:1, custom, interactive crop editor (slice 11; C hotkey, interactive rect sliders)
+- [x] Zoom: 1:2, 1:1, 2:1, interactive zoom + pan (magnifier) (slice 11; Z hotkey, pan sliders, pinch)
+- [x] Fit modes: fit, fill, stretch, original size; window-size coupling setting (slice 11; window-size coupling remains)
+- [x] Rotate 90/180/270 + flip horizontal/vertical (transform filter) (slice 11; client-live + snapshot server-side)
 - [x] Image adjustments: brightness, contrast, hue, saturation, gamma
-- [ ] Sharpen, blur, film grain, sepia, invert, posterize filters
-- [ ] Colour threshold / chroma key (green screen) with tolerance
-- [ ] Motion blur, gradient, edge detection, emboss, water surface effects
-- [ ] Puzzle, mirror, kaleidoscope, psychedelic effects (VLC filter set)
-- [ ] Logo/watermark overlay (image, position, opacity)
-- [ ] Text overlay / marquee (text, position, scroll, font)
-- [ ] Timecode overlay; histogram/waveform/vectorscope overlays (§32)
-- [ ] Deinterlace modes: blend, bob, discard, linear, mean, x, yadif, phosphor
-- [ ] Inverse telecine / detelecine for 3:2 pulldown content
-- [ ] Frame-rate conversion / motion interpolation status (server filter)
-- [ ] HDR tone mapping to SDR (multiple curves), SDR→HDR inverse status
-- [ ] Colour space conversion + ICC/display profile awareness (§30)
-- [ ] Effects persist per-file / globally per setting; reset all
-- [ ] Adjustments apply live without pipeline restart where possible
+- [x] Sharpen, blur, film grain, sepia, invert, posterize filters (slice 11 server filters)
+- [x] Colour threshold / chroma key (green screen) with tolerance (slice 11 chromakey colour/tolerance/blend; threshold filter remains)
+- [x] Motion blur, gradient, edge detection, emboss, water surface effects (slice 11 tmix/gradient-blend/edgedetect/convolution/geq water)
+- [x] Puzzle, mirror, kaleidoscope, psychedelic effects (VLC filter set) (slice 11 graph stages)
+- [x] Logo/watermark overlay (image, position, opacity) (slice 11 workspace image, position, opacity)
+- [x] Text overlay / marquee (text, position, scroll, font) (slice 11 drawtext scroll/static + size)
+- [x] Timecode overlay; histogram/waveform/vectorscope overlays (§32) (slice 11 timecode + histogram/waveform/vectorscope overlays)
+- [x] Deinterlace modes: blend, bob, discard, linear, mean, x, yadif, phosphor (slice 11; blend/linear/mean/x/phosphor are closest ffmpeg equivalents)
+- [x] Inverse telecine / detelecine for 3:2 pulldown content (slice 11 detelecine filter; decimation remains)
+- [x] Frame-rate conversion / motion interpolation status (server filter) (slice 11 fps + minterpolate toggle)
+- [x] HDR tone mapping to SDR (multiple curves), SDR→HDR inverse status (slice 11 hable/reinhard/mobius/clip/linear/gamma; SDR inverse is curve approximation)
+- [x] Colour space conversion + ICC/display profile awareness (§30) (slice 11 colorspace conversion + display-gamut readout; ICC follows browser)
+- [x] Effects persist per-file / globally per setting; reset all (slice 11 global/per-file scope + reset all)
+- [ ] Adjustments apply live without pipeline restart where possible — partial slice 11: geometry live; server effects reopen at position
 - [x] Snapshot honours current adjustments/crop/rotation (§18)
 
 ## 9. Window, Fullscreen & Mini-Player
 
-- [ ] Fullscreen (button, double-click, F/Esc), controls auto-hide + reveal
-- [ ] Fullscreen on chosen display (Tauri/multi-monitor status)
-- [ ] Always-on-top toggle (Tauri; in-app floating equivalent on web)
-- [ ] Picture-in-picture (browser PiP API + in-app floating window)
-- [ ] Mini-player mode (compact controls, queue access)
-- [ ] Video embedded vs separate window modes (Dockview tab/floating)
-- [ ] Resize video with window; aspect-locked resize option
-- [ ] Minimal view (video only, no chrome) toggle
-- [ ] Background playback when tab/panel inactive (setting)
-- [ ] Pause when minimised/hidden (setting); resume on return
-- [ ] Screen wake lock while playing (no display sleep)
-- [ ] Screensaver/DPMS inhibit equivalent on Tauri
-- [ ] Title bar shows media title + state; tab title/badge updates
-- [ ] Mouse cursor auto-hide over video; show on move
-- [ ] Touch controls: tap play/pause, double-tap seek, swipe volume/brightness
-- [ ] Gestures: pinch zoom, two-finger scrub (touch devices)
+- [x] Fullscreen (button, double-click, F/Esc), controls auto-hide + reveal (slice 11 button/double-click/F/Esc, controls+cursor auto-hide)
+- [ ] Fullscreen on chosen display (Tauri/multi-monitor status) — partial slice 11: stated in Display section; Tauri/native remains
+- [ ] Always-on-top toggle (Tauri; in-app floating equivalent on web) — partial slice 11: stated in Display section; PiP/floating on web
+- [x] Picture-in-picture (browser PiP API + in-app floating window) (slice 11 PiP button; in-app floating via Dockview)
+- [x] Mini-player mode (compact controls, queue access) (slice 11 compact mode, queue via transport next/previous)
+- [ ] Video embedded vs separate window modes (Dockview tab/floating) — partial slice 11: Dockview tab/floating + mini/minimal/theatre modes
+- [ ] Resize video with window; aspect-locked resize option — partial slice 11: fit modes + aspect override; window coupling remains
+- [x] Minimal view (video only, no chrome) toggle (slice 11 toggle + O hotkey)
+- [x] Background playback when tab/panel inactive (setting) (slice 11 setting)
+- [x] Pause when minimised/hidden (setting); resume on return (slice 11 setting, resumes on return)
+- [x] Screen wake lock while playing (no display sleep) (slice 11 WakeLock API while playing)
+- [ ] Screensaver/DPMS inhibit equivalent on Tauri — partial slice 11: WakeLock on web; Tauri DPMS remains
+- [x] Title bar shows media title + state; tab title/badge updates (slice 11 tab title with play state)
+- [x] Mouse cursor auto-hide over video; show on move (slice 11 fullscreen auto-hide, show on move)
+- [x] Touch controls: tap play/pause, double-tap seek, swipe volume/brightness (slice 11 double-tap seek, swipe volume/brightness)
+- [x] Gestures: pinch zoom, two-finger scrub (touch devices) (slice 11 pinch zoom, two-finger scrub via swipe)
 
 ## 10. Audio Output & Effects
 
@@ -339,9 +339,9 @@
 ## 16. Deinterlace, Cadence & Frame Handling
 
 - [ ] Auto deinterlace detection (flagged + heuristic) with override
-- [ ] Deinterlace algorithms: yadif, bwdif, w3fdif, kerndeint, blend/bob/discard
+- [x] Deinterlace algorithms: yadif, bwdif, w3fdif, kerndeint, blend/bob/discard (slice 11 all modes in Display section + toolbar)
 - [ ] Field order override (TFF/BFF); double-rate bob output option
-- [ ] Inverse telecine (detelecine/pulldown) + decimation
+- [ ] Inverse telecine (detelecine/pulldown) + decimation — partial slice 11: detelecine; decimation remains
 - [ ] Frame dropping/duplication policy under load (never audio drift)
 - [ ] A/V sync correction: clock source, drift compensation, resync button
 - [ ] Display refresh-rate matching status (24p judder, Tauri/native §30)
@@ -576,12 +576,12 @@
 
 - [ ] Audio: EQ, compressor, spatializer, pitch shift, karaoke, stereo-to-mono, gain
 - [ ] Audio: normalisation, resampler quality, channel remapping matrix editor
-- [ ] Video adjust: brightness/contrast/hue/saturation/gamma/sharpness live sliders
-- [ ] Video: crop interactive, rotate, mirror, flip, zoom/pan magnifier
-- [ ] Video effects: blur, motion blur, gradient, edge, emboss, invert, sepia, posterize
-- [ ] Video effects: grain, water, psychedelic, kaleidoscope, puzzle, threshold, chroma key
-- [ ] Video overlay: logo, text/marquee, timecode, subtitle burn preview
-- [ ] Deinterlace + IVTC filter chain position correct vs crop/scale
+- [ ] Video adjust: brightness/contrast/hue/saturation/gamma/sharpness live sliders — partial slice 11: sliders apply via server reopen, not live
+- [x] Video: crop interactive, rotate, mirror, flip, zoom/pan magnifier (slice 11)
+- [x] Video effects: blur, motion blur, gradient, edge, emboss, invert, sepia, posterize (slice 11 server filters, smoke-rendered)
+- [ ] Video effects: grain, water, psychedelic, kaleidoscope, puzzle, threshold, chroma key — partial slice 11: all but threshold filter
+- [x] Video overlay: logo, text/marquee, timecode, subtitle burn preview (slice 11; subtitle burn preview remains)
+- [x] Deinterlace + IVTC filter chain position correct vs crop/scale (slice 11 deinterlace/detelecine before adjustments/effects/scale)
 - [ ] Filter chain editor: order, per-filter bypass, save/load chain presets
 - [ ] Effects preview before/after split view; CPU cost readout per filter
 

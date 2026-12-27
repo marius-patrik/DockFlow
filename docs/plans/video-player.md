@@ -1,6 +1,21 @@
 # Video Player (VLC Parity) — Plan + Contract
 
-Status: **slice 9 implemented** (playback controls + seeking §5/§6:
+Status: **slice 11 implemented** (display & adjustments §8 + window
+§9: client-live aspect/crop incl. interactive rect/zoom+pan/fit/
+rotate/flip with A/C/Z hotkeys, server effect chain — sharpen/blur/
+grain/sepia/invert/posterize/chroma-key/motion-blur/gradient/edge/
+emboss/water/mirror/kaleidoscope/psychedelic/puzzle, logo/marquee/
+timecode/scope overlays, all VLC deinterlace modes as ffmpeg
+equivalents, detelecine, fps/minterpolate, HDR tone-map curves,
+colour-space conversion + gamut readout, global/per-file persistence
++ reset; fullscreen/PiP/mini/minimal, wake lock, pause-when-hidden
+vs background playback, tab title, cursor/controls auto-hide, touch
+double-tap/swipe/pinch; pure `src/lib/video-display.ts`,
+`video.displayCatalogue` auto-MCP, snapshot honours geometry+effects;
+143/474 parity. Live server-effect sliders, threshold filter,
+window-size coupling, Tauri always-on-top/chosen-display pending).
+**slice 10 implemented** (subtitles §7, see changelog; 109/474).
+**slice 9 implemented** (playback controls + seeking §5/§6:
 transport bar extracted to `VideoTransport`, hold-to-scrub jump buttons,
 configurable short/long jumps, chapter-aware prev/next, frame stepping
 at probe fps, rate presets 0.1–31.25× + fine steps + pitch toggle,
