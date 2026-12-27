@@ -720,8 +720,92 @@ export function CadPanel() {
                 axis: 'z',
               }),
           },
+          {
+            id: 'cad.solid.sweep',
+            label: 'Sweep sketch',
+            disabled: !sketch,
+            onSelect: () =>
+              sketch &&
+              addSolidFeature({
+                id: nextFeatureId('sweep'),
+                kind: 'sweep',
+                name: 'Sweep',
+                sketchId: sketch.id,
+                path: [
+                  [0, 0, 0],
+                  [0, 0, 30],
+                  [30, 0, 30],
+                ],
+                operation: 'join',
+              }),
+          },
+          {
+            id: 'cad.solid.loft',
+            label: 'Loft sketch (tapered)',
+            disabled: !sketch,
+            onSelect: () =>
+              sketch &&
+              addSolidFeature({
+                id: nextFeatureId('loft'),
+                kind: 'loft',
+                name: 'Loft',
+                sections: [
+                  { sketchId: sketch.id, z: 0, scale: 1 },
+                  { sketchId: sketch.id, z: 30, scale: 0.5 },
+                ],
+                operation: 'join',
+              }),
+          },
+          {
+            id: 'cad.solid.coil',
+            label: 'Coil',
+            onSelect: () =>
+              addSolidFeature({
+                id: nextFeatureId('coil'),
+                kind: 'coil',
+                name: 'Coil',
+                radius: 15,
+                height: 30,
+                revolutions: 3,
+                sectionDiameter: 4,
+                origin: [0, 0, 0],
+                operation: 'join',
+              }),
+          },
+          {
+            id: 'cad.solid.pipe',
+            label: 'Pipe',
+            onSelect: () =>
+              addSolidFeature({
+                id: nextFeatureId('pipe'),
+                kind: 'pipe',
+                name: 'Pipe',
+                path: [
+                  [0, 0, 0],
+                  [0, 0, 30],
+                  [30, 0, 30],
+                ],
+                diameter: 8,
+                hollowThickness: 1.5,
+                operation: 'join',
+              }),
+          },
+          {
+            id: 'cad.solid.split',
+            label: 'Split body (XY plane)',
+            onSelect: () =>
+              addSolidFeature({
+                id: nextFeatureId('split'),
+                kind: 'split',
+                name: 'Split',
+                plane: 'XY',
+                offset: 5,
+                keep: 'both',
+              }),
+          },
         ],
       },
+
       {
         id: 'cad.exportStep',
         label: 'Export STEP',
@@ -877,7 +961,9 @@ export function CadPanel() {
                   </label>
                 ))}
               {Object.entries(selectedFeature)
-                .filter(([, value]) => Array.isArray(value))
+                .filter(
+                  ([, value]) => Array.isArray(value) && value.every((v) => typeof v === 'number'),
+                )
                 .map(([key, value]) => (
                   <div key={key} className="flex items-center gap-2 text-xs text-muted-foreground">
                     <span className="w-24 shrink-0 truncate">{key}</span>
