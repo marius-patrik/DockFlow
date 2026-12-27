@@ -46,7 +46,7 @@
 - [ ] Drag-and-drop files/folders/URLs onto panel, tab, and pinned app
 - [ ] Open from Explorer/omnibar/search: video extensions route to Video panel
 - [ ] Open multiple files at once (queue vs replace choice)
-- [ ] Open URL / network stream dialog (http/https/rtsp/rtmp/rtp/udp/srt/mms)
+- [x] Open URL / network stream dialog (http/https/rtsp/rtmp/rtp/udp/srt/mms)
 - [ ] Paste URL from clipboard auto-detect (stream, playlist, magnet status)
 - [ ] Open capture device (camera, screen, microphone — §23)
 - [ ] Open disc (DVD/Blu-ray/CD image + physical via host, §22)
@@ -61,13 +61,13 @@
 - [ ] Broken/corrupt file: partial playback + honest error state, never blank panel
 - [ ] Password-protected / encrypted container prompt handling
 - [ ] File changed/moved/deleted while queued: relink prompt, queue survives
-- [ ] Very large files (>4 GB, >2 h) open without full download (range streaming)
+- [x] Very large files (>4 GB, >2 h) open without full download (range streaming)
 - [ ] Zero-byte / non-media file: clear unsupported state with probe detail
 
 ## 2. Containers & Formats (decode)
 
 - [ ] MP4/M4V/MOV (ISO BMFF, fragmented MP4, faststart and moov-at-end)
-- [ ] Matroska MKV/MKA/MKS (multiple audio/subtitle tracks, chapters, attachments)
+- [x] Matroska MKV/MKA/MKS (multiple audio/subtitle tracks, chapters, attachments)
 - [ ] WebM (VP8/VP9/AV1 + Opus/Vorbis)
 - [ ] AVI (legacy codecs, index rebuild for broken AVIs)
 - [ ] MPEG-TS/M2TS/MTS, MPEG-PS, VOB, MPG/MPEG-1/2 program streams

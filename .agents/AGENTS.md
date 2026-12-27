@@ -939,3 +939,29 @@ medians (`scripts/latency-check.ts`, 4x regression gate).
   `sheet.*` tRPC auto-projected as MCP tools, host-gated workspace
   .xlsx open/save. Contract `docs/plans/sheet-app.md`, smoke
   `scripts/sheet-smoke.ts`. API restart + db:push + hard-reload to go live.
+- 2026-12-27 Video slice 1: panel `video`, Shaka Player 5.4 (HLS+DASH+
+  DRM one engine; hls.js rejected as HLS-only) + JASSUB 2.5 libass WASM
+  ASS subtitles (ass.js rejected: main-thread collapse on heavy ASS),
+  comparison documented in `docs/plans/video-player.md`; Patrik
+  explicitly approved proceeding past the install execution-risk flag.
+  Server `src/server/video.ts`: ffprobe, direct/remux/audio-transcode/
+  transcode decision from client capabilities, Range direct stream,
+  ffmpeg HLS fMP4 segment cache `data/video-cache/`, WebVTT/ASS
+  subtitle endpoints, `video.*` tRPC auto-projected as MCP tools,
+  host-gated. Smoke `scripts/video-smoke.ts` all ok. API restart +
+  hard-reload to go live. Gotcha: ffprobe reports MKV and WebM both as
+  "matroska,webm" — extension disambiguates the direct-play decision.
+- 2026-12-27 Vector slice 2 (appearance + colour, parity §7-9, 22 boxes):
+  document model v2 (`src/lib/illustrator/model.ts`, v1 migrates on load)
+  with appearance stacks (multiple fills/strokes, solid/linear+radial
+  gradient/pattern paints, per-item opacity/blend/visibility), full stroke
+  style (weight/cap/join/miter/dash/align/arrowheads), global/spot swatches
+  + tints, graphic styles, recent colours, Colour Guide harmonies,
+  HSB/CMYK/Lab readouts + contrast (`colour.ts`, `appearance.ts` pure ops
+  shared panel/renderer/SVG/server). Renderer paints stack bottom-to-top
+  in blend batches (WebGPU multiply/screen/darken/lighten exact,
+  overlay/hue-family approximate; Canvas2D exact). SVG defs + stacked
+  paths + `<metadata>` swatch/style round-trip. Server `illustrator.*`
+  gains recolor/remapColors/harmony/usedColors/addUsedColorsToSwatches/
+  deleteUnusedSwatches (auto-MCP). Eyedropper tool, fill/stroke proxy,
+  X/D// shortcuts. Smoke extended, all ok.

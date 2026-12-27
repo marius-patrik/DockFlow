@@ -1,25 +1,58 @@
 # Video Player (VLC Parity) — Plan + Contract
 
-Status: **plan + prep only** (2026-12-27). No implementation, no
-dependencies installed. Parity target: `docs/parity/video.md` (474 items,
-0 checked). Dependency choices in §8 are **options for Patrik's decision**
-(binding rule: discuss dependencies first); recommendations are marked,
-nothing is chosen until Patrik picks. Server-processing rule (ADR-0017)
-applies throughout: the server probes, remuxes, transcodes, converts
-subtitles and extracts thumbnails; the client is a playback surface +
-input. This is the one panel where "processing on the server" and
-"decoding on the client" must be stated precisely (§5) — a browser
-`<video>` element decodes what it is fed, so the contract is: **the
-server decides and prepares every byte the client decodes**.
+Status: **slice 1 implemented** (2026-12-27, Patrik approved the
+researched picks + explicitly approved proceeding past the install
+execution-risk flag). Parity target: `docs/parity/video.md` (474 items).
+Server-processing rule (ADR-0017): the server probes, remuxes,
+transcodes, converts subtitles; the client is a playback surface +
+input — **the server decides and prepares every byte the client
+decodes** (§5).
 
-Environment facts verified 2026-12-27: `ffmpeg`/`ffprobe` 9.1 already on
-the VM (`/usr/bin`, Ubuntu GPL build: libx264, libx265, libsvtav1,
-libvpx/VP9, libopus, libmp3lame, libass, libfreetype/harfbuzz,
-libbluray, libcdio, librubberband, libsoxr, libplacebo disabled); no
-`/dev/dri`, so no VAAPI/QSV/NVENC hardware encode on this VM — CPU
-encode is the planning assumption, hardware is a Tauri/host question
-(§10). 1.5 shared CPUs: realtime 4K HEVC transcode is **not** assumed;
-the ladder + pre-transcode design (§5.4) exists because of this.
+## Dependency comparison (researched, not first-option)
+
+- **Player engine: Shaka Player 5.4 over hls.js.** hls.js is smaller
+  (~156 kB gzip vs Shaka ~239 kB) and more downloaded, but HLS-only.
+  Shaka plays HLS + DASH through one API, with multi-DRM
+  (Widevine/PlayReady/FairPlay), offline IndexedDB storage, LL-HLS,
+  CEA-608/708 and experimental MKV — the VLC-parity breadth this plan
+  needs (DASH/network input is in the parity checklist). The panel
+  chunk is lazy, so size is contained; hls.js would force a second
+  engine later, violating final-architecture/unify rules. Vidstack is
+  security-only maintenance until Jan 2028; Video.js v10's SPF engine
+  is explicitly "simple ABR only" and its UI layer is redundant with
+  Dockflow chrome.
+- **Subtitles: JASSUB 2.5 (libass WASM/WebGL) over ass.js /
+  SubtitlesOctopus.** ass.js is ~60x smaller with browser CJK font
+  fallback, but renders on the main thread — measured 8.4 fps with an
+  18.8 s freeze on heavy ASS typesetting vs JASSUB 59.9 fps / 0.07 s.
+  JASSUB is the same libass renderer mpv uses (full fidelity, karaoke,
+  embedded fonts), ~2.2 MB in the lazy panel chunk, single-thread
+  fallback without COOP/COEP. WebVTT conversion is the fallback for
+  text tracks; bitmap subtitles burn in server-side (later slice).
+- **Transcode: system ffmpeg 9.1 subprocess now, jellyfin-ffmpeg as
+  drop-in later.** jellyfin-ffmpeg adds tonemapx (fused SIMD HDR->SDR,
+  ~3-5x the zscale chain), tonemap_cuda and HW patches — but this VM
+  has no GPU (`/dev/dri` absent), so those paths buy nothing today and
+  a pinned ~80 MB binary adds update burden. Binary path is
+  env-configurable (`DOCKFLOW_FFMPEG`/`DOCKFLOW_FFPROBE`) so
+  jellyfin-ffmpeg drops in when a GPU host exists. GStreamer suits
+  long-lived live pipelines, not file transcode/remux jobs; ffmpeg's
+  codec/container breadth wins here. CPU encode is the assumption:
+  realtime 4K HEVC transcode is not assumed; ladder + segment cache
+  (§5.4) exists because of this.
+
+## Slice 1 shipped
+
+Panel `video` (Shaka playback, transport overlay, global-toolbar
+actions, subtitle menu with JASSUB ASS + native WebVTT, rate, PiP,
+fullscreen, position heartbeat), server `video.*` tRPC
+(capabilities/probe/open/session/state/close, auto-projected as MCP
+tools, host-gated file sources), HTTP surface `/api/video/stream`
+(Range direct), `/api/video/hls` (ffmpeg fMP4 segment cache under
+`data/video-cache/`), `/api/video/sub` (WebVTT conversion + ASS
+extraction). Verified by `scripts/video-smoke.ts` (generated MKV
+H.264/AAC/ASS: probe, decision matrix, HLS segmenting, ASS->WebVTT).
+API restart + hard-reload to go live.
 
 ## 1. Panel contract
 
