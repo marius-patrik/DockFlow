@@ -26,6 +26,7 @@ import { OutputsPanel } from '@/components/kicad/OutputsPanel';
 import { PreferencesPanel } from '@/components/kicad/PreferencesPanel';
 import { ProjectPanel } from '@/components/kicad/ProjectPanel';
 import { SchematicChecksSection } from '@/components/kicad/SchematicChecksSection';
+import { SchematicDirectivesSection } from '@/components/kicad/SchematicDirectivesSection';
 import { SchematicEditSection } from '@/components/kicad/SchematicEditSection';
 import { SchematicGraphicsSection } from '@/components/kicad/SchematicGraphicsSection';
 import { SchematicHierarchySection } from '@/components/kicad/SchematicHierarchySection';
@@ -33,7 +34,6 @@ import {
   type PlacingSymbol,
   SchematicSymbolsSection,
 } from '@/components/kicad/SchematicSymbolsSection';
-import { SchematicDirectivesSection } from '@/components/kicad/SchematicDirectivesSection';
 import { SchematicWiringSection, type WiringTool } from '@/components/kicad/SchematicWiringSection';
 import { ScriptingPanel } from '@/components/kicad/ScriptingPanel';
 import { SimulationPanel } from '@/components/kicad/SimulationPanel';
@@ -54,7 +54,6 @@ import {
   serializeBoard,
   updateBoardFromSchematic,
 } from '@/lib/kicad/board';
-import { type EditableFootprint, editableFromBoardFootprint } from '@/lib/kicad/footprint-editor';
 import {
   contextCommandIdsFor,
   cycleSelection,
@@ -71,6 +70,7 @@ import {
   themeById,
 } from '@/lib/kicad/customisation';
 import { downloadBoardFiles } from '@/lib/kicad/download-board-files';
+import { type EditableFootprint, editableFromBoardFootprint } from '@/lib/kicad/footprint-editor';
 import { bomFile } from '@/lib/kicad/manufacturing';
 import {
   BUILTIN_TEMPLATES,

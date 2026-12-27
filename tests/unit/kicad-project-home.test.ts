@@ -95,10 +95,10 @@ describe('kicad project home (slice 41)', () => {
   });
 
   test('user templates directory scan: icon/info, errors, duplicates', () => {
-    const bundle = saveAsTemplate(
-      [{ path: 'mine.kicad_pro', text: '{}' }],
-      { name: 'My Sensor', description: 'Sensor board' },
-    ).map((file) => ({ path: `templates/my-sensor/${file.path}`, text: file.text }));
+    const bundle = saveAsTemplate([{ path: 'mine.kicad_pro', text: '{}' }], {
+      name: 'My Sensor',
+      description: 'Sensor board',
+    }).map((file) => ({ path: `templates/my-sensor/${file.path}`, text: file.text }));
     const scan = scanUserTemplates([
       ...bundle,
       { path: 'templates/broken/template.json', text: '{nope' },
@@ -142,8 +142,13 @@ describe('kicad project home (slice 41)', () => {
     expect(serializeBoard(emptyBoard())).toContain('(paper "A4")');
     expect(serializeBoard(emptyBoard())).not.toContain('title_block');
 
-    expect(
-      titleBlockDiff(emptySchematic().pageSetup, schematic.pageSetup).sort(),
-    ).toEqual(['comments', 'company', 'paper', 'portrait', 'revision', 'title']);
+    expect(titleBlockDiff(emptySchematic().pageSetup, schematic.pageSetup).sort()).toEqual([
+      'comments',
+      'company',
+      'paper',
+      'portrait',
+      'revision',
+      'title',
+    ]);
   });
 });
