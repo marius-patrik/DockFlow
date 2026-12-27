@@ -691,10 +691,10 @@ export const videoRouter = t.router({
                 gamma: z.number().min(0.1).max(10).default(1),
                 hue: z.number().min(-180).max(180).default(0),
               })
-              .default({}),
+              .prefault({}),
             maxHeight: z.number().int().min(144).max(4320).nullable().default(null),
           })
-          .default({}),
+          .prefault({}),
       }),
     )
     .mutation(async ({ ctx, input }) =>
