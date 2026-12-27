@@ -46,7 +46,15 @@ linear/grid/circular arrays with sequential reference numbering,
 duplicate-with-next-reference, exact X/Y/any-angle/side position edits,
 footprint lock enforced across drag/rotate/flip/delete/group ops;
 `src/lib/kicad/placement.ts`, `kicad.placement.*` MCP tools, Placement
-sidebar section with Shift-click multi-select) implemented
+sidebar section with Shift-click multi-select) + slice 11 (3D viewer:
+scene engine `src/lib/kicad/view3d.ts` — substrate from Edge.Cuts,
+copper/silk surface boxes, component bodies with library-id height
+estimates + per-reference model offset/rotation/scale/height overrides
+and missing-model placeholders, bottom-side parts below the board,
+mask/finish colours, exploded view, AABB collision/clearance,
+measurement, preset views, glTF 2.0 + VRML export; `kicad.view3d.*`
+MCP tools; 3D sub-editor tab with orbit/zoom canvas, toggles, click
+cross-probe, PNG export) implemented
 2026-12-27; tracked in
 `docs/parity/kicad.md`. Positive statements only;
 this file is the contract the code is built against. Every dependency

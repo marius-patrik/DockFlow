@@ -1342,3 +1342,10 @@ Older entries: `docs/maintenance-log-archive.md`.
   theme group) consumed by alert variants (warning/info/success
   added), typed toasts and the offline banner. STYLING-ENGINE
   165 done / 71 open on this branch.
+
+- 2026-12-27: PCB parity slice 11 (3D viewer §6): pure scene engine
+  `src/lib/kicad/view3d.ts` (substrate, copper/silk, component bodies +
+  placeholders, model overrides, exploded, collisions, measure, glTF/VRML),
+  `kicad.view3d.*` MCP tools, 3D sub-editor tab (orbit canvas, presets,
+  toggles, mask/finish, cross-probe, PNG). 11 parity boxes flipped
+  (74 checked). STEP/VRML model rendering + raytraced mode remain.
