@@ -145,15 +145,15 @@
 - [x] Runners (self-hosted) list/status — slice 3
 - [x] Secrets & variables (repo/env/org): list/create/update/delete — slice 7 (sealed-box encryption server-side)
 - [x] Environments + protection rules, deployment approvals — slice 7 (approve/reject in Actions run detail)
-- [ ] Workflow file view/edit, starter workflows
-- [ ] Usage/billing minutes
+- [x] Workflow file view/edit, starter workflows — slice 19 (YAML view/edit dialog with live name/triggers/jobs summary + shape validation, commit to default branch; 10 starter workflows by category + blank, existing filenames marked)
+- [x] Usage/billing minutes — slice 19 (last 10/30/50 completed runs: job minutes + billable minutes per job rounded up with Linux 1x/Windows 2x/macOS 10x multipliers, per-OS breakdown, public-repo free note; aggregated server-side from job timestamps as the run-timing endpoint is closing down)
 
 ## 8. Releases / packages
 
 - [x] Release list (tag, name, draft/prerelease, assets) — slice 1
 - [x] Release detail rendered notes, asset download — slice 3
 - [x] Create/edit/delete release, generate notes, draft publish — slice 3
-- [ ] Compare tags from release
+- [x] Compare tags from release — slice 19 (compare against previous release by default or any other release tag: commits, ahead/behind, files changed with +/- totals)
 - [x] Packages list (container/npm/etc.), versions, delete — slice 13 Packages tab (owner packages across container/npm/maven/nuget/rubygems/docker, this-repository filter, type/search, versions active/deleted, delete/restore package + version with confirmation)
 
 ## 9. Notifications
