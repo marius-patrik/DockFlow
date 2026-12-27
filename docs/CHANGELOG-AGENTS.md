@@ -3899,3 +3899,12 @@ Older entries: `docs/maintenance-log-archive.md`.
   (361 checked / 353 open). Licensed Pantone/HKS/DIC/Toyo books,
   gradient stops/freeform/mesh, patterns, eyedropper and colour
   management remain annotated open.
+- 2026-12-27: UX phase 45 form-error adoption wave 3
+  (`docs/plans/ux-phase45.md`): general `validateRequiredText` in
+  `src/lib/form-errors/`; rename-conversation, branch-from-issue and
+  create-PR dialogs adopt `FormErrorSummary`/`RequiredMark` with
+  visible labels (PR title/body were placeholder-only), inline +
+  summary errors, focus first error, submit disabled only while
+  busy/pending; base-equals-head explained via `formPrBaseSame`
+  EN/CS/SK. Unit tests form-adoption 9/9, i18n parity green.
+  Client-only.

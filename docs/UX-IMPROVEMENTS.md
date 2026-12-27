@@ -525,7 +525,14 @@ UX-fix screenshot sets (`profile-*.png`, `ux-*.png`, `toolbar-*.png`,
   markers + associated labels, submit disabled only while busy,
   failed submit summarises + focuses first error, invalid ports
   explained instead of silently defaulted; unit tests 5/5.
-  Remaining: the long tail of smaller forms.)
+  Phase 45, docs/plans/ux-phase45.md: adoption wave 3 — general
+  `validateRequiredText` engine; rename-conversation,
+  branch-from-issue and create-pull-request dialogs gain visible
+  labels (PR title/body were placeholder-only), required markers,
+  inline + summary errors and focus-on-first-error; base-equals-head
+  is an explained Base error instead of a disabled button; unit
+  tests 9/9 in form-adoption. Remaining: the long tail of smaller
+  forms.)
 - [x] **P0** Autocomplete/inputmode/autocapitalize correct per field
   (email, URL, code, search); paste never blocked. (Phase 29,
   docs/plans/ux-phase29.md: pure `src/lib/input-attributes/`
