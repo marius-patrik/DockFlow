@@ -29,6 +29,51 @@ export async function workbookToXlsx(workbook: SheetWorkbook): Promise<Buffer> {
       const hex = sheet.tabColor.replace('#', '');
       ws.properties.tabColor = { argb: hex.length === 6 ? `FF${hex}` : hex };
     }
+    // Bound Tables (slice 13): addTable first so the cell pass below
+    // overwrites values/styles with the workbook's own (incl. totals
+    // formulas ExcelJS cannot express for column 1).
+    for (const table of sheet.tables ?? []) {
+      const dataStart = table.range.startRow + (table.headerRow ? 1 : 0);
+      const dataEnd = table.range.endRow - (table.totalRow ? 1 : 0);
+      const rows: unknown[][] = [];
+      for (let r = dataStart; r <= dataEnd; r++) {
+        rows.push(
+          table.columns.map((_, i) => {
+            const cell = sheet.cellData[String(r)]?.[String(table.range.startColumn + i)];
+            return cell?.v ?? null;
+          }),
+        );
+      }
+      const themeMatch = /^(light|medium|dark)-(\d+)$/.exec(table.styleId);
+      ws.addTable({
+        name: table.name,
+        ref: `${columnLetters(table.range.startColumn)}${table.range.startRow + 1}`,
+        headerRow: table.headerRow,
+        totalsRow: table.totalRow,
+        style: {
+          theme: themeMatch
+            ? `TableStyle${themeMatch[1] === 'light' ? 'Light' : themeMatch[1] === 'dark' ? 'Dark' : 'Medium'}${themeMatch[2]}`
+            : 'TableStyleMedium2',
+          showRowStripes: table.options.bandedRows,
+          showColumnStripes: table.options.bandedColumns,
+          showFirstColumn: table.options.firstColumn,
+          showLastColumn: table.options.lastColumn,
+        },
+        columns: table.columns.map((column) => ({
+          name: column.name,
+          filterButton: table.options.filterButtons,
+          totalsRowLabel: column.totalLabel,
+          totalsRowFunction:
+            column.totalFunction && column.totalFunction !== 'custom'
+              ? column.totalFunction
+              : column.totalFunction === 'custom'
+                ? 'custom'
+                : 'none',
+          totalsRowFormula: column.totalFormula,
+        })) as never,
+        rows: rows as never,
+      });
+    }
     for (const [colKey, col] of Object.entries(sheet.columnData)) {
       const column = ws.getColumn(Number(colKey) + 1);
       if (col.w) column.width = col.w / 7;
@@ -38,6 +83,24 @@ export async function workbookToXlsx(workbook: SheetWorkbook): Promise<Buffer> {
       const r = ws.getRow(Number(rowKey) + 1);
       if (row.h) r.height = row.h / 1.333;
       if (row.hd) r.hidden = true;
+    }
+    // Outline groups + page breaks (slice 14).
+    const outline = sheet.outline;
+    if (outline) {
+      ws.properties.outlineProperties = {
+        summaryBelow: outline.summaryBelow,
+        summaryRight: outline.summaryRight,
+      };
+      for (const [rowKey, level] of Object.entries(outline.rowLevels)) {
+        ws.getRow(Number(rowKey) + 1).outlineLevel = level;
+      }
+      for (const [colKey, level] of Object.entries(outline.columnLevels)) {
+        ws.getColumn(Number(colKey) + 1).outlineLevel = level;
+      }
+      // Break before 0-based row r = page break after Excel row r.
+      for (const row of outline.rowBreaks) {
+        if (row > 0) ws.getRow(row).addPageBreak();
+      }
     }
     for (const [rowKey, cols] of Object.entries(sheet.cellData)) {
       for (const [colKey, data] of Object.entries(cols)) {
@@ -62,6 +125,28 @@ export async function workbookToXlsx(workbook: SheetWorkbook): Promise<Buffer> {
               ? (computed.styles[data.s] as Record<string, unknown> | undefined)
               : undefined;
         if (style) applySheetStyleToExcelCell(cell, style);
+      }
+    }
+    // Inserted hyperlinks (slice 15): ExcelJS hyperlink values;
+    // internal place links use the #Sheet!A1 form.
+    for (const link of sheet.hyperlinks ?? []) {
+      const target =
+        link.kind === 'place'
+          ? `#${link.target}`
+          : link.location
+            ? `${link.target}#${link.location}`
+            : link.target;
+      for (let r = link.range.startRow; r <= link.range.endRow; r++) {
+        for (let c = link.range.startColumn; c <= link.range.endColumn; c++) {
+          const data = sheet.cellData[String(r)]?.[String(c)];
+          if (data?.f) continue;
+          const cell = ws.getCell(r + 1, c + 1);
+          cell.value = {
+            text: String(data?.v ?? link.display ?? link.target),
+            hyperlink: target,
+            ...(link.tooltip ? { tooltip: link.tooltip } : {}),
+          };
+        }
       }
     }
     for (const merge of sheet.mergeData) {
