@@ -527,8 +527,15 @@ skip report, edit in footprint editor from board, lock tracks/vias/
 graphics, groups move/rotate/copy, footprint-local ratsnest with
 net-class colour/visibility, courtyard clearance halos; Placement
 depth section EN/CS/SK, 405 kicad MCP tools).
-Verified by `scripts/kicad-smoke.ts` + unit tests (409 checked /
-122 open).
+Slice 38: schematic directives §2 (pin swapping within a placed
+unit with electrical-type eligibility + composed remap in net
+compilation, auto-placement of remaining package units in an
+occupancy-skipping grid, net-class directive labels
+(`netclass_flag` round-trip) with custom rule parameters, priority
+resolution and stated conflicts, SPICE-vs-net directive inventory;
+Pins & directives section EN/CS/SK, 415 kicad MCP tools).
+Verified by `scripts/kicad-smoke.ts` + unit tests (414 checked /
+117 open).
 
 ### 5.15 CAD (Fusion 360 parity) — slices 1-11 done
 718-item checklist in `docs/parity/fusion360.md`; plan + contract in

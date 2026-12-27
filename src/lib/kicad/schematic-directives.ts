@@ -7,8 +7,8 @@
  */
 import {
   compileNets,
-  newUuid,
   type NetClassRuleParams,
+  newUuid,
   type PlacedSymbol,
   type Schematic,
   type SchematicLabel,

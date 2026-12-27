@@ -16,6 +16,12 @@ export const WHATS_NEW: WhatsNewEntry[] = [
   {
     date: '2026-12-27',
     title:
+      'PCB schematic directives: swap pins within a placed unit, auto-place the remaining units of a package, place net-class directive labels with custom clearance/track/priority rule parameters, see net assignments and conflicts, and SPICE directives listed separately from net directives',
+    surface: 'PCB',
+  },
+  {
+    date: '2026-12-27',
+    title:
       'PCB placement depth: footprint properties with custom fields, DNP and exclude flags, change or update footprints from the library keeping position and nets, edit a board footprint in the footprint editor, lock tracks and graphics, group items to move/rotate/copy as one, footprint-local ratsnest coloured by net class, and courtyard clearance halos',
     surface: 'PCB',
   },

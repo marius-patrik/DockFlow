@@ -1765,6 +1765,56 @@ check(
   ].every((name) => kicadTools.some((tool) => tool.name === `dockflow_kicad_placement_${name}`)),
 );
 
+// Slice 38: schematic directives (pin swap/auto-place/net-class/SPICE) + MCP.
+const directives38 = await import('../src/lib/kicad/schematic-directives');
+const symbols38 = await import('../src/lib/kicad/schematic-symbols');
+const library38 = await import('../src/lib/kicad/symbol-library');
+const gate38 = library38.BUILTIN_SYMBOLS.find((symbol) => symbol.libId === 'Logic:74HC00');
+const placed38 = gate38
+  ? symbols38.placeSymbolUnit(emptySchematic(), gate38, { x: 50.8, y: 50.8 })
+  : null;
+const swapped38 = placed38
+  ? directives38.swapPins(placed38.schematic, placed38.placed.uuid, '1', '2')
+  : null;
+const auto38 = swapped38
+  ? directives38.autoPlaceRemainingUnits(swapped38.schematic, 'U1', { columns: 2 })
+  : null;
+const flag38 = auto38
+  ? directives38.placeNetClassDirective(auto38.schematic, {
+      x: 50.8,
+      y: 46.99,
+      netClass: 'Power',
+      ruleParams: { clearance: 0.3 },
+    })
+  : null;
+check(
+  'schematic directives swap/auto-place/flag/classify (slice 38)',
+  Boolean(
+    swapped38?.pinSwaps['1'] === '2' &&
+      auto38?.placed.length === 4 &&
+      flag38?.directive?.kind === 'netclass_flag' &&
+      directives38.classifySchematicText('.tran 1u 10m') === 'spice' &&
+      directives38.classifySchematicText('netclass: Power') === 'netclass',
+  ),
+);
+check(
+  'MCP schematic directives tools projected (slice 38)',
+  [
+    'pinGroups',
+    'swapPins',
+    'clearPinSwaps',
+    'autoPlaceUnits',
+    'placeDirective',
+    'updateDirective',
+    'removeDirective',
+    'assignments',
+    'inventory',
+    'classify',
+  ].every((name) =>
+    kicadTools.some((tool) => tool.name === `dockflow_kicad_schematicDirectives_${name}`),
+  ),
+);
+
 console.log(`  kicad tools total: ${kicadTools.length}`);
 
 console.log(`  tools: ${kicadTools.map((tool) => tool.name).join(', ')}`);

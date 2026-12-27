@@ -4981,3 +4981,14 @@ Older entries: `docs/maintenance-log-archive.md`.
   courtyard clearance halos; 7 new `kicad.placement.*` procedures
   (405 kicad tools), Placement depth section EN/CS/SK (32 keys).
   Parity 409/122.
+
+- 2026-12-27: PCB parity slice 38 schematic directives
+  (`docs/plans/kicad-schematic-directives.md`): pin swapping
+  (electrical-type groups, composed remap seen by net compilation,
+  `dockflow_pin_swaps` round-trip), remaining-unit auto-placement
+  grid with occupancy skip, net-class directive labels
+  (`netclass_flag` + rule-parameter properties round-trip,
+  priority resolution, stated conflicts), SPICE-vs-net directive
+  classification/inventory; 10 new `kicad.schematicDirectives.*`
+  procedures (415 kicad tools), Pins & directives section
+  EN/CS/SK (16 keys), canvas flag glyph. Parity 414/117.

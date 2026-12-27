@@ -3,8 +3,8 @@ import {
   compileNets,
   emptySchematic,
   parseSchematic,
-  serializeSchematic,
   type Schematic,
+  serializeSchematic,
 } from '../../src/lib/kicad/schematic';
 import {
   autoPlaceRemainingUnits,

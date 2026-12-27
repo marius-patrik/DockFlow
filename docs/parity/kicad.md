@@ -256,11 +256,11 @@
 - [x] Design blocks: save selection as reusable block with preview — slice 34, verified tests/unit/kicad-design-blocks.test.ts + scripts/kicad-smoke.ts slice-34 checks (391 kicad tools)
 - [x] Design blocks: place block, library of blocks per project/account — slice 34, verified tests/unit/kicad-design-blocks.test.ts + scripts/kicad-smoke.ts slice-34 checks (391 kicad tools)
 - [x] Hierarchical design block reuse with per-instance fields — slice 34, verified tests/unit/kicad-design-blocks.test.ts + scripts/kicad-smoke.ts slice-34 checks (391 kicad tools)
-- [ ] Pin/group editing: swap pins and units from schematic
-- [ ] Symbol unit auto-placement for remaining units of a package
-- [ ] Net class assignment from schematic (net class directive labels)
-- [ ] Custom net class directives with rule parameters on labels
-- [ ] Simulation/spice directives distinguished from net directives
+- [x] Pin/group editing: swap pins and units from schematic — slice 38, verified tests/unit/kicad-schematic-directives.test.ts + scripts/kicad-smoke.ts slice-38 checks
+- [x] Symbol unit auto-placement for remaining units of a package — slice 38, verified tests/unit/kicad-schematic-directives.test.ts + scripts/kicad-smoke.ts slice-38 checks
+- [x] Net class assignment from schematic (net class directive labels) — slice 38, verified tests/unit/kicad-schematic-directives.test.ts + scripts/kicad-smoke.ts slice-38 checks
+- [x] Custom net class directives with rule parameters on labels — slice 38, verified tests/unit/kicad-schematic-directives.test.ts + scripts/kicad-smoke.ts slice-38 checks
+- [x] Simulation/spice directives distinguished from net directives — slice 38, verified tests/unit/kicad-schematic-directives.test.ts + scripts/kicad-smoke.ts slice-38 checks
 - [x] Schematic cleanup: remove unused symbols, dangling wires/labels — slice 34, verified tests/unit/kicad-design-blocks.test.ts + scripts/kicad-smoke.ts slice-34 checks (391 kicad tools)
 - [x] Grid alignment tool for off-grid items with report — slice 34, verified tests/unit/kicad-design-blocks.test.ts + scripts/kicad-smoke.ts slice-34 checks (391 kicad tools)
 
