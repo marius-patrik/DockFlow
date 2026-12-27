@@ -1,0 +1,50 @@
+import { z } from 'zod';
+import { MAX_LIMIT } from '../db-drivers';
+import { protectedProcedure } from '../procedure';
+import { assertTableAccessible } from './assert-table-accessible';
+import { base, schemaTable } from './database-inputs';
+import { internalTablesRevealed } from './internal-tables-revealed';
+import { isInternalTable } from './is-internal-table';
+import { resolveDatabaseDriver } from './resolve-database-driver';
+
+export const databaseInspectionProcedures = {
+  schemas: protectedProcedure.input(base).query(async ({ ctx, input }) => {
+    const driver = await resolveDatabaseDriver(ctx.session.user.id, input.connectionId);
+    return { schemas: await driver.schemas(), engine: driver.engine };
+  }),
+
+  tables: protectedProcedure
+    .input(base.extend({ schema: z.string().min(1) }))
+    .query(async ({ ctx, input }) => {
+      const driver = await resolveDatabaseDriver(ctx.session.user.id, input.connectionId);
+      const tables = await driver.tables(input.schema);
+      if (input.connectionId) return { tables, hiddenInternal: 0 };
+      if (await internalTablesRevealed(ctx.session.user)) {
+        return { tables, hiddenInternal: 0 };
+      }
+      const visible = tables.filter((table) => !isInternalTable(table.name));
+      return { tables: visible, hiddenInternal: tables.length - visible.length };
+    }),
+
+  table: protectedProcedure.input(schemaTable).query(async ({ ctx, input }) => {
+    await assertTableAccessible(ctx.session.user, input.connectionId, input.table);
+    const driver = await resolveDatabaseDriver(ctx.session.user.id, input.connectionId);
+    return driver.table(input.schema, input.table);
+  }),
+
+  rows: protectedProcedure
+    .input(
+      schemaTable.extend({
+        limit: z.number().int().min(1).max(MAX_LIMIT).default(50),
+        offset: z.number().int().min(0).default(0),
+        orderBy: z.string().optional(),
+        orderDir: z.enum(['asc', 'desc']).default('asc'),
+        filter: z.string().max(500).optional(),
+      }),
+    )
+    .query(async ({ ctx, input }) => {
+      await assertTableAccessible(ctx.session.user, input.connectionId, input.table);
+      const driver = await resolveDatabaseDriver(ctx.session.user.id, input.connectionId);
+      return driver.rows(input);
+    }),
+};
