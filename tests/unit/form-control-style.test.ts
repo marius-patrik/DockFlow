@@ -34,9 +34,7 @@ describe('form control padding/gap vars (STYLING-ENGINE §C)', () => {
     const css = read('src/index.css');
     expect(css).toContain('[data-slot="input"] {\n  height: var(--input-height);');
     expect(css).toContain('padding-block: var(--input-padding-y);');
-    expect(css).toContain(
-      '[data-slot="textarea"] {\n  padding-inline: var(--textarea-padding-x);',
-    );
+    expect(css).toContain('[data-slot="textarea"] {\n  padding-inline: var(--textarea-padding-x);');
     expect(css).toContain('padding-inline-start: var(--select-padding-x);');
     // Stock chevron inset: pr-2 is 0.125rem tighter than pl-2.5.
     expect(css).toContain(

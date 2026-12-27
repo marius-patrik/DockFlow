@@ -9,6 +9,12 @@ export const WHATS_NEW: WhatsNewEntry[] = [
   {
     date: '2026-12-27',
     title:
+      'Form spacing is themeable: input, textarea and select padding plus label/field/group gaps are theme variables (VS Code profile ships tighter forms)',
+    surface: 'Settings → Theme',
+  },
+  {
+    date: '2026-12-27',
+    title:
       'Shape, SmartArt and one-time-password number fields behave like numeric settings: clear safely, Esc undoes, values clamp and format on blur',
     surface: 'Document / Keychain',
   },

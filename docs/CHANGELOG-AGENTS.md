@@ -3194,3 +3194,10 @@ Older entries: `docs/maintenance-log-archive.md`.
   Keychain OTP digits/period/counter render the shared
   NumericInput with normaliser-matching bounds; no raw
   type=number left in those files; adoption pins extended.
+- 2026-12-27: Styling form controls (docs/plans/styling-form-controls.md):
+  §C form control padding/gap vars — `--input-padding-y`,
+  `--textarea-padding-x/-y`, `--select-padding-x/-y` (x chains input
+  padding, chevron inset preserved), `--form-field/-group/-set/
+  -content-gap`, consumed by data-slot rules beside the input/button
+  rules; VS Code profile ships tighter form geometry as colour-layer
+  data both modes. STYLING-ENGINE 183 done / 53 open.

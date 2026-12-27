@@ -299,7 +299,10 @@ parameter values. Every row must be a Dockflow parameter:
 - [ ] Spacing scale tokens for panel interiors (4/8/12/16/24)
   derived from the one token, used by all panels
 - [ ] List/tree row height + indent vars per density
-- [ ] Form control padding/gap vars
+- [x] Form control padding/gap vars (`--input-padding-y`,
+  `--textarea-padding-x/-y`, `--select-padding-x/-y` chaining input
+  padding, `--form-field/-group/-set/-content-gap`; consumed by
+  data-slot rules, VS Code ships tighter geometry as data)
 - [ ] Verify gate: geometry probe asserting equal junction spacing
   (headless measurement, all profiles; engine landed with the §X live
   probe, headless rect collection remains)
