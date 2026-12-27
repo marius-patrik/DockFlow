@@ -402,10 +402,6 @@ export function normalizeEffects(input: Partial<EffectsState> | null | undefined
     colourSpace: COLOUR_SPACES.includes(raw.colourSpace as ColourSpace)
       ? (raw.colourSpace as ColourSpace)
       : 'off',
-    customChain: (() => {
-      const checked = validateFilterChain(raw.customChain ?? '');
-      return checked.ok ? checked.chain : '';
-    })(),
     overlay: {
       logoPath: String(overlay.logoPath ?? '').slice(0, 1024),
       logoPosition: ['top-left', 'top-right', 'bottom-left', 'bottom-right', 'center'].includes(
@@ -420,6 +416,10 @@ export function normalizeEffects(input: Partial<EffectsState> | null | undefined
       timecode: Boolean(overlay.timecode),
       scope: SCOPE_OVERLAYS.includes(overlay.scope) ? overlay.scope : 'off',
     },
+    customChain: (() => {
+      const checked = validateFilterChain(raw.customChain ?? '');
+      return checked.ok ? checked.chain : '';
+    })(),
   };
 }
 
