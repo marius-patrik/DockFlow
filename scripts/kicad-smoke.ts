@@ -983,7 +983,6 @@ check(
     kicadTools.some((tool) => tool.name === 'dockflow_kicad_scripting_discoverPlugins'),
 );
 
-
 const custom19 = await import('../src/lib/kicad/customisation');
 const kicadKeymap19 = custom19.resolveKeymap('kicad');
 check(
@@ -1001,10 +1000,8 @@ check(
     custom19.parseMeasurement('50 mil') !== null &&
     Math.abs((custom19.parseMeasurement('50 mil') ?? 0) - 1.27) < 1e-9 &&
     custom19.searchPcbHelp('route')[0]?.id === 'kicad.pcb.route' &&
-    custom19.searchPcbOmnibar(
-      { symbols: [], footprints: [], nets: ['GND'], sheets: [] },
-      'gnd',
-    )[0]?.kind === 'net' &&
+    custom19.searchPcbOmnibar({ symbols: [], footprints: [], nets: ['GND'], sheets: [] }, 'gnd')[0]
+      ?.kind === 'net' &&
     custom19.contextCommandIdsFor('kicad-symbol').includes('kicad.schematic.rotate') &&
     custom19.selectionAnnouncement(null, 'sk').includes('Výber'),
 );
@@ -1015,6 +1012,27 @@ check(
     kicadTools.some((tool) => tool.name === 'dockflow_kicad_customisation_themes') &&
     kicadTools.some((tool) => tool.name === 'dockflow_kicad_customisation_helpSearch') &&
     kicadTools.some((tool) => tool.name === 'dockflow_kicad_customisation_announce'),
+);
+
+const verify20 = await import('../src/lib/kicad/round-trip');
+const verification20 = verify20.runVerification();
+check(
+  'round-trip fidelity + verification harness (slice 20)',
+  verification20.failed === 0 &&
+    verification20.passed >= 18 &&
+    verification20.golden.every((entry) => entry.match) &&
+    verify20.KICAD_FIXTURES.length === 7 &&
+    verify20.upgradeReport(
+      'old.kicad_sch',
+      verify20.KICAD_FIXTURES[0].text.replace('(version 20231120)', '(version 20221018)'),
+    ).needsUpgrade,
+);
+check(
+  'MCP verify tools projected (slice 20)',
+  kicadTools.some((tool) => tool.name === 'dockflow_kicad_verify_run') &&
+    kicadTools.some((tool) => tool.name === 'dockflow_kicad_verify_roundTrip') &&
+    kicadTools.some((tool) => tool.name === 'dockflow_kicad_verify_semanticDiff') &&
+    kicadTools.some((tool) => tool.name === 'dockflow_kicad_verify_compareGolden'),
 );
 
 console.log(`  kicad tools total: ${kicadTools.length}`);
