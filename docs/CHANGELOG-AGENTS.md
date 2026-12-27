@@ -870,3 +870,10 @@ Older entries: `docs/maintenance-log-archive.md`.
   + root config), host-switch teardown in `hosts.setActive`, editor
   client reconnects per workspace root. Live-verified on Patrik's
   Mac; remote managed installs remain slice 3.
+
+- 2026-12-27 autonomy: coverage ratchet live (`scripts/coverage-ratchet.ts`
+  in verify; floor lines 72.87% / functions 76.85% over 92 unit-tested
+  files, 0.25pp slack; scratch dir under repo because VM /tmp tmpfs
+  ENOSPCs on lcov). AGENTS.md pruned 472→459 lines: duplicated stale
+  Fusion/Blender "planned" paragraphs removed, KiCad slice detail
+  condensed — `agentsMdLines` ratchet green again.
