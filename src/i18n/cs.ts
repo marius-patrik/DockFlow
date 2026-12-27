@@ -240,7 +240,7 @@ export default {
       'Historie schránky uchovává, co jste zkopírovali, připravené k opětovnému vložení.',
     shortcuts:
       'Každou klávesovou zkratku lze přenastavit a přehled zkratek vždy ukazuje vaše aktuální vazby.',
-    uiZoom: 'Celé rozhraní lze přiblížit od 80 % do 150 %, nezávisle na přiblížení prohlížeče.',
+    uiZoom: 'Celé rozhraní lze přiblížit od 50 % do 200 %, nezávisle na přiblížení prohlížeče.',
     contextMenus:
       'Kontextové nabídky jsou v Nastavení plně přizpůsobitelné — skrývejte, přejmenovávejte, přesouvejte nebo přidávejte vlastní akce.',
     problems:

@@ -241,7 +241,7 @@ export default {
     shortcuts:
       'Každú klávesovú skratku možno prenastaviť a prehľad skratiek vždy ukazuje vaše aktuálne väzby.',
     uiZoom:
-      'Celé rozhranie možno priblížiť od 80 % do 150 %, nezávisle od priblíženia prehliadača.',
+      'Celé rozhranie možno priblížiť od 50 % do 200 %, nezávisle od priblíženia prehliadača.',
     contextMenus:
       'Kontextové ponuky sú v Nastaveniach plne prispôsobiteľné — skrývajte, premenovávajte, presúvajte alebo pridávajte vlastné akcie.',
     problems:
