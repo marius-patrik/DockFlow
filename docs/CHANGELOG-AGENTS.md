@@ -5174,3 +5174,14 @@ Older entries: `docs/maintenance-log-archive.md`.
   blender/image/music-metadata-depth smokes failing pre-existing.
   API health verified {"ok":true,"database":"connected"} on
   3001 + 5173 proxy (flapped during merge/API restarts).
+- 2026-12-27: Integration verify 8 (stacked on verify 7, load
+  43-73): cheap gates re-run — theme drift ok (128 baseline, no new),
+  docs drift ok, import boundaries ok, secret scan 0 findings/3689
+  files, contrast ok. Fixed contrast-audit gate bugs (tier 3, flag
+  review): duplicated report loop printed alias failures as NEW, and
+  --write-baseline would have grown the baseline 35→52 with alias
+  entries; it is now shrink-only and the baseline shrank 35→34
+  (macos/dark window-control pair fixed). Full verify --quick and
+  ratchets did not finish under parallel load (timeout, not a code
+  result); typecheck/knip/smoke debt from verify 7 remains.
+  API health {"ok":true,"database":"connected"} verified.
