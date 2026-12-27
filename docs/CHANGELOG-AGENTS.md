@@ -1611,3 +1611,13 @@ Older entries: `docs/maintenance-log-archive.md`.
   ranking, seeded smart shuffle; `music.automixPlan/harmonicNext/
   automixSavePlaylist` auto-MCP, Automix view, EN/CS/SK. Parity
   97→100 checked / 388 open.
+- 2026-12-27: Image parity slice 9 (analysis + measurement + history):
+  labelled history states with jump/options (cap, auto first snapshot,
+  snapshot on save, non-linear)/purge, snapshots full/merged/layer +
+  restore + document-from, history/art-history brush, edit log;
+  measurement scale, distance/angle/polygon/selection measurement log +
+  CSV export, colour samplers, count groups, full stack modes
+  (variance/skewness/kurtosis/entropy), DICOM window/level + FITS
+  stretch layers; panel History & analysis section, `image.*` auto-MCP;
+  unit tests 5/5 + `scripts/image-smoke.ts` all ok. Compound parity
+  boxes stay unchecked (602 open).

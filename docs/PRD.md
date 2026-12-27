@@ -265,15 +265,19 @@ transitions/animations; MCP tools automatic), Postgres + localStorage
 persistence. Contract `docs/plans/slide-app.md`; 596-item checklist
 `docs/parity/slide.md` (19 checked).
 
-### 5.13b Image (Photoshop parity) — slices 1–2 built
-602-item checklist in `docs/parity/photoshop.md`; plan+contract
-`docs/plans/photoshop-editor.md` (panel `image`, WebGPU tile renderer,
-server document, latency tiers). Patrik chose WebGPU + ag-psd + sharp +
-custom brush. Slice 1: layers/blend, brush/eraser, PSD open/save, PNG
-export. Slice 2: selections, layer masks, gradient/fill, eyedropper,
-undo/redo, duplicate/merge/flatten, crop/resize/rotate/trim, adjustments,
-multi-format export, new-doc presets, zoom/pan. All `image.*` tRPC
-procedures auto-expose as MCP tools; verified by `scripts/image-smoke.ts`.
+### 5.13b Image (Photoshop parity) — slices 1–9 built
+602-item checklist in `docs/parity/photoshop.md` (compound boxes flip only
+when every clause verifies); plan+contract `docs/plans/photoshop-editor.md`
+(panel `image`, WebGPU tile renderer, server document, latency tiers).
+Patrik chose WebGPU + ag-psd + sharp + custom brush. Slices: 1 layers/
+brush/PSD, 2 selections/masks/adjustments/export, 3 non-destructive stack
+(adjustment/fill layers, clipping, 27 blend modes, styles, comps),
+4 retouch + 45 filters + smart filters, 5 colour modes/proof/print/actions,
+6 type/shapes/paths/frames, 7 Camera Raw + HDR/photomerge/focus stack,
+8 AI segmentation/generative/neural/provenance, 9 history states/snapshots/
+history brush + analysis/measurement/samplers/count/stack modes/window-level.
+All `image.*` tRPC procedures auto-expose as MCP tools; verified by
+`scripts/image-smoke.ts` + unit tests.
 
 ### 5.14 PCB (KiCad parity) — slices 1-12 built
 531-item checklist in `docs/parity/kicad.md`; plan + contract in
