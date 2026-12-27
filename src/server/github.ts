@@ -1,8 +1,9 @@
 import { TRPCError } from '@trpc/server';
 import { Octokit } from 'octokit';
 import { z } from 'zod';
+import { githubApiBaseUrl } from '../lib/github-enterprise';
 import { summariseChecks } from '../lib/github-remote';
-import { getStoredGitHubToken } from './github-auth';
+import { getStoredGitHubConnection } from './github-auth';
 import { protectedProcedure, providerAccessToken } from './procedure';
 
 /**
@@ -14,10 +15,11 @@ import { protectedProcedure, providerAccessToken } from './procedure';
  */
 export async function githubClient(headers: Headers, userId: string): Promise<Octokit> {
   let accessToken: string;
+  let hostname = 'github.com';
   try {
     accessToken = await providerAccessToken(headers, 'github');
   } catch (error) {
-    const stored = await getStoredGitHubToken(userId);
+    const stored = await getStoredGitHubConnection(userId);
     if (!stored) {
       throw new TRPCError({
         code: 'PRECONDITION_FAILED',
@@ -26,9 +28,10 @@ export async function githubClient(headers: Headers, userId: string): Promise<Oc
         cause: error,
       });
     }
-    accessToken = stored;
+    accessToken = stored.token;
+    hostname = stored.hostname;
   }
-  return new Octokit({ auth: accessToken });
+  return new Octokit({ auth: accessToken, baseUrl: githubApiBaseUrl(hostname) });
 }
 
 export async function runGithub<T>(operation: () => Promise<T>): Promise<T> {

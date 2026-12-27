@@ -16,8 +16,9 @@ import {
   isMergeCommit,
   parseConflictedFiles,
 } from '../lib/github-commit-ops';
+import { githubCloneUrl } from '../lib/github-enterprise';
 import { githubClient, ownerRepoInput, runGithub } from './github';
-import { getStoredGitHubToken } from './github-auth';
+import { getStoredGitHubConnection } from './github-auth';
 import { hostProcedure, providerAccessToken } from './procedure';
 import { WORKSPACE_ROOT } from './workspace-path';
 
@@ -54,11 +55,14 @@ const branchNameInput = z
     'Invalid branch name',
   );
 
-async function githubToken(headers: Headers, userId: string): Promise<string> {
+async function githubToken(
+  headers: Headers,
+  userId: string,
+): Promise<{ token: string; hostname: string }> {
   try {
-    return await providerAccessToken(headers, 'github');
+    return { token: await providerAccessToken(headers, 'github'), hostname: 'github.com' };
   } catch {
-    const stored = await getStoredGitHubToken(userId);
+    const stored = await getStoredGitHubConnection(userId);
     if (!stored) {
       throw new TRPCError({
         code: 'PRECONDITION_FAILED',
@@ -145,7 +149,7 @@ async function runCommitOp(
   input: CommitOpInput,
 ) {
   const octokit = await githubClient(headers, userId);
-  const token = await githubToken(headers, userId);
+  const { token, hostname } = await githubToken(headers, userId);
   const [repoInfo, commitInfo, viewer] = await Promise.all([
     runGithub(() => octokit.rest.repos.get({ owner: input.owner, repo: input.repo })),
     runGithub(() =>
@@ -197,7 +201,7 @@ async function runCommitOp(
   const cloneDir = path.join(workDir, 'repo');
   try {
     await mkdir(workDir, { recursive: true });
-    const url = `https://github.com/${input.owner}/${input.repo}.git`;
+    const url = githubCloneUrl(hostname, input.owner, input.repo);
     const cloned = await git(
       [
         'clone',

@@ -14,8 +14,9 @@ import {
   socialPreviewUrl,
   trendingQuery,
 } from '../lib/github-discovery';
+import { githubCloneUrl } from '../lib/github-enterprise';
 import { githubClient, ownerRepoInput, pageInput, runGithub } from './github';
-import { getStoredGitHubToken } from './github-auth';
+import { getStoredGitHubConnection } from './github-auth';
 import { hostProcedure, protectedProcedure, providerAccessToken } from './procedure';
 import { WORKSPACE_ROOT } from './workspace-path';
 
@@ -71,11 +72,14 @@ const mapSearchRepo = (repo: SearchRepo) => ({
   owner: repo.owner ? { login: repo.owner.login, avatarUrl: repo.owner.avatar_url } : null,
 });
 
-async function githubToken(headers: Headers, userId: string): Promise<string> {
+async function githubToken(
+  headers: Headers,
+  userId: string,
+): Promise<{ token: string; hostname: string }> {
   try {
-    return await providerAccessToken(headers, 'github');
+    return { token: await providerAccessToken(headers, 'github'), hostname: 'github.com' };
   } catch {
-    const stored = await getStoredGitHubToken(userId);
+    const stored = await getStoredGitHubConnection(userId);
     if (!stored)
       throw new TRPCError({
         code: 'PRECONDITION_FAILED',
@@ -271,7 +275,7 @@ export const githubDiscoveryProcedures = {
         });
       await assertPublicHost(source.hostname);
       const octokit = await githubClient(ctx.headers, ctx.session.user.id);
-      const token = await githubToken(ctx.headers, ctx.session.user.id);
+      const { token, hostname } = await githubToken(ctx.headers, ctx.session.user.id);
       const body = {
         name: input.name,
         description: input.description || undefined,
@@ -316,7 +320,7 @@ export const githubDiscoveryProcedures = {
           });
         const head = await git(['symbolic-ref', '--short', 'HEAD'], { cwd: mirror });
         const destEnv = await askpassEnv(workRoot, 'dest-askpass', 'x-access-token', token);
-        const pushed = await git(['push', '--mirror', `https://github.com/${owner}/${repo}.git`], {
+        const pushed = await git(['push', '--mirror', githubCloneUrl(hostname, owner, repo)], {
           cwd: mirror,
           env: destEnv,
         });

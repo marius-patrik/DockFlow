@@ -21,6 +21,8 @@ export const githubConnections = pgTable('github_connections', {
   /** Numeric GitHub account id from GET /user. */
   githubId: bigint('github_id', { mode: 'number' }),
   login: text('login').notNull(),
+  /** Connected host: github.com or a GitHub Enterprise hostname. */
+  hostname: text('hostname').notNull().default('github.com'),
   avatarUrl: text('avatar_url'),
   tokenEncrypted: text('token_encrypted').notNull(),
   scopes: text('scopes'),

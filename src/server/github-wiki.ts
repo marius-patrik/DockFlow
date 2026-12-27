@@ -4,6 +4,7 @@ import { mkdir, readFile, rm, stat, writeFile } from 'node:fs/promises';
 import path from 'node:path';
 import { TRPCError } from '@trpc/server';
 import { z } from 'zod';
+import { githubWikiCloneUrl } from '../lib/github-enterprise';
 import {
   classifyWikiPage,
   isWikiPagePath,
@@ -15,7 +16,7 @@ import {
   wikiTitleFromPath,
 } from '../lib/github-wiki';
 import { githubClient, ownerRepoInput, runGithub } from './github';
-import { getStoredGitHubToken } from './github-auth';
+import { getStoredGitHubConnection } from './github-auth';
 import { protectedProcedure, providerAccessToken } from './procedure';
 import { WORKSPACE_ROOT } from './workspace-path';
 
@@ -42,11 +43,14 @@ const pagePathInput = z
   .max(300)
   .refine(isWikiPagePath, 'Invalid wiki page path');
 
-async function wikiToken(headers: Headers, userId: string): Promise<string> {
+async function wikiToken(
+  headers: Headers,
+  userId: string,
+): Promise<{ token: string; hostname: string }> {
   try {
-    return await providerAccessToken(headers, 'github');
+    return { token: await providerAccessToken(headers, 'github'), hostname: 'github.com' };
   } catch {
-    const stored = await getStoredGitHubToken(userId);
+    const stored = await getStoredGitHubConnection(userId);
     if (!stored) {
       throw new TRPCError({
         code: 'PRECONDITION_FAILED',
@@ -133,10 +137,12 @@ async function syncClone(
   owner: string,
   repo: string,
   token: string,
+  hostname: string,
 ): Promise<WikiClone> {
   const dir = cloneDir(userId, owner, repo);
-  const url = `https://github.com/${owner}/${repo}.wiki.git`;
+  const url = githubWikiCloneUrl(hostname, owner, repo);
   if (existsSync(path.join(dir, '.git'))) {
+    await git(['remote', 'set-url', 'origin', url], { cwd: dir });
     const fetched = await git(['fetch', '--prune', 'origin'], { cwd: dir, token });
     if (fetched.ok) {
       const head = await git(['symbolic-ref', '--short', 'refs/remotes/origin/HEAD'], {
@@ -191,6 +197,7 @@ interface WikiContext {
   enabled: boolean;
   canPush: boolean;
   token: string;
+  hostname: string;
 }
 
 async function wikiContext(
@@ -201,9 +208,9 @@ async function wikiContext(
 ): Promise<WikiContext> {
   const octokit = await githubClient(headers, userId);
   const { data } = await runGithub(() => octokit.rest.repos.get({ owner, repo }));
-  const token = await wikiToken(headers, userId);
+  const { token, hostname } = await wikiToken(headers, userId);
   const clone = data.has_wiki
-    ? await syncClone(userId, owner, repo, token)
+    ? await syncClone(userId, owner, repo, token, hostname)
     : {
         dir: cloneDir(userId, owner, repo),
         branch: 'master',
@@ -215,6 +222,7 @@ async function wikiContext(
     enabled: Boolean(data.has_wiki),
     canPush: Boolean(data.permissions?.push),
     token,
+    hostname,
   };
 }
 
@@ -277,7 +285,7 @@ export const githubWikiProcedures = {
   /** Wiki state + page list + sidebar/footer/header contents. */
   githubWiki: protectedProcedure.input(ownerRepoInput).query(async ({ ctx, input }) => {
     return withLock(cloneDir(ctx.session.user.id, input.owner, input.repo), async () => {
-      const { clone, enabled, canPush } = await wikiContext(
+      const { clone, enabled, canPush, hostname } = await wikiContext(
         ctx.headers,
         ctx.session.user.id,
         input.owner,
@@ -293,7 +301,7 @@ export const githubWikiProcedures = {
         initialized: clone.initialized,
         branch: clone.branch,
         canPush,
-        cloneUrl: `https://github.com/${input.owner}/${input.repo}.wiki.git`,
+        cloneUrl: githubWikiCloneUrl(hostname, input.owner, input.repo),
         cloneError: clone.initialized ? null : clone.cloneError,
         pages,
         sidebar: await special('sidebar'),
@@ -416,7 +424,7 @@ export const githubWikiProcedures = {
     )
     .mutation(async ({ ctx, input }) => {
       return withLock(cloneDir(ctx.session.user.id, input.owner, input.repo), async () => {
-        const { clone, enabled, canPush, token } = await wikiContext(
+        const { clone, enabled, canPush, token, hostname } = await wikiContext(
           ctx.headers,
           ctx.session.user.id,
           input.owner,
@@ -445,7 +453,7 @@ export const githubWikiProcedures = {
             throw new TRPCError({ code: 'BAD_GATEWAY', message: 'Could not initialise wiki' });
           }
           await git(
-            ['remote', 'add', 'origin', `https://github.com/${input.owner}/${input.repo}.wiki.git`],
+            ['remote', 'add', 'origin', githubWikiCloneUrl(hostname, input.owner, input.repo)],
             { cwd: clone.dir },
           );
           working = { ...clone, branch: 'master', initialized: true };
