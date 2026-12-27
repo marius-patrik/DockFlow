@@ -41,11 +41,11 @@ export function VideoPrivacySection() {
     trpc.video.parentalPinVerify.mutationOptions({
       onSuccess: (result) =>
         result.verified
-          ? toast.add({ type: 'success', title: t('video.privacy.pinVerified'))
+          ? toast.add({ type: 'success', title: t('video.privacy.pinVerified') })
           : toast.add({ type: 'error', title: t('video.privacy.pinWrong') }),
       onError: (error) => toast.add({ type: 'error', title: error.message }),
     }),
-   });
+  );
   const clearPinMutation = useMutation(
     trpc.video.parentalPinClear.mutationOptions({
       onSuccess: (result) => {
@@ -63,10 +63,13 @@ export function VideoPrivacySection() {
   const clearHistoryMutation = useMutation(
     trpc.video.clearWatchHistory.mutationOptions({
       onSuccess: (result) =>
-        toast.add({ type: 'success', title: t('video.privacy.historyCleared', { count: result.cleared })),
+        toast.add({
+          type: 'success',
+          title: t('video.privacy.historyCleared', { count: result.cleared }),
+        }),
       onError: (error) => toast.add({ type: 'error', title: error.message }),
     }),
-   });
+  );
   const pinValid = /^\d{4,8}$/.test(pin);
   return (
     <section aria-label={t('video.privacy.title')} className="space-y-2">
