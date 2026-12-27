@@ -62,8 +62,8 @@ import {
   type RefAttributes,
   useEffect,
   useRef,
-  useSyncExternalStore,
 } from 'react';
+import { useReducedMotion } from '@/lib/motion-preference';
 import { useSetting } from '@/lib/settings';
 
 /**
@@ -115,39 +115,13 @@ type RawAnimatedIcon = ForwardRefExoticComponent<
   } & RefAttributes<AnimatedIconHandle>
 >;
 
-// --- reduced motion (single shared listener) --------------------------------
+// --- reduced motion (shared resolver, src/lib/motion-preference.ts) ---------
 
-const REDUCED_MOTION_QUERY = '(prefers-reduced-motion: reduce)';
-let reducedMotionQuery: MediaQueryList | null = null;
-
-function subscribeReducedMotion(onChange: () => void): () => void {
-  reducedMotionQuery ??= window.matchMedia(REDUCED_MOTION_QUERY);
-  reducedMotionQuery.addEventListener('change', onChange);
-  return () => reducedMotionQuery?.removeEventListener('change', onChange);
-}
-
-function reducedMotionSnapshot(): boolean {
-  reducedMotionQuery ??= window.matchMedia(REDUCED_MOTION_QUERY);
-  return reducedMotionQuery.matches;
-}
-
-/** Setting toggle (default on) + OS reduced-motion, live. */
+/** Setting toggle (default on) + resolved motion preference, live. */
 export function useIconAnimationEnabled(): boolean {
   const animateIcons = useSetting<boolean | undefined>('appearance.animateIcons');
-  const motion = useSetting<string | undefined>('appearance.motion');
-  const reducedMotion = useSyncExternalStore(
-    subscribeReducedMotion,
-    reducedMotionSnapshot,
-    () => false,
-  );
-  // appearance.motion: full overrides the OS, reduced/off still icons,
-  // system (default) follows the OS reduced-motion query.
-  return (
-    animateIcons !== false &&
-    motion !== 'reduced' &&
-    motion !== 'off' &&
-    (motion === 'full' || !reducedMotion)
-  );
+  const reducedMotion = useReducedMotion();
+  return animateIcons !== false && !reducedMotion;
 }
 
 // --- wrapper ------------------------------------------------------------------
