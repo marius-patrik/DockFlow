@@ -803,6 +803,300 @@ export function CadPanel() {
                 keep: 'both',
               }),
           },
+          {
+            id: 'cad.solid.thinExtrude',
+            label: 'Thin-wall extrude sketch',
+            disabled: !sketch,
+            onSelect: () =>
+              sketch &&
+              addSolidFeature({
+                id: nextFeatureId('extrude'),
+                kind: 'extrude',
+                name: 'Thin extrude',
+                sketchId: sketch.id,
+                depth: 20,
+                thinWall: 2,
+                thinSide: 'inside',
+                operation: 'join',
+              }),
+          },
+          {
+            id: 'cad.solid.throughAll',
+            label: 'Extrude cut through all',
+            disabled: !sketch,
+            onSelect: () =>
+              sketch &&
+              addSolidFeature({
+                id: nextFeatureId('extrude'),
+                kind: 'extrude',
+                name: 'Through-all cut',
+                sketchId: sketch.id,
+                depth: 1,
+                extent: 'through-all',
+                operation: 'cut',
+              }),
+          },
+          {
+            id: 'cad.solid.rib',
+            label: 'Rib from sketch',
+            disabled: !sketch,
+            onSelect: () =>
+              sketch &&
+              addSolidFeature({
+                id: nextFeatureId('rib'),
+                kind: 'rib',
+                name: 'Rib',
+                sketchId: sketch.id,
+                ribType: 'rib',
+                thickness: 3,
+                depth: 20,
+                operation: 'join',
+              }),
+          },
+          {
+            id: 'cad.solid.offsetFace',
+            label: 'Offset top face',
+            onSelect: () =>
+              addSolidFeature({
+                id: nextFeatureId('offsetFace'),
+                kind: 'offsetFace',
+                name: 'Offset face',
+                face: 'top',
+                distance: 5,
+              }),
+          },
+          {
+            id: 'cad.solid.splitFace',
+            label: 'Split face (XY plane)',
+            onSelect: () =>
+              addSolidFeature({
+                id: nextFeatureId('splitFace'),
+                kind: 'splitFace',
+                name: 'Split face',
+                plane: 'XY',
+                offset: 5,
+              }),
+          },
+        ],
+      },
+      {
+        id: 'cad.construct',
+        label: 'Construct',
+        icon: Square,
+        submenu: [
+          {
+            id: 'cad.construct.planeOffset',
+            label: 'Offset plane',
+            onSelect: () =>
+              addSolidFeature({
+                id: nextFeatureId('plane'),
+                kind: 'constructionPlane',
+                name: 'Offset plane',
+                mode: 'offset',
+                basePlane: 'XY',
+                offset: 20,
+                visible: true,
+              }),
+          },
+          {
+            id: 'cad.construct.planeAngle',
+            label: 'Plane at angle',
+            onSelect: () =>
+              addSolidFeature({
+                id: nextFeatureId('plane'),
+                kind: 'constructionPlane',
+                name: 'Angled plane',
+                mode: 'angle',
+                basePlane: 'XY',
+                offset: 0,
+                angle: 45,
+                rotationAxis: 'x',
+                visible: true,
+              }),
+          },
+          {
+            id: 'cad.construct.planeMid',
+            label: 'Midplane',
+            onSelect: () =>
+              addSolidFeature({
+                id: nextFeatureId('plane'),
+                kind: 'constructionPlane',
+                name: 'Midplane',
+                mode: 'midplane',
+                basePlane: 'XY',
+                offset: 0,
+                offset2: 20,
+                visible: true,
+              }),
+          },
+          {
+            id: 'cad.construct.axis',
+            label: 'Construction axis',
+            onSelect: () =>
+              addSolidFeature({
+                id: nextFeatureId('axis'),
+                kind: 'constructionAxis',
+                name: 'Axis',
+                mode: 'two-points',
+                origin: [0, 0, 0],
+                end: [0, 0, 50],
+                visible: true,
+              }),
+          },
+          {
+            id: 'cad.construct.point',
+            label: 'Construction point',
+            onSelect: () =>
+              addSolidFeature({
+                id: nextFeatureId('point'),
+                kind: 'constructionPoint',
+                name: 'Point',
+                position: [0, 0, 20],
+                visible: true,
+              }),
+          },
+          {
+            id: 'cad.construct.sketchOnPlane',
+            label: 'Sketch on latest plane',
+            disabled: !sketch || !design.features.some((f) => f.kind === 'constructionPlane'),
+            onSelect: () => {
+              const plane = [...design.features]
+                .reverse()
+                .find((f) => f.kind === 'constructionPlane');
+              if (!sketch || !plane) return;
+              applyDesign({
+                ...design,
+                features: design.features.map((f) =>
+                  f.id === sketch.id && f.kind === 'sketch' ? { ...f, planeId: plane.id } : f,
+                ),
+              });
+            },
+          },
+        ],
+      },
+      {
+        id: 'cad.surface',
+        label: 'Surface',
+        icon: Circle,
+        submenu: [
+          {
+            id: 'cad.surface.extrude',
+            label: 'Extrude surface',
+            disabled: !sketch,
+            onSelect: () =>
+              sketch &&
+              addSolidFeature({
+                id: nextFeatureId('surface'),
+                kind: 'surfaceExtrude',
+                name: 'Surface extrude',
+                sketchId: sketch.id,
+                depth: 20,
+                operation: 'new',
+              }),
+          },
+          {
+            id: 'cad.surface.revolve',
+            label: 'Revolve surface',
+            disabled: !sketch,
+            onSelect: () =>
+              sketch &&
+              addSolidFeature({
+                id: nextFeatureId('surface'),
+                kind: 'surfaceRevolve',
+                name: 'Surface revolve',
+                sketchId: sketch.id,
+                axis: 'y',
+                angle: 360,
+                operation: 'new',
+              }),
+          },
+          {
+            id: 'cad.surface.loft',
+            label: 'Loft surface',
+            disabled: !sketch,
+            onSelect: () =>
+              sketch &&
+              addSolidFeature({
+                id: nextFeatureId('surface'),
+                kind: 'surfaceLoft',
+                name: 'Surface loft',
+                sections: [
+                  { sketchId: sketch.id, z: 0, scale: 1 },
+                  { sketchId: sketch.id, z: 30, scale: 0.5 },
+                ],
+                ruled: true,
+                operation: 'new',
+              }),
+          },
+          {
+            id: 'cad.surface.patch',
+            label: 'Patch',
+            disabled: !sketch,
+            onSelect: () =>
+              sketch &&
+              addSolidFeature({
+                id: nextFeatureId('patch'),
+                kind: 'patch',
+                name: 'Patch',
+                sketchId: sketch.id,
+                z: 0,
+                operation: 'new',
+              }),
+          },
+          {
+            id: 'cad.surface.offset',
+            label: 'Offset surface',
+            onSelect: () =>
+              addSolidFeature({
+                id: nextFeatureId('offsetSurface'),
+                kind: 'offsetSurface',
+                name: 'Offset surface',
+                distance: 2,
+              }),
+          },
+          {
+            id: 'cad.surface.thicken',
+            label: 'Thicken',
+            onSelect: () =>
+              addSolidFeature({
+                id: nextFeatureId('thicken'),
+                kind: 'thicken',
+                name: 'Thicken',
+                thickness: 2,
+                side: 'outside',
+              }),
+          },
+          {
+            id: 'cad.surface.stitch',
+            label: 'Stitch',
+            onSelect: () =>
+              addSolidFeature({
+                id: nextFeatureId('stitch'),
+                kind: 'stitch',
+                name: 'Stitch',
+                tolerance: 0.001,
+              }),
+          },
+          {
+            id: 'cad.surface.unstitch',
+            label: 'Unstitch',
+            onSelect: () =>
+              addSolidFeature({
+                id: nextFeatureId('unstitch'),
+                kind: 'unstitch',
+                name: 'Unstitch',
+              }),
+          },
+          {
+            id: 'cad.surface.reverse',
+            label: 'Reverse normal',
+            onSelect: () =>
+              addSolidFeature({
+                id: nextFeatureId('reverseNormal'),
+                kind: 'reverseNormal',
+                name: 'Reverse normal',
+              }),
+          },
         ],
       },
 
@@ -988,6 +1282,43 @@ export function CadPanel() {
                     ))}
                   </div>
                 ))}
+            </div>
+          )}
+          {(result?.referenceGeometry.length ?? 0) > 0 && (
+            <div className="mt-3">
+              <div className="mb-1 text-xs font-medium text-muted-foreground">
+                Reference geometry
+              </div>
+              <ul className="space-y-1">
+                {result?.referenceGeometry.map((entry) => (
+                  <li
+                    key={entry.id}
+                    className={cn(
+                      'flex items-center gap-1 rounded-md bg-muted/50 px-2 py-1 text-xs',
+                      !entry.visible && 'opacity-50',
+                    )}
+                  >
+                    <span className="min-w-0 flex-1 truncate">{entry.name}</span>
+                    <span className="text-muted-foreground">
+                      {entry.kind.replace('construction', '').toLowerCase()}{' '}
+                      {entry.origin.map((v) => v.toFixed(0)).join(', ')}
+                    </span>
+                    <Button
+                      size="sm"
+                      variant="ghost"
+                      className="h-6 px-1"
+                      aria-label={`${entry.visible ? 'Hide' : 'Show'} ${entry.name}`}
+                      onClick={() =>
+                        updateFeature(entry.id, {
+                          visible: !entry.visible,
+                        } as Partial<CadSolidFeature>)
+                      }
+                    >
+                      {entry.visible ? <Eye className="size-3" /> : <EyeOff className="size-3" />}
+                    </Button>
+                  </li>
+                ))}
+              </ul>
             </div>
           )}
           <div className="mt-3">

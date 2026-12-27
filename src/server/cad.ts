@@ -163,9 +163,7 @@ const featureInput = z.discriminatedUnion('kind', [
     kind: z.literal('extrude'),
     sketchId: featureId,
     depth: num.refine((value) => value !== 0, 'depth must be non-zero'),
-    extent: z
-      .enum(['distance', 'symmetric', 'two-sided', 'through-all', 'to-object'])
-      .optional(),
+    extent: z.enum(['distance', 'symmetric', 'two-sided', 'through-all', 'to-object']).optional(),
     depth2: num.optional(),
     targetZ: num.optional(),
     thinWall: num.optional(),
