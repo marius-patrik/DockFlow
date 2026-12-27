@@ -2487,3 +2487,17 @@ Older entries: `docs/maintenance-log-archive.md`.
   auto-MCP, EN/CS/SK strings. Unit tests 11/11 incl. Typst
   round-trip; parity 78→83 checked / 706 remain. Contract
   `docs/plans/document-insert-pages.md`.
+- 2026-12-27: Styling §X dock/rail preview: Settings → Pinned panels
+  gains a live miniature stage (`DockRailPreview`) rendering the
+  pinned surface where the real one sits — floating dock (position/
+  align/scaled offset/size, labels, running indicator, settings
+  button, hover magnification gated by motion preference, auto-hide
+  dashed hint), side/top/bottom activity bars (side, align, start
+  button, labels), sidebar strip, hidden bare stage — from the same
+  `general.pinnedDock*`/`general.activityBar*` snapshot and
+  `--dock-*`/`--activitybar-*` theme vars as the shell, with a
+  localised caption readout (EN/CS/SK `dockPreview.*`). Pure engine
+  `src/lib/dock-preview/` (resolve + caption, clamps mirror the live
+  dock), unit tests 11/11 + i18n parity. Contract
+  `docs/plans/styling-dock-preview.md`; §X box flipped (178 done /
+  58 open on this base).

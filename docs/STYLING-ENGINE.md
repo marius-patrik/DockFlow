@@ -681,7 +681,10 @@ parameter values. Every row must be a Dockflow parameter:
   mode
 - [ ] Contrast warnings in theme editor (§K)
 - [ ] Var search + "where used" in theme editor
-- [ ] Dock/rail preview in settings (miniature surface)
+- [x] Dock/rail preview in settings (miniature surface):
+  Settings → Pinned panels renders a live scaled stage from the same
+  settings snapshot + `--dock-*`/`--activitybar-*` vars as the shell
+  (all placements, hover magnification, caption readout)
 - [ ] Import macOS/Windows/VS Code theme files into layers
 
 ## Y. Verification

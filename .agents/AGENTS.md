@@ -461,7 +461,7 @@ reference/history load just-in-time). Update it same-change.
   (diff vs stack base); only `THEME_MANAGED_KEYS` may be set by a layer.
   Settings per profile: snapshots, switch captures/restores, no leakage;
   manifest `extends` stacks parents first, `keybindings.json` is a layer kind.
-  Icon packs/mappings/custom SVGs are settings layers (`icon-theme.ts`).
+  Icon packs/mappings/SVGs are layers; dock/rail previews live in Settings.
 
 ## Maintenance log
 
