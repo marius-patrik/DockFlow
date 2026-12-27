@@ -1,45 +1,21 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
-import {
-  BarChart3,
-  Bold,
-  Circle,
-  Copy,
-  Diamond,
-  Download,
-  EyeOff,
-  ImagePlus,
-  Italic,
-  LayoutGrid,
-  Minus,
-  Play,
-  Plus,
-  Presentation,
-  Redo2,
-  Save,
-  Square,
-  Star,
-  Table,
-  Trash2,
-  Triangle,
-  Type,
-  Underline,
-  Undo2,
-  Upload,
-} from 'lucide-react';
+import { ImagePlus } from 'lucide-react';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { PanelLoading, SignInRequired } from '@/components/PanelStates';
+import { loadLocalSlideDeck } from '@/components/slide/load-local-slide-deck';
+import { persistSlideDeck } from '@/components/slide/persist-slide-deck';
+import { SlideCanvas } from '@/components/slide/SlideCanvas';
 import { SlideInspector } from '@/components/slide/SlideInspector';
-import { SlideShapeView } from '@/components/slide/SlideShapeView';
+import { SlideThumbnail } from '@/components/slide/SlideThumbnail';
+import { useSlideContributions } from '@/components/slide/use-slide-contributions';
+import { useSlideKeybindings } from '@/components/slide/use-slide-keybindings';
 import { toast } from '@/components/ui/toast';
 import { useSession } from '@/lib/auth-client';
-import { useOmnibarContribution } from '@/lib/omnibar';
 import {
   applyLayoutToSlide,
   applyThemeToDeck,
   createSlideFromLayout,
-  resetSlideToLayout,
-  SLIDE_LAYOUTS,
   SLIDE_THEMES,
 } from '@/lib/slide-layouts';
 import {
@@ -56,45 +32,19 @@ import {
   type ArrangeMode,
   alignShapeToSlide,
   arrangeShape,
-  deleteSlides,
-  duplicateShape,
   duplicateSlide,
-  makeChartShape,
-  makeTableShape,
   replaceSlideText,
   visibleSlideIndexes,
 } from '@/lib/slide-operations';
-import { createDeckFromTemplate, SLIDE_TEMPLATES } from '@/lib/slide-templates';
-import { useToolbarContributions } from '@/lib/toolbar';
-import { useToolbarFocus } from '@/lib/toolbar-focus';
+import { createDeckFromTemplate } from '@/lib/slide-templates';
 import { useTRPC } from '@/lib/trpc';
-
-const LOCAL_KEY = 'dockflow-slide-deck';
-const TRANSITION_CSS: Record<string, string> = {
-  fade: 'slide-fade',
-  push: 'slide-push',
-  wipe: 'slide-wipe',
-  zoom: 'slide-zoom',
-  dissolve: 'slide-fade',
-  split: 'slide-split',
-};
-
-function loadLocal(): SlideDeck {
-  try {
-    const raw = localStorage.getItem(LOCAL_KEY);
-    if (raw) return slideDeckSchema.parse(JSON.parse(raw));
-  } catch {
-    /* fresh deck */
-  }
-  return blankDeck();
-}
 
 export function SlidePanel() {
   const { t } = useTranslation();
   const trpc = useTRPC();
   const queryClient = useQueryClient();
   const { data: session, isPending } = useSession();
-  const [deck, setDeck] = useState<SlideDeck>(loadLocal);
+  const [deck, setDeck] = useState<SlideDeck>(loadLocalSlideDeck);
   const [deckId, setDeckId] = useState<number | null>(null);
   const [baseUpdatedAt, setBaseUpdatedAt] = useState<string | undefined>();
   const [slideIndex, setSlideIndex] = useState(0);
@@ -150,7 +100,7 @@ export function SlidePanel() {
     }
     setDeck(next);
     setDirty(true);
-    localStorage.setItem(LOCAL_KEY, JSON.stringify(next));
+    persistSlideDeck(next);
   }, []);
   const mutateSlide = useCallback(
     (fn: (s: Slide) => Slide) => {
@@ -176,7 +126,7 @@ export function SlidePanel() {
     historyRef.current.future.push(deckRef.current);
     setDeck(previous);
     setDirty(true);
-    localStorage.setItem(LOCAL_KEY, JSON.stringify(previous));
+    persistSlideDeck(previous);
   }, []);
   const redo = useCallback(() => {
     const next = historyRef.current.future.pop();
@@ -184,7 +134,7 @@ export function SlidePanel() {
     historyRef.current.past.push(deckRef.current);
     setDeck(next);
     setDirty(true);
-    localStorage.setItem(LOCAL_KEY, JSON.stringify(next));
+    persistSlideDeck(next);
   }, []);
 
   const save = useCallback(async () => {
@@ -266,119 +216,30 @@ export function SlidePanel() {
     return () => clearTimeout(timer);
   }, [presenting, slide, presentAdvance]);
 
-  useEffect(() => {
-    const onKey = (e: KeyboardEvent) => {
-      const target = e.target as HTMLElement;
-      const typing =
-        target instanceof HTMLInputElement ||
-        target instanceof HTMLTextAreaElement ||
-        target instanceof HTMLSelectElement;
-      if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 's') {
-        e.preventDefault();
-        void save();
-        return;
-      }
-      if (e.key === 'F5') {
-        e.preventDefault();
-        startPresent(!e.shiftKey);
-        return;
-      }
-      if (presenting) {
-        if (['ArrowRight', 'ArrowDown', 'PageDown', ' ', 'Enter'].includes(e.key))
-          presentAdvance(1);
-        else if (['ArrowLeft', 'ArrowUp', 'PageUp'].includes(e.key)) presentAdvance(-1);
-        else if (e.key === 'Home') {
-          setSlideIndex(visibleIndexes[0]);
-          setPresentStep(0);
-        } else if (e.key === 'End') {
-          setSlideIndex(visibleIndexes[visibleIndexes.length - 1]);
-          setPresentStep(99);
-        } else if (e.key.toLowerCase() === 'b')
-          setBlankScreen(blankScreen === 'black' ? null : 'black');
-        else if (e.key.toLowerCase() === 'w')
-          setBlankScreen(blankScreen === 'white' ? null : 'white');
-        else if (e.key === 'Escape') {
-          setPresenting(false);
-          setBlankScreen(null);
-        }
-        return;
-      }
-      if (typing || editingId) return;
-      if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'z') {
-        e.preventDefault();
-        if (e.shiftKey) redo();
-        else undo();
-      } else if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'y') {
-        e.preventDefault();
-        redo();
-      } else if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'm') {
-        e.preventDefault();
-        addSlide();
-      } else if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'd') {
-        e.preventDefault();
-        if (selected) {
-          const copy = duplicateShape(selected);
-          mutateSlide((s) => ({ ...s, shapes: [...s.shapes, copy] }));
-          setSelectedId(copy.id);
-        } else {
-          mutate({
-            ...deck,
-            slides: [
-              ...deck.slides.slice(0, slideIndex + 1),
-              duplicateSlide(slide),
-              ...deck.slides.slice(slideIndex + 1),
-            ],
-          });
-          setSlideIndex(slideIndex + 1);
-        }
-      } else if (
-        selected &&
-        (e.metaKey || e.ctrlKey) &&
-        ['b', 'i', 'u'].includes(e.key.toLowerCase())
-      ) {
-        e.preventDefault();
-        const key = e.key.toLowerCase();
-        mutateShape(
-          selected.id,
-          key === 'b'
-            ? { bold: !selected.bold }
-            : key === 'i'
-              ? { italic: !selected.italic }
-              : { underline: !selected.underline },
-        );
-      } else if (selected && (e.key === 'Delete' || e.key === 'Backspace')) {
-        mutateSlide((s) => ({ ...s, shapes: s.shapes.filter((sh) => sh.id !== selected.id) }));
-        setSelectedId(null);
-      } else if (selected && e.key.startsWith('Arrow')) {
-        e.preventDefault();
-        const step = e.shiftKey ? 0.5 : 0.05;
-        mutateShape(selected.id, {
-          x: selected.x + (e.key === 'ArrowRight' ? step : e.key === 'ArrowLeft' ? -step : 0),
-          y: selected.y + (e.key === 'ArrowDown' ? step : e.key === 'ArrowUp' ? -step : 0),
-        });
-      }
-    };
-    window.addEventListener('keydown', onKey);
-    return () => window.removeEventListener('keydown', onKey);
-  }, [
-    save,
-    presenting,
-    presentAdvance,
-    visibleIndexes,
-    blankScreen,
-    editingId,
-    selected,
-    undo,
-    redo,
-    addSlide,
-    mutateSlide,
-    mutateShape,
+  useSlideKeybindings({
     deck,
     slide,
     slideIndex,
-    mutate,
+    selected,
+    presenting,
+    blankScreen,
+    editingId,
+    visibleIndexes,
+    save,
     startPresent,
-  ]);
+    presentAdvance,
+    setBlankScreen,
+    setPresenting,
+    setSlideIndex,
+    setPresentStep,
+    setSelectedId,
+    undo,
+    redo,
+    addSlide,
+    mutate,
+    mutateSlide,
+    mutateShape,
+  });
 
   const addShape = (shape: SlideShape) => {
     mutateSlide((s) => ({ ...s, shapes: [...s.shapes, shape] }));
@@ -445,290 +306,56 @@ export function SlidePanel() {
     setSlideIndex(0);
     setDirty(false);
   };
-  useOmnibarContribution('slide', {
-    placeholder: t('slide.search', { defaultValue: 'Search presentations…' }),
-    modeLabel: t('slide.title', { defaultValue: 'Slide' }),
-    icon: Presentation,
-    suggestions: (query) =>
-      (list.data ?? [])
-        .filter((d) => d.name.toLowerCase().includes(query.trim().toLowerCase()))
-        .slice(0, 12)
-        .map((d) => ({
-          id: `presentation:${d.id}`,
-          label: d.name,
-          icon: Presentation,
-          onSelect: () => void openDeck(d.id),
-        })),
-  });
-
-  useToolbarFocus(
-    selected
-      ? {
-          panelId: 'slide',
-          key: selected.id,
-          type: 'slide-shape',
-          label: selected.name || selected.kind,
-          actions: [
-            {
-              id: 'slide.shape.bold',
-              label: 'Bold',
-              icon: Bold,
-              checked: selected.bold,
-              onSelect: () => mutateShape(selected.id, { bold: !selected.bold }),
-            },
-            {
-              id: 'slide.shape.italic',
-              label: 'Italic',
-              icon: Italic,
-              checked: selected.italic,
-              onSelect: () => mutateShape(selected.id, { italic: !selected.italic }),
-            },
-            {
-              id: 'slide.shape.underline',
-              label: 'Underline',
-              icon: Underline,
-              checked: selected.underline,
-              onSelect: () => mutateShape(selected.id, { underline: !selected.underline }),
-            },
-            {
-              id: 'slide.shape.duplicate',
-              label: 'Duplicate shape',
-              icon: Copy,
-              onSelect: () => {
-                const copy = duplicateShape(selected);
-                mutateSlide((s) => ({ ...s, shapes: [...s.shapes, copy] }));
-                setSelectedId(copy.id);
-              },
-            },
-            {
-              id: 'slide.shape.delete',
-              label: 'Delete shape',
-              icon: Trash2,
-              destructive: true,
-              onSelect: () => {
-                mutateSlide((s) => ({
-                  ...s,
-                  shapes: s.shapes.filter((sh) => sh.id !== selected.id),
-                }));
-                setSelectedId(null);
-              },
-            },
-          ],
-        }
-      : null,
-  );
-
-  useToolbarContributions('slide', {
-    menus: {
-      file: [
-        {
-          id: 'slide.new',
-          label: 'New presentation',
-          icon: Plus,
-          onSelect: () => {
-            mutate(blankDeck(), false);
-            historyRef.current = { past: [], future: [] };
-            setDeckId(null);
-            setSlideIndex(0);
-          },
-        },
-        {
-          id: 'slide.new-from-template',
-          label: 'New from template',
-          icon: LayoutGrid,
-          submenu: SLIDE_TEMPLATES.map((template) => ({
-            id: `slide.template.${template.id}`,
-            label: `${template.category}: ${template.label}`,
-            onSelect: () => {
-              mutate(createDeckFromTemplate(template.id), false);
-              historyRef.current = { past: [], future: [] };
-              setDeckId(null);
-              setSlideIndex(0);
-              setSelectedId(null);
-            },
-          })),
-        },
-        {
-          id: 'slide.save-copy',
-          label: 'Save a copy',
-          icon: Copy,
-          onSelect: () => {
-            void duplicateDeck
-              .mutateAsync({ deck: deckRef.current })
-              .then((row) => {
-                void queryClient.invalidateQueries({
-                  queryKey: trpc.presentations.list.queryKey(),
-                });
-                toast.add({ title: `Saved copy “${row.name}”` });
-              })
-              .catch((error) =>
-                toast.add({ title: 'Save a copy failed', description: String(error) }),
-              );
-          },
-        },
-        {
-          id: 'slide.import',
-          label: 'Import .pptx…',
-          icon: Upload,
-          onSelect: () => fileRef.current?.click(),
-        },
-        {
-          id: 'slide.export',
-          label: 'Export .pptx',
-          icon: Download,
-          onSelect: () => void doExport(),
-        },
-        {
-          id: 'file.save',
-          label: 'Save presentation',
-          icon: Save,
-          shortcut: '⌘S',
-          onSelect: () => void save(),
-        },
-      ],
-      edit: [
-        { id: 'edit.undo', label: 'Undo', icon: Undo2, shortcut: '⌘Z', onSelect: undo },
-        { id: 'edit.redo', label: 'Redo', icon: Redo2, shortcut: '⌘⇧Z', onSelect: redo },
-      ],
-      view: [
-        {
-          id: 'slide.sorter',
-          label: 'Slide sorter',
-          icon: LayoutGrid,
-          checked: sorter,
-          onSelect: () => setSorter(!sorter),
-        },
-        {
-          id: 'slide.grid',
-          label: 'Gridlines',
-          checked: showGrid,
-          onSelect: () => setShowGrid(!showGrid),
-        },
-      ],
-      panel: {
-        label: t('slide.title', { defaultValue: 'Slide' }),
-        items: [
-          {
-            id: 'slide.add-slide',
-            label: 'New slide',
-            icon: Plus,
-            shortcut: '⌘M',
-            submenu: SLIDE_LAYOUTS.map((layout) => ({
-              id: `slide.add-slide.${layout.id}`,
-              label: layout.label,
-              onSelect: () => addSlide(layout.id),
-            })),
-          },
-          {
-            id: 'slide.add-text',
-            label: 'Add text box',
-            icon: Type,
-            onSelect: () => insertKind('text'),
-          },
-          {
-            id: 'slide.add-rect',
-            label: 'Add rectangle',
-            icon: Square,
-            onSelect: () => insertKind('rect'),
-          },
-          {
-            id: 'slide.add-ellipse',
-            label: 'Add ellipse',
-            icon: Circle,
-            onSelect: () => insertKind('ellipse'),
-          },
-          {
-            id: 'slide.add-triangle',
-            label: 'Add triangle',
-            icon: Triangle,
-            onSelect: () => insertKind('triangle'),
-          },
-          {
-            id: 'slide.add-diamond',
-            label: 'Add diamond',
-            icon: Diamond,
-            onSelect: () => insertKind('diamond'),
-          },
-          {
-            id: 'slide.add-star',
-            label: 'Add star',
-            icon: Star,
-            onSelect: () => insertKind('star'),
-          },
-          {
-            id: 'slide.add-line',
-            label: 'Add line',
-            icon: Minus,
-            onSelect: () => insertKind('line'),
-          },
-          {
-            id: 'slide.add-table',
-            label: 'Insert table',
-            icon: Table,
-            onSelect: () => addShape(makeTableShape()),
-          },
-          {
-            id: 'slide.add-chart',
-            label: 'Insert chart',
-            icon: BarChart3,
-            onSelect: () => addShape(makeChartShape()),
-          },
-          {
-            id: 'slide.reset-slide',
-            label: 'Reset slide',
-            icon: LayoutGrid,
-            separatorBefore: true,
-            onSelect: () => mutateSlide((s) => resetSlideToLayout(s, deckRef.current)),
-          },
-          {
-            id: 'slide.delete-slide',
-            label: 'Delete slide',
-            icon: Trash2,
-            destructive: true,
-            onSelect: () => {
-              mutate(deleteSlides(deckRef.current, [slideIndex]));
-              setSlideIndex(Math.max(0, slideIndex - 1));
-              setSelectedId(null);
-            },
-          },
-          {
-            id: 'slide.hide-slide',
-            label: slide.hidden ? 'Unhide slide' : 'Hide slide',
-            icon: EyeOff,
-            separatorBefore: true,
-            onSelect: () => mutateSlide((s) => ({ ...s, hidden: !s.hidden })),
-          },
-          {
-            id: 'slide.present-current',
-            label: 'Present from current slide',
-            icon: Play,
-            onSelect: () => startPresent(false),
-          },
-          {
-            id: 'slide.present',
-            label: 'Present from beginning',
-            icon: Play,
-            onSelect: () => startPresent(true),
-          },
-        ],
-      },
+  useSlideContributions({
+    deck,
+    slide,
+    slideIndex,
+    selected,
+    dirty,
+    sorter,
+    showGrid,
+    presentations: list.data ?? [],
+    openDeck,
+    mutate,
+    mutateSlide,
+    mutateShape,
+    setSelectedId,
+    setSlideIndex,
+    setSorter,
+    setShowGrid,
+    addSlide,
+    insertKind,
+    addShape,
+    save,
+    undo,
+    redo,
+    startPresent,
+    doExport,
+    newPresentation: () => {
+      mutate(blankDeck(), false);
+      historyRef.current = { past: [], future: [] };
+      setDeckId(null);
+      setSlideIndex(0);
     },
-    actions: [
-      { id: 'slide.add-slide', label: 'Add slide', icon: Plus, onSelect: () => addSlide() },
-      { id: 'slide.present', label: 'Present', icon: Play, onSelect: () => startPresent(true) },
-      {
-        id: 'slide.export',
-        label: 'Export .pptx',
-        icon: Download,
-        onSelect: () => void doExport(),
-      },
-    ],
-    status: [
-      {
-        id: 'slide.status',
-        label: `${slideIndex + 1} / ${deck.slides.length}${slide.hidden ? ' (hidden)' : ''}${dirty ? ' • unsaved' : ''}`,
-      },
-    ],
+    newFromTemplate: (templateId) => {
+      mutate(createDeckFromTemplate(templateId), false);
+      historyRef.current = { past: [], future: [] };
+      setDeckId(null);
+      setSlideIndex(0);
+      setSelectedId(null);
+    },
+    saveCopy: () => {
+      void duplicateDeck
+        .mutateAsync({ deck: deckRef.current })
+        .then((row) => {
+          void queryClient.invalidateQueries({
+            queryKey: trpc.presentations.list.queryKey(),
+          });
+          toast.add({ title: `Saved copy \u201c${row.name}\u201d` });
+        })
+        .catch((error) => toast.add({ title: 'Save a copy failed', description: String(error) }));
+    },
+    importPptx: () => fileRef.current?.click(),
   });
 
   if (isPending) return <PanelLoading label="Loading Slide…" />;
@@ -772,7 +399,7 @@ export function SlidePanel() {
       };
       setDeck(next);
       setDirty(true);
-      localStorage.setItem(LOCAL_KEY, JSON.stringify(next));
+      persistSlideDeck(next);
     };
     const up = () => {
       dragRef.current = null;
@@ -785,156 +412,51 @@ export function SlidePanel() {
     window.addEventListener('pointerup', up);
   };
 
-  const footer = (index: number) => (
-    <>
-      {deck.showFooter && deck.footerText && (
-        <div
-          className="absolute bottom-[2%] left-[4%] text-xs"
-          style={{ color: deck.theme.text, fontSize: 12 * fontScale }}
-        >
-          {deck.footerText}
-        </div>
-      )}
-      {deck.showDate && (
-        <div
-          className="absolute right-[8%] bottom-[2%] text-xs"
-          style={{ color: deck.theme.text, fontSize: 12 * fontScale }}
-        >
-          {new Date().toLocaleDateString('en-GB')}
-        </div>
-      )}
-      {deck.showSlideNumber && (
-        <div
-          className="absolute right-[3%] bottom-[2%] text-xs"
-          style={{ color: deck.theme.text, fontSize: 12 * fontScale }}
-        >
-          {index + 1}
-        </div>
-      )}
-    </>
+  const renderSlide = (target: Slide, index: number, interactive: boolean) => (
+    <SlideCanvas
+      deck={deck}
+      target={target}
+      index={index}
+      interactive={interactive}
+      presenting={presenting}
+      presentStep={presentStep}
+      showGrid={showGrid}
+      scale={scale}
+      fontScale={fontScale}
+      selectedId={selectedId}
+      editingId={editingId}
+      canvasRef={canvasRef}
+      onPointerDown={onPointerDown}
+      onBackgroundPointerDown={() => {
+        setSelectedId(null);
+        setEditingId(null);
+      }}
+      onDoubleClick={(s) => setEditingId(s.id)}
+      onTextChange={(s, text) => mutateShape(s.id, { text })}
+      onEditEnd={() => setEditingId(null)}
+    />
   );
 
-  const renderSlide = (target: Slide, index: number, interactive: boolean) => {
-    let clickSeen = 0;
-    return (
-      <div
-        ref={interactive ? canvasRef : undefined}
-        className="relative w-full shadow-lg"
-        style={{
-          aspectRatio: `${deck.widthIn} / ${deck.heightIn}`,
-          background: target.background,
-          backgroundImage:
-            interactive && showGrid
-              ? 'linear-gradient(to right, rgba(128,128,128,0.18) 1px, transparent 1px), linear-gradient(to bottom, rgba(128,128,128,0.18) 1px, transparent 1px)'
-              : undefined,
-          backgroundSize: interactive && showGrid ? `${scale / 2}px ${scale / 2}px` : undefined,
-          animation:
-            presenting && target.transition.kind !== 'none'
-              ? `${TRANSITION_CSS[target.transition.kind]} ${target.transition.durationMs}ms ease both`
-              : undefined,
-        }}
-        onPointerDown={
-          interactive
-            ? () => {
-                setSelectedId(null);
-                setEditingId(null);
-              }
-            : undefined
-        }
-      >
-        <style>{`@keyframes slide-fade{from{opacity:0}to{opacity:1}}@keyframes slide-push{from{transform:translateX(6%);opacity:.4}to{transform:none;opacity:1}}@keyframes slide-wipe{from{clip-path:inset(0 100% 0 0)}to{clip-path:inset(0 0 0 0)}}@keyframes slide-zoom{from{transform:scale(.92);opacity:0}to{transform:scale(1);opacity:1}}@keyframes slide-split{from{clip-path:inset(50% 0 50% 0)}to{clip-path:inset(0 0 0 0)}}`}</style>
-        {target.shapes.map((shape) => {
-          const animated = shape.animation.effect !== 'none';
-          if (animated && shape.animation.start === 'on-click') clickSeen += 1;
-          const revealed =
-            !presenting ||
-            !animated ||
-            shape.animation.start !== 'on-click' ||
-            clickSeen <= presentStep;
-          return (
-            <SlideShapeView
-              key={shape.id}
-              shape={shape}
-              deckWidthIn={deck.widthIn}
-              deckHeightIn={deck.heightIn}
-              fontScale={fontScale}
-              accent={deck.theme.accent}
-              selected={interactive && shape.id === selectedId}
-              editing={interactive && editingId === shape.id}
-              interactive={interactive}
-              style={{
-                opacity: revealed ? undefined : 0,
-                transition: presenting
-                  ? `opacity ${shape.animation.durationMs}ms ease ${shape.animation.delayMs}ms, transform ${shape.animation.durationMs}ms ease ${shape.animation.delayMs}ms`
-                  : undefined,
-              }}
-              onPointerDown={onPointerDown}
-              onDoubleClick={(s) => setEditingId(s.id)}
-              onTextChange={(s, text) => mutateShape(s.id, { text })}
-              onEditEnd={() => setEditingId(null)}
-            />
-          );
-        })}
-        {footer(index)}
-      </div>
-    );
-  };
-
   const thumbnail = (s: Slide, i: number) => (
-    <button
+    <SlideThumbnail
       key={s.id}
-      type="button"
-      draggable
-      className={`rounded-md border p-1 text-left ${i === slideIndex ? 'border-[var(--ring)]' : ''} ${s.hidden ? 'opacity-50' : ''}`}
-      onClick={() => {
-        setSlideIndex(i);
+      deck={deck}
+      slide={s}
+      index={i}
+      active={i === slideIndex}
+      dragSlideRef={dragSlideRef}
+      onSelect={(index) => {
+        setSlideIndex(index);
         setSelectedId(null);
       }}
-      onDragStart={() => {
-        dragSlideRef.current = i;
-      }}
-      onDragOver={(e) => e.preventDefault()}
-      onDrop={() => {
-        const from = dragSlideRef.current;
-        dragSlideRef.current = null;
-        if (from === null || from === i) return;
+      onReorder={(from, to) => {
         const slides = [...deck.slides];
         const [moved] = slides.splice(from, 1);
-        slides.splice(i, 0, moved);
+        slides.splice(to, 0, moved);
         mutate({ ...deck, slides });
-        setSlideIndex(i);
+        setSlideIndex(to);
       }}
-    >
-      <div
-        className="relative w-full overflow-hidden"
-        style={{ aspectRatio: `${deck.widthIn}/${deck.heightIn}`, background: s.background }}
-      >
-        {s.shapes.slice(0, 8).map((sh) => (
-          <div
-            key={sh.id}
-            className="absolute overflow-hidden text-[6px]"
-            style={{
-              left: `${(sh.x / deck.widthIn) * 100}%`,
-              top: `${(sh.y / deck.heightIn) * 100}%`,
-              width: `${(sh.w / deck.widthIn) * 100}%`,
-              height: `${(sh.h / deck.heightIn) * 100}%`,
-              background:
-                sh.kind === 'text' || sh.kind === 'table' || sh.kind === 'chart'
-                  ? 'transparent'
-                  : sh.fill,
-              color: sh.color,
-            }}
-          >
-            {sh.text}
-          </div>
-        ))}
-      </div>
-      <span className="flex items-center gap-1 text-xs text-muted-foreground">
-        {i + 1}
-        {s.transition.kind !== 'none' && <Star className="h-3 w-3" aria-label="Has transition" />}
-        {s.hidden && <EyeOff className="h-3 w-3" aria-label="Hidden slide" />}
-      </span>
-    </button>
+    />
   );
 
   if (presenting) {
