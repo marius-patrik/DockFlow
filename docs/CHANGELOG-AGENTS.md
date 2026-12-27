@@ -3039,3 +3039,13 @@ Older entries: `docs/maintenance-log-archive.md`.
   on each open. Suggestion selected on focus (stem only in
   Explorer), localised `smartDefaultHint` EN/CS/SK. Unit tests
   14/14 + i18n parity.
+- 2026-12-27: Image parity slice 19 verification matrices §34:
+  blend modes vs independent reference formulas (Behind/Clear added;
+  vivid/linear/pin-light scaling, PDF soft-light and Behind alpha
+  fixed by the matrix), 23 adjustment types (9 implemented: colour
+  lookup, selective colour, shadows/highlights, HDR toning,
+  desaturate, match/replace colour, equalize, variations), export
+  matrix 18 formats (10 encodes magic-verified, 8 status), panel
+  inventory 40, size tiers + latency probe; panel Verification
+  matrices section; image.verificationCatalogue/verifyMatrices
+  auto-MCP; unit tests 9/9, matrices 113 pass/0 fail/12 status.

@@ -1591,6 +1591,19 @@ const aiDoc = await createDocument('ai', 64, 64, { background: 'transparent' });
   );
   const probe = await caller.toolProbe({ id: 'brush' });
   assert(probe.pass && probe.evidence.includes('falloff'), 'single tool probe evidence');
+
+  // Slice 19: verification matrices (§34)
+  const catalogue = await caller.verificationCatalogue();
+  assert(catalogue.sections.length === 5, 'verification catalogue sections');
+  assert(catalogue.exportMatrix.length === 18, 'export matrix formats');
+  const matrices = await caller.verifyMatrices();
+  for (const section of matrices.sections)
+    assert(section.failed === 0, `verification matrix ${section.section} passes`);
+  const blendOnly = await caller.verifyMatrices({ section: 'blend' });
+  assert(
+    blendOnly.sections.length === 1 && blendOnly.sections[0]!.passed >= 30,
+    'blend matrix modes verified',
+  );
 }
 
 // MCP projection: slice-5+6+7 procedures become dockflow_image_* tools.
@@ -1785,6 +1798,8 @@ for (const name of [
   'dockflow_image_toolInventory',
   'dockflow_image_verifyTools',
   'dockflow_image_toolProbe',
+  'dockflow_image_verificationCatalogue',
+  'dockflow_image_verifyMatrices',
 ])
   assert(
     imageTools.some((tool) => tool.name === name),
