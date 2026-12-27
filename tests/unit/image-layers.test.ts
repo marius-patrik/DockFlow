@@ -40,8 +40,8 @@ describe('image layers & compositing (§46)', () => {
     // Component modes: color takes hue/sat of src, lightness of dst.
     const coloured = blendRgb('color', [0.5, 0.5, 0.5], [1, 0, 0]);
     expect(coloured[0]).toBeGreaterThan(coloured[1]);
-    expect(blendRgb('darker-color', dst, src)).toEqual(src);
-    expect(blendRgb('lighter-color', dst, src)).toEqual(dst);
+    expect(blendRgb('darker-color', dst, src)).toEqual(dst);
+    expect(blendRgb('lighter-color', dst, src)).toEqual(src);
   });
 
   test('porter-duff partial alpha and opacity/fill separation', () => {
