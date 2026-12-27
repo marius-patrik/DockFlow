@@ -249,7 +249,7 @@ Not built. 602-item checklist in `docs/parity/photoshop.md`; plan+contract
 latency tiers). Stack choices D1–D9 pending Patrik; no implementation/deps
 until picks land.
 
-### 5.14 KiCad (PCB designer parity) — slice 1 built
+### 5.14 PCB (KiCad parity) — slice 1 built
 531-item checklist in `docs/parity/kicad.md`; plan + contract in
 `docs/plans/kicad-editor.md`. Patrik approved the recommended stack
 (Clipper2, custom router, ngspice, three.js/OCCT). Slice 1: panel `kicad`
@@ -268,7 +268,7 @@ client, sketch+extrude first slice). Dependency choices pending Patrik
 (OpenCascade server-native vs WASM, three.js viewport, planegcs vs custom
 sketch solver, CalculiX FEA, CAM engine — options with trade-offs in plan).
 
-### 5.16 Blender (3D editor parity) — planned
+### 5.16 3D Model (Blender parity) — planned
 Not built. 715-item checklist in `docs/parity/blender.md`; plan + contract
 in `docs/plans/blender-editor.md` (scene/data-block model, server-side
 evaluation/simulation/baking/path tracing, client viewport interaction

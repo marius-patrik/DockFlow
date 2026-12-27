@@ -210,7 +210,7 @@ export const PANEL_REGISTRY: Record<PanelId, PanelDefinition> = {
     titleKey: 'illustrator',
     component: lazyPanel(
       () => import('@/panels/IllustratorPanel').then((m) => ({ default: m.IllustratorPanel })),
-      'Loading Illustrator…',
+      'Loading Vector…',
     ),
   },
   terminal: {
@@ -226,7 +226,7 @@ export const PANEL_REGISTRY: Record<PanelId, PanelDefinition> = {
     titleKey: 'blender',
     component: lazyPanel(
       () => import('@/panels/BlenderPanel').then((m) => ({ default: m.BlenderPanel })),
-      'Loading Blender…',
+      'Loading 3D Model…',
     ),
   },
   kicad: {
@@ -234,7 +234,7 @@ export const PANEL_REGISTRY: Record<PanelId, PanelDefinition> = {
     titleKey: 'kicad',
     component: lazyPanel(
       () => import('@/panels/KicadPanel').then((m) => ({ default: m.KicadPanel })),
-      'Loading KiCad…',
+      'Loading PCB…',
     ),
   },
   cad: {

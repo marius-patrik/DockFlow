@@ -339,7 +339,7 @@ export function IllustratorPanel() {
   useToolbarContributions('illustrator', {
     menus: {
       panel: {
-        label: 'Illustrator',
+        label: 'Vector',
         items: [
           { id: 'illustrator.save', label: 'Save', shortcut: 'mod+s', onSelect: () => void save() },
           { id: 'illustrator.import-svg', label: 'Import SVG…', onSelect: importSvgFile },

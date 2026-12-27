@@ -15,10 +15,10 @@ export const PANEL_CATALOGUE = [
   { id: 'keychain', title: 'Keychain' },
   { id: 'document', title: 'Document' },
   { id: 'image', title: 'Image' },
-  { id: 'illustrator', title: 'Illustrator' },
+  { id: 'illustrator', title: 'Vector' },
   { id: 'terminal', title: 'Terminal' },
-  { id: 'blender', title: 'Blender' },
-  { id: 'kicad', title: 'KiCad' },
+  { id: 'blender', title: '3D Model' },
+  { id: 'kicad', title: 'PCB' },
   { id: 'cad', title: 'CAD' },
   { id: 'settings', title: 'Settings' },
 ] as const;

@@ -122,7 +122,7 @@ export function KicadPanel() {
         { id: 'kicad.export', label: 'Export .kicad_sch', icon: Download, onSelect: exportFile },
       ],
       panel: {
-        label: 'KiCad',
+        label: 'PCB',
         items: [
           { id: 'kicad.clear', label: 'Clear sheet', icon: Eraser, onSelect: () => setSchematic(emptySchematic()) },
           {
@@ -144,7 +144,7 @@ export function KicadPanel() {
 
   useOmnibarContribution('kicad', {
     placeholder: 'Search symbols…',
-    modeLabel: 'KiCad',
+    modeLabel: 'PCB',
     icon: CircuitBoard,
     emptySuggestionsLabel: 'No symbols match',
     suggestions: (value) => searchSymbols(value).slice(0, 12).map((def) => ({
@@ -270,7 +270,7 @@ export function KicadPanel() {
     }
   }, [schematic, view, selected, wireStart, cursor, placing]);
 
-  if (isPending) return <PanelEmpty icon={<CircuitBoard />} title="KiCad" description="Loading…" />;
+  if (isPending) return <PanelEmpty icon={<CircuitBoard />} title="PCB" description="Loading…" />;
   if (!session) return <SignInRequired />;
 
   const hitSymbol = (x: number, y: number) =>

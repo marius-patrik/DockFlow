@@ -817,3 +817,9 @@ medians (`scripts/latency-check.ts`, 4x regression gate).
   import (.gltf/.glb, asset kept for viewport geometry) + export
   (primitives as indexed meshes, cameras), MCP tools auto-projected
   as `dockflow_blender_*`. Smoke `scripts/blender-smoke.ts`.
+
+- 2026-12-27 Panel display names: `blender` panel shows as **3D Model**,
+  `kicad` as **PCB**, `illustrator` as **Vector** (EN; CS/SK Vektor /
+  3D model / PCB), `image` already **Image** — generic names like CAD /
+  Slide / Document. Internal ids, routers, tables and file names keep the
+  parity-target names.

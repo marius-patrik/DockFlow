@@ -230,9 +230,9 @@ export function BlenderPanel() {
     ],
   });
 
-  if (isPending) return <PanelLoading label="Loading Blender…" />;
-  if (!session) return <SignInRequired description="Sign in to open the Blender editor." />;
-  if (error && !document) return <PanelError title="Blender" error={new Error(error)} onRetry={() => setError(null)} />;
+  if (isPending) return <PanelLoading label="Loading 3D Model…" />;
+  if (!session) return <SignInRequired description="Sign in to open the 3D Model editor." />;
+  if (error && !document) return <PanelError title="3D Model" error={new Error(error)} onRetry={() => setError(null)} />;
   if (!document) return <PanelLoading label="Opening scene…" />;
 
   return (
