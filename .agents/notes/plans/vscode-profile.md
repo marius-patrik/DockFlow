@@ -14,7 +14,7 @@
 **No profile special-case components. No `if (profile === 'vscode')`
 branches. No VS-Code-only chrome code.** Every difference between the
 VS Code profile and the Dockflow profile is expressed as data in the
-profile layer stack (`profiles/vscode/{layout,color,ui-icons,file-icons,
+profile layer stack (`.data/profiles/vscode/{layout,color,ui-icons,file-icons,
 context-menu}.json`) resolved over the same components every profile
 uses (ADR-0024 stacking themes/profiles, ADR-0025 pinned placement).
 
@@ -342,7 +342,7 @@ Nothing installed by this plan; picks needed before slices 3/11.
   handlers exist. Aliases carry no default binding:
   `keybindings.overrides` is now theme-managed, so any profile can ship
   a keymap as layer data; the VS Code profile ships its keymap in
-  `profiles/vscode/keybindings.json` (mod+shift+p, mod+p, mod+b/j/alt+b,
+  `.data/profiles/vscode/keybindings.json` (mod+shift+p, mod+p, mod+b/j/alt+b,
   mod+k z, zoom, mod+shift+e/g, mod+n/s/shift+s/w/shift+t, mod+\,
   mod+`, mod+,, mod+k mod+s/t) and unbinds conflicting Dockflow
   defaults in that profile only. Palette gains a searchable Commands

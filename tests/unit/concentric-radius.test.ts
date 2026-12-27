@@ -37,7 +37,7 @@ describe('concentric radius (STYLING-ENGINE §G)', () => {
     expect(Math.max(0, 999 - 4)).toBeGreaterThan(100);
     expect(Math.max(0, 16 - 4)).toBe(12);
     // VS Code ships a 6px omnibar radius as data: chip derives to 2px.
-    const vscode = json('profiles/vscode/color.json');
+    const vscode = json('.data/profiles/vscode/color.json');
     const vars = vscode.settings?.['appearance.themeVars']?.dark ?? {};
     expect(vars['--omnibar-radius']).toBe('6px');
     expect(Math.max(0, 6 - 4)).toBe(2);
@@ -46,7 +46,7 @@ describe('concentric radius (STYLING-ENGINE §G)', () => {
   });
 
   test('explicit profile values still win as data (macOS dock)', () => {
-    const macos = json('profiles/macos/color.json');
+    const macos = json('.data/profiles/macos/color.json');
     const text = JSON.stringify(macos);
     expect(text).toContain('"--dock-button-radius":"0.75rem"');
   });

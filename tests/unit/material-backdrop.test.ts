@@ -9,7 +9,7 @@ const shell = readFileSync(
   'utf8',
 );
 const profile = (path: string) =>
-  JSON.parse(readFileSync(new URL(`../../profiles/${path}`, import.meta.url), 'utf8'));
+  JSON.parse(readFileSync(new URL(`../../.data/profiles/${path}`, import.meta.url), 'utf8'));
 
 describe('window backdrop + sidebar material (§D/§M)', () => {
   test('vars registered with stock defaults', () => {

@@ -138,9 +138,9 @@ describe('window minimize effect (§H/§N)', () => {
   });
 
   test('profile data: macOS genie, Windows scale, VS Code none', () => {
-    const macos = JSON.parse(read('profiles/macos/layout.json'));
-    const windows = JSON.parse(read('profiles/windows/layout.json'));
-    const vscode = JSON.parse(read('profiles/vscode/layout.json'));
+    const macos = JSON.parse(read('.data/profiles/macos/layout.json'));
+    const windows = JSON.parse(read('.data/profiles/windows/layout.json'));
+    const vscode = JSON.parse(read('.data/profiles/vscode/layout.json'));
     expect(macos.settings['appearance.windowMinimizeEffect']).toBe('genie');
     expect(macos.settings['general.pinnedDockMinimizeIntoIcon']).toBe(true);
     expect(windows.settings['appearance.windowMinimizeEffect']).toBe('scale');

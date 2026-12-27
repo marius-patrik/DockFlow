@@ -7,9 +7,9 @@ import { jsonObjectInput } from './bounded-json';
 import { protectedProcedure, t } from './procedure';
 
 /**
- * User profile folders on disk: data/profiles/<userId>/<profileId>/
+ * User profile folders on disk: .data/user-profiles/<userId>/<profileId>/
  * {profile,layout,color,ui-icons,file-icons,context-menu,keybindings,video}.json — the same folder
- * shape as the built-ins in repo profiles/. The settings record
+ * shape as the built-ins in repo .data/profiles/. The settings record
  * (Postgres, per account) is the sync source of truth; `sync` mirrors
  * it to folders so profiles are real files the user can inspect/copy,
  * and `list` reads folders back (e.g. dropped in by hand).
@@ -30,7 +30,7 @@ function userDir(userId: string): string {
   const sanitised = userId.replace(/[^A-Za-z0-9_-]/g, '_');
   const suffix =
     sanitised === userId ? '' : `-${createHash('sha256').update(userId).digest('hex').slice(0, 8)}`;
-  const base = path.join(ROOT, 'data', 'profiles');
+  const base = path.join(ROOT, '.data', 'user-profiles');
   const dir = path.join(base, `${sanitised || 'user'}${suffix}`);
   if (!dir.startsWith(base + path.sep)) throw new Error('Invalid user id');
   return dir;
@@ -70,7 +70,7 @@ async function writeProfileFolder(
 }
 
 export const profilesRouter = t.router({
-  /** Mirror the account's user profiles to data/profiles/<userId>/. */
+  /** Mirror the account's user profiles to .data/user-profiles/<userId>/. */
   sync: protectedProcedure
     .input(z.object({ profiles: z.array(profileInput).max(64) }))
     .mutation(async ({ ctx, input }) => {

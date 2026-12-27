@@ -7,7 +7,7 @@ import { type CommandAlias, registerCommandAlias } from '@/lib/keybindings';
  * commands stay out until their handlers exist, never faked.
  *
  * Aliases carry no default binding: the VS Code keymap ships as profile
- * data (`keybindings.overrides` in profiles/vscode/keybindings.json), so
+ * data (`keybindings.overrides` in .data/profiles/vscode/keybindings.json), so
  * other profiles keep Dockflow bindings and any profile can ship its
  * own keymap the same way.
  */
