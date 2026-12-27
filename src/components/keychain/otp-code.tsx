@@ -1,3 +1,4 @@
+import { cn } from 'cn';
 import { Camera, QrCode } from 'lucide-react';
 import { useEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
@@ -14,7 +15,6 @@ import {
   startQrCameraScan,
 } from '@/lib/keychain-otp';
 import type { OtpSecretConfig } from '@/lib/keychain-types';
-import { cn } from '@/lib/utils';
 import { CopyButton } from './fields';
 import { RefreshCw } from './icon';
 

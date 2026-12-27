@@ -1,7 +1,5 @@
-import dns from 'node:dns/promises';
 import { createReadStream } from 'node:fs';
 import { mkdir, stat, writeFile } from 'node:fs/promises';
-import net from 'node:net';
 import path from 'node:path';
 import { TRPCError } from '@trpc/server';
 import { and, desc, eq, ilike, lt, or } from 'drizzle-orm';
@@ -14,7 +12,11 @@ import {
 } from '../db/browser-schema';
 import { blocklistRegexes, isBlockedHostname } from '../lib/browser-blocklist';
 import type { Session } from './auth';
+import { decodeBase64WithCap } from './decode-base64-with-cap';
+import { fetchUpstream } from './fetch-upstream';
 import { protectedProcedure, requireDb, t } from './procedure';
+import { PayloadTooLargeError, readBodyWithCap } from './read-body-with-cap';
+import { assertUpstreamUrlAllowed } from './upstream-url';
 
 /**
  * Browser panel server: wisp websocket, scramjet asset serving, the
@@ -61,11 +63,16 @@ wisp.options.wisp_motd = 'Dockflow browser wisp endpoint';
 wisp.options.allow_private_ips = false;
 wisp.options.allow_loopback_ips = false;
 
-/** Toggle ad/tracker blocking at the wisp layer (global to wisp-js). */
-export function setWispAdBlock(enabled: boolean): void {
-  wisp.options.hostname_blacklist = enabled ? blocklistRegexes() : null;
-}
-setWispAdBlock(true);
+/**
+ * wisp-js options are process-global, so they are fixed strict and NEVER
+ * mutated per connection (audit 2026-12-27, security #5: last connection
+ * used to win, letting one user's allowLocalNetwork relax another's
+ * guard). Per-request policy lives in the fetch/WS transport
+ * (assertUpstreamAllowed); the wisp endpoint therefore cannot reach
+ * private/loopback addresses even when browser.allowLocalNetwork is on,
+ * and ad/tracker blocking is always on at this layer.
+ */
+wisp.options.hostname_blacklist = blocklistRegexes();
 
 // --- shared helpers ----------------------------------------------------------
 
@@ -74,65 +81,22 @@ export const BROWSER_DOWNLOADS_DIR = path.join(ROOT, 'downloads');
 const MAX_DOWNLOAD_BYTES = 100 * 1024 * 1024;
 const MAX_FETCH_BODY_BYTES = 64 * 1024 * 1024;
 
-function isPrivateIp(ip: string): boolean {
-  if (net.isIPv4(ip)) {
-    const [a, b] = ip.split('.').map(Number);
-    return (
-      a === 10 ||
-      a === 127 ||
-      a === 0 ||
-      (a === 172 && b >= 16 && b <= 31) ||
-      (a === 192 && b === 168) ||
-      (a === 169 && b === 254) ||
-      (a === 100 && b >= 64 && b <= 127) ||
-      a >= 224
-    );
-  }
-  const lower = ip.toLowerCase();
-  return (
-    lower === '::1' ||
-    lower.startsWith('fe80:') ||
-    lower.startsWith('fc') ||
-    lower.startsWith('fd') ||
-    lower.startsWith('::ffff:127.') ||
-    lower.startsWith('::ffff:10.') ||
-    lower.startsWith('::ffff:192.168.')
-  );
-}
-
 /**
- * SSRF guard for upstream fetches: http(s) only, cloud metadata always
- * blocked, private/loopback destinations blocked unless the user enabled
- * browser.allowLocalNetwork (forwarded as a header by the transport).
- * DNS is resolved and checked; a TOCTOU/rebinding window remains because
- * fetch re-resolves — acceptable for a local single-user dev server,
- * noted in the integration notes.
+ * SSRF guard for upstream fetches (shared upstream-url policy):
+ * http(s) only, metadata/link-local always blocked, private/loopback
+ * blocked unless the user enabled browser.allowLocalNetwork (forwarded
+ * as a header by the transport). DNS answers are checked per redirect
+ * hop in upstreamFetch; a rebinding TOCTOU window remains (see
+ * upstream-url.ts).
  */
 export async function assertUpstreamAllowed(
   url: URL,
   options: { allowLocalNetwork?: boolean } = {},
 ): Promise<void> {
-  if (url.protocol !== 'http:' && url.protocol !== 'https:') {
-    throw new Error(`Blocked scheme ${url.protocol}`);
-  }
-  const host = url.hostname.toLowerCase();
-  if (host === 'metadata.google.internal' || host === '169.254.169.254') {
-    throw new Error('Blocked metadata endpoint');
-  }
-  if (options.allowLocalNetwork) return;
-  if (host === 'localhost' || host.endsWith('.local') || host.endsWith('.internal')) {
-    throw new Error('Local network destinations are disabled (browser.allowLocalNetwork)');
-  }
-  const addresses = net.isIP(host)
-    ? [{ address: host }]
-    : await dns.lookup(host, { all: true }).catch(() => {
-        throw new Error(`DNS lookup failed for ${host}`);
-      });
-  for (const { address } of addresses) {
-    if (isPrivateIp(address)) {
-      throw new Error('Private/loopback destinations are disabled (browser.allowLocalNetwork)');
-    }
-  }
+  await assertUpstreamUrlAllowed(url, {
+    allowPrivateNetwork: options.allowLocalNetwork,
+    allowLoopback: options.allowLocalNetwork,
+  });
 }
 
 /** Path-safe download filename: basename only, no traversal, no dotfiles. */
@@ -218,9 +182,11 @@ const HOP_BY_HOP = new Set([
 ]);
 
 /**
- * Fetch upstream following redirects manually so every hop passes the
- * SSRF + blocklist checks. Response bodies are buffered (the transport
- * protocol is request/response); range requests are forwarded as-is.
+ * Fetch upstream via the shared fetchUpstream: manual redirects with
+ * per-hop SSRF + blocklist checks, credentials stripped when a hop
+ * leaves their origin, response body read with a streaming cap
+ * (code-review High 8-10). Bodies are buffered because the transport
+ * protocol is request/response; range requests are forwarded as-is.
  */
 export async function upstreamFetch(
   rawUrl: string,
@@ -231,78 +197,38 @@ export async function upstreamFetch(
     allowLocalNetwork?: boolean;
     adBlock?: boolean;
     maxBytes?: number;
+    signal?: AbortSignal;
   } = {},
 ): Promise<UpstreamFetchResult> {
-  let url = new URL(rawUrl);
-  let method = (init.method ?? 'GET').toUpperCase();
-  let body = init.body ?? null;
-  const maxBytes = init.maxBytes ?? MAX_FETCH_BODY_BYTES;
-
-  for (let hop = 0; hop <= 10; hop += 1) {
-    await assertUpstreamAllowed(url, { allowLocalNetwork: init.allowLocalNetwork });
-    if (init.adBlock && isBlockedHostname(url.hostname)) {
-      return {
-        status: 403,
-        statusText: 'Blocked by Dockflow ad/tracker blocklist',
-        headers: [['content-type', 'text/plain; charset=utf-8']],
-        body: new TextEncoder().encode('Blocked by Dockflow ad/tracker blocklist')
-          .buffer as ArrayBuffer,
-        finalUrl: url.href,
-      };
-    }
-    const headers = new Headers();
-    for (const [key, value] of init.headers ?? []) {
-      if (!HOP_BY_HOP.has(key.toLowerCase())) headers.append(key, value);
-    }
-    if (!headers.has('user-agent')) {
-      headers.set(
-        'user-agent',
-        'Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0 Safari/537.36 DockflowBrowser/1.0',
-      );
-    }
-    const response = await fetch(url, {
-      method,
-      headers,
-      body: method === 'GET' || method === 'HEAD' ? undefined : (body ?? undefined),
-      redirect: 'manual',
-    });
-    const location = response.headers.get('location');
-    if ([301, 302, 303, 307, 308].includes(response.status) && location) {
-      await response.body?.cancel().catch(() => undefined);
-      url = new URL(location, url);
-      if (
-        response.status === 303 ||
-        ((response.status === 301 || response.status === 302) && method === 'POST')
-      ) {
-        method = 'GET';
-        body = null;
-      }
-      continue;
-    }
-    const buffer = await response.arrayBuffer();
-    if (buffer.byteLength > maxBytes) {
-      throw new Error(`Upstream body exceeds ${Math.round(maxBytes / 1024 / 1024)} MB limit`);
-    }
-    const rawHeaders: [string, string][] = [];
-    response.headers.forEach((value, key) => {
-      const lower = key.toLowerCase();
-      // fetch() already decompressed; forwarding these would corrupt framing.
-      if (lower === 'content-encoding' || lower === 'content-length' || lower === 'set-cookie')
-        return;
-      rawHeaders.push([lower, value]);
-    });
-    const setCookies =
-      typeof response.headers.getSetCookie === 'function' ? response.headers.getSetCookie() : [];
-    for (const cookie of setCookies) rawHeaders.push(['set-cookie', cookie]);
-    return {
-      status: response.status,
-      statusText: response.statusText,
-      headers: rawHeaders,
-      body: buffer,
-      finalUrl: url.href,
-    };
+  const headers: [string, string][] = [...(init.headers ?? [])];
+  if (!headers.some(([key]) => key.toLowerCase() === 'user-agent')) {
+    headers.push([
+      'user-agent',
+      'Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0 Safari/537.36 DockflowBrowser/1.0',
+    ]);
   }
-  throw new Error('Too many redirects');
+  const result = await fetchUpstream(rawUrl, {
+    method: init.method,
+    headers,
+    body: init.body ?? null,
+    policy: {
+      allowPrivateNetwork: init.allowLocalNetwork,
+      allowLoopback: init.allowLocalNetwork,
+    },
+    maxBytes: init.maxBytes ?? MAX_FETCH_BODY_BYTES,
+    signal: init.signal,
+    intercept: init.adBlock
+      ? (url) =>
+          isBlockedHostname(url.hostname)
+            ? {
+                status: 403,
+                statusText: 'Blocked by Dockflow ad/tracker blocklist',
+                body: 'Blocked by Dockflow ad/tracker blocklist',
+              }
+            : null
+      : undefined,
+  });
+  return { ...result, body: result.body.slice().buffer as ArrayBuffer };
 }
 
 // --- HTTP routes ---------------------------------------------------------------
@@ -319,7 +245,6 @@ const ASSET_FILES: Record<string, { file: string; type: string }> = {
   'eruda.js': { file: 'node_modules/eruda/eruda.js', type: 'text/javascript; charset=utf-8' },
 };
 
-/** Paths of the servable scramjet/eruda assets (smoke script + notes). */
 export function browserAssetPaths(): { name: string; path: string }[] {
   return Object.entries(ASSET_FILES).map(([name, asset]) => ({
     name,
@@ -406,14 +331,20 @@ export async function handleBrowserRequest(
       bodyBase64?: string | null;
     };
     try {
-      payload = (await request.json()) as typeof payload;
-    } catch {
-      return Response.json({ error: 'invalid JSON body' }, { status: 400 });
+      const bytes = await readBodyWithCap(request.body, 96 * 1024 * 1024);
+      payload = JSON.parse(Buffer.from(bytes).toString('utf8')) as typeof payload;
+    } catch (error) {
+      return Response.json(
+        {
+          error: error instanceof PayloadTooLargeError ? 'payload too large' : 'invalid JSON body',
+        },
+        { status: error instanceof PayloadTooLargeError ? 413 : 400 },
+      );
     }
     if (!payload.url) return Response.json({ error: 'url required' }, { status: 400 });
     try {
       const body = payload.bodyBase64
-        ? (Buffer.from(payload.bodyBase64, 'base64').buffer as ArrayBuffer)
+        ? (decodeBase64WithCap(payload.bodyBase64, MAX_FETCH_BODY_BYTES).buffer as ArrayBuffer)
         : null;
       const result = await upstreamFetch(payload.url, {
         method: payload.method,
@@ -421,6 +352,7 @@ export async function handleBrowserRequest(
         body,
         adBlock,
         allowLocalNetwork,
+        signal: request.signal,
       });
       return new Response(result.body, {
         status: 200,
@@ -435,7 +367,7 @@ export async function handleBrowserRequest(
     } catch (error) {
       return Response.json(
         { error: error instanceof Error ? error.message : 'upstream fetch failed' },
-        { status: 502 },
+        { status: error instanceof PayloadTooLargeError ? 413 : 502 },
       );
     }
   }
@@ -489,11 +421,8 @@ export const browserWebSocketHandlers = {
     const state: BrowserSocketState = { queue: [] };
     socketStates.set(ws, state);
     if (ws.data.kind === 'browser-wisp') {
-      // wisp-js options are global; last connection wins for the toggle.
-      // Per-request enforcement lives in the fetch transport regardless.
-      setWispAdBlock(ws.data.adBlock);
-      wisp.options.allow_private_ips = ws.data.allowLocalNetwork;
-      wisp.options.allow_loopback_ips = ws.data.allowLocalNetwork;
+      // wisp-js global options stay strict (see module top); ws.data
+      // policy flags apply to the fetch/WS transport, not wisp.
       const shim = new WispSocketShim(ws);
       state.wispShim = shim;
       const connection = new wisp.ServerConnection(shim, '/api/browser/wisp/', {
@@ -658,33 +587,6 @@ export async function downloadToWorkspace(
     path: relativePath,
     sizeBytes: result.body.byteLength,
   };
-}
-
-/** Stream a previously downloaded file (owner-scoped) for re-download. */
-export async function browserDownloadFileResponse(
-  userId: string,
-  id: number,
-): Promise<Response | null> {
-  const db = requireDb();
-  const [row] = await db
-    .select()
-    .from(browserDownloads)
-    .where(and(eq(browserDownloads.id, id), eq(browserDownloads.userId, userId)))
-    .limit(1);
-  if (!row) return null;
-  const resolved = resolveDownloadPath(row.filename);
-  try {
-    await stat(resolved);
-  } catch {
-    return null;
-  }
-  const stream = createReadStream(resolved);
-  return new Response(stream as unknown as BodyInit, {
-    headers: {
-      'content-type': row.mimeType ?? 'application/octet-stream',
-      'content-disposition': `attachment; filename="${row.filename.replace(/"/g, '')}"`,
-    },
-  });
 }
 
 // --- tRPC router ---------------------------------------------------------------

@@ -34,9 +34,6 @@ export const keychainVaults = pgTable('keychain_vaults', {
   updatedAt: timestamp('updated_at', { withTimezone: true }).notNull().defaultNow(),
 });
 
-export type KeychainVault = typeof keychainVaults.$inferSelect;
-export type NewKeychainVault = typeof keychainVaults.$inferInsert;
-
 export const keychainItems = pgTable(
   'keychain_items',
   {
@@ -66,6 +63,3 @@ export const keychainItems = pgTable(
     index('keychain_items_vault_idx').on(table.vaultId),
   ],
 );
-
-export type KeychainItem = typeof keychainItems.$inferSelect;
-export type NewKeychainItem = typeof keychainItems.$inferInsert;

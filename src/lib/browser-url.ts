@@ -14,8 +14,6 @@ export const BROWSER_SW_PATH = '/scramjet/sw.js';
 export const BROWSER_SW_SCOPE = '/scramjet/';
 export const BROWSER_PREFIX = '/scramjet/p/';
 export const BROWSER_PRIVATE_PREFIX = '/scramjet/pv/';
-export const BROWSER_ASSETS_PATH = '/api/browser/assets';
-export const BROWSER_WISP_PATH = '/api/browser/wisp/';
 
 export type BrowserProfile = 'normal' | 'private';
 
@@ -39,41 +37,6 @@ export function browserCodecDecode(encoded: string): string {
 /** Real URL -> same-origin proxied URL for the iframe. */
 export function proxiedUrl(url: string, profile: BrowserProfile, origin = ''): string {
   return `${origin}${browserPrefix(profile)}${browserCodecEncode(url)}`;
-}
-
-/** Proxied URL (absolute or path) -> real URL, or null when not proxied. */
-export function unproxiedUrl(url: string): { url: string; profile: BrowserProfile } | null {
-  let pathname: string;
-  let search = '';
-  let hash = '';
-  try {
-    const parsed = new URL(url, 'http://dockflow.invalid');
-    pathname = parsed.pathname;
-    search = parsed.search;
-    hash = parsed.hash;
-  } catch {
-    return null;
-  }
-  for (const profile of ['private', 'normal'] as const) {
-    const prefix = browserPrefix(profile);
-    if (pathname.startsWith(prefix)) {
-      const decoded = browserCodecDecode(pathname.slice(prefix.length));
-      // Scramjet may append its own query params ($rfp, $tf, …); only keep
-      // them when they are not scramjet's $-prefixed control params.
-      const kept = new URLSearchParams(search);
-      for (const key of [...kept.keys()]) {
-        if (key.startsWith('$')) kept.delete(key);
-      }
-      const suffix = `${kept.toString() ? `?${kept.toString()}` : ''}${hash}`;
-      return {
-        url:
-          decoded +
-          (decoded.includes('?') && suffix.startsWith('?') ? `&${suffix.slice(1)}` : suffix),
-        profile,
-      };
-    }
-  }
-  return null;
 }
 
 export const SEARCH_ENGINES: Record<string, { label: string; template: string }> = {
@@ -146,4 +109,23 @@ export function hostnameOf(url: string): string {
 /** Short display form for the omnibox when not editing. */
 export function displayUrl(url: string): string {
   return url.replace(/^https:\/\//, '').replace(/\/$/, '');
+}
+
+/** Proxied URL (absolute or path) -> real URL, or null when not proxied. */
+export function unproxiedUrl(
+  url: string,
+): { url: string; profile: BrowserProfile } | null {
+  let path = url;
+  try {
+    path = new URL(url).pathname;
+  } catch {
+    path = url.split(/[?#]/)[0] ?? url;
+  }
+  for (const profile of ['private', 'normal'] as const) {
+    const prefix = browserPrefix(profile);
+    if (path.startsWith(prefix)) {
+      return { url: browserCodecDecode(path.slice(prefix.length)), profile };
+    }
+  }
+  return null;
 }

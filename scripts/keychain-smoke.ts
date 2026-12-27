@@ -13,6 +13,7 @@ import {
   createVault,
   decryptItemPayload,
   encryptItemPayload,
+  generatePassphrase,
   generatePassword,
   openEncryptedExport,
   parseRecoveryKey,
@@ -148,6 +149,19 @@ check(
     /[A-Z]/.test(generated) &&
     /[0-9]/.test(generated),
   generated,
+);
+// Regression: the 948-word list exceeds single-byte rejection sampling;
+// generatePassphrase used to loop forever (code review critical #5).
+const passphrase = generatePassphrase(6);
+check(
+  'passphrase generates 6 words and terminates',
+  passphrase.split('-').length === 6 &&
+    passphrase.split('-').every((word) => /^[a-z]+$/.test(word)),
+  passphrase,
+);
+check(
+  'passphrase word count + separator honoured',
+  generatePassphrase(3, ' ').split(' ').length === 3,
 );
 check('strength: common password capped', passwordStrength('password').score === 0);
 check('strength: generated is strong', passwordStrength(generated).score >= 3);

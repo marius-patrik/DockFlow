@@ -10,6 +10,15 @@
  * sites/accounts exist, but no passwords, secrets, notes or keys.
  */
 
+import type { RouterInputs, RouterOutputs } from './trpc';
+
+/** Vault/item rows derive from the inferred keychain router
+ * (docs/plans/typed-trpc-boundaries.md). */
+export type VaultRecord = NonNullable<RouterOutputs['keychain']['vault']['get']>;
+export type VaultItemRecord = RouterOutputs['keychain']['items']['list'][number];
+/** Argon2id parameters, stored with the vault so they can be raised later. */
+export type KdfParams = RouterInputs['keychain']['vault']['create']['kdfParams'];
+
 export const KEYCHAIN_ITEM_TYPES = [
   'login',
   'passkey',
@@ -21,54 +30,6 @@ export const KEYCHAIN_ITEM_TYPES = [
 ] as const;
 
 export type KeychainItemType = (typeof KEYCHAIN_ITEM_TYPES)[number];
-
-/** Argon2id parameters, stored with the vault so they can be raised later. */
-export interface KdfParams {
-  algorithm: 'argon2id';
-  /** Time cost (iterations). */
-  t: number;
-  /** Memory cost in KiB. */
-  m: number;
-  /** Parallelism (lanes). */
-  p: number;
-  /** Derived key length in bytes. */
-  dkLen: number;
-  /** Format version of the wrapped-key envelope. */
-  version: 1;
-}
-
-/** Vault row as stored server-side / returned by the tRPC router. */
-export interface VaultRecord {
-  id: string;
-  kdfSalt: string;
-  kdfParams: KdfParams;
-  /** base64(nonce || XChaCha20-Poly1305(KEK, vaultKey)). */
-  wrappedKey: string;
-  recoverySalt: string;
-  /** base64(nonce || XChaCha20-Poly1305(recoveryKey-derived key, vaultKey)). */
-  recoveryWrappedKey: string;
-  createdAt: string;
-  updatedAt: string;
-}
-
-/** Item row as stored server-side. `encryptedPayload` is the only secret. */
-export interface VaultItemRecord {
-  id: string;
-  vaultId: string;
-  type: KeychainItemType;
-  /** Plaintext metadata (search/list) — see tradeoff note above. */
-  title: string;
-  username: string;
-  urls: string[];
-  folder: string;
-  tags: string[];
-  favourite: boolean;
-  /** base64(nonce || XChaCha20-Poly1305(vaultKey, JSON payload)). */
-  encryptedPayload: string;
-  trashedAt: string | null;
-  createdAt: string;
-  updatedAt: string;
-}
 
 /** One-time-password configuration; `secret` is base32. */
 export interface OtpSecretConfig {

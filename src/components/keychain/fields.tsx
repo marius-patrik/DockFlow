@@ -1,3 +1,4 @@
+import { cn } from 'cn';
 import { type ReactNode, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Tip } from '@/components/Tip';
@@ -7,7 +8,6 @@ import { Label } from '@/components/ui/label';
 import { Textarea } from '@/components/ui/textarea';
 import { toast } from '@/components/ui/toast';
 import { copySecret, passwordStrength } from '@/lib/keychain-crypto';
-import { cn } from '@/lib/utils';
 import { Check, Copy, Eye, EyeOff } from './icon';
 
 /** Copy-to-clipboard button; secrets auto-clear after the setting's delay. */

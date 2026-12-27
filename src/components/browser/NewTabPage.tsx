@@ -1,17 +1,15 @@
-import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { BrowserIcons } from '@/components/browser/icons';
 import { Button } from '@/components/ui/button';
-import { Input } from '@/components/ui/input';
 import type { BrowserBookmark, BrowserHistoryEntry } from '@/lib/browser-client';
 import type { BrowserTabState } from '@/lib/browser-engine';
-import { displayUrl, hostnameOf, normalizeOmniboxInput } from '@/lib/browser-url';
+import { displayUrl, hostnameOf } from '@/lib/browser-url';
+import { focusOmnibar } from '@/lib/omnibar';
 
-/** New-tab page: search box, bookmarks, recent history, session restore. */
+/** New-tab page: omnibar focus prompt, bookmarks, recent history, session restore. */
 
 interface NewTabPageProps {
   isPrivate: boolean;
-  searchEngine: string;
   bookmarks: BrowserBookmark[];
   history: BrowserHistoryEntry[];
   savedSession: BrowserTabState[];
@@ -21,14 +19,8 @@ interface NewTabPageProps {
 
 export function NewTabPage(props: NewTabPageProps) {
   const { t } = useTranslation();
-  const [query, setQuery] = useState('');
   const Compass = BrowserIcons.compass;
   const EyeOff = BrowserIcons.privateTab;
-
-  const submit = () => {
-    const target = normalizeOmniboxInput(query, props.searchEngine);
-    if (target) props.onNavigate(target);
-  };
 
   const tile = (key: string, title: string, url: string) => (
     <button
@@ -36,7 +28,7 @@ export function NewTabPage(props: NewTabPageProps) {
       type="button"
       onClick={() => props.onNavigate(url)}
       className="flex w-full items-center gap-2.5 rounded-lg border border-border bg-(--shell-background) px-3 py-2 text-left text-sm text-(--shell-foreground) hover:bg-(--shell-accent) hover:text-(--shell-accent-foreground)"
-      title={url}
+      aria-label={url}
     >
       <img
         src={`https://${hostnameOf(url)}/favicon.ico`}
@@ -72,25 +64,16 @@ export function NewTabPage(props: NewTabPageProps) {
           </div>
         )}
 
-        <form
-          className="relative w-full"
-          onSubmit={(event) => {
-            event.preventDefault();
-            submit();
-          }}
+        {/* No second address input (audit UX 9): the shell omnibar is
+            the address bar; this just focuses it. */}
+        <button
+          type="button"
+          onClick={() => focusOmnibar()}
+          className="flex h-11 w-full items-center gap-3 rounded-full border border-input bg-background px-4 text-left text-base text-muted-foreground hover:bg-accent hover:text-accent-foreground"
         >
-          <BrowserIcons.search
-            size={16}
-            className="pointer-events-none absolute top-1/2 left-3 -translate-y-1/2 opacity-50"
-          />
-          <Input
-            value={query}
-            onChange={(event) => setQuery(event.target.value)}
-            placeholder={t('browser.searchOrUrl')}
-            className="h-11 rounded-full pl-10 text-base"
-            autoFocus
-          />
-        </form>
+          <BrowserIcons.search size={16} className="shrink-0 opacity-50" />
+          <span className="min-w-0 flex-1 truncate">{t('browser.searchOrUrl')}</span>
+        </button>
 
         {!props.isPrivate && props.savedSession.length > 0 ? (
           <div className="flex w-full items-center gap-3 rounded-lg border border-border px-3 py-2 text-sm">

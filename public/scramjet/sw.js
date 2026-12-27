@@ -124,10 +124,10 @@ function injectScripts(profile, _meta, htmlcontext, script) {
     adBlock: config.adBlock,
     allowLocalNetwork: config.allowLocalNetwork,
     pdfHandoff: config.pdfHandoff,
-    initHeaders: (htmlcontext.headers || []).filter(
+    initHeaders: ((htmlcontext && htmlcontext.headers) || []).filter(
       (pair) => String(pair[0]).toLowerCase() !== 'set-cookie',
     ),
-    history: htmlcontext.history || [],
+    history: (htmlcontext && htmlcontext.history) || [],
   };
   var jar = profiles[profile]?.jar;
   if (jar && profile === 'normal') {
@@ -342,6 +342,35 @@ self.addEventListener('fetch', (event) => {
         });
       }
       var client = event.clientId ? await self.clients.get(event.clientId) : null;
+      // Scramjet's fetch handler only creates a trackedClient (with the
+      // history array its HTML rewriter dereferences unconditionally for
+      // document/iframe fetches: parsed.trackedClient!.history) when
+      // clientId is non-empty. The initial iframe navigation comes from
+      // the Dockflow panel page, which is outside this SW's /scramjet/
+      // scope and therefore uncontrolled: event.clientId is '' and only
+      // event.resultingClientId (the frame being navigated) is set.
+      // Passing '' crashed every first page load with "Cannot read
+      // properties of undefined (reading 'history')". Prefer
+      // resultingClientId for navigations — it becomes the loaded
+      // page's clientId for its subresource requests, so history lands
+      // in the bucket the page later reads — and fall back to a stable
+      // per-profile bucket if neither id exists.
+      var trackedClientId =
+        event.resultingClientId || event.clientId || `dockflow-untracked-${profile}`;
+      // A navigation mints a new client id; alias it to the initiating
+      // frame's tracked client so history survives across navigations
+      // instead of resetting to an empty bucket each load.
+      if (event.clientId && event.resultingClientId && event.clientId !== event.resultingClientId) {
+        try {
+          var tracked = entry.handler.trackedClients;
+          var previous = tracked.get(event.clientId);
+          if (previous && !tracked.get(event.resultingClientId)) {
+            tracked.set(event.resultingClientId, previous);
+          }
+        } catch (_e) {
+          /* trackedClients shape changed upstream; history just resets */
+        }
+      }
       var body = null;
       if (request.method !== 'GET' && request.method !== 'HEAD') {
         body = await request.clone().arrayBuffer();
@@ -357,7 +386,7 @@ self.addEventListener('fetch', (event) => {
         cache: request.cache,
         initialHeaders: self.$scramjet.ScramjetHeaders.fromNativeHeaders(request.headers),
         rawClientUrl: client ? new URL(client.url) : undefined,
-        clientId: event.clientId || '',
+        clientId: trackedClientId,
       });
       var nullBody = result.status === 204 || result.status === 205 || result.status === 304;
       return new Response(nullBody ? null : result.body, {

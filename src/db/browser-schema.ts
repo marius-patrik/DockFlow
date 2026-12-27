@@ -37,8 +37,6 @@ export const browserHistory = pgTable(
   ],
 );
 
-export type BrowserHistoryRow = typeof browserHistory.$inferSelect;
-
 export const browserBookmarks = pgTable(
   'browser_bookmarks',
   {
@@ -56,8 +54,6 @@ export const browserBookmarks = pgTable(
   },
   (table) => [index('browser_bookmarks_user_idx').on(table.userId, table.sortOrder)],
 );
-
-export type BrowserBookmarkRow = typeof browserBookmarks.$inferSelect;
 
 export const browserDownloads = pgTable(
   'browser_downloads',
@@ -81,8 +77,6 @@ export const browserDownloads = pgTable(
   (table) => [index('browser_downloads_user_idx').on(table.userId, table.createdAt)],
 );
 
-export type BrowserDownloadRow = typeof browserDownloads.$inferSelect;
-
 /**
  * Saved browser session (open tabs) per user, for restore. `tabs` is an
  * opaque jsonb array of {id,url,title,private:false} — private tabs are
@@ -96,5 +90,3 @@ export const browserSessions = pgTable('browser_sessions', {
   restoreOnLaunch: boolean('restore_on_launch').notNull().default(true),
   updatedAt: timestamp('updated_at', { withTimezone: true }).notNull().defaultNow(),
 });
-
-export type BrowserSessionRow = typeof browserSessions.$inferSelect;

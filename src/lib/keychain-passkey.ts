@@ -296,13 +296,12 @@ export interface KeychainBridgeMessage {
   request: unknown;
 }
 
-export interface KeychainHostMessage {
-  source: typeof KEYCHAIN_HOST_SOURCE;
-  id: string;
-  ok: boolean;
-  result?: unknown;
-  error?: string;
-}
+const KEYCHAIN_BRIDGE_KINDS: KeychainBridgeKind[] = [
+  'passkey-create',
+  'passkey-get',
+  'autofill-request',
+  'save-login',
+];
 
 export function isKeychainBridgeMessage(data: unknown): data is KeychainBridgeMessage {
   if (!data || typeof data !== 'object') return false;
@@ -310,7 +309,12 @@ export function isKeychainBridgeMessage(data: unknown): data is KeychainBridgeMe
   return (
     candidate.source === KEYCHAIN_MESSAGE_SOURCE &&
     typeof candidate.id === 'string' &&
-    typeof candidate.kind === 'string'
+    candidate.id.length > 0 &&
+    candidate.id.length <= 128 &&
+    typeof candidate.kind === 'string' &&
+    KEYCHAIN_BRIDGE_KINDS.includes(candidate.kind as KeychainBridgeKind) &&
+    typeof candidate.request === 'object' &&
+    candidate.request !== null
   );
 }
 
@@ -321,7 +325,8 @@ export function isKeychainBridgeMessage(data: unknown): data is KeychainBridgeMe
  * calls fall through to the native implementation. Evaluate in the page
  * (main world) before the site's login code runs.
  */
-export function buildPasskeyInjectionScript(): string {
+export function buildPasskeyInjectionScript(parentOrigin: string): string {
+  const trustedParentOrigin = JSON.stringify(parentOrigin);
   return `(() => {
   if (window.__dockflowKeychainInjected) return;
   window.__dockflowKeychainInjected = true;
@@ -340,6 +345,8 @@ export function buildPasskeyInjectionScript(): string {
   };
   const pending = new Map();
   window.addEventListener('message', (event) => {
+    if (event.origin !== ${trustedParentOrigin}) return;
+    if (event.source !== window.parent && event.source !== window.opener) return;
     const data = event.data;
     if (!data || data.source !== '${KEYCHAIN_HOST_SOURCE}') return;
     const entry = pending.get(data.id);
@@ -349,11 +356,11 @@ export function buildPasskeyInjectionScript(): string {
     else entry.reject(new DOMException(data.error || 'Keychain request denied', 'NotAllowedError'));
   });
   const ask = (kind, request) => new Promise((resolve, reject) => {
-    const id = Math.random().toString(36).slice(2) + Date.now().toString(36);
+    const id = crypto.randomUUID();
     pending.set(id, { resolve, reject });
     const target = window.parent !== window ? window.parent : window.opener;
     if (!target) { pending.delete(id); reject(new DOMException('No Dockflow parent frame', 'NotAllowedError')); return; }
-    target.postMessage({ source: '${KEYCHAIN_MESSAGE_SOURCE}', id, kind, request }, '*');
+    target.postMessage({ source: '${KEYCHAIN_MESSAGE_SOURCE}', id, kind, request }, ${trustedParentOrigin});
     setTimeout(() => {
       if (pending.delete(id)) reject(new DOMException('Keychain request timed out', 'NotAllowedError'));
     }, 120000);

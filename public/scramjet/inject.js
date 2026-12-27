@@ -8,6 +8,9 @@
  * src/lib/browser-bridge.ts — keep the two in sync.
  */
 (() => {
+  // The app origin, captured before Scramjet hooks `location`:
+  // every bridge postMessage names it explicitly as targetOrigin.
+  var appOrigin = location.origin;
   var isWorker = typeof document === 'undefined';
   var init = { profile: 'normal', prefix: '/scramjet/p/', initHeaders: [], history: [] };
   try {
@@ -96,6 +99,7 @@
   var context = makeContext();
 
   function createClient(global, clientInit) {
+    clientInit = clientInit || {};
     var client = new self.$scramjet.ScramjetClient(global, {
       context: context,
       transport: transport,
@@ -160,7 +164,7 @@
     try {
       parent.postMessage(
         Object.assign({ type: 'dockflow-browser:event', event: event }, payload || {}),
-        '*',
+        appOrigin,
       );
     } catch (_e) {
       /* parent gone */
@@ -418,14 +422,13 @@
   // keychain logic and posts back a serialisable result. See
   // src/lib/browser-bridge.ts for the exact protocol.
   var credentialRequests = {};
-  var credentialCounter = 0;
   function installCredentialsOverride() {
     if (self.__dockflowCredentialsInstalled) return true;
     self.__dockflowCredentialsInstalled = true;
     var original = navigator.credentials;
     function request(operation, options) {
       return new Promise((resolve, reject) => {
-        var id = `cred-${++credentialCounter}`;
+        var id = 'cred-' + crypto.randomUUID();
         credentialRequests[id] = { resolve: resolve, reject: reject };
         postEvent('credentials-request', {
           id: id,
@@ -466,6 +469,41 @@
       return false;
     }
     return true;
+  }
+  function fromB64url(value) {
+    if (!value) return null;
+    var base64 = String(value).replaceAll('-', '+').replaceAll('_', '/');
+    var binary = atob(base64.padEnd(Math.ceil(base64.length / 4) * 4, '='));
+    var bytes = new Uint8Array(binary.length);
+    for (var i = 0; i < binary.length; i++) bytes[i] = binary.charCodeAt(i);
+    return bytes.buffer;
+  }
+  // The host answers with base64url fields; sites expect a
+  // PublicKeyCredential-shaped object with ArrayBuffers.
+  function rebuildCredential(result) {
+    if (!result || typeof result !== 'object' || !result.credentialId) return result || null;
+    var response = {
+      clientDataJSON: fromB64url(result.clientDataJSON),
+    };
+    if (result.attestationObject) {
+      response.attestationObject = fromB64url(result.attestationObject);
+      response.getTransports = () => result.transports || ['internal'];
+      response.getAuthenticatorData = () => fromB64url(result.authenticatorData);
+      response.getPublicKeyAlgorithm = () => result.publicKeyAlgorithm;
+      response.getPublicKey = () => null;
+    } else {
+      response.authenticatorData = fromB64url(result.authenticatorData);
+      response.signature = fromB64url(result.signature);
+      response.userHandle = result.userHandle ? fromB64url(result.userHandle) : null;
+    }
+    return {
+      id: result.credentialId,
+      rawId: fromB64url(result.credentialId),
+      type: 'public-key',
+      authenticatorAttachment: 'platform',
+      response: response,
+      getClientExtensionResults: () => ({}),
+    };
   }
   function serialisableCredentialOptions(options) {
     try {
@@ -518,8 +556,11 @@
     return erudaVisible;
   }
 
-  window.addEventListener('message', (event) => {
-    var data = event.data;
+  // Panel commands arrive as postMessage OR as a CustomEvent dispatched
+  // on this document: the panel's iframe.contentWindow.postMessage
+  // throws through scramjet's window proxy ("reading 'url'"), so the
+  // panel dispatches on contentDocument (same-origin) instead.
+  function handleBridgeMessage(data) {
     if (!data || typeof data !== 'object') return;
     if (data.type === 'dockflow-browser:credentials-response') {
       var pending = credentialRequests[data.id];
@@ -533,7 +574,7 @@
             ),
           );
         } else {
-          pending.resolve(data.result || null);
+          pending.resolve(rebuildCredential(data.result));
         }
       }
       return;
@@ -543,6 +584,11 @@
     var result;
     try {
       switch (data.command) {
+        case 'keybindings-sync': {
+          shellBindings = new Set(Array.isArray(payload.bindings) ? payload.bindings : []);
+          result = { synced: shellBindings.size };
+          break;
+        }
         case 'find':
           result = findInPage(payload.query || '', payload.direction);
           break;
@@ -633,10 +679,46 @@
           command: data.command,
           result: result,
         },
-        '*',
+        appOrigin,
       );
     }
-  });
+  }
+  window.addEventListener('message', (event) => handleBridgeMessage(event.data));
+  document.addEventListener('dockflow-browser:command', (event) =>
+    handleBridgeMessage(event.detail),
+  );
+
+  // Forward shell keybindings (Cmd+J, Cmd+K, …) to the panel: keydowns
+  // inside this iframe never reach the parent window, so without this
+  // every shell shortcut is dead while a page is focused. Only bindings
+  // the panel synced via 'keybindings-sync' are intercepted; everything
+  // else (Cmd+C, page shortcuts) is left to the page.
+  var shellBindings = new Set();
+  document.addEventListener(
+    'keydown',
+    (event) => {
+      if (!shellBindings.size) return;
+      var key = String(event.key || '').toLowerCase();
+      if (['meta', 'control', 'shift', 'alt'].includes(key)) return;
+      var parts = [];
+      if (event.metaKey || event.ctrlKey) parts.push('mod');
+      if (event.altKey) parts.push('alt');
+      if (event.shiftKey) parts.push('shift');
+      parts.push(key === ' ' ? 'space' : key);
+      var binding = parts.join('+');
+      if (!shellBindings.has(binding)) return;
+      var target = event.target;
+      var typing = Boolean(
+        target &&
+          target.closest &&
+          target.closest('input, textarea, [contenteditable="true"], [contenteditable=""]'),
+      );
+      event.preventDefault();
+      event.stopPropagation();
+      postEvent('keybinding', { binding: binding, typing: typing });
+    },
+    true,
+  );
 
   // Forward right-clicks to the panel, which opens Dockflow's global
   // context menu (clipboard section) at the right viewport position.

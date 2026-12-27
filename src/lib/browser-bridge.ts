@@ -19,6 +19,7 @@
  *     clipboard-cut                   -> {text} (deletes selection)
  *     clipboard-paste {text}          -> {pasted}
  *     clipboard-select-all            -> {selected}
+ *     keybindings-sync {bindings}     -> {synced}
  *   Page replies {type:'dockflow-browser:command-result', id, command, result}.
  *
  * Page -> panel:
@@ -28,6 +29,7 @@
  *           extension {present,version} |
  *           autofill-opportunity {url,origin,fields} |
  *           context-menu {x,y,selection,editable,readOnly,sensitive,linkUrl,imageUrl,url} |
+ *           keybinding {binding,typing} |
  *           credentials-request {id,operation,url,origin,options}
  *
  * Keychain / WebAuthn: call installCredentialsOverride(iframe) once per
@@ -86,6 +88,7 @@ export type BrowserPageEvent =
       imageUrl: string;
       url: string;
     }
+  | { event: 'keybinding'; binding: string; typing: boolean }
   | {
       event: 'credentials-request';
       id: string;
@@ -95,10 +98,13 @@ export type BrowserPageEvent =
       options: Record<string, unknown>;
     };
 
-let commandCounter = 0;
 const pendingCommands = new Map<
   string,
-  { resolve: (result: unknown) => void; timer: ReturnType<typeof setTimeout> }
+  {
+    resolve: (result: unknown) => void;
+    timer: ReturnType<typeof setTimeout>;
+    source: Window | null;
+  }
 >();
 let listenerInstalled = false;
 
@@ -106,10 +112,12 @@ function ensureResultListener() {
   if (listenerInstalled) return;
   listenerInstalled = true;
   window.addEventListener('message', (event) => {
+    if (event.origin !== window.location.origin) return;
     const data = event.data as { type?: string; id?: string; result?: unknown } | null;
-    if (!data || data.type !== 'dockflow-browser:command-result' || !data.id) return;
+    if (data?.type !== 'dockflow-browser:command-result' || !data.id) return;
     const pending = pendingCommands.get(data.id);
-    if (pending) {
+    // Source binding: only the exact iframe the command went to may answer.
+    if (pending && event.source === pending.source) {
       clearTimeout(pending.timer);
       pendingCommands.delete(data.id);
       pending.resolve(data.result);
@@ -125,24 +133,50 @@ export function sendBrowserCommand<T = unknown>(
   timeoutMs = 5000,
 ): Promise<T | null> {
   ensureResultListener();
-  const target = iframe?.contentWindow;
-  if (!target) return Promise.resolve(null);
-  const id = `cmd-${++commandCounter}`;
+  if (!iframe?.contentWindow) return Promise.resolve(null);
+  const id = `cmd-${crypto.randomUUID()}`;
   return new Promise((resolve) => {
     const timer = setTimeout(() => {
       pendingCommands.delete(id);
       resolve(null);
     }, timeoutMs);
-    pendingCommands.set(id, { resolve: resolve as (result: unknown) => void, timer });
-    target.postMessage({ type: 'dockflow-browser:command', id, command, payload }, '*');
+    pendingCommands.set(id, {
+      resolve: resolve as (result: unknown) => void,
+      timer,
+      source: iframe.contentWindow,
+    });
+    const message = { type: 'dockflow-browser:command', id, command, payload };
+    // iframe.contentWindow.postMessage throws through scramjet's window
+    // proxy ("Cannot read properties of undefined (reading 'url')"), so
+    // dispatch on the same-origin document; inject.js listens for both.
+    try {
+      const doc = iframe.contentDocument;
+      const view = doc?.defaultView;
+      if (!doc || !view) throw new Error('no document');
+      doc.dispatchEvent(new view.CustomEvent('dockflow-browser:command', { detail: message }));
+    } catch {
+      try {
+        iframe.contentWindow?.postMessage(message, window.location.origin);
+      } catch {
+        clearTimeout(timer);
+        pendingCommands.delete(id);
+        resolve(null);
+      }
+    }
   });
 }
 
-export function autofillBrowserPage(
+/**
+ * Tell a proxied document which shell keybindings to forward to the panel
+ * (keydowns inside the iframe never reach the parent, so Cmd+J etc. would
+ * be dead while a page is focused). The page preventDefaults only synced
+ * bindings and posts them back as 'keybinding' events.
+ */
+export function syncBrowserKeybindings(
   iframe: HTMLIFrameElement | null,
-  fields: AutofillField[],
-): Promise<{ filled: number } | null> {
-  return sendBrowserCommand(iframe, 'autofill', { fields });
+  bindings: string[],
+): Promise<{ synced: number } | null> {
+  return sendBrowserCommand(iframe, 'keybindings-sync', { bindings });
 }
 
 /** Install the navigator.credentials override in a proxied document. */
@@ -159,10 +193,19 @@ export function respondToCredentialsRequest(
   id: string,
   outcome: { result?: unknown; error?: { name: string; message: string } },
 ): void {
-  iframe?.contentWindow?.postMessage(
-    { type: 'dockflow-browser:credentials-response', id, ...outcome },
-    '*',
-  );
+  const message = { type: 'dockflow-browser:credentials-response', id, ...outcome };
+  try {
+    const doc = iframe?.contentDocument;
+    const view = doc?.defaultView;
+    if (!doc || !view) throw new Error('no document');
+    doc.dispatchEvent(new view.CustomEvent('dockflow-browser:command', { detail: message }));
+  } catch {
+    try {
+      iframe?.contentWindow?.postMessage(message, window.location.origin);
+    } catch {
+      /* page gone */
+    }
+  }
 }
 
 /**
@@ -174,6 +217,7 @@ export function onBrowserPageEvent(
   handler: (event: BrowserPageEvent) => void,
 ): () => void {
   const listener = (message: MessageEvent) => {
+    if (message.origin !== window.location.origin) return;
     if (iframe && message.source !== iframe.contentWindow) return;
     const data = message.data as { type?: string; event?: string } | null;
     if (!data) return;

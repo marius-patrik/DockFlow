@@ -2,6 +2,7 @@ import { TRPCError } from '@trpc/server';
 import { and, asc, eq, isNotNull } from 'drizzle-orm';
 import { z } from 'zod';
 import { keychainItems, keychainVaults } from '../db/keychain-schema';
+import { fetchUpstream } from './fetch-upstream';
 import { protectedProcedure, requireDb, t } from './procedure';
 
 /**
@@ -287,23 +288,26 @@ export const keychainRouter = t.router({
       .input(z.object({ prefix: z.string().regex(/^[0-9A-F]{5}$/) }))
       .query(async ({ ctx, input }) => {
         checkHibpRateLimit(ctx.session.user.id);
-        let response: Response;
+        let result: Awaited<ReturnType<typeof fetchUpstream>>;
         try {
-          response = await fetch(`https://api.pwnedpasswords.com/range/${input.prefix}`, {
-            headers: { 'add-padding': 'true', 'user-agent': 'Dockflow-Keychain' },
+          result = await fetchUpstream(`https://api.pwnedpasswords.com/range/${input.prefix}`, {
+            headers: [
+              ['add-padding', 'true'],
+              ['user-agent', 'Dockflow-Keychain'],
+            ],
+            maxBytes: 4 * 1024 * 1024,
+            timeoutMs: 15_000,
           });
         } catch {
           throw new TRPCError({ code: 'BAD_GATEWAY', message: 'Breach database unreachable' });
         }
-        if (!response.ok) {
+        if (result.status < 200 || result.status >= 300) {
           throw new TRPCError({
             code: 'BAD_GATEWAY',
-            message: `Breach database returned ${response.status}`,
+            message: `Breach database returned ${result.status}`,
           });
         }
-        return { body: await response.text() };
+        return { body: Buffer.from(result.body).toString('utf8') };
       }),
   }),
 });
-
-export type KeychainRouter = typeof keychainRouter;

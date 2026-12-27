@@ -12,6 +12,7 @@ import type {
   VaultItemRecord,
   VaultRecord,
 } from './keychain-types';
+import type { RouterInputs } from './trpc';
 
 /**
  * Vault session state (memory only — never persisted). The vault key and
@@ -28,12 +29,21 @@ interface VaultState {
   vaultKey: Uint8Array | null;
   records: VaultItemRecord[];
   items: DecryptedItem[];
+  /**
+   * Unlock epoch: increments on every lock, unlock, and vault identity
+   * change. Async work captures it before awaiting and passes it back;
+   * completions from an older epoch are dropped
+   * (docs/plans/async-ownership.md).
+   */
+  epoch: number;
   setVault: (vault: VaultRecord | null) => void;
   setRecords: (records: VaultItemRecord[]) => void;
-  unlock: (vaultKey: Uint8Array, items: DecryptedItem[]) => void;
+  /** Applies only while `epoch` (when given) is current; returns applied. */
+  unlock: (vaultKey: Uint8Array, items: DecryptedItem[], epoch?: number) => boolean;
   lock: () => void;
-  upsertItem: (item: DecryptedItem) => void;
-  removeItem: (id: string) => void;
+  /** Applies only while unlocked in `epoch` (when given). */
+  upsertItem: (item: DecryptedItem, epoch?: number) => void;
+  removeItem: (id: string, epoch?: number) => void;
 }
 
 export const useVaultStore = create<VaultState>()((set, get) => ({
@@ -42,96 +52,77 @@ export const useVaultStore = create<VaultState>()((set, get) => ({
   vaultKey: null,
   records: [],
   items: [],
+  epoch: 0,
   setVault: (vault) =>
-    set((state) => ({
-      vault,
-      status: !vault ? 'no-vault' : state.status === 'unlocked' ? 'unlocked' : 'locked',
-    })),
+    set((state) => {
+      // Same vault id (wrapped-key / recovery rotation): the unlocked
+      // session and its key/plaintext carry over.
+      if (vault && state.vault && vault.id === state.vault.id) {
+        return { vault, status: state.status === 'unlocked' ? 'unlocked' : 'locked' };
+      }
+      // Vault identity changed (or cleared): key material and decrypted
+      // plaintext belong to the old vault — zero and drop them, land
+      // locked. Records are the old vault's metadata; refresh replaces.
+      state.vaultKey?.fill(0);
+      return {
+        vault,
+        status: vault ? 'locked' : 'no-vault',
+        vaultKey: null,
+        items: [],
+        records: [],
+        epoch: state.epoch + 1,
+      };
+    }),
   setRecords: (records) => set({ records }),
-  unlock: (vaultKey, items) => set({ status: 'unlocked', vaultKey, items }),
+  unlock: (vaultKey, items, epoch) => {
+    const state = get();
+    if (!state.vault || (epoch !== undefined && epoch !== state.epoch)) {
+      // A slow unlock finishing after a lock / vault change: drop it
+      // and zero the key it derived.
+      if (vaultKey !== state.vaultKey) vaultKey.fill(0);
+      return false;
+    }
+    set({ status: 'unlocked', vaultKey, items, epoch: state.epoch + 1 });
+    return true;
+  },
   lock: () => {
     get().vaultKey?.fill(0);
-    set({ status: get().vault ? 'locked' : 'no-vault', vaultKey: null, items: [] });
+    set((state) => ({
+      status: state.vault ? 'locked' : 'no-vault',
+      vaultKey: null,
+      items: [],
+      epoch: state.epoch + 1,
+    }));
   },
-  upsertItem: (item) =>
-    set((state) => ({
-      items: state.items.some((entry) => entry.record.id === item.record.id)
-        ? state.items.map((entry) => (entry.record.id === item.record.id ? item : entry))
-        : [...state.items, item],
-      records: state.records.some((entry) => entry.id === item.record.id)
-        ? state.records.map((entry) => (entry.id === item.record.id ? item.record : entry))
-        : [...state.records, item.record],
-    })),
-  removeItem: (id) =>
-    set((state) => ({
-      items: state.items.filter((entry) => entry.record.id !== id),
-      records: state.records.filter((entry) => entry.id !== id),
-    })),
+  upsertItem: (item, epoch) =>
+    set((state) => {
+      // Plaintext only ever lands in the unlock epoch that produced it:
+      // a write completing after lock/vault-change is a no-op here (the
+      // server row stands; next unlock decrypts it fresh).
+      if (state.status !== 'unlocked' || (epoch !== undefined && epoch !== state.epoch)) {
+        return state;
+      }
+      return {
+        items: state.items.some((entry) => entry.record.id === item.record.id)
+          ? state.items.map((entry) => (entry.record.id === item.record.id ? item : entry))
+          : [...state.items, item],
+        records: state.records.some((entry) => entry.id === item.record.id)
+          ? state.records.map((entry) => (entry.id === item.record.id ? item.record : entry))
+          : [...state.records, item.record],
+      };
+    }),
+  removeItem: (id, epoch) =>
+    set((state) => {
+      if (epoch !== undefined && epoch !== state.epoch) return state;
+      return {
+        items: state.items.filter((entry) => entry.record.id !== id),
+        records: state.records.filter((entry) => entry.id !== id),
+      };
+    }),
 }));
 
-/**
- * Typed view of the keychain tRPC router. The panel casts the generic
- * tRPC client to this until `keychain: keychainRouter` is wired into
- * `server/trpc.ts` (see integration notes); shapes mirror
- * `src/server/keychain.ts` exactly.
- */
-export interface KeychainClient {
-  keychain: {
-    vault: {
-      get: { query: () => Promise<VaultRecord | null> };
-      create: {
-        mutate: (input: {
-          id: string;
-          kdfSalt: string;
-          kdfParams: VaultRecord['kdfParams'];
-          wrappedKey: string;
-          recoverySalt: string;
-          recoveryWrappedKey: string;
-        }) => Promise<VaultRecord>;
-      };
-      updateWrapped: {
-        mutate: (
-          input: Partial<
-            Pick<
-              VaultRecord,
-              'kdfSalt' | 'kdfParams' | 'wrappedKey' | 'recoverySalt' | 'recoveryWrappedKey'
-            >
-          >,
-        ) => Promise<VaultRecord>;
-      };
-      delete: { mutate: () => Promise<{ deleted: boolean }> };
-    };
-    items: {
-      list: { query: () => Promise<VaultItemRecord[]> };
-      create: { mutate: (input: ItemCreateInput) => Promise<VaultItemRecord> };
-      bulkCreate: { mutate: (input: { items: ItemCreateInput[] }) => Promise<{ created: number }> };
-      update: {
-        mutate: (
-          input: { id: string } & Partial<Omit<ItemCreateInput, 'id' | 'type'>>,
-        ) => Promise<VaultItemRecord>;
-      };
-      trash: { mutate: (input: { id: string }) => Promise<VaultItemRecord> };
-      restore: { mutate: (input: { id: string }) => Promise<VaultItemRecord> };
-      deleteForever: { mutate: (input: { id: string }) => Promise<{ deleted: boolean }> };
-      emptyTrash: { mutate: () => Promise<{ deleted: number }> };
-    };
-    hibp: {
-      range: { query: (input: { prefix: string }) => Promise<{ body: string }> };
-    };
-  };
-}
-
-export interface ItemCreateInput {
-  id: string;
-  type: KeychainItemType;
-  title: string;
-  username: string;
-  urls: string[];
-  folder: string;
-  tags: string[];
-  favourite: boolean;
-  encryptedPayload: string;
-}
+/** Item-create input, derived from the inferred keychain router. */
+export type ItemCreateInput = RouterInputs['keychain']['items']['create'];
 
 // --- search -------------------------------------------------------------------
 

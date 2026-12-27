@@ -128,6 +128,13 @@ export function isBlockedHostname(hostname: string, extra: readonly string[] = [
   return false;
 }
 
+/** Regexes for wisp-js `options.hostname_blacklist`. */
+export function blocklistRegexes(extra: readonly string[] = []): RegExp[] {
+  return [...ALL_BLOCKED, ...extra].map(
+    (domain) => new RegExp(`(^|\\.)${domain.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}$`, 'i'),
+  );
+}
+
 /** True when the URL's hostname is blocked (unparseable URLs are not). */
 export function isBlockedUrl(url: string, extra: readonly string[] = []): boolean {
   try {
@@ -135,11 +142,4 @@ export function isBlockedUrl(url: string, extra: readonly string[] = []): boolea
   } catch {
     return false;
   }
-}
-
-/** Regexes for wisp-js `options.hostname_blacklist`. */
-export function blocklistRegexes(extra: readonly string[] = []): RegExp[] {
-  return [...ALL_BLOCKED, ...extra].map(
-    (domain) => new RegExp(`(^|\\.)${domain.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}$`, 'i'),
-  );
 }
