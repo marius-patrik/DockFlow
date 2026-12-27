@@ -52,3 +52,7 @@ special cases.
 - Biome clean on touched files; scoped typecheck of new files.
 - Boxes in `docs/UX-IMPROVEMENTS.md` flip only for the verified
   sub-items, with the evidence named in the same change.
+
+Status 2026-12-27: built and unit-tested (3/3); Biome clean on new
+files (pre-existing naming warnings in i18n). Headless screenshot and
+full typecheck pending a quieter VM, as with phase 3.
