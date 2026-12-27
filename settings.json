@@ -1317,6 +1317,25 @@
           ]
         },
         {
+          "key": "editor.tabSizing",
+          "label": "Tab sizing",
+          "description": "Fit sizes tabs to their label, shrink shares the tab strip width equally (labels truncate), fixed makes every tab the fixed tab width from the theme.",
+          "type": "select",
+          "default": "fit",
+          "options": [
+            { "value": "fit", "label": "Fit" },
+            { "value": "shrink", "label": "Shrink" },
+            { "value": "fixed", "label": "Fixed" }
+          ]
+        },
+        {
+          "key": "editor.wrapTabs",
+          "label": "Wrap tabs",
+          "description": "Wrap tabs onto additional rows when the tab strip is full instead of scrolling horizontally.",
+          "type": "boolean",
+          "default": false
+        },
+        {
           "key": "editor.fontSize",
           "label": "Editor font size",
           "description": "Code editor font size in pixels.",

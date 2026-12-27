@@ -702,6 +702,7 @@ svg.lucide.size-12,
   --tab-active-border-top: transparent;
   --tab-active-border-top-width: 0px;
   --tab-min-width: 0px;
+  --tab-fixed-width: 160px;
   --tab-max-width: none;
   --tab-separator-width: 1px;
   --tab-separator-color: var(--tab-border);
@@ -2323,6 +2324,32 @@ html {
 }
 .dv-tab .dockflow-tab-content {
   min-width: 0;
+}
+/* Tab sizing (editor.tabSizing): fit is stock; shrink shares the
+   strip equally and truncates labels; fixed pins every tab to
+   --tab-fixed-width. Pinned compact tabs keep their icon width. */
+html[data-tab-sizing="shrink"] .dv-tabs-container .dv-tab {
+  flex: 1 1 0;
+  min-width: 0;
+}
+html[data-tab-sizing="fixed"] .dv-tabs-container .dv-tab {
+  flex: 0 0 var(--tab-fixed-width);
+  width: var(--tab-fixed-width);
+}
+html[data-tab-sizing] .dv-tabs-container .dv-tab .dockflow-tab-content > span {
+  min-width: 0;
+}
+/* Wrap tabs (editor.wrapTabs): the strip flows onto extra rows and
+   the header grows; each row keeps the tab bar height. */
+html[data-wrap-tabs="on"] .dv-tabs-and-actions-container {
+  height: auto;
+  min-height: var(--tabbar-height);
+}
+html[data-wrap-tabs="on"] .dv-tabs-container {
+  flex-wrap: wrap;
+}
+html[data-wrap-tabs="on"] .dv-tabs-container .dv-tab {
+  height: var(--tabbar-height);
 }
 /* biome-ignore lint/style/noDescendingSpecificity: pill container rule later in file wins for pill style */
 html[data-tab-style] .dv-tabs-and-actions-container {

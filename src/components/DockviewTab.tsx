@@ -8,6 +8,7 @@ import { FileTypeIcon } from '@/lib/file-icons';
 import type { PanelId } from '@/lib/layout';
 import { closePanelById, keepEditorTabOpen } from '@/lib/layout';
 import { getSettingsValues } from '@/lib/settings';
+import { shouldCloseOnMiddleClick } from '@/lib/tab-sizing';
 import { useAppStore } from '@/store/app-store';
 
 /**
@@ -62,6 +63,21 @@ export function DockviewTab(props: IDockviewPanelHeaderProps<{ path?: string }>)
         tabIndex={-1}
         onDoubleClick={() => {
           if (preview && filePath) keepEditorTabOpen(filePath);
+        }}
+        onMouseDown={(event) => {
+          // Middle-click closes the tab (pinned tabs are spared);
+          // preventDefault stops autoscroll/paste behaviours.
+          if (!shouldCloseOnMiddleClick(event.button, pinned)) return;
+          event.preventDefault();
+          event.stopPropagation();
+          if (
+            dirty &&
+            getSettingsValues()['general.confirmCloseDirty'] !== false &&
+            !window.confirm(`Close ${label} with unsaved changes?`)
+          ) {
+            return;
+          }
+          closePanelById(props.api.id);
         }}
       >
         {showIcon ? (
