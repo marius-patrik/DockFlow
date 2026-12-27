@@ -2535,3 +2535,21 @@ Older entries: `docs/maintenance-log-archive.md`.
   tests 9/9 + i18n parity.
 
 - 2026-12-27: Image parity slice 16: options bar & dialogs §30/§31 — every tool's options bar as data (60+ tools: move auto-select/align/distribute, selection operations, crop ratio presets/W/H/resolution/straighten/overlay/shield, frame, eyedropper/sampler/ruler/note/count, healing/clone source/aligned/sample/diffusion, brush family preset/size/hardness/opacity/flow/smoothing/angle/symmetry/pressure toggles, erasers, gradient/bucket/blur/dodge, pen/shape/path-selection, type, hand/rotate/zoom, slice dimensions, 3D status), options persist per tool across documents/sessions (per-account `_tool-options.json`, non-default diff only), reset tool/all; behaviour maths (selection mask combine, crop rect, straighten angle, brush pressure dynamics, stroke smoothing, symmetry points, align/distribute, zoom fit/fill/100%/print-size, slice rect); dialog/workspace catalogue (50+ dialogs + Select-and-Mask/Content-Aware/Liquify/Vanishing-Point/Lens/Adaptive-Wide-Angle/Perspective-Warp/Puppet-Warp/Camera-Raw/Neural/Filter-Gallery/Blur-Gallery/Lighting/HDR/Photomerge/Sky workspaces, fields + preview + honest available/status), dialog session state machine (edit/dirty/reset/commit/cancel), Image Size live file-size estimate, Preset Manager (load/append/replace/reset/rename/delete per type, per-account `_presets.json`), missing fonts/links/profile-mismatch batch resolution plan; `src/lib/image-options.ts` + `src/server/image-options.ts`, panel Options bar & dialogs section, 10 new `image.*` auto-MCP; verified unit tests + `scripts/image-smoke.ts`. Honest scope: options are the catalogue + persistence + behaviour engines — canvas tool wiring consumes them incrementally; plug-in manager is stated status (declarative/sandboxed plugins only); compound boxes stay unchecked until every clause verifies.
+
+- 2026-12-27: Image parity slice 17: presets & content libraries §32 —
+  built-in preset sets for all 15 types as engine payloads (brush
+  general/dry/wet/special-effects/legacy, swatch libraries, gradients,
+  patterns, layer styles, custom shapes, tool presets, action sets,
+  workspaces, contours, colour-lookup grades, camera-raw settings,
+  skies, artboard/device sizes, new-document specs; 100+ items), user
+  library with groups/folders, drag reorder, load-set append/replace,
+  reset-type, cross-type diacritics-folded search, thumbnail
+  descriptors at four sizes, apply plans, versioned JSON preset-file
+  export/import (Adobe-binary status-only), per-account persistence
+  (`_preset-content.json`) + localStorage mirror, procedural sample
+  images rendered via sharp into documents, in-app tutorials;
+  `src/lib/image-presets.ts` + `src/server/image-presets.ts`, panel
+  Presets & content libraries section, 8 new `image.*` auto-MCP;
+  verified unit tests 12/12 + `scripts/image-smoke.ts`. Fixed duplicate
+  `shortcutConflicts` import (workspace vs engine) exposed by Biome
+  import reordering. Compound boxes stay unchecked (602 open).
