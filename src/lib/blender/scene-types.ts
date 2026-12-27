@@ -14,7 +14,8 @@ export type BlenderObjectKind =
   | 'lattice'
   | 'camera'
   | 'light'
-  | 'empty';
+  | 'empty'
+  | 'speaker';
 
 export interface BlenderTransform {
   position: Vec3;
@@ -189,6 +190,108 @@ export interface BlenderText {
   followCurveId: string | null;
 }
 
+export type EmptyDisplayType =
+  'plainAxes' | 'arrows' | 'singleArrow' | 'circle' | 'cube' | 'sphere' | 'cone' | 'image';
+
+/** Empty data (slice 12): a non-rendering reference object. The image
+ * display shows a scene asset (imageAssetId) as a billboard plane in
+ * the viewport; depth/visibility flags mirror Blender's empty-image
+ * settings (front = always on top, back = behind geometry). */
+export interface BlenderEmpty {
+  displayType: EmptyDisplayType;
+  /** Helper size in world units (Blender Empty Display Size). */
+  displaySize: number;
+  imageAssetId: string | null;
+  /** Image opacity 0..1 (Blender transparency, stored as opacity). */
+  imageOpacity: number;
+  /** Image anchor offset, fractions of the image size (-1..1). */
+  imageOffset: [number, number];
+  imageDepth: 'default' | 'front' | 'back';
+  showInOrthographic: boolean;
+  showInPerspective: boolean;
+  showInSideViews: boolean;
+}
+
+export type LightType = 'point' | 'sun' | 'spot' | 'area';
+export type AreaLightShape = 'square' | 'rectangle' | 'disk' | 'ellipse';
+
+/** Light data (slice 12). Energy is watts for point/spot/area and
+ * irradiance strength for sun, as in Blender. Colour is the light
+ * colour, separate from the object's viewport colour. */
+export interface BlenderLight {
+  type: LightType;
+  energy: number;
+  color: string;
+  /** Point/spot soft-shadow radius; area size for square/disk. */
+  radius: number;
+  /** Area shape and second size for rectangle/ellipse. */
+  shape: AreaLightShape;
+  sizeY: number;
+  /** Spot cone full angle, radians. */
+  spotSize: number;
+  /** Spot edge softness 0..1. */
+  spotBlend: number;
+  shadow: boolean;
+  /** Shadow softness radius multiplier. */
+  shadowRadius: number;
+  useCustomDistance: boolean;
+  cutoffDistance: number;
+  specularFactor: number;
+}
+
+export interface CameraBackgroundImage {
+  assetId: string;
+  opacity: number;
+  depth: 'back' | 'front';
+}
+
+/** Camera data (slice 12): lens/sensor/clip/shift, depth of field and
+ * passepartout, background reference images. FOV derives from focal
+ * length + sensor (scene-objects.ts cameraFieldOfView). */
+export interface BlenderCamera {
+  type: 'perspective' | 'orthographic';
+  focalLength: number;
+  sensorWidth: number;
+  sensorHeight: number;
+  sensorFit: 'horizontal' | 'vertical' | 'auto';
+  shiftX: number;
+  shiftY: number;
+  clipStart: number;
+  clipEnd: number;
+  orthoScale: number;
+  useDepthOfField: boolean;
+  focusDistance: number;
+  fStop: number;
+  apertureBlades: number;
+  apertureRotation: number;
+  apertureRatio: number;
+  /** Passepartout darkness outside the frame, 0..1. */
+  passepartoutAlpha: number;
+  showSafeAreas: boolean;
+  backgroundImages: CameraBackgroundImage[];
+}
+
+export type SpeakerDistanceModel = 'inverse' | 'linear' | 'exponential';
+
+/** Speaker data (slice 12): positional-audio source settings. Gain at
+ * a listener position derives from volume, the distance attenuation
+ * model and the cone (scene-objects.ts speakerGainAt). */
+export interface BlenderSpeaker {
+  soundAssetId: string | null;
+  volume: number;
+  pitch: number;
+  muted: boolean;
+  distanceModel: SpeakerDistanceModel;
+  /** Attenuation exponent/factor for the distance model. */
+  attenuation: number;
+  distanceReference: number;
+  distanceMaximum: number;
+  /** Cone inner/outer full angles, radians. */
+  coneInnerAngle: number;
+  coneOuterAngle: number;
+  coneOuterVolume: number;
+}
+
 export interface BlenderMetaball {
   elements: BlenderMetaballElement[];
   /** Isosurface level of the summed field. */
@@ -306,6 +409,10 @@ export interface BlenderObject {
   metaball?: BlenderMetaball;
   text?: BlenderText;
   lattice?: BlenderLattice;
+  empty?: BlenderEmpty;
+  light?: BlenderLight;
+  camera?: BlenderCamera;
+  speaker?: BlenderSpeaker;
   /** Imported glTF asset id for kind 'mesh'. */
   assetId?: string;
   parentId?: string | null;
@@ -355,6 +462,27 @@ export function defaultSceneDocument(): BlenderSceneDocument {
         name: 'Camera',
         kind: 'camera',
         transform: { position: [7, 5, 7], rotation: [0, 0, 0], scale: [1, 1, 1] },
+        camera: {
+          type: 'perspective',
+          focalLength: 50,
+          sensorWidth: 36,
+          sensorHeight: 24,
+          sensorFit: 'horizontal',
+          shiftX: 0,
+          shiftY: 0,
+          clipStart: 0.1,
+          clipEnd: 100,
+          orthoScale: 6,
+          useDepthOfField: false,
+          focusDistance: 10,
+          fStop: 2.8,
+          apertureBlades: 0,
+          apertureRotation: 0,
+          apertureRatio: 1,
+          passepartoutAlpha: 0.5,
+          showSafeAreas: false,
+          backgroundImages: [],
+        },
         color: '#ffffff',
         visible: true,
       },
@@ -363,6 +491,21 @@ export function defaultSceneDocument(): BlenderSceneDocument {
         name: 'Light',
         kind: 'light',
         transform: { position: [4, 6, 2], rotation: [0, 0, 0], scale: [1, 1, 1] },
+        light: {
+          type: 'point',
+          energy: 1000,
+          color: '#ffffff',
+          radius: 0.1,
+          shape: 'square',
+          sizeY: 1,
+          spotSize: Math.PI / 3,
+          spotBlend: 0.15,
+          shadow: true,
+          shadowRadius: 1,
+          useCustomDistance: false,
+          cutoffDistance: 0,
+          specularFactor: 1,
+        },
         color: '#ffffff',
         visible: true,
       },
