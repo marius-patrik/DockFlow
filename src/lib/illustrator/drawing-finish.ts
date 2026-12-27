@@ -404,7 +404,7 @@ export interface StrokePreview {
 export function strokePreview(
   kind: StrokePreviewKind,
   points: Vec[],
-  options: Partial<DrawingOptions> & { baseWidth?: number } = {},
+  options: Partial<DrawingOptions> & { baseWidth?: number | undefined } = {},
   samples: StylusSample[] = [],
 ): StrokePreview {
   const opts = normalizeDrawingOptions({ ...options });
@@ -442,9 +442,9 @@ export type FreeTransformHandle =
   | 'rotate-se'
   | 'rotate-sw';
 export interface FreeTransformModifiers {
-  shift?: boolean;
-  alt?: boolean;
-  ctrl?: boolean;
+  shift?: boolean | undefined;
+  alt?: boolean | undefined;
+  ctrl?: boolean | undefined;
 }
 export interface Bounds {
   x: number;

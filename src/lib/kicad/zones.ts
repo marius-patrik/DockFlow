@@ -134,7 +134,7 @@ export function createZone(input: {
   netId: number;
   layers: string[];
   polygon: Point[];
-  name?: string;
+  name?: string | undefined;
   settings?: unknown;
 }): Zone {
   const layers = input.layers.length ? input.layers : ['F.Cu'];
@@ -673,7 +673,7 @@ export function zoneDrc(c: ZoneClipper, board: Board): ZoneDrcMarker[] {
 export function copperShape(input: {
   layer: string;
   polygon: Point[];
-  netId?: number;
+  netId?: number | undefined;
 }): BoardGraphic {
   return {
     uuid: newUuid(),

@@ -355,7 +355,7 @@ export function viewportContrastCheck(colours: {
   edge: string;
   face: string;
   highlight: string;
-  text?: string;
+  text?: string | undefined;
 }): { background: string; entries: ViewportContrastEntry[]; allPass: boolean } {
   const entries = (['edge', 'face', 'highlight', 'text'] as const)
     .filter((role) => role !== 'text' || colours.text)

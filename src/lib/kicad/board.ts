@@ -43,7 +43,7 @@ export interface Pad {
   layers: string[];
   netId: number;
   /** Stable across open/save (§14); generated once when absent. */
-  uuid?: string;
+  uuid?: string | undefined;
 }
 export interface FootprintInstance {
   uuid: string;
@@ -59,7 +59,7 @@ export interface FootprintInstance {
   courtyardWidth: number;
   courtyardHeight: number;
   /** Property UUIDs (Reference/Value/…) stable across open/save (§14). */
-  propertyUuids?: Record<string, string>;
+  propertyUuids?: Record<string, string> | undefined;
 }
 export interface Track {
   uuid: string;
@@ -96,31 +96,31 @@ export interface Zone {
   priority: number;
   clearance: number;
   polygon: Array<[number, number]>;
-  name?: string;
+  name?: string | undefined;
   /** All copper layers the zone spans; defaults to `[layer]`. */
-  layers?: string[];
+  layers?: string[] | undefined;
   /** Outline hatch display style (`(hatch …)`). */
-  hatch?: 'none' | 'edge' | 'full';
-  hatchPitch?: number;
-  padConnection?: ZonePadConnection;
-  minThickness?: number;
-  filledAreasThickness?: boolean;
-  fillEnabled?: boolean;
-  fillMode?: ZoneFillMode;
-  hatchThickness?: number;
-  hatchGap?: number;
-  hatchOrientation?: number;
-  thermalGap?: number;
-  thermalBridgeWidth?: number;
+  hatch?: 'none' | 'edge' | 'full' | undefined;
+  hatchPitch?: number | undefined;
+  padConnection?: ZonePadConnection | undefined;
+  minThickness?: number | undefined;
+  filledAreasThickness?: boolean | undefined;
+  fillEnabled?: boolean | undefined;
+  fillMode?: ZoneFillMode | undefined;
+  hatchThickness?: number | undefined;
+  hatchGap?: number | undefined;
+  hatchOrientation?: number | undefined;
+  thermalGap?: number | undefined;
+  thermalBridgeWidth?: number | undefined;
   /** Thermal spoke count/angle used by the fill engine (KiCad renders 4). */
-  thermalSpokes?: number;
-  thermalSpokeAngle?: number;
-  smoothing?: 'none' | 'chamfer' | 'fillet';
-  smoothingRadius?: number;
-  islandRemoval?: ZoneIslandRemoval;
-  islandAreaMin?: number;
+  thermalSpokes?: number | undefined;
+  thermalSpokeAngle?: number | undefined;
+  smoothing?: 'none' | 'chamfer' | 'fillet' | undefined;
+  smoothingRadius?: number | undefined;
+  islandRemoval?: ZoneIslandRemoval | undefined;
+  islandAreaMin?: number | undefined;
   /** Rule-area restrictions; a true flag means "not allowed" in the zone. */
-  keepout?: ZoneKeepout;
+  keepout?: ZoneKeepout | undefined;
   /** Computed fill per layer, from the last refill. */
   filledPolygons?: Array<{ layer: string; polygon: Array<[number, number]> }>;
 }
@@ -143,31 +143,31 @@ export interface DimensionPayload {
   height: number;
   units: 'mm' | 'mil' | 'inch';
   precision: number;
-  prefix?: string;
-  suffix?: string;
+  prefix?: string | undefined;
+  suffix?: string | undefined;
   /** Where the value text sits along the dimension line. */
   textPosition: 'middle' | 'start' | 'end';
   arrowLength: number;
   /** Orthogonal axis measured. */
-  axis?: 'x' | 'y';
+  axis?: 'x' | 'y' | undefined;
   /** Third point for angular dimensions (vertex is `start`). */
-  third?: [number, number];
+  third?: [number, number] | undefined;
 }
 export interface BarcodePayload {
   format: 'qr' | 'code39' | 'ean13';
   content: string;
   /** Module matrix rows (`1` = dark), generated server-side for QR. */
-  modules?: string[];
+  modules?: string[] | undefined;
   showText: boolean;
 }
 export interface BoardGraphic {
   uuid: string;
   kind: BoardGraphicKind;
   /** Polygon points for copper/graphic shapes (`gr_poly`). */
-  polygon?: Array<[number, number]>;
-  filled?: boolean;
+  polygon?: Array<[number, number]> | undefined;
+  filled?: boolean | undefined;
   /** Net a copper shape / net tie belongs to. */
-  netId?: number;
+  netId?: number | undefined;
   layer: string;
   start: [number, number];
   end: [number, number];
@@ -209,7 +209,7 @@ export interface Board {
   setup: BoardSetup;
   preserved: SExpr[];
   /** Unknown `(setup …)` children (stackup, …) re-emitted verbatim (§14). */
-  setupPreserved?: SExpr[];
+  setupPreserved?: SExpr[] | undefined;
   /** Board (auxiliary) and drill/place origins, mm (slice 25). */
   origins?: { board: [number, number]; drill: [number, number] };
 }

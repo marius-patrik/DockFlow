@@ -7,7 +7,7 @@ import { stepDecimals } from './step-decimals';
 
 export function formatNumericInput(
   value: number,
-  options: { locale?: string; step?: number } = {},
+  options: { locale?: string | undefined; step?: number | undefined } = {},
 ): string {
   const step = options.step ?? 1;
   const decimals = stepDecimals(step);

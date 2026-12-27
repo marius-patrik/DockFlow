@@ -220,9 +220,9 @@ const byId = new Map(AUDIO_FORMATS.map((format) => [format.id, format]));
  *  (it disambiguates ALAC vs AAC in .m4a), then file extension,
  *  then the stored format string. Junk resolves to null. */
 export function classifyAudioFormat(input: {
-  format?: string | null;
-  fileName?: string | null;
-  codec?: string | null;
+  format?: string | null | undefined;
+  fileName?: string | null | undefined;
+  codec?: string | null | undefined;
 }): AudioFormat | null {
   const codec = input.codec?.trim().toLowerCase();
   if (codec) {
@@ -258,10 +258,10 @@ export interface QualityBadge {
 
 /** Lossless/hi-res/lossy badge from format + probe numbers. */
 export function qualityBadge(input: {
-  formatId?: string | null;
-  bitDepth?: number | null;
-  sampleRateHz?: number | null;
-  bitrateKbps?: number | null;
+  formatId?: string | null | undefined;
+  bitDepth?: number | null | undefined;
+  sampleRateHz?: number | null | undefined;
+  bitrateKbps?: number | null | undefined;
 }): QualityBadge {
   const format = input.formatId ? byId.get(input.formatId) : undefined;
   if (!format) return { kind: 'unknown', label: 'Unknown quality', hiRes: false };
@@ -332,7 +332,11 @@ export interface TranscodePlan {
  *  higher bitrate improves a lossy source. */
 export function transcodePlan(
   profileId: string,
-  source: { durationMs?: number | null; bitrateKbps?: number | null; lossless?: boolean },
+  source: {
+    durationMs?: number | null | undefined;
+    bitrateKbps?: number | null | undefined;
+    lossless?: boolean | undefined;
+  },
 ): TranscodePlan | null {
   const chosen = transcodeProfile(profileId);
   if (!chosen) return null;
@@ -358,10 +362,10 @@ export function transcodePlan(
 
 /** Network-aware profile choice (Network Information API inputs). */
 export function adaptiveProfile(input: {
-  effectiveType?: string | null;
-  saveData?: boolean | null;
-  downlinkMbps?: number | null;
-  preferred?: string | null;
+  effectiveType?: string | null | undefined;
+  saveData?: boolean | null | undefined;
+  downlinkMbps?: number | null | undefined;
+  preferred?: string | null | undefined;
 }): { profileId: string; reason: string } {
   const preferred =
     input.preferred && transcodeProfile(input.preferred) ? input.preferred : 'original';
