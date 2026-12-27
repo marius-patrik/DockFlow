@@ -1,6 +1,7 @@
 'use client';
 
-import React, { useEffect, useRef } from 'react';
+import type React from 'react';
+import { useEffect, useRef } from 'react';
 
 export type PixelTransitionPattern = 'random' | 'dither' | 'ripple' | 'wipe';
 export type PixelTransitionAnimation = 'pop' | 'grow' | 'fade';

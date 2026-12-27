@@ -1,6 +1,7 @@
 'use client';
 
-import React, { useEffect, useRef } from 'react';
+import type React from 'react';
+import { useEffect, useRef } from 'react';
 
 export type CrosshairLineStyle = 'solid' | 'dashed' | 'dotted';
 

@@ -1,6 +1,7 @@
 'use client';
 
-import React, { memo, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
+import type React from 'react';
+import { memo, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 
 export type LogoItem =
   | {

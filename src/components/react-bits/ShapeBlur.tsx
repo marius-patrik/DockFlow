@@ -1,6 +1,7 @@
 'use client';
 
-import React, { useEffect, useRef } from 'react';
+import type React from 'react';
+import { useEffect, useRef } from 'react';
 
 const ROOT = 'relative h-full w-full';
 const CANVAS = 'pointer-events-none absolute inset-0 block h-full w-full';

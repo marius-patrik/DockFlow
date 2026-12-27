@@ -145,8 +145,10 @@ checklists, ADR discipline, MCP app API, watchdog self-recovery.
 3. **Strict-plus TS** — DONE (ratchet form): `scripts/strict-plus.ts`
    measures per-flag tsc error counts vs `strict-plus-baseline.json`,
    only shrinking; flag at zero is enabled in `tsconfig.json`.
-   Baselines 2026-12-27: verbatimModuleSyntax 99 (first target),
-   exactOptionalPropertyTypes 693, noUncheckedIndexedAccess 13,286.
+   verbatimModuleSyntax adopted in `tsconfig.json` 2026-12-27 (99 → 0;
+   type-only imports in vendor components). Remaining baselines
+   2026-12-27: exactOptionalPropertyTypes 693,
+   noUncheckedIndexedAccess 13,286.
 4. **Type-aware lint + import boundaries** (typescript-eslint
    type-checked rules / boundary plugin) alongside Biome; Biome stays
    formatter + fast lint.
