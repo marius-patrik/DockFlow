@@ -440,7 +440,12 @@ UX-fix screenshot sets (`profile-*.png`, `ux-*.png`, `toolbar-*.png`,
   points and an Open action; `help.contextual` command + Help menu
   item; EN/CS/SK copy; unit tests 3/3.)
 - [ ] **P1** Changelog/what's-new on update with deep links to changed
-  surfaces; version + build visible in About/status.
+  surfaces; version + build visible in About/status. (Phase 18,
+  docs/plans/ux-phase18.md: typed deep-link target per entry —
+  panel / settings field / help section — resolved and validated
+  before an Open button renders; About shows version + latest
+  what's-new date localised. Remaining: on-update prompt/badge
+  and headless screenshot.)
 - [ ] **P1** In-app docs search over PRD/help content from omnibar;
   offline-available.
 - [ ] **P2** Interactive tutorials per panel (do-it-with-me steps with

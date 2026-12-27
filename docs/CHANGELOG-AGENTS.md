@@ -1638,3 +1638,12 @@ Older entries: `docs/maintenance-log-archive.md`.
   (`appearance.fontSizeFloor` raised over `appearance.fontSize`,
   independent of UI zoom); both theme-managed, pure resolvers in
   `src/lib/accessibility/`, unit-tested. STYLING-ENGINE 171→173 done.
+- 2026-12-27: UX phase 18 what's-new deep links (plan
+  `docs/plans/ux-phase18.md`): typed `target` per entry
+  (panel/settings-field/help-section), `resolveWhatsNewTarget`
+  validation, Open button in Help centre executing through
+  `openPanel`/`requestSettingsField`, About version + updated
+  date from latest entry; EN/CS/SK copy, unit tests 3/3 new
+  (`tests/unit/whats-new.test.ts`, settings targets checked
+  against `settings.json`). §16 box annotated partial
+  (on-update prompt + screenshot remain).
