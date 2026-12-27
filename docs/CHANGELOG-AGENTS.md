@@ -4869,3 +4869,5 @@ Older entries: `docs/maintenance-log-archive.md`.
   (`scratchpad.ts` engine + meta, send/toggle-cycle/remove commands
   mod+alt+shift+s / mod+alt+`, context menu, overview badge +
   click-to-show, EN/CS/SK); unit window-manager 4 new tests (40/40).
+
+- 2026-12-27 autonomy: evidence bundle (`scripts/evidence-bundle.ts`, item 13) — deterministic per-branch review packet (tier/gate, areas, same-change checks, blockers with `--check`), unit tests 6/6, autonomy-smoke checks added.
