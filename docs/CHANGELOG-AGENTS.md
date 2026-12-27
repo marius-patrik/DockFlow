@@ -1884,3 +1884,95 @@ Older entries: `docs/maintenance-log-archive.md`.
   its lazy colour picker) extracted verbatim to
   `src/components/settings/*`; behaviour identical, Biome clean on
   touched files apart from pre-existing panel warnings.
+
+- 2026-12-27: Repository parity slice 11 (Projects, 120→124/176):
+  `src/server/github-projects.ts` + `github-projects-graphql.ts`
+  (ProjectV2 GraphQL, auto-MCP via integrations spread) — viewer/owner/
+  repo project list, detail with fields/views/workflows/repositories/
+  status updates/items (normalised field values), create/copy/update/
+  delete project, field create/rename/delete (single-select options,
+  iterations), add issue/PR + draft, convert draft, set/clear field
+  value, archive/unarchive/remove item, link/unlink repository, delete
+  workflow, status updates. Pure board/roadmap/filter/progress logic
+  `src/lib/github-projects.ts` (unit-tested); UI `projects.tsx` +
+  `project-list.tsx` + `project-items.tsx` (board/table/roadmap from
+  the project's own views), header/toolbar entry, repo Projects tab,
+  `/users|orgs/<login>/projects/<n>` URLs route in-app. Views and
+  workflows are read-only in GitHub's GraphQL API (workflow delete
+  excepted) — annotated in UI + parity, not faked. Live GitHub data
+  not exercised (no test token; Patrik's account untouched).
+
+- 2026-12-27: Repository parity slice 12 (Security §15, 124→128/176):
+  `src/server/github-security.ts` (`githubSecurityProcedures`,
+  auto-MCP via integrations spread) — security policy file
+  (SECURITY.md/.github/docs lookup, create/edit with a commit) +
+  private vulnerability reporting toggle, repository advisories
+  (list by state, draft create/edit, publish/close, CVE request),
+  dependency graph SPDX SBOM packages + dependency-review diff
+  (base...head, vulnerable additions flagged), Dependabot config
+  view/edit/create with shape validation, CodeQL default setup
+  (state/languages, enable/disable, query suite, threat model), and
+  delegated push-protection bypass requests (list by status,
+  approve/deny with audit message via the raw
+  `/bypass-requests/secret-scanning` REST route — Octokit has no
+  method yet; payload mapped defensively, secret values never
+  carried). Pure helpers `src/lib/github-security.ts` (unit-tested);
+  UI security tab sections in `security.tsx` +
+  `security-sections.tsx` + `security-dependencies.tsx`. Features a
+  repository has not enabled answer `unavailable`, matching alerts.
+  Live GitHub data not exercised (no test token; Patrik's account
+  untouched).
+- 2026-12-27: Repository parity slice 13 (Insights + Packages,
+  128→131/176): `src/server/github-insights.ts`
+  (`githubInsightsProcedures`, auto-MCP via integrations spread) —
+  insights aggregate (pulse, contributor statistics, commit activity,
+  code frequency, participation, punch card, traffic
+  views/clones/top paths/referrers, fork network; HTTP 202
+  statistics-still-computing and traffic without push access answer
+  `unavailable` per section) and owner packages (list across
+  container/npm/maven/nuget/rubygems/docker with this-repository
+  filter, detail, versions active/deleted, delete/restore package +
+  version; user-vs-org resolved server-side). Pure summaries
+  `src/lib/github-insights.ts` (unit-tested); UI Insights + Packages
+  repo tabs (`insights.tsx`, `packages.tsx`); insights/packages URLs
+  route in-app. Live GitHub data not exercised (no test token;
+  Patrik's account untouched).
+
+- 2026-12-27: Repository parity slice 14 (filters + templates):
+  structured issue/PR filters (label/author/assignee/mentioned/
+  milestone/reviewer/draft) + raw search syntax via search API
+  (`githubThreadSearch`), issue markdown templates + YAML issue forms
+  (fields/required/dropdown/checkboxes, config.yml blank-issues +
+  contact links) and PR templates (`githubTemplates`), filter bars +
+  template picker/form in create dialogs; pure logic unit-tested
+  (8/8). Parity 131→135/176.
+
+- 2026-12-27: Repository parity slice 15 (PR merge readiness):
+  mergeability/conflicts guidance + behind-by, update branch,
+  GraphQL auto-merge enable/disable + merge queue enqueue/dequeue,
+  CODEOWNERS owners for changed files + required-review state from
+  branch protection, linked closing issues (GraphQL + keyword-parse
+  fallback), check detail (output + annotations) with re-request /
+  workflow / failed-jobs re-run; pure logic unit-tested (11/11),
+  Octokit method names verified against the installed package.
+  Parity 135→140/176. Live GitHub data not exercised (no test token;
+  Patrik's account untouched).
+
+- 2026-12-27: Repository parity slice 16 (issue relationships +
+  development): sub-issues/parent with progress (add by reference,
+  create, remove), organisation issue types set/clear, transfer
+  issue, linked PRs + linked development branches, saved replies in
+  the comment composer (local), convert-to-discussion recreate flow
+  (no GitHub convert API, annotated partial). Parity 140→144/176.
+  Unit tests 9/9, github-smoke slice-16 wiring check.
+
+- 2026-12-27: Repository parity slice 17 (shell integration):
+  in-panel route history (back/forward buttons, toolbar, rebindable
+  keybindings), toolbar follows the focused route (new issue/PR,
+  notifications, clone, refresh, route readout), paste + omnibar
+  github.com deep links, clone into workspace (toolbar + context
+  action, activates the clone), last route persisted per account,
+  context-bus capture fetches full issue/PR/repo server-side for
+  Chat/Percy/ACP; Source Control integration box evidenced
+  (GitHubSection). Parity 144→152/176. Unit tests 8/8,
+  github-smoke slice-17 wiring check.

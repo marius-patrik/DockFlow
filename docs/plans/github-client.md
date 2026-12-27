@@ -1,6 +1,6 @@
 # Plan + contract: GitHub client (full parity)
 
-Status: slices 1-10 implemented 2026-12-27 (slice 10: account settings — SSH authentication/signing keys, GPG keys, emails + primary-email privacy, blocked users, social accounts, Sponsors state, `settings/keys`-style URLs route in-app; PATs/sessions have no user-token API and are annotated, not faked; slice 9: global search UI with type tabs (code/repos/issues/PRs/users/orgs/commits/discussions, sort, syntax help, saved searches) + notifications inbox (done/save/unsubscribe, group by repo/date, search, per-repo watch level, unread pinned-app badge with 60s polling); slice 8: code browsing — Monaco read-only file view with line numbers, blame (GraphQL ranges) + file history, raw/permalink/raw-URL copy, image/CSV-TSV/PDF/notebook previews, edit/create/delete/rename/upload files with commit dialogs, code search with text-match fragments, repo-home sidebar (clone URLs HTTPS/SSH/CLI + copy, ZIP/tarball download, latest commit, languages bar, contributors, latest release, deployments, community-standards checklist); slice 7: repository Settings tab — general/feature/merge settings, rename/visibility/default branch, collaborators/invitations/teams, rulesets, webhooks+deliveries, deploy keys, Actions permissions, secrets/variables at repo/org/environment scope with server-side sealed-box encryption (`src/server/github-sealed-box.ts`, Node X25519 + @noble/ciphers, no new dependency), environments+protection, deployment approvals in Actions run detail, Pages, interaction limits, danger zone transfer/archive/delete with typed confirmation; slice 6: issue/PR thread management — labels, assignees, milestones, reactions, comment edit/delete, lock/pin, dependencies, timeline, PR edit/draft/head-branch; slice 2: review submission/pending/request-reviewers, gists, orgs/teams, discussions, security alerts; slice 5: branches/tags/commits/compare/protection; slice 3: Actions workflows/dispatch/re-run/cancel/delete, job logs+annotations, artifacts, caches, runners, release CRUD+generated notes+asset download; smoke-verified, live verification after API restart); remainder tracked in
+Status: slices 1-17 implemented 2026-12-27 (slice 17: shell integration — in-panel route history with back/forward, toolbar follows the focused route (new issue/PR, notifications, clone, refresh), rebindable keybindings, paste + omnibar github.com deep links, clone into workspace from toolbar/context menu, last route persisted per account, context-bus capture fetches the full issue/PR/repo server-side; slice 16: issue relationships + development — sub-issues/parent with progress, organisation issue types, transfer issue, linked PRs + linked development branches, saved replies (local), convert-to-discussion recreate flow (no GitHub convert API); slice 15: PR merge readiness — mergeability/conflicts guidance + behind-by, update branch, GraphQL auto-merge + merge queue, CODEOWNERS owners for changed files + required-review state from branch protection, linked closing issues, check detail with output/annotations + re-request/workflow/failed-jobs re-run; slice 14: issue/PR filters + templates — structured label/author/assignee/mentioned/milestone/reviewer/draft filters plus raw search syntax through the search API, issue markdown templates + YAML issue forms (fields, required validation, dropdown/checkboxes, config.yml blank-issues/contact links) and PR templates (root/docs/.github + template directory) in the create dialogs; slice 11: Projects (ProjectV2) — viewer/owner/repo list, board/table/roadmap detail from the project's own views, create/copy/edit/delete, fields, items/drafts, field values, archive, workflows + status updates, project URLs route in-app, repo Projects tab; views/workflows read-only in the GraphQL API and annotated; slice 10: account settings — SSH authentication/signing keys, GPG keys, emails + primary-email privacy, blocked users, social accounts, Sponsors state, `settings/keys`-style URLs route in-app; PATs/sessions have no user-token API and are annotated, not faked; slice 9: global search UI with type tabs (code/repos/issues/PRs/users/orgs/commits/discussions, sort, syntax help, saved searches) + notifications inbox (done/save/unsubscribe, group by repo/date, search, per-repo watch level, unread pinned-app badge with 60s polling); slice 8: code browsing — Monaco read-only file view with line numbers, blame (GraphQL ranges) + file history, raw/permalink/raw-URL copy, image/CSV-TSV/PDF/notebook previews, edit/create/delete/rename/upload files with commit dialogs, code search with text-match fragments, repo-home sidebar (clone URLs HTTPS/SSH/CLI + copy, ZIP/tarball download, latest commit, languages bar, contributors, latest release, deployments, community-standards checklist); slice 7: repository Settings tab — general/feature/merge settings, rename/visibility/default branch, collaborators/invitations/teams, rulesets, webhooks+deliveries, deploy keys, Actions permissions, secrets/variables at repo/org/environment scope with server-side sealed-box encryption (`src/server/github-sealed-box.ts`, Node X25519 + @noble/ciphers, no new dependency), environments+protection, deployment approvals in Actions run detail, Pages, interaction limits, danger zone transfer/archive/delete with typed confirmation; slice 6: issue/PR thread management — labels, assignees, milestones, reactions, comment edit/delete, lock/pin, dependencies, timeline, PR edit/draft/head-branch; slice 2: review submission/pending/request-reviewers, gists, orgs/teams, discussions, security alerts; slice 5: branches/tags/commits/compare/protection; slice 3: Actions workflows/dispatch/re-run/cancel/delete, job logs+annotations, artifacts, caches, runners, release CRUD+generated notes+asset download; smoke-verified, live verification after API restart); remainder tracked in
 `docs/parity/github.md`. Positive statements only; this file is the contract
 the code is built against.
 
@@ -103,9 +103,103 @@ code search, write/upload/delete/rename file, archive download.
 Pure helpers in `src/lib/github-code.ts` (unit-tested); client in
 `code.tsx` + lazy `code-editor.tsx` (Monaco) + `repo-home.tsx`.
 
-Later slices add: projects (GraphQL), packages, wiki, sponsors,
-insights, GeoJSON/3D preview, clone-to-workspace. Each
-lands with its parity boxes flipped only after verification.
+Slice 11 procedures live in `src/server/github-projects.ts`
+(`githubProjectsProcedures`, spread into `integrations`, auto-MCP):
+Projects (ProjectV2, GraphQL) list for viewer/org/repo scopes, project
+detail (fields incl. single-select options + iterations, views,
+workflows, linked repositories, status updates, items with normalised
+field values), create/copy/update/delete project, create/update/delete
+field, add issue/PR by URL-or-number resolution + draft issue,
+update/clear item field value, archive/unarchive/delete item, convert
+draft to issue, link/unlink repository, delete workflow, status
+updates. Pure board/roadmap/filter/progress logic in
+`src/lib/github-projects.ts` (unit-tested); client in `projects.tsx`
+(board/table/roadmap layouts from the project's own views). GitHub's
+GraphQL API exposes views and workflows read-only (workflow delete
+excepted), so view/workflow creation stays annotated in parity.
+
+Slice 12 procedures live in `src/server/github-security.ts`
+(`githubSecurityProcedures`, spread into `integrations`, auto-MCP):
+security policy file (SECURITY.md / .github / docs lookup, create/edit
+with a commit) + private vulnerability reporting toggle, repository
+advisories (list by state, create/edit draft, publish/close, CVE
+request), dependency graph (SPDX SBOM packages, capped) +
+dependency-review diff (base...head), Dependabot config file
+(view/edit/create, shape-validated in `src/lib/github-security.ts`),
+CodeQL default setup (state/languages, enable/disable, query suite,
+threat model), and delegated push-protection bypass requests
+(list by status, approve/deny with audit message; raw REST route
+`GET|PATCH /repos/{owner}/{repo}/bypass-requests/secret-scanning`
+because Octokit has no method for it yet, payload mapped defensively
+without secret values). Features a repository has not enabled answer
+`unavailable`, matching the alerts tab. Client: security tab sections
+(Alerts/Policy/Advisories/Dependencies/CodeQL/Bypass requests) in
+`security.tsx` + `security-sections.tsx` + `security-dependencies.tsx`.
+
+Slice 13 procedures live in `src/server/github-insights.ts`
+(`githubInsightsProcedures`, spread into `integrations`, auto-MCP):
+repository insights aggregate (pulse, contributor statistics, commit
+activity, code frequency, participation, punch card, traffic
+views/clones/top paths/referrers, fork network; each section answers
+`unavailable` independently for HTTP 202 statistics-still-computing
+and traffic without push access) and owner packages (list across
+container/npm/maven/nuget/rubygems/docker with this-repository
+filter, package detail, versions active/deleted, delete/restore
+package and version; user-vs-org resolved server-side). Pure
+summaries in `src/lib/github-insights.ts` (unit-tested); client in
+`insights.tsx` + `packages.tsx` repo tabs; `/insights`, `/pulse`,
+`/graphs`, `/network` and `/packages` URLs route in-app.
+
+Slice 14 procedures live in `src/server/github-thread-discovery.ts`
+(`githubThreadDiscoveryProcedures`, spread into `integrations`, auto-MCP):
+`githubThreadSearch` (structured filters + raw search syntax compiled by
+`buildThreadSearchQuery` in `src/lib/github-thread-discovery.ts`, search API,
+total/incomplete reported) and `githubTemplates` (issue templates/forms +
+config.yml from `.github/ISSUE_TEMPLATE/`, legacy single-template fallback;
+PR templates from root/docs/.github and the PULL_REQUEST_TEMPLATE directory;
+parsed server-side, issue-form bodies rendered GitHub-style with
+`renderIssueFormBody`). Client: `thread-discovery.tsx` filter bars on the
+Issues/Pull requests tabs + template picker/form fields in the create dialog.
+
+Slice 15 procedures live in `src/server/github-pr-readiness.ts`
+(`githubPrReadinessProcedures`, spread into `integrations`, auto-MCP):
+`githubPullRequestReadiness` (mergeable state + guidance from
+`mergeGuidance`, behind/ahead via compare, GraphQL review decision /
+auto-merge request / merge-queue entry / closing-issue references with
+body keyword-parse fallback, CODEOWNERS from `.github/CODEOWNERS`,
+`CODEOWNERS` or `docs/CODEOWNERS` matched against changed files with
+last-rule-wins, required approvals + code-owner review state from
+branch protection; each section degrades independently),
+`githubUpdatePullRequestBranch` (expected head sha guard),
+`githubSetPullRequestAutoMerge` and `githubSetPullRequestMergeQueue`
+(GraphQL mutations; REST has no endpoints), `githubCheckDetail`
+(output title/summary/text + annotations) and `githubRerunCheck`
+(re-request check, or Actions workflow / failed-jobs re-run resolved
+from the check's details URL). Pure logic in
+`src/lib/github-pr-readiness.ts` (unit-tested); client merge-readiness
+card + expandable check rows in `pr-readiness.tsx`, wired into the PR
+detail conversation and checks sections.
+
+Slice 16 procedures live in `src/server/github-issue-relations.ts`
+(`githubIssueRelationsProcedures`, spread into `integrations`, auto-MCP):
+`githubIssueRelations` aggregate (parent + sub-issues via REST,
+progress, issue type + organisation type list, linked branches and
+linked PRs from timeline cross-references via GraphQL; sections
+degrade independently), `githubAddSubIssue` / `githubRemoveSubIssue`
+/ `githubCreateSubIssue`, `githubSetIssueType` (GraphQL
+`updateIssueIssueType`), `githubTransferIssue` (GraphQL
+`transferIssue`), `githubCreateLinkedBranch` (GraphQL
+`createLinkedBranch` from the default branch head) and
+`githubConvertIssueToDiscussion` (recreate with attribution +
+cross-link + close as not planned; GitHub has no convert mutation,
+and the UI states this). Pure logic in
+`src/lib/github-issue-relations.ts` (unit-tested: reference parsing,
+progress, linked-PR normalisation, saved replies, converted body);
+client `issue-relations.tsx` in the issue detail plus saved replies
+in the shared comment composer (localStorage — no saved-replies API).
+
+Later slices add: wiki, GeoJSON/3D preview, clone-to-workspace.
+Each lands with its parity boxes flipped only after verification.
 
 ### 2. Client (`src/components/GitHubBrowser.tsx` + `src/components/github/`)
 

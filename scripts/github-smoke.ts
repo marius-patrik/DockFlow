@@ -301,9 +301,11 @@ check(
 check(
   'slice 8 code procedures wired (repo home/blame/search/write/upload/rename/archive)',
   await Promise.all(
-    ['../src/server/github-code.ts', '../src/server/trpc.ts', '../src/components/github/code.tsx'].map(
-      (path) => Bun.file(new URL(path, import.meta.url)).text(),
-    ),
+    [
+      '../src/server/github-code.ts',
+      '../src/server/trpc.ts',
+      '../src/components/github/code.tsx',
+    ].map((path) => Bun.file(new URL(path, import.meta.url)).text()),
   ).then(
     ([code, trpc, ui]) =>
       [
@@ -377,6 +379,241 @@ check(
 check(
   'account settings url routes in-app',
   parseGitHubUrl('https://github.com/settings/keys')?.kind === 'account',
+);
+
+check(
+  'slice 11 projects procedures wired',
+  await Promise.all(
+    [
+      '../src/server/github-projects.ts',
+      '../src/server/trpc.ts',
+      '../src/components/github/projects.tsx',
+      '../src/components/github/project-list.tsx',
+    ].map((path) => Bun.file(new URL(path, import.meta.url)).text()),
+  ).then(
+    ([server, trpc, ui, list]) =>
+      [
+        'githubProjects',
+        'githubProject',
+        'githubCreateProject',
+        'githubUpdateProject',
+        'githubDeleteProject',
+        'githubCopyProject',
+        'githubCreateProjectField',
+        'githubUpdateProjectField',
+        'githubDeleteProjectField',
+        'githubAddProjectItem',
+        'githubAddProjectDraft',
+        'githubConvertProjectDraft',
+        'githubSetProjectItemField',
+        'githubArchiveProjectItem',
+        'githubDeleteProjectItem',
+        'githubLinkProjectRepository',
+        'githubDeleteProjectWorkflow',
+        'githubCreateProjectStatusUpdate',
+      ].every((name) => server.includes(name)) &&
+      trpc.includes('...githubProjectsProcedures') &&
+      ui.includes('ProjectDetail') &&
+      list.includes('ProjectList'),
+  ),
+);
+check(
+  'project urls route in-app',
+  JSON.stringify(parseGitHubUrl('https://github.com/orgs/acme/projects/3')) ===
+    JSON.stringify({ kind: 'project', owner: 'acme', number: 3 }) &&
+    JSON.stringify(parseGitHubUrl('https://github.com/users/patrik/projects')) ===
+      JSON.stringify({ kind: 'projects', scope: 'owner', owner: 'patrik' }) &&
+    JSON.stringify(parseGitHubUrl('https://github.com/acme/app/projects')) ===
+      JSON.stringify({ kind: 'repo', repo: 'acme/app', tab: 'projects' }),
+);
+
+check(
+  'slice 12 security procedures wired',
+  await Promise.all(
+    [
+      '../src/server/github-security.ts',
+      '../src/server/trpc.ts',
+      '../src/components/github/security.tsx',
+      '../src/components/github/security-sections.tsx',
+      '../src/components/github/security-dependencies.tsx',
+    ].map((path) => Bun.file(new URL(path, import.meta.url)).text()),
+  ).then(
+    ([server, trpc, ui, sections, dependencies]) =>
+      [
+        'githubSecurityPolicy',
+        'githubSaveSecurityPolicy',
+        'githubSetPrivateVulnerabilityReporting',
+        'githubAdvisories',
+        'githubCreateAdvisory',
+        'githubUpdateAdvisory',
+        'githubRequestAdvisoryCve',
+        'githubDependencyGraph',
+        'githubDependencyReview',
+        'githubDependabotConfig',
+        'githubSaveDependabotConfig',
+        'githubCodeqlSetup',
+        'githubUpdateCodeqlSetup',
+        'githubBypassRequests',
+        'githubReviewBypassRequest',
+      ].every((name) => server.includes(name)) &&
+      trpc.includes('...githubSecurityProcedures') &&
+      ui.includes('SecurityTab') &&
+      sections.includes('AdvisoriesSection') &&
+      dependencies.includes('BypassRequestsSection'),
+  ),
+);
+
+check(
+  'slice 13 insights + packages procedures wired',
+  await Promise.all(
+    [
+      '../src/server/github-insights.ts',
+      '../src/server/trpc.ts',
+      '../src/components/github/insights.tsx',
+      '../src/components/github/packages.tsx',
+      '../src/components/github/repo-detail.tsx',
+    ].map((path) => Bun.file(new URL(path, import.meta.url)).text()),
+  ).then(
+    ([server, trpc, insights, packages, detail]) =>
+      [
+        'githubInsights',
+        'githubPackages',
+        'githubPackage',
+        'githubPackageVersions',
+        'githubDeletePackage',
+        'githubDeletePackageVersion',
+        'githubRestorePackage',
+        'githubRestorePackageVersion',
+      ].every((name) => server.includes(name)) &&
+      trpc.includes('...githubInsightsProcedures') &&
+      insights.includes('InsightsTab') &&
+      packages.includes('PackagesTab') &&
+      detail.includes("'insights'") &&
+      detail.includes("'packages'"),
+  ),
+);
+check(
+  'insights/packages urls route in-app',
+  JSON.stringify(parseGitHubUrl('https://github.com/acme/app/insights')) ===
+    JSON.stringify({ kind: 'repo', repo: 'acme/app', tab: 'insights' }) &&
+    JSON.stringify(parseGitHubUrl('https://github.com/acme/app/pulse')) ===
+      JSON.stringify({ kind: 'repo', repo: 'acme/app', tab: 'insights' }) &&
+    JSON.stringify(parseGitHubUrl('https://github.com/acme/app/network')) ===
+      JSON.stringify({ kind: 'repo', repo: 'acme/app', tab: 'insights' }) &&
+    JSON.stringify(parseGitHubUrl('https://github.com/acme/app/packages')) ===
+      JSON.stringify({ kind: 'repo', repo: 'acme/app', tab: 'packages' }),
+);
+
+check(
+  'slice 14 thread filters + templates wired',
+  await Promise.all(
+    [
+      '../src/server/github-thread-discovery.ts',
+      '../src/server/trpc.ts',
+      '../src/components/github/thread-discovery.tsx',
+      '../src/components/github/repo-detail.tsx',
+      '../src/lib/github-thread-discovery.ts',
+    ].map((path) => Bun.file(new URL(path, import.meta.url)).text()),
+  ).then(
+    ([server, trpc, ui, detail, lib]) =>
+      ['githubThreadSearch', 'githubTemplates'].every((name) => server.includes(name)) &&
+      trpc.includes('...githubThreadDiscoveryProcedures') &&
+      ui.includes('ThreadFilterBar') &&
+      ui.includes('TemplateFormFields') &&
+      detail.includes('githubThreadSearch') &&
+      detail.includes('githubTemplates') &&
+      lib.includes('buildThreadSearchQuery') &&
+      lib.includes('parseIssueForm'),
+  ),
+);
+
+check(
+  'slice 15 PR merge readiness wired',
+  await Promise.all(
+    [
+      '../src/server/github-pr-readiness.ts',
+      '../src/server/trpc.ts',
+      '../src/components/github/pr-readiness.tsx',
+      '../src/components/github/thread-detail.tsx',
+      '../src/lib/github-pr-readiness.ts',
+    ].map((path) => Bun.file(new URL(path, import.meta.url)).text()),
+  ).then(
+    ([server, trpc, ui, detail, lib]) =>
+      [
+        'githubPullRequestReadiness',
+        'githubUpdatePullRequestBranch',
+        'githubSetPullRequestAutoMerge',
+        'githubSetPullRequestMergeQueue',
+        'githubCheckDetail',
+        'githubRerunCheck',
+      ].every((name) => server.includes(name)) &&
+      trpc.includes('...githubPrReadinessProcedures') &&
+      ui.includes('MergeReadiness') &&
+      ui.includes('CheckRow') &&
+      detail.includes('MergeReadiness') &&
+      detail.includes('CheckRow') &&
+      lib.includes('parseCodeowners') &&
+      lib.includes('mergeGuidance'),
+  ),
+);
+
+check(
+  'slice 16 issue relationships wired',
+  await Promise.all(
+    [
+      '../src/server/github-issue-relations.ts',
+      '../src/server/trpc.ts',
+      '../src/components/github/issue-relations.tsx',
+      '../src/components/github/thread-detail.tsx',
+      '../src/components/github/shared.tsx',
+      '../src/lib/github-issue-relations.ts',
+    ].map((path) => Bun.file(new URL(path, import.meta.url)).text()),
+  ).then(
+    ([server, trpc, ui, detail, shared, lib]) =>
+      [
+        'githubIssueRelations',
+        'githubAddSubIssue',
+        'githubRemoveSubIssue',
+        'githubCreateSubIssue',
+        'githubSetIssueType',
+        'githubTransferIssue',
+        'githubCreateLinkedBranch',
+        'githubConvertIssueToDiscussion',
+      ].every((name) => server.includes(name)) &&
+      trpc.includes('...githubIssueRelationsProcedures') &&
+      ui.includes('IssueRelations') &&
+      detail.includes('IssueRelations') &&
+      shared.includes('Saved replies') &&
+      lib.includes('parseIssueReference') &&
+      lib.includes('normaliseLinkedPullRequests'),
+  ),
+);
+
+check(
+  'slice 17 shell integration wired',
+  await Promise.all(
+    [
+      '../src/lib/github-shell.ts',
+      '../src/components/GitHubBrowser.tsx',
+      '../src/components/ContextProducers.tsx',
+      '../src/components/github/repo-detail.tsx',
+      '../src/panels/GitHubPanel.tsx',
+    ].map((path) => Bun.file(new URL(path, import.meta.url)).text()),
+  ).then(
+    ([lib, browser, producers, detail, panel]) =>
+      lib.includes('pushRouteHistory') &&
+      lib.includes('extractGitHubRouteFromText') &&
+      lib.includes('parsePersistedRoute') &&
+      browser.includes('github.back') &&
+      browser.includes('github.new-issue') &&
+      browser.includes('interceptPaste') &&
+      browser.includes('repos.clone') &&
+      browser.includes('persistedRouteKey') &&
+      producers.includes('renderGitHubThreadContext') &&
+      producers.includes('githubPullRequest.query') &&
+      detail.includes('dockflow:github-create') &&
+      panel.includes('extractGitHubRouteFromText'),
+  ),
 );
 
 console.log(`github-smoke: ${passed} passed, ${failed} failed`);

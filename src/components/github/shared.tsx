@@ -8,6 +8,12 @@ import { Button } from '@/components/ui/button';
 import { Switch } from '@/components/ui/switch';
 import { Textarea } from '@/components/ui/textarea';
 import { toast } from '@/components/ui/toast';
+import {
+  parseSavedReplies,
+  removeSavedReply,
+  type SavedReply,
+  upsertSavedReply,
+} from '@/lib/github-issue-relations';
 import { useTRPC } from '@/lib/trpc';
 
 export interface GitHubUserRef {
@@ -117,6 +123,9 @@ export function CommentCard({
   );
 }
 
+/** Saved replies persist locally; GitHub exposes no saved-replies API. */
+const SAVED_REPLIES_KEY = 'dockflow-github-saved-replies-v1';
+
 export function CommentComposer({
   pending,
   onSubmit,
@@ -127,6 +136,14 @@ export function CommentComposer({
   placeholder?: string;
 }) {
   const [body, setBody] = useState('');
+  const [savedReplies, setSavedReplies] = useState<SavedReply[]>(() =>
+    parseSavedReplies(localStorage.getItem(SAVED_REPLIES_KEY)),
+  );
+  const [selectedReply, setSelectedReply] = useState('');
+  const persistReplies = (next: SavedReply[]) => {
+    setSavedReplies(next);
+    localStorage.setItem(SAVED_REPLIES_KEY, JSON.stringify(next));
+  };
   return (
     <div className="grid gap-2">
       <Textarea
@@ -136,6 +153,68 @@ export function CommentComposer({
         rows={4}
         className="min-w-0"
       />
+      <div className="flex flex-wrap items-center gap-2">
+        <select
+          className={selectClassName}
+          value={selectedReply}
+          onChange={(event) => setSelectedReply(event.target.value)}
+          aria-label="Saved replies"
+        >
+          <option value="">Saved replies…</option>
+          {savedReplies.map((reply) => (
+            <option key={reply.id} value={reply.id}>
+              {reply.name}
+            </option>
+          ))}
+        </select>
+        <Button
+          size="sm"
+          variant="ghost"
+          className="h-7"
+          disabled={!selectedReply}
+          onClick={() => {
+            const reply = savedReplies.find((item) => item.id === selectedReply);
+            if (reply)
+              setBody((current) => (current.trim() ? `${current}\n\n${reply.body}` : reply.body));
+          }}
+        >
+          Insert
+        </Button>
+        <Button
+          size="sm"
+          variant="ghost"
+          className="h-7"
+          disabled={!body.trim()}
+          onClick={() => {
+            const name = body.trim().split('\n')[0].slice(0, 60);
+            persistReplies(
+              upsertSavedReply(savedReplies, {
+                id: crypto.randomUUID(),
+                name,
+                body: body.trim(),
+              }),
+            );
+            toast.add({ title: 'Saved reply stored locally' });
+          }}
+        >
+          Save draft as reply
+        </Button>
+        <Button
+          size="sm"
+          variant="ghost"
+          className="h-7"
+          disabled={!selectedReply}
+          onClick={() => {
+            persistReplies(removeSavedReply(savedReplies, selectedReply));
+            setSelectedReply('');
+          }}
+        >
+          Delete reply
+        </Button>
+        <span className="text-[11px] text-muted-foreground">
+          Saved replies live in this browser (GitHub has no saved-replies API).
+        </span>
+      </div>
       <div className="flex justify-end">
         <Button
           size="sm"

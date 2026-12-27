@@ -1,4 +1,5 @@
 import { makeContextItem, useContextProducer } from '@/lib/context-bus';
+import { renderGitHubRepoContext, renderGitHubThreadContext } from '@/lib/github-shell';
 import { useTRPCClient } from '@/lib/trpc';
 
 /**
@@ -120,22 +121,98 @@ export function ContextProducers() {
   });
 
   useContextProducer({
-    targetTypes: ['chat-message', 'github-issue', 'github-pull', 'github-repo'],
+    targetTypes: ['chat-message'],
     capture: async (target) => {
       const text = target.payload.text ?? target.element?.textContent?.trim() ?? target.label ?? '';
       if (!text) return null;
       return [
         makeContextItem({
-          kind:
-            target.type === 'github-issue'
-              ? 'issue'
-              : target.type === 'github-pull'
-                ? 'pull-request'
-                : 'text',
+          kind: 'text',
           label: target.label ?? target.type,
           source: { panelId: target.panelId ?? 'chat', targetType: target.type },
           ref: target.payload.url ? { url: target.payload.url } : undefined,
           body: text,
+        }),
+      ];
+    },
+  });
+
+  // GitHub targets capture the full thread/repo from the server (body,
+  // comments, README), not the row's DOM text — "Send to Chat/Percy/ACP"
+  // on any repo/issue/PR row carries the real content.
+  useContextProducer({
+    targetTypes: ['github-issue', 'github-pull', 'github-repo'],
+    capture: async (target) => {
+      const fullName = target.payload['full-name'] ?? target.payload.repo ?? '';
+      const [owner, repo] = fullName.split('/');
+      if (!owner || !repo) return null;
+      const number = Number(target.payload.number);
+      if (target.type === 'github-repo') {
+        const detail = await client.integrations.githubRepo.query({ owner, repo });
+        return [
+          makeContextItem({
+            kind: 'text',
+            label: detail.fullName,
+            source: { panelId: 'github', targetType: target.type },
+            ref: { url: detail.url, repo: { owner, name: repo } },
+            body: renderGitHubRepoContext(detail),
+          }),
+        ];
+      }
+      if (!Number.isInteger(number) || number <= 0) return null;
+      if (target.type === 'github-issue') {
+        const issue = await client.integrations.githubIssue.query({ owner, repo, number });
+        return [
+          makeContextItem({
+            kind: 'issue',
+            label: `${fullName} #${issue.number}: ${issue.title}`,
+            source: { panelId: 'github', targetType: target.type },
+            ref: { url: issue.url, repo: { owner, name: repo }, number: issue.number },
+            body: renderGitHubThreadContext({
+              kind: 'issue',
+              repo: fullName,
+              number: issue.number,
+              title: issue.title,
+              body: issue.body,
+              state: issue.state,
+              url: issue.url,
+              author: issue.author?.login ?? null,
+              labels: issue.labels.map((label) => label.name),
+              comments: issue.comments.map((comment) => ({
+                author: comment.author?.login ?? null,
+                body: comment.body,
+              })),
+            }),
+          }),
+        ];
+      }
+      const pull = await client.integrations.githubPullRequest.query({ owner, repo, number });
+      return [
+        makeContextItem({
+          kind: 'pull-request',
+          label: `${fullName} PR #${pull.number}: ${pull.title}`,
+          source: { panelId: 'github', targetType: target.type },
+          ref: { url: pull.url, repo: { owner, name: repo }, number: pull.number },
+          body: renderGitHubThreadContext({
+            kind: 'pull',
+            repo: fullName,
+            number: pull.number,
+            title: pull.title,
+            body: pull.body,
+            state: pull.merged ? 'merged' : pull.state,
+            url: pull.url,
+            author: pull.author?.login ?? null,
+            labels: pull.labels.map((label) => label.name),
+            comments: pull.comments.map((comment) => ({
+              author: comment.author?.login ?? null,
+              body: comment.body,
+            })),
+            headRef: pull.headRef,
+            baseRef: pull.baseRef,
+            changedFiles: pull.changedFiles,
+            additions: pull.additions,
+            deletions: pull.deletions,
+          }),
         }),
       ];
     },

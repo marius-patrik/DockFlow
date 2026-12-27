@@ -11,7 +11,7 @@ import {
   Plus,
   Star,
 } from 'lucide-react';
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { PanelError } from '@/components/PanelStates';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
@@ -30,10 +30,19 @@ import { Textarea } from '@/components/ui/textarea';
 import { toast } from '@/components/ui/toast';
 import { ctxAttrs } from '@/lib/context-target';
 import type { GitHubRepoTab, GitHubRoute } from '@/lib/github-route';
+import {
+  type GitHubTemplate,
+  hasThreadFilters,
+  missingRequiredFields,
+  renderIssueFormBody,
+} from '@/lib/github-thread-discovery';
 import { useTRPC } from '@/lib/trpc';
 import { ActionsTab } from './actions';
 import { BranchFromIssueHost } from './branch-from-issue';
 import { DiscussionsTab } from './discussions';
+import { InsightsTab } from './insights';
+import { PackagesTab } from './packages';
+import { ProjectList } from './projects';
 import { BranchesTab, CommitsTab, TagsTab } from './refs';
 import { ReleasesTab } from './releases';
 import { CodeSearchBox, RepoHomeSidebar } from './repo-home';
@@ -49,6 +58,12 @@ import {
   UserChip,
 } from './shared';
 import { RepoSocialActions, TopicsEditor } from './social';
+import {
+  EMPTY_THREAD_FILTERS,
+  TemplateFormFields,
+  ThreadFilterBar,
+  type ThreadFilterValue,
+} from './thread-discovery';
 
 const TABS: Array<[GitHubRepoTab, string]> = [
   ['overview', 'Overview'],
@@ -62,6 +77,9 @@ const TABS: Array<[GitHubRepoTab, string]> = [
   ['actions', 'Actions'],
   ['releases', 'Releases'],
   ['security', 'Security'],
+  ['projects', 'Projects'],
+  ['insights', 'Insights'],
+  ['packages', 'Packages'],
   ['settings', 'Settings'],
 ];
 
@@ -94,6 +112,18 @@ export function RepoDetail({
   const [issueState, setIssueState] = useState<'open' | 'closed' | 'all'>('open');
   const [pullState, setPullState] = useState<'open' | 'closed' | 'all'>('open');
   const [createKind, setCreateKind] = useState<'issue' | 'pull' | null>(null);
+  // Toolbar/keybinding "new issue / new pull request" arrives as an event
+  // from the shell integration in GitHubBrowser.
+  useEffect(() => {
+    const listener = (event: Event) => {
+      const detail = (event as CustomEvent<{ kind: 'issue' | 'pull'; repo: string }>).detail;
+      if (detail?.repo === fullName) setCreateKind(detail.kind);
+    };
+    window.addEventListener('dockflow:github-create', listener);
+    return () => window.removeEventListener('dockflow:github-create', listener);
+  }, [fullName]);
+  const [issueFilters, setIssueFilters] = useState<ThreadFilterValue>(EMPTY_THREAD_FILTERS);
+  const [pullFilters, setPullFilters] = useState<ThreadFilterValue>(EMPTY_THREAD_FILTERS);
 
   const detail = useQuery(trpc.integrations.githubRepo.queryOptions(base));
   const contents = useQuery({
@@ -104,14 +134,49 @@ export function RepoDetail({
     ...trpc.integrations.githubBranches.queryOptions(base),
     enabled: tab === 'branches' || createKind === 'pull',
   });
+  const issueSearchInput = {
+    ...base,
+    kind: 'issue' as const,
+    state: issueState,
+    query: issueFilters.query || undefined,
+    label: issueFilters.label || undefined,
+    author: issueFilters.author || undefined,
+    assignee: issueFilters.assignee || undefined,
+    mentioned: issueFilters.mentioned || undefined,
+    milestone: issueFilters.milestone || undefined,
+  };
+  const pullSearchInput = {
+    ...base,
+    kind: 'pull' as const,
+    state: pullState,
+    query: pullFilters.query || undefined,
+    label: pullFilters.label || undefined,
+    author: pullFilters.author || undefined,
+    assignee: pullFilters.assignee || undefined,
+    reviewer: pullFilters.reviewer || undefined,
+    milestone: pullFilters.milestone || undefined,
+    draft: pullFilters.draft === '' ? undefined : pullFilters.draft === 'true',
+  };
+  const issuesFiltered = hasThreadFilters(issueSearchInput);
+  const pullsFiltered = hasThreadFilters(pullSearchInput);
   const issues = useQuery({
     ...trpc.integrations.githubIssues.queryOptions({ ...base, state: issueState }),
-    enabled: tab === 'issues',
+    enabled: tab === 'issues' && !issuesFiltered,
+  });
+  const issueSearch = useQuery({
+    ...trpc.integrations.githubThreadSearch.queryOptions(issueSearchInput),
+    enabled: tab === 'issues' && issuesFiltered,
   });
   const pulls = useQuery({
     ...trpc.integrations.githubPullRequests.queryOptions({ ...base, state: pullState }),
-    enabled: tab === 'pulls',
+    enabled: tab === 'pulls' && !pullsFiltered,
   });
+  const pullSearch = useQuery({
+    ...trpc.integrations.githubThreadSearch.queryOptions(pullSearchInput),
+    enabled: tab === 'pulls' && pullsFiltered,
+  });
+  const issueList = issuesFiltered ? issueSearch : issues;
+  const pullList = pullsFiltered ? pullSearch : pulls;
 
   const invalidateRepo = () => void queryClient.invalidateQueries(trpc.integrations.pathFilter());
 
@@ -320,16 +385,24 @@ export function RepoDetail({
               <Plus className="size-3.5" /> New issue
             </Button>
           </div>
+          <ThreadFilterBar kind="issue" value={issueFilters} onApply={setIssueFilters} />
+          {issuesFiltered && issueSearch.data ? (
+            <p className="px-3 pt-1 text-[11px] text-muted-foreground">
+              {issueSearch.data.totalCount} matching · {issueSearch.data.query}
+            </p>
+          ) : null}
           <ScrollArea className="min-h-0 min-w-0 flex-1">
             <div className="grid gap-0.5 p-2">
-              {issues.isPending ? (
+              {issueList.isPending ? (
                 <Loading />
-              ) : issues.isError ? (
-                <PanelError title="Could not load issues" error={issues.error} />
-              ) : issues.data.items.length === 0 ? (
-                <p className="px-2 py-2 text-sm text-muted-foreground">No {issueState} issues.</p>
+              ) : issueList.isError ? (
+                <PanelError title="Could not load issues" error={issueList.error} />
+              ) : issueList.data.items.length === 0 ? (
+                <p className="px-2 py-2 text-sm text-muted-foreground">
+                  No {issueState} issues match.
+                </p>
               ) : (
-                issues.data.items.map((issue) => (
+                issueList.data.items.map((issue) => (
                   <button
                     key={issue.id}
                     type="button"
@@ -383,18 +456,24 @@ export function RepoDetail({
               <Plus className="size-3.5" /> New pull request
             </Button>
           </div>
+          <ThreadFilterBar kind="pull" value={pullFilters} onApply={setPullFilters} />
+          {pullsFiltered && pullSearch.data ? (
+            <p className="px-3 pt-1 text-[11px] text-muted-foreground">
+              {pullSearch.data.totalCount} matching · {pullSearch.data.query}
+            </p>
+          ) : null}
           <ScrollArea className="min-h-0 min-w-0 flex-1">
             <div className="grid gap-0.5 p-2">
-              {pulls.isPending ? (
+              {pullList.isPending ? (
                 <Loading />
-              ) : pulls.isError ? (
-                <PanelError title="Could not load pull requests" error={pulls.error} />
-              ) : pulls.data.items.length === 0 ? (
+              ) : pullList.isError ? (
+                <PanelError title="Could not load pull requests" error={pullList.error} />
+              ) : pullList.data.items.length === 0 ? (
                 <p className="px-2 py-2 text-sm text-muted-foreground">
-                  No {pullState} pull requests.
+                  No {pullState} pull requests match.
                 </p>
               ) : (
-                pulls.data.items.map((pull) => (
+                pullList.data.items.map((pull) => (
                   <button
                     key={pull.id}
                     type="button"
@@ -409,7 +488,7 @@ export function RepoDetail({
                     <GitPullRequest
                       className={cn(
                         'mt-0.5 size-4 shrink-0',
-                        pull.mergedAt
+                        'mergedAt' in pull && pull.mergedAt
                           ? 'text-(--terminal-magenta)'
                           : pull.state === 'open'
                             ? 'text-success'
@@ -422,11 +501,15 @@ export function RepoDetail({
                         <LabelChips labels={pull.labels} />
                       </span>
                       <span className="flex items-center gap-1.5 text-xs text-muted-foreground">
-                        #{pull.number} · <UserChip user={pull.author} /> · {pull.headRef} →{' '}
-                        {pull.baseRef} · {relativeTime(pull.updatedAt)}
+                        #{pull.number} · <UserChip user={pull.author} />
+                        {'headRef' in pull ? ` · ${pull.headRef} → ${pull.baseRef}` : ''} ·{' '}
+                        {relativeTime(pull.updatedAt)} · {pull.comments} comments
                       </span>
                     </span>
-                    <StateBadge state={pull.mergedAt ? 'merged' : pull.state} draft={pull.draft} />
+                    <StateBadge
+                      state={'mergedAt' in pull && pull.mergedAt ? 'merged' : pull.state}
+                      draft={pull.draft}
+                    />
                   </button>
                 ))
               )}
@@ -450,6 +533,18 @@ export function RepoDetail({
           <SecurityTab fullName={fullName} />
         </TabsContent>
 
+        <TabsContent value="projects" className="flex min-h-0 flex-1 flex-col">
+          <ProjectList scope="repo" owner={owner} repo={repo} navigate={navigate} />
+        </TabsContent>
+
+        <TabsContent value="insights" className="flex min-h-0 flex-1 flex-col">
+          <InsightsTab fullName={fullName} />
+        </TabsContent>
+
+        <TabsContent value="packages" className="flex min-h-0 flex-1 flex-col">
+          <PackagesTab fullName={fullName} />
+        </TabsContent>
+
         <TabsContent value="settings" className="flex min-h-0 flex-1 flex-col">
           <SettingsTab fullName={fullName} />
         </TabsContent>
@@ -457,6 +552,7 @@ export function RepoDetail({
 
       <BranchFromIssueHost defaultBranch={info.defaultBranch} />
       <CreateDialog
+        key={createKind ?? 'none'}
         kind={createKind}
         fullName={fullName}
         defaultBranch={info.defaultBranch}
@@ -494,6 +590,29 @@ function CreateDialog({
   const [head, setHead] = useState('');
   const [baseBranch, setBaseBranch] = useState(defaultBranch);
   const [draft, setDraft] = useState(false);
+  const [templatePath, setTemplatePath] = useState('');
+  const [formValues, setFormValues] = useState<Record<string, string | string[]>>({});
+  const templates = useQuery({
+    ...trpc.integrations.githubTemplates.queryOptions({
+      owner,
+      repo,
+      kind: kind ?? 'issue',
+    }),
+    enabled: kind !== null,
+  });
+  const template: GitHubTemplate | undefined = templates.data?.templates.find(
+    (entry) => entry.path === templatePath,
+  );
+  const blankAllowed = kind !== 'issue' || (templates.data?.config.blankIssuesEnabled ?? true);
+  const chooseTemplate = (path: string) => {
+    setTemplatePath(path);
+    setFormValues({});
+    const chosen = templates.data?.templates.find((entry) => entry.path === path);
+    setTitle(chosen?.title ?? '');
+    setBody(chosen && !chosen.form ? chosen.body : '');
+  };
+  const missing = template?.form ? missingRequiredFields(template, formValues) : [];
+  const effectiveBody = template?.form ? renderIssueFormBody(template, formValues) : body;
 
   const createIssue = useMutation(
     trpc.integrations.githubCreateIssue.mutationOptions({
@@ -564,32 +683,89 @@ function CreateDialog({
               </label>
             </div>
           ) : null}
+          {templates.data && templates.data.templates.length > 0 ? (
+            <div className="grid gap-1">
+              <select
+                aria-label="Template"
+                className={selectClassName}
+                value={templatePath}
+                onChange={(event) => chooseTemplate(event.target.value)}
+              >
+                {blankAllowed ? (
+                  <option value="">Blank {kind === 'issue' ? 'issue' : 'pull request'}</option>
+                ) : null}
+                {templates.data.templates.map((entry) => (
+                  <option key={entry.path} value={entry.path}>
+                    {entry.name}
+                    {entry.description ? ` — ${entry.description}` : ''}
+                  </option>
+                ))}
+              </select>
+              {!blankAllowed && !template ? (
+                <span className="text-[11px] text-muted-foreground">
+                  This repository requires a template for new issues.
+                </span>
+              ) : null}
+              {templates.data.config.contactLinks.map((link) => (
+                <span key={link.url} className="text-[11px] text-muted-foreground">
+                  {link.name}: {link.about} ({link.url})
+                </span>
+              ))}
+            </div>
+          ) : null}
           <Input
             value={title}
             onChange={(event) => setTitle(event.target.value)}
             placeholder="Title"
           />
-          <Textarea
-            value={body}
-            onChange={(event) => setBody(event.target.value)}
-            placeholder="Description (markdown supported)"
-            rows={6}
-          />
+          {template?.form ? (
+            <TemplateFormFields template={template} values={formValues} onChange={setFormValues} />
+          ) : (
+            <Textarea
+              value={body}
+              onChange={(event) => setBody(event.target.value)}
+              placeholder="Description (markdown supported)"
+              rows={6}
+            />
+          )}
+          {missing.length > 0 ? (
+            <span className="text-[11px] text-destructive">Required: {missing.join(', ')}</span>
+          ) : null}
+          {template && (template.labels.length > 0 || template.assignees.length > 0) ? (
+            <span className="text-[11px] text-muted-foreground">
+              Template applies
+              {template.labels.length > 0 ? ` labels ${template.labels.join(', ')}` : ''}
+              {template.assignees.length > 0 ? ` assignees ${template.assignees.join(', ')}` : ''}
+            </span>
+          ) : null}
         </div>
         <DialogFooter>
           <Button variant="outline" onClick={onClose}>
             Cancel
           </Button>
           <Button
-            disabled={pending || !title.trim() || (kind === 'pull' && !head)}
+            disabled={
+              pending ||
+              !title.trim() ||
+              missing.length > 0 ||
+              (!blankAllowed && !template) ||
+              (kind === 'pull' && !head)
+            }
             onClick={() =>
               kind === 'issue'
-                ? createIssue.mutate({ owner, repo, title: title.trim(), body })
+                ? createIssue.mutate({
+                    owner,
+                    repo,
+                    title: title.trim(),
+                    body: effectiveBody,
+                    labels: template?.labels ?? [],
+                    assignees: template?.assignees ?? [],
+                  })
                 : createPull.mutate({
                     owner,
                     repo,
                     title: title.trim(),
-                    body,
+                    body: effectiveBody,
                     head,
                     base: baseBranch,
                     draft,

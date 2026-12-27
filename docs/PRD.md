@@ -148,7 +148,12 @@ search/sort/filter, repo detail (README, files, branches, commits,
 issues, PRs, Actions runs/jobs, releases), issue/PR view + comment +
 create + close/reopen + merge, review submission/pending reviews/
 request reviewers, gists CRUD, orgs/teams, discussions, security alerts
-(dependabot/code/secret scanning), notifications with mark-read, search.
+(dependabot/code/secret scanning), notifications with mark-read, search,
+Projects (ProjectV2 board/table/roadmap, fields, items/drafts, workflows,
+status updates), security policy + private reporting, advisories
+(create/publish/CVE), dependency graph + Dependabot config +
+dependency review, CodeQL default setup, push-protection bypass
+requests, Insights (pulse/contributors/activity/frequency/traffic/fork network), Packages (list/versions/delete/restore); issue/PR filters + templates (search syntax, issue forms, PR templates), PR merge readiness (mergeability guidance, update branch, auto-merge, merge queue, CODEOWNERS + required reviews, linked closing issues, check detail/annotations/re-run), issue relationships/development (sub-issues + progress, issue types, transfer, linked PRs/branches, saved replies, convert-to-discussion recreate), shell integration (route history + back/forward, route-following toolbar, keybindings, paste/omnibar deep links, clone into workspace, per-account last-route persistence, full-thread context capture for Chat/Percy/ACP); parity 152/176 after slice 17).
 Nothing opens an external website; "Open in browser tab" is an explicit
 context action targeting Dockflow's Browser tab. Login via `gh` CLI
 device flow (no OAuth app; ADR-0018), verified working 2026-12-27.

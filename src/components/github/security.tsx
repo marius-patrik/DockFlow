@@ -17,6 +17,8 @@ import { Skeleton } from '@/components/ui/skeleton';
 import { Textarea } from '@/components/ui/textarea';
 import { toast } from '@/components/ui/toast';
 import { useTRPC } from '@/lib/trpc';
+import { BypassRequestsSection, CodeqlSection, DependenciesSection } from './security-dependencies';
+import { AdvisoriesSection, SecurityPolicySection } from './security-sections';
 import {
   githubErrorToast,
   relativeTime,
@@ -79,7 +81,7 @@ function detailText(detail: unknown): string {
   return '';
 }
 
-export function SecurityTab({ fullName }: { fullName: string }) {
+function SecurityAlertsSection({ fullName }: { fullName: string }) {
   const trpc = useTRPC();
   const invalidate = useInvalidateGitHub();
   const { owner, repo } = splitRepo(fullName);
@@ -308,6 +310,38 @@ export function SecurityTab({ fullName }: { fullName: string }) {
           </DialogFooter>
         </DialogContent>
       </Dialog>
+    </div>
+  );
+}
+
+type SecuritySection = 'alerts' | 'policy' | 'advisories' | 'dependencies' | 'codeql' | 'bypass';
+
+/** Security tab: alerts plus policy/advisories/dependencies/CodeQL/bypass (slice 12). */
+export function SecurityTab({ fullName }: { fullName: string }) {
+  const [section, setSection] = useState<SecuritySection>('alerts');
+  return (
+    <div className="flex min-h-0 min-w-0 flex-1 flex-col">
+      <div className="flex flex-wrap items-center gap-2 px-3 pt-2">
+        <ToggleChips
+          ariaLabel="Security section"
+          options={[
+            ['alerts', 'Alerts'],
+            ['policy', 'Policy'],
+            ['advisories', 'Advisories'],
+            ['dependencies', 'Dependencies'],
+            ['codeql', 'CodeQL'],
+            ['bypass', 'Bypass requests'],
+          ]}
+          value={section}
+          onChange={setSection}
+        />
+      </div>
+      {section === 'alerts' ? <SecurityAlertsSection fullName={fullName} /> : null}
+      {section === 'policy' ? <SecurityPolicySection fullName={fullName} /> : null}
+      {section === 'advisories' ? <AdvisoriesSection fullName={fullName} /> : null}
+      {section === 'dependencies' ? <DependenciesSection fullName={fullName} /> : null}
+      {section === 'codeql' ? <CodeqlSection fullName={fullName} /> : null}
+      {section === 'bypass' ? <BypassRequestsSection fullName={fullName} /> : null}
     </div>
   );
 }

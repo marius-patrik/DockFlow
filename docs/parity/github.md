@@ -63,11 +63,11 @@
 - [ ] GeoJSON/3D (STL) preview
 - [x] Code search within repo (and global code search) — slice 8 (repo-scoped UI; server supports global)
 - [ ] Symbol navigation / definitions (where API provides)
-- [ ] Latest commit banner, contributors, languages bar, releases/packages sidebar — latest commit/contributors/languages/latest release slice 8; packages pending
+- [x] Latest commit banner, contributors, languages bar, releases/packages sidebar — slice 8 sidebar; packages tab slice 13
 - [ ] About sidebar edit, environments, deployments list — deployments list slice 8; about edit pending
-- [ ] Clone URLs (HTTPS/SSH/CLI) with copy; open in local Git tab (clone to workspace) — clone URLs+copy slice 8; clone-to-workspace pending
+- [x] Clone URLs (HTTPS/SSH/CLI) with copy; open in local Git tab (clone to workspace) — clone URLs+copy slice 8; clone into workspace slice 17 (toolbar + context action, activates the clone)
 - [x] Download ZIP/tarball of ref — slice 8 (32 MiB cap)
-- [ ] Insights: pulse, contributors, traffic, commits, code frequency, dependency graph, network, forks
+- [x] Insights: pulse, contributors, traffic, commits, code frequency, dependency graph, network, forks — slice 13 Insights tab (pulse, contributors, commit activity, code frequency, participation, punch card, traffic views/clones/top paths/referrers, fork network; dependency graph slice 12; 202-computing + push-access sections degrade independently)
 - [x] Community standards checklist, licence detection — slice 8 (health % + checklist; licence slice 1)
 
 ## 4. Branches / tags / commits
@@ -86,10 +86,10 @@
 ## 5. Issues
 
 - [x] Issue list (paged, state filter, labels, assignees, comment counts) — slice 1
-- [ ] Issue filters: label/assignee/author/mentioned/milestone/search syntax
+- [x] Issue filters: label/assignee/author/mentioned/milestone/search syntax — slice 14 (filter bar compiles structured + raw syntax to search API, total + query shown)
 - [x] Issue detail: body + comments rendered markdown — slice 1
 - [x] Create issue (title/body) — slice 1
-- [ ] Issue templates / forms support
+- [x] Issue templates / forms support — slice 14 (.github/ISSUE_TEMPLATE markdown + YAML forms with fields/required/dropdown/checkboxes, config.yml blank-issues + contact links, labels/assignees applied, GitHub-style ### body rendering)
 - [x] Comment on issue — slice 1
 - [x] Edit/delete own comments, edit issue title/body — slice 6
 - [x] Close/reopen issue — slice 1
@@ -97,22 +97,22 @@
 - [x] Labels: apply/remove, create/edit/delete labels — slice 6
 - [ ] Assignees: assign/unassign (incl. Copilot) — assign/unassign slice 6; Copilot pending
 - [x] Milestones: assign, create/edit/close, progress — slice 6
-- [ ] Projects: add to project, field values
-- [ ] Issue types, sub-issues, dependencies (blocked by/blocking) — dependencies list/add/remove slice 6 (server); types/sub-issues pending
-- [ ] Pin/unpin issue, lock/unlock conversation, transfer issue — pin/lock slice 6; transfer pending
+- [x] Projects: add to project, field values — slice 11 (add issue/PR by repo+number in project view, inline field editors)
+- [x] Issue types, sub-issues, dependencies (blocked by/blocking) — dependencies slice 6; slice 16 sub-issues (parent link, list + progress, add existing by #n/owner/repo#n/URL, create, remove) and issue types (organisation-defined list, set/clear via GraphQL; user repos answer no types)
+- [x] Pin/unpin issue, lock/unlock conversation, transfer issue — pin/lock slice 6; transfer slice 16 (target owner/repo, navigates to the transferred issue in-app)
 - [x] Reactions on issue/comments — slice 6
 - [x] Timeline events (labelled, referenced, cross-referenced, renamed…) — slice 6
-- [ ] Linked PRs / development branch creation
-- [ ] Convert issue to discussion
-- [ ] Saved replies
+- [x] Linked PRs / development branch creation — slice 16 (Development section: linked PRs from timeline cross-references/connected events with state, linked branches, create linked branch from the default branch with `issue-<n>-<slug>` prefill)
+- [ ] Convert issue to discussion — slice 16 recreate flow (category picker, attribution + original-thread link, cross-link comment, close as not planned); GitHub exposes no convert API, so native conversion (author/comments preserved) remains
+- [x] Saved replies — slice 16 (insert/save-draft/delete in the comment composer; stored locally per browser, GitHub has no saved-replies API)
 
 ## 6. Pull requests
 
 - [x] PR list (paged, state filter, draft, head/base) — slice 1
-- [ ] PR filters: author/assignee/reviewer/label/search syntax
+- [x] PR filters: author/assignee/reviewer/label/search syntax — slice 14 (plus milestone + draft filter, same search path)
 - [x] PR detail: body + comments — slice 1
 - [x] Create PR (title/body/head/base/draft) — slice 1
-- [ ] PR templates
+- [x] PR templates — slice 14 (root/docs/.github pull_request_template.md + PULL_REQUEST_TEMPLATE directory, picker in create dialog)
 - [x] Comment on PR — slice 1
 - [x] Edit PR title/body, close/reopen, convert to draft / ready for review — slice 6
 - [x] Changed files list with patches — slice 1
@@ -122,15 +122,15 @@
 - [x] Submit review: comment/approve/request changes, pending review batching — slice 2
 - [x] Request reviewers (users/teams), re-request — slice 2 (Copilot pending)
 - [x] Checks list for head sha (status/conclusion) — slice 1
-- [ ] Check detail: annotations, output, re-run
-- [ ] Mergeability, conflicts guidance, update branch (merge/rebase)
+- [x] Check detail: annotations, output, re-run — slice 15 (expandable check rows: output title/summary/text, annotations with level counts, re-request check + Actions workflow/failed-jobs re-run)
+- [x] Mergeability, conflicts guidance, update branch (merge/rebase) — slice 15 (merge-state guidance card with behind-by count, update-branch via API with expected head sha; conflicts explain local merge/rebase resolution, which the API cannot do)
 - [x] Merge: merge commit/squash/rebase, commit message edit — slice 1
-- [ ] Auto-merge enable/disable, merge queue
+- [x] Auto-merge enable/disable, merge queue — slice 15 (GraphQL enable/disable auto-merge with method choice, enqueue/dequeue merge queue with position/state readout)
 - [x] Delete head branch after merge, restore branch — slice 6
-- [ ] Labels/assignees/milestone/projects on PR — labels/assignees/milestone slice 6; projects pending
-- [ ] Linked issues (closing keywords), timeline events — timeline slice 6; linked issues pending
+- [ ] Labels/assignees/milestone/projects on PR — labels/assignees/milestone slice 6; projects via project view slice 11, PR-detail project picker pending
+- [x] Linked issues (closing keywords), timeline events — timeline slice 6; linked closing issues slice 15 (GraphQL closingIssuesReferences, body keyword parse fallback, in-app navigation)
 - [x] Reactions, lock conversation — slice 6
-- [ ] CODEOWNERS display, required reviewers state
+- [x] CODEOWNERS display, required reviewers state — slice 15 (CODEOWNERS from .github/root/docs matched against changed files, last rule wins; required approvals + code-owner review state from branch protection, awaiting reviewers/teams)
 
 ## 7. Actions / CI
 
@@ -154,7 +154,7 @@
 - [x] Release detail rendered notes, asset download — slice 3
 - [x] Create/edit/delete release, generate notes, draft publish — slice 3
 - [ ] Compare tags from release
-- [ ] Packages list (container/npm/etc.), versions, delete
+- [x] Packages list (container/npm/etc.), versions, delete — slice 13 Packages tab (owner packages across container/npm/maven/nuget/rubygems/docker, this-repository filter, type/search, versions active/deleted, delete/restore package + version with confirmation)
 
 ## 9. Notifications
 
@@ -191,9 +191,9 @@
 
 ## 13. Projects
 
-- [ ] Project list (user/org/repo), project detail (board/table/roadmap views)
-- [ ] Create/edit/delete project, fields, views, workflows
-- [ ] Add/remove items (issues/PRs/drafts), edit field values, archive items
+- [x] Project list (user/org/repo), project detail (board/table/roadmap views) — slice 11 (viewer/owner/repo scopes, search + state filter, layouts rendered from the project's own views incl. group-by)
+- [x] Create/edit/delete project, fields, views, workflows — slice 11 (create/copy/close/public/delete, field create/rename/delete incl. single-select options + iterations, status updates, repo link/unlink; views + workflows are read-only in GitHub's GraphQL API — listed with layout/filter/grouping, workflow delete works, view/workflow creation has no API)
+- [x] Add/remove items (issues/PRs/drafts), edit field values, archive items — slice 11 (add by repo+number, draft create + convert to issue, text/number/date/single-select/iteration editors + clear, archive/unarchive/remove, archived toggle, item filter, progress)
 
 ## 14. Discussions / wiki
 
@@ -205,10 +205,10 @@
 
 - [x] Dependabot alerts list/detail, dismiss — slice 2 (create PR pending)
 - [x] Code scanning alerts, secret scanning alerts — slice 2
-- [ ] Security policy, advisories (create/publish)
-- [ ] Dependency graph + Dependabot config, dependency review on PRs
-- [ ] CodeQL setup state
-- [ ] Secret scanning push protection bypass requests
+- [x] Security policy, advisories (create/publish) — slice 12 (policy file view/edit/create in SECURITY.md/.github/docs locations, private vulnerability reporting toggle, advisories list by state, draft create/edit, publish/close, CVE request)
+- [x] Dependency graph + Dependabot config, dependency review on PRs — slice 12 (SPDX SBOM package list with filter, .github/dependabot.yml view/edit/create with shape validation, dependency-review diff for base...head refs with vulnerable additions flagged)
+- [x] CodeQL setup state — slice 12 (default-setup state/languages/schedule, enable/disable, query suite + threat model)
+- [x] Secret scanning push protection bypass requests — slice 12 (delegated-bypass list by status with secret types/locations, approve/deny with required audit message; raw REST route, Octokit has no method yet)
 
 ## 16. Repository settings / admin
 
@@ -228,11 +228,11 @@
 - [x] Everything in-app; external open only via explicit "Open in browser tab" — slice 1
 - [x] Context targets: repo/issue/PR/notification — slice 1 (repo pre-existing)
 - [x] Omnibar search routes in-app — slice 1
-- [ ] Toolbar follows focused route (new issue/PR, notifications, refresh)
-- [ ] Keybindings: back/forward navigation, new issue, notifications
-- [ ] Deep links: github.com URLs pasted/opened route into GitHub tab
-- [ ] Send issue/PR/repo to Chat/Percy/ACP (context bus)
-- [ ] Source Control integration: branch PR status, create PR from branch, checks
-- [ ] Clone repo into workspace from GitHub tab
-- [ ] Persist last route/repo per account
+- [x] Toolbar follows focused route (new issue/PR, notifications, refresh) — slice 17 (back/forward, new issue/PR for the route's repo, notifications with unread count, clone, refresh, route status readout)
+- [x] Keybindings: back/forward navigation, new issue, notifications — slice 17 (rebindable github.back/forward/new-issue/notifications, active-panel gated)
+- [x] Deep links: github.com URLs pasted/opened route into GitHub tab — slice 17 (paste anywhere in the panel outside text fields, omnibar submit; markdown/notification links already routed)
+- [x] Send issue/PR/repo to Chat/Percy/ACP (context bus) — slice 17 (producer fetches full thread/repo server-side: body, comments, branch/checks summary, README)
+- [x] Source Control integration: branch PR status, create PR from branch, checks — context-bus work (GitHubSection branch card with PR state/checks/review, create-PR dialog, send-failing-checks), evidenced slice 17
+- [x] Clone repo into workspace from GitHub tab — slice 17 (repos.clone via toolbar/context action; local + SSH host, activates and opens Files)
+- [x] Persist last route/repo per account — slice 17 (per-account localStorage key, validated restore on panel open)
 - [ ] i18n EN/CS/SK for all GitHub strings
