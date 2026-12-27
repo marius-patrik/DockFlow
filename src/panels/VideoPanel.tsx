@@ -11,6 +11,7 @@ import { toast } from '@/components/ui/toast';
 import { buildVideoToolbarContributions } from '@/components/video/build-video-toolbar-contributions';
 import { useVideoPlayback } from '@/components/video/use-video-playback';
 import { useVideoWindow } from '@/components/video/use-video-window';
+import { VideoAudioSection, VideoAudioVisualisation } from '@/components/video/VideoAudioSection';
 import { VideoDisplaySection } from '@/components/video/VideoDisplaySection';
 import { VideoLibrarySidebar } from '@/components/video/VideoLibrarySidebar';
 import { VideoOpenSection } from '@/components/video/VideoOpenSection';
@@ -19,6 +20,18 @@ import { VideoTransport } from '@/components/video/VideoTransport';
 import { useSession } from '@/lib/auth-client';
 import { useToolbarContributions } from '@/lib/toolbar';
 import { useTRPC } from '@/lib/trpc';
+import {
+  type AudioClientPrefs,
+  type AudioEffectsState,
+  type AudioPrefs,
+  DEFAULT_AUDIO_EFFECTS,
+  fadeInFactor,
+  fadeOutFactor,
+  parseAudioClientPrefs,
+  parseAudioPrefs,
+  resolveAudioPrefs,
+  storeAudioPrefs,
+} from '@/lib/video-audio';
 import {
   DEFAULT_DISPLAY,
   DEFAULT_EFFECTS,
@@ -110,6 +123,7 @@ interface OpenedVideo {
   }>;
   chapters: Array<{ startSec: number; endSec: number; title: string | null }>;
   fps: number | null;
+  tags: Record<string, string>;
 }
 interface VideoOptionsState {
   audioStream: number | null;
@@ -126,6 +140,7 @@ interface VideoOptionsState {
   };
   maxHeight: number | null;
   audioDelayMs: number;
+  audio: AudioEffectsState;
 }
 const DEFAULT_OPTIONS: VideoOptionsState = {
   audioStream: null,
@@ -136,6 +151,7 @@ const DEFAULT_OPTIONS: VideoOptionsState = {
   adjustments: { brightness: 0, contrast: 1, saturation: 1, gamma: 1, hue: 0 },
   maxHeight: null,
   audioDelayMs: 0,
+  audio: DEFAULT_AUDIO_EFFECTS,
 };
 
 function clientCapabilities() {
@@ -231,6 +247,18 @@ export function VideoPanel() {
     parseWindowPrefs(localStorage.getItem('dockflow.video.windowPrefs')),
   );
   const [nativeAspect, setNativeAspect] = useState<number | null>(null);
+  const [audioPrefs, setAudioPrefs] = useState<AudioPrefs>(() =>
+    parseAudioPrefs(localStorage.getItem('dockflow.video.audioPrefs')),
+  );
+  const audioPrefsRef = useRef(audioPrefs);
+  audioPrefsRef.current = audioPrefs;
+  const [audioClientPrefs, setAudioClientPrefs] = useState<AudioClientPrefs>(() =>
+    parseAudioClientPrefs(localStorage.getItem('dockflow.video.audioClientPrefs')),
+  );
+  const audioClientPrefsRef = useRef(audioClientPrefs);
+  audioClientPrefsRef.current = audioClientPrefs;
+  const fadeInStartRef = useRef<number | null>(null);
+  const preloadedRef = useRef<string>('');
 
   const playNextRef = useRef<() => void>(() => undefined);
   const playPreviousRef = useRef<() => void>(() => undefined);
@@ -406,6 +434,7 @@ export function VideoPanel() {
       const resolvedDisplay = resolveDisplayPrefs(displayPrefsRef.current, target);
       const effectiveOptions: VideoOptionsState = {
         ...nextOptions,
+        audio: usePrefs ? resolveAudioPrefs(audioPrefsRef.current, target) : nextOptions.audio,
         audioDelayMs: usePrefs ? (prefs.audioDelayMs ?? 0) : nextOptions.audioDelayMs,
         ...(usePrefs
           ? {
@@ -436,6 +465,7 @@ export function VideoPanel() {
           audioTracks: result.audioTracks,
           chapters: result.chapters,
           fps: result.probe.streams.find((stream) => stream.kind === 'video')?.fps ?? null,
+          tags: result.probe.tags,
         });
         setOptions(effectiveOptions);
         prefsKeyRef.current = target;
@@ -472,6 +502,12 @@ export function VideoPanel() {
           videoRef.current.preservesPitch = playbackSettings.preservePitch;
           if (prefs.volume !== undefined) videoRef.current.volume = prefs.volume;
           if (prefs.muted !== undefined) videoRef.current.muted = prefs.muted;
+          if (fadeInStartRef.current !== null) videoRef.current.volume = 0;
+          const sink = videoRef.current as HTMLVideoElement & {
+            setSinkId?: (deviceId: string) => Promise<void>;
+          };
+          if (audioClientPrefsRef.current.outputDeviceId && sink.setSinkId)
+            void sink.setSinkId(audioClientPrefsRef.current.outputDeviceId).catch(() => undefined);
           setRate(initialRate);
           if (effectiveOpenWith.playAndPause) videoRef.current.pause();
         }
@@ -574,6 +610,7 @@ export function VideoPanel() {
           audioTracks: [],
           chapters: [],
           fps: null,
+          tags: {},
         });
         prefsKeyRef.current = trimmed;
         retryAttemptRef.current = 0;
@@ -638,7 +675,10 @@ export function VideoPanel() {
   );
   const playNext = useCallback(() => {
     const next = nextQueueIndex(queue, queueIndex, loop);
-    if (next !== null) playQueueItem(queue, next);
+    if (next !== null) {
+      if (audioClientPrefsRef.current.crossfadeSec > 0) fadeInStartRef.current = Date.now();
+      playQueueItem(queue, next);
+    }
   }, [queue, queueIndex, loop, playQueueItem]);
   const playPrevious = useCallback(() => {
     const prev = previousQueueIndex(queue, queueIndex);
@@ -886,6 +926,27 @@ export function VideoPanel() {
     },
     [options, persistDisplayValue, reopen],
   );
+  const applyAudio = useCallback(
+    (audio: AudioEffectsState) => {
+      setAudioPrefs((prior) => {
+        const next = storeAudioPrefs(prior, currentPath, audio);
+        localStorage.setItem('dockflow.video.audioPrefs', JSON.stringify(next));
+        return next;
+      });
+      showOsd(audio.bypassAll ? 'Audio effects bypassed' : 'Audio chain applied');
+      reopen({ ...options, audio });
+    },
+    [currentPath, options, reopen, showOsd],
+  );
+  const updateAudioClientPrefs = useCallback((prefs: AudioClientPrefs) => {
+    setAudioClientPrefs(prefs);
+    localStorage.setItem('dockflow.video.audioClientPrefs', JSON.stringify(prefs));
+  }, []);
+  const canVisualise = Boolean(
+    opened &&
+      ((opened.manifestUrl?.startsWith('/') ?? false) ||
+        (opened.streamUrl?.startsWith('/') ?? false)),
+  );
   const {
     isFullscreen,
     controlsVisible,
@@ -1033,6 +1094,25 @@ export function VideoPanel() {
               onPip={() => void videoRef.current?.requestPictureInPicture()}
             />
           }
+          audioSection={
+            <VideoAudioSection
+              audio={options.audio}
+              scope={audioPrefs.scope}
+              currentPath={currentPath}
+              videoRef={videoRef}
+              clientPrefs={audioClientPrefs}
+              canVisualise={canVisualise}
+              onScope={(scope) =>
+                setAudioPrefs((prior) => {
+                  const next = { ...prior, scope };
+                  localStorage.setItem('dockflow.video.audioPrefs', JSON.stringify(next));
+                  return next;
+                })
+              }
+              onApply={applyAudio}
+              onClientPrefs={updateAudioClientPrefs}
+            />
+          }
           subtitlesSection={
             <VideoSubtitlesSection
               currentPath={currentPath}
@@ -1097,6 +1177,42 @@ export function VideoPanel() {
             onTimeUpdate={(event) => {
               const now = event.currentTarget.currentTime;
               setPosition(now);
+              // Slice 12: queue crossfade fades + gapless preload of
+              // the next item's server session (segments warm early).
+              const clientPrefs = audioClientPrefsRef.current;
+              const mediaDuration = event.currentTarget.duration || 0;
+              const nextIndex = nextQueueIndex(queue, queueIndex, loop);
+              const nextItem = nextIndex !== null ? queue[nextIndex] : undefined;
+              if (
+                clientPrefs.gaplessPreload &&
+                nextItem?.kind === 'file' &&
+                mediaDuration > 0 &&
+                mediaDuration - now < 30 &&
+                preloadedRef.current !== `${nextIndex}:${nextItem.target}`
+              ) {
+                preloadedRef.current = `${nextIndex}:${nextItem.target}`;
+                openMutation.mutate({
+                  path: nextItem.target,
+                  capabilities: clientCapabilities(),
+                  options: {
+                    ...options,
+                    audio: resolveAudioPrefs(audioPrefsRef.current, nextItem.target),
+                  },
+                });
+              }
+              if (clientPrefs.crossfadeSec > 0) {
+                let factor = 1;
+                if (fadeInStartRef.current !== null) {
+                  factor = fadeInFactor(
+                    (Date.now() - fadeInStartRef.current) / 1000,
+                    clientPrefs.crossfadeSec,
+                  );
+                  if (factor >= 1) fadeInStartRef.current = null;
+                } else if (nextItem && mediaDuration > 0) {
+                  factor = fadeOutFactor(mediaDuration - now, clientPrefs.crossfadeSec);
+                }
+                event.currentTarget.volume = (muted ? 0 : volume) * factor;
+              }
               const ab = abLoopAction(abLoop, now);
               if (ab.kind === 'seek-a' && abLoop.aSec !== null) {
                 event.currentTarget.currentTime = abLoop.aSec;
@@ -1163,6 +1279,18 @@ export function VideoPanel() {
                 <p className="text-sm text-muted-foreground">Audio only</p>
               </div>
             </div>
+          ) : null}
+          {opened &&
+          audioClientPrefs.visualisation !== 'off' &&
+          (audioClientPrefs.visualisation === 'cover' || canVisualise) ? (
+            <VideoAudioVisualisation
+              videoRef={videoRef}
+              mode={audioClientPrefs.visualisation}
+              title={opened.title}
+              artist={opened.tags.artist ?? opened.tags.ARTIST ?? null}
+              album={opened.tags.album ?? opened.tags.ALBUM ?? null}
+              outputDeviceId={audioClientPrefs.outputDeviceId}
+            />
           ) : null}
           {buffering && opened ? (
             <div className="pointer-events-none absolute inset-0 flex items-center justify-center">

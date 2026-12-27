@@ -4,6 +4,21 @@ import path from 'node:path';
 import { TRPCError } from '@trpc/server';
 import { z } from 'zod';
 import {
+  AUDIO_STAGES,
+  type AudioEffectsState,
+  audioFilterChain,
+  audioOutputChannels,
+  COMPRESSOR_PRESET_NAMES,
+  CROSSFEED_PROFILES,
+  DEFAULT_AUDIO_EFFECTS,
+  EQ_PRESET_NAMES,
+  normalizeAudioEffects,
+  REPLAYGAIN_MODES,
+  RESAMPLE_QUALITIES,
+  replayGainDbFor,
+  SPATIAL_MODES,
+} from '../lib/video-audio';
+import {
   COLOUR_SPACES,
   DEFAULT_DISPLAY,
   DEFAULT_EFFECTS,
@@ -21,21 +36,6 @@ import {
   SCOPE_OVERLAYS,
   TONE_MAP_CURVES,
 } from '../lib/video-display';
-import {
-  AUDIO_STAGES,
-  audioFilterChain,
-  audioOutputChannels,
-  COMPRESSOR_PRESET_NAMES,
-  CROSSFEED_PROFILES,
-  DEFAULT_AUDIO_EFFECTS,
-  EQ_PRESET_NAMES,
-  normalizeAudioEffects,
-  REPLAYGAIN_MODES,
-  replayGainDbFor,
-  RESAMPLE_QUALITIES,
-  SPATIAL_MODES,
-  type AudioEffectsState,
-} from '../lib/video-audio';
 import { auth } from './auth';
 import { hasHostAccess } from './host-access';
 import { effectiveHost } from './hosts/effective-host';
@@ -975,7 +975,10 @@ const effectsInput = z
 const audioInput = z
   .object({
     bypassAll: z.boolean().default(false),
-    order: z.array(z.enum(AUDIO_STAGES)).max(8).default([...AUDIO_STAGES]),
+    order: z
+      .array(z.enum(AUDIO_STAGES))
+      .max(8)
+      .default([...AUDIO_STAGES]),
     normalizeEnabled: z.boolean().default(false),
     normalizeTargetLufs: z.number().min(-36).max(-5).default(-14),
     eqEnabled: z.boolean().default(false),

@@ -162,7 +162,8 @@ export function effectiveEqBands(state: AudioEffectsState): number[] {
 
 /** Effective compressor settings: a named preset wins over custom fields. */
 export function effectiveCompressor(state: AudioEffectsState): CompressorSettings {
-  if (state.compressorPreset !== 'custom') return { ...COMPRESSOR_PRESETS[state.compressorPreset]! };
+  if (state.compressorPreset !== 'custom')
+    return { ...COMPRESSOR_PRESETS[state.compressorPreset]! };
   return {
     thresholdDb: state.compThresholdDb,
     ratio: state.compRatio,
@@ -310,9 +311,7 @@ export function audioFilterChain(
         ? `rubberband=pitch=${num(2 ** (s.pitchSemitones / 12), 6)}:formant=preserved`
         : null,
   };
-  const chain = s.order
-    .map((stage) => stages[stage])
-    .filter((f): f is string => Boolean(f));
+  const chain = s.order.map((stage) => stages[stage]).filter((f): f is string => Boolean(f));
   if (s.resampleRate > 0) {
     chain.push(
       s.resampleQuality === 'high'
@@ -369,8 +368,7 @@ export function replayGainDbFor(
 ): number | null {
   if (mode === 'off') return null;
   const parsed = parseReplayGain(tags);
-  const gainDb =
-    mode === 'album' ? (parsed.albumGainDb ?? parsed.trackGainDb) : parsed.trackGainDb;
+  const gainDb = mode === 'album' ? (parsed.albumGainDb ?? parsed.trackGainDb) : parsed.trackGainDb;
   if (gainDb === null) return null;
   const peak = mode === 'album' ? (parsed.albumPeak ?? parsed.trackPeak) : parsed.trackPeak;
   if (preventClipping && peak !== null && peak > 0) {
@@ -497,10 +495,7 @@ export function spectrumBars(frequencyData: Uint8Array, barCount: number): numbe
   const bars: number[] = [];
   for (let bar = 0; bar < barCount; bar++) {
     const start = Math.floor(frequencyData.length ** (bar / barCount)) - 1;
-    const end = Math.max(
-      start + 1,
-      Math.floor(frequencyData.length ** ((bar + 1) / barCount)) - 1,
-    );
+    const end = Math.max(start + 1, Math.floor(frequencyData.length ** ((bar + 1) / barCount)) - 1);
     let peak = 0;
     for (let i = Math.max(0, start); i < Math.min(frequencyData.length, end); i++)
       peak = Math.max(peak, frequencyData[i] ?? 0);

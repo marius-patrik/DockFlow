@@ -27,6 +27,7 @@ export function VideoLibrarySidebar({
   openSection,
   subtitlesSection,
   displaySection,
+  audioSection,
 }: {
   currentPath: string;
   positionSec: number;
@@ -40,6 +41,7 @@ export function VideoLibrarySidebar({
   openSection?: ReactNode;
   subtitlesSection?: ReactNode;
   displaySection?: ReactNode;
+  audioSection?: ReactNode;
 }) {
   const trpc = useTRPC();
   const queryClient = useQueryClient();
@@ -266,6 +268,7 @@ export function VideoLibrarySidebar({
         </section>
       ) : null}
       {displaySection}
+      {audioSection}
       {subtitlesSection}
       <VideoNetworkSection onPlayUrl={onPlayUrl} onPlayPath={(itemPath) => onPlay(itemPath, 0)} />
       <VideoDiscCaptureSection onPlayPath={(itemPath) => onPlay(itemPath, 0)} />

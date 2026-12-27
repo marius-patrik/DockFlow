@@ -58,7 +58,16 @@ describe('video audio effects state', () => {
 
   test('chain honours order, bypass and resample-last', () => {
     const state = normalizeAudioEffects({
-      order: ['pitch', 'eq', 'normalize', 'replaygain', 'compressor', 'dialogue', 'spatial', 'karaoke'],
+      order: [
+        'pitch',
+        'eq',
+        'normalize',
+        'replaygain',
+        'compressor',
+        'dialogue',
+        'spatial',
+        'karaoke',
+      ],
       normalizeEnabled: true,
       normalizeTargetLufs: -16,
       eqEnabled: true,
@@ -73,7 +82,9 @@ describe('video audio effects state', () => {
     expect(chain).toContain('loudnorm=I=-16:TP=-1:LRA=11');
     expect(chain).toContain('volume=-3dB');
     expect(chain).toContain('equalizer=f=31:width_type=o:width=1:g=6');
-    expect(chain.endsWith('aresample=44100:precision=28:dither_method=triangular_hp:cutoff=0.97')).toBe(true);
+    expect(
+      chain.endsWith('aresample=44100:precision=28:dither_method=triangular_hp:cutoff=0.97'),
+    ).toBe(true);
     expect(isDefaultAudioEffects(state)).toBe(false);
     const bypassed = { ...state, bypassAll: true };
     expect(audioFilterChain(bypassed, { channels: 2, replayGainDb: null })).toBeNull();

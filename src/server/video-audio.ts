@@ -13,9 +13,9 @@ import {
   NORMALIZE_TARGETS,
   parseReplayGain,
   REPLAYGAIN_REFERENCE_LUFS,
-  replayGainTagsFor,
   RESAMPLE_QUALITIES,
   RESAMPLE_RATES,
+  replayGainTagsFor,
   SPATIAL_MODES,
 } from '../lib/video-audio';
 import { parseLoudnorm } from '../lib/video-more';
@@ -101,12 +101,26 @@ export async function scanReplayGainFile(
     error: null,
   };
   const measured = await run(
-    [FFMPEG, '-hide_banner', '-i', abs, '-vn', '-af', 'loudnorm=print_format=json', '-f', 'null', '-'],
+    [
+      FFMPEG,
+      '-hide_banner',
+      '-i',
+      abs,
+      '-vn',
+      '-af',
+      'loudnorm=print_format=json',
+      '-f',
+      'null',
+      '-',
+    ],
     600_000,
   );
   const loudness = parseLoudnorm(measured.stderr);
   if (!loudness) return { ...base, error: 'No audio stream to measure, or loudnorm failed' };
-  const tags = { ...replayGainTagsFor(loudness.integratedLufs, loudness.truePeakDbtp), ...albumTags };
+  const tags = {
+    ...replayGainTagsFor(loudness.integratedLufs, loudness.truePeakDbtp),
+    ...albumTags,
+  };
   const result: ReplayGainScanResult = {
     ...base,
     integratedLufs: loudness.integratedLufs,
@@ -118,9 +132,26 @@ export async function scanReplayGainFile(
   const ext = path.extname(abs);
   const temp = path.join(path.dirname(abs), `.dockflow-rg-${randomUUID()}${ext}`);
   try {
-    const metadata = Object.entries(tags).flatMap(([key, value]) => ['-metadata', `${key}=${value}`]);
+    const metadata = Object.entries(tags).flatMap(([key, value]) => [
+      '-metadata',
+      `${key}=${value}`,
+    ]);
     const remux = await run(
-      [FFMPEG, '-hide_banner', '-v', 'error', '-y', '-i', abs, '-map', '0', '-c', 'copy', ...metadata, temp],
+      [
+        FFMPEG,
+        '-hide_banner',
+        '-v',
+        'error',
+        '-y',
+        '-i',
+        abs,
+        '-map',
+        '0',
+        '-c',
+        'copy',
+        ...metadata,
+        temp,
+      ],
       600_000,
     );
     if (remux.code !== 0)
@@ -199,7 +230,21 @@ export const videoAudioProcedures = {
           `${key}=${value}`,
         ]);
         const remux = await run(
-          [FFMPEG, '-hide_banner', '-v', 'error', '-y', '-i', file.abs, '-map', '0', '-c', 'copy', ...metadata, temp],
+          [
+            FFMPEG,
+            '-hide_banner',
+            '-v',
+            'error',
+            '-y',
+            '-i',
+            file.abs,
+            '-map',
+            '0',
+            '-c',
+            'copy',
+            ...metadata,
+            temp,
+          ],
           600_000,
         );
         if (remux.code !== 0) {
