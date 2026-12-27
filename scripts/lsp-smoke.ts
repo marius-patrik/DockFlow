@@ -140,9 +140,16 @@ try {
   const actions = await session.request<unknown[]>('textDocument/codeAction', {
     textDocument: { uri: mainDoc.uri },
     range: { start: { line: 1, character: 0 }, end: { line: 1, character: 40 } },
-    context: { diagnostics: session.cachedDiagnostics(mainDoc.uri), only: ['source.organizeImports', 'quickfix'] },
+    context: {
+      diagnostics: session.cachedDiagnostics(mainDoc.uri),
+      only: ['source.organizeImports', 'quickfix'],
+    },
   });
-  check('code actions offered', Array.isArray(actions) && actions.length > 0, `${actions?.length ?? 0} actions`);
+  check(
+    'code actions offered',
+    Array.isArray(actions) && actions.length > 0,
+    `${actions?.length ?? 0} actions`,
+  );
 
   await session.stop();
   check('shutdown', session.state === 'stopped');

@@ -19,6 +19,7 @@ export const PANEL_CATALOGUE = [
   { id: 'sheet', title: 'Sheet' },
   { id: 'illustrator', title: 'Vector' },
   { id: 'terminal', title: 'Terminal' },
+  { id: 'problems', title: 'Problems' },
   { id: 'blender', title: '3D Model' },
   { id: 'kicad', title: 'PCB' },
   { id: 'cad', title: 'CAD' },

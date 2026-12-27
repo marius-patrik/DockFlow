@@ -16,6 +16,7 @@ import {
 } from 'lucide-animated';
 import {
   Box,
+  CircleAlert,
   CircuitBoard,
   Clapperboard,
   Compass,
@@ -107,6 +108,7 @@ const STATIC: Record<string, ComponentType<IconProps>> = {
   'circuit-board': CircuitBoard,
   music: Music2,
   clapperboard: Clapperboard,
+  'circle-alert': CircleAlert,
 };
 
 export const PANEL_ICON_NAMES = Object.keys(ANIMATED);
@@ -127,6 +129,7 @@ const DEFAULT_PANEL_ICON: Record<PanelId, string> = {
   sheet: 'table',
   image: 'image',
   terminal: 'terminal',
+  problems: 'circle-alert',
   blender: 'box',
   kicad: 'circuit-board',
   cad: 'box',

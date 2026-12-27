@@ -88,7 +88,6 @@ async function positionTool(
   return { workspaceRoot, result };
 }
 
-
 interface CodeActionLike {
   title: string;
   kind?: string;
@@ -102,7 +101,10 @@ async function fetchCodeActions(
   userId: string,
   input: {
     path: string;
-    range?: { start: { line: number; character: number }; end: { line: number; character: number } };
+    range?: {
+      start: { line: number; character: number };
+      end: { line: number; character: number };
+    };
     only?: string[];
   },
 ): Promise<CodeActionLike[]> {
@@ -267,11 +269,7 @@ export const lspRouter = t.router({
   }),
 
   prepareRename: hostProcedure.input(positionInput).query(async ({ ctx, input }) => {
-    const { result } = await positionTool(
-      ctx.session.user.id,
-      'textDocument/prepareRename',
-      input,
-    );
+    const { result } = await positionTool(ctx.session.user.id, 'textDocument/prepareRename', input);
     return result ?? { range: null };
   }),
 
@@ -296,7 +294,10 @@ export const lspRouter = t.router({
         return abs ? (relativeToRoot(workspaceRoot, abs) ?? abs) : uri;
       });
       if (!input.apply || !edit) return { applied: false, ...summary };
-      const result = await session.applyWorkspaceEdit({ edit, label: `Rename to ${input.newName}` });
+      const result = await session.applyWorkspaceEdit({
+        edit,
+        label: `Rename to ${input.newName}`,
+      });
       return { ...result, ...summary };
     }),
 

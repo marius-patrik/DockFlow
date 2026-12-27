@@ -715,3 +715,12 @@ Older entries: `docs/maintenance-log-archive.md`.
   retired, `lsp.enabled`), agents via `lsp.*` tRPC auto-MCP.
   Verified `scripts/lsp-smoke.ts`. Monaco lowercases didOpen URIs:
   registry identity case-insensitive, canonical URI stored.
+
+- 2026-12-27: LSP slice 2 (plan `docs/plans/lsp.md`): agent
+  prepareRename/rename/codeActions/applyCodeAction/format tools
+  (auto-MCP), applyEdit broker now edits editor-open buffers through
+  Monaco (host->editor request over the LSP WebSocket, undoable) and
+  supports documentChanges create/rename/delete; Problems panel
+  (`problems`, grouped/filterable diagnostics, click navigates).
+  Smoke: rename across files + formatting + code actions vs real
+  tsc --lsp.

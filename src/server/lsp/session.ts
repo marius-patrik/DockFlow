@@ -6,13 +6,13 @@ import { assertWorkspacePathAllowed, isEnvFile } from '../workspace-path';
 import { LspConnection } from './connection';
 import { documentKey, fileUriToPath, pathToFileUri, relativeToRoot } from './file-uri';
 import { languageIdForPath } from './language-id-for-path';
+import type { LanguageServerDefinition } from './registry';
+import { type ResolvedServerCommand, resolveServerCommand } from './resolve-server-command';
 import {
   compareEditsDescending,
   type WorkspaceEditLike,
   workspaceEditOperations,
 } from './workspace-edit';
-import type { LanguageServerDefinition } from './registry';
-import { type ResolvedServerCommand, resolveServerCommand } from './resolve-server-command';
 
 export interface OpenDocument {
   /** Canonical file:// URI (real case). */
@@ -513,7 +513,10 @@ export class LspSession {
         if (failure) return { applied: false, failureReason: failure };
       } else if (operation.kind === 'create') {
         const abs = fileUriToPath(operation.uri) as string;
-        const exists = await stat(abs).then(() => true, () => false);
+        const exists = await stat(abs).then(
+          () => true,
+          () => false,
+        );
         if (exists && !operation.overwrite) {
           if (operation.ignoreIfExists) continue;
           return { applied: false, failureReason: `File exists: ${operation.uri}` };
@@ -524,7 +527,10 @@ export class LspSession {
       } else if (operation.kind === 'rename') {
         const oldAbs = fileUriToPath(operation.oldUri) as string;
         const newAbs = fileUriToPath(operation.newUri) as string;
-        const exists = await stat(newAbs).then(() => true, () => false);
+        const exists = await stat(newAbs).then(
+          () => true,
+          () => false,
+        );
         if (exists && !operation.overwrite) {
           if (operation.ignoreIfExists) continue;
           return { applied: false, failureReason: `File exists: ${operation.newUri}` };
@@ -552,7 +558,10 @@ export class LspSession {
         watched.push({ uri: operation.oldUri, type: 3 }, { uri: operation.newUri, type: 1 });
       } else {
         const abs = fileUriToPath(operation.uri) as string;
-        await rm(abs, { recursive: operation.recursive ?? false, force: operation.ignoreIfNotExists ?? false });
+        await rm(abs, {
+          recursive: operation.recursive ?? false,
+          force: operation.ignoreIfNotExists ?? false,
+        });
         const open = this.documents.get(documentKey(operation.uri));
         if (open) this.closeDocument(open.uri, [...open.owners][0] ?? 'agent');
         watched.push({ uri: operation.uri, type: 3 });
@@ -627,7 +636,11 @@ export class LspSession {
   }
 
   /** WS layer forwards editor responses (id, no method) here. */
-  handleEditorResponse(message: { id?: unknown; result?: unknown; error?: { message?: string } }): boolean {
+  handleEditorResponse(message: {
+    id?: unknown;
+    result?: unknown;
+    error?: { message?: string };
+  }): boolean {
     if (typeof message.id !== 'string') return false;
     const pending = this.pendingEditorRequests.get(message.id);
     if (!pending) return false;

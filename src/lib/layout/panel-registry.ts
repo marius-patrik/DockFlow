@@ -73,6 +73,7 @@ export const PANEL_IDS = [
   'sheet',
   'illustrator',
   'terminal',
+  'problems',
   'blender',
   'kicad',
   'cad',
@@ -216,6 +217,14 @@ export const PANEL_REGISTRY: Record<PanelId, PanelDefinition> = {
     component: lazyPanel(
       () => import('@/panels/TerminalPanel').then((m) => ({ default: m.TerminalPanel })),
       'Loading terminal…',
+    ),
+  },
+  problems: {
+    id: 'problems',
+    titleKey: 'problems.title',
+    component: lazyPanel(
+      () => import('@/panels/ProblemsPanel').then((m) => ({ default: m.ProblemsPanel })),
+      'Loading Problems…',
     ),
   },
   blender: {
@@ -365,6 +374,7 @@ const PANEL_PREFETCH: Record<PanelId, () => Promise<unknown>> = {
   editor: () => import('@/panels/EditorPanel'),
   git: () => import('@/panels/GitPanel'),
   terminal: () => import('@/panels/TerminalPanel'),
+  problems: () => import('@/panels/ProblemsPanel'),
   data: () => import('@/panels/DatabasePanel'),
   chat: () => import('@/panels/ChatPanel'),
   flow: () => import('@/panels/FlowPanel'),
