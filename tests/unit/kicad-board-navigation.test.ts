@@ -38,8 +38,28 @@ const board = (): Board => ({
       courtyardWidth: 3,
       courtyardHeight: 2,
       pads: [
-        { number: '1', type: 'smd', shape: 'rect', x: -0.8, y: 0, width: 0.8, height: 0.8, layers: ['F.Cu'], netId: 1 },
-        { number: '2', type: 'smd', shape: 'rect', x: 0.8, y: 0, width: 0.8, height: 0.8, layers: ['F.Cu'], netId: 2 },
+        {
+          number: '1',
+          type: 'smd',
+          shape: 'rect',
+          x: -0.8,
+          y: 0,
+          width: 0.8,
+          height: 0.8,
+          layers: ['F.Cu'],
+          netId: 1,
+        },
+        {
+          number: '2',
+          type: 'smd',
+          shape: 'rect',
+          x: 0.8,
+          y: 0,
+          width: 0.8,
+          height: 0.8,
+          layers: ['F.Cu'],
+          netId: 2,
+        },
       ],
     },
     {
@@ -54,7 +74,17 @@ const board = (): Board => ({
       courtyardWidth: 3,
       courtyardHeight: 2,
       pads: [
-        { number: '1', type: 'smd', shape: 'rect', x: -0.8, y: 0, width: 0.8, height: 0.8, layers: ['B.Cu'], netId: 1 },
+        {
+          number: '1',
+          type: 'smd',
+          shape: 'rect',
+          x: -0.8,
+          y: 0,
+          width: 0.8,
+          height: 0.8,
+          layers: ['B.Cu'],
+          netId: 1,
+        },
       ],
     },
   ],
@@ -70,7 +100,12 @@ const board = (): Board => ({
       layer: 'B.Cu',
       priority: 0,
       clearance: 0.5,
-      polygon: [[0, 0], [40, 0], [40, 30], [0, 30]],
+      polygon: [
+        [0, 0],
+        [40, 0],
+        [40, 30],
+        [0, 30],
+      ],
       name: 'Ground pour',
     },
   ],
@@ -106,7 +141,10 @@ describe('board navigation catalogue + filter', () => {
   });
 
   test('filter normalisation drops junk, empty means all', () => {
-    const filter = normalizeSelectionFilter({ kinds: ['pad', 'bogus', 'pad'], layers: ['F.Cu', 3, ''] });
+    const filter = normalizeSelectionFilter({
+      kinds: ['pad', 'bogus', 'pad'],
+      layers: ['F.Cu', 3, ''],
+    });
     expect(filter).toEqual({ kinds: ['pad'], layers: ['F.Cu'] });
     const items = boardItems(board());
     expect(filterItems(items, filter).map((i) => i.label)).toEqual(['R1.1', 'R1.2']);
@@ -133,7 +171,8 @@ describe('box select + click cycling', () => {
     const second = cycleAtPoint(b, [9.2, 10], all, first?.uuid);
     expect(second?.uuid).not.toBe(first?.uuid);
     let current = first;
-    for (let i = 0; i < hits.length; i += 1) current = cycleAtPoint(b, [9.2, 10], all, current?.uuid);
+    for (let i = 0; i < hits.length; i += 1)
+      current = cycleAtPoint(b, [9.2, 10], all, current?.uuid);
     expect(current?.uuid).toBe(first?.uuid);
     expect(cycleAtPoint(b, [500, 500], all)).toBeNull();
   });

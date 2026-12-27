@@ -92,10 +92,7 @@ export function boardItems(board: Board): BoardItem[] {
       const [rx, ry] = rotate(pad.x, pad.y, fp.angle || 0);
       const cx = fp.x + rx;
       const cy = fp.y + ry;
-      const pb = boundsOf(
-        [[cx, cy]],
-        Math.max(pad.width, pad.height) / 2,
-      );
+      const pb = boundsOf([[cx, cy]], Math.max(pad.width, pad.height) / 2);
       items.push({
         uuid: `${fp.uuid}:pad:${pad.number}`,
         kind: 'pad',
@@ -169,13 +166,18 @@ export interface SelectionFilter {
 export function normalizeSelectionFilter(raw: unknown): SelectionFilter {
   const obj = (raw ?? {}) as { kinds?: unknown; layers?: unknown };
   const kinds = Array.isArray(obj.kinds)
-    ? [...new Set(obj.kinds.filter((k): k is BoardItemKind =>
-        BOARD_ITEM_KINDS.includes(k as BoardItemKind),
-      ))]
+    ? [
+        ...new Set(
+          obj.kinds.filter((k): k is BoardItemKind =>
+            BOARD_ITEM_KINDS.includes(k as BoardItemKind),
+          ),
+        ),
+      ]
     : [];
   const layers = Array.isArray(obj.layers)
-    ? [...new Set(obj.layers.filter((l): l is string => typeof l === 'string' && l.length > 0))]
-        .slice(0, 64)
+    ? [
+        ...new Set(obj.layers.filter((l): l is string => typeof l === 'string' && l.length > 0)),
+      ].slice(0, 64)
     : [];
   return { kinds, layers };
 }
@@ -200,7 +202,10 @@ export function itemCounts(items: BoardItem[]): Record<BoardItemKind, number> {
 const intersects = (a: Bounds, b: Bounds) =>
   a.minX <= b.maxX && a.maxX >= b.minX && a.minY <= b.maxY && a.maxY >= b.minY;
 const contains = (outer: Bounds, inner: Bounds) =>
-  inner.minX >= outer.minX && inner.maxX <= outer.maxX && inner.minY >= outer.minY && inner.maxY <= outer.maxY;
+  inner.minX >= outer.minX &&
+  inner.maxX <= outer.maxX &&
+  inner.minY >= outer.minY &&
+  inner.maxY <= outer.maxY;
 
 /** Drag-box selection; rect corners may arrive in any order. */
 export function boxSelect(
@@ -216,7 +221,9 @@ export function boxSelect(
     maxY: Math.max(rect.minY, rect.maxY),
   };
   return filterItems(boardItems(board), filter)
-    .filter((item) => (mode === 'contain' ? contains(box, item.bounds) : intersects(box, item.bounds)))
+    .filter((item) =>
+      mode === 'contain' ? contains(box, item.bounds) : intersects(box, item.bounds),
+    )
     .map((item) => item.uuid);
 }
 
@@ -250,11 +257,7 @@ export function cycleAtPoint(
   return hits[(index + 1) % hits.length] ?? null;
 }
 
-const fold = (value: string) =>
-  value
-    .normalize('NFD')
-    .replace(/[̀-ͯ]/g, '')
-    .toLowerCase();
+const fold = (value: string) => value.normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase();
 
 export interface FindHit {
   kind: 'footprint' | 'net' | 'text' | 'zone';
@@ -306,7 +309,15 @@ export function findOnBoard(board: Board, query: string, cap = 100): FindHit[] {
     if (rank < 0) continue;
     const members = items.filter((i) => i.netId === net.id);
     const bounds = members.length
-      ? boundsOf(members.flatMap((i) => [[i.bounds.minX, i.bounds.minY], [i.bounds.maxX, i.bounds.maxY]] as Array<[number, number]>))
+      ? boundsOf(
+          members.flatMap(
+            (i) =>
+              [
+                [i.bounds.minX, i.bounds.minY],
+                [i.bounds.maxX, i.bounds.maxY],
+              ] as Array<[number, number]>,
+          ),
+        )
       : { minX: 0, minY: 0, maxX: 0, maxY: 0 };
     hits.push({
       kind: 'net',
@@ -362,7 +373,11 @@ export function snapPoint(
     consider(track.start, 'track end');
     consider(track.end, 'track end');
   }
-  if (best) return { point: (best as { point: [number, number] }).point, snappedTo: (best as { label: string }).label };
+  if (best)
+    return {
+      point: (best as { point: [number, number] }).point,
+      snappedTo: (best as { label: string }).label,
+    };
   const grid = options.gridMm ?? 0;
   if (grid > 0) {
     return {
@@ -388,7 +403,8 @@ export function measure(
   to: [number, number],
   options: { gridMm?: number; thresholdMm?: number; snap?: boolean } = {},
 ): Measurement {
-  const a = options.snap === false ? { point: from, snappedTo: null } : snapPoint(board, from, options);
+  const a =
+    options.snap === false ? { point: from, snappedTo: null } : snapPoint(board, from, options);
   const b = options.snap === false ? { point: to, snappedTo: null } : snapPoint(board, to, options);
   const dx = b.point[0] - a.point[0];
   const dy = b.point[1] - a.point[1];
@@ -434,7 +450,15 @@ export function inspectNet(board: Board, netId: number): NetInspection {
     viaCount: board.vias.filter((v) => v.netId === netId).length,
     zoneCount: board.zones.filter((z) => z.netId === netId).length,
     bounds: items.length
-      ? boundsOf(items.flatMap((i) => [[i.bounds.minX, i.bounds.minY], [i.bounds.maxX, i.bounds.maxY]] as Array<[number, number]>))
+      ? boundsOf(
+          items.flatMap(
+            (i) =>
+              [
+                [i.bounds.minX, i.bounds.minY],
+                [i.bounds.maxX, i.bounds.maxY],
+              ] as Array<[number, number]>,
+          ),
+        )
       : null,
   };
 }
@@ -477,11 +501,18 @@ const boundsGap = (a: Bounds, b: Bounds) => {
   return Math.hypot(dx, dy);
 };
 
-/** Bounds-based clearance from an item to the nearest other-net item. */
+/**
+ * Bounds-based clearance from an item to the nearest other-net item.
+ * Zones are excluded: their outline bounds contain the board, so a
+ * bounds gap would always read 0 — zone clearance is DRC's job.
+ */
 export function inspectClearance(
   board: Board,
   uuid: string,
-): { uuid: string; nearest: { uuid: string; label: string; kind: BoardItemKind; gapMm: number } | null } {
+): {
+  uuid: string;
+  nearest: { uuid: string; label: string; kind: BoardItemKind; gapMm: number } | null;
+} {
   const items = boardItems(board);
   const self = items.find((i) => i.uuid === uuid);
   if (!self) return { uuid, nearest: null };
@@ -491,6 +522,7 @@ export function inspectClearance(
     if (self.netId !== undefined && item.netId === self.netId) continue;
     if (item.uuid.startsWith(`${uuid}:pad:`)) continue;
     if (uuid.startsWith(`${item.uuid}:pad:`)) continue;
+    if (item.kind === 'zone') continue;
     const gapMm = boundsGap(self.bounds, item.bounds);
     if (!nearest || gapMm < nearest.gapMm) {
       nearest = { uuid: item.uuid, label: item.label, kind: item.kind, gapMm };
@@ -503,7 +535,13 @@ export function boardCatalogueBounds(board: Board): Bounds | null {
   const items = boardItems(board);
   if (items.length === 0) return null;
   return boundsOf(
-    items.flatMap((i) => [[i.bounds.minX, i.bounds.minY], [i.bounds.maxX, i.bounds.maxY]] as Array<[number, number]>),
+    items.flatMap(
+      (i) =>
+        [
+          [i.bounds.minX, i.bounds.minY],
+          [i.bounds.maxX, i.bounds.maxY],
+        ] as Array<[number, number]>,
+    ),
   );
 }
 

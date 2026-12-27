@@ -13,6 +13,7 @@ import {
   Waypoints,
 } from 'lucide-react';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { BoardNavigationSection } from '@/components/kicad/BoardNavigationSection';
 import { BoardSetupSection } from '@/components/kicad/BoardSetupSection';
 import { BoardSidebarLists } from '@/components/kicad/BoardSidebarLists';
 import { GraphicsSection } from '@/components/kicad/GraphicsSection';
@@ -70,6 +71,7 @@ import {
 } from '@/lib/kicad/customisation';
 import { downloadBoardFiles } from '@/lib/kicad/download-board-files';
 import { fabricationBundle, plotDrill, positionFile, preflight } from '@/lib/kicad/manufacturing';
+import { courtyardHalos, ratsnestView } from '@/lib/kicad/placement-depth';
 import {
   type CornerMode,
   placeVia,
@@ -81,7 +83,6 @@ import {
   type ViaType,
   walkAroundPath,
 } from '@/lib/kicad/routing';
-import { courtyardHalos, ratsnestView } from '@/lib/kicad/placement-depth';
 import { newUuid } from '@/lib/kicad/schematic';
 import { hatchLines, isKeepoutZone, normalizeZoneSettings, zoneLayers } from '@/lib/kicad/zones';
 import { useToolbarContributions } from '@/lib/toolbar';
@@ -1020,6 +1021,14 @@ export function BoardEditor({
         />
         <ZonesSection board={board} setup={setup} onChange={onChange} />
         <GraphicsSection board={board} onChange={onChange} />
+        <BoardNavigationSection
+          board={board}
+          selectedUuid={selected}
+          highlightNet={highlightNet}
+          onSelect={setSelected}
+          onHighlightNet={setHighlightNet}
+          onJump={setView}
+        />
         <BoardSetupSection
           board={board}
           setup={setup}
