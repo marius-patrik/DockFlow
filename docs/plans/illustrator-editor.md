@@ -1,6 +1,6 @@
 # Plan + contract: Illustrator-parity vector editor panel
 
-Status: slices 1-7 landed 2026-12-27 (Patrik picked WebGPU custom renderer +
+Status: slices 1-9 landed 2026-12-27 (Patrik picked WebGPU custom renderer +
 Clipper2 + HarfBuzz + MuPDF): panel `illustrator` (display name Vector),
 scene model `src/lib/illustrator/` (document version 2: appearance stacks
 with multiple fills/strokes, solid/gradient/pattern paints, per-item
@@ -132,8 +132,30 @@ API (line language, no eval); server `illustrator.placeImage`/`links`/
 Slice-8 partials: Edit Original round-trip, trace progress/cancel and
 outlines preview rendering, perspective tool keybindings + in-plane
 move/scale, ruler/grid canvas rendering, graph cell-grid editor,
-Monaco script editor, ExtendScript compatibility.
-Remaining slices per §7. Positive statements only; this file is the
+Monaco script editor, ExtendScript compatibility. Slice 9 (3D + web/
+export + polish, parity 176/714): 3D live effects on the appearance
+stack (extrude & bevel / revolve / inflate / rotate, position presets,
+directional lighting, material roughness/metalness, surface modes,
+vector/raster output, map-art symbol on the front face) evaluated as
+shaded faces through the one evaluated form; Export for Screens +
+Asset Export (scale/width/height/fit rows, suffixes, naming
+templates), slices + image maps, Save for Web (palettes, colour
+table, JPEG/SVG options, 2-up/4-up compare), icon presets, batch zip
++ export history/re-export, copy/paste SVG, animated SVG, alt text/
+decorative/hyperlinks in SVG export, colour-vision simulation,
+contrast checker, accessibility tree; workspace presets + custom
+workspaces, shortcut set with rebind/conflicts/export/import,
+preferences schema, Properties/Control contents engines; server
+`illustrator.exportForScreens`/`collectAsset`/`exportAssets`/
+`makeSlices`/`updateSlice`/`exportSlices`/`saveForWeb`/`exportIcons`/
+`batchExport`/`reExport`/`copyAsSvg`/`pasteSvg`/`exportAnimatedSvg`/
+`setWebAttributes`/`accessibility`/`workspaceData`/`importShortcuts`
+auto-MCP, Export + Workspace sidebar panels, canvas zoom to 6400%.
+Slice-9 partials: canvas slice tool, colour-table edit UI, PDF link
+annotations/tagging, batch progress, dock/float panel UI, tools-rail
+relayout, Properties/Control surfaces, tabbed shortcuts dialog,
+preference wiring beyond schema + headline controls, live DOM
+accessibility tree. Remaining slices per §7 (polish/co-editing). Positive statements only; this file is the
 contract the code is built against. Feature scope is the checklist in
 `docs/parity/illustrator.md` (714 boxes, 28 sections); parity means every
 box checked + verified. Dependency picks marked **DECISION (Patrik)**

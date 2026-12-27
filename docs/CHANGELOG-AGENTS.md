@@ -1628,3 +1628,12 @@ Older entries: `docs/maintenance-log-archive.md`.
   variables/data sets + XML + batch export, nine graph types,
   actions + batch, sandboxed script API; `illustrator.*` auto-MCP,
   Trace & Data panel. Parity 112 -> 144/714 (32 boxes flipped).
+- 2026-12-27: Vector slice 9 (3D + web/export + polish): 3D live
+  effects (extrude/revolve/inflate/rotate, presets, lighting,
+  materials, map art) as shaded faces in the evaluated form; Export
+  for Screens/Asset Export/slices/image maps/Save for Web/icons/
+  batch+history/copy-paste SVG/animated SVG; alt/decorative/
+  hyperlinks in SVG, colour-vision + contrast + a11y tree; workspace
+  presets/custom, shortcuts rebind/conflicts, preferences schema;
+  16 new illustrator.* procedures auto-MCP, Export + Workspace
+  panels, zoom 6400%. Parity 144 -> 176/714 (32 boxes flipped).

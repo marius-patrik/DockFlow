@@ -594,11 +594,11 @@
 ### Illustrator effects
 
 - [x] Effect menu applies live effect to appearance stack; re-edit via Appearance panel (slice 6; unit tests + illustrator-smoke)
-- [ ] 3D and Materials: Inflate (volume, depth, bevel, lighting, materials status)
-- [ ] 3D: Revolve (angle, offset, cap, surface shading, map art)
-- [ ] 3D: Extrude & Bevel (depth, cap, bevel shape/height, perspective, surface)
-- [ ] 3D classic Extrude/Revolve/Rotate with position presets, lighting, shade artwork, map art to surfaces
-- [ ] 3D render as vector vs raster output choice; expand appearance bakes result
+- [x] 3D and Materials: Inflate (volume, depth, bevel, lighting, materials status) (slice 9; unit tests + illustrator-smoke)
+- [x] 3D: Revolve (angle, offset, cap, surface shading, map art) (slice 9; unit tests + illustrator-smoke)
+- [x] 3D: Extrude & Bevel (depth, cap, bevel shape/height, perspective, surface) (slice 9; unit tests + illustrator-smoke)
+- [x] 3D classic Extrude/Revolve/Rotate with position presets, lighting, shade artwork, map art to surfaces (slice 9; unit tests + illustrator-smoke)
+- [x] 3D render as vector vs raster output choice; expand appearance bakes result (slice 9; unit tests + illustrator-smoke)
 - [x] Convert to Shape: rectangle/rounded rectangle/ellipse with absolute/relative sizing (slice 6; unit tests + illustrator-smoke)
 - [ ] Crop Marks effect; Trim Marks command parity (§6) (slice 6 partial: crop-marks live effect landed; Trim Marks command pending)
 - [ ] Distort & Transform: Free Distort (4 corner points dialog) (slice 6 partial: free-distort effect + bilinear evaluation; corner-point dialog pending, corners set via API)
@@ -710,40 +710,40 @@
 
 ## 22. Web, Interactive & Export Assets
 
-- [ ] Export for Screens: artboards tab with scale/format rows per artboard
-- [ ] Export for Screens: assets tab from Asset Export panel selections
-- [ ] Scales: 0.5x/1x/2x/3x/custom, width/height/scale-to-fit modes, suffix naming
-- [ ] Formats: PNG, JPEG, SVG, PDF (and WebP/AVIF as Dockflow additions labelled as such)
-- [ ] Asset Export panel: collect assets, per-asset format rows, export all/selected
-- [ ] Slices: slice tool, make from selection/guides, slice options (name, URL, alt, background)
-- [ ] Save for Web: optimised file size readout, 2-up/4-up compare, colour table editing
-- [ ] Save for Web: GIF/PNG-8 palette (perceptual/selective/adaptive/web), dither, transparency, matte
-- [ ] Save for Web: JPEG quality, progressive, blur, ICC embed, metadata options
-- [ ] Save for Web: SVG options (fonts, images, CSS properties, decimal places, minify, responsive)
-- [ ] Image maps: rectangle/polygon image map areas with URL/target/alt (Attributes panel)
-- [ ] Hyperlinks on objects/text exported to PDF/SVG
-- [ ] SVG interactivity: object ids/classes from layer names, CSS export modes
-- [ ] Export selection/artboard to clipboard as SVG/PNG with scale choice
-- [ ] Copy as SVG command; paste SVG from clipboard as editable paths
-- [ ] Animated SVG / CSS export status for repeat/blend artwork (documented scope)
-- [ ] Icon export preset sets (favicon, app icon sizes) from artboard/asset
-- [ ] Export naming templates with tokens (artboard, asset, scale, format, date)
-- [ ] Batch export runs server-side with progress + downloadable archive
-- [ ] Exported asset history per document with re-export
+- [x] Export for Screens: artboards tab with scale/format rows per artboard (slice 9; unit tests + illustrator-smoke)
+- [x] Export for Screens: assets tab from Asset Export panel selections (slice 9; unit tests + illustrator-smoke)
+- [x] Scales: 0.5x/1x/2x/3x/custom, width/height/scale-to-fit modes, suffix naming (slice 9; unit tests + illustrator-smoke)
+- [x] Formats: PNG, JPEG, SVG, PDF (and WebP/AVIF as Dockflow additions labelled as such) (slice 9; unit tests + illustrator-smoke)
+- [x] Asset Export panel: collect assets, per-asset format rows, export all/selected (slice 9; unit tests + illustrator-smoke)
+- [ ] Slices: slice tool, make from selection/guides, slice options (name, URL, alt, background) (slice 9 partial: make from selection/guides + options + export/image-map landed; canvas slice tool pending)
+- [ ] Save for Web: optimised file size readout, 2-up/4-up compare, colour table editing (slice 9 partial: size readout + 2-up/4-up compare + palette/colour-table engine landed; colour-table edit UI pending)
+- [x] Save for Web: GIF/PNG-8 palette (perceptual/selective/adaptive/web), dither, transparency, matte (slice 9; unit tests + illustrator-smoke)
+- [x] Save for Web: JPEG quality, progressive, blur, ICC embed, metadata options (slice 9; unit tests + illustrator-smoke)
+- [x] Save for Web: SVG options (fonts, images, CSS properties, decimal places, minify, responsive) (slice 9; unit tests + illustrator-smoke)
+- [x] Image maps: rectangle/polygon image map areas with URL/target/alt (Attributes panel) (slice 9; unit tests + illustrator-smoke)
+- [ ] Hyperlinks on objects/text exported to PDF/SVG (slice 9 partial: SVG <a> export landed; PDF link annotations pending)
+- [x] SVG interactivity: object ids/classes from layer names, CSS export modes (slice 9; unit tests + illustrator-smoke)
+- [x] Export selection/artboard to clipboard as SVG/PNG with scale choice (slice 9; unit tests + illustrator-smoke)
+- [x] Copy as SVG command; paste SVG from clipboard as editable paths (slice 9; unit tests + illustrator-smoke)
+- [x] Animated SVG / CSS export status for repeat/blend artwork (documented scope) (slice 9; unit tests + illustrator-smoke)
+- [x] Icon export preset sets (favicon, app icon sizes) from artboard/asset (slice 9; unit tests + illustrator-smoke)
+- [x] Export naming templates with tokens (artboard, asset, scale, format, date) (slice 9; unit tests + illustrator-smoke)
+- [ ] Batch export runs server-side with progress + downloadable archive (slice 9 partial: server batch zip landed; progress reporting pending)
+- [x] Exported asset history per document with re-export (slice 9; unit tests + illustrator-smoke)
 
 ## 23. Customisation, Workspace & Keyboard
 
-- [ ] Workspaces: Essentials, Essentials Classic, Layout, Painting, Printing and Proofing, Tracing, Typography, Web presets
-- [ ] Save/delete/reset custom workspace (panel layout, toolbars, shortcuts)
-- [ ] Panels dock/float/collapse to icons; panel groups and tab order
-- [ ] Tools panel: single/double column, advanced toolbar (all tools) vs basic toolbar toggle
-- [ ] Custom toolbars: create, add/remove tools, save with workspace
-- [ ] Control panel (contextual options bar) contents per selection/tool
-- [ ] Properties panel contextual sections per object type
-- [ ] Keyboard Shortcuts dialog: tool shortcuts and menu commands tabs
-- [ ] Rebind any tool/command, conflict detection, save shortcut set, export/import set
-- [ ] Illustrator default shortcut set parity (V/A/Y/Q/M/L/T/B/G/K/I/H/Z etc.)
-- [ ] Single-key tool switching suppressed while typing in text/fields
+- [x] Workspaces: Essentials, Essentials Classic, Layout, Painting, Printing and Proofing, Tracing, Typography, Web presets (slice 9; unit tests + illustrator-smoke)
+- [x] Save/delete/reset custom workspace (panel layout, toolbars, shortcuts) (slice 9; unit tests + illustrator-smoke)
+- [ ] Panels dock/float/collapse to icons; panel groups and tab order (slice 9 partial: workspace tab order + dock-state engine landed; dock/float/collapse UI pending)
+- [ ] Tools panel: single/double column, advanced toolbar (all tools) vs basic toolbar toggle (slice 9 partial: workspace state + presets landed; tools-rail relayout pending)
+- [ ] Custom toolbars: create, add/remove tools, save with workspace (slice 9 partial: custom-toolbar engine + workspace save landed; toolbar editor UI pending)
+- [ ] Control panel (contextual options bar) contents per selection/tool (slice 9 partial: contents engine + Workspace readout landed; options-bar surface pending)
+- [ ] Properties panel contextual sections per object type (slice 9 partial: sections engine + Workspace readout landed; Properties surface pending)
+- [ ] Keyboard Shortcuts dialog: tool shortcuts and menu commands tabs (slice 9 partial: Workspace shortcuts section landed; tabbed dialog pending)
+- [x] Rebind any tool/command, conflict detection, save shortcut set, export/import set (slice 9; unit tests + illustrator-smoke)
+- [ ] Illustrator default shortcut set parity (V/A/Y/Q/M/L/T/B/G/K/I/H/Z etc.) (slice 9 partial: full default set as data + rebind; not every tool exists on canvas yet)
+- [x] Single-key tool switching suppressed while typing in text/fields (slice 9; unit tests + illustrator-smoke)
 - [ ] Preferences: General (keyboard increment, constrain angle, corner radius, tool tips, rich tooltips, anti-aliased artwork, precise cursors, transform pattern tiles, scale strokes, use preview bounds)
 - [ ] Preferences: Selection & Anchor Display (tolerance, anchor/handle size/style, highlight on hover, show handles)
 - [ ] Preferences: Type (size/leading, baseline shift, tracking increments, Greeking, font preview size, missing glyph protection, type object selection by path)
@@ -768,19 +768,19 @@
 ## 24. Accessibility
 
 - [ ] Full keyboard operation: tools, panels, dialogs, canvas object navigation (Tab through objects)
-- [ ] Screen-reader announcements: selection, tool change, colour, transform values, artboard
-- [ ] Canvas object tree exposed to accessibility tree mirroring layers order
-- [ ] Alt text / title / description per object, group, placed image, artboard (exported to SVG/PDF)
-- [ ] Mark object decorative for export tagging
+- [ ] Screen-reader announcements: selection, tool change, colour, transform values, artboard (slice 9 partial: announcement text engine + aria-live readout landed; full wiring pending)
+- [ ] Canvas object tree exposed to accessibility tree mirroring layers order (slice 9 partial: accessibility-tree engine + report landed; live DOM tree pending)
+- [ ] Alt text / title / description per object, group, placed image, artboard (exported to SVG/PDF) (slice 9 partial: object/group/image alt + SVG title/desc/aria landed; artboard + PDF tagging pending)
+- [x] Mark object decorative for export tagging (slice 9; unit tests + illustrator-smoke)
 - [ ] Tagged PDF export structure from layers/artboards/alt text (§26)
-- [ ] Focus indicators visible on canvas handles, panels, dialogs (2px ring token)
+- [x] Focus indicators visible on canvas handles, panels, dialogs (2px ring token) (slice 9; unit tests + illustrator-smoke)
 - [ ] High-contrast UI mode; canvas guide/selection colours customisable for colour-vision deficiency
-- [ ] Colour-vision simulation preview (protanopia/deuteranopia/tritanopia/achromatopsia)
-- [ ] Contrast checker for text vs background fills (§8)
-- [ ] Reduced motion: disable animated zoom/transitions per appearance.motion
-- [ ] Zoom to 6400%+ with crisp vector rendering; UI scaling independent of canvas zoom
+- [x] Colour-vision simulation preview (protanopia/deuteranopia/tritanopia/achromatopsia) (slice 9; unit tests + illustrator-smoke)
+- [x] Contrast checker for text vs background fills (§8) (slice 9; unit tests + illustrator-smoke)
+- [x] Reduced motion: disable animated zoom/transitions per appearance.motion (slice 9; unit tests + illustrator-smoke)
+- [x] Zoom to 6400%+ with crisp vector rendering; UI scaling independent of canvas zoom (slice 9; unit tests + illustrator-smoke)
 - [ ] Keyboard-only path editing: nudge anchors/handles, numeric entry for every drag
-- [ ] Customisable shortcuts incl. single-key alternatives (§23)
+- [x] Customisable shortcuts incl. single-key alternatives (§23) (slice 9; unit tests + illustrator-smoke)
 - [ ] Error/warning messages as text, never colour alone (preflight, links, fonts)
 - [ ] Share-for-review comments accessible: keyboard pins list, resolve state (§1)
 
