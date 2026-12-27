@@ -24,7 +24,7 @@ import {
 import { bomFile, plotDrill, plotGerbers, positionFile } from './manufacturing';
 import { parseProject, serializeProject, textVariables } from './project';
 import { parseSchematic, runErc, type Schematic, serializeSchematic } from './schematic';
-import { headOf, parseSexpr, type SExpr, type SList, scalarAt, serializeSexpr } from './sexpr';
+import { headOf, parseSexpr, type SExpr, type SList, scalarAt } from './sexpr';
 
 export type KicadFileKind =
   | 'schematic'
@@ -794,5 +794,3 @@ export function runVerification(fixtures: KicadFixture[] = KICAD_FIXTURES): Veri
     golden,
   };
 }
-
-export { serializeSexpr };

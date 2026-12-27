@@ -32,10 +32,9 @@
  * server pandoc typst reader/writer is the fallback path.
  */
 
-export type { TiptapNode } from '../lib/document-types';
 export { escapeTypst } from './tiptap-typst/escape-typst';
 export { parseTypstInlines } from './tiptap-typst/parse-typst-inlines';
-export { type TypstSerializeResult, tiptapToTypst } from './tiptap-typst/tiptap-to-typst';
+export { tiptapToTypst } from './tiptap-typst/tiptap-to-typst';
 export { typstPreamble } from './tiptap-typst/typst-preamble';
 export { typstToTiptap } from './tiptap-typst/typst-to-tiptap';
 export { withTypstPreamble } from './tiptap-typst/with-typst-preamble';

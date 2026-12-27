@@ -6,26 +6,6 @@
  * procedures so both validate identically.
  */
 
-export const CODESPACE_STATES = [
-  'Unknown',
-  'Created',
-  'Queued',
-  'Provisioning',
-  'Available',
-  'Awaiting',
-  'Unavailable',
-  'Deleted',
-  'Moved',
-  'Shutdown',
-  'Archived',
-  'Starting',
-  'ShuttingDown',
-  'Failed',
-  'Exporting',
-  'Updating',
-  'Rebuilding',
-] as const;
-
 export function codespaceStateLabel(state: string): string {
   const labels: Record<string, string> = {
     Available: 'Running',

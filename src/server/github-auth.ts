@@ -231,14 +231,6 @@ async function getConnectionRow(userId: string) {
   }
 }
 
-/**
- * Stored gh token for server-side GitHub API calls (Octokit fallback in
- * github.ts), or null when the user has not connected via device flow.
- */
-export async function getStoredGitHubToken(userId: string): Promise<string | null> {
-  return (await getStoredGitHubConnection(userId))?.token ?? null;
-}
-
 /** Stored token + its host (github.com or GHES), for Octokit/clone URLs. */
 export async function getStoredGitHubConnection(
   userId: string,
