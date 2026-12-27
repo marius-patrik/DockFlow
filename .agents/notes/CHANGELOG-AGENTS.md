@@ -5296,3 +5296,10 @@ Older entries: `docs/maintenance-log-archive.md`.
   (`merge-queue`); direct `dev`/`main` commits blocked
   (`worktree-guard`); `main` is release/promotion only via PR
   dev -> main. CI `Verify` not required yet (currently red).
+
+- 2026-12-27: Language-pack format plan (`docs/plans/language-pack-format.md`,
+  TODO 113): Dockflow language packs are VS Code language-pack extensions
+  (`contributes.localizations`, `translations/*.i18n.json`) extended under a
+  `dockflow.localization` manifest block; `package.nls`/`bundle.l10n`
+  import/export, per-key layering, live switching, code-free validator,
+  EN/CS/SK migration. Planning only.
