@@ -7,6 +7,14 @@ do not load it as context unless tracing when something changed.
 
 ## Maintenance log
 
+- 2026-12-27: Music slice 8 internet radio: `music_stations` table
+  (db:push on merge), Radio Browser directory search/browse
+  (name/country/genre/language), custom station URLs with PLS/M3U
+  resolution, favourites + recently played, same-origin SSRF-guarded
+  stream proxy for Icecast/Shoutcast (HLS direct), ICY now-playing
+  polling; `music.radio*` auto-MCP, pure `src/lib/music-radio.ts`,
+  verified `scripts/music-radio-smoke.ts` + live directory search.
+  5 parity boxes flipped (68 checked / 420 open).
 - 2026-12-27: Document parity Font slice: run-level font family
   (recent/theme/server-installed picker + custom entry), font size
   (Word list + arbitrary pt, Ctrl+]/Ctrl+[ grow/shrink), underline

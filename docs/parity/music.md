@@ -403,17 +403,17 @@
 
 ## Radio & live streams
 
-- [ ] Internet radio playback (Icecast/Shoutcast/HLS streams)
-- [ ] Radio Browser directory search/browse by country/genre/language
-- [ ] Custom station URL add with metadata (ICY titles)
-- [ ] Station favourites and recently played
-- [ ] Record radio stream to file (server, scheduled)
+- [x] Internet radio playback (Icecast/Shoutcast/HLS streams)
+- [x] Radio Browser directory search/browse by country/genre/language
+- [x] Custom station URL add with metadata (ICY titles)
+- [x] Station favourites and recently played
+- [ ] Record radio stream to file (server, scheduled) (slice 8: same-origin stream proxy in place; recording pending)
 - [ ] Song radio (endless from seed track, library + free sources)
 - [ ] Artist radio
 - [ ] Genre/mood radio
 - [ ] Live concert streams from free sources (Internet Archive live music)
-- [ ] Stream health/buffering and bitrate display
-- [ ] Now-playing metadata from stream with artwork lookup
+- [x] Stream health/buffering and bitrate display
+- [ ] Now-playing metadata from stream with artwork lookup (slice 8: ICY StreamTitle + bitrate polled server-side; artwork lookup pending)
 
 ## Free & legal remote sources
 

@@ -1,6 +1,17 @@
 # Plan + contract: Music app (Spotify + Apple Music parity, personal files)
 
-Status: slice 7 (listening stats + history) implemented 2026-12-27:
+Status: slice 8 (internet radio) implemented 2026-12-27: Radio Browser
+directory search/browse by name/country/genre/language (server-side,
+hidebroken, click-ordered, deduped), custom station URLs with PLS/M3U
+playlist resolution, `music_stations` table (db:push required on merge)
+with favourites + recently played (play count/last played, history
+snapshot unless private mode), Icecast/Shoutcast playback through a
+same-origin SSRF-guarded stream proxy (HLS direct), ICY now-playing
+title + bitrate polled server-side; `music.radioStations/radioSearch/
+radioAddStation/radioToggleFavourite/radioRemoveStation/radioRecordPlay/
+radioNowPlaying` auto-MCP. Pure logic `src/lib/music-radio.ts`, verified
+`scripts/music-radio-smoke.ts` + live Radio Browser search. 5 parity
+boxes flipped (68 checked / 420 open). Slice 7 (listening stats + history) implemented 2026-12-27:
 period dashboard (7/30/90/365 days, all time) with top
 tracks/artists/albums/genres, listening-clock heatmap (weekday x
 hour), current/longest streaks, active days, milestones, taste
