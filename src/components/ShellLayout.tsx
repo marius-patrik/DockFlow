@@ -41,6 +41,7 @@ import {
   type ShellLayoutConfig,
   type ShellRegionId,
 } from '@/lib/shell-layout';
+import { useSetting } from '@/lib/settings';
 import { addShellElement } from '@/lib/shell-layout-actions';
 import { isStatusItemVisible, parseHiddenStatusItems } from '@/lib/status-items';
 import { useAppStore } from '@/store/app-store';

@@ -12,6 +12,7 @@ import {
   GitBranch,
   Github,
   List,
+  Search,
   X,
 } from '@/components/AnimatedIcon';
 import { FileTree } from '@/components/FileTree';
