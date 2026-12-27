@@ -1,6 +1,21 @@
 # Plan + contract: Music app (Spotify + Apple Music parity, personal files)
 
-Status: slice 17 (social & sharing) implemented 2026-12-27:
+Status: slice 18 (devices & remote control) implemented 2026-12-27:
+Connect-style per-account device registry (in-memory; survives panel
+close, not API restart) — every signed-in client heartbeats name/
+kind/playback state every 4 s and drains its remote-command queue;
+Devices view lists online/offline devices with extrapolated
+now-playing position, remote transport + volume, rename/forget, and
+large-target car mode; transfer hands the queue + extrapolated
+position + volume to another device (source paused, wireless-output
+latency compensated); labelled headphone output disappearing
+mid-playback pauses. `music.deviceHeartbeat/devices/deviceCommand/
+transferPlayback/deviceForget` auto-MCP, EN/CS/SK strings. Pure
+logic `src/lib/music-devices.ts`, verified
+`scripts/music-devices-smoke.ts` + unit tests. 5 parity boxes
+flipped (139 checked / 349 open); DLNA/Chromecast/AirPlay outputs
+and multi-room sync remain. Slice 17 (social & sharing) implemented
+2026-12-27:
 per-surface privacy profile (profile page, top artists, recent plays,
 public playlists — all default private), token share links for
 tracks/albums/playlists with start-at timestamps, link/public

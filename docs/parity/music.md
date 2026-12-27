@@ -466,17 +466,17 @@
 
 ## Devices & remote control
 
-- [ ] Device list (this browser, Tauri app, other signed-in clients)
-- [ ] Transfer playback between devices (handoff with position)
-- [ ] Remote control another device (play/pause/queue/volume)
-- [ ] Connect-style session (one queue, many controllers)
+- [x] Device list (this browser, Tauri app, other signed-in clients) — Connect registry: every signed-in client heartbeats (name/kind/state), online/offline + now-playing per device in the Devices view (slice 18)
+- [x] Transfer playback between devices (handoff with position) — queue + extrapolated position + volume handed over, source paused, wireless-latency compensation (slice 18)
+- [x] Remote control another device (play/pause/queue/volume) — transport + volume commands queued per device, drained on heartbeat; seek/next/previous via `music.deviceCommand` (slice 18)
+- [x] Connect-style session (one queue, many controllers) — shared persisted queue + per-device command queues; any client or MCP agent controls any device (slice 18)
 - [ ] DLNA/UPnP renderer output (server pushes to LAN device)
 - [ ] Chromecast output where platform allows
 - [ ] AirPlay via OS output picker guidance (Tauri/macOS)
-- [ ] Bluetooth output indication and latency compensation
+- [ ] Bluetooth output indication and latency compensation — partial (slice 18): wireless output labelled when the platform exposes it, output-latency compensation applied on transfer; live output picker remains
 - [ ] Multi-room sync playback (server-coordinated, drift correction)
-- [ ] Headphone detection pause/resume where platform allows
-- [ ] Car mode (large targets, voice-friendly, Android Auto/CarPlay via Tauri mobile later)
+- [ ] Headphone detection pause/resume where platform allows — partial (slice 18): labelled headphone output disappearing mid-playback pauses; resume + unlabelled outputs remain
+- [x] Car mode (large targets, voice-friendly, Android Auto/CarPlay via Tauri mobile later) — large-target transport in the Devices view; voice/Android Auto/CarPlay remain Tauri-mobile work (slice 18)
 
 ## Offline & downloads
 

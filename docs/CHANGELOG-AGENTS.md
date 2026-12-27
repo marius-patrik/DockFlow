@@ -1662,3 +1662,12 @@ Older entries: `docs/maintenance-log-archive.md`.
   blocks; `music.social*/createShare/resolveShare/shareCard/
   activityFeed` etc. auto-MCP, Share & social view, EN/CS/SK, 7 new
   tables (db:push on merge). Parity 125→134 checked / 354 open.
+
+- 2026-12-27 Music slice 18 (devices & remote control): Connect-style
+  per-account in-memory device registry, 4 s heartbeat presence with
+  extrapolated now-playing, remote transport/volume command queues,
+  queue+position transfer between clients (source paused, wireless
+  latency compensated), rename/forget, car mode, headphone-removal
+  pause where labels are exposed; `music.deviceHeartbeat/devices/
+  deviceCommand/transferPlayback/deviceForget` auto-MCP, Devices
+  view, EN/CS/SK. Parity 134→139 checked / 349 open.
