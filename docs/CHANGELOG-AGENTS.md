@@ -1116,3 +1116,10 @@ Older entries: `docs/maintenance-log-archive.md`.
   and a text-effect marker (balanced-bracket wrapper parser).
   Unit tests 22/22 document suites, Typst compile verified.
   3 parity boxes flipped (35 checked / 754 remain).
+- 2026-12-27: strict-plus exactOptionalPropertyTypes vendor slice:
+  diagnostics-targeted codemod widened optional props that callers
+  already pass as `undefined` to `?: T | undefined` across hairline +
+  react-bits (406 → 89 vendor diagnostics), plus ToolbarAction /
+  TooltipOptions shortcut fields; total measured 864 → 521,
+  baseline shrunk 693 → 521. Remaining mass is server zod/Octokit
+  boundaries (github/image/kicad) and pre-existing non-flag errors.

@@ -146,8 +146,11 @@ checklists, ADR discipline, MCP app API, watchdog self-recovery.
    measures per-flag tsc error counts vs `strict-plus-baseline.json`,
    only shrinking; flag at zero is enabled in `tsconfig.json`.
    verbatimModuleSyntax adopted in `tsconfig.json` 2026-12-27 (99 → 0;
-   type-only imports in vendor components). Remaining baselines
-   2026-12-27: exactOptionalPropertyTypes 693,
+   type-only imports in vendor components). exactOptionalPropertyTypes
+   vendor slice 2026-12-27: optional props callers pass as `undefined`
+   widened to `?: T | undefined` in hairline/react-bits (+ ToolbarAction
+   / TooltipOptions), measured 864 → 521 diagnostics on the branch.
+   Remaining baselines 2026-12-27: exactOptionalPropertyTypes 521,
    noUncheckedIndexedAccess 13,286.
 4. **Type-aware lint + import boundaries** (typescript-eslint
    type-checked rules / boundary plugin) alongside Biome; Biome stays
