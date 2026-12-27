@@ -14,6 +14,12 @@ export interface WhatsNewEntry {
 /** Newest first. Each entry names the surface it changed (§16 P1). */
 export const WHATS_NEW: WhatsNewEntry[] = [
   {
+    date: '2026-12-28',
+    title:
+      'Video gains Containers & formats: every container family with its playback route, ffprobe sniffing that wins over file extension, moov-at-end and broken-AVI repair plans, and honest SWF/Smooth Streaming/torrent status',
+    surface: 'Video sidebar → Containers & formats',
+  },
+  {
     date: '2026-12-27',
     title:
       'Video gains Playback & timeline: stop keep/clear position, loop and shuffle modes, master volume, OSD position/duration, renderer status, live-DVR readout and timeline bookmarks',

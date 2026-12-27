@@ -1,7 +1,7 @@
 # Video Player (VLC Parity) — Plan + Contract
 
-Status: **slice 37 contract** (containers & formats §2, stacked on
-slice 36): pure `src/lib/video-containers.ts` is the single catalogue
+Status: **slice 37 implemented** (containers & formats §2, stacked on
+slice 36; 354/474 parity): pure `src/lib/video-containers.ts` is the single catalogue
 of every §2 container family (ISO BMFF, Matroska, WebM, AVI,
 MPEG-TS/PS, FLV/F4V + SWF status, ASF/WMV/WTV, Ogg, RealMedia,
 3GP/GXF/MXF/DV, raw elementary, animated GIF/WebP/APNG, image

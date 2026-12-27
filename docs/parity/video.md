@@ -66,27 +66,27 @@
 
 ## 2. Containers & Formats (decode)
 
-- [ ] MP4/M4V/MOV (ISO BMFF, fragmented MP4, faststart and moov-at-end)
+- [x] MP4/M4V/MOV (ISO BMFF, fragmented MP4, faststart and moov-at-end) — slice 37: direct when client-decodable, moov-at-end faststart-remux repair + fragmented note in Containers section, `video.containerPlan`
 - [x] Matroska MKV/MKA/MKS (multiple audio/subtitle tracks, chapters, attachments)
-- [ ] WebM (VP8/VP9/AV1 + Opus/Vorbis)
-- [ ] AVI (legacy codecs, index rebuild for broken AVIs)
-- [ ] MPEG-TS/M2TS/MTS, MPEG-PS, VOB, MPG/MPEG-1/2 program streams
-- [ ] FLV/F4V, SWF video status documented in-app
-- [ ] WMV/ASF, WTV/DVR-MS (Windows recordings)
-- [ ] Ogg/OGV/OGX (Theora/Vorbis/Opus/FLAC-in-Ogg), OGM
-- [ ] RealMedia RM/RMVB status documented in-app
-- [ ] 3GP/3G2, GXF, MXF (broadcast), DV, raw streams (h264/h265/av1 elementary)
-- [ ] Animated GIF/WebP/APNG as video (loop, frame step)
-- [ ] Image sequences (PNG/JPEG/TIFF frames) as video with fps choice
-- [ ] Audio-only files play in Video panel with visualisation/cover art (§12)
-- [ ] Playlist containers: M3U/M3U8, PLS, XSPF, ASX, WPL, cue sheet
-- [ ] HLS (m3u8 master + variants, live + VOD, AES-128, fMP4/CMAF segments)
-- [ ] DASH (MPD, live + VOD, segment templates/timelines)
-- [ ] Smooth Streaming / MSS status documented in-app
-- [ ] Torrent/magnet streaming status documented in-app (no silent failure)
-- [ ] Archive playback: zip/rar/7z containing media (stream from archive)
-- [ ] ISO disc images (DVD/Blu-ray structure) (§22)
-- [ ] Unknown container: ffprobe sniffing wins over extension
+- [x] WebM (VP8/VP9/AV1 + Opus/Vorbis) — slice 37: catalogue + `matroska,webm` probe disambiguation, direct/remux/transcode via server pipeline
+- [x] AVI (legacy codecs, index rebuild for broken AVIs) — slice 37: broken-index rebuild repair in container plan; legacy codecs transcode server-side
+- [x] MPEG-TS/M2TS/MTS, MPEG-PS, VOB, MPG/MPEG-1/2 program streams — slice 37: catalogue families + probe tokens, remux/transcode via server pipeline
+- [x] FLV/F4V, SWF video status documented in-app — slice 37: FLV/F4V transcode server-side; SWF status + export workaround stated in Containers section
+- [x] WMV/ASF, WTV/DVR-MS (Windows recordings) — slice 37: catalogue family, transcode via server pipeline
+- [x] Ogg/OGV/OGX (Theora/Vorbis/Opus/FLAC-in-Ogg), OGM — slice 37: catalogue family, remux/transcode via server pipeline
+- [x] RealMedia RM/RMVB status documented in-app — slice 37: status stated in Containers section; decode via server ffmpeg where codecs exist
+- [x] 3GP/3G2, GXF, MXF (broadcast), DV, raw streams (h264/h265/av1 elementary) — slice 37: broadcast + raw families, ISO-BMFF probe-family disambiguation, raw fps/timestamp warning
+- [x] Animated GIF/WebP/APNG as video (loop, frame step) — slice 37: animated-image family + loop plan (`video.containerAnimated`), frame step via transport
+- [ ] Image sequences (PNG/JPEG/TIFF frames) as video with fps choice — partial slice 37: numbered-sequence planner (pattern/gaps/duplicates/fps/duration, `video.containerImageSequence`); session wiring remains
+- [x] Audio-only files play in Video panel with visualisation/cover art (§12) — slice 37: audio-only family + no-video-stream plan action; visualisation/cover from §12
+- [x] Playlist containers: M3U/M3U8, PLS, XSPF, ASX, WPL, cue sheet — slices 8/13 parsers resolve into queue; slice 37 catalogue + playlist plan action (M3U8 adaptive)
+- [x] HLS (m3u8 master + variants, live + VOD, AES-128, fMP4/CMAF segments) — slice 5 Shaka playback; slice 37 adaptive catalogue/plan
+- [x] DASH (MPD, live + VOD, segment templates/timelines) — slice 5 Shaka playback; slice 37 adaptive catalogue/plan
+- [x] Smooth Streaming / MSS status documented in-app — slice 37: status + HLS/DASH-rendition workaround in Containers section
+- [x] Torrent/magnet streaming status documented in-app (no silent failure) — slice 37: `.torrent` + `magnet:` classify to stated status with download workaround
+- [ ] Archive playback: zip/rar/7z containing media (stream from archive) — partial slice 37: archive family + extract/list plan action; stream-from-archive transport remains
+- [x] ISO disc images (DVD/Blu-ray structure) (§22) — slice 6/22 disc pipeline; slice 37 disc plan action
+- [x] Unknown container: ffprobe sniffing wins over extension — slice 37: `classifyContainer` probe-first with sniff-wins verdict, unknown → probe action, never refused on extension
 
 ## 3. Video Codecs (decode, direct or transcoded)
 
