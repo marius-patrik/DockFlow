@@ -99,6 +99,7 @@ import { kicadLibraryRouter } from './kicad-library';
 import { kicadOutputRouter } from './kicad-output';
 import { kicadPlacementRouter } from './kicad-placement';
 import { schematicInput, schematicText, toSchematic } from './kicad-schematic-input';
+import { kicadScriptingRouter } from './kicad-scripting';
 import { kicadSetupRouter } from './kicad-setup';
 import { kicadSpiceRouter } from './kicad-spice';
 import { kicadSymbolRouter } from './kicad-symbol';
@@ -428,6 +429,7 @@ export const kicadRouter = t.router({
   output: kicadOutputRouter,
   transfer: kicadTransferRouter,
   libraries: kicadLibrariesRouter,
+  scripting: kicadScriptingRouter,
   calculator: t.router({
     trackWidth: protectedProcedure
       .input(
