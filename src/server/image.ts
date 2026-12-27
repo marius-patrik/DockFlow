@@ -83,11 +83,8 @@ import {
   upsertInvite,
   upsertPresence,
 } from '../lib/image-collaboration';
-import { detailSummary, PROOF_PRESETS, searchDetailCases } from '../lib/image-detail';
-import { interactiveSummary, searchInteractiveCases } from '../lib/image-interactive';
-import { metadataSummary, searchMetadataCases } from '../lib/image-metadata';
 import { colourSummary, searchColourCases } from '../lib/image-colour';
-import { searchSelectionCases, selectionSummary } from '../lib/image-selection';
+import { detailSummary, PROOF_PRESETS, searchDetailCases } from '../lib/image-detail';
 import { edgeSummary, searchEdgeCases } from '../lib/image-edge-states';
 import {
   applyMenuCustomisation,
@@ -112,6 +109,8 @@ import {
   scannerStatus,
   searchImportSources,
 } from '../lib/image-import';
+import { interactiveSummary, searchInteractiveCases } from '../lib/image-interactive';
+import { metadataSummary, searchMetadataCases } from '../lib/image-metadata';
 import {
   alignRects,
   brushDynamics,
@@ -156,6 +155,7 @@ import {
   scriptApiSummary,
   searchScriptApi,
 } from '../lib/image-scripting';
+import { searchSelectionCases, selectionSummary } from '../lib/image-selection';
 import {
   adjacentKeyframeTime,
   cinemagraphPlan,
@@ -260,6 +260,13 @@ import {
   separations,
 } from './image-color';
 import {
+  colourProbe,
+  colourReport,
+  exportWithProfile,
+  parseProfileFile,
+  verifyColour,
+} from './image-colour';
+import {
   addLayerMask,
   adjustLayer,
   adjustmentLayer,
@@ -301,33 +308,6 @@ import {
   shapeExport,
   verifyDetail,
 } from './image-detail';
-import {
-  interactiveProbe,
-  interactiveReport,
-  mixerStroke,
-  verifyInteractive,
-} from './image-interactive';
-import {
-  exportWithMetadata,
-  metadataProbe,
-  metadataReport,
-  parseMetadataFile,
-  verifyMetadata,
-} from './image-metadata';
-import {
-  colourProbe,
-  colourReport,
-  exportWithProfile,
-  parseProfileFile,
-  verifyColour,
-} from './image-colour';
-import {
-  rangeReport,
-  refineSelection,
-  selectionProbe,
-  selectionReport,
-  verifySelection,
-} from './image-selection';
 import {
   conflictPlanForDocs,
   edgeProbe,
@@ -375,12 +355,25 @@ import {
   videoFramesToLayers,
 } from './image-import';
 import {
+  interactiveProbe,
+  interactiveReport,
+  mixerStroke,
+  verifyInteractive,
+} from './image-interactive';
+import {
   focusStackLayers,
   importRawImage,
   mergeHdrLayers,
   photomergeLayers,
   stackStatisticsLayers,
 } from './image-merge';
+import {
+  exportWithMetadata,
+  metadataProbe,
+  metadataReport,
+  parseMetadataFile,
+  verifyMetadata,
+} from './image-metadata';
 import {
   loadPresetLibrary,
   loadToolOptions,
@@ -411,6 +404,13 @@ import {
   verifyRawPanels,
 } from './image-raw-verification';
 import { runImageScript, runPlugin, scriptApiProbe, verifyScriptApi } from './image-scripting';
+import {
+  rangeReport,
+  refineSelection,
+  selectionProbe,
+  selectionReport,
+  verifySelection,
+} from './image-selection';
 import {
   applyDataSet,
   docAtFrame,
