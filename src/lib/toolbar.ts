@@ -1,4 +1,10 @@
 import { type ComponentType, useEffect, useId, useSyncExternalStore } from 'react';
+import {
+  getToolbarFocus,
+  mergeFocusedActions,
+  subscribeToolbarFocus,
+  toolbarFocusVersion,
+} from '@/lib/toolbar-focus';
 import { useAppStore } from '@/store/app-store';
 
 /**
@@ -34,6 +40,66 @@ export interface ToolbarAction {
   separatorBefore?: boolean;
   onSelect?: () => void;
   submenu?: ToolbarAction[];
+  /**
+   * Context-menu grouping. `'primary'` (or `priority >= 100`) renders
+   * top-level in the right-click menu; anything else goes into a submenu
+   * named by the group (default `'Panel'`). Canonical groups, in order:
+   * Clipboard, Panel, Window, Layout, View, App — custom groups follow.
+   */
+  group?: string;
+  /** Higher renders first within its group; `>= 100` promotes to top-level. */
+  priority?: number;
+}
+
+export interface ContextActionGroup {
+  name: string;
+  items: ToolbarAction[];
+}
+
+const CONTEXT_GROUP_ORDER = ['Clipboard', 'Panel', 'Window', 'Layout', 'View', 'App'];
+
+/**
+ * Split context-menu contributions into top-level (primary) actions and
+ * named submenu groups, so the right-click menu stays short no matter how
+ * much a panel registers. If a panel marks nothing primary, its first
+ * action (highest priority, then registration order) is promoted so the
+ * most relevant action is always one click away.
+ */
+export function groupContextActions(
+  items: ToolbarAction[],
+  groupOrder?: string[],
+): {
+  primary: ToolbarAction[];
+  groups: ContextActionGroup[];
+} {
+  const sorted = items
+    .map((item, index) => ({ item, index }))
+    .sort((a, b) => (b.item.priority ?? 0) - (a.item.priority ?? 0) || a.index - b.index)
+    .map(({ item }) => item);
+  const primary = sorted.filter((item) => item.group === 'primary' || (item.priority ?? 0) >= 100);
+  const rest = sorted.filter((item) => !primary.includes(item));
+  if (primary.length === 0 && rest.length > 0) primary.push(rest.shift() as ToolbarAction);
+  const byGroup = new Map<string, ToolbarAction[]>();
+  for (const item of rest) {
+    const name = item.group && item.group !== 'primary' ? item.group : 'Panel';
+    const bucket = byGroup.get(name);
+    if (bucket) bucket.push(item);
+    else byGroup.set(name, [item]);
+  }
+  const groups = [...byGroup.entries()]
+    .map(([name, groupItems]) => ({ name, items: groupItems }))
+    .sort((a, b) => {
+      // User groupOrder (context-menu customization) wins; canonical
+      // order is the fallback for groups it doesn't mention.
+      const rank = (name: string) => {
+        const custom = groupOrder?.indexOf(name) ?? -1;
+        if (custom !== -1) return custom;
+        const index = CONTEXT_GROUP_ORDER.indexOf(name);
+        return (groupOrder?.length ?? 0) + (index === -1 ? CONTEXT_GROUP_ORDER.length : index);
+      };
+      return rank(a.name) - rank(b.name) || a.name.localeCompare(b.name);
+    });
+  return { primary, groups };
 }
 
 export interface ToolbarStatusItem {
@@ -66,9 +132,12 @@ export interface MergedContributions {
     view: ToolbarAction[];
     panel: { label: string; items: ToolbarAction[] } | null;
   };
+  /** Focused-target actions merged ahead of panel actions (focused wins). */
   actions: ToolbarAction[];
   context: ToolbarAction[];
   status: ToolbarStatusItem[];
+  /** Focused target inside the active panel, for the toolbar chip. */
+  focus: { key: string; type: string; label: string } | null;
 }
 
 interface Registration {
@@ -132,6 +201,7 @@ function mergedFor(activePanelId: string | null): MergedContributions {
     actions: [],
     context: [],
     status: [],
+    focus: null,
   };
   if (!activePanelId) return merged;
   for (const registration of registrations.values()) {
@@ -158,10 +228,18 @@ function mergedFor(activePanelId: string | null): MergedContributions {
     if (context) merged.context.push(...context);
     if (status) merged.status.push(...status);
   }
+  // Focused-target layer: actions for the thing focused inside this
+  // panel render ahead of the panel's own (docs/plans/global-toolbar.md).
+  const focus = getToolbarFocus();
+  if (focus && focus.panelId === activePanelId) {
+    merged.focus = { key: focus.key, type: focus.type, label: focus.label };
+    merged.actions = mergeFocusedActions(focus.actions, merged.actions);
+  }
   return merged;
 }
 
 let cachedVersion = -1;
+let cachedFocusVersion = -1;
 let cachedActive: string | null = null;
 let cachedMerged: MergedContributions = mergedFor(null);
 
@@ -173,12 +251,29 @@ export function useActiveToolbarContributions(): MergedContributions {
     () => version,
     () => version,
   );
-  if (cachedVersion !== version || cachedActive !== activePanelId) {
+  const focusVersion = useSyncExternalStore(
+    subscribeToolbarFocus,
+    toolbarFocusVersion,
+    toolbarFocusVersion,
+  );
+  if (
+    cachedVersion !== version ||
+    cachedFocusVersion !== focusVersion ||
+    cachedActive !== activePanelId
+  ) {
     cachedVersion = version;
+    cachedFocusVersion = focusVersion;
     cachedActive = activePanelId;
     cachedMerged = mergedFor(activePanelId);
   }
   return cachedMerged;
+}
+
+/** Contributions of a specific panel (not just the active one) — the
+ * context menu uses this when the right-click target belongs to a
+ * non-active panel/tab. */
+export function getToolbarContributions(panelId: string | null): MergedContributions {
+  return mergedFor(panelId);
 }
 
 /** Merge shell-global menu items with panel contributions; a contribution

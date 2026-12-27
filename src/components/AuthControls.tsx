@@ -1,7 +1,6 @@
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { CircleUserRound, LogIn } from 'lucide-react';
 import { useState } from 'react';
-import { siApple, siGithub, siGoogle } from 'simple-icons';
 import { ChevronsUpDown, LayoutGrid, LogOut } from '@/components/AnimatedIcon';
 import { GitHubConnectDialog } from '@/components/GitHubConnectDialog';
 import { AccountLanguageMenu, SignedOutLanguageMenu } from '@/components/LanguageMenu';
@@ -24,6 +23,9 @@ import {
   DropdownMenuLabel,
   DropdownMenuSeparator,
   DropdownMenuShortcut,
+  DropdownMenuSub,
+  DropdownMenuSubContent,
+  DropdownMenuSubTrigger,
   DropdownMenuTrigger,
 } from '@/components/ui/dropdown-menu';
 import { Input } from '@/components/ui/input';
@@ -35,9 +37,11 @@ import {
   useSidebar,
 } from '@/components/ui/sidebar';
 import { linkSocial, signIn, signOut, signUp, useSession } from '@/lib/auth-client';
+import { siApple, siGithub, siGoogle } from '@/lib/brand-icons';
 import { clearClipboardHistory } from '@/lib/clipboard';
 import { bindingLabel, useKeybindingsVersion } from '@/lib/keybindings';
-import { getSettingsValues } from '@/lib/settings';
+import { getSettingsValues, updateSettingsValues, useSetting } from '@/lib/settings';
+import { allProfiles, parseProfileState, profileActivationPatch } from '@/lib/theme-stack';
 import { useTRPC } from '@/lib/trpc';
 import { useAppStore } from '@/store/app-store';
 
@@ -81,9 +85,10 @@ export function AccountMenu({ variant = 'sidebar' }: { variant?: 'sidebar' | 'ba
   const setShellEditMode = useAppStore((state) => state.setShellEditMode);
   useKeybindingsVersion();
   const editLayoutShortcut = bindingLabel('view.edit-shell-layout');
+  const profileState = parseProfileState(useSetting<unknown>('appearance.profileState'));
 
   if (isPending) {
-    if (variant === 'bar') return <span className="px-2 text-xs text-muted-foreground">…</span>;
+    if (variant !== 'sidebar') return <span className="px-2 text-xs text-muted-foreground">…</span>;
     return (
       <SidebarMenu>
         <SidebarMenuItem>
@@ -201,16 +206,51 @@ export function AccountMenu({ variant = 'sidebar' }: { variant?: 'sidebar' | 'ba
           ? `GitHub: ${github.data.login}`
           : 'Connect GitHub'}
       </DropdownMenuItem>
-      <DropdownMenuSeparator />
-      <AccountSettingsItem />
-      <AccountLanguageMenu />
-      <DropdownMenuItem onClick={() => setShellEditMode(true)}>
-        <LayoutGrid />
-        Edit shell layout
-        {editLayoutShortcut ? (
-          <DropdownMenuShortcut>{editLayoutShortcut}</DropdownMenuShortcut>
-        ) : null}
-      </DropdownMenuItem>
+      {variant !== 'sidebar' ? (
+        <>
+          <DropdownMenuSeparator />
+          <AccountSettingsItem />
+          <AccountLanguageMenu />
+          <DropdownMenuItem onClick={() => setShellEditMode(true)}>
+            <LayoutGrid />
+            Edit shell layout
+            {editLayoutShortcut ? (
+              <DropdownMenuShortcut>{editLayoutShortcut}</DropdownMenuShortcut>
+            ) : null}
+          </DropdownMenuItem>
+        </>
+      ) : null}
+      <DropdownMenuSub>
+        <DropdownMenuSubTrigger>
+          <LayoutGrid />
+          Profile
+          {profileState.activeProfileId ? (
+            <span className="ml-auto text-xs text-muted-foreground">
+              {profileState.activeProfileId}
+            </span>
+          ) : null}
+        </DropdownMenuSubTrigger>
+        <DropdownMenuSubContent>
+          {allProfiles(profileState).map((profile) => (
+            <DropdownMenuItem
+              key={profile.manifest.id}
+              onClick={() => {
+                const patch = profileActivationPatch(
+                  getSettingsValues(),
+                  profileState,
+                  profile.manifest.id,
+                );
+                if (patch) updateSettingsValues(patch);
+              }}
+            >
+              {profile.manifest.label}
+              {profileState.activeProfileId === profile.manifest.id ? (
+                <span className="ml-auto text-xs text-muted-foreground">active</span>
+              ) : null}
+            </DropdownMenuItem>
+          ))}
+        </DropdownMenuSubContent>
+      </DropdownMenuSub>
       <DropdownMenuSeparator />
       <DropdownMenuItem
         onClick={async () => {
@@ -262,6 +302,26 @@ export function AccountMenu({ variant = 'sidebar' }: { variant?: 'sidebar' | 'ba
   return (
     <>
       <SidebarMenu>
+        {/* Discoverability (audit UX 1/8): signed-in keeps the same
+            Settings / Language / Edit-layout rows signed-out has, instead
+            of hiding them inside the account dropdown. They respect the
+            location settings (render null when placed elsewhere/hidden)
+            and collapse to icons with tooltips in the rail. */}
+        <SidebarMenuItem>
+          <SignedOutSettingsButton />
+        </SidebarMenuItem>
+        <SidebarMenuItem>
+          <SignedOutLanguageMenu />
+        </SidebarMenuItem>
+        <SidebarMenuItem>
+          <SidebarMenuButton
+            tooltip={`Edit shell layout${editLayoutShortcut ? ` (${editLayoutShortcut})` : ''}`}
+            onClick={() => setShellEditMode(true)}
+          >
+            <LayoutGrid />
+            <span>Edit shell layout</span>
+          </SidebarMenuButton>
+        </SidebarMenuItem>
         <SidebarMenuItem>
           <DropdownMenu>
             <DropdownMenuTrigger

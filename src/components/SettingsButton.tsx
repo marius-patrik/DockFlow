@@ -18,45 +18,6 @@ export function useSettingsButtonLocation(): SettingsButtonLocation {
     : 'account';
 }
 
-/** Settings button in the header (general.settingsButtonLocation = header). */
-export function HeaderSettingsButton() {
-  const location = useSettingsButtonLocation();
-  useKeybindingsVersion();
-  if (location !== 'header') return null;
-  return (
-    <Tip content="Settings" shortcut={bindingLabel('general.settings')}>
-      <Button
-        variant="ghost"
-        size="icon"
-        className="size-7"
-        aria-label="Settings"
-        onClick={() => openPanel('settings')}
-      >
-        <Settings className="size-4" />
-      </Button>
-    </Tip>
-  );
-}
-
-/** Settings button in the status bar (= statusbar). */
-export function StatusBarSettingsButton() {
-  const location = useSettingsButtonLocation();
-  useKeybindingsVersion();
-  if (location !== 'statusbar') return null;
-  return (
-    <Tip content="Settings" shortcut={bindingLabel('general.settings')} side="top">
-      <button
-        type="button"
-        className="flex items-center gap-1.5 hover:text-foreground"
-        onClick={() => openPanel('settings')}
-      >
-        <Settings className="size-3.5" />
-        Settings
-      </button>
-    </Tip>
-  );
-}
-
 /** Settings item inside the account dropdown (= account, signed in). */
 function useSettingsElementPlaced(): boolean {
   return useAppStore(

@@ -46,7 +46,12 @@ export function DockviewTab(props: IDockviewPanelHeaderProps<{ path?: string }>)
           wrapper) for padding; its unlayered --tab-spacing (6px) rule
           sets gap == padding-inline for uniform edge/icon/text/close
           spacing, and this utility remains the fallback. */}
-      <div className="group/tab dockflow-tab-content flex h-full items-center gap-1.5">
+      <div
+        className="group/tab dockflow-tab-content flex h-full items-center gap-1.5"
+        data-ctx-type="tab"
+        data-ctx-panel-id={props.api.id}
+        data-ctx-label={label}
+      >
         {showIcon ? (
           /* Fixed 14px icon slot even when a panel has no icon, so
              the label inset never shifts between tabs. */

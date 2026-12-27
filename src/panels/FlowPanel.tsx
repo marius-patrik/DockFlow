@@ -27,6 +27,8 @@ import {
 } from '@/lib/diagram-model';
 import { DEFAULT_DIAGRAM_CODE, DEFAULT_DIAGRAM_NAME, MERMAID_TEMPLATES } from '@/lib/mermaid-lang';
 import { useOmnibarContribution } from '@/lib/omnibar';
+import { createRevisionedSaveQueue } from '@/lib/save-queue/create-revisioned-save-queue';
+import type { RevisionedSaveQueue } from '@/lib/save-queue/save-queue-types';
 import { confirmDestructiveEnabled, useSetting } from '@/lib/settings';
 import { computedThemeVar, themeColorHex } from '@/lib/theme';
 import { useToolbarContributions } from '@/lib/toolbar';
@@ -138,6 +140,25 @@ function loadMermaid(): Promise<MermaidApi> {
   return mermaidPromise;
 }
 
+/** Shared diagram-shaped loading state (visual editor + preview render). */
+function DiagramLoading({ label }: { label: string }) {
+  return (
+    <div
+      className="flex w-2/3 max-w-sm flex-col items-center gap-3"
+      role="status"
+      aria-label={label}
+    >
+      <Skeleton className="h-10 w-40" />
+      <Skeleton className="h-6 w-px" />
+      <div className="flex w-full justify-center gap-6">
+        <Skeleton className="h-10 w-32" />
+        <Skeleton className="h-10 w-32" />
+      </div>
+      <p className="text-sm text-muted-foreground">{label}</p>
+    </div>
+  );
+}
+
 export function FlowPanel() {
   const { t } = useTranslation();
   const resolvedTheme = useAppStore((state) => state.resolvedTheme);
@@ -194,7 +215,20 @@ export function FlowPanel() {
   const dragRef = useRef<{ startX: number; startY: number; x: number; y: number } | null>(null);
   const renderSeq = useRef(0);
   const mergedFor = useRef<string | null>(null);
-  const saveTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
+  // Per-diagram save ownership (docs/plans/async-ownership.md): one
+  // revisioned queue + debounce timer per diagram key, so editing A
+  // then B saves both and deleting a diagram tombstones its queue.
+  const saveQueuesRef = useRef(new Map<string, RevisionedSaveQueue>());
+  const saveTimersRef = useRef(new Map<string, ReturnType<typeof setTimeout>>());
+  const serverBaseRef = useRef(new Map<string, string>());
+  const queueFor = useCallback((key: string): RevisionedSaveQueue => {
+    let queue = saveQueuesRef.current.get(key);
+    if (!queue) {
+      queue = createRevisionedSaveQueue();
+      saveQueuesRef.current.set(key, queue);
+    }
+    return queue;
+  }, []);
   const diagramsRef = useRef(diagrams);
   diagramsRef.current = diagrams;
   const currentKeyRef = useRef(currentKey);
@@ -295,6 +329,10 @@ export function FlowPanel() {
           imported.push(item);
         }
       }
+      for (const d of server) {
+        const localItem = local.find((item) => item.serverId === d.id);
+        if (localItem) serverBaseRef.current.set(localItem.key, d.updatedAt);
+      }
       const serverItems: DiagramItem[] = server.map((d) => ({
         key: local.find((item) => item.serverId === d.id)?.key ?? newKey(),
         serverId: d.id,
@@ -334,37 +372,70 @@ export function FlowPanel() {
 
   // biome-ignore lint/correctness/useExhaustiveDependencies: mutation object identities are not real dependencies
   const syncToServer = useCallback(
-    async (item: DiagramItem) => {
+    (item: DiagramItem) => {
       if (!session) return;
-      try {
-        if (item.serverId !== null) {
-          await updateMutation.mutateAsync({ id: item.serverId, name: item.name, code: item.code });
-        } else {
-          const created = await createMutation.mutateAsync({ name: item.name, code: item.code });
-          const next = diagramsRef.current.map((d) =>
-            d.key === item.key ? { ...d, serverId: created.id } : d,
-          );
-          setDiagrams(next);
-          persistLocal(next, currentKeyRef.current);
+      const queue = queueFor(item.key);
+      queue.enqueue(async (revision) => {
+        // Read the freshest copy at run time: edits queued behind an
+        // in-flight save coalesce into this one, and a diagram deleted
+        // meanwhile simply is not there to save.
+        const latest = diagramsRef.current.find((d) => d.key === item.key);
+        if (!latest) return;
+        try {
+          if (latest.serverId !== null) {
+            const updated = await updateMutation.mutateAsync({
+              id: latest.serverId,
+              name: latest.name,
+              code: latest.code,
+              baseUpdatedAt: serverBaseRef.current.get(item.key),
+            });
+            if (queue.isCurrent(revision)) {
+              serverBaseRef.current.set(item.key, updated.updatedAt);
+            }
+          } else {
+            const created = await createMutation.mutateAsync({
+              name: latest.name,
+              code: latest.code,
+            });
+            // Deleted while creating: the tombstone wins, no resurrection
+            // in the local list (server row is removed by delete flow
+            // when it knows the id; an orphan here is reconciled on
+            // next sign-in merge).
+            if (!queue.isCurrent(revision)) return;
+            serverBaseRef.current.set(item.key, created.updatedAt);
+            const next = diagramsRef.current.map((d) =>
+              d.key === item.key ? { ...d, serverId: created.id } : d,
+            );
+            setDiagrams(next);
+            persistLocal(next, currentKeyRef.current);
+          }
+        } catch (error) {
+          toast.add({
+            title: 'Diagram saved locally only',
+            description: error instanceof Error ? error.message : 'Server save failed',
+          });
+          throw error;
         }
-      } catch (error) {
-        toast.add({
-          title: 'Diagram saved locally only',
-          description: error instanceof Error ? error.message : 'Server save failed',
-        });
-      }
+      });
+      void queue.flush().catch(() => undefined);
     },
-    [session],
+    [session, queueFor],
   );
 
   const updateCurrent = (patch: Partial<DiagramItem>) => {
-    if (!current) return;
-    const updated = { ...current, ...patch, updatedAt: new Date().toISOString() };
-    const next = diagrams.map((d) => (d.key === current.key ? updated : d));
+    const currentItem = diagramsRef.current.find((d) => d.key === currentKeyRef.current);
+    if (!currentItem) return;
+    const updated = { ...currentItem, ...patch, updatedAt: new Date().toISOString() };
+    const next = diagramsRef.current.map((d) => (d.key === currentItem.key ? updated : d));
     setDiagrams(next);
-    persistLocal(next, currentKey);
-    if (saveTimer.current) clearTimeout(saveTimer.current);
-    saveTimer.current = setTimeout(() => void syncToServer(updated), 800);
+    persistLocal(next, currentItem.key);
+    const timers = saveTimersRef.current;
+    const existing = timers.get(currentItem.key);
+    if (existing) clearTimeout(existing);
+    timers.set(
+      currentItem.key,
+      setTimeout(() => syncToServer(updated), 800),
+    );
   };
 
   const setMode = useCallback((next: 'visual' | 'code') => {
@@ -400,20 +471,27 @@ export function FlowPanel() {
       code,
       updatedAt: new Date().toISOString(),
     };
-    const next = [item, ...diagrams];
+    const next = [item, ...diagramsRef.current];
     setDiagrams(next);
     setCurrentKey(item.key);
     persistLocal(next, item.key);
-    void syncToServer(item);
+    syncToServer(item);
   };
 
   const deleteDiagram = async (item: DiagramItem) => {
-    let next = diagrams.filter((d) => d.key !== item.key);
+    // Tombstone first: pending save dropped, in-flight completion stale.
+    queueFor(item.key).invalidate();
+    const timer = saveTimersRef.current.get(item.key);
+    if (timer) clearTimeout(timer);
+    saveTimersRef.current.delete(item.key);
+    serverBaseRef.current.delete(item.key);
+    let next = diagramsRef.current.filter((d) => d.key !== item.key);
     if (next.length === 0) {
       // Never an empty placeholder: fall back to a blank untitled diagram.
       next = [blankDiagram()];
     }
-    const nextCurrent = currentKey === item.key ? (next[0]?.key ?? null) : currentKey;
+    const nextCurrent =
+      currentKeyRef.current === item.key ? (next[0]?.key ?? null) : currentKeyRef.current;
     setDiagrams(next);
     setCurrentKey(nextCurrent);
     persistLocal(next, nextCurrent);
@@ -854,20 +932,10 @@ export function FlowPanel() {
             onOpenCode={() => switchMode('code')}
           />
         ) : (
-          <div
-            className="flex h-full items-center justify-center"
-            role="status"
-            aria-label="Loading visual editor…"
-          >
-            <div className="flex w-2/3 max-w-sm flex-col items-center gap-3">
-              <Skeleton className="h-10 w-40" />
-              <Skeleton className="h-6 w-px" />
-              <div className="flex w-full justify-center gap-6">
-                <Skeleton className="h-10 w-32" />
-                <Skeleton className="h-10 w-32" />
-              </div>
-              <p className="text-sm text-muted-foreground">Loading visual editor…</p>
-            </div>
+          <div className="flex h-full items-center justify-center">
+            <DiagramLoading
+              label={t('diagram.loadingVisualEditor', { defaultValue: 'Loading visual editor…' })}
+            />
           </div>
         )
       ) : (
@@ -899,7 +967,9 @@ export function FlowPanel() {
               <div className="flex h-full min-h-0 flex-col">
                 {renderError ? (
                   <Alert variant="destructive" className="m-2 mb-0">
-                    <AlertTitle>Diagram parse error</AlertTitle>
+                    <AlertTitle>
+                      {t('diagram.parseError', { defaultValue: 'Diagram parse error' })}
+                    </AlertTitle>
                     <AlertDescription className="whitespace-pre-wrap">
                       {renderError}
                     </AlertDescription>
@@ -973,22 +1043,14 @@ export function FlowPanel() {
                       dangerouslySetInnerHTML={{ __html: svg }}
                     />
                   ) : rendering || !renderError ? (
-                    <div
-                      className="flex w-2/3 max-w-sm flex-col items-center gap-3"
-                      role="status"
-                      aria-label="Rendering diagram…"
-                    >
-                      <Skeleton className="h-10 w-40" />
-                      <Skeleton className="h-6 w-px" />
-                      <div className="flex w-full justify-center gap-6">
-                        <Skeleton className="h-10 w-32" />
-                        <Skeleton className="h-10 w-32" />
-                      </div>
-                      <p className="text-sm text-muted-foreground">Rendering diagram…</p>
-                    </div>
+                    <DiagramLoading
+                      label={t('diagram.rendering', { defaultValue: 'Rendering diagram…' })}
+                    />
                   ) : (
                     <p className="text-sm text-muted-foreground">
-                      Fix the diagram code to see a preview.
+                      {t('diagram.fixCodeForPreview', {
+                        defaultValue: 'Fix the diagram code to see a preview.',
+                      })}
                     </p>
                   )}
                 </div>
@@ -1051,15 +1113,17 @@ export function FlowPanel() {
               disabled={!renameValue.trim()}
               onClick={() => {
                 if (!renameTarget) return;
+                const latest =
+                  diagramsRef.current.find((d) => d.key === renameTarget.key) ?? renameTarget;
                 const updated = {
-                  ...renameTarget,
+                  ...latest,
                   name: renameValue.trim(),
                   updatedAt: new Date().toISOString(),
                 };
-                const next = diagrams.map((d) => (d.key === updated.key ? updated : d));
+                const next = diagramsRef.current.map((d) => (d.key === updated.key ? updated : d));
                 setDiagrams(next);
-                persistLocal(next, currentKey);
-                void syncToServer(updated);
+                persistLocal(next, currentKeyRef.current);
+                syncToServer(updated);
                 setRenameTarget(null);
               }}
             >

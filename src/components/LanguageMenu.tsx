@@ -1,5 +1,5 @@
 import { useTranslation } from 'react-i18next';
-import { Check, Earth } from '@/components/AnimatedIcon';
+import { Check, ChevronDown, Earth } from '@/components/AnimatedIcon';
 import { Tip } from '@/components/Tip';
 import {
   DropdownMenu,
@@ -75,26 +75,6 @@ function LanguageSelect({ side }: { side: 'top' | 'bottom' }) {
   );
 }
 
-/** Language menu in the titlebar (= header). */
-export function TitlebarLanguageMenu() {
-  const location = useLanguageMenuLocation();
-  if (location !== 'header') return null;
-  return (
-    <Tip content="Language">
-      <span>
-        <LanguageSelect side="bottom" />
-      </span>
-    </Tip>
-  );
-}
-
-/** Language menu in the status bar (= statusbar). */
-export function StatusBarLanguageMenu() {
-  const location = useLanguageMenuLocation();
-  if (location !== 'statusbar') return null;
-  return <LanguageSelect side="top" />;
-}
-
 /** Language submenu inside the account dropdown (= account, signed in). */
 function useLanguageElementPlaced(): boolean {
   return useAppStore(
@@ -143,9 +123,10 @@ export function SignedOutLanguageMenu() {
           <SidebarMenuButton tooltip="Language">
             <Earth />
             <span>Language</span>
-            <span className="ml-auto text-xs text-muted-foreground group-data-[collapsible=icon]:hidden">
+            <span className="text-xs text-muted-foreground group-data-[collapsible=icon]:hidden">
               {current?.label}
             </span>
+            <ChevronDown className="ml-auto size-3.5 text-muted-foreground group-data-[collapsible=icon]:hidden" />
           </SidebarMenuButton>
         }
       />
@@ -174,9 +155,10 @@ export function ShellLanguageMenu({ region }: { region: ShellRegionId }) {
             <SidebarMenuButton tooltip="Language">
               <Earth />
               <span>Language</span>
-              <span className="ml-auto text-xs text-muted-foreground group-data-[collapsible=icon]:hidden">
+              <span className="text-xs text-muted-foreground group-data-[collapsible=icon]:hidden">
                 {current?.label}
               </span>
+              <ChevronDown className="ml-auto size-3.5 text-muted-foreground group-data-[collapsible=icon]:hidden" />
             </SidebarMenuButton>
           }
         />

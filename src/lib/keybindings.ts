@@ -1,4 +1,4 @@
-import { useEffect, useSyncExternalStore } from 'react';
+import { useEffect, useRef, useSyncExternalStore } from 'react';
 
 /**
  * Central keybinding registry.
@@ -35,8 +35,21 @@ function emit() {
 }
 
 export function registerCommand(command: KeyCommand): () => void {
+  const existing = commands.get(command.id);
   commands.set(command.id, command);
-  emit();
+  // useKeyCommand re-registers on every render to keep the handler
+  // closure fresh; only emit when the visible registry actually
+  // changes, otherwise version subscribers re-render -> re-register ->
+  // emit loops forever (Maximum update depth in BrowserPanel).
+  if (
+    !existing ||
+    existing.label !== command.label ||
+    existing.category !== command.category ||
+    existing.defaultBinding !== command.defaultBinding ||
+    Boolean(existing.handler) !== Boolean(command.handler)
+  ) {
+    emit();
+  }
   return () => {
     if (commands.get(command.id) === command) {
       commands.delete(command.id);
@@ -45,17 +58,27 @@ export function registerCommand(command: KeyCommand): () => void {
   };
 }
 
-/** Register a command for the component's lifetime; handler stays fresh. */
+/**
+ * Register a command for the component's lifetime; handler stays fresh
+ * via a ref. Registering in a deps-less effect (dispose + re-register
+ * every render) emits on every render, which loops forever in any
+ * component that also subscribes to useKeybindingsVersion.
+ */
 export function useKeyCommand(command: KeyCommand) {
-  useEffect(() => registerCommand(command));
+  const handlerRef = useRef(command.handler);
+  handlerRef.current = command.handler;
+  const { id, label, category, defaultBinding, allowInInput } = command;
   useEffect(
-    () => () => {
-      if (commands.get(command.id)?.label === command.label) {
-        commands.delete(command.id);
-        emit();
-      }
-    },
-    [command.id, command.label],
+    () =>
+      registerCommand({
+        id,
+        label,
+        category,
+        defaultBinding,
+        allowInInput,
+        handler: () => handlerRef.current?.(),
+      }),
+    [id, label, category, defaultBinding, allowInInput],
   );
 }
 
@@ -154,23 +177,52 @@ export function setKeybindingCapture(active: boolean) {
   captureActive = active;
 }
 
+/** Binding strings currently bound to a handler (for iframe key forwarding). */
+export function listActiveBindings(): string[] {
+  const bindings = new Set<string>();
+  for (const command of commands.values()) {
+    if (!command.handler) continue;
+    const binding = bindingFor(command.id);
+    if (binding) bindings.add(binding);
+  }
+  return [...bindings];
+}
+
+/**
+ * Run the command bound to `binding`, if any. Used for keydowns forwarded
+ * from proxied browser iframes, where the parent never sees the event.
+ */
+export function handleBinding(binding: string, typing = false): boolean {
+  if (captureActive) return false;
+  for (const command of commands.values()) {
+    if (!command.handler) continue;
+    if (bindingFor(command.id) !== binding) continue;
+    if (typing && !binding.includes('mod') && !command.allowInInput) {
+      return false;
+    }
+    command.handler();
+    return true;
+  }
+  return false;
+}
+
+/** Run a registered command by id (custom context-menu actions). */
+export function runCommandById(commandId: string): boolean {
+  const command = commands.get(commandId);
+  if (!command?.handler) return false;
+  command.handler();
+  return true;
+}
+
 /** Global keydown handler; install once in the shell. Returns true if handled. */
 export function handleKeybindingEvent(event: KeyboardEvent): boolean {
   if (captureActive) return false;
   const binding = bindingFromEvent(event);
   if (!binding) return false;
-  for (const command of commands.values()) {
-    if (!command.handler) continue;
-    if (bindingFor(command.id) !== binding) continue;
-    if (isTypingTarget(event) && !binding.includes('mod') && !command.allowInInput) {
-      return false;
-    }
-    event.preventDefault();
-    event.stopPropagation();
-    command.handler();
-    return true;
-  }
-  return false;
+  if (!handleBinding(binding, isTypingTarget(event))) return false;
+  event.preventDefault();
+  event.stopPropagation();
+  return true;
 }
 
 function subscribe(listener: () => void): () => void {

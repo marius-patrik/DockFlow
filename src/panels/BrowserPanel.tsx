@@ -5,7 +5,7 @@ import { BrowserSidebar, type BrowserSidebarTab } from '@/components/browser/Bro
 import { BrowserIconButton, BrowserIcons, toolbarIcon } from '@/components/browser/icons';
 import { NewTabPage } from '@/components/browser/NewTabPage';
 import { useBrowserAddress } from '@/components/browser/use-browser-address';
-import { isUnauthorized, SignInRequired } from '@/components/PanelStates';
+import { isUnauthorized, PanelLoading, SignInRequired } from '@/components/PanelStates';
 import {
   AlertDialog,
   AlertDialogAction,
@@ -26,7 +26,6 @@ import {
   DialogTitle,
 } from '@/components/ui/dialog';
 import { Input } from '@/components/ui/input';
-import { Skeleton } from '@/components/ui/skeleton';
 import { Switch } from '@/components/ui/switch';
 import { toast } from '@/components/ui/toast';
 import { useSession } from '@/lib/auth-client';
@@ -36,8 +35,8 @@ import {
   installCredentialsOverride,
   onBrowserPageEvent,
   sendBrowserCommand,
+  syncBrowserKeybindings,
 } from '@/lib/browser-bridge';
-import { browserClient } from '@/lib/browser-client';
 import {
   type BrowserTabState,
   browserPanelId,
@@ -50,19 +49,26 @@ import {
   openBrowserTab,
   recordLocalBrowserTab,
 } from '@/lib/browser-engine';
+import { registerBrowserFrame } from '@/lib/browser-frame-registry';
 import {
   displayUrl,
   faviconUrlFor,
   hostnameOf,
   isPdfUrl,
   normalizeOmniboxInput,
+  unproxiedUrl,
 } from '@/lib/browser-url';
 import {
   type ClipboardContextProvider,
   readClipboardText,
   writeClipboardText,
 } from '@/lib/clipboard';
-import { useKeyCommand } from '@/lib/keybindings';
+import {
+  handleBinding,
+  listActiveBindings,
+  useKeybindingsVersion,
+  useKeyCommand,
+} from '@/lib/keybindings';
 import { useOmnibarContribution } from '@/lib/omnibar';
 import { confirmDestructiveEnabled, useSetting } from '@/lib/settings';
 import { useToolbarContributions } from '@/lib/toolbar';
@@ -73,7 +79,7 @@ import { useTRPCClient } from '@/lib/trpc';
  * 'browser' = new-tab). Pages run proxied through scramjet in an iframe
  * (service worker + server transport; see src/lib/browser-engine.ts).
  * The address bar is a shell omnibar contribution; nav buttons are
- * titlebar toolbar contributions plus a slim in-panel nav row.
+ * global-toolbar contributions. The panel itself is content-only.
  */
 
 interface BrowserPanelProps {
@@ -98,7 +104,7 @@ export function BrowserPanel(props: BrowserPanelProps) {
   const { t } = useTranslation();
   const { data: session, isPending: sessionPending } = useSession();
   const client = useTRPCClient();
-  const api = useMemo(() => browserClient(client), [client]);
+  const api = client.browser;
   const queryClient = useQueryClient();
 
   const panelId = props.api?.id ?? 'browser';
@@ -151,6 +157,8 @@ export function BrowserPanel(props: BrowserPanelProps) {
   const [clearHistoryConfirm, setClearHistoryConfirm] = useState(false);
   const [extensionPresent, setExtensionPresent] = useState(() => detectDockflowExtension().present);
   const iframeRef = useRef<HTMLIFrameElement>(null);
+  const urlRef = useRef(url);
+  urlRef.current = url;
   const lastRecordedRef = useRef('');
   const sessionSaveTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
   const erudaSourceRef = useRef<string | null>(null);
@@ -464,6 +472,24 @@ export function BrowserPanel(props: BrowserPanelProps) {
     }
   }, [api, clearChoices, invalidate, t]);
 
+  // Register the iframe for bridge source binding. Page identity reads
+  // the iframe's actual proxied location (decoded panel-side), falling
+  // back to panel navigation state; page payloads never set identity.
+  // biome-ignore lint/correctness/useExhaustiveDependencies: frameNonce/engineReady remount the iframe
+  useEffect(() => {
+    const iframe = iframeRef.current;
+    if (!iframe) return;
+    return registerBrowserFrame(tabId, iframe, () => {
+      try {
+        const href = iframe.contentDocument?.location.href;
+        if (href) return unproxiedUrl(href)?.url ?? urlRef.current;
+      } catch {
+        /* document gone; fall through */
+      }
+      return urlRef.current;
+    });
+  }, [tabId, frameNonce, engineReady]);
+
   // Bridge events from the proxied document. frameNonce re-registers the
   // listener against the remounted iframe after reload.
   // biome-ignore lint/correctness/useExhaustiveDependencies: frameNonce is intentional (see above)
@@ -474,6 +500,9 @@ export function BrowserPanel(props: BrowserPanelProps) {
         case 'load':
         case 'ready': {
           if (!event.url || event.url === 'about:blank') return;
+          // (Re)sync shell keybindings into the document so shortcuts
+          // like Cmd+J work while the page is focused.
+          void syncBrowserKeybindings(iframeRef.current, listActiveBindings());
           setUrl(event.url);
           if (event.title) setTitle(event.title);
           if (event.event === 'load') {
@@ -600,11 +629,39 @@ export function BrowserPanel(props: BrowserPanelProps) {
                 x: (rect?.left ?? 0) + event.x,
                 y: (rect?.top ?? 0) + event.y,
                 provider,
+                targetInfo: event.linkUrl
+                  ? {
+                      type: 'link',
+                      label: event.linkUrl,
+                      panelId: 'browser',
+                      payload: { href: event.linkUrl },
+                      element: null,
+                    }
+                  : event.imageUrl
+                    ? {
+                        type: 'image',
+                        label: 'Image',
+                        panelId: 'browser',
+                        payload: { src: event.imageUrl },
+                        element: null,
+                      }
+                    : {
+                        type: 'browser-page',
+                        label: event.url,
+                        panelId: 'browser',
+                        payload: { url: event.url },
+                        element: null,
+                      },
               },
             }),
           );
           break;
         }
+        case 'keybinding':
+          // Shell shortcut pressed while the proxied page was focused;
+          // the page already preventDefaulted it (synced bindings only).
+          handleBinding(event.binding, event.typing);
+          break;
         case 'credentials-request':
           window.dispatchEvent(
             new CustomEvent('dockflow:keychain-credentials-request', {
@@ -629,6 +686,14 @@ export function BrowserPanel(props: BrowserPanelProps) {
     zoom,
     frameNonce,
   ]);
+
+  // Keep the proxied document's forwarded-keybinding set current when
+  // commands register/unregister or the user rebinds a shortcut.
+  const keybindingsVersion = useKeybindingsVersion();
+  // biome-ignore lint/correctness/useExhaustiveDependencies: version is the trigger
+  useEffect(() => {
+    void syncBrowserKeybindings(iframeRef.current, listActiveBindings());
+  }, [keybindingsVersion, frameNonce]);
 
   // Address bar = shell omnibar contribution.
   const address = useBrowserAddress({
@@ -866,11 +931,43 @@ export function BrowserPanel(props: BrowserPanelProps) {
             onSelect: reload,
           },
       {
+        id: 'browser.home',
+        label: t('browser.home'),
+        icon: toolbarIcon(BrowserIcons.home),
+        onSelect: () => navigate(homepage),
+      },
+      {
+        id: 'browser.bookmark',
+        label: isBookmarked ? t('browser.removeBookmark') : t('browser.bookmark'),
+        icon: toolbarIcon(isBookmarked ? BrowserIcons.bookmarked : BrowserIcons.bookmarkAdd),
+        checked: isBookmarked,
+        disabled: url === 'about:newtab',
+        onSelect: () => void toggleBookmark(),
+      },
+      {
         id: 'browser.new-tab',
         label: t('browser.newTab'),
         icon: toolbarIcon(BrowserIcons.newTab),
         onSelect: () => openNewTab(false),
       },
+      {
+        id: 'browser.toggle-sidebar',
+        label: sidebarOpen ? t('browser.hideSidebar') : t('browser.showSidebar'),
+        icon: toolbarIcon(sidebarOpen ? BrowserIcons.sidebarClose : BrowserIcons.sidebarOpen),
+        checked: sidebarOpen,
+        onSelect: toggleSidebar,
+      },
+      ...(sourceText !== null
+        ? [
+            {
+              id: 'browser.close-source',
+              label: t('browser.close'),
+              icon: toolbarIcon(BrowserIcons.close),
+              separatorBefore: true,
+              onSelect: () => setSourceText(null),
+            },
+          ]
+        : []),
     ],
     context: [
       {
@@ -903,17 +1000,20 @@ export function BrowserPanel(props: BrowserPanelProps) {
     status: [
       {
         id: 'browser.status',
-        label: isPrivate
-          ? t('browser.privateTab')
-          : url === 'about:newtab'
-            ? t('browser.newTab')
-            : `${hostnameOf(url)}${adBlock ? ` · ${t('browser.adBlockOn')}` : ''}${extensionPresent ? ` · ${t('browser.extension')}` : ''}`,
+        label: `${loading ? `${t('browser.loading', 'Loading')} · ` : ''}${
+          isPrivate
+            ? t('browser.privateTab')
+            : url === 'about:newtab'
+              ? t('browser.newTab')
+              : `${displayUrl(url)}${adBlock ? ` · ${t('browser.adBlockOn')}` : ''}${extensionPresent ? ` · ${t('browser.extension')}` : ''}`
+        }`,
         icon: toolbarIcon(isPrivate ? BrowserIcons.privateTab : BrowserIcons.shield),
       },
     ],
   });
 
-  if (sessionPending) return <Skeleton className="m-4 h-40" />;
+  if (sessionPending)
+    return <PanelLoading label={t('browser.loadingPanel', { defaultValue: 'Loading browser…' })} />;
   if (!session || isUnauthorized(historyQuery.error)) return <SignInRequired />;
 
   const frameSrc =
@@ -954,68 +1054,6 @@ export function BrowserPanel(props: BrowserPanelProps) {
       ) : null}
 
       <section className="flex min-w-0 flex-1 flex-col">
-        {/* Slim nav row; the address bar itself is the shell omnibar. */}
-        <div className="flex shrink-0 items-center gap-0.5 border-b border-border px-1.5 py-1">
-          <BrowserIconButton
-            icon={BrowserIcons.back}
-            label={t('browser.back')}
-            disabled={stackIndex <= 0}
-            onClick={goBack}
-          />
-          <BrowserIconButton
-            icon={BrowserIcons.forward}
-            label={t('browser.forward')}
-            disabled={stackIndex >= stack.length - 1}
-            onClick={goForward}
-          />
-          {loading ? (
-            <BrowserIconButton icon={BrowserIcons.stop} label={t('browser.stop')} onClick={stop} />
-          ) : (
-            <BrowserIconButton
-              icon={BrowserIcons.reload}
-              label={t('browser.reload')}
-              disabled={url === 'about:newtab'}
-              onClick={reload}
-            />
-          )}
-          <BrowserIconButton
-            icon={BrowserIcons.home}
-            label={t('browser.home')}
-            onClick={() => navigate(homepage)}
-          />
-          <div className="flex min-w-0 flex-1 items-center gap-1.5 px-1.5 text-xs text-muted-foreground">
-            {isPrivate ? (
-              <BrowserIcons.privateTab size={14} className="shrink-0" />
-            ) : url.startsWith('https://') ? (
-              <BrowserIcons.lock size={14} className="shrink-0" />
-            ) : (
-              <BrowserIcons.earth size={14} className="shrink-0" />
-            )}
-            <span className="min-w-0 flex-1 truncate" title={url}>
-              {url === 'about:newtab' ? t('browser.newTab') : displayUrl(url)}
-            </span>
-            {loading ? <BrowserIcons.loading size={14} className="shrink-0 animate-spin" /> : null}
-          </div>
-          <BrowserIconButton
-            icon={isBookmarked ? BrowserIcons.bookmarked : BrowserIcons.bookmarkAdd}
-            label={isBookmarked ? t('browser.removeBookmark') : t('browser.bookmark')}
-            disabled={url === 'about:newtab'}
-            active={isBookmarked}
-            onClick={() => void toggleBookmark()}
-          />
-          <BrowserIconButton
-            icon={BrowserIcons.newTab}
-            label={t('browser.newTab')}
-            onClick={() => openNewTab(false)}
-          />
-          <BrowserIconButton
-            icon={sidebarOpen ? BrowserIcons.sidebarClose : BrowserIcons.sidebarOpen}
-            label={sidebarOpen ? t('browser.hideSidebar') : t('browser.showSidebar')}
-            active={sidebarOpen}
-            onClick={toggleSidebar}
-          />
-        </div>
-
         {findOpen ? (
           <div className="flex shrink-0 items-center gap-1.5 border-b border-border px-2 py-1">
             <Input
@@ -1083,18 +1121,6 @@ export function BrowserPanel(props: BrowserPanelProps) {
             </div>
           ) : sourceText !== null ? (
             <div className="flex h-full flex-col">
-              <div className="flex shrink-0 items-center gap-2 border-b border-border px-3 py-1.5 text-xs">
-                <BrowserIcons.viewSource size={14} />
-                <span className="min-w-0 flex-1 truncate">view-source:{url}</span>
-                <Button
-                  size="sm"
-                  variant="ghost"
-                  className="h-6 text-xs"
-                  onClick={() => setSourceText(null)}
-                >
-                  {t('browser.close')}
-                </Button>
-              </div>
               <pre className="min-h-0 flex-1 overflow-auto p-3 font-mono text-xs whitespace-pre-wrap">
                 {sourceText}
               </pre>
@@ -1102,7 +1128,6 @@ export function BrowserPanel(props: BrowserPanelProps) {
           ) : url === 'about:newtab' ? (
             <NewTabPage
               isPrivate={isPrivate}
-              searchEngine={searchEngine}
               bookmarks={bookmarks}
               history={isPrivate ? [] : history}
               savedSession={restoreSession && !isPrivate ? savedSessionTabs : []}
@@ -1114,7 +1139,9 @@ export function BrowserPanel(props: BrowserPanelProps) {
               }}
             />
           ) : !engineReady ? (
-            <Skeleton className="m-4 h-40" />
+            <PanelLoading
+              label={t('browser.startingEngine', { defaultValue: 'Starting browser engine…' })}
+            />
           ) : (
             <iframe
               ref={iframeRef}
@@ -1122,8 +1149,8 @@ export function BrowserPanel(props: BrowserPanelProps) {
               src={frameSrc}
               title={title || url}
               className="h-full w-full border-0 bg-white"
-              sandbox="allow-scripts allow-same-origin allow-forms allow-popups allow-modals allow-downloads allow-pointer-lock allow-presentation"
-              allow="autoplay; camera; microphone; geolocation; clipboard-read; clipboard-write; fullscreen; payment; publickey-credentials-get; publickey-credentials-create"
+              sandbox="allow-scripts allow-same-origin allow-forms allow-popups allow-downloads"
+              allow="autoplay; fullscreen"
               onLoad={() => setLoading(false)}
             />
           )}

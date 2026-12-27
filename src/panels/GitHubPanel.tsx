@@ -19,7 +19,7 @@ export function GitHubPanel() {
   const trpc = useTRPC();
   const { data: session } = useSession();
   const [selectedRepo, setSelectedRepo] = useState<string | null>(null);
-  const [tab, setTab] = useState<GitHubTab>('issues');
+  const [tab, setTab] = useState<GitHubTab>('overview');
 
   const status = useQuery({
     ...trpc.integrations.status.queryOptions(),
@@ -57,8 +57,8 @@ export function GitHubPanel() {
     enabled: Boolean(session) && linked && Boolean(owner && repo),
   });
 
-  // Omnibar: repository + loaded issue/PR search (no server search
-  // endpoint); selecting a repo opens it here, an issue/PR opens its URL.
+  // Omnibar: repository + loaded issue/PR search; everything routes
+  // in-app via the dockflow:github-route event, never externally.
   // Withdrawn entirely while GitHub is not linked (global fallback).
   useOmnibarContribution(
     'github',
@@ -73,7 +73,7 @@ export function GitHubPanel() {
           suggestions: (query) => {
             const needle = query.trim().toLowerCase();
             const matches = (text: string) => !needle || text.toLowerCase().includes(needle);
-            const repoSuggestions = (repos.data ?? [])
+            const repoSuggestions = (repos.data?.items ?? [])
               .filter((item) => matches(item.fullName))
               .slice(0, 8)
               .map((item) => ({
@@ -84,7 +84,7 @@ export function GitHubPanel() {
                 group: 'Repositories',
                 onSelect: () => setSelectedRepo(item.fullName),
               }));
-            const issueSuggestions = (issues.data ?? [])
+            const issueSuggestions = (issues.data?.items ?? [])
               .filter((issue) => matches(issue.title) || matches(`#${issue.number}`))
               .slice(0, 5)
               .map((issue) => ({
@@ -93,9 +93,14 @@ export function GitHubPanel() {
                 description: `#${issue.number} · ${issue.author} · ${selectedRepo ?? ''}`,
                 icon: Github,
                 group: 'Issues',
-                onSelect: () => window.open(issue.url, '_blank', 'noreferrer'),
+                onSelect: () =>
+                  window.dispatchEvent(
+                    new CustomEvent('dockflow:github-route', {
+                      detail: { kind: 'issue', repo: selectedRepo, number: issue.number },
+                    }),
+                  ),
               }));
-            const prSuggestions = (pullRequests.data ?? [])
+            const prSuggestions = (pullRequests.data?.items ?? [])
               .filter((pr) => matches(pr.title) || matches(`#${pr.number}`))
               .slice(0, 5)
               .map((pr) => ({
@@ -104,13 +109,18 @@ export function GitHubPanel() {
                 description: `#${pr.number} · ${pr.author} · ${selectedRepo ?? ''}`,
                 icon: GitPullRequestAnimated,
                 group: 'Pull requests',
-                onSelect: () => window.open(pr.url, '_blank', 'noreferrer'),
+                onSelect: () =>
+                  window.dispatchEvent(
+                    new CustomEvent('dockflow:github-route', {
+                      detail: { kind: 'pull', repo: selectedRepo, number: pr.number },
+                    }),
+                  ),
               }));
             return [...repoSuggestions, ...issueSuggestions, ...prSuggestions];
           },
           onSubmit: (value) => {
             const needle = value.trim().toLowerCase();
-            const repo = (repos.data ?? []).find((item) =>
+            const repo = (repos.data?.items ?? []).find((item) =>
               item.fullName.toLowerCase().includes(needle),
             );
             if (repo) setSelectedRepo(repo.fullName);
@@ -126,18 +136,23 @@ export function GitHubPanel() {
           id: 'github.view',
           label: 'Repository view',
           submenu: [
-            {
-              id: 'github.view.issues',
-              label: 'Issues',
-              checked: tab === 'issues',
-              onSelect: () => setTab('issues'),
-            },
-            {
-              id: 'github.view.pulls',
-              label: 'Pull requests',
-              checked: tab === 'pulls',
-              onSelect: () => setTab('pulls'),
-            },
+            ...(
+              [
+                ['overview', 'Overview'],
+                ['files', 'Files'],
+                ['branches', 'Branches'],
+                ['commits', 'Commits'],
+                ['issues', 'Issues'],
+                ['pulls', 'Pull requests'],
+                ['actions', 'Actions'],
+                ['releases', 'Releases'],
+              ] as Array<[GitHubTab, string]>
+            ).map(([value, label]) => ({
+              id: `github.view.${value}`,
+              label,
+              checked: tab === value,
+              onSelect: () => setTab(value),
+            })),
           ],
         },
       ],
@@ -148,8 +163,8 @@ export function GitHubPanel() {
             id: 'github.repositories',
             label: selectedRepo ? `Repository: ${selectedRepo}` : 'Repositories',
             submenu:
-              repos.data && repos.data.length > 0
-                ? repos.data.map((item) => ({
+              repos.data && repos.data.items.length > 0
+                ? repos.data.items.map((item) => ({
                     id: `github.repo.${item.fullName}`,
                     label: item.private ? `${item.fullName} (private)` : item.fullName,
                     icon: item.private ? Lock : undefined,

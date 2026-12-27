@@ -1,9 +1,13 @@
+import '@xterm/xterm/css/xterm.css';
 import { FitAddon } from '@xterm/addon-fit';
+import { WebglAddon } from '@xterm/addon-webgl';
 import { Terminal } from '@xterm/xterm';
 import { Eraser } from 'lucide-react';
-import { useEffect, useRef } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Terminal as TerminalAnimated } from '@/components/AnimatedIcon';
+import { PanelLoading, SignInRequired } from '@/components/PanelStates';
+import { Button } from '@/components/ui/button';
 import { useSession } from '@/lib/auth-client';
 import { readClipboardText, registerClipboardProvider, writeClipboardText } from '@/lib/clipboard';
 import { useOmnibarContribution } from '@/lib/omnibar';
@@ -42,19 +46,46 @@ export function TerminalPanel() {
   const { t } = useTranslation();
   const containerRef = useRef<HTMLDivElement>(null);
   const terminalRef = useRef<Terminal | null>(null);
+  const webglAddonRef = useRef<WebglAddon | null>(null);
   const socketRef = useRef<WebSocket | null>(null);
   const { data: session, isPending } = useSession();
+  const [connection, setConnection] = useState<'connecting' | 'connected' | 'disconnected'>(
+    'connecting',
+  );
+  const [reconnectNonce, setReconnectNonce] = useState(0);
+  // Depend on the user id, not the session object: Better Auth replaces
+  // the object on refetch (window focus), which would tear down the
+  // terminal + PTY and reconnect on every focus.
+  const userId = session?.user.id;
   const fontSize = useSetting<number>('terminal.fontSize');
   const cursorStyle = useSetting<string>('terminal.cursorStyle');
   const cursorBlink = useSetting<boolean>('terminal.cursorBlink');
   const scrollback = useSetting<number>('terminal.scrollback');
+  const renderer = useSetting<string>('terminal.renderer');
   const shell = useSetting<string>('terminal.shell');
   const resolvedTheme = useAppStore((state) => state.resolvedTheme);
   const themeVars = useSetting<unknown>('appearance.themeVars');
 
+  // WebGL renderer with DOM fallback: unsupported GPU or a lost context
+  // disposes the addon and xterm falls back to its DOM renderer.
+  const loadWebglRenderer = (terminal: Terminal) => {
+    if (webglAddonRef.current) return;
+    try {
+      const addon = new WebglAddon();
+      addon.onContextLoss(() => {
+        addon.dispose();
+        if (webglAddonRef.current === addon) webglAddonRef.current = null;
+      });
+      terminal.loadAddon(addon);
+      webglAddonRef.current = addon;
+    } catch {
+      webglAddonRef.current = null;
+    }
+  };
+
   // biome-ignore lint/correctness/useExhaustiveDependencies: reconnect only on session/shell; other settings apply live below
   useEffect(() => {
-    if (!session) return;
+    if (!userId) return;
     const container = containerRef.current;
     if (!container) return;
 
@@ -63,13 +94,19 @@ export function TerminalPanel() {
       cursorStyle: cursorStyle === 'bar' || cursorStyle === 'underline' ? cursorStyle : 'block',
       fontFamily: computedThemeVar('--font-mono') || 'ui-monospace, monospace',
       fontSize: typeof fontSize === 'number' ? fontSize : 13,
-      scrollback: typeof scrollback === 'number' ? scrollback : 5000,
+      // Cap scrollback: renderer memory cost grows with it.
+      scrollback: Math.min(
+        50000,
+        Math.max(100, typeof scrollback === 'number' ? scrollback : 5000),
+      ),
+      smoothScrollDuration: 0,
       theme: terminalTheme(),
     });
     const fitAddon = new FitAddon();
     terminal.loadAddon(fitAddon);
     terminalRef.current = terminal;
     terminal.open(container);
+    if (renderer !== 'dom') loadWebglRenderer(terminal);
     fitAddon.fit();
 
     const protocol = window.location.protocol === 'https:' ? 'wss:' : 'ws:';
@@ -78,25 +115,44 @@ export function TerminalPanel() {
     socket.binaryType = 'arraybuffer';
     socketRef.current = socket;
 
+    let sentCols = 0;
+    let sentRows = 0;
+    const sendResize = (cols: number, rows: number) => {
+      // Dedupe: identical resizes still SIGWINCH the shell into a redraw.
+      if (cols === sentCols && rows === sentRows) return;
+      if (socket.readyState !== WebSocket.OPEN) return;
+      sentCols = cols;
+      sentRows = rows;
+      socket.send(JSON.stringify({ type: 'resize', cols, rows }));
+    };
+    setConnection('connecting');
     socket.onopen = () => {
-      socket.send(JSON.stringify({ type: 'resize', cols: terminal.cols, rows: terminal.rows }));
+      setConnection('connected');
+      sendResize(terminal.cols, terminal.rows);
+      terminal.focus();
     };
     socket.onmessage = (event) => {
+      // Write immediately: server already coalesces bursts, and xterm's
+      // write buffer time-slices parsing. No client-side batching delay.
       if (typeof event.data === 'string') terminal.write(event.data);
       else terminal.write(new Uint8Array(event.data as ArrayBuffer));
     };
-    socket.onclose = () => terminal.writeln('\r\n[terminal disconnected]');
+    socket.onclose = () => {
+      setConnection('disconnected');
+      terminal.writeln('\r\n[terminal disconnected]');
+    };
+    socket.onerror = () => setConnection('disconnected');
 
+    const encoder = new TextEncoder();
     const dataDisposable = terminal.onData((data) => {
-      if (socket.readyState === WebSocket.OPEN) {
-        socket.send(JSON.stringify({ type: 'input', data }));
-      }
+      if (socket.readyState !== WebSocket.OPEN) return;
+      // Focus trap: while a modal (palette/dialog) is open, keystrokes
+      // must never reach the PTY even if the terminal kept focus.
+      if (document.querySelector('[data-slot="dialog-content"]')) return;
+      // Binary frame = raw input; server writes it straight to the PTY.
+      socket.send(encoder.encode(data));
     });
-    const resizeDisposable = terminal.onResize(({ cols, rows }) => {
-      if (socket.readyState === WebSocket.OPEN) {
-        socket.send(JSON.stringify({ type: 'resize', cols, rows }));
-      }
-    });
+    const resizeDisposable = terminal.onResize(({ cols, rows }) => sendResize(cols, rows));
 
     const disposeClipboard = registerClipboardProvider(container, {
       canCut: () => false,
@@ -119,22 +175,56 @@ export function TerminalPanel() {
       },
     });
 
-    const observer = new ResizeObserver(() => fitAddon.fit());
+    // Fit at most once per frame and only on real size change:
+    // ResizeObserver storms during drags otherwise refit + SIGWINCH
+    // the shell continuously.
+    let lastWidth = 0;
+    let lastHeight = 0;
+    let fitFrame = 0;
+    const observer = new ResizeObserver((entries) => {
+      const rect = entries[0]?.contentRect;
+      if (!rect || (rect.width === lastWidth && rect.height === lastHeight)) return;
+      lastWidth = rect.width;
+      lastHeight = rect.height;
+      if (fitFrame) return;
+      fitFrame = requestAnimationFrame(() => {
+        fitFrame = 0;
+        fitAddon.fit();
+      });
+    });
     observer.observe(container);
 
     return () => {
       disposeClipboard();
+      if (fitFrame) cancelAnimationFrame(fitFrame);
       observer.disconnect();
       dataDisposable.dispose();
       resizeDisposable.dispose();
+      socket.onclose = null;
+      socket.onerror = null;
       socket.close();
       if (socketRef.current === socket) socketRef.current = null;
+      webglAddonRef.current?.dispose();
+      webglAddonRef.current = null;
       terminal.dispose();
       terminalRef.current = null;
     };
     // Settings are read at (re)connect; live option updates happen below,
     // changing shell reconnects the session.
-  }, [session, shell]);
+  }, [userId, shell, reconnectNonce]);
+
+  // Renderer setting applies live without reconnecting the PTY.
+  // biome-ignore lint/correctness/useExhaustiveDependencies: only re-apply when the setting changes, not on context-loss fallback
+  useEffect(() => {
+    const terminal = terminalRef.current;
+    if (!terminal) return;
+    if (renderer === 'dom') {
+      webglAddonRef.current?.dispose();
+      webglAddonRef.current = null;
+    } else {
+      loadWebglRenderer(terminal);
+    }
+  }, [renderer]);
 
   // biome-ignore lint/correctness/useExhaustiveDependencies: themeVars re-applies theme from CSS vars
   useEffect(() => {
@@ -145,10 +235,33 @@ export function TerminalPanel() {
       terminal.options.cursorStyle = cursorStyle;
     }
     terminal.options.cursorBlink = cursorBlink !== false;
-    if (typeof scrollback === 'number') terminal.options.scrollback = scrollback;
+    if (typeof scrollback === 'number') {
+      terminal.options.scrollback = Math.min(50000, Math.max(100, scrollback));
+    }
     terminal.options.theme = terminalTheme();
     terminal.options.fontFamily = computedThemeVar('--font-mono') || terminal.options.fontFamily;
   }, [fontSize, cursorStyle, cursorBlink, scrollback, resolvedTheme, themeVars]);
+
+  // Custom context-menu shell actions: openPanel('terminal') then this
+  // event; queue briefly if the PTY socket is still connecting.
+  useEffect(() => {
+    const onRun = (event: Event) => {
+      const command = (event as CustomEvent<{ command?: string }>).detail?.command;
+      if (!command) return;
+      let attempts = 0;
+      const send = () => {
+        const socket = socketRef.current;
+        if (socket?.readyState === WebSocket.OPEN) {
+          socket.send(new TextEncoder().encode(`${command}\r`));
+        } else if (attempts++ < 20) {
+          setTimeout(send, 250);
+        }
+      };
+      send();
+    };
+    window.addEventListener('dockflow:terminal-run', onRun);
+    return () => window.removeEventListener('dockflow:terminal-run', onRun);
+  }, []);
 
   // Omnibar command input: submit writes the line + CR to the PTY as one
   // input frame (echoes in the terminal on submit, not while typing).
@@ -164,7 +277,7 @@ export function TerminalPanel() {
     onSubmit: (value) => {
       const socket = socketRef.current;
       if (socket?.readyState === WebSocket.OPEN) {
-        socket.send(JSON.stringify({ type: 'input', data: `${value}\r` }));
+        socket.send(new TextEncoder().encode(`${value}\r`));
       }
     },
   });
@@ -204,13 +317,48 @@ export function TerminalPanel() {
     ],
   });
 
-  if (!isPending && !session) {
-    return (
-      <div className="flex h-full items-center justify-center bg-background p-4 text-sm text-muted-foreground">
-        Sign in (top right) to use the terminal.
-      </div>
-    );
+  if (isPending) return <PanelLoading label="Loading terminal…" />;
+  if (!session) {
+    return <SignInRequired description="Sign in to open a shell session in the workspace." />;
   }
 
-  return <div ref={containerRef} className="h-full w-full bg-(--terminal-background) p-2" />;
+  return (
+    <div className="relative h-full w-full bg-(--terminal-background)">
+      <div ref={containerRef} className="h-full w-full p-2" />
+      <TerminalConnectionBadge
+        connection={connection}
+        onReconnect={() => setReconnectNonce((n) => n + 1)}
+      />
+    </div>
+  );
+}
+
+function TerminalConnectionBadge({
+  connection,
+  onReconnect,
+}: {
+  connection: 'connecting' | 'connected' | 'disconnected';
+  onReconnect: () => void;
+}) {
+  if (connection === 'connected') return null;
+  return (
+    <div
+      role="status"
+      className="absolute right-3 bottom-3 flex items-center gap-2 rounded-md border bg-background/90 px-2.5 py-1.5 text-xs shadow-sm backdrop-blur"
+    >
+      <span
+        className={
+          connection === 'connecting'
+            ? 'size-2 animate-pulse rounded-full bg-amber-500'
+            : 'size-2 rounded-full bg-destructive'
+        }
+      />
+      {connection === 'connecting' ? 'Connecting to shell…' : 'Terminal disconnected'}
+      {connection === 'disconnected' ? (
+        <Button size="sm" variant="outline" className="h-6 px-2 text-xs" onClick={onReconnect}>
+          Reconnect
+        </Button>
+      ) : null}
+    </div>
+  );
 }

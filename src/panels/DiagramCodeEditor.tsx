@@ -1,7 +1,7 @@
 import Editor from '@monaco-editor/react';
 import { Skeleton } from '@/components/ui/skeleton';
 import { registerMermaidLanguage } from '@/lib/mermaid-lang';
-import { registerMonacoClipboard, useMonacoTheme } from '@/lib/monaco';
+import { registerMonacoClipboard, useMonacoOptions, useMonacoTheme } from '@/lib/monaco';
 
 /**
  * Monaco half of the Diagram panel, in its own module so FlowPanel can
@@ -17,6 +17,7 @@ export function DiagramCodeEditor({
   onChange: (value: string) => void;
 }) {
   const monacoTheme = useMonacoTheme();
+  const monacoOptions = useMonacoOptions({ wordWrap: 'on' });
   return (
     <Editor
       language="mermaid"
@@ -35,12 +36,7 @@ export function DiagramCodeEditor({
           <Skeleton className="h-4 w-3/5" />
         </div>
       }
-      options={{
-        minimap: { enabled: false },
-        fontSize: 13,
-        wordWrap: 'on',
-        scrollBeyondLastLine: false,
-      }}
+      options={monacoOptions}
     />
   );
 }

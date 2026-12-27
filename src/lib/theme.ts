@@ -7,7 +7,7 @@
  * Mermaid all follow the same variables.
  */
 
-import { normalizeCssColor } from '@/lib/color';
+import { normalizeCssColor } from '@/lib/color/normalize-css-color';
 
 export type ThemeVarType = 'color' | 'length' | 'number' | 'font' | 'shadow' | 'text';
 
@@ -221,12 +221,48 @@ export const THEME_VARIABLES: ThemeVariable[] = [
   length('Shell', 'titlebar-element-height', 'Titlebar element height', '24px', 16, 48, 1),
   length('Shell', 'statusbar-element-height', 'Status bar element height', '24px', 14, 48, 1),
   // Activity bar (pinned placement)
-  color('Activity bar', 'activitybar-background', 'Activity bar background', 'var(--shell-background)', 'var(--shell-background)'),
-  color('Activity bar', 'activitybar-foreground', 'Activity bar foreground', 'var(--shell-foreground)', 'var(--shell-foreground)'),
-  color('Activity bar', 'activitybar-inactive-foreground', 'Activity bar inactive fg', 'var(--shell-foreground)', 'var(--shell-foreground)'),
-  color('Activity bar', 'activitybar-active-border', 'Activity bar active border', 'transparent', 'transparent'),
-  color('Activity bar', 'activitybar-badge-background', 'Activity badge background', 'var(--primary)', 'var(--primary)'),
-  color('Activity bar', 'activitybar-badge-foreground', 'Activity badge foreground', 'var(--primary-foreground)', 'var(--primary-foreground)'),
+  color(
+    'Activity bar',
+    'activitybar-background',
+    'Activity bar background',
+    'var(--shell-background)',
+    'var(--shell-background)',
+  ),
+  color(
+    'Activity bar',
+    'activitybar-foreground',
+    'Activity bar foreground',
+    'var(--shell-foreground)',
+    'var(--shell-foreground)',
+  ),
+  color(
+    'Activity bar',
+    'activitybar-inactive-foreground',
+    'Activity bar inactive fg',
+    'var(--shell-foreground)',
+    'var(--shell-foreground)',
+  ),
+  color(
+    'Activity bar',
+    'activitybar-active-border',
+    'Activity bar active border',
+    'transparent',
+    'transparent',
+  ),
+  color(
+    'Activity bar',
+    'activitybar-badge-background',
+    'Activity badge background',
+    'var(--primary)',
+    'var(--primary)',
+  ),
+  color(
+    'Activity bar',
+    'activitybar-badge-foreground',
+    'Activity badge foreground',
+    'var(--primary-foreground)',
+    'var(--primary-foreground)',
+  ),
   color('Activity bar', 'activitybar-border', 'Activity bar border', 'transparent', 'transparent'),
   length('Activity bar', 'activitybar-border-width', 'Activity bar border width', '0px', 0, 4, 1),
   length('Activity bar', 'activitybar-width', 'Activity bar width', '44px', 32, 96, 1),
@@ -616,16 +652,122 @@ export const THEME_VARIABLES: ThemeVariable[] = [
   ),
 
   // --- Editor (Monaco) -------------------------------------------------------
-  color('Editor', 'editor-background', 'Editor background', '#1e1e1e', '#ffffff'),
-  color('Editor', 'editor-foreground', 'Editor foreground', '#d4d4d4', '#000000'),
-  color('Editor', 'editor-line-highlight', 'Current line', '#ffffff0a', '#0000000a'),
-  color('Editor', 'editor-selection', 'Editor selection', '#264f78', '#add6ff'),
-  color('Editor', 'editor-cursor', 'Editor cursor', '#aeafad', '#000000'),
-  color('Editor', 'editor-line-number', 'Line numbers', '#858585', '#237893'),
-  color('Editor', 'editor-line-number-active', 'Active line number', '#c6c6c6', '#0b216f'),
-  color('Editor', 'editor-indent-guide', 'Indent guides', '#404040', '#d3d3d3'),
-  color('Editor', 'editor-widget-background', 'Editor widgets', '#252526', '#f3f3f3'),
-  color('Editor', 'editor-widget-border', 'Editor widget border', '#454545', '#c8c8c8'),
+  // Defaults are var() chains into the shell palette, so Monaco follows
+  // the theme stack / profile / accent automatically; overriding one of
+  // these pins just that surface. Syntax colours default to the terminal
+  // ANSI palette (same reasoning); profiles set them explicitly.
+  color(
+    'Editor',
+    'editor-background',
+    'Editor background',
+    'var(--background)',
+    'var(--background)',
+  ),
+  color(
+    'Editor',
+    'editor-foreground',
+    'Editor foreground',
+    'var(--foreground)',
+    'var(--foreground)',
+  ),
+  color('Editor', 'editor-line-highlight', 'Current line', 'var(--accent)', 'var(--accent)'),
+  color('Editor', 'editor-selection', 'Editor selection', 'var(--selection)', 'var(--selection)'),
+  color(
+    'Editor',
+    'editor-cursor',
+    'Editor cursor',
+    'var(--highlight-color)',
+    'var(--highlight-color)',
+  ),
+  color(
+    'Editor',
+    'editor-line-number',
+    'Line numbers',
+    'var(--muted-foreground)',
+    'var(--muted-foreground)',
+  ),
+  color(
+    'Editor',
+    'editor-line-number-active',
+    'Active line number',
+    'var(--foreground)',
+    'var(--foreground)',
+  ),
+  color('Editor', 'editor-indent-guide', 'Indent guides', 'var(--border)', 'var(--border)'),
+  color('Editor', 'editor-widget-background', 'Editor widgets', 'var(--popover)', 'var(--popover)'),
+  color(
+    'Editor',
+    'editor-widget-foreground',
+    'Editor widget foreground',
+    'var(--popover-foreground)',
+    'var(--popover-foreground)',
+  ),
+  color('Editor', 'editor-widget-border', 'Editor widget border', 'var(--border)', 'var(--border)'),
+  color(
+    'Editor',
+    'editor-keyword',
+    'Syntax keyword',
+    'var(--terminal-magenta)',
+    'var(--terminal-magenta)',
+  ),
+  color(
+    'Editor',
+    'editor-keyword-control',
+    'Syntax control keyword',
+    'var(--editor-keyword)',
+    'var(--editor-keyword)',
+  ),
+  color(
+    'Editor',
+    'editor-string',
+    'Syntax string',
+    'var(--terminal-green)',
+    'var(--terminal-green)',
+  ),
+  color(
+    'Editor',
+    'editor-number',
+    'Syntax number',
+    'var(--terminal-yellow)',
+    'var(--terminal-yellow)',
+  ),
+  color(
+    'Editor',
+    'editor-comment',
+    'Syntax comment',
+    'var(--muted-foreground)',
+    'var(--muted-foreground)',
+  ),
+  color('Editor', 'editor-type', 'Syntax type', 'var(--terminal-cyan)', 'var(--terminal-cyan)'),
+  color(
+    'Editor',
+    'editor-function',
+    'Syntax function',
+    'var(--terminal-blue)',
+    'var(--terminal-blue)',
+  ),
+  color(
+    'Editor',
+    'editor-variable',
+    'Syntax variable',
+    'var(--editor-foreground)',
+    'var(--editor-foreground)',
+  ),
+  color(
+    'Editor',
+    'editor-operator',
+    'Syntax operator',
+    'var(--muted-foreground)',
+    'var(--muted-foreground)',
+  ),
+  color('Editor', 'editor-tag', 'Syntax tag', 'var(--terminal-red)', 'var(--terminal-red)'),
+  color(
+    'Editor',
+    'editor-attribute',
+    'Syntax attribute',
+    'var(--terminal-yellow)',
+    'var(--terminal-yellow)',
+  ),
 
   // --- Terminal (xterm) ------------------------------------------------------
   color('Terminal', 'terminal-background', 'Terminal background', '#0a0a0a', '#ffffff'),

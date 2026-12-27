@@ -1,4 +1,5 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
+import { cn } from 'cn';
 import { Minus, Trash2 } from 'lucide-react';
 import { useState } from 'react';
 import {
@@ -31,10 +32,12 @@ import { toast } from '@/components/ui/toast';
 import type { DensityVariant } from '@/components/WorkspaceSearch';
 import { useSession } from '@/lib/auth-client';
 import { writeClipboardText } from '@/lib/clipboard';
+import { ctxAttrs, useContextActions } from '@/lib/context-target';
 import { FileTypeIcon } from '@/lib/file-icons';
 import { confirmDestructiveEnabled } from '@/lib/settings';
+import type { ToolbarAction } from '@/lib/toolbar';
+import { useToolbarFocus } from '@/lib/toolbar-focus';
 import { useTRPC } from '@/lib/trpc';
-import { cn } from '@/lib/utils';
 import { useAppStore } from '@/store/app-store';
 
 export interface GitDiffSelection {
@@ -44,6 +47,13 @@ export interface GitDiffSelection {
 }
 
 type ChangeKind = 'staged' | 'unstaged' | 'untracked';
+
+/** Untracked files are added (git add), not staged — label it so. */
+const STAGE_VERB: Record<ChangeKind, string> = {
+  staged: 'Unstage',
+  unstaged: 'Stage',
+  untracked: 'Add',
+};
 
 /**
  * Pending diff request for the Git panel: the sidebar Source Control view
@@ -141,6 +151,71 @@ export function SourceControl({
     }),
   );
 
+  const changeActions = (path: string, kind: ChangeKind): ToolbarAction[] => [
+    {
+      id: 'git.open-diff',
+      label: 'Open diff',
+      onSelect: () =>
+        onSelect({ path, staged: kind === 'staged', untracked: kind === 'untracked' }),
+    },
+    { id: 'git.open-file', label: 'Open file', onSelect: () => openFile(path) },
+    kind === 'staged'
+      ? {
+          id: 'git.unstage',
+          label: 'Unstage',
+          icon: Minus,
+          separatorBefore: true,
+          onSelect: () => unstage.mutate({ paths: [path] }),
+        }
+      : {
+          id: 'git.stage',
+          label: STAGE_VERB[kind],
+          icon: Plus,
+          separatorBefore: true,
+          onSelect: () => stage.mutate({ paths: [path] }),
+        },
+    {
+      id: 'git.copy-path',
+      label: 'Copy path',
+      icon: Copy,
+      onSelect: () => void writeClipboardText(path, { source: 'File path' }),
+    },
+    {
+      id: 'git.discard',
+      label: kind === 'untracked' ? 'Delete untracked file' : 'Discard changes',
+      icon: Trash2,
+      destructive: true,
+      separatorBefore: true,
+      onSelect: () => {
+        if (confirmDestructiveEnabled()) setDiscardTarget({ path, kind });
+        else discard.mutate({ paths: [path], mode: kind === 'unstaged' ? 'worktree' : kind });
+      },
+    },
+  ];
+
+  useContextActions(['git-change'], (target) => {
+    const path = target.payload.path;
+    const kind = target.payload.kind as ChangeKind | undefined;
+    if (!path || !kind) return null;
+    return changeActions(path, kind);
+  });
+
+  // Selected change = global-toolbar target while the Git tab is active.
+  useToolbarFocus(
+    selected
+      ? {
+          panelId: 'git',
+          key: `git-change:${selected.path}:${selected.staged ? 'staged' : selected.untracked ? 'untracked' : 'unstaged'}`,
+          type: 'git-change',
+          label: selected.path.split('/').pop() ?? selected.path,
+          actions: changeActions(
+            selected.path,
+            selected.staged ? 'staged' : selected.untracked ? 'untracked' : 'unstaged',
+          ),
+        }
+      : null,
+  );
+
   if (!session || isUnauthorized(status.error)) {
     return compact ? (
       <p className="px-2 py-1 text-xs text-muted-foreground">Sign in for source control.</p>
@@ -150,7 +225,11 @@ export function SourceControl({
   }
   if (status.isPending) {
     return (
-      <div className="grid min-w-0 grid-cols-[minmax(0,1fr)] gap-2 p-2">
+      <div
+        role="status"
+        aria-label="Loading source control"
+        className="grid min-w-0 grid-cols-[minmax(0,1fr)] gap-2 p-2"
+      >
         <Skeleton className="h-5 w-2/3" />
         <Skeleton className="h-4 w-1/2" />
         <Skeleton className="h-4 w-3/4" />
@@ -308,7 +387,15 @@ export function SourceControl({
       </div>
 
       <ScrollArea className="min-h-0 min-w-0 flex-1">
-        <div className="min-w-0 p-1">
+        {/* pb-8: generous bottom padding inside the scroll content so
+            the last row/commit is fully visible at max scroll instead
+            of clipped mid-row at the panel's bottom edge. */}
+        <div className="min-w-0 p-1 pb-8">
+          {changedCount === 0 ? (
+            <p className="mx-1 mt-1 rounded-md bg-accent/50 px-2 py-1.5 text-xs text-muted-foreground">
+              Working tree clean — nothing to stage or commit.
+            </p>
+          ) : null}
           {section(
             'Staged',
             staged.length,
@@ -378,6 +465,10 @@ export function SourceControl({
                   <Skeleton className="h-16 w-full" />
                 ) : log.isError ? (
                   <p className="px-1.5 text-xs text-destructive">{log.error.message}</p>
+                ) : log.data.commits.length === 0 ? (
+                  <p className="px-1.5 text-xs text-muted-foreground">
+                    No commits yet. Stage files and make the first commit above.
+                  </p>
                 ) : (
                   log.data.commits.map((item) => (
                     <div key={item.hash} className="min-w-0 rounded-md px-2 py-1.5 hover:bg-accent">

@@ -1,17 +1,11 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
+import { cn } from 'cn';
 import { ClipboardPaste, Copy, FilePlus2, Scissors, Trash2 } from 'lucide-react';
 import { useEffect, useState } from 'react';
 import { ChevronRight, FolderPlus, Search, SquarePen } from '@/components/AnimatedIcon';
 import { isUnauthorized, PanelEmpty, PanelError, SignInRequired } from '@/components/PanelStates';
 import { Button } from '@/components/ui/button';
 import { Collapsible, CollapsibleContent, CollapsibleTrigger } from '@/components/ui/collapsible';
-import {
-  ContextMenu,
-  ContextMenuContent,
-  ContextMenuItem,
-  ContextMenuSeparator,
-  ContextMenuTrigger,
-} from '@/components/ui/context-menu';
 import {
   Dialog,
   DialogContent,
@@ -34,10 +28,12 @@ import {
   useFileClipboard,
   writeClipboardText,
 } from '@/lib/clipboard';
+import { ctxAttrs, useContextActions } from '@/lib/context-target';
 import { FileTypeIcon, FolderTypeIcon } from '@/lib/file-icons';
 import { confirmDestructiveEnabled } from '@/lib/settings';
+import type { ToolbarAction } from '@/lib/toolbar';
+import { useToolbarFocus } from '@/lib/toolbar-focus';
 import { useTRPC } from '@/lib/trpc';
-import { cn } from '@/lib/utils';
 import { useActiveFilePath, useAppStore } from '@/store/app-store';
 
 let fileTreeActions: { newFile: () => void; newFolder: () => void; refresh: () => void } | null =
@@ -95,6 +91,7 @@ export function FileTree({
   const [dialogValue, setDialogValue] = useState('');
   const [searchInput, setSearchInput] = useState('');
   const [searchQuery, setSearchQuery] = useState('');
+  const [focusedEntry, setFocusedEntry] = useState<FileEntry | null>(null);
   const fileClipboard = useFileClipboard();
 
   useEffect(() => {
@@ -204,8 +201,6 @@ export function FileTree({
     enabled: Boolean(session),
   });
 
-  if (!session || isUnauthorized(root.error)) return compact ? null : <SignInRequired />;
-
   if (!compact) {
     fileTreeActions = {
       newFile: () => openDialog({ kind: 'create-file', parentPath: '' }),
@@ -243,83 +238,124 @@ export function FileTree({
     }
   };
 
-  const nodeMenu = (entry: FileEntry) => (
-    <ContextMenuContent>
-      {entry.type === 'file' ? (
-        <ContextMenuItem onClick={() => openFile(entry.path)}>Open</ContextMenuItem>
-      ) : null}
-      <ContextMenuItem
-        onClick={() =>
-          openDialog({
-            kind: 'create-file',
-            parentPath: entry.type === 'directory' ? entry.path : parentOf(entry.path),
-          })
+  // Target-aware context actions: right-clicking a file/folder shows
+  // that entry's actions (registered here, resolved by payload path).
+  const entryActions = (entry: FileEntry): ToolbarAction[] => {
+    const parentPath = entry.type === 'directory' ? entry.path : parentOf(entry.path);
+    return [
+      ...(entry.type === 'file'
+        ? [{ id: 'file.open', label: 'Open', onSelect: () => openFile(entry.path) }]
+        : []),
+      {
+        id: 'file.new-file',
+        label: 'New file',
+        icon: FilePlus2,
+        onSelect: () => openDialog({ kind: 'create-file', parentPath }),
+      },
+      {
+        id: 'file.new-folder',
+        label: 'New folder',
+        icon: FolderPlus,
+        onSelect: () => openDialog({ kind: 'create-folder', parentPath }),
+      },
+      {
+        id: 'file.copy',
+        label: 'Copy',
+        icon: Copy,
+        separatorBefore: true,
+        onSelect: () => setFileClipboard({ paths: [entry.path], mode: 'copy' }),
+      },
+      {
+        id: 'file.cut',
+        label: 'Cut',
+        icon: Scissors,
+        onSelect: () => setFileClipboard({ paths: [entry.path], mode: 'cut' }),
+      },
+      {
+        id: 'file.paste',
+        label: 'Paste',
+        icon: ClipboardPaste,
+        disabled: !fileClipboard,
+        onSelect: () => void pasteFilesInto(parentPath),
+      },
+      {
+        id: 'file.copy-path',
+        label: 'Copy path',
+        onSelect: () => void writeClipboardText(entry.path, { source: 'File path' }),
+      },
+      {
+        id: 'file.rename',
+        label: 'Rename',
+        icon: SquarePen,
+        separatorBefore: true,
+        onSelect: () => openDialog({ kind: 'rename', entry }),
+      },
+      {
+        id: 'file.delete',
+        label: 'Delete',
+        icon: Trash2,
+        destructive: true,
+        onSelect: () => openDialog({ kind: 'delete', entry }),
+      },
+    ];
+  };
+
+  useContextActions(['file', 'folder'], (target) => {
+    const path = target.payload.path;
+    if (!path) return null;
+    return entryActions({
+      name: target.payload.name ?? path.split('/').pop() ?? path,
+      path,
+      type: target.type === 'folder' ? 'directory' : 'file',
+      size: 0,
+      modifiedAt: '',
+    });
+  });
+
+  // Focused entry = global-toolbar target while the Files tab is active
+  // (the compact sidebar tree shares the same focus registration).
+  useToolbarFocus(
+    focusedEntry
+      ? {
+          panelId: 'files',
+          key: `file:${focusedEntry.path}`,
+          type: focusedEntry.type === 'directory' ? 'folder' : 'file',
+          label: focusedEntry.name,
+          actions: entryActions(focusedEntry),
         }
-      >
-        <FilePlus2 /> New file
-      </ContextMenuItem>
-      <ContextMenuItem
-        onClick={() =>
-          openDialog({
-            kind: 'create-folder',
-            parentPath: entry.type === 'directory' ? entry.path : parentOf(entry.path),
-          })
-        }
-      >
-        <FolderPlus /> New folder
-      </ContextMenuItem>
-      <ContextMenuSeparator />
-      <ContextMenuItem onClick={() => setFileClipboard({ paths: [entry.path], mode: 'copy' })}>
-        <Copy /> Copy
-      </ContextMenuItem>
-      <ContextMenuItem onClick={() => setFileClipboard({ paths: [entry.path], mode: 'cut' })}>
-        <Scissors /> Cut
-      </ContextMenuItem>
-      <ContextMenuItem
-        disabled={!fileClipboard}
-        onClick={() =>
-          void pasteFilesInto(entry.type === 'directory' ? entry.path : parentOf(entry.path))
-        }
-      >
-        <ClipboardPaste /> Paste
-      </ContextMenuItem>
-      <ContextMenuItem onClick={() => void writeClipboardText(entry.path, { source: 'File path' })}>
-        Copy path
-      </ContextMenuItem>
-      <ContextMenuSeparator />
-      <ContextMenuItem onClick={() => openDialog({ kind: 'rename', entry })}>
-        <SquarePen /> Rename
-      </ContextMenuItem>
-      <ContextMenuItem variant="destructive" onClick={() => openDialog({ kind: 'delete', entry })}>
-        <Trash2 /> Delete
-      </ContextMenuItem>
-    </ContextMenuContent>
+      : null,
   );
+
+  if (!session || isUnauthorized(root.error)) {
+    return compact ? (
+      <p className="px-2 py-1 text-xs text-muted-foreground">Sign in to browse files.</p>
+    ) : (
+      <SignInRequired />
+    );
+  }
 
   const renderEntry = (entry: FileEntry, depth: number): React.ReactNode => {
     if (entry.type === 'file') {
       return (
-        <ContextMenu key={entry.path}>
-          <ContextMenuTrigger
-            render={
-              <button
-                type="button"
-                data-highlight-active={selectedFile === entry.path || undefined}
-                onClick={() => openFile(entry.path)}
-                className={cn(
-                  'flex w-full min-w-0 items-center gap-1.5 rounded-md px-2 text-left hover:bg-accent',
-                  compact ? 'py-0.5 text-[13px]' : 'py-1.5 text-sm',
-                  selectedFile === entry.path && 'bg-accent text-accent-foreground',
-                )}
-                style={{ paddingLeft: `${depth * 14 + 22}px` }}
-              >
-                <FileTypeIcon name={entry.name} />
-                <span className="min-w-0 truncate">{entry.name}</span>
-              </button>
-            }
-          />
-          {nodeMenu(entry)}
-        </ContextMenu>
+        <button
+          key={entry.path}
+          type="button"
+          {...ctxAttrs('file', { path: entry.path, name: entry.name, label: entry.name })}
+          data-highlight-active={selectedFile === entry.path || undefined}
+          onClick={() => {
+            setFocusedEntry(entry);
+            openFile(entry.path);
+          }}
+          className={cn(
+            'flex w-full min-w-0 items-center gap-1.5 rounded-md px-2 text-left hover:bg-accent',
+            compact ? 'py-0.5 text-[13px]' : 'py-1.5 text-sm',
+            selectedFile === entry.path && 'bg-accent text-accent-foreground',
+          )}
+          style={{ paddingLeft: `${depth * 14 + 22}px` }}
+        >
+          <FileTypeIcon name={entry.name} />
+          <span className="min-w-0 truncate">{entry.name}</span>
+        </button>
       );
     }
     return (
@@ -329,7 +365,7 @@ export function FileTree({
         depth={depth}
         compact={compact}
         renderEntry={renderEntry}
-        menu={nodeMenu(entry)}
+        onFocusEntry={setFocusedEntry}
       />
     );
   };
@@ -370,19 +406,39 @@ export function FileTree({
           {searchQuery.length >= 2 ? (
             <WorkspaceSearchResults query={searchQuery} density={density} />
           ) : root.isPending ? (
-            <div className="grid gap-2 p-2">
+            <div role="status" aria-label="Loading files" className="grid gap-2 p-2">
               <Skeleton className="h-4 w-2/3" />
               <Skeleton className="h-4 w-1/2" />
               <Skeleton className="h-4 w-3/4" />
             </div>
           ) : root.isError ? (
-            <PanelError title="Could not list files" error={root.error} />
+            <PanelError
+              title="Could not list files"
+              error={root.error}
+              onRetry={() => void root.refetch()}
+            />
           ) : root.data.entries.length === 0 ? (
             <PanelEmpty
               icon={<FolderPlus />}
               title="Empty project"
-              description="Create a file to get started."
-            />
+              description="Create a file or folder to get started."
+            >
+              <div className="flex flex-wrap justify-center gap-2">
+                <Button
+                  size="sm"
+                  onClick={() => openDialog({ kind: 'create-file', parentPath: '' })}
+                >
+                  <FilePlus2 /> New file
+                </Button>
+                <Button
+                  size="sm"
+                  variant="outline"
+                  onClick={() => openDialog({ kind: 'create-folder', parentPath: '' })}
+                >
+                  <FolderPlus /> New folder
+                </Button>
+              </div>
+            </PanelEmpty>
           ) : (
             root.data.entries.map((entry) => renderEntry(entry, 0))
           )}
@@ -455,13 +511,13 @@ function DirectoryNode({
   depth,
   compact,
   renderEntry,
-  menu,
+  onFocusEntry,
 }: {
   entry: FileEntry;
   depth: number;
   compact: boolean;
   renderEntry: (entry: FileEntry, depth: number) => React.ReactNode;
-  menu: React.ReactNode;
+  onFocusEntry: (entry: FileEntry) => void;
 }) {
   const trpc = useTRPC();
   const [open, setOpen] = useState(false);
@@ -472,31 +528,26 @@ function DirectoryNode({
 
   return (
     <Collapsible open={open} onOpenChange={setOpen} className="min-w-0">
-      <ContextMenu>
-        <ContextMenuTrigger
-          render={
-            <CollapsibleTrigger
-              render={
-                <button
-                  type="button"
-                  className={cn(
-                    'flex w-full min-w-0 items-center gap-1.5 rounded-md px-2 text-left hover:bg-accent',
-                    compact ? 'py-0.5 text-[13px]' : 'py-1.5 text-sm',
-                  )}
-                  style={{ paddingLeft: `${depth * 14 + 8}px` }}
-                >
-                  <ChevronRight
-                    className={cn('size-3.5 shrink-0 transition-transform', open && 'rotate-90')}
-                  />
-                  <FolderTypeIcon open={open} />
-                  <span className="min-w-0 truncate">{entry.name}</span>
-                </button>
-              }
+      <CollapsibleTrigger
+        render={
+          <button
+            type="button"
+            {...ctxAttrs('folder', { path: entry.path, name: entry.name, label: entry.name })}
+            onClick={() => onFocusEntry(entry)}
+            className={cn(
+              'flex w-full min-w-0 items-center gap-1.5 rounded-md px-2 text-left hover:bg-accent',
+              compact ? 'py-0.5 text-[13px]' : 'py-1.5 text-sm',
+            )}
+            style={{ paddingLeft: `${depth * 14 + 8}px` }}
+          >
+            <ChevronRight
+              className={cn('size-3.5 shrink-0 transition-transform', open && 'rotate-90')}
             />
-          }
-        />
-        {menu}
-      </ContextMenu>
+            <FolderTypeIcon open={open} />
+            <span className="min-w-0 truncate">{entry.name}</span>
+          </button>
+        }
+      />
       <CollapsibleContent className="min-w-0">
         {children.isPending ? (
           <Skeleton className="mx-2 my-1 h-4 w-1/2" />

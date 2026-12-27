@@ -26,7 +26,13 @@ import {
   Search,
   SquarePen,
 } from '@/components/AnimatedIcon';
-import { isUnauthorized, PanelEmpty, PanelError, SignInRequired } from '@/components/PanelStates';
+import {
+  isUnauthorized,
+  PanelEmpty,
+  PanelError,
+  PanelLoading,
+  SignInRequired,
+} from '@/components/PanelStates';
 import { Tip } from '@/components/Tip';
 import {
   AlertDialog,
@@ -41,13 +47,6 @@ import {
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Checkbox } from '@/components/ui/checkbox';
-import {
-  ContextMenu,
-  ContextMenuContent,
-  ContextMenuItem,
-  ContextMenuSeparator,
-  ContextMenuTrigger,
-} from '@/components/ui/context-menu';
 import {
   Dialog,
   DialogContent,
@@ -80,10 +79,12 @@ import { Textarea } from '@/components/ui/textarea';
 import { toast } from '@/components/ui/toast';
 import { useSession } from '@/lib/auth-client';
 import { readClipboardText, registerClipboardProvider, writeClipboardText } from '@/lib/clipboard';
-import { registerMonacoClipboard, useMonacoTheme } from '@/lib/monaco';
+import { ctxAttrs, useContextActions } from '@/lib/context-target';
+import { registerMonacoClipboard, useMonacoOptions, useMonacoTheme } from '@/lib/monaco';
 import { useOmnibarContribution } from '@/lib/omnibar';
-import { confirmDestructiveEnabled } from '@/lib/settings';
+import { confirmDestructiveEnabled, useSetting } from '@/lib/settings';
 import { useToolbarContributions } from '@/lib/toolbar';
+import { useToolbarFocus } from '@/lib/toolbar-focus';
 import { useTRPC } from '@/lib/trpc';
 import { useAppStore } from '@/store/app-store';
 
@@ -277,8 +278,14 @@ export function DatabasePanel() {
     ...trpc.db.schemas.queryOptions({ connectionId }),
     enabled: Boolean(session),
   });
+  const showInternalTables = useSetting<boolean>('database.showInternalTables');
   const tables = useQuery({
     ...trpc.db.tables.queryOptions({ connectionId, schema }),
+    // Refetch when the reveal setting flips (server enforces it).
+    queryKey: [
+      ...trpc.db.tables.queryOptions({ connectionId, schema }).queryKey,
+      showInternalTables === true,
+    ],
     enabled: Boolean(session) && (schemas.data?.schemas.includes(schema) ?? false),
   });
 
@@ -394,6 +401,55 @@ export function DatabasePanel() {
         setTableSearch('');
       }
     },
+  });
+
+  useContextActions(['db-table'], (target) => {
+    const name = target.payload.name;
+    if (!name) return null;
+    return [
+      { id: 'db.table.open', label: 'Open', icon: Table2, onSelect: () => setTable(name) },
+      {
+        id: 'db.table.rename',
+        label: 'Rename…',
+        icon: SquarePen,
+        onSelect: () => {
+          setRenameTarget(name);
+          setRenameValue(name);
+        },
+      },
+      {
+        id: 'db.table.copy-name',
+        label: 'Copy table name',
+        onSelect: () => void writeClipboardText(name, { source: 'Table name' }),
+      },
+      {
+        id: 'db.table.truncate',
+        label: 'Truncate…',
+        icon: Eraser,
+        onSelect: () =>
+          setConfirm({
+            title: `Truncate ${name}?`,
+            description: 'All rows will be deleted. This cannot be undone.',
+            actionLabel: 'Truncate',
+            run: () => truncateTable.mutate({ connectionId, schema, table: name }),
+          }),
+      },
+      {
+        id: 'db.table.drop',
+        label: 'Drop…',
+        icon: Trash2,
+        destructive: true,
+        separatorBefore: true,
+        onSelect: () =>
+          setConfirm({
+            title: `Drop ${name}?`,
+            description:
+              'The table and all its data will be permanently deleted. This cannot be undone.',
+            actionLabel: 'Drop table',
+            run: () => dropTable.mutate({ connectionId, schema, table: name }),
+          }),
+      },
+    ];
   });
 
   useToolbarContributions('data', {
@@ -601,9 +657,17 @@ export function DatabasePanel() {
     ],
   });
 
-  if (isPending) return <Skeleton className="m-4 h-40" />;
+  if (isPending) return <PanelLoading label="Loading database…" />;
   if (!session || isUnauthorized(schemas.error)) return <SignInRequired />;
-  if (schemas.error) return <PanelError title="Database unavailable" error={schemas.error} />;
+  if (schemas.error) {
+    return (
+      <PanelError
+        title="Database unavailable"
+        error={schemas.error}
+        onRetry={() => void schemas.refetch()}
+      />
+    );
+  }
 
   return (
     <div className="flex h-full bg-(--main-background)">
@@ -716,89 +780,88 @@ export function DatabasePanel() {
             </div>
             <div className="min-h-0 flex-1 overflow-y-auto px-1 pb-2">
               {tables.isPending ? (
-                <Skeleton className="m-1 h-24" />
+                <div role="status" aria-label="Loading tables" className="grid gap-2 p-2">
+                  <Skeleton className="h-4 w-3/4" />
+                  <Skeleton className="h-4 w-1/2" />
+                  <Skeleton className="h-4 w-2/3" />
+                </div>
+              ) : tables.isError ? (
+                <div className="p-1">
+                  <PanelError
+                    title="Could not load tables"
+                    error={tables.error}
+                    onRetry={() => void tables.refetch()}
+                  />
+                </div>
               ) : (
                 tableEntries
                   .filter((entry) =>
                     entry.name.toLowerCase().includes(tableSearch.trim().toLowerCase()),
                   )
                   .map((entry) => (
-                    <ContextMenu key={entry.name}>
-                      <ContextMenuTrigger
-                        render={
-                          <button
-                            type="button"
-                            onClick={() => setTable(entry.name)}
-                            className={`flex h-7 w-full items-center gap-2 rounded-md px-2 text-left text-sm hover:bg-(--shell-accent) hover:text-(--shell-accent-foreground) ${
-                              table === entry.name
-                                ? 'bg-(--shell-accent) font-medium text-(--shell-accent-foreground)'
-                                : ''
-                            }`}
-                          >
-                            {entry.type === 'view' ? (
-                              <Eye className="size-4 shrink-0" />
-                            ) : (
-                              <Table2 className="size-4 shrink-0" />
-                            )}
-                            <span className="min-w-0 flex-1 truncate">{entry.name}</span>
-                            {entry.rowEstimate >= 0 ? (
-                              <span className="shrink-0 text-xs text-(--shell-foreground)/50">
-                                ~{entry.rowEstimate.toLocaleString()}
-                              </span>
-                            ) : null}
-                          </button>
-                        }
-                      />
-                      <ContextMenuContent>
-                        <ContextMenuItem onClick={() => setTable(entry.name)}>
-                          <Table2 /> Open
-                        </ContextMenuItem>
-                        <ContextMenuItem
-                          onClick={() => {
-                            setRenameTarget(entry.name);
-                            setRenameValue(entry.name);
-                          }}
-                        >
-                          <SquarePen /> Rename…
-                        </ContextMenuItem>
-                        <ContextMenuItem
-                          onClick={() =>
-                            setConfirm({
-                              title: `Truncate ${entry.name}?`,
-                              description: 'All rows will be deleted. This cannot be undone.',
-                              actionLabel: 'Truncate',
-                              run: () =>
-                                truncateTable.mutate({ connectionId, schema, table: entry.name }),
-                            })
-                          }
-                        >
-                          <Eraser /> Truncate…
-                        </ContextMenuItem>
-                        <ContextMenuSeparator />
-                        <ContextMenuItem
-                          variant="destructive"
-                          onClick={() =>
-                            setConfirm({
-                              title: `Drop ${entry.name}?`,
-                              description:
-                                'The table and all its data will be permanently deleted. This cannot be undone.',
-                              actionLabel: 'Drop table',
-                              run: () =>
-                                dropTable.mutate({ connectionId, schema, table: entry.name }),
-                            })
-                          }
-                        >
-                          <Trash2 /> Drop…
-                        </ContextMenuItem>
-                      </ContextMenuContent>
-                    </ContextMenu>
+                    <button
+                      key={entry.name}
+                      type="button"
+                      {...ctxAttrs('db-table', { name: entry.name, label: entry.name })}
+                      onClick={() => setTable(entry.name)}
+                      className={`flex h-7 w-full items-center gap-2 rounded-md px-2 text-left text-sm hover:bg-(--shell-accent) hover:text-(--shell-accent-foreground) ${
+                        table === entry.name
+                          ? 'bg-(--shell-accent) font-medium text-(--shell-accent-foreground)'
+                          : ''
+                      }`}
+                    >
+                      {entry.type === 'view' ? (
+                        <Eye className="size-4 shrink-0" />
+                      ) : (
+                        <Table2 className="size-4 shrink-0" />
+                      )}
+                      <span className="min-w-0 flex-1 truncate">{entry.name}</span>
+                      {entry.rowEstimate >= 0 ? (
+                        <span className="shrink-0 text-xs text-(--shell-foreground)/50">
+                          ~{entry.rowEstimate.toLocaleString()}
+                        </span>
+                      ) : null}
+                    </button>
                   ))
               )}
               {!tables.isPending &&
+              !tables.isError &&
               tableEntries.filter((entry) =>
                 entry.name.toLowerCase().includes(tableSearch.trim().toLowerCase()),
               ).length === 0 ? (
-                <p className="px-2 py-1 text-xs text-(--shell-foreground)/50">No tables</p>
+                <div className="grid gap-1.5 px-2 py-1">
+                  <p className="text-xs text-(--shell-foreground)/50">
+                    {tableSearch.trim()
+                      ? `No tables match “${tableSearch.trim()}”.`
+                      : 'No tables in this schema yet.'}
+                  </p>
+                  {tableSearch.trim() ? (
+                    <Button
+                      size="sm"
+                      variant="ghost"
+                      className="h-6 justify-self-start px-1.5 text-xs"
+                      onClick={() => setTableSearch('')}
+                    >
+                      Clear search
+                    </Button>
+                  ) : (
+                    <Button
+                      size="sm"
+                      variant="ghost"
+                      className="h-6 justify-self-start px-1.5 text-xs"
+                      onClick={() => setCreateOpen(true)}
+                    >
+                      <Plus className="size-3.5" /> New table
+                    </Button>
+                  )}
+                </div>
+              ) : null}
+              {(tables.data?.hiddenInternal ?? 0) > 0 ? (
+                <p className="px-2 py-1 text-xs text-(--shell-foreground)/50">
+                  {tables.data?.hiddenInternal} app-internal table
+                  {tables.data?.hiddenInternal === 1 ? '' : 's'} hidden — enable in Settings →
+                  Database.
+                </p>
               ) : null}
             </div>
           </aside>
@@ -984,6 +1047,7 @@ function RowsTab({
   const [filter, setFilter] = useState('');
   const [appliedFilter, setAppliedFilter] = useState('');
   const [editing, setEditing] = useState<{ row: Row; column: string; draft: string } | null>(null);
+  const [focusedCell, setFocusedCell] = useState<{ row: Row; column: string } | null>(null);
   const [rowForm, setRowForm] = useState<{ mode: 'insert' } | { mode: 'edit'; row: Row } | null>(
     null,
   );
@@ -1104,6 +1168,7 @@ function RowsTab({
                   className={`block max-w-72 truncate text-left font-mono text-xs ${
                     value === null ? 'text-muted-foreground italic' : ''
                   }`}
+                  onClick={() => setFocusedCell({ row: row.original, column: column.name })}
                   onDoubleClick={() => {
                     if (hasPk) {
                       setEditing({ row: row.original, column: column.name, draft: draftOf(value) });
@@ -1214,6 +1279,129 @@ function RowsTab({
     });
   }, [rows, columnsMeta, hasPk, table]);
 
+  useContextActions(['db-cell', 'db-row'], (target) => {
+    const row = rows[Number(target.payload.row ?? -1)];
+    if (!row) return null;
+    const column = target.payload.column ?? '';
+    return [
+      {
+        id: 'db.cell.copy',
+        label: 'Copy cell value',
+        onSelect: () =>
+          void writeClipboardText(target.payload.value ?? '', {
+            source: `Database ${table}.${column}`,
+          }),
+      },
+      {
+        id: 'db.row.copy-tsv',
+        label: 'Copy row (TSV)',
+        onSelect: () =>
+          void writeClipboardText(columnsMeta.map((col) => formatValue(row[col.name])).join('\t'), {
+            source: `Database ${table} row`,
+          }),
+      },
+      {
+        id: 'db.row.copy-json',
+        label: 'Copy row (JSON)',
+        onSelect: () =>
+          void writeClipboardText(JSON.stringify(row, null, 2), {
+            source: `Database ${table} row`,
+          }),
+      },
+      ...(hasPk && column
+        ? [
+            {
+              id: 'db.cell.edit',
+              label: 'Edit cell',
+              separatorBefore: true,
+              onSelect: () => setEditing({ row, column, draft: draftOf(row[column]) }),
+            },
+          ]
+        : []),
+    ];
+  });
+
+  // Focused cell = global-toolbar target.
+  useToolbarFocus(
+    focusedCell
+      ? {
+          panelId: 'data',
+          key: `db-cell:${table}.${focusedCell.column}:${pkColumns
+            .map((name) => formatValue(focusedCell.row[name]))
+            .join(',')}`,
+          type: 'db-cell',
+          label: `${table}.${focusedCell.column}`,
+          actions: [
+            {
+              id: 'db.cell.copy',
+              label: 'Copy cell value',
+              onSelect: () =>
+                void writeClipboardText(formatValue(focusedCell.row[focusedCell.column]), {
+                  source: `Database ${table}.${focusedCell.column}`,
+                }),
+            },
+            {
+              id: 'db.row.copy-tsv',
+              label: 'Copy row (TSV)',
+              onSelect: () =>
+                void writeClipboardText(
+                  columnsMeta.map((col) => formatValue(focusedCell.row[col.name])).join('\t'),
+                  { source: `Database ${table} row` },
+                ),
+            },
+            {
+              id: 'db.row.copy-json',
+              label: 'Copy row (JSON)',
+              onSelect: () =>
+                void writeClipboardText(JSON.stringify(focusedCell.row, null, 2), {
+                  source: `Database ${table} row`,
+                }),
+            },
+            ...(hasPk
+              ? [
+                  {
+                    id: 'db.cell.edit',
+                    label: 'Edit cell',
+                    separatorBefore: true,
+                    onSelect: () =>
+                      setEditing({
+                        row: focusedCell.row,
+                        column: focusedCell.column,
+                        draft: draftOf(focusedCell.row[focusedCell.column]),
+                      }),
+                  },
+                  {
+                    id: 'db.row.edit',
+                    label: 'Edit row',
+                    onSelect: () => setRowForm({ mode: 'edit', row: focusedCell.row }),
+                  },
+                  {
+                    id: 'db.row.delete',
+                    label: 'Delete row',
+                    destructive: true,
+                    onSelect: () =>
+                      setConfirm({
+                        title: 'Delete row?',
+                        description: `Delete the row with ${pkColumns
+                          .map((name) => `${name} = ${formatValue(focusedCell.row[name])}`)
+                          .join(', ')}?`,
+                        actionLabel: 'Delete',
+                        run: () =>
+                          deleteRow.mutate({
+                            connectionId,
+                            schema,
+                            table,
+                            pk: pkOf(focusedCell.row),
+                          }),
+                      }),
+                  },
+                ]
+              : []),
+          ],
+        }
+      : null,
+  );
+
   useToolbarContributions('data', {
     menus: {
       panel: {
@@ -1239,8 +1427,24 @@ function RowsTab({
     ],
   });
 
-  if (meta.error) return <PanelError title="Could not load table" error={meta.error} />;
-  if (rowsQuery.error) return <PanelError title="Could not load rows" error={rowsQuery.error} />;
+  if (meta.error) {
+    return (
+      <PanelError
+        title="Could not load table"
+        error={meta.error}
+        onRetry={() => void meta.refetch()}
+      />
+    );
+  }
+  if (rowsQuery.error) {
+    return (
+      <PanelError
+        title="Could not load rows"
+        error={rowsQuery.error}
+        onRetry={() => void rowsQuery.refetch()}
+      />
+    );
+  }
 
   return (
     <div className="flex h-full flex-col">
@@ -1270,7 +1474,7 @@ function RowsTab({
 
       <div ref={gridRef} className="min-h-0 flex-1 overflow-auto">
         {meta.isPending || rowsQuery.isPending ? (
-          <Skeleton className="m-4 h-40" />
+          <PanelLoading label="Loading rows…" />
         ) : (
           <Table>
             <TableHeader>
@@ -1298,8 +1502,27 @@ function RowsTab({
               ))}
               {rows.length === 0 ? (
                 <TableRow>
-                  <TableCell colSpan={columns.length} className="text-center text-muted-foreground">
-                    No rows.
+                  <TableCell
+                    colSpan={columns.length}
+                    className="py-8 text-center text-muted-foreground"
+                  >
+                    {appliedFilter
+                      ? `No rows match “${appliedFilter}”.`
+                      : 'This table is empty. Insert a row from the toolbar.'}
+                    {appliedFilter ? (
+                      <Button
+                        size="sm"
+                        variant="ghost"
+                        className="ml-2 h-6 px-1.5 text-xs"
+                        onClick={() => {
+                          setFilter('');
+                          setAppliedFilter('');
+                          setPage(0);
+                        }}
+                      >
+                        Clear filter
+                      </Button>
+                    ) : null}
                   </TableCell>
                 </TableRow>
               ) : null}
@@ -1614,8 +1837,16 @@ function StructureTab({
     ],
   });
 
-  if (meta.error) return <PanelError title="Could not load structure" error={meta.error} />;
-  if (meta.isPending) return <Skeleton className="m-4 h-40" />;
+  if (meta.error) {
+    return (
+      <PanelError
+        title="Could not load structure"
+        error={meta.error}
+        onRetry={() => void meta.refetch()}
+      />
+    );
+  }
+  if (meta.isPending) return <PanelLoading label="Loading structure…" />;
 
   return (
     <div className="h-full overflow-auto p-3">
@@ -1984,6 +2215,7 @@ interface QueryResult {
 
 function SqlTab({ connectionId, engine }: { connectionId: number | null; engine: Engine }) {
   const monacoTheme = useMonacoTheme();
+  const monacoOptions = useMonacoOptions();
   const trpc = useTRPC();
   const invalidate = useInvalidateDb();
   const [sql, setSql] = useState(
@@ -2093,12 +2325,7 @@ function SqlTab({ connectionId, engine }: { connectionId: number | null; engine:
             const dispose = registerMonacoClipboard(editor);
             editor.onDidDispose(dispose);
           }}
-          options={{
-            minimap: { enabled: false },
-            fontSize: 13,
-            scrollBeyondLastLine: false,
-            automaticLayout: true,
-          }}
+          options={monacoOptions}
         />
       </div>
       <div className="min-h-0 flex-1 overflow-auto">

@@ -38,7 +38,8 @@ import {
 } from '@/components/ui/select';
 import { useSidebar } from '@/components/ui/sidebar';
 import { Slider } from '@/components/ui/slider';
-import { updateSettingsValues } from '@/lib/settings';
+import { PINNED_PLACEMENTS } from '@/lib/pinned-placement';
+import { updateSettingsValues, useSetting } from '@/lib/settings';
 import {
   createShellInstance,
   findShellInstance,
@@ -64,6 +65,8 @@ const REGION_PREFIX = 'region:';
 /** Elements hidden when the sidebar is icon-collapsed (pinned + account stay). */
 const COLLAPSED_VISIBLE = new Set([
   'pinned-list',
+  // Lower section collapses to its view icon (SidebarSection), not vanish.
+  'file-tree',
   'account-menu',
   'sidebar-toggle',
   'omnibar',
@@ -373,6 +376,9 @@ function PaletteItem({ elementId }: { elementId: string }) {
 function Inspector() {
   const config = useAppStore((state) => state.shellLayout);
   const selectedId = useAppStore((state) => state.selectedShellInstance);
+  const pinnedPlacement = useSetting<string>('general.pinnedPlacement');
+  const pinnedActivityBarSide = useSetting<string>('general.activityBarSide');
+  const pinnedDockPosition = useSetting<string>('general.pinnedDockPosition');
   const found = selectedId ? findShellInstance(config, selectedId) : null;
   if (!found) {
     return (
@@ -460,6 +466,68 @@ function Inspector() {
           <Trash2 className="size-3.5" />
         </Button>
       </div>
+
+      {instance.elementId === 'pinned-list' ? (
+        <div className="grid gap-1.5">
+          <div className="grid grid-cols-[72px_1fr] items-center gap-2">
+            <Label className="text-xs">Placement</Label>
+            <Select
+              value={pinnedPlacement ?? 'sidebar'}
+              onValueChange={(value) => updateSettingsValues({ 'general.pinnedPlacement': value })}
+            >
+              <SelectTrigger className="h-7 text-xs">
+                <SelectValue />
+              </SelectTrigger>
+              <SelectContent>
+                {PINNED_PLACEMENTS.map((option) => (
+                  <SelectItem key={option.value} value={option.value}>
+                    {option.label}
+                  </SelectItem>
+                ))}
+              </SelectContent>
+            </Select>
+          </div>
+          {pinnedPlacement === 'activity-bar' ? (
+            <div className="grid grid-cols-[72px_1fr] items-center gap-2">
+              <Label className="text-xs">Bar side</Label>
+              <Select
+                value={pinnedActivityBarSide ?? 'left'}
+                onValueChange={(value) =>
+                  updateSettingsValues({ 'general.activityBarSide': value })
+                }
+              >
+                <SelectTrigger className="h-7 text-xs">
+                  <SelectValue />
+                </SelectTrigger>
+                <SelectContent>
+                  <SelectItem value="left">Left</SelectItem>
+                  <SelectItem value="right">Right</SelectItem>
+                </SelectContent>
+              </Select>
+            </div>
+          ) : null}
+          {pinnedPlacement === 'dock-floating' ? (
+            <div className="grid grid-cols-[72px_1fr] items-center gap-2">
+              <Label className="text-xs">Dock edge</Label>
+              <Select
+                value={pinnedDockPosition ?? 'bottom'}
+                onValueChange={(value) =>
+                  updateSettingsValues({ 'general.pinnedDockPosition': value })
+                }
+              >
+                <SelectTrigger className="h-7 text-xs">
+                  <SelectValue />
+                </SelectTrigger>
+                <SelectContent>
+                  <SelectItem value="bottom">Bottom</SelectItem>
+                  <SelectItem value="left">Left</SelectItem>
+                  <SelectItem value="right">Right</SelectItem>
+                </SelectContent>
+              </Select>
+            </div>
+          ) : null}
+        </div>
+      ) : null}
 
       {instance.elementId === 'label' ? (
         <div className="grid gap-1">

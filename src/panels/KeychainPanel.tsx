@@ -1,3 +1,4 @@
+import { cn } from 'cn';
 import { Dices, Folder, RotateCcw, Star, Trash2 } from 'lucide-react';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
@@ -27,13 +28,8 @@ import {
   ItemView,
 } from '@/components/keychain/item-editor';
 import { LockScreen } from '@/components/keychain/lock-screen';
-import {
-  PasskeyConfirmDialog,
-  type PasskeyConfirmRequest,
-} from '@/components/keychain/passkey-confirm';
 import { PasswordGeneratorDialog } from '@/components/keychain/password-generator';
-import { SaveLoginPrompt } from '@/components/keychain/save-login-prompt';
-import { isUnauthorized, SignInRequired } from '@/components/PanelStates';
+import { isUnauthorized, PanelError, PanelLoading, SignInRequired } from '@/components/PanelStates';
 import { Tip } from '@/components/Tip';
 import {
   AlertDialog,
@@ -47,13 +43,6 @@ import {
 } from '@/components/ui/alert-dialog';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
-import {
-  ContextMenu,
-  ContextMenuContent,
-  ContextMenuItem,
-  ContextMenuSeparator,
-  ContextMenuTrigger,
-} from '@/components/ui/context-menu';
 import {
   Dialog,
   DialogContent,
@@ -78,17 +67,11 @@ import {
 } from '@/components/ui/empty';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
-import { Skeleton } from '@/components/ui/skeleton';
 import { toast } from '@/components/ui/toast';
 import { useSession } from '@/lib/auth-client';
-import { clearClipboardHistory } from '@/lib/clipboard';
+import { clearClipboardHistory, writeClipboardText } from '@/lib/clipboard';
+import { ctxAttrs, useContextActions } from '@/lib/context-target';
 import { useKeyCommand } from '@/lib/keybindings';
-import {
-  buildFillPayload,
-  detectSaveCandidate,
-  matchLoginsForHost,
-  type SaveLoginCandidate,
-} from '@/lib/keychain-autofill';
 import {
   createVault,
   decryptItemPayload,
@@ -102,14 +85,6 @@ import {
   unlockVaultWithRecoveryKey,
 } from '@/lib/keychain-crypto';
 import {
-  createPasskeyCredential,
-  getPasskeyAssertion,
-  isKeychainBridgeMessage,
-  KEYCHAIN_HOST_SOURCE,
-  type PasskeyCreateRequest,
-  type PasskeyGetRequest,
-} from '@/lib/keychain-passkey';
-import {
   type DecryptedItem,
   emptyPayload,
   KEYCHAIN_ITEM_TYPES,
@@ -122,7 +97,6 @@ import {
 import {
   type ImportedItem,
   type KeychainCategory,
-  type KeychainClient,
   useKeychainSearch,
   useVaultStore,
 } from '@/lib/keychain-vault';
@@ -130,7 +104,6 @@ import { useOmnibarContribution } from '@/lib/omnibar';
 import { confirmDestructiveEnabled, getSettingsValues, useSetting } from '@/lib/settings';
 import { useToolbarContributions } from '@/lib/toolbar';
 import { useTRPCClient } from '@/lib/trpc';
-import { cn } from '@/lib/utils';
 import { useAppStore } from '@/store/app-store';
 
 /**
@@ -156,9 +129,7 @@ const TYPE_LABELS: Record<KeychainItemType, { key: string; fallback: string }> =
 export function KeychainPanel() {
   const { t } = useTranslation();
   const { data: session, isPending: sessionPending } = useSession();
-  // Cast until `keychain: keychainRouter` is wired into server/trpc.ts;
-  // KeychainClient mirrors the router shape exactly (integration notes).
-  const client = useTRPCClient() as unknown as KeychainClient;
+  const client = useTRPCClient();
   const store = useVaultStore();
   const { status, vault, vaultKey, records, items } = store;
 
@@ -250,10 +221,11 @@ export function KeychainPanel() {
   );
 
   const finishUnlock = useCallback(
-    (key: Uint8Array) => {
+    (key: Uint8Array, epoch?: number) => {
       const state = useVaultStore.getState();
-      state.unlock(key, decryptAll(key, state.records));
-      setLockError('');
+      if (state.unlock(key, decryptAll(key, state.records), epoch)) {
+        setLockError('');
+      }
     },
     [decryptAll],
   );
@@ -307,12 +279,13 @@ export function KeychainPanel() {
 
   const handleUnlock = async (password: string) => {
     if (!vault) return;
+    const epoch = useVaultStore.getState().epoch;
     setBusy(true);
     setProgress(0);
     setLockError('');
     try {
       const key = await unlockVault(vault, password, setProgress);
-      finishUnlock(key);
+      finishUnlock(key, epoch);
     } catch {
       setLockError(t('keychain.unlock.wrongPassword', { defaultValue: 'Wrong vault password.' }));
     } finally {
@@ -397,6 +370,7 @@ export function KeychainPanel() {
 
   const saveDraft = async () => {
     if (!draft || !vaultKey) return;
+    const epoch = useVaultStore.getState().epoch;
     const title = draft.title.trim() || t('keychain.untitled', { defaultValue: 'Untitled' });
     const encryptedPayload = encryptItemPayload(vaultKey, draft.id, draft.type, draft.payload);
     setBusy(true);
@@ -423,7 +397,7 @@ export function KeychainPanel() {
             favourite: draft.favourite,
             encryptedPayload,
           });
-      store.upsertItem({ record, payload: draft.payload });
+      store.upsertItem({ record, payload: draft.payload }, epoch);
       setSelectedId(record.id);
       setDraft(null);
     } catch (error) {
@@ -438,13 +412,13 @@ export function KeychainPanel() {
 
   const persistPayload = useCallback(
     async (item: DecryptedItem, payload: DecryptedItem['payload']) => {
-      const key = useVaultStore.getState().vaultKey;
+      const { vaultKey: key, epoch } = useVaultStore.getState();
       if (!key) return;
       const record = await client.keychain.items.update.mutate({
         id: item.record.id,
         encryptedPayload: encryptItemPayload(key, item.record.id, item.record.type, payload),
       });
-      useVaultStore.getState().upsertItem({ record, payload });
+      useVaultStore.getState().upsertItem({ record, payload }, epoch);
     },
     [client],
   );
@@ -460,35 +434,38 @@ export function KeychainPanel() {
   );
 
   const toggleFavourite = async (record: VaultItemRecord) => {
+    const epoch = useVaultStore.getState().epoch;
     const updated = await client.keychain.items.update.mutate({
       id: record.id,
       favourite: !record.favourite,
     });
     const item = items.find((entry) => entry.record.id === record.id);
-    if (item) store.upsertItem({ record: updated, payload: item.payload });
+    if (item) store.upsertItem({ record: updated, payload: item.payload }, epoch);
     else store.setRecords(records.map((entry) => (entry.id === record.id ? updated : entry)));
   };
 
   const trashOrRestore = async (record: VaultItemRecord) => {
+    const epoch = useVaultStore.getState().epoch;
     const updated = record.trashedAt
       ? await client.keychain.items.restore.mutate({ id: record.id })
       : await client.keychain.items.trash.mutate({ id: record.id });
     const item = items.find((entry) => entry.record.id === record.id);
-    if (item) store.upsertItem({ record: updated, payload: item.payload });
+    if (item) store.upsertItem({ record: updated, payload: item.payload }, epoch);
     else store.setRecords(records.map((entry) => (entry.id === record.id ? updated : entry)));
     if (!record.trashedAt && selectedId === record.id) setSelectedId(null);
   };
 
   const deleteForever = async (record: VaultItemRecord) => {
     setDeleteTarget(null);
+    const epoch = useVaultStore.getState().epoch;
     await client.keychain.items.deleteForever.mutate({ id: record.id });
-    store.removeItem(record.id);
+    store.removeItem(record.id, epoch);
     if (selectedId === record.id) setSelectedId(null);
   };
 
   const importItems = useCallback(
     async (imported: ImportedItem[]): Promise<number> => {
-      const key = useVaultStore.getState().vaultKey;
+      const { vaultKey: key, epoch } = useVaultStore.getState();
       if (!key) throw new Error('Vault is locked');
       const inputs = imported.map((item) => {
         const id = crypto.randomUUID();
@@ -511,7 +488,7 @@ export function KeychainPanel() {
       await refresh();
       const state = useVaultStore.getState();
       if (state.vaultKey) {
-        state.unlock(state.vaultKey, decryptAll(state.vaultKey, state.records));
+        state.unlock(state.vaultKey, decryptAll(state.vaultKey, state.records), epoch);
       }
       return created;
     },
@@ -554,179 +531,6 @@ export function KeychainPanel() {
     [client, t],
   );
 
-  // --- browser bridge (passkey / autofill / save-login) -------------------------
-
-  const [passkeyPending, setPasskeyPending] = useState<{
-    confirm: PasskeyConfirmRequest;
-    respond: (ok: boolean, result?: unknown, error?: string) => void;
-  } | null>(null);
-  const [saveCandidate, setSaveCandidate] = useState<{
-    candidate: SaveLoginCandidate;
-    respond: (ok: boolean, result?: unknown, error?: string) => void;
-  } | null>(null);
-
-  useEffect(() => {
-    const onMessage = (event: MessageEvent) => {
-      if (!isKeychainBridgeMessage(event.data)) return;
-      const { id, kind, request } = event.data;
-      const respond = (ok: boolean, result?: unknown, error?: string) => {
-        (event.source as Window | null)?.postMessage(
-          { source: KEYCHAIN_HOST_SOURCE, id, ok, result, error },
-          { targetOrigin: event.origin },
-        );
-      };
-      const state = useVaultStore.getState();
-      const isUnlocked = state.status === 'unlocked' && state.vaultKey !== null;
-
-      if (kind === 'passkey-create') {
-        const createRequest = request as PasskeyCreateRequest;
-        setPasskeyPending({
-          confirm: { kind: 'create', origin: event.origin, request: createRequest },
-          respond,
-        });
-      } else if (kind === 'passkey-get') {
-        const getRequest = request as PasskeyGetRequest;
-        const match = state.items.find(
-          (item) =>
-            item.record.type === 'passkey' &&
-            (item.payload as PasskeyPayload).rpId === getRequest.rpId &&
-            (getRequest.allowCredentialIds.length === 0 ||
-              getRequest.allowCredentialIds.includes(
-                (item.payload as PasskeyPayload).credentialId,
-              )),
-        );
-        if (!match && isUnlocked) {
-          respond(false, undefined, 'No passkey for this site');
-          return;
-        }
-        setPasskeyPending({
-          confirm: {
-            kind: 'get',
-            origin: event.origin,
-            request: getRequest,
-            accountLabel: match
-              ? (match.payload as PasskeyPayload).userName || match.record.title
-              : getRequest.rpId,
-          },
-          respond,
-        });
-      } else if (kind === 'autofill-request') {
-        const { host, itemId } = request as { host: string; itemId?: string };
-        if (!isUnlocked) {
-          respond(false, undefined, 'Vault is locked');
-          return;
-        }
-        if (itemId) {
-          const item = state.items.find((entry) => entry.record.id === itemId);
-          if (!item) respond(false, undefined, 'Item not found');
-          else respond(true, buildFillPayload(item));
-        } else {
-          respond(
-            true,
-            matchLoginsForHost(state.items, host).map((item) => ({
-              id: item.record.id,
-              title: item.record.title,
-              username: item.record.username,
-            })),
-          );
-        }
-      } else if (kind === 'save-login') {
-        const { host, username, password } = request as {
-          host: string;
-          username: string;
-          password: string;
-        };
-        if (!isUnlocked) {
-          respond(false, undefined, 'Vault is locked');
-          return;
-        }
-        const candidate = detectSaveCandidate(state.items, host, username, password);
-        if (!candidate) respond(true, { saved: false, reason: 'already-stored' });
-        else setSaveCandidate({ candidate, respond });
-      }
-    };
-    window.addEventListener('message', onMessage);
-    return () => window.removeEventListener('message', onMessage);
-  }, []);
-
-  const approvePasskey = async () => {
-    if (!passkeyPending || !vaultKey) return;
-    const { confirm, respond } = passkeyPending;
-    setPasskeyPending(null);
-    try {
-      if (confirm.kind === 'create') {
-        const result = await createPasskeyCredential(confirm.request);
-        const itemId = crypto.randomUUID();
-        const record = await client.keychain.items.create.mutate({
-          id: itemId,
-          type: 'passkey',
-          title: confirm.request.rpName || confirm.request.rpId,
-          username: confirm.request.userName,
-          urls: [`https://${confirm.request.rpId}`],
-          folder: '',
-          tags: [],
-          favourite: false,
-          encryptedPayload: encryptItemPayload(vaultKey, itemId, 'passkey', result.payload),
-        });
-        store.upsertItem({ record, payload: result.payload });
-        const { payload: _payload, ...publicResult } = result;
-        respond(true, publicResult);
-      } else {
-        const match = items.find(
-          (item) =>
-            item.record.type === 'passkey' &&
-            (item.payload as PasskeyPayload).rpId === confirm.request.rpId &&
-            (confirm.request.allowCredentialIds.length === 0 ||
-              confirm.request.allowCredentialIds.includes(
-                (item.payload as PasskeyPayload).credentialId,
-              )),
-        );
-        if (!match) throw new Error('No passkey for this site');
-        const payload = match.payload as PasskeyPayload;
-        const result = await getPasskeyAssertion(payload, confirm.request);
-        await persistPayload(match, { ...payload, counter: result.counter });
-        respond(true, result);
-      }
-    } catch (error) {
-      respond(false, undefined, error instanceof Error ? error.message : 'Passkey failed');
-    }
-  };
-
-  const saveFromPrompt = async (candidate: SaveLoginCandidate) => {
-    const respond = saveCandidate?.respond;
-    setSaveCandidate(null);
-    if (!vaultKey) return;
-    try {
-      if (candidate.existingItemId) {
-        const existing = items.find((item) => item.record.id === candidate.existingItemId);
-        if (existing) {
-          await persistPayload(existing, {
-            ...(existing.payload as LoginPayload),
-            password: candidate.password,
-          });
-        }
-      } else {
-        const id = crypto.randomUUID();
-        const payload: LoginPayload = { password: candidate.password, notes: '', totp: null };
-        const record = await client.keychain.items.create.mutate({
-          id,
-          type: 'login',
-          title: candidate.host,
-          username: candidate.username,
-          urls: [`https://${candidate.host}`],
-          folder: '',
-          tags: [],
-          favourite: false,
-          encryptedPayload: encryptItemPayload(vaultKey, id, 'login', payload),
-        });
-        store.upsertItem({ record, payload });
-      }
-      respond?.(true, { saved: true });
-    } catch (error) {
-      respond?.(false, undefined, error instanceof Error ? error.message : 'Save failed');
-    }
-  };
-
   // --- toolbar + keybindings ------------------------------------------------------
 
   const newItemSubmenu = KEYCHAIN_ITEM_TYPES.map((type) => ({
@@ -736,6 +540,66 @@ export function KeychainPanel() {
     disabled: !unlocked || type === 'passkey',
     onSelect: () => newItem(type),
   }));
+
+  useContextActions(['keychain-item'], (target) => {
+    const record = records.find((entry) => entry.id === target.payload.id);
+    if (!record) return null;
+    return [
+      {
+        id: 'keychain.open',
+        label: t('keychain.open', { defaultValue: 'Open' }),
+        onSelect: () => {
+          setSelectedId(record.id);
+          setDraft(null);
+        },
+      },
+      {
+        id: 'keychain.favourite',
+        label: record.favourite
+          ? t('keychain.unfavourite', { defaultValue: 'Remove favourite' })
+          : t('keychain.favourite', { defaultValue: 'Favourite' }),
+        onSelect: () => void toggleFavourite(record),
+      },
+      ...(record.username
+        ? [
+            {
+              id: 'keychain.copy-username',
+              label: 'Copy username',
+              onSelect: () =>
+                void writeClipboardText(record.username, { source: 'Keychain username' }),
+            },
+          ]
+        : []),
+      ...(record.trashedAt
+        ? [
+            {
+              id: 'keychain.restore',
+              label: t('keychain.restore', { defaultValue: 'Restore' }),
+              icon: RotateCcw,
+              separatorBefore: true,
+              onSelect: () => void trashOrRestore(record),
+            },
+            {
+              id: 'keychain.delete-forever',
+              label: t('keychain.deleteForever', { defaultValue: 'Delete forever' }),
+              icon: Trash2,
+              destructive: true,
+              onSelect: () =>
+                confirmDestructiveEnabled() ? setDeleteTarget(record) : void deleteForever(record),
+            },
+          ]
+        : [
+            {
+              id: 'keychain.trash',
+              label: t('keychain.moveToTrash', { defaultValue: 'Move to trash' }),
+              icon: Trash2,
+              destructive: true,
+              separatorBefore: true,
+              onSelect: () => void trashOrRestore(record),
+            },
+          ]),
+    ];
+  });
 
   useToolbarContributions('keychain', {
     menus: {
@@ -932,9 +796,18 @@ export function KeychainPanel() {
   // --- render ----------------------------------------------------------------------
 
   if (sessionPending || (loading && status === 'unknown')) {
-    return <Skeleton className="m-4 h-40" />;
+    return <PanelLoading label={t('keychain.loading', { defaultValue: 'Loading keychain…' })} />;
   }
   if (!session || isUnauthorized(loadError)) return <SignInRequired />;
+  if (loadError) {
+    return (
+      <PanelError
+        title={t('keychain.loadFailed', { defaultValue: 'Could not load keychain' })}
+        error={loadError}
+        onRetry={() => void refresh()}
+      />
+    );
+  }
 
   const dialogs = (
     <>
@@ -949,23 +822,6 @@ export function KeychainPanel() {
         vaultKey={vaultKey}
         items={items}
         onImport={importItems}
-      />
-      <PasskeyConfirmDialog
-        pending={passkeyPending?.confirm ?? null}
-        vaultUnlocked={unlocked}
-        onApprove={() => void approvePasskey()}
-        onDeny={() => {
-          passkeyPending?.respond(false, undefined, 'User denied the request');
-          setPasskeyPending(null);
-        }}
-      />
-      <SaveLoginPrompt
-        candidate={saveCandidate?.candidate ?? null}
-        onSave={(candidate) => void saveFromPrompt(candidate)}
-        onDismiss={() => {
-          saveCandidate?.respond(true, { saved: false, reason: 'dismissed' });
-          setSaveCandidate(null);
-        }}
       />
       <AlertDialog
         open={deleteTarget !== null}
@@ -1123,75 +979,36 @@ export function KeychainPanel() {
     const subtitle = record.username || record.urls[0] || '';
     const breach = breachCounts[record.id];
     return (
-      <ContextMenu key={record.id}>
-        <ContextMenuTrigger
-          render={
-            <button
-              type="button"
-              onClick={() => {
-                setSelectedId(record.id);
-                setDraft(null);
-              }}
-              className={cn(
-                'flex w-full items-center gap-2 rounded-md px-2 py-1.5 text-left hover:bg-(--shell-accent) hover:text-(--shell-accent-foreground)',
-                selectedId === record.id &&
-                  'bg-(--shell-accent) font-medium text-(--shell-accent-foreground)',
-              )}
-            >
-              <Icon className="size-4" />
-              <span className="min-w-0 flex-1">
-                <span className="block truncate text-sm">{record.title}</span>
-                {subtitle ? (
-                  <span className="block truncate text-[11px] text-(--shell-foreground)/50">
-                    {subtitle}
-                  </span>
-                ) : null}
-              </span>
-              {breach !== undefined && breach > 0 ? (
-                <Badge variant="destructive" className="shrink-0">
-                  {t('keychain.hibp.badge', { defaultValue: 'Breached' })}
-                </Badge>
-              ) : null}
-              {record.favourite ? <Star className="size-3.5 shrink-0 fill-current" /> : null}
-            </button>
-          }
-        />
-        <ContextMenuContent>
-          <ContextMenuItem
-            onClick={() => {
-              setSelectedId(record.id);
-              setDraft(null);
-            }}
-          >
-            {t('keychain.open', { defaultValue: 'Open' })}
-          </ContextMenuItem>
-          <ContextMenuItem onClick={() => void toggleFavourite(record)}>
-            {record.favourite
-              ? t('keychain.unfavourite', { defaultValue: 'Remove favourite' })
-              : t('keychain.favourite', { defaultValue: 'Favourite' })}
-          </ContextMenuItem>
-          <ContextMenuSeparator />
-          {record.trashedAt ? (
-            <>
-              <ContextMenuItem onClick={() => void trashOrRestore(record)}>
-                <RotateCcw /> {t('keychain.restore', { defaultValue: 'Restore' })}
-              </ContextMenuItem>
-              <ContextMenuItem
-                variant="destructive"
-                onClick={() =>
-                  confirmDestructiveEnabled() ? setDeleteTarget(record) : void deleteForever(record)
-                }
-              >
-                <Trash2 /> {t('keychain.deleteForever', { defaultValue: 'Delete forever' })}
-              </ContextMenuItem>
-            </>
-          ) : (
-            <ContextMenuItem variant="destructive" onClick={() => void trashOrRestore(record)}>
-              <Trash2 /> {t('keychain.moveToTrash', { defaultValue: 'Move to trash' })}
-            </ContextMenuItem>
-          )}
-        </ContextMenuContent>
-      </ContextMenu>
+      <button
+        key={record.id}
+        type="button"
+        {...ctxAttrs('keychain-item', { id: record.id, label: record.title })}
+        onClick={() => {
+          setSelectedId(record.id);
+          setDraft(null);
+        }}
+        className={cn(
+          'flex w-full items-center gap-2 rounded-md px-2 py-1.5 text-left hover:bg-(--shell-accent) hover:text-(--shell-accent-foreground)',
+          selectedId === record.id &&
+            'bg-(--shell-accent) font-medium text-(--shell-accent-foreground)',
+        )}
+      >
+        <Icon className="size-4" />
+        <span className="min-w-0 flex-1">
+          <span className="block truncate text-sm">{record.title}</span>
+          {subtitle ? (
+            <span className="block truncate text-[11px] text-(--shell-foreground)/50">
+              {subtitle}
+            </span>
+          ) : null}
+        </span>
+        {breach !== undefined && breach > 0 ? (
+          <Badge variant="destructive" className="shrink-0">
+            {t('keychain.hibp.badge', { defaultValue: 'Breached' })}
+          </Badge>
+        ) : null}
+        {record.favourite ? <Star className="size-3.5 shrink-0 fill-current" /> : null}
+      </button>
     );
   };
 

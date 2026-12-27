@@ -25,6 +25,7 @@ import {
   useNodesState,
   useReactFlow,
 } from '@xyflow/react';
+import { cn } from 'cn';
 import {
   AlignCenterHorizontal,
   AlignCenterVertical,
@@ -71,6 +72,7 @@ import {
 import { Slider } from '@/components/ui/slider';
 import { toast } from '@/components/ui/toast';
 import { readClipboardText, writeClipboardText } from '@/lib/clipboard';
+import { useContextActions } from '@/lib/context-target';
 import {
   type ArrowKind,
   type DiagramEdge,
@@ -86,7 +88,7 @@ import {
   type VisualModel,
 } from '@/lib/diagram-model';
 import { useToolbarContributions } from '@/lib/toolbar';
-import { cn } from '@/lib/utils';
+import { useToolbarFocus } from '@/lib/toolbar-focus';
 
 /**
  * Interactive-first Diagram editor (React Flow), lazy-loaded by FlowPanel so
@@ -1172,6 +1174,143 @@ function DiagramVisualEditorInner({
     return Boolean(active?.closest('input, textarea, [contenteditable="true"], .monaco-editor'));
   };
 
+  // Target-aware: right-clicking a node/edge acts on that node/edge.
+  useContextActions(['diagram-node', 'diagram-edge'], (target) => {
+    const id = target.payload.id;
+    if (!id) return null;
+    if (target.type === 'diagram-node') {
+      const node = nodes.find((entry) => entry.id === id);
+      if (!node) return null;
+      const selectOnly = () =>
+        setNodes((current) => current.map((entry) => ({ ...entry, selected: entry.id === id })));
+      return [
+        {
+          id: 'diagram.node.edit',
+          label: 'Edit label',
+          onSelect: () => {
+            selectOnly();
+            setEditingNodeId(id);
+          },
+        },
+        {
+          id: 'diagram.node.duplicate',
+          label: 'Duplicate',
+          icon: CopyPlus,
+          onSelect: () => {
+            selectOnly();
+            requestAnimationFrame(() => duplicateSelection());
+          },
+        },
+        {
+          id: 'diagram.node.delete',
+          label: 'Delete node',
+          icon: Trash2,
+          destructive: true,
+          separatorBefore: true,
+          onSelect: () => deleteByIds(new Set([id]), new Set()),
+        },
+      ];
+    }
+    const edge = edges.find((entry) => entry.id === id);
+    if (!edge) return null;
+    return [
+      {
+        id: 'diagram.edge.delete',
+        label: 'Delete edge',
+        icon: Trash2,
+        destructive: true,
+        onSelect: () => deleteByIds(new Set(), new Set([id])),
+      },
+    ];
+  });
+
+  // Selected node/edge = global-toolbar target.
+  const focusNode = selectedNodes.length === 1 ? selectedNodes[0] : null;
+  const focusEdge =
+    selectedEdges.length === 1 && selectedNodes.length === 0 ? selectedEdges[0] : null;
+  useToolbarFocus(
+    focusNode
+      ? {
+          panelId: 'flow',
+          key: `diagram-node:${focusNode.id}`,
+          type: 'diagram-node',
+          label: focusNode.data.label || focusNode.id,
+          actions: [
+            {
+              id: 'diagram.node.edit',
+              label: 'Edit label',
+              onSelect: () => setEditingNodeId(focusNode.id),
+            },
+            {
+              id: 'diagram.duplicate-selection',
+              label: 'Duplicate',
+              icon: CopyPlus,
+              onSelect: duplicateSelection,
+            },
+            {
+              id: 'diagram.copy-selection',
+              label: 'Copy selection',
+              icon: Copy,
+              onSelect: copySelection,
+            },
+            {
+              id: 'diagram.delete-selection',
+              label: 'Delete node',
+              icon: Trash2,
+              destructive: true,
+              separatorBefore: true,
+              onSelect: deleteSelection,
+            },
+          ],
+        }
+      : focusEdge
+        ? {
+            panelId: 'flow',
+            key: `diagram-edge:${focusEdge.id}`,
+            type: 'diagram-edge',
+            label: focusEdge.label ? String(focusEdge.label) : 'Edge',
+            actions: [
+              {
+                id: 'diagram.delete-selection',
+                label: 'Delete edge',
+                icon: Trash2,
+                destructive: true,
+                onSelect: deleteSelection,
+              },
+            ],
+          }
+        : selectedNodes.length > 1
+          ? {
+              panelId: 'flow',
+              key: `diagram-selection:${selectedNodes.map((node) => node.id).join(',')}`,
+              type: 'diagram-node',
+              label: `${selectedNodes.length} nodes`,
+              actions: [
+                {
+                  id: 'diagram.duplicate-selection',
+                  label: 'Duplicate',
+                  icon: CopyPlus,
+                  onSelect: duplicateSelection,
+                },
+                {
+                  id: 'diagram.group-selection',
+                  label: 'Group selection',
+                  icon: Group,
+                  onSelect: groupSelection,
+                },
+                {
+                  id: 'diagram.delete-selection',
+                  label: 'Delete selection',
+                  icon: Trash2,
+                  destructive: true,
+                  separatorBefore: true,
+                  onSelect: deleteSelection,
+                },
+              ],
+            }
+          : null,
+  );
+
   useToolbarContributions('flow', {
     menus: {
       edit: [
@@ -1427,7 +1566,8 @@ function DiagramVisualEditorInner({
           >
             {prefs.grid && <Background variant={BackgroundVariant.Dots} gap={16} size={1} />}
             <Controls showInteractive={false} />
-            {prefs.minimap && (
+            {/* No minimap on an empty canvas: it renders as a blank grey block. */}
+            {prefs.minimap && nodes.length > 0 && (
               <MiniMap
                 pannable
                 zoomable
@@ -1477,6 +1617,10 @@ function DiagramVisualEditorInner({
           )}
         </div>
         <Inspector
+          nodeCount={nodes.length}
+          edgeCount={edges.length}
+          prefs={prefs}
+          onPrefsChange={setPrefs}
           direction={direction}
           onDirectionChange={(next) => {
             setDirection(next);
@@ -1580,7 +1724,14 @@ const DIAGRAM_VISUAL_CSS = `
   --xy-minimap-background-color-default: var(--popover);
   --xy-attribution-background-color-default: transparent;
 }
-.diagram-visual .react-flow__attribution { color: var(--muted-foreground); }
+/* Attribution stays visible: hiding it (proOptions.hideAttribution) is
+   reserved for React Flow Pro subscribers. Keep it small and quiet. */
+.diagram-visual .react-flow__attribution {
+  color: var(--muted-foreground);
+  font-size: 10px;
+  opacity: 0.6;
+  padding: 1px 4px;
+}
 .diagram-visual .diagram-handle {
   width: 9px; height: 9px; border-radius: 9999px;
   background: var(--background); border: 1.5px solid var(--ring);
@@ -1599,7 +1750,7 @@ const DIAGRAM_VISUAL_CSS = `
 
 function PaletteGlyph({ shape }: { shape: ShapeKind }) {
   return (
-    <span className="relative block h-6 w-8">
+    <span className="relative block h-5 w-8">
       <ShapeSvg shape={shape} fill="transparent" stroke="currentColor" strokeWidth={5} />
     </span>
   );
@@ -1617,7 +1768,7 @@ function Palette({
   onOpenCode: () => void;
 }) {
   return (
-    <div className="flex w-14 shrink-0 flex-col items-center gap-1 overflow-y-auto border-r border-border bg-muted/20 py-2">
+    <div className="flex w-[4.5rem] shrink-0 flex-col items-center gap-1 overflow-y-auto border-r border-border bg-muted/20 py-2">
       {PALETTE_SHAPES.map((entry) => (
         <Tip key={entry.shape} content={`${entry.label} — click or drag onto canvas`} side="right">
           <button
@@ -1629,9 +1780,10 @@ function Palette({
               event.dataTransfer.effectAllowed = 'copy';
             }}
             onClick={() => onAdd(entry.shape)}
-            className="flex h-10 w-11 cursor-grab items-center justify-center rounded-md text-muted-foreground transition-colors hover:bg-muted hover:text-foreground active:cursor-grabbing"
+            className="flex h-12 w-14 cursor-grab flex-col items-center justify-center gap-0.5 rounded-md px-1 text-muted-foreground transition-colors hover:bg-muted hover:text-foreground active:cursor-grabbing"
           >
             <PaletteGlyph shape={entry.shape} />
+            <span className="max-w-full truncate text-[9px] leading-none">{entry.label}</span>
           </button>
         </Tip>
       ))}
@@ -1742,6 +1894,10 @@ type AlignMode =
   'left' | 'centerX' | 'right' | 'top' | 'centerY' | 'bottom' | 'distributeX' | 'distributeY';
 
 function Inspector({
+  nodeCount,
+  edgeCount,
+  prefs,
+  onPrefsChange,
   direction,
   onDirectionChange,
   onAutoLayout,
@@ -1756,6 +1912,10 @@ function Inspector({
   onDuplicate,
   onDelete,
 }: {
+  nodeCount: number;
+  edgeCount: number;
+  prefs: VisualPrefs;
+  onPrefsChange: (prefs: VisualPrefs) => void;
   direction: Direction;
   onDirectionChange: (direction: Direction) => void;
   onAutoLayout: () => void;
@@ -1996,7 +2156,13 @@ function Inspector({
         </>
       ) : (
         <>
-          <p className="text-sm font-medium">Canvas</p>
+          {/* Nothing selected: diagram properties, not an empty panel. */}
+          <p className="text-sm font-medium">Diagram</p>
+          <p className="text-xs text-muted-foreground">
+            {nodeCount} {nodeCount === 1 ? 'node' : 'nodes'} · {edgeCount}{' '}
+            {edgeCount === 1 ? 'edge' : 'edges'}
+            {nodeCount === 0 ? ' — add a shape from the palette to start.' : ''}
+          </p>
           <Field label="Flow direction (Mermaid)">
             <OptionSelect<Direction>
               ariaLabel="Flow direction"
@@ -2010,9 +2176,34 @@ function Inspector({
               onChange={onDirectionChange}
             />
           </Field>
-          <Button variant="outline" size="sm" onClick={onAutoLayout}>
+          <Button variant="outline" size="sm" disabled={nodeCount === 0} onClick={onAutoLayout}>
             <WandSparkles className="size-4" /> Auto-layout
           </Button>
+          <Field label="Canvas">
+            <div className="flex flex-col gap-1">
+              {(
+                [
+                  ['grid', 'Grid', Grid3x3],
+                  ['snap', 'Snap to grid', Magnet],
+                  ['minimap', 'Minimap', MapIcon],
+                ] as const
+              ).map(([key, label, Icon]) => (
+                <Button
+                  key={key}
+                  variant={prefs[key] ? 'secondary' : 'ghost'}
+                  size="sm"
+                  aria-pressed={prefs[key]}
+                  className="justify-start"
+                  onClick={() => onPrefsChange({ ...prefs, [key]: !prefs[key] })}
+                >
+                  <Icon className="size-4" /> {label}
+                  <span className="ml-auto text-xs text-muted-foreground">
+                    {prefs[key] ? 'On' : 'Off'}
+                  </span>
+                </Button>
+              ))}
+            </div>
+          </Field>
           <p className="text-xs leading-relaxed text-muted-foreground">
             Click or drag shapes from the palette. Drag between the dots on a shape to connect, drag
             an edge end to reconnect, double-click a shape or edge to rename. Shift-click or drag

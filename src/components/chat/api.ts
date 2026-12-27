@@ -48,8 +48,6 @@ export interface AcpAgent {
   description: string;
 }
 
-export type ChatClient = ReturnType<typeof useTRPCClient>;
-
 export function conversationTitle(conversation: Conversation, fallback: string): string {
   return conversation.title.trim() || fallback;
 }

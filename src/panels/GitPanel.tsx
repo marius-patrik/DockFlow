@@ -426,6 +426,13 @@ export function GitPanel() {
     ],
     actions: [
       {
+        id: 'git.refresh',
+        label: 'Refresh status',
+        icon: RefreshCw,
+        disabled: !session,
+        onSelect: () => void invalidateGit(),
+      },
+      {
         id: 'git.fetch',
         label: 'Fetch',
         icon: RefreshCw,
@@ -467,14 +474,7 @@ export function GitPanel() {
   });
 
   if (!session || isUnauthorized(status.error)) return <SignInRequired />;
-  if (status.isPending) {
-    return (
-      <div className="grid gap-2 p-4">
-        <Skeleton className="h-8 w-56" />
-        <Skeleton className="h-40 w-full" />
-      </div>
-    );
-  }
+  if (status.isPending) return <PanelLoading label="Loading source control…" />;
   if (status.isError) {
     return (
       <PanelEmpty
@@ -491,7 +491,9 @@ export function GitPanel() {
         {/* Unified Source Control (comfortable density); the sidebar
             view is the same component compact. Toolbar/omnibar/diff
             stay with this wrapper. */}
-        <div className="flex w-72 shrink-0 flex-col border-r border-border">
+        {/* min-h-0 so the column cannot exceed the panel height and
+            clip SourceControl's last row at the bottom edge. */}
+        <div className="flex min-h-0 w-72 shrink-0 flex-col border-r border-border">
           <SourceControl
             density="comfortable"
             selected={selected}
@@ -504,11 +506,7 @@ export function GitPanel() {
 
         <div className="relative flex min-w-0 flex-1 flex-col">
           <div className="absolute top-2 right-2 z-10 flex items-center gap-2">
-            {selected ? (
-              <Badge variant="outline" className="bg-background/80">
-                {selected.path} · {selected.staged ? 'staged' : 'working tree'}
-              </Badge>
-            ) : null}
+            {selected ? <SelectedFileBadge selected={selected} /> : null}
           </div>
           <div className="min-h-0 flex-1">
             {selected ? (
@@ -560,8 +558,28 @@ export function GitPanel() {
   );
 }
 
+/**
+ * Selected-file badge over the diff: filename first, the muted
+ * directory truncates first (flex-1/min-w-0), full path in the tooltip.
+ */
+function SelectedFileBadge({ selected }: { selected: SelectedDiff }) {
+  const name = selected.path.split('/').pop() ?? selected.path;
+  const dir = selected.path.slice(0, selected.path.length - name.length).replace(/\/$/, '');
+  const state = selected.untracked ? 'untracked' : selected.staged ? 'staged' : 'working tree';
+  return (
+    <Tip content={<span className="font-mono text-[11px] break-all">{selected.path}</span>}>
+      <Badge variant="outline" className="max-w-[min(36rem,60vw)] min-w-0 shrink bg-background/80">
+        <span className="min-w-0 shrink truncate">{name}</span>
+        {dir ? <span className="min-w-0 flex-1 truncate text-muted-foreground">{dir}</span> : null}
+        <span className="shrink-0">· {state}</span>
+      </Badge>
+    </Tip>
+  );
+}
+
 function DiffView({ selected, view }: { selected: SelectedDiff; view: 'side' | 'word' }) {
   const monacoTheme = useMonacoTheme();
+  const monacoOptions = useMonacoOptions({ readOnly: true, renderSideBySide: true });
   const trpc = useTRPC();
   const diff = useQuery(
     trpc.git.diff.queryOptions({ path: selected.path, staged: selected.staged }),
@@ -598,19 +616,32 @@ function DiffView({ selected, view }: { selected: SelectedDiff; view: 'side' | '
   }, [diff.data]);
 
   if (view === 'word') {
-    if (diff.isPending) return <Skeleton className="m-4 h-48" />;
-    if (diff.isError) return <PanelError title="Could not load diff" error={diff.error} />;
+    if (diff.isPending) return <PanelLoading label="Loading diff…" />;
+    if (diff.isError) {
+      return (
+        <PanelError
+          title="Could not load diff"
+          error={diff.error}
+          onRetry={() => void diff.refetch()}
+        />
+      );
+    }
     if (!wordDiff) {
       return (
-        <p className="p-4 text-sm text-muted-foreground">
-          No textual diff{selected.untracked ? ' for an untracked file' : ''} — try the side-by-side
-          view.
-        </p>
+        <PanelEmpty
+          icon={<GitCommitHorizontal />}
+          title="No textual diff"
+          description={
+            selected.untracked
+              ? 'Untracked files have no previous version. The side-by-side view shows the full file.'
+              : 'This change has no text hunks. Try the side-by-side view.'
+          }
+        />
       );
     }
     return (
       <ScrollArea className="h-full">
-        <div className="p-2 text-xs">
+        <div className="p-2 pb-8 text-xs">
           <Diff
             viewType="split"
             diffType={wordDiff.file.type}

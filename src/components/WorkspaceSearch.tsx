@@ -1,19 +1,14 @@
 import { useQuery } from '@tanstack/react-query';
+import { cn } from 'cn';
 import { Copy } from '@/components/AnimatedIcon';
 import { PanelError } from '@/components/PanelStates';
-import {
-  ContextMenu,
-  ContextMenuContent,
-  ContextMenuItem,
-  ContextMenuTrigger,
-} from '@/components/ui/context-menu';
 import { Skeleton } from '@/components/ui/skeleton';
 import { useSession } from '@/lib/auth-client';
 import { writeClipboardText } from '@/lib/clipboard';
+import { ctxAttrs, useContextActions } from '@/lib/context-target';
 import { FileTypeIcon } from '@/lib/file-icons';
 import { requestLineReveal } from '@/lib/outline';
 import { useTRPC } from '@/lib/trpc';
-import { cn } from '@/lib/utils';
 import { useActiveFilePath, useAppStore } from '@/store/app-store';
 
 export type DensityVariant = 'compact' | 'comfortable';
@@ -42,6 +37,27 @@ export function WorkspaceSearchResults({
     enabled: Boolean(session) && query.length >= 2,
   });
 
+  useContextActions(['search-result'], (target) => {
+    const path = target.payload.path;
+    if (!path) return null;
+    const line = target.payload.line ? Number(target.payload.line) : null;
+    return [
+      {
+        id: 'search.open',
+        label: line ? `Open at line ${line}` : 'Open',
+        onSelect: () => {
+          openFile(path);
+          if (line) requestLineReveal(path, line);
+        },
+      },
+      {
+        id: 'search.copy-path',
+        label: 'Copy path',
+        icon: Copy,
+        onSelect: () => void writeClipboardText(path, { source: 'File path' }),
+      },
+    ];
+  });
   if (query.length < 2) return null;
   if (search.isPending) {
     return (
@@ -69,55 +85,45 @@ export function WorkspaceSearchResults({
         const dir = result.path.slice(0, result.path.length - name.length).replace(/\/$/, '');
         const active = selectedFile === result.path;
         return (
-          <ContextMenu key={`${result.path}-${result.line ?? 'file'}-${result.preview}`}>
-            <ContextMenuTrigger
-              render={
-                <button
-                  type="button"
-                  data-highlight-active={active || undefined}
-                  onClick={() => open(result.path, result.line)}
-                  className={cn(
-                    'flex w-full min-w-0 flex-col items-start gap-0.5 rounded-md px-2 text-left hover:bg-accent',
-                    compact ? 'py-1' : 'py-1.5',
-                    active && 'bg-accent text-accent-foreground',
-                  )}
-                >
-                  <span
-                    className={cn(
-                      'flex w-full min-w-0 items-center gap-1.5',
-                      compact ? 'text-[13px]' : 'text-sm',
-                    )}
-                  >
-                    <FileTypeIcon name={name} />
-                    <span className="min-w-0 truncate font-medium">{name}</span>
-                    {dir ? (
-                      <span className="min-w-0 truncate text-xs text-muted-foreground">{dir}</span>
-                    ) : null}
-                    {result.line ? (
-                      <span className="ml-auto shrink-0 font-mono text-[10px] text-muted-foreground">
-                        :{result.line}
-                      </span>
-                    ) : null}
-                  </span>
-                  {result.preview && result.preview !== result.path ? (
-                    <span className="w-full truncate pl-6 font-mono text-xs text-muted-foreground">
-                      {result.preview}
-                    </span>
-                  ) : null}
-                </button>
-              }
-            />
-            <ContextMenuContent>
-              <ContextMenuItem onClick={() => open(result.path, result.line)}>
-                Open{result.line ? ` at line ${result.line}` : ''}
-              </ContextMenuItem>
-              <ContextMenuItem
-                onClick={() => void writeClipboardText(result.path, { source: 'File path' })}
-              >
-                <Copy /> Copy path
-              </ContextMenuItem>
-            </ContextMenuContent>
-          </ContextMenu>
+          <button
+            key={`${result.path}-${result.line ?? 'file'}-${result.preview}`}
+            type="button"
+            {...ctxAttrs('search-result', {
+              path: result.path,
+              line: result.line ? String(result.line) : undefined,
+              label: name,
+            })}
+            data-highlight-active={active || undefined}
+            onClick={() => open(result.path, result.line)}
+            className={cn(
+              'flex w-full min-w-0 flex-col items-start gap-0.5 rounded-md px-2 text-left hover:bg-accent',
+              compact ? 'py-1' : 'py-1.5',
+              active && 'bg-accent text-accent-foreground',
+            )}
+          >
+            <span
+              className={cn(
+                'flex w-full min-w-0 items-center gap-1.5',
+                compact ? 'text-[13px]' : 'text-sm',
+              )}
+            >
+              <FileTypeIcon name={name} />
+              <span className="min-w-0 truncate font-medium">{name}</span>
+              {dir ? (
+                <span className="min-w-0 truncate text-xs text-muted-foreground">{dir}</span>
+              ) : null}
+              {result.line ? (
+                <span className="ml-auto shrink-0 font-mono text-[10px] text-muted-foreground">
+                  :{result.line}
+                </span>
+              ) : null}
+            </span>
+            {result.preview && result.preview !== result.path ? (
+              <span className="w-full truncate pl-6 font-mono text-xs text-muted-foreground">
+                {result.preview}
+              </span>
+            ) : null}
+          </button>
         );
       })}
     </>

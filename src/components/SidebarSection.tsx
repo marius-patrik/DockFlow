@@ -1,4 +1,5 @@
 import { useQuery } from '@tanstack/react-query';
+import { cn } from 'cn';
 import { useEffect, useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import {
@@ -25,7 +26,14 @@ import {
 } from '@/components/ui/dropdown-menu';
 import { Input } from '@/components/ui/input';
 import { ScrollArea } from '@/components/ui/scroll-area';
-import { SidebarGroup, SidebarGroupContent } from '@/components/ui/sidebar';
+import {
+  SidebarGroup,
+  SidebarGroupContent,
+  SidebarMenu,
+  SidebarMenuButton,
+  SidebarMenuItem,
+  useSidebar,
+} from '@/components/ui/sidebar';
 import { Skeleton } from '@/components/ui/skeleton';
 import { WorkspaceSearchResults } from '@/components/WorkspaceSearch';
 import { useSession } from '@/lib/auth-client';
@@ -34,7 +42,6 @@ import { openPanel } from '@/lib/layout';
 import { requestLineReveal, scanSymbols } from '@/lib/outline';
 import { updateSettingsValues, useSetting } from '@/lib/settings';
 import { useTRPC } from '@/lib/trpc';
-import { cn } from '@/lib/utils';
 import { useActiveFilePath, useAppStore } from '@/store/app-store';
 
 /**
@@ -84,6 +91,36 @@ export function SidebarSection() {
 
   const selectView = (next: SidebarSectionView) =>
     updateSettingsValues({ 'general.sidebarSection': next });
+  const { state: sidebarState, setOpen } = useSidebar();
+  const activePanelId = useAppStore((state) => state.activePanelId);
+
+  // Collapsed rail (audit UX 8): the section used to vanish entirely.
+  // Show its view icon; clicking expands the sidebar back to the section.
+  if (sidebarState === 'collapsed') {
+    const label = t(active.labelKey, { defaultValue: active.label });
+    return (
+      <SidebarMenu>
+        <SidebarMenuItem>
+          <SidebarMenuButton tooltip={`${label} — expand sidebar`} onClick={() => setOpen(true)}>
+            <ActiveIcon />
+            <span>{label}</span>
+          </SidebarMenuButton>
+        </SidebarMenuItem>
+      </SidebarMenu>
+    );
+  }
+
+  // No duplicate trees (audit UX 7): when the matching tab is the active
+  // panel, the sidebar copy of the same unified component is redundant.
+  const viewPanelId =
+    view === 'files'
+      ? 'files'
+      : view === 'source-control'
+        ? 'git'
+        : view === 'github'
+          ? 'github'
+          : null;
+  const duplicatedInTab = viewPanelId !== null && activePanelId === viewPanelId;
 
   return (
     <SidebarGroup className="flex min-h-0 w-full min-w-0 flex-1 flex-col overflow-hidden p-0">
@@ -134,7 +171,15 @@ export function SidebarSection() {
       </DropdownMenu>
 
       <SidebarGroupContent className="flex min-h-0 w-full min-w-0 flex-1 flex-col overflow-hidden">
-        {view === 'files' ? (
+        {duplicatedInTab ? (
+          <div className="flex flex-col items-start gap-1 px-2 py-2 text-xs text-muted-foreground">
+            <ActiveIcon className="size-4" />
+            <p>
+              {t(active.labelKey, { defaultValue: active.label })} is open in the active tab. Switch
+              the sidebar view above to use this space for something else.
+            </p>
+          </div>
+        ) : view === 'files' ? (
           <FileTree density="compact" />
         ) : view === 'source-control' ? (
           <SourceControl

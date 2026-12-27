@@ -1,0 +1,247 @@
+import { useEffect, useId, useRef } from 'react';
+import type { ToolbarAction } from '@/lib/toolbar';
+
+/**
+ * Target-aware context menu hooks.
+ *
+ * Right-click actions depend on WHAT was clicked, not just the active
+ * panel. Any element can declare itself a context target:
+ *
+ *   <button {...ctxAttrs('file', { path: entry.path, name: entry.name })}>
+ *
+ * which renders `data-ctx-type="file" data-ctx-path="…" …`. The component
+ * that owns the state registers the actions for that target type:
+ *
+ *   useContextActions(['file', 'folder'], (target) => [ …actions… ]);
+ *
+ * Providers receive the resolved target (type + payload + element) and
+ * return actions, or null to decline (e.g. another instance owns it).
+ * The global menu renders the target's actions top-level, then the usual
+ * grouped submenus. Built-in target types (tab, link, image, editor,
+ * terminal, chrome, empty) are resolved from the DOM even without attrs.
+ */
+
+export type ContextTargetType =
+  | 'file'
+  | 'folder'
+  | 'tab'
+  | 'editor'
+  | 'input'
+  | 'terminal'
+  | 'db-cell'
+  | 'db-row'
+  | 'db-table'
+  | 'chat-message'
+  | 'chat-conversation'
+  | 'link'
+  | 'image'
+  | 'browser-page'
+  | 'keychain-item'
+  | 'diagram-node'
+  | 'diagram-edge'
+  | 'sidebar-panel'
+  | 'git-change'
+  | 'github-repo'
+  | 'search-result'
+  | 'chrome'
+  | 'empty'
+  | (string & {});
+
+export interface ContextTarget {
+  type: ContextTargetType;
+  /** Human label for the menu header (file name, tab title, …). */
+  label?: string;
+  /** Dockview panel id this target belongs to, when known. */
+  panelId?: string;
+  payload: Record<string, string>;
+  element: HTMLElement | null;
+}
+
+export type ContextActionProvider = (target: ContextTarget) => ToolbarAction[] | null;
+
+/** Data attributes declaring an element a context target. */
+export function ctxAttrs(
+  type: ContextTargetType,
+  payload: Record<string, string | undefined> = {},
+): Record<string, string> {
+  const attrs: Record<string, string> = { 'data-ctx-type': type };
+  for (const [key, value] of Object.entries(payload)) {
+    if (value !== undefined) attrs[`data-ctx-${key}`] = value;
+  }
+  return attrs;
+}
+
+function payloadOf(element: HTMLElement): Record<string, string> {
+  const payload: Record<string, string> = {};
+  for (const attr of element.attributes) {
+    if (attr.name.startsWith('data-ctx-') && attr.name !== 'data-ctx-type') {
+      payload[attr.name.slice('data-ctx-'.length)] = attr.value;
+    }
+  }
+  return payload;
+}
+
+/**
+ * Resolve the right-click target from the DOM: nearest declared
+ * `data-ctx-type` ancestor wins; otherwise built-in detection
+ * (tab → link/image → db cell → terminal → editor → input → chrome).
+ */
+export function resolveContextTarget(target: HTMLElement | null): ContextTarget {
+  if (!target) return { type: 'empty', payload: {}, element: null };
+
+  const declared = target.closest<HTMLElement>('[data-ctx-type]');
+  if (declared) {
+    const payload = payloadOf(declared);
+    return {
+      type: declared.dataset.ctxType ?? 'empty',
+      label: payload.label ?? payload.name ?? payload.title,
+      panelId: payload['panel-id'],
+      payload,
+      element: declared,
+    };
+  }
+
+  const tab = target.closest<HTMLElement>('.dv-tab, .dv-default-tab');
+  if (tab) {
+    const inner = tab.querySelector<HTMLElement>('[data-ctx-panel-id]');
+    const panelId = inner?.dataset.ctxPanelId;
+    return {
+      type: 'tab',
+      label: inner?.dataset.ctxLabel ?? tab.textContent?.trim() ?? undefined,
+      panelId,
+      payload: panelId ? { 'panel-id': panelId } : {},
+      element: tab,
+    };
+  }
+  if (target.closest('.dv-tabs-and-actions-container')) {
+    return { type: 'empty', label: 'Tab bar', payload: {}, element: target };
+  }
+
+  const link = target.closest<HTMLAnchorElement>('a[href]');
+  if (link) {
+    return {
+      type: 'link',
+      label: link.textContent?.trim() || link.href,
+      payload: { href: link.href },
+      element: link,
+    };
+  }
+  const image = target.closest<HTMLImageElement>('img[src]');
+  if (image) {
+    return {
+      type: 'image',
+      label: image.alt || 'Image',
+      payload: { src: image.src, alt: image.alt },
+      element: image,
+    };
+  }
+
+  const cell = target.closest<HTMLElement>('[data-db-cell-value]');
+  if (cell) {
+    return {
+      type: 'db-cell',
+      label: cell.dataset.dbCellColumn,
+      panelId: 'data',
+      payload: {
+        value: cell.dataset.dbCellValue ?? '',
+        column: cell.dataset.dbCellColumn ?? '',
+        row: cell.dataset.dbCellRow ?? '',
+      },
+      element: cell,
+    };
+  }
+
+  if (target.closest('.xterm')) {
+    return {
+      type: 'terminal',
+      label: 'Terminal',
+      panelId: 'terminal',
+      payload: {},
+      element: target,
+    };
+  }
+  if (target.closest('.monaco-editor, [data-context="editor"]')) {
+    return { type: 'editor', payload: {}, element: target };
+  }
+  if (target.closest('input, textarea, [contenteditable="true"], [contenteditable=""]')) {
+    return { type: 'input', payload: {}, element: target };
+  }
+
+  // Diagram canvas: React Flow stamps data-id on node/edge wrappers.
+  const node = target.closest<HTMLElement>('.react-flow__node[data-id]');
+  if (node) {
+    return {
+      type: 'diagram-node',
+      payload: { id: node.dataset.id ?? '' },
+      element: node,
+    };
+  }
+  const edge = target.closest<HTMLElement>('.react-flow__edge[data-id]');
+  if (edge) {
+    return {
+      type: 'diagram-edge',
+      payload: { id: edge.dataset.id ?? '' },
+      element: edge,
+    };
+  }
+
+  const chrome = target.closest<HTMLElement>('[data-shell-region]');
+  if (chrome) {
+    return {
+      type: 'chrome',
+      label: chrome.dataset.shellRegion,
+      payload: { region: chrome.dataset.shellRegion ?? '' },
+      element: chrome,
+    };
+  }
+
+  return { type: 'empty', payload: {}, element: target };
+}
+
+// --- Provider registry ---------------------------------------------------
+
+interface ProviderEntry {
+  types: Set<string>;
+  provider: ContextActionProvider;
+}
+
+const providers = new Map<string, ProviderEntry>();
+
+/**
+ * Register context actions for target types. The provider closure is
+ * refreshed every render, so actions never capture stale state; the
+ * registration is cleaned up on unmount. Return null to decline a
+ * target (another mounted instance may own it).
+ */
+export function useContextActions(types: ContextTargetType[], provider: ContextActionProvider) {
+  const instanceKey = useId();
+  const latest = useRef(provider);
+  latest.current = provider;
+  const typesKey = types.join(',');
+  useEffect(() => {
+    providers.set(instanceKey, {
+      types: new Set(typesKey.split(',')),
+      provider: (target) => latest.current(target),
+    });
+    return () => {
+      providers.delete(instanceKey);
+    };
+  }, [instanceKey, typesKey]);
+}
+
+/** Actions from every registered provider for this target, merged. */
+export function resolveContextActions(target: ContextTarget): ToolbarAction[] {
+  const actions: ToolbarAction[] = [];
+  const seen = new Set<string>();
+  for (const entry of providers.values()) {
+    if (!entry.types.has(target.type)) continue;
+    const provided = entry.provider(target);
+    if (!provided) continue;
+    for (const action of provided) {
+      if (seen.has(action.id)) continue;
+      seen.add(action.id);
+      actions.push(action);
+    }
+  }
+  return actions;
+}

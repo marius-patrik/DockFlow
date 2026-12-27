@@ -1,3 +1,4 @@
+import { cn } from 'cn';
 import {
   ArrowDownIcon,
   ArrowUpIcon,
@@ -63,7 +64,6 @@ import {
   useSyncExternalStore,
 } from 'react';
 import { useSetting } from '@/lib/settings';
-import { cn } from '@/lib/utils';
 
 /**
  * Animated icons (lucide-animated) behind a lucide-react-shaped API.
@@ -132,15 +132,21 @@ function reducedMotionSnapshot(): boolean {
 
 /** Setting toggle (default on) + OS reduced-motion, live. */
 export function useIconAnimationEnabled(): boolean {
-  // `appearance.animateIcons` is not in settings.json yet; until the field
-  // lands the value is undefined and animation stays on.
   const animateIcons = useSetting<boolean | undefined>('appearance.animateIcons');
+  const motion = useSetting<string | undefined>('appearance.motion');
   const reducedMotion = useSyncExternalStore(
     subscribeReducedMotion,
     reducedMotionSnapshot,
     () => false,
   );
-  return animateIcons !== false && !reducedMotion;
+  // appearance.motion: full overrides the OS, reduced/off still icons,
+  // system (default) follows the OS reduced-motion query.
+  return (
+    animateIcons !== false &&
+    motion !== 'reduced' &&
+    motion !== 'off' &&
+    (motion === 'full' || !reducedMotion)
+  );
 }
 
 // --- wrapper ------------------------------------------------------------------

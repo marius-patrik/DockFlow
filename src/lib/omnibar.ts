@@ -292,10 +292,6 @@ export function setOmnibarPaletteOpen(open: boolean) {
   emitMode();
 }
 
-export function isOmnibarPaletteOpen(): boolean {
-  return paletteOpen;
-}
-
 /** Open the global command palette (existing dockflow:open-palette event). */
 export function openGlobalPalette() {
   setOmnibarGlobalMode(true);

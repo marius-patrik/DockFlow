@@ -394,7 +394,3 @@ const ThemeVarRow = memo(function ThemeVarRow({
     </div>
   );
 });
-
-export function currentThemeOverrides(): ThemeOverrides {
-  return parseThemeOverrides(getSettingsValues()['appearance.themeVars']);
-}

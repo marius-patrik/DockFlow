@@ -3,8 +3,8 @@ import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { Save, SaveAll } from 'lucide-react';
 import { type RefObject, useEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { FilePenLine, FileText, Redo, Undo } from '@/components/AnimatedIcon';
-import { isUnauthorized, PanelError, SignInRequired } from '@/components/PanelStates';
+import { FilePenLine, FileText, FolderOpen, Redo, Undo } from '@/components/AnimatedIcon';
+import { isUnauthorized, PanelError, PanelLoading, SignInRequired } from '@/components/PanelStates';
 import { Button } from '@/components/ui/button';
 import {
   Dialog,
@@ -13,14 +13,21 @@ import {
   DialogHeader,
   DialogTitle,
 } from '@/components/ui/dialog';
+import {
+  Empty,
+  EmptyContent,
+  EmptyDescription,
+  EmptyHeader,
+  EmptyMedia,
+  EmptyTitle,
+} from '@/components/ui/empty';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
-import { Skeleton } from '@/components/ui/skeleton';
 import { toast } from '@/components/ui/toast';
 import { useSession } from '@/lib/auth-client';
 import { closePanelById, editorPanelId, openFileInEditor } from '@/lib/layout';
-import { registerMonacoClipboard, useMonacoTheme } from '@/lib/monaco';
-import { fileSearchSuggestions, useOmnibarContribution } from '@/lib/omnibar';
+import { registerMonacoClipboard, useMonacoOptions, useMonacoTheme } from '@/lib/monaco';
+import { fileSearchSuggestions, focusOmnibar, useOmnibarContribution } from '@/lib/omnibar';
 import {
   consumePendingReveal,
   REVEAL_LINE_EVENT,
@@ -95,7 +102,7 @@ function useEditorOmnibar(
     placeholder: t('omnibar.editorPlaceholder', {
       defaultValue: 'Search files and symbols…',
     }),
-    modeLabel: path ? (path.split('/').pop() ?? path) : t('editor'),
+    modeLabel: path ? (path.split('/').pop() ?? path) : t('untitled'),
     icon: FilePenLine,
     emptySuggestionsLabel: t('omnibar.noSuggestions', { defaultValue: 'No matches' }),
     suggestions: async (query) => {
@@ -148,12 +155,17 @@ function RealFileEditor({ path }: { path: string }) {
   const tabSize = useSetting<number>('editor.tabSize');
   const wordWrap = useSetting<boolean>('editor.wordWrap');
   const minimap = useSetting<boolean>('editor.minimap');
-  const editorFontSize = useSetting<number>('editor.fontSize');
   const formatOnSave = useSetting<boolean>('editor.formatOnSave');
   const rulers = useSetting<string[]>('editor.rulers');
+  const monacoOptions = useMonacoOptions({
+    minimap: { enabled: minimap === true },
+    tabSize: typeof tabSize === 'number' ? tabSize : 2,
+    wordWrap: wordWrap === false ? 'off' : 'on',
+    rulers: Array.isArray(rulers) ? rulers.map(Number) : [80],
+  });
   const trpc = useTRPC();
   const queryClient = useQueryClient();
-  const { data: session } = useSession();
+  const { data: session, isPending: isSessionPending } = useSession();
   const file = useQuery({
     ...trpc.files.read.queryOptions({ path }),
     enabled: Boolean(session),
@@ -280,16 +292,18 @@ function RealFileEditor({ path }: { path: string }) {
     status: [{ id: 'editor.file', label: dirty ? `${path} •` : path }],
   });
 
+  if (isSessionPending) return <PanelLoading label={`Loading ${path}…`} />;
   if (!session || isUnauthorized(file.error)) return <SignInRequired />;
-  if (file.isPending) {
+  if (file.isPending) return <PanelLoading label={`Loading ${path}…`} />;
+  if (file.isError) {
     return (
-      <div className="grid gap-2 p-4">
-        <Skeleton className="h-4 w-48" />
-        <Skeleton className="h-64 w-full" />
-      </div>
+      <PanelError
+        title={`Could not open ${path}`}
+        error={file.error}
+        onRetry={() => void file.refetch()}
+      />
     );
   }
-  if (file.isError) return <PanelError title={`Could not open ${path}`} error={file.error} />;
 
   return (
     <div data-context="editor" className="flex h-full flex-col bg-background">
@@ -305,15 +319,7 @@ function RealFileEditor({ path }: { path: string }) {
             const dispose = registerMonacoClipboard(editor);
             editor.onDidDispose(dispose);
           }}
-          options={{
-            minimap: { enabled: minimap === true },
-            fontSize: typeof editorFontSize === 'number' ? editorFontSize : 13,
-            tabSize: typeof tabSize === 'number' ? tabSize : 2,
-            wordWrap: wordWrap === false ? 'off' : 'on',
-            rulers: Array.isArray(rulers) ? rulers.map(Number) : [80],
-            automaticLayout: true,
-            scrollBeyondLastLine: false,
-          }}
+          options={monacoOptions}
         />
       </div>
     </div>
@@ -329,14 +335,21 @@ const UNTITLED_KEY = 'dockflow-untitled';
  * Opening Code again focuses this same panel (openPanel), never duplicates.
  */
 function UntitledEditor() {
+  const { t } = useTranslation();
+  const recentFiles = useAppStore((state) => state.recentFiles);
+  const openFile = useAppStore((state) => state.openFile);
   const monacoTheme = useMonacoTheme();
   const tabSize = useSetting<number>('editor.tabSize');
   const wordWrap = useSetting<boolean>('editor.wordWrap');
   const minimap = useSetting<boolean>('editor.minimap');
-  const editorFontSize = useSetting<number>('editor.fontSize');
+  const monacoOptions = useMonacoOptions({
+    minimap: { enabled: minimap === true },
+    tabSize: typeof tabSize === 'number' ? tabSize : 2,
+    wordWrap: wordWrap === false ? 'off' : 'on',
+  });
   const trpc = useTRPC();
   const queryClient = useQueryClient();
-  const { data: session } = useSession();
+  const { data: session, isPending: isSessionPending } = useSession();
   const [content, setContent] = useState(() => {
     try {
       return localStorage.getItem(UNTITLED_KEY) ?? '';
@@ -425,13 +438,14 @@ function UntitledEditor() {
         onSelect: () => setSaveAsOpen(true),
       },
     ],
-    status: [{ id: 'editor.file', label: content ? 'Untitled •' : 'Untitled' }],
+    status: [{ id: 'editor.file', label: content ? `${t('untitled')} •` : t('untitled') }],
   });
 
+  if (isSessionPending) return <PanelLoading label="Loading editor…" />;
   if (!session) return <SignInRequired />;
 
   return (
-    <div data-context="editor" className="flex h-full flex-col bg-background">
+    <div data-context="editor" className="relative flex h-full flex-col bg-background">
       <div className="min-h-0 flex-1">
         <Editor
           path="untitled"
@@ -453,16 +467,54 @@ function UntitledEditor() {
             editor.onDidDispose(dispose);
             editor.focus();
           }}
-          options={{
-            minimap: { enabled: minimap === true },
-            fontSize: typeof editorFontSize === 'number' ? editorFontSize : 13,
-            tabSize: typeof tabSize === 'number' ? tabSize : 2,
-            wordWrap: wordWrap === false ? 'off' : 'on',
-            automaticLayout: true,
-            scrollBeyondLastLine: false,
-          }}
+          options={monacoOptions}
         />
       </div>
+      {content === '' ? (
+        // Empty state over the blank buffer (click-through outside the
+        // card, so Monaco still takes clicks/focus; first keystroke
+        // dismisses it). No in-panel header: filename lives here, in the
+        // omnibar mode chip and in the status bar.
+        <div className="pointer-events-none absolute inset-0 flex items-center justify-center p-4">
+          <Empty className="pointer-events-auto w-full max-w-md">
+            <EmptyHeader>
+              <EmptyMedia variant="icon">
+                <FilePenLine />
+              </EmptyMedia>
+              <EmptyTitle>{t('untitled')}</EmptyTitle>
+              <EmptyDescription>{t('editorEmptyDescription')}</EmptyDescription>
+            </EmptyHeader>
+            <EmptyContent>
+              <div className="flex flex-wrap items-center justify-center gap-2">
+                <Button size="sm" onClick={() => focusOmnibar()}>
+                  <FolderOpen /> {t('editorOpenFile')}
+                </Button>
+                <Button size="sm" variant="outline" onClick={() => editorRef.current?.focus()}>
+                  <FilePenLine /> {t('editorStartTyping')}
+                </Button>
+              </div>
+              {recentFiles.length > 0 ? (
+                <div className="flex w-full flex-col gap-0.5">
+                  <p className="pb-1 text-xs font-medium text-muted-foreground">
+                    {t('recentFiles')}
+                  </p>
+                  {recentFiles.slice(0, 5).map((entry) => (
+                    <button
+                      key={entry}
+                      type="button"
+                      onClick={() => openFile(entry)}
+                      className="flex h-7 w-full items-center gap-2 rounded-md px-2 text-left text-sm hover:bg-muted"
+                    >
+                      <FileText className="size-4 shrink-0 text-muted-foreground" />
+                      <span className="min-w-0 flex-1 truncate">{entry}</span>
+                    </button>
+                  ))}
+                </div>
+              ) : null}
+            </EmptyContent>
+          </Empty>
+        </div>
+      ) : null}
       <Dialog open={saveAsOpen} onOpenChange={setSaveAsOpen}>
         <DialogContent>
           <DialogHeader>

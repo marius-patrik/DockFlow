@@ -15,6 +15,9 @@ import {
 import { toast } from '@/components/ui/toast';
 import {
   closeSecondaryPanel,
+  closeSecondarySidebar,
+  edgeAreaOfGroup,
+  floatGroup,
   openPanelInGroup,
   PANEL_IDS,
   panelTitle,
@@ -143,11 +146,12 @@ export function GroupHeaderActions(props: IDockviewHeaderActionsProps) {
     activePanel.api.setActive();
   };
 
-  // The secondary area is a Dockview edge group: api.close() is a no-op
-  // for edge groups (removeGroup early-returns), so its X routes to
-  // closeSecondaryPanel, which closes every tab there and collapses +
-  // hides the area. Main/floating groups close as before.
-  const isSecondary = group.api.location.type === 'edge';
+  // The secondary panel/sidebar are Dockview edge groups: api.close()
+  // is a no-op for edge groups (removeGroup early-returns), so their X
+  // routes to closeSecondaryPanel/closeSecondarySidebar, which close
+  // every tab there and collapse + hide the area. Main/floating groups
+  // close as before.
+  const edgeArea = edgeAreaOfGroup(group);
   const closeGroup = () => {
     const dirty = panels
       .map((panel) => pathFromPanelId(panel.id))
@@ -159,7 +163,8 @@ export function GroupHeaderActions(props: IDockviewHeaderActionsProps) {
     ) {
       return;
     }
-    if (isSecondary) closeSecondaryPanel();
+    if (edgeArea === 'panel') closeSecondaryPanel();
+    else if (edgeArea === 'sidebar') closeSecondarySidebar();
     else api.close();
   };
 
@@ -219,7 +224,11 @@ export function GroupHeaderActions(props: IDockviewHeaderActionsProps) {
       {button(
         'Float group',
         <PictureInPicture2 className="size-(--tabbar-control-icon-size)" strokeWidth={1.75} />,
-        () => containerApi.addFloatingGroup(group, { x: 120, y: 80, width: 720, height: 480 }),
+        // floatGroup (not containerApi.addFloatingGroup): Dockview
+        // silently refuses edge groups, so the secondary panel could
+        // never float; the helper routes its panels via a grid group.
+        () => floatGroup(group),
+        { disabled: panels.length === 0 || group.api.location.type === 'floating' },
       )}
       {button(
         maximized ? 'Restore group' : 'Maximize group',
@@ -229,17 +238,25 @@ export function GroupHeaderActions(props: IDockviewHeaderActionsProps) {
           <Maximize className="size-(--tabbar-control-icon-size)" strokeWidth={1.75} />
         ),
         () => (maximized ? api.exitMaximized() : api.maximize()),
-        { active: maximized },
+        { active: maximized, disabled: panels.length === 0 && !maximized },
       )}
       {/* No extra margin: the row gap already spaces the separator
           exactly like every other control. */}
       <span aria-hidden="true" className="h-5 w-(--border-width) shrink-0 bg-(--tab-border)" />
       {button(
-        isSecondary ? 'Close secondary panel' : 'Close group',
+        edgeArea === 'panel'
+          ? 'Close secondary panel'
+          : edgeArea === 'sidebar'
+            ? 'Close secondary sidebar'
+            : 'Close group',
         <X className="size-(--tabbar-control-icon-size)" strokeWidth={1.75} />,
         closeGroup,
         {
           destructive: true,
+          // The main tab bar never disappears: an empty main group's X
+          // has nothing to close (ensureMainGroup would recreate it).
+          // An empty edge area's X still closes/hides that area.
+          disabled: panels.length === 0 && !edgeArea,
         },
       )}
     </div>
