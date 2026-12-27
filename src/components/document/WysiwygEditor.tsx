@@ -50,6 +50,7 @@ import {
 import { type ReactNode, useCallback, useEffect, useRef, useState } from 'react';
 import { HexColorPicker } from 'react-colorful';
 import { useTranslation } from 'react-i18next';
+import { BookmarkNode } from '@/components/document/bookmark-extension';
 import { DocumentDictateBar } from '@/components/document/DocumentDictateBar';
 import { DocumentEditingBar } from '@/components/document/DocumentEditingBar';
 import { DocumentEditorBar } from '@/components/document/DocumentEditorBar';
@@ -64,6 +65,11 @@ import {
   insertBlankPage,
   insertPageBreak,
 } from '@/components/document/DocumentInsertBar';
+import {
+  DocumentLinksBar,
+  type DocumentLinksTab,
+  followDocumentLink,
+} from '@/components/document/DocumentLinksBar';
 import { DocumentPictureBar, preparePictureNode } from '@/components/document/DocumentPictureBar';
 import { DocumentTableBar } from '@/components/document/DocumentTableBar';
 import {
@@ -78,6 +84,7 @@ import {
   selectSimilarFormatting,
   setEditingHighlight,
 } from '@/components/document/document-editing';
+import { DocumentLink } from '@/components/document/link-extension';
 import { PictureImage } from '@/components/document/picture-extension';
 import { HoverAnimatedIcon, toolbarAnimatedIcon } from '@/components/pdf/animated-icon';
 import { Button } from '@/components/ui/button';
@@ -879,7 +886,7 @@ export function WysiwygEditor({
     | null
   >(null);
   const undoGroupRef = useRef<{ label: string; at: number }>({ label: '', at: 0 });
-  const [linkOpen, setLinkOpen] = useState(false);
+  const [linksTab, setLinksTab] = useState<DocumentLinksTab | null>(null);
   const [showMarks, setShowMarks] = useState(false);
   const [sortHeaderRow, setSortHeaderRow] = useState(false);
   // Transient content bars opened from toolbar actions (link/find pattern):
@@ -915,7 +922,6 @@ export function WysiwygEditor({
       // storage unavailable; zoom stays session-local
     }
   }, [zoom]);
-  const [linkUrl, setLinkUrl] = useState('');
   const callbacks = useRef({ onChange, onCounts });
   // Style actions are defined below the editor; the WysiwygApi handed
   // to the panel delegates through this ref.
@@ -926,13 +932,18 @@ export function WysiwygEditor({
     captureFormatting: () => CapturedFormatting;
   } | null>(null);
   callbacks.current = { onChange, onCounts };
+  // Editor instance for editorProps handlers (Ctrl+click link follow).
+  const editorInstanceRef = useRef<Editor | null>(null);
 
   const editor = useEditor({
     extensions: [
       StarterKit.configure({
         heading: { levels: [1, 2, 3, 4, 5, 6] },
-        link: { openOnClick: false, autolink: true },
+        // DocumentLink below adds the ScreenTip title attribute.
+        link: false,
       }),
+      DocumentLink.configure({ openOnClick: false, autolink: true, linkOnPaste: true }),
+      BookmarkNode,
       Highlight.configure({ multicolor: true }),
       DoubleStrike,
       SubscriptMark,
@@ -981,6 +992,26 @@ export function WysiwygEditor({
         // Word click-count selection: double word, triple sentence,
         // quadruple paragraph.
         click: (view, event) => {
+          // Ctrl+click follows a hyperlink (Word behaviour).
+          if ((event.ctrlKey || event.metaKey) && event.detail === 1) {
+            const at = view.posAtCoords({ left: event.clientX, top: event.clientY });
+            const linkMark = at
+              ? view.state.doc
+                  .resolve(at.pos)
+                  .marks()
+                  .find((mark) => mark.type.name === 'link')
+              : undefined;
+            if (linkMark && editorInstanceRef.current) {
+              event.preventDefault();
+              followDocumentLink(
+                editorInstanceRef.current,
+                String(linkMark.attrs.href ?? ''),
+                typeof linkMark.attrs.target === 'string' ? linkMark.attrs.target : null,
+              );
+              return true;
+            }
+            return false;
+          }
           if (event.detail < 2 || event.altKey) return false;
           const at = view.posAtCoords({ left: event.clientX, top: event.clientY });
           if (!at) return false;
@@ -1124,6 +1155,7 @@ export function WysiwygEditor({
       if (!grouped) setUndoLabels((labels) => [...labels.slice(-49), label]);
     },
   });
+  editorInstanceRef.current = editor;
 
   // biome-ignore lint/correctness/useExhaustiveDependencies: register once per editor instance; onReady identity is not a dependency
   useEffect(() => {
@@ -1326,6 +1358,19 @@ export function WysiwygEditor({
       if ((event.ctrlKey || event.metaKey) && event.shiftKey && event.code === 'Digit8') {
         event.preventDefault();
         toggleShowMarks();
+        return;
+      }
+      // Word Ctrl+K inserts/edits a hyperlink (editor-scoped; the
+      // shell palette keeps Cmd+K outside the document).
+      if (
+        (event.ctrlKey || event.metaKey) &&
+        !event.shiftKey &&
+        !event.altKey &&
+        event.code === 'KeyK'
+      ) {
+        event.preventDefault();
+        event.stopPropagation();
+        setLinksTab('hyperlink');
         return;
       }
       // Word Ctrl+F / Ctrl+H / Ctrl+G open the find bar in that mode.
@@ -2983,12 +3028,10 @@ export function WysiwygEditor({
             id: 'document.link',
             label: t('document.link', 'Link'),
             icon: toolbarAnimatedIcon(LinkIcon),
-            checked: editor.isActive('link'),
+            checked: editor.isActive('link') || linksTab === 'hyperlink',
             separatorBefore: true,
-            onSelect: () => {
-              setLinkUrl(String(editor.getAttributes('link').href ?? ''));
-              setLinkOpen((open) => !open);
-            },
+            shortcut: 'Ctrl+K',
+            onSelect: () => setLinksTab((open) => (open === 'hyperlink' ? null : 'hyperlink')),
           },
           {
             id: 'document.image',
@@ -3031,6 +3074,26 @@ export function WysiwygEditor({
                 label: t('document.pageBreak', 'Page break'),
                 shortcut: 'Ctrl+Enter',
                 onSelect: () => insertPageBreak(editor),
+              },
+              {
+                id: 'document.insert.hyperlink',
+                label: t('document.linkHyperlink', 'Hyperlink'),
+                shortcut: 'Ctrl+K',
+                separatorBefore: true,
+                checked: linksTab === 'hyperlink',
+                onSelect: () => setLinksTab('hyperlink'),
+              },
+              {
+                id: 'document.insert.bookmark',
+                label: t('document.linkBookmark', 'Bookmark'),
+                checked: linksTab === 'bookmark',
+                onSelect: () => setLinksTab('bookmark'),
+              },
+              {
+                id: 'document.insert.cross-reference',
+                label: t('document.linkCrossReference', 'Cross-reference'),
+                checked: linksTab === 'cross-reference',
+                onSelect: () => setLinksTab('cross-reference'),
               },
             ],
           },
@@ -3217,50 +3280,13 @@ export function WysiwygEditor({
 
   return (
     <div className="flex min-h-0 flex-1 flex-col">
-      {linkOpen ? (
-        <div className="flex h-9 shrink-0 items-center gap-1 border-b border-border bg-(--shell-background) px-2">
-          <Input
-            value={linkUrl}
-            autoFocus
-            placeholder="https://…"
-            className="h-7 max-w-80 text-xs"
-            onChange={(event) => setLinkUrl(event.target.value)}
-            onKeyDown={(event) => {
-              if (event.key === 'Enter') {
-                if (linkUrl.trim()) {
-                  chain().extendMarkRange('link').setLink({ href: linkUrl.trim() }).run();
-                } else {
-                  chain().extendMarkRange('link').unsetLink().run();
-                }
-                setLinkOpen(false);
-              }
-              if (event.key === 'Escape') setLinkOpen(false);
-            }}
-          />
-          <Button
-            size="sm"
-            className="h-7 text-xs"
-            onClick={() => {
-              if (linkUrl.trim())
-                chain().extendMarkRange('link').setLink({ href: linkUrl.trim() }).run();
-              else chain().extendMarkRange('link').unsetLink().run();
-              setLinkOpen(false);
-            }}
-          >
-            {t('document.apply', 'Apply')}
-          </Button>
-          <Button
-            size="sm"
-            variant="ghost"
-            className="h-7 text-xs"
-            onClick={() => {
-              chain().extendMarkRange('link').unsetLink().run();
-              setLinkOpen(false);
-            }}
-          >
-            {t('document.removeLink', 'Remove link')}
-          </Button>
-        </div>
+      {linksTab && editor ? (
+        <DocumentLinksBar
+          key={linksTab}
+          editor={editor}
+          initialTab={linksTab}
+          onClose={() => setLinksTab(null)}
+        />
       ) : null}
       {editingOpen && editor ? (
         <DocumentEditingBar
