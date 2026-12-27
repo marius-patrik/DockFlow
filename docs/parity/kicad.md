@@ -50,13 +50,13 @@
 - [ ] Legacy formats read: `.pro`, `.sch`, `.brd`, `.lib`, `.dcm`, `.mod`
 - [ ] Legacy project migration to current formats with report
 - [ ] Open project from workspace file tree, omnibar, and recent list
-- [ ] Recent projects list: pinned, remove, clear, missing-path state
+- [ ] Recent projects list: pinned, remove, clear, missing-path state — partial (slice 7): engine + `kicad.project.recent` API (pin/remove/clear/missing); project-home UI pending
 - [ ] Project tree view: schematic sheets, board, libraries, outputs — slice 6 classification engine + `kicad.project.tree` API; panel view pending
 - [ ] Save project (all dirty documents, one command)
 - [ ] Save As: copy project to new name/location, relink libraries
 - [ ] Save a Copy of schematic / board
-- [ ] Archive project (zip with libraries, models, outputs)
-- [ ] Unarchive project zip into workspace
+- [x] Archive project (zip with libraries, models, outputs) — verified 2026-12-27 (slice 7 unit tests + kicad-smoke)
+- [x] Unarchive project zip into workspace — verified 2026-12-27 (slice 7 unit tests + kicad-smoke)
 - [ ] Autosave toggle + interval per document type
 - [ ] Backup copies on save (rotating, configurable count)
 - [ ] Crash recovery: restore autosaved schematic/board state
@@ -71,12 +71,12 @@
 
 ### Templates
 
-- [ ] Built-in project templates gallery with previews
-- [ ] Template categories: Arduino shields, Raspberry Pi HATs, Eurocard, etc.
-- [ ] User templates directory support
-- [ ] Save project as template (with meta/info.html + icon)
-- [ ] Template variables substituted on instantiation
-- [ ] Board templates: outline + stackup + rules presets (e.g. fab presets)
+- [ ] Built-in project templates gallery with previews — partial (slice 7): 8 built-in templates in File → New from template submenu + `kicad.project.templates` API; preview cards pending
+- [x] Template categories: Arduino shields, Raspberry Pi HATs, Eurocard, etc. — verified 2026-12-27 (slice 7 unit tests + kicad-smoke)
+- [ ] User templates directory support — partial (slice 7): `template.json` manifest parse + save-as-template bundle; directory scanning pending
+- [x] Save project as template (with meta/info.html + icon) — verified 2026-12-27 (slice 7 unit tests + kicad-smoke)
+- [x] Template variables substituted on instantiation — verified 2026-12-27 (slice 7 unit tests + kicad-smoke)
+- [x] Board templates: outline + stackup + rules presets (e.g. fab presets) — verified 2026-12-27 (slice 7 unit tests + kicad-smoke)
 
 ### Versioning and collaboration
 

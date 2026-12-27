@@ -15,7 +15,17 @@ scope/order/keep-reset/fill-gaps, expanded ERC with pin-conflict matrix,
 severity config, exclusions and text/JSON report, netlist export
 KiCad/Cadstar/OrCAD/PADS/SPICE; `src/lib/kicad/schematic-checks.ts`,
 `kicad.schematic.annotate/erc/netlistExport` MCP tools, panel File-menu
-actions) implemented 2026-12-27; tracked in
+actions) + slice 6 (project files: `.kicad_pro`/`.kicad_prl` JSON with
+unknown-key preservation, text/path variables, project tree, archive
+manifest; `src/lib/kicad/project.ts`, `kicad.project.*` MCP tools) +
+slice 7 (templates + archive: 8 built-in templates across Arduino
+shield / Raspberry Pi HAT / Eurocard / fab-preset categories with
+outline+stackup+rules, variable substitution on instantiation,
+save-as-template `meta/info.html`+`icon.svg`+`template.json` bundle,
+zip archive/unarchive with path-traversal + size caps, recent-projects
+pin/remove/clear/missing engine; `src/lib/kicad/project-templates.ts`,
+`project-archive.ts`, panel File-menu New-from-template + Archive
+project) implemented 2026-12-27; tracked in
 `docs/parity/kicad.md`. Positive statements only;
 this file is the contract the code is built against. Every dependency
 choice in §7 waits for Patrik's decision before installation.
