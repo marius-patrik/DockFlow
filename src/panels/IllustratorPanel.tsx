@@ -6,8 +6,12 @@ import {
   GraphicStylesPanel,
   SwatchesPanel,
 } from '@/components/illustrator/AppearancePanel';
+import { BrushesPanel } from '@/components/illustrator/BrushesPanel';
+import { SymbolsPanel } from '@/components/illustrator/SymbolsPanel';
+import { TransparencyPanel } from '@/components/illustrator/TransparencyPanel';
 import { TypePanel } from '@/components/illustrator/TypePanel';
 import { useVectorOps } from '@/components/illustrator/use-vector-ops';
+import { type IsolationState, useVectorSlice5 } from '@/components/illustrator/use-vector-slice5';
 import { buildVectorMenuItems } from '@/components/illustrator/vector-menus';
 import { IllustratorRenderer, type ViewTransform } from '@/components/illustrator/webgpu-renderer';
 import { Tip } from '@/components/Tip';
@@ -22,6 +26,7 @@ import {
   type Appearance,
   createDocument,
   defaultAppearance,
+  defaultStrokeStyle,
   fillItem,
   newId,
   nodeBounds,
@@ -43,6 +48,18 @@ import {
   transformNode,
   translateMatrix,
 } from '@/lib/illustrator/path-ops';
+import { distanceAtPosition, nearestPathPosition, setWidthPoints } from '@/lib/illustrator/brushes';
+import { applyIsolationEdit, expandAppearance } from '@/lib/illustrator/evaluate';
+import {
+  makeClippingMask,
+  makeOpacityMask,
+  releaseClippingMask,
+} from '@/lib/illustrator/masks';
+import {
+  applySymbolismTool,
+  placeSymbolInstance,
+  type SymbolismTool,
+} from '@/lib/illustrator/symbols';
 import { useToolbarContributions } from '@/lib/toolbar';
 import { useTRPC, useTRPCClient } from '@/lib/trpc';
 
@@ -60,6 +77,9 @@ type Tool =
   | 'text'
   | 'type-path'
   | 'type-vertical'
+  | 'paintbrush'
+  | 'width'
+  | 'symbolism'
   | 'eyedropper';
 const TOOLS: { id: Tool; label: string; shortcut: string }[] = [
   { id: 'select', label: 'Selection', shortcut: 'V' },
@@ -75,6 +95,9 @@ const TOOLS: { id: Tool; label: string; shortcut: string }[] = [
   { id: 'text', label: 'Type', shortcut: 'T' },
   { id: 'type-path', label: 'Type on a Path', shortcut: 'Shift+T' },
   { id: 'type-vertical', label: 'Vertical Type', shortcut: 'Alt+T' },
+  { id: 'paintbrush', label: 'Paintbrush', shortcut: 'B' },
+  { id: 'width', label: 'Width', shortcut: 'Shift+W' },
+  { id: 'symbolism', label: 'Symbol Sprayer', shortcut: 'Shift+S' },
   { id: 'eyedropper', label: 'Eyedropper', shortcut: 'I' },
 ];
 const STORAGE_KEY = 'dockflow:illustrator:document';
@@ -113,8 +136,13 @@ export function IllustratorPanel() {
   const [status, setStatus] = useState('');
   const [savedId, setSavedId] = useState<number | null>(null);
   const [sidebarTab, setSidebarTab] = useState<
-    'layers' | 'appearance' | 'swatches' | 'styles' | 'type'
+    'layers' | 'appearance' | 'swatches' | 'styles' | 'type' | 'brushes' | 'symbols' | 'transparency'
   >('appearance');
+  const [currentBrushId, setCurrentBrushId] = useState<string | null>('brush-calligraphic-6pt');
+  const [currentSymbolId, setCurrentSymbolId] = useState<string | null>('symbol-star');
+  const [symbolismTool, setSymbolismTool] = useState<SymbolismTool>('sprayer');
+  const [symbolism, setSymbolism] = useState({ diameter: 160, intensity: 60, density: 60 });
+  const [isolation, setIsolation] = useState<IsolationState | null>(null);
   const docRef = useRef(doc);
   docRef.current = doc;
   const viewRef = useRef(view);
@@ -123,7 +151,14 @@ export function IllustratorPanel() {
   selectedRef.current = selectedId;
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const rendererRef = useRef<IllustratorRenderer | null>(null);
-  const dragRef = useRef<{ start: Vec; nodeId?: string; creating?: string; pen?: Vec[] } | null>(
+  const dragRef = useRef<{
+    start: Vec;
+    nodeId?: string;
+    creating?: string;
+    pen?: Vec[];
+    pressures?: number[];
+    widthPoint?: { nodeId: string; position: number };
+  } | null>(
     null,
   );
   const undoRef = useRef<VectorDocument[]>([]);
@@ -246,6 +281,19 @@ export function IllustratorPanel() {
         selectOnly(pieces[0].id);
         setStatus('Cut with scissors');
       }
+    } else if (tool === 'paintbrush') {
+      dragRef.current = { start: point, pen: [point], pressures: [event.pressure || 0.5] };
+    } else if (tool === 'symbolism') {
+      const result = applySymbolismTool(doc, symbolismTool, point, {
+        ...symbolism,
+        symbolId: currentSymbolId ?? undefined,
+        color: '#e03131',
+      });
+      commit(result.document);
+      if (result.setId) selectOnly(result.setId);
+      setStatus(`Symbolism: ${symbolismTool}`);
+    } else if (tool === 'width') {
+      widthToolDown(point, event);
     } else if (tool === 'pencil' || tool === 'shaper') {
       dragRef.current = { start: point, pen: [point] };
     } else if (tool === 'curvature') {
@@ -255,6 +303,14 @@ export function IllustratorPanel() {
       if (event.detail === 2 && pen.length > 2) finishCurvature(pen);
     } else if (tool === 'select') {
       const hit = hitNode(doc, point);
+      if (event.detail === 2 && hit?.kind === 'symbol') {
+        editSymbol(hit.symbolId);
+        return;
+      }
+      if (event.detail === 2 && hit?.kind === 'group') {
+        editGroup(hit.id, 'contents');
+        return;
+      }
       if (event.shiftKey && hit) {
         setSelectedIds((ids) =>
           ids.includes(hit.id) ? ids.filter((id) => id !== hit.id) : [...ids, hit.id],
@@ -351,6 +407,30 @@ export function IllustratorPanel() {
     });
   };
   const {
+    finishPaintbrush,
+    widthToolDown,
+    widthToolDrag,
+    exitIsolation,
+    editSymbol,
+    editGroup,
+    placeSymbol,
+  } = useVectorSlice5({
+    doc,
+    docRef,
+    commit,
+    setDoc,
+    selection,
+    selectOnly,
+    setStatus,
+    addNode,
+    hitNode,
+    viewScale: view.scale,
+    currentBrushId,
+    isolation,
+    setIsolation,
+    dragRef,
+  });
+  const {
     applyToSelection,
     transformSelection,
     promptNumber,
@@ -438,8 +518,13 @@ export function IllustratorPanel() {
     const drag = dragRef.current;
     if (!drag) return;
     const point = toCanvas(event);
-    if ((tool === 'pencil' || tool === 'shaper') && drag.pen) {
+    if ((tool === 'pencil' || tool === 'shaper' || tool === 'paintbrush') && drag.pen) {
       drag.pen.push(point);
+      drag.pressures?.push(event.pressure || 0.5);
+      return;
+    }
+    if (tool === 'width' && drag.widthPoint) {
+      widthToolDrag(point, event.altKey);
       return;
     }
     if (drag.nodeId) {
@@ -456,6 +541,11 @@ export function IllustratorPanel() {
   };
   const onPointerUp = (event: React.PointerEvent<HTMLCanvasElement>) => {
     const drag = dragRef.current;
+    if (tool === 'paintbrush' && drag?.pen && drag.pen.length > 2) {
+      finishPaintbrush(drag.pen, drag.pressures ?? []);
+      dragRef.current = null;
+      return;
+    }
     if ((tool === 'pencil' || tool === 'shaper') && drag?.pen && drag.pen.length > 2) {
       finishFreehand(drag.pen, tool);
       dragRef.current = null;
@@ -678,6 +768,78 @@ export function IllustratorPanel() {
               })),
             ],
           },
+          {
+            id: 'illustrator.object-menu',
+            label: 'Object',
+            submenu: [
+              {
+                id: 'illustrator.make-clipping-mask',
+                label: 'Make Clipping Mask',
+                shortcut: 'mod+7',
+                onSelect: () => {
+                  if (selection.length >= 2)
+                    commit(
+                      makeClippingMask(
+                        doc,
+                        selection.map((n) => n.id),
+                      ),
+                    );
+                },
+              },
+              {
+                id: 'illustrator.release-clipping-mask',
+                label: 'Release Clipping Mask',
+                onSelect: () => {
+                  const group = selection.find((n) => n.kind === 'group' && n.clip);
+                  if (group) commit(releaseClippingMask(doc, [group.id]));
+                },
+              },
+              {
+                id: 'illustrator.make-opacity-mask',
+                label: 'Make Opacity Mask',
+                onSelect: () => {
+                  if (selection.length >= 2)
+                    commit(
+                      makeOpacityMask(
+                        doc,
+                        selection.map((n) => n.id),
+                      ),
+                    );
+                },
+              },
+              {
+                id: 'illustrator.expand-appearance',
+                label: 'Expand Appearance',
+                onSelect: () => {
+                  if (selection.length)
+                    commit(
+                      expandAppearance(
+                        doc,
+                        selection.map((n) => n.id),
+                      ),
+                    );
+                },
+              },
+              {
+                id: 'illustrator.brushes-panel',
+                label: 'Brushes panel',
+                shortcut: 'F5',
+                onSelect: () => setSidebarTab('brushes'),
+              },
+              {
+                id: 'illustrator.symbols-panel',
+                label: 'Symbols panel',
+                shortcut: 'Shift+mod+F11',
+                onSelect: () => setSidebarTab('symbols'),
+              },
+              {
+                id: 'illustrator.transparency-panel',
+                label: 'Transparency panel',
+                shortcut: 'Shift+mod+F10',
+                onSelect: () => setSidebarTab('transparency'),
+              },
+            ],
+          },
         ],
       },
     },
@@ -708,6 +870,21 @@ export function IllustratorPanel() {
           target.tagName === 'SELECT'
         )
           return;
+        if (event.key === 'Escape' && isolation) {
+          exitIsolation();
+          return;
+        }
+        if ((event.metaKey || event.ctrlKey) && event.key === '7') {
+          event.preventDefault();
+          if (selection.length >= 2)
+            commit(
+              makeClippingMask(
+                doc,
+                selection.map((n) => n.id),
+              ),
+            );
+          return;
+        }
         if (event.metaKey || event.ctrlKey) return;
         const key = event.key.toLowerCase();
         if (key.startsWith('arrow') && selection.length) {
@@ -724,7 +901,10 @@ export function IllustratorPanel() {
           });
           return;
         }
-        if (key === 't') setTool(event.shiftKey ? 'type-path' : 'text');
+        if (key === 'b') setTool('paintbrush');
+        else if (key === 'w' && event.shiftKey) setTool('width');
+        else if (key === 's' && event.shiftKey) setTool('symbolism');
+        else if (key === 't') setTool(event.shiftKey ? 'type-path' : 'text');
         else if (key === 'v') setTool('select');
         else if (key === 'p') setTool('pen');
         else if (key === 'n') setTool(event.shiftKey ? 'shaper' : 'pencil');
@@ -801,20 +981,33 @@ export function IllustratorPanel() {
           </Button>
         </Tip>
       </div>
-      <canvas
-        ref={canvasRef}
-        className="min-w-0 flex-1 touch-none"
+      <div className="flex min-w-0 flex-1 flex-col">
+        {isolation && (
+          <div className="flex items-center justify-between border-b bg-accent px-3 py-1 text-xs">
+            <span>
+              Isolation mode — <strong>{isolation.label}</strong> (double-click outside or Esc to
+              exit)
+            </span>
+            <Button size="sm" variant="outline" onClick={exitIsolation}>
+              Done
+            </Button>
+          </div>
+        )}
+        <canvas
+          ref={canvasRef}
+          className="min-h-0 min-w-0 flex-1 touch-none"
         aria-label="Artwork canvas"
         onPointerDown={onPointerDown}
         onPointerMove={onPointerMove}
         onPointerUp={onPointerUp}
-        onWheel={(event) => {
-          const factor = event.deltaY < 0 ? 1.1 : 0.9;
-          setView((v) => ({ ...v, scale: Math.min(16, Math.max(0.05, v.scale * factor)) }));
-        }}
-      />
+          onWheel={(event) => {
+            const factor = event.deltaY < 0 ? 1.1 : 0.9;
+            setView((v) => ({ ...v, scale: Math.min(16, Math.max(0.05, v.scale * factor)) }));
+          }}
+        />
+      </div>
       <div className="flex w-72 shrink-0 flex-col border-l">
-        <div className="flex border-b">
+        <div className="flex flex-wrap border-b">
           {(
             [
               ['layers', 'Layers'],
@@ -822,6 +1015,9 @@ export function IllustratorPanel() {
               ['swatches', 'Swatches'],
               ['styles', 'Styles'],
               ['type', 'Type'],
+              ['brushes', 'Brushes'],
+              ['symbols', 'Symbols'],
+              ['transparency', 'Transparency'],
             ] as const
           ).map(([id, label]) => (
             <button
@@ -829,7 +1025,7 @@ export function IllustratorPanel() {
               type="button"
               aria-pressed={sidebarTab === id}
               className={cn(
-                'flex-1 px-1 py-2 text-xs font-medium',
+                'flex-1 px-1 py-1.5 text-[11px] font-medium whitespace-nowrap',
                 sidebarTab === id ? 'bg-accent' : 'text-muted-foreground',
               )}
               onClick={() => setSidebarTab(id)}
@@ -865,6 +1061,44 @@ export function IllustratorPanel() {
                 onDoc={commit}
                 onApplyText={applyText}
                 onStatus={setStatus}
+              />
+            )}
+            {sidebarTab === 'brushes' && (
+              <BrushesPanel
+                doc={doc}
+                selection={selection}
+                onDoc={commit}
+                onStatus={setStatus}
+                currentBrushId={currentBrushId}
+                onCurrentBrush={setCurrentBrushId}
+              />
+            )}
+            {sidebarTab === 'symbols' && (
+              <SymbolsPanel
+                doc={doc}
+                selection={selection}
+                onDoc={commit}
+                onStatus={setStatus}
+                onPlace={placeSymbol}
+                onEditSymbol={editSymbol}
+                symbolismTool={symbolismTool}
+                onSymbolismTool={(tool) => {
+                  setSymbolismTool(tool);
+                  setTool('symbolism');
+                }}
+                symbolism={symbolism}
+                onSymbolism={setSymbolism}
+                currentSymbolId={currentSymbolId}
+                onCurrentSymbol={setCurrentSymbolId}
+              />
+            )}
+            {sidebarTab === 'transparency' && (
+              <TransparencyPanel
+                doc={doc}
+                selection={selection}
+                onDoc={commit}
+                onStatus={setStatus}
+                onEditGroup={editGroup}
               />
             )}
             {sidebarTab === 'styles' && (

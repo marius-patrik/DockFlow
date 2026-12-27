@@ -744,3 +744,57 @@ export function expandBrushStrokes(doc: VectorDocument, ids: string[]): VectorDo
   };
   return { ...doc, nodes: doc.nodes.flatMap(expandNode) };
 }
+
+/** Nearest point on a node's subpaths: position t + distance (Width tool). */
+export function nearestPathPosition(
+  node: VectorNode,
+  point: Vec,
+): { t: number; distance: number } | null {
+  let best: { t: number; distance: number } | null = null;
+  for (const sp of nodeSubpaths(node)) {
+    for (const sample of sampleSubpath(sp, 2)) {
+      const distance = Math.hypot(sample.point.x - point.x, sample.point.y - point.y);
+      if (!best || distance < best.distance) best = { t: sample.t, distance };
+    }
+  }
+  return best;
+}
+
+/** Distance from a point to the path at position t (width drag). */
+export function distanceAtPosition(node: VectorNode, point: Vec, position: number): number {
+  let best = Infinity;
+  for (const sp of nodeSubpaths(node)) {
+    for (const sample of sampleSubpath(sp, 2)) {
+      if (Math.abs(sample.t - position) < 0.02) {
+        best = Math.min(best, Math.hypot(sample.point.x - point.x, sample.point.y - point.y));
+      }
+    }
+  }
+  return best;
+}
+
+/** Set/replace width points on a node's stroke items. */
+export function setWidthPoints(
+  doc: VectorDocument,
+  nodeId: string,
+  points: WidthPoint[],
+): VectorDocument {
+  return {
+    ...doc,
+    nodes: doc.nodes.map((node) =>
+      node.id === nodeId
+        ? {
+            ...node,
+            appearance: {
+              ...node.appearance,
+              items: node.appearance.items.map((item) =>
+                item.kind === 'stroke' && item.stroke
+                  ? { ...item, stroke: { ...item.stroke, widthPoints: points } }
+                  : item,
+              ),
+            },
+          }
+        : node,
+    ),
+  };
+}
