@@ -4970,3 +4970,9 @@ Older entries: `docs/maintenance-log-archive.md`.
   174 safe-remove, 37 orphan-merged, 13 merged-dirty. Unit tests
   6/6, autonomy-smoke checks added. Also split a fused whats-new
   tail entry (Vector Align / Sheet) found en route.
+- 2026-12-27 autonomy: metrics (`scripts/autonomy-metrics.ts`, plan
+  item 15) — merges/day, branches merged, revert/fix/conflict-repair
+  rates + unmerged-branch backlog from git history, warning
+  thresholds, `--days/--ref/--json/--strict`, report-only (not a
+  verify gate). First run 2d: 356 merges, 0 reverts, fix 3.3%,
+  conflict-repair 0.9%, 57 unmerged. Unit tests 5/5, smoke check.

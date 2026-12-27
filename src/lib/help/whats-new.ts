@@ -1235,7 +1235,8 @@ export const WHATS_NEW: WhatsNewEntry[] = [
   },
   {
     date: '2026-12-27',
-    title: 'Sheet: workbook properties, custom properties, Mark as Final, Inspect, accessibility + compatibility checks, Save As',
+    title:
+      'Sheet: workbook properties, custom properties, Mark as Final, Inspect, accessibility + compatibility checks, Save As',
     surface: 'Sheet panel',
   },
   {
@@ -1256,7 +1257,14 @@ export const WHATS_NEW: WhatsNewEntry[] = [
   },
   {
     date: '2026-12-27',
-    title: 'Worktree/branch lifetime audit: safe-remove, merged-dirty, stale, orphan classification',
+    title:
+      'Worktree/branch lifetime audit: safe-remove, merged-dirty, stale, orphan classification',
+    surface: 'Autonomy scripts',
+  },
+  {
+    date: '2026-12-27',
+    title:
+      'Autonomy metrics: merge/revert/fix/conflict-repair rates + integration backlog from git history',
     surface: 'Autonomy scripts',
   },
 ];
