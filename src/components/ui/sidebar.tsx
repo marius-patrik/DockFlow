@@ -167,10 +167,13 @@ function Sidebar({
           data-sidebar="sidebar"
           data-slot="sidebar"
           data-mobile="true"
-          className="top-9 h-[calc(100%-2.25rem)] w-(--sidebar-width) bg-sidebar p-0 text-sidebar-foreground data-[side=left]:top-9 data-[side=left]:h-[calc(100%-2.25rem)] [&>button]:hidden"
+          className="w-(--sidebar-width) bg-sidebar p-0 text-sidebar-foreground [&>button]:hidden"
           style={
             {
               '--sidebar-width': SIDEBAR_WIDTH_MOBILE,
+              top: 'var(--shell-sidebar-top, 0px)',
+              bottom: 'var(--shell-sidebar-bottom, 0px)',
+              height: 'auto',
             } as React.CSSProperties
           }
           side={side}

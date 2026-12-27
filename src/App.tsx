@@ -3,7 +3,6 @@ import { createTRPCClient, httpBatchLink } from '@trpc/client';
 import { DockviewReact, themeDark, themeLight } from 'dockview-react';
 import { useEffect, useRef, useState } from 'react';
 import { AppFooter } from '@/components/AppFooter';
-import { AppHeader } from '@/components/AppHeader';
 import { AppSidebar } from '@/components/AppSidebar';
 import { AuthDialog } from '@/components/AuthControls';
 import { CommandPalette } from '@/components/CommandPalette';
@@ -170,6 +169,8 @@ function DockflowShell() {
   const resolvedTheme = useAppStore((state) => state.resolvedTheme);
   const sidebarCollapsed = useSetting<boolean>('appearance.sidebarCollapsed');
   const sidebarPosition = useSetting<string>('appearance.sidebarPosition');
+  const titlebarFull = useSetting<string>('appearance.titlebarPlacement') !== 'inset';
+  const statusbarFull = useSetting<string>('appearance.statusbarPlacement') !== 'inset';
   const [sidebarOpen, setSidebarOpen] = useState(
     () => loadLocalSettings().values['appearance.sidebarCollapsed'] !== true,
   );
@@ -319,20 +320,26 @@ function DockflowShell() {
   return (
     <div
       className={`${resolvedTheme === 'dark' ? 'dark' : 'light'} h-dvh bg-background text-foreground`}
+      style={
+        {
+          '--shell-sidebar-top': titlebarFull ? 'var(--titlebar-height)' : '0px',
+          '--shell-sidebar-bottom': statusbarFull ? 'var(--statusbar-height)' : '0px',
+        } as React.CSSProperties
+      }
     >
       <SidebarProvider
         open={sidebarOpen}
         onOpenChange={setSidebarOpen}
         className="h-full min-h-0 flex-col"
       >
-        <TitleBar onOpenPalette={() => setPaletteOpen(true)} />
+        {titlebarFull ? <TitleBar onOpenPalette={() => setPaletteOpen(true)} /> : null}
         <GlobalContextMenu onOpenPalette={() => setPaletteOpen(true)} />
         <div
           className={`flex min-h-0 w-full flex-1 ${sidebarPosition === 'right' ? 'flex-row-reverse' : ''}`}
         >
           <AppSidebar />
           <SidebarInset className="min-h-0 min-w-0">
-            <AppHeader />
+            {!titlebarFull ? <TitleBar onOpenPalette={() => setPaletteOpen(true)} /> : null}
             <main className="relative min-h-0 flex-1">
               <DockviewReact
                 className={`h-full ${resolvedTheme === 'dark' ? 'dockview-theme-dark' : 'dockview-theme-light'}`}
@@ -350,9 +357,10 @@ function DockflowShell() {
                 <EmptyWorkspace onOpenPalette={() => setPaletteOpen(true)} />
               ) : null}
             </main>
-            <AppFooter />
+            {!statusbarFull ? <AppFooter /> : null}
           </SidebarInset>
         </div>
+        {statusbarFull ? <AppFooter /> : null}
       </SidebarProvider>
       <FloatingOmnibar />
       <CommandPalette open={paletteOpen} onOpenChange={setPaletteOpen} />

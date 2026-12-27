@@ -22,6 +22,10 @@ import {
 } from 'lucide-react';
 import { useState } from 'react';
 import { getFileTreeActions } from '@/components/FileTree';
+import { TitlebarLanguageMenu } from '@/components/LanguageMenu';
+import { LocationSwitcher } from '@/components/LocationSwitcher';
+import { HeaderOmnibar } from '@/components/Omnibar';
+import { HeaderSettingsButton } from '@/components/SettingsButton';
 import { Tip } from '@/components/Tip';
 import { ToolbarMenubarItems } from '@/components/toolbar-items';
 import { Button } from '@/components/ui/button';
@@ -41,7 +45,8 @@ import {
   MenubarSeparator,
   MenubarTrigger,
 } from '@/components/ui/menubar';
-import { useSidebar } from '@/components/ui/sidebar';
+import { Separator } from '@/components/ui/separator';
+import { SidebarTrigger, useSidebar } from '@/components/ui/sidebar';
 import { toast } from '@/components/ui/toast';
 import { bindingLabel, listCommands, useKeybindingsVersion } from '@/lib/keybindings';
 import {
@@ -72,7 +77,6 @@ function openSettings() {
 export function TitleBar({ onOpenPalette }: { onOpenPalette: () => void }) {
   const { toggleSidebar } = useSidebar();
   const activePanelId = useAppStore((state) => state.activePanelId);
-  const selectedFile = useAppStore((state) => state.selectedFile);
   const contributions = useActiveToolbarContributions();
   useKeybindingsVersion();
   const [aboutOpen, setAboutOpen] = useState(false);
@@ -223,7 +227,9 @@ export function TitleBar({ onOpenPalette }: { onOpenPalette: () => void }) {
   const panelMenu = contributions.menus.panel;
 
   return (
-    <header className="relative z-20 flex h-9 shrink-0 items-center gap-2 border-b border-border bg-sidebar px-2 text-sidebar-foreground select-none">
+    <header className="relative z-20 flex h-(--titlebar-height) shrink-0 items-center gap-2 border-b border-border bg-(--titlebar-background) px-2 text-(--titlebar-foreground) select-none">
+      <SidebarTrigger />
+      <Separator orientation="vertical" className="h-4" />
       <Menubar className="h-7 border-none bg-transparent p-0 shadow-none">
         <MenubarMenu>
           <MenubarTrigger>File</MenubarTrigger>
@@ -284,6 +290,9 @@ export function TitleBar({ onOpenPalette }: { onOpenPalette: () => void }) {
         </MenubarMenu>
       </Menubar>
 
+      <Separator orientation="vertical" className="h-4" />
+      <LocationSwitcher />
+      <HeaderOmnibar />
       <div className="ml-auto flex items-center gap-0.5">
         {contributions.actions.map((action) => (
           <Tip key={action.id} content={action.label} shortcut={action.shortcut}>
@@ -299,9 +308,8 @@ export function TitleBar({ onOpenPalette }: { onOpenPalette: () => void }) {
             </Button>
           </Tip>
         ))}
-        <span className="ml-2 max-w-64 truncate text-xs text-muted-foreground">
-          {selectedFile ?? (activePanelId ? panelTitle(activePanelId) : '')}
-        </span>
+        <TitlebarLanguageMenu />
+        <HeaderSettingsButton />
       </div>
 
       <Dialog open={aboutOpen} onOpenChange={setAboutOpen}>

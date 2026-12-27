@@ -49,13 +49,27 @@ export function GroupHeaderActions(props: IDockviewHeaderActionsProps) {
     api.close();
   };
 
-  const button = (label: string, icon: React.ReactNode, onClick: () => void, disabled = false) => (
+  const button = (
+    label: string,
+    icon: React.ReactNode,
+    onClick: () => void,
+    options: { disabled?: boolean; active?: boolean; destructive?: boolean } = {},
+  ) => (
     <Tip content={label}>
       <button
         type="button"
         aria-label={label}
-        disabled={disabled}
-        className="flex size-6 items-center justify-center rounded-sm text-muted-foreground hover:bg-accent hover:text-foreground disabled:opacity-40"
+        aria-pressed={options.active || undefined}
+        disabled={options.disabled}
+        className={`flex size-(--tabbar-control-size) items-center justify-center rounded-(--tabbar-control-radius) text-(--group-control-foreground) transition-colors outline-none hover:bg-(--group-control-hover-background) hover:text-(--group-control-hover-foreground) focus-visible:ring-(length:--ring-width) focus-visible:ring-ring/50 active:bg-(--group-control-active-background) disabled:pointer-events-none disabled:opacity-(--disabled-opacity) ${
+          options.active
+            ? 'bg-(--group-control-active-background) text-(--group-control-hover-foreground)'
+            : ''
+        } ${
+          options.destructive
+            ? 'hover:bg-(--group-control-close-hover-background) hover:text-(--group-control-close-hover-foreground)'
+            : ''
+        }`}
         onPointerDown={(event) => event.stopPropagation()}
         onClick={(event) => {
           event.stopPropagation();
@@ -68,23 +82,55 @@ export function GroupHeaderActions(props: IDockviewHeaderActionsProps) {
   );
 
   return (
-    <div className="flex items-center gap-0.5 px-1" data-group-id={group.id}>
-      {button('Split right', <Columns2 className="size-3.5" />, () => split('right'), !canSplit)}
-      {button('Split below', <Rows2 className="size-3.5" />, () => split('below'), !canSplit)}
-      {button('Float group', <PictureInPicture2 className="size-3.5" />, () =>
-        containerApi.addFloatingGroup(group, { x: 120, y: 80, width: 720, height: 480 }),
+    <div
+      className="mr-1.5 ml-2 flex shrink-0 items-center gap-(--tabbar-control-gap) self-center rounded-(--tabbar-control-radius) border border-(--tab-border) bg-(--tab-background) p-0.5"
+      data-group-id={group.id}
+    >
+      {button(
+        'Split right',
+        <Columns2 className="size-(--tabbar-control-icon-size)" strokeWidth={1.75} />,
+        () => split('right'),
+        { disabled: !canSplit },
       )}
-      {button('Pop out group', <SquareArrowOutUpRight className="size-3.5" />, () => {
-        void containerApi.addPopoutGroup(group).then((opened) => {
-          if (!opened) toast.add({ title: 'Pop-out was blocked by the browser' });
-        });
-      })}
+      {button(
+        'Split below',
+        <Rows2 className="size-(--tabbar-control-icon-size)" strokeWidth={1.75} />,
+        () => split('below'),
+        { disabled: !canSplit },
+      )}
+      {button(
+        'Float group',
+        <PictureInPicture2 className="size-(--tabbar-control-icon-size)" strokeWidth={1.75} />,
+        () => containerApi.addFloatingGroup(group, { x: 120, y: 80, width: 720, height: 480 }),
+      )}
+      {button(
+        'Pop out group',
+        <SquareArrowOutUpRight className="size-(--tabbar-control-icon-size)" strokeWidth={1.75} />,
+        () => {
+          void containerApi.addPopoutGroup(group).then((opened) => {
+            if (!opened) toast.add({ title: 'Pop-out was blocked by the browser' });
+          });
+        },
+      )}
       {button(
         maximized ? 'Restore group' : 'Maximize group',
-        maximized ? <Minimize2 className="size-3.5" /> : <Maximize2 className="size-3.5" />,
+        maximized ? (
+          <Minimize2 className="size-(--tabbar-control-icon-size)" strokeWidth={1.75} />
+        ) : (
+          <Maximize2 className="size-(--tabbar-control-icon-size)" strokeWidth={1.75} />
+        ),
         () => (maximized ? api.exitMaximized() : api.maximize()),
+        { active: maximized },
       )}
-      {button('Close group', <X className="size-3.5" />, closeGroup)}
+      <span aria-hidden="true" className="mx-0.5 h-5 w-(--border-width) bg-(--tab-border)" />
+      {button(
+        'Close group',
+        <X className="size-(--tabbar-control-icon-size)" strokeWidth={1.75} />,
+        closeGroup,
+        {
+          destructive: true,
+        },
+      )}
     </div>
   );
 }

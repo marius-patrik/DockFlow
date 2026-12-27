@@ -41,6 +41,8 @@ export function AppSidebar() {
   const panelIds = useAppStore((state) => state.panelIds);
   const pinnedPanels = useAppStore((state) => state.pinnedPanels);
   const sidebarPosition = useSetting<string>('appearance.sidebarPosition');
+  const titlebarPlacement = useSetting<string>('appearance.titlebarPlacement');
+  const statusbarPlacement = useSetting<string>('appearance.statusbarPlacement');
 
   useKeyCommand({
     id: 'view.toggle-sidebar',
@@ -78,13 +80,20 @@ export function AppSidebar() {
     <Sidebar
       collapsible="icon"
       side={sidebarPosition === 'right' ? 'right' : 'left'}
-      className="inset-y-auto top-9 bottom-0 h-auto"
+      className="inset-y-auto h-auto"
+      style={{
+        // Sidebar sits strictly between the full-width bars (never under
+        // the titlebar); inset bars let it span the full height instead.
+        top: titlebarPlacement === 'inset' ? 0 : 'var(--titlebar-height)',
+        bottom: statusbarPlacement === 'inset' ? 0 : 'var(--statusbar-height)',
+        height: `calc(100dvh - ${titlebarPlacement === 'inset' ? '0px' : 'var(--titlebar-height)'} - ${statusbarPlacement === 'inset' ? '0px' : 'var(--statusbar-height)'})`,
+      }}
     >
-      {/* Header row matches AppHeader height/border so corners line up in both modes. */}
+      {/* Header row matches titlebar height/border so corners line up in both modes. */}
       {/* biome-ignore lint/a11y/noStaticElementInteractions: empty-space expand affordance; keyboard uses Cmd+B / trigger */}
       {/* biome-ignore lint/a11y/useKeyWithClickEvents: same as above */}
       <div
-        className="flex h-10 shrink-0 items-center border-b border-sidebar-border px-1 group-data-[collapsible=icon]:cursor-e-resize"
+        className="flex h-(--titlebar-height) shrink-0 items-center border-b border-sidebar-border px-1 group-data-[collapsible=icon]:cursor-e-resize"
         onClick={expandOnEmptyClick}
       >
         <div className="min-w-0 flex-1">
@@ -92,7 +101,7 @@ export function AppSidebar() {
         </div>
       </div>
       <SidebarContent
-        className="gap-0 overflow-hidden group-data-[collapsible=icon]:cursor-e-resize"
+        className="min-h-0 flex-1 gap-0 overflow-hidden group-data-[collapsible=icon]:cursor-e-resize"
         onClick={expandOnEmptyClick}
       >
         <SidebarGroup className="shrink-0 p-1 pt-0.5 pb-0">
@@ -151,7 +160,7 @@ export function AppSidebar() {
         </SidebarGroup>
       </SidebarContent>
 
-      <SidebarFooter className="p-1">
+      <SidebarFooter className="mt-auto shrink-0 p-1">
         <AccountMenu />
       </SidebarFooter>
       <SidebarRail />

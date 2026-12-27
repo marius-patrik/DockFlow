@@ -1,5 +1,8 @@
 import { loader } from '@monaco-editor/react';
 import * as monaco from 'monaco-editor';
+import { useEffect } from 'react';
+import { useSetting } from '@/lib/settings';
+import { computedThemeVar } from '@/lib/theme';
 import { useAppStore } from '@/store/app-store';
 
 self.MonacoEnvironment = {
@@ -35,8 +38,36 @@ loader.config({ monaco });
 
 export { monaco };
 
-/** Monaco theme matching the resolved UI theme. */
-export function useMonacoTheme(): 'vs-dark' | 'vs' {
+function hexVar(name: string, fallback: string): string {
+  const value = computedThemeVar(name);
+  return /^#[0-9a-fA-F]{3,8}$/.test(value) ? value : fallback;
+}
+
+/** Monaco theme built from the parametric --editor-* variables. */
+export function useMonacoTheme(): string {
   const resolvedTheme = useAppStore((state) => state.resolvedTheme);
-  return resolvedTheme === 'dark' ? 'vs-dark' : 'vs';
+  const themeVars = useSetting<unknown>('appearance.themeVars');
+  // biome-ignore lint/correctness/useExhaustiveDependencies: themeVars re-applies theme from CSS vars
+  useEffect(() => {
+    const dark = resolvedTheme === 'dark';
+    monaco.editor.defineTheme('dockflow', {
+      base: dark ? 'vs-dark' : 'vs',
+      inherit: true,
+      rules: [],
+      colors: {
+        'editor.background': hexVar('--editor-background', dark ? '#1e1e1e' : '#ffffff'),
+        'editor.foreground': hexVar('--editor-foreground', dark ? '#d4d4d4' : '#000000'),
+        'editor.lineHighlightBackground': hexVar('--editor-line-highlight', '#ffffff0a'),
+        'editor.selectionBackground': hexVar('--editor-selection', '#264f78'),
+        'editorCursor.foreground': hexVar('--editor-cursor', '#aeafad'),
+        'editorLineNumber.foreground': hexVar('--editor-line-number', '#858585'),
+        'editorLineNumber.activeForeground': hexVar('--editor-line-number-active', '#c6c6c6'),
+        'editorIndentGuide.background1': hexVar('--editor-indent-guide', '#404040'),
+        'editorWidget.background': hexVar('--editor-widget-background', '#252526'),
+        'editorWidget.border': hexVar('--editor-widget-border', '#454545'),
+      },
+    });
+    monaco.editor.setTheme('dockflow');
+  }, [resolvedTheme, themeVars]);
+  return 'dockflow';
 }

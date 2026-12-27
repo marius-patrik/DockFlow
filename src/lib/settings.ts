@@ -2,6 +2,7 @@ import { useSyncExternalStore } from 'react';
 import { z } from 'zod';
 import i18n from '@/i18n';
 import { setBindingOverrides } from '@/lib/keybindings';
+import { applyThemeOverrides, parseThemeOverrides } from '@/lib/theme';
 import { type OmnibarLocation, type TabDisplay, useAppStore } from '@/store/app-store';
 import schemaJson from '../../settings.json';
 
@@ -78,6 +79,9 @@ export function mergeWithDefaults(values: SettingsValues | null | undefined): Se
     }
     if (values['keybindings.overrides'] && typeof values['keybindings.overrides'] === 'object') {
       merged['keybindings.overrides'] = values['keybindings.overrides'];
+    }
+    if (values['appearance.themeVars'] && typeof values['appearance.themeVars'] === 'object') {
+      merged['appearance.themeVars'] = values['appearance.themeVars'];
     }
   }
   return merged;
@@ -218,13 +222,21 @@ export function applySettings(values: SettingsValues): void {
           ? 'light'
           : 'dark'
         : 'dark';
-  store.setResolvedTheme(resolveTheme());
+  const resolved = resolveTheme();
+  store.setResolvedTheme(resolved);
+  // Mode class on <html> so inline theme-var overrides win over .light rules.
+  document.documentElement.classList.toggle('dark', resolved === 'dark');
+  document.documentElement.classList.toggle('light', resolved === 'light');
   if (theme === 'system') {
     if (!systemThemeQuery) {
       systemThemeQuery = window.matchMedia('(prefers-color-scheme: light)');
       systemThemeQuery.addEventListener('change', () => {
         if (currentValues['appearance.theme'] === 'system') {
-          useAppStore.getState().setResolvedTheme(resolveTheme());
+          const next = resolveTheme();
+          useAppStore.getState().setResolvedTheme(next);
+          document.documentElement.classList.toggle('dark', next === 'dark');
+          document.documentElement.classList.toggle('light', next === 'light');
+          applyThemeOverrides(parseThemeOverrides(currentValues['appearance.themeVars']), next);
           emitSettings();
         }
       });
@@ -269,6 +281,8 @@ export function applySettings(values: SettingsValues): void {
   if (Array.isArray(pinned) && pinned.every((entry) => typeof entry === 'string')) {
     store.setPinnedPanels(pinned as string[]);
   }
+  // Parametric theme overrides apply last (win over accent colour).
+  applyThemeOverrides(parseThemeOverrides(values['appearance.themeVars']), resolved);
   const overrides = values['keybindings.overrides'];
   if (overrides && typeof overrides === 'object') {
     setBindingOverrides(overrides as Record<string, string>);

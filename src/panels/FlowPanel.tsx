@@ -33,7 +33,8 @@ import {
   registerMermaidLanguage,
 } from '@/lib/mermaid-lang';
 import { useMonacoTheme } from '@/lib/monaco';
-import { confirmDestructiveEnabled } from '@/lib/settings';
+import { confirmDestructiveEnabled, useSetting } from '@/lib/settings';
+import { computedThemeVar } from '@/lib/theme';
 import { useToolbarContributions } from '@/lib/toolbar';
 import { useTRPC } from '@/lib/trpc';
 import { useAppStore } from '@/store/app-store';
@@ -58,6 +59,28 @@ function newKey(): string {
   return Math.random().toString(36).slice(2, 10);
 }
 
+export const BLANK_DIAGRAM_CODE = 'flowchart TD\n';
+
+function blankDiagram(): DiagramItem {
+  return {
+    key: newKey(),
+    serverId: null,
+    name: 'Untitled diagram',
+    code: BLANK_DIAGRAM_CODE,
+    updatedAt: new Date().toISOString(),
+  };
+}
+
+function isUntouchedSample(item: DiagramItem): boolean {
+  return item.name === DEFAULT_DIAGRAM_NAME && item.code === DEFAULT_DIAGRAM_CODE;
+}
+
+function isUntouchedBlank(item: DiagramItem): boolean {
+  return (
+    item.serverId === null && item.name === 'Untitled diagram' && item.code === BLANK_DIAGRAM_CODE
+  );
+}
+
 function loadLocal(): { diagrams: DiagramItem[]; currentKey: string | null } {
   try {
     const raw = localStorage.getItem(LOCAL_KEY);
@@ -67,7 +90,17 @@ function loadLocal(): { diagrams: DiagramItem[]; currentKey: string | null } {
         currentKey?: string | null;
       };
       if (Array.isArray(parsed.diagrams) && parsed.diagrams.length > 0) {
-        return { diagrams: parsed.diagrams, currentKey: parsed.currentKey ?? null };
+        const diagrams = parsed.diagrams;
+        const current = diagrams.find((d) => d.key === parsed.currentKey) ?? null;
+        // Never auto-open the seeded sample (or first saved diagram): only a
+        // diagram the user actually had open stays current. The sample stays
+        // in the list untouched for them to pick explicitly.
+        if (current && !isUntouchedSample(current)) {
+          return { diagrams, currentKey: current.key };
+        }
+        const blank = diagrams.find(isUntouchedBlank) ?? blankDiagram();
+        const next = diagrams.some((d) => d.key === blank.key) ? diagrams : [blank, ...diagrams];
+        return { diagrams: next, currentKey: blank.key };
       }
     }
   } catch {
@@ -75,13 +108,7 @@ function loadLocal(): { diagrams: DiagramItem[]; currentKey: string | null } {
   }
   // No diagram opened yet: start on an empty untitled diagram, immediately
   // editable; edits autosave it as a new diagram (local + server).
-  const item: DiagramItem = {
-    key: newKey(),
-    serverId: null,
-    name: 'Untitled diagram',
-    code: 'flowchart TD\n',
-    updatedAt: new Date().toISOString(),
-  };
+  const item = blankDiagram();
   return { diagrams: [item], currentKey: item.key };
 }
 
@@ -97,22 +124,15 @@ type MermaidApi = typeof import('mermaid').default;
 let mermaidPromise: Promise<MermaidApi> | null = null;
 function loadMermaid(): Promise<MermaidApi> {
   if (!mermaidPromise) {
-    mermaidPromise = import('mermaid').then((module) => {
-      const mermaid = module.default;
-      mermaid.initialize({
-        startOnLoad: false,
-        securityLevel: 'strict',
-        theme: 'dark',
-        fontFamily: 'inherit',
-      });
-      return mermaid;
-    });
+    mermaidPromise = import('mermaid').then((module) => module.default);
   }
   return mermaidPromise;
 }
 
 export function FlowPanel() {
   const monacoTheme = useMonacoTheme();
+  const resolvedTheme = useAppStore((state) => state.resolvedTheme);
+  const themeVars = useSetting<unknown>('appearance.themeVars');
   const trpc = useTRPC();
   const queryClient = useQueryClient();
   const { data: session } = useSession();
@@ -176,14 +196,8 @@ export function FlowPanel() {
       for (const item of local) {
         if (item.serverId !== null) continue;
         if (serverSignatures.has(`${item.name}\n${item.code}`)) continue;
-        // Skip importing the untouched default when the account already has diagrams.
-        if (
-          server.length > 0 &&
-          item.name === DEFAULT_DIAGRAM_NAME &&
-          item.code === DEFAULT_DIAGRAM_CODE
-        ) {
-          continue;
-        }
+        // Never import the untouched seeded sample or a blank untitled.
+        if (isUntouchedSample(item) || isUntouchedBlank(item)) continue;
         try {
           const created = await createMutation.mutateAsync({ name: item.name, code: item.code });
           imported.push({
@@ -207,9 +221,20 @@ export function FlowPanel() {
       const merged = [...imported, ...serverItems].sort((a, b) =>
         b.updatedAt.localeCompare(a.updatedAt),
       );
-      const next = merged.length > 0 ? merged : local;
+      // Keep whatever the user had open (blank untitled included); never
+      // auto-open the first/sample diagram after merge.
+      const currentLocal = local.find((item) => item.key === currentKeyRef.current);
+      let next = merged.length > 0 ? merged : local;
+      if (currentLocal && !next.some((item) => item.key === currentLocal.key)) {
+        next = [currentLocal, ...next];
+      }
       const nextCurrent =
-        next.find((item) => item.key === currentKeyRef.current)?.key ?? next[0]?.key ?? null;
+        next.find((item) => item.key === currentKeyRef.current)?.key ??
+        (() => {
+          const blank = blankDiagram();
+          next = [blank, ...next];
+          return blank.key;
+        })();
       setDiagrams(next);
       setCurrentKey(nextCurrent);
       persistLocal(next, nextCurrent);
@@ -277,15 +302,7 @@ export function FlowPanel() {
     let next = diagrams.filter((d) => d.key !== item.key);
     if (next.length === 0) {
       // Never an empty placeholder: fall back to a blank untitled diagram.
-      next = [
-        {
-          key: newKey(),
-          serverId: null,
-          name: 'Untitled diagram',
-          code: 'flowchart TD\n',
-          updatedAt: new Date().toISOString(),
-        },
-      ];
+      next = [blankDiagram()];
     }
     const nextCurrent = currentKey === item.key ? (next[0]?.key ?? null) : currentKey;
     setDiagrams(next);
@@ -305,12 +322,35 @@ export function FlowPanel() {
 
   // Live preview render (debounced, keeps last good SVG on error).
   const code = current?.code ?? '';
+  // biome-ignore lint/correctness/useExhaustiveDependencies: themeVars re-applies theme from CSS vars
   useEffect(() => {
     const seq = ++renderSeq.current;
     const timer = setTimeout(() => {
       void (async () => {
         try {
           const mermaid = await loadMermaid();
+          const v = (name: string, fallback: string) => computedThemeVar(name) || fallback;
+          mermaid.initialize({
+            startOnLoad: false,
+            securityLevel: 'strict',
+            theme: 'base',
+            fontFamily: v('--font-sans', 'inherit'),
+            themeVariables: {
+              darkMode: resolvedTheme === 'dark',
+              background: v('--mermaid-background', 'transparent'),
+              primaryColor: v('--mermaid-primary', '#1f2020'),
+              primaryTextColor: v('--mermaid-primary-text', '#cccccc'),
+              primaryBorderColor: v('--mermaid-primary-border', '#9370db'),
+              lineColor: v('--mermaid-line', '#d3d3d3'),
+              secondaryColor: v('--mermaid-secondary', '#2a2a2a'),
+              tertiaryColor: v('--mermaid-tertiary', '#1a1a1a'),
+              noteBkgColor: v('--mermaid-note-background', '#fff5ad'),
+              noteTextColor: v('--mermaid-note-text', '#333333'),
+              errorBkgColor: v('--mermaid-error-background', '#552222'),
+              errorTextColor: v('--mermaid-error-text', '#ffcccc'),
+              fontFamily: v('--font-sans', 'inherit'),
+            },
+          });
           const { svg: rendered } = await mermaid.render(`dockflow-mermaid-${seq}`, code);
           if (renderSeq.current === seq) {
             setSvg(rendered);
@@ -324,7 +364,7 @@ export function FlowPanel() {
       })();
     }, 400);
     return () => clearTimeout(timer);
-  }, [code]);
+  }, [code, resolvedTheme, themeVars]);
 
   const download = (blob: Blob, filename: string) => {
     const url = URL.createObjectURL(blob);
@@ -350,7 +390,7 @@ export function FlowPanel() {
       canvas.height = image.naturalHeight * 2;
       const context = canvas.getContext('2d');
       if (!context) return;
-      context.fillStyle = '#111113';
+      context.fillStyle = computedThemeVar('--background') || '#111113';
       context.fillRect(0, 0, canvas.width, canvas.height);
       context.drawImage(image, 0, 0, canvas.width, canvas.height);
       URL.revokeObjectURL(url);
@@ -402,7 +442,7 @@ export function FlowPanel() {
               {
                 id: 'mermaid.new.blank',
                 label: 'Blank flowchart',
-                onSelect: () => createDiagram('Untitled diagram', MERMAID_TEMPLATES[0].code),
+                onSelect: () => createDiagram('Untitled diagram', BLANK_DIAGRAM_CODE),
               },
               ...MERMAID_TEMPLATES.map((template) => ({
                 id: `mermaid.template.${template.name}`,
@@ -490,7 +530,7 @@ export function FlowPanel() {
         id: 'mermaid.new.blank',
         label: 'New diagram',
         icon: FilePlus2,
-        onSelect: () => createDiagram('Untitled diagram', MERMAID_TEMPLATES[0].code),
+        onSelect: () => createDiagram('Untitled diagram', BLANK_DIAGRAM_CODE),
       },
       {
         id: 'mermaid.export-svg',
@@ -512,7 +552,7 @@ export function FlowPanel() {
         id: 'mermaid.new.blank',
         label: 'New diagram',
         icon: FilePlus2,
-        onSelect: () => createDiagram('Untitled diagram', MERMAID_TEMPLATES[0].code),
+        onSelect: () => createDiagram('Untitled diagram', BLANK_DIAGRAM_CODE),
       },
       {
         id: 'mermaid.export-svg',

@@ -2,6 +2,7 @@ import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { ChevronsUpDown, LogIn, LogOut } from 'lucide-react';
 import { useState } from 'react';
 import { siApple, siGithub, siGoogle } from 'simple-icons';
+import { AccountLanguageMenu, SignedOutLanguageMenu } from '@/components/LanguageMenu';
 import { AccountSettingsItem, SignedOutSettingsButton } from '@/components/SettingsButton';
 import { Avatar, AvatarFallback } from '@/components/ui/avatar';
 import { Button } from '@/components/ui/button';
@@ -85,6 +86,9 @@ export function AccountMenu() {
           <SignedOutSettingsButton />
         </SidebarMenuItem>
         <SidebarMenuItem>
+          <SignedOutLanguageMenu />
+        </SidebarMenuItem>
+        <SidebarMenuItem>
           <SidebarMenuButton tooltip="Sign in" onClick={() => setAuthDialogOpen(true)}>
             <LogIn />
             <span>Sign in</span>
@@ -149,6 +153,7 @@ export function AccountMenu() {
             ))}
             <DropdownMenuSeparator />
             <AccountSettingsItem />
+            <AccountLanguageMenu />
             <DropdownMenuItem
               onClick={async () => {
                 await signOut();

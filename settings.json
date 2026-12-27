@@ -14,11 +14,11 @@
               "value": "en"
             },
             {
-              "label": "\u010ce\u0161tina",
+              "label": "Čeština",
               "value": "cs"
             },
             {
-              "label": "Sloven\u010dina",
+              "label": "Slovenčina",
               "value": "sk"
             }
           ],
@@ -90,7 +90,7 @@
           "label": "Omnibar location",
           "options": [
             {
-              "label": "Header",
+              "label": "Titlebar",
               "value": "header"
             },
             {
@@ -131,7 +131,32 @@
               "value": "account"
             },
             {
-              "label": "Header",
+              "label": "Titlebar",
+              "value": "header"
+            },
+            {
+              "label": "Status bar",
+              "value": "statusbar"
+            },
+            {
+              "label": "Hidden",
+              "value": "hidden"
+            }
+          ]
+        },
+        {
+          "key": "general.languageMenuLocation",
+          "label": "Language menu location",
+          "description": "Where the language menu lives. Applies immediately.",
+          "type": "select",
+          "default": "account",
+          "options": [
+            {
+              "label": "Account menu",
+              "value": "account"
+            },
+            {
+              "label": "Titlebar",
               "value": "header"
             },
             {
@@ -276,6 +301,40 @@
           "min": 180,
           "max": 480,
           "step": 4
+        },
+        {
+          "key": "appearance.titlebarPlacement",
+          "label": "Titlebar placement",
+          "description": "Full width spans over the sidebar; next to sidebar insets it beside the sidebar.",
+          "type": "select",
+          "default": "full",
+          "options": [
+            {
+              "label": "Full width",
+              "value": "full"
+            },
+            {
+              "label": "Next to sidebar",
+              "value": "inset"
+            }
+          ]
+        },
+        {
+          "key": "appearance.statusbarPlacement",
+          "label": "Status bar placement",
+          "description": "Full width spans under the sidebar; next to sidebar insets it beside the sidebar.",
+          "type": "select",
+          "default": "full",
+          "options": [
+            {
+              "label": "Full width",
+              "value": "full"
+            },
+            {
+              "label": "Next to sidebar",
+              "value": "inset"
+            }
+          ]
         }
       ],
       "id": "appearance",

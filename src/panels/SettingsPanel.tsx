@@ -3,6 +3,7 @@ import { useMutation, useQuery } from '@tanstack/react-query';
 import { ArrowDown, ArrowUp, Pin, PinOff, RotateCcw, Save, Search, X } from 'lucide-react';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { PANEL_ICONS } from '@/components/panel-icons';
+import { ThemeEditor } from '@/components/ThemeEditor';
 import { Tip } from '@/components/Tip';
 import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert';
 import { Button } from '@/components/ui/button';
@@ -115,6 +116,7 @@ export function SettingsPanel() {
         ...rawNext,
         'general.pinnedPanels': extras['general.pinnedPanels'],
         'keybindings.overrides': extras['keybindings.overrides'],
+        'appearance.themeVars': extras['appearance.themeVars'],
       };
       const updatedAt = new Date().toISOString();
       saveLocalSettings(next, updatedAt);
@@ -247,6 +249,12 @@ export function SettingsPanel() {
               onSelect: () => setTab('pinned'),
             },
             {
+              id: 'settings.view.theme',
+              label: 'Theme variables',
+              checked: tab === 'theme',
+              onSelect: () => setTab('theme'),
+            },
+            {
               id: 'settings.view.keybindings',
               label: 'Keybindings',
               checked: tab === 'keybindings',
@@ -337,7 +345,11 @@ export function SettingsPanel() {
         </Alert>
       ) : null}
 
-      {tab === 'pinned' ? (
+      {tab === 'theme' ? (
+        <ScrollArea className="min-h-0 flex-1">
+          <ThemeEditor />
+        </ScrollArea>
+      ) : tab === 'pinned' ? (
         <ScrollArea className="min-h-0 flex-1">
           <PinnedPanelsEditor />
         </ScrollArea>

@@ -4,8 +4,35 @@ import { Eraser } from 'lucide-react';
 import { useEffect, useRef } from 'react';
 import { useSession } from '@/lib/auth-client';
 import { useSetting } from '@/lib/settings';
+import { computedThemeVar } from '@/lib/theme';
 import { useToolbarContributions } from '@/lib/toolbar';
 import { useAppStore } from '@/store/app-store';
+
+function terminalTheme() {
+  const v = (name: string, fallback: string) => computedThemeVar(name) || fallback;
+  return {
+    background: v('--terminal-background', '#0a0a0a'),
+    foreground: v('--terminal-foreground', '#e5e5e5'),
+    cursor: v('--terminal-cursor', '#e5e5e5'),
+    selectionBackground: v('--terminal-selection', '#ffffff33'),
+    black: v('--terminal-black', '#000000'),
+    red: v('--terminal-red', '#cd3131'),
+    green: v('--terminal-green', '#0dbc79'),
+    yellow: v('--terminal-yellow', '#e5e510'),
+    blue: v('--terminal-blue', '#2472c8'),
+    magenta: v('--terminal-magenta', '#bc3fbc'),
+    cyan: v('--terminal-cyan', '#11a8cd'),
+    white: v('--terminal-white', '#e5e5e5'),
+    brightBlack: v('--terminal-bright-black', '#666666'),
+    brightRed: v('--terminal-bright-red', '#f14c4c'),
+    brightGreen: v('--terminal-bright-green', '#23d18b'),
+    brightYellow: v('--terminal-bright-yellow', '#f5f543'),
+    brightBlue: v('--terminal-bright-blue', '#3b8eea'),
+    brightMagenta: v('--terminal-bright-magenta', '#d670d6'),
+    brightCyan: v('--terminal-bright-cyan', '#29b8db'),
+    brightWhite: v('--terminal-bright-white', '#ffffff'),
+  };
+}
 
 export function TerminalPanel() {
   const containerRef = useRef<HTMLDivElement>(null);
@@ -17,6 +44,7 @@ export function TerminalPanel() {
   const scrollback = useSetting<number>('terminal.scrollback');
   const shell = useSetting<string>('terminal.shell');
   const resolvedTheme = useAppStore((state) => state.resolvedTheme);
+  const themeVars = useSetting<unknown>('appearance.themeVars');
 
   // biome-ignore lint/correctness/useExhaustiveDependencies: reconnect only on session/shell; other settings apply live below
   useEffect(() => {
@@ -27,13 +55,10 @@ export function TerminalPanel() {
     const terminal = new Terminal({
       cursorBlink: cursorBlink !== false,
       cursorStyle: cursorStyle === 'bar' || cursorStyle === 'underline' ? cursorStyle : 'block',
-      fontFamily: 'ui-monospace, SFMono-Regular, Menlo, monospace',
+      fontFamily: computedThemeVar('--font-mono') || 'ui-monospace, monospace',
       fontSize: typeof fontSize === 'number' ? fontSize : 13,
       scrollback: typeof scrollback === 'number' ? scrollback : 5000,
-      theme:
-        resolvedTheme === 'dark'
-          ? { background: '#0a0a0a', foreground: '#e5e5e5' }
-          : { background: '#ffffff', foreground: '#171717' },
+      theme: terminalTheme(),
     });
     const fitAddon = new FitAddon();
     terminal.loadAddon(fitAddon);
@@ -81,6 +106,7 @@ export function TerminalPanel() {
     // changing shell reconnects the session.
   }, [session, shell]);
 
+  // biome-ignore lint/correctness/useExhaustiveDependencies: themeVars re-applies theme from CSS vars
   useEffect(() => {
     const terminal = terminalRef.current;
     if (!terminal) return;
@@ -90,11 +116,9 @@ export function TerminalPanel() {
     }
     terminal.options.cursorBlink = cursorBlink !== false;
     if (typeof scrollback === 'number') terminal.options.scrollback = scrollback;
-    terminal.options.theme =
-      resolvedTheme === 'dark'
-        ? { background: '#0a0a0a', foreground: '#e5e5e5' }
-        : { background: '#ffffff', foreground: '#171717' };
-  }, [fontSize, cursorStyle, cursorBlink, scrollback, resolvedTheme]);
+    terminal.options.theme = terminalTheme();
+    terminal.options.fontFamily = computedThemeVar('--font-mono') || terminal.options.fontFamily;
+  }, [fontSize, cursorStyle, cursorBlink, scrollback, resolvedTheme, themeVars]);
 
   useToolbarContributions('terminal', {
     menus: {
@@ -139,10 +163,5 @@ export function TerminalPanel() {
     );
   }
 
-  return (
-    <div
-      ref={containerRef}
-      className={`h-full w-full p-2 ${resolvedTheme === 'dark' ? 'bg-[#0a0a0a]' : 'bg-white'}`}
-    />
-  );
+  return <div ref={containerRef} className="h-full w-full bg-(--terminal-background) p-2" />;
 }
