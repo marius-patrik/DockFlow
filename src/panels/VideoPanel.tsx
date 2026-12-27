@@ -29,11 +29,6 @@ import { useKeyCommand } from '@/lib/keybindings';
 import { openPanel } from '@/lib/layout';
 import { useOmnibarContribution } from '@/lib/omnibar';
 import { getSettingsValues, useSetting } from '@/lib/settings';
-import {
-  formatVideoStatus,
-  resolveAccessibility,
-  resolveViewMode,
-} from '@/lib/video-interface';
 import { useToolbarContributions } from '@/lib/toolbar';
 import { useTRPC } from '@/lib/trpc';
 import {
@@ -67,6 +62,7 @@ import {
   type RemoteCommand,
   VIDEO_CONTROL_ACTIONS,
 } from '@/lib/video-extensions';
+import { formatVideoStatus, resolveAccessibility, resolveViewMode } from '@/lib/video-interface';
 import {
   addRecentMedia,
   classifyPastedSource,
@@ -1388,9 +1384,19 @@ export function VideoPanel() {
       }}
       onMouseMove={onMouseMoveControls}
     >
-      {theatre || windowPrefs.miniPlayer || windowPrefs.minimal || resolveViewMode(viewModeSetting, isFullscreen).showSidebar === false ? null : (
+      {theatre ||
+      windowPrefs.miniPlayer ||
+      windowPrefs.minimal ||
+      resolveViewMode(viewModeSetting, isFullscreen).showSidebar === false ? null : (
         <VideoLibrarySidebar
-          statusLine={{ codec: opened?.pipeline ?? null, bufferedSec: buffered.length ? Math.max(...buffered.map((range) => range.endSec - position)) : null, rate, buffering }}
+          statusLine={{
+            codec: opened?.pipeline ?? null,
+            bufferedSec: buffered.length
+              ? Math.max(...buffered.map((range) => range.endSec - position))
+              : null,
+            rate,
+            buffering,
+          }}
           currentPath={currentPath}
           currentTitle={opened?.title ?? ''}
           onApplyFilter={(chain) =>

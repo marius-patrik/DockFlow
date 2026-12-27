@@ -197,9 +197,7 @@ export function VideoInterfaceSection({
           aria-label={t('video.interface.reducedMotion')}
           className="h-7 rounded-md border bg-background px-1 text-xs"
           value={reducedMotion ?? 'auto'}
-          onChange={(event) =>
-            updateSettingsValues({ 'video.reducedMotion': event.target.value })
-          }
+          onChange={(event) => updateSettingsValues({ 'video.reducedMotion': event.target.value })}
         >
           <option value="auto">Auto</option>
           <option value="on">On</option>

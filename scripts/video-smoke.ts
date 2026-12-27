@@ -1889,6 +1889,11 @@ check(
     'discNavigation procedure present (auto-MCP)',
     'discNavigation' in videoRouter._def.procedures,
   );
+  check(
+    'interface procedures present (auto-MCP, §26)',
+    'interfaceCatalogue' in videoRouter._def.procedures &&
+      'interfaceResolve' in videoRouter._def.procedures,
+  );
   await rm(path.join(process.cwd(), 'video-output', 'disc'), { recursive: true, force: true });
 }
 

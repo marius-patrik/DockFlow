@@ -10,14 +10,14 @@ import { VideoConvertSection } from '@/components/video/VideoConvertSection';
 import { VideoDiscCaptureSection } from '@/components/video/VideoDiscCaptureSection';
 import { VideoExtensionsSection } from '@/components/video/VideoExtensionsSection';
 import { VideoInterfaceSection } from '@/components/video/VideoInterfaceSection';
-import { useSetting } from '@/lib/settings';
-import { parseIdList, VIDEO_DOCKED_SECTIONS, type VideoStatusInput } from '@/lib/video-interface';
 import { VideoMetadataSection } from '@/components/video/VideoMetadataSection';
 import { VideoMoreSection } from '@/components/video/VideoMoreSection';
 import { VideoNetworkSection } from '@/components/video/VideoNetworkSection';
 import { VideoPreferencesSection } from '@/components/video/VideoPreferencesSection';
+import { useSetting } from '@/lib/settings';
 import { useTRPC } from '@/lib/trpc';
 import type { RemoteCommand } from '@/lib/video-extensions';
+import { parseIdList, VIDEO_DOCKED_SECTIONS, type VideoStatusInput } from '@/lib/video-interface';
 
 /** Video library sidebar (slice 3): scan, continue watching, library
  * grid/list, playlists + smart playlists, bookmarks for current file. */
@@ -311,7 +311,9 @@ export function VideoLibrarySidebar({
           onRemoteCommand={onRemoteCommand}
         />
       ) : null}
-      {show('disc') ? <VideoDiscCaptureSection onPlayPath={(itemPath) => onPlay(itemPath, 0)} /> : null}
+      {show('disc') ? (
+        <VideoDiscCaptureSection onPlayPath={(itemPath) => onPlay(itemPath, 0)} />
+      ) : null}
       {snapshotSection}
       {show('convert') ? <VideoConvertSection currentPath={currentPath} /> : null}
       {show('preferences') ? <VideoPreferencesSection /> : null}
