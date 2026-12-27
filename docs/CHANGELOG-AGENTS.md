@@ -4770,3 +4770,9 @@ Older entries: `docs/maintenance-log-archive.md`.
   from `src/lib/theme.ts` (2959 → 166; `theme-registry.ts` is the
   single catalogue), registry deduped (identical Shape trio +
   legacy-alias window-control entries), theme-drift FAILs 11 → 4.
+- 2026-12-27: TODO.md format (Patrik 22:01/22:02): Priority section
+  moved above Active, section numbers removed, entries numbered with
+  stable globally-unique numbers, emojis on section headers only;
+  backlog order Styling, Repository, God-files, Autonomy,
+  Strict-plus, then rest. Counts/slices refreshed from tonight's
+  merges (parity 2,298/5,012 merged). AGENTS rule updated.

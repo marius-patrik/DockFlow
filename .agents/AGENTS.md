@@ -52,8 +52,8 @@ Binaries in `~/workspace/tools/` (typst, pandoc, headless Chrome for tests).
   rules and docs state what the system does/is (positive statements), kept
   up to date in the same change; stale/negative framing gets rewritten,
   not appended to. Verify script enforces freshness.
-- **TODO.md is the canonical todo list** (Patrik 2026-12-27 21:46/21:56):
-  numbered sections, lettered entries, stable IDs (1a, 2b…; moves keep ID, never reused), emojis on section headers only, one Active + Decisions section. Every completion/merge/request/decision updates it same-change; todo answers read from it complete, no sample.
+- **TODO.md is the canonical todo list** (Patrik 2026-12-27 21:46, format 22:01):
+  unnumbered sections (Urgent, Priority, Active, Backlog, Integration, Decisions, Infra, Done), numbered entries with stable globally-unique numbers (moves keep number, never reused), emojis on section headers only. Backlog order: Styling, Repository, God-files, Autonomy, Strict-plus, then rest. Every completion/merge/request/decision updates it same-change; todo answers read from it complete, no sample.
 - **Entire app API as MCP** (Patrik 2026-12-27): AI features work by
   exposing the whole app API (tRPC procedures + panel actions) as an MCP
   server; agents get exactly human-level control through the same API,
