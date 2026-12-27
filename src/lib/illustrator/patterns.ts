@@ -10,7 +10,12 @@ import {
   type VectorNode,
 } from './model';
 
-export interface Bounds { x: number; y: number; width: number; height: number }
+export interface Bounds {
+  x: number;
+  y: number;
+  width: number;
+  height: number;
+}
 
 /** Pattern system (parity §8 Patterns): tile types, placements,
  * pattern maker from selection, libraries, transform-pattern-only,
@@ -201,7 +206,7 @@ export function patternFromSelection(
   const artworkNodes = selected.filter((n) => n !== tileBoundsNode);
   const bounds = tileBoundsNode
     ? nodeBounds(tileBoundsNode)
-    : artworkNodes.reduce<Bounds | null>((acc, n) => {
+    : (artworkNodes.reduce<Bounds | null>((acc, n) => {
         const b = nodeBounds(n);
         if (!acc) return b;
         const x = Math.min(acc.x, b.x);
@@ -212,7 +217,7 @@ export function patternFromSelection(
           width: Math.max(acc.x + acc.width, b.x + b.width) - x,
           height: Math.max(acc.y + acc.height, b.y + b.height) - y,
         };
-      }, null) ?? { x: 0, y: 0, width: 48, height: 48 };
+      }, null) ?? { x: 0, y: 0, width: 48, height: 48 });
   const artwork = artworkNodes.map((n) => translateNode(n, -bounds.x, -bounds.y));
   const swatch: Swatch = {
     id: newId('swatch'),
@@ -223,9 +228,9 @@ export function patternFromSelection(
     paint: undefined,
   } as Swatch;
   const paint = defaultPatternPaint({
-    tileWidth: Math.max(2, bounds.width),
-    tileHeight: Math.max(2, bounds.height),
-    scale: Math.max(2, bounds.width),
+    tileWidth: Math.max(2, Math.round(bounds.width * 100) / 100),
+    tileHeight: Math.max(2, Math.round(bounds.height * 100) / 100),
+    scale: Math.max(2, Math.round(bounds.width * 100) / 100),
     artwork,
     swatchId: swatch.id,
     background: null,
@@ -434,7 +439,11 @@ export function exportPatternLibrary(doc: VectorDocument, name = 'Pattern Librar
   const patterns = doc.swatches
     .filter((s) => s.kind === 'pattern' && s.paint?.type === 'pattern')
     .map((s) => ({ name: s.name, paint: s.paint as PatternPaint }));
-  return JSON.stringify({ format: 'dockflow-pattern-library', version: 1, name, patterns }, null, 2);
+  return JSON.stringify(
+    { format: 'dockflow-pattern-library', version: 1, name, patterns },
+    null,
+    2,
+  );
 }
 
 export function importPatternLibrary(

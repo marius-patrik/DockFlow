@@ -342,13 +342,13 @@
 
 ### Patterns
 
-- [ ] Pattern swatches: apply as fill/stroke, transform pattern tile independently (tilde drag)
-- [ ] Pattern Options panel: tile type (grid/brick by row/column/hex by column/row), width/height, overlap
-- [ ] Pattern editing mode: dim copies, show tile edge, copies count, fade
-- [ ] Pattern maker from selection; pattern tile bounds object support
-- [ ] Pattern libraries: built-in sets, open/save library
-- [ ] Move/rotate/scale pattern only via Transform dialog toggles
-- [ ] Expand pattern fill to objects; pattern swatch update propagates to artwork
+- [x] Pattern swatches: apply as fill/stroke, transform pattern tile independently (tilde drag) (slice 24: `patterns.ts` engine + Pattern Options editor + `illustrator.patternOp`/`patternMaker`/`patternLibraries` auto-MCP)
+- [x] Pattern Options panel: tile type (grid/brick by row/column/hex by column/row), width/height, overlap (slice 24: `patterns.ts` engine + Pattern Options editor + `illustrator.patternOp`/`patternMaker`/`patternLibraries` auto-MCP)
+- [x] Pattern editing mode: dim copies, show tile edge, copies count, fade (slice 24: `patterns.ts` engine + Pattern Options editor + `illustrator.patternOp`/`patternMaker`/`patternLibraries` auto-MCP)
+- [x] Pattern maker from selection; pattern tile bounds object support (slice 24: `patterns.ts` engine + Pattern Options editor + `illustrator.patternOp`/`patternMaker`/`patternLibraries` auto-MCP)
+- [x] Pattern libraries: built-in sets, open/save library (slice 24: `patterns.ts` engine + Pattern Options editor + `illustrator.patternOp`/`patternMaker`/`patternLibraries` auto-MCP)
+- [x] Move/rotate/scale pattern only via Transform dialog toggles (slice 24: `patterns.ts` engine + Pattern Options editor + `illustrator.patternOp`/`patternMaker`/`patternLibraries` auto-MCP)
+- [x] Expand pattern fill to objects; pattern swatch update propagates to artwork (slice 24: `patterns.ts` engine + Pattern Options editor + `illustrator.patternOp`/`patternMaker`/`patternLibraries` auto-MCP)
 
 ### Harmonies, recolour, colour management
 

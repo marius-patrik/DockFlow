@@ -1,6 +1,11 @@
 import { TRPCError } from '@trpc/server';
 import { z } from 'zod';
-import { normalizeDocument, normalizePaint, type PatternPaint, type VectorDocument } from '../lib/illustrator/model';
+import {
+  normalizeDocument,
+  normalizePaint,
+  type PatternPaint,
+  type VectorDocument,
+} from '../lib/illustrator/model';
 import {
   applyPatternToSelection,
   builtinPatternLibraries,
@@ -43,7 +48,13 @@ export const illustratorPatternProcedures = {
         target: z.enum(['fill', 'stroke']).default('fill'),
         swatchId: id.optional(),
         transform: z
-          .object({ dx: num.optional(), dy: num.optional(), rotation: num.optional(), scaleX: num.optional(), scaleY: num.optional() })
+          .object({
+            dx: num.optional(),
+            dy: num.optional(),
+            rotation: num.optional(),
+            scaleX: num.optional(),
+            scaleY: num.optional(),
+          })
           .optional(),
         bounds: z.object({ x: num, y: num, width: num, height: num }).optional(),
       }),
@@ -57,14 +68,17 @@ export const illustratorPatternProcedures = {
           break;
         case 'transform-only':
           paint = transformPatternOnly(paint, input.transform ?? {});
-          if (input.nodeIds.length) document = applyPatternToSelection(document, input.nodeIds, paint, input.target);
+          if (input.nodeIds.length)
+            document = applyPatternToSelection(document, input.nodeIds, paint, input.target);
           break;
         case 'expand':
-          if (!input.nodeId) throw new TRPCError({ code: 'BAD_REQUEST', message: 'nodeId is required' });
+          if (!input.nodeId)
+            throw new TRPCError({ code: 'BAD_REQUEST', message: 'nodeId is required' });
           document = expandPattern(document, input.nodeId);
           break;
         case 'update-swatch':
-          if (!input.swatchId) throw new TRPCError({ code: 'BAD_REQUEST', message: 'swatchId is required' });
+          if (!input.swatchId)
+            throw new TRPCError({ code: 'BAD_REQUEST', message: 'swatchId is required' });
           document = updatePatternSwatch(document, input.swatchId, paint);
           break;
         case 'placements':
@@ -73,30 +87,56 @@ export const illustratorPatternProcedures = {
       return {
         document,
         paint,
-        placements: patternPlacements(paint, input.bounds ?? { x: 0, y: 0, width: 240, height: 240 }),
+        placements: patternPlacements(
+          paint,
+          input.bounds ?? { x: 0, y: 0, width: 240, height: 240 },
+        ),
       };
     }),
   patternMaker: protectedProcedure
-    .input(z.object({ document: documentInput, nodeIds: z.array(id).min(1).max(512), name: z.string().min(1).max(120).default('New Pattern') }))
+    .input(
+      z.object({
+        document: documentInput,
+        nodeIds: z.array(id).min(1).max(512),
+        name: z.string().min(1).max(120).default('New Pattern'),
+      }),
+    )
     .mutation(async ({ input }) => {
       try {
         return patternFromSelection(doc(input), input.nodeIds, input.name);
       } catch (error) {
-        throw new TRPCError({ code: 'BAD_REQUEST', message: error instanceof Error ? error.message : 'Pattern maker failed' });
+        throw new TRPCError({
+          code: 'BAD_REQUEST',
+          message: error instanceof Error ? error.message : 'Pattern maker failed',
+        });
       }
     }),
   patternLibraries: protectedProcedure
-    .input(z.object({ document: documentInput.optional(), op: z.enum(['builtin', 'export', 'import']).default('builtin'), text: z.string().max(4 * 1024 * 1024).optional(), name: z.string().max(120).optional() }))
+    .input(
+      z.object({
+        document: documentInput.optional(),
+        op: z.enum(['builtin', 'export', 'import']).default('builtin'),
+        text: z
+          .string()
+          .max(4 * 1024 * 1024)
+          .optional(),
+        name: z.string().max(120).optional(),
+      }),
+    )
     .mutation(async ({ input }) => {
       if (input.op === 'builtin') return { libraries: builtinPatternLibraries() };
-      if (!input.document) throw new TRPCError({ code: 'BAD_REQUEST', message: 'document is required' });
+      if (!input.document)
+        throw new TRPCError({ code: 'BAD_REQUEST', message: 'document is required' });
       const document = doc({ document: input.document });
       if (input.op === 'export') return { text: exportPatternLibrary(document, input.name) };
       if (!input.text) throw new TRPCError({ code: 'BAD_REQUEST', message: 'text is required' });
       try {
         return importPatternLibrary(document, input.text);
       } catch (error) {
-        throw new TRPCError({ code: 'BAD_REQUEST', message: error instanceof Error ? error.message : 'Import failed' });
+        throw new TRPCError({
+          code: 'BAD_REQUEST',
+          message: error instanceof Error ? error.message : 'Import failed',
+        });
       }
     }),
 };

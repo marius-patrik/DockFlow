@@ -4112,3 +4112,5 @@ Older entries: `docs/maintenance-log-archive.md`.
   `--dock-attention-height`. STYLING-ENGINE §H 3 boxes flipped.
 
 - 2026-12-27: Vector slice 23 stroke system (§9): dashAlign corners, strokePreviewBounds, outlineStrokeFull, illustrator.strokeProbe/outlineStrokeFull auto-MCP, renderer + Appearance panel; parity 372→377 checked / 337 open; unit tests 6/6.
+
+- 2026-12-27: Vector slice 24 patterns (§8): tile types grid/brick/hex, Pattern Options editor, maker/libraries/expand/propagation, illustrator.pattern* auto-MCP; parity 377→384 checked / 330 open; unit tests 6/6.

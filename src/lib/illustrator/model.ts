@@ -132,9 +132,7 @@ export interface PatternPaint {
   scaleX?: number | undefined;
   scaleY?: number | undefined;
   /** Pattern editing mode options. */
-  editing?:
-    | { dimCopies: boolean; showTileEdge: boolean; copies: number; fade: number }
-    | undefined;
+  editing?: { dimCopies: boolean; showTileEdge: boolean; copies: number; fade: number } | undefined;
 }
 export type Paint =
   | { type: 'none' }
@@ -1739,9 +1737,7 @@ export function normalizePaint(input: unknown): Paint {
         ? (raw.tileType as PatternTileType)
         : undefined,
       tileWidth:
-        typeof raw.tileWidth === 'number'
-          ? Math.min(2000, Math.max(2, raw.tileWidth))
-          : undefined,
+        typeof raw.tileWidth === 'number' ? Math.min(2000, Math.max(2, raw.tileWidth)) : undefined,
       tileHeight:
         typeof raw.tileHeight === 'number'
           ? Math.min(2000, Math.max(2, raw.tileHeight))

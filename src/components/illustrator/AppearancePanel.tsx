@@ -52,7 +52,6 @@ import {
   type GraphicStyle,
   newId,
   type Paint,
-  type PatternMotif,
   type Swatch,
   solidPaint,
   type VectorDocument,

@@ -9,6 +9,12 @@ export const WHATS_NEW: WhatsNewEntry[] = [
   {
     date: '2026-12-27',
     title:
+      'Vector patterns: grid, brick and hex tile types with tile width/height and overlap, pattern editing options, transform-tile-only controls, library presets, pattern maker from selection, and expand pattern fill to objects',
+    surface: 'Vector → Appearance',
+  },
+  {
+    date: '2026-12-27',
+    title:
       'Vector strokes: align dashes to corners and path ends (lengths adjust to fit), preview bounds include stroke weight, caps, arrowheads and width profiles, and Outline Stroke expands dashes, arrowheads and variable width faithfully',
     surface: 'Vector → Appearance',
   },

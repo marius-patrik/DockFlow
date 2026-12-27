@@ -190,6 +190,32 @@ check(
     doc21.swatches.length,
 );
 
+// Slice 24: patterns (§8).
+const patterns24 = await import('../src/lib/illustrator/patterns');
+const { illustratorPatternProcedures: patternProcs24 } = await import(
+  '../src/server/illustrator-patterns'
+);
+check(
+  'slice24 procedures present (auto-MCP)',
+  'patternOp' in patternProcs24 &&
+    'patternMaker' in patternProcs24 &&
+    'patternLibraries' in patternProcs24,
+);
+check(
+  'slice24 hex pitch',
+  patterns24.patternPitch(patterns24.defaultPatternPaint({ tileType: 'hex-row', tileHeight: 40 }))
+    .pitchY === 30,
+);
+check(
+  'slice24 placements + libraries',
+  patterns24.patternPlacements(patterns24.defaultPatternPaint(), {
+    x: 0,
+    y: 0,
+    width: 100,
+    height: 100,
+  }).length > 9 && patterns24.builtinPatternLibraries().length >= 2,
+);
+
 if (failures) process.exit(1);
 console.log('illustrator smoke: all ok');
 

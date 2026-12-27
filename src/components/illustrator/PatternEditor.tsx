@@ -1,14 +1,41 @@
 import { ColorPicker } from '@/components/ColorPicker';
-import type { PatternMotif, PatternPaint, PatternTileType } from '@/lib/illustrator/model';
-import { builtinPatternLibraries, PATTERN_TILE_TYPES, transformPatternOnly } from '@/lib/illustrator/patterns';
 import { Input } from '@/components/ui/input';
+import type { PatternMotif, PatternPaint, PatternTileType } from '@/lib/illustrator/model';
+import {
+  builtinPatternLibraries,
+  PATTERN_TILE_TYPES,
+  transformPatternOnly,
+} from '@/lib/illustrator/patterns';
 
-function NumberField({ label, value, min, max, onChange }: { label: string; value: number; min?: number; max?: number; onChange: (value: number) => void }) {
+function NumberField({
+  label,
+  value,
+  min,
+  max,
+  onChange,
+}: {
+  label: string;
+  value: number;
+  min?: number;
+  max?: number;
+  onChange: (value: number) => void;
+}) {
   return (
     // biome-ignore lint/a11y/noLabelWithoutControl: label wraps the Input
     <label className="flex items-center gap-1 text-xs text-muted-foreground">
       {label}
-      <Input type="number" className="h-7 w-16 px-1 text-xs" value={Math.round(value * 100) / 100} min={min} max={max} aria-label={label} onChange={(e) => { const next = Number.parseFloat(e.target.value); if (Number.isFinite(next)) onChange(next); }} />
+      <Input
+        type="number"
+        className="h-7 w-16 px-1 text-xs"
+        value={Math.round(value * 100) / 100}
+        min={min}
+        max={max}
+        aria-label={label}
+        onChange={(e) => {
+          const next = Number.parseFloat(e.target.value);
+          if (Number.isFinite(next)) onChange(next);
+        }}
+      />
     </label>
   );
 }
@@ -65,33 +92,107 @@ export function PatternEditor({
         onChange={(background) => onChange({ ...paint, background })}
       />
       <div className="flex flex-wrap gap-2">
-        <NumberField label="Tile W" value={paint.tileWidth ?? paint.scale} min={2} max={2000} onChange={(tileWidth) => onChange({ ...paint, tileWidth })} />
-        <NumberField label="Tile H" value={paint.tileHeight ?? paint.scale} min={2} max={2000} onChange={(tileHeight) => onChange({ ...paint, tileHeight })} />
-        <NumberField label="Rotate" value={paint.rotation} min={-360} max={360} onChange={(rotation) => onChange({ ...paint, rotation })} />
-        <NumberField label="Offset X" value={paint.offsetX} min={-2000} max={2000} onChange={(offsetX) => onChange({ ...paint, offsetX })} />
-        <NumberField label="Offset Y" value={paint.offsetY} min={-2000} max={2000} onChange={(offsetY) => onChange({ ...paint, offsetY })} />
+        <NumberField
+          label="Tile W"
+          value={paint.tileWidth ?? paint.scale}
+          min={2}
+          max={2000}
+          onChange={(tileWidth) => onChange({ ...paint, tileWidth })}
+        />
+        <NumberField
+          label="Tile H"
+          value={paint.tileHeight ?? paint.scale}
+          min={2}
+          max={2000}
+          onChange={(tileHeight) => onChange({ ...paint, tileHeight })}
+        />
+        <NumberField
+          label="Rotate"
+          value={paint.rotation}
+          min={-360}
+          max={360}
+          onChange={(rotation) => onChange({ ...paint, rotation })}
+        />
+        <NumberField
+          label="Offset X"
+          value={paint.offsetX}
+          min={-2000}
+          max={2000}
+          onChange={(offsetX) => onChange({ ...paint, offsetX })}
+        />
+        <NumberField
+          label="Offset Y"
+          value={paint.offsetY}
+          min={-2000}
+          max={2000}
+          onChange={(offsetY) => onChange({ ...paint, offsetY })}
+        />
       </div>
       <label className="flex items-center gap-2 text-xs">
-        <input type="checkbox" checked={paint.overlapFront !== false} onChange={(e) => onChange({ ...paint, overlapFront: e.target.checked })} />
+        <input
+          type="checkbox"
+          checked={paint.overlapFront !== false}
+          onChange={(e) => onChange({ ...paint, overlapFront: e.target.checked })}
+        />
         Overlap: front copies on top
       </label>
       <fieldset className="space-y-1 rounded border p-2">
         <legend className="px-1 text-[11px] text-muted-foreground">Pattern editing mode</legend>
         <label className="flex items-center gap-2 text-xs">
-          <input type="checkbox" checked={editing.dimCopies} onChange={(e) => patchEditing({ dimCopies: e.target.checked })} /> Dim copies
+          <input
+            type="checkbox"
+            checked={editing.dimCopies}
+            onChange={(e) => patchEditing({ dimCopies: e.target.checked })}
+          />{' '}
+          Dim copies
         </label>
         <label className="flex items-center gap-2 text-xs">
-          <input type="checkbox" checked={editing.showTileEdge} onChange={(e) => patchEditing({ showTileEdge: e.target.checked })} /> Show tile edge
+          <input
+            type="checkbox"
+            checked={editing.showTileEdge}
+            onChange={(e) => patchEditing({ showTileEdge: e.target.checked })}
+          />{' '}
+          Show tile edge
         </label>
         <div className="flex flex-wrap gap-2">
-          <NumberField label="Copies" value={editing.copies} min={1} max={9} onChange={(copies) => patchEditing({ copies })} />
-          <NumberField label="Fade %" value={Math.round(editing.fade * 100)} min={0} max={100} onChange={(fade) => patchEditing({ fade: fade / 100 })} />
+          <NumberField
+            label="Copies"
+            value={editing.copies}
+            min={1}
+            max={9}
+            onChange={(copies) => patchEditing({ copies })}
+          />
+          <NumberField
+            label="Fade %"
+            value={Math.round(editing.fade * 100)}
+            min={0}
+            max={100}
+            onChange={(fade) => patchEditing({ fade: fade / 100 })}
+          />
         </div>
       </fieldset>
       <div className="flex flex-wrap gap-1">
-        <button type="button" className="rounded border px-2 py-1 text-xs" onClick={() => onChange(transformPatternOnly(paint, { dx: 8 }))}>Move tile →</button>
-        <button type="button" className="rounded border px-2 py-1 text-xs" onClick={() => onChange(transformPatternOnly(paint, { rotation: 15 }))}>Rotate tile 15°</button>
-        <button type="button" className="rounded border px-2 py-1 text-xs" onClick={() => onChange(transformPatternOnly(paint, { scaleX: 1.25, scaleY: 1.25 }))}>Scale tile +25%</button>
+        <button
+          type="button"
+          className="rounded border px-2 py-1 text-xs"
+          onClick={() => onChange(transformPatternOnly(paint, { dx: 8 }))}
+        >
+          Move tile →
+        </button>
+        <button
+          type="button"
+          className="rounded border px-2 py-1 text-xs"
+          onClick={() => onChange(transformPatternOnly(paint, { rotation: 15 }))}
+        >
+          Rotate tile 15°
+        </button>
+        <button
+          type="button"
+          className="rounded border px-2 py-1 text-xs"
+          onClick={() => onChange(transformPatternOnly(paint, { scaleX: 1.25, scaleY: 1.25 }))}
+        >
+          Scale tile +25%
+        </button>
       </div>
       <select
         className={selectClass}
@@ -117,7 +218,9 @@ export function PatternEditor({
         ))}
       </select>
       {paint.artwork?.length ? (
-        <p className="text-[11px] text-muted-foreground">Artwork pattern: {paint.artwork.length} tile object(s)</p>
+        <p className="text-[11px] text-muted-foreground">
+          Artwork pattern: {paint.artwork.length} tile object(s)
+        </p>
       ) : null}
     </div>
   );
