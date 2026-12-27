@@ -295,6 +295,15 @@ export interface CadDraftFeature extends CadSolidFeatureBase {
   angle: number;
 }
 
+/** Thread specification (parity §4): standard + catalogue size. */
+export interface CadThreadSpec {
+  standard: 'iso-metric' | 'unc' | 'unf' | 'bsp' | 'npt';
+  size: string;
+  class?: string | undefined;
+  handedness?: 'right' | 'left' | undefined;
+  modelled?: boolean | undefined;
+}
+
 /** Hole drilled down from the body's top plane at `position` (x, y). */
 export interface CadHoleFeature extends CadSolidFeatureBase {
   kind: 'hole';
@@ -308,6 +317,38 @@ export interface CadHoleFeature extends CadSolidFeatureBase {
   countersinkDiameter?: number;
   countersinkAngle?: number;
   drillPointAngle?: number;
+  /** Fit derivation for the cut diameter (parity §4). */
+  fit?: 'none' | 'clearance' | 'tapped' | 'threaded' | undefined;
+  clearanceGrade?: 'close' | 'normal' | 'free' | undefined;
+  thread?: CadThreadSpec | undefined;
+  depthType?: 'distance' | 'through-all' | 'to-object' | undefined;
+  /** World Z the hole bottom stops at for to-object depth. */
+  targetZ?: number | undefined;
+  /** Extra centres from sketch-point placement. */
+  placements?: Array<[number, number]> | undefined;
+  /** Centres on a reference circle (concentric placement). */
+  concentric?: { centre: [number, number]; radius: number; count: number } | undefined;
+  /** Server-stamped at recompute (fit/placement resolution). */
+  resolvedDiameter?: number | undefined;
+  resolvedCentres?: Array<[number, number]> | undefined;
+  resolvedDepthType?: 'distance' | 'through-all' | 'to-object' | undefined;
+}
+
+/** Thread on the vertical cylindrical surface at `position` (§4). */
+export interface CadThreadFeature extends CadSolidFeatureBase {
+  kind: 'thread';
+  position: [number, number];
+  mode: 'cosmetic' | 'modelled';
+  internal: boolean;
+  thread: CadThreadSpec;
+  lengthType: 'full' | 'partial';
+  /** Partial thread length from `offset` below the top face. */
+  length?: number | undefined;
+  offset?: number | undefined;
+  /** Server-stamped at recompute (catalogue resolution). */
+  resolvedNominal?: number | undefined;
+  resolvedPitch?: number | undefined;
+  resolvedMinor?: number | undefined;
 }
 
 export interface CadMirrorFeature extends CadSolidFeatureBase {
@@ -671,6 +712,7 @@ export type CadSolidFeature =
   | CadShellFeature
   | CadDraftFeature
   | CadHoleFeature
+  | CadThreadFeature
   | CadMirrorFeature
   | CadPatternFeature
   | CadScaleFeature
