@@ -1941,6 +1941,37 @@ const aiDoc = await createDocument('ai', 64, 64, { background: 'transparent' });
   assert(interactiveReport.keyboard.ok, 'keyboard-only task script');
   const mixer = await caller.mixerStroke({ id: rawDoc.id, wet: 0.5, mix: 0.5, flow: 0.8 });
   assert(mixer.pngBase64.length > 100, 'mixer stroke preview renders');
+  // Slice 28: metadata & File Info verification (§43)
+  const metadataCatalogue = await caller.metadataCatalogue();
+  assert(metadataCatalogue.summary.cases >= 12, 'metadata catalogue');
+  const metadataSearch = await caller.metadataCatalogue({ query: 'gps' });
+  assert(
+    metadataSearch.cases.some((item) => item.id === 'exif-gps'),
+    'metadata catalogue search',
+  );
+  const metadataResults = await caller.verifyMetadata();
+  assert(metadataResults.passed === metadataResults.total, 'every metadata check passes');
+  const metadataProbe = await caller.metadataProbe({ id: 'export-policy' });
+  assert(metadataProbe.pass, 'single metadata probe evidence');
+  const metadataReport = await caller.metadataReport({ id: rawDoc.id });
+  assert(metadataReport.xmp.includes('<x:xmpmeta'), 'metadata report XMP packet');
+  assert(metadataReport.policies.length === 4, 'metadata policy previews');
+  const metadataExport = await caller.exportWithMetadata({
+    id: rawDoc.id,
+    format: 'jpeg',
+    policy: 'all',
+  });
+  assert(metadataExport.bytes > 100, 'export with metadata renders');
+  const reparsed = await caller.parseMetadata({ base64: metadataExport.base64 });
+  assert(reparsed.container === 'jpeg', 'exported JPEG sniffed');
+  assert(reparsed.info?.title === metadataExport.embeddedTitle, 'embedded title round-trips');
+  const metadataStripped = await caller.exportWithMetadata({
+    id: rawDoc.id,
+    format: 'png',
+    policy: 'none',
+  });
+  const strippedParsed = await caller.parseMetadata({ base64: metadataStripped.base64 });
+  assert(strippedParsed.info === null, 'policy none strips metadata');
 }
 
 // MCP projection: slice-5+6+7 procedures become dockflow_image_* tools.
@@ -1971,6 +2002,11 @@ for (const name of [
   'dockflow_image_rawSnapshot',
   'dockflow_image_rawExportXmp',
   'dockflow_image_importRaw',
+  'dockflow_image_metadataCatalogue',
+  'dockflow_image_verifyMetadata',
+  'dockflow_image_metadataReport',
+  'dockflow_image_exportWithMetadata',
+  'dockflow_image_parseMetadata',
   'dockflow_image_mergeHdr',
   'dockflow_image_photomerge',
   'dockflow_image_focusStack',

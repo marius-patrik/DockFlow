@@ -80,8 +80,8 @@ order.
 - [ ] **20** Music 34 (31–33 built stacked: 281/207, free sources
       live-verified)
 - [ ] **21** Video 25 (24 merged: 254/220, hotkeys)
-- [ ] **22** Image 28 (27 merged, §42 interactive surfaces,
-      351 image tools; compound boxes 0/616 by convention)
+- [ ] **22** Image 29 (28 built merge-pending, §43 metadata &
+      File Info, 357 image tools; compound boxes 0/628 by convention)
 - [ ] **23** VS Code next9 (next7+next8 built stacked: 272/379,
       colour keys + commands batch 2)
 - [ ] **24** Sheet 10 (slices 4–9 merged: 58/796)

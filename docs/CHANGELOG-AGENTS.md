@@ -4837,3 +4837,11 @@ Older entries: `docs/maintenance-log-archive.md`.
   fill/series/autoSum` auto-MCP, Clipboard & fill sidebar section,
   EN/CS/SK `sheet.clipboard.*`; unit 8/8, smoke slice-9 checks;
   parity 45 -> 58 checked / 796 open. Stacked on slice 8.
+- 2026-12-27: Image slice 28 metadata & File Info verification
+  (§43): 12-case catalogue, XMP/EXIF/IPTC codecs, JPEG APP1 + PNG
+  iTXt/tEXt embed/extract/strip, export metadata policies,
+  templates, edit log + hash-chained provenance manifest
+  (`src/lib/image-metadata/`, `src/server/image-metadata.ts`),
+  panel Metadata & File Info section, 6 new `image.*` auto-MCP
+  (357 image tools), probes 12/12, unit tests 12/12. Compound
+  boxes 0/628 by convention.
