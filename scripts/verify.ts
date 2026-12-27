@@ -175,6 +175,10 @@ await run('unit tests (bun test)', ['bun', 'test', 'tests/unit'], { timeoutMs: 3
 
 // --- Quality ratchets + docs drift (docs/plans/autonomy.md) --------------
 await run('quality ratchets', ['bun', 'scripts/ratchets.ts']);
+// Styling DRY ratchet: hardcoded typography/spacing/icon values that
+// bypass the shared tokens may only shrink; baseline never raises
+// (docs/plans/styling-ratchet-gate.md).
+await run('styling ratchet', ['bun', 'scripts/styling-ratchet.ts']);
 // Coverage floor (autonomy phase 2 item 7): weighted unit-test coverage
 // of the files tests import may only rise; baseline coverage-baseline.json.
 await run('coverage ratchet', ['bun', 'scripts/coverage-ratchet.ts'], {
