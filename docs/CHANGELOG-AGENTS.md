@@ -4101,3 +4101,4 @@ Older entries: `docs/maintenance-log-archive.md`.
   (message spacing, composer button size/gap, code-block radius/
   padding/header, assistant bubble) consumed via data-chat-* hooks;
   defaults reproduce stock. STYLING-ENGINE 166 done / 70 open.
+- 2026-12-27 styling §C/§M/§V: spacing scale (`--space-xs…2xl` derived from `--shell-spacing`), list/tree row + indent/guide vars, form gap vars, panel interior padding/section-gap vars (20 vars, Spacing group), consumed centrally by data-slot in index.css + `data-panel-state`; defaults reproduce stock. 5 boxes flipped.

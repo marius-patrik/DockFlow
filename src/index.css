@@ -564,6 +564,29 @@ svg.lucide.size-12,
      usable minimum instead of collapsing menubar triggers together and
      shrinking both bars to bare element height. */
   --shell-spacing: max(var(--main-gap), 4px);
+  /* Spacing scale (§C): documented multiples of the one token for
+     panel interiors (4/8/12/16/24/32px at the default 4px token);
+     panel/list/tree/form vars chain into it / density rows. */
+  --space-xs: var(--shell-spacing);
+  --space-sm: calc(var(--shell-spacing) * 2);
+  --space-md: calc(var(--shell-spacing) * 3);
+  --space-lg: calc(var(--shell-spacing) * 4);
+  --space-xl: calc(var(--shell-spacing) * 6);
+  --space-2xl: calc(var(--shell-spacing) * 8);
+  --panel-padding: 1rem;
+  --panel-section-gap: 0.75rem;
+  --list-row-height: var(--density-row-height);
+  --list-row-height-sm: var(--density-row-height-sm);
+  --list-row-height-lg: var(--density-row-height-lg);
+  --list-row-padding-x: 0.5rem;
+  --list-row-gap: var(--density-gap);
+  --tree-indent: 0.875rem;
+  --tree-inset: 0.625rem;
+  --tree-guide-width: var(--border-width);
+  --tree-guide-color: var(--sidebar-border);
+  --form-field-gap: 0.5rem;
+  --form-group-gap: 1rem;
+  --form-section-gap: 1.25rem;
   --floating-radius: 0.75rem;
   --titlebar-background: var(--shell-background);
   --titlebar-foreground: var(--shell-foreground);
@@ -1721,22 +1744,44 @@ html[data-density="spacious"] {
 [data-sidebar="menu-button"][data-size="default"],
 [data-slot="sidebar-group-label"],
 [data-slot="sidebar-menu-skeleton"] {
-  height: var(--density-row-height);
+  height: var(--list-row-height);
 }
 [data-sidebar="menu-button"][data-size="sm"],
 [data-slot="sidebar-menu-sub-button"] {
-  height: var(--density-row-height-sm);
+  height: var(--list-row-height-sm);
 }
 [data-sidebar="menu-button"][data-size="lg"] {
-  height: var(--density-row-height-lg);
+  height: var(--list-row-height-lg);
 }
 [data-sidebar="menu-button"] {
   padding-block: var(--density-pad-y);
-  gap: var(--density-gap);
+  padding-inline: var(--list-row-padding-x);
+  gap: var(--list-row-gap);
 }
+/* Tree nesting (§M): indent + guide line from vars; the stock
+   mx-3.5/px-2.5 utilities at defaults, guide colour chains to sidebar border. */
 [data-slot="sidebar-menu-sub"] {
-  gap: calc(var(--density-gap) * 0.5);
+  gap: calc(var(--list-row-gap) * 0.5);
   padding-block: calc(var(--density-pad-y) * 0.5);
+  margin-inline-start: var(--tree-indent);
+  padding-inline-start: var(--tree-inset);
+  border-inline-start: var(--tree-guide-width) solid var(--tree-guide-color);
+}
+/* Forms (§C): field/group/section gaps from the spacing scale;
+   stock gap-2/gap-4/gap-5 utilities are overridden centrally. */
+[data-slot="field"] {
+  gap: var(--form-field-gap);
+}
+[data-slot="field-set"] {
+  gap: var(--form-group-gap);
+}
+[data-slot="field-group"] {
+  gap: var(--form-section-gap);
+}
+/* Panel interior (§V): shared panel states pad/gap from vars. */
+[data-panel-state] {
+  padding: var(--panel-padding);
+  gap: var(--panel-section-gap);
 }
 [data-slot="sidebar-group"],
 [data-slot="sidebar-header"],

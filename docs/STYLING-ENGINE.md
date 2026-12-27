@@ -308,6 +308,13 @@ parameter values. Every row must be a Dockflow parameter:
   `--textarea-padding-x/-y`, `--select-padding-x/-y` chaining input
   padding, `--form-field/-group/-set/-content-gap`; consumed by
   data-slot rules, VS Code ships tighter geometry as data)
+- [x] Spacing scale tokens for panel interiors (`--space-xs/sm/md/
+  lg/xl/2xl` = 1/2/3/4/6/8x `--shell-spacing`, Spacing group)
+- [x] List/tree row height + indent vars (`--list-row-height[-sm/-lg]`
+  chain to density rows, `--list-row-padding-x/-gap`, `--tree-indent/
+  -inset/-guide-width/-guide-color` on sidebar sub-menus)
+- [x] Form gap vars (`--form-field/-group/-section-gap` on field
+  slots; control padding vars are §S)
 - [ ] Verify gate: geometry probe asserting equal junction spacing
   (headless measurement, all profiles; engine landed with the §X live
   probe, headless rect collection remains)
@@ -517,6 +524,13 @@ parameter values. Every row must be a Dockflow parameter:
   (`--collapsed-rail-button-size`, default
   `max(var(--chrome-element-height), 24px)`; rail width/avatar inset
   derive from it as before)
+- [x] Tree row height/indent/guide-line vars (§C `--list-row-*` /
+  `--tree-*`, consumed by sidebar sub-menu)
+- [ ] Section header height/transform vars shared with sidebar
+  header
+- [ ] Sidebar footer height + account control size vars
+- [ ] Collapsed rail button size var (derived from element height
+  today)
 
 ## N. Navigation rail: dock / taskbar / activity bar
 
@@ -687,7 +701,8 @@ parameter values. Every row must be a Dockflow parameter:
 
 - [x] Shared PanelLoading/Error/Empty/SignInRequired states
 - [x] No secondary headers; tools in global titlebar toolbar
-- [ ] Panel interior padding token (§C)
+- [x] Panel interior padding token (`--panel-padding` +
+  `--panel-section-gap`, shared panel states; panels adopt on touch)
 - [ ] Panel sidebar width default var (apps may have own sidebars,
   consistent with main)
 - [ ] Empty-state icon size/opacity vars (§F)
