@@ -1436,3 +1436,10 @@ Older entries: `docs/maintenance-log-archive.md`.
   expansion split out of the cad router. 24 parity boxes flipped
   (110 checked), analytic interference/clearance smoke + unit tests.
 - 2026-12-27 document: East Asian layout (horizontal-in-vertical / combine characters), distributed alignment, Asian typography (line-break rules, hanging punctuation, Latin mid-word wrap) — editor CSS + Typst marker round-trips unit-tested, typst compile verified; justify alignment now serialises as #par(justify: true) (was invalid #align(justify)). Parity 41→44 checked.
+
+- 2026-12-27: PCB parity slice 11 (3D viewer §6): pure scene engine
+  `src/lib/kicad/view3d.ts` (substrate, copper/silk, component bodies +
+  placeholders, model overrides, exploded, collisions, measure, glTF/VRML),
+  `kicad.view3d.*` MCP tools, 3D sub-editor tab (orbit canvas, presets,
+  toggles, mask/finish, cross-probe, PNG). 11 parity boxes flipped
+  (74 checked). STEP/VRML model rendering + raytraced mode remain.

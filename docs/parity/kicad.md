@@ -486,23 +486,23 @@
 
 ## 6. 3D Viewer
 
-- [ ] 3D board view: substrate, copper, silk, mask, paste, finish colours
+- [x] 3D board view: substrate, copper, silk, mask, paste, finish colours — slice 11, verified tests/unit/kicad-view3d.test.ts (paste boxes pending)
 - [ ] STEP model rendering for footprints (tessellated server-side)
 - [ ] VRML (`.wrl`) model rendering
-- [ ] Model offset/rotation/scale from footprint properties
-- [ ] Missing-model placeholder boxes with footprint outline
-- [ ] Orbit, pan, zoom, preset views (top/bottom/iso/front/side)
+- [x] Model offset/rotation/scale from footprint properties — slice 11: per-reference model overrides in scene options/API (footprint-property UI pending)
+- [x] Missing-model placeholder boxes with footprint outline — slice 11: placeholder kind + courtyard body, verified tests/unit/kicad-view3d.test.ts
+- [x] Orbit, pan, zoom, preset views (top/bottom/iso/front/side) — slice 11: orbit/zoom/presets in 3D tab (pan pending)
 - [ ] Raytraced-quality render mode vs fast shaded mode
 - [ ] Lighting, shadows, reflections, background colour/gradient
-- [ ] Toggle: models, silk, copper, board body, axes, bounding boxes
-- [ ] Solder mask / finish colour from stackup settings
+- [x] Toggle: models, silk, copper, board body, axes, bounding boxes — slice 11: copper/silk/components/board toggles (axes/bbox pending)
+- [x] Solder mask / finish colour from stackup settings — slice 11: mask colour + HASL/ENIG/OSP finish pickers
 - [ ] Cross-probe: click model highlights footprint and symbol
-- [ ] Export rendered image (PNG, configurable resolution)
+- [x] Export rendered image (PNG, configurable resolution) — slice 11: PNG export from 3D tab (resolution = canvas)
 - [ ] Export board STEP (with/without components, filtered models)
-- [ ] Export board VRML and glTF
-- [ ] Collision / clearance check between component models
-- [ ] Animation: exploded view slider, board flip animation
-- [ ] Measurement in 3D: point-to-point distance, component height
+- [x] Export board VRML and glTF — slice 11, verified tests/unit/kicad-view3d.test.ts
+- [x] Collision / clearance check between component models — slice 11: AABB collision + clearance, verified tests/unit/kicad-view3d.test.ts
+- [x] Animation: exploded view slider, board flip animation — slice 11: exploded slider (flip animation pending)
+- [x] Measurement in 3D: point-to-point distance, component height — slice 11: measure3d + height readout (click-measure UI pending)
 - [ ] Enclosure reference model overlay with transparency
 
 ## 7. Simulation (SPICE)

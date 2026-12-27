@@ -107,6 +107,7 @@ import { boardInput, pointInput as point, toBoard } from './kicad-board-input';
 import { kicadLibraryRouter } from './kicad-library';
 import { kicadPlacementRouter } from './kicad-placement';
 import { kicadSetupRouter } from './kicad-setup';
+import { kicadView3dRouter } from './kicad-view3d';
 import { protectedProcedure, t } from './procedure';
 
 const MAX_SCHEMATIC_BYTES = 4 * 1024 * 1024;
@@ -180,6 +181,7 @@ export const kicadRouter = t.router({
   files: kicadLibraryRouter,
   setup: kicadSetupRouter,
   placement: kicadPlacementRouter,
+  view3d: kicadView3dRouter,
   library: t.router({
     search: protectedProcedure
       .input(z.object({ query: z.string().max(200).default('') }))
