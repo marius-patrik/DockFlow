@@ -237,7 +237,16 @@ export function BlenderViewport(props: Props) {
                   .map((candidate) => [candidate.name, candidate.transform, candidate.metaball]),
               )
             : '';
-        const signature = `${editing}:${familySignature}:${JSON.stringify(object.curve ?? null)}:${JSON.stringify(object.surface ?? null)}:${JSON.stringify(object.modifiers ?? [])}:${object.kind}:${object.primitive ?? ''}:${object.assetId ?? ''}:${object.color}:${object.id === selected}:${palette.selection}:${palette.lightHelper}:${palette.cameraHelper}`;
+        const latticeSignature =
+          object.kind === 'lattice' ||
+          (object.modifiers ?? []).some((modifier) => modifier.type === 'lattice')
+            ? JSON.stringify(
+                doc.objects
+                  .filter((candidate) => candidate.kind === 'lattice')
+                  .map((candidate) => [candidate.id, candidate.transform, candidate.lattice]),
+              )
+            : '';
+        const signature = `${editing}:${familySignature}:${latticeSignature}:${JSON.stringify(object.curve ?? null)}:${JSON.stringify(object.surface ?? null)}:${JSON.stringify(object.modifiers ?? [])}:${object.kind}:${object.primitive ?? ''}:${object.assetId ?? ''}:${object.color}:${object.id === selected}:${palette.selection}:${palette.lightHelper}:${palette.cameraHelper}`;
         if (node.userData.signature !== signature || node.userData.meshData !== object.mesh) {
           node.userData.signature = signature;
           node.userData.meshData = object.mesh;
@@ -395,6 +404,49 @@ export function BlenderViewport(props: Props) {
               helper.userData.blenderId = object.id;
               node.add(helper);
             }
+          } else if (object.kind === 'lattice' && object.lattice) {
+            // Lattice cage: grid lines + control points, always
+            // visible so the deformation volume reads in object mode.
+            const { points, resolutionU, resolutionV, resolutionW } = object.lattice;
+            const at = (u: number, v: number, w: number) =>
+              points[(w * resolutionV + v) * resolutionU + u] ?? [0, 0, 0];
+            const cagePositions: number[] = [];
+            for (let w = 0; w < resolutionW; w++) {
+              for (let v = 0; v < resolutionV; v++) {
+                for (let u = 0; u < resolutionU; u++) {
+                  if (u + 1 < resolutionU) cagePositions.push(...at(u, v, w), ...at(u + 1, v, w));
+                  if (v + 1 < resolutionV) cagePositions.push(...at(u, v, w), ...at(u, v + 1, w));
+                  if (w + 1 < resolutionW) cagePositions.push(...at(u, v, w), ...at(u, v, w + 1));
+                }
+              }
+            }
+            const cageGeometry = new Three.BufferGeometry();
+            cageGeometry.setAttribute(
+              'position',
+              new Three.Float32BufferAttribute(cagePositions, 3),
+            );
+            const cage = new Three.LineSegments(
+              cageGeometry,
+              new Three.LineBasicMaterial({
+                color: object.id === selected ? palette.selection : object.color,
+              }),
+            );
+            cage.userData.blenderId = object.id;
+            node.add(cage);
+            const pointGeometry = new Three.BufferGeometry();
+            pointGeometry.setAttribute(
+              'position',
+              new Three.Float32BufferAttribute(
+                points.flatMap((point) => point),
+                3,
+              ),
+            );
+            node.add(
+              new Three.Points(
+                pointGeometry,
+                new Three.PointsMaterial({ color: palette.foreground, size: 0.06 }),
+              ),
+            );
           } else if (object.kind === 'light') {
             const light = new Three.PointLight(object.color, 30);
             node.add(light);

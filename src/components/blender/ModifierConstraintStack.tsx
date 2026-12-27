@@ -15,6 +15,7 @@ const MODIFIER_TYPES: BlenderModifier['type'][] = [
   'subdivision',
   'solidify',
   'simpleDeform',
+  'lattice',
   'triangulate',
   'smooth',
 ];
@@ -67,6 +68,7 @@ function NumberField(props: {
 
 function ModifierParams(props: {
   modifier: BlenderModifier;
+  objects: BlenderObject[];
   onChange: (modifier: BlenderModifier) => void;
 }) {
   const m = props.modifier;
@@ -197,6 +199,34 @@ function ModifierParams(props: {
           />
         </div>
       );
+    case 'lattice':
+      return (
+        <div className="grid grid-cols-2 gap-1">
+          <label className="block text-xs text-muted-foreground">
+            Lattice object
+            <select
+              className="h-9 w-full rounded-md border border-input bg-background px-2 text-sm"
+              value={m.latticeId ?? ''}
+              onChange={(e) => set({ latticeId: e.target.value || null })}
+            >
+              <option value="">None</option>
+              {props.objects
+                .filter((candidate) => candidate.kind === 'lattice')
+                .map((candidate) => (
+                  <option key={candidate.id} value={candidate.id}>
+                    {candidate.name}
+                  </option>
+                ))}
+            </select>
+          </label>
+          <NumberField
+            label="Strength"
+            step="0.05"
+            value={m.strength}
+            onChange={(v) => set({ strength: v })}
+          />
+        </div>
+      );
     case 'triangulate':
       return null;
   }
@@ -278,7 +308,11 @@ export function ModifierConstraintStack(props: Props) {
                 <Trash2 className="size-3.5" />
               </Button>
             </div>
-            <ModifierParams modifier={modifier} onChange={props.onUpdateModifier} />
+            <ModifierParams
+              modifier={modifier}
+              objects={props.objects}
+              onChange={props.onUpdateModifier}
+            />
             <Button
               variant="outline"
               size="sm"

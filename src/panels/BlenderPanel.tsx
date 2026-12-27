@@ -11,6 +11,7 @@ import {
 } from '@/components/blender/BlenderViewport';
 import { CurveProperties } from '@/components/blender/CurveProperties';
 import { EditModeSidebar } from '@/components/blender/EditModeSidebar';
+import { LatticeProperties } from '@/components/blender/LatticeProperties';
 import { MetaballProperties } from '@/components/blender/MetaballProperties';
 import { ModifierConstraintStack } from '@/components/blender/ModifierConstraintStack';
 import { SurfaceProperties } from '@/components/blender/SurfaceProperties';
@@ -92,6 +93,8 @@ export function BlenderPanel() {
   const curveOperator = useMutation(trpc.blender.curveOperator.mutationOptions());
   const updateSurface = useMutation(trpc.blender.updateSurface.mutationOptions());
   const surfaceOperator = useMutation(trpc.blender.surfaceOperator.mutationOptions());
+  const updateLattice = useMutation(trpc.blender.updateLattice.mutationOptions());
+  const latticeOperator = useMutation(trpc.blender.latticeOperator.mutationOptions());
   const updateMetaball = useMutation(trpc.blender.updateMetaball.mutationOptions());
   const metaballOperator = useMutation(trpc.blender.metaballOperator.mutationOptions());
   const convertToMesh = useMutation(trpc.blender.convertToMesh.mutationOptions());
@@ -280,7 +283,16 @@ export function BlenderPanel() {
   };
 
   const add = (
-    kind: 'primitive' | 'curve' | 'surface' | 'metaball' | 'text' | 'camera' | 'light' | 'empty',
+    kind:
+      | 'primitive'
+      | 'curve'
+      | 'surface'
+      | 'metaball'
+      | 'text'
+      | 'lattice'
+      | 'camera'
+      | 'light'
+      | 'empty',
     primitive?: PrimitiveKind,
     curvePreset?: 'bezier' | 'circle' | 'nurbs' | 'poly',
     metaballPreset?: MetaballElementType,
@@ -373,6 +385,7 @@ export function BlenderPanel() {
             onSelect: () => add('surface', undefined, undefined, undefined, surfacePreset),
           })),
           { id: 'blender.add.text', label: 'Text', onSelect: () => add('text') },
+          { id: 'blender.add.lattice', label: 'Lattice', onSelect: () => add('lattice') },
           {
             id: 'blender.add.camera',
             label: 'Camera',
@@ -896,6 +909,21 @@ export function BlenderPanel() {
                 onConvertToMesh={() =>
                   void runOperator(() =>
                     convertToMesh.mutateAsync({ sceneId, objectId: selected.id }),
+                  )
+                }
+              />
+            )}
+            {sceneId !== null && selected.kind === 'lattice' && selected.lattice && (
+              <LatticeProperties
+                lattice={selected.lattice}
+                onUpdateLattice={(lattice) =>
+                  void runOperator(() =>
+                    updateLattice.mutateAsync({ sceneId, objectId: selected.id, lattice }),
+                  )
+                }
+                onLatticeOperator={(operator) =>
+                  void runOperator(() =>
+                    latticeOperator.mutateAsync({ sceneId, objectId: selected.id, operator }),
                   )
                 }
               />
