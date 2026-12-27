@@ -12,7 +12,12 @@ describe('tailscale accounts/lock/route-approval (slice 4)', () => {
       'ID    Tailnet        Account\n1234  example.com    patrik@example.com\n*5678  other.ts.net   work@example.com\n',
     );
     expect(accounts).toHaveLength(2);
-    expect(accounts[0]).toEqual({ id: '1234', tailnet: 'example.com', account: 'patrik@example.com', current: false });
+    expect(accounts[0]).toEqual({
+      id: '1234',
+      tailnet: 'example.com',
+      account: 'patrik@example.com',
+      current: false,
+    });
     expect(accounts[1]?.current).toBe(true);
   });
   test('junk accounts output degrades to empty', () => {
@@ -20,14 +25,20 @@ describe('tailscale accounts/lock/route-approval (slice 4)', () => {
     expect(parseTailscaleAccounts('error: not logged in')).toEqual([]);
   });
   test('lock status enabled / disabled / unknown', () => {
-    expect(parseTailscaleLockStatus('Tailnet Lock is enabled. 2 trusted signing keys.').enabled).toBe(true);
-    expect(parseTailscaleLockStatus('Tailnet Lock is enabled. 2 trusted signing keys.').trustedKeys).toBe(2);
+    expect(
+      parseTailscaleLockStatus('Tailnet Lock is enabled. 2 trusted signing keys.').enabled,
+    ).toBe(true);
+    expect(
+      parseTailscaleLockStatus('Tailnet Lock is enabled. 2 trusted signing keys.').trustedKeys,
+    ).toBe(2);
     expect(parseTailscaleLockStatus('Tailnet Lock is not enabled.').enabled).toBe(false);
     expect(parseTailscaleLockStatus('unknown command').enabled).toBeNull();
     expect(parseTailscaleLockStatus('This node needs to be signed.').needsSignature).toBe(true);
   });
   test('route approval splits advertised by AllowedIPs', () => {
-    expect(routeApproval(['10.0.0.0/24', '192.168.1.0/24'], ['100.64.0.1/32', '10.0.0.0/24'])).toEqual({
+    expect(
+      routeApproval(['10.0.0.0/24', '192.168.1.0/24'], ['100.64.0.1/32', '10.0.0.0/24']),
+    ).toEqual({
       approvedRoutes: ['10.0.0.0/24'],
       pendingRoutes: ['192.168.1.0/24'],
     });

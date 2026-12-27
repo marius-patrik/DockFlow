@@ -44,6 +44,8 @@ export function RemotePanel() {
   const [dnsText, setDnsText] = useState<string | null>(null);
   const [serveHttpsPort, setServeHttpsPort] = useState('8443');
   const [serveTargetPort, setServeTargetPort] = useState('3000');
+  const [servePath, setServePath] = useState('/');
+  const [lockText, setLockText] = useState<string | null>(null);
 
   const status = useQuery({
     ...trpc.remote.tailscaleStatus.queryOptions(),
@@ -168,6 +170,31 @@ export function RemotePanel() {
   );
   const serveMapping = useMutation(
     trpc.remote.tailscaleServeMapping.mutationOptions({ onSuccess: invalidate, onError }),
+  );
+  const accounts = useQuery({
+    ...trpc.remote.tailscaleAccounts.queryOptions(),
+    enabled: Boolean(session) && Boolean(status.data?.loggedIn),
+  });
+  const switchAccount = useMutation(
+    trpc.remote.tailscaleSwitchAccount.mutationOptions({ onSuccess: invalidate, onError }),
+  );
+  const lockStatus = useMutation(
+    trpc.remote.tailscaleLockStatus.mutationOptions({
+      onSuccess: (d) =>
+        setLockText(
+          [
+            d.lock.enabled === null
+              ? t('remote.lockUnknown')
+              : d.lock.enabled
+                ? t('remote.lockEnabled')
+                : t('remote.lockDisabled'),
+            d.lock.needsSignature ? t('remote.lockNeedsSignature') : '',
+          ]
+            .filter(Boolean)
+            .join(' · '),
+        ),
+      onError,
+    }),
   );
   const whois = useMutation(
     trpc.remote.tailscaleWhois.mutationOptions({
@@ -429,6 +456,14 @@ export function RemotePanel() {
                       />
                       {t('remote.shieldsUp')}
                     </label>
+                    <label className="flex items-center gap-2">
+                      <input
+                        type="checkbox"
+                        checked={ts.sshServer}
+                        onChange={(e) => prefs.mutate({ ssh: e.target.checked })}
+                      />
+                      {t('remote.sshServer')}
+                    </label>
                   </div>
                   <div className="flex flex-col gap-2">
                     <h3 className="text-sm font-semibold">{t('remote.diagnostics')}</h3>
@@ -486,6 +521,11 @@ export function RemotePanel() {
                   <div className="flex flex-col gap-2">
                     <h3 className="text-sm font-semibold">{t('remote.routes')}</h3>
                     <p className="text-xs text-muted-foreground">{t('remote.routesHint')}</p>
+                    {ts.pendingRoutes.length ? (
+                      <p className="text-sm text-destructive">
+                        {t('remote.routesPending', { routes: ts.pendingRoutes.join(', ') })}
+                      </p>
+                    ) : null}
                     <div className="flex flex-wrap items-center gap-2">
                       <Input
                         value={routesText ?? ts.advertisedRoutes.join(', ')}
@@ -576,6 +616,13 @@ export function RemotePanel() {
                         placeholder={t('remote.targetPort')}
                         className="w-28"
                       />
+                      <Input
+                        value={servePath}
+                        onChange={(e) => setServePath(e.target.value)}
+                        aria-label={t('remote.servePath')}
+                        placeholder={t('remote.servePath')}
+                        className="w-28"
+                      />
                       <Button
                         variant="outline"
                         size="sm"
@@ -585,12 +632,54 @@ export function RemotePanel() {
                             enabled: true,
                             httpsPort: Number(serveHttpsPort),
                             targetPort: Number(serveTargetPort),
-                            path: '/',
+                            path: servePath.startsWith('/') ? servePath : `/${servePath}`,
                           })
                         }
                       >
                         {t('remote.serveAdd')}
                       </Button>
+                    </div>
+                  </div>
+                  <div className="flex flex-col gap-2">
+                    <h3 className="text-sm font-semibold">{t('remote.accounts')}</h3>
+                    <ul className="flex flex-col divide-y rounded-lg border">
+                      {(accounts.data?.accounts ?? []).map((account) => (
+                        <li
+                          key={account.id}
+                          className="flex flex-wrap items-center gap-2 px-3 py-2 text-sm"
+                        >
+                          <span className="font-medium">{account.tailnet || account.id}</span>
+                          <span className="text-muted-foreground">{account.account}</span>
+                          {account.current ? (
+                            <span className="ml-auto text-muted-foreground">
+                              {t('remote.accountCurrent')}
+                            </span>
+                          ) : (
+                            <Button
+                              variant="ghost"
+                              size="sm"
+                              className="ml-auto"
+                              disabled={switchAccount.isPending}
+                              onClick={() => switchAccount.mutate({ id: account.id })}
+                            >
+                              {t('remote.accountSwitch')}
+                            </Button>
+                          )}
+                        </li>
+                      ))}
+                    </ul>
+                    <div className="flex flex-wrap items-center gap-2">
+                      <Button
+                        variant="outline"
+                        size="sm"
+                        disabled={lockStatus.isPending}
+                        onClick={() => lockStatus.mutate()}
+                      >
+                        {t('remote.lockStatus')}
+                      </Button>
+                      {lockText ? (
+                        <span className="text-sm text-muted-foreground">{lockText}</span>
+                      ) : null}
                     </div>
                   </div>
                   <div>

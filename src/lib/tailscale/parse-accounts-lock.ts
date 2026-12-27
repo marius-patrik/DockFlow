@@ -18,8 +18,14 @@ export function parseTailscaleAccounts(raw: string): TailscaleAccount[] {
     const trimmed = line.trim();
     if (!trimmed || /^ID\b/i.test(trimmed)) continue;
     const current = trimmed.startsWith('*');
-    const parts = trimmed.replace(/^\*\s*/, '').split(/\s{2,}|\t+/).filter(Boolean);
-    const fallback = trimmed.replace(/^\*\s*/, '').split(/\s+/).filter(Boolean);
+    const parts = trimmed
+      .replace(/^\*\s*/, '')
+      .split(/\s{2,}|\t+/)
+      .filter(Boolean);
+    const fallback = trimmed
+      .replace(/^\*\s*/, '')
+      .split(/\s+/)
+      .filter(Boolean);
     const cols = parts.length >= 2 ? parts : fallback;
     if (!cols[0] || !/^[A-Za-z0-9_-]+$/.test(cols[0])) continue;
     accounts.push({
