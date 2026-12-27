@@ -13,9 +13,10 @@ import {
   EmptyTitle,
 } from '@/components/ui/empty';
 import { toast } from '@/components/ui/toast';
+import { useContextBus } from '@/lib/context-bus';
 import { useTRPCClient } from '@/lib/trpc';
 import { type Conversation, useConversationHistory } from './api';
-import { ChatComposer, MessageScroll } from './composer';
+import { ChatComposer, ContextDestinationPicker, MessageScroll } from './composer';
 import { MessageView, TypingIndicator } from './message-view';
 
 /**
@@ -151,7 +152,48 @@ export function PercyView({ conversation, available, onPersisted }: PercyViewPro
 
   const submit = async (text: string) => {
     const trimmed = text.trim();
-    if (!trimmed || poll.kind === 'polling' || !available) return;
+    const chips = useContextBus.getState().chips;
+    if ((!trimmed && chips.length === 0) || poll.kind === 'polling' || !available) return;
+    if (chips.length > 0) {
+      setDraft('');
+      try {
+        const result = await client.context.send.mutate({
+          destination: { kind: 'percy', conversationId: conversation.id },
+          message: trimmed,
+          items: chips,
+        });
+        useContextBus.getState().clearChips();
+        setMessages((current) => [
+          ...current,
+          {
+            id: `local-${Date.now()}`,
+            role: 'user',
+            parts: [
+              {
+                type: 'text',
+                text: result.rendered ? `${trimmed}\n\n${result.rendered}` : trimmed,
+              },
+              { type: 'data-context', data: { items: chips } },
+            ],
+          },
+        ]);
+        if (result.bridgeId) {
+          setPoll({
+            kind: 'polling',
+            id: result.bridgeId,
+            status: 'waiting',
+            deadline: Date.now() + POLL_TIMEOUT_MS,
+          });
+        }
+        onPersistedRef.current();
+      } catch (sendError) {
+        toast.add({
+          title: 'Could not send context to Percy',
+          description: sendError instanceof Error ? sendError.message : undefined,
+        });
+      }
+      return;
+    }
     setDraft('');
     setMessages((current) => [
       ...current,
@@ -284,6 +326,7 @@ export function PercyView({ conversation, available, onPersisted }: PercyViewPro
         }
         toolbar={
           <div className="flex items-center gap-1.5 text-xs text-muted-foreground">
+            <ContextDestinationPicker />
             <Sparkles className="size-3.5" />
             <span className="font-medium text-foreground">Percy</span>
             <Badge variant={available ? 'secondary' : 'destructive'} className="text-[10px]">

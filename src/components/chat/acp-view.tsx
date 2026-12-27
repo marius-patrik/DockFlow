@@ -14,6 +14,7 @@ import {
   EmptyTitle,
 } from '@/components/ui/empty';
 import { toast } from '@/components/ui/toast';
+import { useContextBus } from '@/lib/context-bus';
 import { useTRPCClient } from '@/lib/trpc';
 import {
   type AcpAgent,
@@ -21,7 +22,7 @@ import {
   type StoredMessage,
   useConversationHistory,
 } from './api';
-import { ChatComposer, MessageScroll } from './composer';
+import { ChatComposer, ContextDestinationPicker, MessageScroll } from './composer';
 import { MessageView, TypingIndicator } from './message-view';
 
 /**
@@ -453,8 +454,24 @@ export function AcpView({ conversation, agent, onPersisted }: AcpViewProps) {
   );
 
   const submit = async (text: string, skipUserAppend = false) => {
-    const trimmed = text.trim();
-    if (!trimmed || phase === 'running' || phase === 'starting') return;
+    let trimmed = text.trim();
+    const chips = useContextBus.getState().chips;
+    if ((!trimmed && chips.length === 0) || phase === 'running' || phase === 'starting') return;
+    let contextPart: Record<string, unknown> | null = null;
+    if (chips.length > 0) {
+      try {
+        const prepared = await client.context.prepare.mutate({ items: chips });
+        trimmed = prepared.rendered ? `${trimmed}\n\n${prepared.rendered}` : trimmed;
+        contextPart = { type: 'data-context', data: { items: prepared.items } };
+        useContextBus.getState().clearChips();
+      } catch (prepareError) {
+        toast.add({
+          title: 'Context could not be prepared',
+          description: prepareError instanceof Error ? prepareError.message : undefined,
+        });
+        return;
+      }
+    }
     setError(null);
     lastPromptRef.current = trimmed;
     let id = sessionIdRef.current;
@@ -466,13 +483,13 @@ export function AcpView({ conversation, agent, onPersisted }: AcpViewProps) {
       appendTranscript({
         id: `local-${Date.now()}`,
         role: 'user',
-        parts: [{ type: 'text', text: trimmed }],
+        parts: [{ type: 'text', text: trimmed }, ...(contextPart ? [contextPart] : [])],
       });
       try {
         await client.chat.messages.append.mutate({
           conversationId: conversation.id,
           role: 'user',
-          parts: [{ type: 'text', text: trimmed }],
+          parts: [{ type: 'text', text: trimmed }, ...(contextPart ? [contextPart] : [])],
         });
         onPersistedRef.current();
       } catch (persistError) {

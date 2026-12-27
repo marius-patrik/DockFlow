@@ -4,7 +4,9 @@ import { type ReactNode, useEffect, useRef, useState } from 'react';
 import { X } from '@/components/AnimatedIcon';
 import { type ComposerStatus, PromptComposer } from '@/components/hairline/prompt-composer';
 import { toast } from '@/components/ui/toast';
+import { makeContextItem, renderContextItems, useContextBus } from '@/lib/context-bus';
 import { useOmnibarSubmitBridge } from '@/lib/omnibar';
+import { useTRPCClient } from '@/lib/trpc';
 
 export const MAX_ATTACHMENT_BYTES = 10 * 1024 * 1024;
 
@@ -125,6 +127,67 @@ export function AttachmentChips({
   );
 }
 
+/** Context-bus chips: label, kind, remove, expand exact rendered preview. */
+export function ContextChips() {
+  const chips = useContextBus((state) => state.chips);
+  const removeChip = useContextBus((state) => state.removeChip);
+  const [expanded, setExpanded] = useState<string | null>(null);
+  if (chips.length === 0) return null;
+  return (
+    <div className="flex flex-col gap-1.5 pb-1.5">
+      <div className="flex flex-wrap gap-1.5">
+        {chips.map((chip) => (
+          <span
+            key={chip.id}
+            className="inline-flex items-center gap-1.5 rounded-md border border-border bg-muted/40 py-1 pr-1 pl-2 text-xs"
+          >
+            <button
+              type="button"
+              className="max-w-52 truncate"
+              onClick={() => setExpanded(expanded === chip.id ? null : chip.id)}
+            >
+              {chip.label} <span className="text-muted-foreground">[{chip.kind}]</span>
+            </button>
+            <button
+              type="button"
+              aria-label={`Remove ${chip.label}`}
+              className="rounded p-0.5 text-muted-foreground hover:bg-muted hover:text-foreground"
+              onClick={() => removeChip(chip.id)}
+            >
+              <X className="size-3.5" />
+            </button>
+          </span>
+        ))}
+      </div>
+      {expanded ? (
+        <pre className="max-h-48 overflow-auto rounded-md border border-border bg-muted/30 p-2 text-[11px] whitespace-pre-wrap">
+          {renderContextItems(chips.filter((chip) => chip.id === expanded))}
+        </pre>
+      ) : null}
+    </div>
+  );
+}
+
+/** Destination picker: Chat / Percy / Agent (last used persists). */
+export function ContextDestinationPicker() {
+  const destination = useContextBus((state) => state.destination);
+  const setDestination = useContextBus((state) => state.setDestination);
+  const chips = useContextBus((state) => state.chips);
+  if (chips.length === 0) return null;
+  return (
+    <select
+      aria-label="Context destination"
+      className="h-7 rounded-md border border-border bg-background px-1.5 text-xs"
+      value={destination.kind}
+      onChange={(event) => setDestination({ kind: event.target.value as 'chat' | 'percy' | 'acp' })}
+    >
+      <option value="percy">Send to Percy</option>
+      <option value="chat">Send to Chat</option>
+      <option value="acp">Send to Agent</option>
+    </select>
+  );
+}
+
 export interface ChatComposerProps {
   value: string;
   onValueChange: (value: string) => void;
@@ -155,6 +218,45 @@ export function ChatComposer({
 }: ChatComposerProps) {
   // The omnibar chat input submits through this composer (active view wins).
   useOmnibarSubmitBridge('chat', disabled ? null : onSubmit);
+  const client = useTRPCClient();
+  const addChips = useContextBus((state) => state.addChips);
+  const [mentionFiles, setMentionFiles] = useState<string[]>([]);
+  const mentionMatch = /(?:^|\s)@([\w./-]*)$/.exec(value);
+  useEffect(() => {
+    if (!mentionMatch) {
+      setMentionFiles([]);
+      return;
+    }
+    const query = mentionMatch[1] ?? '';
+    if (['selection', 'diff', 'terminal', 'page'].includes(query)) {
+      setMentionFiles([]);
+      return;
+    }
+    let cancelled = false;
+    void client.context.mentions
+      .query({ query })
+      .then((result) => {
+        if (!cancelled) setMentionFiles(result.files.slice(0, 8));
+      })
+      .catch(() => {});
+    return () => {
+      cancelled = true;
+    };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [value]);
+  const pickMention = (file: string) => {
+    addChips([
+      makeContextItem({
+        kind: 'file',
+        label: file.split('/').pop() ?? file,
+        source: { panelId: 'chat', targetType: 'mention' },
+        ref: { path: file },
+        body: '',
+      }),
+    ]);
+    onValueChange(value.replace(/(?:^|\s)@[\w./-]*$/, ' '));
+    setMentionFiles([]);
+  };
   return (
     <div
       className="shrink-0 px-3 pt-1 pb-3"
@@ -167,6 +269,21 @@ export function ChatComposer({
       }}
     >
       <div className="mx-auto w-full max-w-3xl">
+        <ContextChips />
+        {mentionFiles.length > 0 ? (
+          <div className="mb-1.5 flex flex-col rounded-md border border-border bg-popover p-1 text-xs shadow">
+            {mentionFiles.map((file) => (
+              <button
+                key={file}
+                type="button"
+                className="rounded px-2 py-1 text-left hover:bg-muted"
+                onClick={() => pickMention(file)}
+              >
+                @{file}
+              </button>
+            ))}
+          </div>
+        ) : null}
         <PromptComposer
           value={value}
           onValueChange={onValueChange}
@@ -186,7 +303,9 @@ export function ChatComposer({
             ) : undefined
           }
           toolbar={toolbar}
-          allowEmpty={(attachments?.attachments.length ?? 0) > 0}
+          allowEmpty={
+            (attachments?.attachments.length ?? 0) > 0 || useContextBus.getState().chips.length > 0
+          }
           autoFocus={autoFocus}
         />
       </div>

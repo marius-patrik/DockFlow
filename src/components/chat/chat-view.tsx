@@ -24,6 +24,7 @@ import {
 } from '@/components/ui/select';
 import { Skeleton } from '@/components/ui/skeleton';
 import { toast } from '@/components/ui/toast';
+import { useContextBus } from '@/lib/context-bus';
 import { useTRPC, useTRPCClient } from '@/lib/trpc';
 import {
   type Conversation,
@@ -34,7 +35,7 @@ import {
   textOfParts,
   toUIMessages,
 } from './api';
-import { ChatComposer, MessageScroll, useAttachments } from './composer';
+import { ChatComposer, ContextDestinationPicker, MessageScroll, useAttachments } from './composer';
 import { MessageView, TypingIndicator } from './message-view';
 
 export interface GatewayModels {
@@ -296,9 +297,27 @@ function ChatConversation({
   const lastUserIndex = chat.messages.map((message) => message.role).lastIndexOf('user');
   const lastAssistantIndex = chat.messages.map((message) => message.role).lastIndexOf('assistant');
 
-  const submit = (text: string) => {
+  const submit = async (text: string) => {
     const trimmed = text.trim();
-    if (!trimmed && attachments.attachments.length === 0) return;
+    const chips = useContextBus.getState().chips;
+    if (!trimmed && attachments.attachments.length === 0 && chips.length === 0) return;
+    let contextText = '';
+    let contextPart: Record<string, unknown> | null = null;
+    if (chips.length > 0) {
+      try {
+        const prepared = await client.context.prepare.mutate({ items: chips });
+        contextText = prepared.rendered;
+        contextPart = { type: 'data-context', data: { items: prepared.items } };
+        useContextBus.getState().clearChips();
+      } catch (prepareError) {
+        toast.add({
+          title: 'Context could not be prepared',
+          description: prepareError instanceof Error ? prepareError.message : undefined,
+        });
+        return;
+      }
+    }
+    const fullText = contextText ? `${trimmed}\n\n${contextText}` : trimmed;
     setError(null);
     const fileParts = attachments.fileParts;
     if (editingId) {
@@ -309,13 +328,17 @@ function ChatConversation({
     } else {
       pendingRef.current = {
         kind: 'append',
-        userParts: [...(trimmed ? [{ type: 'text', text: trimmed }] : []), ...fileParts],
+        userParts: [
+          ...(fullText ? [{ type: 'text', text: fullText }] : []),
+          ...(contextPart ? [contextPart] : []),
+          ...fileParts,
+        ],
       };
     }
     setDraft('');
     attachments.clear();
     void chat
-      .sendMessage(trimmed ? { text: trimmed, files: fileParts } : { files: fileParts })
+      .sendMessage(fullText ? { text: fullText, files: fileParts } : { files: fileParts })
       .catch(() => {
         // Surfaced through onError / the inline alert.
       });
@@ -436,7 +459,12 @@ function ChatConversation({
         status={chat.status}
         placeholder={t('messagePlaceholder')}
         attachments={attachments}
-        toolbar={<ModelPicker model={model} onModelChange={onModelChange} gateway={gateway} />}
+        toolbar={
+          <>
+            <ContextDestinationPicker />
+            <ModelPicker model={model} onModelChange={onModelChange} gateway={gateway} />
+          </>
+        }
       />
     </div>
   );

@@ -1,5 +1,5 @@
 import { Circle, File as FileIcon, ListTodo, LoaderCircle } from 'lucide-react';
-import { useMemo, useState } from 'react';
+import { memo, useMemo, useState } from 'react';
 import { Diff, Hunk, parseDiff } from 'react-diff-view';
 import { Brain, Check, ChevronRight, Copy, RotateCcw, SquarePen } from '@/components/AnimatedIcon';
 import 'react-diff-view/style/index.css';
@@ -8,6 +8,7 @@ import { ToolCall, type ToolCallStatus } from '@/components/hairline/tool-call';
 import { Button } from '@/components/ui/button';
 import { toast } from '@/components/ui/toast';
 import { writeClipboardText } from '@/lib/clipboard';
+import { ctxAttrs, useContextActions } from '@/lib/context-target';
 import { partsArray, type StoredMessage, textOfParts } from './api';
 import { Markdown } from './markdown';
 
@@ -344,7 +345,7 @@ export interface MessageViewProps {
   onRegenerate?: () => void;
 }
 
-export function MessageView({
+function MessageViewInner({
   message,
   authorLabel,
   streaming = false,
@@ -367,6 +368,23 @@ export function MessageView({
       toast.add({ title: 'Copy failed' });
     }
   };
+
+  useContextActions(['chat-message'], (target) => {
+    if (target.payload.id !== message.id) return null;
+    return [
+      { id: 'chat.message.copy', label: 'Copy message', onSelect: () => void copy() },
+      ...(onEdit ? [{ id: 'chat.message.edit', label: 'Edit message', onSelect: onEdit }] : []),
+      ...(onRegenerate
+        ? [
+            {
+              id: 'chat.message.regenerate',
+              label: 'Regenerate',
+              onSelect: onRegenerate,
+            },
+          ]
+        : []),
+    ];
+  });
 
   // Group consecutive text parts so markdown renders as one document.
   const rendered: React.ReactNode[] = [];
@@ -406,6 +424,25 @@ export function MessageView({
           text={typeof part.text === 'string' ? part.text : ''}
           streaming={streaming && part.state === 'streaming'}
         />,
+      );
+    } else if (type === 'data-context') {
+      const data = asRecord(part.data);
+      const items = Array.isArray(data?.items) ? data.items : [];
+      rendered.push(
+        <div key={key} className="flex flex-wrap gap-1.5">
+          {items.map((item, itemIndex) => {
+            const record = asRecord(item);
+            return (
+              <span
+                key={itemIndex}
+                className="rounded-md border border-border bg-muted/40 px-2 py-1 text-xs"
+              >
+                {asString(record?.label) ?? 'context'}{' '}
+                <span className="text-muted-foreground">[{asString(record?.kind) ?? ''}]</span>
+              </span>
+            );
+          })}
+        </div>,
       );
     } else if (type === 'file') {
       rendered.push(<FilePart key={key} part={part} />);
@@ -457,7 +494,10 @@ export function MessageView({
 
   if (isUser) {
     return (
-      <div className="group/message flex flex-col items-end gap-1">
+      <div
+        className="group/message flex flex-col items-end gap-1"
+        {...ctxAttrs('chat-message', { id: String(message.id), label: 'Message' })}
+      >
         <div className="max-w-[85%] rounded-2xl rounded-br-md bg-primary/10 px-3.5 py-2.5 text-foreground dark:bg-primary/20">
           <div className="flex flex-col gap-2">{rendered}</div>
         </div>
@@ -492,7 +532,10 @@ export function MessageView({
   }
 
   return (
-    <div className="group/message flex min-w-0 flex-col gap-2">
+    <div
+      className="group/message flex min-w-0 flex-col gap-2"
+      {...ctxAttrs('chat-message', { id: String(message.id), label: authorLabel ?? 'Message' })}
+    >
       {authorLabel ? (
         <p className="text-xs font-medium text-muted-foreground">{authorLabel}</p>
       ) : null}
@@ -545,3 +588,22 @@ export function TypingIndicator({ label }: { label: string }) {
     </div>
   );
 }
+
+/**
+ * Memoized: streaming updates re-render only the streaming message, not the
+ * whole history. Callers pass a fresh message object each render, so compare
+ * by content fields; callbacks compare by presence (they close over the
+ * message, which is content-compared).
+ */
+export const MessageView = memo(
+  MessageViewInner,
+  (prev, next) =>
+    prev.message.id === next.message.id &&
+    prev.message.role === next.message.role &&
+    prev.message.parts === next.message.parts &&
+    prev.message.metadata === next.message.metadata &&
+    prev.authorLabel === next.authorLabel &&
+    prev.streaming === next.streaming &&
+    Boolean(prev.onEdit) === Boolean(next.onEdit) &&
+    Boolean(prev.onRegenerate) === Boolean(next.onRegenerate),
+);

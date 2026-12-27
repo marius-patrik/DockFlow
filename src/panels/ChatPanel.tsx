@@ -27,7 +27,7 @@ import {
 } from '@/components/chat/api';
 import { ChatView, GatewayAlert } from '@/components/chat/chat-view';
 import { PercyView } from '@/components/chat/percy-view';
-import { isUnauthorized, SignInRequired } from '@/components/PanelStates';
+import { isUnauthorized, PanelLoading, SignInRequired } from '@/components/PanelStates';
 import { Tip } from '@/components/Tip';
 import {
   AlertDialog,
@@ -40,13 +40,6 @@ import {
   AlertDialogTitle,
 } from '@/components/ui/alert-dialog';
 import { Button } from '@/components/ui/button';
-import {
-  ContextMenu,
-  ContextMenuContent,
-  ContextMenuItem,
-  ContextMenuSeparator,
-  ContextMenuTrigger,
-} from '@/components/ui/context-menu';
 import {
   Dialog,
   DialogContent,
@@ -75,6 +68,7 @@ import { Input } from '@/components/ui/input';
 import { Skeleton } from '@/components/ui/skeleton';
 import { toast } from '@/components/ui/toast';
 import { useSession } from '@/lib/auth-client';
+import { ctxAttrs, useContextActions } from '@/lib/context-target';
 import { runOmnibarSubmitBridge, useOmnibarContribution } from '@/lib/omnibar';
 import { confirmDestructiveEnabled, useSetting } from '@/lib/settings';
 import { useToolbarContributions } from '@/lib/toolbar';
@@ -232,6 +226,22 @@ export function ChatPanel() {
       }
     })();
   }, [percyAvailable, conversationsQuery.data, percyConversation, client, invalidateConversations]);
+
+  // Context bus "Send to": select the destination conversation kind.
+  useEffect(() => {
+    const onContextComposer = (event: Event) => {
+      const kind = (event as CustomEvent<{ destination?: { kind?: string } }>).detail?.destination
+        ?.kind;
+      if (!kind) return;
+      const target =
+        conversations.find((entry) => entry.kind === kind) ??
+        conversations.find((entry) => entry.kind === 'percy') ??
+        conversations[0];
+      if (target) select(target);
+    };
+    window.addEventListener('dockflow:context-composer', onContextComposer);
+    return () => window.removeEventListener('dockflow:context-composer', onContextComposer);
+  }, [conversations, select]);
 
   const rename = async () => {
     if (!renameTarget) return;
@@ -486,7 +496,41 @@ export function ChatPanel() {
     ],
   });
 
-  if (sessionPending) return <Skeleton className="m-4 h-40" />;
+  useContextActions(['chat-conversation'], (target) => {
+    const conversation = conversations.find((entry) => String(entry.id) === target.payload.id);
+    if (!conversation) return null;
+    const title = conversationTitle(
+      conversation,
+      conversation.kind === 'percy' ? 'Percy' : t('newChat'),
+    );
+    return [
+      { id: 'chat.open', label: 'Open', onSelect: () => select(conversation) },
+      ...(conversation.kind !== 'percy'
+        ? [
+            {
+              id: 'chat.rename',
+              label: `${t('rename')}…`,
+              icon: SquarePen,
+              onSelect: () => {
+                setRenameTarget(conversation);
+                setRenameValue(title);
+              },
+            },
+            {
+              id: 'chat.delete',
+              label: t('delete'),
+              icon: Trash2,
+              destructive: true,
+              separatorBefore: true,
+              onSelect: () => requestDelete(conversation),
+            },
+          ]
+        : []),
+    ];
+  });
+
+  if (sessionPending)
+    return <PanelLoading label={t('loadingChat', { defaultValue: 'Loading chat…' })} />;
   if (!session || isUnauthorized(conversationsQuery.error)) return <SignInRequired />;
 
   const query = search.trim().toLowerCase();
@@ -515,50 +559,25 @@ export function ChatPanel() {
             conversation.agentId)
           : null;
     return (
-      <ContextMenu key={conversation.id}>
-        <ContextMenuTrigger
-          render={
-            <button
-              type="button"
-              onClick={() => select(conversation)}
-              className={`flex h-7 w-full items-center gap-2 rounded-md px-2 text-left text-sm hover:bg-(--shell-accent) hover:text-(--shell-accent-foreground) ${
-                selectedId === conversation.id
-                  ? 'bg-(--shell-accent) font-medium text-(--shell-accent-foreground)'
-                  : ''
-              }`}
-            >
-              {kindIcon(conversation.kind)}
-              <span className="min-w-0 flex-1 truncate">{title}</span>
-              {subtitle ? (
-                <span className="max-w-20 shrink-0 truncate text-[11px] text-(--shell-foreground)/50">
-                  {subtitle}
-                </span>
-              ) : null}
-            </button>
-          }
-        />
-        <ContextMenuContent>
-          <ContextMenuItem onClick={() => select(conversation)}>
-            {kindIcon(conversation.kind)} Open
-          </ContextMenuItem>
-          {conversation.kind !== 'percy' ? (
-            <>
-              <ContextMenuItem
-                onClick={() => {
-                  setRenameTarget(conversation);
-                  setRenameValue(title);
-                }}
-              >
-                <SquarePen /> {t('rename')}…
-              </ContextMenuItem>
-              <ContextMenuSeparator />
-              <ContextMenuItem variant="destructive" onClick={() => requestDelete(conversation)}>
-                <Trash2 /> {t('delete')}
-              </ContextMenuItem>
-            </>
-          ) : null}
-        </ContextMenuContent>
-      </ContextMenu>
+      <button
+        key={conversation.id}
+        type="button"
+        {...ctxAttrs('chat-conversation', { id: String(conversation.id), label: title })}
+        onClick={() => select(conversation)}
+        className={`flex h-7 w-full items-center gap-2 rounded-md px-2 text-left text-sm hover:bg-(--shell-accent) hover:text-(--shell-accent-foreground) ${
+          selectedId === conversation.id
+            ? 'bg-(--shell-accent) font-medium text-(--shell-accent-foreground)'
+            : ''
+        }`}
+      >
+        {kindIcon(conversation.kind)}
+        <span className="min-w-0 flex-1 truncate">{title}</span>
+        {subtitle ? (
+          <span className="max-w-20 shrink-0 truncate text-[11px] text-(--shell-foreground)/50">
+            {subtitle}
+          </span>
+        ) : null}
+      </button>
     );
   };
 
@@ -661,35 +680,45 @@ export function ChatPanel() {
                     </span>
                   </div>
                 )}
-                {!percyConversation && !percyQuery.isPending ? (
-                  <p className="px-2 pt-0.5 text-[11px] leading-snug text-(--shell-foreground)/50">
-                    {t('percyUnavailable')}
-                  </p>
-                ) : null}
+                {/* The pinned row's "unavailable" tag is the single
+                    instance of this note while the sidebar is open; the
+                    empty state repeats it only when the sidebar is closed. */}
               </div>
               {conversationsQuery.isPending && conversations.length === 0 ? (
-                <Skeleton className="m-2 h-24" />
+                <div
+                  role="status"
+                  aria-label={t('loadingConversations', { defaultValue: 'Loading conversations…' })}
+                  className="flex flex-col gap-2 p-2"
+                >
+                  <Skeleton className="h-8" />
+                  <Skeleton className="h-8" />
+                  <Skeleton className="h-8 w-2/3" />
+                </div>
               ) : (
                 <>
                   {group(t('chats'), chatConversations)}
                   {group(t('agents'), agentConversations)}
                   {chatConversations.length === 0 && agentConversations.length === 0 ? (
                     <p className="px-2.5 pt-2 text-xs text-(--shell-foreground)/50">
-                      {query ? 'No matches' : t('noConversations')}
+                      {query
+                        ? t('noMatches', { defaultValue: 'No matches' })
+                        : t('noConversations')}
                     </p>
                   ) : null}
                 </>
               )}
               {conversationsQuery.isError ? (
                 <div className="px-2.5 pt-2 text-xs text-destructive">
-                  Could not load conversations from the server.
+                  {t('conversationsLoadFailed', {
+                    defaultValue: 'Could not load conversations from the server.',
+                  })}
                   <Button
                     size="sm"
                     variant="outline"
                     className="mt-1.5 h-6 text-xs"
                     onClick={() => void conversationsQuery.refetch()}
                   >
-                    Retry
+                    {t('retry', { defaultValue: 'Retry' })}
                   </Button>
                 </div>
               ) : null}
@@ -739,7 +768,7 @@ export function ChatPanel() {
         </>
       ) : null}
 
-      <main className="flex min-w-0 flex-1 flex-col">
+      <section className="flex min-w-0 flex-1 flex-col">
         {selected?.kind === 'chat' ? (
           <ChatView
             key={selected.id}
@@ -808,7 +837,7 @@ export function ChatPanel() {
                       <Sparkles /> Percy
                     </Button>
                   </div>
-                  {!percyAvailable && !percyQuery.isPending ? (
+                  {!sidebarOpen && !percyAvailable && !percyQuery.isPending ? (
                     <p className="text-xs text-muted-foreground">{t('percyUnavailable')}</p>
                   ) : null}
                 </EmptyContent>
@@ -816,7 +845,7 @@ export function ChatPanel() {
             </div>
           </div>
         )}
-      </main>
+      </section>
 
       <Dialog open={renameTarget !== null} onOpenChange={(open) => !open && setRenameTarget(null)}>
         <DialogContent>
