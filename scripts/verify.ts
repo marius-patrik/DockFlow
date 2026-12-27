@@ -174,6 +174,9 @@ await run('coverage ratchet', ['bun', 'scripts/coverage-ratchet.ts'], {
 await run('theme registry/CSS drift', ['bun', 'scripts/theme-drift.ts']);
 await run('WCAG contrast audit', ['bun', 'scripts/contrast-audit.ts']);
 await run('docs drift', ['bun', 'scripts/docs-drift.ts']);
+// Import boundaries (autonomy item 4): client/server/db/lib zones;
+// runtime server/db/node imports stay out of client + shared lib.
+await run('import boundaries', ['bun', 'scripts/import-boundaries.ts']);
 
 // --- Dead code (knip vs knip-baseline.json) -------------------------------
 // Baseline holds intentional exports (shadcn/ui primitives etc.). New dead

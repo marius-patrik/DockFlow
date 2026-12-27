@@ -44,6 +44,7 @@ main stays green — that is what makes max parallel survivable.)
 | Coverage floor ratchet (bun test --coverage, lcov weighted) | `scripts/coverage-ratchet.ts`, `coverage-baseline.json`, in verify |
 | Golden eval runner (validate/aggregate/regression/append) | `scripts/golden-eval.ts`, `docs/eval/runs.md` |
 | Visual regression, reviewed baselines only | `scripts/visual-regression.ts`, `tests/visual/` |
+| Import boundaries (client/server/db/lib zones, in verify) | `scripts/import-boundaries.ts`, `import-boundaries-baseline.json` |
 
 Existing strengths this builds on: `scripts/verify.ts` single gate
 (format/lint/typecheck/unit/knip-baseline/build/bundle budgets/smoke/
@@ -224,9 +225,16 @@ checklists, ADR discipline, MCP app API, watchdog self-recovery.
    (TS2345/2339/2322 clusters). Baseline shrunk 395 -> 347.
    Remaining baselines 2026-12-27: exactOptionalPropertyTypes 347,
    noUncheckedIndexedAccess 13,286.
-4. **Type-aware lint + import boundaries** (typescript-eslint
-   type-checked rules / boundary plugin) alongside Biome; Biome stays
-   formatter + fast lint.
+4. **Type-aware lint + import boundaries** — boundaries DONE
+   2026-12-27 without a dependency: `scripts/import-boundaries.ts`
+   zones src/ into client/server/db/lib and fails verify on runtime
+   server/db/`node:` imports from client or shared lib (type-only
+   `AppRouter` contract stays legal), server importing client zones,
+   or db importing either; one allowlisted server-only lib file
+   (`src/lib/blender/export-gltf.ts` → `node:zlib`) in
+   `import-boundaries-baseline.json`, shrink-only. Type-aware lint
+   (typescript-eslint type-checked rules) still pending Patrik's
+   dependency pick; Biome stays formatter + fast lint.
 5. **Worktree-by-default dispatch** — DONE: `scripts/dispatch.ts`
    (slot + worktree + `.slot.env`, no shared-checkout mode; slot claim
    creates the worktree by default, `--no-worktree` explicit opt-out),
