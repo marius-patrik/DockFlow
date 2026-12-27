@@ -1,6 +1,8 @@
 import { and, eq } from 'drizzle-orm';
 import { musicTracks } from '../../db/schema';
+import { classifyAudioFormat, transcodeProfile } from '../../lib/music-formats';
 import { auth } from '../auth';
+import { transcodeProfileFile } from '../music-formats';
 import { isOfflineQuality, transcodeCacheFile } from '../music-offline';
 import { requireDb } from '../procedure';
 
@@ -23,10 +25,44 @@ export async function handleMusicStream(request: Request): Promise<Response | nu
   // Slice 19: ?quality=high|normal|low serves a cached AAC transcode
   // (rendered once into data/music/transcode-cache/); originals untouched.
   const quality = url.searchParams.get('quality');
-  const file =
-    quality && quality !== 'original' && isOfflineQuality(quality)
+  // Slice 28: ?profile=opus-192|aac-128|mp3-320|original serves a
+  // cached profile transcode; &download=1 attaches a filename.
+  const profileId = url.searchParams.get('profile');
+  // Non-native formats (WMA/APE/DSD/ALAC/…) always play through a
+  // server transcode; render/status formats refuse plainly.
+  const storedFormat = classifyAudioFormat({
+    format: track.format,
+    fileName: track.location,
+  });
+  if (!profileId && !quality && storedFormat && storedFormat.route !== 'native') {
+    if (storedFormat.route !== 'transcode') {
+      return Response.json(
+        { error: `${storedFormat.label} playback is not available yet: ${storedFormat.note}` },
+        { status: 415 },
+      );
+    }
+  }
+  const profile = profileId
+    ? transcodeProfile(profileId)
+    : !quality && storedFormat?.route === 'transcode'
+      ? transcodeProfile('opus-256')
+      : null;
+  const file = profile
+    ? Bun.file(await transcodeProfileFile(track.location, profile.id))
+    : quality && quality !== 'original' && isOfflineQuality(quality)
       ? Bun.file(await transcodeCacheFile(track.location, quality))
       : Bun.file(track.location);
+  const downloadName =
+    url.searchParams.get('download') === '1'
+      ? `${track.artist ? `${track.artist} - ` : ''}${track.title}.${
+          profile && profile.extension
+            ? profile.extension
+            : (track.location.split('.').pop() ?? 'audio')
+        }`.replace(/[\\/:*?"<>|]/g, '_')
+      : null;
+  const disposition = downloadName
+    ? { 'content-disposition': `attachment; filename*=UTF-8''${encodeURIComponent(downloadName)}` }
+    : {};
   if (!(await file.exists())) return Response.json({ error: 'missing' }, { status: 404 });
   const range = request.headers.get('range');
   const rangeMatch = range?.match(/bytes=(\d+)-(\d*)/);
@@ -38,11 +74,16 @@ export async function handleMusicStream(request: Request): Promise<Response | nu
       headers: {
         'content-range': `bytes ${start}-${end}/${file.size}`,
         'accept-ranges': 'bytes',
-        'content-type': file.type || 'audio/mpeg',
+        'content-type': profile?.mime || file.type || 'audio/mpeg',
+        ...disposition,
       },
     });
   }
   return new Response(file, {
-    headers: { 'accept-ranges': 'bytes', 'content-type': file.type || 'audio/mpeg' },
+    headers: {
+      'accept-ranges': 'bytes',
+      'content-type': profile?.mime || file.type || 'audio/mpeg',
+      ...disposition,
+    },
   });
 }
