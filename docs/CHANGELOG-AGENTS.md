@@ -749,3 +749,14 @@ Older entries: `docs/maintenance-log-archive.md`.
   Dispatch refuses a tree not on the claimed branch. Regression:
   `scripts/autonomy-smoke.ts` stale-slot block (temp git repo via
   `DOCKFLOW_SLOT_REPO`).
+
+- 2026-12-27: Document list formatting slice: bullet glyph library
+  (9 styles) + define-new-bullet symbol picker, numbering formats
+  (1./1)/a)/A./i./I./01.), start-at/restart, legal multilevel
+  (1./1.1/1.1.1) as `listStyle`/`bulletSymbol`/`multilevel` node attrs
+  (`src/lib/document/list-format.ts`, editor extension + toolbar
+  submenus). Typst serializer scopes styled lists in
+  `#block[#set list/enum(…) …]`; parser reads it back and now builds
+  truly nested lists from indent levels (previously flattened).
+  Unit-tested round-trips + real typst compile verified. Parity
+  22→26 checked.
