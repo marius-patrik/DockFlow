@@ -1,6 +1,15 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { cn } from 'cn';
-import { ArrowLeft, GitMerge, GitPullRequest, Plus, Trash2, UserPlus, X } from 'lucide-react';
+import {
+  ArrowLeft,
+  Check,
+  GitMerge,
+  GitPullRequest,
+  Plus,
+  Trash2,
+  UserPlus,
+  X,
+} from 'lucide-react';
 import { useState } from 'react';
 import { PanelError } from '@/components/PanelStates';
 import { Badge } from '@/components/ui/badge';

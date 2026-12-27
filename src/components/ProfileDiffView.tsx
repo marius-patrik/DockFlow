@@ -10,7 +10,7 @@ import {
 } from '@/components/ui/select';
 import { buildProfileDiff, type ProfileDiffLayer } from '@/lib/profile-diff/build-profile-diff';
 import { formatDiffValue } from '@/lib/profile-diff/format-diff-value';
-import { ALL_FIELDS } from '@/lib/settings';
+import { ALL_FIELDS } from '@/lib/settings-schema';
 import {
   expandedProfileStack,
   findProfile,

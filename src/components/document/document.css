@@ -263,6 +263,6 @@
   outline: 2px solid var(--primary);
   outline-offset: 1px;
 }
-.dockflow-doc-editor .tiptap [data-selection-hidden='true'] {
+.dockflow-doc-editor .tiptap [data-selection-hidden="true"] {
   display: none;
 }

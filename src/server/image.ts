@@ -84,6 +84,21 @@ import {
   upsertPresence,
 } from '../lib/image-collaboration';
 import {
+  applyMenuCustomisation,
+  blendModeForLetter,
+  cycleBlendMode,
+  cycleTool,
+  shortcutConflicts as engineShortcutConflicts,
+  menuSummary,
+  numberKeyPercent,
+  SHORTCUT_CATALOGUE,
+  searchMenus,
+  searchShortcuts,
+  shortcutForPlatform,
+  TOOL_GROUPS,
+  validateShortcutSet,
+} from '../lib/image-engine';
+import {
   adjacentKeyframeTime,
   cinemagraphPlan,
   clampTimeline,
@@ -214,6 +229,19 @@ import {
   trimDocument,
 } from './image-core';
 import {
+  cancelJob,
+  dirtyTiles,
+  documentChecksum,
+  engineReport,
+  jobResult,
+  journalFor,
+  listJobs,
+  queueBackgroundExport,
+  recordJournal,
+  renderMip,
+  renderTile,
+} from './image-engine';
+import {
   applyFilterToLayer,
   applyRetouchStroke,
   contentAwareFillLayer,
@@ -262,34 +290,6 @@ import {
   renderTextLayer,
   selectionToPath,
 } from './image-type-shape';
-import {
-  applyMenuCustomisation,
-  blendModeForLetter,
-  cycleBlendMode,
-  cycleTool,
-  menuSummary,
-  numberKeyPercent,
-  searchMenus,
-  searchShortcuts,
-  SHORTCUT_CATALOGUE,
-  shortcutConflicts,
-  shortcutForPlatform,
-  TOOL_GROUPS,
-  validateShortcutSet,
-} from '../lib/image-engine';
-import {
-  cancelJob,
-  dirtyTiles,
-  documentChecksum,
-  engineReport,
-  jobResult,
-  journalFor,
-  listJobs,
-  queueBackgroundExport,
-  recordJournal,
-  renderMip,
-  renderTile,
-} from './image-engine';
 import { loadWorkspaceState, performanceReadout, saveWorkspaceState } from './image-workspace';
 import { protectedProcedure, t } from './procedure';
 
@@ -5403,7 +5403,7 @@ export const imageRouter = t.router({
         })),
         total: SHORTCUT_CATALOGUE.length,
         toolGroups: TOOL_GROUPS,
-        conflicts: shortcutConflicts(),
+        conflicts: engineShortcutConflicts(),
       };
     }),
   validateShortcutSet: protectedProcedure

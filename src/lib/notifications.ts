@@ -87,5 +87,9 @@ function subscribe(listener: () => void): () => void {
 }
 
 export function useNotifications(): NotificationRecord[] {
-  return useSyncExternalStore(subscribe, () => records, () => records);
+  return useSyncExternalStore(
+    subscribe,
+    () => records,
+    () => records,
+  );
 }

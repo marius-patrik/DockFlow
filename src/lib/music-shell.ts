@@ -21,14 +21,7 @@ export interface MusicNowPlayingSnapshot {
 }
 
 export type MusicShellCommand =
-  | 'toggle'
-  | 'next'
-  | 'previous'
-  | 'shuffle'
-  | 'repeat'
-  | 'queue'
-  | 'lyrics'
-  | 'now';
+  'toggle' | 'next' | 'previous' | 'shuffle' | 'repeat' | 'queue' | 'lyrics' | 'now';
 
 export interface MusicCommandDef {
   id: string;
@@ -39,14 +32,54 @@ export interface MusicCommandDef {
 
 /** Rebindable transport commands; defaults avoid shell/editor chords. */
 export const MUSIC_COMMANDS: MusicCommandDef[] = [
-  { id: 'music.toggle-play', command: 'toggle', labelKey: 'music.shellToggle', defaultBinding: 'mod+alt+space' },
-  { id: 'music.next-track', command: 'next', labelKey: 'music.next', defaultBinding: 'mod+alt+arrowright' },
-  { id: 'music.previous-track', command: 'previous', labelKey: 'music.previous', defaultBinding: 'mod+alt+arrowleft' },
-  { id: 'music.toggle-shuffle', command: 'shuffle', labelKey: 'music.shuffle', defaultBinding: 'mod+alt+s' },
-  { id: 'music.cycle-repeat', command: 'repeat', labelKey: 'music.repeat', defaultBinding: 'mod+alt+r' },
-  { id: 'music.open-queue', command: 'queue', labelKey: 'music.queue', defaultBinding: 'mod+alt+q' },
-  { id: 'music.open-lyrics', command: 'lyrics', labelKey: 'music.shellLyrics', defaultBinding: 'mod+alt+y' },
-  { id: 'music.open-now-playing', command: 'now', labelKey: 'music.shellNowPlaying', defaultBinding: 'mod+alt+u' },
+  {
+    id: 'music.toggle-play',
+    command: 'toggle',
+    labelKey: 'music.shellToggle',
+    defaultBinding: 'mod+alt+space',
+  },
+  {
+    id: 'music.next-track',
+    command: 'next',
+    labelKey: 'music.next',
+    defaultBinding: 'mod+alt+arrowright',
+  },
+  {
+    id: 'music.previous-track',
+    command: 'previous',
+    labelKey: 'music.previous',
+    defaultBinding: 'mod+alt+arrowleft',
+  },
+  {
+    id: 'music.toggle-shuffle',
+    command: 'shuffle',
+    labelKey: 'music.shuffle',
+    defaultBinding: 'mod+alt+s',
+  },
+  {
+    id: 'music.cycle-repeat',
+    command: 'repeat',
+    labelKey: 'music.repeat',
+    defaultBinding: 'mod+alt+r',
+  },
+  {
+    id: 'music.open-queue',
+    command: 'queue',
+    labelKey: 'music.queue',
+    defaultBinding: 'mod+alt+q',
+  },
+  {
+    id: 'music.open-lyrics',
+    command: 'lyrics',
+    labelKey: 'music.shellLyrics',
+    defaultBinding: 'mod+alt+y',
+  },
+  {
+    id: 'music.open-now-playing',
+    command: 'now',
+    labelKey: 'music.shellNowPlaying',
+    defaultBinding: 'mod+alt+u',
+  },
 ];
 
 export function formatNowPlaying(snapshot: MusicNowPlayingSnapshot | null): string {
@@ -60,13 +93,28 @@ export function nextRepeatMode(mode: 'off' | 'all' | 'one'): 'off' | 'all' | 'on
 
 /** Omnibar submit verbs: "pause", "next", "shuffle", … (EN + CS/SK). */
 const COMMAND_VERBS: Record<string, MusicShellCommand> = {
-  play: 'toggle', pause: 'toggle', resume: 'toggle', prehrat: 'toggle', pauza: 'toggle',
-  next: 'next', skip: 'next', dalsi: 'next', dalsia: 'next',
-  previous: 'previous', prev: 'previous', back: 'previous', predchozi: 'previous', predchadzajuca: 'previous',
-  shuffle: 'shuffle', nahodne: 'shuffle',
-  repeat: 'repeat', opakovat: 'repeat',
-  queue: 'queue', fronta: 'queue',
-  lyrics: 'lyrics', text: 'lyrics',
+  play: 'toggle',
+  pause: 'toggle',
+  resume: 'toggle',
+  prehrat: 'toggle',
+  pauza: 'toggle',
+  next: 'next',
+  skip: 'next',
+  dalsi: 'next',
+  dalsia: 'next',
+  previous: 'previous',
+  prev: 'previous',
+  back: 'previous',
+  predchozi: 'previous',
+  predchadzajuca: 'previous',
+  shuffle: 'shuffle',
+  nahodne: 'shuffle',
+  repeat: 'repeat',
+  opakovat: 'repeat',
+  queue: 'queue',
+  fronta: 'queue',
+  lyrics: 'lyrics',
+  text: 'lyrics',
 };
 
 export function foldMusicText(value: string): string {
@@ -103,7 +151,13 @@ export function buildMusicOmnibarSuggestions(
   const suggestions: MusicOmnibarSuggestion[] = [];
   const command = parseMusicOmnibarCommand(query);
   if (command) {
-    suggestions.push({ id: `cmd:${command}`, label: query.trim(), description: 'Music', trackId: null, command });
+    suggestions.push({
+      id: `cmd:${command}`,
+      label: query.trim(),
+      description: 'Music',
+      trackId: null,
+      command,
+    });
   }
   if (!folded) return suggestions;
   const scored = tracks
@@ -111,8 +165,15 @@ export function buildMusicOmnibarSuggestions(
       const title = foldMusicText(track.title);
       const artist = foldMusicText(track.artist);
       const album = foldMusicText(track.album ?? '');
-      const score = title.startsWith(folded) ? 0 : title.includes(folded) ? 1
-        : artist.includes(folded) ? 2 : album.includes(folded) ? 3 : -1;
+      const score = title.startsWith(folded)
+        ? 0
+        : title.includes(folded)
+          ? 1
+          : artist.includes(folded)
+            ? 2
+            : album.includes(folded)
+              ? 3
+              : -1;
       return { track, score };
     })
     .filter((entry) => entry.score >= 0)
@@ -143,9 +204,15 @@ export function musicContextBody(input: {
     ...(input.contextLabel ? [`Context: ${input.contextLabel}`] : []),
   ];
   if (input.queue && input.queue.length > 1) {
-    lines.push('', 'Queue:', ...input.queue.slice(0, 50).map(
-      (item, index) => `${index + 1}. ${item.artist ? `${item.artist} — ` : ''}${item.title}`,
-    ));
+    lines.push(
+      '',
+      'Queue:',
+      ...input.queue
+        .slice(0, 50)
+        .map(
+          (item, index) => `${index + 1}. ${item.artist ? `${item.artist} — ` : ''}${item.title}`,
+        ),
+    );
   }
   return { label: `Music: ${input.title}`, body: lines.join('\n') };
 }
@@ -177,9 +244,7 @@ export function subscribeMusicNowPlaying(listener: () => void): () => void {
 }
 
 /** Panel registers its transport handler; returns an unregister fn. */
-export function registerMusicShellHandler(
-  next: (command: MusicShellCommand) => void,
-): () => void {
+export function registerMusicShellHandler(next: (command: MusicShellCommand) => void): () => void {
   handler = next;
   return () => {
     if (handler === next) handler = null;

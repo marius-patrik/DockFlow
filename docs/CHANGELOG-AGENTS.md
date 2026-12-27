@@ -2523,3 +2523,17 @@ Older entries: `docs/maintenance-log-archive.md`.
   FlowPanel `newKey`. Remaining ~135 type errors are pre-existing
   (sheet-formula-parser Node shadow 16, github payloads, music
   views, tests) and need their own slices.
+- 2026-12-27 integration verify 2: merged `agent/integration-verify`
+  onto current main (conflicts: changelog union; music/thread-detail/
+  BoardEditor kept main's newer split/refactor, format-only other side).
+  `verify --quick`: 61 pass / 8 fail. Fixed: whats-new syntax error
+  (missing title key, broke typecheck + 2 unit errors), dangerous-setting
+  test list (+general.notifyError), biome format (14 files) + all lint
+  errors (duplicate MenuState, duplicate shortcutConflicts import aliased
+  to engine version, array-index keys, MusicPanel hook-in-loop extracted
+  to MusicCommandBinding, exhaustive-deps), 29 knip dead exports removed/
+  unexported, runtime missing-name type errors (ALL_FIELDS import path,
+  useSetting/Search/Check imports, SettingsDialogs setTab -> onShowMatches).
+  Remaining: typecheck ~210 pre-existing errors (strict slice territory),
+  ratchets (biomeIgnore/palette/god-files/agentsMdLines over baseline),
+  coverage + document smoke timed out under parallel load.

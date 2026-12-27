@@ -51,8 +51,14 @@ describe('music shell integration', () => {
 
   test('context body carries track + capped queue', () => {
     const { label, body } = musicContextBody({
-      title: 'Song', artist: 'Artist', album: 'Album', contextLabel: 'Favourites',
-      queue: [{ title: 'Song', artist: 'Artist' }, { title: 'Two', artist: 'B' }],
+      title: 'Song',
+      artist: 'Artist',
+      album: 'Album',
+      contextLabel: 'Favourites',
+      queue: [
+        { title: 'Song', artist: 'Artist' },
+        { title: 'Two', artist: 'B' },
+      ],
     });
     expect(label).toBe('Music: Song');
     expect(body).toContain('Artist — Song');
@@ -61,10 +67,19 @@ describe('music shell integration', () => {
 
   test('store publish/subscribe + handler dispatch', () => {
     let seen = 0;
-    const unsubscribe = subscribeMusicNowPlaying(() => { seen += 1; });
+    const unsubscribe = subscribeMusicNowPlaying(() => {
+      seen += 1;
+    });
     publishMusicNowPlaying({
-      title: 'T', artist: 'A', album: '', playing: true,
-      shuffle: false, repeat: 'off', queueLength: 1, queueIndex: 0, contextLabel: '',
+      title: 'T',
+      artist: 'A',
+      album: '',
+      playing: true,
+      shuffle: false,
+      repeat: 'off',
+      queueLength: 1,
+      queueIndex: 0,
+      contextLabel: '',
     });
     expect(getMusicNowPlaying()?.title).toBe('T');
     expect(seen).toBe(1);

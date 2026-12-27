@@ -42,6 +42,7 @@ describe('dangerousSettingChange', () => {
       'database.showInternalTables',
       'general.confirmCloseDirty',
       'general.confirmDestructive',
+      'general.notifyError',
       'keychain.autoLockMinutes',
       'keychain.clipboardClearSeconds',
     ]);

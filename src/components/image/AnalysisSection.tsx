@@ -67,6 +67,16 @@ export function AnalysisSection({
   const [windowWidth, setWindowWidth] = useState(255);
   const visibleIds = doc.layers.filter((l) => l.visible).map((l) => l.id);
   const options = history.data?.options;
+  const undoEntries = (history.data?.undoStates ?? []).map((state, i, all) => ({
+    ...state,
+    entryId: `undo-${state.at}-${all.length - i}`,
+    steps: -(all.length - i),
+  }));
+  const redoEntries = (history.data?.redoStates ?? []).map((state, i, all) => ({
+    ...state,
+    entryId: `redo-${state.at}-${all.length - i}`,
+    steps: all.length - i,
+  }));
   return (
     <div className="space-y-2 border-t pt-2">
       <div className="text-xs font-semibold">History &amp; analysis</div>
@@ -76,23 +86,23 @@ export function AnalysisSection({
           {history.data?.redoDepth ?? 0} redo
         </div>
         <div className="max-h-32 space-y-0.5 overflow-auto">
-          {(history.data?.undoStates ?? []).map((state, i, all) => (
+          {undoEntries.map((state) => (
             <button
-              key={`${state.at}-${i}`}
+              key={state.entryId}
               type="button"
               className="block w-full rounded px-1 text-left text-xs hover:bg-accent"
-              onClick={() => jump.mutate({ id: doc.id, steps: -(all.length - i) })}
+              onClick={() => jump.mutate({ id: doc.id, steps: state.steps })}
             >
               {state.label}
             </button>
           ))}
           <div className="px-1 text-xs font-semibold">Current</div>
-          {(history.data?.redoStates ?? []).map((state, i, all) => (
+          {redoEntries.map((state) => (
             <button
-              key={`${state.at}-${i}`}
+              key={state.entryId}
               type="button"
               className="block w-full rounded px-1 text-left text-xs opacity-60 hover:bg-accent"
-              onClick={() => jump.mutate({ id: doc.id, steps: all.length - i })}
+              onClick={() => jump.mutate({ id: doc.id, steps: state.steps })}
             >
               {state.label}
             </button>

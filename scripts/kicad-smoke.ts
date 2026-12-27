@@ -983,7 +983,6 @@ check(
     kicadTools.some((tool) => tool.name === 'dockflow_kicad_scripting_discoverPlugins'),
 );
 
-
 const custom19 = await import('../src/lib/kicad/customisation');
 const kicadKeymap19 = custom19.resolveKeymap('kicad');
 check(
@@ -1001,10 +1000,8 @@ check(
     custom19.parseMeasurement('50 mil') !== null &&
     Math.abs((custom19.parseMeasurement('50 mil') ?? 0) - 1.27) < 1e-9 &&
     custom19.searchPcbHelp('route')[0]?.id === 'kicad.pcb.route' &&
-    custom19.searchPcbOmnibar(
-      { symbols: [], footprints: [], nets: ['GND'], sheets: [] },
-      'gnd',
-    )[0]?.kind === 'net' &&
+    custom19.searchPcbOmnibar({ symbols: [], footprints: [], nets: ['GND'], sheets: [] }, 'gnd')[0]
+      ?.kind === 'net' &&
     custom19.contextCommandIdsFor('kicad-symbol').includes('kicad.schematic.rotate') &&
     custom19.selectionAnnouncement(null, 'sk').includes('Výber'),
 );

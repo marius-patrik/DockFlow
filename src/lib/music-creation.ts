@@ -72,10 +72,6 @@ export const EXPORT_FORMAT_SPECS: Record<MusicExportFormat, ExportFormatSpec> = 
   },
 };
 
-export function isMusicExportFormat(value: string): value is MusicExportFormat {
-  return (MUSIC_EXPORT_FORMATS as readonly string[]).includes(value);
-}
-
 /** Encoder argv fragment for a format at an optional bitrate. */
 export function encoderArgs(format: MusicExportFormat, bitrateKbps?: number | null): string[] {
   const spec = EXPORT_FORMAT_SPECS[format];

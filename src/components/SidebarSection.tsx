@@ -1,6 +1,6 @@
 import { useQuery } from '@tanstack/react-query';
 import { cn } from 'cn';
-import { lazy, type ReactNode, Suspense, useEffect, useMemo, useState } from 'react';
+import { lazy, type ReactNode, Suspense, useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import {
   Check,
@@ -11,6 +11,7 @@ import {
   GitBranch,
   Github,
   List,
+  Search,
   X,
 } from '@/components/AnimatedIcon';
 import { FileTree } from '@/components/FileTree';

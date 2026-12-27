@@ -98,19 +98,6 @@ import { useAppStore } from '@/store/app-store';
  * see `groupContextActions`), Window, Layout, View, App.
  */
 
-interface MenuState {
-  x: number;
-  y: number;
-  context: MenuContext;
-  targetInfo: ContextTarget;
-  provider: ClipboardContextProvider | null;
-  editable: HTMLElement | null;
-  selection: string;
-  selectionHtml: string;
-  sensitive: boolean;
-  target: HTMLElement | null;
-}
-
 /** One right-click, captured by the host before this chunk loads. */
 export interface ContextMenuRequest {
   nonce: number;

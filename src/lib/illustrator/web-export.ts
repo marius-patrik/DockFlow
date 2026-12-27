@@ -19,16 +19,6 @@ import {
  * tree. Rendering (sharp/pdf-lib/zip) lives server-side.
  */
 
-export const EXPORT_FORMATS: ExportFormatRow['format'][] = [
-  'png',
-  'jpeg',
-  'svg',
-  'pdf',
-  'webp',
-  'avif',
-  'gif',
-];
-
 export const formatExtension = (format: ExportFormatRow['format']): string =>
   format === 'jpeg' ? 'jpg' : format;
 
@@ -434,19 +424,6 @@ export function quantizePalette(
     for (const color of box.colors) mapping[color] = representative;
   }
   return { palette, mapping };
-}
-
-/** Colour-table edit: remap palette entries (Save for Web). */
-export function editColourTable(
-  mapping: Record<string, string>,
-  from: string,
-  to: string,
-): Record<string, string> {
-  const next: Record<string, string> = {};
-  for (const [key, value] of Object.entries(mapping)) {
-    next[key] = value.toLowerCase() === from.toLowerCase() ? to : value;
-  }
-  return next;
 }
 
 export interface SvgWebOptions {

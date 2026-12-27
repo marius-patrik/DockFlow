@@ -55,17 +55,6 @@ import { toast } from '@/components/ui/toast';
 import { useSession } from '@/lib/auth-client';
 import { makeContextItem, sendItemsToComposer } from '@/lib/context-bus';
 import { useKeyCommand } from '@/lib/keybindings';
-import {
-  buildMusicOmnibarSuggestions,
-  MUSIC_COMMANDS,
-  type MusicShellCommand,
-  musicContextBody,
-  nextRepeatMode,
-  parseMusicOmnibarCommand,
-  publishMusicNowPlaying,
-  registerMusicShellHandler,
-} from '@/lib/music-shell';
-import { useOmnibarContribution } from '@/lib/omnibar';
 import { activeLyricIndex, parseSyncedLyrics } from '@/lib/music-library';
 import {
   type AbLoop,
@@ -92,8 +81,19 @@ import {
   musicStreamUrl,
   resolveMusicSettings,
 } from '@/lib/music-settings';
+import {
+  buildMusicOmnibarSuggestions,
+  MUSIC_COMMANDS,
+  type MusicShellCommand,
+  musicContextBody,
+  nextRepeatMode,
+  parseMusicOmnibarCommand,
+  publishMusicNowPlaying,
+  registerMusicShellHandler,
+} from '@/lib/music-shell';
 import { parseSmartPlaylistRules } from '@/lib/music-smart-playlist';
 import type { MusicStatsPeriod } from '@/lib/music-stats';
+import { useOmnibarContribution } from '@/lib/omnibar';
 import { getSettingsValues } from '@/lib/settings';
 import { useToolbarContributions } from '@/lib/toolbar';
 import { useTRPC } from '@/lib/trpc';
@@ -116,6 +116,24 @@ function formatDuration(ms: number | null | undefined): string {
   if (!ms) return '';
   const seconds = Math.round(ms / 1000);
   return `${Math.floor(seconds / 60)}:${String(seconds % 60).padStart(2, '0')}`;
+}
+
+function MusicCommandBinding({
+  def,
+  handlerRef,
+}: {
+  def: (typeof MUSIC_COMMANDS)[number];
+  handlerRef: { current: (command: MusicShellCommand) => void };
+}) {
+  const { t } = useTranslation();
+  useKeyCommand({
+    id: def.id,
+    label: t(def.labelKey),
+    category: t('music.title'),
+    defaultBinding: def.defaultBinding,
+    handler: () => handlerRef.current(def.command),
+  });
+  return null;
 }
 
 export function MusicPanel() {
@@ -180,11 +198,8 @@ export function MusicPanel() {
   const queueHydrated = useRef(false);
   // Slice 20: canonical music.* shell settings, re-read when the view
   // changes so edits in Music → Settings apply without a reload.
-  const musicSettings = useMemo(
-    () => resolveMusicSettings(getSettingsValues()),
-    // biome-ignore lint/correctness/useExhaustiveDependencies: re-read on view change by design
-    [view],
-  );
+  // biome-ignore lint/correctness/useExhaustiveDependencies: re-read on view change by design
+  const musicSettings = useMemo(() => resolveMusicSettings(getSettingsValues()), [view]);
   const streamUrlFor = useCallback(
     (trackId: number) =>
       musicStreamUrl(
@@ -347,7 +362,7 @@ export function MusicPanel() {
   }, [prefs, nowPlaying]);
 
   useEffect(() => {
-    if (!sleepTimer || sleepTimer.kind !== 'minutes') return;
+    if (sleepTimer?.kind !== 'minutes') return;
     const timer = setInterval(() => {
       if (sleepTimerExpired(sleepTimer, Date.now())) {
         audioRef.current?.pause();
@@ -462,7 +477,7 @@ export function MusicPanel() {
       });
       return true;
     },
-    [libraryById, play],
+    [libraryById, play, streamUrlFor],
   );
 
   /** Live radio: HLS plays direct, Icecast/Shoutcast via the same-origin
@@ -676,10 +691,7 @@ export function MusicPanel() {
   );
   const shellHandlerRef = useRef(runShellCommand);
   shellHandlerRef.current = runShellCommand;
-  useEffect(
-    () => registerMusicShellHandler((command) => shellHandlerRef.current(command)),
-    [],
-  );
+  useEffect(() => registerMusicShellHandler((command) => shellHandlerRef.current(command)), []);
   useEffect(() => {
     publishMusicNowPlaying(
       nowPlaying
@@ -698,16 +710,9 @@ export function MusicPanel() {
     );
   }, [nowPlaying, playing, queue]);
   useEffect(() => () => publishMusicNowPlaying(null), []);
-  for (const def of MUSIC_COMMANDS) {
-    // eslint-disable-next-line react-hooks/rules-of-hooks -- fixed catalogue
-    useKeyCommand({
-      id: def.id,
-      label: t(def.labelKey),
-      category: t('music.title'),
-      defaultBinding: def.defaultBinding,
-      handler: () => shellHandlerRef.current(def.command),
-    });
-  }
+  const musicCommandBindings = MUSIC_COMMANDS.map((def) => (
+    <MusicCommandBinding key={def.id} def={def} handlerRef={shellHandlerRef} />
+  ));
   useOmnibarContribution(
     'music',
     session
@@ -899,6 +904,7 @@ export function MusicPanel() {
 
   return (
     <div className="flex h-full min-h-0">
+      {musicCommandBindings}
       <PanelSidebar
         id="music"
         side="left"

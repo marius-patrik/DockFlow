@@ -1424,9 +1424,9 @@ export function IllustratorPanel() {
                   );
                 })}
                 {doc.perspective.visible &&
-                  perspectiveGridLines(doc.perspective, doc.artboards[0]).map((line, i) => (
+                  perspectiveGridLines(doc.perspective, doc.artboards[0]).map((line) => (
                     <line
-                      key={i}
+                      key={`${line.plane}-${line.from.x},${line.from.y}-${line.to.x},${line.to.y}`}
                       x1={line.from.x * view.scale + view.offsetX}
                       y1={line.from.y * view.scale + view.offsetY}
                       x2={line.to.x * view.scale + view.offsetX}

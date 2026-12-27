@@ -60,14 +60,14 @@ import {
   voxelRemesh,
 } from '../src/lib/blender/sculpt';
 import {
-  applySculptMultiresOperator,
-  multiresStatistics,
-} from '../src/lib/blender/sculpt-multires';
-import {
   applySculptHide,
   applySculptMaskBy,
   applySculptTrim,
 } from '../src/lib/blender/sculpt-advanced';
+import {
+  applySculptMultiresOperator,
+  multiresStatistics,
+} from '../src/lib/blender/sculpt-multires';
 import { sceneObjectStatistics } from '../src/server/blender-scene-objects';
 import { refreshTextMesh } from '../src/server/blender-text';
 import { buildToolRegistry } from '../src/server/mcp/build-tool-registry';
@@ -865,10 +865,10 @@ const maskByMesh = applySculptMaskBy(
 check(
   'mask by face set + hide + trim',
   (maskByMesh.sculpt?.mask ?? []).filter((m) => m === 1).length === 4 &&
-    sculptStatistics(applySculptHide(maskByMesh, 'hideFaceSet', { faceSetId: 1 }))
-      .hiddenFaces === 1 &&
-    applySculptTrim(primitiveMesh('cube'), 'box', { min: [-1, 0.4, -1], max: [1, 1, 1] })
-      .faces.length === 5,
+    sculptStatistics(applySculptHide(maskByMesh, 'hideFaceSet', { faceSetId: 1 })).hiddenFaces ===
+      1 &&
+    applySculptTrim(primitiveMesh('cube'), 'box', { min: [-1, 0.4, -1], max: [1, 1, 1] }).faces
+      .length === 5,
 );
 
 const tools = buildToolRegistry(appRouter).map((tool) => tool.name);

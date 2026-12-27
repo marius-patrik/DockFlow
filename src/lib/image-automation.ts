@@ -437,15 +437,6 @@ export interface ScriptEventBinding {
   enabled: boolean;
 }
 
-export const SCRIPT_EVENTS = [
-  'openDocument',
-  'saveDocument',
-  'closeDocument',
-  'newDocument',
-  'exportDocument',
-  'printDocument',
-] as const;
-
 export function bindingsForEvent(
   bindings: ScriptEventBinding[],
   event: string,
@@ -589,15 +580,6 @@ export interface AutomationState {
   buttonMode?: boolean;
   playbackMode?: PlaybackMode;
 }
-
-export const DEFAULT_AUTOMATION: AutomationState = {
-  actionSets: [],
-  droplets: [],
-  scriptEvents: [],
-  plugins: [],
-  buttonMode: false,
-  playbackMode: 'accelerated',
-};
 
 export function normalizeAutomationState(
   input: Partial<AutomationState> | undefined,

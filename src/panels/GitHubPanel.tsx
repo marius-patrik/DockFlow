@@ -123,9 +123,7 @@ export function GitHubPanel() {
             // A pasted github.com URL deep-links in-app.
             const deepLink = extractGitHubRouteFromText(value);
             if (deepLink) {
-              window.dispatchEvent(
-                new CustomEvent('dockflow:github-route', { detail: deepLink }),
-              );
+              window.dispatchEvent(new CustomEvent('dockflow:github-route', { detail: deepLink }));
               return;
             }
             const needle = value.trim().toLowerCase();
