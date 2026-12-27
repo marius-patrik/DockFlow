@@ -439,8 +439,13 @@ parameter values. Every row must be a Dockflow parameter:
 - [ ] Contrast checker over registered colour pairs in theme
   editor + verify report
 - [x] Reduce transparency / increase contrast switches (§D)
-- [ ] Colour-blind safe accent presets
-- [ ] Font size floor + text scaling independent of zoom
+- [x] Colour-blind safe accent presets (`appearance.accentPreset`:
+  Okabe-Ito blue/sky/green/orange/vermillion/purple, theme-managed;
+  a preset wins over the custom `appearance.accentColor`)
+- [x] Font size floor + text scaling independent of zoom
+  (`appearance.fontSize` text scaling, `appearance.fontSizeFloor`
+  minimum raised over it, both independent of `appearance.uiScale`
+  whole-interface zoom; theme-managed, stamped `data-font-size`)
 - [x] Tooltip delay + enable settings + `--tooltip-max-width` var
 
 ## L. Titlebar / menu bar / window controls

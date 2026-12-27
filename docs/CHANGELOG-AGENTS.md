@@ -1611,3 +1611,9 @@ Older entries: `docs/maintenance-log-archive.md`.
   ranking, seeded smart shuffle; `music.automixPlan/harmonicNext/
   automixSavePlaylist` auto-MCP, Automix view, EN/CS/SK. Parity
   97→100 checked / 388 open.
+- 2026-12-27: Styling §K accessibility parameters: colour-blind-safe
+  accent presets (`appearance.accentPreset`, Okabe-Ito palette, wins
+  over custom accent colour) + font-size floor
+  (`appearance.fontSizeFloor` raised over `appearance.fontSize`,
+  independent of UI zoom); both theme-managed, pure resolvers in
+  `src/lib/accessibility/`, unit-tested. STYLING-ENGINE 171→173 done.
