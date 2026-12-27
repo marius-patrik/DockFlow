@@ -17,7 +17,7 @@ export const GITHUB_SEARCH_TYPES = [
 ] as const;
 export type GitHubSearchType = (typeof GITHUB_SEARCH_TYPES)[number];
 
-const GITHUB_SEARCH_TYPE_LABELS: Record<GitHubSearchType, string> = {
+const _GITHUB_SEARCH_TYPE_LABELS: Record<GitHubSearchType, string> = {
   code: 'Code',
   repositories: 'Repositories',
   issues: 'Issues',

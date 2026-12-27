@@ -1997,7 +1997,7 @@ export function equalizeSplits(): boolean {
 function activeWindowIndex(windows: WindowInfo[]): number {
   const activeId = api?.activePanel?.id;
   const index = windows.findIndex((entry) => entry.panelIds.includes(activeId ?? ''));
-  return index >= 0 ? index : 0;
+  return Math.max(index, 0);
 }
 
 /** Directional focus across tiled, floating and edge windows alike. */
@@ -2106,7 +2106,7 @@ export function swapWindowsByPanelId(sourcePanelId: string, targetPanelId: strin
 
 function rememberFloatGeometry(panelId: string) {
   const panel = api?.getPanel(panelId);
-  if (!panel || panel.api.location.type !== 'floating') return;
+  if (panel?.api.location.type !== 'floating') return;
   const rect = groupRect(panel.group);
   if (rect) {
     setWindowsMeta({
@@ -2224,7 +2224,7 @@ let floatingZCounter = 41;
 /** Raise a floating window above its floating peers. */
 export function raiseFloatingWindow(panelId: string) {
   const panel = api?.getPanel(panelId);
-  if (!panel || panel.api.location.type !== 'floating') return;
+  if (panel?.api.location.type !== 'floating') return;
   const floating = (api?.groups ?? []).filter((group) => group.api.location.type === 'floating');
   const index = floating.findIndex((group) => group.id === panel.group.id);
   const element = floatingElements()[index];
@@ -2759,7 +2759,7 @@ export function clearWindowRule(match: string): void {
   saveLayout();
 }
 
-export function windowRuleForPanel(id: string): WindowRule | null {
+function _windowRuleForPanel(id: string): WindowRule | null {
   return matchWindowRule(windowsMeta.rules, id);
 }
 

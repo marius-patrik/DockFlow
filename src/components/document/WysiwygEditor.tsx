@@ -4122,8 +4122,7 @@ export function WysiwygEditor({
         </div>
       ) : null}
       {/* Page surface */}
-      <div
-        role="region"
+      <section
         aria-label={t('document.pageSurface', 'Document page')}
         className={`min-h-0 flex-1 overflow-auto px-6 py-6 ${viewSettings.mode === 'focus' ? 'bg-black' : viewSettings.mode === 'web' ? 'bg-background' : 'bg-muted/40'}`}
         onWheel={(event) => {
@@ -4238,10 +4237,9 @@ export function WysiwygEditor({
             })()}
           </div>
           {viewSettings.split ? (
-            <div
+            <section
               className="dockflow-doc-page mx-auto overflow-auto rounded-sm p-6"
               style={{ background: pageBackground, color: pageColour, zoom: zoom / 100 }}
-              role="region"
               aria-label={t('document.viewSplitPane', 'Split view (same document)')}
             >
               {viewEntries.map((entry) => (
@@ -4255,10 +4253,10 @@ export function WysiwygEditor({
                   {entry.text || '\u00a0'}
                 </p>
               ))}
-            </div>
+            </section>
           ) : null}
         </div>
-      </div>
+      </section>
       <div className="flex h-7 shrink-0 flex-wrap items-center gap-3 border-t border-border bg-(--shell-background) px-2 text-[11px] text-muted-foreground">
         {VIEW_MODES.map((mode) => (
           <button

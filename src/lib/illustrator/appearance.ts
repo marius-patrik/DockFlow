@@ -58,7 +58,7 @@ function stopColor(
   return swatch?.global ? swatch.color : stop.color;
 }
 /** Sample a gradient at t (0..1) with midpoint easing (slice 22). */
-function sampleGradient(
+function _sampleGradient(
   paint: Extract<Paint, { type: 'gradient' }>,
   t: number,
   swatches: Swatch[],
@@ -107,7 +107,7 @@ export function addAppearanceItem(appearance: Appearance, kind: 'fill' | 'stroke
     kind === 'fill' ? fillItem(solidPaint('#e03131')) : strokeItem(solidPaint('#1c1c1e'), 3);
   return { ...appearance, items: [item, ...appearance.items] };
 }
-function duplicateAppearanceItem(appearance: Appearance, itemId: string): Appearance {
+function _duplicateAppearanceItem(appearance: Appearance, itemId: string): Appearance {
   const index = appearance.items.findIndex((i) => i.id === itemId);
   if (index < 0) return appearance;
   const copy = structuredClone(appearance.items[index]);
@@ -116,15 +116,11 @@ function duplicateAppearanceItem(appearance: Appearance, itemId: string): Appear
   items.splice(index, 0, copy);
   return { ...appearance, items };
 }
-function removeAppearanceItem(appearance: Appearance, itemId: string): Appearance {
+function _removeAppearanceItem(appearance: Appearance, itemId: string): Appearance {
   return { ...appearance, items: appearance.items.filter((i) => i.id !== itemId) };
 }
 /** Move an item one step toward the top (-1) or bottom (+1) of the stack. */
-function moveAppearanceItem(
-  appearance: Appearance,
-  itemId: string,
-  delta: -1 | 1,
-): Appearance {
+function _moveAppearanceItem(appearance: Appearance, itemId: string, delta: -1 | 1): Appearance {
   const index = appearance.items.findIndex((i) => i.id === itemId);
   const target = index + delta;
   if (index < 0 || target < 0 || target >= appearance.items.length) return appearance;
