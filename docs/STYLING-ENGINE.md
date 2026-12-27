@@ -25,7 +25,7 @@ Rules that govern this document:
 
 Current state at writing: 235 registered theme vars
 (`src/lib/theme.ts`), 103 settings (`settings.json`), 6 profiles
-(`profiles/{dockflow,macos,windows,vscode,claude,chatgpt}/`, each a
+(`profiles/{dockflow,macos,windows,vscode,claude,chatgpt,zed}/`, each a
 folder of `profile/layout/color/ui-icons/file-icons/context-menu`
 JSON layers), shell-layout regions with hidden-region support,
 settings scoped per profile.

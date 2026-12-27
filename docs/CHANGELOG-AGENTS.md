@@ -4116,3 +4116,9 @@ Older entries: `docs/maintenance-log-archive.md`.
   theme stack editor and context-menu editor; pure seen-state logic
   in `src/lib/surface-intro/`, unit tests 5/5, EN/CS/SK copy,
   what's-new entry, §1 box flipped. Headless screenshot pending.
+
+- 2026-12-27 Zed profile: built-in `profiles/zed/` (One Dark/One Light
+  exact hex from Zed's one.json, project panel, flat tabs, no activity
+  bar, Zed keybindings) as layer data, no profile special cases;
+  `parseZedTheme` imports Zed theme family JSON via theme-import.
+  Plan `docs/plans/zed-profile.md`.
