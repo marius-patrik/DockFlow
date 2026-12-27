@@ -4,7 +4,8 @@
 export type Vec3 = [number, number, number];
 
 export type PrimitiveKind = 'cube' | 'sphere' | 'cylinder' | 'cone' | 'plane' | 'torus';
-export type BlenderObjectKind = 'primitive' | 'mesh' | 'curve' | 'camera' | 'light' | 'empty';
+export type BlenderObjectKind =
+  'primitive' | 'mesh' | 'curve' | 'metaball' | 'camera' | 'light' | 'empty';
 
 export interface BlenderTransform {
   position: Vec3;
@@ -65,6 +66,42 @@ export interface BlenderCurve {
   extrudeDepth: number;
   fillCaps: boolean;
   twistMethod: 'minimum' | 'zUp';
+}
+
+/** Metaball data (slice 8): implicit-field elements polygonised
+ * server-side by evaluate-metaball.ts (marching tetrahedra). Objects
+ * whose names share the prefix before the first dot form one family:
+ * the basis object (shortest name) owns threshold/resolution/display
+ * and renders the combined surface, as in Blender. */
+export type MetaballElementType = 'ball' | 'capsule' | 'plane' | 'ellipsoid' | 'cube';
+
+export interface BlenderMetaballElement {
+  id?: string;
+  type: MetaballElementType;
+  co: Vec3;
+  /** Element orientation, Euler XYZ radians. */
+  rotation: Vec3;
+  /** Influence radius: the field reaches zero at this distance from
+   * the element core shape. */
+  radius: number;
+  /** Falloff exponent: higher is a sharper, fuller surface. */
+  stiffness: number;
+  /** Core half-extents per type: capsule half-length (Z), plane
+   * half-size (X/Y), ellipsoid axis multipliers, cube half-size. */
+  size: Vec3;
+  /** Negative elements subtract from the field. */
+  negative: boolean;
+}
+
+export interface BlenderMetaball {
+  elements: BlenderMetaballElement[];
+  /** Isosurface level of the summed field. */
+  threshold: number;
+  /** Polygonisation cell size for the viewport evaluation. */
+  resolution: number;
+  /** Polygonisation cell size for export/render evaluation. */
+  renderResolution: number;
+  display: 'mesh' | 'wire' | 'bounds';
 }
 
 /** Modifier stack entry (slice 3): non-destructive, evaluated in order
@@ -158,6 +195,7 @@ export interface BlenderObject {
   /** Editable mesh; materialised from the primitive on first edit. */
   mesh?: BlenderMesh;
   curve?: BlenderCurve;
+  metaball?: BlenderMetaball;
   /** Imported glTF asset id for kind 'mesh'. */
   assetId?: string;
   parentId?: string | null;
