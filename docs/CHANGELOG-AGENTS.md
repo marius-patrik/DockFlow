@@ -1597,3 +1597,11 @@ Older entries: `docs/maintenance-log-archive.md`.
   credentials; `image.ai*` auto-MCP, panel AI section, smoke-verified.
   Deterministic classical-CV/procedural engines, no new dependencies;
   hosted/ONNX model quality pending Patrik's dependency pick.
+- 2026-12-27: Vector parity slice 6 (effects + envelopes/blends/
+  repeats): live-effect stack on appearance (warp/distort/stylize/
+  transform/puppet/crop-marks/scribble/arrowheads, shadow/glow/feather
+  silhouettes), envelope warp/mesh/top-object, blend smooth/steps/
+  distance + spine, radial/grid/mirror repeats, warp tool group +
+  reshape, Effects panel + Effect/Object menus, raster-effects
+  resolution setting; evaluated form shared by renderer/SVG/expand;
+  15 new illustrator.* procedures auto-MCP; parity 82 -> 94/714.

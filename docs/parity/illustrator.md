@@ -523,22 +523,22 @@
 - [ ] Transform panel: flip horizontal/vertical buttons, shear, reference point
 - [ ] Transform Again (Ctrl+D) repeats transform + copy semantics (slice 3 partial: expanded/menu form landed; see plan)
 - [x] Move by arrow keys with keyboard increment preference; Shift ×10
-- [ ] Puppet Warp tool: mesh generation, pins add/move/delete, pin overlap depth order, expand mesh
-- [ ] Puppet Warp options: density, expansion, show mesh
-- [ ] Envelope Distort: make with warp (15 styles, bend, horizontal/vertical distortion)
-- [ ] Envelope Distort: make with mesh (rows/columns), edit mesh points/handles
-- [ ] Envelope Distort: make with top object; edit contents vs edit envelope toggle
-- [ ] Envelope release/expand; envelope options (fidelity, preserve shape, distort appearance/pattern/gradient)
-- [ ] Warp tool group: Warp, Twirl, Pucker, Bloat, Scallop, Crystallize, Wrinkle with brush options
-- [ ] Reshape tool: move anchor with smooth falloff to neighbours
-- [ ] Blend tool (W): click two objects/anchors to blend; spine path editing
-- [ ] Blend options: smooth colour / specified steps / specified distance, orientation align to page/path
-- [ ] Blend expand; reverse spine; reverse front to back; replace spine
-- [ ] Repeat: Radial repeat with count, radius, angle controls on canvas
-- [ ] Repeat: Grid repeat rows/columns/spacing controls
-- [ ] Repeat: Mirror repeat axis controls
-- [ ] Repeat objects remain live: edit source updates all instances; expand repeat
-- [ ] Transform live effect (Effect > Distort & Transform > Transform): copies, move/scale/rotate/reflect, random, reference point (§17)
+- [ ] Puppet Warp tool: mesh generation, pins add/move/delete, pin overlap depth order, expand mesh (slice 6 partial: pins add/drag/clear + IDW deformation + mesh overlay + expand appearance; pin overlap depth order pending)
+- [ ] Puppet Warp options: density, expansion, show mesh (slice 6 partial: density/show-mesh honoured; expansion stored, not yet applied)
+- [ ] Envelope Distort: make with warp (15 styles, bend, horizontal/vertical distortion) (slice 6: landed; box held for on-canvas envelope editing)
+- [ ] Envelope Distort: make with mesh (rows/columns), edit mesh points/handles (slice 6 partial: mesh rows/columns + numeric point offsets in Effects panel; on-canvas handles pending)
+- [ ] Envelope Distort: make with top object; edit contents vs edit envelope toggle (slice 6 partial: make with top object + contents isolation; edit-envelope toggle pending)
+- [ ] Envelope release/expand; envelope options (fidelity, preserve shape, distort appearance/pattern/gradient) (slice 6 partial: release/expand + fidelity honoured; preserve-shape/distort flags stored, evaluation always distorts geometry)
+- [x] Warp tool group: Warp, Twirl, Pucker, Bloat, Scallop, Crystallize, Wrinkle with brush options (slice 6; unit tests + illustrator-smoke)
+- [x] Reshape tool: move anchor with smooth falloff to neighbours (slice 6; unit tests + illustrator-smoke)
+- [ ] Blend tool (W): click two objects/anchors to blend; spine path editing (slice 6 partial: click-two-objects landed; spine replace via API, on-canvas spine editing pending)
+- [x] Blend options: smooth colour / specified steps / specified distance, orientation align to page/path (slice 6; unit tests + illustrator-smoke)
+- [x] Blend expand; reverse spine; reverse front to back; replace spine (slice 6; unit tests + illustrator-smoke)
+- [ ] Repeat: Radial repeat with count, radius, angle controls on canvas (slice 6 partial: radial repeat + panel controls; on-canvas controls pending)
+- [ ] Repeat: Grid repeat rows/columns/spacing controls (slice 6 partial: grid repeat + panel controls; on-canvas controls pending)
+- [ ] Repeat: Mirror repeat axis controls (slice 6 partial: mirror repeat + panel axis/offset controls; on-canvas controls pending)
+- [x] Repeat objects remain live: edit source updates all instances; expand repeat (slice 6; unit tests + illustrator-smoke)
+- [ ] Transform live effect (Effect > Distort & Transform > Transform): copies, move/scale/rotate/reflect, random, reference point (§17) (slice 6 partial: copies/move/scale/rotate/reflect/random landed; reference point is centre only)
 - [ ] Rotate/reflect/scale of pattern/gradient only (transform objects/fills toggles)
 - [ ] Smart Guides transform hints: centre, edge, intersection snapping during transforms
 - [ ] Numeric transform entry with unit expressions (e.g. 10mm+5pt) everywhere
@@ -593,22 +593,22 @@
 
 ### Illustrator effects
 
-- [ ] Effect menu applies live effect to appearance stack; re-edit via Appearance panel
+- [x] Effect menu applies live effect to appearance stack; re-edit via Appearance panel (slice 6; unit tests + illustrator-smoke)
 - [ ] 3D and Materials: Inflate (volume, depth, bevel, lighting, materials status)
 - [ ] 3D: Revolve (angle, offset, cap, surface shading, map art)
 - [ ] 3D: Extrude & Bevel (depth, cap, bevel shape/height, perspective, surface)
 - [ ] 3D classic Extrude/Revolve/Rotate with position presets, lighting, shade artwork, map art to surfaces
 - [ ] 3D render as vector vs raster output choice; expand appearance bakes result
-- [ ] Convert to Shape: rectangle/rounded rectangle/ellipse with absolute/relative sizing
-- [ ] Crop Marks effect; Trim Marks command parity (§6)
-- [ ] Distort & Transform: Free Distort (4 corner points dialog)
-- [ ] Distort & Transform: Pucker & Bloat, Roughen (size/detail/points), Transform, Tweak, Twist, Zig Zag (size/ridges/points)
-- [ ] Path effects: Offset Path, Outline Object, Outline Stroke as live effects
+- [x] Convert to Shape: rectangle/rounded rectangle/ellipse with absolute/relative sizing (slice 6; unit tests + illustrator-smoke)
+- [ ] Crop Marks effect; Trim Marks command parity (§6) (slice 6 partial: crop-marks live effect landed; Trim Marks command pending)
+- [ ] Distort & Transform: Free Distort (4 corner points dialog) (slice 6 partial: free-distort effect + bilinear evaluation; corner-point dialog pending, corners set via API)
+- [x] Distort & Transform: Pucker & Bloat, Roughen (size/detail/points), Transform, Tweak, Twist, Zig Zag (size/ridges/points) (slice 6; unit tests + illustrator-smoke)
+- [x] Path effects: Offset Path, Outline Object, Outline Stroke as live effects (slice 6; unit tests + illustrator-smoke)
 - [ ] Pathfinder effects: Add, Intersect, Exclude, Subtract, Minus Back, Divide, Trim, Merge, Crop, Outline, Hard/Soft Mix, Trap
-- [ ] Rasterize effect: colour model, resolution, background, anti-alias options
-- [ ] Stylize: Add Arrowheads, Drop Shadow (mode/opacity/offset/blur/colour), Feather, Inner Glow, Outer Glow, Round Corners, Scribble (angle/path overlap/variation/stroke width/curviness/spacing)
-- [ ] SVG Filters effect library (apply, edit XML status)
-- [ ] Warp effects: Arc, Arc Lower/Upper, Arch, Bulge, Flag, Fish, Fisheye, Inflate, Rise, Shell Lower/Upper, Squeeze, Twist, Wave (bend + distortion sliders)
+- [ ] Rasterize effect: colour model, resolution, background, anti-alias options (slice 6 partial: options stored on the effect stack; raster rendering pipeline pending)
+- [x] Stylize: Add Arrowheads, Drop Shadow (mode/opacity/offset/blur/colour), Feather, Inner Glow, Outer Glow, Round Corners, Scribble (angle/path overlap/variation/stroke width/curviness/spacing) (slice 6; unit tests + illustrator-smoke)
+- [ ] SVG Filters effect library (apply, edit XML status) (slice 6 partial: named SVG-filter effect stored/re-editable; filter library + XML editing pending)
+- [x] Warp effects: Arc, Arc Lower/Upper, Arch, Bulge, Flag, Fish, Fisheye, Inflate, Rise, Shell Lower/Upper, Squeeze, Twist, Wave (bend + distortion sliders) (slice 6; unit tests + illustrator-smoke)
 
 ### Photoshop-style (raster) effects
 
@@ -622,9 +622,9 @@
 - [ ] Stylize: Glowing Edges, Solarize, Tiles
 - [ ] Texture: Craquelure, Grain, Mosaic Tiles, Patchwork, Stained Glass, Texturizer
 - [ ] Video: De-Interlace, NTSC Colours
-- [ ] Document raster effects resolution setting + warning on change (72/150/300/custom ppi)
-- [ ] Raster effects render server-side at document resolution; preview fidelity tiers (§plan)
-- [ ] Effect gallery dialog with live preview + settings persistence per effect instance
+- [x] Document raster effects resolution setting + warning on change (72/150/300/custom ppi) (slice 6; unit tests + illustrator-smoke)
+- [ ] Raster effects render server-side at document resolution; preview fidelity tiers (§plan) (slice 6 partial: shadow/glow/feather render as vector silhouettes; true raster pipeline pending)
+- [ ] Effect gallery dialog with live preview + settings persistence per effect instance (slice 6 partial: Effects panel re-edits parameters live with persistence; gallery dialog pending)
 
 ## 18. Perspective, Measurement & Dimension
 

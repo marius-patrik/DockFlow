@@ -82,6 +82,7 @@ import {
 } from '../lib/illustrator/text';
 import { assertWriteBaseCurrent } from './assert-write-base-current';
 import { jsonObjectWithinBytes } from './bounded-json';
+import { illustratorEffectsProcedures } from './illustrator-effects';
 import { layoutTextNode, listFonts, listGlyphs, shapeTextSimple } from './illustrator-text';
 import { protectedProcedure, requireDb, t } from './procedure';
 
@@ -936,6 +937,7 @@ export const illustratorRouter = t.router({
     .mutation(async ({ input }) => ({
       document: flattenTransparency(normalizeDocument(input.document), input.preset),
     })),
+  ...illustratorEffectsProcedures,
 });
 
 /** Flatten helper for MCP/agent callers building boolean inputs from nodes. */

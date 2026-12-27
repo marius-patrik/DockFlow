@@ -1,6 +1,6 @@
 # Plan + contract: Illustrator-parity vector editor panel
 
-Status: slices 1-5 landed 2026-12-27 (Patrik picked WebGPU custom renderer +
+Status: slices 1-6 landed 2026-12-27 (Patrik picked WebGPU custom renderer +
 Clipper2 + HarfBuzz + MuPDF): panel `illustrator` (display name Vector),
 scene model `src/lib/illustrator/` (document version 2: appearance stacks
 with multiple fills/strokes, solid/gradient/pattern paints, per-item
@@ -64,7 +64,30 @@ brush strokes expanded); server `illustrator.createBrush`/`applyBrush`/
 Slice-5 partials: art-brush overlap/between-guides evaluation, brush
 and symbol library files, paintbrush fidelity options, live stylus
 preview, symbol drag placement, mask thumbnail, group-isolated
-blending and knockout compositing, raster flatten balance.
+blending and knockout compositing, raster flatten balance. Slice 6
+(Effects + envelopes/blends/repeats, parity 94/714): live-effect stack
+on `Appearance.effects` (warp 15 styles, distort & transform set,
+convert to shape, offset/outline path effects, crop marks, stylize
+set incl. scribble + arrowheads, transform copies, puppet warp pins;
+shadow/glow/feather evaluate as vector silhouettes, rasterize and
+SVG-filter parameters ride the stack), envelope (warp/mesh/top
+object), blend (smooth colour/steps/distance, spine, reverse,
+replace spine) and repeat (radial/grid/mirror, live source) as group
+containers evaluated through the same evaluated form as renderer,
+SVG export (evaluated geometry; raster-effects resolution in
+metadata) and Expand Appearance; warp tool group + reshape + blend
+and puppet tools on canvas, Effects panel with per-effect parameter
+editors and envelope/blend/repeat controls, Effect + Object menus,
+document raster-effects resolution (default 300 ppi, warning on
+change); server `illustrator.applyEffect`/`updateEffect`/
+`removeEffect`/`moveEffect`/`makeEnvelope`/`updateEnvelope`/
+`releaseEnvelope`/`makeBlend`/`updateBlend`/`reverseBlend`/
+`replaceBlendSpine`/`makeRepeat`/`updateRepeat`/`warpBrush`/
+`setRasterEffectsResolution` auto-MCP. Slice-6 partials: on-canvas
+envelope/repeat/spine handles, puppet pin depth order, effect
+gallery dialog, free-distort corner dialog, raster-effects pipeline
+and Photoshop-style raster effects, SVG filter library/XML, 3D and
+Pathfinder effects, per-fill/stroke effect targeting.
 Remaining slices per §7. Positive statements only; this file is the
 contract the code is built against. Feature scope is the checklist in
 `docs/parity/illustrator.md` (714 boxes, 28 sections); parity means every

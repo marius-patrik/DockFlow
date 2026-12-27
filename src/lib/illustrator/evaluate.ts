@@ -1,20 +1,41 @@
 import { colorToRgba01, paintBaseColor } from './appearance';
 import { expandStrokeItem } from './brushes';
 import {
+  blendIntermediate,
+  blendStepCount,
+  envelopeMapPoint,
+  repeatTransforms,
+  spinePointAt,
+} from './containers';
+import {
+  applyGeometryEffect,
+  densifySubpaths,
+  mapSubpathPoints,
+  offsetSubpaths,
+  outlineStrokeSubpaths,
+  subpathsBounds,
+  transformEffectCopies,
+} from './effects';
+import {
   type Appearance,
+  fillItem,
   flattenSubpath,
+  type LiveEffect,
   newId,
+  nodeBounds,
   nodeSubpaths,
   type Subpath,
   solidPaint,
+  strokeItem,
   type Vec,
   type VectorDocument,
   type VectorNode,
 } from './model';
+import { applyMatrix, rotateMatrix } from './path-ops';
 import { symbolBounds } from './symbols';
 
 /**
- * Document evaluation (parity §11/§12/§16): flatten groups, symbol
+ * Document evaluation (parity §11/§12/§14/§16/§17): flatten groups, symbol
  * instances, brush strokes and width profiles into renderable
  * path/shape/text nodes, carrying clipping polygons and opacity-mask
  * shapes alongside. The renderer, SVG export and Expand Appearance
@@ -80,11 +101,203 @@ function maskShapesOf(nodes: VectorNode[], doc: VectorDocument): MaskShape[] {
   return shapes;
 }
 
+type LeafNode = Exclude<VectorNode, { kind: 'group' } | { kind: 'symbol' }>;
+
+function toPathNode(node: LeafNode, subpaths: Subpath[], appearance?: Appearance): LeafNode {
+  return {
+    kind: 'path',
+    id: node.id,
+    name: node.name,
+    subpaths,
+    fillRule: node.kind === 'path' ? node.fillRule : undefined,
+    appearance: appearance ?? node.appearance,
+    visible: node.visible,
+    locked: node.locked,
+  };
+}
+
+function silhouetteNode(
+  node: LeafNode,
+  subpaths: Subpath[],
+  color: string,
+  opacity: number,
+): LeafNode {
+  return toPathNode(node, subpaths, {
+    items: [fillItem(solidPaint(color))],
+    opacity: Math.max(0, Math.min(1, opacity)),
+  });
+}
+
+/**
+ * Live-effect stack evaluation (parity §17): geometry effects map the
+ * artwork, shadow/glow/feather add silhouette layers, Transform
+ * multiplies copies. The result re-enters withContext with effects
+ * stripped, so brush strokes and blend modes still compose.
+ */
+function applyEffects(doc: VectorDocument, node: LeafNode, ctx: Context): EvaluatedNode[] | null {
+  const effects = (node.appearance.effects ?? []).filter((effect) => effect.visible);
+  if (effects.length === 0) return null;
+  let current: LeafNode[] = [{ ...node, appearance: { ...node.appearance, effects: undefined } }];
+  for (const effect of effects) {
+    const next: LeafNode[] = [];
+    for (const item of current) {
+      next.push(...applyOneEffect(item, effect));
+    }
+    current = next;
+  }
+  return current.flatMap((item) => withContext(doc, item, ctx));
+}
+
+function applyOneEffect(node: LeafNode, effect: LiveEffect): LeafNode[] {
+  const subpaths = nodeSubpaths(node);
+  const bounds = subpaths.length > 0 ? subpathsBounds(subpaths) : nodeBounds(node);
+  const geometry = applyGeometryEffect(subpaths, effect, bounds);
+  if (geometry) {
+    if (effect.kind === 'scribble') {
+      const stroke = node.appearance.items.find((item) => item.kind === 'stroke');
+      const fill = node.appearance.items.find((item) => item.kind === 'fill');
+      const paint = stroke?.paint ?? fill?.paint ?? solidPaint('#1c1c1e');
+      return [
+        toPathNode(node, geometry, {
+          items: [strokeItem(paint, effect.strokeWidth)],
+          opacity: node.appearance.opacity,
+        }),
+      ];
+    }
+    const result = [toPathNode(node, geometry)];
+    if (effect.kind === 'puppet-warp' && effect.showMesh) {
+      const divisions = effect.density === 'more' ? 12 : effect.density === 'fewer' ? 4 : 8;
+      const mesh: Subpath[] = [];
+      for (let i = 0; i <= divisions; i++) {
+        const t = i / divisions;
+        mesh.push({
+          closed: false,
+          anchors: [
+            { point: { x: bounds.x + t * bounds.width, y: bounds.y } },
+            { point: { x: bounds.x + t * bounds.width, y: bounds.y + bounds.height } },
+          ],
+        });
+        mesh.push({
+          closed: false,
+          anchors: [
+            { point: { x: bounds.x, y: bounds.y + t * bounds.height } },
+            { point: { x: bounds.x + bounds.width, y: bounds.y + t * bounds.height } },
+          ],
+        });
+      }
+      result.push(
+        toPathNode(node, mesh, {
+          items: [strokeItem(solidPaint('#868e96'), 0.5)],
+          opacity: 0.6,
+        }),
+      );
+    }
+    return result;
+  }
+  switch (effect.kind) {
+    case 'transform':
+      return transformEffectCopies(subpaths, effect, bounds).map((copy) => toPathNode(node, copy));
+    case 'drop-shadow': {
+      const shifted = mapSubpathPoints(subpaths, (p) => ({
+        x: p.x + effect.offsetX,
+        y: p.y + effect.offsetY,
+      }));
+      const layers = [0, effect.blur / 2, -effect.blur / 2].map((spread, index) =>
+        silhouetteNode(
+          node,
+          offsetSubpaths(shifted, spread),
+          effect.color,
+          effect.opacity * (index === 0 ? 0.7 : 0.25),
+        ),
+      );
+      return [...layers, node];
+    }
+    case 'outer-glow':
+      return [
+        silhouetteNode(
+          node,
+          offsetSubpaths(subpaths, effect.blur),
+          effect.color,
+          effect.opacity * 0.6,
+        ),
+        silhouetteNode(
+          node,
+          offsetSubpaths(subpaths, effect.blur / 2),
+          effect.color,
+          effect.opacity * 0.5,
+        ),
+        node,
+      ];
+    case 'inner-glow':
+      return [
+        node,
+        silhouetteNode(
+          node,
+          offsetSubpaths(subpaths, -effect.blur),
+          effect.color,
+          effect.opacity * 0.45,
+        ),
+      ];
+    case 'feather':
+      return [
+        silhouetteNode(node, offsetSubpaths(subpaths, effect.radius), '#000000', 0.18),
+        silhouetteNode(node, offsetSubpaths(subpaths, effect.radius / 2), '#000000', 0.22),
+        { ...node, appearance: { ...node.appearance, opacity: node.appearance.opacity * 0.92 } },
+      ];
+    case 'outline-object':
+      return [
+        {
+          ...node,
+          appearance: {
+            ...node.appearance,
+            items: node.appearance.items.map((item) =>
+              item.kind === 'fill'
+                ? { ...strokeItem(item.paint, 1.5), id: item.id, opacity: item.opacity }
+                : item,
+            ),
+          },
+        },
+      ];
+    case 'outline-stroke': {
+      const stroke = node.appearance.items.find((item) => item.kind === 'stroke' && item.visible);
+      const weight = stroke?.stroke?.weight ?? 1.5;
+      return [
+        toPathNode(node, outlineStrokeSubpaths(subpaths, weight), {
+          items: [fillItem(stroke?.paint ?? solidPaint('#1c1c1e'))],
+          opacity: node.appearance.opacity,
+        }),
+      ];
+    }
+    default:
+      // Rasterize / SVG filter: parameters ride the appearance stack;
+      // vector evaluation is the identity (raster pipeline is §17 rest).
+      return [node];
+  }
+}
+
+/** Map evaluated geometry through a point function (envelope/group fx). */
+function mapEvaluatedGeometry(
+  evaluated: EvaluatedNode[],
+  map: (p: Vec) => Vec,
+  densifySegment = 8,
+): EvaluatedNode[] {
+  return evaluated.map((entry) => ({
+    ...entry,
+    node: toPathNode(
+      entry.node,
+      mapSubpathPoints(densifySubpaths(nodeSubpaths(entry.node), densifySegment), map),
+      entry.node.appearance,
+    ),
+  }));
+}
+
 function withContext(
   doc: VectorDocument,
   node: Exclude<VectorNode, { kind: 'group' } | { kind: 'symbol' }>,
   ctx: Context,
 ): EvaluatedNode[] {
+  const effected = applyEffects(doc, node, ctx);
+  if (effected) return effected;
   // Brush/width strokes expand to filled paths in stack order.
   const expanded: EvaluatedNode[] = [];
   const plainItems = node.appearance.items.filter((item) => {
@@ -256,6 +469,70 @@ function evaluateSymbol(
   );
 }
 
+type GroupNodeT = Extract<VectorNode, { kind: 'group' }>;
+
+function evaluateEnvelope(doc: VectorDocument, node: GroupNodeT, ctx: Context): EvaluatedNode[] {
+  const spec = node.envelope;
+  if (!spec) return evaluateNodes(doc, node.children, ctx);
+  const bounds = nodeBounds({ ...node, envelope: undefined });
+  const contents = evaluateNodes(doc, node.children, ctx);
+  const segment = Math.max(Math.min(bounds.width, bounds.height) / (24 * (spec.fidelity / 100)), 2);
+  return mapEvaluatedGeometry(contents, (point) => envelopeMapPoint(spec, bounds, point), segment);
+}
+
+function evaluateBlend(doc: VectorDocument, node: GroupNodeT, ctx: Context): EvaluatedNode[] {
+  const spec = node.blend;
+  const [first, second] = node.children;
+  if (!spec || !first || !second) return evaluateNodes(doc, node.children, ctx);
+  const steps = blendStepCount(spec, first, second, doc);
+  const result: EvaluatedNode[] = [];
+  const centreOf = (n: VectorNode): Vec => {
+    const b = nodeBounds(n);
+    return { x: b.x + b.width / 2, y: b.y + b.height / 2 };
+  };
+  const aCentre = centreOf(first);
+  const bCentre = centreOf(second);
+  const baseAngle = Math.atan2(bCentre.y - aCentre.y, bCentre.x - aCentre.x);
+  for (let i = 0; i <= steps + 1; i++) {
+    const t = i / (steps + 1);
+    const source =
+      i === 0 ? first : i === steps + 1 ? second : blendIntermediate(doc, first, second, t);
+    let evaluated = evaluateNodes(doc, [source], ctx);
+    if (spec.spine && i > 0 && i <= steps) {
+      const spine = spinePointAt(spec, first, second, t);
+      const linear = {
+        x: aCentre.x + (bCentre.x - aCentre.x) * t,
+        y: aCentre.y + (bCentre.y - aCentre.y) * t,
+      };
+      const shift = { x: spine.point.x - linear.x, y: spine.point.y - linear.y };
+      evaluated = mapEvaluatedGeometry(evaluated, (point) => ({
+        x: point.x + shift.x,
+        y: point.y + shift.y,
+      }));
+      if (spec.orientation === 'path') {
+        const delta = ((spine.angle - baseAngle) * 180) / Math.PI;
+        evaluated = mapEvaluatedGeometry(evaluated, (point) =>
+          applyMatrix(rotateMatrix(delta, spine.point), point),
+        );
+      }
+    }
+    result.push(...evaluated);
+  }
+  return result;
+}
+
+function evaluateRepeat(doc: VectorDocument, node: GroupNodeT, ctx: Context): EvaluatedNode[] {
+  const spec = node.repeat;
+  if (!spec) return evaluateNodes(doc, node.children, ctx);
+  const bounds = nodeBounds({ ...node, repeat: undefined });
+  const source = evaluateNodes(doc, node.children, ctx);
+  const result: EvaluatedNode[] = [];
+  for (const matrix of repeatTransforms(spec, bounds)) {
+    result.push(...mapEvaluatedGeometry(source, (point) => applyMatrix(matrix, point), 100000));
+  }
+  return result;
+}
+
 function evaluateNodes(doc: VectorDocument, nodes: VectorNode[], ctx: Context): EvaluatedNode[] {
   const result: EvaluatedNode[] = [];
   for (const node of nodes) {
@@ -267,7 +544,14 @@ function evaluateNodes(doc: VectorDocument, nodes: VectorNode[], ctx: Context): 
         groupCtx.maskInvert = node.opacityMask.invert;
         groupCtx.maskClip = node.opacityMask.clip;
       }
-      if (node.clip && node.children.length > 0) {
+      let groupResult: EvaluatedNode[];
+      if (node.envelope) {
+        groupResult = evaluateEnvelope(doc, node, groupCtx);
+      } else if (node.blend) {
+        groupResult = evaluateBlend(doc, node, groupCtx);
+      } else if (node.repeat) {
+        groupResult = evaluateRepeat(doc, node, groupCtx);
+      } else if (node.clip && node.children.length > 0) {
         const clipNode = node.children[node.children.length - 1];
         const clipPolygons = nodeSubpaths(clipNode)
           .filter((sp) => sp.closed)
@@ -276,13 +560,28 @@ function evaluateNodes(doc: VectorDocument, nodes: VectorNode[], ctx: Context): 
           ...groupCtx,
           clipPolygons: [...(ctx.clipPolygons ?? []), ...clipPolygons],
         };
-        result.push(...evaluateNodes(doc, node.children.slice(0, -1), clippedCtx));
+        groupResult = evaluateNodes(doc, node.children.slice(0, -1), clippedCtx);
         if (node.clipAppearanceRetained) {
-          result.push(...evaluateNodes(doc, [clipNode], groupCtx));
+          groupResult.push(...evaluateNodes(doc, [clipNode], groupCtx));
         }
       } else {
-        result.push(...evaluateNodes(doc, node.children, groupCtx));
+        groupResult = evaluateNodes(doc, node.children, groupCtx);
       }
+      // Group-level live effects map the evaluated contents together.
+      const groupEffects = (node.appearance.effects ?? []).filter((effect) => effect.visible);
+      for (const effect of groupEffects) {
+        const allSubpaths = groupResult.flatMap((entry) => nodeSubpaths(entry.node));
+        const bounds = subpathsBounds(allSubpaths);
+        const geometryProbe = applyGeometryEffect(allSubpaths, effect, bounds);
+        if (geometryProbe) {
+          groupResult = groupResult.flatMap((entry) => {
+            const subpaths = nodeSubpaths(entry.node);
+            const mapped = applyGeometryEffect(subpaths, effect, bounds) ?? subpaths;
+            return [{ ...entry, node: toPathNode(entry.node, mapped, entry.node.appearance) }];
+          });
+        }
+      }
+      result.push(...groupResult);
       continue;
     }
     if (node.kind === 'symbol') {
@@ -347,10 +646,32 @@ export function expandAppearance(doc: VectorDocument, ids: string[]): VectorDocu
   const expandAll = (nodes: VectorNode[], force: boolean): VectorNode[] =>
     nodes.flatMap((node) => {
       if (node.kind === 'group') {
+        const selected = force || idSet.has(node.id);
+        if (
+          selected &&
+          (node.envelope || node.blend || node.repeat || (node.appearance.effects ?? []).length > 0)
+        ) {
+          // Envelope/blend/repeat/group effects bake to plain artwork.
+          return [
+            {
+              kind: 'group' as const,
+              id: newId('group'),
+              name: node.name,
+              children: evaluateNodes(doc, [node], { opacity: 1 }).map((entry) => ({
+                ...entry.node,
+                id: newId(entry.node.kind),
+                appearance: { ...entry.node.appearance, effects: undefined },
+              })),
+              appearance: { items: [], opacity: 1 },
+              visible: node.visible,
+              locked: node.locked,
+            },
+          ];
+        }
         return [
           {
             ...node,
-            children: expandAll(node.children, force || idSet.has(node.id)),
+            children: expandAll(node.children, selected),
           },
         ];
       }
