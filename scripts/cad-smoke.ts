@@ -71,6 +71,7 @@ import {
   parametersFromCsv,
   parametersToCsv,
 } from '../src/lib/cad/history';
+import { resolveChamfer, resolveFillet } from '../src/lib/cad/dress-up';
 import { resolveHolePlan, resolveThread, threadCallout } from '../src/lib/cad/hole-thread';
 import {
   analyseMesh,
@@ -2520,6 +2521,192 @@ check(
   );
 }
 
+// Slice 29 (§4 dress-up depth): variable/chord/face/full-round fillet,
+// corner setback, chamfer modes, tangent chain — analytic where exact.
+{
+  const resolved = resolveFillet({
+    radius: 1,
+    edges: 'vertical',
+    mode: 'variable',
+    radiusEnd: 3,
+  });
+  check('variable fillet law', resolved.radiusAtMiddle === 2 && resolved.law.length === 2);
+  const variable = await volumeOf([
+    boxFeature,
+    {
+      id: 'f29',
+      kind: 'fillet',
+      name: 'Variable R1-3',
+      radius: 1,
+      edges: 'vertical',
+      mode: 'variable',
+      radiusEnd: 3,
+    },
+  ]);
+  // Per corner: (1-π/4)·∫r²dz, r linear 1→3 over 10mm: ∫r²dz = 130/3.
+  expectVolume(
+    'variable fillet vertical edges',
+    variable.mass.volume,
+    15000 - 4 * (1 - Math.PI / 4) * (130 / 3),
+  );
+  const stations = await volumeOf([
+    boxFeature,
+    {
+      id: 'f29b',
+      kind: 'fillet',
+      name: 'Station fillet',
+      radius: 1,
+      edges: 'vertical',
+      mode: 'variable',
+      stations: [
+        { at: 0, radius: 1 },
+        { at: 0.5, radius: 3 },
+        { at: 1, radius: 1 },
+      ],
+    },
+  ]);
+  check(
+    'station fillet between constant bounds',
+    stations.mass.volume < 15000 - 4 * (1 - Math.PI) * 10 &&
+      stations.mass.volume > 15000 - 4 * (9 - (Math.PI * 9) / 4) * 10,
+    `(${stations.mass.volume})`,
+  );
+  const chord = await volumeOf([
+    boxFeature,
+    {
+      id: 'f29c',
+      kind: 'fillet',
+      name: 'Chord fillet',
+      radius: 9,
+      edges: 'vertical',
+      mode: 'chord',
+      chordLength: 2 * Math.SQRT2,
+    },
+  ]);
+  expectVolume('chord fillet resolves R2', chord.mass.volume, 15000 - 4 * (4 - Math.PI) * 10);
+  const face = await volumeOf([
+    boxFeature,
+    {
+      id: 'f29d',
+      kind: 'fillet',
+      name: 'Face fillet',
+      radius: 2,
+      edges: 'all',
+      mode: 'face',
+      faceSet: 'top',
+    },
+  ]);
+  const fullRound = await volumeOf([
+    boxFeature,
+    {
+      id: 'f29e',
+      kind: 'fillet',
+      name: 'Full round',
+      radius: 2,
+      edges: 'all',
+      mode: 'full-round',
+      faceSet: 'top',
+    },
+  ]);
+  check(
+    'face fillet rounds top rim only',
+    face.mass.volume < 15000 && face.mass.volume > 14000,
+    `(${face.mass.volume})`,
+  );
+  check(
+    'full-round rounds both rims',
+    fullRound.mass.volume < face.mass.volume - 50,
+    `(${fullRound.mass.volume} vs face ${face.mass.volume})`,
+  );
+  const setback = await volumeOf([
+    boxFeature,
+    {
+      id: 'f29f',
+      kind: 'fillet',
+      name: 'Setback fillet',
+      radius: 3,
+      edges: 'vertical',
+      cornerSetback: 0.3,
+      setbackRadius: 0.5,
+    },
+  ]);
+  check(
+    'corner setback removes less than constant R3',
+    setback.mass.volume > 15000 - 4 * (9 - (Math.PI * 9) / 4) * 10 &&
+      setback.mass.volume < 15000,
+    `(${setback.mass.volume})`,
+  );
+  const chained = await volumeOf([
+    boxFeature,
+    {
+      id: 'f29g',
+      kind: 'fillet',
+      name: 'Tangent chain fillet',
+      radius: 2,
+      edges: 'vertical',
+      tangentChain: true,
+      continuity: 'curvature',
+    },
+  ]);
+  check(
+    'tangent-chain curvature fillet applies',
+    chained.mass.volume < 15000 &&
+      !chained.featureStates.some((f) => f.featureId === 'f29g' && f.status === 'error'),
+    `(${chained.mass.volume})`,
+  );
+  const twoDistance = await volumeOf([
+    boxFeature,
+    {
+      id: 'c29',
+      kind: 'chamfer',
+      name: 'Two-distance chamfer',
+      distance: 2,
+      distance2: 4,
+      edges: 'vertical',
+      mode: 'two-distance',
+    },
+  ]);
+  expectVolume('two-distance chamfer', twoDistance.mass.volume, 15000 - 160);
+  const angled = resolveChamfer({
+    distance: 2,
+    edges: 'vertical',
+    mode: 'distance-angle',
+    angleDeg: 30,
+  });
+  const distanceAngle = await volumeOf([
+    boxFeature,
+    {
+      id: 'c29b',
+      kind: 'chamfer',
+      name: 'Distance-angle chamfer',
+      distance: 2,
+      edges: 'vertical',
+      mode: 'distance-angle',
+      angleDeg: 30,
+      tangentChain: true,
+    },
+  ]);
+  expectVolume(
+    'distance-angle chamfer',
+    distanceAngle.mass.volume,
+    15000 - 4 * 10 * (2 * angled.distance2) / 2,
+  );
+  const flipped = await volumeOf([
+    boxFeature,
+    {
+      id: 'c29c',
+      kind: 'chamfer',
+      name: 'Flipped chamfer',
+      distance: 2,
+      distance2: 4,
+      edges: 'vertical',
+      mode: 'two-distance',
+      flip: true,
+    },
+  ]);
+  expectVolume('flipped chamfer same corner area', flipped.mass.volume, 15000 - 160);
+}
+
 const tools = buildToolRegistry(appRouter).map((tool) => tool.name);
 for (const name of [
   'dockflow_cad_recompute',
@@ -2702,6 +2889,9 @@ for (const name of [
   'dockflow_cad_holeThread_catalogue',
   'dockflow_cad_holeThread_resolve',
   'dockflow_cad_holeThread_holePlan',
+  'dockflow_cad_dressUp_catalogue',
+  'dockflow_cad_dressUp_resolveFillet',
+  'dockflow_cad_dressUp_resolveChamfer',
 ]) {
   check(`mcp tool ${name}`, tools.includes(name));
 }
