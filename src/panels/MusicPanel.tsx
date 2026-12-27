@@ -23,7 +23,7 @@ import {
   Trash2,
   Upload,
 } from 'lucide-react';
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { lazy, Suspense, useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { MusicAccessibilityView } from '@/components/music/music-accessibility-view';
 import { MusicAnalysisView } from '@/components/music/music-analysis-view';
@@ -39,8 +39,21 @@ import {
   MusicLibraryView,
 } from '@/components/music/music-library-views';
 import { MusicMetadataEditor } from '@/components/music/music-metadata-editor';
-import { MusicNowPlayingView } from '@/components/music/music-now-playing';
 import { MusicOfflineView } from '@/components/music/music-offline-view';
+import { MusicPrivacyView } from '@/components/music/music-privacy-view';
+
+// Slice 25: heavy/rare views stay out of the initial panel chunk.
+const MusicNowPlayingView = lazy(() =>
+  import('@/components/music/music-now-playing').then((module) => ({
+    default: module.MusicNowPlayingView,
+  })),
+);
+const MusicPerformanceView = lazy(() =>
+  import('@/components/music/music-performance-view').then((module) => ({
+    default: module.MusicPerformanceView,
+  })),
+);
+
 import { MusicPlaybackControls } from '@/components/music/music-playback-controls';
 import { MusicPlaylistIoView } from '@/components/music/music-playlist-io-view';
 import { MusicPodcastView, type PlayableEpisode } from '@/components/music/music-podcast-view';
@@ -93,6 +106,7 @@ import {
   musicStreamUrl,
   resolveMusicSettings,
 } from '@/lib/music-settings';
+import { autoplayPlan, parseLibraryRoots, scanDue } from '@/lib/music-settings-depth';
 import {
   buildMusicOmnibarSuggestions,
   MUSIC_COMMANDS,
@@ -118,7 +132,7 @@ import { useOmnibarContribution } from '@/lib/omnibar';
 import { getSettingsValues } from '@/lib/settings';
 import { type ToolbarAction, useToolbarContributions } from '@/lib/toolbar';
 import { useToolbarFocus } from '@/lib/toolbar-focus';
-import { useTRPC } from '@/lib/trpc';
+import { useTRPC, useTRPCClient } from '@/lib/trpc';
 
 interface Playable {
   autoplay?: boolean | undefined;
@@ -143,6 +157,7 @@ function formatDuration(ms: number | null | undefined): string {
 export function MusicPanel() {
   const { t } = useTranslation();
   const trpc = useTRPC();
+  const trpcClient = useTRPCClient();
   const queryClient = useQueryClient();
   const { data: session } = useSession();
   const [query, setQuery] = useState('');
@@ -179,6 +194,8 @@ export function MusicPanel() {
     | 'devices'
     | 'automation'
     | 'accessibility'
+    | 'performance'
+    | 'privacy'
     | 'offline'
     | 'settings'
     | 'now'
@@ -210,6 +227,7 @@ export function MusicPanel() {
     localStorage.setItem('dockflow.music.accessibility', JSON.stringify(a11yPrefs));
   }, [a11yPrefs]);
   const queueHydrated = useRef(false);
+  const autoplayBusyRef = useRef(false);
   // Slice 20: canonical music.* shell settings, re-read when the view
   // changes so edits in Music → Settings apply without a reload.
   const musicSettings = useMemo(
@@ -330,6 +348,55 @@ export function MusicPanel() {
     const timer = setTimeout(() => persistRef.current(queue), 800);
     return () => clearTimeout(timer);
   }, [queue]);
+
+  // Slice 27: scheduled library-root scan — when due, scan enabled
+  // roots sequentially once (chunked like the Performance view) and
+  // stamp the last-scan time. Runs while the panel is open.
+  const rootScanRan = useRef(false);
+  useEffect(() => {
+    if (!session || rootScanRan.current) return;
+    const values = getSettingsValues();
+    const settings = resolveMusicSettings(values);
+    const roots = parseLibraryRoots(values['music.libraryRoots']).filter((root) => root.enabled);
+    const lastScanRaw = localStorage.getItem('dockflow.music.lastRootScanMs');
+    const lastScanMs = lastScanRaw ? Number(lastScanRaw) : null;
+    if (
+      !scanDue({
+        lastScanMs: Number.isFinite(lastScanMs) ? lastScanMs : null,
+        intervalHours: settings.scanIntervalHours,
+        nowMs: Date.now(),
+        enabledRoots: roots.length,
+      })
+    ) {
+      return;
+    }
+    rootScanRan.current = true;
+    void (async () => {
+      let imported = 0;
+      for (const root of roots) {
+        let offset = 0;
+        try {
+          for (;;) {
+            const result = await trpcClient.music.scanHostFolder.mutate({
+              path: root.path,
+              offset,
+              limit: 100,
+            });
+            imported += result.imported;
+            if (result.done || result.nextOffset === null) break;
+            offset = result.nextOffset;
+          }
+        } catch {
+          // A missing/unreadable root must not block the others.
+        }
+      }
+      localStorage.setItem('dockflow.music.lastRootScanMs', String(Date.now()));
+      if (imported > 0) {
+        toast.add({ type: 'success', title: t('music.settingsScanDone', { count: imported }) });
+        void queryClient.invalidateQueries({ queryKey: trpc.music.library.queryKey() });
+      }
+    })();
+  }, [session, trpcClient, queryClient, trpc, t]);
 
   const invalidateLibrary = useCallback(
     () => queryClient.invalidateQueries({ queryKey: trpc.music.library.queryKey() }),
@@ -581,6 +648,54 @@ export function MusicPanel() {
     (direction: 1 | -1, auto = false) => {
       const index = direction === 1 ? nextQueueIndex(queue, { auto }) : previousQueueIndex(queue);
       if (index < 0) {
+        const settings = resolveMusicSettings(getSettingsValues());
+        if (
+          direction === 1 &&
+          autoplayPlan({
+            enabled: settings.autoplaySimilar,
+            repeat: queue.repeat,
+            auto,
+            queueLength: queue.items.length,
+          }) &&
+          !autoplayBusyRef.current
+        ) {
+          autoplayBusyRef.current = true;
+          const seedTrackIds = queue.items
+            .slice(-5)
+            .map((item) => item.trackId)
+            .filter((id): id is number => id != null);
+          const excludeTrackIds = queue.items
+            .map((item) => item.trackId)
+            .filter((id): id is number => id != null);
+          void trpcClient.music.autoplaySimilar
+            .query({
+              seedTrackIds,
+              excludeTrackIds,
+              limit: 20,
+              hideExplicit: settings.explicitFilter,
+            })
+            .then((similar) => {
+              if (similar.length === 0) {
+                setPlaying(false);
+                return;
+              }
+              const items = [...queue.items, ...similar.map(({ track }) => queueItemFor(track))];
+              const nextIndex = queue.items.length;
+              setQueue({
+                ...queue,
+                items,
+                currentIndex: nextIndex,
+                contextLabel: t('music.autoplaySimilar'),
+              });
+              const item = items[nextIndex];
+              if (item) playQueueItem(item);
+            })
+            .catch(() => setPlaying(false))
+            .finally(() => {
+              autoplayBusyRef.current = false;
+            });
+          return;
+        }
         setPlaying(false);
         return;
       }
@@ -593,7 +708,7 @@ export function MusicPanel() {
       const item = queue.items[index];
       if (item) playQueueItem(item);
     },
-    [queue, playQueueItem],
+    [queue, playQueueItem, trpcClient, t],
   );
 
   const enqueue = (item: MusicQueueItem, next: boolean) => {
@@ -772,9 +887,28 @@ export function MusicPanel() {
       else if (command === 'lyrics') {
         if (nowPlaying) setLyricsFor({ artist: nowPlaying.artist, title: nowPlaying.title });
         setView('now');
-      }
+      } else if (command === 'favourite') {
+        if (nowPlaying?.trackId != null) {
+          const current = libraryById.get(nowPlaying.trackId);
+          favourite.mutate(
+            { id: nowPlaying.trackId, favourite: !current?.favourite },
+            { onSuccess: () => void invalidateLibrary() },
+          );
+        }
+      } else if (command === 'volume-up') {
+        setPrefs((current) => ({
+          ...current,
+          volume: Math.min(1, current.volume + 0.1),
+          muted: false,
+        }));
+      } else if (command === 'volume-down') {
+        setPrefs((current) => ({ ...current, volume: Math.max(0, current.volume - 0.1) }));
+      } else if (command === 'mute') {
+        setPrefs((current) => ({ ...current, muted: !current.muted }));
+      } else if (command === 'seek-forward') seekBy(10);
+      else if (command === 'seek-back') seekBy(-10);
     },
-    [toggle, stepQueue, nowPlaying],
+    [toggle, stepQueue, nowPlaying, libraryById, favourite, invalidateLibrary, seekBy],
   );
   const shellHandlerRef = useRef(runShellCommand);
   shellHandlerRef.current = runShellCommand;
@@ -1513,52 +1647,54 @@ export function MusicPanel() {
         {view === 'now' &&
           (nowPlaying ? (
             <div className="mb-4">
-              <MusicNowPlayingView
-                track={nowPlaying}
-                playing={playing}
-                positionMs={positionMs}
-                durationMs={durationMs}
-                favourite={
-                  nowPlaying.trackId != null
-                    ? Boolean(libraryById.get(nowPlaying.trackId)?.favourite)
-                    : false
-                }
-                playlists={(playlists.data ?? [])
-                  .filter((playlist) => playlist.kind !== 'smart')
-                  .map((playlist) => ({ id: playlist.id, name: playlist.name }))}
-                waveformPeaks={waveform.data?.peaks ?? []}
-                lyrics={lyrics.data}
-                lyricsLoading={lyrics.isFetching}
-                getAnalyser={getAnalyser}
-                onToggle={toggle}
-                onStep={(direction) => stepQueue(direction)}
-                onSeek={(sec) => {
-                  if (audioRef.current) audioRef.current.currentTime = Math.max(0, sec);
-                }}
-                onFavourite={() => {
-                  if (nowPlaying.trackId == null) return;
-                  const current = libraryById.get(nowPlaying.trackId);
-                  favourite.mutate(
-                    { id: nowPlaying.trackId, favourite: !current?.favourite },
-                    { onSuccess: () => void invalidateLibrary() },
-                  );
-                }}
-                onAddToPlaylist={(playlistId) => {
-                  if (nowPlaying.trackId == null) return;
-                  addToPlaylist.mutate(
-                    { id: playlistId, trackIds: [nowPlaying.trackId] },
-                    {
-                      onSuccess: () => {
-                        void invalidatePlaylists();
-                        toast.add({ type: 'success', title: t('music.addedToPlaylist') });
+              <Suspense fallback={null}>
+                <MusicNowPlayingView
+                  track={nowPlaying}
+                  playing={playing}
+                  positionMs={positionMs}
+                  durationMs={durationMs}
+                  favourite={
+                    nowPlaying.trackId != null
+                      ? Boolean(libraryById.get(nowPlaying.trackId)?.favourite)
+                      : false
+                  }
+                  playlists={(playlists.data ?? [])
+                    .filter((playlist) => playlist.kind !== 'smart')
+                    .map((playlist) => ({ id: playlist.id, name: playlist.name }))}
+                  waveformPeaks={waveform.data?.peaks ?? []}
+                  lyrics={lyrics.data}
+                  lyricsLoading={lyrics.isFetching}
+                  getAnalyser={getAnalyser}
+                  onToggle={toggle}
+                  onStep={(direction) => stepQueue(direction)}
+                  onSeek={(sec) => {
+                    if (audioRef.current) audioRef.current.currentTime = Math.max(0, sec);
+                  }}
+                  onFavourite={() => {
+                    if (nowPlaying.trackId == null) return;
+                    const current = libraryById.get(nowPlaying.trackId);
+                    favourite.mutate(
+                      { id: nowPlaying.trackId, favourite: !current?.favourite },
+                      { onSuccess: () => void invalidateLibrary() },
+                    );
+                  }}
+                  onAddToPlaylist={(playlistId) => {
+                    if (nowPlaying.trackId == null) return;
+                    addToPlaylist.mutate(
+                      { id: playlistId, trackIds: [nowPlaying.trackId] },
+                      {
+                        onSuccess: () => {
+                          void invalidatePlaylists();
+                          toast.add({ type: 'success', title: t('music.addedToPlaylist') });
+                        },
                       },
-                    },
-                  );
-                }}
-                onGoArtist={() => setView('artists')}
-                onGoAlbum={() => setView('albums')}
-                onOpenQueue={() => setView('queue')}
-              />
+                    );
+                  }}
+                  onGoArtist={() => setView('artists')}
+                  onGoAlbum={() => setView('albums')}
+                  onOpenQueue={() => setView('queue')}
+                />
+              </Suspense>
             </div>
           ) : (
             <p className="mb-4 text-sm text-muted-foreground">{t('music.nowEmpty')}</p>
@@ -1697,6 +1833,12 @@ export function MusicPanel() {
             onVoiceCommand={runVoiceCommand}
           />
         )}
+        {view === 'performance' && (
+          <Suspense fallback={null}>
+            <MusicPerformanceView />
+          </Suspense>
+        )}
+        {view === 'privacy' && <MusicPrivacyView privateMode={privateMode} />}
         {view === 'offline' && <MusicOfflineView />}
         {view === 'settings' && (
           <MusicSettingsView
@@ -1928,7 +2070,16 @@ export function MusicPanel() {
                   <Disc3 className="size-10 shrink-0 text-muted-foreground" />
                 )}
                 <div className="min-w-0 flex-1">
-                  <p className="truncate text-sm font-medium">{track.title}</p>
+                  <p className="truncate text-sm font-medium">
+                    {track.title}
+                    {track.explicitness && (
+                      <span className="ml-2 rounded border px-1 text-[10px] uppercase text-muted-foreground">
+                        {track.explicitness === 'explicit'
+                          ? t('music.enrichExplicit')
+                          : t('music.enrichClean')}
+                      </span>
+                    )}
+                  </p>
                   <p className="truncate text-xs text-muted-foreground">
                     {track.artist}
                     {track.album ? ` · ${track.album}` : ''} · {formatDuration(track.durationMs)} ·{' '}

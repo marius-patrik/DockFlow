@@ -3072,3 +3072,36 @@ Older entries: `docs/maintenance-log-archive.md`.
   `document.insert.smartArtCatalogue/smartArt` auto-MCP, Typst
   marker + outline box fallback round-trip (real compile verified),
   EN/CS/SK. 3 parity boxes flipped (112 checked / 677 remain).
+- 2026-12-27: Music slice 25 performance & scale: virtualised track
+  lists above 60 rows, server-paged `music.libraryPage` search with
+  bounded TTL LRU cache + `(user_id,title/artist/created_at)` indexes
+  (db:push on merge), sharp artwork thumbnails 64–512 in a 256 MB
+  LRU disk cache, chunked resumable `music.scanHostFolder` with
+  Performance-section progress/ETA/cancel/resume, Now
+  Playing/visualizer + Performance lazy out of the initial panel
+  chunk, preload/playback-start budget engine. Pure
+  `src/lib/music-performance.ts`, EN/CS/SK, unit 12/12,
+  `scripts/music-performance-smoke.ts` all ok. 6 parity boxes
+  flipped (199 checked / 289 open).
+- 2026-12-27: Music slice 26 privacy, safety & legal: Privacy
+  section (protections, licence/attribution catalogue, live
+  rate-limit state), upload extension/size/magic-byte gate +
+  client-manifest relative-path enforcement, per-provider token
+  buckets + TTL cache with 429 back-off for catalogue/lyrics,
+  iTunes explicitness labelling + badges, full JSON data export
+  and typed-confirm MCP-gated delete-my-music-data (unshared
+  objects unlinked; account FK cascade). Pure
+  `src/lib/music-privacy.ts`, EN/CS/SK, unit 14/14,
+  `scripts/music-privacy-smoke.ts` all ok. 10 parity boxes
+  flipped (209 checked / 279 open).
+- 2026-12-27: Music slice 27 settings depth: library-roots
+  editor (`music.libraryRoots`, workspace-relative validation,
+  host-gated `music.libraryRootStatus`, scan-now + scheduled
+  chunked scans on panel open), `music.trackColumns`
+  order/visibility for track-list detail lines (stock defaults),
+  autoplay-similar queue-end wiring (`music.autoplaySimilar`
+  ranked with reasons, explicit filter honoured), 14 rebindable
+  Music keybindings in the shell registry. Pure
+  `src/lib/music-settings-depth.ts`, EN/CS/SK, unit 9/9,
+  `scripts/music-settings-depth-smoke.ts` all ok. 4 parity boxes
+  flipped (213 checked / 275 open).

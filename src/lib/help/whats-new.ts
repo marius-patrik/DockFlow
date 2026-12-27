@@ -9,6 +9,24 @@ export const WHATS_NEW: WhatsNewEntry[] = [
   {
     date: '2026-12-27',
     title:
+      'Music settings depth: library roots with scheduled scans, track column defaults, autoplay similar when the queue ends, more rebindable shortcuts',
+    surface: 'Music → Settings',
+  },
+  {
+    date: '2026-12-27',
+    title:
+      'Music privacy: protections and licences in one place, upload validation, rate-limited sources, export or delete all your music data',
+    surface: 'Music → Privacy',
+  },
+  {
+    date: '2026-12-27',
+    title:
+      'Music at scale: virtualised lists, paged server search with timing, artwork thumbnail cache, resumable folder scans',
+    surface: 'Music → Performance',
+  },
+  {
+    date: '2026-12-27',
+    title:
       'SmartArt in Document: 24 layouts across list/process/cycle/hierarchy/relationship/matrix/pyramid/picture, text pane with promote/demote, colour schemes, styles, convert to text or shapes',
     surface: 'Document → Insert → SmartArt',
   },

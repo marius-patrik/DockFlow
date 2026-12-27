@@ -14,6 +14,7 @@ const GATED_PATHS = new Set([
   'music.createAutomationHook',
   'music.deleteAutomationHook',
   'music.testAutomationHook',
+  'music.deleteMyMusicData',
 ]);
 
 /**

@@ -523,19 +523,19 @@
 - [x] Audio quality settings (stream/download, per network) — `music.streamQuality`/`meteredStreamQuality`/`downloadQuality`; metered = save-data/cellular/slow type, stream URL carries `?quality=` (slice 20)
 - [x] Normalisation, crossfade, gapless, automix toggles — `music.normalise`/`crossfadeSec`/`gapless`/`automix` settings (slice 20; dual-deck crossfade execution remains, slice 12)
 - [x] EQ presets management — custom presets save/apply/delete in Music → Settings, built-ins protected (slice 20)
-- [ ] Library roots and scan schedule settings — scan interval setting landed (`music.scanIntervalHours`, slice 20); roots editor remains
+- [x] Library roots and scan schedule settings — `music.libraryRoots` editor in Music → Settings (workspace-relative validation, host-gated `music.libraryRootStatus`, scan-now chunked), scheduled scan on panel open when `music.scanIntervalHours` is due (slice 27)
 - [x] Metadata sources and auto-tag behaviour settings — `music.metadataSources` priority + `music.autoTag` (slice 20)
 - [x] Lyrics source priority settings — `music.lyricsSources` priority (slice 20)
 - [x] Visualizer defaults — `music.visualizerDefault` (slice 20)
 - [x] Home screen section customisation (show/hide/reorder) — `music.homeSections` order/visibility editor (slice 20)
 - [x] Sidebar section customisation — `music.sidebarSections` order/visibility, wired into the panel sidebar (slice 20)
-- [ ] Density, artwork size, column defaults — density + artwork size settings landed (slice 20); column defaults remain
+- [x] Density, artwork size, column defaults — density + artwork size (slice 20); `music.trackColumns` order/visibility editor drives the track-list detail line, defaults reproduce stock (slice 27)
 - [x] Explicit content filter — `music.explicitFilter` hides explicit-marked catalogue results (slice 20)
-- [ ] Autoplay similar after queue ends toggle — `music.autoplaySimilar` setting landed (slice 20); queue-end engine wiring remains
+- [x] Autoplay similar after queue ends toggle — automatic queue end with repeat off fetches `music.autoplaySimilar` (seeded by queue tail, ranked with reasons, explicit filter honoured), appends and plays (slice 27)
 - [x] Notifications settings — `music.notifications` gates track-change notifications (slice 20)
 - [ ] Scrobble service connections — Last.fm/ListenBrainz/Libre.fm config + readiness in Music → Settings (slice 20); token flow + scrobble submission remain (keys)
 - [x] Storage/cache limits — `music.storageLimitMb` + offline cap/eviction (slices 19–20)
-- [ ] Keyboard shortcut customisation (via shell registry) — shell keybinding registry is rebindable; Music-specific bindings remain
+- [x] Keyboard shortcut customisation (via shell registry) — 14 Music commands in the central rebindable registry (transport, shuffle/repeat, queue/lyrics/now-playing, favourite-current, volume, mute, seek ±10 s), palette-visible, edited in Settings → Keybindings (slices 21+27)
 - [x] Theme/profile integration (artwork accent on/off) — `music.artworkAccent` toggle; profile theme vars otherwise honoured (slice 20)
 - [x] Language (EN/CS/SK) for all Music strings — i18n parity enforced in verify (slice 20 settings strings included)
 
@@ -582,25 +582,25 @@
 
 ## Performance & scale
 
-- [ ] 100k-track library browsing without jank (virtualisation)
-- [ ] Search results under 100 ms perceived (server index + cache)
-- [ ] Scan 10k files with progress and resumability
-- [ ] Artwork thumbnail cache (multiple sizes, server-generated)
-- [ ] Initial panel chunk lazy, heavy visualizer code deferred
-- [ ] Playback starts under 300 ms from local server on LAN
-- [ ] No audio glitches during panel switches/tab churn
-- [ ] Memory-bounded artwork/queue caches
+- [x] 100k-track library browsing without jank (virtualisation) (slice 25: track lists virtualise above 60 rows — own scroll container, 56px pitch, spacer geometry from pure `virtualWindow`, keyboard focus scrolls into window; `music.libraryPage` pages server-side ≤200 so browsing never ships the whole catalogue; panel bulk library load still caps at 1000 for queue/omnibar)
+- [x] Search results under 100 ms perceived (server index + cache) (slice 25: `music.libraryPage` ILIKE search over title/artist/album/genre/composer with `(user_id,title/artist/created_at)` indexes + bounded 128-entry/8MB/5s-TTL LRU result cache, elapsed+ cached reported; pure token index answers 100k tracks in ~5 ms in smoke)
+- [x] Scan 10k files with progress and resumability (slice 25: host-gated `music.scanHostFolder` imports ≤250 files per chunk through the probe/content-addressed pipeline, returns total/percent/errors/nextOffset; Performance view drives chunks with progress bar + ETA, cancel keeps a localStorage checkpoint, resume continues from offset; workspace folders, SSH keeps `importFromHost`)
+- [x] Artwork thumbnail cache (multiple sizes, server-generated) (slice 25: `music.artworkThumbnail` 64/128/256/512 WebP via sharp, SSRF-guarded fetch, disk cache keyed by URL hash+size, LRU-pruned to 256 MB, stats + host-gated clear)
+- [x] Initial panel chunk lazy, heavy visualizer code deferred (slice 25: Now Playing — which carries the canvas visualizer — and the Performance view are `lazy()` out of the initial Music panel chunk)
+- [ ] Playback starts under 300 ms from local server on LAN (slice 25: 300 ms budget + `playbackStartStats` p50/p95 + next-track preload policy in the pure engine; live LAN measurement remains)
+- [ ] No audio glitches during panel switches/tab churn (audio element still lives in the panel; shell-level playback engine remains the follow-up)
+- [x] Memory-bounded artwork/queue caches (slice 25: `BoundedCache` LRU with entry+byte budgets — search cache 128 entries/8 MB, artwork disk cache 256 MB LRU-pruned; oversize values refused)
 
 ## Privacy, safety & legal
 
-- [ ] No DRM circumvention; no bundled piracy index/search
-- [ ] Acquisition is user-initiated per item with rights attestation; user responsibility stated in UI (plan §6.1)
-- [ ] Client folder handles/absolute paths never leave the device; server sees relative manifest only
-- [ ] Licence/attribution shown for remote CC content
-- [ ] Private session and history controls
-- [ ] Per-account isolation of library/history/playlists
-- [ ] Path traversal protection on library roots and downloads
-- [ ] Upload type/size validation and malware-safe handling (no exec)
-- [ ] Rate limits on remote source APIs with caching
-- [ ] Explicit-content labelling from metadata
-- [ ] Data export (history, playlists, favourites) and account deletion cascade (slice 7: history CSV/JSON export; library/playlist export earlier; favourites + deletion cascade pending)
+- [x] No DRM circumvention; no bundled piracy index/search (slice 26: stated in Music → Privacy protections; acquisition stays user-supplied links only, CSS/AACS-style protections are never stripped)
+- [x] Acquisition is user-initiated per item with rights attestation; user responsibility stated in UI (plan §6.1) (slice 26: attestation checkbox + `attested: literal(true)` server gate, responsibility restated in Privacy view)
+- [x] Client folder handles/absolute paths never leave the device; server sees relative manifest only (slice 26: `validateClientRelPath` enforced in `registerClientTrack` — absolute/drive/UNC/`..` refused, backslashes normalised)
+- [ ] Licence/attribution shown for remote CC content (slice 26: remote-source licence/attribution catalogue + CC badge parser in Privacy view; per-track CC badge lights up when a CC catalogue source is integrated)
+- [x] Private session and history controls (slice 7 private mode + history export/delete; slice 26: state surfaced in Privacy view)
+- [x] Per-account isolation of library/history/playlists (slice 26: every music query account-scoped incl. export/delete; verified across router)
+- [x] Path traversal protection on library roots and downloads (workspace path guard + internal-dir refusal; slice 26: client manifest guard + delete-my-data unlink confined to object store)
+- [x] Upload type/size validation and malware-safe handling (no exec) (slice 26: `validateMusicUpload` extension allowlist + 200 MB cap + magic-byte agreement + double-extension/executable refusal, wired into `uploadToLibrary`; files only probed/decoded)
+- [x] Rate limits on remote source APIs with caching (slice 26: per-provider token buckets + TTL response cache for MusicBrainz/Deezer/iTunes/LRCLIB, 429 Retry-After back-off, live state in Privacy view; radio/podcast/enrichment fetchers remain to adopt)
+- [x] Explicit-content labelling from metadata (slice 26: iTunes `trackExplicitness` through catalogue merge, provider-first `explicitLabel`, badges in catalogue rows, explicit filter honours metadata)
+- [x] Data export (history, playlists, favourites) and account deletion cascade (slice 26: `music.exportMyData` full JSON incl. favourites/queue/stations/podcasts/shares with server locations stripped; `music.deleteMyMusicData` typed-confirm + MCP-gated, unlinks unshared objects; account deletion cascades via FK `onDelete: cascade` on every music table)

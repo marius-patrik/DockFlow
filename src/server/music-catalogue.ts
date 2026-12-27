@@ -1,4 +1,5 @@
-import { fetchUpstream } from './fetch-upstream';
+import { type ExplicitLabel, explicitLabel } from '../lib/music-privacy';
+import { musicRemoteFetchJson } from './music-privacy';
 
 /** Catalogue search over MusicBrainz + Deezer + iTunes (docs/plans/music-app.md §6.1).
  *  Hand-written REST clients, merged/deduped, diacritics-insensitive ranking. */
@@ -12,6 +13,7 @@ export interface CatalogueTrack {
   artworkUrl: string | null;
   previewUrl: string | null;
   providers: string[];
+  explicitness: ExplicitLabel;
   externalRefs: { provider: string; id: string; url: string }[];
   score: number;
 }
@@ -47,6 +49,9 @@ export function mergeCatalogueTracks(tracks: CatalogueTrack[], query: string): C
     existing.previewUrl ??= track.previewUrl;
     existing.durationMs ??= track.durationMs;
     existing.isrc ??= track.isrc;
+    if (track.explicitness === 'explicit' || existing.explicitness === null) {
+      existing.explicitness = track.explicitness ?? existing.explicitness;
+    }
     if (!existing.album) existing.album = track.album;
     existing.score = Math.max(existing.score, track.score);
   }
@@ -71,21 +76,8 @@ export function classifyAcquisitionInput(input: string): 'magnet' | 'youtube' | 
   return 'http';
 }
 
-async function fetchJson<T>(url: string): Promise<T | null> {
-  try {
-    const result = await fetchUpstream(url, {
-      headers: [
-        ['accept', 'application/json'],
-        ['user-agent', 'Dockflow/0.1 (music catalogue)'],
-      ],
-      maxBytes: 4 * 1024 * 1024,
-      timeoutMs: 15_000,
-    });
-    if (result.status < 200 || result.status >= 300) return null;
-    return JSON.parse(Buffer.from(result.body).toString('utf8')) as T;
-  } catch {
-    return null;
-  }
+async function fetchJson<T>(provider: string, url: string): Promise<T | null> {
+  return musicRemoteFetchJson<T>(provider, url);
 }
 
 interface MbRecording {
@@ -116,16 +108,22 @@ interface ItunesTrack {
   previewUrl?: string;
   artworkUrl100?: string;
   trackViewUrl?: string;
+  trackExplicitness?: string;
 }
 
 export async function searchCatalogue(query: string, limit = 25): Promise<CatalogueTrack[]> {
   const q = encodeURIComponent(query);
   const [mb, deezer, itunes] = await Promise.all([
     fetchJson<{ recordings?: MbRecording[] }>(
+      'musicbrainz',
       `https://musicbrainz.org/ws/2/recording/?query=${q}&fmt=json&limit=${limit}`,
     ),
-    fetchJson<{ data?: DeezerTrack[] }>(`https://api.deezer.com/search?q=${q}&limit=${limit}`),
+    fetchJson<{ data?: DeezerTrack[] }>(
+      'deezer',
+      `https://api.deezer.com/search?q=${q}&limit=${limit}`,
+    ),
     fetchJson<{ results?: ItunesTrack[] }>(
+      'itunes',
       `https://itunes.apple.com/search?term=${q}&entity=song&limit=${limit}`,
     ),
   ]);
@@ -145,6 +143,7 @@ export async function searchCatalogue(query: string, limit = 25): Promise<Catalo
       externalRefs: [
         { provider: 'musicbrainz', id: r.id, url: `https://musicbrainz.org/recording/${r.id}` },
       ],
+      explicitness: explicitLabel({ title: r.title, album: r.releases?.[0]?.title }),
       score: r.score ?? 0,
     });
   }
@@ -159,6 +158,7 @@ export async function searchCatalogue(query: string, limit = 25): Promise<Catalo
       previewUrl: t.preview || null,
       providers: ['deezer'],
       externalRefs: [{ provider: 'deezer', id: String(t.id), url: t.link }],
+      explicitness: explicitLabel({ title: t.title, album: t.album.title }),
       score: 40,
     });
   }
@@ -173,6 +173,11 @@ export async function searchCatalogue(query: string, limit = 25): Promise<Catalo
       previewUrl: t.previewUrl ?? null,
       providers: ['itunes'],
       externalRefs: [{ provider: 'itunes', id: String(t.trackId), url: t.trackViewUrl ?? '' }],
+      explicitness: explicitLabel({
+        title: t.trackName,
+        album: t.collectionName,
+        providerExplicitness: t.trackExplicitness,
+      }),
       score: 40,
     });
   }
@@ -195,7 +200,7 @@ export async function fetchLyrics(artist: string, title: string): Promise<Lyrics
       plainLyrics?: string;
       syncedLyrics?: string;
     }[]
-  >(`https://lrclib.net/api/search?q=${encodeURIComponent(`${artist} ${title}`)}`);
+  >('lrclib', `https://lrclib.net/api/search?q=${encodeURIComponent(`${artist} ${title}`)}`);
   if (!data?.length) return null;
   const best =
     data.find(
