@@ -17,6 +17,7 @@ import {
   profileById,
   validateSoutUrl,
 } from '../lib/video-convert';
+import { MUXERS, VIDEO_ENCODERS, validateEncodingOptions } from '../lib/video-encoding';
 import { recordingFileStem, validateCustomProfile } from '../lib/video-recording';
 import {
   applySoutUrlOptions,
@@ -63,6 +64,13 @@ interface VideoJob {
   startedAt: string | null;
   finishedAt: string | null;
   soutUrl: string | null;
+  retry?: {
+    sourceRel: string;
+    profile: ConvertProfile;
+    outputDir: string;
+    options: ConvertOptionsInput;
+    suffix?: string;
+  };
 }
 
 const jobs = new Map<string, VideoJob>();
@@ -118,7 +126,8 @@ function startSapAnnouncer(
 }
 
 function publicJob(job: VideoJob) {
-  return { ...job };
+  const { retry: _retry, ...rest } = job;
+  return { ...rest, canRetry: Boolean(job.retry) && job.status === 'failed' };
 }
 
 async function pump() {
@@ -235,6 +244,7 @@ const customProfileInput = z.object({
     'flac',
     'opus',
     'gif',
+    'h264',
   ]),
   videoCodec: z
     .enum([
@@ -281,6 +291,15 @@ const convertOptionsInput = z
     twoPass: z.boolean().default(false),
     keepMetadata: z.boolean().default(true),
     scaleHeight: z.number().int().min(144).max(4320).nullable().default(null),
+    rateControl: z.enum(['crf', 'abr', 'cbr']).nullable().default(null),
+    maxrateKbps: z.number().int().min(50).max(200_000).nullable().default(null),
+    bufsizeKbps: z.number().int().min(50).max(400_000).nullable().default(null),
+    gopFrames: z.number().int().min(1).max(1000).nullable().default(null),
+    bFrames: z.number().int().min(0).max(16).nullable().default(null),
+    tune: z.string().max(32).nullable().default(null),
+    encoderProfile: z.string().max(32).nullable().default(null),
+    encoderLevel: z.string().max(8).nullable().default(null),
+    fragmentedMp4: z.boolean().default(false),
   })
   .prefault({});
 
@@ -336,6 +355,16 @@ async function startConvertJob(input: {
   options: ConvertOptionsInput;
   suffix?: string;
 }): Promise<VideoJob> {
+  const encoding = validateEncodingOptions({
+    videoCodec: input.profile.videoCodec,
+    container: input.profile.container,
+    crf: input.profile.crf,
+    videoBitrateKbps: input.profile.videoBitrateKbps,
+    preset: input.profile.preset,
+    options: input.options,
+  });
+  if (!encoding.ok)
+    throw new TRPCError({ code: 'BAD_REQUEST', message: encoding.errors.join('; ') });
   const abs = await resolveInput(input.sourceRel);
   const probed = await probe(abs);
   const { logoPath, logoPosition, logoOpacity, logoScalePct, ...restOptions } = input.options;
@@ -375,6 +404,13 @@ async function startConvertJob(input: {
     `${path.basename(input.sourceRel)} → ${input.profile.label}`,
   );
   job.outputPath = out.rel;
+  job.retry = {
+    sourceRel: input.sourceRel,
+    profile: input.profile,
+    outputDir: input.outputDir,
+    options: input.options,
+    ...(input.suffix ? { suffix: input.suffix } : {}),
+  };
   const duration =
     probed?.durationSec != null
       ? Math.max(0, (input.options.endSec ?? probed.durationSec) - (input.options.startSec ?? 0))
@@ -541,6 +577,18 @@ function armSchedule(schedule: Schedule) {
 
 export const videoConvertProcedures = {
   convertProfiles: hostProcedure.query(() => CONVERT_PROFILES),
+  encodingCatalogue: hostProcedure.query(() => ({ muxers: MUXERS, videoEncoders: VIDEO_ENCODERS })),
+  jobRetry: hostProcedure
+    .input(z.object({ id: z.string().uuid() }))
+    .mutation(async ({ ctx, input }) => {
+      const job = jobs.get(input.id);
+      if (!job || job.userId !== ctx.session.user.id || !job.retry)
+        throw new TRPCError({ code: 'NOT_FOUND', message: 'Unknown or non-retryable job' });
+      if (job.status !== 'failed')
+        throw new TRPCError({ code: 'BAD_REQUEST', message: 'Only failed jobs can be retried' });
+      const created = await startConvertJob({ userId: ctx.session.user.id, ...job.retry });
+      return publicJob(created);
+    }),
   convert: hostProcedure
     .input(
       z.object({

@@ -21,6 +21,8 @@ import {
   validateSoutUrl,
 } from '../src/lib/video-convert';
 import { DEFAULT_EFFECTS, normalizeEffects } from '../src/lib/video-display';
+import { chainCost, VIDEO_EFFECTS } from '../src/lib/video-effects';
+import { MUXERS, VIDEO_ENCODERS } from '../src/lib/video-encoding';
 import {
   BUILTIN_EXTENSIONS,
   matchExtensions,
@@ -30,9 +32,8 @@ import {
 } from '../src/lib/video-extensions';
 import { assessHardLimits, VIDEO_HARD_LIMITS } from '../src/lib/video-hard-limits';
 import { continueWatchingRow, storagePolicyPlan } from '../src/lib/video-home';
-import { chainCost, VIDEO_EFFECTS } from '../src/lib/video-effects';
-import { evaluateMenus, VIDEO_MENUS } from '../src/lib/video-menus';
 import { hotkeyConflicts, VIDEO_HOTKEYS } from '../src/lib/video-hotkeys';
+import { evaluateMenus, VIDEO_MENUS } from '../src/lib/video-menus';
 import {
   classifyLibraryView,
   describeStream,
@@ -2038,6 +2039,50 @@ check(
       'hotkeyConflicts' in videoRouter._def.procedures,
   );
   await rm(path.join(process.cwd(), 'video-output', 'disc'), { recursive: true, force: true });
+}
+
+{
+  const fragOut = path.join(dir, 'frag.mp4');
+  const fragCode = await runArgs(
+    buildConvertArgs({
+      inputPath: mkvPath,
+      outputPath: fragOut,
+      profile: { ...profileById('mp4-h264')!, crf: null, videoBitrateKbps: 2000 },
+      options: {
+        rateControl: 'cbr',
+        gopFrames: 60,
+        bFrames: 2,
+        tune: 'film',
+        encoderProfile: 'high',
+        encoderLevel: '4.1',
+        fragmentedMp4: true,
+      },
+    }),
+  );
+  const fragProbe = fragCode === 0 ? await probeFile(fragOut) : null;
+  const fragBytes = fragCode === 0 ? await Bun.file(fragOut).arrayBuffer() : new ArrayBuffer(0);
+  const fragText = new TextDecoder('latin1').decode(fragBytes);
+  const rawOut = path.join(dir, 'raw.h264');
+  const rawCode = await runArgs(
+    buildConvertArgs({
+      inputPath: mkvPath,
+      outputPath: rawOut,
+      profile: profileById('raw-h264')!,
+    }),
+  );
+  const rawProbe = rawCode === 0 ? await probeFile(rawOut).catch(() => null) : null;
+  check(
+    'encoding matrix CBR/fragmented/raw + catalogue/procedures (§35)',
+    fragCode === 0 &&
+      (fragProbe?.streams.some((x) => x.codec === 'h264') ?? false) &&
+      fragText.includes('moof') &&
+      rawCode === 0 &&
+      (rawProbe?.streams.every((x) => x.kind === 'video') ?? false) &&
+      MUXERS.length === 10 &&
+      VIDEO_ENCODERS.length === 9 &&
+      'encodingCatalogue' in videoRouter._def.procedures &&
+      'jobRetry' in videoRouter._def.procedures,
+  );
 }
 
 await rm(openDir, { recursive: true, force: true });
