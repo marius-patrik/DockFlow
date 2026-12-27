@@ -59,7 +59,7 @@ describe('minimum target size var (STYLING-ENGINE §J)', () => {
 
   test('every former hard-coded 24px floor consumes the token', () => {
     const css = read('src/index.css');
-    expect(css).toContain('var(--min-target-size),\n    round(var(--density-control-height-sm');
+    expect(css).toContain('var(--min-target-size),\n    round(var(--chrome-control-height, 1.75rem)');
     expect(css).toContain(
       '--collapsed-rail-button-size: max(var(--chrome-element-height), var(--min-target-size));',
     );
