@@ -1,23 +1,34 @@
-import type { SlideShape } from '../../lib/slide-model';
-import { ANIMATION_PRESET_IDS } from './animation-preset-ids';
+import { motionPathSvg } from '../../lib/slide-animations';
+import type { SlideAnimationEntry } from '../../lib/slide-model';
+import { ANIMATION_PRESET_IDS, PRESET_CLASS } from './animation-preset-ids';
 
+/** One preset effect node (slice 17): entr/emph/exit via animEffect,
+ * motion path via animMotion with the recorded path points. */
 export function effectXml(
-  shape: SlideShape,
+  entry: SlideAnimationEntry,
   spid: number,
   nodeId: () => number,
   nodeType: string,
 ): string {
-  const a = shape.animation;
-  const preset = ANIMATION_PRESET_IDS[a.effect] ?? 10;
-  const filter =
-    a.effect === 'wipe'
-      ? 'wipe(left)'
-      : a.effect === 'zoom'
-        ? 'fade'
-        : a.effect === 'fly-in'
-          ? 'fade'
-          : 'fade';
+  const preset = ANIMATION_PRESET_IDS[`${entry.category}:${entry.effect}`] ?? 10;
+  const presetClass = PRESET_CLASS[entry.category] ?? 'entr';
+  const repeat =
+    entry.repeatCount === -1 || entry.repeatCount === -2
+      ? ' repeatCount="indefinite"'
+      : entry.repeatCount > 0
+        ? ` repeatCount="${entry.repeatCount + 1}"`
+        : '';
+  const accel = entry.smoothStartPct > 0 ? ` accel="${entry.smoothStartPct * 1000}"` : '';
+  const decel = entry.smoothEndPct > 0 ? ` decel="${entry.smoothEndPct * 1000}"` : '';
   const setId = nodeId();
   const animId = nodeId();
-  return `<p:par><p:cTn id="${nodeId()}" presetID="${preset}" presetClass="entr" presetSubtype="0" fill="hold" grpId="0" nodeType="${nodeType}"><p:stCondLst><p:cond delay="${a.delayMs}"/></p:stCondLst><p:childTnLst><p:set><p:cBhv><p:cTn id="${setId}" dur="1" fill="hold"><p:stCondLst><p:cond delay="0"/></p:stCondLst></p:cTn><p:tgtEl><p:spTgt spid="${spid}"/></p:tgtEl><p:attrNameLst><p:attrName>style.visibility</p:attrName></p:attrNameLst></p:cBhv><p:to><p:strVal val="visible"/></p:to></p:set><p:animEffect transition="in" filter="${filter}"><p:cBhv><p:cTn id="${animId}" dur="${a.durationMs}"/></p:cBhv><p:tgtEl><p:spTgt spid="${spid}"/></p:tgtEl></p:animEffect></p:childTnLst></p:cTn></p:par>`;
+  const visibility =
+    entry.category === 'entrance' || entry.category === 'exit'
+      ? `<p:set><p:cBhv><p:cTn id="${setId}" dur="1" fill="hold"><p:stCondLst><p:cond delay="0"/></p:stCondLst></p:cTn><p:tgtEl><p:spTgt spid="${spid}"/></p:tgtEl><p:attrNameLst><p:attrName>style.visibility</p:attrName></p:attrNameLst></p:cBhv><p:to><p:strVal val="${entry.category === 'exit' ? 'hidden' : 'visible'}"/></p:to></p:set>`
+      : '';
+  const body =
+    entry.category === 'path'
+      ? `<p:animMotion origin="layout" ptsTypes="" rAng="0" path="${motionPathSvg(entry, 1).replace(/"/g, '')}"><p:cBhv><p:cTn id="${animId}" dur="${entry.durationMs}"${repeat}${accel}${decel}/></p:cBhv><p:tgtEl><p:spTgt spid="${spid}"/></p:tgtEl></p:animMotion>`
+      : `<p:animEffect transition="${entry.category === 'exit' ? 'out' : 'in'}" filter="fade"><p:cBhv><p:cTn id="${animId}" dur="${entry.durationMs}"${repeat}${accel}${decel}/></p:cBhv><p:tgtEl><p:spTgt spid="${spid}"/></p:tgtEl></p:animEffect>`;
+  return `<p:par><p:cTn id="${nodeId()}" presetID="${preset}" presetClass="${presetClass}" presetSubtype="0" fill="hold" grpId="0" nodeType="${nodeType}"><p:stCondLst><p:cond delay="${entry.delayMs}"/></p:stCondLst><p:childTnLst>${visibility}${body}</p:childTnLst></p:cTn></p:par>`;
 }

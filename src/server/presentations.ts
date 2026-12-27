@@ -3,6 +3,21 @@ import { and, desc, eq } from 'drizzle-orm';
 import { z } from 'zod';
 import { presentations } from '../db/schema';
 import {
+  addAnimation,
+  animationPane,
+  animationsCatalogue,
+  animationTags,
+  animationTimingSummary,
+  changeAnimation,
+  copyAnimationsToSlide,
+  paintAnimations,
+  patchAnimation,
+  removeAllAnimations,
+  removeAnimation,
+  reorderAnimation,
+  shapePlayback,
+} from '../lib/slide-animations';
+import {
   clipboardPreview,
   PASTE_MODES,
   parseClipboardPayload,
@@ -123,6 +138,7 @@ import {
 } from '../lib/slide-media';
 import {
   type SlideDeck,
+  slideAnimationEntrySchema,
   slideBackgroundFillSchema,
   slideDeckSchema,
   slideSchema,
@@ -1392,6 +1408,83 @@ export const presentationsRouter = t.router({
         }),
         summary: transitionSummary(current),
         pairing: morphPairing(next),
+      };
+    }),
+  /** Animations catalogue (slice 17): entrance/emphasis/exit/path. */
+  animationsCatalogue: protectedProcedure
+    .input(z.object({}).default({}))
+    .query(() => animationsCatalogue()),
+  /** Animation operation (slice 17): add/change/remove/reorder/
+   * painter/copy/plan/pane on a deck slide. */
+  animationOp: protectedProcedure
+    .input(
+      z.object({
+        deck: slideDeckSchema,
+        op: z
+          .enum([
+            'add',
+            'change',
+            'patch',
+            'remove',
+            'removeAllObject',
+            'removeAllSlide',
+            'reorder',
+            'paint',
+            'copyToSlide',
+            'plan',
+            'pane',
+          ])
+          .default('pane'),
+        slideIndex: z.number().int().min(0).max(500).default(0),
+        toSlideIndex: z.number().int().min(0).max(500).default(0),
+        shapeId: z.string().max(64).default(''),
+        toShapeId: z.string().max(64).default(''),
+        entryId: z.string().max(64).default(''),
+        category: z.enum(['entrance', 'emphasis', 'exit', 'path']).default('entrance'),
+        effect: z.string().max(64).default('fade'),
+        delta: z.union([z.literal(-1), z.literal(1)]).default(1),
+        step: z.number().int().min(0).max(999).default(0),
+        patch: slideAnimationEntrySchema.partial().optional(),
+      }),
+    )
+    .mutation(({ input }) => {
+      const slide = input.deck.slides[input.slideIndex];
+      if (!slide) throw new TRPCError({ code: 'BAD_REQUEST', message: 'No such slide' });
+      let nextSlide = slide;
+      if (input.op === 'add')
+        nextSlide = addAnimation(slide, input.shapeId, input.category, input.effect);
+      else if (input.op === 'change')
+        nextSlide = changeAnimation(
+          slide,
+          input.shapeId,
+          input.entryId,
+          input.category,
+          input.effect,
+        );
+      else if (input.op === 'patch' && input.patch)
+        nextSlide = patchAnimation(slide, input.shapeId, input.entryId, input.patch);
+      else if (input.op === 'remove')
+        nextSlide = removeAnimation(slide, input.shapeId, input.entryId);
+      else if (input.op === 'removeAllObject')
+        nextSlide = removeAllAnimations(slide, input.shapeId);
+      else if (input.op === 'removeAllSlide') nextSlide = removeAllAnimations(slide);
+      else if (input.op === 'reorder')
+        nextSlide = reorderAnimation(slide, input.shapeId, input.entryId, input.delta);
+      else if (input.op === 'paint')
+        nextSlide = paintAnimations(slide, input.shapeId, input.toShapeId);
+      let deck = {
+        ...input.deck,
+        slides: input.deck.slides.map((sl, i) => (i === input.slideIndex ? nextSlide : sl)),
+      };
+      if (input.op === 'copyToSlide')
+        deck = copyAnimationsToSlide(deck, input.slideIndex, input.toSlideIndex, input.shapeId);
+      const shape = nextSlide.shapes.find((sh) => sh.id === input.shapeId);
+      return {
+        deck,
+        pane: animationPane(nextSlide),
+        tags: animationTags(nextSlide),
+        timing: animationTimingSummary(nextSlide),
+        playback: shape ? shapePlayback(nextSlide, shape, input.step) : null,
       };
     }),
   exportPdf: protectedProcedure

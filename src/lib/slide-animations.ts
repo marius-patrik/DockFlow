@@ -403,7 +403,10 @@ export function copyAnimationsToSlide(
     targetSlide.shapes.find((s) => s.id === shapeId) ??
     targetSlide.shapes[deck.slides[fromIndex]?.shapes.indexOf(source) ?? 0];
   if (!target) return deck;
-  const copied = effectiveAnimations(source).map((a, i) => ({ ...a, id: `${target.id}-copy-${i}` }));
+  const copied = effectiveAnimations(source).map((a, i) => ({
+    ...a,
+    id: `${target.id}-copy-${i}`,
+  }));
   return {
     ...deck,
     slides: deck.slides.map((sl, i) =>
@@ -469,8 +472,7 @@ export function animationUnits(shape: SlideShape, entry: SlideAnimationEntry): s
     return shape.text.split('\n').filter((l) => l.trim().length > 0);
   if (entry.sequence === 'by-series')
     return shape.chart?.series.map((s) => s.name) ?? [shapeDisplayName(shape)];
-  if (entry.sequence === 'by-category')
-    return shape.chart?.categories ?? [shapeDisplayName(shape)];
+  if (entry.sequence === 'by-category') return shape.chart?.categories ?? [shapeDisplayName(shape)];
   if (entry.sequence === 'by-element')
     return (shape.chart?.series ?? []).flatMap((s) =>
       (shape.chart?.categories ?? []).map((c) => `${s.name}: ${c}`),
@@ -538,35 +540,87 @@ export function defaultPathPoints(kind: string): { x: number; y: number }[] {
     });
   switch (kind) {
     case 'path-line-down':
-      return [{ x: 0, y: 0 }, { x: 0, y: 2 }];
+      return [
+        { x: 0, y: 0 },
+        { x: 0, y: 2 },
+      ];
     case 'path-line-right':
-      return [{ x: 0, y: 0 }, { x: 2, y: 0 }];
+      return [
+        { x: 0, y: 0 },
+        { x: 2, y: 0 },
+      ];
     case 'path-line-diagonal':
-      return [{ x: 0, y: 0 }, { x: 2, y: 2 }];
+      return [
+        { x: 0, y: 0 },
+        { x: 2, y: 2 },
+      ];
     case 'path-arc-down':
-      return [{ x: 0, y: 0 }, { x: 1, y: 1.4 }, { x: 2, y: 0 }];
+      return [
+        { x: 0, y: 0 },
+        { x: 1, y: 1.4 },
+        { x: 2, y: 0 },
+      ];
     case 'path-arc-left':
-      return [{ x: 0, y: 0 }, { x: -1.4, y: 1 }, { x: 0, y: 2 }];
+      return [
+        { x: 0, y: 0 },
+        { x: -1.4, y: 1 },
+        { x: 0, y: 2 },
+      ];
     case 'path-arc-right':
-      return [{ x: 0, y: 0 }, { x: 1.4, y: 1 }, { x: 0, y: 2 }];
+      return [
+        { x: 0, y: 0 },
+        { x: 1.4, y: 1 },
+        { x: 0, y: 2 },
+      ];
     case 'path-arc-up':
-      return [{ x: 0, y: 0 }, { x: 1, y: -1.4 }, { x: 2, y: 0 }];
+      return [
+        { x: 0, y: 0 },
+        { x: 1, y: -1.4 },
+        { x: 2, y: 0 },
+      ];
     case 'path-turn-down':
-      return [{ x: 0, y: 0 }, { x: 2, y: 0 }, { x: 2, y: 2 }];
+      return [
+        { x: 0, y: 0 },
+        { x: 2, y: 0 },
+        { x: 2, y: 2 },
+      ];
     case 'path-turn-right':
-      return [{ x: 0, y: 0 }, { x: 0, y: 2 }, { x: 2, y: 2 }];
+      return [
+        { x: 0, y: 0 },
+        { x: 0, y: 2 },
+        { x: 2, y: 2 },
+      ];
     case 'path-turn-up':
-      return [{ x: 0, y: 0 }, { x: 2, y: 0 }, { x: 2, y: -2 }];
+      return [
+        { x: 0, y: 0 },
+        { x: 2, y: 0 },
+        { x: 2, y: -2 },
+      ];
     case 'path-circle':
       return ring(12, 1.2);
     case 'path-square':
-      return [{ x: -1, y: -1 }, { x: 1, y: -1 }, { x: 1, y: 1 }, { x: -1, y: 1 }];
+      return [
+        { x: -1, y: -1 },
+        { x: 1, y: -1 },
+        { x: 1, y: 1 },
+        { x: -1, y: 1 },
+      ];
     case 'path-trapezoid':
-      return [{ x: -0.6, y: -1 }, { x: 0.6, y: -1 }, { x: 1.2, y: 1 }, { x: -1.2, y: 1 }];
+      return [
+        { x: -0.6, y: -1 },
+        { x: 0.6, y: -1 },
+        { x: 1.2, y: 1 },
+        { x: -1.2, y: 1 },
+      ];
     case 'path-heart':
       return ring(16, 1.1).map((p) => ({ x: p.x, y: p.y - Math.abs(p.x) * 0.35 }));
     case 'path-diamond':
-      return [{ x: 0, y: -1.4 }, { x: 1, y: 0 }, { x: 0, y: 1.4 }, { x: -1, y: 0 }];
+      return [
+        { x: 0, y: -1.4 },
+        { x: 1, y: 0 },
+        { x: 0, y: 1.4 },
+        { x: -1, y: 0 },
+      ];
     case 'path-hexagon':
       return ring(6, 1.2);
     case 'path-pentagon':
@@ -585,19 +639,27 @@ export function defaultPathPoints(kind: string): { x: number; y: number }[] {
         return { x: Math.sin(a) * 1.4, y: Math.sin(a) * Math.cos(a) * 1.6 };
       });
     default:
-      return [{ x: 0, y: 0 }, { x: 1, y: 1 }, { x: 2, y: 0 }];
+      return [
+        { x: 0, y: 0 },
+        { x: 1, y: 1 },
+        { x: 2, y: 0 },
+      ];
   }
 }
 
 export function pathPointsOf(entry: SlideAnimationEntry): { x: number; y: number }[] {
-  const points = entry.pathPoints.length >= 2 ? entry.pathPoints : defaultPathPoints(entry.pathKind);
+  const points =
+    entry.pathPoints.length >= 2 ? entry.pathPoints : defaultPathPoints(entry.pathKind);
   return entry.pathReversed ? [...points].reverse() : points;
 }
 
 export function motionPathSvg(entry: SlideAnimationEntry, scalePxPerIn = 96): string {
   const points = pathPointsOf(entry);
   const d = points
-    .map((p, i) => `${i === 0 ? 'M' : 'L'} ${(p.x * scalePxPerIn).toFixed(1)} ${(p.y * scalePxPerIn).toFixed(1)}`)
+    .map(
+      (p, i) =>
+        `${i === 0 ? 'M' : 'L'} ${(p.x * scalePxPerIn).toFixed(1)} ${(p.y * scalePxPerIn).toFixed(1)}`,
+    )
     .join(' ');
   return entry.pathClosed ? `${d} Z` : d;
 }
@@ -626,10 +688,7 @@ export type PathEditOp =
   | { op: 'toggleClosed' }
   | { op: 'toggleOriginLocked' };
 
-export function editMotionPath(
-  entry: SlideAnimationEntry,
-  edit: PathEditOp,
-): SlideAnimationEntry {
+export function editMotionPath(entry: SlideAnimationEntry, edit: PathEditOp): SlideAnimationEntry {
   const points = [...pathPointsOf(entry)];
   if (edit.op === 'reverse') return { ...entry, pathReversed: !entry.pathReversed };
   if (edit.op === 'toggleClosed') return { ...entry, pathClosed: !entry.pathClosed };
@@ -643,10 +702,12 @@ export function editMotionPath(
 }
 
 /** CSS keyframes per motion template; exit reverses entrance. */
-function keyframesFor(motion: string, direction: string): { from: string; mid?: string; to: string } {
+function keyframesFor(
+  motion: string,
+  direction: string,
+): { from: string; mid?: string; to: string } {
   const dx = direction === 'left' ? 60 : direction === 'right' ? -60 : 0;
-  const dy =
-    direction === 'top' ? 60 : direction === 'bottom' || direction === 'none' ? -60 : 0;
+  const dy = direction === 'top' ? 60 : direction === 'bottom' || direction === 'none' ? -60 : 0;
   switch (motion) {
     case 'appear':
       return { from: 'opacity:0', to: 'opacity:1' };
@@ -676,13 +737,19 @@ function keyframesFor(motion: string, direction: string): { from: string; mid?: 
     case 'shape-clip':
       return { from: 'clip-path:circle(0% at 50% 50%)', to: 'clip-path:circle(75% at 50% 50%)' };
     case 'wheel':
-      return { from: 'opacity:0;transform:rotate(-90deg) scale(0.6)', to: 'opacity:1;transform:none' };
+      return {
+        from: 'opacity:0;transform:rotate(-90deg) scale(0.6)',
+        to: 'opacity:1;transform:none',
+      };
     case 'bars':
     case 'strips':
     case 'checker':
       return { from: 'opacity:0;filter:blur(6px)', to: 'opacity:1;filter:none' };
     case 'grow':
-      return { from: 'opacity:0;transform:scale(0.4) rotate(-30deg)', to: 'opacity:1;transform:none' };
+      return {
+        from: 'opacity:0;transform:scale(0.4) rotate(-30deg)',
+        to: 'opacity:1;transform:none',
+      };
     case 'zoom':
     case 'faded-zoom':
       return {
@@ -708,19 +775,32 @@ function keyframesFor(motion: string, direction: string): { from: string; mid?: 
         to: 'opacity:1;transform:none',
       };
     case 'wedge':
-      return { from: 'clip-path:polygon(50% 50%,50% 0,50% 0)', to: 'clip-path:polygon(50% 50%,-50% 0,150% 0,150% 100%,-50% 100%)' };
+      return {
+        from: 'clip-path:polygon(50% 50%,50% 0,50% 0)',
+        to: 'clip-path:polygon(50% 50%,-50% 0,150% 0,150% 100%,-50% 100%)',
+      };
     case 'dissolve':
       return { from: 'opacity:0;filter:contrast(2) blur(3px)', to: 'opacity:1;filter:none' };
     case 'flash':
-      return { from: 'opacity:0', mid: 'opacity:1;filter:brightness(2)', to: 'opacity:1;filter:none' };
+      return {
+        from: 'opacity:0',
+        mid: 'opacity:1;filter:brightness(2)',
+        to: 'opacity:1;filter:none',
+      };
     case 'pinwheel':
     case 'spiral':
-      return { from: 'opacity:0;transform:rotate(-360deg) scale(0.2)', to: 'opacity:1;transform:none' };
+      return {
+        from: 'opacity:0;transform:rotate(-360deg) scale(0.2)',
+        to: 'opacity:1;transform:none',
+      };
     case 'rise':
     case 'ascend':
       return { from: 'opacity:0;transform:translateY(40%)', to: 'opacity:1;transform:none' };
     case 'revolve':
-      return { from: 'opacity:0;transform:rotate(180deg) scale(0.5)', to: 'opacity:1;transform:none' };
+      return {
+        from: 'opacity:0;transform:rotate(180deg) scale(0.5)',
+        to: 'opacity:1;transform:none',
+      };
     case 'sling':
     case 'glide':
     case 'wind':
@@ -741,11 +821,18 @@ function keyframesFor(motion: string, direction: string): { from: string; mid?: 
     case 'credits':
       return { from: 'opacity:0;transform:translateY(80%)', to: 'opacity:1;transform:none' };
     case 'waterfall':
-      return { from: 'opacity:0;transform:translateY(-60%) scaleY(1.4)', to: 'opacity:1;transform:none' };
+      return {
+        from: 'opacity:0;transform:translateY(-60%) scaleY(1.4)',
+        to: 'opacity:1;transform:none',
+      };
     case 'pulse':
       return { from: 'transform:scale(1)', mid: 'transform:scale(1.15)', to: 'transform:scale(1)' };
     case 'teeter':
-      return { from: 'transform:rotate(0)', mid: 'transform:rotate(4deg)', to: 'transform:rotate(0)' };
+      return {
+        from: 'transform:rotate(0)',
+        mid: 'transform:rotate(4deg)',
+        to: 'transform:rotate(0)',
+      };
     case 'spin':
       return {
         from: 'transform:rotate(0)',
@@ -755,7 +842,11 @@ function keyframesFor(motion: string, direction: string): { from: string; mid?: 
       return { from: 'opacity:1', mid: 'opacity:0.4', to: 'opacity:1' };
     case 'color':
     case 'brush':
-      return { from: 'filter:hue-rotate(0)', mid: 'filter:hue-rotate(90deg) saturate(2)', to: 'filter:none' };
+      return {
+        from: 'filter:hue-rotate(0)',
+        mid: 'filter:hue-rotate(90deg) saturate(2)',
+        to: 'filter:none',
+      };
     case 'darken':
       return { from: 'filter:brightness(1)', to: 'filter:brightness(0.6)' };
     case 'lighten':

@@ -445,6 +445,7 @@ export async function exportDeckToPptx(deck: SlideDeck): Promise<Buffer> {
         slide.shapes.some(
           (shape) =>
             shape.animation.effect !== 'none' ||
+            shape.animations.length > 0 ||
             shape.hidden ||
             shape.altText ||
             needsParagraphInjection(shape) ||

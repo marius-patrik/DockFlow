@@ -2,10 +2,10 @@ import { describe, expect, test } from 'bun:test';
 import {
   addAnimation,
   animationPane,
+  animationsCatalogue,
   animationTags,
   animationTimingSummary,
   animationUnits,
-  animationsCatalogue,
   changeAnimation,
   clickStepCount,
   copyAnimationsToSlide,
@@ -83,7 +83,9 @@ describe('slide animations', () => {
     let a = slide.shapes[0] as NonNullable<(typeof slide.shapes)[number]>;
     expect(effectiveAnimations(a)).toHaveLength(3);
     expect(a.animation.effect).toBe('fly-in');
-    const spin = effectiveAnimations(a)[1] as NonNullable<ReturnType<typeof effectiveAnimations>[number]>;
+    const spin = effectiveAnimations(a)[1] as NonNullable<
+      ReturnType<typeof effectiveAnimations>[number]
+    >;
     slide = patchAnimation(slide, 'a', spin.id, { durationMs: 1500, repeatCount: 2 });
     slide = changeAnimation(slide, 'a', spin.id, 'emphasis', 'pulse');
     a = slide.shapes[0] as typeof a;
@@ -148,7 +150,7 @@ describe('slide animations', () => {
 
   test('units, triggers, copy to slide', () => {
     const { deck, slide } = slideWith();
-    let next = addAnimation(slide, 'a', 'entrance', 'fade');
+    const next = addAnimation(slide, 'a', 'entrance', 'fade');
     const entry = effectiveAnimations(next.shapes[0] as never)[0] as never;
     const a = next.shapes[0] as NonNullable<(typeof next.shapes)[number]>;
     expect(animationUnits(a, { ...entry, sequence: 'by-word' })).toEqual([
@@ -161,8 +163,12 @@ describe('slide animations', () => {
       validateTrigger(next, { ...entry, triggerKind: 'click-shape', triggerShapeId: 'b' }),
     ).toContain('Second');
     expect(validateTrigger(next, { ...entry, triggerKind: 'bookmark' })).toContain('bookmark');
-    const copied = copyAnimationsToSlide({ ...deck, slides: [next, deck.slides[1] as never] }, 0, 1, 'a');
+    const copied = copyAnimationsToSlide(
+      { ...deck, slides: [next, deck.slides[1] as never] },
+      0,
+      1,
+      'a',
+    );
     expect(effectiveAnimations(copied.slides[1]?.shapes[0] as never)).toHaveLength(1);
-    next = next;
   });
 });

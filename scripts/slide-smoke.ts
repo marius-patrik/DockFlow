@@ -1,5 +1,14 @@
 import JSZip from 'jszip';
 import {
+  addAnimation,
+  animationPane,
+  animationsCatalogue,
+  clickStepCount,
+  effectiveAnimations,
+  paintAnimations,
+  shapePlayback,
+} from '../src/lib/slide-animations';
+import {
   applyFormat,
   captureFormat,
   moveSlides,
@@ -799,6 +808,56 @@ assert(
     wipeBack.slides[0].transition.direction === 'bottomRight',
   'pptx wipe direction round-trip',
 );
+
+// --- Animations (slice 17, §7) ----------------------------------------------
+const animCatalogue = animationsCatalogue();
+assert(
+  animCatalogue.counts.entrance >= 44 &&
+    animCatalogue.counts.emphasis >= 24 &&
+    animCatalogue.counts.exit === animCatalogue.counts.entrance &&
+    animCatalogue.counts.path >= 20,
+  'animation catalogue counts',
+);
+let animSlide = pitch.slides[0];
+const animShapeId = animSlide.shapes[0].id;
+animSlide = addAnimation(animSlide as never, animShapeId, 'entrance', 'bounce');
+animSlide = addAnimation(animSlide as never, animShapeId, 'emphasis', 'spin');
+animSlide = addAnimation(animSlide as never, animShapeId, 'path', 'path-circle');
+animSlide = addAnimation(animSlide as never, animShapeId, 'exit', 'fade-out');
+assert(animationPane(animSlide as never).length === 4, 'animation pane rows');
+assert(clickStepCount(animSlide as never) === 4, 'animation click steps');
+const animShape = animSlide.shapes[0];
+assert(
+  !shapePlayback(animSlide as never, animShape as never, 0).visible,
+  'entrance hidden pre-click',
+);
+assert(
+  shapePlayback(animSlide as never, animShape as never, 1).visible,
+  'entrance visible at step 1',
+);
+assert(!shapePlayback(animSlide as never, animShape as never, 4).visible, 'exit hides at step 4');
+const painted = paintAnimations(
+  animSlide as never,
+  animShapeId,
+  animSlide.shapes[1]?.id ?? animShapeId,
+);
+assert(
+  effectiveAnimations(painted.shapes[1] as never).length === 4,
+  'animation painter copies list',
+);
+const animDeck = { ...pitch, slides: [animSlide, ...pitch.slides.slice(1)] };
+const animBytes = await exportDeckToPptx(animDeck as never);
+const animZip = await JSZip.loadAsync(animBytes);
+const animXml = await animZip.file('ppt/slides/slide1.xml')?.async('string');
+assert(animXml?.includes('presetClass="emph"') ?? false, 'pptx emphasis preset exported');
+assert(animXml?.includes('presetClass="path"') ?? false, 'pptx path preset exported');
+const animBack = await importPptxToDeck(animBytes);
+const backAnims = effectiveAnimations(animBack.slides[0].shapes[0] as never);
+assert(
+  backAnims.map((a) => a.category).join(',') === 'entrance,emphasis,path,exit',
+  `pptx animation round-trip categories (${backAnims.map((a) => a.category).join(',')})`,
+);
+assert(backAnims[0].effect === 'bounce', 'pptx bounce round-trip');
 
 console.log(
   `slide-smoke ok: ${bytes.length} bytes, ${back.slides.length} slides, shapes=${back.slides[0].shapes.length}, table+chart+transition+animation+notes round-trip`,

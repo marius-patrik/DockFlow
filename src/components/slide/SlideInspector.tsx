@@ -1,6 +1,7 @@
 import { useId } from 'react';
 import { NumericInput } from '@/components/NumericInput';
 import { PanelSidebar } from '@/components/PanelSidebar';
+import { SlideAnimationsSection } from '@/components/slide/SlideAnimationsSection';
 import { SlideCommentsTextSection } from '@/components/slide/SlideCommentsTextSection';
 import { SlideDesignSection } from '@/components/slide/SlideDesignSection';
 import { SlideDrawingSection } from '@/components/slide/SlideDrawingSection';
@@ -208,6 +209,13 @@ export function SlideInspector(props: SlideInspectorProps) {
         onPreview={props.onTransitionPreview}
         onArmPainter={props.onArmTransitionPainter}
         painterArmed={props.transitionPainterArmed}
+      />
+      <SlideAnimationsSection
+        deck={deck}
+        slide={slide}
+        selected={selected}
+        onReplaceDeck={props.onReplaceDeck}
+        onSelectShape={(id) => props.onSelectShapes([id])}
       />
       <SlideDrawSection
         slide={slide}

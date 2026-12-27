@@ -23,10 +23,37 @@ export const slideAnimationEntrySchema = z.object({
   durationMs: z.number().min(0).max(60_000).default(500),
   delayMs: z.number().min(0).max(60_000).default(0),
   direction: z
-    .enum(['none', 'left', 'right', 'top', 'bottom', 'top-left', 'top-right', 'bottom-left', 'bottom-right', 'horizontal', 'vertical', 'in', 'out', 'clockwise', 'counterclockwise'])
+    .enum([
+      'none',
+      'left',
+      'right',
+      'top',
+      'bottom',
+      'top-left',
+      'top-right',
+      'bottom-left',
+      'bottom-right',
+      'horizontal',
+      'vertical',
+      'in',
+      'out',
+      'clockwise',
+      'counterclockwise',
+    ])
     .default('none'),
   sequence: z
-    .enum(['as-one', 'all-at-once', 'by-word', 'by-letter', 'by-paragraph', 'by-level', 'by-series', 'by-category', 'by-element', 'one-by-one'])
+    .enum([
+      'as-one',
+      'all-at-once',
+      'by-word',
+      'by-letter',
+      'by-paragraph',
+      'by-level',
+      'by-series',
+      'by-category',
+      'by-element',
+      'one-by-one',
+    ])
     .default('as-one'),
   repeatCount: z.number().int().min(-2).max(999).default(0),
   rewind: z.boolean().default(false),

@@ -45,6 +45,7 @@ import { SlideShapeView } from '@/components/slide/SlideShapeView';
 import { toast } from '@/components/ui/toast';
 import { useSession } from '@/lib/auth-client';
 import { useOmnibarContribution } from '@/lib/omnibar';
+import { animationTags, clickStepCount, shapePlayback } from '@/lib/slide-animations';
 import {
   applyFormat,
   captureFormat,
@@ -407,12 +408,7 @@ export function SlidePanel() {
   );
 
   const visibleIndexes = useMemo(() => visibleSlideIndexes(deck), [deck]);
-  const clickSteps = useMemo(
-    () =>
-      slide.shapes.filter((s) => s.animation.effect !== 'none' && s.animation.start === 'on-click')
-        .length,
-    [slide],
-  );
+  const clickSteps = useMemo(() => clickStepCount(slide), [slide]);
   const presentAdvance = useCallback(
     (direction: 1 | -1) => {
       if (direction === 1 && presentStep < clickSteps) {
@@ -1405,7 +1401,7 @@ export function SlidePanel() {
   };
 
   const renderSlide = (target: Slide, index: number, interactive: boolean) => {
-    let clickSeen = 0;
+    const tags = interactive && !presenting ? animationTags(target) : {};
     return (
       <div
         ref={interactive ? canvasRef : undefined}
@@ -1451,13 +1447,10 @@ export function SlidePanel() {
             interactive && draw.replayAtMs !== null && isInk(rawShape)
               ? { ...rawShape, inkPoints: replayPointsAt(rawShape, draw.replayAtMs) }
               : rawShape;
-          const animated = shape.animation.effect !== 'none';
-          if (animated && shape.animation.start === 'on-click') clickSeen += 1;
-          const revealed =
-            !presenting ||
-            !animated ||
-            shape.animation.start !== 'on-click' ||
-            clickSeen <= presentStep;
+          const playback = presenting
+            ? shapePlayback(target, shape, Math.min(presentStep, clickStepCount(target)), scale)
+            : null;
+          const revealed = !presenting || (playback?.visible ?? true);
           return (
             <SlideShapeView
               key={shape.id}
@@ -1470,10 +1463,9 @@ export function SlidePanel() {
               editing={interactive && editingId === shape.id}
               interactive={interactive}
               style={{
-                opacity: revealed ? undefined : 0,
-                transition: presenting
-                  ? `opacity ${shape.animation.durationMs}ms ease ${shape.animation.delayMs}ms, transform ${shape.animation.durationMs}ms ease ${shape.animation.delayMs}ms`
-                  : undefined,
+                opacity: revealed ? (playback?.dimmed ? 0.4 : undefined) : 0,
+                animation: playback?.animation,
+                ...(playback?.offsetPath ? { offsetPath: playback.offsetPath } : {}),
               }}
               onPointerDown={onPointerDown}
               onDoubleClick={(s) => setEditingId(s.id)}
@@ -1509,6 +1501,34 @@ export function SlidePanel() {
             />
           );
         })}
+        {presenting && (
+          <style>
+            {target.shapes
+              .map(
+                (sh) =>
+                  shapePlayback(target, sh, Math.min(presentStep, clickStepCount(target)), scale)
+                    .keyframes,
+              )
+              .join('')}
+          </style>
+        )}
+        {interactive &&
+          !presenting &&
+          target.shapes.flatMap((sh) =>
+            (tags[sh.id] ?? []).map((n, i) => (
+              <span
+                key={`${sh.id}-tag-${n}`}
+                className="pointer-events-none absolute z-30 flex h-5 w-5 items-center justify-center rounded-full border bg-background text-[10px] font-medium"
+                style={{
+                  left: `${(sh.x / deck.widthIn) * 100}%`,
+                  top: `${(sh.y / deck.heightIn) * 100}%`,
+                  transform: `translate(${-50 + i * 110}%, -50%)`,
+                }}
+              >
+                {n}
+              </span>
+            )),
+          )}
         {footer(index)}
         {interactive && draw.tool && (
           <div
