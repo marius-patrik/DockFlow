@@ -50,6 +50,7 @@ import {
 import { musicCreationProcedures } from './music-creation';
 import { musicDiscoveryProcedures } from './music-discovery';
 import { musicEnrichmentProcedures } from './music-enrichment';
+import { musicSocialProcedures } from './music-social';
 import { musicPlaylistIoProcedures } from './music-playlist-io';
 import { musicPodcastProcedures } from './music-podcast';
 import { musicRadioProcedures } from './music-radio';
@@ -367,6 +368,7 @@ export const musicRouter = t.router({
   ...musicPlaylistIoProcedures,
   ...musicDiscoveryProcedures,
   ...musicEnrichmentProcedures,
+  ...musicSocialProcedures,
   catalogueSearch: protectedProcedure
     .input(
       z.object({

@@ -7,6 +7,7 @@ import {
   serial,
   text,
   timestamp,
+  uniqueIndex,
 } from 'drizzle-orm/pg-core';
 import { user } from './auth-schema';
 
@@ -363,6 +364,111 @@ export const musicPodcastBookmarks = pgTable('music_podcast_bookmarks', {
     .references(() => musicPodcastEpisodes.id, { onDelete: 'cascade' }),
   positionSec: integer('position_sec').notNull().default(0),
   note: text('note').notNull().default(''),
+  createdAt: timestamp('created_at', { withTimezone: true }).notNull().defaultNow(),
+});
+/** Music social profile + per-surface privacy (music slice 17).
+ *  Everything defaults private; each surface opts in separately. */
+export const musicSocialProfiles = pgTable('music_social_profiles', {
+  userId: text('user_id')
+    .primaryKey()
+    .references(() => user.id, { onDelete: 'cascade' }),
+  profilePublic: boolean('profile_public').notNull().default(false),
+  showTopArtists: boolean('show_top_artists').notNull().default(false),
+  showRecentPlays: boolean('show_recent_plays').notNull().default(false),
+  showPublicPlaylists: boolean('show_public_playlists').notNull().default(false),
+  bio: text('bio').notNull().default(''),
+  updatedAt: timestamp('updated_at', { withTimezone: true }).notNull().defaultNow(),
+});
+/** Music share links (music slice 17): a snapshot of track/album/
+ *  playlist metadata behind an unguessable token. Audio bytes are
+ *  never copied by a share; saving a share copies metadata only. */
+export const musicShares = pgTable('music_shares', {
+  id: serial('id').primaryKey(),
+  userId: text('user_id')
+    .notNull()
+    .references(() => user.id, { onDelete: 'cascade' }),
+  token: text('token').notNull().unique(),
+  kind: text('kind').notNull(),
+  title: text('title').notNull(),
+  artist: text('artist').notNull().default(''),
+  album: text('album').notNull().default(''),
+  artworkUrl: text('artwork_url'),
+  startSec: integer('start_sec').notNull().default(0),
+  tracks: jsonb('tracks').notNull().default([]),
+  visibility: text('visibility').notNull().default('link'),
+  expiresAt: timestamp('expires_at', { withTimezone: true }),
+  revoked: boolean('revoked').notNull().default(false),
+  createdAt: timestamp('created_at', { withTimezone: true }).notNull().defaultNow(),
+});
+/** Account follows for the music activity feed (music slice 17). */
+export const musicFollows = pgTable(
+  'music_follows',
+  {
+    id: serial('id').primaryKey(),
+    followerId: text('follower_id')
+      .notNull()
+      .references(() => user.id, { onDelete: 'cascade' }),
+    followeeId: text('followee_id')
+      .notNull()
+      .references(() => user.id, { onDelete: 'cascade' }),
+    createdAt: timestamp('created_at', { withTimezone: true }).notNull().defaultNow(),
+  },
+  (table) => [uniqueIndex('music_follows_pair_idx').on(table.followerId, table.followeeId)],
+);
+/** Likes on shared playlists/albums/tracks (music slice 17). */
+export const musicShareLikes = pgTable(
+  'music_share_likes',
+  {
+    id: serial('id').primaryKey(),
+    shareId: integer('share_id')
+      .notNull()
+      .references(() => musicShares.id, { onDelete: 'cascade' }),
+    userId: text('user_id')
+      .notNull()
+      .references(() => user.id, { onDelete: 'cascade' }),
+    createdAt: timestamp('created_at', { withTimezone: true }).notNull().defaultNow(),
+  },
+  (table) => [uniqueIndex('music_share_likes_pair_idx').on(table.shareId, table.userId)],
+);
+/** Comments on shares (music slice 17); hidden = removed by owner/author. */
+export const musicShareComments = pgTable('music_share_comments', {
+  id: serial('id').primaryKey(),
+  shareId: integer('share_id')
+    .notNull()
+    .references(() => musicShares.id, { onDelete: 'cascade' }),
+  userId: text('user_id')
+    .notNull()
+    .references(() => user.id, { onDelete: 'cascade' }),
+  body: text('body').notNull(),
+  hidden: boolean('hidden').notNull().default(false),
+  createdAt: timestamp('created_at', { withTimezone: true }).notNull().defaultNow(),
+});
+/** Blocked accounts (music slice 17): hides shares/feed both ways. */
+export const musicBlocks = pgTable(
+  'music_blocks',
+  {
+    id: serial('id').primaryKey(),
+    userId: text('user_id')
+      .notNull()
+      .references(() => user.id, { onDelete: 'cascade' }),
+    blockedUserId: text('blocked_user_id')
+      .notNull()
+      .references(() => user.id, { onDelete: 'cascade' }),
+    createdAt: timestamp('created_at', { withTimezone: true }).notNull().defaultNow(),
+  },
+  (table) => [uniqueIndex('music_blocks_pair_idx').on(table.userId, table.blockedUserId)],
+);
+/** Reports on shares/comments for owner review (music slice 17). */
+export const musicReports = pgTable('music_reports', {
+  id: serial('id').primaryKey(),
+  reporterId: text('reporter_id')
+    .notNull()
+    .references(() => user.id, { onDelete: 'cascade' }),
+  shareId: integer('share_id').references(() => musicShares.id, { onDelete: 'cascade' }),
+  commentId: integer('comment_id').references(() => musicShareComments.id, {
+    onDelete: 'cascade',
+  }),
+  reason: text('reason').notNull().default(''),
   createdAt: timestamp('created_at', { withTimezone: true }).notNull().defaultNow(),
 });
 /** Video library (slice 3): scanned items + watch state per account. */
