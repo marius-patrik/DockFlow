@@ -10,7 +10,7 @@ const locales = {
   sk: flattenTranslations(sk),
 };
 
-describe('github i18n (Repository slices 27-38)', () => {
+describe('github i18n (Repository slices 27-40)', () => {
   test('github namespace exists with identical keys in EN/CS/SK', () => {
     const keys = Object.fromEntries(
       Object.entries(locales).map(([locale, flat]) => [
@@ -459,6 +459,31 @@ describe('github i18n (Repository slices 27-38)', () => {
       expect(locale['repository.orgsPage.removeMemberDesc']).toContain('{{username}}');
       expect(locale['repository.orgsPage.removeMemberDesc']).toContain('{{org}}');
       expect(locale['repository.orgsPage.samlSummaryConfigured']).toContain('{{count}}');
+    }
+  });
+  test('slice 40 remaining chrome surfaces are localised and actually translated', () => {
+    const count = Object.keys(locales.en).filter((key) =>
+      /repository\.(homePage|socialPage|detailPage|filterBar)\./.test(key),
+    ).length;
+    expect(count).toBeGreaterThan(150);
+    expect(locales.cs['repository.homePage.latestCommit']).not.toBe(
+      locales.en['repository.homePage.latestCommit'],
+    );
+    expect(locales.sk['repository.socialPage.createRepository']).not.toBe(
+      locales.en['repository.socialPage.createRepository'],
+    );
+    expect(locales.cs['repository.detailPage.createIssue']).not.toBe(
+      locales.en['repository.detailPage.createIssue'],
+    );
+    expect(locales.sk['repository.filterBar.draftOnly']).not.toBe(
+      locales.en['repository.filterBar.draftOnly'],
+    );
+    for (const locale of [locales.en, locales.cs, locales.sk]) {
+      expect(locale['repository.homePage.copied']).toContain('{{label}}');
+      expect(locale['repository.socialPage.forkedTo']).toContain('{{name}}');
+      expect(locale['repository.detailPage.issueCreated']).toContain('{{number}}');
+      expect(locale['repository.detailPage.matching']).toContain('{{count}}');
+      expect(locale['repository.detailPage.matching']).toContain('{{query}}');
     }
   });
 });

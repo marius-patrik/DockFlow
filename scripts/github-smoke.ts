@@ -643,7 +643,7 @@ check(
       code.includes('StlPreviewView') &&
       code.includes('revealLine={targetLine}') &&
       home.includes('AboutEditorDialog') &&
-      home.includes('Environments') &&
+      home.includes('repository.homePage.environments') &&
       route.includes('highlight?: string'),
   ),
 );
@@ -1138,6 +1138,30 @@ check(
       en.includes('orgsPage: {') &&
       cs.includes('orgsPage: {') &&
       sk.includes('orgsPage: {'),
+  ),
+);
+
+check(
+  'slice 40 i18n remaining chrome surfaces wired',
+  await Promise.all(
+    [
+      '../src/components/github/repo-home.tsx',
+      '../src/components/github/social.tsx',
+      '../src/components/github/repo-detail.tsx',
+      '../src/components/github/thread-discovery.tsx',
+      '../src/i18n/index.ts',
+      '../src/i18n/cs.ts',
+      '../src/i18n/sk.ts',
+    ].map((path) => Bun.file(new URL(path, import.meta.url)).text()),
+  ).then(
+    ([home, social, detail, filter, en, cs, sk]) =>
+      home.includes('repository.homePage.latestCommit') &&
+      social.includes('repository.socialPage.createRepository') &&
+      detail.includes('repository.detailPage.createIssue') &&
+      filter.includes('repository.filterBar.draftOnly') &&
+      en.includes('homePage: {') &&
+      cs.includes('socialPage: {') &&
+      sk.includes('detailPage: {'),
   ),
 );
 
