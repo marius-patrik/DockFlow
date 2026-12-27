@@ -2,7 +2,7 @@
  * Make local and GitHub branch sets match (Patrik 2026-12-28:
  * "local and remote should match"), without force-pushing or losing work.
  *
- *   bun scripts/github-sync-branches.ts [--dry-run] [--prune-merged] [--strict]
+ *   bun scripts/github-sync-branches.ts [--dry-run] [--prune-merged] [--strict] [--repeat=N]
  *
  * Rules:
  * - Push every local branch that is missing on GitHub or strictly ahead
@@ -227,6 +227,23 @@ for (const b of mismatches.sort()) {
   console.log(
     `sync: ${tag} ${b} local=${localAfter.get(b)?.slice(0, 8) ?? '-'} remote=${remoteAfter.get(b)?.slice(0, 8) ?? '-'}`,
   );
+}
+const repeat = Number(
+  process.argv.find((a) => a.startsWith('--repeat='))?.slice(9) ?? '1',
+);
+if (syncable.length > 0 && repeat > 1 && !dryRun) {
+  // Parallel agents commit mid-run; another pass usually converges.
+  console.log(`sync: ${syncable.length} still moving, repeating (${repeat - 1} left)`);
+  const next = Bun.spawn(
+    [
+      process.execPath,
+      import.meta.path,
+      ...process.argv.slice(2).filter((a) => !a.startsWith('--repeat=')),
+      `--repeat=${repeat - 1}`,
+    ],
+    { cwd: root, stdout: 'inherit', stderr: 'inherit', stdin: 'ignore' },
+  );
+  process.exit(await next.exited);
 }
 if (syncable.length > 0 || (strict && mismatches.length > 0)) process.exit(1);
 console.log('sync: local and remote match (excluding protected/external reported above)');
