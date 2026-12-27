@@ -811,6 +811,22 @@
           "default": "#7c6cf0"
         },
         {
+          "key": "appearance.accentPreset",
+          "label": "Colour-blind-safe accent",
+          "description": "Okabe-Ito palette presets that stay distinguishable with colour-vision deficiency. A preset wins over the custom accent colour; choose Custom to use it.",
+          "type": "select",
+          "default": "custom",
+          "options": [
+            { "label": "Custom colour", "value": "custom" },
+            { "label": "Okabe-Ito blue", "value": "okabe-blue" },
+            { "label": "Okabe-Ito sky blue", "value": "okabe-sky" },
+            { "label": "Okabe-Ito bluish green", "value": "okabe-green" },
+            { "label": "Okabe-Ito orange", "value": "okabe-orange" },
+            { "label": "Okabe-Ito vermillion", "value": "okabe-vermillion" },
+            { "label": "Okabe-Ito reddish purple", "value": "okabe-purple" }
+          ]
+        },
+        {
           "key": "appearance.density",
           "label": "Density",
           "description": "Preset bundle over the registered --density-* theme variables (control/row heights, padding, gaps). Explicit theme-variable values win over the preset, so a profile can express a custom density.",
@@ -837,6 +853,16 @@
           "description": "Base interface font size in pixels.",
           "type": "slider",
           "default": 14,
+          "min": 11,
+          "max": 20,
+          "step": 1
+        },
+        {
+          "key": "appearance.fontSizeFloor",
+          "label": "Minimum UI font size",
+          "description": "Floor for the UI font size in pixels, independent of UI zoom. The effective size is the larger of the two, so profiles cannot shrink text below this.",
+          "type": "slider",
+          "default": 11,
           "min": 11,
           "max": 20,
           "step": 1

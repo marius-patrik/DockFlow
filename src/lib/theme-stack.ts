@@ -281,6 +281,8 @@ export const THEME_MANAGED_KEYS: readonly string[] = [
   // color
   'appearance.theme',
   'appearance.accentColor',
+  'appearance.accentPreset',
+  'appearance.fontSizeFloor',
   'appearance.themeVars',
   // icons
   'appearance.animateIcons',
