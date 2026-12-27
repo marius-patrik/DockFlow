@@ -57,6 +57,7 @@ import { videoAudioProcedures } from './video-audio';
 import { handleDlnaRequest, videoCastProcedures } from './video-cast';
 import { handleSoutRequest, videoConvertProcedures } from './video-convert';
 import { handleCaptureRequest, videoDiscProcedures } from './video-disc';
+import { handleRemoteRequest, videoExtensionProcedures } from './video-extensions';
 import { videoLibraryProcedures } from './video-library';
 import { videoMetadataProcedures } from './video-metadata';
 import { videoMoreProcedures } from './video-more';
@@ -1376,6 +1377,7 @@ const snapshotSaveInput = {
 export const videoRouter = t.router({
   ...videoAudioProcedures,
   ...videoCastProcedures,
+  ...videoExtensionProcedures,
   ...videoLibraryProcedures,
   ...videoMetadataProcedures,
   ...videoConvertProcedures,
@@ -1612,6 +1614,8 @@ export async function handleVideoRequest(request: Request): Promise<Response | n
   if (!url.pathname.startsWith('/api/video/')) return null;
   const dlna = await handleDlnaRequest(request);
   if (dlna) return dlna;
+  const remote = await handleRemoteRequest(request);
+  if (remote) return remote;
   const sout = await handleSoutRequest(request);
   if (sout) return sout;
   const network = await handleNetworkRequest(request);
