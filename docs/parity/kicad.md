@@ -189,31 +189,31 @@
 
 ### Annotation
 
-- [ ] Annotate schematic: scope (all / selected / sheet), order options
-- [ ] Annotation numbering: by sheet, by position X/Y, first free number
-- [ ] Keep / reset existing annotation options
-- [ ] Annotate multi-unit symbols as one reference
+- [x] Annotate schematic: scope (all / selected / sheet), order options — slice 5, verified tests/unit/kicad-schematic-checks.test.ts + scripts/kicad-smoke.ts
+- [ ] Annotation numbering: by sheet, by position X/Y, first free number — partial slice 5: engine/API done, editor/sheet aspects pending
+- [x] Keep / reset existing annotation options — slice 5, verified tests/unit/kicad-schematic-checks.test.ts + scripts/kicad-smoke.ts
+- [ ] Annotate multi-unit symbols as one reference — partial slice 5: engine/API done, editor/sheet aspects pending
 - [ ] Manual reference editing with duplicate detection
-- [ ] Re-annotate after deletions (fill gaps option)
+- [x] Re-annotate after deletions (fill gaps option) — slice 5, verified tests/unit/kicad-schematic-checks.test.ts + scripts/kicad-smoke.ts
 - [ ] Annotation state persisted per sheet instance path
 
 ### Electrical rules check (ERC)
 
 - [ ] Run ERC with marker list, severity filter, click-to-locate
-- [ ] Pin conflict matrix editor (output/input/power/passive/…)
-- [ ] Checks: unconnected pin, pin not driven, power pin not driven
-- [ ] Checks: conflicting outputs, duplicate reference, duplicate sheet name
-- [ ] Checks: label not connected, global label dangling, sheet pin mismatch
-- [ ] Checks: missing footprint, missing unit, wire endpoint off-grid
-- [ ] Checks: similar labels (typo detection), net name case conflicts
-- [ ] ERC exclusions per marker with comment, stored in project
-- [ ] ERC severity configuration per rule (error/warning/ignore)
-- [ ] ERC report export (text/JSON) for CI
+- [ ] Pin conflict matrix editor (output/input/power/passive/…) — partial slice 5: engine/API done, editor/sheet aspects pending
+- [x] Checks: unconnected pin, pin not driven, power pin not driven — slice 5, verified tests/unit/kicad-schematic-checks.test.ts + scripts/kicad-smoke.ts
+- [ ] Checks: conflicting outputs, duplicate reference, duplicate sheet name — partial slice 5: engine/API done, editor/sheet aspects pending
+- [ ] Checks: label not connected, global label dangling, sheet pin mismatch — partial slice 5: engine/API done, editor/sheet aspects pending
+- [ ] Checks: missing footprint, missing unit, wire endpoint off-grid — partial slice 5: engine/API done, editor/sheet aspects pending
+- [x] Checks: similar labels (typo detection), net name case conflicts — slice 5, verified tests/unit/kicad-schematic-checks.test.ts + scripts/kicad-smoke.ts
+- [ ] ERC exclusions per marker with comment, stored in project — partial slice 5: engine/API done, editor/sheet aspects pending
+- [x] ERC severity configuration per rule (error/warning/ignore) — slice 5, verified tests/unit/kicad-schematic-checks.test.ts + scripts/kicad-smoke.ts
+- [x] ERC report export (text/JSON) for CI — slice 5, verified tests/unit/kicad-schematic-checks.test.ts + scripts/kicad-smoke.ts
 - [ ] Live ERC markers updated as edits land (server, debounced)
 
 ### Netlist and board synchronisation
 
-- [ ] Netlist generation from schematic graph (server)
+- [x] Netlist generation from schematic graph (server) — slice 5, verified tests/unit/kicad-schematic-checks.test.ts + scripts/kicad-smoke.ts
 - [ ] Update PCB from schematic (F8): forward annotation dialog — partial slice 2: forward annotation done (placement-preserving); change-report dialog pending
 - [ ] Forward options: reassign footprints, delete extra footprints
 - [ ] Forward options: match by reference / by timestamp (UUID path)
@@ -221,7 +221,7 @@
 - [ ] Back-annotation: reference/value/footprint changes PCB → schematic
 - [ ] Cross-probing: select in schematic highlights footprint on board
 - [ ] Cross-probing: select footprint highlights symbol in schematic
-- [ ] Netlist export formats: KiCad, Cadstar, OrcadPCB2, PADS, Spice
+- [x] Netlist export formats: KiCad, Cadstar, OrcadPCB2, PADS, Spice — slice 5, verified tests/unit/kicad-schematic-checks.test.ts + scripts/kicad-smoke.ts
 
 ### Fields, BOM, and variants
 

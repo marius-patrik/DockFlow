@@ -759,3 +759,8 @@ Older entries: `docs/maintenance-log-archive.md`.
   insert-result-as-text (schematic label + board silk text) and
   per-account localStorage state (Postgres sync pending, box open).
   Unit tests 13/13 known-point checks.
+- 2026-12-27: PCB slice 5 (annotation + expanded ERC + netlist export):
+  `src/lib/kicad/schematic-checks.ts` pure engine, unit tests 7/7,
+  kicad-smoke all ok (44+ MCP tools incl. schematic_annotate/
+  netlistExport), parity 37 checked. Based on slice 4 branch
+  (calculators unmerged); merge slice 4 then slice 5.
