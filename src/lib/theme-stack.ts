@@ -43,6 +43,7 @@ import type { ImportedTheme } from '@/lib/theme-import/imported-theme';
 import { parseItermColors } from '@/lib/theme-import/parse-iterm-colors';
 import { parseWindowsTerminalScheme } from '@/lib/theme-import/parse-windows-terminal-scheme';
 import { parseWindowsTheme } from '@/lib/theme-import/parse-windows-theme';
+import { parseZedTheme } from '@/lib/theme-import/parse-zed-theme';
 import chatgptManifest from '../../profiles/chatgpt/profile.json';
 import claudeManifest from '../../profiles/claude/profile.json';
 import dockflowColor from '../../profiles/dockflow/color.json';
@@ -56,6 +57,7 @@ import dockflowVideo from '../../profiles/dockflow/video.json';
 import macosManifest from '../../profiles/macos/profile.json';
 import vscodeManifest from '../../profiles/vscode/profile.json';
 import windowsManifest from '../../profiles/windows/profile.json';
+import zedManifest from '../../profiles/zed/profile.json';
 
 export type ThemeLayerKind =
   'layout' | 'color' | 'ui-icons' | 'file-icons' | 'context-menu' | 'keybindings' | 'video';
@@ -171,6 +173,7 @@ export const BUILTIN_PROFILES: ProfileFolder[] = [
   { manifest: chatgptManifest as ProfileManifest, layers: {}, builtin: true },
   { manifest: macosManifest as ProfileManifest, layers: {}, builtin: true },
   { manifest: windowsManifest as ProfileManifest, layers: {}, builtin: true },
+  { manifest: zedManifest as ProfileManifest, layers: {}, builtin: true },
 ];
 
 const builtinLayerLoaders: Record<
@@ -226,6 +229,15 @@ const builtinLayerLoaders: Record<
       .default as ThemeLayerDoc,
     keybindings: (await import('../../profiles/windows/keybindings.json')).default as ThemeLayerDoc,
     video: (await import('../../profiles/windows/video.json')).default as ThemeLayerDoc,
+  }),
+  zed: async () => ({
+    layout: (await import('../../profiles/zed/layout.json')).default as ThemeLayerDoc,
+    color: (await import('../../profiles/zed/color.json')).default as ThemeLayerDoc,
+    'ui-icons': (await import('../../profiles/zed/ui-icons.json')).default as ThemeLayerDoc,
+    'file-icons': (await import('../../profiles/zed/file-icons.json')).default as ThemeLayerDoc,
+    'context-menu': (await import('../../profiles/zed/context-menu.json')).default as ThemeLayerDoc,
+    keybindings: (await import('../../profiles/zed/keybindings.json')).default as ThemeLayerDoc,
+    video: (await import('../../profiles/zed/video.json')).default as ThemeLayerDoc,
   }),
 };
 
@@ -953,13 +965,15 @@ export function profileFromFiles(files: Record<string, string>): ProfileFolder |
   // Foreign theme files import as colour-only profiles, recognised by
   // content (docs/plans/styling-theme-import.md): VS Code colour theme
   // JSON, Windows Terminal scheme JSON, Windows `.theme` INI, iTerm2
-  // `.itermcolors` plist.
+  // `.itermcolors` plist, Zed theme family JSON.
   const manifest = parse('profile.json');
   if (!manifest) {
     for (const [name, text] of Object.entries(files)) {
       try {
         const doc = JSON.parse(text) as Record<string, unknown>;
         if (isRecord(doc.colors)) return vscodeThemeProfile(doc);
+        const zed = parseZedTheme(doc);
+        if (zed) return importedThemeProfile(zed);
         const scheme = parseWindowsTerminalScheme(doc);
         if (scheme) return importedThemeProfile(scheme);
       } catch {
