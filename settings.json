@@ -183,6 +183,13 @@
           "type": "select"
         },
         {
+          "default": true,
+          "description": "The secondary panel area exists: its toggle button, keybinding, palette and menu entries work. Off removes the feature completely (profiles can set this, e.g. macOS). Applies immediately.",
+          "key": "general.secondaryPanelEnabled",
+          "label": "Secondary panel",
+          "type": "boolean"
+        },
+        {
           "default": "bottom",
           "description": "Where the secondary panel area opens. Applies immediately, moving its tabs. If the secondary sidebar is on the same side, the sidebar flips to the opposite side (only one tab area fits per side). Toggle it with the secondary panel button or its keybinding.",
           "key": "general.secondaryPanelLocation",
@@ -231,6 +238,13 @@
             }
           ],
           "type": "select"
+        },
+        {
+          "default": true,
+          "description": "The secondary sidebar tab area exists: its toggle button, keybinding, palette and menu entries work. Off removes the feature completely (profiles can set this, e.g. macOS). Applies immediately.",
+          "key": "general.secondarySidebarEnabled",
+          "label": "Secondary sidebar",
+          "type": "boolean"
         },
         {
           "default": "left",
@@ -824,7 +838,7 @@
         {
           "key": "appearance.windowControls",
           "label": "Window controls",
-          "description": "Decorative window controls in the titlebar (macOS traffic lights / Windows buttons / none). Place the Window controls element in shell layout edit mode.",
+          "description": "Functional window controls in the titlebar (macOS traffic lights / Windows buttons / none): close panel, toggle sidebar, maximise/restore panel. Colours and size follow the theme (--window-control-* vars). Place the Window controls element in shell layout edit mode.",
           "type": "select",
           "default": "none",
           "options": [

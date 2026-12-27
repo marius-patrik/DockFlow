@@ -575,6 +575,32 @@ function Inspector() {
   );
 }
 
+function RegionVisibility() {
+  const config = useAppStore((state) => state.shellLayout);
+  const hidden = config.hiddenRegions ?? [];
+  const toggle = (region: ShellRegionId, show: boolean) => {
+    const next = show ? hidden.filter((entry) => entry !== region) : [...hidden, region];
+    applyShellLayout({ ...config, hiddenRegions: next.length ? next : undefined });
+  };
+  return (
+    <div className="grid gap-1.5">
+      <p className="text-xs font-medium tracking-wide text-muted-foreground uppercase">
+        Bars
+      </p>
+      {SHELL_REGIONS.filter(({ id }) => id !== 'sidebar').map(({ id, label }) => (
+        <label key={id} className="flex items-center gap-2 text-xs">
+          <input
+            type="checkbox"
+            checked={!hidden.includes(id)}
+            onChange={(event) => toggle(id, event.target.checked)}
+          />
+          Show {label.toLowerCase()}
+        </label>
+      ))}
+    </div>
+  );
+}
+
 function EditPanel() {
   const setEditMode = useAppStore((state) => state.setShellEditMode);
   // Portal to <body>: the panel must never be clipped by the rounded main
@@ -615,6 +641,7 @@ function EditPanel() {
         </Button>
       </div>
       <div className="grid min-h-0 gap-3 overflow-y-auto p-3">
+        <RegionVisibility />
         <Inspector />
         <div className="grid gap-1.5">
           <p className="text-xs font-medium tracking-wide text-muted-foreground uppercase">

@@ -560,6 +560,36 @@ const sidebarArea: EdgeArea = {
 };
 
 const EDGE_AREAS: Record<EdgeAreaId, EdgeArea> = { panel: panelArea, sidebar: sidebarArea };
+
+/**
+ * General customisation: an edge area can be disabled completely
+ * (general.secondaryPanelEnabled / general.secondarySidebarEnabled,
+ * default on; profiles may set them, e.g. macOS). Disabled areas never
+ * open — toggle, keybinding, palette, menus and open-in-area all land
+ * here — and an already-open area hides.
+ */
+export function isSecondaryAreaEnabled(areaId: EdgeAreaId): boolean {
+  const key =
+    areaId === 'panel' ? 'general.secondaryPanelEnabled' : 'general.secondarySidebarEnabled';
+  return loadLocalSettings().values[key] !== false;
+}
+
+/** Hide a disabled area if it is open (setting/profile just turned off). */
+export function applySecondaryEnabledSettings() {
+  if (!api) return;
+  for (const area of [panelArea, sidebarArea]) {
+    if (isSecondaryAreaEnabled(area.id)) continue;
+    area.wantedOpen = false;
+    const group = areaGroup(area);
+    const position = group ? groupPosition(group) : null;
+    if (group && position && api.isEdgeGroupVisible(position)) {
+      if (group.api.isMaximized()) group.api.exitMaximized();
+      api.setEdgeGroupVisible(position, false);
+    }
+  }
+  syncStore();
+  saveLayout();
+}
 const otherArea = (area: EdgeArea): EdgeArea => (area.id === 'panel' ? sidebarArea : panelArea);
 const oppositeSide = (side: 'left' | 'right'): 'left' | 'right' =>
   side === 'left' ? 'right' : 'left';
@@ -659,7 +689,7 @@ function areaState(area: EdgeArea): 'open' | 'collapsed' | 'hidden' {
 
 /** Show an edge area (visible + expanded) and record intent. */
 function revealArea(area: EdgeArea): DockGroup | undefined {
-  if (!api) return undefined;
+  if (!api || !isSecondaryAreaEnabled(area.id)) return undefined;
   const group = areaGroup(area);
   const position = group ? groupPosition(group) : null;
   if (!group || !position) return undefined;
@@ -1039,6 +1069,10 @@ function ensureAreaGroup(
 /** Toggle an edge area at its configured location. */
 function toggleArea(area: EdgeArea) {
   if (!api) return;
+  if (!isSecondaryAreaEnabled(area.id)) {
+    applySecondaryEnabledSettings();
+    return;
+  }
   const location = area.storeLocation();
   const group = ensureAreaGroup(area, location);
   if (!group) return;
@@ -1147,6 +1181,10 @@ export function setSecondarySidebarWidth(width: number) {
 /** Open (or move) a panel as a tab in an edge area, showing it. */
 function openPanelInArea(area: EdgeArea, id: PanelId) {
   if (!api) return;
+  if (!isSecondaryAreaEnabled(area.id)) {
+    openPanel(id);
+    return;
+  }
   const location = area.storeLocation();
   area.wantedOpen = true;
   const group = ensureAreaGroup(area, location);

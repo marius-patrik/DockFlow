@@ -562,6 +562,17 @@ medians (`scripts/latency-check.ts`, 4x regression gate).
 
 ## Maintenance log
 
+- 2026-12-27: macOS profile hides omnibar + status bar and disables
+  secondary panel/sidebar completely, via general customisation only:
+  shell-layout config `hiddenRegions` (parse/migrations/editor bar
+  toggles; TitleBar/AppFooter render nothing for a hidden region
+  outside edit mode), `general.omnibarLocation: hidden`, and new
+  boolean settings `general.secondaryPanelEnabled` /
+  `general.secondarySidebarEnabled` (default on, theme-managed;
+  toggle elements vanish, layout.ts gates toggle/reveal/open-in-area
+  and hides an open area when turned off). macOS layer sets all of
+  them and drops the omnibar/secondary-toggle elements.
+
 - 2026-12-27: VS Code profile exact-match rebuild (plan
   `docs/plans/vscode-profile.md`, parity `docs/parity/vscode.md`):
   Dark/Light Modern layers, 48px activity bar/300px sidebar/35px

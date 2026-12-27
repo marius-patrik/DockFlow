@@ -854,8 +854,10 @@ function EdgeAreaToggleElement({
 }
 
 function SecondaryPanelToggleElement({ region }: ShellElementProps) {
+  const enabled = useSetting<boolean>('general.secondaryPanelEnabled');
   const location = useAppStore((state) => state.secondaryLocation);
   const open = useAppStore((state) => state.secondaryOpen);
+  if (enabled === false) return null;
   return (
     <EdgeAreaToggleElement
       region={region}
@@ -869,8 +871,10 @@ function SecondaryPanelToggleElement({ region }: ShellElementProps) {
 }
 
 function SecondarySidebarToggleElement({ region }: ShellElementProps) {
+  const enabled = useSetting<boolean>('general.secondarySidebarEnabled');
   const side = useAppStore((state) => state.secondarySidebarSide);
   const open = useAppStore((state) => state.secondarySidebarOpen);
+  if (enabled === false) return null;
   return (
     <EdgeAreaToggleElement
       region={region}

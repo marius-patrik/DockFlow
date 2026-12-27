@@ -44,6 +44,18 @@ export interface ShellLayoutConfig {
   /** 6 = sync-status migration applied (see parseShellLayout). */
   version: 6;
   regions: Record<ShellRegionId, ShellElementInstance[]>;
+  /**
+   * Regions whose chrome bar is not rendered at all (elements stay
+   * placed and reappear when the region is unhidden). General
+   * customisation option for every profile/user — e.g. the macOS
+   * profile hides the status bar. Shell layout edit mode still shows
+   * hidden bars so they can be edited/unhidden.
+   */
+  hiddenRegions?: ShellRegionId[];
+}
+
+export function isShellRegionHidden(config: ShellLayoutConfig, region: ShellRegionId): boolean {
+  return config.hiddenRegions?.includes(region) ?? false;
 }
 
 export interface ShellElementDef {
@@ -422,10 +434,18 @@ export function parseShellLayout(raw: unknown): ShellLayoutConfig | null {
   // also lack the secondary-panel toggle (invisible button bug). If
   // neither is placed anywhere, append both to the status bar. Removing
   // just one later sticks; only removing both re-adds them.
+  const hiddenRegions = SHELL_REGIONS.map(({ id }) => id).filter(
+    (id) => Array.isArray(raw.hiddenRegions) && raw.hiddenRegions.includes(id),
+  );
+  const statusbarHidden = hiddenRegions.includes('statusbar');
   const placed = new Set(
     SHELL_REGIONS.flatMap(({ id }) => regions[id].map((instance) => instance.elementId)),
   );
-  if (!placed.has('clipboard-button') && !placed.has('secondary-panel-toggle')) {
+  if (
+    !statusbarHidden &&
+    !placed.has('clipboard-button') &&
+    !placed.has('secondary-panel-toggle')
+  ) {
     regions.statusbar.push(
       createShellInstance('clipboard-button', 'statusbar', {
         instanceId: 'clipboard-button@statusbar',
@@ -441,7 +461,12 @@ export function parseShellLayout(raw: unknown): ShellLayoutConfig | null {
   // existed lack its toggle (invisible button). Append it to the status
   // bar once; the version bump is persisted on the next shell-layout
   // save, so removing the button afterwards sticks.
-  if (raw.version !== 2 && raw.version !== 3 && !placed.has('secondary-sidebar-toggle')) {
+  if (
+    !statusbarHidden &&
+    raw.version !== 2 &&
+    raw.version !== 3 &&
+    !placed.has('secondary-sidebar-toggle')
+  ) {
     regions.statusbar.push(
       createShellInstance('secondary-sidebar-toggle', 'statusbar', {
         instanceId: 'secondary-sidebar-toggle@statusbar',
@@ -468,7 +493,13 @@ export function parseShellLayout(raw: unknown): ShellLayoutConfig | null {
   // bar by default. Layouts saved before it existed (incl. profile
   // layouts) get it prepended once; removing/moving it afterwards
   // sticks.
-  if (raw.version !== 4 && raw.version !== 5 && raw.version !== 6 && !placed.has('repo-selector')) {
+  if (
+    !statusbarHidden &&
+    raw.version !== 4 &&
+    raw.version !== 5 &&
+    raw.version !== 6 &&
+    !placed.has('repo-selector')
+  ) {
     regions.statusbar.unshift(
       createShellInstance('repo-selector', 'statusbar', {
         instanceId: 'repo-selector@statusbar',
@@ -479,6 +510,7 @@ export function parseShellLayout(raw: unknown): ShellLayoutConfig | null {
   // badge state in the status bar by default. Append each once when
   // the saved layout predates it; removing/moving afterwards sticks.
   const appendOnce = (elementId: string, sinceVersion: number) => {
+    if (statusbarHidden) return;
     if (typeof raw.version === 'number' && raw.version >= sinceVersion) return;
     if (placed.has(elementId)) return;
     regions.statusbar.push(
@@ -487,7 +519,7 @@ export function parseShellLayout(raw: unknown): ShellLayoutConfig | null {
   };
   appendOnce('setup-status', 5);
   appendOnce('sync-status', 6);
-  return { version: 6, regions };
+  return { version: 6, regions, ...(hiddenRegions.length ? { hiddenRegions } : {}) };
 }
 
 export function isShellElementPlaced(config: ShellLayoutConfig, elementId: string): boolean {

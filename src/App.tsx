@@ -89,6 +89,7 @@ import {
   PANEL_IDS,
   panelTitle,
   prefetchPanelsOnIdle,
+  applySecondaryEnabledSettings,
   setLayoutSyncHandler,
   setSecondaryPanelLocation,
   setSecondarySidebarSide,
@@ -405,6 +406,8 @@ function DockflowShell() {
   const secondarySidebarSide = useAppStore((state) => state.secondarySidebarSide);
   const secondarySidebarSideSetting = useSetting<string>('general.secondarySidebarSide');
   const secondarySidebarWidthSetting = useSetting<number>('general.secondarySidebarWidth');
+  const secondaryPanelEnabled = useSetting<boolean>('general.secondaryPanelEnabled');
+  const secondarySidebarEnabled = useSetting<boolean>('general.secondarySidebarEnabled');
   const pinnedPlacement = usePinnedPlacement();
   const pinnedActivityBarSideSetting = useSetting<string>('general.pinnedActivityBarSide');
   const pinnedDockPositionSetting = useSetting<string>('general.pinnedDockPosition');
@@ -477,6 +480,11 @@ function DockflowShell() {
       setSecondaryPanelLocation(secondaryLocationSetting);
     }
   }, [secondaryLocationSetting]);
+
+  // Secondary areas disabled (setting/profile) hide immediately.
+  useEffect(() => {
+    applySecondaryEnabledSettings();
+  }, [secondaryPanelEnabled, secondarySidebarEnabled]);
 
   // Secondary sidebar side setting applies live (moves its tabs;
   // independent of the main sidebar's side).
