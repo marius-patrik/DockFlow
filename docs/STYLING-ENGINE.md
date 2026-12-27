@@ -554,7 +554,8 @@ parameter values. Every row must be a Dockflow parameter:
 - [x] Tab min/max width vars (`--tab-min-width`/`--tab-max-width`)
 - [x] Tab close button visibility mode (`appearance.tabCloseVisibility`
   hover/always/never, theme-managed; VS Code profile = hover)
-- [ ] Preview-tab italic toggle (no preview/ephemeral tabs yet)
+- [x] Preview-tab label vars (`--tab-preview-font-style/-weight/
+  -foreground/-opacity`, stock italic; VS Code ships italic as data)
 - [x] Tab separator width/colour vars (`--tab-separator-*`, molded)
 - [x] Group header (split) styling vars (`--tab-group-header-*`
   background/foreground/border/width)

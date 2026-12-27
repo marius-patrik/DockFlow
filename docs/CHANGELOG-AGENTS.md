@@ -3026,3 +3026,11 @@ Older entries: `docs/maintenance-log-archive.md`.
   `drawingSnap`, `pencilPath` pressures — auto-MCP. Unit tests
   12/12 new (`illustrator-drawing-finish`), illustrator-smoke
   slice-16 checks.
+- 2026-12-27 styling §O preview-tab label vars: hard-coded italic
+  class in DockviewTab replaced by `--tab-preview-font-style/-weight/
+  -foreground/-opacity` (Tabs group, stock italic/inherit/inherit/1,
+  index.css defaults + `[data-preview-tab] .dockflow-tab-label`
+  consumption); VS Code profile ships italic in both modes as data.
+  Contract `docs/plans/styling-preview-tab.md`; unit tests 3/3 new
+  (`preview-tab-style`). STYLING-ENGINE 182\u2192183 done / 53 open.
+  Also split a mangled numeric/vector what's-new entry pair.
