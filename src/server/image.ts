@@ -2,7 +2,6 @@ import { mkdir, readdir, readFile, rm, writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import { TRPCError } from '@trpc/server';
 import { z } from 'zod';
-import { omitUndefined } from '../lib/omit-undefined';
 import {
   clipboardPlan,
   contrastGrade,
@@ -89,12 +88,12 @@ import {
   blendModeForLetter,
   cycleBlendMode,
   cycleTool,
+  shortcutConflicts as engineShortcutConflicts,
   menuSummary,
   numberKeyPercent,
   SHORTCUT_CATALOGUE,
   searchMenus,
   searchShortcuts,
-  shortcutConflicts as engineShortcutConflicts,
   shortcutForPlatform,
   TOOL_GROUPS,
   validateShortcutSet,
@@ -137,12 +136,6 @@ import {
   TUTORIALS,
 } from '../lib/image-presets';
 import {
-  searchTools,
-  toolInventorySummary,
-  verifyTool,
-  verifyToolInventory,
-} from '../lib/image-tools';
-import {
   adjacentKeyframeTime,
   cinemagraphPlan,
   clampTimeline,
@@ -159,6 +152,12 @@ import {
   tweenFrames,
   validateDataSets,
 } from '../lib/image-timeline';
+import {
+  searchTools,
+  toolInventorySummary,
+  verifyTool,
+  verifyToolInventory,
+} from '../lib/image-tools';
 import {
   activeWorkspace,
   allWorkspaces,
@@ -182,6 +181,7 @@ import {
   simulateColourVision,
   toggleWorkspacePanel,
 } from '../lib/image-workspace';
+import { omitUndefined } from '../lib/omit-undefined';
 import {
   AI_MODELS,
   aiGenerativeExpand,
@@ -341,6 +341,7 @@ import {
   renderTextLayer,
   selectionToPath,
 } from './image-type-shape';
+import { verificationCatalogue, verifyMatrices } from './image-verification';
 import { loadWorkspaceState, performanceReadout, saveWorkspaceState } from './image-workspace';
 import { protectedProcedure, t } from './procedure';
 
@@ -1338,6 +1339,15 @@ export const imageRouter = t.router({
           'posterize',
           'threshold',
           'gradient-map',
+          'color-lookup',
+          'selective-color',
+          'shadows-highlights',
+          'hdr-toning',
+          'desaturate',
+          'match-color',
+          'replace-color',
+          'equalize',
+          'variations',
         ]),
         params: z.record(z.string(), z.unknown()).default({}),
         clipped: z.boolean().optional(),
@@ -5800,15 +5810,24 @@ export const imageRouter = t.router({
       tools: searchTools(input?.query ?? ''),
     })),
   verifyTools: protectedProcedure.query(() => verifyToolInventory()),
-  toolProbe: protectedProcedure
-    .input(z.object({ id: z.string().max(100) }))
-    .query(({ input }) => {
-      try {
-        return verifyTool(input.id);
-      } catch (e) {
-        throw new TRPCError({ code: 'NOT_FOUND', message: (e as Error).message });
-      }
-    }),
+  toolProbe: protectedProcedure.input(z.object({ id: z.string().max(100) })).query(({ input }) => {
+    try {
+      return verifyTool(input.id);
+    } catch (e) {
+      throw new TRPCError({ code: 'NOT_FOUND', message: (e as Error).message });
+    }
+  }),
+  // --- Slice 19: verification matrices (§34) ---
+  verificationCatalogue: protectedProcedure.query(() => verificationCatalogue()),
+  verifyMatrices: protectedProcedure
+    .input(
+      z
+        .object({
+          section: z.enum(['blend', 'adjustments', 'export', 'panels', 'sizes']).optional(),
+        })
+        .optional(),
+    )
+    .query(({ input }) => verifyMatrices(input?.section)),
   openSample: protectedProcedure
     .input(z.object({ sampleId: z.string().max(100) }))
     .mutation(async ({ ctx, input }) => {

@@ -29,10 +29,11 @@ import { CollaborationSection } from '@/components/image/CollaborationSection';
 import { EngineSection } from '@/components/image/EngineSection';
 import { OptionsSection } from '@/components/image/OptionsSection';
 import { PresetsSection } from '@/components/image/PresetsSection';
-import { ToolInventorySection } from '@/components/image/ToolInventorySection';
 import { RawSection } from '@/components/image/RawSection';
 import { TimelineSection } from '@/components/image/TimelineSection';
+import { ToolInventorySection } from '@/components/image/ToolInventorySection';
 import { TypeShapeSection } from '@/components/image/TypeShapeSection';
+import { VerificationSection } from '@/components/image/VerificationSection';
 import { WorkspaceSection } from '@/components/image/WorkspaceSection';
 import { PanelEmpty, PanelLoading, SignInRequired } from '@/components/PanelStates';
 import { Button } from '@/components/ui/button';
@@ -1788,6 +1789,7 @@ export function ImagePanel() {
             <OptionsSection doc={doc} />
             <PresetsSection doc={doc} onDone={invalidate} />
             <ToolInventorySection doc={doc} />
+            <VerificationSection doc={doc} />
           </>
         )}
         {doc && (
@@ -1818,6 +1820,22 @@ export function ImagePanel() {
                       'gradient-map',
                       { colorA: { r: 0, g: 0, b: 0 }, colorB: { r: 255, g: 255, b: 255 } },
                     ],
+                    ['color-lookup', { lutGrade: 'warm' }],
+                    ['selective-color', { selectiveRange: 'reds', selectiveCmyk: [0.2, 0, 0, 0] }],
+                    ['shadows-highlights', { shadowAmount: 0.35, highlightAmount: 0.35 }],
+                    ['hdr-toning', { density: 0.5 }],
+                    ['desaturate', {}],
+                    ['match-color', { matchMean: [140, 130, 120] }],
+                    [
+                      'replace-color',
+                      {
+                        replaceFrom: { r: 255, g: 0, b: 0 },
+                        replaceTo: { r: 0, g: 0, b: 255 },
+                        fuzziness: 40,
+                      },
+                    ],
+                    ['equalize', { equalizeCdf: [0, 0.25, 0.5, 0.75, 1] }],
+                    ['variations', { variation: 'lighter', density: 0.25 }],
                   ] as const
                 ).map(([type, params]) => (
                   <Button
