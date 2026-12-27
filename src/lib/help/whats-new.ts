@@ -8,6 +8,11 @@ export interface WhatsNewEntry {
 export const WHATS_NEW: WhatsNewEntry[] = [
   {
     date: '2026-12-27',
+    title: 'Czech and Slovak are complete again — every string checked in all three languages',
+    surface: 'Language',
+  },
+  {
+    date: '2026-12-27',
     title: 'Empty workspace is a launchpad: recent files, conversations and pinned apps',
     surface: 'Empty workspace',
   },

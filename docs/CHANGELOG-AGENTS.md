@@ -1581,3 +1581,11 @@ Older entries: `docs/maintenance-log-archive.md`.
   auto-MCP (128 kicad tools), Symbol sub-editor tab with SVG preview.
   17 parity boxes flipped (91 checked / 440 open); verified unit tests
   7/7 + `scripts/kicad-smoke.ts` all ok.
+- 2026-12-27: UX phase 13 i18n parity (`docs/plans/ux-phase13.md`):
+  EN/CS/SK key parity enforced in verify
+  (`tests/unit/i18n-parity.test.ts` + pure `src/lib/i18n-parity/`,
+  missing/empty/placeholder-mismatch over shipped resources,
+  `resources` exported, html-lang sync DOM-guarded); restored 34
+  missing Slovak `music.*` statistics/history keys (orphaned Slovak
+  duplicate block removed from `cs`), translated slide/sheet
+  English leakage in CS/SK; 818 keys per locale, unit tests 3/3.

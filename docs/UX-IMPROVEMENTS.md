@@ -479,7 +479,13 @@ UX-fix screenshot sets (`profile-*.png`, `ux-*.png`, `toolbar-*.png`,
 
 - [ ] **P0** EN/CS/SK complete: no missing keys, no English leakage,
   pluralisation + gender rules correct — accept: key-parity check in
-  verify + screenshot pass per locale.
+  verify + screenshot pass per locale. (Phase 13,
+  docs/plans/ux-phase13.md: key-parity enforced in verify via
+  `tests/unit/i18n-parity.test.ts` over the shipped resources —
+  missing/empty/placeholder mismatch; 818 keys per locale after
+  restoring 34 missing Slovak music keys and translating
+  slide/sheet leakage. Remaining: pluralisation/gender audit +
+  screenshot pass per locale.)
 - [ ] **P0** Layout survives long translations (German-length test):
   buttons/menus/tabs wrap or truncate gracefully.
 - [ ] **P0** Dates/times/numbers/currency/file sizes localised; relative
