@@ -5229,3 +5229,10 @@ Older entries: `docs/maintenance-log-archive.md`.
   Console, red close + blue caption buttons, taskbar labels always,
   omnibar hidden, sound cues on at 35% (`general.soundEnabled/Volume`
   now theme-managed). No profile special-case components.
+
+- 2026-12-27: console fixes — `animateOnHover` is an AnimatedIcon
+  wrapper prop; PanelIcon must not spread it into the static
+  lucide-react pack (unknown DOM prop warning). Layout save 409
+  (stale `baseUpdatedAt`) recovers silently via
+  `saveWithConflictRetry` (re-read base, bounded retry) instead of
+  surfacing a sync conflict.
