@@ -12,7 +12,6 @@ import {
 } from 'lucide-react';
 import { motion } from 'motion/react';
 import { useTranslation } from 'react-i18next';
-import { AuthControls } from '@/components/AuthControls';
 import {
   Breadcrumb,
   BreadcrumbItem,
@@ -191,7 +190,6 @@ export function AppHeader({ onOpenPalette }: { onOpenPalette: () => void }) {
           </Button>
         ))}
       </div>
-      <AuthControls />
     </motion.header>
   );
 }

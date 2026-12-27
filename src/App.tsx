@@ -5,6 +5,7 @@ import { useEffect, useRef, useState } from 'react';
 import { AppFooter } from '@/components/AppFooter';
 import { AppHeader } from '@/components/AppHeader';
 import { AppSidebar } from '@/components/AppSidebar';
+import { AuthDialog } from '@/components/AuthControls';
 import { CommandPalette } from '@/components/CommandPalette';
 import { SidebarInset, SidebarProvider } from '@/components/ui/sidebar';
 import { Toaster } from '@/components/ui/toast';
@@ -110,6 +111,7 @@ function DockflowShell() {
         </SidebarInset>
       </SidebarProvider>
       <CommandPalette open={paletteOpen} onOpenChange={setPaletteOpen} />
+      <AuthDialog />
       <Toaster />
     </div>
   );

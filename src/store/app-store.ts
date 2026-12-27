@@ -20,6 +20,8 @@ interface AppState {
   layoutBlob: LayoutBlob | null;
   /** ISO timestamp of the last layout save (local or server). */
   layoutUpdatedAt: string | null;
+  /** Whether the global sign-in dialog is open. */
+  authDialogOpen: boolean;
   increment: () => void;
   reset: () => void;
   selectNode: (id: string | null) => void;
@@ -29,6 +31,7 @@ interface AppState {
   /** Select a file and open/focus the editor panel. */
   openFile: (path: string) => void;
   setLayoutBlob: (blob: LayoutBlob | null, updatedAt?: string | null) => void;
+  setAuthDialogOpen: (open: boolean) => void;
 }
 
 /**
@@ -51,6 +54,7 @@ export const useAppStore = create<AppState>()(
       selectedFile: null,
       layoutBlob: null,
       layoutUpdatedAt: null,
+      authDialogOpen: false,
       increment: () => set((state) => ({ counter: state.counter + 1 })),
       reset: () => set({ counter: 0 }),
       selectNode: (id) => set({ selectedNode: id }),
@@ -66,6 +70,7 @@ export const useAppStore = create<AppState>()(
           layoutBlob: blob,
           layoutUpdatedAt: updatedAt === undefined ? new Date().toISOString() : updatedAt,
         }),
+      setAuthDialogOpen: (open) => set({ authDialogOpen: open }),
     }),
     {
       name: 'dockflow-store',

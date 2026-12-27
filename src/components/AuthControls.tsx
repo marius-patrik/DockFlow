@@ -1,4 +1,5 @@
 import { useQuery, useQueryClient } from '@tanstack/react-query';
+import { ChevronsUpDown, LogIn, LogOut } from 'lucide-react';
 import { useState } from 'react';
 import { siApple, siGithub, siGoogle } from 'simple-icons';
 import { Avatar, AvatarFallback } from '@/components/ui/avatar';
@@ -10,7 +11,6 @@ import {
   DialogFooter,
   DialogHeader,
   DialogTitle,
-  DialogTrigger,
 } from '@/components/ui/dialog';
 import {
   DropdownMenu,
@@ -23,8 +23,15 @@ import {
 } from '@/components/ui/dropdown-menu';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
+import {
+  SidebarMenu,
+  SidebarMenuButton,
+  SidebarMenuItem,
+  useSidebar,
+} from '@/components/ui/sidebar';
 import { linkSocial, signIn, signOut, signUp, useSession } from '@/lib/auth-client';
 import { useTRPC } from '@/lib/trpc';
+import { useAppStore } from '@/store/app-store';
 
 const providers = [
   { id: 'github', label: 'GitHub', icon: siGithub },
@@ -40,70 +47,131 @@ function ProviderIcon({ path }: { path: string }) {
   );
 }
 
-export function AuthControls() {
-  const { data: session, isPending } = useSession();
+function useAvailableProviders() {
   const trpc = useTRPC();
   const { data: configured } = useQuery(trpc.authProviders.queryOptions());
-  const availableProviders = providers.filter((provider) => configured?.[provider.id]);
+  return providers.filter((provider) => configured?.[provider.id]);
+}
+
+/**
+ * The one and only account control, in the sidebar footer.
+ * Signed out: a Sign in button. Signed in: avatar/name/email menu with
+ * provider linking and sign out.
+ */
+export function AccountMenu() {
+  const { data: session, isPending } = useSession();
+  const availableProviders = useAvailableProviders();
   const queryClient = useQueryClient();
-  const [open, setOpen] = useState(false);
+  const { isMobile } = useSidebar();
+  const setAuthDialogOpen = useAppStore((state) => state.setAuthDialogOpen);
+
+  if (isPending) {
+    return (
+      <SidebarMenu>
+        <SidebarMenuItem>
+          <SidebarMenuButton disabled>
+            <span className="text-xs text-muted-foreground">…</span>
+          </SidebarMenuButton>
+        </SidebarMenuItem>
+      </SidebarMenu>
+    );
+  }
+
+  if (!session) {
+    return (
+      <SidebarMenu>
+        <SidebarMenuItem>
+          <SidebarMenuButton tooltip="Sign in" onClick={() => setAuthDialogOpen(true)}>
+            <LogIn />
+            <span>Sign in</span>
+          </SidebarMenuButton>
+        </SidebarMenuItem>
+      </SidebarMenu>
+    );
+  }
+
+  const initials = session.user.name
+    .split(' ')
+    .map((part) => part[0])
+    .join('')
+    .slice(0, 2)
+    .toUpperCase();
+
+  return (
+    <SidebarMenu>
+      <SidebarMenuItem>
+        <DropdownMenu>
+          <DropdownMenuTrigger
+            render={
+              <SidebarMenuButton
+                size="lg"
+                tooltip={session.user.email}
+                className="data-popup-open:bg-sidebar-accent data-popup-open:text-sidebar-accent-foreground"
+              />
+            }
+          >
+            <Avatar className="size-8 rounded-lg">
+              <AvatarFallback className="rounded-lg text-xs">{initials}</AvatarFallback>
+            </Avatar>
+            <span className="grid flex-1 text-left text-sm leading-tight">
+              <span className="truncate font-medium">{session.user.name}</span>
+              <span className="truncate text-xs text-muted-foreground">{session.user.email}</span>
+            </span>
+            <ChevronsUpDown className="ml-auto size-4" />
+          </DropdownMenuTrigger>
+          <DropdownMenuContent
+            side={isMobile ? 'bottom' : 'right'}
+            align="end"
+            sideOffset={4}
+            className="w-60"
+          >
+            <DropdownMenuGroup>
+              <DropdownMenuLabel className="font-normal">
+                <span className="grid text-sm leading-tight">
+                  <span className="font-medium">{session.user.name}</span>
+                  <span className="text-xs text-muted-foreground">{session.user.email}</span>
+                </span>
+              </DropdownMenuLabel>
+            </DropdownMenuGroup>
+            {availableProviders.length > 0 ? <DropdownMenuSeparator /> : null}
+            {availableProviders.map((provider) => (
+              <DropdownMenuItem
+                key={provider.id}
+                onClick={() => void linkSocial({ provider: provider.id, callbackURL: '/' })}
+              >
+                <ProviderIcon path={provider.icon.path} />
+                Link {provider.label}
+              </DropdownMenuItem>
+            ))}
+            <DropdownMenuSeparator />
+            <DropdownMenuItem
+              onClick={async () => {
+                await signOut();
+                await queryClient.invalidateQueries();
+              }}
+            >
+              <LogOut />
+              Sign out
+            </DropdownMenuItem>
+          </DropdownMenuContent>
+        </DropdownMenu>
+      </SidebarMenuItem>
+    </SidebarMenu>
+  );
+}
+
+/** Global sign-in dialog, mounted once in App and opened via the store. */
+export function AuthDialog() {
+  const open = useAppStore((state) => state.authDialogOpen);
+  const setOpen = useAppStore((state) => state.setAuthDialogOpen);
+  const availableProviders = useAvailableProviders();
+  const queryClient = useQueryClient();
   const [mode, setMode] = useState<'sign-in' | 'sign-up'>('sign-in');
   const [name, setName] = useState('');
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [error, setError] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
-
-  if (isPending) {
-    return <span className="text-xs text-muted-foreground">…</span>;
-  }
-
-  if (session) {
-    const initials = session.user.name
-      .split(' ')
-      .map((part) => part[0])
-      .join('')
-      .slice(0, 2)
-      .toUpperCase();
-    return (
-      <DropdownMenu>
-        <DropdownMenuTrigger
-          render={
-            <Button variant="ghost" size="sm" className="gap-2">
-              <Avatar className="size-6">
-                <AvatarFallback className="text-[10px]">{initials}</AvatarFallback>
-              </Avatar>
-              {session.user.name}
-            </Button>
-          }
-        />
-        <DropdownMenuContent align="end">
-          <DropdownMenuGroup>
-            <DropdownMenuLabel>{session.user.email}</DropdownMenuLabel>
-          </DropdownMenuGroup>
-          {availableProviders.length > 0 ? <DropdownMenuSeparator /> : null}
-          {availableProviders.map((provider) => (
-            <DropdownMenuItem
-              key={provider.id}
-              onClick={() => void linkSocial({ provider: provider.id, callbackURL: '/' })}
-            >
-              <ProviderIcon path={provider.icon.path} />
-              Link {provider.label}
-            </DropdownMenuItem>
-          ))}
-          <DropdownMenuSeparator />
-          <DropdownMenuItem
-            onClick={async () => {
-              await signOut();
-              await queryClient.invalidateQueries();
-            }}
-          >
-            Sign out
-          </DropdownMenuItem>
-        </DropdownMenuContent>
-      </DropdownMenu>
-    );
-  }
 
   const submit = async () => {
     setBusy(true);
@@ -124,7 +192,6 @@ export function AuthControls() {
 
   return (
     <Dialog open={open} onOpenChange={setOpen}>
-      <DialogTrigger render={<Button size="sm" />}>Sign in</DialogTrigger>
       <DialogContent>
         <DialogHeader>
           <DialogTitle>{mode === 'sign-up' ? 'Create account' : 'Welcome back'}</DialogTitle>
@@ -153,7 +220,13 @@ export function AuthControls() {
             </div>
           </div>
         ) : null}
-        <div className="grid gap-3">
+        <form
+          className="grid gap-3"
+          onSubmit={(event) => {
+            event.preventDefault();
+            void submit();
+          }}
+        >
           {mode === 'sign-up' ? (
             <div className="grid gap-1.5">
               <Label htmlFor="auth-name">Name</Label>
@@ -183,27 +256,25 @@ export function AuthControls() {
               value={password}
               onChange={(event) => setPassword(event.target.value)}
               autoComplete={mode === 'sign-up' ? 'new-password' : 'current-password'}
-              onKeyDown={(event) => {
-                if (event.key === 'Enter') void submit();
-              }}
             />
           </div>
           {error ? <p className="text-sm text-destructive">{error}</p> : null}
-        </div>
-        <DialogFooter className="flex-col gap-2 sm:flex-col">
-          <Button onClick={() => void submit()} disabled={busy || !email || !password}>
-            {busy ? 'Working…' : mode === 'sign-up' ? 'Create account' : 'Sign in'}
-          </Button>
-          <Button
-            variant="ghost"
-            onClick={() => {
-              setMode(mode === 'sign-up' ? 'sign-in' : 'sign-up');
-              setError(null);
-            }}
-          >
-            {mode === 'sign-up' ? 'Already have an account? Sign in' : 'New here? Create account'}
-          </Button>
-        </DialogFooter>
+          <DialogFooter className="flex-col gap-2 sm:flex-col">
+            <Button type="submit" disabled={busy || !email || !password}>
+              {busy ? 'Working…' : mode === 'sign-up' ? 'Create account' : 'Sign in'}
+            </Button>
+            <Button
+              type="button"
+              variant="ghost"
+              onClick={() => {
+                setMode(mode === 'sign-up' ? 'sign-in' : 'sign-up');
+                setError(null);
+              }}
+            >
+              {mode === 'sign-up' ? 'Already have an account? Sign in' : 'New here? Create account'}
+            </Button>
+          </DialogFooter>
+        </form>
       </DialogContent>
     </Dialog>
   );

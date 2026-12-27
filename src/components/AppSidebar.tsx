@@ -2,9 +2,8 @@ import { useQuery } from '@tanstack/react-query';
 import { GitBranch } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import { siApple, siGithub, siGoogle } from 'simple-icons';
-import { AuthControls } from '@/components/AuthControls';
+import { AccountMenu } from '@/components/AuthControls';
 import { PANEL_ICONS } from '@/components/panel-icons';
-import { Avatar, AvatarFallback } from '@/components/ui/avatar';
 import {
   Sidebar,
   SidebarContent,
@@ -165,29 +164,7 @@ export function AppSidebar() {
       </SidebarContent>
 
       <SidebarFooter>
-        {session ? (
-          <div className="flex items-center gap-2 px-2 py-1 group-data-[collapsible=icon]:justify-center group-data-[collapsible=icon]:px-0">
-            <Avatar className="size-7 shrink-0">
-              <AvatarFallback className="text-[10px]">
-                {session.user.name
-                  .split(' ')
-                  .map((part) => part[0])
-                  .join('')
-                  .slice(0, 2)
-                  .toUpperCase()}
-              </AvatarFallback>
-            </Avatar>
-            <span className="min-w-0 flex-1 leading-tight group-data-[collapsible=icon]:hidden">
-              <span className="block truncate text-sm font-medium">{session.user.name}</span>
-              <span className="block truncate text-xs text-muted-foreground">
-                {session.user.email}
-              </span>
-            </span>
-          </div>
-        ) : null}
-        <div className="px-2 group-data-[collapsible=icon]:hidden">
-          <AuthControls />
-        </div>
+        <AccountMenu />
       </SidebarFooter>
       <SidebarRail />
     </Sidebar>

@@ -1,14 +1,17 @@
-import { CircleAlert, Lock } from 'lucide-react';
+import { CircleAlert, Lock, LogIn } from 'lucide-react';
 import type { ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert';
+import { Button } from '@/components/ui/button';
 import {
   Empty,
+  EmptyContent,
   EmptyDescription,
   EmptyHeader,
   EmptyMedia,
   EmptyTitle,
 } from '@/components/ui/empty';
+import { useAppStore } from '@/store/app-store';
 
 /** True when a tRPC error is an auth failure (signed out / session expired). */
 export function isUnauthorized(error: unknown): boolean {
@@ -22,6 +25,7 @@ export function isUnauthorized(error: unknown): boolean {
 
 export function SignInRequired({ description }: { description?: string }) {
   const { t } = useTranslation();
+  const setAuthDialogOpen = useAppStore((state) => state.setAuthDialogOpen);
   return (
     <Empty className="h-full">
       <EmptyHeader>
@@ -29,10 +33,14 @@ export function SignInRequired({ description }: { description?: string }) {
           <Lock />
         </EmptyMedia>
         <EmptyTitle>{t('signInRequired')}</EmptyTitle>
-        <EmptyDescription>
-          {description ?? 'Use the Sign in button in the header, then this panel will load.'}
-        </EmptyDescription>
+        <EmptyDescription>{description ?? 'Sign in and this panel will load.'}</EmptyDescription>
       </EmptyHeader>
+      <EmptyContent>
+        <Button onClick={() => setAuthDialogOpen(true)}>
+          <LogIn />
+          Sign in
+        </Button>
+      </EmptyContent>
     </Empty>
   );
 }
