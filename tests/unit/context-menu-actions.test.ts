@@ -1,0 +1,138 @@
+import { describe, expect, mock, test } from 'bun:test';
+
+// The builders import layout/store modules that touch window at load;
+// stub them so the pure action-list logic can be unit-tested.
+mock.module('@/lib/layout', () => ({
+  PANEL_IDS: ['files', 'settings'],
+  panelTitle: (id: string) => id,
+  openPanel: () => {},
+  openFileInEditor: () => {},
+  closePanelById: () => {},
+  floatPanelById: () => {},
+  maximizePanelById: () => {},
+  activatePanelById: () => {},
+  closeOtherPanels: () => {},
+  closePanelsToRight: () => {},
+  keepEditorTabOpen: () => {},
+  reopenClosedEditor: () => {},
+  togglePinPanelById: () => {},
+  resetLayout: () => {},
+  saveLayout: () => {},
+  toggleSecondaryPanel: () => {},
+  toggleSecondarySidebar: () => {},
+}));
+mock.module('@/store/app-store', () => ({
+  useAppStore: Object.assign(() => null, {
+    getState: () => ({
+      previewFile: null,
+      pinnedPanelIds: [],
+      closedFiles: [],
+      readonlyFiles: [],
+      activePanelId: null,
+      shellLayout: { regions: { statusbar: [] } },
+      setSelectedShellInstance: () => {},
+      toggleReadonlyFile: () => 'ok',
+    }),
+  }),
+}));
+mock.module('@/components/ShellLayout', () => ({ removeShellElementInstance: () => {} }));
+mock.module('@/lib/settings', () => ({
+  defaultValues: () => ({}),
+  mergeWithDefaults: (values: unknown) => values,
+  loadLocalSettings: () => ({}),
+  saveLocalSettings: () => {},
+  getSettingsValues: () => ({}),
+  subscribeSettings: () => () => {},
+  useSetting: () => undefined,
+  applySettings: () => {},
+  updateSettingsValues: () => {},
+  confirmDestructiveEnabled: () => false,
+}));
+mock.module('@/components/ui/toast', () => ({ toast: { add: () => {} } }));
+
+const { buildClipboardActions } = await import('@/components/context-menu/clipboard-actions');
+const { buildCustomActions } = await import('@/components/context-menu/custom-actions');
+const { buildAppActions, buildFindInFilesActions, buildLayoutActions, buildViewActions } =
+  await import('@/components/context-menu/scoped-action-lists');
+const { buildShellElementActions } = await import(
+  '@/components/context-menu/shell-element-actions'
+);
+const { buildWindowActions } = await import('@/components/context-menu/window-actions');
+const { EMPTY_CONTEXT_MENU_CONFIG } = await import('@/lib/context-menu-config');
+
+import type { ContextTarget } from '@/lib/context-target';
+
+describe('context-menu action builders', () => {
+  test('window actions split via the injected splitter', () => {
+    const splits: string[] = [];
+    const actions = buildWindowActions('files', (direction) => splits.push(direction));
+    expect(actions.map((action) => action.id)).toEqual([
+      'window.split-right',
+      'window.split-below',
+      'window.float',
+      'window.maximize',
+      'window.close',
+    ]);
+    actions[0]?.onSelect?.();
+    actions[1]?.onSelect?.();
+    expect(splits).toEqual(['right', 'below']);
+  });
+
+  test('clipboard actions carry enablement and dispatch', () => {
+    const ran: string[] = [];
+    const actions = buildClipboardActions(
+      { canCut: false, canCopy: true, canPaste: false, canSelectAll: true },
+      (action) => ran.push(action),
+    );
+    expect(actions.map((action) => [action.id, action.disabled ?? false])).toEqual([
+      ['clipboard.cut', true],
+      ['clipboard.copy', false],
+      ['clipboard.paste', true],
+      ['clipboard.select-all', false],
+      ['clipboard.history', false],
+    ]);
+    actions[1]?.onSelect?.();
+    expect(ran).toEqual(['copy']);
+  });
+
+  test('scoped lists keep their ids', () => {
+    const editLayout = { id: 'layout.edit-shell', label: 'Edit shell layout' };
+    expect(buildLayoutActions(editLayout).map((action) => action.id)).toEqual([
+      'layout.save',
+      'layout.reset',
+      'layout.edit-shell',
+    ]);
+    expect(buildViewActions(() => {}).map((action) => action.id)).toContain('view.panels');
+    expect(buildAppActions(() => {}).map((action) => action.id)).toEqual([
+      'app.palette',
+      'app.settings',
+    ]);
+    expect(buildFindInFilesActions(() => {})[0]?.id).toBe('app.find-in-files');
+  });
+
+  test('custom actions filter by target type; shell actions need a shell element', () => {
+    const target: ContextTarget = { type: 'file', payload: {}, element: null };
+    const config = {
+      ...EMPTY_CONTEXT_MENU_CONFIG,
+      customActions: [
+        { id: 'a', label: 'A', kind: 'command' as const, value: 'x', targets: ['file'] },
+        { id: 'b', label: 'B', kind: 'command' as const, value: 'y', targets: ['tab'] },
+        { id: 'c', label: 'C', kind: 'command' as const, value: 'z' },
+      ],
+    };
+    expect(buildCustomActions(target, config).map((action) => action.id)).toEqual([
+      'custom:a',
+      'custom:c',
+    ]);
+    expect(buildCustomActions(undefined, config)).toEqual([]);
+    expect(buildShellElementActions(target, [], () => {})).toEqual([]);
+    const shellTarget: ContextTarget = {
+      ...target,
+      shellElement: { elementId: 'omnibar', region: 'titlebar' },
+    };
+    expect(buildShellElementActions(shellTarget, [], () => {}).map((a) => a.id)).toEqual([
+      'shell.configure-element',
+      'shell.remove-element',
+    ]);
+  });
+});
