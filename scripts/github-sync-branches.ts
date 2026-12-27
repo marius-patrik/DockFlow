@@ -153,15 +153,27 @@ const [local, remote] = await Promise.all([localRefs(), remoteRefs()]);
 console.log(`sync: local ${local.size}, remote ${remote.size}${dryRun ? ' (dry-run)' : ''}`);
 
 const push: string[] = [];
-const diverged: string[] = []; // filled from final report
-for (const [branch, sha] of local) {
-  if (PROTECTED.has(branch) || isExternal(branch)) continue;
-  const remoteSha = remote.get(branch);
-  if (remoteSha === sha) continue;
-  // No per-branch ancestor check (too slow under parallel load):
-  // git itself rejects non-fast-forwards, final report names them.
-  push.push(branch);
-}
+const pullLocal: string[] = [];
+const diverged: string[] = [];
+const checked = await checkedOut();
+// Classify differing branches in parallel: local-ahead pushes,
+// remote-ahead (e.g. Annie's VM) fast-forwards the local copy when
+// it is not checked out, diverged is reported and left alone.
+await Promise.all(
+  [...local].map(async ([branch, sha]) => {
+    if (PROTECTED.has(branch) || isExternal(branch)) return;
+    const remoteSha = remote.get(branch);
+    if (remoteSha === sha) return;
+    if (!remoteSha) return void push.push(branch);
+    // Remote objects may not be local yet; fetch tip first.
+    await run(['git', 'fetch', '-q', 'origin', remoteSha], { capture: true });
+    if (await isAncestor(remoteSha, sha)) push.push(branch);
+    else if (await isAncestor(sha, remoteSha)) {
+      if (checked.has(branch)) diverged.push(`${branch} (remote-ahead, checked out)`);
+      else pullLocal.push(branch);
+    } else diverged.push(branch);
+  }),
+);
 
 const deleteRemote: string[] = [];
 const fetchLocal: string[] = [];
@@ -176,7 +188,7 @@ for (const [branch, sha] of remote) {
 let pruneLocal: string[] = [];
 if (pruneMerged) {
   const merged = await mergedIntoDev();
-  const out = await checkedOut();
+  const out = checked;
   pruneLocal = [...merged].filter(
     (b) => !PROTECTED.has(b) && !isExternal(b) && !out.has(b) && local.has(b),
   );
@@ -191,12 +203,12 @@ if (pruneMerged) {
 
 console.log(
   `sync: push ${push.length}, delete-remote ${deleteRemote.length}, ` +
-    `fetch-local ${fetchLocal.length}, prune-local ${pruneLocal.length}, diverged ${diverged.length}`,
+    `fetch-local ${fetchLocal.length + pullLocal.length}, prune-local ${pruneLocal.length}, diverged ${diverged.length}`,
 );
 for (const b of diverged) console.log(`sync: DIVERGED (left alone) ${b}`);
 
 if (!dryRun) {
-  for (const b of fetchLocal) {
+  for (const b of [...fetchLocal, ...pullLocal]) {
     assertSafe([b]);
     const fetched = await run(['git', 'fetch', 'origin', `refs/heads/${b}:refs/heads/${b}`]);
     if (fetched.code !== 0) console.error(`sync: fetch failed for ${b}`);
