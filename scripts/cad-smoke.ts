@@ -7,6 +7,7 @@
 
 import { evaluateAssembly } from '../src/lib/cad/assembly';
 import { evaluateCadExpression } from '../src/lib/cad/evaluate-cad-expression';
+import { outcomeToFeatures, solveGenerative } from '../src/lib/cad/generative';
 import {
   applyCadHistory,
   configurationsFromCsv,
@@ -1193,6 +1194,65 @@ check(
     Math.abs((simThermal.maxTemperatureC ?? 0) - 80) < 1e-4,
 );
 
+// Generative design (§12): outcomes per material × method on the
+// recomputed body, preserve solid, outcome converts to box features.
+const genOutcomes = solveGenerative({
+  mesh: result.mesh,
+  design: materialDesign,
+  study: {
+    id: 'smoke-gen',
+    name: 'smoke generative',
+    divisions: 8,
+    iterations: 4,
+    objective: 'minimise-mass',
+    safetyFactorTarget: 2,
+    massTargetFraction: 0.5,
+    preserveSelectors: [{ kind: 'face', axis: 0, side: 'min' }],
+    obstacleSelectors: [{ kind: 'sphere', centre: [0, 0, 5], radius: 6 }],
+    loadCases: [
+      {
+        id: 'lc',
+        name: 'tip',
+        constraints: [{ id: 'c', kind: 'fixed', selector: { kind: 'face', axis: 0, side: 'min' } }],
+        loads: [
+          {
+            id: 'l',
+            kind: 'force',
+            selector: { kind: 'face', axis: 0, side: 'max' },
+            vector: [0, 0, -50],
+          },
+        ],
+      },
+    ],
+    manufacturing: [
+      { id: 'add', method: 'additive', direction: [0, 0, 1], overhangAngleDeg: 45 },
+      { id: 'cast', method: 'casting', direction: [0, 0, 1] },
+    ],
+    materialCandidates: [
+      { materialId: 'aluminium-6061', costPerKg: 12 },
+      { materialId: 'steel-mild', costPerKg: 3 },
+    ],
+  },
+});
+check(
+  'generative outcomes per material x method',
+  genOutcomes.length === 4 &&
+    genOutcomes.every(
+      (o) => o.massGrams > 0 && o.stiffnessNPerMm > 0 && o.thumbnailSvg.includes('<svg'),
+    ),
+  `(${genOutcomes.map((o) => `${o.materialId}/${o.method} ${o.massGrams.toFixed(1)}g`).join(', ')})`,
+);
+check(
+  'generative mass fraction near target',
+  genOutcomes.every((o) => o.massFraction > 0.2 && o.massFraction < 0.85),
+);
+const genFeatures = outcomeToFeatures(genOutcomes[0]);
+check(
+  'generative outcome to editable features',
+  genFeatures.length > 0 && genFeatures[0].operation === 'new',
+  `(${genFeatures.length} boxes)`,
+);
+
 // MCP projection: cad procedures are tools.
 const tools = buildToolRegistry(appRouter).map((tool) => tool.name);
 for (const name of [
@@ -1224,6 +1284,14 @@ for (const name of [
   'dockflow_cad_simulationCompare',
   'dockflow_cad_simulationProbe',
   'dockflow_cad_simulationReport',
+  'dockflow_cad_generativeMethods',
+  'dockflow_cad_generativeSolve',
+  'dockflow_cad_generativeStart',
+  'dockflow_cad_generativeJob',
+  'dockflow_cad_generativeCancel',
+  'dockflow_cad_generativeFilter',
+  'dockflow_cad_generativeScatter',
+  'dockflow_cad_generativeOutcomeToDesign',
 ]) {
   check(`mcp tool ${name}`, tools.includes(name));
 }

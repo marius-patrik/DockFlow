@@ -523,6 +523,73 @@ export const simulationStudyInput = z.object({
   deformedScale: num.min(0).optional(),
 });
 
+const generativeLoadInput = z.object({
+  id: featureId,
+  kind: z.enum([
+    'force',
+    'pressure',
+    'moment',
+    'gravity',
+    'remote-force',
+    'bearing',
+    'temperature',
+    'heat-flux',
+    'heat-source',
+  ]),
+  selector: simulationSelectorInput,
+  vector: vec3.optional(),
+  magnitude: num.optional(),
+});
+const generativeConstraintInput = z.object({
+  id: featureId,
+  kind: z.enum(['fixed', 'pinned', 'frictionless', 'prescribed']),
+  selector: simulationSelectorInput,
+  displacement: vec3.optional(),
+});
+export const generativeStudyInput = z.object({
+  id: featureId,
+  name: featureName,
+  divisions: z.number().int().min(3).max(12).optional(),
+  preserveSelectors: z.array(simulationSelectorInput).max(50).optional(),
+  obstacleSelectors: z.array(simulationSelectorInput).max(50).optional(),
+  loadCases: z
+    .array(
+      z.object({
+        id: featureId,
+        name: featureName,
+        loads: z.array(generativeLoadInput).max(100),
+        constraints: z.array(generativeConstraintInput).max(100),
+      }),
+    )
+    .max(10),
+  manufacturing: z
+    .array(
+      z.object({
+        id: featureId,
+        method: z.enum([
+          'additive',
+          'milling-3axis',
+          'milling-5axis',
+          'casting',
+          'die-casting',
+          'unrestricted',
+        ]),
+        direction: vec3.optional(),
+        overhangAngleDeg: num.min(0).max(90).optional(),
+        toolAccessDirections: z.array(vec3).max(6).optional(),
+        minToolRadiusMm: num.min(0).optional(),
+      }),
+    )
+    .max(6),
+  materialCandidates: z
+    .array(z.object({ materialId: featureId, costPerKg: num.min(0).optional() }))
+    .max(6),
+  objective: z.enum(['minimise-mass', 'maximise-stiffness']),
+  safetyFactorTarget: num.positive().optional(),
+  massTargetFraction: num.min(0).max(1).optional(),
+  iterations: z.number().int().min(1).max(20).optional(),
+});
+
 export const designInput = z
   .object({
     componentDefinitions: z
@@ -744,6 +811,7 @@ export const designInput = z
       .max(50)
       .optional(),
     simulationStudies: z.array(simulationStudyInput).max(100).optional(),
+    generativeStudies: z.array(generativeStudyInput).max(100).optional(),
     modelParameterNames: z.record(z.string().max(200), z.string().trim().max(100)).optional(),
     features: z.array(featureInput).max(1000),
   })
