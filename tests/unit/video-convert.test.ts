@@ -34,18 +34,39 @@ describe('video convert profiles/args', () => {
     expect(args.join(' ')).toContain('make_zero');
   });
   test('audio-only and gif', () => {
-    expect(buildConvertArgs({ inputPath: 'a', outputPath: 'b.mp3', profile: profileById('mp3')! }).join(' ')).toContain('-vn');
-    const gif = buildConvertArgs({ inputPath: 'a', outputPath: 'b.gif', profile: profileById('gif')! });
+    expect(
+      buildConvertArgs({ inputPath: 'a', outputPath: 'b.mp3', profile: profileById('mp3')! }).join(
+        ' ',
+      ),
+    ).toContain('-vn');
+    const gif = buildConvertArgs({
+      inputPath: 'a',
+      outputPath: 'b.gif',
+      profile: profileById('gif')!,
+    });
     expect(gif.join(' ')).toContain('fps=12');
     expect(gif.join(' ')).toContain('-an');
   });
   test('two-pass pass1 null', () => {
     const p = { ...profileById('mp4-h264')!, videoBitrateKbps: 4000 };
-    const args = buildConvertArgs({ inputPath: 'a', outputPath: 'b.mp4', profile: p, pass: 1, passLogPrefix: '/tmp/p' });
+    const args = buildConvertArgs({
+      inputPath: 'a',
+      outputPath: 'b.mp4',
+      profile: p,
+      pass: 1,
+      passLogPrefix: '/tmp/p',
+    });
     expect(args.slice(-3)).toEqual(['-f', 'null', '/dev/null']);
   });
   test('extract + concat + names + progress + sout', () => {
-    expect(buildExtractArgs({ inputPath: 'a', outputPath: 'f%04d.jpg', kind: 'frames', everySec: 5 }).join(' ')).toContain('fps=1/5');
+    expect(
+      buildExtractArgs({
+        inputPath: 'a',
+        outputPath: 'f%04d.jpg',
+        kind: 'frames',
+        everySec: 5,
+      }).join(' '),
+    ).toContain('fps=1/5');
     expect(concatListContent(["/a'b.mkv"])).toContain("file '/a'\\''b.mkv'");
     expect(outputNameFor('My Movie!.mkv', profileById('mp4-h264')!)).toBe('My Movie_.mp4');
     expect(parseProgressSec('out_time_ms=2500000')).toBe(2.5);

@@ -18,18 +18,174 @@ export interface ConvertProfile {
 }
 
 export const CONVERT_PROFILES: ConvertProfile[] = [
-  { id: 'mp4-h264', label: 'MP4 · H.264 + AAC', container: 'mp4', videoCodec: 'libx264', audioCodec: 'aac', crf: 20, videoBitrateKbps: null, audioBitrateKbps: 192, maxHeight: null, fps: null, preset: 'medium', faststart: true },
-  { id: 'mp4-h264-720', label: 'MP4 · H.264 720p', container: 'mp4', videoCodec: 'libx264', audioCodec: 'aac', crf: 21, videoBitrateKbps: null, audioBitrateKbps: 160, maxHeight: 720, fps: null, preset: 'medium', faststart: true },
-  { id: 'mkv-h265', label: 'MKV · H.265 + Opus', container: 'mkv', videoCodec: 'libx265', audioCodec: 'libopus', crf: 24, videoBitrateKbps: null, audioBitrateKbps: 128, maxHeight: null, fps: null, preset: 'medium', faststart: false },
-  { id: 'webm-vp9', label: 'WebM · VP9 + Opus', container: 'webm', videoCodec: 'libvpx-vp9', audioCodec: 'libopus', crf: 31, videoBitrateKbps: 0, audioBitrateKbps: 128, maxHeight: null, fps: null, preset: null, faststart: false },
-  { id: 'webm-av1', label: 'WebM · AV1 + Opus', container: 'webm', videoCodec: 'libsvtav1', audioCodec: 'libopus', crf: 32, videoBitrateKbps: null, audioBitrateKbps: 128, maxHeight: null, fps: null, preset: '8', faststart: false },
-  { id: 'remux-mkv', label: 'MKV · remux (stream copy)', container: 'mkv', videoCodec: 'copy', audioCodec: 'copy', crf: null, videoBitrateKbps: null, audioBitrateKbps: null, maxHeight: null, fps: null, preset: null, faststart: false },
-  { id: 'remux-mp4', label: 'MP4 · remux (stream copy)', container: 'mp4', videoCodec: 'copy', audioCodec: 'copy', crf: null, videoBitrateKbps: null, audioBitrateKbps: null, maxHeight: null, fps: null, preset: null, faststart: true },
-  { id: 'mp3', label: 'MP3 · audio only', container: 'mp3', videoCodec: null, audioCodec: 'libmp3lame', crf: null, videoBitrateKbps: null, audioBitrateKbps: 320, maxHeight: null, fps: null, preset: null, faststart: false },
-  { id: 'flac', label: 'FLAC · audio only', container: 'flac', videoCodec: null, audioCodec: 'flac', crf: null, videoBitrateKbps: null, audioBitrateKbps: null, maxHeight: null, fps: null, preset: null, faststart: false },
-  { id: 'opus', label: 'Opus · audio only', container: 'opus', videoCodec: null, audioCodec: 'libopus', crf: null, videoBitrateKbps: null, audioBitrateKbps: 160, maxHeight: null, fps: null, preset: null, faststart: false },
-  { id: 'gif', label: 'GIF · 12 fps 480p', container: 'gif', videoCodec: 'gif', audioCodec: null, crf: null, videoBitrateKbps: null, audioBitrateKbps: null, maxHeight: 480, fps: 12, preset: null, faststart: false },
-  { id: 'ts-h264', label: 'MPEG-TS · H.264 + AAC', container: 'ts', videoCodec: 'libx264', audioCodec: 'aac', crf: 20, videoBitrateKbps: null, audioBitrateKbps: 192, maxHeight: null, fps: null, preset: 'veryfast', faststart: false },
+  {
+    id: 'mp4-h264',
+    label: 'MP4 · H.264 + AAC',
+    container: 'mp4',
+    videoCodec: 'libx264',
+    audioCodec: 'aac',
+    crf: 20,
+    videoBitrateKbps: null,
+    audioBitrateKbps: 192,
+    maxHeight: null,
+    fps: null,
+    preset: 'medium',
+    faststart: true,
+  },
+  {
+    id: 'mp4-h264-720',
+    label: 'MP4 · H.264 720p',
+    container: 'mp4',
+    videoCodec: 'libx264',
+    audioCodec: 'aac',
+    crf: 21,
+    videoBitrateKbps: null,
+    audioBitrateKbps: 160,
+    maxHeight: 720,
+    fps: null,
+    preset: 'medium',
+    faststart: true,
+  },
+  {
+    id: 'mkv-h265',
+    label: 'MKV · H.265 + Opus',
+    container: 'mkv',
+    videoCodec: 'libx265',
+    audioCodec: 'libopus',
+    crf: 24,
+    videoBitrateKbps: null,
+    audioBitrateKbps: 128,
+    maxHeight: null,
+    fps: null,
+    preset: 'medium',
+    faststart: false,
+  },
+  {
+    id: 'webm-vp9',
+    label: 'WebM · VP9 + Opus',
+    container: 'webm',
+    videoCodec: 'libvpx-vp9',
+    audioCodec: 'libopus',
+    crf: 31,
+    videoBitrateKbps: 0,
+    audioBitrateKbps: 128,
+    maxHeight: null,
+    fps: null,
+    preset: null,
+    faststart: false,
+  },
+  {
+    id: 'webm-av1',
+    label: 'WebM · AV1 + Opus',
+    container: 'webm',
+    videoCodec: 'libsvtav1',
+    audioCodec: 'libopus',
+    crf: 32,
+    videoBitrateKbps: null,
+    audioBitrateKbps: 128,
+    maxHeight: null,
+    fps: null,
+    preset: '8',
+    faststart: false,
+  },
+  {
+    id: 'remux-mkv',
+    label: 'MKV · remux (stream copy)',
+    container: 'mkv',
+    videoCodec: 'copy',
+    audioCodec: 'copy',
+    crf: null,
+    videoBitrateKbps: null,
+    audioBitrateKbps: null,
+    maxHeight: null,
+    fps: null,
+    preset: null,
+    faststart: false,
+  },
+  {
+    id: 'remux-mp4',
+    label: 'MP4 · remux (stream copy)',
+    container: 'mp4',
+    videoCodec: 'copy',
+    audioCodec: 'copy',
+    crf: null,
+    videoBitrateKbps: null,
+    audioBitrateKbps: null,
+    maxHeight: null,
+    fps: null,
+    preset: null,
+    faststart: true,
+  },
+  {
+    id: 'mp3',
+    label: 'MP3 · audio only',
+    container: 'mp3',
+    videoCodec: null,
+    audioCodec: 'libmp3lame',
+    crf: null,
+    videoBitrateKbps: null,
+    audioBitrateKbps: 320,
+    maxHeight: null,
+    fps: null,
+    preset: null,
+    faststart: false,
+  },
+  {
+    id: 'flac',
+    label: 'FLAC · audio only',
+    container: 'flac',
+    videoCodec: null,
+    audioCodec: 'flac',
+    crf: null,
+    videoBitrateKbps: null,
+    audioBitrateKbps: null,
+    maxHeight: null,
+    fps: null,
+    preset: null,
+    faststart: false,
+  },
+  {
+    id: 'opus',
+    label: 'Opus · audio only',
+    container: 'opus',
+    videoCodec: null,
+    audioCodec: 'libopus',
+    crf: null,
+    videoBitrateKbps: null,
+    audioBitrateKbps: 160,
+    maxHeight: null,
+    fps: null,
+    preset: null,
+    faststart: false,
+  },
+  {
+    id: 'gif',
+    label: 'GIF · 12 fps 480p',
+    container: 'gif',
+    videoCodec: 'gif',
+    audioCodec: null,
+    crf: null,
+    videoBitrateKbps: null,
+    audioBitrateKbps: null,
+    maxHeight: 480,
+    fps: 12,
+    preset: null,
+    faststart: false,
+  },
+  {
+    id: 'ts-h264',
+    label: 'MPEG-TS · H.264 + AAC',
+    container: 'ts',
+    videoCodec: 'libx264',
+    audioCodec: 'aac',
+    crf: 20,
+    videoBitrateKbps: null,
+    audioBitrateKbps: 192,
+    maxHeight: null,
+    fps: null,
+    preset: 'veryfast',
+    faststart: false,
+  },
 ];
 
 export function profileById(id: string): ConvertProfile | null {
@@ -67,7 +223,15 @@ export function buildConvertArgs(input: {
   passLogPrefix?: string;
 }): string[] {
   const { profile: p, options: o = {} } = input;
-  const args: string[] = ['-hide_banner', '-loglevel', 'error', '-nostats', '-progress', 'pipe:2', '-y'];
+  const args: string[] = [
+    '-hide_banner',
+    '-loglevel',
+    'error',
+    '-nostats',
+    '-progress',
+    'pipe:2',
+    '-y',
+  ];
   const losslessTrim = p.videoCodec === 'copy' && (o.startSec != null || o.endSec != null);
   if (o.startSec != null && o.startSec > 0) args.push('-ss', String(o.startSec));
   args.push('-i', input.inputPath);
@@ -128,7 +292,10 @@ export function buildConvertArgs(input: {
 
   if (o.subtitleStream != null && burn === null && p.videoCodec) {
     args.push('-map', `0:${o.subtitleStream}`);
-    args.push('-c:s', p.container === 'mp4' ? 'mov_text' : p.container === 'webm' ? 'webvtt' : 'copy');
+    args.push(
+      '-c:s',
+      p.container === 'mp4' ? 'mov_text' : p.container === 'webm' ? 'webvtt' : 'copy',
+    );
   }
   if (o.keepMetadata === false) args.push('-map_metadata', '-1');
   else args.push('-map_metadata', '0', '-map_chapters', '0');
@@ -155,7 +322,13 @@ export function buildExtractArgs(input: {
     const codec = input.format === 'ass' ? 'ass' : input.format === 'vtt' ? 'webvtt' : 'srt';
     args.push('-map', `0:${input.streamIndex ?? 0}`, '-c:s', codec, input.outputPath);
   } else {
-    args.push('-map', input.streamIndex != null ? `0:${input.streamIndex}` : '0:a:0', '-c:a', 'copy', input.outputPath);
+    args.push(
+      '-map',
+      input.streamIndex != null ? `0:${input.streamIndex}` : '0:a:0',
+      '-c:a',
+      'copy',
+      input.outputPath,
+    );
   }
   return args;
 }
@@ -166,7 +339,11 @@ export function concatListContent(absPaths: string[]): string {
 }
 
 export function outputNameFor(sourceName: string, profile: ConvertProfile, suffix = ''): string {
-  const base = sourceName.replace(/\.[^.]+$/, '').replace(/[^\w\- ]+/g, '_').trim() || 'video';
+  const base =
+    sourceName
+      .replace(/\.[^.]+$/, '')
+      .replace(/[^\w\- ]+/g, '_')
+      .trim() || 'video';
   return `${base}${suffix}.${profile.container}`;
 }
 
@@ -188,7 +365,10 @@ export function validateSoutUrl(url: string): { ok: boolean; reason?: string } {
   }
   const scheme = parsed.protocol.replace(':', '');
   if (!(SOUT_SCHEMES as readonly string[]).includes(scheme))
-    return { ok: false, reason: `Scheme ${scheme} not supported for stream-out (rtmp/rtmps/srt/udp/rtp)` };
+    return {
+      ok: false,
+      reason: `Scheme ${scheme} not supported for stream-out (rtmp/rtmps/srt/udp/rtp)`,
+    };
   if (!parsed.hostname) return { ok: false, reason: 'Missing destination host' };
   return { ok: true };
 }
