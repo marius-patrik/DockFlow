@@ -73,14 +73,14 @@
 ## 4. Branches / tags / commits
 
 - [x] Branch list (protected flag, head sha) — slice 1
-- [ ] Create/delete branch, rename branch
-- [ ] Branch protection rules view/edit
-- [ ] Compare branches/commits (ahead/behind, diff)
+- [x] Create/delete branch, rename branch — slice 5
+- [x] Branch protection rules view/edit — slice 5
+- [x] Compare branches/commits (ahead/behind, diff) — slice 5
 - [x] Commit list for ref/path (paged) — slice 1
-- [ ] Commit detail (message, author/committer, parents, diff, checks, comments)
-- [ ] Commit comments create/reply, reactions
-- [ ] Verified signature badges
-- [ ] Tags list, create/delete tag
+- [x] Commit detail (message, author/committer, parents, diff, checks, comments) — slice 5
+- [x] Commit comments create/reply, reactions — slice 5
+- [x] Verified signature badges — slice 5
+- [x] Tags list, create/delete tag — slice 5
 - [ ] Revert commit (creates PR), cherry-pick guidance
 
 ## 5. Issues

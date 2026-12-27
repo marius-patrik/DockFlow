@@ -10,6 +10,7 @@ export type GitHubRepoTab =
   | 'files'
   | 'branches'
   | 'commits'
+  | 'tags'
   | 'issues'
   | 'pulls'
   | 'discussions'
@@ -65,6 +66,7 @@ const REPO_TABS: Record<string, GitHubRepoTab> = {
   blob: 'files',
   branches: 'branches',
   commits: 'commits',
+  tags: 'tags',
   issues: 'issues',
   pulls: 'pulls',
   discussions: 'discussions',
