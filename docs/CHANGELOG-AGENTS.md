@@ -3194,3 +3194,152 @@ Older entries: `docs/maintenance-log-archive.md`.
   Keychain OTP digits/period/counter render the shared
   NumericInput with normaliser-matching bounds; no raw
   type=number left in those files; adoption pins extended.
+- 2026-12-27: Video slice 9 playback controls + seeking (§5/§6):
+  transport bar extracted (`VideoTransport`, panel 1043→983 lines with
+  `use-video-playback` hook + toolbar builder extracted), hold-to-scrub
+  jumps (configurable short/long), chapter-aware prev/next, frame step
+  at probe fps (probe now reports stream fps), rate 0.1–31.25× presets
+  + fine steps + pitch toggle, time-display toggle + ms, go-to-time
+  (timestamp/%/chapter title), A–B loop + repeat count, buffered-range
+  bar, OSD, VLC hotkeys + Media Session, per-file prefs
+  (rate/volume/mute/delays), server audio-delay sync option
+  (adelay/atrim), subtitle delay + fps resync (native cues),
+  end-of-media behaviour, retry-with-backoff; pure
+  `src/lib/video-playback.ts`, unit tests 10/10, video-smoke all ok.
+  21 parity boxes flipped (91 checked / 383 open).
+- 2026-12-27: Video slice 10 subtitles (§7): pure
+  `src/lib/video-subtitles.ts` (SRT/VTT/ASS/SUB/SBV/TTML/MPL2 parse +
+  SRT/VTT/ASS serialise, charset detection/override, auto-load ranking,
+  language/forced/SDH track choice, ::cue styling, cue editor ops,
+  OpenSubtitles hash + ranking, CC/teletext/font status), server
+  `video.subtitle*` (file/auto-load/info/extract/extract-captions/
+  save/search/download, auto-MCP; provider needs OPENSUBTITLES_* in
+  .env), embedded-font endpoint for JASSUB, Subtitles sidebar section
+  with dual-track + editor + provider UI. Verified unit 8/8 +
+  video-smoke all ok. 18 parity boxes flipped (109/474).
+- 2026-12-27: Video slice 11 display & adjustments + window (§8/§9):
+  pure `src/lib/video-display.ts` (aspect/crop/zoom/fit/rotate/flip
+  geometry, effect-filter catalogue, deinterlace-mode mapping, HDR
+  tone-map + colour-space chains, overlay graph stages, global/
+  per-file prefs, touch classification), server filter graph
+  (`videoFilterGraph`: -vf vs -filter_complex for mirror/
+  kaleidoscope/puzzle/gradient/scopes/logo, bitmap burn-in composed
+  after graph stages), `video.displayCatalogue` auto-MCP, snapshot
+  honours geometry+effects with state-hashed filenames, Display
+  sidebar section + `use-video-window` hook (fullscreen/PiP/mini/
+  minimal, wake lock, pause-when-hidden, tab title, auto-hide,
+  touch/pinch, A/C/Z/O hotkeys). Verified unit 11/11 + video-smoke
+  all ok incl. real ffmpeg renders of every effect/graph stage/
+  deinterlace mode/tone-map. 34 parity boxes flipped (143/474).
+- 2026-12-27: Video slice 12 audio output & effects (§10): pure
+  `src/lib/video-audio.ts` (10-band EQ + 11 presets + preamp,
+  compressor/night presets, spatial widen/mono/reverse/bs2b
+  crossfeed/binaural, rubberband pitch, karaoke centre cut,
+  loudnorm targets, ReplayGain parse/apply/tag generation,
+  resample rate/quality, reorderable 8-stage chain + bypass,
+  global/per-file prefs, crossfade factors, spectrum/VU maths),
+  server chain in pipeline decision + ffmpeg args (audio-transcode
+  when non-default, mono channel count, resample rate),
+  `video.audioCatalogue` + `video.replayGainScan` (EBU R128 scan,
+  optional tag write via stream-copy remux + rename, album gain)
+  auto-MCP, Audio sidebar section (output-device setSinkId,
+  chain UI, ReplayGain scan/write, visualisation mode, crossfade/
+  preload) + spectrum/scope/VU/cover overlay (WebAudio analyser,
+  same-origin only so cross-origin streams cannot mute), queue
+  equal-power crossfade fades + next-item session preload.
+  Verified unit 11/11 + video-smoke all ok incl. real ffmpeg
+  full-chain/mono/crossfeed/binaural renders and ReplayGain
+  write/read-back on FLAC. 12 parity boxes flipped (155/474);
+  gapless/crossfade annotated partial (dual-deck pending).
+- 2026-12-27: Video slice 13 playlist & queue (§11) + chapters/
+  bookmarks (§14): pure `src/lib/video-playlist.ts` (column sort
+  nulls-last, diacritics filter, drag-reorder, seeded shuffle,
+  dedupe/dead scan, totals, repeat/shuffle/skip-watched next index,
+  play-next insertion, virtual window, chapter step/markers,
+  bookmark JSON + XSPF interchange, metadata patch), server
+  `video.playlistTable/AddItems/RemoveEntries/Clear/Reorder/
+  SortEntries/Clean/ItemMetadata/Export/Import`, `queuePlan`,
+  `bookmarkRename/Export/Import` auto-MCP (no schema change),
+  Playlist sidebar section (virtualised table, queue with context
+  menu, chapter menu, bookmark file) + chapter-name timeline hover.
+  Verified unit 8/8 + video-smoke all ok. 13 parity boxes flipped
+  (168/474); chapter hotkeys/editions/manual skip markers pending.
+- 2026-12-27: Video slice 14 library views (§12 remainder) +
+  metadata (§13): pure `src/lib/video-metadata.ts` (view
+  classification, show/season grouping + missing episodes,
+  collections, duplicate detection hash/size/title, browse
+  filter/sort/facets, poster ranking, stream/tag formatting,
+  playback statistics, checksum verify, library export/import
+  validation), rich ffprobe stream detail (profile/level/pixFmt/
+  bit depth/colour/HDR/layout/sample rate/bitrate/attachments),
+  server `video.libraryViews/Browse`, `posterArt`, `thumbnail`
+  (cached), `mediaInfo`, `editTags` (remux write-back),
+  `extractAttachment`, `checksum`, `playbackStatistics`,
+  `libraryExport/Import/Rebuild` auto-MCP, Library views & media
+  info sidebar section. Verified unit 11/11 + video-smoke all ok
+  (rich probe, thumbnail cache, SHA-256). 13 parity boxes flipped
+  (181/474); fetched poster provider, MKV editions, live
+  statistics readout pending.
+- 2026-12-27: Video slice 15 network remainder (§15) + frame
+  handling (§16): pure `src/lib/video-streaming.ts` (cache/reconnect
+  policy, advanced-open normalisation, digest challenge/format,
+  quality-override selection, SAP/SDP + SSDP + UPnP device/DIDL-Lite
+  parsing, page-URL classification, cadence analysis, deinterlace
+  decision, field-order/double-rate/decimation filter chain,
+  drop/dup + A/V-sync policy, refresh judder, TS recovery args),
+  server `video.streamingCatalogue/qualitySelect/cachePolicy/
+  digestProbe/sapParse/pageUrlProbe/upnpBrowse/frameAnalysis`
+  auto-MCP (digest MD5/MD5-sess + basic, yt-dlp formats, DLNA
+  ContentDirectory browse), relay `-http_proxy` + cache-sized HLS
+  window, Network section advanced-open/cache/quality/UPnP/SAP/
+  cadence UI. Verified unit 11/11 + video-smoke all ok (interlaced
+  fixture, loopback digest server). 12 parity boxes flipped
+  (193/474); DASH restriction wiring, player recovery loops,
+  renderer push pending.
+- 2026-12-27: Video slice 16 preferences (§17): pure
+  `src/lib/video-preferences.ts` (48-knob catalogue over interface/
+  audio/video/subtitles/input/stream-output/playlist/hotkeys,
+  normalise/clamp, diff, per-area reset, versioned JSON
+  import/export, advanced search, language-order ranking, filename
+  patterns, derived effects); canonical `video.*` settings keys
+  (settings.json Video section, drift-gated against the catalogue),
+  theme-managed with a new `video.json` profile layer kind (all six
+  built-ins ship it, server mirror + stack editor aware); panel
+  Preferences section (simple/advanced, reset confirmation,
+  import/export) + Settings → Video; mouse-wheel action/step and
+  snapshot format (server PNG frame)/pattern wired;
+  `video.preferences*` auto-MCP. Verified unit 10/10 + theme-stack/
+  settings suites. 12 parity boxes flipped (205/474); consumption
+  of some defaults by playback pending.
+- 2026-12-27: Video slice 17 snapshot & frame capture (§18): pure
+  `src/lib/video-snapshot.ts` (option normalisation, original/display
+  dimensions, sequential {seq} naming, burst/interval/scene plans,
+  readout); server snapshot honours subtitles (text burn with copyts
+  cue timing, bitmap overlay) / adjustments / crop toggles and
+  resolution, saves into a workspace folder through the shared path
+  guard with sequential naming, burst/interval/scene extraction
+  (opening frame + showinfo timestamps, 120-frame cap, EOF-safe
+  positions, JPEG yuvj420p); panel Snapshot & frames section,
+  copy-frame to system clipboard + Dockflow clipboard history,
+  preview toast with Open/Reveal + gallery;
+  `video.snapshotCatalogue/snapshot/frameExtraction` auto-MCP.
+  Verified unit 12/12 + video-smoke all ok (133 checks). 6 parity
+  boxes flipped (211/474).
+
+- 2026-12-27 video slice 18 (§19 recording/timeshift + §20 convert remainder): timeshift segment ring + export, recording directory/pattern settings wired, convert dialog + custom-profile editor with shared validation, logo overlay + bitmap-subtitle burn-in; 5 parity boxes flipped (216/474); unit 7/7 new, video-smoke all ok.
+
+- 2026-12-27 video slice 19 (§21 stream output complete + §20 HW
+  status + §32 watch-together): progressive tokenised HTTP MPEG-TS,
+  tee duplicate output (primary + recording + push; +global_header
+  fixes empty matroska recording slave), TTL + SAP announcement with
+  preview, watch rooms by code with host transport/drift/chat,
+  hardware-encoder family status; 6 parity boxes flipped (222/474);
+  unit 9/9 new.
+
+- 2026-12-27 video slice 20 (§24 UPnP/DLNA, cast & renderers): SSDP
+  M-SEARCH discovery + classification, DLNA renderer control
+  (AVTransport/RenderingControl, sink-aware direct/transcode
+  profiles), tokenised DLNA media server (device.xml, Browse SOAP,
+  Range + transcode pipe), toolbar Cast picker, Chromecast/AirPlay
+  browser pickers with honest status; 6 parity boxes flipped
+  (228/474); unit 12/12 new, video-smoke all ok.

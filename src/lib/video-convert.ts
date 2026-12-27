@@ -2,6 +2,8 @@
  * Server executes; this module only decides (typed parameters only,
  * never shell strings — plan §7). */
 
+import { buildOverlayFilterComplex, type LogoPosition } from './video-recording';
+
 export interface ConvertProfile {
   id: string;
   label: string;
@@ -205,6 +207,10 @@ export interface ConvertOptions {
   scaleHeight?: number | null;
   crop?: { w: number; h: number; x: number; y: number } | null;
   padHeight?: number | null;
+  /** Absolute stream index of a bitmap subtitle to overlay-burn. */
+  burnBitmapSubtitle?: number | null;
+  /** Workspace logo image composited over the video (slice 18). */
+  logo?: { path: string; position: LogoPosition; opacity: number; scalePct: number } | null;
 }
 
 const escFilterPath = (p: string) =>
@@ -235,6 +241,7 @@ export function buildConvertArgs(input: {
   const losslessTrim = p.videoCodec === 'copy' && (o.startSec != null || o.endSec != null);
   if (o.startSec != null && o.startSec > 0) args.push('-ss', String(o.startSec));
   args.push('-i', input.inputPath);
+  if (o.logo) args.push('-loop', '1', '-i', o.logo.path);
   if (o.endSec != null && o.endSec > (o.startSec ?? 0))
     args.push('-t', String(o.endSec - (o.startSec ?? 0)));
 
@@ -253,14 +260,24 @@ export function buildConvertArgs(input: {
     );
 
   if (p.videoCodec) {
-    args.push('-map', '0:v:0');
-    if (burn !== null && p.videoCodec !== 'copy') {
-      // Text subs via subtitles filter; bitmap subs need overlay — the
-      // server picks by codec and passes burnSubtitle only for text, or
-      // uses filter_complex path below via options flag encoded in codec.
+    if (burn !== null && p.videoCodec !== 'copy')
       filters.push(`subtitles='${escFilterPath(input.inputPath)}':si=${burn}`);
+    const overlay =
+      p.videoCodec !== 'copy' && (o.burnBitmapSubtitle != null || o.logo)
+        ? buildOverlayFilterComplex({
+            baseFilters: filters,
+            bitmapSubtitleStream: o.burnBitmapSubtitle ?? null,
+            logo: o.logo
+              ? { position: o.logo.position, opacity: o.logo.opacity, scalePct: o.logo.scalePct }
+              : null,
+          })
+        : null;
+    if (overlay) {
+      args.push('-filter_complex', overlay, '-map', '[vout]');
+    } else {
+      args.push('-map', '0:v:0');
+      if (filters.length && p.videoCodec !== 'copy') args.push('-vf', filters.join(','));
     }
-    if (filters.length && p.videoCodec !== 'copy') args.push('-vf', filters.join(','));
     args.push('-c:v', p.videoCodec);
     if (p.videoCodec !== 'copy' && p.videoCodec !== 'gif') {
       if (input.pass) {

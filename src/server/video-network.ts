@@ -15,6 +15,7 @@ import {
   parsePodcastFeed,
   type StreamClassification,
 } from '../lib/video-network';
+import { relayWindowSegments } from '../lib/video-streaming';
 import { auth } from './auth';
 import { hasHostAccess } from './host-access';
 import { hostProcedure, protectedProcedure } from './procedure';
@@ -176,6 +177,10 @@ export function buildRelayArgs(options: {
   hasVideo: boolean;
   live: boolean;
   outDir: string;
+  /** Advanced-open proxy (slice 15); http(s) inputs only. */
+  proxyUrl?: string | null;
+  /** Network cache setting (slice 15) sizing the live HLS window. */
+  cacheMs?: number;
 }): string[] {
   const args = [FFMPEG, '-hide_banner', '-loglevel', 'warning', '-nostdin'];
   if (options.kind === 'rtsp') args.push('-rtsp_transport', 'tcp', '-timeout', '10000000');
@@ -185,6 +190,7 @@ export function buildRelayArgs(options: {
       .map(([k, v]) => `${k}: ${v}`)
       .join('\r\n');
     if (headerLines) args.push('-headers', `${headerLines}\r\n`);
+    if (options.proxyUrl) args.push('-http_proxy', options.proxyUrl);
   }
   args.push('-i', options.url);
   if (options.hasVideo) args.push('-map', '0:v:0?');
@@ -202,7 +208,7 @@ export function buildRelayArgs(options: {
     '-hls_time',
     '2',
     '-hls_list_size',
-    options.live ? '6' : '0',
+    options.live ? String(relayWindowSegments(options.cacheMs ?? 1000)) : '0',
     '-hls_flags',
     options.live ? 'delete_segments+append_list' : 'append_list',
     '-hls_segment_filename',

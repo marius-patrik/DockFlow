@@ -8,7 +8,7 @@ import { protectedProcedure, t } from './procedure';
 
 /**
  * User profile folders on disk: data/profiles/<userId>/<profileId>/
- * {profile,layout,color,ui-icons,file-icons,context-menu,keybindings}.json — the same folder
+ * {profile,layout,color,ui-icons,file-icons,context-menu,keybindings,video}.json — the same folder
  * shape as the built-ins in repo profiles/. The settings record
  * (Postgres, per account) is the sync source of truth; `sync` mirrors
  * it to folders so profiles are real files the user can inspect/copy,
@@ -22,6 +22,7 @@ const LAYER_KINDS = [
   'file-icons',
   'context-menu',
   'keybindings',
+  'video',
 ] as const;
 const MAX_PROFILE_BYTES = 512 * 1024;
 
@@ -44,7 +45,7 @@ const profileInput = z.object({
       .string()
       .regex(/^[a-z0-9][a-z0-9-_]*$/i)
       .optional(),
-    stack: z.array(z.enum(LAYER_KINDS)).max(6),
+    stack: z.array(z.enum(LAYER_KINDS)).max(7),
   }),
   layers: z.record(z.enum(LAYER_KINDS), jsonObjectInput),
 });

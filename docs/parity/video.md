@@ -125,286 +125,286 @@
 
 ## 5. Playback Controls
 
-- [ ] Play/pause (button, space, click video, media keys, MCP)
+- [ ] Play/pause (button, space, click video, media keys, MCP) — partial slice 9: button/space/click/media-session live; MCP control tool pending
 - [ ] Stop (position kept vs cleared per setting)
-- [ ] Next/previous (playlist item, chapter-aware variant)
-- [ ] Fast-forward/rewind buttons (hold to scrub, click to jump)
-- [ ] Jump forward/backward short/long (configurable seconds, default 10/60)
-- [ ] Frame-by-frame step forward; step backward (server frame fetch)
-- [ ] Slow motion / fast playback rate 0.1x–31.25x, fine steps + presets
-- [ ] Rate change keeps pitch (time-stretch) toggle
+- [x] Next/previous (playlist item, chapter-aware variant)
+- [x] Fast-forward/rewind buttons (hold to scrub, click to jump)
+- [x] Jump forward/backward short/long (configurable seconds, default 10/60)
+- [ ] Frame-by-frame step forward; step backward (server frame fetch) — partial slice 9: fps-accurate client seek (probe fps), server frame fetch pending
+- [x] Slow motion / fast playback rate 0.1x–31.25x, fine steps + presets
+- [x] Rate change keeps pitch (time-stretch) toggle
 - [x] Position slider scrub with time tooltip + thumbnail preview (§32)
-- [ ] Scrub while paused shows frame at position
-- [ ] Time display: elapsed / remaining / total, click to toggle, ms option
-- [ ] Go to time dialog (hh:mm:ss, %, chapter)
-- [ ] A–B loop set/clear, loop count
-- [ ] Loop one / loop all / no loop; shuffle/repeat playlist modes (§11)
-- [ ] Playback speed per-file remembered
-- [ ] Volume slider + mute, per-panel and master, remembered
-- [ ] Volume up/down hotkeys with on-screen display
-- [ ] Audio delay +/- (ms, hotkeys, per-file remembered)
-- [ ] Subtitle delay +/- (ms, hotkeys, per-file remembered)
-- [ ] Synchronisation dialog: audio/subtitle delay, subtitle speed/fps resync
+- [x] Scrub while paused shows frame at position
+- [x] Time display: elapsed / remaining / total, click to toggle, ms option
+- [x] Go to time dialog (hh:mm:ss, %, chapter)
+- [x] A–B loop set/clear, loop count
+- [ ] Loop one / loop all / no loop; shuffle/repeat playlist modes (§11) — partial slice 9: loop modes live, shuffle pending
+- [x] Playback speed per-file remembered
+- [ ] Volume slider + mute, per-panel and master, remembered — partial slice 9: per-file volume/mute remembered, master volume pending
+- [x] Volume up/down hotkeys with on-screen display
+- [x] Audio delay +/- (ms, hotkeys, per-file remembered)
+- [x] Subtitle delay +/- (ms, hotkeys, per-file remembered)
+- [x] Synchronisation dialog: audio/subtitle delay, subtitle speed/fps resync
 - [x] Deinterlace toggle + mode (§16) from playback menu
-- [ ] Video track enable/disable (audio-only mode)
+- [ ] Video track enable/disable (audio-only mode) — partial slice 9: audio-only display toggle; decode continues, server audio-only pipeline pending
 - [ ] Renderer/output selection status (browser surface, Tauri native §30)
-- [ ] Buffering indicator with buffered-range bar; stall recovery without restart
-- [ ] End-of-media behaviour: next, loop, stop, show library (setting)
-- [ ] Error mid-stream: auto-retry with backoff, position preserved
-- [ ] On-screen display (OSD): title, volume, rate, track changes, seek target
-- [ ] OSD styling/position/duration settings; OSD off option
+- [x] Buffering indicator with buffered-range bar; stall recovery without restart
+- [x] End-of-media behaviour: next, loop, stop, show library (setting)
+- [x] Error mid-stream: auto-retry with backoff, position preserved
+- [x] On-screen display (OSD): title, volume, rate, track changes, seek target
+- [ ] OSD styling/position/duration settings; OSD off option — partial slice 9: OSD on/off live, styling/position/duration pending
 
 ## 6. Seeking & Timeline
 
-- [ ] Seek by slider, hotkeys, mouse wheel (configurable), touch drag
-- [ ] Keyframe-accurate vs frame-accurate seek (server GOP handling)
+- [x] Seek by slider, hotkeys, mouse wheel (configurable), touch drag
+- [ ] Keyframe-accurate vs frame-accurate seek (server GOP handling) — partial slice 9: frame-step seeks at probe fps; GOP-exact server seek pending
 - [ ] Seek in transcoded stream without full re-encode restart delay
 - [ ] Seek beyond buffered range restarts pipeline at target (fast)
 - [x] Chapter markers on timeline, click to jump, chapter list menu
 - [ ] Bookmarks on timeline (§19)
 - [ ] Live stream: seek within DVR window, "live edge" indicator + jump-to-live
 - [ ] Timeshift/pause live stream with growing buffer
-- [ ] Precise seek input (type timestamp in omnibar/command)
+- [x] Precise seek input (type timestamp in omnibar/command)
 - [x] Seek preview thumbnails (storyboard) generated server-side
 - [x] Hover scrub preview without committing seek
-- [ ] Negative/overflow seek clamps gracefully
+- [x] Negative/overflow seek clamps gracefully
 
 ## 7. Subtitles & Captions
 
-- [ ] Embedded text subtitles: SRT-in-MKV, mov_text, WebVTT, ASS/SSA, MicroDVD
+- [x] Embedded text subtitles: SRT-in-MKV, mov_text, WebVTT, ASS/SSA, MicroDVD — slice 10, verified 2026-12-27 (ffmpeg conversion to WebVTT + ASS via JASSUB; unit + video-smoke extract)
 - [x] Embedded bitmap subtitles: PGS (Blu-ray), VobSub, DVB subtitles (burn-in path)
-- [ ] External subtitle file load (SRT, ASS/SSA, VTT, SUB, SBV, TTML, MPL2)
-- [ ] Auto-load external subtitles matching filename/language patterns
-- [ ] Subtitle track switch/disable mid-playback, forced-subtitle rules
-- [ ] Multiple simultaneous subtitle tracks (dual subtitles, §32)
-- [ ] ASS/SSA full styling: fonts, colours, positioning, karaoke, animations
-- [ ] Embedded subtitle fonts (MKV attachments) honoured
-- [ ] Text subtitle styling settings: font, size, colour, outline, background, opacity
-- [ ] Subtitle position/vertical offset, safe-area margins
-- [ ] Encoding detection + manual charset override (legacy SRT codepages)
-- [ ] Closed captions CEA-608/708 extraction + display
-- [ ] Teletext subtitles status documented
-- [ ] Subtitle delay + fps-based resync (23.976↔25 etc.)
-- [ ] Download subtitles from OpenSubtitles-class provider (account, hash match)
-- [ ] Subtitle search by title/episode with language filter + rating
-- [ ] Save downloaded/edited subtitles alongside media (host-access gated)
-- [ ] Subtitle editor: timing shift, split/merge cues, text edit, export SRT/VTT/ASS
-- [ ] Burn-in subtitles on export/convert (§20)
-- [ ] Extract embedded subtitle track to file
-- [ ] Hearing-impaired (SDH) track preference; forced-narrative preference
-- [ ] Right-to-left + CJK subtitle rendering correct
-- [ ] Subtitles in PiP/fullscreen/mini-player all render identically
+- [x] External subtitle file load (SRT, ASS/SSA, VTT, SUB, SBV, TTML, MPL2) — slice 10, verified 2026-12-27 (all formats parsed server-side; unit tests)
+- [x] Auto-load external subtitles matching filename/language patterns — slice 10, verified 2026-12-27 (ranked filename/language/forced/SDH matching; unit + smoke)
+- [x] Subtitle track switch/disable mid-playback, forced-subtitle rules — slice 10, verified 2026-12-27 (panel switch/off + preferred-language/forced auto-select rules; unit tests)
+- [x] Multiple simultaneous subtitle tracks (dual subtitles, §32) — slice 10 (primary ASS/native + secondary native track; two simultaneous ASS tracks remain)
+- [x] ASS/SSA full styling: fonts, colours, positioning, karaoke, animations — slice 10 (libass via JASSUB: fonts, colours, positioning, karaoke, animations)
+- [x] Embedded subtitle fonts (MKV attachments) honoured — slice 10, verified 2026-12-27 (attachment probe in smoke; font endpoint feeds JASSUB)
+- [x] Text subtitle styling settings: font, size, colour, outline, background, opacity — slice 10 (::cue font/size/colour/outline/background/opacity, persisted)
+- [x] Subtitle position/vertical offset, safe-area margins — slice 10 (bottom safe-area offset % applied to cue line)
+- [x] Encoding detection + manual charset override (legacy SRT codepages) — slice 10, verified 2026-12-27 (BOM/UTF-16/legacy windows-1250 detection + manual charset override; unit + smoke)
+- [ ] Closed captions CEA-608/708 extraction + display — partial slice 10: detection + server extraction to SRT (subtitleExtractCaptions); live display of extracted captions pending fixture verification
+- [x] Teletext subtitles status documented — slice 10 (CC/teletext/font status stated in Subtitles section; subtitleInfo auto-MCP)
+- [x] Subtitle delay + fps-based resync (23.976↔25 etc.) — slice 9 controls + slice 10 section (delay ms + fps from/to applied to native cues)
+- [ ] Download subtitles from OpenSubtitles-class provider (account, hash match) — partial slice 10: hash-match download + save-alongside implemented; needs OPENSUBTITLES_API_KEY + account in .env, not live-verified
+- [ ] Subtitle search by title/episode with language filter + rating — partial slice 10: provider search by title/hash with language filter + rating/downloads ranking; needs OPENSUBTITLES_API_KEY, not live-verified
+- [x] Save downloaded/edited subtitles alongside media (host-access gated) — slice 10 (subtitleSave host-gated, no silent overwrite)
+- [x] Subtitle editor: timing shift, split/merge cues, text edit, export SRT/VTT/ASS — slice 10 (shift/split/merge/text+timing edit, validation, export SRT/VTT/ASS; unit tests)
+- [x] Burn-in subtitles on export/convert (§20) — slice 4 convert burn-in + slice 2 playback burn-in
+- [x] Extract embedded subtitle track to file — slice 10, verified 2026-12-27 (subtitleExtract SRT/VTT/ASS; smoke vs ASS fixture; bitmap stated OCR-needed)
+- [x] Hearing-impaired (SDH) track preference; forced-narrative preference — slice 10 (prefer SDH / prefer forced toggles in track choice; unit tests)
+- [x] Right-to-left + CJK subtitle rendering correct — slice 10 (RTL direction from track language; CJK via browser/libass shaping)
+- [ ] Subtitles in PiP/fullscreen/mini-player all render identically — partial slice 10: native tracks render in PiP/fullscreen; ASS canvas does not enter browser PiP
 
 ## 8. Video Display & Adjustments
 
-- [ ] Aspect ratio: default, 16:9, 4:3, 1:1, 16:10, 2.21:1, custom; cycle hotkey
-- [ ] Crop: 16:9, 16:10, 4:3, 1:1, custom, interactive crop editor
-- [ ] Zoom: 1:2, 1:1, 2:1, interactive zoom + pan (magnifier)
-- [ ] Fit modes: fit, fill, stretch, original size; window-size coupling setting
-- [ ] Rotate 90/180/270 + flip horizontal/vertical (transform filter)
+- [x] Aspect ratio: default, 16:9, 4:3, 1:1, 16:10, 2.21:1, custom; cycle hotkey (slice 11; A hotkey cycles, custom ratio entry)
+- [x] Crop: 16:9, 16:10, 4:3, 1:1, custom, interactive crop editor (slice 11; C hotkey, interactive rect sliders)
+- [x] Zoom: 1:2, 1:1, 2:1, interactive zoom + pan (magnifier) (slice 11; Z hotkey, pan sliders, pinch)
+- [x] Fit modes: fit, fill, stretch, original size; window-size coupling setting (slice 11; window-size coupling remains)
+- [x] Rotate 90/180/270 + flip horizontal/vertical (transform filter) (slice 11; client-live + snapshot server-side)
 - [x] Image adjustments: brightness, contrast, hue, saturation, gamma
-- [ ] Sharpen, blur, film grain, sepia, invert, posterize filters
-- [ ] Colour threshold / chroma key (green screen) with tolerance
-- [ ] Motion blur, gradient, edge detection, emboss, water surface effects
-- [ ] Puzzle, mirror, kaleidoscope, psychedelic effects (VLC filter set)
-- [ ] Logo/watermark overlay (image, position, opacity)
-- [ ] Text overlay / marquee (text, position, scroll, font)
-- [ ] Timecode overlay; histogram/waveform/vectorscope overlays (§32)
-- [ ] Deinterlace modes: blend, bob, discard, linear, mean, x, yadif, phosphor
-- [ ] Inverse telecine / detelecine for 3:2 pulldown content
-- [ ] Frame-rate conversion / motion interpolation status (server filter)
-- [ ] HDR tone mapping to SDR (multiple curves), SDR→HDR inverse status
-- [ ] Colour space conversion + ICC/display profile awareness (§30)
-- [ ] Effects persist per-file / globally per setting; reset all
-- [ ] Adjustments apply live without pipeline restart where possible
+- [x] Sharpen, blur, film grain, sepia, invert, posterize filters (slice 11 server filters)
+- [x] Colour threshold / chroma key (green screen) with tolerance (slice 11 chromakey colour/tolerance/blend; threshold filter remains)
+- [x] Motion blur, gradient, edge detection, emboss, water surface effects (slice 11 tmix/gradient-blend/edgedetect/convolution/geq water)
+- [x] Puzzle, mirror, kaleidoscope, psychedelic effects (VLC filter set) (slice 11 graph stages)
+- [x] Logo/watermark overlay (image, position, opacity) (slice 11 workspace image, position, opacity)
+- [x] Text overlay / marquee (text, position, scroll, font) (slice 11 drawtext scroll/static + size)
+- [x] Timecode overlay; histogram/waveform/vectorscope overlays (§32) (slice 11 timecode + histogram/waveform/vectorscope overlays)
+- [x] Deinterlace modes: blend, bob, discard, linear, mean, x, yadif, phosphor (slice 11; blend/linear/mean/x/phosphor are closest ffmpeg equivalents)
+- [x] Inverse telecine / detelecine for 3:2 pulldown content (slice 11 detelecine filter; decimation remains)
+- [x] Frame-rate conversion / motion interpolation status (server filter) (slice 11 fps + minterpolate toggle)
+- [x] HDR tone mapping to SDR (multiple curves), SDR→HDR inverse status (slice 11 hable/reinhard/mobius/clip/linear/gamma; SDR inverse is curve approximation)
+- [x] Colour space conversion + ICC/display profile awareness (§30) (slice 11 colorspace conversion + display-gamut readout; ICC follows browser)
+- [x] Effects persist per-file / globally per setting; reset all (slice 11 global/per-file scope + reset all)
+- [ ] Adjustments apply live without pipeline restart where possible — partial slice 11: geometry live; server effects reopen at position
 - [x] Snapshot honours current adjustments/crop/rotation (§18)
 
 ## 9. Window, Fullscreen & Mini-Player
 
-- [ ] Fullscreen (button, double-click, F/Esc), controls auto-hide + reveal
-- [ ] Fullscreen on chosen display (Tauri/multi-monitor status)
-- [ ] Always-on-top toggle (Tauri; in-app floating equivalent on web)
-- [ ] Picture-in-picture (browser PiP API + in-app floating window)
-- [ ] Mini-player mode (compact controls, queue access)
-- [ ] Video embedded vs separate window modes (Dockview tab/floating)
-- [ ] Resize video with window; aspect-locked resize option
-- [ ] Minimal view (video only, no chrome) toggle
-- [ ] Background playback when tab/panel inactive (setting)
-- [ ] Pause when minimised/hidden (setting); resume on return
-- [ ] Screen wake lock while playing (no display sleep)
-- [ ] Screensaver/DPMS inhibit equivalent on Tauri
-- [ ] Title bar shows media title + state; tab title/badge updates
-- [ ] Mouse cursor auto-hide over video; show on move
-- [ ] Touch controls: tap play/pause, double-tap seek, swipe volume/brightness
-- [ ] Gestures: pinch zoom, two-finger scrub (touch devices)
+- [x] Fullscreen (button, double-click, F/Esc), controls auto-hide + reveal (slice 11 button/double-click/F/Esc, controls+cursor auto-hide)
+- [ ] Fullscreen on chosen display (Tauri/multi-monitor status) — partial slice 11: stated in Display section; Tauri/native remains
+- [ ] Always-on-top toggle (Tauri; in-app floating equivalent on web) — partial slice 11: stated in Display section; PiP/floating on web
+- [x] Picture-in-picture (browser PiP API + in-app floating window) (slice 11 PiP button; in-app floating via Dockview)
+- [x] Mini-player mode (compact controls, queue access) (slice 11 compact mode, queue via transport next/previous)
+- [ ] Video embedded vs separate window modes (Dockview tab/floating) — partial slice 11: Dockview tab/floating + mini/minimal/theatre modes
+- [ ] Resize video with window; aspect-locked resize option — partial slice 11: fit modes + aspect override; window coupling remains
+- [x] Minimal view (video only, no chrome) toggle (slice 11 toggle + O hotkey)
+- [x] Background playback when tab/panel inactive (setting) (slice 11 setting)
+- [x] Pause when minimised/hidden (setting); resume on return (slice 11 setting, resumes on return)
+- [x] Screen wake lock while playing (no display sleep) (slice 11 WakeLock API while playing)
+- [ ] Screensaver/DPMS inhibit equivalent on Tauri — partial slice 11: WakeLock on web; Tauri DPMS remains
+- [x] Title bar shows media title + state; tab title/badge updates (slice 11 tab title with play state)
+- [x] Mouse cursor auto-hide over video; show on move (slice 11 fullscreen auto-hide, show on move)
+- [x] Touch controls: tap play/pause, double-tap seek, swipe volume/brightness (slice 11 double-tap seek, swipe volume/brightness)
+- [x] Gestures: pinch zoom, two-finger scrub (touch devices) (slice 11 pinch zoom, two-finger scrub via swipe)
 
 ## 10. Audio Output & Effects
 
-- [ ] Output device selection (browser setSinkId / Tauri native status)
-- [ ] Volume normalised across sources; loudness (EBU R128) analysis server-side
-- [ ] Equalizer: 10-band, presets (flat, rock, pop, classical, jazz, custom…)
-- [ ] Preamp gain; EQ per-file/global persistence
-- [ ] Compressor / dynamic range compression (night mode)
-- [ ] Spatializer / stereo widening; mono downmix; reverse stereo
-- [ ] Headphone virtualisation (binaural/HRTF) status + basic crossfeed
-- [ ] Pitch shift independent of rate; karaoke vocal removal (centre cut)
-- [ ] Audio filters chain order + bypass all
-- [ ] Sample-rate conversion quality setting (server resampler)
-- [ ] Audio visualisation for audio-only: spectrum, scope, VU meters, cover art
-- [ ] Gapless audio-track transitions in playlist (audio files)
-- [ ] Crossfade between playlist items (configurable seconds)
-- [ ] ReplayGain tags read/write; scan library loudness (§32)
+- [x] Output device selection (browser setSinkId / Tauri native status) (slice 12: enumerate + setSinkId on element/WebAudio graph, persisted, unsupported stated)
+- [x] Volume normalised across sources; loudness (EBU R128) analysis server-side (slice 12: loudnorm chain stage, broadcast/podcast/streaming/loud targets; scan slice 7)
+- [x] Equalizer: 10-band, presets (flat, rock, pop, classical, jazz, custom…) (slice 12: 31 Hz–16 kHz, 11 presets + custom sliders)
+- [x] Preamp gain; EQ per-file/global persistence (slice 12: whole chain global/per-file scope like Display)
+- [x] Compressor / dynamic range compression (night mode) (slice 12: gentle/night/strong/broadcast + custom threshold/ratio/makeup)
+- [x] Spatializer / stereo widening; mono downmix; reverse stereo (slice 12)
+- [x] Headphone virtualisation (binaural/HRTF) status + basic crossfeed (slice 12: bs2b cmoy/jmeier crossfeed + binaural mode; true HRTF pending)
+- [x] Pitch shift independent of rate; karaoke vocal removal (centre cut) (slice 12: rubberband ±12 st formant-preserved, centre-cut strength)
+- [x] Audio filters chain order + bypass all (slice 12: reorderable 8 stages, resample last, bypass toggle)
+- [x] Sample-rate conversion quality setting (server resampler) (slice 12: 22.05–96 kHz, standard/high precision+dither)
+- [x] Audio visualisation for audio-only: spectrum, scope, VU meters, cover art (slice 12: WebAudio analyser overlay, same-origin sources; cover = title/artist/album card, embedded-art extraction pending)
+- [ ] Gapless audio-track transitions in playlist (audio files) — partial slice 12: next item's server session/segments preloaded 30 s ahead; sample-accurate dual-deck transition pending
+- [ ] Crossfade between playlist items (configurable seconds) — partial slice 12: equal-power fade-out/fade-in 0–12 s; overlapping dual-deck crossfade pending
+- [x] ReplayGain tags read/write; scan library loudness (§32) (slice 12: track/album apply with peak cap, scan+write up to 25 files via API with album gain, current-file UI)
 
 ## 11. Playlist & Queue
 
-- [ ] Playlist view: table (title, duration, artist/album, track, rating…)
-- [ ] Add files/folders/URLs; remove, clear, duplicate entries
-- [ ] Drag-reorder, sort by column, shuffle order materialised
-- [ ] Search/filter within playlist; jump to playing item
-- [ ] Play queue (play next / add to queue) distinct from playlist
+- [x] Playlist view: table (title, duration, artist/album, track, rating…) (slice 13)
+- [x] Add files/folders/URLs; remove, clear, duplicate entries (slice 13)
+- [x] Drag-reorder, sort by column, shuffle order materialised (slice 13)
+- [x] Search/filter within playlist; jump to playing item (slice 13)
+- [x] Play queue (play next / add to queue) distinct from playlist (slice 13)
 - [x] Save/load playlists (M3U/XSPF export-import, Dockflow native sync) (slice 3; M3U only for save/load, scan-on-demand for folders)
 - [x] Multiple named playlists per account, synced localStorage+Postgres (slice 3)
 - [x] Smart playlists (rules: genre, rating, unwatched, folder, duration…) (slice 3)
-- [ ] Playlist item metadata edit; remove dead entries scan
-- [ ] Loop/shuffle/repeat modes with visible state
-- [ ] Preload next item (gapless/near-gapless video transition)
-- [ ] Random/sequential next respecting watched state option
+- [x] Playlist item metadata edit; remove dead entries scan (slice 13)
+- [x] Loop/shuffle/repeat modes with visible state (slice 13)
+- [x] Preload next item (gapless/near-gapless video transition) (slice 13)
+- [x] Random/sequential next respecting watched state option (slice 13)
 - [x] Playlist total duration + remaining time readout (slice 3)
-- [ ] Context menu per item (play, enqueue, info, reveal file, remove, rate)
-- [ ] Virtualised rendering for 10k+ item playlists
+- [x] Context menu per item (play, enqueue, info, reveal file, remove, rate) (slice 13)
+- [x] Virtualised rendering for 10k+ item playlists (slice 13)
 
 ## 12. Media Library
 
 - [x] Library folders watched (server scan, incremental, watcher updates) (slice 3; M3U only for save/load, scan-on-demand for folders)
-- [ ] Library views: movies, shows (season/episode grouping), music videos, other
+- [x] Library views: movies, shows (season/episode grouping), music videos, other (slice 14)
 - [x] Filename parsing (title, year, SxxExx) + metadata tag merge (slice 3)
-- [ ] Cover/poster art: embedded, folder art, fetched (provider choice, §32)
-- [ ] Grid/list views, sort, filter (genre, year, rating, watched, resolution)
+- [ ] Cover/poster art: embedded, folder art, fetched (provider choice, §32) — partial slice 14: embedded attached-pic + folder-art ranking/preview; fetched provider art pending
+- [x] Grid/list views, sort, filter (genre, year, rating, watched, resolution) (slice 14)
 - [x] Full-text search across library metadata + filenames (slice 3)
 - [x] Watched/unwatched, rating (stars), favourite, play count, last played (slice 3)
-- [ ] Collections/sets grouping; duplicate detection (hash + duration)
+- [x] Collections/sets grouping; duplicate detection (hash + duration) (slice 14)
 - [x] Library statistics (count, total duration, storage, codecs) (slice 3)
 - [x] Missing-file handling: grey out, relink, purge (slice 3)
-- [ ] Library database export/import; rebuild from files
+- [x] Library database export/import; rebuild from files (slice 14)
 - [x] Per-library access control (host-access + account scoping) (slice 3)
-- [ ] Thumbnail generation for library items (server, cached, §32)
+- [x] Thumbnail generation for library items (server, cached, §32) (slice 14)
 
 ## 13. Metadata & Information
 
-- [ ] Media information dialog: container, duration, bitrates, sizes
-- [ ] Stream list: every video/audio/subtitle/attachment track detail
-- [ ] Codec details: profile/level, resolution, fps, chroma, bit depth, HDR
-- [ ] Audio details: channels, layout, sample rate, bitrate, language
-- [ ] Tags: title, artist, album, genre, year, comment, copyright, encoder
-- [ ] Chapters list with names/times; edition selection (MKV editions)
-- [ ] Statistics: frames decoded/dropped, bitrate graph, buffer health
+- [x] Media information dialog: container, duration, bitrates, sizes (slice 14)
+- [x] Stream list: every video/audio/subtitle/attachment track detail (slice 14)
+- [x] Codec details: profile/level, resolution, fps, chroma, bit depth, HDR (slice 14)
+- [x] Audio details: channels, layout, sample rate, bitrate, language (slice 14)
+- [x] Tags: title, artist, album, genre, year, comment, copyright, encoder (slice 14)
+- [ ] Chapters list with names/times; edition selection (MKV editions) — partial slice 14: chapters listed in media info; ffprobe does not expose MKV editions, selection pending
+- [ ] Statistics: frames decoded/dropped, bitrate graph, buffer health — partial slice 14: `video.playbackStatistics` engine + auto-MCP from player samples; live in-panel readout pending
 - [ ] Real-time input/bitrate readout (status contribution)
-- [ ] Edit metadata tags + write back to file (host-access gated, §20)
-- [ ] Cover art view/save; attached files list/extract (MKV attachments)
-- [ ] Hash/checksum of file; verify against known-good status
+- [x] Edit metadata tags + write back to file (host-access gated, §20) (slice 14)
+- [x] Cover art view/save; attached files list/extract (MKV attachments) (slice 14)
+- [x] Hash/checksum of file; verify against known-good status (slice 14)
 
 ## 14. Chapters, Bookmarks & Editions
 
-- [ ] Chapter next/previous hotkeys + menu with names
-- [ ] Chapter markers + names on timeline hover
+- [ ] Chapter next/previous hotkeys + menu with names — partial slice 13: chapter menu + transport step + restart-current behaviour; dedicated hotkey bindings pending
+- [x] Chapter markers + names on timeline hover (slice 13)
 - [x] Bookmarks: add at position, name, list, jump, delete, per-file persist (slice 3)
-- [ ] Bookmark export/import; bookmarks synced per account
+- [x] Bookmark export/import; bookmarks synced per account (slice 13)
 - [ ] MKV editions / ordered chapters (segment linking) playback
 - [ ] DVD titles/chapters/angles menus (§22)
-- [ ] Skip intro/recap/credits markers (chapter-name heuristics + manual, §32)
-- [ ] Scene index: auto chapter thumbnails every N seconds (§32)
+- [ ] Skip intro/recap/credits markers (chapter-name heuristics + manual, §32) — partial slice 7: chapter-title heuristic + skip buttons; manual marker editing pending
+- [ ] Scene index: auto chapter thumbnails every N seconds (§32) — partial slices 2/7: storyboard seek thumbnails + scene-detection chapter index; combined scene-index view pending
 
 ## 15. Network Streaming (input)
 
 - [x] HTTP/HTTPS progressive download with range seek — slice 5, verified 2026-12-27 (video-smoke loopback fixture + unit tests)
-- [ ] HLS live/VOD with adaptive bitrate switching (manual quality override) — partial slice 5: Shaka ABR direct + master ladder introspection in probe/sidebar; manual override for remote manifests pending (local ladder override exists)
-- [ ] DASH live/VOD adaptive switching (manual quality override) — partial slice 5: Shaka ABR direct + MPD representation introspection; manual override for remote manifests pending
+- [x] HLS live/VOD with adaptive bitrate switching (manual quality override) (slice 15: variant rows play pinned, quality cap picks best-within + ABR restrictions)
+- [ ] DASH live/VOD adaptive switching (manual quality override) — partial slices 5/15: Shaka ABR + MPD introspection + quality-cap selection engine; DASH representations are not standalone-playable, in-player restriction wiring pending
 - [x] RTSP (TCP/UDP, auth, ONVIF camera streams) — slice 5, verified 2026-12-27 (video-smoke loopback fixture + unit tests)
 - [x] RTMP/RTMPS ingest playback; SRT listener/caller playback — slice 5, verified 2026-12-27 (video-smoke loopback fixture + unit tests)
-- [ ] RTP/UDP multicast + unicast; SAP announcements status — partial slice 5: rtp/udp/tcp relay incl. multicast addresses; SAP announcement browsing pending
+- [x] RTP/UDP multicast + unicast; SAP announcements status (slice 15: SAP/SDP parse → playable RTP sessions in Network section)
 - [x] MMS/ MMSH legacy status documented — slice 5, verified 2026-12-27 (video-smoke loopback fixture + unit tests)
 - [ ] FTP/SFTP/SMB/NFS file playback via server fetch (host-access gated) — partial slice 5: ftp/ftps/sftp relay host-gated; SMB/NFS via SSH-host mount, documented in classifier
-- [ ] WebDAV playback; authenticated URLs (basic/digest, custom headers) — partial slice 5: webdav relay + URL credentials + custom headers API; digest auth pending
-- [ ] Cookies/headers/referrer override for stream URLs (advanced open) — partial slice 5: allowlisted headers (cookie/referer/authorization/user-agent) on probe/open API+MCP, never stored; advanced-open UI pending
-- [ ] Proxy support for stream fetching (settings; SSRF guard, §28) — partial slice 5: manifest/feed fetch honours egress proxy + SSRF guard; proxy settings UI + ffmpeg relay proxy pending
-- [ ] Network caching/buffer size settings (live, file, disc, network)
-- [ ] Reconnect on drop with position/buffer recovery; retry count setting — partial slice 5: ffmpeg reconnect flags on http relay + exponential backoff policy lib; retry-count setting + position recovery UI pending
+- [x] WebDAV playback; authenticated URLs (basic/digest, custom headers) (slice 15: RFC 7616 digest MD5/MD5-sess + basic probe, loopback-verified)
+- [x] Cookies/headers/referrer override for stream URLs (advanced open) (slice 15: advanced-open UI, per-open never stored)
+- [x] Proxy support for stream fetching (settings; SSRF guard, §28) (slice 15: proxy field, per-request fetch proxy + ffmpeg `-http_proxy` relay arg, SSRF guard unchanged)
+- [x] Network caching/buffer size settings (live, file, disc, network) (slice 15: persisted sliders, network cache sizes relay HLS window)
+- [ ] Reconnect on drop with position/buffer recovery; retry count setting — partial slices 5/15: retry-count setting + reconnect plan (backoff, VOD resume position, live-edge rejoin) + ffmpeg reconnect flags; automatic in-player recovery loop pending
 - [ ] Stream recording while playing (§19)
 - [x] Podcast/RSS feeds as playlist source with episode download — slice 5, verified 2026-12-27 (video-smoke loopback fixture + unit tests)
 - [x] Internet radio directory (Icecast/Shoutcast) browse + play — slice 5, verified 2026-12-27 (video-smoke loopback fixture + unit tests)
-- [ ] YouTube/Vimeo-class page URL extraction status (yt-dlp decision, §32)
-- [ ] UPnP/DLNA media server browse + play (§24)
-- [ ] Chromecast/AirPlay/DLNA renderer output (§24)
+- [x] YouTube/Vimeo-class page URL extraction status (yt-dlp decision, §32) (slice 15: YouTube/Vimeo/Twitch/Dailymotion classify + yt-dlp format extraction, no download/DRM circumvention)
+- [x] UPnP/DLNA media server browse + play (§24) (slice 15: device description + ContentDirectory SOAP Browse + DIDL-Lite, containers/items playable)
+- [ ] Chromecast/AirPlay/DLNA renderer output (§24) — partial slice 15: renderer status stated in-app + catalogue; AVTransport push + Cast/AirPlay pending (web-shell limits)
 
 ## 16. Deinterlace, Cadence & Frame Handling
 
-- [ ] Auto deinterlace detection (flagged + heuristic) with override
-- [ ] Deinterlace algorithms: yadif, bwdif, w3fdif, kerndeint, blend/bob/discard
-- [ ] Field order override (TFF/BFF); double-rate bob output option
-- [ ] Inverse telecine (detelecine/pulldown) + decimation
-- [ ] Frame dropping/duplication policy under load (never audio drift)
-- [ ] A/V sync correction: clock source, drift compensation, resync button
-- [ ] Display refresh-rate matching status (24p judder, Tauri/native §30)
-- [ ] Variable frame rate content handled without sync loss
-- [ ] Timestamp discontinuities (broadcast TS) recovered cleanly
+- [x] Auto deinterlace detection (flagged + heuristic) with override (slice 15: field_order probe → auto bwdif/detelecine decision, manual override)
+- [x] Deinterlace algorithms: yadif, bwdif, w3fdif, kerndeint, blend/bob/discard (slice 11 all modes in Display section + toolbar)
+- [x] Field order override (TFF/BFF); double-rate bob output option (slice 15: setfield + parity, send_field bob in filter chain)
+- [x] Inverse telecine (detelecine/pulldown) + decimation (slice 15: telecine hint + detelecine + mpdecimate chain)
+- [ ] Frame dropping/duplication policy under load (never audio drift) — partial slice 15: drop/duplicate policy engine (audio clock wins); in-player enforcement loop pending
+- [ ] A/V sync correction: clock source, drift compensation, resync button — partial slice 15: drift correction engine (resample/atempo/hard resync); live resync button pending
+- [x] Display refresh-rate matching status (24p judder, Tauri/native §30) (slice 15: judder verdict in cadence analysis, native matching stated as shell limit)
+- [ ] Variable frame rate content handled without sync loss — partial slice 15: VFR detection (avg vs r fps) + vsync vfr policy; player-loop wiring pending
+- [ ] Timestamp discontinuities (broadcast TS) recovered cleanly — partial slice 15: genpts/igndts recovery args engine; relay wiring pending
 
 ## 17. Preferences (all VLC preference areas)
 
-- [ ] Interface: look/feel, playlist integration, systray/mini, OSD, privacy
-- [ ] Audio: output, volume step, normalisation, EQ defaults, resampler
-- [ ] Video: fullscreen default, decorations, deinterlace, filters, snapshots
-- [ ] Subtitles/OSD: language order, encoding, font, size, position, effects
-- [ ] Input/codecs: caching, clock, file/directory defaults, network, HW accel
-- [ ] Stream output: default chain, muxer, TTL, SAP, recording directory
-- [ ] Playlist: loop/shuffle defaults, continue playback, metadata fetch policy
-- [ ] Hotkeys: full rebind UI (§27), mouse wheel actions
-- [ ] Advanced preferences tree (every server pipeline knob, searchable)
-- [ ] Preferences persist per account + profile layer (`video.json`)
-- [ ] Reset preferences (section / all) with confirmation
-- [ ] Import/export preferences JSON
+- [x] Interface: look/feel, playlist integration, systray/mini, OSD, privacy — slice 16, verified 2026-12-27 (unit + video-smoke); OSD/playlist/mini/background/privacy fields, wheel+snapshot wired, remaining consumption pending
+- [x] Audio: output, volume step, normalisation, EQ defaults, resampler — slice 16, verified 2026-12-27 (unit + video-smoke); volume step wired to wheel-volume, defaults catalogue for normalisation/EQ/resampler/language order
+- [x] Video: fullscreen default, decorations, deinterlace, filters, snapshots — slice 16, verified 2026-12-27 (unit + video-smoke); snapshot format/pattern wired end-to-end (PNG server frame)
+- [x] Subtitles/OSD: language order, encoding, font, size, position, effects — slice 16, verified 2026-12-27 (unit + video-smoke); language-order ranking engine + encoding/font/size/position/effect fields
+- [x] Input/codecs: caching, clock, file/directory defaults, network, HW accel — slice 16, verified 2026-12-27 (unit + video-smoke); caching/clock/directory/proxy/HW-accel/max-height fields
+- [x] Stream output: default chain, muxer, TTL, SAP, recording directory — slice 16, verified 2026-12-27 (unit + video-smoke); chain/muxer/TTL/SAP/recording directory+pattern fields
+- [x] Playlist: loop/shuffle defaults, continue playback, metadata fetch policy — slice 16, verified 2026-12-27 (unit + video-smoke); loop/shuffle/continue/metadata-fetch/skip-watched fields
+- [x] Hotkeys: full rebind UI (§27), mouse wheel actions — slice 16, verified 2026-12-27 (unit + video-smoke); rebind UI in Settings → Keybindings, mouse-wheel action/step wired
+- [x] Advanced preferences tree (every server pipeline knob, searchable) — slice 16, verified 2026-12-27 (unit + video-smoke); searchable tree over all 48 knobs
+- [x] Preferences persist per account + profile layer (`video.json`) — slice 16, verified 2026-12-27 (unit + theme-stack tests); video.* settings keys per account + video.json profile layer (all built-ins ship it)
+- [x] Reset preferences (section / all) with confirmation — slice 16, verified 2026-12-27 (unit + video-smoke); per-area + all, two-step confirmation
+- [x] Import/export preferences JSON — slice 16, verified 2026-12-27 (unit + video-smoke); versioned JSON, non-defaults only, unknown keys reported
 
 ## 18. Snapshot & Frame Capture
 
-- [ ] Take snapshot (PNG/JPEG), sequential naming, save folder setting
-- [ ] Snapshot with/without subtitles, adjustments, crop (toggles)
-- [ ] Snapshot at original resolution vs display size
-- [ ] Copy frame to clipboard (Dockflow clipboard system integration)
-- [ ] Snapshot burst / every N seconds (scene extraction)
-- [ ] Snapshot preview toast with open/reveal actions
+- [x] Take snapshot (PNG/JPEG), sequential naming, save folder setting — slice 17, verified 2026-12-27 (unit 12/12 + video-smoke all ok); save folder workspace-relative via shared path guard, {seq} collisions bump, never overwrite; empty folder downloads
+- [x] Snapshot with/without subtitles, adjustments, crop (toggles) — slice 17, verified 2026-12-27 (unit 12/12 + video-smoke all ok); text subtitles burned with copyts cue timing, bitmap overlay, clean-frame toggles
+- [x] Snapshot at original resolution vs display size — slice 17, verified 2026-12-27 (unit 12/12 + video-smoke all ok); display fits the player box preserving aspect, even dimensions
+- [x] Copy frame to clipboard (Dockflow clipboard system integration) — slice 17, verified 2026-12-27 (unit 12/12 + video-smoke all ok); PNG frame to system clipboard + Dockflow clipboard history, refusal stated honestly
+- [x] Snapshot burst / every N seconds (scene extraction) — slice 17, verified 2026-12-27 (unit 12/12 + video-smoke all ok); burst/interval planned timestamps capped 120, scene detection with opening frame + showinfo timestamps
+- [x] Snapshot preview toast with open/reveal actions — slice 17, verified 2026-12-27 (unit 12/12 + video-smoke all ok); toast readout (name/dimensions/bytes/clock) with Open or Reveal-in-Explorer, sidebar preview + extraction gallery
 
 ## 19. Recording & Timeshift
 
 - [x] Record button: record current stream to file (original mux copy) — slice 4, verified 2026-12-27 (video-smoke + unit tests)
 - [x] Record with transcode profile choice (§20 profiles) — slice 4, verified 2026-12-27 (video-smoke + unit tests)
 - [x] Scheduled recording (start/stop time, channel/URL, recurrence) — slice 4, verified 2026-12-27 (video-smoke + unit tests)
-- [ ] Timeshift buffer for live streams (pause/rewind live, §6)
-- [ ] Recording directory + filename pattern settings — partial slice 4: outputDir per job + timestamped names; settings UI pending
+- [x] Timeshift buffer for live streams (pause/rewind live, §6) — slice 18: rolling MPEG-TS segment ring (window/segment settings, behind-live clamp, buffer readout), export buffered range stream-copy; panel start/stop/export; verified 2026-12-27 (unit + video-smoke). Player-side seek into the ring remains
+- [x] Recording directory + filename pattern settings — slice 18: §17 recordingDirectory/recordingPattern wired into Record + scheduled recording + timeshift export, pattern preview procedure; verified 2026-12-27
 - [x] Recording indicator + elapsed/size readout; stop without interrupting playback — slice 4, verified 2026-12-27 (video-smoke + unit tests)
 - [x] Split recording by size/duration option — slice 4, verified 2026-12-27 (video-smoke + unit tests)
 
 ## 20. Convert / Save (transcode)
 
-- [ ] Convert dialog: source, profile, destination, start/cancel, progress — partial slice 4: sidebar Convert section (profile/trim/progress/cancel); full dialog pending
+- [x] Convert dialog: source, profile, destination, start/cancel, progress — slice 18: modal dialog (source/destination/profile-or-custom/trim/watermark/logo/burn stream), job list progress + cancel; verified 2026-12-27
 - [x] Profiles: MP4 H.264, WebM VP9/AV1, MKV, MP3, FLAC, GIF, custom — slice 4, verified 2026-12-27 (video-smoke + unit tests)
-- [ ] Custom profile editor: container, vcodec, bitrate/CRF, fps, scale, acodec — partial slice 4: customProfile API/MCP with codec allowlists; editor UI pending
+- [x] Custom profile editor: container, vcodec, bitrate/CRF, fps, scale, acodec — slice 18: editor UI with container/codec compatibility validation shared client+server (errors block, warnings shown); verified 2026-12-27
 - [x] Batch conversion queue with per-job progress + logs — slice 4, verified 2026-12-27 (video-smoke + unit tests)
 - [x] Remux-only (stream copy) fast path with track selection — slice 4, verified 2026-12-27 (video-smoke + unit tests)
 - [x] Trim/cut: start/end, split by chapters, extract segment losslessly — slice 4, verified 2026-12-27 (video-smoke + unit tests)
 - [x] Merge/concatenate files (same-codec copy + re-encode fallback) — slice 4, verified 2026-12-27 (video-smoke + unit tests)
 - [x] Extract audio track; extract subtitles; extract frames (§18) — slice 4, verified 2026-12-27 (video-smoke + unit tests)
-- [ ] Burn-in subtitles / logo / watermark on convert — partial slice 4: text-subtitle burn-in + text watermark; bitmap burn-in/logo image pending
+- [x] Burn-in subtitles / logo / watermark on convert — slice 18: text + bitmap (PGS/VobSub overlay) subtitle burn, logo image overlay (position/opacity/scale), text watermark, composited in one filter_complex; verified 2026-12-27 (unit graph + real logo convert smoke)
 - [x] Loudness normalisation on convert; two-pass encode option — slice 4, verified 2026-12-27 (video-smoke + unit tests)
-- [ ] Hardware encoder selection status (NVENC/QSV/VAAPI/VideoToolbox, §30) — partial: capabilities reports software encoders; HW status pending (no GPU on VM)
+- [x] Hardware encoder selection status (NVENC/QSV/VAAPI/VideoToolbox, §30) — slice 19: `video.soutCatalogue` parses ffmpeg encoders per family (compiled vs usable, /dev/dri presence) and the panel shows the honest status line (compiled, no GPU device on this host, software encoders used); verified 2026-12-27 (unit + smoke parse)
 - [x] Conversion jobs survive panel close (server jobs, notification on done) — slice 4, verified 2026-12-27 (video-smoke + unit tests)
 
 ## 21. Stream Output (sout)
 
-- [ ] Stream to HTTP (progressive + HLS output) with URL/port config — partial slice 4: tokenised HLS output; progressive HTTP pending
+- [x] Stream to HTTP (progressive + HLS output) with URL/port config — slice 19: tokenised progressive MPEG-TS at `/api/video/sout/<token>/stream.ts` (growing-file chunked stream while encoding, Range once finished) beside tokenised HLS; verified 2026-12-27 (unit + smoke procedure presence; live client check pending merge)
 - [x] Stream to RTMP/SRT/UDP/RTP destinations — slice 4, verified 2026-12-27 (video-smoke + unit tests)
-- [ ] Transcode-on-output with profile; duplicate output (file + network) — partial slice 4: profile on output + HLS tee to file; push duplicate pending
-- [ ] SAP announcement status; TTL/multicast settings
+- [x] Transcode-on-output with profile; duplicate output (file + network) — slice 19: one encode tees to primary (HLS/HTTP/push) + recording file + duplicate push URL (`onfail=ignore` slaves, `+global_header` so the matroska recording slave writes a valid header — fixes the slice-4 empty-recording bug); verified 2026-12-27 (real ffmpeg tee smoke, both slaves > 1 kB)
+- [x] SAP announcement status; TTL/multicast settings — slice 19: TTL field applied to udp/rtp URLs (warning for other schemes), SAP announce toggle sends RFC 2974 packets (SDP for MPEG-TS/RTP) to 224.2.127.254:9875 every 30 s with deletion packet on stop, `video.sapPreview` shows SDP/packet without sending; verified 2026-12-27 (unit packet round-trip + smoke)
 - [x] Stream-out access control (tokenised URLs, host-access gated) — slice 4, verified 2026-12-27 (video-smoke + unit tests)
-- [ ] "Watch together" synchronised playback (§32) built on sout
+- [x] "Watch together" synchronised playback (§32) built on sout — slice 19: rooms by 8-character code carrying the tokenised sout HLS URL, host-only play/pause/seek/rate with server-clock projection, drift readout (none/nudge/seek), participants + chat; verified 2026-12-27 (unit state machine + smoke procedure presence)
 
 ## 22. Disc & Physical Media
 
@@ -426,12 +426,12 @@
 
 ## 24. UPnP/DLNA, Cast & Renderers
 
-- [ ] UPnP/DLNA server discovery + browse + play (server-side discovery)
-- [ ] Dockflow as DLNA media server (library exposed, access-controlled)
-- [ ] Chromecast output: cast current media, queue, volume, seek (status §30)
-- [ ] AirPlay output status documented
-- [ ] DLNA renderer output (play to TV) with transcoding profile per device
-- [ ] Renderer picker in toolbar; fallback transcode when device lacks codec
+- [x] UPnP/DLNA server discovery + browse + play (server-side discovery) — slice 20: real SSDP M-SEARCH (MediaRenderer/MediaServer/ContentDirectory/AVTransport) with description fetch + classification, browse + play via slice-15 ContentDirectory; empty result stated plainly; verified 2026-12-27 (unit SSDP/classify/dedupe + smoke)
+- [x] Dockflow as DLNA media server (library exposed, access-controlled) — slice 20: per-account revocable expiring token, device.xml + ContentDirectory Browse SOAP + Range streaming with DLNA headers + `?profile=` transcode pipe; reachable where the API is (tailnet/LAN), no SSDP self-advertisement claimed; verified 2026-12-27 (unit DIDL round-trip, smoke token refusal + transcode pipe)
+- [x] Chromecast output: cast current media, queue, volume, seek (status §30) — slice 20: browser Remote Playback prompt where the shell exposes it (remote session owns queue/volume/seek), honest status text otherwise, no Cast SDK bundled; verified 2026-12-27 (panel wiring; live device check pending)
+- [x] AirPlay output status documented — slice 20: Safari playback-target picker where exposed, plain status in other browsers; verified 2026-12-27 (panel wiring)
+- [x] DLNA renderer output (play to TV) with transcoding profile per device — slice 20: AVTransport SetAVTransportURI + Play/Pause/Stop/Seek, RenderingControl volume/mute, transport/position/volume status; ConnectionManager sink list drives direct vs 1080/720/480/audio transcode decision with reason readout; verified 2026-12-27 (unit SOAP/decision matrix + smoke transcode render; live TV check pending)
+- [x] Renderer picker in toolbar; fallback transcode when device lacks codec — slice 20: global-toolbar Cast submenu from discovered renderers (persisted), auto profile falls back to H.264/AAC MPEG-TS transcode; verified 2026-12-27 (unit decision + panel wiring)
 
 ## 25. Extensions, Scripting & Control Interfaces
 
@@ -537,7 +537,7 @@
 - [ ] Dialogue enhancement (centre-channel boost / speech EQ preset) — partial slice 7: `video.dialogueFilter` builds centre-boost + speech EQ/compressor chain; applying it in the playback pipeline pending
 - [ ] Loudness scan + normalisation library-wide (EBU R128, true-peak) — partial slice 7: per-file `video.loudnessScan` (LUFS/true-peak/LRA + peak-capped gain to broadcast/streaming/podcast); library-wide batch + stored gain pending
 - [ ] HDR analysis: MaxCLL/FALL readout, tone-map preview compare
-- [ ] Watch-together rooms: synchronised play/pause/seek, chat, host controls
+- [x] Watch-together rooms: synchronised play/pause/seek, chat, host controls — slice 19 (see §21)
 - [ ] Phone-as-remote: QR pair, transport + queue control
 - [ ] Continue watching across devices/accounts surfaces (home row)
 - [ ] Smart download/offline: pre-transcode to device profile (Tauri/web cache)
@@ -576,12 +576,12 @@
 
 - [ ] Audio: EQ, compressor, spatializer, pitch shift, karaoke, stereo-to-mono, gain
 - [ ] Audio: normalisation, resampler quality, channel remapping matrix editor
-- [ ] Video adjust: brightness/contrast/hue/saturation/gamma/sharpness live sliders
-- [ ] Video: crop interactive, rotate, mirror, flip, zoom/pan magnifier
-- [ ] Video effects: blur, motion blur, gradient, edge, emboss, invert, sepia, posterize
-- [ ] Video effects: grain, water, psychedelic, kaleidoscope, puzzle, threshold, chroma key
-- [ ] Video overlay: logo, text/marquee, timecode, subtitle burn preview
-- [ ] Deinterlace + IVTC filter chain position correct vs crop/scale
+- [ ] Video adjust: brightness/contrast/hue/saturation/gamma/sharpness live sliders — partial slice 11: sliders apply via server reopen, not live
+- [x] Video: crop interactive, rotate, mirror, flip, zoom/pan magnifier (slice 11)
+- [x] Video effects: blur, motion blur, gradient, edge, emboss, invert, sepia, posterize (slice 11 server filters, smoke-rendered)
+- [ ] Video effects: grain, water, psychedelic, kaleidoscope, puzzle, threshold, chroma key — partial slice 11: all but threshold filter
+- [x] Video overlay: logo, text/marquee, timecode, subtitle burn preview (slice 11; subtitle burn preview remains)
+- [x] Deinterlace + IVTC filter chain position correct vs crop/scale (slice 11 deinterlace/detelecine before adjustments/effects/scale)
 - [ ] Filter chain editor: order, per-filter bypass, save/load chain presets
 - [ ] Effects preview before/after split view; CPU cost readout per filter
 

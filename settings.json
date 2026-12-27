@@ -3263,6 +3263,692 @@
           "default": ""
         }
       ]
+    },
+    {
+      "id": "video",
+      "title": "Video",
+      "description": "Video player preferences (VLC parity areas; a profile video.json layer can set these).",
+      "fields": [
+        {
+          "key": "video.osdEnabled",
+          "label": "On-screen display",
+          "description": "Show title/volume/rate/seek OSD over the video.",
+          "type": "boolean",
+          "default": true
+        },
+        {
+          "key": "video.osdPosition",
+          "label": "OSD position",
+          "description": "Where OSD messages appear.",
+          "type": "select",
+          "default": "bottom",
+          "options": [
+            {
+              "value": "bottom",
+              "label": "Bottom"
+            },
+            {
+              "value": "top",
+              "label": "Top"
+            },
+            {
+              "value": "centre",
+              "label": "Centre"
+            }
+          ]
+        },
+        {
+          "key": "video.playlistInSidebar",
+          "label": "Playlist in sidebar",
+          "description": "Keep the queue/playlist section in the panel sidebar.",
+          "type": "boolean",
+          "default": true
+        },
+        {
+          "key": "video.miniPlayerOnHide",
+          "label": "Mini-player when hidden",
+          "description": "Shrink to the mini-player instead of pausing when the panel is hidden.",
+          "type": "boolean",
+          "default": false
+        },
+        {
+          "key": "video.backgroundPlayback",
+          "label": "Background playback",
+          "description": "Keep playing while the panel is not visible.",
+          "type": "boolean",
+          "default": true
+        },
+        {
+          "key": "video.rememberRecent",
+          "label": "Remember recent media",
+          "description": "Keep the recent-media list (privacy: off forgets it).",
+          "type": "boolean",
+          "default": true
+        },
+        {
+          "key": "video.rememberPosition",
+          "label": "Remember playback position",
+          "description": "Resume files where you left them (privacy).",
+          "type": "boolean",
+          "default": true
+        },
+        {
+          "key": "video.volumeStep",
+          "label": "Volume step (%)",
+          "description": "How much one volume key/button press changes volume.",
+          "type": "slider",
+          "default": 5,
+          "min": 1,
+          "max": 25,
+          "step": 1
+        },
+        {
+          "key": "video.normalisationDefault",
+          "label": "Loudness normalisation default",
+          "description": "Normalisation applied to new sessions.",
+          "type": "select",
+          "default": "off",
+          "options": [
+            {
+              "value": "off",
+              "label": "Off"
+            },
+            {
+              "value": "-23",
+              "label": "Broadcast \u221223 LUFS"
+            },
+            {
+              "value": "-16",
+              "label": "Podcast \u221216 LUFS"
+            },
+            {
+              "value": "-14",
+              "label": "Streaming \u221214 LUFS"
+            },
+            {
+              "value": "-11",
+              "label": "Loud \u221211 LUFS"
+            }
+          ]
+        },
+        {
+          "key": "video.eqPresetDefault",
+          "label": "EQ preset default",
+          "description": "Equaliser preset for new sessions.",
+          "type": "select",
+          "default": "flat",
+          "options": [
+            {
+              "value": "flat",
+              "label": "Flat"
+            },
+            {
+              "value": "bass",
+              "label": "Bass boost"
+            },
+            {
+              "value": "treble",
+              "label": "Treble boost"
+            },
+            {
+              "value": "vocal",
+              "label": "Vocal"
+            },
+            {
+              "value": "night",
+              "label": "Night"
+            }
+          ]
+        },
+        {
+          "key": "video.resampleQuality",
+          "label": "Resampler quality",
+          "description": "Sample-rate conversion quality in the audio chain.",
+          "type": "select",
+          "default": "high",
+          "options": [
+            {
+              "value": "low",
+              "label": "Low"
+            },
+            {
+              "value": "medium",
+              "label": "Medium"
+            },
+            {
+              "value": "high",
+              "label": "High (28-bit + dither)"
+            }
+          ]
+        },
+        {
+          "key": "video.audioLanguageOrder",
+          "label": "Audio language order",
+          "description": "Preferred audio languages, comma-separated (e.g. en, cs, sk).",
+          "type": "text",
+          "default": "en"
+        },
+        {
+          "key": "video.fullscreenDefault",
+          "label": "Fullscreen by default",
+          "description": "Open new media in fullscreen.",
+          "type": "boolean",
+          "default": false
+        },
+        {
+          "key": "video.windowDecorations",
+          "label": "Window decorations",
+          "description": "Show panel chrome around the video surface.",
+          "type": "boolean",
+          "default": true
+        },
+        {
+          "key": "video.deinterlaceDefault",
+          "label": "Deinterlace default",
+          "description": "Deinterlacing for new sessions.",
+          "type": "select",
+          "default": "auto",
+          "options": [
+            {
+              "value": "auto",
+              "label": "Auto (cadence detection)"
+            },
+            {
+              "value": "off",
+              "label": "Off"
+            },
+            {
+              "value": "bwdif",
+              "label": "BWDIF"
+            },
+            {
+              "value": "yadif",
+              "label": "YADIF"
+            },
+            {
+              "value": "w3fdif",
+              "label": "W3FDIF"
+            }
+          ]
+        },
+        {
+          "key": "video.snapshotFormat",
+          "label": "Snapshot format",
+          "description": "Image format for frame snapshots.",
+          "type": "select",
+          "default": "jpeg",
+          "options": [
+            {
+              "value": "jpeg",
+              "label": "JPEG"
+            },
+            {
+              "value": "png",
+              "label": "PNG"
+            }
+          ]
+        },
+        {
+          "key": "video.snapshotDirectory",
+          "label": "Snapshot directory",
+          "description": "Workspace folder snapshots save into. Empty = download.",
+          "type": "text",
+          "default": ""
+        },
+        {
+          "key": "video.snapshotPattern",
+          "label": "Snapshot filename pattern",
+          "description": "Tokens: {title} {time} {date} {seq}.",
+          "type": "text",
+          "default": "{title}-{time}s"
+        },
+        {
+          "key": "video.snapshotWithSubtitles",
+          "label": "Snapshot includes subtitles",
+          "description": "Burn the active subtitle track into snapshots.",
+          "type": "boolean",
+          "default": false
+        },
+        {
+          "key": "video.snapshotResolution",
+          "label": "Snapshot resolution",
+          "description": "Original frame size or the displayed size.",
+          "type": "select",
+          "default": "original",
+          "options": [
+            {
+              "value": "original",
+              "label": "Original resolution"
+            },
+            {
+              "value": "display",
+              "label": "Display size"
+            }
+          ]
+        },
+        {
+          "key": "video.subtitleAutoLoad",
+          "label": "Auto-load subtitles",
+          "description": "Select a subtitle track automatically on open.",
+          "type": "boolean",
+          "default": true
+        },
+        {
+          "key": "video.subtitleLanguageOrder",
+          "label": "Subtitle language order",
+          "description": "Preferred subtitle languages, comma-separated.",
+          "type": "text",
+          "default": "en"
+        },
+        {
+          "key": "video.subtitleEncoding",
+          "label": "Subtitle encoding",
+          "description": "Fallback text encoding for external subtitles.",
+          "type": "select",
+          "default": "auto",
+          "options": [
+            {
+              "value": "auto",
+              "label": "Auto-detect"
+            },
+            {
+              "value": "utf-8",
+              "label": "UTF-8"
+            },
+            {
+              "value": "windows-1250",
+              "label": "Windows-1250 (Central Europe)"
+            },
+            {
+              "value": "windows-1252",
+              "label": "Windows-1252 (Western)"
+            },
+            {
+              "value": "iso-8859-1",
+              "label": "ISO-8859-1"
+            },
+            {
+              "value": "iso-8859-2",
+              "label": "ISO-8859-2"
+            }
+          ]
+        },
+        {
+          "key": "video.subtitleFontSize",
+          "label": "Subtitle font size (%)",
+          "description": "Subtitle size relative to the video height.",
+          "type": "slider",
+          "default": 100,
+          "min": 50,
+          "max": 300,
+          "step": 5
+        },
+        {
+          "key": "video.subtitlePosition",
+          "label": "Subtitle position (% from bottom)",
+          "description": "Vertical subtitle placement.",
+          "type": "slider",
+          "default": 4,
+          "min": 0,
+          "max": 50,
+          "step": 1
+        },
+        {
+          "key": "video.subtitleEffect",
+          "label": "Subtitle effect",
+          "description": "Text effect behind subtitles.",
+          "type": "select",
+          "default": "outline",
+          "options": [
+            {
+              "value": "none",
+              "label": "None"
+            },
+            {
+              "value": "outline",
+              "label": "Outline"
+            },
+            {
+              "value": "shadow",
+              "label": "Shadow"
+            },
+            {
+              "value": "box",
+              "label": "Background box"
+            }
+          ]
+        },
+        {
+          "key": "video.cacheNetworkMs",
+          "label": "Network cache (ms)",
+          "description": "Buffer for network streams.",
+          "type": "slider",
+          "default": 1000,
+          "min": 0,
+          "max": 60000,
+          "step": 100
+        },
+        {
+          "key": "video.cacheFileMs",
+          "label": "File cache (ms)",
+          "description": "Buffer for local files.",
+          "type": "slider",
+          "default": 300,
+          "min": 0,
+          "max": 10000,
+          "step": 50
+        },
+        {
+          "key": "video.clockSync",
+          "label": "Clock synchronisation",
+          "description": "Reference clock for A/V sync.",
+          "type": "select",
+          "default": "audio",
+          "options": [
+            {
+              "value": "audio",
+              "label": "Audio clock"
+            },
+            {
+              "value": "video",
+              "label": "Video clock"
+            },
+            {
+              "value": "system",
+              "label": "System clock"
+            }
+          ]
+        },
+        {
+          "key": "video.defaultDirectory",
+          "label": "Default media directory",
+          "description": "Folder the open dialog starts in. Empty = workspace.",
+          "type": "text",
+          "default": ""
+        },
+        {
+          "key": "video.networkProxy",
+          "label": "Network proxy",
+          "description": "Proxy URL for stream fetching. Empty = direct.",
+          "type": "text",
+          "default": ""
+        },
+        {
+          "key": "video.hardwareAcceleration",
+          "label": "Hardware acceleration",
+          "description": "Server decode/encode acceleration (status in Capabilities).",
+          "type": "select",
+          "default": "auto",
+          "options": [
+            {
+              "value": "auto",
+              "label": "Auto"
+            },
+            {
+              "value": "off",
+              "label": "Off (software)"
+            },
+            {
+              "value": "vaapi",
+              "label": "VAAPI"
+            },
+            {
+              "value": "nvenc",
+              "label": "NVENC"
+            },
+            {
+              "value": "qsv",
+              "label": "QuickSync"
+            },
+            {
+              "value": "videotoolbox",
+              "label": "VideoToolbox"
+            }
+          ]
+        },
+        {
+          "key": "video.maxHeightDefault",
+          "label": "Maximum quality default",
+          "description": "Cap rendition height for new sessions.",
+          "type": "select",
+          "default": "auto",
+          "options": [
+            {
+              "value": "auto",
+              "label": "Auto (source)"
+            },
+            {
+              "value": "2160",
+              "label": "2160p"
+            },
+            {
+              "value": "1440",
+              "label": "1440p"
+            },
+            {
+              "value": "1080",
+              "label": "1080p"
+            },
+            {
+              "value": "720",
+              "label": "720p"
+            },
+            {
+              "value": "480",
+              "label": "480p"
+            }
+          ]
+        },
+        {
+          "key": "video.streamMuxer",
+          "label": "Default stream muxer",
+          "description": "Container for stream output.",
+          "type": "select",
+          "default": "hls",
+          "options": [
+            {
+              "value": "hls",
+              "label": "HLS"
+            },
+            {
+              "value": "mp4",
+              "label": "MP4 (progressive)"
+            },
+            {
+              "value": "mkv",
+              "label": "Matroska"
+            },
+            {
+              "value": "webm",
+              "label": "WebM"
+            }
+          ]
+        },
+        {
+          "key": "video.streamChain",
+          "label": "Default stream chain",
+          "description": "Sout chain applied to new stream outputs. Empty = direct.",
+          "type": "text",
+          "default": ""
+        },
+        {
+          "key": "video.streamTtl",
+          "label": "Multicast TTL",
+          "description": "Time-to-live for UDP/RTP multicast output.",
+          "type": "slider",
+          "default": 1,
+          "min": 1,
+          "max": 255,
+          "step": 1
+        },
+        {
+          "key": "video.sapAnnounce",
+          "label": "SAP announcements",
+          "description": "Announce stream outputs via SAP/SDP.",
+          "type": "boolean",
+          "default": false
+        },
+        {
+          "key": "video.recordingDirectory",
+          "label": "Recording directory",
+          "description": "Workspace folder recordings save into.",
+          "type": "text",
+          "default": ""
+        },
+        {
+          "key": "video.recordingPattern",
+          "label": "Recording filename pattern",
+          "description": "Tokens: {title} {date} {time} {seq}.",
+          "type": "text",
+          "default": "{title}-{date}-{time}"
+        },
+        {
+          "key": "video.loopDefault",
+          "label": "Loop default",
+          "description": "Repeat mode for new queues.",
+          "type": "select",
+          "default": "off",
+          "options": [
+            {
+              "value": "off",
+              "label": "Off"
+            },
+            {
+              "value": "all",
+              "label": "Repeat all"
+            },
+            {
+              "value": "one",
+              "label": "Repeat one"
+            }
+          ]
+        },
+        {
+          "key": "video.shuffleDefault",
+          "label": "Shuffle by default",
+          "description": "Shuffle new queues.",
+          "type": "boolean",
+          "default": false
+        },
+        {
+          "key": "video.continuePlayback",
+          "label": "Continue playback",
+          "description": "What happens when reopening media with a saved position.",
+          "type": "select",
+          "default": "ask",
+          "options": [
+            {
+              "value": "never",
+              "label": "Start from beginning"
+            },
+            {
+              "value": "ask",
+              "label": "Ask"
+            },
+            {
+              "value": "always",
+              "label": "Always resume"
+            }
+          ]
+        },
+        {
+          "key": "video.metadataFetch",
+          "label": "Metadata fetch policy",
+          "description": "When artwork/metadata may be fetched from the network.",
+          "type": "select",
+          "default": "auto",
+          "options": [
+            {
+              "value": "auto",
+              "label": "Automatic"
+            },
+            {
+              "value": "manual",
+              "label": "Only on request"
+            },
+            {
+              "value": "never",
+              "label": "Never"
+            }
+          ]
+        },
+        {
+          "key": "video.skipWatchedDefault",
+          "label": "Skip watched by default",
+          "description": "Skip finished items when advancing the queue.",
+          "type": "boolean",
+          "default": false
+        },
+        {
+          "key": "video.mouseWheel",
+          "label": "Mouse wheel action",
+          "description": "What scrolling over the video does.",
+          "type": "select",
+          "default": "seek",
+          "options": [
+            {
+              "value": "seek",
+              "label": "Seek"
+            },
+            {
+              "value": "volume",
+              "label": "Volume"
+            },
+            {
+              "value": "none",
+              "label": "Nothing"
+            }
+          ]
+        },
+        {
+          "key": "video.wheelStepSec",
+          "label": "Wheel seek step (s)",
+          "description": "Seconds one wheel notch seeks.",
+          "type": "slider",
+          "default": 5,
+          "min": 1,
+          "max": 60,
+          "step": 1
+        },
+        {
+          "key": "video.doubleClick",
+          "label": "Double-click action",
+          "description": "What double-clicking the video does.",
+          "type": "select",
+          "default": "fullscreen",
+          "options": [
+            {
+              "value": "fullscreen",
+              "label": "Toggle fullscreen"
+            },
+            {
+              "value": "play-pause",
+              "label": "Play / pause"
+            },
+            {
+              "value": "none",
+              "label": "Nothing"
+            }
+          ]
+        },
+        {
+          "key": "video.hotkeyProfile",
+          "label": "Hotkey profile",
+          "description": "Keybinding set for the player (rebindable in Settings \u2192 Keybindings).",
+          "type": "select",
+          "default": "dockflow",
+          "options": [
+            {
+              "value": "dockflow",
+              "label": "Dockflow"
+            },
+            {
+              "value": "vlc",
+              "label": "VLC defaults"
+            }
+          ]
+        }
+      ]
     }
   ]
 }

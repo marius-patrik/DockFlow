@@ -1,0 +1,580 @@
+import { useMutation } from '@tanstack/react-query';
+import { Captions, Download, Search, Wand2 } from 'lucide-react';
+import { useState } from 'react';
+import { Button } from '@/components/ui/button';
+import { Input } from '@/components/ui/input';
+import { toast } from '@/components/ui/toast';
+import { useTRPC } from '@/lib/trpc';
+import {
+  type Cue,
+  editCue,
+  isSdhTrack,
+  mergeCues,
+  normalizeSubtitleStyle,
+  SUBTITLE_CHARSETS,
+  type SubtitlePreferences,
+  type SubtitleStyle,
+  shiftCues,
+  splitCue,
+  validateCues,
+} from '@/lib/video-subtitles';
+
+export interface PanelSubtitleTrack {
+  index: number;
+  codec: string;
+  language: string | null;
+  title: string | null;
+  isDefault?: boolean;
+  isForced?: boolean;
+  bitmap?: boolean;
+  ass: boolean;
+  vttUrl: string;
+  assUrl: string | null;
+}
+
+/**
+ * Video slice 10 sidebar section (parity §7): embedded track switch /
+ * disable + dual secondary, external file load (all formats, charset
+ * override), auto-load beside media, language/forced/SDH preferences,
+ * text styling + position, cue editor (shift/split/merge/edit/export),
+ * provider search/download by hash, extract + save-alongside, and
+ * CC/teletext/font status. Playback state stays panel-owned.
+ */
+export function VideoSubtitlesSection({
+  currentPath,
+  tracks,
+  subtitleIndex,
+  secondaryIndex,
+  onSelect,
+  onSelectSecondary,
+  onExternalVtt,
+  style,
+  onStyle,
+  prefs,
+  onPrefs,
+}: {
+  currentPath: string;
+  tracks: PanelSubtitleTrack[];
+  subtitleIndex: number | null;
+  secondaryIndex: number | null;
+  onSelect: (track: PanelSubtitleTrack | null) => void;
+  onSelectSecondary: (track: PanelSubtitleTrack | null) => void;
+  onExternalVtt: (vtt: string, label: string) => void;
+  style: SubtitleStyle;
+  onStyle: (style: SubtitleStyle) => void;
+  prefs: SubtitlePreferences;
+  onPrefs: (prefs: SubtitlePreferences) => void;
+}) {
+  const trpc = useTRPC();
+  const [externalPath, setExternalPath] = useState('');
+  const [charset, setCharset] = useState<string>('');
+  const [languages, setLanguages] = useState(prefs.languages.join(', '));
+  const [cues, setCues] = useState<Cue[]>([]);
+  const [cueLabel, setCueLabel] = useState('');
+  const [selectedCue, setSelectedCue] = useState(0);
+  const [shiftMs, setShiftMs] = useState('500');
+  const [query, setQuery] = useState('');
+  const [status, setStatus] = useState<string[]>([]);
+  const onError = (error: unknown) =>
+    toast.error(error instanceof Error ? error.message : 'Subtitle action failed');
+  const disabled = !currentPath;
+
+  const applyCues = (next: Cue[], label: string) => {
+    setCues(next);
+    setCueLabel(label);
+    setSelectedCue(0);
+  };
+  const loadExternal = useMutation(
+    trpc.video.subtitleFile.mutationOptions({
+      onSuccess: (result) => {
+        applyCues(result.cues, result.path);
+        onExternalVtt(result.vtt, result.path);
+        toast.success(
+          `Subtitles loaded (${result.format}, ${result.charset}${result.detectedCharset ? ' detected' : ''}, ${result.cues.length} cues)`,
+        );
+      },
+      onError,
+    }),
+  );
+  const autoLoad = useMutation(
+    trpc.video.subtitleAutoLoad.mutationOptions({
+      onSuccess: (result) => {
+        if (result.best) {
+          applyCues(result.best.cues, result.best.path);
+          onExternalVtt(result.best.vtt, result.best.path);
+          toast.success(`Auto-loaded ${result.best.path}`);
+        } else toast.add({ title: 'No subtitle file beside this media.' });
+        setStatus(
+          result.candidates.map(
+            (c) =>
+              `${c.path} — ${c.language ?? 'unknown language'}${c.forced ? ', forced' : ''}${c.sdh ? ', SDH' : ''}`,
+          ),
+        );
+      },
+      onError,
+    }),
+  );
+  const info = useMutation(
+    trpc.video.subtitleInfo.mutationOptions({
+      onSuccess: (result) =>
+        setStatus([
+          `Movie hash ${result.hash}`,
+          ...result.captions.notes,
+          result.captions.cea608 || result.captions.cea708
+            ? 'CEA captions embedded — use Extract captions.'
+            : 'No CEA-608/708 captions detected.',
+          result.captions.teletext
+            ? 'Teletext subtitles present (stated; text-page extraction depends on ffmpeg exposure).'
+            : 'No teletext subtitles.',
+        ]),
+      onError,
+    }),
+  );
+  const extract = useMutation(
+    trpc.video.subtitleExtract.mutationOptions({
+      onSuccess: (result) => download(result.fileName, result.content),
+      onError,
+    }),
+  );
+  const extractCaptions = useMutation(
+    trpc.video.subtitleExtractCaptions.mutationOptions({
+      onSuccess: (result) => download('captions.srt', result.content),
+      onError,
+    }),
+  );
+  const save = useMutation(
+    trpc.video.subtitleSave.mutationOptions({
+      onSuccess: (result) => toast.success(`Saved ${result.path}`),
+      onError,
+    }),
+  );
+  const search = useMutation(trpc.video.subtitleSearch.mutationOptions({ onError }));
+  const downloadProvider = useMutation(
+    trpc.video.subtitleDownload.mutationOptions({
+      onSuccess: (result) => {
+        onExternalVtt(result.vtt, result.path);
+        toast.success(`Downloaded subtitles saved as ${result.path}`);
+      },
+      onError,
+    }),
+  );
+
+  const download = (fileName: string, content: string) => {
+    const url = URL.createObjectURL(new Blob([content], { type: 'text/plain' }));
+    const anchor = document.createElement('a');
+    anchor.href = url;
+    anchor.download = fileName;
+    anchor.click();
+    URL.revokeObjectURL(url);
+  };
+  const trackLabel = (track: PanelSubtitleTrack) =>
+    `${track.language ?? 'und'} · ${track.title ?? track.codec}${track.isForced ? ' · forced' : ''}${isSdhTrack(track) ? ' · SDH' : ''}${track.bitmap ? ' · bitmap (burn-in)' : ''}`;
+  const issues = validateCues(cues);
+  const cue = cues[selectedCue];
+
+  return (
+    <section className="flex flex-col gap-2">
+      <h3 className="flex items-center gap-1 text-xs font-semibold uppercase tracking-wide text-muted-foreground">
+        <Captions className="size-3.5" /> Subtitles
+      </h3>
+
+      <div className="flex flex-col gap-1">
+        <Button
+          size="sm"
+          variant={subtitleIndex === null ? 'default' : 'outline'}
+          onClick={() => onSelect(null)}
+        >
+          Off
+        </Button>
+        {tracks.map((track) => (
+          <div key={track.index} className="flex gap-1">
+            <Button
+              size="sm"
+              className="min-w-0 flex-1 justify-start"
+              variant={subtitleIndex === track.index ? 'default' : 'outline'}
+              disabled={track.bitmap}
+              onClick={() => onSelect(track)}
+            >
+              <span className="truncate">{trackLabel(track)}</span>
+            </Button>
+            <Button
+              size="sm"
+              variant={secondaryIndex === track.index ? 'default' : 'outline'}
+              disabled={track.bitmap || track.ass}
+              title="Dual subtitle (secondary track)"
+              onClick={() => onSelectSecondary(secondaryIndex === track.index ? null : track)}
+            >
+              2nd
+            </Button>
+            <Button
+              size="sm"
+              variant="outline"
+              disabled={disabled || track.bitmap}
+              title="Extract track to SRT"
+              onClick={() =>
+                extract.mutate({ path: currentPath, streamIndex: track.index, format: 'srt' })
+              }
+            >
+              <Download className="size-3.5" />
+            </Button>
+          </div>
+        ))}
+        {tracks.length === 0 ? (
+          <p className="text-xs text-muted-foreground">No embedded subtitle tracks.</p>
+        ) : null}
+      </div>
+
+      <div className="flex gap-1">
+        <Input
+          value={languages}
+          onChange={(event) => setLanguages(event.target.value)}
+          placeholder="Preferred languages, e.g. cs, en"
+          aria-label="Preferred subtitle languages"
+        />
+        <Button
+          size="sm"
+          variant="outline"
+          onClick={() =>
+            onPrefs({
+              ...prefs,
+              languages: languages.split(/[,\s]+/).filter(Boolean),
+            })
+          }
+        >
+          Apply
+        </Button>
+      </div>
+      <div className="flex flex-wrap gap-1">
+        <Button
+          size="sm"
+          variant={prefs.preferForced ? 'default' : 'outline'}
+          onClick={() => onPrefs({ ...prefs, preferForced: !prefs.preferForced })}
+        >
+          Prefer forced
+        </Button>
+        <Button
+          size="sm"
+          variant={prefs.preferSdh ? 'default' : 'outline'}
+          onClick={() => onPrefs({ ...prefs, preferSdh: !prefs.preferSdh })}
+        >
+          Prefer SDH
+        </Button>
+        <Button
+          size="sm"
+          variant="outline"
+          disabled={disabled || autoLoad.isPending}
+          onClick={() =>
+            autoLoad.mutate({
+              mediaPath: currentPath,
+              preferredLanguages: prefs.languages,
+              loadBest: true,
+            })
+          }
+        >
+          <Wand2 className="size-3.5" /> Auto-load
+        </Button>
+        <Button
+          size="sm"
+          variant="outline"
+          disabled={disabled || info.isPending}
+          onClick={() => info.mutate({ path: currentPath })}
+        >
+          CC / fonts
+        </Button>
+        <Button
+          size="sm"
+          variant="outline"
+          disabled={disabled || extractCaptions.isPending}
+          onClick={() => extractCaptions.mutate({ path: currentPath })}
+        >
+          Extract captions
+        </Button>
+      </div>
+
+      <div className="flex gap-1">
+        <Input
+          value={externalPath}
+          onChange={(event) => setExternalPath(event.target.value)}
+          placeholder="External subtitle path (.srt/.ass/.sub/.ttml…)"
+          aria-label="External subtitle path"
+        />
+        <select
+          value={charset}
+          onChange={(event) => setCharset(event.target.value)}
+          aria-label="Subtitle charset"
+          className="rounded-md border bg-background px-1 text-xs"
+        >
+          <option value="">Auto charset</option>
+          {SUBTITLE_CHARSETS.map((name) => (
+            <option key={name} value={name}>
+              {name}
+            </option>
+          ))}
+        </select>
+        <Button
+          size="sm"
+          variant="outline"
+          disabled={!externalPath.trim() || loadExternal.isPending}
+          onClick={() =>
+            loadExternal.mutate({
+              path: externalPath.trim(),
+              charset: (charset || null) as never,
+              fps: 25,
+            })
+          }
+        >
+          Load
+        </Button>
+      </div>
+
+      <div className="grid grid-cols-2 gap-1 text-xs">
+        <div className="flex items-center justify-between gap-1">
+          Size %
+          <Input
+            type="number"
+            value={style.fontSizePercent}
+            onChange={(e) =>
+              onStyle(normalizeSubtitleStyle({ ...style, fontSizePercent: Number(e.target.value) }))
+            }
+          />
+        </div>
+        <div className="flex items-center justify-between gap-1">
+          Bottom %
+          <Input
+            type="number"
+            value={style.bottomOffsetPercent}
+            onChange={(e) =>
+              onStyle(
+                normalizeSubtitleStyle({ ...style, bottomOffsetPercent: Number(e.target.value) }),
+              )
+            }
+          />
+        </div>
+        <div className="flex items-center justify-between gap-1">
+          Text
+          <input
+            type="color"
+            value={style.color}
+            onChange={(e) => onStyle(normalizeSubtitleStyle({ ...style, color: e.target.value }))}
+          />
+        </div>
+        <div className="flex items-center justify-between gap-1">
+          Background
+          <input
+            type="color"
+            value={style.backgroundColor}
+            onChange={(e) =>
+              onStyle(normalizeSubtitleStyle({ ...style, backgroundColor: e.target.value }))
+            }
+          />
+        </div>
+        <div className="flex items-center justify-between gap-1">
+          BG opacity
+          <Input
+            type="number"
+            step="0.05"
+            min="0"
+            max="1"
+            value={style.backgroundOpacity}
+            onChange={(e) =>
+              onStyle(
+                normalizeSubtitleStyle({ ...style, backgroundOpacity: Number(e.target.value) }),
+              )
+            }
+          />
+        </div>
+        <div className="flex items-center justify-between gap-1">
+          Outline px
+          <Input
+            type="number"
+            min="0"
+            max="4"
+            value={style.outlineWidthPx}
+            onChange={(e) =>
+              onStyle(normalizeSubtitleStyle({ ...style, outlineWidthPx: Number(e.target.value) }))
+            }
+          />
+        </div>
+      </div>
+      <div className="flex gap-1">
+        <Input
+          value={style.fontFamily}
+          onChange={(e) =>
+            onStyle(normalizeSubtitleStyle({ ...style, fontFamily: e.target.value }))
+          }
+          aria-label="Subtitle font family"
+        />
+        <Button
+          size="sm"
+          variant={style.bold ? 'default' : 'outline'}
+          onClick={() => onStyle(normalizeSubtitleStyle({ ...style, bold: !style.bold }))}
+        >
+          Bold
+        </Button>
+      </div>
+
+      {cues.length > 0 ? (
+        <div className="flex flex-col gap-1">
+          <p className="truncate text-xs text-muted-foreground">
+            Editor: {cueLabel} · {cues.length} cues
+            {issues.length ? ` · ${issues.length} issue(s)` : ''}
+          </p>
+          <div className="flex gap-1">
+            <Input
+              type="number"
+              value={selectedCue + 1}
+              min={1}
+              max={cues.length}
+              onChange={(e) =>
+                setSelectedCue(Math.min(cues.length - 1, Math.max(0, Number(e.target.value) - 1)))
+              }
+              aria-label="Cue number"
+            />
+            <Input
+              value={shiftMs}
+              onChange={(e) => setShiftMs(e.target.value)}
+              aria-label="Shift milliseconds"
+            />
+            <Button
+              size="sm"
+              variant="outline"
+              onClick={() => setCues(shiftCues(cues, Number(shiftMs || 0) / 1000))}
+            >
+              Shift ms
+            </Button>
+          </div>
+          {cue ? (
+            <>
+              <div className="flex gap-1">
+                <Input
+                  type="number"
+                  step="0.1"
+                  value={cue.startSec}
+                  onChange={(e) =>
+                    setCues(editCue(cues, selectedCue, { startSec: Number(e.target.value) }))
+                  }
+                  aria-label="Cue start seconds"
+                />
+                <Input
+                  type="number"
+                  step="0.1"
+                  value={cue.endSec}
+                  onChange={(e) =>
+                    setCues(editCue(cues, selectedCue, { endSec: Number(e.target.value) }))
+                  }
+                  aria-label="Cue end seconds"
+                />
+              </div>
+              <textarea
+                value={cue.text}
+                onChange={(e) => setCues(editCue(cues, selectedCue, { text: e.target.value }))}
+                aria-label="Cue text"
+                className="min-h-16 rounded-md border bg-background px-2 py-1 text-sm"
+              />
+            </>
+          ) : null}
+          <div className="flex flex-wrap gap-1">
+            <Button
+              size="sm"
+              variant="outline"
+              onClick={() => setCues(splitCue(cues, selectedCue))}
+            >
+              Split
+            </Button>
+            <Button
+              size="sm"
+              variant="outline"
+              onClick={() => setCues(mergeCues(cues, selectedCue))}
+            >
+              Merge next
+            </Button>
+            <Button
+              size="sm"
+              variant="outline"
+              disabled={disabled || save.isPending}
+              onClick={() =>
+                save.mutate({
+                  mediaPath: currentPath,
+                  cues,
+                  format: 'srt',
+                  language: prefs.languages[0] ?? null,
+                  overwrite: false,
+                })
+              }
+            >
+              Save alongside
+            </Button>
+            {(['srt', 'vtt', 'ass'] as const).map((format) => (
+              <Button
+                key={format}
+                size="sm"
+                variant="outline"
+                onClick={() => {
+                  void import('@/lib/video-subtitles').then((mod) =>
+                    download(`subtitles.${format}`, mod.cuesToFormat(cues, format)),
+                  );
+                }}
+              >
+                Export {format.toUpperCase()}
+              </Button>
+            ))}
+          </div>
+        </div>
+      ) : null}
+
+      <div className="flex gap-1">
+        <Input
+          value={query}
+          onChange={(event) => setQuery(event.target.value)}
+          placeholder="Provider search title (hash used too)"
+          aria-label="Subtitle provider search"
+        />
+        <Button
+          size="sm"
+          variant="outline"
+          disabled={search.isPending || (!query.trim() && disabled)}
+          onClick={() =>
+            search.mutate({
+              query,
+              mediaPath: currentPath || null,
+              languages: prefs.languages,
+              preferSdh: prefs.preferSdh,
+            })
+          }
+        >
+          <Search className="size-3.5" />
+        </Button>
+      </div>
+      {(search.data?.results ?? []).slice(0, 8).map((result) => (
+        <div key={result.fileId} className="flex items-center gap-1 text-xs">
+          <span className="min-w-0 flex-1 truncate">
+            {result.language ?? 'und'} · {result.release || 'release'} · ↓{result.downloads} · ★
+            {result.rating}
+            {result.hashMatch ? ' · hash match' : ''}
+            {result.hearingImpaired ? ' · SDH' : ''}
+          </span>
+          <Button
+            size="sm"
+            variant="outline"
+            disabled={disabled || downloadProvider.isPending}
+            onClick={() =>
+              downloadProvider.mutate({
+                fileId: result.fileId,
+                mediaPath: currentPath,
+                language: result.language,
+                overwrite: false,
+              })
+            }
+          >
+            Get
+          </Button>
+        </div>
+      ))}
+      {status.map((line) => (
+        <p key={line} className="text-xs text-muted-foreground">
+          {line}
+        </p>
+      ))}
+    </section>
+  );
+}

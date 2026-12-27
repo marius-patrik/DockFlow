@@ -14,6 +14,11 @@ export const WHATS_NEW: WhatsNewEntry[] = [
   },
   {
     date: '2026-12-27',
+    title: 'Cast to DLNA TVs and share your library over DLNA, with Chromecast/AirPlay pickers',
+    surface: 'Video panel → Cast & DLNA',
+  },
+  {
+    date: '2026-12-27',
     title:
       'Live Shape canvas widgets: drag corner radius, pie angles, polygon sides, star inner radius and line endpoints on the canvas; preview-bounds preference',
     surface: 'Vector',
@@ -302,6 +307,17 @@ export const WHATS_NEW: WhatsNewEntry[] = [
     date: '2026-12-27',
     title: 'Editor settings: font, guides, folding, minimap, hints and more in Settings → Editor',
     surface: 'Settings → Editor',
+  },
+  {
+    date: '2026-12-27',
+    title:
+      'Video snapshots: subtitle/adjustment/crop toggles, sequential save folder, copy frame, burst/scene extraction',
+    surface: 'Video panel → Snapshot & frames',
+  },
+  {
+    date: '2026-12-27',
+    title: 'Video preferences: every VLC preference area, searchable advanced tree, import/export',
+    surface: 'Video panel / Settings → Video',
   },
   {
     date: '2026-12-27',

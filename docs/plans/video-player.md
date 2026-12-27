@@ -1,6 +1,132 @@
 # Video Player (VLC Parity) — Plan + Contract
 
-Status: **slice 8 implemented** (open/sources §1: workspace
+Status: **slice 20 implemented** (UPnP/DLNA, cast & renderers §24
+complete: SSDP discovery, DLNA renderer AVTransport/RenderingControl
+with sink-aware direct/transcode profiles, tokenised DLNA media
+server over the account library, toolbar renderer picker,
+Chromecast Remote Playback + AirPlay picker with honest status;
+pure `src/lib/video-cast.ts`, `video.castCatalogue/upnpDiscover/
+rendererProtocolInfo/rendererPlay/rendererControl/dlnaShare*`
+auto-MCP; 228/474 parity; contract `docs/plans/video-cast-dlna.md`).
+**slice 19 implemented** (stream output §21 complete +
+§20 hardware-encoder status + §32 watch-together: progressive
+tokenised HTTP MPEG-TS beside HLS, tee duplicate output
+(primary + recording + push, `+global_header` fixing the empty
+matroska recording slave), TTL for udp/rtp, SAP announcement
+(RFC 2974/SDP, deletion on stop) with preview, watch rooms by
+code carrying the sout HLS URL with host transport + drift
+readout + chat, HW encoder family status in panel; pure
+`src/lib/video-sout.ts`, `video.soutCatalogue/sapPreview/
+watchRoom*` auto-MCP; 222/474 parity; contract
+`docs/plans/video-sout-watch.md`).
+**slice 18 implemented** (recording/timeshift §19 +
+convert remainder §20: rolling MPEG-TS timeshift ring with
+behind-live clamp + buffered-range export, §17 recording
+directory/pattern wired into record/schedule/export, convert
+dialog with custom-profile editor (shared container/codec
+validation), logo overlay + bitmap-subtitle burn-in via
+filter_complex; pure `src/lib/video-recording.ts`,
+`video.timeshiftStart/Status/Stop/Export/recordingNamePreview/
+customProfileValidate` auto-MCP; 216/474 parity).
+**slice 17 implemented** (snapshot & frame capture §18:
+PNG/JPEG snapshot with subtitles/adjustments/crop toggles, original
+vs display resolution, sequential {seq} naming into a workspace
+save folder (shared path guard, never overwrites; empty folder
+downloads), copy frame to system clipboard + Dockflow clipboard
+history, burst / every-N-seconds / scene-change extraction capped
+at 120 frames, preview toast with Open/Reveal + sidebar preview
+gallery; pure `src/lib/video-snapshot.ts`,
+`video.snapshotCatalogue/snapshot/frameExtraction` auto-MCP;
+211/474 parity).
+**slice 16 implemented** (preferences §17: 48-knob typed
+catalogue over all eight VLC preference areas as canonical `video.*`
+settings keys — Settings → Video section + panel Preferences section
+with simple/advanced searchable tree, per-area/all reset with
+confirmation, versioned JSON import/export, diff vs stock; keys are
+theme-managed and every built-in profile ships a `video.json` layer;
+mouse-wheel action/step + snapshot format/pattern wired end-to-end,
+language-order ranking + filename-pattern engines;
+`video.preferencesCatalogue/Validate/Reset/Export/Import/Search`
+auto-MCP; 205/474 parity. Remaining consumption of some defaults
+(EQ/language/cache/stream-chain) by playback pending).
+**slice 15 implemented** (network remainder §15 + frame
+handling §16: manual HLS quality override/cap, digest+basic auth
+probe, advanced-open UI, proxy, cache/reconnect settings + plan,
+SAP/SDP sessions, page-URL yt-dlp format extraction, UPnP/DLNA
+browse, renderer status; cadence analysis — auto-deinterlace,
+field-order/double-rate/decimation filter chain, drop/dup + A/V
+sync policy, refresh judder, VFR + TS recovery engines;
+`video.streamingCatalogue/qualitySelect/cachePolicy/digestProbe/
+sapParse/pageUrlProbe/upnpBrowse/frameAnalysis` auto-MCP;
+193/474 parity. DASH in-player restriction, automatic reconnect/
+frame-policy player loops, renderer push pending).
+**slice 14 implemented** (library views §12 remainder +
+metadata §13: movies/shows/music-videos/other classification,
+season grouping with missing episodes, collections, duplicate
+detection, grid/list browse with genre/year/rating/watched/
+resolution filters, embedded + folder poster art, cached server
+thumbnails, media-information readout over a rich probe
+(profile/level/pixFmt/bit depth/colour/HDR/layout/sample rate/
+stream bitrate/attachments), tag write-back, cover/attachment
+extract, SHA-256 verify, library JSON export/import + rebuild,
+playback-statistics engine; `video.libraryViews/Browse`,
+`posterArt`, `thumbnail`, `mediaInfo`, `editTags`,
+`extractAttachment`, `checksum`, `playbackStatistics`,
+`libraryExport/Import/Rebuild` auto-MCP; 181/474 parity. Fetched
+poster provider, MKV editions, live statistics readout pending).
+**slice 13 implemented** (playlist & queue §11 + chapters/
+bookmarks §14: virtualised playlist table with column sort/filter,
+drag-reorder, duplicates, dead-entry + duplicate clean, metadata
+edit, M3U/XSPF export + M3U/PLS/XSPF/ASX/WPL/CUE import, seeded
+shuffle materialised; play queue distinct from playlists with
+play-next insertion, repeat/shuffle/skip-watched visible state,
+context menu per item, totals/remaining; chapter menu + timeline
+markers with name hover; bookmark rename + JSON export/import,
+Postgres-synced; `video.playlist*`/`queuePlan`/`bookmark*` auto-MCP;
+168/474 parity. Chapter hotkeys, MKV editions, manual skip markers
+pending). **slice 12 implemented** (audio output & effects §10:
+ordered server -af chain — loudnorm normalisation targets, 10-band
+EQ + 11 presets + preamp, compressor/night presets, spatial
+widen/mono/reverse/bs2b crossfeed/binaural, rubberband pitch,
+karaoke centre cut, dialogue stage, ReplayGain track/album with
+peak cap, resample rate/quality last; reorderable stages + bypass
+all, global/per-file persistence, audio-transcode pipeline when the
+chain is non-default; `video.audioCatalogue` + `video.replayGainScan`
+(scan/write tags, album gain) auto-MCP; client output-device
+setSinkId, spectrum/scope/VU/cover visualisation overlay
+(same-origin only), queue crossfade fades + gapless preload;
+155/474 parity. Overlapping dual-deck crossfade, sample-accurate
+gapless, true HRTF, embedded cover-art extraction pending).
+**slice 11 implemented** (display & adjustments §8 + window
+§9: client-live aspect/crop incl. interactive rect/zoom+pan/fit/
+rotate/flip with A/C/Z hotkeys, server effect chain — sharpen/blur/
+grain/sepia/invert/posterize/chroma-key/motion-blur/gradient/edge/
+emboss/water/mirror/kaleidoscope/psychedelic/puzzle, logo/marquee/
+timecode/scope overlays, all VLC deinterlace modes as ffmpeg
+equivalents, detelecine, fps/minterpolate, HDR tone-map curves,
+colour-space conversion + gamut readout, global/per-file persistence
++ reset; fullscreen/PiP/mini/minimal, wake lock, pause-when-hidden
+vs background playback, tab title, cursor/controls auto-hide, touch
+double-tap/swipe/pinch; pure `src/lib/video-display.ts`,
+`video.displayCatalogue` auto-MCP, snapshot honours geometry+effects;
+143/474 parity. Live server-effect sliders, threshold filter,
+window-size coupling, Tauri always-on-top/chosen-display pending).
+**slice 10 implemented** (subtitles §7, see changelog; 109/474).
+**slice 9 implemented** (playback controls + seeking §5/§6:
+transport bar extracted to `VideoTransport`, hold-to-scrub jump buttons,
+configurable short/long jumps, chapter-aware prev/next, frame stepping
+at probe fps, rate presets 0.1–31.25× + fine steps + pitch toggle,
+click-to-toggle time display + ms, go-to-time (timestamp/%/chapter),
+A–B loop with repeat count, buffered-range bar + buffering indicator,
+OSD (title/volume/rate/seek, off option), VLC hotkeys + Media Session,
+per-file rate/volume/mute/audio+subtitle delay remembered, server
+audio-delay sync (`audioDelayMs` option: adelay/atrim, forces
+audio-transcode), subtitle delay + fps resync on native cue tracks,
+end-of-media behaviour setting, mid-stream retry with backoff at
+position, audio-only display toggle; pure `src/lib/video-playback.ts`
++ unit tests; 91/474 parity. ASS cue shifting, MCP control tool,
+shuffle, master volume, OSD styling, server frame fetch pending).
+**slice 8 implemented** (open/sources §1: workspace
 file/folder picker multi-select media/all-files, folder + playlist
 (M3U/PLS/XSPF/ASX/WPL/CUE) resolution into a queue with
 next/previous/loop/auto-advance, enqueue vs replace, panel

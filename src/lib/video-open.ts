@@ -204,6 +204,12 @@ export interface QueueItem {
   target: string;
   kind: 'file' | 'url';
   title: string;
+  durationSec?: number | null;
+  artist?: string | null;
+  album?: string | null;
+  track?: number | null;
+  rating?: number;
+  watched?: boolean;
 }
 
 /** Enqueue without duplicating the currently queued target order. */
