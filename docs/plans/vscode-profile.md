@@ -282,3 +282,24 @@ Nothing installed by this plan; picks needed before slices 3/11.
   tabSize 4 + insertSpaces as layout data. Parity 18 -> 21/652.
   Remaining slice 6: extension status items only. Remaining slices:
   3 (Codicon/Seti dependency pick), 9, 10, 11.
+- 2026-12-27: slice 9 (settings data, editor namespace) — 32 new
+  general `editor.*` settings (font family/ligatures, line height,
+  detect indentation, smooth scrolling, scroll beyond last line,
+  render whitespace/control characters, bracket colourisation +
+  guides, sticky scroll, inlay hints, code lens, hover delay,
+  parameter hints, quick/snippet suggestions, folding + controls,
+  links, colour decorators, occurrences/selection highlight, match
+  brackets, format on type/paste, smooth caret, ambiguous-Unicode
+  highlight, minimap characters/max column/autohide), all
+  theme-managed and resolved by the pure, unit-tested
+  `src/lib/editor-options/resolve-editor-settings-options.ts` into
+  `useMonacoOptions` (stock defaults < settings < caller; reduced
+  motion still wins). Schema defaults reproduce stock Dockflow; the
+  VS Code profile ships its differing defaults (detect indentation,
+  control characters, scroll beyond last line, minimap characters,
+  max column 120) as layout data. Parity §28: 39 editor keys flipped
+  (incl. pre-existing fontSize/tabSize/insertSpaces/wordWrap/minimap/
+  formatOnSave/rulers), 21 -> 60 checked / 591 open. Remaining
+  slice 9: workbench/window/files/explorer/search/terminal/scm keys,
+  keybindings editor + VS Code keymap data, command id/title data
+  (§30). Remaining slices: 3 (Codicon/Seti dependency pick), 10, 11.

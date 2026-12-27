@@ -417,47 +417,47 @@
 - [ ] Setting `window.autoDetectColorScheme`
 - [ ] Setting `workbench.preferredDarkColorTheme`
 - [ ] Setting `workbench.preferredLightColorTheme`
-- [ ] Setting `editor.fontFamily`
-- [ ] Setting `editor.fontSize`
-- [ ] Setting `editor.fontLigatures`
-- [ ] Setting `editor.lineHeight`
-- [ ] Setting `editor.tabSize`
-- [ ] Setting `editor.insertSpaces`
-- [ ] Setting `editor.detectIndentation`
-- [ ] Setting `editor.wordWrap`
-- [ ] Setting `editor.minimap.enabled`
-- [ ] Setting `editor.minimap.renderCharacters`
-- [ ] Setting `editor.minimap.maxColumn`
-- [ ] Setting `editor.minimap.autohide`
+- [x] Setting `editor.fontFamily` — 2026-12-27 slice 9 as general `editor.fontFamily` (empty = theme mono; VS Code profile mono stack in color layer); theme-managed, wired in `useMonacoOptions` for every Monaco surface, unit-tested resolver
+- [x] Setting `editor.fontSize` — 2026-12-27 slice 9 as general `editor.fontSize` (VS Code profile ships 14 as layout data); theme-managed, wired in `useMonacoOptions` for every Monaco surface, unit-tested resolver
+- [x] Setting `editor.fontLigatures` — 2026-12-27 slice 9 as general `editor.fontLigatures`; theme-managed, wired in `useMonacoOptions` for every Monaco surface, unit-tested resolver
+- [x] Setting `editor.lineHeight` — 2026-12-27 slice 9 as general `editor.lineHeight` (0 = density/theme automatic); theme-managed, wired in `useMonacoOptions` for every Monaco surface, unit-tested resolver
+- [x] Setting `editor.tabSize` — 2026-12-27 slice 9 as general `editor.tabSize` (VS Code profile ships 4; status-bar picker writes it); theme-managed, wired in `useMonacoOptions` for every Monaco surface, unit-tested resolver
+- [x] Setting `editor.insertSpaces` — 2026-12-27 slice 9 as general `editor.insertSpaces` (VS Code profile ships true; status-bar picker writes it); theme-managed, wired in `useMonacoOptions` for every Monaco surface, unit-tested resolver
+- [x] Setting `editor.detectIndentation` — 2026-12-27 slice 9 as general `editor.detectIndentation` (VS Code profile ships true); theme-managed, wired in `useMonacoOptions` for every Monaco surface, unit-tested resolver
+- [x] Setting `editor.wordWrap` — 2026-12-27 slice 9 as general `editor.wordWrap` boolean; theme-managed, wired in `useMonacoOptions` for every Monaco surface, unit-tested resolver
+- [x] Setting `editor.minimap.enabled` — 2026-12-27 slice 9 as general `editor.minimap` (VS Code profile ships true); theme-managed, wired in `useMonacoOptions` for every Monaco surface, unit-tested resolver
+- [x] Setting `editor.minimap.renderCharacters` — 2026-12-27 slice 9 as general `editor.minimapRenderCharacters` (VS Code profile ships true); theme-managed, wired in `useMonacoOptions` for every Monaco surface, unit-tested resolver
+- [x] Setting `editor.minimap.maxColumn` — 2026-12-27 slice 9 as general `editor.minimapMaxColumn` (0 = theme variable; VS Code profile ships 120); theme-managed, wired in `useMonacoOptions` for every Monaco surface, unit-tested resolver
+- [x] Setting `editor.minimap.autohide` — 2026-12-27 slice 9 as general `editor.minimapAutohide` none/mouseover/scroll; theme-managed, wired in `useMonacoOptions` for every Monaco surface, unit-tested resolver
 - [ ] Setting `editor.cursorStyle`
 - [ ] Setting `editor.cursorBlinking`
-- [ ] Setting `editor.cursorSmoothCaretAnimation`
-- [ ] Setting `editor.smoothScrolling`
-- [ ] Setting `editor.scrollBeyondLastLine`
-- [ ] Setting `editor.renderWhitespace`
-- [ ] Setting `editor.renderControlCharacters`
-- [ ] Setting `editor.unicodeHighlight.ambiguousCharacters`
-- [ ] Setting `editor.bracketPairColorization.enabled`
-- [ ] Setting `editor.guides.bracketPairs`
-- [ ] Setting `editor.guides.indentation`
-- [ ] Setting `editor.stickyScroll.enabled`
-- [ ] Setting `editor.inlayHints.enabled`
-- [ ] Setting `editor.codeLens`
-- [ ] Setting `editor.hover.delay`
-- [ ] Setting `editor.suggest.showSnippets`
-- [ ] Setting `editor.quickSuggestions`
-- [ ] Setting `editor.parameterHints.enabled`
-- [ ] Setting `editor.formatOnSave`
-- [ ] Setting `editor.formatOnType`
-- [ ] Setting `editor.formatOnPaste`
-- [ ] Setting `editor.folding`
-- [ ] Setting `editor.showFoldingControls`
-- [ ] Setting `editor.links`
-- [ ] Setting `editor.colorDecorators`
-- [ ] Setting `editor.occurrencesHighlight`
-- [ ] Setting `editor.selectionHighlight`
-- [ ] Setting `editor.matchBrackets`
-- [ ] Setting `editor.rulers`
+- [x] Setting `editor.cursorSmoothCaretAnimation` — 2026-12-27 slice 9 as general `editor.cursorSmoothCaretAnimation` on/explicit/off (reduced motion forces off); theme-managed, wired in `useMonacoOptions` for every Monaco surface, unit-tested resolver
+- [x] Setting `editor.smoothScrolling` — 2026-12-27 slice 9 as general `editor.smoothScrolling` (reduced motion forces off); theme-managed, wired in `useMonacoOptions` for every Monaco surface, unit-tested resolver
+- [x] Setting `editor.scrollBeyondLastLine` — 2026-12-27 slice 9 as general `editor.scrollBeyondLastLine` (VS Code profile ships true); theme-managed, wired in `useMonacoOptions` for every Monaco surface, unit-tested resolver
+- [x] Setting `editor.renderWhitespace` — 2026-12-27 slice 9 as general `editor.renderWhitespace` none/boundary/selection/trailing/all; theme-managed, wired in `useMonacoOptions` for every Monaco surface, unit-tested resolver
+- [x] Setting `editor.renderControlCharacters` — 2026-12-27 slice 9 as general `editor.renderControlCharacters` (VS Code profile ships true); theme-managed, wired in `useMonacoOptions` for every Monaco surface, unit-tested resolver
+- [x] Setting `editor.unicodeHighlight.ambiguousCharacters` — 2026-12-27 slice 9 as general `editor.unicodeHighlightAmbiguous`; theme-managed, wired in `useMonacoOptions` for every Monaco surface, unit-tested resolver
+- [x] Setting `editor.bracketPairColorization.enabled` — 2026-12-27 slice 9 as general `editor.bracketPairColorization`; theme-managed, wired in `useMonacoOptions` for every Monaco surface, unit-tested resolver
+- [x] Setting `editor.guides.bracketPairs` — 2026-12-27 slice 9 as general `editor.guidesBracketPairs`; theme-managed, wired in `useMonacoOptions` for every Monaco surface, unit-tested resolver
+- [x] Setting `editor.guides.indentation` — 2026-12-27 slice 9 as general `editor.guidesIndentation`; theme-managed, wired in `useMonacoOptions` for every Monaco surface, unit-tested resolver
+- [x] Setting `editor.stickyScroll.enabled` — 2026-12-27 slice 9 as general `editor.stickyScroll`; theme-managed, wired in `useMonacoOptions` for every Monaco surface, unit-tested resolver
+- [x] Setting `editor.inlayHints.enabled` — 2026-12-27 slice 9 as general `editor.inlayHints` on/off/onUnlessPressed/offUnlessPressed; theme-managed, wired in `useMonacoOptions` for every Monaco surface, unit-tested resolver
+- [x] Setting `editor.codeLens` — 2026-12-27 slice 9 as general `editor.codeLens`; theme-managed, wired in `useMonacoOptions` for every Monaco surface, unit-tested resolver
+- [x] Setting `editor.hover.delay` — 2026-12-27 slice 9 as general `editor.hoverDelay` ms; theme-managed, wired in `useMonacoOptions` for every Monaco surface, unit-tested resolver
+- [x] Setting `editor.suggest.showSnippets` — 2026-12-27 slice 9 as general `editor.suggestShowSnippets`; theme-managed, wired in `useMonacoOptions` for every Monaco surface, unit-tested resolver
+- [x] Setting `editor.quickSuggestions` — 2026-12-27 slice 9 as general `editor.quickSuggestions` boolean; theme-managed, wired in `useMonacoOptions` for every Monaco surface, unit-tested resolver
+- [x] Setting `editor.parameterHints.enabled` — 2026-12-27 slice 9 as general `editor.parameterHints`; theme-managed, wired in `useMonacoOptions` for every Monaco surface, unit-tested resolver
+- [x] Setting `editor.formatOnSave` — 2026-12-27 slice 9 as general `editor.formatOnSave`; theme-managed, wired in `useMonacoOptions` for every Monaco surface, unit-tested resolver
+- [x] Setting `editor.formatOnType` — 2026-12-27 slice 9 as general `editor.formatOnType`; theme-managed, wired in `useMonacoOptions` for every Monaco surface, unit-tested resolver
+- [x] Setting `editor.formatOnPaste` — 2026-12-27 slice 9 as general `editor.formatOnPaste`; theme-managed, wired in `useMonacoOptions` for every Monaco surface, unit-tested resolver
+- [x] Setting `editor.folding` — 2026-12-27 slice 9 as general `editor.folding`; theme-managed, wired in `useMonacoOptions` for every Monaco surface, unit-tested resolver
+- [x] Setting `editor.showFoldingControls` — 2026-12-27 slice 9 as general `editor.showFoldingControls` mouseover/always/never; theme-managed, wired in `useMonacoOptions` for every Monaco surface, unit-tested resolver
+- [x] Setting `editor.links` — 2026-12-27 slice 9 as general `editor.links`; theme-managed, wired in `useMonacoOptions` for every Monaco surface, unit-tested resolver
+- [x] Setting `editor.colorDecorators` — 2026-12-27 slice 9 as general `editor.colorDecorators`; theme-managed, wired in `useMonacoOptions` for every Monaco surface, unit-tested resolver
+- [x] Setting `editor.occurrencesHighlight` — 2026-12-27 slice 9 as general `editor.occurrencesHighlight` off/singleFile/multiFile; theme-managed, wired in `useMonacoOptions` for every Monaco surface, unit-tested resolver
+- [x] Setting `editor.selectionHighlight` — 2026-12-27 slice 9 as general `editor.selectionHighlight`; theme-managed, wired in `useMonacoOptions` for every Monaco surface, unit-tested resolver
+- [x] Setting `editor.matchBrackets` — 2026-12-27 slice 9 as general `editor.matchBrackets` always/near/never; theme-managed, wired in `useMonacoOptions` for every Monaco surface, unit-tested resolver
+- [x] Setting `editor.rulers` — 2026-12-27 slice 9 as general `editor.rulers` multiselect columns; theme-managed, wired in `useMonacoOptions` for every Monaco surface, unit-tested resolver
 - [ ] Setting `editor.guides.highlightActiveIndentation`
 - [ ] Setting `editor.accessibilitySupport`
 - [ ] Setting `editor.screenReaderAnnounceInlineSuggestion`

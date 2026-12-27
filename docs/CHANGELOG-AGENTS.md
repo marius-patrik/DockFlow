@@ -1572,3 +1572,12 @@ Older entries: `docs/maintenance-log-archive.md`.
   status-item visibility toggles persisted per profile. No profile
   special cases; status elements extracted to
   `src/components/status-elements.tsx`.
+- 2026-12-27 VS Code slice 9 (settings data, parity 21 -> 60 checked /
+  591 open): 32 new general `editor.*` settings in settings.json, all
+  theme-managed, resolved by pure
+  `src/lib/editor-options/resolve-editor-settings-options.ts` into
+  `useMonacoOptions` for every Monaco surface (defaults reproduce
+  stock; reduced motion wins; caller overrides still win). VS Code
+  profile ships detect-indentation/control-characters/scroll-beyond/
+  minimap-characters/max-column as layout data. No profile special
+  cases. Unit tests 33/33 with settings-cleanup + theme-stack.
