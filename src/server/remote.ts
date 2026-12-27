@@ -4,7 +4,9 @@ import { TRPCError } from '@trpc/server';
 import { and, eq } from 'drizzle-orm';
 import { z } from 'zod';
 import { sshHosts } from '../db/schema';
+import { parseDnsStatus } from '../lib/tailscale/parse-dns-status';
 import { keyExpiryState, parseNetcheck } from '../lib/tailscale/parse-netcheck';
+import { parseCidrRouteList } from '../lib/tailscale/validate-cidr-route';
 import {
   parseServeStatus,
   parseTailscaleStatus,
@@ -79,7 +81,7 @@ async function status(userId: string): Promise<TailscaleStatus> {
     };
   }
   const serveRaw = await runTailscaleCli(userId, ['serve', 'status', '--json'], 10_000);
-  let serve = { serve: false, funnel: false };
+  let serve: ReturnType<typeof parseServeStatus> = { serve: false, funnel: false, mappings: [] };
   try {
     serve = parseServeStatus(JSON.parse(serveRaw.stdout || '{}'));
   } catch {
@@ -99,6 +101,7 @@ async function status(userId: string): Promise<TailscaleStatus> {
     version: versionText,
     serveEnabled: serve.serve,
     funnelEnabled: serve.funnel,
+    serveMappings: serve.mappings,
     shareUrl: serve.serve ? tailscaleShareUrl(parsed.self, config.serveHttpsPort ?? 443) : null,
     note:
       binary.mode === 'managed'
@@ -170,6 +173,9 @@ export const remoteRouter = t.router({
       } catch {
         authKey = undefined;
       }
+    }
+    if (input.advertiseRoutes && parseCidrRouteList(input.advertiseRoutes.join(',')) === null) {
+      throw new TRPCError({ code: 'BAD_REQUEST', message: 'Invalid subnet route CIDR' });
     }
     const result = await runTailscaleCli(userId, upArgs(input, authKey), 90_000);
     const current = await status(userId);
@@ -302,6 +308,66 @@ export const remoteRouter = t.router({
       const result = await runTailscaleCli(ctx.session.user.id, args);
       if (result.exitCode !== 0) throw cliError(result);
       return status(ctx.session.user.id);
+    }),
+
+  tailscaleSetRoutes: hostProcedure
+    .input(z.object({ routes: z.array(z.string().max(50)).max(20) }))
+    .mutation(async ({ ctx, input }) => {
+      const routes = parseCidrRouteList(input.routes.join(','));
+      if (routes === null) {
+        throw new TRPCError({ code: 'BAD_REQUEST', message: 'Invalid subnet route CIDR' });
+      }
+      const result = await runTailscaleCli(ctx.session.user.id, [
+        'set',
+        `--advertise-routes=${routes.join(',')}`,
+      ]);
+      if (result.exitCode !== 0) throw cliError(result);
+      return status(ctx.session.user.id);
+    }),
+  tailscaleAdvertiseExitNode: hostProcedure
+    .input(z.object({ enabled: z.boolean() }))
+    .mutation(async ({ ctx, input }) => {
+      const result = await runTailscaleCli(ctx.session.user.id, [
+        'set',
+        `--advertise-exit-node=${input.enabled}`,
+      ]);
+      if (result.exitCode !== 0) throw cliError(result);
+      return status(ctx.session.user.id);
+    }),
+  tailscaleDnsStatus: hostProcedure.mutation(async ({ ctx }) => {
+    const result = await runTailscaleCli(ctx.session.user.id, ['dns', 'status'], 30_000);
+    return {
+      ok: result.exitCode === 0,
+      dns: parseDnsStatus(result.stdout || result.stderr),
+    };
+  }),
+  tailscaleServeMapping: hostProcedure
+    .input(
+      z.object({
+        enabled: z.boolean(),
+        httpsPort: z.number().int().min(1).max(65535),
+        targetPort: z.number().int().min(1).max(65535).optional(),
+        path: z
+          .string()
+          .max(200)
+          .regex(/^\/[A-Za-z0-9._~/-]*$/)
+          .default('/'),
+      }),
+    )
+    .mutation(async ({ ctx, input }) => {
+      const userId = ctx.session.user.id;
+      const args = input.enabled
+        ? [
+            'serve',
+            '--bg',
+            `--https=${input.httpsPort}`,
+            `--set-path=${input.path}`,
+            `http://127.0.0.1:${input.targetPort ?? 5173}`,
+          ]
+        : ['serve', `--https=${input.httpsPort}`, `--set-path=${input.path}`, 'off'];
+      const result = await runTailscaleCli(userId, args);
+      if (result.exitCode !== 0) throw cliError(result);
+      return status(userId);
     }),
   tailscaleNetcheck: hostProcedure.mutation(async ({ ctx }) => {
     const result = await runTailscaleCli(ctx.session.user.id, ['netcheck'], 60_000);
