@@ -8,11 +8,13 @@ import { toast } from '@/components/ui/toast';
 import { VideoCastSection } from '@/components/video/VideoCastSection';
 import { VideoConvertSection } from '@/components/video/VideoConvertSection';
 import { VideoDiscCaptureSection } from '@/components/video/VideoDiscCaptureSection';
+import { VideoExtensionsSection } from '@/components/video/VideoExtensionsSection';
 import { VideoMetadataSection } from '@/components/video/VideoMetadataSection';
 import { VideoMoreSection } from '@/components/video/VideoMoreSection';
 import { VideoNetworkSection } from '@/components/video/VideoNetworkSection';
 import { VideoPreferencesSection } from '@/components/video/VideoPreferencesSection';
 import { useTRPC } from '@/lib/trpc';
+import type { RemoteCommand } from '@/lib/video-extensions';
 
 /** Video library sidebar (slice 3): scan, continue watching, library
  * grid/list, playlists + smart playlists, bookmarks for current file. */
@@ -27,6 +29,9 @@ export function VideoLibrarySidebar({
   theatre,
   onToggleAmbient,
   onToggleTheatre,
+  currentTitle,
+  onApplyFilter,
+  onRemoteCommand,
   openSection,
   subtitlesSection,
   displaySection,
@@ -35,6 +40,9 @@ export function VideoLibrarySidebar({
   snapshotSection,
 }: {
   currentPath: string;
+  currentTitle: string;
+  onApplyFilter: (chain: string) => void;
+  onRemoteCommand: (command: RemoteCommand) => void;
   positionSec: number;
   onPlay: (path: string, resumeSec: number) => void;
   onSeek: (sec: number) => void;
@@ -285,6 +293,12 @@ export function VideoLibrarySidebar({
         onPlayPath={(itemPath) => onPlay(itemPath, 0)}
       />
       <VideoCastSection currentPath={currentPath} onPlayUrl={onPlayUrl} />
+      <VideoExtensionsSection
+        currentTitle={currentTitle}
+        onPlayUrl={onPlayUrl}
+        onApplyFilter={onApplyFilter}
+        onRemoteCommand={onRemoteCommand}
+      />
       <VideoDiscCaptureSection onPlayPath={(itemPath) => onPlay(itemPath, 0)} />
       {snapshotSection}
       <VideoConvertSection currentPath={currentPath} />

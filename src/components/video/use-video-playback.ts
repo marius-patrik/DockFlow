@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
+import { mediaSessionMetadata, mediaSessionPosition } from '@/lib/video-extensions';
 import {
   type AbLoop,
   type BufferedRange,
@@ -35,6 +36,8 @@ export interface VideoPlaybackParams {
   videoRef: React.RefObject<HTMLVideoElement | null>;
   containerRef: React.RefObject<HTMLDivElement | null>;
   openedTitle: string | null;
+  playing: boolean;
+  position: number;
   openedFps: number | null;
   chapters: Array<{ startSec: number; endSec: number; title: string | null }>;
   duration: number;
@@ -52,6 +55,8 @@ export function useVideoPlayback({
   videoRef,
   containerRef,
   openedTitle,
+  playing,
+  position,
   openedFps,
   chapters,
   duration,
@@ -360,10 +365,9 @@ export function useVideoPlayback({
   // OS media keys + lock-screen metadata.
   useEffect(() => {
     if (!openedTitle || !('mediaSession' in navigator)) return;
-    navigator.mediaSession.metadata = new MediaMetadata({
-      title: openedTitle,
-      album: 'Dockflow Video',
-    });
+    navigator.mediaSession.metadata = new MediaMetadata(
+      mediaSessionMetadata({ title: openedTitle }),
+    );
     const handlers: Array<[MediaSessionAction, MediaSessionActionHandler]> = [
       ['play', () => void videoRef.current?.play()],
       ['pause', () => videoRef.current?.pause()],
@@ -405,6 +409,21 @@ export function useVideoPlayback({
     videoRef.current?.play,
     videoRef.current?.pause,
   ]);
+
+  // Lock-screen / OS transport state (§25 Media Session completion).
+  const positionSecond = Math.floor(position);
+  useEffect(() => {
+    if (!openedTitle || !('mediaSession' in navigator)) return;
+    navigator.mediaSession.playbackState = playing ? 'playing' : 'paused';
+    const state = mediaSessionPosition({ duration, position: positionSecond, rate });
+    if (state && 'setPositionState' in navigator.mediaSession) {
+      try {
+        navigator.mediaSession.setPositionState(state);
+      } catch {
+        /* position state unsupported */
+      }
+    }
+  }, [duration, openedTitle, playing, positionSecond, rate]);
 
   return {
     volume,

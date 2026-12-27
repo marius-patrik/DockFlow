@@ -251,3 +251,17 @@ describe('video control surface (§25)', () => {
     expect(isRemoteCode('short')).toBe(false);
   });
 });
+
+describe('video omnibar verbs (§25)', () => {
+  test('transport verbs and numeric forms parse, junk does not', async () => {
+    const { parseVideoOmnibarCommand } = await import('../../src/lib/video-extensions');
+    expect(parseVideoOmnibarCommand('pause')).toEqual({ actionId: 'play-pause', value: null });
+    expect(parseVideoOmnibarCommand('seek +30')).toEqual({ actionId: 'seek-forward', value: 30 });
+    expect(parseVideoOmnibarCommand('seek -10s')).toEqual({ actionId: 'seek-back', value: 10 });
+    expect(parseVideoOmnibarCommand('volume 50')).toEqual({ actionId: 'volume-set', value: 0.5 });
+    expect(parseVideoOmnibarCommand('rate 1.5x')).toEqual({ actionId: 'rate-set', value: 1.5 });
+    expect(parseVideoOmnibarCommand('next')).toEqual({ actionId: 'next', value: null });
+    expect(parseVideoOmnibarCommand('delete everything')).toBeNull();
+    expect(parseVideoOmnibarCommand('')).toBeNull();
+  });
+});
