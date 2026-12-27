@@ -68,6 +68,12 @@ export const WHATS_NEW: WhatsNewEntry[] = [
   {
     date: '2026-12-27',
     title:
+      'Icon sizes are consistent everywhere: small, base and large are the only three shared sizes, adjustable in the theme editor and by profile',
+    surface: 'Settings → Appearance',
+  },
+  {
+    date: '2026-12-27',
+    title:
       'Windows XP profile: Luna blue gradient taskbar and title bars, green labelled Start button, beige surfaces, Tahoma type, red close button, taskbar labels always on and sound cues enabled — pick it in Settings or the welcome look picker',
     surface: 'Settings → Profiles',
   },
