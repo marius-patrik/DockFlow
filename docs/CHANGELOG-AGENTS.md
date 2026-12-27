@@ -3049,3 +3049,11 @@ Older entries: `docs/maintenance-log-archive.md`.
   inventory 40, size tiers + latency probe; panel Verification
   matrices section; image.verificationCatalogue/verifyMatrices
   auto-MCP; unit tests 9/9, matrices 113 pass/0 fail/12 status.
+- 2026-12-27: Code-quality slice: `src/lib/keychain-vault.ts`
+  (426 → 18) split one function per file into
+  `src/lib/keychain-vault/` (vault state types, use-vault-store,
+  use-keychain-search, imported-item + build-imported-item,
+  Bitwarden parser, CSV parser/columns/import, import dispatch,
+  csv-cell, to-plaintext-csv); original path is a migration barrel,
+  importers untouched, behaviour identical (verbatim-body check;
+  new barrel unit tests 6/6, keychain suites 20/20).
