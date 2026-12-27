@@ -9,6 +9,12 @@ export const WHATS_NEW: WhatsNewEntry[] = [
   {
     date: '2026-12-27',
     title:
+      'Document picture and chart number fields behave like numeric settings: clear safely, Esc undoes, decimal commas parse, empty means natural size / Auto',
+    surface: 'Document → Picture / Chart',
+  },
+  {
+    date: '2026-12-27',
+    title:
       'Hovering pinned apps can show a preview card and jump list (Open/Focus, Close, Pin/Unpin); Windows profile ships both, macOS ships the preview',
     surface: 'Dock / taskbar',
   },
