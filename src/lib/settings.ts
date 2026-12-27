@@ -1,6 +1,6 @@
 import { useSyncExternalStore } from 'react';
 import { z } from 'zod';
-import i18n from '@/i18n';
+import i18n, { ensureLanguage } from '@/i18n';
 import { accountMirrorKey, currentAccountId } from '@/lib/account-epoch';
 import { setBindingOverrides } from '@/lib/keybindings';
 import { migrateSettingKeys } from '@/lib/migrate-setting-keys';
@@ -398,7 +398,7 @@ export function applySettings(unmigratedValues: SettingsValues): void {
 
   const language = values['general.language'];
   if (typeof language === 'string' && language && i18n.language !== language) {
-    void i18n.changeLanguage(language);
+    void ensureLanguage(language);
   }
 
   // Theme: dark / light / system (resolved into the store + document class).

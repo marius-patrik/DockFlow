@@ -18,6 +18,7 @@ import {
   SelectValue,
 } from '@/components/ui/select';
 import { SidebarMenuButton } from '@/components/ui/sidebar';
+import { ensureLanguage } from '@/i18n';
 import { retitlePanels } from '@/lib/layout';
 import { updateSettingsValues, useSetting } from '@/lib/settings';
 import { isShellElementPlaced, type ShellRegionId } from '@/lib/shell-layout';
@@ -45,7 +46,7 @@ function useChangeLanguage() {
     // Persist through settings so it syncs localStorage + account and
     // applySettings switches i18n; retitle open tabs to match.
     updateSettingsValues({ 'general.language': code });
-    void i18n.changeLanguage(code).then(() => retitlePanels());
+    void ensureLanguage(code).then(() => retitlePanels());
   };
 }
 
