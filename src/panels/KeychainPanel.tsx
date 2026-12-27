@@ -1329,7 +1329,7 @@ export function KeychainPanel() {
         ) : null}
       </section>
 
-      <main className="flex min-w-0 flex-1 flex-col overflow-y-auto">
+      <section className="flex min-w-0 flex-1 flex-col overflow-y-auto">
         {draft ? (
           <div className="mx-auto flex w-full max-w-2xl flex-col gap-4 p-4">
             <div className="flex items-center gap-2">
@@ -1498,7 +1498,7 @@ export function KeychainPanel() {
             </EmptyContent>
           </Empty>
         )}
-      </main>
+      </section>
       {dialogs}
     </div>
   );

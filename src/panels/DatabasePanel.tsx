@@ -830,7 +830,7 @@ export function DatabasePanel() {
           </Tip>
         </div>
       )}
-      <main className="flex min-w-0 flex-1 flex-col">
+      <section className="flex min-w-0 flex-1 flex-col">
         <Tabs
           value={tab}
           onValueChange={(value) => setTab(String(value))}
@@ -873,7 +873,7 @@ export function DatabasePanel() {
             <SqlTab connectionId={connectionId} engine={engine} />
           </TabsContent>
         </Tabs>
-      </main>
+      </section>
 
       {connectionDialog ? (
         <ConnectionDialog

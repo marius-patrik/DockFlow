@@ -1463,4 +1463,11 @@ void i18n.use(initReactI18next).init({
   interpolation: { escapeValue: false },
 });
 
+// html lang always follows the active locale (UX P0 §8).
+const syncHtmlLang = (language: string) => {
+  document.documentElement.lang = language;
+};
+syncHtmlLang(i18n.language);
+i18n.on('languageChanged', syncHtmlLang);
+
 export default i18n;

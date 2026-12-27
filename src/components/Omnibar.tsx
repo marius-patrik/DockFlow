@@ -229,7 +229,7 @@ function OmnibarBar({ variant }: { variant: OmnibarVariant }) {
   };
 
   const chipClass =
-    'flex h-5 shrink-0 items-center gap-1 rounded-full bg-accent px-1.5 text-[11px] font-medium text-accent-foreground transition-colors hover:bg-accent/70';
+    'flex h-6 shrink-0 items-center gap-1 rounded-full bg-accent px-1.5 text-xs font-medium text-accent-foreground transition-colors hover:bg-accent/70';
   const barClass = cn(
     'relative flex min-w-0 items-center gap-1.5 rounded-md border border-border bg-background px-1.5 text-foreground shadow-none transition-colors focus-within:border-ring focus-within:ring-2 focus-within:ring-ring/30',
     // Basis widths are the non-growing size; grow/shrink/basis-auto lets

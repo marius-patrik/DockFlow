@@ -953,7 +953,7 @@ export function BrowserPanel(props: BrowserPanelProps) {
         </>
       ) : null}
 
-      <main className="flex min-w-0 flex-1 flex-col">
+      <section className="flex min-w-0 flex-1 flex-col">
         {/* Slim nav row; the address bar itself is the shell omnibar. */}
         <div className="flex shrink-0 items-center gap-0.5 border-b border-border px-1.5 py-1">
           <BrowserIconButton
@@ -1128,7 +1128,7 @@ export function BrowserPanel(props: BrowserPanelProps) {
             />
           )}
         </div>
-      </main>
+      </section>
 
       <Dialog open={clearOpen} onOpenChange={setClearOpen}>
         <DialogContent>

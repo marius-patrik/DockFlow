@@ -13,6 +13,25 @@
 @custom-variant data-horizontal (&:is([data-horizontal], [data-orientation="horizontal"]));
 @custom-variant data-vertical (&:is([data-vertical], [data-orientation="vertical"]));
 
+/* Type scale (UX P0 §5): integer px at the default 14px root
+   (appearance.fontSize), scaling proportionally with the root size.
+   xs 12 / sm 13 / base 14 / lg 16 / xl 20 / 2xl 24 — no fractional
+   shell text, minimum UI text 12px. */
+@theme {
+  --text-xs: calc(12 / 14 * 1rem);
+  --text-xs--line-height: 1.4;
+  --text-sm: calc(13 / 14 * 1rem);
+  --text-sm--line-height: 1.4;
+  --text-base: 1rem;
+  --text-base--line-height: 1.5;
+  --text-lg: calc(16 / 14 * 1rem);
+  --text-lg--line-height: 1.4;
+  --text-xl: calc(20 / 14 * 1rem);
+  --text-xl--line-height: 1.35;
+  --text-2xl: calc(24 / 14 * 1rem);
+  --text-2xl--line-height: 1.3;
+}
+
 @theme inline {
   --color-background: var(--background);
   --color-foreground: var(--foreground);
@@ -1609,6 +1628,27 @@ html {
   a:hover {
     color: var(--dockflow-accent-hover);
   }
+  /* Target size floor (UX P0 §8, WCAG 2.2 AA): every button is at
+     least 24x24px regardless of density/root font size. */
+  button:not([data-sidebar="rail"]):not(.dv-sash) {
+    min-height: 24px;
+    min-width: 24px;
+  }
+  /* Skip link: first focusable element, visible only on focus. */
+  .skip-link {
+    position: fixed;
+    top: 8px;
+    left: 8px;
+    z-index: 100;
+    padding: 8px 12px;
+    border-radius: var(--radius);
+    background: var(--primary);
+    color: var(--primary-foreground);
+    transform: translateY(-200%);
+  }
+  .skip-link:focus-visible {
+    transform: none;
+  }
 }
 /* Active/selected indication (sidebar, command palette, tabs, menus, …)
    is NOT styled here any more: appearance.highlightStyle owns it for the
@@ -1651,7 +1691,7 @@ html {
   padding: 0;
   border: none;
   box-shadow: none;
-  font-size: 0.8125rem;
+  font-size: var(--text-sm);
   font-weight: 400;
   line-height: 1;
 }
