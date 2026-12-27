@@ -8,6 +8,11 @@ export interface WhatsNewEntry {
 export const WHATS_NEW: WhatsNewEntry[] = [
   {
     date: '2026-12-27',
+    title: 'Colour-blind-safe accent presets and a minimum UI font size in Settings',
+    surface: 'Settings → Appearance',
+  },
+  {
+    date: '2026-12-27',
     title:
       'Pick a look on first run: Dockflow, VS Code, Claude, ChatGPT, macOS or Windows, applied instantly',
     surface: 'Welcome',

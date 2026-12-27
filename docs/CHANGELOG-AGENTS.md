@@ -1632,3 +1632,9 @@ Older entries: `docs/maintenance-log-archive.md`.
   convertTextToCurve` auto-MCP; TextProperties sidebar + Add > Text;
   unit tests 9/9, smoke incl. CS/SK diacritics shaping + MCP tools.
   Parity boxes stay unchecked (715 open), partials annotated.
+- 2026-12-27: Styling §K accessibility parameters: colour-blind-safe
+  accent presets (`appearance.accentPreset`, Okabe-Ito palette, wins
+  over custom accent colour) + font-size floor
+  (`appearance.fontSizeFloor` raised over `appearance.fontSize`,
+  independent of UI zoom); both theme-managed, pure resolvers in
+  `src/lib/accessibility/`, unit-tested. STYLING-ENGINE 171→173 done.

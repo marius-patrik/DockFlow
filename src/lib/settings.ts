@@ -1,6 +1,8 @@
 import { useSyncExternalStore } from 'react';
 import { z } from 'zod';
 import i18n from '@/i18n';
+import { resolveAccentPreset } from '@/lib/accessibility/resolve-accent-preset';
+import { resolveFontSize } from '@/lib/accessibility/resolve-font-size';
 import { accountMirrorKey, currentAccountId } from '@/lib/account-epoch';
 import type { SettingDanger } from '@/lib/dangerous-setting/setting-danger';
 import { setBindingOverrides } from '@/lib/keybindings';
@@ -365,8 +367,12 @@ let systemThemeQuery: MediaQueryList | null = null;
 /** UI density (appearance.density); CSS lives in index.css [data-density]. */
 export type Density = 'compact' | 'comfortable' | 'spacious';
 
-/** Sanitised accent colour, or null when unset/invalid (theme defaults). */
+/** Sanitised accent colour, or null when unset/invalid (theme defaults).
+ * A colour-blind-safe preset (appearance.accentPreset) wins over the
+ * custom colour so the choice survives profile accent changes. */
 function validAccent(values: SettingsValues): string | null {
+  const preset = resolveAccentPreset(values['appearance.accentPreset']);
+  if (preset) return preset;
   const accent = values['appearance.accentColor'];
   return typeof accent === 'string' && accent && accent.length <= 64 && !/[;{}<>]/.test(accent)
     ? accent
@@ -445,7 +451,9 @@ export function applySettings(unmigratedValues: SettingsValues): void {
   // win per-variable; see applyThemeOverrides in lib/theme.ts). A patch
   // that doesn't mention the accent keeps the current one.
   const accent =
-    'appearance.accentColor' in values ? validAccent(values) : validAccent(previousValues);
+    'appearance.accentColor' in values || 'appearance.accentPreset' in values
+      ? validAccent(values)
+      : validAccent(previousValues);
   document.documentElement.dataset.accent = accent ? 'on' : 'off';
 
   const floatingCorners = values['appearance.floatingCorners'];
@@ -557,10 +565,19 @@ export function applySettings(unmigratedValues: SettingsValues): void {
       ? (values['appearance.windowControls'] as string)
       : 'none';
 
-  const fontSize = values['appearance.fontSize'];
-  if (typeof fontSize === 'number') {
-    document.documentElement.style.fontSize = `${fontSize}px`;
-  }
+  // Text scaling independent of zoom: fontSize, raised to the
+  // fontSizeFloor minimum. A patch omitting either key keeps the live
+  // value for that key.
+  const fontSize = resolveFontSize(
+    'appearance.fontSize' in values
+      ? values['appearance.fontSize']
+      : previousValues['appearance.fontSize'],
+    'appearance.fontSizeFloor' in values
+      ? values['appearance.fontSizeFloor']
+      : previousValues['appearance.fontSizeFloor'],
+  );
+  document.documentElement.style.fontSize = `${fontSize}px`;
+  document.documentElement.dataset.fontSize = String(fontSize);
   // UI zoom: CSS zoom scales px and rem alike (fontSize alone cannot),
   // and stays independent of the browser's own zoom. A patch that
   // doesn't mention it keeps the live scale.
