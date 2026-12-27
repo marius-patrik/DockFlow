@@ -3954,3 +3954,12 @@ Older entries: `docs/maintenance-log-archive.md`.
   wiring check added; unit github-i18n + i18n-parity green.
   Remaining deep surfaces (settings/admin, orgs) annotated in
   parity; box stays open. Parity 170/176, 6 open. Client-only.
+- 2026-12-27: Image parity slice 25 print & prepress verification
+  (§40, contract `docs/plans/image-prepress.md`): 11-case catalogue +
+  pure planners (`src/lib/image-prepress.ts`), server engine
+  (`src/server/image-prepress.ts`) with proof/separation/overprint
+  previews, halftone plates, raster trap, PDF/X export (trim/bleed
+  boxes, output intent, marks, spot-plate pages) and validation;
+  panel Print & prepress section; 8 new `image.*` auto-MCP (337
+  tools). Verified unit tests 12/12 new, probes 11/11, smoke
+  slice-25 checks. Compound parity boxes stay unchecked (602 open).
