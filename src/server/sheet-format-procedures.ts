@@ -14,7 +14,7 @@ import { protectedProcedure } from './procedure';
  * docs/plans/sheet-format.md), spread into the sheet router;
  * auto-project as MCP tools.
  */
-const formatPatchSchema = z.object({
+export const sheetFormatPatchSchema = z.object({
   fontFamily: z.string().max(128).nullable().optional(),
   fontSize: z.number().min(1).max(409).nullable().optional(),
   fontSizeDelta: z.number().int().min(-100).max(100).optional(),
@@ -101,7 +101,7 @@ export const sheetFormatProcedures = {
         workbook: sheetWorkbookSchema,
         sheetName: z.string().max(255).optional(),
         range: z.string().min(1).max(64),
-        format: formatPatchSchema,
+        format: sheetFormatPatchSchema,
       }),
     )
     .mutation(({ input }) => applyCellFormat(input.workbook, input)),
