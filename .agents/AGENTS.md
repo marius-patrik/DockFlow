@@ -165,33 +165,14 @@ Binaries in `~/workspace/tools/` (typst, pandoc, headless Chrome for tests).
   search, git, DB, AI, browser proxy, rendering heavy work on the server;
   client renders UI, sends edits, receives results/diffs. Exceptions by
   design: keychain vault crypto (client-side, zero-knowledge) and UI state.
-- Office parity: Sheet (Excel), Slide (PowerPoint), Document (Word) feature
+- Office parity: Sheet (Excel), Slide (PowerPoint), Document (Word)
   checklists in `docs/parity/` — parity means every box checked + verified.
-  KiCad PCB designer parity likewise: `docs/parity/kicad.md` (531 items),
-  contract `docs/plans/kicad-editor.md`; approved stack Clipper2, custom
-  router, ngspice, three.js/OCCT. Schematic + PCB sub-editors live
-  (`src/lib/kicad/`, s-expression round-trip, ERC/DRC, manufacturing
-  outputs, calculators, board setup/stackup/net classes + expanded DRC,
-  placement align/distribute/arrange/arrays, 3D viewer scene/collision/
-glTF/VRML, symbol + footprint editors: wizards/checkers/pad arrays, SPICE simulation via ngspice 42 in ~/workspace/tools/ngspice, manufacturing outputs: fab presets/IPC-2581/ODB++/plots/drawings/job sets, import/export: Eagle/EasyEDA/gEDA/PADS/netlist + DXF/STEP/IDF/SVG with conversion reports, libraries/content manager, sandboxed Python scripting + plugins + headless CLI, customisation/keymaps/themes/accessibility, round-trip/verification harness, project lifecycle wizard/save/autosave/legacy/snapshots, schematic fields/variants/preset BOM, zones/keepouts/copper fill, board graphics/outline/dimensions/barcodes/tables/origins, schematic selection/find/block/inspector/history, schematic symbols chooser/multi-unit/De Morgan/properties/pin-table, schematic wiring routes/buses/labels/net colours), `kicad.*` auto-MCP;
-  `scripts/kicad-smoke.ts`.
-  Blender 3D parity likewise: `docs/parity/blender.md` (715 items),
-  contract `docs/plans/blender-editor.md`; slices 1–24 live 2026-12-27:
-  mesh operators (bevel/loop-cut/bisect/knife), modifier + constraint
-  stacks, curve/metaball/text/surface/lattice/empty/light/camera/speaker/volume/point-cloud objects, sculpt mode (30 brushes, stroke methods/jitter/lazy mouse, mask/face-sets/paint/hide/trim incl. lasso, filters, voxel remesh, dyntopo split/collapse, multires, radial/tile symmetry + lock), vertex/weight paint (blend modes, vertex groups, palettes), brush assets + texture-masked brushes + falloff/pressure curve editors + F modal sizing, UV unwrapping/editing (seam unfold, smart/projections/lightmap/follow-quads, island pack/edit, multiple maps, glTF TEXCOORD_0), materials (data-blocks/slots/face assignment, full Principled BSDF, library, preview, glTF KHR extensions), shader nodes (60+ catalogue, graph operators, deterministic evaluation driving Principled/viewport/glTF), image data-blocks + texture paint slots (generated/uploaded/packed images, channel layer stack, UV painting, glTF baseColorTexture), baking (14 types UV-space, BVH shadow/AO, selected-to-active/cage/UDIM, bake-all)
-  — all server-side (`src/lib/blender/`), viewport echo + glTF
-  export applied, auto-MCP.
-  Fusion 360 CAD parity likewise: `docs/parity/fusion360.md` (720 items),
-  contract `docs/plans/fusion360-editor.md`. Slice 3: solid core in
-  OCCT worker (primitives/revolve/fillet/chamfer/shell/draft/
-  hole/mirror/patterns/scale/move), parameters+expressions resolved,
-  timeline suppress/reorder, feature error states keep previous body.
-  Slices 4-6: sweep/loft/coil/pipe/split, construction geometry, surfaces,
-  sheet metal, assemblies (components/external+derive, 7 joint types,
-  motion links, interference/clearance/BOM), history/configurations,
-  materials/appearance, simulation, generative SIMP outcomes, CAM
-  setups/tools/2D+3D/turning/probing/additive/cutting/inspection/
-  simulation/posts, drawings, render/animation, electronics, customisation, accessibility/i18n, verification harness, documents/projects templates/library/properties/settings/recovery, versioning/branching/merge/reference-pins (381). Custom LM solver pending.
+  KiCad PCB (`docs/parity/kicad.md`, contract `docs/plans/kicad-editor.md`;
+  Clipper2, custom router, ngspice, three.js/OCCT), Blender 3D
+  (`docs/parity/blender.md`, `docs/plans/blender-editor.md`, server-side
+  `src/lib/blender/`) and Fusion 360 CAD (`docs/parity/fusion360.md`,
+  `docs/plans/fusion360-editor.md`, OCCT worker; custom LM solver pending)
+  likewise; slice detail lives in those docs, not here. All auto-MCP.
 - **Code quality (Patrik 2026-12-27, binding):** DRY; self-explanatory names
   — a function is named for exactly what it does, no vague
   `handle/process/do/getData/utils` names; **one function per file, file

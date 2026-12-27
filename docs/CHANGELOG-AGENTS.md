@@ -4051,3 +4051,12 @@ Older entries: `docs/maintenance-log-archive.md`.
   section (customisable `health` section), EN/CS/SK. Unit 9/9,
   `scripts/music-library-health-smoke.ts` all pass. 5 parity boxes
   flipped (259 checked / 229 open).
+- 2026-12-27 integration verify 5 (ratchet reduction): ambient
+  declarations for clipper2-wasm + wisp-js (`src/untyped-packages.d.ts`)
+  and boolean `inert` remove 6 of 7 `@ts-expect-error` (only the Bun
+  WS-upgrade fetch remains); palette classes 39→5 via semantic
+  success/warning/destructive vars (remaining 5 are paper/content
+  colours in Document/Slide/PDF previews); AGENTS.md parity enumeration
+  pruned to pointers (468→449 lines). Baselines shrunk to match
+  (tsExpectError 4→1, paletteColorClasses 11→5, agentsMdLines 460→450)
+  — tier-3 gate/baseline edits flagged for Patrik review on merge.
