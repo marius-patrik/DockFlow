@@ -2698,3 +2698,9 @@ Older entries: `docs/maintenance-log-archive.md`.
   EN/CS/SK searchView/searchEditor strings (also fixes the duplicate
   `search` i18n key that shadowed search-view copy). Parity
   143 -> 145 checked / 506 open.
+- 2026-12-27: UX phase 30 form error summary + focus first error
+  (§18 P0): pure `src/lib/form-errors/` (collect/first-field),
+  shared `FormErrorSummary` + `RequiredMark` (EN/CS/SK), auth
+  dialog required markers + `aria-required`, submit disabled only
+  while busy, failed submit summarises and focuses the first
+  invalid field; unit tests 5/5 + i18n parity green.
