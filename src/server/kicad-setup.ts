@@ -1,0 +1,203 @@
+/**
+ * KiCad board-setup procedures (slice 9): layers, stackup presets,
+ * net classes, constraints, units, expanded DRC + report, statistics.
+ * Spread into the kicad router as `kicad.setup.*`, auto-projected as
+ * MCP tools so agents configure boards exactly like the panel.
+ */
+import { z } from 'zod';
+import { drcReport, runDrcFull } from '../lib/kicad/board-drc';
+import {
+  applyStackupPreset,
+  type BoardDesignSetup,
+  boardLayersForSetup,
+  boardStatistics,
+  connectivitySummary,
+  copperLayerNames,
+  defaultBoardDesignSetup,
+  diffPairs,
+  effectiveClearanceMm,
+  formatLength,
+  parseLengthMm,
+  parseStackup,
+  resolveNetClass,
+  serializeStackup,
+  STACKUP_PRESETS,
+  stackupThicknessMm,
+  TECHNICAL_LAYERS,
+  validateBoardDesignSetup,
+} from '../lib/kicad/board-setup';
+import { boardInput, toBoard } from './kicad-board-input';
+import { protectedProcedure, t } from './procedure';
+
+const netClassInput = z.object({
+  name: z.string().min(1).max(64),
+  clearance: z.number().min(0).max(50),
+  trackWidth: z.number().min(0).max(50),
+  viaDiameter: z.number().min(0).max(50),
+  viaDrill: z.number().min(0).max(50),
+  diffPairWidth: z.number().min(0).max(50),
+  diffPairGap: z.number().min(0).max(50),
+  colour: z.string().max(32).optional(),
+  priority: z.number().int().min(-100).max(100).default(0),
+  patterns: z.array(z.string().max(200)).max(1000).default([]),
+  members: z.array(z.string().max(200)).max(10000).default([]),
+});
+
+const stackupInput = z.object({
+  entries: z
+    .array(
+      z.object({
+        kind: z.enum(['copper', 'dielectric', 'mask', 'silk', 'paste']),
+        name: z.string().max(64),
+        material: z.string().max(64).optional(),
+        thicknessMm: z.number().positive().max(10),
+        epsilonR: z.number().positive().max(100).optional(),
+        lossTangent: z.number().min(0).max(1).optional(),
+        colour: z.string().max(32).optional(),
+      }),
+    )
+    .max(80),
+  copperFinish: z.string().max(64),
+  maskColour: z.string().max(32),
+  silkColour: z.string().max(32),
+  edgePlating: z.boolean(),
+  castellated: z.boolean(),
+});
+
+const constraintsInput = z.object({
+  minClearance: z.number().min(0).max(50),
+  minTrackWidth: z.number().min(0).max(50),
+  minViaDiameter: z.number().min(0).max(50),
+  minViaDrill: z.number().min(0).max(50),
+  minAnnularRing: z.number().min(0).max(50),
+  holeToHole: z.number().min(0).max(50),
+  copperToEdge: z.number().min(0).max(50),
+  silkClearance: z.number().min(0).max(50),
+  minTextHeight: z.number().min(0).max(50),
+  minTextThickness: z.number().min(0).max(50),
+  maxDiffPairSkewMm: z.number().min(0).max(1000),
+});
+
+/** Partial setup merged over defaults, so callers send only what changes. */
+const setupInput = z
+  .object({
+    copperLayers: z.number().int().min(1).max(32).optional(),
+    layerTypes: z
+      .record(z.string().max(20), z.enum(['signal', 'power', 'mixed', 'jumper']))
+      .optional(),
+    userLayerNames: z.record(z.string().max(20), z.string().max(64)).optional(),
+    disabledTechnicalLayers: z.array(z.string().max(20)).max(32).optional(),
+    stackup: stackupInput.optional(),
+    netClasses: z.array(netClassInput).max(200).optional(),
+    constraints: constraintsInput.partial().optional(),
+    predefinedTrackWidths: z.array(z.number().positive().max(50)).max(100).optional(),
+    predefinedViaSizes: z
+      .array(z.object({ diameter: z.number().positive(), drill: z.number().positive() }))
+      .max(100)
+      .optional(),
+    predefinedDiffPairs: z
+      .array(z.object({ width: z.number().positive(), gap: z.number().positive() }))
+      .max(100)
+      .optional(),
+    units: z.enum(['mm', 'mil', 'inch']).optional(),
+    origin: z.tuple([z.number(), z.number()]).optional(),
+    auxOrigin: z.tuple([z.number(), z.number()]).optional(),
+    gridOrigin: z.tuple([z.number(), z.number()]).optional(),
+  })
+  .optional();
+
+function toSetup(input: z.infer<typeof setupInput>): BoardDesignSetup {
+  const defaults = defaultBoardDesignSetup();
+  if (!input) return defaults;
+  return {
+    ...defaults,
+    ...input,
+    constraints: { ...defaults.constraints, ...input.constraints },
+  } as BoardDesignSetup;
+}
+
+const setupSummary = (setup: BoardDesignSetup) => ({
+  setup,
+  layers: boardLayersForSetup(setup),
+  thicknessMm: stackupThicknessMm(setup.stackup),
+  problems: validateBoardDesignSetup(setup),
+});
+
+export const kicadSetupRouter = t.router({
+  defaults: protectedProcedure.query(() => ({
+    ...setupSummary(defaultBoardDesignSetup()),
+    presets: STACKUP_PRESETS.map(({ id, name, copperLayers }) => ({ id, name, copperLayers })),
+    technicalLayers: TECHNICAL_LAYERS,
+  })),
+  validate: protectedProcedure
+    .input(z.object({ setup: setupInput }))
+    .mutation(({ input }) => setupSummary(toSetup(input.setup))),
+  applyPreset: protectedProcedure
+    .input(z.object({ setup: setupInput, presetId: z.string().max(64) }))
+    .mutation(({ input }) =>
+      setupSummary(applyStackupPreset(toSetup(input.setup), input.presetId)),
+    ),
+  layers: protectedProcedure.input(z.object({ setup: setupInput })).mutation(({ input }) => ({
+    copper: copperLayerNames(toSetup(input.setup).copperLayers),
+    layers: boardLayersForSetup(toSetup(input.setup)),
+  })),
+  resolveNetClass: protectedProcedure
+    .input(z.object({ setup: setupInput, net: z.string().max(200) }))
+    .mutation(({ input }) => resolveNetClass(toSetup(input.setup), input.net)),
+  effectiveClearance: protectedProcedure
+    .input(z.object({ setup: setupInput, netA: z.string().max(200), netB: z.string().max(200) }))
+    .mutation(({ input }) => ({
+      clearanceMm: effectiveClearanceMm(toSetup(input.setup), input.netA, input.netB),
+    })),
+  parseLength: protectedProcedure
+    .input(
+      z.object({
+        text: z.string().max(64),
+        fallbackUnit: z.enum(['mm', 'mil', 'inch']).default('mm'),
+      }),
+    )
+    .mutation(({ input }) => {
+      const mm = parseLengthMm(input.text, input.fallbackUnit);
+      return { mm, formatted: formatLength(mm, input.fallbackUnit) };
+    }),
+  serializeStackup: protectedProcedure
+    .input(z.object({ setup: setupInput }))
+    .mutation(({ input }) => ({ text: serializeStackup(toSetup(input.setup).stackup) })),
+  parseStackup: protectedProcedure
+    .input(z.object({ text: z.string().max(1_000_000) }))
+    .mutation(({ input }) => {
+      const stackup = parseStackup(input.text);
+      return { stackup, thicknessMm: stackupThicknessMm(stackup) };
+    }),
+  drc: protectedProcedure
+    .input(
+      z.object({
+        board: boardInput,
+        setup: setupInput,
+        severities: z.record(z.string().max(64), z.enum(['error', 'warning', 'ignore'])).optional(),
+        exclusions: z
+          .array(
+            z.object({
+              rule: z.string().max(64),
+              message: z.string().max(500).optional(),
+              comment: z.string().max(500).optional(),
+            }),
+          )
+          .max(10000)
+          .optional(),
+        report: z.enum(['text', 'json', 'html']).optional(),
+      }),
+    )
+    .mutation(({ input }) => {
+      const markers = runDrcFull(toBoard(input.board), toSetup(input.setup), input);
+      return { markers, ...(input.report ? { report: drcReport(markers, input.report) } : {}) };
+    }),
+  statistics: protectedProcedure.input(z.object({ board: boardInput })).mutation(({ input }) => {
+    const board = toBoard(input.board);
+    return {
+      statistics: boardStatistics(board),
+      connectivity: connectivitySummary(board),
+      diffPairs: diffPairs(board),
+    };
+  }),
+});

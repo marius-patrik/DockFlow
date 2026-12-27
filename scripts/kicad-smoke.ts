@@ -468,6 +468,43 @@ check(
   parseWorksheet(serializeWorksheet(defaultWorksheet())).items.length > 0,
 );
 
+// Slice 9: board setup, stackup, net classes, expanded DRC.
+const { emptyBoard: emptyBoard9, netIdFor: netIdFor9 } = await import('../src/lib/kicad/board');
+const setupLib = await import('../src/lib/kicad/board-setup');
+const { runDrcFull } = await import('../src/lib/kicad/board-drc');
+const setup9 = setupLib.applyStackupPreset(setupLib.defaultBoardDesignSetup(), '4l-1.6');
+check(
+  'stackup preset thickness 1.6mm',
+  Math.abs(setupLib.stackupThicknessMm(setup9.stackup) - 1.6) < 0.005,
+);
+check('setup validates clean', setupLib.validateBoardDesignSetup(setup9).length === 0);
+check('copper layers 1-32', setupLib.copperLayerNames(32).length === 32);
+check('unit parsing mil', Math.abs(setupLib.parseLengthMm('8mil') - 0.2032) < 1e-9);
+setup9.netClasses.push({
+  ...setupLib.defaultNetClass('HV'),
+  clearance: 2.5,
+  priority: 10,
+  patterns: ['HV_*'],
+});
+check('net class pattern resolution', setupLib.resolveNetClass(setup9, 'HV_MAINS').name === 'HV');
+const board9 = emptyBoard9();
+const hv9 = netIdFor9(board9, 'HV_MAINS');
+const gnd9 = netIdFor9(board9, 'GND');
+board9.tracks.push(
+  { uuid: 's9a', start: [5, 10], end: [20, 10], width: 0.25, layer: 'F.Cu', netId: hv9 },
+  { uuid: 's9b', start: [5, 10.75], end: [20, 10.75], width: 0.25, layer: 'F.Cu', netId: gnd9 },
+);
+check(
+  'expanded DRC net-class clearance',
+  runDrcFull(board9, setup9).some((m) => m.rule === 'clearance' && m.message.includes('2.5mm')),
+);
+check(
+  'stackup sexpr round-trip',
+  setupLib.parseStackup(setupLib.serializeStackup(setup9.stackup)).entries.length ===
+    setup9.stackup.entries.length,
+);
+check('board statistics', setupLib.boardStatistics(board9).tracks === 2);
+
 // MCP projection: kicad procedures become dockflow_kicad_* tools.
 const { appRouter } = await import('../src/server/trpc');
 const { buildToolRegistry } = await import('../src/server/mcp/build-tool-registry');
@@ -499,6 +536,12 @@ check(
   kicadTools.some((tool) => tool.name === 'dockflow_kicad_files_parseFootprint') &&
     kicadTools.some((tool) => tool.name === 'dockflow_kicad_files_parseDesignRules') &&
     kicadTools.some((tool) => tool.name === 'dockflow_kicad_files_parseWorksheet'),
+);
+check(
+  'MCP setup tools projected',
+  kicadTools.some((tool) => tool.name === 'dockflow_kicad_setup_drc') &&
+    kicadTools.some((tool) => tool.name === 'dockflow_kicad_setup_applyPreset') &&
+    kicadTools.some((tool) => tool.name === 'dockflow_kicad_setup_statistics'),
 );
 check(
   'MCP output tools projected',

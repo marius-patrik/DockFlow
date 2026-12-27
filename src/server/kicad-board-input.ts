@@ -1,0 +1,106 @@
+/**
+ * Shared board zod input for the kicad routers (extracted slice 9 so
+ * `kicad.setup.*` and `kicad.board.*` validate the identical shape).
+ */
+import { z } from 'zod';
+import type { Board } from '../lib/kicad/board';
+
+export const pointInput = z.tuple([z.number(), z.number()]);
+export const boardInput = z.object({
+  uuid: z.string().max(64),
+  thickness: z.number(),
+  layers: z
+    .array(z.object({ id: z.number(), name: z.string().max(40), type: z.string().max(20) }))
+    .max(64),
+  nets: z.array(z.object({ id: z.number(), name: z.string().max(200) })).max(10000),
+  footprints: z
+    .array(
+      z.object({
+        uuid: z.string().max(64),
+        libId: z.string().max(200),
+        reference: z.string().max(64),
+        value: z.string().max(200),
+        x: z.number(),
+        y: z.number(),
+        angle: z.number(),
+        layer: z.string().max(20),
+        locked: z.boolean().optional(),
+        courtyardWidth: z.number(),
+        courtyardHeight: z.number(),
+        pads: z
+          .array(
+            z.object({
+              number: z.string().max(20),
+              type: z.enum(['smd', 'thru_hole']),
+              shape: z.enum(['rect', 'circle', 'oval', 'roundrect']),
+              x: z.number(),
+              y: z.number(),
+              width: z.number(),
+              height: z.number(),
+              drill: z.number().optional(),
+              layers: z.array(z.string().max(20)).max(8),
+              netId: z.number(),
+            }),
+          )
+          .max(2000),
+      }),
+    )
+    .max(10000),
+  tracks: z
+    .array(
+      z.object({
+        uuid: z.string().max(64),
+        start: pointInput,
+        end: pointInput,
+        width: z.number(),
+        layer: z.string().max(20),
+        netId: z.number(),
+      }),
+    )
+    .max(100000),
+  vias: z
+    .array(
+      z.object({
+        uuid: z.string().max(64),
+        x: z.number(),
+        y: z.number(),
+        size: z.number(),
+        drill: z.number(),
+        layers: z.tuple([z.string().max(20), z.string().max(20)]),
+        netId: z.number(),
+      }),
+    )
+    .max(50000),
+  zones: z
+    .array(
+      z.object({
+        uuid: z.string().max(64),
+        netId: z.number(),
+        layer: z.string().max(20),
+        priority: z.number(),
+        clearance: z.number(),
+        polygon: z.array(pointInput).max(10000),
+      }),
+    )
+    .max(1000),
+  graphics: z
+    .array(
+      z.object({
+        uuid: z.string().max(64),
+        kind: z.enum(['line', 'rect', 'circle', 'text']),
+        layer: z.string().max(20),
+        start: pointInput,
+        end: pointInput,
+        width: z.number(),
+        text: z.string().max(500).optional(),
+      }),
+    )
+    .max(50000),
+  setup: z.object({
+    clearance: z.number(),
+    trackWidth: z.number(),
+    viaSize: z.number(),
+    viaDrill: z.number(),
+  }),
+});
+export const toBoard = (input: z.infer<typeof boardInput>): Board => ({ ...input, preserved: [] });
