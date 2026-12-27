@@ -2,6 +2,7 @@ import { useSyncExternalStore } from 'react';
 import { z } from 'zod';
 import i18n from '@/i18n';
 import { accountMirrorKey, currentAccountId } from '@/lib/account-epoch';
+import type { SettingDanger } from '@/lib/dangerous-setting/setting-danger';
 import { setBindingOverrides } from '@/lib/keybindings';
 import { migrateSettingKeys } from '@/lib/migrate-setting-keys';
 import { defaultShellLayout, parseShellLayout } from '@/lib/shell-layout';
@@ -53,6 +54,7 @@ export interface SettingField {
   step?: number;
   placeholder?: string;
   required?: boolean;
+  danger?: SettingDanger;
 }
 
 export interface SettingSection {
