@@ -141,7 +141,7 @@ describe('equations', () => {
     };
     const { source, unsupported } = tiptapToTypst(doc as never);
     expect(unsupported).toEqual([]);
-    expect(source).toContain('$E = m c^2$'.replace('m c', 'mc'));
+    expect(source).toContain('$E = m c^2$');
     expect(source).toContain('$ frac(a, b) $');
     const back = typstToTiptap(source).doc;
     const text = JSON.stringify(back);
