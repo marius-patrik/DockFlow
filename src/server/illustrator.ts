@@ -84,6 +84,7 @@ import { jsonObjectWithinBytes } from './bounded-json';
 import { illustratorAutomationProcedures } from './illustrator-automation';
 import { illustratorEffectsProcedures } from './illustrator-effects';
 import { illustratorFormatsProcedures } from './illustrator-formats';
+import { illustratorLifecycleProcedures } from './illustrator-lifecycle';
 import { illustratorSelectionProcedures } from './illustrator-selection';
 import { illustratorStructureProcedures } from './illustrator-structure';
 import { layoutTextNode, listFonts, listGlyphs, shapeTextSimple } from './illustrator-text';
@@ -947,4 +948,5 @@ export const illustratorRouter = t.router({
   ...illustratorWebProcedures,
   ...illustratorStructureProcedures,
   ...illustratorSelectionProcedures,
+  ...illustratorLifecycleProcedures,
 });
