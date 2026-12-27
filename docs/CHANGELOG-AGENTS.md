@@ -7,6 +7,8 @@ do not load it as context unless tracing when something changed.
 
 ## Maintenance log
 
+- 2026-12-27 autonomy item 15: failure recovery (`scripts/failure-recovery.ts`) — transient/model-fixable/permanent/budget classification, capped backoff, changed-approach rule, validated dead-letter records; unit tests + autonomy-smoke checks.
+
 - 2026-12-27: Music slice 8 internet radio: `music_stations` table
   (db:push on merge), Radio Browser directory search/browse
   (name/country/genre/language), custom station URLs with PLS/M3U

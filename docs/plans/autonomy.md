@@ -48,6 +48,7 @@ main stays green — that is what makes max parallel survivable.)
 | Import boundaries (client/server/db/lib zones, in verify) | `scripts/import-boundaries.ts`, `import-boundaries-baseline.json` |
 | Nested per-area AGENTS.md (minimal, root-pointer, line-capped by unit test) | `src/{server,components,lib,panels}/AGENTS.md`, `scripts/`, `tests/`, `profiles/` |
 | Secret scan (tracked in verify; `--history` pre-push sweep, redacted findings) | `scripts/secret-scan.ts`, `secret-scan-baseline.json` |
+| Failure recovery: transient/model-fixable/permanent/budget, changed-approach rule, dead-letter | `scripts/failure-recovery.ts` |
 
 Existing strengths this builds on: `scripts/verify.ts` single gate
 (format/lint/typecheck/unit/knip-baseline/build/bundle budgets/smoke/
@@ -307,6 +308,21 @@ checklists, ADR discipline, MCP app API, watchdog self-recovery.
     orphan-merged, 13 merged-dirty, 58 active. (Items 12-13,
     hotspot-rank and flaky-quarantine, are built on unmerged
     branches; numbering to reconcile at merge.)
+
+15. **Failure recovery** — DONE 2026-12-27:
+    `scripts/failure-recovery.ts`, no dependency. Classifies a
+    failed step transient (429/5xx/network/resource — retry the
+    step after capped exponential backoff 5s→300s) /
+    model-fixable (type/test/lint/merge — retry only with a
+    changed approach note; identical retry refused as a loop) /
+    permanent (auth/spec-conflict/human decision — fail fast) /
+    budget-exhausted. Non-retry verdicts emit a validated
+    dead-letter record (task, step, class, reason, attempts,
+    checkpoint, next action); exit 0 retry / 2 dead-letter.
+    Decides only — never re-runs anything itself, so it cannot
+    become a silent infinite requeue. (Items 12-13 hotspot-rank /
+    flaky-quarantine and evidence/metrics/merge-forecast are built
+    on unmerged branches; numbering to reconcile at merge.)
 
 ## Hard rules (also in AGENTS.md)
 
