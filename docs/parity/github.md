@@ -203,7 +203,7 @@
 
 ## 15. Security / quality
 
-- [x] Dependabot alerts list/detail, dismiss — slice 2 (create PR pending)
+- [x] Dependabot alerts list/detail, dismiss — slice 2; slice 44 create fix PR (server re-fetches alert, bumps manifest to first patched version — package.json/composer.json/requirements*.txt/Cargo.toml/go.mod/Gemfile — on `dockflow/dependabot-*` branch and opens the PR; transitive/unsupported manifests refuse plainly, lockfiles refresh on install/CI)
 - [x] Code scanning alerts, secret scanning alerts — slice 2
 - [x] Security policy, advisories (create/publish) — slice 12 (policy file view/edit/create in SECURITY.md/.github/docs locations, private vulnerability reporting toggle, advisories list by state, draft create/edit, publish/close, CVE request)
 - [x] Dependency graph + Dependabot config, dependency review on PRs — slice 12 (SPDX SBOM package list with filter, .github/dependabot.yml view/edit/create with shape validation, dependency-review diff for base...head refs with vulnerable additions flagged)

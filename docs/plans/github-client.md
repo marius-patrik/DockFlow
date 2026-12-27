@@ -327,3 +327,8 @@ as a commit on the head branch; the server re-derives the
 suggestion from the comment and refuses a moved head or left-side
 lines), and a Request Copilot review button (REST bot reviewer
 login `copilot-pull-request-reviewer[bot]`). Parity stays 171/176.
+
+Slice 44 closes the Dependabot create-PR remainder
+(`docs/plans/github-dependabot-fix.md`): open alerts get a Create
+fix PR button; the server re-fetches the alert, bumps the manifest
+to the first patched version and opens the PR. Parity stays 171/176.

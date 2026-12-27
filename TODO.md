@@ -53,7 +53,7 @@ in one section, in priority order.
 - [ ] **2i** Merge-backlog lander (land unmerged branches serially)
 - [ ] **2j** Strict exact-optional slice 8 (slice 7 built: 347 diagnostics,
       zero TS2375/TS2379, baseline 395 → 347)
-- [ ] **2k** Repository 43 — review threads resolve/suggestions/Copilot reviewer (171/5; 41 enterprise routing + 42 discussions stacked)
+- [ ] **2k** Repository 44 — Dependabot create fix PR (171/5; 41 enterprise routing + 42 discussions + 43 review threads stacked)
 - [ ] **2l** Document §6 Layout (`agent/document-layout`; §5 Design built)
 - [ ] **2m** Vector 24 (slice 23 built: 377/337, stroke completion)
 - [ ] **2n** 3D 27 (`agent/blender-parity-slice27`; 25+26 built stacked)

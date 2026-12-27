@@ -973,4 +973,9 @@ export const WHATS_NEW: WhatsNewEntry[] = [
     title: 'PCB variant/field and 3D group import forms explain blank, duplicate and invalid JSON',
     surface: 'PCB / 3D Model',
   },
+  {
+    date: '2026-12-27',
+    title: 'Repository: create a Dependabot fix PR from an open alert',
+    surface: 'Repository panel',
+  },
 ];
