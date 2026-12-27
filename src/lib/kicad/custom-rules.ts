@@ -540,7 +540,6 @@ export function compileCondition(text: string): {
     i++;
   }
   let pos = 0;
-  const peek = () => tokens[pos];
   const take = (expected?: string): string | undefined => {
     const token = tokens[pos];
     if (expected !== undefined && token !== expected) return undefined;
