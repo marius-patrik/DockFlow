@@ -18,6 +18,7 @@ import { ScrollArea } from '@/components/ui/scroll-area';
 import { Skeleton } from '@/components/ui/skeleton';
 import { Textarea } from '@/components/ui/textarea';
 import { toast } from '@/components/ui/toast';
+import { normalizeReactionGroups, pollPercent } from '@/lib/github-discussion';
 import type { GitHubRoute } from '@/lib/github-route';
 import { useTRPC } from '@/lib/trpc';
 import {
@@ -265,6 +266,8 @@ export function DiscussionDetail({
   const [draftTitle, setDraftTitle] = useState('');
   const [draftBody, setDraftBody] = useState('');
   const [replyTo, setReplyTo] = useState<string | null>(null);
+  const [labelsOpen, setLabelsOpen] = useState(false);
+  const [labelDraft, setLabelDraft] = useState<string[] | null>(null);
   const discussion = useQuery(
     trpc.integrations.githubDiscussion.queryOptions({ owner, repo, number }),
   );
@@ -298,6 +301,52 @@ export function DiscussionDetail({
         invalidate();
       },
       onError: githubErrorToast(t('repository.discussion.couldNotUpdate')),
+    }),
+  );
+
+  const labelOptions = useQuery(
+    trpc.integrations.githubDiscussionLabelOptions.queryOptions(
+      { owner, repo },
+      { enabled: labelsOpen },
+    ),
+  );
+  const setLabels = useMutation(
+    trpc.integrations.githubSetDiscussionLabels.mutationOptions({
+      onSuccess: () => {
+        toast.add({ title: t('repository.discussion.labelsUpdated') });
+        setLabelsOpen(false);
+        setLabelDraft(null);
+        invalidate();
+      },
+      onError: githubErrorToast(t('repository.discussion.couldNotUpdateLabels')),
+    }),
+  );
+  const react = useMutation(
+    trpc.integrations.githubDiscussionReaction.mutationOptions({
+      onSuccess: () => invalidate(),
+      onError: githubErrorToast(t('repository.discussion.couldNotReact')),
+    }),
+  );
+  const upvote = useMutation(
+    trpc.integrations.githubDiscussionUpvote.mutationOptions({
+      onSuccess: () => invalidate(),
+      onError: githubErrorToast(t('repository.discussion.couldNotUpvote')),
+    }),
+  );
+  const pollVote = useMutation(
+    trpc.integrations.githubDiscussionPollVote.mutationOptions({
+      onSuccess: () => invalidate(),
+      onError: githubErrorToast(t('repository.discussion.couldNotVote')),
+    }),
+  );
+  const setState = useMutation(
+    trpc.integrations.githubDiscussionState.mutationOptions({
+      onSuccess: (_data, variables) => {
+        invalidate();
+        if (variables.action === 'delete')
+          navigate({ kind: 'repo', repo: fullName, tab: 'discussions' });
+      },
+      onError: githubErrorToast(t('repository.discussion.couldNotUpdateState')),
     }),
   );
 
@@ -337,6 +386,41 @@ export function DiscussionDetail({
           <ArrowLeft className="size-3.5" /> {fullName}
         </Button>
         {data.closed ? <Badge variant="secondary">{t('repository.stateClosed')}</Badge> : null}
+        {data.locked ? (
+          <Badge variant="secondary">{t('repository.discussion.locked')}</Badge>
+        ) : null}
+        {data.viewerCanClose ? (
+          <Button
+            size="sm"
+            variant="ghost"
+            className="h-7 px-1.5"
+            disabled={setState.isPending}
+            onClick={() =>
+              setState.mutate({
+                discussionId: data.id,
+                action: data.closed ? 'reopen' : 'close',
+              })
+            }
+          >
+            {data.closed
+              ? t('repository.discussion.reopenDiscussion')
+              : t('repository.discussion.closeDiscussion')}
+          </Button>
+        ) : null}
+        {data.viewerCanDelete ? (
+          <Button
+            size="sm"
+            variant="ghost"
+            className="h-7 px-1.5 text-destructive"
+            disabled={setState.isPending}
+            onClick={() => {
+              if (window.confirm(t('repository.discussion.deleteDiscussionQuestion')))
+                setState.mutate({ discussionId: data.id, action: 'delete' });
+            }}
+          >
+            {t('repository.discussion.deleteDiscussion')}
+          </Button>
+        ) : null}
         {!editing ? (
           <Button
             size="sm"
@@ -398,15 +482,191 @@ export function DiscussionDetail({
                 {categoryLabel(data.category) ? (
                   <Badge variant="outline">{categoryLabel(data.category)}</Badge>
                 ) : null}
-                <span className="inline-flex items-center gap-0.5">
+                <button
+                  type="button"
+                  aria-pressed={data.viewerHasUpvoted}
+                  aria-label={
+                    data.viewerHasUpvoted
+                      ? t('repository.discussion.removeUpvote')
+                      : t('repository.discussion.upvote')
+                  }
+                  disabled={upvote.isPending}
+                  onClick={() => upvote.mutate({ subjectId: data.id, add: !data.viewerHasUpvoted })}
+                  className={cn(
+                    'inline-flex items-center gap-0.5 rounded-md px-1.5 py-0.5 hover:bg-accent',
+                    data.viewerHasUpvoted && 'bg-accent font-medium text-accent-foreground',
+                  )}
+                >
                   <ArrowUp className="size-3" /> {data.upvotes}
-                </span>
+                </button>
               </span>
             </div>
           )}
           {!editing ? (
             <CommentCard author={data.author} createdAt={data.createdAt} body={data.body} />
           ) : null}
+
+          <div className="grid gap-2 rounded-md border border-border p-3">
+            <span className="flex flex-wrap items-center gap-1.5">
+              <span className="text-xs font-medium">{t('repository.discussion.labels')}</span>
+              {data.labels.length === 0 ? (
+                <span className="text-xs text-muted-foreground">
+                  {t('repository.discussion.noLabels')}
+                </span>
+              ) : (
+                data.labels.map((label) => (
+                  <Badge
+                    key={label.id}
+                    variant="outline"
+                    style={{ borderColor: `#${label.color}` }}
+                  >
+                    {label.name}
+                  </Badge>
+                ))
+              )}
+              {data.viewerCanLabel ? (
+                <Button
+                  size="sm"
+                  variant="ghost"
+                  className="h-7 px-1.5"
+                  onClick={() => {
+                    setLabelDraft(data.labels.map((label) => label.id));
+                    setLabelsOpen(!labelsOpen);
+                  }}
+                >
+                  {t('repository.discussion.editLabels')}
+                </Button>
+              ) : null}
+            </span>
+            {labelsOpen ? (
+              <span className="grid gap-1.5">
+                <span className="flex flex-wrap gap-1.5">
+                  {(labelOptions.data?.items ?? []).map((label) => {
+                    const selected = (labelDraft ?? []).includes(label.id);
+                    return (
+                      <button
+                        key={label.id}
+                        type="button"
+                        aria-pressed={selected}
+                        onClick={() =>
+                          setLabelDraft(
+                            selected
+                              ? (labelDraft ?? []).filter((id) => id !== label.id)
+                              : [...(labelDraft ?? []), label.id],
+                          )
+                        }
+                        className={cn(
+                          'rounded-full border px-2 py-0.5 text-xs hover:bg-accent',
+                          selected && 'bg-accent font-medium',
+                        )}
+                        style={{ borderColor: `#${label.color}` }}
+                      >
+                        {label.name}
+                      </button>
+                    );
+                  })}
+                </span>
+                <span className="flex justify-end gap-1.5">
+                  <Button size="sm" variant="outline" onClick={() => setLabelsOpen(false)}>
+                    {t('repository.cancel')}
+                  </Button>
+                  <Button
+                    size="sm"
+                    disabled={setLabels.isPending}
+                    onClick={() =>
+                      setLabels.mutate({
+                        discussionId: data.id,
+                        currentLabelIds: data.labels.map((label) => label.id),
+                        labelIds: labelDraft ?? [],
+                      })
+                    }
+                  >
+                    {t('repository.discussion.saveLabels')}
+                  </Button>
+                </span>
+              </span>
+            ) : null}
+            <span
+              className="flex flex-wrap items-center gap-1"
+            >
+              {normalizeReactionGroups(data.reactions)
+                .filter((group) => group.count > 0 || group.viewerHasReacted)
+                .map((group) => (
+                  <button
+                    key={group.content}
+                    type="button"
+                    aria-pressed={group.viewerHasReacted}
+                    disabled={react.isPending}
+                    onClick={() =>
+                      react.mutate({
+                        subjectId: data.id,
+                        content: group.content,
+                        add: !group.viewerHasReacted,
+                      })
+                    }
+                    className={cn(
+                      'rounded-full border border-border px-2 py-0.5 text-xs hover:bg-accent',
+                      group.viewerHasReacted && 'bg-accent font-medium',
+                    )}
+                  >
+                    {group.emoji} {group.count}
+                  </button>
+                ))}
+              {normalizeReactionGroups(data.reactions)
+                .filter((group) => group.count === 0 && !group.viewerHasReacted)
+                .map((group) => (
+                  <button
+                    key={group.content}
+                    type="button"
+                    aria-label={group.content}
+                    disabled={react.isPending}
+                    onClick={() =>
+                      react.mutate({ subjectId: data.id, content: group.content, add: true })
+                    }
+                    className="rounded-full px-1.5 py-0.5 text-xs opacity-60 hover:bg-accent hover:opacity-100"
+                  >
+                    {group.emoji}
+                  </button>
+                ))}
+            </span>
+            {data.poll ? (
+              <span className="grid gap-1.5">
+                <span className="text-sm font-medium">{data.poll.question}</span>
+                {data.poll.options.map((option) => (
+                  <span key={option.id} className="grid gap-0.5">
+                    <span className="flex items-center gap-2 text-xs">
+                      <span className="min-w-0 flex-1 truncate">{option.option}</span>
+                      <span className="text-muted-foreground">
+                        {pollPercent(option.totalVoteCount, data.poll?.totalVoteCount ?? 0)}% ·{' '}
+                        {t('repository.discussion.pollVotes', { count: option.totalVoteCount })}
+                      </span>
+                      {option.viewerHasVoted ? (
+                        <Badge variant="outline">{t('repository.discussion.voted')}</Badge>
+                      ) : !data.poll?.viewerHasVoted ? (
+                        <Button
+                          size="sm"
+                          variant="outline"
+                          className="h-6 px-1.5"
+                          disabled={pollVote.isPending}
+                          onClick={() => pollVote.mutate({ pollOptionId: option.id })}
+                        >
+                          {t('repository.discussion.vote')}
+                        </Button>
+                      ) : null}
+                    </span>
+                    <span className="h-1.5 overflow-hidden rounded-full bg-muted">
+                      <span
+                        className="block h-full bg-primary"
+                        style={{
+                          width: `${pollPercent(option.totalVoteCount, data.poll?.totalVoteCount ?? 0)}%`,
+                        }}
+                      />
+                    </span>
+                  </span>
+                ))}
+              </span>
+            ) : null}
+          </div>
 
           {data.comments.map((item) => (
             <div key={item.id} className="grid gap-2">
