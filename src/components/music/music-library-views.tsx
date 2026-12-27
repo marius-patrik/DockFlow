@@ -1,0 +1,262 @@
+import { Disc3, Heart, ListPlus, Play, SkipForward, Trash2 } from 'lucide-react';
+import { useMemo, useState } from 'react';
+import { useTranslation } from 'react-i18next';
+import {
+  groupAlbums,
+  groupArtists,
+  type LibrarySort,
+  type LibraryTrackLike,
+  searchLibrary,
+  sortLibraryTracks,
+} from '@/lib/music-library';
+import { formatMusicDuration } from './music-queue-playlist-views';
+
+export type MusicLibrarySection = 'songs' | 'albums' | 'artists' | 'favourites' | 'recent';
+
+export interface MusicLibraryTrack extends LibraryTrackLike {
+  previewUrl: string | null;
+  source: string;
+}
+
+interface Props {
+  section: MusicLibrarySection;
+  tracks: MusicLibraryTrack[];
+  history: Array<{
+    id: number;
+    trackId: number | null;
+    title: string;
+    artist: string;
+    artworkUrl: string | null;
+    playedAt: string | Date;
+  }>;
+  onPlayContext: (tracks: MusicLibraryTrack[], index: number, label: string) => void;
+  onEnqueue: (track: MusicLibraryTrack, next: boolean) => void;
+  onFavourite: (track: MusicLibraryTrack) => void;
+  onRemove: (track: MusicLibraryTrack) => void;
+}
+
+function TrackRows({
+  tracks,
+  label,
+  onPlayContext,
+  onEnqueue,
+  onFavourite,
+  onRemove,
+}: Omit<Props, 'section' | 'history'> & { label: string }) {
+  const { t } = useTranslation();
+  if (tracks.length === 0) {
+    return <p className="text-sm text-muted-foreground">{t('music.libraryEmpty')}</p>;
+  }
+  return (
+    <div className="flex flex-col gap-1">
+      {tracks.map((track, index) => (
+        <div key={track.id} className="flex items-center gap-3 rounded-md px-2 py-1.5 hover:bg-muted">
+          {track.artworkUrl ? (
+            <img src={track.artworkUrl} alt="" className="size-10 rounded" loading="lazy" />
+          ) : (
+            <Disc3 className="size-10 shrink-0 text-muted-foreground" />
+          )}
+          <button
+            type="button"
+            className="min-w-0 flex-1 text-left"
+            onClick={() => onPlayContext(tracks, index, label)}
+          >
+            <span className="block truncate text-sm font-medium">{track.title}</span>
+            <span className="block truncate text-xs text-muted-foreground">
+              {track.artist}
+              {track.album ? ` · ${track.album}` : ''} · {formatMusicDuration(track.durationMs)} ·{' '}
+              {track.residency}
+              {track.format ? ` · ${track.format}` : ''}
+            </span>
+          </button>
+          <button type="button" aria-label={t('music.playNext')} onClick={() => onEnqueue(track, true)}>
+            <SkipForward className="size-4" />
+          </button>
+          <button type="button" aria-label={t('music.addToQueue')} onClick={() => onEnqueue(track, false)}>
+            <ListPlus className="size-4" />
+          </button>
+          <button type="button" aria-label={t('music.favourite')} onClick={() => onFavourite(track)}>
+            <Heart className={`size-4 ${track.favourite ? 'fill-current' : ''}`} />
+          </button>
+          <button type="button" aria-label={t('music.remove')} onClick={() => onRemove(track)}>
+            <Trash2 className="size-4" />
+          </button>
+        </div>
+      ))}
+    </div>
+  );
+}
+
+export function MusicLibraryView(props: Props) {
+  const { t } = useTranslation();
+  const [query, setQuery] = useState('');
+  const [sort, setSort] = useState<LibrarySort>('title');
+  const [openGroup, setOpenGroup] = useState<string | null>(null);
+
+  const visible = useMemo(() => {
+    let tracks = props.tracks;
+    if (props.section === 'favourites') tracks = tracks.filter((track) => track.favourite);
+    return sortLibraryTracks(searchLibrary(tracks, query), sort);
+  }, [props.tracks, props.section, query, sort]);
+
+  const albums = useMemo(() => groupAlbums(visible), [visible]);
+  const artists = useMemo(() => groupArtists(visible), [visible]);
+  const byId = new Map(props.tracks.map((track) => [track.id, track]));
+  const recentTracks = props.history
+    .map((entry) => (entry.trackId != null ? byId.get(entry.trackId) : undefined))
+    .filter((track): track is MusicLibraryTrack => Boolean(track));
+
+  return (
+    <section className="mb-4">
+      <div className="mb-3 flex flex-wrap items-center gap-2">
+        <p className="text-sm font-medium">{t(`music.${props.section}`)}</p>
+        <input
+          value={query}
+          onChange={(event) => setQuery(event.target.value)}
+          placeholder={t('music.searchLibrary')}
+          className="min-w-40 flex-1 rounded-md border bg-background px-2 py-1.5 text-sm"
+        />
+        <select
+          value={sort}
+          onChange={(event) => setSort(event.target.value as LibrarySort)}
+          aria-label={t('music.sort')}
+          className="rounded-md border bg-background px-2 py-1.5 text-sm"
+        >
+          {(['title', 'artist', 'album', 'duration', 'dateAdded'] as const).map((value) => (
+            <option key={value} value={value}>
+              {t(`music.sort_${value}`)}
+            </option>
+          ))}
+        </select>
+      </div>
+
+      {(props.section === 'songs' || props.section === 'favourites') && (
+        <TrackRows {...props} tracks={visible} label={t(`music.${props.section}`)} />
+      )}
+
+      {props.section === 'recent' && (
+        <>
+          <p className="mb-2 text-sm font-medium">{t('music.recentlyPlayed')}</p>
+          {props.history.length === 0 ? (
+            <p className="text-sm text-muted-foreground">{t('music.noHistory')}</p>
+          ) : (
+            <div className="mb-4 flex flex-col gap-1">
+              {props.history.map((entry, index) => (
+                <button
+                  key={entry.id}
+                  type="button"
+                  className="flex items-center gap-3 rounded-md px-2 py-1.5 text-left hover:bg-muted"
+                  onClick={() => {
+                    const track = entry.trackId != null ? byId.get(entry.trackId) : undefined;
+                    if (track) props.onPlayContext(recentTracks, recentTracks.indexOf(track), t('music.recent'));
+                    else void index;
+                  }}
+                >
+                  {entry.artworkUrl ? (
+                    <img src={entry.artworkUrl} alt="" className="size-8 rounded" loading="lazy" />
+                  ) : (
+                    <Disc3 className="size-8 shrink-0 text-muted-foreground" />
+                  )}
+                  <span className="min-w-0 flex-1">
+                    <span className="block truncate text-sm">{entry.title}</span>
+                    <span className="block truncate text-xs text-muted-foreground">{entry.artist}</span>
+                  </span>
+                  <span className="text-xs text-muted-foreground">
+                    {new Date(entry.playedAt).toLocaleString()}
+                  </span>
+                </button>
+              ))}
+            </div>
+          )}
+          <p className="mb-2 text-sm font-medium">{t('music.recentlyAdded')}</p>
+          <TrackRows
+            {...props}
+            tracks={sortLibraryTracks(visible, 'dateAdded').slice(0, 50)}
+            label={t('music.recentlyAdded')}
+          />
+        </>
+      )}
+
+      {props.section === 'albums' && (
+        <div className="grid grid-cols-[repeat(auto-fill,minmax(150px,1fr))] gap-3">
+          {albums.map((album) => (
+            <div key={album.key} className="rounded-lg border p-2">
+              {album.artworkUrl ? (
+                <img src={album.artworkUrl} alt="" className="mb-2 aspect-square w-full rounded object-cover" loading="lazy" />
+              ) : (
+                <Disc3 className="mb-2 size-full text-muted-foreground" />
+              )}
+              <p className="truncate text-sm font-medium">{album.album}</p>
+              <p className="truncate text-xs text-muted-foreground">
+                {album.artist} · {album.tracks.length} · {formatMusicDuration(album.totalDurationMs)}
+              </p>
+              <div className="mt-1 flex gap-2 text-xs">
+                <button
+                  type="button"
+                  className="flex items-center gap-1 underline"
+                  onClick={() => props.onPlayContext(album.tracks, 0, album.album)}
+                >
+                  <Play className="size-3" /> {t('music.playAll')}
+                </button>
+                <button
+                  type="button"
+                  className="underline"
+                  onClick={() => setOpenGroup(openGroup === album.key ? null : album.key)}
+                >
+                  {t('music.tracks')}
+                </button>
+              </div>
+              {openGroup === album.key && (
+                <div className="mt-2">
+                  <TrackRows {...props} tracks={album.tracks} label={album.album} />
+                </div>
+              )}
+            </div>
+          ))}
+        </div>
+      )}
+
+      {props.section === 'artists' && (
+        <div className="flex flex-col gap-2">
+          {artists.map((artist) => (
+            <div key={artist.key} className="rounded-lg border p-2">
+              <div className="flex items-center gap-3">
+                {artist.artworkUrl ? (
+                  <img src={artist.artworkUrl} alt="" className="size-10 rounded-full object-cover" loading="lazy" />
+                ) : (
+                  <Disc3 className="size-10 shrink-0 text-muted-foreground" />
+                )}
+                <div className="min-w-0 flex-1">
+                  <p className="truncate text-sm font-medium">{artist.artist}</p>
+                  <p className="text-xs text-muted-foreground">
+                    {artist.tracks.length} {t('music.tracks')} · {artist.albumCount}{' '}
+                    {t('music.albums')} · {formatMusicDuration(artist.totalDurationMs)}
+                  </p>
+                </div>
+                <button
+                  type="button"
+                  className="flex items-center gap-1 text-xs underline"
+                  onClick={() => props.onPlayContext(artist.tracks, 0, artist.artist)}
+                >
+                  <Play className="size-3" /> {t('music.playAll')}
+                </button>
+                <button
+                  type="button"
+                  className="text-xs underline"
+                  onClick={() => setOpenGroup(openGroup === artist.key ? null : artist.key)}
+                >
+                  {t('music.tracks')}
+                </button>
+              </div>
+              {openGroup === artist.key && (
+                <div className="mt-2">
+                  <TrackRows {...props} tracks={artist.tracks} label={artist.artist} />
+                </div>
+              )}
+            </div>
+          ))}
+        </div>
+      )}
+    </section>
+  );
+}
