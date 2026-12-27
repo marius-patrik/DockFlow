@@ -35,6 +35,8 @@
 
 ## Slice progress
 
+- Slice 31 (2026-12-27): layers & compositing verification §46 — 12-case catalogue as data (`src/lib/image-layers/` catalogue/blend-maths/stack: all 27 blend modes + behind/clear with PDF formulae, Porter-Duff partial alpha, opacity vs fill separation, deterministic dissolve, clipping chains, groups pass-through vs isolated, adjustment scoping, merge/flatten equivalence, blend-if split sliders, channel restrictions, knockout), server engine (`src/server/image-layers.ts`: live document stack report, blend preview over real composite), verification probes per case — **12/12 pass**; panel Layers & compositing section (catalogue search, report, blend preview, verify evidence), 5 new `image.*` auto-MCP (`layersCatalogue/verifyLayers/layersProbe/layersReport/blendPreview`, 373 image tools); verified unit tests 8/8 new. Honest scope: blend-if/knockout/channel restrictions are engine-verified, live layer-model wiring is follow-up; compound boxes stay unchecked (664 open).
+
 - Slice 30 (2026-12-27): selection & masking verification §45 — 12-case catalogue as data (`src/lib/image-selection/` catalogue/mask-maths/refine: add/subtract/intersect/xor algebra over partial alpha, gaussian feather, expand/contract morphology, smooth majority filter, refine edge radius/smart-radius/contrast/shift-edge, decontaminate colours unmultiply, colour range sampled colours + fuzziness + localized clusters + skin-tone preset, focus area gradient-energy mask, channel calculations/Apply Image maths with scale/offset/invert/mask, alpha-channel save/load round-trip + coverage/bounds/centroid/histogram, marching-ants 50% marching-squares contour with dash phase, layer-mask density/feather + quick-mask overlay), server engine (`src/server/image-selection.ts`: live document selection report with contour + skin-tone/focus readouts over the real composite, refine over the document's actual selection with mask PNG preview), verification probes per case — **12/12 pass**; panel Selection & masking section (catalogue search, report, refine controls + preview, verify evidence), 5 new `image.*` auto-MCP (`selectionCatalogue/verifySelection/selectionProbe/selectionReport/refineSelection`, 368 image tools); verified unit tests 7/7 new. Honest scope: refine edge is the classic radius/contrast/shift model, not learned matting; focus area is gradient energy, not depth; compound boxes stay unchecked (652 open).
 - Slice 29 (2026-12-27): colour management & ICC verification §44 — binary ICC v2 matrix profiles, JPEG APP2/PNG iCCP embedding, assign vs convert, mismatch policy, proof presets, gamut statistics, 6 new `image.*` auto-MCP (363 image tools); compound boxes stay unchecked.
 
@@ -883,3 +885,18 @@
 - [ ] Save / load selection as alpha channel; coverage/bounds/centroid/histogram
 - [ ] Marching ants 50% contour with dash phase
 - [ ] Layer-mask density/feather + quick-mask overlay (masked/selected areas)
+
+## 46. Layers & Compositing Verification
+
+- [ ] All 27 layer blend modes with PDF formulae; behind/clear paint modes
+- [ ] Porter-Duff source-over with partial alpha both sides
+- [ ] Opacity vs fill opacity separation (styles keep layer opacity)
+- [ ] Dissolve deterministic dither; Behind/Clear semantics
+- [ ] Clipping masks and consecutive clipping chains share base alpha
+- [ ] Groups pass-through vs isolated blending
+- [ ] Adjustment layer scoping (clipped affects base only)
+- [ ] Flatten / merge visible / merge down equivalence
+- [ ] Blend If split sliders this/underlying, luminance + channels
+- [ ] Channel restrictions blend into R/G/B subsets
+- [ ] Knockout shallow/deep punches to backdrop/background
+- [ ] Live document layer-stack report with composite statistics

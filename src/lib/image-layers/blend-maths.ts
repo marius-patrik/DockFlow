@@ -5,21 +5,66 @@
  */
 
 export type LayerBlendMode =
-  | 'normal' | 'dissolve' | 'darken' | 'multiply' | 'color-burn'
-  | 'linear-burn' | 'darker-color' | 'lighten' | 'screen'
-  | 'color-dodge' | 'linear-dodge' | 'lighter-color' | 'overlay'
-  | 'soft-light' | 'hard-light' | 'vivid-light' | 'linear-light'
-  | 'pin-light' | 'hard-mix' | 'difference' | 'exclusion'
-  | 'subtract' | 'divide' | 'hue' | 'saturation' | 'color'
-  | 'luminosity' | 'behind' | 'clear';
+  | 'normal'
+  | 'dissolve'
+  | 'darken'
+  | 'multiply'
+  | 'color-burn'
+  | 'linear-burn'
+  | 'darker-color'
+  | 'lighten'
+  | 'screen'
+  | 'color-dodge'
+  | 'linear-dodge'
+  | 'lighter-color'
+  | 'overlay'
+  | 'soft-light'
+  | 'hard-light'
+  | 'vivid-light'
+  | 'linear-light'
+  | 'pin-light'
+  | 'hard-mix'
+  | 'difference'
+  | 'exclusion'
+  | 'subtract'
+  | 'divide'
+  | 'hue'
+  | 'saturation'
+  | 'color'
+  | 'luminosity'
+  | 'behind'
+  | 'clear';
 
 export const LAYER_BLEND_MODES: LayerBlendMode[] = [
-  'normal', 'dissolve', 'darken', 'multiply', 'color-burn',
-  'linear-burn', 'darker-color', 'lighten', 'screen', 'color-dodge',
-  'linear-dodge', 'lighter-color', 'overlay', 'soft-light',
-  'hard-light', 'vivid-light', 'linear-light', 'pin-light',
-  'hard-mix', 'difference', 'exclusion', 'subtract', 'divide',
-  'hue', 'saturation', 'color', 'luminosity', 'behind', 'clear',
+  'normal',
+  'dissolve',
+  'darken',
+  'multiply',
+  'color-burn',
+  'linear-burn',
+  'darker-color',
+  'lighten',
+  'screen',
+  'color-dodge',
+  'linear-dodge',
+  'lighter-color',
+  'overlay',
+  'soft-light',
+  'hard-light',
+  'vivid-light',
+  'linear-light',
+  'pin-light',
+  'hard-mix',
+  'difference',
+  'exclusion',
+  'subtract',
+  'divide',
+  'hue',
+  'saturation',
+  'color',
+  'luminosity',
+  'behind',
+  'clear',
 ];
 
 export interface RgbaImage {
@@ -46,20 +91,30 @@ const clamp01 = (v: number) => Math.max(0, Math.min(1, v));
 
 function blendChannel(mode: LayerBlendMode, b: number, s: number): number {
   switch (mode) {
-    case 'multiply': return b * s;
-    case 'screen': return 1 - (1 - b) * (1 - s);
-    case 'darken': return Math.min(b, s);
-    case 'lighten': return Math.max(b, s);
-    case 'color-burn': return s <= 0 ? 0 : 1 - Math.min(1, (1 - b) / s);
-    case 'linear-burn': return Math.max(0, b + s - 1);
-    case 'color-dodge': return s >= 1 ? 1 : Math.min(1, b / (1 - s));
-    case 'linear-dodge': return Math.min(1, b + s);
-    case 'overlay': return b < 0.5 ? 2 * b * s : 1 - 2 * (1 - b) * (1 - s);
+    case 'multiply':
+      return b * s;
+    case 'screen':
+      return 1 - (1 - b) * (1 - s);
+    case 'darken':
+      return Math.min(b, s);
+    case 'lighten':
+      return Math.max(b, s);
+    case 'color-burn':
+      return s <= 0 ? 0 : 1 - Math.min(1, (1 - b) / s);
+    case 'linear-burn':
+      return Math.max(0, b + s - 1);
+    case 'color-dodge':
+      return s >= 1 ? 1 : Math.min(1, b / (1 - s));
+    case 'linear-dodge':
+      return Math.min(1, b + s);
+    case 'overlay':
+      return b < 0.5 ? 2 * b * s : 1 - 2 * (1 - b) * (1 - s);
     case 'soft-light': {
       const d = b <= 0.25 ? ((16 * b - 12) * b + 4) * b : Math.sqrt(b);
       return s <= 0.5 ? b - (1 - 2 * s) * b * (1 - b) : b + (2 * s - 1) * (d - b);
     }
-    case 'hard-light': return s < 0.5 ? 2 * b * s : 1 - 2 * (1 - b) * (1 - s);
+    case 'hard-light':
+      return s < 0.5 ? 2 * b * s : 1 - 2 * (1 - b) * (1 - s);
     case 'vivid-light':
       return s < 0.5
         ? blendChannel('color-burn', b, 2 * s)
@@ -68,13 +123,20 @@ function blendChannel(mode: LayerBlendMode, b: number, s: number): number {
       return s < 0.5
         ? blendChannel('linear-burn', b, 2 * s)
         : blendChannel('linear-dodge', b, 2 * s - 1);
-    case 'pin-light': return s < 0.5 ? Math.min(b, 2 * s) : Math.max(b, 2 * s - 1);
-    case 'hard-mix': return blendChannel('vivid-light', b, s) < 0.5 ? 0 : 1;
-    case 'difference': return Math.abs(b - s);
-    case 'exclusion': return b + s - 2 * b * s;
-    case 'subtract': return Math.max(0, b - s);
-    case 'divide': return s <= 0 ? 1 : Math.min(1, b / s);
-    default: return s;
+    case 'pin-light':
+      return s < 0.5 ? Math.min(b, 2 * s) : Math.max(b, 2 * s - 1);
+    case 'hard-mix':
+      return blendChannel('vivid-light', b, s) < 0.5 ? 0 : 1;
+    case 'difference':
+      return Math.abs(b - s);
+    case 'exclusion':
+      return b + s - 2 * b * s;
+    case 'subtract':
+      return Math.max(0, b - s);
+    case 'divide':
+      return s <= 0 ? 1 : Math.min(1, b / s);
+    default:
+      return s;
   }
 }
 
@@ -143,7 +205,11 @@ export interface CompositeOptions {
 }
 
 /** Composite src over dst in place (dst mutated, also returned). */
-export function compositeRgba(dst: RgbaImage, src: RgbaImage, options: CompositeOptions = {}): RgbaImage {
+export function compositeRgba(
+  dst: RgbaImage,
+  src: RgbaImage,
+  options: CompositeOptions = {},
+): RgbaImage {
   if (dst.width !== src.width || dst.height !== src.height)
     throw new Error('composite size mismatch');
   const mode = options.mode ?? 'normal';
@@ -168,8 +234,7 @@ export function compositeRgba(dst: RgbaImage, src: RgbaImage, options: Composite
       const outA = da + sa * (1 - da);
       if (outA <= 0) continue;
       for (let c = 0; c < 3; c++)
-        dst.data[i + c] =
-          (dst.data[i + c]! * da + src.data[i + c]! * sa * (1 - da)) / outA;
+        dst.data[i + c] = (dst.data[i + c]! * da + src.data[i + c]! * sa * (1 - da)) / outA;
       dst.data[i + 3] = outA;
       continue;
     }

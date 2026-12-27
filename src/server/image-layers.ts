@@ -126,7 +126,11 @@ function probeBlendModes(): ProbeResult {
     ) &&
     blendRgb('normal', dst, src).every((v, c) => near(v, src[c]!)) &&
     blendRgb('overlay', [0.5, 0.5, 0.5], src).every((v, c) => near(v, src[c]!, 1e-9));
-  return { id: 'blend-modes', pass, evidence: `${LAYER_BLEND_MODES.length} modes, spot values exact` };
+  return {
+    id: 'blend-modes',
+    pass,
+    evidence: `${LAYER_BLEND_MODES.length} modes, spot values exact`,
+  };
 }
 
 function probePorterDuff(): ProbeResult {
@@ -138,7 +142,11 @@ function probePorterDuff(): ProbeResult {
     near(dst.data[0]!, 1 / 3, 1e-6) &&
     near(dst.data[2]!, 2 / 3, 1e-6) &&
     empty.data[3] === 0;
-  return { id: 'porter-duff', pass, evidence: `alpha ${dst.data[3]} r ${dst.data[0]?.toFixed(3)} b ${dst.data[2]?.toFixed(3)}` };
+  return {
+    id: 'porter-duff',
+    pass,
+    evidence: `alpha ${dst.data[3]} r ${dst.data[0]?.toFixed(3)} b ${dst.data[2]?.toFixed(3)}`,
+  };
 }
 
 function probeOpacityFill(): ProbeResult {
@@ -148,7 +156,11 @@ function probeOpacityFill(): ProbeResult {
   const contentGone = near(backdrop.data[0]!, 1);
   compositeRgba(backdrop, solid(1, 1, [0, 0, 0, 1]), { opacity: 0.5, fillOpacity: 1 });
   const styleShown = near(backdrop.data[0]!, 0.5);
-  return { id: 'opacity-fill', pass: contentGone && styleShown, evidence: 'fill 0 hides content, opacity 0.5 style shows' };
+  return {
+    id: 'opacity-fill',
+    pass: contentGone && styleShown,
+    evidence: 'fill 0 hides content, opacity 0.5 style shows',
+  };
 }
 
 function probeDissolveBehindClear(): ProbeResult {
@@ -161,15 +173,21 @@ function probeDissolveBehindClear(): ProbeResult {
   const clear = solid(1, 1, [1, 0, 0, 1]);
   compositeRgba(clear, solid(1, 1, [0, 0, 0, 0.5]), { mode: 'clear' });
   const pass =
-    dissolved && near(behind.data[3]!, 1) && near(behind.data[0]!, 0.5) &&
-    near(clear.data[3]!, 0.5) && near(clear.data[0]!, 1);
-  return { id: 'dissolve-behind-clear', pass, evidence: `dissolve mean ${stats.meanColour[0].toFixed(2)}` };
+    dissolved &&
+    near(behind.data[3]!, 1) &&
+    near(behind.data[0]!, 0.5) &&
+    near(clear.data[3]!, 0.5) &&
+    near(clear.data[0]!, 1);
+  return {
+    id: 'dissolve-behind-clear',
+    pass,
+    evidence: `dissolve mean ${stats.meanColour[0].toFixed(2)}`,
+  };
 }
 
 function halfMaskLayer(id: string, colour: [number, number, number, number]): StackLayer {
   const image = makeRgba(10, 10);
-  for (let y = 0; y < 10; y++)
-    for (let x = 0; x < 5; x++) image.data.set(colour, (y * 10 + x) * 4);
+  for (let y = 0; y < 10; y++) for (let x = 0; x < 5; x++) image.data.set(colour, (y * 10 + x) * 4);
   return { id, image };
 }
 
@@ -187,14 +205,18 @@ function probeClipping(): ProbeResult {
 function probeGroups(): ProbeResult {
   const backdrop: StackLayer = { id: 'bg', image: solid(4, 4, [0.5, 0.5, 0.5, 1]) };
   const member: StackLayer = {
-    id: 'm', image: solid(4, 4, [0.8, 0.8, 0.8, 0.5]), mode: 'multiply', groupId: 'g',
+    id: 'm',
+    image: solid(4, 4, [0.8, 0.8, 0.8, 0.5]),
+    mode: 'multiply',
+    groupId: 'g',
   };
-  const passThrough = evaluateStack(4, 4, [backdrop, member], [
-    { id: 'g', passThrough: true },
-  ]);
-  const isolated = evaluateStack(4, 4, [backdrop, member], [
-    { id: 'g', passThrough: false, mode: 'normal' },
-  ]);
+  const passThrough = evaluateStack(4, 4, [backdrop, member], [{ id: 'g', passThrough: true }]);
+  const isolated = evaluateStack(
+    4,
+    4,
+    [backdrop, member],
+    [{ id: 'g', passThrough: false, mode: 'normal' }],
+  );
   // Pass-through multiply darkens backdrop; isolated white at 0.5 alpha lightens.
   const pass = passThrough.data[0]! < 0.5 && isolated.data[0]! > 0.5;
   return {
@@ -213,8 +235,11 @@ function probeAdjustmentScope(): ProbeResult {
   const base = halfMaskLayer('base', [0.25, 0.25, 0.25, 1]);
   const bg: StackLayer = { id: 'bg', image: solid(10, 10, [0.25, 0.25, 0.25, 1]) };
   const clippedAdj: StackLayer = {
-    id: 'adj', image: solid(10, 10, [0, 0, 0, 0]), kind: 'adjustment',
-    adjust: invert, clipped: true,
+    id: 'adj',
+    image: solid(10, 10, [0, 0, 0, 0]),
+    kind: 'adjustment',
+    adjust: invert,
+    clipped: true,
   };
   const out = evaluateStack(10, 10, [bg, base, clippedAdj]);
   const left = 2 * 4;
@@ -232,8 +257,7 @@ function probeMergeFlatten(): ProbeResult {
   const merged = evaluateStack(6, 6, layers);
   const remerged = evaluateStack(6, 6, [{ id: 'merged', image: merged }]);
   const flat = flattenStack(6, 6, layers);
-  const pass =
-    maxChannelDiff(merged, remerged) < 1e-9 && rgbaStats(flat).opaqueFraction === 1;
+  const pass = maxChannelDiff(merged, remerged) < 1e-9 && rgbaStats(flat).opaqueFraction === 1;
   return { id: 'merge-flatten', pass, evidence: `diff ${maxChannelDiff(merged, remerged)}` };
 }
 
@@ -242,13 +266,18 @@ function probeBlendIf(): ProbeResult {
   [0, 0.33, 0.66, 1].forEach((v, x) => src.data.set([v, v, v, 1], x * 4));
   const dst = solid(4, 1, [0.5, 0.5, 0.5, 1]);
   const factor = blendIfFactor(
-    src, dst,
+    src,
+    dst,
     { low: 0.2, lowFeather: 0.4, highFeather: 0.6, high: 0.8 },
     null,
   );
   const pass =
     factor[0] === 0 && factor[3] === 0 && factor[1]! > 0 && factor[1]! < 1 && factor[2]! > 0;
-  return { id: 'blend-if', pass, evidence: `factors ${[...factor].map((f) => f.toFixed(2)).join('/')}` };
+  return {
+    id: 'blend-if',
+    pass,
+    evidence: `factors ${[...factor].map((f) => f.toFixed(2)).join('/')}`,
+  };
 }
 
 function probeChannels(): ProbeResult {
@@ -272,7 +301,11 @@ function probeStackReport(): ProbeResult {
   ];
   const stats = rgbaStats(evaluateStack(4, 4, layers, [{ id: 'g', passThrough: true }]));
   const pass = stats.coverage === 1 && near(stats.meanColour[0], 0.5);
-  return { id: 'stack-report', pass, evidence: `coverage ${stats.coverage} mean ${stats.meanColour[0]}` };
+  return {
+    id: 'stack-report',
+    pass,
+    evidence: `coverage ${stats.coverage} mean ${stats.meanColour[0]}`,
+  };
 }
 
 const PROBES: Record<string, () => ProbeResult> = {

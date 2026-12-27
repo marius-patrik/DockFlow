@@ -134,7 +134,6 @@ export function flattenStack(
 /** Max absolute per-channel difference (merge equivalence evidence). */
 export function maxChannelDiff(a: RgbaImage, b: RgbaImage): number {
   let max = 0;
-  for (let i = 0; i < a.data.length; i++)
-    max = Math.max(max, Math.abs(a.data[i]! - b.data[i]!));
+  for (let i = 0; i < a.data.length; i++) max = Math.max(max, Math.abs(a.data[i]! - b.data[i]!));
   return max;
 }

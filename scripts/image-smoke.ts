@@ -2020,6 +2020,27 @@ const aiDoc = await createDocument('ai', 64, 64, { background: 'transparent' });
     feather: 0,
   });
   assert(refined.previewPngBase64.length > 100, 'refine preview PNG');
+  // Slice 31: layers & compositing verification (§46)
+  const layersCatalogue = await caller.layersCatalogue();
+  assert(layersCatalogue.summary.total >= 12, 'layers catalogue');
+  const layersSearch = await caller.layersCatalogue({ query: 'knockout' });
+  assert(
+    layersSearch.cases.some((item) => item.id === 'knockout'),
+    'layers catalogue search',
+  );
+  const layersResults = await caller.verifyLayers();
+  assert(layersResults.passed === layersResults.total, 'every layers check passes');
+  const layersProbe = await caller.layersProbe({ id: 'blend-modes' });
+  assert(layersProbe.pass, 'single layers probe evidence');
+  const layersReport = await caller.layersReport({ id: rawDoc.id });
+  assert(layersReport.layers > 0, 'layers report over real document');
+  const blendPreview = await caller.blendPreview({
+    id: rawDoc.id,
+    mode: 'multiply',
+    opacity: 0.6,
+    color: { r: 64, g: 128, b: 255 },
+  });
+  assert(blendPreview.previewPngBase64.length > 100, 'blend preview PNG');
 }
 
 // MCP projection: slice-5+6+7 procedures become dockflow_image_* tools.

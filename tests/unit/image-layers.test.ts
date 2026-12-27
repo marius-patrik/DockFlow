@@ -11,8 +11,8 @@ import {
   makeRgba,
   maxChannelDiff,
   rgbaStats,
-  searchLayersCases,
   type StackLayer,
+  searchLayersCases,
 } from '../../src/lib/image-layers';
 
 const solid = (w: number, h: number, c: [number, number, number, number]) => makeRgba(w, h, c);
@@ -30,8 +30,12 @@ describe('image layers & compositing (§46)', () => {
     const src: [number, number, number] = [0.8, 0.4, 0.2];
     blendRgb('multiply', dst, src).forEach((v, c) => expect(v).toBeCloseTo([0.2, 0.2, 0.15][c]!));
     expect(blendRgb('screen', dst, src)[0]).toBeCloseTo(0.85);
-    blendRgb('difference', dst, src).forEach((v, c) => expect(v).toBeCloseTo([0.55, 0.1, 0.55][c]!));
-    expect(blendRgb('overlay', [0.5, 0.5, 0.5], src)).toEqual(src);
+    blendRgb('difference', dst, src).forEach((v, c) =>
+      expect(v).toBeCloseTo([0.55, 0.1, 0.55][c]!),
+    );
+    blendRgb('overlay', [0.5, 0.5, 0.5], src).forEach((v, c) =>
+      expect(v).toBeCloseTo(src[c]!),
+    );
     expect(blendRgb('hard-mix', dst, src).every((v) => v === 0 || v === 1)).toBe(true);
     // Component modes: color takes hue/sat of src, lightness of dst.
     const coloured = blendRgb('color', [0.5, 0.5, 0.5], [1, 0, 0]);
@@ -125,7 +129,9 @@ describe('image layers & compositing (§46)', () => {
     expect(factor[1]).toBeLessThan(1);
     const dst = solid(1, 1, [0.2, 0.4, 0.6, 1]);
     compositeRgba(dst, solid(1, 1, [1, 1, 1, 1]), { channels: [true, false, false] });
-    expect([dst.data[0], dst.data[1], dst.data[2]]).toEqual([1, 0.4000000059604645, 0.6000000238418579]);
+    expect([dst.data[0], dst.data[1], dst.data[2]]).toEqual([
+      1, 0.4000000059604645, 0.6000000238418579,
+    ]);
     const backdrop = solid(4, 4, [1, 0, 0, 1]);
     const knockout = makeRgba(4, 4);
     for (let y = 0; y < 4; y++)

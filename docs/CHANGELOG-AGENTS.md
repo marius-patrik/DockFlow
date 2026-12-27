@@ -5147,3 +5147,13 @@ Older entries: `docs/maintenance-log-archive.md`.
   preview, Effects sidebar section EN/CS/SK,
   `video.effectsCatalogue/effectsChainEvaluate` auto-MCP; parity
   306 checked / 168 open; unit 7/7 + smoke check.
+- 2026-12-27: Image slice 31 layers & compositing verification §46
+  (docs/plans/image-layers-compositing.md): pure engine
+  src/lib/image-layers/ (12-case catalogue, 27 blend modes +
+  behind/clear, Porter-Duff, opacity/fill, dissolve, clipping
+  chains, groups pass-through vs isolated, adjustment scoping,
+  merge/flatten equivalence, blend-if, channel restrictions,
+  knockout), server src/server/image-layers.ts (live stack report,
+  blend preview over real composite, probes 12/12), 5 image.*
+  auto-MCP (373 image tools), Layers & compositing panel section;
+  unit tests 8/8 new. Compound boxes stay unchecked (0/664).
