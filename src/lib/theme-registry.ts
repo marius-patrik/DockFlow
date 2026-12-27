@@ -262,7 +262,6 @@ export const THEME_VARIABLES: ThemeVariable[] = [
   length('Activity bar', 'activitybar-border-width', 'Activity bar border width', '0px', 0, 4, 1),
   length('Activity bar', 'activitybar-width', 'Activity bar width', '44px', 32, 96, 1),
   length('Activity bar', 'activitybar-button-size', 'Activity button size', '40px', 24, 96, 1),
-  length('Activity bar', 'activitybar-icon-size', 'Activity icon size', '20px', 12, 48, 1),
   length('Activity bar', 'activitybar-gap', 'Activity icon gap', '4px', 0, 24, 1),
   color(
     'Activity bar',
@@ -603,15 +602,6 @@ export const THEME_VARIABLES: ThemeVariable[] = [
     96,
     1,
   ),
-  length(
-    'Activity bar',
-    'activitybar-horizontal-icon-size',
-    'Horizontal activity icon size',
-    '20px',
-    12,
-    48,
-    1,
-  ),
   // Floating dock (pinned placement): painted surface only; behaviour
   // is general.pinnedDock* settings. Defaults chain into the palette.
   // Panel sidebars (shared PanelSidebar component): resize-handle paint.
@@ -923,7 +913,6 @@ export const THEME_VARIABLES: ThemeVariable[] = [
     dark: '0px',
     light: '0px',
   },
-  length('Omnibar', 'search-icon-size', 'Search icon size', '1rem', 0.625, 1.5, 0.0625, 'rem'),
   length(
     'Omnibar',
     'search-clear-size',
@@ -1310,16 +1299,6 @@ export const THEME_VARIABLES: ThemeVariable[] = [
   ),
   length('Tabs', 'tabbar-height', 'Tab bar height', '2.25rem', 1.75, 3.5, 0.125, 'rem'),
   length('Tabs', 'tabbar-control-size', 'Group control size', '1.75rem', 1.5, 2.5, 0.125, 'rem'),
-  length(
-    'Tabs',
-    'tabbar-control-icon-size',
-    'Group control icon size',
-    '1rem',
-    0.875,
-    1.5,
-    0.0625,
-    'rem',
-  ),
   length('Tabs', 'tabbar-control-gap', 'Group control gap', '0.25rem', 0, 0.75, 0.0625, 'rem'),
   length('Tabs', 'tabbar-control-radius', 'Group control radius', '0.375rem', 0, 1, 0.0625, 'rem'),
   color('Tabs', 'tab-active-border-top', 'Active tab top border', 'transparent', 'transparent'),
@@ -1983,16 +1962,6 @@ export const THEME_VARIABLES: ThemeVariable[] = [
     0.0625,
     'rem',
   ),
-  length(
-    'Shell',
-    'layout-controls-icon-size',
-    'Layout controls icon size',
-    '1rem',
-    0,
-    2,
-    0.0625,
-    'rem',
-  ),
   // Window title text (STYLING-ENGINE §L): the window-title shell
   // element; alignment/font are data, so centre (macOS) vs left
   // (Windows) is profile data over one component.
@@ -2175,7 +2144,6 @@ export const THEME_VARIABLES: ThemeVariable[] = [
     dark: 'none',
     light: 'none',
   },
-  length('Shape', 'empty-state-icon-size', 'Empty-state icon size', '40px', 16, 128, 4),
   num('Shape', 'empty-state-opacity', 'Empty-state opacity', '0.6', 0, 1, 0.05),
   {
     group: 'Shape',
@@ -2193,11 +2161,12 @@ export const THEME_VARIABLES: ThemeVariable[] = [
     dark: 'ui-monospace, SFMono-Regular, Menlo, Consolas, monospace',
     light: 'ui-monospace, SFMono-Regular, Menlo, Consolas, monospace',
   },
-  length('Shape', 'icon-size', 'Icon size', '1rem', 0.75, 1.5, 0.0625, 'rem'),
-  length('Shape', 'icon-size-xs', 'Icon size XS', '0.75rem', 0.5, 1.25, 0.0625, 'rem'),
-  length('Shape', 'icon-size-sm', 'Icon size SM', '0.875rem', 0.5, 1.25, 0.0625, 'rem'),
-  length('Shape', 'icon-size-lg', 'Icon size LG', '1.25rem', 0.75, 2, 0.0625, 'rem'),
-  length('Shape', 'icon-size-xl', 'Icon size XL', '1.5rem', 0.75, 2.5, 0.0625, 'rem'),
+  // Icon sizes: exactly three shared tokens for the whole UI
+  // (src/lib/icon-sizes.ts). Per-surface/step icon-size vars are
+  // retired aliases, not registry entries.
+  length('Shape', 'icon-size-sm', 'Icon size (small)', '0.875rem', 0.5, 1.25, 0.0625, 'rem'),
+  length('Shape', 'icon-size', 'Icon size (medium)', '1rem', 0.75, 1.5, 0.0625, 'rem'),
+  length('Shape', 'icon-size-lg', 'Icon size (large)', '1.25rem', 0.75, 2, 0.0625, 'rem'),
 
   // Transient surfaces (§R) + controls (§S): menu/dialog/tooltip/toast/
   // sheet and button/input/checkbox/switch/slider/segmented/kbd geometry.
