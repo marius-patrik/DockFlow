@@ -1371,6 +1371,39 @@ export const designInput = z
     version: z.literal(1),
     units: z.literal('mm'),
     documentMeta: documentMetaInput.optional(),
+    versionInfo: z
+      .object({
+        designId: z.number().int().positive(),
+        version: z.number().int().positive(),
+        branch: z.string().max(80),
+        authorId: z.string().max(120),
+        authorName: z.string().max(120),
+        comment: z.string().max(500),
+        milestone: z.boolean(),
+        source: z.enum(['save', 'manual', 'restore', 'branch', 'merge']),
+        createdAt: z.string().max(64),
+        contentHash: z.string().max(64),
+      })
+      .optional(),
+    versioning: z
+      .object({
+        branchName: z.string().trim().min(1).max(80),
+        branchedFrom: z
+          .object({
+            designId: z.number().int().positive(),
+            version: z.number().int().positive(),
+            branch: z.string().max(80),
+          })
+          .optional(),
+        referencePins: z.record(
+          z.string().max(120),
+          z.object({
+            designId: z.number().int().positive(),
+            version: z.number().int().positive(),
+          }),
+        ),
+      })
+      .optional(),
     sheetMetalRule: z
       .object({
         name: z.string().trim().min(1).max(200),
