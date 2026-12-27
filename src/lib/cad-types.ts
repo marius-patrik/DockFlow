@@ -842,6 +842,8 @@ export interface CadDesign {
   canvases?: CadCanvas[];
   /** Simulation studies (parity §11), multiple per design. */
   simulationStudies?: CadSimulationStudy[];
+  /** Generative design studies (parity §12), multiple per design. */
+  generativeStudies?: CadGenerativeStudy[];
   features: CadFeature[];
   componentDefinitions?: CadComponentDefinition[];
   components?: CadComponentInstance[];
@@ -1073,4 +1075,72 @@ export function defaultCadDesign(): CadDesign {
       },
     ],
   };
+}
+
+/** Generative design (parity §12): SIMP topology optimisation over the
+ * §11 FEA stack, one outcome per material × manufacturing method. */
+export type CadGenerativeMethod =
+  'additive' | 'milling-3axis' | 'milling-5axis' | 'casting' | 'die-casting' | 'unrestricted';
+
+export interface CadGenerativeLoadCase {
+  id: string;
+  name: string;
+  loads: CadSimulationLoad[];
+  constraints: CadSimulationConstraint[];
+}
+
+export interface CadGenerativeManufacturing {
+  id: string;
+  method: CadGenerativeMethod;
+  /** Additive build direction / casting draw direction (unit-ish). */
+  direction?: [number, number, number];
+  /** Additive: max self-supporting overhang from horizontal, degrees. */
+  overhangAngleDeg?: number;
+  /** Milling: tool access directions. */
+  toolAccessDirections?: Array<[number, number, number]>;
+  /** Milling: smallest tool radius, mm (min feature radius). */
+  minToolRadiusMm?: number;
+}
+
+export interface CadGenerativeStudy {
+  id: string;
+  name: string;
+  divisions?: number;
+  /** Geometry kept solid in every outcome. */
+  preserveSelectors?: CadSimulationSelector[];
+  /** Geometry kept void in every outcome. */
+  obstacleSelectors?: CadSimulationSelector[];
+  loadCases: CadGenerativeLoadCase[];
+  manufacturing: CadGenerativeManufacturing[];
+  materialCandidates: Array<{ materialId: string; costPerKg?: number }>;
+  objective: 'minimise-mass' | 'maximise-stiffness';
+  safetyFactorTarget?: number;
+  massTargetFraction?: number;
+  iterations?: number;
+}
+
+export interface CadGenerativeOutcome {
+  id: string;
+  studyId: string;
+  materialId: string;
+  materialName: string;
+  method: CadGenerativeMethod;
+  densities: number[];
+  elementCentres: number[];
+  elementSizeMm: [number, number, number];
+  vonMisesMpa: number[];
+  massGrams: number;
+  volumeMm3: number;
+  massFraction: number;
+  /** Total applied load / max displacement, N/mm. */
+  stiffnessNPerMm: number;
+  maxDisplacementMm: number;
+  maxVonMisesMpa: number;
+  minSafetyFactor: number;
+  estimatedCost: number;
+  /** 0–1: share of kept material satisfying the method filter. */
+  manufacturability: number;
+  /** SVG projection thumbnail (max density along Z). */
+  thumbnailSvg: string;
+  warnings: string[];
 }

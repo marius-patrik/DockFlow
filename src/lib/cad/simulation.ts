@@ -571,6 +571,8 @@ export interface SimulationInput {
   mesh: { positions: number[]; indices: number[] };
   study: CadSimulationStudy;
   material: CadPhysicalMaterial;
+  /** Per-element stiffness scale (SIMP density^p, parity §12). */
+  elementScales?: number[];
 }
 
 /** Solve one study against a recomputed mesh. Pure; server wraps it. */
@@ -583,6 +585,9 @@ export function solveSimulation(input: SimulationInput): CadSimulationResult {
   const warnings: string[] = [];
   const ke = elementStiffness(grid.size, eMpa, nu);
   const elementScale = new Float64Array(grid.elements.length).fill(1);
+  input.elementScales?.forEach((scale, e) => {
+    if (e < elementScale.length) elementScale[e] = clamp(scale, 1e-4, 1);
+  });
   const springs = connectorSprings(grid, study, eMpa);
   let fixed = constraintDofs(grid, study);
   if (fixed.size === 0 && study.type !== 'thermal' && study.type !== 'thermal-transient') {
