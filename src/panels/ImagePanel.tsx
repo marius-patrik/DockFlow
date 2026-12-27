@@ -26,14 +26,15 @@ import { AiSection } from '@/components/image/AiSection';
 import { AnalysisSection } from '@/components/image/AnalysisSection';
 import { AutomationSection } from '@/components/image/AutomationSection';
 import { CollaborationSection } from '@/components/image/CollaborationSection';
+import { EdgeStatesSection } from '@/components/image/EdgeStatesSection';
 import { EngineSection } from '@/components/image/EngineSection';
 import { FilterGallerySection } from '@/components/image/FilterGallerySection';
+import { ImportSection } from '@/components/image/ImportSection';
 import { OptionsSection } from '@/components/image/OptionsSection';
 import { PresetsSection } from '@/components/image/PresetsSection';
-import { ImportSection } from '@/components/image/ImportSection';
 import { RawPanelsSection } from '@/components/image/RawPanelsSection';
-import { ScriptingSection } from '@/components/image/ScriptingSection';
 import { RawSection } from '@/components/image/RawSection';
+import { ScriptingSection } from '@/components/image/ScriptingSection';
 import { TimelineSection } from '@/components/image/TimelineSection';
 import { ToolInventorySection } from '@/components/image/ToolInventorySection';
 import { TypeShapeSection } from '@/components/image/TypeShapeSection';
@@ -1755,6 +1756,7 @@ export function ImagePanel() {
             <RawPanelsSection doc={doc} activeLayer={activeLayer} onDone={invalidate} />
             <ScriptingSection doc={doc} onDone={invalidate} />
             <ImportSection doc={doc} onDone={invalidate} />
+            <EdgeStatesSection doc={doc} onDone={invalidate} />
           </>
         )}
         {doc && (
