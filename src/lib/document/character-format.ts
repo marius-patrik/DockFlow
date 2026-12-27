@@ -1,7 +1,9 @@
 /**
  * Character formatting (Word Home > Font + Font dialog): run-level font
  * family/size, underline style/colour, advanced scale/spacing/position/
- * kerning, text effects and character shading/border, stored as attrs on the
+ * kerning, text effects, character shading/border, OpenType features
+ * (ligatures, number form/spacing, stylistic sets, contextual
+ * alternates) and run language, stored as attrs on the
  * `characterFormat` mark. Pure helpers shared by the editor extension
  * and the server Typst serializer/parser.
  */
@@ -39,6 +41,46 @@ export const MAX_FONT_SIZE_PT = 1638;
 export type TextEffect = 'outline' | 'shadow' | 'reflection' | 'glow';
 export const TEXT_EFFECTS: TextEffect[] = ['outline', 'shadow', 'reflection', 'glow'];
 
+/** Word Font dialog > OpenType > Ligatures choices. */
+export type LigatureMode =
+  | 'none'
+  | 'standard'
+  | 'contextual'
+  | 'historical'
+  | 'discretionary'
+  | 'standard-contextual'
+  | 'standard-historical'
+  | 'contextual-historical'
+  | 'standard-contextual-historical'
+  | 'all';
+export const LIGATURE_MODES: LigatureMode[] = [
+  'none',
+  'standard',
+  'contextual',
+  'historical',
+  'discretionary',
+  'standard-contextual',
+  'standard-historical',
+  'contextual-historical',
+  'standard-contextual-historical',
+  'all',
+];
+export type NumberForm = 'lining' | 'oldstyle';
+export type NumberSpacing = 'proportional' | 'tabular';
+export const MAX_STYLISTIC_SET = 20;
+/** Proofing languages offered in the toolbar (BCP 47); any valid tag
+ * is accepted by normalize, these are the menu presets. */
+export const RUN_LANGUAGES: Array<[string, string]> = [
+  ['en-GB', 'English (UK)'],
+  ['en-US', 'English (US)'],
+  ['sk', 'Slovenčina'],
+  ['cs', 'Čeština'],
+  ['de', 'Deutsch'],
+  ['fr', 'Français'],
+  ['ar', 'العربية'],
+  ['he', 'עברית'],
+];
+
 /** Word Font dialog > Advanced bounds. */
 export const MIN_SCALE_PERCENT = 1;
 export const MAX_SCALE_PERCENT = 600;
@@ -64,6 +106,15 @@ export interface CharacterFormat {
   shadingColor: string | null;
   /** Character border colour (0.5pt solid box around the run). */
   borderColor: string | null;
+  ligatures: LigatureMode | null;
+  numberForm: NumberForm | null;
+  numberSpacing: NumberSpacing | null;
+  /** OpenType stylistic set ss01–ss20. */
+  stylisticSet: number | null;
+  /** Contextual alternates (calt); explicit false disables. */
+  contextualAlternates: boolean | null;
+  /** Run proofing language, BCP 47 (e.g. en-GB, sk). */
+  language: string | null;
 }
 
 export const EMPTY_CHARACTER_FORMAT: CharacterFormat = {
@@ -79,12 +130,29 @@ export const EMPTY_CHARACTER_FORMAT: CharacterFormat = {
   effectColor: null,
   shadingColor: null,
   borderColor: null,
+  ligatures: null,
+  numberForm: null,
+  numberSpacing: null,
+  stylisticSet: null,
+  contextualAlternates: null,
+  language: null,
 };
 
 function clampedNumber(value: unknown, min: number, max: number): number | null {
   return typeof value === 'number' && Number.isFinite(value)
     ? Math.min(max, Math.max(min, value))
     : null;
+}
+
+function languageTag(value: unknown): string | null {
+  if (typeof value !== 'string') return null;
+  const tag = value.trim();
+  if (!/^[A-Za-z]{2,3}(-[A-Za-z0-9]{2,8})*$/.test(tag)) return null;
+  const [primary, ...rest] = tag.split('-');
+  return [
+    primary.toLowerCase(),
+    ...rest.map((part) => (part.length === 2 ? part.toUpperCase() : part)),
+  ].join('-');
 }
 
 function hexColour(value: unknown): string | null {
@@ -125,6 +193,97 @@ export function normalizeCharacterFormat(
     effectColor: effect ? hexColour(raw.effectColor) : null,
     shadingColor: hexColour(raw.shadingColor),
     borderColor: hexColour(raw.borderColor),
+    ligatures: LIGATURE_MODES.includes(raw.ligatures as LigatureMode)
+      ? (raw.ligatures as LigatureMode)
+      : null,
+    numberForm:
+      raw.numberForm === 'lining' || raw.numberForm === 'oldstyle' ? raw.numberForm : null,
+    numberSpacing:
+      raw.numberSpacing === 'proportional' || raw.numberSpacing === 'tabular'
+        ? raw.numberSpacing
+        : null,
+    stylisticSet: (() => {
+      const set = clampedNumber(raw.stylisticSet, 1, MAX_STYLISTIC_SET);
+      return set === null ? null : Math.round(set);
+    })(),
+    contextualAlternates:
+      raw.contextualAlternates === true || raw.contextualAlternates === 'true'
+        ? true
+        : raw.contextualAlternates === false || raw.contextualAlternates === 'false'
+          ? false
+          : null,
+    language: languageTag(raw.language),
+  };
+}
+
+/**
+ * OpenType feature switches for a format, as tag -> 0/1. Shared by the
+ * editor CSS (font-feature-settings) and the Typst serializer
+ * (#text(features: (...))). Explicit 0s matter: Word's "none" and
+ * single-kind ligature choices turn the other kinds off.
+ */
+export function openTypeFeatures(format: CharacterFormat): Array<[string, 0 | 1]> {
+  const features: Array<[string, 0 | 1]> = [];
+  if (format.ligatures) {
+    const on = (kind: string) =>
+      format.ligatures === 'all' || format.ligatures?.split('-').includes(kind) ? 1 : 0;
+    features.push(
+      ['liga', on('standard') as 0 | 1],
+      ['clig', on('contextual') as 0 | 1],
+      ['hlig', on('historical') as 0 | 1],
+      ['dlig', on('discretionary') as 0 | 1],
+    );
+  }
+  if (format.numberForm) {
+    features.push(
+      ['lnum', format.numberForm === 'lining' ? 1 : 0],
+      ['onum', format.numberForm === 'oldstyle' ? 1 : 0],
+    );
+  }
+  if (format.numberSpacing) {
+    features.push(
+      ['pnum', format.numberSpacing === 'proportional' ? 1 : 0],
+      ['tnum', format.numberSpacing === 'tabular' ? 1 : 0],
+    );
+  }
+  if (format.stylisticSet) {
+    features.push([`ss${String(format.stylisticSet).padStart(2, '0')}`, 1]);
+  }
+  if (format.contextualAlternates !== null) {
+    features.push(['calt', format.contextualAlternates ? 1 : 0]);
+  }
+  return features;
+}
+
+/** Inverse of openTypeFeatures for the Typst parser. */
+export function characterFormatFromOpenTypeFeatures(
+  features: Record<string, number>,
+): Pick<
+  CharacterFormat,
+  'ligatures' | 'numberForm' | 'numberSpacing' | 'stylisticSet' | 'contextualAlternates'
+> {
+  const kinds: string[] = [];
+  if (features.liga) kinds.push('standard');
+  if (features.clig) kinds.push('contextual');
+  if (features.hlig) kinds.push('historical');
+  if (features.dlig) kinds.push('discretionary');
+  const ligatureTags = ['liga', 'clig', 'hlig', 'dlig'].filter((tag) => tag in features);
+  const ligatures: LigatureMode | null = !ligatureTags.length
+    ? null
+    : kinds.length === 0
+      ? 'none'
+      : kinds.length === 4
+        ? 'all'
+        : kinds.length === 1
+          ? (kinds[0] as LigatureMode)
+          : ((kinds.join('-') as LigatureMode) ?? null);
+  const stylistic = Object.keys(features).find((tag) => /^ss\d{2}$/.test(tag) && features[tag]);
+  return {
+    ligatures: ligatures && LIGATURE_MODES.includes(ligatures) ? ligatures : null,
+    numberForm: features.lnum ? 'lining' : features.onum ? 'oldstyle' : null,
+    numberSpacing: features.tnum ? 'tabular' : features.pnum ? 'proportional' : null,
+    stylisticSet: stylistic ? Number(stylistic.slice(2)) : null,
+    contextualAlternates: 'calt' in features ? Boolean(features.calt) : null,
   };
 }
 
@@ -150,6 +309,12 @@ export function characterFormatStyle(format: CharacterFormat): string {
       'display: inline-block',
       `transform: scaleX(${format.scalePercent / 100})`,
       'transform-origin: left center',
+    );
+  }
+  const features = openTypeFeatures(format);
+  if (features.length) {
+    parts.push(
+      `font-feature-settings: ${features.map(([tag, value]) => `"${tag}" ${value}`).join(', ')}`,
     );
   }
   if (format.shadingColor) parts.push(`background-color: ${format.shadingColor}`);

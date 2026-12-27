@@ -1,8 +1,10 @@
 import { describe, expect, test } from 'bun:test';
 import {
+  characterFormatFromOpenTypeFeatures,
   characterFormatStyle,
   growFontSize,
   normalizeCharacterFormat,
+  openTypeFeatures,
 } from '../../src/lib/document/character-format';
 import { tiptapToTypst, typstToTiptap } from '../../src/server/tiptap-typst';
 
@@ -165,5 +167,98 @@ describe('character format', () => {
       expect(merged.shadingColor).toBe('#ddebf7');
       expect(merged.borderColor).toBe('#4472c4');
     }
+  });
+});
+
+describe('character format OpenType', () => {
+  test('features + language normalize, render CSS and round-trip', () => {
+    const format = normalizeCharacterFormat({
+      ligatures: 'standard-contextual',
+      numberForm: 'oldstyle',
+      numberSpacing: 'tabular',
+      stylisticSet: 99,
+      contextualAlternates: false,
+      language: 'EN-gb',
+    });
+    expect(format.stylisticSet).toBe(20);
+    expect(format.language).toBe('en-GB');
+    expect(normalizeCharacterFormat({ ligatures: 'nope' }).ligatures).toBeNull();
+    expect(normalizeCharacterFormat({ language: 'not a tag!' }).language).toBeNull();
+    expect(normalizeCharacterFormat({ language: 'sk' }).language).toBe('sk');
+    expect(openTypeFeatures(format)).toContainEqual(['liga', 1]);
+    expect(openTypeFeatures(format)).toContainEqual(['hlig', 0]);
+    expect(openTypeFeatures(format)).toContainEqual(['ss20', 1]);
+    expect(openTypeFeatures(format)).toContainEqual(['calt', 0]);
+    const style = characterFormatStyle(format);
+    expect(style).toContain('font-feature-settings: "liga" 1, "clig" 1, "hlig" 0, "dlig" 0');
+    expect(style).toContain('"onum" 1');
+    expect(style).toContain('"tnum" 1');
+    // Inverse mapping for every ligature mode the serializer emits.
+    for (const ligatures of [
+      'none',
+      'standard',
+      'contextual',
+      'historical',
+      'discretionary',
+      'standard-contextual',
+      'standard-historical',
+      'contextual-historical',
+      'standard-contextual-historical',
+      'all',
+    ] as const) {
+      const features = Object.fromEntries(
+        openTypeFeatures(normalizeCharacterFormat({ ligatures })),
+      );
+      expect(characterFormatFromOpenTypeFeatures(features).ligatures).toBe(ligatures);
+    }
+
+    const doc = {
+      type: 'doc',
+      content: [
+        {
+          type: 'paragraph',
+          attrs: { textDirection: 'rtl' },
+          content: [
+            {
+              type: 'text',
+              text: 'Hello 123',
+              marks: [
+                {
+                  type: 'characterFormat',
+                  attrs: {
+                    ligatures: 'none',
+                    numberForm: 'lining',
+                    numberSpacing: 'proportional',
+                    stylisticSet: 3,
+                    contextualAlternates: false,
+                    language: 'en-GB',
+                  },
+                },
+              ],
+            },
+          ],
+        },
+      ],
+    };
+    const { source, unsupported } = tiptapToTypst(doc);
+    expect(unsupported).toEqual([]);
+    expect(source).toContain('features: ("liga": 0');
+    expect(source).toContain('"ss03": 1');
+    expect(source).toContain('lang: "en"');
+    expect(source).toContain('region: "GB"');
+    expect(source).toContain('#text(dir: rtl)');
+    const back = typstToTiptap(source).doc;
+    expect(back.content?.[0].attrs?.textDirection).toBe('rtl');
+    const character = (back.content?.[0].content?.[0].marks ?? []).filter(
+      (mark) => mark.type === 'characterFormat',
+    );
+    expect(character.length).toBe(1);
+    const merged = normalizeCharacterFormat(character[0].attrs);
+    expect(merged.ligatures).toBe('none');
+    expect(merged.numberForm).toBe('lining');
+    expect(merged.numberSpacing).toBe('proportional');
+    expect(merged.stylisticSet).toBe(3);
+    expect(merged.contextualAlternates).toBe(false);
+    expect(merged.language).toBe('en-GB');
   });
 });

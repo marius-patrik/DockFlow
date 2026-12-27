@@ -1,7 +1,8 @@
 /**
  * Paragraph formatting (Word Home > Paragraph + Paragraph dialog): line
  * spacing, space before/after, indents (level, left/right, first-line /
- * hanging), keep/widow/page-break controls and outline level, stored as
+ * hanging), keep/widow/page-break controls, outline level and text
+ * direction, stored as
  * node attrs on paragraph and heading nodes. Pure helpers shared by the
  * editor extension and the server Typst serializer/parser.
  */
@@ -67,6 +68,8 @@ export interface ParagraphFormat {
   outlineLevel: number | null;
   dontHyphenate: boolean | null;
   suppressLineNumbers: boolean | null;
+  /** Paragraph text direction (Word RTL/LTR paragraph). */
+  textDirection: 'ltr' | 'rtl' | null;
 }
 
 export const EMPTY_PARAGRAPH_FORMAT: ParagraphFormat = {
@@ -91,6 +94,7 @@ export const EMPTY_PARAGRAPH_FORMAT: ParagraphFormat = {
   outlineLevel: null,
   dontHyphenate: null,
   suppressLineNumbers: null,
+  textDirection: null,
 };
 
 export const LINE_SPACING_MULTIPLES = [1, 1.15, 1.5, 2, 2.5, 3] as const;
@@ -154,6 +158,8 @@ export function normalizeParagraphFormat(
     })(),
     dontHyphenate: boolOrNull(attrs?.dontHyphenate),
     suppressLineNumbers: boolOrNull(attrs?.suppressLineNumbers),
+    textDirection:
+      attrs?.textDirection === 'ltr' || attrs?.textDirection === 'rtl' ? attrs.textDirection : null,
   };
 }
 
@@ -186,6 +192,7 @@ export function paragraphFormatStyle(format: ParagraphFormat): string {
     parts.push(format.widowControl ? 'widows: 2; orphans: 2' : 'widows: 1; orphans: 1');
   }
   if (format.dontHyphenate) parts.push('hyphens: none');
+  if (format.textDirection) parts.push(`direction: ${format.textDirection}`);
   if (format.shadingColor) parts.push(`background-color: ${format.shadingColor}`);
   const sides = borderSides(format.borderPreset);
   if (sides.length) {
