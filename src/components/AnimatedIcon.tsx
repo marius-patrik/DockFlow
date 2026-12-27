@@ -190,14 +190,18 @@ export function animatedIcon(Icon: RawAnimatedIcon, displayName: string): Compon
     }, [enabled]);
 
     const sizedByClass = className !== undefined && SIZE_CLASS.test(className);
+    // No explicit size anywhere: follow --icon-size (index.css [data-icon]
+    // rules) instead of lucide-animated's fixed 24px default.
+    const sizedByTheme = !sizedByClass && size === undefined;
     return (
       <span
         ref={rootRef}
+        data-icon={sizedByClass || sizedByTheme ? '' : undefined}
         aria-hidden={rest['aria-hidden'] ?? true}
         style={rest.style}
         className={cn(
           'inline-flex shrink-0 items-center justify-center',
-          sizedByClass && '[&_svg]:size-full!',
+          (sizedByClass || sizedByTheme) && '[&_svg]:size-full!',
           className,
         )}
       >

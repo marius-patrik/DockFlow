@@ -506,6 +506,13 @@ export function applySettings(unmigratedValues: SettingsValues): void {
   if (typeof fontSize === 'number') {
     document.documentElement.style.fontSize = `${fontSize}px`;
   }
+  // appearance.iconSize (px, 16 = stock) drives --icon-size so every
+  // lucide/animated icon follows the setting (index.css icon rules);
+  // a profile/theme --icon-size override still wins (applied last).
+  const iconSize = values['appearance.iconSize'];
+  if (typeof iconSize === 'number' && iconSize >= 10 && iconSize <= 32) {
+    document.documentElement.style.setProperty('--icon-size', `${iconSize / 16}rem`);
+  }
 
   const omnibar = values['general.omnibarLocation'];
   // 'sidebar' was replaced by 'activity-bar' (the omnibar lives in the
@@ -564,7 +571,19 @@ export function applySettings(unmigratedValues: SettingsValues): void {
   }
 
   // Parametric theme overrides apply last (win over accent colour).
-  applyThemeOverrides(parseThemeOverrides(values['appearance.themeVars']), resolved, accent);
+  const themeOverrides = parseThemeOverrides(values['appearance.themeVars']);
+  applyThemeOverrides(themeOverrides, resolved, accent);
+  // applyThemeOverrides clears previously applied vars, which would drop
+  // the iconSize-derived --icon-size above; restore it unless the theme
+  // itself overrides --icon-size.
+  if (
+    typeof iconSize === 'number' &&
+    iconSize >= 10 &&
+    iconSize <= 32 &&
+    !('--icon-size' in themeOverrides[resolved])
+  ) {
+    document.documentElement.style.setProperty('--icon-size', `${iconSize / 16}rem`);
+  }
   // Shell layout: stored config wins; otherwise seed from location settings.
   // Identity-stable: an unchanged config keeps the previous object, so a
   // settings write never remounts the shell (deterministic instance ids
