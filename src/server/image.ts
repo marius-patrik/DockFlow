@@ -32,7 +32,6 @@ import {
   toolTooltip,
 } from '../lib/image-access-formats';
 import { adjustmentsSummary, searchAdjustmentsCases } from '../lib/image-adjustments';
-import {
   angleDegrees,
   clampHistoryOptions,
   countGroupSummary,
@@ -43,7 +42,6 @@ import {
   polygonPerimeterPx,
   toLogical,
 } from '../lib/image-analysis';
-import {
   bindingsForEvent,
   exportActionSetFile,
   importActionSetFile,
@@ -51,7 +49,6 @@ import {
   sampleActionSets,
   validatePluginManifest,
 } from '../lib/image-automation';
-import {
   acquireLock,
   activePresence,
   addComment,
@@ -87,7 +84,6 @@ import {
 import { colourSummary, searchColourCases } from '../lib/image-colour';
 import { detailSummary, PROOF_PRESETS, searchDetailCases } from '../lib/image-detail';
 import { edgeSummary, searchEdgeCases } from '../lib/image-edge-states';
-import {
   applyMenuCustomisation,
   blendModeForLetter,
   cycleBlendMode,
@@ -103,7 +99,6 @@ import {
   validateShortcutSet,
 } from '../lib/image-engine';
 import { searchFilters } from '../lib/image-filter-catalogue';
-import {
   clipboardProfileDecision,
   ILLUSTRATOR_PASTE_OPTIONS,
   importSummary,
@@ -113,7 +108,6 @@ import {
 import { interactiveSummary, searchInteractiveCases } from '../lib/image-interactive';
 import { LAYER_BLEND_MODES, layersSummary, searchLayersCases } from '../lib/image-layers';
 import { metadataSummary, searchMetadataCases } from '../lib/image-metadata';
-import {
   alignRects,
   brushDynamics,
   combineSelectionMask,
@@ -137,7 +131,6 @@ import {
 } from '../lib/image-options';
 import { paintingSummary, type SymmetryMode, searchPaintingCases } from '../lib/image-painting';
 import { prepressSummary, searchPrepressCases } from '../lib/image-prepress';
-import {
   BUILTIN_PRESET_SETS,
   exportPresetFile,
   importPresetFile,
@@ -152,14 +145,12 @@ import {
   searchPresets,
   TUTORIALS,
 } from '../lib/image-presets';
-import {
   pluginLifecycle,
   SCRIPT_API_AREAS,
   scriptApiSummary,
   searchScriptApi,
 } from '../lib/image-scripting';
 import { searchSelectionCases, selectionSummary } from '../lib/image-selection';
-import {
   adjacentKeyframeTime,
   cinemagraphPlan,
   clampTimeline,
@@ -176,20 +167,17 @@ import {
   tweenFrames,
   validateDataSets,
 } from '../lib/image-timeline';
-import {
   searchTools,
   toolInventorySummary,
   verifyTool,
   verifyToolInventory,
 } from '../lib/image-tools';
-import {
   searchTransformCases,
   transformSummary,
   WARP_PRESETS,
   type WarpPreset,
 } from '../lib/image-transform';
 import { searchTypeShapeCases, typeShapeSummary } from '../lib/image-typeshape';
-import {
   activeWorkspace,
   allWorkspaces,
   BUILTIN_WORKSPACES,
@@ -213,14 +201,12 @@ import {
   toggleWorkspacePanel,
 } from '../lib/image-workspace';
 import { omitUndefined } from '../lib/omit-undefined';
-import {
   adjustmentsPreview,
   adjustmentsProbe,
   adjustmentsReport,
   type PreviewAdjustment,
   verifyAdjustments,
 } from './image-adjustments-verify';
-import {
   AI_MODELS,
   aiGenerativeExpand,
   aiGenerativeFill,
@@ -238,20 +224,17 @@ import {
   recordProvenance,
   verifyProvenance,
 } from './image-ai';
-import {
   historyBrushStroke,
   measureSelection,
   samplerReadouts,
   windowLevelLayer,
 } from './image-analysis';
-import {
   contactSheet,
   imageProcessor,
   pdfPresentation,
   picturePackage,
   playAction,
 } from './image-automation';
-import {
   deleteCollaborationState,
   deleteVersionSnapshot,
   ensureCollaborationState,
@@ -264,7 +247,6 @@ import {
   saveCollaborationState,
   saveVersionSnapshot,
 } from './image-collaboration';
-import {
   assignProfile,
   colorReadout,
   convertColorMode,
@@ -276,14 +258,12 @@ import {
   saveForWeb,
   separations,
 } from './image-color';
-import {
   colourProbe,
   colourReport,
   exportWithProfile,
   parseProfileFile,
   verifyColour,
 } from './image-colour';
-import {
   addLayerMask,
   adjustLayer,
   adjustmentLayer,
@@ -315,7 +295,6 @@ import {
   transformLayer,
   trimDocument,
 } from './image-core';
-import {
   detailProbe,
   detailProofPreview,
   detailReport,
@@ -325,14 +304,12 @@ import {
   shapeExport,
   verifyDetail,
 } from './image-detail';
-import {
   conflictPlanForDocs,
   edgeProbe,
   healthReport,
   recoverOpen,
   verifyEdgeStates,
 } from './image-edge-states';
-import {
   cancelJob,
   dirtyTiles,
   documentChecksum,
@@ -346,14 +323,12 @@ import {
   renderTile,
 } from './image-engine';
 import { filterCatalogueSummary, verifyFilter, verifyFilters } from './image-filter-verification';
-import {
   applyFilterToLayer,
   applyRetouchStroke,
   contentAwareFillLayer,
   type FilterId,
   patchLayer,
 } from './image-filters';
-import {
   EXPORT_FORMATS,
   exportDocumentFormat,
   importDocumentFormat,
@@ -361,7 +336,6 @@ import {
   lutLayerPng,
   saveAccessibilityPrefs,
 } from './image-formats';
-import {
   importFromUrl,
   importProbe,
   loadFilesIntoStack,
@@ -371,40 +345,34 @@ import {
   verifyImportWorkflows,
   videoFramesToLayers,
 } from './image-import';
-import {
   interactiveProbe,
   interactiveReport,
   mixerStroke,
   verifyInteractive,
 } from './image-interactive';
 import { blendPreview, layersProbe, layersReport, verifyLayers } from './image-layers';
-import {
   focusStackLayers,
   importRawImage,
   mergeHdrLayers,
   photomergeLayers,
   stackStatisticsLayers,
 } from './image-merge';
-import {
   exportWithMetadata,
   metadataProbe,
   metadataReport,
   parseMetadataFile,
   verifyMetadata,
 } from './image-metadata';
-import {
   loadPresetLibrary,
   loadToolOptions,
   savePresetLibrary,
   saveToolOptions,
 } from './image-options';
-import {
   paintingPreview,
   paintingProbe,
   paintingReport,
   verifyPainting,
 } from './image-painting-verify';
-import {
   exportPdfX,
   halftonePlate,
   prepressProbe,
@@ -415,27 +383,23 @@ import {
 } from './image-prepress';
 import { loadPresetContent, renderSamplePng, savePresetContent } from './image-presets';
 import { developLayer, type RawMask, type RawSettings } from './image-raw';
-import {
   BUILTIN_RAW_PRESETS,
   clippingStats,
   parseXmpSettings,
   settingsToXmp,
 } from './image-raw-presets';
-import {
   rawHistogram,
   rawPanelCatalogue,
   verifyRawPanel,
   verifyRawPanels,
 } from './image-raw-verification';
 import { runImageScript, runPlugin, scriptApiProbe, verifyScriptApi } from './image-scripting';
-import {
   rangeReport,
   refineSelection,
   selectionProbe,
   selectionReport,
   verifySelection,
 } from './image-selection';
-import {
   applyDataSet,
   docAtFrame,
   exportAnimatedGif,
@@ -447,7 +411,6 @@ import {
   renderFramePng,
 } from './image-timeline';
 import { transformProbe, transformReport, verifyTransform, warpPreview } from './image-transform';
-import {
   listFonts,
   listGlyphs,
   renderFrameLayer,
@@ -456,7 +419,6 @@ import {
   renderTextLayer,
   selectionToPath,
 } from './image-type-shape';
-import {
   typeShapePreview,
   typeShapeProbe,
   typeShapeReport,

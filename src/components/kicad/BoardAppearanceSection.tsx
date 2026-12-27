@@ -20,7 +20,6 @@ import {
   themeColours,
   updateStackupEntry,
 } from '@/lib/kicad/board-appearance';
-import {
   type BoardDesignSetup,
   boardLayersForSetup,
   type CopperLayerType,

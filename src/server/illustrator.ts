@@ -9,7 +9,6 @@ import {
   remapDocumentColors,
   usedColors,
 } from '../lib/illustrator/appearance';
-import {
   applyBrush,
   createBrush,
   deleteUnusedBrushes,
@@ -17,7 +16,6 @@ import {
 } from '../lib/illustrator/brushes';
 import { harmonyColors } from '../lib/illustrator/colour';
 import { expandAppearance, expandSymbolInstance } from '../lib/illustrator/evaluate';
-import {
   flattenTransparency,
   makeClippingMask,
   makeOpacityMask,
@@ -26,7 +24,6 @@ import {
   setOpacityMaskOptions,
   setTransparency,
 } from '../lib/illustrator/masks';
-import {
   BLEND_MODES,
   type BrushDef,
   nodeSubpaths,
@@ -34,11 +31,9 @@ import {
   type Subpath,
   type VectorNode,
 } from '../lib/illustrator/model';
-import {
   applyPathfinderOptions,
   normalizePathfinderOptions,
 } from '../lib/illustrator/path-operations';
-import {
   type AlignMode,
   addAnchorPoints,
   alignNodes,
@@ -55,14 +50,12 @@ import {
   simplifySubpaths,
   transformNode,
 } from '../lib/illustrator/path-ops';
-import {
   fromClipperPaths,
   pathfinder,
   type Ring,
   toClipperPaths,
 } from '../lib/illustrator/pathfinder';
 import { exportSvg, importSvg } from '../lib/illustrator/svg';
-import {
   applySymbolismTool,
   breakSymbolLink,
   createSymbolFromSelection,
@@ -74,7 +67,6 @@ import {
   replaceSymbolInstances,
   symbolInstanceCount,
 } from '../lib/illustrator/symbols';
-import {
   changeCase,
   createOutlines,
   defaultCharacterAttrs,
@@ -94,12 +86,10 @@ import { illustratorCoreProcedures } from './illustrator-core';
 import { illustratorDrawingProcedures } from './illustrator-drawing';
 import { illustratorEffectsProcedures } from './illustrator-effects';
 import { illustratorFormatFidelityProcedures } from './illustrator-format-fidelity';
-import { illustratorCoreProcedures } from './illustrator-core';
 import { illustratorI18nProcedures } from './illustrator-i18n';
 import { illustratorVerificationProcedures } from './illustrator-verification';
 import { illustratorFormatsProcedures } from './illustrator-formats';
 import { illustratorGradientProcedures } from './illustrator-gradients';
-import { illustratorI18nProcedures } from './illustrator-i18n';
 import { illustratorLifecycleProcedures } from './illustrator-lifecycle';
 import { illustratorLivePaintProcedures } from './illustrator-live-paint';
 import { illustratorPathOperationsProcedures } from './illustrator-path-operations';

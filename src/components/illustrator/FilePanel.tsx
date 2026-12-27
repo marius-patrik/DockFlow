@@ -7,7 +7,6 @@ import {
   spatialIndex,
   virtualisationPlan,
 } from '@/lib/illustrator/core-engine';
-import {
   bestClipboardFormat,
   CLIPBOARD_FORMATS,
   contentHash,
@@ -15,7 +14,6 @@ import {
   placedFileMatrix,
   roundTripDiff,
 } from '@/lib/illustrator/format-fidelity';
-import {
   addVersion,
   applyDocumentSetup,
   builtinTemplates,
@@ -57,7 +55,6 @@ import {
   unitToPoints,
 } from '@/lib/illustrator/lifecycle';
 import type { VectorDocument } from '@/lib/illustrator/model';
-import {
   corpusCoverage,
   performanceFixture,
   REGRESSION_SUITE,

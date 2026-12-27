@@ -17,7 +17,6 @@ import {
   setFootprintPosition,
   setFootprintsLocked,
 } from '../lib/kicad/placement';
-import {
   copyGroup,
   courtyardHalos,
   createGroup,

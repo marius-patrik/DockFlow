@@ -15,7 +15,6 @@ import {
   parsePageSetup,
   type SchematicGraphic,
 } from './schematic-graphics';
-import {
   atom,
   childList,
   childLists,
@@ -29,7 +28,6 @@ import {
   serializeSexpr,
   str,
 } from './sexpr';
-import {
   BUILTIN_SYMBOLS,
   parseSymbolDef,
   type SymbolDef,

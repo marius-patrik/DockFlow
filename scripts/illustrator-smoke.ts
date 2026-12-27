@@ -9,7 +9,6 @@ import {
 import { defaultEffect } from '../src/lib/illustrator/effect-catalog';
 import { applyEffectToSelection } from '../src/lib/illustrator/effects';
 import { expandAppearance } from '../src/lib/illustrator/evaluate';
-import {
   createDocument,
   defaultAppearance,
   fillItem,
@@ -220,7 +219,6 @@ console.log('illustrator smoke: all ok');
 
 import { dashPolyline, strokePolygons } from '../src/components/illustrator/webgpu-renderer';
 // --- Slice 2: appearance stack, colour, gradients/patterns, stroke ------
-import {
   addAppearanceItem,
   addUsedColorsToSwatches,
   applyGraphicStyle,
@@ -233,7 +231,6 @@ import {
   setProxyPaint,
   usedColors,
 } from '../src/lib/illustrator/appearance';
-import {
   contrastRatio,
   harmonyColors,
   hexToCmyk,
@@ -486,7 +483,6 @@ console.log('illustrator slice 2 smoke: all ok');
 
 // --- Slice 3: path operations + transforms -------------------------------
 import { triangulateRings } from '../src/components/illustrator/webgpu-renderer';
-import {
   addAnchorPoints,
   alignNodes,
   distributeNodes,

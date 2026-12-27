@@ -242,7 +242,6 @@ assert(
 console.log('sheet slice6 smoke: all ok');
 
 // Slice 7: Find & Replace, Go To, Go To Special.
-import {
   findInWorkbook,
   goToSpecial,
   replaceInWorkbook,
@@ -272,7 +271,6 @@ assert(
 console.log('sheet slice7 smoke: all ok');
 
 // Slice 8: Sort & Filter, Data Tools.
-import {
   applyFilter,
   removeDuplicates,
   setAutoFilter,
@@ -311,7 +309,6 @@ assert(
 console.log('sheet slice8 smoke: all ok');
 
 // Slice 9: Clipboard, Paste Special, Fill, Series, AutoSum.
-import {
   autoSum,
   copyCells,
   cutCells,
@@ -350,7 +347,6 @@ assert(autoSum(wb9, { target: 'A3' }).formula === '=SUM(A1:A2)', 'slice9 autoSum
 console.log('sheet slice9 smoke: all ok');
 
 // Slice 10: Cells structural operations.
-import {
   clearRange,
   copySheet,
   deleteRows,
@@ -401,7 +397,6 @@ assert(
 console.log('sheet slice10 smoke: all ok');
 
 // Slice 11: Home Font/Alignment/Number formatting.
-import {
   applyCellFormat,
   formatCatalogue,
   mergeCells,
@@ -449,7 +444,6 @@ assert(
 console.log('sheet slice11 smoke: all ok');
 
 // Slice 12: Home Styles (cell styles + table styles).
-import {
   applyCellStyle,
   applyTableStyle,
   cellStyleCatalogue,
@@ -508,7 +502,6 @@ assert(rtHeader?.bl === 1, 'slice12 table formatting xlsx round-trips');
 console.log('sheet slice12 smoke: all ok');
 
 // Slice 13: Insert > Tables (bound Table objects).
-import {
   createTable,
   listTables,
   setCalculatedColumn,
@@ -538,7 +531,6 @@ assert(listTables(tableRoundTrip).tables[0]?.name === 'Sales', 'slice13 table xl
 console.log('sheet slice13 smoke: all ok');
 
 // Slice 14: Data > Outline & Subtotal.
-import {
   applySubtotals,
   groupRange,
   outlineInfo,
@@ -585,7 +577,6 @@ assert(removed14.removed === 3, 'slice14 remove subtotals');
 console.log('sheet slice14 smoke: all ok');
 
 // Slice 15: Insert > Links & Symbols.
-import {
   detectHyperlinks,
   listHyperlinks,
   resolveHyperlink,

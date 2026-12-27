@@ -7,7 +7,6 @@ import {
   serializeBoard,
 } from '../../src/lib/kicad/board';
 import { editableFromBoardFootprint } from '../../src/lib/kicad/footprint-editor';
-import {
   copyGroup,
   courtyardHalos,
   createGroup,

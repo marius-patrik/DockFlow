@@ -11,7 +11,6 @@ import {
   useSensor,
   useSensors,
 } from '@dnd-kit/core';
-import {
   arrayMove,
   horizontalListSortingStrategy,
   SortableContext,
@@ -20,7 +19,6 @@ import {
   verticalListSortingStrategy,
 } from '@dnd-kit/sortable';
 import { CSS } from '@dnd-kit/utilities';
-import {
   type CSSProperties,
   lazy,
   type ReactNode,
@@ -34,7 +32,6 @@ import { SHELL_ELEMENT_RENDERERS } from '@/components/shell-elements';
 import { useSidebar } from '@/components/ui/sidebar';
 import { applyShellLayout } from '@/lib/apply-shell-layout';
 import { useSetting } from '@/lib/settings';
-import {
   findShellInstance,
   SHELL_ELEMENT_MAP,
   SHELL_REGIONS,
