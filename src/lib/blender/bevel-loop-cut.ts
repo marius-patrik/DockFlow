@@ -389,12 +389,22 @@ export interface LoopCutOptions {
   cuts?: number;
   /** Position of a single cut along the ring edges, 0..1 (slide). */
   factor?: number;
+  /** 0..1: blend cut vertices toward the average of their neighbours
+   * along the cut loop, smoothing the loop on curved surfaces. */
+  smoothness?: number;
+  /** Keep a constant distance from the adjacent loop (measured along
+   * each ring edge from the seed side) instead of a constant
+   * fraction, so the cut loop parallels the neighbouring loop. */
+  even?: boolean;
+  /** With `even`, measure the constant distance from the far side. */
+  flipped?: boolean;
 }
 
 export function loopCut(mesh: BlenderMesh, seed: Edge, options: LoopCutOptions = {}): BlenderMesh {
   const cuts = Math.max(1, Math.min(64, Math.floor(options.cuts ?? 1)));
   const factor = Math.max(0.001, Math.min(0.999, options.factor ?? 0.5));
-  const fractions =
+  const smoothness = Math.max(0, Math.min(1, options.smoothness ?? 0));
+  const baseFractions =
     cuts === 1 ? [factor] : Array.from({ length: cuts }, (_, i) => (i + 1) / (cuts + 1));
   const incident = edgeFaces(mesh);
   const seedKey = edgeKey(seed[0], seed[1]);
@@ -452,14 +462,40 @@ export function loopCut(mesh: BlenderMesh, seed: Edge, options: LoopCutOptions =
   const vertices: Vec3[] = mesh.vertices.map((v) => [...v] as Vec3);
   // Inserted vertex per ring edge per fraction, in directed orientation.
   const inserted = new Map<string, number[]>();
+  // Even mode: the reference distance comes from the seed edge, then
+  // every ring edge places its cut that far from the measured side.
+  const seedLength = length(sub(mesh.vertices[seed[1]] as Vec3, mesh.vertices[seed[0]] as Vec3));
   for (const [a, b] of ring) {
+    const edgeLength = length(sub(mesh.vertices[b] as Vec3, mesh.vertices[a] as Vec3)) || 1;
     inserted.set(
       edgeKey(a, b),
-      fractions.map((t) => {
-        vertices.push(lerp(mesh.vertices[a] as Vec3, mesh.vertices[b] as Vec3, t));
+      baseFractions.map((t) => {
+        let fraction = t;
+        if (options.even) {
+          const distance = Math.min(t * seedLength, edgeLength * 0.999);
+          fraction = options.flipped ? 1 - distance / edgeLength : distance / edgeLength;
+        }
+        vertices.push(lerp(mesh.vertices[a] as Vec3, mesh.vertices[b] as Vec3, fraction));
         return vertices.length - 1;
       }),
     );
+  }
+  if (smoothness > 0) {
+    // Smooth each cut loop along its own sequence (ring order);
+    // closed loops wrap, open strips keep their endpoints.
+    for (let level = 0; level < cuts; level++) {
+      const loop = ring.map(
+        ([a, b]) => (inserted.get(edgeKey(a, b)) as number[])[level] as number,
+      );
+      const original = loop.map((v) => vertices[v] as Vec3);
+      loop.forEach((vertex, i) => {
+        const prev = original[i - 1] ?? (forward.closed ? original[original.length - 1] : undefined);
+        const next = original[i + 1] ?? (forward.closed ? original[0] : undefined);
+        if (!prev || !next) return;
+        const average = scale(add(prev, next), 0.5);
+        vertices[vertex] = lerp(original[i] as Vec3, average, smoothness * 0.5);
+      });
+    }
   }
   const pointAt = (edge: Edge, level: number): number => {
     // level 0..cuts+1 along the directed edge.

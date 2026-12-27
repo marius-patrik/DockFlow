@@ -1,4 +1,6 @@
 import { bevelEdges, loopCut } from './bevel-loop-cut';
+import { bevelVertices } from './bevel-vertices';
+import { bisectMesh } from './bisect-mesh';
 import { faceCentroid, faceNormal, meshEdges } from './mesh-geometry';
 import type { BlenderMesh, Vec3 } from './scene-types';
 
@@ -40,7 +42,31 @@ export type MeshOperator =
       profile?: number;
       clampOverlap?: boolean;
     }
-  | { type: 'loopCut'; edge: [number, number]; cuts?: number; factor?: number };
+  | {
+      type: 'loopCut';
+      edge: [number, number];
+      cuts?: number;
+      factor?: number;
+      smoothness?: number;
+      even?: boolean;
+      flipped?: boolean;
+    }
+  | {
+      type: 'bevelVertices';
+      vertexIndices: number[];
+      width: number;
+      segments?: number;
+      profile?: number;
+      clampOverlap?: boolean;
+    }
+  | {
+      type: 'bisect';
+      point: Vec3;
+      normal: Vec3;
+      fill?: boolean;
+      clearInner?: boolean;
+      clearOuter?: boolean;
+    };
 
 const sub = (a: Vec3, b: Vec3): Vec3 => [a[0] - b[0], a[1] - b[1], a[2] - b[2]];
 const add = (a: Vec3, b: Vec3): Vec3 => [a[0] + b[0], a[1] + b[1], a[2] + b[2]];
@@ -542,6 +568,10 @@ export function applyMeshOperator(mesh: BlenderMesh, operator: MeshOperator): Bl
       return bevelEdges(mesh, operator.edges, operator);
     case 'loopCut':
       return loopCut(mesh, operator.edge, operator);
+    case 'bevelVertices':
+      return bevelVertices(mesh, operator.vertexIndices, operator);
+    case 'bisect':
+      return bisectMesh(mesh, operator);
   }
 }
 
