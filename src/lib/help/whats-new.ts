@@ -16,6 +16,12 @@ export const WHATS_NEW: WhatsNewEntry[] = [
   {
     date: '2026-12-28',
     title:
+      'Video gains Audio codecs & tracks: every audio codec family with direct-vs-transcode route, mono-to-7.1 downmix, language-preference track choice, video-only audio disable, and honest Atmos/DTS:X and passthrough status',
+    surface: 'Video sidebar → Audio codecs & tracks',
+  },
+  {
+    date: '2026-12-28',
+    title:
       'Video gains Codecs: every video codec family with direct-vs-transcode route, Hi10P and 10/12-bit handling, HDR10/HLG/Dolby Vision status, anamorphic/rotation/3D geometry, and honest RealVideo/Lagarith/Flash status',
     surface: 'Video sidebar → Video codecs',
   },

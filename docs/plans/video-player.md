@@ -1,7 +1,7 @@
 # Video Player (VLC Parity) — Plan + Contract
 
-Status: **slice 39 contract** (audio codecs & tracks §4, stacked on
-slice 38; 367/474 parity at start): pure `src/lib/video-audio-codecs.ts`
+Status: **slice 39 implemented** (audio codecs & tracks §4, stacked on
+slice 38; 378/474 parity): pure `src/lib/video-audio-codecs.ts`
 is the single catalogue of every §4 audio codec family (AAC LC/HE-AAC
 v1/v2, MP3, MP2, Opus, Vorbis, FLAC, ALAC, AC-3, E-AC-3, DTS/DTS-HD
 MA/DTS:X status, TrueHD/Atmos status, PCM, ADPCM, WMA/WMA Pro,
