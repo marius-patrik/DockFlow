@@ -190,7 +190,11 @@ function scanTracked(root: string): { findings: SecretFinding[]; scanned: number
       continue;
     }
     const full = path.join(root, file);
-    if (!existsSync(full) || statSync(full).size > MAX_BYTES) continue;
+    if (!existsSync(full)) continue;
+    const stat = statSync(full);
+    // Tracked symlinks can point at directories (root `docs` ->
+    // `.agents/notes`); only regular files carry scannable content.
+    if (!stat.isFile() || stat.size > MAX_BYTES) continue;
     scanned++;
     findings.push(...scanText(file, readFileSync(full, 'utf8')));
   }
