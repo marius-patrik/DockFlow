@@ -1,0 +1,201 @@
+/**
+ * Pure helpers for GitHub issue relationships (parity slice 16,
+ * docs/parity/github.md §5): sub-issue references + progress, linked
+ * pull-request normalisation, saved replies (local — GitHub exposes no
+ * saved-replies API), and the issue-to-discussion body (GitHub exposes
+ * no convert mutation, so conversion recreates + cross-links).
+ */
+
+export interface IssueReference {
+  owner: string;
+  repo: string;
+  number: number;
+}
+
+/**
+ * Parse an issue reference typed by the user: `12`, `#12`,
+ * `owner/repo#12`, or a github.com issue URL. Bare numbers resolve
+ * against the current repository. Returns null when unparseable.
+ */
+export function parseIssueReference(
+  input: string,
+  current: { owner: string; repo: string },
+): IssueReference | null {
+  const text = input.trim();
+  if (!text) return null;
+  const url = text.match(
+    /^https?:\/\/github\.com\/([A-Za-z0-9-]+)\/([A-Za-z0-9_.-]+)\/issues\/(\d+)(?:[/?#].*)?$/,
+  );
+  if (url) return { owner: url[1], repo: url[2], number: Number(url[3]) };
+  const qualified = text.match(/^([A-Za-z0-9-]+)\/([A-Za-z0-9_.-]+)#(\d+)$/);
+  if (qualified) {
+    return { owner: qualified[1], repo: qualified[2], number: Number(qualified[3]) };
+  }
+  const bare = text.match(/^#?(\d+)$/);
+  if (bare) return { owner: current.owner, repo: current.repo, number: Number(bare[1]) };
+  return null;
+}
+
+export interface SubIssueProgress {
+  total: number;
+  closed: number;
+  /** 0-100, rounded; 0 when there are no sub-issues. */
+  percent: number;
+}
+
+export function subIssueProgress(items: Array<{ state: string }>): SubIssueProgress {
+  const total = items.length;
+  const closed = items.filter((item) => item.state === 'closed').length;
+  return { total, closed, percent: total === 0 ? 0 : Math.round((closed / total) * 100) };
+}
+
+export interface LinkedPullRequest {
+  owner: string;
+  repo: string;
+  number: number;
+  title: string;
+  state: string;
+  merged: boolean;
+  url: string;
+}
+
+/**
+ * Normalise raw timeline cross-reference / connected nodes into a
+ * deduped, newest-first linked-PR list. Nodes that are issues (not
+ * PRs) or malformed are dropped.
+ */
+export function normaliseLinkedPullRequests(
+  nodes: Array<{
+    createdAt?: string | null;
+    source?: {
+      __typename?: string;
+      number?: number;
+      title?: string;
+      state?: string;
+      merged?: boolean;
+      url?: string;
+      repository?: { nameWithOwner?: string } | null;
+    } | null;
+    subject?: {
+      __typename?: string;
+      number?: number;
+      title?: string;
+      state?: string;
+      merged?: boolean;
+      url?: string;
+      repository?: { nameWithOwner?: string } | null;
+    } | null;
+  } | null>,
+): LinkedPullRequest[] {
+  const byKey = new Map<string, { pr: LinkedPullRequest; createdAt: string }>();
+  for (const node of nodes) {
+    const candidate = node?.source ?? node?.subject;
+    if (!candidate || candidate.__typename !== 'PullRequest') continue;
+    const fullName = candidate.repository?.nameWithOwner ?? '';
+    const [owner, repo] = fullName.split('/');
+    if (!owner || !repo || !candidate.number) continue;
+    const key = `${fullName}#${candidate.number}`;
+    const createdAt = node?.createdAt ?? '';
+    const existing = byKey.get(key);
+    if (existing && existing.createdAt >= createdAt) continue;
+    byKey.set(key, {
+      createdAt,
+      pr: {
+        owner,
+        repo,
+        number: candidate.number,
+        title: candidate.title ?? '',
+        state: (candidate.state ?? 'OPEN').toLowerCase(),
+        merged: candidate.merged ?? false,
+        url: candidate.url ?? `https://github.com/${fullName}/pull/${candidate.number}`,
+      },
+    });
+  }
+  return [...byKey.values()]
+    .sort((a, b) => b.createdAt.localeCompare(a.createdAt))
+    .map((entry) => entry.pr);
+}
+
+/** A saved comment reply, stored locally per browser (no GitHub API). */
+export interface SavedReply {
+  id: string;
+  name: string;
+  body: string;
+}
+
+export const SAVED_REPLIES_LIMIT = 50;
+export const SAVED_REPLY_BODY_LIMIT = 10_000;
+
+/** Parse persisted saved replies, dropping malformed entries. */
+export function parseSavedReplies(raw: string | null): SavedReply[] {
+  if (!raw) return [];
+  try {
+    const parsed: unknown = JSON.parse(raw);
+    if (!Array.isArray(parsed)) return [];
+    return parsed
+      .filter(
+        (item): item is SavedReply =>
+          typeof item === 'object' &&
+          item !== null &&
+          typeof (item as SavedReply).id === 'string' &&
+          typeof (item as SavedReply).name === 'string' &&
+          typeof (item as SavedReply).body === 'string' &&
+          (item as SavedReply).name.trim().length > 0 &&
+          (item as SavedReply).body.trim().length > 0,
+      )
+      .slice(0, SAVED_REPLIES_LIMIT)
+      .map((item) => ({
+        id: item.id,
+        name: item.name.trim().slice(0, 80),
+        body: item.body.slice(0, SAVED_REPLY_BODY_LIMIT),
+      }));
+  } catch {
+    return [];
+  }
+}
+
+/** Insert or replace (by id, else by case-insensitive name) a reply. */
+export function upsertSavedReply(replies: SavedReply[], reply: SavedReply): SavedReply[] {
+  const name = reply.name.trim().slice(0, 80);
+  const body = reply.body.slice(0, SAVED_REPLY_BODY_LIMIT);
+  if (!name || !body.trim()) return replies;
+  const index = replies.findIndex(
+    (item) => item.id === reply.id || item.name.toLowerCase() === name.toLowerCase(),
+  );
+  const next = [...replies];
+  if (index >= 0) next[index] = { id: replies[index].id, name, body };
+  else next.push({ id: reply.id, name, body });
+  return next.slice(0, SAVED_REPLIES_LIMIT);
+}
+
+export function removeSavedReply(replies: SavedReply[], id: string): SavedReply[] {
+  return replies.filter((item) => item.id !== id);
+}
+
+/**
+ * Body for a discussion recreated from an issue. GitHub has no
+ * convert-issue-to-discussion API, so attribution and the original
+ * thread link are carried explicitly.
+ */
+export function convertedDiscussionBody(input: {
+  issueUrl: string;
+  authorLogin: string | null;
+  body: string;
+  commentCount: number;
+}): string {
+  const author = input.authorLogin ? `@${input.authorLogin}` : 'the original author';
+  const lines = [
+    `Converted from ${input.issueUrl} (opened by ${author}).`,
+    '',
+    input.body.trim() || '_No description provided._',
+  ];
+  if (input.commentCount > 0) {
+    lines.push(
+      '',
+      `---`,
+      '',
+      `The original issue has ${input.commentCount} comment${input.commentCount === 1 ? '' : 's'}; see ${input.issueUrl} for the full thread.`,
+    );
+  }
+  return lines.join('\n');
+}
