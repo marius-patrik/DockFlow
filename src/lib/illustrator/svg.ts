@@ -2,6 +2,7 @@ import { omitUndefined } from '../omit-undefined';
 import { paintBaseColor } from './appearance';
 import { expandStrokeItem } from './brushes';
 import { evaluateDocument } from './evaluate';
+import { gradientStopColor, gradientVector, sampleGradientAt, sampleGradientStops } from './gradients';
 import {
   type Anchor,
   type Appearance,
@@ -12,6 +13,7 @@ import {
   fillItem,
   newId,
   nodeBounds,
+  normalizePaint,
   nodeSubpaths,
   type Paint,
   round,
@@ -111,6 +113,14 @@ function parseDefs(svg: string): Map<string, Paint> {
         opacity: num(sa['stop-opacity'] ?? style['stop-opacity'], 1),
       };
     });
+    if (a['data-dockflow-gradient']) {
+      try {
+        defs.set(a.id, normalizePaint(JSON.parse(a['data-dockflow-gradient'])));
+        continue;
+      } catch {
+        /* fall through to approximation */
+      }
+    }
     let angle = 0;
     if (m[1] === 'linearGradient') {
       const dx = num(a.x2, 1) - num(a.x1);
@@ -135,6 +145,14 @@ function parseDefs(svg: string): Map<string, Paint> {
     if (!a.id) continue;
     // Dockflow-exported patterns carry their exact definition; foreign
     // patterns approximate from tile size + first two colours found.
+    if (a['data-dockflow-gradient']) {
+      try {
+        defs.set(a.id, normalizePaint(JSON.parse(a['data-dockflow-gradient'])));
+        continue;
+      } catch {
+        /* fall through */
+      }
+    }
     if (a['data-dockflow-pattern']) {
       try {
         defs.set(a.id, JSON.parse(a['data-dockflow-pattern']) as Paint);
@@ -578,28 +596,57 @@ export function exportSvg(doc: VectorDocument, options: ExportSvgOptions = {}): 
     defCounter += 1;
     const id = `paint-${defCounter}`;
     if (paint.type === 'gradient') {
-      const stops = paint.stops
+      const bounds = nodeBounds(node);
+      // Midpoint diamonds expand to an extra 50%-mix stop for SVG.
+      const expanded = [...paint.stops].sort((a, b) => a.offset - b.offset);
+      const withMid: typeof expanded = [];
+      expanded.forEach((stop, i) => {
+        withMid.push(stop);
+        const next = expanded[i + 1];
+        if (next && stop.midpoint !== undefined && Math.abs(stop.midpoint - 0.5) > 0.001) {
+          const midT = stop.offset + (next.offset - stop.offset) * stop.midpoint;
+          const sampled = sampleGradientStops(paint.stops, midT, doc.swatches);
+          const hex = `#${[sampled.r, sampled.g, sampled.b].map((v) => Math.round(Math.min(1, Math.max(0, v)) * 255).toString(16).padStart(2, '0')).join('')}`;
+          withMid.push({ offset: midT, color: hex, opacity: sampled.a });
+        }
+      });
+      const stops = withMid
         .map((stop) => {
-          const swatch = stop.swatchId
-            ? doc.swatches.find((s) => s.id === stop.swatchId)
-            : undefined;
-          const color = swatch?.global ? swatch.color : stop.color;
+          const color = gradientStopColor(stop, doc.swatches);
           return `<stop offset="${round(stop.offset)}" stop-color="${esc(color)}" stop-opacity="${round(stop.opacity)}"/>`;
         })
         .join('');
-      if (paint.gradientType === 'linear') {
-        const rad = (paint.angle * Math.PI) / 180;
-        const bounds = nodeBounds(node);
-        const cx = bounds.x + bounds.width / 2;
-        const cy = bounds.y + bounds.height / 2;
-        const extent =
-          (Math.abs(bounds.width * Math.cos(rad)) + Math.abs(bounds.height * Math.sin(rad))) / 2 ||
-          1;
+      const exact = ` data-dockflow-gradient="${esc(JSON.stringify(paint))}"`;
+      if (paint.gradientType === 'freeform' || paint.gradientType === 'mesh') {
+        // Sampled cell grid as a pattern; exact paint rides the attribute.
+        const cells = 16;
+        const cw = Math.max(bounds.width, 1) / cells;
+        const ch = Math.max(bounds.height, 1) / cells;
+        let rects = '';
+        for (let row = 0; row < cells; row++) {
+          for (let col = 0; col < cells; col++) {
+            const pt = { x: bounds.x + (col + 0.5) * cw, y: bounds.y + (row + 0.5) * ch };
+            const c = sampleGradientAt(paint, pt, bounds, doc.swatches);
+            const hex = `#${[c.r, c.g, c.b].map((v) => Math.round(Math.min(1, Math.max(0, v)) * 255).toString(16).padStart(2, '0')).join('')}`;
+            rects += `<rect x="${round(col * cw)}" y="${round(row * ch)}" width="${round(cw + 0.5)}" height="${round(ch + 0.5)}" fill="${hex}" fill-opacity="${round(c.a)}"/>`;
+          }
+        }
         defs.push(
-          `    <linearGradient id="${id}" gradientUnits="userSpaceOnUse" x1="${round(cx - Math.cos(rad) * extent)}" y1="${round(cy - Math.sin(rad) * extent)}" x2="${round(cx + Math.cos(rad) * extent)}" y2="${round(cy + Math.sin(rad) * extent)}">${stops}</linearGradient>`,
+          `    <pattern id="${id}" width="${round(Math.max(bounds.width, 1))}" height="${round(Math.max(bounds.height, 1))}" patternUnits="userSpaceOnUse" patternTransform="translate(${round(bounds.x)} ${round(bounds.y)})"${exact}>${rects}</pattern>`,
+        );
+      } else if (paint.gradientType === 'linear') {
+        const { start, end } = gradientVector(paint, bounds);
+        defs.push(
+          `    <linearGradient id="${id}" gradientUnits="userSpaceOnUse" x1="${round(start.x)}" y1="${round(start.y)}" x2="${round(end.x)}" y2="${round(end.y)}"${exact}>${stops}</linearGradient>`,
         );
       } else {
-        defs.push(`    <radialGradient id="${id}">${stops}</radialGradient>`);
+        const cx = paint.vector ? paint.vector.x1 : 0.5;
+        const cy = paint.vector ? paint.vector.y1 : 0.5;
+        const fx = paint.focal ? paint.focal.x : cx;
+        const fy = paint.focal ? paint.focal.y : cy;
+        defs.push(
+          `    <radialGradient id="${id}" cx="${round(cx)}" cy="${round(cy)}" fx="${round(fx)}" fy="${round(fy)}" r="0.5"${exact}>${stops}</radialGradient>`,
+        );
       }
     } else {
       const size = Math.max(paint.scale, 2);

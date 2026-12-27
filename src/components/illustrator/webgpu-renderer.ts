@@ -865,25 +865,29 @@ export class IllustratorRenderer {
     if (paint.type === 'solid') return paintBaseColor(paint, doc.swatches);
     const bounds = nodeBounds(node);
     if (paint.type === 'gradient') {
+      if (paint.gradientType === 'freeform' || paint.gradientType === 'mesh') {
+        // Canvas2D fallback: sampled centre colour (WebGPU path samples
+        // per-vertex via paintColorAt, which handles freeform/mesh).
+        const c = sampleGradientAt(
+          paint,
+          { x: bounds.x + bounds.width / 2, y: bounds.y + bounds.height / 2 },
+          bounds,
+          doc.swatches,
+        );
+        return `rgba(${Math.round(c.r * 255)},${Math.round(c.g * 255)},${Math.round(c.b * 255)},${c.a})`;
+      }
       let gradient: CanvasGradient;
       if (paint.gradientType === 'linear') {
-        const rad = (paint.angle * Math.PI) / 180;
-        const cx = bounds.x + bounds.width / 2;
-        const cy = bounds.y + bounds.height / 2;
-        const extent =
-          (Math.abs(bounds.width * Math.cos(rad)) + Math.abs(bounds.height * Math.sin(rad))) / 2;
-        gradient = ctx.createLinearGradient(
-          cx - Math.cos(rad) * extent,
-          cy - Math.sin(rad) * extent,
-          cx + Math.cos(rad) * extent,
-          cy + Math.sin(rad) * extent,
-        );
+        const { start, end } = gradientVector(paint, bounds);
+        gradient = ctx.createLinearGradient(start.x, start.y, end.x, end.y);
       } else {
-        const cx = bounds.x + bounds.width / 2;
-        const cy = bounds.y + bounds.height / 2;
+        const cx = bounds.x + (paint.vector ? paint.vector.x1 : 0.5) * bounds.width;
+        const cy = bounds.y + (paint.vector ? paint.vector.y1 : 0.5) * bounds.height;
+        const fx = bounds.x + (paint.focal ? paint.focal.x : paint.vector ? paint.vector.x1 : 0.5) * bounds.width;
+        const fy = bounds.y + (paint.focal ? paint.focal.y : paint.vector ? paint.vector.y1 : 0.5) * bounds.height;
         gradient = ctx.createRadialGradient(
-          cx,
-          cy,
+          fx,
+          fy,
           0,
           cx,
           cy,
@@ -891,10 +895,8 @@ export class IllustratorRenderer {
         );
       }
       for (const stop of paint.stops) {
-        const swatch = stop.swatchId ? doc.swatches.find((s) => s.id === stop.swatchId) : undefined;
-        const color = swatch?.global ? swatch.color : stop.color;
         const rgba = paintColorAt(
-          { type: 'solid', color },
+          { type: 'solid', color: gradientStopColor(stop, doc.swatches) },
           { x: 0, y: 0 },
           bounds,
           doc.swatches,
