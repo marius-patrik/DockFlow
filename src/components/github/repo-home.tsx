@@ -1,6 +1,7 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { Check, Copy, Download, GitCommitHorizontal, Pencil, Search, X } from 'lucide-react';
 import { useState } from 'react';
+import { useTranslation } from 'react-i18next';
 import { PanelError } from '@/components/PanelStates';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
@@ -20,12 +21,12 @@ import { useTRPC } from '@/lib/trpc';
 import { SocialPreviewSection } from './explore';
 import { relativeTime, saveBase64Download, splitRepo, UserChip } from './shared';
 
-async function copyText(text: string, label: string) {
+async function copyText(text: string, label: string, t: (key: string, opts?: object) => string) {
   try {
     await navigator.clipboard.writeText(text);
-    toast.add({ title: `${label} copied` });
+    toast.add({ title: t('repository.homePage.copied', { label }) });
   } catch {
-    toast.add({ title: `Could not copy ${label.toLowerCase()}` });
+    toast.add({ title: t('repository.homePage.copyFailed', { label: label.toLowerCase() }) });
   }
 }
 
@@ -45,6 +46,7 @@ export function RepoHomeSidebar({
   topics: string[];
   navigate: (route: GitHubRoute) => void;
 }) {
+  const { t } = useTranslation();
   const trpc = useTRPC();
   const queryClient = useQueryClient();
   const [aboutOpen, setAboutOpen] = useState(false);
@@ -54,7 +56,7 @@ export function RepoHomeSidebar({
     trpc.integrations.githubRepoArchive.mutationOptions({
       onSuccess: (data) => saveBase64Download(data.filename, data.contentBase64),
       onError: (error) =>
-        toast.add({ title: 'Could not download archive', description: error.message }),
+        toast.add({ title: t('repository.homePage.archiveFailed'), description: error.message }),
     }),
   );
   const clone = cloneCommands(fullName);
@@ -64,12 +66,12 @@ export function RepoHomeSidebar({
     <aside className="grid w-64 shrink-0 content-start gap-4 border-l border-border px-3 py-3 max-lg:hidden">
       <section className="grid gap-1.5">
         <h3 className="flex items-center text-xs font-semibold">
-          About
+          {t('repository.homePage.about')}
           <Button
             size="sm"
             variant="ghost"
             className="ml-auto h-6 w-6 p-0"
-            aria-label="Edit About"
+            aria-label={t('repository.homePage.editAbout')}
             onClick={() => setAboutOpen(true)}
           >
             <Pencil className="size-3.5" />
@@ -89,7 +91,7 @@ export function RepoHomeSidebar({
           </span>
         ) : null}
         {!description && !homepage && !topics.length ? (
-          <p className="text-xs text-muted-foreground">No description, website or topics yet.</p>
+          <p className="text-xs text-muted-foreground">{t('repository.homePage.noAbout')}</p>
         ) : null}
       </section>
       {aboutOpen ? (
@@ -109,7 +111,7 @@ export function RepoHomeSidebar({
       <SocialPreviewSection fullName={fullName} />
 
       <section className="grid gap-1.5">
-        <h3 className="text-xs font-semibold">Clone</h3>
+        <h3 className="text-xs font-semibold">{t('repository.homePage.clone')}</h3>
         {(
           [
             ['HTTPS', clone.https],
@@ -126,8 +128,8 @@ export function RepoHomeSidebar({
               size="sm"
               variant="ghost"
               className="h-6 w-6 shrink-0 p-0"
-              aria-label={`Copy ${label} clone command`}
-              onClick={() => void copyText(value, label)}
+              aria-label={t('repository.homePage.copyClone', { label })}
+              onClick={() => void copyText(value, label, t)}
             >
               <Copy className="size-3.5" />
             </Button>
@@ -158,12 +160,12 @@ export function RepoHomeSidebar({
       {home.isPending ? (
         <Skeleton className="h-24 w-full" />
       ) : home.isError ? (
-        <PanelError title="Could not load repository details" error={home.error} />
+        <PanelError title={t('repository.homePage.detailsFailed')} error={home.error} />
       ) : data ? (
         <>
           {data.latestCommit ? (
             <section className="grid gap-1 text-xs">
-              <h3 className="text-xs font-semibold">Latest commit</h3>
+              <h3 className="text-xs font-semibold">{t('repository.homePage.latestCommit')}</h3>
               <span className="flex min-w-0 items-center gap-1.5">
                 <GitCommitHorizontal className="size-3.5 shrink-0 text-muted-foreground" />
                 <code className="font-mono">{data.latestCommit.sha.slice(0, 7)}</code>
@@ -175,14 +177,16 @@ export function RepoHomeSidebar({
                   ? data.latestCommit.authorName
                   : null}
                 · {relativeTime(data.latestCommit.date)}
-                {data.latestCommit.verified ? <Badge variant="outline">verified</Badge> : null}
+                {data.latestCommit.verified ? (
+                  <Badge variant="outline">{t('repository.homePage.verified')}</Badge>
+                ) : null}
               </span>
             </section>
           ) : null}
 
           {data.languages.length ? (
             <section className="grid gap-1.5">
-              <h3 className="text-xs font-semibold">Languages</h3>
+              <h3 className="text-xs font-semibold">{t('repository.homePage.languages')}</h3>
               <div
                 className="flex h-2 overflow-hidden rounded-full"
                 role="img"
@@ -217,14 +221,14 @@ export function RepoHomeSidebar({
 
           {data.latestRelease ? (
             <section className="grid gap-1 text-xs">
-              <h3 className="text-xs font-semibold">Latest release</h3>
+              <h3 className="text-xs font-semibold">{t('repository.homePage.latestRelease')}</h3>
               <button
                 type="button"
                 className="text-left hover:underline"
                 onClick={() => navigate({ kind: 'repo', repo: fullName, tab: 'releases' })}
               >
                 {data.latestRelease.name || data.latestRelease.tagName}
-                {data.latestRelease.prerelease ? ' (pre-release)' : ''} ·{' '}
+                {data.latestRelease.prerelease ? ` ${t('repository.homePage.prerelease')}` : ''} ·{' '}
                 {relativeTime(data.latestRelease.publishedAt)}
               </button>
             </section>
@@ -232,7 +236,7 @@ export function RepoHomeSidebar({
 
           {data.contributors.length ? (
             <section className="grid gap-1.5">
-              <h3 className="text-xs font-semibold">Contributors</h3>
+              <h3 className="text-xs font-semibold">{t('repository.homePage.contributors')}</h3>
               <ul className="grid gap-1 text-xs">
                 {data.contributors.slice(0, 10).map((contributor, index) => (
                   <li key={contributor.user?.login ?? index} className="flex items-center gap-1.5">
@@ -248,7 +252,7 @@ export function RepoHomeSidebar({
 
           {data.environments.length ? (
             <section className="grid gap-1 text-xs">
-              <h3 className="text-xs font-semibold">Environments</h3>
+              <h3 className="text-xs font-semibold">{t('repository.homePage.environments')}</h3>
               {data.environments.map((environment) => (
                 <span key={environment.id} className="flex min-w-0 items-center gap-1.5">
                   <Badge variant="outline">{environment.name}</Badge>
@@ -264,7 +268,7 @@ export function RepoHomeSidebar({
 
           {data.deployments.length ? (
             <section className="grid gap-1 text-xs">
-              <h3 className="text-xs font-semibold">Deployments</h3>
+              <h3 className="text-xs font-semibold">{t('repository.homePage.deployments')}</h3>
               {data.deployments.slice(0, 5).map((deployment) => (
                 <span key={deployment.id} className="flex min-w-0 items-center gap-1.5">
                   <Badge variant="outline">{deployment.environment}</Badge>
@@ -279,17 +283,17 @@ export function RepoHomeSidebar({
           {data.community ? (
             <section className="grid gap-1 text-xs">
               <h3 className="text-xs font-semibold">
-                Community standards · {data.community.healthPercentage}%
+                {t('repository.homePage.community', { percent: data.community.healthPercentage })}
               </h3>
               {(
                 [
-                  ['Description', data.community.description],
+                  [t('repository.homePage.communityDescription'), data.community.description],
                   ['README', data.community.files.readme],
-                  ['Licence', data.community.files.license],
-                  ['Contributing guide', data.community.files.contributing],
-                  ['Code of conduct', data.community.files.codeOfConduct],
-                  ['Issue template', data.community.files.issueTemplate],
-                  ['Pull request template', data.community.files.pullRequestTemplate],
+                  [t('repository.homePage.licence'), data.community.files.license],
+                  [t('repository.homePage.contributing'), data.community.files.contributing],
+                  [t('repository.homePage.codeOfConduct'), data.community.files.codeOfConduct],
+                  [t('repository.homePage.issueTemplate'), data.community.files.issueTemplate],
+                  [t('repository.homePage.pullTemplate'), data.community.files.pullRequestTemplate],
                 ] as const
               ).map(([label, present]) => (
                 <span key={label} className="flex items-center gap-1.5">
@@ -324,6 +328,7 @@ function AboutEditorDialog({
   onClose: () => void;
   onDone: () => void;
 }) {
+  const { t } = useTranslation();
   const trpc = useTRPC();
   const { owner, repo } = splitRepo(fullName);
   const [description, setDescription] = useState(initialDescription);
@@ -332,32 +337,35 @@ function AboutEditorDialog({
   const save = useMutation(
     trpc.integrations.githubUpdateRepoAbout.mutationOptions({
       onSuccess: () => {
-        toast.add({ title: 'About updated' });
+        toast.add({ title: t('repository.homePage.aboutUpdated') });
         onDone();
       },
       onError: (error) =>
-        toast.add({ title: 'Could not update About', description: error.message }),
+        toast.add({
+          title: t('repository.homePage.aboutUpdateFailed'),
+          description: error.message,
+        }),
     }),
   );
   return (
     <Dialog open onOpenChange={(open) => !open && onClose()}>
       <DialogContent>
         <DialogHeader>
-          <DialogTitle>Edit About</DialogTitle>
+          <DialogTitle>{t('repository.homePage.editAbout')}</DialogTitle>
         </DialogHeader>
         <div className="grid gap-3">
           <label htmlFor="about-description" className="grid gap-1 text-xs font-medium">
-            Description
+            {t('repository.homePage.description')}
             <Input
               id="about-description"
               value={description}
               maxLength={350}
               onChange={(event) => setDescription(event.target.value)}
-              placeholder="Short description"
+              placeholder={t('repository.homePage.shortDescription')}
             />
           </label>
           <label htmlFor="about-homepage" className="grid gap-1 text-xs font-medium">
-            Website
+            {t('repository.homePage.website')}
             <Input
               id="about-homepage"
               value={homepage}
@@ -367,7 +375,7 @@ function AboutEditorDialog({
             />
           </label>
           <label htmlFor="about-topics" className="grid gap-1 text-xs font-medium">
-            Topics (comma separated, up to 20)
+            {t('repository.homePage.topicsLabel')}
             <Input
               id="about-topics"
               value={topics}
@@ -378,7 +386,7 @@ function AboutEditorDialog({
         </div>
         <DialogFooter>
           <Button size="sm" variant="ghost" onClick={onClose}>
-            Cancel
+            {t('repository.cancel')}
           </Button>
           <Button
             size="sm"
@@ -396,7 +404,7 @@ function AboutEditorDialog({
               })
             }
           >
-            Save
+            {t('repository.homePage.save')}
           </Button>
         </DialogFooter>
       </DialogContent>
@@ -412,6 +420,7 @@ export function CodeSearchBox({
   fullName: string;
   navigate: (route: GitHubRoute) => void;
 }) {
+  const { t } = useTranslation();
   const trpc = useTRPC();
   const { owner, repo } = splitRepo(fullName);
   const [draft, setDraft] = useState('');
@@ -433,26 +442,35 @@ export function CodeSearchBox({
         <Input
           value={draft}
           onChange={(event) => setDraft(event.target.value)}
-          placeholder="Search code in this repository…"
-          aria-label="Search code in this repository"
+          placeholder={t('repository.homePage.codeSearchPlaceholder')}
+          aria-label={t('repository.homePage.codeSearchAria')}
           className="h-7 text-xs"
         />
         <Button size="sm" variant="outline" className="h-7 text-xs" type="submit">
-          Search
+          {t('repository.search')}
         </Button>
       </form>
       {query ? (
         results.isPending ? (
           <Skeleton className="h-10 w-full" />
         ) : results.isError ? (
-          <PanelError title="Code search failed" error={results.error} />
+          <PanelError title={t('repository.homePage.codeSearchFailed')} error={results.error} />
         ) : results.data.items.length === 0 ? (
-          <p className="text-xs text-muted-foreground">No code matches for “{query}”.</p>
+          <p className="text-xs text-muted-foreground">
+            {t('repository.homePage.noCodeMatches', { query })}
+          </p>
         ) : (
           <div className="grid gap-0.5">
             <p className="text-[11px] text-muted-foreground">
-              {results.data.total} result{results.data.total === 1 ? '' : 's'}
-              {results.data.incomplete ? ' (incomplete)' : ''}
+              {t(
+                results.data.total === 1
+                  ? 'repository.homePage.results'
+                  : 'repository.homePage.resultsPlural',
+                {
+                  count: results.data.total,
+                },
+              )}
+              {results.data.incomplete ? ` ${t('repository.homePage.incomplete')}` : ''}
             </p>
             {results.data.items.map((item) => (
               <button

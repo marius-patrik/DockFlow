@@ -142,7 +142,7 @@ export function BranchFromIssueHost({ defaultBranch }: { defaultBranch: string }
           <FormErrorSummary errors={formErrors} />
           <div className="grid gap-1">
             <Label htmlFor="issue-branch-name">
-              Branch name
+              {t('repository.detailPage.branchName')}
               <RequiredMark />
             </Label>
             <Input

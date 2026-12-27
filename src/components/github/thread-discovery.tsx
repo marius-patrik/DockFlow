@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { useTranslation } from 'react-i18next';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Textarea } from '@/components/ui/textarea';
@@ -42,6 +43,7 @@ export function ThreadFilterBar({
   value: ThreadFilterValue;
   onApply: (value: ThreadFilterValue) => void;
 }) {
+  const { t } = useTranslation();
   const [draft, setDraft] = useState(value);
   const field = (key: keyof ThreadFilterValue, placeholder: string, label: string) => (
     <Input
@@ -56,40 +58,56 @@ export function ThreadFilterBar({
   return (
     <div className="flex flex-wrap items-center gap-1.5 px-3 pt-2">
       <Input
-        aria-label="Search syntax"
+        aria-label={t('repository.filterBar.searchSyntax')}
         className="h-7 min-w-44 flex-1 text-xs"
         placeholder={
           kind === 'issue'
-            ? 'Search syntax — e.g. crash label:bug author:mona'
-            : 'Search syntax — e.g. fix review-requested:mona draft:false'
+            ? t('repository.filterBar.issuePlaceholder')
+            : t('repository.filterBar.pullPlaceholder')
         }
         value={draft.query}
         onChange={(event) => setDraft({ ...draft, query: event.target.value })}
         onKeyDown={(event) => event.key === 'Enter' && onApply(draft)}
       />
-      {field('label', 'Label', 'Label filter')}
-      {field('author', 'Author', 'Author filter')}
-      {field('assignee', 'Assignee', 'Assignee filter')}
+      {field('label', t('repository.filterBar.label'), t('repository.filterBar.labelFilter'))}
+      {field('author', t('repository.filterBar.author'), t('repository.filterBar.authorFilter'))}
+      {field(
+        'assignee',
+        t('repository.filterBar.assignee'),
+        t('repository.filterBar.assigneeFilter'),
+      )}
       {kind === 'issue'
-        ? field('mentioned', 'Mentioned', 'Mentioned filter')
-        : field('reviewer', 'Reviewer', 'Reviewer filter')}
-      {field('milestone', 'Milestone', 'Milestone filter')}
+        ? field(
+            'mentioned',
+            t('repository.filterBar.mentioned'),
+            t('repository.filterBar.mentionedFilter'),
+          )
+        : field(
+            'reviewer',
+            t('repository.filterBar.reviewer'),
+            t('repository.filterBar.reviewerFilter'),
+          )}
+      {field(
+        'milestone',
+        t('repository.filterBar.milestone'),
+        t('repository.filterBar.milestoneFilter'),
+      )}
       {kind === 'pull' ? (
         <select
-          aria-label="Draft filter"
+          aria-label={t('repository.filterBar.draftFilter')}
           className={selectClassName}
           value={draft.draft}
           onChange={(event) =>
             setDraft({ ...draft, draft: event.target.value as ThreadFilterValue['draft'] })
           }
         >
-          <option value="">Draft: any</option>
-          <option value="true">Draft only</option>
-          <option value="false">Ready only</option>
+          <option value="">{t('repository.filterBar.draftAny')}</option>
+          <option value="true">{t('repository.filterBar.draftOnly')}</option>
+          <option value="false">{t('repository.filterBar.readyOnly')}</option>
         </select>
       ) : null}
       <Button size="sm" variant="outline" className="h-7 text-xs" onClick={() => onApply(draft)}>
-        Filter
+        {t('repository.filterBar.filter')}
       </Button>
       <Button
         size="sm"
@@ -100,7 +118,7 @@ export function ThreadFilterBar({
           onApply(EMPTY_THREAD_FILTERS);
         }}
       >
-        Clear
+        {t('repository.filterBar.clear')}
       </Button>
     </div>
   );
@@ -115,6 +133,7 @@ function FormField({
   value: string | string[];
   onChange: (value: string | string[]) => void;
 }) {
+  const { t } = useTranslation();
   if (field.type === 'markdown') {
     return <p className="whitespace-pre-wrap text-xs text-muted-foreground">{field.label}</p>;
   }
@@ -150,7 +169,7 @@ function FormField({
             )
           }
         >
-          {field.multiple ? null : <option value="">Select…</option>}
+          {field.multiple ? null : <option value="">{t('repository.filterBar.select')}</option>}
           {field.options.map((option) => (
             <option key={option} value={option}>
               {option}

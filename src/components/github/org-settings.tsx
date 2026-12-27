@@ -1,6 +1,7 @@
 import { useMutation, useQuery } from '@tanstack/react-query';
 import { Trash2 } from 'lucide-react';
 import { useEffect, useState } from 'react';
+import { useTranslation } from 'react-i18next';
 import { PanelError } from '@/components/PanelStates';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
@@ -33,18 +34,19 @@ import {
  */
 
 const PROFILE_FIELDS = [
-  ['name', 'Name'],
-  ['description', 'Description'],
-  ['company', 'Company'],
-  ['blog', 'Website'],
-  ['location', 'Location'],
-  ['email', 'Public email'],
-  ['twitterUsername', 'Twitter / X username'],
+  ['name', 'profileName'],
+  ['description', 'profileDescription'],
+  ['company', 'profileCompany'],
+  ['blog', 'profileBlog'],
+  ['location', 'profileLocation'],
+  ['email', 'profileEmail'],
+  ['twitterUsername', 'profileTwitter'],
 ] as const;
 
 type ProfileKey = (typeof PROFILE_FIELDS)[number][0];
 
 function OrgSecrets({ org }: { org: string }) {
+  const { t } = useTranslation();
   const trpc = useTRPC();
   const invalidate = useInvalidateGitHub();
   const [name, setName] = useState('');
@@ -61,50 +63,56 @@ function OrgSecrets({ org }: { org: string }) {
   };
   const setSecret = useMutation(
     trpc.integrations.githubSetActionsSecret.mutationOptions({
-      onSuccess: done('Organisation secret saved'),
-      onError: githubErrorToast('Could not save secret'),
+      onSuccess: done(t('repository.orgsPage.secretSaved')),
+      onError: githubErrorToast(t('repository.orgsPage.secretSaveFailed')),
     }),
   );
   const deleteSecret = useMutation(
     trpc.integrations.githubDeleteActionsSecret.mutationOptions({
-      onSuccess: done('Organisation secret deleted'),
-      onError: githubErrorToast('Could not delete secret'),
+      onSuccess: done(t('repository.orgsPage.secretDeleted')),
+      onError: githubErrorToast(t('repository.orgsPage.secretDeleteFailed')),
     }),
   );
   const setVariable = useMutation(
     trpc.integrations.githubSetActionsVariable.mutationOptions({
-      onSuccess: done('Organisation variable saved'),
-      onError: githubErrorToast('Could not save variable'),
+      onSuccess: done(t('repository.orgsPage.variableSaved')),
+      onError: githubErrorToast(t('repository.orgsPage.variableSaveFailed')),
     }),
   );
   const deleteVariable = useMutation(
     trpc.integrations.githubDeleteActionsVariable.mutationOptions({
-      onSuccess: done('Organisation variable deleted'),
-      onError: githubErrorToast('Could not delete variable'),
+      onSuccess: done(t('repository.orgsPage.variableDeleted')),
+      onError: githubErrorToast(t('repository.orgsPage.variableDeleteFailed')),
     }),
   );
   const nameValid = isValidActionsName(name.trim());
   return (
     <SettingsSection
-      title="Actions secrets and variables"
-      description="Organisation scope. Secret values are sealed server-side and never shown again; visibility controls which repositories can use them."
+      title={t('repository.orgsPage.secretsTitle')}
+      description={t('repository.orgsPage.secretsDesc')}
     >
       {secrets.isError ? (
         <p className="text-xs text-muted-foreground">
-          Secrets are not visible to your role in this organisation.
+          {t('repository.orgsPage.secretsNotVisible')}
         </p>
       ) : (
         (secrets.data?.items ?? []).map((secret) => (
           <span key={secret.name} className="flex items-center gap-2 text-sm">
             <span className="min-w-0 flex-1 truncate font-mono text-xs">{secret.name}</span>
-            {secret.visibility ? <Badge variant="outline">{secret.visibility}</Badge> : null}
+            {secret.visibility ? (
+              <Badge variant="outline">
+                {t(
+                  `repository.orgsPage.vis${secret.visibility[0].toUpperCase() + secret.visibility.slice(1)}Badge`,
+                )}
+              </Badge>
+            ) : null}
             <span className="text-xs text-muted-foreground">
-              updated {relativeTime(secret.updatedAt)}
+              {t('repository.orgsPage.updatedAgo', { time: relativeTime(secret.updatedAt) })}
             </span>
             <Button
               size="sm"
               variant="ghost"
-              aria-label={`Delete secret ${secret.name}`}
+              aria-label={t('repository.orgsPage.deleteSecretAria', { name: secret.name })}
               disabled={deleteSecret.isPending}
               onClick={() => deleteSecret.mutate({ ...scoped, name: secret.name })}
             >
@@ -118,11 +126,17 @@ function OrgSecrets({ org }: { org: string }) {
           <span className="min-w-0 flex-1 truncate font-mono text-xs">
             {variable.name} = {variable.value}
           </span>
-          {variable.visibility ? <Badge variant="outline">{variable.visibility}</Badge> : null}
+          {variable.visibility ? (
+            <Badge variant="outline">
+              {t(
+                `repository.orgsPage.vis${variable.visibility[0].toUpperCase() + variable.visibility.slice(1)}Badge`,
+              )}
+            </Badge>
+          ) : null}
           <Button
             size="sm"
             variant="ghost"
-            aria-label={`Delete variable ${variable.name}`}
+            aria-label={t('repository.orgsPage.deleteVariableAria', { name: variable.name })}
             disabled={deleteVariable.isPending}
             onClick={() => deleteVariable.mutate({ ...scoped, name: variable.name })}
           >
@@ -132,35 +146,35 @@ function OrgSecrets({ org }: { org: string }) {
       ))}
       <div className="flex flex-wrap items-center gap-2">
         <Input
-          aria-label="Secret or variable name"
+          aria-label={t('repository.orgsPage.secretNameAria')}
           placeholder="NAME"
           value={name}
           onChange={(event) => setName(event.target.value)}
           className="h-8 w-44 font-mono text-xs"
         />
         <Input
-          aria-label="Secret or variable value"
-          placeholder="Value"
+          aria-label={t('repository.orgsPage.secretValueAria')}
+          placeholder={t('repository.orgsPage.valuePlaceholder')}
           value={value}
           onChange={(event) => setValue(event.target.value)}
           className="h-8 min-w-40 flex-1 text-xs"
         />
         <select
-          aria-label="Visibility"
+          aria-label={t('repository.orgsPage.visibility')}
           className={selectClassName}
           value={visibility}
           onChange={(event) => setVisibility(event.target.value as typeof visibility)}
         >
-          <option value="private">private repos</option>
-          <option value="all">all repos</option>
-          <option value="selected">selected repos</option>
+          <option value="private">{t('repository.orgsPage.visPrivate')}</option>
+          <option value="all">{t('repository.orgsPage.visAll')}</option>
+          <option value="selected">{t('repository.orgsPage.visSelected')}</option>
         </select>
         <Button
           size="sm"
           disabled={!nameValid || !value || setSecret.isPending}
           onClick={() => setSecret.mutate({ ...scoped, name: name.trim(), value, visibility })}
         >
-          Save secret
+          {t('repository.orgsPage.saveSecret')}
         </Button>
         <Button
           size="sm"
@@ -168,19 +182,18 @@ function OrgSecrets({ org }: { org: string }) {
           disabled={!nameValid || setVariable.isPending}
           onClick={() => setVariable.mutate({ ...scoped, name: name.trim(), value, visibility })}
         >
-          Save variable
+          {t('repository.orgsPage.saveVariable')}
         </Button>
       </div>
       {name && !nameValid ? (
-        <p className="text-xs text-destructive">
-          Names use letters, digits and underscores, and cannot start with GITHUB_.
-        </p>
+        <p className="text-xs text-destructive">{t('repository.orgsPage.nameRule')}</p>
       ) : null}
     </SettingsSection>
   );
 }
 
 function OrgAuditLog({ org }: { org: string }) {
+  const { t } = useTranslation();
   const trpc = useTRPC();
   const [actor, setActor] = useState('');
   const [action, setAction] = useState('');
@@ -190,19 +203,19 @@ function OrgAuditLog({ org }: { org: string }) {
   );
   return (
     <SettingsSection
-      title="Audit log"
-      description="Owner-only on GitHub. Filter by actor or action (for example repo.create)."
+      title={t('repository.orgsPage.auditTitle')}
+      description={t('repository.orgsPage.auditDesc')}
     >
       <div className="flex flex-wrap items-center gap-2">
         <Input
-          aria-label="Audit actor filter"
+          aria-label={t('repository.orgsPage.auditActorAria')}
           placeholder="actor"
           value={actor}
           onChange={(event) => setActor(event.target.value)}
           className="h-8 w-36 text-xs"
         />
         <Input
-          aria-label="Audit action filter"
+          aria-label={t('repository.orgsPage.auditActionAria')}
           placeholder="action"
           value={action}
           onChange={(event) => setAction(event.target.value)}
@@ -218,17 +231,17 @@ function OrgAuditLog({ org }: { org: string }) {
             })
           }
         >
-          Filter audit log
+          {t('repository.orgsPage.filterAudit')}
         </Button>
       </div>
       {audit.isPending ? (
         <Skeleton className="h-16 w-auto" />
       ) : audit.isError ? (
         <p className="text-xs text-muted-foreground">
-          The audit log is not available to your role in this organisation.
+          {t('repository.orgsPage.auditNotAvailable')}
         </p>
       ) : audit.data.items.length === 0 ? (
-        <p className="text-xs text-muted-foreground">No audit entries match.</p>
+        <p className="text-xs text-muted-foreground">{t('repository.orgsPage.auditNoMatch')}</p>
       ) : (
         audit.data.items.map((entry) => (
           <span
@@ -249,6 +262,7 @@ function OrgAuditLog({ org }: { org: string }) {
 }
 
 export function OrgSettings({ org }: { org: string }) {
+  const { t } = useTranslation();
   const trpc = useTRPC();
   const invalidate = useInvalidateGitHub();
   const settings = useQuery(trpc.integrations.githubOrgSettings.queryOptions({ org }));
@@ -278,26 +292,26 @@ export function OrgSettings({ org }: { org: string }) {
   };
   const update = useMutation(
     trpc.integrations.githubUpdateOrgSettings.mutationOptions({
-      onSuccess: done('Organisation settings saved'),
-      onError: githubErrorToast('Could not save organisation settings'),
+      onSuccess: done(t('repository.orgsPage.settingsSaved')),
+      onError: githubErrorToast(t('repository.orgsPage.settingsSaveFailed')),
     }),
   );
   const setActions = useMutation(
     trpc.integrations.githubSetOrgActionsPermissions.mutationOptions({
-      onSuccess: done('Actions permissions saved'),
-      onError: githubErrorToast('Could not save Actions permissions'),
+      onSuccess: done(t('repository.orgsPage.actionsPermSaved')),
+      onError: githubErrorToast(t('repository.orgsPage.actionsPermFailed')),
     }),
   );
   const setAllowed = useMutation(
     trpc.integrations.githubSetOrgAllowedActions.mutationOptions({
-      onSuccess: done('Allowed actions saved'),
-      onError: githubErrorToast('Could not save allowed actions'),
+      onSuccess: done(t('repository.orgsPage.allowedSaved')),
+      onError: githubErrorToast(t('repository.orgsPage.allowedFailed')),
     }),
   );
   const setWorkflow = useMutation(
     trpc.integrations.githubSetOrgWorkflowPermissions.mutationOptions({
-      onSuccess: done('Workflow permissions saved'),
-      onError: githubErrorToast('Could not save workflow permissions'),
+      onSuccess: done(t('repository.orgsPage.workflowSaved')),
+      onError: githubErrorToast(t('repository.orgsPage.workflowFailed')),
     }),
   );
 
@@ -305,7 +319,7 @@ export function OrgSettings({ org }: { org: string }) {
   if (settings.isError)
     return (
       <PanelError
-        title="Could not load organisation settings"
+        title={t('repository.orgsPage.settingsLoadFailed')}
         error={settings.error}
         onRetry={() => void settings.refetch()}
       />
@@ -316,22 +330,35 @@ export function OrgSettings({ org }: { org: string }) {
   return (
     <div className="grid gap-3 p-1">
       <p className="flex flex-wrap items-center gap-2 text-xs text-muted-foreground">
-        {data.viewerRole ? <Badge variant="outline">your role: {data.viewerRole}</Badge> : null}
-        {data.profile.plan ? <Badge variant="outline">plan: {data.profile.plan}</Badge> : null}
-        {data.profile.twoFactorRequired !== null ? (
+        {data.viewerRole ? (
           <Badge variant="outline">
-            2FA {data.profile.twoFactorRequired ? 'required' : 'not required'}
+            {t('repository.orgsPage.yourRole', { role: data.viewerRole })}
           </Badge>
         ) : null}
-        {!isOwner ? <span>Owner-only sections show what your role can see.</span> : null}
+        {data.profile.plan ? (
+          <Badge variant="outline">
+            {t('repository.orgsPage.planBadge', { plan: data.profile.plan })}
+          </Badge>
+        ) : null}
+        {data.profile.twoFactorRequired !== null ? (
+          <Badge variant="outline">
+            {data.profile.twoFactorRequired
+              ? t('repository.orgsPage.twoFactorRequired')
+              : t('repository.orgsPage.twoFactorNotRequired')}
+          </Badge>
+        ) : null}
+        {!isOwner ? <span>{t('repository.orgsPage.ownerOnlyNote')}</span> : null}
       </p>
 
-      <SettingsSection title="Profile" description="Shown on the organisation page.">
-        {PROFILE_FIELDS.map(([key, label]) => (
+      <SettingsSection
+        title={t('repository.orgsPage.profileTitle')}
+        description={t('repository.orgsPage.profileDesc')}
+      >
+        {PROFILE_FIELDS.map(([key, labelKey]) => (
           <div key={key} className="grid gap-1 text-xs text-muted-foreground">
-            {label}
+            {t(`repository.orgsPage.${labelKey}`)}
             <Input
-              aria-label={label}
+              aria-label={t(`repository.orgsPage.${labelKey}`)}
               value={profile?.[key] ?? ''}
               disabled={!isOwner}
               onChange={(event) =>
@@ -349,28 +376,35 @@ export function OrgSettings({ org }: { org: string }) {
           disabled={!isOwner || !profile || update.isPending}
           onClick={() => profile && update.mutate({ org, profile })}
         >
-          Save profile
+          {t('repository.orgsPage.saveProfile')}
         </Button>
       </SettingsSection>
 
       <SettingsSection
-        title="Member privileges"
-        description="What members may do across the organisation. Changes apply immediately."
+        title={t('repository.orgsPage.privilegesTitle')}
+        description={t('repository.orgsPage.privilegesDesc')}
       >
         {ORG_PRIVILEGE_FIELDS.map((field) => {
           const value = data.privileges[field.key];
+          const privKey = field.key.replace(/_([a-z])/g, (_, c: string) => c.toUpperCase());
+          const privLabel = t(
+            `repository.orgsPage.priv${privKey[0].toUpperCase() + privKey.slice(1)}Label`,
+          );
+          const privDesc = t(
+            `repository.orgsPage.priv${privKey[0].toUpperCase() + privKey.slice(1)}Desc`,
+          );
           if (value === undefined)
             return (
               <p key={field.key} className="text-xs text-muted-foreground">
-                {field.label}: not visible to your role
+                {t('repository.orgsPage.notVisibleToRole', { label: privLabel })}
               </p>
             );
           if (field.kind === 'boolean')
             return (
               <ToggleRow
                 key={field.key}
-                label={field.label}
-                description={field.description}
+                label={privLabel}
+                description={privDesc}
                 checked={value === true}
                 disabled={!isOwner || update.isPending}
                 onChange={(checked) => update.mutate({ org, privileges: { [field.key]: checked } })}
@@ -380,11 +414,11 @@ export function OrgSettings({ org }: { org: string }) {
           return (
             <div key={field.key} className="flex items-center justify-between gap-3">
               <div className="min-w-0">
-                <p className="text-sm">{field.label}</p>
-                <p className="text-xs text-muted-foreground">{field.description}</p>
+                <p className="text-sm">{privLabel}</p>
+                <p className="text-xs text-muted-foreground">{privDesc}</p>
               </div>
               <select
-                aria-label={field.label}
+                aria-label={privLabel}
                 className={selectClassName}
                 value={String(value)}
                 disabled={!isOwner || update.isPending}
@@ -394,7 +428,9 @@ export function OrgSettings({ org }: { org: string }) {
               >
                 {options.map((option) => (
                   <option key={option} value={option}>
-                    {option}
+                    {t(
+                      `repository.orgsPage.${field.kind === 'permission' ? 'base' : 'creation'}${option[0].toUpperCase() + option.slice(1)}`,
+                    )}
                   </option>
                 ))}
               </select>
@@ -404,15 +440,15 @@ export function OrgSettings({ org }: { org: string }) {
       </SettingsSection>
 
       <SettingsSection
-        title="Actions"
-        description="Which repositories may run Actions, which actions they may use, and workflow token defaults."
+        title={t('repository.orgsPage.actionsTitle')}
+        description={t('repository.orgsPage.actionsDesc')}
       >
         {data.actions ? (
           <>
             <div className="flex flex-wrap items-center gap-2 text-sm">
-              <span className="min-w-0 flex-1">Actions enabled for</span>
+              <span className="min-w-0 flex-1">{t('repository.orgsPage.actionsEnabledFor')}</span>
               <select
-                aria-label="Actions enabled repositories"
+                aria-label={t('repository.orgsPage.actionsEnabledAria')}
                 className={selectClassName}
                 value={data.actions.enabledRepositories}
                 disabled={!isOwner || setActions.isPending}
@@ -425,12 +461,12 @@ export function OrgSettings({ org }: { org: string }) {
                   })
                 }
               >
-                <option value="all">all repositories</option>
-                <option value="selected">selected repositories</option>
-                <option value="none">no repositories</option>
+                <option value="all">{t('repository.orgsPage.enabledAll')}</option>
+                <option value="selected">{t('repository.orgsPage.enabledSelected')}</option>
+                <option value="none">{t('repository.orgsPage.enabledNone')}</option>
               </select>
               <select
-                aria-label="Allowed actions"
+                aria-label={t('repository.orgsPage.allowedAria')}
                 className={selectClassName}
                 value={data.actions.allowedActions ?? 'all'}
                 disabled={!isOwner || setActions.isPending}
@@ -443,14 +479,14 @@ export function OrgSettings({ org }: { org: string }) {
                   })
                 }
               >
-                <option value="all">all actions</option>
-                <option value="local_only">local actions only</option>
-                <option value="selected">selected actions</option>
+                <option value="all">{t('repository.orgsPage.allowedAll')}</option>
+                <option value="local_only">{t('repository.orgsPage.allowedLocal')}</option>
+                <option value="selected">{t('repository.orgsPage.allowedSelected')}</option>
               </select>
             </div>
             <ToggleRow
-              label="Require SHA pinning"
-              description="Actions must be pinned to a full-length commit SHA."
+              label={t('repository.orgsPage.shaPinning')}
+              description={t('repository.orgsPage.shaPinningDesc')}
               checked={data.actions.shaPinningRequired}
               disabled={!isOwner || setActions.isPending}
               onChange={(checked) =>
@@ -465,13 +501,13 @@ export function OrgSettings({ org }: { org: string }) {
           </>
         ) : (
           <p className="text-xs text-muted-foreground">
-            Actions permissions are not visible to your role.
+            {t('repository.orgsPage.actionsNotVisible')}
           </p>
         )}
         {data.allowedActions ? (
           <>
             <ToggleRow
-              label="Allow GitHub-owned actions"
+              label={t('repository.orgsPage.allowGithubOwned')}
               checked={data.allowedActions.githubOwnedAllowed}
               disabled={!isOwner || setAllowed.isPending}
               onChange={(checked) =>
@@ -484,7 +520,7 @@ export function OrgSettings({ org }: { org: string }) {
               }
             />
             <ToggleRow
-              label="Allow verified-creator actions"
+              label={t('repository.orgsPage.allowVerified')}
               checked={data.allowedActions.verifiedAllowed}
               disabled={!isOwner || setAllowed.isPending}
               onChange={(checked) =>
@@ -497,9 +533,9 @@ export function OrgSettings({ org }: { org: string }) {
               }
             />
             <div className="grid gap-1 text-xs text-muted-foreground">
-              Allowed action patterns (one per line, for example actions/*)
+              {t('repository.orgsPage.patternsLabel')}
               <Textarea
-                aria-label="Allowed action patterns"
+                aria-label={t('repository.orgsPage.patternsAria')}
                 value={patterns ?? ''}
                 disabled={!isOwner}
                 onChange={(event) => setPatterns(event.target.value)}
@@ -521,16 +557,16 @@ export function OrgSettings({ org }: { org: string }) {
                 })
               }
             >
-              Save allowed patterns
+              {t('repository.orgsPage.savePatterns')}
             </Button>
           </>
         ) : null}
         {data.workflowPermissions ? (
           <>
             <div className="flex items-center justify-between gap-3 text-sm">
-              <span>Default workflow token permissions</span>
+              <span>{t('repository.orgsPage.workflowToken')}</span>
               <select
-                aria-label="Default workflow permissions"
+                aria-label={t('repository.orgsPage.workflowAria')}
                 className={selectClassName}
                 value={data.workflowPermissions.defaultWorkflowPermissions}
                 disabled={!isOwner || setWorkflow.isPending}
@@ -543,12 +579,12 @@ export function OrgSettings({ org }: { org: string }) {
                   })
                 }
               >
-                <option value="read">read</option>
-                <option value="write">write</option>
+                <option value="read">{t('repository.orgsPage.tokenRead')}</option>
+                <option value="write">{t('repository.orgsPage.tokenWrite')}</option>
               </select>
             </div>
             <ToggleRow
-              label="Workflows can approve pull requests"
+              label={t('repository.orgsPage.workflowsApprove')}
               checked={data.workflowPermissions.canApprovePullRequestReviews}
               disabled={!isOwner || setWorkflow.isPending}
               onChange={(checked) =>
@@ -568,32 +604,44 @@ export function OrgSettings({ org }: { org: string }) {
       <OrgAuditLog org={org} />
 
       <SettingsSection
-        title="SAML single sign-on"
-        description="State only: GitHub exposes no SAML write API for user tokens, so configuration stays in organisation settings on GitHub."
+        title={t('repository.orgsPage.samlTitle')}
+        description={t('repository.orgsPage.samlDesc')}
       >
         {data.saml ? (
           <>
             <p className="flex items-center gap-2 text-sm">
               <Badge variant={data.saml.configured ? 'default' : 'outline'}>
-                {data.saml.configured ? 'configured' : 'not configured'}
+                {data.saml.configured
+                  ? t('repository.orgsPage.samlConfigured')
+                  : t('repository.orgsPage.samlNotConfigured')}
               </Badge>
-              {data.saml.summary}
+              {data.saml.configured
+                ? t('repository.orgsPage.samlSummaryConfigured', {
+                    count: data.saml.externalIdentities,
+                  })
+                : t('repository.orgsPage.samlSummaryNot')}
             </p>
             {data.saml.configured ? (
               <dl className="grid gap-1 text-xs text-muted-foreground">
-                <span>SSO URL: {data.saml.ssoUrl}</span>
-                {data.saml.issuer ? <span>Issuer: {data.saml.issuer}</span> : null}
-                {data.saml.digestMethod ? <span>Digest: {data.saml.digestMethod}</span> : null}
+                <span>{t('repository.orgsPage.samlSsoUrl', { url: data.saml.ssoUrl })}</span>
+                {data.saml.issuer ? (
+                  <span>{t('repository.orgsPage.samlIssuer', { value: data.saml.issuer })}</span>
+                ) : null}
+                {data.saml.digestMethod ? (
+                  <span>
+                    {t('repository.orgsPage.samlDigest', { value: data.saml.digestMethod })}
+                  </span>
+                ) : null}
                 {data.saml.signatureMethod ? (
-                  <span>Signature: {data.saml.signatureMethod}</span>
+                  <span>
+                    {t('repository.orgsPage.samlSignature', { value: data.saml.signatureMethod })}
+                  </span>
                 ) : null}
               </dl>
             ) : null}
           </>
         ) : (
-          <p className="text-xs text-muted-foreground">
-            SAML state is not visible to your role in this organisation.
-          </p>
+          <p className="text-xs text-muted-foreground">{t('repository.orgsPage.samlNotVisible')}</p>
         )}
       </SettingsSection>
     </div>

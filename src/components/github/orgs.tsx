@@ -13,6 +13,7 @@ import {
   Users,
 } from 'lucide-react';
 import { useState } from 'react';
+import { useTranslation } from 'react-i18next';
 import { PanelError } from '@/components/PanelStates';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import { Badge } from '@/components/ui/badge';
@@ -63,6 +64,7 @@ function ConfirmDialog({
   onClose: () => void;
   onConfirm: () => void;
 }) {
+  const { t } = useTranslation();
   return (
     <Dialog open={title !== null} onOpenChange={(open) => !open && onClose()}>
       <DialogContent className="max-w-md">
@@ -72,10 +74,10 @@ function ConfirmDialog({
         <p className="text-sm text-muted-foreground">{description}</p>
         <DialogFooter>
           <Button variant="outline" onClick={onClose}>
-            Cancel
+            {t('repository.cancel')}
           </Button>
           <Button variant="destructive" disabled={pending} onClick={onConfirm}>
-            {pending ? 'Working…' : confirmLabel}
+            {pending ? t('repository.orgsPage.working') : confirmLabel}
           </Button>
         </DialogFooter>
       </DialogContent>
@@ -84,24 +86,25 @@ function ConfirmDialog({
 }
 
 export function OrgList({ navigate }: { navigate: (route: GitHubRoute) => void }) {
+  const { t } = useTranslation();
   const trpc = useTRPC();
   const orgs = useQuery(trpc.integrations.githubOrgs.queryOptions());
   return (
     <div className="flex min-h-0 min-w-0 flex-1 flex-col">
-      <h2 className="px-3 pt-3 text-base font-semibold">Organizations</h2>
+      <h2 className="px-3 pt-3 text-base font-semibold">{t('repository.orgsPage.title')}</h2>
       <ScrollArea className="min-h-0 min-w-0 flex-1">
         <div className="grid gap-0.5 p-2">
           {orgs.isPending ? (
             <Skeleton className="h-24 w-full" />
           ) : orgs.isError ? (
             <PanelError
-              title="Could not load organizations"
+              title={t('repository.orgsPage.loadFailed')}
               error={orgs.error}
               onRetry={() => void orgs.refetch()}
             />
           ) : orgs.data.items.length === 0 ? (
             <p className="px-2 py-2 text-sm text-muted-foreground">
-              You do not belong to any GitHub organizations.
+              {t('repository.orgsPage.none')}
             </p>
           ) : (
             orgs.data.items.map((org) => (
@@ -156,6 +159,7 @@ function TeamDialog({
   teams: TeamSummary[];
   onClose: () => void;
 }) {
+  const { t } = useTranslation();
   const trpc = useTRPC();
   const invalidate = useInvalidateGitHub();
   const [name, setName] = useState(team?.name ?? '');
@@ -171,14 +175,14 @@ function TeamDialog({
   };
   const create = useMutation(
     trpc.integrations.githubCreateTeam.mutationOptions({
-      onSuccess: done('Team created'),
-      onError: githubErrorToast('Could not create team'),
+      onSuccess: done(t('repository.orgsPage.teamCreated')),
+      onError: githubErrorToast(t('repository.orgsPage.teamCreateFailed')),
     }),
   );
   const update = useMutation(
     trpc.integrations.githubUpdateTeam.mutationOptions({
-      onSuccess: done('Team updated'),
-      onError: githubErrorToast('Could not update team'),
+      onSuccess: done(t('repository.orgsPage.teamUpdated')),
+      onError: githubErrorToast(t('repository.orgsPage.teamUpdateFailed')),
     }),
   );
   const pending = create.isPending || update.isPending;
@@ -186,45 +190,49 @@ function TeamDialog({
     <Dialog open onOpenChange={(open) => !open && onClose()}>
       <DialogContent className="max-w-md">
         <DialogHeader>
-          <DialogTitle>{team ? `Edit team ${team.name}` : 'New team'}</DialogTitle>
+          <DialogTitle>
+            {team
+              ? t('repository.orgsPage.editTeam', { name: team.name })
+              : t('repository.orgsPage.newTeam')}
+          </DialogTitle>
         </DialogHeader>
         <div className="grid gap-2">
           <Input
             value={name}
             onChange={(event) => setName(event.target.value)}
-            placeholder="Team name"
-            aria-label="Team name"
+            placeholder={t('repository.orgsPage.teamName')}
+            aria-label={t('repository.orgsPage.teamName')}
           />
           <Textarea
             value={description}
             onChange={(event) => setDescription(event.target.value)}
-            placeholder="Description (optional)"
-            aria-label="Team description"
+            placeholder={t('repository.orgsPage.descriptionOptional')}
+            aria-label={t('repository.orgsPage.teamDescription')}
             rows={3}
           />
           <span className="flex flex-wrap items-center gap-2 text-xs">
             <label className="flex items-center gap-1.5 text-muted-foreground">
-              Privacy
+              {t('repository.orgsPage.privacy')}
               <select
-                aria-label="Team privacy"
+                aria-label={t('repository.orgsPage.teamPrivacy')}
                 className={selectClassName}
                 value={privacy}
                 onChange={(event) => setPrivacy(event.target.value as TeamPrivacy)}
               >
-                <option value="closed">Closed (visible to org)</option>
-                <option value="secret">Secret (members only)</option>
+                <option value="closed">{t('repository.orgsPage.privacyClosed')}</option>
+                <option value="secret">{t('repository.orgsPage.privacySecret')}</option>
               </select>
             </label>
             {!team && teams.length ? (
               <label className="flex items-center gap-1.5 text-muted-foreground">
-                Parent
+                {t('repository.orgsPage.parent')}
                 <select
-                  aria-label="Parent team"
+                  aria-label={t('repository.orgsPage.parentTeam')}
                   className={selectClassName}
                   value={parentTeamId}
                   onChange={(event) => setParentTeamId(event.target.value)}
                 >
-                  <option value="">None</option>
+                  <option value="">{t('repository.orgsPage.parentNone')}</option>
                   {teams.map((parent) => (
                     <option key={parent.id} value={parent.id}>
                       {parent.name}
@@ -237,7 +245,7 @@ function TeamDialog({
         </div>
         <DialogFooter>
           <Button variant="outline" onClick={onClose}>
-            Cancel
+            {t('repository.cancel')}
           </Button>
           <Button
             disabled={!name.trim() || pending}
@@ -259,7 +267,11 @@ function TeamDialog({
                   })
             }
           >
-            {pending ? 'Saving…' : team ? 'Save team' : 'Create team'}
+            {pending
+              ? t('repository.saving')
+              : team
+                ? t('repository.orgsPage.saveTeam')
+                : t('repository.orgsPage.createTeam')}
           </Button>
         </DialogFooter>
       </DialogContent>
@@ -280,6 +292,7 @@ function permissionLabel(permissions: unknown): string {
 }
 
 function TeamPanel({ org, team }: { org: string; team: TeamSummary }) {
+  const { t } = useTranslation();
   const trpc = useTRPC();
   const invalidate = useInvalidateGitHub();
   const [newMember, setNewMember] = useState('');
@@ -300,30 +313,30 @@ function TeamPanel({ org, team }: { org: string; team: TeamSummary }) {
     trpc.integrations.githubAddTeamMember.mutationOptions({
       onSuccess: () => {
         setNewMember('');
-        done('Team member added')();
+        done(t('repository.orgsPage.memberAdded'))();
       },
-      onError: githubErrorToast('Could not add team member'),
+      onError: githubErrorToast(t('repository.orgsPage.memberAddFailed')),
     }),
   );
   const removeMember = useMutation(
     trpc.integrations.githubRemoveTeamMember.mutationOptions({
-      onSuccess: done('Team member removed'),
-      onError: githubErrorToast('Could not remove team member'),
+      onSuccess: done(t('repository.orgsPage.memberRemoved')),
+      onError: githubErrorToast(t('repository.orgsPage.memberRemoveFailed')),
     }),
   );
   const setRepo = useMutation(
     trpc.integrations.githubSetTeamRepo.mutationOptions({
       onSuccess: () => {
         setNewRepo('');
-        done('Team repository access updated')();
+        done(t('repository.orgsPage.repoAccessUpdated'))();
       },
-      onError: githubErrorToast('Could not update repository access'),
+      onError: githubErrorToast(t('repository.orgsPage.repoAccessFailed')),
     }),
   );
   const removeRepo = useMutation(
     trpc.integrations.githubRemoveTeamRepo.mutationOptions({
-      onSuccess: done('Repository removed from team'),
-      onError: githubErrorToast('Could not remove repository'),
+      onSuccess: done(t('repository.orgsPage.repoRemovedFromTeam')),
+      onError: githubErrorToast(t('repository.orgsPage.repoRemoveFailed')),
     }),
   );
   const newRepoParts = splitRepo(newRepo.trim());
@@ -331,19 +344,24 @@ function TeamPanel({ org, team }: { org: string; team: TeamSummary }) {
   return (
     <div className="ml-6 grid gap-3 border-l border-border py-2 pl-3">
       <div className="grid gap-1">
-        <h4 className="text-xs font-medium text-muted-foreground">Members</h4>
+        <h4 className="text-xs font-medium text-muted-foreground">
+          {t('repository.orgsPage.members')}
+        </h4>
         {members.isPending ? (
           <Skeleton className="h-10 w-full" />
         ) : members.isError ? (
-          <PanelError title="Could not load team members" error={members.error} />
+          <PanelError
+            title={t('repository.orgsPage.teamMembersLoadFailed')}
+            error={members.error}
+          />
         ) : members.data.items.length === 0 ? (
-          <p className="text-xs text-muted-foreground">No members yet.</p>
+          <p className="text-xs text-muted-foreground">{t('repository.orgsPage.noMembersYet')}</p>
         ) : (
           members.data.items.map((member) => (
             <span key={member.login} className="flex min-w-0 items-center gap-2 text-sm">
               <UserChip user={member} />
               <select
-                aria-label={`Role of ${member.login}`}
+                aria-label={t('repository.orgsPage.roleOf', { login: member.login })}
                 className={cn(selectClassName, 'ml-auto')}
                 value={member.role === 'maintainer' || member.role === 'member' ? member.role : ''}
                 disabled={addMember.isPending}
@@ -357,10 +375,10 @@ function TeamPanel({ org, team }: { org: string; team: TeamSummary }) {
                 }
               >
                 <option value="" disabled>
-                  set role…
+                  {t('repository.orgsPage.setRole')}
                 </option>
-                <option value="member">member</option>
-                <option value="maintainer">maintainer</option>
+                <option value="member">{t('repository.orgsPage.roleMember')}</option>
+                <option value="maintainer">{t('repository.orgsPage.roleMaintainer')}</option>
               </select>
               <Button
                 size="sm"
@@ -371,7 +389,7 @@ function TeamPanel({ org, team }: { org: string; team: TeamSummary }) {
                   removeMember.mutate({ org, teamSlug: team.slug, username: member.login })
                 }
               >
-                Remove
+                {t('repository.orgsPage.remove')}
               </Button>
             </span>
           ))
@@ -380,18 +398,18 @@ function TeamPanel({ org, team }: { org: string; team: TeamSummary }) {
           <Input
             value={newMember}
             onChange={(event) => setNewMember(event.target.value)}
-            placeholder="Username"
-            aria-label="Username to add"
+            placeholder={t('repository.orgsPage.username')}
+            aria-label={t('repository.orgsPage.usernameToAdd')}
             className="h-7 w-40 text-xs"
           />
           <select
-            aria-label="New member role"
+            aria-label={t('repository.orgsPage.newMemberRole')}
             className={selectClassName}
             value={newMemberRole}
             onChange={(event) => setNewMemberRole(event.target.value as typeof newMemberRole)}
           >
-            <option value="member">member</option>
-            <option value="maintainer">maintainer</option>
+            <option value="member">{t('repository.orgsPage.roleMember')}</option>
+            <option value="maintainer">{t('repository.orgsPage.roleMaintainer')}</option>
           </select>
           <Button
             size="sm"
@@ -407,19 +425,21 @@ function TeamPanel({ org, team }: { org: string; team: TeamSummary }) {
               })
             }
           >
-            <Plus className="size-3.5" /> Add member
+            <Plus className="size-3.5" /> {t('repository.orgsPage.addMember')}
           </Button>
         </span>
       </div>
 
       <div className="grid gap-1">
-        <h4 className="text-xs font-medium text-muted-foreground">Repositories</h4>
+        <h4 className="text-xs font-medium text-muted-foreground">
+          {t('repository.orgsPage.repositories')}
+        </h4>
         {repos.isPending ? (
           <Skeleton className="h-10 w-full" />
         ) : repos.isError ? (
-          <PanelError title="Could not load team repositories" error={repos.error} />
+          <PanelError title={t('repository.orgsPage.teamReposLoadFailed')} error={repos.error} />
         ) : repos.data.items.length === 0 ? (
-          <p className="text-xs text-muted-foreground">No repositories assigned to this team.</p>
+          <p className="text-xs text-muted-foreground">{t('repository.orgsPage.noTeamRepos')}</p>
         ) : (
           repos.data.items.map((repo) => {
             const parts = splitRepo(repo.fullName);
@@ -428,11 +448,11 @@ function TeamPanel({ org, team }: { org: string; team: TeamSummary }) {
                 <span className="min-w-0 truncate font-medium">{repo.fullName}</span>
                 {repo.private ? (
                   <Badge variant="outline">
-                    <Lock className="size-3" /> private
+                    <Lock className="size-3" /> {t('repository.orgsPage.privateBadge')}
                   </Badge>
                 ) : null}
                 <select
-                  aria-label={`Permission for ${repo.fullName}`}
+                  aria-label={t('repository.orgsPage.permissionFor', { name: repo.fullName })}
                   className={cn(selectClassName, 'ml-auto')}
                   value={permissionLabel(repo.permissions)}
                   disabled={setRepo.isPending}
@@ -448,7 +468,9 @@ function TeamPanel({ org, team }: { org: string; team: TeamSummary }) {
                 >
                   {REPO_PERMISSIONS.map((permission) => (
                     <option key={permission} value={permission}>
-                      {permission}
+                      {t(
+                        `repository.orgsPage.perm${permission[0].toUpperCase() + permission.slice(1)}`,
+                      )}
                     </option>
                   ))}
                 </select>
@@ -466,7 +488,7 @@ function TeamPanel({ org, team }: { org: string; team: TeamSummary }) {
                     })
                   }
                 >
-                  Remove
+                  {t('repository.orgsPage.remove')}
                 </Button>
               </span>
             );
@@ -477,18 +499,18 @@ function TeamPanel({ org, team }: { org: string; team: TeamSummary }) {
             value={newRepo}
             onChange={(event) => setNewRepo(event.target.value)}
             placeholder="owner/repository"
-            aria-label="Repository to add"
+            aria-label={t('repository.orgsPage.repoToAdd')}
             className="h-7 w-52 text-xs"
           />
           <select
-            aria-label="New repository permission"
+            aria-label={t('repository.orgsPage.newRepoPermission')}
             className={selectClassName}
             value={newRepoPermission}
             onChange={(event) => setNewRepoPermission(event.target.value as RepoPermission)}
           >
             {REPO_PERMISSIONS.map((permission) => (
               <option key={permission} value={permission}>
-                {permission}
+                {t(`repository.orgsPage.perm${permission[0].toUpperCase() + permission.slice(1)}`)}
               </option>
             ))}
           </select>
@@ -507,7 +529,7 @@ function TeamPanel({ org, team }: { org: string; team: TeamSummary }) {
               })
             }
           >
-            <Plus className="size-3.5" /> Add repository
+            <Plus className="size-3.5" /> {t('repository.orgsPage.addRepository')}
           </Button>
         </span>
       </div>
@@ -522,6 +544,7 @@ export function OrgDetail({
   org: string;
   navigate: (route: GitHubRoute) => void;
 }) {
+  const { t } = useTranslation();
   const trpc = useTRPC();
   const invalidate = useInvalidateGitHub();
   const [tab, setTab] = useState<OrgTab>('repos');
@@ -542,20 +565,20 @@ export function OrgDetail({
   };
   const memberRole = useMutation(
     trpc.integrations.githubOrgMemberRole.mutationOptions({
-      onSuccess: done('Member role updated'),
-      onError: githubErrorToast('Could not change member role'),
+      onSuccess: done(t('repository.orgsPage.memberRoleUpdated')),
+      onError: githubErrorToast(t('repository.orgsPage.memberRoleFailed')),
     }),
   );
   const removeMember = useMutation(
     trpc.integrations.githubRemoveOrgMember.mutationOptions({
-      onSuccess: done('Member removed'),
-      onError: githubErrorToast('Could not remove member'),
+      onSuccess: done(t('repository.orgsPage.orgMemberRemoved')),
+      onError: githubErrorToast(t('repository.orgsPage.orgMemberRemoveFailed')),
     }),
   );
   const deleteTeam = useMutation(
     trpc.integrations.githubDeleteTeam.mutationOptions({
-      onSuccess: done('Team deleted'),
-      onError: githubErrorToast('Could not delete team'),
+      onSuccess: done(t('repository.orgsPage.teamDeleted')),
+      onError: githubErrorToast(t('repository.orgsPage.teamDeleteFailed')),
     }),
   );
 
@@ -563,7 +586,7 @@ export function OrgDetail({
   if (detail.isError)
     return (
       <PanelError
-        title="Could not load organization"
+        title={t('repository.orgsPage.orgLoadFailed')}
         error={detail.error}
         onRetry={() => void detail.refetch()}
       />
@@ -572,9 +595,9 @@ export function OrgDetail({
 
   const confirmRemoveMember = (username: string) =>
     setConfirm({
-      title: `Remove ${username}?`,
-      description: `${username} loses access to ${org} repositories and teams. Their forks and contributions stay.`,
-      confirmLabel: 'Remove member',
+      title: t('repository.orgsPage.removeMemberTitle', { username }),
+      description: t('repository.orgsPage.removeMemberDesc', { username, org }),
+      confirmLabel: t('repository.orgsPage.removeMember'),
       run: () => removeMember.mutate({ org, username }),
     });
 
@@ -587,7 +610,7 @@ export function OrgDetail({
           className="h-7 px-1.5"
           onClick={() => navigate({ kind: 'orgs' })}
         >
-          <ArrowLeft className="size-3.5" /> Organizations
+          <ArrowLeft className="size-3.5" /> {t('repository.orgsPage.title')}
         </Button>
       </div>
       <div className="grid gap-1 px-3 pt-1">
@@ -613,21 +636,28 @@ export function OrgDetail({
             </span>
           ) : null}
           {data.blog ? <span className="truncate">{data.blog}</span> : null}
-          <span>{data.publicRepos} public repositories</span>
+          <span>{t('repository.orgsPage.publicRepos', { count: data.publicRepos })}</span>
           <span className="inline-flex items-center gap-1">
-            <Users className="size-3.5" /> {data.followers} followers
+            <Users className="size-3.5" />{' '}
+            {t('repository.orgsPage.followers', { count: data.followers })}
           </span>
-          <span>since {relativeTime(data.createdAt)}</span>
+          <span>{t('repository.orgsPage.since', { time: relativeTime(data.createdAt) })}</span>
         </span>
         <ToggleChips
-          ariaLabel="Organization sections"
+          ariaLabel={t('repository.orgsPage.sectionsAria')}
           options={[
-            ['repos', `Repositories (${data.repos.length})`],
-            ['people', `People (${data.members.length})`],
-            ['teams', `Teams (${data.teams.length})`],
-            ['outside', `Outside (${data.outsideCollaborators.length})`],
-            ['invitations', `Invitations (${data.invitations.length})`],
-            ['settings', 'Settings'],
+            ['repos', t('repository.orgsPage.tabRepos', { count: data.repos.length })],
+            ['people', t('repository.orgsPage.tabPeople', { count: data.members.length })],
+            ['teams', t('repository.orgsPage.tabTeams', { count: data.teams.length })],
+            [
+              'outside',
+              t('repository.orgsPage.tabOutside', { count: data.outsideCollaborators.length }),
+            ],
+            [
+              'invitations',
+              t('repository.orgsPage.tabInvitations', { count: data.invitations.length }),
+            ],
+            ['settings', t('repository.orgsPage.tabSettings')],
           ]}
           value={tab}
           onChange={setTab}
@@ -638,7 +668,9 @@ export function OrgDetail({
         <div className="grid gap-0.5 p-2">
           {tab === 'repos' ? (
             data.repos.length === 0 ? (
-              <p className="px-2 py-2 text-sm text-muted-foreground">No repositories.</p>
+              <p className="px-2 py-2 text-sm text-muted-foreground">
+                {t('repository.orgsPage.noRepositories')}
+              </p>
             ) : (
               data.repos.map((repo) => (
                 <button
@@ -652,7 +684,7 @@ export function OrgDetail({
                       <span className="min-w-0 truncate text-sm font-medium">{repo.name}</span>
                       {repo.private ? (
                         <Badge variant="outline">
-                          <Lock className="size-3" /> private
+                          <Lock className="size-3" /> {t('repository.orgsPage.privateBadge')}
                         </Badge>
                       ) : null}
                     </span>
@@ -666,7 +698,11 @@ export function OrgDetail({
                       <span className="inline-flex items-center gap-0.5">
                         <Star className="size-3" /> {repo.stars}
                       </span>
-                      <span>updated {relativeTime(repo.updatedAt)}</span>
+                      <span>
+                        {t('repository.orgsPage.updatedAgo', {
+                          time: relativeTime(repo.updatedAt),
+                        })}
+                      </span>
                     </span>
                   </span>
                 </button>
@@ -674,7 +710,9 @@ export function OrgDetail({
             )
           ) : tab === 'people' ? (
             data.members.length === 0 ? (
-              <p className="px-2 py-2 text-sm text-muted-foreground">No members.</p>
+              <p className="px-2 py-2 text-sm text-muted-foreground">
+                {t('repository.orgsPage.noMembers')}
+              </p>
             ) : (
               data.members.map((member) => (
                 <span
@@ -683,7 +721,7 @@ export function OrgDetail({
                 >
                   <UserChip user={member} />
                   <select
-                    aria-label={`Role of ${member.login}`}
+                    aria-label={t('repository.orgsPage.roleOf', { login: member.login })}
                     className={cn(selectClassName, 'ml-auto')}
                     value={member.role === 'admin' || member.role === 'member' ? member.role : ''}
                     disabled={memberRole.isPending}
@@ -696,10 +734,10 @@ export function OrgDetail({
                     }
                   >
                     <option value="" disabled>
-                      set role…
+                      {t('repository.orgsPage.setRole')}
                     </option>
-                    <option value="member">member</option>
-                    <option value="admin">admin</option>
+                    <option value="member">{t('repository.orgsPage.roleMember')}</option>
+                    <option value="admin">{t('repository.orgsPage.roleAdmin')}</option>
                   </select>
                   <Button
                     size="sm"
@@ -707,7 +745,7 @@ export function OrgDetail({
                     className="h-7 px-1.5 text-destructive"
                     onClick={() => confirmRemoveMember(member.login)}
                   >
-                    Remove
+                    {t('repository.orgsPage.remove')}
                   </Button>
                 </span>
               ))
@@ -720,12 +758,12 @@ export function OrgDetail({
                   className="ml-auto h-7"
                   onClick={() => setTeamDialog({ team: null })}
                 >
-                  <Plus className="size-3.5" /> New team
+                  <Plus className="size-3.5" /> {t('repository.orgsPage.newTeam')}
                 </Button>
               </span>
               {data.teams.length === 0 ? (
                 <p className="px-2 py-2 text-sm text-muted-foreground">
-                  No teams yet. Create one to group people and repository access.
+                  {t('repository.orgsPage.noTeams')}
                 </p>
               ) : (
                 data.teams.map((team) => (
@@ -750,7 +788,7 @@ export function OrgDetail({
                             {team.privacy ? <Badge variant="outline">{team.privacy}</Badge> : null}
                             {team.parentSlug ? (
                               <span className="text-xs text-muted-foreground">
-                                under {team.parentSlug}
+                                {t('repository.orgsPage.underParent', { parent: team.parentSlug })}
                               </span>
                             ) : null}
                           </span>
@@ -767,19 +805,18 @@ export function OrgDetail({
                         className="h-7 shrink-0 px-1.5"
                         onClick={() => setTeamDialog({ team })}
                       >
-                        Edit
+                        {t('repository.orgsPage.edit')}
                       </Button>
                       <Button
                         size="sm"
                         variant="ghost"
                         className="h-7 shrink-0 px-1.5 text-destructive"
-                        aria-label={`Delete team ${team.name}`}
+                        aria-label={t('repository.orgsPage.deleteTeamAria', { name: team.name })}
                         onClick={() =>
                           setConfirm({
-                            title: `Delete team ${team.name}?`,
-                            description:
-                              'Members lose the repository access this team granted. Child teams are kept and detached.',
-                            confirmLabel: 'Delete team',
+                            title: t('repository.orgsPage.deleteTeamTitle', { name: team.name }),
+                            description: t('repository.orgsPage.deleteTeamDesc'),
+                            confirmLabel: t('repository.orgsPage.deleteTeam'),
                             run: () => deleteTeam.mutate({ org, teamSlug: team.slug }),
                           })
                         }
@@ -794,7 +831,9 @@ export function OrgDetail({
             </>
           ) : tab === 'outside' ? (
             data.outsideCollaborators.length === 0 ? (
-              <p className="px-2 py-2 text-sm text-muted-foreground">No outside collaborators.</p>
+              <p className="px-2 py-2 text-sm text-muted-foreground">
+                {t('repository.orgsPage.noOutside')}
+              </p>
             ) : (
               data.outsideCollaborators
                 .filter((user) => user !== null)
@@ -810,7 +849,7 @@ export function OrgDetail({
                       className="ml-auto h-7 px-1.5 text-destructive"
                       onClick={() => confirmRemoveMember(user.login)}
                     >
-                      Remove
+                      {t('repository.orgsPage.remove')}
                     </Button>
                   </span>
                 ))
@@ -818,7 +857,9 @@ export function OrgDetail({
           ) : tab === 'settings' ? (
             <OrgSettings org={org} />
           ) : data.invitations.length === 0 ? (
-            <p className="px-2 py-2 text-sm text-muted-foreground">No pending invitations.</p>
+            <p className="px-2 py-2 text-sm text-muted-foreground">
+              {t('repository.orgsPage.noInvitations')}
+            </p>
           ) : (
             data.invitations.map((invitation) => (
               <span
@@ -826,14 +867,16 @@ export function OrgDetail({
                 className="flex min-w-0 flex-wrap items-center gap-2 rounded-md px-2 py-1.5 text-sm"
               >
                 <span className="min-w-0 truncate font-medium">
-                  {invitation.login ?? invitation.email ?? 'Invited user'}
+                  {invitation.login ?? invitation.email ?? t('repository.orgsPage.invitedUser')}
                 </span>
                 {invitation.login && invitation.email ? (
                   <span className="truncate text-xs text-muted-foreground">{invitation.email}</span>
                 ) : null}
                 <Badge variant="outline">{invitation.role}</Badge>
                 <span className="ml-auto text-xs text-muted-foreground">
-                  invited {relativeTime(invitation.createdAt)}
+                  {t('repository.orgsPage.invitedAgo', {
+                    time: relativeTime(invitation.createdAt),
+                  })}
                 </span>
               </span>
             ))
@@ -852,7 +895,7 @@ export function OrgDetail({
       <ConfirmDialog
         title={confirm?.title ?? null}
         description={confirm?.description ?? ''}
-        confirmLabel={confirm?.confirmLabel ?? 'Confirm'}
+        confirmLabel={confirm?.confirmLabel ?? t('repository.orgsPage.confirm')}
         pending={removeMember.isPending || deleteTeam.isPending}
         onClose={() => setConfirm(null)}
         onConfirm={() => confirm?.run()}

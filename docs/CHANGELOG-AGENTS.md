@@ -4560,3 +4560,24 @@ Older entries: `docs/maintenance-log-archive.md`.
   Parity 170 -> 173 checked / 478 open.
 - 2026-12-27: PCB parity slice 31 netlist/board synchronisation (docs/plans/kicad-board-sync.md): pure engine src/lib/kicad/board-sync.ts (plan/apply forward annotation with match-by reference/path, reassign + delete-extra options, locked extras kept, multi-unit dedupe, onBoard/power exclusion, pad-net recompile; back-annotation with collision refusal; cross-probe lookups; text report), footprint symbolPath `(path …)` parse/serialise round-trip, kicad.boardSync.* auto-MCP (374 kicad tools), Board sync sidebar section with live preview + cross-probing both ways, unit tests 8/8, kicad-smoke all ok. 7 parity boxes flipped (361 checked / 170 open).
 - 2026-12-27: PCB parity slice 32 schematic graphics/page setup/plot (docs/plans/kicad-schematic-graphics.md): graphics model (text/text_box/polyline/rectangle/circle/arc/bezier/image/table) + pageSetup/title block in schematic.ts with KiCad node round-trip, engine src/lib/kicad/schematic-graphics.ts (ops, hyperlinks, frame geometry, plot SVG/PDF/DXF/HPGL/PS colour/BW/all-sheets/scale), kicad.schematicGraphics.* auto-MCP (379 kicad tools), Graphics & page setup sidebar section, unit tests 5/5, kicad-smoke all ok. 10 parity boxes flipped (371 checked / 160 open).
+- 2026-12-27: Repository parity slice 39 i18n orgs
+  (`repository.orgsPage.*`, +224 keys EN/CS/SK, 1996 `repository.*`
+  total): org list/detail tabs, people/teams/outside/invitations,
+  team dialog + team members/repositories, org settings (profile,
+  member-privilege catalogue labels/descriptions, Actions
+  permissions/allowed patterns/workflow defaults, org
+  secrets/variables, audit log, SAML state composed client-side),
+  toasts/placeholders/aria/empty states; role/permission/privacy/
+  visibility/base-permission/creation-type labels localised, names
+  and logins untranslated. Smoke slice-21 literals updated to i18n
+  keys. Parity stays 170/176; i18n box stays open for residual
+  repo-detail create-dialog chrome.
+
+- 2026-12-27: Repository parity slice 40 i18n remaining chrome
+  (`repository.homePage/socialPage/detailPage/filterBar.*`, +169
+  keys EN/CS/SK, 2165 `repository.*` total): repo-home, profile/
+  social, repo-detail lists + create dialogs + create-file/upload,
+  thread filter bar, branch-from-issue, editor loading; toasts/
+  placeholders/aria/empty states. Hardcoded-chrome audit leaves only
+  proper nouns, closing the i18n parity box. Parity 171/176 (other
+  5 open boxes have no GitHub API).
