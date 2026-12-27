@@ -5296,3 +5296,9 @@ Older entries: `docs/maintenance-log-archive.md`.
   (`merge-queue`); direct `dev`/`main` commits blocked
   (`worktree-guard`); `main` is release/promotion only via PR
   dev -> main. CI `Verify` not required yet (currently red).
+
+- 2026-12-28: GitHub default branch is `dev` (was main) +
+  delete-branch-on-merge enabled; `scripts/cleanup-branches.ts`
+  (`bun run cleanup:branches`) automates parallel local+remote
+  merged branch/worktree cleanup with ancestry/open-PR/dirty/age
+  guards — run it, don't hand-delete.
