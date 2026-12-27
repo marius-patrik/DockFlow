@@ -262,3 +262,80 @@ describe('character format OpenType', () => {
     expect(merged.language).toBe('en-GB');
   });
 });
+
+describe('character format enclose / phonetic / fit text', () => {
+  test('normalizes, clamps and renders CSS', () => {
+    const format = normalizeCharacterFormat({
+      enclose: 'diamond',
+      encloseStyle: 'enlarge',
+      rubyText: '  かんじ[注] ',
+      rubyAlign: 'distributed',
+      fitTextWidthCm: 999,
+    });
+    expect(format.enclose).toBe('diamond');
+    expect(format.rubyText).toBe('かんじ注');
+    expect(format.fitTextWidthCm).toBe(50);
+    expect(normalizeCharacterFormat({ enclose: 'star' }).enclose).toBeNull();
+    expect(normalizeCharacterFormat({ encloseStyle: 'shrink' }).encloseStyle).toBeNull();
+    expect(normalizeCharacterFormat({ rubyAlign: 'left' }).rubyAlign).toBeNull();
+    expect(normalizeCharacterFormat({ rubyText: '   ' }).rubyText).toBeNull();
+    const style = characterFormatStyle(format);
+    expect(style).toContain('background-image: url("data:image/svg+xml,');
+    expect(style).toContain('position: relative');
+    expect(style).toContain('width: 50cm');
+    expect(style).toContain('text-justify: inter-character');
+    expect(
+      characterFormatStyle(normalizeCharacterFormat({ enclose: 'circle', encloseStyle: 'shrink' })),
+    ).toContain('border-radius: 50%');
+  });
+
+  test('round-trips every shape and ruby alignment through Typst', () => {
+    for (const enclose of ['circle', 'box', 'triangle', 'diamond'] as const) {
+      for (const rubyAlign of ['left', 'center', 'right', 'distributed'] as const) {
+        const doc = {
+          type: 'doc',
+          content: [
+            {
+              type: 'paragraph',
+              content: [
+                {
+                  type: 'text',
+                  text: '漢字 test',
+                  marks: [
+                    {
+                      type: 'characterFormat',
+                      attrs: {
+                        enclose,
+                        encloseStyle: 'enlarge',
+                        rubyText: 'かんじ',
+                        rubyAlign,
+                        fitTextWidthCm: 3.5,
+                      },
+                    },
+                  ],
+                },
+              ],
+            },
+          ],
+        };
+        const { source, unsupported } = tiptapToTypst(doc);
+        expect(unsupported).toEqual([]);
+        expect(source).toContain(`/* enclose: ${enclose} enlarge */`);
+        expect(source).toContain(`/* ruby: ${rubyAlign} `);
+        expect(source).toContain('#box(width: 3.5cm)');
+        const back = typstToTiptap(source).doc;
+        const character = (back.content?.[0].content?.[0].marks ?? []).filter(
+          (mark) => mark.type === 'characterFormat',
+        );
+        expect(character.length).toBe(1);
+        const merged = normalizeCharacterFormat(character[0].attrs);
+        expect(merged.enclose).toBe(enclose);
+        expect(merged.encloseStyle).toBe('enlarge');
+        expect(merged.rubyText).toBe('かんじ');
+        expect(merged.rubyAlign).toBe(rubyAlign);
+        expect(merged.fitTextWidthCm).toBe(3.5);
+        expect(back.content?.[0].content?.[0].text).toBe('漢字 test');
+      }
+    }
+  });
+});

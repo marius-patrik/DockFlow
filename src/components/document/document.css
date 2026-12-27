@@ -171,3 +171,29 @@
   height: 0;
   pointer-events: none;
 }
+/* Phonetic guide (ruby): guide text above the base run. Alignment
+   follows Word's Phonetic Guide dialog; distributed stretches the
+   guide across the base width. */
+.dockflow-doc-editor .tiptap span[data-ruby-text]::before {
+  content: attr(data-ruby-text);
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  font-size: 0.55em;
+  line-height: 1.1;
+  text-align: center;
+  white-space: nowrap;
+  overflow: hidden;
+}
+.dockflow-doc-editor .tiptap span[data-ruby-align="left"]::before {
+  text-align: left;
+}
+.dockflow-doc-editor .tiptap span[data-ruby-align="right"]::before {
+  text-align: right;
+}
+.dockflow-doc-editor .tiptap span[data-ruby-align="distributed"]::before {
+  text-align: justify;
+  text-align-last: justify;
+  text-justify: inter-character;
+}

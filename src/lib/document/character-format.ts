@@ -3,7 +3,8 @@
  * family/size, underline style/colour, advanced scale/spacing/position/
  * kerning, text effects, character shading/border, OpenType features
  * (ligatures, number form/spacing, stylistic sets, contextual
- * alternates) and run language, stored as attrs on the
+ * alternates), run language, enclose characters, phonetic guide
+ * (ruby) and fit-text width, stored as attrs on the
  * `characterFormat` mark. Pure helpers shared by the editor extension
  * and the server Typst serializer/parser.
  */
@@ -87,6 +88,18 @@ export const MAX_SCALE_PERCENT = 600;
 export const MAX_SPACING_PT = 100;
 export const MAX_POSITION_PT = 100;
 
+/** Word Enclose Characters symbols + style (shrink text / enlarge symbol). */
+export type EncloseShape = 'circle' | 'box' | 'triangle' | 'diamond';
+export const ENCLOSE_SHAPES: EncloseShape[] = ['circle', 'box', 'triangle', 'diamond'];
+export type EncloseStyle = 'shrink' | 'enlarge';
+/** Word Phonetic Guide alignment of the ruby text over its base. */
+export type RubyAlign = 'left' | 'center' | 'right' | 'distributed';
+export const RUBY_ALIGNS: RubyAlign[] = ['left', 'center', 'right', 'distributed'];
+/** Word Fit Text width presets (cm); arbitrary widths are accepted too. */
+export const FIT_TEXT_WIDTHS_CM = [1, 1.5, 2, 3, 4, 5, 7.5, 10] as const;
+export const MIN_FIT_TEXT_WIDTH_CM = 0.1;
+export const MAX_FIT_TEXT_WIDTH_CM = 50;
+
 export interface CharacterFormat {
   fontFamily: string | null;
   fontSizePt: number | null;
@@ -115,6 +128,13 @@ export interface CharacterFormat {
   contextualAlternates: boolean | null;
   /** Run proofing language, BCP 47 (e.g. en-GB, sk). */
   language: string | null;
+  enclose: EncloseShape | null;
+  encloseStyle: EncloseStyle | null;
+  /** Phonetic guide (ruby) text rendered above the run. */
+  rubyText: string | null;
+  rubyAlign: RubyAlign | null;
+  /** Fit Text: stretch/compress the run to this width (cm). */
+  fitTextWidthCm: number | null;
 }
 
 export const EMPTY_CHARACTER_FORMAT: CharacterFormat = {
@@ -136,6 +156,11 @@ export const EMPTY_CHARACTER_FORMAT: CharacterFormat = {
   stylisticSet: null,
   contextualAlternates: null,
   language: null,
+  enclose: null,
+  encloseStyle: null,
+  rubyText: null,
+  rubyAlign: null,
+  fitTextWidthCm: null,
 };
 
 function clampedNumber(value: unknown, min: number, max: number): number | null {
@@ -213,6 +238,31 @@ export function normalizeCharacterFormat(
           ? false
           : null,
     language: languageTag(raw.language),
+    enclose: ENCLOSE_SHAPES.includes(raw.enclose as EncloseShape)
+      ? (raw.enclose as EncloseShape)
+      : null,
+    encloseStyle:
+      ENCLOSE_SHAPES.includes(raw.enclose as EncloseShape) &&
+      (raw.encloseStyle === 'shrink' || raw.encloseStyle === 'enlarge')
+        ? raw.encloseStyle
+        : null,
+    rubyText: (() => {
+      if (typeof raw.rubyText !== 'string') return null;
+      // Brackets/backslashes would break the Typst stack the guide
+      // serialises to; phonetic text never needs them.
+      const text = raw.rubyText
+        .replace(/[[\]\\]/g, '')
+        .trim()
+        .slice(0, 100);
+      return text || null;
+    })(),
+    rubyAlign:
+      typeof raw.rubyText === 'string' &&
+      raw.rubyText.trim() &&
+      RUBY_ALIGNS.includes(raw.rubyAlign as RubyAlign)
+        ? (raw.rubyAlign as RubyAlign)
+        : null,
+    fitTextWidthCm: clampedNumber(raw.fitTextWidthCm, MIN_FIT_TEXT_WIDTH_CM, MAX_FIT_TEXT_WIDTH_CM),
   };
 }
 
@@ -329,6 +379,49 @@ export function characterFormatStyle(format: CharacterFormat): string {
     if (format.textEffect === 'reflection') {
       parts.push('-webkit-box-reflect: below 0 linear-gradient(transparent 60%, rgba(0,0,0,0.35))');
     }
+  }
+  if (format.enclose) {
+    const pad = format.encloseStyle === 'enlarge' ? '0.22em 0.5em' : '0.08em 0.3em';
+    parts.push(
+      'display: inline-block',
+      'text-align: center',
+      `padding: ${pad}`,
+      'line-height: 1.2',
+    );
+    if (format.encloseStyle === 'shrink') parts.push('font-size: 0.85em');
+    if (format.enclose === 'circle') {
+      parts.push('border: 0.75pt solid currentColor', 'border-radius: 50%');
+    } else if (format.enclose === 'box') {
+      parts.push('border: 0.75pt solid currentColor', 'border-radius: 0.1em');
+    } else {
+      // Triangle/diamond have no CSS border form: an SVG stroke
+      // stretched to the run box draws the symbol.
+      const points = format.enclose === 'triangle' ? '50,3 97,97 3,97' : '50,3 97,50 50,97 3,50';
+      const svg =
+        `<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100' ` +
+        `preserveAspectRatio='none'><polygon points='${points}' fill='none' ` +
+        `stroke='black' stroke-width='3'/></svg>`;
+      parts.push(
+        `background-image: url("data:image/svg+xml,${encodeURIComponent(svg)}")`,
+        'background-size: 100% 100%',
+        'background-repeat: no-repeat',
+      );
+      if (format.enclose === 'triangle') parts.push('padding-top: 0.45em');
+    }
+  }
+  if (format.rubyText) {
+    // The guide itself renders via ::before attr() in document.css;
+    // the span reserves the line above the base text.
+    parts.push('display: inline-block', 'position: relative', 'padding-top: 0.6em');
+  }
+  if (format.fitTextWidthCm) {
+    parts.push(
+      'display: inline-block',
+      `width: ${format.fitTextWidthCm}cm`,
+      'text-align: justify',
+      'text-align-last: justify',
+      'text-justify: inter-character',
+    );
   }
   return parts.join('; ');
 }

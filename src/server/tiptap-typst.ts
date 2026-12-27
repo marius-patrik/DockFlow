@@ -31,7 +31,8 @@ import { DEFAULT_PAGE_SETUP, type PageSetup, type TiptapNode } from '../lib/docu
  * Supported marks: bold, italic, underline, strike, doubleStrike, code,
  * link, highlight, subscript, superscript, textColour, allCaps,
  * smallCaps, hiddenText, characterFormat (font family/size, underline
- * style/colour, advanced, OpenType features, run language).
+ * style/colour, advanced, OpenType features, run language, enclose
+ * characters, phonetic guide, fit text).
  * Text alignment (paragraph/heading `textAlign` attr) maps to
  * `#align(center|right|justify)[…]`.
  *
@@ -171,6 +172,31 @@ function inlineToTypst(node: TiptapNode, unsupported: Set<string>): string {
     // Typst has no text shadow/glow/reflection/outline: the marker
     // round-trips the effect; PDF rendering omits it.
     out = `#box[/* text-effect: ${character.textEffect} ${character.effectColor ?? '#808080'} */${out}]`;
+  }
+  if (character.fitTextWidthCm) {
+    // Fixed-width box + justified paragraph stretches the run to the
+    // Fit Text width; the width arg round-trips.
+    out = `#box(width: ${character.fitTextWidthCm}cm)[#par(justify: true)[${out}]]`;
+  }
+  if (character.enclose) {
+    // Circle/box are native box stroke+radius; triangle/diamond have
+    // no Typst symbol form and render as the box, marker round-trips.
+    const radius = character.enclose === 'circle' ? '50%' : '1pt';
+    const inset = character.encloseStyle === 'enlarge' ? '(x: 6pt, y: 3pt)' : '(x: 4pt, y: 2pt)';
+    out =
+      `#box(stroke: 0.75pt, radius: ${radius}, inset: ${inset})` +
+      `[/* enclose: ${character.enclose} ${character.encloseStyle ?? 'shrink'} */${out}]`;
+  }
+  if (character.rubyText) {
+    // No ruby primitive in Typst: a two-row stack renders the guide
+    // above the base; the marker carries alignment + guide text
+    // (URI-encoded) for exact round-trip.
+    const align = character.rubyAlign ?? 'center';
+    const typstAlign = align === 'distributed' ? 'center' : align;
+    out =
+      `#box[/* ruby: ${align} ${encodeURIComponent(character.rubyText)} */` +
+      `#stack(dir: ttb, spacing: 0pt, align(${typstAlign})` +
+      `[#text(size: 0.55em)[${escapeTypst(character.rubyText)}]], [${out}])]`;
   }
   const link = marks.find((mark) => mark.type === 'link');
   if (link) {
@@ -627,7 +653,7 @@ export function parseTypstInlines(input: string): TiptapNode[] {
     // Character-advanced wrappers (#box effect/shading/border, #scale,
     // #move) nest arbitrarily deep, so scan balanced brackets instead
     // of matching content with a regex.
-    const wrapperHead = /^#(box|scale|move)/.exec(rest);
+    const wrapperHead = /^#(box|scale|move|par)/.exec(rest);
     let wrapper: { name: string; args: string; open: number } | null = null;
     if (wrapperHead) {
       let i = wrapperHead[0].length;
@@ -663,16 +689,60 @@ export function parseTypstInlines(input: string): TiptapNode[] {
         let attrs: Record<string, unknown> | null = null;
         const effect =
           /^\/\* text-effect: (outline|shadow|reflection|glow) (#[0-9a-fA-F]{6}) \*\//.exec(inner);
-        if (wrapper.name === 'box' && effect) {
+        const enclose = /^\/\* enclose: (circle|box|triangle|diamond) (shrink|enlarge) \*\//.exec(
+          inner,
+        );
+        const ruby = /^\/\* ruby: (left|center|right|distributed) (\S+) \*\//.exec(inner);
+        if (wrapper.name === 'par') {
+          // Fit Text justification wrapper: transparent inline.
+          attrs = {};
+        } else if (wrapper.name === 'box' && ruby) {
+          // Inner is the serializer's guide stack; the base run is
+          // its last content argument. Scan balanced brackets from
+          // the stack's opening paren, splitting top-level commas.
+          const stack = inner.slice(ruby[0].length);
+          const openParen = stack.indexOf('(');
+          let base = stack;
+          if (stack.startsWith('#stack') && openParen > 0) {
+            let paren = 0;
+            let bracket = 0;
+            let argStart = openParen + 1;
+            const argsList: string[] = [];
+            for (let i = openParen; i < stack.length; i++) {
+              const ch = stack[i];
+              if (ch === '(') paren++;
+              else if (ch === ')') {
+                if (--paren === 0) {
+                  argsList.push(stack.slice(argStart, i));
+                  break;
+                }
+              } else if (ch === '[') bracket++;
+              else if (ch === ']') bracket--;
+              else if (ch === ',' && paren === 1 && bracket === 0) {
+                argsList.push(stack.slice(argStart, i));
+                argStart = i + 1;
+              }
+            }
+            const last = (argsList[argsList.length - 1] ?? '').trim();
+            if (last.startsWith('[') && last.endsWith(']')) base = last.slice(1, -1);
+          }
+          attrs = { rubyText: decodeURIComponent(ruby[2]), rubyAlign: ruby[1] };
+          inner = base;
+        } else if (wrapper.name === 'box' && enclose) {
+          attrs = { enclose: enclose[1], encloseStyle: enclose[2] };
+          inner = inner.slice(enclose[0].length);
+        } else if (wrapper.name === 'box' && effect) {
           attrs = { textEffect: effect[1], effectColor: effect[2].toLowerCase() };
           inner = inner.slice(effect[0].length);
         } else if (wrapper.name === 'box' && args) {
           const fill = /fill: rgb\("(#[0-9a-fA-F]{6})"\)/.exec(args)?.[1];
           const stroke = /stroke: \(paint: rgb\("(#[0-9a-fA-F]{6})"\)/.exec(args)?.[1];
-          if (fill || stroke) {
+          const fitWidth = /width: ([0-9.]+)cm/.exec(args)?.[1];
+          if (fill || stroke || fitWidth) {
             attrs = {
               shadingColor: fill?.toLowerCase() ?? null,
               borderColor: stroke?.toLowerCase() ?? null,
+              fitTextWidthCm: fitWidth ? Number(fitWidth) : null,
             };
           }
         } else if (wrapper.name === 'scale') {
