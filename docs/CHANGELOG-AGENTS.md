@@ -2602,7 +2602,7 @@ Older entries: `docs/maintenance-log-archive.md`.
   diff; fixes pad/property UUID regeneration, dropped board setup
   children (stackup), worksheet tbtext name; `kicad.verify.*` auto-MCP
   (229 kicad tools), Verification tab; unit 8/8 + smoke; parity
-  213 checked / 318 open.
+  212 checked / 318 open.
 
 - 2026-12-27: PCB slice 21 project lifecycle §1: pure
   `src/lib/kicad/project-lifecycle.ts` (new-project wizard validation,
@@ -3165,7 +3165,7 @@ Older entries: `docs/maintenance-log-archive.md`.
   Music keybindings in the shell registry. Pure
   `src/lib/music-settings-depth.ts`, EN/CS/SK, unit 9/9,
   `scripts/music-settings-depth-smoke.ts` all ok. 4 parity boxes
-  flipped (213 checked / 275 open).
+  flipped (212 checked / 275 open).
 - 2026-12-27: UX phase 34 numeric-input adoption
   (`docs/plans/ux-phase34.md`): phase 32 control extracted to shared
   `src/components/NumericInput.tsx` (Settings delegates); adopted in
@@ -4137,3 +4137,13 @@ Older entries: `docs/maintenance-log-archive.md`.
   Ctrl+Shift+E, Shift+F7), tracked typing marks insertions,
   `document.review.*` auto-MCP, EN/CS/SK. Parity 189 checked /
   600 open (grep). Stacked on `agent/document-arrange`.
+
+- 2026-12-27 Document §10 View slice: shared view engine
+  (`src/lib/document/view.ts`) — modes (print/read/web/outline/draft/
+  focus/immersive), page dark, rulers, gridlines+settings, navigation
+  pane, outline ops, zoom-fit maths, immersive transforms, status
+  stats, browse targets; View bar (toolbar View submenu), editor
+  surface styling, Ctrl+wheel/pinch zoom, split read pane, status
+  strip, `document.view.*` auto-MCP, EN/CS/SK. View settings persist
+  in localStorage only. Parity 212 checked / 577 open (grep).
+  Stacked on `agent/document-review`.

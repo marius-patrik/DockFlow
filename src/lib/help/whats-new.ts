@@ -9,6 +9,12 @@ export const WHATS_NEW: WhatsNewEntry[] = [
   {
     date: '2026-12-27',
     title:
+      'Document View: print/read/web/outline/draft/focus/immersive modes with page dark mode, rulers and gridlines with snap settings, navigation pane (headings, pages, results with search), outline promote/demote/move/collapse, zoom fit modes with Ctrl+wheel and pinch, split view, immersive column/colour/line-focus/spacing/syllables/parts-of-speech options, a customisable status strip with view buttons and zoom, and a browse-object selector',
+    surface: 'Document → View',
+  },
+  {
+    date: '2026-12-27',
+    title:
       'Document Review: threaded comments on selections (reply, resolve, like, @mentions, previous/next), track changes with accept/reject and a reviewing pane, markup display modes and filters, document compare, restrict-editing modes, custom proofing dictionaries, thesaurus (Shift+F7) and a full word count',
     surface: 'Document → Review',
   },

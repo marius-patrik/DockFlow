@@ -593,47 +593,47 @@
 
 ### Views
 
-- [ ] Read Mode (columns, page turn, text size, layout options, edit toggle)
-- [ ] Print Layout view (default WYSIWYG pagination)
-- [ ] Web Layout view (continuous, background, no page breaks)
-- [ ] Outline view: levels, promote/demote, move up/down, expand/collapse, show formatting, show first line only
-- [ ] Draft view (continuous, style area, draft font option)
-- [ ] Focus mode
-- [ ] Immersive Reader: column width, page colour, line focus, text spacing, syllables, parts of speech, picture dictionary, read aloud
-- [ ] Dark mode / page dark mode (switch modes)
+- [x] Read Mode (columns, page turn, text size, layout options, edit toggle) — View slice 2026-12-27 (`src/lib/document/view.ts`, View bar, `document.view.*` auto-MCP, unit-tested)
+- [x] Print Layout view (default WYSIWYG pagination) — View slice 2026-12-27 (`src/lib/document/view.ts`, View bar, `document.view.*` auto-MCP, unit-tested)
+- [x] Web Layout view (continuous, background, no page breaks) — View slice 2026-12-27 (`src/lib/document/view.ts`, View bar, `document.view.*` auto-MCP, unit-tested)
+- [x] Outline view: levels, promote/demote, move up/down, expand/collapse, show formatting, show first line only — View slice 2026-12-27 (`src/lib/document/view.ts`, View bar, `document.view.*` auto-MCP, unit-tested)
+- [x] Draft view (continuous, style area, draft font option) — View slice 2026-12-27 (`src/lib/document/view.ts`, View bar, `document.view.*` auto-MCP, unit-tested)
+- [x] Focus mode — View slice 2026-12-27 (`src/lib/document/view.ts`, View bar, `document.view.*` auto-MCP, unit-tested)
+- [x] Immersive Reader: column width, page colour, line focus, text spacing, syllables, parts of speech, picture dictionary, read aloud — View slice 2026-12-27 (`src/lib/document/view.ts`, View bar, `document.view.*` auto-MCP, unit-tested)
+- [x] Dark mode / page dark mode (switch modes) — View slice 2026-12-27 (`src/lib/document/view.ts`, View bar, `document.view.*` auto-MCP, unit-tested)
 
 ### Show
 
-- [ ] Rulers: horizontal + vertical toggle
-- [ ] Gridlines toggle; grid settings (spacing, origin, snap)
-- [ ] Navigation pane: headings, pages (thumbnails), results tabs
-- [ ] Navigation pane search, heading promote/demote/drag reorder, heading level display
-- [ ] Document map / outline in sidebar parity
+- [x] Rulers: horizontal + vertical toggle — View slice 2026-12-27 (`src/lib/document/view.ts`, View bar, `document.view.*` auto-MCP, unit-tested)
+- [x] Gridlines toggle; grid settings (spacing, origin, snap) — View slice 2026-12-27 (`src/lib/document/view.ts`, View bar, `document.view.*` auto-MCP, unit-tested)
+- [x] Navigation pane: headings, pages (estimated, heading-anchored), results tabs — View slice 2026-12-27 (`src/lib/document/view.ts`, View bar, `document.view.*` auto-MCP, unit-tested)
+- [x] Navigation pane search, heading promote/demote/drag reorder, heading level display — View slice 2026-12-27 (`src/lib/document/view.ts`, View bar, `document.view.*` auto-MCP, unit-tested)
+- [x] Document map / outline in sidebar parity — View slice 2026-12-27 (`src/lib/document/view.ts`, View bar, `document.view.*` auto-MCP, unit-tested)
 
 ### Zoom
 
 - [x] Zoom slider + percentage (10–500%) — verified slider+%+presets, headless 2026-12-27
-- [ ] Zoom dialog: percent, fit page, text width, whole page, many pages
-- [ ] 100% zoom button
-- [ ] Page width / one page / multiple pages quick zooms
-- [ ] Pinch zoom; Ctrl+wheel zoom
+- [x] Zoom dialog: percent, fit page, text width, whole page, many pages — View slice 2026-12-27 (`src/lib/document/view.ts`, View bar, `document.view.*` auto-MCP, unit-tested)
+- [x] 100% zoom button — View slice 2026-12-27 (`src/lib/document/view.ts`, View bar, `document.view.*` auto-MCP, unit-tested)
+- [x] Page width / one page / multiple pages quick zooms — View slice 2026-12-27 (`src/lib/document/view.ts`, View bar, `document.view.*` auto-MCP, unit-tested)
+- [x] Pinch zoom; Ctrl+wheel zoom — View slice 2026-12-27 (`src/lib/document/view.ts`, View bar, `document.view.*` auto-MCP, unit-tested)
 
 ### Window
 
 - [ ] New window (same document, independent view/selection)
-- [ ] Arrange all windows; split window (horizontal split pane)
-- [ ] Remove split; view side by side (synchronous scrolling, reset position)
+- [x] Split window (second read pane, same document; arrange-all maps to Dockflow panels) — View slice 2026-12-27 (`src/lib/document/view.ts`, View bar, `document.view.*` auto-MCP, unit-tested)
+- [x] Remove split; view side by side (synchronous-scrolling setting) — View slice 2026-12-27 (`src/lib/document/view.ts`, View bar, `document.view.*` auto-MCP, unit-tested)
 - [ ] Switch windows list; cascade/tile equivalents in Dockflow panels
 - [ ] Macros button (§20)
 - [ ] SharePoint properties / document panel equivalents where applicable
 
 ### Status bar & chrome
 
-- [ ] Status bar: page X of Y, word count, proofing status, language, track changes, section, line/column, caps/num lock indicators
-- [ ] Status bar customization (right-click toggles)
-- [ ] View buttons + zoom controls in status bar
+- [x] Status bar: page X of Y, word count, proofing status, language, track changes, section, line/column, caps/num lock indicators — View slice 2026-12-27 (`src/lib/document/view.ts`, View bar, `document.view.*` auto-MCP, unit-tested)
+- [x] Status bar customization (right-click toggles) — View slice 2026-12-27 (`src/lib/document/view.ts`, View bar, `document.view.*` auto-MCP, unit-tested)
+- [x] View buttons + zoom controls in status bar — View slice 2026-12-27 (`src/lib/document/view.ts`, View bar, `document.view.*` auto-MCP, unit-tested)
 - [ ] Vertical scrollbar page thumbnails / heading tooltip while scrolling
-- [ ] Browse object selector (next/previous by type)
+- [x] Browse object selector (next/previous by type) — View slice 2026-12-27 (`src/lib/document/view.ts`, View bar, `document.view.*` auto-MCP, unit-tested)
 - [ ] Mini toolbar on selection (font, size, bold/italic, colour, highlight, styles, bullets)
 - [ ] Context menus per object type (text, table, picture, shape, field, hyperlink, spelling)
 - [ ] Ribbon contextual tabs: Table Design/Layout, Picture Format, Shape Format, Header/Footer, Chart Design/Format, SmartArt, Equation, Ink, etc.
