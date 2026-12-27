@@ -1,5 +1,4 @@
 import {
-  type CompoundShapeOp,
   flattenSubpath,
   type GradientPaint,
   type GuideDef,
@@ -12,7 +11,7 @@ import {
 } from './model';
 import { type PathfinderPiece, type Ring, sanitizeRings } from './pathfinder';
 
-export { sanitizeRing, sanitizeRings } from './pathfinder';
+export { sanitizeRings } from './pathfinder';
 
 import { simplifySubpaths } from './path-ops';
 
@@ -122,14 +121,6 @@ export function applyPathfinderOptions(
 }
 
 // --- Compound shape --------------------------------------------------------
-
-export const COMPOUND_SHAPE_OPS: CompoundShapeOp[] = [
-  'unite',
-  'minusFront',
-  'minusBack',
-  'intersect',
-  'exclude',
-];
 
 /** Expand a compound shape group to a plain path of its result rings. */
 export function expandCompoundShape(node: VectorNode): VectorNode | null {
