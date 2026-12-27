@@ -5055,3 +5055,12 @@ Older entries: `docs/maintenance-log-archive.md`.
   sidebar section EN/CS/SK, xlsx style round-trip incl. borders and
   flat ht/vt/tb alignment (fixes nested-al shape Univer never read).
   39 parity boxes flipped (112 checked / 742 open).
+- 2026-12-27: Autonomy merge-conflict forecast (plan item 16,
+  `scripts/merge-forecast.ts`, no dependency): per unmerged agent
+  branch, file overlap vs main since merge-base rated
+  clean/low (hot union files only)/medium/high, pairwise
+  branch-vs-branch code overlap, cleanest-first landing order;
+  `--branch/--limit/--base/--json/--strict`. Report-only, not a
+  verify gate. Unit tests 7/7, autonomy-smoke checks added; first
+  live run flagged all four unmerged autonomy branches colliding
+  on `scripts/autonomy-smoke.ts`.
