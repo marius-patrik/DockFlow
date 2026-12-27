@@ -23,6 +23,13 @@ import {
   outlineBounds,
   resolveNetClass,
 } from './board-setup';
+import {
+  customClearanceMm,
+  emptyRuleItem,
+  parseCustomRules,
+  type RuleItem,
+  resolveCustomConstraints,
+} from './custom-rules';
 
 export interface DrcOptions {
   severities?: Record<string, 'error' | 'warning' | 'ignore'> | undefined;
@@ -57,6 +64,28 @@ export function runDrcFull(
     (marker) => !['track_width', 'clearance', 'shorting', 'annular_ring'].includes(marker.rule),
   );
   const push = (marker: DrcMarker) => markers.push(marker);
+  const customRules = setup.customRules ? parseCustomRules(setup.customRules) : null;
+  const rules = customRules?.rules ?? [];
+  for (const error of customRules?.errors ?? [])
+    push({
+      severity: 'warning',
+      rule: 'custom_rule_parse',
+      message: `Custom rules line ${error.line}: ${error.message}`,
+    });
+  const itemFor = (patch: Partial<RuleItem>): RuleItem =>
+    emptyRuleItem({
+      netClass: patch.net ? resolveNetClass(setup, patch.net).name : 'Default',
+      ...patch,
+    });
+  const trackItem = (track: Board['tracks'][number]) =>
+    itemFor({
+      type: 'track',
+      net: netName(board, track.netId),
+      layer: track.layer,
+      widthMm: track.width,
+      x: track.start[0],
+      y: track.start[1],
+    });
 
   for (let i = 0; i < board.tracks.length; i++) {
     const a = board.tracks[i] as Board['tracks'][number];
@@ -70,10 +99,37 @@ export function runDrcFull(
         y: a.start[1],
         message: `Track width ${a.width}mm below ${c.minTrackWidth}mm minimum (${nameA})`,
       });
+    if (rules.length > 0) {
+      const widthRule = resolveCustomConstraints(rules, trackItem(a), undefined, board).constraints
+        .track_width;
+      if (widthRule?.min !== undefined && a.width < widthRule.min)
+        push({
+          severity: 'error',
+          rule: 'custom_rule',
+          net: nameA,
+          x: a.start[0],
+          y: a.start[1],
+          message: `Custom rule "${widthRule.rule}": track width ${a.width}mm below ${widthRule.min}mm (${nameA})`,
+        });
+      if (widthRule?.max !== undefined && a.width > widthRule.max)
+        push({
+          severity: 'error',
+          rule: 'custom_rule',
+          net: nameA,
+          x: a.start[0],
+          y: a.start[1],
+          message: `Custom rule "${widthRule.rule}": track width ${a.width}mm above ${widthRule.max}mm (${nameA})`,
+        });
+    }
     for (let j = i + 1; j < board.tracks.length; j++) {
       const b = board.tracks[j] as Board['tracks'][number];
       if (a.layer !== b.layer || a.netId === b.netId) continue;
-      const required = effectiveClearanceMm(setup, nameA, netName(board, b.netId));
+      const floor = effectiveClearanceMm(setup, nameA, netName(board, b.netId));
+      const custom =
+        rules.length > 0
+          ? customClearanceMm(rules, trackItem(a), trackItem(b), floor, board)
+          : { clearanceMm: floor, creepageMm: floor, rule: null };
+      const required = custom.creepageMm;
       const gap = segmentGap(a, b);
       if (gap < required)
         push({
@@ -82,14 +138,32 @@ export function runDrcFull(
           net: nameA,
           x: a.start[0],
           y: a.start[1],
-          message: `${gap < 0 ? 'Short' : `Clearance ${gap.toFixed(3)}mm < ${required}mm`} between ${nameA} and ${netName(board, b.netId)} on ${a.layer}`,
+          message: `${gap < 0 ? 'Short' : `Clearance ${gap.toFixed(3)}mm < ${required}mm`} between ${nameA} and ${netName(board, b.netId)} on ${a.layer}${custom.rule && required > floor ? ` (custom rule "${custom.rule}"${custom.creepageMm > custom.clearanceMm ? ', creepage as surface gap' : ''})` : ''}`,
         });
     }
     for (const footprint of board.footprints) {
       for (const pad of footprint.pads) {
         if (!pad.netId || pad.netId === a.netId || padLayer(footprint, pad) !== a.layer) continue;
         const [x, y] = padPosition(footprint, pad);
-        const required = effectiveClearanceMm(setup, nameA, netName(board, pad.netId));
+        const floor = effectiveClearanceMm(setup, nameA, netName(board, pad.netId));
+        const required =
+          rules.length > 0
+            ? customClearanceMm(
+                rules,
+                trackItem(a),
+                itemFor({
+                  type: pad.drill ? 'hole' : 'pad',
+                  net: netName(board, pad.netId),
+                  layer: a.layer,
+                  reference: footprint.reference,
+                  holeMm: pad.drill ?? 0,
+                  x,
+                  y,
+                }),
+                floor,
+                board,
+              ).creepageMm
+            : floor;
         const gap =
           pointSegmentDistance(x, y, a.start, a.end) -
           a.width / 2 -
@@ -243,6 +317,299 @@ export function runDrcFull(
           x: track.start[0],
           y: track.start[1],
           message: `Diff pair ${pair.base} track width ${track.width}mm != class ${netClass.name} ${netClass.diffPairWidth}mm (${name})`,
+        });
+    }
+  }
+
+  if (rules.length > 0) {
+    const bounds2 = outlineBounds(board);
+    const edgeDist = (x: number, y: number) =>
+      bounds2 ? Math.min(x - bounds2[0], bounds2[2] - x, y - bounds2[1], bounds2[3] - y) : null;
+    for (const via of board.vias) {
+      const resolved = resolveCustomConstraints(
+        rules,
+        itemFor({
+          type: 'via',
+          net: netName(board, via.netId),
+          layer: via.layers[0],
+          holeMm: via.drill,
+          diameterMm: via.size,
+          x: via.x,
+          y: via.y,
+        }),
+        undefined,
+        board,
+      ).constraints;
+      const dia = resolved.via_diameter;
+      if (
+        (dia?.min !== undefined && via.size < dia.min) ||
+        (dia?.max !== undefined && via.size > dia.max)
+      )
+        push({
+          severity: 'error',
+          rule: 'custom_rule',
+          x: via.x,
+          y: via.y,
+          message: `Custom rule "${dia.rule}": via diameter ${via.size}mm outside ${dia.min ?? 0}–${dia.max ?? '∞'}mm`,
+        });
+      const hole = resolved.hole_size;
+      if (
+        (hole?.min !== undefined && via.drill < hole.min) ||
+        (hole?.max !== undefined && via.drill > hole.max)
+      )
+        push({
+          severity: 'error',
+          rule: 'custom_rule',
+          x: via.x,
+          y: via.y,
+          message: `Custom rule "${hole.rule}": via hole ${via.drill}mm outside ${hole.min ?? 0}–${hole.max ?? '∞'}mm`,
+        });
+      const edge = resolved.edge_clearance;
+      const dist = edgeDist(via.x, via.y);
+      if (edge?.min !== undefined && dist !== null && dist - via.size / 2 < edge.min)
+        push({
+          severity: 'error',
+          rule: 'custom_rule',
+          x: via.x,
+          y: via.y,
+          message: `Custom rule "${edge.rule}": via edge clearance below ${edge.min}mm`,
+        });
+    }
+    for (const footprint of board.footprints)
+      for (const pad of footprint.pads) {
+        if (!pad.drill) continue;
+        const [x, y] = padPosition(footprint, pad);
+        const hole = resolveCustomConstraints(
+          rules,
+          itemFor({
+            type: 'hole',
+            net: netName(board, pad.netId),
+            layer: padLayer(footprint, pad),
+            reference: footprint.reference,
+            holeMm: pad.drill,
+            x,
+            y,
+          }),
+          undefined,
+          board,
+        ).constraints.hole_size;
+        if (
+          (hole?.min !== undefined && pad.drill < hole.min) ||
+          (hole?.max !== undefined && pad.drill > hole.max)
+        )
+          push({
+            severity: 'error',
+            rule: 'custom_rule',
+            x,
+            y,
+            message: `Custom rule "${hole.rule}": pad ${footprint.reference}.${pad.number} hole ${pad.drill}mm outside ${hole.min ?? 0}–${hole.max ?? '∞'}mm`,
+          });
+      }
+    for (const track of board.tracks) {
+      const edge = resolveCustomConstraints(rules, trackItem(track), undefined, board).constraints
+        .edge_clearance;
+      if (edge?.min === undefined) continue;
+      for (const [x, y] of [track.start, track.end]) {
+        const dist = edgeDist(x, y);
+        if (dist !== null && dist - track.width / 2 < edge.min)
+          push({
+            severity: 'error',
+            rule: 'custom_rule',
+            net: netName(board, track.netId),
+            x,
+            y,
+            message: `Custom rule "${edge.rule}": track ${netName(board, track.netId)} edge clearance below ${edge.min}mm`,
+          });
+      }
+    }
+
+    // Hole clearance: drill edge to foreign track copper.
+    for (const via of board.vias) {
+      const resolved = resolveCustomConstraints(
+        rules,
+        itemFor({
+          type: 'hole',
+          net: netName(board, via.netId),
+          layer: via.layers[0],
+          holeMm: via.drill,
+          diameterMm: via.size,
+          x: via.x,
+          y: via.y,
+        }),
+        undefined,
+        board,
+      ).constraints.hole_clearance;
+      if (resolved?.min === undefined) continue;
+      for (const track of board.tracks) {
+        if (track.netId === via.netId) continue;
+        const gap =
+          pointSegmentDistance(via.x, via.y, track.start, track.end) -
+          via.drill / 2 -
+          track.width / 2;
+        if (gap < resolved.min)
+          push({
+            severity: 'error',
+            rule: 'custom_rule',
+            x: via.x,
+            y: via.y,
+            message: `Custom rule "${resolved.rule}": hole clearance ${gap.toFixed(3)}mm < ${resolved.min}mm to track ${netName(board, track.netId)}`,
+          });
+      }
+    }
+    // Courtyard clearance between footprint courtyard boxes.
+    for (let i = 0; i < board.footprints.length; i++)
+      for (let j = i + 1; j < board.footprints.length; j++) {
+        const a = board.footprints[i] as Board['footprints'][number];
+        const b = board.footprints[j] as Board['footprints'][number];
+        const resolved = resolveCustomConstraints(
+          rules,
+          itemFor({
+            type: 'footprint',
+            layer: a.layer,
+            reference: a.reference,
+            value: a.value,
+            x: a.x,
+            y: a.y,
+          }),
+          itemFor({
+            type: 'footprint',
+            layer: b.layer,
+            reference: b.reference,
+            value: b.value,
+            x: b.x,
+            y: b.y,
+          }),
+          board,
+        ).constraints.courtyard_clearance;
+        if (resolved?.min === undefined) continue;
+        const dx = Math.abs(a.x - b.x) - (a.courtyardWidth + b.courtyardWidth) / 2;
+        const dy = Math.abs(a.y - b.y) - (a.courtyardHeight + b.courtyardHeight) / 2;
+        const gap =
+          dx > 0 || dy > 0 ? Math.hypot(Math.max(dx, 0), Math.max(dy, 0)) : Math.max(dx, dy);
+        if (gap < resolved.min)
+          push({
+            severity: 'error',
+            rule: 'custom_rule',
+            x: a.x,
+            y: a.y,
+            message: `Custom rule "${resolved.rule}": courtyard gap ${gap.toFixed(3)}mm < ${resolved.min}mm between ${a.reference} and ${b.reference}`,
+          });
+      }
+    // Silk clearance, length/skew, via count, diff-pair gap, zone connection.
+    for (const graphic of board.graphics) {
+      if (!graphic.layer.endsWith('.SilkS')) continue;
+      const silk = resolveCustomConstraints(
+        rules,
+        itemFor({
+          type: graphic.kind === 'text' ? 'text' : 'graphic',
+          layer: graphic.layer,
+          widthMm: graphic.width,
+          x: graphic.start[0],
+          y: graphic.start[1],
+        }),
+        undefined,
+        board,
+      ).constraints.silk_clearance;
+      if (silk?.min === undefined || silk.min <= c.silkClearance) continue;
+      const silkSide = graphic.layer.startsWith('F.') ? 'F.Cu' : 'B.Cu';
+      for (const footprint of board.footprints)
+        for (const pad of footprint.pads) {
+          if (padLayer(footprint, pad) !== silkSide) continue;
+          const [x, y] = padPosition(footprint, pad);
+          const gap =
+            pointSegmentDistance(x, y, graphic.start, graphic.end) -
+            Math.max(pad.width, pad.height) / 2;
+          if (gap < silk.min)
+            push({
+              severity: 'warning',
+              rule: 'custom_rule',
+              x,
+              y,
+              message: `Custom rule "${silk.rule}": silkscreen within ${silk.min}mm of pad ${footprint.reference}.${pad.number}`,
+            });
+        }
+    }
+    for (const net of board.nets) {
+      if (net.id === 0) continue;
+      const resolved = resolveCustomConstraints(
+        rules,
+        itemFor({ type: 'track', net: net.name, layer: 'F.Cu' }),
+        undefined,
+        board,
+      ).constraints;
+      const lengthMm = board.tracks
+        .filter((t) => t.netId === net.id)
+        .reduce((sum, t) => sum + Math.hypot(t.end[0] - t.start[0], t.end[1] - t.start[1]), 0);
+      const length = resolved.length;
+      if (
+        (length?.min !== undefined && lengthMm < length.min) ||
+        (length?.max !== undefined && lengthMm > length.max)
+      )
+        push({
+          severity: 'error',
+          rule: 'custom_rule',
+          net: net.name,
+          message: `Custom rule "${length.rule}": net ${net.name} length ${lengthMm.toFixed(2)}mm outside ${length.min ?? 0}–${length.max ?? '∞'}mm`,
+        });
+      const count = resolved.via_count;
+      const vias = board.vias.filter((via) => via.netId === net.id).length;
+      if (count?.max !== undefined && vias > count.max)
+        push({
+          severity: 'error',
+          rule: 'custom_rule',
+          net: net.name,
+          message: `Custom rule "${count.rule}": net ${net.name} has ${vias} vias, max ${count.max}`,
+        });
+    }
+    for (const pair of diffPairs(board)) {
+      const resolved = resolveCustomConstraints(
+        rules,
+        itemFor({ type: 'track', net: pair.positive, layer: 'F.Cu' }),
+        itemFor({ type: 'track', net: pair.negative, layer: 'F.Cu' }),
+        board,
+      ).constraints;
+      if (resolved.skew?.max !== undefined && pair.skewMm > resolved.skew.max)
+        push({
+          severity: 'error',
+          rule: 'custom_rule',
+          net: pair.positive,
+          message: `Custom rule "${resolved.skew.rule}": diff pair ${pair.base} skew ${pair.skewMm.toFixed(3)}mm > ${resolved.skew.max}mm`,
+        });
+      if (resolved.diff_pair_gap?.min !== undefined) {
+        const pos = board.tracks.filter((t) => netName(board, t.netId) === pair.positive);
+        const neg = board.tracks.filter((t) => netName(board, t.netId) === pair.negative);
+        let minGap = Number.POSITIVE_INFINITY;
+        for (const a of pos)
+          for (const b of neg) if (a.layer === b.layer) minGap = Math.min(minGap, segmentGap(a, b));
+        if (Number.isFinite(minGap) && minGap < resolved.diff_pair_gap.min)
+          push({
+            severity: 'error',
+            rule: 'custom_rule',
+            net: pair.positive,
+            message: `Custom rule "${resolved.diff_pair_gap.rule}": diff pair ${pair.base} gap ${minGap.toFixed(3)}mm < ${resolved.diff_pair_gap.min}mm`,
+          });
+      }
+    }
+    for (const zone of board.zones) {
+      const resolved = resolveCustomConstraints(
+        rules,
+        itemFor({
+          type: 'zone',
+          net: netName(board, zone.netId),
+          layer: zone.layer,
+          x: zone.polygon[0]?.[0] ?? 0,
+          y: zone.polygon[0]?.[1] ?? 0,
+        }),
+        undefined,
+        board,
+      ).constraints.zone_connection;
+      const actual = zone.padConnection ?? 'thermal';
+      if (resolved?.value !== undefined && actual !== resolved.value)
+        push({
+          severity: 'error',
+          rule: 'custom_rule',
+          net: netName(board, zone.netId),
+          message: `Custom rule "${resolved.rule}": zone ${zone.name ?? netName(board, zone.netId)} connection ${actual}, required ${resolved.value}`,
         });
     }
   }

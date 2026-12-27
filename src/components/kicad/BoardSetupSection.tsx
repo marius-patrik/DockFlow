@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { ColorPicker } from '@/components/ColorPicker';
 import { NumericInput } from '@/components/NumericInput';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -19,6 +20,8 @@ import {
 } from '@/lib/kicad/board-setup';
 import { formatPercentPoints } from '@/lib/number-format/format-percent-points';
 import { BoardAppearanceSection } from './BoardAppearanceSection';
+import { CustomRulesSection } from './CustomRulesSection';
+import { DesignRuleSettingsSection } from './DesignRuleSettingsSection';
 
 /**
  * Board Setup sidebar section (slice 9): stackup presets, copper layer
@@ -46,7 +49,17 @@ export function BoardSetupSection({
 
   const constraintField = (
     label: string,
-    key: 'minClearance' | 'minTrackWidth' | 'copperToEdge' | 'holeToHole',
+    key:
+      | 'minClearance'
+      | 'minTrackWidth'
+      | 'minViaDiameter'
+      | 'minViaDrill'
+      | 'minAnnularRing'
+      | 'copperToEdge'
+      | 'holeToHole'
+      | 'silkClearance'
+      | 'minTextHeight'
+      | 'minTextThickness',
   ) => (
     <div className="flex items-center justify-between gap-2 text-xs">
       <span>{label}</span>
@@ -116,16 +129,55 @@ export function BoardSetupSection({
       <div className="mt-1 flex flex-col gap-1">
         {constraintField('Min clearance', 'minClearance')}
         {constraintField('Min track width', 'minTrackWidth')}
+        {constraintField('Min via diameter', 'minViaDiameter')}
+        {constraintField('Min via drill', 'minViaDrill')}
+        {constraintField('Min annular ring', 'minAnnularRing')}
         {constraintField('Copper to edge', 'copperToEdge')}
         {constraintField('Hole to hole', 'holeToHole')}
+        {constraintField('Silk clearance', 'silkClearance')}
+        {constraintField('Min text height', 'minTextHeight')}
+        {constraintField('Min text thickness', 'minTextThickness')}
       </div>
       <p className="mt-2 text-xs font-medium text-muted-foreground">Net classes</p>
       {setup.netClasses.map((netClass) => (
-        <p key={netClass.name} className="text-xs text-muted-foreground">
-          {netClass.name}: clearance {formatLength(netClass.clearance, setup.units)}, track{' '}
-          {formatLength(netClass.trackWidth, setup.units)}
-          {netClass.patterns.length > 0 ? ` · ${netClass.patterns.join(', ')}` : ''}
-        </p>
+        <div key={netClass.name} className="flex items-center gap-2 text-xs">
+          <ColorPicker
+            label={`${netClass.name} net class`}
+            value={netClass.colour ?? '#888888'}
+            onChange={(colour) =>
+              onSetup({
+                ...setup,
+                netClasses: setup.netClasses.map((entry) =>
+                  entry.name === netClass.name
+                    ? { ...entry, colour: colour.slice(0, 7).toLowerCase() }
+                    : entry,
+                ),
+              })
+            }
+          />
+          <span className="min-w-0 flex-1 truncate text-muted-foreground">
+            {netClass.name}: clearance {formatLength(netClass.clearance, setup.units)}, track{' '}
+            {formatLength(netClass.trackWidth, setup.units)}
+            {netClass.patterns.length > 0 ? ` · ${netClass.patterns.join(', ')}` : ''}
+          </span>
+          <label className="flex items-center gap-1 text-muted-foreground">
+            Visible
+            <input
+              type="checkbox"
+              checked={netClass.visible !== false}
+              onChange={(event) =>
+                onSetup({
+                  ...setup,
+                  netClasses: setup.netClasses.map((entry) =>
+                    entry.name === netClass.name
+                      ? { ...entry, visible: event.target.checked }
+                      : entry,
+                  ),
+                })
+              }
+            />
+          </label>
+        </div>
       ))}
       {board.nets
         .filter((net) => net.id !== 0)
@@ -186,6 +238,8 @@ export function BoardSetupSection({
           </Button>
         </div>
       </div>
+      <DesignRuleSettingsSection board={board} setup={setup} onSetup={onSetup} />
+      <CustomRulesSection board={board} setup={setup} onSetup={onSetup} />
       <BoardAppearanceSection setup={setup} onSetup={onSetup} hidden={hidden} onHidden={onHidden} />
       {problems.map((problem) => (
         <p key={problem} className="mt-1 text-xs text-destructive">

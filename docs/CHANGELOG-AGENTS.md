@@ -4902,3 +4902,19 @@ Older entries: `docs/maintenance-log-archive.md`.
 - Repository slice 42: discussion labels/reactions/upvote/poll vote/close-reopen-delete (GraphQL, viewerCan-gated; poll creation has no API). Parity stays 171/176.
 - Repository slice 43: PR review threads — GraphQL resolved/outdated state + resolve/unresolve, suggested-change insert/preview/apply-as-commit (moved-head refusal), Copilot reviewer request. Parity stays 171/176.
 - Repository slice 44: Dependabot create fix PR — manifest bump engine (npm/composer/pip/cargo/go/gem), server re-fetch + branch + PR, panel button EN/CS/SK. Parity stays 171/176.
+- 2026-12-27: PCB parity slice 35 custom design rules
+  (`docs/plans/kicad-custom-rules.md`): `.kicad_dru` engine
+  (`custom-rules.ts` — parser/serializer, condition language,
+  14-constraint catalogue, resolution with provenance, board item
+  descriptors), DRC enforcement in `runDrcFull`, 4 new
+  `kicad.setup.customRules*` procedures (395 kicad tools), Board
+  Setup editor + tester EN/CS/SK. Parity 394/137.
+
+- 2026-12-27: PCB parity slice 36 design-rule settings
+  (`docs/plans/kicad-design-rule-settings.md`): full constraint
+  panel fields, net-class colour/visibility, teardrops
+  (global/per-class/per-pad/per-via + board plan), tuning profiles
+  (per-layer delay, per-net delay maths), via protection
+  (front/back + per-class); 3 new `kicad.setup.designRules*`
+  procedures (398 kicad tools), Board Setup section EN/CS/SK.
+  Parity 400/131.

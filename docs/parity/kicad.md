@@ -343,21 +343,21 @@
 
 ### Design rules and constraints
 
-- [ ] Global constraints: min clearance, track width, via size/drill — partial slice 9: constraint model + expanded DRC + API, panel fields for clearance/track; via fields panel pending
-- [ ] Global constraints: hole-to-hole, copper-to-edge, silk clearances
+- [x] Global constraints: min clearance, track width, via size/drill — slice 36, verified tests/unit/kicad-design-rule-settings.test.ts + scripts/kicad-smoke.ts slice-36 checks
+- [x] Global constraints: hole-to-hole, copper-to-edge, silk clearances — slice 36, verified tests/unit/kicad-design-rule-settings.test.ts + scripts/kicad-smoke.ts slice-36 checks
 - [x] Net classes: clearance, track width, via, diff pair width/gap — slice 9, verified tests/unit/kicad-board-setup.test.ts + scripts/kicad-smoke.ts
 - [x] Net class assignment by net name pattern and by membership list — slice 9, verified tests/unit/kicad-board-setup.test.ts (membership beats pattern)
-- [ ] Net class colours and visibility
-- [ ] Custom design rules (`.kicad_dru` language): condition + constraint
-- [ ] Rule constraints: clearance, creepage, track width, via count/size
-- [ ] Rule constraints: length/skew, diff pair gap, zone connection
-- [ ] Rule constraints: hole size, courtyard, silk, edge clearance
-- [ ] Rule editor with syntax highlighting and error reporting
-- [ ] Rule tester: which rules apply to a selected item pair
+- [x] Net class colours and visibility — slice 36, verified tests/unit/kicad-design-rule-settings.test.ts + scripts/kicad-smoke.ts slice-36 checks
+- [x] Custom design rules (`.kicad_dru` language): condition + constraint — slice 35, verified tests/unit/kicad-custom-rules.test.ts + scripts/kicad-smoke.ts slice-35 checks
+- [x] Rule constraints: clearance, creepage, track width, via count/size — slice 35, verified tests/unit/kicad-custom-rules.test.ts + scripts/kicad-smoke.ts slice-35 checks
+- [x] Rule constraints: length/skew, diff pair gap, zone connection — slice 35, verified tests/unit/kicad-custom-rules.test.ts + scripts/kicad-smoke.ts slice-35 checks
+- [x] Rule constraints: hole size, courtyard, silk, edge clearance — slice 35, verified tests/unit/kicad-custom-rules.test.ts + scripts/kicad-smoke.ts slice-35 checks
+- [x] Rule editor with syntax highlighting and error reporting — slice 35, verified tests/unit/kicad-custom-rules.test.ts + scripts/kicad-smoke.ts slice-35 checks
+- [x] Rule tester: which rules apply to a selected item pair — slice 35, verified tests/unit/kicad-custom-rules.test.ts + scripts/kicad-smoke.ts slice-35 checks
 - [ ] Predefined sizes: track widths, via sizes, diff pair dimensions — partial slice 9: predefined lists in setup model/API; routing UI pickers pending
-- [ ] Teardrop settings (global, per net class, per pad/via)
-- [ ] Tuning profile definitions (delay per unit length per layer)
-- [ ] Via protection: tenting, covering, plugging, filling settings
+- [x] Teardrop settings (global, per net class, per pad/via) — slice 36, verified tests/unit/kicad-design-rule-settings.test.ts + scripts/kicad-smoke.ts slice-36 checks
+- [x] Tuning profile definitions (delay per unit length per layer) — slice 36, verified tests/unit/kicad-design-rule-settings.test.ts + scripts/kicad-smoke.ts slice-36 checks
+- [x] Via protection: tenting, covering, plugging, filling settings — slice 36, verified tests/unit/kicad-design-rule-settings.test.ts + scripts/kicad-smoke.ts slice-36 checks
 
 ### Placement
 

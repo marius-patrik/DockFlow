@@ -505,8 +505,23 @@ re-annotation and per-instance field overrides, schematic cleanup of
 dangling wires/labels/orphan junctions/no-connects/unused embedded
 defs with dry-run report, grid alignment report + snap; Design
 blocks & cleanup sidebar section EN/CS/SK, 391 kicad MCP tools).
-Verified by `scripts/kicad-smoke.ts` + unit tests (388 checked /
-143 open).
+Slice 35: custom design rules §5 (`.kicad_dru` parser with
+line-numbered errors + canonical serializer, condition language over
+item descriptors, 14-constraint catalogue, file-order resolution with
+provenance, DRC enforcement for clearance/creepage/track width/via
+diameter+count/hole size+clearance/edge/silk/courtyard/diff-pair
+gap/length/skew/zone connection; Board Setup editor with highlighted
+preview, import/export and item-pair tester EN/CS/SK, 395 kicad MCP
+tools).
+Slice 36: design-rule settings §5 (full global-constraint panel
+fields incl. via/annular/silk/text, net class colour picker +
+visibility, teardrop settings global/per-class/per-pad/per-via with
+board teardrop plan, tuning profiles with per-layer delay and
+per-net delay maths, via protection front/back + per-class
+overrides; Design rule settings section EN/CS/SK, 398 kicad MCP
+tools).
+Verified by `scripts/kicad-smoke.ts` + unit tests (400 checked /
+131 open).
 
 ### 5.15 CAD (Fusion 360 parity) — slices 1-11 done
 718-item checklist in `docs/parity/fusion360.md`; plan + contract in
