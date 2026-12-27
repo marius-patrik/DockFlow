@@ -344,7 +344,7 @@ export function SheetPanel() {
                   loadWorkbook(row.workbook, row.id);
                   await queryClient.invalidateQueries({ queryKey: trpc.sheet.list.queryKey() });
                 })
-                .catch((e: Error) => toast.error(e.message))
+                .catch((e: Error) => toast.add({ type: 'error', title: e.message }))
             }
           >
             {tpl.name}
