@@ -31,6 +31,7 @@ export function VideoLibrarySidebar({
   displaySection,
   audioSection,
   playlistSection,
+  snapshotSection,
 }: {
   currentPath: string;
   positionSec: number;
@@ -46,6 +47,7 @@ export function VideoLibrarySidebar({
   displaySection?: ReactNode;
   audioSection?: ReactNode;
   playlistSection?: ReactNode;
+  snapshotSection?: ReactNode;
 }) {
   const trpc = useTRPC();
   const queryClient = useQueryClient();
@@ -282,6 +284,7 @@ export function VideoLibrarySidebar({
         onPlayPath={(itemPath) => onPlay(itemPath, 0)}
       />
       <VideoDiscCaptureSection onPlayPath={(itemPath) => onPlay(itemPath, 0)} />
+      {snapshotSection}
       <VideoConvertSection currentPath={currentPath} />
       <VideoPreferencesSection />
       <VideoMoreSection

@@ -16,9 +16,16 @@ import { VideoDisplaySection } from '@/components/video/VideoDisplaySection';
 import { VideoLibrarySidebar } from '@/components/video/VideoLibrarySidebar';
 import { VideoOpenSection } from '@/components/video/VideoOpenSection';
 import { VideoPlaylistSection } from '@/components/video/VideoPlaylistSection';
+import {
+  type SnapshotPreview,
+  type SnapshotRequestInput,
+  VideoSnapshotSection,
+} from '@/components/video/VideoSnapshotSection';
 import { VideoSubtitlesSection } from '@/components/video/VideoSubtitlesSection';
 import { VideoTransport } from '@/components/video/VideoTransport';
 import { useSession } from '@/lib/auth-client';
+import { blobToDataUrl, recordClipboard } from '@/lib/clipboard';
+import { openPanel } from '@/lib/layout';
 import { getSettingsValues } from '@/lib/settings';
 import { useToolbarContributions } from '@/lib/toolbar';
 import { useTRPC } from '@/lib/trpc';
@@ -73,9 +80,9 @@ import {
 import { insertPlayNext, nextPlayIndex, shufflePlaylistOrder } from '@/lib/video-playlist';
 import {
   deriveVideoPreferenceEffects,
-  expandFilenamePattern,
   videoPreferencesFromSettings,
 } from '@/lib/video-preferences';
+import { describeSnapshot, type FrameExtractionMode } from '@/lib/video-snapshot';
 import {
   chooseSubtitleTrack,
   DEFAULT_SUBTITLE_PREFERENCES,
@@ -344,6 +351,9 @@ export function VideoPanel() {
   const stateMutation = useMutation(trpc.video.state.mutationOptions());
   const closeMutation = useMutation(trpc.video.close.mutationOptions());
   const snapshotMutation = useMutation(trpc.video.snapshot.mutationOptions());
+  const frameExtractionMutation = useMutation(trpc.video.frameExtraction.mutationOptions());
+  const [lastSnapshot, setLastSnapshot] = useState<SnapshotPreview | null>(null);
+  const [snapshotFrames, setSnapshotFrames] = useState<SnapshotPreview[]>([]);
   const storyboardMutation = useMutation(trpc.video.storyboard.mutationOptions());
   const watchStateMutation = useMutation(trpc.video.watchState.mutationOptions());
   const networkProbeMutation = useMutation(trpc.video.networkProbe.mutationOptions());
@@ -826,24 +836,170 @@ export function VideoPanel() {
     },
     [openPath],
   );
-  const takeSnapshot = useCallback(async () => {
-    if (!opened?.id) return;
+  const snapshotRequest = useCallback((input?: SnapshotRequestInput) => {
     const effects = deriveVideoPreferenceEffects(videoPreferencesFromSettings(getSettingsValues()));
-    const result = await snapshotMutation.mutateAsync({
-      id: opened.id,
-      positionSec: videoRef.current?.currentTime ?? 0,
-      display: options.display,
-      format: effects.snapshotFormat,
+    const video = videoRef.current;
+    return {
+      options: {
+        format: input?.options.format ?? effects.snapshotFormat,
+        includeSubtitles: input?.options.includeSubtitles ?? effects.snapshotWithSubtitles,
+        includeAdjustments: input?.options.includeAdjustments ?? true,
+        includeCrop: input?.options.includeCrop ?? true,
+        resolution: input?.options.resolution ?? effects.snapshotResolution,
+        displayWidth: Math.round(video?.clientWidth || 1280),
+        displayHeight: Math.round(video?.clientHeight || 720),
+      },
+      directory: input?.directory ?? effects.snapshotDirectory,
+      pattern: input?.pattern ?? effects.snapshotPattern,
+    };
+  }, []);
+  const showSnapshotPreview = useCallback((preview: SnapshotPreview) => {
+    setLastSnapshot(preview);
+    toast.add({
+      title: 'Snapshot saved',
+      description: preview.savedPath
+        ? `${preview.description} · ${preview.savedPath}`
+        : preview.description,
+      actionProps: preview.savedPath
+        ? {
+            children: 'Reveal',
+            onClick: () => openPanel('files'),
+          }
+        : {
+            children: 'Open',
+            onClick: () => window.open(preview.url, '_blank', 'noopener'),
+          },
     });
-    const a = document.createElement('a');
-    a.href = result.url;
-    a.download = `${expandFilenamePattern(effects.snapshotPattern, {
-      title: opened.title,
-      positionSec: result.positionSec,
-    })}.${effects.snapshotFormat === 'png' ? 'png' : 'jpg'}`;
-    a.click();
-    toast.add({ title: 'Snapshot saved' });
-  }, [opened, options.display, snapshotMutation]);
+  }, []);
+  const takeSnapshot = useCallback(
+    async (input?: SnapshotRequestInput) => {
+      if (!opened?.id) return;
+      const request = snapshotRequest(input);
+      const result = await snapshotMutation.mutateAsync({
+        id: opened.id,
+        positionSec: videoRef.current?.currentTime ?? 0,
+        display: options.display,
+        options: request.options,
+        subtitleIndex,
+        directory: request.directory,
+        pattern: request.pattern,
+        title: opened.title,
+      });
+      if (!result.savedPath) {
+        const anchor = document.createElement('a');
+        anchor.href = result.url;
+        anchor.download = result.fileName;
+        anchor.click();
+      }
+      showSnapshotPreview({
+        url: result.url,
+        fileName: result.fileName,
+        description: describeSnapshot(result),
+        savedPath: result.savedPath,
+      });
+    },
+    [
+      opened,
+      options.display,
+      showSnapshotPreview,
+      snapshotMutation,
+      snapshotRequest,
+      subtitleIndex,
+    ],
+  );
+  const copyFrame = useCallback(
+    async (input: SnapshotRequestInput) => {
+      if (!opened?.id) return;
+      const request = snapshotRequest(input);
+      const result = await snapshotMutation.mutateAsync({
+        id: opened.id,
+        positionSec: videoRef.current?.currentTime ?? 0,
+        display: options.display,
+        // Clipboard images are PNG in every browser that supports them.
+        options: { ...request.options, format: 'png' },
+        subtitleIndex,
+        directory: '',
+        pattern: request.pattern,
+        title: opened.title,
+      });
+      const blob = await (await fetch(result.url)).blob();
+      const dataUrl = await blobToDataUrl(blob);
+      recordClipboard({ imageDataUrl: dataUrl, text: result.fileName }, 'Video snapshot');
+      let copied = false;
+      try {
+        await navigator.clipboard.write([new ClipboardItem({ 'image/png': blob })]);
+        copied = true;
+      } catch {
+        copied = false;
+      }
+      showSnapshotPreview({
+        url: result.url,
+        fileName: result.fileName,
+        description: describeSnapshot(result),
+        savedPath: null,
+      });
+      toast.add({
+        title: copied
+          ? 'Frame copied to clipboard'
+          : 'Frame saved to clipboard history (browser refused image copy)',
+      });
+    },
+    [
+      opened,
+      options.display,
+      showSnapshotPreview,
+      snapshotMutation,
+      snapshotRequest,
+      subtitleIndex,
+    ],
+  );
+  const extractFrames = useCallback(
+    async (
+      input: SnapshotRequestInput & {
+        mode: FrameExtractionMode;
+        count: number;
+        intervalSec: number;
+        sceneThreshold: number;
+      },
+    ) => {
+      if (!opened?.id) return;
+      const request = snapshotRequest(input);
+      const result = await frameExtractionMutation.mutateAsync({
+        id: opened.id,
+        mode: input.mode,
+        startSec: input.mode === 'burst' ? (videoRef.current?.currentTime ?? 0) : 0,
+        endSec: null,
+        count: input.count,
+        intervalSec: input.intervalSec,
+        sceneThreshold: input.sceneThreshold,
+        display: options.display,
+        options: request.options,
+        subtitleIndex,
+        directory: request.directory,
+        pattern: request.pattern,
+        title: opened.title,
+      });
+      const previews = result.frames.map((frame) => ({
+        url: frame.url,
+        fileName: frame.fileName,
+        description: describeSnapshot(frame),
+        savedPath: frame.savedPath,
+      }));
+      setSnapshotFrames(previews);
+      if (previews[0]) showSnapshotPreview(previews[0]);
+      toast.add({
+        title: `Extracted ${previews.length} frame${previews.length === 1 ? '' : 's'} (${result.mode})`,
+      });
+    },
+    [
+      frameExtractionMutation,
+      opened,
+      options.display,
+      showSnapshotPreview,
+      snapshotRequest,
+      subtitleIndex,
+    ],
+  );
   const setQualityHeight = useCallback((height: number | null) => {
     setQuality(height);
     const player = playerRef.current as unknown as {
@@ -1188,6 +1344,17 @@ export function VideoPanel() {
               }
               onApply={applyAudio}
               onClientPrefs={updateAudioClientPrefs}
+            />
+          }
+          snapshotSection={
+            <VideoSnapshotSection
+              disabled={!opened}
+              busy={snapshotMutation.isPending || frameExtractionMutation.isPending}
+              lastSnapshot={lastSnapshot}
+              frames={snapshotFrames}
+              onTake={(input) => void takeSnapshot(input)}
+              onCopyFrame={(input) => void copyFrame(input)}
+              onExtract={(input) => void extractFrames(input)}
             />
           }
           subtitlesSection={
