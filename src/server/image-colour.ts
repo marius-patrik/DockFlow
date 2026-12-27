@@ -10,6 +10,7 @@ import {
   assignRgb,
   buildIccProfile,
   COLOUR_CASES,
+  COLOUR_PROOF_PRESETS,
   convertRgb,
   DEFAULT_COLOUR_POLICY,
   deltaE76,
@@ -20,7 +21,6 @@ import {
   gamutStats,
   parseIccProfile,
   pngCrc,
-  COLOUR_PROOF_PRESETS,
   resolveMismatch,
   rgbToLab,
   simulateColourBlindness,
@@ -133,22 +133,41 @@ export function verifyColour(): { passed: number; total: number; results: Probe[
   const prophoto = parseIccProfile(buildIccProfile('prophoto'));
   add(
     'icc-parse',
-    Math.abs((prophoto?.gamma ?? 0) - 1.8) < 0.01 && parseIccProfile(new Uint8Array([1, 2, 3])) === null,
+    Math.abs((prophoto?.gamma ?? 0) - 1.8) < 0.01 &&
+      parseIccProfile(new Uint8Array([1, 2, 3])) === null,
     `ProPhoto gamma ${prophoto?.gamma}, junk rejected`,
   );
 
   // Minimal JPEG: SOI + APP0 + SOS + scan + EOI (segment surgery only).
   const jpeg = new Uint8Array([
-    0xff, 0xd8, 0xff, 0xe0, 0, 16, ...new Array(14).fill(0x4a),
-    0xff, 0xda, 0, 8, 1, 1, 0, 0, 0x3f, 0, 0x11, 0x22, 0xff, 0xd9,
+    0xff,
+    0xd8,
+    0xff,
+    0xe0,
+    0,
+    16,
+    ...new Array(14).fill(0x4a),
+    0xff,
+    0xda,
+    0,
+    8,
+    1,
+    1,
+    0,
+    0,
+    0x3f,
+    0,
+    0x11,
+    0x22,
+    0xff,
+    0xd9,
   ]);
   const profile = buildIccProfile('adobe-rgb');
   const embeddedJpeg = embedJpegIcc(jpeg, profile);
   const extracted = extractJpegIcc(embeddedJpeg);
   add(
     'jpeg-app2',
-    extracted?.length === profile.length &&
-      stripJpegIcc(embeddedJpeg).length === jpeg.length,
+    extracted?.length === profile.length && stripJpegIcc(embeddedJpeg).length === jpeg.length,
     `APP2 round-trip ${extracted?.length} bytes, strip restores ${jpeg.length}`,
   );
 
@@ -159,13 +178,28 @@ export function verifyColour(): { passed: number; total: number; results: Probe[
     const body = new Uint8Array([...typeBytes, ...data]);
     const crc = pngCrc(body);
     return new Uint8Array([
-      0, 0, 0, data.length, ...body,
-      (crc >>> 24) & 255, (crc >>> 16) & 255, (crc >>> 8) & 255, crc & 255,
+      0,
+      0,
+      0,
+      data.length,
+      ...body,
+      (crc >>> 24) & 255,
+      (crc >>> 16) & 255,
+      (crc >>> 8) & 255,
+      crc & 255,
     ]);
   };
   const png = new Uint8Array([
-    137, 80, 78, 71, 13, 10, 26, 10,
-    ...chunk('IHDR', ihdrData), ...chunk('IEND', new Uint8Array()),
+    137,
+    80,
+    78,
+    71,
+    13,
+    10,
+    26,
+    10,
+    ...chunk('IHDR', ihdrData),
+    ...chunk('IEND', new Uint8Array()),
   ]);
   const embeddedPng = embedPngIcc(png, 'Adobe RGB (1998)', new Uint8Array(deflateSync(profile)));
   const foundPng = extractPngIccCompressed(embeddedPng);
@@ -183,7 +217,12 @@ export function verifyColour(): { passed: number; total: number; results: Probe[
     assignRgb(red).join() === '255,0,0' && converted[0] < 255 && converted[0] > 180,
     `assign keeps 255,0,0; convert to Adobe RGB gives ${converted.join(',')}`,
   );
-  const mismatch = resolveMismatch(DEFAULT_COLOUR_POLICY, 'rgb', 'Adobe RGB (1998)', 'sRGB IEC61966-2.1');
+  const mismatch = resolveMismatch(
+    DEFAULT_COLOUR_POLICY,
+    'rgb',
+    'Adobe RGB (1998)',
+    'sRGB IEC61966-2.1',
+  );
   add('mismatch-policy', mismatch.action === 'convert' && mismatch.mismatch, mismatch.reason);
   const absolute = convertRgb([255, 255, 255], 'prophoto', 'srgb', 'absolute');
   const relative = convertRgb([255, 255, 255], 'prophoto', 'srgb', 'relative');
@@ -198,18 +237,29 @@ export function verifyColour(): { passed: number; total: number; results: Probe[
     COLOUR_PROOF_PRESETS.map((p) => p.name).join('; '),
   );
   const sim = simulateColourBlindness(red, 'deuteranopia');
-  add('colour-blindness', sim[0] === 159 && sim[1] === 179, `red under deuteranopia ${sim.join(',')}`);
+  add(
+    'colour-blindness',
+    sim[0] === 159 && sim[1] === 179,
+    `red under deuteranopia ${sim.join(',')}`,
+  );
   const pixels = new Uint8Array([255, 0, 0, 255, 128, 128, 128, 255]);
   const stats = gamutStats(pixels, 'prophoto', 'srgb');
-  add('gamut-warning', stats.total === 2 && stats.outOfGamut === 1, `${stats.outOfGamut}/${stats.total} out of sRGB gamut from ProPhoto`);
+  add(
+    'gamut-warning',
+    stats.total === 2 && stats.outOfGamut === 1,
+    `${stats.outOfGamut}/${stats.total} out of sRGB gamut from ProPhoto`,
+  );
   const lab = rgbToLab(red, 'srgb');
   add(
     'lab-deltae',
     Math.abs(lab[0] - 54.29) < 1.5 && deltaE76(red, red) === 0,
     `sRGB red Lab ${lab.map((v) => v.toFixed(1)).join(', ')} (ref 54.3, 80.8, 69.9 D50)`,
   );
-  add('lut-cmyk', srgb?.lutTags.length === 0, 'matrix profile carries no LUT tags; parser reports them when present');
+  add(
+    'lut-cmyk',
+    srgb?.lutTags.length === 0,
+    'matrix profile carries no LUT tags; parser reports them when present',
+  );
 
   return { passed: results.filter((r) => r.pass).length, total: results.length, results };
 }
-

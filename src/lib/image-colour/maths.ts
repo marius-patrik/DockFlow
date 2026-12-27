@@ -59,9 +59,7 @@ export function spaceMatrix(space: WorkingSpace, adapt = true): Mat {
     [cols[0][2], cols[1][2], cols[2][2]],
   ];
   const scales = mul(invert(primaries), xyToXyz(space.white));
-  const scaled = primaries.map((row) =>
-    row.map((v, j) => v * scales[j]),
-  ) as Mat;
+  const scaled = primaries.map((row) => row.map((v, j) => v * scales[j])) as Mat;
   return adapt ? mulMat(adaptMatrix(space.white), scaled) : scaled;
 }
 
@@ -147,14 +145,24 @@ export function gamutStats(
 
 export type ColourBlindness = 'deuteranopia' | 'protanopia' | 'tritanopia';
 const CB_MATRICES: Record<ColourBlindness, Mat> = {
-  deuteranopia: [[0.625, 0.375, 0], [0.7, 0.3, 0], [0, 0.3, 0.7]],
-  protanopia: [[0.567, 0.433, 0], [0.558, 0.442, 0], [0, 0.242, 0.758]],
-  tritanopia: [[0.95, 0.05, 0], [0, 0.433, 0.567], [0, 0.475, 0.525]],
+  deuteranopia: [
+    [0.625, 0.375, 0],
+    [0.7, 0.3, 0],
+    [0, 0.3, 0.7],
+  ],
+  protanopia: [
+    [0.567, 0.433, 0],
+    [0.558, 0.442, 0],
+    [0, 0.242, 0.758],
+  ],
+  tritanopia: [
+    [0.95, 0.05, 0],
+    [0, 0.433, 0.567],
+    [0, 0.475, 0.525],
+  ],
 };
 export function simulateColourBlindness(rgb: Rgb, kind: ColourBlindness): Rgb {
-  return mul(CB_MATRICES[kind], rgb).map((v) =>
-    Math.round(Math.min(255, Math.max(0, v))),
-  ) as Rgb;
+  return mul(CB_MATRICES[kind], rgb).map((v) => Math.round(Math.min(255, Math.max(0, v)))) as Rgb;
 }
 
 export interface ProofPreset {
@@ -169,9 +177,24 @@ export const COLOUR_PROOF_PRESETS: ProofPreset[] = [
   { id: 'legacy-windows', name: 'Legacy Windows RGB', targetSpace: 'srgb', intent: 'absolute' },
   { id: 'monitor', name: 'Monitor RGB', targetSpace: 'display-p3', intent: 'relative' },
   { id: 'internet', name: 'Internet Standard RGB (sRGB)', targetSpace: 'srgb', intent: 'relative' },
-  { id: 'deuteranopia', name: 'Colour blindness — Deuteranopia', targetSpace: 'srgb', intent: 'relative' },
-  { id: 'protanopia', name: 'Colour blindness — Protanopia', targetSpace: 'srgb', intent: 'relative' },
-  { id: 'tritanopia', name: 'Colour blindness — Tritanopia', targetSpace: 'srgb', intent: 'relative' },
+  {
+    id: 'deuteranopia',
+    name: 'Colour blindness — Deuteranopia',
+    targetSpace: 'srgb',
+    intent: 'relative',
+  },
+  {
+    id: 'protanopia',
+    name: 'Colour blindness — Protanopia',
+    targetSpace: 'srgb',
+    intent: 'relative',
+  },
+  {
+    id: 'tritanopia',
+    name: 'Colour blindness — Tritanopia',
+    targetSpace: 'srgb',
+    intent: 'relative',
+  },
 ];
 
 export type MismatchAction = 'use-embedded' | 'convert' | 'assign' | 'ask';
@@ -194,10 +217,28 @@ export function resolveMismatch(
   embeddedName: string | null,
   workingName: string,
 ): { action: MismatchAction; mismatch: boolean; reason: string } {
-  if (!embeddedName) return { action: 'assign', mismatch: false, reason: 'No embedded profile; working space assumed.' };
+  if (!embeddedName)
+    return {
+      action: 'assign',
+      mismatch: false,
+      reason: 'No embedded profile; working space assumed.',
+    };
   if (embeddedName === workingName)
-    return { action: 'use-embedded', mismatch: false, reason: 'Embedded profile matches working space.' };
+    return {
+      action: 'use-embedded',
+      mismatch: false,
+      reason: 'Embedded profile matches working space.',
+    };
   const exception = policy.exceptions[embeddedName];
-  if (exception) return { action: exception, mismatch: true, reason: `Remembered exception for ${embeddedName}.` };
-  return { action: policy[mode], mismatch: true, reason: `${mode.toUpperCase()} policy for ${embeddedName} vs ${workingName}.` };
+  if (exception)
+    return {
+      action: exception,
+      mismatch: true,
+      reason: `Remembered exception for ${embeddedName}.`,
+    };
+  return {
+    action: policy[mode],
+    mismatch: true,
+    reason: `${mode.toUpperCase()} policy for ${embeddedName} vs ${workingName}.`,
+  };
 }

@@ -34,8 +34,18 @@ function textTag(text: string): number[] {
 function descTag(text: string): number[] {
   const ascii = [...enc.encode(text), 0];
   return pad4([
-    ...sig('desc'), 0, 0, 0, 0, ...u32be(ascii.length), ...ascii,
-    ...u32be(0), ...u32be(0), 0, 0, ...new Array(67).fill(0),
+    ...sig('desc'),
+    0,
+    0,
+    0,
+    0,
+    ...u32be(ascii.length),
+    ...ascii,
+    ...u32be(0),
+    ...u32be(0),
+    0,
+    0,
+    ...new Array(67).fill(0),
   ]);
 }
 
@@ -43,8 +53,7 @@ function descTag(text: string): number[] {
 export function buildIccProfile(spaceId: string): Uint8Array {
   const space = workingSpace(spaceId);
   const matrix = spaceMatrix(space);
-  const col = (j: number): [number, number, number] =>
-    [matrix[0][j], matrix[1][j], matrix[2][j]];
+  const col = (j: number): [number, number, number] => [matrix[0][j], matrix[1][j], matrix[2][j]];
   const white: [number, number, number] = [0.9642, 1, 0.8249];
   const tags: [string, number[]][] = [
     ['desc', descTag(space.name)],
@@ -78,7 +87,14 @@ export function buildIccProfile(spaceId: string): Uint8Array {
   put(16, sig('RGB '));
   put(20, sig('XYZ '));
   const now = new Date();
-  const dt = [now.getUTCFullYear(), now.getUTCMonth() + 1, now.getUTCDate(), now.getUTCHours(), now.getUTCMinutes(), now.getUTCSeconds()];
+  const dt = [
+    now.getUTCFullYear(),
+    now.getUTCMonth() + 1,
+    now.getUTCDate(),
+    now.getUTCHours(),
+    now.getUTCMinutes(),
+    now.getUTCSeconds(),
+  ];
   dt.forEach((v, i) => put(24 + i * 2, [(v >> 8) & 255, v & 255]));
   put(36, sig('acsp'));
   put(64, sig('APPL'));
@@ -134,7 +150,9 @@ export function parseIccProfile(bytes: Uint8Array): ParsedIcc | null {
     const type = readSig(bytes, offset).trim();
     if (type === 'XYZ' && length >= 20) {
       const xyz: [number, number, number] = [
-        readS15(bytes, offset + 8), readS15(bytes, offset + 12), readS15(bytes, offset + 16),
+        readS15(bytes, offset + 8),
+        readS15(bytes, offset + 12),
+        readS15(bytes, offset + 16),
       ];
       if (tag === 'wtpt') whitePoint = xyz;
       else primaries[tag] = xyz;
@@ -182,20 +200,25 @@ function jpegSegments(jpeg: Uint8Array): { marker: number; start: number; end: n
 }
 
 const isIccSegment = (jpeg: Uint8Array, seg: { marker: number; start: number }) =>
-  seg.marker === 0xe2 &&
-  ICC_MARKER.every((b, i) => jpeg[seg.start + 4 + i] === b);
+  seg.marker === 0xe2 && ICC_MARKER.every((b, i) => jpeg[seg.start + 4 + i] === b);
 
 export function extractJpegIcc(jpeg: Uint8Array): Uint8Array | null {
   const segments = jpegSegments(jpeg);
   if (!segments) return null;
   const chunks = segments
     .filter((s) => isIccSegment(jpeg, s))
-    .map((s) => ({ seq: jpeg[s.start + 4 + ICC_MARKER.length], data: jpeg.slice(s.start + 4 + ICC_MARKER.length + 2, s.end) }))
+    .map((s) => ({
+      seq: jpeg[s.start + 4 + ICC_MARKER.length],
+      data: jpeg.slice(s.start + 4 + ICC_MARKER.length + 2, s.end),
+    }))
     .sort((a, b) => a.seq - b.seq);
   if (!chunks.length) return null;
   const out = new Uint8Array(chunks.reduce((n, c) => n + c.data.length, 0));
   let at = 0;
-  for (const c of chunks) { out.set(c.data, at); at += c.data.length; }
+  for (const c of chunks) {
+    out.set(c.data, at);
+    at += c.data.length;
+  }
   return out;
 }
 
@@ -213,7 +236,10 @@ export function embedJpegIcc(jpeg: Uint8Array, profile: Uint8Array): Uint8Array 
   parts.push(stripped.slice(2));
   const out = new Uint8Array(parts.reduce((n, p) => n + p.length, 0));
   let at = 0;
-  for (const p of parts) { out.set(p, at); at += p.length; }
+  for (const p of parts) {
+    out.set(p, at);
+    at += p.length;
+  }
   return out;
 }
 
@@ -224,11 +250,17 @@ export function stripJpegIcc(jpeg: Uint8Array): Uint8Array {
   if (!drop.length) return jpeg;
   const parts: Uint8Array[] = [];
   let cursor = 0;
-  for (const seg of drop) { parts.push(jpeg.slice(cursor, seg.start)); cursor = seg.end; }
+  for (const seg of drop) {
+    parts.push(jpeg.slice(cursor, seg.start));
+    cursor = seg.end;
+  }
   parts.push(jpeg.slice(cursor));
   const out = new Uint8Array(parts.reduce((n, p) => n + p.length, 0));
   let at = 0;
-  for (const p of parts) { out.set(p, at); at += p.length; }
+  for (const p of parts) {
+    out.set(p, at);
+    at += p.length;
+  }
   return out;
 }
 
@@ -245,7 +277,9 @@ export function pngCrc(bytes: Uint8Array): number {
   return (crc ^ 0xffffffff) >>> 0;
 }
 
-function pngChunks(png: Uint8Array): { type: string; start: number; dataStart: number; dataEnd: number; end: number }[] | null {
+function pngChunks(
+  png: Uint8Array,
+): { type: string; start: number; dataStart: number; dataEnd: number; end: number }[] | null {
   if (png.length < 8 || png[0] !== 0x89 || png[1] !== 0x50) return null;
   const chunks = [];
   let at = 8;
@@ -253,14 +287,22 @@ function pngChunks(png: Uint8Array): { type: string; start: number; dataStart: n
     const length = readU32(png, at);
     const type = readSig(png, at + 4);
     if (at + 12 + length > png.length) return null;
-    chunks.push({ type, start: at, dataStart: at + 8, dataEnd: at + 8 + length, end: at + 12 + length });
+    chunks.push({
+      type,
+      start: at,
+      dataStart: at + 8,
+      dataEnd: at + 8 + length,
+      end: at + 12 + length,
+    });
     at += 12 + length;
     if (type === 'IEND') break;
   }
   return chunks;
 }
 
-export function extractPngIccCompressed(png: Uint8Array): { name: string; compressed: Uint8Array } | null {
+export function extractPngIccCompressed(
+  png: Uint8Array,
+): { name: string; compressed: Uint8Array } | null {
   const chunk = pngChunks(png)?.find((c) => c.type === 'iCCP');
   if (!chunk) return null;
   const data = png.slice(chunk.dataStart, chunk.dataEnd);
@@ -275,7 +317,11 @@ export function embedPngIcc(png: Uint8Array, name: string, compressed: Uint8Arra
   if (!chunks?.length) return png;
   const data = new Uint8Array([...enc.encode(name.slice(0, 79)), 0, 0, ...compressed]);
   const typeAndData = new Uint8Array([...sig('iCCP'), ...data]);
-  const chunk = new Uint8Array([...u32be(data.length), ...typeAndData, ...u32be(pngCrc(typeAndData))]);
+  const chunk = new Uint8Array([
+    ...u32be(data.length),
+    ...typeAndData,
+    ...u32be(pngCrc(typeAndData)),
+  ]);
   const insertAt = chunks[0].end; // after IHDR
   const out = new Uint8Array(stripped.length + chunk.length);
   out.set(stripped.slice(0, insertAt));
@@ -289,10 +335,16 @@ export function stripPngIcc(png: Uint8Array): Uint8Array {
   if (!drop.length) return png;
   const parts: Uint8Array[] = [];
   let cursor = 0;
-  for (const c of drop) { parts.push(png.slice(cursor, c.start)); cursor = c.end; }
+  for (const c of drop) {
+    parts.push(png.slice(cursor, c.start));
+    cursor = c.end;
+  }
   parts.push(png.slice(cursor));
   const out = new Uint8Array(parts.reduce((n, p) => n + p.length, 0));
   let at = 0;
-  for (const p of parts) { out.set(p, at); at += p.length; }
+  for (const p of parts) {
+    out.set(p, at);
+    at += p.length;
+  }
   return out;
 }
