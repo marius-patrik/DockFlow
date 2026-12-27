@@ -9,6 +9,12 @@ export const WHATS_NEW: WhatsNewEntry[] = [
   {
     date: '2026-12-27',
     title:
+      'Text boxes, Quick Parts, WordArt, drop caps, signature lines, date & time and embedded objects in Document: galleries, draw-to-size and linked text boxes, Building Blocks Organizer, WordArt transforms, sign-by-typing',
+    surface: 'Document \u2192 Insert \u2192 Text box',
+  },
+  {
+    date: '2026-12-27',
+    title:
       'The Actions tab in Repository now follows the app language (English, Czech, Slovak), including workflow runs, logs, caches and billing minutes',
     surface: 'Repository',
   },

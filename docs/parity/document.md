@@ -284,20 +284,20 @@
 
 ### Text
 
-- [ ] Text box gallery + draw text box
-- [ ] Text box formatting: fill, outline, effects, columns, internal margins, autofit, wrap
-- [ ] Linked text boxes (create link, break link, next/previous)
-- [ ] Quick Parts: AutoText, document property, field
-- [ ] Building Blocks Organizer (insert, edit, delete, categories)
-- [ ] Save selection to Quick Parts / AutoText gallery
-- [ ] WordArt gallery + insert
-- [ ] WordArt text effects: transform (path/warp), outline, fill
-- [ ] Drop cap: dropped / in margin, lines to drop, distance, font
-- [ ] Signature line (Microsoft Office signature line)
-- [ ] Date & Time insert (formats, language, update automatically)
-- [ ] Object insert: create new / from file, display as icon, link to file
-- [ ] Embedded objects: edit in place, convert, packager objects
-- [ ] Horizontal line, date/time/field quick inserts
+- [x] Text box gallery + draw text box — 7-preset gallery + Draw text box drag-to-size on the page, engine `src/lib/document/insert-text.ts` unit-tested, server `document.insert.textCatalogue/textObject` auto-MCP 2026-12-27
+- [x] Text box formatting: fill, outline, effects, columns, internal margins, autofit, wrap — fill solid/gradient/none, outline colour/width/dash incl. double, shadow/glow/soft-edge/reflection/bevel, 1–4 columns + gap, four internal margins, autofit none/shape/text, wrap inline/square/tight/through/top-bottom/behind/in-front, vertical align, rotation, font/size/bold/italic/align/colour 2026-12-27
+- [x] Linked text boxes (create link, break link, next/previous) — create/break link with cycle + already-linked refusal, next/previous jump, capacity-estimated text flow across the chain with overflow reported (deterministic estimate, not full layout) 2026-12-27
+- [x] Quick Parts: AutoText, document property, field — AutoText + document-property + field catalogues as data, resolved against title/author/page/date context, server `document.insert.buildingBlocks` auto-MCP 2026-12-27
+- [x] Building Blocks Organizer (insert, edit, delete, categories) — organizer in the Text bar: search (diacritics-folded), category filter, insert, edit/delete user blocks (built-ins protected), persisted localStorage 2026-12-27
+- [x] Save selection to Quick Parts / AutoText gallery — Save selection to Quick Parts with a name; appears in the organizer under AutoText 2026-12-27
+- [x] WordArt gallery + insert — 8-style gallery with live SVG thumbnails, insert or restyle selected WordArt 2026-12-27
+- [x] WordArt text effects: transform (path/warp), outline, fill — transforms arch-up/down, wave, circle (text paths), chevron, triangle, slant, fade; fill solid/gradient/none, outline colour/width, effects, letter spacing (PDF fallback is boxed text) 2026-12-27
+- [x] Drop cap: dropped / in margin, lines to drop, distance, font — paragraph attrs dropCapMode/Lines/DistanceCm/Font, ::first-letter rendering, Typst paragraph marker round-trip unit-tested 2026-12-27
+- [x] Signature line (Microsoft Office signature line) — signer name/title/email, instructions, show date, allow comments, typed-name signing with date (no certificate cryptography) 2026-12-27
+- [x] Date & Time insert (formats, language, update automatically) — 8 formats, EN/CS/SK language picker, update-automatically field token resolved on render, server `document.insert.dateTime` auto-MCP 2026-12-27
+- [x] Object insert: create new / from file, display as icon, link to file — create new by type or from file (payload read, capped), display-as-icon, link-to-file flag 2026-12-27
+- [x] Embedded objects: edit in place, convert, packager objects — content edited in place as text payload, convert between document/spreadsheet/chart/presentation/image/package types; packager objects carry file name + payload (native OLE binaries not executed) 2026-12-27
+- [x] Horizontal line, date/time/field quick inserts — 5 horizontal-line styles beside the horizontal-rule insert; date/time + field quick inserts in Quick Parts/Date & time tabs 2026-12-27
 
 ### Symbols
 

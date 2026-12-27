@@ -245,13 +245,13 @@ ADR-0015.
 
 ### 5.11 Document — partial
 One editor for any file type. Tiptap WYSIWYG (styles/tables/tasks/images/
-links/shapes+icons/SmartArt/charts/header-footer galleries + page numbering/highlight/align/character formatting (font/size/underline styles/advanced/OpenType features/run language)/paragraph formatting (line spacing, space before/after, indent, shading, borders, text direction)/list formatting (bullet library + custom symbol, numbering formats, start-at/restart, legal multilevel)/find-replace/outline/comments/word count), Typst
+links/shapes+icons/SmartArt/charts/header-footer galleries + page numbering/text boxes + linked boxes/Quick Parts + Building Blocks Organizer/WordArt/drop cap/signature line/date & time/embedded objects/horizontal line/highlight/align/character formatting (font/size/underline styles/advanced/OpenType features/run language)/paragraph formatting (line spacing, space before/after, indent, shading, borders, text direction)/list formatting (bullet library + custom symbol, numbering formats, start-at/restart, legal multilevel)/find-replace/outline/comments/word count), Typst
 source (Monaco + server-compile PDF preview), LaTeX, Markdown;
 WYSIWYG↔Typst serializer (server `document.typst.*`); DOCX/MD/LaTeX/HTML/ODT via server pandoc
 `--sandbox`; PDF export via Typst. PDF mode: pdf.js render/annotations/
 search (client rendering) + server pdf-lib form fill/merge/split/reorder/redact and server pdf.js text extraction (`document.pdf.*`, docs/plans/server-processing-phase-1.md). Templates,
 page setup + header/footer, autosave workspace + account. Word parity
-tracked in `docs/parity/document.md` (789 items, 126 checked). ADR-0016.
+tracked in `docs/parity/document.md` (789 items, 140 checked). ADR-0016.
 
 ### 5.12 Sheet (Excel parity) — planned
 Not built. 854-item checklist in `docs/parity/sheet.md`. Stack choice
