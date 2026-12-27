@@ -1519,3 +1519,4 @@ Older entries: `docs/maintenance-log-archive.md`.
   (zero-byte/corrupt/encrypted/no-streams). Pure
   `src/lib/video-open.ts` + unit tests; server `video-open.ts`
   auto-MCP. 7 parity boxes flipped (70/474).
+- Styling §N dock/rail: magnification falloff + auto-hide reveal/hide delay + rail overflow (scroll/shrink) settings (theme-managed, shell-layout inspector keys); separate `--dock-badge-*` vars and `--activitybar-badge-offset-*` position vars, defaults chaining to the shared badge so stock is unchanged. Pure logic in `src/lib/dock-rail/`.

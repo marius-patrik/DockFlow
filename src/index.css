@@ -618,6 +618,15 @@ svg.lucide.size-12,
   --activitybar-inactive-foreground: var(--shell-foreground);
   --activitybar-active-border: transparent;
   --activitybar-badge-background: var(--primary);
+  --activitybar-badge-offset-x: var(--badge-offset-x);
+  --activitybar-badge-offset-y: var(--badge-offset-y);
+  --dock-badge-background: var(--primary);
+  --dock-badge-foreground: var(--primary-foreground);
+  --dock-badge-min-size: var(--badge-min-size);
+  --dock-badge-font-size: var(--badge-font-size);
+  --dock-badge-offset-x: var(--badge-offset-x);
+  --dock-badge-offset-y: var(--badge-offset-y);
+  --dock-badge-radius: var(--badge-radius);
   --activitybar-badge-foreground: var(--primary-foreground);
   --activitybar-border: transparent;
   --activitybar-border-width: 0px;
@@ -3979,9 +3988,45 @@ html[data-highlight-style] [data-pinned-surface="activity-bar"] button[data-high
 [data-pinned-surface="activity-bar"][data-side="right"] button[data-highlight-active] {
   box-shadow: inset -2px 0 0 var(--activitybar-active-border);
 }
-[data-pinned-surface="activity-bar"] [data-activity-badge] {
+[data-pinned-surface="activity-bar"] [data-activity-badge],
+[data-pinned-surface="activity-bar-horizontal"] [data-activity-badge] {
   background-color: var(--activitybar-badge-background);
   color: var(--activitybar-badge-foreground);
+  top: var(--activitybar-badge-offset-y);
+  right: var(--activitybar-badge-offset-x);
+}
+/* Dock badges have their own vars, chaining to the shared rail badge. */
+[data-pinned-surface="dock-floating"] [data-activity-badge] {
+  background-color: var(--dock-badge-background);
+  color: var(--dock-badge-foreground);
+  top: var(--dock-badge-offset-y);
+  right: var(--dock-badge-offset-x);
+  min-width: var(--dock-badge-min-size);
+  min-height: var(--dock-badge-min-size);
+  border-radius: var(--dock-badge-radius);
+  font-size: var(--dock-badge-font-size);
+  line-height: var(--dock-badge-min-size);
+}
+/* Rail overflow (general.railOverflow): scroll keeps button size and
+   scrolls the rail; shrink compresses buttons along the rail axis. */
+[data-pinned-surface][data-rail-overflow="scroll"] {
+  scrollbar-width: none;
+}
+[data-pinned-surface="activity-bar"][data-rail-overflow="scroll"] {
+  overflow-y: auto;
+}
+[data-pinned-surface="activity-bar-horizontal"][data-rail-overflow="scroll"] {
+  overflow-x: auto;
+}
+[data-pinned-surface="dock-floating"][data-rail-overflow="scroll"] {
+  max-width: calc(100vw - 2 * var(--shell-spacing));
+  max-height: calc(100vh - 2 * var(--shell-spacing));
+  overflow: auto;
+}
+[data-pinned-surface][data-rail-overflow="shrink"] > button {
+  flex-shrink: 1;
+  min-width: 0;
+  min-height: 0;
 }
 /* Shape system (STYLING-ENGINE §F/§G): per-surface radius/shadow/border
    style, shared rail badges, dock icon container, label fade. Defaults
