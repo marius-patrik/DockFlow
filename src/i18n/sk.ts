@@ -69,6 +69,16 @@ export default {
     filling: "Vyplnenie (filling)",
     viaFillingClass: "Vyplnené prekovenia pre {{name}}",
     viaCounts: "Prekovenia: {{tented}} zakrytých, {{covered}} prekrytých, {{plugged}} upchatých, {{filled}} vyplnených",
+  vectorCore: {
+    title: 'Jadro',
+    stableIds: 'stabilné ID',
+    frameEstimate: 'odhad snímky',
+  },
+  vectorFormats: {
+    title: 'Formáty a spätný prevod',
+    statusOnly: 'len stav (čaká sa na rozhodnutie o dekodéroch)',
+    deterministicHash: 'Deterministický hash',
+    fidelity: 'vernosť vlastného porovnania',
   },
   vectorI18n: {
     title: 'Jazyk',

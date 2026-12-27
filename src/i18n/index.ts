@@ -47,6 +47,16 @@ export const resources = {
         filling: "Filling",
         viaFillingClass: "Filled vias for {{name}}",
         viaCounts: "Vias: {{tented}} tented, {{covered}} covered, {{plugged}} plugged, {{filled}} filled",
+      vectorCore: {
+        title: 'Core engine',
+        stableIds: 'stable ids',
+        frameEstimate: 'frame estimate',
+      },
+      vectorFormats: {
+        title: 'Formats & round-trip',
+        statusOnly: 'status-only (decoder decisions pending)',
+        deterministicHash: 'Deterministic hash',
+        fidelity: 'self-diff fidelity',
       },
       vectorI18n: {
         title: 'Language',
