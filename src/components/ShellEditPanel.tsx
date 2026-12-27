@@ -7,9 +7,11 @@
  */
 import { SortableContext, useSortable } from '@dnd-kit/sortable';
 import { Trash2 } from 'lucide-react';
+import { useState } from 'react';
 import { createPortal } from 'react-dom';
 import { Check, Copy, GripVertical, Plus, RotateCcw, X } from '@/components/AnimatedIcon';
 import { ColorPicker } from '@/components/ColorPicker';
+import { GeometryProbeOverlay, type GeometryProbeReading } from '@/components/GeometryProbeOverlay';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
@@ -21,14 +23,22 @@ import {
   SelectValue,
 } from '@/components/ui/select';
 import { Slider } from '@/components/ui/slider';
+import { applyShellLayout } from '@/lib/apply-shell-layout';
+import {
+  formatProbeValue,
+  summariseMeasurements,
+} from '@/lib/geometry-probe/summarise-measurements';
 import { type SettingField, updateSettingsValues, useSetting } from '@/lib/settings';
 import { SETTINGS_SCHEMA } from '@/lib/settings-schema';
 import {
+  createShellInstance,
   findShellInstance,
   isShellElementPlaced,
   SHELL_ELEMENT_MAP,
   SHELL_ELEMENTS,
   SHELL_REGIONS,
+  type ShellElementInstance,
+  type ShellRegionId,
   withShellRegionVisible,
 } from '@/lib/shell-layout';
 import {
@@ -400,6 +410,63 @@ function RegionVisibility() {
   );
 }
 
+/**
+ * Geometry probe (STYLING-ENGINE §X): live spacing measurements over
+ * the rendered shell, drawn by GeometryProbeOverlay; this section is
+ * the toggle + verdict list. Off by default, nothing persists.
+ */
+function GeometryProbeSection() {
+  const [enabled, setEnabled] = useState(false);
+  const [reading, setReading] = useState<GeometryProbeReading | null>(null);
+  const dockOffset = useSetting<number>('general.pinnedDockOffset');
+  const summary = reading ? summariseMeasurements(reading.measurements) : null;
+  return (
+    <div className="grid gap-1.5 border-t border-border pt-2">
+      <label className="flex items-center gap-2 text-xs font-medium">
+        <input
+          type="checkbox"
+          checked={enabled}
+          onChange={(event) => {
+            setEnabled(event.target.checked);
+            if (!event.target.checked) setReading(null);
+          }}
+        />
+        Geometry probe
+      </label>
+      {enabled ? (
+        <GeometryProbeOverlay
+          dockOffset={typeof dockOffset === 'number' ? dockOffset : 4}
+          onReading={setReading}
+        />
+      ) : null}
+      {enabled && reading && summary ? (
+        <>
+          <p className="text-[11px] text-muted-foreground">
+            Spacing {formatProbeValue(reading.spacing)} · main gap{' '}
+            {formatProbeValue(reading.mainGap)} · {summary.counts.pass} pass · {summary.counts.info}{' '}
+            flex · {summary.counts.warn} warn · {summary.counts.fail} fail
+          </p>
+          {summary.problems.length === 0 ? (
+            <p className="text-[11px] text-(--success)">Every measured junction matches.</p>
+          ) : (
+            <ul className="grid gap-0.5">
+              {summary.problems.slice(0, 12).map((problem) => (
+                <li
+                  key={problem.id}
+                  className={`text-[11px] ${problem.status === 'fail' ? 'text-destructive' : 'text-(--warning)'}`}
+                >
+                  {problem.label}: {formatProbeValue(problem.value)} (expected{' '}
+                  {formatProbeValue(problem.expected)})
+                </li>
+              ))}
+            </ul>
+          )}
+        </>
+      ) : null}
+    </div>
+  );
+}
+
 export function ShellEditPanel() {
   const setEditMode = useAppStore((state) => state.setShellEditMode);
   // Portal to <body>: the panel must never be clipped by the rounded main
@@ -442,6 +509,7 @@ export function ShellEditPanel() {
       <div className="grid min-h-0 gap-3 overflow-y-auto p-3">
         <RegionVisibility />
         <Inspector />
+        <GeometryProbeSection />
         <div className="grid gap-1.5">
           <p className="text-xs font-medium tracking-wide text-muted-foreground uppercase">
             Add element
