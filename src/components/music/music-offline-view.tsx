@@ -57,7 +57,7 @@ function loadSettings(): OfflineSettings {
 
 function currentConnection() {
   const nav = navigator as Navigator & {
-    connection?: { saveData?: boolean; effectiveType?: string; type?: string };
+    connection?: { saveData?: boolean; effectiveType?: string; type?: string | undefined };
   };
   return nav.connection ?? null;
 }

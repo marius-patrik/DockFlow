@@ -91,6 +91,8 @@ import {
   parseSymbolLibrary,
   type SymbolDef,
   searchSymbols,
+  symbolBodyStyles,
+  symbolUnitCount,
 } from '../lib/kicad/symbol-library';
 import { boardInput, pointInput as point, toBoard } from './kicad-board-input';
 import { kicadCustomisationRouter } from './kicad-customisation';
@@ -105,6 +107,8 @@ import { kicadRoutingRouter } from './kicad-routing';
 import { kicadSchematicEditorRouter } from './kicad-schematic-editor';
 import { kicadSchematicFieldsRouter } from './kicad-schematic-fields';
 import { schematicInput, schematicText, toSchematic } from './kicad-schematic-input';
+import { kicadSchematicSymbolsRouter } from './kicad-schematic-symbols';
+import { kicadSchematicWiringRouter } from './kicad-schematic-wiring';
 import { kicadScriptingRouter } from './kicad-scripting';
 import { kicadSetupRouter } from './kicad-setup';
 import { kicadSpiceRouter } from './kicad-spice';
@@ -123,6 +127,10 @@ function symbolSummary(def: SymbolDef) {
     description: def.description,
     keywords: def.keywords,
     footprint: def.footprint,
+    datasheet: def.datasheet ?? '',
+    footprintFilters: def.footprintFilters ?? [],
+    unitCount: symbolUnitCount(def),
+    bodyStyles: symbolBodyStyles(def),
     pins: def.pins,
     graphics: def.graphics,
   };
@@ -136,6 +144,8 @@ export const kicadRouter = t.router({
   zones: kicadZonesRouter,
   graphics: kicadGraphicsRouter,
   schematicEditor: kicadSchematicEditorRouter,
+  schematicSymbols: kicadSchematicSymbolsRouter,
+  schematicWiring: kicadSchematicWiringRouter,
   view3d: kicadView3dRouter,
   symbol: kicadSymbolRouter,
   footprint: kicadFootprintRouter,

@@ -54,7 +54,7 @@ export async function fetchGatewayModels(timeoutMs = 3000): Promise<GatewayModel
     });
     if (result.status < 200 || result.status >= 300) return { gateway: 'down', models: [] };
     const data = JSON.parse(Buffer.from(result.body).toString('utf8')) as {
-      data?: Array<{ id?: unknown }> | undefined;
+      data?: Array<{ id?: unknown | undefined }> | undefined;
     };
     const models = (data.data ?? [])
       .map((entry) => entry.id)
@@ -214,8 +214,8 @@ function firstText(parts: unknown): string {
     if (
       part &&
       typeof part === 'object' &&
-      (part as { type?: unknown }).type === 'text' &&
-      typeof (part as { text?: unknown }).text === 'string'
+      (part as { type?: unknown | undefined }).type === 'text' &&
+      typeof (part as { text?: unknown | undefined }).text === 'string'
     ) {
       return ((part as { text: string }).text ?? '').trim();
     }

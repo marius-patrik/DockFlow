@@ -373,8 +373,8 @@ export async function runPythonScript(input: {
   board: Board;
   schematic: Schematic;
   projectName: string;
-  pluginCommand?: string;
-  timeoutMs?: number;
+  pluginCommand?: string | undefined;
+  timeoutMs?: number | undefined;
 }): Promise<ScriptRunResult> {
   const started = Date.now();
   const dir = await mkdtemp(join(tmpdir(), 'dockflow-kicad-script-'));

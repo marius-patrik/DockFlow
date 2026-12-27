@@ -1,6 +1,101 @@
 # Plan + contract: Blender-parity 3D editor panel
 
-Status: slice 20 implemented 2026-12-27 (§7 UV unwrapping &
+Status: slice 24 implemented 2026-12-27 (§8 baking. Contract:
+`src/lib/blender/baking.ts` — 14 bake types (combined/diffuse/
+glossy/transmission/emission/environment/shadow/AO/normal/
+roughness/metallic/UV/position/vector displacement) rasterised
+in UV space server-side from the evaluated shader graph + paint
+slots + scene lights; BVH shadow rays + hemisphere AO from scene
+geometry, gradient environment, direct/indirect/colour pass
+toggles, margin dilation, clear/composite, named/render UV map
+(smart-unwrap fallback with warning), UDIM tile selection,
+selected-to-active (nearest source surface, extrusion/ray
+distance, cage UVs), multires normal/vector-displacement delta,
+deterministic pixels, data bakes nonColor / colour bakes sRGB.
+Procedures `blender.bakeCatalogue/bake/bakeAll` auto-MCP write
+into image data-blocks (naming pattern {object}/{material}/
+{type}/{tile}); Baking section in Material properties.
+Lighting is a documented Cycles approximation, not a path
+tracer; progress/cancel job queue + geometry-node attribute
+bake remain. Verified unit tests 7/7 + blender-smoke all ok
+incl. MCP projection). Slice 23 implemented 2026-12-27 (§8 image data-blocks +
+texture paint slots. Contract: scene document
+`images: BlenderImage[]` data-blocks (id/name, width/height
+<=512, source generated|packed|external, generatedType
+blank|uvGrid|colorGrid, colour space sRGB|linear|nonColor|acescg,
+alphaMode straight|premultiplied|none, interpolation
+linear|closest|cubic|smart, extension repeat|clip|extend|mirror,
+fakeUser, filepath, packed RGBA pixels as base64; generated
+images compute pixels deterministically until painted/uploaded,
+then materialise packed). Materials carry
+`paintSlots: [{id,name,channel,imageId,blendMode,opacity,uvMap}]`
++ `activePaintSlot`, channels baseColor|roughness|metallic|
+normal|emission, blend mix|multiply|add|subtract|overlay|
+screen|darken|lighten. Engine `src/lib/blender/images.ts`:
+junk-tolerant normalisation (unique ids/names, dangling paint
+slots nulled), generated pixel patterns, sampling with
+extension/interpolation/colour-space conversion, UV paint
+strokes (dabs, radius, strength, falloff, blend), paint-slot
+operators + per-channel layer composite, user statistics.
+Image/Environment shader nodes sample real image data-blocks
+(props.image = id or name; node props override sampling);
+viewport maps the base-colour paint composite (or image node)
+through UVs; glTF export embeds baseColorTexture PNG.
+Procedures `blender.images/imageCreate/imageUpload/imageUpdate/
+imageOperator/imageSample/paintSlotOperator/texturePaintStroke`
+auto-MCP; Image + texture paint section in Material properties
+(generate/upload, settings, paint-slot stack, UV canvas painting).
+Baking + node groups are the next §8 slices; verified unit
+tests 10/10 + blender-smoke all ok incl. MCP projection).
+Slice 22 implemented 2026-12-27 (§8 shader node graph
+core. Contract: `BlenderMaterial.nodeTree { nodes, links }` —
+typed sockets (shader/color/float/vector, implicit conversion
+between the value types), 60+ node catalogue as data
+(`src/lib/blender/shader-nodes.ts`: output, Principled + 16 BSDF/
+volume shaders, mix/add, input, procedural texture, colour,
+converter, vector, reroute/frame, script status), graph operators
+(add/remove/duplicate/mute/link/unlink/setInput/setProp/setStops/
+move/rename/autoLayout/reset) validating sockets, type
+compatibility and acyclicity. Evaluation
+(`shader-evaluate.ts`, server-side) samples the graph at
+UV/position/normal/view to an effective Principled set + volume/
+displacement readouts; procedural textures are deterministic
+seeded hash noise (noise/voronoi/wave/magic/brick/checker/
+gradient/white-noise/gabor/sky), image/environment nodes report
+placeholder colour until image data-blocks land. Procedures
+`blender.shaderNodeCatalogue/materialNodeTree/
+materialNodeOperator/materialNodeEvaluate/materialNodePreview`
+auto-MCP; Shader nodes section in Material properties (searchable
+add menu, node inspector, link pickers, ramp stops, evaluated
+readout + UV preview); viewport + glTF consume the evaluated
+material. Node groups, image data-blocks/texture paint and baking
+are the next §8 slices).
+Slice 21 implemented 2026-12-27 (§8 shading/materials
+core. Contract: scene document `materials: BlenderMaterial[]`
+data-blocks (id/name/useNodes, full Principled BSDF input set,
+blend/shadow mode, backface culling, transparent shadow, pass
+index, line-art alpha, displacement method/midlevel/scale,
+viewport colour, preview type, fake user); objects carry
+`materialSlots: [{materialId, link}]` + `activeMaterialSlot`;
+meshes carry per-face `faceMaterialIndices`. Engine
+`src/lib/blender/materials.ts`: junk-tolerant normalisation
+(unique ids, dangling slots nulled, face indices aligned),
+14-preset material library, slot add/remove/move/assign/copy/
+link with face remapping, assign/select faces by slot,
+statistics (users/slots/faces), deterministic preview SVG
+(sphere/cube/hair/cloth), three.js MeshPhysicalMaterial viewport
+parameters, glTF material mapping (core PBR + transmission/ior/
+clearcoat/sheen/specular/iridescence KHR extensions, full
+Principled set in extras) with one glTF primitive per used slot.
+Procedures `blender.materials/materialCreate/materialUpdate/
+materialOperator/materialSlot/materialAssignFaces/
+materialSelectFaces/materialPreview/materialStatistics`
+auto-MCP; Material properties sidebar (slots, library, preview,
+all Principled inputs, settings, face assignment); viewport
+renders per-slot physical materials via geometry groups.
+Shader-node graph editor, texture nodes/images and baking are
+the next §8 slices; texture paint builds on slots + UV maps).
+Slice 20 implemented 2026-12-27 (§7 UV unwrapping &
 editing core. Contract: `BlenderMesh.uv` holds
 `{ maps: [{ name, uvs: Vec2[][] (per face, per corner),
 pinned?: boolean[][] }], activeIndex, renderIndex,

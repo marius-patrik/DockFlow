@@ -3672,3 +3672,202 @@ Older entries: `docs/maintenance-log-archive.md`.
   sidebar tab; 8 new `illustrator.*` procedures auto-MCP. Unit
   16/16 new, illustrator smoke all ok. 11 parity boxes flipped
   (334 checked / 380 open).
+- 2026-12-27: code quality: `src/server/lsp/router.ts` (451 → 10)
+  split one function per file into `src/server/lsp/router/` (inputs
+  with deduplicated `rangeInput`, checked path, compact
+  location/locations/symbols, position tool, code-action fetch,
+  procedure groups in original order); migration barrel keeps the
+  public API, procedure names/order identical (18), MCP projection
+  unchanged. New helper unit tests 5/5. Behaviour identical.
+- 2026-12-27: strict exact-optional slice 6: diagnostics-targeted
+  widening across model/props types (incl. multiline/nested members),
+  PartialUndefined patch inputs, omitUndefined at Octokit/three.js
+  boundaries, ProfileDiffView ALL_FIELDS import fixed. Measured
+  437 -> 395 diagnostics, zero TS2375/TS2379 remaining; baseline
+  shrunk 437 -> 395. Unit tests omit-undefined/insert-tables/styles/
+  geometry-probe/illustrator-lifecycle/image-workspace 57/57.
+- 2026-12-27: Image parity slice 22 §37 scripting/plugin API surface: catalogue (`src/lib/image-scripting.ts`), expanded sandboxed object model + guides/artboards/alpha channels/metadata in document model, plugin manifest v2 permissions/apiVersion + lifecycle, crash-isolated runPlugin, fixture verification 12/12 (`src/server/image-scripting.ts`), panel Scripting & plugin API section, 4 new `image.*` auto-MCP (314 image tools); unit tests 9/9 new + smoke slice-22 checks.
+- 2026-12-27: PCB slice 27 schematic symbols depth (§2 Symbols):
+  multi-unit/body-style model (`SymbolPin.unit/bodyStyle/graphicStyle/
+  hidden/alternates`, per-unit graphics, `PlacedSymbol.bodyStyle`,
+  KiCad 9 `(convert N)` + `(body_style N)` parse, sub-symbol suffix
+  regrouping on serialise), built-ins `Logic:74HC00` (4 NAND gates +
+  De Morgan bodies + power unit), `power:PWR_FLAG`, net-tie, jumper,
+  test point, mounting hole, logo (17 built-ins); engine
+  `src/lib/kicad/schematic-symbols.ts` (chooser ranking/recents/
+  favourites, place-next-unit, unit/gate swap, pin table with nets,
+  change symbol + update from library merge modes, link status,
+  properties validation/reorder/flags) and `kicad.schematicSymbols.*`
+  auto-MCP (332 kicad tools); panel chooser with SVG preview and
+  unit/body pickers, properties modal, pin table, edit-in-symbol-
+  editor seeding (editor conversions preserve units/body styles),
+  U1A canvas labels, annotate/ERC package-aware. Verified unit
+  tests 12/12 (74 expectations) + `scripts/kicad-smoke.ts` slice-27
+  checks; 17 parity boxes flipped (311 checked / 220 open).
+- 2026-12-27: Repository parity slice 33 — i18n Codespaces/Copilot/
+  connect-dialog surfaces (`repository.codespaces/copilot/
+  connectDialog.*`, +110 keys, 950 total, parity-gated): codespace
+  list/create/machine picker/secrets, organisation Copilot
+  plan/policies/seats, device-flow connect dialog (one-time code
+  steps, hostname, connected/disconnected). State/plan/policy and
+  secret-name validation labels localise in-component with raw
+  pass-through; connectDialog named to avoid the `repository.connect`
+  nav-label string. Smoke slice-33 wiring check added (59/59; slice
+  25/26 checks updated from English literals to i18n keys); unit
+  github-i18n + i18n-parity + codespaces/enterprise 24/24.
+  Remaining deep surfaces annotated in parity; box stays open.
+  Parity 170/176, 6 open.
+- 2026-12-27 styling §T token colours: 22 new `--editor-*` syntax
+  vars (chain defaults, stock unchanged), Monaco token rules cover
+  the full VS Code key set incl. semantic type names, VS Code
+  Dark/Light Modern hex as colour-layer data both modes; unit
+  token-colour-style 5/5 + theme-stack green, theme-drift unchanged
+  (3 known FAILs). STYLING-ENGINE 185 -> 186 done / 50 open.
+- 2026-12-27: code quality: `src/server/repos.ts` (288 → 9) split
+  one function per file into `src/server/repos/` (connection
+  resolution, GitHub error mapping, repo summary, cloned-name set,
+  inputs, owner/repo assertion, selection/discovery/clone procedure
+  groups in original order); migration barrel keeps the public API,
+  procedure names/order identical (6), MCP projection unchanged.
+  New helper unit tests 4/4. Behaviour identical.
+- 2026-12-27: VS Code slice 9 long tail 5 workbench chrome + tree
+  settings (contract `docs/plans/vscode-workbench-chrome.md`):
+  `window.menuBarVisibility` classic/compact/toggle(Alt)/hidden on
+  the menubar element (compact = one hamburger menu with the same
+  submenus, Window/Help unified as item lists), `window.commandCenter`
+  and `workbench.statusBarVisible` master switches (edit mode still
+  shows), `workbench.treeExpandMode` single/double click (twistie
+  always toggles), `workbench.listHorizontalScrolling` Explorer
+  horizontal scroll with untruncated names, `explorer.incrementalNaming`
+  simple/smart/disabled create prefill (VS Code profile ships simple).
+  All theme-managed, stock defaults reproduce Dockflow, pure
+  resolvers in `src/lib/workbench-options/`, shell-layout settingsKeys
+  declared. Parity 158 -> 164 checked / 487 open; unit tests 7/7 new.
+  Client-only.
+- Video slice 21 (2026-12-27): extensions, scripting & control
+  (§25, `docs/plans/video-extensions-control.md`) — declarative
+  validated extension manifests (sources, playlist parsers incl.
+  built-in RSS/M3U/JSON, metadata fetchers, allowlisted filter
+  presets via effects customChain), control catalogue, Media
+  Session metadata/playback/position state, rebindable video.*
+  commands + omnibar verbs, phone-remote pairing (code + QR +
+  tokenised web UI, transport only). Unit 12/12, video-smoke all
+  ok (148 checks). 6 parity boxes flipped (234 checked / 240 open);
+  global hotkeys + full menu omnibar annotated partial.
+
+- 2026-12-27: 3D parity slice 21 (§8 shading/materials core):
+  material data-blocks + object slots + per-face slot indices in
+  the scene document, full Principled BSDF input set, blend/shadow/
+  culling/pass/displacement settings, fake user + purge +
+  make-single-user, copy/link slots, assign/select faces by
+  material, 14-preset library, preview SVG (sphere/cube/hair/
+  cloth), per-slot MeshPhysicalMaterial viewport groups, glTF
+  per-slot primitives + KHR transmission/ior/clearcoat/sheen/
+  specular/iridescence; `blender.material*` auto-MCP (9 tools),
+  Material properties sidebar. Unit tests 9/9
+  (`tests/unit/blender-materials.test.ts`), blender-smoke all ok.
+  Parity boxes stay unchecked per convention (715 open), §8
+  annotated. Shader-node editor/textures/baking remain.
+- 2026-12-27 3D slice 22 (§8 shader node graph core): material
+  `nodeTree {nodes, links}`, 60+ node catalogue as data
+  (`shader-nodes.ts`), validated graph operators, deterministic
+  server-side evaluation (`shader-evaluate.ts`: procedural
+  textures, closures, mix/add, volume/displacement) driving
+  Principled inputs, viewport + glTF; `blender.shaderNode*` /
+  `materialNode*` auto-MCP (5 tools), Shader nodes section in
+  Material properties. Unit tests 14/14
+  (`tests/unit/blender-shader-nodes.test.ts`). Parity boxes stay
+  unchecked per convention (715 open), §8 annotated. Node groups,
+  image data-blocks/texture paint and baking remain.
+- 2026-12-27 3D slice 23 (§8 image data-blocks + texture paint):
+  scene `images` data-blocks (generated blank/UV-grid/colour-grid,
+  upload decode via sharp capped 512, packed RGBA base64, colour
+  space/alpha/interpolation/extension, fake user/purge), material
+  paint-slot stack (5 channels, 8 blend modes, opacity) with
+  server UV paint strokes + channel composite, Image/Environment
+  shader nodes sample real pixels, viewport UV map texture,
+  glTF baseColorTexture PNG; `blender.image*`/`paint*` auto-MCP
+  (9 tools), Images & texture paint section in Material
+  properties. Unit tests 10/10 (`tests/unit/blender-images.test.ts`),
+  blender-smoke all ok. Parity boxes stay unchecked per convention
+  (715 open), §8 annotated. Baking + node groups remain.
+- 2026-12-27 3D slice 24 (§8 baking): 14 bake types
+  (combined/diffuse/glossy/transmission/emission/environment/
+  shadow/AO/normal/roughness/metallic/UV/position/vector
+  displacement) rasterised in UV space server-side from the
+  evaluated shader graph + paint slots + scene lights; BVH
+  shadow rays + hemisphere AO, gradient environment, pass
+  toggles, margin dilation, clear/composite, UDIM tile,
+  selected-to-active + cage, multires normal/displacement,
+  deterministic; `blender.bakeCatalogue/bake/bakeAll` auto-MCP
+  write image data-blocks (naming pattern), Baking section in
+  Material properties. Unit tests 7/7
+  (`tests/unit/blender-baking.test.ts`), blender-smoke all ok.
+  Parity boxes stay unchecked per convention (715 open), §8
+  annotated. Node groups + bake job queue remain.
+- 2026-12-27: Repository parity slice 34 — i18n issue-relations/
+  PR-readiness/PR-files surfaces (`repository.relations/readiness/
+  prFiles.*`, +144 keys, 1094 total, parity-gated): parent/sub-issues
+  + progress, issue type, linked PRs/branches, transfer,
+  convert-to-discussion; merge badges, update branch,
+  auto-merge/merge queue, required approvals/checks, CODEOWNERS,
+  linked closing issues, check detail/annotations/re-run;
+  split/unified diff, ignore whitespace, viewed progress, file
+  filter/tree, expand/collapse/mark-viewed aria. Review-decision/
+  merge-method/queue-state/check/annotation-level/file-status labels
+  localise in-component with raw pass-through; server merge-guidance
+  text stays untranslated. Smoke slice-34 wiring check added (60/60;
+  slice 20 check updated from English literals to i18n keys); unit
+  github-i18n + i18n-parity 13/13. Remaining deep surfaces annotated
+  in parity; box stays open. Parity 170/176, 6 open.
+- 2026-12-27: UX phase 42 numeric-input adoption wave 9 (contract
+  `docs/plans/ux-phase42.md`): CAD optional/panel fields —
+  Electronics component power + Generative max-mass filter render
+  `OptionalNumericInput` (empty = unset/no filter, power bounds
+  0–10000 W from the server schema), Materials face index +
+  canvas calibration are number state rendering `NumericInput`,
+  `CadPanel` feature scalar/tuple fields + extrude depth render
+  the shared control (committed 0 depth still refused). No raw
+  `type="number"` remains in CAD; sliders/selects unchanged.
+  Client-only.
+- 2026-12-27: code-quality split `src/server/sheet-xlsx.ts`
+  (382 -> 8) one function per file into `src/server/sheet-xlsx/`
+  (range parse/ref, ARGB conversion, Excel cell style/conversion,
+  style application, both workbook converters; duplicated
+  merge-range parser deduplicated onto `parseCellRange`);
+  migration barrel keeps the public API, importers untouched.
+  New helper unit tests 4/4, sheet smoke all ok. Behaviour
+  identical.
+- 2026-12-27: PCB parity slice 28 schematic wires/buses/labels:
+  route modes orthogonal/45/free, endpoint snapping, auto T-join
+  junctions, no-connect flags, bus model + entries + aliases with
+  member-net connectivity, label kinds/shapes/text properties,
+  naming precedence, per-net colours, wire drag/break/delete;
+  `kicad.schematicWiring.*` auto-MCP (348 kicad tools), Wiring
+  sidebar section, unit tests 10/10, kicad-smoke all ok.
+  19 parity boxes flipped (330 checked / 201 open).
+- 2026-12-27: VS Code slice 9 long tail 6 workbench behaviour
+  settings (contract `docs/plans/vscode-workbench-behaviour.md`):
+  `workbench.activityBarCompact` 0.75x activity-bar geometry
+  (vertical + horizontal), `workbench.listKeyboardNavigation`
+  Explorer type-ahead simple/highlight/filter (diacritics-folded,
+  800 ms buffer, Escape clears), `workbench.secondarySideBarDefaultVisibility`
+  (restored layout wins on load; changing it shows/hides via the
+  edge-area toggle), `workbench.viewAlwaysShowHeaderActions`
+  (html data attr + CSS over [data-view-header-actions] clusters),
+  `chat.commandCenterEnabled` sparkle switch,
+  `window.customTitleBarVisibility` auto/never/windowed (fullscreen
+  tracked, edit mode still shows). All theme-managed, stock defaults
+  reproduce Dockflow, pure resolvers in `src/lib/workbench-options/`,
+  shell-layout settingsKeys declared. Parity 164 -> 170 checked /
+  481 open; unit tests 6/6 new. Client-only.
+- 2026-12-27: Image parity slice 23 — import workflows §38
+  (`src/lib/image-import.ts` 15-source catalogue + drop/place/
+  rasterise/profile/stack planners, `src/server/image-import.ts`
+  place embedded/linked smart objects with `placed` provenance,
+  Replace Contents, load-into-stack, ffmpeg video frames,
+  SSRF-guarded URL import, clipboard profile policy, SVG/PDF
+  rasterisation, EPS/scanner honest status; panel Import & place
+  section; 9 new `image.*` auto-MCP, 323 image tools). Verified
+  unit tests 10/10 new, verification probes 12/12, smoke slice-23
+  checks. Compound parity boxes stay unchecked (602 open).

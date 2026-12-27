@@ -35,10 +35,10 @@ const mapCommitRow = (commit: {
   sha: string;
   commit: {
     message: string;
-    author?: { name?: string; date?: string } | null;
+    author?: { name?: string | undefined; date?: string | undefined } | null | undefined;
     verification?: { verified?: boolean; reason?: string } | null;
   };
-  author?: { login?: string; avatar_url?: string } | null;
+  author?: { login?: string; avatar_url?: string } | null | undefined;
   parents?: Array<{ sha: string }>;
 }) => ({
   sha: commit.sha,

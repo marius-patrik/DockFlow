@@ -45,9 +45,14 @@ export type GitHubRoute =
   | { kind: 'discussion'; repo: string; number: number }
   | { kind: 'profile'; login: string }
   | { kind: 'account' }
-  | { kind: 'explore'; section?: string }
-  | { kind: 'projects'; scope?: 'viewer' | 'owner' | 'repo'; owner?: string; repo?: string }
-  | { kind: 'project'; id?: string; owner?: string; number?: number };
+  | { kind: 'explore'; section?: string | undefined }
+  | {
+      kind: 'projects';
+      scope?: 'viewer' | 'owner' | 'repo' | undefined;
+      owner?: string;
+      repo?: string | undefined;
+    }
+  | { kind: 'project'; id?: string | undefined; owner?: string; number?: number | undefined };
 
 const RESERVED_PROFILE_SEGMENTS = new Set([
   'about',

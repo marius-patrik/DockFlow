@@ -37,7 +37,7 @@ export interface BrushTexture {
   invert: boolean;
   /** Grayscale image samples 0..1, row-major, for kind 'image'.
    * Bounded: at most 256×256. */
-  image?: { width: number; height: number; data: number[] };
+  image?: { width: number; height: number; data: number[] } | undefined;
 }
 
 export function defaultBrushTexture(): BrushTexture {

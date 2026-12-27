@@ -9,7 +9,7 @@ import { formatWindowTitle } from '@/lib/workbench-options/format-window-title';
  */
 export function resolveWindowTitleText(input: {
   template: unknown;
-  activeFilePath?: string | null;
+  activeFilePath?: string | null | undefined;
   activePanelTitle?: string | null;
 }): string {
   if (typeof input.template === 'string' && input.template.trim()) {

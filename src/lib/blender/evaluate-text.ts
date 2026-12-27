@@ -12,8 +12,8 @@ import type { BlenderCurve, BlenderMesh, BlenderSpline, BlenderText, Vec3 } from
 export interface TextGlyphOutline {
   anchors: Array<{
     point: { x: number; y: number };
-    inHandle?: { x: number; y: number };
-    outHandle?: { x: number; y: number };
+    inHandle?: { x: number; y: number } | undefined;
+    outHandle?: { x: number; y: number } | undefined;
   }>;
   closed: boolean;
 }

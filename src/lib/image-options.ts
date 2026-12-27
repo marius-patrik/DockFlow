@@ -34,11 +34,11 @@ export interface ToolOptionField {
   kind: OptionFieldKind;
   default: boolean | number | string;
   /** select choices */
-  options?: string[];
-  min?: number;
-  max?: number;
-  step?: number;
-  unit?: string;
+  options?: string[] | undefined;
+  min?: number | undefined;
+  max?: number | undefined;
+  step?: number | undefined;
+  unit?: string | undefined;
 }
 
 export interface ToolOptionsDef {
@@ -1066,7 +1066,7 @@ export interface DialogDef {
   preview: 'live' | 'on-demand' | 'none';
   /** backed by a real procedure/panel surface vs stated status */
   available: boolean;
-  status?: string;
+  status?: string | undefined;
 }
 
 const dlg = (
@@ -1412,9 +1412,9 @@ export function dialogCancel(session: DialogSession): DialogSession {
 export function imageSizeEstimate(input: {
   width: number;
   height: number;
-  channels?: number;
-  bitDepth?: number;
-  layers?: number;
+  channels?: number | undefined;
+  bitDepth?: number | undefined;
+  layers?: number | undefined;
 }): { pixels: number; uncompressedBytes: number; estimatedPsdBytes: number; megapixels: number } {
   const width = Math.max(1, Math.round(input.width));
   const height = Math.max(1, Math.round(input.height));
@@ -1448,7 +1448,7 @@ export type PresetType = (typeof PRESET_TYPES)[number];
 
 export interface PresetItem {
   name: string;
-  data?: Record<string, unknown>;
+  data?: Record<string, unknown> | undefined;
 }
 export type PresetLibrary = Record<PresetType, PresetItem[]>;
 
@@ -1489,9 +1489,9 @@ export function presetManagerOp(
   op: {
     type: PresetType;
     action: 'load' | 'append' | 'replace' | 'reset' | 'rename' | 'delete';
-    items?: PresetItem[];
-    name?: string;
-    newName?: string;
+    items?: PresetItem[] | undefined;
+    name?: string | undefined;
+    newName?: string | undefined;
   },
 ): PresetLibrary {
   const next = normalizePresetLibrary(library);

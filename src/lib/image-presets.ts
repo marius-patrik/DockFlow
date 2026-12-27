@@ -1016,10 +1016,10 @@ export interface PresetSearchHit extends PresetContentItem {
 export function searchPresets(
   query: string,
   options: {
-    type?: PresetContentType;
-    userItems?: PresetContentItem[];
-    includeBuiltin?: boolean;
-    limit?: number;
+    type?: PresetContentType | undefined;
+    userItems?: PresetContentItem[] | undefined;
+    includeBuiltin?: boolean | undefined;
+    limit?: number | undefined;
   } = {},
 ): PresetSearchHit[] {
   const q = fold(query.trim());
@@ -1135,7 +1135,7 @@ const FILE_EXTENSIONS: Record<PresetContentType, string> = {
  */
 export function exportPresetFile(
   state: PresetContentState,
-  type?: PresetContentType,
+  type?: PresetContentType | undefined,
 ): { filename: string; mime: string; content: string; count: number } {
   const normalized = normalizePresetContentState(state);
   const items = normalized.items.filter((i) => !type || i.type === type);

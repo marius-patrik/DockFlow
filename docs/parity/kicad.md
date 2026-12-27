@@ -128,51 +128,51 @@
 
 ### Symbols
 
-- [ ] Place symbol (A): library browser with search, preview, fields
-- [ ] Symbol chooser: recently used, favourites, footprint preview
-- [ ] Multi-unit symbols: place unit A/B/C, unit swap, gate swap
-- [ ] Symbol properties dialog: reference, value, footprint, datasheet — partial slice 22: all four editable in Fields table; modal dialog pending
-- [ ] Custom fields per symbol instance (add, edit, reorder, visibility) — partial slice 22: add/edit/visibility + file-order round-trip live; reorder UI pending
+- [x] Place symbol (A): library browser with search, preview, fields — slice 27 chooser: ranked search, SVG preview, reference/value/footprint/datasheet readout, click-to-place
+- [x] Symbol chooser: recently used, favourites, footprint preview — slice 27 per-account recents/favourites persisted, footprint shown in preview
+- [x] Multi-unit symbols: place unit A/B/C, unit swap, gate swap — slice 27 `Logic:74HC00` (4 gates + power unit), placement arms next unplaced unit, swap units/gates engine + panel + `kicad.schematicSymbols.swapUnits`
+- [x] Symbol properties dialog: reference, value, footprint, datasheet — slice 27 modal dialog with validation and duplicate-reference refusal
+- [x] Custom fields per symbol instance (add, edit, reorder, visibility) — slice 27 dialog add/edit/remove/reorder/show-on-sheet, order round-trips
 - [ ] Field text properties: font, size, bold/italic, justify, colour
-- [ ] Symbol position, orientation, mirror in properties
-- [ ] Exclude from simulation / board / BOM flags per symbol — partial slice 22: all flags parse/serialize + BOM honoured, DNP/in-BOM toggles in Fields tab; sim/board toggles pending
+- [x] Symbol position, orientation, mirror in properties — slice 27 dialog X/Y, 0/90/180/270, mirror X/Y, unit and body style
+- [x] Exclude from simulation / board / BOM flags per symbol — slice 27 dialog toggles for DNP, in-BOM, on-board, exclude-from-simulation
 - [x] Do-not-populate (DNP) flag per symbol and per variant (§2 variants) — slice 22, verified tests/unit/kicad-schematic-fields.test.ts + scripts/kicad-smoke.ts (256 kicad tools)
-- [ ] Alternate body style (De Morgan) selection per unit
-- [ ] Pin table view for placed symbol (names, numbers, types, net)
-- [ ] Change symbol (replace library symbol, keep fields/position)
-- [ ] Update symbols from library (per symbol / all, field merge options)
-- [ ] Edit symbol in symbol editor from schematic (library or copy)
+- [x] Alternate body style (De Morgan) selection per unit — slice 27 Normal/De Morgan pickers in chooser, properties and selected-symbol tools; `(convert N)` round-trip
+- [x] Pin table view for placed symbol (names, numbers, types, net) — slice 27 panel table with graphic style, alternates, hidden and no-connect, nets from compiled connectivity
+- [x] Change symbol (replace library symbol, keep fields/position) — slice 27 keep/library/reset field merge modes, position/unit/body style preserved
+- [x] Update symbols from library (per symbol / all, field merge options) — slice 27 this/all with merge mode, updated/unchanged/missing report
+- [x] Edit symbol in symbol editor from schematic (library or copy) — slice 27 seeds Symbol sub-editor; editor conversions preserve units/body styles
 - [x] Embedded symbol copy in schematic file (self-contained sheets)
-- [ ] Symbol library link status: current, changed, missing
+- [x] Symbol library link status: current, changed, missing — slice 27 embedded-vs-library comparison readout + `kicad.schematicSymbols.linkStatus`
 - [x] Power symbols with hidden power pin net naming
-- [ ] Power flag (PWR_FLAG) placement and ERC semantics
-- [ ] Net tie symbols, jumper symbols (pin jumper groups)
-- [ ] Test point, mounting hole, logo/graphic symbols
-- [ ] Reference designator prefix handling and unit suffixes
+- [x] Power flag (PWR_FLAG) placement and ERC semantics — slice 27 `power:PWR_FLAG` built-in drives its net in ERC, excluded from power net naming
+- [x] Net tie symbols, jumper symbols (pin jumper groups) — slice 27 `Jumper:NetTie_2` and `Jumper:Jumper_2_Bridged` built-ins place and connect
+- [x] Test point, mounting hole, logo/graphic symbols — slice 27 `TestPoint:TestPoint`, `Mechanical:MountingHole`, `Graphic:Logo` built-ins
+- [x] Reference designator prefix handling and unit suffixes — slice 27 prefix from symbol definition, U1A/U1B suffixes on canvas, annotate keeps package units together
 
 ### Wires, buses, and connections
 
-- [ ] Draw wire (W): orthogonal segments, 45° mode, free-angle mode
-- [ ] Wire endpoints snap to pins, wires, labels, junctions
-- [ ] Junction dots: automatic on T-join, manual place/remove
-- [ ] No-connect flags on pins (X) with ERC semantics
-- [ ] Draw bus (B): thick bus lines, bus entry (diagonal stub)
-- [ ] Bus alias definitions (member list, e.g. `DATA[0..7]`)
-- [ ] Bus member naming: vector `NET[0..7]`, group `{SDA SCL}` syntax
-- [ ] Bus-to-wire connections via labels and bus entries
-- [ ] Net highlighting across sheets from any wire/label/pin
-- [ ] Highlight net colour assignment per net
-- [ ] Wire net name readout on hover / status bar
-- [ ] Drag wire segment, drag endpoint, break wire at point
-- [ ] Delete wire segment vs whole net segment chain
-- [ ] Wire styling: colour, thickness per net class / custom
-- [ ] Connection graph recomputed incrementally on every edit (server)
+- [x] Draw wire (W): orthogonal segments, 45° mode, free-angle mode — slice 28 route modes in Wiring section + canvas preview, `kicad.schematicWiring.route`
+- [x] Wire endpoints snap to pins, wires, labels, junctions — slice 28 `snapEndpoint` pins-first, canvas wire/bus/junction/no-connect clicks snap
+- [x] Junction dots: automatic on T-join, manual place/remove — slice 28 `addWire` auto T-join junctions, J tool + toggle procedure
+- [x] No-connect flags on pins (X) with ERC semantics — slice 28 X tool + toggle, canvas X markers, ERC honours flags
+- [x] Draw bus (B): thick bus lines, bus entry (diagonal stub) — slice 28 B tool thick bus rendering, diagonal `bus_entry` round-trip
+- [x] Bus alias definitions (member list, e.g. `DATA[0..7]`) — slice 28 alias editor + `setBusAlias`, `(bus_alias …)` round-trip
+- [x] Bus member naming: vector `NET[0..7]`, group `{SDA SCL}` syntax — slice 28 `expandBusMembers` vector either direction + group + alias, junk refused
+- [x] Bus-to-wire connections via labels and bus entries — slice 28 member nets in `compileNets`, labelled wire + entry joins member
+- [ ] Net highlighting across sheets from any wire/label/pin — partial slice 28: wire/label/pin highlight + readout on one sheet; multi-sheet lands with hierarchy slice
+- [x] Highlight net colour assignment per net — slice 28 net colour list, assignment stamps wire stroke colour/width
+- [x] Wire net name readout on hover / status bar — slice 26 hover highlight + slice 28 `netAtPoint` readout with colour
+- [x] Drag wire segment, drag endpoint, break wire at point — slice 28 engine + procedures + Wiring section break-at-cursor
+- [x] Delete wire segment vs whole net segment chain — slice 28 segment delete keeps remainder, chain delete removes connected wires
+- [x] Wire styling: colour, thickness per net class / custom — slice 28 stroke colour/width model + round-trip, per-net assignment
+- [ ] Connection graph recomputed incrementally on every edit (server) — partial slice 28: `compileNets` recomputes on every edit client-side and in server procedures; incremental graph pending
 
 ### Labels and hierarchy
 
-- [ ] Local label (L): attaches net name within sheet
-- [ ] Global label (Ctrl+L): shape input/output/bidirectional/tri-state/passive
-- [ ] Hierarchical label (H) on subsheet, matching sheet pin on parent
+- [x] Local label (L): attaches net name within sheet — slice 28 L tool, same-name local labels join in `compileNets`
+- [x] Global label (Ctrl+L): shape input/output/bidirectional/tri-state/passive — slice 28 kind + shape pickers, `(shape …)` round-trip
+- [ ] Hierarchical label (H) on subsheet, matching sheet pin on parent — partial slice 28: hierarchical kind + shape + naming; sheet-pin matching lands with hierarchy slice
 - [ ] Sheet pins: place, rename, reorder, direction shapes
 - [ ] Hierarchical sheet placement: file, sheet name, page number
 - [ ] Create sheet from selection / import sheet file
@@ -180,10 +180,10 @@
 - [ ] Multi-sheet projects: flat (multiple root sheets) and hierarchical
 - [ ] Reused subsheet instances with per-instance annotation
 - [ ] Sheet properties: filename, sheet name, page, fields
-- [ ] Net naming rules: local vs global vs hierarchical precedence
-- [ ] Implicit power net naming from power symbols
-- [ ] Label text properties: font, size, justify, orientation
-- [ ] Label autoplace / rotate with wire direction
+- [x] Net naming rules: local vs global vs hierarchical precedence — slice 28 global > hierarchical > local > power > generated in `compileNets`
+- [x] Implicit power net naming from power symbols — power symbols name their net in `compileNets` (PWR_FLAG excluded, slice 27)
+- [x] Label text properties: font, size, justify, orientation — slice 28 angle/justify/font size/bold/italic/colour model, canvas + round-trip
+- [x] Label autoplace / rotate with wire direction — slice 28 autoplace angle from wire under label point
 - [ ] Intersheet references: auto-generated sheet/page refs on labels
 - [ ] Pin-sheet label synchronisation (rename propagates)
 

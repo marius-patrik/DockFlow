@@ -90,7 +90,7 @@ export function detectKicadFile(name: string, text: string): KicadFileInfo {
   if (trimmed.startsWith('{')) {
     kind = kind === 'unknown' ? 'project' : kind;
     try {
-      const parsed = JSON.parse(text) as { meta?: { version?: unknown } };
+      const parsed = JSON.parse(text) as { meta?: { version?: unknown | undefined } };
       if (typeof parsed.meta?.version === 'number') version = parsed.meta.version;
     } catch {
       /* reported by round-trip */

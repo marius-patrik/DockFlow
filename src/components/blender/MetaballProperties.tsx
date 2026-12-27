@@ -28,7 +28,7 @@ const ELEMENT_TYPES: MetaballElementType[] = ['ball', 'capsule', 'plane', 'ellip
 function NumberField(props: {
   label: string;
   value: number;
-  step?: string;
+  step?: string | undefined;
   onChange: (value: number) => void;
 }) {
   const id = useId();

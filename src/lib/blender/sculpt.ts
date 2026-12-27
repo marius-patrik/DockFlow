@@ -953,7 +953,11 @@ export function applySculptFilter(
   strength: number,
   iterations: number,
   seed = 1,
-  cloth: { mass?: number; damping?: number; gravity?: number } = {},
+  cloth: {
+    mass?: number | undefined;
+    damping?: number | undefined;
+    gravity?: number | undefined;
+  } = {},
 ): BlenderMesh {
   let result = cloneSculptMesh(mesh);
   const amount = clamp(strength, -2, 2);
@@ -1112,11 +1116,11 @@ export function applySculptFaceSetOperator(
   mesh: BlenderMesh,
   operator: SculptFaceSetOperator,
   options: {
-    seed?: number;
-    count?: number;
-    activeId?: number;
-    angleDegrees?: number;
-    iterations?: number;
+    seed?: number | undefined;
+    count?: number | undefined;
+    activeId?: number | undefined;
+    angleDegrees?: number | undefined;
+    iterations?: number | undefined;
   } = {},
 ): BlenderMesh {
   const result = cloneSculptMesh(mesh);

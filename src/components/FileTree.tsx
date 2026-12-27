@@ -39,7 +39,15 @@ import type { ToolbarAction } from '@/lib/toolbar';
 import { useToolbarFocus } from '@/lib/toolbar-focus';
 import { useTRPC } from '@/lib/trpc';
 import { compactFolderChild } from '@/lib/workbench-options/compact-folder-chain';
+import { incrementalName } from '@/lib/workbench-options/incremental-name';
+import { keyboardNavMatch } from '@/lib/workbench-options/keyboard-nav-match';
 import { isExcludedPath, parseFilesExclude } from '@/lib/workbench-options/match-files-exclude';
+import { resolveIncrementalNaming } from '@/lib/workbench-options/resolve-incremental-naming';
+import { resolveListKeyboardNavigation } from '@/lib/workbench-options/resolve-list-keyboard-navigation';
+import {
+  resolveTreeExpandMode,
+  type TreeExpandMode,
+} from '@/lib/workbench-options/resolve-tree-expand-mode';
 import { resolveWorkbenchOptions } from '@/lib/workbench-options/resolve-workbench-options';
 import {
   resolveExplorerSortOrder,
@@ -127,6 +135,16 @@ export function FileTree({
   const excludePatterns = parseFilesExclude(useSetting('files.exclude'));
   const compactFolders = useSetting<boolean>('explorer.compactFolders') === true;
   const confirmDragAndDrop = useSetting<boolean>('explorer.confirmDragAndDrop') !== false;
+  const treeExpandMode = resolveTreeExpandMode(useSetting('workbench.treeExpandMode'));
+  const listHorizontalScrolling = useSetting<boolean>('workbench.listHorizontalScrolling') === true;
+  const incrementalNaming = resolveIncrementalNaming(useSetting('explorer.incrementalNaming'));
+  const listKeyboardNavigation = resolveListKeyboardNavigation(
+    useSetting('workbench.listKeyboardNavigation'),
+  );
+  const navBuffer = useRef<{ text: string; timer: ReturnType<typeof setTimeout> | null }>({
+    text: '',
+    timer: null,
+  });
   const [dragPath, setDragPath] = useState<string | null>(null);
   const [dropTargetPath, setDropTargetPath] = useState<string | null>(null);
   const workbench = resolveWorkbenchOptions({
@@ -357,12 +375,23 @@ export function FileTree({
       setDialogValue(state.kind === 'rename' ? state.entry.name : '');
       return;
     }
-    // Smart default (UX phase 33): generic prefill immediately, then
-    // refine from the target folder's siblings once listed — a late
-    // fetch only replaces the generic text, never user typing.
+    // explorer.incrementalNaming: smart = sibling/active inference
+    // (UX phase 33), simple = untitled/new-folder uniquified, disabled
+    // = empty. Generic prefill immediately, then refine from the
+    // target folder's siblings once listed — a late fetch only
+    // replaces the generic text, never user typing.
+    if (incrementalNaming === 'disabled') {
+      setDialogValue('');
+      return;
+    }
     const activeFileName = selectedFile?.split('/').pop();
+    const kind = state.kind === 'create-file' ? 'file' : 'folder';
     const generic =
-      state.kind === 'create-file' ? suggestFileName({ activeFileName }) : suggestFolderName();
+      incrementalNaming === 'simple'
+        ? incrementalName(kind)
+        : kind === 'file'
+          ? suggestFileName({ activeFileName })
+          : suggestFolderName();
     setDialogValue(generic);
     const token = dialogToken.current;
     void queryClient
@@ -370,9 +399,11 @@ export function FileTree({
       .then((data) => {
         if (dialogToken.current !== token) return;
         const suggestion =
-          state.kind === 'create-file'
-            ? suggestFileName({ siblings: data.entries, activeFileName })
-            : suggestFolderName(data.entries);
+          incrementalNaming === 'simple'
+            ? incrementalName(kind, data.entries)
+            : kind === 'file'
+              ? suggestFileName({ siblings: data.entries, activeFileName })
+              : suggestFolderName(data.entries);
         setDialogValue((current) => (current === generic ? suggestion : current));
       })
       .catch(() => undefined);
@@ -522,6 +553,7 @@ export function FileTree({
           key={entry.path}
           type="button"
           data-explorer-path={entry.path}
+          data-explorer-name={entry.name}
           {...ctxAttrs('file', { path: entry.path, name: entry.name, label: entry.name })}
           data-highlight-active={selectedFile === entry.path || undefined}
           draggable
@@ -555,7 +587,7 @@ export function FileTree({
           <FileTypeIcon name={entry.name} />
           <span
             className={cn(
-              'min-w-0 truncate',
+              listHorizontalScrolling ? 'whitespace-nowrap' : 'min-w-0 truncate',
               decorationsColors &&
                 decorationFor(entry.path) &&
                 (decorationFor(entry.path) === 'U'
@@ -590,6 +622,8 @@ export function FileTree({
         excludePatterns={excludePatterns}
         compactFolders={compactFolders}
         dragAndDrop={treeDragAndDrop}
+        expandMode={treeExpandMode}
+        horizontalScrolling={listHorizontalScrolling}
       />
     );
   };
@@ -598,6 +632,48 @@ export function FileTree({
     // biome-ignore lint/a11y/noStaticElementInteractions: tree-wide drop/paste target; rows are the keyboard path
     <div
       className={cn('flex h-full min-h-0 w-full min-w-0 flex-col', !compact && 'bg-background')}
+      onKeyDown={(event) => {
+        // workbench.listKeyboardNavigation: Explorer type-ahead.
+        if (dialog) return;
+        const target = event.target as HTMLElement;
+        if (target.closest('input, textarea, select, [contenteditable]')) return;
+        const container = event.currentTarget;
+        const clearMark = () => {
+          container
+            .querySelector('[data-keyboard-nav-match]')
+            ?.removeAttribute('data-keyboard-nav-match');
+        };
+        if (event.key === 'Escape') {
+          navBuffer.current.text = '';
+          clearMark();
+          return;
+        }
+        if (event.key.length !== 1 || event.ctrlKey || event.metaKey || event.altKey) return;
+        navBuffer.current.text += event.key;
+        if (navBuffer.current.timer) clearTimeout(navBuffer.current.timer);
+        navBuffer.current.timer = setTimeout(() => {
+          navBuffer.current.text = '';
+          clearMark();
+        }, 800);
+        const buffer = navBuffer.current.text;
+        if (listKeyboardNavigation === 'filter' && !compact) {
+          setSearchInput(buffer);
+          return;
+        }
+        const rows = [...container.querySelectorAll<HTMLElement>('[data-explorer-path]')];
+        const index = keyboardNavMatch(
+          buffer,
+          rows.map((row) => row.dataset.explorerName ?? ''),
+        );
+        const row = index >= 0 ? rows[index] : undefined;
+        if (!row) return;
+        clearMark();
+        if (listKeyboardNavigation === 'highlight') {
+          row.setAttribute('data-keyboard-nav-match', '');
+        }
+        row.focus();
+        row.scrollIntoView({ block: 'nearest' });
+      }}
       onDragOver={(event) => {
         if (dragPath) event.preventDefault();
       }}
@@ -635,8 +711,13 @@ export function FileTree({
         </div>
       ) : null}
 
-      <ScrollArea className="min-h-0 min-w-0 flex-1">
-        <div className="min-w-0 p-1.5">
+      <ScrollArea
+        className={cn(
+          'min-h-0 min-w-0 flex-1',
+          listHorizontalScrolling && '[&_[data-slot=scroll-area-viewport]]:overflow-x-auto',
+        )}
+      >
+        <div className={cn('p-1.5', listHorizontalScrolling ? 'min-w-max' : 'min-w-0')}>
           {searchQuery.length >= 2 ? (
             <WorkspaceSearchResults query={searchQuery} density={density} />
           ) : root.isPending ? (
@@ -770,6 +851,8 @@ function DirectoryNode({
   excludePatterns,
   compactFolders,
   dragAndDrop,
+  expandMode,
+  horizontalScrolling,
   labelPrefix,
 }: {
   entry: FileEntry;
@@ -784,6 +867,8 @@ function DirectoryNode({
   excludePatterns: readonly string[];
   compactFolders: boolean;
   dragAndDrop: TreeDragAndDrop;
+  expandMode: TreeExpandMode;
+  horizontalScrolling: boolean;
   /** explorer.compactFolders: joined names of the chain above this row. */
   labelPrefix?: string | undefined;
 }) {
@@ -821,6 +906,8 @@ function DirectoryNode({
           excludePatterns={excludePatterns}
           compactFolders={compactFolders}
           dragAndDrop={dragAndDrop}
+          expandMode={expandMode}
+          horizontalScrolling={horizontalScrolling}
           labelPrefix={labelPrefix ? `${labelPrefix}/${entry.name}` : entry.name}
         />
       );
@@ -830,58 +917,85 @@ function DirectoryNode({
   const label = labelPrefix ? `${labelPrefix}/${entry.name}` : entry.name;
   const decoration = decorationForPath?.(entry.path);
   const isDropTarget = dragAndDrop.dropTargetPath === entry.path;
+  const doubleClickExpand = expandMode === 'doubleClick';
 
+  const row = (
+    <button
+      type="button"
+      data-explorer-path={entry.path}
+      data-explorer-name={entry.name}
+      {...ctxAttrs('folder', { path: entry.path, name: entry.name, label })}
+      draggable
+      onDragStart={(event) => dragAndDrop.onDragStartEntry(event, entry)}
+      onDragOver={(event) => dragAndDrop.onDragOverFolder(event, entry.path)}
+      onDragLeave={() => dragAndDrop.onDragLeaveFolder(entry.path)}
+      onDrop={(event) => dragAndDrop.onDropOnFolder(event, entry.path)}
+      onClick={() => onFocusEntry(entry)}
+      onDoubleClick={doubleClickExpand ? () => setOpen((value) => !value) : undefined}
+      aria-expanded={open}
+      className={cn(
+        'flex w-full min-w-0 items-center gap-1.5 rounded-md px-2 text-left hover:bg-accent',
+        compact ? 'py-0.5 text-[13px]' : 'py-1.5 text-sm',
+        isDropTarget && 'bg-accent text-accent-foreground outline outline-1 outline-ring',
+      )}
+      style={{ paddingLeft: `${depth * treeIndent + 8}px` }}
+    >
+      {/* Twistie always toggles on single click, even in doubleClick mode. */}
+      <span
+        aria-hidden
+        onClick={
+          doubleClickExpand
+            ? (event) => {
+                event.stopPropagation();
+                setOpen((value) => !value);
+              }
+            : undefined
+        }
+        onDoubleClick={doubleClickExpand ? (event) => event.stopPropagation() : undefined}
+        className="shrink-0"
+      >
+        <ChevronRight
+          className={cn('size-3.5 shrink-0 transition-transform', open && 'rotate-90')}
+        />
+      </span>
+      <FolderTypeIcon name={entry.name} open={open} />
+      <span className={horizontalScrolling ? 'whitespace-nowrap' : 'min-w-0 truncate'}>
+        {label}
+      </span>
+      {decoration ? (
+        <span className="ml-auto shrink-0 font-mono text-[10px] text-muted-foreground">
+          {decoration}
+        </span>
+      ) : null}
+    </button>
+  );
+  const content = children.isPending ? (
+    <Skeleton className="mx-2 my-1 h-4 w-1/2" />
+  ) : children.isError ? (
+    <p className="px-2 py-1 text-xs text-destructive">{children.error.message}</p>
+  ) : visibleChildren.length === 0 ? (
+    <p
+      className="py-1 text-xs text-muted-foreground"
+      style={{ paddingLeft: `${depth * treeIndent + 36}px` }}
+    >
+      empty
+    </p>
+  ) : (
+    sortExplorerEntries(visibleChildren, sortOrder).map((child) => renderEntry(child, depth + 1))
+  );
+
+  if (doubleClickExpand) {
+    return (
+      <div className="min-w-0">
+        {row}
+        {open ? content : null}
+      </div>
+    );
+  }
   return (
     <Collapsible open={open} onOpenChange={setOpen} className="min-w-0">
-      <CollapsibleTrigger
-        render={
-          <button
-            type="button"
-            {...ctxAttrs('folder', { path: entry.path, name: entry.name, label })}
-            draggable
-            onDragStart={(event) => dragAndDrop.onDragStartEntry(event, entry)}
-            onDragOver={(event) => dragAndDrop.onDragOverFolder(event, entry.path)}
-            onDragLeave={() => dragAndDrop.onDragLeaveFolder(entry.path)}
-            onDrop={(event) => dragAndDrop.onDropOnFolder(event, entry.path)}
-            onClick={() => onFocusEntry(entry)}
-            className={cn(
-              'flex w-full min-w-0 items-center gap-1.5 rounded-md px-2 text-left hover:bg-accent',
-              compact ? 'py-0.5 text-[13px]' : 'py-1.5 text-sm',
-              isDropTarget && 'bg-accent text-accent-foreground outline outline-1 outline-ring',
-            )}
-            style={{ paddingLeft: `${depth * treeIndent + 8}px` }}
-          >
-            <ChevronRight
-              className={cn('size-3.5 shrink-0 transition-transform', open && 'rotate-90')}
-            />
-            <FolderTypeIcon name={entry.name} open={open} />
-            <span className="min-w-0 truncate">{label}</span>
-            {decoration ? (
-              <span className="ml-auto shrink-0 font-mono text-[10px] text-muted-foreground">
-                {decoration}
-              </span>
-            ) : null}
-          </button>
-        }
-      />
-      <CollapsibleContent className="min-w-0">
-        {children.isPending ? (
-          <Skeleton className="mx-2 my-1 h-4 w-1/2" />
-        ) : children.isError ? (
-          <p className="px-2 py-1 text-xs text-destructive">{children.error.message}</p>
-        ) : visibleChildren.length === 0 ? (
-          <p
-            className="py-1 text-xs text-muted-foreground"
-            style={{ paddingLeft: `${depth * treeIndent + 36}px` }}
-          >
-            empty
-          </p>
-        ) : (
-          sortExplorerEntries(visibleChildren, sortOrder).map((child) =>
-            renderEntry(child, depth + 1),
-          )
-        )}
-      </CollapsibleContent>
+      <CollapsibleTrigger render={row} />
+      <CollapsibleContent className="min-w-0">{content}</CollapsibleContent>
     </Collapsible>
   );
 }

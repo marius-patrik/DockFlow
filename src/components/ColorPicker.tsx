@@ -25,10 +25,10 @@ export function ColorPicker({
   className,
   inputClassName,
 }: {
-  id?: string;
+  id?: string | undefined;
   value: string;
   onChange: (value: string) => void;
-  label?: string;
+  label?: string | undefined;
   className?: string;
   inputClassName?: string;
 }) {

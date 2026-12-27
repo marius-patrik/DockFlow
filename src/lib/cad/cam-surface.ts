@@ -42,19 +42,23 @@ export interface AdvancedCamOutput {
   moves: CadCamMove[];
   warnings: string[];
   metrics: Record<string, number>;
-  orientation?: { aDeg: number; bDeg: number };
-  turning?: {
-    cycle: 'thread' | 'groove' | 'part' | 'transfer' | 'live-tool';
-    pitchMm?: number | undefined;
-    starts?: number | undefined;
-    infeed?: NonNullable<CadCamOperation['infeed']> | undefined;
-    events?: string[] | undefined;
-  };
-  probe?: {
-    kind: NonNullable<CadCamOperation['probeKind']>;
-    points: Array<[number, number, number]>;
-    macros: string[];
-  };
+  orientation?: { aDeg: number; bDeg: number } | undefined;
+  turning?:
+    | {
+        cycle: 'thread' | 'groove' | 'part' | 'transfer' | 'live-tool';
+        pitchMm?: number | undefined;
+        starts?: number | undefined;
+        infeed?: NonNullable<CadCamOperation['infeed']> | undefined;
+        events?: string[] | undefined;
+      }
+    | undefined;
+  probe?:
+    | {
+        kind: NonNullable<CadCamOperation['probeKind']>;
+        points: Array<[number, number, number]>;
+        macros: string[];
+      }
+    | undefined;
 }
 
 export const SURFACE_OPERATION_KINDS = new Set([

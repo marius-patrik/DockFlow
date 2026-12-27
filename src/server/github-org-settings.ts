@@ -9,6 +9,7 @@ import {
   summariseAuditEntry,
   summariseSamlState,
 } from '../lib/github-org-settings';
+import { omitUndefined } from '../lib/omit-undefined';
 import { githubClient, runGithub } from './github';
 import { protectedProcedure } from './procedure';
 
@@ -183,12 +184,15 @@ export const githubOrgSettingsProcedures = {
     .mutation(async ({ ctx, input }) => {
       const octokit = await githubClient(ctx.headers, ctx.session.user.id);
       await runGithub(() =>
-        octokit.rest.actions.setGithubActionsPermissionsOrganization({
-          org: input.org,
-          enabled_repositories: input.enabledRepositories,
-          allowed_actions: input.enabledRepositories === 'none' ? undefined : input.allowedActions,
-          sha_pinning_required: input.shaPinningRequired,
-        }),
+        octokit.rest.actions.setGithubActionsPermissionsOrganization(
+          omitUndefined({
+            org: input.org,
+            enabled_repositories: input.enabledRepositories,
+            allowed_actions:
+              input.enabledRepositories === 'none' ? undefined : input.allowedActions,
+            sha_pinning_required: input.shaPinningRequired,
+          }),
+        ),
       );
       return { updated: true };
     }),

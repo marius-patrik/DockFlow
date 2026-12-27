@@ -126,7 +126,7 @@ export async function renderFramePng(doc: ImageDocument, frame: AnimationFrame):
 export async function exportAnimatedGif(
   doc: ImageDocument,
   timeline: ImageTimeline,
-  options: { dither?: boolean; width?: number } = {},
+  options: { dither?: boolean | undefined; width?: number | undefined } = {},
 ): Promise<Buffer> {
   const frames = workAreaFrames(timeline);
   if (!frames.length) throw new Error('Timeline has no frames to export');
@@ -184,7 +184,7 @@ export interface VideoExportOptions {
   format: 'mp4' | 'webm';
   fps?: number | undefined;
   width?: number | undefined;
-  range?: { startSec: number; endSec: number };
+  range?: { startSec: number; endSec: number } | undefined;
   alpha?: boolean | undefined;
 }
 
@@ -297,7 +297,12 @@ export async function probeVideo(
       );
     });
     const parsed = JSON.parse(json) as {
-      streams?: { codec_type?: string; width?: number; height?: number; avg_frame_rate?: string }[];
+      streams?: {
+        codec_type?: string;
+        width?: number | undefined;
+        height?: number | undefined;
+        avg_frame_rate?: string;
+      }[];
       format?: { duration?: string };
     };
     const stream = parsed.streams?.find((s) => s.codec_type === 'video');
@@ -378,7 +383,7 @@ export async function normalMapFromLayer(
 export async function heightfieldObj(
   doc: ImageDocument,
   layer: ImageLayer,
-  options: { depth?: number; step?: number } = {},
+  options: { depth?: number | undefined; step?: number | undefined } = {},
 ): Promise<string> {
   const depth = options.depth ?? 1;
   const step = Math.max(1, Math.round(options.step ?? Math.max(1, doc.width / 128)));

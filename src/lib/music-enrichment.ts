@@ -201,21 +201,21 @@ export interface MbArtist {
 }
 
 interface MbArtistJson {
-  id?: string;
-  name?: string;
+  id?: string | undefined;
+  name?: string | undefined;
   'sort-name'?: string;
-  type?: string;
+  type?: string | undefined;
   country?: string;
   disambiguation?: string;
   score?: number;
   'life-span'?: { begin?: string; end?: string; ended?: boolean };
-  genres?: { name?: string; count?: number }[];
-  tags?: { name?: string; count?: number }[];
-  aliases?: { name?: string }[];
+  genres?: { name?: string | undefined; count?: number }[];
+  tags?: { name?: string | undefined; count?: number }[];
+  aliases?: { name?: string | undefined }[];
   relations?: {
-    type?: string;
+    type?: string | undefined;
     direction?: string;
-    artist?: { id?: string; name?: string };
+    artist?: { id?: string | undefined; name?: string | undefined };
     url?: { resource?: string };
   }[];
 }
@@ -249,7 +249,7 @@ export function parseMusicBrainzArtist(json: unknown): MbArtist | null {
       });
     }
   }
-  const byCount = (entries: { name?: string; count?: number }[] | undefined) =>
+  const byCount = (entries: { name?: string | undefined; count?: number }[] | undefined) =>
     [...(entries ?? [])]
       .sort((a, b) => (b.count ?? 0) - (a.count ?? 0))
       .map((entry) => entry.name ?? '')
@@ -385,12 +385,12 @@ export function parseAlbumCredits(json: unknown): AlbumCredits | null {
     return null;
   }
   const credits = Array.isArray(release['artist-credit'])
-    ? (release['artist-credit'] as { name?: string; joinphrase?: string }[])
+    ? (release['artist-credit'] as { name?: string | undefined; joinphrase?: string }[])
     : [];
   const labelInfo = Array.isArray(release['label-info'])
     ? (release['label-info'] as {
         'catalog-number'?: string;
-        label?: { name?: string };
+        label?: { name?: string | undefined } | undefined;
       }[])
     : [];
   const media = Array.isArray(release.media) ? (release.media as { 'track-count'?: number }[]) : [];

@@ -9,6 +9,8 @@
  * profiles, and document fonts with find/replace. Pure functions over
  * the document model; persistence lives in the panel/server.
  */
+
+import { omitUndefined, type PartialUndefined } from '../omit-undefined';
 import { createDocument, normalizeDocument, type VectorDocument, type VectorNode } from './model';
 import { convertColorMode } from './prepress';
 
@@ -293,9 +295,11 @@ export function specFromPreset(preset: IntentPreset, name = preset.name): NewDoc
 }
 const clamp = (v: number, lo: number, hi: number) =>
   Number.isFinite(v) ? Math.min(hi, Math.max(lo, v)) : lo;
-export function normalizeNewDocumentSpec(input: Partial<NewDocumentSpec>): NewDocumentSpec {
+export function normalizeNewDocumentSpec(
+  input: PartialUndefined<NewDocumentSpec>,
+): NewDocumentSpec {
   const base = specFromPreset(INTENT_PRESETS[0], 'Untitled artwork');
-  const spec = { ...base, ...input };
+  const spec = { ...base, ...omitUndefined(input) };
   spec.name = (spec.name || 'Untitled artwork').slice(0, 200);
   spec.width = clamp(spec.width, 0.01, 100000);
   spec.height = clamp(spec.height, 0.01, 100000);
@@ -317,7 +321,7 @@ export function normalizeNewDocumentSpec(input: Partial<NewDocumentSpec>): NewDo
   return spec;
 }
 /** Build the document: artboards laid out in the requested grid. */
-export function createFromSpec(input: Partial<NewDocumentSpec>): VectorDocument {
+export function createFromSpec(input: PartialUndefined<NewDocumentSpec>): VectorDocument {
   const spec = normalizeNewDocumentSpec(input);
   let width = unitToPoints(spec.width, spec.unit);
   let height = unitToPoints(spec.height, spec.unit);
@@ -522,7 +526,7 @@ export function documentSetup(doc: VectorDocument): DocumentSetup {
 }
 export function applyDocumentSetup(
   doc: VectorDocument,
-  setup: Partial<DocumentSetup>,
+  setup: PartialUndefined<DocumentSetup>,
 ): VectorDocument {
   const next = normalizeDocument(structuredClone(doc));
   if (setup.unit && setup.unit !== 'ft-in' && setup.unit !== 'pica')

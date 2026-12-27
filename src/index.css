@@ -924,6 +924,28 @@ svg.lucide.size-12,
   --editor-operator: var(--muted-foreground);
   --editor-tag: var(--terminal-red);
   --editor-attribute: var(--terminal-yellow);
+  --editor-constant: var(--editor-number);
+  --editor-property: var(--editor-variable);
+  --editor-parameter: var(--editor-variable);
+  --editor-namespace: var(--editor-type);
+  --editor-enum: var(--editor-type);
+  --editor-enum-member: var(--editor-constant);
+  --editor-type-parameter: var(--editor-type);
+  --editor-builtin: var(--editor-type);
+  --editor-decorator: var(--editor-function);
+  --editor-macro: var(--editor-function);
+  --editor-event: var(--editor-property);
+  --editor-readonly: var(--editor-constant);
+  --editor-regexp: var(--editor-tag);
+  --editor-escape: var(--editor-number);
+  --editor-unit: var(--editor-number);
+  --editor-invalid: var(--destructive);
+  --editor-heading: var(--editor-keyword);
+  --editor-link: var(--editor-string);
+  --editor-punctuation: var(--editor-operator);
+  --editor-label: var(--editor-attribute);
+  --editor-selector: var(--editor-attribute);
+  --editor-modifier: var(--editor-keyword);
   /* Editor geometry (§T): line-height 0 = density preset wins in
      useMonacoOptions; positive value overrides density. */
   --editor-line-height: 0;
@@ -1440,6 +1462,28 @@ html[data-tab-style] .tab-plus-after-tabs {
   --editor-operator: var(--muted-foreground);
   --editor-tag: var(--terminal-red);
   --editor-attribute: var(--terminal-yellow);
+  --editor-constant: var(--editor-number);
+  --editor-property: var(--editor-variable);
+  --editor-parameter: var(--editor-variable);
+  --editor-namespace: var(--editor-type);
+  --editor-enum: var(--editor-type);
+  --editor-enum-member: var(--editor-constant);
+  --editor-type-parameter: var(--editor-type);
+  --editor-builtin: var(--editor-type);
+  --editor-decorator: var(--editor-function);
+  --editor-macro: var(--editor-function);
+  --editor-event: var(--editor-property);
+  --editor-readonly: var(--editor-constant);
+  --editor-regexp: var(--editor-tag);
+  --editor-escape: var(--editor-number);
+  --editor-unit: var(--editor-number);
+  --editor-invalid: var(--destructive);
+  --editor-heading: var(--editor-keyword);
+  --editor-link: var(--editor-string);
+  --editor-punctuation: var(--editor-operator);
+  --editor-label: var(--editor-attribute);
+  --editor-selector: var(--editor-attribute);
+  --editor-modifier: var(--editor-keyword);
   --terminal-background: #ffffff;
   --terminal-foreground: #171717;
   --terminal-cursor: #171717;
@@ -2881,6 +2925,16 @@ html[data-tab-style][data-tab-height="spacious"] {
   --tab-pill-height: calc(var(--chrome-element-height) + 0.375rem);
   --tabbar-height: calc(var(--tab-pill-height) + 2 * var(--shell-spacing));
   --tabbar-control-size: var(--tab-pill-height);
+}
+/* workbench.viewAlwaysShowHeaderActions: hover-revealed view action
+   clusters stay visible. */
+html[data-always-show-header-actions="on"] [data-view-header-actions] {
+  opacity: 1;
+}
+/* workbench.listKeyboardNavigation=highlight: type-ahead match mark. */
+[data-keyboard-nav-match] {
+  outline: 1px solid var(--ring);
+  outline-offset: -1px;
 }
 html[data-tab-style="pill"] .dockview-theme-dark,
 html[data-tab-style="pill"] .dockview-theme-light {

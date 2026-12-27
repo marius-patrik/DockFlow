@@ -1,14 +1,18 @@
+import { deflateSync } from 'node:zlib';
 import { evaluateTransform } from './evaluate-constraints';
+import { compositePaintChannel } from './images';
 import { evaluateCurveMesh } from './evaluate-curve';
 import { evaluateMetaballFamilyMesh } from './evaluate-metaball';
 import { evaluateModifiers } from './evaluate-modifiers';
 import { normalizePointCloud } from './evaluate-point-cloud';
 import { evaluateSurfaceMesh } from './evaluate-surface';
 import { evaluateVolumeMesh } from './evaluate-volume';
+import { materialToGltf, normalizeMaterials } from './materials';
 import { faceNormal } from './mesh-operators';
 import { primitiveMesh } from './primitive-mesh';
 import { cameraFieldOfView, defaultCamera, defaultLight } from './scene-objects';
 import type { BlenderMesh, BlenderSceneDocument, PrimitiveKind, Vec3 } from './scene-types';
+import { effectiveMaterial } from './shader-evaluate';
 import { normalizeUvData } from './uv-unwrap';
 
 /** Server-side glTF 2.0 export of the scene document: primitives become
@@ -16,7 +20,14 @@ import { normalizeUvData } from './uv-unwrap';
  * cameras/lights/empties become nodes, imported mesh assets are inlined
  * as their original glTF scene under a wrapper node when they are JSON. */
 
-type Geometry = { positions: number[]; normals: number[]; indices: number[]; uvs?: number[] };
+type Geometry = {
+  positions: number[];
+  normals: number[];
+  indices: number[];
+  uvs?: number[];
+  /** Material slot per triangle (slice 21). */
+  triSlots?: number[];
+};
 
 function boxGeometry(): Geometry {
   const faces: Array<{ n: Vec3; c: Vec3[] }> = [
@@ -195,12 +206,14 @@ function meshGeometry(mesh: BlenderMesh): Geometry {
       const len = Math.hypot(a[0], a[1], a[2]) || 1;
       normals.push(a[0] / len, a[1] / len, a[2] / len);
     });
-    for (const face of mesh.faces) {
+    const triSlots: number[] = [];
+    mesh.faces.forEach((face, faceIndex) => {
       for (let i = 1; i < face.length - 1; i++) {
         indices.push(face[0] as number, face[i] as number, face[i + 1] as number);
+        triSlots.push(mesh.faceMaterialIndices?.[faceIndex] ?? 0);
       }
-    }
-    return { positions, normals, indices };
+    });
+    return { positions, normals, indices, triSlots };
   }
   const accumulated = mesh.shadeSmooth ? mesh.vertices.map((): Vec3 => [0, 0, 0]) : null;
   if (accumulated) {
@@ -215,6 +228,7 @@ function meshGeometry(mesh: BlenderMesh): Geometry {
     }
   }
   const uvs: number[] = [];
+  const triSlots: number[] = [];
   mesh.faces.forEach((face, faceIndex) => {
     const n = faceNormal(mesh, face);
     const base = positions.length / 3;
@@ -232,9 +246,14 @@ function meshGeometry(mesh: BlenderMesh): Geometry {
         uvs.push(uv[0], 1 - uv[1]);
       }
     });
-    for (let i = 1; i < face.length - 1; i++) indices.push(base, base + i, base + i + 1);
+    for (let i = 1; i < face.length - 1; i++) {
+      indices.push(base, base + i, base + i + 1);
+      triSlots.push(mesh.faceMaterialIndices?.[faceIndex] ?? 0);
+    }
   });
-  return renderMap ? { positions, normals, indices, uvs } : { positions, normals, indices };
+  return renderMap
+    ? { positions, normals, indices, uvs, triSlots }
+    : { positions, normals, indices, triSlots };
 }
 
 function hexToLinearRgba(hex: string): [number, number, number, number] {
@@ -261,12 +280,54 @@ function eulerToQuaternion([x, y, z]: Vec3): [number, number, number, number] {
   ];
 }
 
+/** Minimal RGBA PNG encoder (slice 23 texture embedding). */
+function encodePngRgba(width: number, height: number, pixels: Uint8Array): Buffer {
+  const crcTable = new Int32Array(256);
+  for (let n = 0; n < 256; n++) {
+    let c = n;
+    for (let k = 0; k < 8; k++) c = c & 1 ? 0xedb88320 ^ (c >>> 1) : c >>> 1;
+    crcTable[n] = c;
+  }
+  const crc = (buf: Buffer): number => {
+    let c = 0xffffffff;
+    for (const byte of buf) c = (crcTable[(c ^ byte) & 0xff] as number) ^ (c >>> 8);
+    return (c ^ 0xffffffff) >>> 0;
+  };
+  const chunk = (type: string, data: Buffer): Buffer => {
+    const head = Buffer.alloc(8);
+    head.writeUInt32BE(data.length, 0);
+    head.write(type, 4, 'ascii');
+    const tail = Buffer.alloc(4);
+    tail.writeUInt32BE(crc(Buffer.concat([head.subarray(4), data])), 0);
+    return Buffer.concat([head, data, tail]);
+  };
+  const ihdr = Buffer.alloc(13);
+  ihdr.writeUInt32BE(width, 0);
+  ihdr.writeUInt32BE(height, 4);
+  ihdr[8] = 8; // bit depth
+  ihdr[9] = 6; // RGBA
+  const raw = Buffer.alloc(height * (1 + width * 4));
+  for (let y = 0; y < height; y++) {
+    raw[y * (1 + width * 4)] = 0;
+    raw.set(pixels.subarray(y * width * 4, (y + 1) * width * 4), y * (1 + width * 4) + 1);
+  }
+  return Buffer.concat([
+    Buffer.from([137, 80, 78, 71, 13, 10, 26, 10]),
+    chunk('IHDR', ihdr),
+    chunk('IDAT', deflateSync(raw)),
+    chunk('IEND', Buffer.alloc(0)),
+  ]);
+}
+
 export function exportGltf(document: BlenderSceneDocument, name: string): string {
   const bufferChunks: Buffer[] = [];
   const bufferViews: unknown[] = [];
   const accessors: unknown[] = [];
   const meshes: unknown[] = [];
   const materials: unknown[] = [];
+  const gltfImages: unknown[] = [];
+  const gltfTextures: unknown[] = [];
+  const textureByMaterial = new Map<string, number>();
   let offset = 0;
   const addBuffer = (data: Buffer, target: number) => {
     const pad = (4 - (offset % 4)) % 4;
@@ -307,7 +368,6 @@ export function exportGltf(document: BlenderSceneDocument, name: string): string
     const uvView = geometry.uvs
       ? addBuffer(Buffer.from(new Float32Array(geometry.uvs).buffer), 34962)
       : null;
-    const idxView = addBuffer(Buffer.from(new Uint32Array(geometry.indices).buffer), 34963);
     const posAccessor = accessors.length;
     const min: Vec3 = [Infinity, Infinity, Infinity];
     const max: Vec3 = [-Infinity, -Infinity, -Infinity];
@@ -342,26 +402,81 @@ export function exportGltf(document: BlenderSceneDocument, name: string): string
         type: 'VEC2',
       });
     }
-    const idxAccessor = accessors.length;
-    accessors.push({
-      bufferView: idxView,
-      componentType: 5125,
-      count: geometry.indices.length,
-      type: 'SCALAR',
-    });
-    materials.push({
-      name: `${object.name} Material`,
-      pbrMetallicRoughness: {
-        baseColorFactor: hexToLinearRgba(object.color),
-        metallicFactor: 0,
-        roughnessFactor: 0.8,
-      },
-    });
-    meshIndexByObject.set(object.id, meshes.length);
-    meshes.push({
-      name: object.name,
-      primitives: [
-        {
+    const materialsById = new Map(
+      normalizeMaterials(document).map((material) => [material.id, material]),
+    );
+    const slotMaterialIndex = (slotIndex: number): number => {
+      const slot = object.materialSlots?.[slotIndex];
+      const material = slot?.materialId ? materialsById.get(slot.materialId) : undefined;
+      const effective = material ? effectiveMaterial(material, {}, document.images ?? []) : null;
+      const gltfMaterial = material
+        ? materialToGltf(effective as NonNullable<typeof effective>)
+        : {
+            name: `${object.name} Material`,
+            pbrMetallicRoughness: {
+              baseColorFactor: hexToLinearRgba(object.color),
+              metallicFactor: 0,
+              roughnessFactor: 0.8,
+            },
+          };
+      if (material && effective) {
+        const composite = compositePaintChannel(
+          document,
+          material,
+          'baseColor',
+          effective.principled.baseColor,
+        );
+        if (composite) {
+          let textureIndex = textureByMaterial.get(material.id);
+          if (textureIndex === undefined) {
+            const png = encodePngRgba(composite.width, composite.height, composite.pixels);
+            gltfImages.push({
+              name: `${material.name} Base Color`,
+              mimeType: 'image/png',
+              uri: `data:image/png;base64,${png.toString('base64')}`,
+            });
+            gltfTextures.push({ source: gltfImages.length - 1, sampler: 0 });
+            textureIndex = gltfTextures.length - 1;
+            textureByMaterial.set(material.id, textureIndex);
+          }
+          const pbr = (gltfMaterial as { pbrMetallicRoughness: Record<string, unknown> })
+            .pbrMetallicRoughness;
+          pbr.baseColorTexture = { index: textureIndex, texCoord: 0 };
+          pbr.baseColorFactor = [1, 1, 1, effective.principled.alpha];
+        }
+      }
+      const existing = materials.findIndex(
+        (entry) => JSON.stringify(entry) === JSON.stringify(gltfMaterial),
+      );
+      if (existing >= 0) return existing;
+      materials.push(gltfMaterial);
+      return materials.length - 1;
+    };
+    // One primitive per used material slot, sharing vertex accessors.
+    const slotTriangles = new Map<number, number[]>();
+    const triCount = geometry.indices.length / 3;
+    for (let tri = 0; tri < triCount; tri++) {
+      const slot = geometry.triSlots?.[tri] ?? 0;
+      const list = slotTriangles.get(slot) ?? [];
+      list.push(
+        geometry.indices[tri * 3] as number,
+        geometry.indices[tri * 3 + 1] as number,
+        geometry.indices[tri * 3 + 2] as number,
+      );
+      slotTriangles.set(slot, list);
+    }
+    const primitives = [...slotTriangles.entries()]
+      .sort((a, b) => a[0] - b[0])
+      .map(([slot, slotIndices]) => {
+        const idxView = addBuffer(Buffer.from(new Uint32Array(slotIndices).buffer), 34963);
+        const idxAccessor = accessors.length;
+        accessors.push({
+          bufferView: idxView,
+          componentType: 5125,
+          count: slotIndices.length,
+          type: 'SCALAR',
+        });
+        return {
           attributes: {
             // biome-ignore lint/style/useNamingConvention: glTF attribute names are spec-fixed
             POSITION: posAccessor,
@@ -373,10 +488,11 @@ export function exportGltf(document: BlenderSceneDocument, name: string): string
               : {}),
           },
           indices: idxAccessor,
-          material: materials.length - 1,
-        },
-      ],
-    });
+          material: slotMaterialIndex(slot),
+        };
+      });
+    meshIndexByObject.set(object.id, meshes.length);
+    meshes.push({ name: object.name, primitives });
   }
   // Point clouds export as glTF POINTS primitives (mode 0) with
   // per-point COLOR_0; radius/attributes ride node extras (glTF has
@@ -566,6 +682,13 @@ export function exportGltf(document: BlenderSceneDocument, name: string): string
         }
       : {}),
     materials,
+    ...(gltfImages.length
+      ? {
+          images: gltfImages,
+          textures: gltfTextures,
+          samplers: [{ magFilter: 9729, minFilter: 9987, wrapS: 10497, wrapT: 10497 }],
+        }
+      : {}),
     accessors,
     bufferViews,
     buffers: [

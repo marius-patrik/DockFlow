@@ -84,7 +84,9 @@ export const mapUser = (user: OctoUser) =>
   user && 'login' in user && user.login
     ? { login: user.login, avatarUrl: user.avatar_url ?? '' }
     : null;
-const mapLabels = (labels: Array<string | { name?: string; color?: string | null }> | undefined) =>
+const mapLabels = (
+  labels: Array<string | { name?: string | undefined; color?: string | null }> | undefined,
+) =>
   (labels ?? []).map((label) =>
     typeof label === 'string'
       ? { name: label, color: '888888' }

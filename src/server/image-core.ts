@@ -268,6 +268,21 @@ export interface ImageLayer {
   fillOpacity?: number | undefined;
   styles?: LayerStyle | undefined;
   smartSourcePngBase64?: string | undefined;
+  /** Placed smart-object provenance (slice 23, §38): embedded/linked
+   * source, its untransformed size, and the transform-on-place rect. */
+  placed?:
+    | {
+        linked: boolean;
+        sourceName: string;
+        sourceRef?: string | undefined;
+        sourceHash?: string | undefined;
+        sourceWidth: number;
+        sourceHeight: number;
+        rect: { x: number; y: number; width: number; height: number; rotation: number };
+        rasterise?: string | undefined;
+        profileAssumption?: string | undefined;
+      }
+    | undefined;
   /** Non-destructive filter stack (slice 4), applied in order at composite. */
   smartFilters?: SmartFilter[] | undefined;
   /** Camera Raw develop state (slice 7): untouched source + settings. */
@@ -341,6 +356,24 @@ export interface ImageDocument {
   automation?: AutomationState | undefined;
   /** Screen-reader description (slice 14, §25). */
   altText?: string | null | undefined;
+  /** Scripting object model state (slice 22, §37). */
+  guides?: { id: string; orientation: 'horizontal' | 'vertical'; position: number }[] | undefined;
+  artboards?:
+    | { id: string; name: string; x: number; y: number; width: number; height: number }[]
+    | undefined;
+  /** Saved alpha channels (raw per-pixel alpha, base64). */
+  channels?:
+    | { id: string; name: string; width: number; height: number; alphaBase64: string }[]
+    | undefined;
+  metadata?:
+    | {
+        title?: string | undefined;
+        author?: string | undefined;
+        copyright?: string | undefined;
+        description?: string | undefined;
+        keywords?: string[] | undefined;
+      }
+    | undefined;
 }
 
 /** History snapshot (slice 9): full document, merged composite, or one
@@ -1491,11 +1524,11 @@ export async function transformLayer(
   layer: ImageLayer,
   doc: ImageDocument,
   t: {
-    dx?: number;
-    dy?: number;
-    scaleX?: number;
-    scaleY?: number;
-    rotate?: number;
+    dx?: number | undefined;
+    dy?: number | undefined;
+    scaleX?: number | undefined;
+    scaleY?: number | undefined;
+    rotate?: number | undefined;
     flipH?: boolean;
     flipV?: boolean;
   },
@@ -2000,12 +2033,12 @@ export async function adjustLayer(
   layer: ImageLayer,
   doc: ImageDocument,
   adj: {
-    brightness?: number;
-    contrast?: number;
-    saturation?: number;
-    hue?: number;
-    invert?: boolean;
-    grayscale?: boolean;
+    brightness?: number | undefined;
+    contrast?: number | undefined;
+    saturation?: number | undefined;
+    hue?: number | undefined;
+    invert?: boolean | undefined;
+    grayscale?: boolean | undefined;
   },
 ): Promise<ImageLayer> {
   const { data, info } = await rawOf(layer.pngBase64);

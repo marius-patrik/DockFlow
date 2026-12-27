@@ -23,6 +23,7 @@ import {
   parseSymbolDef,
   type SymbolDef,
   symbolDefToSexpr,
+  symbolPinsFor,
 } from './symbol-library';
 
 export interface SymbolField {
@@ -56,12 +57,22 @@ export interface PlacedSymbol {
   /** Excluded from simulation; absent means no. */
   excludeFromSim?: boolean | undefined;
   mirror?: 'x' | 'y' | undefined;
+  /** 1/absent = normal body, 2 = De Morgan alternate body. */
+  bodyStyle?: 1 | 2 | undefined;
 }
 
 export interface Wire {
   uuid: string;
   points: Array<[number, number]>;
+  /** Bus geometry carries named members; absent means an ordinary wire. */
+  kind?: 'wire' | 'bus' | undefined;
+  /** Stroke colour as #rrggbb; absent means theme default. */
+  color?: string | undefined;
+  /** Stroke width in mm; absent means KiCad default. */
+  width?: number | undefined;
 }
+
+export type LabelShape = 'input' | 'output' | 'bidirectional' | 'tri_state' | 'passive';
 
 export interface SchematicLabel {
   uuid: string;
@@ -69,6 +80,29 @@ export interface SchematicLabel {
   x: number;
   y: number;
   kind: 'label' | 'global_label' | 'hierarchical_label';
+  /** Direction shape for global/hierarchical labels. */
+  shape?: LabelShape | undefined;
+  angle?: number | undefined;
+  justify?: 'left' | 'right' | 'center' | undefined;
+  fontSize?: number | undefined;
+  bold?: boolean | undefined;
+  italic?: boolean | undefined;
+  color?: string | undefined;
+}
+
+/** Diagonal stub joining a wire to a bus (KiCad `bus_entry`). */
+export interface BusEntry {
+  uuid: string;
+  x: number;
+  y: number;
+  dx: number;
+  dy: number;
+}
+
+/** Named bus member list (KiCad `bus_alias`). */
+export interface BusAlias {
+  name: string;
+  members: string[];
 }
 
 export interface Schematic {
@@ -79,6 +113,10 @@ export interface Schematic {
   labels: SchematicLabel[];
   junctions: Array<{ uuid: string; x: number; y: number }>;
   noConnects: Array<{ uuid: string; x: number; y: number }>;
+  busEntries: BusEntry[];
+  busAliases: BusAlias[];
+  /** Per-net highlight colour assignment, keyed by net name. */
+  netColors: Record<string, string>;
   /** Embedded symbol definitions from lib_symbols (self-contained file). */
   embeddedSymbols: SymbolDef[];
   /** Unknown top-level nodes, re-emitted verbatim on save. */
@@ -98,6 +136,9 @@ export function emptySchematic(): Schematic {
     labels: [],
     junctions: [],
     noConnects: [],
+    busEntries: [],
+    busAliases: [],
+    netColors: {},
     embeddedSymbols: [],
     preserved: [],
   };
@@ -118,6 +159,8 @@ const KNOWN_HEADS = new Set([
   'hierarchical_label',
   'junction',
   'no_connect',
+  'bus_entry',
+  'bus_alias',
   'sheet_instances',
   'embedded_fonts',
 ]);
@@ -142,16 +185,27 @@ export function parseSchematic(text: string): Schematic {
     }
     if (node.kind !== 'list') continue;
     if (head === 'symbol') schematic.symbols.push(parsePlacedSymbol(node));
-    else if (head === 'wire' || head === 'bus') schematic.wires.push(parseWire(node));
-    else if (head === 'label' || head === 'global_label' || head === 'hierarchical_label') {
+    else if (head === 'wire' || head === 'bus') schematic.wires.push(parseWire(node, head));
+    else if (head === 'bus_entry') {
       const at = childList(node, 'at');
-      schematic.labels.push({
+      const size = childList(node, 'size');
+      schematic.busEntries.push({
         uuid: scalarAt(childList(node, 'uuid') ?? node, 1) ?? newUuid(),
-        text: scalarAt(node, 1) ?? '',
         x: Number(at && scalarAt(at, 1)) || 0,
         y: Number(at && scalarAt(at, 2)) || 0,
-        kind: head,
+        dx: Number(size && scalarAt(size, 1)) || 2.54,
+        dy: Number(size && scalarAt(size, 2)) || 2.54,
       });
+    } else if (head === 'bus_alias') {
+      const members = childList(node, 'members');
+      schematic.busAliases.push({
+        name: scalarAt(node, 1) ?? '',
+        members: members
+          ? members.items.slice(1).map((item) => scalarAt(list(atom('x'), item), 1) ?? '')
+          : [],
+      });
+    } else if (head === 'label' || head === 'global_label' || head === 'hierarchical_label') {
+      schematic.labels.push(parseLabel(node, head));
     } else if (head === 'junction' || head === 'no_connect') {
       const at = childList(node, 'at');
       const entry = {
@@ -189,6 +243,10 @@ function parsePlacedSymbol(node: SList): PlacedSymbol {
     return scalarAt(child, 1) === 'yes';
   };
   const unit = Number(scalarAt(childList(node, 'unit') ?? node, 1));
+  // KiCad 9 writes (convert N); newer files write (body_style N).
+  const bodyStyle = Number(
+    scalarAt(childList(node, 'body_style') ?? childList(node, 'convert') ?? node, 1),
+  );
   const datasheet = properties.get('Datasheet');
   return {
     uuid: scalarAt(childList(node, 'uuid') ?? node, 1) ?? newUuid(),
@@ -203,6 +261,7 @@ function parsePlacedSymbol(node: SList): PlacedSymbol {
     ...(datasheet && datasheet !== '~' ? { datasheet } : {}),
     ...(fields.length ? { fields } : {}),
     ...(unit > 1 ? { unit } : {}),
+    ...(bodyStyle === 2 ? { bodyStyle: 2 as const } : {}),
     ...(flag('dnp') ? { dnp: true } : {}),
     ...(flag('in_bom') === false ? { inBom: false } : {}),
     ...(flag('on_board') === false ? { onBoard: false } : {}),
@@ -210,14 +269,116 @@ function parsePlacedSymbol(node: SList): PlacedSymbol {
   };
 }
 
-function parseWire(node: SList): Wire {
+function colorValue(color: SList | undefined): string | undefined {
+  if (!color) return undefined;
+  const [r, g, b, a] = [1, 2, 3, 4].map((index) => Number(scalarAt(color, index)) || 0);
+  if (!a) return undefined;
+  const hex = (value: number) =>
+    Math.max(0, Math.min(255, Math.round(value)))
+      .toString(16)
+      .padStart(2, '0');
+  return `#${hex(r as number)}${hex(g as number)}${hex(b as number)}`;
+}
+
+function strokeColor(node: SList): string | undefined {
+  const stroke = childList(node, 'stroke');
+  return colorValue(stroke ? childList(stroke, 'color') : undefined);
+}
+
+function parseWire(node: SList, head: 'wire' | 'bus'): Wire {
   const pts = childList(node, 'pts');
+  const stroke = childList(node, 'stroke');
+  const width = Number(scalarAt(childList(stroke ?? node, 'width') ?? node, 1));
+  const color = strokeColor(node);
   return {
     uuid: scalarAt(childList(node, 'uuid') ?? node, 1) ?? newUuid(),
     points: (pts ? childLists(pts, 'xy') : []).map(
       (xy) => [Number(scalarAt(xy, 1)) || 0, Number(scalarAt(xy, 2)) || 0] as [number, number],
     ),
+    ...(head === 'bus' ? { kind: 'bus' as const } : {}),
+    ...(color ? { color } : {}),
+    ...(width > 0 ? { width } : {}),
   };
+}
+
+const LABEL_SHAPES = new Set(['input', 'output', 'bidirectional', 'tri_state', 'passive']);
+
+function parseLabel(
+  node: SList,
+  kind: 'label' | 'global_label' | 'hierarchical_label',
+): SchematicLabel {
+  const at = childList(node, 'at');
+  const shape = scalarAt(childList(node, 'shape') ?? node, 1);
+  const effects = childList(node, 'effects');
+  const font = effects ? childList(effects, 'font') : undefined;
+  const size = font ? childList(font, 'size') : undefined;
+  const justifyNode = effects ? childList(effects, 'justify') : undefined;
+  const justify = justifyNode
+    ? justifyNode.items
+        .slice(1)
+        .map((item) => scalarAt(list(atom('x'), item), 1))
+        .find((value) => value === 'left' || value === 'right')
+    : undefined;
+  const fontSize = Number(size && scalarAt(size, 1));
+  const angle = Number(at && scalarAt(at, 3));
+  const color = colorValue(font ? childList(font, 'color') : undefined);
+  return {
+    uuid: scalarAt(childList(node, 'uuid') ?? node, 1) ?? newUuid(),
+    text: scalarAt(node, 1) ?? '',
+    x: Number(at && scalarAt(at, 1)) || 0,
+    y: Number(at && scalarAt(at, 2)) || 0,
+    kind,
+    ...(shape && LABEL_SHAPES.has(shape) ? { shape: shape as LabelShape } : {}),
+    ...(angle ? { angle } : {}),
+    ...(justify ? { justify: justify as 'left' | 'right' } : {}),
+    ...(fontSize > 0 && fontSize !== 1.27 ? { fontSize } : {}),
+    ...(font && childList(font, 'bold') ? { bold: true } : {}),
+    ...(font && childList(font, 'italic') ? { italic: true } : {}),
+    ...(color ? { color } : {}),
+  };
+}
+
+/**
+ * Bus member expansion: vector `DATA[0..7]` → DATA0..DATA7 (either
+ * direction), group `{SDA SCL}` → members, alias name → its members.
+ * Plain names expand to themselves. Returns null for junk bus syntax.
+ */
+export function expandBusMembers(text: string, aliases: BusAlias[] = []): string[] | null {
+  const trimmed = text.trim();
+  if (!trimmed) return null;
+  const alias = aliases.find((entry) => entry.name === trimmed);
+  if (alias) return [...alias.members];
+  const vector = /^([^\s[\]{}]+)\[(\d+)\.\.(\d+)\]$/.exec(trimmed);
+  if (vector) {
+    const [, prefix, fromText, toText] = vector as unknown as [string, string, string, string];
+    const from = Number(fromText);
+    const to = Number(toText);
+    if (Math.abs(to - from) > 1023) return null;
+    const step = to >= from ? 1 : -1;
+    const members: string[] = [];
+    for (let index = from; ; index += step) {
+      members.push(`${prefix}${index}`);
+      if (index === to) break;
+    }
+    return members;
+  }
+  if (trimmed.startsWith('{') && trimmed.endsWith('}')) {
+    const members = trimmed
+      .slice(1, -1)
+      .trim()
+      .split(/\s+/)
+      .filter(Boolean)
+      .flatMap((member) => expandBusMembers(member, aliases) ?? []);
+    return members.length ? members : null;
+  }
+  if (/[[\]{}]/.test(trimmed)) return null;
+  return [trimmed];
+}
+
+/** True when label text names a bus (vector, group or alias). */
+export function isBusName(text: string, aliases: BusAlias[] = []): boolean {
+  const members = expandBusMembers(text, aliases);
+  return Boolean(members && (members.length > 1 || /[[{}]/.test(text.trim())));
 }
 
 export function symbolDefFor(schematic: Schematic, libId: string): SymbolDef | undefined {
@@ -235,7 +396,7 @@ export function placedPins(
   const def = symbolDefFor(schematic, placed.libId);
   if (!def) return [];
   const radians = (placed.angle * Math.PI) / 180;
-  return def.pins.map((pin) => {
+  return symbolPinsFor(def, placed.unit ?? 1, placed.bodyStyle ?? 1).map((pin) => {
     // Symbol space is Y-up; sheet space is Y-down.
     let x = pin.x;
     let y = -pin.y;
@@ -275,9 +436,11 @@ export function compileNets(schematic: Schematic): Net[] {
     if (!parent.has(b)) parent.set(b, b);
     parent.set(find(a), find(b));
   };
-  // Wires join their points; points lying on a wire segment join too.
+  // Ordinary wires join their points; points lying on a wire segment
+  // join too. Bus geometry carries named members and never joins pins.
+  const ordinaryWires = schematic.wires.filter((wire) => wire.kind !== 'bus');
   const wirePoints: Array<[number, number]> = [];
-  for (const wire of schematic.wires) {
+  for (const wire of ordinaryWires) {
     for (let i = 0; i < wire.points.length; i++) {
       const point = wire.points[i] as [number, number];
       wirePoints.push(point);
@@ -305,7 +468,7 @@ export function compileNets(schematic: Schematic): Net[] {
   const joinPoint = (x: number, y: number) => {
     const id = key(x, y);
     if (!parent.has(id)) parent.set(id, id);
-    for (const wire of schematic.wires) {
+    for (const wire of ordinaryWires) {
       for (let i = 1; i < wire.points.length; i++) {
         if (
           onSegment(
@@ -336,20 +499,94 @@ export function compileNets(schematic: Schematic): Net[] {
       netFor(joinPoint(pin.x, pin.y)).pins.push({ reference: placed.reference, pin: pin.number });
     }
   }
+  // Labels: same-name labels join (local within the sheet, global
+  // everywhere, hierarchical by name until sheet pins land). Bus-syntax
+  // labels name bus members instead of joining wire geometry.
+  const labelPriority = { global_label: 0, hierarchical_label: 1, label: 2 } as const;
+  const namedRoots = new Map<string, { root: string; priority: number }>();
+  const busLabelMembers = new Map<string, string[]>();
   for (const label of schematic.labels) {
-    netFor(joinPoint(label.x, label.y)).labels.push(label.text);
+    if (isBusName(label.text, schematic.busAliases)) {
+      busLabelMembers.set(label.text, expandBusMembers(label.text, schematic.busAliases) ?? []);
+      continue;
+    }
+    const root = joinPoint(label.x, label.y);
+    const existing = namedRoots.get(label.text);
+    if (existing) union(root, existing.root);
+    if (!existing || labelPriority[label.kind] < existing.priority) {
+      namedRoots.set(label.text, { root: find(root), priority: labelPriority[label.kind] });
+    }
+    netFor(find(root)).labels.push(label.text);
   }
-  // Power symbols name their net.
+  // Bus entries: a wire reaching a bus through a diagonal stub joins
+  // the member net named by its label; members are shared across every
+  // bus segment carrying the same bus label.
+  const busWires = schematic.wires.filter((wire) => wire.kind === 'bus');
+  const onBus = (x: number, y: number) =>
+    busWires.some((wire) =>
+      wire.points.some(
+        (point, index) =>
+          index > 0 && onSegment(x, y, wire.points[index - 1] as [number, number], point),
+      ),
+    );
+  const memberRoots = new Map<string, string>();
+  for (const members of busLabelMembers.values()) {
+    for (const member of members) {
+      if (!memberRoots.has(member)) memberRoots.set(member, `bus:${member}`);
+      const named = namedRoots.get(member);
+      if (named) union(memberRoots.get(member) as string, named.root);
+    }
+  }
+  for (const entry of schematic.busEntries) {
+    const ends: Array<[number, number]> = [
+      [entry.x, entry.y],
+      [entry.x + entry.dx, entry.y + entry.dy],
+    ];
+    if (!ends.some(([x, y]) => onBus(x, y))) continue;
+    for (const [x, y] of ends) {
+      const root = joinPoint(x, y);
+      const labelsHere = schematic.labels.filter(
+        (label) =>
+          !isBusName(label.text, schematic.busAliases) &&
+          find(joinPoint(label.x, label.y)) === find(root),
+      );
+      for (const label of labelsHere) {
+        const memberRoot = memberRoots.get(label.text);
+        if (memberRoot) union(root, memberRoot);
+      }
+    }
+  }
+  // Member nets with no wire label still exist as named nets.
+  for (const [member, root] of memberRoots) {
+    const net = netFor(find(root));
+    if (!net.labels.includes(member)) net.labels.push(member);
+  }
+  // Power symbols name their net (lowest naming precedence).
   for (const placed of schematic.symbols) {
-    if (!placed.libId.startsWith('power:')) continue;
+    if (!placed.libId.startsWith('power:') || placed.libId === 'power:PWR_FLAG') continue;
     for (const pin of placedPins(schematic, placed)) {
       netFor(joinPoint(pin.x, pin.y)).labels.push(placed.value || placed.libId.slice(6));
     }
   }
+  // Roots may have merged after nets were created; fold by final root.
+  const folded = new Map<string, Net>();
+  for (const [root, net] of pinNets) {
+    const finalRoot = find(root);
+    const target = folded.get(finalRoot) ?? { name: '', pins: [], labels: [] };
+    target.pins.push(...net.pins);
+    for (const label of net.labels) if (!target.labels.includes(label)) target.labels.push(label);
+    folded.set(finalRoot, target);
+  }
+  const priorityOf = (name: string) => namedRoots.get(name)?.priority ?? 3;
   let unnamed = 0;
-  return [...pinNets.values()]
+  return [...folded.values()]
     .filter((net) => net.pins.length > 0 || net.labels.length > 0)
-    .map((net) => ({ ...net, name: net.labels[0] ?? `Net-(${++unnamed})` }))
+    .map((net) => ({
+      ...net,
+      labels: [...net.labels].sort((a, b) => priorityOf(a) - priorityOf(b)),
+      name:
+        [...net.labels].sort((a, b) => priorityOf(a) - priorityOf(b))[0] ?? `Net-(${++unnamed})`,
+    }))
     .sort((a, b) => a.name.localeCompare(b.name));
 }
 
@@ -360,23 +597,39 @@ export interface ErcMarker {
   reference?: string | undefined;
 }
 
+/**
+ * References used by more than one package. Units of one multi-unit
+ * package share a reference legitimately (U1A/U1B); the same unit twice,
+ * or one reference across different library symbols, is a duplicate.
+ */
+export function duplicateReferences(schematic: Schematic): string[] {
+  const byReference = new Map<string, { libIds: Set<string>; units: Map<number, number> }>();
+  for (const placed of schematic.symbols) {
+    if (placed.reference.startsWith('#')) continue;
+    let entry = byReference.get(placed.reference);
+    if (!entry) {
+      entry = { libIds: new Set(), units: new Map() };
+      byReference.set(placed.reference, entry);
+    }
+    entry.libIds.add(placed.libId);
+    const unit = placed.unit ?? 1;
+    entry.units.set(unit, (entry.units.get(unit) ?? 0) + 1);
+  }
+  return [...byReference.entries()]
+    .filter(([, entry]) => entry.libIds.size > 1 || [...entry.units.values()].some((n) => n > 1))
+    .map(([reference]) => reference);
+}
+
 /** Basic ERC: duplicate references, unconnected pins, single-pin nets. */
 export function runErc(schematic: Schematic): ErcMarker[] {
   const markers: ErcMarker[] = [];
-  const seen = new Map<string, number>();
-  for (const placed of schematic.symbols) {
-    if (placed.reference.startsWith('#')) continue;
-    seen.set(placed.reference, (seen.get(placed.reference) ?? 0) + 1);
-  }
-  for (const [reference, count] of seen) {
-    if (count > 1) {
-      markers.push({
-        severity: 'error',
-        rule: 'duplicate_reference',
-        reference,
-        message: `Reference ${reference} is used ${count} times`,
-      });
-    }
+  for (const reference of duplicateReferences(schematic)) {
+    markers.push({
+      severity: 'error',
+      rule: 'duplicate_reference',
+      reference,
+      message: `Reference ${reference} is used more than once`,
+    });
   }
   const noConnectKeys = new Set(
     schematic.noConnects.map((nc) => `${Math.round(nc.x * 1000)},${Math.round(nc.y * 1000)}`),
@@ -399,7 +652,14 @@ export function runErc(schematic: Schematic): ErcMarker[] {
         const net = compileNets(schematic).find((candidate) =>
           candidate.pins.some((p) => p.reference === placed.reference && p.pin === pin.number),
         );
-        if (net && net.labels.length === 0) {
+        const drivenByFlag =
+          net &&
+          schematic.symbols.some(
+            (candidate) =>
+              candidate.libId === 'power:PWR_FLAG' &&
+              net.pins.some((p) => p.reference === candidate.reference),
+          );
+        if (net && net.labels.length === 0 && !drivenByFlag) {
           markers.push({
             severity: 'error',
             rule: 'power_pin_not_driven',
@@ -411,6 +671,17 @@ export function runErc(schematic: Schematic): ErcMarker[] {
     }
   }
   return markers;
+}
+
+function colorNode(hex: string): SList {
+  const value = Number.parseInt(hex.replace('#', ''), 16);
+  return list(
+    atom('color'),
+    atom((value >> 16) & 255),
+    atom((value >> 8) & 255),
+    atom(value & 255),
+    atom(1),
+  );
 }
 
 export function serializeSchematic(schematic: Schematic): string {
@@ -450,6 +721,7 @@ export function serializeSchematic(schematic: Schematic): string {
         ),
         ...(placed.mirror ? [list(atom('mirror'), atom(placed.mirror))] : []),
         list(atom('unit'), atom(placed.unit ?? 1)),
+        list(atom('convert'), atom(placed.bodyStyle ?? 1)),
         list(atom('exclude_from_sim'), atom(placed.excludeFromSim ? 'yes' : 'no')),
         list(atom('in_bom'), atom(placed.inBom === false ? 'no' : 'yes')),
         list(atom('on_board'), atom(placed.onBoard === false ? 'no' : 'yes')),
@@ -472,22 +744,40 @@ export function serializeSchematic(schematic: Schematic): string {
               str(`/${schematic.uuid}`),
               list(atom('reference'), str(placed.reference)),
               list(atom('unit'), atom(placed.unit ?? 1)),
+              list(atom('convert'), atom(placed.bodyStyle ?? 1)),
             ),
           ),
         ),
       ),
     ),
+    ...schematic.busAliases.map((alias) =>
+      list(atom('bus_alias'), str(alias.name), list(atom('members'), ...alias.members.map(str))),
+    ),
     ...schematic.wires.map((wire) =>
       list(
-        atom('wire'),
+        atom(wire.kind === 'bus' ? 'bus' : 'wire'),
         list(
           atom('pts'),
           ...wire.points.map(([x, y]) =>
             list(atom('xy'), atom(formatNumber(x)), atom(formatNumber(y))),
           ),
         ),
-        list(atom('stroke'), list(atom('width'), atom(0)), list(atom('type'), atom('default'))),
+        list(
+          atom('stroke'),
+          list(atom('width'), atom(formatNumber(wire.width ?? 0))),
+          list(atom('type'), atom('default')),
+          ...(wire.color ? [colorNode(wire.color)] : []),
+        ),
         list(atom('uuid'), str(wire.uuid)),
+      ),
+    ),
+    ...schematic.busEntries.map((entry) =>
+      list(
+        atom('bus_entry'),
+        list(atom('at'), atom(formatNumber(entry.x)), atom(formatNumber(entry.y))),
+        list(atom('size'), atom(formatNumber(entry.dx)), atom(formatNumber(entry.dy))),
+        list(atom('stroke'), list(atom('width'), atom(0)), list(atom('type'), atom('default'))),
+        list(atom('uuid'), str(entry.uuid)),
       ),
     ),
     ...schematic.junctions.map((junction) =>
@@ -510,11 +800,27 @@ export function serializeSchematic(schematic: Schematic): string {
       list(
         atom(label.kind),
         str(label.text),
-        list(atom('at'), atom(formatNumber(label.x)), atom(formatNumber(label.y)), atom(0)),
+        ...(label.shape ? [list(atom('shape'), atom(label.shape))] : []),
+        list(
+          atom('at'),
+          atom(formatNumber(label.x)),
+          atom(formatNumber(label.y)),
+          atom(label.angle ?? 0),
+        ),
         list(
           atom('effects'),
-          list(atom('font'), list(atom('size'), atom('1.27'), atom('1.27'))),
-          list(atom('justify'), atom('left'), atom('bottom')),
+          list(
+            atom('font'),
+            list(
+              atom('size'),
+              atom(formatNumber(label.fontSize ?? 1.27)),
+              atom(formatNumber(label.fontSize ?? 1.27)),
+            ),
+            ...(label.bold ? [list(atom('bold'), atom('yes'))] : []),
+            ...(label.italic ? [list(atom('italic'), atom('yes'))] : []),
+            ...(label.color ? [colorNode(label.color)] : []),
+          ),
+          list(atom('justify'), atom(label.justify ?? 'left'), atom('bottom')),
         ),
         list(atom('uuid'), str(label.uuid)),
       ),

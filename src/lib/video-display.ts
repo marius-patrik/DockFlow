@@ -13,6 +13,8 @@
  * same state and applies geometry + effects to the still server-side.
  */
 
+import { validateFilterChain } from './video-extensions';
+
 // ---------------------------------------------------------------- geometry
 
 export const ASPECT_PRESETS = [
@@ -329,6 +331,8 @@ export interface EffectsState {
   toneMap: ToneMapCurve;
   colourSpace: ColourSpace;
   overlay: OverlayState;
+  /** Allowlisted extension filter preset chain (§25); '' = none. */
+  customChain: string;
 }
 
 export const DEFAULT_EFFECTS: EffectsState = {
@@ -357,6 +361,7 @@ export const DEFAULT_EFFECTS: EffectsState = {
   toneMap: 'off',
   colourSpace: 'off',
   overlay: DEFAULT_OVERLAY,
+  customChain: '',
 };
 
 export function normalizeEffects(input: Partial<EffectsState> | null | undefined): EffectsState {
@@ -407,6 +412,10 @@ export function normalizeEffects(input: Partial<EffectsState> | null | undefined
       timecode: Boolean(overlay.timecode),
       scope: SCOPE_OVERLAYS.includes(overlay.scope) ? overlay.scope : 'off',
     },
+    customChain: (() => {
+      const checked = validateFilterChain(raw.customChain ?? '');
+      return checked.ok ? checked.chain : '';
+    })(),
   };
 }
 
@@ -485,6 +494,8 @@ export function effectFilters(effects: EffectsState): string[] {
   if (effects.psychedelic) f.push("hue=h='t*60':s=1.5");
   if (effects.invert) f.push('negate');
   if (effects.grain > 0) f.push(`noise=alls=${Math.round(effects.grain)}:allf=t`);
+  const custom = validateFilterChain(effects.customChain ?? '');
+  if (custom.ok) f.push(custom.chain);
   const overlay = effects.overlay;
   if (overlay.marqueeText) {
     const x = overlay.marqueeScroll ? 'w-mod(t*120\\,w+tw)' : '(w-tw)/2';

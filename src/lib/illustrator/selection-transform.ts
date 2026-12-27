@@ -95,7 +95,7 @@ export function applyTransformSpec(
   doc: VectorDocument,
   ids: string[],
   spec: TransformSpec,
-  options: { scaleStrokes?: boolean } = {},
+  options: { scaleStrokes?: boolean | undefined } = {},
 ): { document: VectorDocument; nodeIds: string[] } {
   const set = new Set(ids);
   const targets = doc.nodes.filter((n) => set.has(n.id));
@@ -156,7 +156,12 @@ export function boundingBoxTransform(
   bounds: Rect,
   handle: BoundsHandle | 'rotate',
   point: Vec,
-  modifiers: { alt?: boolean; shift?: boolean; ctrl?: boolean; startPoint?: Vec } = {},
+  modifiers: {
+    alt?: boolean | undefined;
+    shift?: boolean | undefined;
+    ctrl?: boolean | undefined;
+    startPoint?: Vec | undefined;
+  } = {},
 ): TransformSpec {
   const centre = { x: bounds.x + bounds.width / 2, y: bounds.y + bounds.height / 2 };
   if (handle === 'rotate') {
@@ -217,12 +222,12 @@ export function setSelectionTransform(
   doc: VectorDocument,
   ids: string[],
   values: {
-    x?: number;
-    y?: number;
-    width?: number;
-    height?: number;
-    rotation?: number;
-    shear?: number;
+    x?: number | undefined;
+    y?: number | undefined;
+    width?: number | undefined;
+    height?: number | undefined;
+    rotation?: number | undefined;
+    shear?: number | undefined;
   },
   referencePoint = 0,
 ): { document: VectorDocument; nodeIds: string[] } {
@@ -273,7 +278,7 @@ const segmentDistance = (p: Vec, a: Vec, b: Vec): { distance: number; point: Vec
 export function hitTest(
   doc: VectorDocument,
   point: Vec,
-  options: { tolerance?: number; pathOnly?: boolean } = {},
+  options: { tolerance?: number | undefined; pathOnly?: boolean | undefined } = {},
 ): VectorNode | null {
   const tolerance = options.tolerance ?? doc.viewPrefs.selectionTolerance;
   const pathOnly = options.pathOnly ?? doc.viewPrefs.objectSelectionByPathOnly;
@@ -390,7 +395,12 @@ export function smartSnap(
 export interface SelectionHighlight {
   nodeId: string;
   bounds: Rect;
-  anchors: { point: Vec; selected: boolean; inHandle?: Vec; outHandle?: Vec }[];
+  anchors: {
+    point: Vec;
+    selected: boolean;
+    inHandle?: Vec | undefined;
+    outHandle?: Vec | undefined;
+  }[];
   segments: { a: Vec; b: Vec }[];
 }
 

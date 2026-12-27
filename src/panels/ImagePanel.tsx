@@ -30,7 +30,9 @@ import { EngineSection } from '@/components/image/EngineSection';
 import { FilterGallerySection } from '@/components/image/FilterGallerySection';
 import { OptionsSection } from '@/components/image/OptionsSection';
 import { PresetsSection } from '@/components/image/PresetsSection';
+import { ImportSection } from '@/components/image/ImportSection';
 import { RawPanelsSection } from '@/components/image/RawPanelsSection';
+import { ScriptingSection } from '@/components/image/ScriptingSection';
 import { RawSection } from '@/components/image/RawSection';
 import { TimelineSection } from '@/components/image/TimelineSection';
 import { ToolInventorySection } from '@/components/image/ToolInventorySection';
@@ -1751,6 +1753,8 @@ export function ImagePanel() {
             <VerificationSection doc={doc} />
             <FilterGallerySection doc={doc} activeLayer={activeLayer} onDone={invalidate} />
             <RawPanelsSection doc={doc} activeLayer={activeLayer} onDone={invalidate} />
+            <ScriptingSection doc={doc} onDone={invalidate} />
+            <ImportSection doc={doc} onDone={invalidate} />
           </>
         )}
         {doc && (

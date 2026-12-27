@@ -135,7 +135,7 @@ export function EditField({
   label: string;
   value: string;
   onChange: (value: string) => void;
-  type?: string;
+  type?: string | undefined;
   placeholder?: string;
   mono?: boolean;
   autoComplete?: string;

@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { PanelSidebar } from '@/components/PanelSidebar';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -9,6 +9,7 @@ import {
   checkSymbol,
   createSymbol,
   deriveSymbol,
+  editableFromDef,
   type EditableSymbol,
   exportSymbolLibrary,
   libraryTree,
@@ -28,13 +29,41 @@ import {
  * and `.kicad_sym` export. The same pure engine backs the server
  * `kicad.symbol.*` procedures (auto-MCP).
  */
-export function SymbolEditor() {
+export function SymbolEditor({
+  seed,
+}: {
+  seed?: {
+    def: import('@/lib/kicad/symbol-library').SymbolDef;
+    copy: boolean;
+    nonce: number;
+  } | null;
+}) {
   const [library, setLibrary] = useState<EditableSymbol[]>(() => builtinEditableSymbols());
   const [selectedId, setSelectedId] = useState<string | null>(null);
   const [query, setQuery] = useState('');
   const [pinText, setPinText] = useState<string | null>(null);
   const [importText, setImportText] = useState('');
   const [newName, setNewName] = useState('NEW_SYMBOL');
+  // Edit-in-symbol-editor from the schematic: seed with the library
+  // symbol, or a copy under the User library when asked for a copy.
+  useEffect(() => {
+    if (!seed) return;
+    const editable = editableFromDef(seed.def);
+    const seeded = seed.copy
+      ? {
+          ...editable,
+          libId: `User:${seed.def.name}_copy`,
+          name: `${seed.def.name}_copy`,
+        }
+      : editable;
+    setLibrary((current) =>
+      current.some((symbol) => symbol.libId === seeded.libId)
+        ? current.map((symbol) => (symbol.libId === seeded.libId ? seeded : symbol))
+        : [...current, seeded],
+    );
+    setSelectedId(seeded.libId);
+    setPinText(null);
+  }, [seed]);
 
   const selected = library.find((symbol) => symbol.libId === selectedId) ?? library[0] ?? null;
   const resolved = useMemo(

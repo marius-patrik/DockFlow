@@ -2,6 +2,7 @@ import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { cn } from 'cn';
 import { ChevronDown, ChevronRight, FileDiff, Folder } from 'lucide-react';
 import { useMemo, useState } from 'react';
+import { useTranslation } from 'react-i18next';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -25,6 +26,23 @@ import { githubErrorToast } from './shared';
  * Rendering is pure over src/lib/github-diff; the server owns the
  * viewed state so it matches github.com.
  */
+
+type Translate = ReturnType<typeof useTranslation>['t'];
+
+/** Localise a GitHub file-status value; unknown values pass through raw. */
+export function prFileStatusLabel(t: Translate, value: string) {
+  const known: Record<string, string> = {
+    added: 'Added',
+    modified: 'Modified',
+    removed: 'Removed',
+    renamed: 'Renamed',
+    copied: 'Copied',
+    changed: 'Changed',
+    unchanged: 'Unchanged',
+  };
+  const key = known[value];
+  return key ? t(`repository.prFiles.status${key}`) : value;
+}
 
 export interface PrDiffFile {
   filename: string;
@@ -196,6 +214,7 @@ export function PrFiles({
   files: PrDiffFile[];
   renderFileFooter?: (file: PrDiffFile) => React.ReactNode;
 }) {
+  const { t } = useTranslation();
   const trpc = useTRPC();
   const queryClient = useQueryClient();
   const [mode, setMode] = useState<'unified' | 'split'>('unified');
@@ -209,7 +228,7 @@ export function PrFiles({
   const setViewed = useMutation(
     trpc.integrations.githubPrSetFileViewed.mutationOptions({
       onSuccess: () => void queryClient.invalidateQueries(trpc.integrations.pathFilter()),
-      onError: githubErrorToast('Could not update viewed state'),
+      onError: githubErrorToast(t('repository.prFiles.couldNotUpdateViewed')),
     }),
   );
   const states = (viewed.data?.states ?? {}) as Record<string, ViewedState | undefined>;
@@ -241,12 +260,9 @@ export function PrFiles({
               type="button"
               aria-pressed={mode === value}
               onClick={() => setMode(value)}
-              className={cn(
-                'px-2 py-1 capitalize hover:bg-accent',
-                mode === value && 'bg-accent font-medium',
-              )}
+              className={cn('px-2 py-1 hover:bg-accent', mode === value && 'bg-accent font-medium')}
             >
-              {value}
+              {t(`repository.prFiles.${value}`)}
             </button>
           ))}
         </span>
@@ -256,10 +272,14 @@ export function PrFiles({
             checked={ignoreWhitespace}
             onChange={(event) => setIgnoreWhitespace(event.target.checked)}
           />
-          Ignore whitespace
+          {t('repository.prFiles.ignoreWhitespace')}
         </label>
         <span className="text-muted-foreground">
-          {progress.viewed}/{progress.total} viewed ({progress.percent}%)
+          {t('repository.prFiles.viewedProgress', {
+            viewed: progress.viewed,
+            total: progress.total,
+            percent: progress.percent,
+          })}
         </span>
         <span className="h-1.5 w-24 overflow-hidden rounded-full bg-muted" aria-hidden>
           <span className="block h-full bg-success" style={{ width: `${progress.percent}%` }} />
@@ -267,14 +287,14 @@ export function PrFiles({
         <Input
           value={filter}
           onChange={(event) => setFilter(event.target.value)}
-          placeholder="Filter files…"
-          aria-label="Filter changed files"
+          placeholder={t('repository.prFiles.filterPlaceholder')}
+          aria-label={t('repository.prFiles.filterAria')}
           className="ml-auto h-7 w-44 text-xs"
         />
       </div>
       <div className="grid min-w-0 gap-2 lg:grid-cols-[16rem_minmax(0,1fr)]">
         <nav
-          aria-label="Changed files"
+          aria-label={t('repository.prFiles.changedFiles')}
           className="max-h-[32rem] overflow-auto rounded-md border border-border p-1"
         >
           {tree.map((node) => (
@@ -294,7 +314,9 @@ export function PrFiles({
             />
           ))}
           {visible.length === 0 ? (
-            <p className="px-2 py-1 text-xs text-muted-foreground">No files match the filter.</p>
+            <p className="px-2 py-1 text-xs text-muted-foreground">
+              {t('repository.prFiles.noFilesMatch')}
+            </p>
           ) : null}
         </nav>
         <div className="grid min-w-0 content-start gap-2">
@@ -313,7 +335,12 @@ export function PrFiles({
                   <button
                     type="button"
                     aria-expanded={!isCollapsed}
-                    aria-label={`${isCollapsed ? 'Expand' : 'Collapse'} ${file.filename}`}
+                    aria-label={t(
+                      isCollapsed
+                        ? 'repository.prFiles.expandFile'
+                        : 'repository.prFiles.collapseFile',
+                      { filename: file.filename },
+                    )}
                     onClick={() =>
                       setCollapsed((current) => ({ ...current, [file.filename]: !isCollapsed }))
                     }
@@ -327,7 +354,7 @@ export function PrFiles({
                   </button>
                   <FileDiff className="size-3.5 shrink-0" />
                   <span className="min-w-0 truncate font-mono">{file.filename}</span>
-                  <Badge variant="outline">{file.status}</Badge>
+                  <Badge variant="outline">{prFileStatusLabel(t, file.status)}</Badge>
                   <span className="ml-auto flex shrink-0 items-center gap-2">
                     <span>
                       <span className="text-success">+{file.additions}</span>{' '}
@@ -338,10 +365,10 @@ export function PrFiles({
                         type="checkbox"
                         checked={isViewed}
                         disabled={setViewed.isPending}
-                        aria-label={`Mark ${file.filename} as viewed`}
+                        aria-label={t('repository.prFiles.markViewed', { filename: file.filename })}
                         onChange={(event) => toggleViewed(file, event.target.checked)}
                       />
-                      Viewed
+                      {t('repository.prFiles.viewed')}
                     </label>
                   </span>
                 </div>
@@ -364,7 +391,7 @@ export function PrFiles({
                   </div>
                 ) : (
                   <p className="px-3 py-2 text-xs text-muted-foreground">
-                    Patch too large or binary.
+                    {t('repository.prFiles.patchTooLarge')}
                   </p>
                 )}
                 {isCollapsed ? null : renderFileFooter?.(file)}
@@ -373,9 +400,9 @@ export function PrFiles({
           })}
           {visible.length > 0 && progress.viewed === progress.total ? (
             <p className="text-xs text-muted-foreground">
-              All files viewed.{' '}
+              {t('repository.prFiles.allViewed')}{' '}
               <Button size="sm" variant="outline" className="h-6" onClick={() => setCollapsed({})}>
-                Expand all
+                {t('repository.prFiles.expandAll')}
               </Button>
             </p>
           ) : null}

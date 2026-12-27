@@ -23,6 +23,7 @@ import {
 import { CurveProperties } from '@/components/blender/CurveProperties';
 import { EditModeSidebar } from '@/components/blender/EditModeSidebar';
 import { LatticeProperties } from '@/components/blender/LatticeProperties';
+import { MaterialProperties } from '@/components/blender/MaterialProperties';
 import { MetaballProperties } from '@/components/blender/MetaballProperties';
 import { ModifierConstraintStack } from '@/components/blender/ModifierConstraintStack';
 import { PaintProperties } from '@/components/blender/PaintProperties';
@@ -179,6 +180,21 @@ export function BlenderPanel() {
   const uvMap = useMutation(trpc.blender.uvMap.mutationOptions());
   const uvSeams = useMutation(trpc.blender.uvSeams.mutationOptions());
   const uvOperator = useMutation(trpc.blender.uvOperator.mutationOptions());
+  const materialCreate = useMutation(trpc.blender.materialCreate.mutationOptions());
+  const materialUpdate = useMutation(trpc.blender.materialUpdate.mutationOptions());
+  const materialOperator = useMutation(trpc.blender.materialOperator.mutationOptions());
+  const materialSlot = useMutation(trpc.blender.materialSlot.mutationOptions());
+  const materialAssignFaces = useMutation(trpc.blender.materialAssignFaces.mutationOptions());
+  const materialNodeOperator = useMutation(trpc.blender.materialNodeOperator.mutationOptions());
+  const imageCreate = useMutation(trpc.blender.imageCreate.mutationOptions());
+  const imageUpload = useMutation(trpc.blender.imageUpload.mutationOptions());
+  const imageUpdate = useMutation(trpc.blender.imageUpdate.mutationOptions());
+  const imageOperator = useMutation(trpc.blender.imageOperator.mutationOptions());
+  const paintSlotOperator = useMutation(trpc.blender.paintSlotOperator.mutationOptions());
+  const texturePaintStroke = useMutation(trpc.blender.texturePaintStroke.mutationOptions());
+  const bake = useMutation(trpc.blender.bake.mutationOptions());
+  const bakeAll = useMutation(trpc.blender.bakeAll.mutationOptions());
+  const materialUpdateTimer = useRef<number | null>(null);
 
   // Open the most recent scene, or create the default scene on first run.
   // biome-ignore lint/correctness/useExhaustiveDependencies: open once when session+list settle
@@ -1354,6 +1370,133 @@ export function BlenderPanel() {
                       objectId: selected.id,
                       operator,
                       ...options,
+                    }),
+                  )
+                }
+              />
+            )}
+            {sceneId !== null && document && selectedMesh && (
+              <MaterialProperties
+                document={document}
+                object={selected}
+                selectedFaces={editSelection.faces}
+                onCreate={(libraryName) =>
+                  void runOperator(() =>
+                    materialCreate.mutateAsync({
+                      sceneId,
+                      objectId: selected.id,
+                      slotIndex: selected.activeMaterialSlot,
+                      ...(libraryName ? { libraryName } : {}),
+                    }),
+                  )
+                }
+                onUpdate={(materialId, patch, principled) => {
+                  // Sliders/name fire continuously; debounce the
+                  // server mutation so dragging stays smooth.
+                  if (materialUpdateTimer.current) {
+                    window.clearTimeout(materialUpdateTimer.current);
+                  }
+                  materialUpdateTimer.current = window.setTimeout(() => {
+                    void runOperator(() =>
+                      materialUpdate.mutateAsync({
+                        sceneId,
+                        materialId,
+                        material: patch,
+                        principled,
+                      }),
+                    );
+                  }, 250);
+                }}
+                onOperator={(operator, materialId) =>
+                  void runOperator(() =>
+                    materialOperator.mutateAsync({
+                      sceneId,
+                      operator,
+                      materialId,
+                      objectId: selected.id,
+                      slotIndex: selected.activeMaterialSlot,
+                    }),
+                  )
+                }
+                onSlot={(operator, slotIndex, materialId) =>
+                  void runOperator(() =>
+                    materialSlot.mutateAsync({
+                      sceneId,
+                      objectId: selected.id,
+                      operator,
+                      slotIndex,
+                      materialId,
+                    }),
+                  )
+                }
+                onAssignFaces={(slotIndex, faces) =>
+                  void runOperator(() =>
+                    materialAssignFaces.mutateAsync({
+                      sceneId,
+                      objectId: selected.id,
+                      slotIndex,
+                      faces,
+                    }),
+                  )
+                }
+                onSelectFaces={(faces) => setEditSelection({ vertices: [], edges: [], faces })}
+                onNodeOperator={(materialId, operator, options) =>
+                  void runOperator(() =>
+                    materialNodeOperator.mutateAsync({
+                      sceneId,
+                      materialId,
+                      operator,
+                      ...options,
+                    }),
+                  )
+                }
+                onImageCreate={(generatedType) =>
+                  void runOperator(() => imageCreate.mutateAsync({ sceneId, generatedType }))
+                }
+                onImageUpload={(name, dataBase64) =>
+                  void runOperator(() => imageUpload.mutateAsync({ sceneId, name, dataBase64 }))
+                }
+                onImageUpdate={(imageId, patch) =>
+                  void runOperator(() =>
+                    imageUpdate.mutateAsync({ sceneId, imageId, image: patch }),
+                  )
+                }
+                onImageOperator={(operator, imageId) =>
+                  void runOperator(() => imageOperator.mutateAsync({ sceneId, operator, imageId }))
+                }
+                onPaintSlot={(materialId, operator, index, slot) =>
+                  void runOperator(() =>
+                    paintSlotOperator.mutateAsync({ sceneId, materialId, operator, index, slot }),
+                  )
+                }
+                onPaintStroke={(materialId, stroke) =>
+                  void runOperator(() =>
+                    texturePaintStroke.mutateAsync({ sceneId, materialId, ...stroke }),
+                  )
+                }
+                onBake={(settings, imageId) =>
+                  void runOperator(() =>
+                    bake.mutateAsync({
+                      sceneId,
+                      objectId: selected.id,
+                      imageId,
+                      settings,
+                      sourceObjectIds: document.objects
+                        .filter((o) => o.id !== selected.id && o.visible && (o.mesh || o.primitive))
+                        .map((o) => o.id),
+                    }),
+                  )
+                }
+                onBakeAll={(types, settings) =>
+                  void runOperator(() =>
+                    bakeAll.mutateAsync({
+                      sceneId,
+                      objectId: selected.id,
+                      types,
+                      settings,
+                      sourceObjectIds: document.objects
+                        .filter((o) => o.id !== selected.id && o.visible && (o.mesh || o.primitive))
+                        .map((o) => o.id),
                     }),
                   )
                 }

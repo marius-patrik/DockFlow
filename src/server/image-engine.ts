@@ -108,7 +108,7 @@ export async function dirtyTiles(
 /** Render a mip level (or the level for a zoom) as PNG. */
 export async function renderMip(
   doc: ImageDocument,
-  levelOrZoom: { level?: number; zoom?: number },
+  levelOrZoom: { level?: number | undefined; zoom?: number | undefined },
 ) {
   const levels = mipLevels(doc.width, doc.height);
   const mip =

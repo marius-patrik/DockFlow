@@ -32,6 +32,7 @@ import { SheetMetalSection } from '@/components/cad/SheetMetalSection';
 import { SimulationSection } from '@/components/cad/SimulationSection';
 import { VerificationSection } from '@/components/cad/VerificationSection';
 import { VersionsSection } from '@/components/cad/VersionsSection';
+import { NumericInput } from '@/components/NumericInput';
 import { PanelSidebar } from '@/components/PanelSidebar';
 import { PanelError, PanelLoading, SignInRequired } from '@/components/PanelStates';
 import { Button } from '@/components/ui/button';
@@ -60,6 +61,7 @@ import {
   defaultCadDesign,
 } from '@/lib/cad-types';
 import { registerCommand } from '@/lib/keybindings';
+import { omitUndefined } from '@/lib/omit-undefined';
 import { useToolbarContributions } from '@/lib/toolbar';
 import { useTRPC } from '@/lib/trpc';
 import { useAppStore } from '@/store/app-store';
@@ -198,17 +200,19 @@ function CadViewport({ result, design }: { result: CadRecomputeResult | null; de
         texture.rotation = (appearance.texture.rotation * Math.PI) / 180;
         texture.center.set(0.5, 0.5);
       }
-      return new Three.MeshStandardMaterial({
-        color: new Three.Color(appearance.color),
-        metalness: appearance.metalness,
-        roughness: appearance.roughness,
-        envMapIntensity: appearance.reflectivity,
-        transparent: (appearance.opacity ?? 1) < 1,
-        opacity: appearance.opacity ?? 1,
-        map: texture,
-        bumpMap: texture,
-        bumpScale: appearance.texture?.bumpScale ?? 0,
-      });
+      return new Three.MeshStandardMaterial(
+        omitUndefined({
+          color: new Three.Color(appearance.color),
+          metalness: appearance.metalness,
+          roughness: appearance.roughness,
+          envMapIntensity: appearance.reflectivity,
+          transparent: (appearance.opacity ?? 1) < 1,
+          opacity: appearance.opacity ?? 1,
+          map: texture,
+          bumpMap: texture,
+          bumpScale: appearance.texture?.bumpScale ?? 0,
+        }),
+      );
     };
     if (result && result.mesh.indices.length > 0) {
       const geometry = new Three.BufferGeometry();
@@ -251,14 +255,16 @@ function CadViewport({ result, design }: { result: CadRecomputeResult | null; de
       const texture = decal.image.startsWith('data:') ? loader.load(decal.image) : undefined;
       const plane = new Three.Mesh(
         new Three.PlaneGeometry(decal.scale, decal.scale),
-        new Three.MeshBasicMaterial({
-          map: texture,
-          color: texture ? 0xffffff : 0xf59e0b,
-          transparent: true,
-          opacity: decal.opacity,
-          side: Three.DoubleSide,
-          depthWrite: false,
-        }),
+        new Three.MeshBasicMaterial(
+          omitUndefined({
+            map: texture,
+            color: texture ? 0xffffff : 0xf59e0b,
+            transparent: true,
+            opacity: decal.opacity,
+            side: Three.DoubleSide,
+            depthWrite: false,
+          }),
+        ),
       );
       plane.position.set(...decal.position);
       plane.lookAt(
@@ -274,14 +280,16 @@ function CadViewport({ result, design }: { result: CadRecomputeResult | null; de
       const texture = canvas.image.startsWith('data:') ? loader.load(canvas.image) : undefined;
       const plane = new Three.Mesh(
         new Three.PlaneGeometry(canvas.width, canvas.width * 0.75),
-        new Three.MeshBasicMaterial({
-          map: texture,
-          color: texture ? 0xffffff : 0x64748b,
-          transparent: true,
-          opacity: canvas.opacity,
-          side: Three.DoubleSide,
-          depthWrite: false,
-        }),
+        new Three.MeshBasicMaterial(
+          omitUndefined({
+            map: texture,
+            color: texture ? 0xffffff : 0x64748b,
+            transparent: true,
+            opacity: canvas.opacity,
+            side: Three.DoubleSide,
+            depthWrite: false,
+          }),
+        ),
       );
       plane.position.set(...canvas.origin);
       if (canvas.plane === 'XZ') plane.rotation.x = -Math.PI / 2;
@@ -1709,20 +1717,16 @@ export function CadPanel() {
                     className="flex items-center gap-2 text-xs text-muted-foreground"
                   >
                     <span className="w-24 shrink-0 truncate">{key}</span>
-                    <Input
+                    <NumericInput
                       id={`cad-feature-${key}`}
-                      type="number"
                       className="h-6 text-xs"
-                      defaultValue={String(value)}
-                      key={`${selectedFeature.id}-${key}-${String(value)}`}
-                      onBlur={(event) => {
-                        const next = Number(event.target.value);
-                        if (Number.isFinite(next)) {
-                          updateFeature(selectedFeature.id, {
-                            [key]: next,
-                          } as Partial<CadSolidFeature>);
-                        }
-                      }}
+                      step={0.01}
+                      value={value as number}
+                      onChange={(next) =>
+                        updateFeature(selectedFeature.id, {
+                          [key]: next,
+                        } as Partial<CadSolidFeature>)
+                      }
                     />
                   </label>
                 ))}
@@ -1734,16 +1738,15 @@ export function CadPanel() {
                   <div key={key} className="flex items-center gap-2 text-xs text-muted-foreground">
                     <span className="w-24 shrink-0 truncate">{key}</span>
                     {(value as number[]).map((entry, index) => (
-                      <Input
+                      <NumericInput
                         // biome-ignore lint/suspicious/noArrayIndexKey: tuple position is the identity
                         key={index}
-                        type="number"
+                        id={`cad-feature-${key}-${index}`}
                         aria-label={`${key} ${index + 1}`}
                         className="h-6 text-xs"
-                        defaultValue={String(entry)}
-                        onBlur={(event) => {
-                          const next = Number(event.target.value);
-                          if (!Number.isFinite(next)) return;
+                        step={0.01}
+                        value={entry}
+                        onChange={(next) => {
                           const tuple = [...(value as number[])];
                           tuple[index] = next;
                           updateFeature(selectedFeature.id, {
@@ -2078,14 +2081,14 @@ export function CadPanel() {
             className="block text-xs font-medium text-muted-foreground"
           >
             Extrude depth (mm)
-            <Input
+            <NumericInput
               id="cad-extrude-depth"
-              type="number"
               className="mt-1"
+              step={0.1}
+              unit="mm"
               value={extrude.depth}
-              onChange={(event) => {
-                const depth = Number(event.target.value);
-                if (!Number.isFinite(depth) || depth === 0) return;
+              onChange={(depth) => {
+                if (depth === 0) return;
                 applyDesign({
                   ...design,
                   features: design.features.map((f) =>

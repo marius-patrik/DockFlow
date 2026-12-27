@@ -153,7 +153,14 @@ export async function mergeHdrLayers(
 export async function photomergeLayers(
   layers: ImageLayer[],
   opts: {
-    layout?: 'auto' | 'perspective' | 'cylindrical' | 'spherical' | 'collage' | 'reposition';
+    layout?:
+      | 'auto'
+      | 'perspective'
+      | 'cylindrical'
+      | 'spherical'
+      | 'collage'
+      | 'reposition'
+      | undefined;
     direction?: 'horizontal' | 'vertical';
     blend?: boolean;
     vignetteRemoval?: boolean;

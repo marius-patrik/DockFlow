@@ -116,7 +116,7 @@ function capitalize(word: string): string {
  */
 export function parseDictation(
   transcript: string,
-  options: { capitalizeFirst?: boolean } = {},
+  options: { capitalizeFirst?: boolean | undefined } = {},
 ): { segments: DictationSegment[]; capitalizeNext: boolean } {
   const words = transcript.trim().split(/\s+/).filter(Boolean);
   const segments: DictationSegment[] = [];

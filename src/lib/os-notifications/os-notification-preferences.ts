@@ -28,7 +28,7 @@ export interface OsNotificationInput {
   id?: string | undefined;
   type?: string | undefined;
   title?: unknown;
-  description?: unknown;
+  description?: unknown | undefined;
 }
 
 /** Window state at decision time; injected so the decision is pure. */

@@ -27,12 +27,12 @@ export interface ToolInventoryEntry {
   group: string;
   shortcut: string;
   /** §30 options-bar catalogue name, when the tool has one */
-  optionsTool?: string;
+  optionsTool?: string | undefined;
   /** backing image.* procedures (auto-MCP names without prefix) */
   procedures: string[];
   surface: ToolSurface;
   /** honest note for status/partial tools */
-  note?: string;
+  note?: string | undefined;
 }
 
 const e = (

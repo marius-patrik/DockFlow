@@ -331,6 +331,7 @@ function OpenEditorsView() {
                 type="button"
                 aria-label={`Close ${path}`}
                 onClick={() => closePanelById(`editor:${path}`)}
+                data-view-header-actions=""
                 className="shrink-0 rounded-sm p-0.5 opacity-0 hover:bg-accent group-hover:opacity-100"
               >
                 <X className="size-3.5" />

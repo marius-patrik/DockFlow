@@ -57,9 +57,9 @@ export function ProjectDetail({
   number,
   navigate,
 }: {
-  id?: string;
-  owner?: string;
-  number?: number;
+  id?: string | undefined;
+  owner?: string | undefined;
+  number?: number | undefined;
   navigate: Navigate;
 }) {
   const trpc = useTRPC();

@@ -213,7 +213,7 @@ export interface VariantOverride {
 
 export interface AssemblyVariant {
   name: string;
-  description?: string;
+  description?: string | undefined;
   overrides: Record<string, VariantOverride>;
 }
 
@@ -402,8 +402,8 @@ export interface BomRow {
 }
 
 export interface BomOptions {
-  preset?: BomPresetId;
-  variant?: AssemblyVariant;
+  preset?: BomPresetId | undefined;
+  variant?: AssemblyVariant | undefined;
   /** Extra fields folded into the grouping key (e.g. ['MPN']). */
   groupByFields?: string[];
   format?: 'csv' | 'tsv';

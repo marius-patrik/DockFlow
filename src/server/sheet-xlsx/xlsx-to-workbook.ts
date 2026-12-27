@@ -1,0 +1,125 @@
+import ExcelJS from 'exceljs';
+import type { SheetWorkbook, SheetWorksheet } from '../../lib/sheet-model';
+import { excelCellToSheetCell } from './excel-cell-to-sheet-cell';
+import { parseCellRange } from './parse-cell-range';
+
+export async function xlsxToWorkbook(bytes: Buffer, name: string): Promise<SheetWorkbook> {
+  const wb = new ExcelJS.Workbook();
+  await wb.xlsx.load(bytes as unknown as ExcelJS.Buffer);
+  const sheets: Record<string, SheetWorksheet> = {};
+  const sheetOrder: string[] = [];
+  wb.eachSheet((ws, index) => {
+    const id = `sheet-${index}`;
+    sheetOrder.push(id);
+    const cellData: SheetWorksheet['cellData'] = {};
+    ws.eachRow({ includeEmpty: false }, (row, rowNumber) => {
+      row.eachCell({ includeEmpty: false }, (cell, colNumber) => {
+        const converted = excelCellToSheetCell(cell);
+        if (!converted) return;
+        const r = String(rowNumber - 1);
+        cellData[r] ??= {};
+        cellData[r][String(colNumber - 1)] = converted;
+      });
+    });
+    const mergeData = (ws.model.merges ?? []).map((range) => parseCellRange(range));
+    const columnData: SheetWorksheet['columnData'] = {};
+    ws.columns?.forEach((col, i) => {
+      if (col?.width) columnData[String(i)] = { w: Math.round(col.width * 7) };
+      if (col?.hidden) columnData[String(i)] = { ...columnData[String(i)], hd: 1 };
+    });
+    const rowData: SheetWorksheet['rowData'] = {};
+    ws.eachRow({ includeEmpty: true }, (row, rowNumber) => {
+      if (row.height) rowData[String(rowNumber - 1)] = { h: Math.round(row.height * 1.333) };
+      if (row.hidden) rowData[String(rowNumber - 1)] = { ...rowData[String(rowNumber - 1)], hd: 1 };
+    });
+    const view = ws.views?.[0];
+    sheets[id] = {
+      id,
+      name: ws.name,
+      hidden: ws.state === 'hidden' ? 1 : ws.state === 'veryHidden' ? 2 : 0,
+      rowCount: Math.max(1000, ws.rowCount),
+      columnCount: Math.max(26, ws.columnCount),
+      cellData,
+      mergeData,
+      rowData,
+      columnData,
+      conditionalFormats: (
+        (
+          ws as unknown as {
+            conditionalFormattings?: { ref: string; rules: Record<string, unknown>[] }[];
+          }
+        ).conditionalFormattings ?? []
+      ).flatMap((cf) =>
+        cf.rules.map((rule) => ({
+          range: parseCellRange(cf.ref),
+          type: (rule.type === 'containsText'
+            ? 'containsText'
+            : rule.type === 'top10'
+              ? 'top10'
+              : rule.type === 'aboveAverage'
+                ? 'aboveAverage'
+                : rule.type === 'expression'
+                  ? 'expression'
+                  : 'cellIs') as never,
+          operator: rule.operator as never,
+          formulae: ((rule.formulae as unknown[]) ?? []).map(String),
+          text: rule.text as string | undefined,
+          rank: rule.rank as number | undefined,
+          percent: rule.percent as boolean | undefined,
+          bottom: rule.bottom as boolean | undefined,
+          aboveAverage: rule.aboveAverage as boolean | undefined,
+          priority: Number(rule.priority ?? 1),
+          style: {},
+        })),
+      ),
+      dataValidations: Object.entries(
+        (ws as unknown as { dataValidations?: { model?: Record<string, Record<string, unknown>> } })
+          .dataValidations?.model ?? {},
+      ).map(([ref, rule]) => ({
+        range: parseCellRange(ref),
+        type: (rule.type === 'whole' ||
+        rule.type === 'decimal' ||
+        rule.type === 'list' ||
+        rule.type === 'date' ||
+        rule.type === 'time' ||
+        rule.type === 'textLength' ||
+        rule.type === 'custom'
+          ? rule.type
+          : 'any') as never,
+        operator: rule.operator as never,
+        formulae: ((rule.formulae as unknown[]) ?? []).map(String),
+        allowBlank: rule.allowBlank !== false,
+        showDropDown: rule.showDropDown as boolean | undefined,
+        promptTitle: rule.promptTitle as string | undefined,
+        prompt: rule.prompt as string | undefined,
+        errorTitle: rule.errorTitle as string | undefined,
+        error: rule.error as string | undefined,
+        errorStyle: rule.errorStyle as never,
+      })),
+      freeze:
+        view?.state === 'frozen'
+          ? {
+              xSplit: view.xSplit ?? 0,
+              ySplit: view.ySplit ?? 0,
+              startRow: view.ySplit ?? 0,
+              startColumn: view.xSplit ?? 0,
+            }
+          : undefined,
+    };
+  });
+  if (!sheetOrder.length) throw new Error('Workbook has no sheets');
+  const definedNames: SheetWorkbook['definedNames'] = [];
+  for (const entry of wb.definedNames.model ?? []) {
+    for (const refersTo of entry.ranges ?? []) definedNames.push({ name: entry.name, refersTo });
+  }
+  return {
+    definedNames,
+    id: `workbook-${Date.now().toString(36)}`,
+    name,
+    appVersion: '1.7.0',
+    locale: 'enUS',
+    styles: {},
+    sheetOrder,
+    sheets,
+  };
+}

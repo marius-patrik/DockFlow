@@ -13,6 +13,7 @@ import {
   XCircle,
 } from 'lucide-react';
 import { useState } from 'react';
+import { useTranslation } from 'react-i18next';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Skeleton } from '@/components/ui/skeleton';
@@ -31,6 +32,64 @@ import { relativeTime, selectClassName, useInvalidateGitHub } from './shared';
 
 type MergeMethod = 'MERGE' | 'SQUASH' | 'REBASE';
 
+type Translate = ReturnType<typeof useTranslation>['t'];
+
+/** Localise a GitHub enum value; unknown values pass through raw. */
+function enumLabel(t: Translate, prefix: string, value: string, known: Record<string, string>) {
+  const key = known[value];
+  return key ? t(`repository.readiness.${prefix}${key}`) : value.toLowerCase().replaceAll('_', ' ');
+}
+
+export function reviewDecisionLabel(t: Translate, value: string) {
+  return enumLabel(t, 'decision', value, {
+    APPROVED: 'Approved',
+    CHANGES_REQUESTED: 'ChangesRequested',
+    REVIEW_REQUIRED: 'ReviewRequired',
+  });
+}
+
+export function mergeMethodLabel(t: Translate, value: string) {
+  return enumLabel(t, 'method', value, { MERGE: 'Merge', SQUASH: 'Squash', REBASE: 'Rebase' });
+}
+
+export function mergeQueueStateLabel(t: Translate, value: string) {
+  return enumLabel(t, 'queue', value, {
+    AWAITING_CHECKS: 'AwaitingChecks',
+    LOCKED: 'Locked',
+    MERGEABLE: 'Mergeable',
+    QUEUED: 'Queued',
+    UNMERGEABLE: 'Unmergeable',
+  });
+}
+
+export function checkStateLabel(t: Translate, value: string) {
+  return enumLabel(t, 'state', value, {
+    success: 'Success',
+    failure: 'Failure',
+    cancelled: 'Cancelled',
+    skipped: 'Skipped',
+    timed_out: 'TimedOut',
+    action_required: 'ActionRequired',
+    neutral: 'Neutral',
+    stale: 'Stale',
+    startup_failure: 'StartupFailure',
+    queued: 'Queued',
+    in_progress: 'InProgress',
+    completed: 'Completed',
+    waiting: 'Waiting',
+    pending: 'Pending',
+    requested: 'Requested',
+  });
+}
+
+export function annotationLevelLabel(t: Translate, value: string) {
+  return enumLabel(t, 'level', value, {
+    notice: 'Notice',
+    warning: 'Warning',
+    failure: 'Failure',
+  });
+}
+
 export function MergeReadiness({
   owner,
   repo,
@@ -42,6 +101,7 @@ export function MergeReadiness({
   number: number;
   navigate: (route: GitHubRoute) => void;
 }) {
+  const { t } = useTranslation();
   const trpc = useTRPC();
   const invalidate = useInvalidateGitHub();
   const [autoMergeMethod, setAutoMergeMethod] = useState<MergeMethod>('MERGE');
@@ -53,21 +113,23 @@ export function MergeReadiness({
   const updateBranch = useMutation(
     trpc.integrations.githubUpdatePullRequestBranch.mutationOptions({
       onSuccess: (data) => {
-        toast.add({ title: data.message || 'Branch update started' });
+        toast.add({ title: data.message || t('repository.readiness.branchUpdateStarted') });
         invalidate();
       },
-      onError: onError('Could not update branch'),
+      onError: onError(t('repository.readiness.couldNotUpdateBranch')),
     }),
   );
   const setAutoMerge = useMutation(
     trpc.integrations.githubSetPullRequestAutoMerge.mutationOptions({
       onSuccess: (data) => {
         toast.add({
-          title: data.enabled ? 'Auto-merge enabled' : 'Auto-merge disabled',
+          title: data.enabled
+            ? t('repository.readiness.autoMergeEnabled')
+            : t('repository.readiness.autoMergeDisabled'),
         });
         invalidate();
       },
-      onError: onError('Could not change auto-merge'),
+      onError: onError(t('repository.readiness.couldNotChangeAutoMerge')),
     }),
   );
   const setQueue = useMutation(
@@ -75,12 +137,14 @@ export function MergeReadiness({
       onSuccess: (data) => {
         toast.add({
           title: data.enqueued
-            ? `Added to merge queue${data.position ? ` at position ${data.position}` : ''}`
-            : 'Removed from merge queue',
+            ? data.position
+              ? t('repository.readiness.addedToQueuePosition', { position: data.position })
+              : t('repository.readiness.addedToQueue')
+            : t('repository.readiness.removedFromQueue'),
         });
         invalidate();
       },
-      onError: onError('Could not change merge queue'),
+      onError: onError(t('repository.readiness.couldNotChangeQueue')),
     }),
   );
 
@@ -88,7 +152,7 @@ export function MergeReadiness({
   if (readiness.isError) {
     return (
       <p className="rounded-md border border-border bg-muted/40 px-3 py-2 text-sm text-muted-foreground">
-        Merge readiness unavailable: {readiness.error.message}
+        {t('repository.readiness.unavailable', { message: readiness.error.message })}
       </p>
     );
   }
@@ -99,7 +163,7 @@ export function MergeReadiness({
 
   return (
     <section
-      aria-label="Merge readiness"
+      aria-label={t('repository.readiness.ariaLabel')}
       className="grid gap-2 rounded-md border border-border px-3 py-2"
     >
       <div className="flex flex-wrap items-center gap-2 text-sm">
@@ -113,23 +177,39 @@ export function MergeReadiness({
         <span className="font-medium">{guidance.label}</span>
         {data.behindBy !== null && data.behindBy > 0 ? (
           <Badge variant="outline">
-            {data.behindBy} commit{data.behindBy === 1 ? '' : 's'} behind {data.baseRef}
+            {data.behindBy === 1
+              ? t('repository.readiness.behindOne', { baseRef: data.baseRef })
+              : t('repository.readiness.behindMany', {
+                  count: data.behindBy,
+                  baseRef: data.baseRef,
+                })}
           </Badge>
         ) : null}
         {data.reviewDecision ? (
           <Badge variant="outline">
-            reviews: {data.reviewDecision.toLowerCase().replaceAll('_', ' ')}
+            {t('repository.readiness.reviews', {
+              decision: reviewDecisionLabel(t, data.reviewDecision),
+            })}
           </Badge>
         ) : null}
         {data.autoMerge ? (
           <Badge variant="outline">
-            auto-merge {data.autoMerge.mergeMethod.toLowerCase()}
-            {data.autoMerge.enabledBy ? ` by ${data.autoMerge.enabledBy}` : ''}
+            {data.autoMerge.enabledBy
+              ? t('repository.readiness.autoMergeBy', {
+                  method: mergeMethodLabel(t, data.autoMerge.mergeMethod),
+                  login: data.autoMerge.enabledBy,
+                })
+              : t('repository.readiness.autoMergeBadge', {
+                  method: mergeMethodLabel(t, data.autoMerge.mergeMethod),
+                })}
           </Badge>
         ) : null}
         {data.mergeQueue ? (
           <Badge variant="outline">
-            merge queue #{data.mergeQueue.position} · {data.mergeQueue.state.toLowerCase()}
+            {t('repository.readiness.mergeQueueBadge', {
+              position: data.mergeQueue.position,
+              state: mergeQueueStateLabel(t, data.mergeQueue.state),
+            })}
           </Badge>
         ) : null}
       </div>
@@ -147,7 +227,7 @@ export function MergeReadiness({
                 updateBranch.mutate({ owner, repo, number, expectedHeadSha: data.headSha })
               }
             >
-              <RefreshCw className="size-3.5" /> Update branch
+              <RefreshCw className="size-3.5" /> {t('repository.readiness.updateBranch')}
             </Button>
           ) : null}
           {data.autoMerge ? (
@@ -158,19 +238,19 @@ export function MergeReadiness({
               disabled={busy}
               onClick={() => setAutoMerge.mutate({ owner, repo, number, enabled: false })}
             >
-              <GitMerge className="size-3.5" /> Disable auto-merge
+              <GitMerge className="size-3.5" /> {t('repository.readiness.disableAutoMerge')}
             </Button>
           ) : (
             <span className="flex items-center gap-1.5">
               <select
-                aria-label="Auto-merge method"
+                aria-label={t('repository.readiness.autoMergeMethod')}
                 className={selectClassName}
                 value={autoMergeMethod}
                 onChange={(event) => setAutoMergeMethod(event.target.value as MergeMethod)}
               >
-                <option value="MERGE">Merge commit</option>
-                <option value="SQUASH">Squash</option>
-                <option value="REBASE">Rebase</option>
+                <option value="MERGE">{t('repository.readiness.mergeCommit')}</option>
+                <option value="SQUASH">{t('repository.readiness.squash')}</option>
+                <option value="REBASE">{t('repository.readiness.rebase')}</option>
               </select>
               <Button
                 size="sm"
@@ -187,7 +267,7 @@ export function MergeReadiness({
                   })
                 }
               >
-                <GitMerge className="size-3.5" /> Enable auto-merge
+                <GitMerge className="size-3.5" /> {t('repository.readiness.enableAutoMerge')}
               </Button>
             </span>
           )}
@@ -200,7 +280,9 @@ export function MergeReadiness({
               setQueue.mutate({ owner, repo, number, enqueued: data.mergeQueue === null })
             }
           >
-            {data.mergeQueue ? 'Remove from merge queue' : 'Add to merge queue'}
+            {data.mergeQueue
+              ? t('repository.readiness.removeFromQueue')
+              : t('repository.readiness.addToQueue')}
           </Button>
         </div>
       ) : null}
@@ -209,45 +291,68 @@ export function MergeReadiness({
         <span className="flex flex-wrap items-center gap-1.5">
           <ShieldCheck className="size-3.5" />
           {data.reviews.requiredApprovals === null
-            ? 'No required-approval rule reported for the base branch'
-            : `${data.reviews.approvals.length}/${data.reviews.requiredApprovals} required approvals${
-                data.reviews.approvalsMet ? ' (met)' : ''
-              }`}
+            ? t('repository.readiness.noRequiredApprovals')
+            : t(
+                data.reviews.approvalsMet
+                  ? 'repository.readiness.requiredApprovalsMet'
+                  : 'repository.readiness.requiredApprovals',
+                {
+                  done: data.reviews.approvals.length,
+                  required: data.reviews.requiredApprovals,
+                },
+              )}
           {data.reviews.changesRequested.length
-            ? ` · changes requested by ${data.reviews.changesRequested.join(', ')}`
+            ? ` · ${t('repository.readiness.changesRequestedBy', {
+                users: data.reviews.changesRequested.join(', '),
+              })}`
             : ''}
           {data.reviews.requestedReviewers.length
-            ? ` · awaiting ${data.reviews.requestedReviewers.join(', ')}`
+            ? ` · ${t('repository.readiness.awaiting', {
+                users: data.reviews.requestedReviewers.join(', '),
+              })}`
             : ''}
           {data.reviews.requestedTeams.length
-            ? ` · teams ${data.reviews.requestedTeams.join(', ')}`
+            ? ` · ${t('repository.readiness.teams', {
+                teams: data.reviews.requestedTeams.join(', '),
+              })}`
             : ''}
         </span>
         {data.protection?.requiredStatusChecks.length ? (
           <span>
-            Required checks: {data.protection.requiredStatusChecks.join(', ')}
-            {data.protection.strictStatusChecks ? ' (branch must be up to date)' : ''}
+            {t('repository.readiness.requiredChecks', {
+              checks: data.protection.requiredStatusChecks.join(', '),
+            })}
+            {data.protection.strictStatusChecks ? ` ${t('repository.readiness.strictNote')}` : ''}
           </span>
         ) : null}
         <span className="flex flex-wrap items-center gap-1.5">
           <Users className="size-3.5" />
           {data.codeowners.path
             ? data.codeowners.owners.length
-              ? `Code owners (${data.codeowners.path}): ${data.codeowners.owners.join(', ')}`
-              : `No CODEOWNERS rule matches the changed files (${data.codeowners.path})`
-            : 'No CODEOWNERS file in this repository'}
+              ? t('repository.readiness.codeOwners', {
+                  path: data.codeowners.path,
+                  owners: data.codeowners.owners.join(', '),
+                })
+              : t('repository.readiness.noCodeownersMatch', { path: data.codeowners.path })
+            : t('repository.readiness.noCodeownersFile')}
           {data.reviews.requireCodeOwnerReviews
             ? data.reviews.codeOwnersAwaitingApproval.length
-              ? ` · code-owner approval required, awaiting ${data.reviews.codeOwnersAwaitingApproval.join(', ')}`
-              : ' · code-owner approval required and satisfied'
+              ? ` · ${t('repository.readiness.codeOwnerAwaiting', {
+                  users: data.reviews.codeOwnersAwaitingApproval.join(', '),
+                })}`
+              : ` · ${t('repository.readiness.codeOwnerSatisfied')}`
             : ''}
           {data.codeowners.unownedCount
-            ? ` · ${data.codeowners.unownedCount} changed file${data.codeowners.unownedCount === 1 ? '' : 's'} without owners`
+            ? ` · ${
+                data.codeowners.unownedCount === 1
+                  ? t('repository.readiness.unownedOne')
+                  : t('repository.readiness.unownedMany', { count: data.codeowners.unownedCount })
+              }`
             : ''}
         </span>
         {data.linkedIssues.length ? (
           <span className="flex flex-wrap items-center gap-1.5">
-            <Link2 className="size-3.5" /> Closes
+            <Link2 className="size-3.5" /> {t('repository.readiness.closes')}
             {data.linkedIssues.map((issue) => (
               <button
                 key={`${issue.owner}/${issue.repo}#${issue.number}`}
@@ -289,6 +394,7 @@ export function CheckRow({
     completedAt: string | null;
   };
 }) {
+  const { t } = useTranslation();
   const trpc = useTRPC();
   const invalidate = useInvalidateGitHub();
   const [expanded, setExpanded] = useState(false);
@@ -304,14 +410,15 @@ export function CheckRow({
         toast.add({
           title:
             data.scope === 'check'
-              ? 'Check re-requested'
+              ? t('repository.readiness.checkRerequested')
               : data.scope === 'workflow'
-                ? 'Workflow re-run started'
-                : 'Failed jobs re-run started',
+                ? t('repository.readiness.workflowRerun')
+                : t('repository.readiness.failedJobsRerun'),
         });
         invalidate();
       },
-      onError: (error) => toast.add({ title: 'Could not re-run', description: error.message }),
+      onError: (error) =>
+        toast.add({ title: t('repository.readiness.couldNotRerun'), description: error.message }),
     }),
   );
   const failed = check.status === 'completed' && check.conclusion !== 'success';
@@ -343,7 +450,7 @@ export function CheckRow({
           {check.completedAt ? (
             <span className="text-xs text-muted-foreground">{relativeTime(check.completedAt)}</span>
           ) : null}
-          <Badge variant="outline">{check.conclusion ?? check.status}</Badge>
+          <Badge variant="outline">{checkStateLabel(t, check.conclusion ?? check.status)}</Badge>
         </span>
       </div>
       {expanded ? (
@@ -351,16 +458,25 @@ export function CheckRow({
           <Skeleton className="h-16 w-auto" />
         ) : detail.isError ? (
           <p className="text-xs text-muted-foreground">
-            Check detail unavailable: {detail.error.message}
+            {t('repository.readiness.checkDetailUnavailable', { message: detail.error.message })}
           </p>
         ) : (
           <div className="grid gap-2 text-xs">
             <span className="text-muted-foreground">
               {detail.data.appName ? `${detail.data.appName} · ` : ''}
-              {detail.data.output.annotationsCount} annotation
-              {detail.data.output.annotationsCount === 1 ? '' : 's'}
+              {detail.data.output.annotationsCount === 1
+                ? t('repository.readiness.annotationsOne')
+                : t('repository.readiness.annotationsMany', {
+                    count: detail.data.output.annotationsCount,
+                  })}
               {detail.data.annotationSummary.failure
-                ? ` (${detail.data.annotationSummary.failure} failure${detail.data.annotationSummary.failure === 1 ? '' : 's'})`
+                ? ` ${
+                    detail.data.annotationSummary.failure === 1
+                      ? t('repository.readiness.failuresOne')
+                      : t('repository.readiness.failuresMany', {
+                          count: detail.data.annotationSummary.failure,
+                        })
+                  }`
                 : ''}
             </span>
             {detail.data.output.title ? (
@@ -382,7 +498,9 @@ export function CheckRow({
                 className="grid gap-0.5 rounded bg-muted/40 px-2 py-1.5"
               >
                 <span className="flex flex-wrap items-center gap-1.5">
-                  <Badge variant="outline">{annotation.annotationLevel ?? 'notice'}</Badge>
+                  <Badge variant="outline">
+                    {annotationLevelLabel(t, annotation.annotationLevel ?? 'notice')}
+                  </Badge>
                   <span className="font-mono text-[11px]">
                     {annotation.path}:{annotation.startLine}
                     {annotation.endLine !== annotation.startLine ? `-${annotation.endLine}` : ''}
@@ -402,7 +520,7 @@ export function CheckRow({
                 disabled={rerun.isPending}
                 onClick={() => rerun.mutate({ owner, repo, checkRunId: check.id, scope: 'check' })}
               >
-                <RefreshCw className="size-3.5" /> Re-request check
+                <RefreshCw className="size-3.5" /> {t('repository.readiness.rerequestCheck')}
               </Button>
               {detail.data.actionsRunId !== null ? (
                 <>
@@ -415,7 +533,7 @@ export function CheckRow({
                       rerun.mutate({ owner, repo, checkRunId: check.id, scope: 'workflow' })
                     }
                   >
-                    <RefreshCw className="size-3.5" /> Re-run workflow
+                    <RefreshCw className="size-3.5" /> {t('repository.readiness.rerunWorkflow')}
                   </Button>
                   {failed ? (
                     <Button
@@ -427,7 +545,7 @@ export function CheckRow({
                         rerun.mutate({ owner, repo, checkRunId: check.id, scope: 'failed-jobs' })
                       }
                     >
-                      <RefreshCw className="size-3.5" /> Re-run failed jobs
+                      <RefreshCw className="size-3.5" /> {t('repository.readiness.rerunFailedJobs')}
                     </Button>
                   ) : null}
                 </>

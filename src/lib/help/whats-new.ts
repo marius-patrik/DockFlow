@@ -9,6 +9,78 @@ export const WHATS_NEW: WhatsNewEntry[] = [
   {
     date: '2026-12-27',
     title:
+      'PCB schematic wiring: draw wires orthogonal, at 45 degrees or free-angle with endpoint snapping and automatic junction dots, draw thick buses with aliases and bus entries so DATA[0..7] members connect, place local/global/hierarchical labels with shapes, and colour nets from the new Wiring section',
+    surface: 'PCB',
+  },
+  {
+    date: '2026-12-27',
+    title:
+      'CAD number fields behave like numeric settings: component power and the max-mass filter clear to unset, face index, canvas calibration, feature parameters and extrude depth keep their value while retyping, Esc undoes and decimal commas parse',
+    surface: 'CAD',
+  },
+  {
+    date: '2026-12-27',
+    title:
+      'Video extensions & control: import declarative source/playlist/metadata/filter extensions, resolve feeds to a queue, control playback from the omnibar or a paired phone remote',
+    surface: 'Video panel → Extensions & control',
+  },
+  {
+    date: '2026-12-27',
+    title:
+      '3D Model baking: combined/diffuse/AO/normal/roughness and 14 bake types into image data-blocks, margin + UDIM + selected-to-active, bake all maps in one go',
+    surface: '3D Model sidebar',
+  },
+  {
+    date: '2026-12-27',
+    title:
+      'Workbench behaviour settings: compact activity bar, Explorer type-ahead keyboard navigation (jump / highlight / filter), secondary sidebar default visibility, always-visible view actions, chat button in the command centre, and title bar auto/never/windowed visibility',
+    surface: 'Settings → Layout / Workspace',
+  },
+  {
+    date: '2026-12-27',
+    title:
+      'Workbench chrome settings: menu bar classic/compact/toggle/hidden, command centre and status bar switches, Explorer double-click expand, horizontal list scrolling, and simple/smart/off new-file naming (VS Code profile uses simple)',
+    surface: 'Settings → Layout / Workspace',
+  },
+  {
+    date: '2026-12-27',
+    title:
+      '3D Model images & texture paint: generate blank/UV-grid/colour-grid images or upload, paint-slot layers per channel with blend modes, paint on the UV canvas, viewport + glTF textures',
+    surface: '3D Model sidebar',
+  },
+  {
+    date: '2026-12-27',
+    title:
+      'Issue relationships, pull-request merge readiness and the changed-files diff in Repository now follow the app language (English, Czech, Slovak), including sub-issue progress, auto-merge and viewed-file tracking',
+    surface: 'Repository',
+  },
+  {
+    date: '2026-12-27',
+    title:
+      'Image import workflows: drop or place files as embedded/linked smart objects, replace contents, load files into a stack, paste from the clipboard with a profile policy, import from a URL or video frames, and rasterise PDF/SVG placement at a chosen dpi',
+    surface: 'Image → Import & place',
+  },
+  {
+    date: '2026-12-27',
+    title:
+      'Codespaces, Copilot seats and the GitHub connect dialog in Repository now follow the app language (English, Czech, Slovak), including the one-time device code steps',
+    surface: 'Repository',
+  },
+  {
+    date: '2026-12-27',
+    title:
+      '3D Model shader nodes: add Noise/Checker/Voronoi and 60+ nodes, link them into Principled BSDF, mute/duplicate, live evaluated preview',
+    surface: '3D Model sidebar',
+  },
+  {
+    date: '2026-12-27',
+    title:
+      'Editor syntax colours are fully themeable: constants, properties, parameters, namespaces, decorators, regexps and 16 more token kinds each have their own theme variable, and the VS Code profile matches Dark/Light Modern token colours exactly',
+    surface: 'Code editor',
+  },
+  {
+    date: '2026-12-27',
+    title:
       'The Insights, Packages and Releases tabs in Repository now follow the app language (English, Czech, Slovak), including traffic, package versions and the release editor',
     surface: 'Repository',
   },
@@ -35,6 +107,12 @@ export const WHATS_NEW: WhatsNewEntry[] = [
     title:
       'Minimum target size is now a theme variable (stock 24px) flooring chrome buttons and every button; the layout geometry probe flags anything smaller, and the VS Code profile ships its 22px floor',
     surface: 'Theme / layout edit',
+  },
+  {
+    date: '2026-12-27',
+    title:
+      'Image scripting API complete: full app/document/layer/selection/channel/path/guide/artboard/metadata object model in the sandbox, plugin permissions and install/update/enable/disable lifecycle, every area verified on a fixture',
+    surface: 'Image → Scripting & plugin API',
   },
   {
     date: '2026-12-27',
@@ -178,6 +256,12 @@ export const WHATS_NEW: WhatsNewEntry[] = [
     title:
       'Image filter gallery complete: all 115 Photoshop filters (Blur Gallery, Artistic, Brush Strokes, Sketch, Texture and more), each verified destructive + smart + masked',
     surface: 'Image → Filter gallery & verification',
+  },
+  {
+    date: '2026-12-27',
+    title:
+      '3D Model materials: material slots with per-face assignment, full Principled BSDF controls, preset library (glass, gold, car paint, skin…), preview thumbnails',
+    surface: '3D Model sidebar',
   },
   {
     date: '2026-12-27',
@@ -496,5 +580,11 @@ export const WHATS_NEW: WhatsNewEntry[] = [
     date: '2026-12-27',
     title: 'Keyboard shortcut cheat sheet and offline banner',
     surface: 'Help menu',
+  },
+  {
+    date: '2026-12-27',
+    title:
+      'PCB symbols: chooser with favourites, multi-unit parts, De Morgan bodies, properties dialog',
+    surface: 'PCB panel',
   },
 ];

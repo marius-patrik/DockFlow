@@ -456,3 +456,20 @@ Nothing installed by this plan; picks needed before slices 3/11.
   `terminal.shellIntegration` OSC 633 injection (bash/zsh/fish) +
   cwd/exit readout; VS Code profile ships shell integration on.
   Parity 155 -> 158 checked / 493 open.
+- 2026-12-27: slice 9 long tail 5 (workbench chrome + tree,
+  contract `docs/plans/vscode-workbench-chrome.md`) —
+  `window.menuBarVisibility` classic/compact/toggle/hidden,
+  `window.commandCenter`, `workbench.statusBarVisible`,
+  `workbench.treeExpandMode`, `workbench.listHorizontalScrolling`,
+  `explorer.incrementalNaming` (VS Code profile ships simple);
+  all general theme-managed settings, stock defaults reproduce
+  Dockflow. Parity 158 -> 164 checked / 487 open.
+- 2026-12-27: slice 9 long tail 6 (workbench behaviour, contract
+  `docs/plans/vscode-workbench-behaviour.md`) —
+  `workbench.activityBarCompact`, `workbench.listKeyboardNavigation`
+  (Explorer type-ahead simple/highlight/filter),
+  `workbench.secondarySideBarDefaultVisibility`,
+  `workbench.viewAlwaysShowHeaderActions`, `chat.commandCenterEnabled`,
+  `window.customTitleBarVisibility` auto/never/windowed; all general
+  theme-managed settings, stock defaults reproduce Dockflow.
+  Parity 164 -> 170 checked / 481 open.

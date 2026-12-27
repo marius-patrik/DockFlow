@@ -184,7 +184,13 @@ export type SimAnalysis =
       startFreq: number;
       stopFreq: number;
     }
-  | { kind: 'tran'; step: number; stop: number; start?: number; uic?: boolean }
+  | {
+      kind: 'tran';
+      step: number;
+      stop: number;
+      start?: number | undefined;
+      uic?: boolean | undefined;
+    }
   | {
       kind: 'noise';
       output: string;
@@ -299,17 +305,17 @@ export interface SimProbe {
 }
 
 export interface NetlistOptions {
-  analysis?: SimAnalysis;
-  models?: SimModelAssignment[];
-  probes?: SimProbe[];
-  optionsPreset?: OptionsPreset;
+  analysis?: SimAnalysis | undefined;
+  models?: SimModelAssignment[] | undefined;
+  probes?: SimProbe[] | undefined;
+  optionsPreset?: OptionsPreset | undefined;
   /** Extra analysis directives typed by the user (validated). */
-  directives?: string[];
+  directives?: string[] | undefined;
   /** Custom simulation command lines (validated analysis directives). */
-  customCommand?: string;
+  customCommand?: string | undefined;
   /** Auto-drive VCC/VDD/+5V style power nets with a DC source. */
-  autoPower?: boolean;
-  title?: string;
+  autoPower?: boolean | undefined;
+  title?: string | undefined;
 }
 
 export interface NetlistResult {

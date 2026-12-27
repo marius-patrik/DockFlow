@@ -40,11 +40,11 @@ export function WorkspaceSearchResults({
   replacePreview,
 }: {
   query: string;
-  density?: DensityVariant;
-  options?: WorkspaceSearchOptions;
-  grouped?: boolean;
+  density?: DensityVariant | undefined;
+  options?: WorkspaceSearchOptions | undefined;
+  grouped?: boolean | undefined;
   /** Pre-fetched results (Search view owns the query for counts/replace). */
-  data?: { results: SearchMatchResult[]; truncated?: boolean };
+  data?: { results: SearchMatchResult[]; truncated?: boolean | undefined } | undefined;
   /** Dismissed match keys (`path:line`) or file paths. */
   dismissed?: ReadonlySet<string>;
   onDismiss?: (key: string) => void;
@@ -55,10 +55,12 @@ export function WorkspaceSearchResults({
    * Replace preview: each match shows its replaced line (per-match
    * diff) and a replace-single action when the caller provides one.
    */
-  replacePreview?: {
-    replacement: string;
-    onReplaceSingle?: (result: SearchMatchResult) => void;
-  };
+  replacePreview?:
+    | {
+        replacement: string;
+        onReplaceSingle?: (result: SearchMatchResult) => void | undefined;
+      }
+    | undefined;
 }) {
   const trpc = useTRPC();
   const { data: session } = useSession();

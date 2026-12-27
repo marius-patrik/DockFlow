@@ -86,7 +86,7 @@ function DropdownMenuItem({
   ...props
 }: MenuPrimitive.Item.Props & {
   inset?: boolean;
-  variant?: 'default' | 'destructive';
+  variant?: 'default' | 'destructive' | undefined;
 }) {
   return (
     <MenuPrimitive.Item

@@ -22,6 +22,13 @@ import {
 } from '../src/lib/video-convert';
 import { DEFAULT_EFFECTS, normalizeEffects } from '../src/lib/video-display';
 import {
+  BUILTIN_EXTENSIONS,
+  matchExtensions,
+  resolvePlaylistWithExtension,
+  validateExtensionManifest,
+  validateFilterChain,
+} from '../src/lib/video-extensions';
+import {
   classifyLibraryView,
   describeStream,
   groupShows,
@@ -99,6 +106,7 @@ import {
 import { scanReplayGainFile } from '../src/server/video-audio';
 import { handleDlnaRequest } from '../src/server/video-cast';
 import { extractDiscTitle, inspectDisc, startCapture } from '../src/server/video-disc';
+import { handleRemoteRequest } from '../src/server/video-extensions';
 import { sha256File, thumbnailFor } from '../src/server/video-metadata';
 import { buildRelayArgs, startRelay, stopRelay } from '../src/server/video-network';
 import { resolveOpenTarget } from '../src/server/video-open';
@@ -1591,6 +1599,44 @@ check(
     'dlnaShareCreate' in videoRouter._def.procedures &&
     'dlnaShareRevoke' in videoRouter._def.procedures &&
     'dlnaShareStatus' in videoRouter._def.procedures,
+);
+
+// Slice 21 (§25): declarative extensions + phone remote refusal.
+const rssExt = BUILTIN_EXTENSIONS.find((ext) => ext.id === 'dockflow-rss-feed');
+check(
+  'extension matcher + feed resolution (§25)',
+  rssExt !== undefined &&
+    matchExtensions(BUILTIN_EXTENSIONS, 'https://example.com/feed.xml')[0]?.id ===
+      'dockflow-rss-feed' &&
+    resolvePlaylistWithExtension(
+      rssExt,
+      '<rss><channel><item><title>Ep</title><enclosure url="https://cdn.example.com/1.mp4"/></item></channel></rss>',
+      'https://example.com/feed.xml',
+    ).length === 1 &&
+    validateFilterChain('movie=/etc/passwd').ok === false &&
+    validateExtensionManifest({
+      id: 'bad-source',
+      name: 'Bad',
+      version: '1.0.0',
+      kind: 'source',
+      source: { urlTemplate: 'file:///etc/passwd?q={query}' },
+    }).ok === false,
+);
+const remoteRefused = await handleRemoteRequest(
+  new Request('http://127.0.0.1/api/video/remote/ABCD2345?token=wrong'),
+);
+check('phone remote token refusal (§25)', remoteRefused?.status === 403);
+check(
+  'extension/remote procedures present (auto-MCP)',
+  'extensionCatalogue' in videoRouter._def.procedures &&
+    'extensionValidate' in videoRouter._def.procedures &&
+    'extensionResolve' in videoRouter._def.procedures &&
+    'extensionMetadata' in videoRouter._def.procedures &&
+    'remoteCreate' in videoRouter._def.procedures &&
+    'remoteStatus' in videoRouter._def.procedures &&
+    'remoteRevoke' in videoRouter._def.procedures &&
+    'remotePoll' in videoRouter._def.procedures &&
+    'remoteCommand' in videoRouter._def.procedures,
 );
 
 await rm(openDir, { recursive: true, force: true });

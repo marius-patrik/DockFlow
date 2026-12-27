@@ -371,8 +371,8 @@ function parseTranscriptJson(text: string): CaptionCue[] | null {
       segments?: Array<{
         startTime?: number;
         endTime?: number;
-        body?: string;
-        text?: string;
+        body?: string | undefined;
+        text?: string | undefined;
         speaker?: string;
       }>;
     };

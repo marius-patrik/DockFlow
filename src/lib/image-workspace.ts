@@ -9,6 +9,7 @@
  * remains the outer layer — this is the Image panel's Photoshop-shaped
  * workspace/preference surface inside it, with no profile special cases.
  */
+import type { PartialUndefined } from './omit-undefined';
 
 // --- Panel catalogue (§22) -------------------------------------------------
 
@@ -210,7 +211,7 @@ const cleanPanels = (value: unknown): string[] =>
     : [];
 
 export function normalizeWorkspace(
-  raw: Partial<ImageWorkspace> | null | undefined,
+  raw: PartialUndefined<ImageWorkspace> | null | undefined,
 ): ImageWorkspace {
   const name =
     typeof raw?.name === 'string' && raw.name.trim() ? raw.name.trim().slice(0, 80) : 'Workspace';
@@ -248,7 +249,7 @@ export function activeWorkspace(state: WorkspaceState): ImageWorkspace {
 /** Save (create or replace) a custom workspace; built-ins are never mutated. */
 export function saveCustomWorkspace(
   state: WorkspaceState,
-  workspace: Partial<ImageWorkspace>,
+  workspace: PartialUndefined<ImageWorkspace>,
 ): WorkspaceState {
   const next = normalizeWorkspace({ ...workspace, builtin: false });
   if (BUILTIN_WORKSPACES.some((b) => b.id === next.id)) next.id = `custom-${next.id}`;
@@ -361,7 +362,7 @@ export function exportShortcutSet(set: ShortcutSet): { kys: string; summary: str
 }
 
 export function importShortcutSet(content: string): ShortcutSet {
-  const parsed = JSON.parse(content) as { name?: unknown; bindings?: unknown };
+  const parsed = JSON.parse(content) as { name?: unknown | undefined; bindings?: unknown };
   if (
     !parsed ||
     typeof parsed !== 'object' ||

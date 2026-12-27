@@ -27,7 +27,11 @@ interface Props {
   brush: PaintBrush;
   onBrush: (brush: PaintBrush) => void;
   onOperator: (operator: PaintOperator) => void;
-  onGroupOperator: (operator: VertexGroupOperator, name?: string, newName?: string) => void;
+  onGroupOperator: (
+    operator: VertexGroupOperator,
+    name?: string | undefined,
+    newName?: string | undefined,
+  ) => void;
   assets: BrushAsset[];
   onApplyAsset: (asset: BrushAsset) => void;
   onSaveAsset: (name: string) => void;

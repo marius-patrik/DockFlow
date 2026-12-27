@@ -53,8 +53,8 @@
 export interface AutofillField {
   selector?: string;
   autocomplete?: string;
-  name?: string;
-  type?: string;
+  name?: string | undefined;
+  type?: string | undefined;
   value: string;
 }
 
@@ -113,7 +113,7 @@ function ensureResultListener() {
   listenerInstalled = true;
   window.addEventListener('message', (event) => {
     if (event.origin !== window.location.origin) return;
-    const data = event.data as { type?: string; id?: string; result?: unknown } | null;
+    const data = event.data as { type?: string | undefined; id?: string; result?: unknown } | null;
     if (data?.type !== 'dockflow-browser:command-result' || !data.id) return;
     const pending = pendingCommands.get(data.id);
     // Source binding: only the exact iframe the command went to may answer.
@@ -219,7 +219,7 @@ export function onBrowserPageEvent(
   const listener = (message: MessageEvent) => {
     if (message.origin !== window.location.origin) return;
     if (iframe && message.source !== iframe.contentWindow) return;
-    const data = message.data as { type?: string; event?: string } | null;
+    const data = message.data as { type?: string | undefined; event?: string } | null;
     if (!data) return;
     // SW-generated interstitial pages use flat types.
     if (data.type === 'dockflow-browser:pdf') {
@@ -244,6 +244,7 @@ export function dispatchOpenPdf(url: string): void {
 
 /** Extension detection stub: page global + shell global. */
 export function detectDockflowExtension(): { present: boolean; version: string | null } {
-  const extension = (window as { __dockflowExtension?: { version?: string } }).__dockflowExtension;
+  const extension = (window as { __dockflowExtension?: { version?: string | undefined } })
+    .__dockflowExtension;
   return { present: Boolean(extension), version: extension?.version ?? null };
 }

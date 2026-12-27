@@ -1791,13 +1791,13 @@ export interface FidelityFeature {
 export function psdFidelityReport(
   doc: DescribableDocument & {
     layers: (DescribableLayer & {
-      styles?: unknown;
-      smartFilters?: unknown[];
-      groupId?: string | null;
+      styles?: unknown | undefined;
+      smartFilters?: unknown[] | undefined;
+      groupId?: string | null | undefined;
     })[];
-    paths?: unknown[];
-    comps?: unknown[];
-    colorSamplers?: unknown[];
+    paths?: unknown[] | undefined;
+    comps?: unknown[] | undefined;
+    colorSamplers?: unknown[] | undefined;
   },
 ) {
   const layers = doc.layers;

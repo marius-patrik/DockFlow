@@ -182,7 +182,10 @@ export function parseNotebook(text: string, maxCells = 100): NotebookCell[] {
         source?: string | string[];
         metadata?: { language?: string };
       }>;
-      metadata?: { language_info?: { name?: string }; kernelspec?: { language?: string } };
+      metadata?: {
+        language_info?: { name?: string | undefined };
+        kernelspec?: { language?: string };
+      };
     };
     const fallbackLanguage =
       parsed.metadata?.language_info?.name ?? parsed.metadata?.kernelspec?.language ?? null;

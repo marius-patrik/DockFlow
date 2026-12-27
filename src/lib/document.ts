@@ -114,7 +114,7 @@ export type DocumentSource =
   | { kind: 'path'; path: string }
   | { kind: 'url'; url: string }
   | { kind: 'file'; name: string; data: ArrayBuffer }
-  | { kind: 'untitled'; id: string; template?: DocumentTemplateId };
+  | { kind: 'untitled'; id: string; template?: DocumentTemplateId | undefined };
 
 export function documentSourceTitle(source: DocumentSource): string {
   if (source.kind === 'path') return source.path.split('/').pop() ?? source.path;
@@ -614,10 +614,10 @@ export interface TemplatePreviewBlock {
 }
 
 interface PreviewNode {
-  type?: string;
-  attrs?: { level?: number };
+  type?: string | undefined;
+  attrs?: { level?: number | undefined };
   content?: PreviewNode[];
-  text?: string;
+  text?: string | undefined;
 }
 
 function previewNodeText(node: PreviewNode): string {

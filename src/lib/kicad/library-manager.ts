@@ -122,7 +122,7 @@ export function libraryEntryFromSource(input: {
   uri: string;
   kind: LibraryKind;
   scope: LibraryScope;
-  nickname?: string;
+  nickname?: string | undefined;
 }): LibraryTableEntry {
   const uri = input.uri.trim();
   if (!uri) throw new Error('Library URI is required');
@@ -563,7 +563,7 @@ export function parsePcmRepository(text: string): { packages: PcmPackage[]; erro
       errors.push(`${identifier}: no usable versions skipped`);
       continue;
     }
-    const author = pkg.author as { name?: string } | string | undefined;
+    const author = pkg.author as { name?: string | undefined } | string | undefined;
     const licence = pkg.license ?? pkg.licence;
     packages.push({
       identifier,
@@ -606,7 +606,11 @@ export interface PcmPlan {
 export function planPcmOperation(
   installed: InstalledPackage[],
   pkg: PcmPackage,
-  options: { version?: string; remove?: boolean; kicadVersion?: string } = {},
+  options: {
+    version?: string | undefined;
+    remove?: boolean | undefined;
+    kicadVersion?: string | undefined;
+  } = {},
 ): PcmPlan {
   const current = installed.find((entry) => entry.identifier === pkg.identifier);
   if (options.remove) {

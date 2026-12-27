@@ -78,7 +78,7 @@ export interface PaintBrush {
   /** Gradient direction axis (object-local). */
   gradientAxis: 0 | 1 | 2;
   /** Texture mask multiplying paint weight (slice 19). */
-  texture?: BrushTexture;
+  texture?: BrushTexture | undefined;
 }
 
 export function defaultPaintBrush(): PaintBrush {

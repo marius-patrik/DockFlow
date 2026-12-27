@@ -15,7 +15,7 @@ function packageVersionIn(dir: string, packageName: string): string | null {
   try {
     const pkg = JSON.parse(
       readFileSync(path.join(dir, 'node_modules', packageName, 'package.json'), 'utf8'),
-    ) as { version?: string };
+    ) as { version?: string | undefined };
     return pkg.version ?? null;
   } catch {
     return null;

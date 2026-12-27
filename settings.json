@@ -1057,6 +1057,107 @@
           "description": "Follow the operating system light/dark preference, overriding the Theme setting.",
           "type": "boolean",
           "default": false
+        },
+        {
+          "key": "window.menuBarVisibility",
+          "label": "Menu bar visibility",
+          "description": "How the placed menu bar element shows: classic row of menus, one compact menu, toggle with the Alt key, or hidden.",
+          "type": "select",
+          "default": "classic",
+          "options": [
+            { "value": "classic", "label": "Classic" },
+            { "value": "compact", "label": "Compact" },
+            { "value": "toggle", "label": "Toggle (Alt)" },
+            { "value": "hidden", "label": "Hidden" }
+          ]
+        },
+        {
+          "key": "window.commandCenter",
+          "label": "Command centre",
+          "description": "Show the command centre search box where the shell layout places it.",
+          "type": "boolean",
+          "default": true
+        },
+        {
+          "key": "workbench.statusBarVisible",
+          "label": "Status bar visible",
+          "description": "Show the status bar. Shell layout edit mode still shows it for editing.",
+          "type": "boolean",
+          "default": true
+        },
+        {
+          "key": "workbench.treeExpandMode",
+          "label": "Tree expand mode",
+          "description": "Expand Explorer folders on single click, or only on double click (the twistie always expands).",
+          "type": "select",
+          "default": "singleClick",
+          "options": [
+            { "value": "singleClick", "label": "Single click" },
+            { "value": "doubleClick", "label": "Double click" }
+          ]
+        },
+        {
+          "key": "workbench.listHorizontalScrolling",
+          "label": "List horizontal scrolling",
+          "description": "Scroll Explorer lists horizontally with full names instead of truncating them.",
+          "type": "boolean",
+          "default": false
+        },
+        {
+          "key": "workbench.activityBarCompact",
+          "label": "Activity bar compact",
+          "description": "Shrink the activity bar width, buttons and icons to three quarters of their themed size.",
+          "type": "boolean",
+          "default": false
+        },
+        {
+          "key": "workbench.listKeyboardNavigation",
+          "label": "List keyboard navigation",
+          "description": "Explorer type-ahead: jump to the first matching name, jump and mark it, or filter by the typed text.",
+          "type": "select",
+          "default": "highlight",
+          "options": [
+            { "value": "simple", "label": "Simple (jump)" },
+            { "value": "highlight", "label": "Highlight (jump and mark)" },
+            { "value": "filter", "label": "Filter" }
+          ]
+        },
+        {
+          "key": "workbench.secondarySideBarDefaultVisibility",
+          "label": "Secondary sidebar default visibility",
+          "description": "Whether the secondary sidebar starts shown. Changing this shows or hides it now; a restored layout wins on load.",
+          "type": "select",
+          "default": "hidden",
+          "options": [
+            { "value": "hidden", "label": "Hidden" },
+            { "value": "visible", "label": "Visible" }
+          ]
+        },
+        {
+          "key": "workbench.viewAlwaysShowHeaderActions",
+          "label": "Always show view header actions",
+          "description": "Keep hover-revealed view actions (close, row actions) visible at all times.",
+          "type": "boolean",
+          "default": false
+        },
+        {
+          "key": "chat.commandCenterEnabled",
+          "label": "Chat in command centre",
+          "description": "Show the chat button beside the command centre search box.",
+          "type": "boolean",
+          "default": true
+        },
+        {
+          "key": "window.customTitleBarVisibility",
+          "label": "Custom title bar visibility",
+          "description": "Show the title bar always, never, or only when not fullscreen. Shell layout edit mode always shows it.",
+          "type": "select",
+          "default": "auto",
+          "options": [
+            { "value": "auto", "label": "Auto" },
+            { "value": "never", "label": "Never" },
+            { "value": "windowed", "label": "Windowed only" }
+          ]
         }
       ]
     },
@@ -2493,6 +2594,18 @@
           "description": "Colour Explorer file names by git status.",
           "type": "boolean",
           "default": true
+        },
+        {
+          "key": "explorer.incrementalNaming",
+          "label": "Explorer incremental naming",
+          "description": "Name prefilled for a new file or folder: smart inference from siblings, simple untitled/new-folder, or none.",
+          "type": "select",
+          "default": "smart",
+          "options": [
+            { "value": "simple", "label": "Simple" },
+            { "value": "smart", "label": "Smart" },
+            { "value": "disabled", "label": "Disabled" }
+          ]
         },
         {
           "key": "search.maxResults",

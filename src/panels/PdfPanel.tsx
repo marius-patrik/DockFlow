@@ -113,7 +113,9 @@ async function fetchBytes(source: PdfSource, client: AppClient): Promise<Uint8Ar
       });
       if (response.ok) return new Uint8Array(await response.arrayBuffer());
       if (response.status !== 404) {
-        const body = (await response.json().catch(() => null)) as { error?: string } | null;
+        const body = (await response.json().catch(() => null)) as {
+          error?: string | undefined;
+        } | null;
         throw new Error(body?.error ?? `Could not open ${source.path} (${response.status})`);
       }
     } catch (error) {
@@ -131,7 +133,9 @@ async function fetchBytes(source: PdfSource, client: AppClient): Promise<Uint8Ar
     });
     if (response.ok) return new Uint8Array(await response.arrayBuffer());
     if (response.status !== 404) {
-      const body = (await response.json().catch(() => null)) as { error?: string } | null;
+      const body = (await response.json().catch(() => null)) as {
+        error?: string | undefined;
+      } | null;
       proxyError = new Error(body?.error ?? `Proxy returned ${response.status}`);
     }
   } catch {

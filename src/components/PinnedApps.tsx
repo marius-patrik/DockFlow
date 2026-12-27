@@ -284,11 +284,11 @@ interface PinnedAppButtonProps {
   iconSize: number;
   buttonSize: number | string;
   tooltipSide: 'top' | 'right' | 'bottom' | 'left';
-  label?: boolean;
+  label?: boolean | undefined;
   showIndicator?: boolean;
   buttonRadius?: string;
   hoverClassName?: string;
-  scale?: number;
+  scale?: number | undefined;
   transformOrigin?: string;
   dragging?: boolean;
   dragProps?: ReturnType<ReturnType<typeof usePinnedDragReorder>['propsFor']>;
@@ -502,6 +502,12 @@ function DockSeparator({ horizontal }: { horizontal: boolean }) {
  * zero gap, dimmed inactive icons, white active edge border). Account
  * and settings sit at the bottom, like VS Code. */
 export function PinnedActivityBar() {
+  // workbench.activityBarCompact: 0.75x themed geometry.
+  const compact = useSetting<boolean>('workbench.activityBarCompact') === true;
+  const barWidth = compact ? 'calc(var(--activitybar-width) * 0.75)' : 'var(--activitybar-width)';
+  const buttonSize = compact
+    ? 'calc(var(--activitybar-button-size) * 0.75)'
+    : 'var(--activitybar-button-size)';
   const sideSetting = useSetting<string>('general.activityBarSide');
   const side = isPinnedActivityBarSide(sideSetting) ? sideSetting : 'left';
   const { activePanelId, panelIds, pinnedPanels, pinned, changedCount, githubUnreadCount } =
@@ -518,16 +524,10 @@ export function PinnedActivityBar() {
       className={`flex shrink-0 flex-col items-center bg-(--activitybar-background) text-(--activitybar-foreground) ${outline}`}
       style={{
         ...verticalSurfacePadding,
-        width: 'var(--activitybar-width)',
+        width: barWidth,
         gap: 'var(--activitybar-gap)',
-        paddingLeft:
-          side === 'left'
-            ? 'calc((var(--activitybar-width) - var(--activitybar-button-size)) / 2)'
-            : 0,
-        paddingRight:
-          side === 'right'
-            ? 'calc((var(--activitybar-width) - var(--activitybar-button-size)) / 2)'
-            : 0,
+        paddingLeft: side === 'left' ? `calc((${barWidth} - ${buttonSize}) / 2)` : 0,
+        paddingRight: side === 'right' ? `calc((${barWidth} - ${buttonSize}) / 2)` : 0,
       }}
     >
       <ActivityBarOmnibar orientation="vertical" />
@@ -538,24 +538,26 @@ export function PinnedActivityBar() {
           active={activePanelId === id}
           open={panelIds.includes(id)}
           badge={id === 'git' ? changedCount : id === 'github' ? githubUnreadCount : 0}
-          iconSize={24}
-          buttonSize="var(--activitybar-button-size)"
+          iconSize={compact ? 18 : 24}
+          buttonSize={buttonSize}
           tooltipSide={side === 'left' ? 'right' : 'left'}
           dragging={drag.dragId === id}
           dragProps={drag.propsFor(id)}
         />
       ))}
       <div className="flex-1" />
-      <div className="flex shrink-0 items-center justify-center [&_button]:size-(--activitybar-button-size) [&_svg]:size-(--activitybar-icon-size)">
+      <div
+        className={`flex shrink-0 items-center justify-center [&_button]:size-(--activitybar-button-size) ${compact ? '[&_button]:size-[calc(var(--activitybar-button-size)*0.75)] [&_svg]:size-[calc(var(--activitybar-icon-size)*0.75)]' : '[&_svg]:size-(--activitybar-icon-size)'}`}
+      >
         <AccountMenu variant="activity" />
       </div>
       <ExtraButton
         label="Settings"
         tooltipSide={side === 'left' ? 'right' : 'left'}
-        buttonSize="var(--activitybar-button-size)"
+        buttonSize={buttonSize}
         onClick={() => openPanel('settings')}
       >
-        <SettingsIcon size={24} />
+        <SettingsIcon size={compact ? 18 : 24} />
       </ExtraButton>
     </nav>
   );
@@ -795,6 +797,13 @@ export function PinnedFloatingDock() {
  * --activitybar-button-size capped by the row height var.
  */
 export function PinnedActivityBarHorizontal({ position }: { position: 'top' | 'bottom' }) {
+  const compact = useSetting<boolean>('workbench.activityBarCompact') === true;
+  const barHeight = compact
+    ? 'calc(var(--activitybar-horizontal-height, 35px) * 0.75)'
+    : 'var(--activitybar-horizontal-height, 35px)';
+  const buttonSize = compact
+    ? 'min(calc(var(--activitybar-button-size) * 0.75), calc(var(--activitybar-horizontal-height, 35px) * 0.75))'
+    : 'min(var(--activitybar-button-size), var(--activitybar-horizontal-height, 35px))';
   const align = useSetting<string>('general.activityBarAlign');
   const startButton = useSetting<boolean>('general.activityBarStartButton');
   const dock = useDockSettings();
@@ -844,7 +853,7 @@ export function PinnedActivityBarHorizontal({ position }: { position: 'top' | 'b
       data-shell-element="pinned-list"
       className={`flex shrink-0 items-center bg-(--activitybar-background) text-(--activitybar-foreground) ${outline}`}
       style={{
-        height: 'var(--activitybar-horizontal-height, 35px)',
+        height: barHeight,
         gap: 'var(--activitybar-gap)',
         paddingInline: 'var(--shell-spacing)',
         borderBottom:
@@ -863,7 +872,7 @@ export function PinnedActivityBarHorizontal({ position }: { position: 'top' | 'b
         <ExtraButton
           label="Apps / command palette"
           tooltipSide={position === 'top' ? 'bottom' : 'top'}
-          buttonSize="min(var(--activitybar-button-size), var(--activitybar-horizontal-height, 35px))"
+          buttonSize={buttonSize}
           onClick={() => window.dispatchEvent(new Event('dockflow:open-palette'))}
         >
           <LayoutGrid size={20} animateOnHover />
@@ -876,8 +885,8 @@ export function PinnedActivityBarHorizontal({ position }: { position: 'top' | 'b
           active={activePanelId === id}
           open={panelIds.includes(id)}
           badge={id === 'git' ? changedCount : id === 'github' ? githubUnreadCount : 0}
-          iconSize={20}
-          buttonSize="min(var(--activitybar-button-size), var(--activitybar-horizontal-height, 35px))"
+          iconSize={compact ? 15 : 20}
+          buttonSize={buttonSize}
           tooltipSide={position === 'top' ? 'bottom' : 'top'}
           label={labels}
           dragging={drag.dragId === id}
@@ -892,23 +901,25 @@ export function PinnedActivityBarHorizontal({ position }: { position: 'top' | 'b
           active={activePanelId === id}
           open
           badge={id === 'git' ? changedCount : id === 'github' ? githubUnreadCount : 0}
-          iconSize={20}
-          buttonSize="min(var(--activitybar-button-size), var(--activitybar-horizontal-height, 35px))"
+          iconSize={compact ? 15 : 20}
+          buttonSize={buttonSize}
           tooltipSide={position === 'top' ? 'bottom' : 'top'}
           label={labels}
         />
       ))}
       <div className="flex-1" />
-      <div className="flex shrink-0 items-center justify-center [&_button]:size-[min(var(--activitybar-button-size),var(--activitybar-horizontal-height,35px))]">
+      <div
+        className={`flex shrink-0 items-center justify-center ${compact ? '[&_button]:size-[min(calc(var(--activitybar-button-size)*0.75),calc(var(--activitybar-horizontal-height,35px)*0.75))]' : '[&_button]:size-[min(var(--activitybar-button-size),var(--activitybar-horizontal-height,35px))]'}`}
+      >
         <AccountMenu variant="activity" />
       </div>
       <ExtraButton
         label="Settings"
         tooltipSide={position === 'top' ? 'bottom' : 'top'}
-        buttonSize="min(var(--activitybar-button-size), var(--activitybar-horizontal-height, 35px))"
+        buttonSize={buttonSize}
         onClick={() => openPanel('settings')}
       >
-        <SettingsIcon size={20} />
+        <SettingsIcon size={compact ? 15 : 20} />
       </ExtraButton>
     </nav>
   );

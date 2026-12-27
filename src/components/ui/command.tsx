@@ -35,7 +35,7 @@ function CommandDialog({
   ...props
 }: Omit<React.ComponentProps<typeof Dialog>, 'children'> & {
   title?: string;
-  description?: string;
+  description?: string | undefined;
   className?: string;
   showCloseButton?: boolean | undefined;
   overlayClassName?: string | undefined;

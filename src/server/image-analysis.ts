@@ -115,7 +115,7 @@ export async function historyBrushStroke(
     hardness: number;
     opacity: number;
     mode: 'history' | 'art-history';
-    seed?: number;
+    seed?: number | undefined;
   },
 ): Promise<ImageLayer> {
   const target = await decodeLayer(layer);
@@ -169,7 +169,7 @@ export async function windowLevelLayer(
     mode: 'window' | 'asinh' | 'log' | 'sqrt' | 'histogram-equalize';
     center: number;
     width: number;
-    invert?: boolean;
+    invert?: boolean | undefined;
   },
 ): Promise<string> {
   const raw = await compositeRaw(doc);

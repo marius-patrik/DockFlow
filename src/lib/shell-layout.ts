@@ -37,7 +37,7 @@ export interface ShellElementInstance {
   flexBasis?: string | undefined;
   align?: 'auto' | 'start' | 'center' | 'end' | 'stretch' | undefined;
   style?: ShellElementStyle | undefined;
-  props?: { text?: string } | undefined;
+  props?: { text?: string | undefined } | undefined;
 }
 
 export interface ShellLayoutConfig {
@@ -134,6 +134,7 @@ export const SHELL_ELEMENTS: ShellElementDef[] = [
       'general.secondarySidebarSide',
       'general.secondarySidebarWidth',
       'general.secondarySidebarToggleLocation',
+      'workbench.secondarySideBarDefaultVisibility',
     ],
   },
   {
@@ -158,6 +159,7 @@ export const SHELL_ELEMENTS: ShellElementDef[] = [
     label: 'Menu bar',
     description: 'File / Edit / View / panel / Window / Help menus.',
     allowedRegions: BARS,
+    settingsKeys: ['window.menuBarVisibility'],
   },
   {
     id: 'host-switcher',
@@ -198,6 +200,7 @@ export const SHELL_ELEMENTS: ShellElementDef[] = [
     description:
       'Centred title-bar search box showing the workspace name; click opens quick open / command palette, sparkle opens Chat.',
     allowedRegions: BARS,
+    settingsKeys: ['window.commandCenter', 'chat.commandCenterEnabled'],
   },
   {
     id: 'toolbar-actions',
@@ -254,6 +257,9 @@ export const SHELL_ELEMENTS: ShellElementDef[] = [
       'general.secondarySidebarSide',
       'general.pinnedPlacement',
       'general.activityBarSide',
+      'workbench.statusBarVisible',
+      'workbench.secondarySideBarDefaultVisibility',
+      'window.customTitleBarVisibility',
     ],
   },
   {
@@ -274,6 +280,7 @@ export const SHELL_ELEMENTS: ShellElementDef[] = [
       'general.activityBarAlign',
       'general.activityBarStartButton',
       'general.activityBarLabels',
+      'workbench.activityBarCompact',
       'general.pinnedDockPosition',
       'general.pinnedDockAlign',
       'general.pinnedDockOffset',

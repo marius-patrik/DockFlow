@@ -62,13 +62,13 @@ export interface SettingOption {
 export interface SettingField {
   key: string;
   label: string;
-  description?: string;
+  description?: string | undefined;
   type: SettingFieldType;
   default: unknown;
-  options?: SettingOption[];
-  min?: number;
-  max?: number;
-  step?: number;
+  options?: SettingOption[] | undefined;
+  min?: number | undefined;
+  max?: number | undefined;
+  step?: number | undefined;
   /** Display/input unit for numeric fields (px, ms, %, …); UX phase 32. */
   unit?: string;
   placeholder?: string;
@@ -79,7 +79,7 @@ export interface SettingField {
 export interface SettingSection {
   id: string;
   title: string;
-  description?: string;
+  description?: string | undefined;
   fields: SettingField[];
 }
 
@@ -587,6 +587,14 @@ export function applySettings(unmigratedValues: SettingsValues): void {
         : 'auto',
   );
   document.documentElement.dataset.fontAliasing = workbench.fontAliasing;
+  // workbench.viewAlwaysShowHeaderActions: hover-revealed view action
+  // clusters stay visible (index.css rule over [data-view-header-actions]).
+  const alwaysShowHeaderActionsRaw =
+    'workbench.viewAlwaysShowHeaderActions' in values
+      ? values['workbench.viewAlwaysShowHeaderActions']
+      : previousValues['workbench.viewAlwaysShowHeaderActions'];
+  document.documentElement.dataset.alwaysShowHeaderActions =
+    alwaysShowHeaderActionsRaw === true ? 'on' : 'off';
   // window.title template (empty = stock title). Active-file changes
   // re-expand it via the store subscription below.
   document.title = formatWindowTitle(workbench.windowTitle, {

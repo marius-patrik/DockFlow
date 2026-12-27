@@ -7,6 +7,8 @@
  */
 
 export type TableAutoFit = 'fixed' | 'contents' | 'window';
+
+import type { PartialUndefined } from '../omit-undefined';
 export type TableSeparator = 'paragraphs' | 'tabs' | 'commas' | 'other';
 
 export interface InsertTableSpec {
@@ -47,7 +49,7 @@ function clampNumber(value: unknown, min: number, max: number, fallback: number)
 
 /** Trust boundary for dialog / procedure input; junk repairs to defaults. */
 export function normalizeInsertTableSpec(
-  input: Partial<InsertTableSpec> | null | undefined,
+  input: PartialUndefined<InsertTableSpec> | null | undefined,
 ): InsertTableSpec {
   const autoFit: TableAutoFit =
     input?.autoFit === 'contents' || input?.autoFit === 'window' ? input.autoFit : 'fixed';
@@ -107,7 +109,7 @@ export function buildTableBlock(cellText: string[][], options: BuildTableOptions
 }
 
 /** Empty table for the Insert Table dialog spec. */
-export function buildEmptyTable(specInput: Partial<InsertTableSpec>): TableBlock {
+export function buildEmptyTable(specInput: PartialUndefined<InsertTableSpec>): TableBlock {
   const spec = normalizeInsertTableSpec(specInput);
   const cellText = Array.from({ length: spec.rows }, () => Array(spec.columns).fill(''));
   return buildTableBlock(cellText, {

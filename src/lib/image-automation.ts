@@ -437,6 +437,19 @@ export interface ScriptEventBinding {
   enabled: boolean;
 }
 
+export const SCRIPT_EVENTS = [
+  'openDocument',
+  'saveDocument',
+  'closeDocument',
+  'newDocument',
+  'exportDocument',
+  'printDocument',
+  'layerCreated',
+  'layerDeleted',
+  'selectionChanged',
+  'historyChanged',
+] as const;
+
 export function bindingsForEvent(
   bindings: ScriptEventBinding[],
   event: string,
@@ -459,11 +472,19 @@ export interface PluginManifest {
   /** file-format plugins: export format they provide. */
   format?: ProcessorFormat['format'] | undefined;
   /** panel plugins: declarative fields rendered by the host. */
-  panel?: {
-    title: string;
-    fields: { id: string; label: string; type: 'text' | 'number' | 'toggle' }[];
-  };
+  panel?:
+    | {
+        title: string;
+        fields: { id: string; label: string; type: 'text' | 'number' | 'toggle' }[];
+      }
+    | undefined;
   marketplaceStatus?: 'local' | 'listed' | 'verified' | undefined;
+  /** Scripting API version the plugin targets (slice 22, §37). */
+  apiVersion?: string | undefined;
+  /** Declared permissions from the §37 allowlist. */
+  permissions?: string[] | undefined;
+  /** Disabled plugins stay installed but refuse to run. */
+  enabled?: boolean | undefined;
 }
 
 export function validatePluginManifest(input: unknown): {
@@ -486,6 +507,31 @@ export function validatePluginManifest(input: unknown): {
   if (kind === 'file-format' && !m.format) errors.push('file-format plugin needs format');
   if (kind === 'panel' && !(m.panel && typeof m.panel === 'object'))
     errors.push('panel plugin needs panel descriptor');
+  const apiVersion = clampStr(m.apiVersion, 32) || '1.0.0';
+  if (!/^1\.\d+\.\d+$/.test(apiVersion))
+    errors.push(`apiVersion ${apiVersion} is not supported (scripting API 1.x)`);
+  const PERMISSIONS = [
+    'document.read',
+    'document.write',
+    'selection.write',
+    'export',
+    'panel',
+    'automation',
+  ];
+  const required: Record<string, string[]> = {
+    filter: ['document.read', 'document.write'],
+    automation: ['document.read', 'document.write'],
+    'file-format': ['document.read', 'export'],
+    panel: ['panel'],
+  };
+  const permissions = Array.isArray(m.permissions)
+    ? [...new Set(m.permissions.filter((p): p is string => typeof p === 'string'))]
+    : (required[kind] ?? []);
+  for (const permission of permissions)
+    if (!PERMISSIONS.includes(permission)) errors.push(`unknown permission: ${permission}`);
+  for (const permission of required[kind] ?? [])
+    if (!permissions.includes(permission))
+      errors.push(`${kind} plugin must declare permission ${permission}`);
   if (errors.length) return { errors };
   return {
     errors,
@@ -499,6 +545,9 @@ export function validatePluginManifest(input: unknown): {
       format: m.format as PluginManifest['format'],
       panel: m.panel as PluginManifest['panel'],
       marketplaceStatus: 'local',
+      apiVersion,
+      permissions,
+      enabled: m.enabled !== false,
     },
   };
 }

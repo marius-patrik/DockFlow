@@ -75,7 +75,7 @@ export function SourceControl({
   onCommitMessageChange,
   onCommitted,
 }: {
-  density?: DensityVariant;
+  density?: DensityVariant | undefined;
   selected: GitDiffSelection | null;
   onSelect: (selection: GitDiffSelection) => void;
   commitMessage?: string;
@@ -317,6 +317,7 @@ export function SourceControl({
           <Button
             size="icon"
             variant="ghost"
+            data-view-header-actions=""
             className="size-6 shrink-0 opacity-0 group-hover:opacity-100 focus-visible:opacity-100"
             aria-label={`${stageVerb} ${path}`}
             disabled={busy}

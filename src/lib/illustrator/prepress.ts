@@ -197,7 +197,11 @@ export interface PreflightIssue {
  * hairline strokes, overprinting white, spot usage, live transparency. */
 export function preflight(
   doc: VectorDocument,
-  options: { inkLimit?: number; availableFonts?: string[]; hairlinePt?: number } = {},
+  options: {
+    inkLimit?: number | undefined;
+    availableFonts?: string[] | undefined;
+    hairlinePt?: number | undefined;
+  } = {},
 ): { issues: PreflightIssue[]; ok: boolean; summary: Record<string, number> } {
   const inkLimit = options.inkLimit ?? 3.0;
   const hairline = options.hairlinePt ?? 0.25;
@@ -450,7 +454,7 @@ export interface PrinterMark {
   segments: { x1: number; y1: number; x2: number; y2: number }[];
   circles: { x: number; y: number; r: number }[];
   swatches: { x: number; y: number; size: number; color: string }[];
-  text?: { x: number; y: number; value: string };
+  text?: { x: number; y: number; value: string } | undefined;
 }
 
 /** Printer's marks geometry around a trim box (§21): trim marks,

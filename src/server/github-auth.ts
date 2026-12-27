@@ -277,7 +277,7 @@ async function fetchIdentity(token: string, hostname: string): Promise<GithubIde
     throw new Error(`GitHub API returned ${result.status} while confirming your identity`);
   }
   const data = JSON.parse(Buffer.from(result.body).toString('utf8')) as {
-    id?: number;
+    id?: number | undefined;
     login?: string;
     avatar_url?: string | null;
   };
