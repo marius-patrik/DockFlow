@@ -276,7 +276,8 @@ Waiting on Patrik.
       from `main`, GitHub-protected (PR-merge only, no direct/force
       push, no deletion, admins included); worktrees branch off `dev`
       and merge into `dev`; `main` is release/promotion only
-      (PR dev -> main). CI `Verify` not a required check yet (red)
+      (PR dev -> main). `main` requires green CI `Verify` (strict,
+      set 2026-12-27); CI green fix running on `agent/ci-green`
 - [ ] **67** Live client: Mac 127.0.0.1:5173 + tailnet Serve :8443 +
       Space; stack self-recovers (systemd + watchdog); health
       flapping from parallel API restarts is known
