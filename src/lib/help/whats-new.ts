@@ -1502,5 +1502,7 @@ export const WHATS_NEW: WhatsNewEntry[] = [
     title:
       'CAD hole & thread: ISO/UNC/UNF/BSP/NPT fits, concentric placement, cosmetic and modelled threads',
     surface: 'CAD panel',
+    title: 'Vector Verification: fixture corpus, round-trip/visual/colour/type diffs, performance fixtures',
+    surface: 'Vector panel',
   },
 ];

@@ -5302,3 +5302,4 @@ Older entries: `docs/maintenance-log-archive.md`.
   flow itself — local merged-tree gates, push branch, open + merge
   PR into `dev`, fast-forward local `dev` to GitHub. `main` + `dev`
   branch-protected PR-only, admins included; every commit pushed.
+- 2026-12-27: Vector slice 34 §28 verification harness (469/245), unit 5/5 + smoke.
