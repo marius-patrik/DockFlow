@@ -1103,6 +1103,7 @@ export const resources = {
       formRequired: 'required',
       formFieldRequired: 'Enter a value.',
       formPortRange: 'Enter a port between 1 and 65535.',
+      formPrBaseSame: 'Choose a base branch different from the head branch.',
       settingsNumberInvalid: 'Enter a number — the previous value was kept.',
       smartDefaultHint: 'Suggested from context — type to replace it.',
       rename: 'Rename',
