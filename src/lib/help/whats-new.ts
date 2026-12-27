@@ -9,6 +9,12 @@ export const WHATS_NEW: WhatsNewEntry[] = [
   {
     date: '2026-12-27',
     title:
+      'Repository wikis in-app: browse, search, edit and see page history without leaving Dockflow',
+    surface: 'Repository → Wiki',
+  },
+  {
+    date: '2026-12-27',
+    title:
       'Optional sound cues for notifications — success rises, errors fall, quiet hours stay silent',
     surface: 'Settings → General',
   },

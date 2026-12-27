@@ -2487,3 +2487,16 @@ Older entries: `docs/maintenance-log-archive.md`.
   auto-MCP, EN/CS/SK strings. Unit tests 11/11 incl. Typst
   round-trip; parity 78→83 checked / 706 remain. Contract
   `docs/plans/document-insert-pages.md`.
+- 2026-12-27: Repository parity slice 22 — wiki (§14 complete,
+  parity 164→165/176). GitHub has no wiki API: pure engine
+  `src/lib/github-wiki.ts` (page model, title<->filename, special
+  pages, diacritics-insensitive search, history parsing,
+  [[wiki-link]] rewriting) + server `src/server/github-wiki.ts`
+  (per-account clone of <repo>.wiki.git under data/github-wiki/,
+  token via askpass env only, fetch+hard-reset before reads,
+  commit+push create/edit/rename/delete with viewer identity,
+  first-page push initialises an empty wiki; 6 procedures
+  auto-MCP) + Wiki tab (page list, sidebar/footer, search,
+  editor, history/revision view; wiki URLs route in-app).
+  Unit tests 8/8 new, github-smoke 48/48, git transport
+  commands validated against a local bare wiki repo.

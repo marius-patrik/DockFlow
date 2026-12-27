@@ -199,7 +199,7 @@
 
 - [x] Discussion categories + list, detail, comments/replies, mark answer — slice 2
 - [x] Create/edit discussion — slice 2 (polls/reactions/labels pending)
-- [ ] Wiki pages list/view/edit/history
+- [x] Wiki pages list/view/edit/history — slice 22 (no wiki API exists: server clones <repo>.wiki.git per account, fetch+reset before reads, commit+push edits with viewer identity, token via askpass env only; page list with Home/sidebar/footer/header, rendered view with [[wiki-link]] navigation, full-text search, create/edit/rename/delete, first-page creation, per-page history + revision view; wiki URLs route in-app)
 
 ## 15. Security / quality
 
