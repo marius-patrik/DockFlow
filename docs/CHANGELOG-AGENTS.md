@@ -2910,3 +2910,15 @@ Older entries: `docs/maintenance-log-archive.md`.
   diagram editor) and external-type exact-optional sites (Motion /
   GSAP vars, NotificationOptions, RequestInit) needing
   omitUndefined at call sites.
+- 2026-12-27: strict-plus exactOptionalPropertyTypes external slice:
+  omitUndefined / conditional spreads at Motion, GSAP, xyflow,
+  mysql2, AI SDK, Argon2, Notification/RequestInit and placeholderData
+  boundaries; own-type widenings (FormulaNode, GitHubRoute, music
+  metadata, diagram data, blender ids/handles, ArrayOptions, vendor
+  Latest/Settings/checkout errors/week-grid). Also fixed sheet AST
+  `Node` (DOM type) → FormulaNode and removed a Slovak stats block
+  duplicated inside the Czech locale (34 duplicate keys). No
+  exactOptionalPropertyTypes diagnostic remains. Measured 292 → 142,
+  baseline shrunk 292 → 142. Remaining mass is pre-existing non-flag
+  errors only (github unknown payloads, diagram missing imports,
+  podcast onError, toast manager typing).

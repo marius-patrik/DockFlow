@@ -163,7 +163,20 @@ checklists, ADR discipline, MCP app API, watchdog self-recovery.
    parenthesised, multiline/inline declarations included), plus
    boundary inputs (`normalizeMusicMetadata`, auth error, drop-zone,
    credentials respond); measured 460 → 292.
-   Remaining baselines 2026-12-27: exactOptionalPropertyTypes 292,
+   External-boundary slice 2026-12-27: `omitUndefined` / conditional
+   spreads at Motion, GSAP, xyflow, mysql2, AI SDK, Argon2,
+   Notification/RequestInit and TanStack Query placeholderData call
+   sites, own-type widenings (sheet FormulaNode, GitHubRoute, music
+   metadata, diagram node/edge data, blender ids/handles, kicad
+   ArrayOptions), plus two real bugs the diagnostics exposed: sheet
+   AST `arg/left/right: Node` meant the DOM Node type, and a Slovak
+   stats block pasted into the Czech locale (34 duplicate keys, the
+   later Czech values already won at runtime). No diagnostic
+   mentioning exactOptionalPropertyTypes remains; measured
+   292 → 142, all remaining mass is pre-existing non-flag errors
+   (github unknown payloads, diagram missing imports, podcast
+   onError typing).
+   Remaining baselines 2026-12-27: exactOptionalPropertyTypes 142,
    noUncheckedIndexedAccess 13,286.
 4. **Type-aware lint + import boundaries** (typescript-eslint
    type-checked rules / boundary plugin) alongside Biome; Biome stays
