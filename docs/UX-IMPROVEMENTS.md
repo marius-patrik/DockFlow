@@ -420,8 +420,13 @@ UX-fix screenshot sets (`profile-*.png`, `ux-*.png`, `toolbar-*.png`,
   setup checklist, what's new, about/version, report-a-problem with
   diagnostics bundle (redacted) attached. (Phase 4, docs/plans/ux-phase4.md;
   help.* commands + Help centre, diagnostics unit tests 3/3.)
-- [ ] **P0** Contextual help: `?` affordance on complex surfaces
+- [x] **P0** Contextual help: `?` affordance on complex surfaces
   (keychain, database, diagram, profiles) opening anchored explanations.
+  (Phase 10, docs/plans/ux-phase10.md: topic registry keyed by panel
+  id; `?` in the global/panel toolbar only where a topic exists,
+  opening the Help centre `context` section with summary, three
+  points and an Open action; `help.contextual` command + Help menu
+  item; EN/CS/SK copy; unit tests 3/3.)
 - [ ] **P1** Changelog/what's-new on update with deep links to changed
   surfaces; version + build visible in About/status.
 - [ ] **P1** In-app docs search over PRD/help content from omnibar;

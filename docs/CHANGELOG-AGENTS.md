@@ -1168,3 +1168,12 @@ Older entries: `docs/maintenance-log-archive.md`.
   keychain auto-lock/clipboard-clear = never. Pure decision logic
   `src/lib/dangerous-setting/`, unit tests 5/5. JSON-tab/profile/MCP
   writes are data and stay unprompted.
+
+- 2026-12-27: UX phase 10 (contextual help, §16 P0): topic registry
+  `src/lib/help/contextual-help.ts` keyed by panel id (keychain,
+  database, diagram, settings/profiles); `?` affordance in the
+  global + per-panel toolbar only where a topic exists, opening the
+  Help centre `context` section (summary, three points, Open action);
+  rebindable `help.contextual` command and Help menu item (disabled
+  when the active panel has no topic); EN/CS/SK copy; unit tests 3/3.
+  Client-only, hard-reload.
