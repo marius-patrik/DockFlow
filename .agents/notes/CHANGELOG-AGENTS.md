@@ -5296,3 +5296,15 @@ Older entries: `docs/maintenance-log-archive.md`.
   (`merge-queue`); direct `dev`/`main` commits blocked
   (`worktree-guard`); `main` is release/promotion only via PR
   dev -> main. CI `Verify` not required yet (currently red).
+- 2026-12-27: Database design rules landed (research 2026-12-27):
+  binding § Database design in `.agents/AGENTS.md` + full contract
+  `docs/plans/database-design.md` — shared schema, workspace tenant +
+  composite FKs + RLS defense-in-depth, `nodes` identity + subtypes,
+  normalized columns vs versioned JSONB, CRUD + selective append logs,
+  UUIDv7/identity ids, timestamptz, constraints, object-storage blobs,
+  trash-only soft delete, Drizzle generate/migrate expand–contract,
+  outbox+NOTIFY, PG-first search, measured scaling ladder, PITR +
+  restore drills, real-Postgres integration tests; existing per-user
+  JSONB tables migrate when touched/planned slice. AGENTS.md pruned
+  475 -> 451 lines (parity/toolbar/autonomy detail to contract docs),
+  ratchet baseline agentsMdLines 460 -> 452.
