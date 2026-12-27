@@ -1,5 +1,6 @@
 import { initializeCanvas, type Layer as PsdLayer, readPsd, writePsdBuffer } from 'ag-psd';
 import sharp from 'sharp';
+import type { GenerativeParams, ProvenanceRecord } from './image-ai-types';
 import type { BitDepth, ColorMode, DuotoneInk, ProofSetup, WorkingProfile } from './image-color';
 import { applyFilterRaw, type SmartFilter } from './image-filters';
 import type { RawMask, RawPreset, RawSettings } from './image-raw';
@@ -158,7 +159,9 @@ export interface ImageLayer {
   pngBase64: string;
   maskPngBase64?: string | null;
   maskEnabled?: boolean;
-  kind?: 'raster' | 'adjustment' | 'fill' | 'smart' | 'text' | 'shape' | 'frame';
+  kind?: 'raster' | 'adjustment' | 'fill' | 'smart' | 'text' | 'shape' | 'frame' | 'generative';
+  /** Generative layer state (slice 8): prompt, seed, variations. */
+  generative?: GenerativeParams;
   /** Type/shape/frame parameters (slice 6); pngBase64 is the rendered cache. */
   text?: TextParams;
   shape?: ShapeParams;
@@ -188,7 +191,7 @@ export interface ImageLayer {
   colorLabel?: string | null;
 }
 export interface ImageSelection {
-  kind: 'rect' | 'ellipse' | 'polygon';
+  kind: 'rect' | 'ellipse' | 'polygon' | 'mask';
   x: number;
   y: number;
   width: number;
@@ -196,6 +199,8 @@ export interface ImageSelection {
   points?: { x: number; y: number }[];
   inverted?: boolean;
   feather?: number;
+  /** Raw per-pixel alpha (width*height bytes, base64) for AI mask selections (slice 8). */
+  maskAlphaBase64?: string;
 }
 export interface ImageDocument {
   id: string;
@@ -223,6 +228,9 @@ export interface ImageDocument {
   /** Camera Raw presets + snapshots (slice 7). */
   rawPresets?: RawPreset[];
   rawSnapshots?: { id: string; name: string; settings: RawSettings; masks: RawMask[] }[];
+  /** AI provenance chain + prompt history (slice 8). */
+  provenance?: ProvenanceRecord[];
+  aiPromptHistory?: string[];
 }
 export const newId = () => crypto.randomUUID();
 const blankPng = async (w: number, h: number, rgba = { r: 0, g: 0, b: 0, alpha: 0 }) =>
@@ -1294,6 +1302,13 @@ export function selectionAlpha(
   y: number,
 ): number {
   if (!sel) return 1;
+  if (sel.kind === 'mask') {
+    if (!sel.maskAlphaBase64 || x < 0 || y < 0 || x >= sel.width || y >= sel.height)
+      return sel.inverted ? 1 : 0;
+    const alpha = Buffer.from(sel.maskAlphaBase64, 'base64');
+    const v = (alpha[y * sel.width + x] ?? 0) / 255;
+    return sel.inverted ? 1 - v : v;
+  }
   let inside: boolean;
   let dist = Number.POSITIVE_INFINITY;
   if (sel.kind === 'rect') {
