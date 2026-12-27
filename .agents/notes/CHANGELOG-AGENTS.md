@@ -5296,3 +5296,11 @@ Older entries: `docs/maintenance-log-archive.md`.
   (`merge-queue`); direct `dev`/`main` commits blocked
   (`worktree-guard`); `main` is release/promotion only via PR
   dev -> main. CI `Verify` not required yet (currently red).
+
+- 2026-12-28: Document Equations §16 (`agent/document-equations`, off dev,
+  disjoint from §5/§7/§8/§12/§13/§14/§15 merge-pending stacks): pure
+  `src/lib/document/equations.ts` (structures, 8 symbol galleries, Math
+  AutoCorrect, professional/linear, options, SEQ numbering, user gallery,
+  normal-text, OMML/MathML round-trip, LaTeX input, contexts, chem/physics
+  presets), `document.equations.*` auto-MCP, Symbols-bar equation controls,
+  EN/CS/SK. 14 parity boxes flipped (318 checked / 471 open on branch).
