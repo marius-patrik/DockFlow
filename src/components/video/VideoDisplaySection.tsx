@@ -505,6 +505,14 @@ export function VideoDisplaySection({
         onChange={(v) => setFx({ posterize: v < 2 ? 0 : v })}
       />
       <Slider
+        label="Threshold"
+        value={fx.threshold}
+        min={0}
+        max={254}
+        step={1}
+        onChange={(v) => setFx({ threshold: v })}
+      />
+      <Slider
         label="Motion blur"
         value={fx.motionBlur}
         min={0}

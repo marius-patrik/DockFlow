@@ -44,11 +44,35 @@ export const VIDEO_EFFECTS: VideoEffectDef[] = [
   def('audio', 'resampler', 'Resampler quality', 'audio', 'aresample', 'server', 1),
   def('audio', 'channelMatrix', 'Channel remapping matrix', 'audio', 'pan (matrix)', 'server', 0.5),
   def('audio', 'replayGain', 'ReplayGain', 'audio', 'volume (tag gain)', 'server', 0.2),
-  def('audio', 'dialogue', 'Dialogue enhancement', 'audio', 'pan + equalizer + acompressor', 'server', 2),
+  def(
+    'audio',
+    'dialogue',
+    'Dialogue enhancement',
+    'audio',
+    'pan + equalizer + acompressor',
+    'server',
+    2,
+  ),
 
-  def('video', 'adjust', 'Brightness/contrast/hue/saturation/gamma', 'display', 'eq + hue', 'client', 2),
+  def(
+    'video',
+    'adjust',
+    'Brightness/contrast/hue/saturation/gamma',
+    'display',
+    'eq + hue',
+    'client',
+    2,
+  ),
   def('video', 'sharpen', 'Sharpen', 'display', 'unsharp', 'server', 3),
-  def('video', 'cropRotate', 'Crop / rotate / mirror / flip / zoom', 'display', 'crop + transpose + hflip/vflip', 'client', 2),
+  def(
+    'video',
+    'cropRotate',
+    'Crop / rotate / mirror / flip / zoom',
+    'display',
+    'crop + transpose + hflip/vflip',
+    'client',
+    2,
+  ),
   def('video', 'blur', 'Blur', 'display', 'gblur', 'server', 4),
   def('video', 'motionBlur', 'Motion blur', 'display', 'tmix', 'server', 3),
   def('video', 'gradient', 'Gradient', 'display', 'gradients + blend', 'server', 3),
@@ -60,23 +84,43 @@ export const VIDEO_EFFECTS: VideoEffectDef[] = [
   def('video', 'grain', 'Film grain', 'display', 'noise', 'server', 2),
   def('video', 'water', 'Water surface', 'display', 'geq (sine shift)', 'server', 9),
   def('video', 'psychedelic', 'Psychedelic', 'display', 'hue (animated)', 'server', 2),
-  def('video', 'kaleidoscope', 'Kaleidoscope', 'display', 'split + hflip/vflip + stack', 'server', 5),
+  def(
+    'video',
+    'kaleidoscope',
+    'Kaleidoscope',
+    'display',
+    'split + hflip/vflip + stack',
+    'server',
+    5,
+  ),
   def('video', 'puzzle', 'Puzzle', 'display', 'crop + shuffle + stack', 'server', 5),
   def('video', 'threshold', 'Colour threshold', 'display', 'lutyuv (luma threshold)', 'server', 2),
   def('video', 'chromaKey', 'Chroma key', 'display', 'chromakey', 'server', 4),
-  def('video', 'overlay', 'Logo / text / timecode overlay', 'display', 'overlay + drawtext', 'server', 2),
-  def('video', 'deinterlace', 'Deinterlace + IVTC', 'display', 'yadif/bwdif + detelecine', 'server', 6),
+  def(
+    'video',
+    'overlay',
+    'Logo / text / timecode overlay',
+    'display',
+    'overlay + drawtext',
+    'server',
+    2,
+  ),
+  def(
+    'video',
+    'deinterlace',
+    'Deinterlace + IVTC',
+    'display',
+    'yadif/bwdif + detelecine',
+    'server',
+    6,
+  ),
   def('video', 'toneMap', 'HDR tone mapping', 'display', 'zscale + tonemap', 'server', 8),
 ];
 
 const EFFECT_BY_ID = new Map(VIDEO_EFFECTS.map((effect) => [effect.id, effect]));
 
 export function searchVideoEffects(query: string): VideoEffectDef[] {
-  const folded = query
-    .normalize('NFD')
-    .replace(/[̀-ͯ]/g, '')
-    .toLowerCase()
-    .trim();
+  const folded = query.normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase().trim();
   if (!folded) return VIDEO_EFFECTS;
   return VIDEO_EFFECTS.filter((effect) =>
     `${effect.kind} ${effect.label} ${effect.ffmpeg} ${effect.id}`
@@ -141,7 +185,11 @@ export function chainToggleBypass(chain: VideoChainEntry[], id: string): VideoCh
 }
 
 /** Move one step; edges are a no-op, never a wrap. */
-export function chainMove(chain: VideoChainEntry[], id: string, direction: 1 | -1): VideoChainEntry[] {
+export function chainMove(
+  chain: VideoChainEntry[],
+  id: string,
+  direction: 1 | -1,
+): VideoChainEntry[] {
   const entries = normaliseChain(chain);
   const index = entries.findIndex((entry) => entry.id === id);
   const target = index + direction;

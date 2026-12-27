@@ -226,7 +226,12 @@ export function normalizeAudioEffects(
     resampleQuality: oneOf(v.resampleQuality, RESAMPLE_QUALITIES, 'standard'),
     channelMatrixEnabled: v.channelMatrixEnabled === true,
     channelMatrix: Array.from({ length: 16 }, (_, i) =>
-      clamp(Array.isArray(v.channelMatrix) ? v.channelMatrix[i] : undefined, -2, 2, i === 0 || i === 9 ? 1 : 0),
+      clamp(
+        Array.isArray(v.channelMatrix) ? v.channelMatrix[i] : undefined,
+        -2,
+        2,
+        i === 0 || i === 9 ? 1 : 0,
+      ),
     ),
   };
 }
