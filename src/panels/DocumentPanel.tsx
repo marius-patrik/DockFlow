@@ -94,6 +94,7 @@ import {
   wirePageSetup,
   withPageMargins,
 } from '@/lib/document';
+import { stylesInUse } from '@/lib/document/styles';
 import { nodePlainText, outlineFromDoc, outlineFromSource } from '@/lib/document-outline';
 import type { TiptapNode } from '@/lib/document-types';
 import { useKeyCommand } from '@/lib/keybindings';
@@ -1332,6 +1333,12 @@ function DocumentWorkspace({
             // runtime object carries the full paper/margins through.
             pageSetup={pageSetup as PageSetup}
             onPageSetup={(setup) => applyPageSetup(setup as DocumentPageSetup)}
+            stylesInUse={stylesInUse(docJson)}
+            currentStyleId={wysiwygRef.current?.currentParagraphStyleId() ?? 'normal'}
+            onApplyStyle={(styleId, kind) => {
+              if (kind === 'paragraph') wysiwygRef.current?.applyParagraphStyle(styleId);
+              else wysiwygRef.current?.applyCharacterStyle(styleId);
+            }}
           />
         ) : null}
         {loading ? (

@@ -7,7 +7,7 @@ import { TaskList } from '@tiptap/extension-task-list';
 import { TextAlign } from '@tiptap/extension-text-align';
 import { Typography } from '@tiptap/extension-typography';
 import type { Node as PMNode } from '@tiptap/pm/model';
-import { Plugin, PluginKey } from '@tiptap/pm/state';
+import { Plugin, PluginKey, TextSelection } from '@tiptap/pm/state';
 import { Decoration, DecorationSet } from '@tiptap/pm/view';
 import { type Editor, EditorContent, Extension, Mark, useEditor } from '@tiptap/react';
 import { StarterKit } from '@tiptap/starter-kit';
@@ -112,6 +112,14 @@ import {
   type SortKeyType,
   sortIndices,
 } from '@/lib/document/sort-paragraphs';
+import {
+  characterStyleCss,
+  DOCUMENT_STYLES,
+  documentStyle,
+  headingStyleId,
+  normalizeStyleId,
+  paragraphStyleCss,
+} from '@/lib/document/styles';
 import type { ToolbarAction } from '@/lib/toolbar';
 import { useToolbarFocus } from '@/lib/toolbar-focus';
 import './document.css';
@@ -129,6 +137,9 @@ import './document.css';
 
 export interface WysiwygApi {
   editor: Editor;
+  applyParagraphStyle: (styleId: string) => void;
+  applyCharacterStyle: (styleId: string | null) => void;
+  currentParagraphStyleId: () => string;
   findNext: (query: string) => boolean;
   selectQuote: (quote: string) => boolean;
   scrollToBlock: (blockIndex: number) => void;
@@ -274,6 +285,34 @@ const TextColour = Mark.create({
   },
   parseHTML() {
     return [{ tag: 'span[style*="color"]' }];
+  },
+  renderHTML({ HTMLAttributes }) {
+    return ['span', HTMLAttributes, 0];
+  },
+});
+
+/** Character style (Word Home > Styles): named style on a run, stored
+ * as a mark so direct formatting layered inside it wins. Rendering is
+ * the resolved style CSS; data attr carries the id through HTML. */
+const CharacterStyleMark = Mark.create({
+  name: 'characterStyle',
+  addAttributes() {
+    return {
+      styleId: {
+        default: null,
+        parseHTML: (element: HTMLElement) =>
+          normalizeStyleId(element.getAttribute('data-character-style'), 'character'),
+        renderHTML: (attributes: Record<string, unknown>) => {
+          const styleId = normalizeStyleId(attributes.styleId, 'character');
+          return styleId
+            ? { 'data-character-style': styleId, style: characterStyleCss(styleId) }
+            : {};
+        },
+      },
+    };
+  },
+  parseHTML() {
+    return [{ tag: 'span[data-character-style]' }];
   },
   renderHTML({ HTMLAttributes }) {
     return ['span', HTMLAttributes, 0];
@@ -426,6 +465,7 @@ const HiddenText = capsMark('hiddenText', 'data-hidden-text', 'Mod-Shift-h');
  * Ctrl+M / Ctrl+Shift+M indent like Word.
  */
 const PARAGRAPH_FORMAT_ATTRS = [
+  'styleId',
   'lineSpacingMode',
   'lineSpacingMultiple',
   'lineSpacingPt',
@@ -455,6 +495,7 @@ const PARAGRAPH_FORMAT_ATTRS = [
   'tabStops',
 ] as const;
 const STRING_FORMAT_ATTRS = new Set([
+  'styleId',
   'lineSpacingMode',
   'shadingColor',
   'borderPreset',
@@ -486,7 +527,9 @@ const ParagraphFormatExtension = Extension.create({
             {
               default: null,
               parseHTML: (element: HTMLElement) => {
-                const raw = element.getAttribute(`data-${attr}`);
+                const raw = element.getAttribute(
+                  attr === 'styleId' ? 'data-style-id' : `data-${attr}`,
+                );
                 if (raw === null) return null;
                 if (attr === 'tabStops') {
                   try {
@@ -500,14 +543,22 @@ const ParagraphFormatExtension = Extension.create({
               },
               renderHTML: (attributes: Record<string, unknown>) => {
                 if (attributes[attr] === null || attributes[attr] === undefined) return {};
-                const style = paragraphFormatStyle(normalizeParagraphFormat(attributes));
+                // Style CSS first, direct paragraph formatting after
+                // it so direct formatting wins per property.
+                const style = [
+                  paragraphStyleCss(attributes.styleId),
+                  paragraphFormatStyle(normalizeParagraphFormat(attributes)),
+                ]
+                  .filter(Boolean)
+                  .join('; ');
                 const dir =
                   attributes.textDirection === 'rtl' || attributes.textDirection === 'ltr'
                     ? { dir: attributes.textDirection }
                     : {};
                 const raw =
                   attr === 'tabStops' ? JSON.stringify(attributes[attr]) : String(attributes[attr]);
-                return { [`data-${attr}`]: raw, style, ...dir };
+                const dataAttr = attr === 'styleId' ? 'data-style-id' : `data-${attr}`;
+                return { [dataAttr]: raw, style, ...dir };
               },
             },
           ]),
@@ -597,6 +648,46 @@ const FormattingMarksExtension = Extension.create({
               return false;
             });
             return DecorationSet.create(state.doc, decorations);
+          },
+        },
+      }),
+    ];
+  },
+});
+
+/** Select-all-instances highlight (Word Styles pane): ranges of the
+ * current style, view-only decorations cleared on the next edit. */
+const styleInstancesKey = new PluginKey<Array<{ from: number; to: number }>>(
+  'documentStyleInstances',
+);
+const StyleInstancesExtension = Extension.create({
+  name: 'styleInstances',
+  addProseMirrorPlugins() {
+    return [
+      new Plugin<Array<{ from: number; to: number }>>({
+        key: styleInstancesKey,
+        state: {
+          init: () => [],
+          apply: (tr, value) => {
+            const meta = tr.getMeta(styleInstancesKey) as
+              | Array<{ from: number; to: number }>
+              | undefined;
+            if (meta !== undefined) return meta;
+            return tr.docChanged ? [] : value;
+          },
+        },
+        props: {
+          decorations: (state) => {
+            const ranges = styleInstancesKey.getState(state) ?? [];
+            if (!ranges.length) return null;
+            return DecorationSet.create(
+              state.doc,
+              ranges.map((range) =>
+                Decoration.inline(range.from, range.to, {
+                  class: 'dockflow-doc-style-instance',
+                }),
+              ),
+            );
           },
         },
       }),
@@ -749,6 +840,13 @@ export function WysiwygEditor({
   const [linkUrl, setLinkUrl] = useState('');
   const imageInputRef = useRef<HTMLInputElement | null>(null);
   const callbacks = useRef({ onChange, onCounts });
+  // Style actions are defined below the editor; the WysiwygApi handed
+  // to the panel delegates through this ref.
+  const styleActionsRef = useRef<{
+    applyParagraphStyle: (styleId: string) => void;
+    applyCharacterStyle: (styleId: string | null) => void;
+    currentParagraphStyleId: () => string;
+  } | null>(null);
   callbacks.current = { onChange, onCounts };
 
   const editor = useEditor({
@@ -762,12 +860,14 @@ export function WysiwygEditor({
       SubscriptMark,
       SuperscriptMark,
       TextColour,
+      CharacterStyleMark,
       CharacterFormatMark,
       AllCaps,
       SmallCaps,
       HiddenText,
       ParagraphFormatExtension,
       FormattingMarksExtension,
+      StyleInstancesExtension,
       ListFormatExtension,
       Image.configure({ allowBase64: true }),
       TableKit.configure({ table: { resizable: true } }),
@@ -821,6 +921,9 @@ export function WysiwygEditor({
     if (storage) callbacks.current.onCounts(storage.words(), storage.characters());
     onReady({
       editor,
+      applyParagraphStyle: (styleId) => styleActionsRef.current?.applyParagraphStyle(styleId),
+      applyCharacterStyle: (styleId) => styleActionsRef.current?.applyCharacterStyle(styleId),
+      currentParagraphStyleId: () => styleActionsRef.current?.currentParagraphStyleId() ?? 'normal',
       findNext: (query) => findInEditor(editor, query),
       selectQuote: (quote) => findInEditor(editor, quote, false),
       scrollToBlock: (blockIndex) => {
@@ -940,6 +1043,152 @@ export function WysiwygEditor({
     return () => dom.removeEventListener('keydown', onKeyDown);
   }, [editor, toggleShowMarks]);
 
+  // Word Styles: apply a named paragraph/character style. The style
+  // id is stored on the node/mark; direct formatting stays layered on
+  // top (Word cascade), nothing is baked in.
+  const currentParagraphStyleId = useCallback((): string => {
+    if (!editor) return 'normal';
+    const headingLevel = [1, 2, 3, 4, 5, 6].find((level) => editor.isActive('heading', { level }));
+    if (headingLevel) return headingStyleId(headingLevel);
+    return normalizeStyleId(editor.getAttributes('paragraph').styleId, 'paragraph') ?? 'normal';
+  }, [editor]);
+
+  const applyParagraphStyle = useCallback(
+    (styleId: string) => {
+      if (!editor) return;
+      const style = documentStyle(styleId);
+      if (!style || style.kind !== 'paragraph') return;
+      const chain = editor.chain().focus();
+      if (editor.isActive('blockquote')) chain.lift('blockquote');
+      if (styleId.startsWith('heading-')) {
+        const level = Number(styleId.slice('heading-'.length)) as 1;
+        chain.setHeading({ level }).updateAttributes('heading', { styleId });
+      } else {
+        chain.setParagraph().updateAttributes('paragraph', { styleId });
+      }
+      chain.run();
+    },
+    [editor],
+  );
+
+  const applyCharacterStyle = useCallback(
+    (styleId: string | null) => {
+      if (!editor) return;
+      const chain = editor.chain().focus();
+      if (styleId === null) chain.unsetMark('characterStyle');
+      else if (normalizeStyleId(styleId, 'character')) {
+        chain.setMark('characterStyle', { styleId });
+      }
+      chain.run();
+    },
+    [editor],
+  );
+
+  styleActionsRef.current = {
+    applyParagraphStyle,
+    applyCharacterStyle,
+    currentParagraphStyleId,
+  };
+
+  // Clear style / Normal reset: back to Normal, paragraph direct
+  // formatting and character style removed (character direct
+  // formatting stays; Clear All Formatting removes that too).
+  const clearStyle = useCallback(() => {
+    if (!editor) return;
+    const cleared = Object.fromEntries(PARAGRAPH_FORMAT_ATTRS.map((attr) => [attr, null]));
+    editor
+      .chain()
+      .focus()
+      .setParagraph()
+      .updateAttributes('paragraph', { ...cleared, styleId: 'normal', textAlign: null })
+      .unsetMark('characterStyle')
+      .run();
+  }, [editor]);
+
+  // Select all instances of the current style: highlight every block
+  // (or run, for a character style) carrying it and move to the first.
+  const selectStyleInstances = useCallback(() => {
+    if (!editor) return;
+    const characterStyleId = normalizeStyleId(
+      editor.getAttributes('characterStyle').styleId,
+      'character',
+    );
+    const ranges: Array<{ from: number; to: number }> = [];
+    if (characterStyleId) {
+      editor.state.doc.descendants((node, pos) => {
+        if (!node.isText || !node.text) return true;
+        const marked = node.marks.some(
+          (mark) => mark.type.name === 'characterStyle' && mark.attrs.styleId === characterStyleId,
+        );
+        if (marked) ranges.push({ from: pos, to: pos + node.text.length });
+        return false;
+      });
+    } else {
+      const styleId = currentParagraphStyleId();
+      editor.state.doc.descendants((node, pos) => {
+        if (node.type.name === 'paragraph' || node.type.name === 'heading') {
+          const nodeStyleId =
+            node.type.name === 'heading'
+              ? headingStyleId(Number(node.attrs.level ?? 1))
+              : (normalizeStyleId(node.attrs.styleId, 'paragraph') ?? 'normal');
+          if (nodeStyleId === styleId && node.content.size > 0) {
+            ranges.push({ from: pos + 1, to: pos + 1 + node.content.size });
+          }
+          return false;
+        }
+        return true;
+      });
+    }
+    if (!ranges.length) return;
+    const tr = editor.state.tr
+      .setMeta(styleInstancesKey, ranges)
+      .setSelection(TextSelection.create(editor.state.doc, ranges[0].from, ranges[0].to));
+    editor.view.dispatch(tr);
+    editor.commands.focus();
+  }, [editor, currentParagraphStyleId]);
+
+  // Word style shortcuts: Ctrl+Alt+1/2/3 headings, Ctrl+Shift+N
+  // Normal; Enter applies the style-for-following-paragraph.
+  useEffect(() => {
+    if (!editor) return;
+    const dom = editor.view.dom;
+    const onKeyDown = (event: KeyboardEvent) => {
+      const mod = event.ctrlKey || event.metaKey;
+      if (mod && event.altKey && ['Digit1', 'Digit2', 'Digit3'].includes(event.code)) {
+        event.preventDefault();
+        applyParagraphStyle(headingStyleId(Number(event.code.slice(-1))));
+        return;
+      }
+      if (mod && event.shiftKey && event.code === 'KeyN') {
+        event.preventDefault();
+        applyParagraphStyle('normal');
+        return;
+      }
+      if (
+        event.key === 'Enter' &&
+        !mod &&
+        !event.altKey &&
+        !event.shiftKey &&
+        editor.state.selection.empty &&
+        !editor.isActive('bulletList') &&
+        !editor.isActive('orderedList') &&
+        !editor.isActive('taskList') &&
+        !editor.isActive('table') &&
+        !editor.isActive('codeBlock') &&
+        !editor.isActive('blockquote')
+      ) {
+        const current = documentStyle(currentParagraphStyleId());
+        if (current?.next && current.next !== current.id) {
+          event.preventDefault();
+          editor.chain().focus().splitBlock().run();
+          applyParagraphStyle(current.next);
+        }
+      }
+    };
+    dom.addEventListener('keydown', onKeyDown);
+    return () => dom.removeEventListener('keydown', onKeyDown);
+  }, [editor, applyParagraphStyle, currentParagraphStyleId]);
+
   // Sort selected paragraphs (or the contiguous paragraph run at the
   // cursor), or table rows by their first cell when inside a table.
   const sortBlocks = useCallback(
@@ -1021,40 +1270,41 @@ export function WysiwygEditor({
   const focusActions: ToolbarAction[] = editor
     ? (() => {
         const chain = () => editor.chain().focus();
-        const headingLevel = [1, 2, 3, 4, 5, 6].find((level) =>
-          editor.isActive('heading', { level }),
+        const currentStyleId = currentParagraphStyleId();
+        const currentCharacterStyleId = normalizeStyleId(
+          editor.getAttributes('characterStyle').styleId,
+          'character',
         );
-        const styleLabel = headingLevel
-          ? t('document.heading', { level: headingLevel, defaultValue: `Heading ${headingLevel}` })
-          : editor.isActive('blockquote')
-            ? t('document.quote', 'Quote')
-            : editor.isActive('codeBlock')
-              ? t('document.codeBlock', 'Code block')
-              : t('document.paragraph', 'Paragraph');
+        const styleLabel = editor.isActive('codeBlock')
+          ? t('document.codeBlock', 'Code block')
+          : (documentStyle(currentStyleId)?.name ?? t('document.paragraph', 'Paragraph'));
+        const styleShortcuts: Record<string, string> = {
+          'heading-1': '⌃⌥1',
+          'heading-2': '⌃⌥2',
+          'heading-3': '⌃⌥3',
+          normal: '⌃⇧N',
+        };
         return [
           {
             id: 'document.style',
-            label: `${t('document.style', 'Paragraph style')}: ${styleLabel}`,
+            label: `${t('document.style', 'Style')}: ${styleLabel}`,
             submenu: [
-              {
-                id: 'document.style.paragraph',
-                label: t('document.paragraph', 'Paragraph'),
+              // Quick Styles gallery: paragraph styles first, then
+              // character styles, then style commands.
+              ...DOCUMENT_STYLES.filter((style) => style.kind === 'paragraph').map((style) => ({
+                id: `document.style.${style.id}`,
+                label: style.name,
+                shortcut: styleShortcuts[style.id],
                 checked:
-                  !headingLevel && !editor.isActive('blockquote') && !editor.isActive('codeBlock'),
-                onSelect: () => chain().setParagraph().run(),
-              },
-              ...[1, 2, 3, 4, 5, 6].map((level) => ({
-                id: `document.style.h${level}`,
-                label: t('document.heading', { level, defaultValue: `Heading ${level}` }),
-                checked: headingLevel === level,
-                onSelect: () =>
-                  chain()
-                    .toggleHeading({ level: level as 1 })
-                    .run(),
+                  currentStyleId === style.id &&
+                  !editor.isActive('blockquote') &&
+                  !editor.isActive('codeBlock'),
+                onSelect: () => applyParagraphStyle(style.id),
               })),
               {
-                id: 'document.style.quote',
-                label: t('document.quote', 'Quote'),
+                id: 'document.style.blockquote',
+                label: t('document.blockQuote', 'Block quote'),
+                separatorBefore: true,
                 checked: editor.isActive('blockquote'),
                 onSelect: () => chain().toggleBlockquote().run(),
               },
@@ -1063,6 +1313,32 @@ export function WysiwygEditor({
                 label: t('document.codeBlock', 'Code block'),
                 checked: editor.isActive('codeBlock'),
                 onSelect: () => chain().toggleCodeBlock().run(),
+              },
+              ...DOCUMENT_STYLES.filter((style) => style.kind === 'character').map(
+                (style, index) => ({
+                  id: `document.character-style.${style.id}`,
+                  label: `${t('document.characterStyle', 'Character')}: ${style.name}`,
+                  separatorBefore: index === 0,
+                  checked: currentCharacterStyleId === style.id,
+                  onSelect: () => applyCharacterStyle(style.id),
+                }),
+              ),
+              {
+                id: 'document.character-style.none',
+                label: t('document.noCharacterStyle', 'No character style'),
+                checked: currentCharacterStyleId === null,
+                onSelect: () => applyCharacterStyle(null),
+              },
+              {
+                id: 'document.style.clear',
+                label: t('document.clearStyle', 'Clear style (Normal reset)'),
+                separatorBefore: true,
+                onSelect: () => clearStyle(),
+              },
+              {
+                id: 'document.style.select-instances',
+                label: t('document.selectStyleInstances', 'Select all instances of this style'),
+                onSelect: () => selectStyleInstances(),
               },
             ],
           },

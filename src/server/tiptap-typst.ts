@@ -19,6 +19,12 @@ import {
   tabStopsToMarker,
   typstLeading,
 } from '../lib/document/paragraph-format';
+import {
+  normalizeStyleId,
+  stylesInUse,
+  typstStyleDefinitions,
+  typstStyleFunction,
+} from '../lib/document/styles';
 import { DEFAULT_PAGE_SETUP, type PageSetup, type TiptapNode } from '../lib/document-types';
 
 /**
@@ -34,7 +40,9 @@ import { DEFAULT_PAGE_SETUP, type PageSetup, type TiptapNode } from '../lib/docu
  * link, highlight, subscript, superscript, textColour, allCaps,
  * smallCaps, hiddenText, characterFormat (font family/size, underline
  * style/colour, advanced, OpenType features, run language, enclose
- * characters, phonetic guide, fit text).
+ * characters, phonetic guide, fit text), paragraph styles (`styleId`
+ * attr) and character styles (`characterStyle` mark), which serialise
+ * as named `#dockflow-style-<id>` functions defined once per document.
  * Text alignment (paragraph/heading `textAlign` attr) maps to
  * `#align(center|right)[…]` / `#par(justify: true)[…]`.
  *
@@ -207,6 +215,11 @@ function inlineToTypst(node: TiptapNode, unsupported: Set<string>): string {
       `#stack(dir: ttb, spacing: 0pt, align(${typstAlign})` +
       `[#text(size: 0.55em)[${escapeTypst(character.rubyText)}]], [${out}])]`;
   }
+  const characterStyleId = normalizeStyleId(
+    marks.find((mark) => mark.type === 'characterStyle')?.attrs?.styleId,
+    'character',
+  );
+  if (characterStyleId) out = `#${typstStyleFunction(characterStyleId)}[${out}]`;
   const link = marks.find((mark) => mark.type === 'link');
   if (link) {
     const href = String(link.attrs?.href ?? '');
@@ -231,6 +244,7 @@ function inlineToTypst(node: TiptapNode, unsupported: Set<string>): string {
         'smallCaps',
         'hiddenText',
         'characterFormat',
+        'characterStyle',
       ].includes(mark.type)
     ) {
       unsupported.add(`mark:${mark.type}`);
@@ -384,7 +398,13 @@ function blockToTypst(node: TiptapNode, unsupported: Set<string>, depth: number)
   switch (node.type) {
     case 'paragraph': {
       const body = inlinesToTypst(node, unsupported);
-      return body ? paragraphFormatted(node, body) : '';
+      if (!body) return '';
+      const styleId = normalizeStyleId(node.attrs?.styleId, 'paragraph');
+      const styled =
+        styleId && styleId !== 'normal' && !styleId.startsWith('heading-')
+          ? `#${typstStyleFunction(styleId)}[${body}]`
+          : body;
+      return paragraphFormatted(node, styled);
     }
     case 'heading': {
       const level = Math.min(6, Math.max(1, Number(node.attrs?.level ?? 1)));
@@ -432,7 +452,12 @@ export function tiptapToTypst(doc: unknown): TypstSerializeResult {
   const blocks = (root?.content ?? [])
     .map((node) => blockToTypst(node, unsupported, 0))
     .filter((block) => block.trim().length > 0);
-  return { source: `${blocks.join('\n\n')}\n`, unsupported: [...unsupported] };
+  // Heading styles render as Typst headings, so they need no function.
+  const definitions = typstStyleDefinitions(
+    [...stylesInUse(doc)].filter((id) => !id.startsWith('heading-')),
+  );
+  const source = [...definitions, ...blocks].join('\n\n');
+  return { source: `${source}\n`, unsupported: [...unsupported] };
 }
 
 // ---------------------------------------------------------------------------
@@ -500,6 +525,23 @@ export function parseTypstInlines(input: string): TiptapNode[] {
               marks: [...(node.marks ?? []), { type: 'link', attrs: { href: m[1] } }],
             })),
           ),
+      },
+      {
+        // Character style call emitted by the serializer.
+        re: /^#dockflow-style-([a-z0-9-]+)\[((?:[^[\]]|\[(?:[^[\]]|\[[^\]]*\])*\])*)\]/,
+        handle: (m) => {
+          const styleId = normalizeStyleId(m[1], 'character');
+          out.push(
+            ...parseTypstInlines(m[2]).map((node) =>
+              styleId
+                ? {
+                    ...node,
+                    marks: [...(node.marks ?? []), { type: 'characterStyle', attrs: { styleId } }],
+                  }
+                : node,
+            ),
+          );
+        },
       },
       {
         re: /^#strike\[#strike\[([^\]]*)\]\]/,
@@ -942,6 +984,14 @@ function unwrapParagraphFormat(
       wrapped = true;
       continue;
     }
+    const styled = /^#dockflow-style-([a-z0-9-]+)\[(.*)\]\s*$/.exec(text);
+    if (styled) {
+      const styleId = normalizeStyleId(styled[1], 'paragraph');
+      if (styleId) attrs.styleId = styleId;
+      text = styled[2];
+      wrapped = true;
+      continue;
+    }
     const align = /^#align\((center|right|justify)\)\[(.*)\]\s*$/.exec(text);
     if (align) {
       attrs.textAlign = align[1];
@@ -1045,6 +1095,12 @@ export function typstToTiptap(source: string): { doc: TiptapNode; unsupported: s
         i = j + 1;
         continue;
       }
+    }
+    // Style definitions emitted by the serializer: the catalogue in
+    // src/lib/document/styles.ts is the source of truth on re-import.
+    if (/^\s*#let dockflow-style-[a-z0-9-]+\(body\)/.test(line)) {
+      i += 1;
+      continue;
     }
     // Preamble / set rules: page setup lives in settings, not content.
     if (/^\s*#(set|show|import|let)\b/.test(line)) {
