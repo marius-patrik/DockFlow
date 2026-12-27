@@ -59,7 +59,10 @@ async function fetchArtistPage(name: string) {
 async function fetchAlbumPage(input: { releaseId?: string; artist?: string; album?: string }) {
   let releaseId = input.releaseId?.trim() ?? '';
   if (!releaseId) {
-    const query = [input.artist ? `artist:"${input.artist}"` : '', input.album ? `release:"${input.album}"` : '']
+    const query = [
+      input.artist ? `artist:"${input.artist}"` : '',
+      input.album ? `release:"${input.album}"` : '',
+    ]
       .filter(Boolean)
       .join(' AND ');
     const search = await musicRemoteFetchJson<{ releases?: { id: string }[] }>(

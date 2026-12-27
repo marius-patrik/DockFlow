@@ -288,9 +288,10 @@ export function parseMusicBrainzRelease(raw: unknown): CatalogueAlbum | null {
     catalogueNumber: asString(labelInfo['catalog-number']),
     artworkUrl: `https://coverartarchive.org/release/${id}/front-500`,
     tracks,
-    totalLengthMs: lengths.length === tracks.length && tracks.length > 0
-      ? lengths.reduce((sum, v) => sum + v, 0)
-      : null,
+    totalLengthMs:
+      lengths.length === tracks.length && tracks.length > 0
+        ? lengths.reduce((sum, v) => sum + v, 0)
+        : null,
   };
 }
 
@@ -308,7 +309,11 @@ export interface WishlistEntry {
   note: string;
 }
 
-export function wishlistKey(entry: { title: string; artist: string; isrc?: string | null }): string {
+export function wishlistKey(entry: {
+  title: string;
+  artist: string;
+  isrc?: string | null;
+}): string {
   if (entry.isrc?.trim()) return `isrc:${entry.isrc.trim().toUpperCase()}`;
   return `${foldCatalogueText(entry.artist.split(/[,&]/)[0] ?? '')}|${foldCatalogueText(entry.title)}`;
 }
@@ -365,7 +370,12 @@ export interface WishlistStatusEntry extends WishlistEntry {
 export function wishlistStatus(
   entries: WishlistEntry[],
   library: { id: number; title: string; artist: string; isrc?: string | null }[],
-): { entries: WishlistStatusEntry[]; owned: number; wanted: number; newlyAvailable: WishlistStatusEntry[] } {
+): {
+  entries: WishlistStatusEntry[];
+  owned: number;
+  wanted: number;
+  newlyAvailable: WishlistStatusEntry[];
+} {
   const byIsrc = new Map<string, number>();
   const byFolded = new Map<string, number>();
   for (const track of library) {
@@ -377,7 +387,11 @@ export function wishlistStatus(
       (entry.isrc ? byIsrc.get(entry.isrc.toUpperCase()) : undefined) ??
       byFolded.get(wishlistKey({ title: entry.title, artist: entry.artist })) ??
       null;
-    return { ...entry, state: ownedTrackId !== null ? ('owned' as const) : ('wanted' as const), ownedTrackId };
+    return {
+      ...entry,
+      state: ownedTrackId !== null ? ('owned' as const) : ('wanted' as const),
+      ownedTrackId,
+    };
   });
   return {
     entries: resolved,
@@ -429,7 +443,11 @@ export function catalogueHitActions(hit: {
       enabled: freeProvider,
       reason: freeProvider ? 'Free provider copy' : 'No free-provider copy matched yet',
     },
-    { id: 'youtubeMatch', enabled: Boolean(hit.artist && hit.title), reason: 'Scored YouTube candidates' },
+    {
+      id: 'youtubeMatch',
+      enabled: Boolean(hit.artist && hit.title),
+      reason: 'Scored YouTube candidates',
+    },
     { id: 'importLocal', enabled: true, reason: 'Pick a local file for this recording' },
     { id: 'acquireLink', enabled: true, reason: 'Paste a magnet/YouTube/HTTP link' },
     {
@@ -440,7 +458,11 @@ export function catalogueHitActions(hit: {
     {
       id: 'addToWishlist',
       enabled: !hit.owned && !hit.wishlisted,
-      reason: hit.owned ? 'Already owned' : hit.wishlisted ? 'Already on wishlist' : 'Track until a source appears',
+      reason: hit.owned
+        ? 'Already owned'
+        : hit.wishlisted
+          ? 'Already on wishlist'
+          : 'Track until a source appears',
     },
     { id: 'artistPage', enabled: Boolean(hit.artist), reason: 'Discography, aliases, credits' },
     { id: 'albumPage', enabled: Boolean(hit.album), reason: 'Tracklist, label, ISRC, credits' },

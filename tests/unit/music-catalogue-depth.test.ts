@@ -4,8 +4,8 @@ import {
   catalogueHitActions,
   catalogueProviderStatus,
   groupDiscography,
-  parseDiscogsResults,
   parseDiscography,
+  parseDiscogsResults,
   parseMusicBrainzArtist,
   parseMusicBrainzRelease,
   parseWishlist,
@@ -19,7 +19,9 @@ describe('catalogue providers', () => {
       state: 'needs-key',
       env: 'DISCOGS_TOKEN',
     });
-    expect(catalogueProviderStatus({ discogsToken: ' x ' }).find((p) => p.id === 'discogs')?.state).toBe('ready');
+    expect(
+      catalogueProviderStatus({ discogsToken: ' x ' }).find((p) => p.id === 'discogs')?.state,
+    ).toBe('ready');
   });
 });
 
@@ -81,10 +83,32 @@ describe('artist + discography', () => {
   test('discography grouped and newest first', () => {
     const entries = parseDiscography({
       'release-groups': [
-        { id: '1', title: 'Old Album', 'primary-type': 'Album', 'first-release-date': '2015-01-01' },
-        { id: '2', title: 'New Single', 'primary-type': 'Single', 'first-release-date': '2024-05-01' },
-        { id: '3', title: 'An EP', 'primary-type': 'EP', 'secondary-types': ['Mixtape'], 'first-release-date': '2020' },
-        { id: '4', title: 'Live', 'primary-type': 'Album', 'secondary-types': ['Live'], 'first-release-date': '2022-02-02' },
+        {
+          id: '1',
+          title: 'Old Album',
+          'primary-type': 'Album',
+          'first-release-date': '2015-01-01',
+        },
+        {
+          id: '2',
+          title: 'New Single',
+          'primary-type': 'Single',
+          'first-release-date': '2024-05-01',
+        },
+        {
+          id: '3',
+          title: 'An EP',
+          'primary-type': 'EP',
+          'secondary-types': ['Mixtape'],
+          'first-release-date': '2020',
+        },
+        {
+          id: '4',
+          title: 'Live',
+          'primary-type': 'Album',
+          'secondary-types': ['Live'],
+          'first-release-date': '2022-02-02',
+        },
       ],
     });
     expect(entries.map((e) => e.title)).toEqual(['New Single', 'Live', 'An EP', 'Old Album']);
@@ -104,7 +128,10 @@ describe('album page', () => {
       country: 'CZ',
       status: 'Official',
       barcode: '123',
-      'artist-credit': [{ name: 'Yzomandias', joinphrase: ' feat. ' }, { artist: { name: 'Nik Tendo' } }],
+      'artist-credit': [
+        { name: 'Yzomandias', joinphrase: ' feat. ' },
+        { artist: { name: 'Nik Tendo' } },
+      ],
       'label-info': [{ label: { name: 'Milion+' }, 'catalog-number': 'MP001' }],
       media: [
         {
