@@ -1,5 +1,5 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
-import { Monitor, Server } from 'lucide-react';
+import { ChevronDown, Monitor, Server, Settings2 } from 'lucide-react';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Tip } from '@/components/Tip';
@@ -11,8 +11,16 @@ import {
   DialogHeader,
   DialogTitle,
 } from '@/components/ui/dialog';
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuRadioGroup,
+  DropdownMenuRadioItem,
+  DropdownMenuSeparator,
+  DropdownMenuTrigger,
+} from '@/components/ui/dropdown-menu';
 import { Input } from '@/components/ui/input';
-import { Select, SelectContent, SelectItem, SelectTrigger } from '@/components/ui/select';
 import { toast } from '@/components/ui/toast';
 import { useSession } from '@/lib/auth-client';
 import type { HostInfo } from '@/lib/host-types';
@@ -20,9 +28,10 @@ import { useTRPC } from '@/lib/trpc';
 
 /**
  * Host switcher (shell element `host-switcher`, status bar by default):
- * one select for the SSH host every host-bound feature follows
- * (docs/plans/ssh-hosts.md). Local is the built-in default. Manage…
- * configures hosts: add/edit/delete/test, import ~/.ssh/config.
+ * one button + menu for the SSH host every host-bound feature follows
+ * (docs/plans/ssh-hosts.md). Local is the built-in default; the menu's
+ * Manage item configures hosts: add/edit/delete/test, import
+ * ~/.ssh/config.
  */
 export function HostSwitcher() {
   const { t } = useTranslation();
@@ -47,41 +56,57 @@ export function HostSwitcher() {
   if (!session || !list.data) return null;
   const active = list.data.hosts.find((host) => host.id === list.data.activeId);
   return (
-    <span className="flex items-center gap-1">
-      <Tip content={t('hosts.switch')}>
-        <Select
-          value={String(list.data.activeId)}
-          onValueChange={(value) =>
-            setActive.mutate({ hostId: value === 'local' ? 'local' : Number(value) })
-          }
-        >
-          <SelectTrigger className="h-(--chrome-element-height) gap-1 border-none bg-transparent px-1.5 shadow-none">
+    <>
+      <DropdownMenu>
+        <Tip content={t('hosts.switch')}>
+          <DropdownMenuTrigger
+            render={
+              <Button
+                variant="ghost"
+                size="sm"
+                className="h-(--chrome-element-height) gap-1 px-1.5"
+                aria-label={t('hosts.switch')}
+              />
+            }
+          >
             {active?.kind === 'ssh' ? (
               <Server className="size-3.5" />
             ) : (
               <Monitor className="size-3.5" />
             )}
             <span>{active?.name ?? 'Local'}</span>
-          </SelectTrigger>
-          <SelectContent>
+            <ChevronDown className="size-3.5 text-muted-foreground" />
+          </DropdownMenuTrigger>
+        </Tip>
+        <DropdownMenuContent align="start">
+          <DropdownMenuRadioGroup
+            value={String(list.data.activeId)}
+            onValueChange={(value) =>
+              setActive.mutate({ hostId: value === 'local' ? 'local' : Number(value) })
+            }
+          >
             {list.data.hosts.map((host) => (
-              <SelectItem key={String(host.id)} value={String(host.id)}>
+              <DropdownMenuRadioItem key={String(host.id)} value={String(host.id)}>
+                {host.kind === 'ssh' ? <Server /> : <Monitor />}
                 {host.name}
-                {host.hostname
-                  ? ` · ${host.username ? `${host.username}@` : ''}${host.hostname}`
-                  : ''}
-              </SelectItem>
+                {host.hostname ? (
+                  <span className="text-muted-foreground">
+                    {host.username ? `${host.username}@` : ''}
+                    {host.hostname}
+                  </span>
+                ) : null}
+              </DropdownMenuRadioItem>
             ))}
-          </SelectContent>
-        </Select>
-      </Tip>
-      <Tip content={t('hosts.manage')}>
-        <Button variant="ghost" size="sm" className="px-1" onClick={() => setManageOpen(true)}>
-          {t('hosts.manageShort')}
-        </Button>
-      </Tip>
+          </DropdownMenuRadioGroup>
+          <DropdownMenuSeparator />
+          <DropdownMenuItem onClick={() => setManageOpen(true)}>
+            <Settings2 />
+            {t('hosts.manage')}
+          </DropdownMenuItem>
+        </DropdownMenuContent>
+      </DropdownMenu>
       <ManageHostsDialog open={manageOpen} onOpenChange={setManageOpen} hosts={list.data.hosts} />
-    </span>
+    </>
   );
 }
 
