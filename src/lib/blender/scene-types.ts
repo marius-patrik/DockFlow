@@ -48,6 +48,32 @@ export interface BlenderMesh {
      * level. sculpt-multires.ts owns the operators. */
     multires?: BlenderMultires;
   };
+  /** Paint data (slice 17): vertex groups with per-vertex weights
+   * (weight paint; rigging §12 consumes them) plus colour palettes.
+   * Vertex colours themselves live in sculpt.colors — one colour
+   * attribute serves sculpt paint and vertex paint, as in Blender.
+   * Weight arrays stay aligned with vertices; paint.ts normalises
+   * lengths on every operator. */
+  paint?: BlenderPaintData;
+}
+
+export interface BlenderVertexGroup {
+  name: string;
+  /** Per-vertex weight 0..1, aligned with mesh vertices. */
+  weights: number[];
+  /** Locked groups refuse weight paint + normalisation changes. */
+  locked?: boolean;
+}
+
+export interface BlenderPaintPalette {
+  name: string;
+  colors: Vec3[];
+}
+
+export interface BlenderPaintData {
+  vertexGroups: BlenderVertexGroup[];
+  activeGroup?: string;
+  palettes: BlenderPaintPalette[];
 }
 
 /** One multires level: full geometry + sculpt arrays at that

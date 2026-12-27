@@ -16,6 +16,7 @@ import { normalizePointCloud } from '@/lib/blender/evaluate-point-cloud';
 import { evaluateSurfaceMesh } from '@/lib/blender/evaluate-surface';
 import { evaluateVolumeMesh } from '@/lib/blender/evaluate-volume';
 import { faceNormal, meshEdges } from '@/lib/blender/mesh-operators';
+import { weightToColor } from '@/lib/blender/paint';
 import { primitiveMesh } from '@/lib/blender/primitive-mesh';
 import type {
   BlenderMesh,
@@ -53,6 +54,9 @@ interface Props {
    * mesh instead of orbiting/selecting; ring shows brush radius. */
   sculptActive?: boolean;
   sculptRadius?: number;
+  /** Weight paint (slice 17): render the selected mesh with the
+   * Blender weight colour ramp for this vertex group. */
+  paintWeightGroup?: string | null;
   onSculptStroke?: (points: SculptDab[]) => void;
   onTransform: (id: string, transform: BlenderObject['transform']) => void;
   onRendererKind: (kind: 'webgpu' | 'webgl') => void;
@@ -102,7 +106,16 @@ const FACE_SET_TINTS: Vec3[] = [
   [1, 0.8, 0.55],
 ];
 
-function sculptVertexColor(mesh: BlenderMesh, vertex: number, faceIndex: number): Vec3 {
+function sculptVertexColor(
+  mesh: BlenderMesh,
+  vertex: number,
+  faceIndex: number,
+  weightGroup?: string | null,
+): Vec3 {
+  if (weightGroup) {
+    const group = mesh.paint?.vertexGroups.find((g) => g.name === weightGroup);
+    return weightToColor(group?.weights[vertex] ?? 0);
+  }
   const data = mesh.sculpt;
   if (!data) return [1, 1, 1];
   const paint = data.colors[vertex] ?? [1, 1, 1];
@@ -112,7 +125,11 @@ function sculptVertexColor(mesh: BlenderMesh, vertex: number, faceIndex: number)
   return [paint[0] * tint[0] * shade, paint[1] * tint[1] * shade, paint[2] * tint[2] * shade];
 }
 
-function meshGeometry(mesh: BlenderMesh, smooth: boolean): Three.BufferGeometry {
+function meshGeometry(
+  mesh: BlenderMesh,
+  smooth: boolean,
+  weightGroup?: string | null,
+): Three.BufferGeometry {
   const positions: number[] = [];
   const normals: number[] = [];
   const colors: number[] = [];
@@ -128,7 +145,7 @@ function meshGeometry(mesh: BlenderMesh, smooth: boolean): Three.BufferGeometry 
       positions.push(...v);
       const n = (accumulated[i] as Three.Vector3).normalize();
       normals.push(n.x, n.y, n.z);
-      colors.push(...sculptVertexColor(mesh, i, 0));
+      colors.push(...sculptVertexColor(mesh, i, 0, weightGroup));
     });
     mesh.faces.forEach((face, faceIndex) => {
       if (mesh.sculpt?.hiddenFaces?.[faceIndex]) return;
@@ -145,7 +162,7 @@ function meshGeometry(mesh: BlenderMesh, smooth: boolean): Three.BufferGeometry 
       for (const v of face) {
         positions.push(...(mesh.vertices[v] as [number, number, number]));
         normals.push(...n);
-        colors.push(...sculptVertexColor(mesh, v, faceIndex));
+        colors.push(...sculptVertexColor(mesh, v, faceIndex, weightGroup));
       }
       for (let i = 1; i < face.length - 1; i++) {
         indices.push(base, base + i, base + i + 1);
@@ -156,7 +173,7 @@ function meshGeometry(mesh: BlenderMesh, smooth: boolean): Three.BufferGeometry 
   const geometry = new Three.BufferGeometry();
   geometry.setAttribute('position', new Three.Float32BufferAttribute(positions, 3));
   geometry.setAttribute('normal', new Three.Float32BufferAttribute(normals, 3));
-  if (mesh.sculpt) {
+  if (mesh.sculpt || weightGroup) {
     geometry.setAttribute('color', new Three.Float32BufferAttribute(colors, 3));
   }
   geometry.setIndex(indices);
@@ -195,6 +212,7 @@ export function BlenderViewport(props: Props) {
     knifePoints,
     sculptActive,
     sculptRadius,
+    paintWeightGroup,
   } = props;
   const hostRef = useRef<HTMLDivElement>(null);
   const stateRef = useRef(props);
@@ -215,6 +233,7 @@ export function BlenderViewport(props: Props) {
     knifePoints,
     sculptActive,
     sculptRadius,
+    paintWeightGroup,
   ]);
 
   // biome-ignore lint/correctness/useExhaustiveDependencies: mount once, state via refs
@@ -300,7 +319,7 @@ export function BlenderViewport(props: Props) {
             : object.kind === 'pointCloud' && object.pointCloud
               ? `${object.pointCloud.points.length}:${object.pointCloud.displaySize}:${object.pointCloud.points.reduce((sum, point) => sum + point.co[0] + point.co[1] + point.co[2] + point.radius, 0).toFixed(3)}:${object.pointCloud.points[0]?.color ?? ''}`
               : '';
-        const signature = `${editing}:${familySignature}:${latticeSignature}:${volumeSignature}:${JSON.stringify(object.curve ?? null)}:${JSON.stringify(object.surface ?? null)}:${JSON.stringify(object.empty ?? object.light ?? object.camera ?? object.speaker ?? null)}:${JSON.stringify(object.modifiers ?? [])}:${object.kind}:${object.primitive ?? ''}:${object.assetId ?? ''}:${object.color}:${object.id === selected}:${palette.selection}:${palette.lightHelper}:${palette.cameraHelper}`;
+        const signature = `${editing}:${familySignature}:${latticeSignature}:${volumeSignature}:${JSON.stringify(object.curve ?? null)}:${JSON.stringify(object.surface ?? null)}:${JSON.stringify(object.empty ?? object.light ?? object.camera ?? object.speaker ?? null)}:${JSON.stringify(object.modifiers ?? [])}:${object.kind}:${object.primitive ?? ''}:${object.assetId ?? ''}:${object.color}:${object.id === selected}:${object.id === selected ? (stateRef.current.paintWeightGroup ?? '') : ''}:${palette.selection}:${palette.lightHelper}:${palette.cameraHelper}`;
         if (node.userData.signature !== signature || node.userData.meshData !== object.mesh) {
           node.userData.signature = signature;
           node.userData.meshData = object.mesh;
@@ -311,11 +330,12 @@ export function BlenderViewport(props: Props) {
               (object.primitive !== undefined &&
                 object.primitive !== 'cube' &&
                 object.primitive !== 'plane');
+            const weightGroup = object.id === selected ? stateRef.current.paintWeightGroup : null;
             const mesh = new Three.Mesh(
-              meshGeometry(meshData, smooth),
+              meshGeometry(meshData, smooth, weightGroup),
               new Three.MeshStandardMaterial({
-                color: object.color,
-                vertexColors: !!meshData.sculpt,
+                color: weightGroup ? '#ffffff' : object.color,
+                vertexColors: !!meshData.sculpt || !!weightGroup,
                 roughness: 0.8,
                 emissive:
                   object.id === selected && !editing

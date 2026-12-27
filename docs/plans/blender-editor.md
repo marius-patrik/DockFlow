@@ -1,6 +1,20 @@
 # Plan + contract: Blender-parity 3D editor panel
 
-Status: slice 16 implemented 2026-12-27 (advanced sculpt §6:
+Status: slice 17 implemented 2026-12-27 (vertex + weight paint
+§6: shared paint engine over the sculpt colour attribute —
+draw/blur/smear/fill/gradient tools, 8 blend modes, falloff +
+mirror/radial/tile symmetry, sculpt mask protects painting;
+vertex groups with per-vertex weights on the mesh (add/remove/
+rename/duplicate/lock/active), auto-normalize, normalize/invert/
+clean/limit-total/smooth/mirror-weights (.L↔.R)/assign/remove,
+dirty vertex colours + vertex-colour from material + smooth/
+invert/clear, colour palettes + gradient interpolation, eyedropper
+sample; Vertex Paint + Weight Paint modes in the panel mode menu,
+weight-ramp viewport display, PaintProperties sidebar;
+`blender.paintStroke/paintOperator/vertexGroup/paintSample/
+paintStatistics` auto-MCP. Face-corner colour domain, texture
+paint (§8) and armature pose interaction (§12) remain).
+Slice 16 implemented 2026-12-27 (advanced sculpt §6:
 elastic deform, pose rotate/scale/squash with segment-quantised
 falloff, boundary (open + face-set boundary vertices), cloth
 brush + cloth filter (mass/damping/gravity, mask pins),

@@ -2533,3 +2533,17 @@ Older entries: `docs/maintenance-log-archive.md`.
   (EN/CS/SK). §12/§20 boxes annotated partial (editor buffers,
   terminal scrollback, form inputs, send-key setting remain); unit
   tests 9/9 + i18n parity.
+- 2026-12-27 Blender slice 17 vertex + weight paint (§6): shared
+  paint engine (`src/lib/blender/paint.ts`) over the sculpt colour
+  attribute — draw/blur/smear/fill/gradient, 8 blend modes, falloff
+  + symmetry, mask-protected; vertex groups/weights/palettes on the
+  mesh (`mesh.paint`, preserved through sculpt clones), group
+  lifecycle + lock, auto-normalize, normalize/invert/clean/
+  limit-total/smooth/mirror-weights (.L↔.R)/assign/remove, dirty
+  vertex colours (signed cavity depth), vertex-colour from
+  material, eyedropper sample; `blender.paintStroke/paintOperator/
+  vertexGroup/paintSample/paintStatistics` auto-MCP; Vertex Paint +
+  Weight Paint panel modes, PaintProperties sidebar, weight-ramp
+  viewport. Unit tests 14/14 (`blender-paint`), smoke all ok incl.
+  5 new MCP tools. Parity boxes stay unchecked per convention
+  (715 open); §6 paint items annotated partial.
