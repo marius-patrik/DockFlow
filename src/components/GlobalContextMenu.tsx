@@ -13,7 +13,6 @@ import {
   Scissors,
   Search,
   Settings,
-  SquareArrowOutUpRight,
   TextSelect,
   X,
 } from 'lucide-react';
@@ -41,7 +40,6 @@ import {
   openPanel,
   PANEL_IDS,
   panelTitle,
-  popoutActivePanel,
   resetLayout,
   saveLayout,
   splitPanel,
@@ -117,12 +115,6 @@ export function GlobalContextMenu({ onOpenPalette }: { onOpenPalette: () => void
       toast.add({ title: 'Nothing to split', description: 'Panel is alone in its group.' });
     }
   };
-  const popout = () => {
-    void popoutActivePanel().then((opened) => {
-      if (!opened) toast.add({ title: 'Pop-out was blocked by the browser' });
-    });
-  };
-
   const windowActions = (
     <>
       <DropdownMenuItem onClick={() => split('right')}>
@@ -133,9 +125,6 @@ export function GlobalContextMenu({ onOpenPalette }: { onOpenPalette: () => void
       </DropdownMenuItem>
       <DropdownMenuItem onClick={floatActivePanel}>
         <PictureInPicture2 /> Float panel
-      </DropdownMenuItem>
-      <DropdownMenuItem onClick={popout}>
-        <SquareArrowOutUpRight /> Pop out panel
       </DropdownMenuItem>
       <DropdownMenuItem onClick={maximizeActivePanel}>
         <Maximize2 /> Maximize / restore

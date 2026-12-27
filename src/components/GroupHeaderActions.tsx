@@ -1,14 +1,5 @@
 import type { IDockviewHeaderActionsProps } from 'dockview-react';
-import {
-  Columns2,
-  Maximize2,
-  Minimize2,
-  PictureInPicture2,
-  Plus,
-  Rows2,
-  SquareArrowOutUpRight,
-  X,
-} from 'lucide-react';
+import { Columns2, Maximize2, Minimize2, PictureInPicture2, Plus, Rows2, X } from 'lucide-react';
 import { PANEL_ICONS } from '@/components/panel-icons';
 import { Tip } from '@/components/Tip';
 import {
@@ -161,15 +152,6 @@ export function GroupHeaderActions(props: IDockviewHeaderActionsProps) {
         'Float group',
         <PictureInPicture2 className="size-(--tabbar-control-icon-size)" strokeWidth={1.75} />,
         () => containerApi.addFloatingGroup(group, { x: 120, y: 80, width: 720, height: 480 }),
-      )}
-      {button(
-        'Pop out group',
-        <SquareArrowOutUpRight className="size-(--tabbar-control-icon-size)" strokeWidth={1.75} />,
-        () => {
-          void containerApi.addPopoutGroup(group).then((opened) => {
-            if (!opened) toast.add({ title: 'Pop-out was blocked by the browser' });
-          });
-        },
       )}
       {button(
         maximized ? 'Restore group' : 'Maximize group',

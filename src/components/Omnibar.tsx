@@ -5,6 +5,7 @@ import { Button } from '@/components/ui/button';
 import { Kbd, KbdGroup } from '@/components/ui/kbd';
 import { SidebarMenu, SidebarMenuButton, SidebarMenuItem } from '@/components/ui/sidebar';
 import { bindingLabel, useKeybindingsVersion } from '@/lib/keybindings';
+import { isShellElementPlaced, type ShellRegionId } from '@/lib/shell-layout';
 import { useAppStore } from '@/store/app-store';
 
 function usePaletteBinding(): string {
@@ -105,10 +106,13 @@ export function FloatingOmnibar() {
   const { t } = useTranslation();
   const binding = usePaletteBinding();
   const location = useAppStore((state) => state.omnibarLocation);
+  const omnibarPlaced = useAppStore(
+    (state) => state.shellLayoutCustomized && isShellElementPlaced(state.shellLayout, 'omnibar'),
+  );
   const [pos, setPos] = useState<FloatingPos>(loadFloatingPos);
   const drag = useRef<{ startX: number; startY: number; origin: FloatingPos } | null>(null);
 
-  if (location !== 'floating') return null;
+  if (location !== 'floating' || omnibarPlaced) return null;
 
   const clamp = (next: FloatingPos): FloatingPos => ({
     x: Math.min(Math.max(0, next.x), Math.max(0, window.innerWidth - 320)),
@@ -166,5 +170,52 @@ export function FloatingOmnibar() {
         </KbdGroup>
       </button>
     </div>
+  );
+}
+
+/** Omnibar as a shell-layout element, rendered for whichever region it
+ * was placed in (location setting only seeds the initial placement). */
+export function ShellOmnibar({ region }: { region: ShellRegionId }) {
+  const { t } = useTranslation();
+  const binding = usePaletteBinding();
+  if (region === 'sidebar') {
+    return (
+      <SidebarMenu>
+        <SidebarMenuItem>
+          <SidebarMenuButton tooltip={`${t('search')} (${binding})`} onClick={openPalette}>
+            <Search />
+            <span className="flex-1 truncate">{t('search')}</span>
+            <Kbd className="group-data-[collapsible=icon]:hidden">{binding}</Kbd>
+          </SidebarMenuButton>
+        </SidebarMenuItem>
+      </SidebarMenu>
+    );
+  }
+  if (region === 'statusbar') {
+    return (
+      <button
+        type="button"
+        onClick={openPalette}
+        className="flex h-6 items-center gap-1.5 rounded-md border border-border px-2 text-xs text-muted-foreground transition-colors hover:bg-accent hover:text-accent-foreground"
+      >
+        <Search className="size-3.5" />
+        <span>{t('search')}</span>
+        <Kbd>{binding}</Kbd>
+      </button>
+    );
+  }
+  return (
+    <Button
+      variant="outline"
+      size="sm"
+      className="mx-auto h-7 w-full max-w-md justify-start gap-2 text-muted-foreground"
+      onClick={openPalette}
+    >
+      <Search className="size-3.5" />
+      <span className="flex-1 truncate text-left text-xs">{t('search')}</span>
+      <KbdGroup>
+        <Kbd>{binding}</Kbd>
+      </KbdGroup>
+    </Button>
   );
 }

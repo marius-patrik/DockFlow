@@ -85,7 +85,7 @@
         },
         {
           "default": "header",
-          "description": "Where the command palette button lives. Applies immediately.",
+          "description": "Where the command palette button lives. Applies immediately. Seeds the shell layout; once you edit the shell layout (View \u2192 Edit shell layout) the layout wins.",
           "key": "general.omnibarLocation",
           "label": "Omnibar location",
           "options": [
@@ -122,7 +122,7 @@
         {
           "key": "general.settingsButtonLocation",
           "label": "Settings button location",
-          "description": "Where the button that opens Settings lives. Applies immediately.",
+          "description": "Where the button that opens Settings lives. Applies immediately. Seeds the shell layout; once you edit the shell layout the layout wins.",
           "type": "select",
           "default": "account",
           "options": [
@@ -147,7 +147,7 @@
         {
           "key": "general.languageMenuLocation",
           "label": "Language menu location",
-          "description": "Where the language menu lives. Applies immediately.",
+          "description": "Where the language menu lives. Applies immediately. Seeds the shell layout; once you edit the shell layout the layout wins.",
           "type": "select",
           "default": "account",
           "options": [

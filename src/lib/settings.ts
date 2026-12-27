@@ -2,6 +2,7 @@ import { useSyncExternalStore } from 'react';
 import { z } from 'zod';
 import i18n from '@/i18n';
 import { setBindingOverrides } from '@/lib/keybindings';
+import { defaultShellLayout, parseShellLayout } from '@/lib/shell-layout';
 import { applyThemeOverrides, parseThemeOverrides } from '@/lib/theme';
 import { type OmnibarLocation, type TabDisplay, useAppStore } from '@/store/app-store';
 import schemaJson from '../../settings.json';
@@ -82,6 +83,10 @@ export function mergeWithDefaults(values: SettingsValues | null | undefined): Se
     }
     if (values['appearance.themeVars'] && typeof values['appearance.themeVars'] === 'object') {
       merged['appearance.themeVars'] = values['appearance.themeVars'];
+    }
+    // Shell layout config (null = not edited yet, seed from locations).
+    if ('general.shellLayout' in values) {
+      merged['general.shellLayout'] = values['general.shellLayout'];
     }
   }
   return merged;
@@ -209,7 +214,13 @@ let systemThemeQuery: MediaQueryList | null = null;
 
 /** Apply every setting that has real app behaviour. */
 export function applySettings(values: SettingsValues): void {
-  currentValues = mergeWithDefaults(values);
+  const merged = mergeWithDefaults(values);
+  // A patch that doesn't mention the shell layout (e.g. Settings form state
+  // captured before an edit) must not wipe a stored layout.
+  if (!('general.shellLayout' in values) && 'general.shellLayout' in currentValues) {
+    merged['general.shellLayout'] = currentValues['general.shellLayout'];
+  }
+  currentValues = merged;
   const store = useAppStore.getState();
 
   const language = values['general.language'];
@@ -326,6 +337,29 @@ export function applySettings(values: SettingsValues): void {
 
   // Parametric theme overrides apply last (win over accent colour).
   applyThemeOverrides(parseThemeOverrides(values['appearance.themeVars']), resolved);
+  // Shell layout: stored config wins; otherwise seed from location settings.
+  const shellLayout = parseShellLayout(currentValues['general.shellLayout']);
+  if (shellLayout) {
+    store.setShellLayout(shellLayout, true);
+  } else {
+    store.setShellLayout(
+      defaultShellLayout({
+        omnibarLocation:
+          typeof values['general.omnibarLocation'] === 'string'
+            ? values['general.omnibarLocation']
+            : undefined,
+        languageMenuLocation:
+          typeof values['general.languageMenuLocation'] === 'string'
+            ? values['general.languageMenuLocation']
+            : undefined,
+        settingsButtonLocation:
+          typeof values['general.settingsButtonLocation'] === 'string'
+            ? values['general.settingsButtonLocation']
+            : undefined,
+      }),
+      false,
+    );
+  }
   const overrides = values['keybindings.overrides'];
   if (overrides && typeof overrides === 'object') {
     setBindingOverrides(overrides as Record<string, string>);

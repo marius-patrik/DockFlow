@@ -10,7 +10,6 @@ import {
   RotateCcw,
   Rows2,
   Save,
-  SquareArrowOutUpRight,
   X,
 } from 'lucide-react';
 import { useEffect, useState } from 'react';
@@ -36,7 +35,6 @@ import {
   openPanel,
   PANEL_IDS,
   panelTitle,
-  popoutActivePanel,
   resetLayout,
   saveLayout,
   splitPanel,
@@ -103,11 +101,6 @@ export function CommandPalette({
     { label: 'Split right', icon: Columns2, action: () => splitPanel('right') },
     { label: 'Split below', icon: Rows2, action: () => splitPanel('below') },
     { label: 'Float panel', icon: PictureInPicture2, action: floatActivePanel },
-    {
-      label: 'Pop out panel',
-      icon: SquareArrowOutUpRight,
-      action: () => void popoutActivePanel(),
-    },
     { label: 'Maximize / restore panel', icon: Maximize2, action: maximizeActivePanel },
     { label: 'Close active panel', icon: X, action: closeActivePanel },
     {

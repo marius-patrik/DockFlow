@@ -20,6 +20,8 @@ import {
 import { SidebarMenuButton } from '@/components/ui/sidebar';
 import { retitlePanels } from '@/lib/layout';
 import { updateSettingsValues, useSetting } from '@/lib/settings';
+import { isShellElementPlaced, type ShellRegionId } from '@/lib/shell-layout';
+import { useAppStore } from '@/store/app-store';
 
 export type LanguageMenuLocation = 'header' | 'statusbar' | 'account' | 'hidden';
 
@@ -94,11 +96,19 @@ export function StatusBarLanguageMenu() {
 }
 
 /** Language submenu inside the account dropdown (= account, signed in). */
+function useLanguageElementPlaced(): boolean {
+  return useAppStore(
+    (state) =>
+      state.shellLayoutCustomized && isShellElementPlaced(state.shellLayout, 'language-menu'),
+  );
+}
+
 export function AccountLanguageMenu() {
   const location = useLanguageMenuLocation();
+  const placed = useLanguageElementPlaced();
   const { i18n } = useTranslation();
   const changeLanguage = useChangeLanguage();
-  if (location !== 'account') return null;
+  if (placed || location !== 'account') return null;
   const current = LANGUAGES.find((language) => language.code === i18n.language);
   return (
     <DropdownMenuSub>
@@ -121,9 +131,10 @@ export function AccountLanguageMenu() {
 /** Language menu beside Sign in (= account, signed out). */
 export function SignedOutLanguageMenu() {
   const location = useLanguageMenuLocation();
+  const placed = useLanguageElementPlaced();
   const { i18n } = useTranslation();
   const changeLanguage = useChangeLanguage();
-  if (location !== 'account') return null;
+  if (placed || location !== 'account') return null;
   const current = LANGUAGES.find((language) => language.code === i18n.language);
   return (
     <DropdownMenu>
@@ -147,5 +158,44 @@ export function SignedOutLanguageMenu() {
         ))}
       </DropdownMenuContent>
     </DropdownMenu>
+  );
+}
+
+/** Language menu as a shell-layout element for any region. */
+export function ShellLanguageMenu({ region }: { region: ShellRegionId }) {
+  const { i18n } = useTranslation();
+  const changeLanguage = useChangeLanguage();
+  if (region === 'sidebar') {
+    const current = LANGUAGES.find((language) => language.code === i18n.language);
+    return (
+      <DropdownMenu>
+        <DropdownMenuTrigger
+          render={
+            <SidebarMenuButton tooltip="Language">
+              <Globe />
+              <span>Language</span>
+              <span className="ml-auto text-xs text-muted-foreground group-data-[collapsible=icon]:hidden">
+                {current?.label}
+              </span>
+            </SidebarMenuButton>
+          }
+        />
+        <DropdownMenuContent side="right" align="end" sideOffset={4} className="w-44">
+          {LANGUAGES.map((language) => (
+            <DropdownMenuItem key={language.code} onClick={() => changeLanguage(language.code)}>
+              {language.label}
+              {i18n.language === language.code ? <Check className="ml-auto" /> : null}
+            </DropdownMenuItem>
+          ))}
+        </DropdownMenuContent>
+      </DropdownMenu>
+    );
+  }
+  return (
+    <Tip content="Language">
+      <span>
+        <LanguageSelect side={region === 'statusbar' ? 'top' : 'bottom'} />
+      </span>
+    </Tip>
   );
 }

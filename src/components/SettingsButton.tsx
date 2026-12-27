@@ -6,6 +6,8 @@ import { SidebarMenuButton } from '@/components/ui/sidebar';
 import { bindingLabel, useKeybindingsVersion } from '@/lib/keybindings';
 import { openPanel } from '@/lib/layout';
 import { useSetting } from '@/lib/settings';
+import { isShellElementPlaced, type ShellRegionId } from '@/lib/shell-layout';
+import { useAppStore } from '@/store/app-store';
 
 export type SettingsButtonLocation = 'statusbar' | 'header' | 'account' | 'hidden';
 
@@ -56,10 +58,18 @@ export function StatusBarSettingsButton() {
 }
 
 /** Settings item inside the account dropdown (= account, signed in). */
+function useSettingsElementPlaced(): boolean {
+  return useAppStore(
+    (state) =>
+      state.shellLayoutCustomized && isShellElementPlaced(state.shellLayout, 'settings-button'),
+  );
+}
+
 export function AccountSettingsItem() {
   const location = useSettingsButtonLocation();
+  const placed = useSettingsElementPlaced();
   useKeybindingsVersion();
-  if (location !== 'account') return null;
+  if (placed || location !== 'account') return null;
   return (
     <DropdownMenuItem onClick={() => openPanel('settings')}>
       <Settings /> Settings
@@ -73,11 +83,43 @@ export function AccountSettingsItem() {
 /** Settings button beside Sign in (= account, signed out). */
 export function SignedOutSettingsButton() {
   const location = useSettingsButtonLocation();
+  const placed = useSettingsElementPlaced();
+  if (placed) return null;
   if (location !== 'account') return null;
   return (
     <SidebarMenuButton tooltip="Settings" onClick={() => openPanel('settings')}>
       <Settings />
       <span>Settings</span>
     </SidebarMenuButton>
+  );
+}
+
+/** Settings button as a shell-layout element for any region. */
+export function ShellSettingsButton({ region }: { region: ShellRegionId }) {
+  useKeybindingsVersion();
+  if (region === 'sidebar') {
+    return (
+      <SidebarMenuButton tooltip="Settings" onClick={() => openPanel('settings')}>
+        <Settings />
+        <span>Settings</span>
+      </SidebarMenuButton>
+    );
+  }
+  return (
+    <Tip
+      content="Settings"
+      shortcut={bindingLabel('general.settings')}
+      side={region === 'statusbar' ? 'top' : 'bottom'}
+    >
+      <Button
+        variant="ghost"
+        size="icon"
+        className="size-7"
+        aria-label="Settings"
+        onClick={() => openPanel('settings')}
+      >
+        <Settings className="size-4" />
+      </Button>
+    </Tip>
   );
 }

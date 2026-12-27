@@ -118,6 +118,7 @@ export function SettingsPanel() {
         'general.pinnedPanels': extras['general.pinnedPanels'],
         'keybindings.overrides': extras['keybindings.overrides'],
         'appearance.themeVars': extras['appearance.themeVars'],
+        'general.shellLayout': extras['general.shellLayout'] ?? null,
       };
       const updatedAt = new Date().toISOString();
       saveLocalSettings(next, updatedAt);
@@ -363,6 +364,12 @@ export function SettingsPanel() {
       label: 'Keybindings',
       active: tab === 'keybindings',
       onSelect: () => setTab('keybindings'),
+    },
+    {
+      id: 'view-shell-layout',
+      label: 'Edit shell layout',
+      active: false,
+      onSelect: () => useAppStore.getState().setShellEditMode(true),
     },
     {
       id: 'view-json',

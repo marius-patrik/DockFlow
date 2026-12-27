@@ -9,6 +9,7 @@ import { CommandPalette } from '@/components/CommandPalette';
 import { GlobalContextMenu } from '@/components/GlobalContextMenu';
 import { GroupHeaderActions } from '@/components/GroupHeaderActions';
 import { FloatingOmnibar } from '@/components/Omnibar';
+import { ShellLayoutProvider } from '@/components/ShellLayout';
 import { TitleBar } from '@/components/TitleBar';
 import { Button } from '@/components/ui/button';
 import { SidebarInset, SidebarProvider } from '@/components/ui/sidebar';
@@ -291,6 +292,16 @@ function DockflowShell() {
         handler: () => splitPanel('below'),
       }),
       registerCommand({
+        id: 'view.edit-shell-layout',
+        label: 'Edit shell layout',
+        category: 'View',
+        defaultBinding: 'mod+shift+l',
+        handler: () => {
+          const store = useAppStore.getState();
+          store.setShellEditMode(!store.shellEditMode);
+        },
+      }),
+      registerCommand({
         id: 'general.settings',
         label: 'Open settings',
         category: 'General',
@@ -333,58 +344,60 @@ function DockflowShell() {
         onOpenChange={setSidebarOpen}
         className="h-full min-h-0 flex-col"
       >
-        {titlebarFull ? <TitleBar onOpenPalette={() => setPaletteOpen(true)} /> : null}
-        <GlobalContextMenu onOpenPalette={() => setPaletteOpen(true)} />
-        <div
-          className={`flex min-h-0 w-full flex-1 ${sidebarPosition === 'right' ? 'flex-row-reverse' : ''}`}
-        >
-          <AppSidebar />
-          <SidebarInset className="min-h-0 min-w-0">
-            {!titlebarFull ? <TitleBar onOpenPalette={() => setPaletteOpen(true)} /> : null}
-            <main className="relative min-h-0 flex-1 bg-transparent p-(--main-inset)">
-              <div
-                // No overflow-hidden here: floating windows must be able to
-                // overlap the shell chrome. The grid itself is clipped to
-                // the card radius in index.css (.dv-dockview > .dv-grid-view).
-                className={`relative h-full border border-(--main-border) bg-(--main-background) text-(--main-foreground) shadow-(--shadow-sm) ${
-                  mainCorners === 'straight' ? 'rounded-none' : 'rounded-(--main-radius)'
-                }`}
-                style={
-                  {
-                    '--main-effective-radius':
-                      mainCorners === 'straight' ? '0px' : 'var(--main-radius)',
-                  } as React.CSSProperties
-                }
-              >
-                <DockviewReact
-                  className={`h-full ${resolvedTheme === 'dark' ? 'dockview-theme-dark' : 'dockview-theme-light'}`}
-                  theme={resolvedTheme === 'dark' ? themeDark : themeLight}
-                  components={dockviewComponents}
-                  tabComponents={dockviewTabComponents}
-                  defaultTabComponent={dockviewDefaultTabComponent}
-                  rightHeaderActionsComponent={GroupHeaderActions}
-                  // No dedicated drag bar above floating groups: the tab
-                  // bar's empty space is the move handle (shift+drag /
-                  // long-press redocks, per Dockview's tabbar mode).
-                  floatingGroupDragHandle="tabbar"
-                  // Floating windows may overlap sidebar/titlebar/statusbar
-                  // (z 40 via --dv-overlay-z-index, below menus/dialogs z-50);
-                  // dragging is bounded by the viewport, not the card.
-                  floatingGroupBounds="boundedWithinViewport"
-                  onReady={(event) => {
-                    initLayout(event);
-                    setLayoutReady(true);
-                  }}
-                />
-                {layoutReady && panelIds.length === 0 ? (
-                  <EmptyWorkspace onOpenPalette={() => setPaletteOpen(true)} />
-                ) : null}
-              </div>
-            </main>
-            {!statusbarFull ? <AppFooter /> : null}
-          </SidebarInset>
-        </div>
-        {statusbarFull ? <AppFooter /> : null}
+        <ShellLayoutProvider>
+          {titlebarFull ? <TitleBar /> : null}
+          <GlobalContextMenu onOpenPalette={() => setPaletteOpen(true)} />
+          <div
+            className={`flex min-h-0 w-full flex-1 ${sidebarPosition === 'right' ? 'flex-row-reverse' : ''}`}
+          >
+            <AppSidebar />
+            <SidebarInset className="min-h-0 min-w-0">
+              {!titlebarFull ? <TitleBar /> : null}
+              <main className="relative min-h-0 flex-1 bg-transparent p-(--main-inset)">
+                <div
+                  // No overflow-hidden here: floating windows must be able to
+                  // overlap the shell chrome. The grid itself is clipped to
+                  // the card radius in index.css (.dv-dockview > .dv-grid-view).
+                  className={`relative h-full border border-(--main-border) bg-(--main-background) text-(--main-foreground) shadow-(--shadow-sm) ${
+                    mainCorners === 'straight' ? 'rounded-none' : 'rounded-(--main-radius)'
+                  }`}
+                  style={
+                    {
+                      '--main-effective-radius':
+                        mainCorners === 'straight' ? '0px' : 'var(--main-radius)',
+                    } as React.CSSProperties
+                  }
+                >
+                  <DockviewReact
+                    className={`h-full ${resolvedTheme === 'dark' ? 'dockview-theme-dark' : 'dockview-theme-light'}`}
+                    theme={resolvedTheme === 'dark' ? themeDark : themeLight}
+                    components={dockviewComponents}
+                    tabComponents={dockviewTabComponents}
+                    defaultTabComponent={dockviewDefaultTabComponent}
+                    rightHeaderActionsComponent={GroupHeaderActions}
+                    // No dedicated drag bar above floating groups: the tab
+                    // bar's empty space is the move handle (shift+drag /
+                    // long-press redocks, per Dockview's tabbar mode).
+                    floatingGroupDragHandle="tabbar"
+                    // Floating windows may overlap sidebar/titlebar/statusbar
+                    // (z 40 via --dv-overlay-z-index, below menus/dialogs z-50);
+                    // dragging is bounded by the viewport, not the card.
+                    floatingGroupBounds="boundedWithinViewport"
+                    onReady={(event) => {
+                      initLayout(event);
+                      setLayoutReady(true);
+                    }}
+                  />
+                  {layoutReady && panelIds.length === 0 ? (
+                    <EmptyWorkspace onOpenPalette={() => setPaletteOpen(true)} />
+                  ) : null}
+                </div>
+              </main>
+              {!statusbarFull ? <AppFooter /> : null}
+            </SidebarInset>
+          </div>
+          {statusbarFull ? <AppFooter /> : null}
+        </ShellLayoutProvider>
       </SidebarProvider>
       <FloatingOmnibar />
       <CommandPalette open={paletteOpen} onOpenChange={setPaletteOpen} />

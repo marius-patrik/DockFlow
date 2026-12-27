@@ -60,7 +60,7 @@ function useAvailableProviders() {
  * Signed out: a Sign in button. Signed in: avatar/name/email menu with
  * provider linking and sign out.
  */
-export function AccountMenu() {
+export function AccountMenu({ variant = 'sidebar' }: { variant?: 'sidebar' | 'bar' }) {
   const { data: session, isPending } = useSession();
   const availableProviders = useAvailableProviders();
   const queryClient = useQueryClient();
@@ -68,6 +68,7 @@ export function AccountMenu() {
   const setAuthDialogOpen = useAppStore((state) => state.setAuthDialogOpen);
 
   if (isPending) {
+    if (variant === 'bar') return <span className="px-2 text-xs text-muted-foreground">…</span>;
     return (
       <SidebarMenu>
         <SidebarMenuItem>
@@ -80,6 +81,22 @@ export function AccountMenu() {
   }
 
   if (!session) {
+    if (variant === 'bar') {
+      return (
+        <span className="flex items-center gap-1 [&_button]:w-auto">
+          <SignedOutSettingsButton />
+          <SignedOutLanguageMenu />
+          <Button
+            variant="ghost"
+            size="sm"
+            className="h-7 gap-1.5"
+            onClick={() => setAuthDialogOpen(true)}
+          >
+            <LogIn className="size-4" /> Sign in
+          </Button>
+        </span>
+      );
+    }
     return (
       <SidebarMenu>
         <SidebarMenuItem>
@@ -105,6 +122,65 @@ export function AccountMenu() {
     .slice(0, 2)
     .toUpperCase();
 
+  const menuContent = (
+    <DropdownMenuContent
+      side={variant === 'bar' ? 'bottom' : isMobile ? 'bottom' : 'right'}
+      align="end"
+      sideOffset={4}
+      className="w-60"
+    >
+      <DropdownMenuGroup>
+        <DropdownMenuLabel className="font-normal">
+          <span className="grid text-sm leading-tight">
+            <span className="font-medium">{session.user.name}</span>
+            <span className="text-xs text-muted-foreground">{session.user.email}</span>
+          </span>
+        </DropdownMenuLabel>
+      </DropdownMenuGroup>
+      {availableProviders.length > 0 ? <DropdownMenuSeparator /> : null}
+      {availableProviders.map((provider) => (
+        <DropdownMenuItem
+          key={provider.id}
+          onClick={() => void linkSocial({ provider: provider.id, callbackURL: '/' })}
+        >
+          <ProviderIcon path={provider.icon.path} />
+          Link {provider.label}
+        </DropdownMenuItem>
+      ))}
+      <DropdownMenuSeparator />
+      <AccountSettingsItem />
+      <AccountLanguageMenu />
+      <DropdownMenuItem
+        onClick={async () => {
+          await signOut();
+          await queryClient.invalidateQueries();
+        }}
+      >
+        <LogOut />
+        Sign out
+      </DropdownMenuItem>
+    </DropdownMenuContent>
+  );
+
+  if (variant === 'bar') {
+    return (
+      <DropdownMenu>
+        <DropdownMenuTrigger
+          render={
+            <Button variant="ghost" size="sm" className="h-7 gap-2 px-1.5" aria-label="Account" />
+          }
+        >
+          <Avatar className="size-6 rounded-md">
+            <AvatarFallback className="rounded-md text-[10px]">{initials}</AvatarFallback>
+          </Avatar>
+          <span className="max-w-28 truncate text-xs font-medium">{session.user.name}</span>
+          <ChevronsUpDown className="size-3.5 text-muted-foreground" />
+        </DropdownMenuTrigger>
+        {menuContent}
+      </DropdownMenu>
+    );
+  }
+
   return (
     <SidebarMenu>
       <SidebarMenuItem>
@@ -127,43 +203,7 @@ export function AccountMenu() {
             </span>
             <ChevronsUpDown className="ml-auto size-4" />
           </DropdownMenuTrigger>
-          <DropdownMenuContent
-            side={isMobile ? 'bottom' : 'right'}
-            align="end"
-            sideOffset={4}
-            className="w-60"
-          >
-            <DropdownMenuGroup>
-              <DropdownMenuLabel className="font-normal">
-                <span className="grid text-sm leading-tight">
-                  <span className="font-medium">{session.user.name}</span>
-                  <span className="text-xs text-muted-foreground">{session.user.email}</span>
-                </span>
-              </DropdownMenuLabel>
-            </DropdownMenuGroup>
-            {availableProviders.length > 0 ? <DropdownMenuSeparator /> : null}
-            {availableProviders.map((provider) => (
-              <DropdownMenuItem
-                key={provider.id}
-                onClick={() => void linkSocial({ provider: provider.id, callbackURL: '/' })}
-              >
-                <ProviderIcon path={provider.icon.path} />
-                Link {provider.label}
-              </DropdownMenuItem>
-            ))}
-            <DropdownMenuSeparator />
-            <AccountSettingsItem />
-            <AccountLanguageMenu />
-            <DropdownMenuItem
-              onClick={async () => {
-                await signOut();
-                await queryClient.invalidateQueries();
-              }}
-            >
-              <LogOut />
-              Sign out
-            </DropdownMenuItem>
-          </DropdownMenuContent>
+          {menuContent}
         </DropdownMenu>
       </SidebarMenuItem>
     </SidebarMenu>

@@ -248,8 +248,8 @@ function pruneSerializedLayout(layout: unknown): SerializedDockview | null {
   const source = structuredClone(layout) as {
     grid?: { root?: SerializedNode };
     panels?: Record<string, { contentComponent?: string }>;
-    floatingGroups?: Array<{ data?: SerializedNode }>;
-    popoutGroups?: Array<{ data?: SerializedNode }>;
+    floatingGroups?: Array<{ data?: SerializedNode; grid?: unknown; position?: unknown }>;
+    popoutGroups?: Array<{ data?: SerializedNode; grid?: unknown }>;
     activeGroup?: string;
   };
   if (!source.panels || typeof source.panels !== 'object') return null;
@@ -264,7 +264,7 @@ function pruneSerializedLayout(layout: unknown): SerializedDockview | null {
   }
   if (kept.size === 0) return null;
 
-  // Grid leaves / floating / popout groups hold `views: panelId[]`.
+  // Grid leaves / floating groups hold `views: panelId[]`.
   const pruneNode = (node: SerializedNode | undefined): boolean => {
     if (!node || typeof node !== 'object') return false;
     if (Array.isArray(node.data)) {
@@ -286,8 +286,18 @@ function pruneSerializedLayout(layout: unknown): SerializedDockview | null {
   if (source.floatingGroups) {
     source.floatingGroups = source.floatingGroups.filter((group) => pruneNode(group.data));
   }
+  // Pop-out windows were removed: convert saved popout groups to floating
+  // groups so their panels come back in-app instead of a browser window.
   if (source.popoutGroups) {
-    source.popoutGroups = source.popoutGroups.filter((group) => pruneNode(group.data));
+    const converted = source.popoutGroups
+      .filter((group) => pruneNode(group.data))
+      .map((group, index) => ({
+        data: group.data,
+        grid: group.grid,
+        position: { left: 120 + index * 32, top: 80 + index * 32, width: 720, height: 480 },
+      }));
+    source.floatingGroups = [...(source.floatingGroups ?? []), ...converted];
+    delete source.popoutGroups;
   }
   // Panels only referenced by pruned-away groups would break fromJSON.
   const referenced = new Set<string>();
@@ -302,7 +312,6 @@ function pruneSerializedLayout(layout: unknown): SerializedDockview | null {
   };
   collect(source.grid?.root);
   for (const group of source.floatingGroups ?? []) collect(group.data);
-  for (const group of source.popoutGroups ?? []) collect(group.data);
   for (const id of Object.keys(source.panels)) {
     if (!referenced.has(id)) delete source.panels[id];
   }
@@ -521,13 +530,6 @@ export function floatActivePanel() {
     height: 480,
   });
   syncStore();
-}
-
-export async function popoutActivePanel(): Promise<boolean> {
-  if (!api?.activePanel) return false;
-  const opened = await api.addPopoutGroup(api.activePanel);
-  syncStore();
-  return opened;
 }
 
 export function maximizeActivePanel() {

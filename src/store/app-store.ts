@@ -1,5 +1,6 @@
 import { create } from 'zustand';
 import { persist } from 'zustand/middleware';
+import { defaultShellLayout, type ShellLayoutConfig } from '@/lib/shell-layout';
 
 /** Versioned Dockview layout blob, persisted locally and synced to Postgres. */
 export interface LayoutBlob {
@@ -40,6 +41,14 @@ interface AppState {
   /** Resolved UI theme after applying appearance.theme (incl. system). */
   resolvedTheme: 'dark' | 'light';
   /** Pending "open this diagram/table" requests from the location switcher. */
+  /** Shell chrome layout (titlebar/statusbar/sidebar elements). Seeded from
+   * location settings until edited; then persisted via settings record. */
+  shellLayout: ShellLayoutConfig;
+  /** True once the user has a stored shell layout (config wins over the
+   * omnibar/language/settings location settings). */
+  shellLayoutCustomized: boolean;
+  shellEditMode: boolean;
+  selectedShellInstance: string | null;
   diagramRequest: { key: string | null; name: string; nonce: number } | null;
   dbTableRequest: { schema: string; table: string; nonce: number } | null;
   setActivePanelId: (id: string | null) => void;
@@ -56,6 +65,9 @@ interface AppState {
   setPinnedPanels: (ids: string[]) => void;
   togglePinnedPanel: (id: string) => void;
   setResolvedTheme: (theme: 'dark' | 'light') => void;
+  setShellLayout: (config: ShellLayoutConfig, customized: boolean) => void;
+  setShellEditMode: (edit: boolean) => void;
+  setSelectedShellInstance: (instanceId: string | null) => void;
   requestDiagram: (key: string | null, name: string) => void;
   requestDbTable: (schema: string, table: string) => void;
 }
@@ -86,6 +98,10 @@ export const useAppStore = create<AppState>()(
       tabDisplay: 'icon-text',
       pinnedPanels: ['files', 'git', 'github', 'editor', 'flow', 'data', 'terminal'],
       resolvedTheme: 'dark',
+      shellLayout: defaultShellLayout(),
+      shellLayoutCustomized: false,
+      shellEditMode: false,
+      selectedShellInstance: null,
       diagramRequest: null,
       dbTableRequest: null,
       setActivePanelId: (id) => set({ activePanelId: id }),
@@ -128,6 +144,11 @@ export const useAppStore = create<AppState>()(
             : [...state.pinnedPanels, id],
         })),
       setResolvedTheme: (theme) => set({ resolvedTheme: theme }),
+      setShellLayout: (config, customized) =>
+        set({ shellLayout: config, shellLayoutCustomized: customized }),
+      setShellEditMode: (edit) =>
+        set(edit ? { shellEditMode: true } : { shellEditMode: false, selectedShellInstance: null }),
+      setSelectedShellInstance: (instanceId) => set({ selectedShellInstance: instanceId }),
       requestDiagram: (key, name) => set({ diagramRequest: { key, name, nonce: Date.now() } }),
       requestDbTable: (schema, table) =>
         set({ dbTableRequest: { schema, table, nonce: Date.now() } }),
