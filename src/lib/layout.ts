@@ -1,5 +1,6 @@
 import type { DockviewApi, DockviewReadyEvent, SerializedDockview } from 'dockview-react';
 import { useSyncExternalStore } from 'react';
+import { clampEdgeAreaSize } from '@/lib/clamp-edge-area-size';
 import {
   DOCUMENT_FILE_COMPONENT,
   documentPanelId,
@@ -15,8 +16,10 @@ import {
   panelTitle,
   pathFromPanelId,
 } from '@/lib/layout/panel-registry';
+import { parseThemeVarNumber } from '@/lib/parse-theme-var-number';
 import { decidePreviewOpen, keepPreviewOpen } from '@/lib/preview-tabs';
 import { getSettingsValues, loadLocalSettings, updateSettingsValues } from '@/lib/settings';
+import { computedThemeVar } from '@/lib/theme';
 import {
   type LayoutBlob,
   registerEditorOpener,
@@ -75,6 +78,23 @@ const SECONDARY_DEFAULT_SIZE: Record<SecondaryPanelLocation, number> = {
 const SECONDARY_SIDEBAR_DEFAULT_WIDTH = 280;
 const EDGE_MIN_SIZE = 96;
 
+/** Region geometry theme vars (§B), read live so profiles pin bounds
+ * and defaults as data; constants above are the stock fallbacks. */
+function edgeThemeSize(name: string, fallback: number, min: number, max: number): number {
+  return typeof document === 'undefined'
+    ? fallback
+    : parseThemeVarNumber(computedThemeVar(name), fallback, min, max);
+}
+function edgeMinSize(): number {
+  return edgeThemeSize('--secondary-panel-min-size', EDGE_MIN_SIZE, 48, 400);
+}
+function edgeMaxSize(): number {
+  return edgeThemeSize('--secondary-panel-max-size', 0, 0, 1600);
+}
+function clampEdgeSize(size: number): number {
+  return clampEdgeAreaSize(size, edgeMinSize(), edgeMaxSize());
+}
+
 export type EdgeAreaId = 'panel' | 'sidebar';
 
 interface EdgeArea {
@@ -121,7 +141,22 @@ const panelArea: EdgeArea = {
   wantedOpen: false,
   moving: false,
   wasOpen: false,
-  defaultSize: (location) => SECONDARY_DEFAULT_SIZE[location],
+  defaultSize: (location) =>
+    clampEdgeSize(
+      location === 'top' || location === 'bottom'
+        ? edgeThemeSize(
+            '--secondary-panel-default-height',
+            SECONDARY_DEFAULT_SIZE[location],
+            48,
+            1200,
+          )
+        : edgeThemeSize(
+            '--secondary-panel-default-width',
+            SECONDARY_DEFAULT_SIZE[location],
+            48,
+            1600,
+          ),
+    ),
   settingLocation: () => {
     const value = loadLocalSettings().values['general.secondaryPanelLocation'];
     return isSecondaryLocation(value) ? value : 'bottom';
@@ -142,9 +177,16 @@ const sidebarArea: EdgeArea = {
   wasOpen: false,
   defaultSize: () => {
     const width = loadLocalSettings().values['general.secondarySidebarWidth'];
-    return typeof width === 'number' && width >= EDGE_MIN_SIZE
-      ? Math.round(width)
-      : SECONDARY_SIDEBAR_DEFAULT_WIDTH;
+    return clampEdgeSize(
+      typeof width === 'number' && width >= edgeMinSize()
+        ? width
+        : edgeThemeSize(
+            '--secondary-sidebar-default-width',
+            SECONDARY_SIDEBAR_DEFAULT_WIDTH,
+            48,
+            1600,
+          ),
+    );
   },
   settingLocation: () =>
     loadLocalSettings().values['general.secondarySidebarSide'] === 'right' ? 'right' : 'left',
@@ -667,7 +709,7 @@ function ensureAreaGroup(
     existing && existingPosition
       ? groupSize(existing, existingPosition) || area.storeSize()
       : area.storeSize();
-  const initialSize = size > EDGE_MIN_SIZE ? Math.round(size) : area.defaultSize(location);
+  const initialSize = size > edgeMinSize() ? clampEdgeSize(size) : area.defaultSize(location);
 
   area.moving = true;
   try {
@@ -677,7 +719,8 @@ function ensureAreaGroup(
       // must be unique. Target suffix always differs from the source.
       id: existing ? `${area.groupId}-${location}` : area.groupId,
       initialSize,
-      minimumSize: EDGE_MIN_SIZE,
+      minimumSize: edgeMinSize(),
+      ...(edgeMaxSize() > 0 ? { maximumSize: Math.max(edgeMinSize(), edgeMaxSize()) } : {}),
       autoHide: false,
     });
     groupApi.setHeaderPosition('top');
@@ -816,7 +859,7 @@ export function setSecondarySidebarWidth(width: number) {
   if (!api || !Number.isFinite(width)) return;
   const group = areaGroup(sidebarArea);
   if (!group || areaState(sidebarArea) !== 'open') return;
-  group.api.setSize({ width: Math.max(EDGE_MIN_SIZE, Math.round(width)) });
+  group.api.setSize({ width: clampEdgeSize(width) });
   syncStore();
   saveLayout();
 }

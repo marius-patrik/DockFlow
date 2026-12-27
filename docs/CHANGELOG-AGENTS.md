@@ -1342,3 +1342,13 @@ Older entries: `docs/maintenance-log-archive.md`.
   theme group) consumed by alert variants (warning/info/success
   added), typed toasts and the offline banner. STYLING-ENGINE
   165 done / 71 open on this branch.
+- 2026-12-27: Styling §B/§M geometry slice: region bounds/defaults as
+  theme vars (`--sidebar-min/max-width`, `--secondary-panel-default-
+  height/-width`, `--secondary-sidebar-default-width`,
+  `--secondary-panel-min/max-size` with max 0 = unbounded, read live
+  in layout.ts/ui-sidebar via `computedThemeVar` +
+  `clampEdgeAreaSize`), `--sidebar-footer-height`,
+  `--collapsed-rail-button-size`, `--sidebar-section-header-*` type
+  vars chained to the sidebar-header vars, and split-sash
+  `--sash-line-width/-hit-extent/-color/-hover-color`. Defaults
+  reproduce stock geometry. STYLING-ENGINE 171 done / 65 open.
