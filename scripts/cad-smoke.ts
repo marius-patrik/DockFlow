@@ -17,6 +17,12 @@ import {
 } from '../src/lib/cad/accessibility';
 import { defaultStoryboard, sampleStoryboard } from '../src/lib/cad/animation';
 import { evaluateAssembly } from '../src/lib/cad/assembly';
+import {
+  defaultCadViewport,
+  inspectMesh,
+  sectionAnalysis,
+  standardViewPose,
+} from '../src/lib/cad/viewport';
 import { generateCamToolpaths } from '../src/lib/cad/cam';
 import {
   additiveBuild,
@@ -2235,6 +2241,24 @@ check(
   );
 }
 
+// Slice 24 (§2 viewport): camera poses, mesh inspect, section area.
+{
+  const state = defaultCadViewport();
+  check('viewport front view', standardViewPose('front', state.pose).direction[1] === -1);
+  const cubePositions = [
+    0, 0, 0, 10, 0, 0, 10, 10, 0, 0, 10, 0,
+    0, 0, 10, 10, 0, 10, 10, 10, 10, 0, 10, 10,
+  ];
+  const cubeIndices = [
+    0, 2, 1, 0, 3, 2, 4, 5, 6, 4, 6, 7, 0, 1, 5, 0, 5, 4,
+    2, 3, 7, 2, 7, 6, 0, 4, 7, 0, 7, 3, 1, 2, 6, 1, 6, 5,
+  ];
+  const report = inspectMesh(cubePositions, cubeIndices);
+  check('viewport inspect cube volume', Math.abs(report.volume - 1000) < 1);
+  const section = sectionAnalysis(cubePositions, cubeIndices, 'z', 5);
+  check('viewport section area', Math.abs(section.area - 100) < 1);
+}
+
 const tools = buildToolRegistry(appRouter).map((tool) => tool.name);
 for (const name of [
   'dockflow_cad_recompute',
@@ -2390,6 +2414,14 @@ for (const name of [
   'dockflow_cad_export_camSetupSheet',
   'dockflow_cad_export_simulationReport',
   'dockflow_cad_export_drawingPdf',
+  'dockflow_cad_viewport_catalogue',
+  'dockflow_cad_viewport_resolve',
+  'dockflow_cad_viewport_namedView',
+  'dockflow_cad_viewport_visibility',
+  'dockflow_cad_viewport_selectionSet',
+  'dockflow_cad_viewport_measure',
+  'dockflow_cad_viewport_section',
+  'dockflow_cad_viewport_selectBy',
 ]) {
   check(`mcp tool ${name}`, tools.includes(name));
 }
