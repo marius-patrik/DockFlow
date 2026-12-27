@@ -11,6 +11,7 @@ import {
   defaultCurve,
   evaluateCurveMesh,
 } from '../lib/blender/evaluate-curve';
+import { defaultLattice } from '../lib/blender/evaluate-lattice';
 import { defaultMetaball, evaluateMetaballFamilyMesh } from '../lib/blender/evaluate-metaball';
 import { defaultModifier, evaluateModifiers } from '../lib/blender/evaluate-modifiers';
 import { defaultSurface, evaluateSurfaceMesh } from '../lib/blender/evaluate-surface';
@@ -33,6 +34,8 @@ import {
 } from '../lib/blender/scene-types';
 import { assertWriteBaseCurrent } from './assert-write-base-current';
 import { curveInput, curveOperatorInput } from './blender-curve-input';
+import { latticeProcedures } from './blender-lattice';
+import { latticeInput } from './blender-lattice-input';
 import { meshOperatorInput } from './blender-mesh-operator-input';
 import { metaballProcedures } from './blender-metaball';
 import { metaballElementTypeInput, metaballInput } from './blender-metaball-input';
@@ -99,6 +102,12 @@ const modifierInput = z.discriminatedUnion('type', [
     angle: z.number().finite(),
     factor: z.number().finite(),
   }),
+  z.object({
+    ...modifierBase,
+    type: z.literal('lattice'),
+    latticeId: z.string().max(100).nullable(),
+    strength: z.number().finite().min(-10).max(10),
+  }),
   z.object({ ...modifierBase, type: z.literal('triangulate') }),
   z.object({
     ...modifierBase,
@@ -137,6 +146,7 @@ const objectInput = z.object({
     'surface',
     'metaball',
     'text',
+    'lattice',
     'camera',
     'light',
     'empty',
@@ -147,6 +157,7 @@ const objectInput = z.object({
   surface: surfaceInput.optional(),
   metaball: metaballInput.optional(),
   text: textInput.optional(),
+  lattice: latticeInput.optional(),
   assetId: z.string().max(100).optional(),
   parentId: z.string().max(100).nullable().optional(),
   transform: transformInput,
@@ -261,6 +272,7 @@ export const blenderRouter = t.router({
           'surface',
           'metaball',
           'text',
+          'lattice',
           'camera',
           'light',
           'empty',
@@ -292,7 +304,9 @@ export const blenderRouter = t.router({
                 ? 'Mball'
                 : input.kind === 'text'
                   ? 'Text'
-                  : input.kind.replace(/^./, (c) => c.toUpperCase()));
+                  : input.kind === 'lattice'
+                    ? 'Lattice'
+                    : input.kind.replace(/^./, (c) => c.toUpperCase()));
       const object: BlenderObject = {
         id: randomUUID(),
         name: uniqueName(document, baseName),
@@ -306,6 +320,7 @@ export const blenderRouter = t.router({
           ? { metaball: defaultMetaball(input.metaballPreset ?? 'ball') }
           : {}),
         ...(input.kind === 'text' ? { text: defaultText() } : {}),
+        ...(input.kind === 'lattice' ? { lattice: defaultLattice() } : {}),
         transform: input.transform ?? identityTransform(),
         color: input.color ?? '#8a8f98',
         visible: true,
@@ -467,6 +482,7 @@ export const blenderRouter = t.router({
           'subdivision',
           'solidify',
           'simpleDeform',
+          'lattice',
           'triangulate',
           'smooth',
         ]),
@@ -597,7 +613,10 @@ export const blenderRouter = t.router({
         ? stack.findIndex((m) => m.id === input.modifierId)
         : stack.length - 1;
       if (upto < 0) throw new TRPCError({ code: 'NOT_FOUND', message: 'Modifier not found' });
-      object.mesh = evaluateModifiers(base, stack.slice(0, upto + 1));
+      object.mesh = evaluateModifiers(base, stack.slice(0, upto + 1), {
+        object,
+        objects: document.objects,
+      });
       object.modifiers = stack.slice(upto + 1);
       const saved = await saveDocument(ctx.session.user.id, input.sceneId, document);
       return { object, scene: saved, statistics: meshStatistics(object.mesh) };
@@ -768,6 +787,7 @@ export const blenderRouter = t.router({
       delete object.surface;
       delete object.metaball;
       delete object.text;
+      delete object.lattice;
       delete object.primitive;
       const saved = await saveDocument(ctx.session.user.id, input.sceneId, document);
       return { object, scene: saved, statistics: meshStatistics(mesh) };
@@ -781,7 +801,9 @@ export const blenderRouter = t.router({
         input.objectId,
       );
       const base = baseMeshOf(object, document);
-      const mesh = base ? evaluateModifiers(base, object.modifiers ?? []) : null;
+      const mesh = base
+        ? evaluateModifiers(base, object.modifiers ?? [], { object, objects: document.objects })
+        : null;
       return {
         objectId: object.id,
         transform: evaluateTransform(object, document.objects),
@@ -790,6 +812,7 @@ export const blenderRouter = t.router({
       };
     }),
   ...surfaceProcedures,
+  ...latticeProcedures,
   ...metaballProcedures,
   ...textProcedures,
   exportGltf: protectedProcedure

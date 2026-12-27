@@ -6,6 +6,11 @@ import {
   evaluateCurveMesh,
 } from '../src/lib/blender/evaluate-curve';
 import {
+  applyLatticeOperator,
+  defaultLattice,
+  latticeStatistics,
+} from '../src/lib/blender/evaluate-lattice';
+import {
   defaultMetaball,
   evaluateMetaballFamilyMesh,
   metaballStatistics,
@@ -484,6 +489,75 @@ check(
   surfaceGltf.nodes.find((node) => node.name === 'Surface Torus')?.mesh !== undefined,
 );
 
+// Slice 11 lattice: deform modifier, outside flag, glTF export applied.
+const latticeDoc = defaultSceneDocument();
+let latticeData = defaultLattice();
+for (const axis of ['u', 'v', 'w'] as const) {
+  latticeData = applyLatticeOperator(latticeData, {
+    type: 'setInterpolation',
+    axis,
+    interpolation: 'linear',
+  });
+}
+latticeData = {
+  ...latticeData,
+  points: latticeData.points.map(
+    (point) => [point[0] * 2, point[1], point[2]] as [number, number, number],
+  ),
+};
+const latticeObject = {
+  id: 'lattice-1',
+  name: 'Lattice',
+  kind: 'lattice' as const,
+  lattice: latticeData,
+  transform: {
+    position: [0, 1, 0] as [number, number, number],
+    rotation: [0, 0, 0] as [number, number, number],
+    scale: [1, 1, 1] as [number, number, number],
+  },
+  color: '#8a8f98',
+  visible: true,
+};
+latticeDoc.objects.push(latticeObject);
+const latticeCube = latticeDoc.objects.find((object) => object.id === 'cube') as NonNullable<
+  (typeof latticeDoc.objects)[number]
+>;
+latticeCube.modifiers = [
+  {
+    id: 'lat-mod',
+    name: 'Lattice',
+    showViewport: true,
+    showRender: true,
+    type: 'lattice',
+    latticeId: 'lattice-1',
+    strength: 1,
+  },
+];
+const latticeDeformed = evaluateModifiers(primitiveMesh('cube'), latticeCube.modifiers, {
+  object: latticeCube,
+  objects: latticeDoc.objects,
+});
+check(
+  'lattice modifier doubles cube X extent',
+  latticeDeformed.vertices.every((vertex) => Math.abs(Math.abs(vertex[0]) - 1) < 1e-9),
+);
+check(
+  'lattice statistics report displacement',
+  latticeStatistics(latticeData).maxDisplacement > 0.49,
+);
+const latticeGltf = parseGltfJson(Buffer.from(exportGltf(latticeDoc, 'Lattice'), 'utf8')) as {
+  nodes: Array<{ name: string; mesh?: number }>;
+  accessors: Array<{ min?: number[]; max?: number[] }>;
+};
+check(
+  'export applies lattice deformation and skips the lattice object',
+  latticeGltf.nodes.find((node) => node.name === 'Cube')?.mesh !== undefined &&
+    latticeGltf.nodes.find((node) => node.name === 'Lattice')?.mesh === undefined &&
+    latticeGltf.accessors.some(
+      (accessor) => accessor.max !== undefined && Math.abs((accessor.max[0] as number) - 1) < 1e-6,
+    ),
+);
+
 const tools = buildToolRegistry(appRouter).map((tool) => tool.name);
 for (const expected of [
   'dockflow_blender_list',
@@ -512,6 +586,9 @@ for (const expected of [
   'dockflow_blender_updateSurface',
   'dockflow_blender_surfaceOperator',
   'dockflow_blender_surfaceStatistics',
+  'dockflow_blender_updateLattice',
+  'dockflow_blender_latticeOperator',
+  'dockflow_blender_latticeStatistics',
 ]) {
   check(`MCP tool ${expected}`, tools.includes(expected));
 }
