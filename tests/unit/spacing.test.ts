@@ -31,11 +31,11 @@ describe('shell spacing tokens', () => {
     expect(tokenValue('--tab-spacing')).toBe('calc(var(--shell-spacing) * 1.5)');
   });
 
-  test('chrome bar height is derived: element + 2x spacing', () => {
+  test('chrome bar height is derived: element + 1x spacing (one owner per junction)', () => {
     expect(tokenValue('--chrome-bar-height')).toBe(
-      'calc(var(--chrome-element-height) + 2 * var(--shell-spacing))',
+      'calc(var(--chrome-element-height) + var(--shell-spacing))',
     );
-    expect(tokenValue('--titlebar-height-px')).toBe('var(--chrome-bar-height)');
+    expect(tokenValue('--titlebar-height-px')).toBe('var(--chrome-titlebar-height)');
     expect(tokenValue('--statusbar-height-px')).toBe('var(--chrome-bar-height)');
   });
 

@@ -146,7 +146,7 @@
     "general.pinnedDockMagnification": true,
     "general.pinnedDockMagnificationScale": 1.6,
     "general.pinnedDockAutoHide": false,
-    "general.pinnedDockLabels": false,
+    "general.activityBarLabels": false,
     "general.pinnedDockRunningIndicator": true,
     "general.pinnedDockShowSettings": true
   }
