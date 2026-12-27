@@ -64,3 +64,44 @@ describe('auth form validation', () => {
     expect(authErrorMessage(null, 'sign-in')).toContain('Try again');
   });
 });
+
+import { passkeySupport } from '../../src/lib/auth-form/passkey-support';
+
+describe('passkey support detection', () => {
+  test('secure context + PublicKeyCredential enables ceremonies', () => {
+    expect(
+      passkeySupport({
+        isSecureContext: true,
+        hasPublicKeyCredential: true,
+        conditionalMediationAvailable: false,
+      }),
+    ).toEqual({ supported: true, conditionalUi: false });
+  });
+
+  test('conditional UI needs mediation on top of support', () => {
+    expect(
+      passkeySupport({
+        isSecureContext: true,
+        hasPublicKeyCredential: true,
+        conditionalMediationAvailable: true,
+      }).conditionalUi,
+    ).toBe(true);
+    expect(
+      passkeySupport({
+        isSecureContext: false,
+        hasPublicKeyCredential: true,
+        conditionalMediationAvailable: true,
+      }),
+    ).toEqual({ supported: false, conditionalUi: false });
+  });
+
+  test('no PublicKeyCredential (e.g. webview) hides everything', () => {
+    expect(
+      passkeySupport({
+        isSecureContext: true,
+        hasPublicKeyCredential: false,
+        conditionalMediationAvailable: true,
+      }).supported,
+    ).toBe(false);
+  });
+});
