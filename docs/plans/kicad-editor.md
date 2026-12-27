@@ -190,7 +190,17 @@ break/merge-collinear/heal, unroute selected/net/net-class/global,
 board cleanup counts + apply, BGA/QFN fanout dog-bones, arc tracks,
 teardrop polygons, via stitching/shielding, net colour/isolated
 view state; `kicad.routing.*` MCP tools (287 kicad tools), Routing
-sidebar section driving the canvas route/via tools)
+sidebar section driving the canvas route/via tools) + slice 24
+(zones, keepouts and copper §5: full zone model round-trip — name,
+multi-layer, hatch, pad connection, min thickness, fill mode,
+thermal gap/spoke width/count/angle, corner smoothing, island
+removal, keepout rule areas, filled polygons; `src/lib/kicad/zones.ts`
+Clipper2 server fill with clearance halos, thermal spokes,
+higher-priority/keepout subtraction, min-thickness opening and
+connected-component island removal, hatched fill lines, keepout
+violations, zone DRC, copper polygon shapes + net ties;
+`kicad.zones.*` MCP tools (302 kicad tools), Zones sidebar section,
+filled rendering + Gerber/plots from filled polygons)
 implemented
 2026-12-27; tracked in
 `docs/parity/kicad.md`. Positive statements only;

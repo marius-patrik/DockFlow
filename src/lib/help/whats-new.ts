@@ -9,6 +9,12 @@ export const WHATS_NEW: WhatsNewEntry[] = [
   {
     date: '2026-12-27',
     title:
+      'PCB zones: solid or hatched pours with thermal relief, island removal, keepout rule areas and a zone manager — refill computes real copper fill',
+    surface: 'PCB → Zones & keepouts',
+  },
+  {
+    date: '2026-12-27',
+    title:
       'Icon packs: import a Dockflow pack or a VS Code file/product icon theme with its SVGs, export your current icons',
     surface: 'Settings → Profiles',
   },

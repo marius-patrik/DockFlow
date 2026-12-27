@@ -2920,3 +2920,15 @@ Older entries: `docs/maintenance-log-archive.md`.
   `sanitizeSvg` extracted to `src/lib/sanitize-svg.ts`, generic `file`
   fallback + per-folder-name icons in Explorer; contract
   `docs/plans/styling-icon-pack.md`; unit tests 8/8 new.
+- 2026-12-27: PCB slice 24 — zones, keepouts and copper (§5): full
+  zone model round-trip (name, multi-layer, hatch, pad connection,
+  min thickness, solid/hatched fill, thermal gap/spoke width/count/
+  angle, corner smoothing, island removal, keepout rule areas,
+  filled polygons), `src/lib/kicad/zones.ts` Clipper2 server fill
+  (clearance halos, thermal spokes, higher-priority/keepout
+  subtraction, min-thickness opening, island removal), keepout
+  violations + zone DRC, copper polygon shapes (`gr_poly`) + net
+  ties, `kicad.zones.*` auto-MCP (302 kicad tools), Zones sidebar
+  section with zone manager, filled rendering and Gerber/plots from
+  filled polygons; unit tests 13/13, `scripts/kicad-smoke.ts` slice-24
+  checks. Parity 273 checked / 258 open.

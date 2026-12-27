@@ -1166,6 +1166,100 @@ check(
     kicadTools.some((tool) => tool.name === 'dockflow_kicad_routing_cleanup'),
 );
 
+// Slice 24: zones, keepouts and copper.
+const zones24 = await import('../src/lib/kicad/zones');
+const clipper24 = await (await import('clipper2-wasm/dist/es/clipper2z.js' as string)).default();
+const board24 = (await import('../src/lib/kicad/board')).emptyBoard();
+board24.nets = [
+  { id: 0, name: '' },
+  { id: 1, name: 'GND' },
+  { id: 2, name: 'VCC' },
+];
+board24.footprints = [
+  {
+    uuid: 'f24',
+    libId: 'x',
+    reference: 'R1',
+    value: '',
+    x: 20,
+    y: 20,
+    angle: 0,
+    layer: 'F.Cu',
+    courtyardWidth: 4,
+    courtyardHeight: 4,
+    pads: [
+      {
+        number: '1',
+        type: 'smd',
+        shape: 'rect',
+        x: 0,
+        y: 0,
+        width: 2,
+        height: 2,
+        layers: ['F.Cu'],
+        netId: 1,
+      },
+      {
+        number: '2',
+        type: 'smd',
+        shape: 'rect',
+        x: 10,
+        y: 0,
+        width: 2,
+        height: 2,
+        layers: ['F.Cu'],
+        netId: 2,
+      },
+    ],
+  },
+];
+board24.zones = [
+  zones24.createZone({
+    netId: 1,
+    layers: ['F.Cu'],
+    polygon: [
+      [0, 0],
+      [50, 0],
+      [50, 40],
+      [0, 40],
+    ],
+    name: 'GND pour',
+    settings: { fillMode: 'hatched' },
+  }),
+  zones24.createZone({
+    netId: 0,
+    layers: ['F.Cu'],
+    polygon: [
+      [15, 15],
+      [25, 15],
+      [25, 25],
+      [15, 25],
+    ],
+    name: 'keepout',
+    settings: { keepout: { tracks: true, copperPour: true } },
+  }),
+];
+board24.tracks = [
+  { uuid: 't24', start: [20, 20], end: [30, 20], width: 0.25, layer: 'F.Cu', netId: 2 },
+];
+const refill24 = zones24.refillZones(clipper24, board24);
+check(
+  'zone refill thermals + hatch + keepout violations (slice 24)',
+  refill24.reports[0].thermalPads === 1 &&
+    refill24.reports[0].spokes === 4 &&
+    refill24.reports[0].hatchSegments > 20 &&
+    refill24.board.zones[0].filledPolygons.length >= 2 &&
+    zones24.keepoutViolations(board24).some((v) => v.kind === 'track') &&
+    zones24.zoneManager(board24).length === 2,
+);
+check(
+  'MCP zone tools projected (slice 24)',
+  kicadTools.some((tool) => tool.name === 'dockflow_kicad_zones_refill') &&
+    kicadTools.some((tool) => tool.name === 'dockflow_kicad_zones_manager') &&
+    kicadTools.some((tool) => tool.name === 'dockflow_kicad_zones_keepoutViolations') &&
+    kicadTools.some((tool) => tool.name === 'dockflow_kicad_zones_drc'),
+);
+
 console.log(`  kicad tools total: ${kicadTools.length}`);
 
 console.log(`  tools: ${kicadTools.map((tool) => tool.name).join(', ')}`);

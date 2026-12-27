@@ -408,19 +408,19 @@
 ### Zones, keepouts, and copper
 
 - [x] Copper zone polygon: net, layer(s), priority, fill mode — slice 2, verified scripts/kicad-smoke.ts
-- [ ] Zone fill: solid, hatched (thickness/gap/orientation)
-- [ ] Zone clearance, min thickness, thermal relief settings
-- [ ] Thermal relief: gap, spoke width, spoke count/angle
-- [ ] Pad connection styles: thermal, solid, none, THT thermal
-- [ ] Zone refill (B) all / selected, refill on save/export option
-- [ ] Zone fill islands removal policy (always/never/below area)
-- [ ] Zone corner smoothing (chamfer/fillet radius)
-- [ ] Keepout / rule areas: tracks, vias, pads, copper pour, footprints
-- [ ] Keepout layers and hatch display
-- [ ] Copper graphic shapes (filled polygons on copper layers)
-- [ ] Net ties on board (copper tie points)
-- [ ] Zone manager: list, edit, reorder priorities, copy settings
-- [ ] Filled zone rendering with thermal spokes and clearances cut
+- [x] Zone fill: solid, hatched (thickness/gap/orientation) — slice 24, verified tests/unit/kicad-zones.test.ts + Zones sidebar
+- [x] Zone clearance, min thickness, thermal relief settings — slice 24 (clearance halos, min-thickness opening, thermal gap/spoke width)
+- [x] Thermal relief: gap, spoke width, spoke count/angle — slice 24 engine + panel fields
+- [x] Pad connection styles: thermal, solid, none, THT thermal — slice 24, round-trips `connect_pads`
+- [ ] Zone refill (B) all / selected, refill on save/export option — partial slice 24: B/refill-all + refill-selected via server fill + policy toggles persisted; save/export hooks pending
+- [x] Zone fill islands removal policy (always/never/below area) — slice 24 connected-component island removal
+- [x] Zone corner smoothing (chamfer/fillet radius) — slice 24
+- [x] Keepout / rule areas: tracks, vias, pads, copper pour, footprints — slice 24 + violation list
+- [x] Keepout layers and hatch display — slice 24 multi-layer zones, dashed outline + hatch
+- [x] Copper graphic shapes (filled polygons on copper layers) — slice 24 `gr_poly` round-trip + Gerber region
+- [x] Net ties on board (copper tie points) — slice 24 copper polygon + `kicad.zones.netTie` touched-net report
+- [x] Zone manager: list, edit, reorder priorities, copy settings — slice 24 Zones sidebar
+- [x] Filled zone rendering with thermal spokes and clearances cut — slice 24 even-odd fill rings on canvas, Gerber/plots use filled polygons
 
 ### Board graphics and outline
 
@@ -442,7 +442,7 @@
 - [x] Checks: via/hole sizes, annular ring, hole-to-hole, edge clearance — slice 9, verified tests/unit/kicad-board-setup.test.ts
 - [ ] Checks: courtyard overlap, silk over copper, text height/thickness — partial slice 9: courtyard + silk-over-copper + text thickness done; text height pending (no text-height in board model)
 - [ ] Checks: diff pair gap/length, length/skew constraints — partial slice 9: pair detection + length/skew/width checks done; gap check pending
-- [ ] Checks: zone fill completeness, isolated copper, starved thermals
+- [x] Checks: zone fill completeness, isolated copper, starved thermals — slice 24 `kicad.zones.drc`
 - [ ] Checks: footprint library mismatch, missing footprint, DNP state
 - [ ] DRC exclusions per marker with comment, stored in board — partial slice 9: exclusion engine/API done; board persistence + panel UI pending
 - [ ] DRC severity configuration per rule — partial slice 9: severity engine/API done; panel UI pending
@@ -478,7 +478,7 @@
 - [x] Length/delay report per net and per diff pair — slice 23 net readout + diff-pair skew report, verified tests/unit/kicad-routing.test.ts
 - [ ] Impedance readout per track from stackup + geometry
 - [ ] Current-density / voltage-drop estimate per net (PDN view)
-- [ ] Thermal relief and zone connection override per pad
+- [ ] Thermal relief and zone connection override per pad — partial slice 24: per-zone connection style; per-pad override pending
 - [x] Blind/buried via span editing against stackup — slice 23 span validation per via type against copper stack, verified tests/unit/kicad-routing.test.ts
 - [ ] Backdrilling / stub removal markers for high-speed vias
 - [ ] Solder mask expansion and paste aperture ratio per pad

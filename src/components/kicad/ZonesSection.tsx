@@ -4,7 +4,7 @@ import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import type { Board, Zone } from '@/lib/kicad/board';
 import { netName } from '@/lib/kicad/board';
-import { copperLayerNames, type BoardDesignSetup } from '@/lib/kicad/board-setup';
+import { type BoardDesignSetup, copperLayerNames } from '@/lib/kicad/board-setup';
 import {
   copyZoneSettings,
   keepoutViolations,
@@ -100,7 +100,7 @@ export function ZonesSection({
   );
 
   const number = (label: string, value: number, set: (value: number) => void, step = 0.05) => (
-    <label className="flex items-center justify-between gap-2 text-xs">
+    <div className="flex items-center justify-between gap-2 text-xs">
       <span>{label}</span>
       <Input
         aria-label={label}
@@ -110,7 +110,7 @@ export function ZonesSection({
         value={value}
         onChange={(event) => set(Number(event.target.value) || 0)}
       />
-    </label>
+    </div>
   );
 
   const toggle = (label: string, value: boolean, set: (value: boolean) => void) => (
@@ -202,7 +202,7 @@ export function ZonesSection({
       )}
       {zone && settings ? (
         <div className="flex flex-col gap-1.5">
-          <label className="flex items-center justify-between gap-2 text-xs">
+          <div className="flex items-center justify-between gap-2 text-xs">
             <span>Name</span>
             <Input
               aria-label="Zone name"
@@ -211,7 +211,7 @@ export function ZonesSection({
               placeholder={netName(board, zone.netId)}
               onChange={(event) => patchZone({ name: event.target.value })}
             />
-          </label>
+          </div>
           {select(
             'Net',
             String(zone.netId),

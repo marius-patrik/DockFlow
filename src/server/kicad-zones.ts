@@ -7,9 +7,9 @@
 import { z } from 'zod';
 import type { ZoneClipper } from '../lib/kicad/zones';
 import {
+  copperShape,
   copyZoneSettings,
   createZone,
-  copperShape,
   fillZoneLayer,
   hatchLines,
   keepoutViolations,
