@@ -658,6 +658,18 @@ UX-fix screenshot sets (`profile-*.png`, `ux-*.png`, `toolbar-*.png`,
   fallback 2 and clearing a zone clearance no longer commits 0.
   Remaining: CAD optional fields (can adopt the variant) plus
   phase 37 (3D) / phase 40 (Music/Video) merging.)
+  `type="number"` remains in CAD. Phase 43,
+  docs/plans/ux-phase43.md: adoption wave 10 — Document styles
+  font size/space-after and header/footer start-at render
+  `OptionalNumericInput` (empty = inherit/continue), Wysiwyg
+  custom size/fit width/zoom, page margins, Repository wait
+  timer + required reviews (number state), shell-layout edit
+  fields, Search editor context lines and the newer 3D sections
+  (Edit Mode, brush texture, UV, Bake, Shader nodes) render
+  `NumericInput`; no raw `type="number"` remains in those files.
+  Remaining: PCB/Image/Video/Music helpers (phases 40/41
+  merge-pending), the 3D sidebar (phase 37 merge-pending) and
+  Illustrator/Image panel fields.)
 - [ ] **P1** Multi-step flows show progress, allow back without loss,
   summarise before commit.
 - [ ] **P2** Inline AI assist in long text fields (opt-in) with diff

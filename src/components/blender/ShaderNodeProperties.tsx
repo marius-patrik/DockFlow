@@ -1,4 +1,5 @@
 import { useId, useMemo, useState } from 'react';
+import { NumericInput } from '@/components/NumericInput';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { hexToLinear, linearToHex } from '@/lib/blender/materials';
@@ -215,19 +216,30 @@ export function ShaderNodeProperties({ material, images = [], onOperator }: Prop
                   className="block text-xs text-muted-foreground"
                 >
                   {prop}
-                  <Input
-                    id={`shader-prop-text-${prop}`}
-                    aria-label={prop}
-                    value={String(value)}
-                    onChange={(e) =>
-                      onOperator('setProp', {
-                        nodeId: selected.id,
-                        prop,
-                        propValue:
-                          typeof value === 'number' ? Number(e.target.value) || 0 : e.target.value,
-                      })
-                    }
-                  />
+                  {typeof value === 'number' ? (
+                    <NumericInput
+                      id={`shader-prop-text-${prop}`}
+                      aria-label={prop}
+                      step={0.05}
+                      value={value}
+                      onChange={(propValue) =>
+                        onOperator('setProp', { nodeId: selected.id, prop, propValue })
+                      }
+                    />
+                  ) : (
+                    <Input
+                      id={`shader-prop-text-${prop}`}
+                      aria-label={prop}
+                      value={String(value)}
+                      onChange={(e) =>
+                        onOperator('setProp', {
+                          nodeId: selected.id,
+                          prop,
+                          propValue: e.target.value,
+                        })
+                      }
+                    />
+                  )}
                 </label>
               ),
             )}
@@ -281,17 +293,17 @@ export function ShaderNodeProperties({ material, images = [], onOperator }: Prop
                   ))}
                 </select>
                 {!link && socket.type === 'float' && (
-                  <input
+                  <NumericInput
+                    id={`shader-${selected.id}-${socket.name}`}
                     aria-label={`${socket.name} value`}
-                    type="number"
                     step={0.05}
                     className={selectClass}
                     value={typeof raw === 'number' ? raw : 0}
-                    onChange={(e) =>
+                    onChange={(value) =>
                       onOperator('setInput', {
                         nodeId: selected.id,
                         socket: socket.name,
-                        value: Number(e.target.value) || 0,
+                        value,
                       })
                     }
                   />
@@ -322,17 +334,17 @@ export function ShaderNodeProperties({ material, images = [], onOperator }: Prop
                   key={`${stop.position}-${stop.color.join(',')}`}
                   className="flex items-center gap-1"
                 >
-                  <input
+                  <NumericInput
+                    id={`shader-${selected.id}-stop-${index}`}
                     aria-label={`Stop ${index} position`}
-                    type="number"
                     min={0}
                     max={1}
                     step={0.05}
                     className={selectClass}
                     value={stop.position}
-                    onChange={(e) => {
+                    onChange={(position) => {
                       const stops = selected.stops?.map((s, i) =>
-                        i === index ? { ...s, position: Number(e.target.value) || 0 } : s,
+                        i === index ? { ...s, position } : s,
                       );
                       if (stops) onOperator('setStops', { nodeId: selected.id, stops });
                     }}

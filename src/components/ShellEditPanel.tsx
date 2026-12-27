@@ -12,6 +12,7 @@ import { createPortal } from 'react-dom';
 import { Check, Copy, GripVertical, Plus, RotateCcw, X } from '@/components/AnimatedIcon';
 import { ColorPicker } from '@/components/ColorPicker';
 import { GeometryProbeOverlay, type GeometryProbeReading } from '@/components/GeometryProbeOverlay';
+import { NumericInput } from '@/components/NumericInput';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
@@ -146,14 +147,16 @@ function ElementSettingField({ fieldKey }: { fieldKey: string }) {
         label={field.label}
       />
     ) : field.type === 'number' || field.type === 'slider' ? (
-      <Input
-        type="number"
+      <NumericInput
+        id={`shell-setting-${fieldKey}`}
         className="h-7 px-1.5 text-xs"
         value={typeof value === 'number' ? value : Number(field.default ?? 0)}
         min={field.min}
         max={field.max}
         step={field.step}
-        onChange={(event) => set(Number(event.target.value))}
+        unit={field.unit}
+        aria-label={field.label}
+        onChange={set}
       />
     ) : (
       <Input
@@ -206,14 +209,15 @@ function Inspector() {
         step={step}
         onValueChange={(next) => onChange(Array.isArray(next) ? next[0] : next)}
       />
-      <Input
-        type="number"
+      <NumericInput
+        id={`shell-geometry-${label.replace(/[^a-z0-9]+/gi, '-').toLowerCase()}`}
         className="h-7 px-1.5 text-xs"
         value={value}
         min={min}
         max={max}
         step={step}
-        onChange={(event) => onChange(Number(event.target.value))}
+        aria-label={label}
+        onChange={onChange}
       />
     </div>
   );

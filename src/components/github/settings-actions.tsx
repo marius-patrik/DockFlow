@@ -2,6 +2,7 @@ import { useMutation, useQuery } from '@tanstack/react-query';
 import { Plus, Trash2 } from 'lucide-react';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
+import { NumericInput } from '@/components/NumericInput';
 import { PanelError } from '@/components/PanelStates';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
@@ -364,7 +365,7 @@ function Environments({ fullName }: { fullName: string }) {
   const base = splitRepo(fullName);
   const environments = useQuery(trpc.integrations.githubEnvironments.queryOptions(base));
   const [name, setName] = useState('');
-  const [waitTimer, setWaitTimer] = useState('0');
+  const [waitTimer, setWaitTimer] = useState(0);
   const [reviewerIds, setReviewerIds] = useState('');
   const [branchPolicy, setBranchPolicy] = useState<'none' | 'protected' | 'custom'>('none');
   const upsert = useMutation(
@@ -456,9 +457,14 @@ function Environments({ fullName }: { fullName: string }) {
           {t('repository.settingsPage.waitTimer')}
           <Input
             type="number"
+          <label htmlFor="environment-wait-timer">Wait timer (minutes)</label>
+          <NumericInput
+            id="environment-wait-timer"
             min={0}
+            step={1}
+            unit="min"
             value={waitTimer}
-            onChange={(event) => setWaitTimer(event.target.value)}
+            onChange={setWaitTimer}
             className="h-7 w-24"
           />
         </div>
@@ -490,7 +496,7 @@ function Environments({ fullName }: { fullName: string }) {
             upsert.mutate({
               ...base,
               name: name.trim(),
-              waitTimer: Math.max(0, Number(waitTimer) || 0),
+              waitTimer: Math.round(waitTimer),
               reviewerUserIds: parseIds(reviewerIds),
               protectedBranches: branchPolicy === 'protected' ? true : undefined,
               customBranchPolicies: branchPolicy === 'custom' ? true : undefined,

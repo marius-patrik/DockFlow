@@ -1,6 +1,6 @@
 import { useId, useState } from 'react';
+import { NumericInput } from '@/components/NumericInput';
 import { Button } from '@/components/ui/button';
-import { Input } from '@/components/ui/input';
 import {
   BAKE_TYPE_CATALOGUE,
   type BakeSettings,
@@ -47,14 +47,13 @@ export function BakeProperties({ document, object, onBake, onBakeAll }: Props) {
       className="block text-xs text-muted-foreground"
     >
       {label}
-      <Input
+      <NumericInput
         id={`bake-${label.replace(/[^a-z0-9]+/gi, '-').toLowerCase()}`}
-        type="number"
         value={value}
         min={min}
         max={max}
         step={step}
-        onChange={(e) => apply(Number(e.target.value))}
+        onChange={apply}
       />
     </label>
   );

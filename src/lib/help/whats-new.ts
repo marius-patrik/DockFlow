@@ -112,6 +112,12 @@ export const WHATS_NEW: WhatsNewEntry[] = [
   {
     date: '2026-12-27',
     title:
+      'More number fields keep their value while retyping: document style sizes, page-number start, zoom and margins, repository wait timer and required reviews, shell-layout geometry, search context lines and 3D edit/UV/bake/shader fields — Esc undoes, decimal commas parse, typed units convert',
+    surface: 'Document, Repository, shell edit, Search, 3D Model',
+  },
+  {
+    date: '2026-12-27',
+    title:
       'CAD number fields behave like numeric settings: component power and the max-mass filter clear to unset, face index, canvas calibration, feature parameters and extrude depth keep their value while retyping, Esc undoes and decimal commas parse',
     surface: 'CAD',
   },

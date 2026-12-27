@@ -1,6 +1,7 @@
 import { useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { FormErrorSummary, focusFormField, RequiredMark } from '@/components/FormErrorSummary';
+import { OptionalNumericInput } from '@/components/NumericInput';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
@@ -357,20 +358,24 @@ export function DocumentStylesPane({
               </div>
             ) : null}
             <div className="grid gap-1">
-              <Label className={labelClass}>{t('document.fontSize', 'Font size (pt)')}</Label>
-              <Input
-                type="number"
+              <Label className={labelClass} htmlFor="document-style-font-size">
+                {t('document.fontSize', 'Font size (pt)')}
+              </Label>
+              <OptionalNumericInput
+                id="document-style-font-size"
                 min={1}
                 max={1638}
+                step={0.5}
+                unit="pt"
                 className="h-7 text-xs"
-                value={editing.character.format?.fontSizePt ?? ''}
-                onChange={(event) =>
+                value={editing.character.format?.fontSizePt ?? null}
+                onChange={(fontSizePt) =>
                   patch(editing, {
                     character: {
                       ...editing.character,
                       format: {
                         ...editing.character.format,
-                        fontSizePt: event.target.value ? Number(event.target.value) : undefined,
+                        fontSizePt: fontSizePt ?? undefined,
                       },
                     },
                   })
@@ -409,20 +414,22 @@ export function DocumentStylesPane({
                   </select>
                 </div>
                 <div className="grid gap-1">
-                  <Label className={labelClass}>
+                  <Label className={labelClass} htmlFor="document-style-space-after">
                     {t('document.spaceAfter', 'Space after (pt)')}
                   </Label>
-                  <Input
-                    type="number"
+                  <OptionalNumericInput
+                    id="document-style-space-after"
                     min={0}
                     max={500}
+                    step={0.5}
+                    unit="pt"
                     className="h-7 text-xs"
-                    value={editing.paragraph.spaceAfterPt ?? ''}
-                    onChange={(event) =>
+                    value={editing.paragraph.spaceAfterPt ?? null}
+                    onChange={(spaceAfterPt) =>
                       patch(editing, {
                         paragraph: {
                           ...editing.paragraph,
-                          spaceAfterPt: event.target.value ? Number(event.target.value) : undefined,
+                          spaceAfterPt: spaceAfterPt ?? undefined,
                         },
                       })
                     }

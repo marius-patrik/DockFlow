@@ -1,5 +1,5 @@
 import { useId } from 'react';
-import { Input } from '@/components/ui/input';
+import { NumericInput } from '@/components/NumericInput';
 import {
   BRUSH_TEXTURE_KINDS,
   BRUSH_TEXTURE_MAPPINGS,
@@ -98,12 +98,11 @@ export function BrushTextureControls({ texture, onChange }: Props) {
                 className="block text-xs text-muted-foreground"
               >
                 {fieldLabel}
-                <Input
+                <NumericInput
                   id={`${fieldId}-${field}`}
-                  type="number"
                   step={step}
                   value={Number(current[field].toFixed(3))}
-                  onChange={(e) => set({ [field]: Number(e.target.value) || 0 })}
+                  onChange={(next) => set({ [field]: next })}
                 />
               </label>
             ))}

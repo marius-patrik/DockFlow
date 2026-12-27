@@ -4378,3 +4378,10 @@ Older entries: `docs/maintenance-log-archive.md`.
   `document.insert.symbolCatalogue/symbols/equation/inkEquation`
   auto-MCP, EN/CS/SK. Unit 16/16 new. 5 parity boxes flipped
   (131 checked / 658 remain).
+- 2026-12-27: UX phase 43 numeric adoption wave 10
+  (docs/plans/ux-phase43.md): Document styles/header-footer/
+  Wysiwyg/margins, Repository wait timer + required reviews,
+  shell-layout edit fields, Search editor context lines, 3D
+  Edit Mode/brush-texture/UV/Bake/Shader sections render the
+  shared NumericInput/OptionalNumericInput; adoption pins
+  extended, unit tests 16/16 with i18n parity.
