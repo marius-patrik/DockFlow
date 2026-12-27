@@ -1,4 +1,5 @@
 import { chartToText, normalizeChart } from '../../lib/document/chart';
+import { drawingTypst, normalizeDocumentDrawing } from '../../lib/document/draw';
 import { coverTemplate } from '../../lib/document/insert-pages';
 import { documentNodeText } from '../../lib/document/links';
 import { normalizeParagraphFormat } from '../../lib/document/paragraph-format';
@@ -91,6 +92,12 @@ export function blockToTypst(node: TiptapNode, unsupported: Set<string>, depth: 
         `stroke: ${shape.outlineWidthPt}pt + rgb("${shape.outline}")${fill}, inset: ${shape.marginCm}cm)` +
         `[#align(center + horizon)[${escapeTypst(label)}]]`
       );
+    }
+    case 'documentDrawing': {
+      // Drawing canvas: marker carries the full ink model for
+      // round-trip; the box fallback draws real ink curves in PDF.
+      const drawing = normalizeDocumentDrawing(node.attrs?.drawing);
+      return `// dockflow-drawing: ${JSON.stringify(drawing)}\n${drawingTypst(drawing)}`;
     }
     case 'documentSmartArt': {
       // SmartArt: marker carries the full model for round-trip; the
