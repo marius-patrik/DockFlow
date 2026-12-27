@@ -47,9 +47,6 @@ import { bakingProcedures } from './blender-baking';
 import { curveInput, curveOperatorInput } from './blender-curve-input';
 import { geometryNodeGroupInput, geometryNodeProcedures } from './blender-geometry-nodes';
 import { greasePencilInput, greasePencilProcedures } from './blender-grease-pencil';
-import { renderInput, renderProcedures } from './blender-rendering';
-import { sequencerInput, sequencerProcedures } from './blender-sequencer';
-import { trackingInput, trackingProcedures } from './blender-tracking';
 import { imageProcedures } from './blender-images';
 import { latticeProcedures } from './blender-lattice';
 import { latticeInput } from './blender-lattice-input';
@@ -68,6 +65,7 @@ import { paintProcedures } from './blender-paint';
 import { paintBrushInput } from './blender-paint-input';
 import { particleProcedures, particleSystemInput } from './blender-particles';
 import { physicsProcedures, physicsWorldInput } from './blender-physics';
+import { renderInput, renderProcedures } from './blender-rendering';
 import { sceneObjectProcedures } from './blender-scene-objects';
 import {
   cameraInput,
@@ -78,13 +76,16 @@ import {
   speakerInput,
 } from './blender-scene-objects-input';
 import { loadObject, loadScene, saveDocument, toClient, uniqueName } from './blender-scene-store';
+import { scriptingInput, scriptingProcedures } from './blender-scripting';
 import { sculptProcedures } from './blender-sculpt';
 import { sculptBrushInput } from './blender-sculpt-input';
+import { sequencerInput, sequencerProcedures } from './blender-sequencer';
 import { shaderNodeProcedures } from './blender-shader-nodes';
 import { surfaceProcedures } from './blender-surface';
 import { surfaceInput, surfacePresetInput } from './blender-surface-input';
 import { refreshAllTextMeshes, refreshTextMesh, textProcedures } from './blender-text';
 import { textInput } from './blender-text-input';
+import { trackingInput, trackingProcedures } from './blender-tracking';
 import { uvProcedures } from './blender-uv';
 import { volumeProcedures } from './blender-volume';
 import {
@@ -301,6 +302,7 @@ const documentInput = z
     render: renderInput.optional(),
     sequencer: sequencerInput.optional(),
     tracking: trackingInput.optional(),
+    scripting: scriptingInput.optional(),
   })
   .refine((doc) => Buffer.byteLength(JSON.stringify(doc), 'utf8') <= MAX_DOCUMENT_BYTES, {
     message: 'Scene document exceeds 16 MB',
@@ -991,6 +993,7 @@ export const blenderRouter = t.router({
   ...renderProcedures,
   ...sequencerProcedures,
   ...trackingProcedures,
+  ...scriptingProcedures,
   exportGltf: protectedProcedure
     .input(z.object({ sceneId: z.number().int() }))
     .query(async ({ ctx, input }) => {
