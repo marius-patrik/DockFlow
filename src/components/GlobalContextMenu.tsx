@@ -1,16 +1,24 @@
 import {
+  AppWindow,
+  Clipboard,
   ClipboardList,
   ClipboardPaste,
   Columns2,
   Command,
+  ExternalLink,
+  Eye,
+  LayoutDashboard,
+  PanelBottom,
   PanelLeft,
   PictureInPicture2,
+  Pin,
   Rows2,
   Save,
   Scissors,
+  SquareDashed,
   TextSelect,
 } from 'lucide-react';
-import { useEffect, useState } from 'react';
+import { type ReactNode, useEffect, useState } from 'react';
 import {
   Copy,
   LayoutGrid,
@@ -25,10 +33,8 @@ import {
   DropdownMenu,
   DropdownMenuContent,
   DropdownMenuGroup,
-  DropdownMenuItem,
   DropdownMenuLabel,
   DropdownMenuSeparator,
-  DropdownMenuShortcut,
   DropdownMenuSub,
   DropdownMenuSubContent,
   DropdownMenuSubTrigger,
@@ -50,20 +56,50 @@ import {
   writeClipboardRich,
   writeClipboardText,
 } from '@/lib/clipboard';
-import { bindingLabel, formatBinding, useKeybindingsVersion } from '@/lib/keybindings';
 import {
-  closeActivePanel,
-  floatActivePanel,
-  maximizeActivePanel,
+  contextGroupLabel,
+  contextGroupOrder,
+  customizeContextActions,
+  fillContextTemplate,
+  parseContextMenuConfig,
+} from '@/lib/context-menu-config';
+import { hasContextProducer, sendTargetToComposer } from '@/lib/context-bus';
+import {
+  type ContextTarget,
+  resolveContextActions,
+  resolveContextTarget,
+} from '@/lib/context-target';
+import {
+  bindingLabel,
+  formatBinding,
+  runCommandById,
+  useKeybindingsVersion,
+} from '@/lib/keybindings';
+import {
+  activatePanelById,
+  closeOtherPanels,
+  closePanelById,
+  closePanelsToRight,
+  floatPanelById,
+  maximizePanelById,
+  openFileInEditor,
   openPanel,
   PANEL_IDS,
+  type PanelId,
   panelTitle,
   resetLayout,
   saveLayout,
-  splitPanel,
+  splitPanelById,
+  toggleSecondaryPanel,
+  toggleSecondarySidebar,
 } from '@/lib/layout';
-import { updateSettingsValues } from '@/lib/settings';
-import { useActiveToolbarContributions } from '@/lib/toolbar';
+import { updateSettingsValues, useSetting } from '@/lib/settings';
+import {
+  getToolbarContributions,
+  groupContextActions,
+  runActiveToolbarAction,
+  type ToolbarAction,
+} from '@/lib/toolbar';
 import { useAppStore } from '@/store/app-store';
 
 /**
@@ -73,9 +109,14 @@ import { useAppStore } from '@/store/app-store';
  * anchor at the cursor, so collision flipping/clamping, Esc-to-close and
  * arrow-key navigation come from the primitive.
  *
- * Contexts, detected from the right-click target:
- * - existing shadcn ContextMenu triggers (file explorer, database tables):
- *   deferred to — those menus carry their own clipboard items.
+ * Target-aware: the menu depends on WHAT was clicked (see
+ * lib/context-target). Elements declare `data-ctx-type` + payload;
+ * owning components register actions via `useContextActions`. The
+ * target's actions render top-level; panel contributions come from the
+ * target's panel (not necessarily the active one), so right-clicking a
+ * non-active tab acts on that tab.
+ * - remaining shadcn ContextMenu triggers without a declared target:
+ *   deferred to.
  * - everywhere else the menu starts with a clipboard section
  *   (Cut/Copy/Paste/Select all + Clipboard history) whose enablement
  *   reflects the selection, the editable target and any registered
@@ -86,7 +127,13 @@ import { useAppStore } from '@/store/app-store';
  * - editor panel chrome (data-context="editor"): save/undo/redo/find.
  * - shell chrome regions (titlebar/statusbar/sidebar): generic menu with
  *   "Edit shell layout" pinned on top.
- * - everywhere else: generic app menu (also ends with "Edit shell layout").
+ * - everywhere else: generic app menu.
+ *
+ * The menu stays short by construction: only context-relevant actions are
+ * top-level (clipboard in inputs/editors, the panel's primary contribution,
+ * provider extras, "Edit shell layout" on chrome). Everything else lives in
+ * grouped submenus — Clipboard, Panel (contributions by `group`/`priority`,
+ * see `groupContextActions`), Window, Layout, View, App.
  */
 
 type MenuContext = 'generic' | 'tab' | 'editor' | 'input' | 'chrome';
@@ -95,6 +142,7 @@ interface MenuState {
   x: number;
   y: number;
   context: MenuContext;
+  targetInfo: ContextTarget;
   provider: ClipboardContextProvider | null;
   editable: HTMLElement | null;
   selection: string;
@@ -104,8 +152,9 @@ interface MenuState {
 }
 
 function detectContext(target: HTMLElement): MenuContext | null {
-  // Defer to more specific menus.
-  if (target.closest('[data-slot="context-menu-trigger"]')) return null;
+  // Defer to remaining specific menus that don't declare a ctx target.
+  if (target.closest('[data-slot="context-menu-trigger"]') && !target.closest('[data-ctx-type]'))
+    return null;
   if (target.closest('input, textarea, [contenteditable="true"], [contenteditable=""]'))
     return 'input';
   if (target.closest('.monaco-editor')) return 'editor';
@@ -120,12 +169,15 @@ function detectContext(target: HTMLElement): MenuContext | null {
 export function GlobalContextMenu({ onOpenPalette }: { onOpenPalette: () => void }) {
   const { toggleSidebar } = useSidebar();
   const activePanelId = useAppStore((state) => state.activePanelId);
-  const contributions = useActiveToolbarContributions();
   useKeybindingsVersion();
   const pinnedPanels = useAppStore((state) => state.pinnedPanels);
   const shellEditMode = useAppStore((state) => state.shellEditMode);
   const setShellEditMode = useAppStore((state) => state.setShellEditMode);
   const [menu, setMenu] = useState<MenuState | null>(null);
+  // Customization layer (settings / profile context-menu.json): filters,
+  // renames, reorders, regroups hook actions + custom actions.
+  const rawMenuConfig = useSetting<unknown>('general.contextMenu');
+  const menuConfig = parseContextMenuConfig(rawMenuConfig);
 
   useEffect(() => {
     const openMenu = (
@@ -134,12 +186,14 @@ export function GlobalContextMenu({ onOpenPalette }: { onOpenPalette: () => void
       context: MenuContext,
       target: HTMLElement | null,
       providerOverride?: ClipboardContextProvider | null,
+      targetOverride?: ContextTarget,
     ) => {
       const editable = editableOf(target);
       setMenu({
         x,
         y,
         context,
+        targetInfo: targetOverride ?? resolveContextTarget(target),
         provider: providerOverride ?? findClipboardProvider(target),
         editable,
         selection: selectionTextIn(editable),
@@ -164,9 +218,10 @@ export function GlobalContextMenu({ onOpenPalette }: { onOpenPalette: () => void
           x: number;
           y: number;
           provider: ClipboardContextProvider;
+          targetInfo?: ContextTarget;
         }>
       ).detail;
-      if (detail) openMenu(detail.x, detail.y, 'generic', null, detail.provider);
+      if (detail) openMenu(detail.x, detail.y, 'generic', null, detail.provider, detail.targetInfo);
     };
     window.addEventListener('contextmenu', onContextMenu);
     window.addEventListener('dockflow:context-menu', onForwarded);
@@ -176,30 +231,50 @@ export function GlobalContextMenu({ onOpenPalette }: { onOpenPalette: () => void
     };
   }, []);
 
+  const targetPanelId = menu?.targetInfo.panelId ?? activePanelId;
   const split = (direction: 'right' | 'below') => {
-    if (!splitPanel(direction)) {
+    if (!targetPanelId || !splitPanelById(direction, targetPanelId)) {
       toast.add({ title: 'Nothing to split', description: 'Panel is alone in its group.' });
     }
   };
-  const windowActions = (
-    <>
-      <DropdownMenuItem onClick={() => split('right')}>
-        <Columns2 /> Split right
-      </DropdownMenuItem>
-      <DropdownMenuItem onClick={() => split('below')}>
-        <Rows2 /> Split below
-      </DropdownMenuItem>
-      <DropdownMenuItem onClick={floatActivePanel}>
-        <PictureInPicture2 /> Float panel
-      </DropdownMenuItem>
-      <DropdownMenuItem onClick={maximizeActivePanel}>
-        <Maximize2 /> Maximize / restore
-      </DropdownMenuItem>
-      <DropdownMenuItem onClick={closeActivePanel}>
-        <X /> Close panel
-      </DropdownMenuItem>
-    </>
-  );
+  const shortcutLabel = (commandId: string) => bindingLabel(commandId) || undefined;
+  const windowActionList: ToolbarAction[] = [
+    {
+      id: 'window.split-right',
+      label: 'Split right',
+      icon: Columns2,
+      shortcut: shortcutLabel('view.split-right'),
+      onSelect: () => split('right'),
+    },
+    {
+      id: 'window.split-below',
+      label: 'Split below',
+      icon: Rows2,
+      shortcut: shortcutLabel('view.split-below'),
+      onSelect: () => split('below'),
+    },
+    {
+      id: 'window.float',
+      label: 'Float panel',
+      icon: PictureInPicture2,
+      shortcut: shortcutLabel('view.float'),
+      onSelect: () => targetPanelId && floatPanelById(targetPanelId),
+    },
+    {
+      id: 'window.maximize',
+      label: 'Maximize / restore',
+      icon: Maximize2,
+      shortcut: shortcutLabel('window.maximize'),
+      onSelect: () => targetPanelId && maximizePanelById(targetPanelId),
+    },
+    {
+      id: 'window.close',
+      label: 'Close panel',
+      icon: X,
+      shortcut: shortcutLabel('window.close-panel'),
+      onSelect: () => targetPanelId && closePanelById(targetPanelId),
+    },
+  ];
 
   const provider = menu?.provider ?? null;
   const editable = menu?.editable ?? null;
@@ -255,76 +330,464 @@ export function GlobalContextMenu({ onOpenPalette }: { onOpenPalette: () => void
     }
   };
 
-  const clipboardSection = (
-    <>
-      {(provider?.extraItems ?? []).map((item) => (
-        <DropdownMenuItem key={item.id} disabled={item.disabled} onClick={item.onSelect}>
-          {item.label}
-        </DropdownMenuItem>
-      ))}
-      {provider?.extraItems?.length ? <DropdownMenuSeparator /> : null}
-      <DropdownMenuItem disabled={!canCut} onClick={() => void clipboardAction('cut')}>
-        <Scissors /> Cut
-        <DropdownMenuShortcut>{formatBinding('mod+x')}</DropdownMenuShortcut>
-      </DropdownMenuItem>
-      <DropdownMenuItem disabled={!canCopy} onClick={() => void clipboardAction('copy')}>
-        <Copy /> Copy
-        <DropdownMenuShortcut>{formatBinding('mod+c')}</DropdownMenuShortcut>
-      </DropdownMenuItem>
-      <DropdownMenuItem disabled={!canPaste} onClick={() => void clipboardAction('paste')}>
-        <ClipboardPaste /> Paste
-        <DropdownMenuShortcut>{formatBinding('mod+v')}</DropdownMenuShortcut>
-      </DropdownMenuItem>
-      <DropdownMenuItem disabled={!canSelectAll} onClick={() => void clipboardAction('selectAll')}>
-        <TextSelect /> Select all
-        <DropdownMenuShortcut>{formatBinding('mod+a')}</DropdownMenuShortcut>
-      </DropdownMenuItem>
-      <DropdownMenuItem onClick={openClipboardManager}>
-        <ClipboardList /> Clipboard history…
-        <DropdownMenuShortcut>{bindingLabel('edit.clipboard-history')}</DropdownMenuShortcut>
-      </DropdownMenuItem>
-    </>
+  const providerExtraActions: ToolbarAction[] = (provider?.extraItems ?? []).map((item) => ({
+    id: item.id,
+    label: item.label,
+    disabled: item.disabled,
+    onSelect: item.onSelect,
+  }));
+
+  const clipboardActionList: ToolbarAction[] = [
+    {
+      id: 'clipboard.cut',
+      label: 'Cut',
+      icon: Scissors,
+      disabled: !canCut,
+      shortcut: formatBinding('mod+x'),
+      onSelect: () => void clipboardAction('cut'),
+    },
+    {
+      id: 'clipboard.copy',
+      label: 'Copy',
+      icon: Copy,
+      disabled: !canCopy,
+      shortcut: formatBinding('mod+c'),
+      onSelect: () => void clipboardAction('copy'),
+    },
+    {
+      id: 'clipboard.paste',
+      label: 'Paste',
+      icon: ClipboardPaste,
+      disabled: !canPaste,
+      shortcut: formatBinding('mod+v'),
+      onSelect: () => void clipboardAction('paste'),
+    },
+    {
+      id: 'clipboard.select-all',
+      label: 'Select all',
+      icon: TextSelect,
+      disabled: !canSelectAll,
+      shortcut: formatBinding('mod+a'),
+      onSelect: () => void clipboardAction('selectAll'),
+    },
+    {
+      id: 'clipboard.history',
+      label: 'Clipboard history…',
+      icon: ClipboardList,
+      separatorBefore: true,
+      shortcut: shortcutLabel('edit.clipboard-history'),
+      onSelect: openClipboardManager,
+    },
+  ];
+  const clipboardItems = (
+    <ToolbarDropdownItems
+      items={customizeContextActions(clipboardActionList, 'clipboard', menuConfig)}
+    />
   );
 
-  const panelMenuItems = contributions.menus.panel?.items ?? [];
-  const panelActionsBlock =
-    panelMenuItems.length > 0 ? (
-      <>
-        <DropdownMenuGroup>
-          <DropdownMenuLabel>{contributions.menus.panel?.label}</DropdownMenuLabel>
-        </DropdownMenuGroup>
-        <ToolbarDropdownItems items={panelMenuItems} />
-        <DropdownMenuSeparator />
-      </>
-    ) : null;
+  const submenu = (label: string, icon: ReactNode, items: ReactNode) => (
+    <DropdownMenuSub key={label}>
+      <DropdownMenuSubTrigger>
+        {icon} {label}
+      </DropdownMenuSubTrigger>
+      <DropdownMenuSubContent className="w-max min-w-60 max-w-(--available-width) max-h-[min(70vh,var(--available-height))] overflow-y-auto">
+        {items}
+      </DropdownMenuSubContent>
+    </DropdownMenuSub>
+  );
 
-  const contextBlock =
-    contributions.context.length > 0 ? (
-      <>
-        <ToolbarDropdownItems items={contributions.context} />
-        <DropdownMenuSeparator />
-      </>
-    ) : null;
-  const activeIsPinnable =
-    activePanelId !== null && (PANEL_IDS as readonly string[]).includes(activePanelId);
-  const pinItem = activeIsPinnable ? (
-    <DropdownMenuItem
-      onClick={() => {
-        const next = pinnedPanels.includes(activePanelId)
-          ? pinnedPanels.filter((entry) => entry !== activePanelId)
-          : [...pinnedPanels, activePanelId];
-        updateSettingsValues({ 'general.pinnedPanels': next });
-      }}
-    >
-      {pinnedPanels.includes(activePanelId) ? 'Unpin from sidebar' : 'Pin to sidebar'}
-    </DropdownMenuItem>
+  const clipboardSubmenu = submenu(
+    contextGroupLabel('Clipboard', 'clipboard', menuConfig),
+    <Clipboard />,
+    clipboardItems,
+  );
+
+  // Contributions of the TARGET's panel (right-clicking a non-active tab
+  // or sidebar item must not show the active panel's tools).
+  const contributions = getToolbarContributions(targetPanelId);
+
+  // Target actions: registered providers for what was clicked, plus
+  // built-ins for tab / link / image targets.
+  const targetInfo = menu?.targetInfo;
+  const builtinTargetActions: ToolbarAction[] = [];
+  if (targetInfo?.type === 'tab' && targetInfo.panelId) {
+    const id = targetInfo.panelId;
+    builtinTargetActions.push(
+      {
+        id: 'tab.activate',
+        label: 'Open',
+        icon: AppWindow,
+        onSelect: () => activatePanelById(id),
+      },
+      {
+        id: 'tab.float',
+        label: 'Float tab',
+        icon: PictureInPicture2,
+        shortcut: bindingLabel('view.float') ?? undefined,
+        onSelect: () => floatPanelById(id),
+      },
+      {
+        id: 'tab.split-right',
+        label: 'Split right',
+        icon: Columns2,
+        onSelect: () => split('right'),
+      },
+      {
+        id: 'tab.split-below',
+        label: 'Split below',
+        icon: Rows2,
+        onSelect: () => split('below'),
+      },
+      { id: 'tab.close', label: 'Close', icon: X, onSelect: () => closePanelById(id) },
+      {
+        id: 'tab.close-others',
+        label: 'Close others',
+        onSelect: () => closeOtherPanels(id),
+      },
+      {
+        id: 'tab.close-right',
+        label: 'Close to the right',
+        onSelect: () => closePanelsToRight(id),
+      },
+    );
+  } else if (targetInfo?.type === 'link' && targetInfo.payload.href) {
+    const href = targetInfo.payload.href;
+    builtinTargetActions.push(
+      {
+        id: 'link.open',
+        label: 'Open link',
+        icon: ExternalLink,
+        onSelect: () => window.open(href, '_blank', 'noreferrer'),
+      },
+      {
+        id: 'link.copy',
+        label: 'Copy link address',
+        icon: Copy,
+        onSelect: () => void writeClipboardText(href, { source: 'Link' }),
+      },
+    );
+  } else if (targetInfo?.type === 'image' && targetInfo.payload.src) {
+    const src = targetInfo.payload.src;
+    builtinTargetActions.push(
+      {
+        id: 'image.open',
+        label: 'Open image',
+        icon: ExternalLink,
+        onSelect: () => window.open(src, '_blank', 'noreferrer'),
+      },
+      {
+        id: 'image.copy-url',
+        label: 'Copy image address',
+        icon: Copy,
+        onSelect: () => void writeClipboardText(src, { source: 'Image' }),
+      },
+    );
+  }
+  // Custom actions from the customization layer, executed against the
+  // clicked target (templates filled from its payload).
+  const runCustomAction = (kind: string, value: string, confirm?: boolean) => {
+    const filled = fillContextTemplate(value, targetInfo?.payload ?? {}, targetInfo?.label);
+    if (confirm && !window.confirm(`Run “${filled}”?`)) return;
+    switch (kind) {
+      case 'command':
+        if (!runCommandById(filled) && !runActiveToolbarAction(filled)) {
+          toast.add({ title: 'Unknown command', description: filled });
+        }
+        break;
+      case 'panel':
+        if ((PANEL_IDS as readonly string[]).includes(filled)) openPanel(filled as PanelId);
+        else toast.add({ title: 'Unknown panel', description: filled });
+        break;
+      case 'file':
+        openFileInEditor(filled);
+        break;
+      case 'url': {
+        let url: URL | null = null;
+        try {
+          url = new URL(filled);
+        } catch {
+          url = null;
+        }
+        if (url && ['http:', 'https:', 'mailto:'].includes(url.protocol)) {
+          window.open(url.href, '_blank', 'noreferrer');
+        } else {
+          toast.add({ title: 'Blocked URL', description: filled });
+        }
+        break;
+      }
+      case 'shell':
+        openPanel('terminal');
+        window.dispatchEvent(
+          new CustomEvent('dockflow:terminal-run', { detail: { command: filled } }),
+        );
+        break;
+    }
+  };
+  const customActions: ToolbarAction[] = targetInfo
+    ? menuConfig.customActions
+        .filter(
+          (action) =>
+            !action.targets ||
+            action.targets.length === 0 ||
+            action.targets.includes('*') ||
+            action.targets.includes(targetInfo.type),
+        )
+        .map((action) => ({
+          id: `custom:${action.id}`,
+          label: action.label,
+          group: action.group,
+          onSelect: () => runCustomAction(action.kind, action.value, action.confirm),
+        }))
+    : [];
+
+  const targetScope = targetInfo?.type ?? 'empty';
+  const customizedTarget = customizeContextActions(
+    targetInfo
+      ? [...resolveContextActions(targetInfo), ...builtinTargetActions, ...customActions]
+      : customActions,
+    targetScope,
+    menuConfig,
+  );
+  // Grouped target actions (custom group assignment) become submenus;
+  // primary/ungrouped stay top-level.
+  const targetGrouped = groupContextActions(
+    customizedTarget.map((action) =>
+      action.group && action.group !== 'primary' ? action : { ...action, group: 'primary' },
+    ),
+    contextGroupOrder(targetScope, menuConfig),
+  );
+  const targetActions = targetGrouped.primary;
+  const targetItems =
+    targetActions.length > 0 ? <ToolbarDropdownItems items={targetActions} /> : null;
+  const sendToSubmenu =
+    targetInfo && hasContextProducer(targetInfo.type)
+      ? submenu('Send to', <Command />, (
+          <ToolbarDropdownItems
+            items={[
+              {
+                id: 'context.send-percy',
+                label: 'Percy',
+                onSelect: () => void sendTargetToComposer(targetInfo, { kind: 'percy' }),
+              },
+              {
+                id: 'context.send-chat',
+                label: 'Chat',
+                onSelect: () => void sendTargetToComposer(targetInfo, { kind: 'chat' }),
+              },
+              {
+                id: 'context.send-agent',
+                label: 'Agent…',
+                onSelect: () => void sendTargetToComposer(targetInfo, { kind: 'acp' }),
+              },
+            ]}
+          />
+        ))
+      : null;
+  const providerExtrasList = customizeContextActions(providerExtraActions, targetScope, menuConfig);
+  const providerExtras =
+    providerExtrasList.length > 0 ? <ToolbarDropdownItems items={providerExtrasList} /> : null;
+  const targetHeader = targetInfo?.label ? (
+    <DropdownMenuGroup>
+      <DropdownMenuLabel className="max-w-52 truncate">{targetInfo.label}</DropdownMenuLabel>
+    </DropdownMenuGroup>
   ) : null;
 
-  const editLayoutItem = (
-    <DropdownMenuItem onClick={() => setShellEditMode(!shellEditMode)}>
-      <LayoutGrid /> {shellEditMode ? 'Exit shell layout edit mode' : 'Edit shell layout'}
-      <DropdownMenuShortcut>{bindingLabel('view.edit-shell-layout')}</DropdownMenuShortcut>
-    </DropdownMenuItem>
+  const groupIcons: Record<string, ReactNode> = {
+    Clipboard: <Clipboard />,
+    Panel: <SquareDashed />,
+    Window: <AppWindow />,
+    Layout: <LayoutDashboard />,
+    View: <Eye />,
+    App: <Command />,
+  };
+  const groupSubmenus = (groups: { name: string; items: ToolbarAction[] }[], scope: string) =>
+    groups.map((group) =>
+      submenu(
+        contextGroupLabel(group.name, scope, menuConfig),
+        groupIcons[group.name] ?? <SquareDashed />,
+        <ToolbarDropdownItems items={group.items} />,
+      ),
+    );
+  const targetGroupSubmenus = groupSubmenus(targetGrouped.groups, targetScope);
+
+  // Panel contributions: primary actions top-level (only when the target
+  // has no actions of its own), the rest grouped into submenus.
+  const grouped = groupContextActions(
+    customizeContextActions(contributions.context, targetScope, menuConfig),
+    contextGroupOrder(targetScope, menuConfig),
+  );
+  const contributionSubmenus = groupSubmenus(grouped.groups, targetScope);
+  const primaryItems =
+    targetActions.length === 0 && grouped.primary.length > 0 ? (
+      <ToolbarDropdownItems items={grouped.primary} />
+    ) : null;
+
+  const panelMenu = contributions.menus.panel;
+  const panelMenuItems = panelMenu
+    ? customizeContextActions(panelMenu.items, targetScope, menuConfig)
+    : [];
+  const panelMenuSubmenu =
+    panelMenu && panelMenuItems.length > 0
+      ? submenu(
+          contextGroupLabel(panelMenu.label, targetScope, menuConfig),
+          <SquareDashed />,
+          <ToolbarDropdownItems items={panelMenuItems} />,
+        )
+      : null;
+
+  const pinnableId =
+    targetPanelId !== null && (PANEL_IDS as readonly string[]).includes(targetPanelId)
+      ? targetPanelId
+      : null;
+  const pinAction: ToolbarAction | null = pinnableId
+    ? {
+        id: 'window.pin',
+        label: pinnedPanels.includes(pinnableId) ? 'Unpin app' : 'Pin app',
+        icon: Pin,
+        separatorBefore: false,
+        onSelect: () => {
+          const next = pinnedPanels.includes(pinnableId)
+            ? pinnedPanels.filter((entry) => entry !== pinnableId)
+            : [...pinnedPanels, pinnableId];
+          updateSettingsValues({ 'general.pinnedPanels': next });
+        },
+      }
+    : null;
+
+  const editLayoutAction: ToolbarAction = {
+    id: 'layout.edit-shell',
+    label: shellEditMode ? 'Exit shell layout edit mode' : 'Edit shell layout',
+    icon: LayoutGrid,
+    shortcut: shortcutLabel('view.edit-shell-layout'),
+    onSelect: () => setShellEditMode(!shellEditMode),
+  };
+  const editLayoutItems = customizeContextActions(
+    [{ ...editLayoutAction, id: 'app.edit-shell-layout' }],
+    'app',
+    menuConfig,
+  );
+  const editLayoutItem =
+    editLayoutItems.length > 0 ? <ToolbarDropdownItems items={editLayoutItems} /> : null;
+
+  const scopedSubmenu = (
+    scope: string,
+    label: string,
+    icon: ReactNode,
+    actions: ToolbarAction[],
+  ) => {
+    const items = customizeContextActions(actions, scope, menuConfig);
+    return items.length > 0
+      ? submenu(
+          contextGroupLabel(label, scope, menuConfig),
+          icon,
+          <ToolbarDropdownItems items={items} />,
+        )
+      : null;
+  };
+
+  const windowSubmenu = scopedSubmenu('window', 'Window', <AppWindow />, [
+    ...(pinAction ? [pinAction] : []),
+    ...windowActionList.map((action, index) =>
+      pinAction && index === 0 ? { ...action, separatorBefore: true } : action,
+    ),
+  ]);
+  const layoutSubmenu = scopedSubmenu('layout', 'Layout', <LayoutDashboard />, [
+    {
+      id: 'layout.save',
+      label: 'Save layout',
+      icon: Save,
+      shortcut: shortcutLabel('view.save-layout'),
+      onSelect: () => {
+        saveLayout();
+        toast.add({ title: 'Layout saved', description: 'Synced to your account.' });
+      },
+    },
+    {
+      id: 'layout.reset',
+      label: 'Reset layout (close all)',
+      icon: RotateCcw,
+      shortcut: shortcutLabel('view.reset-layout'),
+      onSelect: () => {
+        resetLayout();
+        toast.add({ title: 'Layout reset — workspace empty' });
+      },
+    },
+    { ...editLayoutAction, separatorBefore: true },
+  ]);
+  const viewSubmenu = scopedSubmenu('view', 'View', <Eye />, [
+    {
+      id: 'view.toggle-sidebar',
+      label: 'Toggle sidebar',
+      icon: PanelLeft,
+      shortcut: shortcutLabel('view.toggle-sidebar'),
+      onSelect: toggleSidebar,
+    },
+    {
+      id: 'view.toggle-secondary-sidebar',
+      label: 'Toggle secondary sidebar',
+      icon: PanelLeft,
+      shortcut: shortcutLabel('view.toggle-secondary-sidebar'),
+      onSelect: toggleSecondarySidebar,
+    },
+    {
+      id: 'view.toggle-secondary-panel',
+      label: 'Toggle secondary panel',
+      icon: PanelBottom,
+      shortcut: shortcutLabel('view.toggle-secondary-panel'),
+      onSelect: toggleSecondaryPanel,
+    },
+    {
+      id: 'view.panels',
+      label: 'Panels',
+      icon: LayoutGrid,
+      submenu: PANEL_IDS.map((id) => ({
+        id: `view.panel.${id}`,
+        label: panelTitle(id),
+        onSelect: () => openPanel(id),
+      })),
+    },
+  ]);
+  const appSubmenu = scopedSubmenu('app', 'App', <Command />, [
+    {
+      id: 'app.palette',
+      label: 'Command palette',
+      icon: Command,
+      shortcut: shortcutLabel('palette.open'),
+      onSelect: onOpenPalette,
+    },
+    {
+      id: 'app.settings',
+      label: 'Settings',
+      icon: Settings,
+      onSelect: () => openPanel('settings'),
+    },
+  ]);
+  const findInFilesItems = customizeContextActions(
+    [
+      {
+        id: 'app.find-in-files',
+        label: 'Find in files…',
+        icon: Search,
+        shortcut: shortcutLabel('palette.open'),
+        onSelect: onOpenPalette,
+      },
+    ],
+    'app',
+    menuConfig,
+  );
+
+  // Shared tail for non-input contexts: grouped submenus only.
+  const submenuTail = (
+    <>
+      {clipboardSubmenu}
+      {targetGroupSubmenus}
+      {contributionSubmenus}
+      {panelMenuSubmenu}
+      {windowSubmenu}
+      {layoutSubmenu}
+      {viewSubmenu}
+      {appSubmenu}
+    </>
   );
 
   return (
@@ -336,7 +799,7 @@ export function GlobalContextMenu({ onOpenPalette }: { onOpenPalette: () => void
     >
       {menu ? (
         <DropdownMenuContent
-          className="w-60"
+          className="w-max min-w-60 max-w-(--available-width)"
           side="bottom"
           align="start"
           sideOffset={0}
@@ -355,95 +818,64 @@ export function GlobalContextMenu({ onOpenPalette }: { onOpenPalette: () => void
           }}
         >
           {menu.context === 'input' ? (
-            clipboardSection
+            <>
+              {targetHeader}
+              {targetItems}
+              {sendToSubmenu}
+              {targetItems ? <DropdownMenuSeparator /> : null}
+              {providerExtras}
+              {providerExtras ? <DropdownMenuSeparator /> : null}
+              {clipboardItems}
+              {targetGroupSubmenus}
+            </>
           ) : menu.context === 'tab' ? (
             <>
-              <DropdownMenuGroup>
-                <DropdownMenuLabel>
-                  {activePanelId ? panelTitle(activePanelId) : 'Panel'}
-                </DropdownMenuLabel>
-              </DropdownMenuGroup>
-              {clipboardSection}
-              <DropdownMenuSeparator />
-              {contextBlock}
-              {pinItem}
-              <DropdownMenuSeparator />
-              {windowActions}
+              {targetHeader}
+              {targetItems}
+              {sendToSubmenu}
+              {providerExtras}
+              {primaryItems}
+              {targetItems || providerExtras || primaryItems ? <DropdownMenuSeparator /> : null}
+              {submenuTail}
             </>
           ) : menu.context === 'editor' ? (
             <>
-              {clipboardSection}
+              {targetHeader}
+              {targetItems}
+              {sendToSubmenu}
+              {targetItems ? <DropdownMenuSeparator /> : null}
+              {providerExtras}
+              {providerExtras ? <DropdownMenuSeparator /> : null}
+              {clipboardItems}
               <DropdownMenuSeparator />
-              <ToolbarDropdownItems items={contributions.context} />
+              {primaryItems}
+              {findInFilesItems.length > 0 ? (
+                <ToolbarDropdownItems items={findInFilesItems} />
+              ) : null}
               <DropdownMenuSeparator />
-              <DropdownMenuItem onClick={onOpenPalette}>
-                <Search /> Find in files…
-                <DropdownMenuShortcut>{bindingLabel('palette.open')}</DropdownMenuShortcut>
-              </DropdownMenuItem>
-              <DropdownMenuSeparator />
-              {windowActions}
+              {targetGroupSubmenus}
+              {contributionSubmenus}
+              {panelMenuSubmenu}
+              {windowSubmenu}
+              {layoutSubmenu}
+              {viewSubmenu}
+              {appSubmenu}
             </>
           ) : (
             <>
-              {menu.context === 'chrome' ? (
+              {menu.context === 'chrome' && menu.targetInfo.type === 'chrome' ? (
                 <>
                   {editLayoutItem}
                   <DropdownMenuSeparator />
                 </>
               ) : null}
-              {clipboardSection}
-              <DropdownMenuSeparator />
-              {contextBlock}
-              {panelActionsBlock}
-              <DropdownMenuItem onClick={onOpenPalette}>
-                <Command /> Command palette
-                <DropdownMenuShortcut>{bindingLabel('palette.open')}</DropdownMenuShortcut>
-              </DropdownMenuItem>
-              <DropdownMenuSub>
-                <DropdownMenuSubTrigger>
-                  <LayoutGrid /> Panels
-                </DropdownMenuSubTrigger>
-                <DropdownMenuSubContent className="w-52">
-                  {PANEL_IDS.map((id) => (
-                    <DropdownMenuItem key={id} onClick={() => openPanel(id)}>
-                      {panelTitle(id)}
-                    </DropdownMenuItem>
-                  ))}
-                </DropdownMenuSubContent>
-              </DropdownMenuSub>
-              <DropdownMenuSeparator />
-              {windowActions}
-              <DropdownMenuSeparator />
-              <DropdownMenuItem
-                onClick={() => {
-                  saveLayout();
-                  toast.add({ title: 'Layout saved', description: 'Synced to your account.' });
-                }}
-              >
-                <Save /> Save layout
-              </DropdownMenuItem>
-              <DropdownMenuItem
-                onClick={() => {
-                  resetLayout();
-                  toast.add({ title: 'Layout reset — workspace empty' });
-                }}
-              >
-                <RotateCcw /> Reset layout (close all)
-              </DropdownMenuItem>
-              <DropdownMenuSeparator />
-              <DropdownMenuItem onClick={toggleSidebar}>
-                <PanelLeft /> Toggle sidebar
-                <DropdownMenuShortcut>{bindingLabel('view.toggle-sidebar')}</DropdownMenuShortcut>
-              </DropdownMenuItem>
-              <DropdownMenuItem onClick={() => openPanel('settings')}>
-                <Settings /> Settings
-              </DropdownMenuItem>
-              {menu.context === 'generic' ? (
-                <>
-                  <DropdownMenuSeparator />
-                  {editLayoutItem}
-                </>
-              ) : null}
+              {targetHeader}
+              {targetItems}
+              {sendToSubmenu}
+              {providerExtras}
+              {primaryItems}
+              {targetItems || providerExtras || primaryItems ? <DropdownMenuSeparator /> : null}
+              {submenuTail}
             </>
           )}
         </DropdownMenuContent>

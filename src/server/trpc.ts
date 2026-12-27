@@ -1,13 +1,15 @@
-import { TRPCError } from '@trpc/server';
 import { eq } from 'drizzle-orm';
 import { z } from 'zod';
 import { checkDatabase } from '../db';
 import { layouts } from '../db/schema';
 import { acpRouter } from './acp';
+import { assertWriteBaseCurrent } from './assert-write-base-current';
 import { auth, configuredProviders } from './auth';
+import { jsonObjectWithinBytes } from './bounded-json';
 import { browserRouter } from './browser';
 import { chatRouter } from './chat';
 import { clipboardRouter } from './clipboard';
+import { contextRouter } from './context-bus';
 import { databaseRouter } from './database';
 import { diagramsRouter } from './diagrams';
 import { documentRouter } from './document';
@@ -19,7 +21,10 @@ import { keychainRouter } from './keychain';
 import { pdfRouter } from './pdf';
 import { percyRouter } from './percy';
 import { protectedProcedure, providerAccessToken, providerFetch, requireDb, t } from './procedure';
+import { profilesRouter } from './profiles';
+import { reposRouter } from './repos';
 import { settingsRouter } from './settings';
+import { setupRouter } from './setup';
 
 export type { Context } from './procedure';
 
@@ -35,11 +40,15 @@ export const appRouter = t.router({
   authProviders: t.procedure.query(() => configuredProviders),
   db: databaseRouter,
   settings: settingsRouter,
+  setup: setupRouter,
+  profiles: profilesRouter,
   diagrams: diagramsRouter,
   files: filesRouter,
   git: gitRouter,
+  repos: reposRouter,
   githubAuth: githubAuthRouter,
   chat: chatRouter,
+  context: contextRouter,
   clipboard: clipboardRouter,
   acp: acpRouter,
   percy: percyRouter,
@@ -61,22 +70,22 @@ export const appRouter = t.router({
       return { data: row.data as unknown, updatedAt: row.updatedAt.toISOString() };
     }),
     save: protectedProcedure
-      .input(z.object({ data: z.unknown() }))
+      .input(
+        z.object({
+          data: jsonObjectWithinBytes(MAX_LAYOUT_BYTES),
+          baseUpdatedAt: z.string().max(64).optional(),
+        }),
+      )
       .mutation(async ({ ctx, input }) => {
-        if (typeof input.data !== 'object' || input.data === null || Array.isArray(input.data)) {
-          throw new TRPCError({
-            code: 'BAD_REQUEST',
-            message: 'Layout data must be a JSON object',
-          });
-        }
-        const serialized = JSON.stringify(input.data);
-        if (Buffer.byteLength(serialized, 'utf8') > MAX_LAYOUT_BYTES) {
-          throw new TRPCError({
-            code: 'PAYLOAD_TOO_LARGE',
-            message: 'Layout data exceeds 512 KB',
-          });
-        }
         const db = requireDb();
+        if (input.baseUpdatedAt) {
+          const [row] = await db
+            .select({ updatedAt: layouts.updatedAt })
+            .from(layouts)
+            .where(eq(layouts.userId, ctx.session.user.id))
+            .limit(1);
+          assertWriteBaseCurrent(input.baseUpdatedAt, row?.updatedAt);
+        }
         const updatedAt = new Date();
         await db
           .insert(layouts)

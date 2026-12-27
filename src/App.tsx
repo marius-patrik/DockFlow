@@ -1,17 +1,23 @@
 import { QueryClient, QueryClientProvider, useQuery } from '@tanstack/react-query';
 import { createTRPCClient, httpBatchLink } from '@trpc/client';
 import { DockviewReact, themeDark, themeLight } from 'dockview-react';
-import { useEffect, useRef, useState } from 'react';
+import { lazy, Suspense, useCallback, useEffect, useRef, useState } from 'react';
 import { Plus } from '@/components/AnimatedIcon';
 import { AppFooter } from '@/components/AppFooter';
 import { AppSidebar } from '@/components/AppSidebar';
-import { AuthDialog } from '@/components/AuthControls';
-import { ClipboardManagerDialog, ClipboardSync } from '@/components/ClipboardManager';
-import { CommandPalette } from '@/components/CommandPalette';
+import { ClipboardSync } from '@/components/ClipboardSync';
+import { ContextProducers } from '@/components/ContextProducers';
 import { GlobalContextMenu } from '@/components/GlobalContextMenu';
 import { GroupHeaderActions, GroupHeaderLeftActions } from '@/components/GroupHeaderActions';
 import { FloatingOmnibar } from '@/components/Omnibar';
+import {
+  PinnedActivityBar,
+  PinnedAppsHost,
+  PinnedEdgeDock,
+  usePinnedPlacement,
+} from '@/components/PinnedApps';
 import { PANEL_ICONS } from '@/components/panel-icons';
+import { SetupChecklist } from '@/components/SetupChecklist';
 import { ShellLayoutProvider } from '@/components/ShellLayout';
 import { TitleBar } from '@/components/TitleBar';
 import { Button } from '@/components/ui/button';
@@ -26,8 +32,33 @@ import {
 import { SidebarInset, SidebarProvider } from '@/components/ui/sidebar';
 import { Toaster } from '@/components/ui/toast';
 import { TooltipProvider } from '@/components/ui/tooltip';
+import { currentAccountEpoch, isCurrentAccount, setCurrentAccount } from '@/lib/account-epoch';
 import { useSession } from '@/lib/auth-client';
-import { installClipboardCapture, openClipboardManager } from '@/lib/clipboard';
+import {
+  installClipboardCapture,
+  openClipboardManager,
+  useClipboardManagerOpen,
+} from '@/lib/clipboard';
+
+// Dialogs/palette lazy-load on first open (perf budget: nothing heavy in
+// the shell chunk that is not visible at first paint).
+const AuthDialog = lazy(() =>
+  import('@/components/AuthControls').then((m) => ({ default: m.AuthDialog })),
+);
+const ClipboardManagerDialog = lazy(() =>
+  import('@/components/ClipboardManager').then((m) => ({ default: m.ClipboardManagerDialog })),
+);
+const CommandPalette = lazy(() =>
+  import('@/components/CommandPalette').then((m) => ({ default: m.CommandPalette })),
+);
+// Keychain bridge host: owns every page→vault request; lazy so vault
+// crypto stays out of the shell chunk.
+const KeychainBridgeHost = lazy(() =>
+  import('@/components/keychain/KeychainBridgeHost').then((m) => ({
+    default: m.KeychainBridgeHost,
+  })),
+);
+
 import {
   bindingLabel,
   handleKeybindingEvent,
@@ -48,18 +79,26 @@ import {
   ensureLayoutWiring,
   initLayout,
   isSecondaryLocation,
+  isSecondarySidebarSide,
   loadLayout,
   maximizeActivePanel,
   openPanel,
   openPanelInSecondary,
+  openPanelInSecondarySidebar,
   PANEL_IDS,
   panelTitle,
+  prefetchPanelsOnIdle,
   setLayoutSyncHandler,
   setSecondaryPanelLocation,
+  setSecondarySidebarSide,
+  setSecondarySidebarWidth,
   splitPanel,
   toggleSecondaryPanel,
+  toggleSecondarySidebar,
   useDockAreaState,
 } from '@/lib/layout';
+import { isPinnedActivityBarSide, isPinnedDockPosition } from '@/lib/pinned-placement';
+import { createRevisionedSaveQueue } from '@/lib/save-queue/create-revisioned-save-queue';
 import {
   applySettings,
   getSettingsValues,
@@ -67,6 +106,11 @@ import {
   subscribeSettings,
   useSetting,
 } from '@/lib/settings';
+import {
+  noteSettingsServerUpdatedAt,
+  settingsSaveQueue,
+  settingsServerUpdatedAt,
+} from '@/lib/settings-save-queue';
 import { runActiveToolbarAction } from '@/lib/toolbar';
 import { TRPCProvider, useTRPC, useTRPCClient } from '@/lib/trpc';
 import { useFileWatch } from '@/lib/watch';
@@ -84,6 +128,31 @@ function useLayoutSync() {
   const { data: session } = useSession();
   const userId = session?.user.id ?? null;
   const appliedFor = useRef<string | null>(null);
+  // Layout writes sequence through one revisioned queue; the debounce
+  // only decides when to enqueue (docs/plans/async-ownership.md).
+  const layoutQueueRef = useRef(createRevisionedSaveQueue());
+  const layoutBaseRef = useRef<string | undefined>(undefined);
+  const enqueueLayoutSave = useCallback(
+    (blob: LayoutBlob) => {
+      const epoch = currentAccountEpoch();
+      const queue = layoutQueueRef.current;
+      queue.enqueue(async () => {
+        if (!isCurrentAccount(epoch)) return;
+        const result = await client.layouts.save.mutate({
+          data: blob,
+          baseUpdatedAt: layoutBaseRef.current,
+        });
+        layoutBaseRef.current = result.updatedAt;
+        if (isCurrentAccount(epoch)) {
+          useAppStore.setState({ layoutUpdatedAt: result.updatedAt });
+        }
+      });
+      void queue.flush().catch(() => {
+        // Offline / conflict / signed out mid-save: local copy stands.
+      });
+    },
+    [client],
+  );
 
   const serverLayout = useQuery({
     ...trpc.layouts.get.queryOptions(),
@@ -99,22 +168,13 @@ function useLayoutSync() {
     let timer: ReturnType<typeof setTimeout> | null = null;
     setLayoutSyncHandler((blob: LayoutBlob) => {
       if (timer) clearTimeout(timer);
-      timer = setTimeout(() => {
-        client.layouts.save
-          .mutate({ data: blob })
-          .then((result) => {
-            useAppStore.setState({ layoutUpdatedAt: result.updatedAt });
-          })
-          .catch(() => {
-            // Offline or signed out mid-save: localStorage copy still stands.
-          });
-      }, 800);
+      timer = setTimeout(() => enqueueLayoutSave(blob), 800);
     });
     return () => {
       if (timer) clearTimeout(timer);
       setLayoutSyncHandler(null);
     };
-  }, [userId, client]);
+  }, [userId, enqueueLayoutSave]);
 
   useEffect(() => {
     if (!userId || serverLayout.isPending) return;
@@ -122,16 +182,14 @@ function useLayoutSync() {
       const local = useAppStore.getState().layoutBlob;
       if (local && appliedFor.current !== `${userId}:empty`) {
         appliedFor.current = `${userId}:empty`;
-        client.layouts.save
-          .mutate({ data: local })
-          .then((result) => useAppStore.setState({ layoutUpdatedAt: result.updatedAt }))
-          .catch(() => {});
+        enqueueLayoutSave(local);
       }
       return;
     }
     const key = `${userId}:${serverLayout.data.updatedAt}`;
     if (appliedFor.current === key) return;
     appliedFor.current = key;
+    layoutBaseRef.current = serverLayout.data.updatedAt;
     const localUpdatedAt = useAppStore.getState().layoutUpdatedAt;
     const serverNewer =
       !localUpdatedAt ||
@@ -143,59 +201,69 @@ function useLayoutSync() {
     } else if (!serverNewer) {
       // Local copy is newer: push it up so the account catches up.
       const local = useAppStore.getState().layoutBlob;
-      if (local) {
-        client.layouts.save
-          .mutate({ data: local })
-          .then((result) => useAppStore.setState({ layoutUpdatedAt: result.updatedAt }))
-          .catch(() => {});
-      }
+      if (local) enqueueLayoutSave(local);
     }
-  }, [userId, serverLayout.data, serverLayout.isPending, client]);
+  }, [userId, serverLayout.data, serverLayout.isPending, enqueueLayoutSave]);
 }
 
 /**
- * Empty main area: with no grid group there is no group card for
- * index.css to paint chrome on, so the hint itself is the main card —
- * same border, background and --main-effective-radius (appearance.
- * mainCorners) as a group card, inset half --main-inset from the main
- * slot boundary on every side. The slot boundary moves with the
- * secondary area: when it is visible (expanded or collapsed strip)
- * the card stops half an inset short of it, so the hint stays centred
- * in the main card while the secondary has tabs. Pointer events pass
- * through (except the buttons) so tab drags still land on the grid.
+ * Empty main area: the tab bar never disappears — an empty grid group
+ * stays (lib/layout ensureMainGroup) and paints the card + header, so
+ * this hint is only the centred content below that header, inset half
+ * --main-inset from the main slot boundary on every side. The slot
+ * boundary moves with the secondary area: when it is visible (expanded
+ * or collapsed strip) the hint stops half an inset short of it, so it
+ * stays centred in the main card while the secondary has tabs. Pointer
+ * events pass through (except the buttons) so tab drags land on the grid.
  */
 function EmptyWorkspace({ onOpenPalette }: { onOpenPalette: () => void }) {
   const paletteBinding = useKeybindingsVersionLabel('palette.open');
   const sidebarBinding = useKeybindingsVersionLabel('view.toggle-sidebar');
   const location = useAppStore((state) => state.secondaryLocation);
-  const { secondarySlotSize } = useDockAreaState();
+  const sidebarSide = useAppStore((state) => state.secondarySidebarSide);
+  const { secondarySlotSize, secondarySidebarSlotSize } = useDockAreaState();
   const halfInset = 'calc(var(--main-gap) / 2)';
-  const slotEdge = `calc(${secondarySlotSize}px + var(--main-gap) / 2)`;
+  // Each side's inset stops half a gap short of whichever edge area
+  // occupies it (panel and secondary sidebar never share a side).
+  const sideInset = (side: 'top' | 'bottom' | 'left' | 'right') => {
+    const slot =
+      location === side ? secondarySlotSize : sidebarSide === side ? secondarySidebarSlotSize : 0;
+    return slot > 0 ? `calc(${slot}px + var(--main-gap) / 2)` : halfInset;
+  };
   const style: React.CSSProperties = {
-    top: location === 'top' && secondarySlotSize > 0 ? slotEdge : halfInset,
-    bottom: location === 'bottom' && secondarySlotSize > 0 ? slotEdge : halfInset,
-    left: location === 'left' && secondarySlotSize > 0 ? slotEdge : halfInset,
-    right: location === 'right' && secondarySlotSize > 0 ? slotEdge : halfInset,
+    // Below the always-present empty-group tab bar (header height
+    // includes its border, like EdgeAreaEmptyHint's content box).
+    top: `calc(${sideInset('top')} + var(--tabbar-height))`,
+    bottom: sideInset('bottom'),
+    left: sideInset('left'),
+    right: sideInset('right'),
   };
   return (
     <div
-      className="pointer-events-none absolute z-10 flex flex-col items-center justify-center gap-3 overflow-hidden rounded-(--main-effective-radius) border border-(--main-border) bg-(--main-background) px-4 text-center text-(--main-foreground)"
+      className="pointer-events-none absolute z-10 flex flex-col items-center justify-center gap-3 overflow-hidden px-4 text-center text-(--main-foreground)"
       style={style}
     >
-      <p className="text-2xl font-semibold tracking-tight text-muted-foreground/60">Dockflow</p>
-      <p className="max-w-sm text-sm text-muted-foreground">
-        Nothing open. Pick a panel from the sidebar, or search files and commands.
-      </p>
-      <div className="pointer-events-auto flex gap-2">
-        <Button variant="outline" size="sm" onClick={onOpenPalette}>
-          Search… <kbd className="ml-1 text-xs text-muted-foreground">{paletteBinding}</kbd>
-        </Button>
-        <Button variant="ghost" size="sm" onClick={() => openPanel('files')}>
-          Open Files
-        </Button>
-        <Button variant="ghost" size="sm" onClick={() => openPanel('settings')}>
-          Settings
-        </Button>
+      <div className="flex max-h-full flex-col items-center gap-3 overflow-y-auto py-4">
+        <p className="text-2xl font-semibold tracking-tight">Welcome to Dockflow</p>
+        <p className="max-w-md text-sm text-balance text-muted-foreground">
+          Your files, code, git, GitHub, chat, browser, documents and keychain in one
+          workspace. Start with one of these, or search everything.
+        </p>
+        <div className="pointer-events-auto flex flex-wrap justify-center gap-2">
+          <Button variant="outline" size="sm" onClick={() => openPanel('files')}>
+            Open Files
+          </Button>
+          <Button variant="outline" size="sm" onClick={() => openPanel('chat')}>
+            Start a chat
+          </Button>
+          <Button variant="outline" size="sm" onClick={() => openPanel('document')}>
+            New document
+          </Button>
+          <Button variant="outline" size="sm" onClick={onOpenPalette}>
+            Search… <kbd className="ml-1 text-xs text-muted-foreground">{paletteBinding}</kbd>
+          </Button>
+        </div>
+        <SetupChecklist />
       </div>
       <p className="text-xs text-muted-foreground/70">
         {paletteBinding} palette · {sidebarBinding} sidebar · right-click for actions
@@ -205,22 +273,34 @@ function EmptyWorkspace({ onOpenPalette }: { onOpenPalette: () => void }) {
 }
 
 /**
- * Empty secondary area: hint + "+" tab-type dropdown, overlaid on the
- * edge group's content area (below its tab bar). The tab bar's own +
- * (GroupHeaderActions) works too; this is the discoverable empty state.
- * Default is empty — no panel is auto-opened here.
+ * Empty edge area (secondary panel / secondary sidebar): hint + "+"
+ * tab-type dropdown, overlaid on the edge group's content area (below
+ * its tab bar). The tab bar's own + (GroupHeaderActions) works too;
+ * this is the discoverable empty state. Default is empty — no panel
+ * is auto-opened here.
  */
-function SecondaryEmptyHint() {
-  const open = useAppStore((state) => state.secondaryOpen);
-  const empty = useAppStore((state) => state.secondaryEmpty);
-  const location = useAppStore((state) => state.secondaryLocation);
-  const size = useAppStore((state) => state.secondarySize);
+function EdgeAreaEmptyHint({
+  name,
+  open,
+  empty,
+  location,
+  size,
+  onOpenPanel,
+}: {
+  /** e.g. 'Secondary panel' / 'Secondary sidebar'. */
+  name: string;
+  open: boolean;
+  empty: boolean;
+  location: 'bottom' | 'right' | 'left' | 'top';
+  size: number;
+  onOpenPanel: (id: (typeof PANEL_IDS)[number]) => void;
+}) {
   if (!open || !empty || size <= 0) return null;
-  // Exact content box of the secondary card (index.css): the edge slot
-  // is padded half --main-inset, the card border is --border-width,
-  // and the header (always on top) is --tabbar-height tall including
-  // its border. Centring in the raw slot instead left the hint half a
-  // gap + half a header off the visible content area.
+  // Exact content box of the area card (index.css): the edge slot is
+  // padded half --main-gap, the card border is --border-width, and the
+  // header (always on top) is --tabbar-height tall including its
+  // border. Centring in the raw slot instead left the hint half a gap
+  // + half a header off the visible content area.
   const inset = 'calc(var(--main-gap) / 2 + var(--border-width))';
   const belowHeader = 'calc(var(--main-gap) / 2 + var(--tabbar-height))';
   const contentHeight = `calc(${size}px - var(--main-gap) - var(--border-width) - var(--tabbar-height))`;
@@ -239,7 +319,7 @@ function SecondaryEmptyHint() {
       style={style}
     >
       <p className="max-w-xs text-sm text-muted-foreground">
-        Secondary panel is empty. Drag a tab here, or add one:
+        {name} is empty. Drag a tab here, or add one:
       </p>
       <DropdownMenu>
         <DropdownMenuTrigger
@@ -251,11 +331,11 @@ function SecondaryEmptyHint() {
         />
         <DropdownMenuContent align="center" className="w-52">
           <DropdownMenuGroup>
-            <DropdownMenuLabel>Open in secondary panel</DropdownMenuLabel>
+            <DropdownMenuLabel>Open in {name.toLowerCase()}</DropdownMenuLabel>
             {PANEL_IDS.map((id) => {
               const Icon = PANEL_ICONS[id];
               return (
-                <DropdownMenuItem key={id} onClick={() => openPanelInSecondary(id)}>
+                <DropdownMenuItem key={id} onClick={() => onOpenPanel(id)}>
                   <Icon size={16} animateOnHover />
                   {panelTitle(id)}
                 </DropdownMenuItem>
@@ -265,6 +345,37 @@ function SecondaryEmptyHint() {
         </DropdownMenuContent>
       </DropdownMenu>
     </div>
+  );
+}
+
+function SecondaryEmptyHints() {
+  const panelOpen = useAppStore((state) => state.secondaryOpen);
+  const panelEmpty = useAppStore((state) => state.secondaryEmpty);
+  const panelLocation = useAppStore((state) => state.secondaryLocation);
+  const panelSize = useAppStore((state) => state.secondarySize);
+  const sidebarOpen = useAppStore((state) => state.secondarySidebarOpen);
+  const sidebarEmpty = useAppStore((state) => state.secondarySidebarEmpty);
+  const sidebarSide = useAppStore((state) => state.secondarySidebarSide);
+  const sidebarSize = useAppStore((state) => state.secondarySidebarSize);
+  return (
+    <>
+      <EdgeAreaEmptyHint
+        name="Secondary panel"
+        open={panelOpen}
+        empty={panelEmpty}
+        location={panelLocation}
+        size={panelSize}
+        onOpenPanel={openPanelInSecondary}
+      />
+      <EdgeAreaEmptyHint
+        name="Secondary sidebar"
+        open={sidebarOpen}
+        empty={sidebarEmpty}
+        location={sidebarSide}
+        size={sidebarSize}
+        onOpenPanel={openPanelInSecondarySidebar}
+      />
+    </>
   );
 }
 
@@ -284,6 +395,34 @@ function DockflowShell() {
   const secondaryOpen = useAppStore((state) => state.secondaryOpen);
   const secondaryLocation = useAppStore((state) => state.secondaryLocation);
   const secondaryLocationSetting = useSetting<string>('general.secondaryPanelLocation');
+  const secondarySidebarOpen = useAppStore((state) => state.secondarySidebarOpen);
+  const secondarySidebarSide = useAppStore((state) => state.secondarySidebarSide);
+  const secondarySidebarSideSetting = useSetting<string>('general.secondarySidebarSide');
+  const secondarySidebarWidthSetting = useSetting<number>('general.secondarySidebarWidth');
+  const pinnedPlacement = usePinnedPlacement();
+  const pinnedActivityBarSideSetting = useSetting<string>('general.pinnedActivityBarSide');
+  const pinnedDockPositionSetting = useSetting<string>('general.pinnedDockPosition');
+  // Vertical pinned surfaces (activity bar / side edge dock) sit in the
+  // shell row at their own edge, independent of the main sidebar side:
+  // DOM-first is the left edge in a row, the right edge in row-reverse.
+  const pinnedSurfaceSide =
+    pinnedPlacement === 'activity-bar'
+      ? isPinnedActivityBarSide(pinnedActivityBarSideSetting)
+        ? pinnedActivityBarSideSetting
+        : 'left'
+      : pinnedPlacement === 'dock-edge' &&
+          isPinnedDockPosition(pinnedDockPositionSetting) &&
+          pinnedDockPositionSetting !== 'bottom'
+        ? pinnedDockPositionSetting
+        : null;
+  const pinnedSurface =
+    pinnedPlacement === 'activity-bar' ? (
+      <PinnedActivityBar />
+    ) : pinnedSurfaceSide ? (
+      <PinnedEdgeDock />
+    ) : null;
+  const pinnedSurfaceFirst =
+    pinnedSurfaceSide !== null && (pinnedSurfaceSide === 'left') !== (sidebarPosition === 'right');
   const [sidebarOpen, setSidebarOpen] = useState(
     () => loadLocalSettings().values['appearance.sidebarCollapsed'] !== true,
   );
@@ -300,6 +439,11 @@ function DockflowShell() {
   // Clipboard history capture (copy/cut/paste anywhere in the app).
   useEffect(() => installClipboardCapture(), []);
 
+  // Warm panel chunks on idle so first panel opens are instant.
+  useEffect(() => {
+    prefetchPanelsOnIdle();
+  }, []);
+
   // Sidebar collapsed setting applies live.
   useEffect(() => {
     if (typeof sidebarCollapsed === 'boolean') setSidebarOpen(!sidebarCollapsed);
@@ -315,20 +459,71 @@ function DockflowShell() {
     }
   }, [secondaryLocationSetting]);
 
-  // Account-sync settings changes made outside the Settings panel
-  // (pinned panels, keybindings) — debounced, merged record.
+  // Secondary sidebar side setting applies live (moves its tabs;
+  // independent of the main sidebar's side).
   useEffect(() => {
-    if (!session) return;
+    if (
+      isSecondarySidebarSide(secondarySidebarSideSetting) &&
+      secondarySidebarSideSetting !== useAppStore.getState().secondarySidebarSide
+    ) {
+      setSecondarySidebarSide(secondarySidebarSideSetting);
+    }
+  }, [secondarySidebarSideSetting]);
+
+  // Secondary sidebar width setting applies live when open. First run
+  // is skipped: a restored layout's dragged width wins over the
+  // default until the user actually changes the setting.
+  const widthSettingSeen = useRef(false);
+  useEffect(() => {
+    if (!widthSettingSeen.current) {
+      widthSettingSeen.current = true;
+      return;
+    }
+    if (typeof secondarySidebarWidthSetting === 'number') {
+      setSecondarySidebarWidth(secondarySidebarWidthSetting);
+    }
+  }, [secondarySidebarWidthSetting]);
+
+  // Account identity for async work + mirrors: on sign-in/out/switch,
+  // apply that account's own local settings before any sync write, so
+  // values only ever belong to the current account.
+  const shellUserId = session?.user.id ?? null;
+  const shellAccountRef = useRef<string | null | undefined>(undefined);
+  useEffect(() => {
+    setCurrentAccount(shellUserId);
+    if (shellAccountRef.current === shellUserId) return;
+    const first = shellAccountRef.current === undefined;
+    shellAccountRef.current = shellUserId;
+    if (first && !shellUserId) return;
+    applySettings(loadLocalSettings(shellUserId).values);
+  }, [shellUserId]);
+
+  // Account-sync settings changes made outside the Settings panel
+  // (pinned panels, keybindings) — debounced, merged record, sequenced
+  // through the shared settings save queue. The last-synced snapshot
+  // decides what is a change, so the first real change after sign-in
+  // syncs like every other (docs/plans/async-ownership.md).
+  useEffect(() => {
+    if (!shellUserId) return;
     let timer: ReturnType<typeof setTimeout> | null = null;
-    let first = true;
+    let lastSynced = JSON.stringify(getSettingsValues());
     const unsubscribe = subscribeSettings(() => {
-      if (first) {
-        first = false;
-        return;
-      }
+      const snapshot = JSON.stringify(getSettingsValues());
+      if (snapshot === lastSynced) return;
+      lastSynced = snapshot;
       if (timer) clearTimeout(timer);
       timer = setTimeout(() => {
-        client.settings.save.mutate({ data: getSettingsValues() }).catch(() => {
+        const epoch = currentAccountEpoch();
+        const data = JSON.parse(snapshot) as Record<string, unknown>;
+        settingsSaveQueue.enqueue(async () => {
+          if (!isCurrentAccount(epoch)) return;
+          const result = await client.settings.save.mutate({
+            data,
+            baseUpdatedAt: settingsServerUpdatedAt() ?? undefined,
+          });
+          noteSettingsServerUpdatedAt(result.updatedAt);
+        });
+        void settingsSaveQueue.flush().catch(() => {
           // Local copy stands; next change retries.
         });
       }, 800);
@@ -337,7 +532,7 @@ function DockflowShell() {
       if (timer) clearTimeout(timer);
       unsubscribe();
     };
-  }, [session, client]);
+  }, [shellUserId, client]);
 
   // HMR can reload layout/store modules without remounting Dockview, which
   // would strand openPanel/openFile; re-assert the wiring on every render.
@@ -430,6 +625,13 @@ function DockflowShell() {
         handler: toggleSecondaryPanel,
       }),
       registerCommand({
+        id: 'view.toggle-secondary-sidebar',
+        label: 'Toggle secondary sidebar',
+        category: 'View',
+        defaultBinding: 'mod+alt+b',
+        handler: toggleSecondarySidebar,
+      }),
+      registerCommand({
         id: 'view.edit-shell-layout',
         label: 'Edit shell layout',
         category: 'View',
@@ -477,6 +679,9 @@ function DockflowShell() {
         } as React.CSSProperties
       }
     >
+      <a href="#main-content" className="skip-link">
+        Skip to workspace
+      </a>
       <SidebarProvider
         open={sidebarOpen}
         onOpenChange={setSidebarOpen}
@@ -488,6 +693,7 @@ function DockflowShell() {
           <div
             className={`flex min-h-0 w-full flex-1 ${sidebarPosition === 'right' ? 'flex-row-reverse' : ''}`}
           >
+            {pinnedSurfaceFirst ? pinnedSurface : null}
             <AppSidebar />
             <SidebarInset className="min-h-0 min-w-0">
               {!titlebarFull ? <TitleBar /> : null}
@@ -498,7 +704,7 @@ function DockflowShell() {
                   (index.css), so every visible gap is exactly
                   --main-inset and the grid fills this content box
                   exactly — no margin/padding compensation anywhere. */}
-              <main className="relative min-h-0 flex-1 bg-transparent p-[calc(var(--main-gap)/2)]">
+              <main id="main-content" tabIndex={-1} className="relative min-h-0 flex-1 bg-transparent p-[calc(var(--main-gap)/2)] outline-none">
                 <div
                   // Positioning box only, exactly filling <main>'s content
                   // box: card chrome (border/background/radius) is painted
@@ -509,6 +715,8 @@ function DockflowShell() {
                   // index.css (.dv-shell-middle-column .dv-grid-view).
                   data-secondary-open={secondaryOpen || undefined}
                   data-secondary-location={secondaryLocation}
+                  data-secondary-sidebar-open={secondarySidebarOpen || undefined}
+                  data-secondary-sidebar-side={secondarySidebarSide}
                   className="dockflow-main-card relative h-full w-full min-h-0 min-w-0 text-(--main-foreground)"
                   style={
                     {
@@ -529,9 +737,12 @@ function DockflowShell() {
                     // bar's empty space is the move handle (shift+drag /
                     // long-press redocks, per Dockview's tabbar mode).
                     floatingGroupDragHandle="tabbar"
-                    // Floating windows may overlap sidebar/titlebar/statusbar
-                    // (z 40 via --dv-overlay-z-index, below menus/dialogs z-50);
-                    // dragging is bounded by the viewport, not the card.
+                    // Floating windows overlap the entire UI
+                    // (sidebar/titlebar/statusbar/secondary; z 40 via
+                    // --dv-overlay-z-index, below menus/dialogs z-50).
+                    // Dockview clamps drag/resize to the overlay host,
+                    // which index.css pins to the viewport — without that,
+                    // boundedWithinViewport meant bounded within this card.
                     floatingGroupBounds="boundedWithinViewport"
                     onReady={(event) => {
                       initLayout(event);
@@ -541,22 +752,58 @@ function DockflowShell() {
                   {layoutReady && mainEmpty && !secondaryMaximized ? (
                     <EmptyWorkspace onOpenPalette={() => setPaletteOpen(true)} />
                   ) : null}
-                  {layoutReady ? <SecondaryEmptyHint /> : null}
+                  {layoutReady ? <SecondaryEmptyHints /> : null}
                 </div>
               </main>
               {!statusbarFull ? <AppFooter /> : null}
             </SidebarInset>
+            {!pinnedSurfaceFirst ? pinnedSurface : null}
           </div>
+          {/* Floating dock overlays; bottom edge dock takes flow space
+              between the shell row and the status bar (taskbar). */}
+          <PinnedAppsHost />
           {statusbarFull ? <AppFooter /> : null}
         </ShellLayoutProvider>
       </SidebarProvider>
       <FloatingOmnibar />
       <ClipboardSync />
-      <ClipboardManagerDialog />
-      <CommandPalette open={paletteOpen} onOpenChange={setPaletteOpen} />
-      <AuthDialog />
+      <ContextProducers />
+      <Suspense fallback={null}>
+        <KeychainBridgeHost />
+      </Suspense>
+      <LazyDialogs paletteOpen={paletteOpen} setPaletteOpen={setPaletteOpen} />
       <Toaster />
     </div>
+  );
+}
+
+function LazyDialogs({
+  paletteOpen,
+  setPaletteOpen,
+}: {
+  paletteOpen: boolean;
+  setPaletteOpen: (open: boolean) => void;
+}) {
+  const authOpen = useAppStore((state) => state.authDialogOpen);
+  const clipboardOpen = useClipboardManagerOpen();
+  const [everPalette, setEverPalette] = useState(false);
+  const [everAuth, setEverAuth] = useState(false);
+  const [everClipboard, setEverClipboard] = useState(false);
+  useEffect(() => {
+    if (paletteOpen) setEverPalette(true);
+  }, [paletteOpen]);
+  useEffect(() => {
+    if (authOpen) setEverAuth(true);
+  }, [authOpen]);
+  useEffect(() => {
+    if (clipboardOpen) setEverClipboard(true);
+  }, [clipboardOpen]);
+  return (
+    <Suspense fallback={null}>
+      {everClipboard ? <ClipboardManagerDialog /> : null}
+      {everPalette ? <CommandPalette open={paletteOpen} onOpenChange={setPaletteOpen} /> : null}
+      {everAuth ? <AuthDialog /> : null}
+    </Suspense>
   );
 }
 
@@ -568,7 +815,22 @@ function DelayedTooltipProvider({ children }: { children: React.ReactNode }) {
 }
 
 export default function App() {
-  const [queryClient] = useState(() => new QueryClient());
+  const [queryClient] = useState(
+    () =>
+      new QueryClient({
+        defaultOptions: {
+          queries: {
+            // Server data is mostly account/workspace state: serve cache
+            // instantly, revalidate in background. Live surfaces opt out
+            // with their own staleTime/refetchInterval.
+            staleTime: 30_000,
+            gcTime: 5 * 60_000,
+            refetchOnWindowFocus: false,
+            retry: 1,
+          },
+        },
+      }),
+  );
   const [trpcClient] = useState(() =>
     createTRPCClient<AppRouter>({
       links: [httpBatchLink({ url: '/api/trpc' })],

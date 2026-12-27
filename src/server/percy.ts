@@ -78,7 +78,11 @@ async function requireOwner(candidate: BridgeUser): Promise<void> {
 }
 
 /** Write inbox/<uuid>.json atomically (tmp file + rename in the same dir). */
-export async function sendPercyMessage(sender: BridgeUser, text: string): Promise<{ id: string }> {
+export async function sendPercyMessage(
+  sender: BridgeUser,
+  text: string,
+  context?: unknown[],
+): Promise<{ id: string }> {
   const dirs = await ensureBridgeDirs();
   const id = randomUUID();
   const payload = {
@@ -86,6 +90,8 @@ export async function sendPercyMessage(sender: BridgeUser, text: string): Promis
     ts: new Date().toISOString(),
     user: { id: sender.id, email: sender.email, name: sender.name },
     text,
+    // Context bus items, additive (docs/plans/context-bus.md §4).
+    ...(context && context.length > 0 ? { context } : {}),
   };
   const tmp = path.join(dirs.inbox, `.${id}.tmp-${randomUUID()}`);
   await writeFile(tmp, `${JSON.stringify(payload, null, 2)}\n`, 'utf8');
