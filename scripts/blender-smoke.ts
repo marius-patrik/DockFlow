@@ -136,6 +136,8 @@ import {
   uvLayoutSvg,
   uvStatistics,
 } from '../src/lib/blender/uv-unwrap';
+import { evaluateNumericExpression, inputReadout, normalizeInput } from '../src/lib/blender/input';
+import { applyInputOperator } from '../src/lib/blender/input-operators';
 import { normalizeWorkspaces, workspacesReadout } from '../src/lib/blender/workspaces';
 import { applyWorkspacesOperator } from '../src/lib/blender/workspaces-operators';
 import {
@@ -1548,6 +1550,26 @@ check(
   }).output[0]?.includes('<theme') === true,
 );
 
+applyInputOperator(materialDoc, { operator: 'setPreset', preset: 'industryCompatible' });
+check(
+  'input industry preset + resolution',
+  normalizeInput(materialDoc).bindings.length > 80 &&
+    inputReadout(materialDoc, { chord: 'W', context: 'global' }).resolved?.operator ===
+      'transform.translate',
+);
+applyInputOperator(materialDoc, { operator: 'restoreDefaults' });
+check(
+  'input numeric expression + conflicts',
+  Math.abs(evaluateNumericExpression('2cm + 1m').value - 1.02) < 1e-9 &&
+    inputReadout(materialDoc).conflicts.some((conflict) => conflict.kind === 'shell'),
+);
+check(
+  'input keymap export',
+  applyInputOperator(materialDoc, { operator: 'exportKeymap' }).output[0]?.includes(
+    'dockflow-blender-keymap',
+  ) === true,
+);
+
 const tools = buildToolRegistry(appRouter).map((tool) => tool.name);
 for (const expected of [
   'dockflow_blender_list',
@@ -1682,6 +1704,9 @@ for (const expected of [
   'dockflow_blender_workspaces',
   'dockflow_blender_workspacesEvaluate',
   'dockflow_blender_workspacesOperator',
+  'dockflow_blender_input',
+  'dockflow_blender_inputEvaluate',
+  'dockflow_blender_inputOperator',
 ]) {
   check(`MCP tool ${expected}`, tools.includes(expected));
 }
