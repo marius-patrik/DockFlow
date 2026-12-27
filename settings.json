@@ -1117,6 +1117,57 @@
           "default": "Default Light Modern"
         },
         {
+          "key": "workbench.welcomePage.walkthroughs.openOnInstall",
+          "label": "Welcome walkthroughs on install",
+          "description": "Show the first-run welcome extras (profile picker and setup checklist) on the empty workspace.",
+          "type": "boolean",
+          "default": true
+        },
+        {
+          "key": "telemetry.telemetryLevel",
+          "label": "Telemetry level",
+          "description": "How much usage telemetry may be sent: off, error, crash, or all. Dockflow sends no telemetry at any level yet; the level is the contract a future sender reads.",
+          "type": "select",
+          "default": "off",
+          "options": [
+            { "value": "off", "label": "Off" },
+            { "value": "error", "label": "Error" },
+            { "value": "crash", "label": "Crash" },
+            { "value": "all", "label": "All" }
+          ]
+        },
+        {
+          "key": "update.channel",
+          "label": "Update channel",
+          "description": "Release channel for app updates: none, stable, or insider.",
+          "type": "select",
+          "default": "stable",
+          "options": [
+            { "value": "none", "label": "None" },
+            { "value": "stable", "label": "Stable" },
+            { "value": "insider", "label": "Insider" }
+          ]
+        },
+        {
+          "key": "extensions.autoUpdate",
+          "label": "Extensions auto update",
+          "description": "Automatically update extensions: all, only enabled extensions, or never.",
+          "type": "select",
+          "default": "true",
+          "options": [
+            { "value": "true", "label": "All extensions" },
+            { "value": "onlyEnabledExtensions", "label": "Only enabled extensions" },
+            { "value": "false", "label": "Never" }
+          ]
+        },
+        {
+          "key": "extensions.ignoreRecommendations",
+          "label": "Ignore extension recommendations",
+          "description": "Do not show recommended-extension notifications.",
+          "type": "boolean",
+          "default": false
+        },
+        {
           "key": "window.title",
           "label": "Window title",
           "description": "Browser tab title template. ${activeEditorShort}, ${rootName} and ${appName} are substituted; empty uses the default.",
@@ -2768,6 +2819,13 @@
               "label": "On exit and window close"
             }
           ]
+        },
+        {
+          "key": "files.watcherExclude",
+          "label": "File watcher exclude",
+          "description": "Comma-separated globs for paths the live file watcher ignores (for example **/node_modules/*/**). Matching changes do not refresh Explorer or Source Control.",
+          "type": "text",
+          "default": ""
         },
         {
           "key": "explorer.sortOrder",

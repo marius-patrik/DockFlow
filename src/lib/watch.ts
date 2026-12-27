@@ -1,6 +1,8 @@
 import { useQueryClient } from '@tanstack/react-query';
 import { useEffect } from 'react';
 import { useSession } from '@/lib/auth-client';
+import { useSetting } from '@/lib/settings';
+import { watcherChangeSurvives } from '@/lib/workbench-options/resolve-settings-batch4';
 
 /**
  * Live file watching: while signed in, keep a WebSocket to /api/watch and
@@ -11,6 +13,7 @@ export function useFileWatch() {
   const { data: session } = useSession();
   const queryClient = useQueryClient();
   const signedIn = Boolean(session);
+  const watcherExclude = useSetting('files.watcherExclude');
 
   useEffect(() => {
     if (!signedIn) return;
@@ -40,8 +43,14 @@ export function useFileWatch() {
       };
       socket.onmessage = (event) => {
         try {
-          const message = JSON.parse(String(event.data)) as { type?: string | undefined };
-          if (message.type === 'change') invalidate();
+          const message = JSON.parse(String(event.data)) as {
+            type?: string | undefined;
+            paths?: unknown;
+          };
+          // files.watcherExclude: changes only under excluded globs
+          // do not refresh Explorer / Source Control.
+          if (message.type === 'change' && watcherChangeSurvives(watcherExclude, message.paths))
+            invalidate();
         } catch {
           // Ignore malformed frames.
         }
@@ -61,5 +70,5 @@ export function useFileWatch() {
       if (reconnectTimer) clearTimeout(reconnectTimer);
       socket?.close();
     };
-  }, [signedIn, queryClient]);
+  }, [signedIn, queryClient, watcherExclude]);
 }

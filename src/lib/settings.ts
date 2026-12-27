@@ -33,6 +33,13 @@ import {
   resolvePreferredThemeName,
   resolveTerminalTabsEnabled,
 } from '@/lib/workbench-options/resolve-settings-batch3';
+import {
+  resolveExtensionsAutoUpdate,
+  resolveIgnoreRecommendations,
+  resolveTelemetryLevel,
+  resolveUpdateChannel,
+  resolveWalkthroughsOpenOnInstall,
+} from '@/lib/workbench-options/resolve-settings-batch4';
 import { resolveShowTabs } from '@/lib/workbench-options/resolve-show-tabs';
 import { resolveWorkbenchOptions } from '@/lib/workbench-options/resolve-workbench-options';
 import {
@@ -51,7 +58,6 @@ import {
  * plus every profile's snapshot inside `appearance.profileState`
  * (docs/plans/settings-per-profile.md).
  */
-
 
 let hotExitGuardInstalled = false;
 /** files.hotExit=off: prompt before leaving with dirty editors. */
@@ -430,9 +436,7 @@ export function applySettings(unmigratedValues: SettingsValues): void {
     const mode = systemMode();
     const preferred = resolvePreferredThemeName(
       merged[
-        mode === 'dark'
-          ? 'workbench.preferredDarkColorTheme'
-          : 'workbench.preferredLightColorTheme'
+        mode === 'dark' ? 'workbench.preferredDarkColorTheme' : 'workbench.preferredLightColorTheme'
       ],
       mode,
     );
@@ -575,6 +579,23 @@ export function applySettings(unmigratedValues: SettingsValues): void {
     : 'off';
   document.documentElement.dataset.hotExit = resolveHotExit(merged['files.hotExit']);
   ensureHotExitGuard();
+  document.documentElement.dataset.walkthroughsOpenOnInstall = resolveWalkthroughsOpenOnInstall(
+    merged['workbench.welcomePage.walkthroughs.openOnInstall'],
+  )
+    ? 'on'
+    : 'off';
+  document.documentElement.dataset.telemetryLevel = resolveTelemetryLevel(
+    merged['telemetry.telemetryLevel'],
+  );
+  document.documentElement.dataset.updateChannel = resolveUpdateChannel(merged['update.channel']);
+  document.documentElement.dataset.extensionsAutoUpdate = resolveExtensionsAutoUpdate(
+    merged['extensions.autoUpdate'],
+  );
+  document.documentElement.dataset.extensionsIgnoreRecommendations = resolveIgnoreRecommendations(
+    merged['extensions.ignoreRecommendations'],
+  )
+    ? 'on'
+    : 'off';
   const tabHeightRaw =
     'editor.tabHeight' in values ? merged['editor.tabHeight'] : previousValues['editor.tabHeight'];
   document.documentElement.dataset.tabHeight = resolveTabHeight(tabHeightRaw);

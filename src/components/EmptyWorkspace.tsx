@@ -18,7 +18,9 @@ import {
   panelTitle,
   useDockAreaState,
 } from '@/lib/layout';
+import { useSetting } from '@/lib/settings';
 import { useTRPC } from '@/lib/trpc';
+import { welcomeExtrasVisible } from '@/lib/workbench-options/resolve-settings-batch4';
 import { useAppStore } from '@/store/app-store';
 
 /**
@@ -81,6 +83,7 @@ export function EmptyWorkspace({ onOpenPalette }: { onOpenPalette: () => void })
     enabled: Boolean(session),
     ...(mirrorConversations.length > 0 ? { placeholderData: mirrorConversations } : {}),
   });
+  const walkthroughsOpenOnInstall = useSetting('workbench.welcomePage.walkthroughs.openOnInstall');
   const launchpad = buildLaunchpad({
     recentFiles,
     conversations: (conversationsQuery.data ?? mirrorConversations) as Conversation[],
@@ -223,12 +226,12 @@ export function EmptyWorkspace({ onOpenPalette }: { onOpenPalette: () => void })
               )}
             </div>
           </>
-        ) : (
+        ) : welcomeExtrasVisible(walkthroughsOpenOnInstall, launchpad.returning) ? (
           <>
             <OnboardingProfilePicker />
             <SetupChecklist />
           </>
-        )}
+        ) : null}
       </div>
       <div
         data-empty-watermark

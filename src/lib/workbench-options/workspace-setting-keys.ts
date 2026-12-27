@@ -69,4 +69,10 @@ export const WORKSPACE_SETTING_KEYS: readonly string[] = [
   'workbench.preferredLightColorTheme',
   'files.hotExit',
   'terminal.integrated.tabs.enabled',
+  'files.watcherExclude',
+  'workbench.welcomePage.walkthroughs.openOnInstall',
+  'telemetry.telemetryLevel',
+  'update.channel',
+  'extensions.autoUpdate',
+  'extensions.ignoreRecommendations',
 ];
