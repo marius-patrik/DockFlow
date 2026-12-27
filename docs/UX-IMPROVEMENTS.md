@@ -573,8 +573,16 @@ UX-fix screenshot sets (`profile-*.png`, `ux-*.png`, `toolbar-*.png`,
   and the Vector side-panel `Num` helper shared by ten panels now
   render the shared control with `useId` field ids; clearing a
   shape width no longer collapses the shape mid-edit.
-  Remaining: the long tail of panel numeric fields (per-panel
-  helpers in 3D/CAD/PCB/Image/Video/Music/Document bars).)
+  Phase 38, docs/plans/ux-phase38.md: adoption wave 5 — every
+  number-valued field in the CAD sidebar sections (CAM helpers,
+  customisation preferences, electronics placement, materials,
+  generative/simulation, sheet-metal stock, drawing calibration,
+  history parameters, documents autosave interval) renders the
+  shared control; clearing Depth/snap/decal width no longer
+  commits 0 or a fallback. Optional/string fields (power W,
+  max-mass filter, face index, calibration) await an
+  optional-value variant. Remaining: PCB/Image/Video/Music/
+  Document-bar helpers.)
 - [ ] **P1** Multi-step flows show progress, allow back without loss,
   summarise before commit.
 - [ ] **P2** Inline AI assist in long text fields (opt-in) with diff

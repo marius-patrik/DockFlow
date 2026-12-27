@@ -3502,3 +3502,15 @@ Older entries: `docs/maintenance-log-archive.md`.
   (theme-managed), shared pinned button PreviewCard (schematic
   thumbnail, state, badge, jump actions), `--pinned-hover-*` vars,
   Windows `both` / macOS `preview` as layout data; unit tests 10/10.
+- 2026-12-27: UX phase 38 numeric-input adoption wave 5 (CAD
+  sections, docs/plans/ux-phase38.md): every number-valued field in
+  the CAD sidebar (CAM/CAM-advanced helpers, customisation
+  preferences, electronics placement, materials/texture/decal,
+  generative, simulation, sheet-metal stock, drawing calibration,
+  history configuration parameters, documents autosave interval)
+  renders the shared NumericInput — draft-until-commit, Esc undo,
+  decimal comma, clamp/step-snap (mm step 0.01, scallop 0.001,
+  integer fields step 1), localised invalid message; optional/
+  string fields (power W, max-mass filter, face index, canvas
+  calibration) annotated as awaiting an optional-value variant.
+  Adoption pins extended; client-only.

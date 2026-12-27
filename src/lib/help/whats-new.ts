@@ -27,6 +27,12 @@ export const WHATS_NEW: WhatsNewEntry[] = [
   {
     date: '2026-12-27',
     title:
+      'CAD number fields behave like numeric settings: clear safely, Esc undoes, decimal commas parse, values clamp and format on blur',
+    surface: 'CAD',
+  },
+  {
+    date: '2026-12-27',
+    title:
       'Slide and Vector inspector number fields behave like numeric settings: clear safely, Esc undoes, values clamp and format on blur',
     surface: 'Slide / Vector',
   },

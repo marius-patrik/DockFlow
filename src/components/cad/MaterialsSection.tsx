@@ -1,5 +1,6 @@
 import { Plus, Trash2 } from 'lucide-react';
 import { useRef, useState } from 'react';
+import { NumericInput } from '@/components/NumericInput';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import {
@@ -193,13 +194,13 @@ export function MaterialsSection({
                 className="text-xs text-muted-foreground"
               >
                 {label}
-                <Input
+                <NumericInput
                   id={`cad-material-${field}`}
-                  type="number"
                   aria-label={label}
+                  step={0.01}
                   className="h-7 text-xs"
                   value={material[field]}
-                  onChange={(event) => editCustomMaterial({ [field]: Number(event.target.value) })}
+                  onChange={(value) => editCustomMaterial({ [field]: value })}
                 />
               </label>
             ))}
@@ -302,17 +303,17 @@ export function MaterialsSection({
         <div className="mt-1 grid grid-cols-3 gap-1">
           <label htmlFor="cad-texture-scale" className="text-xs text-muted-foreground">
             Texture scale
-            <Input
+            <NumericInput
               id="cad-texture-scale"
-              type="number"
               aria-label="Texture scale"
+              step={0.01}
               className="h-7 text-xs"
               value={appearance.texture?.scale ?? 1}
-              onChange={(event) =>
+              onChange={(scale) =>
                 editAppearance({
                   texture: {
                     image: appearance.texture?.image ?? 'procedural:weave',
-                    scale: Number(event.target.value) || 1,
+                    scale,
                     rotation: appearance.texture?.rotation ?? 0,
                     bumpScale: appearance.texture?.bumpScale,
                   },
@@ -322,18 +323,18 @@ export function MaterialsSection({
           </label>
           <label htmlFor="cad-texture-rotation" className="text-xs text-muted-foreground">
             Rotation °
-            <Input
+            <NumericInput
               id="cad-texture-rotation"
-              type="number"
               aria-label="Texture rotation"
+              step={0.01}
               className="h-7 text-xs"
               value={appearance.texture?.rotation ?? 0}
-              onChange={(event) =>
+              onChange={(rotation) =>
                 editAppearance({
                   texture: {
                     image: appearance.texture?.image ?? 'procedural:weave',
                     scale: appearance.texture?.scale ?? 1,
-                    rotation: Number(event.target.value) || 0,
+                    rotation,
                     bumpScale: appearance.texture?.bumpScale,
                   },
                 })
@@ -342,19 +343,19 @@ export function MaterialsSection({
           </label>
           <label htmlFor="cad-bump-scale" className="text-xs text-muted-foreground">
             Bump
-            <Input
+            <NumericInput
               id="cad-bump-scale"
-              type="number"
               aria-label="Bump scale"
+              step={0.01}
               className="h-7 text-xs"
               value={appearance.texture?.bumpScale ?? 0}
-              onChange={(event) =>
+              onChange={(bumpScale) =>
                 editAppearance({
                   texture: {
                     image: appearance.texture?.image ?? 'procedural:weave',
                     scale: appearance.texture?.scale ?? 1,
                     rotation: appearance.texture?.rotation ?? 0,
-                    bumpScale: Number(event.target.value) || 0,
+                    bumpScale,
                   },
                 })
               }
@@ -458,18 +459,17 @@ export function MaterialsSection({
           {decals.map((decal) => (
             <li key={decal.id} className="flex items-center gap-1 text-xs">
               <span className="min-w-0 flex-1 truncate">{decal.name}</span>
-              <Input
-                type="number"
+              <NumericInput
+                id={`cad-decal-${decal.id}-width`}
                 aria-label={`Decal ${decal.name} width mm`}
+                step={0.01}
                 className="h-7 w-16 text-xs"
                 value={decal.scale}
-                onChange={(event) =>
+                onChange={(scale) =>
                   onChange({
                     ...design,
                     decals: decals.map((entry) =>
-                      entry.id === decal.id
-                        ? { ...entry, scale: Number(event.target.value) || entry.scale }
-                        : entry,
+                      entry.id === decal.id ? { ...entry, scale } : entry,
                     ),
                   })
                 }

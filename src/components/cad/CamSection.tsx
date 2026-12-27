@@ -1,6 +1,7 @@
 import { useMutation, useQuery } from '@tanstack/react-query';
 import { Download, Play, Plus, Square, Trash2 } from 'lucide-react';
 import { useEffect, useRef, useState } from 'react';
+import { NumericInput } from '@/components/NumericInput';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { applyCamTemplate, CAM_MACHINES, camToolsForDesign } from '@/lib/cad/cam';
@@ -277,17 +278,17 @@ export function CamSection({
     label: string,
     value: number,
     onValue: (value: number) => void,
-    step = 'any',
+    step = 0.01,
   ) => (
     <label className="block text-xs text-muted-foreground" htmlFor={`cam-${label}`}>
       {label}
-      <Input
+      <NumericInput
         id={`cam-${label}`}
-        type="number"
+        aria-label={label}
         step={step}
         className="h-7 text-xs"
         value={value}
-        onChange={(event) => onValue(Number(event.target.value))}
+        onChange={onValue}
       />
     </label>
   );
@@ -537,8 +538,11 @@ export function CamSection({
                       updateOp({ ...op, surface: { ...op.surface, amplitudeMm: v } }),
                     )}
                   {op.kind === 'scallop-finishing' &&
-                    numberField('Scallop height (mm)', op.scallopHeightMm ?? 0.01, (v) =>
-                      updateOp({ ...op, scallopHeightMm: v }),
+                    numberField(
+                      'Scallop height (mm)',
+                      op.scallopHeightMm ?? 0.01,
+                      (v) => updateOp({ ...op, scallopHeightMm: v }),
+                      0.001,
                     )}
                   {(op.kind === 'steep-shallow' || op.kind === 'flat-finishing') &&
                     numberField('Slope limit (°)', op.slopeThresholdDeg ?? 35, (v) =>
@@ -560,8 +564,11 @@ export function CamSection({
                       updateOp({ ...op, pitchMm: v }),
                     )}
                   {op.kind === 'thread-turn' &&
-                    numberField('Thread starts', op.threadStarts ?? 1, (v) =>
-                      updateOp({ ...op, threadStarts: Math.max(1, Math.round(v)) }),
+                    numberField(
+                      'Thread starts',
+                      op.threadStarts ?? 1,
+                      (v) => updateOp({ ...op, threadStarts: Math.max(1, Math.round(v)) }),
+                      1,
                     )}
                   {op.kind === 'probe' && (
                     <label className="block text-xs text-muted-foreground">
