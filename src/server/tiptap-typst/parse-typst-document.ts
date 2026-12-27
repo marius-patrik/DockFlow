@@ -101,7 +101,7 @@ export function parseTypstDocument(source: string): { doc: TiptapNode; unsupport
           level: heading[1].length,
           ...(pendingPageBreak ? { pageBreakBefore: true } : {}),
         },
-        content: parseTypstInlines(heading[2].trim()),
+        content: parseTypstInlines(heading[2].trim().replace(/\s*<[\p{L}_][\p{L}\p{N}_-]*>$/u, '')),
       });
       pendingPageBreak = false;
       i += 1;
@@ -161,7 +161,9 @@ export function parseTypstDocument(source: string): { doc: TiptapNode; unsupport
         ? {
             type: 'heading',
             attrs: { level: innerHeading[1].length },
-            content: parseTypstInlines(innerHeading[2].trim()),
+            content: parseTypstInlines(
+              innerHeading[2].trim().replace(/\s*<[\p{L}_][\p{L}\p{N}_-]*>$/u, ''),
+            ),
           }
         : paragraphNode(unwrapped.text);
       node.attrs = {

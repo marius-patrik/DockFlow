@@ -211,3 +211,44 @@ describe('cross-reference targets', () => {
     expect(links[0].target).toBe('_blank');
   });
 });
+
+describe('typst round-trip', () => {
+  test('bookmark, place link, tooltip and heading label survive', async () => {
+    const { tiptapToTypst, typstToTiptap } = await import('../../src/server/tiptap-typst');
+    const { source, unsupported } = tiptapToTypst(doc);
+    expect(unsupported).not.toContain('bookmark');
+    expect(source).toContain('= Úvod do témy <uvod-do-temy>');
+    expect(source).toContain('#metadata(none) <intro>');
+    expect(source).toContain('#link("https://example.com")[/* link-title: Example */the site]');
+    const back = typstToTiptap(source).doc;
+    expect(collectBookmarks(back).map((b) => b.name)).toContain('intro');
+    expect(collectHeadings(back).map((h) => h.slug)).toEqual(['uvod-do-temy', 'uvod-do-temy-2']);
+    const links = collectHyperlinks(back);
+    expect(links[0].href).toBe('https://example.com');
+    expect(links[0].tooltip).toBe('Example');
+  });
+
+  test('place hyperlink serialises to a label link and back', async () => {
+    const { tiptapToTypst, typstToTiptap } = await import('../../src/server/tiptap-typst');
+    const placeDoc: TiptapNode = {
+      type: 'doc',
+      content: [
+        {
+          type: 'paragraph',
+          content: [
+            {
+              type: 'text',
+              text: 'jump',
+              marks: [{ type: 'link', attrs: { href: '#intro' } }],
+            },
+          ],
+        },
+      ],
+    };
+    const { source } = tiptapToTypst(placeDoc);
+    expect(source).toContain('#link(<intro>)[jump]');
+    const back = typstToTiptap(source).doc;
+    expect(collectHyperlinks(back)[0].href).toBe('#intro');
+    expect(collectHyperlinks(back)[0].kind).toBe('place');
+  });
+});

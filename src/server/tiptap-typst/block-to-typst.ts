@@ -1,8 +1,10 @@
 import { coverTemplate } from '../../lib/document/insert-pages';
+import { documentNodeText } from '../../lib/document/links';
 import { normalizeParagraphFormat } from '../../lib/document/paragraph-format';
 import { normalizeStyleId, typstStyleFunction } from '../../lib/document/styles';
 import type { TiptapNode } from '../../lib/document-types';
 import { getActiveCatalogue } from './active-catalogue';
+import { nextHeadingLabel } from './active-heading-labels';
 import { coverMarker } from './cover-marker';
 import { inlineToTypst } from './inline-to-typst';
 import { inlinesToTypst } from './inlines-to-typst';
@@ -41,9 +43,11 @@ export function blockToTypst(node: TiptapNode, unsupported: Set<string>, depth: 
     }
     case 'heading': {
       const level = Math.min(6, Math.max(1, Number(node.attrs?.level ?? 1)));
+      // Heading label so place hyperlinks / cross-references resolve.
+      const label = nextHeadingLabel(documentNodeText(node).trim());
       const formatted = paragraphFormatted(
         node,
-        `${'='.repeat(level)} ${inlinesToTypst(node, unsupported)}`,
+        `${'='.repeat(level)} ${inlinesToTypst(node, unsupported)} <${label}>`,
       );
       const marker = coverMarker(node);
       return marker ? `${marker}\n${formatted}` : formatted;
