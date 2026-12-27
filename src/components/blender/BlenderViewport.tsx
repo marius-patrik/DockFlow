@@ -22,6 +22,7 @@ import type {
   Vec3,
 } from '@/lib/blender/scene-types';
 import { themeColorHex } from '@/lib/theme';
+import { sceneObjectHelper } from './scene-object-helpers';
 
 export type GizmoMode = 'translate' | 'rotate' | 'scale';
 export type EditSelectMode = 'vertex' | 'edge' | 'face';
@@ -246,7 +247,7 @@ export function BlenderViewport(props: Props) {
                   .map((candidate) => [candidate.id, candidate.transform, candidate.lattice]),
               )
             : '';
-        const signature = `${editing}:${familySignature}:${latticeSignature}:${JSON.stringify(object.curve ?? null)}:${JSON.stringify(object.surface ?? null)}:${JSON.stringify(object.modifiers ?? [])}:${object.kind}:${object.primitive ?? ''}:${object.assetId ?? ''}:${object.color}:${object.id === selected}:${palette.selection}:${palette.lightHelper}:${palette.cameraHelper}`;
+        const signature = `${editing}:${familySignature}:${latticeSignature}:${JSON.stringify(object.curve ?? null)}:${JSON.stringify(object.surface ?? null)}:${JSON.stringify(object.empty ?? object.light ?? object.camera ?? object.speaker ?? null)}:${JSON.stringify(object.modifiers ?? [])}:${object.kind}:${object.primitive ?? ''}:${object.assetId ?? ''}:${object.color}:${object.id === selected}:${palette.selection}:${palette.lightHelper}:${palette.cameraHelper}`;
         if (node.userData.signature !== signature || node.userData.meshData !== object.mesh) {
           node.userData.signature = signature;
           node.userData.meshData = object.mesh;
@@ -447,22 +448,13 @@ export function BlenderViewport(props: Props) {
                 new Three.PointsMaterial({ color: palette.foreground, size: 0.06 }),
               ),
             );
-          } else if (object.kind === 'light') {
-            const light = new Three.PointLight(object.color, 30);
-            node.add(light);
-            node.add(
-              new Three.Mesh(
-                new Three.SphereGeometry(0.12),
-                new Three.MeshBasicMaterial({ color: palette.lightHelper }),
-              ),
-            );
-          } else if (object.kind === 'camera') {
-            node.add(
-              new Three.Mesh(
-                new Three.ConeGeometry(0.2, 0.5, 4),
-                new Three.MeshBasicMaterial({ color: palette.cameraHelper, wireframe: true }),
-              ),
-            );
+          } else if (
+            object.kind === 'light' ||
+            object.kind === 'camera' ||
+            object.kind === 'empty' ||
+            object.kind === 'speaker'
+          ) {
+            node.add(sceneObjectHelper(object, doc, object.id === selected, palette));
           } else {
             node.add(new Three.AxesHelper(0.4));
           }

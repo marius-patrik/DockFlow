@@ -1,6 +1,17 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { cn } from 'cn';
-import { Box, Camera, Copy, Download, Eye, EyeOff, Lightbulb, Trash2, Upload } from 'lucide-react';
+import {
+  Box,
+  Camera,
+  Copy,
+  Download,
+  Eye,
+  EyeOff,
+  Lightbulb,
+  Trash2,
+  Upload,
+  Volume2,
+} from 'lucide-react';
 import { useEffect, useRef, useState } from 'react';
 import {
   BlenderViewport,
@@ -14,6 +25,7 @@ import { EditModeSidebar } from '@/components/blender/EditModeSidebar';
 import { LatticeProperties } from '@/components/blender/LatticeProperties';
 import { MetaballProperties } from '@/components/blender/MetaballProperties';
 import { ModifierConstraintStack } from '@/components/blender/ModifierConstraintStack';
+import { SceneObjectProperties } from '@/components/blender/SceneObjectProperties';
 import { SurfaceProperties } from '@/components/blender/SurfaceProperties';
 import { TextProperties } from '@/components/blender/TextProperties';
 import { ColorPicker } from '@/components/ColorPicker';
@@ -28,6 +40,8 @@ import { type MeshOperator, meshEdges, meshStatistics } from '@/lib/blender/mesh
 import type {
   BlenderObject,
   BlenderSceneDocument,
+  EmptyDisplayType,
+  LightType,
   MetaballElementType,
   PrimitiveKind,
   Vec3,
@@ -99,6 +113,10 @@ export function BlenderPanel() {
   const metaballOperator = useMutation(trpc.blender.metaballOperator.mutationOptions());
   const convertToMesh = useMutation(trpc.blender.convertToMesh.mutationOptions());
   const updateText = useMutation(trpc.blender.updateText.mutationOptions());
+  const updateEmpty = useMutation(trpc.blender.updateEmpty.mutationOptions());
+  const updateLight = useMutation(trpc.blender.updateLight.mutationOptions());
+  const updateCamera = useMutation(trpc.blender.updateCamera.mutationOptions());
+  const updateSpeaker = useMutation(trpc.blender.updateSpeaker.mutationOptions());
   const convertTextToCurve = useMutation(trpc.blender.convertTextToCurve.mutationOptions());
   const textFonts = useQuery({
     ...trpc.blender.textFonts.queryOptions(),
@@ -292,11 +310,14 @@ export function BlenderPanel() {
       | 'lattice'
       | 'camera'
       | 'light'
-      | 'empty',
+      | 'empty'
+      | 'speaker',
     primitive?: PrimitiveKind,
     curvePreset?: 'bezier' | 'circle' | 'nurbs' | 'poly',
     metaballPreset?: MetaballElementType,
     surfacePreset?: SurfacePreset,
+    lightPreset?: LightType,
+    emptyPreset?: EmptyDisplayType,
   ) => {
     if (sceneId === null) return;
     void runOperator(async () => {
@@ -307,6 +328,8 @@ export function BlenderPanel() {
         curvePreset,
         metaballPreset,
         surfacePreset,
+        lightPreset,
+        emptyPreset,
       });
       setSelectedId(result.object.id);
       return result;
@@ -392,13 +415,35 @@ export function BlenderPanel() {
             icon: Camera,
             onSelect: () => add('camera'),
           },
-          {
-            id: 'blender.add.light',
-            label: 'Light',
+          ...(['point', 'sun', 'spot', 'area'] as LightType[]).map((lightPreset) => ({
+            id: `blender.add.light.${lightPreset}`,
+            label: `${lightPreset.replace(/^./, (c) => c.toUpperCase())} Light`,
             icon: Lightbulb,
-            onSelect: () => add('light'),
+            onSelect: () => add('light', undefined, undefined, undefined, undefined, lightPreset),
+          })),
+          ...(
+            [
+              ['plainAxes', 'Empty Plain Axes'],
+              ['arrows', 'Empty Arrows'],
+              ['singleArrow', 'Empty Single Arrow'],
+              ['circle', 'Empty Circle'],
+              ['cube', 'Empty Cube'],
+              ['sphere', 'Empty Sphere'],
+              ['cone', 'Empty Cone'],
+              ['image', 'Empty Image'],
+            ] as Array<[EmptyDisplayType, string]>
+          ).map(([emptyPreset, label]) => ({
+            id: `blender.add.empty.${emptyPreset}`,
+            label,
+            onSelect: () =>
+              add('empty', undefined, undefined, undefined, undefined, undefined, emptyPreset),
+          })),
+          {
+            id: 'blender.add.speaker',
+            label: 'Speaker',
+            icon: Volume2,
+            onSelect: () => add('speaker'),
           },
-          { id: 'blender.add.empty', label: 'Empty', onSelect: () => add('empty') },
         ],
       },
       {
@@ -982,6 +1027,35 @@ export function BlenderPanel() {
                 }
               />
             )}
+            {sceneId !== null &&
+              (selected.kind === 'empty' ||
+                selected.kind === 'light' ||
+                selected.kind === 'camera' ||
+                selected.kind === 'speaker') && (
+                <SceneObjectProperties
+                  object={selected}
+                  onUpdateEmpty={(empty) =>
+                    void runOperator(() =>
+                      updateEmpty.mutateAsync({ sceneId, objectId: selected.id, empty }),
+                    )
+                  }
+                  onUpdateLight={(light) =>
+                    void runOperator(() =>
+                      updateLight.mutateAsync({ sceneId, objectId: selected.id, light }),
+                    )
+                  }
+                  onUpdateCamera={(camera) =>
+                    void runOperator(() =>
+                      updateCamera.mutateAsync({ sceneId, objectId: selected.id, camera }),
+                    )
+                  }
+                  onUpdateSpeaker={(speaker) =>
+                    void runOperator(() =>
+                      updateSpeaker.mutateAsync({ sceneId, objectId: selected.id, speaker }),
+                    )
+                  }
+                />
+              )}
             {sceneId !== null && (
               <ModifierConstraintStack
                 object={selected}
