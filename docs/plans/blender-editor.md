@@ -1,6 +1,29 @@
 # Plan + contract: Blender-parity 3D editor panel
 
-Status: slice 19 implemented 2026-12-27 (brush system
+Status: slice 20 in progress 2026-12-27 (§7 UV unwrapping &
+editing core. Contract: `BlenderMesh.uv` holds
+`{ maps: [{ name, uvs: Vec2[][] (per face, per corner),
+pinned?: boolean[][] }], activeIndex, renderIndex,
+seams: [vertex, vertex][] }` — seams are mesh edge flags shared
+by every map, as in Blender; junk-tolerant normalisation repairs
+alignment on every operator. Engine `src/lib/blender/uv-unwrap.ts`
+runs server-side: seam-island rigid unfolding (angle-preserving
+per face, BFS across non-seam edges), smart UV project (normal-
+angle clusters, planar projection), cube/cylinder/sphere/project-
+from-view projections, lightmap pack, follow-active-quads grid
+walk, reset; island packing (shelf pack, margin, optional 90°
+rotation, UDIM tile offset, scale-to-fit), average island scale
+(texel-density equalisation), minimize stretch (pinned-aware
+relaxation), align/weld/stitch/mirror/rotate/flip/sort/snap,
+seam mark/clear/from-sharp-edges/from-UV-islands, multiple UV
+maps with active + render map, distortion/coverage statistics,
+UV layout + test-grid SVG export, generated-coordinates fallback.
+Procedures `blender.uvMap/uvUnwrap/uvSeams/uvPack/uvOperator/
+uvStatistics/uvLayout` auto-MCP; glTF export carries TEXCOORD_0
+from the render UV map; UV editor section in the panel sidebar
+(canvas island view + operators). Texture paint (§8) builds on
+this; quadriflow + retopology (§6 remainder) stay queued).
+Slice 19 implemented 2026-12-27 (brush system
 completion §6: F radius / Shift+F strength modal sizing in the
 panel (mouse adjusts, click/Enter confirms, Esc restores) for
 sculpt + paint; falloff curve editor UI (draggable points +
