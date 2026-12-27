@@ -266,3 +266,19 @@ Nothing installed by this plan; picks needed before slices 3/11.
   `src/lib/editor-status.ts` unit-tested 5/5. Remaining slice 6:
   feedback/bell, branch/encoding/language pickers, right-click item
   toggle menu, extension items. Remaining slices: 3, 9, 10, 11.
+- 2026-12-27: slice 6 complete — status pickers + bell + item toggles,
+  all general customisation: `ToolbarStatusItem.menu` picker mechanism
+  rendered by panel-status; branch picker on git-status (local +
+  remote-tracking checkout); indentation picker (spaces/tabs × 2/4/8,
+  convert indentation, `editor.insertSpaces`); encoding picker with
+  real server codec (`src/server/file-encoding.ts`: UTF-8/BOM,
+  UTF-16 LE/BE, Windows-1250/1252, ISO-8859-1/2, detection, local +
+  SSH, unrepresentable = error) for reopen/save; EOL picker; language
+  picker with per-file `editor.languageOverrides`; notifications bell
+  element + centre history (every toast records, DND/zen-suppressed
+  included) with unread count and `general.notificationsDoNotDisturb`;
+  right-click Status bar items toggle submenu persisted in
+  `general.hiddenStatusItems`. VS Code profile: bell at bar right end,
+  tabSize 4 + insertSpaces as layout data. Parity 18 -> 21/652.
+  Remaining slice 6: extension status items only. Remaining slices:
+  3 (Codicon/Seti dependency pick), 9, 10, 11.

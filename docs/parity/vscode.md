@@ -41,7 +41,7 @@
 - [ ] Hover/focus states use theme colours only, no Dockflow accent leakage in VS Code profile
 - [ ] Font: Segoe UI / system UI stack at 13px workbench, codicon glyphs for chrome icons
 - [ ] Density exactly VS Code (no compact/comfortable scaling in this profile)
-- [ ] Notifications: bottom-right toasts, progress, actions, dismiss, notification centre (bell in status bar), do-not-disturb
+- [ ] Notifications: bottom-right toasts, progress, actions, dismiss, notification centre (bell in status bar), do-not-disturb (2026-12-27: centre + bell + DND live, suppressed toasts still record; progress toasts remain)
 - [ ] Progress indicators: window progress bar in title/activity area, badge counts
 - [ ] Context menus: VS Code menu styling, separators, checkmarks, submenu arrows, keyboard navigation, mnemonics
 - [ ] Quick pick / command palette styling: centred overlay, input, list, highlights, keybinding hints right-aligned
@@ -176,9 +176,9 @@
 
 - [ ] Status bar 22px, Dark Modern dark #181818 (not classic blue), #cccccc text
 - [x] Left items: remote indicator, branch name + sync ahead/behind, errors/warnings counts, accounts/sync where applicable (slice 6: host-switcher + git-status + problems-status + sync-status as layout data)
-- [ ] Right items: line/column, indentation (spaces/tabs + size), encoding, EOL, language mode, feedback/bell (slice 6: all but feedback/bell live as editor status contributions; tabs indentation variant pending)
-- [ ] Item hover background, click actions (branch picker, problems panel, go to line, indentation picker, encoding picker, language picker) (slice 6: hover var + problems/go-to-line/EOL-convert/indentation-cycle clicks live; branch/encoding/language pickers pending)
-- [ ] Right-click status bar: toggle each item visibility, persisted (shell-element Remove/Configure + layout edit mode cover removal persisted per profile; per-item toggle menu pending)
+- [x] Right items: line/column, indentation (spaces/tabs + size), encoding, EOL, language mode, feedback/bell — 2026-12-27 slice 6 complete: editor status contributions + notifications-status bell element (centre, unread count, do-not-disturb) as layout data
+- [x] Item hover background, click actions (branch picker, problems panel, go to line, indentation picker, encoding picker, language picker) — 2026-12-27 general ToolbarStatusItem.menu pickers; branch picker incl. remote tracking checkout, encoding reopen/save via server codec (UTF-8/BOM, UTF-16 LE/BE, Windows-1250/1252, ISO-8859-1/2), language per-file override
+- [x] Right-click status bar: toggle each item visibility, persisted — 2026-12-27 Status bar items submenu (bar elements + active panel items, checked = visible) writing general.hiddenStatusItems per profile
 - [ ] Extension status bar items with priority ordering, alignment left/right
 - [ ] Status bar colours from theme (statusBar.* incl. debugging/noFolder/offline variants)
 - [x] No Dockflow elements (repo selector, omnibar, clipboard) in VS Code profile status bar (slice 6 layout data)
