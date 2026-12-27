@@ -55,14 +55,6 @@ import { ToolbarMenubarItems } from '@/components/toolbar-items';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import {
-  Dialog,
-  DialogContent,
-  DialogDescription,
-  DialogHeader,
-  DialogTitle,
-} from '@/components/ui/dialog';
-import { Kbd } from '@/components/ui/kbd';
-import {
   Menubar,
   MenubarContent,
   MenubarItem,
@@ -93,7 +85,7 @@ import {
   writeClipboardText,
 } from '@/lib/clipboard';
 import { ctxAttrs } from '@/lib/context-target';
-import { bindingLabel, listCommands, useKeybindingsVersion } from '@/lib/keybindings';
+import { bindingLabel, useKeybindingsVersion } from '@/lib/keybindings';
 import {
   closeActivePanel,
   floatActivePanel,
@@ -141,8 +133,8 @@ function MenubarElement() {
   const setShellEditMode = useAppStore((state) => state.setShellEditMode);
   const contributions = useActiveToolbarContributions();
   useKeybindingsVersion();
-  const [aboutOpen, setAboutOpen] = useState(false);
-  const [shortcutsOpen, setShortcutsOpen] = useState(false);
+  const openHelp = (section: string) =>
+    window.dispatchEvent(new CustomEvent('dockflow:help', { detail: section }));
 
   const newInFiles = (kind: 'file' | 'folder') => {
     openPanel('files');
@@ -403,57 +395,33 @@ function MenubarElement() {
         <MenubarMenu>
           <MenubarTrigger>Help</MenubarTrigger>
           <MenubarContent>
-            <MenubarItem onClick={() => setShortcutsOpen(true)}>
+            <MenubarItem onClick={() => openHelp('shortcuts')}>
               <Keyboard /> Keyboard shortcuts
+              {bindingLabel('help.shortcuts') ? (
+                <span className="ml-auto text-xs text-muted-foreground">
+                  {bindingLabel('help.shortcuts')}
+                </span>
+              ) : null}
             </MenubarItem>
-            <MenubarItem onClick={() => setAboutOpen(true)}>
+            <MenubarItem onClick={() => openHelp('tour')}>
+              <Info /> Guided tour
+            </MenubarItem>
+            <MenubarItem onClick={() => openHelp('setup')}>
+              <ClipboardList /> Setup checklist
+            </MenubarItem>
+            <MenubarItem onClick={() => openHelp('whats-new')}>
+              <Info /> What's new
+            </MenubarItem>
+            <MenubarSeparator />
+            <MenubarItem onClick={() => openHelp('report')}>
+              <Info /> Report a problem
+            </MenubarItem>
+            <MenubarItem onClick={() => openHelp('about')}>
               <Info /> About Dockflow
             </MenubarItem>
           </MenubarContent>
         </MenubarMenu>
       </Menubar>
-
-      <Dialog open={aboutOpen} onOpenChange={setAboutOpen}>
-        <DialogContent>
-          <DialogHeader>
-            <DialogTitle>Dockflow</DialogTitle>
-            <DialogDescription>
-              Version 0.1.0 — desktop-style workspace built with Rsbuild, React, TypeScript, Tauri
-              and Bun. Dockview panels, Monaco editor, xterm terminal, tRPC + PostgreSQL/Drizzle,
-              Better Auth, shadcn/ui on Base UI.
-            </DialogDescription>
-          </DialogHeader>
-          <div className="flex justify-end">
-            <Button size="sm" onClick={() => setAboutOpen(false)}>
-              Close
-            </Button>
-          </div>
-        </DialogContent>
-      </Dialog>
-
-      <Dialog open={shortcutsOpen} onOpenChange={setShortcutsOpen}>
-        <DialogContent>
-          <DialogHeader>
-            <DialogTitle>Keyboard shortcuts</DialogTitle>
-            <DialogDescription>Shortcuts available across Dockflow.</DialogDescription>
-          </DialogHeader>
-          <ul className="grid max-h-[60vh] gap-2 overflow-y-auto text-sm">
-            {listCommands()
-              .filter((command) => bindingLabel(command.id))
-              .map((command) => (
-                <li key={command.id} className="flex items-center justify-between gap-4">
-                  <span>{command.label}</span>
-                  <Kbd>{bindingLabel(command.id)}</Kbd>
-                </li>
-              ))}
-          </ul>
-          <div className="flex justify-end">
-            <Button size="sm" onClick={() => setShortcutsOpen(false)}>
-              Close
-            </Button>
-          </div>
-        </DialogContent>
-      </Dialog>
     </>
   );
 }

@@ -1,0 +1,34 @@
+export interface WhatsNewEntry {
+  date: string;
+  title: string;
+  surface: string;
+}
+
+/** Newest first. Each entry names the surface it changed (§16 P1). */
+export const WHATS_NEW: WhatsNewEntry[] = [
+  {
+    date: '2026-12-27',
+    title: 'Help centre: guided tour, setup checklist, diagnostics report',
+    surface: 'Help menu',
+  },
+  {
+    date: '2026-12-27',
+    title: 'SSH hosts: switch the whole workspace to another machine',
+    surface: 'Status bar host switcher',
+  },
+  {
+    date: '2026-12-27',
+    title: 'Language servers in the editor and for agents',
+    surface: 'Code panel',
+  },
+  {
+    date: '2026-12-27',
+    title: 'Profiles keep their own settings; VS Code, macOS, Windows, ChatGPT looks',
+    surface: 'Settings → Profiles',
+  },
+  {
+    date: '2026-12-27',
+    title: 'Keyboard shortcut cheat sheet and offline banner',
+    surface: 'Help menu',
+  },
+];
