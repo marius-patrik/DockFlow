@@ -9,6 +9,12 @@ export const WHATS_NEW: WhatsNewEntry[] = [
   {
     date: '2026-12-27',
     title:
+      'Repository speaks Czech and Slovak: panel navigation, repository list, repo tabs and comments follow the app language',
+    surface: 'Repository',
+  },
+  {
+    date: '2026-12-27',
+    title:
       'Codespaces and Copilot in Repository account settings: create/start/stop codespaces, manage their secrets, assign Copilot seats',
     surface: 'Repository → Account settings',
   },

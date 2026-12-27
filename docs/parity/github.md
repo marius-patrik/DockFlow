@@ -235,4 +235,4 @@
 - [x] Source Control integration: branch PR status, create PR from branch, checks — context-bus work (GitHubSection branch card with PR state/checks/review, create-PR dialog, send-failing-checks), evidenced slice 17
 - [x] Clone repo into workspace from GitHub tab — slice 17 (repos.clone via toolbar/context action; local + SSH host, activates and opens Files)
 - [x] Persist last route/repo per account — slice 17 (per-account localStorage key, validated restore on panel open)
-- [ ] i18n EN/CS/SK for all GitHub strings
+- [ ] i18n EN/CS/SK for all GitHub strings — slice 27: `repository.*` namespace (101 keys, parity-gated) localises panel shell/nav/toolbar/context, repository list, repo header + all 16 tabs, shared state/comment components; deep surfaces (thread detail/meta, settings/admin, actions, security, projects, orgs, gists, discussions, explore, wiki, code, insights, packages, releases, refs, search/notifications, account, codespaces/copilot, connect dialog) remain for follow-up slices on the same namespace

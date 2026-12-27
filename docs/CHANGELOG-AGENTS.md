@@ -3011,3 +3011,13 @@ Older entries: `docs/maintenance-log-archive.md`.
   engine (JSONC, schema, key normalisation, removal form, when
   validation, apply/export round-trip, unit tests 11/11) + Settings →
   Keybindings JSON view. Parity 148 checked / 503 open.
+- Repository slice 27 (2026-12-27): i18n EN/CS/SK
+  (`docs/plans/github-i18n.md`) — `repository.*` namespace, 101 keys
+  in all three locales (named to avoid the existing top-level
+  `github` panel-title string), parity-gated by i18n-parity +
+  `tests/unit/github-i18n.test.ts` (6/6 combined). Wired: panel
+  shell/nav/toolbar/context/keybinding labels, repository list
+  filters/counts/badges, repo header + all 16 tab labels, shared
+  state badges/comment composer/saved replies. Action/keybinding
+  ids unchanged. Deep surfaces remain English, annotated in
+  parity; box stays open. Parity 170/176 checked, 6 open.
