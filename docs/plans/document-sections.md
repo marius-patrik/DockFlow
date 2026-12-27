@@ -1,6 +1,7 @@
 # Document Sections, Headers & Footers (§12) — contract
 
-Status: building 2026-12-27. No new dependencies, no profile special cases.
+Status: built 2026-12-27 (parity 317 checked / 472 open); partials
+below remain open. No new dependencies, no profile special cases.
 
 Word section system for the Document panel: one shared engine
 (`src/lib/document/sections.ts`), a `sectionBreak` block atom in the

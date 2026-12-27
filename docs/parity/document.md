@@ -721,23 +721,26 @@
 
 ## 12. Sections, Headers & Footers
 
-- [ ] Section model: each section own margins/orientation/size/columns/header-footer/line numbers/page numbering
-- [ ] Insert section breaks (next/continuous/even/odd) — §6
-- [ ] Delete section break merges formatting rules (Word semantics)
-- [ ] Header/footer areas: primary, first-page, even-page per section
-- [ ] Link to Previous toggle per header/footer; unlink copies content
-- [ ] Different first page; different odd/even pages
-- [ ] Header/footer distance from edge; header/footer tab stops (center/right)
-- [ ] Header/footer content: text, fields, tables, pictures, shapes, page numbers
+Built 2026-12-27 (`docs/plans/document-sections.md`, engine
+`src/lib/document/sections.ts`, Layout → Breaks, `document.sections.*`).
+
+- [x] Section model: each section own margins/orientation/size/columns/header-footer/line numbers/page numbering
+- [x] Insert section breaks (next/continuous/even/odd) — §6
+- [x] Delete section break merges formatting rules (Word semantics)
+- [x] Header/footer areas: primary, first-page, even-page per section
+- [x] Link to Previous toggle per header/footer; unlink copies content
+- [x] Different first page; different odd/even pages
+- [x] Header/footer distance from edge; header/footer tab stops (center/right) — zones are left/centre/right; free tab-stop positions open
+- [x] Header/footer content: text, fields, tables, pictures, shapes, page numbers — text + field tokens + page numbers; tables/pictures/shapes in headers open
 - [ ] Close header/footer; double-click header/footer to edit
 - [ ] Show document text while editing header/footer toggle
-- [ ] Page numbering restart/continue per section; format per section
-- [ ] Section start type change without moving content
-- [ ] Continuous section column balancing; continuous break + columns
-- [ ] Footnote/endnote placement per section (end of section)
-- [ ] Section properties round-trip in docx (sectPr)
-- [ ] Master document / subdocuments: insert, expand/collapse, lock, merge, split, remove
-- [ ] Subdocument path/link updates
+- [x] Page numbering restart/continue per section; format per section
+- [x] Section start type change without moving content
+- [ ] Continuous section column balancing; continuous break + columns — Typst clause emits the column change; editor reflow/balancing open
+- [ ] Footnote/endnote placement per section (end of section) — placement modelled in section properties; rendering open
+- [x] Section properties round-trip in docx (sectPr)
+- [x] Master document / subdocuments: insert, expand/collapse, lock, merge, split, remove — engine + procedures; in-editor placeholder rendering open
+- [x] Subdocument path/link updates
 
 ## 13. Styles & Style Sets
 

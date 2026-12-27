@@ -1349,4 +1349,10 @@ export const WHATS_NEW: WhatsNewEntry[] = [
     title: 'Sheet Format: font, borders, alignment, merge and number formats with preview',
     surface: 'Sheet panel',
   },
+  {
+    date: '2026-12-27',
+    title:
+      'Document gains Sections: next/continuous/even/odd section breaks with per-section page setup, header/footer link-to-previous, page-number restart and master-document subdocuments',
+    surface: 'Document panel',
+  },
 ];

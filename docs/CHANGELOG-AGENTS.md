@@ -5132,3 +5132,11 @@ Older entries: `docs/maintenance-log-archive.md`.
   actual selection with preview, probes 12/12), 5 image.* auto-MCP
   (368 image tools), Selection & masking panel section; unit tests
   7/7 new. Compound boxes stay unchecked (0/652 by convention).
+- 2026-12-27: Document §12 Sections (docs/plans/document-sections.md):
+  pure engine src/lib/document/sections.ts (Word sectPr semantics,
+  insert/delete/start-type/link-to-previous with unlink-copies,
+  per-section page numbering with even/odd filler, Typst clauses,
+  docx sectPr generate/parse round-trip, master-document
+  subdocument ops), sectionBreak block node, Layout → Breaks section
+  controls, document.sections.* auto-MCP, EN/CS/SK; unit tests 9/9
+  new. Parity 304 → 317 checked / 472 open.
