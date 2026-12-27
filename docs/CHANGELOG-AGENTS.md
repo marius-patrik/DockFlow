@@ -2424,3 +2424,10 @@ Older entries: `docs/maintenance-log-archive.md`.
   submenu renderer and `MenuState` type (previously undefined) extracted
   to `src/components/context-menu/*`; behaviour identical (builder unit
   tests 4/4, Biome clean apart from pre-existing naming warnings).
+- 2026-12-27: VS Code slice 10 continued — Search view completion
+  (open-editors-only, collapse/expand all, clear/refresh, per-match
+  replace diff + replace-single) + `search.exclude`/`useIgnoreFiles`/
+  `followSymlinks`/`smartCase`/`seedOnFocus` general theme-managed
+  settings consumed as view defaults (VS Code values as layout data);
+  pure `lib/workspace-search/` engines, unit tests 14/14; parity
+  134 -> 143 checked / 508 open.

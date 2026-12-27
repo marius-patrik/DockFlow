@@ -9,6 +9,12 @@ export const WHATS_NEW: WhatsNewEntry[] = [
   {
     date: '2026-12-27',
     title:
+      'Search view completed: open-editors-only, collapse all, clear/refresh, per-match replace preview and replace-single, smart case',
+    surface: 'Sidebar Search',
+  },
+  {
+    date: '2026-12-27',
+    title:
       'Optional sound cues for notifications — success rises, errors fall, quiet hours stay silent',
     surface: 'Settings → General',
   },

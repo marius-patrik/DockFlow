@@ -197,10 +197,10 @@
 ## 10. Search view
 
 - [x] Search input with case/whole-word/regex toggles, replace input with replace-all (2026-12-27: SearchView Aa/ab|/.* toggles, replace preview + replace-all via files.replaceInFiles, regex $1 captures)
-- [ ] Files to include / files to exclude inputs, use .gitignore/exclude settings toggle, search in open editors only (2026-12-27: include/exclude glob inputs + use-ignore + follow-symlinks toggles live local+SSH; open-editors-only remains)
-- [ ] Results tree grouped by file, match highlighting, line preview, count summary, collapse/expand all (2026-12-27: grouped by file with count badge, highlighted matches, summary + truncated flag; collapse/expand all remains)
-- [ ] Replace preview diff per match, dismiss match/file, replace single (2026-12-27: dry-run preview counts + dismiss match/file; per-match diff + replace-single remain)
-- [ ] Search history dropdown, clear search results, refresh (2026-12-27: history datalist persisted; clear/refresh remain)
+- [x] Files to include / files to exclude inputs, use .gitignore/exclude settings toggle, search in open editors only (2026-12-27: include/exclude glob inputs + use-ignore + follow-symlinks toggles live local+SSH; open-editors-only filter over open editor tabs; defaults from `search.exclude`/`search.useIgnoreFiles`/`search.followSymlinks` settings)
+- [x] Results tree grouped by file, match highlighting, line preview, count summary, collapse/expand all (2026-12-27: grouped by file with count badge, highlighted matches, summary + truncated flag, per-file collapse chevron + collapse/expand all)
+- [x] Replace preview diff per match, dismiss match/file, replace single (2026-12-27: dry-run preview counts + dismiss match/file; per-match replaced-line diff in results + replace-single via `files.replaceInFiles` `single {path,line}`, CRLF-safe)
+- [x] Search history dropdown, clear search results, refresh (2026-12-27: history datalist persisted; clear results + refresh controls in the Search view)
 - [ ] Search editors: open search results as editor, rerun, context lines option
 - [x] Ripgrep-backed server search, follow symlinks, max results, unicode handling (2026-12-27: files.search options incl. follow-symlinks/maxResults, local + SSH rg/grep fallback)
 - [ ] Search colours from theme, match highlight in editor on open
@@ -482,12 +482,12 @@
 - [x] Setting `explorer.confirmDelete` — 2026-12-27 slice 9 as general `explorer.confirmDelete` (theme-managed), ANDed with the general destructive confirmation
 - [ ] Setting `explorer.confirmDragAndDrop`
 - [x] Setting `explorer.openEditors.visible` — 2026-12-27 slice 9 as general `explorer.openEditorsVisible` (0 = all; theme-managed; VS Code profile ships 9); caps the Open Editors section
-- [ ] Setting `search.exclude`
-- [ ] Setting `search.useIgnoreFiles`
-- [ ] Setting `search.followSymlinks`
+- [x] Setting `search.exclude` (2026-12-27: general theme-managed setting, Settings UI + JSON, consumed by Search view defaults/smart-case/seed; VS Code profile ships differing values as layout data where applicable)
+- [x] Setting `search.useIgnoreFiles` (2026-12-27: general theme-managed setting, Settings UI + JSON, consumed by Search view defaults/smart-case/seed; VS Code profile ships differing values as layout data where applicable)
+- [x] Setting `search.followSymlinks` (2026-12-27: general theme-managed setting, Settings UI + JSON, consumed by Search view defaults/smart-case/seed; VS Code profile ships differing values as layout data where applicable)
 - [x] Setting `search.maxResults` — 2026-12-27 slice 9 as general `search.maxResults` (theme-managed; VS Code profile ships 20000); workspace search results capped
-- [ ] Setting `search.smartCase`
-- [ ] Setting `search.seedOnFocus`
+- [x] Setting `search.smartCase` (2026-12-27: general theme-managed setting, Settings UI + JSON, consumed by Search view defaults/smart-case/seed; VS Code profile ships differing values as layout data where applicable)
+- [x] Setting `search.seedOnFocus` (2026-12-27: general theme-managed setting, Settings UI + JSON, consumed by Search view defaults/smart-case/seed; VS Code profile ships differing values as layout data where applicable)
 - [ ] Setting `terminal.integrated.defaultProfile.linux`
 - [ ] Setting `terminal.integrated.profiles.linux`
 - [x] Setting `terminal.integrated.fontFamily` — 2026-12-27 slice 9 as general `terminal.fontFamily` (empty = theme mono; theme-managed); applied live to xterm
