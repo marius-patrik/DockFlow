@@ -770,7 +770,7 @@
         {
           "key": "general.railOverflow",
           "label": "Rail overflow",
-          "description": "What pinned rails (activity bar, taskbar, floating dock) do when pinned apps exceed the available length: scroll keeps icon size and scrolls, shrink compresses buttons to fit.",
+          "description": "What pinned rails (activity bar, taskbar, floating dock) do when pinned apps exceed the available length: scroll keeps icon size and scrolls, shrink compresses buttons to fit, overflow menu moves the tail behind a more button.",
           "type": "select",
           "default": "scroll",
           "options": [
@@ -781,6 +781,10 @@
             {
               "label": "Shrink to fit",
               "value": "shrink"
+            },
+            {
+              "label": "Overflow menu",
+              "value": "menu"
             }
           ]
         },
@@ -3079,6 +3083,10 @@
             {
               "label": "Cmd/Ctrl+Enter sends",
               "value": "mod-enter"
+            }
+          ]
+        },
+        {
           "key": "chat.messageAlignment",
           "label": "Message alignment",
           "description": "Bubble puts your messages in a right-aligned bubble with answers full width; full width stretches both; bubbles gives answers a left bubble too.",

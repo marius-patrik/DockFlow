@@ -233,6 +233,7 @@ export default {
     recentFiles: 'Nedávné soubory',
     recentConversations: 'Nedávné konverzace',
     pinnedApps: 'Připnuté aplikace',
+    railOverflowMore: 'Další připnuté aplikace',
     untitledChat: 'Chat bez názvu',
     percyChat: 'Percy',
     watermarkCommands: 'Zobrazit všechny příkazy',

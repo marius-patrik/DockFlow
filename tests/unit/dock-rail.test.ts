@@ -31,9 +31,9 @@ describe('dock rail styling', () => {
     expect(
       partitionRailOverflow({ ids, activeId: 'a', available: 132, itemExtent: 40, gap: 6 }),
     ).toEqual({ visible: ids, overflow: [] });
-    expect(partitionRailOverflow({ ids: [], activeId: null, available: 0, itemExtent: 40, gap: 0 })).toEqual(
-      { visible: [], overflow: [] },
-    );
+    expect(
+      partitionRailOverflow({ ids: [], activeId: null, available: 0, itemExtent: 40, gap: 0 }),
+    ).toEqual({ visible: [], overflow: [] });
   });
   test('overflow partition: tail moves behind a reserved menu slot', () => {
     // 4*40 + 3*6 = 178 > 132, so 2 visible + menu button fit exactly.

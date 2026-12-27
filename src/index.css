@@ -4220,6 +4220,9 @@ html[data-highlight-style] [data-pinned-surface="activity-bar"] button[data-high
   max-height: calc(100vh - 2 * var(--shell-spacing));
   overflow: auto;
 }
+[data-pinned-surface][data-rail-overflow="menu"] {
+  overflow: hidden;
+}
 [data-pinned-surface][data-rail-overflow="shrink"] > button {
   flex-shrink: 1;
   min-width: 0;
