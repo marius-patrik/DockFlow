@@ -25,6 +25,12 @@ import {
 } from '../lib/blender/mesh-operators';
 import { primitiveMesh } from '../lib/blender/primitive-mesh';
 import {
+  defaultCamera,
+  defaultEmpty,
+  defaultLight,
+  defaultSpeaker,
+} from '../lib/blender/scene-objects';
+import {
   type BlenderConstraint,
   type BlenderModifier,
   type BlenderObject,
@@ -39,6 +45,15 @@ import { latticeInput } from './blender-lattice-input';
 import { meshOperatorInput } from './blender-mesh-operator-input';
 import { metaballProcedures } from './blender-metaball';
 import { metaballElementTypeInput, metaballInput } from './blender-metaball-input';
+import { sceneObjectProcedures } from './blender-scene-objects';
+import {
+  cameraInput,
+  emptyDisplayTypeInput,
+  emptyInput,
+  lightInput,
+  lightTypeInput,
+  speakerInput,
+} from './blender-scene-objects-input';
 import { loadObject, loadScene, saveDocument, toClient, uniqueName } from './blender-scene-store';
 import { surfaceProcedures } from './blender-surface';
 import { surfaceInput, surfacePresetInput } from './blender-surface-input';
@@ -150,6 +165,7 @@ const objectInput = z.object({
     'camera',
     'light',
     'empty',
+    'speaker',
   ]),
   primitive: z.enum(['cube', 'sphere', 'cylinder', 'cone', 'plane', 'torus']).optional(),
   mesh: meshInput.optional(),
@@ -158,6 +174,10 @@ const objectInput = z.object({
   metaball: metaballInput.optional(),
   text: textInput.optional(),
   lattice: latticeInput.optional(),
+  empty: emptyInput.optional(),
+  light: lightInput.optional(),
+  camera: cameraInput.optional(),
+  speaker: speakerInput.optional(),
   assetId: z.string().max(100).optional(),
   parentId: z.string().max(100).nullable().optional(),
   transform: transformInput,
@@ -276,10 +296,13 @@ export const blenderRouter = t.router({
           'camera',
           'light',
           'empty',
+          'speaker',
         ]),
         metaballPreset: metaballElementTypeInput.optional(),
         curvePreset: z.enum(['bezier', 'circle', 'nurbs', 'poly']).optional(),
         surfacePreset: surfacePresetInput.optional(),
+        lightPreset: lightTypeInput.optional(),
+        emptyPreset: emptyDisplayTypeInput.optional(),
         primitive: z.enum(['cube', 'sphere', 'cylinder', 'cone', 'plane', 'torus']).optional(),
         name: z.string().trim().min(1).max(200).optional(),
         transform: transformInput.optional(),
@@ -306,7 +329,11 @@ export const blenderRouter = t.router({
                   ? 'Text'
                   : input.kind === 'lattice'
                     ? 'Lattice'
-                    : input.kind.replace(/^./, (c) => c.toUpperCase()));
+                    : input.kind === 'light'
+                      ? `${(input.lightPreset ?? 'point').replace(/^./, (c) => c.toUpperCase())} Light`
+                      : input.kind === 'empty'
+                        ? 'Empty'
+                        : input.kind.replace(/^./, (c) => c.toUpperCase()));
       const object: BlenderObject = {
         id: randomUUID(),
         name: uniqueName(document, baseName),
@@ -321,6 +348,10 @@ export const blenderRouter = t.router({
           : {}),
         ...(input.kind === 'text' ? { text: defaultText() } : {}),
         ...(input.kind === 'lattice' ? { lattice: defaultLattice() } : {}),
+        ...(input.kind === 'empty' ? { empty: defaultEmpty(input.emptyPreset) } : {}),
+        ...(input.kind === 'light' ? { light: defaultLight(input.lightPreset) } : {}),
+        ...(input.kind === 'camera' ? { camera: defaultCamera() } : {}),
+        ...(input.kind === 'speaker' ? { speaker: defaultSpeaker() } : {}),
         transform: input.transform ?? identityTransform(),
         color: input.color ?? '#8a8f98',
         visible: true,
@@ -813,6 +844,7 @@ export const blenderRouter = t.router({
     }),
   ...surfaceProcedures,
   ...latticeProcedures,
+  ...sceneObjectProcedures,
   ...metaballProcedures,
   ...textProcedures,
   exportGltf: protectedProcedure

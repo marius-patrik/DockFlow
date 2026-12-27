@@ -27,7 +27,18 @@ import { exportGltf } from '../src/lib/blender/export-gltf';
 import { importGltfObjects, parseGltfJson } from '../src/lib/blender/import-gltf';
 import { applyMeshOperator, meshEdges, meshStatistics } from '../src/lib/blender/mesh-operators';
 import { primitiveMesh } from '../src/lib/blender/primitive-mesh';
+import {
+  cameraFieldOfView,
+  defaultCamera,
+  defaultEmpty,
+  defaultLight,
+  defaultSpeaker,
+  emptyHelperSegments,
+  lightIlluminanceAt,
+  speakerGainAt,
+} from '../src/lib/blender/scene-objects';
 import { defaultSceneDocument } from '../src/lib/blender/scene-types';
+import { sceneObjectStatistics } from '../src/server/blender-scene-objects';
 import { refreshTextMesh } from '../src/server/blender-text';
 import { buildToolRegistry } from '../src/server/mcp/build-tool-registry';
 import { appRouter } from '../src/server/trpc';
@@ -558,6 +569,91 @@ check(
     ),
 );
 
+// Slice 12: empty/light/camera/speaker objects.
+const sceneObjectsDoc = defaultSceneDocument();
+sceneObjectsDoc.objects.push(
+  {
+    id: 'empty-1',
+    name: 'Empty',
+    kind: 'empty',
+    empty: { ...defaultEmpty('arrows'), displaySize: 2 },
+    transform: { position: [0, 0, 0], rotation: [0, 0, 0], scale: [1, 1, 1] },
+    color: '#ffffff',
+    visible: true,
+  },
+  {
+    id: 'spot-1',
+    name: 'Spot',
+    kind: 'light',
+    light: { ...defaultLight('spot'), spotSize: Math.PI / 3, spotBlend: 0.25 },
+    transform: { position: [0, 5, 0], rotation: [0, 0, 0], scale: [1, 1, 1] },
+    color: '#ffffff',
+    visible: true,
+  },
+  {
+    id: 'area-1',
+    name: 'Area',
+    kind: 'light',
+    light: defaultLight('area'),
+    transform: { position: [2, 3, 0], rotation: [0, 0, 0], scale: [1, 1, 1] },
+    color: '#ffffff',
+    visible: true,
+  },
+  {
+    id: 'speaker-1',
+    name: 'Speaker',
+    kind: 'speaker',
+    speaker: defaultSpeaker(),
+    transform: { position: [1, 1, 0], rotation: [0, 0, 0], scale: [1, 1, 1] },
+    color: '#ffffff',
+    visible: true,
+  },
+);
+check(
+  'empty arrows helper spans display size',
+  Math.max(...emptyHelperSegments(sceneObjectsDoc.objects[3]?.empty ?? defaultEmpty()).flat()) ===
+    2,
+);
+check(
+  'camera FOV from 50mm lens',
+  Math.abs((cameraFieldOfView(defaultCamera()).horizontal * 180) / Math.PI - 39.6) < 0.1,
+);
+check(
+  'point light illuminance inverse-square',
+  Math.abs(lightIlluminanceAt(defaultLight('point'), 2) - 1000 / (16 * Math.PI)) < 1e-9,
+);
+check(
+  'speaker gain halves at double distance',
+  Math.abs(speakerGainAt(defaultSpeaker(), 2) - 0.5) < 1e-9,
+);
+check(
+  'scene object statistics readouts',
+  sceneObjectStatistics(sceneObjectsDoc.objects[4] as never).illuminanceAt1m !== undefined &&
+    sceneObjectStatistics(sceneObjectsDoc.objects[6] as never).gainAt1m === 1,
+);
+const sceneObjectsGltf = parseGltfJson(
+  Buffer.from(exportGltf(sceneObjectsDoc, 'SceneObjects'), 'utf8'),
+) as {
+  cameras: Array<{ perspective?: { yfov: number } }>;
+  extensions?: { KHR_lights_punctual: { lights: Array<{ type: string; spot?: unknown }> } };
+  nodes: Array<{ name: string; extensions?: unknown; extras?: Record<string, unknown> }>;
+};
+check(
+  'export camera carries lens FOV and clip',
+  Math.abs(((sceneObjectsGltf.cameras[0]?.perspective?.yfov ?? 0) * 180) / Math.PI - 24.4) < 0.5,
+);
+check(
+  'export punctual lights (point + spot, area in extras)',
+  sceneObjectsGltf.extensions?.KHR_lights_punctual.lights.length === 2 &&
+    sceneObjectsGltf.extensions.KHR_lights_punctual.lights.some(
+      (light) => light.type === 'spot' && light.spot !== undefined,
+    ) &&
+    sceneObjectsGltf.nodes.find((node) => node.name === 'Area')?.extras?.dockflowAreaLight !==
+      undefined &&
+    sceneObjectsGltf.nodes.find((node) => node.name === 'Speaker')?.extras?.dockflowSpeaker !==
+      undefined,
+);
+
 const tools = buildToolRegistry(appRouter).map((tool) => tool.name);
 for (const expected of [
   'dockflow_blender_list',
@@ -589,6 +685,11 @@ for (const expected of [
   'dockflow_blender_updateLattice',
   'dockflow_blender_latticeOperator',
   'dockflow_blender_latticeStatistics',
+  'dockflow_blender_updateEmpty',
+  'dockflow_blender_updateLight',
+  'dockflow_blender_updateCamera',
+  'dockflow_blender_updateSpeaker',
+  'dockflow_blender_sceneObjectStatistics',
 ]) {
   check(`MCP tool ${expected}`, tools.includes(expected));
 }

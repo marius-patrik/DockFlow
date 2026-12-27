@@ -5,6 +5,7 @@ import { evaluateModifiers } from './evaluate-modifiers';
 import { evaluateSurfaceMesh } from './evaluate-surface';
 import { faceNormal } from './mesh-operators';
 import { primitiveMesh } from './primitive-mesh';
+import { cameraFieldOfView, defaultCamera, defaultLight } from './scene-objects';
 import type { BlenderMesh, BlenderSceneDocument, PrimitiveKind, Vec3 } from './scene-types';
 
 /** Server-side glTF 2.0 export of the scene document: primitives become
@@ -327,11 +328,59 @@ export function exportGltf(document: BlenderSceneDocument, name: string): string
   const cameraIndexByObject = new Map<string, number>();
   for (const object of document.objects) {
     if (object.kind !== 'camera') continue;
+    const camera = object.camera ?? defaultCamera();
     cameraIndexByObject.set(object.id, cameras.length);
-    cameras.push({
+    cameras.push(
+      camera.type === 'orthographic'
+        ? {
+            name: object.name,
+            type: 'orthographic',
+            orthographic: {
+              xmag: camera.orthoScale / 2,
+              ymag: camera.orthoScale / 2 / (16 / 9),
+              znear: camera.clipStart,
+              zfar: camera.clipEnd,
+            },
+          }
+        : {
+            name: object.name,
+            type: 'perspective',
+            perspective: {
+              aspectRatio: 16 / 9,
+              yfov: cameraFieldOfView(camera).vertical,
+              znear: camera.clipStart,
+              zfar: camera.clipEnd,
+            },
+          },
+    );
+  }
+  // KHR_lights_punctual: point/spot/directional map directly; area
+  // lights have no glTF equivalent and export as plain nodes with
+  // their data in extras (stated, not silently dropped).
+  const lights: unknown[] = [];
+  const lightIndexByObject = new Map<string, number>();
+  for (const object of document.objects) {
+    if (object.kind !== 'light') continue;
+    const light = object.light ?? defaultLight();
+    if (light.type === 'area') continue;
+    const [r, g, b] = hexToLinearRgba(light.color);
+    lightIndexByObject.set(object.id, lights.length);
+    lights.push({
       name: object.name,
-      type: 'perspective',
-      perspective: { yfov: 0.8727, znear: 0.1, zfar: 1000 },
+      type: light.type === 'sun' ? 'directional' : light.type,
+      color: [r, g, b],
+      intensity: light.energy,
+      ...(light.useCustomDistance && light.cutoffDistance > 0
+        ? { range: light.cutoffDistance }
+        : {}),
+      ...(light.type === 'spot'
+        ? {
+            spot: {
+              innerConeAngle: (light.spotSize / 2) * (1 - light.spotBlend),
+              outerConeAngle: light.spotSize / 2,
+            },
+          }
+        : {}),
     });
   }
   const nodeIndexByObject = new Map(document.objects.map((o, i) => [o.id, i]));
@@ -344,10 +393,21 @@ export function exportGltf(document: BlenderSceneDocument, name: string): string
       scale: transform.scale,
       ...(meshIndexByObject.has(object.id) ? { mesh: meshIndexByObject.get(object.id) } : {}),
       ...(cameraIndexByObject.has(object.id) ? { camera: cameraIndexByObject.get(object.id) } : {}),
+      ...(lightIndexByObject.has(object.id)
+        ? { extensions: { KHR_lights_punctual: { light: lightIndexByObject.get(object.id) } } }
+        : {}),
       children: document.objects
         .filter((child) => child.parentId === object.id)
         .map((child) => nodeIndexByObject.get(child.id)),
-      extras: { dockflowKind: object.kind, dockflowId: object.id },
+      extras: {
+        dockflowKind: object.kind,
+        dockflowId: object.id,
+        ...(object.kind === 'light' && object.light?.type === 'area'
+          ? { dockflowAreaLight: object.light }
+          : {}),
+        ...(object.kind === 'speaker' && object.speaker ? { dockflowSpeaker: object.speaker } : {}),
+        ...(object.kind === 'empty' && object.empty ? { dockflowEmpty: object.empty } : {}),
+      },
     };
   });
   const roots = document.objects
@@ -361,6 +421,12 @@ export function exportGltf(document: BlenderSceneDocument, name: string): string
     nodes,
     meshes,
     cameras,
+    ...(lights.length > 0
+      ? {
+          extensionsUsed: ['KHR_lights_punctual'],
+          extensions: { KHR_lights_punctual: { lights } },
+        }
+      : {}),
     materials,
     accessors,
     bufferViews,
