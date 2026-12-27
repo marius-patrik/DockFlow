@@ -287,6 +287,8 @@ export const SHELL_ELEMENTS: ShellElementDef[] = [
       'general.pinnedDockRecentsCount',
       'general.pinnedDockSeparator',
       'general.pinnedDockShowSettings',
+      'general.pinnedHoverPreview',
+      'general.pinnedHoverDelay',
     ],
   },
   {

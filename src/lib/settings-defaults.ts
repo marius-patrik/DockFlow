@@ -62,6 +62,8 @@ export const SETTING_DEFAULTS: Record<string, unknown> = {
   'general.pinnedDockRecentsCount': 3,
   'general.pinnedDockSeparator': 'before-settings',
   'general.pinnedDockShowSettings': true,
+  'general.pinnedHoverPreview': 'off',
+  'general.pinnedHoverDelay': 600,
   'general.omnibarLocation': 'statusbar',
   'general.toolbarLabels': 'icons',
   'general.panelToolbar': 'auto',

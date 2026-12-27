@@ -545,6 +545,13 @@ export const THEME_VARIABLES: ThemeVariable[] = [
   ),
   length('Dock', 'dock-indicator-size', 'Dock indicator size', '4px', 0, 12, 1),
   color('Dock', 'dock-separator', 'Dock separator', 'var(--border)', 'var(--border)'),
+  length('Dock', 'pinned-hover-width', 'Hover preview width', '224px', 160, 400, 4),
+  length('Dock', 'pinned-hover-radius', 'Hover preview radius', '0.75rem', 0, 2, 0.125, 'rem'),
+  length('Dock', 'pinned-hover-padding', 'Hover preview padding', '8px', 0, 32, 1),
+  length('Dock', 'pinned-hover-gap', 'Hover preview gap', '8px', 0, 32, 1),
+  length('Dock', 'pinned-hover-thumbnail-height', 'Hover preview thumbnail height', '96px', 48, 240, 4),
+  color('Dock', 'pinned-hover-thumbnail-background', 'Hover preview thumbnail background', 'var(--muted)', 'var(--muted)'),
+  color('Dock', 'pinned-hover-thumbnail-foreground', 'Hover preview thumbnail foreground', 'var(--muted-foreground)', 'var(--muted-foreground)'),
   {
     group: 'Tabs',
     name: '--tab-pill-height',
