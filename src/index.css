@@ -807,6 +807,15 @@ svg.lucide.size-12,
   --button-font-weight: 500;
   --input-height: var(--density-control-height);
   --input-padding-x: 0.625rem;
+  --input-padding-y: 0.25rem;
+  --textarea-padding-x: var(--input-padding-x);
+  --textarea-padding-y: 0.5rem;
+  --select-padding-x: var(--input-padding-x);
+  --select-padding-y: 0.5rem;
+  --form-field-gap: 0.5rem;
+  --form-group-gap: 1.25rem;
+  --form-set-gap: 1rem;
+  --form-content-gap: 0.125rem;
   --checkbox-size: 1rem;
   --checkbox-radius: 4px;
   --checkbox-checked-background: var(--primary);
@@ -4761,6 +4770,34 @@ html[data-increase-contrast="on"] {
 [data-slot="input"] {
   height: var(--input-height);
   padding-inline: var(--input-padding-x);
+  padding-block: var(--input-padding-y);
+}
+[data-slot="textarea"] {
+  padding-inline: var(--textarea-padding-x);
+  padding-block: var(--textarea-padding-y);
+}
+[data-slot="select-trigger"] {
+  padding-inline-start: var(--select-padding-x);
+  padding-inline-end: max(0px, calc(var(--select-padding-x) - 0.125rem));
+  padding-block: var(--select-padding-y);
+}
+[data-slot="field"] {
+  gap: var(--form-field-gap);
+}
+[data-slot="field-group"] {
+  gap: var(--form-group-gap);
+}
+[data-slot="field-group"] > [data-slot="field-group"] {
+  gap: var(--form-set-gap);
+}
+[data-slot="field-set"] {
+  gap: var(--form-set-gap);
+}
+[data-slot="field-set"]:has(> [data-slot="checkbox-group"], > [data-slot="radio-group"]) {
+  gap: calc(var(--form-set-gap) * 0.75);
+}
+[data-slot="field-content"] {
+  gap: var(--form-content-gap);
 }
 [data-slot="checkbox"] {
   width: var(--checkbox-size);
