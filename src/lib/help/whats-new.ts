@@ -825,4 +825,9 @@ export const WHATS_NEW: WhatsNewEntry[] = [
       'PCB symbols: chooser with favourites, multi-unit parts, De Morgan bodies, properties dialog',
     surface: 'PCB panel',
   },
+  {
+    date: '2026-12-27',
+    title: 'Canonical TODO list: active work, backlog, decisions, done',
+    surface: 'TODO.md',
+  },
 ];
