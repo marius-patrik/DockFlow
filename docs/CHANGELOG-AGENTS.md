@@ -1571,3 +1571,4 @@ Older entries: `docs/maintenance-log-archive.md`.
   TooltipOptions shortcut fields; total measured 864 → 521,
   baseline shrunk 693 → 521. Remaining mass is server zod/Octokit
   boundaries (github/image/kicad) and pre-existing non-flag errors.
+- 2026-12-27 code quality: `KeychainPanel.tsx` split 1321 → 830 (contributions hook, dialogs, sidebar extracted to `components/keychain/*`; type-labels + category-count helpers, unit tests 2/2). Behaviour identical.

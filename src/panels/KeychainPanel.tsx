@@ -2,61 +2,31 @@ import { cn } from 'cn';
 import { Dices, Folder, RotateCcw, Star, Trash2 } from 'lucide-react';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
+import { countKeychainCategory } from '@/components/keychain/count-keychain-category';
 import {
-  Download,
-  FolderOpen,
-  Heart,
   ITEM_TYPE_ICONS,
   ItemTypeIcon,
   Key,
-  LayoutGrid,
-  Lock,
-  LockKeyhole,
-  PanelLeftClose,
-  PanelLeftOpen,
   Plus,
   Search,
   ShieldCheck,
   SquarePen,
   Upload,
 } from '@/components/keychain/icon';
-import { ImportExportDialog } from '@/components/keychain/import-export';
 import {
   draftFromItem,
   type ItemDraft,
   ItemEditor,
   ItemView,
 } from '@/components/keychain/item-editor';
+import { KeychainDialogs } from '@/components/keychain/keychain-dialogs';
+import { KeychainSidebar } from '@/components/keychain/keychain-sidebar';
 import { LockScreen } from '@/components/keychain/lock-screen';
-import { PasswordGeneratorDialog } from '@/components/keychain/password-generator';
+import { useKeychainContributions } from '@/components/keychain/use-keychain-contributions';
 import { isUnauthorized, PanelError, PanelLoading, SignInRequired } from '@/components/PanelStates';
 import { Tip } from '@/components/Tip';
-import {
-  AlertDialog,
-  AlertDialogAction,
-  AlertDialogCancel,
-  AlertDialogContent,
-  AlertDialogDescription,
-  AlertDialogFooter,
-  AlertDialogHeader,
-  AlertDialogTitle,
-} from '@/components/ui/alert-dialog';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
-import {
-  Dialog,
-  DialogContent,
-  DialogDescription,
-  DialogFooter,
-  DialogHeader,
-  DialogTitle,
-} from '@/components/ui/dialog';
-import {
-  DropdownMenu,
-  DropdownMenuContent,
-  DropdownMenuItem,
-  DropdownMenuTrigger,
-} from '@/components/ui/dropdown-menu';
 import {
   Empty,
   EmptyContent,
@@ -66,12 +36,10 @@ import {
   EmptyTitle,
 } from '@/components/ui/empty';
 import { Input } from '@/components/ui/input';
-import { Label } from '@/components/ui/label';
 import { toast } from '@/components/ui/toast';
 import { useSession } from '@/lib/auth-client';
-import { clearClipboardHistory, writeClipboardText } from '@/lib/clipboard';
-import { ctxAttrs, useContextActions } from '@/lib/context-target';
-import { useKeyCommand } from '@/lib/keybindings';
+import { clearClipboardHistory } from '@/lib/clipboard';
+import { ctxAttrs } from '@/lib/context-target';
 import {
   createVault,
   decryptItemPayload,
@@ -87,7 +55,6 @@ import {
 import {
   type DecryptedItem,
   emptyPayload,
-  KEYCHAIN_ITEM_TYPES,
   type KeychainItemType,
   type LoginPayload,
   type OtpPayload,
@@ -99,11 +66,8 @@ import {
   useKeychainSearch,
   useVaultStore,
 } from '@/lib/keychain-vault';
-import { useOmnibarContribution } from '@/lib/omnibar';
 import { confirmDestructiveEnabled, getSettingsValues, useSetting } from '@/lib/settings';
-import { useToolbarContributions } from '@/lib/toolbar';
 import { useTRPCClient } from '@/lib/trpc';
-import { useAppStore } from '@/store/app-store';
 
 /**
  * Keychain panel: zero-knowledge password manager.
@@ -114,16 +78,6 @@ import { useAppStore } from '@/store/app-store';
  * contribution can drive the same filter (see integration notes). The
  * vault key + decrypted payloads exist only in memory while unlocked.
  */
-
-const TYPE_LABELS: Record<KeychainItemType, { key: string; fallback: string }> = {
-  login: { key: 'keychain.type.login', fallback: 'Logins' },
-  passkey: { key: 'keychain.type.passkey', fallback: 'Passkeys' },
-  otp: { key: 'keychain.type.otp', fallback: 'One-time codes' },
-  card: { key: 'keychain.type.card', fallback: 'Cards' },
-  identity: { key: 'keychain.type.identity', fallback: 'Identities' },
-  note: { key: 'keychain.type.note', fallback: 'Secure notes' },
-  key: { key: 'keychain.type.key', fallback: 'API / SSH keys' },
-};
 
 export function KeychainPanel() {
   const { t } = useTranslation();
@@ -530,267 +484,27 @@ export function KeychainPanel() {
     [client, t],
   );
 
-  // --- toolbar + keybindings ------------------------------------------------------
-
-  const newItemSubmenu = KEYCHAIN_ITEM_TYPES.map((type) => ({
-    id: `keychain.new.${type}`,
-    label: t(TYPE_LABELS[type].key, { defaultValue: TYPE_LABELS[type].fallback }),
-    icon: ITEM_TYPE_ICONS[type],
-    disabled: !unlocked || type === 'passkey',
-    onSelect: () => newItem(type),
-  }));
-
-  useContextActions(['keychain-item'], (target) => {
-    const record = records.find((entry) => entry.id === target.payload.id);
-    if (!record) return null;
-    return [
-      {
-        id: 'keychain.open',
-        label: t('keychain.open', { defaultValue: 'Open' }),
-        onSelect: () => {
-          setSelectedId(record.id);
-          setDraft(null);
-        },
-      },
-      {
-        id: 'keychain.favourite',
-        label: record.favourite
-          ? t('keychain.unfavourite', { defaultValue: 'Remove favourite' })
-          : t('keychain.favourite', { defaultValue: 'Favourite' }),
-        onSelect: () => void toggleFavourite(record),
-      },
-      ...(record.username
-        ? [
-            {
-              id: 'keychain.copy-username',
-              label: 'Copy username',
-              onSelect: () =>
-                void writeClipboardText(record.username, { source: 'Keychain username' }),
-            },
-          ]
-        : []),
-      ...(record.trashedAt
-        ? [
-            {
-              id: 'keychain.restore',
-              label: t('keychain.restore', { defaultValue: 'Restore' }),
-              icon: RotateCcw,
-              separatorBefore: true,
-              onSelect: () => void trashOrRestore(record),
-            },
-            {
-              id: 'keychain.delete-forever',
-              label: t('keychain.deleteForever', { defaultValue: 'Delete forever' }),
-              icon: Trash2,
-              destructive: true,
-              onSelect: () =>
-                confirmDestructiveEnabled() ? setDeleteTarget(record) : void deleteForever(record),
-            },
-          ]
-        : [
-            {
-              id: 'keychain.trash',
-              label: t('keychain.moveToTrash', { defaultValue: 'Move to trash' }),
-              icon: Trash2,
-              destructive: true,
-              separatorBefore: true,
-              onSelect: () => void trashOrRestore(record),
-            },
-          ]),
-    ];
+  useKeychainContributions({
+    unlocked,
+    records,
+    items,
+    search,
+    sidebarOpen,
+    toggleSidebar,
+    newItem,
+    lock,
+    checkBreaches,
+    handleRotateRecovery,
+    toggleFavourite,
+    trashOrRestore,
+    deleteForever,
+    setSelectedId,
+    setDraft,
+    setDeleteTarget,
+    setGeneratorOpen,
+    setImportExportOpen,
+    setChangePasswordOpen,
   });
-
-  useToolbarContributions('keychain', {
-    menus: {
-      panel: {
-        label: t('keychain.title', { defaultValue: 'Keychain' }),
-        items: [
-          {
-            id: 'keychain.new',
-            label: t('keychain.newItem', { defaultValue: 'New item' }),
-            icon: Plus,
-            disabled: !unlocked,
-            submenu: newItemSubmenu,
-          },
-          {
-            id: 'keychain.generator',
-            label: t('keychain.generator.title', { defaultValue: 'Password generator' }),
-            icon: Dices,
-            onSelect: () => setGeneratorOpen(true),
-          },
-          {
-            id: 'keychain.check-breaches',
-            label: t('keychain.hibp.checkAll', { defaultValue: 'Check passwords for breaches' }),
-            icon: ShieldCheck,
-            disabled: !unlocked,
-            separatorBefore: true,
-            onSelect: () => void checkBreaches(items),
-          },
-          {
-            id: 'keychain.import',
-            label: t('keychain.import.title', { defaultValue: 'Import' }),
-            icon: Upload,
-            disabled: !unlocked,
-            onSelect: () => setImportExportOpen(true),
-          },
-          {
-            id: 'keychain.export',
-            label: t('keychain.export.title', { defaultValue: 'Export' }),
-            icon: Download,
-            disabled: !unlocked,
-            onSelect: () => setImportExportOpen(true),
-          },
-          {
-            id: 'keychain.change-password',
-            label: t('keychain.changePassword', { defaultValue: 'Change vault password…' }),
-            icon: Key,
-            disabled: !unlocked,
-            separatorBefore: true,
-            onSelect: () => setChangePasswordOpen(true),
-          },
-          {
-            id: 'keychain.rotate-recovery',
-            label: t('keychain.recovery.rotate', { defaultValue: 'New recovery key…' }),
-            icon: ShieldCheck,
-            disabled: !unlocked,
-            onSelect: () => void handleRotateRecovery(),
-          },
-          {
-            id: 'keychain.lock',
-            label: t('keychain.lockNow', { defaultValue: 'Lock vault' }),
-            icon: Lock,
-            disabled: !unlocked,
-            separatorBefore: true,
-            onSelect: lock,
-          },
-        ],
-      },
-    },
-    actions: [
-      {
-        id: 'keychain.toggle-sidebar',
-        label: sidebarOpen
-          ? t('keychain.hideSidebar', { defaultValue: 'Hide categories sidebar' })
-          : t('keychain.showSidebar', { defaultValue: 'Show categories sidebar' }),
-        icon: sidebarOpen ? PanelLeftClose : PanelLeftOpen,
-        onSelect: toggleSidebar,
-      },
-      {
-        id: 'keychain.new',
-        label: t('keychain.newItem', { defaultValue: 'New item' }),
-        icon: SquarePen,
-        disabled: !unlocked,
-        onSelect: () => newItem('login'),
-      },
-      {
-        id: 'keychain.lock',
-        label: t('keychain.lockNow', { defaultValue: 'Lock vault' }),
-        icon: Lock,
-        disabled: !unlocked,
-        onSelect: lock,
-      },
-    ],
-    context: [
-      {
-        id: 'keychain.new',
-        label: t('keychain.newItem', { defaultValue: 'New item' }),
-        icon: Plus,
-        disabled: !unlocked,
-        submenu: newItemSubmenu,
-      },
-      {
-        id: 'keychain.generator',
-        label: t('keychain.generator.title', { defaultValue: 'Password generator' }),
-        icon: Dices,
-        onSelect: () => setGeneratorOpen(true),
-      },
-      {
-        id: 'keychain.lock',
-        label: t('keychain.lockNow', { defaultValue: 'Lock vault' }),
-        icon: Lock,
-        disabled: !unlocked,
-        separatorBefore: true,
-        onSelect: lock,
-      },
-    ],
-    status: [
-      {
-        id: 'keychain.status',
-        label: unlocked
-          ? t('keychain.statusUnlocked', {
-              defaultValue: 'Vault unlocked · {{count}} items',
-              count: records.filter((record) => !record.trashedAt).length,
-            })
-          : t('keychain.statusLocked', { defaultValue: 'Vault locked' }),
-        icon: unlocked ? LockKeyhole : Lock,
-      },
-    ],
-  });
-
-  const keychainActive = () => useAppStore.getState().activePanelId === 'keychain';
-  useKeyCommand({
-    id: 'keychain.lock',
-    label: t('keychain.lockNow', { defaultValue: 'Lock vault' }),
-    category: t('keychain.title', { defaultValue: 'Keychain' }),
-    defaultBinding: 'mod+alt+l',
-    handler: () => {
-      if (keychainActive()) lock();
-    },
-  });
-  useKeyCommand({
-    id: 'keychain.new-item',
-    label: t('keychain.newItem', { defaultValue: 'New item' }),
-    category: t('keychain.title', { defaultValue: 'Keychain' }),
-    defaultBinding: 'mod+alt+n',
-    handler: () => {
-      if (keychainActive()) newItem('login');
-    },
-  });
-  useKeyCommand({
-    id: 'keychain.generator',
-    label: t('keychain.generator.title', { defaultValue: 'Password generator' }),
-    category: t('keychain.title', { defaultValue: 'Keychain' }),
-    defaultBinding: 'mod+alt+g',
-    handler: () => {
-      if (keychainActive()) setGeneratorOpen(true);
-    },
-  });
-
-  // Omnibar: vault search while the keychain panel is active. Typing
-  // drives the same list filter as the in-panel search box (mirror);
-  // suggestions are matching items, selecting one opens it. Withdrawn
-  // (null) while locked so item titles never surface in the shell.
-  useOmnibarContribution(
-    'keychain',
-    unlocked
-      ? {
-          placeholder: t('omnibar.keychainPlaceholder', { defaultValue: 'Search vault…' }),
-          modeLabel: t('keychain.title', { defaultValue: 'Keychain' }),
-          icon: Key,
-          value: search.query,
-          onChange: search.setQuery,
-          onSubmit: () => {
-            const first = search.filtered[0];
-            if (first) {
-              setSelectedId(first.id);
-              setDraft(null);
-            }
-          },
-          suggestions: () =>
-            search.filtered.slice(0, 12).map((record) => ({
-              id: record.id,
-              label: record.title,
-              description: record.username || record.urls[0] || record.folder || undefined,
-              icon: ITEM_TYPE_ICONS[record.type],
-              onSelect: () => {
-                setSelectedId(record.id);
-                setDraft(null);
-              },
-            })),
-          emptySuggestionsLabel: t('keychain.noMatches', { defaultValue: 'No matches' }),
-        }
-      : null,
-  );
 
   // --- render ----------------------------------------------------------------------
 
@@ -809,124 +523,30 @@ export function KeychainPanel() {
   }
 
   const dialogs = (
-    <>
-      <PasswordGeneratorDialog
-        open={generatorOpen}
-        onOpenChange={setGeneratorOpen}
-        clipboardClearSeconds={clipboardClearSeconds}
-      />
-      <ImportExportDialog
-        open={importExportOpen}
-        onOpenChange={setImportExportOpen}
-        vaultKey={vaultKey}
-        items={items}
-        onImport={importItems}
-      />
-      <AlertDialog
-        open={deleteTarget !== null}
-        onOpenChange={(open) => !open && setDeleteTarget(null)}
-      >
-        <AlertDialogContent>
-          <AlertDialogHeader>
-            <AlertDialogTitle>
-              {t('keychain.deleteForeverTitle', { defaultValue: 'Delete forever?' })}
-            </AlertDialogTitle>
-            <AlertDialogDescription>
-              {t('keychain.deleteForeverDescription', {
-                defaultValue: '“{{title}}” will be permanently deleted. This cannot be undone.',
-                title: deleteTarget?.title ?? '',
-              })}
-            </AlertDialogDescription>
-          </AlertDialogHeader>
-          <AlertDialogFooter>
-            <AlertDialogCancel>
-              {t('keychain.cancel', { defaultValue: 'Cancel' })}
-            </AlertDialogCancel>
-            <AlertDialogAction onClick={() => deleteTarget && void deleteForever(deleteTarget)}>
-              {t('keychain.deleteForever', { defaultValue: 'Delete forever' })}
-            </AlertDialogAction>
-          </AlertDialogFooter>
-        </AlertDialogContent>
-      </AlertDialog>
-      <Dialog open={changePasswordOpen} onOpenChange={setChangePasswordOpen}>
-        <DialogContent>
-          <DialogHeader>
-            <DialogTitle>
-              {t('keychain.changePassword', { defaultValue: 'Change vault password' })}
-            </DialogTitle>
-            <DialogDescription>
-              {t('keychain.changePasswordDescription', {
-                defaultValue:
-                  'Items stay encrypted under the same vault key; only its wrapping changes. Your recovery key keeps working.',
-              })}
-            </DialogDescription>
-          </DialogHeader>
-          <div className="flex flex-col gap-3">
-            <div className="flex flex-col gap-1">
-              <Label className="text-xs">
-                {t('keychain.newPassword', { defaultValue: 'New vault password' })}
-              </Label>
-              <Input
-                type="password"
-                autoComplete="new-password"
-                value={newPassword}
-                onChange={(event) => setNewPassword(event.target.value)}
-              />
-            </div>
-            <div className="flex flex-col gap-1">
-              <Label className="text-xs">
-                {t('keychain.create.confirm', { defaultValue: 'Confirm password' })}
-              </Label>
-              <Input
-                type="password"
-                autoComplete="new-password"
-                value={newPasswordConfirm}
-                onChange={(event) => setNewPasswordConfirm(event.target.value)}
-              />
-            </div>
-          </div>
-          <DialogFooter>
-            <Button variant="outline" onClick={() => setChangePasswordOpen(false)}>
-              {t('keychain.cancel', { defaultValue: 'Cancel' })}
-            </Button>
-            <Button
-              disabled={busy || newPassword.length < 10 || newPassword !== newPasswordConfirm}
-              onClick={() => void handleChangePassword()}
-            >
-              {t('keychain.changePasswordSubmit', { defaultValue: 'Change password' })}
-            </Button>
-          </DialogFooter>
-        </DialogContent>
-      </Dialog>
-      <Dialog
-        open={rotatedRecoveryKey !== null}
-        onOpenChange={(open) => !open && setRotatedRecoveryKey(null)}
-      >
-        <DialogContent>
-          <DialogHeader>
-            <DialogTitle>
-              {t('keychain.recovery.saveTitle', { defaultValue: 'Save your recovery key' })}
-            </DialogTitle>
-            <DialogDescription>
-              {t('keychain.recovery.rotatedDescription', {
-                defaultValue:
-                  'Your old recovery key no longer works. This new key is shown once — store it somewhere safe, offline.',
-              })}
-            </DialogDescription>
-          </DialogHeader>
-          <p className="rounded-md border border-border bg-muted/40 px-3 py-2 text-center font-mono text-base tracking-wider break-all select-all">
-            {rotatedRecoveryKey}
-          </p>
-          <DialogFooter>
-            <Button onClick={() => setRotatedRecoveryKey(null)}>
-              {t('keychain.close', { defaultValue: 'Close' })}
-            </Button>
-          </DialogFooter>
-        </DialogContent>
-      </Dialog>
-    </>
+    <KeychainDialogs
+      generatorOpen={generatorOpen}
+      setGeneratorOpen={setGeneratorOpen}
+      importExportOpen={importExportOpen}
+      setImportExportOpen={setImportExportOpen}
+      vaultKey={vaultKey}
+      items={items}
+      importItems={importItems}
+      clipboardClearSeconds={clipboardClearSeconds}
+      deleteTarget={deleteTarget}
+      setDeleteTarget={setDeleteTarget}
+      deleteForever={deleteForever}
+      changePasswordOpen={changePasswordOpen}
+      setChangePasswordOpen={setChangePasswordOpen}
+      newPassword={newPassword}
+      setNewPassword={setNewPassword}
+      newPasswordConfirm={newPasswordConfirm}
+      setNewPasswordConfirm={setNewPasswordConfirm}
+      busy={busy}
+      handleChangePassword={handleChangePassword}
+      rotatedRecoveryKey={rotatedRecoveryKey}
+      setRotatedRecoveryKey={setRotatedRecoveryKey}
+    />
   );
-
   if (!unlocked || recoveryKeyToSave) {
     return (
       <div className="h-full bg-(--main-background)">
@@ -946,32 +566,7 @@ export function KeychainPanel() {
     );
   }
 
-  const counts = (category: KeychainCategory): number =>
-    records.filter((record) => {
-      if (category === 'trash') return record.trashedAt !== null;
-      if (record.trashedAt !== null) return false;
-      if (category === 'all') return true;
-      if (category === 'favourites') return record.favourite;
-      if (category.startsWith('folder:')) return record.folder === category.slice(7);
-      return record.type === category;
-    }).length;
-
-  const categoryRow = (category: KeychainCategory, label: string, icon: React.ReactNode) => (
-    <button
-      key={category}
-      type="button"
-      onClick={() => search.setCategory(category)}
-      className={cn(
-        'flex h-7 w-full items-center gap-2 rounded-md px-2 text-left text-sm hover:bg-(--shell-accent) hover:text-(--shell-accent-foreground)',
-        search.category === category &&
-          'bg-(--shell-accent) font-medium text-(--shell-accent-foreground)',
-      )}
-    >
-      {icon}
-      <span className="min-w-0 flex-1 truncate">{label}</span>
-      <span className="shrink-0 text-[11px] text-(--shell-foreground)/50">{counts(category)}</span>
-    </button>
-  );
+  const counts = (category: KeychainCategory): number => countKeychainCategory(records, category);
 
   const itemRow = (record: VaultItemRecord) => {
     const Icon = ITEM_TYPE_ICONS[record.type];
@@ -1014,93 +609,7 @@ export function KeychainPanel() {
   return (
     <div className="flex h-full bg-(--main-background)">
       {sidebarOpen ? (
-        <aside className="flex w-52 shrink-0 flex-col bg-(--shell-background) text-(--shell-foreground)">
-          <div className="flex shrink-0 items-center gap-1 p-2 pb-1">
-            <span className="min-w-0 flex-1 truncate px-0.5 text-xs font-medium text-(--shell-foreground)/70">
-              {t('keychain.title', { defaultValue: 'Keychain' })}
-            </span>
-            <DropdownMenu>
-              <DropdownMenuTrigger
-                render={
-                  <Button
-                    size="icon-sm"
-                    variant="ghost"
-                    className="size-6"
-                    aria-label={t('keychain.newItem', { defaultValue: 'New item' })}
-                  />
-                }
-              >
-                <Plus className="size-3.5" />
-              </DropdownMenuTrigger>
-              <DropdownMenuContent align="end">
-                {KEYCHAIN_ITEM_TYPES.map((type) => (
-                  <DropdownMenuItem
-                    key={type}
-                    disabled={type === 'passkey'}
-                    onClick={() => newItem(type)}
-                  >
-                    <ItemTypeIcon type={type} />
-                    {t(TYPE_LABELS[type].key, { defaultValue: TYPE_LABELS[type].fallback })}
-                  </DropdownMenuItem>
-                ))}
-              </DropdownMenuContent>
-            </DropdownMenu>
-            <Tip content={t('keychain.lockNow', { defaultValue: 'Lock vault' })}>
-              <Button size="icon-sm" variant="ghost" className="size-6" onClick={lock}>
-                <Lock className="size-3.5" />
-              </Button>
-            </Tip>
-          </div>
-          <div className="min-h-0 flex-1 overflow-y-auto px-1 pb-2">
-            {categoryRow(
-              'all',
-              t('keychain.category.all', { defaultValue: 'All items' }),
-              <LayoutGrid className="size-4" />,
-            )}
-            {categoryRow(
-              'favourites',
-              t('keychain.category.favourites', { defaultValue: 'Favourites' }),
-              <Heart className="size-4" />,
-            )}
-            <p className="px-2.5 pt-3 pb-0.5 text-xs font-medium text-(--shell-foreground)/70">
-              {t('keychain.category.types', { defaultValue: 'Types' })}
-            </p>
-            {KEYCHAIN_ITEM_TYPES.map((type) =>
-              categoryRow(
-                type,
-                t(TYPE_LABELS[type].key, { defaultValue: TYPE_LABELS[type].fallback }),
-                <ItemTypeIcon type={type} />,
-              ),
-            )}
-            {search.folders.length > 0 ? (
-              <>
-                <p className="px-2.5 pt-3 pb-0.5 text-xs font-medium text-(--shell-foreground)/70">
-                  {t('keychain.category.folders', { defaultValue: 'Folders' })}
-                </p>
-                {search.folders.map((folder) =>
-                  categoryRow(`folder:${folder}`, folder, <FolderOpen className="size-4" />),
-                )}
-              </>
-            ) : null}
-            <p className="px-2.5 pt-3 pb-0.5 text-xs font-medium text-(--shell-foreground)/70">
-              {t('keychain.category.other', { defaultValue: 'Other' })}
-            </p>
-            {categoryRow(
-              'trash',
-              t('keychain.category.trash', { defaultValue: 'Trash' }),
-              <Trash2 className="size-4 shrink-0" />,
-            )}
-          </div>
-          <div className="flex shrink-0 items-center gap-2 border-t border-border px-2.5 py-1.5 text-[11px] text-(--shell-foreground)/60">
-            <span className="size-2 shrink-0 rounded-full bg-emerald-500" />
-            <span className="min-w-0 flex-1 truncate">
-              {t('keychain.statusUnlocked', {
-                defaultValue: 'Vault unlocked · {{count}} items',
-                count: counts('all'),
-              })}
-            </span>
-          </div>
-        </aside>
+        <KeychainSidebar records={records} search={search} newItem={newItem} lock={lock} />
       ) : null}
 
       <section className="flex w-72 shrink-0 flex-col border-r border-border">

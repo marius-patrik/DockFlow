@@ -77,6 +77,15 @@ Baseline 2026-12-27: 149 first-party TS/TSX files, ~55.6k lines
   pre-existing complexity/function-length warnings; no typecheck errors
   in touched files).
 
+- [x] `src/panels/KeychainPanel.tsx` split (1321 → 830): toolbar/context/
+  keybinding/omnibar contributions hook, dialogs and categories sidebar
+  extracted to `src/components/keychain/*`
+  (`use-keychain-contributions.ts`, `keychain-dialogs.tsx`,
+  `keychain-sidebar.tsx`), type labels + category counting one per file
+  (`type-labels.ts`, `count-keychain-category.ts`, unit-tested).
+  Behaviour identical (mechanical extraction; Biome clean on touched
+  files apart from pre-existing complexity/function-length warnings).
+
 ## Worst offenders (multi-function / oversized)
 
 | File | Lines | Exports | Plan |
@@ -87,7 +96,6 @@ Baseline 2026-12-27: 149 first-party TS/TSX files, ~55.6k lines
 | `src/panels/DiagramVisualEditor.tsx` | 1170 | 1 | Node/edge/palette/inspector extracted to `components/diagram/*` (2026-12-27, was 2228). Next: extract context-actions/toolbar hooks from the inner component. |
 | `src/panels/PdfPanel.tsx` | 1863 | 3 | Merge into Document panel components; extract annotation layer. |
 | `src/panels/DocumentPanel.tsx` | 1739 | 2 | Extract modes (wysiwyg/source/pdf) into `components/document/*`. |
-| `src/panels/KeychainPanel.tsx` | 1521 | 1 | Extract item list/detail/dialogs into `components/keychain/*`. |
 | `src/lib/theme.ts` | 778 | 10 | Registry exception for variables; split apply/parse/presets functions out. |
 | `src/components/AnimatedIcon.tsx` | 272 | 55 | Icon registry exception; consider generated index. |
 | `src/i18n/index.ts` | 1467 | 0 | Locale data exception; split per language when touched. |
@@ -111,7 +119,7 @@ consider raising to error.
 2. Server splits (`db-drivers.ts`, `browser.ts` done; next `github.ts`,
    `image-core.ts`, `music.ts`) — server-processing rule makes these grow.
 3. Panel component extraction, one panel per change, verified headlessly
-   (Database, Diagram, Browser, Flow, Chat done; next untouched: Slide).
+   (Database, Diagram, Browser, Flow, Chat, Keychain done; next untouched: Slide).
 4. `layout.ts` last (most importers, actively changing).
 5. Raise Biome warn rules to error per rule as counts reach zero;
    add a verify check that no `utils/helpers/misc` file reappears.
