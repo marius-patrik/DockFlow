@@ -4,6 +4,21 @@ import { initReactI18next } from 'react-i18next';
 export const resources = {
   en: {
     translation: {
+      kicadRules: {
+        title: 'Custom design rules (.kicad_dru)',
+        errorLine: 'Line {{line}}: {{message}}',
+        valid: '{{count}} rule(s) valid — DRC enforces them',
+        loadExample: 'Load example',
+        format: 'Format',
+        export: 'Export .kicad_dru',
+        import: 'Import .kicad_dru',
+        tester: 'Rule tester',
+        itemType: 'Item type',
+        net: 'Net',
+        netClass: 'Net class',
+        matching: 'Matching: {{rules}}',
+        noMatch: 'No rules match this pair',
+      },
       kicadDesignBlocks: {
         title: 'Design blocks & cleanup',
         defaultName: 'Design block',

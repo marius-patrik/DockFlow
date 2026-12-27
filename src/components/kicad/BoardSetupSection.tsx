@@ -19,6 +19,7 @@ import {
 } from '@/lib/kicad/board-setup';
 import { formatPercentPoints } from '@/lib/number-format/format-percent-points';
 import { BoardAppearanceSection } from './BoardAppearanceSection';
+import { CustomRulesSection } from './CustomRulesSection';
 
 /**
  * Board Setup sidebar section (slice 9): stackup presets, copper layer
@@ -186,6 +187,7 @@ export function BoardSetupSection({
           </Button>
         </div>
       </div>
+      <CustomRulesSection board={board} setup={setup} onSetup={onSetup} />
       <BoardAppearanceSection setup={setup} onSetup={onSetup} hidden={hidden} onHidden={onHidden} />
       {problems.map((problem) => (
         <p key={problem} className="mt-1 text-xs text-destructive">
