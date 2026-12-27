@@ -1342,3 +1342,4 @@ Older entries: `docs/maintenance-log-archive.md`.
   theme group) consumed by alert variants (warning/info/success
   added), typed toasts and the offline banner. STYLING-ENGINE
   165 done / 71 open on this branch.
+- 2026-12-27 document: East Asian layout (horizontal-in-vertical / combine characters), distributed alignment, Asian typography (line-break rules, hanging punctuation, Latin mid-word wrap) — editor CSS + Typst marker round-trips unit-tested, typst compile verified; justify alignment now serialises as #par(justify: true) (was invalid #align(justify)). Parity 41→44 checked.
