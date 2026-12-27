@@ -1,25 +1,117 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
-import { Circle, Radio, RefreshCw, Square, X } from 'lucide-react';
+import { Circle, Download, History, Radio, RefreshCw, Square, X } from 'lucide-react';
 import { useState } from 'react';
 import { Button } from '@/components/ui/button';
+import {
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogFooter,
+  DialogHeader,
+  DialogTitle,
+} from '@/components/ui/dialog';
 import { Input } from '@/components/ui/input';
 import { toast } from '@/components/ui/toast';
+import { getSettingsValues } from '@/lib/settings';
 import { useTRPC } from '@/lib/trpc';
+import {
+  deriveVideoPreferenceEffects,
+  videoPreferencesFromSettings,
+} from '@/lib/video-preferences';
+import { LOGO_POSITIONS, type LogoPosition, validateCustomProfile } from '@/lib/video-recording';
 
-/** Video slice 4 sidebar section: convert current file with a profile,
- * record (realtime copy/transcode), stream out (tokenised HLS or push
- * RTMP/SRT/UDP), and the server job list with progress + cancel.
- * Jobs live server-side and survive panel close. */
+/** Video sidebar section: convert (dialog + custom profile editor,
+ * logo/bitmap burn-in), record with §17 directory/pattern settings,
+ * timeshift buffer for live streams, stream out, and the server job
+ * list. Jobs/buffers live server-side and survive panel close. */
+
+const CONTAINERS = [
+  'mp4',
+  'mkv',
+  'webm',
+  'ts',
+  'mpg',
+  'ogg',
+  'avi',
+  'flv',
+  'mov',
+  'wav',
+  'mp3',
+  'flac',
+  'opus',
+  'gif',
+] as const;
+const VIDEO_CODECS = [
+  'libx264',
+  'libx265',
+  'libsvtav1',
+  'libvpx-vp9',
+  'libvpx',
+  'mpeg4',
+  'mpeg2video',
+  'mjpeg',
+  'prores_ks',
+  'copy',
+  'gif',
+] as const;
+const AUDIO_CODECS = [
+  'aac',
+  'libopus',
+  'libvorbis',
+  'libmp3lame',
+  'flac',
+  'ac3',
+  'pcm_s16le',
+  'alac',
+  'copy',
+] as const;
 
 export function VideoConvertSection({ currentPath }: { currentPath: string }) {
   const trpc = useTRPC();
   const queryClient = useQueryClient();
+  const [initial] = useState(() =>
+    deriveVideoPreferenceEffects(videoPreferencesFromSettings(getSettingsValues())),
+  );
   const [profileId, setProfileId] = useState('mp4-h264');
   const [startSec, setStartSec] = useState('');
   const [endSec, setEndSec] = useState('');
   const [pushUrl, setPushUrl] = useState('');
+  const [dialogOpen, setDialogOpen] = useState(false);
+  const [useCustom, setUseCustom] = useState(false);
+  const [custom, setCustom] = useState({
+    container: 'mp4' as (typeof CONTAINERS)[number],
+    videoCodec: 'libx264' as (typeof VIDEO_CODECS)[number] | null,
+    audioCodec: 'aac' as (typeof AUDIO_CODECS)[number] | null,
+    crf: '20',
+    videoBitrateKbps: '',
+    audioBitrateKbps: '192',
+    maxHeight: '',
+    fps: '',
+    preset: 'medium',
+    faststart: true,
+  });
+  const [outputDir, setOutputDir] = useState('video-output');
+  const [watermarkText, setWatermarkText] = useState('');
+  const [logoPath, setLogoPath] = useState('');
+  const [logoPosition, setLogoPosition] = useState<LogoPosition>('bottom-right');
+  const [logoOpacity, setLogoOpacity] = useState('0.85');
+  const [burnStream, setBurnStream] = useState('');
+  const [recordingDir, setRecordingDir] = useState(
+    initial.recordingDirectory || 'video-output/recordings',
+  );
+  const [recordingPattern, setRecordingPattern] = useState(initial.recordingPattern);
+  const [timeshiftId, setTimeshiftId] = useState<string | null>(null);
+  const [windowMin, setWindowMin] = useState('30');
+  const [behindSec, setBehindSec] = useState('');
+
   const profiles = useQuery(trpc.video.convertProfiles.queryOptions());
   const jobs = useQuery(trpc.video.jobs.queryOptions(undefined, { refetchInterval: 2000 }));
+  const timeshift = useQuery(
+    trpc.video.timeshiftStatus.queryOptions(
+      { id: timeshiftId ?? '00000000-0000-4000-8000-000000000000' },
+      { enabled: timeshiftId !== null, refetchInterval: 2000 },
+    ),
+  );
   const invalidate = () => void queryClient.invalidateQueries({ queryKey: [['video', 'jobs']] });
   const onError = (error: unknown) =>
     toast.error(error instanceof Error ? error.message : 'Video job failed');
@@ -27,6 +119,7 @@ export function VideoConvertSection({ currentPath }: { currentPath: string }) {
     trpc.video.convert.mutationOptions({
       onSuccess: () => {
         toast.success('Conversion queued');
+        setDialogOpen(false);
         invalidate();
       },
       onError,
@@ -55,9 +148,59 @@ export function VideoConvertSection({ currentPath }: { currentPath: string }) {
   const cancel = useMutation(
     trpc.video.jobCancel.mutationOptions({ onSuccess: invalidate, onError }),
   );
+  const tsStart = useMutation(
+    trpc.video.timeshiftStart.mutationOptions({
+      onSuccess: (session) => {
+        setTimeshiftId(session.id);
+        toast.success('Timeshift buffering started');
+      },
+      onError,
+    }),
+  );
+  const tsStop = useMutation(
+    trpc.video.timeshiftStop.mutationOptions({
+      onSuccess: (session) => toast.success(`Timeshift stopped — ${session.description}`),
+      onError,
+    }),
+  );
+  const tsExport = useMutation(
+    trpc.video.timeshiftExport.mutationOptions({
+      onSuccess: (result) => toast.success(`Exported ${result.outputPath}`),
+      onError,
+    }),
+  );
   const disabled = !currentPath;
   const num = (value: string) => (value.trim() === '' ? null : Number(value));
+  const customProfile = {
+    container: custom.container,
+    videoCodec: custom.videoCodec,
+    audioCodec: custom.audioCodec,
+    crf: num(custom.crf) === null ? null : Math.round(num(custom.crf)!),
+    videoBitrateKbps: num(custom.videoBitrateKbps),
+    audioBitrateKbps: num(custom.audioBitrateKbps),
+    maxHeight: num(custom.maxHeight),
+    fps: num(custom.fps),
+    preset: custom.preset.trim() || null,
+    faststart: custom.faststart,
+  };
+  const validation = validateCustomProfile(customProfile);
+  const startConvert = () =>
+    convert.mutate({
+      paths: [currentPath],
+      ...(useCustom ? { customProfile } : { profileId }),
+      outputDir,
+      options: {
+        startSec: num(startSec),
+        endSec: num(endSec),
+        watermarkText: watermarkText.trim() || null,
+        logoPath: logoPath.trim() || null,
+        logoPosition,
+        logoOpacity: Math.min(1, Math.max(0.05, Number(logoOpacity) || 0.85)),
+        burnSubtitleStream: num(burnStream),
+      },
+    });
 
+  const selectClass = 'h-8 rounded-md border bg-background px-2 text-sm';
   return (
     <section className="flex flex-col gap-2 border-t pt-3" aria-label="Convert, record and stream">
       <h3 className="text-xs font-semibold tracking-wide text-muted-foreground uppercase">
@@ -66,7 +209,7 @@ export function VideoConvertSection({ currentPath }: { currentPath: string }) {
       <label className="flex flex-col gap-1 text-xs">
         Profile
         <select
-          className="h-8 rounded-md border bg-background px-2 text-sm"
+          className={selectClass}
           value={profileId}
           onChange={(event) => setProfileId(event.target.value)}
           aria-label="Convert profile"
@@ -81,38 +224,35 @@ export function VideoConvertSection({ currentPath }: { currentPath: string }) {
       <div className="flex gap-2">
         <Input
           value={startSec}
-          onChange={(event) => setStartSec(event.target.value)}
+          onChange={(e) => setStartSec(e.target.value)}
           placeholder="Start s"
           inputMode="decimal"
           aria-label="Trim start seconds"
         />
         <Input
           value={endSec}
-          onChange={(event) => setEndSec(event.target.value)}
+          onChange={(e) => setEndSec(e.target.value)}
           placeholder="End s"
           inputMode="decimal"
           aria-label="Trim end seconds"
         />
       </div>
       <div className="flex flex-wrap gap-2">
-        <Button
-          size="sm"
-          disabled={disabled || convert.isPending}
-          onClick={() =>
-            convert.mutate({
-              paths: [currentPath],
-              profileId,
-              options: { startSec: num(startSec), endSec: num(endSec) },
-            })
-          }
-        >
-          <RefreshCw /> Convert
+        <Button size="sm" disabled={disabled} onClick={() => setDialogOpen(true)}>
+          <RefreshCw /> Convert…
         </Button>
         <Button
           size="sm"
           variant="outline"
           disabled={disabled || record.isPending}
-          onClick={() => record.mutate({ path: currentPath, profileId: 'remux-mkv' })}
+          onClick={() =>
+            record.mutate({
+              path: currentPath,
+              profileId: 'remux-mkv',
+              outputDir: recordingDir,
+              pattern: recordingPattern.trim() || null,
+            })
+          }
         >
           <Circle className="text-destructive" /> Record
         </Button>
@@ -127,8 +267,85 @@ export function VideoConvertSection({ currentPath }: { currentPath: string }) {
       </div>
       <div className="flex gap-2">
         <Input
+          value={recordingDir}
+          onChange={(e) => setRecordingDir(e.target.value)}
+          placeholder="Recording directory"
+          aria-label="Recording directory"
+        />
+        <Input
+          value={recordingPattern}
+          onChange={(e) => setRecordingPattern(e.target.value)}
+          placeholder="{title}-{date}-{time}"
+          aria-label="Recording filename pattern"
+        />
+      </div>
+      <div className="flex flex-wrap items-center gap-2">
+        <History className="size-4 text-muted-foreground" />
+        <Input
+          className="w-20"
+          value={windowMin}
+          onChange={(e) => setWindowMin(e.target.value)}
+          inputMode="numeric"
+          aria-label="Timeshift window minutes"
+        />
+        <span className="text-xs text-muted-foreground">min buffer</span>
+        {timeshiftId && timeshift.data?.running ? (
+          <Button size="sm" variant="outline" onClick={() => tsStop.mutate({ id: timeshiftId })}>
+            <Square /> Stop timeshift
+          </Button>
+        ) : (
+          <Button
+            size="sm"
+            variant="outline"
+            disabled={disabled || tsStart.isPending}
+            onClick={() =>
+              tsStart.mutate({
+                path: currentPath,
+                windowSec: Math.max(1, Number(windowMin) || 30) * 60,
+              })
+            }
+          >
+            Start timeshift
+          </Button>
+        )}
+        {timeshiftId ? (
+          <>
+            <Input
+              className="w-24"
+              value={behindSec}
+              onChange={(e) => setBehindSec(e.target.value)}
+              placeholder="Last s"
+              inputMode="numeric"
+              aria-label="Export last seconds (blank = all buffered)"
+            />
+            <Button
+              size="sm"
+              variant="outline"
+              disabled={tsExport.isPending}
+              onClick={() =>
+                tsExport.mutate({
+                  id: timeshiftId,
+                  behindLiveSec: num(behindSec),
+                  outputDir: recordingDir,
+                  pattern: recordingPattern.trim() || null,
+                })
+              }
+            >
+              <Download /> Export buffer
+            </Button>
+          </>
+        ) : null}
+      </div>
+      {timeshift.data ? (
+        <p className="text-xs text-muted-foreground" aria-live="polite">
+          Timeshift {timeshift.data.running ? 'buffering' : 'stopped'}: {timeshift.data.description}
+          {timeshift.data.error ? ` · ${timeshift.data.error}` : ''}
+        </p>
+      ) : null}
+      <div className="flex gap-2">
+        <Input
           value={pushUrl}
-          onChange={(event) => setPushUrl(event.target.value)}
+          onChange={(e) => setPushUrl(e.target.value)}
           placeholder="rtmp://… / srt://…"
           aria-label="Stream-out destination URL"
         />
@@ -172,6 +389,240 @@ export function VideoConvertSection({ currentPath }: { currentPath: string }) {
           </li>
         ))}
       </ul>
+
+      <Dialog open={dialogOpen} onOpenChange={setDialogOpen}>
+        <DialogContent>
+          <DialogHeader>
+            <DialogTitle>Convert</DialogTitle>
+            <DialogDescription>
+              {currentPath || 'No source'} → {outputDir}
+            </DialogDescription>
+          </DialogHeader>
+          <div className="flex max-h-[60vh] flex-col gap-2 overflow-y-auto text-xs">
+            <label className="flex items-center gap-2">
+              <input
+                type="checkbox"
+                checked={useCustom}
+                onChange={(e) => setUseCustom(e.target.checked)}
+              />
+              Custom profile
+            </label>
+            {useCustom ? (
+              <div className="grid grid-cols-2 gap-2">
+                <label className="flex flex-col gap-1">
+                  Container
+                  <select
+                    className={selectClass}
+                    value={custom.container}
+                    onChange={(e) =>
+                      setCustom({ ...custom, container: e.target.value as typeof custom.container })
+                    }
+                    aria-label="Custom container"
+                  >
+                    {CONTAINERS.map((c) => (
+                      <option key={c} value={c}>
+                        {c}
+                      </option>
+                    ))}
+                  </select>
+                </label>
+                <label className="flex flex-col gap-1">
+                  Video codec
+                  <select
+                    className={selectClass}
+                    value={custom.videoCodec ?? ''}
+                    onChange={(e) =>
+                      setCustom({
+                        ...custom,
+                        videoCodec: (e.target.value || null) as typeof custom.videoCodec,
+                      })
+                    }
+                    aria-label="Custom video codec"
+                  >
+                    <option value="">none</option>
+                    {VIDEO_CODECS.map((c) => (
+                      <option key={c} value={c}>
+                        {c}
+                      </option>
+                    ))}
+                  </select>
+                </label>
+                <label className="flex flex-col gap-1">
+                  Audio codec
+                  <select
+                    className={selectClass}
+                    value={custom.audioCodec ?? ''}
+                    onChange={(e) =>
+                      setCustom({
+                        ...custom,
+                        audioCodec: (e.target.value || null) as typeof custom.audioCodec,
+                      })
+                    }
+                    aria-label="Custom audio codec"
+                  >
+                    <option value="">none</option>
+                    {AUDIO_CODECS.map((c) => (
+                      <option key={c} value={c}>
+                        {c}
+                      </option>
+                    ))}
+                  </select>
+                </label>
+                <label className="flex flex-col gap-1">
+                  CRF
+                  <Input
+                    value={custom.crf}
+                    onChange={(e) => setCustom({ ...custom, crf: e.target.value })}
+                    inputMode="numeric"
+                    aria-label="Custom CRF"
+                  />
+                </label>
+                <label className="flex flex-col gap-1">
+                  Video kbps
+                  <Input
+                    value={custom.videoBitrateKbps}
+                    onChange={(e) => setCustom({ ...custom, videoBitrateKbps: e.target.value })}
+                    inputMode="numeric"
+                    aria-label="Custom video bitrate"
+                  />
+                </label>
+                <label className="flex flex-col gap-1">
+                  Audio kbps
+                  <Input
+                    value={custom.audioBitrateKbps}
+                    onChange={(e) => setCustom({ ...custom, audioBitrateKbps: e.target.value })}
+                    inputMode="numeric"
+                    aria-label="Custom audio bitrate"
+                  />
+                </label>
+                <label className="flex flex-col gap-1">
+                  Max height
+                  <Input
+                    value={custom.maxHeight}
+                    onChange={(e) => setCustom({ ...custom, maxHeight: e.target.value })}
+                    inputMode="numeric"
+                    aria-label="Custom max height"
+                  />
+                </label>
+                <label className="flex flex-col gap-1">
+                  FPS
+                  <Input
+                    value={custom.fps}
+                    onChange={(e) => setCustom({ ...custom, fps: e.target.value })}
+                    inputMode="decimal"
+                    aria-label="Custom fps"
+                  />
+                </label>
+                <label className="flex flex-col gap-1">
+                  Preset
+                  <Input
+                    value={custom.preset}
+                    onChange={(e) => setCustom({ ...custom, preset: e.target.value })}
+                    aria-label="Custom encoder preset"
+                  />
+                </label>
+                <label className="flex items-center gap-2 pt-5">
+                  <input
+                    type="checkbox"
+                    checked={custom.faststart}
+                    onChange={(e) => setCustom({ ...custom, faststart: e.target.checked })}
+                  />
+                  Faststart
+                </label>
+                {validation.errors.map((error) => (
+                  <p key={error} className="col-span-2 text-destructive">
+                    {error}
+                  </p>
+                ))}
+                {validation.warnings.map((warning) => (
+                  <p key={warning} className="col-span-2 text-muted-foreground">
+                    {warning}
+                  </p>
+                ))}
+              </div>
+            ) : (
+              <p className="text-muted-foreground">
+                Profile: {(profiles.data ?? []).find((p) => p.id === profileId)?.label ?? profileId}
+                {startSec || endSec ? ` · trim ${startSec || '0'}s–${endSec || 'end'}` : ''}
+              </p>
+            )}
+            <label className="flex flex-col gap-1">
+              Destination folder
+              <Input
+                value={outputDir}
+                onChange={(e) => setOutputDir(e.target.value)}
+                aria-label="Convert destination folder"
+              />
+            </label>
+            <label className="flex flex-col gap-1">
+              Watermark text
+              <Input
+                value={watermarkText}
+                onChange={(e) => setWatermarkText(e.target.value)}
+                aria-label="Watermark text"
+              />
+            </label>
+            <div className="grid grid-cols-3 gap-2">
+              <label className="col-span-2 flex flex-col gap-1">
+                Logo image (workspace path)
+                <Input
+                  value={logoPath}
+                  onChange={(e) => setLogoPath(e.target.value)}
+                  placeholder="assets/logo.png"
+                  aria-label="Logo image path"
+                />
+              </label>
+              <label className="flex flex-col gap-1">
+                Position
+                <select
+                  className={selectClass}
+                  value={logoPosition}
+                  onChange={(e) => setLogoPosition(e.target.value as LogoPosition)}
+                  aria-label="Logo position"
+                >
+                  {LOGO_POSITIONS.map((p) => (
+                    <option key={p} value={p}>
+                      {p}
+                    </option>
+                  ))}
+                </select>
+              </label>
+            </div>
+            <div className="grid grid-cols-2 gap-2">
+              <label className="flex flex-col gap-1">
+                Logo opacity
+                <Input
+                  value={logoOpacity}
+                  onChange={(e) => setLogoOpacity(e.target.value)}
+                  inputMode="decimal"
+                  aria-label="Logo opacity"
+                />
+              </label>
+              <label className="flex flex-col gap-1">
+                Burn subtitle stream #
+                <Input
+                  value={burnStream}
+                  onChange={(e) => setBurnStream(e.target.value)}
+                  inputMode="numeric"
+                  placeholder="text or bitmap (PGS)"
+                  aria-label="Burn subtitle stream index"
+                />
+              </label>
+            </div>
+          </div>
+          <DialogFooter>
+            <Button variant="outline" onClick={() => setDialogOpen(false)}>
+              Cancel
+            </Button>
+            <Button
+              disabled={disabled || convert.isPending || (useCustom && !validation.ok)}
+              onClick={startConvert}
+            >
+              Start conversion
+            </Button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
     </section>
   );
 }

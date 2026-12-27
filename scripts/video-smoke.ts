@@ -81,6 +81,12 @@ import { sha256File, thumbnailFor } from '../src/server/video-metadata';
 import { buildRelayArgs, startRelay, stopRelay } from '../src/server/video-network';
 import { resolveOpenTarget } from '../src/server/video-open';
 import { digestProbeUrl } from '../src/server/video-streaming';
+import {
+  recordingFileStem,
+  timeshiftBufferStats,
+  timeshiftExportSegments,
+  validateCustomProfile,
+} from '../src/lib/video-recording';
 
 let failures = 0;
 function check(name: string, condition: boolean) {
@@ -1387,6 +1393,73 @@ check(
     'frameExtraction' in videoRouter._def.procedures,
 );
 await rm(path.join(process.cwd(), snapSaveDir), { recursive: true, force: true });
+
+// Slice 18 §19/§20: recording pattern, custom-profile validation,
+// logo overlay convert (real ffmpeg), timeshift ring maths.
+check(
+  'recording pattern + custom profile validation (§19/§20)',
+  recordingFileStem({ pattern: '{title}-{seq}', title: 'Live', sequence: 3 }) === 'Live-003' &&
+    !validateCustomProfile({
+      container: 'webm',
+      videoCodec: 'libx264',
+      audioCodec: 'aac',
+      crf: null,
+      videoBitrateKbps: null,
+      audioBitrateKbps: null,
+      maxHeight: null,
+      fps: null,
+      faststart: false,
+    }).ok &&
+    validateCustomProfile({
+      container: 'webm',
+      videoCodec: 'libvpx-vp9',
+      audioCodec: 'libopus',
+      crf: 31,
+      videoBitrateKbps: null,
+      audioBitrateKbps: 128,
+      maxHeight: null,
+      fps: null,
+      faststart: false,
+    }).ok,
+);
+const logoConvertOut = path.join(dir, 'logo-convert.mp4');
+const logoConvertRun = Bun.spawnSync([
+  'ffmpeg',
+  ...buildConvertArgs({
+    inputPath: mkvPath,
+    outputPath: logoConvertOut,
+    profile: profileById('mp4-h264')!,
+    options: {
+      endSec: 2,
+      logo: { path: logoPath, position: 'bottom-right', opacity: 0.85, scalePct: 18 },
+      watermarkText: 'Dockflow',
+    },
+  }),
+]);
+check(
+  'logo + watermark convert renders (§20)',
+  logoConvertRun.exitCode === 0 && (await Bun.file(logoConvertOut).exists()),
+);
+const ringSegments = Array.from({ length: 8 }, (_, i) => ({
+  name: `seg-${String(i).padStart(5, '0')}.ts`,
+  startSec: i * 4,
+  durationSec: 4,
+  sizeBytes: 500_000,
+}));
+check(
+  'timeshift buffer stats + export range (§19)',
+  timeshiftBufferStats(ringSegments).bufferedSec === 32 &&
+    timeshiftExportSegments(ringSegments, 8).length === 2,
+);
+check(
+  'timeshift/recording procedures present (auto-MCP)',
+  'timeshiftStart' in videoRouter._def.procedures &&
+    'timeshiftStatus' in videoRouter._def.procedures &&
+    'timeshiftStop' in videoRouter._def.procedures &&
+    'timeshiftExport' in videoRouter._def.procedures &&
+    'recordingNamePreview' in videoRouter._def.procedures &&
+    'customProfileValidate' in videoRouter._def.procedures,
+);
 
 await rm(openDir, { recursive: true, force: true });
 await rm(dir, { recursive: true, force: true });
