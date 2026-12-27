@@ -61,6 +61,25 @@ export const resources = {
         profileHint: 'Applies instantly — change it any time in Settings → Profiles.',
         profileActive: 'Active',
       },
+      surfaceIntro: {
+        gotIt: 'Got it',
+        learnMore: 'Learn more',
+        'shell-layout': {
+          title: 'Arrange the shell',
+          purpose: 'Drag titlebar, status bar and sidebar elements where you want them, or add and remove them.',
+          safety: 'Changes apply live and save automatically — Reset restores the default layout any time.',
+        },
+        'theme-stack': {
+          title: 'Stack themes like layers',
+          purpose: 'Profiles and theme layers apply top to bottom; later layers override earlier ones.',
+          safety: 'Nothing is overwritten: turn a layer off or switch profile and your tweaks stay saved per profile.',
+        },
+        'context-menu': {
+          title: 'Shape every right-click menu',
+          purpose: 'Hide, rename, regroup or reorder menu actions per thing you can right-click, and add your own.',
+          safety: 'Changes apply live and sync to your account — Reset brings the defaults back.',
+        },
+      },
       title: 'Dockflow',
       subtitle: 'Rsbuild · React · Tauri · Bun',
       flow: 'Diagram',
@@ -756,6 +775,25 @@ export const resources = {
         profileTitle: 'Vyberte vzhled',
         profileHint: 'Platí okamžitě — kdykoli změňte v Nastavení → Profily.',
         profileActive: 'Aktivní',
+      },
+      surfaceIntro: {
+        gotIt: 'Rozumím',
+        learnMore: 'Více informací',
+        'shell-layout': {
+          title: 'Uspořádejte prostředí',
+          purpose: 'Přetáhněte prvky titulkového, stavového a bočního panelu, kam chcete, nebo je přidejte a odeberte.',
+          safety: 'Změny platí okamžitě a ukládají se automaticky — Obnovit kdykoli vrátí výchozí rozložení.',
+        },
+        'theme-stack': {
+          title: 'Vrstvěte motivy jako vrstvy',
+          purpose: 'Profily a vrstvy motivů se aplikují shora dolů; pozdější vrstvy přepisují dřívější.',
+          safety: 'Nic se nepřepíše natrvalo: vrstvu vypněte nebo přepněte profil a úpravy zůstanou uložené pro každý profil.',
+        },
+        'context-menu': {
+          title: 'Upravte každou nabídku pravého tlačítka',
+          purpose: 'Skryjte, přejmenujte, přesuňte do skupin nebo přeřaďte akce nabídek pro každou věc a přidejte vlastní.',
+          safety: 'Změny platí okamžitě a synchronizují se s účtem — Obnovit vrátí výchozí nastavení.',
+        },
       },
       title: 'Dockflow',
       subtitle: 'Rsbuild · React · Tauri · Bun',
@@ -1455,6 +1493,25 @@ export const resources = {
         profileTitle: 'Vyberte vzhľad',
         profileHint: 'Platí okamžite — kedykoľvek zmeňte v Nastaveniach → Profily.',
         profileActive: 'Aktívny',
+      },
+      surfaceIntro: {
+        gotIt: 'Rozumiem',
+        learnMore: 'Viac informácií',
+        'shell-layout': {
+          title: 'Usporiadajte prostredie',
+          purpose: 'Pretiahnite prvky titulkového, stavového a bočného panela, kam chcete, alebo ich pridajte a odoberte.',
+          safety: 'Zmeny platia okamžite a ukladajú sa automaticky — Obnoviť kedykoľvek vráti predvolené rozloženie.',
+        },
+        'theme-stack': {
+          title: 'Vrstvite motívy ako vrstvy',
+          purpose: 'Profily a vrstvy motívov sa aplikujú zhora nadol; neskoršie vrstvy prepisujú skoršie.',
+          safety: 'Nič sa neprepíše natrvalo: vrstvu vypnite alebo prepnite profil a úpravy zostanú uložené pre každý profil.',
+        },
+        'context-menu': {
+          title: 'Upravte každú ponuku pravého tlačidla',
+          purpose: 'Skryte, premenujte, presuňte do skupín alebo preusporiadajte akcie ponúk pre každú vec a pridajte vlastné.',
+          safety: 'Zmeny platia okamžite a synchronizujú sa s účtom — Obnoviť vráti predvolené nastavenia.',
+        },
       },
       title: 'Dockflow',
       subtitle: 'Rsbuild · React · Tauri · Bun',

@@ -8,6 +8,12 @@ export interface WhatsNewEntry {
 export const WHATS_NEW: WhatsNewEntry[] = [
   {
     date: '2026-12-27',
+    title:
+      'Advanced surfaces introduce themselves: shell layout, theme stack and context-menu editors explain what they do on first open',
+    surface: 'Settings → Profiles / Context menu, shell layout edit',
+  },
+  {
+    date: '2026-12-27',
     title: 'Colour-blind-safe accent presets and a minimum UI font size in Settings',
     surface: 'Settings → Appearance',
   },

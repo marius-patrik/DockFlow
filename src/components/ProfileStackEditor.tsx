@@ -13,6 +13,7 @@ import {
 } from '@/components/AnimatedIcon';
 import { CustomSvgIcon } from '@/components/CustomSvgIcon';
 import { PANEL_ICON_NAMES, PANEL_ICONS } from '@/components/panel-icons';
+import { SurfaceIntro } from '@/components/SurfaceIntro';
 import { Tip } from '@/components/Tip';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -326,6 +327,7 @@ export function ProfileStackEditor() {
 
   return (
     <div className="mx-auto w-full max-w-5xl space-y-8 px-6 pt-5 pb-10">
+      <SurfaceIntro id="theme-stack" />
       <section className="space-y-3">
         <div>
           <h3 className="text-sm font-medium">Profiles</h3>

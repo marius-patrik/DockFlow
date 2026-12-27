@@ -25,6 +25,7 @@ import { type CSSProperties, type ReactNode, useEffect, useRef, useState } from 
 import { createPortal } from 'react-dom';
 import { Check, Copy, GripVertical, Plus, RotateCcw, X } from '@/components/AnimatedIcon';
 import { ColorPicker } from '@/components/ColorPicker';
+import { SurfaceIntro } from '@/components/SurfaceIntro';
 import { SHELL_ELEMENT_RENDERERS } from '@/components/shell-elements';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -711,6 +712,7 @@ function EditPanel() {
         </Button>
       </div>
       <div className="grid min-h-0 gap-3 overflow-y-auto p-3">
+        <SurfaceIntro id="shell-layout" />
         <RegionVisibility />
         <Inspector />
         <div className="grid gap-1.5">
