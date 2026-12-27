@@ -1,5 +1,4 @@
 import { useMutation, useQuery } from '@tanstack/react-query';
-import { cn } from 'cn';
 import { Save } from 'lucide-react';
 import { lazy, Suspense, useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
@@ -7,20 +6,15 @@ import { RotateCcw, Search, Settings } from '@/components/AnimatedIcon';
 import { PanelLoading } from '@/components/PanelStates';
 import { KeybindingsEditor } from '@/components/settings/KeybindingsEditor';
 import { PinnedPanelsEditor } from '@/components/settings/PinnedPanelsEditor';
-import { SettingFieldControl } from '@/components/settings/SettingFieldControl';
+import {
+  type PendingDangerousSetting,
+  SettingsDialogs,
+} from '@/components/settings/SettingsDialogs';
+import { SettingsForm } from '@/components/settings/SettingsForm';
+import { SettingsNav, type SettingsNavItem } from '@/components/settings/SettingsNav';
 import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert';
 import { Button } from '@/components/ui/button';
-import {
-  Dialog,
-  DialogContent,
-  DialogFooter,
-  DialogHeader,
-  DialogTitle,
-} from '@/components/ui/dialog';
-import { FieldGroup, FieldLegend, FieldSet } from '@/components/ui/field';
-import { Input } from '@/components/ui/input';
 import { ScrollArea } from '@/components/ui/scroll-area';
-import { Separator } from '@/components/ui/separator';
 import { toast } from '@/components/ui/toast';
 import { currentAccountEpoch, isCurrentAccount } from '@/lib/account-epoch';
 import { useSession } from '@/lib/auth-client';
@@ -158,11 +152,7 @@ export function SettingsPanel() {
   const [searchOpen, setSearchOpen] = useState(false);
   // A change entering a field's dangerous value, held until the user
   // confirms the consequence (docs/plans/ux-phase9.md).
-  const [pendingDanger, setPendingDanger] = useState<{
-    field: SettingField;
-    value: unknown;
-    consequence: string;
-  } | null>(null);
+  const [pendingDanger, setPendingDanger] = useState<PendingDangerousSetting | null>(null);
   const serverAppliedFor = useRef<string | null>(null);
   const formAccountRef = useRef<string | null | undefined>(undefined);
   const autosaveTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
@@ -633,15 +623,7 @@ export function SettingsPanel() {
     ],
   });
 
-  const navItems: {
-    id: string;
-    label: string;
-    group: string;
-    modifiedCount?: number;
-    active: boolean;
-    onSelect: () => void;
-    prefetch?: () => void;
-  }[] = [
+  const navItems: SettingsNavItem[] = [
     ...SETTINGS_SCHEMA.sections.map((section) => ({
       id: `section-${section.id}`,
       label: section.title,
@@ -730,49 +712,7 @@ export function SettingsPanel() {
 
   return (
     <div className="flex h-full min-h-0">
-      <nav
-        aria-label="Settings sections"
-        className="flex w-44 shrink-0 flex-col gap-0.5 overflow-y-auto border-r border-border p-2"
-      >
-        {navItems.map((item, index) => (
-          <div key={item.id} className="contents">
-            {item.group !== navItems[index - 1]?.group ? (
-              <p
-                className={cn(
-                  'px-2 pb-1 text-[11px] font-medium tracking-wide text-muted-foreground uppercase',
-                  index > 0 && 'pt-3',
-                )}
-              >
-                {item.group}
-              </p>
-            ) : null}
-            <button
-              type="button"
-              aria-current={item.active || undefined}
-              className={cn(
-                'flex items-center gap-2 rounded-md px-2 py-1.5 text-left text-sm transition-colors hover:bg-accent hover:text-accent-foreground',
-                item.active
-                  ? 'bg-accent font-medium text-accent-foreground'
-                  : 'text-muted-foreground',
-              )}
-              onClick={item.onSelect}
-              onMouseEnter={item.prefetch}
-              onFocus={item.prefetch}
-            >
-              <span className="min-w-0 flex-1 truncate">{item.label}</span>
-              {item.modifiedCount ? (
-                <span
-                  role="img"
-                  className="shrink-0 rounded-full bg-primary/15 px-1.5 text-[11px] font-medium text-primary"
-                  aria-label={`${item.modifiedCount} modified`}
-                >
-                  {item.modifiedCount}
-                </span>
-              ) : null}
-            </button>
-          </div>
-        ))}
-      </nav>
+      <SettingsNav items={navItems} />
       {/* min-h-0: without it this column's min-content height can exceed
           the panel, pushing the ScrollArea viewport past the bottom
           edge so the last row stays clipped even at max scroll. */}
@@ -854,160 +794,31 @@ export function SettingsPanel() {
             </Suspense>
           </div>
         ) : (
-          <ScrollArea className="min-h-0 flex-1">
-            {/* w-full + min-w-0 + box-border: the column never exceeds
-                the scroll viewport, so the right padding (matching
-                the left) always stays inside it instead of the switch
-                column being pushed past the right edge. max-w-5xl +
-                two-column field grid on wide panels so the content
-                fills the panel instead of leaving a right void;
-                pb-10 keeps the last row fully clear of the bottom
-                edge at max scroll. */}
-            <div className="mx-auto box-border w-full min-w-0 max-w-5xl space-y-8 px-6 pt-5 pb-10">
-              {sectionsToRender.length === 0 ? (
-                <div className="flex flex-col items-start gap-2 py-10">
-                  <p className="text-sm font-medium">
-                    {t('settings.noMatches', {
-                      search,
-                      defaultValue: 'No settings match “{{search}}”.',
-                    })}
-                  </p>
-                  <p className="text-sm text-muted-foreground">
-                    {t('settings.noMatchesHint', {
-                      defaultValue: 'Try a different term, or clear the search.',
-                    })}
-                  </p>
-                  <Button size="sm" variant="outline" onClick={() => setSearch('')}>
-                    {t('settings.clearSearch', { defaultValue: 'Clear search' })}
-                  </Button>
-                </div>
-              ) : null}
-              {sectionsToRender.map((section) => (
-                /* min-w-0: a <fieldset> defaults to min-inline-size:
-                   min-content, so one long unbreakable field key made
-                   the whole section wider than the padded column and
-                   clipped the switches at the right edge. */
-                <FieldSet key={section.id} className="min-w-0">
-                  <div>
-                    <FieldLegend>{section.title}</FieldLegend>
-                    {section.description ? (
-                      <p className="text-sm text-muted-foreground">{section.description}</p>
-                    ) : null}
-                  </div>
-                  {/* Two columns once the viewport is wide enough for
-                      ~26rem columns; minmax(0,1fr) so a long label or
-                      control can never widen a column past the panel. */}
-                  <FieldGroup className="grid min-w-0 grid-cols-[minmax(0,1fr)] content-start gap-x-10 gap-y-5 xl:grid-cols-[minmax(0,1fr)_minmax(0,1fr)]">
-                    {section.fields.map((field) => (
-                      <SettingFieldControl
-                        key={field.key}
-                        field={field}
-                        value={values[field.key]}
-                        error={errors[field.key]}
-                        modified={isModified(field.key)}
-                        onChange={updateValue}
-                        onReset={resetField}
-                      />
-                    ))}
-                  </FieldGroup>
-                  <Separator />
-                </FieldSet>
-              ))}
-            </div>
-          </ScrollArea>
+          <SettingsForm
+            sections={sectionsToRender}
+            values={values}
+            errors={errors}
+            search={search}
+            isModified={isModified}
+            onChange={updateValue}
+            onReset={resetField}
+            onClearSearch={() => setSearch('')}
+          />
         )}
       </div>
-      <Dialog open={searchOpen} onOpenChange={setSearchOpen}>
-        <DialogContent>
-          <DialogHeader>
-            <DialogTitle>Search settings</DialogTitle>
-          </DialogHeader>
-          <Input
-            value={search}
-            onChange={(event) => setSearch(event.target.value)}
-            placeholder="Search settings…"
-            autoFocus
-            onKeyDown={(event) => {
-              if (event.key === 'Enter') {
-                setTab('form');
-                setSearchOpen(false);
-              }
-            }}
-          />
-          <DialogFooter>
-            <Button
-              variant="ghost"
-              onClick={() => {
-                setSearch('');
-                setSearchOpen(false);
-              }}
-            >
-              Clear
-            </Button>
-            <Button
-              onClick={() => {
-                setTab('form');
-                setSearchOpen(false);
-              }}
-            >
-              Show matches
-            </Button>
-          </DialogFooter>
-        </DialogContent>
-      </Dialog>
-      <Dialog
-        open={pendingDanger !== null}
-        onOpenChange={(open) => {
-          if (!open) setPendingDanger(null);
+      <SettingsDialogs
+        searchOpen={searchOpen}
+        onSearchOpenChange={setSearchOpen}
+        search={search}
+        onSearchChange={setSearch}
+        onShowMatches={() => {
+          setTab('form');
+          setSearchOpen(false);
         }}
-      >
-        <DialogContent>
-          <DialogHeader>
-            <DialogTitle>
-              {pendingDanger
-                ? pendingDanger.value === true
-                  ? t('settings.dangerTurnOn', {
-                      label: pendingDanger.field.label,
-                      defaultValue: 'Turn on “{{label}}”?',
-                    })
-                  : pendingDanger.value === false
-                    ? t('settings.dangerTurnOff', {
-                        label: pendingDanger.field.label,
-                        defaultValue: 'Turn off “{{label}}”?',
-                      })
-                    : t('settings.dangerSetNever', {
-                        label: pendingDanger.field.label,
-                        defaultValue: 'Set “{{label}}” to never?',
-                      })
-                : ''}
-            </DialogTitle>
-          </DialogHeader>
-          <p className="text-sm text-muted-foreground">{pendingDanger?.consequence}</p>
-          <p className="text-sm text-muted-foreground">
-            {t('settings.dangerReversible', {
-              defaultValue: 'You can change this back at any time.',
-            })}
-          </p>
-          <DialogFooter>
-            <Button variant="ghost" autoFocus onClick={() => setPendingDanger(null)}>
-              {t('settings.dangerCancel', { defaultValue: 'Cancel' })}
-            </Button>
-            <Button
-              variant="destructive"
-              onClick={() => {
-                if (pendingDanger) applyValue(pendingDanger.field.key, pendingDanger.value);
-                setPendingDanger(null);
-              }}
-            >
-              {pendingDanger?.value === false
-                ? t('settings.dangerConfirmOff', { defaultValue: 'Turn it off' })
-                : pendingDanger?.value === true
-                  ? t('settings.dangerConfirmOn', { defaultValue: 'Turn it on' })
-                  : t('settings.dangerConfirmNever', { defaultValue: 'Set to never' })}
-            </Button>
-          </DialogFooter>
-        </DialogContent>
-      </Dialog>
+        pendingDanger={pendingDanger}
+        onPendingDangerChange={setPendingDanger}
+        onConfirmDanger={(pending) => applyValue(pending.field.key, pending.value)}
+      />
     </div>
   );
 }

@@ -100,8 +100,10 @@ Baseline 2026-12-27: 149 first-party TS/TSX files, ~55.6k lines
   `KeybindingsEditor.tsx`, `SettingFieldControl.tsx`). Behaviour
   identical (mechanical extraction, bodies byte-identical; Biome clean
   on touched files apart from pre-existing panel length/complexity
-  warnings). Next: extract nav/form sections from the panel component
-  itself (still ~870 lines).
+  warnings). Follow-up: nav, schema form and search/danger dialogs
+  extracted to `SettingsNav.tsx` / `SettingsForm.tsx` /
+  `SettingsDialogs.tsx` (996 → 807); remaining panel body is state,
+  persistence and contributions wiring.
 - [x] `src/server/music.ts` split (1151 → 45): procedure groups
   (catalogue/library/playlist/queue/history/statistics/acquisition)
   extracted verbatim to `src/server/music/*-procedures.ts`, shared
@@ -151,7 +153,8 @@ consider raising to error.
 3. Panel component extraction, one panel per change, verified headlessly
    (Database, Diagram, Browser, Flow, Chat, Keychain, Settings done;
    Slide + Diagram context/toolbar hooks + ACP server split are built on
-   unmerged branches; next untouched: GlobalContextMenu, App).
+   unmerged branches; Settings nav/form/dialogs done; next untouched:
+   GlobalContextMenu, App).
 4. `layout.ts` last (most importers, actively changing).
 5. Raise Biome warn rules to error per rule as counts reach zero;
    add a verify check that no `utils/helpers/misc` file reappears.

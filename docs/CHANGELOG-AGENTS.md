@@ -2210,3 +2210,8 @@ Older entries: `docs/maintenance-log-archive.md`.
   `githubWorkflowFile/SaveWorkflowFile/StarterWorkflows/ActionsUsage`
   auto-MCP, pure `src/lib/github-actions.ts`, 3 parity boxes flipped
   (159 checked / 17 open), unit tests 8/8 + github-smoke.
+- 2026-12-27 code quality: `SettingsPanel.tsx` 996 → 807 — nav
+  (`SettingsNav`), schema form (`SettingsForm`) and search/danger
+  dialogs (`SettingsDialogs`) extracted verbatim to
+  `src/components/settings/*`; behaviour identical (Biome clean apart
+  from pre-existing panel warnings; settings/theme unit tests 28/28).

@@ -1,0 +1,99 @@
+import { useTranslation } from 'react-i18next';
+import { SettingFieldControl } from '@/components/settings/SettingFieldControl';
+import { Button } from '@/components/ui/button';
+import { FieldGroup, FieldLegend, FieldSet } from '@/components/ui/field';
+import { ScrollArea } from '@/components/ui/scroll-area';
+import { Separator } from '@/components/ui/separator';
+import type { SettingsValues } from '@/lib/settings';
+import type { SETTINGS_SCHEMA } from '@/lib/settings-schema';
+
+type SettingsSection = (typeof SETTINGS_SCHEMA.sections)[number];
+
+/** Schema-driven settings form: sections of field controls, or the no-matches state. */
+export function SettingsForm({
+  sections,
+  values,
+  errors,
+  search,
+  isModified,
+  onChange,
+  onReset,
+  onClearSearch,
+}: {
+  sections: SettingsSection[];
+  values: SettingsValues;
+  errors: Record<string, string | undefined>;
+  search: string;
+  isModified: (key: string) => boolean;
+  onChange: (key: string, value: unknown) => void;
+  onReset: (key: string) => void;
+  onClearSearch: () => void;
+}) {
+  const { t } = useTranslation();
+  const sectionsToRender = sections;
+  const updateValue = onChange;
+  const resetField = onReset;
+  return (
+    <ScrollArea className="min-h-0 flex-1">
+      {/* w-full + min-w-0 + box-border: the column never exceeds
+          the scroll viewport, so the right padding (matching
+          the left) always stays inside it instead of the switch
+          column being pushed past the right edge. max-w-5xl +
+          two-column field grid on wide panels so the content
+          fills the panel instead of leaving a right void;
+          pb-10 keeps the last row fully clear of the bottom
+          edge at max scroll. */}
+      <div className="mx-auto box-border w-full min-w-0 max-w-5xl space-y-8 px-6 pt-5 pb-10">
+        {sectionsToRender.length === 0 ? (
+          <div className="flex flex-col items-start gap-2 py-10">
+            <p className="text-sm font-medium">
+              {t('settings.noMatches', {
+                search,
+                defaultValue: 'No settings match “{{search}}”.',
+              })}
+            </p>
+            <p className="text-sm text-muted-foreground">
+              {t('settings.noMatchesHint', {
+                defaultValue: 'Try a different term, or clear the search.',
+              })}
+            </p>
+            <Button size="sm" variant="outline" onClick={onClearSearch}>
+              {t('settings.clearSearch', { defaultValue: 'Clear search' })}
+            </Button>
+          </div>
+        ) : null}
+        {sectionsToRender.map((section) => (
+          /* min-w-0: a <fieldset> defaults to min-inline-size:
+             min-content, so one long unbreakable field key made
+             the whole section wider than the padded column and
+             clipped the switches at the right edge. */
+          <FieldSet key={section.id} className="min-w-0">
+            <div>
+              <FieldLegend>{section.title}</FieldLegend>
+              {section.description ? (
+                <p className="text-sm text-muted-foreground">{section.description}</p>
+              ) : null}
+            </div>
+            {/* Two columns once the viewport is wide enough for
+                ~26rem columns; minmax(0,1fr) so a long label or
+                control can never widen a column past the panel. */}
+            <FieldGroup className="grid min-w-0 grid-cols-[minmax(0,1fr)] content-start gap-x-10 gap-y-5 xl:grid-cols-[minmax(0,1fr)_minmax(0,1fr)]">
+              {section.fields.map((field) => (
+                <SettingFieldControl
+                  key={field.key}
+                  field={field}
+                  value={values[field.key]}
+                  error={errors[field.key]}
+                  modified={isModified(field.key)}
+                  onChange={updateValue}
+                  onReset={resetField}
+                />
+              ))}
+            </FieldGroup>
+            <Separator />
+          </FieldSet>
+        ))}
+      </div>
+    </ScrollArea>
+  );
+}
