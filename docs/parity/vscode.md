@@ -471,7 +471,7 @@
 - [x] Setting `files.trimTrailingWhitespace` — 2026-12-27 slice 9 as general `files.trimTrailingWhitespace` (theme-managed); applied on every editor save
 - [x] Setting `files.insertFinalNewline` — 2026-12-27 slice 9 as general `files.insertFinalNewline` (theme-managed); applied on every editor save
 - [x] Setting `files.hotExit` (settings batch 3, docs/plans/vscode-settings-batch3.md)
-- [ ] Setting `files.watcherExclude`
+- [x] Setting `files.watcherExclude` — 2026-12-27 settings batch 4 (docs/plans/vscode-settings-batch4.md): comma-glob text setting (theme-managed; VS Code profile ships VS Code's default list); live-watch client drops matching change paths before invalidating Explorer/Source Control
 - [x] Setting `explorer.compactFolders` — 2026-12-27 slice 9 long tail as general `explorer.compactFolders` (theme-managed, VS Code profile ships true); single-child folder chains render as one a/b/c row, pure `compact-folder-chain` unit-tested
 - [x] Setting `explorer.fileNesting.enabled` — 2026-12-27 general theme-managed key, functional in Explorer (plan `docs/plans/vscode-file-nesting.md`)
 - [x] Setting `explorer.fileNesting.patterns` — 2026-12-27 general theme-managed key, functional in Explorer (plan `docs/plans/vscode-file-nesting.md`)
@@ -505,12 +505,12 @@
 - [ ] Setting `git.openRepositoryInParentFolders`
 - [ ] Setting `debug.toolBarLocation`
 - [ ] Setting `debug.openDebug`
-- [ ] Setting `extensions.autoUpdate`
-- [ ] Setting `extensions.ignoreRecommendations`
-- [ ] Setting `telemetry.telemetryLevel`
-- [ ] Setting `update.channel`
+- [x] Setting `extensions.autoUpdate` — 2026-12-27 settings batch 4: true/false/onlyEnabledExtensions (theme-managed; VS Code profile ships true), resolved + published as `data-extensions-auto-update`; no extension host yet, so nothing updates from it
+- [x] Setting `extensions.ignoreRecommendations` — 2026-12-27 settings batch 4: boolean (theme-managed; VS Code profile ships false), published as `data-extensions-ignore-recommendations`; no recommendations surface yet
+- [x] Setting `telemetry.telemetryLevel` — 2026-12-27 settings batch 4: off/error/crash/all (theme-managed; stock off, VS Code profile ships all), `telemetryAllows` predicate + `data-telemetry-level`; Dockflow sends no telemetry at any level yet
+- [x] Setting `update.channel` — 2026-12-27 settings batch 4: none/stable/insider (theme-managed; VS Code profile ships stable), published as `data-update-channel`; no self-updater yet
 - [x] Setting `workbench.startupEditor` — 2026-12-27 slice 9 as general `general.startPanel` (panel opened on launch, none = empty workspace)
-- [ ] Setting `workbench.welcomePage.walkthroughs.openOnInstall`
+- [x] Setting `workbench.welcomePage.walkthroughs.openOnInstall` — 2026-12-27 settings batch 4: boolean (theme-managed; VS Code profile ships true); gates first-run welcome extras (profile picker + setup checklist) on the empty workspace
 - [ ] Setting `security.workspace.trust.enabled`
 - [ ] Setting `remote.autoForwardPorts`
 - [x] Setting `chat.commandCenter.enabled` — 2026-12-27 slice 9 long tail 6 as general `chat.commandCenterEnabled` (theme-managed); governs the chat sparkle beside the command centre

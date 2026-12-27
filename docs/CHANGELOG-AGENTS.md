@@ -4198,3 +4198,19 @@ Older entries: `docs/maintenance-log-archive.md`.
   debugToolBar, testing icons, chart.line, contrastBorder) stay open
   until their surfaces exist. Unit tests 9/9 vscode-color-keys,
   i18n-parity 3/3. Parity 363 -> 370 checked / 281 open.
+- 2026-12-27: VS Code next19 settings batch 4 (§28, plan
+  `docs/plans/vscode-settings-batch4.md`, stacked on next18): six more
+  §28 keys as general theme-managed workspace settings with VS Code
+  defaults in the profile layer — files.watcherExclude (live-watch
+  client drops matching change paths before invalidating Explorer /
+  Source Control), workbench.welcomePage.walkthroughs.openOnInstall
+  (gates first-run welcome extras), telemetry.telemetryLevel
+  (off/error/crash/all + telemetryAllows predicate; no sender yet),
+  update.channel, extensions.autoUpdate and
+  extensions.ignoreRecommendations (resolved + published as data
+  attributes; no updater/extension host yet, annotated in parity).
+  Remaining §28 keys stay open until their surfaces exist (product
+  icon theme, git blame decoration / parent-folder repos, debug,
+  workspace trust, port forwarding, inline chat, simple dialog).
+  Unit tests 5/5 vscode-settings-batch4, i18n-parity + settings
+  defaults green. Parity 370 -> 376 checked / 275 open.
