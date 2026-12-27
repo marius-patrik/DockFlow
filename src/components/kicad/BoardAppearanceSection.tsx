@@ -303,14 +303,14 @@ export function BoardAppearanceSection({
 
       <p className="mt-1 text-xs font-medium text-muted-foreground">Stackup</p>
       {setup.stackup.entries.map((entry, index) => (
-        <div key={`${entry.name}-${index}`} className="flex items-center gap-1 text-xs">
+        <div key={`${entry.name}-${entry.kind}`} className="flex items-center gap-1 text-xs">
           <span className="w-16 shrink-0 truncate">{entry.name}</span>
           <span className="w-14 shrink-0 text-muted-foreground">{entry.kind}</span>
           <Input
             className="h-7 w-20"
             aria-label={`${entry.name} material`}
             defaultValue={entry.material ?? ''}
-            key={`m-${index}-${entry.material ?? ''}`}
+            key={`m-${entry.name}-${entry.material ?? ''}`}
             onBlur={(event) =>
               onSetup(updateStackupEntry(setup, index, { material: event.target.value }))
             }
@@ -322,7 +322,7 @@ export function BoardAppearanceSection({
             step="0.005"
             min="0.001"
             defaultValue={entry.thicknessMm}
-            key={`t-${index}-${entry.thicknessMm}`}
+            key={`t-${entry.name}-${entry.thicknessMm}`}
             onBlur={(event) =>
               onSetup(updateStackupEntry(setup, index, { thicknessMm: Number(event.target.value) }))
             }
@@ -335,7 +335,7 @@ export function BoardAppearanceSection({
               step="0.1"
               min="1"
               defaultValue={entry.epsilonR ?? 4.5}
-              key={`e-${index}-${entry.epsilonR ?? ''}`}
+              key={`e-${entry.name}-${entry.epsilonR ?? ''}`}
               onBlur={(event) =>
                 onSetup(updateStackupEntry(setup, index, { epsilonR: Number(event.target.value) }))
               }

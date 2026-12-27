@@ -129,7 +129,7 @@ export function SetupChecklist() {
   return (
     <section
       aria-label="Setup checklist"
-      className="pointer-events-auto w-full max-w-md rounded-xl border border-border bg-card/60 p-4 text-left"
+      className="pointer-events-auto w-full max-w-md rounded-xl border border-border bg-card/60 p-3 text-left"
     >
       <div className="flex items-center justify-between gap-2">
         <h2 className="text-sm font-semibold">Get set up</h2>
@@ -150,7 +150,7 @@ export function SetupChecklist() {
           style={{ width: `${(doneCount / steps.length) * 100}%` }}
         />
       </div>
-      <ol className="mt-3 flex flex-col">
+      <ol className="mt-2 flex flex-col">
         {steps.map((step) => {
           const done = isDone(step.id);
           return (
@@ -158,11 +158,11 @@ export function SetupChecklist() {
               <button
                 type="button"
                 onClick={() => visit(step.id, step.action)}
-                className="flex w-full items-center gap-3 rounded-lg px-2 py-2 text-left hover:bg-accent focus-visible:outline-2 focus-visible:outline-ring"
+                className="flex w-full items-center gap-2.5 rounded-lg px-2 py-1.5 text-left hover:bg-accent focus-visible:outline-2 focus-visible:outline-ring"
               >
                 <span
                   aria-hidden
-                  className={`flex size-6 shrink-0 items-center justify-center rounded-full border ${
+                  className={`flex size-5 shrink-0 items-center justify-center rounded-full border ${
                     done
                       ? 'border-primary bg-primary text-primary-foreground'
                       : 'border-border text-transparent'
@@ -176,7 +176,9 @@ export function SetupChecklist() {
                   >
                     {step.label}
                   </span>
-                  <span className="block text-xs text-muted-foreground">{step.hint}</span>
+                  <span className="block text-xs leading-snug text-muted-foreground">
+                    {step.hint}
+                  </span>
                 </span>
                 <ChevronRight size={16} className="shrink-0 text-muted-foreground" />
               </button>
