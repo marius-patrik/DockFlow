@@ -4765,3 +4765,18 @@ Older entries: `docs/maintenance-log-archive.md`.
   alignment report/snap), 5 new `kicad.designBlocks.*` procedures
   (391 kicad tools), Design blocks & cleanup panel section EN/CS/SK.
   Parity 388/143.
+
+- 2026-12-27: 3D parity slice 29 physics & simulation core
+  (`docs/plans/blender-physics.md`): pure engine `physics.ts`
+  (rigid-body world gravity/steps/iterations/split-impulse/time
+  scale, active/passive bodies, 8 collision shapes as bounding
+  proxies, friction/restitution/damping/groups/margin/sleep,
+  13 force-field types with falloff/flow/noise/seed + effector
+  weights, 8 constraint types iterative solver with limits/
+  spring/motor/breakable, presets, deterministic bake cache +
+  bake-to-keyframes), `blender.physicsWorld/physicsEvaluate/
+  physicsOperator` auto-MCP, Physics & Simulation sidebar
+  section. Unit tests 7/7; blender-smoke physics + MCP checks
+  added (full smoke blocked by pre-existing CAD
+  `componentMaterial` export breakage on base). Compound parity
+  boxes stay unchecked (715 open), §11 annotated.

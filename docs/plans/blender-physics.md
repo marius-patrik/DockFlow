@@ -1,6 +1,6 @@
 # Plan + contract: Physics & Simulation core (slice 29, parity §11)
 
-Status: implementing 2026-12-27. On merged main (slices 27+28 landed).
+Status: implemented 2026-12-27 on `agent/blender-parity-slice29` (merge-pending).
 
 ## Goal
 

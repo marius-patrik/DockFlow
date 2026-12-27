@@ -680,11 +680,17 @@ attributes, spreadsheet + warnings readout), particles & hair
 core (per-object emitter/hair systems, deterministic seeded
 emission faces/verts/volume, Newtonian/keyed/none physics,
 children + kink, groom brushes, bake cache, convert to
-curves/point cloud, viewport echo),
+curves/point cloud, viewport echo), physics & simulation core
+(rigid-body world: gravity/steps/iterations/split-impulse/time
+scale, active/passive bodies with shape proxies, friction/
+restitution/damping/groups/margin/sleep, 13 force-field types
+with falloff + effector weights, 8 constraint types with
+limits/springs/motor/breakable, presets, deterministic bake
+cache + bake-to-keyframes),
 all auto-projected as MCP tools.
 Remaining: knife project/modal tools,
 image editor scopes, geometry-node breadth/zones, rigging/animation,
-physics, rendering, quadriflow/retopology.
+soft body/cloth/fluid, rendering, quadriflow/retopology.
 
 ### 5.16b Music (Spotify + Apple Music parity) — slices 1-30 in code
 Panel `music`; 488-item checklist in `docs/parity/music.md` (259 checked / 229 open); plan + contract in `docs/plans/music-app.md`. Catalogue

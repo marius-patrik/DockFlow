@@ -59,7 +59,7 @@ in one section, in priority order.
 - [ ] **2k** Repository 39 — orgs i18n, last deep surface (170/6)
 - [ ] **2l** Document §6 Layout (`agent/document-layout`; §5 Design built)
 - [ ] **2m** Vector 24 (slice 23 built: 377/337, stroke completion)
-- [ ] **2n** 3D 27 (`agent/blender-parity-slice27`; 25+26 built stacked)
+- [ ] **2n** 3D 29 built (`agent/blender-parity-slice29`; §11 physics core, merge-pending)
 - [ ] **2o** CAD 24 (21 collaboration + 22 import + 23 export built stacked:
       420/298 on stack)
 - [ ] **2p** PCB 34 built (`agent/pcb-parity-slice34` stacked on 33: 388/143, design blocks + cleanup)
@@ -80,8 +80,8 @@ programmes.
 - [ ] **3b** Slide 23/573 — Clipboard, Font/Paragraph depth
 - [ ] **3c** Image 0/602 — compound boxes unchecked by convention, slices
       1–25 landed; §40 prepress, then remaining sections
-- [ ] **3d** 3D Model 0/715 — same convention, slices 1–26 landed; image
-      editor scopes, geometry nodes
+- [ ] **3d** 3D Model 0/715 — same convention, slices 1–28 landed, 29 built;
+      soft body/cloth/fluid, rigging/animation
 - [ ] **3e** Document 162/627 — §6 Layout active, §3 Text/Symbols merging,
       §9 Comments, sections
 - [ ] **3f** VS Code 178/475 — long-tail keys, debug/testing/extensions,

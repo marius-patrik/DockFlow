@@ -16,6 +16,12 @@ export const WHATS_NEW: WhatsNewEntry[] = [
   {
     date: '2026-12-27',
     title:
+      '3D Model Physics & Simulation: add active or passive rigid bodies, tune mass, shape, friction and bounce or pick a preset, drop in wind, vortex and other force fields, connect bodies with fixed, hinge, spring and motor constraints, scrub the frame to see the deterministic simulation, and bake it',
+    surface: '3D Model sidebar → Physics & Simulation',
+  },
+  {
+    date: '2026-12-27',
+    title:
       'PCB design blocks: save a schematic selection or whole sheet as a reusable block with preview, keep a project/account block library with search and JSON export/import, place instances with fresh references and per-instance field values, clean up dangling wires and labels with a report, and align off-grid items to the grid',
     surface: 'PCB',
   },

@@ -609,14 +609,14 @@ the editable mesh model; smoke-verified in `scripts/blender-smoke.ts`.
 
 ## 11. Physics & Simulation
 
-- [ ] Simulation cache management: bake, free bake, bake all, disk/memory cache, frame range, resume
-- [ ] Force fields: Force, Vortex, Magnetic, Harmonic, Charge, Lennard-Jones, Wind, Curve Guide, Texture, Smoke Flow, Turbulence, Drag, Boid
-- [ ] Force field settings: strength, flow, noise, seed, falloff (power, min/max distance), effector weights per simulation type
-- [ ] Collision modifier: damping, friction, stickiness, thickness outer/inner, kill particles, absorption
-- [ ] Rigid body: active/passive, mass, shape (box/sphere/capsule/cylinder/cone/convex hull/mesh/compound), friction, restitution, damping, collision groups/collections, margin, deactivation/sleep
-- [ ] Rigid body world: gravity, steps per second, solver iterations, split impulse, time scale, cache
-- [ ] Rigid body constraints: Fixed, Point, Hinge, Slider, Piston, Generic, Generic Spring, Motor; limits, springs, breakable threshold, collide-connected
-- [ ] Rigid body tools: add active/passive to selected, copy from active, bake to keyframes, connect, remove
+- [ ] Simulation cache management: bake, free bake, bake all, disk/memory cache, frame range, resume (slice 29: rigid-body bake records per-frame positions + hash over the world frame range, free bake, bake-to-keyframes readout; disk cache/resume remain)
+- [ ] Force fields: Force, Vortex, Magnetic, Harmonic, Charge, Lennard-Jones, Wind, Curve Guide, Texture, Smoke Flow, Turbulence, Drag, Boid (slice 29: all 13 types live in the rigid-body solver; curve guide/texture/smoke flow/boid are stated approximations with warnings)
+- [ ] Force field settings: strength, flow, noise, seed, falloff (power, min/max distance), effector weights per simulation type (slice 29: all live — falloff power/min/max, seeded noise, gravity/particles/rigid/cloth/soft weights in the model, rigid weight applied)
+- [ ] Collision modifier: damping, friction, stickiness, thickness outer/inner, kill particles, absorption (slice 29: settings model on every rigid body + sphere-proxy collision response with friction/restitution; particle/cloth collision response remains)
+- [ ] Rigid body: active/passive, mass, shape (box/sphere/capsule/cylinder/cone/convex hull/mesh/compound), friction, restitution, damping, collision groups/collections, margin, deactivation/sleep (slice 29: all live — bounding-sphere proxy per shape, groups 1–20, sleep deactivation, kinematic + initial velocities; mesh-accurate collision remains)
+- [ ] Rigid body world: gravity, steps per second, solver iterations, split impulse, time scale, cache (slice 29: all live in Physics & Simulation section + bake cache)
+- [ ] Rigid body constraints: Fixed, Point, Hinge, Slider, Piston, Generic, Generic Spring, Motor; limits, springs, breakable threshold, collide-connected (slice 29: all 8 types in the iterative solver with limits/spring/motor/breakable/collide-connected)
+- [ ] Rigid body tools: add active/passive to selected, copy from active, bake to keyframes, connect, remove (slice 29: add active/passive, copy-from-active, bake-to-keyframes readout, connect via constraint add, remove)
 - [ ] Soft body: mass, friction, goal (stiffness, damping, vertex group), edges (pull/push/damp/plastic/bend), collision (ball size, stickiness), self-collision, solver settings
 - [ ] Cloth: quality steps, mass, tension/compression/shear/bending stiffness + damping, internal springs, pressure, sewing springs, pin group, collision (object/self, distance, friction, impulse clamping), field weights, shape keys rest shape
 - [ ] Cloth sculpt/filter integration (§6); cloth cache and bake
@@ -626,8 +626,8 @@ the editable mesh model; smoke-verified in `scripts/blender-smoke.ts`.
 - [ ] Ocean modifier: geometry generate/displace, resolution, size, wind velocity, choppiness, foam (coverage, data layer), bake ocean maps, spectrum (Phillips/TMA/Pierson-Moskowitz/JONSWAP/Texel-Marsen-Arsloe)
 - [ ] Simulation playback: frame stepping, subframe interpolation, scrubbing cached frames
 - [ ] Geometry-nodes simulation zones (§9) share the cache/bake UI
-- [ ] Physics presets per type; copy physics from active object
-- [ ] Deterministic seeds: same scene + seed reproduces identical simulation on server
+- [ ] Physics presets per type; copy physics from active object (slice 29: heavy/light/bouncy/ice/rubber/concrete presets + copy-from-active)
+- [ ] Deterministic seeds: same scene + seed reproduces identical simulation on server (slice 29: rigid-body evaluation is deterministic — same document + frame, same transforms, unit-verified)
 - [ ] Simulation job progress, cancel, memory/disk usage readout
 
 ## 12. Rigging, Armature & Weight Painting
