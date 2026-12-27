@@ -1,10 +1,10 @@
 import { describe, expect, test } from 'bun:test';
 import { measureGeometry } from '../../src/lib/geometry-probe/measure-geometry';
+import type { ProbeInput, ProbeRect } from '../../src/lib/geometry-probe/probe-types';
 import {
   formatProbeValue,
   summariseMeasurements,
 } from '../../src/lib/geometry-probe/summarise-measurements';
-import type { ProbeInput, ProbeRect } from '../../src/lib/geometry-probe/probe-types';
 
 const rect = (id: string, left: number, top: number, right: number, bottom: number): ProbeRect => ({
   id,
@@ -122,7 +122,7 @@ describe('geometry probe engine', () => {
     const summary = summariseMeasurements(measureGeometry(input));
     expect(summary.problems[0].status).toBe('fail');
     expect(formatProbeValue(4)).toBe('4px');
-    expect(formatProbeValue(4.50)).toBe('4.5px');
+    expect(formatProbeValue(4.5)).toBe('4.5px');
     expect(formatProbeValue(-0.04)).toBe('0px');
     expect(formatProbeValue(-2)).toBe('-2px');
   });
