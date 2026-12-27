@@ -1,4 +1,15 @@
 import { z } from 'zod';
+import {
+  boundsMovingPoints,
+  boundingBoxHit,
+  directHitTest,
+  hoverAnchor,
+  moveDirectionHandle,
+  moveSegment,
+  selectionOverlay,
+  snappedMoveDelta,
+  toggleAnchorRefs,
+} from '../lib/illustrator/direct-selection';
 import { normalizeDocument, type VectorDocument } from '../lib/illustrator/model';
 import {
   applySavedSelection,
@@ -393,5 +404,91 @@ export const illustratorSelectionProcedures = {
       return applyTransformSpec(document, input.nodeIds, spec, {
         scaleStrokes: input.scaleStrokes,
       });
+    }),
+
+  /** Direct selection query: anchor/handle/segment hit, hover, overlay. */
+  directSelection: protectedProcedure
+    .input(
+      z.object({
+        ...base,
+        point: point.optional(),
+        tolerance: z.number().min(0).max(1000).optional(),
+        nodeIds: ids.optional(),
+        anchorSelection: z.array(anchorRef).max(10000).optional(),
+        bounds: rect.optional(),
+      }),
+    )
+    .query(({ input }) => {
+      const document = doc(input);
+      const tolerance = input.tolerance ?? 6;
+      return {
+        hit: input.point ? directHitTest(document, input.point, tolerance) : null,
+        hover: input.point ? hoverAnchor(document, input.point, tolerance) : null,
+        overlay: selectionOverlay(document, input.nodeIds ?? [], input.anchorSelection ?? []),
+        boundingBoxHit:
+          input.bounds && input.point ? boundingBoxHit(input.bounds, input.point, tolerance) : null,
+      };
+    }),
+  /** Direct edit: move anchors / segment / direction handle, snap delta. */
+  directEdit: protectedProcedure
+    .input(
+      z.object({
+        ...base,
+        anchors: z.array(anchorRef).max(10000).optional(),
+        toggleAnchors: z.array(anchorRef).max(10000).optional(),
+        moveBy: point.optional(),
+        segment: anchorRef.optional(),
+        handle: z
+          .object({
+            ref: anchorRef,
+            which: z.enum(['in', 'out']),
+            to: point,
+            breakHandles: z.boolean().optional(),
+          })
+          .optional(),
+        snap: z
+          .object({
+            movingPoints: z.array(point).max(1000).optional(),
+            bounds: rect.optional(),
+            delta: point,
+            tolerance: z.number().min(0).max(1000).optional(),
+            excludeIds: ids.optional(),
+          })
+          .optional(),
+      }),
+    )
+    .mutation(({ input }) => {
+      let document = doc(input);
+      const anchorSelection = input.toggleAnchors
+        ? toggleAnchorRefs(input.anchors ?? [], input.toggleAnchors)
+        : (input.anchors ?? []);
+      let snapped: ReturnType<typeof snappedMoveDelta> | null = null;
+      if (input.snap) {
+        const movingPoints =
+          input.snap.movingPoints ??
+          (input.snap.bounds ? boundsMovingPoints(input.snap.bounds) : []);
+        snapped = snappedMoveDelta(
+          document,
+          movingPoints,
+          input.snap.delta,
+          input.snap.tolerance ?? 6,
+          input.snap.excludeIds ?? [],
+        );
+      }
+      const delta = snapped?.delta ?? input.moveBy;
+      if (input.handle) {
+        document = moveDirectionHandle(
+          document,
+          input.handle.ref,
+          input.handle.which,
+          input.handle.to,
+          { breakHandles: input.handle.breakHandles },
+        );
+      } else if (input.segment && delta) {
+        document = moveSegment(document, input.segment, delta.x, delta.y);
+      } else if (delta && anchorSelection.length > 0) {
+        document = moveAnchors(document, anchorSelection, delta.x, delta.y);
+      }
+      return { document, anchorSelection, snapped };
     }),
 };
