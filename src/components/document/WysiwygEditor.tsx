@@ -142,12 +142,17 @@ import {
   sortIndices,
 } from '@/lib/document/sort-paragraphs';
 import {
+  type CapturedFormatting,
   characterStyleCss,
-  DOCUMENT_STYLES,
+  customStyleCssRules,
+  type DocumentStyle,
   documentStyle,
   headingStyleId,
+  isUserStyleId,
   normalizeStyleId,
   paragraphStyleCss,
+  styleCatalogue,
+  styleShortcutMatches,
 } from '@/lib/document/styles';
 import type { ToolbarAction } from '@/lib/toolbar';
 import { useToolbarFocus } from '@/lib/toolbar-focus';
@@ -169,6 +174,8 @@ export interface WysiwygApi {
   applyParagraphStyle: (styleId: string) => void;
   applyCharacterStyle: (styleId: string | null) => void;
   currentParagraphStyleId: () => string;
+  /** Selection formatting for create/update style + inspector. */
+  captureFormatting: () => CapturedFormatting;
   findNext: (query: string) => boolean;
   selectQuote: (quote: string) => boolean;
   scrollToBlock: (blockIndex: number) => void;
@@ -185,6 +192,12 @@ interface Props {
   onReady: (api: WysiwygApi | null) => void;
   onAddComment: (quote: string) => void;
   onCounts: (words: number, characters: number) => void;
+  /** User-defined styles + built-in overrides for this document. */
+  customStyles: DocumentStyle[];
+  /** Shift+F1 reveal formatting: open the Styles pane inspector. */
+  onRevealFormatting: () => void;
+  /** Selection moved (inspector refresh). */
+  onSelectionChange: () => void;
 }
 
 const PAPER_WIDTH_CM: Record<PageSetup['paper'], number> = {
@@ -329,13 +342,18 @@ const CharacterStyleMark = Mark.create({
     return {
       styleId: {
         default: null,
-        parseHTML: (element: HTMLElement) =>
-          normalizeStyleId(element.getAttribute('data-character-style'), 'character'),
+        parseHTML: (element: HTMLElement) => {
+          const raw = element.getAttribute('data-character-style');
+          return normalizeStyleId(raw, 'character') ?? (isUserStyleId(raw) ? raw : null);
+        },
         renderHTML: (attributes: Record<string, unknown>) => {
-          const styleId = normalizeStyleId(attributes.styleId, 'character');
-          return styleId
-            ? { 'data-character-style': styleId, style: characterStyleCss(styleId) }
-            : {};
+          const raw = attributes.styleId;
+          const styleId = normalizeStyleId(raw, 'character') ?? (isUserStyleId(raw) ? raw : null);
+          if (!styleId) return {};
+          const css = characterStyleCss(styleId);
+          return css
+            ? { 'data-character-style': styleId, style: css }
+            : { 'data-character-style': styleId };
         },
       },
     };
@@ -811,7 +829,17 @@ export function WysiwygEditor({
   onReady,
   onAddComment,
   onCounts,
+  customStyles,
+  onRevealFormatting,
+  onSelectionChange,
 }: Props) {
+  const catalogue = styleCatalogue(customStyles);
+  const catalogueRef = useRef(catalogue);
+  catalogueRef.current = catalogue;
+  const revealRef = useRef(onRevealFormatting);
+  revealRef.current = onRevealFormatting;
+  const selectionChangeRef = useRef(onSelectionChange);
+  selectionChangeRef.current = onSelectionChange;
   const { t } = useTranslation();
   const [findMode, setFindMode] = useState<DocumentFindMode | null>(null);
   const [editingOpen, setEditingOpen] = useState(false);
@@ -877,6 +905,7 @@ export function WysiwygEditor({
     applyParagraphStyle: (styleId: string) => void;
     applyCharacterStyle: (styleId: string | null) => void;
     currentParagraphStyleId: () => string;
+    captureFormatting: () => CapturedFormatting;
   } | null>(null);
   callbacks.current = { onChange, onCounts };
 
@@ -1021,6 +1050,7 @@ export function WysiwygEditor({
         | undefined;
       if (storage) callbacks.current.onCounts(storage.words(), storage.characters());
     },
+    onSelectionUpdate: () => selectionChangeRef.current(),
     onTransaction: ({ transaction: tr }) => {
       if (!tr.docChanged || tr.getMeta('history$')) return;
       // Undo-dropdown labels + F4 repeat source, from the steps.
@@ -1076,6 +1106,14 @@ export function WysiwygEditor({
       applyParagraphStyle: (styleId) => styleActionsRef.current?.applyParagraphStyle(styleId),
       applyCharacterStyle: (styleId) => styleActionsRef.current?.applyCharacterStyle(styleId),
       currentParagraphStyleId: () => styleActionsRef.current?.currentParagraphStyleId() ?? 'normal',
+      captureFormatting: () =>
+        styleActionsRef.current?.captureFormatting() ?? {
+          paragraphStyleId: 'normal',
+          characterStyleId: null,
+          textAlign: null,
+          paragraph: {},
+          character: {},
+        },
       findNext: (query) => findInEditor(editor, query),
       selectQuote: (quote) => findInEditor(editor, quote, false),
       scrollToBlock: (blockIndex) => {
@@ -1280,13 +1318,19 @@ export function WysiwygEditor({
     if (!editor) return 'normal';
     const headingLevel = [1, 2, 3, 4, 5, 6].find((level) => editor.isActive('heading', { level }));
     if (headingLevel) return headingStyleId(headingLevel);
-    return normalizeStyleId(editor.getAttributes('paragraph').styleId, 'paragraph') ?? 'normal';
+    return (
+      normalizeStyleId(
+        editor.getAttributes('paragraph').styleId,
+        'paragraph',
+        catalogueRef.current,
+      ) ?? 'normal'
+    );
   }, [editor]);
 
   const applyParagraphStyle = useCallback(
     (styleId: string) => {
       if (!editor) return;
-      const style = documentStyle(styleId);
+      const style = documentStyle(styleId, catalogueRef.current);
       if (!style || style.kind !== 'paragraph') return;
       const chain = editor.chain().focus();
       if (editor.isActive('blockquote')) chain.lift('blockquote');
@@ -1306,7 +1350,7 @@ export function WysiwygEditor({
       if (!editor) return;
       const chain = editor.chain().focus();
       if (styleId === null) chain.unsetMark('characterStyle');
-      else if (normalizeStyleId(styleId, 'character')) {
+      else if (normalizeStyleId(styleId, 'character', catalogueRef.current)) {
         chain.setMark('characterStyle', { styleId });
       }
       chain.run();
@@ -1314,10 +1358,54 @@ export function WysiwygEditor({
     [editor],
   );
 
+  const captureFormatting = useCallback((): CapturedFormatting => {
+    const empty: CapturedFormatting = {
+      paragraphStyleId: 'normal',
+      characterStyleId: null,
+      textAlign: null,
+      paragraph: {},
+      character: {},
+    };
+    if (!editor) return empty;
+    const type = editor.isActive('heading') ? 'heading' : 'paragraph';
+    const attrs = editor.getAttributes(type) as Record<string, unknown>;
+    const paragraph: Record<string, unknown> = {};
+    for (const attr of PARAGRAPH_FORMAT_ATTRS) {
+      if (attr !== 'styleId' && attrs[attr] !== null && attrs[attr] !== undefined) {
+        paragraph[attr] = attrs[attr];
+      }
+    }
+    const format = normalizeCharacterFormat(editor.getAttributes('characterFormat'));
+    const formatPartial = Object.fromEntries(
+      Object.entries(format).filter(([, value]) => value !== null),
+    );
+    const colour = editor.getAttributes('textColour').color as string | undefined;
+    return {
+      paragraphStyleId: currentParagraphStyleId(),
+      characterStyleId: normalizeStyleId(
+        editor.getAttributes('characterStyle').styleId,
+        'character',
+        catalogueRef.current,
+      ),
+      textAlign: (attrs.textAlign as CapturedFormatting['textAlign']) ?? null,
+      paragraph: paragraph as CapturedFormatting['paragraph'],
+      character: {
+        ...(editor.isActive('bold') ? { bold: true } : {}),
+        ...(editor.isActive('italic') ? { italic: true } : {}),
+        ...(editor.isActive('underline') ? { underline: true } : {}),
+        ...(editor.isActive('allCaps') ? { allCaps: true } : {}),
+        ...(editor.isActive('smallCaps') ? { smallCaps: true } : {}),
+        ...(colour ? { color: colour } : {}),
+        ...(Object.keys(formatPartial).length ? { format: formatPartial } : {}),
+      },
+    };
+  }, [editor, currentParagraphStyleId]);
+
   styleActionsRef.current = {
     applyParagraphStyle,
     applyCharacterStyle,
     currentParagraphStyleId,
+    captureFormatting,
   };
 
   // Clear style / Normal reset: back to Normal, paragraph direct
@@ -1342,6 +1430,7 @@ export function WysiwygEditor({
     const characterStyleId = normalizeStyleId(
       editor.getAttributes('characterStyle').styleId,
       'character',
+      catalogueRef.current,
     );
     const ranges: Array<{ from: number; to: number }> = [];
     if (characterStyleId) {
@@ -1360,7 +1449,8 @@ export function WysiwygEditor({
           const nodeStyleId =
             node.type.name === 'heading'
               ? headingStyleId(Number(node.attrs.level ?? 1))
-              : (normalizeStyleId(node.attrs.styleId, 'paragraph') ?? 'normal');
+              : (normalizeStyleId(node.attrs.styleId, 'paragraph', catalogueRef.current) ??
+                'normal');
           if (nodeStyleId === styleId && node.content.size > 0) {
             ranges.push({ from: pos + 1, to: pos + 1 + node.content.size });
           }
@@ -1384,6 +1474,19 @@ export function WysiwygEditor({
     const dom = editor.view.dom;
     const onKeyDown = (event: KeyboardEvent) => {
       const mod = event.ctrlKey || event.metaKey;
+      if (event.shiftKey && event.key === 'F1') {
+        event.preventDefault();
+        revealRef.current();
+        return;
+      }
+      for (const style of catalogueRef.current) {
+        if (styleShortcutMatches(style.shortcut, event)) {
+          event.preventDefault();
+          if (style.kind === 'paragraph') applyParagraphStyle(style.id);
+          else applyCharacterStyle(style.id);
+          return;
+        }
+      }
       if (mod && event.altKey && ['Digit1', 'Digit2', 'Digit3'].includes(event.code)) {
         event.preventDefault();
         applyParagraphStyle(headingStyleId(Number(event.code.slice(-1))));
@@ -1407,7 +1510,7 @@ export function WysiwygEditor({
         !editor.isActive('codeBlock') &&
         !editor.isActive('blockquote')
       ) {
-        const current = documentStyle(currentParagraphStyleId());
+        const current = documentStyle(currentParagraphStyleId(), catalogueRef.current);
         if (current?.next && current.next !== current.id) {
           event.preventDefault();
           editor.chain().focus().splitBlock().run();
@@ -1417,7 +1520,7 @@ export function WysiwygEditor({
     };
     dom.addEventListener('keydown', onKeyDown);
     return () => dom.removeEventListener('keydown', onKeyDown);
-  }, [editor, applyParagraphStyle, currentParagraphStyleId]);
+  }, [editor, applyParagraphStyle, applyCharacterStyle, currentParagraphStyleId]);
 
   // Sort selected paragraphs (or the contiguous paragraph run at the
   // cursor), or table rows by their first cell when inside a table.
@@ -1504,10 +1607,12 @@ export function WysiwygEditor({
         const currentCharacterStyleId = normalizeStyleId(
           editor.getAttributes('characterStyle').styleId,
           'character',
+          catalogue,
         );
         const styleLabel = editor.isActive('codeBlock')
           ? t('document.codeBlock', 'Code block')
-          : (documentStyle(currentStyleId)?.name ?? t('document.paragraph', 'Paragraph'));
+          : (documentStyle(currentStyleId, catalogue)?.name ??
+            t('document.paragraph', 'Paragraph'));
         const styleShortcuts: Record<string, string> = {
           'heading-1': '⌃⌥1',
           'heading-2': '⌃⌥2',
@@ -1521,16 +1626,18 @@ export function WysiwygEditor({
             submenu: [
               // Quick Styles gallery: paragraph styles first, then
               // character styles, then style commands.
-              ...DOCUMENT_STYLES.filter((style) => style.kind === 'paragraph').map((style) => ({
-                id: `document.style.${style.id}`,
-                label: style.name,
-                shortcut: styleShortcuts[style.id],
-                checked:
-                  currentStyleId === style.id &&
-                  !editor.isActive('blockquote') &&
-                  !editor.isActive('codeBlock'),
-                onSelect: () => applyParagraphStyle(style.id),
-              })),
+              ...catalogue
+                .filter((style) => style.kind === 'paragraph' && style.quickStyle && !style.hidden)
+                .map((style) => ({
+                  id: `document.style.${style.id}`,
+                  label: style.name,
+                  shortcut: style.shortcut ?? styleShortcuts[style.id],
+                  checked:
+                    currentStyleId === style.id &&
+                    !editor.isActive('blockquote') &&
+                    !editor.isActive('codeBlock'),
+                  onSelect: () => applyParagraphStyle(style.id),
+                })),
               {
                 id: 'document.style.blockquote',
                 label: t('document.blockQuote', 'Block quote'),
@@ -1544,15 +1651,15 @@ export function WysiwygEditor({
                 checked: editor.isActive('codeBlock'),
                 onSelect: () => chain().toggleCodeBlock().run(),
               },
-              ...DOCUMENT_STYLES.filter((style) => style.kind === 'character').map(
-                (style, index) => ({
+              ...catalogue
+                .filter((style) => style.kind === 'character' && style.quickStyle && !style.hidden)
+                .map((style, index) => ({
                   id: `document.character-style.${style.id}`,
                   label: `${t('document.characterStyle', 'Character')}: ${style.name}`,
                   separatorBefore: index === 0,
                   checked: currentCharacterStyleId === style.id,
                   onSelect: () => applyCharacterStyle(style.id),
-                }),
-              ),
+                })),
               {
                 id: 'document.character-style.none',
                 label: t('document.noCharacterStyle', 'No character style'),
@@ -3114,12 +3221,14 @@ export function WysiwygEditor({
           onClose={() => setEditingOpen(false)}
         />
       ) : null}
+      {customStyles.length ? <style>{customStyleCssRules(customStyles)}</style> : null}
       {findMode && editor ? (
         <DocumentFindBar
           editor={editor}
           mode={findMode}
           onModeChange={setFindMode}
           onClose={() => setFindMode(null)}
+          customStyles={customStyles}
         />
       ) : null}
       {toolBar === 'highlight' ? (

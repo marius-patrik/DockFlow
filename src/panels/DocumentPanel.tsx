@@ -94,7 +94,13 @@ import {
   wirePageSetup,
   withPageMargins,
 } from '@/lib/document';
-import { stylesInUse } from '@/lib/document/styles';
+import {
+  type CapturedFormatting,
+  type DocumentStyle,
+  normalizeCustomStyles,
+  styleCatalogue,
+  stylesInUse,
+} from '@/lib/document/styles';
 import { nodePlainText, outlineFromDoc, outlineFromSource } from '@/lib/document-outline';
 import type { TiptapNode } from '@/lib/document-types';
 import { useKeyCommand } from '@/lib/keybindings';
@@ -186,6 +192,8 @@ function DocumentWorkspace({
   });
   const [pageSetup, setPageSetup] = useState<DocumentPageSetup>(DEFAULT_DOCUMENT_PAGE_SETUP);
   const [comments, setComments] = useState<DocumentComment[]>([]);
+  const [customStyles, setCustomStyles] = useState<DocumentStyle[]>([]);
+  const [capturedFormatting, setCapturedFormatting] = useState<CapturedFormatting | null>(null);
   const [pendingQuote, setPendingQuote] = useState<string | null>(null);
   const [sidebarOpen, setSidebarOpen] = useState(
     () => localStorage.getItem('dockflow-document-sidebar') !== 'closed',
@@ -224,8 +232,8 @@ function DocumentWorkspace({
   const serverBaseRef = useRef<string | undefined>(undefined);
   const fileInputRef = useRef<HTMLInputElement | null>(null);
 
-  const stateRef = useRef({ mode, docJson, sources, pageSetup, comments, title });
-  stateRef.current = { mode, docJson, sources, pageSetup, comments, title };
+  const stateRef = useRef({ mode, docJson, sources, pageSetup, comments, customStyles, title });
+  stateRef.current = { mode, docJson, sources, pageSetup, comments, customStyles, title };
 
   // ---- conversion helpers -------------------------------------------------
   const pandoc = useCallback(
@@ -266,6 +274,7 @@ function DocumentWorkspace({
       case 'wysiwyg': {
         const { source: body, unsupported } = await client.document.typst.serialize.mutate({
           doc: currentDoc(),
+          styles: current.customStyles,
         });
         if (unsupported.length > 0) {
           toast.add({
@@ -282,7 +291,8 @@ function DocumentWorkspace({
       }
       case 'pdf': {
         const doc = await extractToDoc();
-        return (await client.document.typst.serialize.mutate({ doc })).source;
+        return (await client.document.typst.serialize.mutate({ doc, styles: current.customStyles }))
+          .source;
       }
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -338,9 +348,10 @@ function DocumentWorkspace({
       try {
         if (next === 'wysiwyg') {
           if (current.mode === 'typst') {
-            const { doc, unsupported } = await client.document.typst.parse.mutate({
+            const { doc, unsupported, styles } = await client.document.typst.parse.mutate({
               source: current.sources.typst,
             });
+            if (styles?.length) setCustomStyles(normalizeCustomStyles(styles));
             if (unsupported.length > 0) {
               toast.add({
                 title: t('document.conversionLossy', 'Some Typst could not convert to the editor'),
@@ -385,7 +396,9 @@ function DocumentWorkspace({
             text = result.text ?? '';
           } else if (current.mode === 'pdf') {
             const doc = await extractToDoc();
-            const typst = (await client.document.typst.serialize.mutate({ doc })).source;
+            const typst = (
+              await client.document.typst.serialize.mutate({ doc, styles: current.customStyles })
+            ).source;
             const result = await pandoc('typst', next, typst);
             text = result.text ?? '';
           } else {
@@ -453,6 +466,7 @@ function DocumentWorkspace({
           // per-side margins the account contract does not carry yet).
           setPageSetup(normalizePageSetup(mirror?.pageSetup ?? saved.pageSetup));
           setComments(saved.comments ?? []);
+          setCustomStyles(normalizeCustomStyles(saved.styles));
         }
         void client.document.tools
           .query()
@@ -560,6 +574,7 @@ function DocumentWorkspace({
           : null,
       pageSetup: current.pageSetup,
       comments: current.comments,
+      styles: current.customStyles,
       title: current.title,
       updatedAt: new Date().toISOString(),
     };
@@ -655,6 +670,7 @@ function DocumentWorkspace({
     sources,
     pageSetup,
     comments,
+    customStyles,
     mode,
     autosaveSetting,
     autosaveIntervalSeconds,
@@ -1333,12 +1349,18 @@ function DocumentWorkspace({
             // runtime object carries the full paper/margins through.
             pageSetup={pageSetup as PageSetup}
             onPageSetup={(setup) => applyPageSetup(setup as DocumentPageSetup)}
-            stylesInUse={stylesInUse(docJson)}
+            stylesInUse={stylesInUse(docJson, styleCatalogue(customStyles))}
             currentStyleId={wysiwygRef.current?.currentParagraphStyleId() ?? 'normal'}
             onApplyStyle={(styleId, kind) => {
               if (kind === 'paragraph') wysiwygRef.current?.applyParagraphStyle(styleId);
               else wysiwygRef.current?.applyCharacterStyle(styleId);
             }}
+            customStyles={customStyles}
+            onCustomStylesChange={(styles) => {
+              setCustomStyles(styles);
+              markDirty();
+            }}
+            capturedFormatting={capturedFormatting}
           />
         ) : null}
         {loading ? (
@@ -1376,6 +1398,18 @@ function DocumentWorkspace({
             // Word count derives from docJson (statistics) so the
             // status bar and dialog always agree.
             onCounts={() => undefined}
+            customStyles={customStyles}
+            onRevealFormatting={() => {
+              setSidebarTab('styles');
+              setSidebarOpen(true);
+              setCapturedFormatting(wysiwygRef.current?.captureFormatting() ?? null);
+            }}
+            onSelectionChange={() => {
+              const captured = wysiwygRef.current?.captureFormatting() ?? null;
+              setCapturedFormatting((previous) =>
+                JSON.stringify(previous) === JSON.stringify(captured) ? previous : captured,
+              );
+            }}
           />
         ) : mode === 'pdf' ? (
           <>

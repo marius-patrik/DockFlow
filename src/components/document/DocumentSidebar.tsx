@@ -9,33 +9,15 @@ import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Textarea } from '@/components/ui/textarea';
 import type { DocumentComment, PageSetup } from '@/lib/document';
-import {
-  characterStyleCss,
-  DOCUMENT_STYLES,
-  paragraphStyleCss,
-  resolveDocumentStyle,
-} from '@/lib/document/styles';
+import type { CapturedFormatting, DocumentStyle, DocumentStyleKind } from '@/lib/document/styles';
 import type { OutlineEntry } from '@/lib/document-outline';
+import { DocumentStylesPane } from './DocumentStylesPane';
 
 /**
  * App sidebar for the Document panel (outline / comments / page setup),
  * styled like the main sidebar + PdfSidebar: shell-surface background,
  * tab row, accent hover rows.
  */
-
-/** Inline CSS text (from the styles engine) as a React style object. */
-function cssTextToStyleObject(css: string): Record<string, string> {
-  return Object.fromEntries(
-    css
-      .split(';')
-      .map((part) => part.split(':').map((piece) => piece.trim()))
-      .filter(([name, value]) => name && value)
-      .map(([name, value]) => [
-        name.replace(/-([a-z])/g, (_, letter: string) => letter.toUpperCase()),
-        value,
-      ]),
-  );
-}
 
 export type DocumentSidebarTab = 'outline' | 'styles' | 'comments' | 'page';
 
@@ -58,7 +40,10 @@ interface Props {
   stylesInUse: Set<string>;
   /** Paragraph style at the cursor, for the current-style marker. */
   currentStyleId: string;
-  onApplyStyle: (styleId: string, kind: 'paragraph' | 'character') => void;
+  onApplyStyle: (styleId: string, kind: DocumentStyleKind) => void;
+  customStyles: DocumentStyle[];
+  onCustomStylesChange: (styles: DocumentStyle[]) => void;
+  capturedFormatting: CapturedFormatting | null;
 }
 
 export function DocumentSidebar({
@@ -79,10 +64,12 @@ export function DocumentSidebar({
   stylesInUse,
   currentStyleId,
   onApplyStyle,
+  customStyles,
+  onCustomStylesChange,
+  capturedFormatting,
 }: Props) {
   const { t } = useTranslation();
   const [draft, setDraft] = useState('');
-  const [styleFilter, setStyleFilter] = useState<'recommended' | 'all' | 'in-use'>('recommended');
   const tabs: Array<{ id: DocumentSidebarTab; label: string; icon: typeof BookTextIcon }> = [
     { id: 'outline', label: t('document.outline', 'Outline'), icon: BookTextIcon },
     { id: 'styles', label: t('document.styles', 'Styles'), icon: LayersIcon },
@@ -140,64 +127,14 @@ export function DocumentSidebar({
         ) : null}
 
         {tab === 'styles' ? (
-          <div className="grid gap-1 p-1">
-            <select
-              className="h-7 rounded-md border border-input bg-transparent px-1 text-xs"
-              value={styleFilter}
-              aria-label={t('document.styleFilter', 'Show styles')}
-              onChange={(event) =>
-                setStyleFilter(event.target.value as 'recommended' | 'all' | 'in-use')
-              }
-            >
-              <option value="recommended">{t('document.stylesRecommended', 'Recommended')}</option>
-              <option value="all">{t('document.stylesAll', 'All styles')}</option>
-              <option value="in-use">{t('document.stylesInUse', 'In use')}</option>
-            </select>
-            {DOCUMENT_STYLES.filter(
-              (style) =>
-                styleFilter === 'all' ||
-                (styleFilter === 'recommended' ? style.recommended : stylesInUse.has(style.id)),
-            ).map((style) => {
-              const resolved = resolveDocumentStyle(style.id);
-              const sizePt = resolved?.character.format.fontSizePt ?? null;
-              // Preview in the style's own formatting, capped so
-              // Title/Heading rows stay pane-sized.
-              const previewCss = [
-                style.kind === 'paragraph'
-                  ? paragraphStyleCss(style.id)
-                  : characterStyleCss(style.id),
-                sizePt && sizePt > 15 ? `font-size: 15pt` : '',
-                'margin: 0',
-              ]
-                .filter(Boolean)
-                .join('; ');
-              return (
-                <button
-                  key={style.id}
-                  type="button"
-                  className={`flex w-full items-baseline gap-2 rounded-md px-2 py-1 text-left hover:bg-(--shell-accent) hover:text-(--shell-accent-foreground) ${
-                    style.id === currentStyleId ? 'bg-(--shell-accent)' : ''
-                  }`}
-                  onClick={() => onApplyStyle(style.id, style.kind)}
-                >
-                  <span
-                    className="min-w-0 flex-1 truncate"
-                    style={cssTextToStyleObject(previewCss)}
-                  >
-                    {style.name}
-                  </span>
-                  <span className="shrink-0 text-[10px] opacity-50">
-                    {style.kind === 'paragraph' ? '¶' : 'a'}
-                  </span>
-                </button>
-              );
-            })}
-            {styleFilter === 'in-use' && stylesInUse.size === 0 ? (
-              <p className="p-2 text-xs opacity-60">
-                {t('document.noStylesInUse', 'No styles in use yet.')}
-              </p>
-            ) : null}
-          </div>
+          <DocumentStylesPane
+            customStyles={customStyles}
+            onCustomStylesChange={onCustomStylesChange}
+            stylesInUse={stylesInUse}
+            currentStyleId={currentStyleId}
+            onApplyStyle={onApplyStyle}
+            captured={capturedFormatting}
+          />
         ) : null}
 
         {tab === 'comments' ? (

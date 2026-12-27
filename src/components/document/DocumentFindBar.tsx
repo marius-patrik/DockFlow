@@ -21,7 +21,7 @@ import {
   matchSnippet,
   parseGoTo,
 } from '@/lib/document/find-replace';
-import { DOCUMENT_STYLES, headingStyleId } from '@/lib/document/styles';
+import { type DocumentStyle, headingStyleId, styleCatalogue } from '@/lib/document/styles';
 
 /**
  * Word Find / Replace / Go To as one transient bar (the editor's
@@ -362,6 +362,7 @@ interface AdvancedOptionsProps {
   formatFilter: string;
   onFormatFilter: (value: string) => void;
   onInsertSpecial: (code: string) => void;
+  customStyles: DocumentStyle[];
 }
 
 function AdvancedOptions({
@@ -371,6 +372,7 @@ function AdvancedOptions({
   formatFilter,
   onFormatFilter,
   onInsertSpecial,
+  customStyles,
 }: AdvancedOptionsProps) {
   const { t } = useTranslation();
   return (
@@ -399,7 +401,7 @@ function AdvancedOptions({
         <option value="highlight">{t('document.highlight', 'Highlight')}</option>
         <option value="link">{t('document.link', 'Link')}</option>
         <optgroup label={t('document.styles', 'Styles')}>
-          {DOCUMENT_STYLES.map((style) => (
+          {styleCatalogue(customStyles).map((style) => (
             <option key={style.id} value={`style:${style.id}`}>
               {style.name}
             </option>
@@ -513,9 +515,10 @@ interface Props {
   mode: DocumentFindMode;
   onModeChange: (mode: DocumentFindMode) => void;
   onClose: () => void;
+  customStyles: DocumentStyle[];
 }
 
-export function DocumentFindBar({ editor, mode, onModeChange, onClose }: Props) {
+export function DocumentFindBar({ editor, mode, onModeChange, onClose, customStyles }: Props) {
   const { t } = useTranslation();
   const [query, setQuery] = useState('');
   const [replacement, setReplacement] = useState('');
@@ -794,6 +797,7 @@ export function DocumentFindBar({ editor, mode, onModeChange, onClose }: Props) 
           formatFilter={formatFilter}
           onFormatFilter={setFormatFilter}
           onInsertSpecial={(code) => setQuery((previous) => previous + code)}
+          customStyles={customStyles}
         />
       ) : null}
       {mode !== 'goto' && query && results.length ? (
