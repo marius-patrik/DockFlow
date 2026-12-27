@@ -393,10 +393,17 @@ UX-fix screenshot sets (`profile-*.png`, `ux-*.png`, `toolbar-*.png`,
   success/info/warning/error plus a wrap-aware quiet-hours window in
   Settings → General, enforced at the one toast manager so every call
   site inherits them; quiet hours hide success/info only, warning and
-  error always break through. Badge counts remain — no notifications
-  centre/bell on this base yet.)
-- [ ] **P2** OS notifications (Tauri/browser permission) for long tasks,
-  opt-in, with in-app mirror.
+  error always break through. The notification centre/bell has since
+  landed; badge-count accuracy/clearing remains to verify.)
+- [x] **P2** OS notifications (Tauri/browser permission) for long tasks,
+  opt-in, with in-app mirror. (Phase 25, docs/plans/ux-phase25.md:
+  `general.osNotificationsEnabled` off by default with permission
+  requested on the next user gesture, only-when-away default so a
+  focused window never double-notifies, quiet hours silence every
+  category, banners only for toasts passing the phase-23 gate
+  incl. the promise loading → success/error long-task path, click
+  focuses Dockflow, bell history is the in-app mirror — pure
+  `src/lib/os-notifications/` engine, unit tests 5/5.)
 
 ## 14. Delight & craft details
 

@@ -2374,3 +2374,11 @@ Older entries: `docs/maintenance-log-archive.md`.
   multi-account end-to-end all ok. Compound parity boxes stay unchecked
   (602 open).
 - 2026-12-27 image slice 14: accessibility, i18n & formats §25/§26 — per-account accessibility preferences (high contrast + AAA palette, UI/panel text scale, cursor size/precise, reduced motion system/on/off, focus-ring width, layer/tool announcements, colour-blind proof, EN/CS/SK locale, RTL mirroring plan), keyboard-operation catalogue (60+ localised commands) + focus region cycling, screen-reader document/layer descriptions with document+layer alt text editing and aria-live announcements, WCAG contrast checker, Intl locale number/date/byte formatting + CS/SK diacritics sample + localised rich tooltips with stated fallback, 44-entry format registry with honest read/write/status per format (PSD/PSB/TIFF/PNG/JPEG/WebP/AVIF/HEIC/JXL/GIF/PDF/SVG/EPS/DCS/EXR/HDR/Cineon/JP2/RAW/BMP/TGA/ICO/PCX/PNM/SGI/IFF/WBMP/DICOM/FITS + preset formats), magic-byte detection, real codecs for BMP (24/32-bit), TGA (raw+RLE), PBM/PGM/PPM/PAM (binary+ASCII), ICO (PNG-embedded), WBMP, ACO/ASE swatches (diacritics names) and .cube 3D LUTs (parse/serialise/generate/apply as layer), PSD/PSB fidelity report (30k limit guidance, per-feature preserved/partial/flattened/status), clipboard + drag-drop plans, copy-layer-to-document; `src/lib/image-access-formats.ts` + `src/server/image-formats.ts`, panel Accessibility & formats section, 24 new `image.*` auto-MCP; verified unit tests 15/15 + `scripts/image-smoke.ts`. Honest scope: HEIC/JXL/EXR/HDR/PSB and Adobe-binary preset formats (.abr/.grd/.pat/.tpl/.csh) are status-only pending decoder/dependency decisions, clipboard PNG carries alpha without ICC, compound boxes stay unchecked until every clause verifies.
+- 2026-12-27: UX phase 25 OS notifications (docs/plans/ux-phase25.md):
+  `general.osNotificationsEnabled` opt-in off by default (permission
+  requested on next user gesture, denial honoured), only-when-away
+  default, quiet hours silence every category, banners only for
+  phase-23-gate-passing toasts incl. promise resolution, click
+  focuses window, bell history is the in-app mirror; pure
+  `src/lib/os-notifications/` engine, unit tests 5/5, §13 P2 box
+  flipped.

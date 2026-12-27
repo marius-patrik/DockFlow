@@ -8,6 +8,11 @@ export interface WhatsNewEntry {
 export const WHATS_NEW: WhatsNewEntry[] = [
   {
     date: '2026-12-27',
+    title: 'Optional OS notifications: long tasks banner you when Dockflow is in the background',
+    surface: 'Settings → General',
+  },
+  {
+    date: '2026-12-27',
     title:
       'Optional sound cues for notifications — success rises, errors fall, quiet hours stay silent',
     surface: 'Settings → General',
