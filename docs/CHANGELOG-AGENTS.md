@@ -3801,3 +3801,12 @@ Older entries: `docs/maintenance-log-archive.md`.
   section; 9 new `image.*` auto-MCP, 323 image tools). Verified
   unit tests 10/10 new, verification probes 12/12, smoke slice-23
   checks. Compound parity boxes stay unchecked (602 open).
+- 2026-12-27: Image parity slice 24 — error, empty & edge states §39
+  (`src/lib/image-edge-states.ts` 23-case catalogue + PSD header/
+  truncation diagnosis, health findings, guards, history/resource/
+  conflict decision engines; `src/server/image-edge-states.ts`
+  recover-open salvage ladder, health decoding from real pixels,
+  conflict plan over real documents; panel Error, empty & edge
+  states section; 6 new `image.*` auto-MCP, 329 image tools).
+  Verified unit tests 9/9 new, verification probes 23/23, smoke
+  slice-24 checks. Compound parity boxes stay unchecked (602 open).
