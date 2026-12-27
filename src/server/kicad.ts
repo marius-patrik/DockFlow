@@ -104,6 +104,7 @@ import {
   type SymbolDef,
   searchSymbols,
 } from '../lib/kicad/symbol-library';
+import { kicadLibraryRouter } from './kicad-library';
 import { protectedProcedure, t } from './procedure';
 
 const point = z.tuple([z.number(), z.number()]);
@@ -274,6 +275,7 @@ function symbolSummary(def: SymbolDef) {
 }
 
 export const kicadRouter = t.router({
+  files: kicadLibraryRouter,
   library: t.router({
     search: protectedProcedure
       .input(z.object({ query: z.string().max(200).default('') }))
