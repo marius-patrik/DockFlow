@@ -1,3 +1,8 @@
+import {
+  builtinBrushAssets,
+  normalizeBrushAssets,
+  upsertBrushAsset,
+} from '../src/lib/blender/brush-assets';
 import { defaultConstraint, evaluateTransform } from '../src/lib/blender/evaluate-constraints';
 import {
   applyCurveOperator,
@@ -983,6 +988,39 @@ check(
     ).hiddenFaces === 5,
 );
 
+// Brush assets + texture mask (slice 19).
+const texturedStroke = applySculptStroke(
+  primitiveMesh('cube'),
+  {
+    ...defaultSculptBrush(),
+    radius: 0.8,
+    strength: 1,
+    spacing: 1,
+    texture: {
+      kind: 'noise',
+      mapping: '3d',
+      scale: 6,
+      rotation: 0,
+      offset: [0, 0],
+      strength: 0.85,
+      invert: false,
+    },
+  },
+  [{ co: [0, 0.5, 0], normal: [0, 1, 0], pressure: 1 }],
+);
+const savedAssets = upsertBrushAsset([], {
+  id: 'asset:smoke',
+  name: 'Smoke Clay',
+  mode: 'sculpt',
+  sculptBrush: defaultSculptBrush(),
+});
+check(
+  'texture-masked stroke + brush assets round-trip',
+  Math.max(...texturedStroke.vertices.map((v) => v[1])) > 0.5 &&
+    builtinBrushAssets().length >= 7 &&
+    normalizeBrushAssets(savedAssets)[0]?.name === 'Smoke Clay',
+);
+
 const tools = buildToolRegistry(appRouter).map((tool) => tool.name);
 for (const expected of [
   'dockflow_blender_list',
@@ -1041,6 +1079,9 @@ for (const expected of [
   'dockflow_blender_vertexGroup',
   'dockflow_blender_paintSample',
   'dockflow_blender_paintStatistics',
+  'dockflow_blender_brushAssets',
+  'dockflow_blender_brushAssetSave',
+  'dockflow_blender_brushAssetDelete',
 ]) {
   check(`MCP tool ${expected}`, tools.includes(expected));
 }
