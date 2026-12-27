@@ -28,7 +28,12 @@ import { blobToDataUrl, recordClipboard } from '@/lib/clipboard';
 import { useKeyCommand } from '@/lib/keybindings';
 import { openPanel } from '@/lib/layout';
 import { useOmnibarContribution } from '@/lib/omnibar';
-import { getSettingsValues } from '@/lib/settings';
+import { getSettingsValues, useSetting } from '@/lib/settings';
+import {
+  formatVideoStatus,
+  resolveAccessibility,
+  resolveViewMode,
+} from '@/lib/video-interface';
 import { useToolbarContributions } from '@/lib/toolbar';
 import { useTRPC } from '@/lib/trpc';
 import {
@@ -1281,6 +1286,11 @@ export function VideoPanel() {
     },
   });
 
+  const viewModeSetting = useSetting<string>('video.viewMode');
+  const statusReadoutSetting = useSetting<boolean>('video.statusReadout');
+  const reducedMotionSetting = useSetting<string>('video.reducedMotion');
+  const highContrastSetting = useSetting<boolean>('video.highContrast');
+  const colourBlindSafeSetting = useSetting<boolean>('video.colourBlindSafe');
   const canVisualise = Boolean(
     opened &&
       ((opened.manifestUrl?.startsWith('/') ?? false) ||
@@ -1371,15 +1381,16 @@ export function VideoPanel() {
         const text = event.clipboardData.getData('text/plain');
         if (text) handlePastedText(text);
       }}
-      className="flex h-full bg-black transition-colors duration-700"
+      className={`flex h-full bg-black ${resolveAccessibility({ reducedMotion: reducedMotionSetting, highContrast: highContrastSetting, colourBlindSafe: colourBlindSafeSetting }, typeof window !== 'undefined' && window.matchMedia('(prefers-reduced-motion: reduce)').matches).classes.join(' ')} ${highContrastSetting ? 'contrast-more' : ''} ${reducedMotionSetting === 'on' ? '' : 'transition-colors duration-700'}`}
       style={{
         ...(ambient && ambientColour ? { backgroundColor: ambientColour } : {}),
         cursor: isFullscreen && windowPrefs.cursorAutoHide && !controlsVisible ? 'none' : undefined,
       }}
       onMouseMove={onMouseMoveControls}
     >
-      {theatre || windowPrefs.miniPlayer || windowPrefs.minimal ? null : (
+      {theatre || windowPrefs.miniPlayer || windowPrefs.minimal || resolveViewMode(viewModeSetting, isFullscreen).showSidebar === false ? null : (
         <VideoLibrarySidebar
+          statusLine={{ codec: opened?.pipeline ?? null, bufferedSec: buffered.length ? Math.max(...buffered.map((range) => range.endSec - position)) : null, rate, buffering }}
           currentPath={currentPath}
           currentTitle={opened?.title ?? ''}
           onApplyFilter={(chain) =>
@@ -1816,6 +1827,21 @@ export function VideoPanel() {
             }}
             onVideoHidden={setVideoHidden}
           />
+        ) : null}
+        {opened && statusReadoutSetting !== false ? (
+          <p role="status" className="bg-background px-3 pb-1 text-xs text-muted-foreground">
+            {formatVideoStatus(
+              {
+                codec: opened.pipeline,
+                bufferedSec: buffered.length
+                  ? Math.max(...buffered.map((range) => range.endSec - position))
+                  : null,
+                rate,
+                buffering,
+              },
+              undefined,
+            )}
+          </p>
         ) : null}
         {error && opened ? (
           <p className="bg-background px-3 pb-2 text-sm text-destructive">{error}</p>

@@ -9,6 +9,9 @@ import { VideoCastSection } from '@/components/video/VideoCastSection';
 import { VideoConvertSection } from '@/components/video/VideoConvertSection';
 import { VideoDiscCaptureSection } from '@/components/video/VideoDiscCaptureSection';
 import { VideoExtensionsSection } from '@/components/video/VideoExtensionsSection';
+import { VideoInterfaceSection } from '@/components/video/VideoInterfaceSection';
+import { useSetting } from '@/lib/settings';
+import { parseIdList, VIDEO_DOCKED_SECTIONS, type VideoStatusInput } from '@/lib/video-interface';
 import { VideoMetadataSection } from '@/components/video/VideoMetadataSection';
 import { VideoMoreSection } from '@/components/video/VideoMoreSection';
 import { VideoNetworkSection } from '@/components/video/VideoNetworkSection';
@@ -38,7 +41,9 @@ export function VideoLibrarySidebar({
   audioSection,
   playlistSection,
   snapshotSection,
+  statusLine,
 }: {
+  statusLine: VideoStatusInput;
   currentPath: string;
   currentTitle: string;
   onApplyFilter: (chain: string) => void;
@@ -59,6 +64,9 @@ export function VideoLibrarySidebar({
   snapshotSection?: ReactNode;
 }) {
   const trpc = useTRPC();
+  const dockedSpec = useSetting<string>('video.dockedSections');
+  const docked = parseIdList(dockedSpec ?? '', VIDEO_DOCKED_SECTIONS).visible;
+  const show = (id: (typeof VIDEO_DOCKED_SECTIONS)[number]) => docked.includes(id);
   const queryClient = useQueryClient();
   const [folder, setFolder] = useState('.');
   const [search, setSearch] = useState('');
@@ -283,26 +291,31 @@ export function VideoLibrarySidebar({
           </Button>
         </section>
       ) : null}
-      <VideoMetadataSection currentPath={currentPath} onPlay={onPlay} />
+      {show('metadata') ? <VideoMetadataSection currentPath={currentPath} onPlay={onPlay} /> : null}
       {displaySection}
       {audioSection}
       {subtitlesSection}
-      <VideoNetworkSection
-        currentPath={currentPath}
-        onPlayUrl={onPlayUrl}
-        onPlayPath={(itemPath) => onPlay(itemPath, 0)}
-      />
-      <VideoCastSection currentPath={currentPath} onPlayUrl={onPlayUrl} />
-      <VideoExtensionsSection
-        currentTitle={currentTitle}
-        onPlayUrl={onPlayUrl}
-        onApplyFilter={onApplyFilter}
-        onRemoteCommand={onRemoteCommand}
-      />
-      <VideoDiscCaptureSection onPlayPath={(itemPath) => onPlay(itemPath, 0)} />
+      {show('network') ? (
+        <VideoNetworkSection
+          currentPath={currentPath}
+          onPlayUrl={onPlayUrl}
+          onPlayPath={(itemPath) => onPlay(itemPath, 0)}
+        />
+      ) : null}
+      {show('cast') ? <VideoCastSection currentPath={currentPath} onPlayUrl={onPlayUrl} /> : null}
+      {show('extensions') ? (
+        <VideoExtensionsSection
+          currentTitle={currentTitle}
+          onPlayUrl={onPlayUrl}
+          onApplyFilter={onApplyFilter}
+          onRemoteCommand={onRemoteCommand}
+        />
+      ) : null}
+      {show('disc') ? <VideoDiscCaptureSection onPlayPath={(itemPath) => onPlay(itemPath, 0)} /> : null}
       {snapshotSection}
-      <VideoConvertSection currentPath={currentPath} />
-      <VideoPreferencesSection />
+      {show('convert') ? <VideoConvertSection currentPath={currentPath} /> : null}
+      {show('preferences') ? <VideoPreferencesSection /> : null}
+      <VideoInterfaceSection statusLine={statusLine} />
       <VideoMoreSection
         currentPath={currentPath}
         positionSec={positionSec}
