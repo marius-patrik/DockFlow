@@ -26,9 +26,21 @@ import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { toast } from '@/components/ui/toast';
 import { VideoLibrarySidebar } from '@/components/video/VideoLibrarySidebar';
+import { VideoOpenSection } from '@/components/video/VideoOpenSection';
 import { useSession } from '@/lib/auth-client';
 import { useToolbarContributions } from '@/lib/toolbar';
 import { useTRPC } from '@/lib/trpc';
+import {
+  addRecentMedia,
+  classifyPastedSource,
+  enqueueItems,
+  nextQueueIndex,
+  normalizeOpenWithOptions,
+  type OpenWithOptions,
+  previousQueueIndex,
+  type QueueItem,
+  type RecentMedia,
+} from '@/lib/video-open';
 
 /**
  * Video panel (VLC parity, docs/plans/video-player.md): Shaka Player is
@@ -152,6 +164,18 @@ export function VideoPanel() {
     urlTemplate: string;
   } | null>(null);
   const [hoverSec, setHoverSec] = useState<number | null>(null);
+  const [queue, setQueue] = useState<QueueItem[]>([]);
+  const [queueIndex, setQueueIndex] = useState(-1);
+  const [loop, setLoop] = useState<'off' | 'one' | 'all'>('off');
+  const [openWith, setOpenWith] = useState<OpenWithOptions>(normalizeOpenWithOptions({}));
+  const [externalVttUrl, setExternalVttUrl] = useState<string | null>(null);
+  const [recent, setRecent] = useState<RecentMedia[]>(() => {
+    try {
+      return JSON.parse(localStorage.getItem('dockflow.video.recent') ?? '[]') as RecentMedia[];
+    } catch {
+      return [];
+    }
+  });
 
   const openMutation = useMutation(trpc.video.open.mutationOptions());
   const stateMutation = useMutation(trpc.video.state.mutationOptions());
@@ -161,6 +185,20 @@ export function VideoPanel() {
   const watchStateMutation = useMutation(trpc.video.watchState.mutationOptions());
   const networkProbeMutation = useMutation(trpc.video.networkProbe.mutationOptions());
   const networkOpenMutation = useMutation(trpc.video.networkOpen.mutationOptions());
+  const resolveTargetsMutation = useMutation(trpc.video.resolveOpenTargets.mutationOptions());
+  const externalSubtitleMutation = useMutation(trpc.video.externalSubtitle.mutationOptions());
+
+  const recordRecent = useCallback((target: string, kind: 'file' | 'url', title: string) => {
+    setRecent((prior) => {
+      const next = addRecentMedia(prior, { target, kind, title, lastOpenedAt: Date.now() });
+      localStorage.setItem('dockflow.video.recent', JSON.stringify(next));
+      return next;
+    });
+  }, []);
+  const updateRecent = useCallback((next: RecentMedia[]) => {
+    localStorage.setItem('dockflow.video.recent', JSON.stringify(next));
+    setRecent(next);
+  }, []);
 
   const destroyEngines = useCallback(async () => {
     if (jassubRef.current) {
@@ -197,7 +235,13 @@ export function VideoPanel() {
   );
 
   const openPath = useCallback(
-    async (nextOptions: VideoOptionsState = options, resumeAt = 0, explicitPath?: string) => {
+    async (
+      nextOptions: VideoOptionsState = options,
+      resumeAt = 0,
+      explicitPath?: string,
+      withOverride?: OpenWithOptions,
+    ) => {
+      const effectiveOpenWith = withOverride ?? openWith;
       const target = (explicitPath ?? path).trim();
       if (!target) return;
       try {
@@ -236,13 +280,38 @@ export function VideoPanel() {
         setSubtitleIndex(null);
         const source = result.manifestUrl ?? result.streamUrl;
         if (source) await loadSource(source, Boolean(result.manifestUrl));
-        if (resumeAt > 0 && videoRef.current) videoRef.current.currentTime = resumeAt;
+        recordRecent(target, 'file', result.title);
+        const startAt = resumeAt > 0 ? resumeAt : (effectiveOpenWith.startSec ?? 0);
+        if (startAt > 0 && videoRef.current) videoRef.current.currentTime = startAt;
+        if (videoRef.current) {
+          videoRef.current.playbackRate = effectiveOpenWith.rate;
+          setRate(effectiveOpenWith.rate);
+          if (effectiveOpenWith.playAndPause) videoRef.current.pause();
+        }
+        if (effectiveOpenWith.subtitlePath) {
+          const sub = await externalSubtitleMutation
+            .mutateAsync({ path: effectiveOpenWith.subtitlePath })
+            .catch(() => null);
+          if (sub) {
+            setExternalVttUrl(URL.createObjectURL(new Blob([sub.vtt], { type: 'text/vtt' })));
+          } else toast.add({ title: 'External subtitle could not be loaded.' });
+        }
         toast.add({ title: `${result.title} — ${result.pipeline}` });
       } catch (cause) {
         setError(cause instanceof Error ? cause.message : String(cause));
       }
     },
-    [openMutation, path, loadSource, options, storyboardMutation, watchStateMutation],
+    [
+      openMutation,
+      path,
+      loadSource,
+      options,
+      storyboardMutation,
+      watchStateMutation,
+      recordRecent,
+      openWith,
+      externalSubtitleMutation,
+    ],
   );
 
   /**
@@ -283,14 +352,76 @@ export function VideoPanel() {
           audioTracks: [],
           chapters: [],
         });
+        recordRecent(trimmed, 'url', trimmed);
         await loadSource(source, true);
+        if (videoRef.current) videoRef.current.playbackRate = openWith.rate;
       } catch (cause) {
         setError(cause instanceof Error ? cause.message : String(cause));
       }
     },
-    [networkProbeMutation, networkOpenMutation, loadSource],
+    [networkProbeMutation, networkOpenMutation, loadSource, recordRecent, openWith.rate],
   );
   const openUrl = useCallback(() => void openNetworkUrl(url), [openNetworkUrl, url]);
+
+  const playQueueItem = useCallback(
+    (items: QueueItem[], index: number, withOverride?: OpenWithOptions) => {
+      const item = items[index];
+      if (!item) return;
+      setQueue(items);
+      setQueueIndex(index);
+      if (item.kind === 'url') void openNetworkUrl(item.target);
+      else void openPath(options, 0, item.target, withOverride);
+    },
+    [openNetworkUrl, openPath, options],
+  );
+  const playTargets = useCallback(
+    async (targets: string[], withOptions: OpenWithOptions) => {
+      setOpenWith(withOptions);
+      const result = await resolveTargetsMutation
+        .mutateAsync({ targets })
+        .catch((cause: unknown) => {
+          setError(cause instanceof Error ? cause.message : String(cause));
+          return null;
+        });
+      if (!result) return;
+      for (const failure of result.errors) toast.add({ title: failure.message });
+      if (result.queue.length > 0) {
+        playQueueItem(enqueueItems([], result.queue), 0, withOptions);
+      }
+    },
+    [resolveTargetsMutation, playQueueItem],
+  );
+  const enqueueTargets = useCallback(
+    async (targets: string[]) => {
+      const result = await resolveTargetsMutation.mutateAsync({ targets }).catch(() => null);
+      if (!result) return;
+      for (const failure of result.errors) toast.add({ title: failure.message });
+      setQueue((prior) => enqueueItems(prior, result.queue));
+      toast.add({ title: `Enqueued ${result.queue.length} item(s)` });
+    },
+    [resolveTargetsMutation],
+  );
+  const playNext = useCallback(() => {
+    const next = nextQueueIndex(queue, queueIndex, loop);
+    if (next !== null) playQueueItem(queue, next);
+  }, [queue, queueIndex, loop, playQueueItem]);
+  const playPrevious = useCallback(() => {
+    const prev = previousQueueIndex(queue, queueIndex);
+    if (prev !== null) playQueueItem(queue, prev);
+  }, [queue, queueIndex, playQueueItem]);
+
+  const handlePastedText = useCallback(
+    (text: string) => {
+      const classified = classifyPastedSource(text);
+      if (classified.kind === 'magnet') {
+        setError(classified.status);
+        toast.add({ title: classified.status });
+      } else if (classified.kind === 'url') void openNetworkUrl(classified.url);
+      else if (classified.kind === 'playlist-url') void playTargets([classified.url], openWith);
+      else if (classified.kind === 'path') void playTargets([classified.path], openWith);
+    },
+    [openNetworkUrl, playTargets, openWith],
+  );
 
   const toggle = useCallback(() => {
     const video = videoRef.current;
@@ -402,6 +533,18 @@ export function VideoPanel() {
         onSelect: toggle,
       },
       { id: 'video.stop', label: 'Stop', icon: Square, disabled: !opened, onSelect: stop },
+      {
+        id: 'video.previous',
+        label: 'Previous in queue',
+        disabled: queue.length === 0,
+        onSelect: playPrevious,
+      },
+      {
+        id: 'video.next',
+        label: 'Next in queue',
+        disabled: queue.length === 0,
+        onSelect: playNext,
+      },
       {
         id: 'video.fullscreen',
         label: 'Fullscreen',
@@ -636,24 +779,68 @@ export function VideoPanel() {
   if (!session) return <SignInRequired description="Sign in to play video." />;
 
   return (
+    // biome-ignore lint/a11y/noStaticElementInteractions: panel-wide drop/paste target, keyboard path is the Open section
     <div
       ref={containerRef}
+      onDragOver={(event) => event.preventDefault()}
+      onDrop={(event) => {
+        event.preventDefault();
+        const text =
+          event.dataTransfer.getData('text/uri-list') || event.dataTransfer.getData('text/plain');
+        if (text) {
+          handlePastedText(
+            text.split(/\r?\n/).find((line) => line && !line.startsWith('#')) ?? text,
+          );
+          return;
+        }
+        const names = [...event.dataTransfer.files].map((file) => file.name);
+        if (names.length > 0)
+          toast.add({
+            title: `Dropped ${names.length} file(s) from outside the workspace — open them from the workspace browser so the server can read them.`,
+          });
+      }}
+      onPaste={(event) => {
+        const target = event.target as HTMLElement;
+        if (target.tagName === 'INPUT' || target.tagName === 'TEXTAREA') return;
+        const text = event.clipboardData.getData('text/plain');
+        if (text) handlePastedText(text);
+      }}
       className="flex h-full bg-black transition-colors duration-700"
       style={ambient && ambientColour ? { backgroundColor: ambientColour } : undefined}
     >
       {theatre ? null : (
         <VideoLibrarySidebar
-        currentPath={currentPath}
-        positionSec={position}
-        onPlay={(itemPath, resumeSec) => void openPath(options, resumeSec, itemPath)}
-        onSeek={(sec) => {
-          if (videoRef.current) videoRef.current.currentTime = sec;
-        }}
+          currentPath={currentPath}
+          positionSec={position}
+          onPlay={(itemPath, resumeSec) => void openPath(options, resumeSec, itemPath)}
+          onSeek={(sec) => {
+            if (videoRef.current) videoRef.current.currentTime = sec;
+          }}
           onPlayUrl={(target) => void openNetworkUrl(target)}
           ambient={ambient}
           theatre={theatre}
           onToggleAmbient={() => setAmbient((value) => !value)}
           onToggleTheatre={() => setTheatre((value) => !value)}
+          openSection={
+            <VideoOpenSection
+              queue={queue}
+              queueIndex={queueIndex}
+              loop={loop}
+              recent={recent}
+              onPlayTargets={(targets, withOptions) => void playTargets(targets, withOptions)}
+              onEnqueueTargets={(targets) => void enqueueTargets(targets)}
+              onPlayQueueIndex={(index) => playQueueItem(queue, index)}
+              onNext={playNext}
+              onPrevious={playPrevious}
+              onLoopChange={setLoop}
+              onRecentChange={updateRecent}
+              onPlayRecent={(item) =>
+                item.kind === 'url'
+                  ? void openNetworkUrl(item.target)
+                  : void playTargets([item.target], openWith)
+              }
+            />
+          }
         />
       )}
       <div className="flex min-w-0 flex-1 flex-col">
@@ -663,11 +850,16 @@ export function VideoPanel() {
             ref={videoRef}
             className="h-full w-full"
             onClick={toggle}
+            onEnded={() => playNext()}
             onPlay={() => setPlaying(true)}
             onPause={() => setPlaying(false)}
             onTimeUpdate={(event) => {
               const now = event.currentTarget.currentTime;
               setPosition(now);
+              if (openWith.endSec !== null && now >= openWith.endSec) {
+                event.currentTarget.pause();
+                playNext();
+              }
               if (
                 currentPath &&
                 Math.floor(now) % 10 === 0 &&
@@ -684,6 +876,9 @@ export function VideoPanel() {
             onDurationChange={(event) => setDuration(event.currentTarget.duration)}
             playsInline
           >
+            {externalVttUrl ? (
+              <track kind="captions" src={externalVttUrl} srcLang="und" label="External" default />
+            ) : null}
             {(opened?.subtitles ?? [])
               .filter((track) => !track.ass)
               .map((track) => (

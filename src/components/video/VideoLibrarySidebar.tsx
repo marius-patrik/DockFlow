@@ -1,6 +1,6 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { Bookmark, Clapperboard, ListVideo, Plus, ScanSearch, Star } from 'lucide-react';
-import { useState } from 'react';
+import { type ReactNode, useState } from 'react';
 import { PanelSidebar } from '@/components/PanelSidebar';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -24,6 +24,7 @@ export function VideoLibrarySidebar({
   theatre,
   onToggleAmbient,
   onToggleTheatre,
+  openSection,
 }: {
   currentPath: string;
   positionSec: number;
@@ -34,6 +35,7 @@ export function VideoLibrarySidebar({
   theatre: boolean;
   onToggleAmbient: () => void;
   onToggleTheatre: () => void;
+  openSection?: ReactNode;
 }) {
   const trpc = useTRPC();
   const queryClient = useQueryClient();
@@ -76,6 +78,7 @@ export function VideoLibrarySidebar({
       defaultWidth={288}
       className="flex flex-col gap-3 overflow-y-auto p-3"
     >
+      {openSection}
       <div className="flex items-center gap-2 text-sm font-medium">
         <Clapperboard className="size-4" /> Library
         {stats.data ? (
