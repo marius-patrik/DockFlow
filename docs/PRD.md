@@ -686,11 +686,17 @@ scale, active/passive bodies with shape proxies, friction/
 restitution/damping/groups/margin/sleep, 13 force-field types
 with falloff + effector weights, 8 constraint types with
 limits/springs/motor/breakable, presets, deterministic bake
-cache + bake-to-keyframes),
+cache + bake-to-keyframes), rigging & armature core (bones
+edit operators extrude/subdivide/duplicate/dissolve/separate,
+collections solo/hide, pose mode + library with blend, FK
+evaluation, rest/pose toggle, symmetrize/auto-name L/R, bone
+constraint stack modelled, automatic/envelope/empty skinning
+into vertex groups, weight tools, linear-blend deform +
+motion paths),
 all auto-projected as MCP tools.
 Remaining: knife project/modal tools,
 image editor scopes, geometry-node breadth/zones, rigging/animation,
-soft body/cloth/fluid, rendering, quadriflow/retopology.
+soft body/cloth/fluid, IK solving/animation, rendering, quadriflow/retopology.
 
 ### 5.16b Music (Spotify + Apple Music parity) — slices 1-30 in code
 Panel `music`; 488-item checklist in `docs/parity/music.md` (259 checked / 229 open); plan + contract in `docs/plans/music-app.md`. Catalogue

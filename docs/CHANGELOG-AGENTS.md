@@ -4780,3 +4780,19 @@ Older entries: `docs/maintenance-log-archive.md`.
   added (full smoke blocked by pre-existing CAD
   `componentMaterial` export breakage on base). Compound parity
   boxes stay unchecked (715 open), §11 annotated.
+- 2026-12-27: 3D parity slice 30 rigging & armature core
+  (`docs/plans/blender-armature.md`, stacked on slice 29): pure
+  engine `armature.ts` (edit operators add/extrude/subdivide/
+  duplicate/delete/dissolve/separate, bone properties incl.
+  envelope/B-bone/inherit/connected/deform, collections
+  solo/hide/colour, pose + library blend + paste flipped +
+  apply-as-rest, auto-name L/R/flip/symmetrize, 12 bone
+  constraint types modelled, automatic/envelope/empty skinning
+  into vertex groups, weight tools normalize/clean/limit/
+  quantize/mirror/fix-deform, FK evaluation + linear-blend
+  deform + motion paths), `blender.armatures/armatureEvaluate/
+  armatureOperator` auto-MCP, Rigging & Armature sidebar
+  section. Unit tests 8/8; blender-smoke armature + MCP checks
+  added (full smoke blocked by pre-existing CAD
+  `componentMaterial` export breakage on base). Compound parity
+  boxes stay unchecked (715 open), §12 annotated.

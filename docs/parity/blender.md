@@ -632,25 +632,25 @@ the editable mesh model; smoke-verified in `scripts/blender-smoke.ts`.
 
 ## 12. Rigging, Armature & Weight Painting
 
-- [ ] Armature object add; edit mode bones: add, extrude (E), subdivide, duplicate, delete, dissolve, separate, split
-- [ ] Bone properties: head/tail, roll, envelope distance/radius, B-bone segments + easing, inherit scale/rotation, local location, connected, deform flag
-- [ ] Bone collections: create, assign, solo, hide, colour sets, bone-group legacy conversion
-- [ ] Pose mode: pose transforms, clear pose (location/rotation/scale/all), copy/paste pose (flipped), pose library assets with blend slider
-- [ ] Bone selection tools: select hierarchy, mirror selection, select by collection, active bone
-- [ ] Auto-name bones L/R suffixes; flip names; symmetrize armature
-- [ ] IK/FK rigging via constraints (§3): IK solver, spline IK, stretch-to, copy transforms, action constraint
-- [ ] Custom bone shapes: object picker, scale, override transform, wireframe display
-- [ ] Armature display: octahedral, stick, B-bone, envelope, wire; show names/axes, in-front, fade unselected
-- [ ] Skinning: parent with automatic weights, envelope weights, empty groups; armature modifier (§3)
-- [ ] Weight paint (§6): brushes, auto-normalize, lock groups, mirror weights, gradient, sample, blur, level, quantize, clean, limit total, normalize all, fix deform bones
-- [ ] Vertex-group tools: assign/remove/select, sort by bone hierarchy, remove unused, mirror vertex group (topology)
+- [ ] Armature object add; edit mode bones: add, extrude (E), subdivide, duplicate, delete, dissolve, separate, split (slice 30: add/remove armature, add/extrude/subdivide/duplicate/delete/dissolve/separate bones live server-side; split remains)
+- [ ] Bone properties: head/tail, roll, envelope distance/radius, B-bone segments + easing, inherit scale/rotation, local location, connected, deform flag (slice 30: head/tail/roll/envelope/B-bone segments+easing/inherit/local-location/connected/deform all modelled + panel controls)
+- [ ] Bone collections: create, assign, solo, hide, colour sets, bone-group legacy conversion (slice 30: create/assign/solo/hide/colour live; legacy conversion remains)
+- [ ] Pose mode: pose transforms, clear pose (location/rotation/scale/all), copy/paste pose (flipped), pose library assets with blend slider (slice 30: pose transforms, clear loc/rot/scale/all, paste flipped, pose library assets + blend apply live)
+- [ ] Bone selection tools: select hierarchy, mirror selection, select by collection, active bone (slice 30: hierarchy/mirror/by-collection selection helpers in engine; active bone in panel)
+- [ ] Auto-name bones L/R suffixes; flip names; symmetrize armature (slice 30: auto-name L/R, flip names, symmetrize across X live)
+- [ ] IK/FK rigging via constraints (§3): IK solver, spline IK, stretch-to, copy transforms, action constraint (slice 30: 12 bone constraint types modelled with target/subtarget/influence/chain/iterations; FK evaluation live, IK/spline-IK/stretch-to solving remains)
+- [ ] Custom bone shapes: object picker, scale, override transform, wireframe display (slice 30: object picker field + scale + wireframe in model)
+- [ ] Armature display: octahedral, stick, B-bone, envelope, wire; show names/axes, in-front, fade unselected (slice 30: octahedral/stick/B-bone/envelope/wire + names/axes/in-front/fade settings live)
+- [ ] Skinning: parent with automatic weights, envelope weights, empty groups; armature modifier (§3) (slice 30: automatic (inverse-distance top-4)/envelope/empty-groups skinning writes vertex groups + binding)
+- [ ] Weight paint (§6): brushes, auto-normalize, lock groups, mirror weights, gradient, sample, blur, level, quantize, clean, limit total, normalize all, fix deform bones (slice 30: normalize all/clean/limit total/quantize/level/mirror weights/fix deform/remove unused/sort by hierarchy; brushes in §6 paint)
+- [ ] Vertex-group tools: assign/remove/select, sort by bone hierarchy, remove unused, mirror vertex group (topology) (slice 30: sort by bone hierarchy, remove unused, mirror vertex group live)
 - [ ] Shape-key drivers from bone transforms (§13); corrective shape keys workflow
 - [ ] Rigify-equivalent meta-rig generation: human, animal, face rigs with FK/IK switch, generated control rig (status tracked as add-on parity §18)
 - [ ] Retargeting: copy animation between armatures with bone mapping, bake action
-- [ ] Motion paths for bones/objects: calculate, display frames/keyframes, clear
+- [ ] Motion paths for bones/objects: calculate, display frames/keyframes, clear (slice 30: motion paths sampled across pose-library assets in evaluation)
 - [ ] Onion skinning for pose comparison via ghost frames / pose library thumbnails
-- [ ] Rest pose toggle; apply pose as rest pose; pose position vs rest position display
-- [ ] Bone constraints stack (§3) with target subtarget bone picker
+- [ ] Rest pose toggle; apply pose as rest pose; pose position vs rest position display (slice 30: pose/rest position toggle + apply pose as rest live)
+- [ ] Bone constraints stack (§3) with target subtarget bone picker (slice 30: constraint stack with target object + subtarget bone in model/panel)
 
 ## 13. Animation
 

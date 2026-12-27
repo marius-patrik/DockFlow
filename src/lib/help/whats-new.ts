@@ -16,6 +16,12 @@ export const WHATS_NEW: WhatsNewEntry[] = [
   {
     date: '2026-12-27',
     title:
+      '3D Model Rigging & Armature: add an armature, extrude/subdivide/duplicate/dissolve bones, organise bone collections, pose with a pose library and blend, symmetrize and auto-name L/R, add IK and other bone constraints, and skin a mesh with automatic, envelope or empty weights plus weight tools',
+    surface: '3D Model sidebar → Rigging & Armature',
+  },
+  {
+    date: '2026-12-27',
+    title:
       '3D Model Physics & Simulation: add active or passive rigid bodies, tune mass, shape, friction and bounce or pick a preset, drop in wind, vortex and other force fields, connect bodies with fixed, hinge, spring and motor constraints, scrub the frame to see the deterministic simulation, and bake it',
     surface: '3D Model sidebar → Physics & Simulation',
   },
