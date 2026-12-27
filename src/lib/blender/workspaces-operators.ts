@@ -85,7 +85,7 @@ export function applyWorkspacesOperator(
     return found;
   };
   if (LAYOUT_OPS.has(input.operator)) pushLayoutHistory(state);
-  state.revision += 1;
+  if (input.operator !== 'panelSync') state.revision += 1;
   if (input.operator !== 'markSaved' && input.operator !== 'autosave') {
     state.status.dirty = true;
     state.status.saveState = 'unsaved';
