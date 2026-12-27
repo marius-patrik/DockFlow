@@ -650,6 +650,19 @@ export function exportSvg(doc: VectorDocument): string {
         `${indent}<use href="#symbol-${esc(node.symbolId)}" x="${round(node.x)}" y="${round(node.y)}" width="${round(node.width)}" height="${round(node.height)}"${transform}${fill}${opacity}/>`,
       ];
     }
+    if (node.kind === 'image') {
+      const href = node.src ?? node.linkPath ?? '';
+      const crop = node.crop ?? { top: 0, right: 0, bottom: 0, left: 0 };
+      const opacity =
+        node.appearance.opacity < 1 ? ` opacity="${round(node.appearance.opacity)}"` : '';
+      const clip =
+        crop.top || crop.right || crop.bottom || crop.left
+          ? ` clip-path="inset(${round(crop.top * 100)}% ${round(crop.right * 100)}% ${round(crop.bottom * 100)}% ${round(crop.left * 100)}%)"`
+          : '';
+      return [
+        `${indent}<image id="${esc(node.name)}" href="${esc(href)}" x="${round(node.x)}" y="${round(node.y)}" width="${round(node.width)}" height="${round(node.height)}" preserveAspectRatio="none"${opacity}${clip}/>`,
+      ];
+    }
     const parts: string[] = [];
     const d = nodeSubpaths(node).map(subpathToPathData).join(' ');
     // Stack stored top-first; SVG paints in document order.

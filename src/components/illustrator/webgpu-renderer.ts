@@ -481,6 +481,9 @@ export function buildVertexBatches(doc: VectorDocument, selectedId: string | nul
   // Groups, symbols, brushes and width profiles arrive evaluated.
   for (const evaluated of evaluateDocument(doc)) {
     const node = evaluated.node;
+    // Placed images draw as a DOM overlay in the panel (pixel artwork);
+    // the GPU batch carries vector geometry only.
+    if (node.kind === 'image') continue;
     const bounds = nodeBounds(node);
     const subpaths = nodeSubpaths(node);
     // Stack is stored top-first; paint bottom-to-top.
@@ -669,6 +672,7 @@ export class IllustratorRenderer {
   private context: GPUCanvasContext | null = null;
   private pipelines = new Map<BlendMode, GPURenderPipeline>();
   private uniformBuffer: GPUBuffer | null = null;
+  private imageCache = new Map<string, HTMLImageElement>();
   readonly backend: 'webgpu' | 'canvas2d';
   private constructor(
     private canvas: HTMLCanvasElement,
@@ -992,6 +996,43 @@ export class IllustratorRenderer {
     };
     const drawEvaluated = (evaluated: EvaluatedNode, alphaScale: number) => {
       const node = evaluated.node;
+      if (node.kind === 'image') {
+        // Placed image pixels (Canvas2D path); the WebGPU path uses the
+        // panel DOM overlay for the same nodes.
+        const src = node.src;
+        if (src) {
+          let img = this.imageCache.get(node.id);
+          if (!img || img.dataset.src !== src) {
+            img = new Image();
+            img.dataset.src = src;
+            img.src = src;
+            this.imageCache.set(node.id, img);
+          }
+          if (img.complete && img.naturalWidth > 0) {
+            const crop = node.crop ?? { top: 0, right: 0, bottom: 0, left: 0 };
+            ctx.save();
+            ctx.globalAlpha = node.appearance.opacity * alphaScale;
+            ctx.drawImage(
+              img,
+              crop.left * img.naturalWidth,
+              crop.top * img.naturalHeight,
+              img.naturalWidth * (1 - crop.left - crop.right),
+              img.naturalHeight * (1 - crop.top - crop.bottom),
+              node.x,
+              node.y,
+              node.width,
+              node.height,
+            );
+            ctx.restore();
+          }
+        } else {
+          ctx.save();
+          ctx.strokeStyle = '#e8590c';
+          ctx.strokeRect(node.x, node.y, node.width, node.height);
+          ctx.restore();
+        }
+        return;
+      }
       const subpaths = nodeSubpaths(node);
       for (const item of [...node.appearance.items].reverse()) {
         if (!item.visible || item.paint.type === 'none') continue;

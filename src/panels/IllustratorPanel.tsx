@@ -7,6 +7,7 @@ import {
   SwatchesPanel,
 } from '@/components/illustrator/AppearancePanel';
 import { BrushesPanel } from '@/components/illustrator/BrushesPanel';
+import { DataPanel } from '@/components/illustrator/DataPanel';
 import { EffectsPanel, type WarpBrushOptions } from '@/components/illustrator/EffectsPanel';
 import {
   buildEffectMenuItem,
@@ -57,6 +58,7 @@ import {
   transformNode,
   translateMatrix,
 } from '@/lib/illustrator/path-ops';
+import { perspectiveGridLines } from '@/lib/illustrator/perspective';
 import { applySymbolismTool, type SymbolismTool } from '@/lib/illustrator/symbols';
 import { applyWarpBrushToSelection, type WarpBrushTool } from '@/lib/illustrator/warp-brush';
 import { useToolbarContributions } from '@/lib/toolbar';
@@ -153,6 +155,7 @@ export function IllustratorPanel() {
     | 'transparency'
     | 'effects'
     | 'prepress'
+    | 'data'
   >('appearance');
   const [currentBrushId, setCurrentBrushId] = useState<string | null>('brush-calligraphic-6pt');
   const [currentSymbolId, setCurrentSymbolId] = useState<string | null>('symbol-star');
@@ -1151,18 +1154,91 @@ export function IllustratorPanel() {
             </Button>
           </div>
         )}
-        <canvas
-          ref={canvasRef}
-          className="min-h-0 min-w-0 flex-1 touch-none"
-          aria-label="Artwork canvas"
-          onPointerDown={onPointerDown}
-          onPointerMove={onPointerMove}
-          onPointerUp={onPointerUp}
-          onWheel={(event) => {
-            const factor = event.deltaY < 0 ? 1.1 : 0.9;
-            setView((v) => ({ ...v, scale: Math.min(16, Math.max(0.05, v.scale * factor)) }));
-          }}
-        />
+        <div className="relative flex min-h-0 min-w-0 flex-1">
+          <canvas
+            ref={canvasRef}
+            className="min-h-0 min-w-0 flex-1 touch-none"
+            aria-label="Artwork canvas"
+            onPointerDown={onPointerDown}
+            onPointerMove={onPointerMove}
+            onPointerUp={onPointerUp}
+            onWheel={(event) => {
+              const factor = event.deltaY < 0 ? 1.1 : 0.9;
+              setView((v) => ({ ...v, scale: Math.min(16, Math.max(0.05, v.scale * factor)) }));
+            }}
+          />
+          {/* Placed-image pixels + perspective grid + guides overlay:
+              pointer-events none so canvas tools keep every gesture. */}
+          <div className="pointer-events-none absolute inset-0 overflow-hidden">
+            {doc.nodes
+              .filter((n) => n.kind === 'image' && n.visible && n.src)
+              .map((n) =>
+                n.kind === 'image' ? (
+                  <img
+                    key={n.id}
+                    src={n.src}
+                    alt=""
+                    draggable={false}
+                    style={{
+                      position: 'absolute',
+                      left: n.x * view.scale + view.offsetX,
+                      top: n.y * view.scale + view.offsetY,
+                      width: n.width * view.scale,
+                      height: n.height * view.scale,
+                      opacity: n.appearance.opacity,
+                      clipPath: n.crop
+                        ? `inset(${n.crop.top * 100}% ${n.crop.right * 100}% ${n.crop.bottom * 100}% ${n.crop.left * 100}%)`
+                        : undefined,
+                    }}
+                  />
+                ) : null,
+              )}
+            {(doc.perspective.visible || doc.guides.length > 0) && (
+              <svg className="absolute inset-0 h-full w-full" aria-hidden="true">
+                {doc.perspective.visible &&
+                  perspectiveGridLines(doc.perspective, doc.artboards[0]).map((line, i) => (
+                    <line
+                      key={i}
+                      x1={line.from.x * view.scale + view.offsetX}
+                      y1={line.from.y * view.scale + view.offsetY}
+                      x2={line.to.x * view.scale + view.offsetX}
+                      y2={line.to.y * view.scale + view.offsetY}
+                      stroke={doc.perspective.color}
+                      strokeOpacity={
+                        line.plane === doc.perspective.activePlane
+                          ? doc.perspective.opacity
+                          : doc.perspective.opacity * 0.45
+                      }
+                      strokeWidth={line.plane === 'horizon' ? 1.5 : 0.75}
+                    />
+                  ))}
+                {doc.guides.map((guide) =>
+                  guide.orientation === 'horizontal' ? (
+                    <line
+                      key={guide.id}
+                      x1={0}
+                      x2="100%"
+                      y1={guide.position * view.scale + view.offsetY}
+                      y2={guide.position * view.scale + view.offsetY}
+                      stroke={doc.viewPrefs.guideColor}
+                      strokeWidth={1}
+                    />
+                  ) : (
+                    <line
+                      key={guide.id}
+                      y1={0}
+                      y2="100%"
+                      x1={guide.position * view.scale + view.offsetX}
+                      x2={guide.position * view.scale + view.offsetX}
+                      stroke={doc.viewPrefs.guideColor}
+                      strokeWidth={1}
+                    />
+                  ),
+                )}
+              </svg>
+            )}
+          </div>
+        </div>
       </div>
       <div className="flex w-72 shrink-0 flex-col border-l">
         <div className="flex flex-wrap border-b">
@@ -1178,6 +1254,7 @@ export function IllustratorPanel() {
               ['transparency', 'Transparency'],
               ['effects', 'Effects'],
               ['prepress', 'Prepress'],
+              ['data', 'Trace & Data'],
             ] as const
           ).map(([id, label]) => (
             <button
@@ -1276,6 +1353,9 @@ export function IllustratorPanel() {
             )}
             {sidebarTab === 'prepress' && (
               <PrepressPanel doc={doc} onDoc={commit} onStatus={setStatus} />
+            )}
+            {sidebarTab === 'data' && (
+              <DataPanel doc={doc} selection={selection} onDoc={commit} onStatus={setStatus} />
             )}
             {sidebarTab === 'styles' && (
               <GraphicStylesPanel
