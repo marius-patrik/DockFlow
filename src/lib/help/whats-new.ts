@@ -16,6 +16,12 @@ export const WHATS_NEW: WhatsNewEntry[] = [
   {
     date: '2026-12-28',
     title:
+      'Document accessibility: checker with errors, warnings, tips and fix guidance (alt text, table headers, heading order, contrast, link text, floating objects), alt-text editor with generated descriptions for pictures, shapes, charts, SmartArt, tables, ink, video and 3D models, heading-structure navigation, reading order, document title and language, high contrast, Read Aloud',
+    surface: 'Document → Review → Accessibility',
+  },
+  {
+    date: '2026-12-28',
+    title:
       'Document equations: structure palette (fractions, scripts, radicals, integrals, matrices), math symbol galleries, Math AutoCorrect, professional/linear formats, justification and numbering, save-to-gallery, normal-text conversion, OMML/MathML and LaTeX interchange, chemical/physics notation',
     surface: 'Document → Insert → Equation',
   },

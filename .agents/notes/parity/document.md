@@ -849,21 +849,21 @@
 
 ## 17. Accessibility
 
-- [ ] Accessibility checker: errors, warnings, tips with fix guidance
-- [ ] Checker rules: missing alt text, missing table header, merged/split cells, blank rows/columns, heading order, document title, language, link text, colour contrast, repeated blank characters, floating objects
-- [ ] Alt text editor: title, description, mark decorative, generate description (AI, server-side)
-- [ ] Alt text for pictures, shapes, charts, SmartArt, tables, 3D models, ink, video
-- [ ] Heading structure navigation for screen readers
-- [ ] Reading order check / selection pane order
-- [ ] Table header row designation + repeat (§14)
-- [ ] Document title + language metadata (§1)
-- [ ] Tagged PDF export with structure (§18, §22)
-- [ ] Keyboard-only operation of every ribbon/dialog feature
-- [ ] Screen-reader announcements: selection, formatting, comment, revision, field result
-- [ ] High-contrast mode support; focus indicators
-- [ ] Immersive Reader / Read Aloud (§9, §10)
-- [ ] Captions/subtitles for embedded media where Word supports
-- [ ] Accessibility check on export/save reminder option
+- [x] Accessibility checker: errors, warnings, tips with fix guidance
+- [x] Checker rules: missing alt text, missing table header, merged/split cells, blank rows/columns, heading order, document title, language, link text, colour contrast, repeated blank characters, floating objects
+- [ ] Alt text editor: title, description, mark decorative, generate description (AI, server-side) — partial: editor + server-side generated description from caption/chart/shape/file data built; vision-model generation waits on the AI provider key
+- [x] Alt text for pictures, shapes, charts, SmartArt, tables, 3D models, ink, video
+- [x] Heading structure navigation for screen readers
+- [x] Reading order check / selection pane order
+- [x] Table header row designation + repeat (§14)
+- [x] Document title + language metadata (§1) — title/language fields + checker + structure manifest; per-browser persistence until §1 document properties land in document state
+- [ ] Tagged PDF export with structure (§18, §22) — partial: tagged structure manifest (Document/H/P/Figure/Table) built server-side; tagged binary export is §18/§22 work
+- [ ] Keyboard-only operation of every ribbon/dialog feature — partial: Accessibility bar is fully native-control keyboard operable; app-wide ribbon/dialog audit remains
+- [ ] Screen-reader announcements: selection, formatting, comment, revision, field result — partial: announcement engine + aria-live in the Accessibility bar; wiring every editor event remains
+- [x] High-contrast mode support; focus indicators
+- [x] Immersive Reader / Read Aloud (§9, §10)
+- [ ] Captions/subtitles for embedded media where Word supports — partial: WebVTT parse/validate + missing-captions checker rule; no embedded-video node in the editor yet
+- [ ] Accessibility check on export/save reminder option — partial: option + gate + in-bar reminder built; wiring into DocumentPanel save/export paths remains
 
 ## 18. Printing
 
