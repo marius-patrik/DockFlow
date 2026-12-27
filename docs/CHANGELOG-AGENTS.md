@@ -1038,3 +1038,9 @@ Older entries: `docs/maintenance-log-archive.md`.
   (all/before/range) auto-MCP, stats dashboard component with period
   picker + private listening mode (recordPlay gated, localStorage).
   Verified `scripts/music-stats-smoke.ts`. Parity 63/488.
+- UX phase 8 (2026-12-27): window identity — document title
+  `[● ]panel — workspace — Dockflow` from active panel/workspace/dirty
+  state, theme-coloured SVG favicon with dirty dot, `beforeunload`
+  confirmation while editor files are unsaved. Pure logic in
+  `src/lib/window-title/`, contract `docs/plans/ux-phase8.md`,
+  unit tests 4/4.
