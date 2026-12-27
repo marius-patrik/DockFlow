@@ -522,7 +522,7 @@ export function compileProjectNets(root: Schematic): ProjectNet[] {
   };
   // Per-sheet nets first (geometry + labels + sheet pins via compileNets
   // naming), keyed path+name, then join across the hierarchy.
-  const sheetNetId = (path: string, name: string) => `${path} ${name}`;
+  const sheetNetId = (path: string, name: string) => `${path}\0${name}`;
   for (const entry of flat) {
     for (const net of compileNets(entry.sheet)) {
       const id = sheetNetId(entry.path, net.name);

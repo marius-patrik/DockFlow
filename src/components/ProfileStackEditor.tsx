@@ -18,6 +18,7 @@ import { SurfaceIntro } from '@/components/SurfaceIntro';
 import { Tip } from '@/components/Tip';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
+import {
   Select,
   SelectContent,
   SelectItem,
@@ -35,6 +36,7 @@ import { parseCustomIcons, sanitizeSvg } from '@/lib/icon-theme';
 import { PANEL_IDS, panelTitle } from '@/lib/layout';
 import { unzipFiles, zipFiles } from '@/lib/profile-zip';
 import { getSettingsValues, updateSettingsValues, useSetting } from '@/lib/settings';
+import {
   allProfiles,
   BUILTIN_PROFILES,
   ensureBuiltinProfile,

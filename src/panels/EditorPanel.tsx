@@ -15,6 +15,7 @@ import {
   DialogHeader,
   DialogTitle,
 } from '@/components/ui/dialog';
+import {
   Empty,
   EmptyContent,
   EmptyDescription,
@@ -26,6 +27,7 @@ import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { toast } from '@/components/ui/toast';
 import { useSession } from '@/lib/auth-client';
+import {
   type CursorState,
   type EditorEncoding,
   formatCursor,
@@ -37,6 +39,7 @@ import { closePanelById, editorPanelId, openFileInEditor } from '@/lib/layout';
 import { ensureLspClient, lspServerForLanguage, workspaceFileUri } from '@/lib/lsp-client';
 import { registerMonacoClipboard, useMonacoOptions, useMonacoTheme } from '@/lib/monaco';
 import { fileSearchSuggestions, focusOmnibar, useOmnibarContribution } from '@/lib/omnibar';
+import {
   consumePendingReveal,
   REVEAL_LINE_EVENT,
   type RevealLineRequest,
@@ -45,11 +48,13 @@ import { fileSearchSuggestions, focusOmnibar, useOmnibarContribution } from '@/l
 import { getSettingsValues, useSetting } from '@/lib/settings';
 import { useToolbarContributions } from '@/lib/toolbar';
 import { useTRPC, useTRPCClient } from '@/lib/trpc';
+import {
   applyFileSaveOptions,
   resolveFileSaveOptions,
 } from '@/lib/workbench-options/apply-file-save-options';
 import { associatedLanguage } from '@/lib/workbench-options/associated-language';
 import { parseFileAssociations } from '@/lib/workbench-options/parse-file-associations';
+import {
   hotExitEnabled,
   hotExitRestore,
   hotExitStorageKey,

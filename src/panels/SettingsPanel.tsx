@@ -20,10 +20,12 @@ import { currentAccountEpoch, isCurrentAccount } from '@/lib/account-epoch';
 import { useSession } from '@/lib/auth-client';
 import { dangerousSettingChange } from '@/lib/dangerous-setting/dangerous-setting-change';
 import { useOmnibarContribution } from '@/lib/omnibar';
+import {
   consumePendingSettingsField,
   SETTINGS_FIELD_EVENT,
   type SettingsFieldRequest,
 } from '@/lib/palette/settings-field-request';
+import {
   applySettings,
   defaultValues,
   getSettingsValues,
@@ -34,6 +36,7 @@ import { useOmnibarContribution } from '@/lib/omnibar';
   saveLocalSettings,
   useSetting,
 } from '@/lib/settings';
+import {
   noteSettingsServerUpdatedAt,
   settingsSaveQueue,
   settingsServerUpdatedAt,

@@ -3,8 +3,6 @@ import { cn } from 'cn';
 import { ClipboardPaste, Copy, FilePlus2, Music2, Scissors, Trash2 } from 'lucide-react';
 import { useEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { ClipboardPaste, Copy, FilePlus2, Scissors, Trash2 } from 'lucide-react';
-import { type CSSProperties, useEffect, useState } from 'react';
 import { ChevronRight, FolderPlus, Search, SquarePen } from '@/components/AnimatedIcon';
 import { isUnauthorized, PanelEmpty, PanelError, SignInRequired } from '@/components/PanelStates';
 import { Button } from '@/components/ui/button';
@@ -24,6 +22,7 @@ import { Skeleton } from '@/components/ui/skeleton';
 import { toast } from '@/components/ui/toast';
 import { type DensityVariant, WorkspaceSearchResults } from '@/components/WorkspaceSearch';
 import { useSession } from '@/lib/auth-client';
+import {
   blobToDataUrl,
   getFileClipboard,
   setFileClipboard,
@@ -43,16 +42,19 @@ import { compactFolderChild } from '@/lib/workbench-options/compact-folder-chain
 import { incrementalName } from '@/lib/workbench-options/incremental-name';
 import { keyboardNavMatch } from '@/lib/workbench-options/keyboard-nav-match';
 import { isExcludedPath, parseFilesExclude } from '@/lib/workbench-options/match-files-exclude';
-import { resolveIncrementalNaming } from '@/lib/workbench-options/resolve-incremental-naming';
-import { resolveListKeyboardNavigation } from '@/lib/workbench-options/resolve-list-keyboard-navigation';
-  resolveTreeExpandMode,
-  type TreeExpandMode,
-} from '@/lib/workbench-options/resolve-tree-expand-mode';
 import { type NestedEntry, nestFileEntries } from '@/lib/workbench-options/nest-file-entries';
+import {
   type FileNestingPattern,
   parseFileNestingPatterns,
 } from '@/lib/workbench-options/parse-file-nesting-patterns';
+import { resolveIncrementalNaming } from '@/lib/workbench-options/resolve-incremental-naming';
+import { resolveListKeyboardNavigation } from '@/lib/workbench-options/resolve-list-keyboard-navigation';
+import {
+  resolveTreeExpandMode,
+  type TreeExpandMode,
+} from '@/lib/workbench-options/resolve-tree-expand-mode';
 import { resolveWorkbenchOptions } from '@/lib/workbench-options/resolve-workbench-options';
+import {
   resolveExplorerSortOrder,
   sortExplorerEntries,
 } from '@/lib/workbench-options/sort-explorer-entries';
@@ -598,7 +600,6 @@ export function FileTree({
             toggleNested?.();
           }}
           onDoubleClick={() => openFile(entry.path, { permanent: true })}
-          data-tree-row
           data-compact={compact || undefined}
           className={cn(
             'flex w-full min-w-0 items-center text-left hover:bg-accent',
@@ -606,23 +607,8 @@ export function FileTree({
           )}
           style={{
             paddingLeft: `${depth * workbench.treeIndent + (nested.length > 0 ? 8 : 22)}px`,
-            ...(workbench.treeRenderIndentGuides !== 'none' && depth > 0
-              ? {
-                  backgroundImage: `repeating-linear-gradient(to right, transparent 0, transparent ${workbench.treeIndent - 1}px, var(--border) ${workbench.treeIndent - 1}px, var(--border) ${workbench.treeIndent}px)`,
-                  backgroundSize: `${depth * workbench.treeIndent}px 100%`,
-                  backgroundRepeat: 'no-repeat',
-                  backgroundPosition: '8px 0',
-                }
-              : {}),
-            paddingLeft: `${depth * workbench.treeIndent + 22}px`,
             ...treeGuideStyle(depth, workbench.treeIndent, workbench.treeRenderIndentGuides),
           }}
-          style={
-            {
-              paddingLeft: `calc(var(--tree-indent) * ${depth} + 22px)`,
-              '--tree-depth': depth,
-            } as CSSProperties
-          }
         >
           {nested.length > 0 ? (
             <ChevronRight
@@ -995,6 +981,8 @@ function DirectoryNode({
       data-explorer-path={entry.path}
       data-explorer-name={entry.name}
       {...ctxAttrs('folder', { path: entry.path, name: entry.name, label })}
+      data-tree-row
+      data-compact={compact || undefined}
       draggable
       onDragStart={(event) => dragAndDrop.onDragStartEntry(event, entry)}
       onDragOver={(event) => dragAndDrop.onDragOverFolder(event, entry.path)}
@@ -1004,11 +992,13 @@ function DirectoryNode({
       onDoubleClick={doubleClickExpand ? () => setOpen((value) => !value) : undefined}
       aria-expanded={open}
       className={cn(
-        'flex w-full min-w-0 items-center gap-1.5 rounded-md px-2 text-left hover:bg-accent',
-        compact ? 'py-0.5 text-[13px]' : 'py-1.5 text-sm',
+        'flex w-full min-w-0 items-center text-left hover:bg-accent',
         isDropTarget && 'bg-accent text-accent-foreground outline outline-1 outline-ring',
       )}
-      style={{ paddingLeft: `${depth * treeIndent + 8}px` }}
+      style={{
+        paddingLeft: `${depth * treeIndent + 8}px`,
+        ...treeGuideStyle(depth, treeIndent, treeGuides),
+      }}
     >
       {/* Twistie always toggles on single click, even in doubleClick mode. */}
       <span
@@ -1051,7 +1041,9 @@ function DirectoryNode({
       empty
     </p>
   ) : (
-    sortExplorerEntries(visibleChildren, sortOrder).map((child) => renderEntry(child, depth + 1))
+    groupNestedEntries(sortExplorerEntries(visibleChildren, sortOrder), nestingPatterns).map(
+      ({ entry: child, nested }) => renderEntry(child, depth + 1, nested),
+    )
   );
 
   if (doubleClickExpand) {
@@ -1066,60 +1058,6 @@ function DirectoryNode({
     <Collapsible open={open} onOpenChange={setOpen} className="min-w-0">
       <CollapsibleTrigger render={row} />
       <CollapsibleContent className="min-w-0">{content}</CollapsibleContent>
-      <CollapsibleTrigger
-        render={
-          <button
-            type="button"
-            data-tree-row
-            {...ctxAttrs('folder', { path: entry.path, name: entry.name, label: entry.name })}
-            onClick={() => onFocusEntry(entry)}
-            data-tree-row
-            data-compact={compact || undefined}
-            className={cn(
-              'flex w-full min-w-0 items-center gap-1.5 rounded-md px-2 text-left hover:bg-accent',
-              compact ? 'py-0.5 text-[13px]' : 'py-1.5 text-sm',
-            )}
-            style={
-              {
-                paddingLeft: `calc(var(--tree-indent) * ${depth} + 8px)`,
-                '--tree-depth': depth,
-              } as CSSProperties
-            }
-              'flex w-full min-w-0 items-center text-left hover:bg-accent',
-              isDropTarget && 'bg-accent text-accent-foreground outline outline-1 outline-ring',
-            )}
-            style={{
-              paddingLeft: `${depth * treeIndent + 8}px`,
-              ...treeGuideStyle(depth, treeIndent, treeGuides),
-            }}
-          >
-            <ChevronRight
-              className={cn('size-3.5 shrink-0 transition-transform', open && 'rotate-90')}
-            />
-            <FolderTypeIcon open={open} />
-            <span className="min-w-0 truncate">{entry.name}</span>
-          </button>
-        }
-      />
-      <CollapsibleContent className="min-w-0">
-        {children.isPending ? (
-          <Skeleton className="mx-2 my-1 h-4 w-1/2" />
-        ) : children.isError ? (
-          <p className="px-2 py-1 text-xs text-destructive">{children.error.message}</p>
-        ) : children.data.entries.length === 0 ? (
-          <p
-            className="py-1 text-xs text-muted-foreground"
-            style={{ paddingLeft: `calc(var(--tree-indent) * ${depth} + 36px)` }}
-          >
-            empty
-          </p>
-        ) : (
-          children.data.entries.map((child) => renderEntry(child, depth + 1))
-          groupNestedEntries(sortExplorerEntries(visibleChildren, sortOrder), nestingPatterns).map(
-            ({ entry: child, nested }) => renderEntry(child, depth + 1, nested),
-          )
-        )}
-      </CollapsibleContent>
     </Collapsible>
   );
 }

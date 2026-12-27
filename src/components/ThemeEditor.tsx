@@ -20,6 +20,7 @@ import { toast } from '@/components/ui/toast';
 import { checkContrast } from '@/lib/contrast/check-contrast';
 import { normalizeSearchText } from '@/lib/palette/normalize-search-text';
 import { updateSettingsValues, useSetting } from '@/lib/settings';
+import {
   parseThemeOverrides,
   type ThemeOverrides,
   type ThemeVariable,
@@ -186,7 +187,6 @@ export function ThemeEditor() {
     return byVar;
   }, [contrastFailures]);
 
-  const query = search.trim().toLowerCase();
   const query = normalizeSearchText(search.trim());
   const searchMatches = useMemo(() => {
     if (!query) return null;

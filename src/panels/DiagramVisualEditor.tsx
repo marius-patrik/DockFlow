@@ -12,6 +12,7 @@ import {
   useNodesState,
   useReactFlow,
 } from '@xyflow/react';
+import {
   type DragEvent,
   type KeyboardEvent as ReactKeyboardEvent,
   useCallback,
@@ -25,6 +26,7 @@ import { absolutePosition } from '@/components/diagram/absolute-position';
 import { DiagramEdgeView } from '@/components/diagram/DiagramEdgeView';
 import { DiagramNodeView } from '@/components/diagram/DiagramNodeView';
 import { dashArray } from '@/components/diagram/dash-array';
+import {
   type DEdge,
   type DNode,
   type EdgeData,
@@ -46,6 +48,7 @@ import { useDiagramContributions } from '@/components/diagram/use-diagram-contri
 import { Button } from '@/components/ui/button';
 import { toast } from '@/components/ui/toast';
 import { readClipboardText, writeClipboardText } from '@/lib/clipboard';
+import {
   type DiagramEdge,
   type DiagramNode,
   type Direction,

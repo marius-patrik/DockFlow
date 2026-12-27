@@ -34,6 +34,7 @@ import { Toaster, toast } from '@/components/ui/toast';
 import { TooltipProvider } from '@/components/ui/tooltip';
 import { currentAccountEpoch, isCurrentAccount, setCurrentAccount } from '@/lib/account-epoch';
 import { useSession } from '@/lib/auth-client';
+import {
   installClipboardCapture,
   openClipboardManager,
   useClipboardManagerOpen,
@@ -67,6 +68,7 @@ const KeychainBridgeHost = lazy(() =>
 import { EDITOR_GROUP_LAYOUTS } from '@/lib/editor-group-layout';
 import { publishShellContextKeys } from '@/lib/keybinding-when/publish-shell-context-keys';
 import { handleKeybindingEvent, registerCommand } from '@/lib/keybindings';
+import {
   applyEditorGroupLayout,
   applyTilingLayout,
   createWorkspace,
@@ -117,6 +119,7 @@ import { handleKeybindingEvent, registerCommand } from '@/lib/keybindings';
 } from '@/lib/layout';
 import { isPinnedActivityBarSide } from '@/lib/pinned-placement';
 import { createRevisionedSaveQueue } from '@/lib/save-queue/create-revisioned-save-queue';
+import {
   applySettings,
   getSettingsValues,
   loadLocalSettings,
@@ -124,6 +127,7 @@ import { createRevisionedSaveQueue } from '@/lib/save-queue/create-revisioned-sa
   updateSettingsValues,
   useSetting,
 } from '@/lib/settings';
+import {
   noteSettingsServerUpdatedAt,
   settingsSaveQueue,
   settingsServerUpdatedAt,

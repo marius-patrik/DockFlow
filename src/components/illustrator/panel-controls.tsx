@@ -1,4 +1,3 @@
-/** Shared inspector controls for the Vector side panels. */
 import { useId } from 'react';
 import { NumericInput } from '@/components/NumericInput';
 
@@ -27,8 +26,10 @@ export function Num({
 }) {
   const id = useId();
   return (
-    <label htmlFor={id} className="flex items-center justify-between gap-2 text-xs">
-    <label className="flex items-center justify-between gap-(--inspector-row-gap) text-(length:--inspector-label-font-size)">
+    <label
+      htmlFor={id}
+      className="flex items-center justify-between gap-(--inspector-row-gap) text-(length:--inspector-label-font-size)"
+    >
       <span className="text-muted-foreground">{label}</span>
       <NumericInput
         id={id}
@@ -38,18 +39,8 @@ export function Num({
         min={min}
         max={max}
         unit={unit}
-        className="h-7 w-20 px-1 py-0.5 text-right text-xs"
+        className="h-7 w-20 rounded-(--inspector-control-radius) border bg-transparent px-1 py-0.5 text-right text-xs"
         onChange={onCommit}
-        defaultValue={value}
-        key={value}
-        className="w-20 rounded-(--inspector-control-radius) border bg-transparent px-1 py-0.5 text-right"
-        onBlur={(e) => {
-          const v = Number(e.target.value);
-          if (Number.isFinite(v) && v !== value) onCommit(v);
-        }}
-        onKeyDown={(e) => {
-          if (e.key === 'Enter') (e.target as HTMLInputElement).blur();
-        }}
       />
     </label>
   );

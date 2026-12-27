@@ -35,27 +35,6 @@ const SPECIAL_CHARACTERS = [
   '…',
 ];
 
-function NumberField(props: {
-  label: string;
-  value: number;
-  step?: string | undefined;
-  onChange: (value: number) => void;
-}) {
-  const id = useId();
-  return (
-    <label htmlFor={id} className="block text-xs text-muted-foreground">
-      {props.label}
-      <Input
-        id={id}
-        type="number"
-        step={props.step ?? '0.05'}
-        value={Number(props.value.toFixed(4))}
-        onChange={(e) => props.onChange(Number(e.target.value) || 0)}
-      />
-    </label>
-  );
-}
-
 function SelectField<T extends string>(props: {
   label: string;
   value: T;
