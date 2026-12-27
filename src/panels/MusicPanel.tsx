@@ -4,20 +4,35 @@ import {
   Download,
   Heart,
   Link2,
+  ListMusic,
+  ListPlus,
   Music2,
   Pause,
   Play,
   Plus,
+  Repeat,
+  Repeat1,
   Search,
+  Shuffle,
+  SkipBack,
+  SkipForward,
   Trash2,
   Upload,
   Youtube,
 } from 'lucide-react';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
+import { MusicPlaylistView, MusicQueueView } from '@/components/music/music-queue-playlist-views';
 import { SignInRequired } from '@/components/PanelStates';
 import { toast } from '@/components/ui/toast';
 import { useSession } from '@/lib/auth-client';
+import {
+  emptyQueue,
+  type MusicQueueItem,
+  type MusicQueueState,
+  nextQueueIndex,
+  previousQueueIndex,
+} from '@/lib/music-queue';
 import { useToolbarContributions } from '@/lib/toolbar';
 import { useTRPC } from '@/lib/trpc';
 
@@ -52,6 +67,10 @@ export function MusicPanel() {
   const graphRef = useRef<{ ctx: AudioContext; gain: GainNode } | null>(null);
   const fileRef = useRef<HTMLInputElement | null>(null);
   const [residency, setResidency] = useState<'client' | 'server'>('server');
+  const [queue, setQueue] = useState<MusicQueueState>(emptyQueue);
+  const [view, setView] = useState<'browse' | 'queue' | number>('browse');
+  const [newPlaylist, setNewPlaylist] = useState('');
+  const queueHydrated = useRef(false);
 
   const catalogue = useQuery({
     ...trpc.music.catalogueSearch.queryOptions({ query: submitted, limit: 25 }),
@@ -75,6 +94,48 @@ export function MusicPanel() {
   const acquire = useMutation(trpc.music.acquireFromLink.mutationOptions());
   const remove = useMutation(trpc.music.removeFromLibrary.mutationOptions());
   const favourite = useMutation(trpc.music.toggleFavourite.mutationOptions());
+  const playlists = useQuery({
+    ...trpc.music.playlists.queryOptions(),
+    enabled: Boolean(session),
+  });
+  const savedQueue = useQuery({ ...trpc.music.queue.queryOptions(), enabled: Boolean(session) });
+  const createPlaylist = useMutation(trpc.music.createPlaylist.mutationOptions());
+  const renamePlaylist = useMutation(trpc.music.renamePlaylist.mutationOptions());
+  const deletePlaylist = useMutation(trpc.music.deletePlaylist.mutationOptions());
+  const duplicatePlaylist = useMutation(trpc.music.duplicatePlaylist.mutationOptions());
+  const setPlaylistTracks = useMutation(trpc.music.setPlaylistTracks.mutationOptions());
+  const addToPlaylist = useMutation(trpc.music.addToPlaylist.mutationOptions());
+  const persistQueue = useMutation(trpc.music.setQueue.mutationOptions());
+
+  const invalidatePlaylists = useCallback(
+    () => queryClient.invalidateQueries({ queryKey: trpc.music.playlists.queryKey() }),
+    [queryClient, trpc],
+  );
+
+  // Hydrate the persisted queue once; afterwards local state is truth and
+  // every change is written back (debounced) so it survives reload.
+  useEffect(() => {
+    if (!savedQueue.data || queueHydrated.current) return;
+    queueHydrated.current = true;
+    setQueue({
+      items: (savedQueue.data.items as MusicQueueItem[]) ?? [],
+      currentIndex: savedQueue.data.currentIndex,
+      contextLabel: savedQueue.data.contextLabel,
+      shuffle: savedQueue.data.shuffle,
+      repeat:
+        savedQueue.data.repeat === 'all' || savedQueue.data.repeat === 'one'
+          ? savedQueue.data.repeat
+          : 'off',
+    });
+  }, [savedQueue.data]);
+
+  const persistRef = useRef(persistQueue.mutate);
+  persistRef.current = persistQueue.mutate;
+  useEffect(() => {
+    if (!queueHydrated.current) return;
+    const timer = setTimeout(() => persistRef.current(queue), 800);
+    return () => clearTimeout(timer);
+  }, [queue]);
 
   const invalidateLibrary = useCallback(
     () => queryClient.invalidateQueries({ queryKey: trpc.music.library.queryKey() }),
@@ -114,6 +175,80 @@ export function MusicPanel() {
     else void audioRef.current.play();
   }, [playing]);
 
+  const libraryById = new Map((library.data ?? []).map((track) => [track.id, track]));
+
+  const queueItemFor = (track: {
+    id: number;
+    title: string;
+    artist: string;
+    artworkUrl: string | null;
+    previewUrl: string | null;
+    durationMs: number | null;
+  }): MusicQueueItem => ({
+    trackId: track.id,
+    title: track.title,
+    artist: track.artist,
+    artworkUrl: track.artworkUrl,
+    url: track.previewUrl,
+    durationMs: track.durationMs,
+  });
+
+  const playQueueItem = useCallback(
+    (item: MusicQueueItem) => {
+      const track = item.trackId != null ? libraryById.get(item.trackId) : undefined;
+      const url = track?.residency === 'server' ? `/api/music/stream/${track.id}` : item.url;
+      if (!url) {
+        toast.error(
+          track?.residency === 'client'
+            ? 'On this device — re-choose the file to play'
+            : 'No playable source yet — match YouTube or import',
+        );
+        return false;
+      }
+      play({ title: item.title, artist: item.artist, artworkUrl: item.artworkUrl, url });
+      return true;
+    },
+    // libraryById is rebuilt each render; play is stable
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+    [library.data, play],
+  );
+
+  /** Replace the queue with a context (library/playlist) and play from index. */
+  const playContext = (items: MusicQueueItem[], index: number, contextLabel: string) => {
+    const next = { ...queue, items, currentIndex: index, contextLabel };
+    setQueue(next);
+    const item = items[index];
+    if (item) playQueueItem(item);
+  };
+
+  const stepQueue = useCallback(
+    (direction: 1 | -1, auto = false) => {
+      const index = direction === 1 ? nextQueueIndex(queue, { auto }) : previousQueueIndex(queue);
+      if (index < 0) {
+        setPlaying(false);
+        return;
+      }
+      if (index === queue.currentIndex && auto && audioRef.current) {
+        audioRef.current.currentTime = 0;
+        void audioRef.current.play();
+        return;
+      }
+      setQueue({ ...queue, currentIndex: index });
+      const item = queue.items[index];
+      if (item) playQueueItem(item);
+    },
+    [queue, playQueueItem],
+  );
+
+  const enqueue = (item: MusicQueueItem, next: boolean) => {
+    setQueue((current) => {
+      const items = [...current.items];
+      items.splice(next ? current.currentIndex + 1 : items.length, 0, item);
+      return { ...current, items };
+    });
+    toast.success(next ? t('music.playNext') : t('music.addedToQueue'));
+  };
+
   useToolbarContributions('music', {
     actions: [
       {
@@ -122,6 +257,26 @@ export function MusicPanel() {
         icon: playing ? Pause : Play,
         disabled: !nowPlaying,
         onSelect: toggle,
+      },
+      {
+        id: 'music.previous',
+        label: t('music.previous'),
+        icon: SkipBack,
+        disabled: !queue.items.length,
+        onSelect: () => stepQueue(-1),
+      },
+      {
+        id: 'music.next',
+        label: t('music.next'),
+        icon: SkipForward,
+        disabled: !queue.items.length,
+        onSelect: () => stepQueue(1),
+      },
+      {
+        id: 'music.queue',
+        label: t('music.queue'),
+        icon: ListMusic,
+        onSelect: () => setView('queue'),
       },
     ],
     status: nowPlaying
@@ -159,6 +314,15 @@ export function MusicPanel() {
     await invalidateLibrary();
     toast.success('Imported to library');
   };
+
+  const activePlaylist =
+    typeof view === 'number' ? playlists.data?.find((p) => p.id === view) : undefined;
+  const activePlaylistIds = Array.isArray(activePlaylist?.trackIds)
+    ? (activePlaylist.trackIds as number[])
+    : [];
+  const activePlaylistTracks = activePlaylistIds
+    .map((id) => libraryById.get(id))
+    .filter((track): track is NonNullable<typeof track> => Boolean(track));
 
   return (
     <div className="flex h-full min-h-0">
@@ -254,9 +418,66 @@ export function MusicPanel() {
           </button>
         </div>
 
+        <div className="flex items-center justify-between">
+          <p className="text-sm font-medium">{t('music.playlists')}</p>
+          <button
+            type="button"
+            className="flex items-center gap-1 text-xs underline"
+            onClick={() => setView('queue')}
+          >
+            <ListMusic className="size-4" /> {t('music.queue')} ({queue.items.length})
+          </button>
+        </div>
+        <form
+          className="flex gap-2"
+          onSubmit={(event) => {
+            event.preventDefault();
+            if (!newPlaylist.trim()) return;
+            createPlaylist.mutate(
+              { name: newPlaylist.trim(), trackIds: [] },
+              {
+                onSuccess: () => {
+                  setNewPlaylist('');
+                  void invalidatePlaylists();
+                },
+              },
+            );
+          }}
+        >
+          <input
+            value={newPlaylist}
+            onChange={(event) => setNewPlaylist(event.target.value)}
+            placeholder={t('music.newPlaylist')}
+            className="min-w-0 flex-1 rounded-md border bg-background px-2 py-1.5 text-sm"
+          />
+          <button type="submit" className="rounded-md border px-2" aria-label={t('music.create')}>
+            <Plus className="size-4" />
+          </button>
+        </form>
+        <div className="flex flex-col gap-1">
+          {(playlists.data ?? []).map((playlist) => {
+            const ids = Array.isArray(playlist.trackIds) ? (playlist.trackIds as number[]) : [];
+            return (
+              <button
+                key={playlist.id}
+                type="button"
+                onClick={() => setView(playlist.id)}
+                className={`flex items-center gap-2 rounded-md px-2 py-1.5 text-left text-sm hover:bg-muted ${view === playlist.id ? 'bg-muted font-medium' : ''}`}
+              >
+                <ListMusic className="size-4 shrink-0" />
+                <span className="min-w-0 flex-1 truncate">{playlist.name}</span>
+                <span className="text-xs text-muted-foreground">{ids.length}</span>
+              </button>
+            );
+          })}
+          {playlists.data?.length === 0 && (
+            <p className="text-sm text-muted-foreground">{t('music.noPlaylists')}</p>
+          )}
+        </div>
+
         <p className="text-sm font-medium">Library</p>
         <div className="flex flex-col gap-1">
-          {(library.data ?? []).map((track) => (
+          {(library.data ?? []).map((track, trackIndex) => (
             <div
               key={track.id}
               className="flex items-center gap-2 rounded-md px-1 py-1 hover:bg-muted"
@@ -269,31 +490,56 @@ export function MusicPanel() {
               <button
                 type="button"
                 className="min-w-0 flex-1 text-left"
-                onClick={() => {
-                  const url =
-                    track.residency === 'server'
-                      ? `/api/music/stream/${track.id}`
-                      : track.previewUrl;
-                  if (url)
-                    play({
-                      title: track.title,
-                      artist: track.artist,
-                      artworkUrl: track.artworkUrl,
-                      url,
-                    });
-                  else
-                    toast.error(
-                      track.residency === 'client'
-                        ? 'On this device — re-choose the file to play'
-                        : 'No playable source yet — match YouTube or import',
-                    );
-                }}
+                onClick={() =>
+                  playContext((library.data ?? []).map(queueItemFor), trackIndex, 'Library')
+                }
               >
                 <span className="block truncate text-sm">{track.title}</span>
                 <span className="block truncate text-xs text-muted-foreground">
                   {track.artist} · {track.residency}
                 </span>
               </button>
+              <button
+                type="button"
+                aria-label={t('music.playNext')}
+                onClick={() => enqueue(queueItemFor(track), true)}
+              >
+                <SkipForward className="size-4" />
+              </button>
+              <button
+                type="button"
+                aria-label={t('music.addToQueue')}
+                onClick={() => enqueue(queueItemFor(track), false)}
+              >
+                <ListPlus className="size-4" />
+              </button>
+              {(playlists.data?.length ?? 0) > 0 && (
+                <select
+                  aria-label={t('music.addToPlaylist')}
+                  value=""
+                  className="w-6 rounded border bg-background text-xs"
+                  onChange={(event) => {
+                    const playlistId = Number(event.target.value);
+                    if (!playlistId) return;
+                    addToPlaylist.mutate(
+                      { id: playlistId, trackIds: [track.id] },
+                      {
+                        onSuccess: () => {
+                          toast.success(t('music.addedToPlaylist'));
+                          void invalidatePlaylists();
+                        },
+                      },
+                    );
+                  }}
+                >
+                  <option value="">+</option>
+                  {(playlists.data ?? []).map((playlist) => (
+                    <option key={playlist.id} value={playlist.id}>
+                      {playlist.name}
+                    </option>
+                  ))}
+                </select>
+              )}
               <button
                 type="button"
                 aria-label="Favourite"
@@ -342,95 +588,235 @@ export function MusicPanel() {
                 className="mt-2 w-full"
                 onPlay={() => setPlaying(true)}
                 onPause={() => setPlaying(false)}
+                onEnded={() => stepQueue(1, true)}
               />
+              <div className="mt-1 flex items-center gap-3">
+                <button
+                  type="button"
+                  aria-label={t('music.previous')}
+                  onClick={() => stepQueue(-1)}
+                >
+                  <SkipBack className="size-4" />
+                </button>
+                <button type="button" aria-label={t('music.next')} onClick={() => stepQueue(1)}>
+                  <SkipForward className="size-4" />
+                </button>
+                <button
+                  type="button"
+                  aria-label={t('music.shuffle')}
+                  aria-pressed={queue.shuffle}
+                  className={queue.shuffle ? 'text-primary' : 'text-muted-foreground'}
+                  onClick={() => setQueue({ ...queue, shuffle: !queue.shuffle })}
+                >
+                  <Shuffle className="size-4" />
+                </button>
+                <button
+                  type="button"
+                  aria-label={t('music.repeat')}
+                  aria-pressed={queue.repeat !== 'off'}
+                  className={queue.repeat !== 'off' ? 'text-primary' : 'text-muted-foreground'}
+                  onClick={() =>
+                    setQueue({
+                      ...queue,
+                      repeat:
+                        queue.repeat === 'off' ? 'all' : queue.repeat === 'all' ? 'one' : 'off',
+                    })
+                  }
+                >
+                  {queue.repeat === 'one' ? (
+                    <Repeat1 className="size-4" />
+                  ) : (
+                    <Repeat className="size-4" />
+                  )}
+                </button>
+                {queue.contextLabel && (
+                  <span className="text-xs text-muted-foreground">
+                    {queue.contextLabel} · {queue.currentIndex + 1}/{queue.items.length}
+                  </span>
+                )}
+              </div>
             </div>
           </div>
         )}
 
-        {catalogue.isFetching && (
+        {view === 'queue' && (
+          <MusicQueueView
+            queue={queue}
+            onQueueChange={setQueue}
+            onPlayItem={(index, item) => {
+              setQueue({ ...queue, currentIndex: index });
+              playQueueItem(item);
+            }}
+            onSaveAsPlaylist={() =>
+              createPlaylist.mutate(
+                {
+                  name: queue.contextLabel || t('music.queue'),
+                  trackIds: queue.items
+                    .map((item) => item.trackId)
+                    .filter((id): id is number => id != null),
+                },
+                {
+                  onSuccess: () => {
+                    toast.success(t('music.savedAsPlaylist'));
+                    void invalidatePlaylists();
+                  },
+                },
+              )
+            }
+            onBrowse={() => setView('browse')}
+          />
+        )}
+
+        {activePlaylist && (
+          <MusicPlaylistView
+            name={activePlaylist.name}
+            trackIds={activePlaylistIds}
+            tracks={activePlaylistTracks}
+            onPlay={(index) =>
+              playContext(activePlaylistTracks.map(queueItemFor), index, activePlaylist.name)
+            }
+            onRename={() => {
+              const name = window.prompt(t('music.renamePlaylist'), activePlaylist.name);
+              if (name?.trim())
+                renamePlaylist.mutate(
+                  { id: activePlaylist.id, name: name.trim() },
+                  { onSuccess: () => void invalidatePlaylists() },
+                );
+            }}
+            onDuplicate={() =>
+              duplicatePlaylist.mutate(
+                { id: activePlaylist.id },
+                { onSuccess: () => void invalidatePlaylists() },
+              )
+            }
+            onDelete={() =>
+              deletePlaylist.mutate(
+                { id: activePlaylist.id },
+                {
+                  onSuccess: () => {
+                    setView('browse');
+                    void invalidatePlaylists();
+                  },
+                },
+              )
+            }
+            onSetTracks={(trackIds) =>
+              setPlaylistTracks.mutate(
+                { id: activePlaylist.id, trackIds },
+                { onSuccess: () => void invalidatePlaylists() },
+              )
+            }
+            onBrowse={() => setView('browse')}
+          />
+        )}
+
+        {view === 'browse' && catalogue.isFetching && (
           <p className="text-sm text-muted-foreground">Searching catalogue…</p>
         )}
-        {submitted && catalogue.data?.length === 0 && !catalogue.isFetching && (
-          <p className="text-sm text-muted-foreground">No catalogue results for “{submitted}”.</p>
-        )}
+        {view === 'browse' &&
+          submitted &&
+          catalogue.data?.length === 0 &&
+          !catalogue.isFetching && (
+            <p className="text-sm text-muted-foreground">No catalogue results for “{submitted}”.</p>
+          )}
         <div className="flex flex-col gap-1">
-          {(catalogue.data ?? []).map((track, index) => (
-            <div
-              key={`${track.title}-${track.artist}-${index}`}
-              className="flex items-center gap-3 rounded-md px-2 py-1.5 hover:bg-muted"
-            >
-              {track.artworkUrl ? (
-                <img src={track.artworkUrl} alt="" className="size-10 rounded" loading="lazy" />
-              ) : (
-                <Disc3 className="size-10 shrink-0 text-muted-foreground" />
-              )}
-              <div className="min-w-0 flex-1">
-                <p className="truncate text-sm font-medium">{track.title}</p>
-                <p className="truncate text-xs text-muted-foreground">
-                  {track.artist}
-                  {track.album ? ` · ${track.album}` : ''} · {formatDuration(track.durationMs)} ·{' '}
-                  {track.providers.join(', ')}
-                </p>
-              </div>
-              {track.previewUrl && (
+          {view === 'browse' &&
+            (catalogue.data ?? []).map((track, index) => (
+              <div
+                key={`${track.title}-${track.artist}-${index}`}
+                className="flex items-center gap-3 rounded-md px-2 py-1.5 hover:bg-muted"
+              >
+                {track.artworkUrl ? (
+                  <img src={track.artworkUrl} alt="" className="size-10 rounded" loading="lazy" />
+                ) : (
+                  <Disc3 className="size-10 shrink-0 text-muted-foreground" />
+                )}
+                <div className="min-w-0 flex-1">
+                  <p className="truncate text-sm font-medium">{track.title}</p>
+                  <p className="truncate text-xs text-muted-foreground">
+                    {track.artist}
+                    {track.album ? ` · ${track.album}` : ''} · {formatDuration(track.durationMs)} ·{' '}
+                    {track.providers.join(', ')}
+                  </p>
+                </div>
+                {track.previewUrl && (
+                  <button
+                    type="button"
+                    aria-label="Play preview"
+                    onClick={() =>
+                      play({
+                        title: track.title,
+                        artist: track.artist,
+                        artworkUrl: track.artworkUrl,
+                        url: track.previewUrl ?? '',
+                      })
+                    }
+                  >
+                    <Play className="size-4" />
+                  </button>
+                )}
                 <button
                   type="button"
-                  aria-label="Play preview"
+                  aria-label="Lyrics"
+                  className="text-xs underline"
+                  onClick={() => setLyricsFor({ artist: track.artist, title: track.title })}
+                >
+                  Lyrics
+                </button>
+                <button
+                  type="button"
+                  aria-label="Match on YouTube"
+                  onClick={() => setYoutubeFor({ artist: track.artist, title: track.title })}
+                >
+                  <Youtube className="size-4" />
+                </button>
+                <button
+                  type="button"
+                  aria-label={t('music.addToQueue')}
                   onClick={() =>
-                    play({
-                      title: track.title,
-                      artist: track.artist,
-                      artworkUrl: track.artworkUrl,
-                      url: track.previewUrl ?? '',
-                    })
+                    enqueue(
+                      {
+                        trackId: null,
+                        title: track.title,
+                        artist: track.artist,
+                        artworkUrl: track.artworkUrl,
+                        url: track.previewUrl,
+                        durationMs: track.durationMs,
+                      },
+                      false,
+                    )
                   }
                 >
-                  <Play className="size-4" />
+                  <ListPlus className="size-4" />
                 </button>
-              )}
-              <button
-                type="button"
-                aria-label="Lyrics"
-                className="text-xs underline"
-                onClick={() => setLyricsFor({ artist: track.artist, title: track.title })}
-              >
-                Lyrics
-              </button>
-              <button
-                type="button"
-                aria-label="Match on YouTube"
-                onClick={() => setYoutubeFor({ artist: track.artist, title: track.title })}
-              >
-                <Youtube className="size-4" />
-              </button>
-              <button
-                type="button"
-                aria-label="Add to library"
-                onClick={() =>
-                  addToLibrary.mutate(
-                    {
-                      title: track.title,
-                      artist: track.artist,
-                      album: track.album,
-                      durationMs: track.durationMs,
-                      isrc: track.isrc,
-                      artworkUrl: track.artworkUrl,
-                      previewUrl: track.previewUrl,
-                      externalRefs: track.externalRefs,
-                    },
-                    {
-                      onSuccess: () => {
-                        toast.success('Added');
-                        void invalidateLibrary();
+                <button
+                  type="button"
+                  aria-label="Add to library"
+                  onClick={() =>
+                    addToLibrary.mutate(
+                      {
+                        title: track.title,
+                        artist: track.artist,
+                        album: track.album,
+                        durationMs: track.durationMs,
+                        isrc: track.isrc,
+                        artworkUrl: track.artworkUrl,
+                        previewUrl: track.previewUrl,
+                        externalRefs: track.externalRefs,
                       },
-                    },
-                  )
-                }
-              >
-                <Plus className="size-4" />
-              </button>
-            </div>
-          ))}
+                      {
+                        onSuccess: () => {
+                          toast.success('Added');
+                          void invalidateLibrary();
+                        },
+                      },
+                    )
+                  }
+                >
+                  <Plus className="size-4" />
+                </button>
+              </div>
+            ))}
         </div>
 
         {youtubeFor && (
