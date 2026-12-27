@@ -184,7 +184,8 @@ export function normalizeParticleSystems(document: BlenderSceneDocument): void {
               ),
           }
         : undefined;
-      return {
+      // Mutate in place so held references (panel, operators) stay live.
+      Object.assign(system, {
         id,
         objectId: system.objectId,
         name: (typeof system.name === 'string' && system.name.slice(0, 200)) || 'ParticleSystem',
@@ -206,7 +207,9 @@ export function normalizeParticleSystems(document: BlenderSceneDocument): void {
               },
             }
           : {}),
-      };
+      });
+      if (!groom || (!groom.lengthScale.length && !groom.offsets.length)) delete system.groom;
+      return system;
     });
 }
 
