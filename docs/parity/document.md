@@ -109,13 +109,13 @@
 
 ### Font
 
-- [ ] Font family picker (recent, theme, all fonts; server font list)
-- [ ] Font size picker + arbitrary size entry
-- [ ] Increase / decrease font size (Ctrl+]/Ctrl+[)
+- [x] Font family picker (recent, theme, all fonts; server font list) — toolbar picker: recent (localStorage) + theme generics + server-installed families, custom name entry, Typst #text(font:) round-trip unit-tested + typst compile verified 2026-12-27
+- [x] Font size picker + arbitrary size entry — Word size list + custom pt entry (1–1638), Typst #text(size:) round-trip unit-tested 2026-12-27
+- [x] Increase / decrease font size (Ctrl+]/Ctrl+[) — grow/shrink steps through Word sizes, toolbar + shortcuts, unit-tested 2026-12-27
 - [x] Clear all formatting (Ctrl+Space / clear formatting command) — toolbar command verified 2026-12-27 (marks cleared + paragraph reset)
 - [x] Bold, Italic, Underline (Ctrl+B/I/U) — verified headless marks verified 2026-12-27
-- [ ] Underline styles: single, double, dotted, dashed, wavy, etc.
-- [ ] Underline colour
+- [x] Underline styles: single, double, dotted, dashed, wavy, etc. — toolbar styles, Typst stroke dash/offset round-trip unit-tested + compile verified 2026-12-27 (wavy renders densely-dotted in Typst, marker round-trips)
+- [x] Underline colour — palette + automatic, Typst stroke paint round-trip unit-tested 2026-12-27
 - [x] Strikethrough, double strikethrough — verified headless doubleStrike mark 2026-12-27; Typst nested-strike round-trip verified 2026-12-27
 - [x] Subscript, superscript (Ctrl+=/Ctrl+Shift+=) — marks + shortcuts + Typst #sub/#super round-trip verified 2026-12-27
 - [ ] Text effects: outline, shadow, reflection, glow
