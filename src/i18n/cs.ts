@@ -580,6 +580,15 @@ export default {
     preferences: 'Předvolby',
     selected: 'Vybráno',
   },
+  vectorA11y: {
+    title: 'Přístupnost',
+    audit: 'Audit alternativních textů',
+    tabOrder: 'Pořadí klávesy Tab',
+    presets: 'Předvolby kontrastu',
+    missingAlt: 'chybí alternativní text',
+    withAlt: 's alternativním textem',
+    decorative: 'dekorativní',
+  },
   layoutControls: {
     customize: 'Přizpůsobit rozložení',
     primarySidebar: 'Primární postranní panel',

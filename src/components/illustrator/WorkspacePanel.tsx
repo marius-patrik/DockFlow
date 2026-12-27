@@ -1,5 +1,11 @@
 import { useEffect, useState } from 'react';
 import { Button } from '@/components/ui/button';
+import {
+  altTextAudit,
+  announce,
+  contrastPresets,
+  keyboardNavStops,
+} from '@/lib/illustrator/accessibility';
 import type { VectorDocument, VectorNode } from '@/lib/illustrator/model';
 import {
   exportPreferences,
@@ -383,6 +389,57 @@ export function WorkspacePanel({
             ? announcementText({ type: 'selection', name: selected.name, kind: selected.kind })
             : announcementText({ type: 'artboard', name: doc.artboards[0]?.name ?? 'Artboard 1' })}
         </p>
+      </section>
+      <section className={panelSection}>
+        <h3 className={panelHeading}>Accessibility</h3>
+        {(() => {
+          const audit = altTextAudit(doc);
+          const stops = keyboardNavStops(doc);
+          return (
+            <>
+              <p className="text-xs text-muted-foreground" aria-live="polite">
+                Alt-text audit: {audit.withAlt} with alt text, {audit.decorative} decorative,{' '}
+                {audit.missing} missing alt text
+              </p>
+              {audit.findings.slice(0, 8).map((finding) => (
+                <p key={`${finding.id}-${finding.code}`} className="text-xs">
+                  {finding.severity === 'error' ? 'Error' : 'Warning'}: {finding.message}
+                </p>
+              ))}
+              <p className="text-xs text-muted-foreground">Keyboard tab order ({stops.length})</p>
+              <div className="flex flex-wrap gap-1">
+                {stops.slice(0, 24).map((stop) => (
+                  <Button
+                    key={stop.id}
+                    size="sm"
+                    variant="outline"
+                    onClick={() =>
+                      onStatus(
+                        announce({
+                          type: 'selection',
+                          name: stop.name,
+                          kind: stop.kind,
+                          position: stop.position,
+                          total: stop.total,
+                        }),
+                      )
+                    }
+                  >
+                    {stop.position}. {stop.name}
+                  </Button>
+                ))}
+              </div>
+              <p className="text-xs text-muted-foreground">Contrast presets</p>
+              {contrastPresets().map((preset) => (
+                <p key={preset.id} className="text-xs">
+                  <span style={{ color: preset.selection }}>■</span> {preset.label}:{' '}
+                  {preset.onLight}:1 light, {preset.onDark}:1 dark
+                  {preset.passes ? '' : ' (below 3:1)'}
+                </p>
+              ))}
+            </>
+          );
+        })()}
       </section>
     </div>
   );

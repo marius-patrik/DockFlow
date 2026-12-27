@@ -581,6 +581,15 @@ export default {
     preferences: 'Predvoľby',
     selected: 'Vybrané',
   },
+  vectorA11y: {
+    title: 'Prístupnosť',
+    audit: 'Audit alternatívnych textov',
+    tabOrder: 'Poradie klávesu Tab',
+    presets: 'Predvoľby kontrastu',
+    missingAlt: 'chýba alternatívny text',
+    withAlt: 's alternatívnym textom',
+    decorative: 'dekoratívne',
+  },
   layoutControls: {
     customize: 'Prispôsobiť rozloženie',
     primarySidebar: 'Primárny bočný panel',
