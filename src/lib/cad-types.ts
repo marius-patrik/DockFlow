@@ -6,8 +6,10 @@
  */
 
 import type { CadDrawing } from './cad/drawing-types';
+import type { CadRenderGalleryEntry, CadRenderScene, CadStoryboard } from './cad/render-types';
 
 export type * from './cad/drawing-types';
+export type * from './cad/render-types';
 
 export type CadSketchEntity =
   | { type: 'line'; x1: number; y1: number; x2: number; y2: number }
@@ -856,6 +858,12 @@ export interface CadDesign {
   camOperationTemplates?: CadCamOperationTemplate[];
   /** Drawings (parity §14), multiple per design. */
   drawings?: CadDrawing[];
+  /** Render scenes (parity §15), separate from the design view. */
+  renderScenes?: CadRenderScene[];
+  /** Render gallery entries (parity §15). */
+  renderGallery?: CadRenderGalleryEntry[];
+  /** Animation storyboards (parity §15). */
+  storyboards?: CadStoryboard[];
   features: CadFeature[];
   componentDefinitions?: CadComponentDefinition[];
   components?: CadComponentInstance[];
