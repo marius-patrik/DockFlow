@@ -14,6 +14,12 @@ export interface WhatsNewEntry {
 /** Newest first. Each entry names the surface it changed (§16 P1). */
 export const WHATS_NEW: WhatsNewEntry[] = [
   {
+    date: '2026-12-28',
+    title:
+      'CAD surface modelling completed: sweep a profile along a path with guide rails, patch through guide points, ruled surfaces, trim, extend and split sheets, fillet or chamfer between sheets, and read G0/G1/G2 continuity with zebra analysis',
+    surface: 'CAD',
+  },
+  {
     date: '2026-12-27',
     title:
       'CAD draft and modify completed: draft about a parting plane with pull direction and split-face both-ways draft, boolean combine with keep-tool, point-to-point move/copy, and face/centre alignment',

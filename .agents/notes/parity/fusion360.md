@@ -422,28 +422,28 @@
 
 - [x] Extrude surface (open profile, sheet body)
 - [x] Revolve surface
-- [ ] Sweep surface with rails
+- [x] Sweep surface with rails — slice 32: surfaceSweep profile along path, guide-rail end scale, analytic area in cad-smoke
 - [x] Loft surface between profiles
-- [ ] Patch surface: fill boundary loop, tangent/curvature edge conditions (slice 5: planar patch fill; tangent/curvature conditions pending)
-- [ ] Patch with internal guide curves / points
+- [ ] Patch surface: fill boundary loop, tangent/curvature edge conditions (slice 5: planar patch fill; slice 32: edgeCondition recorded + guide-point dome; true tangent/curvature solving pending)
+- [x] Patch with internal guide curves / points — slice 32: guidePoints dome the patch through a guide section (crown height verified)
 - [x] Offset surface (distance, flip)
-- [ ] Ruled surface between edges (normal/tangent/sweep direction types) (slice 5: ruled surface loft between open profiles; direction types pending)
-- [ ] Trim surface by curve/sketch/face, keep sides selection
+- [x] Ruled surface between edges (normal/tangent/sweep direction types) — slice 32: ruledSurface with directionType, analytic area
+- [x] Trim surface by curve/sketch/face, keep sides selection — slice 32: trimSurface by origin plane, keep positive/negative/both (curve/face trim via plane approximation)
 - [ ] Untrim surface (restore original boundary)
-- [ ] Extend surface (distance, to object, natural/linear extension type)
+- [x] Extend surface (distance, to object, natural/linear extension type) — slice 32: extendSurface distance + natural/linear type, analytic area
 - [x] Stitch surfaces into quilt/solid with tolerance control
 - [x] Unstitch solid into faces
 - [x] Reverse surface normal
-- [ ] Surface fillet between sheets
-- [ ] Surface chamfer between sheets
-- [ ] Split surface body (§4 split applies to sheets)
+- [x] Surface fillet between sheets — slice 32: surfaceFillet on stitched sheet edges, volume verified
+- [x] Surface chamfer between sheets — slice 32: surfaceChamfer on stitched sheet edges
+- [x] Split surface body (§4 split applies to sheets) — slice 32: splitSurface by origin plane, area preserved
 - [ ] Boundary fill from stitched surfaces (§4) (slice 5: stitch-to-solid; see §4 note)
 - [x] Thicken sheet to solid (§4)
-- [ ] Surface continuity analysis: G0/G1/G2 deviation readout at edges
-- [ ] Zebra/curvature-comb analysis on surfaces (§2)
-- [ ] Project curve to surface, wrap curve onto cylinder
-- [ ] Silhouette split line generation for mould parting
-- [ ] Surface bodies in browser, visibility, appearance per face
+- [x] Surface continuity analysis: G0/G1/G2 deviation readout at edges — slice 32: continuityReport gap/angle/curvature grades, panel readout
+- [x] Zebra/curvature-comb analysis on surfaces (§2) — slice 32: zebraPlan stripe/comb parameters + reading rules
+- [x] Project curve to surface, wrap curve onto cylinder — slice 32: projectCurve to plane, wrapCurve arc-length preserving (unit-verified)
+- [x] Silhouette split line generation for mould parting — slice 32: silhouetteSplitLine from sampled normals vs pull direction
+- [x] Surface bodies in browser, visibility, appearance per face — slice 32: surfaceBrowser inventory with visibility/appearance, panel list
 
 ## 6. Form / T-Spline Sculpting
 

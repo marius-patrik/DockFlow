@@ -5299,3 +5299,14 @@ Older entries: `docs/maintenance-log-archive.md`.
   `src/lib/cad/modify.ts`. Unit 5/5 new + i18n parity, cad-smoke
   analytic volumes. 5 parity boxes flipped (533 checked / 185 open
   of 718).
+- 2026-12-28: CAD parity slice 32 surface depth (§5, stacked on
+  slice 31): surfaceSweep with guide-rail scale, patch edgeCondition
+  + guidePoints dome, ruledSurface direction types, trimSurface
+  keep sides, extendSurface natural/linear, surfaceFillet/Chamfer,
+  splitSurface; pure `src/lib/cad/surface.ts` continuity G0/G1/G2,
+  zebra plan, project/wrap curve, silhouette split line, surface
+  browser; `cad.surface.*` auto-MCP (8 tools), Surface sidebar
+  section EN/CS/SK. Unit 8/8 new + i18n parity, cad-smoke analytic
+  areas. 13 parity boxes flipped (546 checked / 172 open of 718).
+  Honest partials: untrim, boundary fill beyond stitch-to-solid,
+  true tangent/curvature patch solving.
