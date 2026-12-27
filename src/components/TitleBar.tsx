@@ -37,8 +37,10 @@ export function TitleBar() {
     (visibility === 'windowed' && fullscreen);
   if ((hidden || settingHidden) && !editMode) return null;
   return (
-    <header className="relative z-20 flex h-(--titlebar-height-px) shrink-0 items-center px-(--shell-spacing) text-(--titlebar-foreground) border-b border-(--titlebar-border) select-none"
-      style={{ background: 'var(--titlebar-background)' }}>
+    <header
+      className="relative z-20 flex h-(--titlebar-height-px) shrink-0 items-center px-(--shell-spacing) text-(--titlebar-foreground) border-b border-(--titlebar-border) select-none"
+      style={{ background: 'var(--titlebar-background)' }}
+    >
       <ShellRegion region="titlebar" className="flex-1 gap-(--shell-spacing) self-stretch" />
     </header>
   );

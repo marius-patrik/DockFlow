@@ -36,7 +36,6 @@ import {
   profilePolicy,
   proofColor,
   type Rect,
-  type Rgb,
   type ShapeDescriptor,
   scratchReadout,
   serializeAdoPreset,
@@ -305,7 +304,7 @@ export async function verifyDetail() {
   );
   const hud = brushHud({ size: 40, hardness: 80 }, { dx: 25, dy: 30 }, 200, 0.6);
   const mandala = symmetryTransforms({ x: 50, y: 50 }, 6, true);
-  const mandalaPoint = mandala[2]!.apply({ x: 90, y: 50 });
+  const mandalaPoint = mandala[2]?.apply({ x: 90, y: 50 });
   const clone = cloneOverlayPoint(
     { x: 10, y: 0 },
     { scale: 2, rotationDeg: 90, flipX: false, flipY: false, offset: { x: 5, y: 5 } },
@@ -396,7 +395,7 @@ export async function verifyDetail() {
     },
     'layer-bounds-reveal': {
       pass:
-        bounds.layers[1]!.offCanvas &&
+        bounds.layers[1]?.offCanvas &&
         bounds.revealAll.width === 170 &&
         report.layerBounds.layers.length === 1,
       evidence: `off-canvas layer detected; reveal-all grows canvas to ${bounds.revealAll.width}×${bounds.revealAll.height}; trim rect from alpha bounds`,
@@ -427,11 +426,11 @@ export async function verifyDetail() {
     },
     'a11y-i18n-coverage': {
       pass:
-        coverage.cs!.missing.join() === 'c' &&
+        coverage.cs?.missing.join() === 'c' &&
         contrast > 20 &&
         scale.clipped &&
         scale.fitsAt.includes(150),
-      evidence: `cs coverage ${coverage.cs!.coveragePct.toFixed(0)}% missing ${coverage.cs!.missing.join(',')}; black/white contrast ${contrast.toFixed(1)}:1; 200% UI scale clips a 320px panel, 150% fits`,
+      evidence: `cs coverage ${coverage.cs?.coveragePct.toFixed(0)}% missing ${coverage.cs?.missing.join(',')}; black/white contrast ${contrast.toFixed(1)}:1; 200% UI scale clips a 320px panel, 150% fits`,
     },
     'replay-determinism': {
       pass: logA === logB && logA !== logReordered,
@@ -463,5 +462,3 @@ export async function detailProbe(id: string) {
   const verified = await verifyDetail();
   return verified.results.find((r) => r.id === id)!;
 }
-
-export type { Rgb };
