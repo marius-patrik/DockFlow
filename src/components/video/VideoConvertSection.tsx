@@ -41,6 +41,7 @@ const CONTAINERS = [
   'flac',
   'opus',
   'gif',
+  'h264',
 ] as const;
 const VIDEO_CODECS = [
   'libx264',
@@ -97,6 +98,17 @@ export function VideoConvertSection({ currentPath }: { currentPath: string }) {
   const [logoPosition, setLogoPosition] = useState<LogoPosition>('bottom-right');
   const [logoOpacity, setLogoOpacity] = useState('0.85');
   const [burnStream, setBurnStream] = useState('');
+  const [advanced, setAdvanced] = useState({
+    rateControl: '',
+    maxrateKbps: '',
+    bufsizeKbps: '',
+    gopFrames: '',
+    bFrames: '',
+    tune: '',
+    encoderProfile: '',
+    encoderLevel: '',
+    fragmentedMp4: false,
+  });
   const [recordingDir, setRecordingDir] = useState(
     initial.recordingDirectory || 'video-output/recordings',
   );
@@ -148,6 +160,15 @@ export function VideoConvertSection({ currentPath }: { currentPath: string }) {
         toast.success(
           job.soutUrl ? `Streaming: ${window.location.origin}${job.soutUrl}` : 'Stream-out started',
         );
+        invalidate();
+      },
+      onError,
+    }),
+  );
+  const retry = useMutation(
+    trpc.video.jobRetry.mutationOptions({
+      onSuccess: () => {
+        toast.success('Retry queued');
         invalidate();
       },
       onError,
@@ -237,6 +258,15 @@ export function VideoConvertSection({ currentPath }: { currentPath: string }) {
         logoPosition,
         logoOpacity: Math.min(1, Math.max(0.05, Number(logoOpacity) || 0.85)),
         burnSubtitleStream: num(burnStream),
+        rateControl: (advanced.rateControl || null) as 'crf' | 'abr' | 'cbr' | null,
+        maxrateKbps: num(advanced.maxrateKbps),
+        bufsizeKbps: num(advanced.bufsizeKbps),
+        gopFrames: num(advanced.gopFrames),
+        bFrames: num(advanced.bFrames),
+        tune: advanced.tune.trim() || null,
+        encoderProfile: advanced.encoderProfile.trim() || null,
+        encoderLevel: advanced.encoderLevel.trim() || null,
+        fragmentedMp4: advanced.fragmentedMp4,
       },
     });
 
@@ -467,7 +497,7 @@ export function VideoConvertSection({ currentPath }: { currentPath: string }) {
       <VideoWatchSection currentPath={currentPath} lastSoutUrl={lastSoutUrl} />
       <ul className="flex flex-col gap-1" aria-label="Video jobs">
         {(jobs.data ?? []).slice(0, 8).map((job) => (
-          <li key={job.id} className="flex items-center gap-2 text-xs">
+          <li key={job.id} className="flex flex-wrap items-center gap-2 text-xs">
             <span className="min-w-0 flex-1 truncate" title={job.outputPath ?? job.label}>
               {job.kind} · {job.status}
               {job.progressPct !== null && job.status === 'running' ? ` ${job.progressPct}%` : ''}
@@ -475,6 +505,16 @@ export function VideoConvertSection({ currentPath }: { currentPath: string }) {
               {job.outputPath ? ` · ${job.outputPath}` : ''}
               {job.error ? ` · ${job.error}` : ''}
             </span>
+            {job.canRetry ? (
+              <Button
+                size="sm"
+                variant="outline"
+                disabled={retry.isPending}
+                onClick={() => retry.mutate({ id: job.id })}
+              >
+                Retry
+              </Button>
+            ) : null}
             {job.status === 'running' || job.status === 'queued' ? (
               <Button
                 size="icon"
@@ -485,6 +525,14 @@ export function VideoConvertSection({ currentPath }: { currentPath: string }) {
               >
                 {job.kind === 'record' || job.kind.startsWith('sout') ? <Square /> : <X />}
               </Button>
+            ) : null}
+            {job.status === 'failed' && job.logTail ? (
+              <details className="w-full">
+                <summary className="cursor-pointer text-muted-foreground">ffmpeg log</summary>
+                <pre className="max-h-32 overflow-auto whitespace-pre-wrap">
+                  {job.logTail.slice(-2000)}
+                </pre>
+              </details>
             ) : null}
           </li>
         ))}
@@ -709,6 +757,52 @@ export function VideoConvertSection({ currentPath }: { currentPath: string }) {
                 />
               </div>
             </div>
+
+            <fieldset className="grid grid-cols-2 gap-2">
+              <legend className="col-span-2 font-medium">Advanced encoding</legend>
+              <label className="flex flex-col gap-1">
+                Rate control
+                <select
+                  className={selectClass}
+                  value={advanced.rateControl}
+                  onChange={(e) => setAdvanced({ ...advanced, rateControl: e.target.value })}
+                  aria-label="Rate control"
+                >
+                  <option value="">profile default</option>
+                  <option value="crf">CRF quality</option>
+                  <option value="abr">ABR bitrate</option>
+                  <option value="cbr">CBR constant</option>
+                </select>
+              </label>
+              {(
+                [
+                  ['maxrateKbps', 'Maxrate kbps'],
+                  ['bufsizeKbps', 'Bufsize kbps'],
+                  ['gopFrames', 'GOP keyframe frames'],
+                  ['bFrames', 'B-frames'],
+                  ['tune', 'Tune (film, animation…)'],
+                  ['encoderProfile', 'Encoder profile'],
+                  ['encoderLevel', 'Encoder level (4.1)'],
+                ] as const
+              ).map(([key, label]) => (
+                <div key={key} className="flex flex-col gap-1">
+                  {label}
+                  <Input
+                    value={advanced[key]}
+                    onChange={(e) => setAdvanced({ ...advanced, [key]: e.target.value })}
+                    aria-label={label}
+                  />
+                </div>
+              ))}
+              <label className="flex items-center gap-2 pt-5">
+                <input
+                  type="checkbox"
+                  checked={advanced.fragmentedMp4}
+                  onChange={(e) => setAdvanced({ ...advanced, fragmentedMp4: e.target.checked })}
+                />
+                Fragmented MP4
+              </label>
+            </fieldset>
           </div>
           <DialogFooter>
             <Button variant="outline" onClick={() => setDialogOpen(false)}>
