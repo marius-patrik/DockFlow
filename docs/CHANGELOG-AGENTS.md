@@ -1661,3 +1661,17 @@ Older entries: `docs/maintenance-log-archive.md`.
   Currency deferred honestly — no money surface exists yet.
   No new i18n keys or dependencies; unit tests 8/8 new (19/19 with
   date-time + i18n parity). §19 P0 box annotated partial.
+
+- 2026-12-27: UX phase 21 in-app help search
+  (`docs/plans/ux-phase21.md`, stacked on phase 20): pure
+  `src/lib/help-search/` (`buildHelpSearchIndex`,
+  `searchHelpEntries`, one function per file) indexes shipped help
+  content in the active locale — Help sections with English keyword
+  synonyms, contextual topics, tour steps, what's-new, shortcuts —
+  token-substring matching with diacritics folding (fuzzy subsequence
+  over long bodies matched nonsense, kept as title-only fallback).
+  Command palette gains a Help group (query only, cap 6, frecency)
+  deep-linking through the existing `dockflow:help` event /
+  `help.shortcuts` command; offline and signed-out safe.
+  `help.searchGroup` EN/CS/SK; unit tests 6/6 (9/9 with i18n
+  parity). §16 P1 box annotated partial (PRD corpus not shipped).

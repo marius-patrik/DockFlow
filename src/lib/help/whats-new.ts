@@ -8,6 +8,11 @@ export interface WhatsNewEntry {
 export const WHATS_NEW: WhatsNewEntry[] = [
   {
     date: '2026-12-27',
+    title: 'Help is searchable: Cmd+K finds vault, SSH host and report-a-problem answers',
+    surface: 'Command palette',
+  },
+  {
+    date: '2026-12-27',
     title: 'Counts and percents follow your language too — grouping, decimals and all',
     surface: 'Chat, Repository, Database',
   },

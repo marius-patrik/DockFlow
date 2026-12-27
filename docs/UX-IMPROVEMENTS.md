@@ -442,7 +442,15 @@ UX-fix screenshot sets (`profile-*.png`, `ux-*.png`, `toolbar-*.png`,
 - [ ] **P1** Changelog/what's-new on update with deep links to changed
   surfaces; version + build visible in About/status.
 - [ ] **P1** In-app docs search over PRD/help content from omnibar;
-  offline-available.
+  offline-available. (Phase 21, docs/plans/ux-phase21.md: pure
+  `src/lib/help-search/` index over shipped help content — sections,
+  contextual topics, tour steps, what's-new, shortcuts cheat sheet —
+  built in the active locale with English keyword synonyms, token
+  matching with diacritics folding, Help group in the command
+  palette deep-linking via the existing `dockflow:help` event;
+  offline and signed-out by construction, unit tests 6/6.
+  Remaining: PRD corpus itself is a repo document, not shipped UI
+  copy, so it is not indexed; headless screenshot.)
 - [ ] **P2** Interactive tutorials per panel (do-it-with-me steps with
   completion state).
 
