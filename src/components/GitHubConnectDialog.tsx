@@ -1,6 +1,7 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { Check, Copy, ExternalLink, LoaderCircle, RefreshCw, Unplug } from 'lucide-react';
 import { useCallback, useEffect, useRef, useState } from 'react';
+import { useTranslation } from 'react-i18next';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import { Button } from '@/components/ui/button';
 import {
@@ -17,7 +18,7 @@ import { toast } from '@/components/ui/toast';
 import { siGithub } from '@/lib/brand-icons';
 import { writeClipboardText } from '@/lib/clipboard';
 import { BrandIcon } from '@/lib/file-icons';
-import { githubHostLabel, normalizeGithubHostname } from '@/lib/github-enterprise';
+import { normalizeGithubHostname } from '@/lib/github-enterprise';
 import { useTRPC } from '@/lib/trpc';
 
 /**
@@ -35,6 +36,7 @@ export function GitHubConnectDialog({
   open: boolean;
   onOpenChange: (open: boolean) => void;
 }) {
+  const { t } = useTranslation();
   const trpc = useTRPC();
   const queryClient = useQueryClient();
   const [copied, setCopied] = useState(false);
@@ -74,11 +76,14 @@ export function GitHubConnectDialog({
     trpc.githubAuth.disconnect.mutationOptions({
       onSuccess: () => {
         invalidate();
-        toast.add({ title: 'GitHub disconnected' });
+        toast.add({ title: t('repository.connectDialog.disconnected') });
         onOpenChange(false);
       },
       onError: (error) =>
-        toast.add({ title: 'Could not disconnect GitHub', description: error.message }),
+        toast.add({
+          title: t('repository.connectDialog.disconnectFailed'),
+          description: error.message,
+        }),
     }),
   );
 
@@ -111,10 +116,10 @@ export function GitHubConnectDialog({
     ) {
       toastedLoginRef.current = data.login;
       invalidate();
-      toast.add({ title: `GitHub connected as @${data.login}` });
+      toast.add({ title: t('repository.connectDialog.connectedAs', { login: data.login }) });
     }
     if (state !== 'connected') toastedLoginRef.current = null;
-  }, [state, data?.login, invalidate]);
+  }, [state, data?.login, invalidate, t]);
 
   const handleOpenChange = (next: boolean) => {
     if (!next && state === 'pending') {
@@ -143,24 +148,21 @@ export function GitHubConnectDialog({
         <DialogHeader>
           <DialogTitle className="flex items-center gap-2">
             <BrandIcon icon={siGithub} className="size-5" />
-            Connect GitHub
+            {t('repository.connectDialog.title')}
           </DialogTitle>
-          <DialogDescription>
-            Authorise Dockflow with a one-time device code — no OAuth app or callback URL needed.
-            The token is stored encrypted on the server.
-          </DialogDescription>
+          <DialogDescription>{t('repository.connectDialog.description')}</DialogDescription>
         </DialogHeader>
 
         {state === 'starting' || (state === 'pending' && !data?.code) ? (
           <div className="flex items-center gap-2 py-6 text-sm text-muted-foreground">
             <LoaderCircle className="size-4 animate-spin" />
-            Asking GitHub for a one-time code…
+            {t('repository.connectDialog.askingCode')}
           </div>
         ) : state === 'pending' && data?.code ? (
           <div className="grid gap-4">
             <div className="grid gap-1.5">
               <span className="text-xs font-medium text-muted-foreground">
-                1. Copy this one-time code
+                {t('repository.connectDialog.stepCopy')}
               </span>
               <div className="flex items-center gap-2">
                 <code className="flex-1 rounded-md border bg-muted px-4 py-3 text-center font-mono text-3xl font-semibold tracking-[0.2em]">
@@ -170,7 +172,7 @@ export function GitHubConnectDialog({
                   variant="outline"
                   size="icon"
                   className="size-12 shrink-0"
-                  aria-label="Copy one-time code"
+                  aria-label={t('repository.connectDialog.copyCode')}
                   onClick={() => void copyCode(data.code as string)}
                 >
                   {copied ? <Check className="size-5" /> : <Copy className="size-5" />}
@@ -179,7 +181,7 @@ export function GitHubConnectDialog({
             </div>
             <div className="grid gap-1.5">
               <span className="text-xs font-medium text-muted-foreground">
-                2. Enter it on GitHub and authorise
+                {t('repository.connectDialog.stepEnter')}
               </span>
               <Button
                 variant="outline"
@@ -188,13 +190,15 @@ export function GitHubConnectDialog({
                 }
               >
                 <ExternalLink className="size-4" />
-                Open {data.hostname}/login/device
+                {t('repository.connectDialog.openDevice', { hostname: data.hostname })}
               </Button>
             </div>
             <p className="flex items-center gap-2 text-sm text-muted-foreground">
               <LoaderCircle className="size-4 animate-spin" />
-              Waiting for authorisation…
-              {expiresInMinutes !== null ? ` Code expires in ~${expiresInMinutes} min.` : ''}
+              {t('repository.connectDialog.waiting')}
+              {expiresInMinutes !== null
+                ? ` ${t('repository.connectDialog.expiresIn', { minutes: expiresInMinutes })}`
+                : ''}
             </p>
           </div>
         ) : state === 'connected' ? (
@@ -209,20 +213,26 @@ export function GitHubConnectDialog({
               <div className="grid">
                 <span className="flex items-center gap-1.5 text-sm font-medium">
                   <Check className="size-4 text-green-500" />
-                  Connected as @{data?.login}
+                  {t('repository.connectDialog.connectedAsLabel', { login: data?.login })}
                 </span>
                 <span className="text-xs text-muted-foreground">
-                  {githubHostLabel(data?.hostname ?? 'github.com')}
+                  {(data?.hostname ?? 'github.com') === 'github.com'
+                    ? 'github.com'
+                    : t('repository.connectDialog.enterpriseHost', {
+                        hostname: data?.hostname,
+                      })}
                 </span>
                 {data?.scopes ? (
-                  <span className="text-xs text-muted-foreground">Scopes: {data.scopes}</span>
+                  <span className="text-xs text-muted-foreground">
+                    {t('repository.connectDialog.scopes', { scopes: data.scopes })}
+                  </span>
                 ) : null}
               </div>
             </div>
             <p className="text-xs text-muted-foreground">
-              Disconnecting removes the token from Dockflow and the server&apos;s GitHub CLI config.
-              To also revoke it on GitHub, visit {data?.hostname ?? 'github.com'}
-              /settings/applications.
+              {t('repository.connectDialog.disconnectNote', {
+                hostname: data?.hostname ?? 'github.com',
+              })}
             </p>
           </div>
         ) : state === 'expired' || state === 'error' ? (
@@ -230,11 +240,11 @@ export function GitHubConnectDialog({
             <p className="text-sm text-destructive">
               {data?.error ??
                 (state === 'expired'
-                  ? 'The one-time code expired. Start again to get a new code.'
-                  : 'GitHub login failed.')}
+                  ? t('repository.connectDialog.expired')
+                  : t('repository.connectDialog.loginFailed'))}
             </p>
             <div className="grid gap-1.5">
-              <Label htmlFor="github-hostname">Hostname</Label>
+              <Label htmlFor="github-hostname">{t('repository.connectDialog.hostname')}</Label>
               <Input
                 id="github-hostname"
                 value={hostname}
@@ -242,7 +252,7 @@ export function GitHubConnectDialog({
                   setHostname(event.target.value);
                   setHostnameError(null);
                 }}
-                placeholder="github.com or github.example.com"
+                placeholder={t('repository.connectDialog.hostnamePlaceholder')}
                 autoComplete="off"
                 spellCheck={false}
               />
@@ -253,11 +263,11 @@ export function GitHubConnectDialog({
           <div className="grid gap-3 py-2">
             <p className="text-sm text-muted-foreground">
               {data && !data.ghAvailable
-                ? 'The GitHub CLI (gh) is not available on the server. Install it or set GH_BIN to its path, then try again.'
-                : 'Not connected yet. Choose the host, then start the device flow to get a one-time code.'}
+                ? t('repository.connectDialog.ghMissing')
+                : t('repository.connectDialog.notConnectedYet')}
             </p>
             <div className="grid gap-1.5">
-              <Label htmlFor="github-hostname">Hostname</Label>
+              <Label htmlFor="github-hostname">{t('repository.connectDialog.hostname')}</Label>
               <Input
                 id="github-hostname"
                 value={hostname}
@@ -265,12 +275,12 @@ export function GitHubConnectDialog({
                   setHostname(event.target.value);
                   setHostnameError(null);
                 }}
-                placeholder="github.com or github.example.com"
+                placeholder={t('repository.connectDialog.hostnamePlaceholder')}
                 autoComplete="off"
                 spellCheck={false}
               />
               <p className="text-xs text-muted-foreground">
-                github.com, or your GitHub Enterprise Server hostname.
+                {t('repository.connectDialog.hostnameHint')}
               </p>
               {hostnameError ? <p className="text-sm text-destructive">{hostnameError}</p> : null}
             </div>
@@ -289,7 +299,7 @@ export function GitHubConnectDialog({
                 cancel.mutate();
               }}
             >
-              Cancel
+              {t('repository.connectDialog.cancel')}
             </Button>
           ) : state === 'connected' ? (
             <>
@@ -300,14 +310,16 @@ export function GitHubConnectDialog({
                 onClick={() => disconnect.mutate()}
               >
                 <Unplug className="size-4" />
-                Disconnect
+                {t('repository.connectDialog.disconnect')}
               </Button>
-              <Button onClick={() => onOpenChange(false)}>Done</Button>
+              <Button onClick={() => onOpenChange(false)}>
+                {t('repository.connectDialog.done')}
+              </Button>
             </>
           ) : (
             <>
               <Button variant="ghost" onClick={() => onOpenChange(false)}>
-                Close
+                {t('repository.connectDialog.close')}
               </Button>
               <Button
                 disabled={start.isPending}
@@ -316,7 +328,11 @@ export function GitHubConnectDialog({
                   try {
                     normalized = normalizeGithubHostname(hostname);
                   } catch (error) {
-                    setHostnameError(error instanceof Error ? error.message : 'Invalid hostname');
+                    setHostnameError(
+                      error instanceof Error
+                        ? error.message
+                        : t('repository.connectDialog.invalidHostname'),
+                    );
                     return;
                   }
                   setHostname(normalized);
@@ -325,7 +341,9 @@ export function GitHubConnectDialog({
                 }}
               >
                 <RefreshCw className="size-4" />
-                {state === 'not-connected' ? 'Connect GitHub' : 'Try again'}
+                {state === 'not-connected'
+                  ? t('repository.connectDialog.title')
+                  : t('repository.connectDialog.tryAgain')}
               </Button>
             </>
           )}
