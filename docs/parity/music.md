@@ -543,20 +543,20 @@
 
 - [x] Panel id music with pinned app entry and icon
 - [x] Global toolbar contributions (transport, shuffle/repeat, queue, lyrics)
-- [ ] Focused-target actions (track/album/artist/playlist context)
-- [ ] Context menus per target type (grouped, customisable)
+- [x] Focused-target actions (track/album/artist/playlist context) (slice 22: useToolbarFocus from library rows/cards + playlist sidebar)
+- [x] Context menus per target type (grouped, customisable) (slice 22: music-track/album/artist/playlist ctx targets, primary + Music group, context-menu.json layer applies)
 - [x] Omnibar contributions (search library, play commands)
 - [x] Command palette commands (play/pause/next, play album X) (slice 21: transport commands in palette; play-album via omnibar library search)
 - [x] Keybindings scoped + global media keys, rebindable (slice 21: mod+alt transport bindings in central registry + Media Session)
 - [x] Status-bar now-playing shell element (optional)
-- [ ] Sidebar lower-section Music switcher entry
-- [ ] Explorer open-with for audio files/folders
+- [x] Sidebar lower-section Music switcher entry (slice 22: compact now-playing + searchable library, lazy)
+- [x] Explorer open-with for audio files/folders (slice 22: Open in Music imports via host-gated importFromHost and plays)
 - [x] Document/Chat context send (track/playlist as context item)
-- [ ] Send-to from other panels (audio file to Music library)
+- [x] Send-to from other panels (audio file to Music library) (slice 22: Explorer Add to Music library for audio files/folders)
 - [x] Profile/theme variables honoured (no hardcoded colours)
 - [x] Settings schema section music.* in settings.json
 - [x] Per-account persistence localStorage + Postgres
-- [ ] Host-access gating for filesystem roots and downloads
+- [x] Host-access gating for filesystem roots and downloads (slice 22 audit: importFromHost/uploadToLibrary/acquireFromLink hostProcedure; shared transcode-cache clear now host-gated too)
 
 ## MCP & automation
 

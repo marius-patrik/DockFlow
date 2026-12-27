@@ -2424,3 +2424,11 @@ Older entries: `docs/maintenance-log-archive.md`.
   submenu renderer and `MenuState` type (previously undefined) extracted
   to `src/components/context-menu/*`; behaviour identical (builder unit
   tests 4/4, Biome clean apart from pre-existing naming warnings).
+- 2026-12-27: Music slice 22 shell integration completion:
+  focused-target toolbar actions + per-target context menus
+  (track/album/artist/playlist), sidebar lower-section Music view
+  (compact transport + library), Explorer open-with/send-to for
+  audio files/folders via host-gated import + pending playback
+  request, host-gating audit (transcode-cache clear host-gated);
+  pure logic in `src/lib/music-shell.ts`, EN/CS/SK strings, unit
+  tests 10/10. 6 parity boxes flipped (177 checked / 311 open).

@@ -1,6 +1,22 @@
 # Plan + contract: Music app (Spotify + Apple Music parity, personal files)
 
-Status: slice 21 (shell integration) implemented 2026-12-27:
+Status: slice 22 (shell integration completion) implemented
+2026-12-27: focused-target toolbar actions + per-target context
+menus for track/album/artist/playlist (`music-*` ctx targets,
+primary play/play-next/queue + grouped favourite/metadata/send/
+remove, customisable via the context-menu layer), sidebar
+lower-section Music view (compact now-playing transport +
+searchable library, lazy-loaded, `general.sidebarSection: music`),
+Explorer open-with + send-to (audio files/folders: Open in Music
+imports through host-gated `music.importFromHost` and plays via a
+pending playback request that drains when the panel mounts; Add to
+Music library imports only), host-gating audit (filesystem roots +
+downloads already `hostProcedure`; shared transcode-cache clear
+host-gated too). Pure target/audio-path/playback-request logic in
+`src/lib/music-shell.ts`, EN/CS/SK strings, unit tests 10/10.
+6 parity boxes flipped (177 checked / 311 open); Shell integration
+section complete. Slice 21 (shell integration) implemented
+2026-12-27:
 now-playing snapshot store (`src/lib/music-shell.ts`) published by the
 panel, optional `music-status` shell element (any region, click opens
 Music, play/pause/next), 8 rebindable transport commands in the central
@@ -9,9 +25,7 @@ Session, omnibar contribution (diacritics-folded library suggestions
 play on select; pause/next/shuffle verbs EN/CS/SK; submit falls back to
 catalogue search), toolbar shuffle/repeat/lyrics + send-track-to-chat
 (context-bus text item with queue), EN/CS/SK strings, unit tests 6/6.
-10 parity boxes flipped (171 checked / 317 open); focused-target
-actions, per-target context menus, sidebar lower-section entry,
-Explorer open-with and send-to from other panels remain. Slice 20
+10 parity boxes flipped (171 checked / 317 open). Slice 20
 (settings & customisation) implemented 2026-12-27:
 canonical `music.*` shell settings section (23 fields in
 settings.json, synced per account, shown in Settings → Music) +
