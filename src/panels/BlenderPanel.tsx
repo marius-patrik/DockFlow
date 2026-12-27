@@ -28,6 +28,7 @@ import { GeometryNodesProperties } from '@/components/blender/GeometryNodesPrope
 import { GreasePencilProperties } from '@/components/blender/GreasePencilProperties';
 import { RenderProperties } from '@/components/blender/RenderProperties';
 import { SequencerProperties } from '@/components/blender/SequencerProperties';
+import { TrackingProperties } from '@/components/blender/TrackingProperties';
 import { LatticeProperties } from '@/components/blender/LatticeProperties';
 import { MaterialProperties } from '@/components/blender/MaterialProperties';
 import { MetaballProperties } from '@/components/blender/MetaballProperties';
@@ -215,6 +216,7 @@ export function BlenderPanel() {
   const greasePencilOperator = useMutation(trpc.blender.greasePencilOperator.mutationOptions());
   const renderOperator = useMutation(trpc.blender.renderOperator.mutationOptions());
   const sequencerOperator = useMutation(trpc.blender.sequencerOperator.mutationOptions());
+  const trackingOperator = useMutation(trpc.blender.trackingOperator.mutationOptions());
   const [particleFrame, setParticleFrame] = useState(30);
   const materialUpdateTimer = useRef<number | null>(null);
 
@@ -1487,6 +1489,34 @@ export function BlenderPanel() {
                     ...(options?.channel !== undefined ? { channel: options.channel } : {}),
                     ...(options?.settings ? { settings: options.settings } : {}),
                     ...(options?.strip ? { strip: options.strip } : {}),
+                  }),
+                )
+              }
+            />
+          </div>
+        )}
+        {sceneId !== null && document && (
+          <div className="max-h-[45%] shrink-0 overflow-y-auto">
+            <TrackingProperties
+              document={document}
+              onOperator={(input) =>
+                void runOperator(() =>
+                  trackingOperator.mutateAsync({
+                    sceneId,
+                    operator: input.operator as
+                      | 'addTrack' | 'deleteTrack' | 'addMarker' | 'clearTrackPath'
+                      | 'copyTrack' | 'joinTracks' | 'averageTracks' | 'filterTracks'
+                      | 'refineTrack' | 'solveCamera' | 'setupScene' | 'addMask'
+                      | 'addMaskLayer' | 'addMaskPoint' | 'exportTracking',
+                    ...(input.trackId ? { trackId: input.trackId } : {}),
+                    ...(input.otherTrackId ? { otherTrackId: input.otherTrackId } : {}),
+                    ...(input.maskId ? { maskId: input.maskId } : {}),
+                    ...(input.layerId ? { layerId: input.layerId } : {}),
+                    ...(input.name ? { name: input.name } : {}),
+                    ...(input.frame !== undefined ? { frame: input.frame } : {}),
+                    ...(input.x !== undefined ? { x: input.x } : {}),
+                    ...(input.y !== undefined ? { y: input.y } : {}),
+                    ...(input.maxError !== undefined ? { maxError: input.maxError } : {}),
                   }),
                 )
               }
