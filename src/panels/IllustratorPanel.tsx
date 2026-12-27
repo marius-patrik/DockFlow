@@ -17,6 +17,7 @@ import {
 import { FilePanel } from '@/components/illustrator/FilePanel';
 import { PrepressPanel } from '@/components/illustrator/PrepressPanel';
 import { SelectionPanel } from '@/components/illustrator/SelectionPanel';
+import { ShapesPanel } from '@/components/illustrator/ShapesPanel';
 import { StructurePanel } from '@/components/illustrator/StructurePanel';
 import { SymbolsPanel } from '@/components/illustrator/SymbolsPanel';
 import { TransparencyPanel } from '@/components/illustrator/TransparencyPanel';
@@ -106,6 +107,15 @@ import {
   ungroupNode,
   zoomToFit,
 } from '@/lib/illustrator/structure';
+import {
+  arrowAdjustShape,
+  constrainAngle,
+  createShapeNode,
+  dragShapeBounds,
+  tildeDuplicateOffsets,
+  type PrimitiveKind,
+  type ShapeSpec,
+} from '@/lib/illustrator/shapes';
 import { applySymbolismTool, type SymbolismTool } from '@/lib/illustrator/symbols';
 import { applyWarpBrushToSelection, type WarpBrushTool } from '@/lib/illustrator/warp-brush';
 import { useToolbarContributions } from '@/lib/toolbar';
@@ -126,6 +136,13 @@ type Tool =
   | 'ellipse'
   | 'line'
   | 'polygon'
+  | 'rounded-rect'
+  | 'star'
+  | 'arc'
+  | 'spiral'
+  | 'grid-rect'
+  | 'grid-polar'
+  | 'flare'
   | 'text'
   | 'type-path'
   | 'type-vertical'
@@ -153,6 +170,13 @@ const TOOLS: { id: Tool; label: string; shortcut: string }[] = [
   { id: 'ellipse', label: 'Ellipse', shortcut: 'L' },
   { id: 'line', label: 'Line', shortcut: '\\' },
   { id: 'polygon', label: 'Polygon', shortcut: '' },
+  { id: 'rounded-rect', label: 'Rounded Rectangle', shortcut: '' },
+  { id: 'star', label: 'Star', shortcut: '' },
+  { id: 'arc', label: 'Arc', shortcut: '' },
+  { id: 'spiral', label: 'Spiral', shortcut: '' },
+  { id: 'grid-rect', label: 'Rectangular Grid', shortcut: '' },
+  { id: 'grid-polar', label: 'Polar Grid', shortcut: '' },
+  { id: 'flare', label: 'Flare', shortcut: '' },
   { id: 'text', label: 'Type', shortcut: 'T' },
   { id: 'type-path', label: 'Type on a Path', shortcut: 'Shift+T' },
   { id: 'type-vertical', label: 'Vertical Type', shortcut: 'Alt+T' },
@@ -226,6 +250,7 @@ export function IllustratorPanel() {
     | 'export'
     | 'workspace'
     | 'select'
+    | 'shapes'
     | 'file'
   >('appearance');
   const [tabOrder, setTabOrder] = useState<string[]>([]);
@@ -257,6 +282,10 @@ export function IllustratorPanel() {
     widthPoint?: { nodeId: string; position: number };
     startDoc?: VectorDocument;
     puppetPin?: number;
+    shapeSpec?: ShapeSpec;
+    tilde?: boolean;
+    space?: boolean;
+    lastPoint?: Vec;
   } | null>(null);
   const undoRef = useRef<VectorDocument[]>([]);
   const redoRef = useRef<VectorDocument[]>([]);
@@ -392,24 +421,52 @@ export function IllustratorPanel() {
     });
     selectOnly(node.id);
   };
+  const TOOL_KIND: Partial<Record<Tool, PrimitiveKind>> = {
+    rect: 'rectangle',
+    'rounded-rect': 'rounded-rectangle',
+    ellipse: 'ellipse',
+    line: 'line',
+    polygon: 'polygon',
+    star: 'star',
+    arc: 'arc',
+    spiral: 'spiral',
+    'grid-rect': 'rectangular-grid',
+    'grid-polar': 'polar-grid',
+    flare: 'flare',
+  };
   const shapeNode = (
-    shape: 'rect' | 'ellipse' | 'line' | 'polygon',
+    creating: string,
     start: Vec,
     end: Vec,
-  ): VectorNode => ({
-    kind: 'shape',
-    id: newId(),
-    name: shape,
-    shape,
-    x: Math.min(start.x, end.x),
-    y: Math.min(start.y, end.y),
-    width: Math.abs(end.x - start.x),
-    height: Math.abs(end.y - start.y),
-    sides: 6,
-    appearance: defaultAppearance(),
-    visible: true,
-    locked: false,
-  });
+    event: React.PointerEvent,
+    spec?: ShapeSpec,
+  ): VectorNode => {
+    const kind = TOOL_KIND[creating as Tool] ?? 'rectangle';
+    const constrainedEnd = kind === 'line' && event.shiftKey ? constrainAngle(start, end) : end;
+    const bounds = dragShapeBounds(start, constrainedEnd, {
+      fromCentre: event.altKey,
+      constrain: event.shiftKey && kind !== 'line',
+    });
+    return createShapeNode(
+      {
+        kind,
+        sides: kind === 'star' ? 5 : 6,
+        cornerRadius: kind === 'rounded-rectangle' ? 16 : undefined,
+        ...spec,
+        ...bounds,
+        ...(kind === 'line'
+          ? {
+              x: start.x,
+              y: start.y,
+              width: constrainedEnd.x - start.x,
+              height: constrainedEnd.y - start.y,
+            }
+          : {}),
+      },
+      selected?.appearance ? structuredClone(selected.appearance) : defaultAppearance(),
+      newId,
+    );
+  };
 
   const onPointerDown = (event: React.PointerEvent<HTMLCanvasElement>) => {
     const point = toCanvas(event);
@@ -631,7 +688,16 @@ export function IllustratorPanel() {
     } else if (tool === 'text') {
       dragRef.current = { start: point, creating: 'text-area' };
     } else {
-      dragRef.current = { start: point, creating: tool };
+      dragRef.current = {
+        start: point,
+        creating: tool,
+        shapeSpec: {
+          kind: TOOL_KIND[tool] ?? 'rectangle',
+          sides: tool === 'star' ? 5 : 6,
+          cornerRadius: 16,
+        },
+        lastPoint: point,
+      };
     }
   };
   const finishPen = (pen: Vec[]) => {
@@ -813,6 +879,13 @@ export function IllustratorPanel() {
     const drag = dragRef.current;
     if (!drag) return;
     const point = toCanvas(event);
+    if (drag.creating && drag.space && drag.lastPoint) {
+      drag.start = {
+        x: drag.start.x + point.x - drag.lastPoint.x,
+        y: drag.start.y + point.y - drag.lastPoint.y,
+      };
+    }
+    drag.lastPoint = point;
     if (tool === 'artboard' && drag.creating?.startsWith('artboard-move:') && drag.startDoc) {
       const boardId = drag.creating.slice('artboard-move:'.length);
       const board = drag.startDoc.artboards.find((b) => b.id === boardId);
@@ -1016,8 +1089,29 @@ export function IllustratorPanel() {
       }
       dragRef.current = null;
     } else if (drag?.creating) {
-      const node = shapeNode(drag.creating as 'rect', drag.start, toCanvas(event));
-      if (node.kind === 'shape' && node.width > 2 && node.height > 2) addNode(node);
+      const end = toCanvas(event);
+      const node = shapeNode(drag.creating, drag.start, end, event, drag.shapeSpec);
+      const bounds = dragShapeBounds(drag.start, end);
+      if (bounds.width > 2 || bounds.height > 2) {
+        if (drag.tilde) {
+          const copies = tildeDuplicateOffsets(
+            { x: end.x - drag.start.x, y: end.y - drag.start.y },
+            4,
+          ).map((offset) => ({
+            ...translateNode(structuredClone(node), offset.x, offset.y),
+            id: newId(),
+          }));
+          commit({
+            ...doc,
+            nodes: [
+              ...doc.nodes,
+              { ...node, layerId: doc.activeLayerId },
+              ...copies.map((c) => ({ ...c, layerId: doc.activeLayerId })),
+            ],
+          });
+          selectOnly(node.id);
+        } else addNode(node);
+      }
       dragRef.current = null;
     } else if (drag && !drag.pen) {
       dragRef.current = null;
@@ -1437,6 +1531,12 @@ export function IllustratorPanel() {
     // biome-ignore lint/a11y/noStaticElementInteractions: panel-level tool shortcuts
     <div
       className="flex h-full min-h-0"
+      onKeyUp={(event) => {
+        if (dragRef.current && (event.key === ' ' || event.key === '~' || event.key === '`')) {
+          dragRef.current.space = false;
+          dragRef.current.tilde = false;
+        }
+      }}
       onKeyDown={(event) => {
         const target = event.target as HTMLElement;
         if (
@@ -1504,6 +1604,26 @@ export function IllustratorPanel() {
           return;
         }
         const key = event.key.toLowerCase();
+        if (dragRef.current?.creating && (key === '~' || key === '`')) {
+          dragRef.current.tilde = true;
+          return;
+        }
+        if (dragRef.current?.creating && key === ' ') {
+          dragRef.current.space = true;
+          event.preventDefault();
+          return;
+        }
+        if (dragRef.current?.creating && dragRef.current.shapeSpec && key.startsWith('arrow')) {
+          event.preventDefault();
+          dragRef.current.shapeSpec = arrowAdjustShape(
+            dragRef.current.shapeSpec,
+            key.slice(5) as 'up' | 'down' | 'left' | 'right',
+          );
+          setStatus(
+            `Shape: sides ${dragRef.current.shapeSpec.sides ?? '—'}, radius ${dragRef.current.shapeSpec.cornerRadius ?? '—'}`,
+          );
+          return;
+        }
         if (key.startsWith('arrow') && selection.length) {
           event.preventDefault();
           const step = event.shiftKey ? 10 : 1;
@@ -1825,6 +1945,7 @@ export function IllustratorPanel() {
               ['export', 'Export'],
               ['workspace', 'Workspace'],
               ['select', 'Select'],
+              ['shapes', 'Shapes'],
             ] as const
           )
             .slice()
@@ -1994,6 +2115,9 @@ export function IllustratorPanel() {
                 }}
                 onStatus={setStatus}
               />
+            )}
+            {sidebarTab === 'shapes' && (
+              <ShapesPanel doc={doc} selected={selected} commit={commit} select={selectOnly} />
             )}
             {sidebarTab === 'styles' && (
               <GraphicStylesPanel

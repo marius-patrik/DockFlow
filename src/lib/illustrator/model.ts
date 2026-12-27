@@ -925,6 +925,8 @@ export interface VectorDocument {
     highlightAnchorsOnHover: boolean;
     /** Scale strokes & effects with bounding-box transforms (§5). */
     scaleStrokesAndEffects: boolean;
+    /** Bounds include stroke weight (preview) vs geometry only (§4). */
+    usePreviewBounds: boolean;
   };
 }
 let counter = 0;
@@ -1283,6 +1285,7 @@ export function createDocument(name = 'Untitled artwork'): VectorDocument {
       objectSelectionByPathOnly: false,
       highlightAnchorsOnHover: true,
       scaleStrokesAndEffects: false,
+      usePreviewBounds: false,
     },
   };
 }
