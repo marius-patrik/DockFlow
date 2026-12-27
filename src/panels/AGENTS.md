@@ -1,0 +1,26 @@
+# src/panels — agent notes
+
+Root rules: [`../../.agents/AGENTS.md`](../../.agents/AGENTS.md) (binding).
+This file adds only panel-local gotchas; keep it short.
+
+- Panels are content-focused: no secondary headers/toolbars inside
+  panels by default; actions register with the global toolbar /
+  context-menu / omnibar / keybinding hook systems. Sidebars,
+  composers, find bars, canvas palettes+inspectors are content and
+  stay in-panel.
+- Every panel surface is ultracustomizable through the shared
+  systems (theme vars, spacing token, highlight style, context
+  targets) — no profile special-case components, no hardcoded
+  palette colours or arbitrary px (ratcheted).
+- Server processing, client frontend: heavy work (calc, parsing,
+  conversion, search, rendering pipelines) runs server-side behind
+  tRPC; the panel renders and holds UI state. New procedures
+  auto-project as MCP tools with the same gates.
+- Parity boxes in `docs/parity/` flip only after verification;
+  compound boxes stay unchecked by convention where noted. Docs,
+  PRD, what's-new and changelog update in the same change.
+- Empty/loading/error states, form-error summaries (never a silently
+  disabled submit), reduced motion, and EN/CS/SK strings are part of
+  done, not polish-later.
+- Check after merge: hard-reload, open the panel, exercise the new
+  surface; API restart if procedures changed, `db:push` if schema did.
