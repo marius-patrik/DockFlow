@@ -1638,3 +1638,9 @@ Older entries: `docs/maintenance-log-archive.md`.
   (`appearance.fontSizeFloor` raised over `appearance.fontSize`,
   independent of UI zoom); both theme-managed, pure resolvers in
   `src/lib/accessibility/`, unit-tested. STYLING-ENGINE 171→173 done.
+- 2026-12-27: UX phase 17 first-use coach marks
+  (docs/plans/ux-phase17.md): one-at-a-time marks for omnibar,
+  global toolbar, pinned placement, context menus, anchored to
+  shell-element ids (no profile special cases), dismiss-forever
+  localStorage, reduced-motion honoured; pure
+  `src/lib/coach-marks/` unit-tested 5/5, EN/CS/SK copy.

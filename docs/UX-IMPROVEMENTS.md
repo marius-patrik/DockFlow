@@ -97,9 +97,14 @@ UX-fix screenshot sets (`profile-*.png`, `ux-*.png`, `toolbar-*.png`,
 - [ ] **P1** Progressive disclosure: advanced surfaces (shell-layout edit,
   theme stack editor, context-menu editor) introduce themselves on first
   open with a one-line purpose + link to help.
-- [ ] **P1** First-use coach marks for omnibar, context menus, global
+- [x] **P1** First-use coach marks for omnibar, context menus, global
   toolbar, pinned placement — one at a time, dismiss forever, respect
-  reduced motion.
+  reduced motion. (Phase 17, docs/plans/ux-phase17.md: marks anchor
+  to shell-element ids so profiles place/restyle them as data, a
+  hidden element's mark waits unseen, Skip tour/Escape dismiss
+  forever via localStorage, no animation under reduced motion;
+  pure logic unit-tested 5/5; EN/CS/SK copy. Headless screenshot
+  pending.)
 - [ ] **P1** Import/migrate flows: VS Code settings/theme, browser
   bookmarks/passwords, Bitwarden export, existing git repos — with
   preview + undo.
