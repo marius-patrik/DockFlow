@@ -40,7 +40,13 @@ via/hole/annular/hole-to-hole/copper-to-edge/silk/text/diff-pair
 checks, severity config + exclusions, text/JSON/HTML report —
 connectivity percentage and board statistics;
 `src/lib/kicad/board-setup.ts`, `kicad.setup.*` MCP tools, Board setup
-sidebar section in the PCB editor) implemented
+sidebar section in the PCB editor) + slice 10 (placement operations:
+courtyard-edge align, equal-centre distribute, grid/circle arrange,
+linear/grid/circular arrays with sequential reference numbering,
+duplicate-with-next-reference, exact X/Y/any-angle/side position edits,
+footprint lock enforced across drag/rotate/flip/delete/group ops;
+`src/lib/kicad/placement.ts`, `kicad.placement.*` MCP tools, Placement
+sidebar section with Shift-click multi-select) implemented
 2026-12-27; tracked in
 `docs/parity/kicad.md`. Positive statements only;
 this file is the contract the code is built against. Every dependency

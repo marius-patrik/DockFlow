@@ -105,6 +105,7 @@ import {
 } from '../lib/kicad/symbol-library';
 import { boardInput, pointInput as point, toBoard } from './kicad-board-input';
 import { kicadLibraryRouter } from './kicad-library';
+import { kicadPlacementRouter } from './kicad-placement';
 import { kicadSetupRouter } from './kicad-setup';
 import { protectedProcedure, t } from './procedure';
 
@@ -178,6 +179,7 @@ function symbolSummary(def: SymbolDef) {
 export const kicadRouter = t.router({
   files: kicadLibraryRouter,
   setup: kicadSetupRouter,
+  placement: kicadPlacementRouter,
   library: t.router({
     search: protectedProcedure
       .input(z.object({ query: z.string().max(200).default('') }))
