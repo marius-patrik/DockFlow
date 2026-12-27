@@ -528,7 +528,18 @@ export const THEME_VARIABLES: ThemeVariable[] = [
     dark: 'var(--shadow-lg)',
     light: 'var(--shadow-lg)',
   },
-  length('Dock', 'dock-button-radius', 'Dock button radius', '0.5rem', 0, 2, 0.125, 'rem'),
+  // Concentric by construction (§G): dock radius minus dock padding,
+  // like --menu-item-radius; an explicit value still wins.
+  length(
+    'Dock',
+    'dock-button-radius',
+    'Dock button radius (concentric)',
+    'max(0px, calc(var(--dock-radius) - var(--dock-padding)))',
+    0,
+    2,
+    0.125,
+    'rem',
+  ),
   color(
     'Dock',
     'dock-button-hover-background',
@@ -563,6 +574,17 @@ export const THEME_VARIABLES: ThemeVariable[] = [
   },
   length('Shell', 'statusbar-font-size', 'Status bar font size', '12px', 9, 18, 1),
   length('Shell', 'omnibar-radius', 'Omnibar radius', '999px', 0, 999, 1),
+  // Concentric by construction (§G): pill radius minus the one-spacing
+  // inset the badge/submit disc sits at inside the omnibar.
+  length(
+    'Shell',
+    'omnibar-chip-radius',
+    'Omnibar chip radius (concentric)',
+    'max(0px, calc(var(--omnibar-radius) - var(--shell-spacing)))',
+    0,
+    999,
+    1,
+  ),
   color(
     'Shell',
     'omnibar-background',
@@ -1386,13 +1408,7 @@ export const THEME_VARIABLES: ThemeVariable[] = [
   // match colours. Profiles ship exact values (VS Code
   // ship exact values (VS Code searchEditor.findMatch* /
   // editor.findMatch* as colour-layer data).
-  color(
-    'Search',
-    'search-match-background',
-    'Search match background',
-    '#ea5c0055',
-    '#f8c9ab',
-  ),
+  color('Search', 'search-match-background', 'Search match background', '#ea5c0055', '#f8c9ab'),
   color('Search', 'search-match-border', 'Search match border', '#ea5c00', '#ea5c00'),
   color(
     'Search',
@@ -1415,20 +1431,8 @@ export const THEME_VARIABLES: ThemeVariable[] = [
     'var(--muted-foreground)',
     'var(--muted-foreground)',
   ),
-  color(
-    'Search',
-    'editor-find-match-background',
-    'Editor find match',
-    '#515c6a',
-    '#a8ac94',
-  ),
-  color(
-    'Search',
-    'editor-find-match-border',
-    'Editor find match border',
-    '#ea5c00',
-    '#ea5c00',
-  ),
+  color('Search', 'editor-find-match-background', 'Editor find match', '#515c6a', '#a8ac94'),
+  color('Search', 'editor-find-match-border', 'Editor find match border', '#ea5c00', '#ea5c00'),
   color(
     'Search',
     'editor-find-match-highlight-background',
@@ -1655,16 +1659,7 @@ export const THEME_VARIABLES: ThemeVariable[] = [
     dark: 'none',
     light: 'none',
   },
-  length(
-    'Shell',
-    'window-title-max-width',
-    'Window title max width',
-    '32rem',
-    4,
-    64,
-    0.5,
-    'rem',
-  ),
+  length('Shell', 'window-title-max-width', 'Window title max width', '32rem', 4, 64, 0.5, 'rem'),
   num('Shell', 'window-title-opacity', 'Window title opacity', '1', 0, 1, 0.05),
   length(
     'Shell',

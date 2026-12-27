@@ -228,7 +228,7 @@ function OmnibarBar({ variant }: { variant: OmnibarVariant }) {
   // No scope pill: context comes from the navigator select, so the bar
   // carries only a plain leading icon at the spacing inset.
   const badgeClass = cn(
-    'h-[calc(var(--chrome-element-height)-2*var(--shell-spacing))] min-w-[calc(var(--chrome-element-height)-2*var(--shell-spacing))] rounded-full px-[var(--shell-spacing)]',
+    'h-[calc(var(--chrome-element-height)-2*var(--shell-spacing))] min-w-[calc(var(--chrome-element-height)-2*var(--shell-spacing))] rounded-(--omnibar-chip-radius) px-[var(--shell-spacing)]',
     variant === 'floating' &&
       'h-[var(--chrome-element-height)] min-w-[var(--chrome-element-height)]',
   );
@@ -355,12 +355,12 @@ function OmnibarBar({ variant }: { variant: OmnibarVariant }) {
           <button
             type="button"
             aria-label={contribution.submitLabel ?? t('omnibar.open', { defaultValue: 'Open' })}
-            className="group flex shrink-0 items-center justify-center rounded-full px-0 text-muted-foreground outline-none focus-visible:ring-2 focus-visible:ring-ring/50 disabled:opacity-40"
+            className="group flex shrink-0 items-center justify-center rounded-(--omnibar-chip-radius) px-0 text-muted-foreground outline-none focus-visible:ring-2 focus-visible:ring-ring/50 disabled:opacity-40"
             disabled={contribution.disabled || (multiline && !value.trim())}
             onMouseDown={(event) => event.preventDefault()}
             onClick={submit}
           >
-            <span className="flex size-[calc(var(--chrome-element-height)-2*var(--shell-spacing))] items-center justify-center rounded-full transition-colors group-hover:bg-accent group-hover:text-accent-foreground">
+            <span className="flex size-[calc(var(--chrome-element-height)-2*var(--shell-spacing))] items-center justify-center rounded-(--omnibar-chip-radius) transition-colors group-hover:bg-accent group-hover:text-accent-foreground">
               <SubmitIcon size={13} />
             </span>
           </button>
