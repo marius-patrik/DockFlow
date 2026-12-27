@@ -2114,3 +2114,7 @@ Older entries: `docs/maintenance-log-archive.md`.
   12 parity boxes flipped (180 checked / 351 open), unit tests
   10/10 incl. real sandbox refusals + kicad-smoke all ok.
   Net-class scripting objects remain.
+- 2026-12-27: Code quality: `src/server/music.ts` split (1151 -> 45) —
+  procedure groups + one-function-per-file helpers in
+  `src/server/music/`, router composition only in `music.ts`;
+  behaviour identical (109 procedures, same names/order).
