@@ -38,8 +38,8 @@ import {
   multiresStatistics,
   type SculptMultiresOperator,
 } from '../lib/blender/sculpt-multires';
-import { loadObject, loadScene, saveDocument } from './blender-scene-store';
 import { paintBrushInput } from './blender-paint-input';
+import { loadObject, loadScene, saveDocument } from './blender-scene-store';
 import {
   sculptBrushInput,
   sculptDabInput,

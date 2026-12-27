@@ -193,11 +193,7 @@ export function brushTextureWeight(
   let point3d: Vec3 = vertex;
   if (texture.mapping === '3d') {
     const s = texture.scale;
-    point3d = [
-      vertex[0] * s + texture.offset[0],
-      vertex[1] * s + texture.offset[1],
-      vertex[2] * s,
-    ];
+    point3d = [vertex[0] * s + texture.offset[0], vertex[1] * s + texture.offset[1], vertex[2] * s];
     u = point3d[0];
     v = point3d[1];
     // Checker/stripes/rings in 3D use the XY projection of the

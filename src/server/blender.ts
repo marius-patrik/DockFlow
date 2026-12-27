@@ -47,8 +47,8 @@ import { latticeInput } from './blender-lattice-input';
 import { meshOperatorInput } from './blender-mesh-operator-input';
 import { metaballProcedures } from './blender-metaball';
 import { metaballElementTypeInput, metaballInput } from './blender-metaball-input';
-import { paintBrushInput } from './blender-paint-input';
 import { paintProcedures } from './blender-paint';
+import { paintBrushInput } from './blender-paint-input';
 import { sceneObjectProcedures } from './blender-scene-objects';
 import {
   cameraInput,

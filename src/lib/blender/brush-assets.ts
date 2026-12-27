@@ -98,10 +98,13 @@ export function normalizeBrushAsset(value: unknown): BrushAsset | null {
   const mode = BRUSH_ASSET_MODES.includes(value.mode as BrushAssetMode)
     ? (value.mode as BrushAssetMode)
     : 'sculpt';
-  const name = typeof value.name === 'string' && value.name.trim() ? value.name.trim().slice(0, 80) : null;
+  const name =
+    typeof value.name === 'string' && value.name.trim() ? value.name.trim().slice(0, 80) : null;
   if (!name) return null;
   const id =
-    typeof value.id === 'string' && value.id ? value.id.slice(0, 100) : `asset:${name.toLowerCase()}`;
+    typeof value.id === 'string' && value.id
+      ? value.id.slice(0, 100)
+      : `asset:${name.toLowerCase()}`;
   if (mode === 'sculpt') {
     const brush = isRecord(value.sculptBrush)
       ? normalizeSculptBrush(value.sculptBrush as unknown as SculptBrush)
@@ -131,7 +134,11 @@ export function normalizeBrushAssets(value: unknown): BrushAsset[] {
 }
 
 /** Blender-style unique name within a mode: `Name`, `Name.001`, … */
-export function uniqueBrushAssetName(assets: BrushAsset[], mode: BrushAssetMode, base: string): string {
+export function uniqueBrushAssetName(
+  assets: BrushAsset[],
+  mode: BrushAssetMode,
+  base: string,
+): string {
   const names = new Set(assets.filter((a) => a.mode === mode).map((a) => a.name));
   const trimmed = base.trim().slice(0, 80) || 'Brush';
   if (!names.has(trimmed)) return trimmed;
