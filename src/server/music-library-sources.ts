@@ -114,7 +114,7 @@ export const musicLibrarySourceProcedures = {
         path: z.string().max(1024).optional(),
       }),
     )
-    .query(({ input }) => {
+    .mutation(({ input }) => {
       const { kind, ...config } = input;
       return validateRemoteSource(kind, config);
     }),
