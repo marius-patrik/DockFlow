@@ -448,41 +448,41 @@
 
 ## 11. Brushes
 
-- [ ] Brushes panel: library grid/list, apply to selected path, remove brush stroke
-- [ ] Calligraphic brush: angle, roundness, diameter, variation fixed/random/pressure/tilt/bearing/rotation
-- [ ] Scatter brush: artwork, size/spacing/scatter/rotation variation, rotation relative to path/page
-- [ ] Art brush: artwork stretched along path, direction, scale options, overlap handling
-- [ ] Pattern brush: side/corner/start/end tiles, scale, spacing, fit (stretch/add space/approximate path)
-- [ ] Bristle brush: shape, length, density, thickness, paint opacity, stiffness (raster-rendered stroke status)
-- [ ] Brush options dialogs edit existing brush with apply-to-existing-strokes prompt
-- [ ] New brush from selected artwork (scatter/art/pattern) and from scratch (calligraphic/bristle)
-- [ ] Brush libraries: built-in sets (artistic, borders, decorative, vector packs), open/save library
-- [ ] Brush stroke colourisation: none, tints, tints and shades, hue shift with key colour
-- [ ] Width tool (Shift+W): add/move/delete width points, Alt asymmetric, copy width point
-- [ ] Width points stored per stroke; width profile save as preset (§9)
-- [ ] Paintbrush tool (B): draw with current brush, fidelity/smoothness, keep/edit selected options
-- [ ] Brush stroke expand appearance to paths/raster per brush type
-- [ ] Pressure/tilt/stylus input drives brush variation live with preview
-- [ ] Brushes on text paths and shape strokes via appearance
-- [ ] Unused brushes select/delete; brush name search in panel
+- [x] Brushes panel: library grid/list, apply to selected path, remove brush stroke (slice 5; unit tests + illustrator-smoke)
+- [x] Calligraphic brush: angle, roundness, diameter, variation fixed/random/pressure/tilt/bearing/rotation (slice 5; unit tests + illustrator-smoke)
+- [x] Scatter brush: artwork, size/spacing/scatter/rotation variation, rotation relative to path/page (slice 5; unit tests + illustrator-smoke)
+- [ ] Art brush: artwork stretched along path, direction, scale options, overlap handling (slice 5 partial: stretch/proportional + direction landed; overlap handling and between-guides are stored options, evaluation approximates)
+- [x] Pattern brush: side/corner/start/end tiles, scale, spacing, fit (stretch/add space/approximate path) (slice 5; unit tests + illustrator-smoke)
+- [x] Bristle brush: shape, length, density, thickness, paint opacity, stiffness (raster-rendered stroke status) (slice 5; unit tests + illustrator-smoke)
+- [ ] Brush options dialogs edit existing brush with apply-to-existing-strokes prompt (slice 5 partial: options panel edits live and strokes re-render; no apply-to-existing prompt because references are live)
+- [x] New brush from selected artwork (scatter/art/pattern) and from scratch (calligraphic/bristle) (slice 5; unit tests + illustrator-smoke)
+- [ ] Brush libraries: built-in sets (artistic, borders, decorative, vector packs), open/save library (slice 5 partial: built-in artistic/borders/decorative sets; library open/save files pending)
+- [x] Brush stroke colourisation: none, tints, tints and shades, hue shift with key colour (slice 5; unit tests + illustrator-smoke)
+- [x] Width tool (Shift+W): add/move/delete width points, Alt asymmetric, copy width point (slice 5; unit tests + illustrator-smoke)
+- [x] Width points stored per stroke; width profile save as preset (§9) (slice 5; unit tests + illustrator-smoke)
+- [ ] Paintbrush tool (B): draw with current brush, fidelity/smoothness, keep/edit selected options (slice 5 partial: paintbrush + smoothing + pressure capture; fidelity/keep-selected options pending)
+- [x] Brush stroke expand appearance to paths/raster per brush type (slice 5; unit tests + illustrator-smoke)
+- [ ] Pressure/tilt/stylus input drives brush variation live with preview (slice 5 partial: pressure samples captured and drive variation; tilt/bearing/rotation are path-direction driven, no live preview)
+- [x] Brushes on text paths and shape strokes via appearance (slice 5; unit tests + illustrator-smoke)
+- [ ] Unused brushes select/delete; brush name search in panel (slice 5 partial: search + delete unused; select-unused pending)
 
 ## 12. Symbols
 
-- [ ] Symbols panel: library grid/list, place instance by click/drag
-- [ ] Symbol definition from selected artwork (static vs dynamic symbol choice)
-- [ ] Dynamic symbols: instance overrides (colour/appearance edits stay linked)
-- [ ] Edit symbol in isolation; all instances update; exit isolation restores view
-- [ ] Break link to symbol (expand instance to group)
-- [ ] Redefine symbol from selected artwork; duplicate/delete symbol
-- [ ] Symbol options: name, export type (movie clip/graphic), registration point 9-point grid
-- [ ] Replace symbol instance with another symbol preserving transform
-- [ ] Symbolism tools: Symbol Sprayer (Shift+S) sets of instances
-- [ ] Symbol Shifter, Scruncher, Sizer, Spinner, Stainer, Screener, Styler tools with options dialogs (diameter, intensity, density)
-- [ ] Symbol set expand to instances; instances remain individually selectable
-- [ ] Symbol libraries: built-in sets, open/save library, persistent libraries
-- [ ] Symbols export to SVG as <symbol>/<use> with instance transforms (§26)
-- [ ] Symbol instance count + unused symbol cleanup
-- [ ] 9-slice scaling guides for symbols (Flash-era parity status)
+- [ ] Symbols panel: library grid/list, place instance by click/drag (slice 5 partial: grid/list + click/double-click place; drag placement pending)
+- [x] Symbol definition from selected artwork (static vs dynamic symbol choice) (slice 5; unit tests + illustrator-smoke)
+- [x] Dynamic symbols: instance overrides (colour/appearance edits stay linked) (slice 5; unit tests + illustrator-smoke)
+- [x] Edit symbol in isolation; all instances update; exit isolation restores view (slice 5; unit tests + illustrator-smoke)
+- [x] Break link to symbol (expand instance to group) (slice 5; unit tests + illustrator-smoke)
+- [x] Redefine symbol from selected artwork; duplicate/delete symbol (slice 5; unit tests + illustrator-smoke)
+- [x] Symbol options: name, export type (movie clip/graphic), registration point 9-point grid (slice 5; unit tests + illustrator-smoke)
+- [x] Replace symbol instance with another symbol preserving transform (slice 5; unit tests + illustrator-smoke)
+- [x] Symbolism tools: Symbol Sprayer (Shift+S) sets of instances (slice 5; unit tests + illustrator-smoke)
+- [x] Symbol Shifter, Scruncher, Sizer, Spinner, Stainer, Screener, Styler tools with options dialogs (diameter, intensity, density) (slice 5; unit tests + illustrator-smoke)
+- [x] Symbol set expand to instances; instances remain individually selectable (slice 5; unit tests + illustrator-smoke)
+- [ ] Symbol libraries: built-in sets, open/save library, persistent libraries (slice 5 partial: built-in sets in document; library open/save files pending)
+- [x] Symbols export to SVG as <symbol>/<use> with instance transforms (§26) (slice 5; unit tests + illustrator-smoke)
+- [x] Symbol instance count + unused symbol cleanup (slice 5; unit tests + illustrator-smoke)
+- [x] 9-slice scaling guides for symbols (Flash-era parity status) (slice 5; unit tests + illustrator-smoke)
 
 ## 13. Layers, Groups & Isolation
 
@@ -569,19 +569,19 @@
 
 ## 16. Masks, Transparency & Blend Modes
 
-- [ ] Clipping mask: make (Ctrl+7) top object clips group; release
-- [ ] Edit clipping path / edit contents toggles; clipping path appearance retained option
+- [x] Clipping mask: make (Ctrl+7) top object clips group; release (slice 5; unit tests + illustrator-smoke)
+- [ ] Edit clipping path / edit contents toggles; clipping path appearance retained option (slice 5 partial: edit clip/contents isolation landed; retained-appearance flag is model/render only, no toggle UI)
 - [ ] Clip to artboard option on export/print
-- [ ] Opacity mask: make from Transparency panel, thumbnail editing mode
-- [ ] Opacity mask: clip toggle, invert mask toggle, unlink mask transform
-- [ ] Release opacity mask; mask artwork editable in isolation
-- [ ] Transparency panel: object opacity slider/%, blend mode dropdown
-- [ ] Blend modes: Normal, Darken, Multiply, Colour Burn, Lighten, Screen, Colour Dodge, Overlay, Soft Light, Hard Light, Difference, Exclusion, Hue, Saturation, Colour, Luminosity
-- [ ] Isolate blending toggle (group/layer)
-- [ ] Knockout group toggle + knockout shape per object (Attributes panel)
-- [ ] Opacity/blend per fill, stroke, effect, group, layer (§7)
-- [ ] Transparency grid show/hide + grid size/colours in Document Setup
-- [ ] Flatten transparency: preset (high/medium/low resolution), raster/vector balance, line art/text resolution, gradient/mesh resolution, convert text/outlines, clip complex regions
+- [ ] Opacity mask: make from Transparency panel, thumbnail editing mode (slice 5 partial: make + isolation editing; mask thumbnail pending)
+- [x] Opacity mask: clip toggle, invert mask toggle, unlink mask transform (slice 5; unit tests + illustrator-smoke)
+- [x] Release opacity mask; mask artwork editable in isolation (slice 5; unit tests + illustrator-smoke)
+- [x] Transparency panel: object opacity slider/%, blend mode dropdown (slice 5; unit tests + illustrator-smoke)
+- [x] Blend modes: Normal, Darken, Multiply, Colour Burn, Lighten, Screen, Colour Dodge, Overlay, Soft Light, Hard Light, Difference, Exclusion, Hue, Saturation, Colour, Luminosity (slice 5; unit tests + illustrator-smoke)
+- [ ] Isolate blending toggle (group/layer) (slice 5 partial: toggle + SVG isolation; GPU/Canvas compositing is sequential, not group-isolated)
+- [ ] Knockout group toggle + knockout shape per object (Attributes panel) (slice 5 partial: toggles in model/panel; knockout compositing pending)
+- [ ] Opacity/blend per fill, stroke, effect, group, layer (§7) (slice 5 partial: per fill/stroke/group/object; effect and layer appearance pending)
+- [ ] Transparency grid show/hide + grid size/colours in Document Setup (slice 5 partial: show + size + checkerboard render; grid colours are document data, no picker UI)
+- [ ] Flatten transparency: preset (high/medium/low resolution), raster/vector balance, line art/text resolution, gradient/mesh resolution, convert text/outlines, clip complex regions (slice 5 partial: vector flatten evaluates brushes/symbols/groups and preserves clip/mask groups; raster balance/resolution options pending)
 - [ ] Transparency flattener preview highlighting affected regions
 - [ ] Alpha channel preservation in raster export (PNG/TIFF/PSD)
 - [ ] Blend mode + spot colour interaction warnings (separations preview §21)

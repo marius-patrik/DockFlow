@@ -633,11 +633,19 @@ const {
 } = await import('../src/lib/illustrator/text');
 const { layoutTextNode, listFonts, listGlyphs } = await import('../src/server/illustrator-text');
 check('change case title', changeCase('hello brave WORLD', 'title') === 'Hello Brave World');
-check('change case sentence', changeCase('hello. brave world', 'sentence') === 'Hello. Brave world');
+check(
+  'change case sentence',
+  changeCase('hello. brave world', 'sentence') === 'Hello. Brave world',
+);
 check('smart punctuation', smartPunctuation('"hi" -- 1/2...') === '“hi” — ½…');
 check('hyphenation points', hyphenationPoints('hyphenation').length > 0);
 check('hyphenation cs', hyphenationPoints('příliš', 'cs').length >= 0);
-const wrapped = wrapText('one two three four five', (t) => t.length * 10, () => 90, { maxLines: 2 });
+const wrapped = wrapText(
+  'one two three four five',
+  (t) => t.length * 10,
+  () => 90,
+  { maxLines: 2 },
+);
 check('wrap lines + overflow', wrapped.lines.length === 2 && wrapped.overflow.length > 0);
 const textDoc = createDocument();
 const areaNode = {
@@ -668,11 +676,17 @@ const pathNode = {
   id: 'path-1',
   mode: 'path' as const,
   text: 'On a path',
-  pathSubpaths: [{ closed: false, anchors: [{ point: { x: 0, y: 100 } }, { point: { x: 300, y: 100 } }] }],
+  pathSubpaths: [
+    { closed: false, anchors: [{ point: { x: 0, y: 100 } }, { point: { x: 300, y: 100 } }] },
+  ],
 };
 const pathLayout = await layoutTextNode(textDoc, pathNode);
 check('type on path glyphs', pathLayout.glyphSubpaths.length > 5);
-const verticalLayout = await layoutTextNode(textDoc, { ...areaNode, mode: 'vertical' as const, text: 'ABC' });
+const verticalLayout = await layoutTextNode(textDoc, {
+  ...areaNode,
+  mode: 'vertical' as const,
+  text: 'ABC',
+});
 check('vertical type', verticalLayout.glyphSubpaths.length > 0 && verticalLayout.height > 0);
 const outlines = createOutlines({ ...areaNode, glyphSubpaths: layout.glyphSubpaths });
 check('create outlines', outlines.kind === 'path' && outlines.subpaths.length > 10);
@@ -680,14 +694,118 @@ const replaced = findReplaceInDocument(textDoc, 'vector', 'Vector');
 check('find replace count', replaced.count === 1);
 textDoc.characterStyles = [{ id: 'cs1', name: 'Headline', attrs: { fontSize: 72, tracking: 50 } }];
 const styledAttrs = resolveTextAttrs(textDoc, { ...areaNode, characterStyleId: 'cs1' });
-check('character style resolves', styledAttrs.character.fontSize === 72 && styledAttrs.character.tracking === 50);
+check(
+  'character style resolves',
+  styledAttrs.character.fontSize === 72 && styledAttrs.character.tracking === 50,
+);
 check('fonts listed', listFonts().length >= 5);
 const glyphs = await listGlyphs('Noto Sans', 'a', 0, 10);
 check('glyph browser', glyphs.total > 100 && glyphs.features.includes('liga'));
 const liveSvg = exportSvg({
   ...textDoc,
-  nodes: [{ ...areaNode, glyphSubpaths: undefined, character: { fontFamily: 'Noto Serif', tracking: 100, underline: true }, paragraph: { align: 'center' as const } }],
+  nodes: [
+    {
+      ...areaNode,
+      glyphSubpaths: undefined,
+      character: { fontFamily: 'Noto Serif', tracking: 100, underline: true },
+      paragraph: { align: 'center' as const },
+    },
+  ],
 });
-check('svg live text attrs', liveSvg.includes('font-family="Noto Serif"') && liveSvg.includes('text-anchor="middle"'));
+check(
+  'svg live text attrs',
+  liveSvg.includes('font-family="Noto Serif"') && liveSvg.includes('text-anchor="middle"'),
+);
+
+// Slice 5: brushes, symbols, masks, transparency.
+import { applyBrush, expandStrokeItem } from '../src/lib/illustrator/brushes';
+import { evaluateDocument } from '../src/lib/illustrator/evaluate';
+import { makeClippingMask, makeOpacityMask } from '../src/lib/illustrator/masks';
+import { applySymbolismTool, placeSymbolInstance } from '../src/lib/illustrator/symbols';
+
+const slice5Doc = createDocument();
+slice5Doc.nodes = [
+  {
+    kind: 'shape',
+    id: 'art',
+    name: 'art',
+    shape: 'rect',
+    x: 0,
+    y: 0,
+    width: 200,
+    height: 150,
+    appearance: { items: [fillItem(solidPaint('#e03131'))], opacity: 1 },
+    visible: true,
+    locked: false,
+  },
+  {
+    kind: 'shape',
+    id: 'clip',
+    name: 'clip',
+    shape: 'ellipse',
+    x: 40,
+    y: 30,
+    width: 100,
+    height: 80,
+    appearance: { items: [fillItem(solidPaint('#ffffff'))], opacity: 1 },
+    visible: true,
+    locked: false,
+  },
+  {
+    kind: 'path',
+    id: 'stroke',
+    name: 'stroke',
+    subpaths: [
+      { closed: false, anchors: [{ point: { x: 0, y: 220 } }, { point: { x: 240, y: 220 } }] },
+    ],
+    appearance: { items: [strokeItem(solidPaint('#1c1c1e'), 2)], opacity: 1 },
+    visible: true,
+    locked: false,
+  },
+];
+const brushed = applyBrush(slice5Doc, ['stroke'], 'brush-pattern-diamonds');
+const strokeNode = brushed.nodes.find((n) => n.id === 'stroke');
+const brushItem = strokeNode?.appearance.items.find((i) => i.kind === 'stroke');
+check(
+  'pattern brush expands to tiles',
+  !!strokeNode &&
+    !!brushItem &&
+    (expandStrokeItem(brushed, strokeNode, brushItem)?.length ?? 0) > 3,
+);
+const clipped = makeClippingMask(brushed, ['art', 'clip']);
+check(
+  'clipping mask evaluates with clip polygons',
+  evaluateDocument(clipped).some((e) => e.clipPolygons),
+);
+const masked = makeOpacityMask(slice5Doc, ['art', 'clip']);
+check(
+  'opacity mask evaluates with mask shapes',
+  evaluateDocument(masked).some((e) => e.maskShapes),
+);
+const placed = placeSymbolInstance(clipped, 'symbol-star', { x: 320, y: 120 });
+const slice5Svg = exportSvg(placed.document);
+check(
+  'svg symbol/clip export',
+  slice5Svg.includes('<symbol') && slice5Svg.includes('<use') && slice5Svg.includes('<clipPath'),
+);
+check(
+  'svg symbol instance round-trips',
+  importSvg(slice5Svg).nodes.some((n) => n.kind === 'symbol'),
+);
+const sprayed = applySymbolismTool(
+  slice5Doc,
+  'sprayer',
+  { x: 200, y: 200 },
+  {
+    diameter: 200,
+    intensity: 60,
+    density: 50,
+    symbolId: 'symbol-star',
+  },
+);
+check(
+  'symbol sprayer creates a set',
+  sprayed.document.nodes.some((n) => n.kind === 'group' && n.symbolSet),
+);
 if (failures) process.exit(1);
 console.log('illustrator smoke: all ok');

@@ -1177,3 +1177,15 @@ Older entries: `docs/maintenance-log-archive.md`.
   (assets, unauth rejection, blocklist, SSRF guard, wisp loopback
   refusal), Biome clean on touched files (pre-existing naming/
   complexity warnings only), `filesOver800Lines` ratchet 43 -> 42.
+
+- 2026-12-27: Vector parity slice 5 (brushes, symbols, masks,
+  transparency; plan `docs/plans/illustrator-editor.md`, parity
+  53→82/714): brush definitions + width points in the model, pure
+  brush/symbol/mask/evaluate libs, group + symbol-instance nodes,
+  WebGPU fragment clip/mask test + transparency checkerboard, SVG
+  symbol/use/clipPath/mask export and use/metadata import, Brushes/
+  Symbols/Transparency panels, paintbrush/width/symbolism tools,
+  isolation editing, 23 new `illustrator.*` procedures (auto-MCP).
+  Verified: unit tests 12/12, illustrator-smoke all ok, Biome
+  error-clean on touched files; full tsc shows pre-existing errors
+  outside illustrator (sheet-formula-parser, document-list, kicad).

@@ -1,6 +1,6 @@
 # Plan + contract: Illustrator-parity vector editor panel
 
-Status: slices 1-4 landed 2026-12-27 (Patrik picked WebGPU custom renderer +
+Status: slices 1-5 landed 2026-12-27 (Patrik picked WebGPU custom renderer +
 Clipper2 + HarfBuzz + MuPDF): panel `illustrator` (display name Vector),
 scene model `src/lib/illustrator/` (document version 2: appearance stacks
 with multiple fills/strokes, solid/gradient/pattern paints, per-item
@@ -42,7 +42,30 @@ path/vertical tools, SVG live-text attrs round-trip; panel menus wired
 into the toolbar contribution (they were built but unmounted).
 Slice-4 partials: type inside closed path, touch type, text wrap,
 area auto-size/rows-columns, spellcheck, tabs/keep options, style
-redefine dialogs. Remaining slices per §7. Positive statements only; this file is the
+redefine dialogs. Slice 5 (Brushes, symbols, masks, transparency,
+parity 82/714): brush definitions in the document (calligraphic,
+scatter, art, pattern, bristle; built-in artistic/borders/decorative
+libraries, colourisation, seeded variation incl. captured pressure),
+width points + profiles, paintbrush (B) and width (Shift+W) tools,
+symbol definitions/instances (static/dynamic overrides, registration,
+9-slice, symbolism tools, isolation editing), group nodes with
+clipping groups and opacity masks, full 16 blend modes, transparency
+panel + grid, expand appearance and vector flatten transparency.
+One evaluated form (`src/lib/illustrator/evaluate.ts`) feeds the
+WebGPU renderer (fragment-shader clip/mask test), Canvas2D fallback
+and SVG export (`<symbol>`/`<use>`, `<clipPath>`, luminance `<mask>`,
+brush strokes expanded); server `illustrator.createBrush`/`applyBrush`/
+`updateBrush`/`deleteUnusedBrushes`/`expandBrushStrokes`/`createSymbol`/
+`placeSymbol`/`breakSymbolLink`/`replaceSymbol`/`redefineSymbol`/
+`duplicateSymbol`/`deleteUnusedSymbols`/`symbolInstanceCount`/
+`symbolism`/`expandSymbolSet`/`makeClippingMask`/`releaseClippingMask`/
+`makeOpacityMask`/`releaseOpacityMask`/`setOpacityMaskOptions`/
+`setTransparency`/`expandAppearance`/`flattenTransparency` auto-MCP.
+Slice-5 partials: art-brush overlap/between-guides evaluation, brush
+and symbol library files, paintbrush fidelity options, live stylus
+preview, symbol drag placement, mask thumbnail, group-isolated
+blending and knockout compositing, raster flatten balance.
+Remaining slices per §7. Positive statements only; this file is the
 contract the code is built against. Feature scope is the checklist in
 `docs/parity/illustrator.md` (714 boxes, 28 sections); parity means every
 box checked + verified. Dependency picks marked **DECISION (Patrik)**

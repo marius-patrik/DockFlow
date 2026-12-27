@@ -1,6 +1,13 @@
-import { paintBaseColor, paintColorAt, type Rgba01 } from '@/lib/illustrator/appearance';
+import {
+  colorToRgba01,
+  paintBaseColor,
+  paintColorAt,
+  type Rgba01,
+} from '@/lib/illustrator/appearance';
+import { type EvaluatedNode, evaluateDocument, type MaskShape } from '@/lib/illustrator/evaluate';
 import {
   type AppearanceItem,
+  BLEND_MODES,
   type BlendMode,
   flattenSubpath,
   nodeBounds,
@@ -30,6 +37,10 @@ interface Vertex {
 export interface VertexBatch {
   blendMode: BlendMode;
   vertices: Vertex[];
+  clipPolygons?: Vec[][];
+  maskShapes?: MaskShape[];
+  maskInvert?: boolean;
+  maskClip?: boolean;
 }
 function signedArea(pts: Vec[]): number {
   let area = 0;
@@ -119,10 +130,7 @@ export function triangulateRings(rings: Vec[][], fillRule: 'nonzero' | 'evenodd'
     let merged = signedArea(ring) < 0 ? [...ring].reverse() : [...ring];
     for (const hole of holes) {
       const oriented = signedArea(hole) > 0 ? [...hole].reverse() : [...hole];
-      const start = oriented.reduce(
-        (best, p, k) => (p.x > oriented[best].x ? k : best),
-        0,
-      );
+      const start = oriented.reduce((best, p, k) => (p.x > oriented[best].x ? k : best), 0);
       const holePt = oriented[start];
       // Nearest visible merged vertex (bridge must not cross any edge).
       let bridge = -1;
@@ -407,25 +415,72 @@ export interface ViewTransform {
 }
 export function buildVertexBatches(doc: VectorDocument, selectedId: string | null): VertexBatch[] {
   const batches: VertexBatch[] = [];
-  const push = (blendMode: BlendMode, p: Vec, colour: Rgba01) => {
+  let currentKey = '';
+  const identity = new WeakMap<object, number>();
+  let identityCounter = 0;
+  const idOf = (value?: object) => {
+    if (!value) return 0;
+    let id = identity.get(value);
+    if (!id) {
+      identityCounter += 1;
+      id = identityCounter;
+      identity.set(value, id);
+    }
+    return id;
+  };
+  const push = (blendMode: BlendMode, p: Vec, colour: Rgba01, evaluated?: EvaluatedNode) => {
+    const key = evaluated
+      ? `${blendMode}|${idOf(evaluated.clipPolygons)}|${idOf(evaluated.maskShapes)}|${evaluated.maskInvert ? 'i' : ''}|${evaluated.maskClip ? 'k' : ''}`
+      : blendMode;
     let batch = batches[batches.length - 1];
-    if (!batch || batch.blendMode !== blendMode) {
-      batch = { blendMode, vertices: [] };
+    if (!batch || key !== currentKey) {
+      batch = {
+        blendMode,
+        vertices: [],
+        clipPolygons: evaluated?.clipPolygons,
+        maskShapes: evaluated?.maskShapes,
+        maskInvert: evaluated?.maskInvert,
+        maskClip: evaluated?.maskClip,
+      };
       batches.push(batch);
+      currentKey = key;
     }
     batch.vertices.push({ x: p.x, y: p.y, r: colour.r, g: colour.g, b: colour.b, a: colour.a });
   };
   for (const board of doc.artboards) {
-    const corners = [
-      { x: board.x, y: board.y },
-      { x: board.x + board.width, y: board.y },
-      { x: board.x + board.width, y: board.y + board.height },
-      { x: board.x, y: board.y + board.height },
-    ];
-    for (const p of earClip(corners)) push('normal', p, { r: 1, g: 1, b: 1, a: 1 });
+    if (doc.transparencyGrid.show) {
+      // Transparency checkerboard (Document Setup grid size/colours).
+      const size = Math.max(4, doc.transparencyGrid.size);
+      const light = colorToRgba01(doc.transparencyGrid.light);
+      const dark = colorToRgba01(doc.transparencyGrid.dark);
+      for (let y = board.y; y < board.y + board.height; y += size) {
+        for (let x = board.x; x < board.x + board.width; x += size) {
+          const checker =
+            (Math.floor((x - board.x) / size) + Math.floor((y - board.y) / size)) % 2 === 0;
+          const w = Math.min(size, board.x + board.width - x);
+          const h = Math.min(size, board.y + board.height - y);
+          const corners = [
+            { x, y },
+            { x: x + w, y },
+            { x: x + w, y: y + h },
+            { x, y: y + h },
+          ];
+          for (const pt of earClip(corners)) push('normal', pt, checker ? light : dark);
+        }
+      }
+    } else {
+      const corners = [
+        { x: board.x, y: board.y },
+        { x: board.x + board.width, y: board.y },
+        { x: board.x + board.width, y: board.y + board.height },
+        { x: board.x, y: board.y + board.height },
+      ];
+      for (const pt of earClip(corners)) push('normal', pt, { r: 1, g: 1, b: 1, a: 1 });
+    }
   }
-  for (const node of doc.nodes) {
-    if (!node.visible) continue;
+  // Groups, symbols, brushes and width profiles arrive evaluated.
+  for (const evaluated of evaluateDocument(doc)) {
+    const node = evaluated.node;
     const bounds = nodeBounds(node);
     const subpaths = nodeSubpaths(node);
     // Stack is stored top-first; paint bottom-to-top.
@@ -441,8 +496,13 @@ export function buildVertexBatches(doc: VectorDocument, selectedId: string | nul
           node.kind === 'path' ? (node.fillRule ?? 'nonzero') : 'nonzero',
         );
         const triangles = maxEdge === Infinity ? filled : subdivide(filled, maxEdge);
-        for (const p of triangles) {
-          push(item.blendMode, p, paintColorAt(item.paint, p, bounds, doc.swatches, opacity));
+        for (const pt of triangles) {
+          push(
+            item.blendMode,
+            pt,
+            paintColorAt(item.paint, pt, bounds, doc.swatches, opacity),
+            evaluated,
+          );
         }
         continue;
       }
@@ -452,40 +512,108 @@ export function buildVertexBatches(doc: VectorDocument, selectedId: string | nul
           for (const polygon of strokePolygons(pts, sp.closed, item.stroke)) {
             const triangles =
               item.paint.type === 'solid' ? earClip(polygon) : subdivide(earClip(polygon), 14);
-            for (const p of triangles) {
-              push(item.blendMode, p, paintColorAt(item.paint, p, bounds, doc.swatches, opacity));
+            for (const pt of triangles) {
+              push(
+                item.blendMode,
+                pt,
+                paintColorAt(item.paint, pt, bounds, doc.swatches, opacity),
+                evaluated,
+              );
             }
           }
         }
       }
     }
-    if (node.id === selectedId) {
-      for (const sp of subpaths) {
-        for (const anchor of sp.anchors) {
-          const s = 3;
-          const square = [
-            { x: anchor.point.x - s, y: anchor.point.y - s },
-            { x: anchor.point.x + s, y: anchor.point.y - s },
-            { x: anchor.point.x + s, y: anchor.point.y + s },
-            { x: anchor.point.x - s, y: anchor.point.y + s },
-          ];
-          for (const p of earClip(square)) push('normal', p, { r: 0.1, g: 0.45, b: 1, a: 1 });
-        }
+  }
+  const selected = doc.nodes.find((n) => n.id === selectedId);
+  if (selected) {
+    for (const sp of nodeSubpaths(selected)) {
+      for (const anchor of sp.anchors) {
+        const size = 3;
+        const square = [
+          { x: anchor.point.x - size, y: anchor.point.y - size },
+          { x: anchor.point.x + size, y: anchor.point.y - size },
+          { x: anchor.point.x + size, y: anchor.point.y + size },
+          { x: anchor.point.x - size, y: anchor.point.y + size },
+        ];
+        for (const pt of earClip(square)) push('normal', pt, { r: 0.1, g: 0.45, b: 1, a: 1 });
       }
     }
   }
   return batches.filter((b) => b.vertices.length > 0);
 }
 const SHADER = /* wgsl */ `
-struct Uniforms { scale: f32, offsetX: f32, offsetY: f32, width: f32, height: f32 }
+struct Uniforms {
+  scale: f32, offsetX: f32, offsetY: f32, width: f32, height: f32,
+  clipStart: f32, clipCount: f32, maskStart: f32, maskCount: f32,
+  maskInvert: f32, maskClip: f32, pad: f32
+}
 @group(0) @binding(0) var<uniform> u: Uniforms;
-struct VsOut { @builtin(position) pos: vec4f, @location(0) colour: vec4f }
+@group(0) @binding(1) var<storage, read> edges: array<vec4f>;
+@group(0) @binding(2) var<storage, read> edgeMeta: array<vec4f>;
+struct VsOut {
+  @builtin(position) pos: vec4f,
+  @location(0) colour: vec4f,
+  @location(1) docPos: vec2f
+}
 @vertex fn vs(@location(0) p: vec2f, @location(1) c: vec4f) -> VsOut {
   let x = ((p.x * u.scale + u.offsetX) / u.width) * 2.0 - 1.0;
   let y = 1.0 - ((p.y * u.scale + u.offsetY) / u.height) * 2.0;
-  return VsOut(vec4f(x, y, 0.0, 1.0), c);
+  return VsOut(vec4f(x, y, 0.0, 1.0), c, p);
 }
-@fragment fn fs(in: VsOut) -> @location(0) vec4f { return in.colour; }
+fn crosses(p: vec2f, e: vec4f) -> bool {
+  // Ray casting: edge (e.xy)-(e.zw) crosses the +x ray from p.
+  if ((e.y > p.y) == (e.w > p.y)) { return false; }
+  let xInt = e.x + (p.y - e.y) / (e.w - e.y) * (e.z - e.x);
+  return p.x < xInt;
+}
+@fragment fn fs(in: VsOut) -> @location(0) vec4f {
+  var colour = in.colour;
+  if (u.clipCount > 0.5) {
+    var inside = false;
+    let start = u32(u.clipStart);
+    let count = u32(u.clipCount);
+    for (var i = 0u; i < count; i++) {
+      if (crosses(in.docPos, edges[start + i])) { inside = !inside; }
+    }
+    if (!inside) { discard; }
+  }
+  if (u.maskCount > 0.5) {
+    var maskAlpha = 0.0;
+    var insideShape = false;
+    var currentShape = -1.0;
+    var shapeLuminance = 0.0;
+    var shapeOpacity = 0.0;
+    var anyInside = false;
+    let start = u32(u.maskStart);
+    let count = u32(u.maskCount);
+    for (var i = 0u; i < count; i++) {
+      let meta = edgeMeta[start + i];
+      if (meta.x != currentShape) {
+        if (insideShape) {
+          maskAlpha = max(maskAlpha, shapeLuminance * shapeOpacity);
+          anyInside = true;
+        }
+        currentShape = meta.x;
+        shapeLuminance = meta.y;
+        shapeOpacity = meta.z;
+        insideShape = false;
+      }
+      if (crosses(in.docPos, edges[start + i])) { insideShape = !insideShape; }
+    }
+    if (insideShape) {
+      maskAlpha = max(maskAlpha, shapeLuminance * shapeOpacity);
+      anyInside = true;
+    }
+    if (!anyInside && u.maskClip < 0.5 && u.maskInvert < 0.5) {
+      maskAlpha = 1.0;
+    }
+    if (u.maskInvert > 0.5) { maskAlpha = 1.0 - maskAlpha; }
+    colour.a *= maskAlpha;
+    if (colour.a <= 0.001) { discard; }
+  }
+  return colour;
+}
 `;
 /** WebGPU blend states per blend mode (overlay/hue-family approximate to
  * normal on GPU; Canvas2D fallback renders them exactly). */
@@ -520,12 +648,17 @@ function blendState(mode: BlendMode): GPUBlendState {
 }
 const COMPOSITE: Record<BlendMode, GlobalCompositeOperation> = {
   normal: 'source-over',
-  multiply: 'multiply',
-  screen: 'screen',
-  overlay: 'overlay',
   darken: 'darken',
+  multiply: 'multiply',
+  'color-burn': 'color-burn',
   lighten: 'lighten',
+  screen: 'screen',
+  'color-dodge': 'color-dodge',
+  overlay: 'overlay',
+  'soft-light': 'soft-light',
+  'hard-light': 'hard-light',
   difference: 'difference',
+  exclusion: 'exclusion',
   hue: 'hue',
   saturation: 'saturation',
   color: 'color',
@@ -559,19 +692,7 @@ export class IllustratorRenderer {
             alphaMode: 'premultiplied',
           });
           const module = renderer.device.createShaderModule({ code: SHADER });
-          const modes: BlendMode[] = [
-            'normal',
-            'multiply',
-            'screen',
-            'overlay',
-            'darken',
-            'lighten',
-            'difference',
-            'hue',
-            'saturation',
-            'color',
-            'luminosity',
-          ];
+          const modes: BlendMode[] = BLEND_MODES;
           for (const mode of modes) {
             renderer.pipelines.set(
               mode,
@@ -620,23 +741,47 @@ export class IllustratorRenderer {
       canvas.width = width;
       canvas.height = height;
     }
-    if (this.backend === 'webgpu' && this.device && this.context && this.uniformBuffer) {
+    if (this.backend === 'webgpu' && this.device && this.context) {
+      const device = this.device;
       const batches = buildVertexBatches(doc, selectedId);
-      this.device.queue.writeBuffer(
-        this.uniformBuffer,
-        0,
-        new Float32Array([
-          view.scale * dpr,
-          view.offsetX * dpr,
-          view.offsetY * dpr,
-          width,
-          height,
-          0,
-          0,
-          0,
-        ]),
-      );
-      const encoder = this.device.createCommandEncoder();
+      // Clip/mask edges for the fragment shader, concatenated per batch.
+      const edgeData: number[] = [];
+      const metaData: number[] = [];
+      const batchRanges = batches.map((batch) => {
+        const clipStart = edgeData.length / 4;
+        for (const polygon of batch.clipPolygons ?? []) {
+          for (let i = 0; i < polygon.length; i++) {
+            const a = polygon[i];
+            const b = polygon[(i + 1) % polygon.length];
+            edgeData.push(a.x, a.y, b.x, b.y);
+            metaData.push(0, 0, 0, 0);
+          }
+        }
+        const clipCount = edgeData.length / 4 - clipStart;
+        const maskStart = edgeData.length / 4;
+        (batch.maskShapes ?? []).forEach((shape, shapeIndex) => {
+          for (let i = 0; i < shape.points.length; i++) {
+            const a = shape.points[i];
+            const b = shape.points[(i + 1) % shape.points.length];
+            edgeData.push(a.x, a.y, b.x, b.y);
+            metaData.push(shapeIndex, shape.luminance, shape.opacity, 0);
+          }
+        });
+        const maskCount = edgeData.length / 4 - maskStart;
+        return { clipStart, clipCount, maskStart, maskCount };
+      });
+      const storageBuffer = (values: number[]) => {
+        const data = new Float32Array(values.length ? values : [0, 0, 0, 0]);
+        const buffer = device.createBuffer({
+          size: data.byteLength,
+          usage: GPUBufferUsage.STORAGE | GPUBufferUsage.COPY_DST,
+        });
+        device.queue.writeBuffer(buffer, 0, data);
+        return buffer;
+      };
+      const edgesBuffer = storageBuffer(edgeData);
+      const metaBuffer = storageBuffer(metaData);
+      const encoder = device.createCommandEncoder();
       const pass = encoder.beginRenderPass({
         colorAttachments: [
           {
@@ -647,31 +792,59 @@ export class IllustratorRenderer {
           },
         ],
       });
-      const buffers: GPUBuffer[] = [];
-      for (const batch of batches) {
+      const buffers: GPUBuffer[] = [edgesBuffer, metaBuffer];
+      batches.forEach((batch, batchIndex) => {
         const pipeline = this.pipelines.get(batch.blendMode) ?? this.pipelines.get('normal');
-        if (!pipeline) continue;
+        if (!pipeline) return;
         const data = new Float32Array(batch.vertices.length * 6);
         batch.vertices.forEach((v, i) => {
           data.set([v.x, v.y, v.r, v.g, v.b, v.a], i * 6);
         });
-        const vertexBuffer = this.device.createBuffer({
+        const vertexBuffer = device.createBuffer({
           size: Math.max(24, data.byteLength),
           usage: GPUBufferUsage.VERTEX | GPUBufferUsage.COPY_DST,
         });
         buffers.push(vertexBuffer);
-        this.device.queue.writeBuffer(vertexBuffer, 0, data);
-        const bindGroup = this.device.createBindGroup({
+        device.queue.writeBuffer(vertexBuffer, 0, data);
+        const range = batchRanges[batchIndex];
+        const uniformBuffer = device.createBuffer({
+          size: 48,
+          usage: GPUBufferUsage.UNIFORM | GPUBufferUsage.COPY_DST,
+        });
+        buffers.push(uniformBuffer);
+        device.queue.writeBuffer(
+          uniformBuffer,
+          0,
+          new Float32Array([
+            view.scale * dpr,
+            view.offsetX * dpr,
+            view.offsetY * dpr,
+            width,
+            height,
+            range.clipStart,
+            range.clipCount,
+            range.maskStart,
+            range.maskCount,
+            batch.maskInvert ? 1 : 0,
+            batch.maskClip ? 1 : 0,
+            0,
+          ]),
+        );
+        const bindGroup = device.createBindGroup({
           layout: pipeline.getBindGroupLayout(0),
-          entries: [{ binding: 0, resource: { buffer: this.uniformBuffer } }],
+          entries: [
+            { binding: 0, resource: { buffer: uniformBuffer } },
+            { binding: 1, resource: { buffer: edgesBuffer } },
+            { binding: 2, resource: { buffer: metaBuffer } },
+          ],
         });
         pass.setPipeline(pipeline);
         pass.setBindGroup(0, bindGroup);
         pass.setVertexBuffer(0, vertexBuffer);
         pass.draw(batch.vertices.length);
-      }
+      });
       pass.end();
-      this.device.queue.submit([encoder.finish()]);
+      device.queue.submit([encoder.finish()]);
       for (const buffer of buffers) buffer.destroy();
       return;
     }
@@ -787,26 +960,57 @@ export class IllustratorRenderer {
     ctx.translate(view.offsetX, view.offsetY);
     ctx.scale(view.scale, view.scale);
     for (const board of doc.artboards) {
-      ctx.fillStyle = '#ffffff';
-      ctx.fillRect(board.x, board.y, board.width, board.height);
+      if (doc.transparencyGrid.show) {
+        const size = Math.max(4, doc.transparencyGrid.size);
+        for (let y = board.y; y < board.y + board.height; y += size) {
+          for (let x = board.x; x < board.x + board.width; x += size) {
+            const checker =
+              (Math.floor((x - board.x) / size) + Math.floor((y - board.y) / size)) % 2 === 0;
+            ctx.fillStyle = checker ? doc.transparencyGrid.light : doc.transparencyGrid.dark;
+            ctx.fillRect(
+              x,
+              y,
+              Math.min(size, board.x + board.width - x),
+              Math.min(size, board.y + board.height - y),
+            );
+          }
+        }
+      } else {
+        ctx.fillStyle = '#ffffff';
+        ctx.fillRect(board.x, board.y, board.width, board.height);
+      }
     }
-    for (const node of doc.nodes) {
-      if (!node.visible) continue;
+    const tracePolygons = (polygons: Vec[][]) => {
+      ctx.beginPath();
+      for (const polygon of polygons) {
+        polygon.forEach((pt, i) => {
+          if (i === 0) ctx.moveTo(pt.x, pt.y);
+          else ctx.lineTo(pt.x, pt.y);
+        });
+        ctx.closePath();
+      }
+    };
+    const drawEvaluated = (evaluated: EvaluatedNode, alphaScale: number) => {
+      const node = evaluated.node;
       const subpaths = nodeSubpaths(node);
       for (const item of [...node.appearance.items].reverse()) {
         if (!item.visible || item.paint.type === 'none') continue;
         const paint = this.canvasPaint(ctx, doc, node, item);
         if (!paint) continue;
         ctx.save();
-        ctx.globalAlpha = node.appearance.opacity * item.opacity;
+        if (evaluated.clipPolygons) {
+          tracePolygons(evaluated.clipPolygons);
+          ctx.clip('evenodd');
+        }
+        ctx.globalAlpha = node.appearance.opacity * item.opacity * alphaScale;
         ctx.globalCompositeOperation = COMPOSITE[item.blendMode];
         if (item.kind === 'fill') {
           ctx.beginPath();
           for (const sp of subpaths) {
             if (!sp.closed) continue;
-            flattenSubpath(sp).forEach((p, i) => {
-              if (i === 0) ctx.moveTo(p.x, p.y);
-              else ctx.lineTo(p.x, p.y);
+            flattenSubpath(sp).forEach((pt, i) => {
+              if (i === 0) ctx.moveTo(pt.x, pt.y);
+              else ctx.lineTo(pt.x, pt.y);
             });
             ctx.closePath();
           }
@@ -820,12 +1024,13 @@ export class IllustratorRenderer {
             if (
               style.align === 'center' &&
               style.arrowStart === 'none' &&
-              style.arrowEnd === 'none'
+              style.arrowEnd === 'none' &&
+              !style.widthPoints?.length
             ) {
               ctx.beginPath();
-              pts.forEach((p, i) => {
-                if (i === 0) ctx.moveTo(p.x, p.y);
-                else ctx.lineTo(p.x, p.y);
+              pts.forEach((pt, i) => {
+                if (i === 0) ctx.moveTo(pt.x, pt.y);
+                else ctx.lineTo(pt.x, pt.y);
               });
               if (sp.closed) ctx.closePath();
               ctx.strokeStyle = paint;
@@ -841,9 +1046,9 @@ export class IllustratorRenderer {
               ctx.fillStyle = paint;
               for (const polygon of strokePolygons(pts, sp.closed, style)) {
                 ctx.beginPath();
-                polygon.forEach((p, i) => {
-                  if (i === 0) ctx.moveTo(p.x, p.y);
-                  else ctx.lineTo(p.x, p.y);
+                polygon.forEach((pt, i) => {
+                  if (i === 0) ctx.moveTo(pt.x, pt.y);
+                  else ctx.lineTo(pt.x, pt.y);
                 });
                 ctx.closePath();
                 ctx.fill();
@@ -854,10 +1059,71 @@ export class IllustratorRenderer {
         ctx.restore();
       }
       if (node.kind === 'text' && !node.glyphSubpaths) {
+        ctx.save();
+        if (evaluated.clipPolygons) {
+          tracePolygons(evaluated.clipPolygons);
+          ctx.clip('evenodd');
+        }
+        ctx.globalAlpha = alphaScale;
         const fill = node.appearance.items.find((i) => i.kind === 'fill' && i.visible);
         ctx.fillStyle = (fill && paintBaseColor(fill.paint, doc.swatches)) || '#000';
         ctx.font = `${node.fontSize}px sans-serif`;
         ctx.fillText(node.text, node.x, node.y);
+        ctx.restore();
+      }
+    };
+    for (const evaluated of evaluateDocument(doc)) {
+      if (!evaluated.maskShapes || evaluated.maskShapes.length === 0) {
+        drawEvaluated(evaluated, 1);
+        continue;
+      }
+      // Opacity mask: one pass per mask shape, clipped to it, alpha by
+      // luminance; invert draws the complement; unclipped masks leave
+      // artwork outside the mask shapes fully visible.
+      if (evaluated.maskInvert) {
+        ctx.save();
+        ctx.beginPath();
+        ctx.rect(-100000, -100000, 200000, 200000);
+        for (const shape of evaluated.maskShapes) {
+          shape.points.forEach((pt, i) => {
+            if (i === 0) ctx.moveTo(pt.x, pt.y);
+            else ctx.lineTo(pt.x, pt.y);
+          });
+          ctx.closePath();
+        }
+        ctx.clip('evenodd');
+        drawEvaluated(evaluated, 1);
+        ctx.restore();
+        for (const shape of evaluated.maskShapes) {
+          ctx.save();
+          tracePolygons([shape.points]);
+          ctx.clip('evenodd');
+          drawEvaluated(evaluated, Math.max(0, 1 - shape.luminance * shape.opacity));
+          ctx.restore();
+        }
+      } else {
+        if (!evaluated.maskClip) {
+          ctx.save();
+          ctx.beginPath();
+          ctx.rect(-100000, -100000, 200000, 200000);
+          for (const shape of evaluated.maskShapes) {
+            shape.points.forEach((pt, i) => {
+              if (i === 0) ctx.moveTo(pt.x, pt.y);
+              else ctx.lineTo(pt.x, pt.y);
+            });
+            ctx.closePath();
+          }
+          ctx.clip('evenodd');
+          drawEvaluated(evaluated, 1);
+          ctx.restore();
+        }
+        for (const shape of evaluated.maskShapes) {
+          ctx.save();
+          tracePolygons([shape.points]);
+          ctx.clip('evenodd');
+          drawEvaluated(evaluated, shape.luminance * shape.opacity);
+          ctx.restore();
+        }
       }
     }
   }

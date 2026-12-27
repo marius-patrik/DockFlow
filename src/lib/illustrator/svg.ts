@@ -1,7 +1,9 @@
 import { paintBaseColor } from './appearance';
+import { expandStrokeItem } from './brushes';
 import {
   type Anchor,
   type Appearance,
+  BLEND_MODES,
   type BlendMode,
   createDocument,
   defaultStrokeStyle,
@@ -85,18 +87,6 @@ const apply = (m: Matrix, v: Vec): Vec => ({
   x: m[0] * v.x + m[2] * v.y + m[4],
   y: m[1] * v.x + m[3] * v.y + m[5],
 });
-const BLEND_MODES: BlendMode[] = [
-  'multiply',
-  'screen',
-  'overlay',
-  'darken',
-  'lighten',
-  'difference',
-  'hue',
-  'saturation',
-  'color',
-  'luminosity',
-];
 function parseDefs(svg: string): Map<string, Paint> {
   const defs = new Map<string, Paint>();
   for (const m of svg.matchAll(/<(linearGradient|radialGradient)\b([^>]*)>([\s\S]*?)<\/\1>/g)) {
@@ -381,6 +371,10 @@ export function importSvg(svg: string, name = 'Imported artwork'): VectorDocumen
       if (Array.isArray(parsed.characterStyles)) doc.characterStyles = parsed.characterStyles;
       if (Array.isArray(parsed.paragraphStyles)) doc.paragraphStyles = parsed.paragraphStyles;
       if (Array.isArray(parsed.recentColors)) doc.recentColors = parsed.recentColors;
+      if (Array.isArray(parsed.brushes)) doc.brushes = parsed.brushes;
+      if (Array.isArray(parsed.symbols)) doc.symbols = parsed.symbols;
+      if (Array.isArray(parsed.widthProfiles)) doc.widthProfiles = parsed.widthProfiles;
+      if (parsed.transparencyGrid) doc.transparencyGrid = parsed.transparencyGrid;
     } catch {
       /* foreign metadata */
     }
@@ -393,9 +387,16 @@ export function importSvg(svg: string, name = 'Imported artwork'): VectorDocumen
     },
   ];
   const tagRe =
-    /<(\/?)(g|path|rect|circle|ellipse|line|polygon|polyline|text)\b([^>]*?)(\/?)>(?:((?:<tspan[\s\S]*?<\/tspan>)+|[^<]*)<\/text>)?/g;
+    /<(\/?)(g|path|rect|circle|ellipse|line|polygon|polyline|text|use|defs|symbol|clipPath|mask)\b([^>]*?)(\/?)>(?:((?:<tspan[\s\S]*?<\/tspan>)+|[^<]*)<\/text>)?/g;
+  let skipDepth = 0;
   for (const m of svg.matchAll(tagRe)) {
     const [, closing, tag, attrText, selfClose, textContent] = m;
+    if (tag === 'defs' || tag === 'symbol' || tag === 'clipPath' || tag === 'mask') {
+      if (closing) skipDepth = Math.max(0, skipDepth - 1);
+      else if (!selfClose) skipDepth++;
+      continue;
+    }
+    if (skipDepth > 0) continue;
     if (closing) {
       if (tag === 'g' && stack.length > 1) stack.pop();
       continue;
@@ -409,7 +410,29 @@ export function importSvg(svg: string, name = 'Imported artwork'): VectorDocumen
       continue;
     }
     const base = { id: newId(), name: a.id ?? tag, appearance, visible: true, locked: false };
-    if (tag === 'path') {
+    if (tag === 'use') {
+      const href = (a.href ?? a['xlink:href'] ?? '').replace(/^#/, '');
+      const symbol =
+        doc.symbols.find(
+          (candidate) => `symbol-${candidate.id}` === href || candidate.id === href,
+        ) ?? doc.symbols.find((candidate) => href.endsWith(candidate.id));
+      if (symbol) {
+        const origin = apply(matrix, { x: num(a.x), y: num(a.y) });
+        const rotate = a.transform?.match(/rotate\(([-\d.]+)/);
+        nodes.push({
+          ...base,
+          kind: 'symbol',
+          name: symbol.name,
+          symbolId: symbol.id,
+          x: origin.x,
+          y: origin.y,
+          width: num(a.width, 100),
+          height: num(a.height, 100),
+          rotation: rotate ? num(rotate[1]) : undefined,
+          appearance: { items: [], opacity: num(a.opacity, 1) },
+        });
+      }
+    } else if (tag === 'path') {
       nodes.push({
         ...base,
         kind: 'path',
@@ -563,15 +586,75 @@ export function exportSvg(doc: VectorDocument): string {
     }
     return `url(#${id})`;
   };
-  const parts: string[] = [];
-  for (const node of doc.nodes.filter((n) => n.visible)) {
+  const renderNode = (node: VectorNode, indent: string): string[] => {
+    if (!node.visible) return [];
+    if (node.kind === 'group') {
+      const attrs: string[] = [`id="${esc(node.name)}"`];
+      if (node.appearance.opacity < 1) attrs.push(`opacity="${round(node.appearance.opacity)}"`);
+      const styles: string[] = [];
+      if (node.appearance.blendMode && node.appearance.blendMode !== 'normal')
+        styles.push(`mix-blend-mode:${node.appearance.blendMode}`);
+      if (node.appearance.isolateBlending) styles.push('isolation:isolate');
+      if (styles.length) attrs.push(`style="${styles.join(';')}"`);
+      let children = node.children;
+      if (node.clip && children.length > 0) {
+        const clipNode = children[children.length - 1];
+        defCounter += 1;
+        const clipId = `clip-${defCounter}`;
+        const clipPaths = nodeSubpaths(clipNode)
+          .map((sp) => `      <path d="${subpathToPathData(sp)}"/>`)
+          .join('\n');
+        defs.push(`    <clipPath id="${clipId}">\n${clipPaths}\n    </clipPath>`);
+        attrs.push(`clip-path="url(#${clipId})"`);
+        children = node.clipAppearanceRetained ? children : children.slice(0, -1);
+      }
+      if (node.opacityMask) {
+        defCounter += 1;
+        const maskId = `mask-${defCounter}`;
+        const maskBody = node.opacityMask.nodes
+          .flatMap((maskNode) => renderNode(maskNode, '      '))
+          .join('\n');
+        defs.push(
+          `    <mask id="${maskId}" mask-type="luminance" maskUnits="userSpaceOnUse" x="-100000" y="-100000" width="200000" height="200000">\n${maskBody}\n    </mask>`,
+        );
+        attrs.push(`mask="url(#${maskId})"`);
+        if (node.opacityMask.invert) attrs.push('data-dockflow-mask-invert="true"');
+      }
+      return [
+        `${indent}<g ${attrs.join(' ')}>`,
+        ...children.flatMap((child) => renderNode(child, `${indent}  `)),
+        `${indent}</g>`,
+      ];
+    }
+    if (node.kind === 'symbol') {
+      const transform = node.rotation
+        ? ` transform="rotate(${round(node.rotation)} ${round(node.x + node.width / 2)} ${round(node.y + node.height / 2)})"`
+        : '';
+      const fill = node.overrides?.fillColor ? ` fill="${esc(node.overrides.fillColor)}"` : '';
+      const opacity =
+        node.appearance.opacity * (node.overrides?.opacity ?? 1) < 1
+          ? ` opacity="${round(node.appearance.opacity * (node.overrides?.opacity ?? 1))}"`
+          : '';
+      return [
+        `${indent}<use href="#symbol-${esc(node.symbolId)}" x="${round(node.x)}" y="${round(node.y)}" width="${round(node.width)}" height="${round(node.height)}"${transform}${fill}${opacity}/>`,
+      ];
+    }
+    const parts: string[] = [];
     const d = nodeSubpaths(node).map(subpathToPathData).join(' ');
     // Stack stored top-first; SVG paints in document order.
     for (const item of [...node.appearance.items].reverse()) {
       if (!item.visible || item.paint.type === 'none') continue;
+      const expanded = expandStrokeItem(doc, node, item);
+      if (expanded) {
+        // Brush/width strokes export as their expanded artwork.
+        for (const expandedNode of expanded) parts.push(...renderNode(expandedNode, indent));
+        continue;
+      }
       const ref = paintRef(item.paint, node);
       const opacity = round(node.appearance.opacity * item.opacity);
-      const blend = item.blendMode !== 'normal' ? ` style="mix-blend-mode:${item.blendMode}"` : '';
+      const blendMode = item.blendMode !== 'normal' ? item.blendMode : node.appearance.blendMode;
+      const blend =
+        blendMode && blendMode !== 'normal' ? ` style="mix-blend-mode:${blendMode}"` : '';
       if (node.kind === 'text' && !node.glyphSubpaths && item.kind === 'fill') {
         const ch = node.character ?? {};
         const anchor =
@@ -596,28 +679,48 @@ export function exportSvg(doc: VectorDocument): string {
           )
           .join('');
         parts.push(
-          `  <text x="${round(node.x)}" y="${round(node.y)}" font-size="${round(node.fontSize)}"${family}${spacing}${anchor}${decoration} fill="${esc(ref)}" fill-opacity="${opacity}"${blend}>${tspans}</text>`,
+          `${indent}<text x="${round(node.x)}" y="${round(node.y)}" font-size="${round(node.fontSize)}"${family}${spacing}${anchor}${decoration} fill="${esc(ref)}" fill-opacity="${opacity}"${blend}>${tspans}</text>`,
         );
       } else if (item.kind === 'fill') {
         const rule =
           node.kind === 'path' && node.fillRule === 'evenodd' ? ' fill-rule="evenodd"' : '';
         parts.push(
-          `  <path id="${esc(node.name)}" d="${d}" fill="${esc(ref)}" fill-opacity="${opacity}" stroke="none"${rule}${blend}/>`,
+          `${indent}<path id="${esc(node.name)}" d="${d}" fill="${esc(ref)}" fill-opacity="${opacity}" stroke="none"${rule}${blend}/>`,
         );
       } else {
         const style = item.stroke ?? defaultStrokeStyle();
         parts.push(
-          `  <path id="${esc(node.name)}" d="${d}" fill="none" stroke="${esc(ref)}" stroke-opacity="${opacity}" ${strokeAttrs(style)}${blend}/>`,
+          `${indent}<path id="${esc(node.name)}" d="${d}" fill="none" stroke="${esc(ref)}" stroke-opacity="${opacity}" ${strokeAttrs(style)}${blend}/>`,
         );
       }
     }
+    return parts;
+  };
+  // Symbol definitions first so <use> instances resolve; viewBox is the
+  // definition bounds, matching instance x/y/width/height placement.
+  for (const symbol of doc.symbols) {
+    const boxes = symbol.nodes.map(nodeBounds);
+    const x = boxes.length ? Math.min(...boxes.map((b) => b.x)) : 0;
+    const y = boxes.length ? Math.min(...boxes.map((b) => b.y)) : 0;
+    const width = boxes.length ? Math.max(...boxes.map((b) => b.x + b.width)) - x : 100;
+    const height = boxes.length ? Math.max(...boxes.map((b) => b.y + b.height)) - y : 100;
+    defs.push(
+      `    <symbol id="symbol-${esc(symbol.id)}" viewBox="${round(x)} ${round(y)} ${round(width || 1)} ${round(height || 1)}">`,
+      ...symbol.nodes.flatMap((child) => renderNode(child, '      ')),
+      '    </symbol>',
+    );
   }
+  const parts = doc.nodes.flatMap((node) => renderNode(node, '  '));
   const metadata = encodeURIComponent(
     JSON.stringify({
       swatches: doc.swatches,
       graphicStyles: doc.graphicStyles,
       characterStyles: doc.characterStyles,
       paragraphStyles: doc.paragraphStyles,
+      brushes: doc.brushes,
+      symbols: doc.symbols,
+      widthProfiles: doc.widthProfiles,
+      transparencyGrid: doc.transparencyGrid,
       recentColors: doc.recentColors,
     }),
   );
