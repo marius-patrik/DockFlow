@@ -86,18 +86,33 @@ interface IsoFile extends DiscEntry {
 
 async function readIso(abs: string): Promise<{ label: string; files: IsoFile[] }> {
   const file = Bun.file(abs);
-  if (file.size < 17 * 2048) throw new TRPCError({ code: 'BAD_REQUEST', message: 'Not an ISO9660 image (too small)' });
+  if (file.size < 17 * 2048)
+    throw new TRPCError({ code: 'BAD_REQUEST', message: 'Not an ISO9660 image (too small)' });
   let volume = null as ReturnType<typeof parseVolumeDescriptor>;
   for (let sector = 16; sector < 32; sector++) {
-    const bytes = new Uint8Array(await file.slice(sector * 2048, sector * 2048 + 2048).arrayBuffer());
+    const bytes = new Uint8Array(
+      await file.slice(sector * 2048, sector * 2048 + 2048).arrayBuffer(),
+    );
     if (bytes[0] === 255) break; // terminator
     const parsed = parseVolumeDescriptor(bytes);
-    if (parsed?.joliet) { volume = parsed; break; }
+    if (parsed?.joliet) {
+      volume = parsed;
+      break;
+    }
     volume ??= parsed;
   }
-  if (!volume) throw new TRPCError({ code: 'BAD_REQUEST', message: 'Not an ISO9660 image (no volume descriptor)' });
+  if (!volume)
+    throw new TRPCError({
+      code: 'BAD_REQUEST',
+      message: 'Not an ISO9660 image (no volume descriptor)',
+    });
   const files: IsoFile[] = [];
-  const walk = async (extent: number, size: number, prefix: string, depth: number): Promise<void> => {
+  const walk = async (
+    extent: number,
+    size: number,
+    prefix: string,
+    depth: number,
+  ): Promise<void> => {
     if (depth > 8 || files.length >= MAX_ENTRIES) return;
     const data = new Uint8Array(
       await file.slice(extent * volume!.blockSize, extent * volume!.blockSize + size).arrayBuffer(),
@@ -112,7 +127,9 @@ async function readIso(abs: string): Promise<{ label: string; files: IsoFile[] }
   return { label: volume.label, files };
 }
 
-export async function inspectDisc(abs: string): Promise<DiscInspection & { source: 'folder' | 'iso' | 'cue' }> {
+export async function inspectDisc(
+  abs: string,
+): Promise<DiscInspection & { source: 'folder' | 'iso' | 'cue' }> {
   const info = await stat(abs).catch(() => null);
   if (!info) throw new TRPCError({ code: 'NOT_FOUND', message: 'Disc path not found' });
   if (info.isDirectory()) {
@@ -139,7 +156,10 @@ export async function inspectDisc(abs: string): Promise<DiscInspection & { sourc
       titles,
       entryCount: sheet.tracks.length,
       totalBytes: info.size,
-      menus: { present: false, status: 'Audio CD image (CUE): tracks extract to FLAC; freedb lookup available.' },
+      menus: {
+        present: false,
+        status: 'Audio CD image (CUE): tracks extract to FLAC; freedb lookup available.',
+      },
       encryption: { status: 'none-detected', detail: 'Audio CD images carry no encryption.' },
       region: 'No region coding for audio CD.',
       source: 'cue',
@@ -151,7 +171,12 @@ export async function inspectDisc(abs: string): Promise<DiscInspection & { sourc
   });
 }
 
-const slug = (s: string) => s.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '').slice(0, 60) || 'disc';
+const slug = (s: string) =>
+  s
+    .toLowerCase()
+    .replace(/[^a-z0-9]+/g, '-')
+    .replace(/^-|-$/g, '')
+    .slice(0, 60) || 'disc';
 
 export async function extractDiscTitle(
   abs: string,
@@ -161,7 +186,10 @@ export async function extractDiscTitle(
   const title = inspection.titles.find((t) => t.id === titleId);
   if (!title) throw new TRPCError({ code: 'NOT_FOUND', message: `Unknown title ${titleId}` });
   if (!title.playable)
-    throw new TRPCError({ code: 'BAD_REQUEST', message: `${title.label} is structure only; play a stream/title instead` });
+    throw new TRPCError({
+      code: 'BAD_REQUEST',
+      message: `${title.label} is structure only; play a stream/title instead`,
+    });
 
   const outRel = `video-output/disc/${slug(inspection.label)}-${title.id}.${title.kind === 'audio-track' ? 'flac' : 'mkv'}`;
   const out = resolveWorkspacePath(outRel);
@@ -183,7 +211,11 @@ export async function extractDiscTitle(
     );
     if (probe.code === 0) total = Number(probe.stdout.trim()) || null;
     args = buildAudioTrackArgs(
-      FFMPEG, audioAbs, track.startSec, sheet.tracks[index + 1]?.startSec ?? total, out.abs,
+      FFMPEG,
+      audioAbs,
+      track.startSec,
+      sheet.tracks[index + 1]?.startSec ?? total,
+      out.abs,
     );
   } else if (inspection.source === 'iso') {
     const iso = await readIso(abs);
@@ -195,7 +227,10 @@ export async function extractDiscTitle(
       if (!entry) throw new TRPCError({ code: 'NOT_FOUND', message: `Missing in ISO: ${rel}` });
       const dest = path.join(cacheDir, path.basename(rel));
       if (!(await Bun.file(dest).exists())) {
-        const bytes = Bun.file(abs).slice(entry.extent * 2048, entry.extent * 2048 + entry.sizeBytes);
+        const bytes = Bun.file(abs).slice(
+          entry.extent * 2048,
+          entry.extent * 2048 + entry.sizeBytes,
+        );
         await Bun.write(dest, bytes);
       }
       absFiles.push(dest);
@@ -210,7 +245,10 @@ export async function extractDiscTitle(
     for (const f of absFiles) {
       const real = await realpath(f);
       if (real !== rootReal && !real.startsWith(rootReal + path.sep))
-        throw new TRPCError({ code: 'FORBIDDEN', message: 'Disc title file escapes the disc root' });
+        throw new TRPCError({
+          code: 'FORBIDDEN',
+          message: 'Disc title file escapes the disc root',
+        });
     }
     args = buildDiscExtractArgs(FFMPEG, absFiles, out.abs);
   }
@@ -259,8 +297,15 @@ export async function startCapture(
 ): Promise<ReturnType<typeof publicCapture>> {
   const platform = process.platform as 'linux' | 'darwin' | 'win32';
   const problem = validateCaptureDevice(input.kind, platform, input.device);
-  if (problem) throw new TRPCError({ code: 'BAD_REQUEST', message: `Invalid capture device: expected ${problem}` });
-  if ([...captures.values()].filter((c) => c.userId === userId && c.state === 'live').length >= MAX_CAPTURES_PER_USER)
+  if (problem)
+    throw new TRPCError({
+      code: 'BAD_REQUEST',
+      message: `Invalid capture device: expected ${problem}`,
+    });
+  if (
+    [...captures.values()].filter((c) => c.userId === userId && c.state === 'live').length >=
+    MAX_CAPTURES_PER_USER
+  )
     throw new TRPCError({ code: 'BAD_REQUEST', message: 'Capture session limit reached' });
   const profile = CAPTURE_PROFILES.find((p) => p.id === input.profileId) ?? CAPTURE_PROFILES[0]!;
   const id = randomUUID();
@@ -277,8 +322,14 @@ export async function startCapture(
   });
   const proc = Bun.spawn(args, { stdout: 'ignore', stderr: 'pipe' });
   const session: CaptureSession = {
-    id, userId, kind: input.kind, device: input.device,
-    startedAt: Date.now(), proc, state: 'live', error: null,
+    id,
+    userId,
+    kind: input.kind,
+    device: input.device,
+    startedAt: Date.now(),
+    proc,
+    state: 'live',
+    error: null,
   };
   captures.set(id, session);
   void (async () => {
@@ -292,7 +343,10 @@ export async function startCapture(
   // Give ffmpeg a moment to fail fast on a missing device.
   await Bun.sleep(700);
   if (session.state === 'error')
-    throw new TRPCError({ code: 'BAD_REQUEST', message: `Capture failed to start: ${session.error}` });
+    throw new TRPCError({
+      code: 'BAD_REQUEST',
+      message: `Capture failed to start: ${session.error}`,
+    });
   return publicCapture(session);
 }
 
@@ -366,7 +420,8 @@ export const videoDiscProcedures = {
   /** freedb/CDDB lookup for a CUE image (disc id from track offsets). */
   audioCdLookup: hostProcedure.input(discPathInput).mutation(async ({ input }) => {
     const { abs } = await guarded(input.path);
-    if (!/\.cue$/i.test(abs)) throw new TRPCError({ code: 'BAD_REQUEST', message: 'Lookup needs a .cue sheet' });
+    if (!/\.cue$/i.test(abs))
+      throw new TRPCError({ code: 'BAD_REQUEST', message: 'Lookup needs a .cue sheet' });
     const sheet = parseCueSheet(await Bun.file(abs).text());
     const audioAbs = path.resolve(path.dirname(abs), sheet.file ?? '');
     if (!audioAbs.startsWith(path.dirname(abs) + path.sep))
@@ -426,11 +481,21 @@ export const videoDiscProcedures = {
     .input(z.object({ device: z.string().max(32) }))
     .mutation(async ({ input }) => {
       if (!/^\/dev\/(sr\d+|cdrom)$/.test(input.device))
-        throw new TRPCError({ code: 'BAD_REQUEST', message: 'Device must be /dev/srN or /dev/cdrom' });
+        throw new TRPCError({
+          code: 'BAD_REQUEST',
+          message: 'Device must be /dev/srN or /dev/cdrom',
+        });
       const result = await run(['eject', input.device], 30_000).catch(() => null);
-      if (!result) throw new TRPCError({ code: 'BAD_REQUEST', message: 'eject command not available on this host' });
+      if (!result)
+        throw new TRPCError({
+          code: 'BAD_REQUEST',
+          message: 'eject command not available on this host',
+        });
       if (result.code !== 0)
-        throw new TRPCError({ code: 'BAD_REQUEST', message: `Eject failed: ${result.stderr.slice(0, 200)}` });
+        throw new TRPCError({
+          code: 'BAD_REQUEST',
+          message: `Eject failed: ${result.stderr.slice(0, 200)}`,
+        });
       return { ejected: input.device };
     }),
 
@@ -440,9 +505,19 @@ export const videoDiscProcedures = {
     const audio: string[] = [];
     if (platform === 'linux') {
       const dev = await readdir('/dev').catch(() => [] as string[]);
-      cameras.push(...dev.filter((n) => /^video\d+$/.test(n)).sort().map((n) => `/dev/${n}`));
+      cameras.push(
+        ...dev
+          .filter((n) => /^video\d+$/.test(n))
+          .sort()
+          .map((n) => `/dev/${n}`),
+      );
       const snd = await readdir('/dev/snd').catch(() => [] as string[]);
-      audio.push(...snd.filter((n) => /^pcmC\d+D\d+c$/.test(n)).sort().map((n) => `hw:${n.slice(4, 5)}`));
+      audio.push(
+        ...snd
+          .filter((n) => /^pcmC\d+D\d+c$/.test(n))
+          .sort()
+          .map((n) => `hw:${n.slice(4, 5)}`),
+      );
       if (audio.length) audio.unshift('default');
     }
     return {
@@ -464,7 +539,13 @@ export const videoDiscProcedures = {
         device: z.string().max(96).default(''),
         audioDevice: z.string().max(96).optional(),
         profileId: z.string().max(32).default('720p30'),
-        durationSec: z.number().int().min(1).max(4 * 3600).nullable().default(null),
+        durationSec: z
+          .number()
+          .int()
+          .min(1)
+          .max(4 * 3600)
+          .nullable()
+          .default(null),
       }),
     )
     .mutation(({ ctx, input }) => startCapture(ctx.session.user.id, input)),

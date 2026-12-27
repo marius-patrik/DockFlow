@@ -47,7 +47,8 @@ const base = (p: string) => upper(p).split('/').pop() ?? '';
 
 export function classifyDisc(entries: DiscEntry[], label = ''): DiscInspection {
   const norm = entries.map((e) => ({ ...e, up: upper(e.path) }));
-  const has = (prefix: string) => norm.some((e) => e.up === prefix || e.up.startsWith(`${prefix}/`));
+  const has = (prefix: string) =>
+    norm.some((e) => e.up === prefix || e.up.startsWith(`${prefix}/`));
   const totalBytes = entries.reduce((s, e) => s + e.sizeBytes, 0);
   const titles: DiscTitle[] = [];
   let kind: DiscKind = 'unknown';
@@ -93,7 +94,8 @@ export function classifyDisc(entries: DiscEntry[], label = ''): DiscInspection {
     if (has('BDSVM') || has('SLYVM')) {
       encryption = {
         status: 'bd-plus',
-        detail: 'BD+ protection structure present. Dockflow does not circumvent BD+; only unencrypted streams play.',
+        detail:
+          'BD+ protection structure present. Dockflow does not circumvent BD+; only unencrypted streams play.',
       };
     } else if (has('AACS')) {
       encryption = {
@@ -140,16 +142,26 @@ export function classifyDisc(entries: DiscEntry[], label = ''): DiscInspection {
   } else if (has('SVCD') || has('MPEG2')) {
     kind = 'svcd';
     pushVcdTracks(norm, titles, /^MPEG2\/.*\.(MPG|MPEG)$/);
-    menus = { present: has('SVCD'), status: 'SVCD playback-control menus are listed; tracks play directly.' };
+    menus = {
+      present: has('SVCD'),
+      status: 'SVCD playback-control menus are listed; tracks play directly.',
+    };
   } else if (has('MPEGAV') || has('VCD')) {
     kind = 'vcd';
     pushVcdTracks(norm, titles, /^MPEGAV\/.*\.(DAT|MPG|MPEG)$/);
-    menus = { present: has('VCD'), status: 'VCD playback-control menus are listed; tracks play directly.' };
+    menus = {
+      present: has('VCD'),
+      status: 'VCD playback-control menus are listed; tracks play directly.',
+    };
   } else if (norm.some((e) => e.up.endsWith('.CDA'))) {
     kind = 'audiocd';
-    for (const e of norm.filter((x) => x.up.endsWith('.CDA')).sort((a, b) => a.up.localeCompare(b.up))) {
+    for (const e of norm
+      .filter((x) => x.up.endsWith('.CDA'))
+      .sort((a, b) => a.up.localeCompare(b.up))) {
       titles.push({
-        id: `track-${base(e.path).replace(/\.CDA$/, '').toLowerCase()}`,
+        id: `track-${base(e.path)
+          .replace(/\.CDA$/, '')
+          .toLowerCase()}`,
         kind: 'audio-track',
         label: base(e.path),
         files: [e.path],
@@ -158,7 +170,11 @@ export function classifyDisc(entries: DiscEntry[], label = ''): DiscInspection {
         playable: false,
       });
     }
-    menus = { present: false, status: 'Audio CD: track list from .cda entries; rip/playback needs the physical drive or a CUE+audio image.' };
+    menus = {
+      present: false,
+      status:
+        'Audio CD: track list from .cda entries; rip/playback needs the physical drive or a CUE+audio image.',
+    };
   } else if (entries.length > 0) {
     kind = 'data';
   }
@@ -331,12 +347,14 @@ export function parseCueSheet(text: string): CueSheet {
 
 /** freedb/CDDB disc id from track start offsets (seconds) + total length. */
 export function freedbDiscId(trackStartsSec: number[], totalSec: number): string {
-  const digitSum = (n: number) => String(n).split('').reduce((s, d) => s + Number(d), 0);
+  const digitSum = (n: number) =>
+    String(n)
+      .split('')
+      .reduce((s, d) => s + Number(d), 0);
   const checksum = trackStartsSec.reduce((s, t) => s + digitSum(Math.floor(t) + 2), 0) % 255;
   const leadOut = Math.floor(totalSec) + 2;
   const first = Math.floor(trackStartsSec[0] ?? 0) + 2;
-  const id =
-    ((checksum << 24) | ((leadOut - first) << 8) | trackStartsSec.length) >>> 0;
+  const id = ((checksum << 24) | ((leadOut - first) << 8) | trackStartsSec.length) >>> 0;
   return id.toString(16).padStart(8, '0');
 }
 
@@ -351,14 +369,25 @@ export function buildDiscExtractArgs(
   outputPath: string,
 ): string[] {
   if (absFiles.length === 0) throw new Error('title has no files');
-  const input =
-    absFiles.length === 1 ? absFiles[0]! : `concat:${absFiles.join('|')}`;
+  const input = absFiles.length === 1 ? absFiles[0]! : `concat:${absFiles.join('|')}`;
   return [
-    ffmpeg, '-hide_banner', '-loglevel', 'error', '-y',
-    '-fflags', '+genpts',
-    '-i', input,
-    '-map', '0', '-c', 'copy', '-avoid_negative_ts', 'make_zero',
-    '-map_chapters', '0',
+    ffmpeg,
+    '-hide_banner',
+    '-loglevel',
+    'error',
+    '-y',
+    '-fflags',
+    '+genpts',
+    '-i',
+    input,
+    '-map',
+    '0',
+    '-c',
+    'copy',
+    '-avoid_negative_ts',
+    'make_zero',
+    '-map_chapters',
+    '0',
     outputPath,
   ];
 }
@@ -372,10 +401,20 @@ export function buildAudioTrackArgs(
   outputPath: string,
 ): string[] {
   const args = [
-    ffmpeg, '-hide_banner', '-loglevel', 'error', '-y',
-    '-ss', startSec.toFixed(3),
+    ffmpeg,
+    '-hide_banner',
+    '-loglevel',
+    'error',
+    '-y',
+    '-ss',
+    startSec.toFixed(3),
     ...(endSec !== null && endSec > startSec ? ['-to', endSec.toFixed(3)] : []),
-    '-i', absAudio, '-vn', '-c:a', 'flac', outputPath,
+    '-i',
+    absAudio,
+    '-vn',
+    '-c:a',
+    'flac',
+    outputPath,
   ];
   return args;
 }
@@ -395,11 +434,51 @@ export interface CaptureProfile {
   audioBitrate: number;
 }
 export const CAPTURE_PROFILES: CaptureProfile[] = [
-  { id: '720p30', label: '720p · 30 fps', width: 1280, height: 720, fps: 30, videoBitrate: 4_000_000, audioBitrate: 128_000 },
-  { id: '1080p30', label: '1080p · 30 fps', width: 1920, height: 1080, fps: 30, videoBitrate: 8_000_000, audioBitrate: 160_000 },
-  { id: '1080p60', label: '1080p · 60 fps', width: 1920, height: 1080, fps: 60, videoBitrate: 12_000_000, audioBitrate: 160_000 },
-  { id: '480p30', label: '480p · 30 fps', width: 854, height: 480, fps: 30, videoBitrate: 1_500_000, audioBitrate: 96_000 },
-  { id: 'audio', label: 'Audio only', width: 0, height: 0, fps: 0, videoBitrate: 0, audioBitrate: 160_000 },
+  {
+    id: '720p30',
+    label: '720p · 30 fps',
+    width: 1280,
+    height: 720,
+    fps: 30,
+    videoBitrate: 4_000_000,
+    audioBitrate: 128_000,
+  },
+  {
+    id: '1080p30',
+    label: '1080p · 30 fps',
+    width: 1920,
+    height: 1080,
+    fps: 30,
+    videoBitrate: 8_000_000,
+    audioBitrate: 160_000,
+  },
+  {
+    id: '1080p60',
+    label: '1080p · 60 fps',
+    width: 1920,
+    height: 1080,
+    fps: 60,
+    videoBitrate: 12_000_000,
+    audioBitrate: 160_000,
+  },
+  {
+    id: '480p30',
+    label: '480p · 30 fps',
+    width: 854,
+    height: 480,
+    fps: 30,
+    videoBitrate: 1_500_000,
+    audioBitrate: 96_000,
+  },
+  {
+    id: 'audio',
+    label: 'Audio only',
+    width: 0,
+    height: 0,
+    fps: 0,
+    videoBitrate: 0,
+    audioBitrate: 160_000,
+  },
 ];
 
 /** Device strings reach ffmpeg argv; keep them to known shapes. */
@@ -409,13 +488,16 @@ export function validateCaptureDevice(
   device: string,
 ): string | null {
   if (kind === 'screen') {
-    if (platform === 'linux') return /^:\d+(\.\d+)?(\+\d+,\d+)?$/.test(device) ? null : 'X11 display like :0.0';
+    if (platform === 'linux')
+      return /^:\d+(\.\d+)?(\+\d+,\d+)?$/.test(device) ? null : 'X11 display like :0.0';
     return device === '' || /^[\w .:-]{1,64}$/.test(device) ? null : 'screen device name';
   }
   if (platform === 'linux' && kind === 'camera')
     return /^\/dev\/video\d+$/.test(device) ? null : 'V4L2 device like /dev/video0';
   if (platform === 'linux' && kind === 'microphone')
-    return /^(default|hw:\d+(,\d+)?|plughw:\d+(,\d+)?)$/.test(device) ? null : 'ALSA device like default or hw:0';
+    return /^(default|hw:\d+(,\d+)?|plughw:\d+(,\d+)?)$/.test(device)
+      ? null
+      : 'ALSA device like default or hw:0';
   return /^[\w .:/-]{1,96}$/.test(device) ? null : 'device name';
 }
 
@@ -441,18 +523,25 @@ export function buildCaptureArgs(ffmpeg: string, req: CaptureRequest): string[] 
   const frameRate = p.fps ? ['-framerate', String(p.fps)] : [];
 
   if (req.platform === 'linux') {
-    if (req.kind === 'camera') args.push('-f', 'v4l2', ...videoSize, ...frameRate, '-i', req.device);
-    else if (req.kind === 'screen') args.push('-f', 'x11grab', ...videoSize, ...frameRate, '-i', req.device || ':0.0');
+    if (req.kind === 'camera')
+      args.push('-f', 'v4l2', ...videoSize, ...frameRate, '-i', req.device);
+    else if (req.kind === 'screen')
+      args.push('-f', 'x11grab', ...videoSize, ...frameRate, '-i', req.device || ':0.0');
     else args.push('-f', 'alsa', '-i', req.device || 'default');
-    if (req.kind !== 'microphone' && req.audioDevice) args.push('-f', 'alsa', '-i', req.audioDevice);
+    if (req.kind !== 'microphone' && req.audioDevice)
+      args.push('-f', 'alsa', '-i', req.audioDevice);
   } else if (req.platform === 'darwin') {
     const input =
-      req.kind === 'microphone' ? `none:${req.device || '0'}` : `${req.device || '0'}:${req.audioDevice ?? 'none'}`;
+      req.kind === 'microphone'
+        ? `none:${req.device || '0'}`
+        : `${req.device || '0'}:${req.audioDevice ?? 'none'}`;
     args.push('-f', 'avfoundation', ...frameRate, '-i', input);
   } else {
     if (req.kind === 'screen') args.push('-f', 'gdigrab', ...frameRate, '-i', 'desktop');
-    else args.push('-f', 'dshow', '-i', `${req.kind === 'camera' ? 'video' : 'audio'}=${req.device}`);
-    if (req.kind === 'camera' && req.audioDevice) args.push('-f', 'dshow', '-i', `audio=${req.audioDevice}`);
+    else
+      args.push('-f', 'dshow', '-i', `${req.kind === 'camera' ? 'video' : 'audio'}=${req.device}`);
+    if (req.kind === 'camera' && req.audioDevice)
+      args.push('-f', 'dshow', '-i', `audio=${req.audioDevice}`);
   }
 
   if (req.durationSec) args.push('-t', String(req.durationSec));
@@ -460,15 +549,34 @@ export function buildCaptureArgs(ffmpeg: string, req: CaptureRequest): string[] 
     args.push('-vn', '-c:a', 'aac', '-b:a', String(p.audioBitrate), '-ac', '2');
   } else {
     args.push(
-      '-c:v', 'libx264', '-preset', 'veryfast', '-pix_fmt', 'yuv420p',
-      '-b:v', String(p.videoBitrate), '-g', String(Math.max(30, p.fps * 2)),
-      '-c:a', 'aac', '-b:a', String(p.audioBitrate), '-ac', '2',
+      '-c:v',
+      'libx264',
+      '-preset',
+      'veryfast',
+      '-pix_fmt',
+      'yuv420p',
+      '-b:v',
+      String(p.videoBitrate),
+      '-g',
+      String(Math.max(30, p.fps * 2)),
+      '-c:a',
+      'aac',
+      '-b:a',
+      String(p.audioBitrate),
+      '-ac',
+      '2',
     );
   }
   const segPattern = req.playlistPath.replace(/index\.m3u8$/, 'seg%05d.ts');
   args.push(
-    '-f', 'hls', '-hls_time', '2', '-hls_list_size', '0',
-    '-hls_segment_filename', segPattern,
+    '-f',
+    'hls',
+    '-hls_time',
+    '2',
+    '-hls_list_size',
+    '0',
+    '-hls_segment_filename',
+    segPattern,
     req.playlistPath,
   );
   return args;

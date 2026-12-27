@@ -46,7 +46,12 @@ describe('classifyDisc', () => {
 
   test('vcd, svcd, audiocd, data', () => {
     expect(classifyDisc([{ path: 'MPEGAV/AVSEQ01.DAT', sizeBytes: 5 }]).kind).toBe('vcd');
-    expect(classifyDisc([{ path: 'MPEG2/AVSEQ01.MPG', sizeBytes: 5 }, { path: 'SVCD/INFO.SVD', sizeBytes: 1 }]).kind).toBe('svcd');
+    expect(
+      classifyDisc([
+        { path: 'MPEG2/AVSEQ01.MPG', sizeBytes: 5 },
+        { path: 'SVCD/INFO.SVD', sizeBytes: 1 },
+      ]).kind,
+    ).toBe('svcd');
     const cd = classifyDisc([
       { path: 'Track02.cda', sizeBytes: 44 },
       { path: 'Track01.cda', sizeBytes: 44 },
@@ -65,15 +70,21 @@ function sector(type: number, joliet: boolean): Uint8Array {
   const label = 'MY_DISC';
   if (joliet) {
     b.set([0x25, 0x2f, 0x45], 88); // %/E
-    [...label].forEach((c, i) => { b[40 + i * 2 + 1] = c.charCodeAt(0); });
+    [...label].forEach((c, i) => {
+      b[40 + i * 2 + 1] = c.charCodeAt(0);
+    });
   } else {
-    [...label].forEach((c, i) => { b[40 + i] = c.charCodeAt(0); });
+    [...label].forEach((c, i) => {
+      b[40 + i] = c.charCodeAt(0);
+    });
   }
-  b[128] = 0; b[129] = 8; // block size 2048 LE
+  b[128] = 0;
+  b[129] = 8; // block size 2048 LE
   const root = 156;
   b[root] = 34;
   b[root + 2] = 20; // root extent
-  b[root + 10] = 0; b[root + 11] = 8; // root size 2048
+  b[root + 10] = 0;
+  b[root + 11] = 8; // root size 2048
   return b;
 }
 
@@ -91,12 +102,14 @@ describe('ISO9660', () => {
 
   test('directory records skip . and .., strip ;1', () => {
     const rec = (name: string, extent: number, size: number, dir: boolean) => {
-      const nameBytes = name === '.' ? [0] : name === '..' ? [1] : [...name].map((c) => c.charCodeAt(0));
+      const nameBytes =
+        name === '.' ? [0] : name === '..' ? [1] : [...name].map((c) => c.charCodeAt(0));
       const len = 33 + nameBytes.length + (nameBytes.length % 2 === 0 ? 1 : 0);
       const b = new Uint8Array(len);
       b[0] = len;
       b[2] = extent;
-      b[10] = size & 0xff; b[11] = (size >> 8) & 0xff;
+      b[10] = size & 0xff;
+      b[11] = (size >> 8) & 0xff;
       b[25] = dir ? 2 : 0;
       b[32] = nameBytes.length;
       b.set(nameBytes, 33);
@@ -104,7 +117,12 @@ describe('ISO9660', () => {
     };
     const data = new Uint8Array(2048);
     let off = 0;
-    for (const r of [rec('.', 20, 2048, true), rec('..', 20, 2048, true), rec('VIDEO_TS', 21, 2048, true), rec('VTS_01_1.VOB;1', 100, 5000, false)]) {
+    for (const r of [
+      rec('.', 20, 2048, true),
+      rec('..', 20, 2048, true),
+      rec('VIDEO_TS', 21, 2048, true),
+      rec('VTS_01_1.VOB;1', 100, 5000, false),
+    ]) {
       data.set(r, off);
       off += r.length;
     }
@@ -137,10 +155,16 @@ describe('CUE + freedb', () => {
 
 describe('argv builders', () => {
   test('disc extract concat + copy', () => {
-    const args = buildDiscExtractArgs('ffmpeg', ['/a/VTS_01_1.VOB', '/a/VTS_01_2.VOB'], '/out/t.mkv');
+    const args = buildDiscExtractArgs(
+      'ffmpeg',
+      ['/a/VTS_01_1.VOB', '/a/VTS_01_2.VOB'],
+      '/out/t.mkv',
+    );
     expect(args).toContain('concat:/a/VTS_01_1.VOB|/a/VTS_01_2.VOB');
     expect(args).toContain('copy');
-    expect(buildDiscExtractArgs('ffmpeg', ['/a/00000.m2ts'], '/out/t.mkv')).toContain('/a/00000.m2ts');
+    expect(buildDiscExtractArgs('ffmpeg', ['/a/00000.m2ts'], '/out/t.mkv')).toContain(
+      '/a/00000.m2ts',
+    );
   });
 
   test('audio track slice', () => {
@@ -152,21 +176,34 @@ describe('argv builders', () => {
   test('capture per platform + device validation', () => {
     const profile = CAPTURE_PROFILES[0]!;
     const cam = buildCaptureArgs('ffmpeg', {
-      kind: 'camera', platform: 'linux', device: '/dev/video0', audioDevice: 'default',
-      profile, durationSec: null, playlistPath: '/cache/cap/index.m3u8',
+      kind: 'camera',
+      platform: 'linux',
+      device: '/dev/video0',
+      audioDevice: 'default',
+      profile,
+      durationSec: null,
+      playlistPath: '/cache/cap/index.m3u8',
     });
     expect(cam).toContain('v4l2');
     expect(cam).toContain('alsa');
     expect(cam).toContain('/cache/cap/seg%05d.ts');
     const screen = buildCaptureArgs('ffmpeg', {
-      kind: 'screen', platform: 'win32', device: '', profile, durationSec: 60,
+      kind: 'screen',
+      platform: 'win32',
+      device: '',
+      profile,
+      durationSec: 60,
       playlistPath: '/cache/cap/index.m3u8',
     });
     expect(screen).toContain('gdigrab');
     expect(screen).toContain('desktop');
     const mic = buildCaptureArgs('ffmpeg', {
-      kind: 'microphone', platform: 'darwin', device: '1', profile: CAPTURE_PROFILES[4]!,
-      durationSec: null, playlistPath: '/cache/cap/index.m3u8',
+      kind: 'microphone',
+      platform: 'darwin',
+      device: '1',
+      profile: CAPTURE_PROFILES[4]!,
+      durationSec: null,
+      playlistPath: '/cache/cap/index.m3u8',
     });
     expect(mic).toContain('avfoundation');
     expect(mic).toContain('none:1');

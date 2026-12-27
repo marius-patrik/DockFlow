@@ -6,6 +6,7 @@ import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { toast } from '@/components/ui/toast';
 import { VideoConvertSection } from '@/components/video/VideoConvertSection';
+import { VideoDiscCaptureSection } from '@/components/video/VideoDiscCaptureSection';
 import { VideoNetworkSection } from '@/components/video/VideoNetworkSection';
 import { useTRPC } from '@/lib/trpc';
 
@@ -249,6 +250,7 @@ export function VideoLibrarySidebar({
         </section>
       ) : null}
       <VideoNetworkSection onPlayUrl={onPlayUrl} onPlayPath={(itemPath) => onPlay(itemPath, 0)} />
+      <VideoDiscCaptureSection onPlayPath={(itemPath) => onPlay(itemPath, 0)} />
       <VideoConvertSection currentPath={currentPath} />
     </PanelSidebar>
   );
