@@ -3986,6 +3986,27 @@
           "default": true
         },
         {
+          "key": "video.networkMetadataFetch",
+          "label": "Network metadata fetching",
+          "description": "Opt-in: allow poster, subtitle-provider and CDDB-class lookups over the network. Off keeps metadata local/embedded only.",
+          "type": "boolean",
+          "default": false
+        },
+        {
+          "key": "video.parentalRatingCap",
+          "label": "Parental rating cap",
+          "description": "Library items rated above this need the parental PIN (set in Video \u2192 Privacy). Off disables the lock.",
+          "type": "select",
+          "default": "off",
+          "options": [
+            { "value": "off", "label": "Off" },
+            { "value": "g", "label": "G" },
+            { "value": "pg", "label": "PG" },
+            { "value": "pg13", "label": "PG-13" },
+            { "value": "r", "label": "R" }
+          ]
+        },
+        {
           "key": "video.viewMode",
           "label": "View mode",
           "description": "Normal, minimal chrome, or fullscreen controller only.",

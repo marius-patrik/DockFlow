@@ -301,6 +301,8 @@ export const SETTING_DEFAULTS: Record<string, unknown> = {
   'video.backgroundPlayback': true,
   'video.rememberRecent': true,
   'video.rememberPosition': true,
+  'video.networkMetadataFetch': false,
+  'video.parentalRatingCap': 'off',
   'video.viewMode': "normal",
   'video.toolbarControls': "",
   'video.playlistColumns': "",
