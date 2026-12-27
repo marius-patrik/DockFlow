@@ -7,6 +7,7 @@ import { existsSync, mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:
 import { tmpdir } from 'node:os';
 import path from 'node:path';
 import { classifyFailure, findTestWeakening, fingerprint } from './ci-classify';
+import { checkFile } from './import-boundaries';
 import { classifyRisk } from './risk-tier';
 import { adoptedFlags, countDiagnostics } from './strict-plus';
 import { decodePng, diffPng, encodePng, evaluateVisual } from './visual-regression';
@@ -183,6 +184,43 @@ check(
   check('visual drift fails verdict', !evaluateVisual(diffPng(frame, drifted)).ok);
   check('visual identical passes verdict', evaluateVisual(diffPng(frame, frame)).ok);
 }
+
+// Import boundaries (autonomy item 4): zones + type-only contract
+check(
+  'boundaries: client runtime server import fails',
+  checkFile('src/panels/X.tsx', "import { db } from '@/server/db';").length === 1,
+);
+check(
+  'boundaries: client type-only AppRouter import passes',
+  checkFile('src/lib/trpc.ts', "import type { AppRouter } from '@/server/trpc';").length === 0,
+);
+check(
+  'boundaries: client node import fails',
+  checkFile('src/components/X.tsx', "import { readFileSync } from 'node:fs';").length === 1,
+);
+check(
+  'boundaries: relative escape to server fails',
+  checkFile('src/panels/X.tsx', "import { x } from '../server/auth';").length === 1,
+);
+check(
+  'boundaries: server client import fails',
+  checkFile('src/server/x.ts', "import { useAppStore } from '@/store/app-store';").length === 1,
+);
+check(
+  'boundaries: server node + db imports pass',
+  checkFile(
+    'src/server/x.ts',
+    "import { readFileSync } from 'node:fs';\nimport { user } from '@/db/schema';",
+  ).length === 0,
+);
+check(
+  'boundaries: shared lib node import fails',
+  checkFile('src/lib/x.ts', "import { deflateSync } from 'node:zlib';").length === 1,
+);
+check(
+  'boundaries: dynamic server import fails',
+  checkFile('src/hooks/x.ts', "const m = await import('@/server/auth');").length === 1,
+);
 
 if (failures) {
   console.log(`autonomy-smoke: ${failures} failure(s)`);
