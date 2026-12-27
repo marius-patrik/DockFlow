@@ -1,6 +1,12 @@
 # Plan + contract: Blender-parity 3D editor panel
 
-Status: slice 4 implemented 2026-12-27 (bevel edges Ctrl+B: width,
+Status: slice 5 implemented 2026-12-27 (vertex bevel Ctrl+Shift+B:
+width/segments/profile/clamp-overlap, closed-fan cap + boundary
+corners, adjacent vertices together; bisect plane cut: arbitrary
+plane via MCP, axis+offset in panel, fill caps chained from
+intersection segments incl. multiple loops, clear inner/outer;
+loop cut gains smoothness/even/flipped; edit-mode sidebar extracted
+to `EditModeSidebar.tsx`). Slice 4 implemented 2026-12-27 (bevel edges Ctrl+B: width,
 segments, profile, clamp overlap, miter seams at adjacent edges,
 corner patches, manifold-verified on cube/cylinder/torus/sphere;
 loop cut and slide Ctrl+R: edge-ring walk across quads, cuts count,
@@ -20,9 +26,10 @@ panel (Tab, 1/2/3 vertex/edge/face select with screen-space + raycast
 picking, shift-add, overlay wireframe/vertices/selection, Mesh toolbar
 menu, operator parameters + statistics in the sidebar, E/I/X/A keys);
 edited meshes render in the viewport and export through glTF.
-Remaining slice-2 scope: knife, bevel vertex mode + modal tools,
-loop-cut smoothness/even/flipped, proportional/mirror compose in
-modal tools, curves/text/metaballs (§5), multi-object editing. Parity checklist: `docs/parity/blender.md` (715 boxes,
+Remaining slice-2 scope: knife, modal tools (bevel/loop-cut drag),
+loop-cut falloff type, bevel loop slide + miter types,
+proportional/mirror compose in modal tools, curves/text/metaballs
+(§5), multi-object editing. Parity checklist: `docs/parity/blender.md` (715 boxes,
 slice-1/2 items partial, none flipped until full parity behaviour
 verifies).
 

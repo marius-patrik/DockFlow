@@ -9,6 +9,7 @@ import {
   type EditSelectMode,
   type GizmoMode,
 } from '@/components/blender/BlenderViewport';
+import { EditModeSidebar } from '@/components/blender/EditModeSidebar';
 import { ModifierConstraintStack } from '@/components/blender/ModifierConstraintStack';
 import { ColorPicker } from '@/components/ColorPicker';
 import { PanelSidebar } from '@/components/PanelSidebar';
@@ -48,6 +49,12 @@ export function BlenderPanel() {
   const [bevelSegments, setBevelSegments] = useState(2);
   const [loopCuts, setLoopCuts] = useState(1);
   const [loopFactor, setLoopFactor] = useState(0.5);
+  const [loopSmoothness, setLoopSmoothness] = useState(0);
+  const [loopEven, setLoopEven] = useState(false);
+  const [loopFlipped, setLoopFlipped] = useState(false);
+  const [bisectAxis, setBisectAxis] = useState<0 | 1 | 2>(0);
+  const [bisectOffset, setBisectOffset] = useState(0);
+  const [bisectClear, setBisectClear] = useState<'none' | 'inner' | 'outer'>('outer');
   const [rendererKind, setRendererKind] = useState<'webgpu' | 'webgl'>('webgpu');
   const [error, setError] = useState<string | null>(null);
   const fileRef = useRef<HTMLInputElement>(null);
@@ -170,7 +177,37 @@ export function BlenderPanel() {
     });
   const runLoopCut = () => {
     const [edge] = selectedEdges();
-    if (edge) runMeshOperator({ type: 'loopCut', edge, cuts: loopCuts, factor: loopFactor });
+    if (edge)
+      runMeshOperator({
+        type: 'loopCut',
+        edge,
+        cuts: loopCuts,
+        factor: loopFactor,
+        smoothness: loopSmoothness,
+        even: loopEven,
+        flipped: loopFlipped,
+      });
+  };
+  const runBevelVertices = () =>
+    runMeshOperator({
+      type: 'bevelVertices',
+      vertexIndices: editSelection.vertices,
+      width: bevelWidth,
+      segments: bevelSegments,
+    });
+  const runBisect = () => {
+    const point: [number, number, number] = [0, 0, 0];
+    const normal: [number, number, number] = [0, 0, 0];
+    point[bisectAxis] = bisectOffset;
+    normal[bisectAxis] = 1;
+    runMeshOperator({
+      type: 'bisect',
+      point,
+      normal,
+      fill: true,
+      clearInner: bisectClear === 'inner',
+      clearOuter: bisectClear === 'outer',
+    });
   };
 
   const selectAllEdit = () => {
@@ -366,6 +403,17 @@ export function BlenderPanel() {
             onSelect: runBevel,
           },
           {
+            id: 'blender.mesh.bevelVertices',
+            label: 'Bevel Vertices (Ctrl+Shift+B)',
+            disabled: editSelection.vertices.length === 0,
+            onSelect: runBevelVertices,
+          },
+          {
+            id: 'blender.mesh.bisect',
+            label: 'Bisect (plane cut)',
+            onSelect: runBisect,
+          },
+          {
             id: 'blender.mesh.loopCut',
             label: 'Loop Cut and Slide (Ctrl+R)',
             disabled: editSelection.edges.length === 0,
@@ -535,6 +583,14 @@ export function BlenderPanel() {
             faceIndices: editSelection.faces,
             thickness: insetThickness,
           });
+        } else if (
+          event.key.toLowerCase() === 'b' &&
+          (event.ctrlKey || event.metaKey) &&
+          event.shiftKey &&
+          editSelection.vertices.length > 0
+        ) {
+          event.preventDefault();
+          runBevelVertices();
         } else if (
           event.key.toLowerCase() === 'b' &&
           (event.ctrlKey || event.metaKey) &&
@@ -745,124 +801,38 @@ export function BlenderPanel() {
           </div>
         )}
         {editMode && selected && statistics && (
-          <div className="shrink-0 space-y-2 border-t border-border p-3">
-            <p className="text-xs font-medium text-muted-foreground">
-              Edit Mode · {editSelectMode} select
-            </p>
-            <p className="text-xs text-muted-foreground">
-              {editSelection.vertices.length} verts, {editSelection.edges.length} edges,{' '}
-              {editSelection.faces.length} faces selected · area {statistics.area.toFixed(2)} ·
-              volume {statistics.volume.toFixed(2)}
-              {statistics.nonManifoldEdges > 0
-                ? ` · ${statistics.nonManifoldEdges} non-manifold edges`
-                : ''}
-            </p>
-            <label className="block text-xs text-muted-foreground" htmlFor="extrude-distance">
-              Extrude distance
-              <Input
-                id="extrude-distance"
-                type="number"
-                step="0.1"
-                value={extrudeDistance}
-                onChange={(event) => setExtrudeDistance(Number(event.target.value) || 0)}
-              />
-            </label>
-            <label className="block text-xs text-muted-foreground" htmlFor="inset-thickness">
-              Inset thickness
-              <Input
-                id="inset-thickness"
-                type="number"
-                step="0.05"
-                min="0"
-                value={insetThickness}
-                onChange={(event) => setInsetThickness(Number(event.target.value) || 0)}
-              />
-            </label>
-            <label className="block text-xs text-muted-foreground" htmlFor="proportional-radius">
-              Proportional radius (0 = off)
-              <Input
-                id="proportional-radius"
-                type="number"
-                step="0.5"
-                min="0"
-                value={proportionalRadius}
-                onChange={(event) => setProportionalRadius(Number(event.target.value) || 0)}
-              />
-            </label>
-            <label className="block text-xs text-muted-foreground" htmlFor="bevel-width">
-              Bevel width (Ctrl+B, edge select)
-              <Input
-                id="bevel-width"
-                type="number"
-                step="0.05"
-                min="0"
-                value={bevelWidth}
-                onChange={(event) => setBevelWidth(Number(event.target.value) || 0)}
-              />
-            </label>
-            <label className="block text-xs text-muted-foreground" htmlFor="bevel-segments">
-              Bevel segments
-              <Input
-                id="bevel-segments"
-                type="number"
-                step="1"
-                min="1"
-                max="16"
-                value={bevelSegments}
-                onChange={(event) => setBevelSegments(Number(event.target.value) || 1)}
-              />
-            </label>
-            <label className="block text-xs text-muted-foreground" htmlFor="loop-cuts">
-              Loop cuts (Ctrl+R, edge select)
-              <Input
-                id="loop-cuts"
-                type="number"
-                step="1"
-                min="1"
-                max="64"
-                value={loopCuts}
-                onChange={(event) => setLoopCuts(Number(event.target.value) || 1)}
-              />
-            </label>
-            <label className="block text-xs text-muted-foreground" htmlFor="loop-factor">
-              Loop cut position (single cut, 0–1)
-              <Input
-                id="loop-factor"
-                type="number"
-                step="0.1"
-                min="0"
-                max="1"
-                value={loopFactor}
-                onChange={(event) => setLoopFactor(Number(event.target.value) || 0.5)}
-              />
-            </label>
-            <div className="grid grid-cols-3 gap-1">
-              {(['X', 'Y', 'Z'] as const).map((axis, axisIndex) => (
-                <Button
-                  key={axis}
-                  variant="outline"
-                  size="sm"
-                  disabled={editSelection.vertices.length === 0}
-                  onClick={() => {
-                    const translation: [number, number, number] = [0, 0, 0];
-                    translation[axisIndex] = 0.25;
-                    runMeshOperator({
-                      type: 'transformVertices',
-                      vertexIndices: editSelection.vertices,
-                      translation,
-                      proportionalRadius,
-                    });
-                  }}
-                >
-                  Move {axis}+
-                </Button>
-              ))}
-            </div>
-            <p className="text-xs text-muted-foreground">
-              Tab object/edit · 1/2/3 select mode · E extrude · I inset · Ctrl+B bevel · Ctrl+R loop cut · X delete · A all ·
-              Shift-click adds
-            </p>
-          </div>
+          <EditModeSidebar
+            editSelectMode={editSelectMode}
+            editSelection={editSelection}
+            statistics={statistics}
+            extrudeDistance={extrudeDistance}
+            setExtrudeDistance={setExtrudeDistance}
+            insetThickness={insetThickness}
+            setInsetThickness={setInsetThickness}
+            proportionalRadius={proportionalRadius}
+            setProportionalRadius={setProportionalRadius}
+            bevelWidth={bevelWidth}
+            setBevelWidth={setBevelWidth}
+            bevelSegments={bevelSegments}
+            setBevelSegments={setBevelSegments}
+            loopCuts={loopCuts}
+            setLoopCuts={setLoopCuts}
+            loopFactor={loopFactor}
+            setLoopFactor={setLoopFactor}
+            loopSmoothness={loopSmoothness}
+            setLoopSmoothness={setLoopSmoothness}
+            loopEven={loopEven}
+            setLoopEven={setLoopEven}
+            loopFlipped={loopFlipped}
+            setLoopFlipped={setLoopFlipped}
+            bisectAxis={bisectAxis}
+            setBisectAxis={setBisectAxis}
+            bisectOffset={bisectOffset}
+            setBisectOffset={setBisectOffset}
+            bisectClear={bisectClear}
+            setBisectClear={setBisectClear}
+            runMeshOperator={runMeshOperator}
+          />
         )}
         {error && <p className="shrink-0 px-3 pb-2 text-xs text-destructive">{error}</p>}
         <div className="shrink-0 border-t border-border p-2">

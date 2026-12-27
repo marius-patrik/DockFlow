@@ -966,3 +966,13 @@ Older entries: `docs/maintenance-log-archive.md`.
   auto-MCP via `video.*`. Parity 23→42 checked. Jobs in-memory
   (survive panel close, not API restart). Verified: unit tests 5/5,
   video-smoke all ok (real ffmpeg convert/trim/extract/gif).
+- 2026-12-27: 3D slice 5 (vertex bevel + bisect + loop-cut options):
+  `bevelVertices` (Ctrl+Shift+B, width/segments/profile/clamp,
+  closed-fan caps, boundary corners) in `bevel-vertices.ts`,
+  `bisectMesh` (arbitrary plane, fill caps chained from intersection
+  segments, clear inner/outer) in `bisect-mesh.ts`, loop cut
+  smoothness/even/flipped; server schema + Mesh menu + sidebar
+  controls, edit sidebar extracted to `EditModeSidebar.tsx` (panel
+  999→846 lines). Unit tests 12/12 new + blender-smoke all ok,
+  manifold/analytic-volume verified. Parity boxes annotated partial
+  (modal drag, miter types, falloff type, knife remain).

@@ -367,12 +367,12 @@ the editable mesh model; smoke-verified in `scripts/blender-smoke.ts`.
 - [ ] Extrude region (E), extrude manifold, extrude along normals (Alt+E menu)
 - [ ] Extrude individual faces; extrude to cursor (Ctrl+RMB click-extrude)
 - [ ] Inset faces (I): individual, outset, depth, thickness, boundary, offset even/relative
-- [ ] Bevel (Ctrl+B): width, segments, profile shape, clamp overlap, loop slide, miter types, vertex bevel (Ctrl+Shift+B) — partial slice 4: width/segments/profile/clamp/miter seam server operator + Ctrl+B, vertex bevel + modal + loop slide remain
-- [ ] Loop cut and slide (Ctrl+R): cuts count, smoothness, falloff, even, flipped — partial slice 4: ring walk, cuts count, single-cut slide factor + Ctrl+R, smoothness/falloff/even/flipped remain
+- [ ] Bevel (Ctrl+B): width, segments, profile shape, clamp overlap, loop slide, miter types, vertex bevel (Ctrl+Shift+B) — partial slices 4–5: edge + vertex bevel width/segments/profile/clamp server operators + Ctrl+B/Ctrl+Shift+B, modal drag + loop slide + miter types remain
+- [ ] Loop cut and slide (Ctrl+R): cuts count, smoothness, falloff, even, flipped — partial slices 4–5: ring walk, cuts count, slide factor, smoothness, even, flipped + Ctrl+R, falloff type + modal drag remain
 - [ ] Offset edge loop (Ctrl+Shift+R); edge loop from selection
 - [ ] Knife tool (K): cut through, angle constrain, snap to midpoint/vertices, axis cut, measure display, occlude toggle
 - [ ] Knife project from view using another object silhouette
-- [ ] Bisect tool: plane cut, fill, clear inner/outer, axis align
+- [ ] Bisect tool: plane cut, fill, clear inner/outer, axis align — partial slice 5: arbitrary-plane server operator (fill caps from chained intersection loops, clear inner/outer) + panel axis/offset/clear controls, modal plane placement + panel fill toggle remain
 - [ ] Poly build tool: create/extend quad strip, delete, dissolve, tweak vertices
 - [ ] Spin tool: angle, steps, centre, axis, duplicate mode
 - [ ] Screw operator (edit mode) with axis and steps
