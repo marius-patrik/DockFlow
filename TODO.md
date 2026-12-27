@@ -34,10 +34,12 @@ Last reorganised: 2026-12-27 21:56 CET.
 Features (Patrik direct requests), priority tracks and parity slices
 in one section, in priority order.
 
-- [ ] **2a** Remote tab: full in-app Tailscale client managed in Dockflow,
-      merged with SSH host management (`agent/remote-tailscale`) —
-      per-account node, login/auth-key, Serve HTTPS, peers/ping/exit
-      node/routes/DNS, peer → SSH host, share link + QR
+- [ ] **2a** Remote tab slices 1–5 merged: full in-app Tailscale client
+      + SSH hosts — per-account node, login/auth-key, Serve HTTPS,
+      peers/ping/exit node/routes/DNS/accounts/lock/health, Taildrop,
+      share link + QR. Next: live login/serve verification (Patrik
+      auth), macOS/Windows managed install, daemon autostart,
+      Settings → Remote deep link
 - [ ] **2b** Desktop tiling + floating windows, both first-class
       (`agent/desktop-tiling`) — layouts, snap, keyboard move/resize/
       swap, minimize/maximize/fullscreen, alt-tab, overview,
@@ -119,7 +121,7 @@ Unmerged at last count (42):
 - [ ] **4a** Parity stacks: blender 25/26/27, cad 21/22/23/24, document
       design/layout, music 31/32, pcb 31/32, sheet 4/5, slide 4/5,
       vector 23/24, video 23/24, vscode next5/next6/next7
-- [ ] **4b** Features: remote-tailscale, desktop-tiling, zed-profile
+- [ ] **4b** Features: desktop-tiling, zed-profile
 - [ ] **4c** Styling: rail-overflow-menu, zoom-level (+ older styling stack
       branches to verify: chat/spacing/dock-rail/motion/contrast/
       density/sidebar-toast/token-aliases/panel-generic/

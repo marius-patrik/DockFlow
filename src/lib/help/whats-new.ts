@@ -27,8 +27,20 @@ export const WHATS_NEW: WhatsNewEntry[] = [
   {
     date: '2026-12-27',
     title:
+      'Remote tab: daemon health warnings, HTTPS cert domains, per-peer direct-or-relay connection detail with traffic and last-seen, and a one-click Tailscale bug report ID',
+    surface: 'Remote',
+  },
+  {
+    date: '2026-12-27',
+    title:
       'Agent guidance is now split per area (server, components, lib, panels, scripts, tests, profiles) so each change loads only the rules for the code it touches',
     surface: 'Autonomy',
+  },
+  {
+    date: '2026-12-27',
+    title:
+      'Remote tab: switch between tailnet accounts, check Tailnet Lock state, see subnet routes still waiting for admin approval, toggle the Tailscale SSH server, and serve mappings under a path',
+    surface: 'Remote',
   },
   {
     date: '2026-12-27',
@@ -39,8 +51,20 @@ export const WHATS_NEW: WhatsNewEntry[] = [
   {
     date: '2026-12-27',
     title:
+      'Remote tab: advertise subnet routes and exit node, check DNS status, manage individual Serve mappings, and Whois any peer',
+    surface: 'Remote',
+  },
+  {
+    date: '2026-12-27',
+    title:
       'Proper desktop windows: tiling layouts (columns, rows, grid, main + stack, spiral, monocle), floating windows with snap-to-edge preview, always-on-top, picture-in-picture and minimize, workspaces you can move windows between, and a window overview — all from the command palette or keyboard',
     surface: 'Window manager',
+  },
+  {
+    date: '2026-12-27',
+    title:
+      'Remote tab gains netcheck diagnostics, Taildrop file send/receive, key-expiry warnings, and a supervised managed Tailscale daemon with SOCKS5 tailnet egress',
+    surface: 'Remote',
   },
   {
     date: '2026-12-27',
@@ -113,6 +137,12 @@ export const WHATS_NEW: WhatsNewEntry[] = [
     title:
       'UI zoom now spans 50-200% (was 80-150%): the Settings slider and the zoom shortcuts step through 50, 67, 75, 80, 90, 100, 110, 125, 150, 175 and 200 percent, scaling the whole interface independent of browser zoom',
     surface: 'Settings → Appearance / View zoom commands',
+  },
+  {
+    date: '2026-12-27',
+    title:
+      'New Remote tab: connect Dockflow to your Tailscale tailnet (managed client, login or auth key), share it over HTTPS to open on any tailnet device by link or QR, manage peers/exit node/Funnel, and manage SSH hosts in the same place — peers become SSH hosts in one click',
+    surface: 'Remote',
   },
   {
     date: '2026-12-27',

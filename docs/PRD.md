@@ -748,6 +748,15 @@ Document), pop-out windows.
   127.0.0.1:3001; LiteLLM 127.0.0.1:4000; everything binds VM localhost;
   Mac access via private tunnel + tailnet-only Tailscale Serve. No public
   exposure, no GitHub push, no Docker on Mac without Patrik's instruction.
+- Remote: managed per-account Tailscale client (userspace tailscaled,
+  serve HTTPS share link/QR, funnel opt-in) merged with SSH host
+  management in the Remote tab (docs/plans/remote-tailscale.md, ADR-0032);
+  anyone running Dockflow can open it on any tailnet device. Slice 3:
+  subnet routes, exit-node advertising, DNS status, serve mappings,
+  peer whois. Slice 4: account switching, Tailnet Lock status,
+  route-approval readout, SSH-server toggle, serve path. Slice 5:
+  daemon health warnings, cert domains, per-peer connection detail
+  (direct/DERP/traffic/last-seen), bug-report ID.
 - Self-recovery: systemd `dockflow-db/api/dev/tunnel/litellm`
   (Restart=always), tunnel retry loop heals Mac sleep/wake, 10-min
   watchdog runs `ops/ensure-stack.sh` on health failure (silent when

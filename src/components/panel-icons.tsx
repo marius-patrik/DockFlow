@@ -130,6 +130,7 @@ const DEFAULT_PANEL_ICON: Record<PanelId, string> = {
   image: 'image',
   terminal: 'terminal',
   problems: 'circle-alert',
+  remote: 'compass',
   blender: 'box',
   kicad: 'circuit-board',
   cad: 'box',

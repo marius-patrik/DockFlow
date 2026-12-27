@@ -27,6 +27,7 @@ import { toast } from '@/components/ui/toast';
 import { useSession } from '@/lib/auth-client';
 import { firstFormErrorFieldId } from '@/lib/form-errors/first-form-error-field-id';
 import type { HostInfo } from '@/lib/host-types';
+import { openPanel } from '@/lib/layout';
 import { useTRPC } from '@/lib/trpc';
 import { validateHostDraft } from '@/lib/validate-host-draft';
 
@@ -104,6 +105,10 @@ export function HostSwitcher() {
             ))}
           </DropdownMenuRadioGroup>
           <DropdownMenuSeparator />
+          <DropdownMenuItem onClick={() => openPanel('remote')}>
+            <Settings2 />
+            {t('remote.title')}
+          </DropdownMenuItem>
           <DropdownMenuItem onClick={() => setManageOpen(true)}>
             <Settings2 />
             {t('hosts.manage')}

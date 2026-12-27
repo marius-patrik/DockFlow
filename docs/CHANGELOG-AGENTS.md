@@ -4668,3 +4668,25 @@ Older entries: `docs/maintenance-log-archive.md`.
   tangent-constraints status-only; ellipse/spline/conic sampled at
   stated resolution. Unit 10/10 new.
   26 parity boxes flipped (481 checked / 237 open of 718).
+
+- 2026-12-27: Remote tab slice 1 (docs/plans/remote-tailscale.md, ADR-0032): managed per-account userspace tailscaled (official static binaries, checksum-verified install), login URL/auth key (encrypted), status/peers/ping, serve HTTPS share link + QR, funnel opt-in, exit node, prefs, peer→SSH host; Remote panel merges Tailscale + SSH hosts; `remote.*` auto-MCP; unit + remote-smoke.
+
+- 2026-12-27 remote slice 2: netcheck/whois parsers, Taildrop send/waiting/receive, supervised managed tailscaled (restart backoff, SOCKS5 egress), key-expiry warnings; panel diagnostics + Taildrop sections EN/CS/SK; tests 7/7, remote-smoke all ok.
+
+- 2026-12-27 remote slice 3: subnet-route advertising (CIDR-validated,
+  whole-set refusal), exit-node advertising, DNS status parser,
+  serve mapping detail/add/remove, peer whois panel action; EN/CS/SK;
+  unit 7/7 new, remote-smoke all ok.
+
+- 2026-12-27 remote slice 4: account list/switch (`switch --list`
+  parser), Tailnet Lock status parser (enabled/disabled/unknown,
+  needs-signature), route-approval readout (`approvedRoutes`/
+  `pendingRoutes` from self AllowedIPs), SSH-server toggle, serve
+  mapping path input; EN/CS/SK +11 keys; unit 5/5 new,
+  remote-smoke all ok.
+
+- 2026-12-27 remote slice 5: daemon health warnings + cert domains in
+  status, per-peer connection detail (direct CurAddr / DERP relay /
+  idle / offline, last handshake, allowed IPs, sharee, traffic/tags/
+  last-seen panel readout), `remote.tailscaleBugReport` support ID;
+  EN/CS/SK +10 keys; unit 3/3 new, remote-smoke all ok.
