@@ -2,8 +2,11 @@ import { describe, expect, test } from 'bun:test';
 import {
   defaultShellLayout,
   findShellElementInstance,
+  isShellRegionHidden,
+  parseShellLayout,
   removeShellInstance,
   SHELL_ELEMENTS,
+  withShellRegionVisible,
 } from '@/lib/shell-layout';
 import schemaJson from '../../settings.json';
 
@@ -32,5 +35,36 @@ describe('shell element context actions', () => {
         expect(keys.has(key)).toBe(true);
       }
     }
+  });
+});
+
+describe('customize layout', () => {
+  test('withShellRegionVisible hides/shows a bar, pure and idempotent', () => {
+    const config = defaultShellLayout();
+    expect(isShellRegionHidden(config, 'titlebar')).toBe(true);
+    const shown = withShellRegionVisible(config, 'titlebar', true);
+    expect(isShellRegionHidden(shown, 'titlebar')).toBe(false);
+    expect(shown.hiddenRegions).toBeUndefined();
+    const hidden = withShellRegionVisible(shown, 'statusbar', false);
+    const hiddenAgain = withShellRegionVisible(hidden, 'statusbar', false);
+    expect(hiddenAgain.hiddenRegions).toEqual(['statusbar']);
+    // Original config untouched (pure).
+    expect(isShellRegionHidden(config, 'statusbar')).toBe(false);
+  });
+
+  test('layout-controls is in the default layout and migrated into v7 layouts', () => {
+    expect(findShellElementInstance(defaultShellLayout(), 'layout-controls')?.region).toBe(
+      'statusbar',
+    );
+    const v7 = {
+      version: 7,
+      regions: { titlebar: [], statusbar: [], sidebar: [] },
+    };
+    const parsed = parseShellLayout(v7);
+    expect(parsed?.version).toBe(8);
+    expect(parsed && findShellElementInstance(parsed, 'layout-controls')).not.toBeNull();
+    // A v8 layout without it (user removed it) stays without it.
+    const removed = parseShellLayout({ ...v7, version: 8 });
+    expect(removed && findShellElementInstance(removed, 'layout-controls')).toBeNull();
   });
 });

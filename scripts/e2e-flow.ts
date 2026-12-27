@@ -132,7 +132,7 @@ try {
     check(`open ${name} panel`, opened);
   }
 
-  await openPanel('Files', async () => (await bodyText()).includes('package.json'));
+  await openPanel('Explorer', async () => (await bodyText()).includes('package.json'));
   await openPanel('Settings', async () =>
     page
       .locator('[data-setting-key], input[placeholder*="Search" i]')

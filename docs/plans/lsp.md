@@ -15,8 +15,18 @@ Marksman) with priority selection among resolvable servers, generic
 resolution workspace-local -> managed -> bundled -> PATH, pinned
 managed npm installs via explicit `lsp.install` (hint recipes for
 native binaries), editor language map for the tier-1 primaries,
-push-diagnostics wait. Remaining: Settings → Language Servers UI,
-trust prompt, user-defined servers, multi-server sessions.
+push-diagnostics wait. Slice 5 shipped 2026-12-27: Settings → Language Servers registry
+browser (search, state/source/version, diagnostics totals, stderr
+logs, explicit install, restart, new `lsp.stop` auto-MCP tool).
+Problems panel. Slice 4 shipped 2026-12-27: SSH spawn (probe +
+system OpenSSH stdio, project TypeScript >= 7 via node/bun or
+typescript-language-server on the host, standard install locations
+probed for non-login PATH), remote document read/write + applyEdit
+broker, watched-files mtime polling, host-switch session teardown,
+editor client reconnect per workspace root; live-verified against
+Patrik's Mac (initialize/diagnostics/hover). Remaining: trust prompt, user-defined servers,
+multi-server sessions, per-server settings schemas, progress UI,
+remote managed installs, Windows desktop acceptance.
 
 ## Goal
 
@@ -351,10 +361,11 @@ approving the tier-1 list and install-on-demand model.
    context-menu contributions; agent rename/codeActions/format.
 3. **Registry breadth**: tier-1 servers + managed installs +
    user-defined servers; SQL/Markdown/JSON surfaces opt in.
-4. **SSH hosts**: spawn over SSH, remote managed installs, watched
-   -files polling, host-switch session teardown; acceptance on
-   Patrik's Mac + desktop.
-5. **Polish/parity**: VS Code parity boxes (IntelliSense section),
+4. **SSH hosts** (shipped, Mac-verified): spawn over SSH, watched
+   -files polling, host-switch session teardown. Remote managed
+   installs ride slice 3; desktop (Windows) acceptance pending a
+   POSIX shell + TypeScript server there.
+5. **Polish/parity** (Settings → Language Servers shipped): VS Code parity boxes (IntelliSense section),
    trust prompt UX, progress UI, per-server settings schemas in
    Settings UI, frozen acceptance tests per server.
 

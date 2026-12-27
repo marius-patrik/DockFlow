@@ -1,0 +1,232 @@
+import { useMemo, useState } from 'react';
+import { useTranslation } from 'react-i18next';
+import { SetupChecklist } from '@/components/SetupChecklist';
+import { Button } from '@/components/ui/button';
+import {
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogHeader,
+  DialogTitle,
+} from '@/components/ui/dialog';
+import { Textarea } from '@/components/ui/textarea';
+import { toast } from '@/components/ui/toast';
+import { APP_VERSION } from '@/lib/help/app-version';
+import { buildDiagnosticsBundle } from '@/lib/help/diagnostics-bundle';
+import { WHATS_NEW } from '@/lib/help/whats-new';
+import { openPanel } from '@/lib/layout';
+import { useAppStore } from '@/store/app-store';
+
+export type HelpSection = 'tour' | 'setup' | 'whats-new' | 'about' | 'report';
+
+const SECTIONS: HelpSection[] = ['tour', 'setup', 'whats-new', 'about', 'report'];
+
+/**
+ * Help centre (UX phase 4, §16): guided tour replay, setup checklist,
+ * what's new, about/version and report-a-problem with a redacted
+ * diagnostics bundle. Opened by the `help.*` commands and the menubar
+ * Help menu at the requested section.
+ */
+export function HelpCenterDialog({
+  section,
+  onSectionChange,
+  onOpenChange,
+}: {
+  section: HelpSection;
+  onSectionChange: (section: HelpSection) => void;
+  onOpenChange: (open: boolean) => void;
+}) {
+  const { t, i18n } = useTranslation();
+  const activePanelId = useAppStore((state) => state.activePanelId);
+  const openPanelCount = useAppStore((state) => state.panelIds.length);
+  const [note, setNote] = useState('');
+  const bundle = useMemo(
+    () =>
+      buildDiagnosticsBundle({
+        userAgent: navigator.userAgent,
+        language: i18n.language,
+        online: navigator.onLine,
+        viewportWidth: window.innerWidth,
+        viewportHeight: window.innerHeight,
+        activePanelId,
+        openPanelCount,
+        note,
+      }),
+    [activePanelId, i18n.language, note, openPanelCount],
+  );
+  const bundleText = JSON.stringify(bundle, null, 2);
+
+  const tourSteps: { title: string; body: string; actionLabel: string; action: () => void }[] = [
+    {
+      title: t('help.tourPaletteTitle', { defaultValue: 'Command palette' }),
+      body: t('help.tourPaletteBody', {
+        defaultValue: 'Every panel, command and file is one search away.',
+      }),
+      actionLabel: t('help.tryIt', { defaultValue: 'Try it' }),
+      action: () => {
+        onOpenChange(false);
+        window.dispatchEvent(new CustomEvent('dockflow:open-palette'));
+      },
+    },
+    {
+      title: t('help.tourContextTitle', { defaultValue: 'Context menus' }),
+      body: t('help.tourContextBody', {
+        defaultValue:
+          'Right-click anything — a file, a tab, a shell element — for actions on exactly that thing, including Remove and Configure.',
+      }),
+      actionLabel: t('help.tryIt', { defaultValue: 'Try it' }),
+      action: () => onOpenChange(false),
+    },
+    {
+      title: t('help.tourProfilesTitle', { defaultValue: 'Profiles' }),
+      body: t('help.tourProfilesBody', {
+        defaultValue:
+          'Switch the whole look and layout — Dockflow, VS Code, macOS, Windows, ChatGPT — each profile keeps its own settings.',
+      }),
+      actionLabel: t('help.openSettings', { defaultValue: 'Open Settings' }),
+      action: () => {
+        onOpenChange(false);
+        openPanel('settings');
+      },
+    },
+    {
+      title: t('help.tourHostsTitle', { defaultValue: 'SSH hosts' }),
+      body: t('help.tourHostsBody', {
+        defaultValue:
+          'Point the workspace at your Mac, desktop or a server from the host switcher in the status bar.',
+      }),
+      actionLabel: t('help.tryIt', { defaultValue: 'Try it' }),
+      action: () => onOpenChange(false),
+    },
+  ];
+
+  return (
+    <Dialog open onOpenChange={onOpenChange}>
+      <DialogContent className="sm:max-w-2xl">
+        <DialogHeader>
+          <DialogTitle>{t('help.title', { defaultValue: 'Help' })}</DialogTitle>
+          <DialogDescription>
+            {t('help.subtitle', {
+              defaultValue: 'Tour, setup, what is new, and reporting a problem.',
+            })}
+          </DialogDescription>
+        </DialogHeader>
+        <div className="flex flex-wrap gap-1" role="tablist" aria-label={t('help.title')}>
+          {SECTIONS.map((id) => (
+            <Button
+              key={id}
+              size="sm"
+              variant={section === id ? 'secondary' : 'ghost'}
+              role="tab"
+              aria-selected={section === id}
+              onClick={() => onSectionChange(id)}
+            >
+              {t(`help.section.${id}`, { defaultValue: id })}
+            </Button>
+          ))}
+        </div>
+        <div className="max-h-[60vh] overflow-y-auto">
+          {section === 'tour' ? (
+            <ol className="grid gap-3">
+              {tourSteps.map((step, index) => (
+                <li
+                  key={step.title}
+                  className="flex items-start justify-between gap-4 rounded-lg border border-border p-3"
+                >
+                  <div>
+                    <p className="text-sm font-medium">
+                      {index + 1}. {step.title}
+                    </p>
+                    <p className="text-sm text-muted-foreground">{step.body}</p>
+                  </div>
+                  <Button size="sm" variant="outline" onClick={step.action}>
+                    {step.actionLabel}
+                  </Button>
+                </li>
+              ))}
+            </ol>
+          ) : null}
+          {section === 'setup' ? <SetupChecklist /> : null}
+          {section === 'whats-new' ? (
+            <ul className="grid gap-3">
+              {WHATS_NEW.map((entry) => (
+                <li key={`${entry.date}-${entry.title}`} className="grid gap-0.5">
+                  <p className="text-sm font-medium">{entry.title}</p>
+                  <p className="text-xs text-muted-foreground">
+                    {entry.date} · {entry.surface}
+                  </p>
+                </li>
+              ))}
+            </ul>
+          ) : null}
+          {section === 'about' ? (
+            <div className="grid gap-2 text-sm">
+              <p className="text-base font-semibold">Dockflow {APP_VERSION}</p>
+              <p className="text-muted-foreground">
+                {t('help.aboutBody', {
+                  defaultValue:
+                    'Desktop-style workspace: panels for code, documents, sheets, media and agents, fully customisable through profiles, themes and shell layout.',
+                })}
+              </p>
+            </div>
+          ) : null}
+          {section === 'report' ? (
+            <div className="grid gap-3">
+              <p className="text-sm text-muted-foreground">
+                {t('help.reportBody', {
+                  defaultValue:
+                    'Preview the diagnostics bundle before sharing it. It holds environment and surface state only — no account, paths, settings or tokens.',
+                })}
+              </p>
+              <Textarea
+                value={note}
+                onChange={(event) => setNote(event.target.value)}
+                placeholder={t('help.reportNote', {
+                  defaultValue: 'What happened? What did you expect?',
+                })}
+                aria-label={t('help.reportNote', {
+                  defaultValue: 'What happened? What did you expect?',
+                })}
+              />
+              <pre className="max-h-48 overflow-auto rounded-lg border border-border bg-muted p-3 text-xs">
+                {bundleText}
+              </pre>
+              <div className="flex justify-end gap-2">
+                <Button
+                  size="sm"
+                  variant="outline"
+                  onClick={() => {
+                    const url = URL.createObjectURL(
+                      new Blob([bundleText], { type: 'application/json' }),
+                    );
+                    const link = document.createElement('a');
+                    link.href = url;
+                    link.download = 'dockflow-diagnostics.json';
+                    link.click();
+                    URL.revokeObjectURL(url);
+                  }}
+                >
+                  {t('help.downloadDiagnostics', { defaultValue: 'Download diagnostics' })}
+                </Button>
+                <Button
+                  size="sm"
+                  onClick={() => {
+                    void navigator.clipboard.writeText(bundleText).then(() =>
+                      toast.add({
+                        title: t('help.diagnosticsCopied', {
+                          defaultValue: 'Diagnostics copied',
+                        }),
+                      }),
+                    );
+                  }}
+                >
+                  {t('help.copyDiagnostics', { defaultValue: 'Copy diagnostics' })}
+                </Button>
+              </div>
+            </div>
+          ) : null}
+        </div>
+      </DialogContent>
+    </Dialog>
+  );
+}

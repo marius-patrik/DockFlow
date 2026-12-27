@@ -198,3 +198,10 @@ Nothing installed by this plan; picks needed before slices 3/11.
   areas hidden with snapshot restore, Esc exit, optional full
   screen/restore/silent notifications, Monaco line numbers follow
   zen. Empty-workspace watermark keybinding hints added.
+- 2026-12-27: Customize Layout menu as general `layout-controls`
+  shell element (slice 5 remainder): region show/hide + positions
+  (primary/secondary sidebar, panel, activity bar, title/status
+  bars) through the same settings Settings edits, EN/CS/SK;
+  VS Code titlebar + default status bar placement, shell-layout
+  v8 migration appends it to saved layouts once. Remaining slice 5:
+  menubar-as-data.

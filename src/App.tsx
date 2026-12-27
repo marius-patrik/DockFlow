@@ -51,6 +51,9 @@ const CommandPalette = lazy(() =>
 const ShortcutSheetDialog = lazy(() =>
   import('@/components/ShortcutSheetDialog').then((m) => ({ default: m.ShortcutSheetDialog })),
 );
+const HelpCenterDialog = lazy(() =>
+  import('@/components/HelpCenterDialog').then((m) => ({ default: m.HelpCenterDialog })),
+);
 // Keychain bridge host: owns every page→vault request; lazy so vault
 // crypto stays out of the shell chunk.
 const KeychainBridgeHost = lazy(() =>
@@ -404,6 +407,9 @@ function SecondaryEmptyHints() {
 function DockflowShell() {
   const [paletteOpen, setPaletteOpen] = useState(false);
   const [shortcutsOpen, setShortcutsOpen] = useState(false);
+  const [helpSection, setHelpSection] = useState<
+    'tour' | 'setup' | 'whats-new' | 'about' | 'report' | null
+  >(null);
   const [layoutReady, setLayoutReady] = useState(false);
   // Main-area emptiness keys on grid panels only (lib/layout), never on
   // the total panel list: tabs living in the secondary area must not
@@ -751,6 +757,23 @@ function DockflowShell() {
         defaultBinding: 'shift+/',
         handler: () => setShortcutsOpen((open) => !open),
       }),
+      ...(
+        [
+          ['help.tour', 'Guided tour', 'tour'],
+          ['help.setup', 'Setup checklist', 'setup'],
+          ['help.whats-new', "What's new", 'whats-new'],
+          ['help.about', 'About Dockflow', 'about'],
+          ['help.report-problem', 'Report a problem', 'report'],
+        ] as const
+      ).map(([id, label, section]) =>
+        registerCommand({
+          id,
+          label,
+          category: 'Help',
+          defaultBinding: '',
+          handler: () => setHelpSection(section),
+        }),
+      ),
       registerCommand({
         id: 'general.settings',
         label: 'Open settings',
@@ -770,12 +793,26 @@ function DockflowShell() {
     ];
     const onKeyDown = (event: KeyboardEvent) => handleKeybindingEvent(event);
     const onOpenPalette = () => setPaletteOpen(true);
+    const onHelp = (event: Event) => {
+      const section = (event as CustomEvent<string>).detail;
+      if (section === 'shortcuts') setShortcutsOpen(true);
+      else if (
+        section === 'tour' ||
+        section === 'setup' ||
+        section === 'whats-new' ||
+        section === 'about' ||
+        section === 'report'
+      )
+        setHelpSection(section);
+    };
     window.addEventListener('keydown', onKeyDown, true);
     window.addEventListener('dockflow:open-palette', onOpenPalette);
+    window.addEventListener('dockflow:help', onHelp);
     return () => {
       for (const dispose of disposers) dispose();
       window.removeEventListener('keydown', onKeyDown, true);
       window.removeEventListener('dockflow:open-palette', onOpenPalette);
+      window.removeEventListener('dockflow:help', onHelp);
     };
   }, []);
 
@@ -902,6 +939,17 @@ function DockflowShell() {
       {shortcutsOpen ? (
         <Suspense fallback={null}>
           <ShortcutSheetDialog open={shortcutsOpen} onOpenChange={setShortcutsOpen} />
+        </Suspense>
+      ) : null}
+      {helpSection ? (
+        <Suspense fallback={null}>
+          <HelpCenterDialog
+            section={helpSection}
+            onSectionChange={setHelpSection}
+            onOpenChange={(open) => {
+              if (!open) setHelpSection(null);
+            }}
+          />
         </Suspense>
       ) : null}
       {zenMode && zenSilentNotifications ? null : <Toaster />}

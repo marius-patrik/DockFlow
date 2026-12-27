@@ -34,8 +34,8 @@
 - [x] Zen mode (Ctrl+K Z): all chrome hidden, centred editor, Esc exit, zenMode settings (hideLineNumbers, centerLayout, fullScreen, restore, silentNotifications) — 2026-12-27 general `general.zen*` settings + chord keybindings (`mod+k z`), edge areas snapshot/restore, unit-tested chords
 - [x] Centred editor layout toggle — 2026-12-27 `general.centeredLayout` + `general.centeredLayoutWidth`, `view.toggle-centered-layout` command, theme-managed
 - [ ] Full screen toggle (F11), window zoom in/out/reset (Ctrl+=/-/0) persisted
-- [ ] Layout presets via Customize Layout menu (activity bar, primary/secondary sidebar, panel, status bar toggles + positions)
-- [ ] Layout control in title bar (layout icon with region toggles, customise layout entry)
+- [x] Layout presets via Customize Layout menu (activity bar, primary/secondary sidebar, panel, status bar toggles + positions) — 2026-12-27 general `layout-controls` shell element (`LayoutControls.tsx`): show/hide + position for primary/secondary sidebar, panel, activity bar placement/side, title/status bars, shell-layout edit entry; unit-tested region helper + v8 migration
+- [x] Layout control in title bar (layout icon with region toggles, customise layout entry) — 2026-12-27 VS Code profile places `layout-controls` at the title bar's right end; default layout places it in the status bar
 - [ ] Workbench layout remembered per workspace and restored on reload
 - [ ] Sash (splitter) hover highlight, drag cursor, double-click reset where applicable
 - [ ] Hover/focus states use theme colours only, no Dockflow accent leakage in VS Code profile

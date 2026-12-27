@@ -1,3 +1,4 @@
+import { useMutation } from '@tanstack/react-query';
 import { cn } from 'cn';
 import {
   Cable,
@@ -20,7 +21,12 @@ import { PanelEmpty, SignInRequired } from '@/components/PanelStates';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { useSession } from '@/lib/auth-client';
-import { type Board, emptyBoard, updateBoardFromSchematic } from '@/lib/kicad/board';
+import {
+  type Board,
+  emptyBoard,
+  serializeBoard,
+  updateBoardFromSchematic,
+} from '@/lib/kicad/board';
 import { bomFile } from '@/lib/kicad/manufacturing';
 import {
   compileNets,
@@ -39,9 +45,16 @@ import {
   exportNetlist,
   runErcFull,
 } from '@/lib/kicad/schematic-checks';
+import {
+  BUILTIN_TEMPLATES,
+  instantiateTemplate,
+  templateBoard,
+  templateById,
+} from '@/lib/kicad/project-templates';
 import { BUILTIN_SYMBOLS, type SymbolDef, searchSymbols } from '@/lib/kicad/symbol-library';
 import { useOmnibarContribution } from '@/lib/omnibar';
 import { useToolbarContributions } from '@/lib/toolbar';
+import { useTRPC } from '@/lib/trpc';
 
 type Tool = 'select' | 'wire' | 'label' | 'delete';
 const GRID = 1.27;
@@ -148,6 +161,26 @@ export function KicadPanel() {
     setSelected(null);
   }, []);
 
+  const trpc = useTRPC();
+  const archiveProject = useMutation(trpc.kicad.project.archive.mutationOptions());
+  const downloadArchive = useCallback(async () => {
+    const files = instantiateTemplate(templateById('blank'), 'dockflow').map((file) =>
+      file.path.endsWith('.kicad_sch')
+        ? { ...file, text: serializeSchematic(schematic) }
+        : file.path.endsWith('.kicad_pcb')
+          ? { ...file, text: serializeBoard(board) }
+          : file,
+    );
+    const result = await archiveProject.mutateAsync({ name: 'dockflow', files });
+    const bytes = Uint8Array.from(atob(result.base64), (char) => char.charCodeAt(0));
+    const url = URL.createObjectURL(new Blob([bytes], { type: 'application/zip' }));
+    const anchor = document.createElement('a');
+    anchor.href = url;
+    anchor.download = result.filename;
+    anchor.click();
+    URL.revokeObjectURL(url);
+  }, [archiveProject, board, schematic]);
+
   useToolbarContributions(
     'kicad',
     subEditor === 'pcb'
@@ -197,6 +230,26 @@ export function KicadPanel() {
                 label: 'New schematic',
                 icon: FilePlus2,
                 onSelect: () => setSchematic(emptySchematic()),
+              },
+              {
+                id: 'kicad.new-from-template',
+                label: 'New from template',
+                icon: FilePlus2,
+                submenu: BUILTIN_TEMPLATES.map((template) => ({
+                  id: `kicad.template.${template.id}`,
+                  label: `${template.category}: ${template.name}`,
+                  onSelect: () => {
+                    setSchematic(emptySchematic());
+                    setBoard(templateBoard(template));
+                    setSelected(null);
+                  },
+                })),
+              },
+              {
+                id: 'kicad.archive',
+                label: 'Archive project (.zip)',
+                icon: Download,
+                onSelect: () => void downloadArchive(),
               },
               {
                 id: 'kicad.import',

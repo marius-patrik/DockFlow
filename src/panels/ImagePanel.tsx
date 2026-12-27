@@ -1,8 +1,10 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import {
+  Bandage,
   Blend,
   Brush,
   Circle,
+  Droplet,
   Eraser,
   Eye,
   EyeOff,
@@ -12,7 +14,10 @@ import {
   Pipette,
   Plus,
   RectangleHorizontal,
+  Stamp,
+  Sun,
   Trash2,
+  Waves,
 } from 'lucide-react';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { ColorPicker } from '@/components/ColorPicker';
@@ -233,13 +238,41 @@ export function ImagePanel() {
   const [docId, setDocId] = useState<string | null>(null);
   const [activeLayer, setActiveLayer] = useState<string | null>(null);
   type Tool =
-    'brush' | 'eraser' | 'eyedropper' | 'gradient' | 'fill' | 'rect' | 'ellipse' | 'lasso' | 'hand';
+    | 'brush'
+    | 'eraser'
+    | 'eyedropper'
+    | 'gradient'
+    | 'fill'
+    | 'rect'
+    | 'ellipse'
+    | 'lasso'
+    | 'hand'
+    | 'clone'
+    | 'heal'
+    | 'spot-heal'
+    | 'blur-tool'
+    | 'sharpen-tool'
+    | 'smudge'
+    | 'dodge'
+    | 'burn'
+    | 'sponge'
+    | 'liquify'
+    | 'patch';
   const [tool, setTool] = useState<Tool>('brush');
   const [bgColor, setBgColor] = useState('#ffffff');
   const [view, setView] = useState({ zoom: 1, panX: 0, panY: 0 });
   const [editTarget, setEditTarget] = useState<'layer' | 'mask'>('layer');
   const [gradientStyle, setGradientStyle] = useState<'linear' | 'radial'>('linear');
   const [feather, setFeather] = useState(0);
+  const [strength, setStrength] = useState(0.8);
+  const [cloneSource, setCloneSource] = useState<{ x: number; y: number } | null>(null);
+  const [dodgeRange, setDodgeRange] = useState<'shadows' | 'midtones' | 'highlights'>('midtones');
+  const [filterForm, setFilterForm] = useState({
+    filter: 'gaussian-blur' as string,
+    radius: 4,
+    amount: 1,
+    asSmartFilter: false,
+  });
   const [newDocForm, setNewDocForm] = useState({
     name: 'Untitled',
     width: 1024,
@@ -364,6 +397,12 @@ export function ImagePanel() {
   const convertSmart = useMutation(trpc.image.convertToSmartObject.mutationOptions(onDone));
   const rasterize = useMutation(trpc.image.rasterizeLayer.mutationOptions(onDone));
   const stampVisible = useMutation(trpc.image.stampVisible.mutationOptions(onDone));
+  const retouchStroke = useMutation(trpc.image.retouchStroke.mutationOptions(onDone));
+  const applyFilter = useMutation(trpc.image.applyFilter.mutationOptions(onDone));
+  const updateSmartFilter = useMutation(trpc.image.updateSmartFilter.mutationOptions(onDone));
+  const deleteSmartFilter = useMutation(trpc.image.deleteSmartFilter.mutationOptions(onDone));
+  const contentAwareFill = useMutation(trpc.image.contentAwareFill.mutationOptions(onDone));
+  const patch = useMutation(trpc.image.patch.mutationOptions(onDone));
   const createComp = useMutation(trpc.image.createComp.mutationOptions(onDone));
   const applyComp = useMutation(trpc.image.applyComp.mutationOptions(onDone));
   const exportImage = useMutation(
@@ -492,6 +531,9 @@ export function ImagePanel() {
           e: 'eraser',
           i: 'eyedropper',
           g: 'gradient',
+          s: 'clone',
+          j: 'spot-heal',
+          o: 'dodge',
           m: 'rect',
           l: 'lasso',
           h: 'hand',
@@ -654,6 +696,17 @@ export function ImagePanel() {
             ['rect', RectangleHorizontal, 'Rectangular marquee (M)'],
             ['ellipse', Circle, 'Elliptical marquee'],
             ['lasso', Lasso, 'Lasso (L)'],
+            ['clone', Stamp, 'Clone stamp (S), Alt-click sets source'],
+            ['heal', Bandage, 'Healing brush, Alt-click sets source'],
+            ['spot-heal', Bandage, 'Spot healing brush (J)'],
+            ['blur-tool', Droplet, 'Blur tool'],
+            ['sharpen-tool', Droplet, 'Sharpen tool'],
+            ['smudge', Waves, 'Smudge tool'],
+            ['dodge', Sun, 'Dodge (O)'],
+            ['burn', Sun, 'Burn'],
+            ['sponge', Droplet, 'Sponge (desaturate; Alt = saturate)'],
+            ['liquify', Waves, 'Liquify forward warp'],
+            ['patch', Bandage, 'Patch: drag from selection to source'],
             ['hand', Hand, 'Hand / pan (H)'],
           ] as const
         ).map(([id, Icon, label]) => (
@@ -771,6 +824,14 @@ export function ImagePanel() {
                   dragRef.current = { start: pt, points: [pt] };
                   return;
                 }
+                if ((tool === 'clone' || tool === 'heal') && e.altKey) {
+                  setCloneSource({ x: pt.x, y: pt.y });
+                  return;
+                }
+                if (tool === 'patch') {
+                  dragRef.current = { start: pt, points: [pt] };
+                  return;
+                }
                 if (!activeLayer) return;
                 strokeRef.current = [pt];
                 drawPreview();
@@ -824,6 +885,12 @@ export function ImagePanel() {
                         feather,
                       },
                     });
+                  } else if (tool === 'patch' && activeLayer) {
+                    patch.mutate({
+                      id: docId,
+                      layerId: activeLayer,
+                      offset: { x: b.x - a.x, y: b.y - a.y },
+                    });
                   } else if (tool === 'lasso' && drag.points.length > 2) {
                     const xs = drag.points.map((pt) => pt.x);
                     const ys = drag.points.map((pt) => pt.y);
@@ -847,6 +914,32 @@ export function ImagePanel() {
                 strokeRef.current = [];
                 drawPreview();
                 if (!docId || !activeLayer || !points.length) return;
+                const retouchTools: Record<string, string> = {
+                  clone: 'clone',
+                  heal: 'heal',
+                  'spot-heal': 'spot-heal',
+                  'blur-tool': 'blur',
+                  'sharpen-tool': 'sharpen',
+                  smudge: 'smudge',
+                  dodge: 'dodge',
+                  burn: 'burn',
+                  sponge: 'sponge-desaturate',
+                  liquify: 'liquify-forward',
+                };
+                if (retouchTools[tool]) {
+                  retouchStroke.mutate({
+                    id: docId,
+                    layerId: activeLayer,
+                    tool: retouchTools[tool] as never,
+                    points,
+                    size,
+                    hardness,
+                    strength,
+                    source: cloneSource ?? undefined,
+                    range: dodgeRange,
+                  });
+                  return;
+                }
                 brushStroke.mutate({
                   id: docId,
                   layerId: activeLayer,
@@ -1206,6 +1299,210 @@ export function ImagePanel() {
                   B&W
                 </Button>
               </div>
+            </div>
+          </details>
+        )}
+        {doc && activeLayer && (
+          <details open>
+            <summary className="cursor-pointer font-medium">Retouch &amp; Filters</summary>
+            <div className="mt-1 flex flex-col gap-1">
+              <label>
+                Strength {Math.round(strength * 100)}%
+                <input
+                  type="range"
+                  min={1}
+                  max={100}
+                  value={strength * 100}
+                  onChange={(e) => setStrength(+e.target.value / 100)}
+                  className="w-full"
+                />
+              </label>
+              <label>
+                Dodge/burn range
+                <select
+                  aria-label="Dodge burn range"
+                  className="w-full bg-transparent"
+                  value={dodgeRange}
+                  onChange={(e) => setDodgeRange(e.target.value as typeof dodgeRange)}
+                >
+                  <option value="shadows">Shadows</option>
+                  <option value="midtones">Midtones</option>
+                  <option value="highlights">Highlights</option>
+                </select>
+              </label>
+              <p className="text-xs text-muted-foreground">
+                {cloneSource
+                  ? `Clone source ${Math.round(cloneSource.x)}, ${Math.round(cloneSource.y)}`
+                  : 'Alt-click with Clone/Heal to set source'}
+              </p>
+              <div className="flex gap-1">
+                <Button
+                  size="sm"
+                  variant="outline"
+                  className="flex-1"
+                  disabled={!doc.selection}
+                  onClick={() =>
+                    docId && contentAwareFill.mutate({ id: docId, layerId: activeLayer })
+                  }
+                >
+                  Content-Aware Fill
+                </Button>
+                <Button
+                  size="sm"
+                  variant="outline"
+                  className="flex-1"
+                  disabled={!doc.selection}
+                  onClick={() =>
+                    docId &&
+                    contentAwareFill.mutate({
+                      id: docId,
+                      layerId: activeLayer,
+                      output: 'new-layer',
+                    })
+                  }
+                >
+                  Fill to new layer
+                </Button>
+              </div>
+              <select
+                aria-label="Filter"
+                className="bg-transparent"
+                value={filterForm.filter}
+                onChange={(e) => setFilterForm((f) => ({ ...f, filter: e.target.value }))}
+              >
+                {[
+                  'gaussian-blur',
+                  'box-blur',
+                  'motion-blur',
+                  'radial-blur',
+                  'surface-blur',
+                  'smart-blur',
+                  'average',
+                  'unsharp-mask',
+                  'smart-sharpen',
+                  'sharpen',
+                  'sharpen-more',
+                  'sharpen-edges',
+                  'add-noise',
+                  'despeckle',
+                  'dust-scratches',
+                  'median',
+                  'reduce-noise',
+                  'mosaic',
+                  'crystallize',
+                  'facet',
+                  'fragment',
+                  'mezzotint',
+                  'pointillize',
+                  'pinch',
+                  'spherize',
+                  'twirl',
+                  'ripple',
+                  'wave',
+                  'zigzag',
+                  'polar-coordinates',
+                  'shear',
+                  'diffuse',
+                  'emboss',
+                  'find-edges',
+                  'solarize',
+                  'trace-contour',
+                  'wind',
+                  'clouds',
+                  'difference-clouds',
+                  'lens-flare',
+                  'high-pass',
+                  'maximum',
+                  'minimum',
+                ].map((f) => (
+                  <option key={f} value={f}>
+                    {f.replace(/-/g, ' ')}
+                  </option>
+                ))}
+              </select>
+              <label>
+                Radius {filterForm.radius}px
+                <input
+                  type="range"
+                  min={1}
+                  max={100}
+                  value={filterForm.radius}
+                  onChange={(e) => setFilterForm((f) => ({ ...f, radius: +e.target.value }))}
+                  className="w-full"
+                />
+              </label>
+              <label>
+                Amount {filterForm.amount}
+                <input
+                  type="range"
+                  min={0}
+                  max={300}
+                  value={filterForm.amount * 100}
+                  onChange={(e) => setFilterForm((f) => ({ ...f, amount: +e.target.value / 100 }))}
+                  className="w-full"
+                />
+              </label>
+              <label className="flex items-center gap-1">
+                <input
+                  type="checkbox"
+                  checked={filterForm.asSmartFilter}
+                  onChange={(e) =>
+                    setFilterForm((f) => ({ ...f, asSmartFilter: e.target.checked }))
+                  }
+                />
+                Smart filter (non-destructive)
+              </label>
+              <Button
+                size="sm"
+                onClick={() =>
+                  docId &&
+                  applyFilter.mutate({
+                    id: docId,
+                    layerId: activeLayer,
+                    filter: filterForm.filter as never,
+                    params: {
+                      radius: filterForm.radius,
+                      amount: filterForm.amount,
+                      cellSize: filterForm.radius * 2,
+                      distance: filterForm.radius * 2,
+                      threshold: 25,
+                    },
+                    asSmartFilter: filterForm.asSmartFilter,
+                  })
+                }
+              >
+                Apply filter
+              </Button>
+              {(doc.layers.find((l) => l.id === activeLayer)?.smartFilters ?? []).map((f) => (
+                <div key={f.id} className="flex items-center gap-1 text-xs">
+                  <input
+                    type="checkbox"
+                    aria-label={`Enable ${f.filter}`}
+                    checked={f.enabled}
+                    onChange={(e) =>
+                      docId &&
+                      updateSmartFilter.mutate({
+                        id: docId,
+                        layerId: activeLayer,
+                        filterId: f.id,
+                        enabled: e.target.checked,
+                      })
+                    }
+                  />
+                  <span className="flex-1 capitalize">{f.filter.replace(/-/g, ' ')}</span>
+                  <Button
+                    size="sm"
+                    variant="ghost"
+                    aria-label={`Delete ${f.filter}`}
+                    onClick={() =>
+                      docId &&
+                      deleteSmartFilter.mutate({ id: docId, layerId: activeLayer, filterId: f.id })
+                    }
+                  >
+                    <Trash2 className="size-3.5" />
+                  </Button>
+                </div>
+              ))}
             </div>
           </details>
         )}

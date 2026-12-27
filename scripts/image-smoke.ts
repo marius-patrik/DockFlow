@@ -23,9 +23,16 @@ import {
   rotateDocument,
   sampleColor,
   savePsd,
+  selectionMask,
   transformLayer,
   trimDocument,
 } from '../src/server/image-core';
+import {
+  applyFilterToLayer,
+  applyRetouchStroke,
+  contentAwareFillLayer,
+  patchLayer,
+} from '../src/server/image-filters';
 
 const assert = (cond: unknown, msg: string) => {
   if (!cond) throw new Error(msg);
@@ -218,4 +225,142 @@ assert(
   smart.kind === 'smart' && smart.smartSourcePngBase64 === d4.layers[1]!.pngBase64,
   'smart object',
 );
+// Slice 4: retouch + filters + smart filters + content-aware fill
+const d6 = await createDocument('Slice4', 60, 40, { background: 'white' });
+// Paint a red block left, blue block right on layer 1.
+d6.selection = { kind: 'rect', x: 5, y: 10, width: 20, height: 20 };
+d6.layers[1] = await fillLayer(d6.layers[1]!, d6, { r: 255, g: 0, b: 0 }, 1);
+d6.selection = { kind: 'rect', x: 35, y: 10, width: 20, height: 20 };
+d6.layers[1] = await fillLayer(d6.layers[1]!, d6, { r: 0, g: 0, b: 255 }, 1);
+d6.selection = null;
+// Clone stamp: copy red over blue centre.
+const cloned = await applyRetouchStroke(d6.layers[1]!, {
+  tool: 'clone',
+  points: [{ x: 45, y: 20 }],
+  size: 10,
+  hardness: 1,
+  strength: 1,
+  source: { x: 15, y: 20 },
+});
+assert(
+  (await sampleColor({ ...d6, layers: [d6.layers[0]!, cloned] }, 45, 20, 1)).r > 200,
+  'clone stamp copies source',
+);
+// Dodge lightens, burn darkens, sponge desaturates.
+const dodged = await applyRetouchStroke(d6.layers[1]!, {
+  tool: 'dodge',
+  points: [{ x: 45, y: 20 }],
+  size: 12,
+  hardness: 1,
+  strength: 1,
+  range: 'midtones',
+});
+assert(
+  (await sampleColor({ ...d6, layers: [d6.layers[0]!, dodged] }, 45, 20, 1)).b >= 255 &&
+    (await sampleColor({ ...d6, layers: [d6.layers[0]!, dodged] }, 45, 20, 1)).r > 0,
+  'dodge lightens blue toward white',
+);
+const sponged = await applyRetouchStroke(d6.layers[1]!, {
+  tool: 'sponge-desaturate',
+  points: [{ x: 15, y: 20 }],
+  size: 12,
+  hardness: 1,
+  strength: 1,
+});
+const spongePx = await sampleColor({ ...d6, layers: [d6.layers[0]!, sponged] }, 15, 20, 1);
+assert(spongePx.r < 255 && spongePx.g > 20, `sponge desaturates ${spongePx.hex}`);
+// Filters: gaussian blur bleeds red past the block edge; noise is seeded;
+// mosaic averages cells; offset wraps; invert-like solarize flips brights.
+const blurred = await applyFilterToLayer(d6.layers[1]!, 'gaussian-blur', { radius: 4 });
+const bleed = await sampleColor({ ...d6, layers: [blurred] }, 27, 20, 1, blurred.id);
+assert(bleed.r > 10 && bleed.r < 250, `gaussian blur bleed ${bleed.hex}`);
+const noiseA = await applyFilterToLayer(d6.layers[1]!, 'add-noise', {
+  amount: 0.5,
+  seed: 42,
+  monochromatic: true,
+});
+const noiseB = await applyFilterToLayer(d6.layers[1]!, 'add-noise', {
+  amount: 0.5,
+  seed: 42,
+  monochromatic: true,
+});
+assert(noiseA.pngBase64 === noiseB.pngBase64, 'seeded noise deterministic');
+const mosaicked = await applyFilterToLayer(d6.layers[1]!, 'mosaic', { cellSize: 10 });
+assert(mosaicked.pngBase64 !== d6.layers[1]!.pngBase64, 'mosaic changes pixels');
+const offset = await applyFilterToLayer(d6.layers[1]!, 'offset', {
+  offsetX: 30,
+  offsetY: 0,
+  wrap: 'wrap',
+});
+assert(
+  (await sampleColor({ ...d6, layers: [d6.layers[0]!, offset] }, 45, 20, 1)).r > 200,
+  'offset wrap moves red block right',
+);
+for (const filter of [
+  'unsharp-mask',
+  'median',
+  'emboss',
+  'find-edges',
+  'twirl',
+  'pinch',
+  'clouds',
+  'high-pass',
+  'motion-blur',
+  'surface-blur',
+] as const) {
+  const out = await applyFilterToLayer(d6.layers[1]!, filter, { radius: 3, amount: 1, seed: 7 });
+  assert(out.pngBase64.length > 0, `filter ${filter} runs`);
+}
+// Selection-aware filter: blur only inside selection, outside untouched.
+d6.selection = { kind: 'rect', x: 0, y: 0, width: 30, height: 40 };
+const maskedBlur = await applyFilterToLayer(
+  d6.layers[1]!,
+  'gaussian-blur',
+  { radius: 6 },
+  selectionMask(d6),
+);
+const outsidePx = await sampleColor({ ...d6, layers: [d6.layers[0]!, maskedBlur] }, 45, 20, 1);
+assert(outsidePx.b === 255 && outsidePx.r === 0, `selection mask confines filter ${outsidePx.hex}`);
+d6.selection = null;
+// Content-aware fill removes the red block into white surroundings.
+d6.selection = { kind: 'rect', x: 5, y: 10, width: 20, height: 20 };
+const cafMask = selectionMask(d6)!;
+const caf = await contentAwareFillLayer(d6.layers[1]!, cafMask);
+const cafPx = await sampleColor({ ...d6, layers: [d6.layers[0]!, caf] }, 15, 20, 1);
+assert(cafPx.r > 200 && cafPx.g > 200, `content-aware fill inpaints ${cafPx.hex}`);
+// Patch from blue source over red selection.
+const patched = await patchLayer(d6.layers[1]!, cafMask, { x: 30, y: 0 }, true);
+const patchPx = await sampleColor({ ...d6, layers: [d6.layers[0]!, patched] }, 15, 20, 1);
+assert(patchPx.b > patchPx.r, `patch copies source ${patchPx.hex}`);
+d6.selection = null;
+// Smart filters: non-destructive stack in composite, disable restores.
+const smartFiltered = {
+  ...convertToSmartObject(d6.layers[1]!),
+  smartFilters: [
+    {
+      id: 'f1',
+      filter: 'solarize' as const,
+      params: { threshold: 128 },
+      enabled: true,
+      opacity: 1,
+    },
+  ],
+};
+const solarPx = await sampleColor({ ...d6, layers: [d6.layers[0]!, smartFiltered] }, 15, 20, 1);
+assert(solarPx.r === 0 && solarPx.g === 0, `smart filter solarize ${solarPx.hex}`);
+smartFiltered.smartFilters[0]!.enabled = false;
+const restoredPx = await sampleColor({ ...d6, layers: [d6.layers[0]!, smartFiltered] }, 15, 20, 1);
+assert(restoredPx.r === 255 && restoredPx.g === 0, 'disabling smart filter restores pixels');
+// Liquify forward warp shifts content along stroke direction.
+const liquified = await applyRetouchStroke(d6.layers[1]!, {
+  tool: 'liquify-forward',
+  points: [
+    { x: 20, y: 20 },
+    { x: 32, y: 20 },
+  ],
+  size: 20,
+  hardness: 0.5,
+  strength: 1,
+});
+assert(liquified.pngBase64 !== d6.layers[1]!.pngBase64, 'liquify warp changes pixels');
 console.log('image-smoke: all ok');

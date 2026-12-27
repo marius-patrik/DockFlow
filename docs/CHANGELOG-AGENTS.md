@@ -856,3 +856,54 @@ Older entries: `docs/maintenance-log-archive.md`.
   24 vars registered in the theme editor (Omnibar group) with
   matching index.css defaults, consumed centrally by data-slot;
   stock geometry unchanged, no profile special cases.
+- 2026-12-27: styling §G shape slice: radius scale
+  `--radius-sm/md/lg/xl/2xl/full` registered (derived from `--radius`,
+  Tailwind `rounded-*` resolves through them), `--menu/dialog/popover/
+  button/input-radius`, `--menu/dialog/popover-shadow`, `--border-style`
+  + `--transient-border-style`, concentric `--menu-item-radius`
+  (= menu radius − menu padding, padding derives from density token).
+  Consumed centrally by data-slot in index.css; defaults reproduce
+  stock. STYLING-ENGINE §G complete (124 done / 107 open).
+- 2026-12-27: Image slice 4 (retouch + filters, plan
+  `docs/plans/photoshop-editor.md` §8): `src/server/image-filters.ts`
+  (45 classic filters, retouch stroke engine, diffusion content-aware
+  fill, patch), smart-filter stack on `ImageLayer.smartFilters` applied
+  in `renderLayerWithStyles`, router `image.applyFilter` +
+  smart-filter CRUD/reorder + `retouchStroke`/`contentAwareFill`/`patch`
+  (auto-MCP), panel retouch tools + Retouch & Filters section. Slice 3
+  branch merged into the slice-4 worktree first (it was unmerged).
+  Verified `scripts/image-smoke.ts` (clone/dodge/sponge, blur bleed,
+  seeded noise, selection-confined filter, CAF inpaint, patch, smart
+  filter enable/disable, liquify).
+- 2026-12-27: LSP slice 5 (Settings → Language Servers): lazy
+  registry browser over `lsp.servers` (search, state/source/version,
+  diagnostics totals, stderr logs, explicit install, restart) plus
+  new host-gated `lsp.stop` (auto-MCP). Remaining: trust prompt,
+  user-defined servers, multi-server sessions, settings schemas.
+- 2026-12-27 LSP slice 4 (SSH spawn): sessions keyed by host, remote
+  probe resolves absolute root + project TypeScript >= 7 via node/bun
+  (standard install locations probed — non-login SSH PATH on macOS
+  misses /usr/local/bin) or typescript-language-server; spawn over
+  system OpenSSH stdio (`spawn-server.ts`), remote document
+  read/write + applyEdit, watched-files mtime polling (5s, open docs
+  + root config), host-switch teardown in `hosts.setActive`, editor
+  client reconnects per workspace root. Live-verified on Patrik's
+  Mac; remote managed installs remain slice 3.
+
+- 2026-12-27: Customize Layout menu (VS Code parity slice 5): general
+  `layout-controls` shell element (`src/components/LayoutControls.tsx`)
+  show/hide + position for primary/secondary sidebar, panel, activity
+  bar, title/status bars via existing settings + `hiddenRegions`
+  (`withShellRegionVisible` pure helper); shell-layout v8 migration,
+  VS Code profile titlebar placement, `applyShellLayout` moved to
+  `src/lib/apply-shell-layout.ts` (one function per file, no cycle).
+- 2026-12-27: PCB slice 7 (templates + archive + recent projects):
+  `src/lib/kicad/project-templates.ts` (8 built-in templates, variable
+  substitution, save-as-template bundle, recent-projects engine) +
+  `project-archive.ts` (zip path/size safety); server
+  `kicad.project.templates/instantiateTemplate/saveAsTemplate/
+  parseUserTemplate/archive/unarchive/recent` auto-MCP (71 kicad tools),
+  panel File-menu New-from-template + Archive project (.zip). Unit tests
+  7/7, kicad-smoke all ok, parity 46 checked / 485 open. Based on
+  slice 6 branch (unmerged); merge slice 6 then slice 7, API restart
+  after merge.

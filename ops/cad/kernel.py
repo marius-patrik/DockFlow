@@ -7,7 +7,7 @@ exportStep, importStep. Units are millimetres throughout.
 
 The design document is a feature program (docs/plans/fusion360-editor.md):
 sketch, extrude, revolve, primitive, fillet, chamfer, shell, draft, hole,
-mirror, pattern, scale, move. Features recompute in timeline order; a
+mirror, pattern, scale, move, sweep, loft, coil, pipe, split. Features recompute in timeline order; a
 failing feature after a body exists records an error state and the body
 keeps its previous shape, so downstream features still recompute.
 """
@@ -20,7 +20,12 @@ import tempfile
 
 from OCP.BRep import BRep_Tool
 from OCP.BRepAdaptor import BRepAdaptor_Curve, BRepAdaptor_Surface
-from OCP.BRepAlgoAPI import BRepAlgoAPI_Common, BRepAlgoAPI_Cut, BRepAlgoAPI_Fuse
+from OCP.BRepAlgoAPI import (
+    BRepAlgoAPI_Common,
+    BRepAlgoAPI_Cut,
+    BRepAlgoAPI_Fuse,
+    BRepAlgoAPI_Splitter,
+)
 from OCP.BRepBuilderAPI import (
     BRepBuilderAPI_GTransform,
     BRepBuilderAPI_MakeEdge,
@@ -31,7 +36,12 @@ from OCP.BRepBuilderAPI import (
 from OCP.BRepFilletAPI import BRepFilletAPI_MakeChamfer, BRepFilletAPI_MakeFillet
 from OCP.BRepGProp import BRepGProp
 from OCP.BRepMesh import BRepMesh_IncrementalMesh
-from OCP.BRepOffsetAPI import BRepOffsetAPI_DraftAngle, BRepOffsetAPI_MakeThickSolid
+from OCP.BRepOffsetAPI import (
+    BRepOffsetAPI_DraftAngle,
+    BRepOffsetAPI_MakePipe,
+    BRepOffsetAPI_MakeThickSolid,
+    BRepOffsetAPI_ThruSections,
+)
 from OCP.BRepPrimAPI import (
     BRepPrimAPI_MakeBox,
     BRepPrimAPI_MakeCone,
@@ -188,7 +198,12 @@ def extrude_tool(feature, sketches):
         for face in profile_body(feature, sketches)
     ]
     body = fuse_all(solids)
-    return translated(body, 0, 0, shift) if shift else body
+    if shift:
+        body = translated(body, 0, 0, shift)
+    taper = float(feature.get("taperAngle", 0))
+    if taper:
+        body = draft_body(body, {"angle": taper})
+    return body
 
 
 def revolve_tool(feature, sketches):
@@ -200,7 +215,10 @@ def revolve_tool(feature, sketches):
         BRepPrimAPI_MakeRevol(face, axis, math.radians(angle)).Shape()
         for face in profile_body(feature, sketches)
     ]
-    return fuse_all(solids)
+    body = fuse_all(solids)
+    if feature.get("symmetric") and abs(angle) < 360:
+        body = rotated(body, feature.get("axis", "y"), -angle / 2)
+    return body
 
 
 def primitive_tool(feature):
@@ -469,6 +487,219 @@ def move_body(shape, feature):
     return fuse_all([shape, moved]) if feature.get("copy") else moved
 
 
+
+def path_wire(path, label):
+    points = [(float(x), float(y), float(z)) for x, y, z in path]
+    if len(points) < 2:
+        raise ValueError(f"{label} path needs at least two points")
+    builder = BRepBuilderAPI_MakeWire()
+    for start, end in zip(points, points[1:]):
+        if start == end:
+            raise ValueError(f"{label} path has a zero-length segment")
+        builder.Add(BRepBuilderAPI_MakeEdge(pnt(*start), pnt(*end)).Edge())
+    return builder.Wire(), points
+
+
+def sweep_tool(feature, sketches):
+    spine, points = path_wire(feature.get("path", []), "sweep")
+    solids = []
+    for face in profile_body(feature, sketches):
+        placed = translated(face, *points[0]) if any(points[0]) else face
+        solids.append(BRepOffsetAPI_MakePipe(spine, placed).Shape())
+    return fuse_all(solids)
+
+
+def sketch_wire_at(sketch, z, scale):
+    """Closed profile wire(s) of a sketch, scaled about origin, at height z."""
+    wires = []
+    builder = BRepBuilderAPI_MakeWire()
+    has_wire = False
+    for e in sketch.get("entities", []):
+        kind = e.get("type")
+        if kind == "line":
+            builder.Add(
+                BRepBuilderAPI_MakeEdge(
+                    pnt(e["x1"] * scale, e["y1"] * scale, z),
+                    pnt(e["x2"] * scale, e["y2"] * scale, z),
+                ).Edge()
+            )
+            has_wire = True
+        elif kind == "arc":
+            arc = GC_MakeArcOfCircle(
+                pnt(e["x1"] * scale, e["y1"] * scale, z),
+                pnt(e["xm"] * scale, e["ym"] * scale, z),
+                pnt(e["x2"] * scale, e["y2"] * scale, z),
+            ).Value()
+            builder.Add(BRepBuilderAPI_MakeEdge(arc).Edge())
+            has_wire = True
+        elif kind == "circle":
+            axis = gp_Ax2(pnt(e["cx"] * scale, e["cy"] * scale, z), gp_Dir(0, 0, 1))
+            circ = gp_Circ(axis, float(e["r"]) * scale)
+            wires.append(BRepBuilderAPI_MakeWire(BRepBuilderAPI_MakeEdge(circ).Edge()).Wire())
+        else:
+            raise ValueError(f"unknown sketch entity type: {kind}")
+    if has_wire:
+        wire = builder.Wire()
+        if not wire.Closed():
+            raise ValueError("loft section profile is not closed")
+        wires.append(wire)
+    if not wires:
+        raise ValueError("loft section sketch has no closed profile")
+    return wires
+
+
+def loft_tool(feature, sketches):
+    sections = feature.get("sections", [])
+    if len(sections) < 2:
+        raise ValueError("loft needs at least two sections")
+    # One ThruSections per profile wire index (multi-profile sketches loft
+    # each closed loop and fuse the results).
+    per_section = []
+    for section in sections:
+        sketch = sketches.get(section.get("sketchId"))
+        if sketch is None:
+            raise ValueError(f"{feature.get('name')} references a missing sketch")
+        scale = positive(section.get("scale", 1), "loft section scale")
+        per_section.append(sketch_wire_at(sketch, float(section.get("z", 0)), scale))
+    count = min(len(wires) for wires in per_section)
+    solids = []
+    for index in range(count):
+        maker = BRepOffsetAPI_ThruSections(True, bool(feature.get("ruled")), 1e-6)
+        for wires in per_section:
+            maker.AddWire(wires[index])
+        maker.Build()
+        if not maker.IsDone():
+            raise ValueError("loft failed: sections may be incompatible")
+        solids.append(maker.Shape())
+    return fuse_all(solids)
+
+
+def coil_tool(feature):
+    radius = positive(feature.get("radius", 15), "coil radius")
+    end_radius = float(feature.get("endRadius", radius))
+    if end_radius <= 0:
+        raise ValueError("coil end radius must be positive")
+    height = positive(feature.get("height", 30), "coil height")
+    revolutions = positive(feature.get("revolutions", 3), "coil revolutions")
+    if revolutions > 200:
+        raise ValueError("coil revolutions must be within 200")
+    section = positive(feature.get("sectionDiameter", 4), "coil section diameter")
+    ox, oy, oz = (float(v) for v in feature.get("origin", [0, 0, 0]))
+    sign = -1.0 if feature.get("handedness") == "left" else 1.0
+
+    def helix_point(t):
+        angle = sign * 2 * math.pi * revolutions * t
+        r = radius + (end_radius - radius) * t
+        return pnt(ox + r * math.cos(angle), oy + r * math.sin(angle), oz + height * t)
+
+    segments = max(8, int(math.ceil(revolutions * 8)))
+    builder = BRepBuilderAPI_MakeWire()
+    for i in range(segments):
+        arc = GC_MakeArcOfCircle(
+            helix_point(i / segments),
+            helix_point((i + 0.5) / segments),
+            helix_point((i + 1) / segments),
+        ).Value()
+        builder.Add(BRepBuilderAPI_MakeEdge(arc).Edge())
+    spine = builder.Wire()
+    # Section face at the helix start, normal along the start tangent.
+    tangent = gp_Dir(0, sign * 2 * math.pi * revolutions * radius, height)
+    centre = pnt(ox + radius, oy, oz)
+    if feature.get("sectionShape") == "square":
+        # Radial (u) and binormal-ish (v) basis in the section plane.
+        tx, ty, tz = tangent.X(), tangent.Y(), tangent.Z()
+        ux, uy, uz = 1.0, 0.0, 0.0
+        vx, vy, vz = ty * uz - tz * uy, tz * ux - tx * uz, tx * uy - ty * ux
+        norm = math.sqrt(vx * vx + vy * vy + vz * vz)
+        vx, vy, vz = vx / norm, vy / norm, vz / norm
+        half = section / 2
+        corners = [
+            pnt(
+                centre.X() + half * (su * ux + sv * vx),
+                centre.Y() + half * (su * uy + sv * vy),
+                centre.Z() + half * (su * uz + sv * vz),
+            )
+            for su, sv in ((1, 1), (-1, 1), (-1, -1), (1, -1))
+        ]
+        wire_builder = BRepBuilderAPI_MakeWire()
+        for i in range(4):
+            wire_builder.Add(
+                BRepBuilderAPI_MakeEdge(corners[i], corners[(i + 1) % 4]).Edge()
+            )
+        face = BRepBuilderAPI_MakeFace(wire_builder.Wire(), True).Face()
+    else:
+        circ = gp_Circ(gp_Ax2(centre, tangent), section / 2)
+        wire = BRepBuilderAPI_MakeWire(BRepBuilderAPI_MakeEdge(circ).Edge()).Wire()
+        face = BRepBuilderAPI_MakeFace(wire, True).Face()
+    return BRepOffsetAPI_MakePipe(spine, face).Shape()
+
+
+def pipe_tool(feature):
+    spine, points = path_wire(feature.get("path", []), "pipe")
+    diameter = positive(feature.get("diameter", 10), "pipe diameter")
+    start, nxt = points[0], points[1]
+    direction = gp_Dir(nxt[0] - start[0], nxt[1] - start[1], nxt[2] - start[2])
+
+    def tube(d):
+        circ = gp_Circ(gp_Ax2(pnt(*start), direction), d / 2)
+        wire = BRepBuilderAPI_MakeWire(BRepBuilderAPI_MakeEdge(circ).Edge()).Wire()
+        face = BRepBuilderAPI_MakeFace(wire, True).Face()
+        return BRepOffsetAPI_MakePipe(spine, face).Shape()
+
+    body = tube(diameter)
+    wall = float(feature.get("hollowThickness", 0))
+    if wall:
+        if wall <= 0 or wall * 2 >= diameter:
+            raise ValueError("pipe hollow thickness must be under half the diameter")
+        body = BRepAlgoAPI_Cut(body, tube(diameter - 2 * wall)).Shape()
+    return body
+
+
+def split_body(shape, feature):
+    plane = feature.get("plane", "XY")
+    offset = float(feature.get("offset", 0))
+    keep = feature.get("keep", "both")
+    normal = PLANES[plane]
+    (xmin, ymin, zmin), (xmax, ymax, zmax) = bbox(shape)
+    span = max(xmax - xmin, ymax - ymin, zmax - zmin, 1.0) * 2 + 10
+    centre = ((xmin + xmax) / 2, (ymin + ymax) / 2, (zmin + zmax) / 2)
+    # Half-space tool: big box on the positive side of the plane.
+    corner = [centre[i] - span / 2 for i in range(3)]
+    size = [span, span, span]
+    axis_index = normal.index(1.0)
+    corner[axis_index] = offset
+    tool = BRepPrimAPI_MakeBox(pnt(*corner), size[0], size[1], size[2]).Shape()
+    if keep == "positive":
+        result = BRepAlgoAPI_Common(shape, tool).Shape()
+    elif keep == "negative":
+        result = BRepAlgoAPI_Cut(shape, tool).Shape()
+    elif keep == "both":
+        # Splitter keeps both sides as separate solids in one compound.
+        face = BRepBuilderAPI_MakeFace(
+            gp_Pln(pnt(*(offset * c for c in normal)), gp_Dir(*normal)),
+            -span,
+            span,
+            -span,
+            span,
+        ).Face()
+        splitter = BRepAlgoAPI_Splitter()
+        arguments = List_TopoDS_Shape()
+        arguments.Append(shape)
+        tools = List_TopoDS_Shape()
+        tools.Append(face)
+        splitter.SetArguments(arguments)
+        splitter.SetTools(tools)
+        splitter.Perform()
+        result = splitter.Shape()
+    else:
+        raise ValueError(f"unknown split keep mode: {keep}")
+    props = GProp_GProps()
+    BRepGProp.VolumeProperties_s(result, props)
+    if props.Mass() <= 1e-9:
+        raise ValueError("split plane misses the body")
+    return result
+
+
 def apply_feature(shape, feature, sketches):
     kind = feature.get("kind")
     if kind == "extrude":
@@ -477,6 +708,14 @@ def apply_feature(shape, feature, sketches):
         return combine(shape, revolve_tool(feature, sketches), feature.get("operation", "join"))
     if kind == "primitive":
         return combine(shape, primitive_tool(feature), feature.get("operation", "join"))
+    if kind == "sweep":
+        return combine(shape, sweep_tool(feature, sketches), feature.get("operation", "join"))
+    if kind == "loft":
+        return combine(shape, loft_tool(feature, sketches), feature.get("operation", "join"))
+    if kind == "coil":
+        return combine(shape, coil_tool(feature), feature.get("operation", "join"))
+    if kind == "pipe":
+        return combine(shape, pipe_tool(feature), feature.get("operation", "join"))
     if shape is None:
         raise ValueError(f"{feature.get('name')} needs a body first (extrude or primitive)")
     if kind == "fillet":
@@ -497,6 +736,8 @@ def apply_feature(shape, feature, sketches):
         return scale_body(shape, feature)
     if kind == "move":
         return move_body(shape, feature)
+    if kind == "split":
+        return split_body(shape, feature)
     raise ValueError(f"unknown feature kind: {kind}")
 
 

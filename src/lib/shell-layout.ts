@@ -41,8 +41,8 @@ export interface ShellElementInstance {
 }
 
 export interface ShellLayoutConfig {
-  /** 7 = host-switcher migration applied (see parseShellLayout). */
-  version: 7;
+  /** 8 = layout-controls migration applied (see parseShellLayout). */
+  version: 8;
   regions: Record<ShellRegionId, ShellElementInstance[]>;
   /**
    * Regions whose chrome bar is not rendered at all (elements stay
@@ -56,6 +56,22 @@ export interface ShellLayoutConfig {
 
 export function isShellRegionHidden(config: ShellLayoutConfig, region: ShellRegionId): boolean {
   return config.hiddenRegions?.includes(region) ?? false;
+}
+
+/** Config with one region shown/hidden (pure; caller persists). Elements
+ * stay placed in a hidden region and reappear when it is shown again. */
+export function withShellRegionVisible(
+  config: ShellLayoutConfig,
+  region: ShellRegionId,
+  visible: boolean,
+): ShellLayoutConfig {
+  const hidden = config.hiddenRegions ?? [];
+  const next = visible
+    ? hidden.filter((entry) => entry !== region)
+    : hidden.includes(region)
+      ? hidden
+      : [...hidden, region];
+  return { ...config, hiddenRegions: next.length ? next : undefined };
 }
 
 /** Placed in a region that actually renders (not hidden). The panel
@@ -212,6 +228,22 @@ export const SHELL_ELEMENTS: ShellElementDef[] = [
       'clipboard.persist',
       'clipboard.clearOnLogout',
       'clipboard.clearOnKeychainLock',
+    ],
+  },
+  {
+    id: 'layout-controls',
+    label: 'Layout controls',
+    description:
+      'Customize Layout menu: show/hide and position the sidebar, secondary sidebar, panel, activity bar, title bar and status bar, plus shell layout edit mode.',
+    allowedRegions: ALL,
+    settingsKeys: [
+      'appearance.sidebarPosition',
+      'general.secondaryPanelEnabled',
+      'general.secondaryPanelLocation',
+      'general.secondarySidebarEnabled',
+      'general.secondarySidebarSide',
+      'general.pinnedPlacement',
+      'general.activityBarSide',
     ],
   },
   {
@@ -396,7 +428,7 @@ export function defaultShellLayout(seed: ShellLayoutSeed = {}): ShellLayoutConfi
     });
   };
   return {
-    version: 7,
+    version: 8,
     // A seeded header location (omnibar/language/settings/toggles in
     // the titlebar) is an explicit choice: keep the bar for it.
     ...([omnibar, language, settingsButton, secondaryToggle, secondarySidebarToggle].includes(
@@ -438,6 +470,7 @@ export function defaultShellLayout(seed: ShellLayoutSeed = {}): ShellLayoutConfi
         ...(secondarySidebarToggle === 'statusbar'
           ? [inst('secondary-sidebar-toggle', 'statusbar')]
           : []),
+        inst('layout-controls', 'statusbar'),
         // Right edge of the status bar (sidebar is on the right by default).
         inst('sidebar-toggle', 'statusbar'),
       ],
@@ -619,7 +652,10 @@ export function parseShellLayout(raw: unknown): ShellLayoutConfig | null {
       }),
     );
   }
-  return { version: 7, regions, ...(hiddenRegions.length ? { hiddenRegions } : {}) };
+  // Migration (v7 -> v8): layout controls (Customize Layout menu) in
+  // the status bar by default; removing/moving it afterwards sticks.
+  appendOnce('layout-controls', 8);
+  return { version: 8, regions, ...(hiddenRegions.length ? { hiddenRegions } : {}) };
 }
 
 export function isShellElementPlaced(config: ShellLayoutConfig, elementId: string): boolean {

@@ -327,7 +327,7 @@ parameter values. Every row must be a Dockflow parameter:
 - [x] Serif/display font vars `--font-serif`, `--font-display`
 - [x] Font feature settings var `--font-feature-settings` on body
 - [x] Per-surface font vars `--font-sidebar/--font-tabs/--font-statusbar`
-- [ ] Text truncation/fade width var for tab/list labels
+- [x] Text truncation/fade width var for tab/list labels
 
 ## F. Iconography
 
@@ -338,11 +338,11 @@ parameter values. Every row must be a Dockflow parameter:
 - [x] Activity/dock icon size vars
 - [ ] Icon pack format documented + importable (VS Code product
   icon theme / Codicons, Seti file icons)
-- [ ] Icon container shape var (squircle/circle/square, macOS
+- [x] Icon container shape var (squircle/circle/square, macOS
   app-icon mask) for dock buttons
-- [ ] Icon shadow var (dock icons)
-- [ ] Badge position/size/font vars shared by all rails
-- [ ] Empty-state illustration size/opacity vars
+- [x] Icon shadow var (dock icons)
+- [x] Badge position/size/font vars shared by all rails
+- [x] Empty-state illustration size/opacity vars
 
 ## G. Shape, border, shadow
 
@@ -351,10 +351,22 @@ parameter values. Every row must be a Dockflow parameter:
   dock, dock button, chat bubble/composer/row
 - [x] Shadow scale `--shadow-sm/md/lg`; dock + composer shadow vars
 - [x] Focus ring: one 2px `var(--ring)` everywhere
-- [ ] Radius scale tokens (sm/md/lg/xl/full) derived from `--radius`
-- [ ] Border style var (solid/dashed) per surface class
-- [ ] Menu/dialog/popover radius + shadow vars (currently shared)
-- [ ] Button/input radius vars independent of `--radius`
+- [x] Radius scale tokens `--radius-sm/md/lg/xl/2xl/full` derived from
+  `--radius`, each registered + independently overridable;
+  Tailwind `rounded-*` resolves through them
+- [x] Border style vars `--border-style` (controls) +
+  `--transient-border-style` (menus/dialogs/popovers)
+- [x] `--menu/dialog/popover-radius` + `--menu/dialog/popover-shadow`
+  vars, consumed centrally by data-slot in index.css
+- [x] `--button-radius` / `--input-radius` independent of `--radius`
+  (default to `--radius-lg`)
+- [x] Concentric-radius rule encoded: `--menu-item-radius` =
+  `max(0px, --menu-radius − --menu-padding)`, computed not hand-set;
+  dialog footer follows `--dialog-radius`
+- [x] Radius scale tokens (sm/md/lg/xl/full) derived from `--radius`
+- [x] Border style var (solid/dashed) per surface class
+- [x] Menu/dialog/popover radius + shadow vars (currently shared)
+- [x] Button/input radius vars independent of `--radius`
 - [ ] Concentric-radius rule encoded: inner radius = outer −
   inset, computed not hand-set (omnibar pill, dock buttons)
 

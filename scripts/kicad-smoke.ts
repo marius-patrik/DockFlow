@@ -3,6 +3,22 @@
  * preservation, schematic serialize→parse, connectivity, ERC, symbol
  * library search/parse, and MCP tool projection of the kicad router.
  */
+
+import {
+  archiveManifest,
+  defaultProject,
+  defaultProjectLocal,
+  expandPathVariables,
+  newProjectFiles,
+  parseProject,
+  parseProjectLocal,
+  projectTree,
+  serializeProject,
+  serializeProjectLocal,
+  setTextVariable,
+  substituteTextVariables,
+  textVariables,
+} from '../src/lib/kicad/project';
 import {
   compileNets,
   emptySchematic,
@@ -348,13 +364,83 @@ check(
   ),
 );
 
+// Slice 6: project files.
+const proj = setTextVariable(defaultProject('demo board'), 'REV', 'B');
+const projText = serializeProject(proj);
+const projBack = parseProject(projText);
+check('kicad_pro round-trip name', projBack.name === 'demo_board');
+check('kicad_pro text variable', textVariables(projBack).REV === 'B');
+check(
+  'text variable substitution',
+  substituteTextVariables('Rev ${REV} ${MISSING}', { REV: 'B' }) === 'Rev B ${MISSING}',
+);
+check(
+  'path variable expansion',
+  expandPathVariables(
+    '${KIPRJMOD}/lib/${KICAD9_3DMODEL_DIR}',
+    { KICAD9_3DMODEL_DIR: '/models' },
+    '/proj',
+  ) === '/proj/lib//models',
+);
+const unknownProj = parseProject(
+  JSON.stringify({ meta: { filename: 'x.kicad_pro', version: 3 }, future_section: { keep: 1 } }),
+);
+check('kicad_pro unknown keys preserved', serializeProject(unknownProj).includes('future_section'));
+check(
+  'kicad_prl round-trip',
+  parseProjectLocal(serializeProjectLocal(defaultProjectLocal())).raw.meta !== undefined,
+);
+check(
+  'new project files',
+  newProjectFiles('demo')
+    .map((f) => f.path)
+    .join(',') === 'demo.kicad_pro,demo.kicad_prl',
+);
+check(
+  'project tree order',
+  projectTree(['b.kicad_pcb', 'a.kicad_pro', 'c.kicad_sch'])[0]?.kind === 'project',
+);
+check(
+  'archive manifest bytes',
+  archiveManifest([{ path: 'a.kicad_pro', text: '{}' }])[0]?.bytes === 2,
+);
+
+// Slice 7: templates + archive safety + recent projects.
+const { BUILTIN_TEMPLATES, instantiateTemplate, templateById, addRecentProject } =
+  await import('../src/lib/kicad/project-templates');
+const { checkArchiveEntries, safeArchivePath } =
+  await import('../src/lib/kicad/project-archive');
+check('template gallery populated', BUILTIN_TEMPLATES.length >= 8);
+const hatFiles = instantiateTemplate(templateById('raspberry-pi-hat'), 'hat demo', {
+  VENDOR: 'Acme',
+});
+check(
+  'template instantiation file set',
+  hatFiles.map((f) => f.path).join(',') ===
+    'hat_demo.kicad_pro,hat_demo.kicad_prl,hat_demo.kicad_sch,hat_demo.kicad_pcb,README.md',
+);
+check(
+  'template variables substituted',
+  (hatFiles.find((f) => f.path === 'README.md')?.text ?? '').includes('Acme'),
+);
+check('archive path traversal refused', safeArchivePath('../evil') === null);
+check(
+  'archive entry check',
+  checkArchiveEntries(hatFiles.map((f) => ({ path: f.path, bytes: f.text.length }))).ok,
+);
+check(
+  'recent projects dedupe',
+  addRecentProject(addRecentProject([], { path: '/a', name: 'a' }, 1), { path: '/a', name: 'a' }, 2)
+    .length === 1,
+);
+
 // MCP projection: kicad procedures become dockflow_kicad_* tools.
 const { appRouter } = await import('../src/server/trpc');
 const { buildToolRegistry } = await import('../src/server/mcp/build-tool-registry');
 const kicadTools = buildToolRegistry(appRouter).filter((tool) =>
   tool.name.startsWith('dockflow_kicad_'),
 );
-check('MCP kicad tools projected', kicadTools.length >= 44);
+check('MCP kicad tools projected', kicadTools.length >= 54);
 check(
   'MCP annotate/netlist tools projected',
   kicadTools.some((tool) => tool.name === 'dockflow_kicad_schematic_annotate') &&
@@ -363,6 +449,16 @@ check(
 check(
   'MCP calculator tools projected',
   kicadTools.some((tool) => tool.name === 'dockflow_kicad_calculator_trackWidth'),
+);
+check(
+  'MCP project tools projected',
+  kicadTools.some((tool) => tool.name === 'dockflow_kicad_project_create'),
+);
+check(
+  'MCP template/archive tools projected',
+  kicadTools.some((tool) => tool.name === 'dockflow_kicad_project_instantiateTemplate') &&
+    kicadTools.some((tool) => tool.name === 'dockflow_kicad_project_archive') &&
+    kicadTools.some((tool) => tool.name === 'dockflow_kicad_project_unarchive'),
 );
 check(
   'MCP output tools projected',

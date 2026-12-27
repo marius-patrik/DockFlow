@@ -82,58 +82,60 @@ export function MusicQueueView({
       {queue.items.length === 0 && (
         <p className="text-sm text-muted-foreground">{t('music.queueEmpty')}</p>
       )}
-      {queue.items.map((item, index) => (
-        <div
-          key={`${item.trackId ?? item.title}-${index}`}
-          draggable
-          onDragStart={() => setDragIndex(index)}
-          onDragOver={(event) => event.preventDefault()}
-          onDrop={() => {
-            if (dragIndex != null) onQueueChange(moveQueueItem(queue, dragIndex, index));
-            setDragIndex(null);
-          }}
-          className={`flex items-center gap-2 rounded-md px-2 py-1.5 hover:bg-muted ${index === queue.currentIndex ? 'bg-muted font-medium' : ''}`}
-        >
-          {item.artworkUrl ? (
-            <img src={item.artworkUrl} alt="" className="size-8 rounded" />
-          ) : (
-            <Disc3 className="size-8 shrink-0 text-muted-foreground" />
-          )}
-          <button
-            type="button"
-            className="min-w-0 flex-1 text-left"
-            onClick={() => onPlayItem(index, item)}
+      <ul>
+        {queue.items.map((item, index) => (
+          <li
+            key={`${item.trackId ?? item.title}-${queue.items.slice(0, index).filter((q) => (q.trackId ?? q.title) === (item.trackId ?? item.title)).length}`}
+            draggable
+            onDragStart={() => setDragIndex(index)}
+            onDragOver={(event) => event.preventDefault()}
+            onDrop={() => {
+              if (dragIndex != null) onQueueChange(moveQueueItem(queue, dragIndex, index));
+              setDragIndex(null);
+            }}
+            className={`flex items-center gap-2 rounded-md px-2 py-1.5 hover:bg-muted ${index === queue.currentIndex ? 'bg-muted font-medium' : ''}`}
           >
-            <span className="block truncate text-sm">{item.title}</span>
-            <span className="block truncate text-xs text-muted-foreground">
-              {item.artist} · {formatDuration(item.durationMs)}
-            </span>
-          </button>
-          <button
-            type="button"
-            aria-label={t('music.moveUp')}
-            disabled={index === 0}
-            onClick={() => onQueueChange(moveQueueItem(queue, index, index - 1))}
-          >
-            <ChevronUp className="size-4" />
-          </button>
-          <button
-            type="button"
-            aria-label={t('music.moveDown')}
-            disabled={index === queue.items.length - 1}
-            onClick={() => onQueueChange(moveQueueItem(queue, index, index + 1))}
-          >
-            <ChevronDown className="size-4" />
-          </button>
-          <button
-            type="button"
-            aria-label={t('music.removeFromQueue')}
-            onClick={() => onQueueChange(removeQueueItem(queue, index))}
-          >
-            <X className="size-4" />
-          </button>
-        </div>
-      ))}
+            {item.artworkUrl ? (
+              <img src={item.artworkUrl} alt="" className="size-8 rounded" />
+            ) : (
+              <Disc3 className="size-8 shrink-0 text-muted-foreground" />
+            )}
+            <button
+              type="button"
+              className="min-w-0 flex-1 text-left"
+              onClick={() => onPlayItem(index, item)}
+            >
+              <span className="block truncate text-sm">{item.title}</span>
+              <span className="block truncate text-xs text-muted-foreground">
+                {item.artist} · {formatDuration(item.durationMs)}
+              </span>
+            </button>
+            <button
+              type="button"
+              aria-label={t('music.moveUp')}
+              disabled={index === 0}
+              onClick={() => onQueueChange(moveQueueItem(queue, index, index - 1))}
+            >
+              <ChevronUp className="size-4" />
+            </button>
+            <button
+              type="button"
+              aria-label={t('music.moveDown')}
+              disabled={index === queue.items.length - 1}
+              onClick={() => onQueueChange(moveQueueItem(queue, index, index + 1))}
+            >
+              <ChevronDown className="size-4" />
+            </button>
+            <button
+              type="button"
+              aria-label={t('music.removeFromQueue')}
+              onClick={() => onQueueChange(removeQueueItem(queue, index))}
+            >
+              <X className="size-4" />
+            </button>
+          </li>
+        ))}
+      </ul>
     </section>
   );
 }
@@ -215,42 +217,48 @@ export function MusicPlaylistView({
       {tracks.length === 0 && (
         <p className="text-sm text-muted-foreground">{t('music.playlistEmpty')}</p>
       )}
-      {tracks.map((track, index) => (
-        <div
-          key={`${track.id}-${index}`}
-          draggable
-          onDragStart={() => setDragIndex(index)}
-          onDragOver={(event) => event.preventDefault()}
-          onDrop={() => {
-            if (dragIndex == null || dragIndex === index) return;
-            const ids = [...trackIds];
-            const [moved] = ids.splice(dragIndex, 1);
-            if (moved != null) ids.splice(index, 0, moved);
-            onSetTracks(ids);
-            setDragIndex(null);
-          }}
-          className="flex items-center gap-2 rounded-md px-2 py-1.5 hover:bg-muted"
-        >
-          {track.artworkUrl ? (
-            <img src={track.artworkUrl} alt="" className="size-8 rounded" />
-          ) : (
-            <Disc3 className="size-8 shrink-0 text-muted-foreground" />
-          )}
-          <button type="button" className="min-w-0 flex-1 text-left" onClick={() => onPlay(index)}>
-            <span className="block truncate text-sm">{track.title}</span>
-            <span className="block truncate text-xs text-muted-foreground">
-              {track.artist} · {formatDuration(track.durationMs)}
-            </span>
-          </button>
-          <button
-            type="button"
-            aria-label={t('music.removeFromPlaylist')}
-            onClick={() => onSetTracks(trackIds.filter((_, i) => i !== index))}
+      <ul>
+        {tracks.map((track, index) => (
+          <li
+            key={`${track.id}-${tracks.slice(0, index).filter((q) => q.id === track.id).length}`}
+            draggable
+            onDragStart={() => setDragIndex(index)}
+            onDragOver={(event) => event.preventDefault()}
+            onDrop={() => {
+              if (dragIndex == null || dragIndex === index) return;
+              const ids = [...trackIds];
+              const [moved] = ids.splice(dragIndex, 1);
+              if (moved != null) ids.splice(index, 0, moved);
+              onSetTracks(ids);
+              setDragIndex(null);
+            }}
+            className="flex items-center gap-2 rounded-md px-2 py-1.5 hover:bg-muted"
           >
-            <X className="size-4" />
-          </button>
-        </div>
-      ))}
+            {track.artworkUrl ? (
+              <img src={track.artworkUrl} alt="" className="size-8 rounded" />
+            ) : (
+              <Disc3 className="size-8 shrink-0 text-muted-foreground" />
+            )}
+            <button
+              type="button"
+              className="min-w-0 flex-1 text-left"
+              onClick={() => onPlay(index)}
+            >
+              <span className="block truncate text-sm">{track.title}</span>
+              <span className="block truncate text-xs text-muted-foreground">
+                {track.artist} · {formatDuration(track.durationMs)}
+              </span>
+            </button>
+            <button
+              type="button"
+              aria-label={t('music.removeFromPlaylist')}
+              onClick={() => onSetTracks(trackIds.filter((_, i) => i !== index))}
+            >
+              <X className="size-4" />
+            </button>
+          </li>
+        ))}
+      </ul>
     </section>
   );
 }

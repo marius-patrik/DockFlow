@@ -3,6 +3,7 @@
  * automatically an MCP tool (docs/plans/mcp-app-api.md), so agents get
  * the same schematic control as the panel.
  */
+import JSZip from 'jszip';
 import { z } from 'zod';
 import {
   type Board,
@@ -51,6 +52,35 @@ import {
   positionFile,
   preflight,
 } from '../lib/kicad/manufacturing';
+import {
+  archiveManifest,
+  defaultProject,
+  expandPathVariables,
+  newProjectFiles,
+  parseProject,
+  parseProjectLocal,
+  projectTree,
+  serializeProject,
+  serializeProjectLocal,
+  setTextVariable,
+  substituteTextVariables,
+  textVariables,
+} from '../lib/kicad/project';
+import { checkArchiveEntries, safeArchivePath } from '../lib/kicad/project-archive';
+import {
+  addRecentProject,
+  BUILTIN_TEMPLATES,
+  clearRecentProjects,
+  instantiateTemplate,
+  markRecentMissing,
+  parseUserTemplate,
+  type RecentProject,
+  removeRecentProject,
+  saveAsTemplate,
+  templateById,
+  templatesByCategory,
+  toggleRecentPin,
+} from '../lib/kicad/project-templates';
 import {
   compileNets,
   emptySchematic,
@@ -765,5 +795,179 @@ export const kicadRouter = t.router({
         }),
       )
       .mutation(({ input }) => chipLandPattern(input)),
+  }),
+  project: t.router({
+    create: protectedProcedure
+      .input(z.object({ name: z.string().min(1).max(100) }))
+      .mutation(({ input }) => {
+        const project = defaultProject(input.name);
+        return { name: project.name, files: newProjectFiles(input.name), textVariables: {} };
+      }),
+    parse: protectedProcedure
+      .input(z.object({ text: z.string().max(2_000_000) }))
+      .mutation(({ input }) => {
+        const project = parseProject(input.text);
+        return { name: project.name, textVariables: textVariables(project), raw: project.raw };
+      }),
+    serialize: protectedProcedure
+      .input(z.object({ name: z.string().min(1).max(100), raw: z.record(z.string(), z.unknown()) }))
+      .mutation(({ input }) => ({ text: serializeProject({ name: input.name, raw: input.raw }) })),
+    setTextVariable: protectedProcedure
+      .input(
+        z.object({
+          text: z.string().max(2_000_000),
+          name: z.string().min(1).max(100),
+          value: z.string().max(1000),
+        }),
+      )
+      .mutation(({ input }) => {
+        const project = setTextVariable(parseProject(input.text), input.name, input.value);
+        return { text: serializeProject(project), textVariables: textVariables(project) };
+      }),
+    substitute: protectedProcedure
+      .input(
+        z.object({ text: z.string().max(100_000), variables: z.record(z.string(), z.string()) }),
+      )
+      .mutation(({ input }) => ({ text: substituteTextVariables(input.text, input.variables) })),
+    expandPath: protectedProcedure
+      .input(
+        z.object({
+          path: z.string().max(2000),
+          variables: z.record(z.string(), z.string()).default({}),
+          projectDir: z.string().max(2000).default(''),
+        }),
+      )
+      .mutation(({ input }) => ({
+        path: expandPathVariables(input.path, input.variables, input.projectDir),
+      })),
+    parseLocal: protectedProcedure
+      .input(z.object({ text: z.string().max(2_000_000) }))
+      .mutation(({ input }) => ({ raw: parseProjectLocal(input.text).raw })),
+    serializeLocal: protectedProcedure
+      .input(z.object({ raw: z.record(z.string(), z.unknown()) }))
+      .mutation(({ input }) => ({ text: serializeProjectLocal({ raw: input.raw }) })),
+    tree: protectedProcedure
+      .input(z.object({ paths: z.array(z.string().max(500)).max(10000) }))
+      .query(({ input }) => projectTree(input.paths)),
+    archiveManifest: protectedProcedure
+      .input(
+        z.object({
+          files: z
+            .array(z.object({ path: z.string().max(500), text: z.string().max(2_000_000) }))
+            .max(1000),
+        }),
+      )
+      .mutation(({ input }) => archiveManifest(input.files)),
+    templates: protectedProcedure.query(() => ({
+      categories: templatesByCategory(),
+      templates: BUILTIN_TEMPLATES,
+    })),
+    instantiateTemplate: protectedProcedure
+      .input(
+        z.object({
+          templateId: z.string().min(1).max(100),
+          name: z.string().min(1).max(100),
+          variables: z.record(z.string(), z.string()).default({}),
+        }),
+      )
+      .mutation(({ input }) => ({
+        files: instantiateTemplate(templateById(input.templateId), input.name, input.variables),
+      })),
+    saveAsTemplate: protectedProcedure
+      .input(
+        z.object({
+          files: z
+            .array(z.object({ path: z.string().max(500), text: z.string().max(2_000_000) }))
+            .max(1000),
+          name: z.string().min(1).max(100),
+          description: z.string().max(2000).default(''),
+        }),
+      )
+      .mutation(({ input }) => ({
+        files: saveAsTemplate(input.files, { name: input.name, description: input.description }),
+      })),
+    parseUserTemplate: protectedProcedure
+      .input(z.object({ text: z.string().max(100_000) }))
+      .mutation(({ input }) => parseUserTemplate(input.text)),
+    archive: protectedProcedure
+      .input(
+        z.object({
+          name: z.string().min(1).max(100),
+          files: z
+            .array(z.object({ path: z.string().max(500), text: z.string().max(16_000_000) }))
+            .max(1000),
+        }),
+      )
+      .mutation(async ({ input }) => {
+        const check = checkArchiveEntries(
+          input.files.map((file) => ({
+            path: file.path,
+            bytes: new TextEncoder().encode(file.text).length,
+          })),
+        );
+        if (!check.ok) throw new Error(`Archive refused: ${check.errors.join('; ')}`);
+        const zip = new JSZip();
+        for (const file of input.files) {
+          const safe = safeArchivePath(file.path);
+          if (safe) zip.file(safe, file.text);
+        }
+        const base64 = await zip.generateAsync({ type: 'base64', compression: 'DEFLATE' });
+        return { filename: `${input.name}.zip`, base64, manifest: archiveManifest(input.files) };
+      }),
+    unarchive: protectedProcedure
+      .input(z.object({ base64: z.string().max(90_000_000) }))
+      .mutation(async ({ input }) => {
+        const zip = await JSZip.loadAsync(input.base64, { base64: true });
+        const entries = Object.values(zip.files).filter((entry) => !entry.dir);
+        const files: Array<{ path: string; text: string }> = [];
+        for (const entry of entries) {
+          const safe = safeArchivePath(entry.name);
+          if (!safe) throw new Error(`Archive refused: unsafe path ${entry.name}`);
+          files.push({ path: safe, text: await entry.async('string') });
+        }
+        const check = checkArchiveEntries(
+          files.map((file) => ({
+            path: file.path,
+            bytes: new TextEncoder().encode(file.text).length,
+          })),
+        );
+        if (!check.ok) throw new Error(`Archive refused: ${check.errors.join('; ')}`);
+        return { files, tree: projectTree(files.map((file) => file.path)) };
+      }),
+    recent: protectedProcedure
+      .input(
+        z.object({
+          list: z
+            .array(
+              z.object({
+                path: z.string().max(2000),
+                name: z.string().max(200),
+                pinned: z.boolean(),
+                missing: z.boolean(),
+                openedAt: z.number(),
+              }),
+            )
+            .max(100),
+          action: z.enum(['add', 'remove', 'togglePin', 'clear', 'markMissing']),
+          path: z.string().max(2000).default(''),
+          name: z.string().max(200).default(''),
+          existingPaths: z.array(z.string().max(2000)).max(1000).default([]),
+        }),
+      )
+      .mutation(({ input }) => {
+        const list = input.list as RecentProject[];
+        switch (input.action) {
+          case 'add':
+            return { list: addRecentProject(list, { path: input.path, name: input.name }) };
+          case 'remove':
+            return { list: removeRecentProject(list, input.path) };
+          case 'togglePin':
+            return { list: toggleRecentPin(list, input.path) };
+          case 'clear':
+            return { list: clearRecentProjects(list) };
+          case 'markMissing':
+            return { list: markRecentMissing(list, input.existingPaths) };
+        }
+      }),
   }),
 });
