@@ -86,16 +86,17 @@ import {
 import { omitUndefined } from '../lib/omit-undefined';
 import { assertWriteBaseCurrent } from './assert-write-base-current';
 import { jsonObjectWithinBytes } from './bounded-json';
+import { illustratorAccessibilityProcedures } from './illustrator-accessibility';
 import { illustratorAppearanceProcedures } from './illustrator-appearance';
 import { illustratorAutomationProcedures } from './illustrator-automation';
 import { illustratorColourProcedures } from './illustrator-colour';
+import { illustratorCoreProcedures } from './illustrator-core';
 import { illustratorDrawingProcedures } from './illustrator-drawing';
 import { illustratorEffectsProcedures } from './illustrator-effects';
-import { illustratorFormatsProcedures } from './illustrator-formats';
-import { illustratorAccessibilityProcedures } from './illustrator-accessibility';
 import { illustratorFormatFidelityProcedures } from './illustrator-format-fidelity';
-import { illustratorCoreProcedures } from './illustrator-core';
 import { illustratorI18nProcedures } from './illustrator-i18n';
+import { illustratorVerificationProcedures } from './illustrator-verification';
+import { illustratorFormatsProcedures } from './illustrator-formats';
 import { illustratorGradientProcedures } from './illustrator-gradients';
 import { illustratorLifecycleProcedures } from './illustrator-lifecycle';
 import { illustratorLivePaintProcedures } from './illustrator-live-paint';
@@ -1015,4 +1016,5 @@ export const illustratorRouter = t.router({
   ...illustratorI18nProcedures,
   ...illustratorFormatFidelityProcedures,
   ...illustratorCoreProcedures,
+  ...illustratorVerificationProcedures,
 });

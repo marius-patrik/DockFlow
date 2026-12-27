@@ -143,6 +143,7 @@ const CONTAINER_VIDEO: Record<string, string[]> = {
   mp3: [],
   flac: [],
   opus: [],
+  h264: ['libx264', 'copy'],
 };
 const CONTAINER_AUDIO: Record<string, string[]> = {
   mp4: ['aac', 'ac3', 'alac', 'copy'],
@@ -159,6 +160,7 @@ const CONTAINER_AUDIO: Record<string, string[]> = {
   mp3: ['libmp3lame', 'copy'],
   flac: ['flac', 'copy'],
   opus: ['libopus', 'copy'],
+  h264: [],
 };
 
 export interface CustomProfileValidation {
