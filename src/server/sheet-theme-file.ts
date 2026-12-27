@@ -42,4 +42,3 @@ export async function parseThemeFile(bytes: Buffer) {
   if (!part) throw new Error('No theme part found in file (expected .thmx)');
   return themeFromXml(await part.async('string'));
 }
-

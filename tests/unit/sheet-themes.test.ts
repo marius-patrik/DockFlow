@@ -1,5 +1,10 @@
 import { describe, expect, test } from 'bun:test';
-import { blankWorkbook, officeTheme, type SheetWorkbook, sheetWorkbookSchema } from '../../src/lib/sheet-model';
+import {
+  blankWorkbook,
+  officeTheme,
+  type SheetWorkbook,
+  sheetWorkbookSchema,
+} from '../../src/lib/sheet-model';
 import { themeFromXml, themeToXml } from '../../src/lib/sheet-theme-xml';
 import {
   applyTheme,
@@ -23,8 +28,16 @@ function workbook(): SheetWorkbook {
   sheet.tabColor = '#4472c4'; // Office accent1
   sheet.cellData = {
     '0': {
-      '0': { v: 'head', t: 1, s: { ff: 'Calibri Light', cl: { rgb: '#ffffff' }, bg: { rgb: '#4472c4' } } },
-      '1': { v: 'body', t: 1, s: { ff: 'Calibri', cl: { rgb: '#ed7d31' }, bd: { b: { s: 1, cl: { rgb: '#70ad47' } } } } },
+      '0': {
+        v: 'head',
+        t: 1,
+        s: { ff: 'Calibri Light', cl: { rgb: '#ffffff' }, bg: { rgb: '#4472c4' } },
+      },
+      '1': {
+        v: 'body',
+        t: 1,
+        s: { ff: 'Calibri', cl: { rgb: '#ed7d31' }, bd: { b: { s: 1, cl: { rgb: '#70ad47' } } } },
+      },
       '2': { v: 'plain', t: 1, s: { ff: 'Arial', cl: { rgb: '#123456' } } },
     },
   };
@@ -56,8 +69,7 @@ describe('sheet themes', () => {
     expect(THEME_GALLERY.length).toBeGreaterThanOrEqual(20);
     expect(THEME_GALLERY[0]?.name).toBe('Office');
     for (const theme of THEME_GALLERY) {
-      for (const slot of THEME_COLOR_SLOTS)
-        expect(theme.colors[slot]).toMatch(/^#[0-9a-f]{6}$/);
+      for (const slot of THEME_COLOR_SLOTS) expect(theme.colors[slot]).toMatch(/^#[0-9a-f]{6}$/);
       expect(theme.majorFont.length).toBeGreaterThan(0);
       expect(theme.minorFont.length).toBeGreaterThan(0);
     }
@@ -115,8 +127,10 @@ describe('sheet themes', () => {
     sheet.cellData['1'] = { '0': { v: 'tint', t: 1, s: { bg: { rgb: lightAccent } } } };
     const { workbook: next } = applyTheme(wb, { themeId: 'Basis' });
     const basis = THEME_GALLERY.find((t) => t.name === 'Basis');
-    const got = (sheetOf(next).cellData['1']?.['0']?.s as { bg: { rgb: string } }).bg.rgb;
-    expect(got).toBe(applyThemeTint(basis?.colors.accent1 ?? '', 0.8));
+    const tintCell = sheetOf(next).cellData['1']?.['0'];
+    if (!tintCell) throw new Error('no tint cell');
+    const got = (tintCell.s as { bg: { rgb: string } }).bg.rgb;
+    expect(got).toBe(applyThemeTint(basis ? basis.colors.accent1 : '', 0.8));
   });
 
   test('custom colours/fonts/effects mark the theme custom and recolour', () => {
@@ -146,7 +160,10 @@ describe('sheet themes', () => {
   });
 
   test('theme XML round-trips name, colours, fonts, effects', () => {
-    for (const theme of [officeTheme(), THEME_GALLERY[5] as NonNullable<(typeof THEME_GALLERY)[number]>]) {
+    for (const theme of [
+      officeTheme(),
+      THEME_GALLERY[5] as NonNullable<(typeof THEME_GALLERY)[number]>,
+    ]) {
       const parsed = themeFromXml(themeToXml(theme));
       expect(parsed).toEqual(theme);
     }
@@ -156,7 +173,9 @@ describe('sheet themes', () => {
   });
 
   test('theme XML parse is junk-tolerant', () => {
-    const parsed = themeFromXml('<a:theme name="Partial"><a:themeElements><a:clrScheme><a:accent1><a:srgbClr val="112233"/></a:accent1></a:clrScheme></a:themeElements></a:theme>');
+    const parsed = themeFromXml(
+      '<a:theme name="Partial"><a:themeElements><a:clrScheme><a:accent1><a:srgbClr val="112233"/></a:accent1></a:clrScheme></a:themeElements></a:theme>',
+    );
     expect(parsed.name).toBe('Partial');
     expect(parsed.colors.accent1).toBe('#112233');
     expect(parsed.colors.accent2).toBe(officeTheme().colors.accent2);

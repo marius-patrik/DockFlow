@@ -47,8 +47,7 @@ const EFFECT_STYLES: Record<SheetTheme['effects'], string> = {
 
 export function themeToXml(theme: SheetTheme): string {
   const colors = THEME_COLOR_SLOTS.map((slot) => colorElement(slot, theme.colors[slot])).join('');
-  const fill = (slot: string) =>
-    `<a:solidFill><a:schemeClr val="${slot}"/></a:solidFill>`;
+  const fill = (slot: string) => `<a:solidFill><a:schemeClr val="${slot}"/></a:solidFill>`;
   const line = (width: number, slot: string) =>
     `<a:ln w="${width}" cap="flat" cmpd="sng" algn="ctr"><a:solidFill><a:schemeClr val="${slot}"/></a:solidFill><a:prstDash val="solid"/></a:ln>`;
   return (

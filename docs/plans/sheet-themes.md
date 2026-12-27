@@ -1,7 +1,7 @@
 # Sheet slice 17 — Page Layout > Themes
 
-Status: contract, implementation in this slice. Parity 161 checked /
-693 open → target 167 / 687 (6 boxes). Base: slice 16 tip
+Status: implemented 2026-12-28. Parity 161 → 167 checked / 687 open
+(6 boxes). Base: slice 16 tip
 (`agent/sheet-parity-slice16`, Page Setup & Scale to Fit, unmerged —
 this slice stacks on it). Parity: `docs/parity/sheet.md` Page Layout >
 Themes (6 open boxes), the first untouched Page Layout group; slice 16

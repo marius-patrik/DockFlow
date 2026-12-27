@@ -5120,3 +5120,15 @@ Older entries: `docs/maintenance-log-archive.md`.
   Print_Area (ExcelJS mangles it); print area read back from
   workbook.xml defined names. Stacks on slice 15 (unmerged).
   17 parity boxes flipped (161 checked / 693 open).
+- 2026-12-28: Sheet slice 17 Page Layout > Themes
+  (docs/plans/sheet-themes.md): workbook theme model (12 colour
+  slots, major/minor fonts, effects) + saved custom themes, pure
+  engine src/lib/sheet-themes.ts (24-theme gallery, Excel tint math,
+  slot/tint colour + major/minor font remap across cells/styles/
+  rules/table styles/tab colours), theme XML build/parse
+  src/lib/sheet-theme-xml.ts, 9 sheet.* procedures auto-MCP incl.
+  .thmx export/import (src/server/sheet-theme-file.ts), Themes
+  sidebar section EN/CS/SK, theme preserved across Univer snapshots,
+  xlsx round-trip via xl/theme/theme1.xml zip overwrite on export +
+  JSZip read on import. Stacks on slice 16 (unmerged).
+  6 parity boxes flipped (167 checked / 687 open).

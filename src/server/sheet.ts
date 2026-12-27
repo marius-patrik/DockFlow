@@ -50,8 +50,8 @@ import { evaluateConditionalFormats, evaluateDataValidations } from './sheet-rul
 import { sheetStructureProcedures } from './sheet-structure-procedures';
 import { sheetStylesProcedures } from './sheet-styles-procedures';
 import { sheetTablesProcedures } from './sheet-tables-procedures';
-import { sheetThemesProcedures } from './sheet-themes-procedures';
 import { SHEET_TEMPLATES, workbookFromTemplate, workbookStatistics } from './sheet-templates';
+import { sheetThemesProcedures } from './sheet-themes-procedures';
 import { workbookToXlsx, xlsxToWorkbook } from './sheet-xlsx';
 import { assertWorkspacePathAllowed, resolveWorkspacePath } from './workspace-path';
 

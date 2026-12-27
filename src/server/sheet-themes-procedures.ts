@@ -11,8 +11,8 @@ import {
   themeInfo,
 } from '../lib/sheet-themes';
 import { decodeBase64WithCap } from './decode-base64-with-cap';
-import { buildThemeFile, parseThemeFile } from './sheet-theme-file';
 import { protectedProcedure } from './procedure';
+import { buildThemeFile, parseThemeFile } from './sheet-theme-file';
 
 /**
  * Page Layout > Themes procedures (slice 17,

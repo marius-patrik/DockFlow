@@ -714,9 +714,15 @@ const themeBytes = await workbookToXlsx(saved17);
 const themeRoundTrip = await xlsxToWorkbook(themeBytes, 'Slice17');
 assert(themeRoundTrip.theme.name === 'Smoke Theme', 'slice17 theme name xlsx round-trip');
 assert(themeRoundTrip.theme.colors.accent1 === '#123abc', 'slice17 theme colour xlsx round-trip');
-assert(themeRoundTrip.theme.majorFont === saved17.theme.majorFont, 'slice17 theme font xlsx round-trip');
+assert(
+  themeRoundTrip.theme.majorFont === saved17.theme.majorFont,
+  'slice17 theme font xlsx round-trip',
+);
 const thmx = await buildThemeFile(saved17);
 assert(thmx.fileName === 'Smoke Theme.thmx', 'slice17 thmx file name');
 const parsedThmx = await parseThemeFile(Buffer.from(thmx.dataBase64, 'base64'));
-assert(parsedThmx.name === 'Smoke Theme' && parsedThmx.colors.accent1 === '#123abc', 'slice17 thmx round-trip');
+assert(
+  parsedThmx.name === 'Smoke Theme' && parsedThmx.colors.accent1 === '#123abc',
+  'slice17 thmx round-trip',
+);
 console.log('sheet slice17 smoke: all ok');

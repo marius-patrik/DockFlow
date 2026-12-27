@@ -28,9 +28,7 @@ interface Props {
   setThemeEffects: (workbook: SheetWorkbook, effects: SheetTheme['effects']) => Result;
   saveCustomTheme: (workbook: SheetWorkbook, name: string) => Result;
   deleteCustomTheme: (workbook: SheetWorkbook, name: string) => Result;
-  exportTheme: (
-    workbook: SheetWorkbook,
-  ) => Promise<{ fileName: string; dataBase64: string }>;
+  exportTheme: (workbook: SheetWorkbook) => Promise<{ fileName: string; dataBase64: string }>;
   importTheme: (workbook: SheetWorkbook, dataBase64: string) => Result;
 }
 
@@ -43,9 +41,9 @@ interface Props {
 export function SheetThemesSection(props: Props) {
   const { t } = useTranslation();
   const [refresh, setRefresh] = useState(0);
-  const [pendingColors, setPendingColors] = useState<
-    Partial<Record<SheetThemeColorSlot, string>>
-  >({});
+  const [pendingColors, setPendingColors] = useState<Partial<Record<SheetThemeColorSlot, string>>>(
+    {},
+  );
   const [customName, setCustomName] = useState('');
   const fileRef = useRef<HTMLInputElement>(null);
   const info = useMemo(() => {
@@ -76,15 +74,11 @@ export function SheetThemesSection(props: Props) {
 
   const swatches = (entry: SheetTheme) => (
     <span className="flex shrink-0 overflow-hidden rounded-sm border">
-      {(['lt2', 'dk2', 'accent1', 'accent2', 'accent3', 'accent4', 'accent5', 'accent6'] as const).map(
-        (slot) => (
-          <span
-            key={slot}
-            className="h-3 w-2"
-            style={{ background: entry.colors[slot] }}
-          />
-        ),
-      )}
+      {(
+        ['lt2', 'dk2', 'accent1', 'accent2', 'accent3', 'accent4', 'accent5', 'accent6'] as const
+      ).map((slot) => (
+        <span key={slot} className="h-3 w-2" style={{ background: entry.colors[slot] }} />
+      ))}
     </span>
   );
 

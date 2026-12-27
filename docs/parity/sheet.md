@@ -382,12 +382,12 @@
 
 ### Themes
 
-- [ ] Theme gallery, apply theme to workbook
-- [ ] Theme colors picker + custom theme colors
-- [ ] Theme fonts picker + custom theme fonts
-- [ ] Theme effects picker
-- [ ] Save current theme (.thmx), browse for themes
-- [ ] Theme applied consistently to cells, tables, charts, shapes, pivots
+- [x] Theme gallery, apply theme to workbook (slice 17: 24 built-in themes with swatch previews, apply recolours/refonts workbook)
+- [x] Theme colors picker + custom theme colors (slice 17: 12 slots via shared colour picker, tint/shade steps resolvable server-side)
+- [x] Theme fonts picker + custom theme fonts (slice 17: major/minor pair from font catalogue)
+- [x] Theme effects picker (slice 17: Office/Subtle/Moderate/Intense effect style sets in theme part)
+- [x] Save current theme (.thmx), browse for themes (slice 17: named custom themes on workbook, .thmx export/import server-side)
+- [x] Theme applied consistently to cells, tables, charts, shapes, pivots (slice 17: slot/tint colours + major/minor fonts remap across cells, styles, rules, table styles, tab colours; theme part in xlsx themes charts/shapes/pivots in Excel — no drawing model yet)
 
 ### Page Setup
 
