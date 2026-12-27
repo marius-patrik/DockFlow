@@ -1,8 +1,26 @@
 import { DEFAULT_PAGE_SETUP, type PageSetup } from '../../lib/document-types';
+import { headerFooterTypst, normalizeHeaderFooter } from '../../lib/document/header-footer';
 import { escapeTypst } from './escape-typst';
 import { escapeTypstString } from './escape-typst-string';
 
 export function typstPreamble(setup: PageSetup = DEFAULT_PAGE_SETUP): string {
+  // Insert > Header & Footer config (docs/plans/document-header-footer.md):
+  // three-zone grids, variant selection and page-number formats via the
+  // shared engine. Without a config the legacy centred strings emit
+  // exactly as before.
+  if (setup.headerFooter) {
+    const { clauses, counterStart } = headerFooterTypst(
+      normalizeHeaderFooter(setup.headerFooter, setup),
+      escapeTypst,
+    );
+    return [
+      `#set page(paper: "${setup.paper}", margin: ${setup.marginCm}cm, ${clauses})`,
+      `#set text(font: "${escapeTypstString(setup.fontFamily)}", size: ${setup.fontSizePt}pt)`,
+      '#set par(justify: true)',
+      ...(counterStart ? [counterStart] : []),
+      '',
+    ].join('\n');
+  }
   const header = setup.header.trim()
     ? `header: align(center)[${escapeTypst(setup.header.trim())}],`
     : '';

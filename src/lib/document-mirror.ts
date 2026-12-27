@@ -22,6 +22,9 @@ const documentMirrorSchema = z.object({
     header: z.string(),
     footer: z.string(),
     pageNumbers: z.boolean(),
+    // Header & Footer config (docs/plans/document-header-footer.md);
+    // normalised on restore, absent in older mirrors.
+    headerFooter: z.unknown().optional(),
   }),
   comments: z.array(
     z.object({
