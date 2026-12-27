@@ -24,6 +24,7 @@ import { ColorPicker } from '@/components/ColorPicker';
 import { AiSection } from '@/components/image/AiSection';
 import { AnalysisSection } from '@/components/image/AnalysisSection';
 import { AutomationSection } from '@/components/image/AutomationSection';
+import { AccessFormatsSection } from '@/components/image/AccessFormatsSection';
 import { CollaborationSection } from '@/components/image/CollaborationSection';
 import { RawSection } from '@/components/image/RawSection';
 import { TimelineSection } from '@/components/image/TimelineSection';
@@ -1776,6 +1777,7 @@ export function ImagePanel() {
             <AutomationSection doc={doc} onDone={invalidate} />
             <WorkspaceSection doc={doc} onDone={invalidate} />
             <CollaborationSection doc={doc} activeLayer={activeLayer} onDone={invalidate} />
+            <AccessFormatsSection doc={doc} activeLayer={activeLayer} onDone={invalidate} />
           </>
         )}
         {doc && (
