@@ -773,3 +773,12 @@ Older entries: `docs/maintenance-log-archive.md`.
   seek jumps, A-B loop, sleep timer, buffering + error-skip, next-track
   preload. Pure `src/lib/music-playback.ts` + smoke (21 checks);
   41 parity boxes checked / 447 open.
+
+- 2026-12-27: styling §G shape slice: radius scale
+  `--radius-sm/md/lg/xl/2xl/full` registered (derived from `--radius`,
+  Tailwind `rounded-*` resolves through them), `--menu/dialog/popover/
+  button/input-radius`, `--menu/dialog/popover-shadow`, `--border-style`
+  + `--transient-border-style`, concentric `--menu-item-radius`
+  (= menu radius − menu padding, padding derives from density token).
+  Consumed centrally by data-slot in index.css; defaults reproduce
+  stock. STYLING-ENGINE §G complete (124 done / 107 open).
