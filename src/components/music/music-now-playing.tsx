@@ -10,6 +10,7 @@ import {
 } from 'lucide-react';
 import { useEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
+import { useReducedMotion } from '@/lib/motion-preference';
 import { activeLyricIndex, parseSyncedLyrics } from '@/lib/music-library';
 import {
   type ArtworkPalette,
@@ -26,7 +27,6 @@ import {
   type VisualizerPrefs,
   withLyricsOffset,
 } from '@/lib/music-visualizer';
-import { useReducedMotion } from '@/lib/motion-preference';
 
 export interface NowPlayingTrack {
   trackId?: number | null;
@@ -513,7 +513,7 @@ export function MusicNowPlayingView(props: Props) {
               <div className="flex max-h-64 flex-col gap-1 overflow-y-auto">
                 {syncedLines.map((line, index) => (
                   <button
-                    key={`${line.atMs}-${index}`}
+                    key={`${line.atMs}-${line.text}`}
                     type="button"
                     className={`text-left ${index === activeLine ? 'text-lg font-semibold' : 'text-sm text-muted-foreground'}`}
                     style={index === activeLine ? { color: accent } : undefined}

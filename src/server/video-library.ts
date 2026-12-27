@@ -8,8 +8,8 @@ import {
   matchesSmartRules,
   parseM3u,
   parseVideoFilename,
-  serializeM3u,
   type SmartRules,
+  serializeM3u,
   VIDEO_EXTENSIONS,
 } from '../lib/video-library';
 import { hostProcedure, protectedProcedure, requireDb } from './procedure';

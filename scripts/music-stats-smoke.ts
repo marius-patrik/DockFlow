@@ -2,9 +2,9 @@ import assert from 'node:assert/strict';
 import {
   exportMusicHistory,
   filterMusicHistory,
-  musicListeningStats,
   type MusicHistoryEntryLike,
   type MusicStatsTrackLike,
+  musicListeningStats,
 } from '../src/lib/music-stats';
 
 const now = new Date('2026-12-27T20:00:00').getTime();

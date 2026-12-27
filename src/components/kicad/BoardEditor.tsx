@@ -40,8 +40,8 @@ import {
   serializeStackup,
   stackupThicknessMm,
 } from '@/lib/kicad/board-setup';
-import { fabricationBundle, plotDrill, positionFile, preflight } from '@/lib/kicad/manufacturing';
 import { downloadBoardFiles } from '@/lib/kicad/download-board-files';
+import { fabricationBundle, plotDrill, positionFile, preflight } from '@/lib/kicad/manufacturing';
 import { newUuid } from '@/lib/kicad/schematic';
 import { useToolbarContributions } from '@/lib/toolbar';
 

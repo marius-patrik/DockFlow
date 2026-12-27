@@ -3,7 +3,6 @@ import { cn } from 'cn';
 import {
   ArrowLeft,
   CheckCircle2,
-  CircleDot,
   FileDiff,
   GitMerge,
   GitPullRequest,

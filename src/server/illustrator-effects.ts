@@ -13,7 +13,7 @@ import {
   updateEnvelope,
   updateRepeat,
 } from '../lib/illustrator/containers';
-import { defaultEffect, EFFECT_CATALOG, EFFECT_LABELS } from '../lib/illustrator/effect-catalog';
+import { defaultEffect } from '../lib/illustrator/effect-catalog';
 import {
   applyEffectToSelection,
   moveEffect,

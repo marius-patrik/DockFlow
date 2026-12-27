@@ -12,8 +12,8 @@ import {
   languageServerById,
   languageServersForLanguage,
 } from '../src/server/lsp/registry';
-import { resolveServerCommand } from '../src/server/lsp/resolve-server-command';
 import { parseRemoteProbe } from '../src/server/lsp/resolve-remote-server';
+import { resolveServerCommand } from '../src/server/lsp/resolve-server-command';
 import { LspSession } from '../src/server/lsp/session';
 import { remoteServerCommand } from '../src/server/lsp/spawn-server';
 
