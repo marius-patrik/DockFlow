@@ -656,6 +656,90 @@ check(
   'MCP output tools projected',
   kicadTools.some((tool) => tool.name === 'dockflow_kicad_output_fabricationBundle'),
 );
+
+// Slice 14: SPICE simulation with the real ngspice binary.
+const spice = await import('../src/lib/kicad/spice');
+const { runNgspice } = await import('../src/server/kicad-spice');
+const simSchematic = emptySchematic();
+const simSymbol = (libId: string, reference: string, value: string, x: number, y: number) => ({
+  uuid: `sim-${reference}`,
+  libId,
+  reference,
+  value,
+  footprint: '',
+  x,
+  y,
+  angle: 0,
+});
+simSchematic.symbols = [
+  simSymbol('Device:R', 'V1', '5', 0, 10),
+  simSymbol('Device:R', 'R1', '10k', 20, 10),
+  simSymbol('Device:C', 'C1', '100n', 20, 30),
+  simSymbol('power:GND', '#PWR1', 'GND', 0, 23.81),
+  simSymbol('power:GND', '#PWR2', 'GND', 20, 43.81),
+];
+const simWire = (points: Array<[number, number]>, id: string) => ({ uuid: id, points });
+simSchematic.wires = [
+  simWire(
+    [
+      [0, 6.19],
+      [20, 6.19],
+    ],
+    'w1',
+  ),
+  simWire(
+    [
+      [20, 13.81],
+      [20, 26.19],
+    ],
+    'w2',
+  ),
+  simWire(
+    [
+      [0, 13.81],
+      [0, 23.81],
+    ],
+    'w3',
+  ),
+  simWire(
+    [
+      [20, 33.81],
+      [20, 43.81],
+    ],
+    'w4',
+  ),
+];
+simSchematic.labels = [
+  { uuid: 'l1', text: 'OUT', x: 20, y: 20, kind: 'label' },
+  { uuid: 'l2', text: 'IN', x: 0, y: 6.19, kind: 'label' },
+];
+const opRun = await runNgspice(
+  spice.buildSpiceNetlist(simSchematic, { analysis: { kind: 'op' } }).netlist,
+);
+check(
+  'spice operating point (RC charged to 5 V)',
+  Math.abs((opRun.result ? (spice.operatingPointVoltages(opRun.result).out ?? 0) : 0) - 5) < 0.01,
+);
+const acRun = await runNgspice(
+  spice.buildSpiceNetlist(simSchematic, {
+    analysis: { kind: 'ac', sweep: 'dec', points: 20, startFreq: 10, stopFreq: 100_000 },
+  }).netlist,
+);
+const acOut = acRun.result?.traces.find((trace) => trace.name === 'v(out)');
+const acMag = acOut ? spice.acMagnitudePhase(acOut).magnitudeDb : [];
+// RC cutoff 1/(2pi*10k*100n) = 159 Hz: -3 dB near there, ~-36 dB at 10 kHz.
+check(
+  'spice AC magnitude rolls off past cutoff',
+  acMag.length > 40 && (acMag[acMag.length - 1] ?? 0) < -30,
+);
+check(
+  'MCP spice tools projected',
+  kicadTools.some((tool) => tool.name === 'dockflow_kicad_spice_run') &&
+    kicadTools.some((tool) => tool.name === 'dockflow_kicad_spice_sweep') &&
+    kicadTools.some((tool) => tool.name === 'dockflow_kicad_spice_models'),
+);
+console.log(`  kicad tools total: ${kicadTools.length}`);
+
 console.log(`  tools: ${kicadTools.map((tool) => tool.name).join(', ')}`);
 
 if (failures > 0) {

@@ -275,7 +275,7 @@ undo/redo, duplicate/merge/flatten, crop/resize/rotate/trim, adjustments,
 multi-format export, new-doc presets, zoom/pan. All `image.*` tRPC
 procedures auto-expose as MCP tools; verified by `scripts/image-smoke.ts`.
 
-### 5.14 PCB (KiCad parity) — slices 1-13 built
+### 5.14 PCB (KiCad parity) — slices 1-14 built
 531-item checklist in `docs/parity/kicad.md`; plan + contract in
 `docs/plans/kicad-editor.md`. Patrik approved the recommended stack
 (Clipper2, custom router, ngspice, three.js/OCCT). Slice 1: panel `kicad`
@@ -290,8 +290,10 @@ annotation/ERC/netlists, project files/templates/archive, library file
 formats, board setup/stackup/net classes, placement, 3D viewer,
 symbol editor and footprint editor (wizards incl. QFN exposed pad/BGA
 depopulation, pad arrays, courtyard/silk generators, checker,
-IPC-7351 naming, pin/pad mapping). Verified by
-`scripts/kicad-smoke.ts` + unit tests (109 checked / 422 open).
+IPC-7351 naming, pin/pad mapping). Slice 14 adds SPICE simulation
+(ngspice server runs, OP/DC/AC/tran/noise/TF/PZ/disto, sweep/Monte
+Carlo, tuner, waveform cursors/measurements/FFT). Verified by
+`scripts/kicad-smoke.ts` + unit tests (127 checked / 404 open).
 
 ### 5.15 CAD (Fusion 360 parity) — slices 1-5 done
 718-item checklist in `docs/parity/fusion360.md`; plan + contract in

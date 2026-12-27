@@ -39,6 +39,14 @@ if [ ! -x "$TOOLS/pandoc-3.8.2.1/bin/pandoc" ]; then
     | tar -xz -C "$TOOLS" || echo "pandoc download failed (document conversion unavailable)"
 fi
 
+# PCB simulation binary: ngspice 42 (Ubuntu noble .deb extracted, no root
+# install) at ~/workspace/tools/ngspice/usr/bin/ngspice.
+if [ ! -x "$TOOLS/ngspice/usr/bin/ngspice" ]; then
+  (cd /tmp && apt-get download ngspice >/dev/null 2>&1 && \
+    mkdir -p "$TOOLS/ngspice" && dpkg-deb -x ngspice_*.deb "$TOOLS/ngspice") || \
+    echo "ngspice download failed (PCB simulation unavailable)"
+fi
+
 # GitHub device-flow login spawns the GitHub CLI (GH_BIN, default
 # /usr/bin/gh) from the API server. It is a system package, not installed
 # here; warn only, the rest of the stack works without it.

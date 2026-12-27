@@ -507,27 +507,27 @@
 
 ## 7. Simulation (SPICE)
 
-- [ ] Simulator panel: ngspice engine (server-side, plan decision)
-- [ ] Symbol simulation models: built-in, SPICE library file, subcircuit
-- [ ] Model editor per symbol: type, parameters, pin mapping
-- [ ] Simulation symbols: voltage/current sources, probes, ground
-- [ ] Netlist generation for simulation with model inclusion
-- [ ] Operating point analysis with node voltage annotation
-- [ ] DC sweep analysis (source, range, step)
-- [ ] AC analysis (decade/octave/linear, magnitude/phase)
-- [ ] Transient analysis (stop time, step, initial conditions)
-- [ ] Noise, distortion, pole-zero, transfer function analyses
-- [ ] Parameter sweep and Monte Carlo runs
-- [ ] Tuner: live component value sliders with re-run
-- [ ] Waveform viewer: traces, cursors, measurements, FFT
-- [ ] Probe placement on schematic (voltage/current/differential)
-- [ ] Simulation directives as schematic text (`.tran`, `.ac`, …)
-- [ ] Custom simulation command editor
-- [ ] Convergence options and ngspice option presets
-- [ ] Export waveform data CSV; export SPICE netlist
-- [ ] Save/restore simulation setups per project
-- [ ] Model library browser with datasheet/model source links
-- [ ] Convergence failure diagnostics with suggested options
+- [x] Simulator panel: ngspice engine (server-side, plan decision) — slice 14, ngspice 42 in ~/workspace/tools/ngspice (ensure-stack reinstalls), host-gated runner, verified scripts/kicad-smoke.ts real OP + AC runs
+- [x] Symbol simulation models: built-in, SPICE library file, subcircuit — slice 14, built-in diode/BJT/MOSFET/op-amp/switch models + user .model/.subckt library text (validated, no control/shell)
+- [x] Model editor per symbol: type, parameters, pin mapping — slice 14, Simulation tab model editor (model select, params, pin-map indices, library text)
+- [x] Simulation symbols: voltage/current sources, probes, ground — slice 14, V/I references with DC/AC/SIN/PULSE/PWL values, GND = node 0, auto-driven power nets, probe net toggles
+- [x] Netlist generation for simulation with model inclusion — slice 14, connectivity compiler → nodes, pin-name ordering (A/K, C/B/E, D/G/S, op-amp), .save probes, export .cir
+- [x] Operating point analysis with node voltage annotation — slice 14, node-voltage readout in Simulation tab
+- [x] DC sweep analysis (source, range, step) — slice 14
+- [x] AC analysis (decade/octave/linear, magnitude/phase) — slice 14, magnitude dB + phase waveform modes
+- [x] Transient analysis (stop time, step, initial conditions) — slice 14, .ic via directives/custom command
+- [x] Noise, distortion, pole-zero, transfer function analyses — slice 14, .noise/.disto/.pz/.tf directives in analysis picker
+- [x] Parameter sweep and Monte Carlo runs — slice 14, seeded reproducible Monte Carlo (gaussian/uniform tolerances), kicad.spice.sweep
+- [x] Tuner: live component value sliders with re-run — slice 14, log-scale sliders per R/C/L/V/I
+- [x] Waveform viewer: traces, cursors, measurements, FFT — slice 14, canvas viewer, A/B cursors with delta, min/max/pp/avg/RMS table, radix-2 FFT mode
+- [ ] Probe placement on schematic (voltage/current/differential) — partial slice 14: probe net toggles + differential probe type in engine/API; on-canvas schematic probe placement pending
+- [ ] Simulation directives as schematic text (`.tran`, `.ac`, …) — partial slice 14: directive parser + custom-command editor; schematic text items pending
+- [x] Custom simulation command editor — slice 14, validated analysis directives only
+- [x] Convergence options and ngspice option presets — slice 14, default/convergence/accurate/fast presets
+- [x] Export waveform data CSV; export SPICE netlist — slice 14
+- [ ] Save/restore simulation setups per project — partial slice 14: named setups in per-account localStorage; Postgres/project-file sync pending
+- [x] Model library browser with datasheet/model source links — slice 14
+- [x] Convergence failure diagnostics with suggested options — slice 14, gmin/singular/timestep/iteration diagnostics
 
 ## 8. Calculators
 

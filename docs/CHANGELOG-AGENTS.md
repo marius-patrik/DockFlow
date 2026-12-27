@@ -1611,3 +1611,18 @@ Older entries: `docs/maintenance-log-archive.md`.
   boxes flipped (109 checked / 422 open); verified unit tests 8/8 +
   `scripts/kicad-smoke.ts` all ok. Canvas pad/graphic drawing,
   Bézier/dimensions and in-place save permissions remain partial.
+- 2026-12-27: PCB parity slice 14 (simulation §7): ngspice 42 server
+  binary installed to ~/workspace/tools/ngspice (approved stack;
+  ensure-stack reinstalls from Ubuntu .deb), host-gated argv-only
+  runner with fixed control block + validated user SPICE text (no
+  .control/shell), netlist from connectivity compiler (pin-name
+  ordering, auto-driven power nets, probes), built-in
+  diode/BJT/MOSFET/op-amp/switch models + user .model/.subckt text,
+  OP/DC/AC/tran/noise/TF/PZ/disto, parameter sweep + seeded Monte
+  Carlo, tuner sliders, waveform viewer (cursors, measurements, FFT,
+  magnitude/phase), convergence diagnostics + option presets, CSV/
+  netlist export, named setups; `kicad.spice.*` auto-MCP (155 kicad
+  tools), Simulation sub-editor tab. 18 parity boxes flipped (127
+  checked / 404 open); verified unit tests 14/14 + kicad-smoke real
+  ngspice OP/AC runs. On-canvas probe placement, schematic-text
+  directives and setup Postgres sync remain partial.

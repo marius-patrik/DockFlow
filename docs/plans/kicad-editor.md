@@ -72,7 +72,19 @@ numbering/drill/annular/overlap), IPC-7351 naming, pin/pad mapping,
 pad-table TSV, import-from-board, copy/export/import `.pretty`;
 `src/lib/kicad/footprint-editor.ts` + footprint-checks/library-tree/
 pad-table/bounds, `kicad.footprint.*` MCP tools (148 kicad tools),
-Footprint sub-editor tab with SVG preview) implemented
+Footprint sub-editor tab with SVG preview) + slice 14 (simulation §7:
+ngspice 42 server binary in `~/workspace/tools/ngspice` — approved
+stack, ensure-stack reinstalls from the Ubuntu .deb — host-gated
+argv-only runner with fixed control block and validated user SPICE
+text (no `.control`/shell), netlist generation from the connectivity
+compiler with pin-name ordering and auto-driven power nets, built-in
+diode/BJT/MOSFET/op-amp/switch models + user `.model`/`.subckt`
+library text, OP/DC/AC/tran/noise/TF/PZ/disto analyses, parameter
+sweep + seeded Monte Carlo, tuner sliders, waveform viewer with
+cursors/measurements/FFT/magnitude-phase, convergence diagnostics and
+option presets, CSV/netlist export, named setups; `src/lib/kicad/spice.ts`,
+`kicad.spice.*` MCP tools (155 kicad tools), Simulation sub-editor tab)
+implemented
 2026-12-27; tracked in
 `docs/parity/kicad.md`. Positive statements only;
 this file is the contract the code is built against. Every dependency
