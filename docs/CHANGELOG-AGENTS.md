@@ -4918,3 +4918,47 @@ Older entries: `docs/maintenance-log-archive.md`.
   (front/back + per-class); 3 new `kicad.setup.designRules*`
   procedures (398 kicad tools), Board Setup section EN/CS/SK.
   Parity 400/131.
+- 2026-12-27: Music slice 32 playback engine depth: pure
+  `src/lib/music-playback-engine.ts` (peak-safe ReplayGain/LUFS gain,
+  DSP spec, buffered seek model, per-output volume memory, resume
+  map, context sleep timer, intro skip, bounded recovery),
+  `music.playbackCatalogue/Resolve/Recovery` auto-MCP, panel graph
+  EQ→tone→panner→compressor→gain execution, now-playing buffered
+  bar + remaining, EN/CS/SK. 11 parity boxes flipped (270/218).
+- 2026-12-27: Music slice 33 free & legal remote sources: source-plugin
+  registry + Archive/Jamendo/Audius parsers (`music-remote-sources.ts`),
+  `music.remoteSources/Search/Browse/Resolve/Download` auto-MCP
+  (download licence-verified server-side, host-gated), Free sources
+  view with unified local+remote search, source/licence badges,
+  per-source toggles, link-outs, EN/CS/SK. Archive + Audius
+  live-verified; Jamendo needs `JAMENDO_CLIENT_ID`. 11 boxes (281/207).
+- 2026-12-27: Music slice 34 library residency: track-locations model
+  (primary + stored extra copies, preferred, availability), scored
+  playback resolver with skip reasons, residency badges + storage
+  filters, client manifest diff, source-capability descriptors,
+  quota usage (`music-residency.ts`), `music.residency*` /
+  `trackLocations` / `resolvePlayback` / location mutations auto-MCP,
+  Residency section, EN/CS/SK. 3 boxes flipped (284/204).
+- 2026-12-27: Music slice 35 catalogue depth: Discogs parser +
+  token-gated provider in merged catalogue search, MusicBrainz
+  artist page + grouped discography, release/album page with
+  tracklist, wishlist dedupe + owned/wanted matching, hit-action
+  resolution (`music-catalogue-depth.ts`),
+  `music.catalogueProviders/Artist/Album`, `wishlistCheck`,
+  `catalogueActions` auto-MCP, Catalogue section, EN/CS/SK.
+  4 boxes flipped (288/200).
+- 2026-12-27: Music slice 36 browsing depth: album/artist/genre/
+  composer pages, album-vs-track artist grouping, folder tree,
+  filter chips, column chooser, alphabet jump, grid density,
+  play-count sort (`music-browsing-depth.ts`),
+  `music.browsingArtists/albumPage/artistPage/genrePage/
+  composerPage/folderTree/browsingColumns` auto-MCP, Pages section,
+  EN/CS/SK. 11 boxes flipped (299/189).
+- 2026-12-27: Music slice 37 playlist depth: details model
+  (description/cover/folder/pinned/visibility/trash/collaborators/
+  history/activity, `details` jsonb, db:push on merge), playlist
+  page + collage, folder tree, enhance, radio, multi-select
+  remove/move, add-selection, sort undo (`music-playlist-depth.ts`),
+  18 `music.playlist*`/`enhancePlaylist`/`collaborativePlaylists`
+  auto-MCP procedures, Playlist pages section, EN/CS/SK.
+  15 boxes flipped (314/174).

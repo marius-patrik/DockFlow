@@ -22,14 +22,32 @@ export const WHATS_NEW: WhatsNewEntry[] = [
   {
     date: '2026-12-27',
     title:
+      'Music → Playlist pages: folders and pinned playlists, cover collage or custom cover, descriptions, collaborators who can edit, enhance suggestions, playlist radio, trash with recovery and version history',
+    surface: 'Music → Playlist pages',
+  },
+  {
+    date: '2026-12-27',
+    title:
       'PCB custom design rules: write .kicad_dru rules in Board Setup with syntax highlighting, live error reporting and import/export, test which rules apply to an item pair, and DRC enforces clearance, creepage, track width, via, hole, edge, silk, courtyard, diff-pair, length, skew and zone-connection constraints',
     surface: 'PCB',
   },
   {
     date: '2026-12-27',
     title:
+      'Music → Pages: album, artist, genre and composer pages over your library, album-vs-track artist toggle, filter chips, column chooser, grid density, alphabet scrubber and a playable folders tree',
+    surface: 'Music → Pages',
+  },
+  {
+    date: '2026-12-27',
+    title:
       'Pull request review threads can now be resolved and unresolved in Repository, suggested changes apply as a commit on the PR branch, and Copilot can be requested as a reviewer',
     surface: 'Repository',
+  },
+  {
+    date: '2026-12-27',
+    title:
+      'Music → Catalogue: artist pages with full discography and album tracklists even for music you do not own, provider status (Discogs joins with a token), and a wishlist that flags when a wanted track lands in your library',
+    surface: 'Music → Catalogue',
   },
   {
     date: '2026-12-27',
@@ -255,6 +273,12 @@ export const WHATS_NEW: WhatsNewEntry[] = [
     title:
       'Image detail checks: colour table extracted from your image with hue/luminance/popularity sorting and .act export, HDR histogram with exposure readout, colour-blind and duotone proof previews, layer bounds with off-canvas flags, and 20 verified detail checks covering type, shapes, proof presets and more',
     surface: 'Image → Detail checks',
+  },
+  {
+    date: '2026-12-27',
+    title:
+      'Music → Residency shows where every copy of each recording lives (this device, server, remote, relay, YouTube), with storage filters, usage by location and a preferred-copy choice',
+    surface: 'Music → Residency',
   },
   {
     date: '2026-12-27',
@@ -1219,5 +1243,12 @@ export const WHATS_NEW: WhatsNewEntry[] = [
     title:
       'Vector View: rulers, grid, guides, navigator, trim/presentation, outline preview, perspective presets',
     surface: 'Vector panel',
+    title: 'Music playback: normalisation, tone/balance/night DSP, buffered seek, resume',
+    surface: 'Music panel',
+  },
+  {
+    date: '2026-12-27',
+    title: 'Music Free sources: Internet Archive, Audius, Jamendo, licence badges + download',
+    surface: 'Music panel',
   },
 ];

@@ -64,11 +64,11 @@
 - [ ] Firefox/Safari fallback (directory input import, upload-to-server offer)
 - [ ] Server library source (uploaded files, Postgres catalogue + content-addressed object store, dedupe by hash)
 - [ ] Resumable chunked upload to server library with progress/cancel
-- [ ] Mixed library: client + server + remote copies in one browse/search/playlists
-- [ ] Track locations model (multiple copies per recording, preferred copy, availability states)
-- [ ] Playback resolver picks best available copy (same-device, server original/transcode, free stream, relay, YouTube embed)
-- [ ] Residency badges per track/album (this device / server / remote) and storage filters
-- [ ] Client scan via manifest diff; bytes uploaded transiently for analysis only, discarded unless kept
+- [ ] Mixed library: client + server + remote copies in one browse/search/playlists (slice 34: copies unified in Residency view + resolver; browse/search still per-row)
+- [x] Track locations model (multiple copies per recording, preferred copy, availability states) — primary row copy + stored extra copies in external_refs, deduped, one preferred (slice 34)
+- [x] Playback resolver picks best available copy (same-device, server original/transcode, free stream, relay, YouTube embed) — scored candidates with skip reasons, preferred/lossless/bitrate-cap aware (slice 34)
+- [x] Residency badges per track/album (this device / server / remote) and storage filters — Residency section badges + all/this-device/server/remote/multi-copy/unavailable filters (slice 34)
+- [ ] Client scan via manifest diff; bytes uploaded transiently for analysis only, discarded unless kept (slice 34: manifest diff contract + procedure; FSA scan pending)
 - [ ] Client-device playback with server unreachable (catalogued tracks)
 - [ ] Exotic codec on client file via transient server transcode (keep-transcode offered)
 - [ ] Owner-device relay: other devices stream from the owning client while it is online (consent, caps)
@@ -78,18 +78,18 @@
 - [ ] Delete server copies keeping client originals (and vice versa), confirmation-gated
 - [ ] Per-device source registry (each device registers its own folders, named devices)
 - [ ] Tag write-back through client handle and to server objects, undoable
-- [ ] Server quota/usage per account; client storage estimate display
-- [ ] Unified source abstraction (scan/openRange/watch/writeTags capabilities) for client/server/remote
+- [ ] Server quota/usage per account; client storage estimate display (slice 34: usage per kind + quota accounting + client estimate in Residency view; quota setting wiring pending)
+- [ ] Unified source abstraction (scan/openRange/watch/writeTags capabilities) for client/server/remote (slice 34: capability descriptors for all five kinds; executable adapters pending)
 
 ## Catalogue search & acquisition
 
-- [ ] Catalogue search for any song (MusicBrainz + Discogs + Deezer + iTunes merged, deduped)
+- [x] Catalogue search for any song (MusicBrainz + Discogs + Deezer + iTunes merged, deduped) — merged/deduped by ISRC or folded artist+title; Discogs joins when `DISCOGS_TOKEN` is set, needs-key stated otherwise (slice 35)
 - [x] Diacritics-insensitive catalogue search with exact-match ranking (CZ/SK artists first-class)
-- [ ] Artist catalogue page (discography, aliases, credits) even with nothing owned
-- [ ] Album/track catalogue page (metadata, artwork, ISRC, credits, lyrics)
-- [ ] Lyrics for catalogue tracks (LRCLIB synced, Genius metadata/link within terms)
-- [ ] Catalogue hit actions: stream free provider, YouTube match/embed, import local, acquire via link, add to playlist/wishlist
-- [ ] Wishlist / wanted list from catalogue (notify when a source appears)
+- [x] Artist catalogue page (discography, aliases, credits) even with nothing owned — MusicBrainz artist page + grouped discography (albums/EPs/singles/other) in Music → Catalogue (slice 35)
+- [x] Album/track catalogue page (metadata, artwork, ISRC, credits, lyrics) — release page with label/catno/barcode/artwork + full tracklist; lyrics via LRCLIB route (slice 35)
+- [ ] Lyrics for catalogue tracks (LRCLIB synced, Genius metadata/link within terms) — LRCLIB synced/plain live; Genius link-out remains (slice 35)
+- [ ] Catalogue hit actions: stream free provider, YouTube match/embed, import local, acquire via link, add to playlist/wishlist — `catalogueHitActions` resolves every action with enabled/reason; wishlist/artist/album wired in Catalogue section, rest in their surfaces (slice 35)
+- [x] Wishlist / wanted list from catalogue (notify when a source appears) — deduped wishlist, owned/wanted matching vs library (ISRC then folded name), newly-available list is the notify surface (slice 35)
 - [ ] Stream from free providers (Jamendo, Internet Archive, Audius) with licence display
 - [ ] Download from free providers into chosen residency (client folder or server)
 - [ ] Paste magnet link to download + import (torrent client, progress, seeding off by default/caps)
@@ -169,34 +169,34 @@
 
 - [x] Play/pause/stop
 - [x] Next/previous track
-- [ ] Seek bar with buffered ranges and time remaining
-- [ ] Seek by +/-10s/30s buttons and keyboard
+- [x] Seek bar with buffered ranges and time remaining — now-playing buffered-range bar + remaining time from `seekBarModel` (slice 32)
+- [x] Seek by +/-10s/30s buttons and keyboard — transport buttons, media-session seek and shell seek commands (slice 32 verified)
 - [x] Playback speed 0.5x-3x with pitch correction
 - [ ] Pitch shift independent of speed (DJ/karaoke)
 - [ ] Gapless playback (album-accurate, no silence inserted)
 - [ ] Crossfade (0-12s, configurable curve) (slice 12: plan computes 2/5/8/12s with equal-power/s-curve/linear; dual-deck playback execution pending)
 - [ ] Automix-style transition (beat/energy-aware crossfade) (slice 12: transition scoring + crossfade plan per pair — seconds/curve/tempo-adjust/silence-aware start; playback engine executing the fade pending)
-- [ ] Volume control with mute and per-output memory
-- [ ] ReplayGain / loudness normalisation (track/album/off, pre-amp)
-- [ ] Equaliser (10-band graphic, presets, custom, per-output)
+- [ ] Volume control with mute and per-output memory — volume/mute live; per-output memory model in prefs (slice 32), device-switch wiring remains
+- [x] ReplayGain / loudness normalisation (track/album/off, pre-amp) — peak-safe gain from RG tags or analysed LUFS (target −14) on graph gain node (slice 32)
+- [x] Equaliser (10-band graphic, presets, custom, per-output) — 10-band WebAudio EQ + presets/custom sliders executed in graph (slice 32 verified; per-output memory in prefs)
 - [ ] Parametric EQ (advanced mode)
-- [ ] Bass/treble tone controls
-- [ ] Balance and mono mixdown
+- [x] Bass/treble tone controls — lowshelf/highshelf tone stage after EQ (slice 32)
+- [x] Balance and mono mixdown — StereoPanner balance + mono downmix (slice 32)
 - [ ] Spatial audio / headphone virtualisation (HRTF) toggle
 - [ ] Dolby Atmos / spatial mixes where source provides them
-- [ ] Dynamic range compression (night mode)
+- [x] Dynamic range compression (night mode) — DynamicsCompressor night preset in graph (slice 32)
 - [ ] Silence trimming (skip leading/trailing silence)
-- [ ] Intro skip / preview mode (play first N seconds of each track)
+- [x] Intro skip / preview mode (play first N seconds of each track) — preview-seconds pref advances queue (slice 32)
 - [x] A-B loop repeat section
 - [x] Repeat off/all/one
 - [x] Shuffle (true random)
 - [x] Smart shuffle (avoids repeats, artist spacing) — deterministic seeded `smartShuffle` with artist-spacing repair (slice 12)
 - [ ] Shuffle respects queue order preview
-- [ ] Resume position per track (podcasts/audiobooks/long mixes)
-- [ ] Resume playback across sessions/devices (continue where left off)
-- [ ] Sleep timer (minutes, end of track/album/playlist)
+- [x] Resume position per track (podcasts/audiobooks/long mixes) — local resume map, long-form/episode restore (slice 32)
+- [ ] Resume playback across sessions/devices (continue where left off) — queue persists server-side and resume positions locally (slice 32); cross-device position sync remains
+- [x] Sleep timer (minutes, end of track/album/playlist) — minutes + end-of-track + end-of-context (slice 32)
 - [ ] Wake/alarm playback (scheduled start playlist)
-- [ ] Playback error recovery (skip corrupt, retry stream, surface reason)
+- [x] Playback error recovery (skip corrupt, retry stream, surface reason) — bounded retry/backoff then skip with reason (slice 32)
 - [x] Buffering indicator and stall handling
 - [x] Preload next track (gapless/crossfade readiness)
 - [ ] Bit-perfect/exclusive output where platform allows (Tauri)
@@ -283,11 +283,11 @@
 - [x] Songs view (all tracks, sortable columns)
 - [x] Albums grid/list with artwork
 - [x] Artists list with images
-- [ ] Album artists vs track artists toggle
+- [x] Album artists vs track artists toggle — Music → Pages mode toggle; track mode splits featured credits (slice 36)
 - [x] Genres view
 - [x] Composers view
 - [x] Years/decades view
-- [ ] Folders view (filesystem tree playback)
+- [x] Folders view (filesystem tree playback) — location tree with descendant counts, folder plays as unit (slice 36)
 - [x] Playlists section in sidebar
 - [x] Recently added
 - [x] Recently played
@@ -295,45 +295,45 @@
 - [x] Favourites/liked songs
 - [ ] Downloaded/offline section
 - [ ] Local files section distinct from remote sources
-- [ ] Sort by title/artist/album/year/duration/date added/play count/rating (slice 6: all except play count; genre sort too)
+- [x] Sort by title/artist/album/year/duration/date added/play count/rating — play-count sort from history counts (slice 36; rest slice 6)
 - [x] Group by album/artist/genre/year
-- [ ] Column chooser (bitrate, format, plays, rating, BPM, key, size, path)
-- [ ] Filter chips (lossless, favourites, downloaded, explicit, decade)
+- [x] Column chooser (bitrate, format, plays, rating, BPM, key, size, path) — 13-column catalogue, persisted choice (slice 36)
+- [x] Filter chips (lossless, favourites, downloaded, explicit, decade) — composing chips + decade chips (slice 36)
 - [ ] Infinite scroll / virtualised lists for 100k+ tracks
-- [ ] Alphabet jump scrubber
-- [ ] Grid density and artwork size settings
-- [ ] Album page (tracklist, disc grouping, total time, credits, more by artist)
-- [ ] Artist page (top tracks, albums, singles/EPs, appears-on, bio, similar artists)
-- [ ] Genre page (albums, artists, playlists, radio)
-- [ ] Composer page (works, recordings)
-- [ ] Playlist page (cover collage, description, stats, collaborators)
+- [x] Alphabet jump scrubber — folded-initial index incl. CZ/SK diacritics (slice 36)
+- [x] Grid density and artwork size settings — compact/comfortable/large persisted (slice 36)
+- [x] Album page (tracklist, disc grouping, total time, credits, more by artist) — Music → Pages drill-down (slice 36)
+- [x] Artist page (top tracks, albums, singles/EPs, appears-on, similar artists) — library-local similar by genre overlap; bio via enrichment (slice 36)
+- [x] Genre page (albums, artists, radio seeds) — radio seed list from top tracks (slice 36)
+- [x] Composer page (works, recordings) — works from extended-metadata work field (slice 36)
+- [x] Playlist page (cover collage, description, stats, collaborators) — Music → Playlist pages (slice 37)
 - [x] Search within library page
 - [ ] Empty-library onboarding (add folder, import, sample tracks)
 
 ## Playlists
 
 - [x] Create/rename/delete playlist
-- [ ] Playlist description and custom cover image
-- [ ] Add tracks/albums/artists to playlist (menus, drag)
-- [ ] Remove/reorder tracks (drag, multi-select)
-- [ ] Playlist folders (nested organisation)
+- [x] Playlist description and custom cover image — details model, cover URL/data image (slice 37)
+- [x] Add tracks/albums/artists to playlist (menus, drag) — add-selection expansion + existing menus/drag (slice 37)
+- [x] Remove/reorder tracks (drag, multi-select) — drag existing, multi-select remove/move (slice 37)
+- [x] Playlist folders (nested organisation) — folder path + tree (slice 37)
 - [x] Duplicate playlist
 - [x] Merge playlists (slice 14: merge selected into a new playlist, duplicate skipping optional)
 - [x] Playlist deduplication tool (slice 14: keep-first dedupe with removed count)
-- [ ] Sort playlist by field (permanent reorder with undo) (slice 14: permanent sort by title/artist/album/year/duration/rating/BPM/genre; undo pending)
-- [ ] Filter within playlist (slice 14: diacritics-insensitive filter engine in `music-playlist-tools`; playlist-detail UI pending)
+- [x] Sort playlist by field (permanent reorder with undo) — sort returns undo snapshot (slice 37; fields slice 14)
+- [x] Filter within playlist — diacritics-insensitive, Playlist pages UI (slice 37)
 - [x] Playlist total duration, track count, size (slice 14: stats readout with lossless + duplicate counts)
 - [x] Export playlist (M3U8, XSPF, CSV, JSON) (slice 14: plus PLS; smart playlists export their resolved tracks)
 - [ ] Import playlist from file/URL/text tracklist with matching report (slice 14: file + pasted text with preview report; URL fetch pending)
-- [ ] Collaborative playlists (other accounts add/remove, activity log)
-- [ ] Public/private playlist visibility
+- [x] Collaborative playlists (other accounts add/remove, activity log) — editor/viewer collaborators, activity + history (slice 37)
+- [x] Public/private playlist visibility — details flag (slice 37; share links slice 17)
 - [ ] Playlist sharing link (read-only web view where exposed)
-- [ ] Pin playlist to sidebar/home
-- [ ] Playlist artwork auto-collage (slice 14: up-to-4 artwork collage in Playlist tools stats; playlist page pending)
-- [ ] Enhance playlist (suggested additions from library, accept/reject)
-- [ ] Playlist radio (endless similar tracks from playlist seed)
-- [ ] Recover deleted playlist (trash, 30 days)
-- [ ] Playlist version history
+- [x] Pin playlist to sidebar/home — pinned sort first (slice 37)
+- [x] Playlist artwork auto-collage — up-to-4 on playlist page, custom cover wins (slice 37)
+- [x] Enhance playlist (suggested additions from library, accept/reject) — scored with reasons (slice 37)
+- [x] Playlist radio (endless similar tracks from playlist seed) — seed + similar queue (slice 37)
+- [x] Recover deleted playlist (trash, 30 days) — delete trashes, restore/purge (slice 37)
+- [x] Playlist version history — snapshots with diff + restore (slice 37)
 
 ## Smart playlists & rules
 
@@ -417,18 +417,18 @@
 
 ## Free & legal remote sources
 
-- [ ] Jamendo catalogue browse/search/stream (CC-licensed)
-- [ ] Internet Archive audio collections browse/stream
-- [ ] Free Music Archive where available
-- [ ] Bandcamp artist pages link-out / owned purchases import guidance
-- [ ] SoundCloud public streams where terms allow (link-out fallback)
+- [x] Jamendo catalogue browse/search/stream (CC-licensed) — Free sources view; needs free `JAMENDO_CLIENT_ID` in `.env`, honest needs-key status until then (slice 33)
+- [x] Internet Archive audio collections browse/stream — advancedsearch + collection browse (netlabels, Live Music, 78 RPM…), item expansion to files, direct stream (slice 33, live-verified)
+- [x] Free Music Archive where available — link-out source with search deep-link + CC guidance (slice 33)
+- [x] Bandcamp artist pages link-out / owned purchases import guidance — link-out search + licence/import guidance in Free sources (slice 33)
+- [x] SoundCloud public streams where terms allow (link-out fallback) — link-out search, streams stay on soundcloud.com (slice 33)
 - [ ] YouTube embed playback + auto-matched sources; download only via user-pasted link acquisition (plan §6.1)
 - [ ] Magnatune/CC catalogue sources pluggable via source plugins
-- [ ] Source plugin API (new legal free sources without core changes)
-- [ ] Per-source enable/disable and attribution display
-- [ ] Licence display per remote track (CC terms)
-- [ ] Download remote track where licence permits
-- [ ] Unified search across local + remote with source badges
+- [x] Source plugin API (new legal free sources without core changes) — descriptor registry in `music-remote-sources.ts`; new source = descriptor + parser + fetcher (slice 33)
+- [x] Per-source enable/disable and attribution display — toggles persisted locally, licence model + attribution per source and per track (slice 33)
+- [x] Licence display per remote track (CC terms) — CC badge + deed link, public-domain, honest not-stated state (slice 33)
+- [x] Download remote track where licence permits — host-gated `music.remoteDownload` re-resolves and verifies eligibility server-side, then acquisition pipeline (slice 33)
+- [x] Unified search across local + remote with source badges — local matches + Archive/Jamendo/Audius fan-out, deduped/ranked, per-source errors surfaced (slice 33)
 - [ ] Remote track add to playlist (stream reference)
 - [ ] Offline cache of remote streams where licence permits
 
@@ -596,7 +596,7 @@
 - [x] No DRM circumvention; no bundled piracy index/search (slice 26: stated in Music → Privacy protections; acquisition stays user-supplied links only, CSS/AACS-style protections are never stripped)
 - [x] Acquisition is user-initiated per item with rights attestation; user responsibility stated in UI (plan §6.1) (slice 26: attestation checkbox + `attested: literal(true)` server gate, responsibility restated in Privacy view)
 - [x] Client folder handles/absolute paths never leave the device; server sees relative manifest only (slice 26: `validateClientRelPath` enforced in `registerClientTrack` — absolute/drive/UNC/`..` refused, backslashes normalised)
-- [ ] Licence/attribution shown for remote CC content (slice 26: remote-source licence/attribution catalogue + CC badge parser in Privacy view; per-track CC badge lights up when a CC catalogue source is integrated)
+- [x] Licence/attribution shown for remote CC content — per-track CC badge + attribution in Free sources (slice 33, on slice-26 catalogue/parser)
 - [x] Private session and history controls (slice 7 private mode + history export/delete; slice 26: state surfaced in Privacy view)
 - [x] Per-account isolation of library/history/playlists (slice 26: every music query account-scoped incl. export/delete; verified across router)
 - [x] Path traversal protection on library roots and downloads (workspace path guard + internal-dir refusal; slice 26: client manifest guard + delete-my-data unlink confined to object store)

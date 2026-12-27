@@ -259,6 +259,10 @@ export const musicPlaylists = pgTable('music_playlists', {
   /** manual = stored trackIds; smart = rules evaluated live (slice 5). */
   kind: text('kind').notNull().default('manual'),
   rules: jsonb('rules'),
+  /** Playlist depth (slice 37): description, cover, folder, pinned,
+   *  visibility, trash, collaborators, version history, activity —
+   *  junk-repaired by normalizePlaylistDetails. */
+  details: jsonb('details').notNull().default({}),
   createdAt: timestamp('created_at', { withTimezone: true }).notNull().defaultNow(),
   updatedAt: timestamp('updated_at', { withTimezone: true }).notNull().defaultNow(),
 });

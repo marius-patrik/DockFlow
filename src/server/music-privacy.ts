@@ -84,7 +84,11 @@ export function musicRateLimitState(): {
  * Exhausted budget or a provider 429 (Retry-After honoured) serves
  * the cached copy when present, otherwise null — never a retry storm.
  */
-export async function musicRemoteFetchJson<T>(provider: string, url: string): Promise<T | null> {
+export async function musicRemoteFetchJson<T>(
+  provider: string,
+  url: string,
+  extraHeaders: [string, string][] = [],
+): Promise<T | null> {
   const budget = MUSIC_RATE_LIMITS[provider] ?? { perMinute: 60, burst: 10, cacheTtlMs: 300_000 };
   const cacheKey = `${provider}:${url}`;
   const cached = responseCache.get(cacheKey);
@@ -98,6 +102,7 @@ export async function musicRemoteFetchJson<T>(provider: string, url: string): Pr
       headers: [
         ['accept', 'application/json'],
         ['user-agent', 'Dockflow/0.1 (music catalogue)'],
+        ...extraHeaders,
       ],
       maxBytes: 4 * 1024 * 1024,
       timeoutMs: 15_000,

@@ -322,6 +322,7 @@ export const MUSIC_RATE_LIMITS: Record<string, RateLimitBudget> = {
   deezer: { perMinute: 50, burst: 10, cacheTtlMs: 5 * 60_000 },
   itunes: { perMinute: 20, burst: 5, cacheTtlMs: 5 * 60_000 },
   lrclib: { perMinute: 60, burst: 10, cacheTtlMs: 30 * 60_000 },
+  discogs: { perMinute: 60, burst: 10, cacheTtlMs: 10 * 60_000 },
   default: { perMinute: 60, burst: 10, cacheTtlMs: 5 * 60_000 },
 };
 

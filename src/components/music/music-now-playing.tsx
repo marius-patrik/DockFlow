@@ -20,6 +20,7 @@ import {
   scrimOpacityForContrast,
 } from '@/lib/music-accessibility';
 import { activeLyricIndex, parseSyncedLyrics } from '@/lib/music-library';
+import { seekBarModel } from '@/lib/music-playback-engine';
 import {
   type ArtworkPalette,
   artworkPalette,
@@ -50,6 +51,7 @@ interface Props {
   playing: boolean;
   positionMs: number;
   durationMs: number;
+  bufferedRanges?: Array<[number, number]>;
   favourite: boolean;
   playlists: Array<{ id: number; name: string }>;
   waveformPeaks: number[];
@@ -422,9 +424,43 @@ export function MusicNowPlayingView(props: Props) {
                     className="w-full"
                   />
                 )}
-                <p className="mt-1 text-xs text-muted-foreground">
-                  {formatMs(props.positionMs)} / {formatMs(props.durationMs)}
-                </p>
+                {(() => {
+                  const model = seekBarModel({
+                    positionSec: props.positionMs / 1000,
+                    durationSec: props.durationMs / 1000,
+                    buffered: props.bufferedRanges ?? [],
+                  });
+                  return (
+                    <>
+                      <div
+                        aria-hidden
+                        className="relative mt-1 h-1 w-full overflow-hidden rounded-full bg-muted"
+                      >
+                        {model.buffered.map((range, index) => (
+                          <span
+                            // biome-ignore lint/suspicious/noArrayIndexKey: buffered ranges
+                            key={index}
+                            className="absolute inset-y-0 bg-muted-foreground/50"
+                            style={{
+                              left: `${range.startFraction * 100}%`,
+                              width: `${(range.endFraction - range.startFraction) * 100}%`,
+                            }}
+                          />
+                        ))}
+                        <span
+                          className="absolute inset-y-0 left-0"
+                          style={{ width: `${model.playedFraction * 100}%`, background: accent }}
+                        />
+                      </div>
+                      <p className="mt-1 text-xs text-muted-foreground">
+                        {formatMs(props.positionMs)} / {formatMs(props.durationMs)}
+                        {model.remainingSec != null
+                          ? ` · -${formatMs(model.remainingSec * 1000)} ${t('music.remaining')}`
+                          : ''}
+                      </p>
+                    </>
+                  );
+                })()}
               </div>
             )}
           </div>

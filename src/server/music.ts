@@ -10,6 +10,8 @@ import { musicAccessibilityProcedures } from './music-accessibility';
 import { musicAnalysisProcedures } from './music-analysis';
 import { musicAutomationProcedures } from './music-automation';
 import { musicAutomixProcedures } from './music-automix';
+import { musicBrowsingDepthProcedures } from './music-browsing-depth';
+import { musicCatalogueDepthProcedures } from './music-catalogue-depth';
 import { musicCreationProcedures } from './music-creation';
 import { musicDeviceProcedures } from './music-devices';
 import { musicDiscoveryProcedures } from './music-discovery';
@@ -18,10 +20,14 @@ import { musicFormatProcedures } from './music-formats';
 import { musicLibraryHealthProcedures } from './music-library-health';
 import { musicOfflineProcedures } from './music-offline';
 import { musicPerformanceProcedures } from './music-performance';
+import { musicPlaybackProcedures } from './music-playback';
+import { musicPlaylistDepthProcedures } from './music-playlist-depth';
 import { musicPlaylistIoProcedures } from './music-playlist-io';
 import { musicPodcastProcedures } from './music-podcast';
 import { musicPrivacyProcedures } from './music-privacy';
 import { musicRadioProcedures } from './music-radio';
+import { musicRemoteSourceProcedures } from './music-remote-sources';
+import { musicResidencyProcedures } from './music-residency';
 import { musicSettingsDepthProcedures } from './music-settings-depth';
 import { musicSocialProcedures } from './music-social';
 import { t } from './procedure';
@@ -45,11 +51,14 @@ export const musicRouter = t.router({
   ...musicAccessibilityProcedures,
   ...musicAutomationProcedures,
   ...musicRadioProcedures,
+  ...musicRemoteSourceProcedures,
+  ...musicResidencyProcedures,
   ...musicPodcastProcedures,
   ...musicAnalysisProcedures,
   ...musicAutomixProcedures,
   ...musicCreationProcedures,
   ...musicPlaylistIoProcedures,
+  ...musicPlaylistDepthProcedures,
   ...musicDiscoveryProcedures,
   ...musicEnrichmentProcedures,
   ...musicSocialProcedures,
@@ -60,7 +69,10 @@ export const musicRouter = t.router({
   ...musicSettingsDepthProcedures,
   ...musicFormatProcedures,
   ...musicLibraryHealthProcedures,
+  ...musicPlaybackProcedures,
   ...musicCatalogueProcedures,
+  ...musicCatalogueDepthProcedures,
+  ...musicBrowsingDepthProcedures,
   ...musicLibraryProcedures,
   ...musicMetadataDepthProcedures,
   ...musicPlaylistProcedures,

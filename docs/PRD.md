@@ -715,8 +715,8 @@ Remaining: knife project/modal tools,
 image editor scopes, geometry-node breadth/zones, rigging/animation,
 physics, rendering, quadriflow/retopology.
 
-### 5.16b Music (Spotify + Apple Music parity) — slices 1-30 in code
-Panel `music`; 488-item checklist in `docs/parity/music.md` (259 checked / 229 open); plan + contract in `docs/plans/music-app.md`. Catalogue
+### 5.16b Music (Spotify + Apple Music parity) — slices 1-33 in code
+Panel `music`; 488-item checklist in `docs/parity/music.md` (314 checked / 174 open); plan + contract in `docs/plans/music-app.md`. Catalogue
 search (MusicBrainz/Deezer/iTunes), LRCLIB lyrics, YouTube matching,
 magnet/YouTube/HTTP acquisition with rights attestation, client-device
 or server-DB residency, queue/playlists/smart playlists, library
@@ -764,7 +764,10 @@ with active-cue follow, Okabe–Ito/Tol/monochrome visualizer
 palettes).
 Library health (slice 30) adds duplicate keep-best, missing-file
 relink, corrupt quarantine, per-source quota usage and
-backup/restore. Every `music.*` procedure is an MCP tool. Acceptance verified:
+backup/restore. Playback engine depth (slice 32) executes
+ReplayGain/loudness gain, tone/balance/mono/night DSP, buffered
+seek bar, resume positions, context sleep timer, intro skip and
+bounded error recovery. Free & legal remote sources (slice 33) add Internet Archive + Audius search/browse/stream, Jamendo (free client id), Bandcamp/SoundCloud/FMA link-outs, per-source toggles, licence badges and licence-verified download. Library residency (slice 34) adds the track-locations model (multiple copies per recording, preferred copy, availability), the scored playback resolver, residency badges + storage filters, client-scan manifest diff, source-capability descriptors and quota usage, with a Residency section. Browsing depth (slice 36) adds album/artist/genre/composer pages, artist grouping toggle, folder tree, filter chips, column chooser, alphabet scrubber and grid density, with a Pages section. Playlist depth (slice 37) adds playlist pages with collage/custom cover, description, folders, pin, visibility, collaborators with editor access and activity, enhance suggestions, playlist radio, trash with 30-day recovery and version history, with a Playlist pages section (details jsonb, db:push on merge). Catalogue depth (slice 35) adds Discogs to the merged catalogue search (token-gated, needs-key stated), artist catalogue pages with grouped discography, album pages with tracklists, a deduped wishlist with owned/wanted matching, and per-hit action resolution, with a Catalogue section. Every `music.*` procedure is an MCP tool. Acceptance verified:
 catalogue search finds Yzomandias with metadata and lyrics.
 
 ### 5.16c Video (VLC parity) — slices 1–22 live in code

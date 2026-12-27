@@ -97,13 +97,16 @@ export function MusicPlaybackControls({
                 ? 'off'
                 : sleepTimer.kind === 'end-of-track'
                   ? 'track'
-                  : String(Math.round((sleepTimer.endsAtMs - Date.now()) / 60_000))
+                  : sleepTimer.kind === 'end-of-context'
+                    ? 'context'
+                    : String(Math.round((sleepTimer.endsAtMs - Date.now()) / 60_000))
             }
             className="rounded-md border bg-transparent px-1 py-0.5"
             onChange={(event) => {
               const value = event.target.value;
               if (value === 'off') onSleepTimer(null);
               else if (value === 'track') onSleepTimer({ kind: 'end-of-track' });
+              else if (value === 'context') onSleepTimer({ kind: 'end-of-context' });
               else
                 onSleepTimer({
                   kind: 'minutes',
@@ -118,6 +121,7 @@ export function MusicPlaybackControls({
               </option>
             ))}
             <option value="track">{t('music.sleepEndOfTrack')}</option>
+            <option value="context">{t('music.sleepEndOfContext')}</option>
           </select>
         </label>
         {buffering && (
@@ -164,6 +168,70 @@ export function MusicPlaybackControls({
               {frequency >= 1000 ? `${frequency / 1000}k` : frequency}
             </label>
           ))}
+        </div>
+      </details>
+      <details>
+        <summary className="cursor-pointer text-xs text-muted-foreground">
+          {t('music.replayGain')} · {prefs.replayGainMode}
+        </summary>
+        <div className="mt-2 flex flex-wrap items-center gap-3 text-xs text-muted-foreground">
+          <label className="flex items-center gap-1">
+            {t('music.replayGain')}
+            <select
+              value={prefs.replayGainMode}
+              className="rounded-md border bg-transparent px-1 py-0.5"
+              onChange={(event) =>
+                onPrefs({
+                  ...prefs,
+                  replayGainMode: event.target.value as PlaybackPrefs['replayGainMode'],
+                })
+              }
+            >
+              <option value="off">{t('music.replayGainOff')}</option>
+              <option value="track">{t('music.replayGainTrack')}</option>
+              <option value="album">{t('music.replayGainAlbum')}</option>
+            </select>
+          </label>
+          {(
+            [
+              ['preamp', 'preampDb', -12, 12, 1],
+              ['bass', 'bassDb', -12, 12, 1],
+              ['treble', 'trebleDb', -12, 12, 1],
+              ['balance', 'balance', -1, 1, 0.1],
+              ['introSkip', 'introSkipSec', 0, 60, 5],
+            ] as const
+          ).map(([labelKey, field, min, max, step]) => (
+            <label key={field} className="flex items-center gap-1">
+              {t(`music.${labelKey}`)}
+              <input
+                type="range"
+                min={min}
+                max={max}
+                step={step}
+                value={prefs[field]}
+                aria-label={t(`music.${labelKey}`)}
+                className="w-20"
+                onChange={(event) => onPrefs({ ...prefs, [field]: Number(event.target.value) })}
+              />
+              <span>{prefs[field]}</span>
+            </label>
+          ))}
+          <label className="flex items-center gap-1">
+            <input
+              type="checkbox"
+              checked={prefs.mono}
+              onChange={(event) => onPrefs({ ...prefs, mono: event.target.checked })}
+            />
+            {t('music.mono')}
+          </label>
+          <label className="flex items-center gap-1">
+            <input
+              type="checkbox"
+              checked={prefs.nightMode}
+              onChange={(event) => onPrefs({ ...prefs, nightMode: event.target.checked })}
+            />
+            {t('music.nightMode')}
+          </label>
         </div>
       </details>
     </div>

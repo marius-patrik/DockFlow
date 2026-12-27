@@ -1,4 +1,12 @@
 /** Pure playback-engine logic for the Music panel (slice 4). */
+import {
+  DEFAULT_DSP_PREFS,
+  normaliseDspPrefs,
+  type OutputVolumes,
+  type PlaybackDspPrefs,
+} from './music-playback-engine';
+
+export type { OutputVolumes, PlaybackDspPrefs };
 
 export const EQ_FREQUENCIES = [32, 64, 125, 250, 500, 1000, 2000, 4000, 8000, 16000] as const;
 export const EQ_GAIN_LIMIT_DB = 12;
@@ -65,7 +73,11 @@ export function abLoopJump(loop: AbLoop, atSec: number): number | null {
   return atSec >= loop.bSec ? loop.aSec : null;
 }
 
-export type SleepTimer = { kind: 'minutes'; endsAtMs: number } | { kind: 'end-of-track' } | null;
+export type SleepTimer =
+  | { kind: 'minutes'; endsAtMs: number }
+  | { kind: 'end-of-track' }
+  | { kind: 'end-of-context' }
+  | null;
 
 export function sleepTimerFromMinutes(minutes: number, nowMs: number): SleepTimer {
   return minutes > 0 ? { kind: 'minutes', endsAtMs: nowMs + minutes * 60_000 } : null;
@@ -79,31 +91,39 @@ export function sleepTimerRemainingMs(timer: SleepTimer, nowMs: number): number 
   return timer?.kind === 'minutes' ? Math.max(0, timer.endsAtMs - nowMs) : null;
 }
 
-export interface PlaybackPrefs {
+export interface PlaybackPrefs extends PlaybackDspPrefs {
   volume: number;
   muted: boolean;
   speed: number;
   eqGains: number[];
+  outputVolumes: OutputVolumes;
 }
 
 export const DEFAULT_PLAYBACK_PREFS: PlaybackPrefs = {
+  ...DEFAULT_DSP_PREFS,
   volume: 1,
   muted: false,
   speed: 1,
   eqGains: [...EQ_PRESETS.flat],
+  outputVolumes: {},
 };
 
 export function parsePlaybackPrefs(raw: string | null): PlaybackPrefs {
-  if (!raw) return { ...DEFAULT_PLAYBACK_PREFS, eqGains: [...EQ_PRESETS.flat] };
+  if (!raw) return { ...DEFAULT_PLAYBACK_PREFS, eqGains: [...EQ_PRESETS.flat], outputVolumes: {} };
   try {
     const parsed = JSON.parse(raw) as Partial<PlaybackPrefs>;
     return {
+      ...normaliseDspPrefs(parsed),
       volume: clampVolume(typeof parsed.volume === 'number' ? parsed.volume : 1),
       muted: parsed.muted === true,
       speed: clampSpeed(typeof parsed.speed === 'number' ? parsed.speed : 1),
       eqGains: clampEqGains(Array.isArray(parsed.eqGains) ? parsed.eqGains : EQ_PRESETS.flat),
+      outputVolumes:
+        parsed.outputVolumes && typeof parsed.outputVolumes === 'object'
+          ? (parsed.outputVolumes as OutputVolumes)
+          : {},
     };
   } catch {
-    return { ...DEFAULT_PLAYBACK_PREFS, eqGains: [...EQ_PRESETS.flat] };
+    return { ...DEFAULT_PLAYBACK_PREFS, eqGains: [...EQ_PRESETS.flat], outputVolumes: {} };
   }
 }

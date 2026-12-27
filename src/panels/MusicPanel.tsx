@@ -57,11 +57,16 @@ const MusicPerformanceView = lazy(() =>
   })),
 );
 
+import { MusicCatalogueView } from '@/components/music/music-catalogue-view';
+import { MusicPagesView } from '@/components/music/music-pages-view';
 import { MusicPlaybackControls } from '@/components/music/music-playback-controls';
 import { MusicPlaylistIoView } from '@/components/music/music-playlist-io-view';
+import { MusicPlaylistPagesView } from '@/components/music/music-playlist-pages-view';
 import { MusicPodcastView, type PlayableEpisode } from '@/components/music/music-podcast-view';
 import { MusicPlaylistView, MusicQueueView } from '@/components/music/music-queue-playlist-views';
 import { MusicRadioView, type PlayableStation } from '@/components/music/music-radio-view';
+import { MusicRemoteSourcesView } from '@/components/music/music-remote-sources-view';
+import { MusicResidencyView } from '@/components/music/music-residency-view';
 import { MusicSettingsView } from '@/components/music/music-settings-view';
 import {
   MusicSmartPlaylistBuilder,
@@ -84,6 +89,7 @@ import {
   parseAccessibilityPrefs,
 } from '@/lib/music-accessibility';
 import { activeLyricIndex, parseSyncedLyrics } from '@/lib/music-library';
+import { normalizeExtendedMetadata } from '@/lib/music-metadata-depth/normalize-extended-metadata';
 import {
   type AbLoop,
   abLoopJump,
@@ -95,6 +101,16 @@ import {
   seekTarget,
   sleepTimerExpired,
 } from '@/lib/music-playback';
+import {
+  dspSpec,
+  introSkipDue,
+  parseResumeMap,
+  playbackRecoveryPlan,
+  recordResume,
+  resolvePlaybackGain,
+  shouldResume,
+  sleepStopOnTrackEnd,
+} from '@/lib/music-playback-engine';
 import {
   emptyQueue,
   type MusicQueueItem,
@@ -195,7 +211,14 @@ export function MusicPanel() {
     gain: GainNode;
     analyser: AnalyserNode;
     filters: BiquadFilterNode[];
+    bass: BiquadFilterNode;
+    treble: BiquadFilterNode;
+    panner: StereoPannerNode;
+    compressor: DynamicsCompressorNode;
   } | null>(null);
+  const [bufferedRanges, setBufferedRanges] = useState<Array<[number, number]>>([]);
+  const recoveryAttemptRef = useRef(0);
+  const resumeSavedAtRef = useRef(0);
   const fileRef = useRef<HTMLInputElement | null>(null);
   const [residency, setResidency] = useState<'client' | 'server'>('server');
   const [queue, setQueue] = useState<MusicQueueState>(emptyQueue);
@@ -205,10 +228,15 @@ export function MusicPanel() {
     | 'stats'
     | 'radio'
     | 'podcasts'
+    | 'freeSources'
+    | 'residency'
+    | 'catalogue'
+    | 'pages'
     | 'analysis'
     | 'automix'
     | 'creation'
     | 'playlistTools'
+    | 'playlistPages'
     | 'discover'
     | 'enrichment'
     | 'social'
@@ -448,11 +476,26 @@ export function MusicPanel() {
         node.connect(filter);
         node = filter;
       }
+      const bass = ctx.createBiquadFilter();
+      bass.type = 'lowshelf';
+      bass.frequency.value = 200;
+      const treble = ctx.createBiquadFilter();
+      treble.type = 'highshelf';
+      treble.frequency.value = 4000;
+      const panner = ctx.createStereoPanner();
+      const compressor = ctx.createDynamicsCompressor();
       const analyser = ctx.createAnalyser();
       analyser.fftSize = 2048;
       analyser.smoothingTimeConstant = 0.78;
-      node.connect(gain).connect(analyser).connect(ctx.destination);
-      graphRef.current = { ctx, gain, analyser, filters };
+      node
+        .connect(bass)
+        .connect(treble)
+        .connect(panner)
+        .connect(compressor)
+        .connect(gain)
+        .connect(analyser)
+        .connect(ctx.destination);
+      graphRef.current = { ctx, gain, analyser, filters, bass, treble, panner, compressor };
     } catch {
       /* element plays directly */
     }
@@ -470,7 +513,33 @@ export function MusicPanel() {
     graphRef.current?.filters.forEach((filter, index) => {
       filter.gain.value = prefs.eqGains[index] ?? 0;
     });
-  }, [prefs, nowPlaying]);
+    const graph = graphRef.current;
+    if (graph) {
+      const spec = dspSpec(prefs);
+      graph.bass.gain.value = spec.bass.gainDb;
+      graph.treble.gain.value = spec.treble.gainDb;
+      graph.panner.pan.value = spec.pan;
+      graph.panner.channelCount = spec.mono ? 1 : 2;
+      graph.panner.channelCountMode = spec.mono ? 'explicit' : 'max';
+      graph.compressor.threshold.value = spec.compressor.thresholdDb;
+      graph.compressor.ratio.value = spec.compressor.ratio;
+      graph.compressor.attack.value = spec.compressor.attackSec;
+      graph.compressor.release.value = spec.compressor.releaseSec;
+      graph.compressor.knee.value = spec.compressor.kneeDb;
+      const libraryTrack =
+        nowPlaying?.trackId != null
+          ? library.data?.find((track) => track.id === nowPlaying.trackId)
+          : undefined;
+      const extended = normalizeExtendedMetadata(libraryTrack?.extendedMetadata);
+      graph.gain.gain.value = resolvePlaybackGain(prefs, {
+        replayGainTrackGainDb: extended.replayGainTrackGainDb,
+        replayGainTrackPeak: extended.replayGainTrackPeak,
+        replayGainAlbumGainDb: extended.replayGainAlbumGainDb,
+        replayGainAlbumPeak: extended.replayGainAlbumPeak,
+        loudnessLufs: libraryTrack?.loudnessLufs ?? null,
+      }).gainLinear;
+    }
+  }, [prefs, nowPlaying, library.data]);
 
   useEffect(() => {
     if (sleepTimer?.kind !== 'minutes') return;
@@ -523,9 +592,16 @@ export function MusicPanel() {
       setLyricsFor(
         track.live || track.episodeId ? null : { artist: track.artist, title: track.title },
       );
+      recoveryAttemptRef.current = 0;
+      setBufferedRanges([]);
       requestAnimationFrame(() => {
         ensureGraph();
         void graphRef.current?.ctx.resume();
+        const resumeKey = track.trackId != null ? `track:${track.trackId}` : '';
+        const resume = parseResumeMap(localStorage.getItem('dockflow.music.resume'))[resumeKey];
+        if (audioRef.current && shouldResume(resume, track.episodeId ? 'episode' : 'track')) {
+          audioRef.current.currentTime = resume.positionSec;
+        }
         if (track.autoplay === false) return;
         void audioRef.current
           ?.play()
@@ -614,6 +690,23 @@ export function MusicPanel() {
       artist: t('music.radioLive'),
       artworkUrl: station.favicon || null,
       url: station.hls ? station.streamUrl : `/api/music/radio/${station.id}`,
+    });
+  };
+
+  /** Free-source stream: direct https audio through the same graph. */
+  const playRemote = (track: {
+    title: string;
+    artist: string;
+    album: string;
+    artworkUrl: string | null;
+    url: string;
+  }) => {
+    play({
+      title: track.title,
+      artist: track.artist,
+      album: track.album,
+      artworkUrl: track.artworkUrl,
+      url: track.url,
     });
   };
 
@@ -1542,8 +1635,33 @@ export function MusicPanel() {
                 }}
                 onWaiting={() => setBuffering(true)}
                 onCanPlay={() => setBuffering(false)}
-                onError={() => {
+                onError={(event) => {
                   setBuffering(false);
+                  const code = event.currentTarget.error?.code;
+                  const plan = playbackRecoveryPlan({
+                    attempt: recoveryAttemptRef.current,
+                    errorKind:
+                      code === 2
+                        ? 'network'
+                        : code === 3
+                          ? 'decode'
+                          : code === 4
+                            ? 'src-not-supported'
+                            : code === 1
+                              ? 'aborted'
+                              : 'unknown',
+                  });
+                  if (plan.action === 'retry' && !nowPlaying.live) {
+                    recoveryAttemptRef.current += 1;
+                    const audio = event.currentTarget;
+                    const atSec = audio.currentTime;
+                    setTimeout(() => {
+                      audio.load();
+                      audio.currentTime = atSec;
+                      void audio.play().catch(() => {});
+                    }, plan.delayMs);
+                    return;
+                  }
                   toast.add({ type: 'error', title: t('music.playbackError') });
                   if (!nowPlaying.live && !nowPlaying.episodeId && queue.items.length > 1)
                     stepQueue(1, true);
@@ -1558,7 +1676,11 @@ export function MusicPanel() {
                     setPlaying(false);
                     return;
                   }
-                  if (sleepTimer?.kind === 'end-of-track') {
+                  if (
+                    sleepStopOnTrackEnd(sleepTimer, {
+                      isLastInContext: queue.currentIndex >= queue.items.length - 1,
+                    })
+                  ) {
                     setSleepTimer(null);
                     setPlaying(false);
                     return;
@@ -1573,6 +1695,31 @@ export function MusicPanel() {
                     saveEpisodeProgress(audio);
                   const jump = abLoopJump(abLoop, audio.currentTime);
                   if (jump != null) audio.currentTime = jump;
+                  const ranges: Array<[number, number]> = [];
+                  for (let i = 0; i < audio.buffered.length; i += 1) {
+                    ranges.push([audio.buffered.start(i), audio.buffered.end(i)]);
+                  }
+                  setBufferedRanges(ranges);
+                  if (
+                    nowPlaying.trackId != null &&
+                    Number.isFinite(audio.duration) &&
+                    Date.now() - resumeSavedAtRef.current > 5000
+                  ) {
+                    resumeSavedAtRef.current = Date.now();
+                    const map = recordResume(
+                      parseResumeMap(localStorage.getItem('dockflow.music.resume')),
+                      `track:${nowPlaying.trackId}`,
+                      {
+                        positionSec: audio.currentTime,
+                        durationSec: audio.duration,
+                        updatedAtMs: Date.now(),
+                      },
+                    );
+                    localStorage.setItem('dockflow.music.resume', JSON.stringify(map));
+                  }
+                  if (introSkipDue(prefs, audio.currentTime) && !nowPlaying.live) {
+                    stepQueue(1, true);
+                  }
                 }}
               />
               <div className="mt-1 flex items-center gap-3">
@@ -1675,6 +1822,7 @@ export function MusicPanel() {
                   playing={playing}
                   positionMs={positionMs}
                   durationMs={durationMs}
+                  bufferedRanges={bufferedRanges}
                   favourite={
                     nowPlaying.trackId != null
                       ? Boolean(libraryById.get(nowPlaying.trackId)?.favourite)
@@ -1797,6 +1945,25 @@ export function MusicPanel() {
             nowPlayingStationId={nowPlaying?.live ? (nowPlaying.stationId ?? null) : null}
           />
         )}
+        {view === 'freeSources' && (
+          <MusicRemoteSourcesView
+            onPlayRemote={playRemote}
+            onPlayLocal={(trackId) => {
+              const track = libraryById.get(trackId);
+              if (track) playContext([queueItemFor(track)], 0, t('music.freeSources'));
+            }}
+          />
+        )}
+        {view === 'residency' && (
+          <MusicResidencyView
+            onPlayLocal={(trackId) => {
+              const track = libraryById.get(trackId);
+              if (track) playContext([queueItemFor(track)], 0, t('music.residency'));
+            }}
+          />
+        )}
+        {view === 'catalogue' && <MusicCatalogueView />}
+        {view === 'pages' && <MusicPagesView />}
         {view === 'podcasts' && (
           <MusicPodcastView
             onPlayEpisode={playEpisode}
@@ -1824,6 +1991,7 @@ export function MusicPanel() {
         )}
         {view === 'creation' && <MusicCreationView />}
         {view === 'playlistTools' && <MusicPlaylistIoView />}
+        {view === 'playlistPages' && <MusicPlaylistPagesView />}
         {view === 'discover' && (
           <MusicDiscoveryView
             onPlaySet={(trackIds, label) =>
