@@ -135,7 +135,7 @@ export function groupItemsBySingleSelect(
   items: ProjectItem[],
   field: ProjectField | null,
 ): ProjectColumn[] {
-  if (!field || field.dataType !== 'SINGLE_SELECT') {
+  if (field?.dataType !== 'SINGLE_SELECT') {
     return [{ key: 'all', label: 'Items', color: 'GRAY', items: [...items] }];
   }
   const columns: ProjectColumn[] = field.options.map((option) => ({
@@ -160,10 +160,7 @@ export function groupItemsBySingleSelect(
  * Roadmap buckets: by iteration title when an iteration field is given,
  * else by month (`YYYY-MM`) of a date field. Undated items land last.
  */
-export function roadmapBuckets(
-  items: ProjectItem[],
-  field: ProjectField | null,
-): ProjectColumn[] {
+export function roadmapBuckets(items: ProjectItem[], field: ProjectField | null): ProjectColumn[] {
   if (!field) return [{ key: 'all', label: 'Items', color: 'GRAY', items: [...items] }];
   const buckets = new Map<string, ProjectColumn>();
   const undated: ProjectItem[] = [];
