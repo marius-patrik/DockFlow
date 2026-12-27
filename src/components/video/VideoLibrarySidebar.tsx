@@ -10,6 +10,7 @@ import { VideoConvertSection } from '@/components/video/VideoConvertSection';
 import { VideoDiscCaptureSection } from '@/components/video/VideoDiscCaptureSection';
 import { VideoExtensionsSection } from '@/components/video/VideoExtensionsSection';
 import { VideoHardLimitsSection } from '@/components/video/VideoHardLimitsSection';
+import { VideoHomeSection } from '@/components/video/VideoHomeSection';
 import { VideoHotkeysSection } from '@/components/video/VideoHotkeysSection';
 import { VideoInterfaceSection } from '@/components/video/VideoInterfaceSection';
 import { VideoMetadataSection } from '@/components/video/VideoMetadataSection';
@@ -328,6 +329,7 @@ export function VideoLibrarySidebar({
       <VideoPerformanceSection durationSec={positionSec} />
       <VideoHardLimitsSection />
       <VideoPipelineSection />
+      <VideoHomeSection onPlay={onPlay} />
       <VideoMoreSection
         currentPath={currentPath}
         positionSec={positionSec}
