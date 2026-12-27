@@ -71,6 +71,7 @@ import {
   parametersFromCsv,
   parametersToCsv,
 } from '../src/lib/cad/history';
+import { resolveHolePlan, resolveThread, threadCallout } from '../src/lib/cad/hole-thread';
 import {
   analyseMesh,
   encodeMeshForFeature,
@@ -2404,6 +2405,121 @@ check(
   );
 }
 
+// Slice 28 (§4 hole + thread): catalogue resolution, multi-centre
+// tapped hole, to-object depth, cosmetic vs modelled thread.
+{
+  const m6 = resolveThread({ standard: 'iso-metric', size: 'M6', class: '6H' });
+  check('thread M6 tap drill', m6.tapDrill === 5 && m6.pitch === 1);
+  check(
+    'thread callout',
+    threadCallout({ standard: 'iso-metric', size: 'M6' }, { depth: 10 }) === 'M6×1.0-6H ↧10',
+  );
+  const plan = resolveHolePlan({
+    position: [0, 0],
+    diameter: 6,
+    depth: 10,
+    fit: 'tapped',
+    thread: { standard: 'iso-metric', size: 'M6' },
+    concentric: { centre: [0, 0], radius: 12, count: 4 },
+  });
+  check('hole plan concentric tapped', plan.diameter === 5 && plan.centres.length === 4);
+  const tapped = await volumeOf([
+    boxFeature,
+    {
+      id: 'h28',
+      kind: 'hole',
+      name: 'Tapped M6 x4',
+      position: [0, 0],
+      diameter: 6,
+      depth: 10,
+      holeType: 'simple',
+      fit: 'tapped',
+      thread: { standard: 'iso-metric', size: 'M6' },
+      depthType: 'through-all',
+      resolvedDiameter: plan.diameter,
+      resolvedCentres: plan.centres,
+      resolvedDepthType: 'through-all',
+    },
+  ]);
+  expectVolume('concentric tapped holes', tapped.mass.volume, 15000 - 4 * Math.PI * 6.25 * 10);
+  const toObject = await volumeOf([
+    boxFeature,
+    {
+      id: 'h28b',
+      kind: 'hole',
+      name: 'To object',
+      position: [0, 0],
+      diameter: 6,
+      depth: 10,
+      holeType: 'simple',
+      depthType: 'to-object',
+      targetZ: 4,
+      resolvedDiameter: 6,
+      resolvedCentres: [[0, 0]],
+      resolvedDepthType: 'to-object',
+    },
+  ]);
+  expectVolume('hole to-object depth', toObject.mass.volume, 15000 - Math.PI * 9 * 6);
+  const threadBase: CadFeature[] = [
+    boxFeature,
+    {
+      id: 'h28c',
+      kind: 'hole',
+      name: 'Minor hole',
+      position: [0, 0],
+      diameter: m6.minor,
+      depth: 10,
+      holeType: 'simple',
+      resolvedDiameter: m6.minor,
+      resolvedCentres: [[0, 0]],
+      resolvedDepthType: 'through-all',
+    },
+  ];
+  const cosmetic = await volumeOf([
+    ...threadBase,
+    {
+      id: 't28',
+      kind: 'thread',
+      name: 'Cosmetic M6',
+      position: [0, 0],
+      mode: 'cosmetic',
+      internal: true,
+      thread: { standard: 'iso-metric', size: 'M6' },
+      lengthType: 'full',
+      resolvedNominal: m6.nominal,
+      resolvedPitch: m6.pitch,
+      resolvedMinor: m6.minor,
+    },
+  ]);
+  const modelled = await volumeOf([
+    ...threadBase,
+    {
+      id: 't28',
+      kind: 'thread',
+      name: 'Modelled M6',
+      position: [0, 0],
+      mode: 'modelled',
+      internal: true,
+      thread: { standard: 'iso-metric', size: 'M6' },
+      lengthType: 'partial',
+      length: 8,
+      offset: 1,
+      resolvedNominal: m6.nominal,
+      resolvedPitch: m6.pitch,
+      resolvedMinor: m6.minor,
+    },
+  ]);
+  check(
+    'modelled internal thread cuts groove',
+    modelled.mass.volume < cosmetic.mass.volume - 1,
+    `(${modelled.mass.volume} vs cosmetic ${cosmetic.mass.volume})`,
+  );
+  check(
+    'cosmetic thread keeps geometry',
+    Math.abs(cosmetic.mass.volume - (15000 - Math.PI * (m6.minor / 2) ** 2 * 10)) < 1e-3,
+  );
+}
+
 const tools = buildToolRegistry(appRouter).map((tool) => tool.name);
 for (const name of [
   'dockflow_cad_recompute',
@@ -2583,6 +2699,9 @@ for (const name of [
   'dockflow_cad_sketch_autoDimension',
   'dockflow_cad_sketch_inferConstraints',
   'dockflow_cad_sketch_glyphs',
+  'dockflow_cad_holeThread_catalogue',
+  'dockflow_cad_holeThread_resolve',
+  'dockflow_cad_holeThread_holePlan',
 ]) {
   check(`mcp tool ${name}`, tools.includes(name));
 }
