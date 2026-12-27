@@ -12,9 +12,9 @@ import {
   netAnnouncement,
   normalizePcbPreferences,
   nudgeItem,
-  parseMeasurement,
   PCB_COMMANDS,
   PCB_THEMES,
+  parseMeasurement,
   resolveKeymap,
   rotateItem,
   searchPcbHelp,
@@ -177,9 +177,9 @@ describe('kicad customisation (slice 19)', () => {
     expect(selectionAnnouncement(null, 'sk')).toContain('Výber');
     expect(netAnnouncement('GND', 4, 'en')).toContain('GND');
     expect(markerAnnouncement([], 'ERC', 'en')).toContain('clean');
-    expect(markerAnnouncement([{ severity: 'error', message: 'Pin unconnected' }], 'ERC', 'en')).toContain(
-      'Pin unconnected',
-    );
+    expect(
+      markerAnnouncement([{ severity: 'error', message: 'Pin unconnected' }], 'ERC', 'en'),
+    ).toContain('Pin unconnected');
   });
 
   test('keyboard-only selection operations', () => {

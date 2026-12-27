@@ -14,12 +14,14 @@ import {
   Waypoints,
 } from 'lucide-react';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { useTranslation } from 'react-i18next';
 import { Board3dView } from '@/components/kicad/Board3dView';
 import { BoardEditor } from '@/components/kicad/BoardEditor';
 import { CalculatorsPanel } from '@/components/kicad/CalculatorsPanel';
 import { FootprintEditor } from '@/components/kicad/FootprintEditor';
 import { LibrariesPanel } from '@/components/kicad/LibrariesPanel';
 import { OutputsPanel } from '@/components/kicad/OutputsPanel';
+import { PreferencesPanel } from '@/components/kicad/PreferencesPanel';
 import { ScriptingPanel } from '@/components/kicad/ScriptingPanel';
 import { SimulationPanel } from '@/components/kicad/SimulationPanel';
 import { SymbolEditor } from '@/components/kicad/SymbolEditor';
@@ -29,12 +31,30 @@ import { PanelEmpty, SignInRequired } from '@/components/PanelStates';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { useSession } from '@/lib/auth-client';
+import { ctxAttrs, useContextActions } from '@/lib/context-target';
+import { registerCommand } from '@/lib/keybindings';
 import {
   type Board,
   emptyBoard,
+  FOOTPRINT_LIBRARY,
   serializeBoard,
   updateBoardFromSchematic,
 } from '@/lib/kicad/board';
+import {
+  contextCommandIdsFor,
+  cycleSelection,
+  formatMeasurement,
+  markerAnnouncement,
+  mirrorItem,
+  normalizePcbPreferences,
+  nudgeItem,
+  PCB_COMMANDS,
+  type PcbPreferences,
+  searchPcbOmnibar,
+  selectionAnnouncement,
+  snapValue,
+  themeById,
+} from '@/lib/kicad/customisation';
 import { downloadBoardFiles } from '@/lib/kicad/download-board-files';
 import { bomFile } from '@/lib/kicad/manufacturing';
 import {
@@ -64,12 +84,12 @@ import { BUILTIN_SYMBOLS, type SymbolDef, searchSymbols } from '@/lib/kicad/symb
 import { useOmnibarContribution } from '@/lib/omnibar';
 import { useToolbarContributions } from '@/lib/toolbar';
 import { useTRPC } from '@/lib/trpc';
+import { useAppStore } from '@/store/app-store';
 
 type Tool = 'select' | 'wire' | 'label' | 'delete';
 const subEditorLabel = (mode: string) =>
   mode === 'pcb' ? 'PCB' : mode === '3d' ? '3D' : mode[0]?.toUpperCase() + mode.slice(1);
-const GRID = 1.27;
-const snap = (value: number) => Math.round(value / GRID) * GRID;
+const DEFAULT_GRID = 1.27;
 
 /**
  * KiCad panel slice 1 (docs/plans/kicad-editor.md §9.1-2): schematic
@@ -79,6 +99,15 @@ const snap = (value: number) => Math.round(value / GRID) * GRID;
  */
 export function KicadPanel() {
   const { data: session, isPending } = useSession();
+  const { t, i18n } = useTranslation();
+  const [preferences, setPreferences] = useState<PcbPreferences>(() =>
+    normalizePcbPreferences(null),
+  );
+  const [announcement, setAnnouncement] = useState('');
+  const prefsAccountRef = useRef<string | null>(null);
+  const searchInputRef = useRef<HTMLInputElement>(null);
+  const preferencesRef = useRef(preferences);
+  preferencesRef.current = preferences;
   const [schematic, setSchematic] = useState<Schematic>(() => emptySchematic());
   const [board, setBoard] = useState<Board>(() => emptyBoard());
   const [subEditor, setSubEditor] = useState<
@@ -93,7 +122,10 @@ export function KicadPanel() {
     | 'transfer'
     | 'libraries'
     | 'scripting'
+    | 'preferences'
   >('schematic');
+  const subEditorRef = useRef(subEditor);
+  subEditorRef.current = subEditor;
   const [tool, setTool] = useState<Tool>('select');
   const [placing, setPlacing] = useState<SymbolDef | null>(null);
   const [selected, setSelected] = useState<string | null>(null);
@@ -110,7 +142,37 @@ export function KicadPanel() {
   const fileRef = useRef<HTMLInputElement>(null);
   const dragRef = useRef<{ uuid: string; dx: number; dy: number } | null>(null);
   const panRef = useRef<{ x: number; y: number; viewX: number; viewY: number } | null>(null);
+  const pointersRef = useRef(new Map<number, { x: number; y: number }>());
+  const pinchRef = useRef<{ distance: number; scale: number; x: number; y: number } | null>(null);
 
+  useEffect(() => {
+    const account = session?.user?.id;
+    if (!account || prefsAccountRef.current === account) return;
+    prefsAccountRef.current = account;
+    try {
+      const raw = localStorage.getItem(`dockflow-kicad-prefs-${account}`);
+      if (raw) setPreferences(normalizePcbPreferences(JSON.parse(raw)));
+    } catch {
+      // Corrupt persisted preferences fall back to defaults.
+    }
+  }, [session?.user?.id]);
+  const updatePreferences = useCallback((next: PcbPreferences) => {
+    const normalized = normalizePcbPreferences(next);
+    setPreferences(normalized);
+    const account = prefsAccountRef.current;
+    if (account) {
+      try {
+        localStorage.setItem(`dockflow-kicad-prefs-${account}`, JSON.stringify(normalized));
+      } catch {
+        // Storage full/blocked: preferences still apply for the session.
+      }
+    }
+  }, []);
+  const grid = preferences.gridMm.schematic ?? DEFAULT_GRID;
+  const snap = useCallback(
+    (value: number) => snapValue(value, grid, preferences.snapToGrid),
+    [grid, preferences.snapToGrid],
+  );
   const symbols = useMemo(() => searchSymbols(query), [query]);
   const nets = useMemo(() => compileNets(schematic), [schematic]);
   const erc = useMemo(() => runErcFull(schematic), [schematic]);
@@ -124,7 +186,7 @@ export function KicadPanel() {
         snap((event.clientY - rect.top - view.y) / view.scale),
       ];
     },
-    [view],
+    [view, snap],
   );
 
   const placeSymbol = useCallback((def: SymbolDef, x: number, y: number) => {
@@ -199,6 +261,213 @@ export function KicadPanel() {
     anchor.click();
     URL.revokeObjectURL(url);
   }, [archiveProject, board, schematic]);
+
+  // --- Slice 19 (§13): command catalogue, keybindings, announcements ---
+  const downloadText = useCallback((filename: string, content: string, type = 'text/plain') => {
+    const url = URL.createObjectURL(new Blob([content], { type }));
+    const anchor = document.createElement('a');
+    anchor.href = url;
+    anchor.download = filename;
+    anchor.click();
+    URL.revokeObjectURL(url);
+  }, []);
+  const commandHandlers = useMemo<Record<string, () => void>>(() => {
+    const show = (editor: typeof subEditor) => () => setSubEditor(editor);
+    const nudge = (dx: number, dy: number) => () => {
+      if (!selected) return;
+      const step = preferencesRef.current.gridMm.schematic ?? DEFAULT_GRID;
+      setSchematic((current) => ({
+        ...current,
+        symbols: nudgeItem(current.symbols, selected, dx * step, dy * step),
+      }));
+    };
+    const dispatchBoard = (id: string) => () => {
+      setSubEditor('pcb');
+      window.dispatchEvent(new CustomEvent('dockflow:kicad-command', { detail: { id } }));
+    };
+    return {
+      'kicad.editor.schematic': show('schematic'),
+      'kicad.editor.pcb': show('pcb'),
+      'kicad.editor.symbol': show('symbol'),
+      'kicad.editor.footprint': show('footprint'),
+      'kicad.editor.3d': show('3d'),
+      'kicad.editor.calculators': show('calculators'),
+      'kicad.editor.simulation': show('simulation'),
+      'kicad.editor.outputs': show('outputs'),
+      'kicad.editor.transfer': show('transfer'),
+      'kicad.editor.libraries': show('libraries'),
+      'kicad.editor.scripting': show('scripting'),
+      'kicad.editor.preferences': show('preferences'),
+      'kicad.help': show('preferences'),
+      'kicad.updatePcb': () => {
+        setBoard((current) => updateBoardFromSchematic(current, schematic).board);
+        setSubEditor('pcb');
+      },
+      'kicad.annotate': () => setSchematic((current) => annotateSchematic(current).schematic),
+      'kicad.archive': () => void downloadArchive(),
+      'kicad.schematic.select': () => setTool('select'),
+      'kicad.schematic.addSymbol': () => {
+        setSubEditor('schematic');
+        requestAnimationFrame(() => searchInputRef.current?.focus());
+      },
+      'kicad.schematic.wire': () => setTool('wire'),
+      'kicad.schematic.label': () => setTool('label'),
+      'kicad.schematic.deleteTool': () => setTool('delete'),
+      'kicad.schematic.rotate': rotateSelected,
+      'kicad.schematic.mirrorX': () => {
+        if (selected)
+          setSchematic((current) => ({
+            ...current,
+            symbols: mirrorItem(current.symbols, selected, 'x'),
+          }));
+      },
+      'kicad.schematic.mirrorY': () => {
+        if (selected)
+          setSchematic((current) => ({
+            ...current,
+            symbols: mirrorItem(current.symbols, selected, 'y'),
+          }));
+      },
+      'kicad.schematic.duplicate': () => {
+        const source = schematic.symbols.find((symbol) => symbol.uuid === selected);
+        if (!source) return;
+        const copy = {
+          ...source,
+          uuid: newUuid(),
+          reference: nextReference(schematic, source.reference.replace(/\d+$/, '') || 'U'),
+          x: source.x + (preferencesRef.current.gridMm.schematic ?? DEFAULT_GRID) * 4,
+        };
+        setSchematic((current) => ({ ...current, symbols: [...current.symbols, copy] }));
+        setSelected(copy.uuid);
+      },
+      'kicad.schematic.delete': deleteSelected,
+      'kicad.schematic.editValue': () => {
+        const source = schematic.symbols.find((symbol) => symbol.uuid === selected);
+        if (source) setInlineEdit({ kind: 'value', uuid: source.uuid, text: source.value });
+      },
+      'kicad.schematic.nudgeLeft': nudge(-1, 0),
+      'kicad.schematic.nudgeRight': nudge(1, 0),
+      'kicad.schematic.nudgeUp': nudge(0, -1),
+      'kicad.schematic.nudgeDown': nudge(0, 1),
+      'kicad.schematic.zoomIn': () =>
+        setView((current) => ({ ...current, scale: Math.min(20, current.scale * 1.25) })),
+      'kicad.schematic.zoomOut': () =>
+        setView((current) => ({ ...current, scale: Math.max(1, current.scale * 0.8) })),
+      'kicad.schematic.zoomFit': () => setView({ x: 40, y: 40, scale: 4 }),
+      'kicad.schematic.new': () => setSchematic(emptySchematic()),
+      'kicad.schematic.import': () => fileRef.current?.click(),
+      'kicad.schematic.export': exportFile,
+      'kicad.schematic.erc': () => downloadText('erc-report.txt', ercReport(erc, 'text')),
+      'kicad.schematic.netlist': () =>
+        downloadText('netlist.net', exportNetlist(schematic, 'kicad')),
+      'kicad.schematic.bom': () => {
+        const file = bomFile(schematic);
+        downloadText(file.filename, file.content, 'text/csv');
+      },
+      'kicad.pcb.select': dispatchBoard('kicad.pcb.select'),
+      'kicad.pcb.route': dispatchBoard('kicad.pcb.route'),
+      'kicad.pcb.via': dispatchBoard('kicad.pcb.via'),
+      'kicad.pcb.zone': dispatchBoard('kicad.pcb.zone'),
+      'kicad.pcb.outline': dispatchBoard('kicad.pcb.outline'),
+      'kicad.pcb.rotate': dispatchBoard('kicad.pcb.rotate'),
+      'kicad.pcb.flip': dispatchBoard('kicad.pcb.flip'),
+      'kicad.pcb.delete': dispatchBoard('kicad.pcb.delete'),
+      'kicad.pcb.fillZones': dispatchBoard('kicad.pcb.fillZones'),
+      'kicad.pcb.import': dispatchBoard('kicad.pcb.import'),
+      'kicad.pcb.export': dispatchBoard('kicad.pcb.export'),
+      'kicad.pcb.drc': dispatchBoard('kicad.pcb.drc'),
+      'kicad.pcb.fabrication': dispatchBoard('kicad.pcb.fabrication'),
+    };
+  }, [
+    deleteSelected,
+    downloadArchive,
+    downloadText,
+    erc,
+    exportFile,
+    rotateSelected,
+    schematic,
+    selected,
+  ]);
+  const commandHandlersRef = useRef(commandHandlers);
+  commandHandlersRef.current = commandHandlers;
+  useEffect(() => {
+    const disposers = PCB_COMMANDS.map((command) =>
+      registerCommand({
+        id: command.id,
+        label: command.label,
+        category: `PCB · ${command.editor}`,
+        defaultBinding:
+          preferences.keymapPreset === 'kicad' ? command.kicadBinding : command.dockflowBinding,
+        when: () =>
+          useAppStore.getState().activePanelId === 'kicad' &&
+          (command.editor === 'global' || command.editor === subEditorRef.current),
+        handler: () => {
+          const handler = commandHandlersRef.current[command.id];
+          if (handler) handler();
+          else
+            window.dispatchEvent(
+              new CustomEvent('dockflow:kicad-command', { detail: { id: command.id } }),
+            );
+        },
+      }),
+    );
+    return () => {
+      for (const dispose of disposers) dispose();
+    };
+  }, [preferences.keymapPreset]);
+  useContextActions(
+    [
+      'kicad-symbol',
+      'kicad-wire',
+      'kicad-label',
+      'kicad-footprint',
+      'kicad-pad',
+      'kicad-track',
+      'kicad-via',
+      'kicad-zone',
+      'kicad-net',
+      'kicad-sheet',
+      'kicad-canvas',
+      'kicad-board-canvas',
+    ],
+    (target) => {
+      if (useAppStore.getState().activePanelId !== 'kicad') return null;
+      const uuid = target.payload.uuid;
+      if (target.type === 'kicad-symbol' && uuid && uuid !== selected) setSelected(uuid);
+      return contextCommandIdsFor(target.type).map((id) => ({
+        id: `kicad.ctx.${id}`,
+        label: PCB_COMMANDS.find((command) => command.id === id)?.label ?? id,
+        onSelect: () => commandHandlersRef.current[id]?.(),
+      }));
+    },
+  );
+  useEffect(() => {
+    if (!preferences.announceSelection) return;
+    setAnnouncement(
+      selectionAnnouncement(
+        selectedSymbol
+          ? {
+              label: `${selectedSymbol.reference} ${selectedSymbol.value}`,
+              x: selectedSymbol.x,
+              y: selectedSymbol.y,
+            }
+          : null,
+        i18n.language,
+        preferences.unit,
+        preferences.decimals,
+      ),
+    );
+  }, [
+    i18n.language,
+    preferences.announceSelection,
+    preferences.decimals,
+    preferences.unit,
+    selectedSymbol,
+  ]);
+  useEffect(() => {
+    if (!preferences.announceMarkers || erc.length === 0) return;
+    setAnnouncement(markerAnnouncement(erc, 'ERC', i18n.language));
+  }, [erc, i18n.language, preferences.announceMarkers]);
 
   useToolbarContributions(
     'kicad',
@@ -353,6 +622,11 @@ export function KicadPanel() {
                   onSelect: () => setSchematic(emptySchematic()),
                 },
                 {
+                  id: 'kicad.preferences',
+                  label: t('pcbPrefs.preferences'),
+                  onSelect: () => setSubEditor('preferences'),
+                },
+                {
                   id: 'kicad.place',
                   label: 'Place symbol',
                   icon: CircuitBoard,
@@ -368,37 +642,64 @@ export function KicadPanel() {
           status: [
             { id: 'kicad.nets', label: `${nets.length} nets`, icon: Waypoints },
             { id: 'kicad.erc', label: erc.length === 0 ? 'ERC clean' : `ERC ${erc.length}` },
-            { id: 'kicad.cursor', label: `${cursor[0].toFixed(2)}, ${cursor[1].toFixed(2)} mm` },
+            {
+              id: 'kicad.cursor',
+              label: `${formatMeasurement(cursor[0], preferences.unit, i18n.language, preferences.decimals)}, ${formatMeasurement(cursor[1], preferences.unit, i18n.language, preferences.decimals)}`,
+            },
           ],
         },
   );
 
-  useOmnibarContribution(
-    'kicad',
-    subEditor === 'pcb'
-      ? { placeholder: 'PCB', modeLabel: 'PCB', suggestions: () => [] }
-      : {
-          placeholder: 'Search symbols…',
-          modeLabel: 'PCB',
-          icon: CircuitBoard,
-          emptySuggestionsLabel: 'No symbols match',
-          suggestions: (value) =>
-            searchSymbols(value)
-              .slice(0, 12)
-              .map((def) => ({
-                id: `kicad-symbol:${def.libId}`,
-                label: def.libId,
-                description: def.description,
-                icon: CircuitBoard,
-                group: 'Symbols',
-                onSelect: () => setPlacing(def),
-              })),
-          onSubmit: (value) => {
-            const match = searchSymbols(value)[0];
-            if (match) setPlacing(match);
-          },
+  useOmnibarContribution('kicad', {
+    placeholder: 'Search symbols, footprints, nets, sheets, commands…',
+    modeLabel: 'PCB',
+    icon: CircuitBoard,
+    emptySuggestionsLabel: 'No matches',
+    suggestions: (value) =>
+      searchPcbOmnibar(
+        {
+          symbols: searchSymbols(value).map((def) => ({
+            libId: def.libId,
+            description: def.description,
+          })),
+          footprints: Object.keys(FOOTPRINT_LIBRARY).map((libId) => ({
+            libId,
+            description: 'Footprint',
+          })),
+          nets: nets.map((net) => net.name),
+          sheets: ['schematic'],
         },
-  );
+        value,
+      ).map((entry) => ({
+        id: `kicad-omnibar:${entry.id}`,
+        label: entry.label,
+        description: entry.description,
+        icon: CircuitBoard,
+        group: entry.group,
+        onSelect: () => {
+          if (entry.kind === 'symbol') {
+            const def = searchSymbols(entry.label)[0];
+            if (def) {
+              setSubEditor('schematic');
+              setPlacing(def);
+            }
+          } else if (entry.kind === 'footprint') {
+            setSubEditor('pcb');
+          } else if (entry.kind === 'net') {
+            setSubEditor('schematic');
+            setQuery(entry.label);
+          } else if (entry.kind === 'sheet') {
+            setSubEditor('schematic');
+          } else if (entry.kind === 'command') {
+            commandHandlersRef.current[entry.id.replace('command:', '')]?.();
+          }
+        },
+      })),
+    onSubmit: (value) => {
+      const match = searchSymbols(value)[0];
+      if (match) setPlacing(match);
+    },
+  });
 
   // Canvas rendering: grid, wires, junctions, labels, symbols + pins.
   useEffect(() => {
@@ -412,17 +713,19 @@ export function KicadPanel() {
     const ctx = canvas.getContext('2d');
     if (!ctx) return;
     ctx.scale(ratio, ratio);
-    const styles = getComputedStyle(document.documentElement);
-    const foreground = styles.getPropertyValue('--foreground').trim() || '#e5e5e5';
-    const muted = styles.getPropertyValue('--muted-foreground').trim() || '#888';
-    const accent = styles.getPropertyValue('--primary').trim() || '#4da3ff';
+    const theme = themeById(preferences.schematicTheme).schematic;
+    const foreground = theme.symbol;
+    const muted = theme.grid;
+    const accent = theme.wire;
     const toScreenX = (x: number) => view.x + x * view.scale;
     const toScreenY = (y: number) => view.y + y * view.scale;
     ctx.clearRect(0, 0, parent.clientWidth, parent.clientHeight);
+    ctx.fillStyle = theme.background;
+    ctx.fillRect(0, 0, parent.clientWidth, parent.clientHeight);
     ctx.fillStyle = muted;
-    ctx.globalAlpha = 0.35;
-    for (let gx = 0; gx < 300; gx += GRID * 2) {
-      for (let gy = 0; gy < 220; gy += GRID * 2) {
+    ctx.globalAlpha = 0.9;
+    for (let gx = 0; gx < 300; gx += grid * 2) {
+      for (let gy = 0; gy < 220; gy += grid * 2) {
         ctx.fillRect(toScreenX(gx), toScreenY(gy), 1, 1);
       }
     }
@@ -446,15 +749,15 @@ export function KicadPanel() {
       ctx.stroke();
       ctx.setLineDash([]);
     }
-    ctx.fillStyle = accent;
+    ctx.fillStyle = theme.junction;
     for (const junction of schematic.junctions) {
       ctx.beginPath();
       ctx.arc(toScreenX(junction.x), toScreenY(junction.y), 3, 0, Math.PI * 2);
       ctx.fill();
     }
-    ctx.font = '12px sans-serif';
+    ctx.font = `${Math.round(12 * preferences.fontScale)}px ${preferences.textFont}`;
     for (const label of schematic.labels) {
-      ctx.fillStyle = accent;
+      ctx.fillStyle = theme.label;
       ctx.fillText(label.text, toScreenX(label.x) + 3, toScreenY(label.y) - 3);
     }
     for (const placed of schematic.symbols) {
@@ -465,8 +768,8 @@ export function KicadPanel() {
       ctx.rotate((placed.angle * Math.PI) / 180);
       if (placed.mirror === 'y') ctx.scale(-1, 1);
       if (placed.mirror === 'x') ctx.scale(1, -1);
-      ctx.strokeStyle = isSelected ? accent : foreground;
-      ctx.lineWidth = isSelected ? 2 : 1.4;
+      ctx.strokeStyle = isSelected ? theme.selection : foreground;
+      ctx.lineWidth = isSelected ? 2 * preferences.selectionWidth : 1.4;
       const sx = (x: number) => x * view.scale;
       const sy = (y: number) => -y * view.scale;
       for (const graphic of def?.graphics ?? []) {
@@ -500,11 +803,11 @@ export function KicadPanel() {
         ctx.stroke();
       }
       ctx.restore();
-      ctx.fillStyle = foreground;
+      ctx.fillStyle = theme.text;
       ctx.fillText(placed.reference, toScreenX(placed.x) + 10, toScreenY(placed.y) - 8);
-      ctx.fillStyle = muted;
+      ctx.fillStyle = theme.text;
       ctx.fillText(placed.value, toScreenX(placed.x) + 10, toScreenY(placed.y) + 14);
-      ctx.fillStyle = accent;
+      ctx.fillStyle = theme.pin;
       for (const pin of placedPins(schematic, placed)) {
         ctx.beginPath();
         ctx.arc(toScreenX(pin.x), toScreenY(pin.y), 2.2, 0, Math.PI * 2);
@@ -517,7 +820,7 @@ export function KicadPanel() {
       ctx.strokeRect(toScreenX(cursor[0]) - 10, toScreenY(cursor[1]) - 10, 20, 20);
       ctx.globalAlpha = 1;
     }
-  }, [schematic, view, selected, wireStart, cursor, placing]);
+  }, [schematic, view, selected, wireStart, cursor, placing, preferences, grid]);
 
   if (isPending) return <PanelEmpty icon={<CircuitBoard />} title="PCB" description="Loading…" />;
   if (!session) return <SignInRequired />;
@@ -547,6 +850,7 @@ export function KicadPanel() {
             'transfer',
             'libraries',
             'scripting',
+            'preferences',
           ] as const
         ).map((mode) => (
           <Button
@@ -564,7 +868,9 @@ export function KicadPanel() {
           Update PCB from schematic
         </Button>
       </div>
-      {subEditor === 'calculators' ? (
+      {subEditor === 'preferences' ? (
+        <PreferencesPanel preferences={preferences} onChange={updatePreferences} />
+      ) : subEditor === 'calculators' ? (
         <CalculatorsPanel
           accountKey={session?.user?.id ?? 'anonymous'}
           onInsertText={(text) => {
@@ -623,7 +929,12 @@ export function KicadPanel() {
         </div>
       ) : subEditor === 'pcb' ? (
         <div className="min-h-0 flex-1">
-          <BoardEditor board={board} onChange={setBoard} onUpdateFromSchematic={updatePcb} />
+          <BoardEditor
+            board={board}
+            onChange={setBoard}
+            onUpdateFromSchematic={updatePcb}
+            preferences={preferences}
+          />
         </div>
       ) : (
         <div className="flex min-h-0 flex-1">
@@ -634,6 +945,7 @@ export function KicadPanel() {
             className="flex flex-col gap-2 border-r p-2"
           >
             <Input
+              ref={searchInputRef}
               value={query}
               onChange={(event) => setQuery(event.target.value)}
               placeholder="Search symbols…"
@@ -644,6 +956,7 @@ export function KicadPanel() {
                 <button
                   key={def.libId}
                   type="button"
+                  {...ctxAttrs('kicad-symbol', { label: def.libId, libId: def.libId })}
                   onClick={() => setPlacing(def)}
                   className={cn(
                     'flex w-full flex-col items-start rounded-md px-2 py-1.5 text-left hover:bg-accent',
@@ -676,16 +989,81 @@ export function KicadPanel() {
             </div>
           </PanelSidebar>
           <div className="relative min-w-0 flex-1 overflow-hidden">
+            <div className="sr-only" role="status" aria-live="polite">
+              {announcement}
+            </div>
             <canvas
               ref={canvasRef}
-              className="h-full w-full touch-none"
+              tabIndex={0}
+              aria-label={`Schematic canvas. ${schematic.symbols.length} symbols, ${nets.length} nets. Tab cycles symbols, arrow keys nudge, R rotates, Delete removes.`}
+              {...ctxAttrs('kicad-canvas', { label: 'Schematic canvas' })}
+              className="h-full w-full touch-none focus-visible:outline-2 focus-visible:outline-offset-[-2px]"
+              style={{
+                cursor:
+                  preferences.cursor === 'arrow'
+                    ? 'default'
+                    : preferences.cursor === 'dot'
+                      ? 'cell'
+                      : 'crosshair',
+              }}
+              onKeyDown={(event) => {
+                if (event.key === 'Tab') {
+                  event.preventDefault();
+                  setSelected(cycleSelection(schematic.symbols, selected, event.shiftKey ? -1 : 1));
+                } else if (event.key === 'Escape') {
+                  setSelected(null);
+                  setPlacing(null);
+                  setWireStart(null);
+                  setTool('select');
+                } else if (event.key === 'Enter' && placing) {
+                  placeSymbol(placing, cursor[0], cursor[1]);
+                  if (!event.shiftKey) setPlacing(null);
+                }
+              }}
               onWheel={(event) => {
-                setView((current) => ({
-                  ...current,
-                  scale: Math.min(20, Math.max(1, current.scale * (event.deltaY < 0 ? 1.1 : 0.9))),
-                }));
+                if (preferences.wheelAction === 'pan') {
+                  setView((current) => ({
+                    ...current,
+                    x: current.x - event.deltaX,
+                    y: current.y - event.deltaY,
+                  }));
+                } else {
+                  setView((current) => ({
+                    ...current,
+                    scale: Math.min(
+                      20,
+                      Math.max(1, current.scale * (event.deltaY < 0 ? 1.1 : 0.9)),
+                    ),
+                  }));
+                }
               }}
               onPointerMove={(event) => {
+                if (event.pointerType === 'touch' && !preferences.touchEnabled) return;
+                if (pointersRef.current.has(event.pointerId)) {
+                  pointersRef.current.set(event.pointerId, { x: event.clientX, y: event.clientY });
+                }
+                if (pointersRef.current.size === 2 && pinchRef.current) {
+                  const [a, b] = [...pointersRef.current.values()];
+                  const distance = Math.hypot(a!.x - b!.x, a!.y - b!.y);
+                  if (preferences.pinchZoom && pinchRef.current.distance > 0) {
+                    const scale = Math.min(
+                      20,
+                      Math.max(1, pinchRef.current.scale * (distance / pinchRef.current.distance)),
+                    );
+                    setView((current) => ({ ...current, scale }));
+                  }
+                  if (preferences.twoFingerPan) {
+                    const midX = (a!.x + b!.x) / 2;
+                    const midY = (a!.y + b!.y) / 2;
+                    setView((current) => ({
+                      ...current,
+                      x: current.x + (midX - pinchRef.current!.x),
+                      y: current.y + (midY - pinchRef.current!.y),
+                    }));
+                    pinchRef.current = { ...pinchRef.current, x: midX, y: midY };
+                  }
+                  return;
+                }
                 const point = toSheet(event);
                 setCursor(point);
                 if (panRef.current) {
@@ -708,6 +1086,20 @@ export function KicadPanel() {
                 }
               }}
               onPointerDown={(event) => {
+                if (event.pointerType === 'touch' && !preferences.touchEnabled) return;
+                pointersRef.current.set(event.pointerId, { x: event.clientX, y: event.clientY });
+                if (pointersRef.current.size === 2) {
+                  const [a, b] = [...pointersRef.current.values()];
+                  pinchRef.current = {
+                    distance: Math.hypot(a!.x - b!.x, a!.y - b!.y),
+                    scale: view.scale,
+                    x: (a!.x + b!.x) / 2,
+                    y: (a!.y + b!.y) / 2,
+                  };
+                  dragRef.current = null;
+                  panRef.current = null;
+                  return;
+                }
                 const point = toSheet(event);
                 if (event.button === 1 || event.altKey) {
                   panRef.current = {
@@ -758,7 +1150,15 @@ export function KicadPanel() {
                 if (hit)
                   dragRef.current = { uuid: hit.uuid, dx: point[0] - hit.x, dy: point[1] - hit.y };
               }}
-              onPointerUp={() => {
+              onPointerUp={(event) => {
+                pointersRef.current.delete(event.pointerId);
+                if (pointersRef.current.size < 2) pinchRef.current = null;
+                dragRef.current = null;
+                panRef.current = null;
+              }}
+              onPointerCancel={(event) => {
+                pointersRef.current.delete(event.pointerId);
+                pinchRef.current = null;
                 dragRef.current = null;
                 panRef.current = null;
               }}

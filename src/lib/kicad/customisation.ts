@@ -66,7 +66,16 @@ const cmd = (
   kicadBinding: string,
   description: string,
   keywords: string[] = [],
-): PcbCommand => ({ id, label, editor, category, dockflowBinding, kicadBinding, description, keywords });
+): PcbCommand => ({
+  id,
+  label,
+  editor,
+  category,
+  dockflowBinding,
+  kicadBinding,
+  description,
+  keywords,
+});
 
 /**
  * Every editor command the panel can run. Bindings are per editor:
@@ -77,69 +86,547 @@ const cmd = (
  */
 export const PCB_COMMANDS: PcbCommand[] = [
   // Global: sub-editor switching + project actions
-  cmd('kicad.editor.schematic', 'Show schematic editor', 'global', 'Editors', 'mod+alt+1', '', 'Switch to the schematic sub-editor', ['sheet']),
-  cmd('kicad.editor.pcb', 'Show PCB editor', 'global', 'Editors', 'mod+alt+2', '', 'Switch to the PCB layout sub-editor', ['board', 'layout']),
-  cmd('kicad.editor.symbol', 'Show symbol editor', 'global', 'Editors', 'mod+alt+3', '', 'Switch to the symbol sub-editor'),
-  cmd('kicad.editor.footprint', 'Show footprint editor', 'global', 'Editors', 'mod+alt+4', '', 'Switch to the footprint sub-editor'),
-  cmd('kicad.editor.3d', 'Show 3D viewer', 'global', 'Editors', 'mod+alt+5', 'alt+3', 'Switch to the 3D board viewer'),
-  cmd('kicad.editor.calculators', 'Show calculators', 'global', 'Editors', 'mod+alt+6', '', 'Switch to the calculator suite'),
-  cmd('kicad.editor.simulation', 'Show simulation', 'global', 'Editors', 'mod+alt+7', '', 'Switch to SPICE simulation'),
-  cmd('kicad.editor.outputs', 'Show outputs', 'global', 'Editors', 'mod+alt+8', '', 'Switch to manufacturing outputs', ['gerber', 'fabrication']),
-  cmd('kicad.editor.transfer', 'Show transfer', 'global', 'Editors', '', '', 'Switch to import/export transfer'),
-  cmd('kicad.editor.libraries', 'Show libraries', 'global', 'Editors', '', '', 'Switch to libraries and content manager'),
-  cmd('kicad.editor.scripting', 'Show scripting', 'global', 'Editors', '', '', 'Switch to Python scripting and CLI'),
-  cmd('kicad.editor.preferences', 'Show preferences', 'global', 'Editors', 'mod+alt+,', 'mod+,', 'Switch to PCB preferences, keymaps and themes', ['settings', 'hotkeys', 'keybindings']),
-  cmd('kicad.updatePcb', 'Update PCB from schematic', 'global', 'Project', 'mod+alt+u', 'f8', 'Forward-annotate schematic changes onto the board', ['f8', 'annotation', 'sync']),
-  cmd('kicad.annotate', 'Annotate schematic', 'global', 'Project', '', '', 'Assign reference designators', ['references', 'renumber']),
-  cmd('kicad.archive', 'Archive project', 'global', 'Project', '', '', 'Download the project as a .zip archive'),
-  cmd('kicad.help', 'PCB help and hotkey reference', 'global', 'Help', 'mod+alt+h', '', 'Open preferences at the command and hotkey reference', ['manual', 'documentation']),
+  cmd(
+    'kicad.editor.schematic',
+    'Show schematic editor',
+    'global',
+    'Editors',
+    'mod+alt+1',
+    '',
+    'Switch to the schematic sub-editor',
+    ['sheet'],
+  ),
+  cmd(
+    'kicad.editor.pcb',
+    'Show PCB editor',
+    'global',
+    'Editors',
+    'mod+alt+2',
+    '',
+    'Switch to the PCB layout sub-editor',
+    ['board', 'layout'],
+  ),
+  cmd(
+    'kicad.editor.symbol',
+    'Show symbol editor',
+    'global',
+    'Editors',
+    'mod+alt+3',
+    '',
+    'Switch to the symbol sub-editor',
+  ),
+  cmd(
+    'kicad.editor.footprint',
+    'Show footprint editor',
+    'global',
+    'Editors',
+    'mod+alt+4',
+    '',
+    'Switch to the footprint sub-editor',
+  ),
+  cmd(
+    'kicad.editor.3d',
+    'Show 3D viewer',
+    'global',
+    'Editors',
+    'mod+alt+5',
+    'alt+3',
+    'Switch to the 3D board viewer',
+  ),
+  cmd(
+    'kicad.editor.calculators',
+    'Show calculators',
+    'global',
+    'Editors',
+    'mod+alt+6',
+    '',
+    'Switch to the calculator suite',
+  ),
+  cmd(
+    'kicad.editor.simulation',
+    'Show simulation',
+    'global',
+    'Editors',
+    'mod+alt+7',
+    '',
+    'Switch to SPICE simulation',
+  ),
+  cmd(
+    'kicad.editor.outputs',
+    'Show outputs',
+    'global',
+    'Editors',
+    'mod+alt+8',
+    '',
+    'Switch to manufacturing outputs',
+    ['gerber', 'fabrication'],
+  ),
+  cmd(
+    'kicad.editor.transfer',
+    'Show transfer',
+    'global',
+    'Editors',
+    '',
+    '',
+    'Switch to import/export transfer',
+  ),
+  cmd(
+    'kicad.editor.libraries',
+    'Show libraries',
+    'global',
+    'Editors',
+    '',
+    '',
+    'Switch to libraries and content manager',
+  ),
+  cmd(
+    'kicad.editor.scripting',
+    'Show scripting',
+    'global',
+    'Editors',
+    '',
+    '',
+    'Switch to Python scripting and CLI',
+  ),
+  cmd(
+    'kicad.editor.preferences',
+    'Show preferences',
+    'global',
+    'Editors',
+    'mod+alt+,',
+    'mod+,',
+    'Switch to PCB preferences, keymaps and themes',
+    ['settings', 'hotkeys', 'keybindings'],
+  ),
+  cmd(
+    'kicad.updatePcb',
+    'Update PCB from schematic',
+    'global',
+    'Project',
+    'mod+alt+u',
+    'f8',
+    'Forward-annotate schematic changes onto the board',
+    ['f8', 'annotation', 'sync'],
+  ),
+  cmd(
+    'kicad.annotate',
+    'Annotate schematic',
+    'global',
+    'Project',
+    '',
+    '',
+    'Assign reference designators',
+    ['references', 'renumber'],
+  ),
+  cmd(
+    'kicad.archive',
+    'Archive project',
+    'global',
+    'Project',
+    '',
+    '',
+    'Download the project as a .zip archive',
+  ),
+  cmd(
+    'kicad.help',
+    'PCB help and hotkey reference',
+    'global',
+    'Help',
+    'mod+alt+h',
+    '',
+    'Open preferences at the command and hotkey reference',
+    ['manual', 'documentation'],
+  ),
   // Schematic
-  cmd('kicad.schematic.select', 'Select tool', 'schematic', 'Tools', 'mod+alt+v', 'escape', 'Return to the selection tool'),
-  cmd('kicad.schematic.addSymbol', 'Add symbol', 'schematic', 'Tools', 'mod+alt+a', 'a', 'Search the symbol library and place a symbol', ['place', 'component']),
-  cmd('kicad.schematic.wire', 'Draw wire', 'schematic', 'Tools', 'mod+alt+w', 'w', 'Draw an orthogonal wire between pins', ['net', 'connection']),
-  cmd('kicad.schematic.label', 'Add net label', 'schematic', 'Tools', 'mod+alt+l', 'l', 'Place a net label', ['net name']),
-  cmd('kicad.schematic.deleteTool', 'Delete tool', 'schematic', 'Tools', '', 'd', 'Click items to delete them', ['erase']),
-  cmd('kicad.schematic.rotate', 'Rotate selection', 'schematic', 'Edit', 'mod+alt+r', 'r', 'Rotate the selected symbol by 90 degrees'),
-  cmd('kicad.schematic.mirrorX', 'Mirror selection horizontally', 'schematic', 'Edit', '', 'x', 'Mirror the selected symbol around the X axis', ['flip']),
-  cmd('kicad.schematic.mirrorY', 'Mirror selection vertically', 'schematic', 'Edit', '', 'y', 'Mirror the selected symbol around the Y axis', ['flip']),
-  cmd('kicad.schematic.duplicate', 'Duplicate selection', 'schematic', 'Edit', 'mod+alt+d', 'c', 'Copy the selected symbol next to the original', ['copy']),
-  cmd('kicad.schematic.delete', 'Delete selection', 'schematic', 'Edit', 'delete', 'delete', 'Delete the selected symbol, wire or label', ['remove']),
-  cmd('kicad.schematic.editValue', 'Edit selected value', 'schematic', 'Edit', 'mod+alt+e', 'e', 'Edit the value field of the selected symbol', ['properties']),
-  cmd('kicad.schematic.nudgeLeft', 'Nudge selection left', 'schematic', 'Edit', 'arrowleft', 'arrowleft', 'Move the selection one grid step left', ['keyboard', 'move']),
-  cmd('kicad.schematic.nudgeRight', 'Nudge selection right', 'schematic', 'Edit', 'arrowright', 'arrowright', 'Move the selection one grid step right', ['keyboard', 'move']),
-  cmd('kicad.schematic.nudgeUp', 'Nudge selection up', 'schematic', 'Edit', 'arrowup', 'arrowup', 'Move the selection one grid step up', ['keyboard', 'move']),
-  cmd('kicad.schematic.nudgeDown', 'Nudge selection down', 'schematic', 'Edit', 'arrowdown', 'arrowdown', 'Move the selection one grid step down', ['keyboard', 'move']),
-  cmd('kicad.schematic.zoomIn', 'Zoom in', 'schematic', 'View', 'mod+alt+=', 'f1', 'Zoom the schematic canvas in'),
-  cmd('kicad.schematic.zoomOut', 'Zoom out', 'schematic', 'View', 'mod+alt+-', 'f2', 'Zoom the schematic canvas out'),
-  cmd('kicad.schematic.zoomFit', 'Zoom to fit', 'schematic', 'View', 'mod+alt+0', 'home', 'Fit the whole sheet in the canvas'),
-  cmd('kicad.schematic.new', 'New schematic', 'schematic', 'File', '', '', 'Start an empty schematic'),
-  cmd('kicad.schematic.import', 'Import schematic', 'schematic', 'File', '', '', 'Import a .kicad_sch file'),
-  cmd('kicad.schematic.export', 'Export schematic', 'schematic', 'File', '', '', 'Download the schematic as .kicad_sch'),
-  cmd('kicad.schematic.erc', 'Export ERC report', 'schematic', 'Inspect', '', '', 'Download the electrical rules check report', ['rules', 'markers']),
-  cmd('kicad.schematic.netlist', 'Export netlist', 'schematic', 'File', '', '', 'Download the KiCad netlist'),
-  cmd('kicad.schematic.bom', 'Export BOM', 'schematic', 'File', '', '', 'Download the bill of materials as CSV'),
+  cmd(
+    'kicad.schematic.select',
+    'Select tool',
+    'schematic',
+    'Tools',
+    'mod+alt+v',
+    'escape',
+    'Return to the selection tool',
+  ),
+  cmd(
+    'kicad.schematic.addSymbol',
+    'Add symbol',
+    'schematic',
+    'Tools',
+    'mod+alt+a',
+    'a',
+    'Search the symbol library and place a symbol',
+    ['place', 'component'],
+  ),
+  cmd(
+    'kicad.schematic.wire',
+    'Draw wire',
+    'schematic',
+    'Tools',
+    'mod+alt+w',
+    'w',
+    'Draw an orthogonal wire between pins',
+    ['net', 'connection'],
+  ),
+  cmd(
+    'kicad.schematic.label',
+    'Add net label',
+    'schematic',
+    'Tools',
+    'mod+alt+l',
+    'l',
+    'Place a net label',
+    ['net name'],
+  ),
+  cmd(
+    'kicad.schematic.deleteTool',
+    'Delete tool',
+    'schematic',
+    'Tools',
+    '',
+    'd',
+    'Click items to delete them',
+    ['erase'],
+  ),
+  cmd(
+    'kicad.schematic.rotate',
+    'Rotate selection',
+    'schematic',
+    'Edit',
+    'mod+alt+r',
+    'r',
+    'Rotate the selected symbol by 90 degrees',
+  ),
+  cmd(
+    'kicad.schematic.mirrorX',
+    'Mirror selection horizontally',
+    'schematic',
+    'Edit',
+    '',
+    'x',
+    'Mirror the selected symbol around the X axis',
+    ['flip'],
+  ),
+  cmd(
+    'kicad.schematic.mirrorY',
+    'Mirror selection vertically',
+    'schematic',
+    'Edit',
+    '',
+    'y',
+    'Mirror the selected symbol around the Y axis',
+    ['flip'],
+  ),
+  cmd(
+    'kicad.schematic.duplicate',
+    'Duplicate selection',
+    'schematic',
+    'Edit',
+    'mod+alt+d',
+    'c',
+    'Copy the selected symbol next to the original',
+    ['copy'],
+  ),
+  cmd(
+    'kicad.schematic.delete',
+    'Delete selection',
+    'schematic',
+    'Edit',
+    'delete',
+    'delete',
+    'Delete the selected symbol, wire or label',
+    ['remove'],
+  ),
+  cmd(
+    'kicad.schematic.editValue',
+    'Edit selected value',
+    'schematic',
+    'Edit',
+    'mod+alt+e',
+    'e',
+    'Edit the value field of the selected symbol',
+    ['properties'],
+  ),
+  cmd(
+    'kicad.schematic.nudgeLeft',
+    'Nudge selection left',
+    'schematic',
+    'Edit',
+    'arrowleft',
+    'arrowleft',
+    'Move the selection one grid step left',
+    ['keyboard', 'move'],
+  ),
+  cmd(
+    'kicad.schematic.nudgeRight',
+    'Nudge selection right',
+    'schematic',
+    'Edit',
+    'arrowright',
+    'arrowright',
+    'Move the selection one grid step right',
+    ['keyboard', 'move'],
+  ),
+  cmd(
+    'kicad.schematic.nudgeUp',
+    'Nudge selection up',
+    'schematic',
+    'Edit',
+    'arrowup',
+    'arrowup',
+    'Move the selection one grid step up',
+    ['keyboard', 'move'],
+  ),
+  cmd(
+    'kicad.schematic.nudgeDown',
+    'Nudge selection down',
+    'schematic',
+    'Edit',
+    'arrowdown',
+    'arrowdown',
+    'Move the selection one grid step down',
+    ['keyboard', 'move'],
+  ),
+  cmd(
+    'kicad.schematic.zoomIn',
+    'Zoom in',
+    'schematic',
+    'View',
+    'mod+alt+=',
+    'f1',
+    'Zoom the schematic canvas in',
+  ),
+  cmd(
+    'kicad.schematic.zoomOut',
+    'Zoom out',
+    'schematic',
+    'View',
+    'mod+alt+-',
+    'f2',
+    'Zoom the schematic canvas out',
+  ),
+  cmd(
+    'kicad.schematic.zoomFit',
+    'Zoom to fit',
+    'schematic',
+    'View',
+    'mod+alt+0',
+    'home',
+    'Fit the whole sheet in the canvas',
+  ),
+  cmd(
+    'kicad.schematic.new',
+    'New schematic',
+    'schematic',
+    'File',
+    '',
+    '',
+    'Start an empty schematic',
+  ),
+  cmd(
+    'kicad.schematic.import',
+    'Import schematic',
+    'schematic',
+    'File',
+    '',
+    '',
+    'Import a .kicad_sch file',
+  ),
+  cmd(
+    'kicad.schematic.export',
+    'Export schematic',
+    'schematic',
+    'File',
+    '',
+    '',
+    'Download the schematic as .kicad_sch',
+  ),
+  cmd(
+    'kicad.schematic.erc',
+    'Export ERC report',
+    'schematic',
+    'Inspect',
+    '',
+    '',
+    'Download the electrical rules check report',
+    ['rules', 'markers'],
+  ),
+  cmd(
+    'kicad.schematic.netlist',
+    'Export netlist',
+    'schematic',
+    'File',
+    '',
+    '',
+    'Download the KiCad netlist',
+  ),
+  cmd(
+    'kicad.schematic.bom',
+    'Export BOM',
+    'schematic',
+    'File',
+    '',
+    '',
+    'Download the bill of materials as CSV',
+  ),
   // PCB
-  cmd('kicad.pcb.select', 'Select tool', 'pcb', 'Tools', 'mod+alt+v', 'escape', 'Return to the selection tool'),
-  cmd('kicad.pcb.route', 'Route track', 'pcb', 'Tools', 'mod+alt+x', 'x', 'Route a track between pads', ['track', 'routing']),
-  cmd('kicad.pcb.via', 'Place via', 'pcb', 'Tools', 'mod+alt+shift+v', 'v', 'Place a via while routing or standalone'),
-  cmd('kicad.pcb.zone', 'Copper zone', 'pcb', 'Tools', '', 'shift+z', 'Draw a copper pour zone', ['pour', 'plane']),
-  cmd('kicad.pcb.outline', 'Draw board outline', 'pcb', 'Tools', '', '', 'Draw the Edge.Cuts board outline'),
-  cmd('kicad.pcb.rotate', 'Rotate selection', 'pcb', 'Edit', 'mod+alt+r', 'r', 'Rotate the selected footprint'),
-  cmd('kicad.pcb.flip', 'Flip selection', 'pcb', 'Edit', 'mod+alt+f', 'f', 'Flip the selected footprint to the other side'),
-  cmd('kicad.pcb.delete', 'Delete selection', 'pcb', 'Edit', 'delete', 'delete', 'Delete the selected board item', ['remove']),
-  cmd('kicad.pcb.fillZones', 'Fill all zones', 'pcb', 'Edit', '', 'b', 'Refill every copper zone', ['pour']),
+  cmd(
+    'kicad.pcb.select',
+    'Select tool',
+    'pcb',
+    'Tools',
+    'mod+alt+v',
+    'escape',
+    'Return to the selection tool',
+  ),
+  cmd(
+    'kicad.pcb.route',
+    'Route track',
+    'pcb',
+    'Tools',
+    'mod+alt+x',
+    'x',
+    'Route a track between pads',
+    ['track', 'routing'],
+  ),
+  cmd(
+    'kicad.pcb.via',
+    'Place via',
+    'pcb',
+    'Tools',
+    'mod+alt+shift+v',
+    'v',
+    'Place a via while routing or standalone',
+  ),
+  cmd('kicad.pcb.zone', 'Copper zone', 'pcb', 'Tools', '', 'shift+z', 'Draw a copper pour zone', [
+    'pour',
+    'plane',
+  ]),
+  cmd(
+    'kicad.pcb.outline',
+    'Draw board outline',
+    'pcb',
+    'Tools',
+    '',
+    '',
+    'Draw the Edge.Cuts board outline',
+  ),
+  cmd(
+    'kicad.pcb.rotate',
+    'Rotate selection',
+    'pcb',
+    'Edit',
+    'mod+alt+r',
+    'r',
+    'Rotate the selected footprint',
+  ),
+  cmd(
+    'kicad.pcb.flip',
+    'Flip selection',
+    'pcb',
+    'Edit',
+    'mod+alt+f',
+    'f',
+    'Flip the selected footprint to the other side',
+  ),
+  cmd(
+    'kicad.pcb.delete',
+    'Delete selection',
+    'pcb',
+    'Edit',
+    'delete',
+    'delete',
+    'Delete the selected board item',
+    ['remove'],
+  ),
+  cmd('kicad.pcb.fillZones', 'Fill all zones', 'pcb', 'Edit', '', 'b', 'Refill every copper zone', [
+    'pour',
+  ]),
   cmd('kicad.pcb.import', 'Import board', 'pcb', 'File', '', '', 'Import a .kicad_pcb file'),
-  cmd('kicad.pcb.export', 'Export board', 'pcb', 'File', '', '', 'Download the board as .kicad_pcb'),
-  cmd('kicad.pcb.drc', 'Export DRC report', 'pcb', 'Inspect', '', '', 'Download the design rules check report', ['rules', 'markers']),
-  cmd('kicad.pcb.fabrication', 'Fabrication outputs', 'pcb', 'File', '', '', 'Download Gerber, drill and position files', ['gerber']),
+  cmd(
+    'kicad.pcb.export',
+    'Export board',
+    'pcb',
+    'File',
+    '',
+    '',
+    'Download the board as .kicad_pcb',
+  ),
+  cmd(
+    'kicad.pcb.drc',
+    'Export DRC report',
+    'pcb',
+    'Inspect',
+    '',
+    '',
+    'Download the design rules check report',
+    ['rules', 'markers'],
+  ),
+  cmd(
+    'kicad.pcb.fabrication',
+    'Fabrication outputs',
+    'pcb',
+    'File',
+    '',
+    '',
+    'Download Gerber, drill and position files',
+    ['gerber'],
+  ),
   // Symbol / footprint editors (catalogue entries; editors own handlers)
   cmd('kicad.symbol.addPin', 'Add pin', 'symbol', 'Tools', '', 'p', 'Add a pin to the symbol'),
-  cmd('kicad.symbol.check', 'Check symbol', 'symbol', 'Inspect', '', '', 'Run the symbol/KLC checker'),
-  cmd('kicad.footprint.addPad', 'Add pad', 'footprint', 'Tools', '', 'p', 'Add a pad to the footprint'),
-  cmd('kicad.footprint.check', 'Check footprint', 'footprint', 'Inspect', '', '', 'Run the footprint checker'),
-  cmd('kicad.3d.resetView', 'Reset 3D view', '3d', 'View', '', 'home', 'Return the 3D camera to the preset view'),
-  cmd('kicad.simulation.run', 'Run simulation', 'simulation', 'Run', '', 'f5', 'Run the configured SPICE analysis'),
-  cmd('kicad.scripting.run', 'Run script', 'scripting', 'Run', 'mod+enter', 'mod+enter', 'Run the Python script in the console'),
+  cmd(
+    'kicad.symbol.check',
+    'Check symbol',
+    'symbol',
+    'Inspect',
+    '',
+    '',
+    'Run the symbol/KLC checker',
+  ),
+  cmd(
+    'kicad.footprint.addPad',
+    'Add pad',
+    'footprint',
+    'Tools',
+    '',
+    'p',
+    'Add a pad to the footprint',
+  ),
+  cmd(
+    'kicad.footprint.check',
+    'Check footprint',
+    'footprint',
+    'Inspect',
+    '',
+    '',
+    'Run the footprint checker',
+  ),
+  cmd(
+    'kicad.3d.resetView',
+    'Reset 3D view',
+    '3d',
+    'View',
+    '',
+    'home',
+    'Return the 3D camera to the preset view',
+  ),
+  cmd(
+    'kicad.simulation.run',
+    'Run simulation',
+    'simulation',
+    'Run',
+    '',
+    'f5',
+    'Run the configured SPICE analysis',
+  ),
+  cmd(
+    'kicad.scripting.run',
+    'Run script',
+    'scripting',
+    'Run',
+    'mod+enter',
+    'mod+enter',
+    'Run the Python script in the console',
+  ),
 ];
 
 export type KeymapPreset = 'dockflow' | 'kicad';
@@ -316,7 +803,23 @@ export const PCB_THEMES: PcbTheme[] = [
       ratsnest: '#78c8ff',
       selection: '#ffd24d',
       text: '#e8e8e8',
-      layers: layerSet(['#c83434', '#3456c8', '#34c86e', '#c8b434', '#f5f5f5', '#c8c8c8', '#7a2ea0', '#5a2e7a', '#f2e33c', '#8a8a8a', '#6a6a6a', '#9a9a9a', '#7a7a7a', '#4da3ff', '#ff8a4d']),
+      layers: layerSet([
+        '#c83434',
+        '#3456c8',
+        '#34c86e',
+        '#c8b434',
+        '#f5f5f5',
+        '#c8c8c8',
+        '#7a2ea0',
+        '#5a2e7a',
+        '#f2e33c',
+        '#8a8a8a',
+        '#6a6a6a',
+        '#9a9a9a',
+        '#7a7a7a',
+        '#4da3ff',
+        '#ff8a4d',
+      ]),
     },
   },
   {
@@ -342,7 +845,23 @@ export const PCB_THEMES: PcbTheme[] = [
       ratsnest: '#0057b8',
       selection: '#b45309',
       text: '#1a1a1a',
-      layers: layerSet(['#c83434', '#3456c8', '#1e8c4e', '#8c7a1e', '#333333', '#555555', '#7a2ea0', '#5a2e7a', '#8c7a1e', '#666666', '#888888', '#555555', '#777777', '#0057b8', '#c2410c']),
+      layers: layerSet([
+        '#c83434',
+        '#3456c8',
+        '#1e8c4e',
+        '#8c7a1e',
+        '#333333',
+        '#555555',
+        '#7a2ea0',
+        '#5a2e7a',
+        '#8c7a1e',
+        '#666666',
+        '#888888',
+        '#555555',
+        '#777777',
+        '#0057b8',
+        '#c2410c',
+      ]),
     },
   },
   {
@@ -368,7 +887,23 @@ export const PCB_THEMES: PcbTheme[] = [
       ratsnest: '#c8c8c8',
       selection: '#ffffff',
       text: '#ffffff',
-      layers: layerSet(['#c80000', '#0000c8', '#00c800', '#c8c800', '#ffffff', '#c8c8c8', '#840084', '#5a005a', '#c8c800', '#848484', '#646464', '#9a9a9a', '#7a7a7a', '#00c8c8', '#c86400']),
+      layers: layerSet([
+        '#c80000',
+        '#0000c8',
+        '#00c800',
+        '#c8c800',
+        '#ffffff',
+        '#c8c8c8',
+        '#840084',
+        '#5a005a',
+        '#c8c800',
+        '#848484',
+        '#646464',
+        '#9a9a9a',
+        '#7a7a7a',
+        '#00c8c8',
+        '#c86400',
+      ]),
     },
   },
   {
@@ -394,7 +929,23 @@ export const PCB_THEMES: PcbTheme[] = [
       ratsnest: '#ffffff',
       selection: '#ffff00',
       text: '#ffffff',
-      layers: layerSet(['#ff5555', '#5555ff', '#55ff55', '#ffff55', '#ffffff', '#dddddd', '#ff55ff', '#bb55bb', '#ffff00', '#bbbbbb', '#999999', '#cccccc', '#aaaaaa', '#00ffff', '#ffaa00']),
+      layers: layerSet([
+        '#ff5555',
+        '#5555ff',
+        '#55ff55',
+        '#ffff55',
+        '#ffffff',
+        '#dddddd',
+        '#ff55ff',
+        '#bb55bb',
+        '#ffff00',
+        '#bbbbbb',
+        '#999999',
+        '#cccccc',
+        '#aaaaaa',
+        '#00ffff',
+        '#ffaa00',
+      ]),
     },
   },
   {
@@ -420,7 +971,23 @@ export const PCB_THEMES: PcbTheme[] = [
       ratsnest: '#000000',
       selection: '#cc6600',
       text: '#000000',
-      layers: layerSet(['#cc0000', '#0000cc', '#007700', '#776600', '#000000', '#333333', '#770077', '#550055', '#776600', '#444444', '#666666', '#333333', '#555555', '#006666', '#994d00']),
+      layers: layerSet([
+        '#cc0000',
+        '#0000cc',
+        '#007700',
+        '#776600',
+        '#000000',
+        '#333333',
+        '#770077',
+        '#550055',
+        '#776600',
+        '#444444',
+        '#666666',
+        '#333333',
+        '#555555',
+        '#006666',
+        '#994d00',
+      ]),
     },
   },
   {
@@ -456,10 +1023,7 @@ export function themeById(id: string): PcbTheme {
 }
 
 /** Assign palette colours to arbitrary layer names, stable by index. */
-export function assignLayerColours(
-  layers: string[],
-  theme: PcbTheme,
-): Record<string, string> {
+export function assignLayerColours(layers: string[], theme: PcbTheme): Record<string, string> {
   const fallback = Object.values(theme.board.layers);
   return Object.fromEntries(
     layers.map((layer, index) => [
@@ -603,10 +1167,9 @@ const pick = <T extends string>(value: unknown, allowed: readonly T[], fallback:
 /** Repair arbitrary persisted JSON into valid preferences. */
 export function normalizePcbPreferences(input: unknown): PcbPreferences {
   const raw = (typeof input === 'object' && input !== null ? input : {}) as Record<string, unknown>;
-  const gridRaw = (typeof raw.gridMm === 'object' && raw.gridMm !== null ? raw.gridMm : {}) as Record<
-    string,
-    unknown
-  >;
+  const gridRaw = (
+    typeof raw.gridMm === 'object' && raw.gridMm !== null ? raw.gridMm : {}
+  ) as Record<string, unknown>;
   const gridMm: Record<string, number> = {};
   for (const [editor, fallback] of Object.entries(DEFAULT_PCB_PREFERENCES.gridMm)) {
     gridMm[editor] = clamp(gridRaw[editor], 0.01, 25.4, fallback);
@@ -719,11 +1282,7 @@ export const PCB_HELP_TOPICS: PcbHelpTopic[] = [
   },
 ];
 
-const fold = (text: string): string =>
-  text
-    .normalize('NFD')
-    .replace(/[̀-ͯ]/g, '')
-    .toLowerCase();
+const fold = (text: string): string => text.normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase();
 
 export interface PcbHelpResult {
   kind: 'command' | 'topic';
@@ -795,7 +1354,10 @@ export function searchPcbOmnibar(
     }
     const label = fold(entry.label);
     if (!label.includes(needle) && !fold(entry.description).includes(needle)) return;
-    entries.push({ ...entry, score: label.startsWith(needle) ? 2 : label.includes(needle) ? 1 : 0 });
+    entries.push({
+      ...entry,
+      score: label.startsWith(needle) ? 2 : label.includes(needle) ? 1 : 0,
+    });
   };
   for (const symbol of index.symbols) {
     add({
@@ -819,7 +1381,13 @@ export function searchPcbOmnibar(
     add({ kind: 'net', id: `net:${net}`, label: net, description: 'Net', group: 'Nets' });
   }
   for (const sheet of index.sheets) {
-    add({ kind: 'sheet', id: `sheet:${sheet}`, label: sheet, description: 'Sheet', group: 'Sheets' });
+    add({
+      kind: 'sheet',
+      id: `sheet:${sheet}`,
+      label: sheet,
+      description: 'Sheet',
+      group: 'Sheets',
+    });
   }
   for (const command of PCB_COMMANDS) {
     add({
@@ -851,7 +1419,8 @@ export type PcbContextTargetType =
   | 'kicad-zone'
   | 'kicad-net'
   | 'kicad-sheet'
-  | 'kicad-canvas';
+  | 'kicad-canvas'
+  | 'kicad-board-canvas';
 
 export const PCB_CONTEXT_TARGETS: PcbContextTargetType[] = [
   'kicad-symbol',
@@ -865,6 +1434,7 @@ export const PCB_CONTEXT_TARGETS: PcbContextTargetType[] = [
   'kicad-net',
   'kicad-sheet',
   'kicad-canvas',
+  'kicad-board-canvas',
 ];
 
 /** Command ids offered for each right-click target type, in order. */
@@ -899,6 +1469,14 @@ export function contextCommandIdsFor(target: string): string[] {
         'kicad.schematic.wire',
         'kicad.schematic.label',
         'kicad.schematic.zoomFit',
+        'kicad.editor.preferences',
+      ];
+    case 'kicad-board-canvas':
+      return [
+        'kicad.pcb.route',
+        'kicad.pcb.via',
+        'kicad.pcb.zone',
+        'kicad.pcb.fillZones',
         'kicad.editor.preferences',
       ];
     default:
@@ -1014,9 +1592,7 @@ export function mirrorItem<T extends PlaceableItem>(
   axis: 'x' | 'y',
 ): T[] {
   return items.map((item) =>
-    item.uuid === uuid
-      ? { ...item, mirror: item.mirror === axis ? undefined : axis }
-      : item,
+    item.uuid === uuid ? { ...item, mirror: item.mirror === axis ? undefined : axis } : item,
   );
 }
 
