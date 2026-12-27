@@ -845,3 +845,14 @@ Older entries: `docs/maintenance-log-archive.md`.
   (= menu radius − menu padding, padding derives from density token).
   Consumed centrally by data-slot in index.css; defaults reproduce
   stock. STYLING-ENGINE §G complete (124 done / 107 open).
+- 2026-12-27: Image slice 4 (retouch + filters, plan
+  `docs/plans/photoshop-editor.md` §8): `src/server/image-filters.ts`
+  (45 classic filters, retouch stroke engine, diffusion content-aware
+  fill, patch), smart-filter stack on `ImageLayer.smartFilters` applied
+  in `renderLayerWithStyles`, router `image.applyFilter` +
+  smart-filter CRUD/reorder + `retouchStroke`/`contentAwareFill`/`patch`
+  (auto-MCP), panel retouch tools + Retouch & Filters section. Slice 3
+  branch merged into the slice-4 worktree first (it was unmerged).
+  Verified `scripts/image-smoke.ts` (clone/dodge/sponge, blur bleed,
+  seeded noise, selection-confined filter, CAF inpaint, patch, smart
+  filter enable/disable, liquify).

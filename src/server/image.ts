@@ -29,9 +29,17 @@ import {
   rotateDocument,
   sampleColor,
   savePsd,
+  selectionMask,
   transformLayer,
   trimDocument,
 } from './image-core';
+import {
+  applyFilterToLayer,
+  applyRetouchStroke,
+  contentAwareFillLayer,
+  type FilterId,
+  patchLayer,
+} from './image-filters';
 import { protectedProcedure, t } from './procedure';
 
 /** Image editor router. Every procedure auto-exposes as an MCP tool
@@ -98,6 +106,75 @@ const rgbInput = z.object({
   b: z.number().int().min(0).max(255),
 });
 const b64 = z.string().max(96 * 1024 * 1024);
+const filterIdInput = z.enum([
+  'average',
+  'blur',
+  'blur-more',
+  'box-blur',
+  'gaussian-blur',
+  'motion-blur',
+  'radial-blur',
+  'surface-blur',
+  'smart-blur',
+  'sharpen',
+  'sharpen-edges',
+  'sharpen-more',
+  'unsharp-mask',
+  'smart-sharpen',
+  'add-noise',
+  'despeckle',
+  'dust-scratches',
+  'median',
+  'reduce-noise',
+  'mosaic',
+  'crystallize',
+  'facet',
+  'fragment',
+  'mezzotint',
+  'pointillize',
+  'pinch',
+  'spherize',
+  'twirl',
+  'ripple',
+  'wave',
+  'zigzag',
+  'polar-coordinates',
+  'shear',
+  'diffuse',
+  'emboss',
+  'find-edges',
+  'solarize',
+  'trace-contour',
+  'wind',
+  'clouds',
+  'difference-clouds',
+  'lens-flare',
+  'custom',
+  'high-pass',
+  'maximum',
+  'minimum',
+  'offset',
+]);
+const filterParamsInput = z
+  .object({
+    radius: z.number().min(0).max(500).optional(),
+    amount: z.number().min(-10).max(10).optional(),
+    angle: z.number().min(-720).max(720).optional(),
+    distance: z.number().min(0).max(2000).optional(),
+    threshold: z.number().min(0).max(255).optional(),
+    seed: z.number().int().optional(),
+    monochromatic: z.boolean().optional(),
+    cellSize: z.number().min(1).max(500).optional(),
+    centerX: z.number().min(0).max(1).optional(),
+    centerY: z.number().min(0).max(1).optional(),
+    offsetX: z.number().min(-16384).max(16384).optional(),
+    offsetY: z.number().min(-16384).max(16384).optional(),
+    wrap: z.enum(['wrap', 'repeat', 'transparent']).optional(),
+    kernel: z.array(z.number()).length(25).optional(),
+    kernelScale: z.number().optional(),
+    kernelOffset: z.number().optional(),
+  })
+  .default({});
 
 export const imageRouter = t.router({
   list: protectedProcedure.query(async ({ ctx }) => {
@@ -685,6 +762,175 @@ export const imageRouter = t.router({
     .mutation(({ ctx, input }) =>
       mutate(ctx.session.user.id, input.id, (doc) => {
         doc.comps = (doc.comps ?? []).filter((c) => c.id !== input.compId);
+        return doc;
+      }),
+    ),
+  applyFilter: protectedProcedure
+    .input(
+      layerInput.extend({
+        filter: filterIdInput,
+        params: filterParamsInput,
+        /** Non-destructive: append to the smart-filter stack (converts to smart). */
+        asSmartFilter: z.boolean().optional(),
+        opacity: z.number().min(0).max(1).optional(),
+      }),
+    )
+    .mutation(({ ctx, input }) =>
+      mutate(ctx.session.user.id, input.id, async (doc) => {
+        const i = doc.layers.findIndex((l) => l.id === input.layerId);
+        const layer = layerOf(doc, input.layerId);
+        if (input.asSmartFilter) {
+          const smart = layer.kind === 'smart' ? layer : convertToSmartObject(layer);
+          smart.smartFilters = [
+            ...(smart.smartFilters ?? []),
+            {
+              id: crypto.randomUUID(),
+              filter: input.filter as FilterId,
+              params: input.params,
+              enabled: true,
+              opacity: input.opacity ?? 1,
+            },
+          ];
+          doc.layers[i] = smart;
+        } else {
+          doc.layers[i] = await applyFilterToLayer(
+            layer,
+            input.filter as FilterId,
+            input.params,
+            selectionMask(doc),
+          );
+        }
+        return doc;
+      }),
+    ),
+  updateSmartFilter: protectedProcedure
+    .input(
+      layerInput.extend({
+        filterId: z.string(),
+        params: filterParamsInput.optional(),
+        enabled: z.boolean().optional(),
+        opacity: z.number().min(0).max(1).optional(),
+      }),
+    )
+    .mutation(({ ctx, input }) =>
+      mutate(ctx.session.user.id, input.id, (doc) => {
+        const entry = layerOf(doc, input.layerId).smartFilters?.find(
+          (f) => f.id === input.filterId,
+        );
+        if (entry) {
+          if (input.params) entry.params = { ...entry.params, ...input.params };
+          if (input.enabled !== undefined) entry.enabled = input.enabled;
+          if (input.opacity !== undefined) entry.opacity = input.opacity;
+        }
+        return doc;
+      }),
+    ),
+  deleteSmartFilter: protectedProcedure
+    .input(layerInput.extend({ filterId: z.string() }))
+    .mutation(({ ctx, input }) =>
+      mutate(ctx.session.user.id, input.id, (doc) => {
+        const layer = layerOf(doc, input.layerId);
+        layer.smartFilters = (layer.smartFilters ?? []).filter((f) => f.id !== input.filterId);
+        return doc;
+      }),
+    ),
+  moveSmartFilter: protectedProcedure
+    .input(layerInput.extend({ filterId: z.string(), direction: z.enum(['up', 'down']) }))
+    .mutation(({ ctx, input }) =>
+      mutate(ctx.session.user.id, input.id, (doc) => {
+        const filters = layerOf(doc, input.layerId).smartFilters ?? [];
+        const i = filters.findIndex((f) => f.id === input.filterId);
+        const j = input.direction === 'up' ? i - 1 : i + 1;
+        if (i >= 0 && j >= 0 && j < filters.length)
+          [filters[i], filters[j]] = [filters[j]!, filters[i]!];
+        return doc;
+      }),
+    ),
+  clearSmartFilters: protectedProcedure.input(layerInput).mutation(({ ctx, input }) =>
+    mutate(ctx.session.user.id, input.id, (doc) => {
+      layerOf(doc, input.layerId).smartFilters = [];
+      return doc;
+    }),
+  ),
+  retouchStroke: protectedProcedure
+    .input(
+      layerInput.extend({
+        tool: z.enum([
+          'clone',
+          'heal',
+          'spot-heal',
+          'blur',
+          'sharpen',
+          'smudge',
+          'dodge',
+          'burn',
+          'sponge-saturate',
+          'sponge-desaturate',
+          'liquify-forward',
+          'liquify-twirl',
+          'liquify-pucker',
+          'liquify-bloat',
+          'red-eye',
+        ]),
+        points: z
+          .array(z.object({ x: z.number(), y: z.number() }))
+          .min(1)
+          .max(10000),
+        size: z.number().min(1).max(1000),
+        hardness: z.number().min(0).max(1),
+        strength: z.number().min(0).max(1),
+        source: z.object({ x: z.number(), y: z.number() }).optional(),
+        range: z.enum(['shadows', 'midtones', 'highlights']).optional(),
+        amount: z.number().optional(),
+      }),
+    )
+    .mutation(({ ctx, input }) =>
+      mutate(ctx.session.user.id, input.id, async (doc) => {
+        const i = doc.layers.findIndex((l) => l.id === input.layerId);
+        doc.layers[i] = await applyRetouchStroke(
+          layerOf(doc, input.layerId),
+          input,
+          selectionMask(doc),
+        );
+        return doc;
+      }),
+    ),
+  contentAwareFill: protectedProcedure
+    .input(layerInput.extend({ output: z.enum(['current', 'new-layer']).optional() }))
+    .mutation(({ ctx, input }) =>
+      mutate(ctx.session.user.id, input.id, async (doc) => {
+        const mask = selectionMask(doc);
+        if (!mask) throw new TRPCError({ code: 'BAD_REQUEST', message: 'Select an area first' });
+        const i = doc.layers.findIndex((l) => l.id === input.layerId);
+        const filled = await contentAwareFillLayer(layerOf(doc, input.layerId), mask);
+        if (input.output === 'new-layer')
+          doc.layers.splice(i + 1, 0, {
+            ...filled,
+            id: crypto.randomUUID(),
+            name: 'Content-Aware Fill',
+          });
+        else doc.layers[i] = filled;
+        return doc;
+      }),
+    ),
+  patch: protectedProcedure
+    .input(
+      layerInput.extend({
+        offset: z.object({ x: z.number(), y: z.number() }).nullable(),
+        transparent: z.boolean().optional(),
+      }),
+    )
+    .mutation(({ ctx, input }) =>
+      mutate(ctx.session.user.id, input.id, async (doc) => {
+        const mask = selectionMask(doc);
+        if (!mask) throw new TRPCError({ code: 'BAD_REQUEST', message: 'Select an area first' });
+        const i = doc.layers.findIndex((l) => l.id === input.layerId);
+        doc.layers[i] = await patchLayer(
+          layerOf(doc, input.layerId),
+          mask,
+          input.offset,
+          input.transparent,
+        );
         return doc;
       }),
     ),
