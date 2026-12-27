@@ -1560,3 +1560,13 @@ Older entries: `docs/maintenance-log-archive.md`.
   end-of-media behaviour, retry-with-backoff; pure
   `src/lib/video-playback.ts`, unit tests 10/10, video-smoke all ok.
   21 parity boxes flipped (91 checked / 383 open).
+- 2026-12-27: Video slice 10 subtitles (§7): pure
+  `src/lib/video-subtitles.ts` (SRT/VTT/ASS/SUB/SBV/TTML/MPL2 parse +
+  SRT/VTT/ASS serialise, charset detection/override, auto-load ranking,
+  language/forced/SDH track choice, ::cue styling, cue editor ops,
+  OpenSubtitles hash + ranking, CC/teletext/font status), server
+  `video.subtitle*` (file/auto-load/info/extract/extract-captions/
+  save/search/download, auto-MCP; provider needs OPENSUBTITLES_* in
+  .env), embedded-font endpoint for JASSUB, Subtitles sidebar section
+  with dual-track + editor + provider UI. Verified unit 8/8 +
+  video-smoke all ok. 18 parity boxes flipped (109/474).
