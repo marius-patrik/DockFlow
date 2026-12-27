@@ -3194,3 +3194,15 @@ Older entries: `docs/maintenance-log-archive.md`.
   Keychain OTP digits/period/counter render the shared
   NumericInput with normaliser-matching bounds; no raw
   type=number left in those files; adoption pins extended.
+- CAD parity slice 19 (2026-12-27): §1 Documents & projects
+  (`docs/plans/cad-documents.md`) — `documentMeta` in the design
+  document (properties/custom properties, project/folder/pinned/trash/
+  read-only/direct-modelling, document settings with display units
+  incl. fractional inches, autosave), 7 templates, pure library
+  engine (search/recent/project tree/server SVG thumbnails), 19
+  `cad.documents.*` procedures auto-MCP (recovery snapshots as hidden
+  rows), Documents sidebar section EN/CS/SK, `cad.list` excludes
+  trashed/recovery rows. Parity 346 -> 371/720 checked (25 boxes);
+  unit 13/13 + i18n-parity, cad-smoke documents checks + MCP names.
+  Remaining §1: versioning/branching, collaboration, import/export
+  formats, round-trip fidelity, open-local-file breadth, close prompt.

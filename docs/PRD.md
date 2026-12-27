@@ -447,7 +447,12 @@ with analytic mass references, 19-kind feature matrix, STEP
 round-trip, assembly/sheet-metal/simulation/CAM/drawing/sketch-solver
 harnesses with stated tolerances, panel Verification section,
 `cad.verification*` auto-MCP) —
-346/720 parity boxes, analytic verification in `scripts/cad-smoke.ts`.
+documents & projects (7 templates incl. direct-modelling/sheet-metal/
+drawing/manufacturing/electronics, searchable library with pinned/
+recent/project/folder/trash, design + custom properties, document
+settings with display units incl. fractional inches, server thumbnails,
+autosave + crash-recovery snapshots, `cad.documents.*` auto-MCP) —
+371/720 parity boxes, analytic verification in `scripts/cad-smoke.ts`.
 
 ### 5.16 3D Model (Blender parity) — slices 1–20 live
 715-item checklist in `docs/parity/blender.md`; plan + contract in

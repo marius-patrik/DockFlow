@@ -42,33 +42,33 @@
 
 ### Documents and projects
 
-- [ ] New design (parametric, timeline on)
-- [ ] New design (direct modelling, timeline off / do-not-capture mode)
-- [ ] New design from template (units, materials, default parameters preset)
-- [ ] New sheet-metal design with default rule preset
-- [ ] New drawing from design (§14)
-- [ ] New manufacturing setup from design (§13)
-- [ ] New electronics design linked to a mechanical design (§16)
+- [x] New design (parametric, timeline on) — slice 19, unit tests + cad-smoke 2026-12-27
+- [x] New design (direct modelling, timeline off / do-not-capture mode) — slice 19, unit tests + cad-smoke 2026-12-27
+- [x] New design from template (units, materials, default parameters preset) — slice 19, unit tests + cad-smoke 2026-12-27
+- [x] New sheet-metal design with default rule preset — slice 19, unit tests + cad-smoke 2026-12-27
+- [x] New drawing from design (§14) — slice 19, unit tests + cad-smoke 2026-12-27
+- [x] New manufacturing setup from design (§13) — slice 19, unit tests + cad-smoke 2026-12-27
+- [x] New electronics design linked to a mechanical design (§16) — slice 19, unit tests + cad-smoke 2026-12-27
 - [ ] Open local file (all supported formats, below)
-- [ ] Open recent designs list (pinned, remove, clear)
-- [ ] Open from server storage / account designs
-- [ ] Open read-only / open copy
-- [ ] Save (in place, current format)
-- [ ] Save As (new name, location, format)
-- [ ] Save a Copy / Save As with referenced components copied
-- [ ] Autosave toggle + interval
-- [ ] Crash recovery: periodic recovery snapshot, restore unsaved design
+- [x] Open recent designs list (pinned, remove, clear) — slice 19, unit tests + cad-smoke 2026-12-27
+- [x] Open from server storage / account designs — slice 19, unit tests + cad-smoke 2026-12-27
+- [x] Open read-only / open copy — slice 19, unit tests + cad-smoke 2026-12-27
+- [x] Save (in place, current format) — slice 19, unit tests + cad-smoke 2026-12-27
+- [x] Save As (new name, location, format) — slice 19, unit tests + cad-smoke 2026-12-27
+- [x] Save a Copy / Save As with referenced components copied — slice 19 (document incl. internal component definitions duplicated; external references stay linked), unit tests + cad-smoke 2026-12-27
+- [x] Autosave toggle + interval — slice 19, unit tests + cad-smoke 2026-12-27
+- [x] Crash recovery: periodic recovery snapshot, restore unsaved design — slice 19, unit tests + cad-smoke 2026-12-27
 - [ ] Close design (unsaved-changes prompt)
-- [ ] Design properties: part number, part name, description, material summary
-- [ ] Custom design properties (text/number/date/yes-no)
-- [ ] Document settings: units (mm/cm/m/in/ft, fractional inches), precision
-- [ ] Document settings: default modelling orientation (Y-up / Z-up)
-- [ ] Document settings: active standard (ISO / ASME) for drawings/threads
-- [ ] Projects: create, rename, archive, delete
-- [ ] Folders inside projects: create, move, rename, delete
-- [ ] Search designs by name, part number, material, owner, modified date
-- [ ] Design thumbnails generated server-side, refreshed on save
-- [ ] Trash / restore deleted designs and projects
+- [x] Design properties: part number, part name, description, material summary — slice 19, unit tests + cad-smoke 2026-12-27
+- [x] Custom design properties (text/number/date/yes-no) — slice 19, unit tests + cad-smoke 2026-12-27
+- [x] Document settings: units (mm/cm/m/in/ft, fractional inches), precision — slice 19, unit tests + cad-smoke 2026-12-27
+- [x] Document settings: default modelling orientation (Y-up / Z-up) — slice 19, unit tests + cad-smoke 2026-12-27
+- [x] Document settings: active standard (ISO / ASME) for drawings/threads — slice 19, unit tests + cad-smoke 2026-12-27
+- [x] Projects: create, rename, archive, delete — slice 19, unit tests + cad-smoke 2026-12-27
+- [x] Folders inside projects: create, move, rename, delete — slice 19, unit tests + cad-smoke 2026-12-27
+- [x] Search designs by name, part number, material, owner, modified date — slice 19, unit tests + cad-smoke 2026-12-27
+- [x] Design thumbnails generated server-side, refreshed on save — slice 19, unit tests + cad-smoke 2026-12-27
+- [x] Trash / restore deleted designs and projects — slice 19, unit tests + cad-smoke 2026-12-27
 
 ### Versioning and branching
 
