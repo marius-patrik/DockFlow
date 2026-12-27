@@ -1,5 +1,6 @@
 import { useQuery } from '@tanstack/react-query';
-import { useState } from 'react';
+import { useId, useState } from 'react';
+import { NumericInput } from '@/components/NumericInput';
 import { Button } from '@/components/ui/button';
 import {
   type CharacterAttrs,
@@ -57,21 +58,18 @@ function Num({
   step?: number | undefined;
   onCommit: (v: number) => void;
 }) {
+  const id = useId();
   return (
-    <label className="flex items-center justify-between gap-2 text-xs">
+    <label htmlFor={id} className="flex items-center justify-between gap-2 text-xs">
       <span className="text-muted-foreground">{label}</span>
-      <input
-        type="number"
+      <NumericInput
+        id={id}
+        aria-label={label}
         step={step}
-        defaultValue={value}
-        key={value}
-        className="w-20 rounded border bg-transparent px-1 py-0.5 text-right"
-        onBlur={(e) => {
-          const v = Number(e.target.value);
-          if (Number.isFinite(v) && v !== value) onCommit(v);
-        }}
-        onKeyDown={(e) => {
-          if (e.key === 'Enter') (e.target as HTMLInputElement).blur();
+        value={value}
+        className="h-7 w-20 px-1 py-0.5 text-right text-xs"
+        onChange={(v) => {
+          if (v !== value) onCommit(v);
         }}
       />
     </label>

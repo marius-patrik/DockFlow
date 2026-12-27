@@ -1,5 +1,6 @@
-import { useState } from 'react';
+import { useId, useState } from 'react';
 import { ColorPicker } from '@/components/ColorPicker';
+import { NumericInput } from '@/components/NumericInput';
 import { Tip } from '@/components/Tip';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -103,22 +104,19 @@ function NumberField({
   step?: number | undefined;
   onChange: (value: number) => void;
 }) {
+  const id = useId();
   return (
-    // biome-ignore lint/a11y/noLabelWithoutControl: label wraps the Input control
-    <label className="flex items-center gap-1 text-xs text-muted-foreground">
+    <label htmlFor={id} className="flex items-center gap-1 text-xs text-muted-foreground">
       {label}
-      <Input
-        type="number"
+      <NumericInput
+        id={id}
         className="h-7 w-16 px-1 text-xs"
         value={Math.round(value * 100) / 100}
         min={min}
         max={max}
         step={step}
         aria-label={label}
-        onChange={(event) => {
-          const next = Number.parseFloat(event.target.value);
-          if (Number.isFinite(next)) onChange(next);
-        }}
+        onChange={onChange}
       />
     </label>
   );
