@@ -40,6 +40,7 @@ export function AppSidebar() {
   const activePanelId = useAppStore((state) => state.activePanelId);
   const panelIds = useAppStore((state) => state.panelIds);
   const pinnedPanels = useAppStore((state) => state.pinnedPanels);
+  const omnibarLocation = useAppStore((state) => state.omnibarLocation);
   const sidebarPosition = useSetting<string>('appearance.sidebarPosition');
   const titlebarPlacement = useSetting<string>('appearance.titlebarPlacement');
   const statusbarPlacement = useSetting<string>('appearance.statusbarPlacement');
@@ -89,23 +90,28 @@ export function AppSidebar() {
         height: `calc(100dvh - ${titlebarPlacement === 'inset' ? '0px' : 'var(--titlebar-height)'} - ${statusbarPlacement === 'inset' ? '0px' : 'var(--statusbar-height)'})`,
       }}
     >
-      {/* Header row matches titlebar height/border so corners line up in both modes. */}
-      {/* biome-ignore lint/a11y/noStaticElementInteractions: empty-space expand affordance; keyboard uses Cmd+B / trigger */}
-      {/* biome-ignore lint/a11y/useKeyWithClickEvents: same as above */}
-      <div
-        className="flex h-(--titlebar-height) shrink-0 items-center border-b border-sidebar-border px-1 group-data-[collapsible=icon]:cursor-e-resize"
-        onClick={expandOnEmptyClick}
-      >
-        <div className="min-w-0 flex-1">
-          <SidebarOmnibar />
+      {/* Search row only when the omnibar lives in the sidebar; otherwise
+          Pinned sits directly under the titlebar with no empty gap. */}
+      {omnibarLocation === 'sidebar' ? (
+        // biome-ignore lint/a11y/noStaticElementInteractions: empty-space expand affordance; keyboard uses Cmd+B / trigger
+        // biome-ignore lint/a11y/useKeyWithClickEvents: same as above
+        <div
+          className="flex shrink-0 items-center border-b border-sidebar-border px-1 pt-1 pb-1 group-data-[collapsible=icon]:cursor-e-resize group-data-[collapsible=icon]:px-2"
+          onClick={expandOnEmptyClick}
+        >
+          <div className="min-w-0 flex-1">
+            <SidebarOmnibar />
+          </div>
         </div>
-      </div>
+      ) : null}
       <SidebarContent
         className="min-h-0 flex-1 gap-0 overflow-hidden group-data-[collapsible=icon]:cursor-e-resize"
         onClick={expandOnEmptyClick}
       >
-        <SidebarGroup className="shrink-0 p-1 pt-0.5 pb-0">
-          <SidebarGroupLabel className="h-6 px-1.5">{t('pinned')}</SidebarGroupLabel>
+        <SidebarGroup className="shrink-0 p-1 pt-1 pb-0 group-data-[collapsible=icon]:px-2">
+          <SidebarGroupLabel className="h-6 px-1.5 group-data-[collapsible=icon]:-mt-6">
+            {t('pinned')}
+          </SidebarGroupLabel>
           <SidebarGroupContent>
             <SidebarMenu className="gap-0.5">
               {pinned.map((id) => {
@@ -160,7 +166,7 @@ export function AppSidebar() {
         </SidebarGroup>
       </SidebarContent>
 
-      <SidebarFooter className="mt-auto shrink-0 p-1">
+      <SidebarFooter className="mt-auto shrink-0 p-1 group-data-[collapsible=icon]:px-2">
         <AccountMenu />
       </SidebarFooter>
       <SidebarRail />
