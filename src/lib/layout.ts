@@ -13,6 +13,7 @@ import {
   PANEL_IDS,
   type PanelId,
   panelTitle,
+  pathFromPanelId,
 } from '@/lib/layout/panel-registry';
 import { loadLocalSettings, updateSettingsValues } from '@/lib/settings';
 import {
