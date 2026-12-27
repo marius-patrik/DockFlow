@@ -637,6 +637,26 @@ svg.lucide.size-12,
   --panel-sidebar-handle-width: 6px;
   --panel-sidebar-handle-background: transparent;
   --panel-sidebar-handle-hover-background: var(--ring);
+  /* Region geometry (§B/§M): bounds/defaults layout.ts + ui/sidebar
+     read live; footer/rail/section vars consumed centrally below. */
+  --sidebar-min-width: 180px;
+  --sidebar-max-width: 480px;
+  --sidebar-footer-height: var(--chrome-element-height);
+  --collapsed-rail-button-size: max(var(--chrome-element-height), 24px);
+  --sidebar-section-header-height: var(--density-row-height);
+  --sidebar-section-header-font-size: var(--sidebar-header-font-size, 0.75rem);
+  --sidebar-section-header-font-weight: var(--sidebar-header-font-weight, 500);
+  --sidebar-section-header-transform: var(--sidebar-header-transform, none);
+  --sidebar-section-header-letter-spacing: var(--sidebar-header-letter-spacing, normal);
+  --secondary-panel-default-height: 240px;
+  --secondary-panel-default-width: 320px;
+  --secondary-sidebar-default-width: 280px;
+  --secondary-panel-min-size: 96px;
+  --secondary-panel-max-size: 0px;
+  --sash-line-width: 2px;
+  --sash-hit-extent: 12px;
+  --sash-color: transparent;
+  --sash-hover-color: var(--primary);
   --dock-background: var(--popover);
   --dock-foreground: var(--popover-foreground);
   --dock-border: var(--border);
@@ -1074,10 +1094,10 @@ body {
   --dv-overlay-z-index: 40;
   --dv-border-radius: var(--radius);
   --dv-tab-border-radius: calc(var(--radius) - 4px);
-  --dv-sash-color: transparent;
+  --dv-sash-color: var(--sash-color);
   /* Accent dragline on hover/drag only; Dockview's default 0.5s
      transition-delay made the line feel absent, so no delay. */
-  --dv-active-sash-color: var(--primary);
+  --dv-active-sash-color: var(--sash-hover-color);
   --dv-active-sash-transition-delay: 0s;
   --dv-active-sash-transition-duration: 0.12s;
   --dv-icon-hover-background-color: var(--group-control-hover-background);
@@ -1242,10 +1262,10 @@ html[data-tab-style] .tab-plus-after-tabs {
   > .dv-sash:not(.dv-disabled):is(:hover, :active, :focus-visible) {
   background: linear-gradient(
     to right,
-    transparent calc(50% - 1px),
-    var(--dv-active-sash-color) calc(50% - 1px),
-    var(--dv-active-sash-color) calc(50% + 1px),
-    transparent calc(50% + 1px)
+    transparent calc(50% - var(--sash-line-width) / 2),
+    var(--dv-active-sash-color) calc(50% - var(--sash-line-width) / 2),
+    var(--dv-active-sash-color) calc(50% + var(--sash-line-width) / 2),
+    transparent calc(50% + var(--sash-line-width) / 2)
   );
 }
 .dockview-theme-dark
@@ -1258,10 +1278,10 @@ html[data-tab-style] .tab-plus-after-tabs {
   > .dv-sash:not(.dv-disabled):is(:hover, :active, :focus-visible) {
   background: linear-gradient(
     to bottom,
-    transparent calc(50% - 1px),
-    var(--dv-active-sash-color) calc(50% - 1px),
-    var(--dv-active-sash-color) calc(50% + 1px),
-    transparent calc(50% + 1px)
+    transparent calc(50% - var(--sash-line-width) / 2),
+    var(--dv-active-sash-color) calc(50% - var(--sash-line-width) / 2),
+    var(--dv-active-sash-color) calc(50% + var(--sash-line-width) / 2),
+    transparent calc(50% + var(--sash-line-width) / 2)
   );
 }
 .dockview-theme-dark
@@ -1272,8 +1292,8 @@ html[data-tab-style] .tab-plus-after-tabs {
   .dv-split-view-container.dv-horizontal
   > .dv-sash-container
   > .dv-sash:not(.dv-disabled)::before {
-  left: -12px;
-  right: -12px;
+  left: calc(-1 * var(--sash-hit-extent));
+  right: calc(-1 * var(--sash-hit-extent));
 }
 .dockview-theme-dark
   .dv-split-view-container.dv-vertical
@@ -1283,8 +1303,8 @@ html[data-tab-style] .tab-plus-after-tabs {
   .dv-split-view-container.dv-vertical
   > .dv-sash-container
   > .dv-sash:not(.dv-disabled)::before {
-  top: -12px;
-  bottom: -12px;
+  top: calc(-1 * var(--sash-hit-extent));
+  bottom: calc(-1 * var(--sash-hit-extent));
 }
 
 /* react-diff-view dark theme (word-level diff in the Git panel) */
@@ -1619,6 +1639,18 @@ html[data-density="spacious"] {
 [data-slot="sidebar-menu"] {
   gap: max(0rem, calc(var(--density-gap) - 0.5rem));
 }
+/* Section headers share the sidebar-header type vars by default
+   (chained in :root); each is independently overridable. */
+[data-slot="sidebar-group-label"] {
+  height: var(--sidebar-section-header-height);
+  font-size: var(--sidebar-section-header-font-size);
+  font-weight: var(--sidebar-section-header-font-weight);
+  text-transform: var(--sidebar-section-header-transform);
+  letter-spacing: var(--sidebar-section-header-letter-spacing);
+}
+[data-slot="sidebar-footer"] {
+  min-height: var(--sidebar-footer-height);
+}
 
 /* --- Collapsed (icon) sidebar centering ------------------------------------
    Exact geometry, identical for left/right sidebars: the rail is one
@@ -1648,7 +1680,7 @@ html[data-density="spacious"] {
    target-size minimum (compact chrome is 21px). Rail width, button
    squares and the avatar inset all derive from this one token. */
 [data-collapsible="icon"] {
-  --rail-button-size: max(var(--chrome-element-height), 24px);
+  --rail-button-size: var(--collapsed-rail-button-size);
 }
 /* Rail width derived from the chrome geometry (element + 1x spacing,
    the statusbar height), never --sidebar-width-icon: a theme value

@@ -17,7 +17,9 @@ import {
 import { Skeleton } from '@/components/ui/skeleton';
 import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip';
 import { useIsMobile } from '@/hooks/use-mobile';
+import { parseThemeVarNumber } from '@/lib/parse-theme-var-number';
 import { updateSettingsValues, useSetting } from '@/lib/settings';
+import { computedThemeVar } from '@/lib/theme';
 
 const SIDEBAR_COOKIE_NAME = 'sidebar_state';
 const SIDEBAR_COOKIE_MAX_AGE = 60 * 60 * 24 * 7;
@@ -62,8 +64,18 @@ function SidebarProvider({
   const isMobile = useIsMobile();
   const [openMobile, setOpenMobile] = React.useState(false);
   const sidebarWidth = useSetting<number>('appearance.sidebarWidth');
+  // Region bounds are theme vars (§B) so profiles pin them as data;
+  // stock 180–480px. Read per render: a profile switch re-renders via
+  // the settings snapshot, picking up the new bounds with the width.
+  const minWidthPx = parseThemeVarNumber(computedThemeVar('--sidebar-min-width'), 180, 120, 400);
+  const maxWidthPx = Math.max(
+    minWidthPx,
+    parseThemeVarNumber(computedThemeVar('--sidebar-max-width'), 480, 240, 960),
+  );
   const widthPx =
-    typeof sidebarWidth === 'number' ? Math.min(480, Math.max(180, Math.round(sidebarWidth))) : 256;
+    typeof sidebarWidth === 'number'
+      ? Math.min(maxWidthPx, Math.max(minWidthPx, Math.round(sidebarWidth)))
+      : Math.min(maxWidthPx, Math.max(minWidthPx, 256));
 
   // This is the internal state of the sidebar.
   // We use openProp and setOpenProp for control from outside the component.

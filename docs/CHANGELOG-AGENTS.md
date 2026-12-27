@@ -1443,3 +1443,13 @@ Older entries: `docs/maintenance-log-archive.md`.
   `kicad.view3d.*` MCP tools, 3D sub-editor tab (orbit canvas, presets,
   toggles, mask/finish, cross-probe, PNG). 11 parity boxes flipped
   (74 checked). STEP/VRML model rendering + raytraced mode remain.
+- 2026-12-27: Styling §B/§M geometry slice: region bounds/defaults as
+  theme vars (`--sidebar-min/max-width`, `--secondary-panel-default-
+  height/-width`, `--secondary-sidebar-default-width`,
+  `--secondary-panel-min/max-size` with max 0 = unbounded, read live
+  in layout.ts/ui-sidebar via `computedThemeVar` +
+  `clampEdgeAreaSize`), `--sidebar-footer-height`,
+  `--collapsed-rail-button-size`, `--sidebar-section-header-*` type
+  vars chained to the sidebar-header vars, and split-sash
+  `--sash-line-width/-hit-extent/-color/-hover-color`. Defaults
+  reproduce stock geometry. STYLING-ENGINE 171 done / 65 open.

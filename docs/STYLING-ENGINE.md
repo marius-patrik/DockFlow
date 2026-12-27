@@ -269,11 +269,20 @@ parameter values. Every row must be a Dockflow parameter:
   (`general.panelSidebarWidths`), handle vars
   `--panel-sidebar-handle-*`; adopted by 3D/PCB/Music/CAD/Browser/
   Document/PDF/Slide sidebars, remaining fixed sidebars migrate on touch
-- [ ] Region resize handles with per-region min/max width vars
-  (shell regions; panel sidebars done above)
-- [ ] Sidebar header/footer heights as vars (header exists)
-- [ ] Panel (bottom) default height + min/max vars
-- [ ] Split sash width / hover width / colour vars
+- [x] Region resize handles with per-region min/max width vars
+  (`--sidebar-min/max-width` read by ui/sidebar,
+  `--secondary-panel-min/max-size` = Dockview edge minimum/maximum,
+  max 0 = unbounded; panel sidebars above)
+- [x] Sidebar header/footer heights as vars
+  (`--sidebar-header-height` + `--sidebar-footer-height` min-height,
+  defaults to the chrome element height)
+- [x] Panel (bottom) default height + min/max vars
+  (`--secondary-panel-default-height/-width`,
+  `--secondary-sidebar-default-width`, min/max above; layout.ts reads
+  them live via `computedThemeVar`, stock fallbacks 240/320/280/96)
+- [x] Split sash width / hover width / colour vars
+  (`--sash-line-width` painted line, `--sash-hit-extent` grab area,
+  `--sash-color`/`--sash-hover-color` feeding Dockview's sash vars)
 - [ ] Window edge resize zone + snap distance (Tauri shell)
 - [ ] Zoom level setting scaling all geometry (VS Code
   `window.zoomLevel` equivalent)
@@ -466,11 +475,16 @@ parameter values. Every row must be a Dockflow parameter:
   Outline/Search) as general component
 - [ ] Sidebar material var separate from shell (vibrancy)
 - [ ] Tree row height/indent/guide-line vars
-- [ ] Section header height/transform vars shared with sidebar
-  header
-- [ ] Sidebar footer height + account control size vars
-- [ ] Collapsed rail button size var (derived from element height
-  today)
+- [x] Section header height/transform vars shared with sidebar
+  header (`--sidebar-section-header-height/-font-size/-font-weight/
+  -transform/-letter-spacing`, type vars chain to the sidebar-header
+  vars with stock fallbacks, height defaults to the density row)
+- [ ] Sidebar footer height + account control size vars (footer
+  height done §B; account control size remains)
+- [x] Collapsed rail button size var
+  (`--collapsed-rail-button-size`, default
+  `max(var(--chrome-element-height), 24px)`; rail width/avatar inset
+  derive from it as before)
 
 ## N. Navigation rail: dock / taskbar / activity bar
 
