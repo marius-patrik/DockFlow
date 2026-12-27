@@ -136,7 +136,7 @@ order.
 - [ ] **16** Vector 31 (28 merged, 29+30+31 built merge-pending: 458/256, §23 preferences + §24 accessibility + §25 i18n)
 - [ ] **16** Vector 33 (28 merged, 29+30+31+32+33 built merge-pending: 468/246, §23 preferences + §24 accessibility + §25 i18n + §26 formats + §27 core engine)
 - [ ] **17** 3D 29 (25–28 merged, geometry nodes + particles/world)
-- [ ] **18** CAD 33 built merge-pending (565/153, form sculpting; stack 31+32+33)
+- [ ] **18** CAD 34 built merge-pending (578/140, history depth; stack 31+32+33+34)
 - [ ] **19** PCB 37 (36 merged: 400/131, design-rule settings)
 - [ ] **20** Music 34 (31–33 built stacked: 281/207, free sources
       live-verified)
@@ -171,7 +171,7 @@ merge.
 - [ ] **3f** VS Code 178/475 — long-tail keys, debug/testing/extensions,
       Light Modern + visual suite, Codicons/Seti decision
 - [ ] **3g** Vector 372/342 — Type remainder, Transforms/envelopes, Patterns
-- [ ] **3h** CAD 565/153 — export landed on stack; native-format decoders
+- [ ] **3h** CAD 578/140 — export landed on stack; native-format decoders
       are licence decisions
 - [ ] **3i** Music 259/229 — playback engine depth, library residency,
       mini player, shell-level playback surviving panel close

@@ -64,6 +64,14 @@ import {
 import { evaluateCadExpression } from '../src/lib/cad/evaluate-cad-expression';
 import { bodiesToStlBinary, bomRows, bomToCsv, type CadExportBody } from '../src/lib/cad/export';
 import { formPrimitive, validateForm } from '../src/lib/cad/form';
+import {
+  convertDirectToParametric,
+  deletePreview,
+  lostReferences,
+  reorderFeature,
+  syncLinkedParameters,
+  timelineEntries,
+} from '../src/lib/cad/history-depth';
 import { outcomeToFeatures, solveGenerative } from '../src/lib/cad/generative';
 import {
   applyCadHistory,
@@ -3069,6 +3077,29 @@ check(
   check('form thicken volume', Math.abs(thick.mass.volume - 4500) < 1e-6, `(${thick.mass.volume})`);
 }
 
+// Slice 34 (§9 history depth): dependency-checked reorder, delete
+// preview, lost references, conversion, linked-parameter sync.
+{
+  const histDesign = {
+    version: 1, units: 'mm', historyCapture: false,
+    parameters: [{ name: 'width', value: 10, link: { source: 'Sheet1', cell: 'A1' } }],
+    features: [
+      { id: 'sk34', kind: 'sketch', name: 'Sketch34', plane: 'XY', entities: [] },
+      { id: 'ex34', kind: 'extrude', name: 'Extrude34', sketchId: 'sk34', distance: 10 },
+      { id: 'fi34', kind: 'fillet', name: 'Fillet34', radius: 2 },
+    ],
+  } as never;
+  check('history reorder ok', reorderFeature(histDesign, 'fi34', 0).document.features[0].id === 'fi34');
+  let blocked = false;
+  try { reorderFeature(histDesign, 'sk34', 2); } catch { blocked = true; }
+  check('history reorder blocked by dependency', blocked);
+  check('history delete preview dependents', deletePreview(histDesign, 'sk34').dependents.includes('Extrude34'));
+  check('history no lost references', lostReferences(histDesign).length === 0);
+  const converted = convertDirectToParametric(histDesign);
+  check('history convert base first', timelineEntries(converted.document)[0].kind === 'base');
+  check('history linked sync', syncLinkedParameters(histDesign, { 'Sheet1!A1': 7 }).updated.includes('width'));
+}
+
 const tools = buildToolRegistry(appRouter).map((tool) => tool.name);
 for (const name of [
   'dockflow_cad_recompute',
@@ -3281,6 +3312,19 @@ for (const name of [
   'dockflow_cad_form_convertFace',
   'dockflow_cad_form_validate',
   'dockflow_cad_form_browser',
+  'dockflow_cad_history_catalogue',
+  'dockflow_cad_history_dependencies',
+  'dockflow_cad_history_reorder',
+  'dockflow_cad_history_deletePreview',
+  'dockflow_cad_history_editFields',
+  'dockflow_cad_history_applyEdit',
+  'dockflow_cad_history_lostReferences',
+  'dockflow_cad_history_repair',
+  'dockflow_cad_history_timeline',
+  'dockflow_cad_history_capturePosition',
+  'dockflow_cad_history_convert',
+  'dockflow_cad_history_insertConfigured',
+  'dockflow_cad_history_syncLinked',
 ]) {
   check(`mcp tool ${name}`, tools.includes(name));
 }

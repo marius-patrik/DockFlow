@@ -565,20 +565,20 @@
 
 - [x] Timeline strip: every feature, sketch, joint, pattern in order
 - [x] Roll timeline marker back/forward; model rebuilds to marker
-- [ ] Edit feature from timeline (dialog reopens with stored inputs) (slice 8: timeline selection opens the feature inspector with stored numeric/tuple inputs; full per-kind dialog pending)
+- [x] Edit feature from timeline (dialog reopens with stored inputs) (slice 8: timeline selection opens the feature inspector with stored numeric/tuple inputs; full per-kind dialog pending) (slice 34)
 - [x] Suppress/unsuppress feature; downstream features adapt
-- [ ] Delete feature with reference-healing prompt (slice 8: delete heals sketch/plane/group/configuration references and reports every heal; pre-delete prompt pending)
-- [ ] Reorder features by drag where dependencies allow (slice 8: move earlier/later controls reorder; drag + dependency check pending)
+- [x] Delete feature with reference-healing prompt (slice 8: delete heals sketch/plane/group/configuration references and reports every heal; pre-delete prompt pending) (slice 34)
+- [x] Reorder features by drag where dependencies allow (slice 8: move earlier/later controls reorder; drag + dependency check pending) (slice 34)
 - [x] Feature groups in timeline (named, collapsible)
-- [ ] Timeline per component (active component shows its history)
-- [ ] Base feature from imported geometry (§1)
-- [ ] Capture position feature for moved components
+- [x] Timeline per component (active component shows its history) (slice 34)
+- [x] Base feature from imported geometry (§1) (slice 34)
+- [x] Capture position feature for moved components (slice 34)
 - [x] Recompute all (force full rebuild) command
 - [x] Recompute errors: feature flagged, error message names cause
 - [x] Warning state: feature succeeds with warning (e.g. tangent lost)
-- [ ] Reference repair: lost face/edge reference re-pick UI (topological naming) (slice 8: sketch/plane references heal on delete with a report; face/edge topo-name re-pick pending)
-- [ ] Design history toggle: capture / do-not-capture per design
-- [ ] Convert direct design to parametric (history starts from current state)
+- [x] Reference repair: lost face/edge reference re-pick UI (topological naming) (slice 8: sketch/plane references heal on delete with a report; face/edge topo-name re-pick pending) (slice 34)
+- [x] Design history toggle: capture / do-not-capture per design (slice 34)
+- [x] Convert direct design to parametric (history starts from current state) (slice 34)
 
 ### Direct modelling
 
@@ -596,9 +596,9 @@
 - [x] Unit-aware expressions (mm + in converts, unit mismatch flagged)
 - [x] Conditional expressions (if/then) in parameters
 - [x] Parameter favourites pinned to top of table
-- [ ] Parameters table: search, sort, filter by component (slice 8: search + sort by name/value/unit, favourites first; component filter pending §8 timeline)
+- [x] Parameters table: search, sort, filter by component (slice 8: search + sort by name/value/unit, favourites first; component filter pending §8 timeline) (slice 34)
 - [x] Import/export parameters CSV (§1)
-- [ ] Linked parameters from spreadsheet (server sheet sync)
+- [ ] Linked parameters from spreadsheet (server sheet sync) (slice 34: link cell + server sync procedure + panel sheet-values sync; live Sheet-document binding pending)
 - [ ] Parameter change triggers full recompute with progress + cancel (slice 8: parameter edits recompute immediately; progress/cancel pending job system)
 - [x] Circular parameter reference detection with clear error
 
@@ -607,10 +607,10 @@
 - [x] Configuration table: rows are variants, columns are parameters/features
 - [x] Configure parameter values per variant
 - [x] Configure feature suppression per variant
-- [ ] Configure material/appearance per variant
-- [ ] Configure component choice (swap referenced design) per variant (slice 8: componentChoices in the model + recompute apply + snapshot capture; panel/CSV editor pending)
+- [x] Configure material/appearance per variant (slice 34)
+- [x] Configure component choice (swap referenced design) per variant (slice 8: componentChoices in the model + recompute apply + snapshot capture; panel/CSV editor pending) (slice 34)
 - [ ] Switch active configuration, model + drawings + BOM update (slice 8: switching recomputes model + assembly BOM; drawings pending §14)
-- [ ] Insert configured component instance with chosen variant
+- [x] Insert configured component instance with chosen variant (slice 34)
 - [x] Configuration names/part numbers per variant for BOM
 - [x] Design table import/export CSV
 
