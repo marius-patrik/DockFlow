@@ -64,6 +64,13 @@ console.log('github-push: direct push unavailable, routing via Mac mirror');
 const dir = mkdtempSync(path.join(tmpdir(), 'dockflow-push-'));
 const bundle = path.join(dir, 'push.bundle');
 try {
+  // Branches get deleted by merge cleanup mid-run; skip vanished refs.
+  const existing = await run(
+    ['git', 'for-each-ref', 'refs/heads', '--format=%(refname:short)'],
+    { capture: true },
+  );
+  const alive = new Set(existing.out.split('\n').filter(Boolean));
+  branches = branches.filter((b) => alive.has(b));
   const refs = branches.map((b) => `refs/heads/${b}`);
   const made = await run(['git', 'bundle', 'create', bundle, ...refs]);
   if (made.code !== 0) process.exit(1);
