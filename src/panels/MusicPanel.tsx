@@ -34,6 +34,7 @@ import {
 import { MusicMetadataEditor } from '@/components/music/music-metadata-editor';
 import { MusicNowPlayingView } from '@/components/music/music-now-playing';
 import { MusicPlaybackControls } from '@/components/music/music-playback-controls';
+import { MusicPlaylistIoView } from '@/components/music/music-playlist-io-view';
 import { MusicPodcastView, type PlayableEpisode } from '@/components/music/music-podcast-view';
 import { MusicPlaylistView, MusicQueueView } from '@/components/music/music-queue-playlist-views';
 import { MusicRadioView, type PlayableStation } from '@/components/music/music-radio-view';
@@ -122,6 +123,7 @@ export function MusicPanel() {
     | 'analysis'
     | 'automix'
     | 'creation'
+    | 'playlistTools'
     | 'now'
     | MusicLibrarySection
     | number
@@ -734,6 +736,7 @@ export function MusicPanel() {
               'analysis',
               'automix',
               'creation',
+              'playlistTools',
               'stats',
             ] as const
           ).map((section) => (
@@ -1114,6 +1117,7 @@ export function MusicPanel() {
           />
         )}
         {view === 'creation' && <MusicCreationView />}
+        {view === 'playlistTools' && <MusicPlaylistIoView />}
         {view === 'stats' && (
           <MusicStatsView
             data={statistics.data}
