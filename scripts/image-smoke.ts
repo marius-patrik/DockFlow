@@ -1923,6 +1923,24 @@ const aiDoc = await createDocument('ai', 64, 64, { background: 'transparent' });
     svg: '<svg><rect x="0" y="0" width="10" height="10"/></svg>',
   });
   assert(pastedSvg.placement === 'shape', 'paste SVG placement');
+  // Slice 27: interactive surfaces & session verification (§42)
+  const interactiveCatalogue = await caller.interactiveCatalogue();
+  assert(interactiveCatalogue.summary.cases >= 14, 'interactive catalogue');
+  const interactiveSearch = await caller.interactiveCatalogue({ query: 'mixer' });
+  assert(
+    interactiveSearch.cases.some((item) => item.id === 'mixer-brush'),
+    'interactive catalogue search',
+  );
+  const interactiveResults = await caller.verifyInteractive();
+  assert(interactiveResults.passed === interactiveResults.total, 'every interactive check passes');
+  const interactiveProbe = await caller.interactiveProbe({ id: 'autosave-export-session' });
+  assert(interactiveProbe.pass, 'single interactive probe evidence');
+  const interactiveReport = await caller.interactiveReport({ id: rawDoc.id });
+  assert(interactiveReport.sampling.maskPngBase64.length > 100, 'sampling mask renders');
+  assert(interactiveReport.announcements.length === 3, 'announcements in three locales');
+  assert(interactiveReport.keyboard.ok, 'keyboard-only task script');
+  const mixer = await caller.mixerStroke({ id: rawDoc.id, wet: 0.5, mix: 0.5, flow: 0.8 });
+  assert(mixer.pngBase64.length > 100, 'mixer stroke preview renders');
 }
 
 // MCP projection: slice-5+6+7 procedures become dockflow_image_* tools.
@@ -2162,6 +2180,11 @@ for (const name of [
   'dockflow_image_importColourTable',
   'dockflow_image_shapeExport',
   'dockflow_image_parseSvgPaste',
+  'dockflow_image_interactiveCatalogue',
+  'dockflow_image_verifyInteractive',
+  'dockflow_image_interactiveProbe',
+  'dockflow_image_interactiveReport',
+  'dockflow_image_mixerStroke',
 ])
   assert(
     imageTools.some((tool) => tool.name === name),

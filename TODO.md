@@ -80,8 +80,8 @@ order.
 - [ ] **20** Music 34 (31–33 built stacked: 281/207, free sources
       live-verified)
 - [ ] **21** Video 25 (24 merged: 254/220, hotkeys)
-- [ ] **22** Image 27 (25+26 merged, §40 prepress + §41 detail,
-      346 image tools; compound boxes 0/602 by convention)
+- [ ] **22** Image 28 (27 merged, §42 interactive surfaces,
+      351 image tools; compound boxes 0/616 by convention)
 - [ ] **23** VS Code next9 (next7+next8 built stacked: 272/379,
       colour keys + commands batch 2)
 - [ ] **24** Sheet 8 (4–7 built stacked: 35/819)
@@ -113,9 +113,9 @@ merge.
       backlog; Sort & Filter / Data Tools, Charts
 - [ ] **32** Slide 23/573 merged (52/544 on stack) — Paragraph and
       remaining sections
-- [ ] **33** Image 0/602 — compound boxes unchecked by convention,
-      slices 1–26 landed; deepen partials (canvas surfaces,
-      co-edit), flip compound clauses
+- [ ] **33** Image 0/616 — compound boxes unchecked by convention,
+      slices 1–27 landed; deepen partials (live glyph shaping,
+      presence transport), flip compound clauses
 - [ ] **34** 3D Model 0/715 — same convention, slices 1–27 built;
       curve/volume nodes, simulation/repeat zones, image scopes
 - [ ] **35** Document 162/627 merged (192/599 on stack) — §8
@@ -217,8 +217,8 @@ Waiting on Patrik.
 - [x] **70** PCB 29–32 merged — hierarchy, annotation + live ERC,
       board sync, schematic graphics (371/160)
 - [x] **71** Vector 22 merged — §8 Gradients complete (372/342)
-- [x] **72** Image 24–26 merged — §39 edge states, §40 prepress,
-      §41 detail verification (346 image tools)
+- [x] **72** Image 24–27 merged — §39 edge states, §40 prepress,
+      §41 detail, §42 interactive surfaces (351 image tools)
 - [x] **73** Integration verify 1–4 merged — 66 pass/8 fail, coverage 86.2%
 - [x] **74** UX 46 + 52 merged — form-error adoption waves
 - [x] **75** Styling theme-import + minimize/genie merged — Windows

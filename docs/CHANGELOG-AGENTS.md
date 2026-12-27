@@ -4786,3 +4786,14 @@ Older entries: `docs/maintenance-log-archive.md`.
 - 2026-12-27: Vector slice 26 transforms (§14): `transform-system.ts` dialog/each/fills-only/free-distort/hints/unit-expressions/spine/repeat-handles/puppet-depth, Transform panel, `illustrator.transform*` auto-MCP, puppet expansion+depth and envelope options honoured in evaluation, transform-effect reference point; 8 boxes flipped (418/296), unit tests 11/11.
 
 - 2026-12-27: Vector slice 27 align depth (§13): align-system engine (selection/key-object/artboard, distribute centres/edges/fixed spacing, pixel grid, glyph bounds, locked anchors), TransformPanel Align section, illustrator.alignOp/alignCatalogue auto-MCP; parity 418→420 checked / 294 open; unit tests 5/5.
+- 2026-12-27: Image parity slice 27 (§42 interactive surfaces &
+  session verification, plan `docs/plans/image-interactive-surfaces.md`):
+  14-case catalogue, pure `src/lib/image-interactive/` (variable/colour
+  font rules, mixer-brush reservoir, sampling mask + adaptation,
+  presence/follow, comment filters, EN/CS/SK announcements,
+  keyboard-only task, focus order, autosave/export queues, restart
+  recovery, progressive tiles), server `src/server/image-interactive.ts`
+  (mixer stroke + sampling mask over real composite pixels), panel
+  Interactive checks section, 5 new `image.*` auto-MCP (351 image
+  tools), probes 14/14, unit 13/13 new. Compound boxes unchecked
+  (616 open).
