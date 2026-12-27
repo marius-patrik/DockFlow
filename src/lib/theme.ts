@@ -346,7 +346,6 @@ export const THEME_VARIABLES: ThemeVariable[] = [
     dark: 'flex-start',
     light: 'flex-start',
   },
-  length('Shell', 'omnibar-chip-radius', 'Omnibar chip radius', '999px', 0, 999, 1),
   length(
     'Activity bar',
     'activitybar-horizontal-height',
@@ -448,13 +447,6 @@ export const THEME_VARIABLES: ThemeVariable[] = [
     'var(--background)',
   ),
   color('Shell', 'omnibar-border', 'Omnibar border', 'var(--border)', 'var(--border)'),
-  color(
-    'Shell',
-    'omnibar-chip-background',
-    'Omnibar chip background',
-    'var(--accent)',
-    'var(--accent)',
-  ),
   // Window controls: one parameter set; macos/windows are presets
   // (index.css bundles + profile colour layers pinning these vars).
   color(
@@ -1628,7 +1620,7 @@ let appliedNames: string[] = [];
  * Theme variables derived from the accent colour setting
  * (appearance.accentColor). The accent drives primary/active surfaces:
  * primary buttons, switches/sliders/checkboxes/progress (bg-primary),
- * focus rings (--ring), menu + omnibar-chip + pinned-item hover/active
+ * focus rings (--ring), menu + pinned-item hover/active
  * tints (--accent / --sidebar-accent), text selection, chart-1 and group
  * controls. Tints are color-mix()ed against the mode's own surfaces
  * (var(--background) / var(--sidebar) / var(--secondary)), so they follow

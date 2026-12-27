@@ -15,10 +15,12 @@ import { useAppStore } from '@/store/app-store';
  * Panels ("apps") are content-only: instead of rendering their own address /
  * search / message bar, they register an omnibar contribution here. The shell
  * omnibar (every placement: titlebar, statusbar, sidebar, floating) renders
- * the contribution of the *active* panel — placeholder, mode chip, value,
- * suggestions, submit — and falls back to the global command palette when no
- * contribution matches or the user switches to global mode (mode chip /
- * Cmd+K). Escape returns from global/palette mode to the panel contribution.
+ * the contribution of the *active* panel — placeholder, value, suggestions,
+ * submit. There is no scope pill in the bar: the navigator select
+ * (LocationSwitcher) configures the omnibar context — a panel/file/etc.
+ * entry means panel context, its Workspace entry means workspace (global)
+ * context, which falls back to the global command palette. Cmd+K opens the
+ * palette without discarding a chosen Workspace context.
  *
  * A panel calls `useOmnibarContribution(panelIdOrPrefix, contribution)` on
  * every render with fresh closures. The registry swaps callbacks silently
@@ -68,9 +70,9 @@ export interface OmnibarSuggestion {
 
 export interface OmnibarContribution {
   placeholder: string;
-  /** Mode chip text, e.g. 'Browser', 'Files', 'Chat'. */
+  /** Context label, e.g. 'Browser', 'Files', 'Chat' (palette header, aria). */
   modeLabel: string;
-  /** Mode chip + leading icon (lucide-animated preferred). */
+  /** Leading icon (lucide-animated preferred). */
   icon?: OmnibarIcon;
   /** Controlled value (browser URL, settings search, chat draft…). */
   value?: string;
@@ -261,7 +263,7 @@ export function useActiveOmnibarContribution(): ActiveOmnibarContribution | null
 /* Global / palette mode state                                         */
 /* ------------------------------------------------------------------ */
 
-let globalOverride = false;
+let workspaceOverride = false;
 let paletteOpen = false;
 const modeListeners = new Set<() => void>();
 let modeVersion = 0;
@@ -276,19 +278,31 @@ function subscribeMode(listener: () => void): () => void {
   return () => modeListeners.delete(listener);
 }
 
-/** Switch the omnibar bar between the panel contribution and global mode. */
+/** Set the omnibar context: true = Workspace (global search/palette),
+ * false = the active panel's contribution. Driven by the navigator
+ * select; legacy name kept for existing callers. */
 export function setOmnibarGlobalMode(on: boolean) {
-  if (globalOverride === on) return;
-  globalOverride = on;
+  if (workspaceOverride === on) return;
+  workspaceOverride = on;
   emitMode();
 }
 
-/** Synced by CommandPalette: Cmd+K opens the palette in global mode;
- * closing it (Escape, select, backdrop) returns to the panel contribution. */
+/** Navigator select picked Workspace: omnibar searches globally. */
+export function setOmnibarWorkspaceContext() {
+  setOmnibarGlobalMode(true);
+}
+
+/** Navigator select picked a panel/file/etc.: omnibar follows it. */
+export function setOmnibarPanelContext() {
+  setOmnibarGlobalMode(false);
+}
+
+/** Synced by CommandPalette: Cmd+K opens the palette over the current
+ * context; closing it returns to that context (a Workspace context chosen
+ * in the navigator select survives the palette). */
 export function setOmnibarPaletteOpen(open: boolean) {
-  if (paletteOpen === open && (open || !globalOverride)) return;
+  if (paletteOpen === open) return;
   paletteOpen = open;
-  if (!open) globalOverride = false;
   emitMode();
 }
 
@@ -299,8 +313,11 @@ export function openGlobalPalette() {
 }
 
 export interface OmnibarModeState {
-  /** 'global' when the palette override is on or no panel contribution matches. */
+  /** 'global' in Workspace context, while the palette is open, or when no
+   * panel contribution matches. */
   mode: 'panel' | 'global';
+  /** True when the navigator select set the Workspace context. */
+  workspaceContext: boolean;
   globalOverride: boolean;
   paletteOpen: boolean;
   setGlobalOverride: (on: boolean) => void;
@@ -314,8 +331,9 @@ export function useOmnibarMode(): OmnibarModeState {
     () => modeVersion,
   );
   return {
-    mode: globalOverride || paletteOpen || !active ? 'global' : 'panel',
-    globalOverride,
+    mode: workspaceOverride || paletteOpen || !active ? 'global' : 'panel',
+    workspaceContext: workspaceOverride,
+    globalOverride: workspaceOverride,
     paletteOpen,
     setGlobalOverride: setOmnibarGlobalMode,
   };

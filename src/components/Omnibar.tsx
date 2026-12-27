@@ -40,10 +40,11 @@ import { useAppStore } from '@/store/app-store';
  * replaced the old 'sidebar' location.
  *
  * The bar is driven by the active panel's omnibar contribution
- * (lib/omnibar.ts): placeholder, mode chip, value, suggestions, submit.
- * With no contribution — or after switching via the mode chip — it shows
- * global mode, which opens the command palette exactly as before (Cmd+K
- * also opens the palette explicitly; Escape returns to the panel input).
+ * (lib/omnibar.ts): placeholder, value, suggestions, submit. No scope
+ * pill: the navigator select configures the context (panel vs Workspace).
+ * In Workspace context — or with no contribution — it shows global mode,
+ * which opens the command palette (Cmd+K too; Escape returns to the
+ * panel input).
  */
 
 type OmnibarVariant = 'header' | 'statusbar' | 'activity-bar' | 'floating';
@@ -82,10 +83,6 @@ function OmnibarBar({ variant }: { variant: OmnibarVariant }) {
   // dropdown with empty-query suggestions; next keystroke re-arms it.
   const suppressSuggestionsRef = useRef(false);
   const listboxId = useRef(`omnibar-${Math.random().toString(36).slice(2, 8)}`).current;
-  const modeRef = useRef(mode);
-  modeRef.current = mode;
-  const hasContributionRef = useRef(Boolean(active));
-  hasContributionRef.current = Boolean(active);
 
   const value = contribution?.value ?? internalValue;
   const registrationKey = active?.registrationKey ?? null;
@@ -100,19 +97,12 @@ function OmnibarBar({ variant }: { variant: OmnibarVariant }) {
     setHighlighted(-1);
   }, [registrationKey, activePanelId]);
 
-  // Focus handler for mod+l (omnibar.focus): from global mode, first switch
-  // back to the panel contribution, then focus its input.
+  // Focus handler for mod+l (omnibar.focus): focus the bar as configured
+  // by the navigator select — panel input in panel context, the global
+  // search button in Workspace context (never silently switch context).
   useEffect(
     () =>
       registerOmnibarFocusHandler(() => {
-        if (modeRef.current === 'global' && hasContributionRef.current) {
-          setOmnibarGlobalMode(false);
-          requestAnimationFrame(() => {
-            inputRef.current?.focus();
-            inputRef.current?.select();
-          });
-          return;
-        }
         const target = inputRef.current ?? globalButtonRef.current;
         target?.focus();
         if (inputRef.current) inputRef.current.select();
@@ -234,26 +224,8 @@ function OmnibarBar({ variant }: { variant: OmnibarVariant }) {
     }
   };
 
-  // Pill geometry, one token: the mode chip is inset exactly
-  // --shell-spacing from the bar on every side (bar padding-inline is
-  // spacing minus the 1px border, chip height is bar height minus
-  // 2x spacing, flex gap is spacing), and bar + chip are both fully
-  // rounded so their radii differ by exactly that inset (concentric).
-  // No h-6/h-7 utility on the chip: the chrome-bar button sizing rule
-  // forces those to the full element height, which zeroed the chip's
-  // vertical inset while its side inset stayed ~6px.
-  // The painted pill is an inner span: the 24px target-size floor on
-  // every button would otherwise floor the chip itself at 24px in a
-  // 25px bar (0.5px vertical inset vs 4px sides — the screenshot bug).
-  // Button keeps the 24px hit area; the span paints at bar height
-  // minus 2x spacing, centred, so the visual inset is spacing on
-  // every side.
-  const chipClass =
-    'group flex shrink-0 items-center rounded-full px-0 text-xs font-medium text-accent-foreground outline-none focus-visible:ring-2 focus-visible:ring-ring/50';
-  const chipPillClass = cn(
-    'flex h-[calc(var(--chrome-element-height)-2*var(--shell-spacing))] items-center gap-[var(--shell-spacing)] rounded-(--omnibar-chip-radius,999px) bg-(--omnibar-chip-background,var(--accent)) px-[var(--shell-spacing)] transition-colors group-hover:bg-accent/70',
-    variant === 'floating' && 'h-[var(--chrome-element-height)]',
-  );
+  // No scope pill: context comes from the navigator select, so the bar
+  // carries only a plain leading icon at the spacing inset.
   const badgeClass = cn(
     'h-[calc(var(--chrome-element-height)-2*var(--shell-spacing))] min-w-[calc(var(--chrome-element-height)-2*var(--shell-spacing))] rounded-full px-[var(--shell-spacing)]',
     variant === 'floating' &&
@@ -285,31 +257,7 @@ function OmnibarBar({ variant }: { variant: OmnibarVariant }) {
     const canReturn = Boolean(active);
     return (
       <div className={barClass}>
-        <Tip
-          content={
-            canReturn
-              ? t('omnibar.backToPanel', { defaultValue: 'Back to panel input' })
-              : t('omnibar.global', { defaultValue: 'Global' })
-          }
-        >
-          <button
-            type="button"
-            className={chipClass}
-            aria-label={
-              canReturn
-                ? t('omnibar.backToPanel', { defaultValue: 'Back to panel input' })
-                : t('omnibar.global', { defaultValue: 'Global' })
-            }
-            onClick={() => canReturn && setOmnibarGlobalMode(false)}
-          >
-            <span className={chipPillClass}>
-              <Search size={12} />
-              <span className="max-w-24 truncate">
-                {t('omnibar.global', { defaultValue: 'Global' })}
-              </span>
-            </span>
-          </button>
-        </Tip>
+        <Search size={14} className="shrink-0 text-muted-foreground" />
         <button
           ref={globalButtonRef}
           type="button"
@@ -375,23 +323,7 @@ function OmnibarBar({ variant }: { variant: OmnibarVariant }) {
 
   return (
     <div className={cn(barClass, showDropdown && 'z-50')}>
-      <Tip
-        content={t('omnibar.switchToGlobal', { defaultValue: 'Switch to global search' })}
-        shortcut={binding}
-      >
-        <button
-          type="button"
-          className={chipClass}
-          aria-label={t('omnibar.switchToGlobal', { defaultValue: 'Switch to global search' })}
-          onMouseDown={(event) => event.preventDefault()}
-          onClick={() => setOmnibarGlobalMode(true)}
-        >
-          <span className={chipPillClass}>
-            <ModeIcon size={12} />
-            <span className="max-w-24 truncate">{contribution.modeLabel}</span>
-          </span>
-        </button>
-      </Tip>
+      <ModeIcon size={14} className="shrink-0 text-muted-foreground" />
       {multiline ? (
         <textarea
           {...inputProps}
