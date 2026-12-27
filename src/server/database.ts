@@ -157,6 +157,7 @@ export const INTERNAL_TABLES = new Set([
   'music_tracks',
   'music_playlists',
   'music_acquisitions',
+  'music_queue',
   'ssh_hosts',
   'user_active_host',
 ]);
