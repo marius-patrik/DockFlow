@@ -4598,3 +4598,10 @@ Older entries: `docs/maintenance-log-archive.md`.
   root-pointer, local gotchas only, capped by
   `tests/unit/nested-agents.test.ts`; duplicate stacking-themes
   paragraph pruned from root AGENTS.md.
+- 2026-12-27: UX phase 52 form-error adoption wave 10
+  (`docs/plans/ux-phase52.md`): PCB add variant / add field column
+  gain visible labels + required marks, blank and duplicate
+  (case-insensitive) explained inline + summary + focus, Enter
+  shares the submit path, no silent duplicate variant; 3D
+  node-group JSON import blank/invalid JSON land on the field.
+  Wiring pins in form-adoption tests (14/14; fused file split).

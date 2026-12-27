@@ -35,7 +35,7 @@ Last reorganised: 2026-12-27 21:53 CET.
 
 - [ ] **B1** Styling next slice (`agent/styling-rail-overflow-menu` built;
       zoom-level built merge-pending)
-- [ ] **B2** UX phase 49 (phase 48 built merge-pending)
+- [ ] **B2** UX phase 53 (phases 49–52 built merge-pending)
 - [ ] **B3** Code-quality next split (github-wiki built merge-pending)
 - [ ] **B4** Autonomy next slice (`docs/plans/autonomy.md`)
 - [ ] **B5** Integration verify 5 (`agent/integration-verify-5`)

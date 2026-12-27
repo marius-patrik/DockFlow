@@ -933,4 +933,9 @@ export const WHATS_NEW: WhatsNewEntry[] = [
     title: 'TODO list lettered sections with stable item IDs (A1, B3…)',
     surface: 'TODO.md',
   },
+  {
+    date: '2026-12-27',
+    title: 'PCB variant/field and 3D group import forms explain blank, duplicate and invalid JSON',
+    surface: 'PCB / 3D Model',
+  },
 ];
