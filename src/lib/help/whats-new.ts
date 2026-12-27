@@ -134,6 +134,12 @@ export const WHATS_NEW: WhatsNewEntry[] = [
   {
     date: '2026-12-27',
     title:
+      'Video continue watching home row: progress, time left, next-up episode and remove, synced per account across surfaces — plus storage prune policies by cache age or budget with dry-run first',
+    surface: 'Video',
+  },
+  {
+    date: '2026-12-27',
+    title:
       'Video server pipeline, stated and inspectable: probe cache, direct/remux/transcode decision matrix, segment-cache quota, prioritised job queue, worker caps, conditional Range serving, signed expiring stream URLs and revisioned watch-position sync — with a live decision demo in the sidebar',
     surface: 'Video',
   },
@@ -1334,6 +1340,11 @@ export const WHATS_NEW: WhatsNewEntry[] = [
   },
   {
     date: '2026-12-27',
+    title: 'Video Menus: VLC menu tree with live disabled reasons, command ids and MCP tools',
+    surface: 'Video panel',
+  },
+  {
+    date: '2026-12-27',
     title:
       'Worktree/branch lifetime audit: safe-remove, merged-dirty, stale, orphan classification',
     surface: 'Autonomy scripts',
@@ -1348,5 +1359,11 @@ export const WHATS_NEW: WhatsNewEntry[] = [
     date: '2026-12-27',
     title: 'Sheet Format: font, borders, alignment, merge and number formats with preview',
     surface: 'Sheet panel',
+  },
+  {
+    date: '2026-12-27',
+    title:
+      'Video Effects & filters: named catalogue, chain editor with presets and CPU cost, threshold, channel matrix, live adjustments',
+    surface: 'Video panel',
   },
 ];

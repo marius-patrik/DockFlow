@@ -204,7 +204,7 @@
 - [x] Rotate 90/180/270 + flip horizontal/vertical (transform filter) (slice 11; client-live + snapshot server-side)
 - [x] Image adjustments: brightness, contrast, hue, saturation, gamma
 - [x] Sharpen, blur, film grain, sepia, invert, posterize filters (slice 11 server filters)
-- [x] Colour threshold / chroma key (green screen) with tolerance (slice 11 chromakey colour/tolerance/blend; threshold filter remains)
+- [x] Colour threshold / chroma key (green screen) with tolerance (slice 11 chromakey; slice 31 luma threshold slider + lutyuv filter)
 - [x] Motion blur, gradient, edge detection, emboss, water surface effects (slice 11 tmix/gradient-blend/edgedetect/convolution/geq water)
 - [x] Puzzle, mirror, kaleidoscope, psychedelic effects (VLC filter set) (slice 11 graph stages)
 - [x] Logo/watermark overlay (image, position, opacity) (slice 11 workspace image, position, opacity)
@@ -216,7 +216,7 @@
 - [x] HDR tone mapping to SDR (multiple curves), SDR→HDR inverse status (slice 11 hable/reinhard/mobius/clip/linear/gamma; SDR inverse is curve approximation)
 - [x] Colour space conversion + ICC/display profile awareness (§30) (slice 11 colorspace conversion + display-gamut readout; ICC follows browser)
 - [x] Effects persist per-file / globally per setting; reset all (slice 11 global/per-file scope + reset all)
-- [ ] Adjustments apply live without pipeline restart where possible — partial slice 11: geometry live; server effects reopen at position
+- [x] Adjustments apply live without pipeline restart where possible — slice 31: geometry + adjustment CSS filter live on player surface (gamma approximated in preview); server eq/hue chain exact on reopen
 - [x] Snapshot honours current adjustments/crop/rotation (§18)
 
 ## 9. Window, Fullscreen & Mini-Player
@@ -248,7 +248,7 @@
 - [x] Spatializer / stereo widening; mono downmix; reverse stereo (slice 12)
 - [x] Headphone virtualisation (binaural/HRTF) status + basic crossfeed (slice 12: bs2b cmoy/jmeier crossfeed + binaural mode; true HRTF pending)
 - [x] Pitch shift independent of rate; karaoke vocal removal (centre cut) (slice 12: rubberband ±12 st formant-preserved, centre-cut strength)
-- [x] Audio filters chain order + bypass all (slice 12: reorderable 8 stages, resample last, bypass toggle)
+- [x] Audio filters chain order + bypass all (slice 12: reorderable stages, resample last, bypass toggle; slice 31 adds channel-matrix stage, 9 total)
 - [x] Sample-rate conversion quality setting (server resampler) (slice 12: 22.05–96 kHz, standard/high precision+dither)
 - [x] Audio visualisation for audio-only: spectrum, scope, VU meters, cover art (slice 12: WebAudio analyser overlay, same-origin sources; cover = title/artist/album card, embedded-art extraction pending)
 - [ ] Gapless audio-track transitions in playlist (audio files) — partial slice 12: next item's server session/segments preloaded 30 s ahead; sample-accurate dual-deck transition pending
@@ -547,7 +547,7 @@ video-smoke all ok).
 - [x] MCP tools auto-projected from `video.*` tRPC (play/seek/queue/convert…)
 - [x] Context-bus producer: current media/position/selection sendable to Chat
 
-## 32. And More (Dockflow beyond VLC)
+## 32. And More (Dockflow beyond VLC) — slice 29: continue-watching home row + storage prune policies
 
 - [x] Storyboard seek thumbnails + scene-detection chapter index
 - [ ] Skip intro/credits detection (audio fingerprint + chapter heuristics) — partial slice 7: chapter-title + conservative first-chapter heuristic, skip buttons in More section; audio fingerprint pending
@@ -559,7 +559,7 @@ video-smoke all ok).
 - [ ] HDR analysis: MaxCLL/FALL readout, tone-map preview compare
 - [x] Watch-together rooms: synchronised play/pause/seek, chat, host controls — slice 19 (see §21)
 - [ ] Phone-as-remote: QR pair, transport + queue control
-- [ ] Continue watching across devices/accounts surfaces (home row)
+- [x] Continue watching across devices/accounts surfaces (home row) — slice 29: per-account server home row (progress %, remaining, next-up episode, remove), same on every surface
 - [ ] Smart download/offline: pre-transcode to device profile (Tauri/web cache)
 - [ ] Clip sharing: mark in/out, export/share clip with link (access-controlled) — partial slice 7: `video.clipExport` in/out GIF/WebP/MP4 to video-output/clips; share link pending
 - [x] GIF/WebP clip export with caption text
@@ -571,7 +571,7 @@ video-smoke all ok).
 - [ ] Library enrichment: cast/crew/ratings providers (opt-in, key-gated)
 - [ ] Release calendar / new-episode tracking for shows in library
 - [x] Duplicate/quality upgrade detection (same title, better encode exists)
-- [ ] Storage manager: cache/transcode disk usage, prune policies — partial slice 7: `video.storageUsage`/`storagePrune` (oldest-cache-first, outputs never deleted, dry-run default); prune UI + scheduled policies pending
+- [x] Storage manager: cache/transcode disk usage, prune policies — slice 29: usage + largest (slice 7) plus prune-policy UI/engine (max cache age and/or budget, oldest-first, outputs never deleted, dry-run default)
 - [ ] Per-profile video defaults (kids profile: ratings cap, no sout/convert)
 - [x] Ambient mode: blurred colour bleed around video (theme-aware)
 - [ ] Theatre mode: dim shell chrome, centred video, queue rail — partial slice 7: sidebar hidden + exit affordance; queue rail pending
@@ -579,31 +579,31 @@ video-smoke all ok).
 - [ ] Live stream chat overlay (Twitch/YouTube-class) status + generic IRC
 - [x] Playback analytics for own library (time watched, completion) private
 
-## 33. Menus (VLC menu tree equivalents)
+## 33. Menus (VLC menu tree equivalents) — slice 30: Menus sidebar section, 8-menu catalogue (`src/lib/video-menus.ts`), `video.menusCatalogue/menusEvaluate` auto-MCP, disabled items state why
 
-- [ ] Media menu: open file/folder/disc/network/capture, recent, save playlist, convert, stream, quit-equivalent
-- [ ] Playback menu: title/chapter/programme, renderer, speed, jump, A–B loop, record, go-to-time
-- [ ] Audio menu: track, device, channels/stereo mode, visualisations, mute, volume
-- [ ] Video menu: track, fullscreen, always-on-top, zoom, aspect, crop, deinterlace, snapshot
-- [ ] Subtitle menu: track, add file, download, synchronisation, font size/position quick controls
-- [ ] Tools menu: effects/adjustments, media info, codec info, preferences, customise interface
-- [ ] View menu: playlist, library, minimal, advanced controls, status bar, OSD, docked panels
-- [ ] Help menu: shortcuts reference, about/version, update status, diagnostics export
-- [ ] Every menu item also an omnibar command + MCP tool + rebindable keybinding
-- [ ] Menu state reflects live pipeline (disabled items explain why via tooltip)
+- [x] Media menu: open file/folder/disc/network/capture, recent, save playlist, convert, stream, quit-equivalent
+- [x] Playback menu: title/chapter/programme, renderer, speed, jump, A–B loop, record, go-to-time
+- [x] Audio menu: track, device, channels/stereo mode, visualisations, mute, volume
+- [x] Video menu: track, fullscreen, always-on-top, zoom, aspect, crop, deinterlace, snapshot
+- [x] Subtitle menu: track, add file, download, synchronisation, font size/position quick controls
+- [x] Tools menu: effects/adjustments, media info, codec info, preferences, customise interface
+- [x] View menu: playlist, library, minimal, advanced controls, status bar, OSD, docked panels
+- [x] Help menu: shortcuts reference, about/version, update status, diagnostics export
+- [ ] Every menu item also an omnibar command + MCP tool + rebindable keybinding — partial slice 30: every item carries command id + MCP procedure where one exists; omnibar registration + rebindable keys only where a hotkey already exists
+- [x] Menu state reflects live pipeline (disabled items explain why via tooltip)
 
-## 34. Effects & Filters (named VLC set)
+## 34. Effects & Filters (named VLC set) — slice 31: Effects sidebar section, catalogue (`src/lib/video-effects.ts`), chain editor + presets + CPU cost, threshold, channel matrix, live adjustments, `video.effects*` auto-MCP
 
-- [ ] Audio: EQ, compressor, spatializer, pitch shift, karaoke, stereo-to-mono, gain
-- [ ] Audio: normalisation, resampler quality, channel remapping matrix editor
-- [ ] Video adjust: brightness/contrast/hue/saturation/gamma/sharpness live sliders — partial slice 11: sliders apply via server reopen, not live
+- [x] Audio: EQ, compressor, spatializer, pitch shift, karaoke, stereo-to-mono, gain — slice 12 chain, catalogued slice 31
+- [x] Audio: normalisation, resampler quality, channel remapping matrix editor — slice 31: 2×8 matrix editor (L/R out, L R C LFE Ls Rs Lb Rb in) as pan stage
+- [x] Video adjust: brightness/contrast/hue/saturation/gamma/sharpness live sliders — slice 31: adjustment CSS filter live on player (gamma approximated), server chain exact on reopen; sharpen server slider
 - [x] Video: crop interactive, rotate, mirror, flip, zoom/pan magnifier (slice 11)
 - [x] Video effects: blur, motion blur, gradient, edge, emboss, invert, sepia, posterize (slice 11 server filters, smoke-rendered)
-- [ ] Video effects: grain, water, psychedelic, kaleidoscope, puzzle, threshold, chroma key — partial slice 11: all but threshold filter
+- [x] Video effects: grain, water, psychedelic, kaleidoscope, puzzle, threshold, chroma key — slice 31 adds threshold (lutyuv, level slider)
 - [x] Video overlay: logo, text/marquee, timecode, subtitle burn preview (slice 11; subtitle burn preview remains)
 - [x] Deinterlace + IVTC filter chain position correct vs crop/scale (slice 11 deinterlace/detelecine before adjustments/effects/scale)
-- [ ] Filter chain editor: order, per-filter bypass, save/load chain presets
-- [ ] Effects preview before/after split view; CPU cost readout per filter
+- [x] Filter chain editor: order, per-filter bypass, save/load chain presets — slice 31: chain editor with move/bypass/remove, built-in + user presets persisted, JSON round-trip
+- [ ] Effects preview before/after split view; CPU cost readout per filter — partial slice 31: split preview of live adjustment filter over test pattern + relative CPU cost per effect and chain verdict; split over actual playing frame remains
 
 ## 35. Encoding / Muxing Matrix (convert + sout)
 

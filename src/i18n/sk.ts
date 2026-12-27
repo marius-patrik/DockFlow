@@ -1625,7 +1625,8 @@ export default {
     privacy: {
       title: 'Súkromie a bezpečnosť',
       networkFetch: 'Sieťové načítanie metadát (voliteľné)',
-      networkFetchHint: 'Plagáty, poskytovatelia titulkov a CDDB zostávajú vypnuté, kým ich nezapnete.',
+      networkFetchHint:
+        'Plagáty, poskytovatelia titulkov a CDDB zostávajú vypnuté, kým ich nezapnete.',
       ratingCap: 'Rodičovský limit hodnotenia',
       pin: 'Rodičovský PIN (4-8 číslic)',
       pinSet: 'Nastaviť PIN',
@@ -1641,7 +1642,8 @@ export default {
     },
     hardLimits: {
       title: 'Tvrdé limity',
-      intro: 'Limity platformy a proprietárnych technológií, uvedené jasne so živým verdiktom tohto klienta.',
+      intro:
+        'Limity platformy a proprietárnych technológií, uvedené jasne so živým verdiktom tohto klienta.',
       workaround: 'Riešenie',
       status: {
         supported: 'podporované',
@@ -1649,6 +1651,48 @@ export default {
         unavailable: 'nedostupné',
         'platform-dependent': 'závisí od platformy',
       },
+    },
+    home: {
+      title: 'Pokračovať v sledovaní',
+      empty: 'Nič rozpozerané.',
+      left: 'zostáva',
+      nextUp: 'Ďalšia časť',
+      remove: 'Odobrať z pokračovania',
+      storagePolicy: 'Pravidlá čistenia úložiska (len cache)',
+      maxAgeDays: 'Max. vek cache (dni)',
+      budgetMb: 'Rozpočet cache (MB)',
+      dryRun: 'Skúšobný beh',
+      prune: 'Vyčistiť',
+      pruned: 'Vyčistené',
+    },
+    effects: {
+      title: 'Efekty a filtre',
+      intro:
+        'Pomenovaná sada efektov VLC — zostavte reťazec, obchádzajte jednotlivé filtre, ukladajte predvoľby.',
+      search: 'Hľadať efekty…',
+      empty: 'Žiadne efekty nezodpovedajú.',
+      add: 'Pridať',
+      chain: 'Reťazec filtrov',
+      chainEmpty: 'Reťazec je prázdny — pridajte efekty vyššie alebo načítajte predvoľbu.',
+      bypass: 'Obchádzať',
+      enable: 'Zapnúť',
+      remove: 'Odobrať',
+      cost: 'Náklady CPU (relatívne, 1080p30)',
+      preset: 'Predvoľba',
+      presetName: 'Názov predvoľby',
+      savePreset: 'Uložiť predvoľbu',
+      splitPreview: 'Náhľad pred / po',
+      split: 'Rozdelenie',
+      brightness: 'Jas',
+      saturation: 'Sýtosť',
+      liveNote:
+        'Úpravy sa v prehrávači zobrazujú naživo; serverový reťazec sa presne použije pri opätovnom otvorení. Gama je v náhľade približná.',
+    },
+    menus: {
+      title: 'Ponuky',
+      intro: 'Strom ponúk VLC — každá položka uvádza sekciu, príkaz a nástroj MCP.',
+      search: 'Hľadať v ponukách…',
+      empty: 'Žiadne položky nezodpovedajú.',
     },
     pipeline: {
       title: 'Serverová pipeline',

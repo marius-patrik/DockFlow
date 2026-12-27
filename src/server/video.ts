@@ -65,9 +65,12 @@ import { handleSoutRequest, videoConvertProcedures } from './video-convert';
 import { handleCaptureRequest, videoDiscProcedures } from './video-disc';
 import { handleRemoteRequest, videoExtensionProcedures } from './video-extensions';
 import { videoHardLimitsProcedures } from './video-hard-limits';
+import { videoHomeProcedures } from './video-home';
 import { videoHotkeyProcedures } from './video-hotkeys';
 import { videoInterfaceProcedures } from './video-interface';
 import { videoLibraryProcedures } from './video-library';
+import { videoEffectProcedures } from './video-effects';
+import { videoMenuProcedures } from './video-menus';
 import { videoMetadataProcedures } from './video-metadata';
 import { videoMoreProcedures } from './video-more';
 import { handleNetworkRequest, videoNetworkProcedures } from './video-network';
@@ -1321,6 +1324,7 @@ const effectsInput = z
     sepia: z.number().min(0).max(1).default(0),
     invert: z.boolean().default(false),
     posterize: z.number().int().min(0).max(64).default(0),
+    threshold: z.number().int().min(0).max(254).default(0),
     chromaKeyEnabled: z.boolean().default(false),
     chromaKeyColour: z
       .string()
@@ -1365,7 +1369,7 @@ const audioInput = z
     bypassAll: z.boolean().default(false),
     order: z
       .array(z.enum(AUDIO_STAGES))
-      .max(8)
+      .max(16)
       .default([...AUDIO_STAGES]),
     normalizeEnabled: z.boolean().default(false),
     normalizeTargetLufs: z.number().min(-36).max(-5).default(-14),
@@ -1391,6 +1395,8 @@ const audioInput = z
     replayGainPreventClipping: z.boolean().default(true),
     resampleRate: z.number().int().min(0).max(192000).default(0),
     resampleQuality: z.enum(RESAMPLE_QUALITIES).default('standard'),
+    channelMatrixEnabled: z.boolean().default(false),
+    channelMatrix: z.array(z.number().min(-2).max(2)).max(16).default([]),
   })
   .prefault({});
 
@@ -1428,6 +1434,9 @@ export const videoRouter = t.router({
   ...videoPlaylistProcedures,
   ...videoPreferenceProcedures,
   ...videoHardLimitsProcedures,
+  ...videoHomeProcedures,
+  ...videoEffectProcedures,
+  ...videoMenuProcedures,
   ...videoPerformanceProcedures,
   ...videoPipelineProcedures,
   ...videoPrivacyProcedures,

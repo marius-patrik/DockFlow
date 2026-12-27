@@ -61,6 +61,7 @@ import {
   storeDisplayPrefs,
   type WindowPrefs,
 } from '@/lib/video-display';
+import { liveAdjustmentCssFilter } from '@/lib/video-effects';
 import {
   parseVideoOmnibarCommand,
   type RemoteCommand,
@@ -1765,7 +1766,13 @@ export function VideoPanel() {
             className={videoHidden ? 'h-full w-full opacity-0' : 'h-full w-full'}
             style={{
               ...displayStyle(options.display, nativeAspect),
-              filter: touchBrightness !== 1 ? `brightness(${touchBrightness})` : undefined,
+              filter:
+                [
+                  liveAdjustmentCssFilter(options.adjustments),
+                  touchBrightness !== 1 ? `brightness(${touchBrightness})` : undefined,
+                ]
+                  .filter(Boolean)
+                  .join(' ') || undefined,
             }}
             onClick={toggle}
             onDoubleClick={toggleFullscreen}

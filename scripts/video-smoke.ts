@@ -29,6 +29,9 @@ import {
   validateFilterChain,
 } from '../src/lib/video-extensions';
 import { assessHardLimits, VIDEO_HARD_LIMITS } from '../src/lib/video-hard-limits';
+import { continueWatchingRow, storagePolicyPlan } from '../src/lib/video-home';
+import { chainCost, VIDEO_EFFECTS } from '../src/lib/video-effects';
+import { evaluateMenus, VIDEO_MENUS } from '../src/lib/video-menus';
 import { hotkeyConflicts, VIDEO_HOTKEYS } from '../src/lib/video-hotkeys';
 import {
   classifyLibraryView,
@@ -1860,6 +1863,44 @@ check(
       'pipelineDecide' in videoRouter._def.procedures &&
       'pipelineSignedUrl' in videoRouter._def.procedures &&
       'pipelineWatchMerge' in videoRouter._def.procedures,
+  );
+  check(
+    'home row + storage policy (§32)',
+    continueWatchingRow([
+      {
+        id: 1,
+        path: 'a',
+        title: 'A',
+        season: null,
+        episode: null,
+        durationSec: 100,
+        positionSec: 50,
+        watched: false,
+        missing: false,
+        lastPlayedAt: null,
+      },
+    ])[0]?.progressPct === 50 &&
+      storagePolicyPlan(
+        [{ path: 'video-output/x', kind: 'output', sizeBytes: 10, modifiedMs: 0 }],
+        { maxAgeDays: 0, budgetBytes: 0 },
+        Date.now(),
+      ).delete.length === 0 &&
+      'homeRow' in videoRouter._def.procedures &&
+      'storagePolicy' in videoRouter._def.procedures &&
+      VIDEO_MENUS.length === 8 &&
+      evaluateMenus({}).some(
+        (item) => item.id === 'media.convert' && !item.enabled && item.disabledReason,
+      ) &&
+      'menusCatalogue' in videoRouter._def.procedures &&
+      'menusEvaluate' in videoRouter._def.procedures,
+  );
+  check(
+    'effects catalogue + chain cost + procedures (§34)',
+    VIDEO_EFFECTS.some((effect) => effect.id === 'video.threshold') &&
+      VIDEO_EFFECTS.some((effect) => effect.id === 'audio.channelMatrix') &&
+      chainCost([{ id: 'video.water', bypassed: false }]).units === 9 &&
+      'effectsCatalogue' in videoRouter._def.procedures &&
+      'effectsChainEvaluate' in videoRouter._def.procedures,
   );
   await rm(path.join(process.cwd(), 'video-output', 'disc'), { recursive: true, force: true });
 

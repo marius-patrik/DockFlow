@@ -72,6 +72,7 @@ export const AUDIO_STAGES = [
   'compressor',
   'dialogue',
   'spatial',
+  'matrix',
   'karaoke',
   'pitch',
 ] as const;
@@ -83,6 +84,7 @@ export const AUDIO_STAGE_LABELS: Record<AudioStageId, string> = {
   compressor: 'Compressor',
   dialogue: 'Dialogue enhancement',
   spatial: 'Spatial / channels',
+  matrix: 'Channel remapping matrix',
   karaoke: 'Karaoke vocal removal',
   pitch: 'Pitch shift',
 };
@@ -114,6 +116,9 @@ export interface AudioEffectsState {
   replayGainPreventClipping: boolean;
   resampleRate: number;
   resampleQuality: ResampleQuality;
+  /** §34 channel remapping: 2 outputs × 8 inputs, row-major. */
+  channelMatrixEnabled: boolean;
+  channelMatrix: number[];
 }
 
 export const DEFAULT_AUDIO_EFFECTS: AudioEffectsState = {
@@ -143,6 +148,8 @@ export const DEFAULT_AUDIO_EFFECTS: AudioEffectsState = {
   replayGainPreventClipping: true,
   resampleRate: 0,
   resampleQuality: 'standard',
+  channelMatrixEnabled: false,
+  channelMatrix: [1, 0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0],
 };
 
 const clamp = (value: unknown, min: number, max: number, fallback: number): number => {
@@ -217,6 +224,15 @@ export function normalizeAudioEffects(
       ? Number(v.resampleRate)
       : 0,
     resampleQuality: oneOf(v.resampleQuality, RESAMPLE_QUALITIES, 'standard'),
+    channelMatrixEnabled: v.channelMatrixEnabled === true,
+    channelMatrix: Array.from({ length: 16 }, (_, i) =>
+      clamp(
+        Array.isArray(v.channelMatrix) ? v.channelMatrix[i] : undefined,
+        -2,
+        2,
+        i === 0 || i === 9 ? 1 : 0,
+      ),
+    ),
   };
 }
 
@@ -234,6 +250,7 @@ export function isDefaultAudioEffects(state: AudioEffectsState): boolean {
     !s.karaokeEnabled &&
     !s.dialogueEnabled &&
     s.replayGainMode === 'off' &&
+    !s.channelMatrixEnabled &&
     s.resampleRate === 0
   );
 }
@@ -303,6 +320,7 @@ export function audioFilterChain(
                 ? `aformat=channel_layouts=stereo,bs2b=profile=${s.crossfeedProfile}`
                 : // binaural: Meier crossfeed + a whisper of room echo
                   'aformat=channel_layouts=stereo,bs2b=profile=jmeier,aecho=0.8:0.7:40:0.18',
+    matrix: s.channelMatrixEnabled ? channelMatrixFilter(s.channelMatrix) : null,
     karaoke: s.karaokeEnabled
       ? `aformat=channel_layouts=stereo,pan=stereo|c0=c0-${num(s.karaokeStrength, 2)}*c1|c1=c1-${num(s.karaokeStrength, 2)}*c0`
       : null,
@@ -320,6 +338,18 @@ export function audioFilterChain(
     );
   }
   return chain.length > 0 ? chain.join(',') : null;
+}
+
+/** §34 channel remapping matrix (2 out × 8 in) as a pan filter. */
+export function channelMatrixFilter(matrix: number[]): string {
+  const cell = (row: number, col: number) => clamp(matrix[row * 8 + col], -2, 2, 0);
+  const expr = (row: number) => {
+    const terms = Array.from({ length: 8 }, (_, col) => ({ col, gain: cell(row, col) }))
+      .filter(({ gain }) => gain !== 0)
+      .map(({ col, gain }) => `${num(gain, 3)}*c${col}`);
+    return terms.length > 0 ? terms.join('+').replace(/\+-/g, '-') : '0*c0';
+  };
+  return `pan=stereo|c0=${expr(0)}|c1=${expr(1)}`;
 }
 
 /** Output channel count the chain produces (mono spatial = 1). */

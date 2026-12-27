@@ -8,10 +8,13 @@ import { toast } from '@/components/ui/toast';
 import { VideoCastSection } from '@/components/video/VideoCastSection';
 import { VideoConvertSection } from '@/components/video/VideoConvertSection';
 import { VideoDiscCaptureSection } from '@/components/video/VideoDiscCaptureSection';
+import { VideoEffectsSection } from '@/components/video/VideoEffectsSection';
 import { VideoExtensionsSection } from '@/components/video/VideoExtensionsSection';
 import { VideoHardLimitsSection } from '@/components/video/VideoHardLimitsSection';
+import { VideoHomeSection } from '@/components/video/VideoHomeSection';
 import { VideoHotkeysSection } from '@/components/video/VideoHotkeysSection';
 import { VideoInterfaceSection } from '@/components/video/VideoInterfaceSection';
+import { VideoMenusSection } from '@/components/video/VideoMenusSection';
 import { VideoMetadataSection } from '@/components/video/VideoMetadataSection';
 import { VideoMoreSection } from '@/components/video/VideoMoreSection';
 import { VideoNetworkSection } from '@/components/video/VideoNetworkSection';
@@ -328,6 +331,9 @@ export function VideoLibrarySidebar({
       <VideoPerformanceSection durationSec={positionSec} />
       <VideoHardLimitsSection />
       <VideoPipelineSection />
+      <VideoHomeSection onPlay={onPlay} />
+      <VideoMenusSection currentPath={currentPath} />
+      <VideoEffectsSection />
       <VideoMoreSection
         currentPath={currentPath}
         positionSec={positionSec}

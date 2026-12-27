@@ -570,6 +570,45 @@ export function VideoAudioSection({
       </div>
 
       <div>
+        <Toggle
+          label="Channel remapping matrix (2 out × 8 in)"
+          checked={state.channelMatrixEnabled}
+          onChange={(value) => set({ channelMatrixEnabled: value })}
+        />
+        {state.channelMatrixEnabled ? (
+          <div className="mt-1 flex flex-col gap-1">
+            {[0, 1].map((row) => (
+              <div key={row} className="flex items-center gap-1">
+                <span className="w-6 shrink-0 text-xs text-muted-foreground">
+                  {row === 0 ? 'L' : 'R'}
+                </span>
+                {Array.from({ length: 8 }, (_, col) => (
+                  <input
+                    key={col}
+                    type="number"
+                    className="h-7 min-w-0 flex-1 rounded-md border border-input bg-background px-1 text-xs"
+                    min={-2}
+                    max={2}
+                    step={0.1}
+                    value={state.channelMatrix[row * 8 + col] ?? 0}
+                    aria-label={`Matrix ${row === 0 ? 'L' : 'R'} from input ${col + 1}`}
+                    onChange={(event) => {
+                      const channelMatrix = [...state.channelMatrix];
+                      channelMatrix[row * 8 + col] = Number(event.target.value);
+                      set({ channelMatrix });
+                    }}
+                  />
+                ))}
+              </div>
+            ))}
+            <p className="text-xs text-muted-foreground">
+              Inputs: L R C LFE Ls Rs Lb Rb. Identity = L←1, R←2.
+            </p>
+          </div>
+        ) : null}
+      </div>
+
+      <div>
         <p className="mb-1 text-xs text-muted-foreground">Filter chain order</p>
         {state.order.map((stage, index) => (
           <div key={stage} className="flex items-center gap-1 text-xs text-muted-foreground">
