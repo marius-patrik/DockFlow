@@ -14,6 +14,7 @@ import {
   normalizeMaterials,
   selectFacesBySlot,
 } from '@/lib/blender/materials';
+import type { NodeGroupOperator, NodeGroupOperatorOptions } from '@/lib/blender/node-groups';
 import type {
   BlenderGeneratedImageType,
   BlenderImage,
@@ -54,6 +55,7 @@ interface Props {
     operator: ShaderNodeOperator,
     options?: ShaderNodeOperatorOptions,
   ) => void;
+  onGroupOperator: (operator: NodeGroupOperator, options?: NodeGroupOperatorOptions) => void;
   onImageCreate: (generatedType: BlenderGeneratedImageType) => void;
   onImageUpload: (name: string, dataBase64: string) => void;
   onImageUpdate: (imageId: string, patch: Partial<BlenderImage>) => void;
@@ -136,6 +138,7 @@ export function MaterialProperties({
   onAssignFaces,
   onSelectFaces,
   onNodeOperator,
+  onGroupOperator,
   onImageCreate,
   onImageUpload,
   onImageUpdate,
@@ -585,9 +588,11 @@ export function MaterialProperties({
             />
           </label>
           <ShaderNodeProperties
+            document={document}
             material={material}
             images={document.images ?? []}
             onOperator={(operator, options) => onNodeOperator(material.id, operator, options)}
+            onGroupOperator={onGroupOperator}
           />
           <ImagePaintProperties
             document={document}

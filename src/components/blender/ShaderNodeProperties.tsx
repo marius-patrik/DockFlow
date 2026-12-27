@@ -3,7 +3,8 @@ import { NumericInput } from '@/components/NumericInput';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { hexToLinear, linearToHex } from '@/lib/blender/materials';
-import type { BlenderMaterial, Vec3 } from '@/lib/blender/scene-types';
+import type { NodeGroupOperator, NodeGroupOperatorOptions } from '@/lib/blender/node-groups';
+import type { BlenderMaterial, BlenderSceneDocument, Vec3 } from '@/lib/blender/scene-types';
 import { evaluateShaderTree, shaderPreviewSvg } from '@/lib/blender/shader-evaluate';
 import {
   defaultShaderTree,
@@ -11,9 +12,10 @@ import {
   type ShaderNodeOperator,
   type ShaderNodeOperatorOptions,
   searchShaderNodes,
-  shaderNodeDef,
+  shaderNodeDefFor,
   socketsCompatible,
 } from '@/lib/blender/shader-nodes';
+import { NodeGroupProperties } from './NodeGroupProperties';
 
 /** Shader editor (slice 22, §8): searchable add menu, node list
  * with mute/duplicate/delete, per-node socket inputs + properties,
@@ -22,28 +24,45 @@ import {
  * blender.materialNodeOperator (same procedure agents use); the
  * preview/readout echo the deterministic evaluator locally. */
 interface Props {
+  document: BlenderSceneDocument;
   material: BlenderMaterial;
   images?: import('@/lib/blender/scene-types').BlenderImage[];
   onOperator: (operator: ShaderNodeOperator, options?: ShaderNodeOperatorOptions) => void;
+  onGroupOperator: (operator: NodeGroupOperator, options?: NodeGroupOperatorOptions) => void;
 }
 
 const selectClass = 'h-9 w-full rounded-md border border-input bg-background px-2 text-sm';
 
-export function ShaderNodeProperties({ material, images = [], onOperator }: Props) {
+export function ShaderNodeProperties({
+  document,
+  material,
+  images = [],
+  onOperator,
+  onGroupOperator,
+}: Props) {
   const [query, setQuery] = useState('');
   const [addType, setAddType] = useState('noiseTexture');
   const [selectedId, setSelectedId] = useState<string | null>(null);
   const searchId = useId();
   const addId = useId();
+  const groups = useMemo(() => document.nodeGroups ?? [], [document]);
   const tree = useMemo(
     () =>
-      material.nodeTree ? normalizeShaderTree(material.nodeTree) : defaultShaderTree(material),
-    [material],
+      material.nodeTree
+        ? normalizeShaderTree(material.nodeTree, groups)
+        : defaultShaderTree(material),
+    [material, groups],
   );
-  const evaluation = useMemo(() => evaluateShaderTree(material, {}, images), [material, images]);
-  const preview = useMemo(() => shaderPreviewSvg(material, 96, 12, images), [material, images]);
+  const evaluation = useMemo(
+    () => evaluateShaderTree(material, {}, images, groups),
+    [material, images, groups],
+  );
+  const preview = useMemo(
+    () => shaderPreviewSvg(material, 96, 12, images, groups),
+    [material, images, groups],
+  );
   const selected = tree.nodes.find((n) => n.id === selectedId) ?? tree.nodes[0] ?? null;
-  const selectedDef = selected ? shaderNodeDef(selected.type) : undefined;
+  const selectedDef = selected ? shaderNodeDefFor(selected, groups) : undefined;
   const catalogue = searchShaderNodes(query);
 
   return (
@@ -126,7 +145,7 @@ export function ShaderNodeProperties({ material, images = [], onOperator }: Prop
             {node.name}
             <span className="text-muted-foreground">
               {' '}
-              · {shaderNodeDef(node.type)?.category}
+              · {shaderNodeDefFor(node, groups)?.category ?? node.type}
               {node.muted ? ' · muted' : ''}
             </span>
           </button>
@@ -189,7 +208,7 @@ export function ShaderNodeProperties({ material, images = [], onOperator }: Prop
             </label>
           ))}
           {Object.entries(selected.props)
-            .filter(([prop]) => !selectedDef.propOptions?.[prop])
+            .filter(([prop]) => !selectedDef.propOptions?.[prop] && prop !== 'groupId')
             .map(([prop, value]) =>
               typeof value === 'boolean' ? (
                 <label
@@ -251,7 +270,7 @@ export function ShaderNodeProperties({ material, images = [], onOperator }: Prop
             const sources = tree.nodes
               .filter((n) => n.id !== selected.id)
               .flatMap((n) =>
-                (shaderNodeDef(n.type)?.outputs ?? [])
+                (shaderNodeDefFor(n, groups)?.outputs ?? [])
                   .filter((out) => socketsCompatible(out.type, socket.type))
                   .map((out) => ({
                     value: `${n.id}|${out.name}`,
@@ -263,8 +282,12 @@ export function ShaderNodeProperties({ material, images = [], onOperator }: Prop
               <div key={socket.name} className="space-y-1">
                 <span className="flex items-center justify-between text-xs text-muted-foreground">
                   {socket.name}
+                  {'panel' in socket && socket.panel ? ` (${socket.panel})` : ''}
                   <span>{socket.type}</span>
                 </span>
+                {'tooltip' in socket && socket.tooltip && (
+                  <span className="block text-xs text-muted-foreground">{socket.tooltip}</span>
+                )}
                 <select
                   aria-label={`${socket.name} link`}
                   className={selectClass}
@@ -378,6 +401,12 @@ export function ShaderNodeProperties({ material, images = [], onOperator }: Prop
           )}
         </div>
       )}
+      <NodeGroupProperties
+        document={document}
+        material={material}
+        selectedNode={selected}
+        onGroupOperator={onGroupOperator}
+      />
     </div>
   );
 }

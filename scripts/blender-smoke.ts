@@ -58,6 +58,11 @@ import {
 } from '../src/lib/blender/materials';
 import { applyMeshOperator, meshEdges, meshStatistics } from '../src/lib/blender/mesh-operators';
 import {
+  applyNodeGroupOperator,
+  exportNodeGroup,
+  nodeGroupUsers,
+} from '../src/lib/blender/node-groups';
+import {
   applyPaintOperator,
   applyPaintStroke,
   applyVertexGroupOperator,
@@ -1192,6 +1197,31 @@ check(
     bakeResults.find((result) => result.type === 'combined')?.colorSpace === 'sRGB',
 );
 
+// Node groups (slice 25): group the noise node, evaluate through
+// the instance, export/import the asset.
+materialDoc.materials = [...(materialDoc.materials ?? []), shaderMaterial];
+const { group: smokeGroup } = applyNodeGroupOperator(materialDoc, 'createFromSelection', {
+  materialId: 'shader',
+  nodeIds: [noiseNode?.id as string],
+  name: 'Noise Group',
+});
+const groupedEval = evaluateShaderTree(
+  shaderMaterial,
+  { uv: [0.1, 0.2] },
+  [],
+  materialDoc.nodeGroups ?? [],
+);
+const smokeAsset = exportNodeGroup(materialDoc, smokeGroup?.id as string);
+check(
+  'node groups create-from-selection + evaluation + users + export',
+  smokeGroup?.name === 'Noise Group' &&
+    shaderMaterial.nodeTree?.nodes.some((n) => n.type === 'group') === true &&
+    JSON.stringify(groupedEval.principled.baseColor) ===
+      JSON.stringify(shaderEvalA.principled.baseColor) &&
+    nodeGroupUsers(materialDoc).get(smokeGroup?.id as string) === 1 &&
+    smokeAsset.format === 'dockflow-node-group',
+);
+
 const tools = buildToolRegistry(appRouter).map((tool) => tool.name);
 for (const expected of [
   'dockflow_blender_list',
@@ -1285,6 +1315,9 @@ for (const expected of [
   'dockflow_blender_bakeCatalogue',
   'dockflow_blender_bake',
   'dockflow_blender_bakeAll',
+  'dockflow_blender_nodeGroups',
+  'dockflow_blender_nodeGroupExport',
+  'dockflow_blender_nodeGroupOperator',
 ]) {
   check(`MCP tool ${expected}`, tools.includes(expected));
 }

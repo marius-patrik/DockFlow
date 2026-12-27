@@ -118,6 +118,12 @@ export const WHATS_NEW: WhatsNewEntry[] = [
   {
     date: '2026-12-27',
     title:
+      '3D Model shader node groups: group nodes into reusable data-blocks with typed inputs/outputs, defaults and tooltips, nest them, ungroup or make single user, and export/import them as JSON assets (append or link)',
+    surface: '3D Model sidebar → Material → Node groups',
+  },
+  {
+    date: '2026-12-27',
+    title:
       'PCB schematic wiring: draw wires orthogonal, at 45 degrees or free-angle with endpoint snapping and automatic junction dots, draw thick buses with aliases and bus entries so DATA[0..7] members connect, place local/global/hierarchical labels with shapes, and colour nets from the new Wiring section',
     surface: 'PCB',
   },

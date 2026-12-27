@@ -405,7 +405,12 @@ export function BlenderViewport(props: Props) {
             const slotMaterials = (object.materialSlots ?? []).map((slot) => {
               const material = slot.materialId ? materialsById.get(slot.materialId) : undefined;
               if (!material || weightGroup) return null;
-              const effective = effectiveMaterial(material, {}, doc.images ?? []);
+              const effective = effectiveMaterial(
+                material,
+                {},
+                doc.images ?? [],
+                doc.nodeGroups ?? [],
+              );
               const params = materialViewportParams(effective);
               const composite = compositePaintChannel(
                 doc,
