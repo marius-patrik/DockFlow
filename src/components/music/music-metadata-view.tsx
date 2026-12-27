@@ -77,7 +77,7 @@ export function MusicMetadataView(props: { trackId: number | null; trackTitle: s
     toast.add({ type: 'success', title: message });
     refreshAll();
   };
-  const onError = (error: Error) => toast.add({ type: 'error', title: error.message });
+  const onError = (error: { message: string }) => toast.add({ type: 'error', title: error.message });
 
   const refreshFile = useMutation(trpc.music.refreshTrackFileMetadata.mutationOptions());
   const writeTags = useMutation(trpc.music.writeTrackTags.mutationOptions());
