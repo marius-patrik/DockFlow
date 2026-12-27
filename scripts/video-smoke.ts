@@ -43,6 +43,12 @@ import {
   sortPlaylistRows,
 } from '../src/lib/video-playlist';
 import {
+  exportVideoPreferences,
+  importVideoPreferences,
+  normalizeVideoPreferences,
+  searchVideoPreferences,
+} from '../src/lib/video-preferences';
+import {
   analyzeCadence,
   classifyPageUrl,
   parseDidlLite,
@@ -1282,6 +1288,23 @@ check(
     'pageUrlProbe' in videoRouter._def.procedures &&
     'upnpBrowse' in videoRouter._def.procedures &&
     'frameAnalysis' in videoRouter._def.procedures,
+);
+
+check(
+  'preferences catalogue + import/export round-trip (§17)',
+  searchVideoPreferences('snapshot').length >= 4 &&
+    importVideoPreferences(
+      exportVideoPreferences(normalizeVideoPreferences({ 'video.volumeStep': 10 })),
+    ).values['video.volumeStep'] === 10,
+);
+check(
+  'preferences procedures present (auto-MCP)',
+  'preferencesCatalogue' in videoRouter._def.procedures &&
+    'preferencesValidate' in videoRouter._def.procedures &&
+    'preferencesReset' in videoRouter._def.procedures &&
+    'preferencesExport' in videoRouter._def.procedures &&
+    'preferencesImport' in videoRouter._def.procedures &&
+    'preferencesSearch' in videoRouter._def.procedures,
 );
 
 await rm(openDir, { recursive: true, force: true });
