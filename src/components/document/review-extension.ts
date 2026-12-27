@@ -27,7 +27,9 @@ export const CommentMark = Mark.create({
       'span',
       {
         ...HTMLAttributes,
-        class: mark.attrs.resolved ? 'dockflow-comment dockflow-comment-resolved' : 'dockflow-comment',
+        class: mark.attrs.resolved
+          ? 'dockflow-comment dockflow-comment-resolved'
+          : 'dockflow-comment',
         'data-comment-id': String(mark.attrs.id ?? ''),
       },
       0,

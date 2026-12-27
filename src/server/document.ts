@@ -694,27 +694,62 @@ export const documentRouter = t.router({
   review: t.router({
     catalogue: protectedProcedure.query(() => reviewCatalogue()),
     wordCount: protectedProcedure
-      .input(z.object({ paragraphs: z.array(z.string().max(100_000)).max(5000), includeFootnotes: z.boolean().optional(), footnoteParagraphs: z.array(z.string().max(100_000)).max(1000).optional() }))
+      .input(
+        z.object({
+          paragraphs: z.array(z.string().max(100_000)).max(5000),
+          includeFootnotes: z.boolean().optional(),
+          footnoteParagraphs: z.array(z.string().max(100_000)).max(1000).optional(),
+        }),
+      )
       .mutation(({ input }) => wordCountStats(input.paragraphs, input)),
     thesaurus: protectedProcedure
       .input(z.object({ word: z.string().max(80) }))
       .query(({ input }) => thesaurusLookup(input.word)),
     comments: protectedProcedure
-      .input(z.object({ comments: z.array(z.unknown()).max(2000), op: z.record(z.string(), z.unknown()) }))
+      .input(
+        z.object({
+          comments: z.array(z.unknown()).max(2000),
+          op: z.record(z.string(), z.unknown()),
+        }),
+      )
       .mutation(({ input }) =>
         applyCommentOp(input.comments.map(normalizeComment), input.op as never),
       ),
     revisions: protectedProcedure
-      .input(z.object({ sets: z.array(z.array(z.unknown()).max(2000)).max(20), comments: z.array(z.unknown()).max(2000).optional() }))
+      .input(
+        z.object({
+          sets: z.array(z.array(z.unknown()).max(2000)).max(20),
+          comments: z.array(z.unknown()).max(2000).optional(),
+        }),
+      )
       .mutation(({ input }) => {
         const revisions = combineRevisions(input.sets.map((set) => set.map(normalizeRevision)));
-        return { revisions, summary: reviewingSummary(revisions, (input.comments ?? []).map(normalizeComment)) };
+        return {
+          revisions,
+          summary: reviewingSummary(revisions, (input.comments ?? []).map(normalizeComment)),
+        };
       }),
     compare: protectedProcedure
-      .input(z.object({ original: z.string().max(500_000), revised: z.string().max(500_000), author: z.string().max(120).optional(), ignoreCase: z.boolean().optional(), ignoreWhitespace: z.boolean().optional() }))
+      .input(
+        z.object({
+          original: z.string().max(500_000),
+          revised: z.string().max(500_000),
+          author: z.string().max(120).optional(),
+          ignoreCase: z.boolean().optional(),
+          ignoreWhitespace: z.boolean().optional(),
+        }),
+      )
       .mutation(({ input }) => compareDocuments(input.original, input.revised, input)),
     protect: protectedProcedure
-      .input(z.object({ settings: z.record(z.string(), z.unknown()), action: z.enum(['edit', 'comment', 'revise', 'fill-form', 'format']), pos: z.number().optional(), author: z.string().max(120).optional(), styleId: z.string().max(80).optional() }))
+      .input(
+        z.object({
+          settings: z.record(z.string(), z.unknown()),
+          action: z.enum(['edit', 'comment', 'revise', 'fill-form', 'format']),
+          pos: z.number().optional(),
+          author: z.string().max(120).optional(),
+          styleId: z.string().max(80).optional(),
+        }),
+      )
       .mutation(({ input }) => canEdit(normalizeProtect(input.settings), input.action, input)),
   }),
   /** Insert > Pages cover gallery (docs/plans/document-insert-pages.md). */

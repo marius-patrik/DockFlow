@@ -5,8 +5,7 @@
  * Pure functions; the panel and server procedures share this module.
  */
 
-const str = (v: unknown, max = 4000): string =>
-  typeof v === 'string' ? v.slice(0, max) : '';
+const str = (v: unknown, max = 4000): string => (typeof v === 'string' ? v.slice(0, max) : '');
 const num = (v: unknown, fallback = 0): number =>
   typeof v === 'number' && Number.isFinite(v) ? v : fallback;
 const bool = (v: unknown): boolean => v === true;
@@ -27,7 +26,11 @@ export interface WordCountStats {
 
 export function wordCountStats(
   paragraphs: string[],
-  options: { footnoteParagraphs?: string[]; includeFootnotes?: boolean; wordsPerPage?: number } = {},
+  options: {
+    footnoteParagraphs?: string[];
+    includeFootnotes?: boolean;
+    wordsPerPage?: number;
+  } = {},
 ): WordCountStats {
   const all = options.includeFootnotes
     ? [...paragraphs, ...(options.footnoteParagraphs ?? [])]
@@ -104,16 +107,22 @@ export function thesaurusLookup(word: string): {
   antonyms: string[];
   found: boolean;
 } {
-  const key = word.trim().toLowerCase().replace(/[^\p{L}'-]/gu, '');
+  const key = word
+    .trim()
+    .toLowerCase()
+    .replace(/[^\p{L}'-]/gu, '');
   const entry = THESAURUS[key];
   // Reverse lookup: a word listed as a synonym suggests its headword back.
   const reverse = Object.entries(THESAURUS)
     .filter(([, v]) => v.synonyms.includes(key))
     .map(([k]) => k);
-  const synonyms = [...new Set([...(entry?.synonyms ?? []), ...reverse])].filter(
-    (s) => s !== key,
-  );
-  return { word: key, synonyms, antonyms: entry?.antonyms ?? [], found: Boolean(entry || reverse.length) };
+  const synonyms = [...new Set([...(entry?.synonyms ?? []), ...reverse])].filter((s) => s !== key);
+  return {
+    word: key,
+    synonyms,
+    antonyms: entry?.antonyms ?? [],
+    found: Boolean(entry || reverse.length),
+  };
 }
 
 export const THESAURUS_WORDS = Object.keys(THESAURUS).sort();
@@ -147,7 +156,9 @@ function normalizeReply(raw: unknown): CommentReply {
     author: str(r.author, 120) || 'Anonymous',
     body: str(r.body),
     createdAt: num(r.createdAt, Date.now()),
-    likedBy: arr(r.likedBy).map((v) => str(v, 120)).filter(Boolean),
+    likedBy: arr(r.likedBy)
+      .map((v) => str(v, 120))
+      .filter(Boolean),
   };
 }
 
@@ -159,7 +170,9 @@ export function normalizeComment(raw: unknown): DocumentComment {
     body: str(r.body),
     createdAt: num(r.createdAt, Date.now()),
     resolved: bool(r.resolved),
-    likedBy: arr(r.likedBy).map((v) => str(v, 120)).filter(Boolean),
+    likedBy: arr(r.likedBy)
+      .map((v) => str(v, 120))
+      .filter(Boolean),
     replies: arr(r.replies).map(normalizeReply),
     quote: str(r.quote, 500),
   };
@@ -235,9 +248,7 @@ export const MARKUP_MODES: MarkupMode[] = ['simple', 'all', 'none', 'original'];
 
 export function normalizeRevision(raw: unknown): DocumentRevision {
   const r = (raw ?? {}) as Record<string, unknown>;
-  const kind = (['insert', 'delete', 'format', 'move'] as const).includes(
-    r.kind as RevisionKind,
-  )
+  const kind = (['insert', 'delete', 'format', 'move'] as const).includes(r.kind as RevisionKind)
     ? (r.kind as RevisionKind)
     : 'insert';
   return {
@@ -330,8 +341,16 @@ export function compareDocuments(
     return original === revised
       ? []
       : [
-          normalizeRevision({ kind: 'delete', author: options.author, text: original.slice(0, 2000) }),
-          normalizeRevision({ kind: 'insert', author: options.author, text: revised.slice(0, 2000) }),
+          normalizeRevision({
+            kind: 'delete',
+            author: options.author,
+            text: original.slice(0, 2000),
+          }),
+          normalizeRevision({
+            kind: 'insert',
+            author: options.author,
+            text: revised.slice(0, 2000),
+          }),
         ];
   }
   const dp: number[][] = Array.from({ length: m + 1 }, () => new Array(n + 1).fill(0));
@@ -343,7 +362,11 @@ export function compareDocuments(
   const flush = () => {
     if (pending && pending.text.trim())
       revisions.push(
-        normalizeRevision({ kind: pending.kind, author: options.author, text: pending.text.trim() }),
+        normalizeRevision({
+          kind: pending.kind,
+          author: options.author,
+          text: pending.text.trim(),
+        }),
       );
     pending = null;
   };
@@ -411,8 +434,13 @@ export const DEFAULT_PROOFING_OPTIONS: ProofingOptions = {
 
 export function normalizeProofingOptions(raw: unknown): ProofingOptions {
   const r = (raw ?? {}) as Record<string, unknown>;
-  const words = (v: unknown) =>
-    [...new Set(arr(v).map((w) => str(w, 80).trim().toLowerCase()).filter(Boolean))];
+  const words = (v: unknown) => [
+    ...new Set(
+      arr(v)
+        .map((w) => str(w, 80).trim().toLowerCase())
+        .filter(Boolean),
+    ),
+  ];
   return {
     checkAsYouType: r.checkAsYouType !== false,
     markGrammar: r.markGrammar !== false,
@@ -443,7 +471,11 @@ export function filterProofingIssues<T extends ProofingIssueLike>(
     if (excerpt && options.ignoreAll.includes(excerpt)) return false;
     if (issue.category === 'spelling' && excerpt) {
       if (options.customWords.includes(excerpt)) return false;
-      if (options.ignoreUppercase && excerpt === excerpt.toUpperCase() && /[A-Z]/.test(excerpt))
+      if (
+        options.ignoreUppercase &&
+        (issue.excerpt ?? '') === (issue.excerpt ?? '').toUpperCase() &&
+        /[A-Z]/.test(issue.excerpt ?? '')
+      )
         return false;
       if (options.ignoreNumbers && /\d/.test(excerpt)) return false;
       if (options.ignoreUrls && /^(https?:\/\/|www\.)/.test(excerpt)) return false;
@@ -483,7 +515,9 @@ export function normalizeProtect(raw: unknown): ProtectSettings {
   const r = (raw ?? {}) as Record<string, unknown>;
   return {
     mode: PROTECT_MODES.includes(r.mode as ProtectMode) ? (r.mode as ProtectMode) : 'none',
-    allowedStyles: arr(r.allowedStyles).map((v) => str(v, 80)).filter(Boolean),
+    allowedStyles: arr(r.allowedStyles)
+      .map((v) => str(v, 80))
+      .filter(Boolean),
     editableRanges: arr(r.editableRanges).map((v) => {
       const range = (v ?? {}) as Record<string, unknown>;
       return { from: num(range.from), to: num(range.to), who: str(range.who, 120) };
@@ -503,8 +537,8 @@ export function canEdit(
     context.pos !== undefined &&
     settings.editableRanges.some(
       (range) =>
-        context.pos! >= range.from &&
-        context.pos! <= range.to &&
+        (context.pos ?? -1) >= range.from &&
+        (context.pos ?? -1) <= range.to &&
         (!range.who || range.who === context.author),
     )
   )

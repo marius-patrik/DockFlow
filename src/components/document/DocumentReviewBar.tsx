@@ -73,7 +73,8 @@ function paragraphsOf(editor: Editor): string[] {
   return out;
 }
 
-const uid = (prefix: string) => `${prefix}-${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 7)}`;
+const uid = (prefix: string) =>
+  `${prefix}-${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 7)}`;
 
 /**
  * Review bar (Word §9): word count, thesaurus, threaded comments, tracked
@@ -91,12 +92,8 @@ export function DocumentReviewBar({
   const { t } = useTranslation();
   const [tab, setTab] = useState(initialTab);
   const [version, setVersion] = useState(0);
-  const [author, setAuthor] = useState(
-    () => localStorage.getItem(REVIEW_AUTHOR_KEY) ?? 'Patrik',
-  );
-  const [tracking, setTracking] = useState(
-    () => localStorage.getItem(TRACK_CHANGES_KEY) === '1',
-  );
+  const [author, setAuthor] = useState(() => localStorage.getItem(REVIEW_AUTHOR_KEY) ?? 'Patrik');
+  const [tracking, setTracking] = useState(() => localStorage.getItem(TRACK_CHANGES_KEY) === '1');
   const [draft, setDraft] = useState('');
   const [replyDrafts, setReplyDrafts] = useState<Record<string, string>>({});
   const [currentComment, setCurrentComment] = useState(-1);
@@ -170,7 +167,8 @@ export function DocumentReviewBar({
   const addComment = () => {
     const { from, to } = editor.state.selection;
     if (!draft.trim()) return;
-    const range = from === to ? { from, to: Math.min(from + 1, editor.state.doc.content.size) } : { from, to };
+    const range =
+      from === to ? { from, to: Math.min(from + 1, editor.state.doc.content.size) } : { from, to };
     editor
       .chain()
       .focus()
@@ -193,7 +191,12 @@ export function DocumentReviewBar({
     setCurrentComment(index);
     const range = commentRanges[index];
     if (range)
-      editor.chain().focus().setTextSelection({ from: range.from, to: range.to }).scrollIntoView().run();
+      editor
+        .chain()
+        .focus()
+        .setTextSelection({ from: range.from, to: range.to })
+        .scrollIntoView()
+        .run();
   };
 
   const settleRevision = (range: MarkedRange, action: 'accept' | 'reject') => {
@@ -269,13 +272,27 @@ export function DocumentReviewBar({
 
       {tab === 'word-count' ? (
         <div className="flex flex-wrap items-center gap-3">
-          <span>{t('document.pages', 'Pages')}: {stats.pages}</span>
-          <span>{t('document.words', 'Words')}: {stats.words}</span>
-          <span>{t('document.charactersWithSpaces', 'Characters (with spaces)')}: {stats.characters}</span>
-          <span>{t('document.charactersNoSpaces', 'Characters (no spaces)')}: {stats.charactersNoSpaces}</span>
-          <span>{t('document.paragraphs', 'Paragraphs')}: {stats.paragraphs}</span>
-          <span>{t('document.lines', 'Lines')}: {stats.lines}</span>
-          <span>{t('document.reviewSentences', 'Sentences')}: {stats.sentences}</span>
+          <span>
+            {t('document.pages', 'Pages')}: {stats.pages}
+          </span>
+          <span>
+            {t('document.words', 'Words')}: {stats.words}
+          </span>
+          <span>
+            {t('document.charactersWithSpaces', 'Characters (with spaces)')}: {stats.characters}
+          </span>
+          <span>
+            {t('document.charactersNoSpaces', 'Characters (no spaces)')}: {stats.charactersNoSpaces}
+          </span>
+          <span>
+            {t('document.paragraphs', 'Paragraphs')}: {stats.paragraphs}
+          </span>
+          <span>
+            {t('document.lines', 'Lines')}: {stats.lines}
+          </span>
+          <span>
+            {t('document.reviewSentences', 'Sentences')}: {stats.sentences}
+          </span>
           <label className="flex items-center gap-1">
             <input
               type="checkbox"
@@ -299,9 +316,7 @@ export function DocumentReviewBar({
                 key={word}
                 type="button"
                 className="mr-1 underline"
-                onClick={() =>
-                  editor.chain().focus().insertContent(word).run()
-                }
+                onClick={() => editor.chain().focus().insertContent(word).run()}
               >
                 {word}
               </button>
@@ -339,7 +354,11 @@ export function DocumentReviewBar({
               onClick={() => {
                 for (const range of [...commentRanges].reverse())
                   if (range.attrs.resolved)
-                    editor.chain().setTextSelection({ from: range.from, to: range.to }).unsetMark('comment').run();
+                    editor
+                      .chain()
+                      .setTextSelection({ from: range.from, to: range.to })
+                      .unsetMark('comment')
+                      .run();
               }}
             >
               {t('document.reviewDeleteResolved', 'Delete resolved')}
@@ -355,9 +374,16 @@ export function DocumentReviewBar({
                   <span className="text-muted-foreground">
                     {new Date(comment.createdAt).toLocaleString()}
                   </span>
-                  {comment.resolved ? <span>{t('document.reviewResolved', 'Resolved')}</span> : null}
+                  {comment.resolved ? (
+                    <span>{t('document.reviewResolved', 'Resolved')}</span>
+                  ) : null}
                   <span className="flex-1" />
-                  <Button size="sm" variant="ghost" className="h-6 text-xs" onClick={() => range && updateComment(range, { resolved: !comment.resolved })}>
+                  <Button
+                    size="sm"
+                    variant="ghost"
+                    className="h-6 text-xs"
+                    onClick={() => range && updateComment(range, { resolved: !comment.resolved })}
+                  >
                     {comment.resolved
                       ? t('document.reviewReopen', 'Reopen')
                       : t('document.reviewResolve', 'Resolve')}
@@ -385,13 +411,19 @@ export function DocumentReviewBar({
                     className="h-6 text-xs"
                     onClick={() =>
                       range &&
-                      editor.chain().setTextSelection({ from: range.from, to: range.to }).unsetMark('comment').run()
+                      editor
+                        .chain()
+                        .setTextSelection({ from: range.from, to: range.to })
+                        .unsetMark('comment')
+                        .run()
                     }
                   >
                     {t('document.reviewDelete', 'Delete')}
                   </Button>
                 </div>
-                <p>“{comment.quote}” — {comment.body}</p>
+                <p>
+                  “{comment.quote}” — {comment.body}
+                </p>
                 {mentions.length ? <p>@{mentions.join(' @')}</p> : null}
                 {comment.replies.map((reply, i) => (
                   <p key={`${reply.createdAt}-${i}`} className="pl-3">
@@ -401,7 +433,9 @@ export function DocumentReviewBar({
                 <div className="flex gap-2 pt-1">
                   <Input
                     value={replyDrafts[comment.id] ?? ''}
-                    onChange={(e) => setReplyDrafts({ ...replyDrafts, [comment.id]: e.target.value })}
+                    onChange={(e) =>
+                      setReplyDrafts({ ...replyDrafts, [comment.id]: e.target.value })
+                    }
                     placeholder={t('document.reviewReply', 'Reply…')}
                     className="h-7 w-56 text-xs"
                   />
@@ -435,7 +469,9 @@ export function DocumentReviewBar({
           <div className="flex flex-wrap items-center gap-2">
             <select
               value={filter.mode}
-              onChange={(e) => setFilter({ ...filter, mode: e.target.value as MarkupFilter['mode'] })}
+              onChange={(e) =>
+                setFilter({ ...filter, mode: e.target.value as MarkupFilter['mode'] })
+              }
               aria-label={t('document.reviewMarkupMode', 'Markup display')}
               className="h-7 rounded border border-border bg-transparent px-1"
             >
@@ -446,17 +482,35 @@ export function DocumentReviewBar({
               ))}
             </select>
             <label className="flex items-center gap-1">
-              <input type="checkbox" checked={filter.showComments} onChange={(e) => setFilter({ ...filter, showComments: e.target.checked })} />
+              <input
+                type="checkbox"
+                checked={filter.showComments}
+                onChange={(e) => setFilter({ ...filter, showComments: e.target.checked })}
+              />
               {t('document.reviewComments', 'Comments')}
             </label>
             <label className="flex items-center gap-1">
-              <input type="checkbox" checked={filter.showFormatting} onChange={(e) => setFilter({ ...filter, showFormatting: e.target.checked })} />
+              <input
+                type="checkbox"
+                checked={filter.showFormatting}
+                onChange={(e) => setFilter({ ...filter, showFormatting: e.target.checked })}
+              />
               {t('document.reviewFormatting', 'Formatting')}
             </label>
-            <Button size="sm" variant="ghost" className="h-7 text-xs" onClick={() => settleAll('accept')}>
+            <Button
+              size="sm"
+              variant="ghost"
+              className="h-7 text-xs"
+              onClick={() => settleAll('accept')}
+            >
               {t('document.reviewAcceptAll', 'Accept all')}
             </Button>
-            <Button size="sm" variant="ghost" className="h-7 text-xs" onClick={() => settleAll('reject')}>
+            <Button
+              size="sm"
+              variant="ghost"
+              className="h-7 text-xs"
+              onClick={() => settleAll('reject')}
+            >
               {t('document.reviewRejectAll', 'Reject all')}
             </Button>
             <span>
@@ -470,16 +524,31 @@ export function DocumentReviewBar({
           {visibleRevisions(revisions, filter).map((revision) => {
             const range = revisionRanges.find((r) => r.attrs.id === revision.id);
             return (
-              <div key={revision.id} className="flex flex-wrap items-center gap-2 rounded border border-border p-2">
+              <div
+                key={revision.id}
+                className="flex flex-wrap items-center gap-2 rounded border border-border p-2"
+              >
                 <strong>{revision.kind}</strong>
                 <span>{revision.author}</span>
-                <span className="text-muted-foreground">{new Date(revision.createdAt).toLocaleString()}</span>
+                <span className="text-muted-foreground">
+                  {new Date(revision.createdAt).toLocaleString()}
+                </span>
                 <span>“{revision.text}”</span>
                 <span className="flex-1" />
-                <Button size="sm" variant="ghost" className="h-6 text-xs" onClick={() => range && settleRevision(range, 'accept')}>
+                <Button
+                  size="sm"
+                  variant="ghost"
+                  className="h-6 text-xs"
+                  onClick={() => range && settleRevision(range, 'accept')}
+                >
                   {t('document.reviewAccept', 'Accept')}
                 </Button>
-                <Button size="sm" variant="ghost" className="h-6 text-xs" onClick={() => range && settleRevision(range, 'reject')}>
+                <Button
+                  size="sm"
+                  variant="ghost"
+                  className="h-6 text-xs"
+                  onClick={() => range && settleRevision(range, 'reject')}
+                >
                   {t('document.reviewReject', 'Reject')}
                 </Button>
               </div>
@@ -512,7 +581,9 @@ export function DocumentReviewBar({
             <span>{t('document.reviewProtect', 'Restrict editing')}</span>
             <select
               value={protect.mode}
-              onChange={(e) => saveProtect({ ...protect, mode: e.target.value as ProtectSettings['mode'] })}
+              onChange={(e) =>
+                saveProtect({ ...protect, mode: e.target.value as ProtectSettings['mode'] })
+              }
               aria-label={t('document.reviewProtect', 'Restrict editing')}
               className="h-7 rounded border border-border bg-transparent px-1"
             >
@@ -534,7 +605,11 @@ export function DocumentReviewBar({
               className="h-7 text-xs"
               onClick={() => {
                 const word = dictWord.trim().toLowerCase();
-                if (word) saveProofing({ ...proofing, customWords: [...new Set([...proofing.customWords, word])] });
+                if (word)
+                  saveProofing({
+                    ...proofing,
+                    customWords: [...new Set([...proofing.customWords, word])],
+                  });
                 setDictWord('');
               }}
             >

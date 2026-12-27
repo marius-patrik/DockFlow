@@ -84,7 +84,6 @@ import {
   REVIEW_AUTHOR_KEY,
   TRACK_CHANGES_KEY,
 } from '@/components/document/DocumentReviewBar';
-import { CommentMark, RevisionMark } from '@/components/document/review-extension';
 import { DocumentShapesBar } from '@/components/document/DocumentShapesBar';
 import { DocumentSmartArtBar } from '@/components/document/DocumentSmartArtBar';
 import { DocumentTableBar } from '@/components/document/DocumentTableBar';
@@ -103,6 +102,7 @@ import {
 import { DocumentDrawingNode } from '@/components/document/drawing-extension';
 import { DocumentLink } from '@/components/document/link-extension';
 import { PictureImage } from '@/components/document/picture-extension';
+import { CommentMark, RevisionMark } from '@/components/document/review-extension';
 import { DocumentShapeNode } from '@/components/document/shape-extension';
 import { DocumentSmartArtNode } from '@/components/document/smartart-extension';
 import { ArrangeTable } from '@/components/document/table-extension';
@@ -899,7 +899,9 @@ export function WysiwygEditor({
   const [editingOpen, setEditingOpen] = useState(false);
   const [dictateOpen, setDictateOpen] = useState(false);
   const [editorPaneOpen, setEditorPaneOpen] = useState(false);
-  const [reviewTab, setReviewTab] = useState<'comments' | 'tracking' | 'thesaurus' | 'word-count' | null>(null);
+  const [reviewTab, setReviewTab] = useState<
+    'comments' | 'tracking' | 'thesaurus' | 'word-count' | null
+  >(null);
   const [insertOpen, setInsertOpen] = useState(false);
   const [autoCorrectOptions, setAutoCorrectOptions] =
     useState<AutoCorrectOptions>(loadAutoCorrectOptions);
