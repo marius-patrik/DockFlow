@@ -6,7 +6,6 @@
 import JSZip from 'jszip';
 import { z } from 'zod';
 import {
-  type Board,
   boardFromSchematic,
   emptyBoard,
   FOOTPRINT_LIBRARY,

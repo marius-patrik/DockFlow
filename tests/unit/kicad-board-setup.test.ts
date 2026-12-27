@@ -1,5 +1,6 @@
 import { describe, expect, test } from 'bun:test';
 import { emptyBoard, netIdFor } from '../../src/lib/kicad/board';
+import { drcReport, runDrcFull } from '../../src/lib/kicad/board-drc';
 import {
   applyStackupPreset,
   boardLayersForSetup,
@@ -20,7 +21,6 @@ import {
   stackupThicknessMm,
   validateBoardDesignSetup,
 } from '../../src/lib/kicad/board-setup';
-import { drcReport, runDrcFull } from '../../src/lib/kicad/board-drc';
 
 describe('layers + stackup', () => {
   test('copper layer names/ids 1-32', () => {

@@ -1,0 +1,195 @@
+import { useState } from 'react';
+import { Button } from '@/components/ui/button';
+import { Input } from '@/components/ui/input';
+import type { Board } from '@/lib/kicad/board';
+import {
+  applyStackupPreset,
+  type BoardDesignSetup,
+  boardStatistics,
+  defaultNetClass,
+  formatLength,
+  type LengthUnit,
+  parseLengthMm,
+  resolveNetClass,
+  STACKUP_PRESETS,
+  stackupThicknessMm,
+  validateBoardDesignSetup,
+} from '@/lib/kicad/board-setup';
+
+/**
+ * Board Setup sidebar section (slice 9): stackup presets, copper layer
+ * count, units, global constraints and net classes — the same engine
+ * `kicad.setup.*` exposes to agents, echoed locally for latency.
+ */
+export function BoardSetupSection({
+  board,
+  setup,
+  onSetup,
+}: {
+  board: Board;
+  setup: BoardDesignSetup;
+  onSetup: (setup: BoardDesignSetup) => void;
+}) {
+  const [className, setClassName] = useState('');
+  const [classPattern, setClassPattern] = useState('');
+  const [classClearance, setClassClearance] = useState('0.5mm');
+  const problems = validateBoardDesignSetup(setup);
+  const stats = boardStatistics(board);
+
+  const constraintField = (
+    label: string,
+    key: 'minClearance' | 'minTrackWidth' | 'copperToEdge' | 'holeToHole',
+  ) => (
+    <div className="flex items-center justify-between gap-2 text-xs">
+      <span>{label}</span>
+      <Input
+        className="h-7 w-24"
+        defaultValue={formatLength(setup.constraints[key], setup.units)}
+        key={`${key}-${setup.constraints[key]}-${setup.units}`}
+        onBlur={(event) => {
+          try {
+            const mm = parseLengthMm(event.target.value, setup.units);
+            onSetup({ ...setup, constraints: { ...setup.constraints, [key]: mm } });
+          } catch {
+            event.target.value = formatLength(setup.constraints[key], setup.units);
+          }
+        }}
+      />
+    </div>
+  );
+
+  return (
+    <div className="border-t pt-2">
+      <p className="text-xs font-medium text-muted-foreground">Board setup</p>
+      <div className="mt-1 flex flex-wrap gap-1">
+        {STACKUP_PRESETS.map((preset) => (
+          <Button
+            key={preset.id}
+            type="button"
+            size="sm"
+            variant={setup.copperLayers === preset.copperLayers ? 'secondary' : 'ghost'}
+            onClick={() => onSetup(applyStackupPreset(setup, preset.id))}
+          >
+            {preset.name}
+          </Button>
+        ))}
+      </div>
+      <p className="mt-1 text-xs text-muted-foreground">
+        {setup.copperLayers} copper layers · {stackupThicknessMm(setup.stackup).toFixed(2)}mm ·{' '}
+        {setup.stackup.copperFinish} · mask {setup.stackup.maskColour}
+      </p>
+      <div className="mt-1 flex items-center justify-between gap-2 text-xs">
+        <span>Copper layers (1–32)</span>
+        <Input
+          className="h-7 w-24"
+          type="number"
+          min={1}
+          max={32}
+          value={setup.copperLayers}
+          onChange={(event) =>
+            onSetup({
+              ...setup,
+              copperLayers: Math.min(32, Math.max(1, Number(event.target.value) || 2)),
+            })
+          }
+        />
+      </div>
+      <label className="mt-1 flex items-center justify-between gap-2 text-xs">
+        Units
+        <select
+          className="h-7 rounded-md border bg-transparent px-1 text-xs"
+          value={setup.units}
+          onChange={(event) => onSetup({ ...setup, units: event.target.value as LengthUnit })}
+        >
+          <option value="mm">mm</option>
+          <option value="mil">mil</option>
+          <option value="inch">inch</option>
+        </select>
+      </label>
+      <div className="mt-1 flex flex-col gap-1">
+        {constraintField('Min clearance', 'minClearance')}
+        {constraintField('Min track width', 'minTrackWidth')}
+        {constraintField('Copper to edge', 'copperToEdge')}
+        {constraintField('Hole to hole', 'holeToHole')}
+      </div>
+      <p className="mt-2 text-xs font-medium text-muted-foreground">Net classes</p>
+      {setup.netClasses.map((netClass) => (
+        <p key={netClass.name} className="text-xs text-muted-foreground">
+          {netClass.name}: clearance {formatLength(netClass.clearance, setup.units)}, track{' '}
+          {formatLength(netClass.trackWidth, setup.units)}
+          {netClass.patterns.length > 0 ? ` · ${netClass.patterns.join(', ')}` : ''}
+        </p>
+      ))}
+      {board.nets
+        .filter((net) => net.id !== 0)
+        .slice(0, 8)
+        .map((net) => (
+          <p key={net.id} className="text-xs text-muted-foreground">
+            {net.name} → {resolveNetClass(setup, net.name).name}
+          </p>
+        ))}
+      <div className="mt-1 flex flex-col gap-1">
+        <Input
+          className="h-7"
+          placeholder="Class name (e.g. HV)"
+          value={className}
+          onChange={(event) => setClassName(event.target.value)}
+        />
+        <Input
+          className="h-7"
+          placeholder="Net pattern (e.g. HV_*)"
+          value={classPattern}
+          onChange={(event) => setClassPattern(event.target.value)}
+        />
+        <div className="flex gap-1">
+          <Input
+            className="h-7"
+            placeholder="Clearance"
+            value={classClearance}
+            onChange={(event) => setClassClearance(event.target.value)}
+          />
+          <Button
+            type="button"
+            size="sm"
+            disabled={!className.trim()}
+            onClick={() => {
+              let clearance = 0.5;
+              try {
+                clearance = parseLengthMm(classClearance, setup.units);
+              } catch {
+                return;
+              }
+              onSetup({
+                ...setup,
+                netClasses: [
+                  ...setup.netClasses.filter((entry) => entry.name !== className.trim()),
+                  {
+                    ...defaultNetClass(className.trim()),
+                    clearance,
+                    priority: 10,
+                    patterns: classPattern.trim() ? [classPattern.trim()] : [],
+                  },
+                ],
+              });
+              setClassName('');
+              setClassPattern('');
+            }}
+          >
+            Add class
+          </Button>
+        </div>
+      </div>
+      {problems.map((problem) => (
+        <p key={problem} className="mt-1 text-xs text-destructive">
+          {problem}
+        </p>
+      ))}
+      <p className="mt-2 text-xs text-muted-foreground">
+        {stats.pads} pads · {stats.drillCount} drills ({stats.drillSizesMm.join('/')}mm) ·{' '}
+        {stats.trackLengthMm.toFixed(1)}mm tracks · {stats.connectivityPercent.toFixed(0)}%
+        connected
+        {stats.outlineAreaMm2 !== null ? ` · ${stats.outlineAreaMm2.toFixed(0)}mm²` : ''}
+      </p>
+    </div>
+  );
+}
