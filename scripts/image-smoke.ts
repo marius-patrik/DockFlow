@@ -2125,6 +2125,27 @@ const aiDoc = await createDocument('ai', 64, 64, { background: 'transparent' });
     adjustmentsPreview.meanAfter > adjustmentsPreview.meanBefore,
     'curves lift mean luminance',
   );
+  // Slice 36: retouching & repair verification (§51)
+  const retouchCatalogue = await caller.retouchCatalogue();
+  assert(retouchCatalogue.summary.total >= 12, 'retouch catalogue');
+  const retouchSearch = await caller.retouchCatalogue({ query: 'clone' });
+  assert(
+    retouchSearch.cases.some((item) => item.id === 'clone-stamp'),
+    'retouch catalogue search',
+  );
+  const retouchResults = await caller.verifyRetouch();
+  assert(retouchResults.passed === retouchResults.total, 'every retouch check passes');
+  const retouchProbe = await caller.retouchProbe({ id: 'clone-stamp' });
+  assert(retouchProbe.pass, 'single retouch probe evidence');
+  const retouchReport = await caller.retouchReport({ id: rawDoc.id });
+  assert(retouchReport.width > 0, 'retouch report over real document');
+  const retouchPreview = await caller.retouchPreview({
+    id: rawDoc.id,
+    tool: 'dodge',
+    amount: 50,
+  });
+  assert(retouchPreview.previewPngBase64.length > 100, 'retouch preview PNG');
+  assert(retouchPreview.meanAfter > retouchPreview.meanBefore, 'dodge lifts mean luminance');
 }
 
 // MCP projection: slice-5+6+7 procedures become dockflow_image_* tools.

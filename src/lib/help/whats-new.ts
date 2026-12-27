@@ -16,6 +16,12 @@ export const WHATS_NEW: WhatsNewEntry[] = [
   {
     date: '2026-12-28',
     title:
+      'Image gains Retouching & repair verification: spot healing proximity/texture/content-aware scoring, healing diffusion, patch adaptation, content-aware move and fill candidates, clone stamp transforms and sample modes, red eye, blur/sharpen/smudge, dodge/burn with protect tones, sponge, dust and despeckle — with a server-rendered synthetic-scene preview',
+    surface: 'Image',
+  },
+  {
+    date: '2026-12-28',
+    title:
       'Image gains Adjustments & tone verification: brightness/contrast, levels and monotone curves with auto and eyedroppers, HDR exposure, hue/saturation ranges with colourize and vibrance, colour balance, black & white and photo filter, channel mixer and selective colour, shadows/highlights and HDR toning, match/replace colour and apply image — with a server-rendered split test-chart preview',
     surface: 'Image',
   },

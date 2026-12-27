@@ -960,3 +960,18 @@
 - [ ] Shadows/Highlights amount/tone/colour/midtone/clip (radius blur partial); HDR Toning methods (local adaptation partial)
 - [ ] Match Colour stats/intensity/fade/neutralize, Replace Colour fuzziness, Equalize CDF, Auto Tone/Contrast/Colour, Variations, Desaturate
 - [ ] Apply Image/Calculations channel/invert/blend/opacity/mask/preserve transparency; adjustment-layer clip/mask/blend/opacity mix; split test-chart preview
+
+## 51. Retouching & Repair Verification
+
+- [ ] Spot Healing proximity match annulus, create-texture mean/std synthesis, content-aware border-continuity scoring (PatchMatch partial)
+- [ ] Healing Brush aligned/fixed source tracking, two-band diffusion texture over destination colour (Poisson partial)
+- [ ] Patch source/destination direction, transparent texture-only, structure/colour adaptation
+- [ ] Content-Aware Move hole fill + placement, Extend keeps original, structure/colour adaptation
+- [ ] Content-Aware Fill sampling modes, colour adaptation, rotation/scale/mirror candidates, output targets
+- [ ] Clone Stamp aligned mapping, sample modes + ignore adjustment layers, clone-source offset/scale/rotation/flip, overlay opacity/blend
+- [ ] Red Eye red-dominance detection, pupil size + darken amount
+- [ ] Blur strength, Sharpen unsharp + protect detail, Smudge carry + finger painting
+- [ ] Dodge/Burn shadows/midtones/highlights weights, exposure, protect tones, airbrush build-up
+- [ ] Sponge saturate/desaturate flow, vibrance weighting toggle
+- [ ] Dust & Scratches radius/threshold median, Despeckle edge-preserving, Reduce Noise strength/detail
+- [ ] Sample-all-layers composite, output current/new/duplicate, remove-after-each-stroke state; synthetic-scene preview (AI remove/generative status-only §17)

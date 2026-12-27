@@ -5193,3 +5193,13 @@ Older entries: `docs/maintenance-log-archive.md`.
   auto-MCP (393 image tools), Adjustments & tone verification panel
   section (EN/CS/SK strings), probes 12/12, unit tests 15/15.
   Compound boxes 0/712.
+- 2026-12-28: Image slice 36 retouching & repair verification (§51):
+  spot healing proximity/create-texture/content-aware scoring,
+  healing diffusion + aligned source, patch transparent/adaptation,
+  content-aware move/fill candidates, clone stamp transform/sample
+  modes/overlay, red eye, blur/sharpen/smudge, dodge/burn
+  protect-tones + airbrush, sponge vibrance, dust/despeckle/reduce
+  noise, sampling/output targets + remove-after-stroke state;
+  `image.retouch*` auto-MCP (398 image tools), Retouching & repair
+  verification panel section (EN/CS/SK strings), probes 12/12, unit
+  tests 12/12. Compound boxes 0/724.
