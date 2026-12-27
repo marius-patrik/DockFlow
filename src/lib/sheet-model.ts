@@ -140,6 +140,32 @@ export const sheetTableSchema = z.object({
 });
 export type SheetTable = z.infer<typeof sheetTableSchema>;
 
+/** Outline/grouping state (slice 14, docs/plans/sheet-outline.md). */
+export const sheetOutlineSchema = z.object({
+  summaryBelow: z.boolean().default(true),
+  summaryRight: z.boolean().default(true),
+  showSymbols: z.boolean().default(true),
+  /** Row index -> outline level 1..7 (Excel cap). */
+  rowLevels: z.record(z.string(), z.number().int().min(1).max(7)).default({}),
+  columnLevels: z.record(z.string(), z.number().int().min(1).max(7)).default({}),
+  /** Summary row/column indexes whose detail is collapsed. */
+  collapsedRows: z.array(z.number().int().min(0)).max(100_000).default([]),
+  collapsedColumns: z.array(z.number().int().min(0)).max(16_384).default([]),
+  /** Manual page breaks: break before this row index. */
+  rowBreaks: z.array(z.number().int().min(0)).max(100_000).default([]),
+});
+export type SheetOutline = z.infer<typeof sheetOutlineSchema>;
+export const blankOutline = (): SheetOutline => ({
+  summaryBelow: true,
+  summaryRight: true,
+  showSymbols: true,
+  rowLevels: {},
+  columnLevels: {},
+  collapsedRows: [],
+  collapsedColumns: [],
+  rowBreaks: [],
+});
+
 export const sheetWorksheetSchema = z.object({
   id: z.string().min(1).max(128),
   name: z.string().min(1).max(255),
@@ -167,6 +193,8 @@ export const sheetWorksheetSchema = z.object({
   conditionalFormats: z.array(sheetConditionalFormatSchema).max(512).default([]),
   /** Bound Table objects on this sheet (slice 13). */
   tables: z.array(sheetTableSchema).max(1024).default([]),
+  /** Outline groups, collapse state, page breaks (slice 14). */
+  outline: sheetOutlineSchema.default(blankOutline),
   dataValidations: z.array(sheetDataValidationSchema).max(512).default([]),
   freeze: z
     .object({
@@ -317,6 +345,7 @@ export function blankWorkbook(name = 'Untitled workbook'): SheetWorkbook {
         columnData: {},
         conditionalFormats: [],
         tables: [],
+        outline: blankOutline(),
         dataValidations: [],
       },
     },

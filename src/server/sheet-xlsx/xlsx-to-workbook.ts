@@ -28,10 +28,17 @@ export async function xlsxToWorkbook(bytes: Buffer, name: string): Promise<Sheet
       if (col?.hidden) columnData[String(i)] = { ...columnData[String(i)], hd: 1 };
     });
     const rowData: SheetWorksheet['rowData'] = {};
+    const rowLevels: Record<string, number> = {};
     ws.eachRow({ includeEmpty: true }, (row, rowNumber) => {
       if (row.height) rowData[String(rowNumber - 1)] = { h: Math.round(row.height * 1.333) };
       if (row.hidden) rowData[String(rowNumber - 1)] = { ...rowData[String(rowNumber - 1)], hd: 1 };
+      if (row.outlineLevel) rowLevels[String(rowNumber - 1)] = Math.min(7, row.outlineLevel);
     });
+    const columnLevels: Record<string, number> = {};
+    ws.columns?.forEach((col, i) => {
+      if (col?.outlineLevel) columnLevels[String(i)] = Math.min(7, col.outlineLevel);
+    });
+    const outlineProperties = ws.properties?.outlineProperties;
     const view = ws.views?.[0];
     sheets[id] = {
       id,
@@ -80,6 +87,16 @@ export async function xlsxToWorkbook(bytes: Buffer, name: string): Promise<Sheet
       }),
       rowData,
       columnData,
+      outline: {
+        summaryBelow: outlineProperties?.summaryBelow !== false,
+        summaryRight: outlineProperties?.summaryRight !== false,
+        showSymbols: true,
+        rowLevels,
+        columnLevels,
+        collapsedRows: [],
+        collapsedColumns: [],
+        rowBreaks: (ws.rowBreaks ?? []).map((brk) => brk.id),
+      },
       conditionalFormats: (
         (
           ws as unknown as {

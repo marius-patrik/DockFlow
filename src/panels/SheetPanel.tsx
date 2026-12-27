@@ -89,6 +89,7 @@ export function SheetPanel() {
   // Bound Tables (slice 13) live per sheet; Univer's snapshot drops
   // them, so they are preserved by sheet id across grid snapshots.
   const tablesRef = useRef<Record<string, SheetWorkbook['sheets'][string]['tables']>>({});
+  const outlineRef = useRef<Record<string, SheetWorkbook['sheets'][string]['outline']>>({});
   const rememberExtras = useCallback((workbook: SheetWorkbook) => {
     extrasRef.current = {
       properties: workbook.properties,
@@ -101,10 +102,14 @@ export function SheetPanel() {
     tablesRef.current = Object.fromEntries(
       Object.values(workbook.sheets).map((sheet) => [sheet.id, sheet.tables ?? []]),
     );
+    outlineRef.current = Object.fromEntries(
+      Object.values(workbook.sheets).map((sheet) => [sheet.id, sheet.outline]),
+    );
   }, []);
   const withTables = useCallback((workbook: SheetWorkbook): SheetWorkbook => {
     for (const sheet of Object.values(workbook.sheets)) {
       sheet.tables = tablesRef.current[sheet.id] ?? sheet.tables ?? [];
+      sheet.outline = outlineRef.current[sheet.id] ?? sheet.outline;
     }
     return workbook;
   }, []);

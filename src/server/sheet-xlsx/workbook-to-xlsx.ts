@@ -84,6 +84,21 @@ export async function workbookToXlsx(workbook: SheetWorkbook): Promise<Buffer> {
       if (row.h) r.height = row.h / 1.333;
       if (row.hd) r.hidden = true;
     }
+    // Outline groups + page breaks (slice 14).
+    const outline = sheet.outline;
+    if (outline) {
+      ws.properties.outlineProperties = {
+        summaryBelow: outline.summaryBelow,
+        summaryRight: outline.summaryRight,
+      };
+      for (const [rowKey, level] of Object.entries(outline.rowLevels)) {
+        ws.getRow(Number(rowKey) + 1).outlineLevel = level;
+      }
+      for (const [colKey, level] of Object.entries(outline.columnLevels)) {
+        ws.getColumn(Number(colKey) + 1).outlineLevel = level;
+      }
+      ws.rowBreaks = outline.rowBreaks.map((row) => ({ id: row, max: 16383, man: 1 }));
+    }
     for (const [rowKey, cols] of Object.entries(sheet.cellData)) {
       for (const [colKey, data] of Object.entries(cols)) {
         const cell = ws.getCell(Number(rowKey) + 1, Number(colKey) + 1);
