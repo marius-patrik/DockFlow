@@ -9,6 +9,12 @@ export const WHATS_NEW: WhatsNewEntry[] = [
   {
     date: '2026-12-27',
     title:
+      'PCB schematic graphics: add text, text boxes, shapes, images and tables to a schematic, set paper size, orientation, margins and title block, follow hyperlinks into the Browser panel, and plot the schematic to PDF, SVG, DXF, HPGL or PostScript in colour or black-and-white',
+    surface: 'PCB',
+  },
+  {
+    date: '2026-12-27',
+    title:
       'PCB board sync: Update PCB from schematic now shows a change report first (added, removed, changed, warnings) with match-by-reference or UUID-path, reassign-footprints and delete-extra options; back-annotate reference/value/footprint changes to the schematic, and cross-probe between symbol and footprint both ways',
     surface: 'PCB',
   },

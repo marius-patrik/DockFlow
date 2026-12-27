@@ -861,18 +861,16 @@ function sheetItems(schematic: Schematic, colour: boolean): Item[] {
         width,
         color,
       });
-      g.text
-        .split('\n')
-        .forEach((line, i) => {
-          items.push({
-            kind: 'text',
-            points: [[g.x + 1, g.y + 3 + i * ((g.fontSize ?? 1.27) * 1.4)]],
-            width: 0,
-            color,
-            text: line,
-            size: g.fontSize ?? 1.27,
-          });
+      g.text.split('\n').forEach((line, i) => {
+        items.push({
+          kind: 'text',
+          points: [[g.x + 1, g.y + 3 + i * ((g.fontSize ?? 1.27) * 1.4)]],
+          width: 0,
+          color,
+          text: line,
+          size: g.fontSize ?? 1.27,
         });
+      });
     } else if (g.kind === 'polyline' || g.kind === 'bezier')
       items.push({ kind: 'polyline', points: g.points, width, color });
     else if (g.kind === 'rectangle')

@@ -239,20 +239,20 @@
 
 ### Graphics and text
 
-- [ ] Text boxes and plain text with font/size/colour/justify
-- [ ] Graphic lines, rectangles, circles, arcs, polygons, Bézier curves
-- [ ] Image placement (PNG/JPEG) with scale and transparency
-- [ ] Tables in schematic (pinout tables, revision tables)
-- [ ] Hyperlinks in text and fields
-- [ ] Drawing sheet frame + title block rendering
-- [ ] Page setup: sheet size (A4–A0, US), orientation, margins
+- [x] Text boxes and plain text with font/size/colour/justify — slice 32, verified tests/unit/kicad-schematic-graphics.test.ts + scripts/kicad-smoke.ts (379 kicad tools)
+- [x] Graphic lines, rectangles, circles, arcs, polygons, Bézier curves — slice 32, verified tests/unit/kicad-schematic-graphics.test.ts + scripts/kicad-smoke.ts (379 kicad tools)
+- [x] Image placement (PNG/JPEG) with scale and transparency — slice 32, verified tests/unit/kicad-schematic-graphics.test.ts + scripts/kicad-smoke.ts (379 kicad tools)
+- [x] Tables in schematic (pinout tables, revision tables) — slice 32, verified tests/unit/kicad-schematic-graphics.test.ts + scripts/kicad-smoke.ts (379 kicad tools)
+- [x] Hyperlinks in text and fields — slice 32, verified tests/unit/kicad-schematic-graphics.test.ts + scripts/kicad-smoke.ts (379 kicad tools)
+- [x] Drawing sheet frame + title block rendering — slice 32, verified tests/unit/kicad-schematic-graphics.test.ts + scripts/kicad-smoke.ts (379 kicad tools)
+- [x] Page setup: sheet size (A4–A0, US), orientation, margins — slice 32, verified tests/unit/kicad-schematic-graphics.test.ts + scripts/kicad-smoke.ts (379 kicad tools)
 
 ### Schematic outputs
 
-- [ ] Plot schematic to PDF (all sheets, per-sheet, colour/BW)
-- [ ] Plot schematic to SVG, DXF, HPGL, PostScript
-- [ ] Print schematic with page setup and scaling
-- [ ] Export netlist (§2 netlist) and BOM (§2 fields) from toolbar
+- [x] Plot schematic to PDF (all sheets, per-sheet, colour/BW) — slice 32, verified tests/unit/kicad-schematic-graphics.test.ts + scripts/kicad-smoke.ts (379 kicad tools)
+- [x] Plot schematic to SVG, DXF, HPGL, PostScript — slice 32, verified tests/unit/kicad-schematic-graphics.test.ts + scripts/kicad-smoke.ts (379 kicad tools)
+- [x] Print schematic with page setup and scaling — slice 32, verified tests/unit/kicad-schematic-graphics.test.ts + scripts/kicad-smoke.ts (379 kicad tools)
+- [ ] Export netlist (§2 netlist) and BOM (§2 fields) from toolbar — partial slice 32: schematic plot from Graphics & page setup section; netlist/BOM toolbar buttons pending
 - [ ] Design blocks: save selection as reusable block with preview
 - [ ] Design blocks: place block, library of blocks per project/account
 - [ ] Hierarchical design block reuse with per-instance fields
