@@ -1,7 +1,8 @@
 # TODO — Dockflow canonical todo list
 
-Patrik's rules (2026-12-27 21:46; format updated 22:01): this file is
-the single canonical todo list. When Patrik asks for the todo list,
+Patrik's rules (2026-12-27 21:46; format updated 22:01; moved under
+`.agents/` 22:54, symlinked at the repo root as `PLAN.md`): this file
+is the single canonical todo list. When Patrik asks for the todo list,
 the answer is this file, complete — absolutely everything, no
 abbreviated sample. Every slice/agent completion, merge, new request
 and decision updates this file in the same change (see

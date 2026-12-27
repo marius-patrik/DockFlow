@@ -5169,3 +5169,6 @@ Older entries: `docs/maintenance-log-archive.md`.
   muted icons, tighter menu gap, language value right-aligned)
   after Patrik screenshot feedback.
 - 2026-12-27: Location selector selection icon moved right of the label by default (`general.locationSwitcherIconPosition` left|right, theme-managed, Settings → Layout); pure resolver `src/lib/location-switcher-icon-position.ts` + unit tests.
+- 2026-12-27: Canonical todo list moved from repo-root `TODO.md` to
+  `.agents/TODO.md`, symlinked at the root as `PLAN.md` (exact case,
+  Patrik 22:54). AGENTS rule and todo header updated same-change.
