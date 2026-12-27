@@ -64,7 +64,9 @@ export function buildThreadSearchQuery(filters: ThreadFilters): string {
 }
 
 /** True when any filter beyond state is set (search API vs list API). */
-export function hasThreadFilters(filters: Omit<ThreadFilters, 'kind' | 'owner' | 'repo' | 'state'>): boolean {
+export function hasThreadFilters(
+  filters: Omit<ThreadFilters, 'kind' | 'owner' | 'repo' | 'state'>,
+): boolean {
   return Boolean(
     filters.query?.trim() ||
       filters.label?.trim() ||
@@ -130,7 +132,11 @@ function splitList(value: string): string[] {
 
 /** Parse `key: value` frontmatter lines of a markdown template. */
 export function parseMarkdownTemplate(path: string, text: string): GitHubTemplate {
-  const fallbackName = path.split('/').pop()?.replace(/\.(md|markdown)$/i, '') ?? path;
+  const fallbackName =
+    path
+      .split('/')
+      .pop()
+      ?.replace(/\.(md|markdown)$/i, '') ?? path;
   let body = text;
   const meta = new Map<string, string>();
   const frontmatter = text.match(/^---\r?\n([\s\S]*?)\r?\n---\r?\n?/);
@@ -163,7 +169,11 @@ const FIELD_TYPES = new Set(['input', 'textarea', 'dropdown', 'checkboxes', 'mar
  * Block scalars (`|`, `>`) collect indented lines for markdown values.
  */
 export function parseIssueForm(path: string, text: string): GitHubTemplate {
-  const fallbackName = path.split('/').pop()?.replace(/\.(yml|yaml)$/i, '') ?? path;
+  const fallbackName =
+    path
+      .split('/')
+      .pop()
+      ?.replace(/\.(yml|yaml)$/i, '') ?? path;
   const template: GitHubTemplate = {
     path,
     name: fallbackName,
@@ -234,18 +244,17 @@ export function parseIssueForm(path: string, text: string): GitHubTemplate {
       if (value) field.options.push(value);
       continue;
     }
-    if (!pair?.[1]) continue;
-    const key = pair[1].toLowerCase();
-    const value = pair[2] ?? '';
-
     if (section === 'top' && topList && optionItem && indent >= 2) {
       const value = unquote(optionItem[1] ?? '');
       if (value) template[topList].push(value);
       continue;
     }
+    if (!pair?.[1]) continue;
+    const key = pair[1].toLowerCase();
+    const value = pair[2] ?? '';
+
     if (section === 'top' || !field) {
-      topList =
-        (key === 'labels' || key === 'assignees') && !value.trim() ? key : null;
+      topList = (key === 'labels' || key === 'assignees') && !value.trim() ? key : null;
       if (key === 'name') template.name = unquote(value) || template.name;
       else if (key === 'description') template.description = unquote(value);
       else if (key === 'title') template.title = unquote(value);
