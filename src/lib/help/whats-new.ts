@@ -8,6 +8,12 @@ export interface WhatsNewEntry {
 export const WHATS_NEW: WhatsNewEntry[] = [
   {
     date: '2026-12-27',
+    title:
+      'Geometry probe in layout edit mode: every spacing junction measured live against the token',
+    surface: 'Edit shell layout',
+  },
+  {
+    date: '2026-12-27',
     title: 'Chat drafts survive switching, closing and reloading — restored with a note',
     surface: 'Chat',
   },

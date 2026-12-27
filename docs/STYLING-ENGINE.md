@@ -301,7 +301,8 @@ parameter values. Every row must be a Dockflow parameter:
 - [ ] List/tree row height + indent vars per density
 - [ ] Form control padding/gap vars
 - [ ] Verify gate: geometry probe asserting equal junction spacing
-  (headless measurement, all profiles)
+  (headless measurement, all profiles; engine landed with the §X live
+  probe, headless rect collection remains)
 
 ## D. Colour & material
 
@@ -677,8 +678,11 @@ parameter values. Every row must be a Dockflow parameter:
 - [x] Theme editor over registered vars, grouped
 - [x] Shell-layout edit mode (drag elements, hide regions)
 - [x] Settings panel schema-driven, per-profile banner
-- [ ] Live geometry probe overlay (spacing measurements) in edit
-  mode
+- [x] Live geometry probe overlay in edit mode (toggle in the shell
+  edit panel; pure engine `src/lib/geometry-probe/` measures sibling
+  gaps, region insets, main-card half-gap insets, dock offset and rail
+  pitch against the live tokens, draws each junction with its px and
+  pass/flex/warn/fail status, fractional origins warn)
 - [ ] Contrast warnings in theme editor (§K)
 - [ ] Var search + "where used" in theme editor
 - [ ] Dock/rail preview in settings (miniature surface)
@@ -693,7 +697,9 @@ parameter values. Every row must be a Dockflow parameter:
 - [ ] Headless screenshot diff per profile vs reference set
   (VS Code exact-match test is the template)
 - [ ] Geometry assertions: junction spacing equal, dock offset =
-  setting, rail pitch = button + spacing, all profiles
+  setting, rail pitch = button + spacing, all profiles (assertions
+  implemented in the §X probe engine + unit tests; headless per-profile
+  run in verify remains)
 - [ ] Grep gate: no hardcoded colour/size literals in shell
   components outside var defaults
 - [ ] Grep gate: no profile-name branches anywhere in `src/`

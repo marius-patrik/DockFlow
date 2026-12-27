@@ -2586,3 +2586,13 @@ Older entries: `docs/maintenance-log-archive.md`.
   drawing exploded views; `cad.render*`/`cad.animation*` auto-MCP;
   panel Render & animation section. 25 parity boxes flipped
   (294 checked / 426 open); unit tests 10/10 + cad-smoke all ok.
+
+- 2026-12-27: Styling §X live geometry probe: pure engine
+  `src/lib/geometry-probe/` (sibling gaps, region insets, main-card
+  half-gap insets, dock offset vs setting, rail pitch, fractional
+  origins; pass/flex/warn/fail vs live `--shell-spacing`/`--main-gap`),
+  `GeometryProbeOverlay` drawing each junction + px in edit mode,
+  toggle + verdict list in `ShellEditPanel` (also restored its missing
+  imports). Contract `docs/plans/styling-geometry-probe.md`; unit
+  tests 7/7; STYLING-ENGINE §X box flipped (178 done / 58 open on this
+  base), §C/§Y headless assertions annotated as engine-ready.

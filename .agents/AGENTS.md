@@ -140,7 +140,7 @@ Binaries in `~/workspace/tools/` (typst, pandoc, headless Chrome for tests).
   menu, toolbar, pinned, menubar gaps all 1x). Tab bar inside the card
   keeps element + 2x. Theme-editor titlebar/statusbar height vars no
   longer size the bars. Density scales element heights, never the
-  spacing token. Ownership table: index.css "Shell spacing" block.
+  spacing token. Ownership table: index.css "Shell spacing" block; live geometry probe (edit-mode toggle, `src/lib/geometry-probe/`) measures junctions vs the token.
 - Tab style = shape only; highlight style = active indication, consistent
   across the whole UI (enum setting).
 - Tab pill spacing: equal gaps edge→icon→text→close→edge; solid button
