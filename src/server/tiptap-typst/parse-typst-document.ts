@@ -1,6 +1,7 @@
 import { coverTemplate } from '../../lib/document/insert-pages';
 import { listFormatFromTypstSet } from '../../lib/document/list-format';
 import { normalizeDocumentShape } from '../../lib/document/shapes';
+import { normalizeSmartArt } from '../../lib/document/smartart';
 import type { TiptapNode } from '../../lib/document-types';
 import { listNodeFromLines } from './list-node-from-lines';
 import { paragraphNode } from './paragraph-node';
@@ -68,6 +69,22 @@ export function parseTypstDocument(source: string): { doc: TiptapNode; unsupport
         });
       } catch {
         unsupported.add('dockflow-shape');
+      }
+      i += 1;
+      if (i < lines.length && /^#box\(/.test(lines[i].trim())) i += 1;
+      continue;
+    }
+    // SmartArt marker emitted by the serializer; the following #box
+    // fallback line is its PDF rendering, not a paragraph.
+    const smartArtMarker = /^\/\/ dockflow-smartart: (\{.*\})$/.exec(line.trim());
+    if (smartArtMarker) {
+      try {
+        blocks.push({
+          type: 'documentSmartArt',
+          attrs: { smartart: normalizeSmartArt(JSON.parse(smartArtMarker[1])) },
+        });
+      } catch {
+        unsupported.add('dockflow-smartart');
       }
       i += 1;
       if (i < lines.length && /^#box\(/.test(lines[i].trim())) i += 1;
