@@ -2074,7 +2074,10 @@ check(
   fmt32.FORMAT_MATRIX.length === 22 &&
     fmt32.detectFormat(new TextEncoder().encode('%PDF-1.7'), 'x.svg').format === 'pdf' &&
     fmt32.auditSvg('<svg><path d="M0 0"/><foreignObject/></svg>').unsupported.length === 1 &&
-    (() => { const d = createDocument(); return fmt32.roundTripDiff(d, structuredClone(d)).fidelityScore === 100; })() &&
+    (() => {
+      const d = createDocument();
+      return fmt32.roundTripDiff(d, structuredClone(d)).fidelityScore === 100;
+    })() &&
     fmt32.contentHash({ a: 1, b: 2 }) === fmt32.contentHash({ b: 2, a: 1 }) &&
     fmt32.summariseImportReport(['Font substituted']).fonts.length === 1 &&
     fmt32.placedFileMatrix().find((e) => e.format === 'dwg')?.link === false,

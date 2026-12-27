@@ -26,7 +26,7 @@ export default {
         'Zmeny platia okamžite a synchronizujú sa s účtom — Obnoviť vráti predvolené nastavenia.',
     },
   },
-    vectorFormats: {
+  vectorFormats: {
     title: 'Formáty a spätný prevod',
     statusOnly: 'len stav (čaká sa na rozhodnutie o dekodéroch)',
     deterministicHash: 'Deterministický hash',

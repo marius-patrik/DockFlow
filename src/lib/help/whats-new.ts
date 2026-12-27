@@ -16,6 +16,12 @@ export const WHATS_NEW: WhatsNewEntry[] = [
   {
     date: '2026-12-27',
     title:
+      'Vector formats: full read/write status matrix for 22 formats (legacy DWG/EMF/FXG honestly status-only pending decoder decisions), content-based format detection, SVG construct audit, round-trip fidelity diff with score, deterministic document hash, categorised import reports, clipboard and placed-file matrices',
+    surface: 'Vector → File',
+  },
+  {
+    date: '2026-12-27',
+    title:
       'Vector language depth: tool/effect/blend/harmony names in English/Czech/Slovak, decimal-comma number and measurement formatting with both-separator parsing, smart quotes (EN “ ” / CS/SK „ “), spelling and hyphenation checks, locale sorting, QWERTZ shortcut display and PDF/SVG language metadata',
     surface: 'Vector → Workspace',
   },

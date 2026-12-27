@@ -344,7 +344,7 @@ All `image.*` tRPC procedures auto-expose as MCP tools; verified by
 `scripts/image-smoke.ts` + unit tests.
 
 ### 5.13c Vector (Illustrator parity) — slices 1–29 built
-714-item checklist in `docs/parity/illustrator.md` (458 checked / 256 open); preferences depth (§23 full catalogue/search/reset/export-import, `docs/plans/vector-preferences.md`), view system (§18 rulers/grid/guides/zoom/navigator/info/perspective define+presets, `docs/plans/vector-view-system.md`), plan +
+714-item checklist in `docs/parity/illustrator.md` (463 checked / 251 open); preferences depth (§23 full catalogue/search/reset/export-import, `docs/plans/vector-preferences.md`), view system (§18 rulers/grid/guides/zoom/navigator/info/perspective define+presets, `docs/plans/vector-view-system.md`), plan +
 contract `docs/plans/illustrator-editor.md`. WebGPU renderer + Canvas2D
 fallback, Clipper2 booleans, HarfBuzz shaping, appearance stacks, type,
 brushes/symbols/masks, effects/envelopes/blends/repeats, formats/prepress, type depth (area-in-path, wrap, type-area rows/columns, paragraph composer, hyphenation/justification/keep/tabs, Touch Type, spellcheck, font status/substitution, ss01–ss20, named instances, CJK vertical metrics, text variables; `docs/plans/vector-type.md`),

@@ -2,8 +2,8 @@ import { z } from 'zod';
 import {
   auditSvg,
   bestClipboardFormat,
-  canonicalSerialize,
   CLIPBOARD_FORMATS,
+  canonicalSerialize,
   contentHash,
   detectFormat,
   FORMAT_FIDELITY_CATALOGUE,

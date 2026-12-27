@@ -18,7 +18,30 @@ import { exportSvg, importSvg } from '../../src/lib/illustrator/svg';
 describe('vector formats §26', () => {
   test('matrix covers every §26 format with honest status', () => {
     const ids = FORMAT_MATRIX.map((f) => f.id);
-    for (const id of ['ai', 'ait', 'eps', 'svg', 'svgz', 'pdf', 'dxf', 'dwg', 'png', 'jpeg', 'tiff', 'psd', 'gif', 'bmp', 'tga', 'webp', 'emf', 'wmf', 'cgm', 'dcs', 'pict', 'fxg'])
+    for (const id of [
+      'ai',
+      'ait',
+      'eps',
+      'svg',
+      'svgz',
+      'pdf',
+      'dxf',
+      'dwg',
+      'png',
+      'jpeg',
+      'tiff',
+      'psd',
+      'gif',
+      'bmp',
+      'tga',
+      'webp',
+      'emf',
+      'wmf',
+      'cgm',
+      'dcs',
+      'pict',
+      'fxg',
+    ])
       expect(ids).toContain(id);
     expect(formatEntry('.SVG')?.id).toBe('svg');
     expect(formatEntry('jpg')?.id).toBe('jpeg');

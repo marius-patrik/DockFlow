@@ -1,5 +1,13 @@
 import { useEffect, useMemo, useState } from 'react';
 import {
+  bestClipboardFormat,
+  CLIPBOARD_FORMATS,
+  contentHash,
+  FORMAT_MATRIX,
+  placedFileMatrix,
+  roundTripDiff,
+} from '@/lib/illustrator/format-fidelity';
+import {
   addVersion,
   applyDocumentSetup,
   builtinTemplates,
@@ -40,14 +48,6 @@ import {
   toggleRecentPin,
   unitToPoints,
 } from '@/lib/illustrator/lifecycle';
-import {
-  bestClipboardFormat,
-  CLIPBOARD_FORMATS,
-  contentHash,
-  FORMAT_MATRIX,
-  placedFileMatrix,
-  roundTripDiff,
-} from '@/lib/illustrator/format-fidelity';
 import type { VectorDocument } from '@/lib/illustrator/model';
 import { Num, panelHeading, panelSection, Sel } from './panel-controls';
 
@@ -652,9 +652,10 @@ export function FilePanel({
       <h3 className={panelHeading}>Formats &amp; round-trip</h3>
       <p className="text-xs text-muted-foreground">
         {FORMAT_MATRIX.filter((f) => f.read === 'full' && f.write === 'full').length} full
-        read/write · {FORMAT_MATRIX.filter((f) => f.read === 'partial' || f.write === 'partial').length}{' '}
-        partial · {FORMAT_MATRIX.filter((f) => f.read === 'status-only').length} status-only
-        (decoder decisions pending)
+        read/write ·{' '}
+        {FORMAT_MATRIX.filter((f) => f.read === 'partial' || f.write === 'partial').length} partial
+        · {FORMAT_MATRIX.filter((f) => f.read === 'status-only').length} status-only (decoder
+        decisions pending)
       </p>
       {FORMAT_MATRIX.filter((f) => f.gate).map((f) => (
         <p key={f.id} className="text-xs">
