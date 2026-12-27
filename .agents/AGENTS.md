@@ -1116,3 +1116,17 @@ medians (`scripts/latency-check.ts`, 4x regression gate).
   `host-switcher` shell element (status bar first, layout v7
   migration) + manage dialog. Next slices route Explorer/git/repos/
   watch/DB/document/music/video/ACP through run-on-host.
+- 2026-12-27 Music slice 2 (queue/playlists, slot-6 worktree):
+  `music_queue` table (per account, item snapshots so catalogue
+  previews queue, context label, shuffle/repeat; internal-table
+  guard), `music.queue/setQueue` + playlist rename/delete/duplicate/
+  setPlaylistTracks/addToPlaylist (owned-id validation) auto-MCP.
+  Pure queue ops `src/lib/music-queue.ts` + smoke
+  `scripts/music-queue-smoke.ts` (19 checks). Panel: playlists
+  sidebar + detail, queue view (drag/button reorder, jump, dedupe,
+  shuffle-in-place, save-as-playlist), play-next/append from library
+  + catalogue, transport next/prev/shuffle/repeat (panel + toolbar),
+  auto-advance on ended, debounced queue persistence. Views in
+  `src/components/music/music-queue-playlist-views.tsx`. EN/CS/SK.
+  14 parity boxes flipped (17/467 remain open). Needs `music_queue`
+  table created + API restart on merge.
