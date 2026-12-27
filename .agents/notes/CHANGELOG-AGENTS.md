@@ -5305,3 +5305,9 @@ Older entries: `docs/maintenance-log-archive.md`.
 - 2026-12-27: Vector slice 34 §28 verification harness (469/245), unit 5/5 + smoke.
 
 - 2026-12-27 shell compact polish: sidebar auto-collapse threshold sidebarWidth+780 (was +640) so narrow windows get the icon rail instead of clipped labels/cramped welcome; sidebar menu rows 28px/13px with explicit 16px account-stack icons; welcome/profile/checklist denser, shortcut watermark hidden on short windows; status bar overflow-hidden and sheds clock/health/active-panel/git segments at narrow widths.
+
+- 2026-12-28: GitHub default branch is `dev` (was main) +
+  delete-branch-on-merge enabled; `scripts/cleanup-branches.ts`
+  (`bun run cleanup:branches`) automates parallel local+remote
+  merged branch/worktree cleanup with ancestry/open-PR/dirty/age
+  guards — run it, don't hand-delete.
