@@ -5375,3 +5375,54 @@ Older entries: `docs/maintenance-log-archive.md`.
   (`Board.pageSetup`, `.kicad_pcb` paper/title_block round-trip);
   5 new `kicad.projectHome.*` procedures (435 kicad tools), Project
   home section EN/CS/SK (38 keys). Parity 430/101.
+- 2026-12-27: Sheet slice 12 Home Styles
+  (docs/plans/sheet-styles.md): pure engine src/lib/sheet-styles.ts
+  (Excel built-in cell-style catalogue grouped by category, custom
+  styles + built-in overrides on workbook cellStyles, new-from-
+  selection capture, duplicate/delete-restore, merge-from-workbook
+  skip/overwrite; Format-as-Table Light 1-21/Medium 1-28/Dark 1-11
+  with header/total/banded/first-last/filter-button options, custom
+  table styles on workbook tableStyles), 10 sheet.* procedures
+  auto-MCP, Styles sidebar section EN/CS/SK, workbook extras
+  preserved across Univer snapshots in SheetPanel.
+  7 parity boxes flipped (119 checked / 735 open).
+- 2026-12-27: Sheet slice 13 Insert > Tables
+  (docs/plans/sheet-tables.md): bound Table objects on worksheets
+  (sheet-model tables[]), pure engine src/lib/sheet-tables.ts
+  (create with/without headers + header repair, rename rewriting
+  structured refs, resize, convert to range, style options with
+  total-row insert/remove, SUBTOTAL total aggregates + label/custom,
+  calculated columns with exception report, remove duplicates,
+  structured-reference expansion Table[Col]/[@Col]/[#Totals]/
+  [[#Data],[Col]]/[Col1]:[Col2] wired into sheet-calc), structural
+  edits move/expand tables (sheet-reference-rewrite), 9 sheet.*
+  procedures auto-MCP, Tables sidebar section EN/CS/SK, tables
+  preserved across Univer snapshots, xlsx table round-trip via
+  ExcelJS addTable/getTables. 7 parity boxes flipped
+  (126 checked / 728 open).
+- 2026-12-27: Sheet slice 14 Data > Outline & Subtotal
+  (docs/plans/sheet-outline.md): worksheet outline model
+  (summaryBelow/Right, showSymbols, row/column levels 1-7,
+  collapsed summaries, row page breaks), pure engine
+  src/lib/sheet-outline.ts (group/ungroup, collapse/expand,
+  show-to-level 1-8, settings, auto outline from summary formulas,
+  subtotal insertion with SUBTOTAL(10x) + grand total + outline
+  levels + page breaks + summary below/above + replace, remove
+  subtotals), sheet-calc SUBTOTAL/AGGREGATE hidden/filtered/nested
+  semantics, 10 sheet.* procedures auto-MCP, Outline sidebar
+  section EN/CS/SK, outline preserved across Univer snapshots,
+  xlsx outlineLevel/outlineProperties/rowBreaks round-trip.
+  8 parity boxes flipped (134 checked / 720 open).
+- 2026-12-27: Sheet slice 15 Insert > Links & Symbols
+  (docs/plans/sheet-links-symbols.md): worksheet hyperlinks model
+  (web/email/file/place/newDocument, display, tooltip, external
+  location), pure engines src/lib/sheet-links.ts +
+  src/lib/sheet-symbols.ts (normalisation + scheme refusal, place
+  validation, edit/remove, HYPERLINK() formula links, auto-detect,
+  typed follow actions; symbol/emoji catalogue by subset with
+  U+code search and per-workbook recency), 7 sheet.* procedures
+  auto-MCP, Links & symbols sidebar section EN/CS/SK, hyperlinks +
+  recentSymbols preserved across Univer snapshots, xlsx hyperlink
+  round-trip via ExcelJS (tooltip read from sheet XML, which
+  ExcelJS drops). Stacks on slice 14 (unmerged).
+  10 parity boxes flipped (144 checked / 710 open).

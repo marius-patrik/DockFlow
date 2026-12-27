@@ -99,6 +99,88 @@ export function isValidDefinedName(name: string): boolean {
     !/^(TRUE|FALSE)$/i.test(name)
   );
 }
+/** Bound Excel Table object (slice 13, docs/plans/sheet-tables.md). */
+export const sheetTableColumnSchema = z.object({
+  name: z.string().min(1).max(255),
+  totalFunction: z
+    .enum(['none', 'average', 'count', 'countNums', 'max', 'min', 'sum', 'stdDev', 'var', 'custom'])
+    .optional(),
+  totalLabel: z.string().max(255).optional(),
+  totalFormula: z.string().max(8192).optional(),
+  calculatedFormula: z.string().max(8192).optional(),
+});
+export type SheetTableColumn = z.infer<typeof sheetTableColumnSchema>;
+
+export const sheetTableSchema = z.object({
+  id: z.string().min(1).max(128),
+  /** Workbook-unique, defined-name rules; structured refs use it. */
+  name: z.string().min(1).max(255),
+  /** Whole table incl. header row and totals row when present. */
+  range: sheetRangeSchema,
+  headerRow: z.boolean().default(true),
+  totalRow: z.boolean().default(false),
+  /** Slice-12 gallery id (`medium-2`) or `custom:<name>`. */
+  styleId: z.string().min(1).max(255).default('medium-2'),
+  options: z
+    .object({
+      bandedRows: z.boolean().default(true),
+      bandedColumns: z.boolean().default(false),
+      firstColumn: z.boolean().default(false),
+      lastColumn: z.boolean().default(false),
+      filterButtons: z.boolean().default(true),
+    })
+    .default({
+      bandedRows: true,
+      bandedColumns: false,
+      firstColumn: false,
+      lastColumn: false,
+      filterButtons: true,
+    }),
+  columns: z.array(sheetTableColumnSchema).min(1).max(16384),
+});
+export type SheetTable = z.infer<typeof sheetTableSchema>;
+
+/** Outline/grouping state (slice 14, docs/plans/sheet-outline.md). */
+export const sheetOutlineSchema = z.object({
+  summaryBelow: z.boolean().default(true),
+  summaryRight: z.boolean().default(true),
+  showSymbols: z.boolean().default(true),
+  /** Row index -> outline level 1..7 (Excel cap). */
+  rowLevels: z.record(z.string(), z.number().int().min(1).max(7)).default({}),
+  columnLevels: z.record(z.string(), z.number().int().min(1).max(7)).default({}),
+  /** Summary row/column indexes whose detail is collapsed. */
+  collapsedRows: z.array(z.number().int().min(0)).max(100_000).default([]),
+  collapsedColumns: z.array(z.number().int().min(0)).max(16_384).default([]),
+  /** Manual page breaks: break before this row index. */
+  rowBreaks: z.array(z.number().int().min(0)).max(100_000).default([]),
+});
+export type SheetOutline = z.infer<typeof sheetOutlineSchema>;
+export const blankOutline = (): SheetOutline => ({
+  summaryBelow: true,
+  summaryRight: true,
+  showSymbols: true,
+  rowLevels: {},
+  columnLevels: {},
+  collapsedRows: [],
+  collapsedColumns: [],
+  rowBreaks: [],
+});
+
+/** Inserted hyperlink (slice 15, docs/plans/sheet-links-symbols.md). */
+export const sheetHyperlinkSchema = z.object({
+  range: sheetRangeSchema,
+  kind: z.enum(['web', 'email', 'file', 'place', 'newDocument']),
+  /** Normalised target: URL, mailto:, path, Sheet!A1 or defined name. */
+  target: z.string().min(1).max(2048),
+  display: z.string().max(1024).optional(),
+  /** Screen tip shown on hover (Excel tooltip). */
+  tooltip: z.string().max(1024).optional(),
+  /** External-workbook fragment: Sheet!A1 inside the target file. */
+  location: z.string().max(512).optional(),
+});
+export type SheetHyperlink = z.infer<typeof sheetHyperlinkSchema>;
+export type SheetHyperlinkKind = SheetHyperlink['kind'];
+
 export const sheetWorksheetSchema = z.object({
   id: z.string().min(1).max(128),
   name: z.string().min(1).max(255),
@@ -124,6 +206,12 @@ export const sheetWorksheetSchema = z.object({
     .record(z.string(), z.object({ w: z.number().optional(), hd: z.number().optional() }))
     .default({}),
   conditionalFormats: z.array(sheetConditionalFormatSchema).max(512).default([]),
+  /** Bound Table objects on this sheet (slice 13). */
+  tables: z.array(sheetTableSchema).max(1024).default([]),
+  /** Outline groups, collapse state, page breaks (slice 14). */
+  outline: sheetOutlineSchema.default(blankOutline),
+  /** Inserted hyperlinks on this sheet (slice 15). */
+  hyperlinks: z.array(sheetHyperlinkSchema).max(65_530).default([]),
   dataValidations: z.array(sheetDataValidationSchema).max(512).default([]),
   freeze: z
     .object({
@@ -195,6 +283,32 @@ export const sheetCustomPropertySchema = z.object({
 });
 export type SheetCustomProperty = z.infer<typeof sheetCustomPropertySchema>;
 
+/**
+ * Named cell style (slice 12): custom styles and built-in overrides.
+ * `patch` is a SheetFormatPatch (src/lib/sheet-format.ts), kept as a
+ * record here to avoid a model/format import cycle; procedures
+ * validate its shape at the boundary.
+ */
+export const sheetCellStyleSchema = z.object({
+  name: z.string().trim().min(1).max(255),
+  category: z.string().max(128).optional(),
+  patch: z.record(z.string(), z.unknown()).default({}),
+  protection: z
+    .object({ locked: z.boolean().optional(), hidden: z.boolean().optional() })
+    .optional(),
+});
+export type SheetCellStyle = z.infer<typeof sheetCellStyleSchema>;
+
+/** Custom table style definition (slice 12). */
+export const sheetTableStyleSchema = z.object({
+  name: z.string().trim().min(1).max(255),
+  headerFill: z.string().max(16),
+  headerColor: z.string().max(16).default('#ffffff'),
+  bandFill: z.string().max(16),
+  totalFill: z.string().max(16).optional(),
+});
+export type SheetTableStyle = z.infer<typeof sheetTableStyleSchema>;
+
 export const sheetWorkbookSchema = z.object({
   id: z.string().min(1).max(128),
   name: z.string().min(1).max(300),
@@ -213,6 +327,12 @@ export const sheetWorkbookSchema = z.object({
     .array(z.array(z.string().max(255)).min(1).max(256))
     .max(64)
     .default([]),
+  /** Custom cell styles + built-in overrides (slice 12). */
+  cellStyles: z.array(sheetCellStyleSchema).max(512).default([]),
+  /** Custom table styles (slice 12). */
+  tableStyles: z.array(sheetTableStyleSchema).max(256).default([]),
+  /** Recently inserted symbols, most recent first (slice 15). */
+  recentSymbols: z.array(z.string().min(1).max(16)).max(64).default([]),
 });
 export type SheetWorkbook = z.infer<typeof sheetWorkbookSchema>;
 
@@ -230,6 +350,9 @@ export function blankWorkbook(name = 'Untitled workbook'): SheetWorkbook {
     customProperties: [],
     final: false,
     customLists: [],
+    cellStyles: [],
+    tableStyles: [],
+    recentSymbols: [],
     sheets: {
       [sheetId]: {
         id: sheetId,
@@ -241,6 +364,9 @@ export function blankWorkbook(name = 'Untitled workbook'): SheetWorkbook {
         rowData: {},
         columnData: {},
         conditionalFormats: [],
+        tables: [],
+        outline: blankOutline(),
+        hyperlinks: [],
         dataValidations: [],
       },
     },
