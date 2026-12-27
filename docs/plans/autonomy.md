@@ -1,0 +1,158 @@
+# Autonomy plan — agentic coding at maximum, self-maintaining long term
+
+Status: phase 1 implemented 2026-12-27 (Patrik: "apply everything
+you've learned where relevant"). Source: three-track deep research
+(orchestration / self-maintenance / context), report in Percy's
+research notes 2026-12-27; key evidence: DORA 2025 (AI amplifies,
+stability needs automated testing + fast feedback), Google 1,300+
+agent runs (own-tests-pass ≠ correct; mutation/hidden-key gates and
+disagreeable cross-family review work), Meta RADAR risk-tier funnel,
+Eon self-healing CI, ETH context-file evaluation (bloated AGENTS.md
+hurts). Direction transfers to Dockflow; effect sizes are synthesis.
+
+Core principle: **the bottleneck is verification, integration and
+review capacity, not generation.** Deterministic gates first, LLM
+review second, human judgement only where risk is irreversible.
+Parallelise independent, file-disjoint, contract-first tasks;
+integrate serially; cap WIP by review throughput. (Patrik's standing
+"max parallel" applies to dispatch; integration stays serial and
+main stays green — that is what makes max parallel survivable.)
+
+## Implemented (phase 1)
+
+| Practice | Where |
+|---|---|
+| Heavy-command semaphore (max 2 tsc/build/e2e; stale-lock steal; EX_TEMPFAIL instead of running ungated) | `scripts/heavy-gate.ts` |
+| Slot allocator: slot = worktree/branch/port-block/DB-schema/scratch, atomic claim/release/gc | `scripts/agent-slot.ts` |
+| Risk tiers 0–3 deterministic classifier + gate text | `scripts/risk-tier.ts` |
+| CI failure fingerprint + classification (confidence; auto-draft ≥0.7) + test-weakening diff detector | `scripts/ci-classify.ts` |
+| Quality ratchets: `as any`/`: any`/suppressions + AGENTS.md lines only shrink | `scripts/ratchets.ts`, `ratchets-baseline.json`, in verify |
+| Docs drift: ADR index completeness + status, broken links in loaded docs | `scripts/docs-drift.ts`, in verify (caught ADR-0030 unindexed on first run) |
+| Frozen acceptance tests, hash-pinned, spec-derived | `tests/acceptance/` + manifest, in verify |
+| Property tests, seeded RNG, no new dep | `tests/unit/property.test.ts` |
+| Dependency cooldown + tiered automerge config | `renovate.json` (activates on GitHub) |
+| Task brief template | `docs/templates/task-brief.md` |
+| Golden-task eval set + rubric | `docs/eval/golden-tasks.md` |
+| Smoke for all of the above | `scripts/autonomy-smoke.ts` (verify glob) |
+| Rules in agent instructions | `.agents/AGENTS.md` § Autonomy & gates |
+
+Existing strengths this builds on: `scripts/verify.ts` single gate
+(format/lint/typecheck/unit/knip-baseline/build/bundle budgets/smoke/
+headless e2e+latency), atomic commits, plan-first contracts, parity
+checklists, ADR discipline, MCP app API, watchdog self-recovery.
+
+## Risk tiers (binding)
+
+- **Tier 0 — auto-merge on deterministic gates:** docs-only,
+  formatting, generated files, patch dev-deps after Renovate cooldown,
+  dead-code deletion proven by knip + tests.
+- **Tier 1 — agent review + human skim of evidence bundle:** ordinary
+  feature/bugfix, tests added, no API/migration/auth/deps.
+- **Tier 2 — human deep review:** DB schema/migration, auth, keychain,
+  dependencies, MCP/host-access gates, shared shell kernel, >25 files.
+- **Tier 3 — human-only decision, agent drafts:** gates/CI/verify,
+  frozen tests + baselines, AGENTS.md, ADRs, secrets/env, service
+  definitions, deleting a feature, spec changes.
+- Classifier: `bun scripts/risk-tier.ts [--files …] [--max-tier N]`.
+  Reviewer ≠ author where possible; review against spec + diff +
+  evidence bundle; findings cite file/line + failing scenario.
+
+## Orchestration rules
+
+- One agent = one slot = one worktree = one branch = one task brief
+  (owned globs, forbidden globs, done-command, budget, stop rule).
+  Shared contracts/primitives land on main first, then fan out by
+  ownership (panel/feature), never by layer.
+- WIP: dispatch freely (Patrik: max), but integration is serial —
+  merge one slice, verify affected + smoke on main, then next. Red
+  main stops dispatch; fix/revert first. Branch lifetime hours,
+  max ~2 days; rebase or kill. Worktree GC on merge/kill
+  (`agent-slot gc` + `git worktree remove`).
+- Heavy commands only via `heavy-gate` (typecheck/build/e2e/mutation);
+  local checks = affected slice; full verify on quiet tree / CI.
+- Failure recovery: retry the step, not the run; classify transient
+  (429/5xx/timeout → backoff) vs model-fixable (return error) vs
+  permanent (fail fast); checkpoint = atomic commit; exhausted budget
+  → dead-letter with reason, never silent infinite requeue.
+- Metrics to watch (raise WIP only if flat): merge-ready rate, review
+  minutes/slice, revert rate, escape rate, flaky count, ratchet
+  trends, cost per merged slice.
+
+## Self-maintenance
+
+- **Verification stack order:** types → lint/boundaries → unit →
+  property → contract → smoke → e2e money journeys → visual (scoped)
+  → mutation on diff. Coverage is a ratchet, never a target.
+- **Independent oracle:** acceptance tests written from spec in a
+  separate context and frozen before implementation; implementer
+  edits = tier 3. New feature slices add acceptance cases first.
+- **Self-healing CI:** fingerprint → dedupe → classify
+  (`ci-classify.ts`) → confidence ≥0.7 drafts fix → human merges →
+  confirm over next N runs. Healer never skips/retries/weakens
+  (detector enforced). Flaky quarantine only with owner + expiry +
+  issue; quarantine count trends to zero.
+- **Debt:** 1 in 5 slots on hotspot runbooks (churn × complexity ×
+  coverage gap); deterministic codemods first, LLM at periphery;
+  knip/ratchet baselines only shrink.
+- **Docs:** same-change updates; drift gate in verify; ADRs
+  supersede-never-delete with status in index; load ADRs just-in-time
+  by topic. Stale docs are prompt injection — treat drift as a bug.
+- **Prod feedback (when deployed):** error → fingerprint/triage →
+  repro regression test → draft fix → gates → human merge → canary →
+  confirm rate falls. Agent read-only on observability, scrub
+  PII/secrets, error-budget burn reallocates slots to reliability.
+
+## Context & memory
+
+- AGENTS.md minimal + nested: exact commands, pointers, never-list,
+  done-definition, non-obvious rules only. Audit 2026-12-27: 1,015
+  lines, bulk is the maintenance log + binding Patrik rules +
+  gotchas. Phase 2: split maintenance log to `docs/CHANGELOG-AGENTS.md`
+  (pointer stays), move per-panel gotchas to nested `AGENTS.md` files,
+  delete anything CI already enforces. Line ratchet enforces shrink.
+- Memory tiered: semantic = specs/ADRs (human-attested), procedural =
+  runbooks/skills (tested commands), episodic = dated lessons with
+  expiry. Agents propose memory writes as diffs; never silently
+  rewrite own instructions. Lesson → rule only after same mistake
+  twice, and only with a prune elsewhere.
+- Spec-anchored: constitution (AGENTS rules) → plan/contract →
+  tasks naming requirement + proving test → verify against spec.
+  Code/spec conflict = stop and ask.
+- Self-improvement only via held-out gate: propose lesson/prompt/
+  skill change → run golden eval → gate → version → rollback path.
+  Agents never edit their own eval, gates, or frozen tests.
+
+## Planned (phase 2+, dependency decisions for Patrik)
+
+1. **Mutation testing (Stryker)** on diff in CI + nightly on critical
+   modules (context-bus, keychain crypto, sheet-calc, cad solver).
+   Needs dependency approval; heavy-gate the runs.
+2. **fast-check** to replace hand-rolled property RNG (shrinking +
+   seed replay). Dependency approval.
+3. **Strict-plus TS**: `noUncheckedIndexedAccess`,
+   `exactOptionalPropertyTypes`, `verbatimModuleSyntax` — enable per
+   directory behind ratchet counts, not big-bang. Ban new `any`/`as`/`!`
+   without written reason (ratchet already counts `any` forms).
+4. **Type-aware lint + import boundaries** (typescript-eslint
+   type-checked rules / boundary plugin) alongside Biome; Biome stays
+   formatter + fast lint.
+5. **Worktree-by-default dispatch**: coordinator claims slot +
+   worktree per agent, serial merge queue script (merge → affected
+   verify → next), slot env files (ports/schema) injected.
+6. **Golden eval runner**: scripted scoring of `docs/eval/` tasks,
+   run on model/prompt/AGENTS change; track merge-ready/revert/cost.
+7. **Coverage ratchet** once a coverage runner is chosen (bun test
+   --coverage first, no dep).
+8. **Visual regression** scoped to shell/design-system surfaces,
+   updated only via reviewed change, never auto-accept.
+9. **Renovate + merge queue** activate on first GitHub push
+   (Patrik declined push 2026-12-27; config ready).
+10. **AGENTS.md split/prune** per audit above; nested per-area files.
+
+## Hard rules (also in AGENTS.md)
+
+Never push to main from an agent worktree without serial integration;
+never edit gates/eval/frozen tests/CI to pass own change; never
+weaken tests; never hand-edit lockfile/generated; no new dependency
+without Patrik's discussion; stop and ask on spec/code conflict or
+budget exhaustion.

@@ -1,0 +1,49 @@
+# Task brief template
+
+Copy per dispatched agent task. A brief is complete when an agent with
+fresh context can execute and prove done without asking — or knows
+exactly when to stop and ask. See `docs/plans/autonomy.md`.
+
+```markdown
+# Task: <one-line outcome>
+
+- Id / slot / branch: <id> / slot <n> / agent/slot-<n>-<slug>
+- Risk tier: <0|1|2|3> (bun scripts/risk-tier.ts)
+- Spec/plan: <docs/plans/… or parity section + requirement ids>
+- Depends on / blocked by: <ids, or none>
+
+## Outcome
+<What exists when done, in user-visible terms. Non-goals listed too.>
+
+## Ownership
+- Owned globs (may edit): <src/panels/X/**, src/server/x.ts, …>
+- Forbidden (never edit): gates/CI/frozen tests/baselines, <others>
+- Shared files (edit minimally, expect serial integration): <layout.ts…>
+
+## Contract
+<Types/APIs/persistence/migration agreed before code; or "see plan §n".>
+
+## Done when
+- [ ] <observable behaviour 1> — proven by <test/smoke/screenshot>
+- [ ] <observable behaviour 2> — proven by <…>
+- [ ] Docs updated same-change (plan/PRD/AGENTS log/parity boxes only
+      when verified)
+- [ ] Atomic commit(s), only owned files staged
+
+## Done-command
+<exact command, heavy ones via heavy-gate, e.g.
+ bun scripts/heavy-gate.ts -- bun run typecheck
+ bun test tests/unit/<x>.test.ts && bun scripts/<x>-smoke.ts>
+
+## Budget & stop rule
+- Budget: <time/attempts>; checkpoint = atomic commit per slice.
+- Stop and report when: spec/code conflict, dependency choice needed
+  (Patrik discusses deps first), budget exhausted, gate failure you
+  cannot fix without editing a gate/test you don't own.
+- Never: weaken tests, edit frozen acceptance/baselines, hand-edit
+  lockfile/generated, restart services unless brief says so.
+
+## Evidence bundle (on completion)
+Diff stat · tests run + results · screenshots if visual · parity
+boxes flipped · caveats/residuals · restart/reload needed?
+```
