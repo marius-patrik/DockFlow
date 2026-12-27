@@ -3768,3 +3768,13 @@ Older entries: `docs/maintenance-log-archive.md`.
   migration barrel keeps the public API, importers untouched.
   New helper unit tests 4/4, sheet smoke all ok. Behaviour
   identical.
+
+- 2026-12-27 styling §A colour formats: `parseCssColor` now resolves
+  hsl/hsla (all hue units), named colours (148), percentage/`none`
+  channels and recursive `color-mix()` in srgb/srgb-linear/hsl/oklab/
+  oklch/lab/lch with spec percentage normalisation + alpha scaling;
+  alpha always read from the value. New `isCssColor` validator is the
+  single colour check for settings fields (var()/relative/system
+  colours pass as browser-resolved). STYLING-ENGINE §A colour-format
+  and alpha boxes flipped. Contract
+  `docs/plans/styling-colour-formats.md`.

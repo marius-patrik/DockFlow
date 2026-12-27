@@ -9,6 +9,12 @@ export const WHATS_NEW: WhatsNewEntry[] = [
   {
     date: '2026-12-27',
     title:
+      'Colour values accept every CSS format: hsl(), lab(), named colours and color-mix() now work in theme variables and colour settings, with alpha carried in the value',
+    surface: 'Settings → Theme / colour fields',
+  },
+  {
+    date: '2026-12-27',
+    title:
       'CAD number fields behave like numeric settings: component power and the max-mass filter clear to unset, face index, canvas calibration, feature parameters and extrude depth keep their value while retyping, Esc undoes and decimal commas parse',
     surface: 'CAD',
   },
