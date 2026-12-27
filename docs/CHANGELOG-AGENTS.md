@@ -2424,3 +2424,4 @@ Older entries: `docs/maintenance-log-archive.md`.
   submenu renderer and `MenuState` type (previously undefined) extracted
   to `src/components/context-menu/*`; behaviour identical (builder unit
   tests 4/4, Biome clean apart from pre-existing naming warnings).
+- 2026-12-27 code quality: `src/server/slide-pptx.ts` split one function per file into `src/server/slide-pptx/` (barrel keeps API); slide-smoke round-trip ok.
