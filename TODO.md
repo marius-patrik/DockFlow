@@ -51,7 +51,8 @@ in one section, in priority order.
 - [ ] **2e** UX phase 53 (phases 49–51 built merge-pending, 52 merged)
 - [ ] **2f** Code-quality next split (github-wiki built merge-pending)
 - [ ] **2g** Autonomy next slice (`docs/plans/autonomy.md`;
-      secret-scan gate merged, history sweep clean)
+      secret-scan + hotspot-rank done; remaining items need
+      Patrik dependency picks or GitHub push)
 - [ ] **2h** Integration verify 5 (`agent/integration-verify-5`)
 - [ ] **2i** Merge-backlog lander (land unmerged branches serially)
 - [ ] **2j** Strict exact-optional slice 8 (slice 7 built: 347 diagnostics,

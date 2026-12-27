@@ -4765,3 +4765,12 @@ Older entries: `docs/maintenance-log-archive.md`.
   alignment report/snap), 5 new `kicad.designBlocks.*` procedures
   (391 kicad tools), Design blocks & cleanup panel section EN/CS/SK.
   Parity 388/143.
+
+- 2026-12-27: Autonomy hotspot rank (plan item 12):
+  `scripts/hotspot-rank.ts` ranks tracked src/scripts TS by churn
+  (commits + changed lines) × complexity (size + branch density) ×
+  coverage gap (no unit-test import reference = 1, referenced =
+  0.35); vendor/generated/test/smoke excluded, `--days/--limit/
+  --json`. Picker for the 1-in-5 debt slots; first run:
+  IllustratorPanel, `src/lib/layout.ts`, `src/server/sheet-calc.ts`.
+  Unit tests 5/5, autonomy-smoke checks added.

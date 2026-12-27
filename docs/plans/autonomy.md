@@ -47,6 +47,7 @@ main stays green — that is what makes max parallel survivable.)
 | Import boundaries (client/server/db/lib zones, in verify) | `scripts/import-boundaries.ts`, `import-boundaries-baseline.json` |
 | Nested per-area AGENTS.md (minimal, root-pointer, line-capped by unit test) | `src/{server,components,lib,panels}/AGENTS.md`, `scripts/`, `tests/`, `profiles/` |
 | Secret scan (tracked in verify; `--history` pre-push sweep, redacted findings) | `scripts/secret-scan.ts`, `secret-scan-baseline.json` |
+| Hotspot rank (churn × complexity × coverage gap for debt slots) | `scripts/hotspot-rank.ts` |
 
 Existing strengths this builds on: `scripts/verify.ts` single gate
 (format/lint/typecheck/unit/knip-baseline/build/bundle budgets/smoke/
@@ -292,6 +293,17 @@ checklists, ADR discipline, MCP app API, watchdog self-recovery.
     blob reachable from any ref (deduped) + commit messages: the
     mandatory pre-push check, run clean 2026-12-27 (11,867 blobs,
     0 findings) ahead of the public DockFlow push.
+
+12. **Hotspot rank** — DONE 2026-12-27: `scripts/hotspot-rank.ts`,
+    no dependency. Ranks tracked `src`/`scripts` TS by churn
+    (commits + changed lines, `git log --numstat`, default 30 days)
+    × complexity (size + branch-token density proxy) × coverage gap
+    (1 with no unit-test import reference, 0.35 with one — proximity,
+    not line coverage). Vendor (hairline/react-bits), generated,
+    test and smoke files excluded. This is the picker for the
+    1-in-5 debt slots; first run surfaced IllustratorPanel,
+    `src/lib/layout.ts` and `src/server/sheet-calc.ts`. Scores are
+    relative within a run only.
 
 ## Hard rules (also in AGENTS.md)
 
