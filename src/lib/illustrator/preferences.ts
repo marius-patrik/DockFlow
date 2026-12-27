@@ -140,18 +140,63 @@ const RANGES: Record<string, [number, number, number]> = {
 };
 
 const OPTIONS: Record<string, [string, string][]> = {
-  anchorStyle: [['square', 'Square'], ['round', 'Round']],
-  handleStyle: [['square', 'Square'], ['round', 'Round']],
-  general: [['pt', 'Points'], ['mm', 'Millimetres'], ['cm', 'Centimetres'], ['in', 'Inches'], ['px', 'Pixels']],
-  stroke: [['pt', 'Points'], ['mm', 'Millimetres'], ['px', 'Pixels']],
-  type: [['pt', 'Points'], ['px', 'Pixels']],
-  eastAsian: [['q', 'Q (0.25 mm)'], ['h', 'H (0.25 mm)'], ['pt', 'Points']],
-  guideStyle: [['lines', 'Lines'], ['dots', 'Dots']],
-  brightness: [['dark', 'Dark'], ['medium-dark', 'Medium dark'], ['medium-light', 'Medium light'], ['light', 'Light']],
-  updateLinkedFiles: [['ask', 'Ask'], ['always', 'Always'], ['never', 'Never']],
-  clipboardFormat: [['svg', 'SVG'], ['pdf', 'PDF'], ['aicb', 'AICB']],
-  display: [['accurate', 'Accurate black'], ['rich', 'Rich black']],
-  export: [['accurate', 'Accurate black'], ['rich', 'Rich black']],
+  anchorStyle: [
+    ['square', 'Square'],
+    ['round', 'Round'],
+  ],
+  handleStyle: [
+    ['square', 'Square'],
+    ['round', 'Round'],
+  ],
+  general: [
+    ['pt', 'Points'],
+    ['mm', 'Millimetres'],
+    ['cm', 'Centimetres'],
+    ['in', 'Inches'],
+    ['px', 'Pixels'],
+  ],
+  stroke: [
+    ['pt', 'Points'],
+    ['mm', 'Millimetres'],
+    ['px', 'Pixels'],
+  ],
+  type: [
+    ['pt', 'Points'],
+    ['px', 'Pixels'],
+  ],
+  eastAsian: [
+    ['q', 'Q (0.25 mm)'],
+    ['h', 'H (0.25 mm)'],
+    ['pt', 'Points'],
+  ],
+  guideStyle: [
+    ['lines', 'Lines'],
+    ['dots', 'Dots'],
+  ],
+  brightness: [
+    ['dark', 'Dark'],
+    ['medium-dark', 'Medium dark'],
+    ['medium-light', 'Medium light'],
+    ['light', 'Light'],
+  ],
+  updateLinkedFiles: [
+    ['ask', 'Ask'],
+    ['always', 'Always'],
+    ['never', 'Never'],
+  ],
+  clipboardFormat: [
+    ['svg', 'SVG'],
+    ['pdf', 'PDF'],
+    ['aicb', 'AICB'],
+  ],
+  display: [
+    ['accurate', 'Accurate black'],
+    ['rich', 'Rich black'],
+  ],
+  export: [
+    ['accurate', 'Accurate black'],
+    ['rich', 'Rich black'],
+  ],
 };
 
 function fieldKind(key: string, value: unknown): PreferenceKind {
@@ -163,10 +208,7 @@ function fieldKind(key: string, value: unknown): PreferenceKind {
 }
 
 function buildCatalogue(): PreferenceSection[] {
-  const defaults = defaultVectorPreferences() as unknown as Record<
-    string,
-    Record<string, unknown>
-  >;
+  const defaults = defaultVectorPreferences() as unknown as Record<string, Record<string, unknown>>;
   return Object.entries(defaults).map(([section, fields]) => ({
     id: section,
     label: SECTION_LABELS[section] ?? section,
@@ -178,9 +220,7 @@ function buildCatalogue(): PreferenceSection[] {
         key,
         label: LABELS[key] ?? key,
         kind,
-        ...(kind === 'number' && range
-          ? { min: range[0], max: range[1], step: range[2] }
-          : {}),
+        ...(kind === 'number' && range ? { min: range[0], max: range[1], step: range[2] } : {}),
         ...(OPTIONS[key] ? { options: OPTIONS[key] } : {}),
         keywords: `${section} ${key} ${LABELS[key] ?? ''}`.toLowerCase(),
       };
@@ -199,10 +239,7 @@ export function normalizePreferencesStrict(input: unknown): VectorPreferences {
     string,
     Record<string, unknown>
   >;
-  const defaults = defaultVectorPreferences() as unknown as Record<
-    string,
-    Record<string, unknown>
-  >;
+  const defaults = defaultVectorPreferences() as unknown as Record<string, Record<string, unknown>>;
   for (const section of PREFERENCE_CATALOGUE) {
     for (const field of section.fields) {
       const value = prefs[section.id][field.key];
@@ -239,27 +276,27 @@ export function preferenceDiff(prefs: VectorPreferences): PreferenceChange[] {
     string,
     Record<string, unknown>
   >;
-  const defaults = defaultVectorPreferences() as unknown as Record<
-    string,
-    Record<string, unknown>
-  >;
+  const defaults = defaultVectorPreferences() as unknown as Record<string, Record<string, unknown>>;
   const changes: PreferenceChange[] = [];
   for (const section of PREFERENCE_CATALOGUE) {
     for (const field of section.fields) {
       const value = current[section.id][field.key];
       const defaultValue = defaults[section.id][field.key];
       if (value !== defaultValue) {
-        changes.push({ section: section.id, key: field.key, label: field.label, value, defaultValue });
+        changes.push({
+          section: section.id,
+          key: field.key,
+          label: field.label,
+          value,
+          defaultValue,
+        });
       }
     }
   }
   return changes;
 }
 
-export function resetPreferences(
-  prefs: VectorPreferences,
-  sectionId?: string,
-): VectorPreferences {
+export function resetPreferences(prefs: VectorPreferences, sectionId?: string): VectorPreferences {
   const defaults = defaultVectorPreferences();
   if (!sectionId) return defaults;
   const current = normalizePreferencesStrict(prefs);
@@ -272,7 +309,11 @@ export function resetPreferences(
 
 export const exportPreferences = (prefs: VectorPreferences): string =>
   JSON.stringify(
-    { kind: 'dockflow-vector-preferences', version: 1, preferences: normalizePreferencesStrict(prefs) },
+    {
+      kind: 'dockflow-vector-preferences',
+      version: 1,
+      preferences: normalizePreferencesStrict(prefs),
+    },
     null,
     2,
   );
@@ -282,17 +323,14 @@ export function importPreferences(json: string): VectorPreferences {
   return normalizePreferencesStrict(parsed.preferences ?? parsed);
 }
 
-const fold = (s: string): string =>
-  s.normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase();
+const fold = (s: string): string => s.normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase();
 
 /** Diacritics-folded search over section/field labels + keywords. */
 export function searchPreferences(query: string): PreferenceField[] {
   const q = fold(query.trim());
   if (!q) return PREFERENCE_CATALOGUE.flatMap((s) => s.fields);
   return PREFERENCE_CATALOGUE.flatMap((section) =>
-    section.fields.filter(
-      (f) => fold(`${section.label} ${f.label} ${f.keywords}`).includes(q),
-    ),
+    section.fields.filter((f) => fold(`${section.label} ${f.label} ${f.keywords}`).includes(q)),
   );
 }
 
