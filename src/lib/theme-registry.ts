@@ -264,6 +264,27 @@ export const THEME_VARIABLES: ThemeVariable[] = [
   length('Activity bar', 'activitybar-button-size', 'Activity button size', '40px', 24, 96, 1),
   length('Activity bar', 'activitybar-icon-size', 'Activity icon size', '20px', 12, 48, 1),
   length('Activity bar', 'activitybar-gap', 'Activity icon gap', '4px', 0, 24, 1),
+  color(
+    'Activity bar',
+    'activitybar-start-background',
+    'Start button background',
+    'transparent',
+    'transparent',
+  ),
+  color(
+    'Activity bar',
+    'activitybar-start-foreground',
+    'Start button foreground',
+    'var(--activitybar-foreground)',
+    'var(--activitybar-foreground)',
+  ),
+  color(
+    'Activity bar',
+    'activitybar-start-hover-background',
+    'Start button hover background',
+    'var(--activitybar-hover-background)',
+    'var(--activitybar-hover-background)',
+  ),
   length('Activity bar', 'activitybar-padding-top', 'Activity top padding', '4px', 0, 48, 1),
   length('Activity bar', 'activitybar-padding-bottom', 'Activity bottom padding', '4px', 0, 48, 1),
   color(
