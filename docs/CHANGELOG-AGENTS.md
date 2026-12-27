@@ -4165,3 +4165,13 @@ Older entries: `docs/maintenance-log-archive.md`.
   background/placeholder, selection.background, errorForeground);
   stock defaults alias the replaced vars. Unit tests 6/6
   vscode-color-keys. Parity 313 -> 331 checked / 321 open.
+- 2026-12-27: VS Code next16 colour keys batch 3 (§29, plan
+  `docs/plans/vscode-color-keys-batch3.md`, stacked on next15): 14 keys
+  that only resolved through shared vars get dedicated general theme
+  vars + consumers + registry entries + exact Dark Modern profile
+  values (list highlight, button hover, menu/quick-input selection,
+  notification centre header, breadcrumbs, tree indent guides, six
+  gitDecoration colours wired into Explorer names/badges, replacing
+  hardcoded emerald/amber utilities); stock defaults alias the replaced
+  vars; also repaired a fused comment fragment in the light CSS block.
+  Unit tests 7/7 vscode-color-keys. Parity 331 -> 345 checked / 306 open.

@@ -610,8 +610,8 @@ yet (minimap, peek, debug, testing, merge, gutter, bracket match…).
 - [x] Colour key `list.inactiveSelectionBackground` — 2026-12-27 colour keys batch 2 (docs/plans/vscode-color-keys-batch2.md): dedicated general theme var + CSS consumer, VS Code profile sets exact Dark Modern hex, unit-tested
 - [x] Colour key `list.hoverBackground` — 2026-12-27 mapped in `src/lib/vscode-color-map.ts`, VS Code profile sets exact Dark Modern hex on the shared var, unit-tested
 - [x] Colour key `list.focusBackground` — 2026-12-27 colour keys batch 2 (docs/plans/vscode-color-keys-batch2.md): dedicated general theme var + CSS consumer, VS Code profile sets exact Dark Modern hex, unit-tested
-- [ ] Colour key `list.highlightForeground`
-- [ ] Colour key `tree.indentGuidesStroke`
+- [x] Colour key `list.highlightForeground` — 2026-12-27 next16 batch 3 (docs/plans/vscode-color-keys-batch3.md): dedicated general theme var + consumer, exact Dark Modern value
+- [x] Colour key `tree.indentGuidesStroke` — 2026-12-27 next16 batch 3 (docs/plans/vscode-color-keys-batch3.md): dedicated general theme var + consumer, exact Dark Modern value
 - [x] Colour key `input.background` — 2026-12-27 colour keys batch 2 (docs/plans/vscode-color-keys-batch2.md): dedicated general theme var + CSS consumer, VS Code profile sets exact Dark Modern hex, unit-tested
 - [x] Colour key `input.foreground` — 2026-12-27 mapped in `src/lib/vscode-color-map.ts`, VS Code profile sets exact Dark Modern hex on the shared var, unit-tested
 - [x] Colour key `input.border` — 2026-12-27 mapped in `src/lib/vscode-color-map.ts`, VS Code profile sets exact Dark Modern hex on the shared var, unit-tested
@@ -619,7 +619,7 @@ yet (minimap, peek, debug, testing, merge, gutter, bracket match…).
 - [ ] Colour key `inputOption.activeBackground`
 - [x] Colour key `button.background` — 2026-12-27 mapped in `src/lib/vscode-color-map.ts`, VS Code profile sets exact Dark Modern hex on the shared var, unit-tested
 - [x] Colour key `button.foreground` — 2026-12-27 mapped in `src/lib/vscode-color-map.ts`, VS Code profile sets exact Dark Modern hex on the shared var, unit-tested
-- [ ] Colour key `button.hoverBackground`
+- [x] Colour key `button.hoverBackground` — 2026-12-27 next16 batch 3 (docs/plans/vscode-color-keys-batch3.md): dedicated general theme var + consumer, exact Dark Modern value
 - [x] Colour key `badge.background` — 2026-12-27 mapped in `src/lib/vscode-color-map.ts`, VS Code profile sets exact Dark Modern hex on the shared var, unit-tested
 - [x] Colour key `badge.foreground` — 2026-12-27 mapped in `src/lib/vscode-color-map.ts`, VS Code profile sets exact Dark Modern hex on the shared var, unit-tested
 - [x] Colour key `scrollbarSlider.background` — 2026-12-27 mapped in `src/lib/vscode-color-map.ts`, VS Code profile sets exact Dark Modern hex on the shared var, unit-tested
@@ -644,23 +644,23 @@ yet (minimap, peek, debug, testing, merge, gutter, bracket match…).
 - [ ] Colour key `merge.incomingHeaderBackground`
 - [x] Colour key `notifications.background` — 2026-12-27 mapped in `src/lib/vscode-color-map.ts`, VS Code profile sets exact Dark Modern hex on the shared var, unit-tested
 - [x] Colour key `notifications.foreground` — 2026-12-27 mapped in `src/lib/vscode-color-map.ts`, VS Code profile sets exact Dark Modern hex on the shared var, unit-tested
-- [ ] Colour key `notificationCenterHeader.background`
+- [x] Colour key `notificationCenterHeader.background` — 2026-12-27 next16 batch 3 (docs/plans/vscode-color-keys-batch3.md): dedicated general theme var + consumer, exact Dark Modern value
 - [x] Colour key `quickInput.background` — 2026-12-27 mapped in `src/lib/vscode-color-map.ts`, VS Code profile sets exact Dark Modern hex on the shared var, unit-tested
 - [x] Colour key `quickInput.foreground` — 2026-12-27 mapped in `src/lib/vscode-color-map.ts`, VS Code profile sets exact Dark Modern hex on the shared var, unit-tested
-- [ ] Colour key `quickInputList.focusBackground`
+- [x] Colour key `quickInputList.focusBackground` — 2026-12-27 next16 batch 3 (docs/plans/vscode-color-keys-batch3.md): dedicated general theme var + consumer, exact Dark Modern value
 - [x] Colour key `menu.background` — 2026-12-27 mapped in `src/lib/vscode-color-map.ts`, VS Code profile sets exact Dark Modern hex on the shared var, unit-tested
 - [x] Colour key `menu.foreground` — 2026-12-27 mapped in `src/lib/vscode-color-map.ts`, VS Code profile sets exact Dark Modern hex on the shared var, unit-tested
-- [ ] Colour key `menu.selectionBackground`
+- [x] Colour key `menu.selectionBackground` — 2026-12-27 next16 batch 3 (docs/plans/vscode-color-keys-batch3.md): dedicated general theme var + consumer, exact Dark Modern value
 - [x] Colour key `menu.separatorBackground` — 2026-12-27 mapped in `src/lib/vscode-color-map.ts`, VS Code profile sets exact Dark Modern hex on the shared var, unit-tested
-- [ ] Colour key `gitDecoration.modifiedResourceForeground`
-- [ ] Colour key `gitDecoration.deletedResourceForeground`
-- [ ] Colour key `gitDecoration.untrackedResourceForeground`
-- [ ] Colour key `gitDecoration.ignoredResourceForeground`
-- [ ] Colour key `gitDecoration.conflictingResourceForeground`
-- [ ] Colour key `gitDecoration.addedResourceForeground`
+- [x] Colour key `gitDecoration.modifiedResourceForeground` — 2026-12-27 next16 batch 3 (docs/plans/vscode-color-keys-batch3.md): dedicated general theme var + consumer, exact Dark Modern value
+- [x] Colour key `gitDecoration.deletedResourceForeground` — 2026-12-27 next16 batch 3 (docs/plans/vscode-color-keys-batch3.md): dedicated general theme var + consumer, exact Dark Modern value
+- [x] Colour key `gitDecoration.untrackedResourceForeground` — 2026-12-27 next16 batch 3 (docs/plans/vscode-color-keys-batch3.md): dedicated general theme var + consumer, exact Dark Modern value
+- [x] Colour key `gitDecoration.ignoredResourceForeground` — 2026-12-27 next16 batch 3 (docs/plans/vscode-color-keys-batch3.md): dedicated general theme var + consumer, exact Dark Modern value
+- [x] Colour key `gitDecoration.conflictingResourceForeground` — 2026-12-27 next16 batch 3 (docs/plans/vscode-color-keys-batch3.md): dedicated general theme var + consumer, exact Dark Modern value
+- [x] Colour key `gitDecoration.addedResourceForeground` — 2026-12-27 next16 batch 3 (docs/plans/vscode-color-keys-batch3.md): dedicated general theme var + consumer, exact Dark Modern value
 - [x] Colour key `breadcrumb.background` — 2026-12-27 mapped in `src/lib/vscode-color-map.ts`, VS Code profile sets exact Dark Modern hex on the shared var, unit-tested
-- [ ] Colour key `breadcrumb.foreground`
-- [ ] Colour key `breadcrumb.focusForeground`
+- [x] Colour key `breadcrumb.foreground` — 2026-12-27 next16 batch 3 (docs/plans/vscode-color-keys-batch3.md): dedicated general theme var + consumer, exact Dark Modern value
+- [x] Colour key `breadcrumb.focusForeground` — 2026-12-27 next16 batch 3 (docs/plans/vscode-color-keys-batch3.md): dedicated general theme var + consumer, exact Dark Modern value
 - [x] Colour key `editorWidget.background` — 2026-12-27 mapped in `src/lib/vscode-color-map.ts`, VS Code profile sets exact Dark Modern hex on the shared var, unit-tested
 - [x] Colour key `editorWidget.border` — 2026-12-27 mapped in `src/lib/vscode-color-map.ts`, VS Code profile sets exact Dark Modern hex on the shared var, unit-tested
 - [ ] Colour key `editorHoverWidget.background`
