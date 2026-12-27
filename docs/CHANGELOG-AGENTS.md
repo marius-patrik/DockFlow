@@ -1638,3 +1638,16 @@ Older entries: `docs/maintenance-log-archive.md`.
   (`appearance.fontSizeFloor` raised over `appearance.fontSize`,
   independent of UI zoom); both theme-managed, pure resolvers in
   `src/lib/accessibility/`, unit-tested. STYLING-ENGINE 171→173 done.
+- 2026-12-27: Styling §V panel-generic vars: panel sidebar width pins
+  (`--panel-sidebar-default-width`/`-min-width`/`-max-width`, stock 0 =
+  per-panel prop, pinned wins over prop, persisted user width wins over
+  both; pure resolver in `src/lib/panel-sidebar/`, unit-tested),
+  empty-state geometry (`--empty-state-*` media size chaining to
+  the existing icon-size var, radius, gap, padding, max-width in
+  `ui/empty`), and shared
+  inspector/form section vars (`--inspector-*` section padding/gap,
+  header type/colour, label size, control radius) consumed by the
+  shared `panelSection`/`panelHeading`/Num/Sel controls and TypePanel.
+  18 vars registered in the theme editor (Panel group), defaults
+  reproduce stock, no profile special cases. STYLING-ENGINE 173→176
+  done / 60 open.

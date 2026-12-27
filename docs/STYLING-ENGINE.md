@@ -637,10 +637,20 @@ parameter values. Every row must be a Dockflow parameter:
 - [x] Shared PanelLoading/Error/Empty/SignInRequired states
 - [x] No secondary headers; tools in global titlebar toolbar
 - [ ] Panel interior padding token (§C)
-- [ ] Panel sidebar width default var (apps may have own sidebars,
-  consistent with main)
-- [ ] Empty-state icon size/opacity vars (§F)
-- [ ] Inspector/form section styling vars shared by editor panels
+- [x] Panel sidebar width default var (apps may have own sidebars,
+  consistent with main; `--panel-sidebar-default-width` plus
+  `-min-width`/`-max-width`, stock 0 = each panel's own prop
+  default/bounds, a pinned value wins over the prop, a user-dragged
+  persisted width wins over both; read live in `PanelSidebar`)
+- [x] Empty-state icon size/opacity vars (§F;
+  `--empty-state-media-size` (chains to the existing
+  `-icon-size`; `-opacity` already governed the surface) / `-radius`
+  plus `-gap`/`-padding`/`-max-width`, consumed by `ui/empty`)
+- [x] Inspector/form section styling vars shared by editor panels
+  (`--inspector-section-padding`/`-gap`, `-row-gap`,
+  `-section-header-*` type/colour, `-label-font-size`,
+  `-control-radius`; shared `panelSection`/`panelHeading` + Num/Sel
+  rows in illustrator panel-controls, adopted by TypePanel)
 
 ## W. Profile & layer system
 
