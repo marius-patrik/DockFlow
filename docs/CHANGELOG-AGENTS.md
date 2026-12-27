@@ -2787,3 +2787,9 @@ Older entries: `docs/maintenance-log-archive.md`.
   auto-MCP); panel F/Shift+F modal sizing, falloff + pressure
   curve editors, texture controls, asset shelf. Unit tests
   12/12 new, blender smoke all ok incl. new MCP tools.
+- 2026-12-27: Image parity slice 18 tool inventory verification §33:
+  73 tools inventoried (21 groups, shortcut, §30 options link, backing
+  image.* procedures, canvas/section/status surface) each with an
+  executable probe; verifyToolInventory per-tool evidence; panel Tool
+  inventory & verification section; image.toolInventory/verifyTools/
+  toolProbe auto-MCP; unit tests 10/10 + image-smoke.
