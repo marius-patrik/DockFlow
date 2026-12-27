@@ -100,6 +100,65 @@ export interface GraphicStyle {
   appearance: Appearance;
   builtin?: boolean;
 }
+/** Character attributes (slice 4, Type). Sizes in points unless noted. */
+export interface CharacterAttrs {
+  fontFamily: string;
+  fontSize: number;
+  /** Leading in points; 0 = auto (1.2 × fontSize). */
+  leading: number;
+  /** Extra advance per glyph, thousandths of an em (Illustrator tracking). */
+  tracking: number;
+  baselineShift: number;
+  horizontalScale: number; // percent
+  verticalScale: number; // percent
+  rotation: number; // degrees, per character
+  caps: 'none' | 'all' | 'small';
+  position: 'normal' | 'superscript' | 'subscript';
+  underline: boolean;
+  strikethrough: boolean;
+  kerning: 'metrics' | 'optical' | 'manual';
+  /** OpenType feature tags forced on/off, e.g. { liga: true, frac: true }. */
+  features: Record<string, boolean>;
+  /** Variable-font axis values by tag, e.g. { wght: 650 }. */
+  variations: Record<string, number>;
+}
+export type ParagraphAlign =
+  | 'left'
+  | 'center'
+  | 'right'
+  | 'justify-last-left'
+  | 'justify-last-center'
+  | 'justify-last-right'
+  | 'justify-all';
+export interface ParagraphAttrs {
+  align: ParagraphAlign;
+  firstLineIndent: number;
+  leftIndent: number;
+  rightIndent: number;
+  spaceBefore: number;
+  spaceAfter: number;
+  hyphenate: boolean;
+  /** BCP-47-ish language for hyphenation/shaping: en, cs, sk, … */
+  language: string;
+  list: 'none' | 'bullet' | 'number';
+  /** Optical margin alignment (Roman hanging punctuation). */
+  hangingPunctuation: boolean;
+}
+export interface CharacterStyle {
+  id: string;
+  name: string;
+  attrs: Partial<CharacterAttrs>;
+}
+export interface ParagraphStyle {
+  id: string;
+  name: string;
+  attrs: Partial<ParagraphAttrs>;
+  character?: Partial<CharacterAttrs>;
+  nextStyleId?: string;
+  basedOnId?: string;
+}
+export type TextMode = 'point' | 'area' | 'path' | 'vertical';
+export type TypeOnPathEffect = 'rainbow' | 'skew' | 'ribbon' | 'stair' | 'gravity';
 export type VectorNode =
   | {
       kind: 'path';
@@ -134,12 +193,30 @@ export type VectorNode =
       x: number;
       y: number;
       fontSize: number;
+      /** Point (default), area (wrapped in width×height), path, or vertical. */
+      mode?: TextMode;
+      width?: number;
+      height?: number;
+      character?: Partial<CharacterAttrs>;
+      paragraph?: Partial<ParagraphAttrs>;
+      characterStyleId?: string;
+      paragraphStyleId?: string;
+      /** Type on a path: snapshot of the host path geometry (canvas coords). */
+      pathSubpaths?: Subpath[];
+      pathEffect?: TypeOnPathEffect;
+      pathFlip?: boolean;
+      pathStartOffset?: number; // points along the path
+      /** Threaded area text: next area node receiving overflow. */
+      threadNextId?: string;
+      /** Text that did not fit the area (threading source / overset marker). */
+      overflowText?: string;
       /** Server-shaped glyph outlines (HarfBuzz), in em units scaled by fontSize. */
       glyphSubpaths?: Subpath[];
       appearance: Appearance;
       visible: boolean;
       locked: boolean;
     };
+export type TextNode = Extract<VectorNode, { kind: 'text' }>;
 export interface Artboard {
   id: string;
   name: string;
@@ -155,6 +232,8 @@ export interface VectorDocument {
   nodes: VectorNode[];
   swatches: Swatch[];
   graphicStyles: GraphicStyle[];
+  characterStyles: CharacterStyle[];
+  paragraphStyles: ParagraphStyle[];
   recentColors: string[];
 }
 let counter = 0;
@@ -222,6 +301,8 @@ export function createDocument(name = 'Untitled artwork'): VectorDocument {
     nodes: [],
     swatches: structuredClone(DEFAULT_SWATCHES),
     graphicStyles: [],
+    characterStyles: [],
+    paragraphStyles: [],
     recentColors: [],
   };
 }
@@ -234,6 +315,8 @@ export function normalizeDocument(input: unknown): VectorDocument {
   }
   if (Array.isArray(raw.swatches)) doc.swatches = raw.swatches as Swatch[];
   if (Array.isArray(raw.graphicStyles)) doc.graphicStyles = raw.graphicStyles as GraphicStyle[];
+  if (Array.isArray(raw.characterStyles)) doc.characterStyles = raw.characterStyles as CharacterStyle[];
+  if (Array.isArray(raw.paragraphStyles)) doc.paragraphStyles = raw.paragraphStyles as ParagraphStyle[];
   if (Array.isArray(raw.recentColors)) doc.recentColors = raw.recentColors as string[];
   const nodes = Array.isArray(raw.nodes) ? (raw.nodes as VectorNode[]) : [];
   doc.nodes = nodes.map((node) => ({ ...node, appearance: normalizeAppearance(node.appearance) }));
@@ -368,6 +451,9 @@ export function nodeBounds(node: VectorNode): {
   width: number;
   height: number;
 } {
+  if (node.kind === 'text' && node.mode === 'area' && node.width && node.height) {
+    return { x: node.x, y: node.y, width: node.width, height: node.height };
+  }
   const pts = nodeSubpaths(node).flatMap((sp) => flattenSubpath(sp, 12));
   if (pts.length === 0) return { x: 0, y: 0, width: 0, height: 0 };
   const xs = pts.map((p) => p.x);

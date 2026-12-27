@@ -1,4 +1,3 @@
-import { existsSync, readFileSync } from 'node:fs';
 import { TRPCError } from '@trpc/server';
 import { and, desc, eq } from 'drizzle-orm';
 import { z } from 'zod';
@@ -41,7 +40,17 @@ import {
   type Ring,
   toClipperPaths,
 } from '../lib/illustrator/pathfinder';
-import { exportSvg, importSvg, parsePathData } from '../lib/illustrator/svg';
+import { exportSvg, importSvg } from '../lib/illustrator/svg';
+import {
+  changeCase,
+  createOutlines,
+  findReplaceInDocument,
+  smartPunctuation,
+  threadChain,
+  transformDocumentText,
+  defaultCharacterAttrs,
+} from '../lib/illustrator/text';
+import { layoutTextNode, listFonts, listGlyphs, shapeTextSimple } from './illustrator-text';
 import { assertWriteBaseCurrent } from './assert-write-base-current';
 import { jsonObjectWithinBytes } from './bounded-json';
 import { protectedProcedure, requireDb, t } from './procedure';
@@ -111,66 +120,6 @@ const toPaths = toClipperPaths;
 const fromPaths = fromClipperPaths;
 const ringsToSubpaths = (rings: Ring[]): Subpath[] =>
   rings.map((ring) => ({ closed: true, anchors: ring.map(([x, y]) => ({ point: { x, y } })) }));
-
-// --- HarfBuzz shaping ----------------------------------------------------
-const FONT_CANDIDATES = [
-  process.env.ILLUSTRATOR_FONT,
-  '/usr/share/fonts/truetype/noto/NotoSans-Regular.ttf',
-  '/usr/share/fonts/truetype/dejavu/DejaVuSans.ttf',
-].filter((p): p is string => Boolean(p));
-async function shapeText(text: string): Promise<{ subpaths: Subpath[]; advance: number }> {
-  const fontPath = FONT_CANDIDATES.find((p) => existsSync(p));
-  if (!fontPath)
-    throw new TRPCError({
-      code: 'PRECONDITION_FAILED',
-      message: 'No server font available for shaping',
-    });
-  const hb = await import('harfbuzzjs');
-  const data = readFileSync(fontPath);
-  const blob = new hb.Blob(data.buffer.slice(data.byteOffset, data.byteOffset + data.byteLength));
-  const face = new hb.Face(blob, 0);
-  const font = new hb.Font(face);
-  const upem = face.upem || 1000;
-  const buffer = new hb.Buffer();
-  buffer.addText(text);
-  buffer.guessSegmentProperties();
-  hb.shape(font, buffer);
-  const infos = buffer.getGlyphInfos();
-  const positions = buffer.getGlyphPositions();
-  const subpaths: Subpath[] = [];
-  let cursor = 0;
-  infos.forEach((info, i) => {
-    const pos = positions[i];
-    const pathData = font.glyphToPath(info.codepoint);
-    if (pathData) {
-      for (const sp of parsePathData(pathData)) {
-        subpaths.push({
-          closed: sp.closed,
-          anchors: sp.anchors.map((a) => ({
-            point: {
-              x: (cursor + pos.xOffset + a.point.x) / upem,
-              y: (pos.yOffset + a.point.y) / upem,
-            },
-            inHandle: a.inHandle
-              ? {
-                  x: (cursor + pos.xOffset + a.inHandle.x) / upem,
-                  y: (pos.yOffset + a.inHandle.y) / upem,
-                }
-              : undefined,
-            outHandle: a.outHandle
-              ? {
-                  x: (cursor + pos.xOffset + a.outHandle.x) / upem,
-                  y: (pos.yOffset + a.outHandle.y) / upem,
-                }
-              : undefined,
-          })),
-        });
-      }
-    }
-    cursor += pos.xAdvance;
-  });
-  return { subpaths, advance: cursor / upem };
-}
 
 export const illustratorRouter = t.router({
   list: protectedProcedure.query(async ({ ctx }) => {
@@ -486,8 +435,127 @@ export const illustratorRouter = t.router({
     }),
   /** Shape live text with HarfBuzz; returns glyph outline subpaths in em units. */
   shapeText: protectedProcedure
-    .input(z.object({ text: z.string().min(1).max(2000) }))
-    .mutation(async ({ input }) => shapeText(input.text)),
+    .input(
+      z.object({
+        text: z.string().min(1).max(2000),
+        fontFamily: z.string().max(100).optional(),
+        features: z.record(z.string().max(8), z.boolean()).optional(),
+      }),
+    )
+    .mutation(async ({ input }) =>
+      shapeTextSimple(input.text, {
+        ...defaultCharacterAttrs(),
+        fontFamily: input.fontFamily ?? 'Noto Sans',
+        features: input.features ?? {},
+      }),
+    ),
+  /** Server font families/styles available to the Type panel. */
+  fonts: protectedProcedure.query(async () =>
+    listFonts().map((f) => ({ family: f.family, styles: f.styles.map((s) => s.style) })),
+  ),
+  /** Glyph browser: supported codepoints + OpenType features + variation axes. */
+  glyphs: protectedProcedure
+    .input(
+      z.object({
+        fontFamily: z.string().max(100).default('Noto Sans'),
+        query: z.string().max(100).default(''),
+        offset: z.number().int().min(0).max(100000).default(0),
+        limit: z.number().int().min(1).max(500).default(120),
+      }),
+    )
+    .query(async ({ input }) => listGlyphs(input.fontFamily, input.query, input.offset, input.limit)),
+  /** Lay out one text node (wrap/align/justify/path/vertical) server-side. */
+  layoutText: protectedProcedure
+    .input(z.object({ document: documentInput, nodeId: z.string().max(200) }))
+    .mutation(async ({ input }) => {
+      const doc = normalizeDocument(input.document);
+      const node = doc.nodes.find((n) => n.id === input.nodeId);
+      if (!node || node.kind !== 'text')
+        throw new TRPCError({ code: 'NOT_FOUND', message: 'Text node not found' });
+      const layout = await layoutTextNode(doc, node);
+      return {
+        document: {
+          ...doc,
+          nodes: doc.nodes.map((n) =>
+            n.id === node.id
+              ? { ...n, glyphSubpaths: layout.glyphSubpaths, overflowText: layout.overflowText || undefined }
+              : n,
+          ),
+        },
+        lines: layout.lines,
+        overflowText: layout.overflowText,
+        width: layout.width,
+        height: layout.height,
+      };
+    }),
+  /** Lay out a threaded chain: overflow flows node to node. */
+  layoutThread: protectedProcedure
+    .input(z.object({ document: documentInput, nodeId: z.string().max(200) }))
+    .mutation(async ({ input }) => {
+      let doc = normalizeDocument(input.document);
+      const chain = threadChain(doc, input.nodeId);
+      let carry = '';
+      for (const [index, node] of chain.entries()) {
+        const text = index === 0 ? node.text : carry;
+        const layout = await layoutTextNode(doc, { ...node, text });
+        carry = layout.overflowText;
+        doc = {
+          ...doc,
+          nodes: doc.nodes.map((n) =>
+            n.id === node.id && n.kind === 'text'
+              ? {
+                  ...n,
+                  text: index === 0 ? n.text : text,
+                  glyphSubpaths: layout.glyphSubpaths,
+                  overflowText: index === chain.length - 1 && carry ? carry : undefined,
+                }
+              : n,
+          ),
+        };
+      }
+      return { document: doc, overflowText: carry };
+    }),
+  /** Create Outlines for selected text nodes (appearance preserved). */
+  createOutlines: protectedProcedure
+    .input(z.object({ document: documentInput, nodeIds: z.array(z.string().max(200)).max(512) }))
+    .mutation(async ({ input }) => {
+      const doc = normalizeDocument(input.document);
+      const ids = new Set(input.nodeIds);
+      return {
+        document: {
+          ...doc,
+          nodes: doc.nodes.map((n) => (ids.has(n.id) && n.kind === 'text' ? createOutlines(n) : n)),
+        },
+      };
+    }),
+  /** Document text ops: change case, smart punctuation, find/replace. */
+  textOp: protectedProcedure
+    .input(
+      z.object({
+        document: documentInput,
+        op: z.enum(['upper', 'lower', 'title', 'sentence', 'smart-punctuation', 'find-replace']),
+        nodeIds: z.array(z.string().max(200)).max(512).optional(),
+        find: z.string().max(500).optional(),
+        replace: z.string().max(500).optional(),
+        caseSensitive: z.boolean().optional(),
+        wholeWord: z.boolean().optional(),
+      }),
+    )
+    .mutation(async ({ input }) => {
+      const doc = normalizeDocument(input.document);
+      if (input.op === 'find-replace') {
+        const result = findReplaceInDocument(doc, input.find ?? '', input.replace ?? '', {
+          caseSensitive: input.caseSensitive,
+          wholeWord: input.wholeWord,
+        });
+        return { document: result.document, count: result.count };
+      }
+      const fn =
+        input.op === 'smart-punctuation'
+          ? smartPunctuation
+          : (text: string) => changeCase(text, input.op as 'upper' | 'lower' | 'title' | 'sentence');
+      return { document: transformDocumentText(doc, fn, input.nodeIds), count: 0 };
+    }),
   importSvg: protectedProcedure
     .input(z.object({ svg: z.string().max(8 * 1024 * 1024), name: nameInput.optional() }))
     .mutation(async ({ input }) => ({ document: importSvg(input.svg, input.name) })),
