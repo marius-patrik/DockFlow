@@ -249,12 +249,16 @@ Not built. 602-item checklist in `docs/parity/photoshop.md`; plan+contract
 latency tiers). Stack choices D1–D9 pending Patrik; no implementation/deps
 until picks land.
 
-### 5.14 KiCad (PCB designer parity) — planned
-Not built. 531-item checklist in `docs/parity/kicad.md`; plan + contract in
-`docs/plans/kicad-editor.md` (schematic/PCB/symbol/footprint/3D sub-editor
-tabs, server-side ERC/DRC/routing/SPICE/exports, native KiCad file formats).
-Dependency choices pending Patrik (geometry kernel, autorouter, ngspice,
-3D/STEP, parser — options with trade-offs in the plan §7).
+### 5.14 KiCad (PCB designer parity) — slice 1 built
+531-item checklist in `docs/parity/kicad.md`; plan + contract in
+`docs/plans/kicad-editor.md`. Patrik approved the recommended stack
+(Clipper2, custom router, ngspice, three.js/OCCT). Slice 1: panel `kicad`
+schematic editor (place/move/rotate/delete symbols, orthogonal wires,
+labels, pan/zoom, grid snap), s-expression parser/serialiser preserving
+unknown nodes, built-in symbol library + `.kicad_sym` parsing, connectivity
+compiler, basic ERC, `.kicad_sch` import/export, and `kicad.*` tRPC
+procedures auto-projected as MCP tools. Verified by
+`scripts/kicad-smoke.ts`.
 
 ### 5.15 CAD (Fusion 360 parity) — planned
 Not built. 718-item checklist in `docs/parity/fusion360.md`; plan + contract

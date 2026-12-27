@@ -1,0 +1,380 @@
+/**
+ * Schematic document model (slice 1): symbols, wires, labels, junctions.
+ * Parses `.kicad_sch`, preserves unknown top-level nodes verbatim, and
+ * compiles connectivity (nets) + basic ERC from the graph. Coordinates
+ * are KiCad millimetres, Y down on the sheet.
+ */
+import {
+  atom, childList, childLists, formatNumber, headOf, list, parseSexpr,
+  scalarAt, serializeSexpr, type SExpr, type SList, str,
+} from './sexpr';
+import { BUILTIN_SYMBOLS, parseSymbolDef, type SymbolDef, symbolDefToSexpr } from './symbol-library';
+
+export interface PlacedSymbol {
+  uuid: string;
+  libId: string;
+  reference: string;
+  value: string;
+  footprint: string;
+  x: number;
+  y: number;
+  angle: number;
+  mirror?: 'x' | 'y';
+}
+
+export interface Wire {
+  uuid: string;
+  points: Array<[number, number]>;
+}
+
+export interface SchematicLabel {
+  uuid: string;
+  text: string;
+  x: number;
+  y: number;
+  kind: 'label' | 'global_label' | 'hierarchical_label';
+}
+
+export interface Schematic {
+  uuid: string;
+  paper: string;
+  symbols: PlacedSymbol[];
+  wires: Wire[];
+  labels: SchematicLabel[];
+  junctions: Array<{ uuid: string; x: number; y: number }>;
+  noConnects: Array<{ uuid: string; x: number; y: number }>;
+  /** Embedded symbol definitions from lib_symbols (self-contained file). */
+  embeddedSymbols: SymbolDef[];
+  /** Unknown top-level nodes, re-emitted verbatim on save. */
+  preserved: SExpr[];
+}
+
+export function newUuid(): string {
+  return crypto.randomUUID();
+}
+
+export function emptySchematic(): Schematic {
+  return {
+    uuid: newUuid(), paper: 'A4', symbols: [], wires: [], labels: [],
+    junctions: [], noConnects: [], embeddedSymbols: [], preserved: [],
+  };
+}
+
+const KNOWN_HEADS = new Set([
+  'version', 'generator', 'generator_version', 'uuid', 'paper', 'lib_symbols',
+  'symbol', 'wire', 'bus', 'label', 'global_label', 'hierarchical_label',
+  'junction', 'no_connect', 'sheet_instances', 'embedded_fonts',
+]);
+
+export function parseSchematic(text: string): Schematic {
+  const root = parseSexpr(text);
+  if (headOf(root) !== 'kicad_sch') throw new Error('Not a KiCad schematic (.kicad_sch)');
+  const schematic = emptySchematic();
+  const uuidNode = childList(root, 'uuid');
+  if (uuidNode) schematic.uuid = scalarAt(uuidNode, 1) ?? schematic.uuid;
+  const paperNode = childList(root, 'paper');
+  if (paperNode) schematic.paper = scalarAt(paperNode, 1) ?? 'A4';
+  const libSymbols = childList(root, 'lib_symbols');
+  if (libSymbols) {
+    schematic.embeddedSymbols = childLists(libSymbols, 'symbol').map(parseSymbolDef);
+  }
+  for (const node of root.items.slice(1)) {
+    const head = headOf(node);
+    if (!head || !KNOWN_HEADS.has(head)) {
+      schematic.preserved.push(node);
+      continue;
+    }
+    if (node.kind !== 'list') continue;
+    if (head === 'symbol') schematic.symbols.push(parsePlacedSymbol(node));
+    else if (head === 'wire' || head === 'bus') schematic.wires.push(parseWire(node));
+    else if (head === 'label' || head === 'global_label' || head === 'hierarchical_label') {
+      const at = childList(node, 'at');
+      schematic.labels.push({
+        uuid: scalarAt(childList(node, 'uuid') ?? node, 1) ?? newUuid(),
+        text: scalarAt(node, 1) ?? '',
+        x: Number(at && scalarAt(at, 1)) || 0,
+        y: Number(at && scalarAt(at, 2)) || 0,
+        kind: head,
+      });
+    } else if (head === 'junction' || head === 'no_connect') {
+      const at = childList(node, 'at');
+      const entry = {
+        uuid: scalarAt(childList(node, 'uuid') ?? node, 1) ?? newUuid(),
+        x: Number(at && scalarAt(at, 1)) || 0,
+        y: Number(at && scalarAt(at, 2)) || 0,
+      };
+      (head === 'junction' ? schematic.junctions : schematic.noConnects).push(entry);
+    }
+  }
+  return schematic;
+}
+
+function parsePlacedSymbol(node: SList): PlacedSymbol {
+  const at = childList(node, 'at');
+  const properties = new Map<string, string>();
+  for (const property of childLists(node, 'property')) {
+    const key = scalarAt(property, 1);
+    const value = scalarAt(property, 2);
+    if (key && value !== null) properties.set(key, value);
+  }
+  const mirror = scalarAt(childList(node, 'mirror') ?? node, 1);
+  return {
+    uuid: scalarAt(childList(node, 'uuid') ?? node, 1) ?? newUuid(),
+    libId: scalarAt(childList(node, 'lib_id') ?? node, 1) ?? '',
+    reference: properties.get('Reference') ?? '?',
+    value: properties.get('Value') ?? '',
+    footprint: properties.get('Footprint') ?? '',
+    x: Number(at && scalarAt(at, 1)) || 0,
+    y: Number(at && scalarAt(at, 2)) || 0,
+    angle: Number(at && scalarAt(at, 3)) || 0,
+    ...(mirror === 'x' || mirror === 'y' ? { mirror } : {}),
+  };
+}
+
+function parseWire(node: SList): Wire {
+  const pts = childList(node, 'pts');
+  return {
+    uuid: scalarAt(childList(node, 'uuid') ?? node, 1) ?? newUuid(),
+    points: (pts ? childLists(pts, 'xy') : []).map(
+      (xy) => [Number(scalarAt(xy, 1)) || 0, Number(scalarAt(xy, 2)) || 0] as [number, number],
+    ),
+  };
+}
+
+export function symbolDefFor(schematic: Schematic, libId: string): SymbolDef | undefined {
+  return schematic.embeddedSymbols.find((def) => def.libId === libId)
+    ?? BUILTIN_SYMBOLS.find((def) => def.libId === libId);
+}
+
+/** Pin connection points of a placed symbol in sheet coordinates. */
+export function placedPins(
+  schematic: Schematic, placed: PlacedSymbol,
+): Array<{ number: string; name: string; x: number; y: number; electricalType: string }> {
+  const def = symbolDefFor(schematic, placed.libId);
+  if (!def) return [];
+  const radians = (placed.angle * Math.PI) / 180;
+  return def.pins.map((pin) => {
+    // Symbol space is Y-up; sheet space is Y-down.
+    let x = pin.x;
+    let y = -pin.y;
+    if (placed.mirror === 'x') y = -y;
+    if (placed.mirror === 'y') x = -x;
+    const rotatedX = x * Math.cos(radians) - y * Math.sin(radians);
+    const rotatedY = x * Math.sin(radians) + y * Math.cos(radians);
+    return {
+      number: pin.number, name: pin.name,
+      x: placed.x + rotatedX, y: placed.y + rotatedY,
+      electricalType: pin.electricalType,
+    };
+  });
+}
+
+export interface Net {
+  name: string;
+  pins: Array<{ reference: string; pin: string }>;
+  labels: string[];
+}
+
+/** Connectivity compiler: pins + wire endpoints + junctions + labels → nets. */
+export function compileNets(schematic: Schematic): Net[] {
+  const key = (x: number, y: number) => `${Math.round(x * 1000)},${Math.round(y * 1000)}`;
+  const parent = new Map<string, string>();
+  const find = (id: string): string => {
+    let rootId = id;
+    while (parent.get(rootId) && parent.get(rootId) !== rootId) rootId = parent.get(rootId) as string;
+    parent.set(id, rootId);
+    return rootId;
+  };
+  const union = (a: string, b: string) => {
+    if (!parent.has(a)) parent.set(a, a);
+    if (!parent.has(b)) parent.set(b, b);
+    parent.set(find(a), find(b));
+  };
+  // Wires join their points; points lying on a wire segment join too.
+  const wirePoints: Array<[number, number]> = [];
+  for (const wire of schematic.wires) {
+    for (let i = 0; i < wire.points.length; i++) {
+      const point = wire.points[i] as [number, number];
+      wirePoints.push(point);
+      if (i > 0) {
+        const prev = wire.points[i - 1] as [number, number];
+        union(key(prev[0], prev[1]), key(point[0], point[1]));
+      }
+    }
+  }
+  const onSegment = (px: number, py: number, [ax, ay]: [number, number], [bx, by]: [number, number]) => {
+    const cross = (px - ax) * (by - ay) - (py - ay) * (bx - ax);
+    if (Math.abs(cross) > 0.001) return false;
+    return px >= Math.min(ax, bx) - 0.001 && px <= Math.max(ax, bx) + 0.001
+      && py >= Math.min(ay, by) - 0.001 && py <= Math.max(ay, by) + 0.001;
+  };
+  const joinPoint = (x: number, y: number) => {
+    const id = key(x, y);
+    if (!parent.has(id)) parent.set(id, id);
+    for (const wire of schematic.wires) {
+      for (let i = 1; i < wire.points.length; i++) {
+        if (onSegment(x, y, wire.points[i - 1] as [number, number], wire.points[i] as [number, number])) {
+          union(id, key(...(wire.points[i] as [number, number])));
+        }
+      }
+    }
+    return find(id);
+  };
+  for (const junction of schematic.junctions) joinPoint(junction.x, junction.y);
+  const pinNets = new Map<string, Net>();
+  const netFor = (rootId: string): Net => {
+    let net = pinNets.get(rootId);
+    if (!net) {
+      net = { name: '', pins: [], labels: [] };
+      pinNets.set(rootId, net);
+    }
+    return net;
+  };
+  for (const placed of schematic.symbols) {
+    for (const pin of placedPins(schematic, placed)) {
+      netFor(joinPoint(pin.x, pin.y)).pins.push({ reference: placed.reference, pin: pin.number });
+    }
+  }
+  for (const label of schematic.labels) {
+    netFor(joinPoint(label.x, label.y)).labels.push(label.text);
+  }
+  // Power symbols name their net.
+  for (const placed of schematic.symbols) {
+    if (!placed.libId.startsWith('power:')) continue;
+    for (const pin of placedPins(schematic, placed)) {
+      netFor(joinPoint(pin.x, pin.y)).labels.push(placed.value || placed.libId.slice(6));
+    }
+  }
+  let unnamed = 0;
+  return [...pinNets.values()]
+    .filter((net) => net.pins.length > 0 || net.labels.length > 0)
+    .map((net) => ({ ...net, name: net.labels[0] ?? `Net-(${++unnamed})` }))
+    .sort((a, b) => a.name.localeCompare(b.name));
+}
+
+export interface ErcMarker {
+  severity: 'error' | 'warning';
+  rule: string;
+  message: string;
+  reference?: string;
+}
+
+/** Basic ERC: duplicate references, unconnected pins, single-pin nets. */
+export function runErc(schematic: Schematic): ErcMarker[] {
+  const markers: ErcMarker[] = [];
+  const seen = new Map<string, number>();
+  for (const placed of schematic.symbols) {
+    if (placed.reference.startsWith('#')) continue;
+    seen.set(placed.reference, (seen.get(placed.reference) ?? 0) + 1);
+  }
+  for (const [reference, count] of seen) {
+    if (count > 1) {
+      markers.push({
+        severity: 'error', rule: 'duplicate_reference', reference,
+        message: `Reference ${reference} is used ${count} times`,
+      });
+    }
+  }
+  const noConnectKeys = new Set(
+    schematic.noConnects.map((nc) => `${Math.round(nc.x * 1000)},${Math.round(nc.y * 1000)}`),
+  );
+  for (const net of compileNets(schematic)) {
+    if (net.pins.length === 1 && net.labels.length === 0) {
+      const only = net.pins[0] as { reference: string; pin: string };
+      markers.push({
+        severity: 'warning', rule: 'unconnected_pin', reference: only.reference,
+        message: `Pin ${only.pin} of ${only.reference} is not connected`,
+      });
+    }
+  }
+  for (const placed of schematic.symbols) {
+    for (const pin of placedPins(schematic, placed)) {
+      if (noConnectKeys.has(`${Math.round(pin.x * 1000)},${Math.round(pin.y * 1000)}`)) continue;
+      if (pin.electricalType === 'power_in' && !placed.libId.startsWith('power:')) {
+        const net = compileNets(schematic).find((candidate) =>
+          candidate.pins.some((p) => p.reference === placed.reference && p.pin === pin.number));
+        if (net && net.labels.length === 0) {
+          markers.push({
+            severity: 'error', rule: 'power_pin_not_driven', reference: placed.reference,
+            message: `Power pin ${pin.name} of ${placed.reference} is not driven by a power net`,
+          });
+        }
+      }
+    }
+  }
+  return markers;
+}
+
+export function serializeSchematic(schematic: Schematic): string {
+  const usedLibIds = new Set(schematic.symbols.map((symbol) => symbol.libId));
+  const embedded = [...usedLibIds]
+    .map((libId) => symbolDefFor(schematic, libId))
+    .filter((def): def is SymbolDef => Boolean(def));
+  const property = (key: string, value: string, x: number, y: number) =>
+    list(atom('property'), str(key), str(value),
+      list(atom('at'), atom(formatNumber(x)), atom(formatNumber(y)), atom(0)),
+      list(atom('effects'), list(atom('font'), list(atom('size'), atom('1.27'), atom('1.27')))));
+  const root = list(
+    atom('kicad_sch'),
+    list(atom('version'), atom(20231120)),
+    list(atom('generator'), str('dockflow')),
+    list(atom('generator_version'), str('9.0')),
+    list(atom('uuid'), str(schematic.uuid)),
+    list(atom('paper'), str(schematic.paper)),
+    list(atom('lib_symbols'), ...embedded.map(symbolDefToSexpr)),
+    ...schematic.symbols.map((placed) =>
+      list(atom('symbol'),
+        list(atom('lib_id'), str(placed.libId)),
+        list(atom('at'), atom(formatNumber(placed.x)), atom(formatNumber(placed.y)), atom(placed.angle)),
+        ...(placed.mirror ? [list(atom('mirror'), atom(placed.mirror))] : []),
+        list(atom('unit'), atom(1)),
+        list(atom('exclude_from_sim'), atom('no')),
+        list(atom('in_bom'), atom('yes')),
+        list(atom('on_board'), atom('yes')),
+        list(atom('dnp'), atom('no')),
+        list(atom('uuid'), str(placed.uuid)),
+        property('Reference', placed.reference, placed.x + 2.54, placed.y - 2.54),
+        property('Value', placed.value, placed.x + 2.54, placed.y + 2.54),
+        property('Footprint', placed.footprint, placed.x, placed.y),
+        property('Datasheet', '~', placed.x, placed.y),
+        list(atom('instances'),
+          list(atom('project'), str('dockflow'),
+            list(atom('path'), str(`/${schematic.uuid}`),
+              list(atom('reference'), str(placed.reference)),
+              list(atom('unit'), atom(1))))))),
+    ...schematic.wires.map((wire) =>
+      list(atom('wire'),
+        list(atom('pts'), ...wire.points.map(([x, y]) =>
+          list(atom('xy'), atom(formatNumber(x)), atom(formatNumber(y))))),
+        list(atom('stroke'), list(atom('width'), atom(0)), list(atom('type'), atom('default'))),
+        list(atom('uuid'), str(wire.uuid)))),
+    ...schematic.junctions.map((junction) =>
+      list(atom('junction'),
+        list(atom('at'), atom(formatNumber(junction.x)), atom(formatNumber(junction.y))),
+        list(atom('diameter'), atom(0)),
+        list(atom('color'), atom(0), atom(0), atom(0), atom(0)),
+        list(atom('uuid'), str(junction.uuid)))),
+    ...schematic.noConnects.map((nc) =>
+      list(atom('no_connect'),
+        list(atom('at'), atom(formatNumber(nc.x)), atom(formatNumber(nc.y))),
+        list(atom('uuid'), str(nc.uuid)))),
+    ...schematic.labels.map((label) =>
+      list(atom(label.kind), str(label.text),
+        list(atom('at'), atom(formatNumber(label.x)), atom(formatNumber(label.y)), atom(0)),
+        list(atom('effects'), list(atom('font'), list(atom('size'), atom('1.27'), atom('1.27'))),
+          list(atom('justify'), atom('left'), atom('bottom'))),
+        list(atom('uuid'), str(label.uuid)))),
+    ...schematic.preserved,
+    list(atom('sheet_instances'), list(atom('path'), str('/'), list(atom('page'), str('1')))),
+    list(atom('embedded_fonts'), atom('no')),
+  );
+  return `${serializeSexpr(root)}\n`;
+}
+
+/** Next free reference for a prefix, e.g. R → R3. */
+export function nextReference(schematic: Schematic, prefix: string): string {
+  const used = new Set(schematic.symbols.map((symbol) => symbol.reference));
+  let index = 1;
+  while (used.has(`${prefix}${index}`)) index++;
+  return `${prefix}${index}`;
+}

@@ -150,9 +150,13 @@ Binaries in `~/workspace/tools/` (typst, pandoc, headless Chrome for tests).
   design: keychain vault crypto (client-side, zero-knowledge) and UI state.
 - Office parity: Sheet (Excel), Slide (PowerPoint), Document (Word) feature
   checklists in `docs/parity/` — parity means every box checked + verified.
-  KiCad PCB designer parity likewise: `docs/parity/kicad.md` (531 items,
-  planned 2026-12-27), contract `docs/plans/kicad-editor.md`; dependency
-  choices in plan §7 wait for Patrik before any installation.
+  KiCad PCB designer parity likewise: `docs/parity/kicad.md` (531 items),
+  contract `docs/plans/kicad-editor.md`; Patrik approved the recommended
+  stack (Clipper2, custom router, ngspice, three.js/OCCT) 2026-12-27.
+  Slice 1 live: panel `kicad` schematic editor, s-expression parser with
+  unknown-node preservation (`src/lib/kicad/`), built-in symbol library,
+  connectivity/ERC/netlist, tRPC `kicad.*` auto-projected as MCP tools;
+  verified by `scripts/kicad-smoke.ts`.
   Fusion 360 CAD parity likewise: `docs/parity/fusion360.md` (718 items,
   planned 2026-12-27), contract `docs/plans/fusion360-editor.md`; kernel/
   solver/viewport/FEA/CAM dependency choices wait for Patrik.

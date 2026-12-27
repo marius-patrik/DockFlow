@@ -1,0 +1,469 @@
+import {
+  Cable, CircuitBoard, Download, Eraser, FilePlus2, MousePointer2,
+  RotateCw, Tag, Trash2, Upload, Waypoints,
+} from 'lucide-react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { PanelEmpty, SignInRequired } from '@/components/PanelStates';
+import { Button } from '@/components/ui/button';
+import { Input } from '@/components/ui/input';
+import { useSession } from '@/lib/auth-client';
+import {
+  compileNets, emptySchematic, nextReference, newUuid, parseSchematic,
+  placedPins, runErc, serializeSchematic, symbolDefFor, type Schematic,
+} from '@/lib/kicad/schematic';
+import { BUILTIN_SYMBOLS, searchSymbols, type SymbolDef } from '@/lib/kicad/symbol-library';
+import { useOmnibarContribution } from '@/lib/omnibar';
+import { useToolbarContributions } from '@/lib/toolbar';
+import { cn } from 'cn';
+
+type Tool = 'select' | 'wire' | 'label' | 'delete';
+const GRID = 1.27;
+const snap = (value: number) => Math.round(value / GRID) * GRID;
+
+/**
+ * KiCad panel slice 1 (docs/plans/kicad-editor.md §9.1-2): schematic
+ * editor over the native .kicad_sch model — symbol library sidebar,
+ * placement, orthogonal wiring, labels, ERC/netlist status, import and
+ * export of real KiCad files. Tools live in the global toolbar.
+ */
+export function KicadPanel() {
+  const { data: session, isPending } = useSession();
+  const [schematic, setSchematic] = useState<Schematic>(() => emptySchematic());
+  const [tool, setTool] = useState<Tool>('select');
+  const [placing, setPlacing] = useState<SymbolDef | null>(null);
+  const [selected, setSelected] = useState<string | null>(null);
+  const [wireStart, setWireStart] = useState<[number, number] | null>(null);
+  const [cursor, setCursor] = useState<[number, number]>([0, 0]);
+  const [query, setQuery] = useState('');
+  const [inlineEdit, setInlineEdit] = useState<
+    | { kind: 'label'; x: number; y: number; text: string }
+    | { kind: 'value'; uuid: string; text: string }
+    | null
+  >(null);
+  const [view, setView] = useState({ x: 40, y: 40, scale: 4 });
+  const canvasRef = useRef<HTMLCanvasElement>(null);
+  const fileRef = useRef<HTMLInputElement>(null);
+  const dragRef = useRef<{ uuid: string; dx: number; dy: number } | null>(null);
+  const panRef = useRef<{ x: number; y: number; viewX: number; viewY: number } | null>(null);
+
+  const symbols = useMemo(() => searchSymbols(query), [query]);
+  const nets = useMemo(() => compileNets(schematic), [schematic]);
+  const erc = useMemo(() => runErc(schematic), [schematic]);
+  const selectedSymbol = schematic.symbols.find((symbol) => symbol.uuid === selected);
+
+  const toSheet = useCallback((event: React.PointerEvent): [number, number] => {
+    const rect = (event.currentTarget as HTMLElement).getBoundingClientRect();
+    return [
+      snap((event.clientX - rect.left - view.x) / view.scale),
+      snap((event.clientY - rect.top - view.y) / view.scale),
+    ];
+  }, [view]);
+
+  const placeSymbol = useCallback((def: SymbolDef, x: number, y: number) => {
+    setSchematic((current) => ({
+      ...current,
+      symbols: [...current.symbols, {
+        uuid: newUuid(), libId: def.libId,
+        reference: def.referencePrefix.startsWith('#')
+          ? `${def.referencePrefix}PWR${current.symbols.length + 1}`
+          : nextReference(current, def.referencePrefix),
+        value: def.name, footprint: def.footprint, x, y, angle: 0,
+      }],
+    }));
+  }, []);
+
+  const deleteSelected = useCallback(() => {
+    if (!selected) return;
+    setSchematic((current) => ({
+      ...current,
+      symbols: current.symbols.filter((symbol) => symbol.uuid !== selected),
+      wires: current.wires.filter((wire) => wire.uuid !== selected),
+      labels: current.labels.filter((label) => label.uuid !== selected),
+    }));
+    setSelected(null);
+  }, [selected]);
+
+  const rotateSelected = useCallback(() => {
+    if (!selected) return;
+    setSchematic((current) => ({
+      ...current,
+      symbols: current.symbols.map((symbol) =>
+        symbol.uuid === selected ? { ...symbol, angle: (symbol.angle + 90) % 360 } : symbol),
+    }));
+  }, [selected]);
+
+  const exportFile = useCallback(() => {
+    const blob = new Blob([serializeSchematic(schematic)], { type: 'text/plain' });
+    const url = URL.createObjectURL(blob);
+    const anchor = document.createElement('a');
+    anchor.href = url;
+    anchor.download = 'schematic.kicad_sch';
+    anchor.click();
+    URL.revokeObjectURL(url);
+  }, [schematic]);
+
+  const importFile = useCallback(async (file: File) => {
+    setSchematic(parseSchematic(await file.text()));
+    setSelected(null);
+  }, []);
+
+  useToolbarContributions('kicad', {
+    actions: [
+      { id: 'kicad.tool-select', label: 'Select', icon: MousePointer2, checked: tool === 'select', onSelect: () => setTool('select') },
+      { id: 'kicad.tool-wire', label: 'Wire', icon: Cable, checked: tool === 'wire', onSelect: () => setTool('wire') },
+      { id: 'kicad.tool-label', label: 'Label', icon: Tag, checked: tool === 'label', onSelect: () => setTool('label') },
+      { id: 'kicad.rotate', label: 'Rotate', icon: RotateCw, disabled: !selectedSymbol, onSelect: rotateSelected },
+      { id: 'kicad.delete', label: 'Delete', icon: Trash2, disabled: !selected, onSelect: deleteSelected },
+    ],
+    menus: {
+      file: [
+        { id: 'kicad.new', label: 'New schematic', icon: FilePlus2, onSelect: () => setSchematic(emptySchematic()) },
+        { id: 'kicad.import', label: 'Import .kicad_sch…', icon: Upload, onSelect: () => fileRef.current?.click() },
+        { id: 'kicad.export', label: 'Export .kicad_sch', icon: Download, onSelect: exportFile },
+      ],
+      panel: {
+        label: 'KiCad',
+        items: [
+          { id: 'kicad.clear', label: 'Clear sheet', icon: Eraser, onSelect: () => setSchematic(emptySchematic()) },
+          {
+            id: 'kicad.place', label: 'Place symbol', icon: CircuitBoard,
+            submenu: BUILTIN_SYMBOLS.map((def) => ({
+              id: `kicad.place.${def.libId}`, label: `${def.libId} — ${def.description}`,
+              onSelect: () => setPlacing(def),
+            })),
+          },
+        ],
+      },
+    },
+    status: [
+      { id: 'kicad.nets', label: `${nets.length} nets`, icon: Waypoints },
+      { id: 'kicad.erc', label: erc.length === 0 ? 'ERC clean' : `ERC ${erc.length}` },
+      { id: 'kicad.cursor', label: `${cursor[0].toFixed(2)}, ${cursor[1].toFixed(2)} mm` },
+    ],
+  });
+
+  useOmnibarContribution('kicad', {
+    placeholder: 'Search symbols…',
+    modeLabel: 'KiCad',
+    icon: CircuitBoard,
+    emptySuggestionsLabel: 'No symbols match',
+    suggestions: (value) => searchSymbols(value).slice(0, 12).map((def) => ({
+      id: `kicad-symbol:${def.libId}`,
+      label: def.libId,
+      description: def.description,
+      icon: CircuitBoard,
+      group: 'Symbols',
+      onSelect: () => setPlacing(def),
+    })),
+    onSubmit: (value) => {
+      const match = searchSymbols(value)[0];
+      if (match) setPlacing(match);
+    },
+  });
+
+  // Canvas rendering: grid, wires, junctions, labels, symbols + pins.
+  useEffect(() => {
+    const canvas = canvasRef.current;
+    if (!canvas) return;
+    const parent = canvas.parentElement;
+    if (!parent) return;
+    const ratio = window.devicePixelRatio || 1;
+    canvas.width = parent.clientWidth * ratio;
+    canvas.height = parent.clientHeight * ratio;
+    const ctx = canvas.getContext('2d');
+    if (!ctx) return;
+    ctx.scale(ratio, ratio);
+    const styles = getComputedStyle(document.documentElement);
+    const foreground = styles.getPropertyValue('--foreground').trim() || '#e5e5e5';
+    const muted = styles.getPropertyValue('--muted-foreground').trim() || '#888';
+    const accent = styles.getPropertyValue('--primary').trim() || '#4da3ff';
+    const X = (x: number) => view.x + x * view.scale;
+    const Y = (y: number) => view.y + y * view.scale;
+    ctx.clearRect(0, 0, parent.clientWidth, parent.clientHeight);
+    ctx.fillStyle = muted;
+    ctx.globalAlpha = 0.35;
+    for (let gx = 0; gx < 300; gx += GRID * 2) {
+      for (let gy = 0; gy < 220; gy += GRID * 2) {
+        ctx.fillRect(X(gx), Y(gy), 1, 1);
+      }
+    }
+    ctx.globalAlpha = 1;
+    ctx.strokeStyle = accent;
+    ctx.lineWidth = 1.5;
+    for (const wire of schematic.wires) {
+      ctx.beginPath();
+      wire.points.forEach(([x, y], index) => {
+        if (index === 0) ctx.moveTo(X(x), Y(y));
+        else ctx.lineTo(X(x), Y(y));
+      });
+      ctx.stroke();
+    }
+    if (wireStart) {
+      ctx.setLineDash([4, 3]);
+      ctx.beginPath();
+      ctx.moveTo(X(wireStart[0]), Y(wireStart[1]));
+      ctx.lineTo(X(cursor[0]), Y(wireStart[1]));
+      ctx.lineTo(X(cursor[0]), Y(cursor[1]));
+      ctx.stroke();
+      ctx.setLineDash([]);
+    }
+    ctx.fillStyle = accent;
+    for (const junction of schematic.junctions) {
+      ctx.beginPath();
+      ctx.arc(X(junction.x), Y(junction.y), 3, 0, Math.PI * 2);
+      ctx.fill();
+    }
+    ctx.font = '12px sans-serif';
+    for (const label of schematic.labels) {
+      ctx.fillStyle = accent;
+      ctx.fillText(label.text, X(label.x) + 3, Y(label.y) - 3);
+    }
+    for (const placed of schematic.symbols) {
+      const def = symbolDefFor(schematic, placed.libId);
+      const isSelected = placed.uuid === selected;
+      ctx.save();
+      ctx.translate(X(placed.x), Y(placed.y));
+      ctx.rotate((placed.angle * Math.PI) / 180);
+      if (placed.mirror === 'y') ctx.scale(-1, 1);
+      if (placed.mirror === 'x') ctx.scale(1, -1);
+      ctx.strokeStyle = isSelected ? accent : foreground;
+      ctx.lineWidth = isSelected ? 2 : 1.4;
+      const sx = (x: number) => x * view.scale;
+      const sy = (y: number) => -y * view.scale;
+      for (const graphic of def?.graphics ?? []) {
+        ctx.beginPath();
+        if (graphic.type === 'rectangle') {
+          ctx.rect(sx(graphic.x1), sy(graphic.y1), sx(graphic.x2 - graphic.x1), sy(graphic.y2 - graphic.y1));
+        } else if (graphic.type === 'line') {
+          graphic.points.forEach(([x, y], index) => {
+            if (index === 0) ctx.moveTo(sx(x), sy(y));
+            else ctx.lineTo(sx(x), sy(y));
+          });
+        } else if (graphic.type === 'circle') {
+          ctx.arc(sx(graphic.x), sy(graphic.y), graphic.radius * view.scale, 0, Math.PI * 2);
+        } else if (graphic.type === 'arc') {
+          ctx.arc(sx(graphic.x), sy(graphic.y), graphic.radius * view.scale,
+            (-graphic.endAngle * Math.PI) / 180, (-graphic.startAngle * Math.PI) / 180);
+        } else if (graphic.type === 'text') {
+          ctx.fillStyle = foreground;
+          ctx.fillText(graphic.text, sx(graphic.x), sy(graphic.y));
+        }
+        ctx.stroke();
+      }
+      ctx.restore();
+      ctx.fillStyle = foreground;
+      ctx.fillText(placed.reference, X(placed.x) + 10, Y(placed.y) - 8);
+      ctx.fillStyle = muted;
+      ctx.fillText(placed.value, X(placed.x) + 10, Y(placed.y) + 14);
+      ctx.fillStyle = accent;
+      for (const pin of placedPins(schematic, placed)) {
+        ctx.beginPath();
+        ctx.arc(X(pin.x), Y(pin.y), 2.2, 0, Math.PI * 2);
+        ctx.fill();
+      }
+    }
+    if (placing) {
+      ctx.globalAlpha = 0.6;
+      ctx.strokeStyle = accent;
+      ctx.strokeRect(X(cursor[0]) - 10, Y(cursor[1]) - 10, 20, 20);
+      ctx.globalAlpha = 1;
+    }
+  }, [schematic, view, selected, wireStart, cursor, placing]);
+
+  if (isPending) return <PanelEmpty icon={<CircuitBoard />} title="KiCad" description="Loading…" />;
+  if (!session) return <SignInRequired />;
+
+  const hitSymbol = (x: number, y: number) =>
+    [...schematic.symbols].reverse().find((symbol) =>
+      Math.abs(symbol.x - x) <= 7.62 && Math.abs(symbol.y - y) <= 7.62);
+
+  return (
+    <div className="flex h-full min-h-0">
+      <aside className="flex w-56 shrink-0 flex-col gap-2 border-r p-2">
+        <Input
+          value={query}
+          onChange={(event) => setQuery(event.target.value)}
+          placeholder="Search symbols…"
+          aria-label="Search symbols"
+        />
+        <div className="min-h-0 flex-1 overflow-y-auto">
+          {symbols.map((def) => (
+            <button
+              key={def.libId}
+              type="button"
+              onClick={() => setPlacing(def)}
+              className={cn(
+                'flex w-full flex-col items-start rounded-md px-2 py-1.5 text-left hover:bg-accent',
+                placing?.libId === def.libId && 'bg-accent',
+              )}
+            >
+              <span className="text-sm font-medium">{def.libId}</span>
+              <span className="text-xs text-muted-foreground">{def.description}</span>
+            </button>
+          ))}
+        </div>
+        <div className="border-t pt-2 text-xs text-muted-foreground">
+          <p>{schematic.symbols.length} symbols · {nets.length} nets</p>
+          {erc.slice(0, 4).map((marker) => (
+            <p key={`${marker.rule}-${marker.message}`} className={marker.severity === 'error' ? 'text-destructive' : undefined}>
+              {marker.message}
+            </p>
+          ))}
+          {selectedSymbol && (
+            <p className="mt-1">
+              {selectedSymbol.reference} = {selectedSymbol.value}
+              {selectedSymbol.footprint ? ` · ${selectedSymbol.footprint}` : ''}
+            </p>
+          )}
+        </div>
+      </aside>
+      <div className="relative min-w-0 flex-1 overflow-hidden">
+        <canvas
+          ref={canvasRef}
+          className="h-full w-full touch-none"
+          onWheel={(event) => {
+            setView((current) => ({
+              ...current,
+              scale: Math.min(20, Math.max(1, current.scale * (event.deltaY < 0 ? 1.1 : 0.9))),
+            }));
+          }}
+          onPointerMove={(event) => {
+            const point = toSheet(event);
+            setCursor(point);
+            if (panRef.current) {
+              setView((current) => ({
+                ...current,
+                x: panRef.current!.viewX + event.clientX - panRef.current!.x,
+                y: panRef.current!.viewY + event.clientY - panRef.current!.y,
+              }));
+            }
+            if (dragRef.current) {
+              const { uuid, dx, dy } = dragRef.current;
+              setSchematic((current) => ({
+                ...current,
+                symbols: current.symbols.map((symbol) =>
+                  symbol.uuid === uuid ? { ...symbol, x: point[0] - dx, y: point[1] - dy } : symbol),
+              }));
+            }
+          }}
+          onPointerDown={(event) => {
+            const point = toSheet(event);
+            if (event.button === 1 || event.altKey) {
+              panRef.current = { x: event.clientX, y: event.clientY, viewX: view.x, viewY: view.y };
+              return;
+            }
+            if (placing) {
+              placeSymbol(placing, point[0], point[1]);
+              if (!event.shiftKey) setPlacing(null);
+              return;
+            }
+            if (tool === 'wire') {
+              if (!wireStart) setWireStart(point);
+              else {
+                const points: Array<[number, number]> = wireStart[0] === point[0] || wireStart[1] === point[1]
+                  ? [wireStart, point]
+                  : [wireStart, [point[0], wireStart[1]], point];
+                setSchematic((current) => ({
+                  ...current,
+                  wires: [...current.wires, { uuid: newUuid(), points }],
+                }));
+                setWireStart(event.shiftKey ? point : null);
+              }
+              return;
+            }
+            if (tool === 'label') {
+              setInlineEdit({ kind: 'label', x: point[0], y: point[1], text: '' });
+              return;
+            }
+            const hit = hitSymbol(point[0], point[1]);
+            if (tool === 'delete') {
+              if (hit) {
+                setSelected(hit.uuid);
+                setSchematic((current) => ({
+                  ...current,
+                  symbols: current.symbols.filter((symbol) => symbol.uuid !== hit.uuid),
+                }));
+                setSelected(null);
+              }
+              return;
+            }
+            setSelected(hit?.uuid ?? null);
+            if (hit) dragRef.current = { uuid: hit.uuid, dx: point[0] - hit.x, dy: point[1] - hit.y };
+          }}
+          onPointerUp={() => {
+            dragRef.current = null;
+            panRef.current = null;
+          }}
+          onDoubleClick={(event) => {
+            const point = toSheet(event);
+            const hit = hitSymbol(point[0], point[1]);
+            if (!hit) return;
+            setInlineEdit({ kind: 'value', uuid: hit.uuid, text: hit.value });
+          }}
+        />
+        {schematic.symbols.length === 0 && (
+          <div className="pointer-events-none absolute inset-0 flex items-center justify-center">
+            <PanelEmpty
+              icon={<CircuitBoard />}
+              title="Schematic"
+              description="Pick a symbol from the library, click to place it, then wire pins together. Import a .kicad_sch from the File menu."
+            />
+          </div>
+        )}
+        {inlineEdit && (
+          <form
+            className="absolute top-2 left-1/2 flex -translate-x-1/2 gap-1 rounded-md border bg-popover p-1 shadow"
+            onSubmit={(event) => {
+              event.preventDefault();
+              const text = inlineEdit.text.trim();
+              if (text && inlineEdit.kind === 'label') {
+                setSchematic((current) => ({
+                  ...current,
+                  labels: [...current.labels, {
+                    uuid: newUuid(), text, x: inlineEdit.x, y: inlineEdit.y, kind: 'label',
+                  }],
+                }));
+              }
+              if (inlineEdit.kind === 'value') {
+                setSchematic((current) => ({
+                  ...current,
+                  symbols: current.symbols.map((symbol) =>
+                    symbol.uuid === inlineEdit.uuid ? { ...symbol, value: text } : symbol),
+                }));
+              }
+              setInlineEdit(null);
+            }}
+          >
+            <Input
+              autoFocus
+              value={inlineEdit.text}
+              onChange={(event) => setInlineEdit({ ...inlineEdit, text: event.target.value })}
+              placeholder={inlineEdit.kind === 'label' ? 'Net label' : 'Value'}
+              aria-label={inlineEdit.kind === 'label' ? 'Net label' : 'Value'}
+              className="h-8 w-44"
+            />
+            <Button size="sm" type="submit">OK</Button>
+            <Button size="sm" variant="ghost" type="button" onClick={() => setInlineEdit(null)}>
+              Cancel
+            </Button>
+          </form>
+        )}
+        <div className="absolute right-2 bottom-2 flex gap-1">
+          <Button size="sm" variant="outline" onClick={() => fileRef.current?.click()}>Import</Button>
+          <Button size="sm" variant="outline" onClick={exportFile}>Export .kicad_sch</Button>
+        </div>
+        <input
+          ref={fileRef}
+          type="file"
+          accept=".kicad_sch,.kicad_sym"
+          className="hidden"
+          onChange={(event) => {
+            const file = event.target.files?.[0];
+            if (file) void importFile(file);
+            event.target.value = '';
+          }}
+        />
+      </div>
+    </div>
+  );
+}

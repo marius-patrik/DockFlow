@@ -1,0 +1,674 @@
+# KiCad — PCB Designer Parity Checklist
+
+> **Parity = every box below checked + verified.** Not "mostly works", not
+> "looks similar": each item is implemented, exercised end-to-end in the live
+> client, and verified against KiCad behaviour (including file round-trip
+> where the item touches the project format).
+>
+> **Implementation works through this list top-down.** Do not cherry-pick
+> later sections while earlier ones are unchecked, except where a later item
+> is a hard prerequisite for an earlier one (note the dependency inline).
+>
+> **Update boxes as landed:** flip `- [ ]` to `- [x]` in the same change that
+> lands + verifies the item, and note the verification method/date if it is
+> not obvious (e.g. `— verified 2026-12-27 vs KiCad 9 fixture`).
+>
+> Contract and sequencing: `docs/plans/kicad-editor.md`. Target reference:
+> KiCad 9.x file formats and behaviour; each fixture records the exact KiCad
+> version that produced it.
+
+## Architecture (Patrik rule)
+
+- **All processing is server-side; the client is frontend only.** Parsing,
+  ERC/DRC, netlist compilation, zone filling, routing assistance, SPICE,
+  3D tessellation, and every manufacturing export execute on the server.
+- **Client renders editors, sends edits, receives diffs.** The client holds
+  a renderable view model plus selection/cursor/tool state; authoritative
+  schematic, board, library, and history state lives on the server.
+- **Latency strategy:** optimistic local echo for placement, dragging, and
+  the interactive router's preview segment; debounced sync of edit batches;
+  websocket diffs for server-originated changes (ERC/DRC markers, zone
+  refills, ratsnest, annotation, co-author edits). Conflicts resolve
+  server-side; the client reconciles to the authoritative diff.
+- Corollaries: offline = queued edits replayed on reconnect; libraries,
+  3D models, fonts, and templates are server assets streamed as needed;
+  large boards stream geometry in viewport-sized chunks.
+
+## 1. Project / File
+
+### Project model and files
+
+- [ ] New project wizard: name, location, template choice
+- [ ] Project file `.kicad_pro` read/write (JSON, KiCad 9 schema)
+- [x] Schematic file `.kicad_sch` read/write (s-expression)
+- [ ] Board file `.kicad_pcb` read/write (s-expression)
+- [ ] Project-local settings file `.kicad_prl` read/write
+- [ ] Symbol library `.kicad_sym` read/write
+- [ ] Footprint library `.pretty/` directory of `.kicad_mod` read/write
+- [ ] Design rules file `.kicad_dru` read/write (custom rule language)
+- [ ] Worksheet / drawing sheet `.kicad_wks` read/write
+- [ ] Legacy formats read: `.pro`, `.sch`, `.brd`, `.lib`, `.dcm`, `.mod`
+- [ ] Legacy project migration to current formats with report
+- [ ] Open project from workspace file tree, omnibar, and recent list
+- [ ] Recent projects list: pinned, remove, clear, missing-path state
+- [ ] Project tree view: schematic sheets, board, libraries, outputs
+- [ ] Save project (all dirty documents, one command)
+- [ ] Save As: copy project to new name/location, relink libraries
+- [ ] Save a Copy of schematic / board
+- [ ] Archive project (zip with libraries, models, outputs)
+- [ ] Unarchive project zip into workspace
+- [ ] Autosave toggle + interval per document type
+- [ ] Backup copies on save (rotating, configurable count)
+- [ ] Crash recovery: restore autosaved schematic/board state
+- [ ] External-change detection: reload / keep-mine prompt per file
+- [ ] Read-only open for files outside the workspace
+- [ ] Project text variables (title block + field substitution)
+- [ ] Environment variables in paths (`${KICAD9_3DMODEL_DIR}` etc.)
+- [ ] Path variables editor (global + project scope)
+- [ ] Title block / page settings per sheet and board (size, rev, date)
+- [ ] Drawing sheet editor entry point (§3 worksheet items)
+- [ ] Project notes / README shown in project home
+
+### Templates
+
+- [ ] Built-in project templates gallery with previews
+- [ ] Template categories: Arduino shields, Raspberry Pi HATs, Eurocard, etc.
+- [ ] User templates directory support
+- [ ] Save project as template (with meta/info.html + icon)
+- [ ] Template variables substituted on instantiation
+- [ ] Board templates: outline + stackup + rules presets (e.g. fab presets)
+
+### Versioning and collaboration
+
+- [ ] Git integration: project files diffable as text (s-expressions)
+- [ ] Visual diff for schematic sheets between revisions
+- [ ] Visual diff for board layers between revisions
+- [ ] Version history: list, preview, restore schematic/board snapshots
+- [ ] Lock file / single-writer presence indicator per document
+- [ ] Co-authoring presence: cursors, selections, active sheet/layer
+- [ ] Comment pins on schematic and board with threads
+- [ ] Change log generated from annotation/DRC/ERC runs
+
+### Project settings
+
+- [ ] Net classes defined at project level (§5)
+- [ ] Schematic design rules / ERC severity settings (§2)
+- [ ] Board design rules / constraints (§5)
+- [ ] Text and graphics defaults (schematic + board)
+- [ ] Field name templates for symbols
+- [ ] Library tables: global + project, symbol + footprint (§11)
+- [ ] Simulation model library paths
+- [ ] 3D model search paths
+- [ ] Embedded files manager (fonts, datasheets, models in project)
+
+## 2. Schematic Editor
+
+### Canvas and navigation
+
+- [ ] Pan (middle-drag, space-drag, scroll), zoom to cursor (wheel, pinch)
+- [ ] Zoom presets: fit sheet, fit selection, 100%, zoom in/out steps
+- [ ] Grid: configurable spacing (mil/mm), dots/lines, show/hide
+- [ ] Grid snap for placement, wires, and dragging; snap override modifier
+- [ ] Cursor: crosshair / small cross / full-sheet lines, coordinates readout
+- [ ] Rulers or coordinate status readout (absolute + relative origin)
+- [ ] Selection: click, shift-click, drag box (contain/intersect modes)
+- [ ] Selection filter (symbols, wires, labels, text, graphics)
+- [ ] Hover highlight of connected net and connected items
+- [ ] Find (Ctrl+F): reference, value, field, label, net; jump + highlight
+- [ ] Find and replace field values across sheets
+- [ ] Undo/redo with named history steps
+- [ ] Copy/paste within sheet, across sheets, across projects
+- [ ] Paste special: keep annotation / re-annotate pasted symbols
+- [ ] Duplicate (Ctrl+D) with incremental reference
+- [ ] Move, drag (keep connections), rotate, mirror X/Y
+- [ ] Align and distribute selected items
+- [ ] Block operations: move, copy, delete, rotate selection block
+- [ ] Inspector / properties panel for the current selection
+- [ ] Sheet navigator sidebar with hierarchy tree and search
+
+### Symbols
+
+- [ ] Place symbol (A): library browser with search, preview, fields
+- [ ] Symbol chooser: recently used, favourites, footprint preview
+- [ ] Multi-unit symbols: place unit A/B/C, unit swap, gate swap
+- [ ] Symbol properties dialog: reference, value, footprint, datasheet
+- [ ] Custom fields per symbol instance (add, edit, reorder, visibility)
+- [ ] Field text properties: font, size, bold/italic, justify, colour
+- [ ] Symbol position, orientation, mirror in properties
+- [ ] Exclude from simulation / board / BOM flags per symbol
+- [ ] Do-not-populate (DNP) flag per symbol and per variant (§2 variants)
+- [ ] Alternate body style (De Morgan) selection per unit
+- [ ] Pin table view for placed symbol (names, numbers, types, net)
+- [ ] Change symbol (replace library symbol, keep fields/position)
+- [ ] Update symbols from library (per symbol / all, field merge options)
+- [ ] Edit symbol in symbol editor from schematic (library or copy)
+- [x] Embedded symbol copy in schematic file (self-contained sheets)
+- [ ] Symbol library link status: current, changed, missing
+- [x] Power symbols with hidden power pin net naming
+- [ ] Power flag (PWR_FLAG) placement and ERC semantics
+- [ ] Net tie symbols, jumper symbols (pin jumper groups)
+- [ ] Test point, mounting hole, logo/graphic symbols
+- [ ] Reference designator prefix handling and unit suffixes
+
+### Wires, buses, and connections
+
+- [ ] Draw wire (W): orthogonal segments, 45° mode, free-angle mode
+- [ ] Wire endpoints snap to pins, wires, labels, junctions
+- [ ] Junction dots: automatic on T-join, manual place/remove
+- [ ] No-connect flags on pins (X) with ERC semantics
+- [ ] Draw bus (B): thick bus lines, bus entry (diagonal stub)
+- [ ] Bus alias definitions (member list, e.g. `DATA[0..7]`)
+- [ ] Bus member naming: vector `NET[0..7]`, group `{SDA SCL}` syntax
+- [ ] Bus-to-wire connections via labels and bus entries
+- [ ] Net highlighting across sheets from any wire/label/pin
+- [ ] Highlight net colour assignment per net
+- [ ] Wire net name readout on hover / status bar
+- [ ] Drag wire segment, drag endpoint, break wire at point
+- [ ] Delete wire segment vs whole net segment chain
+- [ ] Wire styling: colour, thickness per net class / custom
+- [ ] Connection graph recomputed incrementally on every edit (server)
+
+### Labels and hierarchy
+
+- [ ] Local label (L): attaches net name within sheet
+- [ ] Global label (Ctrl+L): shape input/output/bidirectional/tri-state/passive
+- [ ] Hierarchical label (H) on subsheet, matching sheet pin on parent
+- [ ] Sheet pins: place, rename, reorder, direction shapes
+- [ ] Hierarchical sheet placement: file, sheet name, page number
+- [ ] Create sheet from selection / import sheet file
+- [ ] Enter/leave sheet navigation (double-click, breadcrumb, tree)
+- [ ] Multi-sheet projects: flat (multiple root sheets) and hierarchical
+- [ ] Reused subsheet instances with per-instance annotation
+- [ ] Sheet properties: filename, sheet name, page, fields
+- [ ] Net naming rules: local vs global vs hierarchical precedence
+- [ ] Implicit power net naming from power symbols
+- [ ] Label text properties: font, size, justify, orientation
+- [ ] Label autoplace / rotate with wire direction
+- [ ] Intersheet references: auto-generated sheet/page refs on labels
+- [ ] Pin-sheet label synchronisation (rename propagates)
+
+### Annotation
+
+- [ ] Annotate schematic: scope (all / selected / sheet), order options
+- [ ] Annotation numbering: by sheet, by position X/Y, first free number
+- [ ] Keep / reset existing annotation options
+- [ ] Annotate multi-unit symbols as one reference
+- [ ] Manual reference editing with duplicate detection
+- [ ] Re-annotate after deletions (fill gaps option)
+- [ ] Annotation state persisted per sheet instance path
+
+### Electrical rules check (ERC)
+
+- [ ] Run ERC with marker list, severity filter, click-to-locate
+- [ ] Pin conflict matrix editor (output/input/power/passive/…)
+- [ ] Checks: unconnected pin, pin not driven, power pin not driven
+- [ ] Checks: conflicting outputs, duplicate reference, duplicate sheet name
+- [ ] Checks: label not connected, global label dangling, sheet pin mismatch
+- [ ] Checks: missing footprint, missing unit, wire endpoint off-grid
+- [ ] Checks: similar labels (typo detection), net name case conflicts
+- [ ] ERC exclusions per marker with comment, stored in project
+- [ ] ERC severity configuration per rule (error/warning/ignore)
+- [ ] ERC report export (text/JSON) for CI
+- [ ] Live ERC markers updated as edits land (server, debounced)
+
+### Netlist and board synchronisation
+
+- [ ] Netlist generation from schematic graph (server)
+- [ ] Update PCB from schematic (F8): forward annotation dialog
+- [ ] Forward options: reassign footprints, delete extra footprints
+- [ ] Forward options: match by reference / by timestamp (UUID path)
+- [ ] Change report preview before applying to board
+- [ ] Back-annotation: reference/value/footprint changes PCB → schematic
+- [ ] Cross-probing: select in schematic highlights footprint on board
+- [ ] Cross-probing: select footprint highlights symbol in schematic
+- [ ] Netlist export formats: KiCad, Cadstar, OrcadPCB2, PADS, Spice
+
+### Fields, BOM, and variants
+
+- [ ] Symbol fields table editor (spreadsheet over all symbols)
+- [ ] Field grouping by value/footprint, bulk edit, regex replace
+- [ ] BOM export: CSV/TSV with configurable columns and grouping
+- [ ] BOM grouping rules (value, footprint, fields; DNP handling)
+- [ ] BOM preset templates (fab/assembly house formats)
+- [ ] Interactive HTML BOM (board view + table, highlight on hover)
+- [ ] Variants: named assembly variants per project
+- [ ] Per-variant DNP, value, and field overrides
+- [ ] Variant-aware BOM, pick-and-place, and schematic PDF
+- [ ] Datasheet links open in Dockflow Browser tab
+- [ ] Manufacturer part number / supplier fields with search hooks
+
+### Graphics and text
+
+- [ ] Text boxes and plain text with font/size/colour/justify
+- [ ] Graphic lines, rectangles, circles, arcs, polygons, Bézier curves
+- [ ] Image placement (PNG/JPEG) with scale and transparency
+- [ ] Tables in schematic (pinout tables, revision tables)
+- [ ] Hyperlinks in text and fields
+- [ ] Drawing sheet frame + title block rendering
+- [ ] Page setup: sheet size (A4–A0, US), orientation, margins
+
+### Schematic outputs
+
+- [ ] Plot schematic to PDF (all sheets, per-sheet, colour/BW)
+- [ ] Plot schematic to SVG, DXF, HPGL, PostScript
+- [ ] Print schematic with page setup and scaling
+- [ ] Export netlist (§2 netlist) and BOM (§2 fields) from toolbar
+- [ ] Design blocks: save selection as reusable block with preview
+- [ ] Design blocks: place block, library of blocks per project/account
+- [ ] Hierarchical design block reuse with per-instance fields
+- [ ] Pin/group editing: swap pins and units from schematic
+- [ ] Symbol unit auto-placement for remaining units of a package
+- [ ] Net class assignment from schematic (net class directive labels)
+- [ ] Custom net class directives with rule parameters on labels
+- [ ] Simulation/spice directives distinguished from net directives
+- [ ] Schematic cleanup: remove unused symbols, dangling wires/labels
+- [ ] Grid alignment tool for off-grid items with report
+
+## 3. Symbol Editor
+
+- [ ] Library tree: libraries, symbols, derived symbols, search/filter
+- [ ] New symbol: name, reference prefix, pin count, unit count
+- [ ] Derived symbol (extends parent, overrides fields/graphics)
+- [ ] Symbol properties: description, keywords, datasheet, footprint filters
+- [ ] Default fields and field visibility/position templates
+- [ ] Graphics: lines, rectangles, circles, arcs, polygons, Bézier, text
+- [ ] Filled shapes (foreground/background/no fill), line width/style
+- [ ] Pin placement: name, number, electrical type, graphic style
+- [ ] Pin types: input, output, bidirectional, tri-state, passive, power in/out
+- [ ] Pin graphic styles: line, inverted, clock, inverted clock, input low
+- [ ] Pin graphic styles: clock low, output low, edge clock, non-logic
+- [ ] Pin orientation, length, name/number text size and visibility
+- [ ] Pin alternate functions (pin alternates with own type/style)
+- [ ] Multi-unit editing: common graphics vs per-unit graphics
+- [ ] Alternate body style editing (De Morgan)
+- [ ] Pin table editor: bulk edit names/numbers/types, sort, paste TSV
+- [ ] Pin checker: duplicate numbers, missing names, type warnings
+- [ ] Symbol checker: KLC-style rule checks with severities
+- [ ] Import symbol from other library / copy between libraries
+- [ ] Export symbol to new library
+- [ ] Save symbol to library with write-permission handling
+- [ ] Undo/redo, grid/snap, zoom/pan parity with schematic canvas
+- [ ] Preview at schematic scale with fields rendered
+- [ ] Symbol wizard: DIP/QFP/BGA pin generators with numbering patterns
+- [ ] Import symbol from datasheet table (paste pin list)
+- [ ] Symbol fields table across a whole library
+
+## 4. Footprint Editor
+
+- [ ] Library tree: `.pretty` libraries, footprints, search/filter
+- [ ] New footprint wizard: SMD/BGA/QFN/through-hole generators
+- [ ] Footprint properties: name, description, keywords, type (SMD/THT)
+- [ ] Attributes: exclude from BOM/position files, board-only, DNP
+- [ ] Pad placement: SMD, through-hole, edge connector, NPTH, aperture
+- [ ] Pad shapes: circle, rectangle, oval, trapezoid, roundrect, custom
+- [ ] Pad properties: number, size, drill (round/slot), layers, net
+- [ ] Pad properties: solder mask/paste margins, clearance, zone connection
+- [ ] Pad arrays: grid/linear/circular placement with numbering schemes
+- [ ] Custom pad shapes from graphic polygon primitives
+- [ ] Graphic items on silk, fab, courtyard, assembly, user layers
+- [ ] Lines, rectangles, circles, arcs, polygons, Bézier, text, dimensions
+- [ ] Reference/value text placement and properties
+- [ ] Courtyard generation with clearance setting
+- [ ] 3D model assignment: STEP/WRL path, offset, rotation, scale
+- [ ] 3D preview of footprint with models (§6)
+- [ ] Footprint checker: courtyard, silk-over-pad, pad numbering rules
+- [ ] IPC-7351 naming helper and land-pattern calculators (§8)
+- [ ] Import footprint from board / copy between libraries
+- [ ] Export footprint to new library; save with permission handling
+- [ ] Pin/pad mapping check against associated symbol
+- [ ] Footprint wizard: QFN/DFN exposed pad with thermal via array
+- [ ] Footprint wizard: BGA ball map editor with depopulation
+- [ ] Silkscreen polarity and pin-1 marker generators
+- [ ] Undo/redo, grid/snap, zoom/pan parity with PCB canvas
+
+## 5. PCB Editor
+
+### Board setup and stackup
+
+- [ ] Board setup dialog: layers, stackup, rules, defaults in one place
+- [ ] Copper layer count 1–32, enable/disable technical layers
+- [ ] Layer names, types (signal/power/mixed/jumper), user layer names
+- [ ] Physical stackup editor: material, thickness, dielectric constant
+- [ ] Stackup: copper thickness, solder mask colour/thickness, finish
+- [ ] Impedance-controlled stackup presets (fab presets)
+- [ ] Board thickness total computed from stackup
+- [ ] Layer presets / favourites and layer set switching
+- [ ] Appearance panel: layer visibility, opacity, colour themes
+- [ ] Colour themes: KiCad default, custom themes, import/export
+- [ ] High-contrast mode (dim inactive layers), layer solo
+- [ ] Board origin, grid origin, auxiliary origin placement
+- [ ] Units: mm, mil, inch; per-field unit parsing (e.g. `0.2mm`, `8mil`)
+- [ ] Grid presets and custom grids, snap to grid/pads/tracks
+- [ ] Magnetic points: pads, track ends, graphics, origin
+
+### Design rules and constraints
+
+- [ ] Global constraints: min clearance, track width, via size/drill
+- [ ] Global constraints: hole-to-hole, copper-to-edge, silk clearances
+- [ ] Net classes: clearance, track width, via, diff pair width/gap
+- [ ] Net class assignment by net name pattern and by membership list
+- [ ] Net class colours and visibility
+- [ ] Custom design rules (`.kicad_dru` language): condition + constraint
+- [ ] Rule constraints: clearance, creepage, track width, via count/size
+- [ ] Rule constraints: length/skew, diff pair gap, zone connection
+- [ ] Rule constraints: hole size, courtyard, silk, edge clearance
+- [ ] Rule editor with syntax highlighting and error reporting
+- [ ] Rule tester: which rules apply to a selected item pair
+- [ ] Predefined sizes: track widths, via sizes, diff pair dimensions
+- [ ] Teardrop settings (global, per net class, per pad/via)
+- [ ] Tuning profile definitions (delay per unit length per layer)
+- [ ] Via protection: tenting, covering, plugging, filling settings
+
+### Placement
+
+- [ ] Import footprints from schematic update (§2 sync)
+- [ ] Place footprint manually from library browser
+- [ ] Move, drag (with connected tracks), rotate (any angle), flip side
+- [ ] Position dialog: X/Y, orientation, side, locked flag
+- [ ] Align/distribute footprints, arrange in grid/circle
+- [ ] Footprint properties: reference, value, fields, DNP, exclude flags
+- [ ] Update footprint from library (per footprint / all)
+- [ ] Change footprint (swap library footprint, keep position/nets)
+- [ ] Edit footprint in footprint editor from board
+- [ ] Lock/unlock footprints, tracks, graphics individually
+- [ ] Group items; groups move/rotate/copy as one
+- [ ] Array placement: linear, grid, circular, with numbering
+- [ ] Duplicate footprint with next reference
+- [ ] Ratsnest display: all nets, selected net, footprint-local
+- [ ] Ratsnest colour/visibility per net class
+- [ ] Footprint courtyard and clearance halo display
+
+### Routing
+
+- [ ] Route single track (X): click-click, 45°/90°/free-angle modes
+- [ ] Interactive router modes: highlight collisions, shove, walk-around
+- [ ] Push-and-shove: tracks and vias pushed, corner smoothing
+- [ ] Walk-around obstacles with clearance halo
+- [ ] Router settings: corner mode, snap, optimize, remove redundant
+- [ ] Via placement while routing (V), via type cycle (through/blind/buried)
+- [ ] Microvia placement with stackup rules
+- [ ] Track width switching mid-route (net class, predefined, custom)
+- [ ] Layer switching while routing with automatic via
+- [ ] Route differential pair (6): width/gap from net class, via pair
+- [ ] Diff pair polarity swap and pair skew readout
+- [ ] Length tuning: single track serpentine (meander) tool
+- [ ] Length tuning: diff pair skew tuning tool
+- [ ] Tuning settings: target length/delay, amplitude, spacing, style
+- [ ] Live length/delay readout while routing and tuning
+- [ ] Track segment/chain selection, width edit, layer edit
+- [ ] Drag track segment / corner (45° drag), drag via with tracks
+- [ ] Break track, merge collinear segments, heal redundant segments
+- [ ] Delete track segment / chain / net; unroute selected
+- [ ] Global unroute, unroute by net class
+- [ ] Autorouter integration surface (§5 autorouting, plan decision)
+- [ ] Fanout tool for BGA/QFN escape routing
+- [ ] Track arc routing (arc tracks for RF bends)
+- [ ] Net highlighting, net colour override, isolated net view
+
+### Zones, keepouts, and copper
+
+- [ ] Copper zone polygon: net, layer(s), priority, fill mode
+- [ ] Zone fill: solid, hatched (thickness/gap/orientation)
+- [ ] Zone clearance, min thickness, thermal relief settings
+- [ ] Thermal relief: gap, spoke width, spoke count/angle
+- [ ] Pad connection styles: thermal, solid, none, THT thermal
+- [ ] Zone refill (B) all / selected, refill on save/export option
+- [ ] Zone fill islands removal policy (always/never/below area)
+- [ ] Zone corner smoothing (chamfer/fillet radius)
+- [ ] Keepout / rule areas: tracks, vias, pads, copper pour, footprints
+- [ ] Keepout layers and hatch display
+- [ ] Copper graphic shapes (filled polygons on copper layers)
+- [ ] Net ties on board (copper tie points)
+- [ ] Zone manager: list, edit, reorder priorities, copy settings
+- [ ] Filled zone rendering with thermal spokes and clearances cut
+
+### Board graphics and outline
+
+- [ ] Board outline on Edge.Cuts: lines, arcs, circles, polygons
+- [ ] Outline from DXF import, from footprint, from graphic conversion
+- [ ] Graphic shapes on silk/fab/courtyard/user layers
+- [ ] Text items and text boxes with font, size, justify, mirroring
+- [ ] Barcodes / QR codes as board graphics (generated server-side)
+- [ ] Dimension items: aligned, orthogonal, leader, radial, angular
+- [ ] Dimension properties: units, precision, text position, layer
+- [ ] Reference images on board (placement guides)
+- [ ] Tables on board layers (stackup table, drill table)
+- [ ] Drill/place origin marker, board origin marker
+
+### DRC and board analysis
+
+- [ ] Run DRC: marker list, severity filter, click-to-locate, zoom
+- [ ] Checks: clearance, shorting, unconnected items, track width
+- [ ] Checks: via/hole sizes, annular ring, hole-to-hole, edge clearance
+- [ ] Checks: courtyard overlap, silk over copper, text height/thickness
+- [ ] Checks: diff pair gap/length, length/skew constraints
+- [ ] Checks: zone fill completeness, isolated copper, starved thermals
+- [ ] Checks: footprint library mismatch, missing footprint, DNP state
+- [ ] DRC exclusions per marker with comment, stored in board
+- [ ] DRC severity configuration per rule
+- [ ] DRC report export (text/JSON/HTML) for CI
+- [ ] Connectivity check: net completion percentage, unrouted list
+- [ ] Board statistics: counts, area, drill counts, layer usage
+- [ ] Inspect: net inspector, clearance inspector, length inspector
+- [ ] Measure tool (distance, dx/dy, angle) with snap
+- [ ] Live DRC while routing (collision highlight)
+
+### PCB canvas and navigation
+
+- [ ] Pan/zoom parity with schematic canvas; zoom to selection/fit board
+- [ ] Selection: click cycling through overlapping items, drag box
+- [ ] Selection filter by item type and layer
+- [ ] Find footprint/net/text; jump and highlight
+- [ ] Undo/redo with named history steps
+- [ ] Copy/paste items, paste special (keep nets / new nets)
+- [ ] Properties panel for selection with multi-edit
+- [ ] Layer switch hotkeys, layer pair switching for routing
+- [ ] Flip board view (mirror) for bottom-side work
+- [ ] Ratsnest, zone fill, footprint text visibility toggles
+- [ ] Teardrops: add/remove on pads and vias, shape settings
+- [ ] Via stitching: grid fill of a zone/net with vias
+- [ ] Via shielding along a track or zone edge
+- [ ] Track/via cleanup: redundant vias, dangling tracks, zero-length
+- [ ] Board cleanup dialog with per-category counts and preview
+- [ ] Copper balancing / thieving pattern generation
+- [ ] Slot/cutout handling in outline, zones, and DRC
+- [ ] Castellated edge pads and edge-plating markers
+- [ ] Fiducials and tooling holes as first-class footprints
+- [ ] Panelisation: step-and-repeat, mouse bites, V-score lines
+- [ ] Length/delay report per net and per diff pair
+- [ ] Impedance readout per track from stackup + geometry
+- [ ] Current-density / voltage-drop estimate per net (PDN view)
+- [ ] Thermal relief and zone connection override per pad
+- [ ] Blind/buried via span editing against stackup
+- [ ] Backdrilling / stub removal markers for high-speed vias
+- [ ] Solder mask expansion and paste aperture ratio per pad
+- [ ] Aperture pad (stencil) editing independent of copper pad
+
+## 6. 3D Viewer
+
+- [ ] 3D board view: substrate, copper, silk, mask, paste, finish colours
+- [ ] STEP model rendering for footprints (tessellated server-side)
+- [ ] VRML (`.wrl`) model rendering
+- [ ] Model offset/rotation/scale from footprint properties
+- [ ] Missing-model placeholder boxes with footprint outline
+- [ ] Orbit, pan, zoom, preset views (top/bottom/iso/front/side)
+- [ ] Raytraced-quality render mode vs fast shaded mode
+- [ ] Lighting, shadows, reflections, background colour/gradient
+- [ ] Toggle: models, silk, copper, board body, axes, bounding boxes
+- [ ] Solder mask / finish colour from stackup settings
+- [ ] Cross-probe: click model highlights footprint and symbol
+- [ ] Export rendered image (PNG, configurable resolution)
+- [ ] Export board STEP (with/without components, filtered models)
+- [ ] Export board VRML and glTF
+- [ ] Collision / clearance check between component models
+- [ ] Animation: exploded view slider, board flip animation
+- [ ] Measurement in 3D: point-to-point distance, component height
+- [ ] Enclosure reference model overlay with transparency
+
+## 7. Simulation (SPICE)
+
+- [ ] Simulator panel: ngspice engine (server-side, plan decision)
+- [ ] Symbol simulation models: built-in, SPICE library file, subcircuit
+- [ ] Model editor per symbol: type, parameters, pin mapping
+- [ ] Simulation symbols: voltage/current sources, probes, ground
+- [ ] Netlist generation for simulation with model inclusion
+- [ ] Operating point analysis with node voltage annotation
+- [ ] DC sweep analysis (source, range, step)
+- [ ] AC analysis (decade/octave/linear, magnitude/phase)
+- [ ] Transient analysis (stop time, step, initial conditions)
+- [ ] Noise, distortion, pole-zero, transfer function analyses
+- [ ] Parameter sweep and Monte Carlo runs
+- [ ] Tuner: live component value sliders with re-run
+- [ ] Waveform viewer: traces, cursors, measurements, FFT
+- [ ] Probe placement on schematic (voltage/current/differential)
+- [ ] Simulation directives as schematic text (`.tran`, `.ac`, …)
+- [ ] Custom simulation command editor
+- [ ] Convergence options and ngspice option presets
+- [ ] Export waveform data CSV; export SPICE netlist
+- [ ] Save/restore simulation setups per project
+- [ ] Model library browser with datasheet/model source links
+- [ ] Convergence failure diagnostics with suggested options
+
+## 8. Calculators
+
+- [ ] Track width calculator (IPC-2221/2152, current, ΔT, thickness)
+- [ ] Via calculator (current capacity, resistance, inductance)
+- [ ] Electrical spacing calculator (IPC-2221 voltage spacing)
+- [ ] Transmission line: microstrip, stripline, coplanar (with/without GND)
+- [ ] Transmission line: twisted pair, coax, rectangular waveguide
+- [ ] Attenuator calculators: Pi, T, bridged-T, reflection (dB ↔ ratio)
+- [ ] Regulator calculators: LM317, 78xx, adjustable LDO divider
+- [ ] E-series resistor finder (series/parallel combos, tolerance)
+- [ ] Colour code calculator (resistor bands both directions)
+- [ ] RF: wavelength, skin depth, power/dBm conversions
+- [ ] PCB: board area, copper weight, etch factor, annular ring
+- [ ] Land pattern calculators (IPC-7351 density levels)
+- [ ] Calculator results insertable as schematic/board text
+- [ ] Calculator state persisted per account
+
+## 9. Manufacturing Outputs
+
+- [ ] Gerber (RS-274X) plot: layer selection, naming presets per fab
+- [ ] Gerber options: aperture macros, coordinate format, units
+- [ ] Gerber X2 attributes (file function, netlist attributes)
+- [ ] Drill files: Excellon, separate/combined PTH+NPTH, slots
+- [ ] Drill options: zeros format, units, origin, minimal header
+- [ ] Gerber + drill job file (`.gbrjob`) generation
+- [ ] Pick-and-place (position) files: CSV, ASCII, Gerber formats
+- [ ] Position options: units, side, SMD only, DNP/variant filtering
+- [ ] IPC-D-356 netlist export (bare-board test)
+- [ ] IPC-2581 export (design + manufacturing data)
+- [ ] ODB++ export (compressed archive)
+- [ ] Assembly drawings: PDF/SVG per side with reference designators
+- [ ] Fabrication drawing: dimensions, stackup table, drill table
+- [ ] Board plot to PDF/SVG/DXF/HPGL/PostScript per layer
+- [ ] Print board layers with scaling, mirroring, colour options
+- [ ] 3D STEP board export (§6)
+- [ ] BOM export (§2) and interactive HTML BOM (§2)
+- [ ] Output presets / job sets: named bundles run in one click
+- [ ] Output directory management and zip packaging for fab upload
+- [ ] Preflight checklist: DRC clean, zones filled, outputs current
+- [ ] Stale-output detection (board changed since last plot)
+- [ ] Fab preset packs (JLCPCB, PCBWay, Aisler, Eurocircuits naming)
+- [ ] Assembly variant output bundles with DNP reports
+
+## 10. Import / Export
+
+- [ ] Import Eagle project (`.sch`/`.brd` XML) schematic + board
+- [ ] Import Altium project (`.PrjPcb`, `.SchDoc`, `.PcbDoc`)
+- [ ] Import OrCAD / Allegro board (`.brd` via translator)
+- [ ] Import CADSTAR, PADS, gEDA/Lepton, EasyEDA designs
+- [ ] Import DXF graphics into board/schematic layers with scaling
+- [ ] Export DXF board layers with units and origin options
+- [ ] Import STEP board outline / enclosure reference model
+- [ ] Export STEP board (§6) and IDF (`.emn`/`.emp`) for MCAD
+- [ ] Import netlist (KiCad/Cadstar/OrcadPCB2/PADS) into board
+- [ ] Import footprint/symbol libraries from Eagle/Altium formats
+- [ ] Import image as board/schematic graphic with scaling
+- [ ] Export schematic/board as SVG for documentation
+- [ ] Conversion report: mapped, approximated, and dropped items listed
+
+## 11. Libraries and Content Manager
+
+- [ ] Official KiCad symbol libraries bundled and searchable
+- [ ] Official KiCad footprint libraries bundled and searchable
+- [ ] Official 3D model library linked to footprints
+- [ ] Library table editor: nickname, URI, type, options, visibility
+- [ ] Global vs project library tables with precedence
+- [ ] Add library from file, directory, URL, or git repository
+- [ ] Plugin and Content Manager (PCM): browse repositories
+- [ ] PCM install/update/remove: symbol, footprint, 3D, plugin packages
+- [ ] PCM package metadata: versions, KiCad compatibility, licence
+- [ ] Library update notifications and one-click update
+- [ ] Symbol/footprint chooser with parametric filtering by fields
+- [ ] Library search across fields (value, MPN, description, keywords)
+- [ ] Favourites and recently used libraries/symbols/footprints
+- [ ] Library integrity check: missing files, duplicate nicknames
+- [ ] Migrate legacy libraries (`.lib`, `.mod`) to current formats
+- [ ] Embedded library copies for project portability (§2 symbols)
+- [ ] Datasheet and 3D model presence indicators in choosers
+
+## 12. Python Scripting, Plugins, and CLI
+
+- [ ] Python scripting console with project/board/schematic objects
+- [ ] `pcbnew`-compatible API surface for board manipulation
+- [ ] Action plugins: register toolbar/menu commands from Python
+- [ ] Plugin discovery from project and account plugin directories
+- [ ] Sandboxed server-side plugin execution with resource limits
+- [ ] Plugin package format with metadata (PCM-compatible)
+- [ ] Headless CLI parity: `kicad-cli`-style commands server-side
+- [ ] CLI: ERC/DRC with exit codes and JSON reports for CI
+- [ ] CLI: Gerber/drill/position/BOM/PDF/STEP export jobs
+- [ ] CLI: schematic/board upgrade and format conversion
+- [ ] Job sets runnable from CLI and UI identically (§9)
+- [ ] Scripting access to design rules, net classes, and zones
+- [ ] Example scripts gallery (placement, export, checks)
+
+## 13. Customisation, Keyboard, Accessibility, i18n
+
+- [ ] Keybinding registry entries for every editor command
+- [ ] Rebindable hotkeys per editor with conflict detection
+- [ ] KiCad-default hotkey preset (A, W, L, X, V, B, F8, …)
+- [ ] Toolbar contributions via Dockflow titlebar (global toolbar)
+- [ ] Context-menu contributions per target type (symbol, pad, track, …)
+- [ ] Omnibar contributions: symbols, footprints, nets, sheets, commands
+- [ ] Colour themes for schematic and board, theme editor integration
+- [ ] Font settings: schematic/board text font, UI font scaling
+- [ ] Cursor, grid, snap, and selection preferences per editor
+- [ ] Mouse/touchpad/trackpad gesture settings, touch support
+- [ ] High-contrast themes and colour-blind-safe layer palettes
+- [ ] Keyboard-only operation of placement, routing, and dialogs
+- [ ] Screen-reader announcements: selection, net, ERC/DRC markers
+- [ ] Focus ring and reduced-motion compliance (Dockflow contract)
+- [ ] i18n: full EN strings for every panel, dialog, and message
+- [ ] i18n: full CS translation, reviewed terminology
+- [ ] i18n: full SK translation, reviewed terminology
+- [ ] Locale number/unit formatting follows account language
+- [ ] Help: in-app command search, hotkey reference, manual links
+
+## 14. File Formats and Round-Trip Fidelity
+
+- [ ] `.kicad_sch` round-trip: symbols, wires, labels, sheets, fields
+- [ ] `.kicad_sch` round-trip: embedded symbols, variants, ERC exclusions
+- [ ] `.kicad_pcb` round-trip: footprints, tracks, vias, zones, graphics
+- [ ] `.kicad_pcb` round-trip: stackup, rules, net classes, DRC exclusions
+- [ ] `.kicad_pro` round-trip: settings, variables, library tables
+- [ ] `.kicad_sym` / `.kicad_mod` round-trip incl. derived symbols
+- [ ] `.kicad_dru` / `.kicad_wks` round-trip
+- [x] Unknown s-expression nodes preserved verbatim on save
+- [ ] UUIDs stable across open/save; sheet instance paths preserved
+- [ ] KiCad 7/8 files open and upgrade with conversion report
+- [ ] Files saved by Dockflow open in KiCad with zero errors
+- [ ] Coordinate precision: nanometre integer geometry internally
+- [ ] Text encoding UTF-8 throughout, including CS/SK diacritics
+
+## 15. Verification
+
+- [ ] Fixture corpus: KiCad-authored projects covering every section
+- [ ] Round-trip diff harness: file → Dockflow → file, semantic comparison
+- [ ] ERC/DRC fixture comparison against KiCad marker output
+- [ ] Gerber diff harness: Dockflow plot vs KiCad plot, layer by layer
+- [ ] Drill/position/BOM golden-file comparisons
+- [ ] Visual diff harness: schematic/board renders vs KiCad exports
+- [ ] Each box flipped only with a named verification (fixture/test/date)
+- [ ] Regression run on every engine change (server-side test suite)
