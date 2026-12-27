@@ -1,4 +1,8 @@
+import { bevelEdges, loopCut } from './bevel-loop-cut';
+import { faceCentroid, faceNormal, meshEdges } from './mesh-geometry';
 import type { BlenderMesh, Vec3 } from './scene-types';
+
+export { faceCentroid, faceNormal, meshEdges } from './mesh-geometry';
 
 /** Mesh modelling operators (docs/plans/blender-editor.md slice 2,
  * parity §4). Pure functions over the editable mesh model: shared
@@ -27,7 +31,16 @@ export type MeshOperator =
     }
   | { type: 'smoothVertices'; vertexIndices?: number[]; factor: number; repeat: number }
   | { type: 'mirror'; axis: 0 | 1 | 2; mergeThreshold?: number }
-  | { type: 'shadeSmooth'; smooth: boolean };
+  | { type: 'shadeSmooth'; smooth: boolean }
+  | {
+      type: 'bevelEdges';
+      edges: Array<[number, number]>;
+      width: number;
+      segments?: number;
+      profile?: number;
+      clampOverlap?: boolean;
+    }
+  | { type: 'loopCut'; edge: [number, number]; cuts?: number; factor?: number };
 
 const sub = (a: Vec3, b: Vec3): Vec3 => [a[0] - b[0], a[1] - b[1], a[2] - b[2]];
 const add = (a: Vec3, b: Vec3): Vec3 => [a[0] + b[0], a[1] + b[1], a[2] + b[2]];
@@ -42,47 +55,6 @@ const normalize = (a: Vec3): Vec3 => {
   const len = length(a) || 1;
   return scale(a, 1 / len);
 };
-
-export function faceNormal(mesh: BlenderMesh, face: number[]): Vec3 {
-  // Newell normal: robust for ngons.
-  const n: Vec3 = [0, 0, 0];
-  for (let i = 0; i < face.length; i++) {
-    const a = mesh.vertices[face[i] as number] as Vec3;
-    const b = mesh.vertices[face[(i + 1) % face.length] as number] as Vec3;
-    n[0] += (a[1] - b[1]) * (a[2] + b[2]);
-    n[1] += (a[2] - b[2]) * (a[0] + b[0]);
-    n[2] += (a[0] - b[0]) * (a[1] + b[1]);
-  }
-  return normalize(n);
-}
-
-export function faceCentroid(mesh: BlenderMesh, face: number[]): Vec3 {
-  const c: Vec3 = [0, 0, 0];
-  for (const index of face) {
-    const v = mesh.vertices[index] as Vec3;
-    c[0] += v[0];
-    c[1] += v[1];
-    c[2] += v[2];
-  }
-  return scale(c, 1 / face.length);
-}
-
-export function meshEdges(mesh: BlenderMesh): Array<[number, number]> {
-  const seen = new Set<string>();
-  const edges: Array<[number, number]> = [];
-  for (const face of mesh.faces) {
-    for (let i = 0; i < face.length; i++) {
-      const a = face[i] as number;
-      const b = face[(i + 1) % face.length] as number;
-      const key = a < b ? `${a}-${b}` : `${b}-${a}`;
-      if (!seen.has(key)) {
-        seen.add(key);
-        edges.push(a < b ? [a, b] : [b, a]);
-      }
-    }
-  }
-  return edges;
-}
 
 function validFaces(mesh: BlenderMesh, indices: number[]): number[] {
   return [...new Set(indices)].filter((i) => i >= 0 && i < mesh.faces.length);
@@ -566,6 +538,10 @@ export function applyMeshOperator(mesh: BlenderMesh, operator: MeshOperator): Bl
       return mirror(mesh, operator.axis, operator.mergeThreshold);
     case 'shadeSmooth':
       return { ...cloneMesh(mesh), shadeSmooth: operator.smooth };
+    case 'bevelEdges':
+      return bevelEdges(mesh, operator.edges, operator);
+    case 'loopCut':
+      return loopCut(mesh, operator.edge, operator);
   }
 }
 

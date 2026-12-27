@@ -367,8 +367,8 @@ the editable mesh model; smoke-verified in `scripts/blender-smoke.ts`.
 - [ ] Extrude region (E), extrude manifold, extrude along normals (Alt+E menu)
 - [ ] Extrude individual faces; extrude to cursor (Ctrl+RMB click-extrude)
 - [ ] Inset faces (I): individual, outset, depth, thickness, boundary, offset even/relative
-- [ ] Bevel (Ctrl+B): width, segments, profile shape, clamp overlap, loop slide, miter types, vertex bevel (Ctrl+Shift+B)
-- [ ] Loop cut and slide (Ctrl+R): cuts count, smoothness, falloff, even, flipped
+- [ ] Bevel (Ctrl+B): width, segments, profile shape, clamp overlap, loop slide, miter types, vertex bevel (Ctrl+Shift+B) — partial slice 4: width/segments/profile/clamp/miter seam server operator + Ctrl+B, vertex bevel + modal + loop slide remain
+- [ ] Loop cut and slide (Ctrl+R): cuts count, smoothness, falloff, even, flipped — partial slice 4: ring walk, cuts count, single-cut slide factor + Ctrl+R, smoothness/falloff/even/flipped remain
 - [ ] Offset edge loop (Ctrl+Shift+R); edge loop from selection
 - [ ] Knife tool (K): cut through, angle constrain, snap to midpoint/vertices, axis cut, measure display, occlude toggle
 - [ ] Knife project from view using another object silhouette

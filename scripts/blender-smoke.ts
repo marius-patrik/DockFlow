@@ -2,7 +2,11 @@ import { defaultConstraint, evaluateTransform } from '../src/lib/blender/evaluat
 import { defaultModifier, evaluateModifiers } from '../src/lib/blender/evaluate-modifiers';
 import { exportGltf } from '../src/lib/blender/export-gltf';
 import { importGltfObjects, parseGltfJson } from '../src/lib/blender/import-gltf';
-import { applyMeshOperator, meshStatistics } from '../src/lib/blender/mesh-operators';
+import {
+  applyMeshOperator,
+  meshEdges,
+  meshStatistics,
+} from '../src/lib/blender/mesh-operators';
 import { primitiveMesh } from '../src/lib/blender/primitive-mesh';
 import { defaultSceneDocument } from '../src/lib/blender/scene-types';
 import { buildToolRegistry } from '../src/server/mcp/build-tool-registry';
@@ -129,6 +133,35 @@ const smoothed = applyMeshOperator(cube, {
   repeat: 1,
 });
 check('smooth shrinks cube', meshStatistics(smoothed).volume < 1);
+// Slice 4 bevel + loop cut, analytic expectations.
+const bevelled = applyMeshOperator(cube, { type: 'bevelEdges', edges: [[5, 6]], width: 0.1 });
+check(
+  'bevel single edge 10v/7f manifold volume 0.995',
+  meshStatistics(bevelled).vertices === 10 &&
+    meshStatistics(bevelled).faces === 7 &&
+    meshStatistics(bevelled).nonManifoldEdges === 0 &&
+    Math.abs(meshStatistics(bevelled).volume - 0.995) < 1e-9,
+);
+const bevelledAll = applyMeshOperator(cube, {
+  type: 'bevelEdges',
+  edges: meshEdges(cube),
+  width: 0.1,
+  segments: 2,
+});
+check(
+  'bevel all edges segments manifold',
+  meshStatistics(bevelledAll).nonManifoldEdges === 0 &&
+    meshStatistics(bevelledAll).volume < 1 &&
+    meshStatistics(bevelledAll).volume > 0.9,
+);
+const looped = applyMeshOperator(cube, { type: 'loopCut', edge: [1, 5], cuts: 3 });
+check(
+  'loop cut x3 20v/18f manifold volume 1',
+  meshStatistics(looped).vertices === 20 &&
+    meshStatistics(looped).faces === 18 &&
+    meshStatistics(looped).nonManifoldEdges === 0 &&
+    Math.abs(meshStatistics(looped).volume - 1) < 1e-9,
+);
 // Edited mesh exports through glTF.
 const editedDocument = defaultSceneDocument();
 const editedCube = editedDocument.objects[0] as (typeof editedDocument.objects)[number];

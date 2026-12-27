@@ -810,3 +810,14 @@ Older entries: `docs/maintenance-log-archive.md`.
   conversion (GraphQL), delete/restore head branch. Client
   `thread-meta.tsx` wired into issue + PR detail. Issues/PRs share
   the issues endpoints for labels/assignees/milestone/lock/reactions.
+- 2026-12-27: 3D slice 4 bevel + loop cut (plan
+  `docs/plans/blender-editor.md`): `bevelEdges` (width/segments/
+  profile/clamp-overlap, offset-line face re-cut, profile strips,
+  miter seams, topological corner patches, coincident-point merge)
+  and `loopCut` (quad edge-ring walk, cuts, slide factor, open +
+  closed rings) as pure server operators in
+  `src/lib/blender/bevel-loop-cut.ts`, shared geometry extracted to
+  `mesh-geometry.ts`; Mesh menu + Ctrl+B/Ctrl+R + sidebar params;
+  unit tests 9/9 + smoke analytic checks, manifold-verified on
+  cube/cylinder/torus/sphere. Parity boxes annotated partial
+  (vertex bevel, modal tools, smoothness/even/flipped remain).
