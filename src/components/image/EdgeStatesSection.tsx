@@ -97,9 +97,9 @@ export function EdgeStatesSection({ doc, onDone }: { doc: Doc; onDone: () => voi
             <span
               className={
                 finding.severity === 'error'
-                  ? 'text-red-600'
+                  ? 'text-destructive'
                   : finding.severity === 'warning'
-                    ? 'text-amber-600'
+                    ? 'text-warning'
                     : 'opacity-60'
               }
             >
@@ -138,7 +138,7 @@ export function EdgeStatesSection({ doc, onDone }: { doc: Doc; onDone: () => voi
         <div className="max-h-48 overflow-auto">
           {(verifyQuery.data?.results ?? []).map((result) => (
             <div key={result.id} className={rowCls}>
-              <span className={result.pass ? 'text-green-600' : 'text-red-600'}>
+              <span className={result.pass ? 'text-success' : 'text-destructive'}>
                 {result.pass ? '✓' : '✗'}
               </span>
               <span className="font-medium">{result.id}</span>

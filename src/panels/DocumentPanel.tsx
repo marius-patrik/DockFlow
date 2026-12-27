@@ -1759,7 +1759,7 @@ function TemplatePreview({ doc }: { doc: unknown }) {
   return (
     <span
       aria-hidden="true"
-      className="pointer-events-none block aspect-[3/4] w-full overflow-hidden rounded-sm border border-zinc-200 bg-white px-2.5 py-2 text-left text-zinc-800 shadow-sm"
+      className="pointer-events-none block aspect-[3/4] w-full overflow-hidden rounded-sm border border-black/10 bg-white px-2.5 py-2 text-left text-black/80 shadow-sm"
     >
       {blocks.map((block, index) => (
         <span
@@ -1768,7 +1768,7 @@ function TemplatePreview({ doc }: { doc: unknown }) {
           className={
             block.kind === 'heading'
               ? `block truncate font-semibold ${block.level === 1 ? 'mb-1 text-[9px]' : 'mt-1 text-[7.5px]'}`
-              : 'block truncate text-[6.5px] leading-[1.5] text-zinc-600'
+              : 'block truncate text-[6.5px] leading-[1.5] text-black/60'
           }
         >
           {block.kind === 'listItem' ? `• ${block.text}` : block.text || '\u00a0'}
