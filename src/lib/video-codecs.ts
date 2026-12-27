@@ -367,8 +367,7 @@ export function classifyVideoCodec(input: {
   const codec = VIDEO_CODECS.find((c) => c.probeNames.includes(name)) ?? null;
   const bitDepth = pixFmtBitDepth(input.pixFmt);
   const hi10p =
-    codec?.id === 'h264' &&
-    (bitDepth === 10 || /high 10|hi10p/i.test(input.profile ?? ''));
+    codec?.id === 'h264' && (bitDepth === 10 || /high 10|hi10p/i.test(input.profile ?? ''));
   return {
     codec,
     matchedBy: codec ? 'probe' : 'none',
@@ -415,14 +414,18 @@ export function hdrPlan(input: {
       return {
         kind: 'dolby-vision',
         mode: 'status',
-        warnings: ['Dolby Vision profile 5 has no HDR10 base layer; colours would be wrong without DV decode.'],
+        warnings: [
+          'Dolby Vision profile 5 has no HDR10 base layer; colours would be wrong without DV decode.',
+        ],
         note: 'Status: Dolby Vision profile 5 needs a licensed DV decoder (§30); use an HDR10/HLG rendition instead.',
       };
     }
     return {
       kind: 'dolby-vision',
       mode: 'dv-base-layer',
-      warnings: ['Dolby Vision enhancement layer is not preserved; the HDR10/HLG base layer plays.'],
+      warnings: [
+        'Dolby Vision enhancement layer is not preserved; the HDR10/HLG base layer plays.',
+      ],
       note: `Dolby Vision profile ${profile}: base layer plays (${input.clientHdr ? 'HDR passthrough' : 'tone-mapped to SDR'}), DV metadata stated, not silently dropped.`,
     };
   }
@@ -438,13 +441,19 @@ export function hdrPlan(input: {
   }
   if (transfer === 'smpte2084' || transfer === 'pq') {
     if (primaries && primaries !== 'bt2020') {
-      warnings.push(`PQ transfer with ${primaries} primaries is unusual; primaries are honoured as tagged.`);
+      warnings.push(
+        `PQ transfer with ${primaries} primaries is unusual; primaries are honoured as tagged.`,
+      );
     }
     if (input.hdr10Plus) {
-      warnings.push('HDR10+ dynamic metadata is not preserved through transcode; static HDR10 metadata is.');
+      warnings.push(
+        'HDR10+ dynamic metadata is not preserved through transcode; static HDR10 metadata is.',
+      );
     }
     if (!input.hasStaticMetadata) {
-      warnings.push('No static mastering metadata (MaxCLL/FALL absent); tone mapping uses defaults.');
+      warnings.push(
+        'No static mastering metadata (MaxCLL/FALL absent); tone mapping uses defaults.',
+      );
     }
     return {
       kind: input.hdr10Plus ? 'hdr10plus' : 'hdr10',
@@ -502,7 +511,7 @@ export function displayGeometryPlan(input: {
   const sarDen = input.sarDen && input.sarDen > 0 ? input.sarDen : 1;
   const anamorphic = sarNum !== sarDen;
   const rawRotation = input.rotationOverride ?? input.rotationMetadata ?? 0;
-  const normalized = ((Math.round(rawRotation / 90) * 90) % 360 + 360) % 360;
+  const normalized = (((Math.round(rawRotation / 90) * 90) % 360) + 360) % 360;
   const rotation = normalized as 0 | 90 | 180 | 270;
   const rotated = rotation === 90 || rotation === 270;
   const warnings: string[] = [];
@@ -524,7 +533,9 @@ export function displayGeometryPlan(input: {
   } else if (stereoMode === 'frame-packed') {
     perEyeWidth = displayWidth;
     perEyeHeight = displayHeight;
-    warnings.push('Frame-packed MVC: per-eye decode depends on server MVC support; SBS/TAB renditions are the fallback.');
+    warnings.push(
+      'Frame-packed MVC: per-eye decode depends on server MVC support; SBS/TAB renditions are the fallback.',
+    );
   } else if (stereoMode === 'anaglyph') {
     perEyeWidth = displayWidth;
     perEyeHeight = displayHeight;
@@ -541,10 +552,14 @@ export function displayGeometryPlan(input: {
     perEyeHeight,
     warnings,
     note: [
-      anamorphic ? `Anamorphic SAR ${sarNum}:${sarDen} stretches ${width}×${height} to ${displayWidth}×${displayHeight}.` : 'Square pixels.',
+      anamorphic
+        ? `Anamorphic SAR ${sarNum}:${sarDen} stretches ${width}×${height} to ${displayWidth}×${displayHeight}.`
+        : 'Square pixels.',
       rotation
         ? `Rotation ${rotation}° ${input.rotationOverride != null ? 'from manual override' : 'from container metadata'} honoured.`
-        : 'No rotation.',
+        : input.rotationOverride != null
+          ? 'Manual override clears the metadata rotation.'
+          : 'No rotation.',
       stereoMode !== 'mono' ? `3D ${stereoMode}: ${perEyeWidth}×${perEyeHeight} per eye.` : '2D.',
     ].join(' '),
   };
@@ -599,20 +614,30 @@ export function videoCodecPlan(input: {
   const height = input.height ?? 0;
   const fps = input.fps ?? 0;
   if (width >= 7680 || height >= 4320) {
-    warnings.push('8K source: the rendition ladder caps at the client display; the 8K master is not streamed whole.');
+    warnings.push(
+      '8K source: the rendition ladder caps at the client display; the 8K master is not streamed whole.',
+    );
   } else if (width >= 3840 || height >= 2160) {
     reasons.push('4K source: ladder offers 2160p down to 360p, capped by display and bandwidth.');
   }
   if (fps > 60) {
-    warnings.push(`High frame rate (${Math.round(fps)} fps): direct where the display supports it, ladder renditions may cap at 60 fps.`);
+    warnings.push(
+      `High frame rate (${Math.round(fps)} fps): direct where the display supports it, ladder renditions may cap at 60 fps.`,
+    );
   }
   const interlaced = ['tt', 'bb', 'tb', 'bt'].includes((input.fieldOrder ?? '').toLowerCase());
   if (interlaced) {
-    reasons.push('Interlaced source: server deinterlaces (bwdif/yadif, §16) during transcode; direct playback states combing risk.');
+    reasons.push(
+      'Interlaced source: server deinterlaces (bwdif/yadif, §16) during transcode; direct playback states combing risk.',
+    );
   }
   if (classification.hasAlpha) {
-    reasons.push('Alpha channel present: VP9-alpha WebM keeps transparency over the panel background; H.264 renditions composite onto the background.');
-    warnings.push('Alpha-preserving transcode transport is partial: direct VP9-alpha plays with transparency today.');
+    reasons.push(
+      'Alpha channel present: VP9-alpha WebM keeps transparency over the panel background; H.264 renditions composite onto the background.',
+    );
+    warnings.push(
+      'Alpha-preserving transcode transport is partial: direct VP9-alpha plays with transparency today.',
+    );
   }
   if (hdr.mode === 'status') {
     return {
@@ -640,13 +665,23 @@ export function videoCodecPlan(input: {
   }
   const codec = classification.codec;
   if (classification.hi10p) {
-    reasons.push('Hi10P (10-bit H.264) is not browser-decodable: transparent server transcode to 8-bit, no user action.');
+    reasons.push(
+      'Hi10P (10-bit H.264) is not browser-decodable: transparent server transcode to 8-bit, no user action.',
+    );
   }
   if ((classification.bitDepth ?? 8) > 8 && !classification.hi10p) {
-    reasons.push(`${classification.bitDepth}-bit ${codec.label}: direct only where the client probes ${classification.bitDepth}-bit decode, otherwise server transcode.`);
+    reasons.push(
+      `${classification.bitDepth}-bit ${codec.label}: direct only where the client probes ${classification.bitDepth}-bit decode, otherwise server transcode.`,
+    );
   }
-  if (classification.chroma && classification.chroma !== '4:2:0' && classification.chroma !== 'mono') {
-    reasons.push(`${classification.chroma} chroma: client decode is rare; server transcode converts to 4:2:0.`);
+  if (
+    classification.chroma &&
+    classification.chroma !== '4:2:0' &&
+    classification.chroma !== 'mono'
+  ) {
+    reasons.push(
+      `${classification.chroma} chroma: client decode is rare; server transcode converts to 4:2:0.`,
+    );
   }
   const direct =
     Boolean(input.clientDirect) &&
@@ -656,7 +691,16 @@ export function videoCodecPlan(input: {
     hdr.mode !== 'tonemap-sdr';
   if (direct) {
     reasons.push(`Client probes ${codec.label} decode: plays direct, server only serves ranges.`);
-    return { action: 'direct', label: codec.label, status: codec.status, transcodeTarget: null, reasons, warnings, hdr, geometry };
+    return {
+      action: 'direct',
+      label: codec.label,
+      status: codec.status,
+      transcodeTarget: null,
+      reasons,
+      warnings,
+      hdr,
+      geometry,
+    };
   }
   reasons.push(
     codec.clientDirect === 'never'

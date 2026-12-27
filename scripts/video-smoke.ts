@@ -16,6 +16,7 @@ import {
   parseSinkProtocolInfo,
   rendererProfileById,
 } from '../src/lib/video-cast';
+import { classifyVideoCodec, codecsCatalogue, videoCodecPlan } from '../src/lib/video-codecs';
 import { classifyContainer, containerPlan, containersCatalogue } from '../src/lib/video-containers';
 import {
   buildConvertArgs,
@@ -1952,6 +1953,17 @@ check(
       'containersCatalogue' in videoRouter._def.procedures &&
       'containerPlan' in videoRouter._def.procedures &&
       'containerImageSequence' in videoRouter._def.procedures,
+  );
+  check(
+    'codecs catalogue + Hi10P/HDR plan (§3)',
+    codecsCatalogue().total === 22 &&
+      classifyVideoCodec({ codecName: 'h264', pixFmt: 'yuv420p10le' }).hi10p &&
+      videoCodecPlan({ codecName: 'prores', pixFmt: 'yuv422p10le' }).action === 'transcode' &&
+      videoCodecPlan({ codecName: 'hevc', dolbyVisionProfile: 5 }).action === 'status' &&
+      'codecsCatalogue' in videoRouter._def.procedures &&
+      'codecPlan' in videoRouter._def.procedures &&
+      'codecHdr' in videoRouter._def.procedures &&
+      'codecGeometry' in videoRouter._def.procedures,
   );
   await rm(path.join(process.cwd(), 'video-output', 'disc'), { recursive: true, force: true });
 
