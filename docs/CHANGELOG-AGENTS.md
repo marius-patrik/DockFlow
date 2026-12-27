@@ -3949,3 +3949,10 @@ Older entries: `docs/maintenance-log-archive.md`.
   whole-set refusal), exit-node advertising, DNS status parser,
   serve mapping detail/add/remove, peer whois panel action; EN/CS/SK;
   unit 7/7 new, remote-smoke all ok.
+
+- 2026-12-27 remote slice 4: account list/switch (`switch --list`
+  parser), Tailnet Lock status parser (enabled/disabled/unknown,
+  needs-signature), route-approval readout (`approvedRoutes`/
+  `pendingRoutes` from self AllowedIPs), SSH-server toggle, serve
+  mapping path input; EN/CS/SK +11 keys; unit 5/5 new,
+  remote-smoke all ok.

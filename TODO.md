@@ -4,7 +4,9 @@
 
 - [x] Slice 1: managed client, login, serve/funnel, peers, Remote tab
 - [x] Slice 2: netcheck, whois, Taildrop, daemon supervision/SOCKS5, key-expiry warnings
-- [ ] Slice 3 candidates: serve multiple services, account switching, subnet-route approval readout
+- [x] Slice 3: subnet routes, exit-node advertising, DNS status, serve mappings, peer whois
+- [x] Slice 4: account switching, Tailnet Lock status, route-approval readout, SSH toggle, serve path
+- [ ] Slice 5 candidates: live login/serve verification (needs Patrik auth), macOS/Windows managed install, daemon autostart across API restarts, Settings → Remote deep link
 
 ## Social login credentials (code done, credentials pending)
 
