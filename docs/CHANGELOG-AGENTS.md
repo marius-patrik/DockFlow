@@ -2424,3 +2424,11 @@ Older entries: `docs/maintenance-log-archive.md`.
   submenu renderer and `MenuState` type (previously undefined) extracted
   to `src/components/context-menu/*`; behaviour identical (builder unit
   tests 4/4, Biome clean apart from pre-existing naming warnings).
+- 2026-12-27 styling §Y verification gates: `scripts/parity-count.ts`
+  discovers every `docs/parity/*.md` + STYLING-ENGINE + UX-IMPROVEMENTS
+  (verify reports each + total, was sheet/slide/document only);
+  ratchets gain shrink-only `shellHardcodedColours` (baseline 1) +
+  `shellArbitraryPx` (69) over shell components and a broadened
+  `profileIdentityBranches` (all comparison forms, baseline 0).
+  ColourPicker checkerboard now derives from `--muted-foreground`.
+  Unit tests 8/8 new. STYLING-ENGINE 180 done / 56 open.

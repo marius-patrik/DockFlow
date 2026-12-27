@@ -8,6 +8,8 @@
   "eslintDisable": 5,
   "paletteColorClasses": 15,
   "profileIdentityBranches": 0,
+  "shellHardcodedColours": 1,
+  "shellArbitraryPx": 69,
   "agentsMdLines": 460,
   "maxFileLines": 2236,
   "filesOver800Lines": 31,

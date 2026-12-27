@@ -437,8 +437,7 @@ reference/history load just-in-time). Update it same-change.
   (`bun scripts/ci-classify.ts <log> --diff <patch>` detects it).
   Every bug fix lands with a regression test; new pure lib gets unit +
   property tests where an invariant exists.
-- Ratchets only shrink (`scripts/ratchets.ts`: any/as/suppressions +
-  this file's line count — adding a rule means deleting/pruning
+- Ratchets only shrink (`scripts/ratchets.ts`: any/as/suppressions, profile-identity branches (0), shell hardcoded colours/arbitrary-px, this file's line count — adding a rule means deleting/pruning
   elsewhere; rule added only after the same mistake twice); coverage
   floor only rises (`scripts/coverage-ratchet.ts`, baseline
   `coverage-baseline.json`). This file
