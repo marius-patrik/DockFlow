@@ -3801,3 +3801,13 @@ Older entries: `docs/maintenance-log-archive.md`.
   section; 9 new `image.*` auto-MCP, 323 image tools). Verified
   unit tests 10/10 new, verification probes 12/12, smoke slice-23
   checks. Compound parity boxes stay unchecked (602 open).
+
+- 2026-12-27 styling §A colour formats: `parseCssColor` now resolves
+  hsl/hsla (all hue units), named colours (148), percentage/`none`
+  channels and recursive `color-mix()` in srgb/srgb-linear/hsl/oklab/
+  oklch/lab/lch with spec percentage normalisation + alpha scaling;
+  alpha always read from the value. New `isCssColor` validator is the
+  single colour check for settings fields (var()/relative/system
+  colours pass as browser-resolved). STYLING-ENGINE §A colour-format
+  and alpha boxes flipped. Contract
+  `docs/plans/styling-colour-formats.md`.

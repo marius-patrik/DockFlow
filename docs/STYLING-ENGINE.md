@@ -244,10 +244,15 @@ parameter values. Every row must be a Dockflow parameter:
   profiles (migration map)
 - [ ] Contrast pairs declared per token pair; editor warns below
   WCAG AA (see §K)
-- [ ] Colour format freedom: hex/oklch/lab/color-mix accepted
-  everywhere a colour var is consumed
-- [ ] Alpha is part of the colour value, never a separate opacity
-  hack in components
+- [x] Colour format freedom: hex/rgb/hsl/oklch/oklab/lab/lch/color()/
+  named colours/color-mix (recursive, 7 mix spaces) accepted everywhere
+  a colour var is consumed — `parseCssColor` resolves them for canvas
+  consumers (Monaco/xterm/picker), `isCssColor` is the one validator
+  for settings/theme values (var()/relative/system colours pass as
+  browser-resolved)
+- [x] Alpha is part of the colour value, never a separate opacity
+  hack in components (hex alpha digits, `/ alpha`, mix alpha scaling;
+  picker emits #rrggbbaa, `withAlpha` rewrites the value itself)
 
 ## B. Layout regions & geometry
 

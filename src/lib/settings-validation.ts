@@ -4,6 +4,7 @@
  * stays out of the shell chunk (perf budget).
  */
 import { z } from 'zod';
+import { isCssColor } from '@/lib/color/is-css-color';
 import type { SettingField, SettingsValues } from '@/lib/settings';
 import { ALL_FIELDS } from '@/lib/settings-schema';
 
@@ -27,9 +28,9 @@ function fieldSchema(field: SettingField): z.ZodType {
     case 'color':
       return z
         .string()
-        .regex(
-          /^(#[0-9a-fA-F]{3,8}|rgba?\([^)]+\)|oklch\([^)]+\)|transparent)$/,
-          'Use a hex, rgba() or oklch() colour',
+        .refine(
+          isCssColor,
+          'Use a CSS colour: hex, rgb(), hsl(), oklch(), lab(), color-mix() or a named colour',
         );
     case 'date':
       return field.required

@@ -13,7 +13,7 @@ export { rgbaToHex } from '@/lib/color/rgba-to-hex';
  * Proper colour picker (react-colorful) used everywhere colours are edited:
  * theme variables, accent colour, omnibar backdrop, settings colour fields.
  * The popover picker works in hex+alpha; the text input accepts and
- * preserves any CSS colour (hex, rgba(), oklch(), …). Picking a colour
+ * preserves any CSS colour (hex, hsl(), oklch(), lab(), color-mix(), named, …). Picking a colour
  * emits #rrggbb, or #rrggbbaa when alpha < 1.
  */
 
@@ -71,7 +71,7 @@ export function ColorPicker({
       <Input
         id={id}
         value={value}
-        placeholder="#rrggbb / rgba() / oklch()"
+        placeholder="#rrggbb / hsl() / oklch() / color-mix()"
         className={cn('font-mono text-xs', inputClassName)}
         onChange={(event) => onChange(event.target.value)}
       />
