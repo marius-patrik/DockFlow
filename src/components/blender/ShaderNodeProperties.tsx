@@ -216,19 +216,30 @@ export function ShaderNodeProperties({ material, images = [], onOperator }: Prop
                   className="block text-xs text-muted-foreground"
                 >
                   {prop}
-                  <Input
-                    id={`shader-prop-text-${prop}`}
-                    aria-label={prop}
-                    value={String(value)}
-                    onChange={(e) =>
-                      onOperator('setProp', {
-                        nodeId: selected.id,
-                        prop,
-                        propValue:
-                          typeof value === 'number' ? Number(e.target.value) || 0 : e.target.value,
-                      })
-                    }
-                  />
+                  {typeof value === 'number' ? (
+                    <NumericInput
+                      id={`shader-prop-text-${prop}`}
+                      aria-label={prop}
+                      step={0.05}
+                      value={value}
+                      onChange={(propValue) =>
+                        onOperator('setProp', { nodeId: selected.id, prop, propValue })
+                      }
+                    />
+                  ) : (
+                    <Input
+                      id={`shader-prop-text-${prop}`}
+                      aria-label={prop}
+                      value={String(value)}
+                      onChange={(e) =>
+                        onOperator('setProp', {
+                          nodeId: selected.id,
+                          prop,
+                          propValue: e.target.value,
+                        })
+                      }
+                    />
+                  )}
                 </label>
               ),
             )}

@@ -177,4 +177,48 @@ describe('numeric input adoption (phases 34-39)', () => {
     expect(panel).not.toContain('type="number"');
     expect(panel).not.toContain('Number(event.target.value)');
   });
+
+  test('wave 10 surfaces render shared controls (phase 43)', () => {
+    const adopted = [
+      'src/components/document/DocumentStylesPane.tsx',
+      'src/components/document/DocumentHeaderFooterBar.tsx',
+      'src/components/document/WysiwygEditor.tsx',
+      'src/panels/DocumentPanel.tsx',
+      'src/components/github/settings-actions.tsx',
+      'src/components/github/refs.tsx',
+      'src/components/ShellEditPanel.tsx',
+      'src/panels/SearchEditorPanel.tsx',
+      'src/components/blender/EditModeSidebar.tsx',
+      'src/components/blender/BrushTextureControls.tsx',
+      'src/components/blender/UvProperties.tsx',
+      'src/components/blender/BakeProperties.tsx',
+      'src/components/blender/ShaderNodeProperties.tsx',
+    ];
+    for (const path of adopted) {
+      const source = read(path);
+      expect(source).toContain('NumericInput');
+      expect(source).not.toContain('type="number"');
+      expect(source).not.toContain('Number(event.target.value) ||');
+      expect(source).not.toContain('Number(e.target.value) ||');
+    }
+    // Optional fields keep empty = inherit/continue/unset.
+    expect(read('src/components/document/DocumentStylesPane.tsx')).toContain(
+      'value={editing.character.format?.fontSizePt ?? null}',
+    );
+    expect(read('src/components/document/DocumentHeaderFooterBar.tsx')).toContain(
+      'startAt: startAt === null ? null : Math.round(startAt)',
+    );
+    // String state became number state; payload shapes unchanged.
+    expect(read('src/components/github/settings-actions.tsx')).toContain('useState(0)');
+    expect(read('src/components/github/settings-actions.tsx')).toContain(
+      'waitTimer: Math.round(waitTimer)',
+    );
+    expect(read('src/components/github/refs.tsx')).toContain(
+      'requiredReviewCount: Math.round(reviews)',
+    );
+    // Bounds/units the old markup declared.
+    expect(read('src/components/blender/EditModeSidebar.tsx')).toContain('id="loop-factor"');
+    expect(read('src/panels/SearchEditorPanel.tsx')).toContain('max={10}');
+    expect(read('src/components/document/WysiwygEditor.tsx')).toContain('unit="%"');
+  });
 });
