@@ -1879,3 +1879,8 @@ Older entries: `docs/maintenance-log-archive.md`.
   `src/lib/profile-diff/`); unit test round-trips dock/rail settings +
   theme vars through profile export/import and asserts every dock/rail
   key is theme-managed. STYLING-ENGINE 173→175 done / 61 open.
+- 2026-12-27: Code-quality slice: SettingsPanel split 1560 → 996 —
+  PinnedPanelsEditor, KeybindingsEditor and SettingFieldControl (with
+  its lazy colour picker) extracted verbatim to
+  `src/components/settings/*`; behaviour identical, Biome clean on
+  touched files apart from pre-existing panel warnings.
