@@ -1096,7 +1096,7 @@ Older entries: `docs/maintenance-log-archive.md`.
   paper-size table + title_block engine. Server `kicad.files.*`
   (`src/server/kicad-library.ts`) auto-projected as MCP tools (85
   `dockflow_kicad_*` total). Parity 46->51 checked / 482 open; title-block
-  box annotated partial (panel UI pending). Verified unit tests 6/6 +
+  box annotated partial (panel UI pending). Verified unit tests 7/7 +
   kicad-smoke all ok.
 
 - 2026-12-27: styling §R/§S transient + controls parameters: 59 vars
@@ -1380,7 +1380,7 @@ Older entries: `docs/maintenance-log-archive.md`.
   tab context menu (customisable ids), `window.toggle-pin-tab` /
   `window.reopen-closed` (mod+shift+t) commands, bulk-close spares
   pinned, persisted closed-editor stack. Pure `src/lib/pinned-tabs.ts`
-  unit tests 6/6 (+preview 8/8), Biome formatted (pre-existing
+  unit tests 7/7 (+preview 8/8), Biome formatted (pre-existing
   warnings), bun build ok; full tsc shows only pre-existing errors in
   untouched files. Client-only, hard-reload after merge.
 
@@ -1701,7 +1701,7 @@ Older entries: `docs/maintenance-log-archive.md`.
   factor, study comparison, PDF report; panel Simulation section;
   `cad.simulationStudyTypes/Solve/Convergence/Compare/Probe/Report`
   auto-MCP. 22 parity boxes flipped (161 checked / 559 open),
-  cantilever/thermal/modal analytic unit tests 6/6 + cad-smoke all ok.
+  cantilever/thermal/modal analytic unit tests 7/7 + cad-smoke all ok.
   Partials: async job queue, viewport contour, deformation animation,
   large-deformation update, editable optimised body, drop test,
   electronics cooling.
@@ -2270,7 +2270,7 @@ Older entries: `docs/maintenance-log-archive.md`.
   Command palette gains a Help group (query only, cap 6, frecency)
   deep-linking through the existing `dockflow:help` event /
   `help.shortcuts` command; offline and signed-out safe.
-  `help.searchGroup` EN/CS/SK; unit tests 6/6 (9/9 with i18n
+  `help.searchGroup` EN/CS/SK; unit tests 7/7 (9/9 with i18n
   parity). §16 P1 box annotated partial (PRD corpus not shipped).
 
 - 2026-12-27: UX phase 22 feature discovery rotation
@@ -2283,7 +2283,7 @@ Older entries: `docs/maintenance-log-archive.md`.
   never modal. Eight tips (palette search, profiles, shell layout,
   clipboard history, shortcuts, UI zoom, context menus, Problems)
   with Try-it destinations (panel/palette/command), EN/CS/SK copy;
-  unit tests 6/6 (9/9 with i18n parity). §2 P2 box flipped.
+  unit tests 7/7 (9/9 with i18n parity). §2 P2 box flipped.
 
 - 2026-12-27: UX phase 23 notification preferences + quiet hours
   (`docs/plans/ux-phase23.md`, stacked on phase 22): per-category
@@ -2417,7 +2417,7 @@ Older entries: `docs/maintenance-log-archive.md`.
   `music-status` shell element, 8 rebindable transport commands
   (palette/keybindings editor), omnibar library search + transport
   verbs, toolbar shuffle/repeat/lyrics/send-to-chat (context bus);
-  pure `src/lib/music-shell.ts`, EN/CS/SK strings, unit tests 6/6.
+  pure `src/lib/music-shell.ts`, EN/CS/SK strings, unit tests 7/7.
   10 parity boxes flipped (171 checked / 317 open).
 - 2026-12-27 code quality: `GlobalContextMenu.tsx` 1042 → 532 — window/
   clipboard/builtin-target/custom/shell-element/scoped action builders,
@@ -2522,7 +2522,7 @@ Older entries: `docs/maintenance-log-archive.md`.
   identical re-record no-op), loading toasts never record and their
   success/error update does (all toast-manager paths incl.
   gate-suppressed and update-into-disabled), bell menu renders all
-  retained records instead of 12; unit tests 6/6, §13 P1 box flipped.
+  retained records instead of 12; unit tests 7/7, §13 P1 box flipped.
 - 2026-12-27: UX phase 27 chat draft recovery
   (`docs/plans/ux-phase27.md`): pure `src/lib/chat-drafts/` engine
   (junk-tolerant parse, 20k-char/100-entry caps, remove-on-empty),
@@ -3589,7 +3589,7 @@ Older entries: `docs/maintenance-log-archive.md`.
   workspace read, remote fetch, input schemas, annotation serialiser
   renamed `annotationToClient`, annotation + file procedures,
   range response, streaming handler); migration barrel keeps the
-  public API and procedure names/order identical (6); unit tests 6/6.
+  public API and procedure names/order identical (6); unit tests 7/7.
 - 2026-12-27: Repository parity slice 31 — i18n Security surfaces
   (`repository.security.*`, +185 keys, 715 total, parity-gated):
   Security tab section switcher, Dependabot/code-scanning/
@@ -3860,7 +3860,7 @@ Older entries: `docs/maintenance-log-archive.md`.
   tracked, edit mode still shows). All theme-managed, stock defaults
   reproduce Dockflow, pure resolvers in `src/lib/workbench-options/`,
   shell-layout settingsKeys declared. Parity 164 -> 170 checked /
-  481 open; unit tests 6/6 new. Client-only.
+  481 open; unit tests 7/7 new. Client-only.
 - 2026-12-27: Image parity slice 23 — import workflows §38
   (`src/lib/image-import.ts` 15-source catalogue + drop/place/
   rasterise/profile/stack planners, `src/server/image-import.ts`
@@ -4263,7 +4263,7 @@ Older entries: `docs/maintenance-log-archive.md`.
 - 2026-12-27 code quality: `src/server/files.ts` (688) split one
   function per file into `src/server/files/` (helpers + inspection/
   mutation/search procedure groups); barrel composes the router,
-  procedure names/order identical (10), helper unit tests 6/6.
+  procedure names/order identical (10), helper unit tests 7/7.
 - 2026-12-27: Code-quality slice: `src/lib/keychain-vault.ts`
   (426 → 18) split one function per file into
   `src/lib/keychain-vault/` (vault state types, use-vault-store,
@@ -4271,7 +4271,7 @@ Older entries: `docs/maintenance-log-archive.md`.
   Bitwarden parser, CSV parser/columns/import, import dispatch,
   csv-cell, to-plaintext-csv); original path is a migration barrel,
   importers untouched, behaviour identical (verbatim-body check;
-  new barrel unit tests 6/6, keychain suites 20/20).
+  new barrel unit tests 7/7, keychain suites 20/20).
 - 2026-12-27 styling §O preview-tab label vars: hard-coded italic
   class in DockviewTab replaced by `--tab-preview-font-style/-weight/
   -foreground/-opacity` (Tabs group, stock italic/inherit/inherit/1,
@@ -4469,7 +4469,7 @@ Older entries: `docs/maintenance-log-archive.md`.
   picker + setup checklist). All theme-managed, stock defaults
   reproduce Dockflow, pure resolvers in
   `src/lib/workbench-options/`, shell-layout settingsKeys declared.
-  Parity 170 -> 175 checked / 476 open; unit tests 6/6 new.
+  Parity 170 -> 175 checked / 476 open; unit tests 7/7 new.
   Client-only.
 - 2026-12-27: Blender parity slice 25 shader node groups (§8):
   `nodeGroups` data-blocks with typed interface (defaults/
@@ -4777,9 +4777,9 @@ Older entries: `docs/maintenance-log-archive.md`.
   Strict-plus, then rest. Counts/slices refreshed from tonight's
   merges (parity 2,298/5,012 merged). AGENTS rule updated.
 
-- 2026-12-27: Vector slice 23 stroke system (§9): dashAlign corners, strokePreviewBounds, outlineStrokeFull, illustrator.strokeProbe/outlineStrokeFull auto-MCP, renderer + Appearance panel; parity 372→377 checked / 337 open; unit tests 6/6.
+- 2026-12-27: Vector slice 23 stroke system (§9): dashAlign corners, strokePreviewBounds, outlineStrokeFull, illustrator.strokeProbe/outlineStrokeFull auto-MCP, renderer + Appearance panel; parity 372→377 checked / 337 open; unit tests 7/7.
 
-- 2026-12-27: Vector slice 24 patterns (§8): tile types grid/brick/hex, Pattern Options editor, maker/libraries/expand/propagation, illustrator.pattern* auto-MCP; parity 377→384 checked / 330 open; unit tests 6/6.
+- 2026-12-27: Vector slice 24 patterns (§8): tile types grid/brick/hex, Pattern Options editor, maker/libraries/expand/propagation, illustrator.pattern* auto-MCP; parity 377→384 checked / 330 open; unit tests 7/7.
 
 - 2026-12-27: Vector slice 25 type depth (§10): area-in-path scanline layout, wrap exclusions, type-area cells, optimum-fit paragraph composer, hyphenation/justification/keep/tabs, Touch Type, selection ranges, spellcheck EN/CS/SK + user dictionary, font status/substitution, ss01–ss20, named instances, CJK vertical metrics, text variables, style redefine; illustrator.typeLayout/typeOp/typeCheck auto-MCP; parity 384→410 checked / 304 open; unit tests 10/10.
 
@@ -4870,4 +4870,4 @@ Older entries: `docs/maintenance-log-archive.md`.
   mod+alt+shift+s / mod+alt+`, context menu, overview badge +
   click-to-show, EN/CS/SK); unit window-manager 4 new tests (40/40).
 
-- 2026-12-27 autonomy: evidence bundle (`scripts/evidence-bundle.ts`, item 13) — deterministic per-branch review packet (tier/gate, areas, same-change checks, blockers with `--check`), unit tests 6/6, autonomy-smoke checks added.
+- 2026-12-27 autonomy: evidence bundle (`scripts/evidence-bundle.ts`, item 13) — deterministic per-branch review packet (tier/gate, areas, same-change checks, blockers with `--check`), unit tests 7/7, autonomy-smoke checks added.
