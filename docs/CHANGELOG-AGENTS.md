@@ -1626,3 +1626,12 @@ Older entries: `docs/maintenance-log-archive.md`.
   checked / 404 open); verified unit tests 14/14 + kicad-smoke real
   ngspice OP/AC runs. On-canvas probe placement, schematic-text
   directives and setup Postgres sync remain partial.
+- 2026-12-27: PCB slice 15 manufacturing outputs §9 completion: Gerber
+  aperture-macro/format/unit/origin + Excellon zero/unit/origin/header
+  options, position Gerber + DNP/variant, fab presets
+  (JLCPCB/PCBWay/Aisler/Eurocircuits), IPC-2581C, ODB++, layer plots
+  SVG/DXF/HPGL/PS/PDF, assembly/fabrication drawings, interactive HTML
+  BOM, job sets + zip + manifest, fingerprint stale detection, variant
+  bundles; output router extracted (`src/server/kicad-output.ts`),
+  Outputs sub-editor tab; 164 kicad MCP tools, 18 parity boxes flipped
+  (145 checked / 386 open), unit tests 13/13 + kicad-smoke all ok.

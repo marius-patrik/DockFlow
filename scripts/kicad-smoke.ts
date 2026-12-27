@@ -738,6 +738,82 @@ check(
     kicadTools.some((tool) => tool.name === 'dockflow_kicad_spice_sweep') &&
     kicadTools.some((tool) => tool.name === 'dockflow_kicad_spice_models'),
 );
+
+// Slice 15: manufacturing outputs completion.
+const outputs15 = await import('../src/lib/kicad/manufacturing-outputs');
+const {
+  boardFingerprint: fingerprint15,
+  plotGerbers: gerbers15,
+  plotDrill: drill15,
+  positionFile: position15,
+  preflight: preflight15,
+} = await import('../src/lib/kicad/manufacturing');
+check(
+  'gerber inch/5-decimal/aperture-macro options',
+  gerbers15(board, { units: 'inch', decimalPlaces: 5, apertureMacros: true })[0]?.content.includes(
+    '%MOIN*%',
+  ) === true &&
+    gerbers15(board, { apertureMacros: true })[0]?.content.includes('%AMRoundRect*') === true,
+);
+check(
+  'drill zero suppression + minimal header',
+  drill15(board, { separate: false, zeros: 'suppress-leading' })[0]?.content.includes(
+    'METRIC,LZ',
+  ) === true &&
+    drill15(board, { separate: false, minimalHeader: true })[0]?.content.includes(';DRILL file') ===
+      false,
+);
+check(
+  'position gerber + DNP filter',
+  position15(board, { format: 'gerber' }).content.includes('Component') &&
+    !position15(board, { dnpReferences: ['R1'] }).content.includes('R1,'),
+);
+check(
+  'jlcpcb fab preset naming',
+  outputs15.fabBundle(board, 'jlcpcb', 'divider').some((f) => f.filename === 'divider.GTL') &&
+    outputs15.fabBundle(board, 'jlcpcb', 'divider').some((f) => f.filename === 'divider.DRL'),
+);
+check(
+  'ipc2581 + odb++ structure',
+  outputs15.ipc2581File(board, schematic, 'divider').content.includes('<IPC-2581') &&
+    outputs15.odbPlusFiles(board, 'divider').some((f) => f.filename === 'matrix/matrix'),
+);
+check(
+  'layer plots all formats + drawings',
+  outputs15.plotLayer(board, 'F.Cu', 'pdf').content.startsWith('%PDF') &&
+    outputs15.plotLayer(board, 'F.Cu', 'dxf').content.includes('ENTITIES') &&
+    outputs15.plotLayer(board, 'F.Cu', 'hpgl').content.includes('IN;') &&
+    outputs15.assemblyDrawing(board, 'top', 'svg').content.includes('Assembly drawing') &&
+    outputs15.fabricationDrawing(board, 'svg').content.includes('Drill table'),
+);
+const job15 = outputs15.BUILTIN_JOBS.find((entry) => entry.name === 'Full release');
+const jobResult15 = job15
+  ? outputs15.runOutputJob(board, schematic, job15, {
+      projectName: 'divider',
+      dnpReferences: ['R2'],
+    })
+  : null;
+check(
+  'full release job set + manifest + fingerprint',
+  Boolean(jobResult15?.files.some((f) => f.filename.endsWith('MANIFEST.txt'))) &&
+    jobResult15?.fingerprint === fingerprint15(board) &&
+    preflight15(board, 'deadbeef').stale === true,
+);
+check(
+  'interactive bom + variant bundle',
+  outputs15.interactiveBomHtml(board, schematic).content.includes('data-ref="R1"') &&
+    outputs15
+      .variantBundle(board, schematic, 'lite', ['R2'])
+      .some((f) => f.filename.includes('dnp-report')),
+);
+check(
+  'MCP output tools projected (slice 15)',
+  kicadTools.some((tool) => tool.name === 'dockflow_kicad_output_runJob') &&
+    kicadTools.some((tool) => tool.name === 'dockflow_kicad_output_fabBundle') &&
+    kicadTools.some((tool) => tool.name === 'dockflow_kicad_output_ipc2581') &&
+    kicadTools.some((tool) => tool.name === 'dockflow_kicad_output_odbPlus'),
+);
+
 console.log(`  kicad tools total: ${kicadTools.length}`);
 
 console.log(`  tools: ${kicadTools.map((tool) => tool.name).join(', ')}`);

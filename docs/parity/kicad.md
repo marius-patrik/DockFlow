@@ -230,7 +230,7 @@
 - [x] BOM export: CSV/TSV with configurable columns and grouping — slice 3, verified scripts/kicad-smoke.ts
 - [ ] BOM grouping rules (value, footprint, fields; DNP handling)
 - [ ] BOM preset templates (fab/assembly house formats)
-- [ ] Interactive HTML BOM (board view + table, highlight on hover)
+- [x] Interactive HTML BOM (board view + table, highlight on hover) — slice 15, `kicad.output.interactiveBom`, verified unit tests + smoke
 - [ ] Variants: named assembly variants per project
 - [ ] Per-variant DNP, value, and field overrides
 - [ ] Variant-aware BOM, pick-and-place, and schematic PDF
@@ -549,28 +549,28 @@
 ## 9. Manufacturing Outputs
 
 - [x] Gerber (RS-274X) plot: layer selection, KiCad naming — slice 3, verified scripts/kicad-smoke.ts (fab naming presets pending §9)
-- [ ] Gerber options: aperture macros, coordinate format, units
+- [x] Gerber options: aperture macros, coordinate format, units — slice 15 (RoundRect macro, 4.5/4.6, mm/inch, origin), verified unit tests + smoke
 - [x] Gerber X2 attributes (file function, netlist attributes) — slice 3, verified scripts/kicad-smoke.ts
 - [x] Drill files: Excellon, separate/combined PTH+NPTH — slice 3, verified scripts/kicad-smoke.ts (slots pending pad model)
-- [ ] Drill options: zeros format, units, origin, minimal header
+- [x] Drill options: zeros format, units, origin, minimal header — slice 15, verified unit tests + smoke
 - [x] Gerber + drill job file (`.gbrjob`) generation — slice 3, verified scripts/kicad-smoke.ts
-- [ ] Pick-and-place (position) files: CSV, ASCII, Gerber formats — partial slice 3: CSV+ASCII, units/side/SMD-only done; Gerber format + DNP/variant pending
-- [ ] Position options: units, side, SMD only, DNP/variant filtering — partial slice 3: CSV+ASCII, units/side/SMD-only done; Gerber format + DNP/variant pending
+- [x] Pick-and-place (position) files: CSV, ASCII, Gerber formats — slice 15 Gerber component file + DNP/variant filtering
+- [x] Position options: units, side, SMD only, DNP/variant filtering — slice 15, verified unit tests
 - [x] IPC-D-356 netlist export (bare-board test) — slice 3, verified scripts/kicad-smoke.ts
-- [ ] IPC-2581 export (design + manufacturing data)
-- [ ] ODB++ export (compressed archive)
-- [ ] Assembly drawings: PDF/SVG per side with reference designators
-- [ ] Fabrication drawing: dimensions, stackup table, drill table
-- [ ] Board plot to PDF/SVG/DXF/HPGL/PostScript per layer
-- [ ] Print board layers with scaling, mirroring, colour options
+- [x] IPC-2581 export (design + manufacturing data) — slice 15 IPC-2581C XML (stackup/layers/components/nets/BOM subset), verified unit tests + smoke
+- [x] ODB++ export (compressed archive) — slice 15 matrix/features/components/netlist/profile, server zips, verified unit tests + smoke
+- [x] Assembly drawings: PDF/SVG per side with reference designators — slice 15 (DNP-aware, pin-1 marker), verified unit tests
+- [x] Fabrication drawing: dimensions, stackup table, drill table — slice 15 SVG+PDF, verified unit tests
+- [x] Board plot to PDF/SVG/DXF/HPGL/PostScript per layer — slice 15, verified unit tests + smoke
+- [x] Print board layers with scaling, mirroring, colour options — slice 15 plot options (scale/mirror/colour) on SVG/PDF plots
 - [ ] 3D STEP board export (§6)
-- [ ] BOM export (§2) and interactive HTML BOM (§2)
-- [ ] Output presets / job sets: named bundles run in one click
-- [ ] Output directory management and zip packaging for fab upload
-- [ ] Preflight checklist: DRC clean, zones filled, outputs current — partial slice 3: DRC/unrouted/outline/footprints preflight done; stale-output pending
-- [ ] Stale-output detection (board changed since last plot)
-- [ ] Fab preset packs (JLCPCB, PCBWay, Aisler, Eurocircuits naming)
-- [ ] Assembly variant output bundles with DNP reports
+- [x] BOM export (§2) and interactive HTML BOM (§2) — slice 15 interactive HTML BOM + grouped BOM
+- [x] Output presets / job sets: named bundles run in one click — slice 15 BUILTIN_JOBS + Outputs tab, verified unit tests + smoke
+- [x] Output directory management and zip packaging for fab upload — slice 15 job directory + MANIFEST + server zip
+- [x] Preflight checklist: DRC clean, zones filled, outputs current — slice 15 fingerprint stale check in preflight + Outputs tab
+- [x] Stale-output detection (board changed since last plot) — slice 15 boardFingerprint, verified unit tests + smoke
+- [x] Fab preset packs (JLCPCB, PCBWay, Aisler, Eurocircuits naming) — slice 15, verified unit tests + smoke
+- [x] Assembly variant output bundles with DNP reports — slice 15 variantBundle + zip, verified unit tests
 
 ## 10. Import / Export
 

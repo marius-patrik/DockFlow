@@ -83,7 +83,20 @@ library text, OP/DC/AC/tran/noise/TF/PZ/disto analyses, parameter
 sweep + seeded Monte Carlo, tuner sliders, waveform viewer with
 cursors/measurements/FFT/magnitude-phase, convergence diagnostics and
 option presets, CSV/netlist export, named setups; `src/lib/kicad/spice.ts`,
-`kicad.spice.*` MCP tools (155 kicad tools), Simulation sub-editor tab)
+`kicad.spice.*` MCP tools (155 kicad tools), Simulation sub-editor tab) + slice 15 (manufacturing outputs §9
+completion: Gerber aperture-macro/coordinate-format/unit/origin options,
+Excellon zero/unit/origin/minimal-header options, pick-and-place Gerber
++ DNP/variant filtering, fab preset packs JLCPCB/PCBWay/Aisler/
+Eurocircuits/KiCad naming, IPC-2581C XML, ODB++ archive structure,
+per-layer SVG/DXF/HPGL/PostScript/PDF plots with scale/mirror/colour,
+assembly + fabrication drawings SVG/PDF, interactive HTML BOM, named
+job sets with directory + manifest + server zip packaging, board
+fingerprint stale-output detection in preflight, variant bundles with
+DNP reports; `src/lib/kicad/manufacturing-outputs.ts` +
+`manufacturing-plots.ts`, output router extracted to
+`src/server/kicad-output.ts`, `kicad.output.*` MCP tools (164 kicad
+tools), Outputs sub-editor tab with preflight/preset/job/variant
+controls + assembly preview)
 implemented
 2026-12-27; tracked in
 `docs/parity/kicad.md`. Positive statements only;
