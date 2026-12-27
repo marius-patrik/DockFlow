@@ -108,9 +108,10 @@ import {
 } from '@/lib/layout';
 import { useSetting } from '@/lib/settings';
 import type { ShellElementInstance, ShellRegionId } from '@/lib/shell-layout';
+import { resolveWindowTitleText } from '@/lib/window-title/resolve-window-title-text';
 import { mergeMenuItems, type ToolbarAction, useActiveToolbarContributions } from '@/lib/toolbar';
 import { useTRPC } from '@/lib/trpc';
-import { useAppStore } from '@/store/app-store';
+import { activeFilePathFromPanelId, useAppStore } from '@/store/app-store';
 
 /**
  * Renderers for shell-layout elements (see lib/shell-layout.ts registry).
@@ -588,6 +589,28 @@ function DbHealthElement({ region }: ShellElementProps) {
   );
 }
 
+/** Window title text (STYLING-ENGINE §L): the `window.title` template
+ *  expanded live, else the active panel name. Alignment/font/colour are
+ *  --window-title-* theme vars consumed in index.css; the element grows
+ *  by default so centre alignment is meaningful in a bar. */
+function WindowTitleElement({ region }: ShellElementProps) {
+  const template = useSetting<unknown>('window.title');
+  const activePanelId = useAppStore((state) => state.activePanelId);
+  const text = resolveWindowTitleText({
+    template,
+    activeFilePath: activeFilePathFromPanelId(activePanelId),
+    activePanelTitle: activePanelId ? panelTitle(activePanelId) : null,
+  });
+  return (
+    <span
+      data-window-title=""
+      className={region === 'sidebar' ? 'px-(--tab-spacing) py-1' : undefined}
+    >
+      <span className="block truncate">{text}</span>
+    </span>
+  );
+}
+
 function ActivePanelElement({ region }: ShellElementProps) {
   const activePanelId = useAppStore((state) => state.activePanelId);
   const panelIds = useAppStore((state) => state.panelIds);
@@ -908,6 +931,7 @@ export const SHELL_ELEMENT_RENDERERS: Record<string, ComponentType<ShellElementP
   'secondary-panel-toggle': SecondaryPanelToggleElement,
   'secondary-sidebar-toggle': SecondarySidebarToggleElement,
   'window-controls': () => <WindowControlsElement />,
+  'window-title': WindowTitleElement,
   menubar: () => <MenubarElement />,
   'host-switcher': () => <HostSwitcher />,
   'repo-selector': ({ region }) => <RepoSelector region={region} />,

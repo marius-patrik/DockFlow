@@ -90,7 +90,8 @@
         "--window-control-disabled-button-opacity": "1",
         "--window-control-order-close": "1",
         "--window-control-order-minimize": "2",
-        "--window-control-order-maximize": "3"
+        "--window-control-order-maximize": "3",
+        "--window-title-align": "center"
       },
       "light": {
         "--background": "#ffffff",
@@ -177,7 +178,8 @@
         "--window-control-disabled-button-opacity": "1",
         "--window-control-order-close": "1",
         "--window-control-order-minimize": "2",
-        "--window-control-order-maximize": "3"
+        "--window-control-order-maximize": "3",
+        "--window-title-align": "center"
       }
     }
   }
