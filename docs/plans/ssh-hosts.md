@@ -1,7 +1,8 @@
 # SSH hosts — plan & contract
 
-Status: slice 1 implemented (registry, switcher, terminal + exec/files
-transport, port forwards). Later slices route each panel.
+Status: slice 2 implemented (registry, switcher, terminal, Explorer
+files tree/read/write + mutations, git, search on selected host).
+Later slices route remaining panels.
 
 ## Goal
 
@@ -59,9 +60,15 @@ user's host row or Local), `port-forwards`.
 - Host-bound routers resolve `activeHost(userId)` and execute through
   `run-on-host`; Local keeps today's in-process fast paths.
 - Slice 1 routes: terminal, `hosts.exec`, `hosts.listDir/readFile/
-  writeFile`, port forwards. Slice 2+: Explorer tree/read/write, git,
-  repos, watch (polling fallback), Database (via forward), Document/
-  Music/Video file sources, ACP spawn, search.
+  writeFile`, port forwards. Slice 2 routes: `files.*` (list/read/
+  write/create/rename/delete/copy/upload/search) and `git.*` (status/
+  log/branches/diff/show/stage/unstage/discard/commit/checkout/branch/
+  push/pull/fetch/remotes/hunks/applyHunk) through `runOnHost` when the
+  selected host is SSH; Local keeps in-process fast paths. Remote root
+  = host `defaultPath` or login home; paths stay root-relative, `.env*`
+  and internal dirs refused, final symlinks refused on read/write,
+  POSIX remotes. Remaining: repos, watch (polling fallback), Database
+  (via forward), Document/Music/Video file sources, ACP spawn.
 - Switching host invalidates host-bound queries client-side (query keys
   carry active host id where panels adopt it).
 

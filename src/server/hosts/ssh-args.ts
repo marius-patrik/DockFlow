@@ -1,3 +1,6 @@
+import { existsSync } from 'node:fs';
+import os from 'node:os';
+import path from 'node:path';
 import type { HostInfo } from '../../lib/host-types';
 
 /**
@@ -6,7 +9,15 @@ import type { HostInfo } from '../../lib/host-types';
  * hosts pass explicit options. BatchMode: never hang on a prompt.
  */
 export function sshArgs(host: HostInfo, extra: string[] = []): string[] {
-  const args = ['-o', 'BatchMode=yes', '-o', 'ConnectTimeout=10', ...extra];
+  const config = path.join(os.homedir(), '.ssh', 'config');
+  const args = [
+    ...(existsSync(config) ? ['-F', config] : []),
+    '-o',
+    'BatchMode=yes',
+    '-o',
+    'ConnectTimeout=10',
+    ...extra,
+  ];
   if (host.sshAlias) return [...args, host.sshAlias];
   if (host.port !== 22) args.push('-p', String(host.port));
   if (host.identityFile) args.push('-i', host.identityFile, '-o', 'IdentitiesOnly=yes');

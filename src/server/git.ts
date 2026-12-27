@@ -5,7 +5,16 @@ import { type SimpleGit, simpleGit } from 'simple-git';
 import { z } from 'zod';
 import { singleHunkPatch, splitFileDiff } from '../lib/diff-hunks';
 import { activeRepoRoot } from './active-repo';
+import { activeHost } from './hosts/active-host';
+import { remoteGit, remoteGitBranches, remoteGitLog, remoteGitStatus } from './hosts/remote-git';
 import { hostProcedure, t } from './procedure';
+import type { HostInfo } from '../lib/host-types';
+
+/** Selected SSH host, or null for Local fast paths. */
+async function remoteHost(userId: string): Promise<HostInfo | null> {
+  const host = await activeHost(userId);
+  return host.kind === 'ssh' ? host : null;
+}
 import { isEnvFile, isInternalWorkspacePath } from './workspace-path';
 
 const ROOT = process.cwd();
@@ -123,6 +132,10 @@ export function filterEnvFileDiffSections(diff: string, root: string = ROOT): st
 
 export const gitRouter = t.router({
   status: hostProcedure.query(async ({ ctx }) => {
+    const remote = await remoteHost(ctx.session.user.id);
+    if (remote) {
+      return remoteGitStatus(remote);
+    }
     const { git, root } = await gitForUser(ctx.session.user.id);
     const status = await runGit(() => git.status());
     const staged: Array<{ path: string; status: string }> = [];
@@ -155,6 +168,10 @@ export const gitRouter = t.router({
   log: hostProcedure
     .input(z.object({ limit: z.number().int().min(1).max(500).optional() }).optional())
     .query(async ({ ctx, input }) => {
+      const remote = await remoteHost(ctx.session.user.id);
+      if (remote) {
+        return { commits: await remoteGitLog(remote, [`--max-count=${input?.limit ?? 50}`]) };
+      }
       const { git } = await gitForUser(ctx.session.user.id);
       const log = await runGit(() => git.log({ maxCount: input?.limit ?? 50 }));
       return {
@@ -169,6 +186,10 @@ export const gitRouter = t.router({
     }),
 
   branches: hostProcedure.query(async ({ ctx }) => {
+    const remote = await remoteHost(ctx.session.user.id);
+    if (remote) {
+      return remoteGitBranches(remote);
+    }
     const { git } = await gitForUser(ctx.session.user.id);
     const summary = await runGit(() => git.branch(['-a']));
     const branches = summary.all
@@ -187,6 +208,13 @@ export const gitRouter = t.router({
   diff: hostProcedure
     .input(z.object({ path: repoPathInput.optional(), staged: z.boolean().optional() }).optional())
     .query(async ({ ctx, input }) => {
+      const remote = await remoteHost(ctx.session.user.id);
+      if (remote) {
+        const args: string[] = ['diff'];
+        if (input?.staged) args.push('--cached');
+        if (input?.path) args.push('--', validateRepoPath(input.path));
+        return { diff: filterEnvFileDiffSections(await remoteGit(remote, args)) };
+      }
       const { git, root } = await gitForUser(ctx.session.user.id);
       const args: string[] = [];
       if (input?.staged) args.push('--cached');
@@ -198,6 +226,14 @@ export const gitRouter = t.router({
   show: hostProcedure
     .input(z.object({ path: repoPathInput, ref: z.string().trim().min(1).max(255).optional() }))
     .query(async ({ ctx, input }) => {
+      const remote = await remoteHost(ctx.session.user.id);
+      if (remote) {
+        const filePath = validateRepoPath(input.path);
+        const ref = validateRef(input.ref ?? 'HEAD');
+        const spec = ref === 'index' ? `:${filePath}` : `${ref}:${filePath}`;
+        const content = await remoteGit(remote, ['show', spec]).catch(() => '');
+        return { path: filePath, ref, content };
+      }
       const { git, root } = await gitForUser(ctx.session.user.id);
       const filePath = validateRepoPath(input.path, root);
       const ref = validateRef(input.ref ?? 'HEAD');
@@ -218,6 +254,11 @@ export const gitRouter = t.router({
     }),
 
   stage: hostProcedure.input(z.object({ paths: pathsInput })).mutation(async ({ ctx, input }) => {
+    const remote = await remoteHost(ctx.session.user.id);
+    if (remote) {
+      await remoteGit(remote, ['add', '--', ...input.paths.map((e) => validateRepoPath(e))]);
+      return { ok: true as const };
+    }
     const { git, root } = await gitForUser(ctx.session.user.id);
     const paths = input.paths.map((entry) => validateRepoPath(entry, root));
     await runGit(() => git.add(paths));
@@ -225,6 +266,11 @@ export const gitRouter = t.router({
   }),
 
   unstage: hostProcedure.input(z.object({ paths: pathsInput })).mutation(async ({ ctx, input }) => {
+    const remote = await remoteHost(ctx.session.user.id);
+    if (remote) {
+      await remoteGit(remote, ['reset', '--', ...input.paths.map((e) => validateRepoPath(e))]);
+      return { ok: true as const };
+    }
     const { git, root } = await gitForUser(ctx.session.user.id);
     const paths = input.paths.map((entry) => validateRepoPath(entry, root));
     await runGit(() => git.raw(['reset', '--', ...paths]));
@@ -245,6 +291,18 @@ export const gitRouter = t.router({
       }),
     )
     .mutation(async ({ ctx, input }) => {
+      const remote = await remoteHost(ctx.session.user.id);
+      if (remote) {
+        const paths = input.paths.map((e) => validateRepoPath(e));
+        const args =
+          input.mode === 'untracked'
+            ? ['clean', '-f', '--', ...paths]
+            : input.mode === 'staged'
+              ? ['restore', '--staged', '--worktree', '--', ...paths]
+              : ['restore', '--worktree', '--', ...paths];
+        await remoteGit(remote, args);
+        return { ok: true as const };
+      }
       const { git, root } = await gitForUser(ctx.session.user.id);
       const paths = input.paths.map((entry) => validateRepoPath(entry, root));
       if (input.mode === 'untracked') {
@@ -260,6 +318,12 @@ export const gitRouter = t.router({
   commit: hostProcedure
     .input(z.object({ message: z.string().trim().min(1).max(5000) }))
     .mutation(async ({ ctx, input }) => {
+      const remote = await remoteHost(ctx.session.user.id);
+      if (remote) {
+        await remoteGit(remote, ['commit', '-m', input.message]);
+        const hash = (await remoteGit(remote, ['rev-parse', 'HEAD'])).trim();
+        return { hash, summary: input.message.split('\n')[0] ?? input.message };
+      }
       const { git } = await gitForUser(ctx.session.user.id);
       const result = await runGit(() => git.commit(input.message));
       return { hash: result.commit, summary: input.message.split('\n')[0] ?? input.message };
@@ -268,6 +332,12 @@ export const gitRouter = t.router({
   checkout: hostProcedure
     .input(z.object({ branch: branchInput }))
     .mutation(async ({ ctx, input }) => {
+      const remote = await remoteHost(ctx.session.user.id);
+      if (remote) {
+        const branch = validateBranchName(input.branch);
+        await remoteGit(remote, ['checkout', branch]);
+        return { branch };
+      }
       const { git } = await gitForUser(ctx.session.user.id);
       const branch = validateBranchName(input.branch);
       await runGit(() => git.checkout(branch));
@@ -277,6 +347,17 @@ export const gitRouter = t.router({
   createBranch: hostProcedure
     .input(z.object({ name: branchInput, from: branchInput.optional() }))
     .mutation(async ({ ctx, input }) => {
+      const remote = await remoteHost(ctx.session.user.id);
+      if (remote) {
+        const name = validateBranchName(input.name);
+        await remoteGit(
+          remote,
+          input.from
+            ? ['checkout', '-b', name, validateBranchName(input.from)]
+            : ['checkout', '-b', name],
+        );
+        return { branch: name };
+      }
       const { git } = await gitForUser(ctx.session.user.id);
       const name = validateBranchName(input.name);
       if (input.from) {
@@ -292,6 +373,16 @@ export const gitRouter = t.router({
   pushBranch: hostProcedure
     .input(z.object({ branch: branchInput.optional() }).optional())
     .mutation(async ({ ctx, input }) => {
+      const remote = await remoteHost(ctx.session.user.id);
+      if (remote) {
+        const status = await remoteGitStatus(remote);
+        const branch = validateBranchName(input?.branch ?? status.branch);
+        await remoteGit(
+          remote,
+          status.upstream ? ['push', 'origin', branch] : ['push', '-u', 'origin', branch],
+        );
+        return { branch, upstream: `origin/${branch}` };
+      }
       const { git } = await gitForUser(ctx.session.user.id);
       const status = await runGit(() => git.status());
       const branch = validateBranchName(input?.branch ?? status.current ?? '');
@@ -304,6 +395,15 @@ export const gitRouter = t.router({
   branchCommits: hostProcedure
     .input(z.object({ base: branchInput }))
     .query(async ({ ctx, input }) => {
+      const remote = await remoteHost(ctx.session.user.id);
+      if (remote) {
+        const base = validateBranchName(input.base);
+        const commits = await remoteGitLog(remote, [`${base}..HEAD`, '--max-count=100']);
+        const diff = filterEnvFileDiffSections(
+          await remoteGit(remote, ['diff', `${base}...HEAD`]).catch(() => ''),
+        );
+        return { commits, diff, filesChanged: (diff.match(/^diff --git /gm) ?? []).length };
+      }
       const { git, root } = await gitForUser(ctx.session.user.id);
       const base = validateBranchName(input.base);
       const log = await runGit(() => git.log({ from: base, to: 'HEAD', maxCount: 100 })).catch(
@@ -332,6 +432,24 @@ export const gitRouter = t.router({
   hunks: hostProcedure
     .input(z.object({ path: repoPathInput, staged: z.boolean().default(false) }))
     .query(async ({ ctx, input }) => {
+      const remote = await remoteHost(ctx.session.user.id);
+      if (remote) {
+        const filePath = validateRepoPath(input.path);
+        const args = input.staged ? ['diff', '--cached', '--', filePath] : ['diff', '--', filePath];
+        const diff = filterEnvFileDiffSections(await remoteGit(remote, args));
+        const { hunks } = splitFileDiff(diff);
+        return {
+          path: filePath,
+          staged: input.staged,
+          hunks: hunks.map((hunk, index) => ({
+            index,
+            header: hunk.header,
+            additions: hunk.additions,
+            deletions: hunk.deletions,
+            lines: hunk.lines.slice(0, 400),
+          })),
+        };
+      }
       const { git, root } = await gitForUser(ctx.session.user.id);
       const filePath = validateRepoPath(input.path, root);
       const args = input.staged ? ['--cached', '--', filePath] : ['--', filePath];
@@ -367,6 +485,28 @@ export const gitRouter = t.router({
       }),
     )
     .mutation(async ({ ctx, input }) => {
+      const remote = await remoteHost(ctx.session.user.id);
+      if (remote) {
+        const filePath = validateRepoPath(input.path);
+        const args = input.staged ? ['diff', '--cached', '--', filePath] : ['diff', '--', filePath];
+        const diff = filterEnvFileDiffSections(await remoteGit(remote, args));
+        const patch = singleHunkPatch(splitFileDiff(diff), input.hunkIndex);
+        if (!patch)
+          throw new TRPCError({ code: 'BAD_REQUEST', message: 'Hunk no longer exists; refresh.' });
+        if (input.action === 'accept' && !input.staged)
+          await remoteGit(remote, ['apply', '--cached', '--unidiff-zero'], { stdin: patch });
+        else if (input.action === 'reject' && !input.staged)
+          await remoteGit(remote, ['apply', '--reverse', '--unidiff-zero'], { stdin: patch });
+        else if (input.action === 'reject' && input.staged) {
+          await remoteGit(remote, ['apply', '--cached', '--reverse', '--unidiff-zero'], {
+            stdin: patch,
+          });
+          await remoteGit(remote, ['apply', '--reverse', '--unidiff-zero'], { stdin: patch }).catch(
+            () => undefined,
+          );
+        }
+        return { ok: true as const };
+      }
       const { git, root } = await gitForUser(ctx.session.user.id);
       const filePath = validateRepoPath(input.path, root);
       const args = input.staged ? ['--cached', '--', filePath] : ['--', filePath];
@@ -408,12 +548,22 @@ export const gitRouter = t.router({
     }),
 
   fetch: hostProcedure.mutation(async ({ ctx }) => {
+    const remote = await remoteHost(ctx.session.user.id);
+    if (remote) {
+      const output = await remoteGit(remote, ['fetch', '--all', '--prune']);
+      return { output: output.trim() || 'Fetch complete' };
+    }
     const { git } = await gitForUser(ctx.session.user.id);
     const result = await runGit(() => git.fetch(['--all', '--prune']));
     return { output: result.raw.trim() || 'Fetch complete' };
   }),
 
   pull: hostProcedure.mutation(async ({ ctx }) => {
+    const remote = await remoteHost(ctx.session.user.id);
+    if (remote) {
+      const output = await remoteGit(remote, ['pull']);
+      return { output: output.trim() || 'Already up to date' };
+    }
     const { git } = await gitForUser(ctx.session.user.id);
     const result = await runGit(() => git.pull());
     const { changes, insertions, deletions } = result.summary;
@@ -426,6 +576,11 @@ export const gitRouter = t.router({
   }),
 
   push: hostProcedure.mutation(async ({ ctx }) => {
+    const remote = await remoteHost(ctx.session.user.id);
+    if (remote) {
+      const output = await remoteGit(remote, ['push']);
+      return { output: output.trim() || 'Everything up-to-date' };
+    }
     const { git } = await gitForUser(ctx.session.user.id);
     const result = await runGit(() => git.push());
     const updated = result.pushed.filter((item) => !item.alreadyUpdated);
@@ -438,6 +593,16 @@ export const gitRouter = t.router({
   }),
 
   remotes: hostProcedure.query(async ({ ctx }) => {
+    const remote = await remoteHost(ctx.session.user.id);
+    if (remote) {
+      const out = await remoteGit(remote, ['remote', '-v']);
+      const seen = new Map<string, string>();
+      for (const line of out.split('\n')) {
+        const m = /^(\S+)\s+(\S+)\s+\(fetch\)/.exec(line);
+        if (m) seen.set(m[1], m[2]);
+      }
+      return { remotes: [...seen].map(([name, url]) => ({ name, url })) };
+    }
     const { git } = await gitForUser(ctx.session.user.id);
     const remotes = await runGit(() => git.getRemotes(true));
     return {
