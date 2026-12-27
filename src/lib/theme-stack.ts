@@ -8,6 +8,7 @@
  *   profiles/<id>/ui-icons.json   {kind:'ui-icons',label, settings:{…}}
  *   profiles/<id>/file-icons.json {kind:'file-icons',label,settings:{…}}
  *   profiles/<id>/context-menu.json {kind:'context-menu',label,settings:{'general.contextMenu':{…}}}
+ *   profiles/<id>/video.json      {kind:'video', label, settings:{'video.*':…}}
  * Built-ins ship as folders in the repo (imported below); user profiles
  * are the same folder shape stored in the settings record (localStorage +
  * Postgres per account) and mirrored to data/profiles/<userId>/<id>/ on
@@ -39,45 +40,53 @@ import chatgptFileIcons from '../../profiles/chatgpt/file-icons.json';
 import chatgptLayout from '../../profiles/chatgpt/layout.json';
 import chatgptManifest from '../../profiles/chatgpt/profile.json';
 import chatgptUiIcons from '../../profiles/chatgpt/ui-icons.json';
+import chatgptVideo from '../../profiles/chatgpt/video.json';
 import claudeColor from '../../profiles/claude/color.json';
 import claudeContextMenu from '../../profiles/claude/context-menu.json';
 import claudeFileIcons from '../../profiles/claude/file-icons.json';
 import claudeLayout from '../../profiles/claude/layout.json';
 import claudeManifest from '../../profiles/claude/profile.json';
 import claudeUiIcons from '../../profiles/claude/ui-icons.json';
+import claudeVideo from '../../profiles/claude/video.json';
 import dockflowColor from '../../profiles/dockflow/color.json';
 import dockflowContextMenu from '../../profiles/dockflow/context-menu.json';
 import dockflowFileIcons from '../../profiles/dockflow/file-icons.json';
 import dockflowLayout from '../../profiles/dockflow/layout.json';
 import dockflowManifest from '../../profiles/dockflow/profile.json';
 import dockflowUiIcons from '../../profiles/dockflow/ui-icons.json';
+import dockflowVideo from '../../profiles/dockflow/video.json';
 import macosColor from '../../profiles/macos/color.json';
 import macosContextMenu from '../../profiles/macos/context-menu.json';
 import macosFileIcons from '../../profiles/macos/file-icons.json';
 import macosLayout from '../../profiles/macos/layout.json';
 import macosManifest from '../../profiles/macos/profile.json';
 import macosUiIcons from '../../profiles/macos/ui-icons.json';
+import macosVideo from '../../profiles/macos/video.json';
 import vscodeColor from '../../profiles/vscode/color.json';
 import vscodeContextMenu from '../../profiles/vscode/context-menu.json';
 import vscodeFileIcons from '../../profiles/vscode/file-icons.json';
 import vscodeLayout from '../../profiles/vscode/layout.json';
 import vscodeManifest from '../../profiles/vscode/profile.json';
 import vscodeUiIcons from '../../profiles/vscode/ui-icons.json';
+import vscodeVideo from '../../profiles/vscode/video.json';
 import windowsColor from '../../profiles/windows/color.json';
 import windowsContextMenu from '../../profiles/windows/context-menu.json';
 import windowsFileIcons from '../../profiles/windows/file-icons.json';
 import windowsLayout from '../../profiles/windows/layout.json';
 import windowsManifest from '../../profiles/windows/profile.json';
 import windowsUiIcons from '../../profiles/windows/ui-icons.json';
+import windowsVideo from '../../profiles/windows/video.json';
 import settingsSchema from '../../settings.json';
 
-export type ThemeLayerKind = 'layout' | 'color' | 'ui-icons' | 'file-icons' | 'context-menu';
+export type ThemeLayerKind =
+  'layout' | 'color' | 'ui-icons' | 'file-icons' | 'context-menu' | 'video';
 export const THEME_LAYER_KINDS: ThemeLayerKind[] = [
   'layout',
   'color',
   'ui-icons',
   'file-icons',
   'context-menu',
+  'video',
 ];
 
 export interface ThemeLayerDoc {
@@ -143,6 +152,7 @@ const folder = (
   uiIcons: unknown,
   fileIcons: unknown,
   contextMenu: unknown,
+  video: unknown,
 ): ProfileFolder => ({
   manifest: manifest as ProfileManifest,
   layers: {
@@ -151,6 +161,7 @@ const folder = (
     'ui-icons': uiIcons as ThemeLayerDoc,
     'file-icons': fileIcons as ThemeLayerDoc,
     'context-menu': contextMenu as ThemeLayerDoc,
+    video: video as ThemeLayerDoc,
   },
   builtin: true,
 });
@@ -163,6 +174,7 @@ export const BUILTIN_PROFILES: ProfileFolder[] = [
     dockflowUiIcons,
     dockflowFileIcons,
     dockflowContextMenu,
+    dockflowVideo,
   ),
   folder(
     vscodeManifest,
@@ -171,6 +183,7 @@ export const BUILTIN_PROFILES: ProfileFolder[] = [
     vscodeUiIcons,
     vscodeFileIcons,
     vscodeContextMenu,
+    vscodeVideo,
   ),
   folder(
     claudeManifest,
@@ -179,6 +192,7 @@ export const BUILTIN_PROFILES: ProfileFolder[] = [
     claudeUiIcons,
     claudeFileIcons,
     claudeContextMenu,
+    claudeVideo,
   ),
   folder(
     chatgptManifest,
@@ -187,8 +201,17 @@ export const BUILTIN_PROFILES: ProfileFolder[] = [
     chatgptUiIcons,
     chatgptFileIcons,
     chatgptContextMenu,
+    chatgptVideo,
   ),
-  folder(macosManifest, macosLayout, macosColor, macosUiIcons, macosFileIcons, macosContextMenu),
+  folder(
+    macosManifest,
+    macosLayout,
+    macosColor,
+    macosUiIcons,
+    macosFileIcons,
+    macosContextMenu,
+    macosVideo,
+  ),
   folder(
     windowsManifest,
     windowsLayout,
@@ -196,6 +219,7 @@ export const BUILTIN_PROFILES: ProfileFolder[] = [
     windowsUiIcons,
     windowsFileIcons,
     windowsContextMenu,
+    windowsVideo,
   ),
 ];
 
@@ -204,6 +228,14 @@ export const BUILTIN_PROFILES: ProfileFolder[] = [
  * Anything else in a layer document is ignored, so an imported profile
  * cannot smuggle arbitrary settings (language, chat model, …).
  */
+/** Video preference keys (settings.json "video" section) are theme-managed
+ * so a profile's video.json layer can set them (parity §17). */
+const VIDEO_MANAGED_KEYS: string[] = (
+  settingsSchema as { sections: { id: string; fields: { key: string }[] }[] }
+).sections
+  .filter((section) => section.id === 'video')
+  .flatMap((section) => section.fields.map((field) => field.key));
+
 export const THEME_MANAGED_KEYS: readonly string[] = [
   // layout
   'appearance.density',
@@ -301,6 +333,8 @@ export const THEME_MANAGED_KEYS: readonly string[] = [
   'appearance.customIcons',
   // context menu customization (context-menu.json layer)
   'general.contextMenu',
+  // video preferences (video.json layer)
+  ...VIDEO_MANAGED_KEYS,
 ];
 const MANAGED = new Set(THEME_MANAGED_KEYS);
 
@@ -701,6 +735,7 @@ export function profileFromFiles(files: Record<string, string>): ProfileFolder |
       'ui-icons': parse('ui-icons.json'),
       'file-icons': parse('file-icons.json'),
       'context-menu': parse('context-menu.json'),
+      video: parse('video.json'),
     },
   });
 }

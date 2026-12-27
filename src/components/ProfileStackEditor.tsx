@@ -151,19 +151,22 @@ export function ProfileStackEditor() {
       'ui-icons': {},
       'file-icons': {},
       'context-menu': {},
+      video: {},
     };
     const kindOf = (key: string): ThemeLayerKind =>
-      key === 'general.contextMenu'
-        ? 'context-menu'
-        : key.includes('Icon') || key === 'appearance.animateIcons'
-          ? key.startsWith('appearance.file')
-            ? 'file-icons'
-            : 'ui-icons'
-          : key === 'appearance.theme' ||
-              key === 'appearance.accentColor' ||
-              key === 'appearance.themeVars'
-            ? 'color'
-            : 'layout';
+      key.startsWith('video.')
+        ? 'video'
+        : key === 'general.contextMenu'
+          ? 'context-menu'
+          : key.includes('Icon') || key === 'appearance.animateIcons'
+            ? key.startsWith('appearance.file')
+              ? 'file-icons'
+              : 'ui-icons'
+            : key === 'appearance.theme' ||
+                key === 'appearance.accentColor' ||
+                key === 'appearance.themeVars'
+              ? 'color'
+              : 'layout';
     for (const key of Object.keys(resolved)) {
       if (current[key] !== undefined) byKind[kindOf(key)][key] = current[key];
     }
