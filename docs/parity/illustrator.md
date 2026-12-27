@@ -744,17 +744,17 @@
 - [x] Rebind any tool/command, conflict detection, save shortcut set, export/import set (slice 9; unit tests + illustrator-smoke)
 - [ ] Illustrator default shortcut set parity (V/A/Y/Q/M/L/T/B/G/K/I/H/Z etc.) (slice 9 partial: full default set as data + rebind; not every tool exists on canvas yet)
 - [x] Single-key tool switching suppressed while typing in text/fields (slice 9; unit tests + illustrator-smoke)
-- [ ] Preferences: General (keyboard increment, constrain angle, corner radius, tool tips, rich tooltips, anti-aliased artwork, precise cursors, transform pattern tiles, scale strokes, use preview bounds)
-- [ ] Preferences: Selection & Anchor Display (tolerance, anchor/handle size/style, highlight on hover, show handles)
-- [ ] Preferences: Type (size/leading, baseline shift, tracking increments, Greeking, font preview size, missing glyph protection, type object selection by path)
-- [ ] Preferences: Units (general/stroke/type, East Asian units)
-- [ ] Preferences: Guides & Grid (colours, styles, gridline/subdivisions, grids in back)
-- [ ] Preferences: Smart Guides (guides, labels, construction guides, object highlighting, transform tools, anchor/path labels, measurement labels, spacing guides, glyph guides)
-- [ ] Preferences: Slices, Hyphens (language dictionaries), Plug-ins & Scratch Disks equivalents (server storage quotas)
-- [ ] Preferences: User Interface (brightness, canvas colour, auto-collapse panels, touch workspace)
-- [ ] Preferences: Performance (GPU preview, animated zoom, real-time drawing, history states count)
-- [ ] Preferences: File Handling & Clipboard (PDF/AI compatibility, linked file update, clipboard formats AICB/SVG/PDF, copy as)
-- [ ] Preferences: Appearance of Black (rich black display/export), Accessibility options (§24)
+- [x] Preferences: General (keyboard increment, constrain angle, corner radius, tool tips, rich tooltips, anti-aliased artwork, precise cursors, transform pattern tiles, scale strokes, use preview bounds) — slice 29: full 69-field catalogue rendered in Workspace → Preferences (search, reset section/all, export/import, strict clamp/validate), preferencesCatalogue/preferencesOp auto-MCP
+- [x] Preferences: Selection & Anchor Display (tolerance, anchor/handle size/style, highlight on hover, show handles) — slice 29: full 69-field catalogue rendered in Workspace → Preferences (search, reset section/all, export/import, strict clamp/validate), preferencesCatalogue/preferencesOp auto-MCP
+- [x] Preferences: Type (size/leading, baseline shift, tracking increments, Greeking, font preview size, missing glyph protection, type object selection by path) — slice 29: full 69-field catalogue rendered in Workspace → Preferences (search, reset section/all, export/import, strict clamp/validate), preferencesCatalogue/preferencesOp auto-MCP
+- [x] Preferences: Units (general/stroke/type, East Asian units) — slice 29: full 69-field catalogue rendered in Workspace → Preferences (search, reset section/all, export/import, strict clamp/validate), preferencesCatalogue/preferencesOp auto-MCP
+- [x] Preferences: Guides & Grid (colours, styles, gridline/subdivisions, grids in back) — slice 29: full 69-field catalogue rendered in Workspace → Preferences (search, reset section/all, export/import, strict clamp/validate), preferencesCatalogue/preferencesOp auto-MCP
+- [x] Preferences: Smart Guides (guides, labels, construction guides, object highlighting, transform tools, anchor/path labels, measurement labels, spacing guides, glyph guides) — slice 29: full 69-field catalogue rendered in Workspace → Preferences (search, reset section/all, export/import, strict clamp/validate), preferencesCatalogue/preferencesOp auto-MCP
+- [x] Preferences: Slices, Hyphens (language dictionaries), Plug-ins & Scratch Disks equivalents (server storage quotas) — slice 29: full 69-field catalogue rendered in Workspace → Preferences (search, reset section/all, export/import, strict clamp/validate), preferencesCatalogue/preferencesOp auto-MCP
+- [x] Preferences: User Interface (brightness, canvas colour, auto-collapse panels, touch workspace) — slice 29: full 69-field catalogue rendered in Workspace → Preferences (search, reset section/all, export/import, strict clamp/validate), preferencesCatalogue/preferencesOp auto-MCP
+- [x] Preferences: Performance (GPU preview, animated zoom, real-time drawing, history states count) — slice 29: full 69-field catalogue rendered in Workspace → Preferences (search, reset section/all, export/import, strict clamp/validate), preferencesCatalogue/preferencesOp auto-MCP
+- [x] Preferences: File Handling & Clipboard (PDF/AI compatibility, linked file update, clipboard formats AICB/SVG/PDF, copy as) — slice 29: full 69-field catalogue rendered in Workspace → Preferences (search, reset section/all, export/import, strict clamp/validate), preferencesCatalogue/preferencesOp auto-MCP
+- [x] Preferences: Appearance of Black (rich black display/export), Accessibility options (§24) — slice 29: full 69-field catalogue rendered in Workspace → Preferences (search, reset section/all, export/import, strict clamp/validate), preferencesCatalogue/preferencesOp auto-MCP
 - [ ] Settings persist per account (localStorage + Postgres) and as profile layers (stackable, exportable)
 - [ ] Theme integration: Dockflow theme vars drive panel/canvas chrome; canvas colour independent option
 - [ ] Omnibar contributions: every menu command searchable/runnable by name

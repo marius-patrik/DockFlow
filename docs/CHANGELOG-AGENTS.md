@@ -4892,3 +4892,5 @@ Older entries: `docs/maintenance-log-archive.md`.
   canvas rulers/grid/trim/outline overlay, Shift+P/Ctrl+Shift+I,
   illustrator.viewCatalogue/viewInfo/viewOp auto-MCP; parity
   420→431 checked / 283 open; unit tests 11/11.
+
+- 2026-12-27: Vector slice 29 §23 preferences depth: 69-field catalogue engine (`src/lib/illustrator/preferences.ts`, strict normalize/clamp, diff/reset/export/import/search, derived nudge/constrain/greeking/black/units/quota), schema completed (anchor/handle style, smart-guide extras, hyphens, plug-ins folder), catalogue-driven Workspace Preferences panel, `preferencesCatalogue`/`preferencesOp` auto-MCP; unit 5/5, illustrator-smoke all ok; parity 431→442 checked / 272 open.

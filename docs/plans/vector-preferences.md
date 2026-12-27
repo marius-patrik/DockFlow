@@ -1,6 +1,6 @@
 # Vector preferences depth (parity §23, slice 29)
 
-Status: building. No new dependencies, no profile special cases.
+Status: built slice 29 (442 checked / 272 open). No new dependencies, no profile special cases.
 
 ## Problem
 

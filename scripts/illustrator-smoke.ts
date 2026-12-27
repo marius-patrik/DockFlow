@@ -2001,5 +2001,26 @@ check(
     view28.definePerspectiveGrid(createDocument().perspective, { opacity: 5 }).opacity === 1,
 );
 
+
+// Slice 29: preferences depth (§23).
+const prefs29 = await import('../src/lib/illustrator/preferences');
+const { illustratorPreferencesProcedures: prefProcs29 } = await import(
+  '../src/server/illustrator-preferences'
+);
+check(
+  'slice29 procedures present (auto-MCP)',
+  'preferencesCatalogue' in prefProcs29 && 'preferencesOp' in prefProcs29,
+);
+check(
+  'slice29 catalogue/strict/diff/search/derived',
+  prefs29.preferenceFieldCount() >= 69 &&
+    prefs29.normalizePreferencesStrict({ general: { keyboardIncrement: 9999 } }).general
+      .keyboardIncrement === 100 &&
+    prefs29.preferenceDiff(prefs29.normalizePreferencesStrict({ units: { general: 'mm' } }))
+      .length === 1 &&
+    prefs29.searchPreferences('smart guide').length >= 5 &&
+    prefs29.convertUnit(1, 'in', 'pt') === 72,
+);
+
 if (failures) process.exit(1);
 console.log('illustrator smoke: all ok');
