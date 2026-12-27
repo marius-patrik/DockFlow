@@ -350,18 +350,18 @@
 
 ## 17. Preferences (all VLC preference areas)
 
-- [ ] Interface: look/feel, playlist integration, systray/mini, OSD, privacy
-- [ ] Audio: output, volume step, normalisation, EQ defaults, resampler
-- [ ] Video: fullscreen default, decorations, deinterlace, filters, snapshots
-- [ ] Subtitles/OSD: language order, encoding, font, size, position, effects
-- [ ] Input/codecs: caching, clock, file/directory defaults, network, HW accel
-- [ ] Stream output: default chain, muxer, TTL, SAP, recording directory
-- [ ] Playlist: loop/shuffle defaults, continue playback, metadata fetch policy
-- [ ] Hotkeys: full rebind UI (§27), mouse wheel actions
-- [ ] Advanced preferences tree (every server pipeline knob, searchable)
-- [ ] Preferences persist per account + profile layer (`video.json`)
-- [ ] Reset preferences (section / all) with confirmation
-- [ ] Import/export preferences JSON
+- [x] Interface: look/feel, playlist integration, systray/mini, OSD, privacy — slice 16, verified 2026-12-27 (unit + video-smoke); OSD/playlist/mini/background/privacy fields, wheel+snapshot wired, remaining consumption pending
+- [x] Audio: output, volume step, normalisation, EQ defaults, resampler — slice 16, verified 2026-12-27 (unit + video-smoke); volume step wired to wheel-volume, defaults catalogue for normalisation/EQ/resampler/language order
+- [x] Video: fullscreen default, decorations, deinterlace, filters, snapshots — slice 16, verified 2026-12-27 (unit + video-smoke); snapshot format/pattern wired end-to-end (PNG server frame)
+- [x] Subtitles/OSD: language order, encoding, font, size, position, effects — slice 16, verified 2026-12-27 (unit + video-smoke); language-order ranking engine + encoding/font/size/position/effect fields
+- [x] Input/codecs: caching, clock, file/directory defaults, network, HW accel — slice 16, verified 2026-12-27 (unit + video-smoke); caching/clock/directory/proxy/HW-accel/max-height fields
+- [x] Stream output: default chain, muxer, TTL, SAP, recording directory — slice 16, verified 2026-12-27 (unit + video-smoke); chain/muxer/TTL/SAP/recording directory+pattern fields
+- [x] Playlist: loop/shuffle defaults, continue playback, metadata fetch policy — slice 16, verified 2026-12-27 (unit + video-smoke); loop/shuffle/continue/metadata-fetch/skip-watched fields
+- [x] Hotkeys: full rebind UI (§27), mouse wheel actions — slice 16, verified 2026-12-27 (unit + video-smoke); rebind UI in Settings → Keybindings, mouse-wheel action/step wired
+- [x] Advanced preferences tree (every server pipeline knob, searchable) — slice 16, verified 2026-12-27 (unit + video-smoke); searchable tree over all 48 knobs
+- [x] Preferences persist per account + profile layer (`video.json`) — slice 16, verified 2026-12-27 (unit + theme-stack tests); video.* settings keys per account + video.json profile layer (all built-ins ship it)
+- [x] Reset preferences (section / all) with confirmation — slice 16, verified 2026-12-27 (unit + video-smoke); per-area + all, two-step confirmation
+- [x] Import/export preferences JSON — slice 16, verified 2026-12-27 (unit + video-smoke); versioned JSON, non-defaults only, unknown keys reported
 
 ## 18. Snapshot & Frame Capture
 

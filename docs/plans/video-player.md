@@ -1,6 +1,17 @@
 # Video Player (VLC Parity) — Plan + Contract
 
-Status: **slice 15 implemented** (network remainder §15 + frame
+Status: **slice 16 implemented** (preferences §17: 48-knob typed
+catalogue over all eight VLC preference areas as canonical `video.*`
+settings keys — Settings → Video section + panel Preferences section
+with simple/advanced searchable tree, per-area/all reset with
+confirmation, versioned JSON import/export, diff vs stock; keys are
+theme-managed and every built-in profile ships a `video.json` layer;
+mouse-wheel action/step + snapshot format/pattern wired end-to-end,
+language-order ranking + filename-pattern engines;
+`video.preferencesCatalogue/Validate/Reset/Export/Import/Search`
+auto-MCP; 205/474 parity. Remaining consumption of some defaults
+(EQ/language/cache/stream-chain) by playback pending).
+**slice 15 implemented** (network remainder §15 + frame
 handling §16: manual HLS quality override/cap, digest+basic auth
 probe, advanced-open UI, proxy, cache/reconnect settings + plan,
 SAP/SDP sessions, page-URL yt-dlp format extraction, UPnP/DLNA

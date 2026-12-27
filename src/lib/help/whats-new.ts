@@ -8,6 +8,11 @@ export interface WhatsNewEntry {
 export const WHATS_NEW: WhatsNewEntry[] = [
   {
     date: '2026-12-27',
+    title: 'Video preferences: every VLC preference area, searchable advanced tree, import/export',
+    surface: 'Video panel / Settings → Video',
+  },
+  {
+    date: '2026-12-27',
     title: 'Empty workspace is a launchpad: recent files, conversations and pinned apps',
     surface: 'Empty workspace',
   },

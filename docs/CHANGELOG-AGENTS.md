@@ -1649,3 +1649,18 @@ Older entries: `docs/maintenance-log-archive.md`.
   fixture, loopback digest server). 12 parity boxes flipped
   (193/474); DASH restriction wiring, player recovery loops,
   renderer push pending.
+- 2026-12-27: Video slice 16 preferences (§17): pure
+  `src/lib/video-preferences.ts` (48-knob catalogue over interface/
+  audio/video/subtitles/input/stream-output/playlist/hotkeys,
+  normalise/clamp, diff, per-area reset, versioned JSON
+  import/export, advanced search, language-order ranking, filename
+  patterns, derived effects); canonical `video.*` settings keys
+  (settings.json Video section, drift-gated against the catalogue),
+  theme-managed with a new `video.json` profile layer kind (all six
+  built-ins ship it, server mirror + stack editor aware); panel
+  Preferences section (simple/advanced, reset confirmation,
+  import/export) + Settings → Video; mouse-wheel action/step and
+  snapshot format (server PNG frame)/pattern wired;
+  `video.preferences*` auto-MCP. Verified unit 10/10 + theme-stack/
+  settings suites. 12 parity boxes flipped (205/474); consumption
+  of some defaults by playback pending.
