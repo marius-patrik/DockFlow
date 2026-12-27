@@ -196,7 +196,7 @@
 - [ ] Flash Fill (Ctrl+E) pattern extraction
 - [ ] Fill handle drag: copy, series, months/weekdays, formulas, formatting only / without formatting options
 - [ ] Clear (see Cells)
-- [ ] Sort & Filter entry points (see Data)
+- [x] Sort & Filter entry points (see Data) (slice 8: Sort & filter sidebar section)
 - [x] Find (Ctrl+F): find all/next, by value/formula/comment, match case/entire cell, within sheet/workbook, search by rows/columns, formats search (slice 7: sheet.find find-all values/formulas, match case, entire cell, sheet/workbook scope, rows/columns order, Excel wildcards; comment/format search open — no comment model yet)
 - [x] Replace (Ctrl+H): replace/replace all, format replacement (slice 7: sheet.replace all/single-cell in values or formulas with type coercion; format replacement open)
 - [x] Go To (Ctrl+G/F5): reference, named ranges (slice 7: sheet.goTo resolves A1, ranges, Sheet!A1, quoted sheet names, defined names)
@@ -597,25 +597,25 @@ Slice 5 landed broad coverage across Math & Trig, Statistical, Text, Date & Time
 
 ### Sort & Filter
 
-- [ ] Sort A→Z, Z→A (text, numbers, dates, colors)
-- [ ] Custom Sort dialog: multiple levels, sort by values/cell color/font color/cell icon, order lists (weekdays, months, custom)
-- [ ] Sort options: case sensitive, orientation top-to-bottom/left-to-right, has headers
-- [ ] Custom lists management (create from cells, type entries, delete)
-- [ ] AutoFilter toggle (Ctrl+Shift+L)
-- [ ] Filter dropdown: sort options, clear filter, filter by color/icon, text/number/date filters (equals, contains, begins with, between, top 10, above/below average, blanks)
+- [x] Sort A→Z, Z→A (text, numbers, dates, colors) (slice 8: sheet.sort, Excel ordering numbers<text<logical<error, blanks last both directions)
+- [x] Custom Sort dialog: multiple levels, sort by values/cell color/font color/cell icon, order lists (weekdays, months, custom) (slice 8: levels + colour + weekday/month/user lists via procedure, panel single-level; cell icon open)
+- [x] Sort options: case sensitive, orientation top-to-bottom/left-to-right, has headers (slice 8)
+- [ ] Custom lists management (create from cells, type entries, delete) (slice 8: workbook.customLists model + sort use; management UI open)
+- [x] AutoFilter toggle (Ctrl+Shift+L) (slice 8: sheet.autoFilter over a range; keybinding open)
+- [ ] Filter dropdown: sort options, clear filter, filter by color/icon, text/number/date filters (equals, contains, begins with, between, top 10, above/below average, blanks) (slice 8: criteria engine covers values/text/number/top10/average/blanks/cell-colour via sheet.applyFilter; dropdown UI partial — sidebar contains filter)
 - [ ] Search box in filter dropdown, select all / checkbox value list (incl. grouped dates)
 - [ ] Filter by selection / cell value (right-click)
-- [ ] Advanced Filter (list range, criteria range, copy to location, unique records only)
-- [ ] Clear filter (all / per column), Reapply filter
-- [ ] Filter state persistence in file, hidden rows from filtering
+- [x] Advanced Filter (list range, criteria range, copy to location, unique records only) (slice 8: sheet.advancedFilter, OR rows/AND columns, operators, wildcards)
+- [x] Clear filter (all / per column), Reapply filter (slice 8: sheet.clearFilter + reapply on criteria change)
+- [x] Filter state persistence in file, hidden rows from filtering (slice 8: autoFilter on worksheet model, rowData.hd; xlsx autoFilter round-trip open)
 - [ ] SUBTOTAL/AGGREGATE ignore filtered rows correctly
 - [ ] Sort warning: expand selection vs continue with current selection; sort with merged cells handling
 
 ### Data Tools
 
-- [ ] Text to Columns wizard (delimited/fixed width, delimiters incl. other, text qualifier, column data formats, destination)
+- [x] Text to Columns wizard (delimited/fixed width, delimiters incl. other, text qualifier, column data formats, destination) (slice 8: sheet.textToColumns; panel delimiter entry)
 - [ ] Flash Fill (also Home) from Data tab
-- [ ] Remove Duplicates dialog (column selection, headers)
+- [x] Remove Duplicates dialog (column selection, headers) (slice 8: sheet.removeDuplicates; panel all-columns)
 - [ ] Data Validation entry (see dedicated section)
 - [ ] Consolidate dialog (function, references, top/left labels, create links)
 - [ ] What-If Analysis: Scenario Manager (add/edit/delete/show/merge scenarios, summary/pivot report, changing cells)

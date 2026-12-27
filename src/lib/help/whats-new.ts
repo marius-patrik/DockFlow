@@ -9,6 +9,12 @@ export const WHATS_NEW: WhatsNewEntry[] = [
   {
     date: '2026-12-27',
     title:
+      'Sheet gains Sort & Filter in its sidebar: sort a range A to Z or Z to A with headers, filter rows by contains with clear, remove duplicate rows, and split text into columns by delimiter — all computed server-side',
+    surface: 'Sheet',
+  },
+  {
+    date: '2026-12-27',
+    title:
       'Sheet gains Find & Replace in its sidebar: find all by value or formula with match-case, entire-cell and Excel wildcards, replace all server-side, plus Go To (reference or defined name) and Go To Special (constants, formulas, blanks, precedents, dependents and more)',
     surface: 'Sheet',
   },

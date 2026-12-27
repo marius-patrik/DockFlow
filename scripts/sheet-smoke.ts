@@ -256,8 +256,56 @@ sheet7.cellData = {
   '1': { '0': { v: 'apple pie' }, '1': { v: 20 } },
 };
 assert(findInWorkbook(wb7, { query: 'apple' }).length === 2, 'slice7 find all');
-assert(findInWorkbook(wb7, { query: 'SUM', lookIn: 'formulas' })[0].ref === 'C1', 'slice7 find formulas');
-assert(replaceInWorkbook(wb7, { query: 'apple', replacement: 'pear' }).replaced === 2, 'slice7 replace all');
+assert(
+  findInWorkbook(wb7, { query: 'SUM', lookIn: 'formulas' })[0].ref === 'C1',
+  'slice7 find formulas',
+);
+assert(
+  replaceInWorkbook(wb7, { query: 'apple', replacement: 'pear' }).replaced === 2,
+  'slice7 replace all',
+);
 assert(resolveGoTo(wb7, 'B2')?.ref === 'B2', 'slice7 go to');
-assert(goToSpecial(wb7, { kind: 'precedents', ref: 'C1' }).refs.join(',') === 'B1,B2', 'slice7 precedents');
+assert(
+  goToSpecial(wb7, { kind: 'precedents', ref: 'C1' }).refs.join(',') === 'B1,B2',
+  'slice7 precedents',
+);
 console.log('sheet slice7 smoke: all ok');
+
+// Slice 8: Sort & Filter, Data Tools.
+import {
+  applyFilter,
+  removeDuplicates,
+  setAutoFilter,
+  sortRange,
+  textToColumns,
+} from '../src/lib/sheet-sort-filter';
+
+const wb8 = blankWorkbook('Slice8');
+const sheet8 = wb8.sheets[wb8.sheetOrder[0]];
+sheet8.cellData = {
+  '0': { '0': { v: 'Name' }, '1': { v: 'Score' } },
+  '1': { '0': { v: 'banana' }, '1': { v: 20 } },
+  '2': { '0': { v: 'Apple' }, '1': { v: 30 } },
+  '3': { '0': { v: 'Apple' }, '1': { v: 30 } },
+};
+const sorted8 = sortRange(wb8, { range: 'A1:B4', hasHeaders: true, levels: [{ index: 0 }] });
+assert(
+  sorted8.workbook.sheets[sorted8.workbook.sheetOrder[0]].cellData['1']?.['0']?.v === 'Apple',
+  'slice8 sort A to Z',
+);
+const filtered8 = applyFilter(setAutoFilter(wb8, { range: 'A1:B4' }).workbook, {
+  criteria: { column: 0, kind: 'contains', value: 'apple' },
+});
+assert(filtered8.visible === 2 && filtered8.hidden === 1, 'slice8 autoFilter contains');
+assert(
+  removeDuplicates(wb8, { range: 'A1:B4', hasHeaders: true }).removed === 1,
+  'slice8 remove duplicates',
+);
+const wb8b = blankWorkbook('Slice8b');
+wb8b.sheets[wb8b.sheetOrder[0]].cellData = { '0': { '0': { v: 'a,42' } } };
+assert(
+  textToColumns(wb8b, { range: 'A1', delimiters: [','] }).workbook.sheets[wb8b.sheetOrder[0]]
+    .cellData['0']?.['1']?.v === 42,
+  'slice8 text to columns',
+);
+console.log('sheet slice8 smoke: all ok');

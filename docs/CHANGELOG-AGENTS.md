@@ -4095,3 +4095,13 @@ Older entries: `docs/maintenance-log-archive.md`.
   `sheet.find/replace/goTo/goToSpecial` auto-MCP, Find & replace
   sidebar section, EN/CS/SK `sheet.find.*`; unit 13/13, smoke slice-7
   checks; parity 31 -> 35 checked / 819 open. Stacked on slice 6.
+- 2026-12-27: Sheet slice 8 (Sort & Filter, Data Tools core): pure
+  `src/lib/sheet-sort-filter.ts` (Excel-order multi-level sort incl.
+  colour/custom lists/case/headers/left-to-right, AutoFilter criteria
+  + hidden rows + persisted state, Advanced Filter, Remove
+  Duplicates, Text to Columns), model `autoFilter`/`customLists`,
+  `sheet.sort/autoFilter/applyFilter/clearFilter/filterValues/
+  advancedFilter/removeDuplicates/textToColumns` auto-MCP, Sort &
+  filter sidebar section, EN/CS/SK `sheet.data.*`; unit 13/13, smoke
+  slice-8 checks; parity 35 -> 45 checked / 809 open. Stacked on
+  slice 7.
