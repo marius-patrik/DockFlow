@@ -6,7 +6,7 @@ import { TaskItem } from '@tiptap/extension-task-item';
 import { TaskList } from '@tiptap/extension-task-list';
 import { TextAlign } from '@tiptap/extension-text-align';
 import { Typography } from '@tiptap/extension-typography';
-import { type Editor, EditorContent, Mark, useEditor } from '@tiptap/react';
+import { type Editor, EditorContent, Extension, Mark, useEditor } from '@tiptap/react';
 import { StarterKit } from '@tiptap/starter-kit';
 import {
   AlignCenterIcon,
@@ -32,8 +32,11 @@ import {
   Highlighter,
   ImagePlus,
   ListChecks,
+  ListIndentDecrease,
+  ListIndentIncrease,
   ListOrdered,
   Minus,
+  Pilcrow,
   Quote,
   Strikethrough,
   Subscript,
@@ -50,6 +53,16 @@ import { Input } from '@/components/ui/input';
 import { Slider } from '@/components/ui/slider';
 import type { PageSetup } from '@/lib/document';
 import { type ChangeCaseMode, changeCase } from '@/lib/document/change-case';
+import {
+  ADD_SPACE_AFTER_PT,
+  ADD_SPACE_BEFORE_PT,
+  LINE_SPACING_MULTIPLES,
+  MAX_INDENT_LEVEL,
+  normalizeParagraphFormat,
+  type ParagraphFormat,
+  paragraphFormatStyle,
+  SPACE_PRESETS_PT,
+} from '@/lib/document/paragraph-format';
 import type { ToolbarAction } from '@/lib/toolbar';
 import { useToolbarFocus } from '@/lib/toolbar-focus';
 import './document.css';
@@ -237,6 +250,62 @@ const AllCaps = capsMark('allCaps', 'data-all-caps', 'Mod-Shift-a');
 const SmallCaps = capsMark('smallCaps', 'data-small-caps', 'Mod-Shift-k');
 const HiddenText = capsMark('hiddenText', 'data-hidden-text', 'Mod-Shift-h');
 
+/**
+ * Paragraph formatting attrs (line spacing, space before/after, indent)
+ * on paragraph + heading. Rendering is one inline style derived by
+ * paragraphFormatStyle; data attrs carry the values through HTML.
+ * Ctrl+M / Ctrl+Shift+M indent like Word.
+ */
+const PARAGRAPH_FORMAT_ATTRS = [
+  'lineSpacingMode',
+  'lineSpacingMultiple',
+  'lineSpacingPt',
+  'spaceBeforePt',
+  'spaceAfterPt',
+  'indentLevel',
+] as const;
+const ParagraphFormatExtension = Extension.create({
+  name: 'paragraphFormat',
+  addGlobalAttributes() {
+    return [
+      {
+        types: ['paragraph', 'heading'],
+        attributes: Object.fromEntries(
+          PARAGRAPH_FORMAT_ATTRS.map((attr) => [
+            attr,
+            {
+              default: null,
+              parseHTML: (element: HTMLElement) => {
+                const raw = element.getAttribute(`data-${attr}`);
+                if (raw === null) return null;
+                return attr === 'lineSpacingMode' ? raw : Number(raw);
+              },
+              renderHTML: (attributes: Record<string, unknown>) => {
+                if (attributes[attr] === null || attributes[attr] === undefined) return {};
+                const style = paragraphFormatStyle(normalizeParagraphFormat(attributes));
+                return { [`data-${attr}`]: String(attributes[attr]), style };
+              },
+            },
+          ]),
+        ),
+      },
+    ];
+  },
+  addKeyboardShortcuts() {
+    const shiftIndent = (delta: number) => () => {
+      const { selection } = this.editor.state;
+      const type = this.editor.isActive('heading') ? 'heading' : 'paragraph';
+      const current = normalizeParagraphFormat(this.editor.getAttributes(type)).indentLevel ?? 0;
+      const next = Math.min(MAX_INDENT_LEVEL, Math.max(0, current + delta));
+      void selection;
+      return this.editor.commands.updateAttributes(type, {
+        indentLevel: next === 0 ? null : next,
+      });
+    };
+    return { 'Mod-m': shiftIndent(1), 'Mod-Shift-m': shiftIndent(-1) };
+  },
+});
+
 /** Word's standard font-colour palette (name, hex). */
 const FONT_COLOURS: Array<[string, string]> = [
   ['Black', '#000000'],
@@ -344,6 +413,7 @@ export function WysiwygEditor({
       AllCaps,
       SmallCaps,
       HiddenText,
+      ParagraphFormatExtension,
       Image.configure({ allowBase64: true }),
       TableKit.configure({ table: { resizable: true } }),
       TaskList,
@@ -778,6 +848,106 @@ export function WysiwygEditor({
               },
             ],
           },
+          (() => {
+            const blockType = editor.isActive('heading') ? 'heading' : 'paragraph';
+            const format: ParagraphFormat = normalizeParagraphFormat(
+              editor.getAttributes(blockType),
+            );
+            const setFormat = (patch: Partial<ParagraphFormat>) =>
+              chain().updateAttributes(blockType, patch).run();
+            const indent = format.indentLevel ?? 0;
+            return {
+              id: 'document.paragraph-format',
+              label: t('document.paragraphFormat', 'Paragraph'),
+              icon: Pilcrow,
+              submenu: [
+                {
+                  id: 'document.indent-increase',
+                  label: t('document.indentIncrease', 'Increase indent'),
+                  icon: ListIndentIncrease,
+                  shortcut: '⌃M',
+                  onSelect: () =>
+                    setFormat({ indentLevel: Math.min(MAX_INDENT_LEVEL, indent + 1) }),
+                },
+                {
+                  id: 'document.indent-decrease',
+                  label: t('document.indentDecrease', 'Decrease indent'),
+                  icon: ListIndentDecrease,
+                  shortcut: '⌃⇧M',
+                  onSelect: () => setFormat({ indentLevel: indent <= 1 ? null : indent - 1 }),
+                },
+                ...LINE_SPACING_MULTIPLES.map((multiple) => ({
+                  id: `document.line-spacing.${multiple}`,
+                  label: `${t('document.lineSpacing', 'Line spacing')} ${multiple}`,
+                  separatorBefore: multiple === LINE_SPACING_MULTIPLES[0],
+                  checked:
+                    format.lineSpacingMode === 'multiple' &&
+                    format.lineSpacingMultiple === multiple,
+                  onSelect: () =>
+                    setFormat({
+                      lineSpacingMode: 'multiple',
+                      lineSpacingMultiple: multiple,
+                      lineSpacingPt: null,
+                    }),
+                })),
+                ...([14, 18, 24] as const).map((pt) => ({
+                  id: `document.line-spacing.exact-${pt}`,
+                  label: `${t('document.lineSpacingExact', 'Line spacing exact')} ${pt}pt`,
+                  checked: format.lineSpacingMode === 'exact' && format.lineSpacingPt === pt,
+                  onSelect: () =>
+                    setFormat({
+                      lineSpacingMode: 'exact',
+                      lineSpacingPt: pt,
+                      lineSpacingMultiple: null,
+                    }),
+                })),
+                ...([14, 18, 24] as const).map((pt) => ({
+                  id: `document.line-spacing.at-least-${pt}`,
+                  label: `${t('document.lineSpacingAtLeast', 'Line spacing at least')} ${pt}pt`,
+                  checked: format.lineSpacingMode === 'atLeast' && format.lineSpacingPt === pt,
+                  onSelect: () =>
+                    setFormat({
+                      lineSpacingMode: 'atLeast',
+                      lineSpacingPt: pt,
+                      lineSpacingMultiple: null,
+                    }),
+                })),
+                {
+                  id: 'document.space-before-toggle',
+                  label: format.spaceBeforePt
+                    ? t('document.removeSpaceBefore', 'Remove space before paragraph')
+                    : t('document.addSpaceBefore', 'Add space before paragraph'),
+                  separatorBefore: true,
+                  onSelect: () =>
+                    setFormat({
+                      spaceBeforePt: format.spaceBeforePt ? null : ADD_SPACE_BEFORE_PT,
+                    }),
+                },
+                {
+                  id: 'document.space-after-toggle',
+                  label: format.spaceAfterPt
+                    ? t('document.removeSpaceAfter', 'Remove space after paragraph')
+                    : t('document.addSpaceAfter', 'Add space after paragraph'),
+                  onSelect: () =>
+                    setFormat({
+                      spaceAfterPt: format.spaceAfterPt ? null : ADD_SPACE_AFTER_PT,
+                    }),
+                },
+                ...SPACE_PRESETS_PT.map((pt) => ({
+                  id: `document.space-before.${pt}`,
+                  label: `${t('document.spaceBefore', 'Space before')} ${pt}pt`,
+                  checked: (format.spaceBeforePt ?? 0) === pt,
+                  onSelect: () => setFormat({ spaceBeforePt: pt === 0 ? null : pt }),
+                })),
+                ...SPACE_PRESETS_PT.map((pt) => ({
+                  id: `document.space-after.${pt}`,
+                  label: `${t('document.spaceAfter', 'Space after')} ${pt}pt`,
+                  checked: (format.spaceAfterPt ?? 0) === pt,
+                  onSelect: () => setFormat({ spaceAfterPt: pt === 0 ? null : pt }),
+                })),
+              ],
+            };
+          })(),
           {
             id: 'document.link',
             label: t('document.link', 'Link'),

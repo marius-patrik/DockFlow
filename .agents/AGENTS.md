@@ -573,6 +573,14 @@ medians (`scripts/latency-check.ts`, 4x regression gate).
 
 ## Maintenance log
 
+- 2026-12-27: Document parity Paragraph slice: line spacing
+  (multiple/exact/at-least), space before/after + add/remove toggles,
+  indent steps (Ctrl+M/Ctrl+Shift+M) as paragraph/heading node attrs
+  (`src/lib/document/paragraph-format.ts`, pure + unit-tested); server
+  Typst serializer/parser round-trips them via par/block wrappers
+  (at-least approximates exact in Typst). 4 parity boxes flipped
+  (20 checked, 769 remain).
+
 - 2026-12-27: ChatGPT profile exact-match rebuild (plan
   `docs/plans/chatgpt-profile.md`): exact dark/light surfaces
   (#212121/#171717/#2f2f2f, light #fff/#f9f9f9), 260px conversations
