@@ -8,7 +8,6 @@
  */
 import {
   defaultErcSettings,
-  duplicateReferences,
   type ErcMarker,
   type ErcSettings,
   type PlacedSymbol,
@@ -464,5 +463,3 @@ export function runErcProject(root: Schematic, settingsInput?: ErcSettings): Erc
     },
   };
 }
-
-export { duplicateReferences };

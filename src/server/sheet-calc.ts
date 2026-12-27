@@ -1,4 +1,5 @@
 import { columnLetters, type SheetWorkbook } from '../lib/sheet-model';
+import { expandStructuredReferences } from '../lib/sheet-tables';
 import {
   cellToText,
   dateToExcelSerial,
@@ -71,7 +72,8 @@ export class SheetCalculator {
     if (this.visiting.has(key)) throw new FormulaError('#CYCLE!');
     this.visiting.add(key);
     try {
-      const formula = cell.f.startsWith('=') ? cell.f.slice(1) : cell.f;
+      const raw = cell.f.startsWith('=') ? cell.f.slice(1) : cell.f;
+      const formula = this.expand(raw, sheetId, row);
       const value = this.eval(new FormulaParser(formula).parse(), sheetId);
       const scalar = Array.isArray(value) ? (value[0] ?? null) : value;
       this.cache.set(key, scalar);
@@ -81,8 +83,18 @@ export class SheetCalculator {
     }
   }
 
+  /** Structured table references expand to A1 before parsing (slice 13). */
+  private expand(formula: string, sheetId: string, row?: number): string {
+    try {
+      return expandStructuredReferences(formula, this.workbook, sheetId, row);
+    } catch {
+      throw new FormulaError('#REF!');
+    }
+  }
+
   evaluateFormula(formula: string, sheetId: string): CellValue {
-    const src = formula.startsWith('=') ? formula.slice(1) : formula;
+    const raw = formula.startsWith('=') ? formula.slice(1) : formula;
+    const src = this.expand(raw, sheetId);
     const v = this.eval(new FormulaParser(src).parse(), sheetId);
     return Array.isArray(v) ? (v[0] ?? null) : v;
   }
@@ -127,9 +139,10 @@ export class SheetCalculator {
         if (this.visitingNames.has(key)) throw new FormulaError('#CYCLE!');
         this.visitingNames.add(key);
         try {
-          const src = defined.refersTo.startsWith('=')
+          const raw = defined.refersTo.startsWith('=')
             ? defined.refersTo.slice(1)
             : defined.refersTo;
+          const src = this.expand(raw, defined.scopeSheetId ?? sheetId);
           return this.eval(new FormulaParser(src).parse(), defined.scopeSheetId ?? sheetId);
         } finally {
           this.visitingNames.delete(key);
@@ -222,6 +235,55 @@ export class SheetCalculator {
       } catch {
         return args[1] ? this.scalar(args[1], sheetId) : null;
       }
+    }
+
+    // SUBTOTAL / AGGREGATE (slice 14): nested subtotal cells always
+    // ignored by SUBTOTAL; 10x codes also ignore manually hidden
+    // rows, 1-11 still ignore filter-hidden rows. AGGREGATE options
+    // select hidden/error/nested ignoring per Excel's table.
+    if (name === 'SUBTOTAL' || name === 'AGGREGATE') {
+      const code = Math.trunc(toNumber(this.scalar(args[0], sheetId)));
+      const options =
+        name === 'AGGREGATE' ? Math.trunc(toNumber(this.scalar(args[1], sheetId))) : 0;
+      const ignoreHidden = name === 'SUBTOTAL' ? code >= 100 : [1, 3, 5, 7].includes(options);
+      const ignoreNested = name === 'SUBTOTAL' ? true : [0, 4, 5, 6, 7].includes(options);
+      const ignoreErrors = name === 'AGGREGATE' && [0, 2, 3, 6, 7].includes(options);
+      const values: CellValue[] = [];
+      for (const arg of args.slice(name === 'AGGREGATE' ? 2 : 1)) {
+        if (arg.kind !== 'range' && arg.kind !== 'ref') {
+          values.push(this.scalar(arg, sheetId));
+          continue;
+        }
+        const id = this.sheetId(arg.sheet, sheetId);
+        const sheet = this.workbook.sheets[id];
+        const r1 = arg.kind === 'range' ? arg.r1 : arg.row;
+        const r2 = arg.kind === 'range' ? arg.r2 : arg.row;
+        const c1 = arg.kind === 'range' ? arg.c1 : arg.col;
+        const c2 = arg.kind === 'range' ? arg.c2 : arg.col;
+        for (let r = r1; r <= r2; r++) {
+          const hidden = Boolean(sheet?.rowData[String(r)]?.hd);
+          const filtered =
+            hidden &&
+            sheet?.autoFilter !== undefined &&
+            r > sheet.autoFilter.range.startRow &&
+            r <= sheet.autoFilter.range.endRow;
+          if ((ignoreHidden && hidden) || (name === 'SUBTOTAL' && filtered)) continue;
+          for (let c = c1; c <= c2; c++) {
+            const formula = sheet?.cellData[String(r)]?.[String(c)]?.f;
+            if (ignoreNested && formula && /^=?\s*(SUBTOTAL|AGGREGATE)\s*\(/i.test(formula))
+              continue;
+            try {
+              values.push(this.cellValue(id, r, c));
+            } catch (error) {
+              if (!ignoreErrors) throw error;
+            }
+          }
+        }
+      }
+      const head: CellValue[] = name === 'AGGREGATE' ? [code, 0] : [code];
+      const result = evaluateExtendedFunction(name, [...head, ...values], [], []);
+      if (result === undefined) throw new FormulaError('#VALUE!');
+      return result;
     }
 
     // Grid-aware / lazy functions (slice 2)
