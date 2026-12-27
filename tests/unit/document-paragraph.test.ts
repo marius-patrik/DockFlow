@@ -265,3 +265,57 @@ describe('distributed alignment and Asian typography', () => {
     expect(back.content?.[0].content?.[0].text).toBe('均等割り付け distributed text');
   });
 });
+
+describe('tab stops', () => {
+  test('normalizes, dedupes, sorts and renders CSS', () => {
+    const format = normalizeParagraphFormat({
+      tabStops: [
+        { positionCm: 7.62, alignment: 'right', leader: 'dots' },
+        { positionCm: 2.54, alignment: 'left', leader: 'none' },
+        { positionCm: 2.54, alignment: 'center', leader: 'dashes' },
+        { positionCm: 99, alignment: 'bogus', leader: 'bogus' },
+        { positionCm: 'nope' },
+      ],
+    });
+    expect(format.tabStops).toEqual([
+      { positionCm: 2.54, alignment: 'left', leader: 'none' },
+      { positionCm: 7.62, alignment: 'right', leader: 'dots' },
+      { positionCm: 30, alignment: 'left', leader: 'none' },
+    ]);
+    expect(paragraphFormatStyle(format)).toContain('tab-size: 2.54cm');
+    // JSON-string form from HTML data attrs.
+    expect(
+      normalizeParagraphFormat({
+        tabStops: '[{"positionCm":5.08,"alignment":"decimal","leader":"underline"}]',
+      }).tabStops,
+    ).toEqual([{ positionCm: 5.08, alignment: 'decimal', leader: 'underline' }]);
+    expect(normalizeParagraphFormat({ tabStops: 'not json' }).tabStops).toBeNull();
+    expect(normalizeParagraphFormat({ tabStops: [] }).tabStops).toBeNull();
+  });
+
+  test('tab stops and tab characters round-trip through Typst', () => {
+    const doc = {
+      type: 'doc',
+      content: [
+        {
+          type: 'paragraph',
+          attrs: {
+            tabStops: [
+              { positionCm: 2.54, alignment: 'left', leader: 'none' },
+              { positionCm: 12.7, alignment: 'right', leader: 'dots' },
+            ],
+          },
+          content: [{ type: 'text', text: 'Name\tPage 3' }],
+        },
+      ],
+    };
+    const { source, unsupported } = tiptapToTypst(doc);
+    expect(unsupported).toEqual([]);
+    expect(source).toContain('tab-stops=2.54:left:none,12.70:right:dots');
+    expect(source).toContain('#h(1.27cm)');
+    const back = typstToTiptap(source).doc;
+    expect(back.content?.[0].attrs?.tabStops).toEqual(doc.content[0].attrs.tabStops);
+    const text = (back.content?.[0].content ?? []).map((node) => node.text ?? '').join('');
+    expect(text).toBe('Name\tPage 3');
+  });
+});

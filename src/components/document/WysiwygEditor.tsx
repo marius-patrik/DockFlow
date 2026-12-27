@@ -6,6 +6,9 @@ import { TaskItem } from '@tiptap/extension-task-item';
 import { TaskList } from '@tiptap/extension-task-list';
 import { TextAlign } from '@tiptap/extension-text-align';
 import { Typography } from '@tiptap/extension-typography';
+import type { Node as PMNode } from '@tiptap/pm/model';
+import { Plugin, PluginKey } from '@tiptap/pm/state';
+import { Decoration, DecorationSet } from '@tiptap/pm/view';
 import { type Editor, EditorContent, Extension, Mark, useEditor } from '@tiptap/react';
 import { StarterKit } from '@tiptap/starter-kit';
 import {
@@ -25,6 +28,7 @@ import {
 } from 'lucide-animated';
 import {
   AlignJustify,
+  ArrowDownAZ,
   Baseline,
   CaseSensitive,
   Code,
@@ -96,7 +100,18 @@ import {
   paragraphFormatStyle,
   SHADING_COLOURS,
   SPACE_PRESETS_PT,
+  TAB_LEADERS,
+  TAB_STOP_ALIGNMENTS,
+  TAB_STOP_PRESETS_CM,
+  type TabLeader,
+  type TabStopAlignment,
 } from '@/lib/document/paragraph-format';
+import {
+  SORT_KEY_TYPES,
+  type SortDirection,
+  type SortKeyType,
+  sortIndices,
+} from '@/lib/document/sort-paragraphs';
 import type { ToolbarAction } from '@/lib/toolbar';
 import { useToolbarFocus } from '@/lib/toolbar-focus';
 import './document.css';
@@ -437,6 +452,7 @@ const PARAGRAPH_FORMAT_ATTRS = [
   'lineBreakRules',
   'hangingPunctuation',
   'allowLatinWrap',
+  'tabStops',
 ] as const;
 const STRING_FORMAT_ATTRS = new Set([
   'lineSpacingMode',
@@ -472,6 +488,13 @@ const ParagraphFormatExtension = Extension.create({
               parseHTML: (element: HTMLElement) => {
                 const raw = element.getAttribute(`data-${attr}`);
                 if (raw === null) return null;
+                if (attr === 'tabStops') {
+                  try {
+                    return JSON.parse(raw);
+                  } catch {
+                    return null;
+                  }
+                }
                 if (BOOLEAN_FORMAT_ATTRS.has(attr)) return raw === 'true';
                 return STRING_FORMAT_ATTRS.has(attr) ? raw : Number(raw);
               },
@@ -482,7 +505,9 @@ const ParagraphFormatExtension = Extension.create({
                   attributes.textDirection === 'rtl' || attributes.textDirection === 'ltr'
                     ? { dir: attributes.textDirection }
                     : {};
-                return { [`data-${attr}`]: String(attributes[attr]), style, ...dir };
+                const raw =
+                  attr === 'tabStops' ? JSON.stringify(attributes[attr]) : String(attributes[attr]);
+                return { [`data-${attr}`]: raw, style, ...dir };
               },
             },
           ]),
@@ -501,7 +526,81 @@ const ParagraphFormatExtension = Extension.create({
         indentLevel: next === 0 ? null : next,
       });
     };
-    return { 'Mod-m': shiftIndent(1), 'Mod-Shift-m': shiftIndent(-1) };
+    return {
+      'Mod-m': shiftIndent(1),
+      'Mod-Shift-m': shiftIndent(-1),
+      // Word Tab inserts a tab character in body text; lists/tables/
+      // code keep their own Tab behaviour.
+      Tab: () => {
+        if (
+          this.editor.isActive('bulletList') ||
+          this.editor.isActive('orderedList') ||
+          this.editor.isActive('taskList') ||
+          this.editor.isActive('table') ||
+          this.editor.isActive('codeBlock')
+        ) {
+          return false;
+        }
+        return this.editor.commands.insertContent('\t');
+      },
+    };
+  },
+});
+
+/**
+ * Show/hide formatting marks (Word ¶, Ctrl+Shift+8): spaces render as
+ * dots, tabs highlighted, hard breaks as ↵ via decorations; paragraph
+ * ends get ¶ from document.css under .dockflow-doc-show-marks.
+ * Toggled by transaction meta, never stored in the document.
+ */
+const formattingMarksKey = new PluginKey<boolean>('documentFormattingMarks');
+const FormattingMarksExtension = Extension.create({
+  name: 'formattingMarks',
+  addProseMirrorPlugins() {
+    return [
+      new Plugin<boolean>({
+        key: formattingMarksKey,
+        state: {
+          init: () => false,
+          apply: (tr, value) => {
+            const meta = tr.getMeta(formattingMarksKey) as boolean | undefined;
+            return meta === undefined ? value : meta;
+          },
+        },
+        props: {
+          decorations: (state) => {
+            if (!formattingMarksKey.getState(state)) return null;
+            const decorations: Decoration[] = [];
+            state.doc.descendants((node, pos) => {
+              if (node.type.name === 'hardBreak') {
+                decorations.push(
+                  Decoration.widget(pos + 1, () => {
+                    const span = document.createElement('span');
+                    span.className = 'dockflow-doc-mark-break';
+                    span.textContent = '↵';
+                    return span;
+                  }),
+                );
+                return false;
+              }
+              if (!node.isText || !node.text) return true;
+              for (let i = 0; i < node.text.length; i++) {
+                const ch = node.text[i];
+                if (ch === ' ' || ch === '\t') {
+                  decorations.push(
+                    Decoration.inline(pos + i, pos + i + 1, {
+                      class: ch === ' ' ? 'dockflow-doc-mark-space' : 'dockflow-doc-mark-tab',
+                    }),
+                  );
+                }
+              }
+              return false;
+            });
+            return DecorationSet.create(state.doc, decorations);
+          },
+        },
+      }),
+    ];
   },
 });
 
@@ -611,6 +710,8 @@ export function WysiwygEditor({
   const [replaceQuery, setReplaceQuery] = useState('');
   const [findMiss, setFindMiss] = useState(false);
   const [linkOpen, setLinkOpen] = useState(false);
+  const [showMarks, setShowMarks] = useState(false);
+  const [sortHeaderRow, setSortHeaderRow] = useState(false);
   // Transient content bars opened from toolbar actions (link/find pattern):
   // highlight palette, table grid picker, zoom slider.
   const [toolBar, setToolBar] = useState<
@@ -666,6 +767,7 @@ export function WysiwygEditor({
       SmallCaps,
       HiddenText,
       ParagraphFormatExtension,
+      FormattingMarksExtension,
       ListFormatExtension,
       Image.configure({ allowBase64: true }),
       TableKit.configure({ table: { resizable: true } }),
@@ -813,6 +915,105 @@ export function WysiwygEditor({
       editor.commands.focus();
     },
     [editor],
+  );
+
+  const toggleShowMarks = useCallback(() => {
+    if (!editor) return;
+    setShowMarks((current) => {
+      const next = !current;
+      editor.view.dispatch(editor.state.tr.setMeta(formattingMarksKey, next));
+      return next;
+    });
+  }, [editor]);
+
+  // Word Ctrl+Shift+8 toggles formatting marks.
+  useEffect(() => {
+    if (!editor) return;
+    const dom = editor.view.dom;
+    const onKeyDown = (event: KeyboardEvent) => {
+      if ((event.ctrlKey || event.metaKey) && event.shiftKey && event.code === 'Digit8') {
+        event.preventDefault();
+        toggleShowMarks();
+      }
+    };
+    dom.addEventListener('keydown', onKeyDown);
+    return () => dom.removeEventListener('keydown', onKeyDown);
+  }, [editor, toggleShowMarks]);
+
+  // Sort selected paragraphs (or the contiguous paragraph run at the
+  // cursor), or table rows by their first cell when inside a table.
+  const sortBlocks = useCallback(
+    (type: SortKeyType, direction: SortDirection) => {
+      if (!editor) return;
+      const { doc, selection } = editor.state;
+      const options = { type, direction, headerRow: sortHeaderRow };
+      if (editor.isActive('table')) {
+        const { $from } = selection;
+        for (let depth = $from.depth; depth > 0; depth--) {
+          const node = $from.node(depth);
+          if (node.type.name !== 'table') continue;
+          const rows = Array.from({ length: node.childCount }, (_, i) => node.child(i));
+          if (rows.length < 2) return;
+          const keys = rows.map((row) => row.firstChild?.textContent ?? '');
+          const sorted = sortIndices(keys, options).map((index) => rows[index]);
+          const pos = $from.before(depth);
+          editor.view.dispatch(
+            editor.state.tr.replaceWith(
+              pos,
+              pos + node.nodeSize,
+              node.type.create(node.attrs, sorted),
+            ),
+          );
+          editor.commands.focus();
+          return;
+        }
+        return;
+      }
+      type Block = { node: PMNode | null; pos: number };
+      const blocks: Block[] = [];
+      doc.forEach((node, pos) => {
+        if (node.type.name === 'paragraph' || node.type.name === 'heading') {
+          blocks.push({ node, pos });
+        } else {
+          blocks.push({ node: null, pos });
+        }
+      });
+      const selected = blocks.filter(
+        (block) =>
+          block.node &&
+          block.pos < selection.to &&
+          block.pos + block.node.nodeSize > selection.from,
+      );
+      let run = selected;
+      if (run.length < 2) {
+        // Contiguous paragraph/heading run containing the cursor.
+        const at = blocks.findIndex(
+          (block) =>
+            block.node &&
+            selection.from >= block.pos &&
+            selection.from <= block.pos + block.node.nodeSize,
+        );
+        if (at === -1) return;
+        let start = at;
+        let end = at;
+        while (start > 0 && blocks[start - 1].node) start--;
+        while (end < blocks.length - 1 && blocks[end + 1].node) end++;
+        run = blocks.slice(start, end + 1);
+      }
+      const runBlocks = run.filter(
+        (block): block is { node: PMNode; pos: number } => block.node !== null,
+      );
+      if (runBlocks.length < 2) return;
+      const keys = runBlocks.map((block) => block.node.textContent);
+      const sorted = sortIndices(keys, options).map((index) => runBlocks[index].node);
+      const from = runBlocks[0].pos;
+      const last = runBlocks[runBlocks.length - 1];
+      editor.view.dispatch(
+        editor.state.tr.replaceWith(from, last.pos + last.node.nodeSize, sorted),
+      );
+      editor.commands.focus();
+    },
+    [editor, sortHeaderRow],
   );
 
   // Formatting tools = focused target of the global toolbar. Checked
@@ -2059,6 +2260,72 @@ export function WysiwygEditor({
                   onSelect: () =>
                     setFormat({ allowLatinWrap: format.allowLatinWrap ? null : true }),
                 },
+
+                {
+                  id: 'document.show-marks',
+                  label: t('document.showMarks', 'Show formatting marks'),
+                  icon: Pilcrow,
+                  shortcut: '⌃⇧8',
+                  separatorBefore: true,
+                  checked: showMarks,
+                  onSelect: toggleShowMarks,
+                },
+                {
+                  id: 'document.sort-header-row',
+                  label: t('document.sortHeaderRow', 'Sort: header row stays'),
+                  checked: sortHeaderRow,
+                  onSelect: () => setSortHeaderRow((value) => !value),
+                },
+                ...SORT_KEY_TYPES.flatMap((type) =>
+                  (['ascending', 'descending'] as const).map((direction) => ({
+                    id: `document.sort.${type}.${direction}`,
+                    label: `${t('document.sort', 'Sort')} ${t(`document.sortType.${type}`, type)} ${
+                      direction === 'ascending'
+                        ? t('document.sortAscending', 'ascending')
+                        : t('document.sortDescending', 'descending')
+                    }`,
+                    icon: ArrowDownAZ,
+                    onSelect: () => sortBlocks(type, direction),
+                  })),
+                ),
+                {
+                  id: 'document.tab-stops.clear',
+                  label: t('document.tabStopsClear', 'Tab stops: default interval'),
+                  separatorBefore: true,
+                  checked: !format.tabStops?.length,
+                  onSelect: () => setFormat({ tabStops: null }),
+                },
+                ...TAB_STOP_ALIGNMENTS.flatMap((alignment: TabStopAlignment) =>
+                  TAB_STOP_PRESETS_CM.map((cm) => ({
+                    id: `document.tab-stop.${alignment}.${cm}`,
+                    label: `${t('document.tabStopAdd', 'Add tab stop')} ${cm}cm (${alignment})`,
+                    checked: Boolean(
+                      format.tabStops?.some(
+                        (stop) => stop.positionCm === cm && stop.alignment === alignment,
+                      ),
+                    ),
+                    onSelect: () =>
+                      setFormat({
+                        tabStops: [
+                          ...(format.tabStops ?? []).filter((stop) => stop.positionCm !== cm),
+                          { positionCm: cm, alignment, leader: 'none' as TabLeader },
+                        ].sort((a, b) => a.positionCm - b.positionCm),
+                      }),
+                  })),
+                ),
+                ...TAB_LEADERS.map((leader: TabLeader) => ({
+                  id: `document.tab-leader.${leader}`,
+                  label: `${t('document.tabLeader', 'Tab leader')}: ${leader}`,
+                  checked: Boolean(
+                    format.tabStops?.length &&
+                      format.tabStops.every((stop) => stop.leader === leader),
+                  ),
+                  onSelect: () =>
+                    format.tabStops?.length &&
+                    setFormat({
+                      tabStops: format.tabStops.map((stop) => ({ ...stop, leader })),
+                    }),
+                })),
               ],
             };
           })(),
@@ -2624,7 +2891,7 @@ export function WysiwygEditor({
       {/* Page surface */}
       <div className="min-h-0 flex-1 overflow-auto bg-muted/40 px-6 py-6">
         <div
-          className="dockflow-doc-page dockflow-doc-editor mx-auto rounded-sm"
+          className={`dockflow-doc-page dockflow-doc-editor mx-auto rounded-sm${showMarks ? ' dockflow-doc-show-marks' : ''}`}
           style={{
             width: `min(100%, ${PAPER_WIDTH_CM[pageSetup.paper]}cm)`,
             padding: `${pageSetup.marginCm}cm`,

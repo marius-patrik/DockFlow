@@ -197,3 +197,41 @@
   text-align-last: justify;
   text-justify: inter-character;
 }
+
+/* Show/hide formatting marks (Word ¶): paragraph ends, space dots,
+   tab highlight, hard-break glyph. Decorations come from
+   FormattingMarksExtension; ¶ is pure CSS. */
+.dockflow-doc-show-marks .tiptap p::after,
+.dockflow-doc-show-marks .tiptap h1::after,
+.dockflow-doc-show-marks .tiptap h2::after,
+.dockflow-doc-show-marks .tiptap h3::after,
+.dockflow-doc-show-marks .tiptap h4::after,
+.dockflow-doc-show-marks .tiptap h5::after,
+.dockflow-doc-show-marks .tiptap h6::after,
+.dockflow-doc-show-marks .tiptap li > p::after {
+  content: '¶';
+  color: var(--muted-foreground);
+  opacity: 0.55;
+  margin-left: 0.15em;
+}
+.dockflow-doc-editor .tiptap .dockflow-doc-mark-space {
+  color: transparent;
+  background-image: radial-gradient(circle, var(--muted-foreground) 1.1px, transparent 1.2px);
+  background-position: center;
+  background-repeat: no-repeat;
+  background-size: 3px 3px;
+}
+.dockflow-doc-editor .tiptap .dockflow-doc-mark-tab {
+  background: color-mix(in srgb, var(--muted-foreground) 18%, transparent);
+  border-bottom: 1px dotted var(--muted-foreground);
+}
+.dockflow-doc-editor .tiptap .dockflow-doc-mark-break {
+  color: var(--muted-foreground);
+  opacity: 0.55;
+  margin-left: 0.1em;
+  pointer-events: none;
+}
+.dockflow-doc-editor .tiptap {
+  tab-size: 1.27cm;
+  white-space: pre-wrap;
+}
