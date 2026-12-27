@@ -21,7 +21,7 @@ export const annotationsRouter = t.router({
           ),
         )
         .orderBy(asc(pdfAnnotations.page), asc(pdfAnnotations.createdAt));
-      return rows.map(toClient);
+      return rows.map(annotationToClient);
     }),
   create: protectedProcedure.input(annotationInput).mutation(async ({ ctx, input }) => {
     const db = requireDb();

@@ -1,4 +1,5 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
+import { cn } from 'cn';
 import { FolderOpen, Pin, PinOff, RotateCcw, Trash2 } from 'lucide-react';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
@@ -8,7 +9,6 @@ import { Input } from '@/components/ui/input';
 import { CAD_TEMPLATES, normalizeCadDocumentMeta } from '@/lib/cad/documents';
 import type { CadDesign, CadDocumentMeta } from '@/lib/cad-types';
 import { useTRPC } from '@/lib/trpc';
-import { cn } from '@/lib/utils';
 
 interface OpenedDesign {
   id: number;

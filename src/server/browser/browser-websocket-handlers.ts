@@ -12,6 +12,9 @@ interface BrowserSocketState {
 }
 const socketStates = new WeakMap<object, BrowserSocketState>();
 
+// NUL-prefixed control frames cannot collide with page data.
+const WS_CONTROL_PREFIX = '\u0000dockflow:';
+
 type BunSocket = Bun.ServerWebSocket<BrowserSocketData>;
 
 /** DOM-WebSocket-shaped shim so wisp-js ServerConnection runs on Bun WS. */

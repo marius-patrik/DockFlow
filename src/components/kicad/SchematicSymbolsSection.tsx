@@ -1,3 +1,4 @@
+import { cn } from 'cn';
 import { type RefObject, useEffect, useMemo, useState } from 'react';
 import { Button } from '@/components/ui/button';
 import {
@@ -35,7 +36,6 @@ import {
   symbolPinsFor,
   symbolUnitCount,
 } from '@/lib/kicad/symbol-library';
-import { cn } from '@/lib/utils';
 
 export interface PlacingSymbol {
   def: SymbolDef;

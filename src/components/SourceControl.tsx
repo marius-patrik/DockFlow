@@ -49,6 +49,14 @@ import { useToolbarFocus } from '@/lib/toolbar-focus';
 import { useTRPC } from '@/lib/trpc';
 import { useAppStore } from '@/store/app-store';
 
+type ChangeKind = 'staged' | 'unstaged' | 'untracked';
+
+const STAGE_VERB: Record<ChangeKind, string> = {
+  staged: 'Unstage',
+  unstaged: 'Stage',
+  untracked: 'Add',
+};
+
 /**
  * Unified Source Control: ONE component behind the Git tab
  * (density="comfortable", diff pane beside it) and the sidebar Source
