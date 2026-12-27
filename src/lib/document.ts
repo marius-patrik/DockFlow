@@ -404,18 +404,35 @@ export function applyPageSetupToTypstSource(source: string, setup: DocumentPageS
     : `margin: (top: ${typstCm(top)}, bottom: ${typstCm(margins.bottomCm)}, left: ${typstCm(left)}, right: ${typstCm(margins.rightCm)})`;
   const paper = PAPER_SIZES[setup.paper];
   const { pageClauses, lines } = layoutTypst(setup, paper);
-  const rewritten = source.replace(/#set page\(([^)]*)\)/, (_match, clauses: string) => {
-    let next = clauses.replace(/margin:\s*[0-9.]+cm/, marginClause);
-    if (setup.customPaperCm) {
-      next = next.replace(/paper:\s*"[^"]*",?\s*/, '');
-    } else {
-      next = next.replace(/paper:\s*"[^"]*"/, `paper: "${setup.paper}"`);
+  const marker = '#set page(';
+  const at = source.indexOf(marker);
+  if (at === -1) return source;
+  let depth = 0;
+  let end = -1;
+  for (let i = at + marker.length - 1; i < source.length; i += 1) {
+    if (source[i] === '(') depth += 1;
+    else if (source[i] === ')') {
+      depth -= 1;
+      if (depth === 0) {
+        end = i;
+        break;
+      }
     }
-    const extra = pageClauses.filter((clause) => !next.includes(clause.split(':')[0] ?? ''));
-    if (extra.length) next = `${next.replace(/,?\s*$/, '')}, ${extra.join(', ')}`;
-    return `#set page(${next})`;
-  });
-  return lines.length ? `${rewritten.split('\n')[0]}\n${lines.join('\n')}\n${rewritten.split('\n').slice(1).join('\n')}` : rewritten;
+  }
+  if (end === -1) return source;
+  let clauses = source.slice(at + marker.length, end);
+  clauses = clauses.replace(/margin:\s*(\([^)]*\)|[0-9.]+cm)/, marginClause);
+  if (setup.customPaperCm) {
+    clauses = clauses.replace(/paper:\s*"[^"]*",?\s*/, '');
+  } else {
+    clauses = clauses.replace(/paper:\s*"[^"]*"/, `paper: "${setup.paper}"`);
+  }
+  const extra = pageClauses.filter((clause) => !clauses.includes(clause.split(':')[0] ?? ''));
+  if (extra.length) clauses = `${clauses.replace(/,?\s*$/, '')}, ${extra.join(', ')}`;
+  const rewritten = `${source.slice(0, at)}${marker}${clauses})${source.slice(end + 1)}`;
+  if (!lines.length || lines.every((line) => rewritten.includes(line))) return rewritten;
+  const firstBreak = rewritten.indexOf('\n');
+  return `${rewritten.slice(0, firstBreak)}\n${lines.join('\n')}${rewritten.slice(firstBreak)}`;
 }
 
 export interface DocumentComment {

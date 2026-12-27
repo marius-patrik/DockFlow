@@ -72,6 +72,7 @@ import {
   insertBlankPage,
   insertPageBreak,
 } from '@/components/document/DocumentInsertBar';
+import { DocumentLayoutBar, type LayoutTab } from '@/components/document/DocumentLayoutBar';
 import {
   DocumentLinksBar,
   type DocumentLinksTab,
@@ -136,6 +137,7 @@ import {
 } from '@/lib/document/character-format';
 import { DEFAULT_FIND_OPTIONS } from '@/lib/document/find-replace';
 import { headerFooterConfig, resolveHeaderFooter } from '@/lib/document/header-footer';
+import { resolveLayout } from '@/lib/document/layout';
 import {
   BULLET_STYLES,
   BULLET_SYMBOLS,
@@ -913,6 +915,7 @@ export function WysiwygEditor({
   const [chartOpen, setChartOpen] = useState(false);
   const [drawOpen, setDrawOpen] = useState(false);
   const [headerFooterTab, setHeaderFooterTab] = useState<HeaderFooterTab | null>(null);
+  const [layoutTab, setLayoutTab] = useState<LayoutTab | null>(null);
   const [showMarks, setShowMarks] = useState(false);
   const [sortHeaderRow, setSortHeaderRow] = useState(false);
   // Transient content bars opened from toolbar actions (link/find pattern):
@@ -3084,6 +3087,26 @@ export function WysiwygEditor({
             onSelect: () => chain().setHorizontalRule().run(),
           },
           {
+            id: 'document.layout',
+            label: t('document.layout', 'Layout'),
+            icon: FilePlus2,
+            submenu: (
+              [
+                ['page-setup', t('document.layoutPageSetup', 'Page Setup')],
+                ['columns', t('document.layoutColumns', 'Columns')],
+                ['breaks', t('document.layoutBreaks', 'Breaks')],
+                ['line-numbers', t('document.layoutLineNumbers', 'Line Numbers')],
+                ['hyphenation', t('document.layoutHyphenation', 'Hyphenation')],
+                ['paragraph', t('document.layoutParagraph', 'Paragraph')],
+              ] as Array<[LayoutTab, string]>
+            ).map(([id, label]) => ({
+              id: `document.layout.${id}`,
+              label,
+              checked: layoutTab === id,
+              onSelect: () => setLayoutTab(id),
+            })),
+          },
+          {
             id: 'document.insert',
             label: t('document.insert', 'Insert'),
             icon: FilePlus2,
@@ -3636,6 +3659,16 @@ export function WysiwygEditor({
           onClose={() => setHeaderFooterTab(null)}
         />
       ) : null}
+      {layoutTab && editor && onPageSetup ? (
+        <DocumentLayoutBar
+          key={layoutTab}
+          editor={editor}
+          pageSetup={pageSetup}
+          initialTab={layoutTab}
+          onPageSetup={onPageSetup}
+          onClose={() => setLayoutTab(null)}
+        />
+      ) : null}
       {smartArtOpen && editor ? (
         <DocumentSmartArtBar editor={editor} onClose={() => setSmartArtOpen(false)} />
       ) : null}
@@ -3701,8 +3734,8 @@ export function WysiwygEditor({
         <div
           className={`dockflow-doc-page dockflow-doc-editor mx-auto rounded-sm${showMarks ? ' dockflow-doc-show-marks' : ''}`}
           style={{
-            width: `min(100%, ${PAPER_WIDTH_CM[pageSetup.paper]}cm)`,
-            padding: `${pageSetup.marginCm}cm`,
+            width: `min(100%, ${resolveLayout(pageSetup, { widthCm: PAPER_WIDTH_CM[pageSetup.paper], heightCm: PAPER_WIDTH_CM[pageSetup.paper] * 1.414 }).widthCm}cm)`,
+            padding: `${pageSetup.marginCm + (pageSetup.gutterPosition === 'top' ? (pageSetup.gutterCm ?? 0) : 0)}cm ${pageSetup.marginCm}cm ${pageSetup.marginCm}cm ${pageSetup.marginCm + (pageSetup.gutterPosition !== 'top' ? (pageSetup.gutterCm ?? 0) : 0)}cm`,
             fontFamily: pageSetup.fontFamily,
             fontSize: `${pageSetup.fontSizePt}pt`,
             zoom: zoom / 100,
@@ -3733,7 +3766,19 @@ export function WysiwygEditor({
                   </div>
                 ) : null}
                 {zoneRow(resolved.header, 'mb-6')}
-                <EditorContent editor={editor} />
+                <div
+                  style={{
+                    columnCount: resolveLayout(pageSetup).columns.count,
+                    columnGap: `${resolveLayout(pageSetup).columns.spacingCm}cm`,
+                    columnRule: resolveLayout(pageSetup).columns.lineBetween
+                      ? '1px solid currentColor'
+                      : undefined,
+                    hyphens:
+                      resolveLayout(pageSetup).hyphenation.mode === 'automatic' ? 'auto' : 'manual',
+                  }}
+                >
+                  <EditorContent editor={editor} />
+                </div>
                 {zoneRow(resolved.footer, 'mt-6')}
               </>
             );

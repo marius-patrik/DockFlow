@@ -52,6 +52,12 @@ import {
   textToTableRows,
 } from '../lib/document/insert-tables';
 import {
+  hyphenationCandidates,
+  layoutCatalogue,
+  layoutTypst,
+  resolveLayout,
+} from '../lib/document/layout';
+import {
   CROSS_REFERENCE_MODES,
   collectCrossReferenceTargets,
   crossReferenceDisplay,
@@ -551,6 +557,26 @@ export const documentRouter = t.router({
         const drawing = parseInkMl(input.inkMl);
         return { drawing, svg: drawingSvg(drawing) };
       }),
+  }),
+  /** Layout tab (docs/plans/document-layout.md); pure computation. */
+  layout: t.router({
+    catalogue: protectedProcedure.query(() => layoutCatalogue()),
+    resolve: protectedProcedure
+      .input(z.object({ pageSetup: z.record(z.string(), z.unknown()) }))
+      .mutation(({ input }) => {
+        const setup = input.pageSetup as never;
+        return { layout: resolveLayout(setup), typst: layoutTypst(setup) };
+      }),
+    hyphenationCandidates: protectedProcedure
+      .input(
+        z.object({
+          text: z.string().max(200_000),
+          hyphenateCaps: z.boolean().optional(),
+        }),
+      )
+      .mutation(({ input }) =>
+        hyphenationCandidates(input.text, { hyphenateCaps: input.hyphenateCaps }),
+      ),
   }),
   /** Insert > Pages cover gallery (docs/plans/document-insert-pages.md). */
   insert: t.router({
