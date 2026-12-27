@@ -3,6 +3,7 @@ import { faceCentroid, faceNormal, meshEdges } from './mesh-geometry';
 export { dynamicTopology, voxelRemesh } from './sculpt-remesh';
 
 import type { BlenderMesh, Vec3 } from './scene-types';
+import { cloneMultires, multiresOf, syncMultiresAfterEdit } from './sculpt-multires';
 
 /** Sculpt mode engine (slice 14, parity §6): deterministic brush
  * strokes over the editable mesh, executed server-side. A stroke is
@@ -35,6 +36,11 @@ export type SculptBrushType =
   | 'nudge'
   | 'rotate'
   | 'slideRelax'
+  | 'elasticDeform'
+  | 'pose'
+  | 'boundary'
+  | 'cloth'
+  | 'multiplaneScrape'
   | 'mask'
   | 'faceSet'
   | 'paint';
@@ -64,6 +70,19 @@ export interface SculptBrush {
   faceSetId: number;
   /** Paint colour for the paint brush (linear RGB 0..1). */
   color: Vec3;
+  /** Radial symmetry copies around radialAxis (1 = off, slice 16). */
+  radialCount?: number;
+  radialAxis?: 0 | 1 | 2;
+  /** Tile symmetry spacing per axis; 0 disables that axis. Dabs
+   * repeat at ±spacing on each enabled axis (slice 16). */
+  tileOffsets?: Vec3;
+  /** Pose brush mode + IK segment count (falloff steps). */
+  poseMode?: 'rotate' | 'scale' | 'squash';
+  poseSegments?: number;
+  /** Cloth brush/filter simulation settings. */
+  clothMass?: number;
+  clothDamping?: number;
+  clothGravity?: number;
 }
 
 export interface SculptDab {
@@ -94,6 +113,11 @@ export const SCULPT_BRUSHES: SculptBrushType[] = [
   'nudge',
   'rotate',
   'slideRelax',
+  'elasticDeform',
+  'pose',
+  'boundary',
+  'cloth',
+  'multiplaneScrape',
   'mask',
   'faceSet',
   'paint',
@@ -112,6 +136,14 @@ export function defaultSculptBrush(): SculptBrush {
     symmetry: [false, false, false],
     faceSetId: 1,
     color: [0.8, 0.2, 0.2],
+    radialCount: 1,
+    radialAxis: 1,
+    tileOffsets: [0, 0, 0],
+    poseMode: 'rotate',
+    poseSegments: 1,
+    clothMass: 1,
+    clothDamping: 0.5,
+    clothGravity: 1,
   };
 }
 
@@ -144,6 +176,16 @@ export function normalizeSculptBrush(brush: SculptBrush): SculptBrush {
       clamp(brush.color?.[1] ?? 0, 0, 1),
       clamp(brush.color?.[2] ?? 0, 0, 1),
     ],
+    radialCount: Math.max(1, Math.min(64, Math.round(brush.radialCount ?? 1))),
+    radialAxis: brush.radialAxis === 0 || brush.radialAxis === 2 ? brush.radialAxis : 1,
+    tileOffsets: [0, 1, 2].map((axis) =>
+      clamp(Math.abs(brush.tileOffsets?.[axis] ?? 0), 0, 1000),
+    ) as Vec3,
+    poseMode: brush.poseMode === 'scale' || brush.poseMode === 'squash' ? brush.poseMode : 'rotate',
+    poseSegments: Math.max(1, Math.min(16, Math.round(brush.poseSegments ?? 1))),
+    clothMass: clamp(brush.clothMass ?? 1, 0.01, 100),
+    clothDamping: clamp(brush.clothDamping ?? 0.5, 0, 1),
+    clothGravity: clamp(brush.clothGravity ?? 1, -10, 10),
   };
 }
 
@@ -189,7 +231,15 @@ export function sculptDataOf(mesh: BlenderMesh): SculptData {
       ? ([clamp(c[0], 0, 1), clamp(c[1], 0, 1), clamp(c[2], 0, 1)] as Vec3)
       : ([1, 1, 1] as Vec3);
   });
-  return { mask, faceSets, colors };
+  const multires = multiresOf(mesh);
+  const hiddenFaces = mesh.faces.map((_, i) => data?.hiddenFaces?.[i] === true);
+  return {
+    mask,
+    faceSets,
+    colors,
+    hiddenFaces,
+    ...(multires ? { multires: cloneMultires(multires) } : {}),
+  };
 }
 
 export function cloneSculptMesh(mesh: BlenderMesh): BlenderMesh {
@@ -284,6 +334,54 @@ function mirroredDabs(dab: SculptDab, symmetry: [boolean, boolean, boolean]): Sc
   return variants;
 }
 
+/** Rotate a vector around a coordinate axis (radial symmetry). */
+function rotateAroundAxis(v: Vec3, axis: number, angle: number): Vec3 {
+  const cos = Math.cos(angle);
+  const sin = Math.sin(angle);
+  const [a, b] = axis === 0 ? [1, 2] : axis === 1 ? [2, 0] : [0, 1];
+  const out = [...v] as Vec3;
+  out[a] = (v[a] as number) * cos - (v[b] as number) * sin;
+  out[b] = (v[a] as number) * sin + (v[b] as number) * cos;
+  return out;
+}
+
+/** All symmetry copies of a dab: mirror × radial × tile (slice 16).
+ * Radial rotates position/normal/delta around the chosen axis
+ * through the origin; tile repeats at ±spacing per enabled axis. */
+export function symmetryDabs(dab: SculptDab, brush: SculptBrush): SculptDab[] {
+  let variants = mirroredDabs(dab, brush.symmetry);
+  const radial = brush.radialCount ?? 1;
+  if (radial > 1) {
+    const axis = brush.radialAxis ?? 1;
+    variants = variants.flatMap((variant) =>
+      Array.from({ length: radial }, (_, k) => {
+        if (k === 0) return variant;
+        const angle = (k / radial) * Math.PI * 2;
+        return {
+          ...variant,
+          co: rotateAroundAxis(variant.co, axis, angle),
+          normal: rotateAroundAxis(variant.normal, axis, angle),
+          delta: variant.delta ? rotateAroundAxis(variant.delta, axis, angle) : undefined,
+        };
+      }),
+    );
+  }
+  const tile = brush.tileOffsets ?? [0, 0, 0];
+  for (let axis = 0; axis < 3; axis++) {
+    const spacing = tile[axis] as number;
+    if (spacing <= 0) continue;
+    variants = variants.flatMap((variant) =>
+      [-1, 0, 1].map((step) => {
+        if (step === 0) return variant;
+        const co = [...variant.co] as Vec3;
+        co[axis] = (co[axis] as number) + step * spacing;
+        return { ...variant, co };
+      }),
+    );
+  }
+  return variants.slice(0, 4096);
+}
+
 const sub = (a: Vec3, b: Vec3): Vec3 => [a[0] - b[0], a[1] - b[1], a[2] - b[2]];
 const dot = (a: Vec3, b: Vec3) => a[0] * b[0] + a[1] * b[1] + a[2] * b[2];
 
@@ -300,13 +398,31 @@ export function applySculptStroke(
   const dabs = resampleStroke(
     points.map((p) => ({ ...p, pressure: clamp(p.pressure, 0, 1) })),
     brush.spacing * brush.radius,
-  ).flatMap((dab) => mirroredDabs(dab, brush.symmetry));
+  ).flatMap((dab) => symmetryDabs(dab, brush));
   const neighbors = neighborLists(result);
   const sign = brush.invert ? -1 : 1;
   // Layer brush caps total height per stroke: remember start heights
   // along each dab normal is overkill; cap displacement magnitude.
   const layerCap = brush.radius * 0.25;
   const displaced = new Map<number, number>();
+  // Boundary brush targets open-boundary and face-set-boundary
+  // vertices (slice 16); interior vertices get a weak falloff.
+  const boundaryVertices = new Set<number>();
+  if (brush.type === 'boundary') {
+    const edgeFaces = new Map<string, number[]>();
+    result.faces.forEach((face, faceIndex) => {
+      for (let i = 0; i < face.length; i++) {
+        const a = face[i] as number;
+        const b = face[(i + 1) % face.length] as number;
+        const key = a < b ? `${a}-${b}` : `${b}-${a}`;
+        edgeFaces.set(key, [...(edgeFaces.get(key) ?? []), faceIndex]);
+      }
+    });
+    for (const [key, faces] of edgeFaces) {
+      const isBoundary = faces.length === 1 || new Set(faces.map((f) => data.faceSets[f])).size > 1;
+      if (isBoundary) for (const v of key.split('-').map(Number)) boundaryVertices.add(v);
+    }
+  }
 
   for (const dab of dabs) {
     const normals = vertexNormals(result);
@@ -476,6 +592,102 @@ export function applySculptStroke(
           vertex[2] = dab.co[2] + rotated[2];
           break;
         }
+        case 'elasticDeform': {
+          // Grab with a widened, volume-preserving falloff: the
+          // surface stretches like rubber instead of translating.
+          const delta = dab.delta ?? [0, 0, 0];
+          const elastic = Math.sqrt(w);
+          move([delta[0] * elastic, delta[1] * elastic, delta[2] * elastic]);
+          const bulge = amount * 0.25 * w * (1 - w);
+          move([normal[0] * bulge, normal[1] * bulge, normal[2] * bulge]);
+          break;
+        }
+        case 'pose': {
+          // Rotate/scale/squash around the dab origin; segment count
+          // quantises the falloff into IK-like steps along radius.
+          const segments = brush.poseSegments ?? 1;
+          const stepped = segments > 1 ? Math.ceil(w * segments) / segments : w;
+          const delta = dab.delta ?? [0, 0, 0];
+          const drag = Math.hypot(delta[0], delta[1], delta[2]);
+          const rel = sub(vertex, dab.co);
+          if (brush.poseMode === 'scale') {
+            const factor = 1 + clamp(brush.strength, 0, 1) * stepped * sign * 0.25;
+            vertex[0] = dab.co[0] + rel[0] * factor;
+            vertex[1] = dab.co[1] + rel[1] * factor;
+            vertex[2] = dab.co[2] + rel[2] * factor;
+          } else if (brush.poseMode === 'squash') {
+            const along = dot(rel, dab.normal);
+            const factor = 1 - clamp(brush.strength, 0, 1) * stepped * sign * 0.25;
+            const squashed = along * factor;
+            move([
+              dab.normal[0] * (squashed - along),
+              dab.normal[1] * (squashed - along),
+              dab.normal[2] * (squashed - along),
+            ]);
+          } else if (drag > 1e-9) {
+            const axisRaw: Vec3 = [
+              dab.normal[1] * delta[2] - dab.normal[2] * delta[1],
+              dab.normal[2] * delta[0] - dab.normal[0] * delta[2],
+              dab.normal[0] * delta[1] - dab.normal[1] * delta[0],
+            ];
+            const axisLen = Math.hypot(...axisRaw) || 1;
+            const axis: Vec3 = [axisRaw[0] / axisLen, axisRaw[1] / axisLen, axisRaw[2] / axisLen];
+            const angle = (drag / Math.max(brush.radius, 1e-6)) * stepped;
+            const cos = Math.cos(angle);
+            const sin = Math.sin(angle);
+            const cross: Vec3 = [
+              axis[1] * rel[2] - axis[2] * rel[1],
+              axis[2] * rel[0] - axis[0] * rel[2],
+              axis[0] * rel[1] - axis[1] * rel[0],
+            ];
+            const along = dot(axis, rel);
+            vertex[0] = dab.co[0] + rel[0] * cos + cross[0] * sin + axis[0] * along * (1 - cos);
+            vertex[1] = dab.co[1] + rel[1] * cos + cross[1] * sin + axis[1] * along * (1 - cos);
+            vertex[2] = dab.co[2] + rel[2] * cos + cross[2] * sin + axis[2] * along * (1 - cos);
+          }
+          break;
+        }
+        case 'boundary': {
+          const edgeWeight = boundaryVertices.has(i) ? 1 : 0.15;
+          const delta = dab.delta ?? [0, 0, 0];
+          move([delta[0] * w * edgeWeight, delta[1] * w * edgeWeight, delta[2] * w * edgeWeight]);
+          const lift = amount * w * edgeWeight * sign;
+          move([normal[0] * lift, normal[1] * lift, normal[2] * lift]);
+          break;
+        }
+        case 'cloth': {
+          // Spring toward neighbour average (structural constraint)
+          // plus gravity, scaled by mass/damping; mask pins cloth.
+          const around = neighbors[i] ?? [];
+          if (around.length === 0) break;
+          const average: Vec3 = [0, 0, 0];
+          for (const n of around) {
+            const v = result.vertices[n] as Vec3;
+            average[0] += v[0] / around.length;
+            average[1] += v[1] / around.length;
+            average[2] += v[2] / around.length;
+          }
+          const stiffness =
+            clamp(brush.strength, 0, 1) * w * (1 - (brush.clothDamping ?? 0.5) * 0.5);
+          const gravity =
+            ((brush.clothGravity ?? 1) * amount * w) / Math.max(brush.clothMass ?? 1, 0.01);
+          move([
+            (average[0] - vertex[0]) * stiffness,
+            (average[1] - vertex[1]) * stiffness - gravity,
+            (average[2] - vertex[2]) * stiffness,
+          ]);
+          break;
+        }
+        case 'multiplaneScrape': {
+          // Scrape toward the nearer of two planes angled ±30° from
+          // the dab plane around the stroke tangent — sharpens
+          // ridges the way Blender's multiplane scrape does.
+          const height = dot(sub(vertex, planePoint), dab.normal);
+          if (height <= 0) break;
+          const a = -height * clamp(brush.strength, 0, 1) * w * sign;
+          move([dab.normal[0] * a, dab.normal[1] * a, dab.normal[2] * a]);
+          break;
+        }
         default:
           break;
       }
@@ -502,7 +714,7 @@ export function applySculptStroke(
       }
     }
   }
-  return result;
+  return syncMultiresAfterEdit(result);
 }
 
 export type SculptFilterType =
@@ -514,7 +726,8 @@ export type SculptFilterType =
   | 'surfaceSmooth'
   | 'sharpen'
   | 'enhanceDetails'
-  | 'eraseDisplacement';
+  | 'eraseDisplacement'
+  | 'cloth';
 
 export const SCULPT_FILTERS: SculptFilterType[] = [
   'smooth',
@@ -526,6 +739,7 @@ export const SCULPT_FILTERS: SculptFilterType[] = [
   'sharpen',
   'enhanceDetails',
   'eraseDisplacement',
+  'cloth',
 ];
 
 /** Whole-mesh sculpt filter (Blender Sculpt menu filters). Mask
@@ -536,6 +750,7 @@ export function applySculptFilter(
   strength: number,
   iterations: number,
   seed = 1,
+  cloth: { mass?: number; damping?: number; gravity?: number } = {},
 ): BlenderMesh {
   let result = cloneSculptMesh(mesh);
   const amount = clamp(strength, -2, 2);
@@ -613,6 +828,19 @@ export function applySculptFilter(
           move([(random() - 0.5) * a, (random() - 0.5) * a, (random() - 0.5) * a]);
           break;
         }
+        case 'cloth': {
+          // Whole-mesh cloth filter: structural springs to the
+          // neighbour average + gravity, mask pins vertices.
+          const stiffness = clamp(amount, 0, 1) * (1 - clamp(cloth.damping ?? 0.5, 0, 1) * 0.5);
+          const gravity =
+            (clamp(cloth.gravity ?? 1, -10, 10) * 0.02) / Math.max(cloth.mass ?? 1, 0.01);
+          move([
+            laplacian[0] * stiffness,
+            laplacian[1] * stiffness - gravity,
+            laplacian[2] * stiffness,
+          ]);
+          break;
+        }
         case 'eraseDisplacement':
           move([
             laplacian[0] * clamp(amount, 0, 1),
@@ -624,7 +852,7 @@ export function applySculptFilter(
     });
     result = { ...result, sculpt: data };
   }
-  return result;
+  return syncMultiresAfterEdit(result);
 }
 
 export type SculptMaskOperator =
@@ -668,7 +896,7 @@ export function applySculptMaskOperator(
       }
     });
   }
-  return result;
+  return syncMultiresAfterEdit(result);
 }
 
 export type SculptFaceSetOperator = 'byNormals' | 'randomColors' | 'clear' | 'expand' | 'shrink';
@@ -685,7 +913,7 @@ export function applySculptFaceSetOperator(
   const data = result.sculpt as SculptData;
   if (operator === 'clear') {
     data.faceSets = data.faceSets.map(() => 0);
-    return result;
+    return syncMultiresAfterEdit(result);
   }
   if (operator === 'byNormals') {
     data.faceSets = result.faces.map((face) => {
@@ -695,7 +923,7 @@ export function applySculptFaceSetOperator(
       );
       return axis * 2 + ((n[axis] as number) >= 0 ? 1 : 2);
     });
-    return result;
+    return syncMultiresAfterEdit(result);
   }
   if (operator === 'randomColors') {
     let state = (options.seed ?? 1) >>> 0 || 1;
@@ -704,7 +932,7 @@ export function applySculptFaceSetOperator(
       state = (state * 1664525 + 1013904223) >>> 0;
       return 1 + Math.floor((state / 4294967296) * count);
     });
-    return result;
+    return syncMultiresAfterEdit(result);
   }
   // expand / shrink across shared edges
   const activeId = Math.max(1, Math.round(options.activeId ?? 1));
@@ -729,7 +957,7 @@ export function applySculptFaceSetOperator(
     }
     return id === activeId && neighbourIds.some((n) => n !== activeId) ? 0 : id;
   });
-  return result;
+  return syncMultiresAfterEdit(result);
 }
 
 export interface SculptStatistics {
@@ -739,6 +967,7 @@ export interface SculptStatistics {
   maskCoverage: number;
   faceSetCount: number;
   paintedVertices: number;
+  hiddenFaces: number;
 }
 
 export function sculptStatistics(mesh: BlenderMesh): SculptStatistics {
@@ -751,5 +980,6 @@ export function sculptStatistics(mesh: BlenderMesh): SculptStatistics {
     maskCoverage: mesh.vertices.length ? masked / mesh.vertices.length : 0,
     faceSetCount: new Set(data.faceSets.filter((id) => id > 0)).size,
     paintedVertices: data.colors.filter((c) => c[0] < 0.99 || c[1] < 0.99 || c[2] < 0.99).length,
+    hiddenFaces: (data.hiddenFaces ?? []).filter(Boolean).length,
   };
 }

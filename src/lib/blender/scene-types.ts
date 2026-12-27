@@ -41,7 +41,34 @@ export interface BlenderMesh {
     mask: number[];
     faceSets: number[];
     colors: Vec3[];
+    /** Hidden faces (slice 16 hide operators); viewport skips them. */
+    hiddenFaces?: boolean[];
+    /** Multiresolution stack (slice 15): every subdivision level's
+     * geometry + sculpt arrays; the mesh itself mirrors the sculpt
+     * level. sculpt-multires.ts owns the operators. */
+    multires?: BlenderMultires;
   };
+}
+
+/** One multires level: full geometry + sculpt arrays at that
+ * subdivision depth. Level 0 is the base mesh. */
+export interface BlenderMultiresLevel {
+  vertices: Vec3[];
+  faces: number[][];
+  mask: number[];
+  faceSets: number[];
+  colors: Vec3[];
+}
+
+export interface BlenderMultires {
+  levels: BlenderMultiresLevel[];
+  /** Level the editable mesh mirrors (sculpting happens here). */
+  sculptLevel: number;
+  /** Viewport preview level (stored; viewport renders sculpt level). */
+  previewLevel: number;
+  /** Render/export level (stored for the render pipeline). */
+  renderLevel: number;
+  subdivisionType: 'catmullClark' | 'simple';
 }
 
 /** Curve data (slice 7): splines evaluated server-side by

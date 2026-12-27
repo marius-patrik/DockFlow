@@ -1,6 +1,32 @@
 # Plan + contract: Blender-parity 3D editor panel
 
-Status: slice 14 implemented 2026-12-27 (sculpt mode §6 core:
+Status: slice 16 implemented 2026-12-27 (advanced sculpt §6:
+elastic deform, pose rotate/scale/squash with segment-quantised
+falloff, boundary (open + face-set boundary vertices), cloth
+brush + cloth filter (mass/damping/gravity, mask pins),
+multiplane scrape; radial symmetry copies around an axis + tile
+symmetry ±spacing per axis composing with mirror; mask-by
+cavity/normal/face-set/colour + slice-by-mask; hide face-set/box,
+invert hidden, show all (hiddenFaces on the mesh, viewport skips
+them); trim box/plane + project-line topology cuts with vertex
+compaction and sculpt-array remapping; `blender.sculptMaskBy/
+sculptHide/sculptTrim` auto-MCP, SculptProperties controls.
+Boolean capping of trim openings, simplify brush and stroke
+methods remain).
+Slice 15 implemented 2026-12-27 (multiresolution sculpting
+§6: subdivision level stack stored on the mesh — Catmull-Clark +
+simple/linear, ≤6 levels, 200k vertex cap, originals-first vertex
+ordering, per-level mask/paint interpolated and face sets carried;
+sculpt/preview/render levels; brush/filter/mask/face-set edits sync
+into the stack and propagate to higher levels preserving each
+level's displacement, topology-changing remesh/dyntopo drops the
+stack; reshape + apply-base propagate the sculpted shape to
+lower/base, delete higher/lower, unsubdivide + rebuild
+subdivisions reconstruct the stack from the bare top level;
+`blender.sculptMultires` auto-MCP, Multiresolution section in
+SculptProperties. Preview/render levels are stored; the viewport
+renders the sculpt level).
+Slice 14 implemented 2026-12-27 (sculpt mode §6 core:
 22 brushes — draw/draw-sharp/clay/clay-strips/layer/inflate/blob/
 crease/smooth/flatten/fill/scrape/pinch/grab/snake-hook/thumb/
 nudge/rotate/slide-relax/mask/face-set/paint — over deterministic

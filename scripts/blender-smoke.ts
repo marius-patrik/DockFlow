@@ -59,6 +59,15 @@ import {
   sculptStatistics,
   voxelRemesh,
 } from '../src/lib/blender/sculpt';
+import {
+  applySculptMultiresOperator,
+  multiresStatistics,
+} from '../src/lib/blender/sculpt-multires';
+import {
+  applySculptHide,
+  applySculptMaskBy,
+  applySculptTrim,
+} from '../src/lib/blender/sculpt-advanced';
 import { sceneObjectStatistics } from '../src/server/blender-scene-objects';
 import { refreshTextMesh } from '../src/server/blender-text';
 import { buildToolRegistry } from '../src/server/mcp/build-tool-registry';
@@ -794,6 +803,74 @@ check(
   sculptDyntopo.vertices.length > 8 && meshStatistics(sculptDyntopo).nonManifoldEdges === 0,
 );
 
+// Multiresolution (slice 15): subdivide, sculpt high, reshape, rebuild.
+let multiresMesh = applySculptMultiresOperator(primitiveMesh('cube'), 'subdivide');
+multiresMesh = applySculptMultiresOperator(multiresMesh, 'subdivide');
+check(
+  'multires cube levels 8-26-98',
+  multiresStatistics(multiresMesh)
+    .levels.map((l) => l.vertices)
+    .join(',') === '8,26,98',
+);
+multiresMesh = applySculptStroke(
+  multiresMesh,
+  { ...defaultSculptBrush(), radius: 0.8, strength: 1, spacing: 1 },
+  [{ co: [0, 0.5, 0], normal: [0, 1, 0], pressure: 1 }],
+);
+const multiresTop = Math.max(...multiresMesh.vertices.map((v) => v[1]));
+multiresMesh = applySculptMultiresOperator(multiresMesh, 'reshape');
+check(
+  'multires reshape preserves sculpted top',
+  Math.abs(Math.max(...multiresMesh.vertices.map((v) => v[1])) - multiresTop) < 1e-6,
+);
+const multiresBare = {
+  vertices: multiresMesh.vertices,
+  faces: multiresMesh.faces,
+  sculpt: {
+    mask: multiresMesh.sculpt?.mask ?? [],
+    faceSets: multiresMesh.sculpt?.faceSets ?? [],
+    colors: multiresMesh.sculpt?.colors ?? [],
+  },
+};
+check(
+  'multires rebuild subdivisions from bare top level',
+  multiresStatistics(applySculptMultiresOperator(multiresBare, 'rebuildSubdivisions'))
+    .levels.map((l) => l.vertices)
+    .join(',') === '8,26,98',
+);
+
+// Advanced sculpt (slice 16): elastic/pose/cloth brushes, radial
+// symmetry, mask-by, hide, trim.
+const advancedBrush = { ...defaultSculptBrush(), radius: 2, strength: 1, spacing: 10 };
+const poseMesh = applySculptStroke(
+  primitiveMesh('cube'),
+  { ...advancedBrush, type: 'pose' as const, poseMode: 'scale' as const },
+  [{ co: [0, 0.5, 0], normal: [0, 1, 0], pressure: 1, delta: [0.2, 0, 0] }],
+);
+check(
+  'pose scale brush expands cube',
+  Math.max(...poseMesh.vertices.map((v) => Math.abs(v[0]))) > 0.5,
+);
+const clothMesh = applySculptFilter(primitiveMesh('sphere'), 'cloth', 1, 3, 1, { gravity: 2 });
+check(
+  'cloth filter gravity lowers sphere',
+  clothMesh.vertices.reduce((sum, v) => sum + v[1], 0) <
+    primitiveMesh('sphere').vertices.reduce((sum, v) => sum + v[1], 0),
+);
+const maskByMesh = applySculptMaskBy(
+  applySculptFaceSetOperator(primitiveMesh('cube'), 'byNormals'),
+  'byFaceSet',
+  { faceSetId: 1 },
+);
+check(
+  'mask by face set + hide + trim',
+  (maskByMesh.sculpt?.mask ?? []).filter((m) => m === 1).length === 4 &&
+    sculptStatistics(applySculptHide(maskByMesh, 'hideFaceSet', { faceSetId: 1 }))
+      .hiddenFaces === 1 &&
+    applySculptTrim(primitiveMesh('cube'), 'box', { min: [-1, 0.4, -1], max: [1, 1, 1] })
+      .faces.length === 5,
+);
+
 const tools = buildToolRegistry(appRouter).map((tool) => tool.name);
 for (const expected of [
   'dockflow_blender_list',
@@ -843,6 +920,10 @@ for (const expected of [
   'dockflow_blender_sculptFaceSetOperator',
   'dockflow_blender_sculptRemesh',
   'dockflow_blender_sculptStatistics',
+  'dockflow_blender_sculptMultires',
+  'dockflow_blender_sculptMaskBy',
+  'dockflow_blender_sculptHide',
+  'dockflow_blender_sculptTrim',
 ]) {
   check(`MCP tool ${expected}`, tools.includes(expected));
 }

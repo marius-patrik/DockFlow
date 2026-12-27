@@ -17,13 +17,29 @@ import {
   sculptStatistics,
   voxelRemesh,
 } from '../lib/blender/sculpt';
+import {
+  applySculptHide,
+  applySculptMaskBy,
+  applySculptTrim,
+  type SculptHideOperator,
+  type SculptMaskByOperator,
+  type SculptTrimMode,
+} from '../lib/blender/sculpt-advanced';
+import {
+  applySculptMultiresOperator,
+  multiresStatistics,
+  type SculptMultiresOperator,
+} from '../lib/blender/sculpt-multires';
 import { loadObject, saveDocument } from './blender-scene-store';
 import {
   sculptBrushInput,
   sculptDabInput,
   sculptFaceSetOperatorInput,
   sculptFilterInput,
+  sculptHideOperatorInput,
+  sculptMaskByOperatorInput,
   sculptMaskOperatorInput,
+  sculptMultiresOperatorInput,
 } from './blender-sculpt-input';
 import { protectedProcedure } from './procedure';
 
@@ -71,6 +87,7 @@ async function mutateMesh(
     scene: saved,
     statistics: meshStatistics(object.mesh),
     sculpt: sculptStatistics(object.mesh),
+    multires: multiresStatistics(object.mesh),
   };
 }
 
@@ -94,6 +111,9 @@ export const sculptProcedures = {
         strength: z.number().finite().min(-2).max(2),
         iterations: z.number().int().min(1).max(100),
         seed: z.number().int().optional(),
+        clothMass: z.number().finite().min(0.01).max(100).optional(),
+        clothDamping: z.number().finite().min(0).max(1).optional(),
+        clothGravity: z.number().finite().min(-10).max(10).optional(),
       }),
     )
     .mutation(async ({ ctx, input }) =>
@@ -104,7 +124,68 @@ export const sculptProcedures = {
           input.strength,
           input.iterations,
           input.seed ?? 1,
+          { mass: input.clothMass, damping: input.clothDamping, gravity: input.clothGravity },
         ),
+      ),
+    ),
+  sculptMaskBy: protectedProcedure
+    .input(
+      objectRef.extend({
+        operator: sculptMaskByOperatorInput,
+        axis: z.number().int().min(0).max(2).optional(),
+        threshold: z.number().finite().min(-1).max(1).optional(),
+        faceSetId: z.number().int().min(0).max(100000).optional(),
+        color: z.tuple([z.number().finite(), z.number().finite(), z.number().finite()]).optional(),
+      }),
+    )
+    .mutation(async ({ ctx, input }) =>
+      mutateMesh(ctx.session.user.id, input.sceneId, input.objectId, (mesh) =>
+        applySculptMaskBy(mesh, input.operator as SculptMaskByOperator, {
+          axis: input.axis,
+          threshold: input.threshold,
+          faceSetId: input.faceSetId,
+          color: input.color,
+        }),
+      ),
+    ),
+  sculptHide: protectedProcedure
+    .input(
+      objectRef.extend({
+        operator: sculptHideOperatorInput,
+        faceSetId: z.number().int().min(0).max(100000).optional(),
+        min: z.tuple([z.number().finite(), z.number().finite(), z.number().finite()]).optional(),
+        max: z.tuple([z.number().finite(), z.number().finite(), z.number().finite()]).optional(),
+      }),
+    )
+    .mutation(async ({ ctx, input }) =>
+      mutateMesh(ctx.session.user.id, input.sceneId, input.objectId, (mesh) =>
+        applySculptHide(mesh, input.operator as SculptHideOperator, {
+          faceSetId: input.faceSetId,
+          min: input.min,
+          max: input.max,
+        }),
+      ),
+    ),
+  sculptTrim: protectedProcedure
+    .input(
+      objectRef.extend({
+        mode: z.enum(['box', 'plane', 'projectLine']),
+        min: z.tuple([z.number().finite(), z.number().finite(), z.number().finite()]).optional(),
+        max: z.tuple([z.number().finite(), z.number().finite(), z.number().finite()]).optional(),
+        point: z.tuple([z.number().finite(), z.number().finite(), z.number().finite()]).optional(),
+        normal: z.tuple([z.number().finite(), z.number().finite(), z.number().finite()]).optional(),
+        invert: z.boolean().optional(),
+      }),
+    )
+    .mutation(async ({ ctx, input }) =>
+      mutateMesh(ctx.session.user.id, input.sceneId, input.objectId, (mesh) =>
+        applySculptTrim(mesh, input.mode as SculptTrimMode, {
+          min: input.min,
+          max: input.max,
+          point: input.point,
+          normal: input.normal,
+          invert: input.invert,
+        }),
       ),
     ),
   sculptMaskOperator: protectedProcedure
@@ -157,6 +238,18 @@ export const sculptProcedures = {
               input.radius ?? 0,
               input.detailSize ?? 0.1,
             ),
+      ),
+    ),
+  sculptMultires: protectedProcedure
+    .input(
+      objectRef.extend({
+        operator: sculptMultiresOperatorInput,
+        level: z.number().int().min(0).max(6).optional(),
+      }),
+    )
+    .mutation(async ({ ctx, input }) =>
+      mutateMesh(ctx.session.user.id, input.sceneId, input.objectId, (mesh) =>
+        applySculptMultiresOperator(mesh, input.operator as SculptMultiresOperator, input.level),
       ),
     ),
   sculptStatistics: protectedProcedure.input(objectRef).query(async ({ ctx, input }) => {

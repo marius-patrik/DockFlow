@@ -2312,3 +2312,13 @@ Older entries: `docs/maintenance-log-archive.md`.
   type change), quiet hours silence every category, bursts
   coalesce at 150 ms with error override, loading never sounds.
   Not theme-managed. Unit tests 7/7.
+- 2026-12-27: Blender slice 15 multiresolution sculpting (§6):
+  subdivision level stack on the mesh (`sculpt-multires.ts`,
+  Catmull-Clark + simple, ≤6 levels/200k verts, originals-first
+  ordering, per-level mask/paint interpolated, face sets carried),
+  sculpt/preview/render levels, edits propagate to higher levels
+  preserving displacement, reshape/apply-base/delete higher+lower/
+  unsubdivide/rebuild subdivisions, `blender.sculptMultires`
+  auto-MCP + SculptProperties section; unit tests 10/10, blender
+  smoke multires checks. Parity boxes stay unchecked (715 open).
+- 2026-12-27 blender slice 16: advanced sculpt — elastic/pose/boundary/cloth/multiplane-scrape brushes (27 total), radial + tile symmetry, mask-by cavity/normal/face-set/colour + slice-by-mask, hide face-set/box/invert/show-all (hiddenFaces, viewport skips), trim box/plane + project-line cuts; `blender.sculptMaskBy/sculptHide/sculptTrim` auto-MCP; unit tests 9/9 new, blender smoke all ok. Parity boxes stay unchecked (715 open).

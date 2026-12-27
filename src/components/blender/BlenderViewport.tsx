@@ -131,6 +131,7 @@ function meshGeometry(mesh: BlenderMesh, smooth: boolean): Three.BufferGeometry 
       colors.push(...sculptVertexColor(mesh, i, 0));
     });
     mesh.faces.forEach((face, faceIndex) => {
+      if (mesh.sculpt?.hiddenFaces?.[faceIndex]) return;
       for (let i = 1; i < face.length - 1; i++) {
         indices.push(face[0] as number, face[i] as number, face[i + 1] as number);
         triFace.push(faceIndex);
@@ -138,6 +139,7 @@ function meshGeometry(mesh: BlenderMesh, smooth: boolean): Three.BufferGeometry 
     });
   } else {
     mesh.faces.forEach((face, faceIndex) => {
+      if (mesh.sculpt?.hiddenFaces?.[faceIndex]) return;
       const n = faceNormal(mesh, face);
       const base = positions.length / 3;
       for (const v of face) {
