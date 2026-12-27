@@ -28,9 +28,7 @@ export function resolveDockPreview(input: DockPreviewInput): DockPreviewModel {
   const dockOffset = clampNumber(input.dockOffset, 4, 0, 64);
   const dockSize = clampNumber(input.dockSize, 44, 16, 128);
   const magnificationScale =
-    input.dockMagnification === false
-      ? 1
-      : clampNumber(input.dockMagnificationScale, 1.55, 1, 2.5);
+    input.dockMagnification === false ? 1 : clampNumber(input.dockMagnificationScale, 1.55, 1, 2.5);
   const activityBarSide = isPinnedActivityBarSide(input.activityBarSide)
     ? input.activityBarSide
     : 'left';

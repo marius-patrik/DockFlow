@@ -21,10 +21,7 @@ export function dockPreviewCaption(model: DockPreviewModel): DockPreviewCaptionF
     if (model.autoHide) facts.push({ key: 'autoHide', value: 'on' });
   } else if (model.placement === 'activity-bar') {
     facts.push({ key: 'position', value: model.activityBarSide });
-  } else if (
-    model.placement === 'activity-bar-top' ||
-    model.placement === 'activity-bar-bottom'
-  ) {
+  } else if (model.placement === 'activity-bar-top' || model.placement === 'activity-bar-bottom') {
     facts.push({ key: 'align', value: model.align });
   }
   return facts;
