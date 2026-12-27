@@ -27,6 +27,7 @@ import { MusicAnalysisView } from '@/components/music/music-analysis-view';
 import { MusicAutomixView } from '@/components/music/music-automix-view';
 import { MusicCreationView } from '@/components/music/music-creation-view';
 import { MusicDiscoveryView } from '@/components/music/music-discovery-view';
+import { MusicEnrichmentView } from '@/components/music/music-enrichment-view';
 import {
   type MusicLibrarySection,
   type MusicLibraryTrack,
@@ -126,6 +127,7 @@ export function MusicPanel() {
     | 'creation'
     | 'playlistTools'
     | 'discover'
+    | 'enrichment'
     | 'now'
     | MusicLibrarySection
     | number
@@ -740,6 +742,7 @@ export function MusicPanel() {
               'creation',
               'playlistTools',
               'discover',
+              'enrichment',
               'stats',
             ] as const
           ).map((section) => (
@@ -1123,6 +1126,20 @@ export function MusicPanel() {
         {view === 'playlistTools' && <MusicPlaylistIoView />}
         {view === 'discover' && (
           <MusicDiscoveryView
+            onPlaySet={(trackIds, label) =>
+              playContext(
+                trackIds
+                  .map((id) => libraryById.get(id))
+                  .filter((track) => track !== undefined)
+                  .map(queueItemFor),
+                0,
+                label,
+              )
+            }
+          />
+        )}
+        {view === 'enrichment' && (
+          <MusicEnrichmentView
             onPlaySet={(trackIds, label) =>
               playContext(
                 trackIds
