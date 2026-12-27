@@ -4,6 +4,17 @@
  * compiles connectivity (nets) + basic ERC from the graph. Coordinates
  * are KiCad millimetres, Y down on the sheet.
  */
+
+import {
+  defaultPageSetup,
+  GRAPHIC_HEADS,
+  graphicToSexpr,
+  type PageSetup,
+  pageSetupToSexpr,
+  parseGraphic,
+  parsePageSetup,
+  type SchematicGraphic,
+} from './schematic-graphics';
 import {
   atom,
   childList,
@@ -25,16 +36,6 @@ import {
   symbolDefToSexpr,
   symbolPinsFor,
 } from './symbol-library';
-import {
-  defaultPageSetup,
-  GRAPHIC_HEADS,
-  graphicToSexpr,
-  type PageSetup,
-  pageSetupToSexpr,
-  parseGraphic,
-  parsePageSetup,
-  type SchematicGraphic,
-} from './schematic-graphics';
 
 export type { PageSetup, SchematicGraphic } from './schematic-graphics';
 

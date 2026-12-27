@@ -127,7 +127,17 @@ const schematicBase = z.object({
       z
         .object({
           uuid: z.string().max(64),
-          kind: z.enum(['text', 'text_box', 'polyline', 'rectangle', 'circle', 'arc', 'bezier', 'image', 'table']),
+          kind: z.enum([
+            'text',
+            'text_box',
+            'polyline',
+            'rectangle',
+            'circle',
+            'arc',
+            'bezier',
+            'image',
+            'table',
+          ]),
         })
         .passthrough(),
     )
