@@ -2,8 +2,10 @@ import { useMutation, useQuery } from '@tanstack/react-query';
 import { useState } from 'react';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
+import i18n from '@/i18n';
 import type { CadFlatPattern, CadNestingResult } from '@/lib/cad/sheet-metal';
 import type { CadDesign, CadSheetMetalRule } from '@/lib/cad-types';
+import { formatPercentPoints } from '@/lib/number-format/format-percent-points';
 import { useTRPC } from '@/lib/trpc';
 
 /**
@@ -149,7 +151,7 @@ export function SheetMetalSection({
               Nesting: {pattern.nesting.count} blanks ({pattern.nesting.columns}×
               {pattern.nesting.rows}
               {pattern.nesting.rotated ? ', rotated' : ''}) ·{' '}
-              {pattern.nesting.utilisationPercent.toFixed(1)}% of stock
+              {formatPercentPoints(pattern.nesting.utilisationPercent, i18n.language)} of stock
             </div>
           )}
           <div className="flex gap-1">

@@ -14,7 +14,9 @@ import {
   EmptyTitle,
 } from '@/components/ui/empty';
 import { toast } from '@/components/ui/toast';
+import i18n from '@/i18n';
 import { useContextBus } from '@/lib/context-bus';
+import { formatCount } from '@/lib/number-format/format-count';
 import { useTRPCClient } from '@/lib/trpc';
 import {
   type AcpAgent,
@@ -758,7 +760,8 @@ export function AcpView({ conversation, agent, onPersisted }: AcpViewProps) {
             </Badge>
             {usage ? (
               <span>
-                {usage.used.toLocaleString()} / {usage.size.toLocaleString()} tokens
+                {formatCount(usage.used, i18n.language)} / {formatCount(usage.size, i18n.language)}{' '}
+                tokens
               </span>
             ) : null}
             {sessionId && phase !== 'running' ? (

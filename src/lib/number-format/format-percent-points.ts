@@ -5,11 +5,7 @@
  * ("42.5%" en, "42,5 %" cs/sk) instead of `toFixed(1) + '%'`.
  * Non-finite input renders an em dash.
  */
-export function formatPercentPoints(
-  value: number,
-  locale: string,
-  fractionDigits = 1,
-): string {
+export function formatPercentPoints(value: number, locale: string, fractionDigits = 1): string {
   if (!Number.isFinite(value)) return '—';
   const digits = Math.min(4, Math.max(0, Math.trunc(fractionDigits) || 0));
   return new Intl.NumberFormat(locale, {

@@ -1,5 +1,7 @@
 import { Fragment, useState } from 'react';
 import { useTranslation } from 'react-i18next';
+import i18n from '@/i18n';
+import { formatAbsoluteDateTime } from '@/lib/date-time/format-absolute-date-time';
 import type { MusicListeningStats, MusicRankedName, MusicStatsPeriod } from '@/lib/music-stats';
 import { MUSIC_STATS_PERIODS } from '@/lib/music-stats';
 
@@ -253,7 +255,7 @@ export function MusicStatsView(props: Props) {
             {props.history.map((entry) => (
               <p key={entry.id} className="truncate text-sm">
                 <span className="text-muted-foreground">
-                  {new Date(entry.playedAt).toLocaleString()}
+                  {formatAbsoluteDateTime(entry.playedAt, i18n.language)}
                 </span>{' '}
                 {entry.artist ? `${entry.artist} — ` : ''}
                 {entry.title}

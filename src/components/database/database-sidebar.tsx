@@ -12,7 +12,9 @@ import {
   SelectValue,
 } from '@/components/ui/select';
 import { Skeleton } from '@/components/ui/skeleton';
+import i18n from '@/i18n';
 import { ctxAttrs } from '@/lib/context-target';
+import { formatCount } from '@/lib/number-format/format-count';
 import type { SavedConnection, TableEntry } from './database-types';
 
 export function DatabaseSidebar({
@@ -185,7 +187,7 @@ export function DatabaseSidebar({
                   <span className="min-w-0 flex-1 truncate">{entry.name}</span>
                   {entry.rowEstimate >= 0 ? (
                     <span className="shrink-0 text-xs text-(--shell-foreground)/50">
-                      ~{entry.rowEstimate.toLocaleString()}
+                      ~{formatCount(entry.rowEstimate, i18n.language)}
                     </span>
                   ) : null}
                 </button>

@@ -7,8 +7,10 @@ import { StreamingText } from '@/components/hairline/streaming-answer';
 import { ToolCall, type ToolCallStatus } from '@/components/hairline/tool-call';
 import { Button } from '@/components/ui/button';
 import { toast } from '@/components/ui/toast';
+import i18n from '@/i18n';
 import { writeClipboardText } from '@/lib/clipboard';
 import { ctxAttrs, useContextActions } from '@/lib/context-target';
+import { formatCount } from '@/lib/number-format/format-count';
 import { partsArray, type StoredMessage, textOfParts } from './api';
 import { Markdown } from './markdown';
 
@@ -329,10 +331,10 @@ function usageLabel(metadata: unknown): string | null {
     (input !== undefined && output !== undefined ? input + output : undefined);
   if (input === undefined && output === undefined && total === undefined) return null;
   const parts: string[] = [];
-  if (input !== undefined) parts.push(`${input.toLocaleString()} in`);
-  if (output !== undefined) parts.push(`${output.toLocaleString()} out`);
+  if (input !== undefined) parts.push(`${formatCount(input, i18n.language)} in`);
+  if (output !== undefined) parts.push(`${formatCount(output, i18n.language)} out`);
   if (total !== undefined && (input === undefined || output === undefined)) {
-    parts.push(`${total.toLocaleString()} tokens`);
+    parts.push(`${formatCount(total, i18n.language)} tokens`);
   }
   return parts.join(' · ');
 }

@@ -13,9 +13,11 @@ import {
   CommandList,
 } from '@/components/ui/command';
 import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover';
+import i18n from '@/i18n';
 import { useSession } from '@/lib/auth-client';
 import { FileTypeIcon } from '@/lib/file-icons';
 import { openFileInEditor, openPanel, PANEL_IDS, panelTitle, pathFromPanelId } from '@/lib/layout';
+import { formatCount } from '@/lib/number-format/format-count';
 import { setOmnibarPanelContext, setOmnibarWorkspaceContext, useOmnibarMode } from '@/lib/omnibar';
 import { useTRPC } from '@/lib/trpc';
 import { useAppStore } from '@/store/app-store';
@@ -260,7 +262,7 @@ export function LocationSwitcher() {
                       <Database className="size-4" />
                       <span className="flex-1 truncate">public.{table.name}</span>
                       <span className="text-xs text-muted-foreground">
-                        ~{table.rowEstimate.toLocaleString()}
+                        ~{formatCount(table.rowEstimate, i18n.language)}
                       </span>
                     </CommandItem>
                   ))}

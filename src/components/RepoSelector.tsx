@@ -15,8 +15,10 @@ import {
 } from '@/components/ui/command';
 import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover';
 import { toast } from '@/components/ui/toast';
+import i18n from '@/i18n';
 import { useSession } from '@/lib/auth-client';
 import { openPanel } from '@/lib/layout';
+import { formatCount } from '@/lib/number-format/format-count';
 import type { ShellRegionId } from '@/lib/shell-layout';
 import { useTRPC } from '@/lib/trpc';
 import { type ActiveRepo, useAppStore } from '@/store/app-store';
@@ -171,7 +173,7 @@ export function RepoSelector({ region }: { region: ShellRegionId }) {
       {repo.stars > 0 ? (
         <span className="flex shrink-0 items-center gap-0.5 text-xs text-muted-foreground">
           <Star className="size-3" />
-          {repo.stars.toLocaleString()}
+          {formatCount(repo.stars, i18n.language)}
         </span>
       ) : null}
       {repo.cloned || localFullNames.has(repo.fullName.toLowerCase()) ? (
@@ -309,7 +311,7 @@ export function RepoSelector({ region }: { region: ShellRegionId }) {
               ) : null}
               {debounced.length >= 2 ? (
                 <CommandGroup
-                  heading={`Public GitHub${search.data ? ` (${search.data.total.toLocaleString()})` : ''}`}
+                  heading={`Public GitHub${search.data ? ` (${formatCount(search.data.total, i18n.language)})` : ''}`}
                 >
                   {search.isLoading ? (
                     <CommandItem disabled value="search-loading">
