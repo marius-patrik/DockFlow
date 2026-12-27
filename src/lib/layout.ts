@@ -25,11 +25,15 @@ import {
   SEARCH_EDITOR_COMPONENT,
   SEARCH_EDITOR_PREFIX,
 } from '@/lib/layout/panel-registry';
+import { motionAllowsAnimation } from '@/lib/motion-preference/motion-allows-animation';
+import { resolveMotionPreference } from '@/lib/motion-preference/resolve-motion-preference';
 import { parseThemeVarNumber } from '@/lib/parse-theme-var-number';
 import { closableTabIds, popClosedFile, pushClosedFile } from '@/lib/pinned-tabs';
 import { decidePreviewOpen, keepPreviewOpen } from '@/lib/preview-tabs';
 import { getSettingsValues, loadLocalSettings, updateSettingsValues } from '@/lib/settings';
 import { computedThemeVar } from '@/lib/theme';
+import { animateWindowMinimize } from '@/lib/window-minimize/animate-window-minimize';
+import { resolveWindowMinimizeEffect } from '@/lib/window-minimize/resolve-window-minimize-effect';
 import { computeTilingRects, tilingSplitTree } from '@/lib/window-manager/compute-tiling-rects';
 import { directionalNeighbor } from '@/lib/window-manager/directional-neighbor';
 import { clampWindowRect, snapRect } from '@/lib/window-manager/snap-rect';
@@ -2119,7 +2123,34 @@ export function toggleAlwaysOnTopById(id: string): boolean {
   return !onTop;
 }
 
-/** Minimize: float (if tiled) then hide; restore returns mode+geometry. */
+/** Running minimize/restore animations, by panel id (cancel on reverse). */
+const windowMinimizeAnimations = new Map<string, Animation>();
+
+/** Minimize motion choice from settings; reduced motion always wins. */
+function windowMinimizeMotion() {
+  const values = getSettingsValues();
+  const osReduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  return {
+    effect: resolveWindowMinimizeEffect(values['appearance.windowMinimizeEffect']),
+    intoIcon: values['general.pinnedDockMinimizeIntoIcon'] !== false,
+    motionAllowed: motionAllowsAnimation(
+      resolveMotionPreference(values['appearance.motion'], osReduced),
+    ),
+  };
+}
+
+function floatingElementForPanel(id: string): HTMLElement | undefined {
+  const floating = (api?.groups ?? []).filter((group) => group.api.location.type === 'floating');
+  const index = floating.findIndex((group) => group.panels.some((entry) => entry.id === id));
+  return floatingElements()[index];
+}
+
+/**
+ * Minimize: float (if tiled), play the minimize effect into the
+ * pinned icon, then hide; restore returns mode+geometry with the
+ * effect in reverse. State changes immediately; only the element
+ * hide/show waits for the animation (docs/plans/styling-minimize-effect.md).
+ */
 export function minimizePanelById(id: string): boolean {
   const panel = api?.getPanel(id);
   if (!api || !panel) return false;
@@ -2127,10 +2158,7 @@ export function minimizePanelById(id: string): boolean {
   const rect = groupRect(panel.group);
   if (mode === 'tiled') toggleFloatPanelById(id);
   rememberFloatGeometry(id);
-  const floating = (api?.groups ?? []).filter((group) => group.api.location.type === 'floating');
-  const index = floating.findIndex((group) => group.panels.some((entry) => entry.id === id));
-  const element = floatingElements()[index];
-  if (element) element.style.display = 'none';
+  const element = floatingElementForPanel(id);
   setWindowsMeta({
     ...windowsMeta,
     minimized: [
@@ -2140,6 +2168,23 @@ export function minimizePanelById(id: string): boolean {
   });
   syncStore();
   saveLayout();
+  windowMinimizeAnimations.get(id)?.cancel();
+  windowMinimizeAnimations.delete(id);
+  if (!element) return true;
+  const animation = animateWindowMinimize({
+    element,
+    panelId: id,
+    direction: 'minimize',
+    ...windowMinimizeMotion(),
+    onDone: () => {
+      windowMinimizeAnimations.delete(id);
+      // A restore during the animation owns the element now.
+      if (windowsMeta.minimized.some((entry) => entry.panelId === id)) {
+        element.style.display = 'none';
+      }
+    },
+  });
+  if (animation) windowMinimizeAnimations.set(id, animation);
   return true;
 }
 
@@ -2155,18 +2200,36 @@ export function restoreMinimizedPanel(id: string): boolean {
     openPanelByWindowId(id);
     return true;
   }
-  const floating = (api?.groups ?? []).filter((group) => group.api.location.type === 'floating');
-  const index = floating.findIndex((group) => group.panels.some((item) => item.id === id));
-  const element = floatingElements()[index];
+  const element = floatingElementForPanel(id);
+  windowMinimizeAnimations.get(id)?.cancel();
+  windowMinimizeAnimations.delete(id);
   if (element) element.style.display = '';
-  if (entry.mode === 'tiled' && panel.api.location.type === 'floating') {
-    toggleFloatPanelById(id);
-  } else {
-    panel.api.setActive();
-    raiseFloatingWindow(id);
-  }
+  panel.api.setActive();
+  raiseFloatingWindow(id);
   syncStore();
   saveLayout();
+  const finishRestore = () => {
+    windowMinimizeAnimations.delete(id);
+    // A minimize during the animation owns the element now.
+    if (windowsMeta.minimized.some((item) => item.panelId === id)) return;
+    if (entry.mode === 'tiled' && panel.api.location.type === 'floating') {
+      toggleFloatPanelById(id);
+      syncStore();
+      saveLayout();
+    }
+  };
+  if (!element) {
+    finishRestore();
+    return true;
+  }
+  const animation = animateWindowMinimize({
+    element,
+    panelId: id,
+    direction: 'restore',
+    ...windowMinimizeMotion(),
+    onDone: finishRestore,
+  });
+  if (animation) windowMinimizeAnimations.set(id, animation);
   return true;
 }
 
