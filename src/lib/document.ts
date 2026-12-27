@@ -1,3 +1,4 @@
+import { normalizeDocumentDesign } from '@/lib/document/design';
 import { normalizeHeaderFooter } from '@/lib/document/header-footer';
 import type { DocumentStyle } from '@/lib/document/styles';
 import { DEFAULT_PAGE_SETUP, DEFAULT_PAGE_SETUP, type PageSetup, type PageSetup } from '@/lib/document-types';
@@ -335,6 +336,7 @@ export function normalizePageSetup(value: unknown): DocumentPageSetup {
           pageNumbers: raw.pageNumbers !== false,
         })
       : undefined,
+    design: raw.design ? normalizeDocumentDesign(raw.design) : undefined,
   };
 }
 

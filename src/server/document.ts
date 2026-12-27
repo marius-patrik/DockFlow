@@ -28,6 +28,24 @@ import {
   PEN_KINDS,
   parseInkMl,
 } from '../lib/document/draw';
+import {
+  BACKGROUND_PATTERNS,
+  BACKGROUND_TEXTURES,
+  BORDER_ART,
+  COLOUR_SETS,
+  designCssVariables,
+  designStyleOverrides,
+  designTypst,
+  DOCUMENT_THEMES,
+  EFFECTS_SETS,
+  FONT_PAIRS,
+  normalizeDocumentDesign,
+  parseThmxXml,
+  SPACING_SETS,
+  STYLE_SETS,
+  themeToThmxXml,
+  WATERMARK_GALLERY,
+} from '../lib/document/design';
 import { recognizeMath, recognizeText } from '../lib/document/draw-recognition';
 import {
   FOOTER_GALLERY,
@@ -222,6 +240,63 @@ const headerFooterInput = z.object({
   }),
 });
 
+const themeColourInput = z.string().regex(/^#[0-9a-f]{6}$/i);
+const designInput = z.object({
+  themeId: z.string().max(80),
+  themeName: z.string().max(80),
+  colours: z.object({
+    text: themeColourInput,
+    background: themeColourInput,
+    accent1: themeColourInput,
+    accent2: themeColourInput,
+    accent3: themeColourInput,
+    accent4: themeColourInput,
+    accent5: themeColourInput,
+    accent6: themeColourInput,
+    hyperlink: themeColourInput,
+    followedHyperlink: themeColourInput,
+  }),
+  fonts: z.object({ heading: z.string().max(100), body: z.string().max(100) }),
+  effects: z.enum(['none', 'subtle', 'moderate', 'intense']),
+  styleSet: z.string().max(40),
+  spacing: z.string().max(40),
+  defaults: z.object({
+    fontFamily: z.string().max(100),
+    fontSizePt: z.number().min(6).max(36),
+    spaceAfterPt: z.number().min(0).max(72),
+    lineSpacing: z.number().min(0.5).max(4),
+  }),
+  watermark: z.object({
+    kind: z.enum(['none', 'text', 'picture']),
+    text: z.string().max(100),
+    fontFamily: z.string().max(100),
+    sizePt: z.number().min(8).max(288),
+    colour: themeColourInput,
+    opacity: z.number().min(0.05).max(1),
+    layout: z.enum(['diagonal', 'horizontal']),
+    picture: z.string().max(2_000_000),
+    scale: z.number().min(0.1).max(1),
+    washout: z.boolean(),
+  }),
+  pageBackground: z.object({
+    kind: z.enum(['none', 'fill', 'gradient', 'texture', 'pattern', 'picture']),
+    colour: themeColourInput,
+    colour2: themeColourInput,
+    angle: z.number().min(0).max(360),
+    pattern: z.string().max(40),
+    picture: z.string().max(2_000_000),
+  }),
+  pageBorder: z.object({
+    style: z.enum(['none', 'solid', 'double', 'dashed', 'dotted', 'art']),
+    colour: themeColourInput,
+    widthPt: z.number().min(0.25).max(12),
+    art: z.enum(BORDER_ART),
+    offsetPt: z.number().min(0).max(144),
+    applyTo: z.enum(['all', 'first', 'section']),
+  }),
+  printBackground: z.boolean(),
+});
+
 const pageSetupInput = z.object({
   paper: z.enum(['a4', 'us-letter', 'a5', 'a3']),
   marginCm: z.number().min(0).max(10),
@@ -231,6 +306,7 @@ const pageSetupInput = z.object({
   footer: z.string().max(500),
   pageNumbers: z.boolean(),
   headerFooter: headerFooterInput.optional(),
+  design: designInput.optional(),
 });
 
 const commentInput = z.object({
@@ -550,6 +626,56 @@ export const documentRouter = t.router({
       .mutation(({ input }) => {
         const drawing = parseInkMl(input.inkMl);
         return { drawing, svg: drawingSvg(drawing) };
+      }),
+  }),
+  /** Design tab themes/background (docs/plans/document-design.md). */
+  design: t.router({
+    catalogue: protectedProcedure.query(() => ({
+      themes: DOCUMENT_THEMES,
+      colourSets: COLOUR_SETS,
+      fontPairs: FONT_PAIRS,
+      effects: EFFECTS_SETS,
+      styleSets: STYLE_SETS,
+      spacingSets: SPACING_SETS,
+      watermarks: WATERMARK_GALLERY,
+      borderArt: BORDER_ART,
+      patterns: BACKGROUND_PATTERNS,
+      textures: BACKGROUND_TEXTURES,
+    })),
+    design: protectedProcedure
+      .input(z.object({ design: z.unknown() }))
+      .mutation(({ input }) => {
+        if (JSON.stringify(input.design ?? null).length > 4_500_000) {
+          throw new TRPCError({ code: 'BAD_REQUEST', message: 'Design is too large.' });
+        }
+        const design = normalizeDocumentDesign(input.design);
+        return {
+          design,
+          styleOverrides: designStyleOverrides(design),
+          cssVariables: designCssVariables(design),
+          typst: designTypst(design, (text) => text),
+        };
+      }),
+    themeFile: protectedProcedure
+      .input(
+        z.object({
+          xml: z.string().max(500_000).optional(),
+          design: z.unknown().optional(),
+        }),
+      )
+      .mutation(({ input }) => {
+        if (input.xml) {
+          const design = parseThmxXml(input.xml);
+          if (!design) {
+            throw new TRPCError({
+              code: 'BAD_REQUEST',
+              message: 'No OOXML theme scheme found in that file.',
+            });
+          }
+          return { design, xml: themeToThmxXml(design) };
+        }
+        const design = normalizeDocumentDesign(input.design);
+        return { design, xml: themeToThmxXml(design) };
       }),
   }),
   /** Insert > Pages cover gallery (docs/plans/document-insert-pages.md). */

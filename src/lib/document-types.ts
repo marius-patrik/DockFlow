@@ -48,6 +48,77 @@ export interface HeaderFooterConfig {
   pageNumber: PageNumberSettings;
 }
 
+/** Word Design tab model (docs/plans/document-design.md). */
+export interface ThemeColours {
+  text: string;
+  background: string;
+  accent1: string;
+  accent2: string;
+  accent3: string;
+  accent4: string;
+  accent5: string;
+  accent6: string;
+  hyperlink: string;
+  followedHyperlink: string;
+}
+
+export type ThemeEffects = 'none' | 'subtle' | 'moderate' | 'intense';
+
+export interface DocumentWatermark {
+  kind: 'none' | 'text' | 'picture';
+  text: string;
+  fontFamily: string;
+  sizePt: number;
+  colour: string;
+  opacity: number;
+  layout: 'diagonal' | 'horizontal';
+  /** data:image/… URL for picture watermarks (capped on normalise). */
+  picture: string;
+  /** Picture width as a fraction of page width, 0.1–1. */
+  scale: number;
+  washout: boolean;
+}
+
+export interface DocumentPageBackground {
+  kind: 'none' | 'fill' | 'gradient' | 'texture' | 'pattern' | 'picture';
+  colour: string;
+  colour2: string;
+  angle: number;
+  pattern: string;
+  picture: string;
+}
+
+export interface DocumentPageBorder {
+  style: 'none' | 'solid' | 'double' | 'dashed' | 'dotted' | 'art';
+  colour: string;
+  widthPt: number;
+  art: string;
+  /** Distance from page edge, pt. */
+  offsetPt: number;
+  applyTo: 'all' | 'first' | 'section';
+}
+
+export interface DocumentDesign {
+  themeId: string;
+  themeName: string;
+  colours: ThemeColours;
+  fonts: { heading: string; body: string };
+  effects: ThemeEffects;
+  styleSet: string;
+  spacing: string;
+  defaults: {
+    fontFamily: string;
+    fontSizePt: number;
+    spaceAfterPt: number;
+    lineSpacing: number;
+  };
+  watermark: DocumentWatermark;
+  pageBackground: DocumentPageBackground;
+  pageBorder: DocumentPageBorder;
+  /** Show page background / watermark / border in print + export. */
+  printBackground: boolean;
+}
+
 export interface PageSetup {
   /** Typst paper name: a4, us-letter, a5, … */
   paper: 'a4' | 'us-letter' | 'a5' | 'a3';
@@ -58,6 +129,7 @@ export interface PageSetup {
   footer: string;
   pageNumbers: boolean;
   headerFooter?: HeaderFooterConfig | undefined;
+  design?: DocumentDesign | undefined;
 }
 
 export const DEFAULT_PAGE_SETUP: PageSetup = {
