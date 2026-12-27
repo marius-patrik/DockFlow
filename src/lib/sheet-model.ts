@@ -181,6 +181,108 @@ export const sheetHyperlinkSchema = z.object({
 export type SheetHyperlink = z.infer<typeof sheetHyperlinkSchema>;
 export type SheetHyperlinkKind = SheetHyperlink['kind'];
 
+/** Paper sizes with Excel paper-size codes (slice 16). */
+export const sheetPaperSizeSchema = z.enum([
+  'letter',
+  'tabloid',
+  'legal',
+  'statement',
+  'executive',
+  'a3',
+  'a4',
+  'a5',
+  'b4',
+  'b5',
+  'envelope10',
+  'envelopeDl',
+  'envelopeC5',
+  'envelopeMonarch',
+]);
+export type SheetPaperSize = z.infer<typeof sheetPaperSizeSchema>;
+
+/** Page setup + scale to fit (slice 16, docs/plans/sheet-page-setup.md). */
+export const sheetPageSetupSchema = z.object({
+  orientation: z.enum(['portrait', 'landscape']).default('portrait'),
+  paperSize: sheetPaperSizeSchema.default('letter'),
+  /** Inches, Excel Page Setup > Margins. */
+  margins: z
+    .object({
+      left: z.number().min(0).max(10).default(0.7),
+      right: z.number().min(0).max(10).default(0.7),
+      top: z.number().min(0).max(10).default(0.75),
+      bottom: z.number().min(0).max(10).default(0.75),
+      header: z.number().min(0).max(10).default(0.3),
+      footer: z.number().min(0).max(10).default(0.3),
+    })
+    .default({ left: 0.7, right: 0.7, top: 0.75, bottom: 0.75, header: 0.3, footer: 0.3 }),
+  /** True: fitToWidth/fitToHeight (0 = as many as needed); false: scale %. */
+  fitToPage: z.boolean().default(false),
+  scale: z.number().int().min(10).max(400).default(100),
+  fitToWidth: z.number().int().min(0).max(1000).default(1),
+  fitToHeight: z.number().int().min(0).max(1000).default(0),
+  pageOrder: z.enum(['downThenOver', 'overThenDown']).default('downThenOver'),
+  /** Absent = automatic (Excel "Auto"). */
+  firstPageNumber: z.number().int().min(0).max(1_000_000).optional(),
+  /** Empty = whole sheet; multiple ranges each print on their own page. */
+  printArea: z.array(sheetRangeSchema).max(256).default([]),
+  printTitles: z
+    .object({
+      rows: z
+        .object({
+          start: z.number().int().min(0).max(1_048_575),
+          end: z.number().int().min(0).max(1_048_575),
+        })
+        .optional(),
+      columns: z
+        .object({
+          start: z.number().int().min(0).max(16_383),
+          end: z.number().int().min(0).max(16_383),
+        })
+        .optional(),
+    })
+    .default({}),
+  /** Manual column breaks: break before this 0-based column index. */
+  columnBreaks: z.array(z.number().int().min(0).max(16_383)).max(16_384).default([]),
+  headerFooter: z
+    .object({
+      oddHeader: z.string().max(1024).default(''),
+      oddFooter: z.string().max(1024).default(''),
+      evenHeader: z.string().max(1024).default(''),
+      evenFooter: z.string().max(1024).default(''),
+      firstHeader: z.string().max(1024).default(''),
+      firstFooter: z.string().max(1024).default(''),
+      differentFirst: z.boolean().default(false),
+      differentOddEven: z.boolean().default(false),
+      scaleWithDoc: z.boolean().default(true),
+      alignWithMargins: z.boolean().default(true),
+    })
+    .default({
+      oddHeader: '',
+      oddFooter: '',
+      evenHeader: '',
+      evenFooter: '',
+      firstHeader: '',
+      firstFooter: '',
+      differentFirst: false,
+      differentOddEven: false,
+      scaleWithDoc: true,
+      alignWithMargins: true,
+    }),
+  printGridlines: z.boolean().default(false),
+  printHeadings: z.boolean().default(false),
+  blackAndWhite: z.boolean().default(false),
+  draft: z.boolean().default(false),
+  comments: z.enum(['none', 'asDisplayed', 'atEnd']).default('none'),
+  errors: z.enum(['displayed', 'blank', 'dash', 'na']).default('displayed'),
+  horizontalCentered: z.boolean().default(false),
+  verticalCentered: z.boolean().default(false),
+  /** View toggles (Page Layout > Sheet Options / View > Show). */
+  showGridLines: z.boolean().default(true),
+  showHeadings: z.boolean().default(true),
+});
+export type SheetPageSetup = z.infer<typeof sheetPageSetupSchema>;
+export const blankPageSetup = (): SheetPageSetup => sheetPageSetupSchema.parse({});
+
 export const sheetWorksheetSchema = z.object({
   id: z.string().min(1).max(128),
   name: z.string().min(1).max(255),
@@ -212,6 +314,8 @@ export const sheetWorksheetSchema = z.object({
   outline: sheetOutlineSchema.default(blankOutline),
   /** Inserted hyperlinks on this sheet (slice 15). */
   hyperlinks: z.array(sheetHyperlinkSchema).max(65_530).default([]),
+  /** Page setup + scale to fit (slice 16). */
+  pageSetup: sheetPageSetupSchema.default(blankPageSetup),
   dataValidations: z.array(sheetDataValidationSchema).max(512).default([]),
   freeze: z
     .object({
@@ -367,6 +471,7 @@ export function blankWorkbook(name = 'Untitled workbook'): SheetWorkbook {
         tables: [],
         outline: blankOutline(),
         hyperlinks: [],
+        pageSetup: blankPageSetup(),
         dataValidations: [],
       },
     },

@@ -1,11 +1,14 @@
 import ExcelJS from 'exceljs';
 import JSZip from 'jszip';
 import {
+  blankPageSetup,
   columnLetters,
   type SheetHyperlink,
+  type SheetPageSetup,
   type SheetWorkbook,
   type SheetWorksheet,
 } from '../../lib/sheet-model';
+import { paperSizeFromCode } from '../../lib/sheet-page-setup';
 import { excelCellToSheetCell } from './excel-cell-to-sheet-cell';
 import { parseCellRange } from './parse-cell-range';
 
@@ -17,6 +20,9 @@ import { parseCellRange } from './parse-cell-range';
  */
 interface SheetXmlExtras {
   rowBreaks: number[][];
+  colBreaks: number[][];
+  /** localSheetId -> print-area ranges (ExcelJS keeps only the first). */
+  printAreas: Map<number, string>;
   /** ref -> tooltip/display/location attrs ExcelJS drops on import. */
   hyperlinkAttrs: Map<string, { tooltip?: string; display?: string; location?: string }>[];
 }
@@ -26,12 +32,14 @@ async function readSheetXmlExtras(bytes: Buffer): Promise<SheetXmlExtras> {
     const zip = await JSZip.loadAsync(bytes);
     const workbookXml = await zip.file('xl/workbook.xml')?.async('string');
     const relsXml = await zip.file('xl/_rels/workbook.xml.rels')?.async('string');
-    if (!workbookXml || !relsXml) return { rowBreaks: [], hyperlinkAttrs: [] };
+    if (!workbookXml || !relsXml)
+      return { rowBreaks: [], colBreaks: [], printAreas: new Map(), hyperlinkAttrs: [] };
     const targets = new Map<string, string>();
     for (const match of relsXml.matchAll(/Id="([^"]+)"[^>]*Target="([^"]+)"/g)) {
       targets.set(match[1] as string, match[2] as string);
     }
     const breaks: number[][] = [];
+    const colBreaks: number[][] = [];
     const hyperlinkAttrs: SheetXmlExtras['hyperlinkAttrs'] = [];
     for (const match of workbookXml.matchAll(/<sheet[^>]*r:id="([^"]+)"/g)) {
       const target = targets.get(match[1] as string) ?? '';
@@ -39,6 +47,10 @@ async function readSheetXmlExtras(bytes: Buffer): Promise<SheetXmlExtras> {
       const xml = await zip.file(path)?.async('string');
       const section = xml?.match(/<rowBreaks[^>]*>(.*?)<\/rowBreaks>/)?.[1] ?? '';
       breaks.push([...section.matchAll(/<brk[^>]*\bid="(\d+)"/g)].map((brk) => Number(brk[1])));
+      const colSection = xml?.match(/<colBreaks[^>]*>(.*?)<\/colBreaks>/)?.[1] ?? '';
+      colBreaks.push(
+        [...colSection.matchAll(/<brk[^>]*\bid="(\d+)"/g)].map((brk) => Number(brk[1])),
+      );
       const attrs = new Map<string, { tooltip?: string; display?: string; location?: string }>();
       for (const match of (xml ?? '').matchAll(/<hyperlink\b([^>]*)\/>/g)) {
         const raw = match[1] as string;
@@ -57,9 +69,14 @@ async function readSheetXmlExtras(bytes: Buffer): Promise<SheetXmlExtras> {
       }
       hyperlinkAttrs.push(attrs);
     }
-    return { rowBreaks: breaks, hyperlinkAttrs };
+    const printAreas = new Map<number, string>();
+    for (const match of workbookXml.matchAll(
+      /<definedName[^>]*name="_xlnm\.Print_Area"[^>]*localSheetId="(\d+)"[^>]*>([^<]*)<\/definedName>/g,
+    ))
+      printAreas.set(Number(match[1]), match[2] as string);
+    return { rowBreaks: breaks, colBreaks, printAreas, hyperlinkAttrs };
   } catch {
-    return { rowBreaks: [], hyperlinkAttrs: [] };
+    return { rowBreaks: [], colBreaks: [], printAreas: new Map(), hyperlinkAttrs: [] };
   }
 }
 
@@ -87,6 +104,107 @@ function hyperlinkFromExcelCell(raw: unknown, row: number, column: number): Shee
         ...tooltip,
       }
     : { range, kind: 'file', target, ...display, ...tooltip };
+}
+
+/** ExcelJS pageSetup/headerFooter -> model page setup (slice 16). */
+function pageSetupFromExcel(
+  ws: ExcelJS.Worksheet,
+  columnBreaks: number[],
+  printAreaXml?: string,
+): SheetPageSetup {
+  const setup = blankPageSetup();
+  const raw = (ws.pageSetup ?? {}) as unknown as Record<string, unknown>;
+  const num = (key: string) =>
+    typeof raw[key] === 'number' && Number.isFinite(raw[key]) ? (raw[key] as number) : undefined;
+  if (raw.orientation === 'landscape' || raw.orientation === 'portrait')
+    setup.orientation = raw.orientation;
+  setup.paperSize = paperSizeFromCode(num('paperSize'));
+  const margins = raw.margins as Record<string, unknown> | undefined;
+  if (margins) {
+    for (const key of ['left', 'right', 'top', 'bottom', 'header', 'footer'] as const) {
+      const value = margins[key];
+      if (typeof value === 'number' && value >= 0 && value <= 10) setup.margins[key] = value;
+    }
+  }
+  setup.fitToPage = raw.fitToPage === true;
+  setup.fitToWidth = Math.max(0, Math.trunc(num('fitToWidth') ?? setup.fitToWidth));
+  setup.fitToHeight = Math.max(0, Math.trunc(num('fitToHeight') ?? setup.fitToHeight));
+  const scale = num('scale');
+  if (scale !== undefined) setup.scale = Math.min(400, Math.max(10, Math.trunc(scale)));
+  if (raw.pageOrder === 'overThenDown' || raw.pageOrder === 'downThenOver')
+    setup.pageOrder = raw.pageOrder;
+  const firstPage = num('firstPageNumber');
+  if (firstPage !== undefined) setup.firstPageNumber = Math.trunc(firstPage);
+  setup.blackAndWhite = raw.blackAndWhite === true;
+  setup.draft = raw.draft === true;
+  setup.printGridlines = raw.showGridLines === true;
+  setup.printHeadings = raw.showRowColHeaders === true;
+  setup.horizontalCentered = raw.horizontalCentered === true;
+  setup.verticalCentered = raw.verticalCentered === true;
+  setup.comments =
+    raw.cellComments === 'asDisplayed' || raw.cellComments === 'atEnd' ? raw.cellComments : 'none';
+  setup.errors =
+    raw.errors === 'blank' || raw.errors === 'dash'
+      ? raw.errors
+      : raw.errors === 'NA'
+        ? 'na'
+        : 'displayed';
+  const printAreaText = printAreaXml ?? (typeof raw.printArea === 'string' ? raw.printArea : '');
+  if (printAreaText)
+    setup.printArea = printAreaText
+      .split(',')
+      .map((ref) => parseCellRange(ref.replace(/^.*!/, '')));
+  setup.printTitles = printTitlesFromExcel(raw);
+  setup.columnBreaks = [...new Set(columnBreaks.filter((c) => c > 0))].sort((a, b) => a - b);
+  setup.headerFooter = headerFooterFromExcel(ws, setup.headerFooter);
+  const view = ws.views?.[0] as unknown as Record<string, unknown> | undefined;
+  if (view) {
+    if (typeof view.showGridLines === 'boolean') setup.showGridLines = view.showGridLines;
+    if (typeof view.showRowColHeaders === 'boolean') setup.showHeadings = view.showRowColHeaders;
+  }
+  return setup;
+}
+
+function printTitlesFromExcel(raw: Record<string, unknown>): SheetPageSetup['printTitles'] {
+  const titles: SheetPageSetup['printTitles'] = {};
+  const rowMatch = /\$?(\d+):\$?(\d+)/.exec(
+    typeof raw.printTitlesRow === 'string' ? raw.printTitlesRow : '',
+  );
+  if (rowMatch) titles.rows = { start: Number(rowMatch[1]) - 1, end: Number(rowMatch[2]) - 1 };
+  const colMatch = /\$?([A-Z]+):\$?([A-Z]+)/i.exec(
+    typeof raw.printTitlesColumn === 'string' ? raw.printTitlesColumn : '',
+  );
+  if (colMatch) {
+    const toIndex = (letters: string) => {
+      let n = 0;
+      for (const ch of letters.toUpperCase()) n = n * 26 + (ch.charCodeAt(0) - 64);
+      return n - 1;
+    };
+    titles.columns = {
+      start: toIndex(colMatch[1] as string),
+      end: toIndex(colMatch[2] as string),
+    };
+  }
+  return titles;
+}
+
+function headerFooterFromExcel(
+  ws: ExcelJS.Worksheet,
+  fallback: SheetPageSetup['headerFooter'],
+): SheetPageSetup['headerFooter'] {
+  const hf = (ws.headerFooter ?? {}) as unknown as Record<string, unknown>;
+  const text = (key: string) => (typeof hf[key] === 'string' ? (hf[key] as string) : '');
+  return {
+    ...fallback,
+    oddHeader: text('oddHeader'),
+    oddFooter: text('oddFooter'),
+    evenHeader: text('evenHeader'),
+    evenFooter: text('evenFooter'),
+    firstHeader: text('firstHeader'),
+    firstFooter: text('firstFooter'),
+    differentFirst: hf.differentFirst === true,
+    differentOddEven: hf.differentOddEven === true,
+  };
 }
 
 export async function xlsxToWorkbook(bytes: Buffer, name: string): Promise<SheetWorkbook> {
@@ -186,6 +304,11 @@ export async function xlsxToWorkbook(bytes: Buffer, name: string): Promise<Sheet
       rowData,
       columnData,
       hyperlinks,
+      pageSetup: pageSetupFromExcel(
+        ws,
+        xmlExtras.colBreaks[index - 1] ?? [],
+        xmlExtras.printAreas.get(index - 1),
+      ),
       outline: {
         summaryBelow: outlineProperties?.summaryBelow !== false,
         summaryRight: outlineProperties?.summaryRight !== false,
@@ -263,6 +386,8 @@ export async function xlsxToWorkbook(bytes: Buffer, name: string): Promise<Sheet
   if (!sheetOrder.length) throw new Error('Workbook has no sheets');
   const definedNames: SheetWorkbook['definedNames'] = [];
   for (const entry of wb.definedNames.model ?? []) {
+    // Print area/titles are consumed into pageSetup (slice 16).
+    if (/print_(area|titles)/i.test(entry.name)) continue;
     for (const refersTo of entry.ranges ?? []) definedNames.push({ name: entry.name, refersTo });
   }
   const clean = (v: string | undefined) => (v?.trim() ? v.slice(0, 512) : undefined);

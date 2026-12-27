@@ -45,6 +45,7 @@ import { delimitedToWorkbook, workbookToDelimited } from './sheet-csv';
 import { sheetFormatProcedures } from './sheet-format-procedures';
 import { sheetLinksProcedures } from './sheet-links-procedures';
 import { sheetOutlineProcedures } from './sheet-outline-procedures';
+import { sheetPageSetupProcedures } from './sheet-page-setup-procedures';
 import { evaluateConditionalFormats, evaluateDataValidations } from './sheet-rules';
 import { sheetStructureProcedures } from './sheet-structure-procedures';
 import { sheetStylesProcedures } from './sheet-styles-procedures';
@@ -609,6 +610,7 @@ export const sheetRouter = t.router({
   ...sheetTablesProcedures,
   ...sheetOutlineProcedures,
   ...sheetLinksProcedures,
+  ...sheetPageSetupProcedures,
   /** Inspect Document report (docs/plans/sheet-workbook-file.md). */
   inspect: protectedProcedure
     .input(z.object({ workbook: sheetWorkbookSchema }))
