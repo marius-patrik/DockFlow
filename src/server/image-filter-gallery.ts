@@ -81,17 +81,74 @@ export type GalleryFilterId =
   | 'vanishing-point';
 
 export const GALLERY_FILTER_IDS: GalleryFilterId[] = [
-  'lens-blur', 'shape-blur', 'field-blur', 'iris-blur', 'tilt-shift', 'path-blur', 'spin-blur',
-  'displace', 'glass', 'ocean-ripple', 'colour-halftone', 'fibers', 'flame', 'lighting-effects',
-  'picture-frame', 'tree', 'extrude', 'oil-paint', 'tiles', 'hsb-hsl', 'coloured-pencil',
-  'cutout', 'dry-brush', 'film-grain', 'fresco', 'neon-glow', 'paint-daubs', 'palette-knife',
-  'plastic-wrap', 'poster-edges', 'rough-pastels', 'smudge-stick', 'sponge', 'underpainting',
-  'watercolour', 'accented-edges', 'angled-strokes', 'crosshatch', 'dark-strokes',
-  'ink-outlines', 'spatter', 'sprayed-strokes', 'sumi-e', 'bas-relief', 'chalk-charcoal',
-  'charcoal', 'chrome', 'conte-crayon', 'graphic-pen', 'halftone-pattern', 'note-paper',
-  'photocopy', 'plaster', 'reticulation', 'stamp', 'torn-edges', 'water-paper', 'craquelure',
-  'grain', 'mosaic-tiles', 'patchwork', 'stained-glass', 'texturizer', 'adaptive-wide-angle',
-  'camera-raw-filter', 'lens-correction', 'liquify', 'vanishing-point',
+  'lens-blur',
+  'shape-blur',
+  'field-blur',
+  'iris-blur',
+  'tilt-shift',
+  'path-blur',
+  'spin-blur',
+  'displace',
+  'glass',
+  'ocean-ripple',
+  'colour-halftone',
+  'fibers',
+  'flame',
+  'lighting-effects',
+  'picture-frame',
+  'tree',
+  'extrude',
+  'oil-paint',
+  'tiles',
+  'hsb-hsl',
+  'coloured-pencil',
+  'cutout',
+  'dry-brush',
+  'film-grain',
+  'fresco',
+  'neon-glow',
+  'paint-daubs',
+  'palette-knife',
+  'plastic-wrap',
+  'poster-edges',
+  'rough-pastels',
+  'smudge-stick',
+  'sponge',
+  'underpainting',
+  'watercolour',
+  'accented-edges',
+  'angled-strokes',
+  'crosshatch',
+  'dark-strokes',
+  'ink-outlines',
+  'spatter',
+  'sprayed-strokes',
+  'sumi-e',
+  'bas-relief',
+  'chalk-charcoal',
+  'charcoal',
+  'chrome',
+  'conte-crayon',
+  'graphic-pen',
+  'halftone-pattern',
+  'note-paper',
+  'photocopy',
+  'plaster',
+  'reticulation',
+  'stamp',
+  'torn-edges',
+  'water-paper',
+  'craquelure',
+  'grain',
+  'mosaic-tiles',
+  'patchwork',
+  'stained-glass',
+  'texturizer',
+  'adaptive-wide-angle',
+  'camera-raw-filter',
+  'lens-correction',
+  'liquify',
+  'vanishing-point',
 ];
 
 const clamp = (v: number) => Math.max(0, Math.min(255, Math.round(v)));
@@ -263,10 +320,14 @@ function edgeField(src: Buffer, w: number, h: number): Float32Array {
   for (let y = 0; y < h; y++)
     for (let x = 0; x < w; x++) {
       const gx =
-        lumAt(x + 1, y - 1) + 2 * lumAt(x + 1, y) + lumAt(x + 1, y + 1) -
+        lumAt(x + 1, y - 1) +
+        2 * lumAt(x + 1, y) +
+        lumAt(x + 1, y + 1) -
         (lumAt(x - 1, y - 1) + 2 * lumAt(x - 1, y) + lumAt(x - 1, y + 1));
       const gy =
-        lumAt(x - 1, y + 1) + 2 * lumAt(x, y + 1) + lumAt(x + 1, y + 1) -
+        lumAt(x - 1, y + 1) +
+        2 * lumAt(x, y + 1) +
+        lumAt(x + 1, y + 1) -
         (lumAt(x - 1, y - 1) + 2 * lumAt(x, y - 1) + lumAt(x + 1, y - 1));
       out[y * w + x] = clamp01(Math.hypot(gx, gy) / 720);
     }
@@ -310,7 +371,11 @@ function smear(
 function paperize(src: Buffer, w: number, h: number, seed: number, strength: number): Buffer {
   const field = noiseField(seed, 5);
   return mapPixels(src, w, h, (r, g, b, x, y) => {
-    const n = 1 - strength + field(x / w, y / h) * strength * 2 * 0.5 + (field(y / h, x / w) - 0.5) * strength;
+    const n =
+      1 -
+      strength +
+      field(x / w, y / h) * strength * 2 * 0.5 +
+      (field(y / h, x / w) - 0.5) * strength;
     return [r * n, g * n, b * n];
   });
 }
@@ -324,11 +389,17 @@ function cellAverage(src: Buffer, w: number, h: number, cell: number, jitterSeed
     for (let cx = 0; cx < w; cx += size) {
       const x1 = Math.min(w, cx + size);
       const y1 = Math.min(h, cy + size);
-      let r = 0, g = 0, b = 0, n = 0;
+      let r = 0,
+        g = 0,
+        b = 0,
+        n = 0;
       for (let y = cy; y < y1; y++)
         for (let x = cx; x < x1; x++) {
           const i = (y * w + x) * 4;
-          r += src[i]!; g += src[i + 1]!; b += src[i + 2]!; n++;
+          r += src[i]!;
+          g += src[i + 1]!;
+          b += src[i + 2]!;
+          n++;
         }
       const shade = rand ? 0.85 + rand() * 0.3 : 1;
       for (let y = cy; y < y1; y++)
@@ -370,8 +441,7 @@ function embossGray(src: Buffer, w: number, h: number, angleDeg: number, strengt
     return lum(src[i]!, src[i + 1]!, src[i + 2]!);
   };
   return mapPixels(src, w, h, (_r, _g, _b, x, y) => {
-    const grad =
-      (lumAt(x + dx * 2, y + dy * 2) - lumAt(x - dx * 2, y - dy * 2)) * strength;
+    const grad = (lumAt(x + dx * 2, y + dy * 2) - lumAt(x - dx * 2, y - dy * 2)) * strength;
     const v = 128 + grad;
     return [v, v, v];
   });
@@ -393,8 +463,13 @@ export function applyGalleryFilterRaw(
     // --- Blur / Blur Gallery: variable-blur weight fields ---
     case 'lens-blur': {
       const blurred = boxBlur(src, w, h, radius);
-      return blendField(src, blurred, w, h, (_x, _y, i) =>
-        clamp01(Math.abs(lum(src[i]!, src[i + 1]!, src[i + 2]!) - 128) / 110) * amount,
+      return blendField(
+        src,
+        blurred,
+        w,
+        h,
+        (_x, _y, i) =>
+          clamp01(Math.abs(lum(src[i]!, src[i + 1]!, src[i + 2]!) - 128) / 110) * amount,
       );
     }
     case 'shape-blur': {
@@ -408,8 +483,8 @@ export function applyGalleryFilterRaw(
           for (let dy = -r; dy <= r; dy++)
             for (let dx = -(r - Math.abs(dy)); dx <= r - Math.abs(dy); dx++) {
               const j =
-                (Math.max(0, Math.min(h - 1, y + dy)) * w +
-                  Math.max(0, Math.min(w - 1, x + dx))) * 4;
+                (Math.max(0, Math.min(h - 1, y + dy)) * w + Math.max(0, Math.min(w - 1, x + dx))) *
+                4;
               for (let c = 0; c < 3; c++) acc[c]! += src[j + c]!;
               n++;
             }
@@ -421,8 +496,12 @@ export function applyGalleryFilterRaw(
     }
     case 'field-blur': {
       const blurred = boxBlur(src, w, h, radius);
-      return blendField(src, blurred, w, h, (x, y) =>
-        clamp01(Math.abs(x / w - 0.3) + Math.abs(y / h - 0.5) * 0.5) * amount,
+      return blendField(
+        src,
+        blurred,
+        w,
+        h,
+        (x, y) => clamp01(Math.abs(x / w - 0.3) + Math.abs(y / h - 0.5) * 0.5) * amount,
       );
     }
     case 'iris-blur': {
@@ -434,8 +513,12 @@ export function applyGalleryFilterRaw(
     }
     case 'tilt-shift': {
       const blurred = boxBlur(src, w, h, radius);
-      const shifted = blendField(src, blurred, w, h, (_x, y) =>
-        clamp01((Math.abs(y - cy) / (h * 0.5) - 0.25) / 0.55) * amount,
+      const shifted = blendField(
+        src,
+        blurred,
+        w,
+        h,
+        (_x, y) => clamp01((Math.abs(y - cy) / (h * 0.5) - 0.25) / 0.55) * amount,
       );
       return saturate(shifted, w, h, 1.25);
     }
@@ -474,7 +557,14 @@ export function applyGalleryFilterRaw(
             const a = local * (s / (steps - 1) - 0.5);
             const cos = Math.cos(a);
             const sin = Math.sin(a);
-            sample(src, w, h, cx + (x - cx) * cos - (y - cy) * sin, cy + (x - cx) * sin + (y - cy) * cos, px);
+            sample(
+              src,
+              w,
+              h,
+              cx + (x - cx) * cos - (y - cy) * sin,
+              cy + (x - cx) * sin + (y - cy) * cos,
+              px,
+            );
             for (let c = 0; c < 3; c++) acc[c]! += px[c]!;
           }
           const i = (y * w + x) * 4;
@@ -499,7 +589,10 @@ export function applyGalleryFilterRaw(
       return remap(src, w, h, (x, y) => {
         const key = `${Math.floor(x / cell)},${Math.floor(y / cell)}`;
         if (!offsets.has(key))
-          offsets.set(key, [(rand() * 2 - 1) * cell * 0.6 * amount, (rand() * 2 - 1) * cell * 0.6 * amount]);
+          offsets.set(key, [
+            (rand() * 2 - 1) * cell * 0.6 * amount,
+            (rand() * 2 - 1) * cell * 0.6 * amount,
+          ]);
         const [ox, oy] = offsets.get(key)!;
         return [x + ox, y + oy];
       });
@@ -518,8 +611,8 @@ export function applyGalleryFilterRaw(
         return vals.map((v, c) => {
           const cos = Math.cos(angles[c]!);
           const sin = Math.sin(angles[c]!);
-          const u = ((x * cos + y * sin) % cell + cell) % cell - cell / 2;
-          const vv = ((-x * sin + y * cos) % cell + cell) % cell - cell / 2;
+          const u = ((((x * cos + y * sin) % cell) + cell) % cell) - cell / 2;
+          const vv = ((((-x * sin + y * cos) % cell) + cell) % cell) - cell / 2;
           const dotR = (cell / 2) * Math.sqrt(1 - v / 255) * amount;
           return Math.hypot(u, vv) < dotR ? 40 : 245;
         }) as [number, number, number];
@@ -548,7 +641,8 @@ export function applyGalleryFilterRaw(
         const u = (x - cx) / (w * 0.22);
         const v = (cy - y) / (h * 0.75); // 0 at base, 1 at tip
         const sway = (field(x / w, y / h) - 0.5) * 0.9 * Math.max(0, v);
-        const widthAt = Math.max(0.02, 1 - v) * (0.55 + 0.45 * Math.sin(Math.min(1, Math.max(0, v)) * Math.PI));
+        const widthAt =
+          Math.max(0.02, 1 - v) * (0.55 + 0.45 * Math.sin(Math.min(1, Math.max(0, v)) * Math.PI));
         const inside = v > -0.05 && v < 1.05 ? clamp01(1 - Math.abs(u + sway) / widthAt) : 0;
         const heat = inside * (1 - Math.max(0, v) * 0.75) * amount;
         const fr = clamp(heat * 510);
@@ -572,29 +666,62 @@ export function applyGalleryFilterRaw(
     case 'tree': {
       const out = Buffer.from(src);
       const rand = rng(seed);
-      const drawDisc = (x: number, y: number, rad: number, col: [number, number, number], alpha: number) => {
+      const drawDisc = (
+        x: number,
+        y: number,
+        rad: number,
+        col: [number, number, number],
+        alpha: number,
+      ) => {
         for (let yy = Math.floor(y - rad); yy <= y + rad; yy++)
           for (let xx = Math.floor(x - rad); xx <= x + rad; xx++) {
             if (xx < 0 || yy < 0 || xx >= w || yy >= h) continue;
             if (Math.hypot(xx - x, yy - y) > rad) continue;
             const i = (yy * w + xx) * 4;
-            for (let c = 0; c < 3; c++) out[i + c] = clamp(out[i + c]! * (1 - alpha) + col[c] * alpha);
+            for (let c = 0; c < 3; c++)
+              out[i + c] = clamp(out[i + c]! * (1 - alpha) + col[c] * alpha);
           }
       };
-      const branch = (x: number, y: number, angle: number, len: number, widthPx: number, depth: number) => {
+      const branch = (
+        x: number,
+        y: number,
+        angle: number,
+        len: number,
+        widthPx: number,
+        depth: number,
+      ) => {
         const x2 = x + Math.cos(angle) * len;
         const y2 = y + Math.sin(angle) * len;
         const steps = Math.max(2, Math.round(len));
         for (let s = 0; s <= steps; s++)
-          drawDisc(x + ((x2 - x) * s) / steps, y + ((y2 - y) * s) / steps, Math.max(0.6, widthPx / 2), [74, 52, 34], 0.95);
+          drawDisc(
+            x + ((x2 - x) * s) / steps,
+            y + ((y2 - y) * s) / steps,
+            Math.max(0.6, widthPx / 2),
+            [74, 52, 34],
+            0.95,
+          );
         if (depth <= 0 || len < 4) {
           for (let i = 0; i < 5; i++)
-            drawDisc(x2 + (rand() * 2 - 1) * len * 0.5, y2 + (rand() * 2 - 1) * len * 0.5, len * 0.32, [52, 116, 44], 0.75);
+            drawDisc(
+              x2 + (rand() * 2 - 1) * len * 0.5,
+              y2 + (rand() * 2 - 1) * len * 0.5,
+              len * 0.32,
+              [52, 116, 44],
+              0.75,
+            );
           return;
         }
         const n = 2 + (rand() > 0.6 ? 1 : 0);
         for (let i = 0; i < n; i++)
-          branch(x2, y2, angle + (rand() * 2 - 1) * 0.55, len * (0.68 + rand() * 0.14), widthPx * 0.68, depth - 1);
+          branch(
+            x2,
+            y2,
+            angle + (rand() * 2 - 1) * 0.55,
+            len * (0.68 + rand() * 0.14),
+            widthPx * 0.68,
+            depth - 1,
+          );
       };
       branch(cx, cy, -Math.PI / 2, h * 0.3 * amount, Math.max(2, w * 0.02), 6);
       return out;
@@ -679,16 +806,18 @@ export function applyGalleryFilterRaw(
       });
     }
     case 'fresco':
-      return paperize(saturate(posterize(boxBlur(src, w, h, 2), w, h, 8), w, h, 1.2), w, h, seed, 0.45);
+      return paperize(
+        saturate(posterize(boxBlur(src, w, h, 2), w, h, 8), w, h, 1.2),
+        w,
+        h,
+        seed,
+        0.45,
+      );
     case 'neon-glow': {
       const edges = edgeField(boxBlur(src, w, h, 1), w, h);
       return mapPixels(src, w, h, (r, g, b, x, y) => {
         const e = Math.min(1, edges[y * w + x]! * 2.2) * amount;
-        return [
-          r * 0.35 + e * 60,
-          g * 0.35 + e * 230,
-          b * 0.35 + e * 255,
-        ];
+        return [r * 0.35 + e * 60, g * 0.35 + e * 230, b * 0.35 + e * 255];
       });
     }
     case 'paint-daubs': {
@@ -833,7 +962,10 @@ export function applyGalleryFilterRaw(
           const v = Math.round((l / 255) * 6) * (255 / 6);
           return [v, v, v];
         }),
-        w, h, seed, 0.5,
+        w,
+        h,
+        seed,
+        0.5,
       );
     }
     case 'chrome': {
@@ -851,7 +983,10 @@ export function applyGalleryFilterRaw(
           const l = lum(r, g, b);
           return [l * 1.05 + 24, l * 0.82 + 12, l * 0.6];
         }),
-        w, h, seed, 0.6,
+        w,
+        h,
+        seed,
+        0.6,
       );
       return mapPixels(base, w, h, (r, g, b, x, y) => {
         const e = 1 - edges[y * w + x]! * 0.6;
@@ -881,7 +1016,10 @@ export function applyGalleryFilterRaw(
       const relief = embossGray(src, w, h, 135, 0.8);
       return paperize(
         mapPixels(relief, w, h, (r, g, b) => [r + 26, g + 18, b - 6]),
-        w, h, seed, 0.35,
+        w,
+        h,
+        seed,
+        0.35,
       );
     }
     case 'photocopy': {
@@ -965,7 +1103,8 @@ export function applyGalleryFilterRaw(
     case 'texturizer': {
       const cell = Math.max(2, Math.round(p.cellSize ?? 8));
       return mapPixels(src, w, h, (r, g, b, x, y) => {
-        const weave = ((Math.floor(x / cell) + Math.floor(y / cell)) % 2 === 0 ? 1.12 : 0.88) *
+        const weave =
+          ((Math.floor(x / cell) + Math.floor(y / cell)) % 2 === 0 ? 1.12 : 0.88) *
           (0.94 + 0.12 * Math.sin((x / cell) * Math.PI));
         const n = 1 + (weave - 1) * amount;
         return [r * n, g * n, b * n];

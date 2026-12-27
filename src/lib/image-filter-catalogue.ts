@@ -234,19 +234,16 @@ export const FILTER_GROUPS: readonly { group: string; filters: readonly Entry[] 
   },
 ];
 
-export const FILTER_CATALOGUE: FilterCatalogueEntry[] = FILTER_GROUPS.flatMap(({ group, filters }) =>
-  filters.map(([id, label, defaults]) => ({ id, label, group, defaults: defaults ?? D })),
+export const FILTER_CATALOGUE: FilterCatalogueEntry[] = FILTER_GROUPS.flatMap(
+  ({ group, filters }) =>
+    filters.map(([id, label, defaults]) => ({ id, label, group, defaults: defaults ?? D })),
 );
 
 export function filterById(id: string): FilterCatalogueEntry | undefined {
   return FILTER_CATALOGUE.find((f) => f.id === id);
 }
 
-const fold = (s: string) =>
-  s
-    .normalize('NFD')
-    .replace(/[̀-ͯ]/g, '')
-    .toLowerCase();
+const fold = (s: string) => s.normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase();
 
 export function searchFilters(query: string): FilterCatalogueEntry[] {
   const q = fold(query.trim());

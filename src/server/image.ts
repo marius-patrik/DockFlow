@@ -98,6 +98,7 @@ import {
   TOOL_GROUPS,
   validateShortcutSet,
 } from '../lib/image-engine';
+import { searchFilters } from '../lib/image-filter-catalogue';
 import {
   alignRects,
   brushDynamics,
@@ -285,6 +286,7 @@ import {
   renderMip,
   renderTile,
 } from './image-engine';
+import { filterCatalogueSummary, verifyFilter, verifyFilters } from './image-filter-verification';
 import {
   applyFilterToLayer,
   applyRetouchStroke,
@@ -5887,6 +5889,25 @@ export const imageRouter = t.router({
   }),
   // --- Slice 19: verification matrices (§34) ---
   verificationCatalogue: protectedProcedure.query(() => verificationCatalogue()),
+  // --- Slice 20: filter-by-filter verification (§35) ---
+  filterCatalogue: protectedProcedure
+    .input(z.object({ query: z.string().max(200).optional() }).optional())
+    .query(({ input }) => ({
+      summary: filterCatalogueSummary(),
+      filters: searchFilters(input?.query ?? ''),
+    })),
+  verifyFilters: protectedProcedure
+    .input(z.object({ group: z.string().max(60).optional() }).optional())
+    .query(({ input }) => verifyFilters(input?.group)),
+  filterProbe: protectedProcedure
+    .input(z.object({ id: z.string().max(100) }))
+    .query(({ input }) => {
+      try {
+        return verifyFilter(input.id);
+      } catch (e) {
+        throw new TRPCError({ code: 'NOT_FOUND', message: (e as Error).message });
+      }
+    }),
   verifyMatrices: protectedProcedure
     .input(
       z
