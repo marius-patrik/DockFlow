@@ -1,0 +1,171 @@
+import { Moon, RotateCcw, RotateCw, Volume2, VolumeX } from 'lucide-react';
+import { useTranslation } from 'react-i18next';
+import {
+  type AbLoop,
+  EQ_FREQUENCIES,
+  EQ_PRESETS,
+  eqPresetName,
+  type PlaybackPrefs,
+  SPEED_STEPS,
+  type SleepTimer,
+} from '@/lib/music-playback';
+
+interface Props {
+  prefs: PlaybackPrefs;
+  onPrefs: (prefs: PlaybackPrefs) => void;
+  onSeekBy: (deltaSec: number) => void;
+  abLoop: AbLoop;
+  onAbLoop: () => void;
+  sleepTimer: SleepTimer;
+  onSleepTimer: (timer: SleepTimer) => void;
+  buffering: boolean;
+}
+
+export function MusicPlaybackControls({
+  prefs,
+  onPrefs,
+  onSeekBy,
+  abLoop,
+  onAbLoop,
+  sleepTimer,
+  onSleepTimer,
+  buffering,
+}: Props) {
+  const { t } = useTranslation();
+  const preset = eqPresetName(prefs.eqGains);
+  return (
+    <div className="mt-2 flex flex-col gap-2 text-sm">
+      <div className="flex flex-wrap items-center gap-3">
+        <button type="button" aria-label={t('music.seekBack')} onClick={() => onSeekBy(-10)}>
+          <RotateCcw className="size-4" />
+        </button>
+        <button type="button" aria-label={t('music.seekForward')} onClick={() => onSeekBy(30)}>
+          <RotateCw className="size-4" />
+        </button>
+        <button
+          type="button"
+          aria-label={t('music.mute')}
+          aria-pressed={prefs.muted}
+          onClick={() => onPrefs({ ...prefs, muted: !prefs.muted })}
+        >
+          {prefs.muted || prefs.volume === 0 ? (
+            <VolumeX className="size-4" />
+          ) : (
+            <Volume2 className="size-4" />
+          )}
+        </button>
+        <input
+          type="range"
+          min={0}
+          max={1}
+          step={0.01}
+          value={prefs.muted ? 0 : prefs.volume}
+          aria-label={t('music.volume')}
+          className="w-24"
+          onChange={(event) =>
+            onPrefs({ ...prefs, volume: Number(event.target.value), muted: false })
+          }
+        />
+        <label className="flex items-center gap-1 text-xs text-muted-foreground">
+          {t('music.speed')}
+          <select
+            value={prefs.speed}
+            className="rounded-md border bg-transparent px-1 py-0.5"
+            onChange={(event) => onPrefs({ ...prefs, speed: Number(event.target.value) })}
+          >
+            {SPEED_STEPS.map((step) => (
+              <option key={step} value={step}>
+                {step}×
+              </option>
+            ))}
+          </select>
+        </label>
+        <button
+          type="button"
+          aria-pressed={abLoop.aSec != null}
+          className={abLoop.aSec != null ? 'text-primary' : 'text-muted-foreground'}
+          onClick={onAbLoop}
+        >
+          A–B{abLoop.bSec != null ? ' ●' : abLoop.aSec != null ? ' …' : ''}
+        </button>
+        <label className="flex items-center gap-1 text-xs text-muted-foreground">
+          <Moon className="size-4" />
+          <select
+            aria-label={t('music.sleepTimer')}
+            value={
+              sleepTimer == null
+                ? 'off'
+                : sleepTimer.kind === 'end-of-track'
+                  ? 'track'
+                  : String(Math.round((sleepTimer.endsAtMs - Date.now()) / 60_000))
+            }
+            className="rounded-md border bg-transparent px-1 py-0.5"
+            onChange={(event) => {
+              const value = event.target.value;
+              if (value === 'off') onSleepTimer(null);
+              else if (value === 'track') onSleepTimer({ kind: 'end-of-track' });
+              else
+                onSleepTimer({
+                  kind: 'minutes',
+                  endsAtMs: Date.now() + Number(value) * 60_000,
+                });
+            }}
+          >
+            <option value="off">{t('music.sleepOff')}</option>
+            {[5, 15, 30, 45, 60].map((minutes) => (
+              <option key={minutes} value={minutes}>
+                {minutes} min
+              </option>
+            ))}
+            <option value="track">{t('music.sleepEndOfTrack')}</option>
+          </select>
+        </label>
+        {buffering && (
+          <span className="text-xs text-muted-foreground">{t('music.buffering')}…</span>
+        )}
+      </div>
+      <details>
+        <summary className="cursor-pointer text-xs text-muted-foreground">
+          {t('music.equaliser')} · {preset}
+        </summary>
+        <div className="mt-2 flex flex-wrap items-center gap-2">
+          {Object.keys(EQ_PRESETS).map((name) => (
+            <button
+              key={name}
+              type="button"
+              aria-pressed={preset === name}
+              className={`rounded-md border px-2 py-0.5 text-xs ${preset === name ? 'bg-muted font-medium' : ''}`}
+              onClick={() => onPrefs({ ...prefs, eqGains: [...EQ_PRESETS[name]] })}
+            >
+              {name}
+            </button>
+          ))}
+        </div>
+        <div className="mt-2 grid grid-cols-5 gap-2 sm:grid-cols-10">
+          {EQ_FREQUENCIES.map((frequency, index) => (
+            <label
+              key={frequency}
+              className="flex flex-col items-center gap-1 text-[10px] text-muted-foreground"
+            >
+              <input
+                type="range"
+                min={-12}
+                max={12}
+                step={1}
+                value={prefs.eqGains[index] ?? 0}
+                aria-label={`${frequency} Hz`}
+                className="h-20 [writing-mode:vertical-lr] [direction:rtl]"
+                onChange={(event) => {
+                  const eqGains = [...prefs.eqGains];
+                  eqGains[index] = Number(event.target.value);
+                  onPrefs({ ...prefs, eqGains });
+                }}
+              />
+              {frequency >= 1000 ? `${frequency / 1000}k` : frequency}
+            </label>
+          ))}
+        </div>
+      </details>
+    </div>
+  );
+}

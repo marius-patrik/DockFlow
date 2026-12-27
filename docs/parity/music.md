@@ -167,11 +167,11 @@
 
 ## Playback engine
 
-- [ ] Play/pause/stop
-- [ ] Next/previous track
+- [x] Play/pause/stop
+- [x] Next/previous track
 - [ ] Seek bar with buffered ranges and time remaining
 - [ ] Seek by +/-10s/30s buttons and keyboard
-- [ ] Playback speed 0.5x-3x with pitch correction
+- [x] Playback speed 0.5x-3x with pitch correction
 - [ ] Pitch shift independent of speed (DJ/karaoke)
 - [ ] Gapless playback (album-accurate, no silence inserted)
 - [ ] Crossfade (0-12s, configurable curve)
@@ -187,9 +187,9 @@
 - [ ] Dynamic range compression (night mode)
 - [ ] Silence trimming (skip leading/trailing silence)
 - [ ] Intro skip / preview mode (play first N seconds of each track)
-- [ ] A-B loop repeat section
-- [ ] Repeat off/all/one
-- [ ] Shuffle (true random)
+- [x] A-B loop repeat section
+- [x] Repeat off/all/one
+- [x] Shuffle (true random)
 - [ ] Smart shuffle (avoids repeats, artist spacing)
 - [ ] Shuffle respects queue order preview
 - [ ] Resume position per track (podcasts/audiobooks/long mixes)
@@ -197,8 +197,8 @@
 - [ ] Sleep timer (minutes, end of track/album/playlist)
 - [ ] Wake/alarm playback (scheduled start playlist)
 - [ ] Playback error recovery (skip corrupt, retry stream, surface reason)
-- [ ] Buffering indicator and stall handling
-- [ ] Preload next track (gapless/crossfade readiness)
+- [x] Buffering indicator and stall handling
+- [x] Preload next track (gapless/crossfade readiness)
 - [ ] Bit-perfect/exclusive output where platform allows (Tauri)
 - [ ] Sample-rate switching to match source (Tauri)
 
@@ -239,13 +239,13 @@
 - [ ] Like/favourite button in player
 - [ ] Add to playlist from player
 - [ ] Go to artist/album from player
-- [ ] Sleep timer, speed, EQ shortcuts in player
+- [x] Sleep timer, speed, EQ shortcuts in player
 - [ ] Fullscreen now playing
 - [ ] Screensaver/kiosk mode (artwork + lyrics, idle)
 
 ## Lyrics
 
-- [ ] Synced lyrics with line highlighting and auto-scroll
+- [x] Synced lyrics with line highlighting and auto-scroll
 - [ ] Word-by-word (karaoke) synced lyrics where available
 - [x] Plain lyrics display
 - [ ] Lyrics from embedded tags

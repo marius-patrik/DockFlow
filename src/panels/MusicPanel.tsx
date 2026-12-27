@@ -22,10 +22,8 @@ import {
 } from 'lucide-react';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import {
-  type MusicLibrarySection,
-  MusicLibraryView,
-} from '@/components/music/music-library-views';
+import { type MusicLibrarySection, MusicLibraryView } from '@/components/music/music-library-views';
+import { MusicPlaybackControls } from '@/components/music/music-playback-controls';
 import { MusicPlaylistView, MusicQueueView } from '@/components/music/music-queue-playlist-views';
 import { PanelSidebar } from '@/components/PanelSidebar';
 import { SignInRequired } from '@/components/PanelStates';
@@ -39,6 +37,17 @@ import {
   previousQueueIndex,
 } from '@/lib/music-queue';
 import { activeLyricIndex, parseSyncedLyrics } from '@/lib/music-library';
+import {
+  type AbLoop,
+  abLoopJump,
+  advanceAbLoop,
+  EQ_FREQUENCIES,
+  parsePlaybackPrefs,
+  type PlaybackPrefs,
+  seekTarget,
+  type SleepTimer,
+  sleepTimerExpired,
+} from '@/lib/music-playback';
 import { useToolbarContributions } from '@/lib/toolbar';
 import { useTRPC } from '@/lib/trpc';
 
@@ -71,7 +80,11 @@ export function MusicPanel() {
   const [lyricsFor, setLyricsFor] = useState<{ artist: string; title: string } | null>(null);
   const [youtubeFor, setYoutubeFor] = useState<{ artist: string; title: string } | null>(null);
   const audioRef = useRef<HTMLAudioElement | null>(null);
-  const graphRef = useRef<{ ctx: AudioContext; gain: GainNode } | null>(null);
+  const graphRef = useRef<{
+    ctx: AudioContext;
+    gain: GainNode;
+    filters: BiquadFilterNode[];
+  } | null>(null);
   const fileRef = useRef<HTMLInputElement | null>(null);
   const [residency, setResidency] = useState<'client' | 'server'>('server');
   const [queue, setQueue] = useState<MusicQueueState>(emptyQueue);
@@ -79,6 +92,12 @@ export function MusicPanel() {
     'browse',
   );
   const [positionMs, setPositionMs] = useState(0);
+  const [prefs, setPrefs] = useState<PlaybackPrefs>(() =>
+    parsePlaybackPrefs(localStorage.getItem('dockflow.music.playback')),
+  );
+  const [abLoop, setAbLoop] = useState<AbLoop>({ aSec: null, bSec: null });
+  const [sleepTimer, setSleepTimer] = useState<SleepTimer>(null);
+  const [buffering, setBuffering] = useState(false);
   const [newPlaylist, setNewPlaylist] = useState('');
   const queueHydrated = useRef(false);
 
@@ -163,18 +182,61 @@ export function MusicPanel() {
     [queryClient, trpc],
   );
 
-  /** WebAudio graph: media element -> gain -> destination (EQ/analyser decks next slice). */
+  /** WebAudio graph: media element -> 10-band EQ -> gain -> destination. */
   const ensureGraph = useCallback(() => {
     if (graphRef.current || !audioRef.current) return;
     try {
       const ctx = new AudioContext();
       const source = ctx.createMediaElementSource(audioRef.current);
       const gain = ctx.createGain();
-      source.connect(gain).connect(ctx.destination);
-      graphRef.current = { ctx, gain };
+      const filters = EQ_FREQUENCIES.map((frequency, index) => {
+        const filter = ctx.createBiquadFilter();
+        filter.type =
+          index === 0 ? 'lowshelf' : index === EQ_FREQUENCIES.length - 1 ? 'highshelf' : 'peaking';
+        filter.frequency.value = frequency;
+        filter.Q.value = 1;
+        return filter;
+      });
+      let node: AudioNode = source;
+      for (const filter of filters) {
+        node.connect(filter);
+        node = filter;
+      }
+      node.connect(gain).connect(ctx.destination);
+      graphRef.current = { ctx, gain, filters };
     } catch {
       /* element plays directly */
     }
+  }, []);
+
+  useEffect(() => {
+    localStorage.setItem('dockflow.music.playback', JSON.stringify(prefs));
+    const audio = audioRef.current;
+    if (audio) {
+      audio.volume = prefs.volume;
+      audio.muted = prefs.muted;
+      audio.playbackRate = prefs.speed;
+      audio.preservesPitch = true;
+    }
+    graphRef.current?.filters.forEach((filter, index) => {
+      filter.gain.value = prefs.eqGains[index] ?? 0;
+    });
+  }, [prefs, nowPlaying]);
+
+  useEffect(() => {
+    if (!sleepTimer || sleepTimer.kind !== 'minutes') return;
+    const timer = setInterval(() => {
+      if (sleepTimerExpired(sleepTimer, Date.now())) {
+        audioRef.current?.pause();
+        setSleepTimer(null);
+      }
+    }, 1000);
+    return () => clearInterval(timer);
+  }, [sleepTimer]);
+
+  const seekBy = useCallback((deltaSec: number) => {
+    const audio = audioRef.current;
+    if (audio) audio.currentTime = seekTarget(audio.currentTime, deltaSec, audio.duration);
   }, []);
 
   const recordRef = useRef(recordPlay.mutate);
@@ -183,6 +245,7 @@ export function MusicPanel() {
     (track: Playable) => {
       setNowPlaying(track);
       setPositionMs(0);
+      setAbLoop({ aSec: null, bSec: null });
       recordRef.current({
         trackId: track.trackId ?? null,
         title: track.title,
@@ -503,18 +566,18 @@ export function MusicPanel() {
 
         <div className="flex flex-col gap-1">
           <p className="text-sm font-medium">{t('music.library')}</p>
-          {(
-            ['browse', 'songs', 'albums', 'artists', 'favourites', 'recent', 'stats'] as const
-          ).map((section) => (
-            <button
-              key={section}
-              type="button"
-              onClick={() => setView(section)}
-              className={`rounded-md px-2 py-1.5 text-left text-sm hover:bg-muted ${view === section ? 'bg-muted font-medium' : ''}`}
-            >
-              {section === 'browse' ? t('music.browse') : t(`music.${section}`)}
-            </button>
-          ))}
+          {(['browse', 'songs', 'albums', 'artists', 'favourites', 'recent', 'stats'] as const).map(
+            (section) => (
+              <button
+                key={section}
+                type="button"
+                onClick={() => setView(section)}
+                className={`rounded-md px-2 py-1.5 text-left text-sm hover:bg-muted ${view === section ? 'bg-muted font-medium' : ''}`}
+              >
+                {section === 'browse' ? t('music.browse') : t(`music.${section}`)}
+              </button>
+            ),
+          )}
         </div>
 
         <div className="flex items-center justify-between">
@@ -573,7 +636,6 @@ export function MusicPanel() {
             <p className="text-sm text-muted-foreground">{t('music.noPlaylists')}</p>
           )}
         </div>
-
       </PanelSidebar>
 
       <main className="flex min-w-0 flex-1 flex-col overflow-y-auto p-4">
@@ -592,10 +654,32 @@ export function MusicPanel() {
                 controls
                 crossOrigin="anonymous"
                 className="mt-2 w-full"
-                onPlay={() => setPlaying(true)}
+                onPlay={() => {
+                  setPlaying(true);
+                  setBuffering(false);
+                }}
                 onPause={() => setPlaying(false)}
-                onEnded={() => stepQueue(1, true)}
-                onTimeUpdate={(event) => setPositionMs(event.currentTarget.currentTime * 1000)}
+                onWaiting={() => setBuffering(true)}
+                onCanPlay={() => setBuffering(false)}
+                onError={() => {
+                  setBuffering(false);
+                  toast.add({ type: 'error', title: t('music.playbackError') });
+                  if (queue.items.length > 1) stepQueue(1, true);
+                }}
+                onEnded={() => {
+                  if (sleepTimer?.kind === 'end-of-track') {
+                    setSleepTimer(null);
+                    setPlaying(false);
+                    return;
+                  }
+                  stepQueue(1, true);
+                }}
+                onTimeUpdate={(event) => {
+                  const audio = event.currentTarget;
+                  setPositionMs(audio.currentTime * 1000);
+                  const jump = abLoopJump(abLoop, audio.currentTime);
+                  if (jump != null) audio.currentTime = jump;
+                }}
               />
               <div className="mt-1 flex items-center gap-3">
                 <button
@@ -642,6 +726,34 @@ export function MusicPanel() {
                   </span>
                 )}
               </div>
+              <MusicPlaybackControls
+                prefs={prefs}
+                onPrefs={setPrefs}
+                onSeekBy={seekBy}
+                abLoop={abLoop}
+                onAbLoop={() =>
+                  setAbLoop((loop) => advanceAbLoop(loop, audioRef.current?.currentTime ?? 0))
+                }
+                sleepTimer={sleepTimer}
+                onSleepTimer={setSleepTimer}
+                buffering={buffering}
+              />
+              {(() => {
+                const nextIndex = nextQueueIndex(queue, { auto: true });
+                const nextItem =
+                  nextIndex >= 0 && nextIndex !== queue.currentIndex
+                    ? queue.items[nextIndex]
+                    : undefined;
+                const nextTrack =
+                  nextItem?.trackId != null ? libraryById.get(nextItem.trackId) : undefined;
+                const nextUrl =
+                  nextTrack?.residency === 'server'
+                    ? `/api/music/stream/${nextTrack.id}`
+                    : nextItem?.url;
+                return nextUrl ? (
+                  <audio key={nextUrl} src={nextUrl} preload="auto" className="hidden" />
+                ) : null;
+              })()}
             </div>
           </div>
         )}
@@ -674,19 +786,23 @@ export function MusicPanel() {
         {view === 'stats' && (
           <section className="mb-4 rounded-lg border p-3">
             <p className="mb-2 text-sm font-medium">{t('music.stats')}</p>
-            {statistics.isFetching && (
-              <p className="text-sm text-muted-foreground">…</p>
-            )}
+            {statistics.isFetching && <p className="text-sm text-muted-foreground">…</p>}
             {statistics.data && (
               <>
                 <dl className="grid grid-cols-2 gap-2 text-sm sm:grid-cols-4">
-                  <div>{statistics.data.trackCount} {t('music.songs')}</div>
-                  <div>{statistics.data.albumCount} {t('music.albums')}</div>
-                  <div>{statistics.data.artistCount} {t('music.artists')}</div>
-                  <div>{statistics.data.favouriteCount} {t('music.favourites')}</div>
                   <div>
-                    {Math.round(statistics.data.totalDurationMs / 3_600_000)} h
+                    {statistics.data.trackCount} {t('music.songs')}
                   </div>
+                  <div>
+                    {statistics.data.albumCount} {t('music.albums')}
+                  </div>
+                  <div>
+                    {statistics.data.artistCount} {t('music.artists')}
+                  </div>
+                  <div>
+                    {statistics.data.favouriteCount} {t('music.favourites')}
+                  </div>
+                  <div>{Math.round(statistics.data.totalDurationMs / 3_600_000)} h</div>
                   <div>{(statistics.data.totalSizeBytes / 1_000_000).toFixed(1)} MB</div>
                   <div>{statistics.data.totalPlays} plays</div>
                   <div>
