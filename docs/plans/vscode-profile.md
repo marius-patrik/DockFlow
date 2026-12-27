@@ -303,3 +303,27 @@ Nothing installed by this plan; picks needed before slices 3/11.
   slice 9: workbench/window/files/explorer/search/terminal/scm keys,
   keybindings editor + VS Code keymap data, command id/title data
   (§30). Remaining slices: 3 (Codicon/Seti dependency pick), 10, 11.
+- 2026-12-27: slice 9 continued (settings data, workspace namespaces)
+  — 31 new general settings across workbench/window/files/explorer/
+  search/git/terminal plus the remaining editor keys (guides highlight,
+  accessibility, inline suggest, mouse-wheel zoom, fast scroll,
+  multi-cursor modifier, find seeding), all theme-managed with pure
+  unit-tested resolvers (`lib/workbench-options`, editor-options).
+  Consumers are real: file auto-save (delay/focus/window) + save
+  transforms (trim/final-newline/EOL) in the editor panel, Explorer
+  sort/confirm-delete/auto-reveal/git decorations/open-editors cap,
+  tree indent + indent guides, tab label format, window title template
+  + OS colour-scheme detection + font aliasing in `applySettings`,
+  search result cap, terminal font family + copy-on-selection, and
+  Source Control Sync (pull then push, confirmable) + smart commit.
+  Schema defaults reproduce stock Dockflow; the VS Code profile ships
+  its differing defaults (tree indent 8, guides always, antialiased,
+  title template, open editors 9, search 20000, smart commit, find
+  auto-find never) as layout data. Parity §28: 41 keys flipped (incl.
+  pre-existing colour/icon theme, activity-bar/sidebar/panel location,
+  zoom, startup editor, terminal font size/cursor/scrollback now
+  evidenced), 60 -> 101 checked / 550 open. Remaining slice 9:
+  keybindings editor + VS Code keymap data, command id/title data
+  (§30), and the long-tail keys (files.exclude/associations/encoding,
+  explorer nesting, search exclude/ignore, debug/extensions/telemetry).
+  Remaining slices: 3 (Codicon/Seti dependency pick), 10, 11.

@@ -1581,3 +1581,15 @@ Older entries: `docs/maintenance-log-archive.md`.
   profile ships detect-indentation/control-characters/scroll-beyond/
   minimap-characters/max-column as layout data. No profile special
   cases. Unit tests 33/33 with settings-cleanup + theme-stack.
+- 2026-12-27: VS Code slice 9 continued (settings data, workspace
+  namespaces): 31 new general theme-managed settings (workbench tree
+  indent/guides, font aliasing, tab label format; window title
+  template + auto-detect colour scheme; files auto-save/trim/final
+  newline/EOL; explorer sort/confirm-delete/auto-reveal/open-editors
+  cap/git decorations; search max results; git smart commit +
+  confirm sync with a real Source Control Sync action; terminal font
+  family + copy-on-selection; remaining editor Monaco keys), pure
+  resolvers in `src/lib/workbench-options`, VS Code profile ships its
+  differing defaults as layout data, schema defaults = stock.
+  Parity §28: 41 keys flipped, 101 checked / 550 open. Unit tests
+  workbench-options 7/7 + editor-settings 5/5.
