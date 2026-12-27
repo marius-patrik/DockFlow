@@ -1,6 +1,32 @@
 # Video Player (VLC Parity) — Plan + Contract
 
-Status: **slice 4 implemented** (convert profiles incl. custom API profiles, batch queue of 2 encoder slots with progress/log-tail/cancel, trim/split-by-chapters/merge-with-re-encode-fallback/extract audio-subs-frames, text-subtitle burn-in + watermark, loudnorm + two-pass; realtime record copy/transcode with split + scheduled recording daily/weekly; stream-out tokenised HLS with tee-to-file and RTMP/SRT/UDP/RTP push; sidebar Convert·Record·Stream section + job list. Jobs/schedules are in-memory server state: survive panel close, not API restart — persistence pending. Bitmap-subtitle burn-in on convert, progressive-HTTP sout, custom-profile editor UI pending). Slice 3 implemented (library scan + filename parse, playlists manual/smart/M3U, watch state/continue watching, bookmarks, stats; unit tests video-library). Slice 2 implemented (ABR ladder 1080–240 + master playlist + quality menu, burn-in bitmap/text subtitles, deinterlace bwdif/yadif/w3fdif, eq/hue adjustments via server filter chain, audio-track switching, snapshot, storyboard seek preview, chapter markers/menu; smoke covers ladder/burn/ABR/snapshot/storyboard). Slice 1 (2026-12-27, Patrik approved the
+Status: **slice 8 implemented** (open/sources §1: workspace
+file/folder picker multi-select media/all-files, folder + playlist
+(M3U/PLS/XSPF/ASX/WPL/CUE) resolution into a queue with
+next/previous/loop/auto-advance, enqueue vs replace, panel
+drag-drop + paste classification incl. magnet status, recent media
+pin/remove/clear/search, open-with start/end/rate/external
+SRT-VTT subtitle/open-paused, inspectSource zero-byte/corrupt/
+encrypted/no-streams health; 70/474 parity). **slice 7 implemented** (§32 and-more: transcript +
+spoken-word search from text subtitle tracks with click-to-seek,
+dual-subtitle cue data, scene-detection chapter index, skip
+intro/credits from chapter titles + heuristic, EBU R128 loudness scan
+with peak-capped gain targets, dialogue-enhancement filter builder,
+clip GIF/WebP/MP4 export with caption, storage usage + cache-only
+prune, duplicate/quality-upgrade detection, private playback
+analytics, ambient colour bleed sampled from the frame, theatre mode;
+More sidebar section. AI speech-to-text/translation, watch-together,
+phone remote, multi-view, DLNA/cast pending). Slice 6 implemented (disc + capture: DVD/Blu-ray/VCD/SVCD/
+audio-CD classification, ISO9660/Joliet parsing server-side without
+mounting, title/track extraction stream-copy to playable files, CUE
+track split to FLAC + freedb lookup, CSS/AACS/BD+ status plain, drive
+enumeration/eject; browser camera/screen/mic preview + level meter +
+record upload, server V4L2/ALSA/x11grab/AVFoundation/gdigrab/dshow
+capture to live HLS remuxed to file on stop, capture profiles. Menu
+execution (DVD IFO/BD-J), physical-drive playback, capture→sout push
+pending). Slice 5 implemented (network breadth: HLS/DASH/progressive
+direct, RTSP/RTMP/SRT/RTP/FTP/WebDAV/radio relay to HLS, podcast +
+Icecast). Slice 4 implemented (convert profiles incl. custom API profiles, batch queue of 2 encoder slots with progress/log-tail/cancel, trim/split-by-chapters/merge-with-re-encode-fallback/extract audio-subs-frames, text-subtitle burn-in + watermark, loudnorm + two-pass; realtime record copy/transcode with split + scheduled recording daily/weekly; stream-out tokenised HLS with tee-to-file and RTMP/SRT/UDP/RTP push; sidebar Convert·Record·Stream section + job list. Jobs/schedules are in-memory server state: survive panel close, not API restart — persistence pending. Bitmap-subtitle burn-in on convert, progressive-HTTP sout, custom-profile editor UI pending). Slice 3 implemented (library scan + filename parse, playlists manual/smart/M3U, watch state/continue watching, bookmarks, stats; unit tests video-library). Slice 2 implemented (ABR ladder 1080–240 + master playlist + quality menu, burn-in bitmap/text subtitles, deinterlace bwdif/yadif/w3fdif, eq/hue adjustments via server filter chain, audio-track switching, snapshot, storyboard seek preview, chapter markers/menu; smoke covers ladder/burn/ABR/snapshot/storyboard). Slice 1 (2026-12-27, Patrik approved the
 researched picks + explicitly approved proceeding past the install
 execution-risk flag). Parity target: `docs/parity/video.md` (474 items).
 Server-processing rule (ADR-0017): the server probes, remuxes,

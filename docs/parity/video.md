@@ -41,28 +41,28 @@
 
 ## 1. Open / Sources
 
-- [ ] Open file dialog (multi-select, media filter + all-files)
-- [ ] Open folder (recursive scan, playlist from contents)
-- [ ] Drag-and-drop files/folders/URLs onto panel, tab, and pinned app
+- [x] Open file dialog (multi-select, media filter + all-files) — slice 8, verified 2026-12-27 (unit + video-smoke)
+- [x] Open folder (recursive scan, playlist from contents) — slice 8, verified 2026-12-27 (unit + video-smoke)
+- [ ] Drag-and-drop files/folders/URLs onto panel, tab, and pinned app — partial slice 8: panel drop/paste routing live; tab/pinned-app drop targets remain
 - [ ] Open from Explorer/omnibar/search: video extensions route to Video panel
-- [ ] Open multiple files at once (queue vs replace choice)
+- [x] Open multiple files at once (queue vs replace choice) — slice 8, verified 2026-12-27 (unit + video-smoke)
 - [x] Open URL / network stream dialog (http/https/rtsp/rtmp/rtp/udp/srt/mms)
-- [ ] Paste URL from clipboard auto-detect (stream, playlist, magnet status)
+- [x] Paste URL from clipboard auto-detect (stream, playlist, magnet status) — slice 8, verified 2026-12-27 (unit + video-smoke)
 - [ ] Open capture device (camera, screen, microphone — §23)
 - [ ] Open disc (DVD/Blu-ray/CD image + physical via host, §22)
-- [ ] Recent media list (files + streams, pin, remove, clear, search)
-- [ ] Resume playback prompt / auto-resume setting per source kind
-- [ ] Continue-watching row with progress, dismiss, mark watched
-- [ ] "Play and exit" / play-and-pause-at-start options
-- [ ] Enqueue vs play-now context actions everywhere a media file appears
-- [ ] Open with options: start time, end time, subtitle file, audio track, rate
+- [x] Recent media list (files + streams, pin, remove, clear, search) — slice 8, verified 2026-12-27 (unit + video-smoke)
+- [ ] Resume playback prompt / auto-resume setting per source kind — partial: library continue-watching resumes; per-kind setting/prompt remain
+- [ ] Continue-watching row with progress, dismiss, mark watched — partial: sidebar continue list + watched flag; progress bar/dismiss remain
+- [ ] "Play and exit" / play-and-pause-at-start options — partial slice 8: open paused at start; play-and-exit remains
+- [ ] Enqueue vs play-now context actions everywhere a media file appears — partial slice 8: enqueue/play in Video panel; Explorer/omnibar actions remain
+- [x] Open with options: start time, end time, subtitle file, audio track, rate — slice 8, verified 2026-12-27 (unit + video-smoke)
 - [ ] Multiple simultaneous players (one panel instance per source/tab)
 - [ ] Picture-in-picture mini player survives panel/tab switch (§9)
-- [ ] Broken/corrupt file: partial playback + honest error state, never blank panel
-- [ ] Password-protected / encrypted container prompt handling
-- [ ] File changed/moved/deleted while queued: relink prompt, queue survives
+- [ ] Broken/corrupt file: partial playback + honest error state, never blank panel — partial slice 8: inspectSource health + error state; partial playback remains
+- [ ] Password-protected / encrypted container prompt handling — partial slice 8: encrypted status stated; password prompt remains
+- [ ] File changed/moved/deleted while queued: relink prompt, queue survives — partial slice 8: per-target errors, queue survives; relink prompt UI remains
 - [x] Very large files (>4 GB, >2 h) open without full download (range streaming)
-- [ ] Zero-byte / non-media file: clear unsupported state with probe detail
+- [x] Zero-byte / non-media file: clear unsupported state with probe detail — slice 8, verified 2026-12-27 (unit + video-smoke)
 
 ## 2. Containers & Formats (decode)
 
@@ -408,21 +408,21 @@
 
 ## 22. Disc & Physical Media
 
-- [ ] DVD-Video: menus, titles, chapters, angles, subtitles, audio, region status
-- [ ] Blu-ray: menus status (BD-J limits §30), titles, playlists, PGS subs
-- [ ] Audio CD playback + track list + CDDB/metadata lookup
-- [ ] VCD/SVCD playback
-- [ ] ISO image mounting server-side for all disc types
-- [ ] CSS/AACS decryption status documented plainly (legal/keys, §30)
-- [ ] Disc eject / drive selection (host/Tauri status)
+- [ ] DVD-Video: menus, titles, chapters, angles, subtitles, audio, region status — partial slice 6: titles listed (main feature marked) + extracted stream-copy with audio/subtitle streams, menus/region status stated plainly; IFO menu execution + angle selection pending
+- [ ] Blu-ray: menus status (BD-J limits §30), titles, playlists, PGS subs — partial slice 6: streams + playlists listed, main feature marked, BD-J status stated, stream extraction preserves PGS for burn-in; playlist playback order pending
+- [ ] Audio CD playback + track list + CDDB/metadata lookup — partial slice 6: CUE image track list + per-track FLAC extraction + freedb lookup, .cda listing; physical-drive playback pending host/Tauri
+- [x] VCD/SVCD playback — slice 6: MPEGAV/MPEG2 tracks classified, extracted and played (verified classification unit tests + DVD/ISO extraction smoke)
+- [x] ISO image mounting server-side for all disc types — slice 6: ISO9660/Joliet parsed server-side (no mount/root needed), titles extracted from image; verified hand-built ISO smoke
+- [x] CSS/AACS decryption status documented plainly (legal/keys, §30) — slice 6: per-disc encryption status in inspect result + panel, no circumvention
+- [ ] Disc eject / drive selection (host/Tauri status) — partial slice 6: drive enumeration + eject procedure + honest no-drive status; unverified on physical hardware (VM has none)
 
 ## 23. Capture Devices
 
-- [ ] Camera capture (getUserMedia / server V4L2 status) preview + record
-- [ ] Screen capture (display/window/tab) preview + record
-- [ ] Microphone capture with level meter; audio-only recording
-- [ ] Capture format/profile settings; device selection + permission UX
-- [ ] Desktop streaming (screencast to sout, §21)
+- [x] Camera capture (getUserMedia / server V4L2 status) preview + record — slice 6: browser preview + record + server upload; server V4L2 capture to live HLS with device status
+- [x] Screen capture (display/window/tab) preview + record — slice 6: getDisplayMedia preview + record + upload; server x11grab/gdigrab argv
+- [x] Microphone capture with level meter; audio-only recording — slice 6: level meter + audio-only record/upload; server ALSA/AVFoundation/dshow
+- [ ] Capture format/profile settings; device selection + permission UX — partial slice 6: server capture profiles (480p–1080p60/audio) + device validation/status + permission error UX; browser profile/device picker pending
+- [ ] Desktop streaming (screencast to sout, §21) — partial slice 6: server screen capture streams live HLS; feeding capture into slice-4 sout push pending
 
 ## 24. UPnP/DLNA, Cast & Renderers
 
@@ -529,35 +529,35 @@
 
 ## 32. And More (Dockflow beyond VLC)
 
-- [ ] Storyboard seek thumbnails + scene-detection chapter index
-- [ ] Skip intro/credits detection (audio fingerprint + chapter heuristics)
+- [x] Storyboard seek thumbnails + scene-detection chapter index
+- [ ] Skip intro/credits detection (audio fingerprint + chapter heuristics) — partial slice 7: chapter-title + conservative first-chapter heuristic, skip buttons in More section; audio fingerprint pending
 - [ ] AI subtitles: speech-to-text generation (server model) for any track
 - [ ] AI subtitle translation to EN/CS/SK with timing preserved
-- [ ] Dual subtitles (two languages simultaneously, styled independently)
-- [ ] Dialogue enhancement (centre-channel boost / speech EQ preset)
-- [ ] Loudness scan + normalisation library-wide (EBU R128, true-peak)
+- [ ] Dual subtitles (two languages simultaneously, styled independently) — partial slice 7: `video.dualSubtitles` cue data for two tracks (auto-MCP); simultaneous styled rendering pending
+- [ ] Dialogue enhancement (centre-channel boost / speech EQ preset) — partial slice 7: `video.dialogueFilter` builds centre-boost + speech EQ/compressor chain; applying it in the playback pipeline pending
+- [ ] Loudness scan + normalisation library-wide (EBU R128, true-peak) — partial slice 7: per-file `video.loudnessScan` (LUFS/true-peak/LRA + peak-capped gain to broadcast/streaming/podcast); library-wide batch + stored gain pending
 - [ ] HDR analysis: MaxCLL/FALL readout, tone-map preview compare
 - [ ] Watch-together rooms: synchronised play/pause/seek, chat, host controls
 - [ ] Phone-as-remote: QR pair, transport + queue control
 - [ ] Continue watching across devices/accounts surfaces (home row)
 - [ ] Smart download/offline: pre-transcode to device profile (Tauri/web cache)
-- [ ] Clip sharing: mark in/out, export/share clip with link (access-controlled)
-- [ ] GIF/WebP clip export with caption text
+- [ ] Clip sharing: mark in/out, export/share clip with link (access-controlled) — partial slice 7: `video.clipExport` in/out GIF/WebP/MP4 to video-output/clips; share link pending
+- [x] GIF/WebP clip export with caption text
 - [ ] Frame-accurate clip editor (trim, concat, captions) feeding Document/Slide
 - [ ] Send frame/clip to Image editor, Document, Chat (context bus)
-- [ ] Transcript view: searchable, click-to-seek, copy with timestamps
+- [x] Transcript view: searchable, click-to-seek, copy with timestamps
 - [ ] Speaker diarisation labels in transcript/subtitles (AI)
-- [ ] Content search inside video: spoken-word + on-screen-text (OCR) index
+- [ ] Content search inside video: spoken-word + on-screen-text (OCR) index — partial slice 7: spoken-word search over text subtitle tracks, diacritics-insensitive; OCR index and AI speech-to-text pending (no model in stack yet)
 - [ ] Library enrichment: cast/crew/ratings providers (opt-in, key-gated)
 - [ ] Release calendar / new-episode tracking for shows in library
-- [ ] Duplicate/quality upgrade detection (same title, better encode exists)
-- [ ] Storage manager: cache/transcode disk usage, prune policies
+- [x] Duplicate/quality upgrade detection (same title, better encode exists)
+- [ ] Storage manager: cache/transcode disk usage, prune policies — partial slice 7: `video.storageUsage`/`storagePrune` (oldest-cache-first, outputs never deleted, dry-run default); prune UI + scheduled policies pending
 - [ ] Per-profile video defaults (kids profile: ratings cap, no sout/convert)
-- [ ] Ambient mode: blurred colour bleed around video (theme-aware)
-- [ ] Theatre mode: dim shell chrome, centred video, queue rail
+- [x] Ambient mode: blurred colour bleed around video (theme-aware)
+- [ ] Theatre mode: dim shell chrome, centred video, queue rail — partial slice 7: sidebar hidden + exit affordance; queue rail pending
 - [ ] Multi-view: 2–4 streams grid (cameras/sports) with audio focus switch
 - [ ] Live stream chat overlay (Twitch/YouTube-class) status + generic IRC
-- [ ] Playback analytics for own library (time watched, completion) private
+- [x] Playback analytics for own library (time watched, completion) private
 
 ## 33. Menus (VLC menu tree equivalents)
 

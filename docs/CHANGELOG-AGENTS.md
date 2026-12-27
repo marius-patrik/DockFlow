@@ -1479,3 +1479,43 @@ Older entries: `docs/maintenance-log-archive.md`.
   demosaicing pending decoder decision), panel Camera Raw & Merge
   section, `image.raw*`/`mergeHdr`/`photomerge`/`focusStack`/
   `stackStatistics` auto-MCP; verified `scripts/image-smoke.ts`.
+
+- 2026-12-27 video slice 6 (disc + capture, plan §9.6): pure
+  `src/lib/video-disc.ts` (DVD/Blu-ray/VCD/SVCD/audio-CD classification,
+  ISO9660/Joliet directory parsing, CUE + freedb disc-id, extract/capture
+  argv, capture profiles) + unit tests 10/10; server
+  `src/server/video-disc.ts` (`discInspect/discExtractTitle/
+  audioCdLookup/discDrives/discEject/captureDevices/captureStart/
+  captureStop/captureSessions/captureUpload`, auto-MCP, host-gated;
+  capture HLS at `/api/video/capture/<id>/…`); sidebar Disc & capture
+  section (browser camera/screen/mic preview, level meter, record
+  upload). CSS/AACS/BD+ reported plainly, never circumvented; VOB
+  extraction needs `-fflags +genpts` or Matroska muxing fails on
+  unknown timestamps. Parity 51→57/474. Verified `scripts/video-smoke.ts`
+  all ok (generated DVD structure, hand-built ISO9660 image, CUE track
+  split, capture missing-device error).
+- 2026-12-27: Video parity slice 7 (§32 and-more, based on slice 6):
+  pure `src/lib/video-more.ts` (VTT/SRT cues, folded transcript
+  search, dual-cue pairing, scene chapters, skip segments, loudnorm
+  parse + peak-capped gain, dialogue filter, clip argv, prune plan,
+  duplicates, analytics, ambient average) + server
+  `src/server/video-more.ts` (`video.transcript/dualSubtitles/
+  sceneChapters/skipSegments/loudnessScan/dialogueFilter/clipExport/
+  storageUsage/storagePrune/duplicates/analytics`, host-gated,
+  auto-MCP) + More sidebar section (transcript click-to-seek, scenes,
+  skip, loudness, 5s clip export, storage/analytics readouts) +
+  ambient colour bleed (frame-sampled) and theatre mode in the panel.
+  Parity 57→63/474 (6 flipped, 8 partials annotated: AI subs,
+  dual rendering, dialogue apply, library loudness, OCR, clip link,
+  prune UI, queue rail). Unit tests 10/10, video-smoke all ok incl.
+  real transcript/loudnorm/GIF/scene checks.
+- 2026-12-27: Video parity slice 8 (open/sources, §1): workspace
+  file/folder picker (multi-select, media/all-files), folder +
+  playlist (M3U/PLS/XSPF/ASX/WPL/CUE) resolution into a queue
+  (next/previous/loop/auto-advance, enqueue vs replace), panel
+  drag-drop + paste classification (magnet status stated), recent
+  media (pin/remove/clear/search), open-with start/end/rate/
+  external SRT-VTT subtitle/open-paused, `inspectSource` health
+  (zero-byte/corrupt/encrypted/no-streams). Pure
+  `src/lib/video-open.ts` + unit tests; server `video-open.ts`
+  auto-MCP. 7 parity boxes flipped (70/474).

@@ -1,11 +1,13 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { Bookmark, Clapperboard, ListVideo, Plus, ScanSearch, Star } from 'lucide-react';
-import { useState } from 'react';
+import { type ReactNode, useState } from 'react';
 import { PanelSidebar } from '@/components/PanelSidebar';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { toast } from '@/components/ui/toast';
 import { VideoConvertSection } from '@/components/video/VideoConvertSection';
+import { VideoDiscCaptureSection } from '@/components/video/VideoDiscCaptureSection';
+import { VideoMoreSection } from '@/components/video/VideoMoreSection';
 import { VideoNetworkSection } from '@/components/video/VideoNetworkSection';
 import { useTRPC } from '@/lib/trpc';
 
@@ -18,12 +20,22 @@ export function VideoLibrarySidebar({
   onPlay,
   onSeek,
   onPlayUrl,
+  ambient,
+  theatre,
+  onToggleAmbient,
+  onToggleTheatre,
+  openSection,
 }: {
   currentPath: string;
   positionSec: number;
   onPlay: (path: string, resumeSec: number) => void;
   onSeek: (sec: number) => void;
   onPlayUrl: (url: string) => void;
+  ambient: boolean;
+  theatre: boolean;
+  onToggleAmbient: () => void;
+  onToggleTheatre: () => void;
+  openSection?: ReactNode;
 }) {
   const trpc = useTRPC();
   const queryClient = useQueryClient();
@@ -66,6 +78,7 @@ export function VideoLibrarySidebar({
       defaultWidth={288}
       className="flex flex-col gap-3 overflow-y-auto p-3"
     >
+      {openSection}
       <div className="flex items-center gap-2 text-sm font-medium">
         <Clapperboard className="size-4" /> Library
         {stats.data ? (
@@ -249,7 +262,17 @@ export function VideoLibrarySidebar({
         </section>
       ) : null}
       <VideoNetworkSection onPlayUrl={onPlayUrl} onPlayPath={(itemPath) => onPlay(itemPath, 0)} />
+      <VideoDiscCaptureSection onPlayPath={(itemPath) => onPlay(itemPath, 0)} />
       <VideoConvertSection currentPath={currentPath} />
+      <VideoMoreSection
+        currentPath={currentPath}
+        positionSec={positionSec}
+        onSeek={onSeek}
+        ambient={ambient}
+        theatre={theatre}
+        onToggleAmbient={onToggleAmbient}
+        onToggleTheatre={onToggleTheatre}
+      />
     </PanelSidebar>
   );
 }
