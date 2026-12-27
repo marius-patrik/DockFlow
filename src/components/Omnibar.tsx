@@ -240,9 +240,9 @@ function OmnibarBar({ variant }: { variant: OmnibarVariant }) {
     // The old fixed w-72/max-w-[45vw] (statusbar) and max-w-md cap
     // (header) silently overrode flexGrow.
     variant === 'header' &&
-      'h-[var(--chrome-element-height)] w-96 max-w-full grow shrink basis-auto',
+      'h-[var(--chrome-element-height)] w-[var(--omnibar-width-header)] min-w-[var(--omnibar-min-width)] max-w-[var(--omnibar-max-width)] grow shrink basis-auto',
     variant === 'statusbar' &&
-      'h-[var(--chrome-element-height)] w-72 max-w-full grow shrink basis-auto',
+      'h-[var(--chrome-element-height)] w-[var(--omnibar-width-statusbar)] min-w-[var(--omnibar-min-width)] max-w-[var(--omnibar-max-width)] grow shrink basis-auto',
     variant === 'activity-bar' && 'h-[var(--chrome-element-height)] w-full',
     variant === 'floating' &&
       'h-[calc(var(--chrome-element-height)+2*var(--shell-spacing))] min-w-0 flex-1 border-0 bg-transparent px-[var(--shell-spacing)] focus-within:ring-0',
@@ -258,7 +258,7 @@ function OmnibarBar({ variant }: { variant: OmnibarVariant }) {
     const canReturn = Boolean(active);
     return (
       <div className={barClass}>
-        <Search size={14} className="shrink-0 text-muted-foreground" />
+        <Search className="size-[calc(var(--search-icon-size)*0.875)] shrink-0 text-muted-foreground" />
         <button
           ref={globalButtonRef}
           type="button"
@@ -324,7 +324,7 @@ function OmnibarBar({ variant }: { variant: OmnibarVariant }) {
 
   return (
     <div className={cn(barClass, showDropdown && 'z-50')}>
-      <ModeIcon size={14} className="shrink-0 text-muted-foreground" />
+      <ModeIcon className="size-[calc(var(--search-icon-size)*0.875)] shrink-0 text-muted-foreground" />
       {multiline ? (
         <textarea
           {...inputProps}

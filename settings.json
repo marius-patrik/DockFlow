@@ -855,6 +855,27 @@
           ]
         },
         {
+          "key": "appearance.tabCloseVisibility",
+          "label": "Tab close button",
+          "description": "When panel tab close buttons show. The close slot always keeps its width, so tabs never resize; dirty tabs still show their dot. Applies immediately.",
+          "type": "select",
+          "default": "always",
+          "options": [
+            {
+              "label": "Always",
+              "value": "always"
+            },
+            {
+              "label": "On hover",
+              "value": "hover"
+            },
+            {
+              "label": "Never",
+              "value": "never"
+            }
+          ]
+        },
+        {
           "key": "appearance.tabStyle",
           "label": "Tab style",
           "description": "Shape of panel tabs only \u2014 how the active tab is marked is the highlight style below. Applies immediately.",

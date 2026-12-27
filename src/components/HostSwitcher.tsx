@@ -65,6 +65,7 @@ export function HostSwitcher() {
                 variant="ghost"
                 size="sm"
                 className="h-(--chrome-element-height) gap-1 px-1.5"
+                data-status-segment={active?.kind === 'ssh' ? 'remote' : undefined}
                 aria-label={t('hosts.switch')}
               />
             }

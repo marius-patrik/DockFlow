@@ -36,7 +36,11 @@ export function SetupStatusElement() {
         >
           <ListChecks className="size-4" />
           {attention > 0 ? (
-            <Badge variant="secondary" className="h-4 min-w-4 px-1 text-[10px]">
+            <Badge
+              variant="secondary"
+              data-status-segment="attention"
+              className="h-4 min-w-4 px-1 text-[10px]"
+            >
               {attention}
             </Badge>
           ) : null}

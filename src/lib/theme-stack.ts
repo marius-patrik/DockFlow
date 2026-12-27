@@ -212,6 +212,7 @@ export const THEME_MANAGED_KEYS: readonly string[] = [
   'appearance.sidebarPosition',
   'appearance.sidebarWidth',
   'appearance.tabDisplay',
+  'appearance.tabCloseVisibility',
   'appearance.tabStyle',
   'appearance.highlightStyle',
   'appearance.tabPlusAlignment',

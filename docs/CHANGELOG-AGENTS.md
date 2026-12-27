@@ -929,3 +929,22 @@ Older entries: `docs/maintenance-log-archive.md`.
   preference (setting untouched). Unit tests 5/5
   (`tests/unit/motion-preference.test.ts`), Biome clean on touched
   files; headless screenshot pending a quieter VM.
+
+- 2026-12-27: styling §O/§P tab strip + status bar slice
+  (`agent/styling-tab-status`): `--tab-min/max-width`,
+  `--tab-separator-*`, `--tab-group-header-*` vars;
+  `appearance.tabCloseVisibility` (always/hover/never, theme-managed,
+  slot width constant, VS Code profile = hover);
+  `--statusbar-item-padding-x/-gap/-hover/-active-background` and
+  `--statusbar-remote-*/-attention-*` segment vars consumed via
+  `data-status-segment` (SSH host switcher, setup attention badge;
+  VS Code remote blue as profile data). Defaults reproduce stock.
+  STYLING-ENGINE 119→126 done / 105 open; preview-tab italic stays
+  open (no preview tabs yet).
+- 2026-12-27: Styling §Q omnibar/palette parameters: omnibar
+  width per location + min/max, palette width/list height/row
+  height+padding/radius/shadow (chaining into dialog vars),
+  group-header and shortcut styling, search icon/clear sizes —
+  24 vars registered in the theme editor (Omnibar group) with
+  matching index.css defaults, consumed centrally by data-slot;
+  stock geometry unchanged, no profile special cases.
