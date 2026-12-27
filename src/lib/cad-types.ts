@@ -158,6 +158,8 @@ export interface CadSketchFeature {
   componentId?: string;
   entities: CadSketchEntity[];
   constraints?: CadConstraint[];
+  /** Show dimension annotations for this sketch (default shown). */
+  showDimensions?: boolean;
   points?: CadSketchPoint[];
   texts?: CadSketchText[];
   reference3d?: CadSketchReference3d[];
