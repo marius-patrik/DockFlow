@@ -3046,3 +3046,25 @@ Older entries: `docs/maintenance-log-archive.md`.
   Remaining: typecheck ~210 pre-existing errors (strict slice territory),
   ratchets (biomeIgnore/palette/god-files/agentsMdLines over baseline),
   coverage + document smoke timed out under parallel load.
+- 2026-12-27 integration verify 3: merged `agent/integration-verify-2`
+  onto main 5e102dc (11 conflicts: main's newer feature work kept,
+  symbol-editor default case kept, changelog union). `verify --quick`:
+  64 pass / 6 fail / 1 warn / 3 skip (unit, coverage, theme-drift,
+  docs-drift, all smokes pass). Fixed: biome format (15 files), all
+  22 lint errors (unused imports, import order, index keys ->
+  coordinate/named keys, MusicPanel exhaustive-deps suppression moved
+  above the effect, unsafe optional chaining in document-shapes test),
+  25 knip dead exports removed (unused barrel re-exports in
+  sculpt/keychain-passkey/round-trip/tiptap-typst + 6 dead
+  definitions) and knip baseline shrunk by 1, contrast audit hex-alpha
+  normalisation + translucent-surface compositing over --background
+  (search-match highlight pairs pass at real composite ratio) with
+  segmented foreground 60% -> 75% for AA, missing imports
+  (PinnedApps useEffect, MusicPanel Heart/Trash2). Typecheck completes
+  via heavy-gate + GOMEMLIMIT=1536MiB: 310 errors, 0 missing-name
+  after fixes; remainder pre-existing (TS2322/2339 clusters, strict
+  slice territory). Remaining verify failures: typecheck error count,
+  quality ratchets over baseline (biomeIgnore 119/93, palette 22/11,
+  anyAnnotation 1/0, tsExpectError 5/4, god-files, AGENTS 469/460) —
+  no baselines raised; tier-3 gate/baseline changes flagged for
+  human review on merge.
