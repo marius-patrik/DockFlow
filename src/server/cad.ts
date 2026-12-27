@@ -3,6 +3,16 @@ import { and, desc, eq } from 'drizzle-orm';
 import { z } from 'zod';
 import { cadDesigns } from '../db/schema';
 import { explodeAssembly } from '../lib/cad/assembly';
+import {
+  applyCadHistory,
+  configurationsFromCsv,
+  configurationsToCsv,
+  deleteFeatureWithHealing,
+  modelParameters,
+  parametersFromCsv,
+  parametersToCsv,
+  snapshotConfiguration,
+} from '../lib/cad/history';
 import { resolveDesignParameters } from '../lib/cad/resolve-design-parameters';
 import {
   nestFlatPattern,
@@ -63,16 +73,32 @@ async function kernel<T>(request: Record<string, unknown>): Promise<T> {
  * dimensions drive the solid. A conflicting sketch is a named error
  * listing the offending constraints; redundant constraints solve fine.
  */
-function prepareDesign(document: CadDesign): CadDesign {
+interface PreparedDesign {
+  document: CadDesign;
+  warnings: string[];
+  rolledBackFeatureIds: string[];
+  /** Sketch features that solved with redundant constraints (§9 warning). */
+  warningFeatureIds: Array<{ featureId: string; message: string }>;
+}
+
+/**
+ * Recompute pipeline: active configuration + timeline marker (§9),
+ * parameter/expression resolution, sketch solves. Warnings (stale
+ * configuration references, redundant constraints) and rolled-back
+ * features ride along for the recompute result.
+ */
+function prepareDesignWithReport(document: CadDesign): PreparedDesign {
+  const history = applyCadHistory(document);
   let resolved: CadDesign;
   try {
-    resolved = resolveDesignParameters(document);
+    resolved = resolveDesignParameters(history.document);
   } catch (error) {
     throw new TRPCError({
       code: 'BAD_REQUEST',
       message: error instanceof Error ? error.message : 'CAD parameter error',
     });
   }
+  const warningFeatureIds: PreparedDesign['warningFeatureIds'] = [];
   const solveFeatures = (features: CadDesign['features']) =>
     features.map((feature) => {
       if (feature.kind !== 'sketch' || !feature.constraints?.length) return feature;
@@ -83,15 +109,54 @@ function prepareDesign(document: CadDesign): CadDesign {
           message: `Sketch ${feature.name} has conflicting constraints: ${result.conflictingConstraintIds.join(', ')}`,
         });
       }
+      if (result.redundantConstraintIds.length > 0) {
+        warningFeatureIds.push({
+          featureId: feature.id,
+          message: `redundant constraints: ${result.redundantConstraintIds.join(', ')}`,
+        });
+      }
       return { ...feature, entities: result.entities };
     });
   return {
-    ...resolved,
-    features: solveFeatures(resolved.features),
-    componentDefinitions: resolved.componentDefinitions?.map((definition) => ({
-      ...definition,
-      features: definition.features ? solveFeatures(definition.features) : undefined,
-    })),
+    warnings: history.warnings,
+    rolledBackFeatureIds: history.rolledBackFeatureIds,
+    warningFeatureIds,
+    document: {
+      ...resolved,
+      features: solveFeatures(resolved.features),
+      componentDefinitions: resolved.componentDefinitions?.map((definition) => ({
+        ...definition,
+        features: definition.features ? solveFeatures(definition.features) : undefined,
+      })),
+    },
+  };
+}
+
+function prepareDesign(document: CadDesign): CadDesign {
+  return prepareDesignWithReport(document).document;
+}
+
+/** Merge history warnings / rolled-back / warning states into a result. */
+function withHistoryStates(result: CadRecomputeResult, prepared: PreparedDesign): CadRecomputeResult {
+  const states = [...result.featureStates];
+  for (const warning of prepared.warningFeatureIds) {
+    if (!states.some((state) => state.featureId === warning.featureId)) {
+      states.push({ featureId: warning.featureId, status: 'warning', message: warning.message });
+    }
+  }
+  for (const featureId of prepared.rolledBackFeatureIds) {
+    states.push({ featureId, status: 'rolled-back' });
+  }
+  return {
+    ...result,
+    featureStates: states,
+    warnings: [
+      ...prepared.warnings,
+      ...prepared.warningFeatureIds.map((warning) => warning.message),
+      ...(prepared.rolledBackFeatureIds.length > 0
+        ? [`timeline marker rolled back ${prepared.rolledBackFeatureIds.length} feature(s)`]
+        : []),
+    ],
   };
 }
 
@@ -199,15 +264,109 @@ export const cadRouter = t.router({
     .input(z.object({ document: designInput }))
     .mutation(async ({ ctx, input }) => {
       const document = input.document as CadDesign;
+      const prepared = prepareDesignWithReport(document);
       if (hasAssembly(document)) {
-        const { instances } = await assemblyRequest(ctx.session.user.id, document, prepareDesign);
-        return kernel<CadRecomputeResult>({ op: 'assembly', instances });
+        const { instances } = await assemblyRequest(
+          ctx.session.user.id,
+          prepared.document,
+          prepareDesign,
+        );
+        return withHistoryStates(
+          await kernel<CadRecomputeResult>({ op: 'assembly', instances }),
+          prepared,
+        );
       }
-      return kernel<CadRecomputeResult>({
-        op: 'recompute',
-        design: prepareDesign(document),
-      });
+      return withHistoryStates(
+        await kernel<CadRecomputeResult>({ op: 'recompute', design: prepared.document }),
+        prepared,
+      );
     }),
+  /** Force a full rebuild (§9): every feature replays through the
+   * kernel; there is no incremental cache to bypass, so this is the
+   * recompute pipeline run explicitly end to end. */
+  recomputeAll: protectedProcedure
+    .input(z.object({ document: designInput }))
+    .mutation(async ({ ctx, input }) => {
+      const document = input.document as CadDesign;
+      const prepared = prepareDesignWithReport(document);
+      if (hasAssembly(document)) {
+        const { instances } = await assemblyRequest(
+          ctx.session.user.id,
+          prepared.document,
+          prepareDesign,
+        );
+        return withHistoryStates(
+          await kernel<CadRecomputeResult>({ op: 'assembly', instances }),
+          prepared,
+        );
+      }
+      return withHistoryStates(
+        await kernel<CadRecomputeResult>({ op: 'recompute', design: prepared.document }),
+        prepared,
+      );
+    }),
+  /** Delete a feature, healing references to it (§9); returns the new
+   * document plus every heal applied, for the confirmation prompt. */
+  deleteFeature: protectedProcedure
+    .input(z.object({ document: designInput, featureId: z.string().min(1).max(100) }))
+    .mutation(async ({ input }) => {
+      try {
+        return deleteFeatureWithHealing(input.document as CadDesign, input.featureId);
+      } catch (error) {
+        throw new TRPCError({
+          code: 'BAD_REQUEST',
+          message: error instanceof Error ? error.message : 'delete failed',
+        });
+      }
+    }),
+  /** Every numeric feature input as a model parameter (§9). */
+  modelParameters: protectedProcedure
+    .input(z.object({ document: designInput }))
+    .query(async ({ input }) => modelParameters(input.document as CadDesign)),
+  exportParametersCsv: protectedProcedure
+    .input(z.object({ document: designInput }))
+    .query(async ({ input }) => ({
+      csv: parametersToCsv((input.document as CadDesign).parameters ?? []),
+    })),
+  importParametersCsv: protectedProcedure
+    .input(z.object({ csv: z.string().max(1_000_000) }))
+    .mutation(async ({ input }) => {
+      try {
+        return { parameters: parametersFromCsv(input.csv) };
+      } catch (error) {
+        throw new TRPCError({
+          code: 'BAD_REQUEST',
+          message: error instanceof Error ? error.message : 'parameter CSV import failed',
+        });
+      }
+    }),
+  exportConfigurationsCsv: protectedProcedure
+    .input(z.object({ document: designInput }))
+    .query(async ({ input }) => ({ csv: configurationsToCsv(input.document as CadDesign) })),
+  importConfigurationsCsv: protectedProcedure
+    .input(z.object({ csv: z.string().max(1_000_000) }))
+    .mutation(async ({ input }) => {
+      try {
+        return { configurations: configurationsFromCsv(input.csv) };
+      } catch (error) {
+        throw new TRPCError({
+          code: 'BAD_REQUEST',
+          message: error instanceof Error ? error.message : 'configuration CSV import failed',
+        });
+      }
+    }),
+  /** Snapshot current values/suppression as a configuration variant. */
+  snapshotConfiguration: protectedProcedure
+    .input(
+      z.object({
+        document: designInput,
+        id: z.string().min(1).max(100),
+        name: z.string().trim().min(1).max(200),
+      }),
+    )
+    .mutation(async ({ input }) => ({
+      configuration: snapshotConfiguration(input.document as CadDesign, input.id, input.name),
+    })),
   exportStep: protectedProcedure
     .input(z.object({ document: designInput }))
     .mutation(async ({ ctx, input }) => {

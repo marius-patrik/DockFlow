@@ -537,10 +537,39 @@ export const designInput = z
           value: num,
           expression: z.string().max(500).optional(),
           comment: z.string().max(500).optional(),
+          unit: z.enum(['mm', 'cm', 'm', 'in', 'deg', 'unitless']).optional(),
+          favourite: z.boolean().optional(),
         }),
       )
       .max(1000)
       .optional(),
+    timelineMarker: z.number().int().min(0).max(1000).optional(),
+    featureGroups: z
+      .array(
+        z.object({
+          id: featureId,
+          name: featureName,
+          featureIds: z.array(featureId).max(1000),
+          collapsed: z.boolean().optional(),
+        }),
+      )
+      .max(200)
+      .optional(),
+    configurations: z
+      .array(
+        z.object({
+          id: featureId,
+          name: featureName,
+          partNumber: z.string().trim().max(100).optional(),
+          parameterValues: z.record(z.string().max(100), num).optional(),
+          suppressedFeatureIds: z.array(featureId).max(1000).optional(),
+          componentChoices: z.record(featureId, featureId).optional(),
+        }),
+      )
+      .max(200)
+      .optional(),
+    activeConfigurationId: featureId.optional(),
+    modelParameterNames: z.record(z.string().max(200), z.string().trim().max(100)).optional(),
     features: z.array(featureInput).max(1000),
   })
   .refine((doc) => Buffer.byteLength(JSON.stringify(doc), 'utf8') <= MAX_DOCUMENT_BYTES, {

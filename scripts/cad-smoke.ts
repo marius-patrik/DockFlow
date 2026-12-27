@@ -7,6 +7,14 @@
 
 import { evaluateAssembly } from '../src/lib/cad/assembly';
 import { evaluateCadExpression } from '../src/lib/cad/evaluate-cad-expression';
+import {
+  applyCadHistory,
+  configurationsFromCsv,
+  configurationsToCsv,
+  deleteFeatureWithHealing,
+  parametersFromCsv,
+  parametersToCsv,
+} from '../src/lib/cad/history';
 import { resolveDesignParameters } from '../src/lib/cad/resolve-design-parameters';
 import { bendAllowance, sheetMetalFlatPattern } from '../src/lib/cad/sheet-metal';
 import {
@@ -1010,6 +1018,65 @@ check(
   `(${driven.assembly?.clearances[0]?.distance})`,
 );
 
+// Slice 8 (§9 history): configuration variant drives the solid,
+// timeline marker rolls back, delete heals, CSV round-trips.
+const historyBase = defaultCadDesign();
+const configuredDesign: CadDesign = {
+  ...historyBase,
+  parameters: [{ name: 'depth', value: 10 }],
+  features: historyBase.features.map((feature) =>
+    feature.kind === 'extrude' ? { ...feature, expressions: { depth: 'depth' } } : feature,
+  ),
+  configurations: [
+    { id: 'cfg-1', name: 'Deep', partNumber: 'PN-9', parameterValues: { depth: 20 } },
+  ],
+  activeConfigurationId: 'cfg-1',
+};
+const configured = applyCadHistory(configuredDesign);
+const configuredResult = await callCadKernel<CadRecomputeResult>({
+  op: 'recompute',
+  design: resolveDesignParameters(configured.document),
+  massOnly: true,
+});
+expectVolume('configuration variant volume', configuredResult.mass.volume, 30000);
+const markedDesign: CadDesign = {
+  ...configuredDesign,
+  activeConfigurationId: undefined,
+  timelineMarker: 2,
+  features: [
+    ...configuredDesign.features,
+    { id: 'hf', kind: 'fillet', name: 'Fillet', radius: 2, edges: 'vertical' },
+  ],
+};
+const marked = applyCadHistory(markedDesign);
+check('timeline marker rolled back fillet', marked.rolledBackFeatureIds.join() === 'hf');
+const markedResult = await callCadKernel<CadRecomputeResult>({
+  op: 'recompute',
+  design: resolveDesignParameters(marked.document),
+  massOnly: true,
+});
+expectVolume('timeline marker volume', markedResult.mass.volume, 15000);
+const healedDelete = deleteFeatureWithHealing(configuredDesign, 'sketch-1');
+check(
+  'delete sketch heals extrude',
+  healedDelete.healed.length === 1 &&
+    healedDelete.document.features.every(
+      (feature) => feature.kind === 'sketch' || feature.suppressed,
+    ),
+);
+check(
+  'unit + conditional expression',
+  Math.abs(evaluateCadExpression('if(1in > 20mm, 2.5cm, 0)', new Map()) - 25) < 1e-9,
+);
+check(
+  'parameter CSV round-trip',
+  parametersFromCsv(parametersToCsv(configuredDesign.parameters ?? []))[0]?.name === 'depth',
+);
+check(
+  'configuration CSV round-trip',
+  configurationsFromCsv(configurationsToCsv(configuredDesign))[0]?.parameterValues?.depth === 20,
+);
+
 // MCP projection: cad procedures are tools.
 const tools = buildToolRegistry(appRouter).map((tool) => tool.name);
 for (const name of [
@@ -1020,6 +1087,12 @@ for (const name of [
   'dockflow_cad_sheetMetalFlatPattern',
   'dockflow_cad_sheetMetalRules',
   'dockflow_cad_assemblyAnalysis',
+  'dockflow_cad_recomputeAll',
+  'dockflow_cad_deleteFeature',
+  'dockflow_cad_modelParameters',
+  'dockflow_cad_exportParametersCsv',
+  'dockflow_cad_importConfigurationsCsv',
+  'dockflow_cad_snapshotConfiguration',
 ]) {
   check(`mcp tool ${name}`, tools.includes(name));
 }
