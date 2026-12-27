@@ -399,10 +399,8 @@ reference/history load just-in-time). Update it same-change.
   available. Contract: `docs/plans/test-floor.md`; new pure lib gets a
   unit test file in the same change.
   Exit 1 on any failure; report failures honestly, never silently skip.
-- CI (`.github/workflows/ci.yml`, activates on first GitHub push) runs the
-  actual `bun run verify` after checkout/Bun/cache/install and pinned
-  Pandoc/Typst setup for the document smoke test. Do not duplicate checks
-  in YAML; add/change checks in `scripts/verify.ts` so local and CI match.
+- CI (`.github/workflows/ci.yml`) runs the actual `bun run verify` (checkout/Bun/cache/install, pinned Pandoc/Typst) and surfaces typecheck, lint, format and dead-code (knip) as named jobs running the identical package scripts (`typecheck`/`lint`/`format:check`/`dead-code`; knip logic in `scripts/dead-code.ts`, shared with verify).
+  Those four + Verify are required status checks on `main` (Patrik 2026-12-27: merge to main only with green CI). Add/change checks in `scripts/verify.ts` so local and CI match; never edit gates/baselines to make a change pass.
 - Product requirements: `docs/PRD.md` — notes live in `.agents/notes/`, root `docs` symlinks there so `docs/…` resolves (git pathspecs need the real path); self-maintaining, update in the
   same change as feature work). Decisions: `docs/adr/` (new numbered ADR
   per decision, supersede don't rewrite).

@@ -584,7 +584,7 @@ export function VideoAudioSection({
                 </span>
                 {Array.from({ length: 8 }, (_, col) => (
                   <input
-                    key={col}
+                    key={`input-${col + 1}`}
                     type="number"
                     className="h-7 min-w-0 flex-1 rounded-md border border-input bg-background px-1 text-xs"
                     min={-2}
