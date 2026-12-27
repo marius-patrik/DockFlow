@@ -120,7 +120,7 @@ describe('buildProfileDiff', () => {
 
   test('the Dockflow profile is the defaults: empty diff', () => {
     const dockflow = BUILTIN_PROFILES.find((profile) => profile.manifest.id === 'dockflow');
-    if (!vscode) throw new Error('dockflow profile missing');
+    if (!dockflow) throw new Error('dockflow profile missing');
     const layers = dockflow.manifest.stack.flatMap((kind) => {
       const doc = dockflow.layers[kind];
       return doc ? [{ profileId: 'dockflow', kind, label: doc.label, settings: doc.settings }] : [];
