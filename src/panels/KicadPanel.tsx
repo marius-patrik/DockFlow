@@ -17,7 +17,11 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { Board3dView } from '@/components/kicad/Board3dView';
 import { BoardEditor } from '@/components/kicad/BoardEditor';
 import { CalculatorsPanel } from '@/components/kicad/CalculatorsPanel';
+import { FootprintEditor } from '@/components/kicad/FootprintEditor';
+import { OutputsPanel } from '@/components/kicad/OutputsPanel';
+import { SimulationPanel } from '@/components/kicad/SimulationPanel';
 import { SymbolEditor } from '@/components/kicad/SymbolEditor';
+import { TransferPanel } from '@/components/kicad/TransferPanel';
 import { PanelSidebar } from '@/components/PanelSidebar';
 import { PanelEmpty, SignInRequired } from '@/components/PanelStates';
 import { Button } from '@/components/ui/button';
@@ -31,6 +35,12 @@ import {
 } from '@/lib/kicad/board';
 import { downloadBoardFiles } from '@/lib/kicad/download-board-files';
 import { bomFile } from '@/lib/kicad/manufacturing';
+import {
+  BUILTIN_TEMPLATES,
+  instantiateTemplate,
+  templateBoard,
+  templateById,
+} from '@/lib/kicad/project-templates';
 import {
   compileNets,
   emptySchematic,
@@ -48,12 +58,6 @@ import {
   exportNetlist,
   runErcFull,
 } from '@/lib/kicad/schematic-checks';
-import {
-  BUILTIN_TEMPLATES,
-  instantiateTemplate,
-  templateBoard,
-  templateById,
-} from '@/lib/kicad/project-templates';
 import { BUILTIN_SYMBOLS, type SymbolDef, searchSymbols } from '@/lib/kicad/symbol-library';
 import { useOmnibarContribution } from '@/lib/omnibar';
 import { useToolbarContributions } from '@/lib/toolbar';
@@ -75,7 +79,17 @@ export function KicadPanel() {
   const { data: session, isPending } = useSession();
   const [schematic, setSchematic] = useState<Schematic>(() => emptySchematic());
   const [board, setBoard] = useState<Board>(() => emptyBoard());
-  const [subEditor, setSubEditor] = useState<'schematic' | 'pcb' | 'symbol' | '3d' | 'calculators'>('schematic');
+  const [subEditor, setSubEditor] = useState<
+    | 'schematic'
+    | 'pcb'
+    | 'symbol'
+    | 'footprint'
+    | '3d'
+    | 'calculators'
+    | 'simulation'
+    | 'outputs'
+    | 'transfer'
+  >('schematic');
   const [tool, setTool] = useState<Tool>('select');
   const [placing, setPlacing] = useState<SymbolDef | null>(null);
   const [selected, setSelected] = useState<string | null>(null);
@@ -152,7 +166,9 @@ export function KicadPanel() {
   }, [selected]);
 
   const exportFile = useCallback(() => {
-    downloadBoardFiles([{ filename: 'schematic.kicad_sch', content: serializeSchematic(schematic) }]);
+    downloadBoardFiles([
+      { filename: 'schematic.kicad_sch', content: serializeSchematic(schematic) },
+    ]);
   }, [schematic]);
 
   const importFile = useCallback(async (file: File) => {
@@ -514,7 +530,19 @@ export function KicadPanel() {
   return (
     <div className="flex h-full min-h-0 flex-col">
       <div className="flex shrink-0 gap-1 border-b p-1" role="tablist" aria-label="PCB sub-editors">
-        {(['schematic', 'pcb', 'symbol', '3d', 'calculators'] as const).map((mode) => (
+        {(
+          [
+            'schematic',
+            'pcb',
+            'symbol',
+            'footprint',
+            '3d',
+            'calculators',
+            'simulation',
+            'outputs',
+            'transfer',
+          ] as const
+        ).map((mode) => (
           <Button
             key={mode}
             size="sm"
@@ -559,8 +587,21 @@ export function KicadPanel() {
             setSubEditor('schematic');
           }}
         />
+      ) : subEditor === 'outputs' ? (
+        <OutputsPanel board={board} schematic={schematic} />
+      ) : subEditor === 'transfer' ? (
+        <TransferPanel
+          board={board}
+          schematic={schematic}
+          onBoard={setBoard}
+          onSchematic={setSchematic}
+        />
+      ) : subEditor === 'simulation' ? (
+        <SimulationPanel schematic={schematic} accountKey={session?.user?.id ?? 'anonymous'} />
       ) : subEditor === 'symbol' ? (
         <SymbolEditor />
+      ) : subEditor === 'footprint' ? (
+        <FootprintEditor />
       ) : subEditor === '3d' ? (
         <div className="min-h-0 flex-1">
           <Board3dView board={board} />

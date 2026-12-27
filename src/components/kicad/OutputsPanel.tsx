@@ -1,0 +1,178 @@
+import { useMutation } from '@tanstack/react-query';
+import { useMemo, useState } from 'react';
+import { Button } from '@/components/ui/button';
+import { Input } from '@/components/ui/input';
+import type { Board } from '@/lib/kicad/board';
+import { downloadBoardFiles } from '@/lib/kicad/download-board-files';
+import { boardFingerprint, preflight } from '@/lib/kicad/manufacturing';
+import { BUILTIN_JOBS, FAB_PRESETS, type FabPresetId } from '@/lib/kicad/manufacturing-outputs';
+import { assemblyDrawing } from '@/lib/kicad/manufacturing-plots';
+import type { Schematic } from '@/lib/kicad/schematic';
+import { useTRPC } from '@/lib/trpc';
+
+function downloadZip(zip: { filename: string; base64: string }) {
+  const bytes = Uint8Array.from(atob(zip.base64), (char) => char.charCodeAt(0));
+  const url = URL.createObjectURL(new Blob([bytes], { type: 'application/zip' }));
+  const anchor = document.createElement('a');
+  anchor.href = url;
+  anchor.download = zip.filename;
+  anchor.click();
+  URL.revokeObjectURL(url);
+}
+
+/**
+ * Manufacturing outputs sub-editor (slice 15): fab preset packs, named
+ * job sets run in one click with zip packaging, preflight with stale
+ * detection against the last plotted fingerprint, assembly drawing
+ * preview, and variant DNP filtering.
+ */
+export function OutputsPanel({ board, schematic }: { board: Board; schematic: Schematic }) {
+  const trpc = useTRPC();
+  const runJob = useMutation(trpc.kicad.output.runJob.mutationOptions());
+  const fabBundle = useMutation(trpc.kicad.output.fabBundle.mutationOptions());
+  const variantBundle = useMutation(trpc.kicad.output.variantBundle.mutationOptions());
+  const [preset, setPreset] = useState<FabPresetId>('jlcpcb');
+  const [variant, setVariant] = useState('default');
+  const [dnpText, setDnpText] = useState('');
+  const [lastPlotted, setLastPlotted] = useState<string | undefined>(undefined);
+  const [status, setStatus] = useState('');
+  const dnpReferences = useMemo(
+    () =>
+      dnpText
+        .split(/[,\s]+/)
+        .map((ref) => ref.trim())
+        .filter(Boolean),
+    [dnpText],
+  );
+  const report = useMemo(() => preflight(board, lastPlotted), [board, lastPlotted]);
+  const preview = useMemo(
+    () => assemblyDrawing(board, 'top', 'svg', dnpReferences).content,
+    [board, dnpReferences],
+  );
+
+  const run = async (job: (typeof BUILTIN_JOBS)[number]) => {
+    setStatus(`Running ${job.name}…`);
+    const result = await runJob.mutateAsync({
+      board,
+      schematic,
+      projectName: 'dockflow',
+      job: { ...job, preset: job.preset ?? preset },
+      variant,
+      dnpReferences,
+    });
+    downloadZip(result.zip);
+    setLastPlotted(result.fingerprint);
+    setStatus(
+      `${job.name}: ${result.files.length} files, fingerprint ${result.fingerprint}, preflight ${result.preflight.ok ? 'clean' : 'has issues'}`,
+    );
+  };
+
+  return (
+    <div className="flex min-h-0 flex-1 gap-3 overflow-y-auto p-3">
+      <div className="flex w-80 shrink-0 flex-col gap-3">
+        <section className="flex flex-col gap-2">
+          <h3 className="text-sm font-semibold">Preflight</h3>
+          <p className="text-xs text-muted-foreground">
+            Board fingerprint {boardFingerprint(board)}
+            {report.stale ? ' — outputs stale, re-run a job' : ''}
+          </p>
+          {report.checks.map((check) => (
+            <p key={check.name} className={check.ok ? 'text-xs' : 'text-xs text-destructive'}>
+              {check.ok ? '✓' : '✗'} {check.name}: {check.detail}
+            </p>
+          ))}
+        </section>
+        <section className="flex flex-col gap-2">
+          <h3 className="text-sm font-semibold">Fab preset</h3>
+          <div className="flex flex-wrap gap-1">
+            {FAB_PRESETS.map((entry) => (
+              <Button
+                key={entry.id}
+                size="sm"
+                variant={preset === entry.id ? 'default' : 'outline'}
+                onClick={() => setPreset(entry.id)}
+              >
+                {entry.name}
+              </Button>
+            ))}
+          </div>
+          <p className="text-xs text-muted-foreground">
+            {FAB_PRESETS.find((entry) => entry.id === preset)?.description}
+          </p>
+          <Button
+            size="sm"
+            onClick={async () => {
+              const result = await fabBundle.mutateAsync({
+                board,
+                projectName: 'dockflow',
+                preset,
+              });
+              downloadZip(result.zip);
+              setLastPlotted(boardFingerprint(board));
+              setStatus(`Fab bundle (${preset}): ${result.files.length} files`);
+            }}
+          >
+            Download fab bundle (.zip)
+          </Button>
+        </section>
+        <section className="flex flex-col gap-2">
+          <h3 className="text-sm font-semibold">Job sets</h3>
+          {BUILTIN_JOBS.map((job) => (
+            <Button key={job.name} size="sm" variant="outline" onClick={() => void run(job)}>
+              Run {job.name}
+            </Button>
+          ))}
+        </section>
+        <section className="flex flex-col gap-2">
+          <h3 className="text-sm font-semibold">Variant</h3>
+          <Input
+            value={variant}
+            onChange={(event) => setVariant(event.target.value)}
+            aria-label="Variant name"
+            placeholder="Variant name"
+          />
+          <Input
+            value={dnpText}
+            onChange={(event) => setDnpText(event.target.value)}
+            aria-label="DNP references"
+            placeholder="DNP references (e.g. R3, C7)"
+          />
+          <Button
+            size="sm"
+            variant="outline"
+            onClick={async () => {
+              const result = await variantBundle.mutateAsync({
+                board,
+                schematic,
+                variant: variant || 'default',
+                dnpReferences,
+              });
+              downloadZip(result.zip);
+              setStatus(`Variant ${variant}: ${result.files.length} files`);
+            }}
+          >
+            Download variant bundle (.zip)
+          </Button>
+          <Button
+            size="sm"
+            variant="ghost"
+            onClick={() =>
+              downloadBoardFiles([assemblyDrawing(board, 'bottom', 'svg', dnpReferences)])
+            }
+          >
+            Download bottom assembly drawing
+          </Button>
+        </section>
+        {status && <p className="text-xs text-muted-foreground">{status}</p>}
+      </div>
+      <div className="min-w-0 flex-1">
+        <h3 className="mb-2 text-sm font-semibold">Assembly drawing — top</h3>
+        <div
+          className="rounded-md border bg-white p-2 [&>svg]:h-auto [&>svg]:w-full"
+          // biome-ignore lint/security/noDangerouslySetInnerHtml: own generated SVG from board model
+          dangerouslySetInnerHTML={{ __html: preview }}
+        />
+      </div>
+    </div>
+  );
+}

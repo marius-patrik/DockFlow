@@ -567,8 +567,7 @@ const arrayed10 = placementLib.arrayFootprint(board10, board10.footprints[0]!.uu
 });
 check(
   'placement array numbering',
-  arrayed10.created.length === 3 &&
-    arrayed10.board.footprints.some((fp) => fp.reference === 'R6'),
+  arrayed10.created.length === 3 && arrayed10.board.footprints.some((fp) => fp.reference === 'R6'),
 );
 check(
   'MCP placement tools projected',
@@ -602,7 +601,8 @@ check(
 );
 check(
   'symbol library export/import round-trip',
-  symbolEditor.importSymbolLibrary(symbolEditor.exportSymbolLibrary([wizard12]))[0]?.pins.length === 32,
+  symbolEditor.importSymbolLibrary(symbolEditor.exportSymbolLibrary([wizard12]))[0]?.pins.length ===
+    32,
 );
 check(
   'MCP symbol tools projected',
@@ -610,10 +610,275 @@ check(
     kicadTools.some((tool) => tool.name === 'dockflow_kicad_symbol_check') &&
     kicadTools.some((tool) => tool.name === 'dockflow_kicad_symbol_applyPinTable'),
 );
+// Slice 13: footprint editor engine.
+const footprintEditor = await import('../src/lib/kicad/footprint-editor');
+const qfn13 = footprintEditor.wizardFootprint({
+  kind: 'qfn',
+  name: 'QFN-32',
+  pinCount: 32,
+  bodyWidth: 5,
+  exposedPad: 3.1,
+});
+check(
+  'footprint qfn exposed pad + thermal vias',
+  qfn13.pads.filter((pad) => pad.number === 'EP').length === 10 &&
+    footprintEditor.checkFootprint(qfn13).every((issue) => issue.severity !== 'error'),
+);
+check(
+  'footprint bga depopulation + ipc7351 name',
+  footprintEditor.wizardFootprint({
+    kind: 'bga',
+    name: 'BGA',
+    rows: 8,
+    cols: 8,
+    depopulate: ['A1'],
+  }).pads.length === 63 &&
+    footprintEditor.ipc7351Name({
+      family: 'QFN',
+      pinCount: 32,
+      bodyWidth: 5,
+      bodyLength: 5,
+      pitch: 0.5,
+    }) === 'QFN-32-0500X0500-P0050-N',
+);
+check(
+  'footprint .pretty export/import round-trip',
+  footprintEditor.importFootprintLibrary(footprintEditor.exportFootprintLibrary([qfn13]))
+    .footprints[0]?.pads.length === qfn13.pads.length,
+);
+check(
+  'MCP footprint tools projected',
+  kicadTools.some((tool) => tool.name === 'dockflow_kicad_footprint_wizard') &&
+    kicadTools.some((tool) => tool.name === 'dockflow_kicad_footprint_check') &&
+    kicadTools.some((tool) => tool.name === 'dockflow_kicad_footprint_pinPadMapping'),
+);
 check(
   'MCP output tools projected',
   kicadTools.some((tool) => tool.name === 'dockflow_kicad_output_fabricationBundle'),
 );
+
+// Slice 14: SPICE simulation with the real ngspice binary.
+const spice = await import('../src/lib/kicad/spice');
+const { runNgspice } = await import('../src/server/kicad-spice');
+const simSchematic = emptySchematic();
+const simSymbol = (libId: string, reference: string, value: string, x: number, y: number) => ({
+  uuid: `sim-${reference}`,
+  libId,
+  reference,
+  value,
+  footprint: '',
+  x,
+  y,
+  angle: 0,
+});
+simSchematic.symbols = [
+  simSymbol('Device:R', 'V1', '5', 0, 10),
+  simSymbol('Device:R', 'R1', '10k', 20, 10),
+  simSymbol('Device:C', 'C1', '100n', 20, 30),
+  simSymbol('power:GND', '#PWR1', 'GND', 0, 23.81),
+  simSymbol('power:GND', '#PWR2', 'GND', 20, 43.81),
+];
+const simWire = (points: Array<[number, number]>, id: string) => ({ uuid: id, points });
+simSchematic.wires = [
+  simWire(
+    [
+      [0, 6.19],
+      [20, 6.19],
+    ],
+    'w1',
+  ),
+  simWire(
+    [
+      [20, 13.81],
+      [20, 26.19],
+    ],
+    'w2',
+  ),
+  simWire(
+    [
+      [0, 13.81],
+      [0, 23.81],
+    ],
+    'w3',
+  ),
+  simWire(
+    [
+      [20, 33.81],
+      [20, 43.81],
+    ],
+    'w4',
+  ),
+];
+simSchematic.labels = [
+  { uuid: 'l1', text: 'OUT', x: 20, y: 20, kind: 'label' },
+  { uuid: 'l2', text: 'IN', x: 0, y: 6.19, kind: 'label' },
+];
+const opRun = await runNgspice(
+  spice.buildSpiceNetlist(simSchematic, { analysis: { kind: 'op' } }).netlist,
+);
+check(
+  'spice operating point (RC charged to 5 V)',
+  Math.abs((opRun.result ? (spice.operatingPointVoltages(opRun.result).out ?? 0) : 0) - 5) < 0.01,
+);
+const acRun = await runNgspice(
+  spice.buildSpiceNetlist(simSchematic, {
+    analysis: { kind: 'ac', sweep: 'dec', points: 20, startFreq: 10, stopFreq: 100_000 },
+  }).netlist,
+);
+const acOut = acRun.result?.traces.find((trace) => trace.name === 'v(out)');
+const acMag = acOut ? spice.acMagnitudePhase(acOut).magnitudeDb : [];
+// RC cutoff 1/(2pi*10k*100n) = 159 Hz: -3 dB near there, ~-36 dB at 10 kHz.
+check(
+  'spice AC magnitude rolls off past cutoff',
+  acMag.length > 40 && (acMag[acMag.length - 1] ?? 0) < -30,
+);
+check(
+  'MCP spice tools projected',
+  kicadTools.some((tool) => tool.name === 'dockflow_kicad_spice_run') &&
+    kicadTools.some((tool) => tool.name === 'dockflow_kicad_spice_sweep') &&
+    kicadTools.some((tool) => tool.name === 'dockflow_kicad_spice_models'),
+);
+
+// Slice 15: manufacturing outputs completion.
+const outputs15 = await import('../src/lib/kicad/manufacturing-outputs');
+const {
+  boardFingerprint: fingerprint15,
+  plotGerbers: gerbers15,
+  plotDrill: drill15,
+  positionFile: position15,
+  preflight: preflight15,
+} = await import('../src/lib/kicad/manufacturing');
+check(
+  'gerber inch/5-decimal/aperture-macro options',
+  gerbers15(board, { units: 'inch', decimalPlaces: 5, apertureMacros: true })[0]?.content.includes(
+    '%MOIN*%',
+  ) === true &&
+    gerbers15(board, { apertureMacros: true })[0]?.content.includes('%AMRoundRect*') === true,
+);
+check(
+  'drill zero suppression + minimal header',
+  drill15(board, { separate: false, zeros: 'suppress-leading' })[0]?.content.includes(
+    'METRIC,LZ',
+  ) === true &&
+    drill15(board, { separate: false, minimalHeader: true })[0]?.content.includes(';DRILL file') ===
+      false,
+);
+check(
+  'position gerber + DNP filter',
+  position15(board, { format: 'gerber' }).content.includes('Component') &&
+    !position15(board, { dnpReferences: ['R1'] }).content.includes('R1,'),
+);
+check(
+  'jlcpcb fab preset naming',
+  outputs15.fabBundle(board, 'jlcpcb', 'divider').some((f) => f.filename === 'divider.GTL') &&
+    outputs15.fabBundle(board, 'jlcpcb', 'divider').some((f) => f.filename === 'divider.DRL'),
+);
+check(
+  'ipc2581 + odb++ structure',
+  outputs15.ipc2581File(board, schematic, 'divider').content.includes('<IPC-2581') &&
+    outputs15.odbPlusFiles(board, 'divider').some((f) => f.filename === 'matrix/matrix'),
+);
+check(
+  'layer plots all formats + drawings',
+  outputs15.plotLayer(board, 'F.Cu', 'pdf').content.startsWith('%PDF') &&
+    outputs15.plotLayer(board, 'F.Cu', 'dxf').content.includes('ENTITIES') &&
+    outputs15.plotLayer(board, 'F.Cu', 'hpgl').content.includes('IN;') &&
+    outputs15.assemblyDrawing(board, 'top', 'svg').content.includes('Assembly drawing') &&
+    outputs15.fabricationDrawing(board, 'svg').content.includes('Drill table'),
+);
+const job15 = outputs15.BUILTIN_JOBS.find((entry) => entry.name === 'Full release');
+const jobResult15 = job15
+  ? outputs15.runOutputJob(board, schematic, job15, {
+      projectName: 'divider',
+      dnpReferences: ['R2'],
+    })
+  : null;
+check(
+  'full release job set + manifest + fingerprint',
+  Boolean(jobResult15?.files.some((f) => f.filename.endsWith('MANIFEST.txt'))) &&
+    jobResult15?.fingerprint === fingerprint15(board) &&
+    preflight15(board, 'deadbeef').stale === true,
+);
+check(
+  'interactive bom + variant bundle',
+  outputs15.interactiveBomHtml(board, schematic).content.includes('data-ref="R1"') &&
+    outputs15
+      .variantBundle(board, schematic, 'lite', ['R2'])
+      .some((f) => f.filename.includes('dnp-report')),
+);
+check(
+  'MCP output tools projected (slice 15)',
+  kicadTools.some((tool) => tool.name === 'dockflow_kicad_output_runJob') &&
+    kicadTools.some((tool) => tool.name === 'dockflow_kicad_output_fabBundle') &&
+    kicadTools.some((tool) => tool.name === 'dockflow_kicad_output_ipc2581') &&
+    kicadTools.some((tool) => tool.name === 'dockflow_kicad_output_odbPlus'),
+);
+
+// Slice 16: import/export (§10)
+const transfer16 = await import('../src/lib/kicad/import-export');
+const interchange16 = await import('../src/lib/kicad/interchange');
+const eagleSch16 = transfer16.importEagleSchematic(
+  '<eagle><drawing><schematic><libraries><library name="rcl"><symbols><symbol name="R"><pin name="1" x="0" y="3.81" length="short" direction="pas" rot="R90"/><pin name="2" x="0" y="-3.81" length="short" direction="pas" rot="R270"/></symbol></symbols><devicesets><deviceset name="R" prefix="R"><gates><gate name="G$1" symbol="R" x="0" y="0"/></gates><devices><device name="" package="0603"/></devices></deviceset></devicesets></library></libraries><parts><part name="R1" library="rcl" deviceset="R" device="" value="10k"/></parts><sheets><sheet><instances><instance part="R1" gate="G$1" x="25.4" y="50.8"/></instances></sheet></sheets></schematic></drawing></eagle>',
+);
+check(
+  'eagle schematic import + report',
+  eagleSch16.schematic.symbols[0]?.reference === 'R1' &&
+    transfer16.reportText(eagleSch16.report).includes('Mapped:'),
+);
+const dxf16 = interchange16.importDxf(
+  [
+    '0',
+    'SECTION',
+    '2',
+    'ENTITIES',
+    '0',
+    'LINE',
+    '8',
+    'OUTLINE',
+    '10',
+    '0',
+    '20',
+    '0',
+    '11',
+    '50',
+    '21',
+    '0',
+    '0',
+    'ENDSEC',
+    '0',
+    'EOF',
+    '',
+  ].join('\n'),
+);
+check(
+  'dxf import outline + step/idf/svg export',
+  dxf16.board.graphics[0]?.layer === 'Edge.Cuts' &&
+    interchange16.exportStep(board, 'smoke').content.includes('FACETED_BREP') &&
+    interchange16.exportIdf(board, 'smoke').length === 2 &&
+    interchange16.exportBoardSvg(board).content.includes('<svg') &&
+    interchange16.exportSchematicSvg(schematic).content.includes('<svg'),
+);
+const netlist16 = transfer16.applyNetlistToBoard(
+  board,
+  transfer16.parseNetlist(
+    '*PADS-PCB*\n*PART*\nR9 0603\n*NET*\n*SIGNAL* VCC\nR9.1\n*END*\n',
+    'pads',
+  ),
+);
+check(
+  'netlist import applies pad nets',
+  netlist16.board.footprints.some((fp) => fp.reference === 'R9' && fp.pads[0]?.netId !== 0),
+);
+check(
+  'MCP transfer tools projected (slice 16)',
+  kicadTools.some((tool) => tool.name === 'dockflow_kicad_transfer_importEagleSchematic') &&
+    kicadTools.some((tool) => tool.name === 'dockflow_kicad_transfer_exportStep') &&
+    kicadTools.some((tool) => tool.name === 'dockflow_kicad_transfer_importNetlist') &&
+    kicadTools.some((tool) => tool.name === 'dockflow_kicad_transfer_importDxf'),
+);
+
+console.log(`  kicad tools total: ${kicadTools.length}`);
+
 console.log(`  tools: ${kicadTools.map((tool) => tool.name).join(', ')}`);
 
 if (failures > 0) {

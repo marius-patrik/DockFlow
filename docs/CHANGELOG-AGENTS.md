@@ -1821,3 +1821,53 @@ Older entries: `docs/maintenance-log-archive.md`.
   Unit tests 15/15, smoke incl. glTF + MCP tools. Parity boxes stay
   unchecked (715 open), partials annotated (OpenVDB IO, volumetric
   rendering, point material/geometry-nodes).
+- 2026-12-27: PCB parity slice 13 (footprint editor §4): editable model
+  over `.kicad_mod` (pad margins/clearance/zone-connection/custom
+  primitives, 3D model offset/scale/rotate round-trip;
+  `footprint-file.ts` split from library-files), chip/SOIC/QFP/QFN/
+  BGA/DIP/header wizards (QFN exposed pad + thermal vias, BGA ball-map
+  depopulation), pad arrays (row/column/serpentine/alphanumeric),
+  courtyard/silkscreen pin-1/polarity generators, checker
+  (courtyard/silk-over-pad/numbering/drill/annular/overlap), IPC-7351
+  naming, pin/pad mapping, pad-table TSV, import-from-board,
+  copy/export/import `.pretty`; `kicad.footprint.*` auto-MCP (148
+  kicad tools), Footprint sub-editor tab with SVG preview. 18 parity
+  boxes flipped (109 checked / 422 open); verified unit tests 8/8 +
+  `scripts/kicad-smoke.ts` all ok. Canvas pad/graphic drawing,
+  Bézier/dimensions and in-place save permissions remain partial.
+- 2026-12-27: PCB parity slice 14 (simulation §7): ngspice 42 server
+  binary installed to ~/workspace/tools/ngspice (approved stack;
+  ensure-stack reinstalls from Ubuntu .deb), host-gated argv-only
+  runner with fixed control block + validated user SPICE text (no
+  .control/shell), netlist from connectivity compiler (pin-name
+  ordering, auto-driven power nets, probes), built-in
+  diode/BJT/MOSFET/op-amp/switch models + user .model/.subckt text,
+  OP/DC/AC/tran/noise/TF/PZ/disto, parameter sweep + seeded Monte
+  Carlo, tuner sliders, waveform viewer (cursors, measurements, FFT,
+  magnitude/phase), convergence diagnostics + option presets, CSV/
+  netlist export, named setups; `kicad.spice.*` auto-MCP (155 kicad
+  tools), Simulation sub-editor tab. 18 parity boxes flipped (127
+  checked / 404 open); verified unit tests 14/14 + kicad-smoke real
+  ngspice OP/AC runs. On-canvas probe placement, schematic-text
+  directives and setup Postgres sync remain partial.
+- 2026-12-27: PCB slice 15 manufacturing outputs §9 completion: Gerber
+  aperture-macro/format/unit/origin + Excellon zero/unit/origin/header
+  options, position Gerber + DNP/variant, fab presets
+  (JLCPCB/PCBWay/Aisler/Eurocircuits), IPC-2581C, ODB++, layer plots
+  SVG/DXF/HPGL/PS/PDF, assembly/fabrication drawings, interactive HTML
+  BOM, job sets + zip + manifest, fingerprint stale detection, variant
+  bundles; output router extracted (`src/server/kicad-output.ts`),
+  Outputs sub-editor tab; 164 kicad MCP tools, 18 parity boxes flipped
+  (145 checked / 386 open), unit tests 13/13 + kicad-smoke all ok.
+- 2026-12-27: PCB slice 16 import/export §10: Eagle .sch/.brd/.lbr XML,
+  EasyEDA JSON, gEDA schematic, PADS ASCII, Altium .PrjPcb manifest +
+  binary OLE/Allegro detection, netlist import (KiCad/Cadstar/OrCAD
+  PCB II/PADS) onto board pad nets, DXF import ($INSUNITS scaling,
+  layer mapping) + DXF export (units/origin), STEP AP214 board export
+  + STEP outline import, IDF .emn/.emp export + .emn import,
+  schematic/board SVG, scaled image graphics; conversion reports
+  (mapped/approximated/dropped) on every importer; Transfer tab;
+  181 kicad MCP tools, 9 parity boxes flipped (154 checked / 377
+  open), unit tests 14/14 + kicad-smoke all ok. Binary Altium
+  SchDoc/PcbDoc + Allegro geometry and CADSTAR design import remain
+  partial (translator/ASCII export route).

@@ -60,7 +60,56 @@ graphics, fields with visibility/position, derived symbols with resolve,
 DIP/QFP/BGA wizards, pin-table TSV bulk edit, datasheet pin-list import,
 pin + KLC-style checker, library tree/search, fields table, copy/export/
 import `.kicad_sym`; `src/lib/kicad/symbol-editor.ts`, `kicad.symbol.*`
-MCP tools, Symbol sub-editor tab with SVG preview) implemented
+MCP tools, Symbol sub-editor tab with SVG preview) + slice 13
+(footprint editor §4: editable model over `.kicad_mod` with pad
+margins/clearance/zone-connection/custom primitives and 3D model
+offset/scale/rotate round-trip (`src/lib/kicad/footprint-file.ts` split
+out of library-files), chip/SOIC/QFP/QFN/BGA/DIP/header wizards with
+QFN exposed pad + thermal via array and BGA ball-map depopulation, pad
+arrays with row/column/serpentine/alphanumeric numbering, courtyard +
+silkscreen pin-1/polarity generators, checker (courtyard/silk-over-pad/
+numbering/drill/annular/overlap), IPC-7351 naming, pin/pad mapping,
+pad-table TSV, import-from-board, copy/export/import `.pretty`;
+`src/lib/kicad/footprint-editor.ts` + footprint-checks/library-tree/
+pad-table/bounds, `kicad.footprint.*` MCP tools (148 kicad tools),
+Footprint sub-editor tab with SVG preview) + slice 14 (simulation §7:
+ngspice 42 server binary in `~/workspace/tools/ngspice` — approved
+stack, ensure-stack reinstalls from the Ubuntu .deb — host-gated
+argv-only runner with fixed control block and validated user SPICE
+text (no `.control`/shell), netlist generation from the connectivity
+compiler with pin-name ordering and auto-driven power nets, built-in
+diode/BJT/MOSFET/op-amp/switch models + user `.model`/`.subckt`
+library text, OP/DC/AC/tran/noise/TF/PZ/disto analyses, parameter
+sweep + seeded Monte Carlo, tuner sliders, waveform viewer with
+cursors/measurements/FFT/magnitude-phase, convergence diagnostics and
+option presets, CSV/netlist export, named setups; `src/lib/kicad/spice.ts`,
+`kicad.spice.*` MCP tools (155 kicad tools), Simulation sub-editor tab) + slice 15 (manufacturing outputs §9
+completion: Gerber aperture-macro/coordinate-format/unit/origin options,
+Excellon zero/unit/origin/minimal-header options, pick-and-place Gerber
++ DNP/variant filtering, fab preset packs JLCPCB/PCBWay/Aisler/
+Eurocircuits/KiCad naming, IPC-2581C XML, ODB++ archive structure,
+per-layer SVG/DXF/HPGL/PostScript/PDF plots with scale/mirror/colour,
+assembly + fabrication drawings SVG/PDF, interactive HTML BOM, named
+job sets with directory + manifest + server zip packaging, board
+fingerprint stale-output detection in preflight, variant bundles with
+DNP reports; `src/lib/kicad/manufacturing-outputs.ts` +
+`manufacturing-plots.ts`, output router extracted to
+`src/server/kicad-output.ts`, `kicad.output.*` MCP tools (164 kicad
+tools), Outputs sub-editor tab with preflight/preset/job/variant
+controls + assembly preview) + slice 16 (import/export §10: Eagle
+`.sch`/`.brd`/`.lbr` XML schematic/board/library, EasyEDA JSON,
+gEDA/Lepton schematic, PADS ASCII board, Altium `.PrjPcb` manifest +
+binary OLE/Allegro detection with translator guidance, netlist import
+KiCad/Cadstar/OrCAD PCB II/PADS applied to board pad nets, DXF import
+with $INSUNITS scaling + layer mapping and DXF export with
+units/origin, STEP AP214 faceted-B-rep board export + STEP
+outline/enclosure profile import, IDF 3.0 `.emn`/`.emp` export +
+`.emn` import, schematic/board SVG documentation export, raster
+image import scaled to mm; every importer returns a mapped/
+approximated/dropped conversion report; `src/lib/kicad/eagle-import.ts`
++ `import-export.ts` + `interchange.ts`, `kicad.transfer.*` MCP tools
+(181 kicad tools), Transfer sub-editor tab)
+implemented
 2026-12-27; tracked in
 `docs/parity/kicad.md`. Positive statements only;
 this file is the contract the code is built against. Every dependency

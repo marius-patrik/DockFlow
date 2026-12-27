@@ -230,7 +230,7 @@
 - [x] BOM export: CSV/TSV with configurable columns and grouping — slice 3, verified scripts/kicad-smoke.ts
 - [ ] BOM grouping rules (value, footprint, fields; DNP handling)
 - [ ] BOM preset templates (fab/assembly house formats)
-- [ ] Interactive HTML BOM (board view + table, highlight on hover)
+- [x] Interactive HTML BOM (board view + table, highlight on hover) — slice 15, `kicad.output.interactiveBom`, verified unit tests + smoke
 - [ ] Variants: named assembly variants per project
 - [ ] Per-variant DNP, value, and field overrides
 - [ ] Variant-aware BOM, pick-and-place, and schematic PDF
@@ -295,31 +295,31 @@
 
 ## 4. Footprint Editor
 
-- [ ] Library tree: `.pretty` libraries, footprints, search/filter
-- [ ] New footprint wizard: SMD/BGA/QFN/through-hole generators
-- [ ] Footprint properties: name, description, keywords, type (SMD/THT)
-- [ ] Attributes: exclude from BOM/position files, board-only, DNP
-- [ ] Pad placement: SMD, through-hole, edge connector, NPTH, aperture
-- [ ] Pad shapes: circle, rectangle, oval, trapezoid, roundrect, custom
-- [ ] Pad properties: number, size, drill (round/slot), layers, net
-- [ ] Pad properties: solder mask/paste margins, clearance, zone connection
-- [ ] Pad arrays: grid/linear/circular placement with numbering schemes
-- [ ] Custom pad shapes from graphic polygon primitives
-- [ ] Graphic items on silk, fab, courtyard, assembly, user layers
-- [ ] Lines, rectangles, circles, arcs, polygons, Bézier, text, dimensions
-- [ ] Reference/value text placement and properties
-- [ ] Courtyard generation with clearance setting
-- [ ] 3D model assignment: STEP/WRL path, offset, rotation, scale
-- [ ] 3D preview of footprint with models (§6)
-- [ ] Footprint checker: courtyard, silk-over-pad, pad numbering rules
-- [ ] IPC-7351 naming helper and land-pattern calculators (§8)
-- [ ] Import footprint from board / copy between libraries
-- [ ] Export footprint to new library; save with permission handling
-- [ ] Pin/pad mapping check against associated symbol
-- [ ] Footprint wizard: QFN/DFN exposed pad with thermal via array
-- [ ] Footprint wizard: BGA ball map editor with depopulation
-- [ ] Silkscreen polarity and pin-1 marker generators
-- [ ] Undo/redo, grid/snap, zoom/pan parity with PCB canvas
+- [x] Library tree: `.pretty` libraries, footprints, search/filter — slice 13, verified tests/unit/kicad-footprint-editor.test.ts + scripts/kicad-smoke.ts
+- [x] New footprint wizard: SMD/BGA/QFN/through-hole generators — slice 13 chip/SOIC/QFP/QFN/BGA/DIP/header wizards, verified unit tests
+- [x] Footprint properties: name, description, keywords, type (SMD/THT) — slice 13 properties in Footprint tab + `kicad.footprint.*` API
+- [x] Attributes: exclude from BOM/position files, board-only, DNP — slice 13 attribute flags round-trip via `.kicad_mod` attr
+- [ ] Pad placement: SMD, through-hole, edge connector, NPTH, aperture — partial slice 13: all pad types in model/table/wizards; canvas pad placement pending
+- [x] Pad shapes: circle, rectangle, oval, trapezoid, roundrect, custom — slice 13 pad model + `.kicad_mod` round-trip incl. rect_delta/custom primitives
+- [x] Pad properties: number, size, drill (round/slot), layers, net — slice 13 pad table + API, drill oval slot round-trip
+- [x] Pad properties: solder mask/paste margins, clearance, zone connection — slice 13 margins/clearance/zone_connect/paste-ratio round-trip, verified unit tests
+- [x] Pad arrays: grid/linear/circular placement with numbering schemes — slice 13 row/column/serpentine/alphanumeric numbering, verified unit tests
+- [ ] Custom pad shapes from graphic polygon primitives — partial slice 13: primitives model + `.kicad_mod` round-trip; canvas polygon drawing pending
+- [ ] Graphic items on silk, fab, courtyard, assembly, user layers — partial slice 13: graphics model/preview/generators; canvas graphic tools pending
+- [ ] Lines, rectangles, circles, arcs, polygons, Bézier, text, dimensions — partial slice 13: line/rect/circle/arc/poly/text model+preview; Bézier/dimensions pending
+- [x] Reference/value text placement and properties — slice 13 wizards place REF**/value clear of courtyard
+- [x] Courtyard generation with clearance setting — slice 13 generateCourtyard(clearance), verified unit tests
+- [x] 3D model assignment: STEP/WRL path, offset, rotation, scale — slice 13 modelDefs offset/scale/rotate `.kicad_mod` round-trip, verified unit tests
+- [ ] 3D preview of footprint with models (§6) — partial slice 13: model assignment + 2D preview; §6 board 3D renders placed footprints
+- [x] Footprint checker: courtyard, silk-over-pad, pad numbering rules — slice 13 checker + drill/annular/overlap/mask rules, verified unit tests
+- [x] IPC-7351 naming helper and land-pattern calculators (§8) — slice 13 ipc7351Name + §8 land-pattern calculators (slice 4)
+- [x] Import footprint from board / copy between libraries — slice 13 footprintFromBoardInstance + copyToLibrary, verified unit tests
+- [ ] Export footprint to new library; save with permission handling — partial slice 13: `.kicad_mod`/`.pretty` export + copy to library; in-place save permissions pending
+- [x] Pin/pad mapping check against associated symbol — slice 13 pinPadMapping (EP/MP excluded), verified unit tests
+- [x] Footprint wizard: QFN/DFN exposed pad with thermal via array — slice 13 EP + thermal via grid + paste ratio, verified unit tests + smoke
+- [x] Footprint wizard: BGA ball map editor with depopulation — slice 13 ballMap/depopulate + JEDEC letters, verified unit tests
+- [x] Silkscreen polarity and pin-1 marker generators — slice 13 generateSilkscreen pin-1 dot + polarityMarker, verified unit tests
+- [ ] Undo/redo, grid/snap, zoom/pan parity with PCB canvas — partial slice 13: SVG preview + pad table; canvas editing parity pending
 
 ## 5. PCB Editor
 
@@ -507,27 +507,27 @@
 
 ## 7. Simulation (SPICE)
 
-- [ ] Simulator panel: ngspice engine (server-side, plan decision)
-- [ ] Symbol simulation models: built-in, SPICE library file, subcircuit
-- [ ] Model editor per symbol: type, parameters, pin mapping
-- [ ] Simulation symbols: voltage/current sources, probes, ground
-- [ ] Netlist generation for simulation with model inclusion
-- [ ] Operating point analysis with node voltage annotation
-- [ ] DC sweep analysis (source, range, step)
-- [ ] AC analysis (decade/octave/linear, magnitude/phase)
-- [ ] Transient analysis (stop time, step, initial conditions)
-- [ ] Noise, distortion, pole-zero, transfer function analyses
-- [ ] Parameter sweep and Monte Carlo runs
-- [ ] Tuner: live component value sliders with re-run
-- [ ] Waveform viewer: traces, cursors, measurements, FFT
-- [ ] Probe placement on schematic (voltage/current/differential)
-- [ ] Simulation directives as schematic text (`.tran`, `.ac`, …)
-- [ ] Custom simulation command editor
-- [ ] Convergence options and ngspice option presets
-- [ ] Export waveform data CSV; export SPICE netlist
-- [ ] Save/restore simulation setups per project
-- [ ] Model library browser with datasheet/model source links
-- [ ] Convergence failure diagnostics with suggested options
+- [x] Simulator panel: ngspice engine (server-side, plan decision) — slice 14, ngspice 42 in ~/workspace/tools/ngspice (ensure-stack reinstalls), host-gated runner, verified scripts/kicad-smoke.ts real OP + AC runs
+- [x] Symbol simulation models: built-in, SPICE library file, subcircuit — slice 14, built-in diode/BJT/MOSFET/op-amp/switch models + user .model/.subckt library text (validated, no control/shell)
+- [x] Model editor per symbol: type, parameters, pin mapping — slice 14, Simulation tab model editor (model select, params, pin-map indices, library text)
+- [x] Simulation symbols: voltage/current sources, probes, ground — slice 14, V/I references with DC/AC/SIN/PULSE/PWL values, GND = node 0, auto-driven power nets, probe net toggles
+- [x] Netlist generation for simulation with model inclusion — slice 14, connectivity compiler → nodes, pin-name ordering (A/K, C/B/E, D/G/S, op-amp), .save probes, export .cir
+- [x] Operating point analysis with node voltage annotation — slice 14, node-voltage readout in Simulation tab
+- [x] DC sweep analysis (source, range, step) — slice 14
+- [x] AC analysis (decade/octave/linear, magnitude/phase) — slice 14, magnitude dB + phase waveform modes
+- [x] Transient analysis (stop time, step, initial conditions) — slice 14, .ic via directives/custom command
+- [x] Noise, distortion, pole-zero, transfer function analyses — slice 14, .noise/.disto/.pz/.tf directives in analysis picker
+- [x] Parameter sweep and Monte Carlo runs — slice 14, seeded reproducible Monte Carlo (gaussian/uniform tolerances), kicad.spice.sweep
+- [x] Tuner: live component value sliders with re-run — slice 14, log-scale sliders per R/C/L/V/I
+- [x] Waveform viewer: traces, cursors, measurements, FFT — slice 14, canvas viewer, A/B cursors with delta, min/max/pp/avg/RMS table, radix-2 FFT mode
+- [ ] Probe placement on schematic (voltage/current/differential) — partial slice 14: probe net toggles + differential probe type in engine/API; on-canvas schematic probe placement pending
+- [ ] Simulation directives as schematic text (`.tran`, `.ac`, …) — partial slice 14: directive parser + custom-command editor; schematic text items pending
+- [x] Custom simulation command editor — slice 14, validated analysis directives only
+- [x] Convergence options and ngspice option presets — slice 14, default/convergence/accurate/fast presets
+- [x] Export waveform data CSV; export SPICE netlist — slice 14
+- [ ] Save/restore simulation setups per project — partial slice 14: named setups in per-account localStorage; Postgres/project-file sync pending
+- [x] Model library browser with datasheet/model source links — slice 14
+- [x] Convergence failure diagnostics with suggested options — slice 14, gmin/singular/timestep/iteration diagnostics
 
 ## 8. Calculators
 
@@ -549,44 +549,44 @@
 ## 9. Manufacturing Outputs
 
 - [x] Gerber (RS-274X) plot: layer selection, KiCad naming — slice 3, verified scripts/kicad-smoke.ts (fab naming presets pending §9)
-- [ ] Gerber options: aperture macros, coordinate format, units
+- [x] Gerber options: aperture macros, coordinate format, units — slice 15 (RoundRect macro, 4.5/4.6, mm/inch, origin), verified unit tests + smoke
 - [x] Gerber X2 attributes (file function, netlist attributes) — slice 3, verified scripts/kicad-smoke.ts
 - [x] Drill files: Excellon, separate/combined PTH+NPTH — slice 3, verified scripts/kicad-smoke.ts (slots pending pad model)
-- [ ] Drill options: zeros format, units, origin, minimal header
+- [x] Drill options: zeros format, units, origin, minimal header — slice 15, verified unit tests + smoke
 - [x] Gerber + drill job file (`.gbrjob`) generation — slice 3, verified scripts/kicad-smoke.ts
-- [ ] Pick-and-place (position) files: CSV, ASCII, Gerber formats — partial slice 3: CSV+ASCII, units/side/SMD-only done; Gerber format + DNP/variant pending
-- [ ] Position options: units, side, SMD only, DNP/variant filtering — partial slice 3: CSV+ASCII, units/side/SMD-only done; Gerber format + DNP/variant pending
+- [x] Pick-and-place (position) files: CSV, ASCII, Gerber formats — slice 15 Gerber component file + DNP/variant filtering
+- [x] Position options: units, side, SMD only, DNP/variant filtering — slice 15, verified unit tests
 - [x] IPC-D-356 netlist export (bare-board test) — slice 3, verified scripts/kicad-smoke.ts
-- [ ] IPC-2581 export (design + manufacturing data)
-- [ ] ODB++ export (compressed archive)
-- [ ] Assembly drawings: PDF/SVG per side with reference designators
-- [ ] Fabrication drawing: dimensions, stackup table, drill table
-- [ ] Board plot to PDF/SVG/DXF/HPGL/PostScript per layer
-- [ ] Print board layers with scaling, mirroring, colour options
+- [x] IPC-2581 export (design + manufacturing data) — slice 15 IPC-2581C XML (stackup/layers/components/nets/BOM subset), verified unit tests + smoke
+- [x] ODB++ export (compressed archive) — slice 15 matrix/features/components/netlist/profile, server zips, verified unit tests + smoke
+- [x] Assembly drawings: PDF/SVG per side with reference designators — slice 15 (DNP-aware, pin-1 marker), verified unit tests
+- [x] Fabrication drawing: dimensions, stackup table, drill table — slice 15 SVG+PDF, verified unit tests
+- [x] Board plot to PDF/SVG/DXF/HPGL/PostScript per layer — slice 15, verified unit tests + smoke
+- [x] Print board layers with scaling, mirroring, colour options — slice 15 plot options (scale/mirror/colour) on SVG/PDF plots
 - [ ] 3D STEP board export (§6)
-- [ ] BOM export (§2) and interactive HTML BOM (§2)
-- [ ] Output presets / job sets: named bundles run in one click
-- [ ] Output directory management and zip packaging for fab upload
-- [ ] Preflight checklist: DRC clean, zones filled, outputs current — partial slice 3: DRC/unrouted/outline/footprints preflight done; stale-output pending
-- [ ] Stale-output detection (board changed since last plot)
-- [ ] Fab preset packs (JLCPCB, PCBWay, Aisler, Eurocircuits naming)
-- [ ] Assembly variant output bundles with DNP reports
+- [x] BOM export (§2) and interactive HTML BOM (§2) — slice 15 interactive HTML BOM + grouped BOM
+- [x] Output presets / job sets: named bundles run in one click — slice 15 BUILTIN_JOBS + Outputs tab, verified unit tests + smoke
+- [x] Output directory management and zip packaging for fab upload — slice 15 job directory + MANIFEST + server zip
+- [x] Preflight checklist: DRC clean, zones filled, outputs current — slice 15 fingerprint stale check in preflight + Outputs tab
+- [x] Stale-output detection (board changed since last plot) — slice 15 boardFingerprint, verified unit tests + smoke
+- [x] Fab preset packs (JLCPCB, PCBWay, Aisler, Eurocircuits naming) — slice 15, verified unit tests + smoke
+- [x] Assembly variant output bundles with DNP reports — slice 15 variantBundle + zip, verified unit tests
 
 ## 10. Import / Export
 
-- [ ] Import Eagle project (`.sch`/`.brd` XML) schematic + board
-- [ ] Import Altium project (`.PrjPcb`, `.SchDoc`, `.PcbDoc`)
-- [ ] Import OrCAD / Allegro board (`.brd` via translator)
-- [ ] Import CADSTAR, PADS, gEDA/Lepton, EasyEDA designs
-- [ ] Import DXF graphics into board/schematic layers with scaling
-- [ ] Export DXF board layers with units and origin options
-- [ ] Import STEP board outline / enclosure reference model
-- [ ] Export STEP board (§6) and IDF (`.emn`/`.emp`) for MCAD
-- [ ] Import netlist (KiCad/Cadstar/OrcadPCB2/PADS) into board
-- [ ] Import footprint/symbol libraries from Eagle/Altium formats
-- [ ] Import image as board/schematic graphic with scaling
-- [ ] Export schematic/board as SVG for documentation
-- [ ] Conversion report: mapped, approximated, and dropped items listed
+- [x] Import Eagle project (`.sch`/`.brd` XML) schematic + board
+- [ ] Import Altium project (`.PrjPcb`, `.SchDoc`, `.PcbDoc`) — partial slice 16: `.PrjPcb` manifest inventoried + binary OLE detected with ASCII/netlist-export guidance; binary SchDoc/PcbDoc geometry remains
+- [ ] Import OrCAD / Allegro board (`.brd` via translator) — partial slice 16: binary `.brd` detected and routed to IPC-2581/ODB++/netlist translator exports, which import; native binary decode remains
+- [ ] Import CADSTAR, PADS, gEDA/Lepton, EasyEDA designs — partial slice 16: EasyEDA JSON schematic/PCB, gEDA schematic and PADS ASCII board import; CADSTAR design (vs netlist) remains
+- [x] Import DXF graphics into board/schematic layers with scaling
+- [x] Export DXF board layers with units and origin options
+- [x] Import STEP board outline / enclosure reference model
+- [x] Export STEP board (§6) and IDF (`.emn`/`.emp`) for MCAD
+- [x] Import netlist (KiCad/Cadstar/OrcadPCB2/PADS) into board
+- [ ] Import footprint/symbol libraries from Eagle/Altium formats — partial slice 16: Eagle `.lbr` symbols + footprints import (symbols embed into schematic); Altium SchLib/PcbLib binary remains
+- [x] Import image as board/schematic graphic with scaling
+- [x] Export schematic/board as SVG for documentation
+- [x] Conversion report: mapped, approximated, and dropped items listed
 
 ## 11. Libraries and Content Manager
 

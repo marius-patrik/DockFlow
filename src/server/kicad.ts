@@ -42,16 +42,6 @@ import {
   viaProperties,
 } from '../lib/kicad/calculators';
 import {
-  bomFile,
-  fabricationBundle,
-  gerberJobFile,
-  ipc356File,
-  plotDrill,
-  plotGerbers,
-  positionFile,
-  preflight,
-} from '../lib/kicad/manufacturing';
-import {
   archiveManifest,
   defaultProject,
   expandPathVariables,
@@ -87,7 +77,6 @@ import {
   nextReference,
   parseSchematic,
   runErc,
-  type Schematic,
   serializeSchematic,
 } from '../lib/kicad/schematic';
 import {
@@ -104,66 +93,17 @@ import {
   searchSymbols,
 } from '../lib/kicad/symbol-library';
 import { boardInput, pointInput as point, toBoard } from './kicad-board-input';
+import { kicadFootprintRouter } from './kicad-footprint';
 import { kicadLibraryRouter } from './kicad-library';
+import { kicadOutputRouter } from './kicad-output';
 import { kicadPlacementRouter } from './kicad-placement';
+import { schematicInput, schematicText, toSchematic } from './kicad-schematic-input';
 import { kicadSetupRouter } from './kicad-setup';
+import { kicadSpiceRouter } from './kicad-spice';
 import { kicadSymbolRouter } from './kicad-symbol';
+import { kicadTransferRouter } from './kicad-transfer';
 import { kicadView3dRouter } from './kicad-view3d';
 import { protectedProcedure, t } from './procedure';
-
-const MAX_SCHEMATIC_BYTES = 4 * 1024 * 1024;
-const schematicText = z
-  .string()
-  .refine((text) => Buffer.byteLength(text, 'utf8') <= MAX_SCHEMATIC_BYTES, {
-    message: 'Schematic exceeds 4 MB',
-  });
-
-const placedSymbolInput = z.object({
-  uuid: z.string().max(64),
-  libId: z.string().max(200),
-  reference: z.string().max(64),
-  value: z.string().max(200),
-  footprint: z.string().max(300),
-  x: z.number(),
-  y: z.number(),
-  angle: z.number(),
-  mirror: z.enum(['x', 'y']).optional(),
-});
-
-const schematicInput = z.object({
-  uuid: z.string().max(64),
-  paper: z.string().max(20),
-  symbols: z.array(placedSymbolInput).max(10000),
-  wires: z
-    .array(
-      z.object({
-        uuid: z.string().max(64),
-        points: z.array(z.tuple([z.number(), z.number()])).max(1000),
-      }),
-    )
-    .max(20000),
-  labels: z
-    .array(
-      z.object({
-        uuid: z.string().max(64),
-        text: z.string().max(200),
-        x: z.number(),
-        y: z.number(),
-        kind: z.enum(['label', 'global_label', 'hierarchical_label']),
-      }),
-    )
-    .max(10000),
-  junctions: z
-    .array(z.object({ uuid: z.string().max(64), x: z.number(), y: z.number() }))
-    .max(10000),
-  noConnects: z
-    .array(z.object({ uuid: z.string().max(64), x: z.number(), y: z.number() }))
-    .max(10000),
-});
-
-function toSchematic(input: z.infer<typeof schematicInput>): Schematic {
-  return { ...emptySchematic(), ...input, embeddedSymbols: [], preserved: [] };
-}
 
 function symbolSummary(def: SymbolDef) {
   return {
@@ -184,6 +124,8 @@ export const kicadRouter = t.router({
   placement: kicadPlacementRouter,
   view3d: kicadView3dRouter,
   symbol: kicadSymbolRouter,
+  footprint: kicadFootprintRouter,
+  spice: kicadSpiceRouter,
   library: t.router({
     search: protectedProcedure
       .input(z.object({ query: z.string().max(200).default('') }))
@@ -482,55 +424,8 @@ export const kicadRouter = t.router({
       .input(z.object({ board: boardInput }))
       .mutation(({ input }) => ({ lines: ratsnest(toBoard(input.board)) })),
   }),
-  output: t.router({
-    gerbers: protectedProcedure
-      .input(
-        z.object({
-          board: boardInput,
-          projectName: z.string().max(100).default('dockflow'),
-          layers: z.array(z.string().max(20)).max(32).optional(),
-        }),
-      )
-      .mutation(({ input }) => ({ files: plotGerbers(toBoard(input.board), input) })),
-    drill: protectedProcedure
-      .input(
-        z.object({
-          board: boardInput,
-          projectName: z.string().max(100).default('dockflow'),
-          separate: z.boolean().default(true),
-        }),
-      )
-      .mutation(({ input }) => ({ files: plotDrill(toBoard(input.board), input) })),
-    position: protectedProcedure
-      .input(
-        z.object({
-          board: boardInput,
-          format: z.enum(['csv', 'ascii']).default('csv'),
-          side: z.enum(['top', 'bottom', 'both']).default('both'),
-          smdOnly: z.boolean().default(false),
-          units: z.enum(['mm', 'inch']).default('mm'),
-        }),
-      )
-      .mutation(({ input }) => ({ file: positionFile(toBoard(input.board), input) })),
-    bom: protectedProcedure
-      .input(z.object({ schematic: schematicInput, format: z.enum(['csv', 'tsv']).default('csv') }))
-      .mutation(({ input }) => ({ file: bomFile(toSchematic(input.schematic), input) })),
-    ipc356: protectedProcedure
-      .input(z.object({ board: boardInput, projectName: z.string().max(100).default('dockflow') }))
-      .mutation(({ input }) => ({ file: ipc356File(toBoard(input.board), input.projectName) })),
-    jobFile: protectedProcedure
-      .input(z.object({ board: boardInput, projectName: z.string().max(100).default('dockflow') }))
-      .mutation(({ input }) => ({ file: gerberJobFile(toBoard(input.board), input) })),
-    preflight: protectedProcedure
-      .input(z.object({ board: boardInput }))
-      .mutation(({ input }) => preflight(toBoard(input.board))),
-    fabricationBundle: protectedProcedure
-      .input(z.object({ board: boardInput, projectName: z.string().max(100).default('dockflow') }))
-      .mutation(({ input }) => {
-        const board = toBoard(input.board);
-        return { files: fabricationBundle(board, input.projectName), preflight: preflight(board) };
-      }),
-  }),
+  output: kicadOutputRouter,
+  transfer: kicadTransferRouter,
   calculator: t.router({
     trackWidth: protectedProcedure
       .input(
