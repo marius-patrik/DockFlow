@@ -94,6 +94,7 @@ import {
   volumeInput,
   volumePresetInput,
 } from './blender-volume-input';
+import { inputInput, inputProcedures } from './blender-input';
 import { workspacesInput, workspacesProcedures } from './blender-workspaces';
 import { worldInput, worldProcedures } from './blender-worlds';
 import { protectedProcedure, requireDb, t } from './procedure';
@@ -305,6 +306,7 @@ const documentInput = z
     tracking: trackingInput.optional(),
     scripting: scriptingInput.optional(),
     workspaces: workspacesInput.optional(),
+    input: inputInput.optional(),
   })
   .refine((doc) => Buffer.byteLength(JSON.stringify(doc), 'utf8') <= MAX_DOCUMENT_BYTES, {
     message: 'Scene document exceeds 16 MB',
@@ -997,6 +999,7 @@ export const blenderRouter = t.router({
   ...trackingProcedures,
   ...scriptingProcedures,
   ...workspacesProcedures,
+  ...inputProcedures,
   exportGltf: protectedProcedure
     .input(z.object({ sceneId: z.number().int() }))
     .query(async ({ ctx, input }) => {
