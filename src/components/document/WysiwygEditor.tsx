@@ -79,6 +79,12 @@ import {
   followDocumentLink,
 } from '@/components/document/DocumentLinksBar';
 import { DocumentPictureBar, preparePictureNode } from '@/components/document/DocumentPictureBar';
+import {
+  DocumentReviewBar,
+  REVIEW_AUTHOR_KEY,
+  TRACK_CHANGES_KEY,
+} from '@/components/document/DocumentReviewBar';
+import { CommentMark, RevisionMark } from '@/components/document/review-extension';
 import { DocumentShapesBar } from '@/components/document/DocumentShapesBar';
 import { DocumentSmartArtBar } from '@/components/document/DocumentSmartArtBar';
 import { DocumentTableBar } from '@/components/document/DocumentTableBar';
@@ -893,6 +899,7 @@ export function WysiwygEditor({
   const [editingOpen, setEditingOpen] = useState(false);
   const [dictateOpen, setDictateOpen] = useState(false);
   const [editorPaneOpen, setEditorPaneOpen] = useState(false);
+  const [reviewTab, setReviewTab] = useState<'comments' | 'tracking' | 'thesaurus' | 'word-count' | null>(null);
   const [insertOpen, setInsertOpen] = useState(false);
   const [autoCorrectOptions, setAutoCorrectOptions] =
     useState<AutoCorrectOptions>(loadAutoCorrectOptions);
@@ -974,6 +981,8 @@ export function WysiwygEditor({
       }),
       DocumentLink.configure({ openOnClick: false, autolink: true, linkOnPaste: true }),
       BookmarkNode,
+      CommentMark,
+      RevisionMark,
       Highlight.configure({ multicolor: true }),
       DoubleStrike,
       SubscriptMark,
@@ -1010,6 +1019,26 @@ export function WysiwygEditor({
       // AutoCorrect as you type: on a word-boundary trigger, correct
       // the completed word (capitalisation, replacements, math).
       handleTextInput: (view, from, to, text) => {
+        // Track changes (§9): inserted text carries a revision mark.
+        if (localStorage.getItem(TRACK_CHANGES_KEY) === '1' && from === to) {
+          const mark = view.state.schema.marks.revision?.create({
+            id: `rev-${Date.now().toString(36)}`,
+            kind: 'insert',
+            author: localStorage.getItem(REVIEW_AUTHOR_KEY) ?? 'Patrik',
+            createdAt: Date.now(),
+            detail: '',
+          });
+          if (mark) {
+            const tr = view.state.tr.replaceWith(
+              from,
+              to,
+              view.state.schema.text(text, [...view.state.doc.resolve(from).marks(), mark]),
+            );
+            tr.setSelection(TextSelection.create(tr.doc, from + text.length));
+            view.dispatch(tr);
+            return true;
+          }
+        }
         if (from !== to || !/^[\s.,;:!?)]$/.test(text)) return false;
         const $from = view.state.doc.resolve(from);
         if (!$from.parent.isTextblock) return false;
@@ -1345,9 +1374,27 @@ export function WysiwygEditor({
       }
       if (event.key === 'Escape') extendRef.current.level = -1;
       // F7 opens the Editor proofing pane.
+      if (event.code === 'F7' && event.shiftKey) {
+        event.preventDefault();
+        setReviewTab('thesaurus');
+        return;
+      }
       if (event.code === 'F7') {
         event.preventDefault();
         setEditorPaneOpen(true);
+        return;
+      }
+      // Review (§9): Ctrl+Alt+M comment, Ctrl+Shift+E track changes.
+      if ((event.ctrlKey || event.metaKey) && event.altKey && event.code === 'KeyM') {
+        event.preventDefault();
+        setReviewTab('comments');
+        return;
+      }
+      if ((event.ctrlKey || event.metaKey) && event.shiftKey && event.code === 'KeyE') {
+        event.preventDefault();
+        const on = localStorage.getItem(TRACK_CHANGES_KEY) !== '1';
+        localStorage.setItem(TRACK_CHANGES_KEY, on ? '1' : '0');
+        setReviewTab('tracking');
         return;
       }
       // F3 expands the AutoText entry named before the cursor.
@@ -3112,6 +3159,24 @@ export function WysiwygEditor({
             })),
           },
           {
+            id: 'document.review',
+            label: t('document.review', 'Review'),
+            icon: FilePlus2,
+            submenu: (
+              [
+                ['comments', t('document.reviewComments', 'Comments')],
+                ['tracking', t('document.reviewTracking', 'Tracking')],
+                ['thesaurus', t('document.reviewThesaurus', 'Thesaurus')],
+                ['word-count', t('document.wordCountTitle', 'Word count')],
+              ] as Array<['comments' | 'tracking' | 'thesaurus' | 'word-count', string]>
+            ).map(([id, label]) => ({
+              id: `document.review.${id}`,
+              label,
+              checked: reviewTab === id,
+              onSelect: () => setReviewTab(id),
+            })),
+          },
+          {
             id: 'document.insert',
             label: t('document.insert', 'Insert'),
             icon: FilePlus2,
@@ -3418,6 +3483,14 @@ export function WysiwygEditor({
       ) : null}
       {editorPaneOpen && editor ? (
         <DocumentEditorBar editor={editor} onClose={() => setEditorPaneOpen(false)} />
+      ) : null}
+      {reviewTab && editor ? (
+        <DocumentReviewBar
+          key={reviewTab}
+          editor={editor}
+          initialTab={reviewTab}
+          onClose={() => setReviewTab(null)}
+        />
       ) : null}
       {insertOpen && editor ? (
         <DocumentInsertBar editor={editor} onClose={() => setInsertOpen(false)} />
