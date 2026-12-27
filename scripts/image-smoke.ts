@@ -1976,7 +1976,10 @@ const aiDoc = await createDocument('ai', 64, 64, { background: 'transparent' });
   const colourCatalogue = await caller.colourCatalogue();
   assert(colourCatalogue.summary.total >= 12, 'colour catalogue');
   const colourSearch = await caller.colourCatalogue({ query: 'gamut' });
-  assert(colourSearch.cases.some((item) => item.id === 'gamut-warning'), 'colour catalogue search');
+  assert(
+    colourSearch.cases.some((item) => item.id === 'gamut-warning'),
+    'colour catalogue search',
+  );
   const colourResults = await caller.verifyColour();
   assert(colourResults.passed === colourResults.total, 'every colour check passes');
   const colourProbe = await caller.colourProbe({ id: 'assign-convert' });
@@ -1993,6 +1996,30 @@ const aiDoc = await createDocument('ai', 64, 64, { background: 'transparent' });
   const profileParsed = await caller.parseProfile({ base64: colourExport.base64 });
   assert(profileParsed.container === 'png', 'exported PNG sniffed');
   assert(profileParsed.profile?.name === 'Adobe RGB (1998)', 'embedded ICC round-trips');
+  // Slice 30: selection & masking verification (§45)
+  const selectionCatalogue = await caller.selectionCatalogue();
+  assert(selectionCatalogue.summary.total >= 12, 'selection catalogue');
+  const selectionSearch = await caller.selectionCatalogue({ query: 'marching' });
+  assert(
+    selectionSearch.cases.some((item) => item.id === 'marching-ants'),
+    'selection catalogue search',
+  );
+  const selectionResults = await caller.verifySelection();
+  assert(selectionResults.passed === selectionResults.total, 'every selection check passes');
+  const selectionProbe = await caller.selectionProbe({ id: 'selection-algebra' });
+  assert(selectionProbe.pass, 'single selection probe evidence');
+  const selectionReport = await caller.selectionReport({ id: rawDoc.id });
+  assert(selectionReport.width > 0, 'selection report over real document');
+  assert(selectionReport.ranges.focusCoverage >= 0, 'focus range readout');
+  const refined = await caller.refineSelection({
+    id: rawDoc.id,
+    radius: 4,
+    smartRadius: true,
+    contrast: 0.2,
+    shiftEdge: 0,
+    feather: 0,
+  });
+  assert(refined.previewPngBase64.length > 100, 'refine preview PNG');
 }
 
 // MCP projection: slice-5+6+7 procedures become dockflow_image_* tools.

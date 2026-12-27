@@ -16,6 +16,12 @@ export const WHATS_NEW: WhatsNewEntry[] = [
   {
     date: '2026-12-27',
     title:
+      'Image gains Selection & masking: selection algebra, feather/expand/smooth, refine edge with smart radius, contrast and shift edge over your actual selection, colour and focus range readouts, channel calculations and marching-ants contour — all processed server-side',
+    surface: 'Image',
+  },
+  {
+    date: '2026-12-27',
+    title:
       '3D Model Rigging & Armature: add an armature, extrude/subdivide/duplicate/dissolve bones, organise bone collections, pose with a pose library and blend, symmetrize and auto-name L/R, add IK and other bone constraints, and skin a mesh with automatic, envelope or empty weights plus weight tools',
     surface: '3D Model sidebar → Rigging & Armature',
   },
@@ -1306,7 +1312,8 @@ export const WHATS_NEW: WhatsNewEntry[] = [
   },
   {
     date: '2026-12-27',
-    title: 'Sheet: workbook properties, custom properties, Mark as Final, Inspect, accessibility + compatibility checks, Save As',
+    title:
+      'Sheet: workbook properties, custom properties, Mark as Final, Inspect, accessibility + compatibility checks, Save As',
     surface: 'Sheet panel',
   },
   {
@@ -1327,7 +1334,8 @@ export const WHATS_NEW: WhatsNewEntry[] = [
   },
   {
     date: '2026-12-27',
-    title: 'Worktree/branch lifetime audit: safe-remove, merged-dirty, stale, orphan classification',
+    title:
+      'Worktree/branch lifetime audit: safe-remove, merged-dirty, stale, orphan classification',
     surface: 'Autonomy scripts',
   },
   {

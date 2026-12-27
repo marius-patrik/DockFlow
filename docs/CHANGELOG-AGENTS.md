@@ -5122,3 +5122,13 @@ Older entries: `docs/maintenance-log-archive.md`.
   DiscussionComment fragment), comment edit/delete procedures
   gated in UI on viewerCanUpdate/Delete, shared reaction bar,
   EN/CS/SK. Parity stays 171/5 (remaining boxes have no GitHub API).
+- 2026-12-27: Image slice 30 selection & masking verification §45
+  (docs/plans/image-selection-masking.md): pure engine
+  src/lib/image-selection/ (12-case catalogue, selection algebra,
+  feather/expand/contract/smooth, refine edge + decontaminate,
+  colour/focus range, channel calculations, alpha channels,
+  marching-ants contour, mask density + quick mask), server
+  src/server/image-selection.ts (live selection report, refine over
+  actual selection with preview, probes 12/12), 5 image.* auto-MCP
+  (368 image tools), Selection & masking panel section; unit tests
+  7/7 new. Compound boxes stay unchecked (0/652 by convention).
