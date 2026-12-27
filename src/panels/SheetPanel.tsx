@@ -13,6 +13,7 @@ import { SheetFileSection } from '@/components/sheet/sheet-file-section';
 import { SheetFindSection } from '@/components/sheet/sheet-find-section';
 import { SheetFormatSection } from '@/components/sheet/sheet-format-section';
 import { SheetFunctionsSection } from '@/components/sheet/sheet-functions-section';
+import { SheetOutlineSection } from '@/components/sheet/sheet-outline-section';
 import { SheetRulesSection } from '@/components/sheet/sheet-rules-section';
 import {
   type SheetStructureOp,
@@ -167,6 +168,15 @@ export function SheetPanel() {
   const setTableTotalMut = useMutation(trpc.sheet.setTableTotal.mutationOptions());
   const setCalculatedColumnMut = useMutation(trpc.sheet.setCalculatedColumn.mutationOptions());
   const removeTableDuplicatesMut = useMutation(trpc.sheet.removeTableDuplicates.mutationOptions());
+  const groupRangeMut = useMutation(trpc.sheet.groupRange.mutationOptions());
+  const ungroupRangeMut = useMutation(trpc.sheet.ungroupRange.mutationOptions());
+  const setGroupCollapsedMut = useMutation(trpc.sheet.setGroupCollapsed.mutationOptions());
+  const showOutlineLevelMut = useMutation(trpc.sheet.showOutlineLevel.mutationOptions());
+  const setOutlineSettingsMut = useMutation(trpc.sheet.setOutlineSettings.mutationOptions());
+  const autoOutlineMut = useMutation(trpc.sheet.autoOutline.mutationOptions());
+  const clearOutlineMut = useMutation(trpc.sheet.clearOutline.mutationOptions());
+  const applySubtotalsMut = useMutation(trpc.sheet.applySubtotals.mutationOptions());
+  const removeSubtotalsMut = useMutation(trpc.sheet.removeSubtotals.mutationOptions());
   const unmergeCellsMut = useMutation(trpc.sheet.unmergeCells.mutationOptions());
   const structureMutations: Record<
     SheetStructureOp,
@@ -656,6 +666,35 @@ export function SheetPanel() {
           removeTableDuplicates={async (workbook, tableName) =>
             removeTableDuplicatesMut.mutateAsync({ workbook, tableName })
           }
+        />
+        <SheetOutlineSection
+          snapshot={snapshot}
+          peek={peek}
+          apply={(workbook) => {
+            loadWorkbook({ ...workbook, name }, workbookId);
+            setDirty(true);
+          }}
+          group={async (workbook, range, axis) =>
+            groupRangeMut.mutateAsync({ workbook, range, axis })
+          }
+          ungroup={async (workbook, range, axis) =>
+            ungroupRangeMut.mutateAsync({ workbook, range, axis })
+          }
+          setCollapsed={async (workbook, axis, summaryIndex, collapsed) =>
+            setGroupCollapsedMut.mutateAsync({ workbook, axis, summaryIndex, collapsed })
+          }
+          showLevel={async (workbook, axis, level) =>
+            showOutlineLevelMut.mutateAsync({ workbook, axis, level })
+          }
+          setSettings={async (workbook, settings) =>
+            setOutlineSettingsMut.mutateAsync({ workbook, ...settings })
+          }
+          autoOutline={async (workbook) => autoOutlineMut.mutateAsync({ workbook })}
+          clearOutline={async (workbook) => clearOutlineMut.mutateAsync({ workbook })}
+          applySubtotals={async (workbook, input) =>
+            applySubtotalsMut.mutateAsync({ workbook, ...input })
+          }
+          removeSubtotals={async (workbook) => removeSubtotalsMut.mutateAsync({ workbook })}
         />
         <SheetStructureSection
           snapshot={snapshot}

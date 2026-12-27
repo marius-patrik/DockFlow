@@ -44,9 +44,7 @@ export const sheetOutlineProcedures = {
     )
     .mutation(({ input }) => setGroupCollapsed(input.workbook, input)),
   showOutlineLevel: protectedProcedure
-    .input(
-      z.object({ ...sheetInput, axis: axisInput, level: z.number().int().min(1).max(8) }),
-    )
+    .input(z.object({ ...sheetInput, axis: axisInput, level: z.number().int().min(1).max(8) }))
     .mutation(({ input }) => showOutlineLevel(input.workbook, input)),
   setOutlineSettings: protectedProcedure
     .input(

@@ -97,7 +97,10 @@ export async function workbookToXlsx(workbook: SheetWorkbook): Promise<Buffer> {
       for (const [colKey, level] of Object.entries(outline.columnLevels)) {
         ws.getColumn(Number(colKey) + 1).outlineLevel = level;
       }
-      ws.rowBreaks = outline.rowBreaks.map((row) => ({ id: row, max: 16383, man: 1 }));
+      // Break before 0-based row r = page break after Excel row r.
+      for (const row of outline.rowBreaks) {
+        if (row > 0) ws.getRow(row).addPageBreak();
+      }
     }
     for (const [rowKey, cols] of Object.entries(sheet.cellData)) {
       for (const [colKey, data] of Object.entries(cols)) {

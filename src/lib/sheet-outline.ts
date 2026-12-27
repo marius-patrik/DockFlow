@@ -222,9 +222,7 @@ function shiftLevels(
     if (options.axis === 'rows')
       sheet.outline.collapsedRows = sheet.outline.collapsedRows.filter((i) => valid.has(i));
     else
-      sheet.outline.collapsedColumns = sheet.outline.collapsedColumns.filter((i) =>
-        valid.has(i),
-      );
+      sheet.outline.collapsedColumns = sheet.outline.collapsedColumns.filter((i) => valid.has(i));
   }
   applyHidden(sheet);
   return { workbook: next, changed, info: outlineInfo(next, options) };
@@ -365,11 +363,7 @@ function cellValue(sheet: SheetWorksheet, row: number, column: number): unknown 
   return sheet.cellData[String(row)]?.[String(column)]?.v ?? null;
 }
 
-function resolveColumn(
-  sheet: SheetWorksheet,
-  range: SheetRange,
-  input: string | number,
-): number {
+function resolveColumn(sheet: SheetWorksheet, range: SheetRange, input: string | number): number {
   if (typeof input === 'number') return input;
   const trimmed = input.trim();
   // Header names win over column letters ("Qty" is a header, not QTY).
@@ -502,7 +496,10 @@ export function applySubtotals(workbook: SheetWorkbook, options: SubtotalOptions
     bold: boolean,
   ) => {
     sheet.cellData[String(row)] ??= {};
-    const cols = sheet.cellData[String(row)] as Record<string, { v?: unknown; f?: string; s?: unknown }>;
+    const cols = sheet.cellData[String(row)] as Record<
+      string,
+      { v?: unknown; f?: string; s?: unknown }
+    >;
     cols[String(labelColumn)] = { v: label, ...(bold ? { s: { bl: 1 } } : {}) };
     for (const column of valueColumns) {
       const letters = columnLetters(column);
@@ -517,9 +514,7 @@ export function applySubtotals(workbook: SheetWorkbook, options: SubtotalOptions
   const breaks: number[] = [];
   for (const { run } of inserted) {
     const above = inserted.filter((entry) =>
-      summaryBelow
-        ? entry.run.end < run.start
-        : entry.run.start < run.start || entry.run === run,
+      summaryBelow ? entry.run.end < run.start : entry.run.start < run.start || entry.run === run,
     ).length;
     const grandAbove = summaryBelow ? 0 : 1;
     const detailStart = run.start + above + grandAbove;

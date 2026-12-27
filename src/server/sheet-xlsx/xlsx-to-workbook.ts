@@ -1,11 +1,43 @@
 import ExcelJS from 'exceljs';
+import JSZip from 'jszip';
 import type { SheetWorkbook, SheetWorksheet } from '../../lib/sheet-model';
 import { excelCellToSheetCell } from './excel-cell-to-sheet-cell';
 import { parseCellRange } from './parse-cell-range';
 
+/**
+ * ExcelJS drops rowBreaks in its worksheet model setter on import,
+ * so manual page breaks are read from the sheet XML directly
+ * (workbook.xml sheet order -> rels target -> <rowBreaks><brk id>).
+ * Break id N = break before 0-based row N.
+ */
+async function readRowBreaks(bytes: Buffer): Promise<number[][]> {
+  try {
+    const zip = await JSZip.loadAsync(bytes);
+    const workbookXml = await zip.file('xl/workbook.xml')?.async('string');
+    const relsXml = await zip.file('xl/_rels/workbook.xml.rels')?.async('string');
+    if (!workbookXml || !relsXml) return [];
+    const targets = new Map<string, string>();
+    for (const match of relsXml.matchAll(/Id="([^"]+)"[^>]*Target="([^"]+)"/g)) {
+      targets.set(match[1] as string, match[2] as string);
+    }
+    const breaks: number[][] = [];
+    for (const match of workbookXml.matchAll(/<sheet[^>]*r:id="([^"]+)"/g)) {
+      const target = targets.get(match[1] as string) ?? '';
+      const path = target.startsWith('/') ? target.slice(1) : `xl/${target.replace(/^\.\//, '')}`;
+      const xml = await zip.file(path)?.async('string');
+      const section = xml?.match(/<rowBreaks[^>]*>(.*?)<\/rowBreaks>/)?.[1] ?? '';
+      breaks.push([...section.matchAll(/<brk[^>]*\bid="(\d+)"/g)].map((brk) => Number(brk[1])));
+    }
+    return breaks;
+  } catch {
+    return [];
+  }
+}
+
 export async function xlsxToWorkbook(bytes: Buffer, name: string): Promise<SheetWorkbook> {
   const wb = new ExcelJS.Workbook();
   await wb.xlsx.load(bytes as unknown as ExcelJS.Buffer);
+  const rowBreaksBySheet = await readRowBreaks(bytes);
   const sheets: Record<string, SheetWorksheet> = {};
   const sheetOrder: string[] = [];
   wb.eachSheet((ws, index) => {
@@ -95,7 +127,7 @@ export async function xlsxToWorkbook(bytes: Buffer, name: string): Promise<Sheet
         columnLevels,
         collapsedRows: [],
         collapsedColumns: [],
-        rowBreaks: (ws.rowBreaks ?? []).map((brk) => brk.id),
+        rowBreaks: rowBreaksBySheet[index - 1] ?? [],
       },
       conditionalFormats: (
         (

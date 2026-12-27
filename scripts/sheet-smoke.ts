@@ -536,3 +536,50 @@ const tableBytes = await workbookToXlsx(table13);
 const tableRoundTrip = await xlsxToWorkbook(tableBytes, 'Slice13');
 assert(listTables(tableRoundTrip).tables[0]?.name === 'Sales', 'slice13 table xlsx round-trips');
 console.log('sheet slice13 smoke: all ok');
+
+// Slice 14: Data > Outline & Subtotal.
+import {
+  applySubtotals,
+  groupRange,
+  outlineInfo,
+  removeSubtotals,
+  setGroupCollapsed,
+} from '../src/lib/sheet-outline';
+
+const wb14 = blankWorkbook('Slice14');
+const sheet14 = wb14.sheets[wb14.sheetOrder[0]];
+sheet14.cellData = {
+  '0': { '0': { v: 'Region', t: 1 }, '1': { v: 'Qty', t: 1 } },
+  '1': { '0': { v: 'North', t: 1 }, '1': { v: 10, t: 2 } },
+  '2': { '0': { v: 'North', t: 1 }, '1': { v: 20, t: 2 } },
+  '3': { '0': { v: 'South', t: 1 }, '1': { v: 5, t: 2 } },
+};
+const subtotal14 = applySubtotals(wb14, {
+  range: 'A1:B4',
+  groupByColumn: 'Region',
+  columns: ['Qty'],
+  pageBreakBetween: true,
+});
+assert(subtotal14.groups === 2, 'slice14 subtotal groups');
+const computed14 = new Map(calculateWorkbook(subtotal14.workbook).map((c) => [c.ref, c]));
+assert(computed14.get('B4')?.value === 30, 'slice14 North subtotal computes');
+assert(computed14.get('B7')?.value === 35, 'slice14 grand total computes');
+const collapsed14 = setGroupCollapsed(subtotal14.workbook, {
+  axis: 'rows',
+  summaryIndex: 3,
+  collapsed: true,
+}).workbook;
+assert(
+  collapsed14.sheets[collapsed14.sheetOrder[0]]?.rowData['1']?.hd === 1,
+  'slice14 collapse hides detail',
+);
+const outlineBytes = await workbookToXlsx(collapsed14);
+const outlineRoundTrip = await xlsxToWorkbook(outlineBytes, 'Slice14');
+const rtInfo = outlineInfo(outlineRoundTrip);
+assert(rtInfo.maxRowLevel === 2, 'slice14 outline levels xlsx round-trip');
+assert(rtInfo.rowBreaks.length === 1, 'slice14 row breaks xlsx round-trip');
+const grouped14 = groupRange(wb14, { range: 'A2:A3', axis: 'rows' });
+assert(grouped14.info.rowGroups.length === 1, 'slice14 group rows');
+const removed14 = removeSubtotals(subtotal14.workbook);
+assert(removed14.removed === 3, 'slice14 remove subtotals');
+console.log('sheet slice14 smoke: all ok');

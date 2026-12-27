@@ -36,9 +36,8 @@ function workbook(): SheetWorkbook {
   return wb;
 }
 
-const sheetOf = (wb: SheetWorkbook) => wb.sheets[wb.sheetOrder[0] as string] as NonNullable<
-  SheetWorkbook['sheets'][string]
->;
+const sheetOf = (wb: SheetWorkbook) =>
+  wb.sheets[wb.sheetOrder[0] as string] as NonNullable<SheetWorkbook['sheets'][string]>;
 
 describe('sheet outline', () => {
   test('group, collapse hides detail, expand restores', () => {
