@@ -163,6 +163,60 @@ export interface BlenderShaderNodeTree {
   links: BlenderShaderLink[];
 }
 
+/** Image data-block (slice 23, §8): generated images compute
+ * pixels deterministically from generatedType until painted or
+ * uploaded, then materialise as packed RGBA (base64, row-major,
+ * top row first, sRGB bytes). External images keep a filepath;
+ * packed pixels are the reloadable copy. Engine: images.ts. */
+export type BlenderImageSource = 'generated' | 'packed' | 'external';
+export type BlenderGeneratedImageType = 'blank' | 'uvGrid' | 'colorGrid';
+export type BlenderImageColorSpace = 'sRGB' | 'linear' | 'nonColor' | 'acescg';
+export type BlenderImageAlphaMode = 'straight' | 'premultiplied' | 'none';
+export type BlenderImageInterpolation = 'linear' | 'closest' | 'cubic' | 'smart';
+export type BlenderImageExtension = 'repeat' | 'clip' | 'extend' | 'mirror';
+
+export interface BlenderImage {
+  id: string;
+  name: string;
+  width: number;
+  height: number;
+  source: BlenderImageSource;
+  generatedType: BlenderGeneratedImageType;
+  /** Blank generated fill, linear RGBA. */
+  generatedColor: [number, number, number, number];
+  colorSpace: BlenderImageColorSpace;
+  alphaMode: BlenderImageAlphaMode;
+  interpolation: BlenderImageInterpolation;
+  extension: BlenderImageExtension;
+  fakeUser: boolean;
+  filepath?: string | undefined;
+  /** Packed RGBA bytes, base64; absent while purely generated. */
+  pixelsBase64?: string | undefined;
+}
+
+/** Texture paint slot (slice 23): one image layer feeding a
+ * Principled channel; slots composite in stack order. */
+export type BlenderPaintChannel = 'baseColor' | 'roughness' | 'metallic' | 'normal' | 'emission';
+export type BlenderPaintBlendMode =
+  | 'mix'
+  | 'multiply'
+  | 'add'
+  | 'subtract'
+  | 'overlay'
+  | 'screen'
+  | 'darken'
+  | 'lighten';
+
+export interface BlenderPaintSlot {
+  id: string;
+  name: string;
+  channel: BlenderPaintChannel;
+  imageId: string | null;
+  blendMode: BlenderPaintBlendMode;
+  opacity: number;
+  uvMap: string;
+}
+
 /** Material data-block (slice 21): shared by every slot that links
  * it, fake-user keeps it alive with zero users, as in Blender. */
 export interface BlenderMaterial {
@@ -185,6 +239,9 @@ export interface BlenderMaterial {
   fakeUser: boolean;
   /** Shader graph (slice 22); absent = Principled defaults only. */
   nodeTree?: BlenderShaderNodeTree | undefined;
+  /** Texture paint layer stack (slice 23). */
+  paintSlots?: BlenderPaintSlot[] | undefined;
+  activePaintSlot?: number | undefined;
 }
 
 /** One material slot on an object; link 'data' shares the slot list
@@ -739,6 +796,8 @@ export interface BlenderSceneDocument {
   brushAssets?: import('./brush-assets').BrushAsset[];
   /** Material data-blocks (slice 21, §8); absent on older scenes. */
   materials?: BlenderMaterial[] | undefined;
+  /** Image data-blocks (slice 23, §8); absent on older scenes. */
+  images?: BlenderImage[] | undefined;
 }
 
 export const identityTransform = (): BlenderTransform => ({

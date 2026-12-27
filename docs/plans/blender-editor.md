@@ -1,6 +1,34 @@
 # Plan + contract: Blender-parity 3D editor panel
 
-Status: slice 22 implemented 2026-12-27 (§8 shader node graph
+Status: slice 23 in progress 2026-12-27 (§8 image data-blocks +
+texture paint slots. Contract: scene document
+`images: BlenderImage[]` data-blocks (id/name, width/height
+<=512, source generated|packed|external, generatedType
+blank|uvGrid|colorGrid, colour space sRGB|linear|nonColor|acescg,
+alphaMode straight|premultiplied|none, interpolation
+linear|closest|cubic|smart, extension repeat|clip|extend|mirror,
+fakeUser, filepath, packed RGBA pixels as base64; generated
+images compute pixels deterministically until painted/uploaded,
+then materialise packed). Materials carry
+`paintSlots: [{id,name,channel,imageId,blendMode,opacity,uvMap}]`
++ `activePaintSlot`, channels baseColor|roughness|metallic|
+normal|emission, blend mix|multiply|add|subtract|overlay|
+screen|darken|lighten. Engine `src/lib/blender/images.ts`:
+junk-tolerant normalisation (unique ids/names, dangling paint
+slots nulled), generated pixel patterns, sampling with
+extension/interpolation/colour-space conversion, UV paint
+strokes (dabs, radius, strength, falloff, blend), paint-slot
+operators + per-channel layer composite, user statistics.
+Image/Environment shader nodes sample real image data-blocks
+(props.image = id or name; node props override sampling);
+viewport maps the base-colour paint composite (or image node)
+through UVs; glTF export embeds baseColorTexture PNG.
+Procedures `blender.images/imageCreate/imageUpload/imageUpdate/
+imageOperator/imageSample/paintSlotOperator/texturePaintStroke`
+auto-MCP; Image + texture paint section in Material properties
+(generate/upload, settings, paint-slot stack, UV canvas painting).
+Baking + node groups are the next §8 slices).
+Slice 22 implemented 2026-12-27 (§8 shader node graph
 core. Contract: `BlenderMaterial.nodeTree { nodes, links }` —
 typed sockets (shader/color/float/vector, implicit conversion
 between the value types), 60+ node catalogue as data

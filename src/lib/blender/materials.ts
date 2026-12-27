@@ -1,3 +1,4 @@
+import { normalizeImages } from './images';
 import type {
   BlenderMaterial,
   BlenderMaterialSlot,
@@ -190,6 +191,10 @@ export function normalizeMaterial(value: unknown): BlenderMaterial {
     ...(m.nodeTree && Array.isArray(m.nodeTree.nodes) && Array.isArray(m.nodeTree.links)
       ? { nodeTree: m.nodeTree }
       : {}),
+    // Paint slots (slice 23) are cleaned against image data-blocks
+    // by normalizeImages; preserve them verbatim here.
+    ...(Array.isArray(m.paintSlots) ? { paintSlots: m.paintSlots } : {}),
+    ...(typeof m.activePaintSlot === 'number' ? { activePaintSlot: m.activePaintSlot } : {}),
   };
 }
 
@@ -205,6 +210,7 @@ export function normalizeMaterials(document: BlenderSceneDocument): BlenderMater
     materials.push(material);
   }
   document.materials = materials;
+  normalizeImages(document);
   for (const object of document.objects) normalizeObjectSlots(object, materials);
   return materials;
 }

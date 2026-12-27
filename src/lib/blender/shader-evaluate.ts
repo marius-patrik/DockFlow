@@ -1,5 +1,7 @@
+import { sampleEnvironment, sampleImage } from './images';
 import { linearToHex, normalizePrincipled } from './materials';
 import type {
+  BlenderImage,
   BlenderMaterial,
   BlenderPrincipledBsdf,
   BlenderShaderNode,
@@ -152,6 +154,7 @@ function blendClosures(a: ShaderClosure, b: ShaderClosure, fac: number): ShaderC
 }
 
 interface Context {
+  images: BlenderImage[];
   tree: BlenderShaderNodeTree;
   sample: Required<Omit<ShaderSample, 'attributes'>> & { attributes: Record<string, Vec3> };
   principled: BlenderPrincipledBsdf;
@@ -178,12 +181,14 @@ function asVector(value: Value | undefined, fallback: Vec3): Vec3 {
 export function evaluateShaderTree(
   material: BlenderMaterial,
   sample: ShaderSample = {},
+  images: BlenderImage[] = [],
 ): ShaderEvaluation {
   const principled = normalizePrincipled(material.principled);
   const tree = material.nodeTree
     ? normalizeShaderTree(material.nodeTree)
     : { nodes: [], links: [] };
   const ctx: Context = {
+    images,
     tree,
     principled,
     cache: new Map(),
@@ -246,9 +251,10 @@ export function evaluateShaderTree(
 export function effectiveMaterial(
   material: BlenderMaterial,
   sample: ShaderSample = {},
+  images: BlenderImage[] = [],
 ): BlenderMaterial {
   if (!material.useNodes || !material.nodeTree) return material;
-  return { ...material, principled: evaluateShaderTree(material, sample).principled };
+  return { ...material, principled: evaluateShaderTree(material, sample, images).principled };
 }
 
 function inputValue(ctx: Context, node: BlenderShaderNode, socket: string): Value | undefined {
@@ -547,17 +553,34 @@ function evaluateNode(ctx: Context, node: BlenderShaderNode): Map<string, Value>
       break;
     case 'imageTexture':
     case 'environmentTexture': {
-      // Image data-blocks land in the next §8 slice; until then the
-      // node reports its placeholder colour honestly via props.
+      // Slice 23: sample the real image data-block (props.image is
+      // an id or name); node props override sampling settings.
+      // Unassigned/missing images show Blender's magenta.
       const p = texVector();
-      const checker = (Math.floor(p[0] * 8) + Math.floor(p[1] * 8)) % 2 === 0;
-      const value: Vec3 = node.props.image
-        ? [0.8, 0.2, 0.8]
-        : checker
-          ? [0.8, 0.8, 0.8]
-          : [0.2, 0.2, 0.2];
-      putC('Color', value);
-      putF('Alpha', 1);
+      const ref = typeof node.props.image === 'string' ? node.props.image : '';
+      const image =
+        ctx.images.find((i) => i.id === ref) ?? ctx.images.find((i) => i.name === ref);
+      if (!image) {
+        putC('Color', [0.8, 0.2, 0.8]);
+        putF('Alpha', 1);
+        break;
+      }
+      const sampled =
+        node.type === 'environmentTexture'
+          ? sampleEnvironment(image, p)
+          : sampleImage(image, [p[0], p[1]], {
+              ...(typeof node.props.extension === 'string'
+                ? { extension: node.props.extension as never }
+                : {}),
+              ...(typeof node.props.interpolation === 'string'
+                ? { interpolation: node.props.interpolation as never }
+                : {}),
+              ...(typeof node.props.colorSpace === 'string'
+                ? { colorSpace: node.props.colorSpace as never }
+                : {}),
+            });
+      putC('Color', sampled.color);
+      putF('Alpha', sampled.alpha);
       break;
     }
     case 'skyTexture': {
@@ -1276,7 +1299,12 @@ function convert(value: Value, type: 'shader' | 'color' | 'float' | 'vector'): V
 
 /** Deterministic UV-space preview thumbnail: evaluated base
  * colour (+ emission) on a grid, as SVG. */
-export function shaderPreviewSvg(material: BlenderMaterial, size = 160, cells = 16): string {
+export function shaderPreviewSvg(
+  material: BlenderMaterial,
+  size = 160,
+  cells = 16,
+  images: BlenderImage[] = [],
+): string {
   const cell = size / cells;
   const rects: string[] = [];
   for (let y = 0; y < cells; y++) {
@@ -1284,7 +1312,7 @@ export function shaderPreviewSvg(material: BlenderMaterial, size = 160, cells = 
       const evaluation = evaluateShaderTree(material, {
         uv: [(x + 0.5) / cells, 1 - (y + 0.5) / cells],
         position: [(x + 0.5) / cells - 0.5, (y + 0.5) / cells - 0.5, 0],
-      });
+      }, images);
       const p = evaluation.principled;
       const color: Vec3 = [
         clamp(p.baseColor[0] + p.emissionColor[0] * p.emissionStrength),
