@@ -44,6 +44,10 @@ Baseline 2026-12-27: 149 first-party TS/TSX files, ~55.6k lines
   (`marker`, `dash-array`, `to-rf-nodes`, `to-rf-edges`, `from-rf`), node/edge/
   palette/inspector/shape/label components and the visual CSS extracted verbatim;
   `filesOver1200Lines` ratchet 13 → 12. Behaviour identical (mechanical move).
+- [x] `src/lib/diagram-model.ts` (1078) split one function per file into
+  `src/lib/diagram/` (types, palette, metadata, generate/parse Mermaid,
+  layout, fit-groups, templates); original path is a migration barrel.
+  Behaviour identical (diagram-model unit tests 12/12).
 
 ## Worst offenders (multi-function / oversized)
 
@@ -57,7 +61,6 @@ Baseline 2026-12-27: 149 first-party TS/TSX files, ~55.6k lines
 | `src/panels/DocumentPanel.tsx` | 1739 | 2 | Extract modes (wysiwyg/source/pdf) into `components/document/*`. |
 | `src/panels/KeychainPanel.tsx` | 1521 | 1 | Extract item list/detail/dialogs into `components/keychain/*`. |
 | `src/panels/BrowserPanel.tsx` | 1224 | 2 | Extract address bar, tab strip, devtools into `components/browser/*`. |
-| `src/lib/diagram-model.ts` | 1079 | 10 | `diagram/parse-mermaid.ts`, `generate-mermaid.ts`, `layout-model.ts`, types file. |
 | `src/server/browser.ts` | 1031 | 13 | Split fetch/wisp/downloads/assets into named files. |
 | `src/lib/theme.ts` | 778 | 10 | Registry exception for variables; split apply/parse/presets functions out. |
 | `src/components/AnimatedIcon.tsx` | 272 | 55 | Icon registry exception; consider generated index. |
