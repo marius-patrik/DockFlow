@@ -243,9 +243,9 @@
 - [ ] Edit shape points, change shape, merge shapes (union/combine/fragment/intersect/subtract) — partial 2026-12-27: change shape keeping text/format landed; edit-points and boolean merge remain
 - [ ] Scribble / freeform shape — partial 2026-12-27: freeform polygon in the catalogue; freehand scribble drawing remains
 - [x] Icons: insert from icon library, recolour, convert to shape — built-in 31-icon stroke library with diacritics-folded EN/CS/SK search, recolour via outline colour, convert-to-shape keeping format, server `document.insert.icons` auto-MCP 2026-12-27
-- [ ] SmartArt: list, process, cycle, hierarchy, relationship, matrix, pyramid, picture
-- [ ] SmartArt text pane, add/remove/reorder shapes, promote/demote
-- [ ] SmartArt layouts, colours, styles, reset graphic, convert to shapes/text
+- [x] SmartArt: list, process, cycle, hierarchy, relationship, matrix, pyramid, picture — SmartArt bar category gallery over `src/lib/document/smartart.ts` (8 categories × 3 layouts = 24, computed geometry + deterministic SVG, picture layouts draw item icons), block atom node at real cm size, server `document.insert.smartArtCatalogue/smartArt` auto-MCP, Typst marker + outline box fallback round-trip unit-tested + real compile verified 2026-12-27
+- [x] SmartArt text pane, add/remove/reorder shapes, promote/demote — per-item text rows with move up/down, promote/demote (level 0–2, first item pinned level 0, no level jumps), add/remove; pure operations unit-tested 2026-12-27
+- [x] SmartArt layouts, colours, styles, reset graphic, convert to shapes/text — layout switch keeps every item, 6 colour schemes, 4 styles (simple/polished/intense/outline), reset graphic, convert to outline text paragraphs or to DocumentShape nodes at computed geometry, alt text; EN/CS/SK 2026-12-27
 - [ ] Charts: column, bar, line, pie, doughnut, area, scatter, bubble, stock, surface, radar, treemap, sunburst, histogram, box-and-whisker, waterfall, funnel, map, combo
 - [ ] Chart data editor (embedded sheet), edit data in external sheet
 - [ ] Chart elements: title, axis titles, legend, data labels, data table, gridlines, trendline, error bars
