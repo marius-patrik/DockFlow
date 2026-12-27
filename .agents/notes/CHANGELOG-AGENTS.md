@@ -5616,3 +5616,5 @@ Older entries: `docs/maintenance-log-archive.md`.
   (327 checked / 462 open on branch); 6 honest partials annotated
   (vision-AI alt, tagged-PDF binary, app-wide keyboard/announcements,
   captions node, save/export gate wiring).
+
+- 2026-12-27: Icon sizes consolidated to exactly three shared tokens (`--icon-size-sm`/`--icon-size`/`--icon-size-lg`, small/large derive from base unless pinned); surface-specific icon-size vars removed, numeric/class sizes bucket, gate `tests/unit/icon-size-tokens.test.ts`, contract `docs/plans/icon-size-tokens.md`.
