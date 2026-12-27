@@ -16,6 +16,7 @@ import { GitHubSection } from '@/components/source-control/GitHubSection';
 import { Tip } from '@/components/Tip';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
+import {
   Dialog,
   DialogContent,
   DialogDescription,

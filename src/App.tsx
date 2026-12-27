@@ -134,6 +134,7 @@ import {
 } from '@/lib/settings-save-queue';
 import { reportSyncFailure, reportSyncStart, reportSyncSuccess } from '@/lib/sync-status';
 import { resolveToastDurationMs } from '@/lib/toast/resolve-toast-duration';
+import {
   ensureBuiltinProfile,
   parseProfileState,
   profileActivationPatch,

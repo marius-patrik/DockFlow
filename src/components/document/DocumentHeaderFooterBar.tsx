@@ -262,13 +262,6 @@ export function DocumentHeaderFooterBar({
                 ))}
               </select>
             </label>
-            <label htmlFor="hf-start-at" className="flex flex-col gap-0.5 text-xs">
-              <span className="text-muted-foreground">
-                {t('document.hfStartAt', 'Start at (blank = continue)')}
-              </span>
-              <Input
-                id="hf-start-at"
-                type="number"
             <label htmlFor="document-hf-start-at" className="flex flex-col gap-0.5 text-xs">
               <span className="text-muted-foreground">
                 {t('document.hfStartAt', 'Start at (blank = continue)')}
