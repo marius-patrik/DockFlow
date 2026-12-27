@@ -1,5 +1,12 @@
 import { describe, expect, test } from 'bun:test';
 import {
+  addAppearanceItem,
+  clearAppearance,
+  duplicateAppearanceItem,
+  moveAppearanceItem,
+  removeAppearanceItem,
+} from '../../src/lib/illustrator/appearance';
+import {
   appearanceRows,
   appearanceTarget,
   applyGraphicStyleToNodes,
@@ -293,5 +300,26 @@ describe('default appearance (§7)', () => {
     const roundTripped = normalizeDocument(JSON.parse(JSON.stringify(doc)));
     expect(roundTripped.nodes[0].appearance.stackOrder).toEqual(['fx-warp']);
     expect(appearanceRows(roundTripped.nodes[0].appearance)[0].id).toBe('fx-warp');
+  });
+});
+
+describe('appearance item stack operations', () => {
+  test('duplicate inserts a fresh-id copy above the original', () => {
+    const base = addAppearanceItem(clearAppearance(), 'fill');
+    const id = base.items[0]!.id;
+    const dup = duplicateAppearanceItem(base, id);
+    expect(dup.items).toHaveLength(2);
+    expect(dup.items[1]!.id).toBe(id);
+    expect(dup.items[0]!.id).not.toBe(id);
+    expect(duplicateAppearanceItem(base, 'missing')).toBe(base);
+  });
+  test('remove and move respect stack bounds', () => {
+    let base = addAppearanceItem(clearAppearance(), 'fill');
+    base = addAppearanceItem(base, 'stroke');
+    const [top, bottom] = [base.items[0]!.id, base.items[1]!.id];
+    expect(moveAppearanceItem(base, top, -1)).toBe(base);
+    expect(moveAppearanceItem(base, bottom, 1)).toBe(base);
+    expect(moveAppearanceItem(base, top, 1).items.map((i) => i.id)).toEqual([bottom, top]);
+    expect(removeAppearanceItem(base, top).items.map((i) => i.id)).toEqual([bottom]);
   });
 });

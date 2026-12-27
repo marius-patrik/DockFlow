@@ -4060,3 +4060,17 @@ Older entries: `docs/maintenance-log-archive.md`.
   pruned to pointers (468→449 lines). Baselines shrunk to match
   (tsExpectError 4→1, paletteColorClasses 11→5, agentsMdLines 460→450)
   — tier-3 gate/baseline edits flagged for Patrik review on merge.
+- 2026-12-27 integration verify 5 results: `verify.ts --quick` 71 pass /
+  6 fail (lint, typecheck OOM 137 under load, ratchets, coverage,
+  knip, image smoke). Fixed fresh: duplicate `useSetting` import in
+  ShellLayout (lint error-level now clean), 6 knip dead exports covered
+  by unit tests (appearance stack ops, search labels, metadata merge —
+  which exposed and fixed genre-patch being ignored), image-smoke
+  document-health assertion used a stale pre-develop layer count
+  (smoke now all-ok, knip 60 baseline / 0 fresh). Remaining:
+  typecheck OOM under parallel load, coverage unit run failing under
+  coverage+load (plain unit step passed; coverage itself 83.62% lines /
+  84.96% functions, above floors), ratchets biomeIgnore 132/93 and
+  god-files (maxFileLines 6402/2236, filesOver800 105/31,
+  filesOver1200 36/12) pre-existing. Full verify (build/bundle/
+  headless) not run — load.
