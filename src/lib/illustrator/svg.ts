@@ -1,6 +1,7 @@
 import { paintBaseColor } from './appearance';
 import { expandStrokeItem } from './brushes';
 import { evaluateDocument } from './evaluate';
+import { svgSlug } from './web-export';
 import {
   type Anchor,
   type Appearance,
@@ -537,8 +538,18 @@ function strokeAttrs(style: StrokeStyle): string {
     .filter(Boolean)
     .join(' ');
 }
-export function exportSvg(doc: VectorDocument): string {
-  const board = doc.artboards[0] ?? { x: 0, y: 0, width: 800, height: 600, name: 'Artboard' };
+export interface ExportSvgOptions {
+  /** Render region (artboard/asset/slice export); default first artboard. */
+  viewBox?: { x: number; y: number; width: number; height: number };
+  /** Only these top-level nodes (asset export). */
+  nodeIds?: string[];
+  /** Background rect colour (slice/matte background). */
+  background?: string;
+}
+
+export function exportSvg(doc: VectorDocument, options: ExportSvgOptions = {}): string {
+  const board = options.viewBox ??
+    doc.artboards[0] ?? { x: 0, y: 0, width: 800, height: 600, name: 'Artboard' };
   const defs: string[] = [];
   let defCounter = 0;
   const paintRef = (paint: Paint, node: VectorNode): string => {
@@ -590,6 +601,25 @@ export function exportSvg(doc: VectorDocument): string {
     return `url(#${id})`;
   };
   const renderNode = (node: VectorNode, indent: string): string[] => {
+    const parts = renderNodeRaw(node, indent);
+    if (parts.length === 0) return parts;
+    // Accessibility + web (§22/§24): alt/title/desc, decorative, hyperlink.
+    const label = node.decorative ? '' : (node.altText ?? '');
+    const title = label ? `${indent}<title>${esc(label)}</title>` : '';
+    const desc = label ? `${indent}<desc>${esc(label)}</desc>` : '';
+    const aria = node.decorative
+      ? ' aria-hidden="true"'
+      : label
+        ? ` role="img" aria-label="${esc(label)}"`
+        : '';
+    if (!node.hyperlink && !label && !node.decorative) return parts;
+    const inner = [title, desc, ...parts].filter(Boolean);
+    if (node.hyperlink) {
+      return [`${indent}<a href="${esc(node.hyperlink)}"${aria}>`, ...inner, `${indent}</a>`];
+    }
+    return [`${indent}<g${aria}>`, ...inner, `${indent}</g>`];
+  };
+  const renderNodeRaw = (node: VectorNode, indent: string): string[] => {
     if (!node.visible) return [];
     // Live effects and envelope/blend/repeat containers export as their
     // evaluated artwork (parameters stay in the Dockflow document).
@@ -600,7 +630,7 @@ export function exportSvg(doc: VectorDocument): string {
       );
     }
     if (node.kind === 'group') {
-      const attrs: string[] = [`id="${esc(node.name)}"`];
+      const attrs: string[] = [`id="${svgSlug(node.name)}" class="${svgSlug(node.name)}"`];
       if (node.appearance.opacity < 1) attrs.push(`opacity="${round(node.appearance.opacity)}"`);
       const styles: string[] = [];
       if (node.appearance.blendMode && node.appearance.blendMode !== 'normal')
@@ -660,7 +690,7 @@ export function exportSvg(doc: VectorDocument): string {
           ? ` clip-path="inset(${round(crop.top * 100)}% ${round(crop.right * 100)}% ${round(crop.bottom * 100)}% ${round(crop.left * 100)}%)"`
           : '';
       return [
-        `${indent}<image id="${esc(node.name)}" href="${esc(href)}" x="${round(node.x)}" y="${round(node.y)}" width="${round(node.width)}" height="${round(node.height)}" preserveAspectRatio="none"${opacity}${clip}/>`,
+        `${indent}<image id="${svgSlug(node.name)}" class="${svgSlug(node.name)}" href="${esc(href)}" x="${round(node.x)}" y="${round(node.y)}" width="${round(node.width)}" height="${round(node.height)}" preserveAspectRatio="none"${opacity}${clip}/>`,
       ];
     }
     const parts: string[] = [];
@@ -709,12 +739,12 @@ export function exportSvg(doc: VectorDocument): string {
         const rule =
           node.kind === 'path' && node.fillRule === 'evenodd' ? ' fill-rule="evenodd"' : '';
         parts.push(
-          `${indent}<path id="${esc(node.name)}" d="${d}" fill="${esc(ref)}" fill-opacity="${opacity}" stroke="none"${rule}${blend}/>`,
+          `${indent}<path id="${svgSlug(node.name)}" class="${svgSlug(node.name)}" d="${d}" fill="${esc(ref)}" fill-opacity="${opacity}" stroke="none"${rule}${blend}/>`,
         );
       } else {
         const style = item.stroke ?? defaultStrokeStyle();
         parts.push(
-          `${indent}<path id="${esc(node.name)}" d="${d}" fill="none" stroke="${esc(ref)}" stroke-opacity="${opacity}" ${strokeAttrs(style)}${blend}/>`,
+          `${indent}<path id="${svgSlug(node.name)}" class="${svgSlug(node.name)}" d="${d}" fill="none" stroke="${esc(ref)}" stroke-opacity="${opacity}" ${strokeAttrs(style)}${blend}/>`,
         );
       }
     }
@@ -734,7 +764,15 @@ export function exportSvg(doc: VectorDocument): string {
       '    </symbol>',
     );
   }
-  const parts = doc.nodes.flatMap((node) => renderNode(node, '  '));
+  const exportNodes = options.nodeIds
+    ? doc.nodes.filter((node) => options.nodeIds?.includes(node.id))
+    : doc.nodes;
+  const parts = exportNodes.flatMap((node) => renderNode(node, '  '));
+  if (options.background) {
+    parts.unshift(
+      `  <rect x="${board.x}" y="${board.y}" width="${board.width}" height="${board.height}" fill="${esc(options.background)}"/>`,
+    );
+  }
   const metadata = encodeURIComponent(
     JSON.stringify({
       swatches: doc.swatches,
