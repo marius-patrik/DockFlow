@@ -205,7 +205,7 @@ export function GitPanel() {
   // Omnibar: changed-file + branch search; selecting a file opens its diff,
   // selecting a branch checks it out.
   const client = useTRPCClient();
-  const sendDiffTo = async (destination: 'percy' | 'chat') => {
+  const sendDiffTo = async (destination: 'assistant' | 'chat') => {
     const captured = await client.context.capture.mutate({ kind: 'diff', staged: true });
     sendItemsToComposer(captured.items, {
       destination: { kind: destination },
@@ -278,11 +278,11 @@ export function GitPanel() {
           onSelect: () => window.dispatchEvent(new CustomEvent('dockflow:create-pr')),
         },
         {
-          id: 'git-action:send-diff-percy',
-          label: 'Send staged diff to Percy',
+          id: 'git-action:send-diff-assistant',
+          label: 'Send staged diff to Assistant',
           icon: GitBranchAnimated,
           group: 'Actions',
-          onSelect: () => void sendDiffTo('percy'),
+          onSelect: () => void sendDiffTo('assistant'),
         },
         {
           id: 'git-action:send-diff-chat',
@@ -317,11 +317,11 @@ export function GitPanel() {
     handler: () => window.dispatchEvent(new CustomEvent('dockflow:create-pr')),
   });
   useKeyCommand({
-    id: 'git.send-staged-diff-percy',
-    label: 'Send staged diff to Percy',
+    id: 'git.send-staged-diff-assistant',
+    label: 'Send staged diff to Assistant',
     category: 'Source Control',
     defaultBinding: '',
-    handler: () => void sendDiffTo('percy'),
+    handler: () => void sendDiffTo('assistant'),
   });
 
   useToolbarContributions('git', {

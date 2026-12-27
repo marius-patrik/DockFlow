@@ -8,25 +8,36 @@ import { user } from '../db/auth-schema';
 import { protectedProcedure, requireDb, t } from './procedure';
 
 /**
- * Percy bridge: a file-based mailbox between Dockflow's Chat panel and
- * Percy (Patrik's Muse agent). Dockflow writes inbox/<id>.json, Percy
+ * Assistant bridge: a file-based mailbox between Dockflow's Chat panel and
+ * the user's own assistant agent (any agent that watches the mailbox). Dockflow writes inbox/<id>.json, Assistant
  * answers in outbox/<id>.json, finished exchanges move to processed/.
- * Full protocol: ops/percy-bridge.md.
+ * Full protocol: ops/assistant-bridge.md.
  *
  * Owner-only: the bridge speaks as the machine owner, so only one account
- * may use it — PERCY_BRIDGE_EMAIL if set, otherwise the first registered
- * user in the database.
+ * may use it — DOCKFLOW_OWNER_EMAIL if set, otherwise the first registered
+ * user in the database. Display name: DOCKFLOW_ASSISTANT_NAME (default
+ * 'Assistant'); mailbox: ASSISTANT_BRIDGE_DIR. Legacy PERCY_* env names
+ * are honoured as fallbacks so existing installs keep working.
  */
 
 const ROOT = process.cwd();
 
-export function percyBridgeDir(): string {
-  // Default: ~/workspace/percy-bridge (project lives in ~/workspace/projects/dockflow).
-  return process.env.PERCY_BRIDGE_DIR ?? path.resolve(ROOT, '..', '..', 'percy-bridge');
+/** Display name for the bridged assistant, per-install configurable. */
+export function assistantName(): string {
+  return process.env.DOCKFLOW_ASSISTANT_NAME?.trim() || 'Assistant';
+}
+
+export function assistantBridgeDir(): string {
+  // Default: ~/workspace/assistant-bridge (project lives in ~/workspace/projects/dockflow).
+  return (
+    process.env.ASSISTANT_BRIDGE_DIR ??
+    process.env.PERCY_BRIDGE_DIR ??
+    path.resolve(ROOT, '..', '..', 'assistant-bridge')
+  );
 }
 
 function bridgePaths() {
-  const base = percyBridgeDir();
+  const base = assistantBridgeDir();
   return {
     base,
     inbox: path.join(base, 'inbox'),
@@ -50,8 +61,14 @@ export interface BridgeUser {
 }
 
 /** Is this user the bridge owner? See module docstring for the rule. */
-export async function isPercyOwner(candidate: { id: string; email: string }): Promise<boolean> {
-  const configured = process.env.PERCY_BRIDGE_EMAIL?.trim().toLowerCase();
+export async function isAssistantOwner(candidate: { id: string; email: string }): Promise<boolean> {
+  const configured = (
+    process.env.DOCKFLOW_OWNER_EMAIL ??
+    process.env.ASSISTANT_BRIDGE_EMAIL ??
+    process.env.PERCY_BRIDGE_EMAIL
+  )
+    ?.trim()
+    .toLowerCase();
   if (configured) {
     return candidate.email.trim().toLowerCase() === configured;
   }
@@ -68,17 +85,20 @@ export async function isPercyOwner(candidate: { id: string; email: string }): Pr
   }
 }
 
+/** General machine-owner rule (admin/host gates share it). */
+export const isMachineOwner = isAssistantOwner;
+
 async function requireOwner(candidate: BridgeUser): Promise<void> {
-  if (!(await isPercyOwner(candidate))) {
+  if (!(await isAssistantOwner(candidate))) {
     throw new TRPCError({
       code: 'FORBIDDEN',
-      message: 'The Percy bridge is only available to the machine owner account',
+      message: 'The Assistant bridge is only available to the machine owner account',
     });
   }
 }
 
 /** Write inbox/<uuid>.json atomically (tmp file + rename in the same dir). */
-export async function sendPercyMessage(
+export async function sendAssistantMessage(
   sender: BridgeUser,
   text: string,
   context?: unknown[],
@@ -92,7 +112,7 @@ export async function sendPercyMessage(
     text,
     // Context bus items, additive (docs/plans/context-bus.md §4).
     ...(context && context.length > 0 ? { context } : {}),
-    // Entire app API as MCP (docs/plans/mcp-app-api.md): Percy can call
+    // Entire app API as MCP (docs/plans/mcp-app-api.md): Assistant can call
     // Dockflow directly with the bearer token from Dockflow's .env
     // (DOCKFLOW_MCP_TOKEN); the token itself never enters the payload.
     mcp: {
@@ -107,7 +127,7 @@ export async function sendPercyMessage(
   return { id };
 }
 
-export interface PercyPollResult {
+export interface AssistantPollResult {
   status: 'waiting' | 'working' | 'done' | 'error';
   text?: string | undefined;
 }
@@ -137,7 +157,7 @@ async function exists(file: string): Promise<boolean> {
  * On done/error the inbox+outbox files move to processed/ (best effort)
  * and later polls keep answering from the processed copy.
  */
-export async function pollPercyMessage(id: string): Promise<PercyPollResult> {
+export async function pollAssistantMessage(id: string): Promise<AssistantPollResult> {
   if (!ID_PATTERN.test(id)) {
     return { status: 'error', text: `Invalid bridge message id: ${id}` };
   }
@@ -153,7 +173,7 @@ export async function pollPercyMessage(id: string): Promise<PercyPollResult> {
   }
 
   const rawStatus = typeof outbox.status === 'string' ? outbox.status : 'done';
-  const status: PercyPollResult['status'] =
+  const status: AssistantPollResult['status'] =
     rawStatus === 'working' || rawStatus === 'error' ? rawStatus : 'done';
   const text = typeof outbox.text === 'string' ? outbox.text : undefined;
 
@@ -167,9 +187,10 @@ export async function pollPercyMessage(id: string): Promise<PercyPollResult> {
   return text === undefined ? { status } : { status, text };
 }
 
-export const percyRouter = t.router({
+export const assistantRouter = t.router({
   status: protectedProcedure.query(async ({ ctx }) => ({
-    available: await isPercyOwner(ctx.session.user),
+    available: await isAssistantOwner(ctx.session.user),
+    name: assistantName(),
   })),
 
   send: protectedProcedure
@@ -184,13 +205,13 @@ export const percyRouter = t.router({
       // The conversation id ties the exchange to the Chat panel thread;
       // message persistence itself goes through chat.messages.
       void input.conversationId;
-      return sendPercyMessage(ctx.session.user, input.text);
+      return sendAssistantMessage(ctx.session.user, input.text);
     }),
 
   poll: protectedProcedure
     .input(z.object({ id: z.string().min(1).max(100) }))
     .query(async ({ ctx, input }) => {
       await requireOwner(ctx.session.user);
-      return pollPercyMessage(input.id);
+      return pollAssistantMessage(input.id);
     }),
 });

@@ -846,7 +846,7 @@ const PROBES: {
         `const d = app.activeDocument;
          console.log(d.width, d.height, d.colorMode, d.layers.length, d.channels.map(c=>c.name).join(','));
          d.addGuide('vertical', 16); d.addArtboard('Hero', 0, 0, 64, 48);
-         d.setMetadata({ title: 'Fixture', author: 'Percy', keywords: ['dockflow'] });`,
+         d.setMetadata({ title: 'Fixture', author: 'Assistant', keywords: ['dockflow'] });`,
       );
       if (r.doc.guides?.length !== 1 || r.doc.artboards?.length !== 1)
         throw new Error('guide/artboard not persisted');
