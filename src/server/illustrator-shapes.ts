@@ -13,14 +13,14 @@ import {
   createShapeNode,
   dragShapeBounds,
   expandShape,
+  type ShapeNode,
+  type ShapeSpec,
   shapeBounds,
   shapeProperties,
   shapeSvgElement,
   tildeDuplicateOffsets,
   transformLiveShape,
   updateLiveShape,
-  type ShapeNode,
-  type ShapeSpec,
 } from '../lib/illustrator/shapes';
 import { jsonObjectWithinBytes } from './bounded-json';
 import { protectedProcedure } from './procedure';

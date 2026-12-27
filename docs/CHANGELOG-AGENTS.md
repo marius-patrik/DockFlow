@@ -2105,3 +2105,12 @@ Older entries: `docs/maintenance-log-archive.md`.
   document info/setup, assign-vs-convert profiles, document fonts
   + Find Font; File sidebar + dirty/read-only session wiring;
   8 new `illustrator.*` procedures auto-MCP; unit tests 13/13.
+
+- 2026-12-27: Vector slice 13 live shapes + primitives (parity
+  253 → 273/714): `live` shape parameters (per-corner radius/type,
+  pie, star inner ratio, rotation), pure `shapes.ts` engine
+  (arc/spiral/grids/flare, drag modifiers, Expand Shape, exact SVG
+  elements), shape tools + Shapes sidebar, transform-stays-live,
+  `illustrator.createShape/dragShape/adjustShapeSpec/updateShape/
+  transformShape/expandShape/shapeProperties` auto-MCP; unit tests
+  8/8 + illustrator-smoke all ok.

@@ -153,12 +153,12 @@
 - [ ] Eraser tool (Shift+E): erase artwork, size/angle/roundness/pressure options
 - [x] Scissors tool (C): cut path at anchor or segment point
 - [ ] Knife tool: freehand/straight cut through objects (Alt for straight)
-- [ ] Line Segment tool (\): drag, Shift constrain 45°, dialog click for length/angle/fill
-- [ ] Arc tool: click dialog (length axes, type open/closed, base axis, slope, fill)
-- [ ] Spiral tool: click dialog (radius, decay, segments, style)
-- [ ] Rectangular Grid tool: rows/columns, skew, use outside rectangle as frame
-- [ ] Polar Grid tool: concentric dividers, radial dividers, skew
-- [ ] Flare tool: centre, halo, rings, rays, path; edit flare components
+- [x] Line Segment tool (\): drag, Shift constrain 45°, dialog click for length/angle/fill (slice 13; unit tests + illustrator-smoke)
+- [x] Arc tool: click dialog (length axes, type open/closed, base axis, slope, fill) (slice 13; unit tests + illustrator-smoke)
+- [x] Spiral tool: click dialog (radius, decay, segments, style) (slice 13; unit tests + illustrator-smoke)
+- [x] Rectangular Grid tool: rows/columns, skew, use outside rectangle as frame (slice 13; unit tests + illustrator-smoke)
+- [x] Polar Grid tool: concentric dividers, radial dividers, skew (slice 13; unit tests + illustrator-smoke)
+- [x] Flare tool: centre, halo, rings, rays, path; edit flare components (slice 13; unit tests + illustrator-smoke)
 - [x] Measure tool (§18) shared with drawing workflow — slice 8: measurePoints + panel two-selection readout + measure procedure
 - [ ] Width tool (§11 stroke widths) reachable from drawing tool group
 - [ ] Free Transform tool group (§14) reachable from drawing workflow
@@ -172,26 +172,26 @@
 
 ## 4. Shapes & Primitives
 
-- [ ] Rectangle tool (M): drag, Alt from centre, Shift square, click dialog W/H
-- [ ] Rounded Rectangle: corner radius dialog, arrow keys adjust radius while dragging
-- [ ] Ellipse tool (L): drag, Alt from centre, Shift circle, click dialog
-- [ ] Polygon tool: sides via arrow keys/dialog, radius, star inset n/a
-- [ ] Star tool: points, radius 1/2, Ctrl-drag inner radius, Alt straight sides
-- [ ] Live Shapes: rectangle corner widgets drag per-corner radius + corner type (round/inverted/chamfer)
-- [ ] Live Shapes: ellipse pie widget (start/end angle, Alt symmetric)
-- [ ] Live Shapes: polygon side-count widget + corner radius
-- [ ] Live Shapes: line length/angle widgets; transform widgets on shape
-- [ ] Live Shape properties in Properties/Transform panel (W/H, radii, angles, sides)
-- [ ] Convert Live Shape to regular path (Expand Shape) preserving appearance
-- [ ] Shape remains live after move/scale/rotate/reflect within transform rules
-- [ ] Rectangle/Ellipse/Polygon/Star creation honours current fill/stroke/appearance
-- [ ] Shape corner radius numeric entry per corner with link toggle
-- [ ] Arrow keys during shape drag: sides/points/radius increments per tool
-- [ ] Spacebar while dragging moves shape in progress
-- [ ] ~ (tilde) drag duplicates shape repeatedly along drag
-- [ ] Grid tools produce grouped lines with fill option (§3)
-- [ ] Primitive shapes round-trip to SVG as rect/circle/ellipse/polygon where exact (§26)
-- [ ] Shape bounds use preview bounds vs geometric bounds preference consistently
+- [x] Rectangle tool (M): drag, Alt from centre, Shift square, click dialog W/H (slice 13; unit tests + illustrator-smoke)
+- [x] Rounded Rectangle: corner radius dialog, arrow keys adjust radius while dragging (slice 13; unit tests + illustrator-smoke)
+- [x] Ellipse tool (L): drag, Alt from centre, Shift circle, click dialog (slice 13; unit tests + illustrator-smoke)
+- [x] Polygon tool: sides via arrow keys/dialog, radius, star inset n/a (slice 13; unit tests + illustrator-smoke)
+- [ ] Star tool: points, radius 1/2, Ctrl-drag inner radius, Alt straight sides (slice 13 partial: points + inner/outer radius dialog/panel; Ctrl-drag inner radius + Alt straight sides remain)
+- [ ] Live Shapes: rectangle corner widgets drag per-corner radius + corner type (round/inverted/chamfer) (slice 13 partial: per-corner radius/type in Shapes panel + server; canvas widget dragging remains)
+- [ ] Live Shapes: ellipse pie widget (start/end angle, Alt symmetric) (slice 13 partial: pie start/end in Shapes panel + server; canvas widget + Alt symmetric remain)
+- [ ] Live Shapes: polygon side-count widget + corner radius (slice 13 partial: sides + corner radius in Shapes panel + server; canvas widget remains)
+- [ ] Live Shapes: line length/angle widgets; transform widgets on shape (slice 13 partial: length/angle properties + rotation in Shapes panel; canvas transform widgets remain)
+- [x] Live Shape properties in Properties/Transform panel (W/H, radii, angles, sides) (slice 13; unit tests + illustrator-smoke)
+- [x] Convert Live Shape to regular path (Expand Shape) preserving appearance (slice 13; unit tests + illustrator-smoke)
+- [x] Shape remains live after move/scale/rotate/reflect within transform rules (slice 13; unit tests + illustrator-smoke)
+- [x] Rectangle/Ellipse/Polygon/Star creation honours current fill/stroke/appearance (slice 13; unit tests + illustrator-smoke)
+- [x] Shape corner radius numeric entry per corner with link toggle (slice 13; unit tests + illustrator-smoke)
+- [x] Arrow keys during shape drag: sides/points/radius increments per tool (slice 13; unit tests + illustrator-smoke)
+- [x] Spacebar while dragging moves shape in progress (slice 13; unit tests + illustrator-smoke)
+- [x] ~ (tilde) drag duplicates shape repeatedly along drag (slice 13; unit tests + illustrator-smoke)
+- [x] Grid tools produce grouped lines with fill option (§3) (slice 13; unit tests + illustrator-smoke)
+- [x] Primitive shapes round-trip to SVG as rect/circle/ellipse/polygon where exact (§26) (slice 13; unit tests + illustrator-smoke)
+- [ ] Shape bounds use preview bounds vs geometric bounds preference consistently (slice 13 partial: geometric/preview bounds engine + viewPrefs.usePreviewBounds + readout; shell-wide bounds consumers remain)
 
 ## 5. Selection & Path Editing
 

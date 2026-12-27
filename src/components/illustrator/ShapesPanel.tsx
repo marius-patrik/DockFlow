@@ -1,21 +1,21 @@
 import { useState } from 'react';
 import {
+  type CornerType,
   defaultAppearance,
   newId,
-  type CornerType,
   type VectorDocument,
   type VectorNode,
 } from '@/lib/illustrator/model';
 import {
   createShapeNode,
   expandShape,
+  type PrimitiveKind,
+  type ShapeNode,
+  type ShapeSpec,
   shapeBounds,
   shapeProperties,
   shapeSvgElement,
   updateLiveShape,
-  type PrimitiveKind,
-  type ShapeNode,
-  type ShapeSpec,
 } from '@/lib/illustrator/shapes';
 import { Num, panelHeading, panelSection, Sel } from './panel-controls';
 

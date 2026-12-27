@@ -147,7 +147,7 @@ fresh.nodes.push({
   visible: true,
   locked: false,
 });
-check('export shape as path', exportSvg(fresh).includes('M 0 0'));
+check('export shape as exact rect element', exportSvg(fresh).includes('<rect x="0" y="0"'));
 if (failures) process.exit(1);
 console.log('illustrator smoke: all ok');
 
@@ -437,7 +437,7 @@ const flipped = transformNode(
   rectNode('f', 0, 0, 100, 50),
   reflectMatrix('horizontal', { x: 50, y: 25 }),
 );
-check('reflect keeps shape kind', flipped.kind === 'shape' && nodeBounds(flipped).x === 0);
+check('reflect keeps shape kind', flipped.kind === 'shape' && Math.abs(nodeBounds(flipped).x) < 0.01);
 const aligned = alignNodes([rectNode('a', 10, 0), rectNode('b', 90, 30)], 'left');
 check(
   'align left',
@@ -1178,6 +1178,37 @@ check('save copy plan', plan12.action === 'download' && plan12.filename.endsWith
 check('recents + versions',
   lifecycle12.recordRecent([], { documentId: 1, name: 'A' })[0].name === 'A' &&
   lifecycle12.addVersion([], grid12, 'V1')[0].label === 'V1');
+
+// Slice 13: live shapes + primitives.
+const shapes13 = await import('../src/lib/illustrator/shapes');
+const { illustratorShapeProcedures } = await import('../src/server/illustrator-shapes');
+check(
+  'slice-13 procedures present for MCP projection',
+  'createShape' in illustratorShapeProcedures &&
+    'dragShape' in illustratorShapeProcedures &&
+    'adjustShapeSpec' in illustratorShapeProcedures &&
+    'updateShape' in illustratorShapeProcedures &&
+    'transformShape' in illustratorShapeProcedures &&
+    'expandShape' in illustratorShapeProcedures &&
+    'shapeProperties' in illustratorShapeProcedures,
+);
+const star13 = shapes13.createShapeNode(
+  { kind: 'star', width: 100, height: 100, sides: 5 },
+  { items: [], opacity: 1 },
+  () => 'star-13',
+);
+check('star live geometry', star13.kind === 'shape' && shapes13.shapeSvgElement(star13).includes('<polygon'));
+check(
+  'drag centre + tilde',
+  shapes13.dragShapeBounds({ x: 50, y: 50 }, { x: 80, y: 70 }, { fromCentre: true }).width === 60 &&
+    shapes13.tildeDuplicateOffsets({ x: 100, y: 0 }, 4).length === 4,
+);
+const grid13 = shapes13.createShapeNode(
+  { kind: 'rectangular-grid', width: 100, height: 80, rows: 2, columns: 3 },
+  { items: [], opacity: 1 },
+  () => 'grid-13',
+);
+check('grid grouped', grid13.kind === 'group');
 
 if (failures) process.exit(1);
 console.log('illustrator smoke: all ok');

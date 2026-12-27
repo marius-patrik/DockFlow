@@ -223,7 +223,28 @@ savePlan/documentVersion/documentSetupFull/colourProfile/
 documentFonts` auto-MCP. Slice-12 partials: share/co-editing
 entry points, Export for Screens/Asset Export/Save for Web (§22),
 modal New/Setup dialogs (sidebar surface), version preview
-thumbnails, missing-font activation service. Remaining slices
+thumbnails, missing-font activation service. Slice 13
+(Live Shapes + primitives, parity 273/714): shape nodes gain
+`live` parameters (per-corner radii/types with link toggle, ellipse
+pie start/end, star inner ratio, rotation; junk-repaired in
+`normalizeDocument`); pure engine `src/lib/illustrator/shapes.ts`
+(rounded/inverted/chamfer corners, pie wedge, polygon/star vertex
+rounding, arc/spiral/rectangular+polar grid/flare generators,
+drag bounds Alt-centre/Shift-constrain, 45° line constrain,
+arrow-key spec adjustment, tilde duplicate offsets, linked radii,
+transform-stays-live, Expand Shape, geometric/preview bounds,
+exact SVG rect/circle/ellipse/polygon/line elements wired into SVG
+export); `transformNode` keeps shapes live under
+move/scale/rotate/reflect (shear converts to path);
+`viewPrefs.usePreviewBounds`; Rectangle/Rounded/Ellipse/Polygon/
+Star/Line/Arc/Spiral/Grid/Flare tools with Alt/Shift/arrow/Space/~
+drag modifiers and current-appearance inheritance; Shapes sidebar
+(click-dialog creation for every primitive + Live Shape properties);
+server `illustrator.createShape/dragShape/adjustShapeSpec/
+updateShape/transformShape/expandShape/shapeProperties` auto-MCP.
+Slice-13 partials: canvas corner/pie/side/transform widget dragging,
+star Ctrl-drag inner radius, shell-wide preview-bounds consumers.
+Remaining slices
 per §7 (polish/co-editing). Positive statements only; this file is the
 contract the code is built against. Feature scope is the checklist in
 `docs/parity/illustrator.md` (714 boxes, 28 sections); parity means every
