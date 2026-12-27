@@ -219,6 +219,8 @@ async function discover(baseRef: string) {
   const merged = branches.filter((b) => mergedSet.has(b));
   const unmerged = branches.filter((b) => !mergedSet.has(b));
   // Stack tips: unmerged branches not contained in any other unmerged branch.
+  if (only.length > 0)
+    return { branches, unmerged, merged, tips: unmerged.filter((b) => only.includes(b)) };
   const tips: string[] = [];
   for (const b of unmerged) {
     const containers = lines(
