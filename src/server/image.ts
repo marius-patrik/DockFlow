@@ -3,6 +3,17 @@ import { join } from 'node:path';
 import { TRPCError } from '@trpc/server';
 import { z } from 'zod';
 import {
+  angleDegrees,
+  clampHistoryOptions,
+  countGroupSummary,
+  DEFAULT_HISTORY_OPTIONS,
+  distancePx,
+  measurementLogCsv,
+  polygonAreaPx,
+  polygonPerimeterPx,
+  toLogical,
+} from '../lib/image-analysis';
+import {
   AI_MODELS,
   aiGenerativeExpand,
   aiGenerativeFill,
@@ -20,6 +31,12 @@ import {
   recordProvenance,
   verifyProvenance,
 } from './image-ai';
+import {
+  historyBrushStroke,
+  measureSelection,
+  samplerReadouts,
+  windowLevelLayer,
+} from './image-analysis';
 import {
   assignProfile,
   colorReadout,
@@ -116,13 +133,29 @@ async function store(userId: string, doc: ImageDocument): Promise<ImageDocument>
 }
 const historyFileFor = (userId: string, id: string) =>
   join(dirFor(userId), `${id.replace(/[^\w-]/g, '')}.history.json`);
+interface HistoryState {
+  label: string;
+  at: string;
+  doc: ImageDocument;
+}
 interface History {
-  undo: ImageDocument[];
-  redo: ImageDocument[];
+  undo: HistoryState[];
+  redo: HistoryState[];
 }
 async function loadHistory(userId: string, id: string): Promise<History> {
   try {
-    return JSON.parse(await readFile(historyFileFor(userId, id), 'utf8')) as History;
+    const raw = JSON.parse(await readFile(historyFileFor(userId, id), 'utf8')) as {
+      undo: (HistoryState | ImageDocument)[];
+      redo: (HistoryState | ImageDocument)[];
+    };
+    // Pre-slice-9 history files stored bare documents; normalise on read.
+    const norm = (entries: (HistoryState | ImageDocument)[]): HistoryState[] =>
+      entries.map((e) =>
+        'doc' in e && e.doc
+          ? (e as HistoryState)
+          : { label: 'Edit', at: (e as ImageDocument).updatedAt, doc: e as ImageDocument },
+      );
+    return { undo: norm(raw.undo ?? []), redo: norm(raw.redo ?? []) };
   } catch {
     return { undo: [], redo: [] };
   }
@@ -131,18 +164,42 @@ async function storeHistory(userId: string, id: string, history: History) {
   await mkdir(dirFor(userId), { recursive: true });
   await writeFile(historyFileFor(userId, id), JSON.stringify(history));
 }
-/** Every document mutation records the prior state (cap 30) for undo/redo. */
+const historyOptionsOf = (doc: ImageDocument) =>
+  clampHistoryOptions(doc.historyOptions ?? DEFAULT_HISTORY_OPTIONS);
+/** Every document mutation records the prior state as a labelled history
+ * state (cap from history options), appends to the edit log, and creates
+ * the opening snapshot on first edit when that option is on. Non-linear
+ * history keeps the redo branch instead of clearing it. */
 async function mutate(
   userId: string,
   id: string,
   fn: (doc: ImageDocument) => Promise<ImageDocument> | ImageDocument,
+  label = 'Edit',
 ): Promise<ImageDocument> {
   const doc = await load(userId, id);
+  const options = historyOptionsOf(doc);
   const history = await loadHistory(userId, id);
-  history.undo.push(doc);
-  history.undo = history.undo.slice(-30);
-  history.redo = [];
+  if (options.autoFirstSnapshot && !history.undo.length && !(doc.snapshots ?? []).length) {
+    doc.snapshots = [
+      {
+        id: crypto.randomUUID(),
+        name: 'Opening state',
+        kind: 'full',
+        createdAt: new Date().toISOString(),
+        width: doc.width,
+        height: doc.height,
+        layers: structuredClone(doc.layers),
+        selection: doc.selection ?? null,
+      },
+    ];
+  }
+  history.undo.push({ label, at: new Date().toISOString(), doc: structuredClone(doc) });
+  history.undo = history.undo.slice(-options.states);
+  if (!options.nonLinear) history.redo = [];
   const next = await fn(doc);
+  next.editLog = [...(next.editLog ?? []), { at: new Date().toISOString(), action: label }].slice(
+    -500,
+  );
   await storeHistory(userId, id, history);
   return store(userId, next);
 }
@@ -547,7 +604,30 @@ export const imageRouter = t.router({
       ),
     ),
   savePsd: protectedProcedure.input(idInput).mutation(async ({ ctx, input }) => {
-    const doc = await load(ctx.session.user.id, input.id);
+    let doc = await load(ctx.session.user.id, input.id);
+    if (historyOptionsOf(doc).snapshotOnSave) {
+      doc = await mutate(
+        ctx.session.user.id,
+        input.id,
+        (d) => {
+          d.snapshots = [
+            ...(d.snapshots ?? []),
+            {
+              id: crypto.randomUUID(),
+              name: `Saved ${new Date().toISOString()}`,
+              kind: 'full' as const,
+              createdAt: new Date().toISOString(),
+              width: d.width,
+              height: d.height,
+              layers: structuredClone(d.layers),
+              selection: d.selection ?? null,
+            },
+          ].slice(-50);
+          return d;
+        },
+        'Snapshot on save',
+      );
+    }
     return {
       name: `${doc.name.replace(/\.psd$/i, '')}.psd`,
       dataBase64: (await savePsd(doc)).toString('base64'),
@@ -1843,7 +1923,19 @@ export const imageRouter = t.router({
       z.object({
         id: z.string(),
         layerIds: z.array(z.string()).min(1).max(32),
-        mode: z.enum(['mean', 'median', 'minimum', 'maximum', 'stddev', 'range', 'sum']),
+        mode: z.enum([
+          'mean',
+          'median',
+          'minimum',
+          'maximum',
+          'stddev',
+          'range',
+          'sum',
+          'variance',
+          'skewness',
+          'kurtosis',
+          'entropy',
+        ]),
       }),
     )
     .mutation(({ ctx, input }) =>
@@ -2067,26 +2159,702 @@ export const imageRouter = t.router({
     const png = embedCredentials(await exportPng(doc), provenanceManifest(doc));
     return { pngBase64: png.toString('base64'), manifest: provenanceManifest(doc) };
   }),
+  // --- Slice 9: history, snapshots, analysis & measurement (§18/§19) ---
   historyState: protectedProcedure.input(idInput).query(async ({ ctx, input }) => {
+    const doc = await load(ctx.session.user.id, input.id);
     const history = await loadHistory(ctx.session.user.id, input.id);
-    return { undoDepth: history.undo.length, redoDepth: history.redo.length };
+    const summarize = (states: HistoryState[]) => states.map((s) => ({ label: s.label, at: s.at }));
+    return {
+      undoDepth: history.undo.length,
+      redoDepth: history.redo.length,
+      undoStates: summarize(history.undo),
+      redoStates: summarize(history.redo),
+      options: historyOptionsOf(doc),
+      snapshots: (doc.snapshots ?? []).map((s) => ({
+        id: s.id,
+        name: s.name,
+        kind: s.kind,
+        createdAt: s.createdAt,
+        width: s.width,
+        height: s.height,
+        layerCount: s.layers.length,
+      })),
+      editLog: doc.editLog ?? [],
+    };
   }),
   undo: protectedProcedure.input(idInput).mutation(async ({ ctx, input }) => {
     const userId = ctx.session.user.id;
     const history = await loadHistory(userId, input.id);
     const previous = history.undo.pop();
     if (!previous) return load(userId, input.id);
-    history.redo.push(await load(userId, input.id));
+    history.redo.push({
+      label: previous.label,
+      at: new Date().toISOString(),
+      doc: await load(userId, input.id),
+    });
     await storeHistory(userId, input.id, history);
-    return store(userId, previous);
+    return store(userId, previous.doc);
   }),
   redo: protectedProcedure.input(idInput).mutation(async ({ ctx, input }) => {
     const userId = ctx.session.user.id;
     const history = await loadHistory(userId, input.id);
     const next = history.redo.pop();
     if (!next) return load(userId, input.id);
-    history.undo.push(await load(userId, input.id));
+    history.undo.push({
+      label: next.label,
+      at: new Date().toISOString(),
+      doc: await load(userId, input.id),
+    });
     await storeHistory(userId, input.id, history);
-    return store(userId, next);
+    return store(userId, next.doc);
   }),
+  /** Click-to-revert: negative steps undo, positive steps redo. */
+  historyJump: protectedProcedure
+    .input(z.object({ id: z.string(), steps: z.number().int().min(-200).max(200) }))
+    .mutation(async ({ ctx, input }) => {
+      const userId = ctx.session.user.id;
+      const history = await loadHistory(userId, input.id);
+      let current = await load(userId, input.id);
+      let remaining = input.steps;
+      while (remaining < 0 && history.undo.length) {
+        const previous = history.undo.pop()!;
+        history.redo.push({ label: previous.label, at: new Date().toISOString(), doc: current });
+        current = previous.doc;
+        remaining++;
+      }
+      while (remaining > 0 && history.redo.length) {
+        const next = history.redo.pop()!;
+        history.undo.push({ label: next.label, at: new Date().toISOString(), doc: current });
+        current = next.doc;
+        remaining--;
+      }
+      await storeHistory(userId, input.id, history);
+      return store(userId, current);
+    }),
+  purgeHistory: protectedProcedure.input(idInput).mutation(async ({ ctx, input }) => {
+    await storeHistory(ctx.session.user.id, input.id, { undo: [], redo: [] });
+    return { purged: true };
+  }),
+  setHistoryOptions: protectedProcedure
+    .input(
+      z.object({
+        id: z.string(),
+        states: z.number().int().min(1).max(1000).optional(),
+        autoFirstSnapshot: z.boolean().optional(),
+        snapshotOnSave: z.boolean().optional(),
+        nonLinear: z.boolean().optional(),
+        visibilityUndoable: z.boolean().optional(),
+      }),
+    )
+    .mutation(({ ctx, input }) =>
+      mutate(
+        ctx.session.user.id,
+        input.id,
+        (doc) => {
+          doc.historyOptions = clampHistoryOptions({ ...historyOptionsOf(doc), ...input });
+          return doc;
+        },
+        'History options',
+      ),
+    ),
+  createSnapshot: protectedProcedure
+    .input(
+      z.object({
+        id: z.string(),
+        name: z.string().min(1).max(200),
+        kind: z.enum(['full', 'merged', 'layer']).default('full'),
+        layerId: z.string().optional(),
+      }),
+    )
+    .mutation(({ ctx, input }) =>
+      mutate(
+        ctx.session.user.id,
+        input.id,
+        async (doc) => {
+          const layers =
+            input.kind === 'merged'
+              ? [
+                  {
+                    id: crypto.randomUUID(),
+                    name: 'Merged',
+                    visible: true,
+                    opacity: 1,
+                    blendMode: 'normal' as const,
+                    pngBase64: (await exportPng(doc)).toString('base64'),
+                  },
+                ]
+              : input.kind === 'layer'
+                ? [structuredClone(layerOf(doc, input.layerId ?? ''))]
+                : structuredClone(doc.layers);
+          doc.snapshots = [
+            ...(doc.snapshots ?? []),
+            {
+              id: crypto.randomUUID(),
+              name: input.name,
+              kind: input.kind,
+              createdAt: new Date().toISOString(),
+              width: doc.width,
+              height: doc.height,
+              layers,
+              selection: doc.selection ?? null,
+            },
+          ].slice(-50);
+          return doc;
+        },
+        `Snapshot ${input.name}`,
+      ),
+    ),
+  renameSnapshot: protectedProcedure
+    .input(z.object({ id: z.string(), snapshotId: z.string(), name: z.string().min(1).max(200) }))
+    .mutation(({ ctx, input }) =>
+      mutate(
+        ctx.session.user.id,
+        input.id,
+        (doc) => {
+          const snapshot = (doc.snapshots ?? []).find((s) => s.id === input.snapshotId);
+          if (!snapshot) throw new TRPCError({ code: 'NOT_FOUND', message: 'Snapshot not found' });
+          snapshot.name = input.name;
+          return doc;
+        },
+        'Rename snapshot',
+      ),
+    ),
+  deleteSnapshot: protectedProcedure
+    .input(z.object({ id: z.string(), snapshotId: z.string() }))
+    .mutation(({ ctx, input }) =>
+      mutate(
+        ctx.session.user.id,
+        input.id,
+        (doc) => {
+          doc.snapshots = (doc.snapshots ?? []).filter((s) => s.id !== input.snapshotId);
+          return doc;
+        },
+        'Delete snapshot',
+      ),
+    ),
+  restoreSnapshot: protectedProcedure
+    .input(z.object({ id: z.string(), snapshotId: z.string() }))
+    .mutation(({ ctx, input }) =>
+      mutate(
+        ctx.session.user.id,
+        input.id,
+        (doc) => {
+          const snapshot = (doc.snapshots ?? []).find((s) => s.id === input.snapshotId);
+          if (!snapshot) throw new TRPCError({ code: 'NOT_FOUND', message: 'Snapshot not found' });
+          doc.width = snapshot.width;
+          doc.height = snapshot.height;
+          doc.layers = structuredClone(snapshot.layers);
+          doc.selection = snapshot.selection ?? null;
+          return doc;
+        },
+        'Restore snapshot',
+      ),
+    ),
+  /** New document from a snapshot (Photoshop duplicate state/snapshot). */
+  documentFromSnapshot: protectedProcedure
+    .input(
+      z.object({ id: z.string(), snapshotId: z.string(), name: z.string().max(200).optional() }),
+    )
+    .mutation(async ({ ctx, input }) => {
+      const doc = await load(ctx.session.user.id, input.id);
+      const snapshot = (doc.snapshots ?? []).find((s) => s.id === input.snapshotId);
+      if (!snapshot) throw new TRPCError({ code: 'NOT_FOUND', message: 'Snapshot not found' });
+      return store(ctx.session.user.id, {
+        ...structuredClone(doc),
+        id: crypto.randomUUID(),
+        name: input.name ?? `${doc.name} (${snapshot.name})`,
+        width: snapshot.width,
+        height: snapshot.height,
+        layers: structuredClone(snapshot.layers),
+        selection: snapshot.selection ?? null,
+        snapshots: [],
+        editLog: [
+          { at: new Date().toISOString(), action: `Created from snapshot ${snapshot.name}` },
+        ],
+      });
+    }),
+  /** History / art-history brush painting from a snapshot source. */
+  historyBrush: protectedProcedure
+    .input(
+      z.object({
+        id: z.string(),
+        layerId: z.string(),
+        snapshotId: z.string().optional(),
+        points: z
+          .array(z.object({ x: z.number(), y: z.number() }))
+          .min(1)
+          .max(5000),
+        size: z.number().min(1).max(2000).default(40),
+        hardness: z.number().min(0).max(1).default(0.5),
+        opacity: z.number().min(0).max(1).default(1),
+        mode: z.enum(['history', 'art-history']).default('history'),
+        seed: z.number().int().optional(),
+      }),
+    )
+    .mutation(({ ctx, input }) =>
+      mutate(
+        ctx.session.user.id,
+        input.id,
+        async (doc) => {
+          const snapshot = input.snapshotId
+            ? (doc.snapshots ?? []).find((s) => s.id === input.snapshotId)
+            : (doc.snapshots ?? [])[0];
+          if (!snapshot)
+            throw new TRPCError({
+              code: 'NOT_FOUND',
+              message: 'No snapshot to paint from; create a snapshot first',
+            });
+          const sourcePng =
+            snapshot.kind === 'full'
+              ? (
+                  await exportPng({
+                    ...doc,
+                    width: snapshot.width,
+                    height: snapshot.height,
+                    layers: snapshot.layers,
+                  })
+                ).toString('base64')
+              : snapshot.layers[0]!.pngBase64;
+          const layer = layerOf(doc, input.layerId);
+          const painted = await historyBrushStroke(doc, layer, sourcePng, input);
+          doc.layers = doc.layers.map((l) => (l.id === layer.id ? painted : l));
+          return doc;
+        },
+        input.mode === 'art-history' ? 'Art history brush' : 'History brush',
+      ),
+    ),
+  setMeasurementScale: protectedProcedure
+    .input(
+      z.object({
+        id: z.string(),
+        scale: z
+          .object({
+            pixels: z.number().positive().max(1_000_000),
+            logicalLength: z.number().positive().max(1_000_000),
+            unit: z.string().min(1).max(20),
+          })
+          .nullable(),
+      }),
+    )
+    .mutation(({ ctx, input }) =>
+      mutate(
+        ctx.session.user.id,
+        input.id,
+        (doc) => {
+          doc.measurementScale = input.scale;
+          return doc;
+        },
+        'Set measurement scale',
+      ),
+    ),
+  addColorSampler: protectedProcedure
+    .input(
+      z.object({
+        id: z.string(),
+        x: z.number().int().min(0).max(100_000),
+        y: z.number().int().min(0).max(100_000),
+        size: z.number().int().min(1).max(101).default(3),
+      }),
+    )
+    .mutation(({ ctx, input }) =>
+      mutate(
+        ctx.session.user.id,
+        input.id,
+        (doc) => {
+          const samplers = doc.colorSamplers ?? [];
+          if (samplers.length >= 10)
+            throw new TRPCError({ code: 'BAD_REQUEST', message: 'Maximum 10 colour samplers' });
+          doc.colorSamplers = [
+            ...samplers,
+            { id: crypto.randomUUID(), x: input.x, y: input.y, size: input.size },
+          ];
+          return doc;
+        },
+        'Add colour sampler',
+      ),
+    ),
+  deleteColorSampler: protectedProcedure
+    .input(z.object({ id: z.string(), samplerId: z.string() }))
+    .mutation(({ ctx, input }) =>
+      mutate(
+        ctx.session.user.id,
+        input.id,
+        (doc) => {
+          doc.colorSamplers = (doc.colorSamplers ?? []).filter((s) => s.id !== input.samplerId);
+          return doc;
+        },
+        'Delete colour sampler',
+      ),
+    ),
+  clearColorSamplers: protectedProcedure.input(idInput).mutation(({ ctx, input }) =>
+    mutate(
+      ctx.session.user.id,
+      input.id,
+      (doc) => {
+        doc.colorSamplers = [];
+        return doc;
+      },
+      'Clear colour samplers',
+    ),
+  ),
+  samplerReadouts: protectedProcedure
+    .input(idInput)
+    .query(async ({ ctx, input }) => samplerReadouts(await load(ctx.session.user.id, input.id))),
+  createCountGroup: protectedProcedure
+    .input(z.object({ id: z.string(), name: z.string().min(1).max(200), color: rgbInput }))
+    .mutation(({ ctx, input }) =>
+      mutate(
+        ctx.session.user.id,
+        input.id,
+        (doc) => {
+          doc.countGroups = [
+            ...(doc.countGroups ?? []),
+            { id: crypto.randomUUID(), name: input.name, color: input.color, marks: [] },
+          ].slice(-50);
+          return doc;
+        },
+        'Create count group',
+      ),
+    ),
+  updateCountGroup: protectedProcedure
+    .input(
+      z.object({
+        id: z.string(),
+        groupId: z.string(),
+        name: z.string().min(1).max(200).optional(),
+        color: rgbInput.optional(),
+      }),
+    )
+    .mutation(({ ctx, input }) =>
+      mutate(
+        ctx.session.user.id,
+        input.id,
+        (doc) => {
+          const group = (doc.countGroups ?? []).find((g) => g.id === input.groupId);
+          if (!group) throw new TRPCError({ code: 'NOT_FOUND', message: 'Count group not found' });
+          if (input.name) group.name = input.name;
+          if (input.color) group.color = input.color;
+          return doc;
+        },
+        'Update count group',
+      ),
+    ),
+  addCountMark: protectedProcedure
+    .input(z.object({ id: z.string(), groupId: z.string(), x: z.number(), y: z.number() }))
+    .mutation(({ ctx, input }) =>
+      mutate(
+        ctx.session.user.id,
+        input.id,
+        (doc) => {
+          const group = (doc.countGroups ?? []).find((g) => g.id === input.groupId);
+          if (!group) throw new TRPCError({ code: 'NOT_FOUND', message: 'Count group not found' });
+          group.marks = [...group.marks, { x: input.x, y: input.y }].slice(-10_000);
+          return doc;
+        },
+        'Count mark',
+      ),
+    ),
+  deleteCountMark: protectedProcedure
+    .input(z.object({ id: z.string(), groupId: z.string(), index: z.number().int().min(0) }))
+    .mutation(({ ctx, input }) =>
+      mutate(
+        ctx.session.user.id,
+        input.id,
+        (doc) => {
+          const group = (doc.countGroups ?? []).find((g) => g.id === input.groupId);
+          if (!group) throw new TRPCError({ code: 'NOT_FOUND', message: 'Count group not found' });
+          group.marks = group.marks.filter((_, i) => i !== input.index);
+          return doc;
+        },
+        'Delete count mark',
+      ),
+    ),
+  clearCountGroup: protectedProcedure
+    .input(z.object({ id: z.string(), groupId: z.string() }))
+    .mutation(({ ctx, input }) =>
+      mutate(
+        ctx.session.user.id,
+        input.id,
+        (doc) => {
+          const group = (doc.countGroups ?? []).find((g) => g.id === input.groupId);
+          if (group) group.marks = [];
+          return doc;
+        },
+        'Clear count group',
+      ),
+    ),
+  deleteCountGroup: protectedProcedure
+    .input(z.object({ id: z.string(), groupId: z.string() }))
+    .mutation(({ ctx, input }) =>
+      mutate(
+        ctx.session.user.id,
+        input.id,
+        (doc) => {
+          doc.countGroups = (doc.countGroups ?? []).filter((g) => g.id !== input.groupId);
+          return doc;
+        },
+        'Delete count group',
+      ),
+    ),
+  countSummary: protectedProcedure.input(idInput).query(async ({ ctx, input }) => {
+    const doc = await load(ctx.session.user.id, input.id);
+    return countGroupSummary(doc.countGroups ?? []);
+  }),
+  recordMeasurement: protectedProcedure
+    .input(
+      z.object({
+        id: z.string(),
+        kind: z.enum(['distance', 'angle', 'area', 'count', 'selection', 'ruler']),
+        label: z.string().min(1).max(200),
+        pixels: z.number().finite(),
+        detail: z.string().max(500).optional(),
+      }),
+    )
+    .mutation(({ ctx, input }) =>
+      mutate(
+        ctx.session.user.id,
+        input.id,
+        (doc) => {
+          const { logical, unit } = toLogical(
+            input.pixels,
+            input.kind,
+            doc.measurementScale ?? null,
+            doc.resolution ?? 72,
+          );
+          doc.measurements = [
+            ...(doc.measurements ?? []),
+            {
+              id: crypto.randomUUID(),
+              kind: input.kind,
+              label: input.label,
+              pixels: input.pixels,
+              logical,
+              unit,
+              recordedAt: new Date().toISOString(),
+              ...(input.detail ? { detail: input.detail } : {}),
+            },
+          ].slice(-1000);
+          return doc;
+        },
+        'Record measurement',
+      ),
+    ),
+  measureDistance: protectedProcedure
+    .input(
+      z.object({
+        id: z.string(),
+        a: z.object({ x: z.number(), y: z.number() }),
+        b: z.object({ x: z.number(), y: z.number() }),
+        label: z.string().max(200).default('Distance'),
+      }),
+    )
+    .mutation(async ({ ctx, input }) => {
+      const pixels = distancePx(input.a, input.b);
+      const doc = await mutate(
+        ctx.session.user.id,
+        input.id,
+        (d) => {
+          const { logical, unit } = toLogical(
+            pixels,
+            'distance',
+            d.measurementScale ?? null,
+            d.resolution ?? 72,
+          );
+          d.measurements = [
+            ...(d.measurements ?? []),
+            {
+              id: crypto.randomUUID(),
+              kind: 'distance' as const,
+              label: input.label,
+              pixels,
+              logical,
+              unit,
+              recordedAt: new Date().toISOString(),
+              detail: `(${input.a.x},${input.a.y}) to (${input.b.x},${input.b.y})`,
+            },
+          ].slice(-1000);
+          return d;
+        },
+        'Measure distance',
+      );
+      return { doc, pixels, measurement: doc.measurements![doc.measurements!.length - 1] };
+    }),
+  measureAngle: protectedProcedure
+    .input(
+      z.object({
+        id: z.string(),
+        vertex: z.object({ x: z.number(), y: z.number() }),
+        a: z.object({ x: z.number(), y: z.number() }),
+        b: z.object({ x: z.number(), y: z.number() }),
+        label: z.string().max(200).default('Angle'),
+      }),
+    )
+    .mutation(async ({ ctx, input }) => {
+      const degrees = angleDegrees(input.vertex, input.a, input.b);
+      const doc = await mutate(
+        ctx.session.user.id,
+        input.id,
+        (d) => {
+          d.measurements = [
+            ...(d.measurements ?? []),
+            {
+              id: crypto.randomUUID(),
+              kind: 'angle' as const,
+              label: input.label,
+              pixels: degrees,
+              logical: degrees,
+              unit: 'deg',
+              recordedAt: new Date().toISOString(),
+            },
+          ].slice(-1000);
+          return d;
+        },
+        'Measure angle',
+      );
+      return { doc, degrees, measurement: doc.measurements![doc.measurements!.length - 1] };
+    }),
+  measurePolygon: protectedProcedure
+    .input(
+      z.object({
+        id: z.string(),
+        points: z
+          .array(z.object({ x: z.number(), y: z.number() }))
+          .min(3)
+          .max(1000),
+        label: z.string().max(200).default('Polygon'),
+      }),
+    )
+    .mutation(async ({ ctx, input }) => {
+      const areaPx = polygonAreaPx(input.points);
+      const perimeterPx = polygonPerimeterPx(input.points);
+      const doc = await mutate(
+        ctx.session.user.id,
+        input.id,
+        (d) => {
+          const at = new Date().toISOString();
+          const area = toLogical(areaPx, 'area', d.measurementScale ?? null, d.resolution ?? 72);
+          const perimeter = toLogical(
+            perimeterPx,
+            'distance',
+            d.measurementScale ?? null,
+            d.resolution ?? 72,
+          );
+          d.measurements = [
+            ...(d.measurements ?? []),
+            {
+              id: crypto.randomUUID(),
+              kind: 'area' as const,
+              label: `${input.label} area`,
+              pixels: areaPx,
+              logical: area.logical,
+              unit: area.unit,
+              recordedAt: at,
+            },
+            {
+              id: crypto.randomUUID(),
+              kind: 'distance' as const,
+              label: `${input.label} perimeter`,
+              pixels: perimeterPx,
+              logical: perimeter.logical,
+              unit: perimeter.unit,
+              recordedAt: at,
+            },
+          ].slice(-1000);
+          return d;
+        },
+        'Measure polygon',
+      );
+      return { doc, areaPx, perimeterPx };
+    }),
+  measureSelection: protectedProcedure
+    .input(idInput)
+    .query(async ({ ctx, input }) => measureSelection(await load(ctx.session.user.id, input.id))),
+  recordSelectionMeasurement: protectedProcedure
+    .input(z.object({ id: z.string(), label: z.string().max(200).default('Selection') }))
+    .mutation(async ({ ctx, input }) => {
+      const before = await load(ctx.session.user.id, input.id);
+      const measured = await measureSelection(before);
+      if (!measured)
+        throw new TRPCError({ code: 'BAD_REQUEST', message: 'No active selection to measure' });
+      const doc = await mutate(
+        ctx.session.user.id,
+        input.id,
+        (d) => {
+          d.measurements = [
+            ...(d.measurements ?? []),
+            {
+              id: crypto.randomUUID(),
+              kind: 'selection' as const,
+              label: input.label,
+              pixels: measured.areaPx,
+              logical: measured.area.logical,
+              unit: measured.area.unit,
+              recordedAt: new Date().toISOString(),
+              detail: `perimeter ${measured.perimeterPx}px, centroid (${measured.centroid.x.toFixed(1)},${measured.centroid.y.toFixed(1)})`,
+            },
+          ].slice(-1000);
+          return d;
+        },
+        'Record selection measurement',
+      );
+      return { doc, measured };
+    }),
+  measurementLog: protectedProcedure.input(idInput).query(async ({ ctx, input }) => {
+    const doc = await load(ctx.session.user.id, input.id);
+    const entries = doc.measurements ?? [];
+    return { entries, csv: measurementLogCsv(entries) };
+  }),
+  deleteMeasurement: protectedProcedure
+    .input(z.object({ id: z.string(), measurementId: z.string() }))
+    .mutation(({ ctx, input }) =>
+      mutate(
+        ctx.session.user.id,
+        input.id,
+        (doc) => {
+          doc.measurements = (doc.measurements ?? []).filter((m) => m.id !== input.measurementId);
+          return doc;
+        },
+        'Delete measurement',
+      ),
+    ),
+  clearMeasurements: protectedProcedure.input(idInput).mutation(({ ctx, input }) =>
+    mutate(
+      ctx.session.user.id,
+      input.id,
+      (doc) => {
+        doc.measurements = [];
+        return doc;
+      },
+      'Clear measurements',
+    ),
+  ),
+  /** DICOM window/level + FITS stretch display transform as a new layer. */
+  windowLevel: protectedProcedure
+    .input(
+      z.object({
+        id: z.string(),
+        mode: z.enum(['window', 'asinh', 'log', 'sqrt', 'histogram-equalize']).default('window'),
+        center: z.number().min(-1000).max(1000).default(128),
+        width: z.number().positive().max(4000).default(255),
+        invert: z.boolean().optional(),
+      }),
+    )
+    .mutation(({ ctx, input }) =>
+      mutate(
+        ctx.session.user.id,
+        input.id,
+        async (doc) => {
+          doc.layers.push({
+            id: crypto.randomUUID(),
+            name: `Window/level (${input.mode})`,
+            visible: true,
+            opacity: 1,
+            blendMode: 'normal',
+            pngBase64: await windowLevelLayer(doc, input),
+          });
+          return doc;
+        },
+        'Window/level',
+      ),
+    ),
 });

@@ -71,12 +71,14 @@ export const DEFAULT_HISTORY_OPTIONS: HistoryOptions = {
 
 export function clampHistoryOptions(options: Partial<HistoryOptions>): HistoryOptions {
   return {
-    states: Math.max(1, Math.min(200, Math.round(options.states ?? DEFAULT_HISTORY_OPTIONS.states))),
+    states: Math.max(
+      1,
+      Math.min(200, Math.round(options.states ?? DEFAULT_HISTORY_OPTIONS.states)),
+    ),
     autoFirstSnapshot: options.autoFirstSnapshot ?? DEFAULT_HISTORY_OPTIONS.autoFirstSnapshot,
     snapshotOnSave: options.snapshotOnSave ?? DEFAULT_HISTORY_OPTIONS.snapshotOnSave,
     nonLinear: options.nonLinear ?? DEFAULT_HISTORY_OPTIONS.nonLinear,
-    visibilityUndoable:
-      options.visibilityUndoable ?? DEFAULT_HISTORY_OPTIONS.visibilityUndoable,
+    visibilityUndoable: options.visibilityUndoable ?? DEFAULT_HISTORY_OPTIONS.visibilityUndoable,
   };
 }
 

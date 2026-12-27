@@ -1,4 +1,5 @@
 import sharp from 'sharp';
+import { type StackMode, stackModeValue, stackMoments } from '../lib/image-analysis';
 import type { ImageDocument, ImageLayer } from './image-core';
 import { clamp, clamp255, decodeLayer, encodePng, finishPipeline, luma, s100 } from './image-raw';
 
@@ -354,10 +355,12 @@ export async function focusStackLayers(
   return { pngBase64: await encodePng(out, w, h), shifts };
 }
 
-/** Image-stack statistics (mean/median/min/max/stddev) over aligned layers. */
+/** Image-stack statistics: the full Photoshop Stack Mode set (mean, median,
+ * maximum, minimum, range, stddev, variance, skewness, kurtosis, entropy,
+ * summation) over aligned layers. Moments in src/lib/image-analysis.ts. */
 export async function stackStatisticsLayers(
   layers: ImageLayer[],
-  mode: 'mean' | 'median' | 'minimum' | 'maximum' | 'stddev' | 'range' | 'sum',
+  mode: StackMode,
 ): Promise<{ pngBase64: string }> {
   if (!layers.length) throw new Error('Stack statistics need at least one layer');
   const decoded = await Promise.all(layers.map(decodeLayer));
@@ -365,17 +368,8 @@ export async function stackStatisticsLayers(
   const out = Buffer.alloc(w * h * 4);
   for (let i = 0; i < w * h * 4; i += 4) {
     for (let c = 0; c < 3; c++) {
-      const values = decoded.map((d) => d.data[i + c]!).sort((a, b) => a - b);
-      const mean = values.reduce((a, b) => a + b, 0) / values.length;
-      let v = mean;
-      if (mode === 'median') v = values[Math.floor(values.length / 2)]!;
-      else if (mode === 'minimum') v = values[0]!;
-      else if (mode === 'maximum') v = values[values.length - 1]!;
-      else if (mode === 'range') v = values[values.length - 1]! - values[0]!;
-      else if (mode === 'sum') v = values.reduce((a, b) => a + b, 0);
-      else if (mode === 'stddev')
-        v = Math.sqrt(values.reduce((a, b) => a + (b - mean) ** 2, 0) / values.length) * 2;
-      out[i + c] = clamp255(v);
+      const values = decoded.map((d) => d.data[i + c]!);
+      out[i + c] = clamp255(stackModeValue(stackMoments(values), mode));
     }
     out[i + 3] = 255;
   }

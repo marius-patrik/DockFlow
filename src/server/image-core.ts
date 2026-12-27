@@ -1,5 +1,12 @@
 import { initializeCanvas, type Layer as PsdLayer, readPsd, writePsdBuffer } from 'ag-psd';
 import sharp from 'sharp';
+import type {
+  ColorSampler,
+  CountGroup,
+  HistoryOptions,
+  MeasurementEntry,
+  MeasurementScale,
+} from '../lib/image-analysis';
 import type { GenerativeParams, ProvenanceRecord } from './image-ai-types';
 import type { BitDepth, ColorMode, DuotoneInk, ProofSetup, WorkingProfile } from './image-color';
 import { applyFilterRaw, type SmartFilter } from './image-filters';
@@ -231,6 +238,28 @@ export interface ImageDocument {
   /** AI provenance chain + prompt history (slice 8). */
   provenance?: ProvenanceRecord[];
   aiPromptHistory?: string[];
+  /** Analysis + measurement state (slice 9). */
+  measurementScale?: MeasurementScale | null;
+  colorSamplers?: ColorSampler[];
+  countGroups?: CountGroup[];
+  measurements?: MeasurementEntry[];
+  /** History options + snapshots + edit log (slice 9). */
+  historyOptions?: HistoryOptions;
+  snapshots?: ImageSnapshot[];
+  editLog?: { at: string; action: string }[];
+}
+
+/** History snapshot (slice 9): full document, merged composite, or one
+ * layer, restorable and usable as the history-brush source. */
+export interface ImageSnapshot {
+  id: string;
+  name: string;
+  kind: 'full' | 'merged' | 'layer';
+  createdAt: string;
+  width: number;
+  height: number;
+  layers: ImageLayer[];
+  selection?: ImageSelection | null;
 }
 export const newId = () => crypto.randomUUID();
 const blankPng = async (w: number, h: number, rgba = { r: 0, g: 0, b: 0, alpha: 0 }) =>

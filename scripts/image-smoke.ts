@@ -832,6 +832,81 @@ const aiDoc = await createDocument('ai', 64, 64, { background: 'transparent' });
   assert(expandDoc.width === 128 && expandDoc.height === 96, 'ai upscale 2x');
 }
 
+// Slice 9: analysis + measurement + history brush + window/level + stack modes.
+{
+  const { historyBrushStroke, measureSelection, samplerReadouts, windowLevelLayer } = await import(
+    '../src/server/image-analysis'
+  );
+  const doc = await createDocument('analysis', 40, 30, {
+    background: 'color',
+    backgroundColor: { r: 200, g: 40, b: 40 },
+  });
+  doc.measurementScale = { pixels: 10, logicalLength: 1, unit: 'cm' };
+  doc.colorSamplers = [{ id: 's1', x: 5, y: 5, size: 3 }];
+  const readouts = await samplerReadouts(doc);
+  assert(readouts[0]?.rgb.r === 200 && readouts[0]?.hex === '#c82828', 'sampler readout');
+  doc.selection = { kind: 'rect', x: 0, y: 0, width: 10, height: 10 };
+  const measured = await measureSelection(doc);
+  assert(measured !== null && Math.abs(measured.areaPx - 100) < 1, 'selection area px');
+  assert(Math.abs(measured!.area.logical - 1) < 0.01, 'selection area logical cm^2');
+  assert(measured!.perimeterPx >= 36, 'selection perimeter');
+  // History brush restores source pixels; art-history stamps source colour.
+  const sourceDoc = await createDocument('source', 40, 30, {
+    background: 'color',
+    backgroundColor: { r: 0, g: 0, b: 255 },
+  });
+  const sourcePng = (await exportPng(sourceDoc)).toString('base64');
+  doc.selection = null;
+  const layer = doc.layers[doc.layers.length - 1]!;
+  const painted = await historyBrushStroke(doc, layer, sourcePng, {
+    points: [{ x: 20, y: 15 }],
+    size: 20,
+    hardness: 1,
+    opacity: 1,
+    mode: 'history',
+  });
+  const paintedSample = await sampleColor({ ...doc, layers: [painted] }, 20, 15, 1);
+  assert(paintedSample.b > 200, 'history brush restores blue');
+  const art = await historyBrushStroke(doc, layer, sourcePng, {
+    points: [{ x: 20, y: 15 }],
+    size: 20,
+    hardness: 0.5,
+    opacity: 1,
+    mode: 'art-history',
+    seed: 7,
+  });
+  const artSample = await sampleColor({ ...doc, layers: [art] }, 20, 15, 5);
+  assert(artSample.b > 100, 'art history brush stamps source colour');
+  const windowed = await windowLevelLayer(doc, { mode: 'window', center: 100, width: 100 });
+  const windowSample = await sampleColor(
+    {
+      ...doc,
+      layers: [{ ...layer, pngBase64: windowed }],
+    },
+    5,
+    5,
+    1,
+  );
+  assert(windowSample.r === 255, 'window/level clips above window');
+  const inverted = await windowLevelLayer(doc, {
+    mode: 'window',
+    center: 100,
+    width: 100,
+    invert: true,
+  });
+  const invertedSample = await sampleColor(
+    { ...doc, layers: [{ ...layer, pngBase64: inverted }] },
+    5,
+    5,
+    1,
+  );
+  assert(invertedSample.r === 0, 'window/level invert');
+  for (const mode of ['variance', 'skewness', 'kurtosis', 'entropy'] as const) {
+    const stacked = await stackStatisticsLayers(doc.layers, mode);
+    assert(stacked.pngBase64.length > 100, `stack mode ${mode}`);
+  }
+}
+
 // MCP projection: slice-5+6+7 procedures become dockflow_image_* tools.
 const { appRouter } = await import('../src/server/trpc');
 const { buildToolRegistry } = await import('../src/server/mcp/build-tool-registry');
@@ -865,6 +940,19 @@ for (const name of [
   'dockflow_image_focusStack',
   'dockflow_image_stackStatistics',
   'dockflow_image_aiModels',
+  'dockflow_image_historyState',
+  'dockflow_image_historyJump',
+  'dockflow_image_createSnapshot',
+  'dockflow_image_restoreSnapshot',
+  'dockflow_image_historyBrush',
+  'dockflow_image_setMeasurementScale',
+  'dockflow_image_addColorSampler',
+  'dockflow_image_samplerReadouts',
+  'dockflow_image_createCountGroup',
+  'dockflow_image_measureDistance',
+  'dockflow_image_measureSelection',
+  'dockflow_image_measurementLog',
+  'dockflow_image_windowLevel',
 ])
   assert(
     imageTools.some((tool) => tool.name === name),
