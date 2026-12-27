@@ -10,6 +10,15 @@ import {
 } from 'lucide-react';
 import { useEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
+import { useReducedMotion } from '@/lib/motion-preference';
+import {
+  bestTextOn,
+  isColourblindPalette,
+  paletteColourAt,
+  parseAccessibilityPrefs,
+  reducedMotionDecision,
+  scrimOpacityForContrast,
+} from '@/lib/music-accessibility';
 import { activeLyricIndex, parseSyncedLyrics } from '@/lib/music-library';
 import {
   type ArtworkPalette,
@@ -26,7 +35,6 @@ import {
   type VisualizerPrefs,
   withLyricsOffset,
 } from '@/lib/music-visualizer';
-import { useReducedMotion } from '@/lib/motion-preference';
 
 export interface NowPlayingTrack {
   trackId?: number | null;
@@ -97,7 +105,12 @@ function useArtworkPalette(url: string | null | undefined): ArtworkPalette | nul
 
 export function MusicNowPlayingView(props: Props) {
   const { t } = useTranslation();
-  const reducedMotion = useReducedMotion();
+  const systemReducedMotion = useReducedMotion();
+  const [a11y] = useState(() =>
+    parseAccessibilityPrefs(localStorage.getItem('dockflow.music.accessibility')),
+  );
+  const motionDecision = reducedMotionDecision(a11y.motion, systemReducedMotion);
+  const reducedMotion = motionDecision.reduced;
   const [prefs, setPrefs] = useState<VisualizerPrefs>(() =>
     parseVisualizerPrefs(localStorage.getItem('dockflow.music.visualizer')),
   );
@@ -107,8 +120,11 @@ export function MusicNowPlayingView(props: Props) {
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
   const rootRef = useRef<HTMLDivElement | null>(null);
   const palette = useArtworkPalette(props.track.artworkUrl);
-  const accent =
-    prefs.palette === 'artwork' && palette ? palette.vibrant : 'var(--primary)';
+  const accent = isColourblindPalette(a11y.palette)
+    ? paletteColourAt(a11y.palette, 0.6)
+    : prefs.palette === 'artwork' && palette
+      ? palette.vibrant
+      : 'var(--primary)';
   const offsetKey = lyricsOffsetKey(props.track.artist, props.track.title);
   const offsetMs = offsets[offsetKey] ?? 0;
 
@@ -130,7 +146,9 @@ export function MusicNowPlayingView(props: Props) {
     let raf = 0;
     let lastFrame = 0;
     let bassAverage = 0;
-    const fpsCap = reducedMotion ? Math.min(prefs.fpsCap || 12, 12) : prefs.fpsCap;
+    const fpsCap = reducedMotion
+      ? Math.min(prefs.fpsCap || motionDecision.fpsCap, motionDecision.fpsCap)
+      : prefs.fpsCap;
     const frameMs = fpsCap > 0 ? 1000 / fpsCap : 0;
     const draw = (now: number) => {
       raf = requestAnimationFrame(draw);
@@ -148,12 +166,16 @@ export function MusicNowPlayingView(props: Props) {
       context.clearRect(0, 0, width, height);
       const analyser = getAnalyser();
       if (analyser && analyser.fftSize !== prefs.fftSize) analyser.fftSize = prefs.fftSize;
-      const colour =
-        prefs.palette === 'artwork' && palette
+      const colour = isColourblindPalette(a11y.palette)
+        ? paletteColourAt(a11y.palette, 0.6)
+        : prefs.palette === 'artwork' && palette
           ? palette.vibrant
           : getComputedStyle(canvas).getPropertyValue('--primary') || '#888';
-      const muted =
-        prefs.palette === 'artwork' && palette ? palette.muted : colour;
+      const muted = isColourblindPalette(a11y.palette)
+        ? paletteColourAt(a11y.palette, 0.25)
+        : prefs.palette === 'artwork' && palette
+          ? palette.muted
+          : colour;
       const freq = new Uint8Array(analyser?.frequencyBinCount ?? 0);
       const time = new Uint8Array(analyser?.fftSize ?? 0);
       if (analyser && playing) {
@@ -170,7 +192,11 @@ export function MusicNowPlayingView(props: Props) {
         const barWidth = width / bars.length;
         bars.forEach((value, index) => {
           const barHeight = Math.max(2, value * (height - 8) * (1 + pulse * 0.15));
-          context.fillStyle = index % 3 === 0 ? muted : colour;
+          context.fillStyle = isColourblindPalette(a11y.palette)
+            ? paletteColourAt(a11y.palette, index / Math.max(1, bars.length - 1))
+            : index % 3 === 0
+              ? muted
+              : colour;
           context.globalAlpha = prefs.mode === 'aurora' ? 0.55 + value * 0.45 : 0.9;
           if (prefs.mode === 'aurora') {
             context.beginPath();
@@ -224,7 +250,7 @@ export function MusicNowPlayingView(props: Props) {
     };
     raf = requestAnimationFrame(draw);
     return () => cancelAnimationFrame(raf);
-  }, [getAnalyser, playing, prefs, palette, reducedMotion]);
+  }, [getAnalyser, playing, prefs, palette, reducedMotion, a11y, motionDecision.fpsCap]);
 
   const syncedLines = props.lyrics?.synced ? parseSyncedLyrics(props.lyrics.synced) : [];
   const activeLine = syncedLines.length
@@ -234,7 +260,7 @@ export function MusicNowPlayingView(props: Props) {
 
   return (
     <div ref={rootRef} className="relative overflow-hidden rounded-xl border">
-      {props.track.artworkUrl && (
+      {props.track.artworkUrl && !a11y.highContrastText && (
         <img
           src={props.track.artworkUrl}
           alt=""
@@ -242,6 +268,22 @@ export function MusicNowPlayingView(props: Props) {
           className="pointer-events-none absolute inset-0 size-full scale-125 object-cover opacity-30 blur-2xl"
         />
       )}
+      {a11y.highContrastText &&
+        (() => {
+          const base = palette?.dominant ?? '#808080';
+          const text = bestTextOn(base).colour;
+          const opacity = Math.max(0.55, scrimOpacityForContrast(base, text));
+          return (
+            <div
+              aria-hidden
+              className="pointer-events-none absolute inset-0"
+              style={{
+                background: text === '#FFFFFF' ? '#000000' : '#FFFFFF',
+                opacity,
+              }}
+            />
+          );
+        })()}
       <div
         className="relative flex flex-col gap-4 p-5"
         style={
@@ -264,19 +306,31 @@ export function MusicNowPlayingView(props: Props) {
           )}
           <div className="min-w-56 flex-1">
             <p className="text-2xl font-semibold">{props.track.title}</p>
-            <button type="button" className="text-base underline-offset-2 hover:underline" onClick={props.onGoArtist}>
+            <button
+              type="button"
+              className="text-base underline-offset-2 hover:underline"
+              onClick={props.onGoArtist}
+            >
               {props.track.artist}
             </button>
             {props.track.album && (
               <>
                 {' · '}
-                <button type="button" className="text-sm text-muted-foreground underline-offset-2 hover:underline" onClick={props.onGoAlbum}>
+                <button
+                  type="button"
+                  className="text-sm text-muted-foreground underline-offset-2 hover:underline"
+                  onClick={props.onGoAlbum}
+                >
                   {props.track.album}
                 </button>
               </>
             )}
             <div className="mt-4 flex items-center gap-3">
-              <button type="button" aria-label={t('music.previous')} onClick={() => props.onStep(-1)}>
+              <button
+                type="button"
+                aria-label={t('music.previous')}
+                onClick={() => props.onStep(-1)}
+              >
                 <SkipBack className="size-6" />
               </button>
               <button
@@ -376,7 +430,11 @@ export function MusicNowPlayingView(props: Props) {
           </div>
         </div>
 
-        <canvas ref={canvasRef} className="h-36 w-full rounded-lg bg-background/40" aria-label={t('music.visualizer')} />
+        <canvas
+          ref={canvasRef}
+          className="h-36 w-full rounded-lg bg-background/40"
+          aria-label={t('music.visualizer')}
+        />
         <div className="flex flex-wrap items-center gap-2 text-sm">
           <span className="font-medium">{t('music.visualizer')}</span>
           {VISUALIZER_PRESETS.map((preset) => (
@@ -471,7 +529,9 @@ export function MusicNowPlayingView(props: Props) {
                   <button
                     type="button"
                     className="rounded-md border px-2 py-0.5"
-                    onClick={() => setOffsets((current) => withLyricsOffset(current, offsetKey, offsetMs - 250))}
+                    onClick={() =>
+                      setOffsets((current) => withLyricsOffset(current, offsetKey, offsetMs - 250))
+                    }
                   >
                     −250 ms
                   </button>
@@ -482,7 +542,9 @@ export function MusicNowPlayingView(props: Props) {
                   <button
                     type="button"
                     className="rounded-md border px-2 py-0.5"
-                    onClick={() => setOffsets((current) => withLyricsOffset(current, offsetKey, offsetMs + 250))}
+                    onClick={() =>
+                      setOffsets((current) => withLyricsOffset(current, offsetKey, offsetMs + 250))
+                    }
                   >
                     +250 ms
                   </button>

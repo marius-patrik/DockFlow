@@ -28,7 +28,13 @@ export const DEFAULT_ACCESSIBILITY_PREFS: MusicAccessibilityPrefs = {
   captionsEnabled: true,
 };
 
-const PALETTE_IDS: MusicPaletteId[] = ['artwork', 'accent', 'okabe-ito', 'tol-bright', 'monochrome'];
+const PALETTE_IDS: MusicPaletteId[] = [
+  'artwork',
+  'accent',
+  'okabe-ito',
+  'tol-bright',
+  'monochrome',
+];
 
 export function parseAccessibilityPrefs(raw: string | null | undefined): MusicAccessibilityPrefs {
   if (!raw) return { ...DEFAULT_ACCESSIBILITY_PREFS };
@@ -41,8 +47,7 @@ export function parseAccessibilityPrefs(raw: string | null | undefined): MusicAc
       palette: PALETTE_IDS.includes(parsed.palette as MusicPaletteId)
         ? (parsed.palette as MusicPaletteId)
         : 'artwork',
-      motion:
-        parsed.motion === 'reduced' || parsed.motion === 'full' ? parsed.motion : 'system',
+      motion: parsed.motion === 'reduced' || parsed.motion === 'full' ? parsed.motion : 'system',
       captionsEnabled: parsed.captionsEnabled !== false,
     };
   } catch {
@@ -156,12 +161,7 @@ export function scrimOpacityForContrast(
  * the current one for keys the list does not own. Clamped, no wrap:
  * wrapping in a 10k list loses the user's place.
  */
-export function nextListIndex(
-  current: number,
-  key: string,
-  count: number,
-  pageSize = 10,
-): number {
+export function nextListIndex(current: number, key: string, count: number, pageSize = 10): number {
   if (count <= 0) return -1;
   const from = Math.min(count - 1, Math.max(0, current));
   switch (key) {
@@ -183,11 +183,7 @@ export function nextListIndex(
 }
 
 export function foldDiacritics(text: string): string {
-  return text
-    .normalize('NFD')
-    .replace(/[̀-ͯ]/g, '')
-    .toLowerCase()
-    .trim();
+  return text.normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase().trim();
 }
 
 /** First label starting with `query` after `from`, wrapping once; -1 if none. */
@@ -235,13 +231,15 @@ voiceWords(['play', 'resume', 'continue', 'hraj', 'prehraj', 'pokračuj', 'pokra
   kind: 'play',
 });
 voiceWords(['pause', 'stop', 'pauza', 'pozastav', 'zastav', 'stopni'], { kind: 'pause' });
-voiceWords(['next', 'skip', 'next track', 'next song', 'další', 'ďalšia', 'dalšia skladba', 'preskoč'], {
-  kind: 'next',
-});
 voiceWords(
-  ['previous', 'back', 'previous track', 'předchozí', 'predchádzajúca', 'späť', 'zpět'],
-  { kind: 'previous' },
+  ['next', 'skip', 'next track', 'next song', 'další', 'ďalšia', 'dalšia skladba', 'preskoč'],
+  {
+    kind: 'next',
+  },
 );
+voiceWords(['previous', 'back', 'previous track', 'předchozí', 'predchádzajúca', 'späť', 'zpět'], {
+  kind: 'previous',
+});
 voiceWords(['shuffle', 'náhodně', 'náhodne', 'zamíchej', 'zamiešaj'], { kind: 'shuffle' });
 voiceWords(['repeat', 'opakuj', 'opakovať'], { kind: 'repeat' });
 voiceWords(['volume up', 'louder', 'hlasitěji', 'hlasnejšie', 'pridej hlasitost'], {
