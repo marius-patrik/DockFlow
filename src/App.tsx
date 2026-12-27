@@ -66,8 +66,9 @@ const KeychainBridgeHost = lazy(() =>
 import { EDITOR_ACTION_COMMANDS, runEditorAction } from '@/lib/editor-actions';
 import { EDITOR_GROUP_LAYOUTS } from '@/lib/editor-group-layout';
 import { publishShellContextKeys } from '@/lib/keybinding-when/publish-shell-context-keys';
-import { handleKeybindingEvent, registerCommand } from '@/lib/keybindings';
+import { handleKeybindingEvent, registerCommand, runCommandById } from '@/lib/keybindings';
 import {
+  activatePanelById,
   applyEditorGroupLayout,
   applySecondaryEnabledSettings,
   applyZenModeAreas,
@@ -77,11 +78,13 @@ import {
   dockviewTabComponents,
   editorPanelId,
   ensureLayoutWiring,
+  focusFirstEditorGroup,
   initLayout,
   isSecondaryLocation,
   isSecondarySidebarSide,
   loadLayout,
   maximizeActivePanel,
+  moveActivePanelToSecondarySidebar,
   openPanel,
   openPanelInSecondary,
   openPanelInSecondarySidebar,
@@ -101,6 +104,7 @@ import {
   toggleSecondarySidebar,
   useDockAreaState,
 } from '@/lib/layout';
+import { navigateShellPanelHistory, recordShellPanelActivation } from '@/lib/panel-history';
 import { isPinnedActivityBarSide } from '@/lib/pinned-placement';
 import { createRevisionedSaveQueue } from '@/lib/save-queue/create-revisioned-save-queue';
 import {
@@ -834,6 +838,8 @@ function DockflowShell() {
           ['git.commit-command', 'Commit', 'git.commit'],
           ['git.pull-command', 'Pull', 'git.pull'],
           ['git.push-command', 'Push', 'git.push'],
+          ['git.branch-command', 'Create branch', 'git.new-branch'],
+          ['git.checkout-command', 'Checkout branch', 'git.branches'],
         ] as const
       ).map(([id, label, actionId]) =>
         registerCommand({
@@ -945,8 +951,89 @@ function DockflowShell() {
           }
         },
       }),
+      // Batch-3 canonicals (docs/plans/vscode-commands-batch3.md):
+      // search reveal, terminal/window, focus/move, panel history.
+      ...(
+        [
+          ['search.show', 'Find in files', false],
+          ['search.show-replace', 'Replace in files', true],
+        ] as const
+      ).map(([id, label, replace]) =>
+        registerCommand({
+          id,
+          label,
+          category: 'Search',
+          defaultBinding: '',
+          handler: () => {
+            runCommandById('view.show-search');
+            if (replace) {
+              requestAnimationFrame(() =>
+                window.dispatchEvent(new CustomEvent('dockflow:search-replace')),
+              );
+            }
+          },
+        }),
+      ),
+      registerCommand({
+        id: 'terminal.new',
+        label: 'New terminal',
+        category: 'Terminal',
+        defaultBinding: '',
+        handler: () => openPanel('terminal'),
+      }),
+      registerCommand({
+        id: 'window.new',
+        label: 'New window',
+        category: 'Window',
+        defaultBinding: '',
+        handler: () => window.open(window.location.href, '_blank'),
+      }),
+      registerCommand({
+        id: 'window.close',
+        label: 'Close window',
+        category: 'Window',
+        defaultBinding: '',
+        handler: () => window.close(),
+      }),
+      registerCommand({
+        id: 'view.focus-first-group',
+        label: 'Focus first editor group',
+        category: 'View',
+        defaultBinding: '',
+        handler: () => focusFirstEditorGroup(),
+      }),
+      registerCommand({
+        id: 'view.move-panel-to-secondary-sidebar',
+        label: 'Move panel to secondary sidebar',
+        category: 'View',
+        defaultBinding: '',
+        handler: () => moveActivePanelToSecondarySidebar(),
+      }),
+      ...(
+        [
+          ['window.navigate-back', 'Navigate back', -1],
+          ['window.navigate-forward', 'Navigate forward', 1],
+        ] as const
+      ).map(([id, label, direction]) =>
+        registerCommand({
+          id,
+          label,
+          category: 'Window',
+          defaultBinding: '',
+          handler: () => {
+            const panelId = navigateShellPanelHistory(direction);
+            if (panelId) activatePanelById(panelId);
+          },
+        }),
+      ),
       registerVscodeCommandAliases(),
     ];
+    const unsubscribeHistory = useAppStore.subscribe((state, previous) => {
+      if (state.activePanelId !== previous.activePanelId) {
+        recordShellPanelActivation(state.activePanelId);
+      }
+    });
+    disposers.push(unsubscribeHistory);
     const onKeyDown = (event: KeyboardEvent) => {
       const state = useAppStore.getState();
       publishShellContextKeys(

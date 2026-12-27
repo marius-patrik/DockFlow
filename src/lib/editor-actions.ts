@@ -35,6 +35,8 @@ export const EDITOR_ACTION_COMMANDS: ReadonlyArray<readonly [string, string]> = 
   ['editor.action.showHover', 'Show hover'],
   ['editor.action.marker.next', 'Go to next problem'],
   ['editor.action.marker.prev', 'Go to previous problem'],
+  ['editor.action.gotoLine', 'Go to line'],
+  ['editor.action.quickOutline', 'Go to symbol in editor'],
 ];
 
 const runners = new Map<string, EditorActionRunner>();

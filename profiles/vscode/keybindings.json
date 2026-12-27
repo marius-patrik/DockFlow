@@ -54,7 +54,16 @@
       "editor.action.triggerParameterHints": "mod+shift+space",
       "editor.action.showHover": "mod+k mod+i",
       "editor.action.marker.next": "f8",
-      "editor.action.marker.prev": "shift+f8"
+      "editor.action.marker.prev": "shift+f8",
+      "workbench.action.gotoLine": "mod+g",
+      "workbench.action.gotoSymbol": "mod+shift+o",
+      "workbench.action.replaceInFiles": "mod+shift+h",
+      "workbench.action.terminal.new": "mod+shift+`",
+      "workbench.action.focusFirstEditorGroup": "mod+1",
+      "workbench.action.navigateBack": "ctrl+-",
+      "workbench.action.navigateForward": "ctrl+shift+-",
+      "workbench.action.openRecent": "mod+r",
+      "workbench.action.newWindow": "mod+shift+n"
     }
   }
 }

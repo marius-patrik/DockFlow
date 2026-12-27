@@ -225,6 +225,91 @@ export const VSCODE_COMMAND_ALIASES: readonly CommandAlias[] = [
     category: 'View',
     targetId: 'view.toggle-activity-bar',
   },
+  {
+    id: 'workbench.action.gotoLine',
+    label: 'Go to Line/Column...',
+    category: 'Go',
+    targetId: 'editor.action.gotoLine',
+  },
+  {
+    id: 'workbench.action.gotoSymbol',
+    label: 'Go to Symbol in Editor...',
+    category: 'Go',
+    targetId: 'editor.action.quickOutline',
+  },
+  {
+    id: 'workbench.action.findInFiles',
+    label: 'Find in Files',
+    category: 'Search',
+    targetId: 'search.show',
+  },
+  {
+    id: 'workbench.action.replaceInFiles',
+    label: 'Replace in Files',
+    category: 'Search',
+    targetId: 'search.show-replace',
+  },
+  {
+    id: 'workbench.action.terminal.new',
+    label: 'Create New Terminal',
+    category: 'Terminal',
+    targetId: 'terminal.new',
+  },
+  {
+    id: 'workbench.action.createTerminalEditor',
+    label: 'Create New Terminal (Editor Area)',
+    category: 'Terminal',
+    targetId: 'terminal.new',
+  },
+  {
+    id: 'workbench.action.focusFirstEditorGroup',
+    label: 'Focus First Editor Group',
+    category: 'View',
+    targetId: 'view.focus-first-group',
+  },
+  {
+    id: 'workbench.action.navigateBack',
+    label: 'Go Back',
+    category: 'Go',
+    targetId: 'window.navigate-back',
+  },
+  {
+    id: 'workbench.action.navigateForward',
+    label: 'Go Forward',
+    category: 'Go',
+    targetId: 'window.navigate-forward',
+  },
+  {
+    id: 'workbench.action.openRecent',
+    label: 'Open Recent...',
+    category: 'File',
+    targetId: 'palette.open',
+  },
+  {
+    id: 'workbench.action.newWindow',
+    label: 'New Window',
+    category: 'File',
+    targetId: 'window.new',
+  },
+  {
+    id: 'workbench.action.closeWindow',
+    label: 'Close Window',
+    category: 'File',
+    targetId: 'window.close',
+  },
+  {
+    id: 'workbench.action.movePanelToSecondarySideBar',
+    label: 'Move Panel to Secondary Side Bar',
+    category: 'View',
+    targetId: 'view.move-panel-to-secondary-sidebar',
+  },
+  { id: 'git.branch', label: 'Create Branch...', category: 'Git', targetId: 'git.branch-command' },
+  {
+    id: 'git.checkout',
+    label: 'Checkout to...',
+    category: 'Git',
+    targetId: 'git.checkout-command',
+  },
 ];
 
 export function registerVscodeCommandAliases(): () => void {

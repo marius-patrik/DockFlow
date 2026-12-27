@@ -139,10 +139,33 @@ describe('command aliases', () => {
     ]) {
       expect(ids).toContain(id);
     }
+    // Batch 3: navigation/search/terminal/window/git with handlers.
+    for (const id of [
+      'workbench.action.gotoLine',
+      'workbench.action.gotoSymbol',
+      'workbench.action.findInFiles',
+      'workbench.action.replaceInFiles',
+      'workbench.action.terminal.new',
+      'workbench.action.createTerminalEditor',
+      'workbench.action.focusFirstEditorGroup',
+      'workbench.action.navigateBack',
+      'workbench.action.navigateForward',
+      'workbench.action.openRecent',
+      'workbench.action.newWindow',
+      'workbench.action.closeWindow',
+      'workbench.action.movePanelToSecondarySideBar',
+      'git.branch',
+      'git.checkout',
+    ]) {
+      expect(ids).toContain(id);
+    }
     // No-handler commands are not faked.
     expect(ids).not.toContain('workbench.action.debug.start');
     expect(ids).not.toContain('workbench.view.extensions');
     expect(ids).not.toContain('git.stash');
+    expect(ids).not.toContain('git.merge');
+    expect(ids).not.toContain('workbench.action.showAllSymbols');
+    expect(ids).not.toContain('workbench.action.files.openFolder');
   });
 
   test('keybindings are theme-managed and VS Code profile ships the keymap as data', () => {
