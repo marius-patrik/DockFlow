@@ -501,7 +501,7 @@ out-of-date warning + update-all with change summary, where-used,
 `cad.versioning.*` auto-MCP) —
 381/720 parity boxes, analytic verification in `scripts/cad-smoke.ts`.
 
-### 5.16 3D Model (Blender parity) — slices 1–25 live
+### 5.16 3D Model (Blender parity) — slices 1–26 live
 715-item checklist in `docs/parity/blender.md`; plan + contract in
 `docs/plans/blender-editor.md`. Live: WebGPU viewport + object mode +
 glTF import/export, edit mode with server mesh operators (extrude,
@@ -574,9 +574,14 @@ into image data-blocks), shader node groups (typed interface
 with defaults/tooltips/panels, create-from-selection, nested
 instances flattened for evaluation/viewport/glTF/baking,
 ungroup/make-single-user, interface editor, JSON append/link
-assets with dependencies),
+assets with dependencies), world + light shader nodes (world
+data-blocks with active/multiple worlds, Background/Sky/volume
+graph, Light Path camera-vs-shadow split, mist settings,
+viewport + bake environment from the active world; node-based
+lights with Emission/Light Falloff/IES driving colour/energy
+per distance),
 all auto-projected as MCP tools.
-Remaining: knife project/modal tools, world/light shaders,
+Remaining: knife project/modal tools,
 image editor scopes, geometry nodes, rigging/animation,
 physics, rendering, quadriflow/retopology.
 

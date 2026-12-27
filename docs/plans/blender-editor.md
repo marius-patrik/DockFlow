@@ -1,6 +1,20 @@
 # Plan + contract: Blender-parity 3D editor panel
 
-Status: slice 25 implemented 2026-12-27 (§8 shader node groups.
+Status: slice 26 implemented 2026-12-27 (§8 world + light shader
+nodes. Contract: `docs/plans/blender-world-light.md` — scene
+document `worlds` data-blocks + `activeWorldId` (multiple worlds,
+fake user, mist settings), Background/World Output + Light
+Output/Light Falloff/IES catalogue nodes, ray-path shading
+samples so Light Path splits camera vs shadow/diffuse world
+backgrounds, node groups inside world/light trees, viewport
+background/hemisphere + bake environment/indirect follow the
+active world, baking samples node lights per distance.
+Procedures `blender.worlds/worldEvaluate/worldOperator/
+lightEvaluate/lightTreeOperator` auto-MCP; World & light shader
+sidebar section with tree editors. IES external file parsing,
+volumetric path tracing and the mist render pass remain.
+Verified unit tests 11/11 + blender-smoke all ok incl. MCP
+projection). Slice 25 implemented 2026-12-27 (§8 shader node groups.
 Contract: `docs/plans/blender-node-groups.md` — scene document
 `nodeGroups` data-blocks with typed interface (defaults/tooltips/
 panels/min-max), `group` instances resolved dynamically everywhere

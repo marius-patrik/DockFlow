@@ -9,6 +9,12 @@ export const WHATS_NEW: WhatsNewEntry[] = [
   {
     date: '2026-12-27',
     title:
+      '3D Model world & light shaders: multiple worlds with Background/Sky/volume node graphs, Light Path splitting camera vs shadow backgrounds, mist settings, and node-based lights with Emission, Light Falloff and IES driving colour and energy by distance — viewport and baking follow the active world',
+    surface: '3D Model sidebar → World & light shader',
+  },
+  {
+    date: '2026-12-27',
+    title:
       '3D Model shader node groups: group nodes into reusable data-blocks with typed inputs/outputs, defaults and tooltips, nest them, ungroup or make single user, and export/import them as JSON assets (append or link)',
     surface: '3D Model sidebar → Material → Node groups',
   },

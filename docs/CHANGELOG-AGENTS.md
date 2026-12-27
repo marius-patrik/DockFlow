@@ -3789,3 +3789,15 @@ Older entries: `docs/maintenance-log-archive.md`.
   auto-MCP. Also fixed latent undefined-`document` reference in
   `materialNodeTree`. Unit tests 8/8, blender-smoke all ok.
   Compound parity boxes stay unchecked (715 open), §8 annotated.
+- 2026-12-27: Blender parity slice 26 world + light shader nodes
+  (§8): `worlds` data-blocks + `activeWorldId` (multiple worlds,
+  fake user, mist), Background/World Output/Light Output/Light
+  Falloff/IES catalogue nodes, ray-path samples (Light Path
+  camera/shadow/diffuse split), node groups in world/light trees,
+  viewport background/hemisphere + bake environment/indirect from
+  the active world, baking samples node lights per distance,
+  World & light shader sidebar section with tree editors;
+  `blender.worlds/worldEvaluate/worldOperator/lightEvaluate/
+  lightTreeOperator` auto-MCP. Unit tests 11/11, blender-smoke
+  all ok. Compound parity boxes stay unchecked (715 open), §8
+  annotated.
