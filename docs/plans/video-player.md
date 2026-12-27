@@ -1,5 +1,33 @@
 # Video Player (VLC Parity) — Plan + Contract
 
+Status: **slice 37 contract** (containers & formats §2, stacked on
+slice 36): pure `src/lib/video-containers.ts` is the single catalogue
+of every §2 container family (ISO BMFF, Matroska, WebM, AVI,
+MPEG-TS/PS, FLV/F4V + SWF status, ASF/WMV/WTV, Ogg, RealMedia,
+3GP/GXF/MXF/DV, raw elementary, animated GIF/WebP/APNG, image
+sequences, audio-only, playlist containers, HLS, DASH, Smooth
+Streaming + torrent/magnet status, archives, ISO disc images).
+`classifyContainer({name, probeFormat, mime})` resolves extension vs
+ffprobe `format_name`: probe sniffing wins over extension, with the
+two documented ambiguities disambiguated by extension
+(`matroska,webm` -> WebM only for `.webm`; the `mov,mp4,...,3gp`
+family -> broadcast only for `.3gp/.3g2`). `containerPlan(...)`
+returns one action (`direct|remux|transcode|audio-only|playlist|
+adaptive|extract|disc|status|probe`) plus repairs (moov-at-end
+faststart remux, broken-AVI index rebuild, raw-stream fps) and
+warnings; the existing server pipeline still makes the final
+direct/remux/audio-transcode/transcode codec decision.
+`imageSequencePlan(names, fps)` validates a numbered sequence
+(pattern, gaps, duplicates, clamped fps, duration);
+`animatedImagePlan` states loop behaviour. Server procedures
+`video.containersCatalogue/containerClassify/containerPlan/
+containerImageSequence/containerAnimated` auto-project to MCP;
+a Containers sidebar section renders the catalogue, a classify/plan
+readout and the image-sequence planner with EN/CS/SK strings.
+Status-only families (SWF, Smooth Streaming, torrent/magnet) state
+their status and workaround in-app; archive stream-from-archive and
+image-sequence session wiring stay partial until their transports
+land. No new dependencies; no profile special cases.
 Status: **slice 20 implemented** (UPnP/DLNA, cast & renderers §24
 complete: SSDP discovery, DLNA renderer AVTransport/RenderingControl
 with sink-aware direct/transcode profiles, tokenised DLNA media
