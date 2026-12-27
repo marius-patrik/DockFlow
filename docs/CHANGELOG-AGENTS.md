@@ -4051,3 +4051,15 @@ Older entries: `docs/maintenance-log-archive.md`.
   section (customisable `health` section), EN/CS/SK. Unit 9/9,
   `scripts/music-library-health-smoke.ts` all pass. 5 parity boxes
   flipped (259 checked / 229 open).
+
+- 2026-12-27: Desktop tiling + floating windows slice 1
+  (docs/plans/desktop-tiling.md): pure engine
+  src/lib/window-manager/ (layouts/snap/directional focus/workspace
+  model, 13 unit tests), runtime in layout.ts (apply layout, focus/
+  swap/resize/equalize, tile⇄float geometry memory, snap, PiP,
+  always-on-top, minimize/restore, workspaces in layout blob),
+  WindowOverview exposé + drag snap preview, window.*/workspace.*
+  commands + keybindings, context-menu actions, settings
+  (tilingLayout/windowGap/mainStackRatio/windowSnapEnabled,
+  theme-managed), --window-snap-*/--window-overview-* vars
+  registered, i18n EN/CS/SK. No new dependency (Dockview native).
