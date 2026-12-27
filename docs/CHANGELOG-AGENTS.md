@@ -1137,3 +1137,13 @@ Older entries: `docs/maintenance-log-archive.md`.
   dual rendering, dialogue apply, library loudness, OCR, clip link,
   prune UI, queue rail). Unit tests 10/10, video-smoke all ok incl.
   real transcript/loudnorm/GIF/scene checks.
+- 2026-12-27: Video parity slice 8 (open/sources, §1): workspace
+  file/folder picker (multi-select, media/all-files), folder +
+  playlist (M3U/PLS/XSPF/ASX/WPL/CUE) resolution into a queue
+  (next/previous/loop/auto-advance, enqueue vs replace), panel
+  drag-drop + paste classification (magnet status stated), recent
+  media (pin/remove/clear/search), open-with start/end/rate/
+  external SRT-VTT subtitle/open-paused, `inspectSource` health
+  (zero-byte/corrupt/encrypted/no-streams). Pure
+  `src/lib/video-open.ts` + unit tests; server `video-open.ts`
+  auto-MCP. 7 parity boxes flipped (70/474).

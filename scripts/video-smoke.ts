@@ -22,6 +22,11 @@ import {
 } from '../src/lib/video-more';
 import { classifyStreamUrl, parseHlsPlaylist, parsePodcastFeed } from '../src/lib/video-network';
 import {
+  classifyPastedSource,
+  classifySourceHealth,
+  parsePlaylistText,
+} from '../src/lib/video-open';
+import {
   DEFAULT_VIDEO_OPTIONS,
   decidePipeline,
   ensureSegments,
@@ -34,6 +39,7 @@ import {
 } from '../src/server/video';
 import { extractDiscTitle, inspectDisc, startCapture } from '../src/server/video-disc';
 import { buildRelayArgs, startRelay, stopRelay } from '../src/server/video-network';
+import { resolveOpenTarget } from '../src/server/video-open';
 
 let failures = 0;
 function check(name: string, condition: boolean) {
@@ -654,6 +660,43 @@ check(
     'analytics' in videoRouter._def.procedures,
 );
 
+// Slice 8: open/sources — folder + playlist resolution, paste
+// classification, source health, procedure presence.
+const openDir = path.join(process.cwd(), 'video-smoke-open');
+await mkdir(openDir, { recursive: true });
+await Bun.write(path.join(openDir, 'a.mp4'), 'x');
+await Bun.write(
+  path.join(openDir, 'list.m3u'),
+  '#EXTM3U\n#EXTINF:4,Smoke\na.mp4\nhttps://example.test/live.m3u8\n',
+);
+const playlistQueue = await resolveOpenTarget('video-smoke-open/list.m3u');
+check(
+  'playlist resolves to queue',
+  playlistQueue.length === 2 &&
+    playlistQueue[0]?.kind === 'file' &&
+    playlistQueue[1]?.kind === 'url',
+);
+const folderQueue = await resolveOpenTarget('video-smoke-open');
+check(
+  'folder resolves to queue',
+  folderQueue.some((item) => item.target.endsWith('a.mp4')),
+);
+check('paste magnet status', classifyPastedSource('magnet:?xt=urn:btih:x').kind === 'magnet');
+check('pls parse', parsePlaylistText('a.pls', 'File1=a.mp4\n')[0]?.target === 'a.mp4');
+check(
+  'zero-byte health',
+  classifySourceHealth({ sizeBytes: 0, probeOk: false, streamCount: 0, encrypted: false }).state ===
+    'zero-byte',
+);
+check(
+  'open procedures present (auto-MCP)',
+  'browseOpenable' in videoRouter._def.procedures &&
+    'resolveOpenTargets' in videoRouter._def.procedures &&
+    'inspectSource' in videoRouter._def.procedures &&
+    'externalSubtitle' in videoRouter._def.procedures,
+);
+
+await rm(openDir, { recursive: true, force: true });
 await rm(dir, { recursive: true, force: true });
 console.log(failures === 0 ? 'video smoke: all ok' : `video smoke: ${failures} FAILURES`);
 process.exit(failures === 0 ? 0 : 1);

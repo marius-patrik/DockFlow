@@ -1,6 +1,13 @@
 # Video Player (VLC Parity) — Plan + Contract
 
-Status: **slice 7 implemented** (§32 and-more: transcript +
+Status: **slice 8 implemented** (open/sources §1: workspace
+file/folder picker multi-select media/all-files, folder + playlist
+(M3U/PLS/XSPF/ASX/WPL/CUE) resolution into a queue with
+next/previous/loop/auto-advance, enqueue vs replace, panel
+drag-drop + paste classification incl. magnet status, recent media
+pin/remove/clear/search, open-with start/end/rate/external
+SRT-VTT subtitle/open-paused, inspectSource zero-byte/corrupt/
+encrypted/no-streams health; 70/474 parity). **slice 7 implemented** (§32 and-more: transcript +
 spoken-word search from text subtitle tracks with click-to-seek,
 dual-subtitle cue data, scene-detection chapter index, skip
 intro/credits from chapter titles + heuristic, EBU R128 loudness scan

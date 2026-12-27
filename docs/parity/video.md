@@ -41,28 +41,28 @@
 
 ## 1. Open / Sources
 
-- [ ] Open file dialog (multi-select, media filter + all-files)
-- [ ] Open folder (recursive scan, playlist from contents)
-- [ ] Drag-and-drop files/folders/URLs onto panel, tab, and pinned app
+- [x] Open file dialog (multi-select, media filter + all-files) — slice 8, verified 2026-12-27 (unit + video-smoke)
+- [x] Open folder (recursive scan, playlist from contents) — slice 8, verified 2026-12-27 (unit + video-smoke)
+- [ ] Drag-and-drop files/folders/URLs onto panel, tab, and pinned app — partial slice 8: panel drop/paste routing live; tab/pinned-app drop targets remain
 - [ ] Open from Explorer/omnibar/search: video extensions route to Video panel
-- [ ] Open multiple files at once (queue vs replace choice)
+- [x] Open multiple files at once (queue vs replace choice) — slice 8, verified 2026-12-27 (unit + video-smoke)
 - [x] Open URL / network stream dialog (http/https/rtsp/rtmp/rtp/udp/srt/mms)
-- [ ] Paste URL from clipboard auto-detect (stream, playlist, magnet status)
+- [x] Paste URL from clipboard auto-detect (stream, playlist, magnet status) — slice 8, verified 2026-12-27 (unit + video-smoke)
 - [ ] Open capture device (camera, screen, microphone — §23)
 - [ ] Open disc (DVD/Blu-ray/CD image + physical via host, §22)
-- [ ] Recent media list (files + streams, pin, remove, clear, search)
-- [ ] Resume playback prompt / auto-resume setting per source kind
-- [ ] Continue-watching row with progress, dismiss, mark watched
-- [ ] "Play and exit" / play-and-pause-at-start options
-- [ ] Enqueue vs play-now context actions everywhere a media file appears
-- [ ] Open with options: start time, end time, subtitle file, audio track, rate
+- [x] Recent media list (files + streams, pin, remove, clear, search) — slice 8, verified 2026-12-27 (unit + video-smoke)
+- [ ] Resume playback prompt / auto-resume setting per source kind — partial: library continue-watching resumes; per-kind setting/prompt remain
+- [ ] Continue-watching row with progress, dismiss, mark watched — partial: sidebar continue list + watched flag; progress bar/dismiss remain
+- [ ] "Play and exit" / play-and-pause-at-start options — partial slice 8: open paused at start; play-and-exit remains
+- [ ] Enqueue vs play-now context actions everywhere a media file appears — partial slice 8: enqueue/play in Video panel; Explorer/omnibar actions remain
+- [x] Open with options: start time, end time, subtitle file, audio track, rate — slice 8, verified 2026-12-27 (unit + video-smoke)
 - [ ] Multiple simultaneous players (one panel instance per source/tab)
 - [ ] Picture-in-picture mini player survives panel/tab switch (§9)
-- [ ] Broken/corrupt file: partial playback + honest error state, never blank panel
-- [ ] Password-protected / encrypted container prompt handling
-- [ ] File changed/moved/deleted while queued: relink prompt, queue survives
+- [ ] Broken/corrupt file: partial playback + honest error state, never blank panel — partial slice 8: inspectSource health + error state; partial playback remains
+- [ ] Password-protected / encrypted container prompt handling — partial slice 8: encrypted status stated; password prompt remains
+- [ ] File changed/moved/deleted while queued: relink prompt, queue survives — partial slice 8: per-target errors, queue survives; relink prompt UI remains
 - [x] Very large files (>4 GB, >2 h) open without full download (range streaming)
-- [ ] Zero-byte / non-media file: clear unsupported state with probe detail
+- [x] Zero-byte / non-media file: clear unsupported state with probe detail — slice 8, verified 2026-12-27 (unit + video-smoke)
 
 ## 2. Containers & Formats (decode)
 
