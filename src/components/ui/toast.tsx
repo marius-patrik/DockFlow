@@ -12,8 +12,88 @@ import {
 } from 'lucide-react';
 import type * as React from 'react';
 import { Button } from '@/components/ui/button';
+import { notificationAllowed } from '@/lib/notification-preferences/notification-gate';
 
-const toast = ToastPrimitive.createToastManager();
+const toastManager = ToastPrimitive.createToastManager();
+
+/**
+ * The one toast manager every call site shares, gated by the user's
+ * notification preferences and quiet hours (UX phase 23,
+ * docs/plans/ux-phase23.md). A suppressed add returns a synthetic id
+ * and remembers its options, so a later update into an allowed
+ * category (the promise loading → success path) still appears, and
+ * close/update on a suppressed id never leak a toast.
+ */
+const suppressedToasts = new Map<string, { type?: string | undefined }>();
+let suppressedCount = 0;
+
+const toast: typeof toastManager = {
+  ' subscribe': (listener) => toastManager[' subscribe'](listener),
+  add: (options) => {
+    if (!notificationAllowed(options.type)) {
+      const id = options.id ?? `suppressed-notification-${++suppressedCount}`;
+      suppressedToasts.set(id, options);
+      return id;
+    }
+    if (options.id) suppressedToasts.delete(options.id);
+    return toastManager.add(options);
+  },
+  close: (id) => {
+    if (id && suppressedToasts.delete(id)) return;
+    toastManager.close(id);
+  },
+  update: (id, updates) => {
+    const suppressed = suppressedToasts.get(id);
+    if (suppressed) {
+      if (typeof updates === 'function') return;
+      const merged = { ...suppressed, ...updates };
+      if (notificationAllowed(merged.type)) {
+        suppressedToasts.delete(id);
+        toastManager.add({ ...merged, id });
+      } else {
+        suppressedToasts.set(id, merged);
+      }
+      return;
+    }
+    if (
+      typeof updates !== 'function' &&
+      updates.type !== undefined &&
+      !notificationAllowed(updates.type)
+    ) {
+      toastManager.close(id);
+      return;
+    }
+    toastManager.update(id, updates);
+  },
+  promise: async (promiseValue, options) => {
+    const loading =
+      typeof options.loading === 'string'
+        ? { type: 'loading', title: options.loading }
+        : { type: 'loading', ...options.loading };
+    const id = toast.add(loading);
+    try {
+      const value = await promiseValue;
+      const success =
+        typeof options.success === 'function' ? options.success(value) : options.success;
+      toast.update(
+        id,
+        typeof success === 'string'
+          ? { type: 'success', title: success }
+          : { type: 'success', ...success },
+      );
+      return value;
+    } catch (error) {
+      const failure = typeof options.error === 'function' ? options.error(error) : options.error;
+      toast.update(
+        id,
+        typeof failure === 'string'
+          ? { type: 'error', title: failure }
+          : { type: 'error', ...failure },
+      );
+      throw error;
+    }
+  },
+};
 
 function ToastProvider({ ...props }: ToastPrimitive.Provider.Props) {
   return <ToastPrimitive.Provider {...props} />;

@@ -7,6 +7,8 @@ import { accountMirrorKey, currentAccountId } from '@/lib/account-epoch';
 import type { SettingDanger } from '@/lib/dangerous-setting/setting-danger';
 import { setBindingOverrides } from '@/lib/keybindings';
 import { migrateSettingKeys } from '@/lib/migrate-setting-keys';
+import { setNotificationPreferences } from '@/lib/notification-preferences/notification-gate';
+import { resolveNotificationPreferences } from '@/lib/notification-preferences/resolve-notification-preferences';
 import { defaultShellLayout, parseShellLayout } from '@/lib/shell-layout';
 import { resolveTabHeight, resolveTabSizing } from '@/lib/tab-sizing';
 import { applyThemeOverrides, parseThemeOverrides } from '@/lib/theme';
@@ -404,6 +406,9 @@ export function applySettings(unmigratedValues: SettingsValues): void {
   // must keep the live choice, not fall back to schema defaults.
   const previousValues = currentValues;
   currentValues = merged;
+  // Notification preferences + quiet hours (UX phase 23): the toast
+  // gate reads these live from the same merged record.
+  setNotificationPreferences(resolveNotificationPreferences(merged));
   const store = useAppStore.getState();
 
   const language = values['general.language'];

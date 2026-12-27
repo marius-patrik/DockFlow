@@ -172,6 +172,65 @@
             "when": false,
             "consequence": "Closing an editor tab discards unsaved changes immediately, with no confirmation step."
           }
+        },
+        {
+          "key": "general.notifySuccess",
+          "label": "Success notifications",
+          "description": "Show toast confirmations when something succeeds, such as a save or an import.",
+          "type": "boolean",
+          "default": true
+        },
+        {
+          "key": "general.notifyInfo",
+          "label": "Information notifications",
+          "description": "Show plain information and progress toasts.",
+          "type": "boolean",
+          "default": true
+        },
+        {
+          "key": "general.notifyWarning",
+          "label": "Warning notifications",
+          "description": "Show warning toasts. Warnings always appear during quiet hours.",
+          "type": "boolean",
+          "default": true
+        },
+        {
+          "key": "general.notifyError",
+          "label": "Error notifications",
+          "description": "Show error toasts. Errors always appear during quiet hours; turning this off hides them entirely.",
+          "type": "boolean",
+          "default": true,
+          "danger": {
+            "when": false,
+            "consequence": "Failures happen silently: saves, imports and background work can fail with no message at all."
+          }
+        },
+        {
+          "key": "general.quietHours",
+          "label": "Quiet hours",
+          "description": "Hide success and information notifications during the quiet window. Warnings and errors still appear.",
+          "type": "boolean",
+          "default": false
+        },
+        {
+          "key": "general.quietHoursStart",
+          "label": "Quiet hours start (hour)",
+          "description": "Local hour the quiet window starts, 0-23. The window may run past midnight.",
+          "type": "slider",
+          "default": 22,
+          "min": 0,
+          "max": 23,
+          "step": 1
+        },
+        {
+          "key": "general.quietHoursEnd",
+          "label": "Quiet hours end (hour)",
+          "description": "Local hour the quiet window ends, 0-23. The same hour as the start means no quiet window.",
+          "type": "slider",
+          "default": 7,
+          "min": 0,
+          "max": 23,
+          "step": 1
         }
       ]
     },
