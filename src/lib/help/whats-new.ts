@@ -16,6 +16,12 @@ export const WHATS_NEW: WhatsNewEntry[] = [
   {
     date: '2026-12-27',
     title:
+      'Music → Lyrics: word-by-word karaoke highlighting from enhanced LRC, embedded-tag and sidecar .lrc lyrics, side-by-side translation, romanisation toggle, lyric snippet sharing and checked tag/sidecar save planning',
+    surface: 'Music → Lyrics',
+  },
+  {
+    date: '2026-12-27',
+    title:
       'Music → Sources: every library source in one catalogue with your per-source counts, drag-and-drop audio import with classification, and Subsonic/Jellyfin/WebDAV/S3 remote-source configuration validation',
     surface: 'Music → Sources',
   },

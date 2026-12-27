@@ -78,10 +78,7 @@ describe('music lyrics depth', () => {
     expect(aligned.paired).toBe(2);
     expect(aligned.pairs[2]?.translation).toBeNull();
     expect(aligned.coverage).toBeCloseTo(2 / 3);
-    const plain = alignLyricsTranslation(
-      parseEnhancedLyrics('a\nb'),
-      parseEnhancedLyrics('x'),
-    );
+    const plain = alignLyricsTranslation(parseEnhancedLyrics('a\nb'), parseEnhancedLyrics('x'));
     expect(plain.pairs[1]?.translation).toBeNull();
   });
 
@@ -132,9 +129,9 @@ describe('music lyrics depth', () => {
     expect(planLyricsSave({ target: 'sidecar', lines: parsed.lines }).ok).toBe(false);
     expect(planLyricsSave({ target: 'embedded' }).problems).toContain('no-lyrics-content');
     const shuffled = [...parsed.lines].reverse();
-    expect(
-      planLyricsSave({ target: 'embedded', lines: shuffled }).problems,
-    ).toContain('timestamps-not-monotonic');
+    expect(planLyricsSave({ target: 'embedded', lines: shuffled }).problems).toContain(
+      'timestamps-not-monotonic',
+    );
     expect(serializeLyricsLrc([], {})).toBe('');
   });
 });

@@ -246,21 +246,21 @@
 ## Lyrics
 
 - [x] Synced lyrics with line highlighting and auto-scroll
-- [ ] Word-by-word (karaoke) synced lyrics where available
+- [x] Word-by-word (karaoke) synced lyrics where available (slice 40: A2 enhanced word tags parsed, `karaokeProgress` active-word highlighting + preview in Music → Lyrics)
 - [x] Plain lyrics display
-- [ ] Lyrics from embedded tags
-- [ ] Lyrics from sidecar .lrc files
+- [x] Lyrics from embedded tags (slice 40: USLT/SYLT/LYRICS/©lyr extraction, language-prefix tolerant, `music.embeddedLyrics`)
+- [x] Lyrics from sidecar .lrc files (slice 40: same-basename `.lrc` naming + validated parse, `music.sidecarLyrics`)
 - [x] Lyrics fetch (LRCLIB) with manual search override
 - [x] Lyrics offset adjustment (+/- ms, remembered per track)
 - [x] Click lyric line to seek
-- [ ] Lyrics translation display (side-by-side where available)
-- [ ] Romanisation/transliteration toggle
+- [x] Lyrics translation display (side-by-side where available) (slice 40: timestamp-nearest/index alignment with coverage, side-by-side in Music → Lyrics)
+- [x] Romanisation/transliteration toggle (slice 40: Cyrillic/Greek tables + Latin diacritic folding, script detection, CJK stated unchanged)
 - [ ] Lyrics in mini player / PiP
 - [ ] Karaoke mode (large type, countdown, vocal reduction)
 - [ ] Vocal reduction / instrumental via stem separation (server)
-- [ ] Lyrics editing and save to tags/sidecar
-- [ ] Share lyric snippet (image/text card)
-- [ ] Lyrics availability indicator in track lists
+- [x] Lyrics editing and save to tags/sidecar (slice 40: checked save plan — sidecar `.lrc` name/content or SYLT/USLT tag, monotonic validation, undo note; write via existing tag/file paths)
+- [x] Share lyric snippet (image/text card) (slice 40: selected-lines text card with artist/title credit, copy from Music → Lyrics)
+- [x] Lyrics availability indicator in track lists (slice 40: `lyricsAvailability` synced/plain/none badge verdict with best source, `music.lyricsAvailability`)
 
 ## Visualizers
 

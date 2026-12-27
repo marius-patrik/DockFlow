@@ -257,16 +257,70 @@ export function alignLyricsTranslation(
 }
 
 const CYRILLIC: Record<string, string> = {
-  а: 'a', б: 'b', в: 'v', г: 'g', д: 'd', е: 'e', ё: 'yo', ж: 'zh', з: 'z',
-  и: 'i', й: 'y', к: 'k', л: 'l', м: 'm', н: 'n', о: 'o', п: 'p', р: 'r',
-  с: 's', т: 't', у: 'u', ф: 'f', х: 'kh', ц: 'ts', ч: 'ch', ш: 'sh',
-  щ: 'shch', ъ: '', ы: 'y', ь: '', э: 'e', ю: 'yu', я: 'ya',
-  є: 'ye', і: 'i', ї: 'yi', ґ: 'g',
+  а: 'a',
+  б: 'b',
+  в: 'v',
+  г: 'g',
+  д: 'd',
+  е: 'e',
+  ё: 'yo',
+  ж: 'zh',
+  з: 'z',
+  и: 'i',
+  й: 'y',
+  к: 'k',
+  л: 'l',
+  м: 'm',
+  н: 'n',
+  о: 'o',
+  п: 'p',
+  р: 'r',
+  с: 's',
+  т: 't',
+  у: 'u',
+  ф: 'f',
+  х: 'kh',
+  ц: 'ts',
+  ч: 'ch',
+  ш: 'sh',
+  щ: 'shch',
+  ъ: '',
+  ы: 'y',
+  ь: '',
+  э: 'e',
+  ю: 'yu',
+  я: 'ya',
+  є: 'ye',
+  і: 'i',
+  ї: 'yi',
+  ґ: 'g',
 };
 const GREEK: Record<string, string> = {
-  α: 'a', β: 'v', γ: 'g', δ: 'd', ε: 'e', ζ: 'z', η: 'i', θ: 'th',
-  ι: 'i', κ: 'k', λ: 'l', μ: 'm', ν: 'n', ξ: 'x', ο: 'o', π: 'p',
-  ρ: 'r', σ: 's', ς: 's', τ: 't', υ: 'y', φ: 'f', χ: 'ch', ψ: 'ps', ω: 'o',
+  α: 'a',
+  β: 'v',
+  γ: 'g',
+  δ: 'd',
+  ε: 'e',
+  ζ: 'z',
+  η: 'i',
+  θ: 'th',
+  ι: 'i',
+  κ: 'k',
+  λ: 'l',
+  μ: 'm',
+  ν: 'n',
+  ξ: 'x',
+  ο: 'o',
+  π: 'p',
+  ρ: 'r',
+  σ: 's',
+  ς: 's',
+  τ: 't',
+  υ: 'y',
+  φ: 'f',
+  χ: 'ch',
+  ψ: 'ps',
+  ω: 'o',
 };
 
 export type LyricsScript = 'latin' | 'cyrillic' | 'greek' | 'cjk' | 'other' | 'none';
@@ -274,7 +328,12 @@ export type LyricsScript = 'latin' | 'cyrillic' | 'greek' | 'cjk' | 'other' | 'n
 /** Dominant script of a lyrics text, for the romanisation toggle. */
 export function lyricsScript(text: string): LyricsScript {
   const counts: Record<LyricsScript, number> = {
-    latin: 0, cyrillic: 0, greek: 0, cjk: 0, other: 0, none: 0,
+    latin: 0,
+    cyrillic: 0,
+    greek: 0,
+    cjk: 0,
+    other: 0,
+    none: 0,
   };
   for (const char of text) {
     const code = char.codePointAt(0) ?? 0;
@@ -359,10 +418,7 @@ export function shareLyricSnippet(
   }
   const capped = selected.slice(0, 8);
   const creditLine = [credit.artist, credit.title].filter(Boolean).join(' — ');
-  const card = [
-    ...capped.map((line) => line.text),
-    creditLine ? `— ${creditLine}` : '',
-  ]
+  const card = [...capped.map((line) => line.text), creditLine ? `— ${creditLine}` : '']
     .filter(Boolean)
     .join('\n');
   return {
@@ -425,8 +481,7 @@ export function planLyricsSave(input: {
   if (input.target === 'sidecar' && !input.trackFileName) {
     problems.push('track-file-name-required');
   }
-  const content =
-    lines.length > 0 ? serializeLyricsLrc(lines, input.metadata) : plain;
+  const content = lines.length > 0 ? serializeLyricsLrc(lines, input.metadata) : plain;
   return {
     ok: problems.length === 0,
     problems,

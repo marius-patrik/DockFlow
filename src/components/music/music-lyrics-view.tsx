@@ -1,6 +1,6 @@
+import { MicVocal } from 'lucide-react';
 import { useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { MicVocal } from 'lucide-react';
 import {
   alignLyricsTranslation,
   karaokeProgress,
@@ -29,9 +29,7 @@ export function MusicLyricsView() {
   const parsed = useMemo(() => parseEnhancedLyrics(text), [text]);
   const aligned = useMemo(
     () =>
-      translation.trim()
-        ? alignLyricsTranslation(parsed, parseEnhancedLyrics(translation))
-        : null,
+      translation.trim() ? alignLyricsTranslation(parsed, parseEnhancedLyrics(translation)) : null,
     [parsed, translation],
   );
   const romanise = useMemo(() => romaniseLyrics(text), [text]);
@@ -105,25 +103,21 @@ export function MusicLyricsView() {
             value={positionMs}
             onChange={(event) => setPositionMs(Number(event.target.value))}
           />
-          <span className="text-xs text-muted-foreground">
-            {(positionMs / 1000).toFixed(1)}s
-          </span>
+          <span className="text-xs text-muted-foreground">{(positionMs / 1000).toFixed(1)}s</span>
         </label>
       )}
 
       <ol className="flex flex-col gap-1 text-sm">
         {parsed.lines.slice(0, 60).map((line, index) => (
           <li
-            key={`${line.atMs}-${index}`}
+            key={`${line.atMs}-${line.text}`}
             className={index === activeIndex ? 'font-medium' : 'text-muted-foreground'}
           >
             {line.words.length > 0 && index === activeIndex && karaoke
               ? line.words.map((word, wordIndex) => (
                   <span
-                    key={`${word.atMs}-${wordIndex}`}
-                    className={
-                      wordIndex <= karaoke.wordIndex ? 'text-foreground' : undefined
-                    }
+                    key={`${word.atMs}-${word.text}`}
+                    className={wordIndex <= karaoke.wordIndex ? 'text-foreground' : undefined}
                   >
                     {word.text}{' '}
                   </span>
@@ -138,8 +132,8 @@ export function MusicLyricsView() {
             )}
           </li>
         ))}
-        {parsed.plainLines.slice(0, 60).map((line, index) => (
-          <li key={`plain-${index}`} className="text-muted-foreground">
+        {parsed.plainLines.slice(0, 60).map((line) => (
+          <li key={line} className="text-muted-foreground">
             {romanised ? romaniseLyrics(line).text : line}
           </li>
         ))}

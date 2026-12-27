@@ -33,9 +33,7 @@ export const musicLyricsDepthProcedures = {
     .input(z.object({ tags: z.record(z.string(), z.unknown()) }))
     .query(({ input }) => extractEmbeddedLyrics(input.tags)),
   sidecarLyrics: protectedProcedure
-    .input(
-      z.object({ fileName: z.string().max(512), content: z.string().max(200_000) }),
-    )
+    .input(z.object({ fileName: z.string().max(512), content: z.string().max(200_000) }))
     .query(({ input }) => parseSidecarLyrics(input.fileName, input.content)),
   alignLyricsTranslation: protectedProcedure
     .input(

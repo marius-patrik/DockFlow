@@ -32,20 +32,14 @@ const first = parsed.lines[0];
 check('karaoke word', first != null && karaokeProgress(first, 1600).wordIndex === 1);
 check('embedded', extractEmbeddedLyrics({ USLT: 'words' }).found);
 check('sidecar', parseSidecarLyrics('Song.lrc', '[00:01.00]Hi').ok);
-check(
-  'align',
-  alignLyricsTranslation(parsed, parseEnhancedLyrics('[00:01.10]Hola')).paired === 1,
-);
+check('align', alignLyricsTranslation(parsed, parseEnhancedLyrics('[00:01.10]Hola')).paired === 1);
 check('romanise', romaniseLyrics('Привет').text === 'Privet');
 check('badge', lyricsAvailability({ sidecar: true }).badge === 'synced');
-check(
-  'snippet',
-  shareLyricSnippet(parsed.lines, { fromIndex: 0, toIndex: 0 }, { title: 'T' }).ok,
-);
+check('snippet', shareLyricSnippet(parsed.lines, { fromIndex: 0, toIndex: 0 }, { title: 'T' }).ok);
 check(
   'save plan',
-  planLyricsSave({ target: 'sidecar', lines: parsed.lines, trackFileName: 'S.flac' })
-    .fileName === 'S.lrc',
+  planLyricsSave({ target: 'sidecar', lines: parsed.lines, trackFileName: 'S.flac' }).fileName ===
+    'S.lrc',
 );
 for (const name of [
   'parseLyrics',
