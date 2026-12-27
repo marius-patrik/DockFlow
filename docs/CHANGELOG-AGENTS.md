@@ -4084,3 +4084,4 @@ Older entries: `docs/maintenance-log-archive.md`.
   `illustrator.*` auto-MCP procedures. Verified unit tests 12/12 new
   (38/38 combined), illustrator smoke all ok incl. slice-22 checks.
   Parity 361 → 372/714 checked.
+- 2026-12-27 UX phase 47: form-error adoption wave 5 — Database add/rename column + Music smart playlist name (visible labels, required marks, summary + inline error + focus on blank submit, submit no longer disabled for invalid input); contract docs/plans/ux-phase47.md, wiring pins in form-adoption tests. Client-only.
