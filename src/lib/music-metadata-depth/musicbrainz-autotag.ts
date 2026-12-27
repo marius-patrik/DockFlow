@@ -64,7 +64,7 @@ export function scoreAutoTagCandidate(
   ) {
     return 100;
   }
-  let score =
+  const score =
     similarity(candidate.title, wanted.title) * 45 +
     similarity(candidate.artist, wanted.artist) * 35 +
     (wanted.album ? similarity(candidate.album, wanted.album) * 15 : 7) +

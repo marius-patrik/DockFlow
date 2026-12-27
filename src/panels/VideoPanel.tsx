@@ -96,9 +96,9 @@ import {
   osdVisible,
   parsePlaybackPrefs,
   presetRate,
+  retryDelayMs,
   stepRate,
   stepVolume,
-  retryDelayMs,
 } from '@/lib/video-playback';
 import { insertPlayNext, nextPlayIndex, shufflePlaylistOrder } from '@/lib/video-playlist';
 import {

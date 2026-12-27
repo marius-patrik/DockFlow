@@ -1499,10 +1499,10 @@
           "type": "select",
           "default": "inherit",
           "options": [
-            {"label": "Inherit", "value": "inherit"},
-            {"label": "Compact", "value": "compact"},
-            {"label": "Comfortable", "value": "comfortable"},
-            {"label": "Spacious", "value": "spacious"}
+            { "label": "Inherit", "value": "inherit" },
+            { "label": "Compact", "value": "compact" },
+            { "label": "Comfortable", "value": "comfortable" },
+            { "label": "Spacious", "value": "spacious" }
           ]
         },
         {
@@ -1512,10 +1512,10 @@
           "type": "select",
           "default": "inherit",
           "options": [
-            {"label": "Inherit", "value": "inherit"},
-            {"label": "Compact", "value": "compact"},
-            {"label": "Comfortable", "value": "comfortable"},
-            {"label": "Spacious", "value": "spacious"}
+            { "label": "Inherit", "value": "inherit" },
+            { "label": "Compact", "value": "compact" },
+            { "label": "Comfortable", "value": "comfortable" },
+            { "label": "Spacious", "value": "spacious" }
           ]
         },
         {
@@ -1525,10 +1525,10 @@
           "type": "select",
           "default": "inherit",
           "options": [
-            {"label": "Inherit", "value": "inherit"},
-            {"label": "Compact", "value": "compact"},
-            {"label": "Comfortable", "value": "comfortable"},
-            {"label": "Spacious", "value": "spacious"}
+            { "label": "Inherit", "value": "inherit" },
+            { "label": "Compact", "value": "compact" },
+            { "label": "Comfortable", "value": "comfortable" },
+            { "label": "Spacious", "value": "spacious" }
           ]
         },
         {
@@ -1538,10 +1538,10 @@
           "type": "select",
           "default": "inherit",
           "options": [
-            {"label": "Inherit", "value": "inherit"},
-            {"label": "Compact", "value": "compact"},
-            {"label": "Comfortable", "value": "comfortable"},
-            {"label": "Spacious", "value": "spacious"}
+            { "label": "Inherit", "value": "inherit" },
+            { "label": "Compact", "value": "compact" },
+            { "label": "Comfortable", "value": "comfortable" },
+            { "label": "Spacious", "value": "spacious" }
           ]
         },
         {

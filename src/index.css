@@ -627,12 +627,6 @@ svg.lucide.size-12,
      (VS Code 22px, a touch profile 44px). */
   --min-target-size: 24px;
   /* Floored at the target minimum so bar buttons, rail buttons and
-     tab pills are the SAME square in compact (density small-control is
-     21px there; buttons rendered 24px and overflowed the element box,
-     giving 2.5px margins that matched nothing). */
-  --chrome-element-height: max(
-    var(--min-target-size),
-    round(var(--density-control-height-sm, 1.75rem), 1px)
   /* Floored at the target minimum so bar buttons, rail buttons and
      tab pills are the SAME square in compact (density small-control is
      21px there; buttons rendered 24px and overflowed the element box,
@@ -641,7 +635,6 @@ svg.lucide.size-12,
      the chrome surface density — never by the forms surface, so form
      density cannot shrink the bars. --min-target-size is 24px stock
      (WCAG 2.2 AA), 44px in touch mode. */
-  --min-target-size: 24px;
   --chrome-control-height: 1.75rem;
   --chrome-element-height: max(
     var(--min-target-size),
@@ -753,14 +746,6 @@ svg.lucide.size-12,
   --sidebar-material-tint: transparent;
   --sidebar-material-blur: var(--material-blur);
   --sidebar-material-saturation: var(--material-saturation);
-  /* Tree rows (§M): guide colour transparent = stock (no guides). */
-  --tree-row-height: var(--density-row-height);
-  --tree-indent: 14px;
-  --tree-guide-color: transparent;
-  --tree-guide-width: 1px;
-  /* Account control (§M): sidebar-footer avatar. */
-  --account-avatar-size: 2rem;
-  --account-avatar-radius: var(--radius-lg);
   /* Tree rows (Explorer): height chains to the density row so density
      presets scale trees too; indent itself is the theme-managed
      workbench.treeIndent setting. */
@@ -771,8 +756,6 @@ svg.lucide.size-12,
   --tree-row-radius: 0.375rem;
   --tree-row-gap: 0.375rem;
   --tree-row-padding-x: 0.5rem;
-  --tree-guide-color: var(--border);
-  --tree-guide-width: 1px;
   --tree-guide-offset: 8px;
   --secondary-panel-default-height: 240px;
   --secondary-panel-default-width: 320px;
@@ -846,6 +829,9 @@ svg.lucide.size-12,
   --window-control-disc-radius: 999px;
   --window-control-disc-hover-filter: brightness(1.1);
   --window-control-glyph-foreground: var(--foreground);
+  --window-control-foreground: var(--foreground);
+  --window-control-hover-background: var(--shell-accent);
+  --window-control-size: 12px;
   --window-control-glyph-size: calc(var(--window-control-disc-size) * 0.65);
   --window-control-maximize-glyph-size: var(--window-control-glyph-size);
   --window-control-glyph-opacity: 0;
@@ -879,7 +865,6 @@ svg.lucide.size-12,
   --statusbar-remote-foreground: var(--primary-foreground);
   --statusbar-attention-background: var(--warning);
   --statusbar-attention-foreground: oklch(0.205 0 0);
-  --statusbar-attention-foreground: var(--warning-foreground, var(--foreground));
   --omnibar-radius: 999px;
   --omnibar-chip-radius: max(0px, calc(var(--omnibar-radius) - var(--shell-spacing)));
   --omnibar-width-header: 24rem;
@@ -2426,6 +2411,7 @@ html[data-touch-mode="on"] {
 [data-account-variant="sidebar"] {
   height: var(--account-control-height);
   gap: var(--account-control-gap);
+}
 /* Tree rows (Explorer file/folder): geometry from --tree-* vars;
    left padding is the indent computation inline, right padding here. */
 [data-tree-row] {
@@ -3030,7 +3016,7 @@ html[data-touch-mode="on"] {
   background: var(--breadcrumb-hover-background);
   color: var(--breadcrumb-hover-foreground);
 }
-[data-editor-breadcrumbs] [data-breadcrumb-item][aria-current='page'] {
+[data-editor-breadcrumbs] [data-breadcrumb-item][aria-current="page"] {
   color: var(--breadcrumb-active-foreground);
 }
 [data-editor-breadcrumbs] [data-breadcrumb-separator] {
@@ -3103,8 +3089,7 @@ html[data-touch-mode="on"] {
      blur chains to --material-blur (0 unless a material preset is on),
      so the default look is unchanged. */
   background: var(--sidebar-material-tint);
-  backdrop-filter: blur(var(--sidebar-material-blur))
-    saturate(var(--sidebar-material-saturation));
+  backdrop-filter: blur(var(--sidebar-material-blur)) saturate(var(--sidebar-material-saturation));
 }
 [data-shell-region="sidebar"] [data-slot="sidebar-group"],
 [data-shell-region="sidebar"] [data-slot="sidebar-header"],
@@ -3289,7 +3274,6 @@ html {
   /* Target size floor (UX P0 §8, WCAG 2.2 AA): every button is at
      least --min-target-size square regardless of density/root font
      size (stock 24px; the token is the profile's floor). */
-     size (24px stock, 44px in touch mode). */
   button:not([data-sidebar="rail"]):not(.dv-sash) {
     min-height: var(--min-target-size);
     min-width: var(--min-target-size);
@@ -5202,34 +5186,67 @@ html[data-window-controls="windows"] [data-window-control="close"] [data-window-
   opacity: var(--window-control-glyph-hover-opacity);
 }
 
-
 /* --- Transient-layer motion tokens (STYLING-ENGINE §H) ---------------------
    appearance.menuMotion/dialogMotion/toastMotion stamp html data attrs;
    each layer picks fade-zoom (stock), fade, slide or none. Scale/offset
    are Motion theme vars. Reduced-motion collapse below still wins. */
-@keyframes transient-fade-in { from { opacity: 0; } }
-@keyframes transient-fade-out { to { opacity: 0; } }
+@keyframes transient-fade-in {
+  from {
+    opacity: 0;
+  }
+}
+@keyframes transient-fade-out {
+  to {
+    opacity: 0;
+  }
+}
 @keyframes transient-zoom-in {
-  from { opacity: 0; transform: scale(var(--motion-enter-scale)); }
+  from {
+    opacity: 0;
+    transform: scale(var(--motion-enter-scale));
+  }
 }
 @keyframes transient-zoom-out {
-  to { opacity: 0; transform: scale(var(--motion-enter-scale)); }
+  to {
+    opacity: 0;
+    transform: scale(var(--motion-enter-scale));
+  }
 }
 @keyframes transient-slide-in {
-  from { opacity: 0; transform: translateY(calc(var(--motion-enter-offset) * -1)); }
+  from {
+    opacity: 0;
+    transform: translateY(calc(var(--motion-enter-offset) * -1));
+  }
 }
 @keyframes transient-slide-out {
-  to { opacity: 0; transform: translateY(calc(var(--motion-enter-offset) * -1)); }
+  to {
+    opacity: 0;
+    transform: translateY(calc(var(--motion-enter-offset) * -1));
+  }
 }
 @keyframes dock-attention-bounce {
-  0%, 100% { transform: translateY(0); }
-  30% { transform: translateY(calc(var(--dock-attention-height) * -1)); }
-  55% { transform: translateY(0); }
-  75% { transform: translateY(calc(var(--dock-attention-height) * -0.45)); }
+  0%,
+  100% {
+    transform: translateY(0);
+  }
+  30% {
+    transform: translateY(calc(var(--dock-attention-height) * -1));
+  }
+  55% {
+    transform: translateY(0);
+  }
+  75% {
+    transform: translateY(calc(var(--dock-attention-height) * -0.45));
+  }
 }
 @keyframes dock-attention-pulse {
-  0%, 100% { transform: scale(1); }
-  40% { transform: scale(1.18); }
+  0%,
+  100% {
+    transform: scale(1);
+  }
+  40% {
+    transform: scale(1.18);
+  }
 }
 [data-dock-attention="bounce"] {
   animation: dock-attention-bounce var(--motion-duration-attention) var(--motion-ease-dock);
@@ -5237,36 +5254,160 @@ html[data-window-controls="windows"] [data-window-control="close"] [data-window-
 [data-dock-attention="pulse"] {
   animation: dock-attention-pulse var(--motion-duration-attention) var(--motion-ease-dock);
 }
-html[data-menu-motion="fade-zoom"] :is([data-slot="dropdown-menu-content"], [data-slot="dropdown-menu-sub-content"], [data-slot="menubar-content"], [data-slot="menubar-sub-content"], [data-slot="popover-content"], [data-slot="select-content"], [data-slot="tooltip-content"])[data-open] { animation: transient-zoom-in var(--motion-duration-fast) var(--motion-ease-emphasized); }
-html[data-menu-motion="fade-zoom"] :is([data-slot="dropdown-menu-content"], [data-slot="dropdown-menu-sub-content"], [data-slot="menubar-content"], [data-slot="menubar-sub-content"], [data-slot="popover-content"], [data-slot="select-content"], [data-slot="tooltip-content"])[data-closed] { animation: transient-zoom-out var(--motion-duration-fast) var(--motion-ease-standard); }
-html[data-menu-motion="fade"] :is([data-slot="dropdown-menu-content"], [data-slot="dropdown-menu-sub-content"], [data-slot="menubar-content"], [data-slot="menubar-sub-content"], [data-slot="popover-content"], [data-slot="select-content"], [data-slot="tooltip-content"])[data-open] { animation: transient-fade-in var(--motion-duration-fast) var(--motion-ease-emphasized); }
-html[data-menu-motion="fade"] :is([data-slot="dropdown-menu-content"], [data-slot="dropdown-menu-sub-content"], [data-slot="menubar-content"], [data-slot="menubar-sub-content"], [data-slot="popover-content"], [data-slot="select-content"], [data-slot="tooltip-content"])[data-closed] { animation: transient-fade-out var(--motion-duration-fast) var(--motion-ease-standard); }
-html[data-menu-motion="slide"] :is([data-slot="dropdown-menu-content"], [data-slot="dropdown-menu-sub-content"], [data-slot="menubar-content"], [data-slot="menubar-sub-content"], [data-slot="popover-content"], [data-slot="select-content"], [data-slot="tooltip-content"])[data-open] { animation: transient-slide-in var(--motion-duration-fast) var(--motion-ease-emphasized); }
-html[data-menu-motion="slide"] :is([data-slot="dropdown-menu-content"], [data-slot="dropdown-menu-sub-content"], [data-slot="menubar-content"], [data-slot="menubar-sub-content"], [data-slot="popover-content"], [data-slot="select-content"], [data-slot="tooltip-content"])[data-closed] { animation: transient-slide-out var(--motion-duration-fast) var(--motion-ease-standard); }
-html[data-menu-motion="none"] :is([data-slot="dropdown-menu-content"], [data-slot="dropdown-menu-sub-content"], [data-slot="menubar-content"], [data-slot="menubar-sub-content"], [data-slot="popover-content"], [data-slot="select-content"], [data-slot="tooltip-content"]) { animation: none; }
-html[data-dialog-motion="fade-zoom"] :is([data-slot="dialog-content"], [data-slot="alert-dialog-content"])[data-open] { animation: transient-zoom-in var(--motion-duration-fast) var(--motion-ease-emphasized); }
-html[data-dialog-motion="fade-zoom"] :is([data-slot="dialog-content"], [data-slot="alert-dialog-content"])[data-closed] { animation: transient-zoom-out var(--motion-duration-fast) var(--motion-ease-standard); }
-html[data-dialog-motion="fade"] :is([data-slot="dialog-content"], [data-slot="alert-dialog-content"])[data-open] { animation: transient-fade-in var(--motion-duration-fast) var(--motion-ease-emphasized); }
-html[data-dialog-motion="fade"] :is([data-slot="dialog-content"], [data-slot="alert-dialog-content"])[data-closed] { animation: transient-fade-out var(--motion-duration-fast) var(--motion-ease-standard); }
-html[data-dialog-motion="slide"] :is([data-slot="dialog-content"], [data-slot="alert-dialog-content"])[data-open] { animation: transient-slide-in var(--motion-duration-fast) var(--motion-ease-emphasized); }
-html[data-dialog-motion="slide"] :is([data-slot="dialog-content"], [data-slot="alert-dialog-content"])[data-closed] { animation: transient-slide-out var(--motion-duration-fast) var(--motion-ease-standard); }
-html[data-dialog-motion="none"] :is([data-slot="dialog-content"], [data-slot="alert-dialog-content"]) { animation: none; }
+html[data-menu-motion="fade-zoom"]
+  :is(
+    [data-slot="dropdown-menu-content"],
+    [data-slot="dropdown-menu-sub-content"],
+    [data-slot="menubar-content"],
+    [data-slot="menubar-sub-content"],
+    [data-slot="popover-content"],
+    [data-slot="select-content"],
+    [data-slot="tooltip-content"]
+  )[data-open] {
+  animation: transient-zoom-in var(--motion-duration-fast) var(--motion-ease-emphasized);
+}
+html[data-menu-motion="fade-zoom"]
+  :is(
+    [data-slot="dropdown-menu-content"],
+    [data-slot="dropdown-menu-sub-content"],
+    [data-slot="menubar-content"],
+    [data-slot="menubar-sub-content"],
+    [data-slot="popover-content"],
+    [data-slot="select-content"],
+    [data-slot="tooltip-content"]
+  )[data-closed] {
+  animation: transient-zoom-out var(--motion-duration-fast) var(--motion-ease-standard);
+}
+html[data-menu-motion="fade"]
+  :is(
+    [data-slot="dropdown-menu-content"],
+    [data-slot="dropdown-menu-sub-content"],
+    [data-slot="menubar-content"],
+    [data-slot="menubar-sub-content"],
+    [data-slot="popover-content"],
+    [data-slot="select-content"],
+    [data-slot="tooltip-content"]
+  )[data-open] {
+  animation: transient-fade-in var(--motion-duration-fast) var(--motion-ease-emphasized);
+}
+html[data-menu-motion="fade"]
+  :is(
+    [data-slot="dropdown-menu-content"],
+    [data-slot="dropdown-menu-sub-content"],
+    [data-slot="menubar-content"],
+    [data-slot="menubar-sub-content"],
+    [data-slot="popover-content"],
+    [data-slot="select-content"],
+    [data-slot="tooltip-content"]
+  )[data-closed] {
+  animation: transient-fade-out var(--motion-duration-fast) var(--motion-ease-standard);
+}
+html[data-menu-motion="slide"]
+  :is(
+    [data-slot="dropdown-menu-content"],
+    [data-slot="dropdown-menu-sub-content"],
+    [data-slot="menubar-content"],
+    [data-slot="menubar-sub-content"],
+    [data-slot="popover-content"],
+    [data-slot="select-content"],
+    [data-slot="tooltip-content"]
+  )[data-open] {
+  animation: transient-slide-in var(--motion-duration-fast) var(--motion-ease-emphasized);
+}
+html[data-menu-motion="slide"]
+  :is(
+    [data-slot="dropdown-menu-content"],
+    [data-slot="dropdown-menu-sub-content"],
+    [data-slot="menubar-content"],
+    [data-slot="menubar-sub-content"],
+    [data-slot="popover-content"],
+    [data-slot="select-content"],
+    [data-slot="tooltip-content"]
+  )[data-closed] {
+  animation: transient-slide-out var(--motion-duration-fast) var(--motion-ease-standard);
+}
+html[data-menu-motion="none"]
+  :is(
+    [data-slot="dropdown-menu-content"],
+    [data-slot="dropdown-menu-sub-content"],
+    [data-slot="menubar-content"],
+    [data-slot="menubar-sub-content"],
+    [data-slot="popover-content"],
+    [data-slot="select-content"],
+    [data-slot="tooltip-content"]
+  ) {
+  animation: none;
+}
+html[data-dialog-motion="fade-zoom"]
+  :is([data-slot="dialog-content"], [data-slot="alert-dialog-content"])[data-open] {
+  animation: transient-zoom-in var(--motion-duration-fast) var(--motion-ease-emphasized);
+}
+html[data-dialog-motion="fade-zoom"]
+  :is([data-slot="dialog-content"], [data-slot="alert-dialog-content"])[data-closed] {
+  animation: transient-zoom-out var(--motion-duration-fast) var(--motion-ease-standard);
+}
+html[data-dialog-motion="fade"]
+  :is([data-slot="dialog-content"], [data-slot="alert-dialog-content"])[data-open] {
+  animation: transient-fade-in var(--motion-duration-fast) var(--motion-ease-emphasized);
+}
+html[data-dialog-motion="fade"]
+  :is([data-slot="dialog-content"], [data-slot="alert-dialog-content"])[data-closed] {
+  animation: transient-fade-out var(--motion-duration-fast) var(--motion-ease-standard);
+}
+html[data-dialog-motion="slide"]
+  :is([data-slot="dialog-content"], [data-slot="alert-dialog-content"])[data-open] {
+  animation: transient-slide-in var(--motion-duration-fast) var(--motion-ease-emphasized);
+}
+html[data-dialog-motion="slide"]
+  :is([data-slot="dialog-content"], [data-slot="alert-dialog-content"])[data-closed] {
+  animation: transient-slide-out var(--motion-duration-fast) var(--motion-ease-standard);
+}
+html[data-dialog-motion="none"]
+  :is([data-slot="dialog-content"], [data-slot="alert-dialog-content"]) {
+  animation: none;
+}
 
 html[data-toast-motion="fade"] [data-slot="toast"][data-starting-style],
 html[data-toast-motion="fade"] [data-slot="toast"][data-ending-style] {
   opacity: 0;
-  transform: translateX(var(--toast-swipe-movement-x)) translateY(calc(var(--toast-swipe-movement-y) - (var(--toast-index) * var(--peek)) - (var(--shrink) * var(--height)))) scale(var(--scale));
+  transform: translateX(var(--toast-swipe-movement-x))
+    translateY(
+      calc(
+        var(--toast-swipe-movement-y) -
+        (var(--toast-index) * var(--peek)) -
+        (var(--shrink) * var(--height))
+      )
+    )
+    scale(var(--scale));
 }
 html[data-toast-motion="fade-zoom"] [data-slot="toast"][data-starting-style],
 html[data-toast-motion="fade-zoom"] [data-slot="toast"][data-ending-style] {
   opacity: 0;
-  transform: translateX(var(--toast-swipe-movement-x)) translateY(calc(var(--toast-swipe-movement-y) - (var(--toast-index) * var(--peek)) - (var(--shrink) * var(--height)))) scale(var(--scale)) scale(var(--motion-enter-scale));
+  transform: translateX(var(--toast-swipe-movement-x))
+    translateY(
+      calc(
+        var(--toast-swipe-movement-y) -
+        (var(--toast-index) * var(--peek)) -
+        (var(--shrink) * var(--height))
+      )
+    )
+    scale(var(--scale)) scale(var(--motion-enter-scale));
 }
-html[data-toast-motion="none"] [data-slot="toast"] { transition: none; }
+html[data-toast-motion="none"] [data-slot="toast"] {
+  transition: none;
+}
 html[data-toast-motion="none"] [data-slot="toast"][data-starting-style],
 html[data-toast-motion="none"] [data-slot="toast"][data-ending-style] {
   opacity: 0;
-  transform: translateX(var(--toast-swipe-movement-x)) translateY(calc(var(--toast-swipe-movement-y) - (var(--toast-index) * var(--peek)) - (var(--shrink) * var(--height)))) scale(var(--scale));
+  transform: translateX(var(--toast-swipe-movement-x))
+    translateY(
+      calc(
+        var(--toast-swipe-movement-y) -
+        (var(--toast-index) * var(--peek)) -
+        (var(--shrink) * var(--height))
+      )
+    )
+    scale(var(--scale));
 }
 
 /* --- Motion + focus (docs/plans/motion-and-focus.md) -----------------------
@@ -5637,8 +5778,7 @@ html[data-material="liquid-glass"] {
    region root from element wrappers carrying data-shell-region. */
 [data-shell-region-container="sidebar"] {
   background: var(--sidebar-material-background);
-  backdrop-filter: blur(var(--sidebar-material-blur))
-    saturate(var(--sidebar-material-saturation));
+  backdrop-filter: blur(var(--sidebar-material-blur)) saturate(var(--sidebar-material-saturation));
 }
 @media (prefers-reduced-transparency: reduce) {
   html:not([data-reduce-transparency="off"]) {
@@ -5649,8 +5789,6 @@ html[data-material="liquid-glass"] {
     --material-noise-opacity: 0 !important;
     --dock-blur: 0px !important;
     --overlay-blur: 0px !important;
-    --sidebar-material-blur: 0px !important;
-    --sidebar-material-saturation: 1 !important;
   }
 }
 html[data-reduce-transparency="on"] {
@@ -5664,8 +5802,6 @@ html[data-reduce-transparency="on"] {
   --dock-blur: 0px !important;
   --dock-background: var(--popover) !important;
   --overlay-blur: 0px !important;
-  --sidebar-material-blur: 0px !important;
-  --sidebar-material-saturation: 1 !important;
   --sidebar-material-tint: transparent !important;
 }
 @media (prefers-contrast: more) {
@@ -5848,14 +5984,16 @@ html[data-toast-position^="top-"] [data-slot="toast"] {
   bottom: auto;
   transform-origin: top;
   --offset-y: calc(
-    var(--toast-offset-y) + calc(var(--toast-index) * var(--gap)) +
-      var(--toast-swipe-movement-y)
+    var(--toast-offset-y) +
+    calc(var(--toast-index) * var(--gap)) +
+    var(--toast-swipe-movement-y)
   );
   transform: translateX(var(--toast-swipe-movement-x))
     translateY(
       calc(
-        var(--toast-swipe-movement-y) + (var(--toast-index) * var(--peek)) +
-          (var(--shrink) * var(--height))
+        var(--toast-swipe-movement-y) +
+        (var(--toast-index) * var(--peek)) +
+        (var(--shrink) * var(--height))
       )
     )
     scale(var(--scale));

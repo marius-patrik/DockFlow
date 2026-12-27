@@ -32,15 +32,13 @@ import { closableTabIds, popClosedFile, pushClosedFile } from '@/lib/pinned-tabs
 import { decidePreviewOpen, keepPreviewOpen } from '@/lib/preview-tabs';
 import { getSettingsValues, loadLocalSettings, updateSettingsValues } from '@/lib/settings';
 import { computedThemeVar } from '@/lib/theme';
-import { animateWindowMinimize } from '@/lib/window-minimize/animate-window-minimize';
-import { resolveWindowMinimizeEffect } from '@/lib/window-minimize/resolve-window-minimize-effect';
 import { computeTilingRects, tilingSplitTree } from '@/lib/window-manager/compute-tiling-rects';
 import { directionalNeighbor } from '@/lib/window-manager/directional-neighbor';
 import { clampWindowRect, snapRect } from '@/lib/window-manager/snap-rect';
 import {
-  TILING_LAYOUTS,
   type Direction,
   type SnapZone,
+  TILING_LAYOUTS,
   type TilingLayoutId,
   type WindowMode,
   type WindowRect,
@@ -51,6 +49,8 @@ import {
   parseWindowsMeta,
   type WindowsMeta,
 } from '@/lib/window-manager/workspace-model';
+import { animateWindowMinimize } from '@/lib/window-minimize/animate-window-minimize';
+import { resolveWindowMinimizeEffect } from '@/lib/window-minimize/resolve-window-minimize-effect';
 import { normalizeSearchEditorSpec } from '@/lib/workspace-search/normalize-search-editor-spec';
 import type { SearchEditorSpec } from '@/lib/workspace-search/search-editor-spec';
 import { searchEditorTitle } from '@/lib/workspace-search/search-editor-title';
@@ -63,7 +63,6 @@ import {
 } from '@/store/app-store';
 
 export * from '@/lib/layout/panel-registry';
-export type { SecondaryPanelLocation, SecondarySidebarSide };
 export type {
   Direction,
   SnapZone,
@@ -72,6 +71,7 @@ export type {
   WindowRect,
 } from '@/lib/window-manager/window-types';
 export { TILING_LAYOUTS } from '@/lib/window-manager/window-types';
+export type { SecondaryPanelLocation, SecondarySidebarSide };
 
 const globalSlot = globalThis as { __dockflowApi?: DockviewApi | null };
 let api: DockviewApi | null = globalSlot.__dockflowApi ?? null;

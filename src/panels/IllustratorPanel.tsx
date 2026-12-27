@@ -3609,7 +3609,7 @@ export function IllustratorPanel() {
                         <g pointerEvents="none" stroke="#4f8ff7" fill="none">
                           {Array.from({ length: mesh.rows + 1 }, (_, row) => (
                             <polyline
-                              key={`mesh-row-${row}`}
+                              key={`mesh-row-${Array.from({ length: mesh.cols + 1 }, (_, c) => pt(row, c).x).join('-')}`}
                               points={Array.from({ length: mesh.cols + 1 }, (_, col) => {
                                 const c = pt(row, col);
                                 return `${c.x},${c.y}`;
@@ -3618,7 +3618,7 @@ export function IllustratorPanel() {
                           ))}
                           {Array.from({ length: mesh.cols + 1 }, (_, col) => (
                             <polyline
-                              key={`mesh-col-${col}`}
+                              key={`mesh-col-${Array.from({ length: mesh.rows + 1 }, (_, r) => pt(r, col).y).join('-')}`}
                               points={Array.from({ length: mesh.rows + 1 }, (_, row) => {
                                 const c = pt(row, col);
                                 return `${c.x},${c.y}`;

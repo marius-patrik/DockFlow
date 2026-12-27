@@ -17,7 +17,6 @@ import { useTranslation } from 'react-i18next';
 import { Board3dView } from '@/components/kicad/Board3dView';
 import { BoardEditor } from '@/components/kicad/BoardEditor';
 import { BoardSyncSection } from '@/components/kicad/BoardSyncSection';
-import { SchematicGraphicsSection } from '@/components/kicad/SchematicGraphicsSection';
 import { CalculatorsPanel } from '@/components/kicad/CalculatorsPanel';
 import { FieldsPanel } from '@/components/kicad/FieldsPanel';
 import { FootprintEditor } from '@/components/kicad/FootprintEditor';
@@ -27,6 +26,7 @@ import { PreferencesPanel } from '@/components/kicad/PreferencesPanel';
 import { ProjectPanel } from '@/components/kicad/ProjectPanel';
 import { SchematicChecksSection } from '@/components/kicad/SchematicChecksSection';
 import { SchematicEditSection } from '@/components/kicad/SchematicEditSection';
+import { SchematicGraphicsSection } from '@/components/kicad/SchematicGraphicsSection';
 import { SchematicHierarchySection } from '@/components/kicad/SchematicHierarchySection';
 import {
   type PlacingSymbol,

@@ -42,10 +42,10 @@ import {
   settingsServerUpdatedAt,
 } from '@/lib/settings-save-queue';
 import { ALL_FIELDS, SETTINGS_SCHEMA } from '@/lib/settings-schema';
-import { validateSettings } from '@/lib/settings-validation';
 import { matchesSectionQuery } from '@/lib/settings-search/matches-section-query';
 import { matchesSettingQuery } from '@/lib/settings-search/matches-setting-query';
 import { scoreSettingMatch } from '@/lib/settings-search/score-setting-match';
+import { validateSettings } from '@/lib/settings-validation';
 import { findProfile, parseProfileState } from '@/lib/theme-stack';
 import { useToolbarContributions } from '@/lib/toolbar';
 import { useTRPC } from '@/lib/trpc';

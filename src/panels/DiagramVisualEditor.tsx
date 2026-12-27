@@ -60,8 +60,6 @@ import {
   type VisualModel,
 } from '@/lib/diagram-model';
 import { omitUndefined } from '@/lib/omit-undefined';
-import { useToolbarContributions } from '@/lib/toolbar';
-import { useToolbarFocus } from '@/lib/toolbar-focus';
 
 /**
  * Interactive-first Diagram editor (React Flow), lazy-loaded by FlowPanel so

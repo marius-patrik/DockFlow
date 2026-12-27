@@ -1,7 +1,7 @@
 import { normalizeChart } from '../../lib/document/chart';
 import { normalizeDocumentDrawing } from '../../lib/document/draw';
-import { normalizeTextObject } from '../../lib/document/insert-text';
 import { coverTemplate } from '../../lib/document/insert-pages';
+import { normalizeTextObject } from '../../lib/document/insert-text';
 import { listFormatFromTypstSet } from '../../lib/document/list-format';
 import { normalizeDocumentShape } from '../../lib/document/shapes';
 import { normalizeSmartArt } from '../../lib/document/smartart';

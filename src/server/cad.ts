@@ -171,8 +171,6 @@ import {
 } from './cad-collaboration';
 import { cadDocumentsRouter } from './cad-documents';
 import { createCadExportRouter } from './cad-export';
-import { cadViewportRouter } from './cad-viewport';
-import { cadSketchRouter } from './cad-sketch';
 import { cadImportRouter } from './cad-import';
 import {
   accessibilityInput,
@@ -202,7 +200,9 @@ import {
   runRenderQueue,
   storyboardRenderOptions,
 } from './cad-render';
+import { cadSketchRouter } from './cad-sketch';
 import { cadVersioningRouter, snapshotCadVersion } from './cad-versioning';
+import { cadViewportRouter } from './cad-viewport';
 import { protectedProcedure, requireDb, t } from './procedure';
 
 /**
