@@ -877,6 +877,112 @@ check(
     kicadTools.some((tool) => tool.name === 'dockflow_kicad_transfer_importDxf'),
 );
 
+const libraries17 = await import('../src/lib/kicad/library-manager');
+const symTable17 = libraries17.parseLibraryTable(
+  '(sym_lib_table (lib (name "Device")(type "KiCad")(uri "${KICAD9_SYMBOL_DIR}/Device.kicad_sym")(options "")(descr "")))',
+  'symbol',
+  'global',
+);
+const catalogue17 = libraries17.buildCatalogue(
+  (await import('../src/lib/kicad/symbol-editor')).builtinEditableSymbols(),
+  (await import('../src/lib/kicad/footprint-editor')).builtinEditableFootprints(),
+);
+const repo17 = libraries17.parsePcmRepository(
+  JSON.stringify({
+    packages: [
+      {
+        identifier: 'org.example.symbols',
+        name: 'Example',
+        type: 'symbol',
+        license: 'CC-BY-SA-4.0',
+        versions: [{ version: '1.0.0', kicad_version: '8.0' }],
+      },
+    ],
+  }),
+);
+check(
+  'library tables + catalogue search + PCM plan (slice 17)',
+  symTable17[0]?.nickname === 'Device' &&
+    libraries17.serializeLibraryTable(symTable17, 'symbol').includes('sym_lib_table') &&
+    libraries17.searchCatalogue(catalogue17, 'resistor')[0]?.libId === 'Device:R' &&
+    libraries17.officialLibraryIndex().length > 30 &&
+    libraries17.planPcmOperation([], repo17.packages[0]).action === 'install' &&
+    libraries17.migrateLegacySymbolLibrary('DEF R R 0 40 N Y 1 F N\nENDDEF').symbols.length === 1,
+);
+check(
+  'MCP libraries tools projected (slice 17)',
+  kicadTools.some((tool) => tool.name === 'dockflow_kicad_libraries_search') &&
+    kicadTools.some((tool) => tool.name === 'dockflow_kicad_libraries_fetchRepository') &&
+    kicadTools.some((tool) => tool.name === 'dockflow_kicad_libraries_applyPackage') &&
+    kicadTools.some((tool) => tool.name === 'dockflow_kicad_libraries_migrateLegacy'),
+);
+
+const scripting18 = await import('../src/lib/kicad/scripting');
+const runner18 = await import('../src/server/kicad-script-runner');
+const discovered18 = scripting18.discoverPlugins(
+  [
+    {
+      path: 'nudge/metadata.json',
+      content: JSON.stringify({
+        identifier: 'com.example.nudge',
+        name: 'Nudge tools',
+        type: 'plugin',
+        licence: 'MIT',
+        versions: [{ version: '1.0.0', kicad_version: '9.0' }],
+        dockflow: { commands: [{ name: 'Nudge R1 right', entry: 'main.py' }] },
+      }),
+    },
+    { path: 'nudge/main.py', content: scripting18.EXAMPLE_SCRIPTS[5]?.source ?? '' },
+  ],
+  'project',
+);
+const cli18 = runner18.executeCli({
+  commandLine: 'pcb export gerbers --output fab',
+  board: board,
+  schematic: schematic,
+  projectName: 'smoke',
+});
+check(
+  'plugin discovery + CLI gerber export (slice 18)',
+  discovered18.plugins[0]?.commands[0]?.name === 'Nudge R1 right' &&
+    scripting18.parseCliCommand('kicad-cli pcb drc --format=json').command?.path === 'pcb drc' &&
+    cli18.exitCode === 0 &&
+    cli18.files.length > 2 &&
+    runner18
+      .executeCli({
+        commandLine: 'jobset list',
+        board: board,
+        schematic: schematic,
+        projectName: 'smoke',
+      })
+      .stdout.includes('Full release'),
+);
+const scriptRun18 = await runner18.runPythonScript({
+  source: 'import pcbnew\nprint(len(pcbnew.GetBoard().GetFootprints()), "footprints")',
+  board: board,
+  schematic: schematic,
+  projectName: 'smoke',
+});
+const sandbox18 = await runner18.runPythonScript({
+  source: 'open("/etc/passwd").read()',
+  board: board,
+  schematic: schematic,
+  projectName: 'smoke',
+});
+check(
+  'sandboxed pcbnew run + host access refused (slice 18)',
+  scriptRun18.error === null &&
+    scriptRun18.output.includes('footprints') &&
+    sandbox18.error !== null &&
+    sandbox18.applied === 0,
+);
+check(
+  'MCP scripting tools projected (slice 18)',
+  kicadTools.some((tool) => tool.name === 'dockflow_kicad_scripting_run') &&
+    kicadTools.some((tool) => tool.name === 'dockflow_kicad_scripting_cli') &&
+    kicadTools.some((tool) => tool.name === 'dockflow_kicad_scripting_discoverPlugins'),
+);
+
 console.log(`  kicad tools total: ${kicadTools.length}`);
 
 console.log(`  tools: ${kicadTools.map((tool) => tool.name).join(', ')}`);

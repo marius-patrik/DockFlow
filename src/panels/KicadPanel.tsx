@@ -18,7 +18,9 @@ import { Board3dView } from '@/components/kicad/Board3dView';
 import { BoardEditor } from '@/components/kicad/BoardEditor';
 import { CalculatorsPanel } from '@/components/kicad/CalculatorsPanel';
 import { FootprintEditor } from '@/components/kicad/FootprintEditor';
+import { LibrariesPanel } from '@/components/kicad/LibrariesPanel';
 import { OutputsPanel } from '@/components/kicad/OutputsPanel';
+import { ScriptingPanel } from '@/components/kicad/ScriptingPanel';
 import { SimulationPanel } from '@/components/kicad/SimulationPanel';
 import { SymbolEditor } from '@/components/kicad/SymbolEditor';
 import { TransferPanel } from '@/components/kicad/TransferPanel';
@@ -89,6 +91,8 @@ export function KicadPanel() {
     | 'simulation'
     | 'outputs'
     | 'transfer'
+    | 'libraries'
+    | 'scripting'
   >('schematic');
   const [tool, setTool] = useState<Tool>('select');
   const [placing, setPlacing] = useState<SymbolDef | null>(null);
@@ -541,6 +545,8 @@ export function KicadPanel() {
             'simulation',
             'outputs',
             'transfer',
+            'libraries',
+            'scripting',
           ] as const
         ).map((mode) => (
           <Button
@@ -596,6 +602,15 @@ export function KicadPanel() {
           onBoard={setBoard}
           onSchematic={setSchematic}
         />
+      ) : subEditor === 'scripting' ? (
+        <ScriptingPanel
+          board={board}
+          schematic={schematic}
+          onBoard={setBoard}
+          accountKey={session?.user?.id ?? 'anonymous'}
+        />
+      ) : subEditor === 'libraries' ? (
+        <LibrariesPanel accountKey={session?.user?.id ?? 'anonymous'} />
       ) : subEditor === 'simulation' ? (
         <SimulationPanel schematic={schematic} accountKey={session?.user?.id ?? 'anonymous'} />
       ) : subEditor === 'symbol' ? (

@@ -590,39 +590,39 @@
 
 ## 11. Libraries and Content Manager
 
-- [ ] Official KiCad symbol libraries bundled and searchable
-- [ ] Official KiCad footprint libraries bundled and searchable
-- [ ] Official 3D model library linked to footprints
-- [ ] Library table editor: nickname, URI, type, options, visibility
-- [ ] Global vs project library tables with precedence
-- [ ] Add library from file, directory, URL, or git repository
-- [ ] Plugin and Content Manager (PCM): browse repositories
-- [ ] PCM install/update/remove: symbol, footprint, 3D, plugin packages
-- [ ] PCM package metadata: versions, KiCad compatibility, licence
-- [ ] Library update notifications and one-click update
-- [ ] Symbol/footprint chooser with parametric filtering by fields
-- [ ] Library search across fields (value, MPN, description, keywords)
-- [ ] Favourites and recently used libraries/symbols/footprints
-- [ ] Library integrity check: missing files, duplicate nicknames
-- [ ] Migrate legacy libraries (`.lib`, `.mod`) to current formats
-- [ ] Embedded library copies for project portability (§2 symbols)
-- [ ] Datasheet and 3D model presence indicators in choosers
+- [ ] Official KiCad symbol libraries bundled and searchable (slice 17: official nickname/URI index bundled + searchable, contents load via file/URL/git add; full library content bundle remains)
+- [ ] Official KiCad footprint libraries bundled and searchable (slice 17: index bundled, see symbol note)
+- [ ] Official 3D model library linked to footprints (slice 17: footprint model paths + presence indicators; model content bundle remains)
+- [x] Library table editor: nickname, URI, type, options, visibility
+- [x] Global vs project library tables with precedence
+- [x] Add library from file, directory, URL, or git repository
+- [x] Plugin and Content Manager (PCM): browse repositories
+- [x] PCM install/update/remove: symbol, footprint, 3D, plugin packages
+- [x] PCM package metadata: versions, KiCad compatibility, licence
+- [x] Library update notifications and one-click update
+- [x] Symbol/footprint chooser with parametric filtering by fields
+- [x] Library search across fields (value, MPN, description, keywords)
+- [x] Favourites and recently used libraries/symbols/footprints
+- [x] Library integrity check: missing files, duplicate nicknames
+- [x] Migrate legacy libraries (`.lib`, `.mod`) to current formats
+- [x] Embedded library copies for project portability (§2 symbols)
+- [x] Datasheet and 3D model presence indicators in choosers
 
 ## 12. Python Scripting, Plugins, and CLI
 
-- [ ] Python scripting console with project/board/schematic objects
-- [ ] `pcbnew`-compatible API surface for board manipulation
-- [ ] Action plugins: register toolbar/menu commands from Python
-- [ ] Plugin discovery from project and account plugin directories
-- [ ] Sandboxed server-side plugin execution with resource limits
-- [ ] Plugin package format with metadata (PCM-compatible)
-- [ ] Headless CLI parity: `kicad-cli`-style commands server-side
-- [ ] CLI: ERC/DRC with exit codes and JSON reports for CI
-- [ ] CLI: Gerber/drill/position/BOM/PDF/STEP export jobs
-- [ ] CLI: schematic/board upgrade and format conversion
-- [ ] Job sets runnable from CLI and UI identically (§9)
-- [ ] Scripting access to design rules, net classes, and zones
-- [ ] Example scripts gallery (placement, export, checks)
+- [x] Python scripting console with project/board/schematic objects (slice 18: Scripting tab console, `pcbnew.GetBoard()` + `dockflow.board/schematic/erc/drc`)
+- [x] `pcbnew`-compatible API surface for board manipulation (slice 18: footprints/pads/tracks/vias/nets/zones/design settings, FromMM/ToMM/VECTOR2I; documented subset in `PCBNEW_API_SURFACE`)
+- [x] Action plugins: register toolbar/menu commands from Python (slice 18: `ActionPlugin` defaults/Run/register, commands runnable from the Scripting tab)
+- [x] Plugin discovery from project and account plugin directories (slice 18: directory listings, project shadows account by identifier, loose classic `.py` plugins)
+- [x] Sandboxed server-side plugin execution with resource limits (slice 18: audit hooks refuse file/process/network, CPU/memory/output caps, 10 s timeout, host-access gated)
+- [x] Plugin package format with metadata (PCM-compatible) (slice 18: `metadata.json` identifier/name/type/versions/licence + `dockflow.commands`)
+- [x] Headless CLI parity: `kicad-cli`-style commands server-side (slice 18: catalogue + argv parser + executor, `kicad.scripting.cli` MCP tool)
+- [x] CLI: ERC/DRC with exit codes and JSON reports for CI (slice 18: exit 0/1/2, `--format json`, `--exit-code-violations`)
+- [x] CLI: Gerber/drill/position/BOM/PDF/STEP export jobs (slice 18: `pcb export gerbers|drill|pos|pdf|step|svg`, `sch export bom|netlist|svg`)
+- [x] CLI: schematic/board upgrade and format conversion (slice 18: `sch|pcb upgrade` re-emit + conversion report)
+- [x] Job sets runnable from CLI and UI identically (§9) (slice 18: same `runOutputJob` engine, `jobset list|run`)
+- [ ] Scripting access to design rules, net classes, and zones (slice 18: design rules read/write + zones read via `board.Zones()`; net-class objects remain)
+- [x] Example scripts gallery (placement, export, checks) (slice 18: list/grid placement, ERC/DRC report, net report, design rules, action-plugin template)
 
 ## 13. Customisation, Keyboard, Accessibility, i18n
 

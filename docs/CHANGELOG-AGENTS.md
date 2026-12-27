@@ -2087,3 +2087,30 @@ Older entries: `docs/maintenance-log-archive.md`.
   save-current captures live bindings, editor reset pins defaults over
   stack bindings; built-ins ship the folder file, VS Code keymap data
   remains its slice). STYLING-ENGINE 175→177 done / 59 open; §W complete.
+- 2026-12-27: PCB slice 17 libraries + content manager §11:
+  sym/fp-lib-table parse/serialize (nickname/URI/type/options/
+  visibility), global-vs-project precedence, add from
+  file/directory/URL/git, integrity check, official library index,
+  unified catalogue search with parametric engineering-range field
+  filters, favourites/recent, datasheet/3D indicators, embedded
+  copies, PCM repository browse (SSRF-guarded fetch) +
+  install/update/remove with KiCad compatibility + update checks,
+  legacy .lib/.mod migration; Libraries tab; 201 kicad MCP tools,
+  14 parity boxes flipped (168 checked / 363 open), unit tests 13/13
+  + kicad-smoke all ok. Official library/model content bundles
+  remain (index bundled, contents load on add).
+- 2026-12-27: PCB slice 18 Python scripting/plugins/CLI §12:
+  sandboxed server-side Python (audit hooks refuse file/process/
+  network, CPU/memory/output limits, 10 s timeout, host-access
+  gated) with a `pcbnew` shim (board/footprints/pads/tracks/vias/
+  nets/zones/design settings, FromMM/ToMM/VECTOR2I, ActionPlugin)
+  + `dockflow` board/schematic/erc/drc objects; mutations validated
+  and applied in TypeScript; PCM-compatible plugin packages +
+  project/account discovery (project shadows account) + loose
+  classic action plugins; headless `kicad-cli`-style executor
+  (ERC/DRC exit codes + JSON, Gerber/drill/pos/BOM/PDF/STEP/SVG/
+  netlist exports, sch/pcb upgrade, jobset list/run via the same
+  §9 engine); example gallery; Scripting tab; 209 kicad MCP tools,
+  12 parity boxes flipped (180 checked / 351 open), unit tests
+  10/10 incl. real sandbox refusals + kicad-smoke all ok.
+  Net-class scripting objects remain.
