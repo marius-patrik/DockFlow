@@ -964,6 +964,22 @@ svg.lucide.size-12,
   --drag-ghost-opacity: 0.6;
   --drop-indicator-color: var(--ring);
   --drop-indicator-width: 2px;
+  --drop-indicator-background: var(--accent);
+  --dirty-indicator-size: 0.5rem;
+  --dirty-indicator-radius: 999px;
+  --dirty-indicator-rotation: 0deg;
+  --status-error-background: color-mix(in oklch, var(--destructive) 10%, var(--card));
+  --status-error-foreground: var(--destructive);
+  --status-error-border: color-mix(in oklch, var(--destructive) 40%, var(--border));
+  --status-warning-background: color-mix(in oklch, var(--warning) 12%, var(--card));
+  --status-warning-foreground: var(--warning);
+  --status-warning-border: color-mix(in oklch, var(--warning) 45%, var(--border));
+  --status-info-background: color-mix(in oklch, var(--info) 10%, var(--card));
+  --status-info-foreground: var(--info);
+  --status-info-border: color-mix(in oklch, var(--info) 40%, var(--border));
+  --status-success-background: color-mix(in oklch, var(--success) 10%, var(--card));
+  --status-success-foreground: var(--success);
+  --status-success-border: color-mix(in oklch, var(--success) 40%, var(--border));
   --font-feature-settings: normal;
   --font-sidebar: var(--font-sans);
   --font-tabs: var(--font-sans);
@@ -1050,8 +1066,8 @@ body {
   --dv-separator-border: transparent;
   --dv-paneview-header-border-color: var(--border);
   --dv-tabs-and-actions-container-height: var(--tabbar-height);
-  --dv-drag-over-background-color: var(--accent);
-  --dv-drag-over-border-color: var(--ring);
+  --dv-drag-over-background-color: var(--drop-indicator-background);
+  --dv-drag-over-border-color: var(--drop-indicator-color);
   --dv-floating-border: var(--border-width) solid var(--main-border);
   --dv-floating-box-shadow: var(--shadow-lg);
   --dv-overlay-z-index: 40;
@@ -2312,6 +2328,78 @@ html {
   }
   [data-drop-indicator] {
     box-shadow: inset 0 0 0 var(--drop-indicator-width) var(--drop-indicator-color);
+    background-color: var(--drop-indicator-background);
+  }
+  html[data-drop-target-style="outline"] [data-drop-indicator] {
+    background-color: transparent;
+  }
+  html[data-drop-target-style="fill"] [data-drop-indicator] {
+    box-shadow: none;
+  }
+  html[data-drop-target-style="dashed"] [data-drop-indicator] {
+    box-shadow: none;
+    background-color: transparent;
+    outline: var(--drop-indicator-width) dashed var(--drop-indicator-color);
+    outline-offset: calc(-1 * var(--drop-indicator-width));
+  }
+  html[data-drop-target-style="outline"] {
+    --dv-drag-over-background-color: transparent;
+  }
+  html[data-drop-target-style="fill"] {
+    --dv-drag-over-border-color: transparent;
+  }
+  html[data-drop-target-style="dashed"] {
+    --dv-drag-over-background-color: transparent;
+  }
+  html[data-drop-target-style="dashed"] .dv-drop-target-dropzone {
+    border-style: dashed;
+  }
+  /* Status surfaces (STYLING-ENGINE §I): one var set per kind drives
+     alerts, toasts and banners; colour is never the only signal (icon
+     + text always present). */
+  [data-slot="alert"][data-variant="destructive"],
+  [data-slot="toast"][data-status="error"] {
+    background-color: var(--status-error-background);
+    border-color: var(--status-error-border);
+    color: var(--status-error-foreground);
+  }
+  [data-slot="alert"][data-variant="warning"],
+  [data-slot="toast"][data-status="warning"],
+  [data-status-banner="warning"] {
+    background-color: var(--status-warning-background);
+    border-color: var(--status-warning-border);
+  }
+  [data-slot="alert"][data-variant="warning"],
+  [data-slot="toast"][data-status="warning"] [data-slot="toast-icon"] {
+    color: var(--status-warning-foreground);
+  }
+  [data-slot="alert"][data-variant="info"],
+  [data-slot="toast"][data-status="info"] {
+    background-color: var(--status-info-background);
+    border-color: var(--status-info-border);
+  }
+  [data-slot="alert"][data-variant="info"],
+  [data-slot="toast"][data-status="info"] [data-slot="toast-icon"] {
+    color: var(--status-info-foreground);
+  }
+  [data-slot="alert"][data-variant="success"],
+  [data-slot="toast"][data-status="success"] {
+    background-color: var(--status-success-background);
+    border-color: var(--status-success-border);
+  }
+  [data-slot="alert"][data-variant="success"],
+  [data-slot="toast"][data-status="success"] [data-slot="toast-icon"] {
+    color: var(--status-success-foreground);
+  }
+  [data-slot="toast"][data-status="error"] [data-slot="toast-icon"] {
+    color: var(--status-error-foreground);
+  }
+  [data-dirty-dot] {
+    width: var(--dirty-indicator-size);
+    height: var(--dirty-indicator-size);
+    border-radius: var(--dirty-indicator-radius);
+    rotate: var(--dirty-indicator-rotation);
+    flex-shrink: 0;
   }
   /* Target size floor (UX P0 §8, WCAG 2.2 AA): every button is at
      least 24x24px regardless of density/root font size. */
@@ -2527,9 +2615,10 @@ html[data-tab-close="never"] .dv-tab:hover [data-dirty-dot] {
    the close button it swaps with on hover, dot centred in it,
    coloured from the theme var. */
 .dv-tab [class~="bg-foreground/70"] {
-  width: 0.5rem;
-  height: 0.5rem;
-  border-radius: 999px;
+  width: var(--dirty-indicator-size);
+  height: var(--dirty-indicator-size);
+  border-radius: var(--dirty-indicator-radius);
+  rotate: var(--dirty-indicator-rotation);
   flex-shrink: 0;
   background-color: var(--tab-dirty-indicator);
 }

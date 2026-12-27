@@ -398,11 +398,18 @@ parameter values. Every row must be a Dockflow parameter:
 - [x] Selection colour var; editor/terminal selection vars
 - [x] Pressed scale var `--pressed-scale` (button :active)
 - [x] Drag ghost `--drag-ghost-opacity` + drop indicator `--drop-indicator-*` vars
-- [ ] Drop-target highlight style enum
-- [ ] Dirty indicator shape/colour vars (tab exists:
-  `--tab-dirty-indicator`)
-- [ ] Error/warning/info surface vars (core has the colours;
-  surfaces for banners/toasts missing)
+- [x] Drop-target highlight style enum (`appearance.dropTargetStyle`
+  outline/fill/outline-fill/dashed, theme-managed, stamped
+  `html[data-drop-target-style]`; governs `[data-drop-indicator]` and
+  Dockview's drag-over overlay via `--drop-indicator-*` vars)
+- [x] Dirty indicator shape/colour vars (`--tab-dirty-indicator`
+  colour + `--dirty-indicator-size/-radius/-rotation`: radius 0 =
+  square, 999px = circle, rotation 45deg = diamond; consumed by the
+  tab dot and any `[data-dirty-dot]`)
+- [x] Error/warning/info/success surface vars
+  (`--status-{error,warning,info,success}-background/-foreground/
+  -border`, States theme group, tinted mixes of the core colours;
+  consumed by alert variants, typed toasts and the offline banner)
 - [x] Link `--link-color/--link-hover-color/--link-underline-offset` vars
 - [x] Scrollbar `--scrollbar-width/--scrollbar-hover-width/--scrollbar-thumb-radius` vars
 

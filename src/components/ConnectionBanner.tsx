@@ -49,7 +49,10 @@ export function ConnectionBanner() {
       role="status"
       className="pointer-events-none fixed inset-x-0 bottom-10 z-40 flex justify-center px-4"
     >
-      <div className="pointer-events-auto flex max-w-xl items-start gap-3 rounded-xl border bg-popover px-4 py-3 text-popover-foreground shadow-lg">
+      <div
+        data-status-banner="warning"
+        className="pointer-events-auto flex max-w-xl items-start gap-3 rounded-xl border bg-popover px-4 py-3 text-popover-foreground shadow-lg"
+      >
         <CloudOff aria-hidden="true" className="mt-0.5 size-5 shrink-0 text-muted-foreground" />
         <div className="min-w-0">
           <p className="text-sm font-medium">

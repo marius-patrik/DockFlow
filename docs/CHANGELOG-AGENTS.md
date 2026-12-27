@@ -1301,3 +1301,11 @@ Older entries: `docs/maintenance-log-archive.md`.
   MCP projection of the four new tools. Remaining §5: text/metaballs/
   surfaces, bevel profile/taper objects, pen/draw tools, modal
   radius/tilt, mesh→curve.
+- 2026-12-27: Styling §I states slice: `appearance.dropTargetStyle`
+  enum (outline/fill/outline-fill/dashed, theme-managed) governing
+  `[data-drop-indicator]` + Dockview drag-over overlay;
+  `--dirty-indicator-size/-radius/-rotation` shape vars;
+  `--status-{error,warning,info,success}-*` surface vars (States
+  theme group) consumed by alert variants (warning/info/success
+  added), typed toasts and the offline banner. STYLING-ENGINE
+  165 done / 71 open on this branch.

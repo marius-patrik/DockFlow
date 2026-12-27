@@ -215,6 +215,7 @@ export const THEME_MANAGED_KEYS: readonly string[] = [
   'appearance.tabCloseVisibility',
   'appearance.tabStyle',
   'appearance.highlightStyle',
+  'appearance.dropTargetStyle',
   'appearance.tabPlusAlignment',
   'appearance.titlebarPlacement',
   'appearance.statusbarPlacement',
