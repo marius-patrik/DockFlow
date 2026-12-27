@@ -86,7 +86,9 @@ export function changeCase(text: string, mode: CaseMode): string {
   if (mode === 'upper') return text.toLocaleUpperCase();
   if (mode === 'lower') return text.toLocaleLowerCase();
   if (mode === 'title')
-    return text.toLocaleLowerCase().replace(/(^|[\s(\u201c\u2018-])(\p{L})/gu, (_, p, ch) => p + ch.toLocaleUpperCase());
+    return text
+      .toLocaleLowerCase()
+      .replace(/(^|[\s(\u201c\u2018-])(\p{L})/gu, (_, p, ch) => p + ch.toLocaleUpperCase());
   return text
     .toLocaleLowerCase()
     .replace(/(^\s*\p{L}|[.!?]\s+\p{L})/gu, (m) => m.toLocaleUpperCase());
@@ -97,9 +99,9 @@ export function smartPunctuation(text: string): string {
     .replace(/\.\.\./g, '…')
     .replace(/--/g, '—')
     .replace(/(\d)\s*-\s*(\d)/g, '$1–$2')
-    .replace(/(^|[\s(\[{])"/g, '$1“')
+    .replace(/(^|[\s([{])"/g, '$1“')
     .replace(/"/g, '”')
-    .replace(/(^|[\s(\[{])'/g, '$1‘')
+    .replace(/(^|[\s([{])'/g, '$1‘')
     .replace(/(\p{L})'(\p{L})/gu, '$1’$2')
     .replace(/'/g, '’')
     .replace(/\b1\/2\b/g, '½')
@@ -114,7 +116,10 @@ export function findReplaceInDocument(
 ): { document: VectorDocument; count: number } {
   if (!find) return { document: doc, count: 0 };
   const escaped = find.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
-  const pattern = new RegExp(opts.wholeWord ? `\\b${escaped}\\b` : escaped, opts.caseSensitive ? 'g' : 'gi');
+  const pattern = new RegExp(
+    opts.wholeWord ? `\\b${escaped}\\b` : escaped,
+    opts.caseSensitive ? 'g' : 'gi',
+  );
   let count = 0;
   const nodes = doc.nodes.map((node) => {
     if (node.kind !== 'text') return node;
@@ -187,7 +192,14 @@ export function wrapText(
   for (let p = 0; p < paragraphs.length; p++) {
     const words = paragraphs[p].split(/\s+/).filter(Boolean);
     if (words.length === 0) {
-      lines.push({ text: '', width: 0, paragraphIndex: p, firstOfParagraph: true, lastOfParagraph: true, hyphenated: false });
+      lines.push({
+        text: '',
+        width: 0,
+        paragraphIndex: p,
+        firstOfParagraph: true,
+        lastOfParagraph: true,
+        hyphenated: false,
+      });
       continue;
     }
     let current = '';
@@ -217,7 +229,9 @@ export function wrapText(
         // Single word wider than the line: hyphenate or hard-break.
         if (opts.hyphenate) {
           const points = hyphenationPoints(word, opts.language);
-          const fit = [...points].reverse().find((pt) => measure(`${word.slice(0, pt)}-`) <= available);
+          const fit = [...points]
+            .reverse()
+            .find((pt) => measure(`${word.slice(0, pt)}-`) <= available);
           if (fit) {
             push(`${word.slice(0, fit)}-`, true);
             words[i] = word.slice(fit);
@@ -264,7 +278,13 @@ export function createOutlines(node: TextNode): VectorNode {
 }
 export function convertTextMode(node: TextNode, mode: 'point' | 'area'): TextNode {
   if (mode === 'area')
-    return { ...node, mode, width: node.width ?? 300, height: node.height ?? 200, glyphSubpaths: undefined };
+    return {
+      ...node,
+      mode,
+      width: node.width ?? 300,
+      height: node.height ?? 200,
+      glyphSubpaths: undefined,
+    };
   return { ...node, mode, glyphSubpaths: undefined };
 }
 /** Link two area-text nodes into a thread (overflow flows first → second). */

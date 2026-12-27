@@ -378,6 +378,8 @@ export function importSvg(svg: string, name = 'Imported artwork'): VectorDocumen
       const parsed = JSON.parse(decodeURIComponent(metadata)) as Partial<VectorDocument>;
       if (Array.isArray(parsed.swatches)) doc.swatches = parsed.swatches;
       if (Array.isArray(parsed.graphicStyles)) doc.graphicStyles = parsed.graphicStyles;
+      if (Array.isArray(parsed.characterStyles)) doc.characterStyles = parsed.characterStyles;
+      if (Array.isArray(parsed.paragraphStyles)) doc.paragraphStyles = parsed.paragraphStyles;
       if (Array.isArray(parsed.recentColors)) doc.recentColors = parsed.recentColors;
     } catch {
       /* foreign metadata */
@@ -391,7 +393,7 @@ export function importSvg(svg: string, name = 'Imported artwork'): VectorDocumen
     },
   ];
   const tagRe =
-    /<(\/?)(g|path|rect|circle|ellipse|line|polygon|polyline|text)\b([^>]*?)(\/?)>(?:([^<]*)<\/text>)?/g;
+    /<(\/?)(g|path|rect|circle|ellipse|line|polygon|polyline|text)\b([^>]*?)(\/?)>(?:((?:<tspan[\s\S]*?<\/tspan>)+|[^<]*)<\/text>)?/g;
   for (const m of svg.matchAll(tagRe)) {
     const [, closing, tag, attrText, selfClose, textContent] = m;
     if (closing) {
@@ -466,10 +468,29 @@ export function importSvg(svg: string, name = 'Imported artwork'): VectorDocumen
       nodes.push({
         ...base,
         kind: 'text',
-        text: (textContent ?? '').trim(),
+        text: (textContent ?? '')
+          .replace(/<tspan[^>]*>/g, '\n')
+          .replace(/<[^>]+>/g, '')
+          .trim(),
         x: origin.x,
         y: origin.y,
         fontSize: num(a['font-size'], 24),
+        character: {
+          fontFamily: a['font-family']?.replace(/['"]/g, '') || undefined,
+          tracking: a['letter-spacing']
+            ? (num(a['letter-spacing']) / num(a['font-size'], 24)) * 1000
+            : undefined,
+          underline: a['text-decoration']?.includes('underline') || undefined,
+          strikethrough: a['text-decoration']?.includes('line-through') || undefined,
+        },
+        paragraph: {
+          align:
+            a['text-anchor'] === 'middle'
+              ? 'center'
+              : a['text-anchor'] === 'end'
+                ? 'right'
+                : 'left',
+        },
       });
     }
   }
@@ -552,8 +573,30 @@ export function exportSvg(doc: VectorDocument): string {
       const opacity = round(node.appearance.opacity * item.opacity);
       const blend = item.blendMode !== 'normal' ? ` style="mix-blend-mode:${item.blendMode}"` : '';
       if (node.kind === 'text' && !node.glyphSubpaths && item.kind === 'fill') {
+        const ch = node.character ?? {};
+        const anchor =
+          node.paragraph?.align === 'center'
+            ? ' text-anchor="middle"'
+            : node.paragraph?.align === 'right'
+              ? ' text-anchor="end"'
+              : '';
+        const family = ch.fontFamily ? ` font-family="${esc(ch.fontFamily)}"` : '';
+        const spacing = ch.tracking
+          ? ` letter-spacing="${round((ch.tracking / 1000) * node.fontSize)}"`
+          : '';
+        const decoration =
+          ch.underline || ch.strikethrough
+            ? ` text-decoration="${[ch.underline ? 'underline' : '', ch.strikethrough ? 'line-through' : ''].filter(Boolean).join(' ')}"`
+            : '';
+        const tspans = node.text
+          .split('\n')
+          .map(
+            (line, i) =>
+              `<tspan x="${round(node.x)}" dy="${i === 0 ? 0 : round(ch.leading || node.fontSize * 1.2)}">${esc(line)}</tspan>`,
+          )
+          .join('');
         parts.push(
-          `  <text x="${round(node.x)}" y="${round(node.y)}" font-size="${round(node.fontSize)}" fill="${esc(ref)}" fill-opacity="${opacity}"${blend}>${esc(node.text)}</text>`,
+          `  <text x="${round(node.x)}" y="${round(node.y)}" font-size="${round(node.fontSize)}"${family}${spacing}${anchor}${decoration} fill="${esc(ref)}" fill-opacity="${opacity}"${blend}>${tspans}</text>`,
         );
       } else if (item.kind === 'fill') {
         const rule =
@@ -573,6 +616,8 @@ export function exportSvg(doc: VectorDocument): string {
     JSON.stringify({
       swatches: doc.swatches,
       graphicStyles: doc.graphicStyles,
+      characterStyles: doc.characterStyles,
+      paragraphStyles: doc.paragraphStyles,
       recentColors: doc.recentColors,
     }),
   );

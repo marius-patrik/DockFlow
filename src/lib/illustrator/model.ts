@@ -315,8 +315,10 @@ export function normalizeDocument(input: unknown): VectorDocument {
   }
   if (Array.isArray(raw.swatches)) doc.swatches = raw.swatches as Swatch[];
   if (Array.isArray(raw.graphicStyles)) doc.graphicStyles = raw.graphicStyles as GraphicStyle[];
-  if (Array.isArray(raw.characterStyles)) doc.characterStyles = raw.characterStyles as CharacterStyle[];
-  if (Array.isArray(raw.paragraphStyles)) doc.paragraphStyles = raw.paragraphStyles as ParagraphStyle[];
+  if (Array.isArray(raw.characterStyles))
+    doc.characterStyles = raw.characterStyles as CharacterStyle[];
+  if (Array.isArray(raw.paragraphStyles))
+    doc.paragraphStyles = raw.paragraphStyles as ParagraphStyle[];
   if (Array.isArray(raw.recentColors)) doc.recentColors = raw.recentColors as string[];
   const nodes = Array.isArray(raw.nodes) ? (raw.nodes as VectorNode[]) : [];
   doc.nodes = nodes.map((node) => ({ ...node, appearance: normalizeAppearance(node.appearance) }));

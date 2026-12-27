@@ -14,6 +14,7 @@ import type {
   TextNode,
   VectorDocument,
 } from '../lib/illustrator/model';
+import { parsePathData } from '../lib/illustrator/svg';
 import {
   leadingOf,
   listPrefix,
@@ -22,21 +23,44 @@ import {
   type ShapedGlyph,
   wrapText,
 } from '../lib/illustrator/text';
-import { parsePathData } from '../lib/illustrator/svg';
 
 export interface FontFamily {
   family: string;
   styles: { style: string; path: string }[];
 }
 const FONT_DIRS: [string, string[]][] = [
-  ['Noto Sans', ['noto/NotoSans-Regular.ttf', 'noto/NotoSans-Bold.ttf', 'noto/NotoSans-Italic.ttf', 'noto/NotoSans-BoldItalic.ttf']],
-  ['Noto Serif', ['noto/NotoSerif-Regular.ttf', 'noto/NotoSerif-Bold.ttf', 'noto/NotoSerif-Italic.ttf']],
+  [
+    'Noto Sans',
+    [
+      'noto/NotoSans-Regular.ttf',
+      'noto/NotoSans-Bold.ttf',
+      'noto/NotoSans-Italic.ttf',
+      'noto/NotoSans-BoldItalic.ttf',
+    ],
+  ],
+  [
+    'Noto Serif',
+    ['noto/NotoSerif-Regular.ttf', 'noto/NotoSerif-Bold.ttf', 'noto/NotoSerif-Italic.ttf'],
+  ],
   ['DejaVu Sans', ['dejavu/DejaVuSans.ttf', 'dejavu/DejaVuSans-Bold.ttf']],
   ['DejaVu Serif', ['dejavu/DejaVuSerif.ttf', 'dejavu/DejaVuSerif-Bold.ttf']],
   ['DejaVu Sans Mono', ['dejavu/DejaVuSansMono.ttf', 'dejavu/DejaVuSansMono-Bold.ttf']],
-  ['Liberation Sans', ['liberation/LiberationSans-Regular.ttf', 'liberation/LiberationSans-Bold.ttf', 'liberation/LiberationSans-Italic.ttf']],
-  ['Liberation Serif', ['liberation/LiberationSerif-Regular.ttf', 'liberation/LiberationSerif-Bold.ttf']],
-  ['Liberation Mono', ['liberation/LiberationMono-Regular.ttf', 'liberation/LiberationMono-Bold.ttf']],
+  [
+    'Liberation Sans',
+    [
+      'liberation/LiberationSans-Regular.ttf',
+      'liberation/LiberationSans-Bold.ttf',
+      'liberation/LiberationSans-Italic.ttf',
+    ],
+  ],
+  [
+    'Liberation Serif',
+    ['liberation/LiberationSerif-Regular.ttf', 'liberation/LiberationSerif-Bold.ttf'],
+  ],
+  [
+    'Liberation Mono',
+    ['liberation/LiberationMono-Regular.ttf', 'liberation/LiberationMono-Bold.ttf'],
+  ],
   ['FreeSans', ['freefont/FreeSans.ttf', 'freefont/FreeSansBold.ttf']],
   ['FreeSerif', ['freefont/FreeSerif.ttf', 'freefont/FreeSerifBold.ttf']],
 ];
@@ -51,7 +75,10 @@ const styleOf = (path: string) =>
 export function listFonts(): FontFamily[] {
   const families: FontFamily[] = [];
   if (process.env.ILLUSTRATOR_FONT && existsSync(process.env.ILLUSTRATOR_FONT)) {
-    families.push({ family: 'Custom', styles: [{ style: 'Regular', path: process.env.ILLUSTRATOR_FONT }] });
+    families.push({
+      family: 'Custom',
+      styles: [{ style: 'Regular', path: process.env.ILLUSTRATOR_FONT }],
+    });
   }
   for (const [family, files] of FONT_DIRS) {
     const styles = files
@@ -64,8 +91,13 @@ export function listFonts(): FontFamily[] {
 }
 function fontPath(family: string, bold = false, italic = false): string {
   const families = listFonts();
-  const found = families.find((f) => f.family.toLowerCase() === family.toLowerCase()) ?? families[0];
-  if (!found) throw new TRPCError({ code: 'PRECONDITION_FAILED', message: 'No server font available for shaping' });
+  const found =
+    families.find((f) => f.family.toLowerCase() === family.toLowerCase()) ?? families[0];
+  if (!found)
+    throw new TRPCError({
+      code: 'PRECONDITION_FAILED',
+      message: 'No server font available for shaping',
+    });
   const want = bold && italic ? 'Bold Italic' : bold ? 'Bold' : italic ? 'Italic' : 'Regular';
   return (found.styles.find((s) => s.style === want) ?? found.styles[0]).path;
 }
@@ -160,7 +192,12 @@ const translateEm = (sp: Subpath, dx: number, dy: number): Subpath => ({
   })),
 });
 /** Transform glyph outlines by character attrs (scale/rotation/baseline/caps). */
-function transformGlyph(sp: Subpath, c: CharacterAttrs, originX: number, baselineY: number): Subpath {
+function transformGlyph(
+  sp: Subpath,
+  c: CharacterAttrs,
+  originX: number,
+  baselineY: number,
+): Subpath {
   const posScale = c.position === 'normal' ? 1 : 0.583;
   const posShift = c.position === 'superscript' ? 0.35 : c.position === 'subscript' ? -0.15 : 0;
   const smallCaps = c.caps === 'small' ? 0.8 : 1;
@@ -232,7 +269,13 @@ export async function layoutTextNode(doc: VectorDocument, node: TextNode): Promi
     // sum of word measures + spaces (kerning across spaces is negligible)
     return text
       .split(' ')
-      .reduce((sum, w, i) => sum + (measureCache.get(w) ?? w.length * size * 0.5) + (i ? (measureCache.get(' ') ?? size * 0.25) : 0), 0);
+      .reduce(
+        (sum, w, i) =>
+          sum +
+          (measureCache.get(w) ?? w.length * size * 0.5) +
+          (i ? (measureCache.get(' ') ?? size * 0.25) : 0),
+        0,
+      );
   };
 
   if (mode === 'path' && node.pathSubpaths?.length) {
@@ -243,7 +286,8 @@ export async function layoutTextNode(doc: VectorDocument, node: TextNode): Promi
       effect: node.pathEffect,
       flip: node.pathFlip,
       startOffset: node.pathStartOffset,
-      align: paragraph.align === 'center' ? 'center' : paragraph.align === 'right' ? 'right' : 'left',
+      align:
+        paragraph.align === 'center' ? 'center' : paragraph.align === 'right' ? 'right' : 'left',
     });
     return {
       glyphSubpaths: placed.subpaths,
@@ -313,18 +357,21 @@ export async function layoutTextNode(doc: VectorDocument, node: TextNode): Promi
       startX += (available - lineWidth) / 2;
     if (paragraph.align === 'right' || paragraph.align === 'justify-last-right')
       startX += available - lineWidth;
-    if (paragraph.hangingPunctuation && /^["“‘'(\[]/.test(display)) startX -= size * 0.3;
+    if (paragraph.hangingPunctuation && /^["“‘'([]/.test(display)) startX -= size * 0.3;
     let cursorEm = startX / size;
     const baselineEm = -yPts / size;
     for (const glyph of glyphs) {
-      for (const sp of glyph.subpaths) subpaths.push(transformGlyph(sp, character, cursorEm, baselineEm));
+      for (const sp of glyph.subpaths)
+        subpaths.push(transformGlyph(sp, character, cursorEm, baselineEm));
       cursorEm += glyph.advance;
       // justification: widen space glyphs (cluster points at a space char)
       if (extraPerGap && display[glyph.cluster] === ' ') cursorEm += extraPerGap / size;
     }
     const ruleWidth = (cursorEm * size - startX) / size;
-    if (character.underline) subpaths.push(ruleSubpath(startX / size, baselineEm - 0.12, ruleWidth, 0.05));
-    if (character.strikethrough) subpaths.push(ruleSubpath(startX / size, baselineEm + 0.28, ruleWidth, 0.05));
+    if (character.underline)
+      subpaths.push(ruleSubpath(startX / size, baselineEm - 0.12, ruleWidth, 0.05));
+    if (character.strikethrough)
+      subpaths.push(ruleSubpath(startX / size, baselineEm + 0.28, ruleWidth, 0.05));
     yPts += leading;
   }
   return {
@@ -342,7 +389,12 @@ export async function listGlyphs(
   query: string,
   offset: number,
   limit: number,
-): Promise<{ glyphs: { char: string; codepoint: number; name: string }[]; total: number; features: string[]; axes: Record<string, unknown> }> {
+): Promise<{
+  glyphs: { char: string; codepoint: number; name: string }[];
+  total: number;
+  features: string[];
+  axes: Record<string, unknown>;
+}> {
   const { face } = await loadFont(family, {});
   const all = [...face.collectUnicodes()].filter((cp) => cp >= 0x20 && cp !== 0x7f);
   const q = query.trim().toLowerCase();
@@ -359,7 +411,9 @@ export async function listGlyphs(
       name: `U+${cp.toString(16).toUpperCase().padStart(4, '0')}`,
     })),
     total: filtered.length,
-    features: [...new Set([...face.getTableFeatureTags('GSUB'), ...face.getTableFeatureTags('GPOS')])].sort(),
+    features: [
+      ...new Set([...face.getTableFeatureTags('GSUB'), ...face.getTableFeatureTags('GPOS')]),
+    ].sort(),
     axes: face.getAxisInfos() as Record<string, unknown>,
   };
 }

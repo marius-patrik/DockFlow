@@ -6,6 +6,7 @@ import {
   GraphicStylesPanel,
   SwatchesPanel,
 } from '@/components/illustrator/AppearancePanel';
+import { TypePanel } from '@/components/illustrator/TypePanel';
 import { useVectorOps } from '@/components/illustrator/use-vector-ops';
 import { buildVectorMenuItems } from '@/components/illustrator/vector-menus';
 import { IllustratorRenderer, type ViewTransform } from '@/components/illustrator/webgpu-renderer';
@@ -22,7 +23,6 @@ import {
   createDocument,
   defaultAppearance,
   fillItem,
-  flattenSubpath,
   newId,
   nodeBounds,
   nodeSubpaths,
@@ -35,27 +35,11 @@ import {
   type VectorNode,
 } from '@/lib/illustrator/model';
 import {
-  addAnchorPoints,
-  alignNodes,
-  averageAnchors,
-  cleanUpNodes,
-  distributeNodes,
   fitAnchors,
-  joinNodes,
   type Matrix,
-  makeCompoundPath,
   recogniseShape,
-  reflectMatrix,
-  releaseCompoundPath,
-  reverseSubpaths,
-  rotateMatrix,
-  scaleMatrix,
   scissorsCut,
-  selectionCentre,
-  shearMatrix,
   simplifyPolyline,
-  simplifySubpaths,
-  transformEach,
   transformNode,
   translateMatrix,
 } from '@/lib/illustrator/path-ops';
@@ -74,6 +58,8 @@ type Tool =
   | 'line'
   | 'polygon'
   | 'text'
+  | 'type-path'
+  | 'type-vertical'
   | 'eyedropper';
 const TOOLS: { id: Tool; label: string; shortcut: string }[] = [
   { id: 'select', label: 'Selection', shortcut: 'V' },
@@ -87,6 +73,8 @@ const TOOLS: { id: Tool; label: string; shortcut: string }[] = [
   { id: 'line', label: 'Line', shortcut: '\\' },
   { id: 'polygon', label: 'Polygon', shortcut: 'Y' },
   { id: 'text', label: 'Type', shortcut: 'T' },
+  { id: 'type-path', label: 'Type on a Path', shortcut: 'Shift+T' },
+  { id: 'type-vertical', label: 'Vertical Type', shortcut: 'Alt+T' },
   { id: 'eyedropper', label: 'Eyedropper', shortcut: 'I' },
 ];
 const STORAGE_KEY = 'dockflow:illustrator:document';
@@ -124,9 +112,9 @@ export function IllustratorPanel() {
   const [backend, setBackend] = useState<string>('…');
   const [status, setStatus] = useState('');
   const [savedId, setSavedId] = useState<number | null>(null);
-  const [sidebarTab, setSidebarTab] = useState<'layers' | 'appearance' | 'swatches' | 'styles'>(
-    'appearance',
-  );
+  const [sidebarTab, setSidebarTab] = useState<
+    'layers' | 'appearance' | 'swatches' | 'styles' | 'type'
+  >('appearance');
   const docRef = useRef(doc);
   docRef.current = doc;
   const viewRef = useRef(view);
@@ -281,9 +269,16 @@ export function IllustratorPanel() {
       pen.push(point);
       dragRef.current = { start: point, pen };
       if (event.detail === 2 && pen.length > 1) finishPen(pen);
+    } else if (tool === 'type-path') {
+      const hit = hitNode(doc, point);
+      const text = hit ? window.prompt('Type on path text') : null;
+      if (hit && text) void addTextOnPath(text, hit);
+      else if (!hit) setStatus('Type on a Path: click a path or shape');
+    } else if (tool === 'type-vertical') {
+      const text = window.prompt('Vertical type text');
+      if (text) void addText(text, point, { mode: 'vertical' });
     } else if (tool === 'text') {
-      const text = window.prompt('Type text');
-      if (text) void addText(text, point);
+      dragRef.current = { start: point, creating: 'text-area' };
     } else {
       dragRef.current = { start: point, creating: tool };
     }
@@ -373,7 +368,28 @@ export function IllustratorPanel() {
     setStatus,
     client,
   });
-  const addText = async (text: string, point: Vec) => {
+  const relayoutText = async (nextDoc: VectorDocument, nodeId: string) => {
+    try {
+      const node = nextDoc.nodes.find((n) => n.id === nodeId);
+      const result =
+        node?.kind === 'text' && node.threadNextId
+          ? await client.illustrator.layoutThread.mutate({ document: nextDoc as never, nodeId })
+          : await client.illustrator.layoutText.mutate({ document: nextDoc as never, nodeId });
+      setDoc(normalizeDocument(result.document));
+      setStatus('Type laid out (HarfBuzz)');
+    } catch {
+      setStatus('Live text (sign in for HarfBuzz layout)');
+    }
+  };
+  const applyText = (nextDoc: VectorDocument, nodeId: string) => {
+    commit(nextDoc);
+    void relayoutText(nextDoc, nodeId);
+  };
+  const addText = async (
+    text: string,
+    point: Vec,
+    opts: { mode?: 'point' | 'area' | 'vertical'; width?: number; height?: number } = {},
+  ) => {
     const node: VectorNode = {
       kind: 'text',
       id: newId(),
@@ -382,23 +398,41 @@ export function IllustratorPanel() {
       x: point.x,
       y: point.y,
       fontSize: 48,
+      mode: opts.mode ?? 'point',
+      width: opts.width,
+      height: opts.height,
       appearance: { items: [fillItem(solidPaint('#1c1c1e'))], opacity: 1 },
       visible: true,
       locked: false,
     };
-    addNode(node);
-    try {
-      const shaped = await client.illustrator.shapeText.mutate({ text });
-      setDoc((prev) => ({
-        ...prev,
-        nodes: prev.nodes.map((n) =>
-          n.id === node.id && n.kind === 'text' ? { ...n, glyphSubpaths: shaped.subpaths } : n,
-        ),
-      }));
-      setStatus('Shaped with HarfBuzz');
-    } catch {
-      setStatus('Live text (sign in for HarfBuzz shaping)');
-    }
+    const nextDoc = { ...docRef.current, nodes: [...docRef.current.nodes, node] };
+    commit(nextDoc);
+    selectOnly(node.id);
+    setSidebarTab('type');
+    await relayoutText(nextDoc, node.id);
+  };
+  const addTextOnPath = async (text: string, hit: VectorNode) => {
+    const bounds = nodeBounds(hit);
+    const node: VectorNode = {
+      kind: 'text',
+      id: newId(),
+      name: text.slice(0, 24),
+      text,
+      x: bounds.x,
+      y: bounds.y,
+      fontSize: 32,
+      mode: 'path',
+      pathSubpaths: nodeSubpaths(hit),
+      pathEffect: 'rainbow',
+      appearance: { items: [fillItem(solidPaint('#1c1c1e'))], opacity: 1 },
+      visible: true,
+      locked: false,
+    };
+    const nextDoc = { ...docRef.current, nodes: [...docRef.current.nodes, node] };
+    commit(nextDoc);
+    selectOnly(node.id);
+    setSidebarTab('type');
+    await relayoutText(nextDoc, node.id);
   };
   const onPointerMove = (event: React.PointerEvent<HTMLCanvasElement>) => {
     const drag = dragRef.current;
@@ -427,7 +461,22 @@ export function IllustratorPanel() {
       dragRef.current = null;
       return;
     }
-    if (drag?.creating) {
+    if (drag?.creating === 'text-area') {
+      const end = toCanvas(event);
+      const width = Math.abs(end.x - drag.start.x);
+      const height = Math.abs(end.y - drag.start.y);
+      const text = window.prompt(width > 10 && height > 10 ? 'Area type text' : 'Type text');
+      if (text) {
+        if (width > 10 && height > 10)
+          void addText(
+            text,
+            { x: Math.min(drag.start.x, end.x), y: Math.min(drag.start.y, end.y) },
+            { mode: 'area', width, height },
+          );
+        else void addText(text, drag.start, { mode: 'point' });
+      }
+      dragRef.current = null;
+    } else if (drag?.creating) {
       const node = shapeNode(drag.creating as 'rect', drag.start, toCanvas(event));
       if (node.kind === 'shape' && node.width > 2 && node.height > 2) addNode(node);
       dragRef.current = null;
@@ -528,11 +577,108 @@ export function IllustratorPanel() {
     }
   };
 
+  const typeServerOp = async (
+    op:
+      | 'create-outlines'
+      | 'find-replace'
+      | 'smart-punctuation'
+      | 'upper'
+      | 'lower'
+      | 'title'
+      | 'sentence',
+  ) => {
+    try {
+      if (op === 'create-outlines') {
+        const result = await client.illustrator.createOutlines.mutate({
+          document: doc as never,
+          nodeIds: selection.filter((n) => n.kind === 'text').map((n) => n.id),
+        });
+        commit(normalizeDocument(result.document));
+        setStatus('Created outlines');
+        return;
+      }
+      const find = op === 'find-replace' ? window.prompt('Find') : null;
+      if (op === 'find-replace' && !find) return;
+      const replace = op === 'find-replace' ? (window.prompt('Replace with') ?? '') : undefined;
+      const result = await client.illustrator.textOp.mutate({
+        document: doc as never,
+        op,
+        find: find ?? undefined,
+        replace,
+      });
+      const nextDoc = normalizeDocument(result.document);
+      commit(nextDoc);
+      setStatus(op === 'find-replace' ? `Replaced ${result.count}` : 'Type updated');
+      for (const n of nextDoc.nodes) if (n.kind === 'text') await relayoutText(nextDoc, n.id);
+    } catch {
+      setStatus('Type operation needs sign-in (server)');
+    }
+  };
   useToolbarContributions('illustrator', {
     menus: {
       panel: {
         label: 'Vector',
         items: [
+          ...buildVectorMenuItems({
+            doc,
+            commit,
+            setStatus,
+            save,
+            importSvgFile,
+            exportSvgFile,
+            undo,
+            redo,
+            recolor,
+            swatchMaintenance,
+            swapFillStroke,
+            pathfinderOp,
+            offsetSelection,
+            outlineStrokeSelection,
+            promptNumber,
+            applyToSelection,
+            transformSelection,
+            lastTransformRef,
+          }),
+          {
+            id: 'illustrator.type-menu',
+            label: 'Type',
+            submenu: [
+              {
+                id: 'illustrator.type-panel',
+                label: 'Character / Paragraph panel',
+                onSelect: () => setSidebarTab('type'),
+              },
+              {
+                id: 'illustrator.type-create-outlines',
+                label: 'Create outlines',
+                shortcut: 'mod+shift+o',
+                onSelect: () => void typeServerOp('create-outlines'),
+              },
+              {
+                id: 'illustrator.type-find-replace',
+                label: 'Find and replace…',
+                onSelect: () => void typeServerOp('find-replace'),
+              },
+              {
+                id: 'illustrator.type-smart-punctuation',
+                label: 'Smart punctuation',
+                onSelect: () => void typeServerOp('smart-punctuation'),
+              },
+              ...(
+                [
+                  ['upper', 'Change case: UPPER'],
+                  ['lower', 'Change case: lower'],
+                  ['title', 'Change case: Title Case'],
+                  ['sentence', 'Change case: Sentence case'],
+                ] as const
+              ).map(([op, label]) => ({
+                id: `illustrator.type-case-${op}`,
+                label,
+                onSelect: () => void typeServerOp(op),
+              })),
+            ],
+          },
+        ],
       },
     },
     actions: TOOLS.map((t) => ({
@@ -578,7 +724,8 @@ export function IllustratorPanel() {
           });
           return;
         }
-        if (key === 'v') setTool('select');
+        if (key === 't') setTool(event.shiftKey ? 'type-path' : 'text');
+        else if (key === 'v') setTool('select');
         else if (key === 'p') setTool('pen');
         else if (key === 'n') setTool(event.shiftKey ? 'shaper' : 'pencil');
         else if (key === 'c') setTool('scissors');
@@ -674,6 +821,7 @@ export function IllustratorPanel() {
               ['appearance', 'Appearance'],
               ['swatches', 'Swatches'],
               ['styles', 'Styles'],
+              ['type', 'Type'],
             ] as const
           ).map(([id, label]) => (
             <button
@@ -706,6 +854,16 @@ export function IllustratorPanel() {
                 node={selected}
                 onDoc={commit}
                 onAppearance={applyAppearance}
+                onStatus={setStatus}
+              />
+            )}
+            {sidebarTab === 'type' && (
+              <TypePanel
+                doc={doc}
+                node={selected?.kind === 'text' ? selected : null}
+                selection={selection}
+                onDoc={commit}
+                onApplyText={applyText}
                 onStatus={setStatus}
               />
             )}

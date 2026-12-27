@@ -44,15 +44,15 @@ import { exportSvg, importSvg } from '../lib/illustrator/svg';
 import {
   changeCase,
   createOutlines,
+  defaultCharacterAttrs,
   findReplaceInDocument,
   smartPunctuation,
   threadChain,
   transformDocumentText,
-  defaultCharacterAttrs,
 } from '../lib/illustrator/text';
-import { layoutTextNode, listFonts, listGlyphs, shapeTextSimple } from './illustrator-text';
 import { assertWriteBaseCurrent } from './assert-write-base-current';
 import { jsonObjectWithinBytes } from './bounded-json';
+import { layoutTextNode, listFonts, listGlyphs, shapeTextSimple } from './illustrator-text';
 import { protectedProcedure, requireDb, t } from './procedure';
 
 /**
@@ -463,7 +463,9 @@ export const illustratorRouter = t.router({
         limit: z.number().int().min(1).max(500).default(120),
       }),
     )
-    .query(async ({ input }) => listGlyphs(input.fontFamily, input.query, input.offset, input.limit)),
+    .query(async ({ input }) =>
+      listGlyphs(input.fontFamily, input.query, input.offset, input.limit),
+    ),
   /** Lay out one text node (wrap/align/justify/path/vertical) server-side. */
   layoutText: protectedProcedure
     .input(z.object({ document: documentInput, nodeId: z.string().max(200) }))
@@ -478,7 +480,11 @@ export const illustratorRouter = t.router({
           ...doc,
           nodes: doc.nodes.map((n) =>
             n.id === node.id
-              ? { ...n, glyphSubpaths: layout.glyphSubpaths, overflowText: layout.overflowText || undefined }
+              ? {
+                  ...n,
+                  glyphSubpaths: layout.glyphSubpaths,
+                  overflowText: layout.overflowText || undefined,
+                }
               : n,
           ),
         },
@@ -553,7 +559,8 @@ export const illustratorRouter = t.router({
       const fn =
         input.op === 'smart-punctuation'
           ? smartPunctuation
-          : (text: string) => changeCase(text, input.op as 'upper' | 'lower' | 'title' | 'sentence');
+          : (text: string) =>
+              changeCase(text, input.op as 'upper' | 'lower' | 'title' | 'sentence');
       return { document: transformDocumentText(doc, fn, input.nodeIds), count: 0 };
     }),
   importSvg: protectedProcedure
