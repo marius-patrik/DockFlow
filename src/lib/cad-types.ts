@@ -845,9 +845,49 @@ export interface CadAccessibilityState {
   renderAltText: Record<string, string>;
 }
 
+/** Document metadata (parity §1): properties, project placement,
+ * document settings, autosave. Engine in `cad/documents`. */
+export type CadDisplayUnit = 'mm' | 'cm' | 'm' | 'in' | 'ft';
+
+export interface CadCustomProperty {
+  name: string;
+  kind: 'text' | 'number' | 'date' | 'yes-no';
+  value: string;
+}
+
+export interface CadDocumentSettings {
+  displayUnit: CadDisplayUnit;
+  fractionalInches: boolean;
+  /** Decimal places for displayed lengths, 0..6. */
+  precision: number;
+  orientation: 'z-up' | 'y-up';
+  standard: 'iso' | 'asme';
+}
+
+export interface CadDocumentMeta {
+  partNumber: string;
+  description: string;
+  project: string;
+  folder: string;
+  projectArchived: boolean;
+  pinned: boolean;
+  trashedAt?: string | undefined;
+  hiddenFromRecent: boolean;
+  readOnly: boolean;
+  /** Direct modelling: timeline capture off (parity §1/§9). */
+  directModelling: boolean;
+  templateId?: string | undefined;
+  lastOpenedAt?: string | undefined;
+  settings: CadDocumentSettings;
+  customProperties: CadCustomProperty[];
+  autosave: { enabled: boolean; intervalMinutes: number };
+}
+
 export interface CadDesign {
   version: 1;
   units: 'mm';
+  /** Document metadata (parity §1). */
+  documentMeta?: CadDocumentMeta | undefined;
   /** Timeline marker: only the first N features recompute (parity §9). */
   timelineMarker?: number | undefined;
   featureGroups?: CadFeatureGroup[] | undefined;

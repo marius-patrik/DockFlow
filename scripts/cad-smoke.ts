@@ -32,6 +32,16 @@ import {
   parseAddInManifest,
   runCadScript,
 } from '../src/lib/cad/customisation';
+import {
+  CAD_TEMPLATES,
+  cadDesignFromTemplate,
+  cadDesignThumbnailSvg,
+  cadRecoveryOffer,
+  formatCadLength,
+  normalizeCadDocumentMeta,
+  parseCadLength,
+  searchCadLibrary,
+} from '../src/lib/cad/documents';
 import { drawingSheetToSvg, drawingToDxf, drawingToPdf } from '../src/lib/cad/drawing-export';
 import { createDefaultDrawing, generateDrawing, verifyPrintScale } from '../src/lib/cad/drawings';
 import {
@@ -1765,6 +1775,42 @@ check(
 }
 
 // MCP projection: cad procedures are tools.
+// Documents & projects (§1): templates, library search, units,
+// thumbnail, recovery decision.
+{
+  const sheetMetal = cadDesignFromTemplate('sheet-metal');
+  const entry = {
+    id: 1,
+    name: 'Bracket',
+    ownerId: 'smoke',
+    createdAt: '2026-12-01T00:00:00Z',
+    updatedAt: '2026-12-27T00:00:00Z',
+    meta: {
+      ...normalizeCadDocumentMeta(sheetMetal.documentMeta),
+      partNumber: 'BRK-1',
+      pinned: true,
+    },
+    materialId: sheetMetal.bodyMaterialId ?? null,
+    featureCount: sheetMetal.features.length,
+    thumbnailSvg: cadDesignThumbnailSvg(sheetMetal, 'Bracket'),
+  };
+  check(
+    'documents templates/library/units/thumbnail/recovery',
+    CAD_TEMPLATES.length === 7 &&
+      sheetMetal.sheetMetalRule?.thickness === 1.5 &&
+      cadDesignFromTemplate('direct-modelling').documentMeta?.directModelling === true &&
+      searchCadLibrary([entry], { search: 'brk-1' }).length === 1 &&
+      formatCadLength(38.1, {
+        displayUnit: 'in',
+        fractionalInches: true,
+        precision: 2,
+      }) === '1 1/2 in' &&
+      Math.abs((parseCadLength('1 1/2 in', 'mm') ?? 0) - 38.1) < 1e-9 &&
+      entry.thumbnailSvg.includes('<polygon') &&
+      cadRecoveryOffer('2026-12-27T11:00:00Z', '2026-12-27T10:00:00Z').offer,
+  );
+}
+
 const tools = buildToolRegistry(appRouter).map((tool) => tool.name);
 for (const name of [
   'dockflow_cad_recompute',
@@ -1853,6 +1899,25 @@ for (const name of [
   'dockflow_cad_accessibilityContrast',
   'dockflow_cad_verificationCatalogue',
   'dockflow_cad_verificationRun',
+  'dockflow_cad_documents_templates',
+  'dockflow_cad_documents_createFromTemplate',
+  'dockflow_cad_documents_library',
+  'dockflow_cad_documents_open',
+  'dockflow_cad_documents_updateMeta',
+  'dockflow_cad_documents_setPinned',
+  'dockflow_cad_documents_trash',
+  'dockflow_cad_documents_restore',
+  'dockflow_cad_documents_purge',
+  'dockflow_cad_documents_saveCopy',
+  'dockflow_cad_documents_saveAs',
+  'dockflow_cad_documents_projectOp',
+  'dockflow_cad_documents_folderOp',
+  'dockflow_cad_documents_clearRecent',
+  'dockflow_cad_documents_removeFromRecent',
+  'dockflow_cad_documents_recoverySave',
+  'dockflow_cad_documents_recoveryStatus',
+  'dockflow_cad_documents_recoveryRestore',
+  'dockflow_cad_documents_recoveryDiscard',
 ]) {
   check(`mcp tool ${name}`, tools.includes(name));
 }

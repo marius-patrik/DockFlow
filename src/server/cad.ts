@@ -61,6 +61,7 @@ import {
   parseAddInManifest,
   runCadScript,
 } from '../lib/cad/customisation';
+import { CAD_RECOVERY_PREFIX, normalizeCadDocumentMeta } from '../lib/cad/documents';
 import { drawingSheetToSvg, drawingToDxf, drawingToPdf } from '../lib/cad/drawing-export';
 import {
   DRAWING_GDT_SYMBOLS,
@@ -160,6 +161,7 @@ import type {
 import { parseBoard } from '../lib/kicad/board';
 import { assertWriteBaseCurrent } from './assert-write-base-current';
 import { assemblyRequest, hasAssembly } from './cad-assembly';
+import { cadDocumentsRouter } from './cad-documents';
 import {
   accessibilityInput,
   camGeometryInput,
@@ -574,15 +576,21 @@ export const cadRouter = t.router({
   list: protectedProcedure.query(async ({ ctx }) => {
     const db = requireDb();
     const rows = await db
-      .select({
-        id: cadDesigns.id,
-        name: cadDesigns.name,
-        updatedAt: cadDesigns.updatedAt,
-      })
+      .select()
       .from(cadDesigns)
       .where(eq(cadDesigns.userId, ctx.session.user.id))
       .orderBy(desc(cadDesigns.updatedAt));
-    return rows.map((row) => ({ ...row, updatedAt: row.updatedAt.toISOString() }));
+    return rows
+      .filter(
+        (row) =>
+          !row.name.startsWith(CAD_RECOVERY_PREFIX) &&
+          !normalizeCadDocumentMeta((row.document as CadDesign)?.documentMeta).trashedAt,
+      )
+      .map((row) => ({
+        id: row.id,
+        name: row.name,
+        updatedAt: row.updatedAt.toISOString(),
+      }));
   }),
   get: protectedProcedure
     .input(z.object({ id: z.number().int() }))
@@ -2457,4 +2465,7 @@ export const cadRouter = t.router({
       }
       return verificationReport(checks, kernelAvailable);
     }),
+  /** Documents & projects (§1): templates, library, properties,
+   * settings, projects/folders, trash, recovery. */
+  documents: cadDocumentsRouter,
 });

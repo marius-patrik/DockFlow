@@ -21,6 +21,7 @@ import { AccessibilitySection } from '@/components/cad/AccessibilitySection';
 import { AssemblySection } from '@/components/cad/AssemblySection';
 import { CamSection } from '@/components/cad/CamSection';
 import { CustomisationSection } from '@/components/cad/CustomisationSection';
+import { DocumentsSection } from '@/components/cad/DocumentsSection';
 import { DrawingSection } from '@/components/cad/DrawingSection';
 import { ElectronicsSection } from '@/components/cad/ElectronicsSection';
 import { GenerativeSection } from '@/components/cad/GenerativeSection';
@@ -42,6 +43,7 @@ import {
   normalizeCadLocale,
 } from '@/lib/cad/accessibility';
 import { CAD_COMMANDS, normalizeCustomisation } from '@/lib/cad/customisation';
+import { normalizeCadDocumentMeta } from '@/lib/cad/documents';
 import { deleteFeatureWithHealing } from '@/lib/cad/history';
 import { findAppearance, resolveAppearance } from '@/lib/cad/materials';
 import {
@@ -400,10 +402,26 @@ export function CadPanel() {
     })();
   }, [session, list.isPending, list.data]);
 
+  const recoverySave = useMutation(trpc.cad.documents.recoverySave.mutationOptions());
+  const designRef = useRef(design);
+  designRef.current = design;
+  const docMeta = normalizeCadDocumentMeta(design.documentMeta);
+  // Crash-recovery snapshot on the autosave interval (§1).
+  useEffect(() => {
+    if (designId === null || !docMeta.autosave.enabled || docMeta.readOnly) return;
+    const timer = window.setInterval(() => {
+      void recoverySave
+        .mutateAsync({ id: designId, document: designRef.current })
+        .catch(() => undefined);
+    }, docMeta.autosave.intervalMinutes * 60_000);
+    return () => window.clearInterval(timer);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [designId, docMeta.autosave.enabled, docMeta.autosave.intervalMinutes, docMeta.readOnly]);
+
   const applyDesign = (next: CadDesign) => {
     setDesign(next);
     void runRecompute(next);
-    if (designId === null) return;
+    if (designId === null || normalizeCadDocumentMeta(next.documentMeta).readOnly) return;
     if (saveTimer.current) window.clearTimeout(saveTimer.current);
     saveTimer.current = window.setTimeout(async () => {
       try {
@@ -2136,6 +2154,20 @@ export function CadPanel() {
         <SheetMetalSection
           design={design}
           onApplyRule={(rule) => applyDesign({ ...design, sheetMetalRule: rule })}
+        />
+        <DocumentsSection
+          design={design}
+          designId={designId}
+          onChange={applyDesign}
+          onNotice={setError}
+          onOpen={(row) => {
+            setDesignId(row.id);
+            setName(row.name);
+            setDesign(row.document);
+            baseUpdatedAt.current = row.updatedAt;
+            void runRecompute(row.document);
+            void list.refetch();
+          }}
         />
         <VerificationSection onNotice={setError} />
         {(list.data?.length ?? 0) > 1 && (

@@ -1,0 +1,511 @@
+import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
+import { FolderOpen, Pin, PinOff, RotateCcw, Trash2 } from 'lucide-react';
+import { useState } from 'react';
+import { useTranslation } from 'react-i18next';
+import { Button } from '@/components/ui/button';
+import { Input } from '@/components/ui/input';
+import { CAD_TEMPLATES, normalizeCadDocumentMeta } from '@/lib/cad/documents';
+import type { CadDesign, CadDocumentMeta } from '@/lib/cad-types';
+import { useTRPC } from '@/lib/trpc';
+import { cn } from '@/lib/utils';
+
+interface OpenedDesign {
+  id: number;
+  name: string;
+  document: CadDesign;
+  updatedAt: string;
+}
+
+/**
+ * Documents & projects sidebar section (Fusion parity §1): templates,
+ * searchable library with pinned/recent/project/folder/trash, design
+ * properties + custom properties, document settings, autosave and the
+ * crash-recovery offer. Same server procedures agents get via MCP.
+ */
+export function DocumentsSection({
+  design,
+  designId,
+  onOpen,
+  onChange,
+  onNotice,
+}: {
+  design: CadDesign;
+  designId: number | null;
+  onOpen: (row: OpenedDesign) => void;
+  onChange: (design: CadDesign) => void;
+  onNotice: (message: string | null) => void;
+}) {
+  const { t } = useTranslation();
+  const trpc = useTRPC();
+  const queryClient = useQueryClient();
+  const [search, setSearch] = useState('');
+  const [templateId, setTemplateId] = useState(CAD_TEMPLATES[0].id);
+  const meta = normalizeCadDocumentMeta(design.documentMeta);
+  const library = useQuery(
+    trpc.cad.documents.library.queryOptions({
+      search: search || undefined,
+      includeTrashed: true,
+      includeArchived: true,
+    }),
+  );
+  const recovery = useQuery({
+    ...trpc.cad.documents.recoveryStatus.queryOptions({ id: designId ?? -1 }),
+    enabled: designId !== null,
+  });
+  const invalidate = () => {
+    void queryClient.invalidateQueries({ queryKey: trpc.cad.documents.library.queryKey() });
+    void queryClient.invalidateQueries({ queryKey: trpc.cad.list.queryKey() });
+  };
+  const fail = (error: unknown) =>
+    onNotice(error instanceof Error ? error.message : t('cadDocs.failed'));
+  const create = useMutation(trpc.cad.documents.createFromTemplate.mutationOptions());
+  const open = useMutation(trpc.cad.documents.open.mutationOptions());
+  const setPinned = useMutation(trpc.cad.documents.setPinned.mutationOptions());
+  const trash = useMutation(trpc.cad.documents.trash.mutationOptions());
+  const restore = useMutation(trpc.cad.documents.restore.mutationOptions());
+  const purge = useMutation(trpc.cad.documents.purge.mutationOptions());
+  const saveCopy = useMutation(trpc.cad.documents.saveCopy.mutationOptions());
+  const clearRecent = useMutation(trpc.cad.documents.clearRecent.mutationOptions());
+  const removeRecent = useMutation(trpc.cad.documents.removeFromRecent.mutationOptions());
+  const updateMeta = useMutation(trpc.cad.documents.updateMeta.mutationOptions());
+  const recoveryRestore = useMutation(trpc.cad.documents.recoveryRestore.mutationOptions());
+  const recoveryDiscard = useMutation(trpc.cad.documents.recoveryDiscard.mutationOptions());
+
+  const act = async (run: () => Promise<unknown>) => {
+    onNotice(null);
+    try {
+      await run();
+      invalidate();
+    } catch (error) {
+      fail(error);
+    }
+  };
+  const openDesign = (id: number) =>
+    act(async () => {
+      const row = await open.mutateAsync({ id });
+      onOpen(row);
+    });
+  const patchMeta = (patch: Partial<CadDocumentMeta>) =>
+    onChange({ ...design, documentMeta: { ...meta, ...patch } });
+
+  const designs = library.data?.designs ?? [];
+  const live = designs.filter((entry) => !entry.meta.trashedAt);
+  const trashed = designs.filter((entry) => entry.meta.trashedAt);
+
+  return (
+    <div>
+      <div className="mb-1 flex items-center gap-1.5 text-xs font-medium text-muted-foreground">
+        <FolderOpen className="size-3.5" aria-hidden />
+        {t('cadDocs.title')}
+      </div>
+      <p className="mb-2 text-xs text-muted-foreground">{t('cadDocs.hint')}</p>
+
+      {recovery.data?.offer && designId !== null && (
+        <div className="mb-2 rounded-md border p-2 text-xs" role="alert">
+          <p className="mb-1">{t('cadDocs.recoveryOffer')}</p>
+          <div className="flex gap-1">
+            <Button
+              type="button"
+              size="sm"
+              onClick={() =>
+                act(async () => {
+                  onOpen(await recoveryRestore.mutateAsync({ id: designId }));
+                  void recovery.refetch();
+                })
+              }
+            >
+              {t('cadDocs.recoveryRestore')}
+            </Button>
+            <Button
+              type="button"
+              size="sm"
+              variant="ghost"
+              onClick={() =>
+                act(async () => {
+                  await recoveryDiscard.mutateAsync({ id: designId });
+                  void recovery.refetch();
+                })
+              }
+            >
+              {t('cadDocs.recoveryDiscard')}
+            </Button>
+          </div>
+        </div>
+      )}
+
+      <label className="mb-1 block text-xs text-muted-foreground" htmlFor="cad-doc-template">
+        {t('cadDocs.template')}
+      </label>
+      <div className="mb-2 flex gap-1">
+        <select
+          id="cad-doc-template"
+          className="min-w-0 flex-1 rounded-md border bg-transparent px-1 py-1 text-xs"
+          value={templateId}
+          onChange={(event) => setTemplateId(event.target.value)}
+        >
+          {CAD_TEMPLATES.map((template) => (
+            <option key={template.id} value={template.id}>
+              {template.name}
+            </option>
+          ))}
+        </select>
+        <Button
+          type="button"
+          size="sm"
+          onClick={() =>
+            act(async () => {
+              const template = CAD_TEMPLATES.find((entry) => entry.id === templateId);
+              onOpen(
+                await create.mutateAsync({
+                  templateId,
+                  name: template?.name ?? 'Untitled design',
+                }),
+              );
+            })
+          }
+        >
+          {t('cadDocs.create')}
+        </Button>
+      </div>
+
+      <Input
+        aria-label={t('cadDocs.search')}
+        placeholder={t('cadDocs.search')}
+        value={search}
+        onChange={(event) => setSearch(event.target.value)}
+        className="mb-2 h-7 text-xs"
+      />
+
+      <div className="mb-1 flex items-center justify-between text-xs font-medium text-muted-foreground">
+        <span>{t('cadDocs.recent')}</span>
+        <button
+          type="button"
+          className="hover:text-foreground"
+          onClick={() => act(() => clearRecent.mutateAsync())}
+        >
+          {t('cadDocs.clearRecent')}
+        </button>
+      </div>
+      <ul className="mb-2 space-y-1">
+        {(library.data?.recent ?? []).map((entry) => (
+          <li key={entry.id} className="flex items-center gap-1">
+            <img
+              alt=""
+              className="h-6 w-8 shrink-0 rounded object-cover"
+              src={`data:image/svg+xml;utf8,${encodeURIComponent(entry.thumbnailSvg)}`}
+            />
+            <button
+              type="button"
+              className={cn(
+                'min-w-0 flex-1 truncate rounded-md px-1 py-0.5 text-left text-xs hover:bg-muted',
+                entry.id === designId && 'bg-muted font-medium',
+              )}
+              onClick={() => openDesign(entry.id)}
+            >
+              {entry.name}
+              {entry.meta.project ? ` · ${entry.meta.project}` : ''}
+              {entry.meta.readOnly ? ` · ${t('cadDocs.readOnly')}` : ''}
+            </button>
+            <button
+              type="button"
+              aria-label={entry.meta.pinned ? t('cadDocs.unpin') : t('cadDocs.pin')}
+              onClick={() =>
+                act(() => setPinned.mutateAsync({ id: entry.id, pinned: !entry.meta.pinned }))
+              }
+            >
+              {entry.meta.pinned ? <PinOff className="size-3.5" /> : <Pin className="size-3.5" />}
+            </button>
+            <button
+              type="button"
+              aria-label={t('cadDocs.removeRecent')}
+              onClick={() => act(() => removeRecent.mutateAsync({ id: entry.id }))}
+            >
+              <RotateCcw className="size-3.5" />
+            </button>
+            <button
+              type="button"
+              aria-label={t('cadDocs.moveTrash')}
+              onClick={() => act(() => trash.mutateAsync({ id: entry.id }))}
+            >
+              <Trash2 className="size-3.5" />
+            </button>
+          </li>
+        ))}
+      </ul>
+
+      <div className="mb-1 text-xs font-medium text-muted-foreground">{t('cadDocs.library')}</div>
+      <ul className="mb-2 space-y-0.5 text-xs">
+        {live.map((entry) => (
+          <li key={entry.id} className="flex items-center gap-1">
+            <button
+              type="button"
+              className="min-w-0 flex-1 truncate text-left hover:underline"
+              onClick={() => openDesign(entry.id)}
+            >
+              {[entry.meta.project, entry.meta.folder, entry.name].filter(Boolean).join(' / ')}
+              {entry.meta.partNumber ? ` (${entry.meta.partNumber})` : ''}
+            </button>
+            <button
+              type="button"
+              className="text-muted-foreground hover:text-foreground"
+              onClick={() =>
+                act(async () => {
+                  onOpen(await saveCopy.mutateAsync({ id: entry.id }));
+                })
+              }
+            >
+              {t('cadDocs.copy')}
+            </button>
+            <button
+              type="button"
+              className="text-muted-foreground hover:text-foreground"
+              onClick={() =>
+                act(async () => {
+                  onOpen(await saveCopy.mutateAsync({ id: entry.id, readOnly: true }));
+                })
+              }
+            >
+              {t('cadDocs.readOnlyCopy')}
+            </button>
+          </li>
+        ))}
+      </ul>
+
+      {trashed.length > 0 && (
+        <>
+          <div className="mb-1 text-xs font-medium text-muted-foreground">{t('cadDocs.trash')}</div>
+          <ul className="mb-2 space-y-0.5 text-xs">
+            {trashed.map((entry) => (
+              <li key={entry.id} className="flex items-center gap-1">
+                <span className="min-w-0 flex-1 truncate">{entry.name}</span>
+                <button
+                  type="button"
+                  className="hover:underline"
+                  onClick={() => act(() => restore.mutateAsync({ id: entry.id }))}
+                >
+                  {t('cadDocs.restore')}
+                </button>
+                <button
+                  type="button"
+                  className="hover:underline"
+                  onClick={() => act(() => purge.mutateAsync({ id: entry.id }))}
+                >
+                  {t('cadDocs.purge')}
+                </button>
+              </li>
+            ))}
+          </ul>
+        </>
+      )}
+
+      <div className="space-y-1 text-xs">
+        {meta.directModelling && <p className="text-muted-foreground">{t('cadDocs.direct')}</p>}
+        <div>
+          {t('cadDocs.partNumber')}
+          <Input
+            className="h-7 text-xs"
+            value={meta.partNumber}
+            onChange={(event) => patchMeta({ partNumber: event.target.value })}
+          />
+        </div>
+        <div>
+          {t('cadDocs.description')}
+          <Input
+            className="h-7 text-xs"
+            value={meta.description}
+            onChange={(event) => patchMeta({ description: event.target.value })}
+          />
+        </div>
+        <div className="flex gap-1">
+          <div className="min-w-0 flex-1">
+            {t('cadDocs.project')}
+            <Input
+              className="h-7 text-xs"
+              value={meta.project}
+              onChange={(event) => patchMeta({ project: event.target.value })}
+            />
+          </div>
+          <div className="min-w-0 flex-1">
+            {t('cadDocs.folder')}
+            <Input
+              className="h-7 text-xs"
+              value={meta.folder}
+              onChange={(event) => patchMeta({ folder: event.target.value })}
+            />
+          </div>
+        </div>
+        <div className="flex gap-1">
+          <div className="min-w-0 flex-1">
+            {t('cadDocs.displayUnit')}
+            <select
+              className="w-full rounded-md border bg-transparent px-1 py-1"
+              value={meta.settings.displayUnit}
+              onChange={(event) =>
+                patchMeta({
+                  settings: {
+                    ...meta.settings,
+                    displayUnit: event.target.value as CadDocumentMeta['settings']['displayUnit'],
+                  },
+                })
+              }
+            >
+              {['mm', 'cm', 'm', 'in', 'ft'].map((unit) => (
+                <option key={unit} value={unit}>
+                  {unit}
+                </option>
+              ))}
+            </select>
+          </div>
+          <div className="min-w-0 flex-1">
+            {t('cadDocs.orientation')}
+            <select
+              className="w-full rounded-md border bg-transparent px-1 py-1"
+              value={meta.settings.orientation}
+              onChange={(event) =>
+                patchMeta({
+                  settings: {
+                    ...meta.settings,
+                    orientation: event.target.value as 'z-up' | 'y-up',
+                  },
+                })
+              }
+            >
+              <option value="z-up">Z-up</option>
+              <option value="y-up">Y-up</option>
+            </select>
+          </div>
+          <div className="min-w-0 flex-1">
+            {t('cadDocs.standard')}
+            <select
+              className="w-full rounded-md border bg-transparent px-1 py-1"
+              value={meta.settings.standard}
+              onChange={(event) =>
+                patchMeta({
+                  settings: { ...meta.settings, standard: event.target.value as 'iso' | 'asme' },
+                })
+              }
+            >
+              <option value="iso">ISO</option>
+              <option value="asme">ASME</option>
+            </select>
+          </div>
+        </div>
+        <label className="flex items-center gap-1">
+          <input
+            type="checkbox"
+            checked={meta.settings.fractionalInches}
+            onChange={(event) =>
+              patchMeta({ settings: { ...meta.settings, fractionalInches: event.target.checked } })
+            }
+          />
+          {t('cadDocs.fractional')}
+        </label>
+        <label className="flex items-center gap-1">
+          <input
+            type="checkbox"
+            checked={meta.autosave.enabled}
+            onChange={(event) =>
+              patchMeta({ autosave: { ...meta.autosave, enabled: event.target.checked } })
+            }
+          />
+          {t('cadDocs.autosave')}
+        </label>
+        <div>
+          {t('cadDocs.autosaveInterval')}
+          <Input
+            className="h-7 text-xs"
+            inputMode="numeric"
+            value={String(meta.autosave.intervalMinutes)}
+            onChange={(event) => {
+              const value = Number(event.target.value);
+              if (Number.isFinite(value)) {
+                patchMeta({
+                  autosave: {
+                    ...meta.autosave,
+                    intervalMinutes: Math.min(120, Math.max(1, Math.round(value))),
+                  },
+                });
+              }
+            }}
+          />
+        </div>
+        <div className="font-medium text-muted-foreground">{t('cadDocs.customProperties')}</div>
+        {meta.customProperties.map((property, index) => (
+          // biome-ignore lint/suspicious/noArrayIndexKey: editable rows, name is the edited field
+          <div key={index} className="flex gap-1">
+            <Input
+              aria-label="name"
+              className="h-7 min-w-0 flex-1 text-xs"
+              value={property.name}
+              onChange={(event) =>
+                patchMeta({
+                  customProperties: meta.customProperties.map((entry, i) =>
+                    i === index ? { ...entry, name: event.target.value } : entry,
+                  ),
+                })
+              }
+            />
+            <select
+              aria-label="kind"
+              className="rounded-md border bg-transparent px-1 py-1"
+              value={property.kind}
+              onChange={(event) =>
+                patchMeta({
+                  customProperties: meta.customProperties.map((entry, i) =>
+                    i === index
+                      ? { ...entry, kind: event.target.value as typeof entry.kind }
+                      : entry,
+                  ),
+                })
+              }
+            >
+              {['text', 'number', 'date', 'yes-no'].map((kind) => (
+                <option key={kind} value={kind}>
+                  {kind}
+                </option>
+              ))}
+            </select>
+            <Input
+              aria-label="value"
+              className="h-7 min-w-0 flex-1 text-xs"
+              value={property.value}
+              onChange={(event) =>
+                patchMeta({
+                  customProperties: meta.customProperties.map((entry, i) =>
+                    i === index ? { ...entry, value: event.target.value } : entry,
+                  ),
+                })
+              }
+            />
+          </div>
+        ))}
+        <div className="flex gap-1">
+          <Button
+            type="button"
+            size="sm"
+            variant="ghost"
+            onClick={() =>
+              patchMeta({
+                customProperties: [
+                  ...meta.customProperties,
+                  { name: `property-${meta.customProperties.length + 1}`, kind: 'text', value: '' },
+                ],
+              })
+            }
+          >
+            {t('cadDocs.addProperty')}
+          </Button>
+          {designId !== null && (
+            <Button
+              type="button"
+              size="sm"
+              onClick={() => act(() => updateMeta.mutateAsync({ id: designId, meta }))}
+            >
+              {t('cadDocs.saveProperties')}
+            </Button>
+          )}
+        </div>
+      </div>
+    </div>
+  );
+}

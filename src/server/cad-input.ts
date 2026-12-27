@@ -1254,6 +1254,41 @@ export const accessibilityInput = z.object({
   renderAltText: z.record(z.string().max(100), z.string().max(500)),
 });
 
+export const documentMetaInput = z.object({
+  partNumber: z.string().max(100),
+  description: z.string().max(2000),
+  project: z.string().max(120),
+  folder: z.string().max(200),
+  projectArchived: z.boolean(),
+  pinned: z.boolean(),
+  trashedAt: z.string().max(64).optional(),
+  hiddenFromRecent: z.boolean(),
+  readOnly: z.boolean(),
+  directModelling: z.boolean(),
+  templateId: z.string().max(60).optional(),
+  lastOpenedAt: z.string().max(64).optional(),
+  settings: z.object({
+    displayUnit: z.enum(['mm', 'cm', 'm', 'in', 'ft']),
+    fractionalInches: z.boolean(),
+    precision: z.number().int().min(0).max(6),
+    orientation: z.enum(['z-up', 'y-up']),
+    standard: z.enum(['iso', 'asme']),
+  }),
+  customProperties: z
+    .array(
+      z.object({
+        name: z.string().trim().min(1).max(80),
+        kind: z.enum(['text', 'number', 'date', 'yes-no']),
+        value: z.string().max(500),
+      }),
+    )
+    .max(50),
+  autosave: z.object({
+    enabled: z.boolean(),
+    intervalMinutes: z.number().int().min(1).max(120),
+  }),
+});
+
 export const designInput = z
   .object({
     componentDefinitions: z
@@ -1335,6 +1370,7 @@ export const designInput = z
       .optional(),
     version: z.literal(1),
     units: z.literal('mm'),
+    documentMeta: documentMetaInput.optional(),
     sheetMetalRule: z
       .object({
         name: z.string().trim().min(1).max(200),
