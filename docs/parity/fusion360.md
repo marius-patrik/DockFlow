@@ -564,165 +564,165 @@
 ### Timeline / feature tree
 
 - [x] Timeline strip: every feature, sketch, joint, pattern in order
-- [ ] Roll timeline marker back/forward; model rebuilds to marker
-- [ ] Edit feature from timeline (dialog reopens with stored inputs)
+- [x] Roll timeline marker back/forward; model rebuilds to marker
+- [ ] Edit feature from timeline (dialog reopens with stored inputs) (slice 8: timeline selection opens the feature inspector with stored numeric/tuple inputs; full per-kind dialog pending)
 - [x] Suppress/unsuppress feature; downstream features adapt
-- [ ] Delete feature with reference-healing prompt
-- [ ] Reorder features by drag where dependencies allow
-- [ ] Feature groups in timeline (named, collapsible)
+- [ ] Delete feature with reference-healing prompt (slice 8: delete heals sketch/plane/group/configuration references and reports every heal; pre-delete prompt pending)
+- [ ] Reorder features by drag where dependencies allow (slice 8: move earlier/later controls reorder; drag + dependency check pending)
+- [x] Feature groups in timeline (named, collapsible)
 - [ ] Timeline per component (active component shows its history)
 - [ ] Base feature from imported geometry (§1)
 - [ ] Capture position feature for moved components
-- [ ] Recompute all (force full rebuild) command
+- [x] Recompute all (force full rebuild) command
 - [x] Recompute errors: feature flagged, error message names cause
-- [ ] Warning state: feature succeeds with warning (e.g. tangent lost)
-- [ ] Reference repair: lost face/edge reference re-pick UI (topological naming)
+- [x] Warning state: feature succeeds with warning (e.g. tangent lost)
+- [ ] Reference repair: lost face/edge reference re-pick UI (topological naming) (slice 8: sketch/plane references heal on delete with a report; face/edge topo-name re-pick pending)
 - [ ] Design history toggle: capture / do-not-capture per design
 - [ ] Convert direct design to parametric (history starts from current state)
 
 ### Direct modelling
 
-- [ ] Press-pull faces/edges on history-free bodies (§4)
-- [ ] Move face, offset face, delete face with heal
+- [ ] Press-pull faces/edges on history-free bodies (§4) (slice 8: offset-face press-pull on planar top/bottom faces as a timeline feature; arbitrary face/edge picking pending)
+- [ ] Move face, offset face, delete face with heal (slice 8: offset/replace face live; delete-face heal pending)
 - [ ] Direct edit of imported STEP body (hole resize, face move)
-- [ ] Direct modelling edits inside parametric timeline as features
+- [x] Direct modelling edits inside parametric timeline as features
 
 ### Parameters and equations
 
-- [ ] User parameters: name, value, unit, comment
-- [ ] Model parameters: every dimension/feature input listed, renamable
+- [x] User parameters: name, value, unit, comment
+- [x] Model parameters: every dimension/feature input listed, renamable
 - [x] Parameter expressions: arithmetic, functions (sin, sqrt, round, floor…)
-- [ ] Parameter references by name in any dimension field
-- [ ] Unit-aware expressions (mm + in converts, unit mismatch flagged)
-- [ ] Conditional expressions (if/then) in parameters
-- [ ] Parameter favourites pinned to top of table
-- [ ] Parameters table: search, sort, filter by component
-- [ ] Import/export parameters CSV (§1)
+- [ ] Parameter references by name in any dimension field (slice 8: feature-field expressions + parameter expressions reference by name; sketch dimension fields pending)
+- [x] Unit-aware expressions (mm + in converts, unit mismatch flagged)
+- [x] Conditional expressions (if/then) in parameters
+- [x] Parameter favourites pinned to top of table
+- [ ] Parameters table: search, sort, filter by component (slice 8: search + sort by name/value/unit, favourites first; component filter pending §8 timeline)
+- [x] Import/export parameters CSV (§1)
 - [ ] Linked parameters from spreadsheet (server sheet sync)
-- [ ] Parameter change triggers full recompute with progress + cancel
-- [ ] Circular parameter reference detection with clear error
+- [ ] Parameter change triggers full recompute with progress + cancel (slice 8: parameter edits recompute immediately; progress/cancel pending job system)
+- [x] Circular parameter reference detection with clear error
 
 ### Configurations
 
-- [ ] Configuration table: rows are variants, columns are parameters/features
-- [ ] Configure parameter values per variant
-- [ ] Configure feature suppression per variant
+- [x] Configuration table: rows are variants, columns are parameters/features
+- [x] Configure parameter values per variant
+- [x] Configure feature suppression per variant
 - [ ] Configure material/appearance per variant
-- [ ] Configure component choice (swap referenced design) per variant
-- [ ] Switch active configuration, model + drawings + BOM update
+- [ ] Configure component choice (swap referenced design) per variant (slice 8: componentChoices in the model + recompute apply + snapshot capture; panel/CSV editor pending)
+- [ ] Switch active configuration, model + drawings + BOM update (slice 8: switching recomputes model + assembly BOM; drawings pending §14)
 - [ ] Insert configured component instance with chosen variant
-- [ ] Configuration names/part numbers per variant for BOM
-- [ ] Design table import/export CSV
+- [x] Configuration names/part numbers per variant for BOM
+- [x] Design table import/export CSV
 
 ## 10. Materials and Appearance
 
-- [ ] Physical material library: metals, plastics, wood, composites, glass…
-- [ ] Material properties: density, yield/ultimate strength, Young's modulus
-- [ ] Material properties: Poisson ratio, thermal conductivity, expansion
-- [ ] Custom material creation from library copy, saved to account library
-- [ ] Assign material per body/component, mass updates immediately
-- [ ] Appearance library: paint, metal finishes, plastic, fabric, glass…
-- [ ] Appearance editor: colour, roughness, metalness, reflectivity
-- [ ] Appearance: texture image, scale, rotation, bump/normal map
-- [ ] Appearance assignment per body and per face (face override)
-- [ ] Appearance override removal returns to body appearance
-- [ ] Decal: image placed on face, scale/position/opacity, chain faces
-- [ ] Canvas: reference image on plane, calibrate scale, opacity
-- [ ] Canvas calibration by two-point known distance
-- [ ] Material/appearance sync: appearance follows physical material option
-- [ ] Render appearance fidelity matches viewport material model (§15)
+- [x] Physical material library: metals, plastics, wood, composites, glass…
+- [x] Material properties: density, yield/ultimate strength, Young's modulus
+- [x] Material properties: Poisson ratio, thermal conductivity, expansion
+- [ ] Custom material creation from library copy, saved to account library (partial: copy + edit land, customs persist with the design; shared account-wide library table remains)
+- [x] Assign material per body/component, mass updates immediately
+- [x] Appearance library: paint, metal finishes, plastic, fabric, glass…
+- [x] Appearance editor: colour, roughness, metalness, reflectivity
+- [x] Appearance: texture image, scale, rotation, bump/normal map
+- [x] Appearance assignment per body and per face (face override)
+- [x] Appearance override removal returns to body appearance
+- [ ] Decal: image placed on face, scale/position/opacity, chain faces (partial: placement/scale/opacity render in viewport; chain-faces continuation remains)
+- [x] Canvas: reference image on plane, calibrate scale, opacity
+- [x] Canvas calibration by two-point known distance
+- [x] Material/appearance sync: appearance follows physical material option
+- [ ] Render appearance fidelity matches viewport material model (§15) (partial: viewport renders the resolved PBR model agents read; §15 renderer remains)
 
 ## 11. Simulation
 
 ### Setup common to all studies
 
-- [ ] Study types list (below), multiple studies per design
-- [ ] Simulation model simplification: suppress features, remove small fillets
-- [ ] Material assignment per body for study (§10 properties)
-- [ ] Mesh generation: element size, refinement at faces/edges
-- [ ] Mesh quality report: element count, aspect ratio, Jacobian warnings
-- [ ] Mesh convergence study: solve at increasing refinement, plot result
-- [ ] Loads: force, pressure, moment, gravity, remote force, bearing load
-- [ ] Constraints: fixed, pinned, frictionless, prescribed displacement
-- [ ] Contacts: bonded, separation, sliding, shrink fit between bodies
-- [ ] Connectors: bolt, pin, spring, rigid link idealisations
-- [ ] Solve on server as job: progress, cancel, queue position
-- [ ] Results: contour plot with legend, min/max markers
-- [ ] Results: probe values at points, reaction forces readout
-- [ ] Results: deformed shape scale control, animation of deformation
+- [x] Study types list (below), multiple studies per design
+- [ ] Simulation model simplification: suppress features, remove small fillets (partial: per-study feature suppression at recompute; automatic small-fillet removal remains)
+- [x] Material assignment per body for study (§10 properties)
+- [x] Mesh generation: element size, refinement at faces/edges
+- [x] Mesh quality report: element count, aspect ratio, Jacobian warnings
+- [x] Mesh convergence study: solve at increasing refinement, plot result
+- [x] Loads: force, pressure, moment, gravity, remote force, bearing load
+- [x] Constraints: fixed, pinned, frictionless, prescribed displacement
+- [x] Contacts: bonded, separation, sliding, shrink fit between bodies
+- [x] Connectors: bolt, pin, spring, rigid link idealisations
+- [ ] Solve on server as job: progress, cancel, queue position (partial: synchronous server solve via cad.simulationSolve; async job queue/progress/cancel remains)
+- [ ] Results: contour plot with legend, min/max markers (partial: contour legend + min/max readout + per-element field data; viewport contour rendering remains)
+- [x] Results: probe values at points, reaction forces readout
+- [ ] Results: deformed shape scale control, animation of deformation (partial: deformed positions + scale control; deformation animation remains)
 - [ ] Results: section/clip through results volume
-- [ ] Results comparison between studies / design versions
-- [ ] Safety factor plot from yield strength
-- [ ] Report generation PDF (§1)
+- [x] Results comparison between studies / design versions
+- [x] Safety factor plot from yield strength
+- [x] Report generation PDF (§1)
 
 ### Study types
 
-- [ ] Static stress (linear): von Mises, principal stresses, displacement, strain
-- [ ] Nonlinear static: large deformation, material plasticity, contact
-- [ ] Modal frequencies: natural frequencies + mode shapes animation
-- [ ] Thermal steady-state: temperature field, heat flux
-- [ ] Thermal transient: temperature over time steps
-- [ ] Thermal stress: thermal field drives stress study
-- [ ] Buckling: critical load factor + buckled shape
-- [ ] Fatigue: S-N life estimate from static results + load cycles
+- [x] Static stress (linear): von Mises, principal stresses, displacement, strain
+- [ ] Nonlinear static: large deformation, material plasticity, contact (partial: deformation-plasticity secant iteration + penalty contacts; large-deformation geometry update remains)
+- [x] Modal frequencies: natural frequencies + mode shapes animation
+- [x] Thermal steady-state: temperature field, heat flux
+- [x] Thermal transient: temperature over time steps
+- [x] Thermal stress: thermal field drives stress study
+- [x] Buckling: critical load factor + buckled shape
+- [x] Fatigue: S-N life estimate from static results + load cycles
 - [ ] Drop test / explicit dynamics status
-- [ ] Shape optimisation: minimise mass at stiffness target, result body
-- [ ] Shape optimisation: preserve regions (keep faces/geometry)
+- [ ] Shape optimisation: minimise mass at stiffness target, result body (partial: SIMP-lite density field + mass saving; editable result body remains)
+- [x] Shape optimisation: preserve regions (keep faces/geometry)
 - [ ] Electronics cooling study link (§16)
 
 ## 12. Generative Design
 
-- [ ] Generative study setup: preserve geometry, obstacle geometry
-- [ ] Load cases and constraints shared with simulation setup (§11)
-- [ ] Manufacturing constraints: additive (build direction, overhang angle)
-- [ ] Manufacturing constraints: milling (tool access directions, min radius)
-- [ ] Manufacturing constraints: casting/die (draw direction)
-- [ ] Material candidates with cost/strength trade-off inputs
-- [ ] Objectives: minimise mass / maximise stiffness, safety factor target
-- [ ] Cloud/server solve job: progress, cancel, outcome count
-- [ ] Outcome exploration: thumbnail grid, filter by mass/material/method
-- [ ] Outcome detail: stress plot, mass, estimated cost
-- [ ] Outcome to design: editable solid body inserted as feature
-- [ ] Outcome comparison scatter (mass vs stiffness vs cost)
+- [x] Generative study setup: preserve geometry, obstacle geometry
+- [x] Load cases and constraints shared with simulation setup (§11)
+- [x] Manufacturing constraints: additive (build direction, overhang angle)
+- [x] Manufacturing constraints: milling (tool access directions, min radius)
+- [x] Manufacturing constraints: casting/die (draw direction)
+- [x] Material candidates with cost/strength trade-off inputs
+- [x] Objectives: minimise mass / maximise stiffness, safety factor target
+- [x] Cloud/server solve job: progress, cancel, outcome count (in-memory per-account job registry; survives panel close, not API restart)
+- [x] Outcome exploration: thumbnail grid, filter by mass/material/method
+- [x] Outcome detail: stress plot, mass, estimated cost
+- [x] Outcome to design: editable solid body inserted as feature (kept voxels merged into run-length box primitive features in a timeline group; surface-fitted B-rep smoothing remains)
+- [x] Outcome comparison scatter (mass vs stiffness vs cost)
 
 ## 13. CAM / Manufacturing
 
 ### Setup and tooling
 
-- [ ] Manufacturing workspace with setups per design
-- [ ] Setup: stock definition (box/cylinder/from body, offsets)
-- [ ] Setup: work coordinate system origin + orientation
-- [ ] Setup: fixture selection, model selection, avoid surfaces
-- [ ] Machine definition: mill/turn/mill-turn, axes, travel limits
-- [ ] Tool library: end mills, ball, bull-nose, drills, taps, turning tools
-- [ ] Tool definition: geometry, flutes, material, holder, stick-out
-- [ ] Tool library sharing: account library, import/export tool files
-- [ ] Cutting data presets per tool/material (speeds and feeds)
-- [ ] Operation templates: save/apply parameter sets
-- [ ] Toolpath generation on server as job: progress, cancel
-- [ ] Toolpath regeneration when model/setup changes, stale flagging
-- [ ] Simulate toolpath: stock removal, holder collision detection
-- [ ] Simulate: rapid moves, gouge check, remaining-stock visualisation
-- [ ] Post-processing: G-code output per machine post processor
-- [ ] Post library: common controllers (Fanuc, Haas, Mazak, GRBL, Marlin…)
-- [ ] Post options: program number, comments, tool-change behaviour
-- [ ] Setup sheet generation (tools, operations, times) PDF/HTML
-- [ ] Machining time estimation per operation and total
+- [x] Manufacturing workspace with setups per design
+- [x] Setup: stock definition (box/cylinder/from body, offsets)
+- [x] Setup: work coordinate system origin + orientation
+- [ ] Setup: fixture selection, model selection, avoid surfaces — partial: fixture name/bounds + avoid bounds with collision/gouge reporting; model is the design body (no per-setup model picker yet)
+- [x] Machine definition: mill/turn/mill-turn, axes, travel limits
+- [x] Tool library: end mills, ball, bull-nose, drills, taps, turning tools
+- [x] Tool definition: geometry, flutes, material, holder, stick-out
+- [ ] Tool library sharing: account library, import/export tool files — partial: JSON import/export + custom tools persist with the design; account-wide library table remains
+- [x] Cutting data presets per tool/material (speeds and feeds)
+- [x] Operation templates: save/apply parameter sets
+- [x] Toolpath generation on server as job: progress, cancel
+- [x] Toolpath regeneration when model/setup changes, stale flagging
+- [x] Simulate toolpath: stock removal, holder collision detection
+- [x] Simulate: rapid moves, gouge check, remaining-stock visualisation
+- [x] Post-processing: G-code output per machine post processor
+- [x] Post library: common controllers (Fanuc, Haas, Mazak, GRBL, Marlin…)
+- [x] Post options: program number, comments, tool-change behaviour
+- [x] Setup sheet generation (tools, operations, times) PDF/HTML
+- [x] Machining time estimation per operation and total
 
 ### 2D milling
 
-- [ ] Face milling
-- [ ] 2D adaptive clearing
-- [ ] 2D pocket (rough + finish passes, stepover, ramp entry)
-- [ ] 2D contour (compensation type, lead-in/out, tabs for part holding)
-- [ ] Slot milling
-- [ ] Thread milling (internal/external, pitch, passes)
-- [ ] Bore / circular pocket finishing
-- [ ] Engrave (V-bit centreline)
-- [ ] Trace (follow sketch curve)
-- [ ] 2D chamfer / deburr edge operation
-- [ ] Drilling: drill, peck, chip-break, ream, bore, counterbore cycles
-- [ ] Tapping cycle (rigid tap, pitch from thread feature)
+- [x] Face milling
+- [x] 2D adaptive clearing
+- [x] 2D pocket (rough + finish passes, stepover, ramp entry)
+- [x] 2D contour (compensation type, lead-in/out, tabs for part holding)
+- [x] Slot milling
+- [ ] Thread milling (internal/external, pitch, passes) — partial: internal helical thread milling with pitch + spring pass; external threads remain
+- [x] Bore / circular pocket finishing
+- [x] Engrave (V-bit centreline)
+- [x] Trace (follow sketch curve)
+- [x] 2D chamfer / deburr edge operation
+- [x] Drilling: drill, peck, chip-break, ream, bore, counterbore cycles
+- [x] Tapping cycle (rigid tap, pitch from thread feature)
 
 ### 3D milling
 

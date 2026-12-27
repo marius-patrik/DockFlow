@@ -17,12 +17,19 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 import * as Three from 'three';
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 import { AssemblySection } from '@/components/cad/AssemblySection';
+import { CamSection } from '@/components/cad/CamSection';
+import { GenerativeSection } from '@/components/cad/GenerativeSection';
+import { HistorySection } from '@/components/cad/HistorySection';
+import { MaterialsSection } from '@/components/cad/MaterialsSection';
 import { SheetMetalSection } from '@/components/cad/SheetMetalSection';
+import { SimulationSection } from '@/components/cad/SimulationSection';
 import { PanelSidebar } from '@/components/PanelSidebar';
 import { PanelError, PanelLoading, SignInRequired } from '@/components/PanelStates';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { useSession } from '@/lib/auth-client';
+import { deleteFeatureWithHealing } from '@/lib/cad/history';
+import { findAppearance, resolveAppearance } from '@/lib/cad/materials';
 import {
   type CadConstraint,
   type CadDesign,
@@ -90,9 +97,9 @@ const CONSTRAINT_GLYPHS: Record<CadConstraint['kind'], string> = {
   pointLineDistance: '↕',
 };
 
-function CadViewport({ result }: { result: CadRecomputeResult | null }) {
+function CadViewport({ result, design }: { result: CadRecomputeResult | null; design: CadDesign }) {
   const hostRef = useRef<HTMLDivElement>(null);
-  const meshRef = useRef<Three.Mesh | null>(null);
+  const meshRef = useRef<Three.Object3D | null>(null);
   const sceneRef = useRef<Three.Scene | null>(null);
 
   useEffect(() => {
@@ -143,26 +150,128 @@ function CadViewport({ result }: { result: CadRecomputeResult | null }) {
     };
   }, []);
 
+  // Appearance (§10): the viewport renders the same resolved PBR
+  // appearance agents read via cad.resolveAppearance — body material,
+  // per-face overrides as geometry groups, decal + canvas planes.
   useEffect(() => {
     const scene = sceneRef.current;
     if (!scene) return;
     if (meshRef.current) {
       scene.remove(meshRef.current);
-      meshRef.current.geometry.dispose();
+      meshRef.current.traverse((object) => {
+        if (object instanceof Three.Mesh) object.geometry.dispose();
+      });
       meshRef.current = null;
     }
-    if (!result || result.mesh.indices.length === 0) return;
-    const geometry = new Three.BufferGeometry();
-    geometry.setAttribute('position', new Three.Float32BufferAttribute(result.mesh.positions, 3));
-    geometry.setIndex(result.mesh.indices);
-    geometry.computeVertexNormals();
-    const mesh = new Three.Mesh(
-      geometry,
-      new Three.MeshStandardMaterial({ color: 0x7dd3fc, metalness: 0.1, roughness: 0.45 }),
-    );
-    scene.add(mesh);
-    meshRef.current = mesh;
-  }, [result]);
+    const group = new Three.Group();
+    const toMaterial = (appearanceId: string | undefined, faceIndex?: number) => {
+      const appearance =
+        faceIndex !== undefined
+          ? resolveAppearance(design, faceIndex)
+          : (findAppearance(design, appearanceId) ?? resolveAppearance(design));
+      const texture = appearance.texture?.image.startsWith('data:')
+        ? new Three.TextureLoader().load(appearance.texture.image)
+        : undefined;
+      if (texture && appearance.texture) {
+        texture.wrapS = Three.RepeatWrapping;
+        texture.wrapT = Three.RepeatWrapping;
+        texture.repeat.setScalar(appearance.texture.scale);
+        texture.rotation = (appearance.texture.rotation * Math.PI) / 180;
+        texture.center.set(0.5, 0.5);
+      }
+      return new Three.MeshStandardMaterial({
+        color: new Three.Color(appearance.color),
+        metalness: appearance.metalness,
+        roughness: appearance.roughness,
+        envMapIntensity: appearance.reflectivity,
+        transparent: (appearance.opacity ?? 1) < 1,
+        opacity: appearance.opacity ?? 1,
+        map: texture,
+        bumpMap: texture,
+        bumpScale: appearance.texture?.bumpScale ?? 0,
+      });
+    };
+    if (result && result.mesh.indices.length > 0) {
+      const geometry = new Three.BufferGeometry();
+      geometry.setAttribute('position', new Three.Float32BufferAttribute(result.mesh.positions, 3));
+      geometry.setIndex(result.mesh.indices);
+      geometry.computeVertexNormals();
+      // Planar UVs (XY, 100 mm per tile) so appearance textures render.
+      const positions = result.mesh.positions;
+      const uvs = new Float32Array((positions.length / 3) * 2);
+      for (let vertex = 0; vertex < positions.length / 3; vertex++) {
+        uvs[vertex * 2] = positions[vertex * 3] / 100;
+        uvs[vertex * 2 + 1] = positions[vertex * 3 + 1] / 100;
+      }
+      geometry.setAttribute('uv', new Three.BufferAttribute(uvs, 2));
+      const overrides = design.faceAppearanceIds ?? {};
+      const overrideFaces = Object.keys(overrides)
+        .map(Number)
+        .filter((face) => face * 3 < result.mesh.indices.length);
+      if (overrideFaces.length > 0 && result.mesh.indices.length <= 60000) {
+        const materials = [toMaterial(undefined)];
+        const materialIndex = new Map<string, number>();
+        for (const face of overrideFaces) {
+          const id = overrides[String(face)];
+          if (!materialIndex.has(id)) {
+            materialIndex.set(id, materials.length);
+            materials.push(toMaterial(id, face));
+          }
+        }
+        const triangles = result.mesh.indices.length / 3;
+        for (let face = 0; face < triangles; face++) {
+          geometry.addGroup(face * 3, 3, materialIndex.get(overrides[String(face)]) ?? 0);
+        }
+        group.add(new Three.Mesh(geometry, materials));
+      } else {
+        group.add(new Three.Mesh(geometry, toMaterial(undefined)));
+      }
+    }
+    const loader = new Three.TextureLoader();
+    for (const decal of design.decals ?? []) {
+      const texture = decal.image.startsWith('data:') ? loader.load(decal.image) : undefined;
+      const plane = new Three.Mesh(
+        new Three.PlaneGeometry(decal.scale, decal.scale),
+        new Three.MeshBasicMaterial({
+          map: texture,
+          color: texture ? 0xffffff : 0xf59e0b,
+          transparent: true,
+          opacity: decal.opacity,
+          side: Three.DoubleSide,
+          depthWrite: false,
+        }),
+      );
+      plane.position.set(...decal.position);
+      plane.lookAt(
+        decal.position[0] + decal.normal[0],
+        decal.position[1] + decal.normal[1],
+        decal.position[2] + decal.normal[2],
+      );
+      plane.rotateZ((decal.rotation * Math.PI) / 180);
+      group.add(plane);
+    }
+    for (const canvas of design.canvases ?? []) {
+      if (canvas.visible === false) continue;
+      const texture = canvas.image.startsWith('data:') ? loader.load(canvas.image) : undefined;
+      const plane = new Three.Mesh(
+        new Three.PlaneGeometry(canvas.width, canvas.width * 0.75),
+        new Three.MeshBasicMaterial({
+          map: texture,
+          color: texture ? 0xffffff : 0x64748b,
+          transparent: true,
+          opacity: canvas.opacity,
+          side: Three.DoubleSide,
+          depthWrite: false,
+        }),
+      );
+      plane.position.set(...canvas.origin);
+      if (canvas.plane === 'XZ') plane.rotation.x = -Math.PI / 2;
+      if (canvas.plane === 'YZ') plane.rotation.y = Math.PI / 2;
+      group.add(plane);
+    }
+    scene.add(group);
+    meshRef.current = group;
+  }, [result, design]);
 
   return <div ref={hostRef} className="min-h-0 flex-1" role="img" aria-label="CAD viewport" />;
 }
@@ -1266,17 +1375,24 @@ export function CadPanel() {
         <div>
           <div className="mb-1 text-xs font-medium text-muted-foreground">Timeline</div>
           <ul className="space-y-1">
-            {design.features.map((feature) => {
+            {design.features.map((feature, featureIndex) => {
               const state = result?.featureStates.find((f) => f.featureId === feature.id);
               const suppressed = feature.kind !== 'sketch' && feature.suppressed;
+              const rolledBack =
+                design.timelineMarker !== undefined && featureIndex >= design.timelineMarker;
+              const inCollapsedGroup = (design.featureGroups ?? []).some(
+                (group) => group.collapsed && group.featureIds.includes(feature.id),
+              );
+              if (inCollapsedGroup) return null;
               return (
                 <li
                   key={feature.id}
                   className={cn(
                     'flex items-center gap-1 rounded-md bg-muted/50 px-2 py-1 text-sm',
                     selectedFeatureId === feature.id && 'bg-muted',
-                    suppressed && 'opacity-50',
+                    (suppressed || rolledBack) && 'opacity-50',
                     state?.status === 'error' && 'text-destructive',
+                    state?.status === 'warning' && 'text-warning',
                   )}
                 >
                   <button
@@ -1288,7 +1404,11 @@ export function CadPanel() {
                     <Box className="size-4 shrink-0" />
                     <span className="min-w-0 flex-1 truncate">{feature.name}</span>
                     <span className="text-xs text-muted-foreground">
-                      {state?.status === 'error' ? 'error' : feature.kind}
+                      {state?.status === 'error' || state?.status === 'warning'
+                        ? state.status
+                        : rolledBack
+                          ? 'rolled back'
+                          : feature.kind}
                     </span>
                   </button>
                   {feature.kind !== 'sketch' && (
@@ -1325,12 +1445,13 @@ export function CadPanel() {
                         variant="ghost"
                         className="h-6 px-1"
                         aria-label={`Delete ${feature.name}`}
-                        onClick={() =>
-                          applyDesign({
-                            ...design,
-                            features: design.features.filter((f) => f.id !== feature.id),
-                          })
-                        }
+                        onClick={() => {
+                          const healed = deleteFeatureWithHealing(design, feature.id);
+                          applyDesign(healed.document);
+                          if (healed.healed.length > 0) {
+                            setError(`Deleted ${feature.name}: ${healed.healed.join('; ')}`);
+                          }
+                        }}
                       >
                         <Trash2 className="size-3" />
                       </Button>
@@ -1439,79 +1560,13 @@ export function CadPanel() {
             </div>
           )}
           <div className="mt-3">
-            <div className="mb-1 flex items-center justify-between text-xs font-medium text-muted-foreground">
-              <span>Parameters</span>
-              <Button
-                size="sm"
-                variant="ghost"
-                className="h-6 px-1 text-xs"
-                onClick={() =>
-                  applyDesign({
-                    ...design,
-                    parameters: [
-                      ...(design.parameters ?? []),
-                      { name: `param${(design.parameters?.length ?? 0) + 1}`, value: 10 },
-                    ],
-                  })
-                }
-              >
-                <Plus className="size-3" /> Add
-              </Button>
-            </div>
-            <ul className="space-y-1">
-              {(design.parameters ?? []).map((parameter, index) => (
-                <li key={parameter.name} className="flex items-center gap-1 text-xs">
-                  <Input
-                    aria-label="Parameter name"
-                    className="h-6 w-24 text-xs"
-                    defaultValue={parameter.name}
-                    onBlur={(event) => {
-                      const name = event.target.value.trim();
-                      if (!/^[A-Za-z_][A-Za-z0-9_]*$/.test(name)) return;
-                      applyDesign({
-                        ...design,
-                        parameters: (design.parameters ?? []).map((entry, i) =>
-                          i === index ? { ...entry, name } : entry,
-                        ),
-                      });
-                    }}
-                  />
-                  <Input
-                    aria-label={`Parameter ${parameter.name} value or expression`}
-                    className="h-6 flex-1 text-xs"
-                    defaultValue={parameter.expression ?? String(parameter.value)}
-                    onBlur={(event) => {
-                      const text = event.target.value.trim();
-                      const numeric = Number(text);
-                      applyDesign({
-                        ...design,
-                        parameters: (design.parameters ?? []).map((entry, i) =>
-                          i === index
-                            ? Number.isFinite(numeric) && text !== ''
-                              ? { ...entry, value: numeric, expression: undefined }
-                              : { ...entry, expression: text }
-                            : entry,
-                        ),
-                      });
-                    }}
-                  />
-                  <Button
-                    size="sm"
-                    variant="ghost"
-                    className="h-6 px-1"
-                    aria-label={`Delete parameter ${parameter.name}`}
-                    onClick={() =>
-                      applyDesign({
-                        ...design,
-                        parameters: (design.parameters ?? []).filter((_, i) => i !== index),
-                      })
-                    }
-                  >
-                    <Trash2 className="size-3" />
-                  </Button>
-                </li>
-              ))}
-            </ul>
+            <HistorySection
+              design={design}
+              selectedFeatureId={selectedFeatureId}
+              warnings={result?.warnings ?? []}
+              onChange={applyDesign}
+              onNotice={setError}
+            />
           </div>
         </div>
         <div>
@@ -1822,6 +1877,15 @@ export function CadPanel() {
             </div>
           </div>
         )}
+        <MaterialsSection
+          design={design}
+          volumeMm3={result?.mass.volume ?? null}
+          onChange={applyDesign}
+          onNotice={setError}
+        />
+        <SimulationSection design={design} onChange={applyDesign} onNotice={setError} />
+        <GenerativeSection design={design} onChange={applyDesign} onNotice={setError} />
+        <CamSection design={design} onChange={applyDesign} onNotice={setError} />
         <AssemblySection
           design={design}
           savedDesigns={list.data ?? []}
@@ -1867,7 +1931,7 @@ export function CadPanel() {
         {error && (
           <PanelError title="CAD" error={error} onRetry={() => void runRecompute(design)} />
         )}
-        <CadViewport result={result} />
+        <CadViewport result={result} design={design} />
       </div>
       <input
         ref={fileRef}

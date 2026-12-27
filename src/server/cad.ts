@@ -3,22 +3,84 @@ import { and, desc, eq } from 'drizzle-orm';
 import { z } from 'zod';
 import { cadDesigns } from '../db/schema';
 import { explodeAssembly } from '../lib/cad/assembly';
+import {
+  CAM_CUTTING_PRESETS,
+  CAM_MACHINES,
+  CAM_TOOL_LIBRARY,
+  camSetupStale,
+  camToolsForDesign,
+  exportCamTools,
+  generateCamToolpaths,
+  importCamTools,
+} from '../lib/cad/cam';
+import { camSetupSheet, postProcessCam, simulateCamToolpaths } from '../lib/cad/cam-post';
+import {
+  filterOutcomes,
+  GENERATIVE_METHODS,
+  normalizeGenerativeStudy,
+  outcomeScatter,
+  outcomeToFeatures,
+  solveGenerative,
+} from '../lib/cad/generative';
+import {
+  applyCadHistory,
+  configurationsFromCsv,
+  configurationsToCsv,
+  deleteFeatureWithHealing,
+  modelParameters,
+  parametersFromCsv,
+  parametersToCsv,
+  snapshotConfiguration,
+} from '../lib/cad/history';
+import {
+  APPEARANCE_LIBRARY,
+  calibrateCanvas,
+  copyAppearanceToCustom,
+  copyMaterialToCustom,
+  findAppearance,
+  findMaterial,
+  massAnalysis,
+  PHYSICAL_MATERIAL_LIBRARY,
+  resolveAppearance,
+} from '../lib/cad/materials';
 import { resolveDesignParameters } from '../lib/cad/resolve-design-parameters';
 import {
   nestFlatPattern,
   SHEET_METAL_RULE_LIBRARY,
   sheetMetalFlatPattern,
 } from '../lib/cad/sheet-metal';
+import {
+  compareResults,
+  probeResult,
+  SIMULATION_STUDY_TYPES,
+  solveSimulation,
+  studyMaterial,
+} from '../lib/cad/simulation';
 import { solveSketch } from '../lib/cad/solve-sketch';
 import type {
+  CadCamBounds,
+  CadCamResult,
+  CadCamSetup,
   CadConstraint,
   CadDesign,
+  CadGenerativeOutcome,
+  CadGenerativeStudy,
   CadMassProperties,
   CadRecomputeResult,
+  CadSimulationStudy,
 } from '../lib/cad-types';
 import { assertWriteBaseCurrent } from './assert-write-base-current';
 import { assemblyRequest, hasAssembly } from './cad-assembly';
-import { constraintInput, designInput, entityInput, num, pointRefInput } from './cad-input';
+import {
+  camSetupInput,
+  constraintInput,
+  designInput,
+  entityInput,
+  generativeStudyInput,
+  num,
+  pointRefInput,
+  simulationStudyInput,
+} from './cad-input';
 import { cadKernelInstalled, callCadKernel } from './cad-kernel';
 import { protectedProcedure, requireDb, t } from './procedure';
 
@@ -63,16 +125,32 @@ async function kernel<T>(request: Record<string, unknown>): Promise<T> {
  * dimensions drive the solid. A conflicting sketch is a named error
  * listing the offending constraints; redundant constraints solve fine.
  */
-function prepareDesign(document: CadDesign): CadDesign {
+interface PreparedDesign {
+  document: CadDesign;
+  warnings: string[];
+  rolledBackFeatureIds: string[];
+  /** Sketch features that solved with redundant constraints (§9 warning). */
+  warningFeatureIds: Array<{ featureId: string; message: string }>;
+}
+
+/**
+ * Recompute pipeline: active configuration + timeline marker (§9),
+ * parameter/expression resolution, sketch solves. Warnings (stale
+ * configuration references, redundant constraints) and rolled-back
+ * features ride along for the recompute result.
+ */
+function prepareDesignWithReport(document: CadDesign): PreparedDesign {
+  const history = applyCadHistory(document);
   let resolved: CadDesign;
   try {
-    resolved = resolveDesignParameters(document);
+    resolved = resolveDesignParameters(history.document);
   } catch (error) {
     throw new TRPCError({
       code: 'BAD_REQUEST',
       message: error instanceof Error ? error.message : 'CAD parameter error',
     });
   }
+  const warningFeatureIds: PreparedDesign['warningFeatureIds'] = [];
   const solveFeatures = (features: CadDesign['features']) =>
     features.map((feature) => {
       if (feature.kind !== 'sketch' || !feature.constraints?.length) return feature;
@@ -83,17 +161,193 @@ function prepareDesign(document: CadDesign): CadDesign {
           message: `Sketch ${feature.name} has conflicting constraints: ${result.conflictingConstraintIds.join(', ')}`,
         });
       }
+      if (result.redundantConstraintIds.length > 0) {
+        warningFeatureIds.push({
+          featureId: feature.id,
+          message: `redundant constraints: ${result.redundantConstraintIds.join(', ')}`,
+        });
+      }
       return { ...feature, entities: result.entities };
     });
   return {
-    ...resolved,
-    features: solveFeatures(resolved.features),
-    componentDefinitions: resolved.componentDefinitions?.map((definition) => ({
-      ...definition,
-      features: definition.features ? solveFeatures(definition.features) : undefined,
-    })),
+    warnings: history.warnings,
+    rolledBackFeatureIds: history.rolledBackFeatureIds,
+    warningFeatureIds,
+    document: {
+      ...resolved,
+      features: solveFeatures(resolved.features),
+      componentDefinitions: resolved.componentDefinitions?.map((definition) => ({
+        ...definition,
+        features: definition.features ? solveFeatures(definition.features) : undefined,
+      })),
+    },
   };
 }
+
+function prepareDesign(document: CadDesign): CadDesign {
+  return prepareDesignWithReport(document).document;
+}
+
+/** Merge history warnings / rolled-back / warning states into a result. */
+function withHistoryStates(
+  result: CadRecomputeResult,
+  prepared: PreparedDesign,
+): CadRecomputeResult {
+  const states = [...result.featureStates];
+  for (const warning of prepared.warningFeatureIds) {
+    if (!states.some((state) => state.featureId === warning.featureId)) {
+      states.push({ featureId: warning.featureId, status: 'warning', message: warning.message });
+    }
+  }
+  for (const featureId of prepared.rolledBackFeatureIds) {
+    states.push({ featureId, status: 'rolled-back' });
+  }
+  return {
+    ...result,
+    featureStates: states,
+    warnings: [
+      ...prepared.warnings,
+      ...prepared.warningFeatureIds.map((warning) => warning.message),
+      ...(prepared.rolledBackFeatureIds.length > 0
+        ? [`timeline marker rolled back ${prepared.rolledBackFeatureIds.length} feature(s)`]
+        : []),
+    ],
+  };
+}
+
+/** Recompute (with study simplification suppressions) → mesh for §11. */
+async function simulationMesh(
+  userId: string,
+  document: CadDesign,
+  study: CadSimulationStudy,
+): Promise<{ positions: number[]; indices: number[] }> {
+  const suppressed = new Set(study.suppressFeatureIds ?? []);
+  const simplified: CadDesign = suppressed.size
+    ? { ...document, features: document.features.filter((f) => !suppressed.has(f.id)) }
+    : document;
+  const prepared = prepareDesignWithReport(simplified);
+  if (hasAssembly(simplified)) {
+    const { instances } = await assemblyRequest(userId, prepared.document, prepareDesign);
+    const result = await kernel<CadRecomputeResult>({ op: 'assembly', instances });
+    return result.mesh;
+  }
+  const result = await kernel<CadRecomputeResult>({
+    op: 'recompute',
+    design: prepared.document,
+  });
+  return result.mesh;
+}
+
+async function runStudy(userId: string, document: CadDesign, study: CadSimulationStudy) {
+  try {
+    const mesh = await simulationMesh(userId, document, study);
+    return solveSimulation({ mesh, study, material: studyMaterial(document, study) });
+  } catch (error) {
+    if (error instanceof TRPCError) throw error;
+    throw new TRPCError({
+      code: 'BAD_REQUEST',
+      message: error instanceof Error ? error.message : 'simulation failed',
+    });
+  }
+}
+
+function findStudy(document: CadDesign, studyId: string): CadSimulationStudy {
+  const study = (document.simulationStudies ?? []).find((entry) => entry.id === studyId);
+  if (!study) throw new TRPCError({ code: 'NOT_FOUND', message: `unknown study ${studyId}` });
+  return study;
+}
+
+/** Generative design jobs (§12): in-memory, per-account, cancellable. */
+interface GenerativeJob {
+  id: string;
+  userId: string;
+  status: 'running' | 'done' | 'cancelled' | 'failed';
+  done: number;
+  total: number;
+  outcomes: CadGenerativeOutcome[];
+  error?: string;
+  cancelRequested: boolean;
+}
+const generativeJobs = new Map<string, GenerativeJob>();
+let generativeJobCounter = 0;
+
+function findGenerativeStudy(document: CadDesign, studyId: string): CadGenerativeStudy {
+  const study = (document.generativeStudies ?? []).find((entry) => entry.id === studyId);
+  if (!study)
+    throw new TRPCError({ code: 'NOT_FOUND', message: `unknown generative study ${studyId}` });
+  return study;
+}
+
+async function generativeMesh(userId: string, document: CadDesign) {
+  return simulationMesh(userId, document, {
+    id: 'generative',
+    name: 'generative',
+    type: 'static',
+  });
+}
+
+function generativeCombos(study: CadGenerativeStudy) {
+  const normalized = normalizeGenerativeStudy(study);
+  const candidates = normalized.materialCandidates.length
+    ? normalized.materialCandidates
+    : [{ materialId: 'aluminium-6061', costPerKg: 10 }];
+  const manufacturing = normalized.manufacturing.length
+    ? normalized.manufacturing
+    : [{ id: 'unrestricted', method: 'unrestricted' as const }];
+  return candidates.flatMap((candidate) => manufacturing.map((method) => ({ candidate, method })));
+}
+
+/** Model bounds from a kernel recompute, for CAM stock-from-body. */
+async function camModelBounds(userId: string, document: CadDesign): Promise<CadCamBounds | null> {
+  if (!cadKernelInstalled() || document.features.length === 0) return null;
+  try {
+    const prepared = prepareDesignWithReport(document);
+    if (hasAssembly(document)) {
+      const { instances } = await assemblyRequest(userId, prepared.document, prepareDesign);
+      const result = await kernel<CadRecomputeResult>({ op: 'assembly', instances });
+      return result.mass.bbox;
+    }
+    const result = await kernel<CadRecomputeResult>({
+      op: 'recompute',
+      design: prepared.document,
+    });
+    return result.mass.bbox;
+  } catch {
+    return null;
+  }
+}
+
+function findCamSetup(document: CadDesign, setupId: string): CadCamSetup {
+  const setup = (document.camSetups ?? []).find((entry) => entry.id === setupId);
+  if (!setup) throw new TRPCError({ code: 'NOT_FOUND', message: `unknown CAM setup ${setupId}` });
+  return setup;
+}
+
+async function runCamGenerate(
+  userId: string,
+  document: CadDesign,
+  setup: CadCamSetup,
+): Promise<{ result: CadCamResult; modelBounds: CadCamBounds | null }> {
+  const modelBounds = await camModelBounds(userId, document);
+  const result = generateCamToolpaths({ design: document, setup, modelBounds });
+  if (setup.stock.kind === 'from-body' && !modelBounds)
+    result.warnings.push('model bounds unavailable (kernel), stock fell back to the setup size');
+  return { result, modelBounds };
+}
+
+/** CAM generation jobs (§13): in-memory, per-account, cancellable. */
+interface CamJob {
+  id: string;
+  userId: string;
+  status: 'running' | 'done' | 'cancelled' | 'failed';
+  done: number;
+  total: number;
+  result: CadCamResult | null;
+  error?: string;
+  cancelRequested: boolean;
+}
+const camJobs = new Map<string, CamJob>();
+let camJobCounter = 0;
 
 export const cadRouter = t.router({
   kernelStatus: protectedProcedure.query(async () => {
@@ -199,15 +453,109 @@ export const cadRouter = t.router({
     .input(z.object({ document: designInput }))
     .mutation(async ({ ctx, input }) => {
       const document = input.document as CadDesign;
+      const prepared = prepareDesignWithReport(document);
       if (hasAssembly(document)) {
-        const { instances } = await assemblyRequest(ctx.session.user.id, document, prepareDesign);
-        return kernel<CadRecomputeResult>({ op: 'assembly', instances });
+        const { instances } = await assemblyRequest(
+          ctx.session.user.id,
+          prepared.document,
+          prepareDesign,
+        );
+        return withHistoryStates(
+          await kernel<CadRecomputeResult>({ op: 'assembly', instances }),
+          prepared,
+        );
       }
-      return kernel<CadRecomputeResult>({
-        op: 'recompute',
-        design: prepareDesign(document),
-      });
+      return withHistoryStates(
+        await kernel<CadRecomputeResult>({ op: 'recompute', design: prepared.document }),
+        prepared,
+      );
     }),
+  /** Force a full rebuild (§9): every feature replays through the
+   * kernel; there is no incremental cache to bypass, so this is the
+   * recompute pipeline run explicitly end to end. */
+  recomputeAll: protectedProcedure
+    .input(z.object({ document: designInput }))
+    .mutation(async ({ ctx, input }) => {
+      const document = input.document as CadDesign;
+      const prepared = prepareDesignWithReport(document);
+      if (hasAssembly(document)) {
+        const { instances } = await assemblyRequest(
+          ctx.session.user.id,
+          prepared.document,
+          prepareDesign,
+        );
+        return withHistoryStates(
+          await kernel<CadRecomputeResult>({ op: 'assembly', instances }),
+          prepared,
+        );
+      }
+      return withHistoryStates(
+        await kernel<CadRecomputeResult>({ op: 'recompute', design: prepared.document }),
+        prepared,
+      );
+    }),
+  /** Delete a feature, healing references to it (§9); returns the new
+   * document plus every heal applied, for the confirmation prompt. */
+  deleteFeature: protectedProcedure
+    .input(z.object({ document: designInput, featureId: z.string().min(1).max(100) }))
+    .mutation(async ({ input }) => {
+      try {
+        return deleteFeatureWithHealing(input.document as CadDesign, input.featureId);
+      } catch (error) {
+        throw new TRPCError({
+          code: 'BAD_REQUEST',
+          message: error instanceof Error ? error.message : 'delete failed',
+        });
+      }
+    }),
+  /** Every numeric feature input as a model parameter (§9). */
+  modelParameters: protectedProcedure
+    .input(z.object({ document: designInput }))
+    .query(async ({ input }) => modelParameters(input.document as CadDesign)),
+  exportParametersCsv: protectedProcedure
+    .input(z.object({ document: designInput }))
+    .query(async ({ input }) => ({
+      csv: parametersToCsv((input.document as CadDesign).parameters ?? []),
+    })),
+  importParametersCsv: protectedProcedure
+    .input(z.object({ csv: z.string().max(1_000_000) }))
+    .mutation(async ({ input }) => {
+      try {
+        return { parameters: parametersFromCsv(input.csv) };
+      } catch (error) {
+        throw new TRPCError({
+          code: 'BAD_REQUEST',
+          message: error instanceof Error ? error.message : 'parameter CSV import failed',
+        });
+      }
+    }),
+  exportConfigurationsCsv: protectedProcedure
+    .input(z.object({ document: designInput }))
+    .query(async ({ input }) => ({ csv: configurationsToCsv(input.document as CadDesign) })),
+  importConfigurationsCsv: protectedProcedure
+    .input(z.object({ csv: z.string().max(1_000_000) }))
+    .mutation(async ({ input }) => {
+      try {
+        return { configurations: configurationsFromCsv(input.csv) };
+      } catch (error) {
+        throw new TRPCError({
+          code: 'BAD_REQUEST',
+          message: error instanceof Error ? error.message : 'configuration CSV import failed',
+        });
+      }
+    }),
+  /** Snapshot current values/suppression as a configuration variant. */
+  snapshotConfiguration: protectedProcedure
+    .input(
+      z.object({
+        document: designInput,
+        id: z.string().min(1).max(100),
+        name: z.string().trim().min(1).max(200),
+      }),
+    )
+    .mutation(async ({ input }) => ({
+      configuration: snapshotConfiguration(input.document as CadDesign, input.id, input.name),
+    })),
   exportStep: protectedProcedure
     .input(z.object({ document: designInput }))
     .mutation(async ({ ctx, input }) => {
@@ -288,6 +636,674 @@ export const cadRouter = t.router({
       });
       return { name: input.name, ...result };
     }),
+  /** Physical material library (§10): density/strength/modulus/thermal. */
+  materialLibrary: protectedProcedure.query(async () => PHYSICAL_MATERIAL_LIBRARY),
+  /** Appearance library (§10): PBR colour/roughness/metalness/texture. */
+  appearanceLibrary: protectedProcedure.query(async () => APPEARANCE_LIBRARY),
+  /** Assign a physical material to the body or one component instance. */
+  assignMaterial: protectedProcedure
+    .input(
+      z.object({
+        document: designInput,
+        materialId: z.string().min(1).max(100),
+        instanceId: z.string().min(1).max(100).optional(),
+      }),
+    )
+    .mutation(async ({ input }) => {
+      const document = input.document as CadDesign;
+      if (!findMaterial(document, input.materialId)) {
+        throw new TRPCError({
+          code: 'BAD_REQUEST',
+          message: `unknown CAD material ${input.materialId}`,
+        });
+      }
+      return {
+        document: input.instanceId
+          ? {
+              ...document,
+              componentMaterialIds: {
+                ...document.componentMaterialIds,
+                [input.instanceId]: input.materialId,
+              },
+            }
+          : { ...document, bodyMaterialId: input.materialId },
+      };
+    }),
+  /** Copy a library material into the design as an editable custom. */
+  copyMaterial: protectedProcedure
+    .input(
+      z.object({
+        document: designInput,
+        materialId: z.string().min(1).max(100),
+        newId: z.string().min(1).max(100),
+        name: z.string().trim().min(1).max(200).optional(),
+      }),
+    )
+    .mutation(async ({ input }) => {
+      try {
+        return {
+          document: copyMaterialToCustom(
+            input.document as CadDesign,
+            input.materialId,
+            input.newId,
+            input.name,
+          ),
+        };
+      } catch (error) {
+        throw new TRPCError({
+          code: 'BAD_REQUEST',
+          message: error instanceof Error ? error.message : 'material copy failed',
+        });
+      }
+    }),
+  /** Assign an appearance to the body, or override one face; clearing
+   * a face override returns that face to the body appearance. */
+  assignAppearance: protectedProcedure
+    .input(
+      z.object({
+        document: designInput,
+        appearanceId: z.string().min(1).max(100).optional(),
+        faceIndex: z.number().int().min(0).max(10_000_000).optional(),
+        clearFace: z.boolean().optional(),
+      }),
+    )
+    .mutation(async ({ input }) => {
+      const document = input.document as CadDesign;
+      if (input.clearFace && input.faceIndex !== undefined) {
+        const faceAppearanceIds = { ...document.faceAppearanceIds };
+        delete faceAppearanceIds[String(input.faceIndex)];
+        return { document: { ...document, faceAppearanceIds } };
+      }
+      if (!input.appearanceId || !findAppearance(document, input.appearanceId)) {
+        throw new TRPCError({
+          code: 'BAD_REQUEST',
+          message: `unknown CAD appearance ${input.appearanceId ?? ''}`,
+        });
+      }
+      return {
+        document:
+          input.faceIndex !== undefined
+            ? {
+                ...document,
+                faceAppearanceIds: {
+                  ...document.faceAppearanceIds,
+                  [String(input.faceIndex)]: input.appearanceId,
+                },
+              }
+            : {
+                ...document,
+                bodyAppearanceId: input.appearanceId,
+                appearanceFollowsMaterial: false,
+              },
+      };
+    }),
+  copyAppearance: protectedProcedure
+    .input(
+      z.object({
+        document: designInput,
+        appearanceId: z.string().min(1).max(100),
+        newId: z.string().min(1).max(100),
+        name: z.string().trim().min(1).max(200).optional(),
+      }),
+    )
+    .mutation(async ({ input }) => ({
+      document: copyAppearanceToCustom(
+        input.document as CadDesign,
+        input.appearanceId,
+        input.newId,
+        input.name,
+      ),
+    })),
+  /** Effective appearance for the body or a face (override → synced
+   * material appearance → body appearance), as the viewport renders. */
+  resolveAppearance: protectedProcedure
+    .input(
+      z.object({
+        document: designInput,
+        faceIndex: z.number().int().min(0).max(10_000_000).optional(),
+      }),
+    )
+    .query(async ({ input }) => resolveAppearance(input.document as CadDesign, input.faceIndex)),
+  /** Mass per entry + total + mass-weighted centroid (§10). */
+  massAnalysis: protectedProcedure
+    .input(
+      z.object({
+        document: designInput,
+        entries: z
+          .array(
+            z.object({
+              id: z.string().min(1).max(100),
+              volumeMm3: num,
+              centroid: z.tuple([num, num, num]).optional(),
+              materialId: z.string().min(1).max(100).optional(),
+            }),
+          )
+          .max(1000),
+      }),
+    )
+    .query(async ({ input }) => massAnalysis(input.document as CadDesign, input.entries)),
+  /** Two-point canvas calibration (§10). */
+  calibrateCanvas: protectedProcedure
+    .input(
+      z.object({
+        document: designInput,
+        canvasId: z.string().min(1).max(100),
+        from: num,
+        to: num,
+        distanceMm: num.positive(),
+      }),
+    )
+    .mutation(async ({ input }) => {
+      const document = input.document as CadDesign;
+      const canvas = (document.canvases ?? []).find((entry) => entry.id === input.canvasId);
+      if (!canvas) {
+        throw new TRPCError({ code: 'NOT_FOUND', message: `unknown canvas ${input.canvasId}` });
+      }
+      try {
+        const calibrated = calibrateCanvas(canvas, input.from, input.to, input.distanceMm);
+        return {
+          document: {
+            ...document,
+            canvases: (document.canvases ?? []).map((entry) =>
+              entry.id === input.canvasId ? calibrated : entry,
+            ),
+          },
+        };
+      } catch (error) {
+        throw new TRPCError({
+          code: 'BAD_REQUEST',
+          message: error instanceof Error ? error.message : 'canvas calibration failed',
+        });
+      }
+    }),
+
+  /** Simulation study types (§11). */
+  simulationStudyTypes: protectedProcedure.query(async () => SIMULATION_STUDY_TYPES),
+  /** Solve one study (by id from the design, or an ad-hoc study). */
+  simulationSolve: protectedProcedure
+    .input(
+      z.object({
+        document: designInput,
+        studyId: z.string().min(1).max(100).optional(),
+        study: simulationStudyInput.optional(),
+      }),
+    )
+    .mutation(async ({ ctx, input }) => {
+      const document = input.document as CadDesign;
+      const study =
+        (input.study as CadSimulationStudy | undefined) ?? findStudy(document, input.studyId ?? '');
+      return runStudy(ctx.session.user.id, document, study);
+    }),
+  /** Mesh convergence: same study at increasing refinement. */
+  simulationConvergence: protectedProcedure
+    .input(
+      z.object({
+        document: designInput,
+        studyId: z.string().min(1).max(100),
+        divisions: z.array(z.number().int().min(2).max(14)).min(2).max(5),
+      }),
+    )
+    .mutation(async ({ ctx, input }) => {
+      const document = input.document as CadDesign;
+      const study = findStudy(document, input.studyId);
+      const rows = [];
+      for (const divisions of input.divisions) {
+        const result = await runStudy(ctx.session.user.id, document, { ...study, divisions });
+        rows.push({
+          divisions,
+          elements: result.mesh.elements,
+          maxVonMisesMpa: result.maxVonMisesMpa ?? null,
+          maxDisplacementMm: result.maxDisplacementMm ?? null,
+          maxTemperatureC: result.maxTemperatureC ?? null,
+        });
+      }
+      return rows;
+    }),
+  /** Headline comparison between two studies / design versions. */
+  simulationCompare: protectedProcedure
+    .input(
+      z.object({
+        document: designInput,
+        studyIdA: z.string().min(1).max(100),
+        studyIdB: z.string().min(1).max(100),
+      }),
+    )
+    .mutation(async ({ ctx, input }) => {
+      const document = input.document as CadDesign;
+      const a = await runStudy(ctx.session.user.id, document, findStudy(document, input.studyIdA));
+      const b = await runStudy(ctx.session.user.id, document, findStudy(document, input.studyIdB));
+      return compareResults(a, b);
+    }),
+  /** Probe solved values at a point. */
+  simulationProbe: protectedProcedure
+    .input(
+      z.object({
+        document: designInput,
+        studyId: z.string().min(1).max(100),
+        point: z.tuple([num, num, num]),
+      }),
+    )
+    .mutation(async ({ ctx, input }) => {
+      const document = input.document as CadDesign;
+      const result = await runStudy(
+        ctx.session.user.id,
+        document,
+        findStudy(document, input.studyId),
+      );
+      return probeResult(result, input.point);
+    }),
+  /** PDF report for a solved study (base64). */
+  simulationReport: protectedProcedure
+    .input(z.object({ document: designInput, studyId: z.string().min(1).max(100) }))
+    .mutation(async ({ ctx, input }) => {
+      const document = input.document as CadDesign;
+      const study = findStudy(document, input.studyId);
+      const result = await runStudy(ctx.session.user.id, document, study);
+      const { PDFDocument, StandardFonts, rgb } = await import('pdf-lib');
+      const pdf = await PDFDocument.create();
+      const page = pdf.addPage([595, 842]);
+      const font = await pdf.embedFont(StandardFonts.Helvetica);
+      const lines = [
+        `Simulation report: ${study.name}`,
+        `Type: ${study.type}  Material: ${result.materialId}`,
+        `Mesh: ${result.mesh.elements} elements, ${result.mesh.nodes} nodes`,
+        `Max von Mises: ${result.maxVonMisesMpa?.toFixed(2) ?? '-'} MPa`,
+        `Max displacement: ${result.maxDisplacementMm?.toFixed(4) ?? '-'} mm`,
+        `Min safety factor: ${result.minSafetyFactor?.toFixed(2) ?? '-'}`,
+        `Reactions (N): ${result.reactionsN?.map((v) => v.toFixed(1)).join(', ') ?? '-'}`,
+        `Max temperature: ${result.maxTemperatureC?.toFixed(1) ?? '-'} C`,
+        `Modal frequencies (Hz): ${result.modalFrequenciesHz?.map((v) => v.toFixed(1)).join(', ') ?? '-'}`,
+        `Buckling load factor: ${result.bucklingLoadFactor?.toFixed(3) ?? '-'}`,
+        ...result.warnings.map((warning) => `Warning: ${warning}`),
+      ];
+      lines.forEach((line, index) => {
+        page.drawText(line.slice(0, 110), {
+          x: 48,
+          y: 790 - index * 22,
+          size: index === 0 ? 16 : 11,
+          font,
+          color: rgb(0.1, 0.1, 0.1),
+        });
+      });
+      const bytes = await pdf.save();
+      return { pdfBase64: Buffer.from(bytes).toString('base64'), result };
+    }),
+  /** Generative manufacturing methods (§12). */
+  generativeMethods: protectedProcedure.query(async () => GENERATIVE_METHODS),
+  /** Solve a generative study synchronously (all outcomes). */
+  generativeSolve: protectedProcedure
+    .input(
+      z.object({
+        document: designInput,
+        studyId: z.string().min(1).max(100).optional(),
+        study: generativeStudyInput.optional(),
+      }),
+    )
+    .mutation(async ({ ctx, input }) => {
+      const document = input.document as CadDesign;
+      const study =
+        (input.study as CadGenerativeStudy | undefined) ??
+        findGenerativeStudy(document, input.studyId ?? '');
+      try {
+        const mesh = await generativeMesh(ctx.session.user.id, document);
+        return solveGenerative({ mesh, design: document, study });
+      } catch (error) {
+        if (error instanceof TRPCError) throw error;
+        throw new TRPCError({
+          code: 'BAD_REQUEST',
+          message: error instanceof Error ? error.message : 'generative solve failed',
+        });
+      }
+    }),
+  /** Start a generative solve job: progress, cancel, outcome count. */
+  generativeStart: protectedProcedure
+    .input(
+      z.object({
+        document: designInput,
+        studyId: z.string().min(1).max(100).optional(),
+        study: generativeStudyInput.optional(),
+      }),
+    )
+    .mutation(async ({ ctx, input }) => {
+      const document = input.document as CadDesign;
+      const study = normalizeGenerativeStudy(
+        (input.study as CadGenerativeStudy | undefined) ??
+          findGenerativeStudy(document, input.studyId ?? ''),
+      );
+      const combos = generativeCombos(study);
+      const job: GenerativeJob = {
+        id: `gen-job-${++generativeJobCounter}`,
+        userId: ctx.session.user.id,
+        status: 'running',
+        done: 0,
+        total: combos.length,
+        outcomes: [],
+        cancelRequested: false,
+      };
+      generativeJobs.set(job.id, job);
+      void (async () => {
+        try {
+          const mesh = await generativeMesh(job.userId, document);
+          for (const combo of combos) {
+            if (job.cancelRequested) {
+              job.status = 'cancelled';
+              return;
+            }
+            job.outcomes.push(
+              ...solveGenerative({
+                mesh,
+                design: document,
+                study: {
+                  ...study,
+                  materialCandidates: [combo.candidate],
+                  manufacturing: [combo.method],
+                },
+              }),
+            );
+            job.done++;
+            await new Promise((resolve) => setImmediate(resolve));
+          }
+          job.status = job.cancelRequested ? 'cancelled' : 'done';
+        } catch (error) {
+          job.status = 'failed';
+          job.error = error instanceof Error ? error.message : 'generative solve failed';
+        }
+      })();
+      return { jobId: job.id, total: job.total };
+    }),
+  /** Generative job status + outcomes so far. */
+  generativeJob: protectedProcedure
+    .input(z.object({ jobId: z.string().min(1).max(100) }))
+    .query(async ({ ctx, input }) => {
+      const job = generativeJobs.get(input.jobId);
+      if (!job || job.userId !== ctx.session.user.id)
+        throw new TRPCError({ code: 'NOT_FOUND', message: `unknown job ${input.jobId}` });
+      return {
+        jobId: job.id,
+        status: job.status,
+        done: job.done,
+        total: job.total,
+        progress: job.total ? job.done / job.total : 1,
+        outcomes: job.outcomes,
+        error: job.error ?? null,
+      };
+    }),
+  /** Cancel a running generative job (outcomes so far are kept). */
+  generativeCancel: protectedProcedure
+    .input(z.object({ jobId: z.string().min(1).max(100) }))
+    .mutation(async ({ ctx, input }) => {
+      const job = generativeJobs.get(input.jobId);
+      if (!job || job.userId !== ctx.session.user.id)
+        throw new TRPCError({ code: 'NOT_FOUND', message: `unknown job ${input.jobId}` });
+      job.cancelRequested = true;
+      return { jobId: job.id, status: job.status };
+    }),
+  /** Filter a job's outcomes by mass / material / method / safety. */
+  generativeFilter: protectedProcedure
+    .input(
+      z.object({
+        jobId: z.string().min(1).max(100),
+        maxMassGrams: num.min(0).optional(),
+        materialId: z.string().max(100).optional(),
+        method: z
+          .enum([
+            'additive',
+            'milling-3axis',
+            'milling-5axis',
+            'casting',
+            'die-casting',
+            'unrestricted',
+          ])
+          .optional(),
+        minSafetyFactor: num.min(0).optional(),
+      }),
+    )
+    .query(async ({ ctx, input }) => {
+      const job = generativeJobs.get(input.jobId);
+      if (!job || job.userId !== ctx.session.user.id)
+        throw new TRPCError({ code: 'NOT_FOUND', message: `unknown job ${input.jobId}` });
+      return filterOutcomes(job.outcomes, input);
+    }),
+  /** Mass vs stiffness vs cost scatter for a job's outcomes. */
+  generativeScatter: protectedProcedure
+    .input(z.object({ jobId: z.string().min(1).max(100) }))
+    .query(async ({ ctx, input }) => {
+      const job = generativeJobs.get(input.jobId);
+      if (!job || job.userId !== ctx.session.user.id)
+        throw new TRPCError({ code: 'NOT_FOUND', message: `unknown job ${input.jobId}` });
+      return outcomeScatter(job.outcomes);
+    }),
+  /** Insert an outcome as editable solid features (grouped) in the design. */
+  generativeOutcomeToDesign: protectedProcedure
+    .input(
+      z.object({
+        document: designInput,
+        jobId: z.string().min(1).max(100),
+        outcomeId: z.string().min(1).max(300),
+        threshold: num.min(0).max(1).optional(),
+      }),
+    )
+    .mutation(async ({ ctx, input }) => {
+      const job = generativeJobs.get(input.jobId);
+      if (!job || job.userId !== ctx.session.user.id)
+        throw new TRPCError({ code: 'NOT_FOUND', message: `unknown job ${input.jobId}` });
+      const outcome = job.outcomes.find((entry) => entry.id === input.outcomeId);
+      if (!outcome)
+        throw new TRPCError({ code: 'NOT_FOUND', message: `unknown outcome ${input.outcomeId}` });
+      const document = input.document as CadDesign;
+      const stamp = Date.now().toString(36);
+      const features = outcomeToFeatures(outcome, input.threshold ?? 0.5, `generative-${stamp}`);
+      if (!features.length)
+        throw new TRPCError({ code: 'BAD_REQUEST', message: 'outcome has no kept material' });
+      return {
+        document: {
+          ...document,
+          features: [...document.features, ...features],
+          featureGroups: [
+            ...(document.featureGroups ?? []),
+            {
+              id: `generative-group-${stamp}`,
+              name: `Generative ${outcome.materialName} ${outcome.method}`,
+              featureIds: features.map((feature) => feature.id),
+            },
+          ],
+          bodyMaterialId: outcome.materialId,
+        } as CadDesign,
+        featureCount: features.length,
+      };
+    }),
+  /** CAM tool/machine/post library + cutting presets (§13). */
+  camLibrary: protectedProcedure.query(async () => ({
+    tools: CAM_TOOL_LIBRARY,
+    machines: CAM_MACHINES,
+    cuttingPresets: CAM_CUTTING_PRESETS,
+    posts: ['fanuc', 'haas', 'mazak', 'grbl', 'marlin'],
+  })),
+  /** Generate toolpaths for a setup (also reports stale state). */
+  camGenerate: protectedProcedure
+    .input(
+      z.object({
+        document: designInput,
+        setupId: z.string().min(1).max(100).optional(),
+        setup: camSetupInput.optional(),
+      }),
+    )
+    .mutation(async ({ ctx, input }) => {
+      const document = input.document as CadDesign;
+      const setup =
+        (input.setup as CadCamSetup | undefined) ?? findCamSetup(document, input.setupId ?? '');
+      const { result, modelBounds } = await runCamGenerate(ctx.session.user.id, document, setup);
+      return {
+        result,
+        modelBounds,
+        stale: camSetupStale(setup, camToolsForDesign(document), modelBounds),
+      };
+    }),
+  /** Start a CAM generation job: progress per operation, cancel. */
+  camStart: protectedProcedure
+    .input(
+      z.object({
+        document: designInput,
+        setupId: z.string().min(1).max(100).optional(),
+        setup: camSetupInput.optional(),
+      }),
+    )
+    .mutation(async ({ ctx, input }) => {
+      const document = input.document as CadDesign;
+      const setup =
+        (input.setup as CadCamSetup | undefined) ?? findCamSetup(document, input.setupId ?? '');
+      const active = setup.operations.filter((op) => !op.suppressed);
+      const job: CamJob = {
+        id: `cam-job-${++camJobCounter}`,
+        userId: ctx.session.user.id,
+        status: 'running',
+        done: 0,
+        total: Math.max(active.length, 1),
+        result: null,
+        cancelRequested: false,
+      };
+      camJobs.set(job.id, job);
+      void (async () => {
+        try {
+          const modelBounds = await camModelBounds(job.userId, document);
+          for (let i = 1; i <= active.length; i++) {
+            if (job.cancelRequested) {
+              job.status = 'cancelled';
+              return;
+            }
+            job.result = generateCamToolpaths({
+              design: document,
+              setup: { ...setup, operations: active.slice(0, i) },
+              modelBounds,
+            });
+            job.done = i;
+            await new Promise((resolve) => setImmediate(resolve));
+          }
+          if (!job.result)
+            job.result = generateCamToolpaths({ design: document, setup, modelBounds });
+          job.done = job.total;
+          job.status = job.cancelRequested ? 'cancelled' : 'done';
+        } catch (error) {
+          job.status = 'failed';
+          job.error = error instanceof Error ? error.message : 'CAM generation failed';
+        }
+      })();
+      return { jobId: job.id, total: job.total };
+    }),
+  camJob: protectedProcedure
+    .input(z.object({ jobId: z.string().min(1).max(100) }))
+    .query(async ({ ctx, input }) => {
+      const job = camJobs.get(input.jobId);
+      if (!job || job.userId !== ctx.session.user.id)
+        throw new TRPCError({ code: 'NOT_FOUND', message: `unknown job ${input.jobId}` });
+      return {
+        jobId: job.id,
+        status: job.status,
+        done: job.done,
+        total: job.total,
+        progress: job.total ? job.done / job.total : 1,
+        result: job.result,
+        error: job.error ?? null,
+      };
+    }),
+  camCancel: protectedProcedure
+    .input(z.object({ jobId: z.string().min(1).max(100) }))
+    .mutation(async ({ ctx, input }) => {
+      const job = camJobs.get(input.jobId);
+      if (!job || job.userId !== ctx.session.user.id)
+        throw new TRPCError({ code: 'NOT_FOUND', message: `unknown job ${input.jobId}` });
+      job.cancelRequested = true;
+      return { jobId: job.id, status: job.status };
+    }),
+  /** Stock-removal simulation with gouge/collision checks. */
+  camSimulate: protectedProcedure
+    .input(
+      z.object({
+        document: designInput,
+        setupId: z.string().min(1).max(100).optional(),
+        setup: camSetupInput.optional(),
+      }),
+    )
+    .mutation(async ({ ctx, input }) => {
+      const document = input.document as CadDesign;
+      const setup =
+        (input.setup as CadCamSetup | undefined) ?? findCamSetup(document, input.setupId ?? '');
+      const { result, modelBounds } = await runCamGenerate(ctx.session.user.id, document, setup);
+      return {
+        result,
+        simulation: simulateCamToolpaths({ design: document, setup, result, modelBounds }),
+      };
+    }),
+  /** Post-process a setup to G-code for a controller. */
+  camPost: protectedProcedure
+    .input(
+      z.object({
+        document: designInput,
+        setupId: z.string().min(1).max(100).optional(),
+        setup: camSetupInput.optional(),
+        postId: z.enum(['fanuc', 'haas', 'mazak', 'grbl', 'marlin']).optional(),
+        programNumber: z.number().int().min(1).max(99999).optional(),
+        comments: z.boolean().optional(),
+        toolChange: z.enum(['auto', 'manual', 'none']).optional(),
+        coolant: z.boolean().optional(),
+      }),
+    )
+    .mutation(async ({ ctx, input }) => {
+      const document = input.document as CadDesign;
+      const setup =
+        (input.setup as CadCamSetup | undefined) ?? findCamSetup(document, input.setupId ?? '');
+      const { result } = await runCamGenerate(ctx.session.user.id, document, setup);
+      return {
+        ...postProcessCam({
+          setup,
+          result,
+          options: {
+            postId: input.postId,
+            programNumber: input.programNumber,
+            comments: input.comments,
+            toolChange: input.toolChange,
+            coolant: input.coolant,
+          },
+        }),
+        totalTimeSeconds: result.totalTimeSeconds,
+      };
+    }),
+  /** HTML setup sheet (tools, operations, times, simulation). */
+  camSetupSheet: protectedProcedure
+    .input(
+      z.object({
+        document: designInput,
+        setupId: z.string().min(1).max(100).optional(),
+        setup: camSetupInput.optional(),
+      }),
+    )
+    .mutation(async ({ ctx, input }) => {
+      const document = input.document as CadDesign;
+      const setup =
+        (input.setup as CadCamSetup | undefined) ?? findCamSetup(document, input.setupId ?? '');
+      const { result, modelBounds } = await runCamGenerate(ctx.session.user.id, document, setup);
+      const simulation = simulateCamToolpaths({ design: document, setup, result, modelBounds });
+      return { html: camSetupSheet({ design: document, setup, result, simulation }) };
+    }),
+  /** Import a tool-library JSON file into custom tools. */
+  camImportTools: protectedProcedure
+    .input(z.object({ json: z.string().min(2).max(2_000_000) }))
+    .mutation(async ({ input }) => {
+      try {
+        return { tools: importCamTools(input.json) };
+      } catch (error) {
+        throw new TRPCError({
+          code: 'BAD_REQUEST',
+          message: error instanceof Error ? error.message : 'tool import failed',
+        });
+      }
+    }),
+  /** Export the design's tools (library + custom) as JSON. */
+  camExportTools: protectedProcedure
+    .input(z.object({ document: designInput }))
+    .mutation(async ({ input }) => ({
+      json: exportCamTools(camToolsForDesign(input.document as CadDesign)),
+    })),
   sheetMetalRules: protectedProcedure.query(async () => SHEET_METAL_RULE_LIBRARY),
   sheetMetalFlatPattern: protectedProcedure
     .input(

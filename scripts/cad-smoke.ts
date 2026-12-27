@@ -6,9 +6,28 @@
  */
 
 import { evaluateAssembly } from '../src/lib/cad/assembly';
+import { generateCamToolpaths } from '../src/lib/cad/cam';
+import { postProcessCam, simulateCamToolpaths } from '../src/lib/cad/cam-post';
 import { evaluateCadExpression } from '../src/lib/cad/evaluate-cad-expression';
+import { outcomeToFeatures, solveGenerative } from '../src/lib/cad/generative';
+import {
+  applyCadHistory,
+  configurationsFromCsv,
+  configurationsToCsv,
+  deleteFeatureWithHealing,
+  parametersFromCsv,
+  parametersToCsv,
+} from '../src/lib/cad/history';
+import {
+  calibrateCanvas,
+  copyMaterialToCustom,
+  findMaterial,
+  massAnalysis,
+  resolveAppearance,
+} from '../src/lib/cad/materials';
 import { resolveDesignParameters } from '../src/lib/cad/resolve-design-parameters';
 import { bendAllowance, sheetMetalFlatPattern } from '../src/lib/cad/sheet-metal';
+import { solveSimulation } from '../src/lib/cad/simulation';
 import {
   type CadDesign,
   type CadFeature,
@@ -1010,6 +1029,321 @@ check(
   `(${driven.assembly?.clearances[0]?.distance})`,
 );
 
+// Slice 8 (§9 history): configuration variant drives the solid,
+// timeline marker rolls back, delete heals, CSV round-trips.
+const historyBase = defaultCadDesign();
+const configuredDesign: CadDesign = {
+  ...historyBase,
+  parameters: [{ name: 'depth', value: 10 }],
+  features: historyBase.features.map((feature) =>
+    feature.kind === 'extrude' ? { ...feature, expressions: { depth: 'depth' } } : feature,
+  ),
+  configurations: [
+    { id: 'cfg-1', name: 'Deep', partNumber: 'PN-9', parameterValues: { depth: 20 } },
+  ],
+  activeConfigurationId: 'cfg-1',
+};
+const configured = applyCadHistory(configuredDesign);
+const configuredResult = await callCadKernel<CadRecomputeResult>({
+  op: 'recompute',
+  design: resolveDesignParameters(configured.document),
+  massOnly: true,
+});
+expectVolume('configuration variant volume', configuredResult.mass.volume, 30000);
+const markedDesign: CadDesign = {
+  ...configuredDesign,
+  activeConfigurationId: undefined,
+  timelineMarker: 2,
+  features: [
+    ...configuredDesign.features,
+    { id: 'hf', kind: 'fillet', name: 'Fillet', radius: 2, edges: 'vertical' },
+  ],
+};
+const marked = applyCadHistory(markedDesign);
+check('timeline marker rolled back fillet', marked.rolledBackFeatureIds.join() === 'hf');
+const markedResult = await callCadKernel<CadRecomputeResult>({
+  op: 'recompute',
+  design: resolveDesignParameters(marked.document),
+  massOnly: true,
+});
+expectVolume('timeline marker volume', markedResult.mass.volume, 15000);
+const healedDelete = deleteFeatureWithHealing(configuredDesign, 'sketch-1');
+check(
+  'delete sketch heals extrude',
+  healedDelete.healed.length === 1 &&
+    healedDelete.document.features.every(
+      (feature) => feature.kind === 'sketch' || feature.suppressed,
+    ),
+);
+check(
+  'unit + conditional expression',
+  Math.abs(evaluateCadExpression('if(1in > 20mm, 2.5cm, 0)', new Map()) - 25) < 1e-9,
+);
+check(
+  'parameter CSV round-trip',
+  parametersFromCsv(parametersToCsv(configuredDesign.parameters ?? []))[0]?.name === 'depth',
+);
+check(
+  'configuration CSV round-trip',
+  configurationsFromCsv(configurationsToCsv(configuredDesign))[0]?.parameterValues?.depth === 20,
+);
+
+// Materials & appearance (§10): mass analytic, face override,
+// follow-material sync, custom copy, canvas calibration.
+const materialDesign = {
+  ...defaultCadDesign(),
+  bodyMaterialId: 'aluminium-6061',
+  bodyAppearanceId: 'paint-gloss-red',
+  faceAppearanceIds: { '3': 'chrome-polished' },
+};
+const mass = massAnalysis(materialDesign, [{ id: 'body', volumeMm3: 15000, centroid: [0, 0, 5] }]);
+check('aluminium mass analytic 40.5 g', Math.abs(mass.totalMassGrams - 40.5) < 1e-9);
+check(
+  'face override + body appearance resolve',
+  resolveAppearance(materialDesign, 3).id === 'chrome-polished' &&
+    resolveAppearance(materialDesign).id === 'paint-gloss-red',
+);
+check(
+  'appearance follows material',
+  resolveAppearance({ ...materialDesign, appearanceFollowsMaterial: true }).id ===
+    'brushed-aluminium',
+);
+check(
+  'custom material copy assigned',
+  copyMaterialToCustom(materialDesign, 'abs', 'smoke-abs').bodyMaterialId === 'smoke-abs',
+);
+check(
+  'canvas calibration analytic',
+  Math.abs(
+    calibrateCanvas(
+      {
+        id: 'c',
+        name: 'C',
+        image: 'x.png',
+        plane: 'XY',
+        origin: [0, 0, 0],
+        width: 10,
+        opacity: 0.5,
+      },
+      0.25,
+      0.75,
+      40,
+    ).width - 80,
+  ) < 1e-9,
+);
+
+// Simulation (§11): static solve on the recomputed default body,
+// reactions balance the applied force; thermal endpoints exact.
+const simMaterial = findMaterial(materialDesign, 'steel-mild');
+if (!simMaterial) throw new Error('steel-mild missing');
+const simStatic = solveSimulation({
+  mesh: result.mesh,
+  material: simMaterial,
+  study: {
+    id: 'smoke-static',
+    name: 'smoke static',
+    type: 'static',
+    divisions: 8,
+    constraints: [{ id: 'c', kind: 'fixed', selector: { kind: 'face', axis: 0, side: 'min' } }],
+    loads: [
+      {
+        id: 'l',
+        kind: 'force',
+        selector: { kind: 'face', axis: 0, side: 'max' },
+        vector: [0, 0, -50],
+      },
+    ],
+  },
+});
+check(
+  'simulation reactions balance',
+  Math.abs((simStatic.reactionsN?.[2] ?? 0) - 50) < 1e-3,
+  `(${simStatic.reactionsN?.join(',')})`,
+);
+check(
+  'simulation stress + safety factor',
+  (simStatic.maxVonMisesMpa ?? 0) > 0 && (simStatic.minSafetyFactor ?? 0) > 0,
+  `(VM ${simStatic.maxVonMisesMpa?.toFixed(2)} MPa)`,
+);
+const simThermal = solveSimulation({
+  mesh: result.mesh,
+  material: simMaterial,
+  study: {
+    id: 'smoke-thermal',
+    name: 'smoke thermal',
+    type: 'thermal',
+    divisions: 6,
+    ambientC: 20,
+    loads: [
+      {
+        id: 'a',
+        kind: 'temperature',
+        selector: { kind: 'face', axis: 0, side: 'min' },
+        magnitude: 20,
+      },
+      {
+        id: 'b',
+        kind: 'temperature',
+        selector: { kind: 'face', axis: 0, side: 'max' },
+        magnitude: 80,
+      },
+    ],
+  },
+});
+check(
+  'simulation thermal endpoints',
+  Math.abs((simThermal.minTemperatureC ?? 0) - 20) < 1e-4 &&
+    Math.abs((simThermal.maxTemperatureC ?? 0) - 80) < 1e-4,
+);
+
+// Generative design (§12): outcomes per material × method on the
+// recomputed body, preserve solid, outcome converts to box features.
+const genOutcomes = solveGenerative({
+  mesh: result.mesh,
+  design: materialDesign,
+  study: {
+    id: 'smoke-gen',
+    name: 'smoke generative',
+    divisions: 8,
+    iterations: 4,
+    objective: 'minimise-mass',
+    safetyFactorTarget: 2,
+    massTargetFraction: 0.5,
+    preserveSelectors: [{ kind: 'face', axis: 0, side: 'min' }],
+    obstacleSelectors: [{ kind: 'sphere', centre: [0, 0, 5], radius: 6 }],
+    loadCases: [
+      {
+        id: 'lc',
+        name: 'tip',
+        constraints: [{ id: 'c', kind: 'fixed', selector: { kind: 'face', axis: 0, side: 'min' } }],
+        loads: [
+          {
+            id: 'l',
+            kind: 'force',
+            selector: { kind: 'face', axis: 0, side: 'max' },
+            vector: [0, 0, -50],
+          },
+        ],
+      },
+    ],
+    manufacturing: [
+      { id: 'add', method: 'additive', direction: [0, 0, 1], overhangAngleDeg: 45 },
+      { id: 'cast', method: 'casting', direction: [0, 0, 1] },
+    ],
+    materialCandidates: [
+      { materialId: 'aluminium-6061', costPerKg: 12 },
+      { materialId: 'steel-mild', costPerKg: 3 },
+    ],
+  },
+});
+check(
+  'generative outcomes per material x method',
+  genOutcomes.length === 4 &&
+    genOutcomes.every(
+      (o) => o.massGrams > 0 && o.stiffnessNPerMm > 0 && o.thumbnailSvg.includes('<svg'),
+    ),
+  `(${genOutcomes.map((o) => `${o.materialId}/${o.method} ${o.massGrams.toFixed(1)}g`).join(', ')})`,
+);
+check(
+  'generative mass fraction near target',
+  genOutcomes.every((o) => o.massFraction > 0.2 && o.massFraction < 0.85),
+);
+const genFeatures = outcomeToFeatures(genOutcomes[0]);
+check(
+  'generative outcome to editable features',
+  genFeatures.length > 0 && genFeatures[0].operation === 'new',
+  `(${genFeatures.length} boxes)`,
+);
+
+// CAM (§13): setup on the recomputed body, 2D toolpaths, simulation,
+// Fanuc canned cycle vs GRBL expanded post.
+const camSetup = {
+  id: 'smoke-setup',
+  name: 'Smoke setup',
+  stock: {
+    kind: 'from-body' as const,
+    sizeMm: [54, 34, 12] as [number, number, number],
+    offsetMm: [2, 2, 2] as [number, number, number],
+  },
+  wcs: { originMm: [0, 0, 12] as [number, number, number], axes: 'xyz', offsetCode: 'G54' },
+  machineId: 'mill-3axis',
+  materialId: 'aluminium-6061',
+  operations: [
+    {
+      id: 'face',
+      name: 'Face',
+      kind: 'face' as const,
+      toolId: 'em10-flat',
+      geometry: { kind: 'rect' as const, x: -27, y: -17, width: 54, height: 34 },
+      depthMm: 2,
+    },
+    {
+      id: 'pocket',
+      name: 'Pocket',
+      kind: 'pocket' as const,
+      toolId: 'em6-flat',
+      geometry: { kind: 'rect' as const, x: -15, y: -10, width: 30, height: 20 },
+      depthMm: 5,
+      stepdownMm: 2.5,
+    },
+    {
+      id: 'drill',
+      name: 'Drill',
+      kind: 'drill' as const,
+      toolId: 'drill5',
+      geometry: {
+        kind: 'points' as const,
+        points: [
+          [-20, -10],
+          [20, 10],
+        ] as Array<[number, number]>,
+      },
+      depthMm: 12,
+      drillCycle: 'peck' as const,
+      peckMm: 3,
+    },
+  ],
+};
+const camResult = generateCamToolpaths({
+  design,
+  setup: camSetup,
+  modelBounds: result.mass.bbox,
+});
+check(
+  'cam toolpaths + time',
+  camResult.operations.length === 3 &&
+    camResult.totalTimeSeconds > 0 &&
+    camResult.operations.every((op) => op.moves.length > 2),
+  `(${(camResult.totalTimeSeconds / 60).toFixed(2)} min, ${camResult.toolChanges} tools)`,
+);
+const camSim = simulateCamToolpaths({
+  design,
+  setup: camSetup,
+  result: camResult,
+  modelBounds: result.mass.bbox,
+});
+check(
+  'cam simulation removes stock, no gouge',
+  camSim.removedVolumeMm3 > 0 && camSim.gougeCells === 0,
+  `(${(camSim.removedVolumeMm3 / 1000).toFixed(2)} cm3 removed)`,
+);
+const fanucPost = postProcessCam({
+  setup: camSetup,
+  result: camResult,
+  options: { postId: 'fanuc' },
+});
+const grblPost = postProcessCam({
+  setup: camSetup,
+  result: camResult,
+  options: { postId: 'grbl' },
+});
+check(
+  'cam posts fanuc canned / grbl expanded',
+  fanucPost.gcode.includes('G83') &&
+    !grblPost.gcode.includes('G83') &&
+    grblPost.gcode.includes('M2'),
+);
+
 // MCP projection: cad procedures are tools.
 const tools = buildToolRegistry(appRouter).map((tool) => tool.name);
 for (const name of [
@@ -1020,6 +1354,45 @@ for (const name of [
   'dockflow_cad_sheetMetalFlatPattern',
   'dockflow_cad_sheetMetalRules',
   'dockflow_cad_assemblyAnalysis',
+  'dockflow_cad_recomputeAll',
+  'dockflow_cad_deleteFeature',
+  'dockflow_cad_modelParameters',
+  'dockflow_cad_exportParametersCsv',
+  'dockflow_cad_importConfigurationsCsv',
+  'dockflow_cad_snapshotConfiguration',
+  'dockflow_cad_materialLibrary',
+  'dockflow_cad_appearanceLibrary',
+  'dockflow_cad_assignMaterial',
+  'dockflow_cad_copyMaterial',
+  'dockflow_cad_assignAppearance',
+  'dockflow_cad_copyAppearance',
+  'dockflow_cad_resolveAppearance',
+  'dockflow_cad_massAnalysis',
+  'dockflow_cad_calibrateCanvas',
+  'dockflow_cad_simulationStudyTypes',
+  'dockflow_cad_simulationSolve',
+  'dockflow_cad_simulationConvergence',
+  'dockflow_cad_simulationCompare',
+  'dockflow_cad_simulationProbe',
+  'dockflow_cad_simulationReport',
+  'dockflow_cad_generativeMethods',
+  'dockflow_cad_generativeSolve',
+  'dockflow_cad_generativeStart',
+  'dockflow_cad_generativeJob',
+  'dockflow_cad_generativeCancel',
+  'dockflow_cad_generativeFilter',
+  'dockflow_cad_generativeScatter',
+  'dockflow_cad_generativeOutcomeToDesign',
+  'dockflow_cad_camLibrary',
+  'dockflow_cad_camGenerate',
+  'dockflow_cad_camStart',
+  'dockflow_cad_camJob',
+  'dockflow_cad_camCancel',
+  'dockflow_cad_camSimulate',
+  'dockflow_cad_camPost',
+  'dockflow_cad_camSetupSheet',
+  'dockflow_cad_camImportTools',
+  'dockflow_cad_camExportTools',
 ]) {
   check(`mcp tool ${name}`, tools.includes(name));
 }

@@ -49,7 +49,80 @@ limits/rest, drive, motion-link ratio coupling, over-constraint
 diagnostics in `src/lib/cad/assembly.ts`; OCCT compound with exact
 interference volumes + clearances, assembly mass/BOM/exploded
 transforms via `cad.assemblyAnalysis` auto-MCP; panel Assembly section;
-110 parity boxes checked, analytic interference/clearance smoke).
+110 parity boxes checked, analytic interference/clearance smoke); slice 8
+landed 2026-12-27 (parametric history §9: timeline marker rollback +
+feature groups, warning feature states (redundant sketch constraints,
+stale configuration references), delete-with-reference-healing,
+recompute-all; parameters with unit/comment/favourite, search/sort,
+model-parameter listing with renames, unit-aware + conditional
+expressions (`1in + 2.5cm`, lazy `if(...)`, unit-mismatch errors),
+dependency-order resolution with named circular-reference errors,
+parameter CSV import/export; configurations as a design table —
+parameter/suppression/component-choice variants with part numbers,
+snapshot capture, CSV import/export, applied server-side at recompute
+in `src/lib/cad/history.ts`; panel History section; `cad.deleteFeature`
+/ `modelParameters` / parameter+configuration CSV / `snapshotConfiguration`
+/ `recomputeAll` auto-MCP; 127 parity boxes checked, analytic
+configuration/marker volumes in smoke + unit tests); slice 9 landed
+2026-12-27 (materials & appearance §10: 34-entry physical library —
+density/yield/ultimate/E/Poisson/thermal — and 33-entry appearance
+library — PBR colour/roughness/metalness/reflectivity/texture — in
+`src/lib/cad/materials.ts`; assign per body/component with live mass,
+custom copies with property editors, per-face overrides, appearance-
+follows-material sync, decals + reference canvases with two-point
+calibration, configuration material/appearance variants; viewport
+renders the resolved appearance incl. face groups/textures/decals/
+canvases; `cad.materialLibrary/appearanceLibrary/assignMaterial/
+copyMaterial/assignAppearance/copyAppearance/resolveAppearance/
+massAnalysis/calibrateCanvas` auto-MCP; 139 parity boxes checked,
+analytic mass/calibration smoke + unit tests); slice 10 landed
+2026-12-27 (simulation §11: voxel hex-8 FEA over the recomputed mesh
+in `src/lib/cad/simulation.ts` — static/nonlinear-secant/modal/
+thermal steady+transient/thermal-stress/buckling/fatigue/shape-
+optimisation studies stored on the design, face/sphere selectors,
+force/pressure/moment/gravity/remote/bearing/temperature/heat loads,
+fixed/pinned/frictionless/prescribed constraints, penalty contacts +
+bolt/pin/spring/rigid connectors, per-study feature suppression,
+mesh quality + convergence, probe/reactions/safety factor, study
+comparison, PDF report; panel Simulation section;
+`cad.simulationStudyTypes/Solve/Convergence/Compare/Probe/Report`
+auto-MCP; 161 parity boxes checked, cantilever/thermal/modal
+analytic unit tests + smoke); slice 11 landed 2026-12-27
+(generative design §12: SIMP topology optimisation in
+`src/lib/cad/generative.ts` over the §11 FEA stack — density-scaled
+re-solves, optimality-criteria update, preserve/obstacle selectors,
+load cases sharing the simulation setup, manufacturing filters
+(additive overhang support, milling tool-access + min tool radius,
+casting/die draw monotonicity), material candidates with cost/kg,
+minimise-mass/maximise-stiffness objectives with safety-factor
+target, one ranked outcome per material × method with mass/
+stiffness/stress/safety/cost/manufacturability + SVG thumbnail;
+server job registry with progress/cancel/outcome count, outcome
+filter + mass/stiffness/cost scatter, outcome-to-design as grouped
+run-length box features; panel Generative section;
+`cad.generativeMethods/Solve/Start/Job/Cancel/Filter/Scatter/
+OutcomeToDesign` auto-MCP; 173 parity boxes checked, unit tests +
+cad-smoke generative checks); slice 12 landed 2026-12-27
+(CAM §13 setup/tooling + 2D milling: setups per design with
+stock box/cylinder/from-body + offsets, WCS origin + axis mapping,
+fixture/avoid bounds, machine definitions mill/turn/mill-turn with
+travel limits; tool library end/ball/bull-nose/drill/tap/chamfer/
+V-bit/turning/boring with geometry/flutes/material/holder/stick-out,
+custom tools + JSON import/export, cutting-data presets per tool ×
+workpiece material, operation templates; server toolpath generation
+in `src/lib/cad/cam.ts` — face, trochoidal adaptive clearing, pocket
+rough/finish/ramp, contour compensation/leads/tabs, slot, internal
+thread milling, bore, engrave, trace, chamfer, drill/peck/chip-break/
+ream/bore/counterbore/tap cycles — as a cancellable job with stale
+hash flagging; heightmap stock-removal simulation with gouge/holder/
+rapid/fixture checks in `src/lib/cad/cam-post.ts`; Fanuc/Haas/Mazak/
+GRBL/Marlin posts with canned cycles where supported, program number/
+comments/tool-change/coolant options, HTML setup sheet, machining
+time estimates; panel CAM section with toolpath preview + remaining-
+stock heightmap; `cad.camLibrary/Generate/Start/Job/Cancel/Simulate/
+Post/SetupSheet/ImportTools/ExportTools` auto-MCP; 201 parity boxes
+checked, unit tests + cad-smoke CAM checks). Remaining §13: 3D
+milling, turning, additive/cutting/inspection.
 Implementation tracked in
 `docs/parity/fusion360.md` (720 items). Positive statements only;
 this file is the contract the code is built against. **Every dependency

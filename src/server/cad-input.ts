@@ -433,6 +433,309 @@ const featureInput = z.discriminatedUnion('kind', [
   z.object({ ...solidBase, kind: z.literal('unfold') }),
 ]);
 const transformInput = z.object({ translation: vec3, rotation: vec3 });
+
+const simulationSelectorInput = z.object({
+  kind: z.enum(['face', 'sphere', 'all']),
+  axis: z.number().int().min(0).max(2).optional(),
+  side: z.enum(['min', 'max']).optional(),
+  centre: vec3.optional(),
+  radius: num.positive().optional(),
+});
+export const simulationStudyInput = z.object({
+  id: featureId,
+  name: featureName,
+  type: z.enum([
+    'static',
+    'nonlinear',
+    'modal',
+    'thermal',
+    'thermal-transient',
+    'thermal-stress',
+    'buckling',
+    'fatigue',
+    'shape-optimisation',
+  ]),
+  materialId: featureId.optional(),
+  divisions: z.number().int().min(2).max(14).optional(),
+  loads: z
+    .array(
+      z.object({
+        id: featureId,
+        kind: z.enum([
+          'force',
+          'pressure',
+          'moment',
+          'gravity',
+          'remote-force',
+          'bearing',
+          'temperature',
+          'heat-flux',
+          'heat-source',
+        ]),
+        selector: simulationSelectorInput,
+        vector: vec3.optional(),
+        magnitude: num.optional(),
+      }),
+    )
+    .max(100)
+    .optional(),
+  constraints: z
+    .array(
+      z.object({
+        id: featureId,
+        kind: z.enum(['fixed', 'pinned', 'frictionless', 'prescribed']),
+        selector: simulationSelectorInput,
+        displacement: vec3.optional(),
+      }),
+    )
+    .max(100)
+    .optional(),
+  contacts: z
+    .array(
+      z.object({
+        id: featureId,
+        kind: z.enum(['bonded', 'separation', 'sliding', 'shrink-fit']),
+        a: simulationSelectorInput,
+        b: simulationSelectorInput,
+      }),
+    )
+    .max(50)
+    .optional(),
+  connectors: z
+    .array(
+      z.object({
+        id: featureId,
+        kind: z.enum(['bolt', 'pin', 'spring', 'rigid-link']),
+        a: simulationSelectorInput,
+        b: simulationSelectorInput,
+        stiffness: num.min(0).optional(),
+      }),
+    )
+    .max(50)
+    .optional(),
+  suppressFeatureIds: z.array(featureId).max(1000).optional(),
+  ambientC: num.optional(),
+  timeSteps: z.number().int().min(1).max(100).optional(),
+  durationS: num.positive().optional(),
+  cycles: num.positive().optional(),
+  massTargetFraction: num.min(0).max(1).optional(),
+  preserveSelectors: z.array(simulationSelectorInput).max(50).optional(),
+  deformedScale: num.min(0).optional(),
+});
+
+const generativeLoadInput = z.object({
+  id: featureId,
+  kind: z.enum([
+    'force',
+    'pressure',
+    'moment',
+    'gravity',
+    'remote-force',
+    'bearing',
+    'temperature',
+    'heat-flux',
+    'heat-source',
+  ]),
+  selector: simulationSelectorInput,
+  vector: vec3.optional(),
+  magnitude: num.optional(),
+});
+const generativeConstraintInput = z.object({
+  id: featureId,
+  kind: z.enum(['fixed', 'pinned', 'frictionless', 'prescribed']),
+  selector: simulationSelectorInput,
+  displacement: vec3.optional(),
+});
+export const generativeStudyInput = z.object({
+  id: featureId,
+  name: featureName,
+  divisions: z.number().int().min(3).max(12).optional(),
+  preserveSelectors: z.array(simulationSelectorInput).max(50).optional(),
+  obstacleSelectors: z.array(simulationSelectorInput).max(50).optional(),
+  loadCases: z
+    .array(
+      z.object({
+        id: featureId,
+        name: featureName,
+        loads: z.array(generativeLoadInput).max(100),
+        constraints: z.array(generativeConstraintInput).max(100),
+      }),
+    )
+    .max(10),
+  manufacturing: z
+    .array(
+      z.object({
+        id: featureId,
+        method: z.enum([
+          'additive',
+          'milling-3axis',
+          'milling-5axis',
+          'casting',
+          'die-casting',
+          'unrestricted',
+        ]),
+        direction: vec3.optional(),
+        overhangAngleDeg: num.min(0).max(90).optional(),
+        toolAccessDirections: z.array(vec3).max(6).optional(),
+        minToolRadiusMm: num.min(0).optional(),
+      }),
+    )
+    .max(6),
+  materialCandidates: z
+    .array(z.object({ materialId: featureId, costPerKg: num.min(0).optional() }))
+    .max(6),
+  objective: z.enum(['minimise-mass', 'maximise-stiffness']),
+  safetyFactorTarget: num.positive().optional(),
+  massTargetFraction: num.min(0).max(1).optional(),
+  iterations: z.number().int().min(1).max(20).optional(),
+});
+
+const camBoundsInput = z.object({ min: vec3, max: vec3 });
+export const camToolInput = z.object({
+  id: featureId,
+  name: featureName,
+  kind: z.enum([
+    'flat-endmill',
+    'ball-endmill',
+    'bull-nose',
+    'drill',
+    'tap',
+    'chamfer',
+    'v-bit',
+    'turning',
+    'boring-bar',
+  ]),
+  diameterMm: num.positive(),
+  cornerRadiusMm: num.min(0).optional(),
+  flutes: z.number().int().min(1).max(12),
+  fluteLengthMm: num.positive(),
+  overallLengthMm: num.positive(),
+  material: z.enum(['carbide', 'hss', 'ceramic']),
+  holderDiameterMm: num.positive(),
+  holderLengthMm: num.positive(),
+  stickOutMm: num.positive(),
+  toolNumber: z.number().int().min(0).max(999),
+  threadPitchMm: num.positive().optional(),
+  angleDeg: num.min(1).max(179).optional(),
+});
+const camGeometryInput = z.discriminatedUnion('kind', [
+  z.object({
+    kind: z.literal('rect'),
+    x: num,
+    y: num,
+    width: num.positive(),
+    height: num.positive(),
+  }),
+  z.object({ kind: z.literal('circle'), cx: num, cy: num, radius: num.positive() }),
+  z.object({
+    kind: z.literal('polygon'),
+    points: z
+      .array(z.tuple([num, num]))
+      .min(3)
+      .max(2000),
+  }),
+  z.object({
+    kind: z.literal('points'),
+    points: z
+      .array(z.tuple([num, num]))
+      .min(1)
+      .max(2000),
+  }),
+  z.object({
+    kind: z.literal('polyline'),
+    points: z
+      .array(z.tuple([num, num]))
+      .min(2)
+      .max(5000),
+    closed: z.boolean().optional(),
+  }),
+]);
+const camOperationParams = {
+  toolId: featureId,
+  topZMm: num.optional(),
+  depthMm: num.positive(),
+  stepdownMm: num.positive().optional(),
+  stepoverFraction: num.min(0.01).max(1).optional(),
+  stockToLeaveMm: num.min(0).optional(),
+  feedMmMin: num.positive().optional(),
+  plungeFeedMmMin: num.positive().optional(),
+  spindleRpm: num.positive().optional(),
+  safeZMm: num.min(0).optional(),
+  compensation: z.enum(['computer', 'control', 'wear', 'none']).optional(),
+  leadInMm: num.min(0).optional(),
+  leadOutMm: num.min(0).optional(),
+  tabs: z
+    .object({
+      count: z.number().int().min(0).max(50),
+      widthMm: num.positive(),
+      heightMm: num.min(0),
+    })
+    .optional(),
+  drillCycle: z
+    .enum(['drill', 'peck', 'chip-break', 'ream', 'bore', 'counterbore', 'tap'])
+    .optional(),
+  peckMm: num.positive().optional(),
+  pitchMm: num.positive().optional(),
+  finishingPasses: z.number().int().min(0).max(10).optional(),
+  rampAngleDeg: num.min(0).max(45).optional(),
+  suppressed: z.boolean().optional(),
+};
+const camOperationKind = z.enum([
+  'face',
+  'adaptive-clearing',
+  'pocket',
+  'contour',
+  'slot',
+  'thread-mill',
+  'bore',
+  'engrave',
+  'trace',
+  'chamfer',
+  'drill',
+]);
+export const camSetupInput = z.object({
+  id: featureId,
+  name: featureName,
+  stock: z.object({
+    kind: z.enum(['box', 'cylinder', 'from-body']),
+    sizeMm: vec3,
+    offsetMm: vec3,
+    originMm: vec3.optional(),
+  }),
+  wcs: z.object({
+    originMm: vec3,
+    axes: z.string().regex(/^[xyz]{3}$/),
+    offsetCode: z.string().max(10).optional(),
+  }),
+  machineId: featureId,
+  materialId: featureId,
+  fixtureName: featureName.optional(),
+  fixtureBounds: z.array(camBoundsInput).max(50).optional(),
+  avoidBounds: z.array(camBoundsInput).max(50).optional(),
+  operations: z
+    .array(
+      z.object({
+        id: featureId,
+        name: featureName,
+        kind: camOperationKind,
+        geometry: camGeometryInput,
+        ...camOperationParams,
+      }),
+    )
+    .max(200),
+  generatedHash: z.string().max(64).optional(),
+});
+export const camTemplateInput = z.object({
+  id: featureId,
+  name: featureName,
+  kind: camOperationKind,
+  params: z.object({
+    ...camOperationParams,
+    toolId: featureId.optional(),
+    depthMm: num.positive().optional(),
+  }),
+});
+
 export const designInput = z
   .object({
     componentDefinitions: z
@@ -537,10 +840,128 @@ export const designInput = z
           value: num,
           expression: z.string().max(500).optional(),
           comment: z.string().max(500).optional(),
+          unit: z.enum(['mm', 'cm', 'm', 'in', 'deg', 'unitless']).optional(),
+          favourite: z.boolean().optional(),
         }),
       )
       .max(1000)
       .optional(),
+    timelineMarker: z.number().int().min(0).max(1000).optional(),
+    featureGroups: z
+      .array(
+        z.object({
+          id: featureId,
+          name: featureName,
+          featureIds: z.array(featureId).max(1000),
+          collapsed: z.boolean().optional(),
+        }),
+      )
+      .max(200)
+      .optional(),
+    configurations: z
+      .array(
+        z.object({
+          id: featureId,
+          name: featureName,
+          partNumber: z.string().trim().max(100).optional(),
+          parameterValues: z.record(z.string().max(100), num).optional(),
+          suppressedFeatureIds: z.array(featureId).max(1000).optional(),
+          componentChoices: z.record(featureId, featureId).optional(),
+          materialId: featureId.optional(),
+          appearanceId: featureId.optional(),
+        }),
+      )
+      .max(200)
+      .optional(),
+    activeConfigurationId: featureId.optional(),
+    customMaterials: z
+      .array(
+        z.object({
+          id: featureId,
+          name: featureName,
+          category: z.string().trim().min(1).max(100),
+          density: num.positive(),
+          yieldStrength: num.min(0),
+          ultimateStrength: num.min(0),
+          youngsModulus: num.positive(),
+          poissonRatio: num.min(0).max(0.5),
+          thermalConductivity: num.min(0),
+          thermalExpansion: num,
+          specificHeat: num.positive().optional(),
+          appearanceId: featureId.optional(),
+          custom: z.boolean().optional(),
+        }),
+      )
+      .max(200)
+      .optional(),
+    customAppearances: z
+      .array(
+        z.object({
+          id: featureId,
+          name: featureName,
+          category: z.string().trim().min(1).max(100),
+          color: z.string().regex(/^#[0-9a-fA-F]{6}$/),
+          roughness: num.min(0).max(1),
+          metalness: num.min(0).max(1),
+          reflectivity: num.min(0).max(1),
+          opacity: num.min(0).max(1).optional(),
+          texture: z
+            .object({
+              image: z.string().min(1).max(2_000_000),
+              scale: num.positive(),
+              rotation: num,
+              bumpScale: num.min(0).max(2).optional(),
+            })
+            .optional(),
+          custom: z.boolean().optional(),
+        }),
+      )
+      .max(200)
+      .optional(),
+    bodyMaterialId: featureId.optional(),
+    componentMaterialIds: z.record(featureId, featureId).optional(),
+    bodyAppearanceId: featureId.optional(),
+    faceAppearanceIds: z.record(z.string().max(20), featureId).optional(),
+    appearanceFollowsMaterial: z.boolean().optional(),
+    decals: z
+      .array(
+        z.object({
+          id: featureId,
+          name: featureName,
+          image: z.string().min(1).max(2_000_000),
+          faceIndex: z.number().int().min(0).max(10_000_000).optional(),
+          position: z.tuple([num, num, num]),
+          normal: z.tuple([num, num, num]),
+          scale: num.positive(),
+          rotation: num,
+          opacity: num.min(0).max(1),
+          chainFaces: z.boolean().optional(),
+        }),
+      )
+      .max(100)
+      .optional(),
+    canvases: z
+      .array(
+        z.object({
+          id: featureId,
+          name: featureName,
+          image: z.string().min(1).max(2_000_000),
+          plane: z.enum(['XY', 'XZ', 'YZ']),
+          origin: z.tuple([num, num, num]),
+          width: num.positive(),
+          opacity: num.min(0).max(1),
+          visible: z.boolean().optional(),
+          calibration: z.object({ from: num, to: num, distanceMm: num.positive() }).optional(),
+        }),
+      )
+      .max(50)
+      .optional(),
+    simulationStudies: z.array(simulationStudyInput).max(100).optional(),
+    generativeStudies: z.array(generativeStudyInput).max(100).optional(),
+    camSetups: z.array(camSetupInput).max(50).optional(),
+    camTools: z.array(camToolInput).max(500).optional(),
+    camOperationTemplates: z.array(camTemplateInput).max(200).optional(),
+    modelParameterNames: z.record(z.string().max(200), z.string().trim().max(100)).optional(),
     features: z.array(featureInput).max(1000),
   })
   .refine((doc) => Buffer.byteLength(JSON.stringify(doc), 'utf8') <= MAX_DOCUMENT_BYTES, {
