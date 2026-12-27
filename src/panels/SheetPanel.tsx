@@ -7,6 +7,7 @@ import { Calculator, Download, FilePlus2, Save, Table2, Trash2, Upload } from 'l
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { PanelLoading, SignInRequired } from '@/components/PanelStates';
+import { SheetDataSection } from '@/components/sheet/sheet-data-section';
 import { SheetFileSection } from '@/components/sheet/sheet-file-section';
 import { SheetFindSection } from '@/components/sheet/sheet-find-section';
 import { SheetFunctionsSection } from '@/components/sheet/sheet-functions-section';
@@ -97,6 +98,12 @@ export function SheetPanel() {
   const replace = useMutation(trpc.sheet.replace.mutationOptions());
   const goTo = useMutation(trpc.sheet.goTo.mutationOptions());
   const goToSpecial = useMutation(trpc.sheet.goToSpecial.mutationOptions());
+  const sortSheet = useMutation(trpc.sheet.sort.mutationOptions());
+  const autoFilter = useMutation(trpc.sheet.autoFilter.mutationOptions());
+  const applyFilter = useMutation(trpc.sheet.applyFilter.mutationOptions());
+  const clearFilter = useMutation(trpc.sheet.clearFilter.mutationOptions());
+  const removeDuplicates = useMutation(trpc.sheet.removeDuplicates.mutationOptions());
+  const textToColumns = useMutation(trpc.sheet.textToColumns.mutationOptions());
 
   useEffect(() => {
     if (!containerRef.current || univerRef.current) return;
@@ -417,6 +424,39 @@ export function SheetPanel() {
           }}
           goToSpecial={async (workbook, kind, ref) =>
             (await goToSpecial.mutateAsync({ workbook, kind, ref })).refs
+          }
+        />
+        <SheetDataSection
+          snapshot={snapshot}
+          apply={(workbook) => {
+            loadWorkbook({ ...workbook, name }, workbookId);
+            setDirty(true);
+          }}
+          sort={async (workbook, options) =>
+            sortSheet.mutateAsync({
+              workbook,
+              range: options.range,
+              levels: [{ index: options.index, order: options.order }],
+              hasHeaders: options.hasHeaders,
+            })
+          }
+          autoFilter={async (workbook, range) => autoFilter.mutateAsync({ workbook, range })}
+          applyFilter={async (workbook, column, value) =>
+            applyFilter.mutateAsync({
+              workbook,
+              criteria: { column, kind: 'contains', value },
+            })
+          }
+          clearFilter={async (workbook) => clearFilter.mutateAsync({ workbook })}
+          removeDuplicates={async (workbook, options) =>
+            removeDuplicates.mutateAsync({ workbook, ...options })
+          }
+          textToColumns={async (workbook, options) =>
+            textToColumns.mutateAsync({
+              workbook,
+              range: options.range,
+              delimiters: [options.delimiter === '\\t' ? '\t' : options.delimiter || ','],
+            })
           }
         />
         <SheetFunctionsSection

@@ -13,6 +13,16 @@ import {
 import { SHEET_FUNCTION_CATEGORIES, searchSheetFunctions } from '../lib/sheet-function-catalogue';
 import { blankWorkbook, sheetWorkbookSchema } from '../lib/sheet-model';
 import {
+  advancedFilter,
+  applyFilter,
+  clearFilter,
+  filterValues,
+  removeDuplicates,
+  setAutoFilter,
+  sortRange,
+  textToColumns,
+} from '../lib/sheet-sort-filter';
+import {
   checkAccessibility,
   checkCompatibility,
   inspectWorkbook,
@@ -358,6 +368,134 @@ export const sheetRouter = t.router({
       }),
     )
     .mutation(({ input }) => goToSpecial(input.workbook, input)),
+  /** Sort & Filter + Data Tools (docs/plans/sheet-sort-filter.md). */
+  sort: protectedProcedure
+    .input(
+      z.object({
+        workbook: sheetWorkbookSchema,
+        sheetName: z.string().max(255).optional(),
+        range: z.string().min(1).max(64),
+        levels: z
+          .array(
+            z.object({
+              index: z.number().int().min(0).max(16383),
+              order: z.enum(['asc', 'desc']).optional(),
+              sortBy: z.enum(['values', 'cellColor', 'fontColor']).optional(),
+              customList: z
+                .union([z.string().max(64), z.array(z.string().max(255)).max(256)])
+                .optional(),
+              color: z.string().max(32).optional(),
+            }),
+          )
+          .min(1)
+          .max(64),
+        hasHeaders: z.boolean().default(false),
+        caseSensitive: z.boolean().default(false),
+        orientation: z.enum(['topToBottom', 'leftToRight']).default('topToBottom'),
+      }),
+    )
+    .mutation(({ input }) => sortRange(input.workbook, input)),
+  autoFilter: protectedProcedure
+    .input(
+      z.object({
+        workbook: sheetWorkbookSchema,
+        sheetName: z.string().max(255).optional(),
+        range: z.string().min(1).max(64),
+      }),
+    )
+    .mutation(({ input }) => setAutoFilter(input.workbook, input)),
+  applyFilter: protectedProcedure
+    .input(
+      z.object({
+        workbook: sheetWorkbookSchema,
+        sheetName: z.string().max(255).optional(),
+        criteria: z.object({
+          column: z.number().int().min(0).max(16383),
+          kind: z.enum([
+            'values',
+            'contains',
+            'beginsWith',
+            'endsWith',
+            'equals',
+            'notEquals',
+            'greaterThan',
+            'lessThan',
+            'between',
+            'top10',
+            'aboveAverage',
+            'belowAverage',
+            'blanks',
+            'nonBlanks',
+            'cellColor',
+          ]),
+          values: z
+            .array(z.union([z.string().max(512), z.number(), z.boolean()]))
+            .max(1000)
+            .optional(),
+          value: z.union([z.string().max(512), z.number()]).optional(),
+          value2: z.number().optional(),
+        }),
+      }),
+    )
+    .mutation(({ input }) => applyFilter(input.workbook, input)),
+  clearFilter: protectedProcedure
+    .input(
+      z.object({
+        workbook: sheetWorkbookSchema,
+        sheetName: z.string().max(255).optional(),
+        column: z.number().int().min(0).max(16383).optional(),
+      }),
+    )
+    .mutation(({ input }) => clearFilter(input.workbook, input)),
+  filterValues: protectedProcedure
+    .input(
+      z.object({
+        workbook: sheetWorkbookSchema,
+        sheetName: z.string().max(255).optional(),
+        column: z.number().int().min(0).max(16383),
+      }),
+    )
+    .mutation(({ input }) => filterValues(input.workbook, input)),
+  advancedFilter: protectedProcedure
+    .input(
+      z.object({
+        workbook: sheetWorkbookSchema,
+        sheetName: z.string().max(255).optional(),
+        listRange: z.string().min(1).max(64),
+        criteriaRange: z.string().min(1).max(64),
+        copyTo: z.string().max(64).optional(),
+        uniqueOnly: z.boolean().default(false),
+      }),
+    )
+    .mutation(({ input }) => advancedFilter(input.workbook, input)),
+  removeDuplicates: protectedProcedure
+    .input(
+      z.object({
+        workbook: sheetWorkbookSchema,
+        sheetName: z.string().max(255).optional(),
+        range: z.string().min(1).max(64),
+        columns: z.array(z.number().int().min(0).max(16383)).max(256).optional(),
+        hasHeaders: z.boolean().default(false),
+      }),
+    )
+    .mutation(({ input }) => removeDuplicates(input.workbook, input)),
+  textToColumns: protectedProcedure
+    .input(
+      z.object({
+        workbook: sheetWorkbookSchema,
+        sheetName: z.string().max(255).optional(),
+        range: z.string().min(1).max(64),
+        delimiters: z.array(z.string().min(1).max(4)).max(8).optional(),
+        widths: z.array(z.number().int().min(1).max(1024)).max(256).optional(),
+        qualifier: z.string().max(4).optional(),
+        destination: z.string().max(64).optional(),
+        formats: z
+          .array(z.enum(['general', 'text', 'skip']))
+          .max(256)
+          .optional(),
+      }),
+    )
+    .mutation(({ input }) => textToColumns(input.workbook, input)),
   /** Inspect Document report (docs/plans/sheet-workbook-file.md). */
   inspect: protectedProcedure
     .input(z.object({ workbook: sheetWorkbookSchema }))

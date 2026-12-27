@@ -105,9 +105,7 @@ describe('sheet filter', () => {
   });
   test('top10 and above-average numeric filters', () => {
     const set = setAutoFilter(fixture(), { range: 'A1:C5' }).workbook;
-    expect(
-      applyFilter(set, { criteria: { column: 1, kind: 'top10', value: 2 } }).visible,
-    ).toBe(2);
+    expect(applyFilter(set, { criteria: { column: 1, kind: 'top10', value: 2 } }).visible).toBe(2);
     expect(applyFilter(set, { criteria: { column: 1, kind: 'aboveAverage' } }).visible).toBe(2);
   });
   test('filter values distinct and ordered', () => {
@@ -132,7 +130,7 @@ describe('sheet filter', () => {
 
 describe('sheet data tools', () => {
   test('remove duplicates by column with headers', () => {
-    const { workbook, removed, remaining } = removeDuplicates(fixture(), {
+    const { removed, remaining } = removeDuplicates(fixture(), {
       range: 'A1:B4',
       columns: [0],
       hasHeaders: true,

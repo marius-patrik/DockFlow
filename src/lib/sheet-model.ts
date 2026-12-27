@@ -158,7 +158,10 @@ export const sheetWorksheetSchema = z.object({
               'nonBlanks',
               'cellColor',
             ]),
-            values: z.array(z.union([z.string().max(512), z.number(), z.boolean()])).max(1000).default([]),
+            values: z
+              .array(z.union([z.string().max(512), z.number(), z.boolean()]))
+              .max(1000)
+              .default([]),
             value: z.union([z.string().max(512), z.number()]).optional(),
             value2: z.number().optional(),
           }),
@@ -206,7 +209,10 @@ export const sheetWorkbookSchema = z.object({
   /** Mark as Final: read-only final status (server rejects updates). */
   final: z.boolean().default(false),
   /** User custom sort-order lists (slice 8). */
-  customLists: z.array(z.array(z.string().max(255)).min(1).max(256)).max(64).default([]),
+  customLists: z
+    .array(z.array(z.string().max(255)).min(1).max(256))
+    .max(64)
+    .default([]),
 });
 export type SheetWorkbook = z.infer<typeof sheetWorkbookSchema>;
 

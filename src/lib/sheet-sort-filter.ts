@@ -313,9 +313,7 @@ function criteriaMatches(
     case 'lessThan':
       return typeof v === 'number' && v < Number(criteria.value);
     case 'between':
-      return (
-        typeof v === 'number' && v >= Number(criteria.value) && v <= Number(criteria.value2)
-      );
+      return typeof v === 'number' && v >= Number(criteria.value) && v <= Number(criteria.value2);
     case 'top10': {
       if (typeof v !== 'number') return false;
       const nums = columnCells
@@ -515,9 +513,8 @@ export function advancedFilter(
       );
     if (!rowMatches) continue;
     if (options.uniqueOnly) {
-      const key = Array.from(
-        { length: list.endColumn - list.startColumn + 1 },
-        (_, i) => String(cellAt(sheet, r, list.startColumn + i)?.v ?? ''),
+      const key = Array.from({ length: list.endColumn - list.startColumn + 1 }, (_, i) =>
+        String(cellAt(sheet, r, list.startColumn + i)?.v ?? ''),
       ).join('\u0000');
       if (seen.has(key)) continue;
       seen.add(key);
