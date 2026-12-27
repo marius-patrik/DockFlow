@@ -339,3 +339,45 @@ describe('character format enclose / phonetic / fit text', () => {
     }
   });
 });
+
+describe('character format East Asian layout', () => {
+  test('normalizes, renders CSS and round-trips through Typst', () => {
+    for (const eastAsianLayout of ['horizontal-in-vertical', 'combine-characters'] as const) {
+      const format = normalizeCharacterFormat({ eastAsianLayout });
+      expect(format.eastAsianLayout).toBe(eastAsianLayout);
+      const style = characterFormatStyle(format);
+      if (eastAsianLayout === 'horizontal-in-vertical') {
+        expect(style).toContain('text-combine-upright: all');
+        expect(style).toContain('writing-mode: vertical-rl');
+      } else {
+        expect(style).toContain('word-break: break-all');
+        expect(style).toContain('max-width: 2.2ch');
+      }
+      const doc = {
+        type: 'doc',
+        content: [
+          {
+            type: 'paragraph',
+            content: [
+              {
+                type: 'text',
+                text: '2026年',
+                marks: [{ type: 'characterFormat', attrs: { eastAsianLayout } }],
+              },
+            ],
+          },
+        ],
+      };
+      const { source, unsupported } = tiptapToTypst(doc);
+      expect(unsupported).toEqual([]);
+      expect(source).toContain(`/* east-asian: ${eastAsianLayout} */`);
+      const back = typstToTiptap(source).doc;
+      const mark = (back.content?.[0].content?.[0].marks ?? []).find(
+        (entry) => entry.type === 'characterFormat',
+      );
+      expect(normalizeCharacterFormat(mark?.attrs).eastAsianLayout).toBe(eastAsianLayout);
+      expect(back.content?.[0].content?.[0].text).toBe('2026年');
+    }
+    expect(normalizeCharacterFormat({ eastAsianLayout: 'sideways' }).eastAsianLayout).toBeNull();
+  });
+});

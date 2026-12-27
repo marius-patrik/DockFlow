@@ -219,3 +219,49 @@ describe('paragraph format', () => {
     });
   });
 });
+
+describe('distributed alignment and Asian typography', () => {
+  test('normalizes, renders CSS and round-trips through Typst', () => {
+    const format = normalizeParagraphFormat({
+      distributedAlign: true,
+      lineBreakRules: 'strict',
+      hangingPunctuation: true,
+      allowLatinWrap: true,
+    });
+    expect(normalizeParagraphFormat({ lineBreakRules: 'loose' }).lineBreakRules).toBeNull();
+    const style = paragraphFormatStyle(format);
+    expect(style).toContain('text-align-last: justify');
+    expect(style).toContain('text-justify: distribute');
+    expect(style).toContain('line-break: strict');
+    expect(style).toContain('hanging-punctuation: allow-end');
+    expect(style).toContain('word-break: break-all');
+    const doc = {
+      type: 'doc',
+      content: [
+        {
+          type: 'paragraph',
+          attrs: {
+            textAlign: 'justify',
+            distributedAlign: true,
+            lineBreakRules: 'strict',
+            hangingPunctuation: true,
+            allowLatinWrap: true,
+          },
+          content: [{ type: 'text', text: '均等割り付け distributed text' }],
+        },
+      ],
+    };
+    const { source, unsupported } = tiptapToTypst(doc);
+    expect(unsupported).toEqual([]);
+    expect(source).toContain('#par(justify: true)[/* distributed-align */');
+    expect(source).toContain('line-break=strict');
+    const back = typstToTiptap(source).doc;
+    expect(back.content?.[0].attrs).toMatchObject({
+      distributedAlign: true,
+      lineBreakRules: 'strict',
+      hangingPunctuation: true,
+      allowLatinWrap: true,
+    });
+    expect(back.content?.[0].content?.[0].text).toBe('均等割り付け distributed text');
+  });
+});

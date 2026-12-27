@@ -1,8 +1,9 @@
 /**
  * Paragraph formatting (Word Home > Paragraph + Paragraph dialog): line
  * spacing, space before/after, indents (level, left/right, first-line /
- * hanging), keep/widow/page-break controls, outline level and text
- * direction, stored as
+ * hanging), keep/widow/page-break controls, outline level, text
+ * direction, distributed alignment and Asian typography options,
+ * stored as
  * node attrs on paragraph and heading nodes. Pure helpers shared by the
  * editor extension and the server Typst serializer/parser.
  */
@@ -10,6 +11,8 @@
 export type LineSpacingMode = 'multiple' | 'exact' | 'atLeast';
 export type BorderPreset = 'bottom' | 'top' | 'left' | 'right' | 'all' | 'outside';
 export type BorderStyle = 'solid' | 'dashed' | 'dotted' | 'double';
+/** Word Paragraph dialog > Asian Typography line-break rules. */
+export type LineBreakRules = 'standard' | 'strict';
 export const BORDER_PRESETS: BorderPreset[] = ['bottom', 'top', 'left', 'right', 'all', 'outside'];
 export const BORDER_STYLES: BorderStyle[] = ['solid', 'dashed', 'dotted', 'double'];
 export const BORDER_WIDTHS_PT = [0.5, 1, 1.5, 2.25, 3] as const;
@@ -70,6 +73,12 @@ export interface ParagraphFormat {
   suppressLineNumbers: boolean | null;
   /** Paragraph text direction (Word RTL/LTR paragraph). */
   textDirection: 'ltr' | 'rtl' | null;
+  /** Distributed alignment: justify incl. last line, inter-character. */
+  distributedAlign: boolean | null;
+  lineBreakRules: LineBreakRules | null;
+  hangingPunctuation: boolean | null;
+  /** Allow Latin text to wrap in the middle of a word. */
+  allowLatinWrap: boolean | null;
 }
 
 export const EMPTY_PARAGRAPH_FORMAT: ParagraphFormat = {
@@ -95,6 +104,10 @@ export const EMPTY_PARAGRAPH_FORMAT: ParagraphFormat = {
   dontHyphenate: null,
   suppressLineNumbers: null,
   textDirection: null,
+  distributedAlign: null,
+  lineBreakRules: null,
+  hangingPunctuation: null,
+  allowLatinWrap: null,
 };
 
 export const LINE_SPACING_MULTIPLES = [1, 1.15, 1.5, 2, 2.5, 3] as const;
@@ -160,6 +173,13 @@ export function normalizeParagraphFormat(
     suppressLineNumbers: boolOrNull(attrs?.suppressLineNumbers),
     textDirection:
       attrs?.textDirection === 'ltr' || attrs?.textDirection === 'rtl' ? attrs.textDirection : null,
+    distributedAlign: boolOrNull(attrs?.distributedAlign),
+    lineBreakRules:
+      attrs?.lineBreakRules === 'standard' || attrs?.lineBreakRules === 'strict'
+        ? attrs.lineBreakRules
+        : null,
+    hangingPunctuation: boolOrNull(attrs?.hangingPunctuation),
+    allowLatinWrap: boolOrNull(attrs?.allowLatinWrap),
   };
 }
 
@@ -193,6 +213,14 @@ export function paragraphFormatStyle(format: ParagraphFormat): string {
   }
   if (format.dontHyphenate) parts.push('hyphens: none');
   if (format.textDirection) parts.push(`direction: ${format.textDirection}`);
+  if (format.distributedAlign) {
+    parts.push('text-align: justify', 'text-align-last: justify', 'text-justify: distribute');
+  }
+  if (format.lineBreakRules) {
+    parts.push(`line-break: ${format.lineBreakRules === 'strict' ? 'strict' : 'normal'}`);
+  }
+  if (format.hangingPunctuation) parts.push('hanging-punctuation: allow-end');
+  if (format.allowLatinWrap) parts.push('word-break: break-all', 'overflow-wrap: anywhere');
   if (format.shadingColor) parts.push(`background-color: ${format.shadingColor}`);
   const sides = borderSides(format.borderPreset);
   if (sides.length) {

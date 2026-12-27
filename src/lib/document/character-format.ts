@@ -4,7 +4,8 @@
  * kerning, text effects, character shading/border, OpenType features
  * (ligatures, number form/spacing, stylistic sets, contextual
  * alternates), run language, enclose characters, phonetic guide
- * (ruby) and fit-text width, stored as attrs on the
+ * (ruby), fit-text width and East Asian layout (horizontal-in-
+ * vertical / combine characters), stored as attrs on the
  * `characterFormat` mark. Pure helpers shared by the editor extension
  * and the server Typst serializer/parser.
  */
@@ -97,6 +98,12 @@ export type RubyAlign = 'left' | 'center' | 'right' | 'distributed';
 export const RUBY_ALIGNS: RubyAlign[] = ['left', 'center', 'right', 'distributed'];
 /** Word Fit Text width presets (cm); arbitrary widths are accepted too. */
 export const FIT_TEXT_WIDTHS_CM = [1, 1.5, 2, 3, 4, 5, 7.5, 10] as const;
+/** Word East Asian layout: tate-chu-yoko / combine characters. */
+export type EastAsianLayout = 'horizontal-in-vertical' | 'combine-characters';
+export const EAST_ASIAN_LAYOUTS: EastAsianLayout[] = [
+  'horizontal-in-vertical',
+  'combine-characters',
+];
 export const MIN_FIT_TEXT_WIDTH_CM = 0.1;
 export const MAX_FIT_TEXT_WIDTH_CM = 50;
 
@@ -135,6 +142,7 @@ export interface CharacterFormat {
   rubyAlign: RubyAlign | null;
   /** Fit Text: stretch/compress the run to this width (cm). */
   fitTextWidthCm: number | null;
+  eastAsianLayout: EastAsianLayout | null;
 }
 
 export const EMPTY_CHARACTER_FORMAT: CharacterFormat = {
@@ -161,6 +169,7 @@ export const EMPTY_CHARACTER_FORMAT: CharacterFormat = {
   rubyText: null,
   rubyAlign: null,
   fitTextWidthCm: null,
+  eastAsianLayout: null,
 };
 
 function clampedNumber(value: unknown, min: number, max: number): number | null {
@@ -263,6 +272,9 @@ export function normalizeCharacterFormat(
         ? (raw.rubyAlign as RubyAlign)
         : null,
     fitTextWidthCm: clampedNumber(raw.fitTextWidthCm, MIN_FIT_TEXT_WIDTH_CM, MAX_FIT_TEXT_WIDTH_CM),
+    eastAsianLayout: EAST_ASIAN_LAYOUTS.includes(raw.eastAsianLayout as EastAsianLayout)
+      ? (raw.eastAsianLayout as EastAsianLayout)
+      : null,
   };
 }
 
@@ -413,6 +425,28 @@ export function characterFormatStyle(format: CharacterFormat): string {
     // The guide itself renders via ::before attr() in document.css;
     // the span reserves the line above the base text.
     parts.push('display: inline-block', 'position: relative', 'padding-top: 0.6em');
+  }
+  if (format.eastAsianLayout === 'horizontal-in-vertical') {
+    // Tate-chu-yoko: the run stays horizontal inside vertical text;
+    // writing-mode makes the effect visible in horizontal pages too.
+    parts.push(
+      'display: inline-block',
+      'writing-mode: vertical-rl',
+      'text-combine-upright: all',
+      'text-orientation: mixed',
+    );
+  }
+  if (format.eastAsianLayout === 'combine-characters') {
+    // Word stacks the run in two rows within one character cell.
+    parts.push(
+      'display: inline-block',
+      'max-width: 2.2ch',
+      'word-break: break-all',
+      'line-height: 1',
+      'text-align: center',
+      'font-size: 0.85em',
+      'vertical-align: middle',
+    );
   }
   if (format.fitTextWidthCm) {
     parts.push(

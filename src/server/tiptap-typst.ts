@@ -34,7 +34,7 @@ import { DEFAULT_PAGE_SETUP, type PageSetup, type TiptapNode } from '../lib/docu
  * style/colour, advanced, OpenType features, run language, enclose
  * characters, phonetic guide, fit text).
  * Text alignment (paragraph/heading `textAlign` attr) maps to
- * `#align(center|right|justify)[…]`.
+ * `#align(center|right)[…]` / `#par(justify: true)[…]`.
  *
  * Unsupported nodes/marks are dropped with their text kept where possible
  * (see `unsupported` in the result). The reverse parser understands the
@@ -187,6 +187,11 @@ function inlineToTypst(node: TiptapNode, unsupported: Set<string>): string {
       `#box(stroke: 0.75pt, radius: ${radius}, inset: ${inset})` +
       `[/* enclose: ${character.enclose} ${character.encloseStyle ?? 'shrink'} */${out}]`;
   }
+  if (character.eastAsianLayout) {
+    // Typst has no vertical-text / combine-characters layout: the
+    // marker round-trips the mode; PDF renders the run normally.
+    out = `#box[/* east-asian: ${character.eastAsianLayout} */${out}]`;
+  }
   if (character.rubyText) {
     // No ruby primitive in Typst: a two-row stack renders the guide
     // above the base; the marker carries alignment + guide text
@@ -236,9 +241,9 @@ function inlinesToTypst(node: TiptapNode, unsupported: Set<string>): string {
 
 function aligned(node: TiptapNode, body: string): string {
   const align = node.attrs?.textAlign;
-  if (align === 'center' || align === 'right' || align === 'justify') {
-    return `#align(${align})[${body}]`;
-  }
+  if (align === 'center' || align === 'right') return `#align(${align})[${body}]`;
+  // Typst alignment has no justify value; justification is a par option.
+  if (align === 'justify') return `#par(justify: true)[${body}]`;
   return body;
 }
 
@@ -250,7 +255,13 @@ function aligned(node: TiptapNode, body: string): string {
  * in the block args, like double border style. */
 function paragraphFormatted(node: TiptapNode, body: string): string {
   const format = normalizeParagraphFormat(node.attrs);
-  let out = aligned(node, body);
+  let out =
+    format.distributedAlign && node.attrs?.textAlign === 'justify' ? body : aligned(node, body);
+  if (format.distributedAlign) {
+    // Typst justifies every line except the last; distributed also
+    // stretches the last line, which rides the marker.
+    out = `#par(justify: true)[/* distributed-align */${out}]`;
+  }
   if (format.dontHyphenate) out = `#text(hyphenate: false)[${out}]`;
   if (format.textDirection) out = `#text(dir: ${format.textDirection})[${out}]`;
   const parArgs: string[] = [];
@@ -292,6 +303,9 @@ function paragraphFormatted(node: TiptapNode, body: string): string {
   if (format.widowControl !== null) marker.push(`widow=${format.widowControl}`);
   if (format.outlineLevel) marker.push(`outline=${format.outlineLevel}`);
   if (format.suppressLineNumbers) marker.push('suppress-line-numbers=true');
+  if (format.lineBreakRules) marker.push(`line-break=${format.lineBreakRules}`);
+  if (format.hangingPunctuation) marker.push('hanging-punctuation=true');
+  if (format.allowLatinWrap) marker.push('latin-wrap=true');
   if (marker.length) blockMarkers.push(`paragraph: ${marker.join('; ')}`);
   if (blockArgs.length || blockMarkers.length) {
     const markers = blockMarkers.map((entry) => ` /* ${entry} */`).join('');
@@ -693,6 +707,9 @@ export function parseTypstInlines(input: string): TiptapNode[] {
           inner,
         );
         const ruby = /^\/\* ruby: (left|center|right|distributed) (\S+) \*\//.exec(inner);
+        const eastAsian = /^\/\* east-asian: (horizontal-in-vertical|combine-characters) \*\//.exec(
+          inner,
+        );
         if (wrapper.name === 'par') {
           // Fit Text justification wrapper: transparent inline.
           attrs = {};
@@ -728,6 +745,9 @@ export function parseTypstInlines(input: string): TiptapNode[] {
           }
           attrs = { rubyText: decodeURIComponent(ruby[2]), rubyAlign: ruby[1] };
           inner = base;
+        } else if (wrapper.name === 'box' && eastAsian) {
+          attrs = { eastAsianLayout: eastAsian[1] };
+          inner = inner.slice(eastAsian[0].length);
         } else if (wrapper.name === 'box' && enclose) {
           attrs = { enclose: enclose[1], encloseStyle: enclose[2] };
           inner = inner.slice(enclose[0].length);
@@ -844,6 +864,10 @@ function unwrapParagraphFormat(
       const markerOutline = /outline=([1-9])/.exec(block[1]);
       if (markerOutline) attrs.outlineLevel = Number(markerOutline[1]);
       if (block[1].includes('suppress-line-numbers=true')) attrs.suppressLineNumbers = true;
+      const markerLineBreak = /line-break=(standard|strict)/.exec(block[1]);
+      if (markerLineBreak) attrs.lineBreakRules = markerLineBreak[1];
+      if (block[1].includes('hanging-punctuation=true')) attrs.hangingPunctuation = true;
+      if (block[1].includes('latin-wrap=true')) attrs.allowLatinWrap = true;
       const fill = /fill:\s*rgb\("(#[0-9a-fA-F]{6})"\)/.exec(block[1]);
       if (fill) attrs.shadingColor = fill[1].toLowerCase();
       const strokeSide =
@@ -882,6 +906,13 @@ function unwrapParagraphFormat(
       const firstLine = /first-line-indent:\s*(-?[0-9.]+)cm/.exec(par[1]);
       if (firstLine) attrs.firstLineIndentCm = Number(firstLine[1]);
       text = par[2];
+      if (text.startsWith('/* distributed-align */')) {
+        attrs.distributedAlign = true;
+        attrs.textAlign = 'justify';
+        text = text.slice('/* distributed-align */'.length);
+      } else if (/justify:\s*true/.test(par[1])) {
+        attrs.textAlign = 'justify';
+      }
       wrapped = true;
       continue;
     }
