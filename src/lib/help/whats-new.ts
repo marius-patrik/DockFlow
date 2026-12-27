@@ -1366,4 +1366,10 @@ export const WHATS_NEW: WhatsNewEntry[] = [
       'Video Effects & filters: named catalogue, chain editor with presets and CPU cost, threshold, channel matrix, live adjustments',
     surface: 'Video panel',
   },
+  {
+    date: '2026-12-27',
+    title:
+      'Video Encoding matrix: muxer/encoder catalogue, CBR and maxrate caps, GOP/B-frames/tune/profile/level, fragmented MP4, raw stream, job retry',
+    surface: 'Video panel',
+  },
 ];

@@ -605,18 +605,18 @@ video-smoke all ok).
 - [x] Filter chain editor: order, per-filter bypass, save/load chain presets — slice 31: chain editor with move/bypass/remove, built-in + user presets persisted, JSON round-trip
 - [ ] Effects preview before/after split view; CPU cost readout per filter — partial slice 31: split preview of live adjustment filter over test pattern + relative CPU cost per effect and chain verdict; split over actual playing frame remains
 
-## 35. Encoding / Muxing Matrix (convert + sout)
+## 35. Encoding / Muxing Matrix (convert + sout) — slice 32: catalogue (`src/lib/video-encoding.ts`), advanced options in convert dialog, `video.encodingCatalogue/jobRetry` auto-MCP
 
-- [ ] Muxers: MP4, MKV, WebM, MPEG-TS, MPEG-PS, Ogg, AVI, FLV, WAV, raw — partial slice 4: all but raw via custom profiles
-- [ ] Video encoders: x264, x265, SVT-AV1, VP9, VP8, MPEG-4, MPEG-2, MJPEG, ProRes — partial slice 4: all listed via custom profile allowlist; preset coverage pending
+- [x] Muxers: MP4, MKV, WebM, MPEG-TS, MPEG-PS, Ogg, AVI, FLV, WAV, raw — slice 32: raw .h264 elementary profile + muxer catalogue, smoke-encoded
+- [x] Video encoders: x264, x265, SVT-AV1, VP9, VP8, MPEG-4, MPEG-2, MJPEG, ProRes — slice 32: encoder catalogue with presets/tunes/profiles validated client+server
 - [x] Audio encoders: AAC, Opus, Vorbis, MP3, FLAC, AC-3, PCM, ALAC — slice 4, verified 2026-12-27 (video-smoke + unit tests)
 - [x] Subtitle encoders: WebVTT, SRT, ASS, mov_text, burn-in — slice 4, verified 2026-12-27 (video-smoke + unit tests)
-- [ ] Rate control: CRF/quality, ABR, CBR, two-pass, maxrate/bufsize (streaming) — partial slice 4: CRF/ABR/two-pass; CBR/maxrate on convert pending
-- [ ] GOP/keyframe interval, B-frames, preset/tune, profile/level controls (advanced)
+- [x] Rate control: CRF/quality, ABR, CBR, two-pass, maxrate/bufsize (streaming) — slice 32: CBR min=max rate + bufsize + nal-hrd, CRF maxrate cap, smoke-encoded
+- [x] GOP/keyframe interval, B-frames, preset/tune, profile/level controls (advanced) — slice 32: advanced convert dialog + shared validation, smoke-encoded
 - [x] Scale/crop/pad/fps filters in profile; anamorphic handling on encode — slice 4, verified 2026-12-27 (video-smoke + unit tests)
 - [x] Metadata/chapters/cover preserved or stripped per profile toggle — slice 4, verified 2026-12-27 (video-smoke + unit tests)
-- [ ] Faststart (moov front) + fragmented MP4 output options — partial slice 4: faststart; fragmented MP4 convert option pending
-- [ ] Encode logs retained per job; failed job shows ffmpeg tail + retry — partial slice 4: log tail + error retained; one-click retry pending
+- [x] Faststart (moov front) + fragmented MP4 output options — slice 32: fragmented option (frag_keyframe/empty_moov/default_base_moof), smoke-verified moof
+- [x] Encode logs retained per job; failed job shows ffmpeg tail + retry — slice 32: log tail in job list + one-click retry of identical typed request (`video.jobRetry`)
 
 ## 36. Access Modules & Protocols (named)
 

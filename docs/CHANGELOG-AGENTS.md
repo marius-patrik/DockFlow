@@ -5147,3 +5147,11 @@ Older entries: `docs/maintenance-log-archive.md`.
   preview, Effects sidebar section EN/CS/SK,
   `video.effectsCatalogue/effectsChainEvaluate` auto-MCP; parity
   306 checked / 168 open; unit 7/7 + smoke check.
+- 2026-12-27: Video slice 32 (§35 Encoding/Muxing Matrix):
+  muxer + encoder catalogue with presets/tunes/profiles
+  (`src/lib/video-encoding.ts`), advanced convert options
+  (CRF/ABR/CBR, maxrate/bufsize, GOP, B-frames, tune,
+  profile/level, fragmented MP4), raw .h264 elementary profile,
+  failed-job ffmpeg log tail + one-click retry
+  (`video.encodingCatalogue/jobRetry` auto-MCP); parity
+  312 checked / 162 open; unit 5/5 + smoke encode check.
