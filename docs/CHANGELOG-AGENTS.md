@@ -3899,3 +3899,14 @@ Older entries: `docs/maintenance-log-archive.md`.
   (361 checked / 353 open). Licensed Pantone/HKS/DIC/Toyo books,
   gradient stops/freeform/mesh, patterns, eyedropper and colour
   management remain annotated open.
+- 2026-12-27: Music slice 30 library health: pure
+  `src/lib/music-library-health.ts` (ISRC + folded metadata duplicate
+  groups with scored keep-best, missing/corrupt classification,
+  relink ranking, per-source usage/quota, versioned backup format +
+  merge-restore plan), server `src/server/music-library-health.ts`
+  (`libraryHealth`/`resolveDuplicates`/`relinkTrack`/
+  `removeQuarantined`/`backupLibrary`/`restoreLibrary`, auto-MCP,
+  destructive ones confirmation-gated), Library health sidebar
+  section (customisable `health` section), EN/CS/SK. Unit 9/9,
+  `scripts/music-library-health-smoke.ts` all pass. 5 parity boxes
+  flipped (259 checked / 229 open).

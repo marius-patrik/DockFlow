@@ -1,6 +1,18 @@
 # Plan + contract: Music app (Spotify + Apple Music parity, personal files)
 
-Status: slice 29 (metadata & artwork depth) implemented 2026-12-27:
+Status: slice 30 (library health) implemented 2026-12-27:
+duplicate groups (ISRC + folded artist/title/duration) with scored
+keep-best resolve (favourite/rating merge, playlist rewrite, unshared
+object cleanup), missing-server-object detection with orphan-object
+relink suggestions, corrupt quarantine (zero-byte + deep ffprobe),
+per-source usage against a user quota, versioned backup/restore
+(paths stripped, merge restore with relink + playlist remap),
+Library health sidebar section, EN/CS/SK, unit 9/9,
+`scripts/music-library-health-smoke.ts` all pass (real ffprobe
+corrupt/valid classification). 5 parity boxes flipped
+(259 checked / 229 open). Contract
+`docs/plans/music-library-health.md`. Slice 29 (metadata & artwork
+depth) implemented 2026-12-27:
 extended_metadata + file_metadata jsonb (db:push on merge),
 ID3/Vorbis/MP4 tag mapping, split artists, embedded front/booklet
 artwork extraction + folder/artist-image fallback on host import,
