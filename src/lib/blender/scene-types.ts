@@ -934,6 +934,104 @@ export interface BlenderPhysicsWorld {
     | undefined;
 }
 
+/** Rigging & armature (slice 30, §12): bones, collections, pose
+ * library, bone constraints and skin bindings evaluated by
+ * armature.ts; contract docs/plans/blender-armature.md. Weights
+ * live in mesh vertex groups named after deform bones. */
+export type BlenderArmatureDisplay = 'octahedral' | 'stick' | 'bBone' | 'envelope' | 'wire';
+export type BlenderBoneConstraintType =
+  | 'ik'
+  | 'splineIk'
+  | 'stretchTo'
+  | 'copyLocation'
+  | 'copyRotation'
+  | 'copyScale'
+  | 'copyTransforms'
+  | 'action'
+  | 'limitLocation'
+  | 'limitRotation'
+  | 'dampedTrack'
+  | 'trackTo';
+export type BlenderSkinMode = 'automatic' | 'envelope' | 'empty';
+
+export interface BlenderPoseTransform {
+  location: Vec3;
+  /** Euler XYZ radians. */
+  rotation: Vec3;
+  scale: Vec3;
+}
+
+export interface BlenderBoneConstraint {
+  id: string;
+  type: BlenderBoneConstraintType;
+  targetObjectId?: string | undefined;
+  /** Subtarget bone name on the target armature. */
+  targetBone?: string | undefined;
+  influence: number;
+  chainCount: number;
+  iterations: number;
+}
+
+export interface BlenderBone {
+  id: string;
+  name: string;
+  parentId?: string | undefined;
+  head: Vec3;
+  tail: Vec3;
+  roll: number;
+  envelopeDistance: number;
+  envelopeHeadRadius: number;
+  envelopeTailRadius: number;
+  bboneSegments: number;
+  bboneEasing: number;
+  inheritScale: boolean;
+  inheritRotation: boolean;
+  localLocation: boolean;
+  connected: boolean;
+  deform: boolean;
+  collections: string[];
+  customShapeObjectId?: string | undefined;
+  customShapeScale: number;
+  customShapeWireframe: boolean;
+  pose: BlenderPoseTransform;
+  constraints: BlenderBoneConstraint[];
+}
+
+export interface BlenderBoneCollection {
+  id: string;
+  name: string;
+  solo: boolean;
+  hidden: boolean;
+  color: string;
+}
+
+export interface BlenderPoseAsset {
+  id: string;
+  name: string;
+  transforms: Record<string, BlenderPoseTransform>;
+}
+
+export interface BlenderSkinBinding {
+  objectId: string;
+  mode: BlenderSkinMode;
+}
+
+export interface BlenderArmature {
+  id: string;
+  name: string;
+  objectId?: string | undefined;
+  displayType: BlenderArmatureDisplay;
+  showNames: boolean;
+  showAxes: boolean;
+  inFront: boolean;
+  fadeUnselected: boolean;
+  posePosition: 'pose' | 'rest';
+  bones: BlenderBone[];
+  collections: BlenderBoneCollection[];
+  poseLibrary: BlenderPoseAsset[];
+  skinBindings: BlenderSkinBinding[];
+}
+
 /** Modifier stack entry (slice 3): non-destructive, evaluated in order
  * by evaluate-modifiers.ts; apply bakes the evaluated mesh. */
 export type BlenderModifier =
@@ -1100,6 +1198,8 @@ export interface BlenderSceneDocument {
   particleSystems?: BlenderParticleSystem[] | undefined;
   /** Physics world (slice 29, §11); absent on older scenes. */
   physics?: BlenderPhysicsWorld | undefined;
+  /** Armatures (slice 30, §12); absent on older scenes. */
+  armatures?: BlenderArmature[] | undefined;
 }
 
 export const identityTransform = (): BlenderTransform => ({
