@@ -1,6 +1,17 @@
 # Plan + contract: Music app (Spotify + Apple Music parity, personal files)
 
-Status: slice 6 (metadata power) implemented 2026-12-27: album-artist/
+Status: slice 7 (listening stats + history) implemented 2026-12-27:
+period dashboard (7/30/90/365 days, all time) with top
+tracks/artists/albums/genres, listening-clock heatmap (weekday x
+hour), current/longest streaks, active days, milestones, taste
+profile (top genre share, average BPM/year/rating, favourite and
+repeat share), searchable history (diacritics-insensitive) with
+CSV/JSON export, delete-history (all / before / range), private
+listening mode (plays not recorded, persisted locally);
+`music.statistics({period})`, `music.history({query,period})`,
+`music.exportHistory`, `music.deleteHistory` auto-MCP. Pure logic
+`src/lib/music-stats.ts`, verified `scripts/music-stats-smoke.ts`.
+8 parity boxes flipped (63 checked / 425 open). Slice 6 (metadata power) implemented 2026-12-27: album-artist/
 composer/genre/year/track/disc/rating/BPM/musical-key columns (db:push
 required on merge), ffprobe tag extraction (ID3/Vorbis/MP4 names) +
 filename-pattern fallback on import, single + batch tag editor

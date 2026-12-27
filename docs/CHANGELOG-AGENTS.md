@@ -863,3 +863,12 @@ Older entries: `docs/maintenance-log-archive.md`.
   search/sort/stats/export, smart fields + Top rated template,
   `music.updateTrackMetadata`/`metadataFacets` auto-MCP. Verified
   `scripts/music-metadata-smoke.ts` (7 checks). Parity 55/488.
+- 2026-12-27: Music slice 7 (listening stats + history, based on
+  unmerged slice 6): pure `src/lib/music-stats.ts` (period filter,
+  top tracks/artists/albums/genres, weekday x hour heatmap, streaks,
+  milestones, taste profile, diacritics-insensitive history search,
+  CSV/JSON history export), server `music.statistics({period})` +
+  `history({query,period})` + `exportHistory` + `deleteHistory`
+  (all/before/range) auto-MCP, stats dashboard component with period
+  picker + private listening mode (recordPlay gated, localStorage).
+  Verified `scripts/music-stats-smoke.ts`. Parity 63/488.

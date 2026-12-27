@@ -316,15 +316,17 @@ tiers, viewport+modelling first slice). Dependency choices pending Patrik
 service, `.blend` bridge, sculpt structures — options with trade-offs in
 plan §7).
 
-### 5.16b Music (Spotify + Apple Music parity) — slices 1-6 live in code
-Panel `music`; 488-item checklist in `docs/parity/music.md` (55 checked
-/ 433 open); plan + contract in `docs/plans/music-app.md`. Catalogue
+### 5.16b Music (Spotify + Apple Music parity) — slices 1-7 live in code
+Panel `music`; 488-item checklist in `docs/parity/music.md` (63 checked
+/ 425 open); plan + contract in `docs/plans/music-app.md`. Catalogue
 search (MusicBrainz/Deezer/iTunes), LRCLIB lyrics, YouTube matching,
 magnet/YouTube/HTTP acquisition with rights attestation, client-device
 or server-DB residency, queue/playlists/smart playlists, library
 browsing/history/statistics/export, WebAudio EQ/speed/A-B loop/sleep
 timer, and metadata power (album artist/composer/genre/year/track/disc/
-rating/BPM/key tags, single + batch editor, genre/composer/year views).
+rating/BPM/key tags, single + batch editor, genre/composer/year views),
+and listening stats/history (period dashboard, heatmap, streaks,
+taste profile, searchable/exportable history, private mode).
 Every `music.*` procedure is an MCP tool. Acceptance verified:
 catalogue search finds Yzomandias with metadata and lyrics.
 
