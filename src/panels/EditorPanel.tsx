@@ -497,7 +497,7 @@ function UntitledEditor() {
         // Empty state over the blank buffer (click-through outside the
         // card, so Monaco still takes clicks/focus; first keystroke
         // dismisses it). No in-panel header: filename lives here, in the
-        // omnibar mode chip and in the status bar.
+        // navigator select and in the status bar.
         <div className="pointer-events-none absolute inset-0 flex items-center justify-center p-4">
           <Empty className="pointer-events-auto w-full max-w-md">
             <EmptyHeader>

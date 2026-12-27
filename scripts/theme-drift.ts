@@ -1,0 +1,116 @@
+/**
+ * Registry <-> CSS drift gate (docs/CUSTOMIZATION-AUDIT.md F8/F10).
+ *
+ * Theme defaults live twice: `src/lib/theme.ts` (registry, dark/light per
+ * var, drives the ThemeEditor) and `src/index.css` (:root = dark default,
+ * .light overrides). Nothing checked they agree, and profile layers could
+ * set vars the registry never heard of (invisible in the editor).
+ *
+ * This gate fails on NEW drift:
+ *  - a registered var whose CSS default textually differs from the
+ *    registry default (normalised whitespace/case; semantic equivalents
+ *    like calc(40px + var(--shell-spacing)) vs 44px are baseline entries),
+ *  - a registered var with no CSS default at all,
+ *  - a profile layer setting a `--*` var absent from the registry.
+ * Known pre-existing drift is pinned in theme-drift-baseline.json and may
+ * only shrink: fixing an entry warns until the baseline is regenerated
+ * (`bun scripts/theme-drift.ts --write-baseline`).
+ */
+import { globSync, readFileSync, writeFileSync } from 'node:fs';
+import path from 'node:path';
+import { THEME_VARIABLES } from '../src/lib/theme';
+
+const root = path.resolve(import.meta.dir, '..');
+const baselinePath = path.join(root, 'theme-drift-baseline.json');
+
+const normalize = (value: string) => value.trim().toLowerCase().replace(/\s+/g, ' ');
+
+/** Custom-property declarations inside one top-level CSS block. */
+function cssBlockVars(css: string, selector: string): Map<string, string> {
+  const vars = new Map<string, string>();
+  let from = 0;
+  for (;;) {
+    const start = css.indexOf(`${selector} {`, from);
+    if (start === -1) return vars;
+    let depth = 0;
+    let end = start;
+    for (; end < css.length; end++) {
+      if (css[end] === '{') depth++;
+      else if (css[end] === '}' && --depth === 0) break;
+    }
+    const body = css.slice(start, end);
+    for (const match of body.matchAll(/(--[\w-]+)\s*:\s*([^;]+);/g)) {
+      vars.set(match[1], normalize(match[2]));
+    }
+    from = end;
+  }
+}
+
+export function measureThemeDrift(): string[] {
+  // Strip comments: prose mentioning `--var: value` is not a declaration.
+  const css = readFileSync(path.join(root, 'src/index.css'), 'utf8').replace(
+    /\/\*[\s\S]*?\*\//g,
+    '',
+  );
+  // Dark palette: :root defaults, .dark blocks override. Light: .light
+  // overrides on top of :root.
+  const rootVars = cssBlockVars(css, ':root');
+  const dark = new Map([...rootVars, ...cssBlockVars(css, '.dark')]);
+  const light = cssBlockVars(css, '.light');
+  const drift: string[] = [];
+
+  for (const variable of THEME_VARIABLES) {
+    const cssDark = dark.get(variable.name);
+    if (cssDark === undefined) {
+      drift.push(`missing-css-default ${variable.name}`);
+    } else if (cssDark !== normalize(variable.dark)) {
+      drift.push(
+        `dark-mismatch ${variable.name}: css=${cssDark} registry=${normalize(variable.dark)}`,
+      );
+    }
+    // Light: .light block wins, else the :root (dark) value applies, so a
+    // var whose light default equals its dark default needs no .light row.
+    const cssLight = light.get(variable.name) ?? rootVars.get(variable.name);
+    if (cssLight !== undefined && cssLight !== normalize(variable.light)) {
+      drift.push(
+        `light-mismatch ${variable.name}: css=${cssLight} registry=${normalize(variable.light)}`,
+      );
+    }
+  }
+
+  const registered = new Set(THEME_VARIABLES.map((v) => v.name));
+  for (const file of globSync('profiles/**/*.json', { cwd: root })) {
+    const text = readFileSync(path.join(root, file), 'utf8');
+    for (const match of text.matchAll(/"(--[\w-]+)"\s*:/g)) {
+      if (!registered.has(match[1])) drift.push(`unregistered-profile-var ${file} ${match[1]}`);
+    }
+  }
+  return [...new Set(drift)].sort();
+}
+
+if (import.meta.main) {
+  const current = measureThemeDrift();
+  if (process.argv.includes('--write-baseline')) {
+    writeFileSync(baselinePath, `${JSON.stringify(current, null, 2)}\n`);
+    console.log(`theme-drift baseline written: ${current.length} entries`);
+    process.exit(0);
+  }
+  let baseline: string[] = [];
+  try {
+    baseline = JSON.parse(readFileSync(baselinePath, 'utf8')) as string[];
+  } catch {
+    console.log('FAIL theme drift: theme-drift-baseline.json missing');
+    process.exit(1);
+  }
+  const known = new Set(baseline);
+  const fresh = current.filter((entry) => !known.has(entry));
+  const fixed = baseline.filter((entry) => !current.includes(entry));
+  for (const entry of fresh) console.log(`FAIL theme drift (new): ${entry}`);
+  for (const entry of fixed) {
+    console.log(`warn theme drift fixed, shrink baseline: ${entry}`);
+  }
+  if (fresh.length === 0) {
+    console.log(`ok theme drift: ${current.length} baseline entries, no new drift`);
+  }
+  process.exit(fresh.length > 0 ? 1 : 0);
+}

@@ -1,6 +1,6 @@
 # Plan + contract: GitHub client (full parity)
 
-Status: slices 1-3 implemented 2026-12-27 (slice 2: review submission/pending/request-reviewers, gists, orgs/teams, discussions, security alerts; slice 3: Actions workflows/dispatch/re-run/cancel/delete, job logs+annotations, artifacts, caches, runners, release CRUD+generated notes+asset download; smoke-verified, live verification after API restart); remainder tracked in
+Status: slices 1-4 implemented 2026-12-27 (slice 2: review submission/pending/request-reviewers, gists, orgs/teams, discussions, security alerts; slice 3: Actions workflows/dispatch/re-run/cancel/delete, job logs+annotations, artifacts, caches, runners, release CRUD+generated notes+asset download; smoke-verified, live verification after API restart); remainder tracked in
 `docs/parity/github.md`. Positive statements only; this file is the contract
 the code is built against.
 
@@ -73,7 +73,17 @@ delete), self-hosted runners, release detail/create/edit/delete,
 generated notes, asset download/delete. Client: `actions.tsx` +
 `releases.tsx` tabs.
 
-Later slices add: reactions, stars/watch, forks, projects
+Slice 4 procedures live in `src/server/github-social.ts`
+(`githubSocialProcedures`, spread into `integrations`): profile
+(identity, pinned repos + contribution calendar via GraphQL),
+followers/following + follow/unfollow, starred/watching lists,
+per-repo star/watch state + toggles, fork (account/org, name,
+default-branch-only), create repository (visibility, auto-init,
+.gitignore/license templates, org), topics edit, rate-limit status.
+Client: `social.tsx` (profile route, header star/watch/fork, topics
+editor, create-repo dialog); github.com/<login> URLs route in-app.
+
+Later slices add: reactions, projects
 (GraphQL), code search, blame, compare, tags, milestones, labels CRUD,
 branch protection, webhooks, deploy keys, secrets/variables, environments,
 wiki, profile pages, follow, sponsors. Each lands with its parity boxes

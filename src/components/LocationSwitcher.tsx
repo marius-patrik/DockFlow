@@ -1,7 +1,7 @@
 import { useQuery } from '@tanstack/react-query';
 import { useEffect, useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { ChevronsUpDown, Database, Workflow } from '@/components/AnimatedIcon';
+import { ChevronsUpDown, Database, LayoutGrid, Workflow } from '@/components/AnimatedIcon';
 import { PANEL_ICONS } from '@/components/panel-icons';
 import { Button } from '@/components/ui/button';
 import {
@@ -16,6 +16,7 @@ import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover
 import { useSession } from '@/lib/auth-client';
 import { FileTypeIcon } from '@/lib/file-icons';
 import { openFileInEditor, openPanel, PANEL_IDS, panelTitle, pathFromPanelId } from '@/lib/layout';
+import { setOmnibarPanelContext, setOmnibarWorkspaceContext, useOmnibarMode } from '@/lib/omnibar';
 import { useTRPC } from '@/lib/trpc';
 import { useAppStore } from '@/store/app-store';
 
@@ -36,8 +37,10 @@ function localDiagrams(): LocalDiagram[] {
 }
 
 /**
- * Header location dropdown: switch to any panel, open/recent/project file,
- * diagram, or database table. Searchable, grouped, current location as value.
+ * Navigator select: switch to any panel, open/recent/project file, diagram,
+ * or database table — and configure the omnibar context. Picking a location
+ * puts the omnibar in panel context; picking Workspace puts it in Workspace
+ * (global search) context. Searchable, grouped, current context as value.
  */
 export function LocationSwitcher() {
   const { t } = useTranslation();
@@ -50,6 +53,7 @@ export function LocationSwitcher() {
   const openFile = useAppStore((state) => state.openFile);
   const requestDiagram = useAppStore((state) => state.requestDiagram);
   const requestDbTable = useAppStore((state) => state.requestDbTable);
+  const { workspaceContext } = useOmnibarMode();
   const [open, setOpen] = useState(false);
   const [query, setQuery] = useState('');
   const [debounced, setDebounced] = useState('');
@@ -73,16 +77,20 @@ export function LocationSwitcher() {
   });
 
   const activeFile = pathFromPanelId(activePanelId);
-  const currentLabel = activeFile
-    ? (activeFile.split('/').pop() ?? activeFile)
-    : activePanelId
-      ? panelTitle(activePanelId)
-      : t('workspace');
-  const CurrentIcon = activeFile
-    ? null
-    : activePanelId && (PANEL_IDS as readonly string[]).includes(activePanelId)
-      ? PANEL_ICONS[activePanelId as keyof typeof PANEL_ICONS]
-      : null;
+  const currentLabel = workspaceContext
+    ? t('workspace')
+    : activeFile
+      ? (activeFile.split('/').pop() ?? activeFile)
+      : activePanelId
+        ? panelTitle(activePanelId)
+        : t('workspace');
+  const CurrentIcon = workspaceContext
+    ? LayoutGrid
+    : activeFile
+      ? null
+      : activePanelId && (PANEL_IDS as readonly string[]).includes(activePanelId)
+        ? PANEL_ICONS[activePanelId as keyof typeof PANEL_ICONS]
+        : LayoutGrid;
 
   // biome-ignore lint/correctness/useExhaustiveDependencies: `open` refreshes localStorage diagrams on each open
   const diagrams = useMemo(() => {
@@ -108,6 +116,7 @@ export function LocationSwitcher() {
   }, [fileSearch.data, openFiles, recent]);
 
   const go = (action: () => void) => {
+    setOmnibarPanelContext();
     action();
     setOpen(false);
     setQuery('');
@@ -125,7 +134,9 @@ export function LocationSwitcher() {
           <Button variant="ghost" size="sm" className="h-7 max-w-56 gap-1.5 px-2 font-normal" />
         }
       >
-        {activeFile ? <FileTypeIcon name={activeFile} className="size-4 shrink-0" /> : null}
+        {activeFile && !workspaceContext ? (
+          <FileTypeIcon name={activeFile} className="size-4 shrink-0" />
+        ) : null}
         {CurrentIcon ? <CurrentIcon className="size-4 shrink-0" /> : null}
         <span className="truncate">{currentLabel}</span>
         <ChevronsUpDown className="size-3.5 shrink-0 text-muted-foreground" />
@@ -139,6 +150,22 @@ export function LocationSwitcher() {
           />
           <CommandList className="max-h-96">
             <CommandEmpty>Nothing found.</CommandEmpty>
+            {t('workspace').toLowerCase().includes(debounced.toLowerCase()) ? (
+              <CommandGroup heading={t('workspace')}>
+                <CommandItem
+                  value="workspace"
+                  onSelect={() => {
+                    setOmnibarWorkspaceContext();
+                    setOpen(false);
+                    setQuery('');
+                  }}
+                >
+                  <LayoutGrid className="size-4" />
+                  <span className="flex-1 truncate">{t('workspace')}</span>
+                  {workspaceContext ? <span className="size-1.5 rounded-full bg-primary" /> : null}
+                </CommandItem>
+              </CommandGroup>
+            ) : null}
             <CommandGroup heading={t('panels')}>
               {PANEL_IDS.filter((id) =>
                 panelTitle(id).toLowerCase().includes(debounced.toLowerCase()),

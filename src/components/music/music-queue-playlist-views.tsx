@@ -1,0 +1,256 @@
+import { ChevronDown, ChevronUp, Copy, Disc3, Pencil, Play, Trash2, X } from 'lucide-react';
+import { useState } from 'react';
+import { useTranslation } from 'react-i18next';
+import {
+  dedupeQueue,
+  emptyQueue,
+  type MusicQueueItem,
+  type MusicQueueState,
+  moveQueueItem,
+  queueDurationMs,
+  removeQueueItem,
+  shuffleQueue,
+} from '@/lib/music-queue';
+
+export function formatMusicDuration(ms: number | null | undefined): string {
+  if (!ms) return '';
+  const seconds = Math.round(ms / 1000);
+  return `${Math.floor(seconds / 60)}:${String(seconds % 60).padStart(2, '0')}`;
+}
+
+interface QueueViewProps {
+  queue: MusicQueueState;
+  onQueueChange: (queue: MusicQueueState) => void;
+  onPlayItem: (index: number, item: MusicQueueItem) => void;
+  onSaveAsPlaylist: () => void;
+  onBrowse: () => void;
+}
+
+export function MusicQueueView({
+  queue,
+  onQueueChange,
+  onPlayItem,
+  onSaveAsPlaylist,
+  onBrowse,
+}: QueueViewProps) {
+  const { t } = useTranslation();
+  const [dragIndex, setDragIndex] = useState<number | null>(null);
+  const formatDuration = formatMusicDuration;
+  return (
+    <section className="mb-4 rounded-lg border p-3">
+      <div className="mb-2 flex flex-wrap items-center gap-3">
+        <p className="text-sm font-medium">
+          {t('music.queue')}
+          {queue.contextLabel ? ` — ${queue.contextLabel}` : ''} · {queue.items.length} ·{' '}
+          {formatDuration(queueDurationMs(queue.items))}
+        </p>
+        <button
+          type="button"
+          className="text-xs underline"
+          onClick={() => onQueueChange(shuffleQueue(queue))}
+        >
+          {t('music.shuffleQueue')}
+        </button>
+        <button
+          type="button"
+          className="text-xs underline"
+          onClick={() => onQueueChange(dedupeQueue(queue))}
+        >
+          {t('music.dedupe')}
+        </button>
+        <button
+          type="button"
+          className="text-xs underline"
+          disabled={!queue.items.some((item) => item.trackId != null)}
+          onClick={onSaveAsPlaylist}
+        >
+          {t('music.saveAsPlaylist')}
+        </button>
+        <button
+          type="button"
+          className="text-xs underline"
+          onClick={() =>
+            onQueueChange({ ...emptyQueue, shuffle: queue.shuffle, repeat: queue.repeat })
+          }
+        >
+          {t('music.clearQueue')}
+        </button>
+        <button type="button" className="text-xs underline" onClick={onBrowse}>
+          {t('music.browse')}
+        </button>
+      </div>
+      {queue.items.length === 0 && (
+        <p className="text-sm text-muted-foreground">{t('music.queueEmpty')}</p>
+      )}
+      {queue.items.map((item, index) => (
+        <div
+          key={`${item.trackId ?? item.title}-${index}`}
+          draggable
+          onDragStart={() => setDragIndex(index)}
+          onDragOver={(event) => event.preventDefault()}
+          onDrop={() => {
+            if (dragIndex != null) onQueueChange(moveQueueItem(queue, dragIndex, index));
+            setDragIndex(null);
+          }}
+          className={`flex items-center gap-2 rounded-md px-2 py-1.5 hover:bg-muted ${index === queue.currentIndex ? 'bg-muted font-medium' : ''}`}
+        >
+          {item.artworkUrl ? (
+            <img src={item.artworkUrl} alt="" className="size-8 rounded" />
+          ) : (
+            <Disc3 className="size-8 shrink-0 text-muted-foreground" />
+          )}
+          <button
+            type="button"
+            className="min-w-0 flex-1 text-left"
+            onClick={() => onPlayItem(index, item)}
+          >
+            <span className="block truncate text-sm">{item.title}</span>
+            <span className="block truncate text-xs text-muted-foreground">
+              {item.artist} · {formatDuration(item.durationMs)}
+            </span>
+          </button>
+          <button
+            type="button"
+            aria-label={t('music.moveUp')}
+            disabled={index === 0}
+            onClick={() => onQueueChange(moveQueueItem(queue, index, index - 1))}
+          >
+            <ChevronUp className="size-4" />
+          </button>
+          <button
+            type="button"
+            aria-label={t('music.moveDown')}
+            disabled={index === queue.items.length - 1}
+            onClick={() => onQueueChange(moveQueueItem(queue, index, index + 1))}
+          >
+            <ChevronDown className="size-4" />
+          </button>
+          <button
+            type="button"
+            aria-label={t('music.removeFromQueue')}
+            onClick={() => onQueueChange(removeQueueItem(queue, index))}
+          >
+            <X className="size-4" />
+          </button>
+        </div>
+      ))}
+    </section>
+  );
+}
+
+export interface MusicPlaylistTrack {
+  id: number;
+  title: string;
+  artist: string;
+  artworkUrl: string | null;
+  durationMs: number | null;
+}
+
+interface PlaylistViewProps {
+  name: string;
+  trackIds: number[];
+  tracks: MusicPlaylistTrack[];
+  onPlay: (index: number) => void;
+  onRename: () => void;
+  onDuplicate: () => void;
+  onDelete: () => void;
+  onSetTracks: (trackIds: number[]) => void;
+  onBrowse: () => void;
+}
+
+export function MusicPlaylistView({
+  name,
+  trackIds,
+  tracks,
+  onPlay,
+  onRename,
+  onDuplicate,
+  onDelete,
+  onSetTracks,
+  onBrowse,
+}: PlaylistViewProps) {
+  const { t } = useTranslation();
+  const [dragIndex, setDragIndex] = useState<number | null>(null);
+  const formatDuration = formatMusicDuration;
+  return (
+    <section className="mb-4 rounded-lg border p-3">
+      <div className="mb-2 flex flex-wrap items-center gap-3">
+        <p className="text-sm font-medium">
+          {name} · {tracks.length} ·{' '}
+          {formatDuration(tracks.reduce((sum, track) => sum + (track.durationMs ?? 0), 0))}
+        </p>
+        <button
+          type="button"
+          className="flex items-center gap-1 text-xs underline"
+          disabled={!tracks.length}
+          onClick={() => onPlay(0)}
+        >
+          <Play className="size-3" /> {t('music.playAll')}
+        </button>
+        <button
+          type="button"
+          className="flex items-center gap-1 text-xs underline"
+          onClick={onRename}
+        >
+          <Pencil className="size-3" /> {t('music.rename')}
+        </button>
+        <button
+          type="button"
+          className="flex items-center gap-1 text-xs underline"
+          onClick={onDuplicate}
+        >
+          <Copy className="size-3" /> {t('music.duplicate')}
+        </button>
+        <button
+          type="button"
+          className="flex items-center gap-1 text-xs underline"
+          onClick={onDelete}
+        >
+          <Trash2 className="size-3" /> {t('music.delete')}
+        </button>
+        <button type="button" className="text-xs underline" onClick={onBrowse}>
+          {t('music.browse')}
+        </button>
+      </div>
+      {tracks.length === 0 && (
+        <p className="text-sm text-muted-foreground">{t('music.playlistEmpty')}</p>
+      )}
+      {tracks.map((track, index) => (
+        <div
+          key={`${track.id}-${index}`}
+          draggable
+          onDragStart={() => setDragIndex(index)}
+          onDragOver={(event) => event.preventDefault()}
+          onDrop={() => {
+            if (dragIndex == null || dragIndex === index) return;
+            const ids = [...trackIds];
+            const [moved] = ids.splice(dragIndex, 1);
+            if (moved != null) ids.splice(index, 0, moved);
+            onSetTracks(ids);
+            setDragIndex(null);
+          }}
+          className="flex items-center gap-2 rounded-md px-2 py-1.5 hover:bg-muted"
+        >
+          {track.artworkUrl ? (
+            <img src={track.artworkUrl} alt="" className="size-8 rounded" />
+          ) : (
+            <Disc3 className="size-8 shrink-0 text-muted-foreground" />
+          )}
+          <button type="button" className="min-w-0 flex-1 text-left" onClick={() => onPlay(index)}>
+            <span className="block truncate text-sm">{track.title}</span>
+            <span className="block truncate text-xs text-muted-foreground">
+              {track.artist} · {formatDuration(track.durationMs)}
+            </span>
+          </button>
+          <button
+            type="button"
+            aria-label={t('music.removeFromPlaylist')}
+            onClick={() => onSetTracks(trackIds.filter((_, i) => i !== index))}
+          >
+            <X className="size-4" />
+          </button>
+        </div>
+      ))}
+    </section>
+  );
+}

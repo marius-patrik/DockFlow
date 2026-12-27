@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { BrowserIconButton, BrowserIcons } from '@/components/browser/icons';
+import { PanelSidebar } from '@/components/PanelSidebar';
 import { Input } from '@/components/ui/input';
 import { Skeleton } from '@/components/ui/skeleton';
 import type { BrowserBookmark, BrowserDownload, BrowserHistoryEntry } from '@/lib/browser-client';
@@ -97,7 +98,12 @@ export function BrowserSidebar(props: BrowserSidebarProps) {
   );
 
   return (
-    <aside className="flex w-64 shrink-0 flex-col bg-(--shell-background) text-(--shell-foreground)">
+    <PanelSidebar
+      id="browser"
+      side="left"
+      defaultWidth={256}
+      className="flex flex-col bg-(--shell-background) text-(--shell-foreground)"
+    >
       <div className="flex shrink-0 flex-col gap-1.5 p-2 pb-1">
         <div className="flex items-center gap-1">
           {tabs.map((entry) => (
@@ -195,6 +201,6 @@ export function BrowserSidebar(props: BrowserSidebarProps) {
           </p>
         )}
       </div>
-    </aside>
+    </PanelSidebar>
   );
 }

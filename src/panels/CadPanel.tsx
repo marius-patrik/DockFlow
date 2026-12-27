@@ -4,6 +4,7 @@ import { Box, Circle, Download, Plus, Square, Trash2, Upload } from 'lucide-reac
 import { useCallback, useEffect, useRef, useState } from 'react';
 import * as Three from 'three';
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
+import { PanelSidebar } from '@/components/PanelSidebar';
 import { PanelError, PanelLoading, SignInRequired } from '@/components/PanelStates';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -526,7 +527,12 @@ export function CadPanel() {
 
   return (
     <div className="flex h-full min-h-0">
-      <aside className="flex w-64 shrink-0 flex-col gap-3 overflow-y-auto border-r border-border p-3">
+      <PanelSidebar
+        id="cad"
+        side="left"
+        defaultWidth={256}
+        className="flex flex-col gap-3 overflow-y-auto border-r border-border p-3"
+      >
         <Input
           value={name}
           aria-label="Design name"
@@ -898,7 +904,7 @@ export function CadPanel() {
             </ul>
           </div>
         )}
-      </aside>
+      </PanelSidebar>
       <div className="flex min-w-0 flex-1 flex-col">
         {error && (
           <PanelError title="CAD" error={error} onRetry={() => void runRecompute(design)} />

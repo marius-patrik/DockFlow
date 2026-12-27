@@ -233,9 +233,13 @@ parameter values. Every row must be a Dockflow parameter:
 - [x] Length vars carry min/max/step for editor sliders
 - [ ] Text vars (shadow, font stack, transform) get structured
   editors instead of free text
-- [ ] Var registry is the single source: CSS defaults generated
-  from / checked against the registry in verify (no unregistered
-  `--*` consumed in shell CSS, no registered var unconsumed)
+- [x] Registry/CSS drift gate in verify (`scripts/theme-drift.ts`):
+  registered defaults checked against `index.css` :root/.dark/.light,
+  profile-layer vars must be registered; pre-existing drift pinned in
+  `theme-drift-baseline.json`, may only shrink
+- [ ] CSS defaults generated from the registry (gate above is the
+  check; generation removes the duplicate), no unregistered `--*`
+  consumed in shell CSS, no registered var unconsumed
 - [ ] Token aliases/deprecation path for renamed vars in saved
   profiles (migration map)
 - [ ] Contrast pairs declared per token pair; editor warns below
@@ -260,7 +264,13 @@ parameter values. Every row must be a Dockflow parameter:
 - [x] Bar heights: `--chrome-titlebar-height`,
   `--chrome-statusbar-height`, element heights per bar
 - [x] Pinned placement enum incl. hidden; activity bar side
+- [x] Panel sidebar resize handles: shared `PanelSidebar`
+  (drag/arrow keys/double-click reset), per-panel persisted width
+  (`general.panelSidebarWidths`), handle vars
+  `--panel-sidebar-handle-*`; adopted by 3D/PCB/Music/CAD/Browser/
+  Document/PDF/Slide sidebars, remaining fixed sidebars migrate on touch
 - [ ] Region resize handles with per-region min/max width vars
+  (shell regions; panel sidebars done above)
 - [ ] Sidebar header/footer heights as vars (header exists)
 - [ ] Panel (bottom) default height + min/max vars
 - [ ] Split sash width / hover width / colour vars
@@ -309,11 +319,11 @@ parameter values. Every row must be a Dockflow parameter:
 - [x] Sidebar header size/weight/transform/letter-spacing vars
 - [x] Status bar font size var; chat font size/line height vars
 - [x] Editor/terminal font size settings
-- [ ] Type scale tokens (xs/sm/base/lg/xl/display) as vars
-- [ ] Font weight tokens (normal/medium/semibold/bold)
-- [ ] Line-height tokens per surface (UI, prose, code, list)
-- [ ] Letter-spacing tokens per role (header, label, body)
-- [ ] Serif/display font var (Claude profile headings)
+- [x] Type scale tokens `--text-xs…--text-4xl`, `--text-display` vars (Typography group, theme editor)
+- [x] Font weight tokens `--font-weight-normal/medium/semibold/bold`
+- [x] Line-height tokens `--leading-ui/prose/code/list`
+- [x] Letter-spacing tokens `--tracking-tighter…widest` + role `--tracking-header/label/body`
+- [x] Serif/display font vars `--font-serif`, `--font-display`
 - [ ] Font feature settings var (ligatures, tabular numbers)
 - [ ] Per-surface font family override (sidebar, tabs, status bar)
 - [ ] Text truncation/fade width var for tab/list labels
@@ -322,7 +332,7 @@ parameter values. Every row must be a Dockflow parameter:
 
 - [x] UI icon packs (animated/static), file icon packs
 - [x] Per-panel + per-file icon mappings, custom SVG icons
-- [x] Icon size + stroke width settings; colour mode + tint
+- [x] Icon size + stroke width settings; colour mode + tint; `--icon-size` (+xs/sm/lg/xl steps) drives every lucide/animated icon at its size-* ratio, `appearance.iconSize` feeds it
 - [x] Animate-icons toggle, reduced-motion respect
 - [x] Activity/dock icon size vars
 - [ ] Icon pack format documented + importable (VS Code product

@@ -1,6 +1,14 @@
 # Plan + contract: Music app (Spotify + Apple Music parity, personal files)
 
-Status: slice 1 implemented 2026-12-27 with recommended defaults (raw WebAudio,
+Status: slice 2 (queue/playlists) implemented 2026-12-27: persisted
+`music_queue` per account (item snapshots, context label, shuffle/repeat,
+debounced write-back, survives reload), queue view (play-next/append,
+drag+button reorder, jump, remove, clear, shuffle-in-place, dedupe,
+total duration, save-as-playlist), playlists sidebar + detail (create/
+rename/delete/duplicate, add-from-library, drag reorder, remove, play
+all, count+duration), transport next/prev/shuffle/repeat in panel +
+titlebar toolbar, auto-advance on ended. 14 parity boxes flipped
+(17 checked / 467 open). Slice 1 implemented 2026-12-27 with recommended defaults (raw WebAudio,
 ffmpeg/ffprobe system binaries for probe, hand-written MusicBrainz/Deezer/iTunes/
 LRCLIB clients, yt-dlp in ~/workspace/tools/music, aria2 system package; no new
 npm deps). Panel `music`, `music.*` tRPC auto-MCP, tables music_tracks/

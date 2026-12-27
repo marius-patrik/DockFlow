@@ -2,9 +2,9 @@ import { createHash, randomUUID } from 'node:crypto';
 import { mkdir, readdir, rename, rm, stat } from 'node:fs/promises';
 import path from 'node:path';
 import { TRPCError } from '@trpc/server';
-import { and, desc, eq } from 'drizzle-orm';
+import { and, desc, eq, inArray } from 'drizzle-orm';
 import { z } from 'zod';
-import { musicAcquisitions, musicPlaylists, musicTracks } from '../db/schema';
+import { musicAcquisitions, musicPlaylists, musicQueue, musicTracks } from '../db/schema';
 import { auth } from './auth';
 import { fetchUpstream } from './fetch-upstream';
 import {
@@ -228,6 +228,18 @@ async function acquire(
   }
 }
 
+/** Keep only ids the account owns, preserving order and duplicates. */
+async function ownedTrackIds(userId: string, ids: number[]): Promise<number[]> {
+  if (!ids.length) return [];
+  const db = requireDb();
+  const rows = await db
+    .select({ id: musicTracks.id })
+    .from(musicTracks)
+    .where(and(eq(musicTracks.userId, userId), inArray(musicTracks.id, [...new Set(ids)])));
+  const owned = new Set(rows.map((row) => row.id));
+  return ids.filter((id) => owned.has(id));
+}
+
 const trackInput = z.object({
   title: z.string().min(1).max(500),
   artist: z.string().max(500).default(''),
@@ -384,20 +396,160 @@ export const musicRouter = t.router({
     }),
   playlists: protectedProcedure.query(async ({ ctx }) => {
     const db = requireDb();
-    return db.select().from(musicPlaylists).where(eq(musicPlaylists.userId, ctx.session.user.id));
+    return db
+      .select()
+      .from(musicPlaylists)
+      .where(eq(musicPlaylists.userId, ctx.session.user.id))
+      .orderBy(musicPlaylists.createdAt);
   }),
   createPlaylist: protectedProcedure
     .input(
       z.object({
         name: z.string().min(1).max(200),
-        trackIds: z.array(z.number().int()).default([]),
+        trackIds: z.array(z.number().int()).max(5000).default([]),
       }),
     )
     .mutation(async ({ ctx, input }) => {
       const db = requireDb();
+      const trackIds = await ownedTrackIds(ctx.session.user.id, input.trackIds);
       const [row] = await db
         .insert(musicPlaylists)
-        .values({ userId: ctx.session.user.id, name: input.name, trackIds: input.trackIds })
+        .values({ userId: ctx.session.user.id, name: input.name, trackIds })
+        .returning();
+      return row;
+    }),
+  renamePlaylist: protectedProcedure
+    .input(z.object({ id: z.number().int(), name: z.string().min(1).max(200) }))
+    .mutation(async ({ ctx, input }) => {
+      const db = requireDb();
+      const [row] = await db
+        .update(musicPlaylists)
+        .set({ name: input.name, updatedAt: new Date() })
+        .where(and(eq(musicPlaylists.id, input.id), eq(musicPlaylists.userId, ctx.session.user.id)))
+        .returning();
+      if (!row) throw new TRPCError({ code: 'NOT_FOUND', message: 'Playlist not found' });
+      return row;
+    }),
+  deletePlaylist: protectedProcedure
+    .input(z.object({ id: z.number().int() }))
+    .mutation(async ({ ctx, input }) => {
+      const db = requireDb();
+      await db
+        .delete(musicPlaylists)
+        .where(
+          and(eq(musicPlaylists.id, input.id), eq(musicPlaylists.userId, ctx.session.user.id)),
+        );
+      return { ok: true };
+    }),
+  duplicatePlaylist: protectedProcedure
+    .input(z.object({ id: z.number().int() }))
+    .mutation(async ({ ctx, input }) => {
+      const db = requireDb();
+      const [source] = await db
+        .select()
+        .from(musicPlaylists)
+        .where(and(eq(musicPlaylists.id, input.id), eq(musicPlaylists.userId, ctx.session.user.id)))
+        .limit(1);
+      if (!source) throw new TRPCError({ code: 'NOT_FOUND', message: 'Playlist not found' });
+      const [row] = await db
+        .insert(musicPlaylists)
+        .values({
+          userId: ctx.session.user.id,
+          name: `${source.name} copy`.slice(0, 200),
+          trackIds: source.trackIds,
+        })
+        .returning();
+      return row;
+    }),
+  /** Replace a playlist's ordered track list (add/remove/reorder/dedupe
+   * all funnel here); ids not owned by the account are dropped. */
+  setPlaylistTracks: protectedProcedure
+    .input(z.object({ id: z.number().int(), trackIds: z.array(z.number().int()).max(5000) }))
+    .mutation(async ({ ctx, input }) => {
+      const db = requireDb();
+      const trackIds = await ownedTrackIds(ctx.session.user.id, input.trackIds);
+      const [row] = await db
+        .update(musicPlaylists)
+        .set({ trackIds, updatedAt: new Date() })
+        .where(and(eq(musicPlaylists.id, input.id), eq(musicPlaylists.userId, ctx.session.user.id)))
+        .returning();
+      if (!row) throw new TRPCError({ code: 'NOT_FOUND', message: 'Playlist not found' });
+      return row;
+    }),
+  addToPlaylist: protectedProcedure
+    .input(z.object({ id: z.number().int(), trackIds: z.array(z.number().int()).min(1).max(500) }))
+    .mutation(async ({ ctx, input }) => {
+      const db = requireDb();
+      const [playlist] = await db
+        .select()
+        .from(musicPlaylists)
+        .where(and(eq(musicPlaylists.id, input.id), eq(musicPlaylists.userId, ctx.session.user.id)))
+        .limit(1);
+      if (!playlist) throw new TRPCError({ code: 'NOT_FOUND', message: 'Playlist not found' });
+      const existing = Array.isArray(playlist.trackIds) ? (playlist.trackIds as number[]) : [];
+      const additions = await ownedTrackIds(ctx.session.user.id, input.trackIds);
+      const [row] = await db
+        .update(musicPlaylists)
+        .set({ trackIds: [...existing, ...additions].slice(0, 5000), updatedAt: new Date() })
+        .where(eq(musicPlaylists.id, input.id))
+        .returning();
+      return row;
+    }),
+  queue: protectedProcedure.query(async ({ ctx }) => {
+    const db = requireDb();
+    const [row] = await db
+      .select()
+      .from(musicQueue)
+      .where(eq(musicQueue.userId, ctx.session.user.id))
+      .limit(1);
+    return (
+      row ?? {
+        userId: ctx.session.user.id,
+        items: [],
+        currentIndex: -1,
+        contextLabel: '',
+        shuffle: false,
+        repeat: 'off',
+        updatedAt: new Date(),
+      }
+    );
+  }),
+  setQueue: protectedProcedure
+    .input(
+      z.object({
+        items: z
+          .array(
+            z.object({
+              trackId: z.number().int().nullable(),
+              title: z.string().min(1).max(500),
+              artist: z.string().max(500),
+              artworkUrl: z.string().max(2000).nullable(),
+              url: z.string().max(4000).nullable(),
+              durationMs: z.number().int().nullable(),
+            }),
+          )
+          .max(1000),
+        currentIndex: z.number().int().min(-1).max(999),
+        contextLabel: z.string().max(200).default(''),
+        shuffle: z.boolean().default(false),
+        repeat: z.enum(['off', 'all', 'one']).default('off'),
+      }),
+    )
+    .mutation(async ({ ctx, input }) => {
+      const db = requireDb();
+      const values = {
+        userId: ctx.session.user.id,
+        items: input.items,
+        currentIndex: Math.min(input.currentIndex, input.items.length - 1),
+        contextLabel: input.contextLabel,
+        shuffle: input.shuffle,
+        repeat: input.repeat,
+        updatedAt: new Date(),
+      };
+      const [row] = await db
+        .insert(musicQueue)
+        .values(values)
+        .onConflictDoUpdate({ target: musicQueue.userId, set: values })
         .returning();
       return row;
     }),

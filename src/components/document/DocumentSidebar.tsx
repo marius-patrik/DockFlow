@@ -2,6 +2,7 @@ import { BookTextIcon, MessageSquareIcon, SettingsIcon } from 'lucide-animated';
 import { Check, Trash2 } from 'lucide-react';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
+import { PanelSidebar } from '@/components/PanelSidebar';
 import { HoverAnimatedIcon } from '@/components/pdf/animated-icon';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -60,7 +61,12 @@ export function DocumentSidebar({
   ];
 
   return (
-    <aside className="flex w-56 shrink-0 flex-col bg-(--shell-background) text-(--shell-foreground)">
+    <PanelSidebar
+      id="document"
+      side="left"
+      defaultWidth={224}
+      className="flex flex-col bg-(--shell-background) text-(--shell-foreground)"
+    >
       <div className="flex shrink-0 items-center gap-0.5 p-2 pb-1" role="tablist">
         {tabs.map(({ id, label, icon }) => (
           <Button
@@ -305,6 +311,6 @@ export function DocumentSidebar({
           </div>
         ) : null}
       </div>
-    </aside>
+    </PanelSidebar>
   );
 }

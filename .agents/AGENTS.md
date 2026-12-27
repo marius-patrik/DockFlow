@@ -277,7 +277,12 @@ medians (`scripts/latency-check.ts`, 4x regression gate).
   accent, density, highlight and <html> attribute changes.
 - Shell layout edit mode: element registry `src/lib/shell-layout.ts`,
   config persisted `general.shellLayout`; seeded from location settings
-  until first edit.
+  until first edit. Right-clicking any shell element (instance wrapper
+  `data-shell-instance`, or a pinned-apps surface) offers Configure…
+  (edit mode, element selected; inspector shows instance flex/style
+  plus every global setting the element owns via `settingsKeys` on its
+  registry def) and Remove element (pinned surfaces hide via
+  `general.pinnedPlacement: hidden`); re-add from the edit palette.
 - Pinned apps placement (`general.pinnedPlacement`, ADR-0025): sidebar |
   activity-bar (left/right/top/bottom/hidden, independent of main
   sidebar) | dock-floating (macOS, bottom/left/right, magnification
@@ -715,6 +720,20 @@ medians (`scripts/latency-check.ts`, 4x regression gate).
 
 Older entries: `docs/maintenance-log-archive.md`.
 - 2026-12-27 Video slice 2: ABR ladder, burn-in, deinterlace/adjustments, snapshot/storyboard.
+- 2026-12-27 Music slice 2 (queue/playlists, slot-6 worktree):
+  `music_queue` table (per account, item snapshots so catalogue
+  previews queue, context label, shuffle/repeat; internal-table
+  guard), `music.queue/setQueue` + playlist rename/delete/duplicate/
+  setPlaylistTracks/addToPlaylist (owned-id validation) auto-MCP.
+  Pure queue ops `src/lib/music-queue.ts` + smoke
+  `scripts/music-queue-smoke.ts` (19 checks). Panel: playlists
+  sidebar + detail, queue view (drag/button reorder, jump, dedupe,
+  shuffle-in-place, save-as-playlist), play-next/append from library
+  + catalogue, transport next/prev/shuffle/repeat (panel + toolbar),
+  auto-advance on ended, debounced queue persistence. Views in
+  `src/components/music/music-queue-playlist-views.tsx`. EN/CS/SK.
+  14 parity boxes flipped (17/467 remain open). Needs `music_queue`
+  table created + API restart on merge.
 - 2026-12-27 LSP slice 0+1 live (contract `docs/plans/lsp.md`, ADR-0031
   Accepted; native Monaco client + `vscode-languageserver-protocol`
   types): server host `src/server/lsp/` (one process per

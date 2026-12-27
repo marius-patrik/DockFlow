@@ -55,6 +55,13 @@ export interface ContextTarget {
   panelId?: string;
   payload: Record<string, string>;
   element: HTMLElement | null;
+  /**
+   * Shell element this click landed inside, if any (titlebar / status
+   * bar / sidebar instance, or a pinned-apps surface). Drives the
+   * Configure… / Remove element context actions on every shell element,
+   * whatever inner target (file, input, …) was clicked.
+   */
+  shellElement?: { elementId: string; instanceId?: string };
 }
 
 export type ContextActionProvider = (target: ContextTarget) => ToolbarAction[] | null;
@@ -88,7 +95,18 @@ function payloadOf(element: HTMLElement): Record<string, string> {
  */
 export function resolveContextTarget(target: HTMLElement | null): ContextTarget {
   if (!target) return { type: 'empty', payload: {}, element: null };
+  const shellHost = target.closest<HTMLElement>('[data-shell-element]');
+  const shellElement = shellHost?.dataset.shellElement
+    ? {
+        elementId: shellHost.dataset.shellElement,
+        instanceId: shellHost.dataset.shellInstance || undefined,
+      }
+    : undefined;
+  const resolved = resolveInnerContextTarget(target);
+  return shellElement ? { ...resolved, shellElement } : resolved;
+}
 
+function resolveInnerContextTarget(target: HTMLElement): ContextTarget {
   const declared = target.closest<HTMLElement>('[data-ctx-type]');
   if (declared) {
     const payload = payloadOf(declared);

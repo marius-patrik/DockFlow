@@ -1,0 +1,657 @@
+import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
+import { cn } from 'cn';
+import {
+  Building2,
+  Eye,
+  EyeOff,
+  GitFork,
+  Link2,
+  Lock,
+  MapPin,
+  Pencil,
+  Plus,
+  Star,
+  UserMinus,
+  UserPlus,
+} from 'lucide-react';
+import { useState } from 'react';
+import { PanelError } from '@/components/PanelStates';
+import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
+import { Badge } from '@/components/ui/badge';
+import { Button } from '@/components/ui/button';
+import {
+  Dialog,
+  DialogContent,
+  DialogFooter,
+  DialogHeader,
+  DialogTitle,
+} from '@/components/ui/dialog';
+import { Input } from '@/components/ui/input';
+import { ScrollArea } from '@/components/ui/scroll-area';
+import { Skeleton } from '@/components/ui/skeleton';
+import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
+import { Textarea } from '@/components/ui/textarea';
+import { toast } from '@/components/ui/toast';
+import type { GitHubRoute } from '@/lib/github-route';
+import { useTRPC } from '@/lib/trpc';
+import { relativeTime, splitRepo } from './shared';
+
+type Navigate = (route: GitHubRoute) => void;
+
+function RepoRows({
+  items,
+  navigate,
+  empty,
+}: {
+  items: Array<{
+    fullName: string;
+    description: string | null;
+    language: string | null;
+    stars: number;
+    forks: number;
+    private: boolean;
+    pushedAt: string | null;
+  }>;
+  navigate: Navigate;
+  empty: string;
+}) {
+  if (!items.length) return <p className="px-3 py-2 text-sm text-muted-foreground">{empty}</p>;
+  return (
+    <div className="grid gap-0.5 p-2">
+      {items.map((repo) => (
+        <button
+          key={repo.fullName}
+          type="button"
+          className="grid min-w-0 gap-0.5 rounded-md px-2 py-1.5 text-left hover:bg-accent"
+          onClick={() => navigate({ kind: 'repo', repo: repo.fullName, tab: 'overview' })}
+        >
+          <span className="flex min-w-0 items-center gap-2 text-sm font-medium">
+            <span className="truncate">{repo.fullName}</span>
+            {repo.private ? (
+              <Badge variant="outline">
+                <Lock className="size-3" /> private
+              </Badge>
+            ) : null}
+          </span>
+          {repo.description ? (
+            <span className="truncate text-xs text-muted-foreground">{repo.description}</span>
+          ) : null}
+          <span className="flex gap-3 text-xs text-muted-foreground">
+            {repo.language ? <span>{repo.language}</span> : null}
+            <span className="inline-flex items-center gap-1">
+              <Star className="size-3" /> {repo.stars}
+            </span>
+            <span className="inline-flex items-center gap-1">
+              <GitFork className="size-3" /> {repo.forks}
+            </span>
+            {repo.pushedAt ? <span>pushed {relativeTime(repo.pushedAt)}</span> : null}
+          </span>
+        </button>
+      ))}
+    </div>
+  );
+}
+
+function UserRows({
+  items,
+  navigate,
+  empty,
+}: {
+  items: Array<{ login: string; avatarUrl: string } | null>;
+  navigate: Navigate;
+  empty: string;
+}) {
+  const users = items.filter((user) => user != null);
+  if (!users.length) return <p className="px-3 py-2 text-sm text-muted-foreground">{empty}</p>;
+  return (
+    <div className="grid gap-0.5 p-2">
+      {users.map((user) => (
+        <button
+          key={user.login}
+          type="button"
+          className="flex min-w-0 items-center gap-2 rounded-md px-2 py-1.5 text-left text-sm hover:bg-accent"
+          onClick={() => navigate({ kind: 'profile', login: user.login })}
+        >
+          <Avatar className="size-6 rounded-full">
+            <AvatarImage src={user.avatarUrl} alt="" />
+            <AvatarFallback className="text-[9px]">
+              {user.login.slice(0, 2).toUpperCase()}
+            </AvatarFallback>
+          </Avatar>
+          <span className="truncate font-medium">{user.login}</span>
+        </button>
+      ))}
+    </div>
+  );
+}
+
+/** Profile page: identity, pinned repos, contributions, social lists. */
+export function ProfileView({ login, navigate }: { login: string; navigate: Navigate }) {
+  const trpc = useTRPC();
+  const queryClient = useQueryClient();
+  const [tab, setTab] = useState('overview');
+  const profile = useQuery(
+    trpc.integrations.githubProfile.queryOptions(login ? { login } : undefined),
+  );
+  const resolved = profile.data?.login ?? login;
+  const starred = useQuery({
+    ...trpc.integrations.githubStarred.queryOptions({ login: resolved || undefined }),
+    enabled: tab === 'starred' && Boolean(resolved),
+  });
+  const watching = useQuery({
+    ...trpc.integrations.githubWatching.queryOptions({}),
+    enabled: tab === 'watching',
+  });
+  const followers = useQuery({
+    ...trpc.integrations.githubFollowers.queryOptions({ login: resolved }),
+    enabled: tab === 'followers' && Boolean(resolved),
+  });
+  const following = useQuery({
+    ...trpc.integrations.githubFollowing.queryOptions({ login: resolved }),
+    enabled: tab === 'following' && Boolean(resolved),
+  });
+  const rateLimit = useQuery({
+    ...trpc.integrations.githubRateLimit.queryOptions(),
+    enabled: tab === 'overview' && Boolean(profile.data?.isViewer),
+  });
+  const setFollowing = useMutation(
+    trpc.integrations.githubSetFollowing.mutationOptions({
+      onSuccess: () => void queryClient.invalidateQueries(trpc.integrations.pathFilter()),
+      onError: (error) =>
+        toast.add({ title: 'Could not update follow', description: error.message }),
+    }),
+  );
+
+  if (profile.isPending)
+    return (
+      <div className="grid gap-2 p-3">
+        <Skeleton className="h-16 w-16 rounded-full" />
+        <Skeleton className="h-5 w-1/3" />
+        <Skeleton className="h-4 w-1/2" />
+      </div>
+    );
+  if (profile.isError) return <PanelError title="Could not load profile" error={profile.error} />;
+  const info = profile.data;
+  const maxWeek = Math.max(1, ...(info.contributions?.weeks ?? [1]));
+
+  return (
+    <div className="flex min-h-0 min-w-0 flex-1 flex-col">
+      <ScrollArea className="min-h-0 flex-1">
+        <div className="grid gap-3 px-3 py-3">
+          <div className="flex min-w-0 flex-wrap items-start gap-3">
+            <Avatar className="size-16 rounded-full">
+              <AvatarImage src={info.avatarUrl} alt="" />
+              <AvatarFallback>{info.login.slice(0, 2).toUpperCase()}</AvatarFallback>
+            </Avatar>
+            <div className="grid min-w-0 gap-0.5">
+              <h2 className="truncate text-base font-semibold">{info.name ?? info.login}</h2>
+              <p className="text-sm text-muted-foreground">@{info.login}</p>
+              {info.bio ? <p className="text-sm">{info.bio}</p> : null}
+              <div className="flex flex-wrap gap-3 text-xs text-muted-foreground">
+                {info.company ? (
+                  <span className="inline-flex items-center gap-1">
+                    <Building2 className="size-3.5" /> {info.company}
+                  </span>
+                ) : null}
+                {info.location ? (
+                  <span className="inline-flex items-center gap-1">
+                    <MapPin className="size-3.5" /> {info.location}
+                  </span>
+                ) : null}
+                {info.blog ? (
+                  <span className="inline-flex items-center gap-1">
+                    <Link2 className="size-3.5" /> {info.blog}
+                  </span>
+                ) : null}
+              </div>
+              <p className="text-xs text-muted-foreground">
+                {info.followers} followers · {info.following} following · {info.publicRepos} public
+                repos · {info.publicGists} gists
+              </p>
+            </div>
+            {!info.isViewer ? (
+              <Button
+                size="sm"
+                variant={info.viewerIsFollowing ? 'outline' : 'default'}
+                className="ml-auto"
+                disabled={setFollowing.isPending}
+                onClick={() =>
+                  setFollowing.mutate({ login: info.login, follow: !info.viewerIsFollowing })
+                }
+              >
+                {info.viewerIsFollowing ? (
+                  <>
+                    <UserMinus className="size-3.5" /> Unfollow
+                  </>
+                ) : (
+                  <>
+                    <UserPlus className="size-3.5" /> Follow
+                  </>
+                )}
+              </Button>
+            ) : null}
+          </div>
+
+          {info.contributions ? (
+            <div className="grid gap-1">
+              <p className="text-xs text-muted-foreground">
+                {info.contributions.total} contributions in the last year
+              </p>
+              <div className="flex h-10 items-end gap-px" aria-hidden>
+                {info.contributions.weeks.map((count, index) => (
+                  <div
+                    // biome-ignore lint/suspicious/noArrayIndexKey: weekly series, position is identity
+                    key={index}
+                    className="min-w-0 flex-1 rounded-sm bg-success/70"
+                    style={{ height: `${Math.max(4, (count / maxWeek) * 100)}%` }}
+                    title={`${count} contributions`}
+                  />
+                ))}
+              </div>
+            </div>
+          ) : null}
+
+          {info.isViewer && rateLimit.data ? (
+            <p className="text-xs text-muted-foreground">
+              API rate limit: {rateLimit.data.core.remaining}/{rateLimit.data.core.limit} core,{' '}
+              {rateLimit.data.search.remaining}/{rateLimit.data.search.limit} search,{' '}
+              {rateLimit.data.graphql.remaining}/{rateLimit.data.graphql.limit} GraphQL · resets{' '}
+              {new Date(rateLimit.data.core.resetAt).toLocaleTimeString()}
+            </p>
+          ) : null}
+
+          <Tabs value={tab} onValueChange={setTab}>
+            <TabsList className="w-fit max-w-full flex-wrap justify-start">
+              <TabsTrigger value="overview">Pinned</TabsTrigger>
+              <TabsTrigger value="starred">Starred</TabsTrigger>
+              {info.isViewer ? <TabsTrigger value="watching">Watching</TabsTrigger> : null}
+              <TabsTrigger value="followers">Followers</TabsTrigger>
+              <TabsTrigger value="following">Following</TabsTrigger>
+            </TabsList>
+            <TabsContent value="overview">
+              <RepoRows
+                items={info.pinned.map((repo) => ({ ...repo, pushedAt: null }))}
+                navigate={navigate}
+                empty="No pinned repositories."
+              />
+            </TabsContent>
+            <TabsContent value="starred">
+              {starred.isPending ? (
+                <Skeleton className="m-2 h-16" />
+              ) : starred.isError ? (
+                <PanelError title="Could not load starred" error={starred.error} />
+              ) : (
+                <RepoRows
+                  items={starred.data.items}
+                  navigate={navigate}
+                  empty="No starred repositories."
+                />
+              )}
+            </TabsContent>
+            <TabsContent value="watching">
+              {watching.isPending ? (
+                <Skeleton className="m-2 h-16" />
+              ) : watching.isError ? (
+                <PanelError title="Could not load watching" error={watching.error} />
+              ) : (
+                <RepoRows
+                  items={watching.data.items}
+                  navigate={navigate}
+                  empty="Not watching any repositories."
+                />
+              )}
+            </TabsContent>
+            <TabsContent value="followers">
+              {followers.isPending ? (
+                <Skeleton className="m-2 h-16" />
+              ) : followers.isError ? (
+                <PanelError title="Could not load followers" error={followers.error} />
+              ) : (
+                <UserRows items={followers.data.items} navigate={navigate} empty="No followers." />
+              )}
+            </TabsContent>
+            <TabsContent value="following">
+              {following.isPending ? (
+                <Skeleton className="m-2 h-16" />
+              ) : following.isError ? (
+                <PanelError title="Could not load following" error={following.error} />
+              ) : (
+                <UserRows
+                  items={following.data.items}
+                  navigate={navigate}
+                  empty="Not following anyone."
+                />
+              )}
+            </TabsContent>
+          </Tabs>
+        </div>
+      </ScrollArea>
+    </div>
+  );
+}
+
+/** Star / watch / fork buttons for the repository header. */
+export function RepoSocialActions({
+  fullName,
+  navigate,
+}: {
+  fullName: string;
+  navigate: Navigate;
+}) {
+  const trpc = useTRPC();
+  const queryClient = useQueryClient();
+  const base = splitRepo(fullName);
+  const [forkOpen, setForkOpen] = useState(false);
+  const [forkOrg, setForkOrg] = useState('');
+  const [forkName, setForkName] = useState('');
+  const [defaultBranchOnly, setDefaultBranchOnly] = useState(false);
+  const social = useQuery(trpc.integrations.githubRepoSocial.queryOptions(base));
+  const invalidate = () => void queryClient.invalidateQueries(trpc.integrations.pathFilter());
+  const onError = (title: string) => (error: Error) =>
+    toast.add({ title, description: error.message });
+  const setStarred = useMutation(
+    trpc.integrations.githubSetStarred.mutationOptions({
+      onSuccess: invalidate,
+      onError: onError('Could not update star'),
+    }),
+  );
+  const setWatching = useMutation(
+    trpc.integrations.githubSetWatching.mutationOptions({
+      onSuccess: invalidate,
+      onError: onError('Could not update watch'),
+    }),
+  );
+  const fork = useMutation(
+    trpc.integrations.githubForkRepo.mutationOptions({
+      onSuccess: (data) => {
+        setForkOpen(false);
+        invalidate();
+        toast.add({ title: `Forked to ${data.fullName}` });
+        navigate({ kind: 'repo', repo: data.fullName, tab: 'overview' });
+      },
+      onError: onError('Could not fork repository'),
+    }),
+  );
+  const state = social.data;
+  return (
+    <>
+      <span className="flex items-center gap-1">
+        <Button
+          size="sm"
+          variant="outline"
+          className="h-7 px-2"
+          disabled={!state || setStarred.isPending}
+          aria-pressed={state?.starred}
+          onClick={() => state && setStarred.mutate({ ...base, starred: !state.starred })}
+        >
+          <Star className={cn('size-3.5', state?.starred && 'fill-current text-warning')} />
+          {state?.starred ? 'Starred' : 'Star'}
+        </Button>
+        <Button
+          size="sm"
+          variant="outline"
+          className="h-7 px-2"
+          disabled={!state || setWatching.isPending}
+          aria-pressed={state?.watching}
+          onClick={() => state && setWatching.mutate({ ...base, watching: !state.watching })}
+        >
+          {state?.watching ? <EyeOff className="size-3.5" /> : <Eye className="size-3.5" />}
+          {state?.watching ? 'Unwatch' : 'Watch'}
+        </Button>
+        <Button size="sm" variant="outline" className="h-7 px-2" onClick={() => setForkOpen(true)}>
+          <GitFork className="size-3.5" /> Fork
+        </Button>
+      </span>
+      <Dialog open={forkOpen} onOpenChange={setForkOpen}>
+        <DialogContent>
+          <DialogHeader>
+            <DialogTitle>Fork {fullName}</DialogTitle>
+          </DialogHeader>
+          <div className="grid gap-2">
+            <Input
+              value={forkOrg}
+              onChange={(event) => setForkOrg(event.target.value)}
+              placeholder="Organization (optional, defaults to your account)"
+            />
+            <Input
+              value={forkName}
+              onChange={(event) => setForkName(event.target.value)}
+              placeholder="Fork name (optional)"
+            />
+            <label className="flex items-center gap-2 text-sm">
+              <input
+                type="checkbox"
+                checked={defaultBranchOnly}
+                onChange={(event) => setDefaultBranchOnly(event.target.checked)}
+              />
+              Copy the default branch only
+            </label>
+          </div>
+          <DialogFooter>
+            <Button variant="ghost" onClick={() => setForkOpen(false)}>
+              Cancel
+            </Button>
+            <Button
+              disabled={fork.isPending}
+              onClick={() =>
+                fork.mutate({
+                  ...base,
+                  organization: forkOrg.trim() || undefined,
+                  name: forkName.trim() || undefined,
+                  defaultBranchOnly,
+                })
+              }
+            >
+              Fork repository
+            </Button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
+    </>
+  );
+}
+
+/** Topics editor button + dialog for the repository header. */
+export function TopicsEditor({ fullName, topics }: { fullName: string; topics: string[] }) {
+  const trpc = useTRPC();
+  const queryClient = useQueryClient();
+  const [open, setOpen] = useState(false);
+  const [draft, setDraft] = useState('');
+  const update = useMutation(
+    trpc.integrations.githubUpdateTopics.mutationOptions({
+      onSuccess: () => {
+        setOpen(false);
+        void queryClient.invalidateQueries(trpc.integrations.pathFilter());
+        toast.add({ title: 'Topics updated' });
+      },
+      onError: (error) =>
+        toast.add({ title: 'Could not update topics', description: error.message }),
+    }),
+  );
+  return (
+    <>
+      <Button
+        size="sm"
+        variant="ghost"
+        className="h-6 px-1.5 text-xs"
+        onClick={() => {
+          setDraft(topics.join(', '));
+          setOpen(true);
+        }}
+      >
+        <Pencil className="size-3" /> Topics
+      </Button>
+      <Dialog open={open} onOpenChange={setOpen}>
+        <DialogContent>
+          <DialogHeader>
+            <DialogTitle>Topics for {fullName}</DialogTitle>
+          </DialogHeader>
+          <div className="grid gap-2">
+            <Input
+              value={draft}
+              onChange={(event) => setDraft(event.target.value)}
+              placeholder="topic-one, topic-two"
+            />
+            <p className="text-xs text-muted-foreground">
+              Comma-separated, up to 20. Lowercase letters, numbers and hyphens.
+            </p>
+          </div>
+          <DialogFooter>
+            <Button variant="ghost" onClick={() => setOpen(false)}>
+              Cancel
+            </Button>
+            <Button
+              disabled={update.isPending}
+              onClick={() =>
+                update.mutate({
+                  ...splitRepo(fullName),
+                  topics: draft
+                    .split(',')
+                    .map((topic) => topic.trim())
+                    .filter(Boolean),
+                })
+              }
+            >
+              Save topics
+            </Button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
+    </>
+  );
+}
+
+/** Create-repository button + dialog for the repository list. */
+export function CreateRepoButton({ navigate }: { navigate: Navigate }) {
+  const trpc = useTRPC();
+  const queryClient = useQueryClient();
+  const [open, setOpen] = useState(false);
+  const [name, setName] = useState('');
+  const [description, setDescription] = useState('');
+  const [org, setOrg] = useState('');
+  const [isPrivate, setIsPrivate] = useState(true);
+  const [autoInit, setAutoInit] = useState(false);
+  const [gitignore, setGitignore] = useState('');
+  const [license, setLicense] = useState('');
+  const create = useMutation(
+    trpc.integrations.githubCreateRepo.mutationOptions({
+      onSuccess: (data) => {
+        setOpen(false);
+        void queryClient.invalidateQueries(trpc.integrations.pathFilter());
+        toast.add({ title: `Created ${data.fullName}` });
+        navigate({ kind: 'repo', repo: data.fullName, tab: 'overview' });
+      },
+      onError: (error) =>
+        toast.add({ title: 'Could not create repository', description: error.message }),
+    }),
+  );
+  return (
+    <>
+      <Button size="sm" variant="outline" className="h-7 px-2" onClick={() => setOpen(true)}>
+        <Plus className="size-3.5" /> New
+      </Button>
+      <Dialog open={open} onOpenChange={setOpen}>
+        <DialogContent>
+          <DialogHeader>
+            <DialogTitle>Create repository</DialogTitle>
+          </DialogHeader>
+          <div className="grid gap-2">
+            <Input
+              value={name}
+              onChange={(event) => setName(event.target.value)}
+              placeholder="Repository name"
+            />
+            <Textarea
+              value={description}
+              onChange={(event) => setDescription(event.target.value)}
+              placeholder="Description (optional)"
+              rows={2}
+            />
+            <Input
+              value={org}
+              onChange={(event) => setOrg(event.target.value)}
+              placeholder="Organization (optional, defaults to your account)"
+            />
+            <div className="grid grid-cols-2 gap-2">
+              <Input
+                value={gitignore}
+                onChange={(event) => setGitignore(event.target.value)}
+                placeholder=".gitignore template (e.g. Node)"
+              />
+              <Input
+                value={license}
+                onChange={(event) => setLicense(event.target.value)}
+                placeholder="License template (e.g. mit)"
+              />
+            </div>
+            <label className="flex items-center gap-2 text-sm">
+              <input
+                type="checkbox"
+                checked={isPrivate}
+                onChange={(event) => setIsPrivate(event.target.checked)}
+              />
+              Private repository
+            </label>
+            <label className="flex items-center gap-2 text-sm">
+              <input
+                type="checkbox"
+                checked={autoInit}
+                onChange={(event) => setAutoInit(event.target.checked)}
+              />
+              Initialize with a README
+            </label>
+          </div>
+          <DialogFooter>
+            <Button variant="ghost" onClick={() => setOpen(false)}>
+              Cancel
+            </Button>
+            <Button
+              disabled={!name.trim() || create.isPending}
+              onClick={() =>
+                create.mutate({
+                  name: name.trim(),
+                  description,
+                  private: isPrivate,
+                  autoInit,
+                  org: org.trim() || undefined,
+                  gitignoreTemplate: gitignore.trim() || undefined,
+                  licenseTemplate: license.trim() || undefined,
+                })
+              }
+            >
+              Create repository
+            </Button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
+    </>
+  );
+}
+
+/** Star toggle for repository list rows (state fetched per row). */
+export function StarToggle({ fullName }: { fullName: string }) {
+  const trpc = useTRPC();
+  const queryClient = useQueryClient();
+  const base = splitRepo(fullName);
+  const social = useQuery(trpc.integrations.githubRepoSocial.queryOptions(base));
+  const setStarred = useMutation(
+    trpc.integrations.githubSetStarred.mutationOptions({
+      onSuccess: () => void queryClient.invalidateQueries(trpc.integrations.pathFilter()),
+      onError: (error) => toast.add({ title: 'Could not update star', description: error.message }),
+    }),
+  );
+  const starred = social.data?.starred;
+  return (
+    <Button
+      size="sm"
+      variant="ghost"
+      className="h-6 shrink-0 px-1"
+      disabled={starred === undefined || setStarred.isPending}
+      aria-pressed={starred}
+      aria-label={starred ? `Unstar ${fullName}` : `Star ${fullName}`}
+      onClick={() => starred !== undefined && setStarred.mutate({ ...base, starred: !starred })}
+    >
+      <Star className={cn('size-3.5', starred && 'fill-current text-warning')} />
+    </Button>
+  );
+}

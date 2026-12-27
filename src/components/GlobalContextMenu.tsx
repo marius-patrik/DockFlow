@@ -17,6 +17,7 @@ import {
   Scissors,
   SquareDashed,
   TextSelect,
+  Trash2,
 } from 'lucide-react';
 import { type ReactNode, useEffect, useState } from 'react';
 import {
@@ -28,6 +29,7 @@ import {
   Settings,
   X,
 } from '@/components/AnimatedIcon';
+import { removeShellElementInstance } from '@/components/ShellLayout';
 import { ToolbarDropdownItems } from '@/components/toolbar-items';
 import {
   DropdownMenu,
@@ -94,6 +96,7 @@ import {
   toggleSecondarySidebar,
 } from '@/lib/layout';
 import { updateSettingsValues, useSetting } from '@/lib/settings';
+import { findShellElementInstance, SHELL_ELEMENT_MAP } from '@/lib/shell-layout';
 import {
   getToolbarContributions,
   groupContextActions,
@@ -671,6 +674,65 @@ export function GlobalContextMenu({ onOpenPalette }: { onOpenPalette: () => void
   const editLayoutItem =
     editLayoutItems.length > 0 ? <ToolbarDropdownItems items={editLayoutItems} /> : null;
 
+  // Any shell element (titlebar / status bar / sidebar instance or a
+  // pinned-apps surface): Configure… opens layout edit mode with the
+  // element selected — inspector carries its instance settings plus
+  // every global setting it owns — and Remove element deletes it
+  // (pinned surfaces hide via their placement setting). Re-add from
+  // Edit shell layout's palette.
+  const shellElementInfo = targetInfo?.shellElement;
+  const shellElementDef = shellElementInfo
+    ? SHELL_ELEMENT_MAP.get(shellElementInfo.elementId)
+    : undefined;
+  const shellElementActions: ToolbarAction[] = shellElementInfo
+    ? [
+        {
+          id: 'shell.configure-element',
+          label: `Configure ${shellElementDef?.label ?? shellElementInfo.elementId}…`,
+          icon: Settings,
+          onSelect: () => {
+            const config = useAppStore.getState().shellLayout;
+            const found = shellElementInfo.instanceId
+              ? { instance: { instanceId: shellElementInfo.instanceId } }
+              : findShellElementInstance(config, shellElementInfo.elementId);
+            if (found) {
+              useAppStore.getState().setSelectedShellInstance(found.instance.instanceId);
+            }
+            setShellEditMode(true);
+          },
+        },
+        {
+          id: 'shell.remove-element',
+          label: 'Remove element',
+          icon: Trash2,
+          separatorBefore: false,
+          onSelect: () => {
+            if (shellElementInfo.instanceId) {
+              removeShellElementInstance(shellElementInfo.instanceId);
+            } else if (shellElementInfo.elementId === 'pinned-list') {
+              updateSettingsValues({ 'general.pinnedPlacement': 'hidden' });
+            } else {
+              const found = findShellElementInstance(
+                useAppStore.getState().shellLayout,
+                shellElementInfo.elementId,
+              );
+              if (found) removeShellElementInstance(found.instance.instanceId);
+            }
+            toast.add({
+              title: `${shellElementDef?.label ?? 'Element'} removed`,
+              description: 'Re-add it from Edit shell layout.',
+            });
+          },
+        },
+      ]
+    : [];
+  const shellElementItems =
+    shellElementActions.length > 0 ? (
+      <ToolbarDropdownItems
+        items={customizeContextActions(shellElementActions, 'shell-element', menuConfig)}
+      />
+    ) : null;
+
   const scopedSubmenu = (
     scope: string,
     label: string,
@@ -828,6 +890,8 @@ export function GlobalContextMenu({ onOpenPalette }: { onOpenPalette: () => void
               {providerExtras}
               {providerExtras ? <DropdownMenuSeparator /> : null}
               {clipboardItems}
+              {shellElementItems ? <DropdownMenuSeparator /> : null}
+              {shellElementItems}
               {targetGroupSubmenus}
             </>
           ) : menu.context === 'tab' ? (
@@ -838,6 +902,8 @@ export function GlobalContextMenu({ onOpenPalette }: { onOpenPalette: () => void
               {providerExtras}
               {primaryItems}
               {targetItems || providerExtras || primaryItems ? <DropdownMenuSeparator /> : null}
+              {shellElementItems}
+              {shellElementItems ? <DropdownMenuSeparator /> : null}
               {submenuTail}
             </>
           ) : menu.context === 'editor' ? (
@@ -877,6 +943,8 @@ export function GlobalContextMenu({ onOpenPalette }: { onOpenPalette: () => void
               {providerExtras}
               {primaryItems}
               {targetItems || providerExtras || primaryItems ? <DropdownMenuSeparator /> : null}
+              {shellElementItems}
+              {shellElementItems ? <DropdownMenuSeparator /> : null}
               {submenuTail}
             </>
           )}

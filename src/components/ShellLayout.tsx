@@ -38,12 +38,17 @@ import {
 } from '@/components/ui/select';
 import { useSidebar } from '@/components/ui/sidebar';
 import { Slider } from '@/components/ui/slider';
-import { PINNED_PLACEMENTS } from '@/lib/pinned-placement';
-import { updateSettingsValues, useSetting } from '@/lib/settings';
+import {
+  SETTINGS_SCHEMA,
+  type SettingField,
+  updateSettingsValues,
+  useSetting,
+} from '@/lib/settings';
 import {
   createShellInstance,
   findShellInstance,
   isShellElementPlaced,
+  removeShellInstance,
   SHELL_ELEMENT_MAP,
   SHELL_ELEMENTS,
   SHELL_REGIONS,
@@ -96,16 +101,12 @@ function updateInstance(instanceId: string, patch: Partial<ShellElementInstance>
   applyShellLayout({ ...config, regions });
 }
 
-function removeInstance(instanceId: string) {
+export function removeShellElementInstance(instanceId: string) {
   const config = useAppStore.getState().shellLayout;
-  const regions = { ...config.regions };
-  for (const { id } of SHELL_REGIONS) {
-    regions[id] = regions[id].filter((entry) => entry.instanceId !== instanceId);
-  }
   if (useAppStore.getState().selectedShellInstance === instanceId) {
     useAppStore.getState().setSelectedShellInstance(null);
   }
-  applyShellLayout({ ...config, regions });
+  applyShellLayout(removeShellInstance(config, instanceId));
 }
 
 function addElement(elementId: string, region: ShellRegionId, index?: number) {
@@ -197,6 +198,7 @@ function SortableElement({
     <div
       ref={setNodeRef}
       data-shell-element={instance.elementId}
+      data-shell-instance={instance.instanceId}
       data-highlight-active={(editMode && selected) || undefined}
       className={`relative flex min-w-0 ${
         region === 'sidebar' ? 'w-full flex-col' : 'items-center'
@@ -373,12 +375,73 @@ function PaletteItem({ elementId }: { elementId: string }) {
   );
 }
 
+const SETTING_FIELD_MAP = new Map(
+  SETTINGS_SCHEMA.sections.flatMap((section) =>
+    section.fields.map((field) => [field.key, field] as const),
+  ),
+);
+
+/** One global setting owned by the selected shell element (Configure…). */
+function ElementSettingField({ fieldKey }: { fieldKey: string }) {
+  const field: SettingField | undefined = SETTING_FIELD_MAP.get(fieldKey);
+  const value = useSetting<unknown>(fieldKey);
+  if (!field) return null;
+  const set = (next: unknown) => updateSettingsValues({ [fieldKey]: next });
+  const control =
+    field.type === 'boolean' ? (
+      <input
+        type="checkbox"
+        checked={Boolean(value)}
+        onChange={(event) => set(event.target.checked)}
+      />
+    ) : field.type === 'select' && field.options ? (
+      <Select value={String(value ?? field.default ?? '')} onValueChange={set}>
+        <SelectTrigger className="h-7 text-xs">
+          <SelectValue />
+        </SelectTrigger>
+        <SelectContent>
+          {field.options.map((option) => (
+            <SelectItem key={option.value} value={option.value}>
+              {option.label}
+            </SelectItem>
+          ))}
+        </SelectContent>
+      </Select>
+    ) : field.type === 'color' ? (
+      <ColorPicker
+        value={typeof value === 'string' ? value : 'transparent'}
+        onChange={set}
+        label={field.label}
+      />
+    ) : field.type === 'number' || field.type === 'slider' ? (
+      <Input
+        type="number"
+        className="h-7 px-1.5 text-xs"
+        value={typeof value === 'number' ? value : Number(field.default ?? 0)}
+        min={field.min}
+        max={field.max}
+        step={field.step}
+        onChange={(event) => set(Number(event.target.value))}
+      />
+    ) : (
+      <Input
+        className="h-7 text-xs"
+        value={typeof value === 'string' ? value : ''}
+        placeholder={field.placeholder}
+        onChange={(event) => set(event.target.value)}
+      />
+    );
+  return (
+    <div className="grid grid-cols-[110px_1fr] items-center gap-2">
+      <Label className="text-xs">{field.label}</Label>
+      {control}
+    </div>
+  );
+}
+
 function Inspector() {
   const config = useAppStore((state) => state.shellLayout);
   const selectedId = useAppStore((state) => state.selectedShellInstance);
-  const pinnedPlacement = useSetting<string>('general.pinnedPlacement');
-  const pinnedActivityBarSide = useSetting<string>('general.activityBarSide');
-  const pinnedDockPosition = useSetting<string>('general.pinnedDockPosition');
   const found = selectedId ? findShellInstance(config, selectedId) : null;
   if (!found) {
     return (
@@ -461,73 +524,11 @@ function Inspector() {
           size="icon"
           className="size-7 text-destructive"
           aria-label="Remove element"
-          onClick={() => removeInstance(instance.instanceId)}
+          onClick={() => removeShellElementInstance(instance.instanceId)}
         >
           <Trash2 className="size-3.5" />
         </Button>
       </div>
-
-      {instance.elementId === 'pinned-list' ? (
-        <div className="grid gap-1.5">
-          <div className="grid grid-cols-[72px_1fr] items-center gap-2">
-            <Label className="text-xs">Placement</Label>
-            <Select
-              value={pinnedPlacement ?? 'sidebar'}
-              onValueChange={(value) => updateSettingsValues({ 'general.pinnedPlacement': value })}
-            >
-              <SelectTrigger className="h-7 text-xs">
-                <SelectValue />
-              </SelectTrigger>
-              <SelectContent>
-                {PINNED_PLACEMENTS.map((option) => (
-                  <SelectItem key={option.value} value={option.value}>
-                    {option.label}
-                  </SelectItem>
-                ))}
-              </SelectContent>
-            </Select>
-          </div>
-          {pinnedPlacement === 'activity-bar' ? (
-            <div className="grid grid-cols-[72px_1fr] items-center gap-2">
-              <Label className="text-xs">Bar side</Label>
-              <Select
-                value={pinnedActivityBarSide ?? 'left'}
-                onValueChange={(value) =>
-                  updateSettingsValues({ 'general.activityBarSide': value })
-                }
-              >
-                <SelectTrigger className="h-7 text-xs">
-                  <SelectValue />
-                </SelectTrigger>
-                <SelectContent>
-                  <SelectItem value="left">Left</SelectItem>
-                  <SelectItem value="right">Right</SelectItem>
-                </SelectContent>
-              </Select>
-            </div>
-          ) : null}
-          {pinnedPlacement === 'dock-floating' ? (
-            <div className="grid grid-cols-[72px_1fr] items-center gap-2">
-              <Label className="text-xs">Dock edge</Label>
-              <Select
-                value={pinnedDockPosition ?? 'bottom'}
-                onValueChange={(value) =>
-                  updateSettingsValues({ 'general.pinnedDockPosition': value })
-                }
-              >
-                <SelectTrigger className="h-7 text-xs">
-                  <SelectValue />
-                </SelectTrigger>
-                <SelectContent>
-                  <SelectItem value="bottom">Bottom</SelectItem>
-                  <SelectItem value="left">Left</SelectItem>
-                  <SelectItem value="right">Right</SelectItem>
-                </SelectContent>
-              </Select>
-            </div>
-          ) : null}
-        </div>
-      ) : null}
 
       {instance.elementId === 'label' ? (
         <div className="grid gap-1">
@@ -539,6 +540,17 @@ function Inspector() {
               updateInstance(instance.instanceId, { props: { text: event.target.value } })
             }
           />
+        </div>
+      ) : null}
+
+      {def?.settingsKeys?.length ? (
+        <div className="grid gap-2 border-t border-border pt-2">
+          <p className="text-xs font-medium tracking-wide text-muted-foreground uppercase">
+            {def.label} settings
+          </p>
+          {def.settingsKeys.map((key) => (
+            <ElementSettingField key={key} fieldKey={key} />
+          ))}
         </div>
       ) : null}
 
