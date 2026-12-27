@@ -573,8 +573,13 @@ UX-fix screenshot sets (`profile-*.png`, `ux-*.png`, `toolbar-*.png`,
   and the Vector side-panel `Num` helper shared by ten panels now
   render the shared control with `useId` field ids; clearing a
   shape width no longer collapses the shape mid-edit.
+  Phase 37, docs/plans/ux-phase37.md: adoption wave 4 — the
+  eleven copied private `NumberField` helpers in the 3D Model
+  sidebar (121 fields) are one shared component rendering the
+  shared control; clearing a bevel/brush/scale field no longer
+  commits 0 mid-edit.
   Remaining: the long tail of panel numeric fields (per-panel
-  helpers in 3D/CAD/PCB/Image/Video/Music/Document bars).)
+  helpers in CAD/PCB/Image/Video/Music/Document bars).)
 - [ ] **P1** Multi-step flows show progress, allow back without loss,
   summarise before commit.
 - [ ] **P2** Inline AI assist in long text fields (opt-in) with diff
