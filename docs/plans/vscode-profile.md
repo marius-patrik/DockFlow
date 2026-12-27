@@ -473,3 +473,17 @@ Nothing installed by this plan; picks needed before slices 3/11.
   `window.customTitleBarVisibility` auto/never/windowed; all general
   theme-managed settings, stock defaults reproduce Dockflow.
   Parity 164 -> 170 checked / 481 open.
+- 2026-12-27: slice 9 continued (settings long tail 2, contract
+  `docs/plans/vscode-settings-longtail-2.md`) — 5 more general
+  theme-managed keys with real consumers: `files.associations`
+  (pattern=language editor language resolution),
+  `explorer.fileNesting.enabled`/`patterns` (Explorer nested file
+  rows, VS Code default pattern table, chained), `git.autofetch`/
+  `git.autofetchPeriod` (Source Control silent fetch). Stock defaults
+  reproduce Dockflow; VS Code profile ships nesting + autofetch as
+  layout data. Parity 155 -> 159 checked / 492 open. Remaining
+  slice 9: long-tail keys (files.encoding/hotExit/watcherExclude,
+  terminal profiles/shell integration, git blame, debug/extensions/
+  telemetry/update/trust/remote/chat keys). Remaining slices: 3
+  (Codicon/Seti dependency pick), 10 remainder
+  (debug/testing/extensions), 11.

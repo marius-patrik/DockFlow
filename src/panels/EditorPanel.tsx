@@ -51,6 +51,8 @@ import {
   applyFileSaveOptions,
   resolveFileSaveOptions,
 } from '@/lib/workbench-options/apply-file-save-options';
+import { associatedLanguage } from '@/lib/workbench-options/associated-language';
+import { parseFileAssociations } from '@/lib/workbench-options/parse-file-associations';
 import { findMatchRanges } from '@/lib/workspace-search/find-match-ranges';
 import { useAppStore } from '@/store/app-store';
 
@@ -223,6 +225,7 @@ function RealFileEditor({ path }: { path: string }) {
   const tabSize = useSetting<number>('editor.tabSize');
   const insertSpaces = useSetting<boolean>('editor.insertSpaces') !== false;
   const languageOverrides = parseLanguageOverrides(useSetting<unknown>('editor.languageOverrides'));
+  const fileAssociations = parseFileAssociations(useSetting<unknown>('files.associations'));
   const wordWrap = useSetting<boolean>('editor.wordWrap');
   const minimap = useSetting<boolean>('editor.minimap');
   const detectIndentation = useSetting<boolean>('editor.detectIndentation') === true;
@@ -258,7 +261,11 @@ function RealFileEditor({ path }: { path: string }) {
   });
   const fileEncoding = saveEncoding ?? file.data?.encoding ?? 'utf8';
   const editorLanguage = file.data
-    ? resolveEditorLanguage(languageOverrides, path, file.data.language)
+    ? resolveEditorLanguage(
+        languageOverrides,
+        path,
+        associatedLanguage(path, fileAssociations) ?? file.data.language,
+      )
     : 'plaintext';
   const lspEnabled = useSetting<boolean>('lsp.enabled');
   const lspServers = useQuery({

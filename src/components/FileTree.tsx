@@ -48,6 +48,10 @@ import { resolveListKeyboardNavigation } from '@/lib/workbench-options/resolve-l
   resolveTreeExpandMode,
   type TreeExpandMode,
 } from '@/lib/workbench-options/resolve-tree-expand-mode';
+import { type NestedEntry, nestFileEntries } from '@/lib/workbench-options/nest-file-entries';
+  type FileNestingPattern,
+  parseFileNestingPatterns,
+} from '@/lib/workbench-options/parse-file-nesting-patterns';
 import { resolveWorkbenchOptions } from '@/lib/workbench-options/resolve-workbench-options';
   resolveExplorerSortOrder,
   sortExplorerEntries,
@@ -144,6 +148,11 @@ export function FileTree({
     text: '',
     timer: null,
   });
+  const fileNestingEnabled = useSetting<boolean>('explorer.fileNesting.enabled') === true;
+  const nestingPatternSetting = useSetting('explorer.fileNesting.patterns');
+  const nestingPatterns = fileNestingEnabled
+    ? parseFileNestingPatterns(nestingPatternSetting)
+    : null;
   const [dragPath, setDragPath] = useState<string | null>(null);
   const [dropTargetPath, setDropTargetPath] = useState<string | null>(null);
   const workbench = resolveWorkbenchOptions({
@@ -545,9 +554,13 @@ export function FileTree({
     );
   }
 
-  const renderEntry = (entry: FileEntry, depth: number): React.ReactNode => {
+  const renderEntry = (
+    entry: FileEntry,
+    depth: number,
+    nested: NestedEntry<FileEntry>[] = [],
+  ): React.ReactNode => {
     if (entry.type === 'file') {
-      return (
+      const row = (nestedOpen: boolean, toggleNested?: () => void) => (
         <button
           key={entry.path}
           type="button"
@@ -562,9 +575,11 @@ export function FileTree({
             setDragPath(null);
             setDropTargetPath(null);
           }}
+          aria-expanded={nested.length > 0 ? nestedOpen : undefined}
           onClick={() => {
             setFocusedEntry(entry);
             openFile(entry.path);
+            toggleNested?.();
           }}
           onDoubleClick={() => openFile(entry.path, { permanent: true })}
           className={cn(
@@ -573,7 +588,7 @@ export function FileTree({
             selectedFile === entry.path && 'bg-accent text-accent-foreground',
           )}
           style={{
-            paddingLeft: `${depth * workbench.treeIndent + 22}px`,
+            paddingLeft: `${depth * workbench.treeIndent + (nested.length > 0 ? 8 : 22)}px`,
             ...(workbench.treeRenderIndentGuides !== 'none' && depth > 0
               ? {
                   backgroundImage: `repeating-linear-gradient(to right, transparent 0, transparent ${workbench.treeIndent - 1}px, var(--border) ${workbench.treeIndent - 1}px, var(--border) ${workbench.treeIndent}px)`,
@@ -590,6 +605,11 @@ export function FileTree({
             } as CSSProperties
           }
         >
+          {nested.length > 0 ? (
+            <ChevronRight
+              className={cn('size-3.5 shrink-0 transition-transform', nestedOpen && 'rotate-90')}
+            />
+          ) : null}
           <FileTypeIcon name={entry.name} />
           <span
             className={cn(
@@ -612,6 +632,18 @@ export function FileTree({
           ) : null}
         </button>
       );
+      if (nested.length === 0) return row(false);
+      return (
+        <NestedFileNode
+          key={entry.path}
+          nested={nested}
+          depth={depth}
+          renderEntry={renderEntry}
+          autoRevealPath={autoReveal ? selectedFile : null}
+        >
+          {(nestedOpen, toggleNested) => row(nestedOpen, toggleNested)}
+        </NestedFileNode>
+      );
     }
     return (
       <DirectoryNode
@@ -627,6 +659,7 @@ export function FileTree({
         decorationForPath={decorationsBadges ? decorationFor : undefined}
         excludePatterns={excludePatterns}
         compactFolders={compactFolders}
+        nestingPatterns={nestingPatterns}
         dragAndDrop={treeDragAndDrop}
         expandMode={treeExpandMode}
         horizontalScrolling={listHorizontalScrolling}
@@ -761,9 +794,10 @@ export function FileTree({
               </div>
             </PanelEmpty>
           ) : (
-            sortExplorerEntries(visibleEntries(root.data.entries), sortOrder).map((entry) =>
-              renderEntry(entry, 0),
-            )
+            groupNestedEntries(
+              sortExplorerEntries(visibleEntries(root.data.entries), sortOrder),
+              nestingPatterns,
+            ).map(({ entry, nested }) => renderEntry(entry, 0, nested))
           )}
         </div>
       </ScrollArea>
@@ -856,6 +890,7 @@ function DirectoryNode({
   decorationForPath,
   excludePatterns,
   compactFolders,
+  nestingPatterns,
   dragAndDrop,
   expandMode,
   horizontalScrolling,
@@ -864,7 +899,11 @@ function DirectoryNode({
   entry: FileEntry;
   depth: number;
   compact: boolean;
-  renderEntry: (entry: FileEntry, depth: number) => React.ReactNode;
+  renderEntry: (
+    entry: FileEntry,
+    depth: number,
+    nested?: NestedEntry<FileEntry>[],
+  ) => React.ReactNode;
   onFocusEntry: (entry: FileEntry) => void;
   sortOrder: ReturnType<typeof resolveExplorerSortOrder>;
   treeIndent: number;
@@ -872,6 +911,7 @@ function DirectoryNode({
   decorationForPath?: ((path: string) => string | undefined) | undefined;
   excludePatterns: readonly string[];
   compactFolders: boolean;
+  nestingPatterns: readonly FileNestingPattern[] | null;
   dragAndDrop: TreeDragAndDrop;
   expandMode: TreeExpandMode;
   horizontalScrolling: boolean;
@@ -911,6 +951,7 @@ function DirectoryNode({
           decorationForPath={decorationForPath}
           excludePatterns={excludePatterns}
           compactFolders={compactFolders}
+          nestingPatterns={nestingPatterns}
           dragAndDrop={dragAndDrop}
           expandMode={expandMode}
           horizontalScrolling={horizontalScrolling}
@@ -1042,8 +1083,59 @@ function DirectoryNode({
           </p>
         ) : (
           children.data.entries.map((child) => renderEntry(child, depth + 1))
+          groupNestedEntries(sortExplorerEntries(visibleChildren, sortOrder), nestingPatterns).map(
+            ({ entry: child, nested }) => renderEntry(child, depth + 1, nested),
+          )
         )}
       </CollapsibleContent>
     </Collapsible>
+  );
+}
+
+/** Group sorted siblings under nesting parents when file nesting is on. */
+function groupNestedEntries(
+  entries: FileEntry[],
+  nestingPatterns: readonly FileNestingPattern[] | null,
+): NestedEntry<FileEntry>[] {
+  return nestingPatterns
+    ? nestFileEntries(entries, nestingPatterns)
+    : entries.map((entry) => ({ entry, nested: [] }));
+}
+
+function nestedContainsPath(nested: NestedEntry<FileEntry>[], path: string): boolean {
+  return nested.some((node) => node.entry.path === path || nestedContainsPath(node.nested, path));
+}
+
+/**
+ * explorer.fileNesting: a parent file row with collapsible nested
+ * children. Clicking the row opens the file and toggles the children;
+ * auto-reveal expands a parent hiding the active file.
+ */
+function NestedFileNode({
+  nested,
+  depth,
+  renderEntry,
+  autoRevealPath,
+  children,
+}: {
+  nested: NestedEntry<FileEntry>[];
+  depth: number;
+  renderEntry: (
+    entry: FileEntry,
+    depth: number,
+    nested?: NestedEntry<FileEntry>[],
+  ) => React.ReactNode;
+  autoRevealPath: string | null;
+  children: (open: boolean, toggle: () => void) => React.ReactNode;
+}) {
+  const [open, setOpen] = useState(false);
+  useEffect(() => {
+    if (autoRevealPath && nestedContainsPath(nested, autoRevealPath)) setOpen(true);
+  }, [autoRevealPath, nested]);
+  return (
+    <div className="min-w-0">
+      {children(open, () => setOpen((value) => !value))}
+      {open ? nested.map((node) => renderEntry(node.entry, depth + 1, node.nested)) : null}
+    </div>
   );
 }

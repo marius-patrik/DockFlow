@@ -4300,3 +4300,8 @@ Older entries: `docs/maintenance-log-archive.md`.
   font/colours/separator/hover/item; stock defaults reproduce the
   slim bar, VS Code ships 22px/13px + breadcrumb colours + transparent
   hover as data in both modes. STYLING-ENGINE 183 done / 53 open.
+- 2026-12-27: VS Code slice 9 settings long tail 2 (contract
+  `docs/plans/vscode-settings-longtail-2.md`) — files.associations,
+  explorer.fileNesting.enabled/patterns, git.autofetch/autofetchPeriod;
+  all general theme-managed keys, VS Code profile data, pure engines
+  unit-tested. Parity 155 -> 159 checked / 492 open.
