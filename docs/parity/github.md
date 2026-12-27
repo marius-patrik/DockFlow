@@ -97,7 +97,7 @@
 - [x] Labels: apply/remove, create/edit/delete labels — slice 6
 - [ ] Assignees: assign/unassign (incl. Copilot) — assign/unassign slice 6; Copilot pending
 - [x] Milestones: assign, create/edit/close, progress — slice 6
-- [ ] Projects: add to project, field values
+- [x] Projects: add to project, field values — slice 11 (add issue/PR by repo+number in project view, inline field editors)
 - [ ] Issue types, sub-issues, dependencies (blocked by/blocking) — dependencies list/add/remove slice 6 (server); types/sub-issues pending
 - [ ] Pin/unpin issue, lock/unlock conversation, transfer issue — pin/lock slice 6; transfer pending
 - [x] Reactions on issue/comments — slice 6
@@ -127,7 +127,7 @@
 - [x] Merge: merge commit/squash/rebase, commit message edit — slice 1
 - [ ] Auto-merge enable/disable, merge queue
 - [x] Delete head branch after merge, restore branch — slice 6
-- [ ] Labels/assignees/milestone/projects on PR — labels/assignees/milestone slice 6; projects pending
+- [ ] Labels/assignees/milestone/projects on PR — labels/assignees/milestone slice 6; projects via project view slice 11, PR-detail project picker pending
 - [ ] Linked issues (closing keywords), timeline events — timeline slice 6; linked issues pending
 - [x] Reactions, lock conversation — slice 6
 - [ ] CODEOWNERS display, required reviewers state
@@ -191,9 +191,9 @@
 
 ## 13. Projects
 
-- [ ] Project list (user/org/repo), project detail (board/table/roadmap views)
-- [ ] Create/edit/delete project, fields, views, workflows
-- [ ] Add/remove items (issues/PRs/drafts), edit field values, archive items
+- [x] Project list (user/org/repo), project detail (board/table/roadmap views) — slice 11 (viewer/owner/repo scopes, search + state filter, layouts rendered from the project's own views incl. group-by)
+- [x] Create/edit/delete project, fields, views, workflows — slice 11 (create/copy/close/public/delete, field create/rename/delete incl. single-select options + iterations, status updates, repo link/unlink; views + workflows are read-only in GitHub's GraphQL API — listed with layout/filter/grouping, workflow delete works, view/workflow creation has no API)
+- [x] Add/remove items (issues/PRs/drafts), edit field values, archive items — slice 11 (add by repo+number, draft create + convert to issue, text/number/date/single-select/iteration editors + clear, archive/unarchive/remove, archived toggle, item filter, progress)
 
 ## 14. Discussions / wiki
 

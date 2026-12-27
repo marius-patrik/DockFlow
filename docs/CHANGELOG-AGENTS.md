@@ -1301,3 +1301,20 @@ Older entries: `docs/maintenance-log-archive.md`.
   MCP projection of the four new tools. Remaining §5: text/metaballs/
   surfaces, bevel profile/taper objects, pen/draw tools, modal
   radius/tilt, mesh→curve.
+
+- 2026-12-27: Repository parity slice 11 (Projects, 120→124/176):
+  `src/server/github-projects.ts` + `github-projects-graphql.ts`
+  (ProjectV2 GraphQL, auto-MCP via integrations spread) — viewer/owner/
+  repo project list, detail with fields/views/workflows/repositories/
+  status updates/items (normalised field values), create/copy/update/
+  delete project, field create/rename/delete (single-select options,
+  iterations), add issue/PR + draft, convert draft, set/clear field
+  value, archive/unarchive/remove item, link/unlink repository, delete
+  workflow, status updates. Pure board/roadmap/filter/progress logic
+  `src/lib/github-projects.ts` (unit-tested); UI `projects.tsx` +
+  `project-list.tsx` + `project-items.tsx` (board/table/roadmap from
+  the project's own views), header/toolbar entry, repo Projects tab,
+  `/users|orgs/<login>/projects/<n>` URLs route in-app. Views and
+  workflows are read-only in GitHub's GraphQL API (workflow delete
+  excepted) — annotated in UI + parity, not faked. Live GitHub data
+  not exercised (no test token; Patrik's account untouched).

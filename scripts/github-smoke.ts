@@ -301,9 +301,11 @@ check(
 check(
   'slice 8 code procedures wired (repo home/blame/search/write/upload/rename/archive)',
   await Promise.all(
-    ['../src/server/github-code.ts', '../src/server/trpc.ts', '../src/components/github/code.tsx'].map(
-      (path) => Bun.file(new URL(path, import.meta.url)).text(),
-    ),
+    [
+      '../src/server/github-code.ts',
+      '../src/server/trpc.ts',
+      '../src/components/github/code.tsx',
+    ].map((path) => Bun.file(new URL(path, import.meta.url)).text()),
   ).then(
     ([code, trpc, ui]) =>
       [
@@ -377,6 +379,52 @@ check(
 check(
   'account settings url routes in-app',
   parseGitHubUrl('https://github.com/settings/keys')?.kind === 'account',
+);
+
+check(
+  'slice 11 projects procedures wired',
+  await Promise.all(
+    [
+      '../src/server/github-projects.ts',
+      '../src/server/trpc.ts',
+      '../src/components/github/projects.tsx',
+      '../src/components/github/project-list.tsx',
+    ].map((path) => Bun.file(new URL(path, import.meta.url)).text()),
+  ).then(
+    ([server, trpc, ui, list]) =>
+      [
+        'githubProjects',
+        'githubProject',
+        'githubCreateProject',
+        'githubUpdateProject',
+        'githubDeleteProject',
+        'githubCopyProject',
+        'githubCreateProjectField',
+        'githubUpdateProjectField',
+        'githubDeleteProjectField',
+        'githubAddProjectItem',
+        'githubAddProjectDraft',
+        'githubConvertProjectDraft',
+        'githubSetProjectItemField',
+        'githubArchiveProjectItem',
+        'githubDeleteProjectItem',
+        'githubLinkProjectRepository',
+        'githubDeleteProjectWorkflow',
+        'githubCreateProjectStatusUpdate',
+      ].every((name) => server.includes(name)) &&
+      trpc.includes('...githubProjectsProcedures') &&
+      ui.includes('ProjectDetail') &&
+      list.includes('ProjectList'),
+  ),
+);
+check(
+  'project urls route in-app',
+  JSON.stringify(parseGitHubUrl('https://github.com/orgs/acme/projects/3')) ===
+    JSON.stringify({ kind: 'project', owner: 'acme', number: 3 }) &&
+    JSON.stringify(parseGitHubUrl('https://github.com/users/patrik/projects')) ===
+      JSON.stringify({ kind: 'projects', scope: 'owner', owner: 'patrik' }) &&
+    JSON.stringify(parseGitHubUrl('https://github.com/acme/app/projects')) ===
+      JSON.stringify({ kind: 'repo', repo: 'acme/app', tab: 'projects' }),
 );
 
 console.log(`github-smoke: ${passed} passed, ${failed} failed`);

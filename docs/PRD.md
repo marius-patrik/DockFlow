@@ -148,7 +148,9 @@ search/sort/filter, repo detail (README, files, branches, commits,
 issues, PRs, Actions runs/jobs, releases), issue/PR view + comment +
 create + close/reopen + merge, review submission/pending reviews/
 request reviewers, gists CRUD, orgs/teams, discussions, security alerts
-(dependabot/code/secret scanning), notifications with mark-read, search.
+(dependabot/code/secret scanning), notifications with mark-read, search,
+Projects (ProjectV2 board/table/roadmap, fields, items/drafts, workflows,
+status updates; parity 124/176 after slice 11).
 Nothing opens an external website; "Open in browser tab" is an explicit
 context action targeting Dockflow's Browser tab. Login via `gh` CLI
 device flow (no OAuth app; ADR-0018), verified working 2026-12-27.
