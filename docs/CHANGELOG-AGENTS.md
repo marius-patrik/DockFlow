@@ -2857,3 +2857,12 @@ Older entries: `docs/maintenance-log-archive.md`.
   sidebar + hover face/edge highlight; 12 new `illustrator.*`
   procedures auto-MCP; unit tests 9/9 (44 expectations, real
   Clipper2) + illustrator-smoke all ok.
+- 2026-12-27: Document parity Shapes & Icons slice (§3 Illustrations):
+  60-shape catalogue across Word's 8 categories + 31-icon library as
+  pure engine `src/lib/document/shapes.ts` (junk-repair model, SVG
+  rendering with fill/gradient/outline/dash/arrowheads/effects/text),
+  block atom node + Shapes bar (gallery, lock drawing mode, format
+  controls, style gallery, change shape, icon search/recolour/convert),
+  server `document.insert.shapeCatalogue/shape/icons` auto-MCP, Typst
+  marker + box fallback round-trip (real compile verified), EN/CS/SK.
+  7 parity boxes flipped (109 checked / 680 remain).
