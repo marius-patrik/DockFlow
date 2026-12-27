@@ -3,6 +3,24 @@ import { join } from 'node:path';
 import { TRPCError } from '@trpc/server';
 import { z } from 'zod';
 import {
+  AI_MODELS,
+  aiGenerativeExpand,
+  aiGenerativeFill,
+  aiPngOf,
+  aiRawOf,
+  aiRemoveBackground,
+  aiSelect,
+  aiSkyReplace,
+  aiUpscale,
+  embedCredentials,
+  extractCredentials,
+  NEURAL_FILTERS,
+  neuralFilterRaw,
+  provenanceManifest,
+  recordProvenance,
+  verifyProvenance,
+} from './image-ai';
+import {
   assignProfile,
   colorReadout,
   convertColorMode,
@@ -1843,6 +1861,212 @@ export const imageRouter = t.router({
         return doc;
       }),
     ),
+
+  aiModels: protectedProcedure.query(() => ({ models: AI_MODELS, neuralFilters: NEURAL_FILTERS })),
+  aiSelect: protectedProcedure
+    .input(
+      z.object({
+        id: z.string(),
+        kind: z.enum(['subject', 'sky', 'background', 'people', 'landscape', 'object']),
+        point: z.object({ x: z.number(), y: z.number() }).optional(),
+        refine: z.number().int().min(0).max(8).default(1),
+      }),
+    )
+    .mutation(({ ctx, input }) =>
+      mutate(ctx.session.user.id, input.id, async (doc) => {
+        await aiSelect(doc, input.kind, input.point, input.refine);
+        recordProvenance(doc, `select-${input.kind}`, 'dockflow-segment');
+        return doc;
+      }),
+    ),
+  aiRemoveBackground: protectedProcedure.input(layerInput).mutation(({ ctx, input }) =>
+    mutate(ctx.session.user.id, input.id, async (doc) => {
+      await aiRemoveBackground(doc, layerOf(doc, input.layerId));
+      recordProvenance(doc, 'remove-background', 'dockflow-segment');
+      return doc;
+    }),
+  ),
+  aiSkyReplace: protectedProcedure
+    .input(
+      z.object({
+        id: z.string(),
+        preset: z.enum(['blue', 'sunset', 'storm', 'dawn', 'night']).default('blue'),
+        foregroundLighting: z.number().min(0).max(1).default(0.4),
+        customSkyBase64: b64.optional(),
+      }),
+    )
+    .mutation(({ ctx, input }) =>
+      mutate(ctx.session.user.id, input.id, async (doc) => {
+        doc.layers.push(
+          await aiSkyReplace(doc, input.preset, input.foregroundLighting, input.customSkyBase64),
+        );
+        recordProvenance(doc, 'sky-replacement', 'dockflow-generative', { generated: true });
+        return doc;
+      }),
+    ),
+  aiNeuralFilter: protectedProcedure
+    .input(
+      layerInput.extend({
+        filter: z.enum([
+          'skin-smoothing',
+          'jpeg-artifacts',
+          'photo-restoration',
+          'colorize',
+          'depth-blur',
+          'harmonization',
+          'landscape-mixer',
+          'style-transfer',
+          'makeup-transfer',
+          'smart-portrait',
+          'depth-haze',
+          'colour-transfer',
+          'denoise',
+          'enhance-detail',
+        ]),
+        strength: z.number().min(0).max(1).default(0.7),
+        preset: z.string().max(40).optional(),
+        referenceLayerId: z.string().optional(),
+        output: z.enum(['current', 'new-layer', 'smart-filter', 'mask']).default('new-layer'),
+      }),
+    )
+    .mutation(({ ctx, input }) =>
+      mutate(ctx.session.user.id, input.id, async (doc) => {
+        const layer = layerOf(doc, input.layerId);
+        const raw = await aiRawOf(layer.pngBase64);
+        const reference = input.referenceLayerId
+          ? (await aiRawOf(layerOf(doc, input.referenceLayerId).pngBase64)).data
+          : undefined;
+        const out = await neuralFilterRaw(
+          raw.data,
+          raw.width,
+          raw.height,
+          input.filter,
+          input.strength,
+          reference,
+          input.preset,
+        );
+        const pngBase64 = await aiPngOf(out, raw.width, raw.height);
+        if (input.output === 'current') layer.pngBase64 = pngBase64;
+        else if (input.output === 'mask') {
+          layer.maskPngBase64 = pngBase64;
+          layer.maskEnabled = true;
+        } else
+          doc.layers.push({
+            id: crypto.randomUUID(),
+            name: `Neural: ${input.filter}`,
+            visible: true,
+            opacity: 1,
+            blendMode: 'normal',
+            pngBase64,
+          });
+        recordProvenance(doc, `neural-${input.filter}`, 'dockflow-neural', { generated: true });
+        return doc;
+      }),
+    ),
+  aiGenerativeFill: protectedProcedure
+    .input(
+      z.object({
+        id: z.string(),
+        prompt: z.string().min(1).max(500),
+        seed: z.number().int().optional(),
+        variations: z.number().int().min(1).max(6).default(3),
+        referenceLayerId: z.string().optional(),
+        remove: z.boolean().default(false),
+      }),
+    )
+    .mutation(({ ctx, input }) =>
+      mutate(ctx.session.user.id, input.id, async (doc) => {
+        const layer = await aiGenerativeFill(doc, input.prompt, input);
+        doc.layers.push(layer);
+        recordProvenance(
+          doc,
+          input.remove ? 'generative-remove' : 'generative-fill',
+          'dockflow-generative',
+          {
+            prompt: input.prompt,
+            seed: layer.generative?.seed,
+            generated: true,
+          },
+        );
+        return doc;
+      }),
+    ),
+  aiGenerativeExpand: protectedProcedure
+    .input(
+      z.object({
+        id: z.string(),
+        prompt: z.string().min(1).max(500),
+        left: z.number().int().min(0).max(4096).default(0),
+        top: z.number().int().min(0).max(4096).default(0),
+        right: z.number().int().min(0).max(4096).default(0),
+        bottom: z.number().int().min(0).max(4096).default(0),
+        seed: z.number().int().optional(),
+      }),
+    )
+    .mutation(({ ctx, input }) =>
+      mutate(ctx.session.user.id, input.id, async (doc) => {
+        const layer = await aiGenerativeExpand(doc, input.prompt, input, input.seed);
+        doc.layers.push(layer);
+        recordProvenance(doc, 'generative-expand', 'dockflow-generative', {
+          prompt: input.prompt,
+          seed: layer.generative?.seed,
+          generated: true,
+        });
+        return doc;
+      }),
+    ),
+  aiSelectVariation: protectedProcedure
+    .input(
+      layerInput.extend({
+        index: z.number().int().min(0).max(5),
+        rating: z.number().int().min(0).max(5).optional(),
+      }),
+    )
+    .mutation(({ ctx, input }) =>
+      mutate(ctx.session.user.id, input.id, (doc) => {
+        const layer = layerOf(doc, input.layerId);
+        const variation = layer.generative?.variations[input.index];
+        if (!layer.generative || !variation)
+          throw new TRPCError({ code: 'BAD_REQUEST', message: 'Not a generative layer variation' });
+        layer.generative.variationIndex = input.index;
+        if (input.rating !== undefined) variation.rating = input.rating;
+        layer.pngBase64 = variation.pngBase64;
+        return doc;
+      }),
+    ),
+  aiUpscale: protectedProcedure
+    .input(
+      z.object({
+        id: z.string(),
+        factor: z.number().min(1).max(4).default(2),
+        enhance: z.boolean().default(true),
+      }),
+    )
+    .mutation(({ ctx, input }) =>
+      mutate(ctx.session.user.id, input.id, async (doc) => {
+        await aiUpscale(doc, input.factor, input.enhance);
+        recordProvenance(doc, `upscale-${input.factor}x`, 'dockflow-upscale', { generated: true });
+        return doc;
+      }),
+    ),
+  aiProvenance: protectedProcedure.input(idInput).query(async ({ ctx, input }) => {
+    const doc = await load(ctx.session.user.id, input.id);
+    return { manifest: provenanceManifest(doc), promptHistory: doc.aiPromptHistory ?? [] };
+  }),
+  aiVerifyCredentials: protectedProcedure
+    .input(z.object({ id: z.string(), pngBase64: b64.optional() }))
+    .query(async ({ ctx, input }) => {
+      const doc = await load(ctx.session.user.id, input.id);
+      const embedded = input.pngBase64
+        ? extractCredentials(Buffer.from(input.pngBase64, 'base64'))
+        : null;
+      return { ...verifyProvenance(doc), embedded };
+    }),
+  aiExportWithCredentials: protectedProcedure.input(idInput).query(async ({ ctx, input }) => {
+    const doc = await load(ctx.session.user.id, input.id);
+    const png = embedCredentials(await exportPng(doc), provenanceManifest(doc));
+    return { pngBase64: png.toString('base64'), manifest: provenanceManifest(doc) };
+  }),
   historyState: protectedProcedure.input(idInput).query(async ({ ctx, input }) => {
     const history = await loadHistory(ctx.session.user.id, input.id);
     return { undoDepth: history.undo.length, redoDepth: history.redo.length };

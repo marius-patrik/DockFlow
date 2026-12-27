@@ -1,5 +1,23 @@
 import sharp from 'sharp';
 import {
+  aiGenerativeExpand,
+  aiGenerativeFill,
+  aiRemoveBackground,
+  aiSelect,
+  aiSkyReplace,
+  aiUpscale,
+  embedCredentials,
+  extractCredentials,
+  generativePixels,
+  maskCoverage,
+  neuralFilterRaw,
+  promptGuardrail,
+  provenanceManifest,
+  recordProvenance,
+  segmentMask,
+  verifyProvenance,
+} from '../src/server/image-ai';
+import {
   assignProfile,
   cmykToRgb,
   colorReadout,
@@ -722,6 +740,98 @@ assert(stacked.pngBase64.length > 0, 'focus stack blend');
 const median = await stackStatisticsLayers([sharpLayer, flatDoc.layers[0]!, sharpLayer], 'median');
 assert(median.pngBase64.length > 0, 'stack statistics median');
 
+// Slice 8 AI: segmentation, sky, neural filters, generative, provenance.
+// Scene: blue sky top half, green ground, red subject block centre, skin patch.
+const aiDoc = await createDocument('ai', 64, 64, { background: 'transparent' });
+{
+  const data = Buffer.alloc(64 * 64 * 4);
+  for (let y = 0; y < 64; y++)
+    for (let x = 0; x < 64; x++) {
+      const i = (y * 64 + x) * 4;
+      const subject = x >= 24 && x < 40 && y >= 24 && y < 48;
+      const skin = x >= 28 && x < 36 && y >= 26 && y < 34;
+      const [r, g, b] = skin
+        ? [232, 180, 150]
+        : subject
+          ? [210, 40, 40]
+          : y < 32
+            ? [70, 140, 220]
+            : [60, 150, 70];
+      data[i] = r;
+      data[i + 1] = g;
+      data[i + 2] = b;
+      data[i + 3] = 255;
+    }
+  aiDoc.layers[0]!.pngBase64 = (
+    await sharp(data, { raw: { width: 64, height: 64, channels: 4 } })
+      .png()
+      .toBuffer()
+  ).toString('base64');
+  const skyMask = segmentMask(data, 64, 64, 'sky');
+  assert(skyMask[4 * 64 + 4]! > 0.5 && skyMask[60 * 64 + 4]! < 0.3, 'sky segmentation');
+  const peopleMask = segmentMask(data, 64, 64, 'people');
+  assert(peopleMask[30 * 64 + 32]! > 0.5 && peopleMask[4 * 64 + 4]! < 0.2, 'people segmentation');
+  const objectMask = segmentMask(data, 64, 64, 'object', { x: 26, y: 40 });
+  assert(maskCoverage(objectMask) > 0.05 && objectMask[40 * 64 + 26] === 1, 'object selection');
+  const { coverage } = await aiSelect(aiDoc, 'subject');
+  assert(coverage > 0.02 && aiDoc.selection?.kind === 'mask', 'ai select subject mask selection');
+  assert(selectionMask(aiDoc) !== null, 'mask selection alpha readable');
+  await aiRemoveBackground(aiDoc, aiDoc.layers[0]!);
+  assert(aiDoc.layers[0]!.maskPngBase64, 'remove background mask');
+  const skyLayer = await aiSkyReplace(aiDoc, 'sunset', 0.4);
+  assert(skyLayer.pngBase64.length > 0 && skyLayer.maskPngBase64, 'sky replacement layer');
+  for (const filter of [
+    'denoise',
+    'colorize',
+    'depth-blur',
+    'skin-smoothing',
+    'style-transfer',
+    'landscape-mixer',
+  ] as const) {
+    const out = await neuralFilterRaw(data, 64, 64, filter, 0.8, data, 'autumn');
+    assert(out.length === data.length && !out.equals(data), `neural filter ${filter}`);
+  }
+  const synthA = generativePixels(32, 32, 'ocean waves', 42);
+  const synthB = generativePixels(32, 32, 'ocean waves', 42);
+  assert(synthA.equals(synthB), 'generative deterministic seed');
+  assert(!promptGuardrail('csam').allowed, 'prompt guardrail');
+  const genLayer = await aiGenerativeFill(aiDoc, 'forest trees', { variations: 3 });
+  assert(
+    genLayer.kind === 'generative' && genLayer.generative?.variations.length === 3,
+    'generative fill variations',
+  );
+  assert(
+    genLayer.generative!.variations[0]!.pngBase64 !== genLayer.generative!.variations[1]!.pngBase64,
+    'variations differ',
+  );
+  aiDoc.layers.push(genLayer);
+  recordProvenance(aiDoc, 'generative-fill', 'dockflow-generative', {
+    prompt: 'forest trees',
+    seed: genLayer.generative?.seed,
+    generated: true,
+  });
+  assert(verifyProvenance(aiDoc).valid, 'provenance chain valid');
+  const embedded = embedCredentials(await exportPng(aiDoc), provenanceManifest(aiDoc));
+  const extracted = extractCredentials(embedded) as { generatedContent?: boolean } | null;
+  assert(extracted?.generatedContent === true, 'content credentials embed/extract');
+  const expandDoc = await createDocument('expand', 32, 32, {
+    background: 'color',
+    backgroundColor: { r: 90, g: 140, b: 200 },
+  });
+  const expanded = await aiGenerativeExpand(expandDoc, 'mountain sky', {
+    left: 16,
+    top: 8,
+    right: 16,
+    bottom: 8,
+  });
+  assert(
+    expandDoc.width === 64 && expandDoc.height === 48 && expanded.kind === 'generative',
+    'generative expand',
+  );
+  await aiUpscale(expandDoc, 2);
+  assert(expandDoc.width === 128 && expandDoc.height === 96, 'ai upscale 2x');
+}
+
 // MCP projection: slice-5+6+7 procedures become dockflow_image_* tools.
 const { appRouter } = await import('../src/server/trpc');
 const { buildToolRegistry } = await import('../src/server/mcp/build-tool-registry');
@@ -754,6 +864,7 @@ for (const name of [
   'dockflow_image_photomerge',
   'dockflow_image_focusStack',
   'dockflow_image_stackStatistics',
+  'dockflow_image_aiModels',
 ])
   assert(
     imageTools.some((tool) => tool.name === name),

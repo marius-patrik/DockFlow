@@ -1589,3 +1589,11 @@ Older entries: `docs/maintenance-log-archive.md`.
   missing Slovak `music.*` statistics/history keys (orphaned Slovak
   duplicate block removed from `cs`), translated slide/sheet
   English leakage in CS/SK; 818 keys per locale, unit tests 3/3.
+- 2026-12-27: Image parity slice 8 (AI): server segmentation
+  (subject/sky/background/people/landscape/object, mask selections),
+  remove background, sky replacement, 14 neural-filter equivalents,
+  generative fill/remove/expand with variations, upscale, model
+  registry, prompt guardrail/history, provenance + PNG content
+  credentials; `image.ai*` auto-MCP, panel AI section, smoke-verified.
+  Deterministic classical-CV/procedural engines, no new dependencies;
+  hosted/ONNX model quality pending Patrik's dependency pick.
