@@ -144,6 +144,7 @@ import {
   slideSchema,
   slideShapeSchema,
   slideThemeSchema,
+  slideShowSettingsSchema,
   slideTransitionSchema,
 } from '../lib/slide-model';
 import { slideStatistics } from '../lib/slide-operations';
@@ -154,6 +155,19 @@ import {
   paragraphLines,
   shiftListLevels,
 } from '../lib/slide-paragraph';
+import {
+  clearTimings,
+  copyCustomShow,
+  createCustomShow,
+  editCustomShow,
+  normalizeShowSettings,
+  presenterModel,
+  rehearseKeep,
+  removeCustomShow,
+  showCatalogue,
+  showSequence,
+  showSummary,
+} from '../lib/slide-show';
 import { createDeckFromTemplate, searchSlideTemplates } from '../lib/slide-templates';
 import {
   applyTransition,
@@ -1485,6 +1499,47 @@ export const presentationsRouter = t.router({
         tags: animationTags(nextSlide),
         timing: animationTimingSummary(nextSlide),
         playback: shape ? shapePlayback(nextSlide, shape, input.step) : null,
+      };
+    }),
+  /** Slide Show catalogue (slice 18): types, modes, tools. */
+  showCatalogue: protectedProcedure
+    .input(z.object({}).default({}))
+    .query(() => showCatalogue()),
+  /** Slide Show operation (slice 18): settings/custom shows/sequence/
+   * rehearse/presenter on a deck. */
+  showOp: protectedProcedure
+    .input(
+      z.object({
+        deck: slideDeckSchema,
+        op: z
+          .enum(['settings', 'customCreate', 'customEdit', 'customCopy', 'customRemove', 'sequence', 'rehearseKeep', 'clearTimings', 'presenter'])
+          .default('sequence'),
+        settings: slideShowSettingsSchema.partial().optional(),
+        name: z.string().max(100).default(''),
+        slideIds: z.array(z.string().max(64)).max(500).default([]),
+        slideIndex: z.number().int().min(0).max(500).default(0),
+        timings: z.record(z.string(), z.number().min(0).max(3_600_000)).default({}),
+      }),
+    )
+    .mutation(({ input }) => {
+      let deck = input.deck;
+      if (input.op === 'settings' && input.settings)
+        deck = { ...deck, showSettings: normalizeShowSettings({ ...deck.showSettings, ...input.settings }) };
+      else if (input.op === 'customCreate') deck = createCustomShow(deck, input.name, input.slideIds);
+      else if (input.op === 'customEdit') deck = editCustomShow(deck, input.name, input.slideIds);
+      else if (input.op === 'customCopy') deck = copyCustomShow(deck, input.name);
+      else if (input.op === 'customRemove') deck = removeCustomShow(deck, input.name);
+      else if (input.op === 'rehearseKeep')
+        deck = rehearseKeep(deck, {
+          timings: Object.fromEntries(Object.entries(input.timings).map(([k, v]) => [Number(k), v])),
+          totalMs: Object.values(input.timings).reduce((a, b) => a + b, 0),
+        });
+      else if (input.op === 'clearTimings') deck = clearTimings(deck);
+      return {
+        deck,
+        sequence: showSequence(deck),
+        summary: showSummary(deck),
+        presenter: presenterModel(deck, Math.min(input.slideIndex, deck.slides.length - 1)),
       };
     }),
   exportPdf: protectedProcedure

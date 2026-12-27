@@ -16,6 +16,7 @@ import { SlideIllustrationsSection } from '@/components/slide/SlideIllustrations
 import { type DrawTableState, SlideInsertSection } from '@/components/slide/SlideInsertSection';
 import { SlideMediaSection } from '@/components/slide/SlideMediaSection';
 import { SlideParagraphSection } from '@/components/slide/SlideParagraphSection';
+import { SlideShowSection } from '@/components/slide/SlideShowSection';
 import { SlideTransitionsSection } from '@/components/slide/SlideTransitionsSection';
 import type { SlideTextMatch } from '@/lib/slide-editing';
 import { CHART_TYPES } from '@/lib/slide-illustrations';
@@ -121,6 +122,8 @@ export interface SlideInspectorProps {
   onDrawTable: (state: DrawTableState) => void;
   onFinishDrawTable: () => void;
   onReplaceDeck: (deck: SlideDeck) => void;
+  onPresent: (fromBeginning: boolean) => void;
+  onRehearse: () => void;
   onOpenPresentation: (id: number) => void;
   onSavedCopy: (id: number, updatedAt: string) => void;
 }
@@ -216,6 +219,15 @@ export function SlideInspector(props: SlideInspectorProps) {
         selected={selected}
         onReplaceDeck={props.onReplaceDeck}
         onSelectShape={(id) => props.onSelectShapes([id])}
+      />
+      <SlideShowSection
+        deck={deck}
+        slide={slide}
+        slideIndex={Math.max(0, deck.slides.findIndex((s) => s.id === slide.id))}
+        onReplaceDeck={props.onReplaceDeck}
+        onSlide={props.onSlide}
+        onPresent={props.onPresent}
+        onRehearse={props.onRehearse}
       />
       <SlideDrawSection
         slide={slide}
