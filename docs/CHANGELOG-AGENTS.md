@@ -826,3 +826,21 @@ Older entries: `docs/maintenance-log-archive.md`.
   kicad-smoke all ok (44+ MCP tools incl. schematic_annotate/
   netlistExport), parity 37 checked. Based on slice 4 branch
   (calculators unmerged); merge slice 4 then slice 5.
+
+- 2026-12-27: Repository parity slice 7 (Settings/admin, parity
+  `docs/parity/github.md` §16 + §7): new Settings repo tab
+  (`settings.tsx`/`settings-actions.tsx`/`settings-more.tsx`) over
+  `src/server/github-admin.ts` + `github-admin-actions.ts` (auto-MCP):
+  general/feature/merge settings, rename/visibility/default branch,
+  collaborators/invitations/teams, rulesets CRUD, webhooks +
+  deliveries/redelivery/ping, deploy keys, Actions + workflow-token
+  permissions, secrets/variables at repo/org/environment scope
+  (sealed-box encryption in `github-sealed-box.ts`: Node X25519 +
+  HSalsa20/XSalsa20-Poly1305 + BLAKE2b nonce, no new dependency;
+  values never returned), environments with wait timer/reviewers/
+  branch policy, pending-deployment approve/reject in Actions run
+  detail, Pages, interaction limits, danger zone
+  transfer/archive/delete (typed confirmation, server-enforced).
+  Parity 87 -> 100/176. Smoke 29/29 incl. sealed-box round-trip;
+  tsc clean in touched files (pre-existing IllustratorPanel syntax
+  error on HEAD). Live GitHub data not exercised (no test token).

@@ -283,6 +283,7 @@ export function ActionsTab({
                         <JobDetail key={job.id} fullName={fullName} job={job} />
                       ))
                     )}
+                    <PendingDeployments fullName={fullName} runId={item.id} />
                     <div className="grid gap-1 py-1">
                       <h4 className="text-xs font-semibold text-muted-foreground">Artifacts</h4>
                       {artifacts.isPending ? (
@@ -457,6 +458,72 @@ interface JobShape {
   status: string;
   conclusion: string | null;
   steps: Array<{ name: string; status: string; conclusion: string | null; number: number }>;
+}
+
+/** Pending deployment approvals for the expanded run (slice 7, §7). */
+function PendingDeployments({ fullName, runId }: { fullName: string; runId: number }) {
+  const trpc = useTRPC();
+  const invalidate = useInvalidateGitHub();
+  const base = splitRepo(fullName);
+  const pending = useQuery(
+    trpc.integrations.githubPendingDeployments.queryOptions({ ...base, runId }),
+  );
+  const review = useMutation(
+    trpc.integrations.githubReviewPendingDeployments.mutationOptions({
+      onSuccess: () => {
+        toast.add({ title: 'Deployment review submitted' });
+        invalidate();
+      },
+      onError: githubErrorToast('Could not review deployment'),
+    }),
+  );
+  if (!pending.data?.items.length) return null;
+  return (
+    <div className="grid gap-1 py-1">
+      <h4 className="text-xs font-semibold text-muted-foreground">Pending deployments</h4>
+      {pending.data.items.map((item) => (
+        <div key={item.environmentId} className="flex flex-wrap items-center gap-2 text-sm">
+          <span className="min-w-0 flex-1 truncate">
+            {item.environmentName}
+            {item.waitTimer > 0 ? (
+              <span className="ml-2 text-xs text-muted-foreground">
+                wait timer {item.waitTimer}m
+              </span>
+            ) : null}
+          </span>
+          <Button
+            size="sm"
+            disabled={!item.currentUserCanApprove || review.isPending}
+            onClick={() =>
+              review.mutate({
+                ...base,
+                runId,
+                environmentIds: [item.environmentId],
+                state: 'approved',
+              })
+            }
+          >
+            Approve
+          </Button>
+          <Button
+            size="sm"
+            variant="destructive"
+            disabled={!item.currentUserCanApprove || review.isPending}
+            onClick={() =>
+              review.mutate({
+                ...base,
+                runId,
+                environmentIds: [item.environmentId],
+                state: 'rejected',
+              })
+            }
+          >
+            Reject
+          </Button>
+        </div>
+      ))}
+    </div>
+  );
 }
 
 function JobDetail({ fullName, job }: { fullName: string; job: JobShape }) {
