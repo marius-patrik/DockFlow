@@ -20,7 +20,25 @@ check('path parse cubic', parsePathData('M0 0 C10 0 10 10 20 10 Z')[0].closed);
 check('path parse relative', parsePathData('m10 10 l20 0 v20 h-20 z')[0].anchors.length === 4);
 
 // Clipper2 boolean through the same WASM the server router uses.
-const clipperModule = await import('clipper2-wasm/dist/es/clipper2z.js');
+// clipper2-wasm ships no types; type the slice this smoke uses (mirrors
+// the ClipperModule interface in src/server/illustrator.ts).
+interface ClipperPaths {
+  push_back(value: unknown): void;
+  size(): number;
+  get(index: number): { size(): number };
+}
+interface ClipperModule {
+  PathsD: new () => ClipperPaths;
+  PathD: new () => { push_back(value: unknown): void };
+  PointD: new (x: number, y: number, z: number) => unknown;
+  FillRule: { NonZero: unknown };
+  UnionD(a: unknown, b: unknown, fill: unknown, precision: number): ClipperPaths;
+  DifferenceD(a: unknown, b: unknown, fill: unknown, precision: number): ClipperPaths;
+}
+const clipperSpecifier: string = 'clipper2-wasm/dist/es/clipper2z.js';
+const clipperModule = (await import(clipperSpecifier)) as {
+  default: () => Promise<ClipperModule>;
+};
 const c = await clipperModule.default();
 const mk = (rings: [number, number][][]) => {
   const paths = new c.PathsD();

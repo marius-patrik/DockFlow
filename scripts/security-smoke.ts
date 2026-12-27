@@ -200,7 +200,7 @@ globalThis.fetch = (async () => {
     status: 302,
     headers: { location: 'http://169.254.169.254/latest/meta-data/' },
   });
-}) as typeof fetch;
+}) as unknown as typeof fetch;
 try {
   await rejects('PDF proxy blocks redirect to metadata', () =>
     fetchRemotePdf('http://8.8.8.8/doc.pdf'),

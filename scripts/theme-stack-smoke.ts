@@ -30,14 +30,14 @@ const values: Record<string, unknown> = {
 };
 const patch = profileActivationPatch(values, EMPTY_PROFILE_STATE, 'vscode');
 check('vscode activation patch', patch !== null);
-const afterVscode = { ...values, ...patch };
+const afterVscode: Record<string, unknown> = { ...values, ...patch };
 check('vscode sidebar left', afterVscode['appearance.sidebarPosition'] === 'left');
 check('vscode compact', afterVscode['appearance.density'] === 'compact');
 check('first visit inherits language', afterVscode['general.language'] === 'cs');
-const tweaked = { ...afterVscode, 'appearance.density': 'comfortable' };
+const tweaked: Record<string, unknown> = { ...afterVscode, 'appearance.density': 'comfortable' };
 const state1 = parseProfileState(afterVscode['appearance.profileState']);
 const claudePatch = profileActivationPatch(tweaked, state1, 'claude');
-const afterClaude = { ...tweaked, ...claudePatch };
+const afterClaude: Record<string, unknown> = { ...tweaked, ...claudePatch };
 check('claude shows its own density', afterClaude['appearance.density'] === 'spacious');
 check('claude accent applied', afterClaude['appearance.accentColor'] === '#d97757');
 check('claude light', afterClaude['appearance.theme'] === 'light');
@@ -46,7 +46,7 @@ const backPatch = profileActivationPatch(
   parseProfileState(afterClaude['appearance.profileState']),
   'vscode',
 );
-const backInVscode = { ...afterClaude, ...backPatch };
+const backInVscode: Record<string, unknown> = { ...afterClaude, ...backPatch };
 check('vscode tweak restored on return', backInVscode['appearance.density'] === 'comfortable');
 
 // Mixed stack: vscode layout + claude color.
@@ -54,7 +54,7 @@ const mixed = stackPatch(afterClaude, parseProfileState(afterClaude['appearance.
   { profileId: 'vscode', kind: 'layout', enabled: true },
   { profileId: 'claude', kind: 'color', enabled: true },
 ]);
-const mixedValues = { ...afterClaude, ...mixed };
+const mixedValues: Record<string, unknown> = { ...afterClaude, ...mixed };
 const effective = resolveThemedValues(
   mixedValues,
   parseProfileState(mixedValues['appearance.profileState']),
