@@ -91,8 +91,11 @@ order.
 - [ ] **25** Slide 7 (4–6 built stacked: 52/544)
 - [ ] **88** App version display (Patrik 22:47) — Settings header +
       `app-version` shell element (Dockflow title bar, VS Code status
-      bar, other profiles skip; `general.appVersionFormat`), version
-      single-sourced from package.json; built on
+      bar, other profiles skip; `general.appVersionFormat`); versioning
+      commit-count based, never resets: `0.1.<total commits>` derived
+      at dev/build/server start, stamp on promotion
+      (`docs/plans/commit-count-versioning.md`); built on
+      `agent/commit-count-version` stacked on
       `agent/app-version-display`, merge-pending
 
 ## 📦 Backlog

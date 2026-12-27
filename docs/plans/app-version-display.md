@@ -6,11 +6,11 @@ the title bar for the Dockflow profile; other profiles skip it.
 
 ## Contract
 
-- **Single source:** `package.json` `version`. `src/lib/help/app-version.ts`
-  re-exports it as `APP_VERSION`; About, diagnostics, Settings, the shell
-  element and the server client identities (ACP, LSP, MCP) all read that
-  one constant. Bumping the release version is a one-line package.json
-  change.
+- **Single source:** `APP_VERSION` in `src/lib/help/app-version.ts`,
+  commit-count versioned (`0.1.<total commits>`, never resets;
+  `docs/plans/commit-count-versioning.md`). About, diagnostics, Settings
+  and the shell element read that constant; server client identities
+  (ACP, LSP, MCP) derive the same count live.
 - **Shell element:** `app-version` in the shell element registry
   (`src/lib/shell-layout.ts`), placeable in titlebar / statusbar / sidebar,
   movable and removable in shell layout edit mode like every element. No

@@ -24,10 +24,12 @@
     "verify": "bun run scripts/verify.ts",
     "dispatch": "bun run scripts/dispatch.ts",
     "merge-queue": "bun run scripts/merge-queue.ts",
-    "strict-plus": "bun scripts/heavy-gate.ts -- bun scripts/strict-plus.ts"
+    "strict-plus": "bun scripts/heavy-gate.ts -- bun scripts/strict-plus.ts",
+    "version:print": "bun scripts/app-version.ts",
+    "version:stamp": "bun scripts/app-version.ts --write"
   },
   "type": "module",
-  "version": "0.1.0",
+  "version": "0.1.2235",
   "dependencies": {
     "@agentclientprotocol/sdk": "^2.16.1",
     "@ai-sdk/openai-compatible": "^3.0.112",

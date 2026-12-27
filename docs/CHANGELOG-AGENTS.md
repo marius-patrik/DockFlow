@@ -5166,3 +5166,11 @@ Older entries: `docs/maintenance-log-archive.md`.
   (profile layout now explicit, title bar visible) and VS Code status
   bar, other profiles skip; Settings header shows the version
   EN/CS/SK. Unit tests `tests/unit/app-version.test.ts`.
+- 2026-12-27: Commit-count versioning (Patrik 23:24,
+  `docs/plans/commit-count-versioning.md`): version is
+  `MAJOR.MINOR.<total git commit count>` and never resets on
+  major/minor bump. Client count injected by rsbuild at dev/build
+  start, server derives live for ACP/LSP/MCP identities, stamped
+  package.json/Tauri version is the no-.git fallback;
+  `bun run version:print|version:stamp` (stamp on dev->main
+  promotion). Stacked on `agent/app-version-display`.
