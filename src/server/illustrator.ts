@@ -95,6 +95,7 @@ import { illustratorFormatsProcedures } from './illustrator-formats';
 import { illustratorGradientProcedures } from './illustrator-gradients';
 import { illustratorLifecycleProcedures } from './illustrator-lifecycle';
 import { illustratorLivePaintProcedures } from './illustrator-live-paint';
+import { illustratorPreferencesProcedures } from './illustrator-preferences';
 import { illustratorPathOperationsProcedures } from './illustrator-path-operations';
 import { illustratorPatternProcedures } from './illustrator-patterns';
 import { illustratorSelectionProcedures } from './illustrator-selection';
@@ -1005,4 +1006,5 @@ export const illustratorRouter = t.router({
   ...illustratorTypeProcedures,
   ...illustratorTransformProcedures,
   ...illustratorViewProcedures,
+  ...illustratorPreferencesProcedures,
 });
