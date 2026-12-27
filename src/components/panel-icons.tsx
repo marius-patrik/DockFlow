@@ -117,7 +117,6 @@ const DEFAULT_PANEL_ICON: Record<PanelId, string> = {
   files: 'folder-tree',
   git: 'git-branch',
   github: 'github',
-  editor: 'file-pen-line',
   flow: 'workflow',
   data: 'database',
   chat: 'message-square',

@@ -71,12 +71,12 @@ function NewTabMenu({
       <DropdownMenuContent align={align} className="w-52">
         <DropdownMenuGroup>
           <DropdownMenuLabel>New tab</DropdownMenuLabel>
-          <DropdownMenuItem onClick={() => openPanelInGroup('editor', group)}>
+          <DropdownMenuItem onClick={() => openPanelInGroup('document', group)}>
             {(() => {
-              const Icon = PANEL_ICONS.editor;
+              const Icon = PANEL_ICONS.document;
               return <Icon size={16} animateOnHover />;
             })()}
-            New file (untitled code)
+            New document / code file
           </DropdownMenuItem>
           <DropdownMenuItem onClick={() => openPanelInGroup('flow', group)}>
             {(() => {

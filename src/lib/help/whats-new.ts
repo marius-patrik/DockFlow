@@ -1372,8 +1372,8 @@ export const WHATS_NEW: WhatsNewEntry[] = [
   {
     date: '2026-12-27',
     title: 'Language servers in the editor and for agents',
-    surface: 'Code panel',
-    target: { kind: 'panel', panelId: 'editor' },
+    surface: 'Document app (code mode)',
+    target: { kind: 'panel', panelId: 'document' },
   },
   {
     date: '2026-12-27',

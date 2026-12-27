@@ -9,7 +9,6 @@ const PANEL_IDS = [
   'files',
   'git',
   'github',
-  'editor',
   'flow',
   'data',
   'chat',
@@ -32,9 +31,9 @@ const PANEL_IDS = [
 
 describe('resolveWhatsNewTarget', () => {
   test('accepts each target kind', () => {
-    expect(resolveWhatsNewTarget({ target: { kind: 'panel', panelId: 'editor' } })).toEqual({
+    expect(resolveWhatsNewTarget({ target: { kind: 'panel', panelId: 'document' } })).toEqual({
       kind: 'panel',
-      panelId: 'editor',
+      panelId: 'document',
     });
     expect(
       resolveWhatsNewTarget({
