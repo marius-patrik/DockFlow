@@ -613,12 +613,44 @@ export interface CadReferenceGeometry {
 
 export type CadFeature = CadSketchFeature | CadSolidFeature;
 
-/** User parameter: name, value (mm unless noted), optional expression. */
+export type CadParameterUnit = 'mm' | 'cm' | 'm' | 'in' | 'deg' | 'unitless';
+
+/**
+ * User parameter (parity §9): name, value, unit, comment, favourite.
+ * `value` is expressed in `unit` (length units convert to mm at
+ * recompute); an `expression` evaluates in canonical units (mm/deg,
+ * unit suffixes inside the expression convert) and wins over `value`.
+ */
 export interface CadParameter {
   name: string;
   value: number;
   expression?: string;
   comment?: string;
+  unit?: CadParameterUnit;
+  favourite?: boolean;
+}
+
+/** Named, collapsible timeline group (parity §9). */
+export interface CadFeatureGroup {
+  id: string;
+  name: string;
+  featureIds: string[];
+  collapsed?: boolean;
+}
+
+/**
+ * Configuration variant (parity §9): a row of the design table.
+ * Applying the active configuration overrides parameter values,
+ * forces listed features suppressed, and swaps component definitions
+ * per instance — a recompute input, never a document fork.
+ */
+export interface CadConfiguration {
+  id: string;
+  name: string;
+  partNumber?: string;
+  parameterValues?: Record<string, number>;
+  suppressedFeatureIds?: string[];
+  componentChoices?: Record<string, string>;
 }
 
 /**
@@ -702,6 +734,13 @@ export interface CadDesign {
   version: 1;
   units: 'mm';
   parameters?: CadParameter[];
+  /** Timeline marker: only the first N features recompute (parity §9). */
+  timelineMarker?: number;
+  featureGroups?: CadFeatureGroup[];
+  configurations?: CadConfiguration[];
+  activeConfigurationId?: string;
+  /** Renamed model parameters: `${featureId}.${field}` → display name. */
+  modelParameterNames?: Record<string, string>;
   /** Sheet-metal rule defaults for flange/bend features (parity §7). */
   sheetMetalRule?: CadSheetMetalRule;
   features: CadFeature[];
@@ -733,6 +772,9 @@ export interface CadRecomputeResult {
   mesh: { positions: number[]; indices: number[] };
   mass: CadMassProperties;
   featureStates: Array<{ featureId: string; status: string; message?: string }>;
+  /** Non-fatal recompute warnings (redundant constraints, stale
+   * configuration references, rolled-back marker) — parity §9. */
+  warnings?: string[];
   referenceGeometry: CadReferenceGeometry[];
   assembly?: {
     instances: CadAssemblyInstanceResult[];
