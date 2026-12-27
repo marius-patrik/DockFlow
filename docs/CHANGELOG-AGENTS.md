@@ -3653,3 +3653,18 @@ Older entries: `docs/maintenance-log-archive.md`.
   Dark/Light Modern hex as colour-layer data both modes; unit
   token-colour-style 5/5 + theme-stack green, theme-drift unchanged
   (3 known FAILs). STYLING-ENGINE 185 -> 186 done / 50 open.
+- 2026-12-27: Repository parity slice 34 — i18n issue-relations/
+  PR-readiness/PR-files surfaces (`repository.relations/readiness/
+  prFiles.*`, +144 keys, 1094 total, parity-gated): parent/sub-issues
+  + progress, issue type, linked PRs/branches, transfer,
+  convert-to-discussion; merge badges, update branch,
+  auto-merge/merge queue, required approvals/checks, CODEOWNERS,
+  linked closing issues, check detail/annotations/re-run;
+  split/unified diff, ignore whitespace, viewed progress, file
+  filter/tree, expand/collapse/mark-viewed aria. Review-decision/
+  merge-method/queue-state/check/annotation-level/file-status labels
+  localise in-component with raw pass-through; server merge-guidance
+  text stays untranslated. Smoke slice-34 wiring check added (60/60;
+  slice 20 check updated from English literals to i18n keys); unit
+  github-i18n + i18n-parity 13/13. Remaining deep surfaces annotated
+  in parity; box stays open. Parity 170/176, 6 open.

@@ -9,6 +9,12 @@ export const WHATS_NEW: WhatsNewEntry[] = [
   {
     date: '2026-12-27',
     title:
+      'Issue relationships, pull-request merge readiness and the changed-files diff in Repository now follow the app language (English, Czech, Slovak), including sub-issue progress, auto-merge and viewed-file tracking',
+    surface: 'Repository',
+  },
+  {
+    date: '2026-12-27',
+    title:
       'Codespaces, Copilot seats and the GitHub connect dialog in Repository now follow the app language (English, Czech, Slovak), including the one-time device code steps',
     surface: 'Repository',
   },
