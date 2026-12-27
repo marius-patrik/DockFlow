@@ -312,8 +312,7 @@ export function normalizeAltText(input: unknown): AltText {
   const raw = (input && typeof input === 'object' ? input : {}) as Record<string, unknown>;
   return {
     title: typeof raw.title === 'string' ? raw.title.trim().slice(0, 200) : '',
-    description:
-      typeof raw.description === 'string' ? raw.description.trim().slice(0, 1000) : '',
+    description: typeof raw.description === 'string' ? raw.description.trim().slice(0, 1000) : '',
     decorative: raw.decorative === true,
   };
 }
@@ -393,9 +392,10 @@ export function collectAltTextTargets(doc: unknown): AltTextTarget[] {
     targets.push({
       index: targets.length,
       kind: resolvedKind,
-      label: alt.title || alt.description
-        ? `${kindLabel(resolvedKind)}: ${(alt.title || alt.description).slice(0, 40)}`
-        : `${kindLabel(resolvedKind)} ${ordinal}`,
+      label:
+        alt.title || alt.description
+          ? `${kindLabel(resolvedKind)}: ${(alt.title || alt.description).slice(0, 40)}`
+          : `${kindLabel(resolvedKind)} ${ordinal}`,
       path,
       blockIndex,
       alt,
@@ -427,7 +427,7 @@ export function applyAltText(doc: unknown, path: number[], altInput: unknown): u
   const clone = JSON.parse(JSON.stringify(asNode(doc))) as DocNode;
   const root: DocNode = clone.type === 'doc' ? clone : { type: 'doc', content: [clone] };
   const node = nodeAtPath(root, path);
-  if (!node || !node.type) return doc;
+  if (!node?.type) return doc;
   const kind = ALT_NODE_KINDS[node.type];
   if (!kind) return doc;
   node.attrs = { ...(node.attrs ?? {}) };
@@ -482,9 +482,7 @@ export function generateAltDescription(target: {
   const caption = (context.caption ?? '').replace(/^figure\s*\d+\s*[:.-]\s*/i, '').trim();
   if (caption) return { description: caption, confidence: 'high', basis: 'caption' };
   if (target.kind === 'chart' && (context.chartTitle || context.seriesNames?.length)) {
-    const series = context.seriesNames?.length
-      ? ` Series: ${context.seriesNames.join(', ')}.`
-      : '';
+    const series = context.seriesNames?.length ? ` Series: ${context.seriesNames.join(', ')}.` : '';
     return {
       description: `Chart${context.chartTitle ? `: ${context.chartTitle}` : ''}.${series}`.trim(),
       confidence: 'high',
@@ -646,7 +644,7 @@ export function designateTableHeader(doc: unknown, tablePath: number[]): unknown
   const clone = JSON.parse(JSON.stringify(asNode(doc))) as DocNode;
   const root: DocNode = clone.type === 'doc' ? clone : { type: 'doc', content: [clone] };
   const table = nodeAtPath(root, tablePath);
-  if (!table || table.type !== 'table') return doc;
+  if (table?.type !== 'table') return doc;
   table.attrs = { ...(table.attrs ?? {}), repeatHeaderRow: true };
   const firstRow = (table.content ?? []).find((row) => row.type === 'tableRow');
   if (firstRow) {
@@ -668,7 +666,9 @@ export interface StructureNode {
 /** Tagged-PDF-ready structure manifest (Document/H/P/Figure/Table/…). */
 export function structureTree(doc: unknown, metadataInput?: unknown): StructureNode {
   const metadata = normalizeA11yMetadata(metadataInput);
-  const targets = new Map(collectAltTextTargets(doc).map((target) => [target.path.join('.'), target]));
+  const targets = new Map(
+    collectAltTextTargets(doc).map((target) => [target.path.join('.'), target]),
+  );
   const convert = (node: DocNode, path: number[]): StructureNode | null => {
     const level = headingLevel(node);
     if (level) return { tag: `H${level}`, text: nodeText(node).trim() };
@@ -730,7 +730,10 @@ function parseTimestamp(raw: string): number | null {
   const match = /^(?:(\d+):)?(\d{2}):(\d{2})\.(\d{3})$/.exec(raw.trim());
   if (!match) return null;
   return (
-    Number(match[1] ?? 0) * 3600 + Number(match[2]) * 60 + Number(match[3]) + Number(match[4]) / 1000
+    Number(match[1] ?? 0) * 3600 +
+    Number(match[2]) * 60 +
+    Number(match[3]) +
+    Number(match[4]) / 1000
   );
 }
 
@@ -766,7 +769,8 @@ export function validateCaptions(input: string, durationSeconds?: number) {
   const problems: string[] = [];
   if (!cues.length) problems.push('No caption cues found.');
   cues.forEach((cue, index) => {
-    if (cue.endSeconds <= cue.startSeconds) problems.push(`Cue ${index + 1} ends before it starts.`);
+    if (cue.endSeconds <= cue.startSeconds)
+      problems.push(`Cue ${index + 1} ends before it starts.`);
     if (!cue.text) problems.push(`Cue ${index + 1} has no text.`);
     const previous = cues[index - 1];
     if (previous && cue.startSeconds < previous.startSeconds) {
@@ -901,7 +905,13 @@ export function checkAccessibility(doc: unknown, metadataInput?: unknown): A11yR
       add('alt-text-filename', target.label, target.blockIndex, target.path);
     }
     if (description.length > 250) {
-      add('alt-text-long', target.label, target.blockIndex, target.path, `${description.length} characters`);
+      add(
+        'alt-text-long',
+        target.label,
+        target.blockIndex,
+        target.path,
+        `${description.length} characters`,
+      );
     }
     if (/^(image|picture|photo|graphic|chart) of\b/i.test(description)) {
       add('alt-text-redundant', target.label, target.blockIndex, target.path);

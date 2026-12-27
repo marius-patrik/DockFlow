@@ -42,9 +42,12 @@ const goodDoc = {
   content: [
     heading(1, 'Report'),
     heading(2, 'Results'),
-    para(text('Body text with a '), text('detailed results page', [
-      { type: 'link', attrs: { href: 'https://example.com/results' } },
-    ])),
+    para(
+      text('Body text with a '),
+      text('detailed results page', [
+        { type: 'link', attrs: { href: 'https://example.com/results' } },
+      ]),
+    ),
     {
       type: 'image',
       attrs: {
@@ -77,10 +80,7 @@ const badDoc = {
     },
     {
       type: 'table',
-      content: [
-        row(cell('A', false, { colspan: 2 }), cell('')),
-        row(cell(''), cell('')),
-      ],
+      content: [row(cell('A', false, { colspan: 2 }), cell('')), row(cell(''), cell(''))],
     },
     { type: 'documentVideo', attrs: { src: 'clip.mp4' } },
   ],
@@ -258,9 +258,9 @@ describe('document accessibility (§17)', () => {
     expect(isValidLanguageTag('english please')).toBe(false);
     expect(normalizeA11ySettings(null).announcements).toBe(true);
     expect(announcementFor({ kind: 'selection', text: 'Hello' })).toBe('Selected: Hello');
-    expect(
-      announcementFor({ kind: 'check-complete', errors: 1, warnings: 2, tips: 3 }),
-    ).toContain('1 errors');
+    expect(announcementFor({ kind: 'check-complete', errors: 1, warnings: 2, tips: 3 })).toContain(
+      '1 errors',
+    );
     const report = checkAccessibility(badDoc, {});
     expect(accessibilityGate(report, { checkOnSave: true }, 'save').remind).toBe(true);
     expect(accessibilityGate(report, { checkOnSave: false }, 'save').remind).toBe(false);
