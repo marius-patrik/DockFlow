@@ -4962,3 +4962,11 @@ Older entries: `docs/maintenance-log-archive.md`.
   18 `music.playlist*`/`enhancePlaylist`/`collaborativePlaylists`
   auto-MCP procedures, Playlist pages section, EN/CS/SK.
   15 boxes flipped (314/174).
+- 2026-12-27 autonomy: worktree/branch lifetime audit
+  (`scripts/worktree-audit.ts`, plan item 14) — classifies all
+  worktrees/branches vs main (active/stale/safe-remove/merged-dirty/
+  orphan/prunable), `--apply-safe` removes only merged+clean,
+  report-only default, not a verify gate. First run: 247 worktrees,
+  174 safe-remove, 37 orphan-merged, 13 merged-dirty. Unit tests
+  6/6, autonomy-smoke checks added. Also split a fused whats-new
+  tail entry (Vector Align / Sheet) found en route.

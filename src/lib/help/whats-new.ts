@@ -1243,6 +1243,9 @@ export const WHATS_NEW: WhatsNewEntry[] = [
     title:
       'Vector View: rulers, grid, guides, navigator, trim/presentation, outline preview, perspective presets',
     surface: 'Vector panel',
+  },
+  {
+    date: '2026-12-27',
     title: 'Music playback: normalisation, tone/balance/night DSP, buffered seek, resume',
     surface: 'Music panel',
   },
@@ -1250,5 +1253,10 @@ export const WHATS_NEW: WhatsNewEntry[] = [
     date: '2026-12-27',
     title: 'Music Free sources: Internet Archive, Audius, Jamendo, licence badges + download',
     surface: 'Music panel',
+  },
+  {
+    date: '2026-12-27',
+    title: 'Worktree/branch lifetime audit: safe-remove, merged-dirty, stale, orphan classification',
+    surface: 'Autonomy scripts',
   },
 ];
