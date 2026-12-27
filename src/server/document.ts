@@ -4,6 +4,13 @@ import { TRPCError } from '@trpc/server';
 import { and, desc, eq } from 'drizzle-orm';
 import { z } from 'zod';
 import { documentStates } from '../db/document-schema';
+import { dictationLanguages, parseDictation } from '../lib/document/dictation';
+import {
+  buildCoverPage,
+  COVER_TEMPLATES,
+  normalizeCoverProperties,
+} from '../lib/document/insert-pages';
+import { analyzeProofing } from '../lib/document/proofing';
 import { normalizeCustomStyles } from '../lib/document/styles';
 import { assertWriteBaseCurrent } from './assert-write-base-current';
 import { jsonValueWithinBytes } from './bounded-json';
@@ -367,6 +374,63 @@ const typstProcedures = t.router({
 export const documentRouter = t.router({
   pdf: pdfProcedures,
   typst: typstProcedures,
+  /** Editor proofing (docs/plans/document-dictate-editor.md), server-side. */
+  proofing: t.router({
+    analyze: protectedProcedure
+      .input(
+        z.object({
+          paragraphs: z.array(z.string().max(100_000)).max(5000),
+          longSentenceWords: z.number().int().min(10).max(100).optional(),
+        }),
+      )
+      .mutation(({ input }) =>
+        analyzeProofing(input.paragraphs, { longSentenceWords: input.longSentenceWords }),
+      ),
+  }),
+  /** Dictation command parsing, identical to the Dictate bar. */
+  dictation: t.router({
+    languages: protectedProcedure.query(() => dictationLanguages()),
+    parse: protectedProcedure
+      .input(
+        z.object({
+          transcript: z.string().max(100_000),
+          capitalizeFirst: z.boolean().optional(),
+        }),
+      )
+      .mutation(({ input }) =>
+        parseDictation(input.transcript, { capitalizeFirst: input.capitalizeFirst }),
+      ),
+  }),
+  /** Insert > Pages cover gallery (docs/plans/document-insert-pages.md). */
+  insert: t.router({
+    coverTemplates: protectedProcedure.query(() => COVER_TEMPLATES),
+    coverPage: protectedProcedure
+      .input(
+        z.object({
+          templateId: z.string().max(32),
+          properties: z
+            .object({
+              title: z.string().max(300).optional(),
+              subtitle: z.string().max(300).optional(),
+              author: z.string().max(300).optional(),
+              date: z.string().max(300).optional(),
+              company: z.string().max(300).optional(),
+            })
+            .optional(),
+        }),
+      )
+      .mutation(({ input }) => {
+        const properties = normalizeCoverProperties(
+          input.properties,
+          new Date().toLocaleDateString('en-GB', {
+            day: 'numeric',
+            month: 'long',
+            year: 'numeric',
+          }),
+        );
+        return { properties, blocks: buildCoverPage(input.templateId, properties) };
+      }),
+  }),
   tools: protectedProcedure.query(() => toolVersions()),
 
   state: t.router({

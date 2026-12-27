@@ -5,6 +5,7 @@ import {
   typstUnderlineDash,
   underlineStyleFromTypstDash,
 } from '../lib/document/character-format';
+import { coverTemplate } from '../lib/document/insert-pages';
 import {
   listFormatFromTypstSet,
   normalizeListFormat,
@@ -48,7 +49,12 @@ import { DEFAULT_PAGE_SETUP, type PageSetup, type TiptapNode } from '../lib/docu
  * attr) and character styles (`characterStyle` mark), which serialise
  * as named `#dockflow-style-<id>` functions defined once per document.
  * Text alignment (paragraph/heading `textAlign` attr) maps to
- * `#align(center|right)[…]` / `#par(justify: true)[…]`.
+ * `#align(center|right)[…]` / `#par(justify: true)[…]`. Cover page
+ * blocks (`coverField`/`coverTemplate` attrs, Insert > Pages) ride a
+ * `// dockflow-cover: <template>/<field>` marker comment per block;
+ * cover spacers serialise as `#v(…)`, the accent rule as a coloured
+ * `#line`, and an empty page-break-before paragraph (blank page /
+ * page break) as `#pagebreak()`.
  *
  * Unsupported nodes/marks are dropped with their text kept where possible
  * (see `unsupported` in the result). The reverse parser understands the
@@ -407,21 +413,50 @@ function tableToTypst(node: TiptapNode, unsupported: Set<string>): string {
   return `#table(columns: ${columns}, ${cells.join(', ')})`;
 }
 
+function coverMarker(node: TiptapNode): string | null {
+  const field = node.attrs?.coverField;
+  if (typeof field !== 'string') return null;
+  const template = coverTemplate(node.attrs?.coverTemplate).id;
+  return `// dockflow-cover: ${template}/${field}`;
+}
+
 function blockToTypst(node: TiptapNode, unsupported: Set<string>, depth: number): string {
   switch (node.type) {
     case 'paragraph': {
       const body = inlinesToTypst(node, unsupported);
-      if (!body) return '';
+      const marker = coverMarker(node);
+      if (!body) {
+        const format = normalizeParagraphFormat(node.attrs);
+        if (node.attrs?.coverField === 'spacer' && marker) {
+          const pageBreak = format.pageBreakBefore ? '#pagebreak()\n' : '';
+          return `${pageBreak}${marker}\n#v(${format.spaceBeforePt ?? 0}pt)`;
+        }
+        if (node.attrs?.coverField === 'rule' && marker) {
+          const colour = format.borderColor ?? coverTemplate(node.attrs?.coverTemplate).accent;
+          const width = format.borderWidthPt ?? 2.25;
+          return `${marker}\n#line(length: 100%, stroke: ${width}pt + rgb("${colour}"))`;
+        }
+        // Blank page / page break: an empty page-break-before
+        // paragraph is one Typst page break.
+        if (format.pageBreakBefore) return '#pagebreak()';
+        return '';
+      }
       const styleId = normalizeStyleId(node.attrs?.styleId, 'paragraph', activeCatalogue);
       const styled =
         styleId && styleId !== 'normal' && !styleId.startsWith('heading-')
           ? `#${typstStyleFunction(styleId)}[${body}]`
           : body;
-      return paragraphFormatted(node, styled);
+      const formatted = paragraphFormatted(node, styled);
+      return marker ? `${marker}\n${formatted}` : formatted;
     }
     case 'heading': {
       const level = Math.min(6, Math.max(1, Number(node.attrs?.level ?? 1)));
-      return paragraphFormatted(node, `${'='.repeat(level)} ${inlinesToTypst(node, unsupported)}`);
+      const formatted = paragraphFormatted(
+        node,
+        `${'='.repeat(level)} ${inlinesToTypst(node, unsupported)}`,
+      );
+      const marker = coverMarker(node);
+      return marker ? `${marker}\n${formatted}` : formatted;
     }
     case 'blockquote': {
       const body = (node.content ?? [])
@@ -1114,6 +1149,10 @@ function parseTypstDocument(source: string): { doc: TiptapNode; unsupported: str
   let i = 0;
   // Serializer emits `#pagebreak()` before a pageBreakBefore block.
   let pendingPageBreak = false;
+  // Cover markers precede their block; record the target block index
+  // and merge the attrs in after the parse (blocks are pushed from
+  // many branches below).
+  const coverMarkers: Array<{ index: number; attrs: Record<string, unknown> }> = [];
   const isBlank = (line: string) => line.trim() === '';
   while (i < lines.length) {
     const line = lines[i];
@@ -1144,6 +1183,15 @@ function parseTypstDocument(source: string): { doc: TiptapNode; unsupported: str
         continue;
       }
     }
+    const cover = /^\/\/ dockflow-cover: ([a-z-]+)\/([a-z]+)$/.exec(line.trim());
+    if (cover) {
+      coverMarkers.push({
+        index: blocks.length,
+        attrs: { coverTemplate: coverTemplate(cover[1]).id, coverField: cover[2] },
+      });
+      i += 1;
+      continue;
+    }
     // Style definitions emitted by the serializer: the catalogue in
     // src/lib/document/styles.ts is the source of truth on re-import.
     if (/^\/\/ dockflow-styles:/.test(line.trim())) {
@@ -1161,7 +1209,23 @@ function parseTypstDocument(source: string): { doc: TiptapNode; unsupported: str
       continue;
     }
     if (line.trim() === '#pagebreak()') {
+      if (pendingPageBreak) {
+        // Two breaks in a row: the first tops a blank page (empty
+        // page-break-before paragraph), the second still applies to
+        // the next block.
+        blocks.push({ type: 'paragraph', attrs: { pageBreakBefore: true }, content: [] });
+      }
       pendingPageBreak = true;
+      i += 1;
+      continue;
+    }
+    const verticalSpace = /^#v\(([0-9.]+)pt\)$/.exec(line.trim());
+    if (verticalSpace) {
+      const attrs: Record<string, unknown> = {};
+      if (Number(verticalSpace[1]) > 0) attrs.spaceBeforePt = Number(verticalSpace[1]);
+      if (pendingPageBreak) attrs.pageBreakBefore = true;
+      pendingPageBreak = false;
+      blocks.push({ type: 'paragraph', attrs, content: [] });
       i += 1;
       continue;
     }
@@ -1196,7 +1260,27 @@ function parseTypstDocument(source: string): { doc: TiptapNode; unsupported: str
       continue;
     }
     if (/^#line\(/.test(line.trim())) {
-      blocks.push({ type: 'horizontalRule' });
+      const ruleMarker = coverMarkers.find(
+        (entry) => entry.index === blocks.length && entry.attrs.coverField === 'rule',
+      );
+      if (ruleMarker) {
+        const stroke = /stroke:\s*([0-9.]+)pt \+ rgb\("(#[0-9a-fA-F]{6})"\)/.exec(line);
+        blocks.push({
+          type: 'paragraph',
+          attrs: {
+            textAlign: coverTemplate(ruleMarker.attrs.coverTemplate).align,
+            spaceBeforePt: 12,
+            spaceAfterPt: 12,
+            borderPreset: 'bottom',
+            borderColor: stroke?.[2].toLowerCase() ?? '#000000',
+            borderWidthPt: stroke ? Number(stroke[1]) : 2.25,
+            borderStyle: 'solid',
+          },
+          content: [],
+        });
+      } else {
+        blocks.push({ type: 'horizontalRule' });
+      }
       i += 1;
       continue;
     }
@@ -1281,5 +1365,9 @@ function parseTypstDocument(source: string): { doc: TiptapNode; unsupported: str
     }
   }
   if (blocks.length === 0) blocks.push({ type: 'paragraph' });
+  for (const marker of coverMarkers) {
+    const block = blocks[marker.index];
+    if (block) block.attrs = { ...block.attrs, ...marker.attrs };
+  }
   return { doc: { type: 'doc', content: blocks }, unsupported: [...unsupported] };
 }

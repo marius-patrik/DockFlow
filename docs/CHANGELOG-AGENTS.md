@@ -2464,3 +2464,26 @@ Older entries: `docs/maintenance-log-archive.md`.
   route, GraphQL SAML state; auto-MCP), org Settings tab
   (`org-settings.tsx`) reusing slice-7 scoped org secrets/variables.
   SAML is display-only (no write API), stated in the UI.
+- 2026-12-27: Document Dictate + Editor pane (parity §2 Editing
+  remainder complete): Dictate bar (Web Speech recognition, language
+  picker en/sk/cs/de/fr, interim preview, transcript fallback) with
+  EN/CS/SK punctuation/editing commands in pure
+  `src/lib/document/dictation.ts`; Editor pane (Editing → Editor…, F7)
+  with server proofing `document.proofing.analyze` — Word Editor
+  score + seven categories, deterministic rules with fixes in
+  `src/lib/document/proofing.ts`, click-to-select/apply/ignore;
+  `document.dictation.parse` shares the command engine (both
+  auto-MCP). Unit tests 9/9 + i18n parity; parity 74→78 checked /
+  711 remain. Contract `docs/plans/document-dictate-editor.md`.
+- 2026-12-27: Document Insert > Pages (parity §3 Pages complete):
+  cover page gallery (six designs as data) + building-block
+  properties (title/subtitle/author/company/date, update in place),
+  remove cover page, blank page, page break Ctrl+Enter — pure engine
+  `src/lib/document/insert-pages.ts`, transient Insert bar (no
+  in-panel toolbar), cover identity rides `coverField`/`coverTemplate`
+  attrs + `// dockflow-cover:` Typst marker round-trip (spacers
+  `#v(…)`, accent rule coloured `#line`, blank page two
+  `#pagebreak()`), server `document.insert.coverTemplates/coverPage`
+  auto-MCP, EN/CS/SK strings. Unit tests 11/11 incl. Typst
+  round-trip; parity 78→83 checked / 706 remain. Contract
+  `docs/plans/document-insert-pages.md`.

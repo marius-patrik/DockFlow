@@ -32,6 +32,7 @@ import {
   CaseSensitive,
   Code,
   Eraser,
+  FilePlus2,
   Highlighter,
   ImagePlus,
   ListChecks,
@@ -50,13 +51,20 @@ import {
 import { type ReactNode, useCallback, useEffect, useRef, useState } from 'react';
 import { HexColorPicker } from 'react-colorful';
 import { useTranslation } from 'react-i18next';
+import { DocumentDictateBar } from '@/components/document/DocumentDictateBar';
 import { DocumentEditingBar } from '@/components/document/DocumentEditingBar';
+import { DocumentEditorBar } from '@/components/document/DocumentEditorBar';
 import {
   DocumentFindBar,
   type DocumentFindMode,
   FindHighlightExtension,
   findEditorMatches,
 } from '@/components/document/DocumentFindBar';
+import {
+  DocumentInsertBar,
+  insertBlankPage,
+  insertPageBreak,
+} from '@/components/document/DocumentInsertBar';
 import {
   autoFormatDocument,
   EditingHighlightExtension,
@@ -540,6 +548,8 @@ const PARAGRAPH_FORMAT_ATTRS = [
   'hangingPunctuation',
   'allowLatinWrap',
   'tabStops',
+  'coverField',
+  'coverTemplate',
 ] as const;
 const STRING_FORMAT_ATTRS = new Set([
   'styleId',
@@ -550,6 +560,8 @@ const STRING_FORMAT_ATTRS = new Set([
   'borderStyle',
   'textDirection',
   'lineBreakRules',
+  'coverField',
+  'coverTemplate',
 ]);
 const BOOLEAN_FORMAT_ATTRS = new Set([
   'keepWithNext',
@@ -625,6 +637,9 @@ const ParagraphFormatExtension = Extension.create({
       });
     };
     return {
+      // Word page break (Insert > Pages): split at the cursor, the
+      // new block starts a fresh page.
+      'Mod-Enter': () => insertPageBreak(this.editor),
       'Mod-m': shiftIndent(1),
       'Mod-Shift-m': shiftIndent(-1),
       // Word Tab inserts a tab character in body text; lists/tables/
@@ -843,6 +858,9 @@ export function WysiwygEditor({
   const { t } = useTranslation();
   const [findMode, setFindMode] = useState<DocumentFindMode | null>(null);
   const [editingOpen, setEditingOpen] = useState(false);
+  const [dictateOpen, setDictateOpen] = useState(false);
+  const [editorPaneOpen, setEditorPaneOpen] = useState(false);
+  const [insertOpen, setInsertOpen] = useState(false);
   const [autoCorrectOptions, setAutoCorrectOptions] =
     useState<AutoCorrectOptions>(loadAutoCorrectOptions);
   const [userAutoText, setUserAutoText] = useState<Record<string, string>>(loadUserAutoText);
@@ -1244,6 +1262,12 @@ export function WysiwygEditor({
         return;
       }
       if (event.key === 'Escape') extendRef.current.level = -1;
+      // F7 opens the Editor proofing pane.
+      if (event.code === 'F7') {
+        event.preventDefault();
+        setEditorPaneOpen(true);
+        return;
+      }
       // F3 expands the AutoText entry named before the cursor.
       if (event.code === 'F3') {
         event.preventDefault();
@@ -2973,6 +2997,30 @@ export function WysiwygEditor({
             onSelect: () => chain().setHorizontalRule().run(),
           },
           {
+            id: 'document.insert',
+            label: t('document.insert', 'Insert'),
+            icon: FilePlus2,
+            submenu: [
+              {
+                id: 'document.insert.cover-page',
+                label: t('document.coverPage', 'Cover page'),
+                checked: insertOpen,
+                onSelect: () => setInsertOpen((open) => !open),
+              },
+              {
+                id: 'document.insert.blank-page',
+                label: t('document.blankPage', 'Blank page'),
+                onSelect: () => insertBlankPage(editor),
+              },
+              {
+                id: 'document.insert.page-break',
+                label: t('document.pageBreak', 'Page break'),
+                shortcut: 'Ctrl+Enter',
+                onSelect: () => insertPageBreak(editor),
+              },
+            ],
+          },
+          {
             id: 'document.comment-selection',
             label: t('document.comment', 'Add comment'),
             icon: toolbarAnimatedIcon(MessageSquareIcon),
@@ -3088,6 +3136,19 @@ export function WysiwygEditor({
                 id: 'document.editing.autoformat',
                 label: t('document.autoFormatDocument', 'AutoFormat document'),
                 onSelect: () => autoFormatDocument(editor, autoCorrectRef.current),
+              },
+              {
+                id: 'document.editing.dictate',
+                label: t('document.dictate', 'Dictate'),
+                checked: dictateOpen,
+                onSelect: () => setDictateOpen((open) => !open),
+              },
+              {
+                id: 'document.editing.editor-pane',
+                label: t('document.editorPane', 'Editor'),
+                shortcut: 'F7',
+                checked: editorPaneOpen,
+                onSelect: () => setEditorPaneOpen((open) => !open),
               },
               {
                 id: 'document.editing.repeat',
@@ -3220,6 +3281,15 @@ export function WysiwygEditor({
           onAutoFormat={() => autoFormatDocument(editor, autoCorrectRef.current)}
           onClose={() => setEditingOpen(false)}
         />
+      ) : null}
+      {dictateOpen && editor ? (
+        <DocumentDictateBar editor={editor} onClose={() => setDictateOpen(false)} />
+      ) : null}
+      {editorPaneOpen && editor ? (
+        <DocumentEditorBar editor={editor} onClose={() => setEditorPaneOpen(false)} />
+      ) : null}
+      {insertOpen && editor ? (
+        <DocumentInsertBar editor={editor} onClose={() => setInsertOpen(false)} />
       ) : null}
       {customStyles.length ? <style>{customStyleCssRules(customStyles)}</style> : null}
       {findMode && editor ? (
