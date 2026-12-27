@@ -59,6 +59,18 @@ import {
 } from '@/lib/workbench-options/sort-explorer-entries';
 import { useActiveFilePath, useAppStore } from '@/store/app-store';
 
+/** Git decoration letter → dedicated theme var (§29 batch 3). */
+const GIT_DECORATION_COLORS: Record<string, string> = {
+  M: 'var(--git-decoration-modified-foreground)',
+  R: 'var(--git-decoration-modified-foreground)',
+  T: 'var(--git-decoration-modified-foreground)',
+  A: 'var(--git-decoration-added-foreground)',
+  D: 'var(--git-decoration-deleted-foreground)',
+  U: 'var(--git-decoration-untracked-foreground)',
+  C: 'var(--git-decoration-conflicting-foreground)',
+  '!': 'var(--git-decoration-ignored-foreground)',
+};
+
 let fileTreeActions: { newFile: () => void; newFolder: () => void; refresh: () => void } | null =
   null;
 
@@ -592,7 +604,7 @@ export function FileTree({
             paddingLeft: `${depth * workbench.treeIndent + (nestedChildren.length > 0 ? 8 : 22)}px`,
             ...(workbench.treeRenderIndentGuides !== 'none' && depth > 0
               ? {
-                  backgroundImage: `repeating-linear-gradient(to right, transparent 0, transparent ${workbench.treeIndent - 1}px, var(--border) ${workbench.treeIndent - 1}px, var(--border) ${workbench.treeIndent}px)`,
+                  backgroundImage: `repeating-linear-gradient(to right, transparent 0, transparent ${workbench.treeIndent - 1}px, var(--tree-indent-guides-stroke) ${workbench.treeIndent - 1}px, var(--tree-indent-guides-stroke) ${workbench.treeIndent}px)`,
                   backgroundSize: `${depth * workbench.treeIndent}px 100%`,
                   backgroundRepeat: 'no-repeat',
                   backgroundPosition: '8px 0',
@@ -618,19 +630,21 @@ export function FileTree({
           <span
             className={cn(
               listHorizontalScrolling ? 'whitespace-nowrap' : 'min-w-0 truncate',
-              decorationsColors &&
-                decorationFor(entry.path) &&
-                (decorationFor(entry.path) === 'U'
-                  ? 'text-emerald-600 dark:text-emerald-400'
-                  : decorationFor(entry.path) === 'D'
-                    ? 'text-destructive line-through'
-                    : 'text-amber-600 dark:text-amber-400'),
+              decorationsColors && decorationFor(entry.path) === 'D' && 'line-through',
             )}
+            style={
+              decorationsColors && decorationFor(entry.path)
+                ? { color: GIT_DECORATION_COLORS[decorationFor(entry.path) ?? 'M'] }
+                : undefined
+            }
           >
             {entry.name}
           </span>
           {decorationsBadges && decorationFor(entry.path) ? (
-            <span className="ml-auto shrink-0 font-mono text-[10px] text-muted-foreground">
+            <span
+              className="ml-auto shrink-0 font-mono text-[10px]"
+              style={{ color: GIT_DECORATION_COLORS[decorationFor(entry.path) ?? 'M'] }}
+            >
               {decorationFor(entry.path)}
             </span>
           ) : null}
@@ -1005,7 +1019,10 @@ function DirectoryNode({
         {label}
       </span>
       {decoration ? (
-        <span className="ml-auto shrink-0 font-mono text-[10px] text-muted-foreground">
+        <span
+          className="ml-auto shrink-0 font-mono text-[10px]"
+          style={{ color: GIT_DECORATION_COLORS[decoration] }}
+        >
           {decoration}
         </span>
       ) : null}

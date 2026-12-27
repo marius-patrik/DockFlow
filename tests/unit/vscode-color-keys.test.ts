@@ -77,6 +77,51 @@ describe('VSCODE_COLOR_MAP (§29 colour keys)', () => {
     expect(vars['--input-background']).toBe('#abcdef');
   });
 
+  test('batch 3 keys map to dedicated vars with exact Dark Modern values', () => {
+    const batch3: Record<string, [string, string]> = {
+      'list.highlightForeground': ['--list-highlight-foreground', '#2aaaff'],
+      'button.hoverBackground': ['--button-hover-background', '#026ec1'],
+      'menu.selectionBackground': ['--menu-selection-background', '#04395e'],
+      'quickInputList.focusBackground': ['--quick-input-list-focus-background', '#04395e'],
+      'notificationCenterHeader.background': ['--notification-center-header-background', '#303031'],
+      'breadcrumb.foreground': ['--breadcrumb-foreground', '#cccccc'],
+      'breadcrumb.focusForeground': ['--breadcrumb-focus-foreground', '#e8e8e8'],
+      'tree.indentGuidesStroke': ['--tree-indent-guides-stroke', '#585858'],
+      'gitDecoration.modifiedResourceForeground': [
+        '--git-decoration-modified-foreground',
+        '#e2c08d',
+      ],
+      'gitDecoration.deletedResourceForeground': ['--git-decoration-deleted-foreground', '#c74e39'],
+      'gitDecoration.untrackedResourceForeground': [
+        '--git-decoration-untracked-foreground',
+        '#73c991',
+      ],
+      'gitDecoration.ignoredResourceForeground': ['--git-decoration-ignored-foreground', '#8c8c8c'],
+      'gitDecoration.conflictingResourceForeground': [
+        '--git-decoration-conflicting-foreground',
+        '#e4676b',
+      ],
+      'gitDecoration.addedResourceForeground': ['--git-decoration-added-foreground', '#81b88b'],
+    };
+    for (const [key, [varName, hex]] of Object.entries(batch3)) {
+      expect(VSCODE_COLOR_MAP[key], key).toBe(varName);
+      expect(darkVars[varName], key).toBe(hex);
+    }
+    const profile = vscodeThemeProfile({
+      name: 'Fixture Dark',
+      type: 'dark',
+      colors: { 'menu.selectionBackground': '#123456', 'breadcrumb.foreground': '#abcdef' },
+    });
+    if (!profile?.layers.color) throw new Error('expected colour profile');
+    const vars = (
+      profile.layers.color.settings['appearance.themeVars'] as {
+        dark: Record<string, string>;
+      }
+    ).dark;
+    expect(vars['--menu-selection-background']).toBe('#123456');
+    expect(vars['--breadcrumb-foreground']).toBe('#abcdef');
+  });
+
   test('theme import converts new keys and ignores junk', () => {
     const profile = vscodeThemeProfile({
       name: 'Fixture Dark',
@@ -99,7 +144,7 @@ describe('VSCODE_COLOR_MAP (§29 colour keys)', () => {
     expect(vars['--activitybar-foreground']).toBe('#ffffff');
     expect(vars['--terminal-green']).toBe('#0dbc79');
     expect(vars['--diff-code-insert-background-color']).toBe('#9bb95533');
-    expect(vars['--warning']).toBe('#e2c08d');
+    expect(vars['--git-decoration-modified-foreground']).toBe('#e2c08d');
     expect(vars['--editor-background']).toBeUndefined();
   });
 });

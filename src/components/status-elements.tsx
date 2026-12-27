@@ -319,7 +319,7 @@ export function NotificationsStatusElement({ region }: StatusElementProps) {
         align="end"
         className="max-h-[70vh] w-80 overflow-y-auto"
       >
-        <DropdownMenuLabel>Notifications</DropdownMenuLabel>
+        <DropdownMenuLabel data-notification-center-header>Notifications</DropdownMenuLabel>
         {notifications.length === 0 ? (
           <DropdownMenuItem disabled>No notifications</DropdownMenuItem>
         ) : (

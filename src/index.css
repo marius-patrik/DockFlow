@@ -550,6 +550,21 @@ svg.lucide.size-12,
   --input-placeholder-foreground: var(--muted-foreground);
   --selection-background: var(--selection);
   --error-foreground: var(--destructive);
+  /* Dedicated colour vars (VS Code §29 batch 3). */
+  --list-highlight-foreground: var(--ring);
+  --button-hover-background: color-mix(in oklch, var(--primary) 80%, transparent);
+  --menu-selection-background: var(--accent);
+  --quick-input-list-focus-background: var(--accent);
+  --notification-center-header-background: var(--card);
+  --breadcrumb-foreground: var(--muted-foreground);
+  --breadcrumb-focus-foreground: var(--foreground);
+  --tree-indent-guides-stroke: var(--border);
+  --git-decoration-modified-foreground: var(--warning);
+  --git-decoration-deleted-foreground: var(--destructive);
+  --git-decoration-untracked-foreground: var(--success);
+  --git-decoration-ignored-foreground: var(--muted-foreground);
+  --git-decoration-conflicting-foreground: var(--destructive);
+  --git-decoration-added-foreground: var(--success);
   /* Unified chrome surface: sidebar = titlebar = status bar, no borders
      between them; the main area is a rounded inset card on top of it. */
   --shell-background: var(--sidebar);
@@ -1464,6 +1479,7 @@ html[data-tab-style] .tab-plus-after-tabs {
   --overlay: oklch(0 0 0 / 25%);
   --selection: oklch(0.75 0.12 275 / 40%);
   --scrollbar-thumb: oklch(0 0 0 / 22%);
+  /* Dedicated colour vars (VS Code §29 batch 2): stock aliases keep
      the current look; profiles may set each surface exactly. */
   --scrollbar-thumb-hover: var(--scrollbar-thumb);
   --scrollbar-thumb-active: var(--scrollbar-thumb);
@@ -1483,6 +1499,21 @@ html[data-tab-style] .tab-plus-after-tabs {
   --input-placeholder-foreground: var(--muted-foreground);
   --selection-background: var(--selection);
   --error-foreground: var(--destructive);
+  /* Dedicated colour vars (VS Code §29 batch 3). */
+  --list-highlight-foreground: var(--ring);
+  --button-hover-background: color-mix(in oklch, var(--primary) 80%, transparent);
+  --menu-selection-background: var(--accent);
+  --quick-input-list-focus-background: var(--accent);
+  --notification-center-header-background: var(--card);
+  --breadcrumb-foreground: var(--muted-foreground);
+  --breadcrumb-focus-foreground: var(--foreground);
+  --tree-indent-guides-stroke: var(--border);
+  --git-decoration-modified-foreground: var(--warning);
+  --git-decoration-deleted-foreground: var(--destructive);
+  --git-decoration-untracked-foreground: var(--success);
+  --git-decoration-ignored-foreground: var(--muted-foreground);
+  --git-decoration-conflicting-foreground: var(--destructive);
+  --git-decoration-added-foreground: var(--success);
   --diff-selection-background-color: oklch(0.85 0.06 250);
   --diff-gutter-insert-background-color: oklch(0.9 0.06 150);
   --diff-gutter-delete-background-color: oklch(0.9 0.05 20);
@@ -2793,6 +2824,43 @@ html[data-terminal-tabs="off"] .dv-tab:has([data-ctx-panel-id="terminal"]) { dis
 }
 [aria-invalid="true"] {
   color: var(--error-foreground);
+}
+/* Dedicated colour vars (§29 batch 3): list highlight, button hover,
+   menu/quick-input selection, notification header, breadcrumbs. */
+[data-keyboard-nav-match] {
+  outline-color: var(--list-highlight-foreground);
+}
+[data-slot="button"][data-variant="default"]:hover {
+  background-color: var(--button-hover-background);
+}
+:is(
+  [data-slot="dropdown-menu-item"],
+  [data-slot="dropdown-menu-checkbox-item"],
+  [data-slot="dropdown-menu-radio-item"],
+  [data-slot="dropdown-menu-sub-trigger"],
+  [data-slot="context-menu-item"],
+  [data-slot="context-menu-checkbox-item"],
+  [data-slot="context-menu-radio-item"],
+  [data-slot="context-menu-sub-trigger"],
+  [data-slot="menubar-item"],
+  [data-slot="menubar-checkbox-item"],
+  [data-slot="menubar-radio-item"],
+  [data-slot="menubar-sub-trigger"]
+)[data-highlighted]:not([data-variant="destructive"]) {
+  background-color: var(--menu-selection-background);
+}
+[data-slot="command-item"][data-selected="true"] {
+  background-color: var(--quick-input-list-focus-background);
+}
+[data-notification-center-header] {
+  background-color: var(--notification-center-header-background);
+}
+[data-editor-breadcrumbs] {
+  color: var(--breadcrumb-foreground);
+}
+[data-editor-breadcrumbs] [aria-current="page"],
+[data-editor-breadcrumbs] button:hover {
+  color: var(--breadcrumb-focus-foreground);
 }
 /* biome-ignore lint/style/noDescendingSpecificity: pill container rule later in file wins for pill style */
 html[data-tab-style] .dv-tabs-and-actions-container {
