@@ -380,3 +380,27 @@
 .dockflow-doc-outline-first-line .tiptap > * { display: -webkit-box; -webkit-line-clamp: 1; -webkit-box-orient: vertical; overflow: hidden; }
 .dockflow-doc-view-focus { box-shadow: 0 0 0 9999px rgb(0 0 0 / 0.85); }
 .dockflow-doc-view-immersive .tiptap { line-height: inherit; }
+
+/* Accessibility (§17): high contrast + visible focus indicators */
+.dockflow-doc-a11y-contrast .tiptap {
+  background: #000;
+  color: #fff;
+}
+.dockflow-doc-a11y-contrast .tiptap a {
+  color: #ffff00;
+  text-decoration: underline;
+}
+.dockflow-doc-a11y-contrast .tiptap :focus-visible,
+.dockflow-doc-editor .tiptap :focus-visible {
+  outline: 3px solid var(--ring, #facc15);
+  outline-offset: 2px;
+}
+@media (forced-colors: active) {
+  .dockflow-doc-editor .tiptap a {
+    forced-color-adjust: none;
+    color: LinkText;
+  }
+  .dockflow-doc-editor .tiptap :focus-visible {
+    outline: 3px solid Highlight;
+  }
+}

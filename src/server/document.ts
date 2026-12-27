@@ -5,6 +5,22 @@ import { and, desc, eq } from 'drizzle-orm';
 import { z } from 'zod';
 import { documentStates } from '../db/document-schema';
 import {
+  accessibilityCatalogue,
+  accessibilityGate,
+  announcementFor,
+  applyAltText,
+  checkAccessibility,
+  collectAltTextTargets,
+  designateTableHeader,
+  generateAltDescription,
+  headingTree,
+  normalizeA11yMetadata,
+  normalizeA11ySettings,
+  readingOrder,
+  structureTree,
+  validateCaptions,
+} from '../lib/document/accessibility';
+import {
   alignRects,
   arrangeCatalogue,
   arrangeCssStyle,
@@ -994,6 +1010,96 @@ export const documentRouter = t.router({
     autoCorrect: protectedProcedure
       .input(z.object({ source: z.string().max(5000), options: z.unknown().optional() }))
       .mutation(({ input }) => ({ corrected: applyMathAutoCorrect(input.source, input.options) })),
+  }),
+  /** Accessibility §17 (docs/plans/document-accessibility.md); auto-MCP. */
+  accessibility: t.router({
+    catalogue: protectedProcedure.query(() => accessibilityCatalogue()),
+    check: protectedProcedure
+      .input(
+        z.object({
+          doc: z.unknown(),
+          metadata: z.unknown().optional(),
+          settings: z.unknown().optional(),
+        }),
+      )
+      .mutation(({ input }) => {
+        const metadata = normalizeA11yMetadata(input.metadata);
+        const report = checkAccessibility(input.doc, metadata);
+        return {
+          report,
+          headingTree: headingTree(input.doc),
+          readingOrder: readingOrder(input.doc),
+          structure: structureTree(input.doc, metadata),
+          altTargets: collectAltTextTargets(input.doc),
+          gate: {
+            save: accessibilityGate(report, input.settings, 'save'),
+            export: accessibilityGate(report, input.settings, 'export'),
+          },
+          settings: normalizeA11ySettings(input.settings),
+        };
+      }),
+    altTargets: protectedProcedure
+      .input(z.object({ doc: z.unknown() }))
+      .query(({ input }) => ({ targets: collectAltTextTargets(input.doc) })),
+    applyAlt: protectedProcedure
+      .input(
+        z.object({
+          doc: z.unknown(),
+          path: z.array(z.number().int().min(0).max(100000)).max(32),
+          alt: z.unknown(),
+        }),
+      )
+      .mutation(({ input }) => ({ doc: applyAltText(input.doc, input.path, input.alt) })),
+    generateAlt: protectedProcedure
+      .input(
+        z.object({
+          kind: z.enum([
+            'picture',
+            'shape',
+            'textbox',
+            'chart',
+            'smartart',
+            'drawing',
+            'table',
+            'equation',
+            'video',
+            'audio',
+            'model3d',
+          ]),
+          context: z
+            .object({
+              fileName: z.string().max(300).optional(),
+              chartTitle: z.string().max(300).optional(),
+              seriesNames: z.array(z.string().max(120)).max(24).optional(),
+              shapeText: z.string().max(1000).optional(),
+              equationSource: z.string().max(1000).optional(),
+              caption: z.string().max(1000).optional(),
+            })
+            .optional(),
+        }),
+      )
+      .mutation(({ input }) => generateAltDescription(input)),
+    fixTableHeader: protectedProcedure
+      .input(
+        z.object({
+          doc: z.unknown(),
+          path: z.array(z.number().int().min(0).max(100000)).max(32),
+        }),
+      )
+      .mutation(({ input }) => ({ doc: designateTableHeader(input.doc, input.path) })),
+    captions: protectedProcedure
+      .input(
+        z.object({
+          webvtt: z.string().max(1_000_000),
+          durationSeconds: z.number().positive().max(86400).optional(),
+        }),
+      )
+      .mutation(({ input }) => validateCaptions(input.webvtt, input.durationSeconds)),
+    announce: protectedProcedure
+      .input(z.object({ event: z.unknown() }))
+      .mutation(({ input }) => ({
+        announcement: announcementFor(input.event as Parameters<typeof announcementFor>[0]),
+      })),
   }),
   /** Insert > Pages cover gallery (docs/plans/document-insert-pages.md). */
   insert: t.router({
