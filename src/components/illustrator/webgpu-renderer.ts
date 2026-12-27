@@ -17,6 +17,7 @@ import {
   type VectorDocument,
   type VectorNode,
 } from '@/lib/illustrator/model';
+import { gradientStopColor, gradientVector, sampleGradientAt } from '@/lib/illustrator/gradients';
 import { dashRuns } from '@/lib/illustrator/stroke-system';
 
 /**
