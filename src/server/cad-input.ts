@@ -1131,6 +1131,112 @@ export const storyboardInput = z.object({
     .max(500),
 });
 
+export const electronicsLinkInput = z.object({
+  id: featureId,
+  name: featureName,
+  source: z.enum(['sketch', 'body-face', 'kicad-board', 'step', 'idf']),
+  outline: z.array(z.tuple([num, num])).min(3).max(2000),
+  thicknessMm: num.min(0.2).max(10),
+  components: z
+    .array(
+      z.object({
+        reference: z.string().min(1).max(60),
+        value: z.string().max(200),
+        libId: z.string().max(300),
+        x: num,
+        y: num,
+        angleDeg: num.min(-720).max(720),
+        side: z.enum(['top', 'bottom']),
+        widthMm: num.min(0.05).max(1000),
+        heightMm: num.min(0.05).max(1000),
+        bodyHeightMm: num.min(0).max(500),
+        powerW: num.min(0).max(10000).optional(),
+      }),
+    )
+    .max(5000),
+  keepOuts: z
+    .array(
+      z.object({
+        id: featureId,
+        name: featureName,
+        kind: z.enum(['rect', 'circle']),
+        x: num,
+        y: num,
+        widthMm: num.min(0.1).max(10000),
+        heightMm: num.min(0.1).max(10000),
+        clearanceHeightMm: num.min(0).max(1000),
+        side: z.enum(['top', 'bottom', 'both']),
+      }),
+    )
+    .max(500),
+  placement: z.object({ origin: vec3Input, rotationDeg: num.min(-720).max(720) }),
+  enclosureClearanceMm: num.min(0).max(50),
+  syncedHash: z.string().max(64).optional(),
+  linkedAt: z.string().max(50).optional(),
+});
+const cadWorkspaceInput = z.enum([
+  'design',
+  'sketch',
+  'solid',
+  'surface',
+  'form',
+  'sheet-metal',
+  'assemble',
+  'inspect',
+  'electronics',
+]);
+export const customisationInput = z.object({
+  toolbarPins: z.record(cadWorkspaceInput, z.array(z.string().max(100)).max(64)),
+  shortcutBar: z.array(z.string().max(100)).max(64),
+  markingMenus: z.record(z.string().max(40), z.array(z.string().max(100)).max(64)),
+  mousePreset: z.enum(['fusion', 'solidworks', 'inventor', 'tinkercad']),
+  preferences: z.object({
+    units: z.enum(['mm', 'cm', 'm', 'in', 'ft']),
+    precision: z.number().int().min(0).max(6),
+    graphicsQuality: z.enum(['low', 'medium', 'high']),
+    autosaveIntervalSec: num.min(0).max(86400),
+    defaultMaterialId: z.string().max(100),
+    defaultAppearanceId: z.string().max(100),
+    threadStandard: z.enum(['iso-metric', 'ansi-unified', 'bspt']),
+    sketchInference: z.boolean(),
+    sketchSnapping: z.boolean(),
+    snapIncrementMm: num.min(0.001).max(1000),
+    angleSnapDeg: num.min(0.1).max(90),
+    viewportBackground: z.string().max(40),
+    viewportEdgeColour: z.string().max(40),
+  }),
+  addIns: z
+    .array(
+      z.object({
+        id: z.string().min(1).max(80),
+        name: featureName,
+        version: z.string().max(40),
+        description: z.string().max(500),
+        enabled: z.boolean(),
+        commands: z
+          .array(
+            z.object({
+              id: z.string().min(1).max(100),
+              label: z.string().max(120),
+              workspace: cadWorkspaceInput,
+            }),
+          )
+          .max(64),
+      }),
+    )
+    .max(50),
+  macro: z
+    .array(
+      z.object({
+        commandId: z.string().max(100),
+        script: z.string().max(500),
+        at: z.string().max(50),
+      }),
+    )
+    .max(1000),
+  macroRecording: z.boolean(),
+});
+
 export const designInput = z
   .object({
     componentDefinitions: z
@@ -1360,6 +1466,8 @@ export const designInput = z
     renderScenes: z.array(renderSceneInput).max(50).optional(),
     renderGallery: z.array(renderGalleryInput).max(24).optional(),
     storyboards: z.array(storyboardInput).max(50).optional(),
+    electronicsLinks: z.array(electronicsLinkInput).max(50).optional(),
+    customisation: customisationInput.optional(),
     modelParameterNames: z.record(z.string().max(200), z.string().trim().max(100)).optional(),
     features: z.array(featureInput).max(1000),
   })
