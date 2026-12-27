@@ -151,3 +151,31 @@ describe('UX phase 46 form-error adoption wave 4 wiring', () => {
     expect(source).not.toContain('disabled={!draft.trim()}');
   });
 });
+
+describe('UX phase 48 form-error adoption wave 6 wiring', () => {
+  const read = (path: string) => Bun.file(new URL(`../../${path}`, import.meta.url)).text();
+
+  test('pdf split labels the range and explains blank', async () => {
+    const source = await read('src/components/document/PdfTools.tsx');
+    expect(source).toContain('pdf-split-range');
+    expect(source).toContain('document.splitPages');
+    expect(source).toContain('<FormErrorSummary errors={splitErrors} />');
+    expect(source).not.toContain('disabled={!bytes || busy || !splitRange.trim()}');
+  });
+
+  test('release tag is required-marked and both submits validate it', async () => {
+    const source = await read('src/components/github/releases.tsx');
+    expect(source).toContain('repository-release-tag');
+    expect(source).toContain('<FormErrorSummary errors={formErrors} />');
+    expect(source).toContain('requireTag()');
+    expect(source).not.toContain('disabled={pending || !tag.trim()}');
+    expect(source).not.toContain('disabled={!tag.trim() || generate.isPending}');
+  });
+
+  test('cad branch name labels the field and explains blank', async () => {
+    const source = await read('src/components/cad/VersionsSection.tsx');
+    expect(source).toContain('cad-branch-name');
+    expect(source).toContain('<FormErrorSummary errors={branchErrors} />');
+    expect(source).not.toContain('disabled={!branchName.trim() || branch.isPending}');
+  });
+});
