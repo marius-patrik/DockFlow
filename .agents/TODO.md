@@ -126,3 +126,4 @@ Last reorganised: 2026-12-27 23:14 CET. Canonical file `.agents/TODO.md`, symlin
 | 98 | Remove special-case Percy implementation — app is for anyone | ✨ Active | P1 | yes | `agent/assistant-generalise` | Chat/bridge/owner-only surfaces | Running 23:09 |
 | 99 | Audit: places app is not designed for anyone (hardcoded Patrik/Percy/Mac/tailnet/account/paths, single-user) | ✨ Active | P1 | yes | `agent/anyone-audit` | Audit doc + PLAN queue | Running 23:10 |
 | 100 | Setup modal + panel menu + Settings menu/shortcut chips redesign; Setup readability fix (unreadable 23:13) | ✨ Active | P1 | yes | `agent/setup-panel-redesign`, `agent/settings-menu-chips` | Screenshots in pwtest | Built merge-pending; readability fix running |
+| 101 | DB audit vs database-design research — gaps/risks/counts, fix sequence | ✨ Active | P1 | yes | `agent/db-audit` | `docs/DB-AUDIT.md` | 46 tables, 0 migrations/RLS/workspace/audit; P0 push-only + no backup, app-only isolation |
