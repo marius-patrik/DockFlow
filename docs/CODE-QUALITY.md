@@ -246,6 +246,15 @@ Baseline 2026-12-27: 149 first-party TS/TSX files, ~55.6k lines
   identical (10). Helpers renamed descriptively (`ripgrepExclusions`,
   `ripgrepOptionArgs`, `assertMutablePath`). Behaviour identical
   (mechanical extraction; new helper unit tests 6/6).
+- [x] Leaf lib `src/lib/keychain-vault.ts` (426 → 18) split
+  one function per file into `src/lib/keychain-vault/` (vault state
+  types, `use-vault-store`, `use-keychain-search`, imported-item type +
+  `build-imported-item` defaults, Bitwarden item type + parser, CSV
+  parser/columns/import, import dispatch, `csv-cell`,
+  `to-plaintext-csv`); original path is a migration barrel re-exporting
+  the same public API, importers untouched. Behaviour identical
+  (mechanical extraction, verbatim-body check; new barrel unit tests
+  6/6 covering store epoch/lock zeroing and import/export parsers).
 
 ## Worst offenders (multi-function / oversized)
 
@@ -276,7 +285,8 @@ consider raising to error.
 ## Refactor order
 
 1. Leaf libs with few importers (`color/`, `browser-url/`,
-   `keychain-otp/`, `keychain-passkey/` done; `document-pdf.ts` no longer exists) —
+   `keychain-otp/`, `keychain-passkey/`, `keychain-vault/` done;
+   `document-pdf.ts` no longer exists) —
    mechanical, low risk.
 2. Server splits (`db-drivers.ts`, `browser.ts`, `music.ts`, `git.ts`,
    `database.ts`, `tiptap-typst.ts`, `context-bus.ts`, `pdf.ts`,

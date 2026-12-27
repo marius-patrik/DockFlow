@@ -1,23 +1,7 @@
-import { useMemo, useState } from 'react';
-import { create } from 'zustand';
-import { parseOtpInput } from './keychain-otp';
-import type {
-  CardPayload,
-  DecryptedItem,
-  IdentityPayload,
-  ItemPayload,
-  KeychainItemType,
-  LoginPayload,
-  NotePayload,
-  VaultItemRecord,
-  VaultRecord,
-} from './keychain-types';
-
 /**
- * Vault session state (memory only — never persisted). The vault key and
- * decrypted payloads exist only while unlocked; `lock()` zeroes the key
- * bytes and drops every decrypted payload. Item metadata records are kept
- * while locked so the list/search still render.
+ * Migration barrel: the vault session store, search hook and import/export
+ * parsers live one function per file in `./keychain-vault/`; this path
+ * re-exports the same public API so importers are untouched.
  */
 
 export type VaultStatus = 'unknown' | 'no-vault' | 'locked' | 'unlocked';
@@ -424,3 +408,16 @@ export function toPlaintextCsv(items: DecryptedItem[]): string {
     });
   return [header, ...lines].join('\n');
 }
+export type { ImportedItem } from './keychain-vault/imported-item';
+export { parseBitwardenJson } from './keychain-vault/parse-bitwarden-json';
+export { parseCsv } from './keychain-vault/parse-csv';
+export { parseCsvImport } from './keychain-vault/parse-csv-import';
+export { parseImport } from './keychain-vault/parse-import';
+export { toPlaintextCsv } from './keychain-vault/to-plaintext-csv';
+export {
+  type KeychainCategory,
+  type KeychainSearch,
+  useKeychainSearch,
+} from './keychain-vault/use-keychain-search';
+export { useVaultStore } from './keychain-vault/use-vault-store';
+export type { VaultStatus } from './keychain-vault/vault-state';
