@@ -19,6 +19,8 @@ import type {
   BlenderSceneDocument,
   Vec3,
 } from '@/lib/blender/scene-types';
+import type { ShaderNodeOperator, ShaderNodeOperatorOptions } from '@/lib/blender/shader-nodes';
+import { ShaderNodeProperties } from './ShaderNodeProperties';
 
 /** Material properties (slice 21, §8): slot list with assign /
  * add / remove / reorder, material data-block picker + library,
@@ -39,6 +41,11 @@ interface Props {
   onSlot: (operator: MaterialSlotOperator, slotIndex: number, materialId?: string | null) => void;
   onAssignFaces: (slotIndex: number, faces?: number[]) => void;
   onSelectFaces: (faces: number[]) => void;
+  onNodeOperator: (
+    materialId: string,
+    operator: ShaderNodeOperator,
+    options?: ShaderNodeOperatorOptions,
+  ) => void;
 }
 
 const selectClass = 'h-9 w-full rounded-md border border-input bg-background px-2 text-sm';
@@ -97,6 +104,7 @@ export function MaterialProperties({
   onSlot,
   onAssignFaces,
   onSelectFaces,
+  onNodeOperator,
 }: Props) {
   const [libraryName, setLibraryName] = useState('');
   const [showAdvanced, setShowAdvanced] = useState(false);
@@ -537,6 +545,10 @@ export function MaterialProperties({
               onChange={(e) => setMaterial({ viewportColor: e.target.value })}
             />
           </label>
+          <ShaderNodeProperties
+            material={material}
+            onOperator={(operator, options) => onNodeOperator(material.id, operator, options)}
+          />
         </>
       )}
 

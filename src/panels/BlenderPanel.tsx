@@ -185,6 +185,7 @@ export function BlenderPanel() {
   const materialOperator = useMutation(trpc.blender.materialOperator.mutationOptions());
   const materialSlot = useMutation(trpc.blender.materialSlot.mutationOptions());
   const materialAssignFaces = useMutation(trpc.blender.materialAssignFaces.mutationOptions());
+  const materialNodeOperator = useMutation(trpc.blender.materialNodeOperator.mutationOptions());
   const materialUpdateTimer = useRef<number | null>(null);
 
   // Open the most recent scene, or create the default scene on first run.
@@ -1431,6 +1432,16 @@ export function BlenderPanel() {
                   )
                 }
                 onSelectFaces={(faces) => setEditSelection({ vertices: [], edges: [], faces })}
+                onNodeOperator={(materialId, operator, options) =>
+                  void runOperator(() =>
+                    materialNodeOperator.mutateAsync({
+                      sceneId,
+                      materialId,
+                      operator,
+                      ...options,
+                    }),
+                  )
+                }
               />
             )}
             {sceneId !== null && selected.kind === 'curve' && selected.curve && (
