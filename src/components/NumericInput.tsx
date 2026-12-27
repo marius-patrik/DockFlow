@@ -13,26 +13,14 @@ import { formatNumericInput } from '@/lib/numeric-input/format-numeric-input';
  * the pure engine and reformats in the app locale. Invalid text
  * keeps the previous value and says so. Settings, port fields and
  * the Document insert bars all render this one control.
+ *
+ * `OptionalNumericInput` (phase 39) is the same control for fields
+ * whose value is legitimately unset (`number | null`, e.g. picture
+ * size = natural, axis bound = Auto): committing empty text commits
+ * `null` and the placeholder shows while unset.
  */
-export function NumericInput({
-  id,
-  value,
-  onChange,
-  min,
-  max,
-  step,
-  unit,
-  placeholder,
-  className,
-  disabled,
-  'aria-label': ariaLabel,
-  'aria-required': ariaRequired,
-  'aria-invalid': ariaInvalid,
-  'aria-describedby': ariaDescribedBy,
-}: {
+type NumericInputChromeProps = {
   id: string;
-  value: number;
-  onChange: (value: number) => void;
   min?: number | undefined;
   max?: number | undefined;
   step?: number | undefined;
@@ -44,10 +32,62 @@ export function NumericInput({
   'aria-required'?: boolean | undefined;
   'aria-invalid'?: boolean | undefined;
   'aria-describedby'?: string | undefined;
+};
+
+export function NumericInput(
+  props: NumericInputChromeProps & {
+    value: number;
+    onChange: (value: number) => void;
+  },
+) {
+  const { value, onChange, ...chrome } = props;
+  return (
+    <NumericInputField
+      {...chrome}
+      value={value}
+      allowEmpty={false}
+      onChange={(next) => {
+        if (next !== null) onChange(next);
+      }}
+    />
+  );
+}
+
+export function OptionalNumericInput(
+  props: NumericInputChromeProps & {
+    value: number | null;
+    onChange: (value: number | null) => void;
+  },
+) {
+  const { value, onChange, ...chrome } = props;
+  return <NumericInputField {...chrome} value={value} allowEmpty onChange={onChange} />;
+}
+
+function NumericInputField({
+  id,
+  value,
+  onChange,
+  allowEmpty,
+  min,
+  max,
+  step,
+  unit,
+  placeholder,
+  className,
+  disabled,
+  'aria-label': ariaLabel,
+  'aria-required': ariaRequired,
+  'aria-invalid': ariaInvalid,
+  'aria-describedby': ariaDescribedBy,
+}: NumericInputChromeProps & {
+  value: number | null;
+  onChange: (value: number | null) => void;
+  allowEmpty: boolean;
 }) {
   const { t, i18n } = useTranslation();
   const field = { min, max, step, unit };
-  const formatted = formatNumericInput(value, { locale: i18n.language, step });
+  const formatted =
+    value === null ? '' : formatNumericInput(value, { locale: i18n.language, step });
   const [draft, setDraft] = useState<string | null>(null);
   const [invalid, setInvalid] = useState(false);
   const skipCommit = useRef(false);
@@ -61,8 +101,13 @@ export function NumericInput({
   }
 
   const commit = (text: string) => {
-    const next = commitNumericInput(text, field);
     setDraft(null);
+    if (allowEmpty && text.trim() === '') {
+      setInvalid(false);
+      if (value !== null) onChange(null);
+      return;
+    }
+    const next = commitNumericInput(text, field);
     if (next === null) {
       setInvalid(true);
       return;
@@ -121,7 +166,7 @@ export function NumericInput({
           } else if (event.key === 'ArrowUp' || event.key === 'ArrowDown') {
             event.preventDefault();
             const amount = (step && step > 0 ? step : 1) * (event.shiftKey ? 10 : 1);
-            const base = commitNumericInput(event.currentTarget.value, field) ?? value;
+            const base = commitNumericInput(event.currentTarget.value, field) ?? value ?? min ?? 0;
             const next = commitNumericInput(
               String(base + (event.key === 'ArrowUp' ? amount : -amount)),
               field,

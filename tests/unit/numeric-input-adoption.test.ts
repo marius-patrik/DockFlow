@@ -10,7 +10,7 @@ const read = (path: string) => readFileSync(join(import.meta.dir, '../..', path)
  * bars, Keychain OTP, canvas inspectors) renders it with real
  * bounds instead of raw number inputs writing on every keystroke.
  */
-describe('numeric input adoption (phases 34-38)', () => {
+describe('numeric input adoption (phases 34-39)', () => {
   test('shared component carries the phase 32 behaviour', () => {
     const source = read('src/components/NumericInput.tsx');
     expect(source).toContain('commitNumericInput');
@@ -119,5 +119,35 @@ describe('numeric input adoption (phases 34-38)', () => {
     // Optional/string fields stay raw until an optional-value variant.
     expect(read('src/components/cad/ElectronicsSection.tsx')).toContain('powerW');
     expect(read('src/components/cad/GenerativeSection.tsx')).toContain('maxMass');
+  });
+
+  test('optional variant commits empty as null (phase 39)', () => {
+    const source = read('src/components/NumericInput.tsx');
+    expect(source).toContain('export function OptionalNumericInput');
+    expect(source).toContain("allowEmpty && text.trim() === ''");
+    expect(source).toContain('onChange(null)');
+    // Arrow-stepping from unset starts from min ?? 0.
+    expect(source).toContain('value ?? min ?? 0');
+  });
+
+  test('Document Picture/Chart bars render shared controls (phase 39)', () => {
+    const picture = read('src/components/document/DocumentPictureBar.tsx');
+    expect(picture).toContain('<OptionalNumericInput');
+    expect(picture).toContain('id="document-picture-width"');
+    expect(picture).toContain('id="document-picture-height"');
+    expect(picture).not.toContain('type="number"');
+    expect(picture).not.toContain('Number(event.target.value) || null');
+
+    const chart = read('src/components/document/DocumentChartBar.tsx');
+    expect(chart).toContain('<NumericInput');
+    expect(chart).toContain('<OptionalNumericInput');
+    expect(chart).toContain('document-chart-cell-');
+    expect(chart).not.toContain('type="number"');
+    expect(chart).not.toContain('Number(event.target.value) || 0');
+    // Bounds match the chart normaliser clamps.
+    expect(chart).toContain('{ min: 0, max: 500, step: 1 }');
+    expect(chart).toContain('{ min: -100, max: 100, step: 1 }');
+    expect(chart).toContain('{ min: 4, max: 40, step: 0.1 }');
+    expect(chart).toContain('{ min: 3, max: 30, step: 0.1 }');
   });
 });

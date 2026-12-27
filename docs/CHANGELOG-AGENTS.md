@@ -3563,3 +3563,15 @@ Older entries: `docs/maintenance-log-archive.md`.
   version rows; `cad.versioning.*` 13 procedures auto-MCP, Versions
   sidebar section EN/CS/SK. Parity 370 → 381 checked / 338 open;
   unit tests 9/9, cad-smoke all ok.
+- 2026-12-27: UX phase 39 numeric-input adoption wave 6 (optional
+  variant + Document bars, docs/plans/ux-phase39.md):
+  `OptionalNumericInput` joins `NumericInput` sharing one
+  implementation — empty commits `null`, placeholder shows while
+  unset, arrow-stepping from unset starts at min ?? 0. Document
+  Picture width/height (0.1–100 cm) and Chart axis min/max/major
+  unit render it; Chart error bars/gap/overlap/size/explosion and
+  data-sheet cells render `NumericInput` with normaliser-matching
+  bounds. Clearing a picture width/data cell no longer commits
+  mid-edit. Adoption pins extended (22/22 with engine suite);
+  client-only. Remaining: PCB/Image/Video/Music helpers, CAD
+  optional fields.
