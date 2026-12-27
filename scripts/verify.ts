@@ -180,6 +180,9 @@ await run('import boundaries', ['bun', 'scripts/import-boundaries.ts']);
 // Secret scan (autonomy item 11): tracked files carry no credentials;
 // --history mode is the pre-push sweep (scripts/secret-scan.ts).
 await run('secret scan', ['bun', 'scripts/secret-scan.ts']);
+// Flaky quarantine (autonomy item 13): skips only via the registry,
+// owner + reason + expiry <= 30 days; expired/stale/unregistered fail.
+await run('flaky quarantine', ['bun', 'scripts/flaky-quarantine.ts']);
 
 // --- Dead code (knip vs knip-baseline.json) -------------------------------
 // Baseline holds intentional exports (shadcn/ui primitives etc.). New dead
