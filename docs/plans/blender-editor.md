@@ -1,6 +1,19 @@
 # Plan + contract: Blender-parity 3D editor panel
 
-Status: slice 15 implemented 2026-12-27 (multiresolution sculpting
+Status: slice 16 implemented 2026-12-27 (advanced sculpt §6:
+elastic deform, pose rotate/scale/squash with segment-quantised
+falloff, boundary (open + face-set boundary vertices), cloth
+brush + cloth filter (mass/damping/gravity, mask pins),
+multiplane scrape; radial symmetry copies around an axis + tile
+symmetry ±spacing per axis composing with mirror; mask-by
+cavity/normal/face-set/colour + slice-by-mask; hide face-set/box,
+invert hidden, show all (hiddenFaces on the mesh, viewport skips
+them); trim box/plane + project-line topology cuts with vertex
+compaction and sculpt-array remapping; `blender.sculptMaskBy/
+sculptHide/sculptTrim` auto-MCP, SculptProperties controls.
+Boolean capping of trim openings, simplify brush and stroke
+methods remain).
+Slice 15 implemented 2026-12-27 (multiresolution sculpting
 §6: subdivision level stack stored on the mesh — Catmull-Clark +
 simple/linear, ≤6 levels, 200k vertex cap, originals-first vertex
 ordering, per-level mask/paint interpolated and face sets carried;

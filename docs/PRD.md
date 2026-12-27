@@ -355,7 +355,7 @@ toolpaths as a cancellable job, stock-removal simulation,
 Fanuc/Haas/Mazak/GRBL/Marlin G-code posts, setup sheet) —
 201/720 parity boxes, analytic verification in `scripts/cad-smoke.ts`.
 
-### 5.16 3D Model (Blender parity) — slices 1–15 live
+### 5.16 3D Model (Blender parity) — slices 1–16 live
 715-item checklist in `docs/parity/blender.md`; plan + contract in
 `docs/plans/blender-editor.md`. Live: WebGPU viewport + object mode +
 glTF import/export, edit mode with server mesh operators (extrude,
@@ -383,11 +383,14 @@ KHR_lights_punctual), volume objects (named voxel grids,
 clipping/step rate/threshold volume-to-mesh/slice display,
 Principled Volume binding) and point cloud objects (radius/colour,
 typed attribute columns, distribution presets, glTF POINTS export),
-sculpt mode (22 brushes over deterministic server strokes with
-falloff/pressure/symmetry, mask + face sets + paint colour on the
-mesh, mask/face-set operators, 9 filters, voxel remesh, dyntopo
-flood, multiresolution levels with propagate/reshape/apply-base/
-delete/unsubdivide/rebuild; viewport stroke capture + brush ring),
+sculpt mode (27 brushes incl. elastic/pose/boundary/cloth/
+multiplane scrape over deterministic server strokes with
+falloff/pressure/mirror+radial+tile symmetry, mask + face sets +
+paint colour + hidden faces on the mesh, mask/face-set/mask-by/
+hide/trim operators, 10 filters incl. cloth, voxel remesh,
+dyntopo flood, multiresolution levels with propagate/reshape/
+apply-base/delete/unsubdivide/rebuild; viewport stroke capture +
+brush ring),
 all auto-projected as MCP tools.
 Remaining: knife project/modal tools, UV/shading,
 geometry nodes, rigging/animation, physics, rendering.

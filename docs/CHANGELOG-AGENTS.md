@@ -2096,3 +2096,4 @@ Older entries: `docs/maintenance-log-archive.md`.
   unsubdivide/rebuild subdivisions, `blender.sculptMultires`
   auto-MCP + SculptProperties section; unit tests 10/10, blender
   smoke multires checks. Parity boxes stay unchecked (715 open).
+- 2026-12-27 blender slice 16: advanced sculpt — elastic/pose/boundary/cloth/multiplane-scrape brushes (27 total), radial + tile symmetry, mask-by cavity/normal/face-set/colour + slice-by-mask, hide face-set/box/invert/show-all (hiddenFaces, viewport skips), trim box/plane + project-line cuts; `blender.sculptMaskBy/sculptHide/sculptTrim` auto-MCP; unit tests 9/9 new, blender smoke all ok. Parity boxes stay unchecked (715 open).
