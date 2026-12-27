@@ -5296,3 +5296,5 @@ Older entries: `docs/maintenance-log-archive.md`.
   (`merge-queue`); direct `dev`/`main` commits blocked
   (`worktree-guard`); `main` is release/promotion only via PR
   dev -> main. CI `Verify` not required yet (currently red).
+
+- 2026-12-27: Icon sizes consolidated to exactly three shared tokens (`--icon-size-sm`/`--icon-size`/`--icon-size-lg`, small/large derive from base unless pinned); surface-specific icon-size vars removed, numeric/class sizes bucket, gate `tests/unit/icon-size-tokens.test.ts`, contract `docs/plans/icon-size-tokens.md`.

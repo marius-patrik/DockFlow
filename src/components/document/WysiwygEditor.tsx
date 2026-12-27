@@ -124,9 +124,9 @@ import { PictureImage } from '@/components/document/picture-extension';
 import { CommentMark, RevisionMark } from '@/components/document/review-extension';
 import { DocumentShapeNode } from '@/components/document/shape-extension';
 import { DocumentSmartArtNode } from '@/components/document/smartart-extension';
+import { ArrangeTable } from '@/components/document/table-extension';
 import { DocumentTextBoxNode } from '@/components/document/text-object-extension';
 import { NumericInput, OptionalNumericInput } from '@/components/NumericInput';
-import { ArrangeTable } from '@/components/document/table-extension';
 import { HoverAnimatedIcon, toolbarAnimatedIcon } from '@/components/pdf/animated-icon';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -3848,7 +3848,7 @@ export function WysiwygEditor({
             aria-label={t('document.close', 'Close')}
             onClick={() => setToolBar(null)}
           >
-            <HoverAnimatedIcon icon={XIcon} size={15} />
+            <HoverAnimatedIcon icon={XIcon} size={16} />
           </Button>
         </div>
       ) : null}
@@ -3886,7 +3886,7 @@ export function WysiwygEditor({
             aria-label={t('document.close', 'Close')}
             onClick={() => setToolBar(null)}
           >
-            <HoverAnimatedIcon icon={XIcon} size={15} />
+            <HoverAnimatedIcon icon={XIcon} size={16} />
           </Button>
         </div>
       ) : null}
@@ -3936,7 +3936,7 @@ export function WysiwygEditor({
             aria-label={t('document.close', 'Close')}
             onClick={() => setToolBar(null)}
           >
-            <HoverAnimatedIcon icon={XIcon} size={15} />
+            <HoverAnimatedIcon icon={XIcon} size={16} />
           </Button>
         </div>
       ) : null}
@@ -3990,7 +3990,7 @@ export function WysiwygEditor({
             aria-label={t('document.close', 'Close')}
             onClick={() => setToolBar(null)}
           >
-            <HoverAnimatedIcon icon={XIcon} size={15} />
+            <HoverAnimatedIcon icon={XIcon} size={16} />
           </Button>
         </div>
       ) : null}
@@ -4097,7 +4097,7 @@ export function WysiwygEditor({
             aria-label={t('document.close', 'Close')}
             onClick={() => setToolBar(null)}
           >
-            <HoverAnimatedIcon icon={XIcon} size={15} />
+            <HoverAnimatedIcon icon={XIcon} size={16} />
           </Button>
         </div>
       ) : null}
