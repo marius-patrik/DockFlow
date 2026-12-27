@@ -2487,3 +2487,13 @@ Older entries: `docs/maintenance-log-archive.md`.
   auto-MCP, EN/CS/SK strings. Unit tests 11/11 incl. Typst
   round-trip; parity 78→83 checked / 706 remain. Contract
   `docs/plans/document-insert-pages.md`.
+- 2026-12-27: Code quality: `src/server/git.ts` (622 → 18) split one
+  function per file into `src/server/git/` (remote-host, git instance,
+  git-for-user, run-git, branch/ref/path validators, env-diff filter,
+  input schemas) with procedure groups in original order
+  (inspection/staging/branch/hunk/sync); original path is a migration
+  barrel re-exporting `gitRouter`/`gitForUser`/`runGit`/
+  `filterEnvFileDiffSections`, importers untouched, procedure
+  names/order identical (19). Behaviour identical (new validator unit
+  tests 4/4; Biome clean apart from pre-existing simple-git naming
+  warning).
