@@ -38,9 +38,9 @@
 - [ ] Import from Explorer panel (send-to Music)
 - [ ] Import from browser downloads / clipboard audio files
 - [ ] Upload audio files from client device to server library (resumable, chunked)
-- [ ] Import M3U/M3U8/PLS/XSPF playlists with relative-path resolution
-- [ ] Import iTunes/Music library XML
-- [ ] Import Spotify/Apple Music playlist exports (CSV/JSON/text tracklists, matched to local files)
+- [x] Import M3U/M3U8/PLS/XSPF playlists with relative-path resolution (slice 14: base-folder resolution, matching report)
+- [x] Import iTunes/Music library XML (slice 14: every embedded playlist imported, master lists skipped)
+- [x] Import Spotify/Apple Music playlist exports (CSV/JSON/text tracklists, matched to local files) (slice 14: ISRC/location/normalised artist-title matching with confidence)
 - [ ] Import from Subsonic/Navidrome server (library mirror)
 - [ ] Import from Jellyfin server (library mirror)
 - [ ] Import from WebDAV share
@@ -318,18 +318,18 @@
 - [ ] Remove/reorder tracks (drag, multi-select)
 - [ ] Playlist folders (nested organisation)
 - [x] Duplicate playlist
-- [ ] Merge playlists
-- [ ] Playlist deduplication tool
-- [ ] Sort playlist by field (permanent reorder with undo)
-- [ ] Filter within playlist
-- [ ] Playlist total duration, track count, size
-- [ ] Export playlist (M3U8, XSPF, CSV, JSON)
-- [ ] Import playlist from file/URL/text tracklist with matching report
+- [x] Merge playlists (slice 14: merge selected into a new playlist, duplicate skipping optional)
+- [x] Playlist deduplication tool (slice 14: keep-first dedupe with removed count)
+- [ ] Sort playlist by field (permanent reorder with undo) (slice 14: permanent sort by title/artist/album/year/duration/rating/BPM/genre; undo pending)
+- [ ] Filter within playlist (slice 14: diacritics-insensitive filter engine in `music-playlist-tools`; playlist-detail UI pending)
+- [x] Playlist total duration, track count, size (slice 14: stats readout with lossless + duplicate counts)
+- [x] Export playlist (M3U8, XSPF, CSV, JSON) (slice 14: plus PLS; smart playlists export their resolved tracks)
+- [ ] Import playlist from file/URL/text tracklist with matching report (slice 14: file + pasted text with preview report; URL fetch pending)
 - [ ] Collaborative playlists (other accounts add/remove, activity log)
 - [ ] Public/private playlist visibility
 - [ ] Playlist sharing link (read-only web view where exposed)
 - [ ] Pin playlist to sidebar/home
-- [ ] Playlist artwork auto-collage
+- [ ] Playlist artwork auto-collage (slice 14: up-to-4 artwork collage in Playlist tools stats; playlist page pending)
 - [ ] Enhance playlist (suggested additions from library, accept/reject)
 - [ ] Playlist radio (endless similar tracks from playlist seed)
 - [ ] Recover deleted playlist (trash, 30 days)

@@ -1,6 +1,25 @@
 # Plan + contract: Music app (Spotify + Apple Music parity, personal files)
 
-Status: slice 13 (DJ creation tools) implemented 2026-12-27:
+Status: slice 14 (playlist import/export + tools) implemented
+2026-12-27: import M3U/M3U8/PLS/XSPF (relative paths resolved against
+a base folder), Spotify/Apple CSV/TSV + JSON + plain-text tracklists,
+and iTunes/Music library XML (every embedded playlist, master lists
+skipped); entries match the owned library by ISRC, file location, or
+normalised (diacritics/feat.-insensitive) artist+title with album/
+duration agreement, previewed as a confidence + unmatched report
+before import creates manual playlists from matched tracks only.
+Export M3U8/CSV/JSON/XSPF/PLS (smart playlists export resolved
+tracks), merge selected playlists, keep-first dedupe, permanent sort
+by 8 fields, playlist stats (count/duration/size/lossless/duplicates)
+with artwork collage; `music.previewPlaylistImport/importPlaylistFile/
+exportPlaylistFile/mergePlaylists/dedupePlaylist/sortPlaylist/
+playlistStats` auto-MCP, Playlist tools panel view, EN/CS/SK strings.
+Pure logic `src/lib/music-playlist-io.ts` +
+`src/lib/music-playlist-tools.ts`, verified
+`scripts/music-playlist-io-smoke.ts` + unit tests. 7 parity boxes
+flipped (111 checked / 377 open); import-from-URL, sort undo and
+playlist-detail filter/collage UI remain. Slice 13 (DJ creation
+tools) implemented 2026-12-27:
 server-side ffmpeg trim/convert (MP3/M4A/FLAC/OGG/Opus/WAV, bitrate,
 fade in/out, loudnorm normalisation to -14 LUFS), sample (<=120s) and
 ringtone (<=40s) clips with optional save-back to the library, and

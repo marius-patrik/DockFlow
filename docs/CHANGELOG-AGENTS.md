@@ -1626,3 +1626,13 @@ Older entries: `docs/maintenance-log-archive.md`.
   embedded chapters + CUE); `music.clipExport/convertTrack/
   mixtapeExport` auto-MCP, Create view, EN/CS/SK. Parity
   100→104 checked / 384 open.
+- 2026-12-27 music slice 14: playlist import/export + tools — import
+  M3U/M3U8/PLS/XSPF (relative-path resolution), Spotify/Apple
+  CSV/JSON/text tracklists and iTunes/Music XML (all embedded
+  playlists) with ISRC/location/normalised artist-title matching and
+  a preview confidence/unmatched report; export M3U8/CSV/JSON/XSPF/
+  PLS; merge, dedupe, permanent sort (8 fields), stats + artwork
+  collage; `music.previewPlaylistImport/importPlaylistFile/
+  exportPlaylistFile/mergePlaylists/dedupePlaylist/sortPlaylist/
+  playlistStats` auto-MCP, Playlist tools view, EN/CS/SK. Parity
+  104→111 checked / 377 open.
