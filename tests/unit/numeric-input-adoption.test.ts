@@ -10,9 +10,6 @@ const read = (path: string) => readFileSync(join(import.meta.dir, '../..', path)
  * bars, Keychain OTP, canvas inspectors) renders it with real
  * bounds instead of raw number inputs writing on every keystroke.
  */
-describe('numeric input adoption (phases 34-39)', () => {
-describe('numeric input adoption (phases 34-37)', () => {
-describe('numeric input adoption (phases 34-40)', () => {
 describe('numeric input adoption (phases 34-41)', () => {
   test('shared component carries the phase 32 behaviour', () => {
     const source = read('src/components/NumericInput.tsx');
@@ -179,6 +176,8 @@ describe('numeric input adoption (phases 34-41)', () => {
     expect(panel).toContain('id="cad-extrude-depth"');
     expect(panel).not.toContain('type="number"');
     expect(panel).not.toContain('Number(event.target.value)');
+  });
+
   test('3D inspector fields share one NumberField rendering NumericInput (phase 37)', () => {
     const shared = read('src/components/blender/NumberField.tsx');
     expect(shared).toContain('<NumericInput');
@@ -206,6 +205,8 @@ describe('numeric input adoption (phases 34-41)', () => {
     // The modifier stack copy defaulted to step 0.1; its step-less
     // array-offset fields keep that stepping explicitly.
     expect(read('src/components/blender/ModifierConstraintStack.tsx')).toContain('step="0.1"');
+  });
+
   test('Music/Video fields render shared control (phase 40)', () => {
     const adopted = [
       'src/components/music/music-automix-view.tsx',
@@ -235,6 +236,8 @@ describe('numeric input adoption (phases 34-41)', () => {
     const transport = read(adopted[7] as string);
     expect(transport).toContain('unit="ms"');
     expect(transport).not.toContain('defaultValue={props.audioDelayMs}');
+  });
+
   test('PCB sections render NumericInput, no raw number input (phase 41)', () => {
     for (const name of [
       'BoardSetupSection',

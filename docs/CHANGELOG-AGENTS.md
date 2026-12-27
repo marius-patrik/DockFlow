@@ -4645,3 +4645,15 @@ Older entries: `docs/maintenance-log-archive.md`.
   god-files (maxFileLines 6402/2236, filesOver800 105/31,
   filesOver1200 36/12) pre-existing. Full verify (build/bundle/
   headless) not run — load.
+- 2026-12-27 integration verify 5 (main sync): typecheck on merged main
+  surfaced 59 syntax errors from merge fusions — eaten `import {`
+  openings (App, ShellLayout, SourceControl, github code/refs,
+  FlowPanel, VideoPanel), NumericInput adoption leaving old raw inputs
+  fused into new controls (DocumentHeaderFooterBar, refs,
+  settings-actions, VideoTransport jump fields), fused duplicate
+  describe/test openings in 3 unit files, missing commas in
+  profiles/macos/color.json, duplicate `fail`/object keys, and the
+  dead pre-extraction ShellLayout edit panel (PaletteItem/Inspector/
+  RegionVisibility/EditPanel, superseded by lazy ShellEditPanel)
+  removed. Repaired files biome error-level clean; the 3 unit files
+  pass (38 tests). Full tsc still OOMs under parallel load (137).

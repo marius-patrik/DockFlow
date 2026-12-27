@@ -149,6 +149,9 @@ describe('UX phase 46 form-error adoption wave 4 wiring', () => {
     expect(source).toContain('document-new-comment');
     expect(source).toContain('<FormErrorSummary errors={commentErrors} />');
     expect(source).not.toContain('disabled={!draft.trim()}');
+  });
+});
+
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { validateRequiredText } from '../../src/lib/form-errors/validate-required-text';

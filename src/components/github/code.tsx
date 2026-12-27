@@ -16,6 +16,7 @@ import { Input } from '@/components/ui/input';
 import { ScrollArea } from '@/components/ui/scroll-area';
 import { Skeleton } from '@/components/ui/skeleton';
 import { toast } from '@/components/ui/toast';
+import {
   filePermalink,
   filePreviewKind,
   monacoLanguageForPath,
@@ -608,8 +609,6 @@ function FileActionDialog({
   );
   const fail = (error: Error) =>
     toast.add({ title: t('repository.code.writeFailed'), description: error.message });
-  const fail = (error: { message: string }) =>
-    toast.add({ title: 'GitHub write failed', description: error.message });
   const write = useMutation(
     trpc.integrations.githubWriteFile.mutationOptions({
       onSuccess: () => {

@@ -14,7 +14,6 @@ import { GlobalContextMenuHost } from '@/components/GlobalContextMenuHost';
 import { GroupHeaderActions, GroupHeaderLeftActions } from '@/components/GroupHeaderActions';
 import { McpUiCommandHost } from '@/components/McpUiCommandHost';
 import { MruSwitcher } from '@/components/MruSwitcher';
-import { WindowOverview } from '@/components/WindowOverview';
 import { FloatingOmnibar } from '@/components/Omnibar';
 import { PinnedActivityBar, PinnedAppsHost, usePinnedPlacement } from '@/components/PinnedApps';
 import { PANEL_ICONS } from '@/components/panel-icons';
@@ -32,6 +31,7 @@ import {
 import { SidebarInset, SidebarProvider } from '@/components/ui/sidebar';
 import { Toaster, toast } from '@/components/ui/toast';
 import { TooltipProvider } from '@/components/ui/tooltip';
+import { WindowOverview } from '@/components/WindowOverview';
 import { currentAccountEpoch, isCurrentAccount, setCurrentAccount } from '@/lib/account-epoch';
 import { useSession } from '@/lib/auth-client';
 import {
@@ -70,48 +70,48 @@ import { publishShellContextKeys } from '@/lib/keybinding-when/publish-shell-con
 import { handleKeybindingEvent, registerCommand } from '@/lib/keybindings';
 import {
   applyEditorGroupLayout,
-  applyTilingLayout,
-  createWorkspace,
-  cycleTilingLayout,
-  equalizeSplits,
-  focusWindowDirection,
-  getWindowsMeta,
-  minimizePanelById,
-  movePanelToWorkspace,
-  pictureInPicturePanelById,
-  resizeActiveWindow,
-  snapActivePanel,
-  switchWorkspaceByIndex,
-  swapWindowDirection,
-  TILING_LAYOUTS,
-  toggleAlwaysOnTopById,
-  toggleFloatActivePanel,
   applySecondaryEnabledSettings,
+  applyTilingLayout,
   applyZenModeAreas,
   closeActivePanel,
+  createWorkspace,
+  cycleTilingLayout,
   dockviewComponents,
   dockviewDefaultTabComponent,
   dockviewTabComponents,
   ensureLayoutWiring,
+  equalizeSplits,
+  focusWindowDirection,
+  getWindowsMeta,
   initLayout,
   isSecondaryLocation,
   isSecondarySidebarSide,
   loadLayout,
   maximizeActivePanel,
+  minimizePanelById,
+  movePanelToWorkspace,
   openPanel,
   openPanelInSecondary,
   openPanelInSecondarySidebar,
   openSearchEditor,
   PANEL_IDS,
   panelTitle,
+  pictureInPicturePanelById,
   prefetchPanelsOnIdle,
   reopenClosedEditor,
+  resizeActiveWindow,
   setLayoutSyncHandler,
   setSecondaryPanelLocation,
   setSecondarySidebarSide,
   setSecondarySidebarVisible,
   setSecondarySidebarWidth,
+  snapActivePanel,
   splitPanel,
+  swapWindowDirection,
+  switchWorkspaceByIndex,
+  TILING_LAYOUTS,
+  toggleAlwaysOnTopById,
+  toggleFloatActivePanel,
   togglePinPanelById,
   toggleSecondaryPanel,
   toggleSecondarySidebar,
@@ -133,20 +133,21 @@ import {
   settingsServerUpdatedAt,
 } from '@/lib/settings-save-queue';
 import { reportSyncFailure, reportSyncStart, reportSyncSuccess } from '@/lib/sync-status';
-import { resolveToastDurationMs } from '@/lib/toast/resolve-toast-duration';
+import {
   ensureBuiltinProfile,
   parseProfileState,
   profileActivationPatch,
   profileChain,
 } from '@/lib/theme-stack';
+import { resolveToastDurationMs } from '@/lib/toast/resolve-toast-duration';
 import { runActiveToolbarAction } from '@/lib/toolbar';
 import { TRPCProvider, useTRPC, useTRPCClient } from '@/lib/trpc';
 import { stepUiScale } from '@/lib/ui-scale/step-ui-scale';
 import { registerVscodeCommandAliases } from '@/lib/vscode-command-aliases';
 import { useFileWatch } from '@/lib/watch';
+import { useWindowTitle } from '@/lib/window-title/use-window-title';
 import { preferredProfileForScheme } from '@/lib/workbench-options/preferred-profile-for-scheme';
 import { resolveSecondarySidebarDefaultVisibility } from '@/lib/workbench-options/resolve-secondary-sidebar-default-visibility';
-import { useWindowTitle } from '@/lib/window-title/use-window-title';
 import type { AppRouter } from '@/server/trpc';
 import { type LayoutBlob, useAppStore } from '@/store/app-store';
 

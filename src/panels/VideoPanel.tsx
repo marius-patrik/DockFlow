@@ -31,6 +31,7 @@ import { useOmnibarContribution } from '@/lib/omnibar';
 import { getSettingsValues, useSetting } from '@/lib/settings';
 import { useToolbarContributions } from '@/lib/toolbar';
 import { useTRPC } from '@/lib/trpc';
+import {
   type AudioClientPrefs,
   type AudioEffectsState,
   type AudioPrefs,
@@ -42,6 +43,7 @@ import { useTRPC } from '@/lib/trpc';
   resolveAudioPrefs,
   storeAudioPrefs,
 } from '@/lib/video-audio';
+import {
   cycleAspect,
   cycleCrop,
   DEFAULT_DISPLAY,
@@ -59,10 +61,12 @@ import { useTRPC } from '@/lib/trpc';
   storeDisplayPrefs,
   type WindowPrefs,
 } from '@/lib/video-display';
+import {
   parseVideoOmnibarCommand,
   type RemoteCommand,
   VIDEO_CONTROL_ACTIONS,
 } from '@/lib/video-extensions';
+import {
   cycleTrackIndex,
   nextZoom,
   percentSeekTarget,
@@ -70,6 +74,7 @@ import { useTRPC } from '@/lib/trpc';
   VIDEO_HOTKEYS,
 } from '@/lib/video-hotkeys';
 import { formatVideoStatus, resolveAccessibility, resolveViewMode } from '@/lib/video-interface';
+import {
   addRecentMedia,
   classifyPastedSource,
   enqueueItems,
@@ -80,6 +85,7 @@ import { formatVideoStatus, resolveAccessibility, resolveViewMode } from '@/lib/
   type QueueItem,
   type RecentMedia,
 } from '@/lib/video-open';
+import {
   abLoopAction,
   clampDelayMs,
   clampRate,
@@ -90,15 +96,17 @@ import { formatVideoStatus, resolveAccessibility, resolveViewMode } from '@/lib/
   osdVisible,
   parsePlaybackPrefs,
   presetRate,
+  retryDelayMs,
   stepRate,
   stepVolume,
-  retryDelayMs,
 } from '@/lib/video-playback';
 import { insertPlayNext, nextPlayIndex, shufflePlaylistOrder } from '@/lib/video-playlist';
+import {
   deriveVideoPreferenceEffects,
   videoPreferencesFromSettings,
 } from '@/lib/video-preferences';
 import { describeSnapshot, type FrameExtractionMode } from '@/lib/video-snapshot';
+import {
   chooseSubtitleTrack,
   DEFAULT_SUBTITLE_PREFERENCES,
   DEFAULT_SUBTITLE_STYLE,

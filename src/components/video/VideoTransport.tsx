@@ -400,19 +400,17 @@ export function VideoTransport(props: VideoTransportProps) {
             />
             /
             <NumericInput
-              id="video-jump-long"
+              id="video-jump-medium"
               min={1}
               max={3600}
               value={props.jumps.mediumSec}
               aria-label="Medium jump seconds"
               className="w-14"
-              onChange={(event) =>
-                props.onJumps({ ...props.jumps, mediumSec: Number(event.target.value) })
-              }
+              onChange={(mediumSec) => props.onJumps({ ...props.jumps, mediumSec })}
             />
             /
-            <input
-              type="number"
+            <NumericInput
+              id="video-jump-long"
               min={1}
               max={3600}
               value={props.jumps.longSec}
