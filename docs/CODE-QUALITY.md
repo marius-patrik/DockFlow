@@ -102,6 +102,16 @@ Baseline 2026-12-27: 149 first-party TS/TSX files, ~55.6k lines
   on touched files apart from pre-existing panel length/complexity
   warnings). Next: extract nav/form sections from the panel component
   itself (still ~870 lines).
+- [x] `src/server/music.ts` split (1151 → 45): procedure groups
+  (catalogue/library/playlist/queue/history/statistics/acquisition)
+  extracted verbatim to `src/server/music/*-procedures.ts`, shared
+  helpers one function per file alongside (`acquire`, `probe-audio`,
+  `import-audio-file`, `owned-track-ids`, …), stream handler to
+  `handle-music-stream.ts`; `music.ts` only composes the router and
+  re-exports the handler, so importers are untouched. Behaviour
+  identical (36 core procedures, same names/order; 109 total with the
+  flat `music-*.ts` slice modules; music unit tests 52/52, devices
+  smoke pass). `filesOver800Lines` drops by one.
 
 ## Worst offenders (multi-function / oversized)
 
@@ -134,8 +144,10 @@ consider raising to error.
 1. Leaf libs with few importers (`color/`, `browser-url/`,
    `keychain-otp/` done; `document-pdf.ts` no longer exists) —
    mechanical, low risk.
-2. Server splits (`db-drivers.ts`, `browser.ts` done; next `github.ts`,
-   `image-core.ts`, `music.ts`) — server-processing rule makes these grow.
+2. Server splits (`db-drivers.ts`, `browser.ts`, `music.ts` done; next
+   `github.ts`, `image-core.ts` — both touched by unmerged parity/strict
+   branches, split once those land) — server-processing rule makes
+   these grow.
 3. Panel component extraction, one panel per change, verified headlessly
    (Database, Diagram, Browser, Flow, Chat, Keychain, Settings done;
    Slide + Diagram context/toolbar hooks + ACP server split are built on

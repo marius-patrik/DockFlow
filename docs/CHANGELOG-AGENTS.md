@@ -2051,3 +2051,7 @@ Older entries: `docs/maintenance-log-archive.md`.
   non-printing; SVG round-trips artboards + layers; Artboard tool
   (Shift+O) + canvas overlay + Artboards/Layers panel; 28 new
   illustrator.* procedures auto-MCP. Parity 176 -> 204/714 (28 boxes).
+- 2026-12-27: Code quality: `src/server/music.ts` split (1151 -> 45) —
+  procedure groups + one-function-per-file helpers in
+  `src/server/music/`, router composition only in `music.ts`;
+  behaviour identical (109 procedures, same names/order).
