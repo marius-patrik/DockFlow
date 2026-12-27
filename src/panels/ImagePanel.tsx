@@ -34,6 +34,7 @@ import { ImportSection } from '@/components/image/ImportSection';
 import { InteractiveSection } from '@/components/image/InteractiveSection';
 import { MetadataSection } from '@/components/image/MetadataSection';
 import { ColourSection } from '@/components/image/ColourSection';
+import { SelectionSection } from '@/components/image/SelectionSection';
 import { OptionsSection } from '@/components/image/OptionsSection';
 import { PrepressSection } from '@/components/image/PrepressSection';
 import { PresetsSection } from '@/components/image/PresetsSection';
@@ -1787,6 +1788,7 @@ export function ImagePanel() {
             <InteractiveSection doc={doc} />
             <MetadataSection doc={doc} />
             <ColourSection doc={doc} />
+            <SelectionSection doc={doc} />
           </>
         )}
         {doc && (
