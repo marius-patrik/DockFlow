@@ -532,8 +532,41 @@ board teardrop plan, tuning profiles with per-layer delay and
 per-net delay maths, via protection front/back + per-class
 overrides; Design rule settings section EN/CS/SK, 398 kicad MCP
 tools).
-Verified by `scripts/kicad-smoke.ts` + unit tests (400 checked /
-131 open).
+Slice 37: placement depth §5 (footprint properties/fields/DNP/
+exclude flags with .kicad_pcb round-trip, change footprint keeping
+position/nets, update from library per footprint/all with locked
+skip report, edit in footprint editor from board, lock tracks/vias/
+graphics, groups move/rotate/copy, footprint-local ratsnest with
+net-class colour/visibility, courtyard clearance halos; Placement
+depth section EN/CS/SK, 405 kicad MCP tools).
+Slice 38: schematic directives §2 (pin swapping within a placed
+unit with electrical-type eligibility + composed remap in net
+compilation, auto-placement of remaining package units in an
+occupancy-skipping grid, net-class directive labels
+(`netclass_flag` round-trip) with custom rule parameters, priority
+resolution and stated conflicts, SPICE-vs-net directive inventory;
+Pins & directives section EN/CS/SK, 415 kicad MCP tools).
+Slice 39: project settings §1 (project net classes with patterns/
+assignments, board constraints, schematic+board text/graphics
+defaults, field name templates, global+project library-table view
+with pinned libraries, simulation model paths, 3D model search
+paths — all persisted in the real `.kicad_pro` document with
+unknown-key preservation; Project settings section EN/CS/SK,
+420 kicad MCP tools).
+Slice 40: board navigation §5 (item catalogue with rotation-aware
+bounds, selection filter by kind/layer, smallest-first click
+cycling, intersect/contain box select, diacritics-folded ranked
+find with jump/highlight, measure with feature/grid snap,
+net/length/clearance inspectors, zoom-to-fit, visibility toggles;
+Navigate & inspect section EN/CS/SK, 430 kicad MCP tools).
+Slice 41: project home §1 remainder (recent projects UI with
+pin/remove/clear/search/missing, grouped project tree, templates
+gallery with outline previews, user-templates directory scan,
+title-block/page-settings editor applied to sheet + board with
+`.kicad_pcb` paper/title_block round-trip; Project home section
+EN/CS/SK, 435 kicad MCP tools).
+Verified by `scripts/kicad-smoke.ts` + unit tests (430 checked /
+101 open).
 
 ### 5.15 CAD (Fusion 360 parity) — slices 1-11 done
 718-item checklist in `docs/parity/fusion360.md`; plan + contract in
