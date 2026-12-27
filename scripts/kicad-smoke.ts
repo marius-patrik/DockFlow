@@ -405,6 +405,35 @@ check(
   archiveManifest([{ path: 'a.kicad_pro', text: '{}' }])[0]?.bytes === 2,
 );
 
+// Slice 7: templates + archive safety + recent projects.
+const { BUILTIN_TEMPLATES, instantiateTemplate, templateById, addRecentProject } =
+  await import('../src/lib/kicad/project-templates');
+const { checkArchiveEntries, safeArchivePath } =
+  await import('../src/lib/kicad/project-archive');
+check('template gallery populated', BUILTIN_TEMPLATES.length >= 8);
+const hatFiles = instantiateTemplate(templateById('raspberry-pi-hat'), 'hat demo', {
+  VENDOR: 'Acme',
+});
+check(
+  'template instantiation file set',
+  hatFiles.map((f) => f.path).join(',') ===
+    'hat_demo.kicad_pro,hat_demo.kicad_prl,hat_demo.kicad_sch,hat_demo.kicad_pcb,README.md',
+);
+check(
+  'template variables substituted',
+  (hatFiles.find((f) => f.path === 'README.md')?.text ?? '').includes('Acme'),
+);
+check('archive path traversal refused', safeArchivePath('../evil') === null);
+check(
+  'archive entry check',
+  checkArchiveEntries(hatFiles.map((f) => ({ path: f.path, bytes: f.text.length }))).ok,
+);
+check(
+  'recent projects dedupe',
+  addRecentProject(addRecentProject([], { path: '/a', name: 'a' }, 1), { path: '/a', name: 'a' }, 2)
+    .length === 1,
+);
+
 // MCP projection: kicad procedures become dockflow_kicad_* tools.
 const { appRouter } = await import('../src/server/trpc');
 const { buildToolRegistry } = await import('../src/server/mcp/build-tool-registry');
@@ -424,6 +453,12 @@ check(
 check(
   'MCP project tools projected',
   kicadTools.some((tool) => tool.name === 'dockflow_kicad_project_create'),
+);
+check(
+  'MCP template/archive tools projected',
+  kicadTools.some((tool) => tool.name === 'dockflow_kicad_project_instantiateTemplate') &&
+    kicadTools.some((tool) => tool.name === 'dockflow_kicad_project_archive') &&
+    kicadTools.some((tool) => tool.name === 'dockflow_kicad_project_unarchive'),
 );
 check(
   'MCP output tools projected',
