@@ -703,6 +703,12 @@ medians (`scripts/latency-check.ts`, 4x regression gate).
   (2rem + 2x spacing). Verified headlessly: every margin/gap = 4px at
   default inset across densities, tab styles, display modes, highlight
   styles (geometry invariant).
+- 2026-12-27: omnibar Global/mode pill actually inset 1x token on all
+  sides: painted pill is an inner span (bar height - 2x spacing) inside
+  the 24px target-floored button, bar fully rounded so radii are
+  concentric (differ by exactly the inset); verified headlessly
+  (inset/gap/badge = 4px). No h-6/h-7 on chip/submit — chrome-bar
+  button sizing forces those to full element height.
 - 2026-12-27: PRD (`docs/PRD.md`), 22 backfilled ADRs (`docs/adr/`), and
   verification system (`bun run verify`, `scripts/verify.ts`) added.
 - 2026-12-27: terminal latency pass: binary WS frames = raw PTY input

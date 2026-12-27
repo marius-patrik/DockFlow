@@ -1,3 +1,4 @@
+import { cn } from 'cn';
 import {
   isValidElement,
   type KeyboardEvent as ReactKeyboardEvent,
@@ -27,7 +28,6 @@ import {
   useOmnibarMode,
 } from '@/lib/omnibar';
 import { isShellElementPlaced, type ShellRegionId } from '@/lib/shell-layout';
-import { cn } from '@/lib/utils';
 import { useAppStore } from '@/store/app-store';
 
 /**
@@ -228,26 +228,51 @@ function OmnibarBar({ variant }: { variant: OmnibarVariant }) {
     }
   };
 
+  // Pill geometry, one token: the mode chip is inset exactly
+  // --shell-spacing from the bar on every side (bar padding-inline is
+  // spacing minus the 1px border, chip height is bar height minus
+  // 2x spacing, flex gap is spacing), and bar + chip are both fully
+  // rounded so their radii differ by exactly that inset (concentric).
+  // No h-6/h-7 utility on the chip: the chrome-bar button sizing rule
+  // forces those to the full element height, which zeroed the chip's
+  // vertical inset while its side inset stayed ~6px.
+  // The painted pill is an inner span: the 24px target-size floor on
+  // every button would otherwise floor the chip itself at 24px in a
+  // 25px bar (0.5px vertical inset vs 4px sides — the screenshot bug).
+  // Button keeps the 24px hit area; the span paints at bar height
+  // minus 2x spacing, centred, so the visual inset is spacing on
+  // every side.
   const chipClass =
-    'flex h-6 shrink-0 items-center gap-1 rounded-full bg-accent px-1.5 text-xs font-medium text-accent-foreground transition-colors hover:bg-accent/70';
+    'group flex shrink-0 items-center rounded-full px-0 text-xs font-medium text-accent-foreground outline-none focus-visible:ring-2 focus-visible:ring-ring/50';
+  const chipPillClass = cn(
+    'flex h-[calc(var(--chrome-element-height)-2*var(--shell-spacing))] items-center gap-[var(--shell-spacing)] rounded-full bg-accent px-[var(--shell-spacing)] transition-colors group-hover:bg-accent/70',
+    variant === 'floating' && 'h-[var(--chrome-element-height)]',
+  );
+  const badgeClass = cn(
+    'h-[calc(var(--chrome-element-height)-2*var(--shell-spacing))] min-w-[calc(var(--chrome-element-height)-2*var(--shell-spacing))] rounded-full px-[var(--shell-spacing)]',
+    variant === 'floating' &&
+      'h-[var(--chrome-element-height)] min-w-[var(--chrome-element-height)]',
+  );
   const barClass = cn(
-    'relative flex min-w-0 items-center gap-1.5 rounded-md border border-border bg-background px-1.5 text-foreground shadow-none transition-colors focus-within:border-ring focus-within:ring-2 focus-within:ring-ring/30',
+    'relative flex min-w-0 items-center gap-[var(--shell-spacing)] rounded-full border border-border bg-background px-[calc(var(--shell-spacing)-1px)] text-foreground shadow-none transition-colors focus-within:border-ring focus-within:ring-2 focus-within:ring-ring/30',
     // Basis widths are the non-growing size; grow/shrink/basis-auto lets
     // the shell element's flex settings (wrapper + inner flex-1 in
     // ShellLayout) actually stretch or compress the bar in any region.
     // The old fixed w-72/max-w-[45vw] (statusbar) and max-w-md cap
     // (header) silently overrode flexGrow.
-    variant === 'header' && 'h-7 w-96 max-w-full grow shrink basis-auto',
-    variant === 'statusbar' && 'h-6 w-72 max-w-full grow shrink basis-auto',
-    variant === 'sidebar' && 'h-7 w-full',
+    variant === 'header' &&
+      'h-[var(--chrome-element-height)] w-96 max-w-full grow shrink basis-auto',
+    variant === 'statusbar' &&
+      'h-[var(--chrome-element-height)] w-72 max-w-full grow shrink basis-auto',
+    variant === 'sidebar' && 'h-[var(--chrome-element-height)] w-full',
     variant === 'floating' &&
-      'h-9 min-w-0 flex-1 rounded-full border-0 bg-transparent focus-within:ring-0',
-    multiline && 'h-auto items-end py-1',
+      'h-[calc(var(--chrome-element-height)+2*var(--shell-spacing))] min-w-0 flex-1 border-0 bg-transparent px-[var(--shell-spacing)] focus-within:ring-0',
+    multiline && 'h-auto items-end py-[calc(var(--shell-spacing)-1px)]',
     // No mt/mb offset: a margin inside the centred wrapper made the
     // pill's top/bottom margins unequal by exactly that margin.
     multiline && variant === 'header' && 'self-start',
     multiline && variant === 'statusbar' && 'self-end',
-    multiline && variant === 'floating' && 'rounded-2xl',
+    multiline && 'rounded-[calc(var(--chrome-element-height)/2)]',
   );
 
   if (mode === 'global' || !contribution) {
@@ -271,16 +296,18 @@ function OmnibarBar({ variant }: { variant: OmnibarVariant }) {
             }
             onClick={() => canReturn && setOmnibarGlobalMode(false)}
           >
-            <Search size={12} />
-            <span className="max-w-24 truncate">
-              {t('omnibar.global', { defaultValue: 'Global' })}
+            <span className={chipPillClass}>
+              <Search size={12} />
+              <span className="max-w-24 truncate">
+                {t('omnibar.global', { defaultValue: 'Global' })}
+              </span>
             </span>
           </button>
         </Tip>
         <button
           ref={globalButtonRef}
           type="button"
-          className="flex min-w-0 flex-1 items-center gap-2 text-left text-muted-foreground"
+          className="flex min-w-0 flex-1 items-center gap-[var(--shell-spacing)] text-left text-muted-foreground"
           onClick={openGlobalPalette}
           onKeyDown={(event) => {
             if (event.key === 'Escape' && canReturn) {
@@ -297,8 +324,8 @@ function OmnibarBar({ variant }: { variant: OmnibarVariant }) {
           >
             {t('search')}
           </span>
-          <KbdGroup>
-            <Kbd>{binding}</Kbd>
+          <KbdGroup className="shrink-0">
+            <Kbd className={badgeClass}>{binding}</Kbd>
           </KbdGroup>
         </button>
       </div>
@@ -353,8 +380,10 @@ function OmnibarBar({ variant }: { variant: OmnibarVariant }) {
           onMouseDown={(event) => event.preventDefault()}
           onClick={() => setOmnibarGlobalMode(true)}
         >
-          <ModeIcon size={12} />
-          <span className="max-w-24 truncate">{contribution.modeLabel}</span>
+          <span className={chipPillClass}>
+            <ModeIcon size={12} />
+            <span className="max-w-24 truncate">{contribution.modeLabel}</span>
+          </span>
         </button>
       </Tip>
       {multiline ? (
@@ -387,17 +416,19 @@ function OmnibarBar({ variant }: { variant: OmnibarVariant }) {
           <button
             type="button"
             aria-label={contribution.submitLabel ?? t('omnibar.open', { defaultValue: 'Open' })}
-            className="flex size-5 shrink-0 items-center justify-center rounded-full text-muted-foreground transition-colors hover:bg-accent hover:text-accent-foreground disabled:opacity-40"
+            className="group flex shrink-0 items-center justify-center rounded-full px-0 text-muted-foreground outline-none focus-visible:ring-2 focus-visible:ring-ring/50 disabled:opacity-40"
             disabled={contribution.disabled || (multiline && !value.trim())}
             onMouseDown={(event) => event.preventDefault()}
             onClick={submit}
           >
-            <SubmitIcon size={13} />
+            <span className="flex size-[calc(var(--chrome-element-height)-2*var(--shell-spacing))] items-center justify-center rounded-full transition-colors group-hover:bg-accent group-hover:text-accent-foreground">
+              <SubmitIcon size={13} />
+            </span>
           </button>
         </Tip>
       ) : (
         <KbdGroup className="shrink-0">
-          <Kbd>{binding}</Kbd>
+          <Kbd className={badgeClass}>{binding}</Kbd>
         </KbdGroup>
       )}
       {showDropdown ? (
