@@ -350,6 +350,7 @@ export const resources = {
           purpose: 'Hide, rename, regroup or reorder menu actions per thing you can right-click, and add your own.',
           safety: 'Changes apply live and sync to your account — Reset brings the defaults back.',
         },
+      },
       coachMark: {
         omnibarTitle: 'Search everything from here',
         omnibarBody:
@@ -367,6 +368,7 @@ export const resources = {
         next: 'Next',
         gotIt: 'Got it',
         skipTour: 'Skip tour',
+      },
       dockPreview: {
         heading: 'Preview',
         hidden: 'Pinned apps are hidden.',

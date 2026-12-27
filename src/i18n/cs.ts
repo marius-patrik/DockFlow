@@ -355,6 +355,24 @@ export default {
     problems:
       'Panel Problémy shromažďuje diagnostiku jazykových serverů ze všech otevřených souborů na jednom místě.',
   },
+  coachMark: {
+    omnibarTitle: 'Odtud hledejte ve všem',
+    omnibarBody:
+      'Omnibar hledá soubory, příkazy, nastavení i konverzace. Jeho kontext sleduje panel, ve kterém jste — přepnete ho výběrem umístění.',
+    toolbarTitle: 'Nástroje pro aktivní panel',
+    toolbarBody:
+      'Globální panel nástrojů obsahuje akce toho, na čem právě pracujete, takže panely nepotřebují vlastní lišty. Kliknutím pravým tlačítkem ho přizpůsobíte.',
+    pinnedTitle: 'Vaše aplikace, umístěné po vašem',
+    pinnedBody:
+      'Připnuté aplikace mohou být v postranním panelu, v liště aktivit na libovolné hraně, nebo v plovoucím docku. Pravým tlačítkem změníte umístění, velikost i popisky.',
+    contextTitle: 'Pravé tlačítko funguje všude',
+    contextBody:
+      'Karty, soubory, prvky shellu i panely mají kontextové nabídky a každou lze přizpůsobit v Nastavení → Kontextová nabídka.',
+    progress: '{{current}} z {{total}}',
+    next: 'Další',
+    gotIt: 'Rozumím',
+    skipTour: 'Přeskočit prohlídku',
+  },
   dockPreview: {
     heading: 'Náhled',
     hidden: 'Připnuté aplikace jsou skryté.',
@@ -3682,6 +3700,8 @@ export default {
   signInRequired: 'Pro použití tohoto panelu se přihlaste.',
   keyboardShortcuts: 'Klávesové zkratky',
   help: {
+    whatsNewOpen: 'Otevřít',
+    aboutVersionUpdated: 'Verze {{version}} · Aktualizováno {{date}}',
     title: 'Nápověda',
     subtitle: 'Prohlídka, nastavení, novinky a hlášení problému.',
     section: {
