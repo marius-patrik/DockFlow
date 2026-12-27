@@ -273,8 +273,7 @@ export const CAD_FIXTURES: CadFixture[] = [
     },
     relTol: 0.01,
     centroidTolMm: 1,
-    derivation:
-      'developed blank (bend allowance, K=0.44) × 2 mm; composite base+wall centroid',
+    derivation: 'developed blank (bend allowance, K=0.44) × 2 mm; composite base+wall centroid',
   },
 ];
 
