@@ -456,11 +456,11 @@ reference/history load just-in-time). Update it same-change.
 ## Themes / profiles
 
 - Stacking themes (ADR-0024): profile = folder of JSONs in repo
-  `profiles/<id>/` (built-ins) or settings record + `data/profiles/`
-  mirror (user). Resolution defaults -> stack layers -> user overrides
+  `profiles/<id>/` (built-ins) or settings record + `data/profiles/` mirror
+  (user). Resolution defaults -> stack layers -> user overrides
   (diff vs stack base); only `THEME_MANAGED_KEYS` may be set by a layer.
-  Settings are per profile (`docs/plans/settings-per-profile.md`):
-  snapshots in profile state, switch captures/restores, no tweak leakage.
+  Settings per profile: snapshots, switch captures/restores, no leakage;
+  manifest `extends` stacks parents first, `keybindings.json` is a layer kind.
   Icon packs/mappings/custom SVGs are settings layers (`icon-theme.ts`).
 
 ## Maintenance log

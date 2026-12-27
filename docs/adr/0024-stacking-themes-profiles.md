@@ -43,6 +43,14 @@
   vibrancy/mica-ish translucent shell surfaces, SF/Segoe font stacks,
   and a taskbar-like status bar for Windows.
 
+- **Inheritance + keybindings layer** (2026-12-27,
+  `docs/plans/styling-profile-inheritance.md`): a manifest may
+  `extends` another profile — activation stacks the parent chain's
+  layers first, the child overrides per key, cycles/missing parents
+  stop the walk. `keybindings.json` is a sixth layer kind setting
+  `keybindings.overrides` (theme-managed, merged and user-diffed per
+  command), so a profile ships its own shortcuts as folder data.
+
 ## Consequences
 
 - `applySettings` resolves the stack on every apply; the Settings

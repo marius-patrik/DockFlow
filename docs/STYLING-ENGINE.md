@@ -663,8 +663,14 @@ parameter values. Every row must be a Dockflow parameter:
   round-trips `general.pinnedDock*`/`activityBar*` + theme vars
   through folder export/import and asserts every dock/rail key is
   theme-managed)
-- [ ] Per-profile keybindings layer
-- [ ] Profile inheritance (extend another profile, override keys)
+- [x] Per-profile keybindings layer (`keybindings.json` layer kind;
+  `keybindings.overrides` theme-managed, merged + user-diffed per
+  command, sanitised on parse, captured by save-current-as-profile;
+  keybindings editor reset pins the default over a stack binding)
+- [x] Profile inheritance (manifest `extends`; activation stacks the
+  parent chain first, child overrides per key; cycle/missing/depth
+  guarded; Extends picker for user profiles; layer diff + modified
+  detection use the expanded stack)
 
 ## X. Authoring tools
 

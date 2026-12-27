@@ -1884,3 +1884,12 @@ Older entries: `docs/maintenance-log-archive.md`.
   its lazy colour picker) extracted verbatim to
   `src/components/settings/*`; behaviour identical, Biome clean on
   touched files apart from pre-existing panel warnings.
+- 2026-12-27: Styling §W profile inheritance + keybindings layer
+  (`docs/plans/styling-profile-inheritance.md`): manifest `extends`
+  (parent chain stacks first, child wins per key, cycle/missing/depth
+  guarded, Extends picker + expanded-stack diff/modified detection);
+  sixth layer kind `keybindings.json` (`keybindings.overrides`
+  theme-managed, per-command merge + user diff, parse sanitisation,
+  save-current captures live bindings, editor reset pins defaults over
+  stack bindings; built-ins ship the folder file, VS Code keymap data
+  remains its slice). STYLING-ENGINE 175→177 done / 59 open; §W complete.
