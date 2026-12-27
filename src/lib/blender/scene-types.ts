@@ -2170,6 +2170,57 @@ export interface BlenderWorkspaces {
   lastSavedAt: number;
 }
 
+/** Keyboard, mouse & input (slice 38, §20). Engine in input.ts;
+ * mutated server-side, persisted in the document. */
+export type BlenderKeymapPreset = 'blender' | 'industryCompatible';
+export interface BlenderKeyBinding {
+  id: string;
+  operator: string;
+  label: string;
+  /** Mode/editor scope; 'global' matches everywhere in the panel. */
+  context: string;
+  /** Normalised chord, e.g. 'Shift+S', 'Numpad1', 'Ctrl+Tab'. */
+  chord: string;
+  enabled: boolean;
+  builtin: boolean;
+}
+export interface BlenderModalKeymap {
+  operator: string;
+  confirm: string;
+  cancel: string;
+  axisX: string;
+  axisY: string;
+  axisZ: string;
+  numericEntry: boolean;
+}
+export interface BlenderInputPreferences {
+  numpadEmulation: boolean;
+  emulateThreeButtonMouse: boolean;
+  selectMouse: 'left' | 'right';
+  dragThresholdPx: number;
+  tweakEvents: boolean;
+  continuousGrab: boolean;
+  tabletPressure: boolean;
+  tabletTilt: boolean;
+  touchOrbit: boolean;
+  touchPan: boolean;
+  touchZoom: boolean;
+  touchRotate: boolean;
+  tapSelect: boolean;
+  spacebarAction: 'play' | 'tools' | 'search';
+  pieOnDrag: boolean;
+  shortcutOs: 'auto' | 'mac' | 'windows';
+}
+export interface BlenderInput {
+  preset: BlenderKeymapPreset;
+  bindings: BlenderKeyBinding[];
+  modalKeymaps: BlenderModalKeymap[];
+  preferences: BlenderInputPreferences;
+  palette: string[];
+  gammaAwareDisplay: boolean;
+  eyedropperSample: string;
+}
+
 export interface BlenderSceneDocument {
   schemaVersion: 1;
   objects: BlenderObject[];
@@ -2207,6 +2258,8 @@ export interface BlenderSceneDocument {
   scripting?: BlenderScripting | undefined;
   /** Workspaces/editors/customisation (slice 37, §19). */
   workspaces?: BlenderWorkspaces | undefined;
+  /** Keyboard/mouse/input (slice 38, §20); absent on older scenes. */
+  input?: BlenderInput | undefined;
 }
 
 export const identityTransform = (): BlenderTransform => ({
