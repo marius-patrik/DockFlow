@@ -1168,3 +1168,12 @@ Older entries: `docs/maintenance-log-archive.md`.
   keychain auto-lock/clipboard-clear = never. Pure decision logic
   `src/lib/dangerous-setting/`, unit tests 5/5. JSON-tab/profile/MCP
   writes are data and stay unprompted.
+- 2026-12-27: Code-quality slice: `src/server/browser.ts` (931 lines)
+  split one function per file into `src/server/browser/` (upstream
+  fetch/SSRF guard, download filename/path helpers, scramjet assets,
+  HTTP handler, wisp server + WS relay, download-to-workspace, tRPC
+  router); original path is a 40-line migration barrel, importers
+  untouched. Behaviour identical: `scripts/browser-smoke.ts` all ok
+  (assets, unauth rejection, blocklist, SSRF guard, wisp loopback
+  refusal), Biome clean on touched files (pre-existing naming/
+  complexity warnings only), `filesOver800Lines` ratchet 43 -> 42.
