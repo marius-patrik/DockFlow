@@ -4185,3 +4185,7 @@ Older entries: `docs/maintenance-log-archive.md`.
   (`tests/unit/whats-new.test.ts`, settings targets checked
   against `settings.json`). §16 box annotated partial
   (on-update prompt + screenshot remain).
+- 2026-12-27: Code-quality god-file split: `SlidePanel.tsx` 1118 → 640
+  (contributions + keybindings hooks, canvas, thumbnail, local-deck
+  load/persist extracted to `src/components/slide/*`); behaviour
+  identical, Biome clean apart from carried length/complexity warnings.

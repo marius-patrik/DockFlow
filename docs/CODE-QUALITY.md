@@ -221,6 +221,15 @@ Baseline 2026-12-27: 149 first-party TS/TSX files, ~55.6k lines
   barrel. Behaviour identical (mock-agent session start/prompt/
   permission/done/stop verified live; scoped tsc clean; Biome clean
   apart from pre-existing PATH/HOME naming warnings).
+- [x] `src/panels/SlidePanel.tsx` split (1118 → 640): omnibar/toolbar
+  contributions hook, keyboard-shortcut hook, slide canvas (with footer)
+  and thumbnail extracted to `src/components/slide/*`
+  (`use-slide-contributions.ts`, `use-slide-keybindings.ts`,
+  `SlideCanvas.tsx`, `SlideThumbnail.tsx`), local-deck load/persist one
+  function per file (`load-local-slide-deck.ts`, `persist-slide-deck.ts`).
+  Behaviour identical (mechanical extraction; Biome clean on touched
+  files apart from pre-existing length/complexity warnings; panel bundles
+  with real imports).
 
 ## Worst offenders (multi-function / oversized)
 
@@ -268,6 +277,8 @@ consider raising to error.
    GlobalContextMenu done; Slide + Diagram context/toolbar hooks + ACP
    server split are built on unmerged branches; next untouched: App —
    touched by unmerged styling/UX branches, split once those land).
+   (Database, Diagram, Browser, Flow, Chat, Keychain, Slide done; next:
+   DiagramVisualEditor context/toolbar hooks).
 4. `layout.ts` last (most importers, actively changing).
 5. Raise Biome warn rules to error per rule as counts reach zero;
    add a verify check that no `utils/helpers/misc` file reappears.
