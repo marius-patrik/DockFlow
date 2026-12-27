@@ -7,6 +7,7 @@ import type {
   MeasurementEntry,
   MeasurementScale,
 } from '../lib/image-analysis';
+import type { AutomationState } from '../lib/image-automation';
 import type { DataSet, ImageTimeline, ImageVariable } from '../lib/image-timeline';
 import type { GenerativeParams, ProvenanceRecord } from './image-ai-types';
 import type { BitDepth, ColorMode, DuotoneInk, ProofSetup, WorkingProfile } from './image-color';
@@ -252,6 +253,8 @@ export interface ImageDocument {
   timeline?: ImageTimeline;
   variables?: ImageVariable[];
   dataSets?: DataSet[];
+  /** Actions/batch/scripts/plugins state (slice 11). */
+  automation?: AutomationState;
 }
 
 /** History snapshot (slice 9): full document, merged composite, or one

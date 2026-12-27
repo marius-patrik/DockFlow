@@ -3,6 +3,14 @@ import { join } from 'node:path';
 import { TRPCError } from '@trpc/server';
 import { z } from 'zod';
 import {
+  bindingsForEvent,
+  exportActionSetFile,
+  importActionSetFile,
+  normalizeAutomationState,
+  sampleActionSets,
+  validatePluginManifest,
+} from '../lib/image-automation';
+import {
   angleDegrees,
   clampHistoryOptions,
   countGroupSummary,
@@ -48,6 +56,15 @@ import {
   recordProvenance,
   verifyProvenance,
 } from './image-ai';
+import {
+  contactSheet,
+  imageProcessor,
+  pdfPresentation,
+  picturePackage,
+  playAction,
+  runImageScript,
+  runPlugin,
+} from './image-automation';
 import {
   historyBrushStroke,
   measureSelection,
@@ -3631,4 +3648,259 @@ export const imageRouter = t.router({
     }
     return { files };
   }),
+  // --- Slice 11: actions / batch / scripts / plugins (§21) ---
+  automationState: protectedProcedure.input(idInput).query(async ({ ctx, input }) => {
+    const doc = await load(ctx.session.user.id, input.id);
+    return { automation: normalizeAutomationState(doc.automation), sampleSets: sampleActionSets() };
+  }),
+  saveAutomation: protectedProcedure
+    .input(z.object({ id: z.string(), automation: z.unknown() }))
+    .mutation(({ ctx, input }) =>
+      mutate(
+        ctx.session.user.id,
+        input.id,
+        (doc) => {
+          doc.automation = normalizeAutomationState(input.automation as never);
+          return doc;
+        },
+        'Save automation',
+      ),
+    ),
+  playAction: protectedProcedure
+    .input(
+      z.object({
+        id: z.string(),
+        actionId: z.string().max(200),
+        mode: z.enum(['accelerated', 'step-by-step', 'pause']).optional(),
+        pauseMs: z.number().int().min(0).max(60000).optional(),
+        confirmStops: z.boolean().optional(),
+        useSampleSets: z.boolean().optional(),
+      }),
+    )
+    .mutation(async ({ ctx, input }) => {
+      let report = { log: [] as string[], warnings: [] as string[], stoppedAt: undefined as string | undefined };
+      const doc = await mutate(
+        ctx.session.user.id,
+        input.id,
+        async (d) => {
+          const sets = [
+            ...normalizeAutomationState(d.automation).actionSets,
+            ...(input.useSampleSets ? sampleActionSets() : []),
+          ];
+          const result = await playAction(d, sets, input.actionId, input);
+          report = { log: result.log, warnings: result.warnings, stoppedAt: result.stoppedAt };
+          return result.doc;
+        },
+        `Play action ${input.actionId}`,
+      );
+      return { doc, ...report };
+    }),
+  exportActionSet: protectedProcedure
+    .input(z.object({ id: z.string(), setId: z.string().max(200) }))
+    .mutation(async ({ ctx, input }) => {
+      const doc = await load(ctx.session.user.id, input.id);
+      const set =
+        normalizeAutomationState(doc.automation).actionSets.find((s) => s.id === input.setId) ??
+        sampleActionSets().find((s) => s.id === input.setId);
+      if (!set) throw new TRPCError({ code: 'NOT_FOUND', message: 'Action set not found' });
+      return { name: `${set.name.replace(/[^\w-]+/g, '_')}.atn`, content: exportActionSetFile(set) };
+    }),
+  importActionSet: protectedProcedure
+    .input(z.object({ id: z.string(), content: z.string().max(4 * 1024 * 1024), replace: z.boolean().optional() }))
+    .mutation(({ ctx, input }) =>
+      mutate(
+        ctx.session.user.id,
+        input.id,
+        (doc) => {
+          const sets = importActionSetFile(input.content);
+          const state = normalizeAutomationState(doc.automation);
+          doc.automation = {
+            ...state,
+            actionSets: input.replace ? sets : [...state.actionSets, ...sets],
+          };
+          return doc;
+        },
+        'Import action set',
+      ),
+    ),
+  batchProcess: protectedProcedure
+    .input(
+      z.object({
+        ids: z.array(z.string()).min(1).max(50),
+        actionId: z.string().max(200).optional(),
+        useSampleSets: z.boolean().optional(),
+        formats: z
+          .array(
+            z.object({
+              format: z.enum(['jpeg', 'psd', 'tiff', 'png', 'webp']),
+              quality: z.number().int().min(1).max(100).optional(),
+              resizeToFit: z
+                .object({ width: z.number().int().min(1).max(16384), height: z.number().int().min(1).max(16384) })
+                .optional(),
+              convertToSrgb: z.boolean().optional(),
+            }),
+          )
+          .min(1)
+          .max(5),
+        nameTemplate: z.string().max(200).optional(),
+        startSerial: z.number().int().min(0).max(100000).optional(),
+        copyright: z.string().max(500).optional(),
+      }),
+    )
+    .mutation(async ({ ctx, input }) => {
+      const docs = [];
+      for (const id of input.ids) docs.push(await load(ctx.session.user.id, id));
+      const sets = [
+        ...normalizeAutomationState(docs[0]?.automation).actionSets,
+        ...(input.useSampleSets ? sampleActionSets() : []),
+      ];
+      return imageProcessor(docs, sets, {
+        formats: input.formats,
+        naming: { template: input.nameTemplate ?? '{name}', startSerial: input.startSerial },
+        copyright: input.copyright,
+        actionId: input.actionId,
+      });
+    }),
+  runDroplet: protectedProcedure
+    .input(z.object({ id: z.string(), dropletId: z.string().max(200), ids: z.array(z.string()).min(1).max(50) }))
+    .mutation(async ({ ctx, input }) => {
+      const owner = await load(ctx.session.user.id, input.id);
+      const state = normalizeAutomationState(owner.automation);
+      const droplet = state.droplets.find((d) => d.id === input.dropletId);
+      if (!droplet) throw new TRPCError({ code: 'NOT_FOUND', message: 'Droplet not found' });
+      const docs = [];
+      for (const id of input.ids) docs.push(await load(ctx.session.user.id, id));
+      return imageProcessor(docs, [...state.actionSets, ...sampleActionSets()], {
+        ...droplet.processor,
+        actionId: droplet.actionId ?? droplet.processor.actionId,
+      });
+    }),
+  runScript: protectedProcedure
+    .input(z.object({ id: z.string(), script: z.string().max(100000) }))
+    .mutation(async ({ ctx, input }) => {
+      let report = { log: [] as string[], operations: [] as string[] };
+      const doc = await mutate(
+        ctx.session.user.id,
+        input.id,
+        async (d) => {
+          const result = await runImageScript(d, input.script);
+          report = { log: result.log, operations: result.operations };
+          return result.doc;
+        },
+        'Run script',
+      );
+      return { doc, ...report };
+    }),
+  triggerScriptEvent: protectedProcedure
+    .input(z.object({ id: z.string(), event: z.string().max(60) }))
+    .mutation(async ({ ctx, input }) => {
+      let ran: string[] = [];
+      const doc = await mutate(
+        ctx.session.user.id,
+        input.id,
+        async (d) => {
+          const state = normalizeAutomationState(d.automation);
+          let current = d;
+          for (const binding of bindingsForEvent(state.scriptEvents, input.event)) {
+            if (binding.actionId) {
+              current = (
+                await playAction(current, [...state.actionSets, ...sampleActionSets()], binding.actionId, {
+                  confirmStops: true,
+                })
+              ).doc;
+              ran.push(`action:${binding.actionId}`);
+            }
+            if (binding.script) {
+              current = (await runImageScript(current, binding.script)).doc;
+              ran.push(`script:${binding.id}`);
+            }
+          }
+          return current;
+        },
+        `Script event ${input.event}`,
+      );
+      return { doc, ran };
+    }),
+  registerPlugin: protectedProcedure
+    .input(z.object({ id: z.string(), manifest: z.unknown() }))
+    .mutation(({ ctx, input }) =>
+      mutate(
+        ctx.session.user.id,
+        input.id,
+        (doc) => {
+          const { plugin, errors } = validatePluginManifest(input.manifest);
+          if (!plugin) throw new TRPCError({ code: 'BAD_REQUEST', message: errors.join('; ') });
+          const state = normalizeAutomationState(doc.automation);
+          doc.automation = {
+            ...state,
+            plugins: [...state.plugins.filter((p) => p.id !== plugin.id), plugin],
+          };
+          return doc;
+        },
+        'Register plugin',
+      ),
+    ),
+  runPlugin: protectedProcedure
+    .input(z.object({ id: z.string(), pluginId: z.string().max(200) }))
+    .mutation(async ({ ctx, input }) => {
+      let report = { log: [] as string[], exportFormat: undefined as string | undefined };
+      const doc = await mutate(
+        ctx.session.user.id,
+        input.id,
+        async (d) => {
+          const plugin = normalizeAutomationState(d.automation).plugins.find(
+            (p) => p.id === input.pluginId,
+          );
+          if (!plugin) throw new TRPCError({ code: 'NOT_FOUND', message: 'Plugin not found' });
+          const result = await runPlugin(d, plugin);
+          report = { log: result.log, exportFormat: result.exportFormat };
+          return result.doc;
+        },
+        `Run plugin ${input.pluginId}`,
+      );
+      return { doc, ...report };
+    }),
+  contactSheet: protectedProcedure
+    .input(
+      z.object({
+        ids: z.array(z.string()).min(1).max(100),
+        columns: z.number().int().min(1).max(12).optional(),
+        labels: z.boolean().optional(),
+      }),
+    )
+    .mutation(async ({ ctx, input }) => {
+      const docs = [];
+      for (const id of input.ids) docs.push(await load(ctx.session.user.id, id));
+      const png = await contactSheet(docs, input);
+      return { name: 'contact-sheet.png', pngBase64: png.toString('base64') };
+    }),
+  picturePackage: protectedProcedure
+    .input(
+      z.object({
+        id: z.string(),
+        sizes: z
+          .array(
+            z.object({
+              width: z.number().int().min(10).max(2000),
+              height: z.number().int().min(10).max(2000),
+              count: z.number().int().min(1).max(24),
+            }),
+          )
+          .min(1)
+          .max(8),
+      }),
+    )
+    .mutation(async ({ ctx, input }) => {
+      const doc = await load(ctx.session.user.id, input.id);
+      const png = await picturePackage(doc, input.sizes);
+      return { name: 'picture-package.png', pngBase64: png.toString('base64') };
+    }),
+  pdfPresentation: protectedProcedure
+    .input(z.object({ ids: z.array(z.string()).min(1).max(100) }))
+    .mutation(async ({ ctx, input }) => {
+      const docs = [];
+      for (const id of input.ids) docs.push(await load(ctx.session.user.id, id));
+      const pdf = await pdfPresentation(docs);
+      return { name: 'presentation.pdf', dataBase64: pdf.toString('base64') };
+    }),
 });

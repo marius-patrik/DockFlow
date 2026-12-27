@@ -1031,6 +1031,67 @@ const aiDoc = await createDocument('ai', 64, 64, { background: 'transparent' });
   assert(swatch.g > 200 && swatch.r < 80, 'pixel variable hex fill');
 }
 
+// Slice 11: actions / batch / scripts / plugins / contact sheet.
+{
+  const { sampleActionSets, exportActionSetFile, importActionSetFile, validatePluginManifest } =
+    await import('../src/lib/image-automation');
+  const { playAction, imageProcessor, runImageScript, runPlugin, contactSheet, picturePackage, pdfPresentation } =
+    await import('../src/server/image-automation');
+  const sets = sampleActionSets();
+  assert(importActionSetFile(exportActionSetFile(sets[0]!))[0]!.id === 'default-actions', 'atn roundtrip');
+  let d = await createDocument('Auto', 80, 40, { background: 'white' });
+  const sepia = await playAction(d, sets, 'sepia');
+  assert(sepia.log.length === 2, 'sepia action played');
+  const stopped = await playAction(d, sets, 'flatten-export');
+  assert(!!stopped.stoppedAt && stopped.doc.layers.length === d.layers.length, 'stop halts before flatten');
+  const confirmed = await playAction(d, sets, 'flatten-export', { confirmStops: true });
+  assert(confirmed.doc.layers.length === 1, 'confirmed stop flatten');
+  const conditional = await playAction(d, sets, 'web-1024');
+  assert(conditional.doc.width === 1024, 'conditional landscape resize');
+  const batch = await imageProcessor([d, { ...d, id: 'x2', name: 'Second' }], sets, {
+    formats: [
+      { format: 'jpeg', quality: 80, resizeToFit: { width: 40, height: 40 } },
+      { format: 'psd' },
+      { format: 'tiff' },
+    ],
+    naming: { template: '{name}-{serial}' },
+  });
+  assert(batch.files.length === 6 && batch.errors.length === 0, `processor files ${batch.files.length}`);
+  assert(batch.files[0]!.width === 40 && batch.files[0]!.name.endsWith('.jpg'), 'processor resize+naming');
+  assert(Buffer.from(batch.files[1]!.dataBase64, 'base64').subarray(0, 4).toString() === '8BPS', 'processor psd');
+  const scripted = await runImageScript(
+    d,
+    `console.log(app.activeDocument.name, app.activeDocument.layers.length);
+     app.activeDocument.adjust({ invert: true });
+     app.activeDocument.duplicateLayer();`,
+  );
+  assert(scripted.log[0]!.includes('Auto'), 'script log + object model');
+  assert(scripted.doc.layers.length === d.layers.length + 1, 'script duplicate layer');
+  let escaped = false;
+  try {
+    await runImageScript(d, `process.exit(1)`);
+  } catch {
+    escaped = true;
+  }
+  assert(escaped, 'script sandbox has no process');
+  const { plugin } = validatePluginManifest({
+    id: 'acme.soften',
+    name: 'Soften',
+    version: '1.0.0',
+    kind: 'filter',
+    steps: [{ kind: 'filter', filter: 'gaussian-blur', params: { radius: 2 } }],
+  });
+  const plugged = await runPlugin(d, plugin!);
+  assert(plugged.log[0]!.includes('Soften'), 'plugin filter ran');
+  const sheet = await contactSheet([d, d], { columns: 2 });
+  const sheetMeta = await sharp(sheet).metadata();
+  assert(sheetMeta.width === 1240 && sheetMeta.height === 1754, 'contact sheet page');
+  const pkg = await picturePackage(d, [{ width: 400, height: 300, count: 2 }]);
+  assert((await sharp(pkg).metadata()).width === 1240, 'picture package page');
+  const pdf = await pdfPresentation([d, d]);
+  assert(pdf.subarray(0, 4).toString() === '%PDF', 'pdf presentation');
+}
+
 // MCP projection: slice-5+6+7 procedures become dockflow_image_* tools.
 const { appRouter } = await import('../src/server/trpc');
 const { buildToolRegistry } = await import('../src/server/mcp/build-tool-registry');
@@ -1094,6 +1155,20 @@ for (const name of [
   'dockflow_image_importDataSets',
   'dockflow_image_applyDataSet',
   'dockflow_image_exportDataSets',
+  'dockflow_image_automationState',
+  'dockflow_image_saveAutomation',
+  'dockflow_image_playAction',
+  'dockflow_image_exportActionSet',
+  'dockflow_image_importActionSet',
+  'dockflow_image_batchProcess',
+  'dockflow_image_runDroplet',
+  'dockflow_image_runScript',
+  'dockflow_image_triggerScriptEvent',
+  'dockflow_image_registerPlugin',
+  'dockflow_image_runPlugin',
+  'dockflow_image_contactSheet',
+  'dockflow_image_picturePackage',
+  'dockflow_image_pdfPresentation',
 ])
   assert(
     imageTools.some((tool) => tool.name === name),
