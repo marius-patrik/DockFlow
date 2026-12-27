@@ -10,6 +10,7 @@ import { fetchRemoteToCache } from './hosts/remote-source';
 import { hostProcedure, protectedProcedure, t } from './procedure';
 import { handleSoutRequest, videoConvertProcedures } from './video-convert';
 import { videoLibraryProcedures } from './video-library';
+import { handleNetworkRequest, videoNetworkProcedures } from './video-network';
 import { assertWorkspacePathAllowed, resolveWorkspacePath } from './workspace-path';
 
 /**
@@ -676,6 +677,7 @@ async function openSession(
 export const videoRouter = t.router({
   ...videoLibraryProcedures,
   ...videoConvertProcedures,
+  ...videoNetworkProcedures,
   capabilities: protectedProcedure.query(async () => {
     const [version, encoders] = await Promise.all([
       run([FFMPEG, '-version'], 10_000),
@@ -814,6 +816,8 @@ export async function handleVideoRequest(request: Request): Promise<Response | n
   if (!url.pathname.startsWith('/api/video/')) return null;
   const sout = await handleSoutRequest(request);
   if (sout) return sout;
+  const network = await handleNetworkRequest(request);
+  if (network) return network;
   const session = await auth.api.getSession({ headers: request.headers });
   if (!session) return Response.json({ error: 'unauthorized' }, { status: 401 });
   if (!(await hasHostAccess(session.user.id))) {
