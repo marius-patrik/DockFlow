@@ -4,6 +4,7 @@ import { clampEdgeAreaSize } from '@/lib/clamp-edge-area-size';
 import {
   DOCUMENT_FILE_COMPONENT,
   documentPanelId,
+  documentPathFromPanelId,
   LEGACY_PDF_FILE_COMPONENT,
 } from '@/lib/document';
 import {
@@ -16,6 +17,7 @@ import {
   BROWSER_PAGE_PREFIX,
   EDITOR_FILE_COMPONENT,
   EDITOR_FILE_TAB,
+  editorPanelId,
   PANEL_IDS,
   type PanelId,
   panelTitle,

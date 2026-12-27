@@ -365,7 +365,7 @@ export function FlowPanel() {
   const createDiagram = (name: string, code: string) => {
     visualFlushRef.current?.();
     const item: DiagramItem = {
-      key: newKey(),
+      key: crypto.randomUUID(),
       serverId: null,
       name,
       code,

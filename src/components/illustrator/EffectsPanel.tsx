@@ -414,7 +414,9 @@ export function EffectsPanel({
                   setMeshPoint(
                     Math.min(
                       Math.max(0, Math.round(value)),
-                      ((envelope?.rows ?? 1) + 1) * ((envelope?.columns ?? 1) + 1) - 1,
+                      ((envelopeGroup.envelope.rows ?? 1) + 1) *
+                        ((envelopeGroup.envelope.columns ?? 1) + 1) -
+                        1,
                     ),
                   )
                 }
@@ -424,9 +426,9 @@ export function EffectsPanel({
                   key={axis}
                   label={`Point offset ${axis.toUpperCase()}`}
                   step={0.05}
-                  value={envelope?.meshPoints[meshPoint]?.[axis] ?? 0}
+                  value={envelopeGroup.envelope.meshPoints[meshPoint]?.[axis] ?? 0}
                   onCommit={(value) => {
-                    const meshPoints = [...(envelope?.meshPoints ?? [])];
+                    const meshPoints = [...(envelopeGroup.envelope.meshPoints ?? [])];
                     meshPoints[meshPoint] = {
                       x: meshPoints[meshPoint]?.x ?? 0,
                       y: meshPoints[meshPoint]?.y ?? 0,

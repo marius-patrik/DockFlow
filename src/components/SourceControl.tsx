@@ -48,6 +48,15 @@ import { useToolbarFocus } from '@/lib/toolbar-focus';
 import { useTRPC } from '@/lib/trpc';
 import { useAppStore } from '@/store/app-store';
 
+type ChangeKind = 'staged' | 'unstaged' | 'untracked';
+
+/** Untracked files are added (git add), not staged — label it so. */
+const STAGE_VERB: Record<ChangeKind, string> = {
+  staged: 'Unstage',
+  unstaged: 'Stage',
+  untracked: 'Add',
+};
+
 /**
  * Unified Source Control: ONE component behind the Git tab
  * (density="comfortable", diff pane beside it) and the sidebar Source
