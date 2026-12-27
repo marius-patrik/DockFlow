@@ -2018,6 +2018,11 @@ export default {
     },
   },
   'image.title': 'Image',
+  'image.paintingVerify.title': 'Overenie maľovania a štetca',
+  'image.paintingVerify.search': 'Hľadať kontroly maľovania/štetca',
+  'image.paintingVerify.report': 'Správa o maľovaní',
+  'image.paintingVerify.verify': 'Overiť maľovanie',
+  'image.paintingVerify.preview': 'Náhľad symetrického ťahu',
   settings: 'Nastavenia',
   settingsProfileScope: 'Nastavenia pre profil {{profile}} — každý profil má vlastné nastavenia.',
   settingsNoProfileScope:

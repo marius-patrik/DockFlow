@@ -2062,6 +2062,11 @@ export const resources = {
         },
       },
       'image.title': 'Image',
+      'image.paintingVerify.title': 'Painting & brush verification',
+      'image.paintingVerify.search': 'Search painting/brush checks',
+      'image.paintingVerify.report': 'Painting report',
+      'image.paintingVerify.verify': 'Verify painting',
+      'image.paintingVerify.preview': 'Symmetry stroke preview',
       settings: 'Settings',
       settingsProfileScope:
         'Settings for the {{profile}} profile — each profile keeps its own settings.',

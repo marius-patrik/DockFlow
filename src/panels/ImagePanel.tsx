@@ -34,10 +34,9 @@ import { FilterGallerySection } from '@/components/image/FilterGallerySection';
 import { ImportSection } from '@/components/image/ImportSection';
 import { InteractiveSection } from '@/components/image/InteractiveSection';
 import { LayersSection } from '@/components/image/LayersSection';
-import { TransformSection } from '@/components/image/TransformSection';
-import { TypeShapeVerifySection } from '@/components/image/TypeShapeVerifySection';
 import { MetadataSection } from '@/components/image/MetadataSection';
 import { OptionsSection } from '@/components/image/OptionsSection';
+import { PaintingVerifySection } from '@/components/image/PaintingVerifySection';
 import { PrepressSection } from '@/components/image/PrepressSection';
 import { PresetsSection } from '@/components/image/PresetsSection';
 import { RawPanelsSection } from '@/components/image/RawPanelsSection';
@@ -46,7 +45,9 @@ import { ScriptingSection } from '@/components/image/ScriptingSection';
 import { SelectionSection } from '@/components/image/SelectionSection';
 import { TimelineSection } from '@/components/image/TimelineSection';
 import { ToolInventorySection } from '@/components/image/ToolInventorySection';
+import { TransformSection } from '@/components/image/TransformSection';
 import { TypeShapeSection } from '@/components/image/TypeShapeSection';
+import { TypeShapeVerifySection } from '@/components/image/TypeShapeVerifySection';
 import { VerificationSection } from '@/components/image/VerificationSection';
 import { WorkspaceSection } from '@/components/image/WorkspaceSection';
 import { NumericInput } from '@/components/NumericInput';
@@ -1795,6 +1796,7 @@ export function ImagePanel() {
             <LayersSection doc={doc} />
             <TransformSection doc={doc} />
             <TypeShapeVerifySection doc={doc} />
+            <PaintingVerifySection doc={doc} />
           </>
         )}
         {doc && (

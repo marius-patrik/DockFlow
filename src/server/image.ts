@@ -111,14 +111,7 @@ import {
 } from '../lib/image-import';
 import { interactiveSummary, searchInteractiveCases } from '../lib/image-interactive';
 import { LAYER_BLEND_MODES, layersSummary, searchLayersCases } from '../lib/image-layers';
-import {
-  searchTransformCases,
-  transformSummary,
-  WARP_PRESETS,
-  type WarpPreset,
-} from '../lib/image-transform';
 import { metadataSummary, searchMetadataCases } from '../lib/image-metadata';
-import { searchTypeShapeCases, typeShapeSummary } from '../lib/image-typeshape';
 import {
   alignRects,
   brushDynamics,
@@ -141,6 +134,7 @@ import {
   TOOL_OPTIONS_CATALOGUE,
   zoomScale,
 } from '../lib/image-options';
+import { paintingSummary, type SymmetryMode, searchPaintingCases } from '../lib/image-painting';
 import { prepressSummary, searchPrepressCases } from '../lib/image-prepress';
 import {
   BUILTIN_PRESET_SETS,
@@ -187,6 +181,13 @@ import {
   verifyTool,
   verifyToolInventory,
 } from '../lib/image-tools';
+import {
+  searchTransformCases,
+  transformSummary,
+  WARP_PRESETS,
+  type WarpPreset,
+} from '../lib/image-transform';
+import { searchTypeShapeCases, typeShapeSummary } from '../lib/image-typeshape';
 import {
   activeWorkspace,
   allWorkspaces,
@@ -369,13 +370,6 @@ import {
   verifyInteractive,
 } from './image-interactive';
 import { blendPreview, layersProbe, layersReport, verifyLayers } from './image-layers';
-import { transformProbe, transformReport, verifyTransform, warpPreview } from './image-transform';
-import {
-  typeShapePreview,
-  typeShapeProbe,
-  typeShapeReport,
-  verifyTypeShape,
-} from './image-typeshape-verify';
 import {
   focusStackLayers,
   importRawImage,
@@ -396,6 +390,12 @@ import {
   savePresetLibrary,
   saveToolOptions,
 } from './image-options';
+import {
+  paintingPreview,
+  paintingProbe,
+  paintingReport,
+  verifyPainting,
+} from './image-painting-verify';
 import {
   exportPdfX,
   halftonePlate,
@@ -438,6 +438,7 @@ import {
   probeVideo,
   renderFramePng,
 } from './image-timeline';
+import { transformProbe, transformReport, verifyTransform, warpPreview } from './image-transform';
 import {
   listFonts,
   listGlyphs,
@@ -447,6 +448,12 @@ import {
   renderTextLayer,
   selectionToPath,
 } from './image-type-shape';
+import {
+  typeShapePreview,
+  typeShapeProbe,
+  typeShapeReport,
+  verifyTypeShape,
+} from './image-typeshape-verify';
 import { verificationCatalogue, verifyMatrices } from './image-verification';
 import { loadWorkspaceState, performanceReadout, saveWorkspaceState } from './image-workspace';
 import { protectedProcedure, t } from './procedure';
@@ -6822,6 +6829,52 @@ export const imageRouter = t.router({
         shape: input.shape,
         warp: input.warp,
         bend: input.bend,
+      }),
+    ),
+  // --- Slice 34: painting & brush verification (§49) ---
+  paintingCatalogue: protectedProcedure
+    .input(z.object({ query: z.string().max(200).optional() }).optional())
+    .query(({ input }) => ({
+      cases: searchPaintingCases(input?.query ?? ''),
+      summary: paintingSummary(),
+    })),
+  verifyPainting: protectedProcedure.query(() => verifyPainting()),
+  paintingProbe: protectedProcedure
+    .input(z.object({ id: z.string().max(100) }))
+    .query(({ input }) => {
+      try {
+        return paintingProbe(input.id);
+      } catch (e) {
+        throw new TRPCError({ code: 'NOT_FOUND', message: (e as Error).message });
+      }
+    }),
+  paintingReport: protectedProcedure
+    .input(idInput)
+    .query(async ({ ctx, input }) => paintingReport(await load(ctx.session.user.id, input.id))),
+  paintingPreview: protectedProcedure
+    .input(
+      idInput.extend({
+        symmetry: z.enum([
+          'vertical',
+          'horizontal',
+          'dual-axis',
+          'diagonal',
+          'parallel',
+          'radial',
+          'circle',
+          'mandala',
+          'spiral',
+          'wavy',
+        ]),
+        hardness: z.number().min(0).max(1),
+        size: z.number().min(4).max(200),
+      }),
+    )
+    .query(async ({ ctx, input }) =>
+      paintingPreview(await load(ctx.session.user.id, input.id), {
+        symmetry: input.symmetry as SymmetryMode,
+        hardness: input.hardness,
+        size: input.size,
       }),
     ),
   verifyMatrices: protectedProcedure

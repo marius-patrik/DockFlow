@@ -2013,6 +2013,11 @@ export default {
     },
   },
   'image.title': 'Image',
+  'image.paintingVerify.title': 'Ověření malování a štětce',
+  'image.paintingVerify.search': 'Hledat kontroly malování/štětce',
+  'image.paintingVerify.report': 'Zpráva o malování',
+  'image.paintingVerify.verify': 'Ověřit malování',
+  'image.paintingVerify.preview': 'Náhled symetrického tahu',
   settings: 'Nastavení',
   settingsProfileScope: 'Nastavení pro profil {{profile}} — každý profil má vlastní nastavení.',
   settingsNoProfileScope:
