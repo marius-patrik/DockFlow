@@ -10,6 +10,8 @@ import { Input } from '@/components/ui/input';
 import { toast } from '@/components/ui/toast';
 import { buildVideoToolbarContributions } from '@/components/video/build-video-toolbar-contributions';
 import { useVideoPlayback } from '@/components/video/use-video-playback';
+import { useVideoWindow } from '@/components/video/use-video-window';
+import { VideoDisplaySection } from '@/components/video/VideoDisplaySection';
 import { VideoLibrarySidebar } from '@/components/video/VideoLibrarySidebar';
 import { VideoOpenSection } from '@/components/video/VideoOpenSection';
 import { VideoSubtitlesSection } from '@/components/video/VideoSubtitlesSection';
@@ -17,6 +19,20 @@ import { VideoTransport } from '@/components/video/VideoTransport';
 import { useSession } from '@/lib/auth-client';
 import { useToolbarContributions } from '@/lib/toolbar';
 import { useTRPC } from '@/lib/trpc';
+import {
+  DEFAULT_DISPLAY,
+  DEFAULT_EFFECTS,
+  type DeinterlaceMode,
+  type DisplayPrefs,
+  type DisplayState,
+  displayStyle,
+  type EffectsState,
+  parseDisplayPrefs,
+  parseWindowPrefs,
+  resolveDisplayPrefs,
+  storeDisplayPrefs,
+  type WindowPrefs,
+} from '@/lib/video-display';
 import {
   addRecentMedia,
   classifyPastedSource,
@@ -98,7 +114,9 @@ interface OpenedVideo {
 interface VideoOptionsState {
   audioStream: number | null;
   burnSubtitle: number | null;
-  deinterlace: 'off' | 'bwdif' | 'yadif' | 'w3fdif';
+  deinterlace: DeinterlaceMode;
+  effects: EffectsState;
+  display: DisplayState;
   adjustments: {
     brightness: number;
     contrast: number;
@@ -113,6 +131,8 @@ const DEFAULT_OPTIONS: VideoOptionsState = {
   audioStream: null,
   burnSubtitle: null,
   deinterlace: 'off',
+  effects: DEFAULT_EFFECTS,
+  display: DEFAULT_DISPLAY,
   adjustments: { brightness: 0, contrast: 1, saturation: 1, gamma: 1, hue: 0 },
   maxHeight: null,
   audioDelayMs: 0,
@@ -201,6 +221,16 @@ export function VideoPanel() {
       return [];
     }
   });
+
+  const [displayPrefs, setDisplayPrefs] = useState<DisplayPrefs>(() =>
+    parseDisplayPrefs(localStorage.getItem('dockflow.video.displayPrefs')),
+  );
+  const displayPrefsRef = useRef(displayPrefs);
+  displayPrefsRef.current = displayPrefs;
+  const [windowPrefs, setWindowPrefs] = useState<WindowPrefs>(() =>
+    parseWindowPrefs(localStorage.getItem('dockflow.video.windowPrefs')),
+  );
+  const [nativeAspect, setNativeAspect] = useState<number | null>(null);
 
   const playNextRef = useRef<() => void>(() => undefined);
   const playPreviousRef = useRef<() => void>(() => undefined);
@@ -373,9 +403,18 @@ export function VideoPanel() {
       const prefs = usePrefs
         ? (parsePlaybackPrefs(localStorage.getItem('dockflow.video.filePrefs'))[target] ?? {})
         : {};
+      const resolvedDisplay = resolveDisplayPrefs(displayPrefsRef.current, target);
       const effectiveOptions: VideoOptionsState = {
         ...nextOptions,
         audioDelayMs: usePrefs ? (prefs.audioDelayMs ?? 0) : nextOptions.audioDelayMs,
+        ...(usePrefs
+          ? {
+              effects: resolvedDisplay.effects,
+              display: resolvedDisplay.display,
+              adjustments: resolvedDisplay.adjustments,
+              deinterlace: resolvedDisplay.deinterlace,
+            }
+          : {}),
       };
       try {
         const result = await openMutation.mutateAsync({
@@ -709,13 +748,14 @@ export function VideoPanel() {
     const result = await snapshotMutation.mutateAsync({
       id: opened.id,
       positionSec: videoRef.current?.currentTime ?? 0,
+      display: options.display,
     });
     const a = document.createElement('a');
     a.href = result.url;
     a.download = `${opened.title}-${Math.round(result.positionSec)}s.jpg`;
     a.click();
     toast.add({ title: 'Snapshot saved' });
-  }, [opened, snapshotMutation]);
+  }, [opened, options.display, snapshotMutation]);
   const setQualityHeight = useCallback((height: number | null) => {
     setQuality(height);
     const player = playerRef.current as unknown as {
@@ -784,7 +824,10 @@ export function VideoPanel() {
       stop,
       playPrevious,
       playNext,
-      onFullscreen: () => void containerRef.current?.requestFullscreen(),
+      onFullscreen: () => {
+        if (document.fullscreenElement) void document.exitFullscreen();
+        else void containerRef.current?.requestFullscreen();
+      },
       onPip: () => void videoRef.current?.requestPictureInPicture(),
       applyRate,
       onPreservePitch: (value) => {
@@ -801,6 +844,69 @@ export function VideoPanel() {
       takeSnapshot,
     }),
   );
+
+  const persistDisplayValue = useCallback(
+    (value: {
+      display: DisplayState;
+      effects: EffectsState;
+      adjustments: VideoOptionsState['adjustments'];
+      deinterlace: DeinterlaceMode;
+    }) => {
+      setDisplayPrefs((prior) => {
+        const next = storeDisplayPrefs(prior, currentPath, value);
+        localStorage.setItem('dockflow.video.displayPrefs', JSON.stringify(next));
+        return next;
+      });
+    },
+    [currentPath],
+  );
+  const updateDisplay = useCallback(
+    (display: DisplayState) => {
+      setOptions((prior) => {
+        persistDisplayValue({
+          display,
+          effects: prior.effects,
+          adjustments: prior.adjustments,
+          deinterlace: prior.deinterlace,
+        });
+        return { ...prior, display };
+      });
+      showOsd(`Aspect ${display.aspect} · crop ${display.crop} · zoom ${display.zoom.toFixed(2)}x`);
+    },
+    [persistDisplayValue, showOsd],
+  );
+  const applyEffects = useCallback(
+    (
+      effects: EffectsState,
+      adjustments: VideoOptionsState['adjustments'],
+      deinterlace: DeinterlaceMode,
+    ) => {
+      persistDisplayValue({ display: options.display, effects, adjustments, deinterlace });
+      reopen({ ...options, effects, adjustments, deinterlace });
+    },
+    [options, persistDisplayValue, reopen],
+  );
+  const {
+    isFullscreen,
+    controlsVisible,
+    touchBrightness,
+    onMouseMoveControls,
+    toggleFullscreen,
+    updateWindowPrefs,
+    touchHandlers,
+  } = useVideoWindow({
+    openedTitle: opened?.title ?? null,
+    playing,
+    windowPrefs,
+    setWindowPrefs,
+    display: options.display,
+    updateDisplay,
+    containerRef,
+    videoRef,
+    jump,
+    applyVolume,
+    volume,
+  });
 
   useEffect(() => {
     if (!ambient) return;
@@ -866,9 +972,13 @@ export function VideoPanel() {
         if (text) handlePastedText(text);
       }}
       className="flex h-full bg-black transition-colors duration-700"
-      style={ambient && ambientColour ? { backgroundColor: ambientColour } : undefined}
+      style={{
+        ...(ambient && ambientColour ? { backgroundColor: ambientColour } : {}),
+        cursor: isFullscreen && windowPrefs.cursorAutoHide && !controlsVisible ? 'none' : undefined,
+      }}
+      onMouseMove={onMouseMoveControls}
     >
-      {theatre ? null : (
+      {theatre || windowPrefs.miniPlayer || windowPrefs.minimal ? null : (
         <VideoLibrarySidebar
           currentPath={currentPath}
           positionSec={position}
@@ -901,6 +1011,28 @@ export function VideoPanel() {
               }
             />
           }
+          displaySection={
+            <VideoDisplaySection
+              display={options.display}
+              effects={options.effects}
+              adjustments={options.adjustments}
+              deinterlace={options.deinterlace}
+              scope={displayPrefs.scope}
+              windowPrefs={windowPrefs}
+              onDisplay={updateDisplay}
+              onApplyEffects={applyEffects}
+              onScope={(scope) =>
+                setDisplayPrefs((prior) => {
+                  const next = { ...prior, scope };
+                  localStorage.setItem('dockflow.video.displayPrefs', JSON.stringify(next));
+                  return next;
+                })
+              }
+              onWindowPrefs={updateWindowPrefs}
+              onFullscreen={toggleFullscreen}
+              onPip={() => void videoRef.current?.requestPictureInPicture()}
+            />
+          }
           subtitlesSection={
             <VideoSubtitlesSection
               currentPath={currentPath}
@@ -931,7 +1063,13 @@ export function VideoPanel() {
               opened?.subtitles.find((entry) => entry.index === subtitleIndex)?.language,
             )}
             className={videoHidden ? 'h-full w-full opacity-0' : 'h-full w-full'}
+            style={{
+              ...displayStyle(options.display, nativeAspect),
+              filter: touchBrightness !== 1 ? `brightness(${touchBrightness})` : undefined,
+            }}
             onClick={toggle}
+            onDoubleClick={toggleFullscreen}
+            {...touchHandlers}
             onEnded={handleEnded}
             onWaiting={() => setBuffering(true)}
             onCanPlay={() => setBuffering(false)}
@@ -980,7 +1118,11 @@ export function VideoPanel() {
                   started: false,
                 });
             }}
-            onLoadedMetadata={(event) => setDuration(event.currentTarget.duration)}
+            onLoadedMetadata={(event) => {
+              setDuration(event.currentTarget.duration);
+              if (event.currentTarget.videoHeight > 0)
+                setNativeAspect(event.currentTarget.videoWidth / event.currentTarget.videoHeight);
+            }}
             onDurationChange={(event) => setDuration(event.currentTarget.duration)}
             playsInline
           >
@@ -1027,14 +1169,17 @@ export function VideoPanel() {
               <span className="rounded bg-black/70 px-3 py-1.5 text-sm text-white">Buffering…</span>
             </div>
           ) : null}
-          {theatre ? (
+          {theatre || windowPrefs.miniPlayer || windowPrefs.minimal ? (
             <Button
               size="sm"
               variant="outline"
               className="absolute right-3 top-3 z-10"
-              onClick={() => setTheatre(false)}
+              onClick={() => {
+                setTheatre(false);
+                updateWindowPrefs({ ...windowPrefs, miniPlayer: false, minimal: false });
+              }}
             >
-              Exit theatre
+              Exit {theatre ? 'theatre' : windowPrefs.minimal ? 'minimal' : 'mini-player'}
             </Button>
           ) : null}
           {!opened ? (
@@ -1075,7 +1220,7 @@ export function VideoPanel() {
             </div>
           ) : null}
         </div>
-        {opened ? (
+        {opened && !windowPrefs.minimal && (!isFullscreen || controlsVisible) ? (
           <VideoTransport
             playing={playing}
             position={position}

@@ -26,6 +26,7 @@ export function VideoLibrarySidebar({
   onToggleTheatre,
   openSection,
   subtitlesSection,
+  displaySection,
 }: {
   currentPath: string;
   positionSec: number;
@@ -38,6 +39,7 @@ export function VideoLibrarySidebar({
   onToggleTheatre: () => void;
   openSection?: ReactNode;
   subtitlesSection?: ReactNode;
+  displaySection?: ReactNode;
 }) {
   const trpc = useTRPC();
   const queryClient = useQueryClient();
@@ -263,6 +265,7 @@ export function VideoLibrarySidebar({
           </Button>
         </section>
       ) : null}
+      {displaySection}
       {subtitlesSection}
       <VideoNetworkSection onPlayUrl={onPlayUrl} onPlayPath={(itemPath) => onPlay(itemPath, 0)} />
       <VideoDiscCaptureSection onPlayPath={(itemPath) => onPlay(itemPath, 0)} />

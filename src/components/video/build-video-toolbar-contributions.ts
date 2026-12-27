@@ -13,6 +13,13 @@ import {
 } from 'lucide-react';
 import type { ToolbarContributions } from '@/lib/toolbar';
 import {
+  DEFAULT_EFFECTS,
+  DEINTERLACE_MODES,
+  type DeinterlaceMode,
+  type DisplayState,
+  type EffectsState,
+} from '@/lib/video-display';
+import {
   type AbLoop,
   formatPlaybackTime,
   type JumpConfig,
@@ -57,7 +64,9 @@ export interface VideoToolbarParams {
   options: {
     audioStream: number | null;
     burnSubtitle: number | null;
-    deinterlace: 'off' | 'bwdif' | 'yadif' | 'w3fdif';
+    deinterlace: DeinterlaceMode;
+    effects: EffectsState;
+    display: DisplayState;
     adjustments: {
       brightness: number;
       contrast: number;
@@ -255,7 +264,7 @@ export function buildVideoToolbarContributions(params: VideoToolbarParams): Tool
           {
             id: 'video.fx.deinterlace',
             label: `Deinterlace: ${options.deinterlace}`,
-            submenu: (['off', 'bwdif', 'yadif', 'w3fdif'] as const).map((mode) => ({
+            submenu: DEINTERLACE_MODES.map((mode) => ({
               id: `video.fx.deint.${mode}`,
               label: mode,
               checked: options.deinterlace === mode,
@@ -314,7 +323,12 @@ export function buildVideoToolbarContributions(params: VideoToolbarParams): Tool
             id: 'video.fx.reset',
             label: 'Reset effects',
             onSelect: () =>
-              reopen({ ...options, deinterlace: 'off', adjustments: DEFAULT_OPTIONS.adjustments }),
+              reopen({
+                ...options,
+                deinterlace: 'off',
+                effects: DEFAULT_EFFECTS,
+                adjustments: { brightness: 0, contrast: 1, saturation: 1, gamma: 1, hue: 0 },
+              }),
           },
           ...(opened?.subtitles ?? [])
             .filter((t) => t.bitmap)
