@@ -3602,3 +3602,14 @@ Older entries: `docs/maintenance-log-archive.md`.
   sidebar tab; 8 new `illustrator.*` procedures auto-MCP. Unit
   16/16 new, illustrator smoke all ok. 11 parity boxes flipped
   (334 checked / 380 open).
+- UX phase 40 (2026-12-27): numeric-input adoption wave 7
+  (`docs/plans/ux-phase40.md`) — every remaining raw
+  `type="number"` field in Music (automix, creation, offline cap,
+  settings helper) and Video (cast seek, snapshot, subtitle style
+  + cue timing, jumps, delays) renders shared `NumericInput`
+  with old markup/handler/normaliser bounds and label association;
+  clearing no longer commits fallbacks mid-edit, audio delay no
+  longer commits NaN from an uncontrolled blur handler. Adoption
+  pins extended; unit 26/26 with numeric engine + i18n parity.
+  Remaining: PCB/Image helpers, CAD optional fields, 3D sidebar
+  (phase 37 merge-pending).
