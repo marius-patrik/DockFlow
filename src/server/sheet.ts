@@ -43,6 +43,7 @@ import { hostProcedure, protectedProcedure, requireDb, t } from './procedure';
 import { calculateWorkbook, withComputedValues } from './sheet-calc';
 import { delimitedToWorkbook, workbookToDelimited } from './sheet-csv';
 import { sheetFormatProcedures } from './sheet-format-procedures';
+import { sheetLinksProcedures } from './sheet-links-procedures';
 import { sheetOutlineProcedures } from './sheet-outline-procedures';
 import { evaluateConditionalFormats, evaluateDataValidations } from './sheet-rules';
 import { sheetStructureProcedures } from './sheet-structure-procedures';
@@ -607,6 +608,7 @@ export const sheetRouter = t.router({
   ...sheetStylesProcedures,
   ...sheetTablesProcedures,
   ...sheetOutlineProcedures,
+  ...sheetLinksProcedures,
   /** Inspect Document report (docs/plans/sheet-workbook-file.md). */
   inspect: protectedProcedure
     .input(z.object({ workbook: sheetWorkbookSchema }))

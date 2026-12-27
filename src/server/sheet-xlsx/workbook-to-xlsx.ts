@@ -127,6 +127,28 @@ export async function workbookToXlsx(workbook: SheetWorkbook): Promise<Buffer> {
         if (style) applySheetStyleToExcelCell(cell, style);
       }
     }
+    // Inserted hyperlinks (slice 15): ExcelJS hyperlink values;
+    // internal place links use the #Sheet!A1 form.
+    for (const link of sheet.hyperlinks ?? []) {
+      const target =
+        link.kind === 'place'
+          ? `#${link.target}`
+          : link.location
+            ? `${link.target}#${link.location}`
+            : link.target;
+      for (let r = link.range.startRow; r <= link.range.endRow; r++) {
+        for (let c = link.range.startColumn; c <= link.range.endColumn; c++) {
+          const data = sheet.cellData[String(r)]?.[String(c)];
+          if (data?.f) continue;
+          const cell = ws.getCell(r + 1, c + 1);
+          cell.value = {
+            text: String(data?.v ?? link.display ?? link.target),
+            hyperlink: target,
+            ...(link.tooltip ? { tooltip: link.tooltip } : {}),
+          };
+        }
+      }
+    }
     for (const merge of sheet.mergeData) {
       ws.mergeCells(
         `${columnLetters(merge.startColumn)}${merge.startRow + 1}:${columnLetters(merge.endColumn)}${merge.endRow + 1}`,

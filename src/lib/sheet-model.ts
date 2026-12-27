@@ -166,6 +166,21 @@ export const blankOutline = (): SheetOutline => ({
   rowBreaks: [],
 });
 
+/** Inserted hyperlink (slice 15, docs/plans/sheet-links-symbols.md). */
+export const sheetHyperlinkSchema = z.object({
+  range: sheetRangeSchema,
+  kind: z.enum(['web', 'email', 'file', 'place', 'newDocument']),
+  /** Normalised target: URL, mailto:, path, Sheet!A1 or defined name. */
+  target: z.string().min(1).max(2048),
+  display: z.string().max(1024).optional(),
+  /** Screen tip shown on hover (Excel tooltip). */
+  tooltip: z.string().max(1024).optional(),
+  /** External-workbook fragment: Sheet!A1 inside the target file. */
+  location: z.string().max(512).optional(),
+});
+export type SheetHyperlink = z.infer<typeof sheetHyperlinkSchema>;
+export type SheetHyperlinkKind = SheetHyperlink['kind'];
+
 export const sheetWorksheetSchema = z.object({
   id: z.string().min(1).max(128),
   name: z.string().min(1).max(255),
@@ -195,6 +210,8 @@ export const sheetWorksheetSchema = z.object({
   tables: z.array(sheetTableSchema).max(1024).default([]),
   /** Outline groups, collapse state, page breaks (slice 14). */
   outline: sheetOutlineSchema.default(blankOutline),
+  /** Inserted hyperlinks on this sheet (slice 15). */
+  hyperlinks: z.array(sheetHyperlinkSchema).max(65_530).default([]),
   dataValidations: z.array(sheetDataValidationSchema).max(512).default([]),
   freeze: z
     .object({
@@ -314,6 +331,8 @@ export const sheetWorkbookSchema = z.object({
   cellStyles: z.array(sheetCellStyleSchema).max(512).default([]),
   /** Custom table styles (slice 12). */
   tableStyles: z.array(sheetTableStyleSchema).max(256).default([]),
+  /** Recently inserted symbols, most recent first (slice 15). */
+  recentSymbols: z.array(z.string().min(1).max(16)).max(64).default([]),
 });
 export type SheetWorkbook = z.infer<typeof sheetWorkbookSchema>;
 
@@ -333,6 +352,7 @@ export function blankWorkbook(name = 'Untitled workbook'): SheetWorkbook {
     customLists: [],
     cellStyles: [],
     tableStyles: [],
+    recentSymbols: [],
     sheets: {
       [sheetId]: {
         id: sheetId,
@@ -346,6 +366,7 @@ export function blankWorkbook(name = 'Untitled workbook'): SheetWorkbook {
         conditionalFormats: [],
         tables: [],
         outline: blankOutline(),
+        hyperlinks: [],
         dataValidations: [],
       },
     },

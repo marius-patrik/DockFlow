@@ -1,6 +1,11 @@
 import ExcelJS from 'exceljs';
 import JSZip from 'jszip';
-import type { SheetWorkbook, SheetWorksheet } from '../../lib/sheet-model';
+import {
+  columnLetters,
+  type SheetHyperlink,
+  type SheetWorkbook,
+  type SheetWorksheet,
+} from '../../lib/sheet-model';
 import { excelCellToSheetCell } from './excel-cell-to-sheet-cell';
 import { parseCellRange } from './parse-cell-range';
 
@@ -10,42 +15,96 @@ import { parseCellRange } from './parse-cell-range';
  * (workbook.xml sheet order -> rels target -> <rowBreaks><brk id>).
  * Break id N = break before 0-based row N.
  */
-async function readRowBreaks(bytes: Buffer): Promise<number[][]> {
+interface SheetXmlExtras {
+  rowBreaks: number[][];
+  /** ref -> tooltip/display/location attrs ExcelJS drops on import. */
+  hyperlinkAttrs: Map<string, { tooltip?: string; display?: string; location?: string }>[];
+}
+
+async function readSheetXmlExtras(bytes: Buffer): Promise<SheetXmlExtras> {
   try {
     const zip = await JSZip.loadAsync(bytes);
     const workbookXml = await zip.file('xl/workbook.xml')?.async('string');
     const relsXml = await zip.file('xl/_rels/workbook.xml.rels')?.async('string');
-    if (!workbookXml || !relsXml) return [];
+    if (!workbookXml || !relsXml) return { rowBreaks: [], hyperlinkAttrs: [] };
     const targets = new Map<string, string>();
     for (const match of relsXml.matchAll(/Id="([^"]+)"[^>]*Target="([^"]+)"/g)) {
       targets.set(match[1] as string, match[2] as string);
     }
     const breaks: number[][] = [];
+    const hyperlinkAttrs: SheetXmlExtras['hyperlinkAttrs'] = [];
     for (const match of workbookXml.matchAll(/<sheet[^>]*r:id="([^"]+)"/g)) {
       const target = targets.get(match[1] as string) ?? '';
       const path = target.startsWith('/') ? target.slice(1) : `xl/${target.replace(/^\.\//, '')}`;
       const xml = await zip.file(path)?.async('string');
       const section = xml?.match(/<rowBreaks[^>]*>(.*?)<\/rowBreaks>/)?.[1] ?? '';
       breaks.push([...section.matchAll(/<brk[^>]*\bid="(\d+)"/g)].map((brk) => Number(brk[1])));
+      const attrs = new Map<string, { tooltip?: string; display?: string; location?: string }>();
+      for (const match of (xml ?? '').matchAll(/<hyperlink\b([^>]*)\/>/g)) {
+        const raw = match[1] as string;
+        const attr = (name: string) =>
+          raw
+            .match(new RegExp(`\\b${name}="([^"]*)"`))?.[1]
+            ?.replace(/&quot;/g, '"')
+            .replace(/&amp;/g, '&');
+        const ref = attr('ref');
+        if (!ref) continue;
+        const entry: { tooltip?: string; display?: string; location?: string } = {};
+        if (attr('tooltip')) entry.tooltip = attr('tooltip');
+        if (attr('display')) entry.display = attr('display');
+        if (attr('location')) entry.location = attr('location');
+        if (Object.keys(entry).length) attrs.set(ref, entry);
+      }
+      hyperlinkAttrs.push(attrs);
     }
-    return breaks;
+    return { rowBreaks: breaks, hyperlinkAttrs };
   } catch {
-    return [];
+    return { rowBreaks: [], hyperlinkAttrs: [] };
   }
+}
+
+/** ExcelJS hyperlink cell value -> model hyperlink (slice 15). */
+function hyperlinkFromExcelCell(raw: unknown, row: number, column: number): SheetHyperlink | null {
+  const value = raw as { hyperlink?: string; text?: string; tooltip?: string } | null;
+  if (!value || typeof value !== 'object' || typeof value.hyperlink !== 'string') return null;
+  const target = value.hyperlink;
+  const range = { startRow: row, startColumn: column, endRow: row, endColumn: column };
+  const display = value.text ? { display: String(value.text) } : {};
+  const tooltip = value.tooltip ? { tooltip: String(value.tooltip) } : {};
+  if (target.startsWith('#'))
+    return { range, kind: 'place', target: target.slice(1), ...display, ...tooltip };
+  if (/^mailto:/i.test(target)) return { range, kind: 'email', target, ...display, ...tooltip };
+  if (/^(https?|ftp):\/\//i.test(target))
+    return { range, kind: 'web', target, ...display, ...tooltip };
+  const hash = target.indexOf('#');
+  return hash > 0 && target.slice(hash + 1).includes('!')
+    ? {
+        range,
+        kind: 'file',
+        target: target.slice(0, hash),
+        location: target.slice(hash + 1),
+        ...display,
+        ...tooltip,
+      }
+    : { range, kind: 'file', target, ...display, ...tooltip };
 }
 
 export async function xlsxToWorkbook(bytes: Buffer, name: string): Promise<SheetWorkbook> {
   const wb = new ExcelJS.Workbook();
   await wb.xlsx.load(bytes as unknown as ExcelJS.Buffer);
-  const rowBreaksBySheet = await readRowBreaks(bytes);
+  const xmlExtras = await readSheetXmlExtras(bytes);
+  const rowBreaksBySheet = xmlExtras.rowBreaks;
   const sheets: Record<string, SheetWorksheet> = {};
   const sheetOrder: string[] = [];
   wb.eachSheet((ws, index) => {
     const id = `sheet-${index}`;
     sheetOrder.push(id);
     const cellData: SheetWorksheet['cellData'] = {};
+    const hyperlinks: SheetHyperlink[] = [];
     ws.eachRow({ includeEmpty: false }, (row, rowNumber) => {
       row.eachCell({ includeEmpty: false }, (cell, colNumber) => {
+        const link = hyperlinkFromExcelCell(cell.value, rowNumber - 1, colNumber - 1);
+        if (link) hyperlinks.push(link);
         const converted = excelCellToSheetCell(cell);
         if (!converted) return;
         const r = String(rowNumber - 1);
@@ -53,6 +112,13 @@ export async function xlsxToWorkbook(bytes: Buffer, name: string): Promise<Sheet
         cellData[r][String(colNumber - 1)] = converted;
       });
     });
+    for (const link of hyperlinks) {
+      const ref = `${columnLetters(link.range.startColumn)}${link.range.startRow + 1}`;
+      const attrs = xmlExtras.hyperlinkAttrs[index - 1]?.get(ref);
+      if (attrs?.tooltip && !link.tooltip) link.tooltip = attrs.tooltip;
+      if (attrs?.display && !link.display) link.display = attrs.display;
+      if (attrs?.location && !link.location && link.kind === 'file') link.location = attrs.location;
+    }
     const mergeData = (ws.model.merges ?? []).map((range) => parseCellRange(range));
     const columnData: SheetWorksheet['columnData'] = {};
     ws.columns?.forEach((col, i) => {
@@ -119,6 +185,7 @@ export async function xlsxToWorkbook(bytes: Buffer, name: string): Promise<Sheet
       }),
       rowData,
       columnData,
+      hyperlinks,
       outline: {
         summaryBelow: outlineProperties?.summaryBelow !== false,
         summaryRight: outlineProperties?.summaryRight !== false,
@@ -225,6 +292,7 @@ export async function xlsxToWorkbook(bytes: Buffer, name: string): Promise<Sheet
     customLists: [],
     cellStyles: [],
     tableStyles: [],
+    recentSymbols: [],
     final: false,
   };
 }
