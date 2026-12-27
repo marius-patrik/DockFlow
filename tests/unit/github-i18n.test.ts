@@ -10,7 +10,7 @@ const locales = {
   sk: flattenTranslations(sk),
 };
 
-describe('github i18n (Repository slice 27)', () => {
+describe('github i18n (Repository slices 27-28)', () => {
   test('github namespace exists with identical keys in EN/CS/SK', () => {
     const keys = Object.fromEntries(
       Object.entries(locales).map(([locale, flat]) => [
@@ -20,7 +20,7 @@ describe('github i18n (Repository slice 27)', () => {
           .sort(),
       ]),
     );
-    expect(keys.en.length).toBeGreaterThan(90);
+    expect(keys.en.length).toBeGreaterThan(250);
     expect(keys.cs).toEqual(keys.en);
     expect(keys.sk).toEqual(keys.en);
   });
@@ -62,6 +62,16 @@ describe('github i18n (Repository slice 27)', () => {
       'repository.clonedIntoWorkspace',
       'repository.pushed',
       'repository.commented',
+      'repository.discovery.imported',
+      'repository.discovery.refsMirrored',
+      'repository.discovery.pinnedSummary',
+      'repository.wiki.pageCreated',
+      'repository.wiki.deletePageDescription',
+      'repository.discussion.created',
+      'repository.discussion.commentsCount',
+      'repository.gist.noMatch',
+      'repository.gist.updatedFiles',
+      'repository.gist.createdUpdated',
     ]) {
       const placeholders = Object.values(locales).map((flat) =>
         [...(flat[key] ?? '').matchAll(/\{\{(\w+)\}\}/g)].map((match) => match[1]).sort(),
@@ -70,5 +80,24 @@ describe('github i18n (Repository slice 27)', () => {
       expect(placeholders[2]).toEqual(placeholders[0]);
       expect(placeholders[0].length).toBeGreaterThan(0);
     }
+  });
+
+  test('slice 28 surfaces are localised and actually translated', () => {
+    for (const prefix of [
+      'repository.discovery.',
+      'repository.wiki.',
+      'repository.discussion.',
+      'repository.gist.',
+    ]) {
+      const count = Object.keys(locales.en).filter((key) => key.startsWith(prefix)).length;
+      expect(count).toBeGreaterThan(25);
+    }
+    // The nav label stays a string beside the discovery namespace.
+    expect(locales.en['repository.explore']).toBe('Explore');
+    expect(locales.cs['repository.wiki.newPage']).not.toBe(locales.en['repository.wiki.newPage']);
+    expect(locales.sk['repository.discussion.newDiscussion']).not.toBe(
+      locales.en['repository.discussion.newDiscussion'],
+    );
+    expect(locales.cs['repository.gist.newGist']).not.toBe(locales.en['repository.gist.newGist']);
   });
 });
