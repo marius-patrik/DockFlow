@@ -632,18 +632,23 @@ def edge_endpoints(edge):
 
 def tangent_chain_edges(shape, chosen):
     """Expand a selection along tangent-continuous edges (slice 29):
-    edges sharing a vertex whose end tangents are parallel."""
+    edges sharing a vertex whose end tangents are parallel. Identity
+    is IsSame — TopoDS wrappers are recreated per traversal."""
     all_edges = [TopoDS.Edge(e) for e in subshapes(shape, TopAbs_EDGE)]
-    ends = {id(e): edge_endpoints(e) for e in all_edges}
-    selected = {id(e) for e in chosen}
-    frontier = list(chosen)
+    ends = [edge_endpoints(e) for e in all_edges]
+    selected = {
+        i
+        for i, edge in enumerate(all_edges)
+        if any(edge.IsSame(picked) for picked in chosen)
+    }
+    frontier = list(selected)
     while frontier:
         current = frontier.pop()
-        for point, tangent in ends[id(current)]:
-            for candidate in all_edges:
-                if id(candidate) in selected:
+        for point, tangent in ends[current]:
+            for i, candidate_ends in enumerate(ends):
+                if i in selected:
                     continue
-                for other_point, other_tangent in ends[id(candidate)]:
+                for other_point, other_tangent in candidate_ends:
                     same_vertex = all(
                         abs(a - b) < 1e-7 for a, b in zip(point, other_point)
                     )
@@ -652,15 +657,15 @@ def tangent_chain_edges(shape, chosen):
                         > 0.999
                     )
                     if same_vertex and parallel:
-                        selected.add(id(candidate))
-                        frontier.append(candidate)
+                        selected.add(i)
+                        frontier.append(i)
                         break
-    return [e for e in all_edges if id(e) in selected]
+    return [all_edges[i] for i in sorted(selected)]
 
 
 def face_set_edges(shape, face_set):
     """Edges adjacent to planar faces of a set (top/bottom/side)."""
-    chosen, seen = [], set()
+    chosen = []
     for raw in subshapes(shape, TopAbs_FACE):
         face = TopoDS.Face(raw)
         surface = BRepAdaptor_Surface(face)
@@ -677,9 +682,7 @@ def face_set_edges(shape, face_set):
         if not matches:
             continue
         for edge in subshapes(face, TopAbs_EDGE):
-            key = edge.HashCode(2**31 - 1)
-            if key not in seen:
-                seen.add(key)
+            if not any(edge.IsSame(picked) for picked in chosen):
                 chosen.append(TopoDS.Edge(edge))
     if not chosen:
         raise ValueError(f"no {face_set} face edges on the body to fillet")
@@ -693,11 +696,9 @@ def dress_up_edges(shape, feature):
         chosen = face_set_edges(shape, face_set)
         if mode == "full-round":
             opposite = {"top": ["bottom"], "bottom": ["top"], "side": ["top", "bottom"]}
-            seen = {e.HashCode(2**31 - 1) for e in chosen}
             for other in opposite.get(face_set, []):
                 for edge in face_set_edges(shape, other):
-                    if edge.HashCode(2**31 - 1) not in seen:
-                        seen.add(edge.HashCode(2**31 - 1))
+                    if not any(edge.IsSame(picked) for picked in chosen):
                         chosen.append(edge)
     else:
         chosen = selected_edges(shape, feature.get("edges", "all"))
@@ -764,12 +765,25 @@ def fillet_body(shape, feature):
         maker.SetContinuity(GeomAbs_C2, 0.01)
     else:
         maker.SetContinuity(GeomAbs_C1, 0.01)
+    sampled = []
+    if law:
+        def law_radius(t):
+            if t <= law[0][0]:
+                return law[0][1]
+            if t >= law[-1][0]:
+                return law[-1][1]
+            for i in range(1, len(law)):
+                if t <= law[i][0]:
+                    span = law[i][0] - law[i - 1][0]
+                    f = (t - law[i - 1][0]) / span if span else 0
+                    return law[i - 1][1] + f * (law[i][1] - law[i - 1][1])
+            return law[-1][1]
+
+        sampled = [(i / 16, law_radius(i / 16)) for i in range(17)]
     for edge in dress_up_edges(shape, feature):
-        if len(law) == 2 and law[0][0] == 0 and law[1][0] == 1:
-            maker.Add(law[0][1], law[1][1], edge)
-        elif law:
-            points = Array1_gp_Pnt2d(1, len(law))
-            for i, (at, r) in enumerate(law, start=1):
+        if sampled:
+            points = Array1_gp_Pnt2d(1, len(sampled))
+            for i, (at, r) in enumerate(sampled, start=1):
                 points.SetValue(i, gp_Pnt2d(at, r))
             maker.Add(points, edge)
         else:
@@ -795,11 +809,22 @@ def chamfer_body(shape, feature):
     if feature.get("flip"):
         distance, distance2 = distance2, distance
     maker = BRepFilletAPI_MakeChamfer(shape)
+    faces = [TopoDS.Face(f) for f in subshapes(shape, TopAbs_FACE)]
     for edge in dress_up_edges(shape, feature):
         if abs(distance - distance2) < 1e-12:
             maker.Add(distance, edge)
         else:
-            maker.Add(distance, distance2, edge)
+            reference = next(
+                (
+                    face
+                    for face in faces
+                    if any(edge.IsSame(e) for e in subshapes(face, TopAbs_EDGE))
+                ),
+                None,
+            )
+            if reference is None:
+                raise ValueError("chamfer: no face adjacent to a selected edge")
+            maker.Add(distance, distance2, edge, reference)
     maker.Build()
     if not maker.IsDone():
         raise ValueError("chamfer failed: distance too large for the selected edges")
