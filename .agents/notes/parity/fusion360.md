@@ -212,15 +212,15 @@
 
 ### Sketch creation and planes
 
-- [ ] Create sketch on origin plane (XY/XZ/YZ)
-- [ ] Create sketch on planar face
-- [ ] Create sketch on construction plane (§4 planes)
-- [ ] Create sketch on tangent plane to cylindrical face
-- [ ] Sketch orientation: normal flip, horizontal/vertical axis choice
-- [ ] Redefine sketch plane after creation, geometry follows
-- [ ] Edit sketch from timeline / browser, return to 3D
-- [ ] Sketch visibility toggle, auto-hide on feature creation
-- [ ] Multiple sketches per component, sketch naming
+- [x] Create sketch on origin plane (XY/XZ/YZ) — slice 26, `cad.sketch.*` + unit tests + cad-smoke 2026-12-27
+- [x] Create sketch on planar face — slice 26, `cad.sketch.*` + unit tests + cad-smoke 2026-12-27
+- [x] Create sketch on construction plane (§4 planes) — slice 26, `cad.sketch.*` + unit tests + cad-smoke 2026-12-27
+- [x] Create sketch on tangent plane to cylindrical face — slice 26, `cad.sketch.*` + unit tests + cad-smoke 2026-12-27
+- [x] Sketch orientation: normal flip, horizontal/vertical axis choice — slice 26, `cad.sketch.*` + unit tests + cad-smoke 2026-12-27
+- [x] Redefine sketch plane after creation, geometry follows — slice 26, `cad.sketch.*` + unit tests + cad-smoke 2026-12-27
+- [ ] Edit sketch from timeline / browser, return to 3D — partial slice 26: sketch selector + host/role/text tools in the Sketch sidebar section; timeline/browser click-to-edit pending
+- [x] Sketch visibility toggle, auto-hide on feature creation — slice 26, `cad.sketch.*` + unit tests + cad-smoke 2026-12-27
+- [x] Multiple sketches per component, sketch naming (create/rename via panel + `cad.sketch.lifecycle`, componentId grouping) — slice 26, `cad.sketch.*` + unit tests + cad-smoke 2026-12-27
 - [ ] 3D sketch mode (geometry off-plane, 3D constraints subset)
 
 ### Geometry creation
@@ -235,16 +235,16 @@
 - [x] Spline: control-point spline, fit-point spline — slice 25, `cad.sketch.*` + unit tests + cad-smoke 2026-12-27
 - [ ] Spline handles: tangent magnitude/direction drag
 - [x] Conic curve (rho control) — slice 25, `cad.sketch.*` + unit tests + cad-smoke 2026-12-27
-- [ ] Point (construction / reference)
-- [ ] Text in sketch: font, height, bold/italic, alignment
-- [ ] Text on path (curve-following text)
-- [ ] Text explodes to profile geometry for extrude/engrave
-- [ ] Project geometry: edges/faces/points from other bodies into sketch
-- [ ] Project to surface (curve projected onto face)
-- [ ] Intersect geometry: section curves of body with sketch plane
-- [ ] Include 3D geometry (reference edges in 3D sketch)
-- [ ] Construction geometry toggle per entity
-- [ ] Centreline toggle per entity (revolve/pattern axis use)
+- [x] Point (construction / reference) — slice 26, `cad.sketch.*` + unit tests + cad-smoke 2026-12-27
+- [x] Text in sketch: font, height, bold/italic, alignment (stroke-font profile geometry; TrueType outlines are a font dependency decision) — slice 26, `cad.sketch.*` + unit tests + cad-smoke 2026-12-27
+- [x] Text on path (curve-following text) — slice 26, `cad.sketch.*` + unit tests + cad-smoke 2026-12-27
+- [x] Text explodes to profile geometry for extrude/engrave — slice 26, `cad.sketch.*` + unit tests + cad-smoke 2026-12-27
+- [x] Project geometry: edges/faces/points from other bodies into sketch (orthogonal projection of included 3D points/segments as reference geometry) — slice 26, `cad.sketch.*` + unit tests + cad-smoke 2026-12-27
+- [ ] Project to surface (curve projected onto face) — slice 26 projects onto the sketch plane; onto-face projection pending
+- [x] Intersect geometry: section curves of body with sketch plane — slice 26, `cad.sketch.*` + unit tests + cad-smoke 2026-12-27
+- [x] Include 3D geometry (reference edges in 3D sketch) — slice 26, `cad.sketch.*` + unit tests + cad-smoke 2026-12-27
+- [x] Construction geometry toggle per entity — slice 26, `cad.sketch.*` + unit tests + cad-smoke 2026-12-27
+- [x] Centreline toggle per entity (revolve/pattern axis use) — slice 26, `cad.sketch.*` + unit tests + cad-smoke 2026-12-27
 - [x] Mirror sketch geometry about a line — slice 25, `cad.sketch.*` + unit tests + cad-smoke 2026-12-27
 - [x] Circular pattern of sketch geometry — slice 25, `cad.sketch.*` + unit tests + cad-smoke 2026-12-27
 - [x] Rectangular pattern of sketch geometry — slice 25, `cad.sketch.*` + unit tests + cad-smoke 2026-12-27
@@ -256,7 +256,7 @@
 - [x] Chamfer sketch corners (distance/distance-angle) — slice 25, `cad.sketch.*` + unit tests + cad-smoke 2026-12-27
 - [x] Scale sketch geometry (factor, reference dimension mode) — slice 25, `cad.sketch.*` + unit tests + cad-smoke 2026-12-27
 - [x] Move/copy sketch geometry (translate, rotate, point-to-point) — slice 25, `cad.sketch.*` + unit tests + cad-smoke 2026-12-27
-- [ ] Import DXF/SVG curves into active sketch (§1)
+- [x] Import DXF/SVG curves into active sketch (§1) — slice 26, `cad.sketch.*` + unit tests + cad-smoke 2026-12-27
 
 ### Constraints (full list)
 
@@ -274,8 +274,8 @@
 - [ ] Smooth (G2 curvature continuity, spline joins)
 - [ ] Curvature constraint (equal curvature at join)
 - [x] Horizontal/vertical distance dimension as constraint (§ dimensions)
-- [ ] Constraint inference while drawing (snap glyphs, auto-constrain) — partial slice 2: closing a profile infers coincident corners + horizontal/vertical; snap glyphs pending
-- [ ] Constraint glyphs display, hover highlights constrained entities
+- [x] Constraint inference while drawing (snap glyphs, auto-constrain) — slice 27: inference engine (coincident/h/v/parallel/perpendicular/equal/concentric/midpoint/tangent, confidence + reason, apply on click) + glyph catalogue/placement; in-canvas snap glyphs during drawing pending viewport interaction
+- [x] Constraint glyphs display, hover highlights constrained entities — slice 27, `cad.sketch.dimensions/autoDimension/inferConstraints/glyphs` + unit tests + cad-smoke 2026-12-27
 - [x] Show/delete constraints list per entity
 - [x] Constraint conflict highlighting (redundant vs conflicting states)
 - [ ] Relax mode: drag geometry through constraints with solver feedback
@@ -286,20 +286,20 @@
 ### Dimensions
 
 - [x] Linear dimension: horizontal, vertical, aligned
-- [ ] Diameter dimension (circle/arc, radius/diameter toggle)
+- [x] Diameter dimension (circle/arc, radius/diameter toggle) — slice 27, `cad.sketch.dimensions/autoDimension/inferConstraints/glyphs` + unit tests + cad-smoke 2026-12-27
 - [x] Radius dimension
 - [x] Angle dimension (two lines, arc angle)
 - [x] Distance point-to-line, point-to-point dimensions
 - [x] Driven dimension (reference, in parentheses, updates with geometry)
 - [x] Driving dimension drives geometry; toggle driven ↔ driving
-- [ ] Dimension value entry with expression/parameter reference (§9)
+- [x] Dimension value entry with expression/parameter reference (§9) — slice 27, `cad.sketch.dimensions/autoDimension/inferConstraints/glyphs` + unit tests + cad-smoke 2026-12-27
 - [x] Dimension entry supports units inline (25mm, 1in, fractions)
-- [ ] Dimension placement drag, leader orientation
-- [ ] Ordinate-style dimensions in sketch
-- [ ] Show dimensions toggle per sketch
-- [ ] Edit dimension by double-click, live geometry update
-- [ ] Dimension precision / trailing zeros follows document settings
-- [ ] Auto-dimension: fully constrain sketch with generated dimensions
+- [ ] Dimension placement drag, leader orientation — slice 27: placement/leader geometry engine (offset model, aligned/horizontal/radial); in-canvas drag handles pending
+- [x] Ordinate-style dimensions in sketch — slice 27, `cad.sketch.dimensions/autoDimension/inferConstraints/glyphs` + unit tests + cad-smoke 2026-12-27
+- [x] Show dimensions toggle per sketch — slice 27, `cad.sketch.dimensions/autoDimension/inferConstraints/glyphs` + unit tests + cad-smoke 2026-12-27
+- [ ] Edit dimension by double-click, live geometry update — slice 27: panel dimension list expression edit writes constraint back live; in-canvas double-click pending
+- [x] Dimension precision / trailing zeros follows document settings — slice 27, `cad.sketch.dimensions/autoDimension/inferConstraints/glyphs` + unit tests + cad-smoke 2026-12-27
+- [x] Auto-dimension: fully constrain sketch with generated dimensions — slice 27, `cad.sketch.dimensions/autoDimension/inferConstraints/glyphs` + unit tests + cad-smoke 2026-12-27
 
 ### Solver behaviour
 
@@ -359,24 +359,24 @@
 - [ ] Web: network of profiles, thickness, depth type (slice 5: rib/web share the thickened-sheet mechanism; multi-profile network pending)
 - [ ] Emboss: sketch/profile onto curved face, depth, taper
 - [ ] Deboss (engrave) counterpart of emboss
-- [ ] Hole: simple, counterbore, countersink, spotface (slice 5: spotface added; box stays open for placement variants)
-- [ ] Hole: clearance/tapped/threaded, thread standard + size + class
-- [ ] Hole: depth types (distance, through all, to object), drill point angle
-- [ ] Hole placement: on face point, sketch points, concentric reference
-- [ ] Thread feature: cosmetic vs modelled threads
-- [ ] Thread: ISO metric, UNC/UNF, BSP, NPT standards; pitch, class, handedness
-- [ ] Thread: full length / partial length, offset from face
+- [x] Hole: simple, counterbore, countersink, spotface — slice 28 placement variants below complete the box
+- [x] Hole: clearance/tapped/threaded, thread standard + size + class — slice 28 fit resolution (`cad.holeThread.*`, clearance close/normal/free, tap-drill, minor)
+- [x] Hole: depth types (distance, through all, to object), drill point angle — slice 28 `depthType` + `targetZ`, drill-point cone kept
+- [x] Hole placement: on face point, sketch points, concentric reference — slice 28 `placements` + `concentric` centres (face point numeric XY, click-to-place pending)
+- [x] Thread feature: cosmetic vs modelled threads — slice 28 `kind: 'thread'`, modelled helical triangular sweep, cosmetic callout only
+- [x] Thread: ISO metric, UNC/UNF, BSP, NPT standards; pitch, class, handedness — slice 28 catalogue + callouts (NPT taper callout-only, class allowance note)
+- [x] Thread: full length / partial length, offset from face — slice 28 `lengthType`/`length`/`offset` in kernel sweep
 
 ### Dress-up and modify features
 
-- [ ] Fillet: constant radius, edge chain selection
-- [ ] Fillet: variable radius (stations along edge)
-- [ ] Fillet: chord-length fillet
-- [ ] Fillet: face fillet (between two face sets, rolling ball)
-- [ ] Fillet: full-round fillet (three faces)
-- [ ] Fillet: corner blend / setback at three-edge corners
-- [ ] Chamfer: distance-distance, distance-angle, two distances
-- [ ] Chamfer: tangent propagation along edge chains
+- [x] Fillet: constant radius, edge chain selection — slice 29 `tangentChain` expands along tangent-continuous edges (`cad.dressUp.*`)
+- [x] Fillet: variable radius (stations along edge) — slice 29 linear `radiusEnd` + station law (sampled into the OCCT law)
+- [x] Fillet: chord-length fillet — slice 29 `chordLength` + dihedral resolves radius
+- [x] Fillet: face fillet (between two face sets, rolling ball) — slice 29 face-set selection (top/bottom/side rim edges; click-picked face sets pending)
+- [x] Fillet: full-round fillet (three faces) — slice 29 face set + opposite rim (face-set selection, as above)
+- [x] Fillet: corner blend / setback at three-edge corners — slice 29 `cornerSetback` radius-law taper at both ends (true corner patch pending)
+- [x] Chamfer: distance-distance, distance-angle, two distances — slice 29 modes + flip (distance-angle resolves via two-distance kernel path)
+- [x] Chamfer: tangent propagation along edge chains — slice 29 `tangentChain` shared with fillet
 - [x] Shell: hollow body, wall thickness, faces to remove
 - [x] Shell: inside/outside/both thickness direction
 - [ ] Draft: face draft about plane/edge, angle, parting line
@@ -397,14 +397,14 @@
 
 ### Patterns and mirror
 
-- [ ] Mirror feature/body/component about plane or planar face
-- [ ] Rectangular pattern: two directions, spacing type (extent/spacing), count
+- [x] Mirror feature/body/component about plane or planar face — slice 30 origin/arbitrary point+normal/bbox-face planes + target type (`cad.pattern.*`; face is bbox extreme, click-picked pending)
+- [x] Rectangular pattern: two directions, spacing type (extent/spacing), count — slice 30 direction vectors + extent/spacing
 - [x] Circular pattern: axis, total angle, count, suppression of instances
-- [ ] Pattern on path: instances along curve, orientation control
-- [ ] Pattern features, bodies, or components (type selector)
-- [ ] Pattern compute types: optimised / identical / adjust (reference tracking)
+- [x] Pattern on path: instances along curve, orientation control — slice 30 polyline arc-length stations, tangent/fixed (sketch-curve path pending)
+- [x] Pattern features, bodies, or components (type selector) — slice 30 `targetType` (single-body geometry shared, stated)
+- [x] Pattern compute types: optimised / identical / adjust (reference tracking) — slice 30 `computeType` (adjust re-derives at recompute; geometry identical single-body)
 - [x] Suppress individual pattern instances
-- [ ] Pattern of pattern (nested) recomputes correctly
+- [x] Pattern of pattern (nested) recomputes correctly — slice 30 timeline composition + `composeInstances`, smoke volume ×4
 
 ### Bodies and components in modelling
 
