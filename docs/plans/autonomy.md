@@ -157,7 +157,13 @@ checklists, ADR discipline, MCP app API, watchdog self-recovery.
    for zod-produced data; measured 648 → 460 on current main (the
    count had regrown past the 521 baseline with new slices, and a
    JSX syntax error in ImagePanel had been masking diagnostics).
-   Remaining baselines 2026-12-27: exactOptionalPropertyTypes 460,
+   Client-props slice 2026-12-27: diagnostics-targeted widening of
+   optional props callers pass as `undefined` across client
+   components, shell/lib types and vendor props (function types
+   parenthesised, multiline/inline declarations included), plus
+   boundary inputs (`normalizeMusicMetadata`, auth error, drop-zone,
+   credentials respond); measured 460 → 292.
+   Remaining baselines 2026-12-27: exactOptionalPropertyTypes 292,
    noUncheckedIndexedAccess 13,286.
 4. **Type-aware lint + import boundaries** (typescript-eslint
    type-checked rules / boundary plugin) alongside Biome; Biome stays

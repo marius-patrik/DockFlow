@@ -2897,3 +2897,16 @@ Older entries: `docs/maintenance-log-archive.md`.
   Measured 648 → 460, baseline shrunk 521 → 460. Remaining mass:
   pre-existing non-flag errors (i18n duplicate keys, sheet parser,
   diagram editor, github unknown payloads) plus client prop sites.
+- 2026-12-27: strict-plus exactOptionalPropertyTypes client slice:
+  diagnostics-targeted codemod widened optional props callers pass
+  as `undefined` to `?: T | undefined` across client components,
+  shell/lib types and vendor props (named + inline + multiline
+  declarations, function types parenthesised), plus manual boundary
+  inputs (music metadata, auth error, drop-zone options, keychain
+  credentials respond, footer/CustomSvgIcon props). Type-only plus
+  Biome formatting of touched files. Measured 460 → 292, baseline
+  shrunk 460 → 292. Remaining mass: pre-existing non-flag errors
+  (i18n duplicate keys 34, github unknown payloads, sheet parser,
+  diagram editor) and external-type exact-optional sites (Motion /
+  GSAP vars, NotificationOptions, RequestInit) needing
+  omitUndefined at call sites.
