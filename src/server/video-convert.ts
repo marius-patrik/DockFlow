@@ -15,6 +15,7 @@ import {
   profileById,
   validateSoutUrl,
 } from '../lib/video-convert';
+import { recordingFileStem, validateCustomProfile } from '../lib/video-recording';
 import { hostProcedure } from './procedure';
 import { assertWorkspacePathAllowed, resolveWorkspacePath } from './workspace-path';
 
@@ -213,6 +214,12 @@ const convertOptionsInput = z
     subtitleStream: z.number().int().min(0).nullable().default(null),
     burnSubtitleStream: z.number().int().min(0).nullable().default(null),
     watermarkText: z.string().max(120).nullable().default(null),
+    logoPath: z.string().max(1024).nullable().default(null),
+    logoPosition: z
+      .enum(['top-left', 'top-right', 'bottom-left', 'bottom-right', 'center'])
+      .default('bottom-right'),
+    logoOpacity: z.number().min(0.05).max(1).default(0.85),
+    logoScalePct: z.number().int().min(2).max(100).default(18),
     loudnessNormalize: z.boolean().default(false),
     twoPass: z.boolean().default(false),
     keepMetadata: z.boolean().default(true),
@@ -226,7 +233,12 @@ function resolveProfile(
   profileId: string | undefined,
   custom: z.infer<typeof customProfileInput> | undefined,
 ): ConvertProfile {
-  if (custom) return { id: 'custom', label: 'Custom', ...custom };
+  if (custom) {
+    const validation = validateCustomProfile(custom);
+    if (!validation.ok)
+      throw new TRPCError({ code: 'BAD_REQUEST', message: validation.errors.join('; ') });
+    return { id: 'custom', label: 'Custom', ...custom };
+  }
   const profile = profileById(profileId ?? 'mp4-h264');
   if (!profile)
     throw new TRPCError({ code: 'BAD_REQUEST', message: `Unknown profile: ${profileId}` });
@@ -269,20 +281,32 @@ async function startConvertJob(input: {
 }): Promise<VideoJob> {
   const abs = await resolveInput(input.sourceRel);
   const probed = await probe(abs);
-  const options: ConvertOptions = { ...input.options, burnSubtitle: null };
+  const { logoPath, logoPosition, logoOpacity, logoScalePct, ...restOptions } = input.options;
+  const options: ConvertOptions = { ...restOptions, burnSubtitle: null, logo: null };
+  if (logoPath) {
+    if (!/\.(png|jpe?g|webp|gif|bmp)$/i.test(logoPath))
+      throw new TRPCError({
+        code: 'BAD_REQUEST',
+        message: 'Logo must be a PNG/JPEG/WebP/GIF/BMP image',
+      });
+    options.logo = {
+      path: await resolveInput(logoPath),
+      position: logoPosition,
+      opacity: logoOpacity,
+      scalePct: logoScalePct,
+    };
+  }
   if (input.options.burnSubtitleStream !== null) {
     const subs = (probed?.streams ?? []).filter((s) => s.kind === 'subtitle');
     const ordinal = subs.findIndex((s) => s.index === input.options.burnSubtitleStream);
     if (ordinal < 0)
       throw new TRPCError({ code: 'BAD_REQUEST', message: 'Burn subtitle stream not found' });
     const { isBitmapSubtitle } = await import('./video');
+    // Text subs burn via the subtitles filter; bitmap subs (PGS/VobSub)
+    // overlay-burn through filter_complex (slice 18).
     if (isBitmapSubtitle(subs[ordinal]!.codec))
-      throw new TRPCError({
-        code: 'BAD_REQUEST',
-        message:
-          'Bitmap subtitle burn-in on convert is not supported yet; use playback burn-in or a text track',
-      });
-    options.burnSubtitle = ordinal;
+      options.burnBitmapSubtitle = input.options.burnSubtitleStream;
+    else options.burnSubtitle = ordinal;
   }
   const out = await uniqueOutput(
     input.outputDir,
@@ -364,6 +388,8 @@ interface Schedule {
   startAt: string;
   durationSec: number;
   recurrence: 'none' | 'daily' | 'weekly';
+  outputDir: string;
+  pattern: string | null;
   timer: ReturnType<typeof setTimeout> | null;
 }
 const schedules = new Map<string, Schedule>();
@@ -375,13 +401,14 @@ async function startRecordJob(input: {
   outputDir: string;
   maxDurationSec: number | null;
   splitSec: number | null;
+  pattern?: string | null;
 }): Promise<VideoJob> {
   const abs = await resolveInput(input.sourceRel);
   const stamp = new Date().toISOString().replace(/[:.]/g, '-').slice(0, 19);
-  const out = await uniqueOutput(
-    input.outputDir,
-    outputNameFor(path.basename(input.sourceRel), input.profile, `-rec-${stamp}`),
-  );
+  const name = input.pattern
+    ? `${recordingFileStem({ pattern: input.pattern, title: path.basename(input.sourceRel).replace(/\.[^.]+$/, '') })}.${input.profile.container}`
+    : outputNameFor(path.basename(input.sourceRel), input.profile, `-rec-${stamp}`);
+  const out = await uniqueOutput(input.outputDir, name);
   const job = newJob(input.userId, 'record', `Record ${path.basename(input.sourceRel)}`);
   job.outputPath = out.rel;
   // Recording runs outside the convert queue (realtime -re read).
@@ -438,7 +465,8 @@ function armSchedule(schedule: Schedule) {
           userId: schedule.userId,
           sourceRel: schedule.path,
           profile,
-          outputDir: 'video-output/recordings',
+          outputDir: schedule.outputDir,
+          pattern: schedule.pattern,
           maxDurationSec: schedule.durationSec,
           splitSec: null,
         }).catch(() => null);
@@ -612,6 +640,7 @@ export const videoConvertProcedures = {
         path: z.string().min(1).max(1024),
         profileId: z.string().max(64).default('remux-mkv'),
         outputDir: z.string().max(512).default('video-output/recordings'),
+        pattern: z.string().max(200).nullable().default(null),
         maxDurationSec: z
           .number()
           .int()
@@ -635,6 +664,7 @@ export const videoConvertProcedures = {
           sourceRel: input.path,
           profile: resolveProfile(input.profileId, undefined),
           outputDir: input.outputDir,
+          pattern: input.pattern,
           maxDurationSec: input.maxDurationSec,
           splitSec: input.splitSec,
         }),
@@ -652,6 +682,8 @@ export const videoConvertProcedures = {
           .min(1)
           .max(24 * 3600),
         recurrence: z.enum(['none', 'daily', 'weekly']).default('none'),
+        outputDir: z.string().max(512).default('video-output/recordings'),
+        pattern: z.string().max(200).nullable().default(null),
       }),
     )
     .mutation(async ({ ctx, input }) => {
@@ -664,6 +696,8 @@ export const videoConvertProcedures = {
         startAt: input.startAt,
         durationSec: input.durationSec,
         recurrence: input.recurrence,
+        outputDir: input.outputDir,
+        pattern: input.pattern,
         timer: null,
       };
       schedules.set(schedule.id, schedule);
