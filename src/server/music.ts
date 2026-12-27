@@ -46,6 +46,7 @@ import {
   searchCatalogue,
 } from './music-catalogue';
 import { musicAnalysisProcedures } from './music-analysis';
+import { musicAutomixProcedures } from './music-automix';
 import { musicPodcastProcedures } from './music-podcast';
 import { musicRadioProcedures } from './music-radio';
 import { trackWaveformPeaks } from './music-waveform';
@@ -357,6 +358,7 @@ export const musicRouter = t.router({
   ...musicRadioProcedures,
   ...musicPodcastProcedures,
   ...musicAnalysisProcedures,
+  ...musicAutomixProcedures,
   catalogueSearch: protectedProcedure
     .input(
       z.object({
