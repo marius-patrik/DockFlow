@@ -29,8 +29,7 @@ export const keybindingsJsonSchema = {
       },
       when: {
         type: 'string',
-        description:
-          'When-clause over context keys, e.g. "editorTextFocus && !inputFocus".',
+        description: 'When-clause over context keys, e.g. "editorTextFocus && !inputFocus".',
       },
       args: {
         description: 'Accepted for VS Code compatibility; Dockflow commands take no arguments.',

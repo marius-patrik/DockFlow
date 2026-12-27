@@ -1,10 +1,6 @@
-import { parseWhenClause } from '../keybinding-when/parse-when-clause';
-import type {
-  KeybindingJsonEntry,
-  ParseKeybindingsJsonResult,
-} from './keybindings-json-types';
-import { normalizeVscodeKey } from './normalize-vscode-key';
+import type { KeybindingJsonEntry, ParseKeybindingsJsonResult } from './keybindings-json-types';
 import { stripJsonc } from './strip-jsonc';
+import { validateKeybindingEntry } from './validate-keybinding-entry';
 
 const MAX_ENTRIES = 2000;
 
@@ -39,67 +35,17 @@ export function parseKeybindingsJson(
   }
   const seen = new Set<string>();
   parsed.forEach((raw, index) => {
-    const at = `[${index}]`;
-    if (!raw || typeof raw !== 'object' || Array.isArray(raw)) {
-      errors.push(`${at}: entry must be an object`);
-      return;
-    }
-    const record = raw as Record<string, unknown>;
-    for (const field of Object.keys(record)) {
-      if (!['key', 'command', 'when', 'args'].includes(field)) {
-        warnings.push(`${at}.${field}: unknown field, ignored`);
-      }
-    }
-    const key = record.key;
-    const command = record.command;
-    const when = record.when;
-    if (typeof key !== 'string' || !key.trim()) {
-      errors.push(`${at}.key: required string, e.g. "ctrl+shift+p"`);
-      return;
-    }
-    const binding = normalizeVscodeKey(key);
-    if (!binding) {
-      errors.push(`${at}.key: "${key}" is not a valid key or chord`);
-      return;
-    }
-    if (typeof command !== 'string' || !command.trim()) {
-      errors.push(`${at}.command: required command id string`);
-      return;
-    }
-    const remove = command.trim().startsWith('-');
-    const commandId = remove ? command.trim().slice(1) : command.trim();
-    if (!commandId) {
-      errors.push(`${at}.command: removal form needs a command id after "-"`);
-      return;
-    }
-    let whenClause = '';
-    if (when !== undefined) {
-      if (typeof when !== 'string') {
-        errors.push(`${at}.when: must be a string when-clause`);
-        return;
-      }
-      whenClause = when.trim();
-      if (whenClause) {
-        const result = parseWhenClause(whenClause);
-        if (!result.ok) {
-          errors.push(`${at}.when: ${result.error}`);
-          return;
-        }
-      }
-    }
-    if ('args' in record) {
-      warnings.push(`${at}.args: Dockflow commands take no arguments, ignored`);
-    }
-    if (!knownCommandIds.has(commandId)) {
+    const result = validateKeybindingEntry(raw, index, knownCommandIds);
+    errors.push(...result.errors);
+    warnings.push(...result.warnings);
+    if (!result.entry) return;
+    if (seen.has(result.entry.commandId)) {
       warnings.push(
-        `${at}.command: "${commandId}" is not a registered command; kept, applies if it registers`,
+        `[${index}].command: duplicate entry for "${result.entry.commandId}", last one wins`,
       );
     }
-    if (seen.has(commandId)) {
-      warnings.push(`${at}.command: duplicate entry for "${commandId}", last one wins`);
-    }
-    seen.add(commandId);
-    entries.push({ binding, commandId, remove, whenClause });
+    seen.add(result.entry.commandId);
+    entries.push(result.entry);
   });
   return { entries, errors, warnings };
 }

@@ -17,7 +17,11 @@ export function applyKeybindingsEntries(
   const notes: string[] = [];
   for (const entry of entries) {
     if (entry.remove) {
-      const effective = overrides[entry.commandId] ?? base.stack[entry.commandId] ?? base.defaults[entry.commandId] ?? '';
+      const effective =
+        overrides[entry.commandId] ??
+        base.stack[entry.commandId] ??
+        base.defaults[entry.commandId] ??
+        '';
       if (effective === entry.binding) {
         overrides[entry.commandId] = '';
         delete whenClauses[entry.commandId];
