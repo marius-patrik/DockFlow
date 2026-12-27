@@ -99,12 +99,14 @@ import { kicadLibrariesRouter } from './kicad-libraries';
 import { kicadLibraryRouter } from './kicad-library';
 import { kicadOutputRouter } from './kicad-output';
 import { kicadPlacementRouter } from './kicad-placement';
+import { kicadProjectLifecycleRouter } from './kicad-project-lifecycle';
 import { schematicInput, schematicText, toSchematic } from './kicad-schematic-input';
 import { kicadScriptingRouter } from './kicad-scripting';
 import { kicadSetupRouter } from './kicad-setup';
 import { kicadSpiceRouter } from './kicad-spice';
 import { kicadSymbolRouter } from './kicad-symbol';
 import { kicadTransferRouter } from './kicad-transfer';
+import { kicadVerifyRouter } from './kicad-verify';
 import { kicadView3dRouter } from './kicad-view3d';
 import { protectedProcedure, t } from './procedure';
 
@@ -432,6 +434,7 @@ export const kicadRouter = t.router({
   libraries: kicadLibrariesRouter,
   scripting: kicadScriptingRouter,
   customisation: kicadCustomisationRouter,
+  verify: kicadVerifyRouter,
   calculator: t.router({
     trackWidth: protectedProcedure
       .input(
@@ -780,5 +783,6 @@ export const kicadRouter = t.router({
             return { list: markRecentMissing(list, input.existingPaths) };
         }
       }),
+    lifecycle: kicadProjectLifecycleRouter,
   }),
 });

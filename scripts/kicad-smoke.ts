@@ -983,7 +983,6 @@ check(
     kicadTools.some((tool) => tool.name === 'dockflow_kicad_scripting_discoverPlugins'),
 );
 
-
 const custom19 = await import('../src/lib/kicad/customisation');
 const kicadKeymap19 = custom19.resolveKeymap('kicad');
 check(
@@ -1001,10 +1000,8 @@ check(
     custom19.parseMeasurement('50 mil') !== null &&
     Math.abs((custom19.parseMeasurement('50 mil') ?? 0) - 1.27) < 1e-9 &&
     custom19.searchPcbHelp('route')[0]?.id === 'kicad.pcb.route' &&
-    custom19.searchPcbOmnibar(
-      { symbols: [], footprints: [], nets: ['GND'], sheets: [] },
-      'gnd',
-    )[0]?.kind === 'net' &&
+    custom19.searchPcbOmnibar({ symbols: [], footprints: [], nets: ['GND'], sheets: [] }, 'gnd')[0]
+      ?.kind === 'net' &&
     custom19.contextCommandIdsFor('kicad-symbol').includes('kicad.schematic.rotate') &&
     custom19.selectionAnnouncement(null, 'sk').includes('Výber'),
 );
@@ -1015,6 +1012,69 @@ check(
     kicadTools.some((tool) => tool.name === 'dockflow_kicad_customisation_themes') &&
     kicadTools.some((tool) => tool.name === 'dockflow_kicad_customisation_helpSearch') &&
     kicadTools.some((tool) => tool.name === 'dockflow_kicad_customisation_announce'),
+);
+
+const verify20 = await import('../src/lib/kicad/round-trip');
+const verification20 = verify20.runVerification();
+check(
+  'round-trip fidelity + verification harness (slice 20)',
+  verification20.failed === 0 &&
+    verification20.passed >= 18 &&
+    verification20.golden.every((entry) => entry.match) &&
+    verify20.KICAD_FIXTURES.length === 7 &&
+    verify20.upgradeReport(
+      'old.kicad_sch',
+      verify20.KICAD_FIXTURES[0].text.replace('(version 20231120)', '(version 20221018)'),
+    ).needsUpgrade,
+);
+check(
+  'MCP verify tools projected (slice 20)',
+  kicadTools.some((tool) => tool.name === 'dockflow_kicad_verify_run') &&
+    kicadTools.some((tool) => tool.name === 'dockflow_kicad_verify_roundTrip') &&
+    kicadTools.some((tool) => tool.name === 'dockflow_kicad_verify_semanticDiff') &&
+    kicadTools.some((tool) => tool.name === 'dockflow_kicad_verify_compareGolden'),
+);
+
+const lifecycle21 = await import('../src/lib/kicad/project-lifecycle');
+const wizard21 = lifecycle21.planNewProject({
+  name: 'sensor',
+  location: 'projects',
+  templateId: 'blank',
+});
+const saveAs21 = lifecycle21.planSaveAs(
+  [
+    { path: 'old/old.kicad_sch', text: '(kicad_sch)' },
+    {
+      path: 'old/sym-lib-table',
+      text: '(sym_lib_table (lib (uri "/home/u/old/libs/Local.kicad_sym")))',
+    },
+  ],
+  'old',
+  'sensor',
+  'projects',
+);
+check(
+  'project lifecycle wizard/save-as/autosave/legacy/snapshots (slice 21)',
+  wizard21.ok &&
+    wizard21.files.includes('projects/sensor/sensor.kicad_pcb') &&
+    saveAs21.files[0]?.path === 'projects/sensor/sensor.kicad_sch' &&
+    (saveAs21.files[1]?.text.includes('${KIPRJMOD}/libs/Local.kicad_sym') ?? false) &&
+    lifecycle21.autosaveDue(
+      lifecycle21.DEFAULT_AUTOSAVE_POLICY,
+      [{ path: 'a.kicad_pcb', kind: 'board', dirty: true, lastAutosaveAt: 0 }],
+      10 * 60_000,
+    ).length === 1 &&
+    lifecycle21.planLegacyMigration([{ path: 'old.sch', text: 'EESchema' }]).guidance === 1 &&
+    lifecycle21.makeSnapshot([{ path: 'a.kicad_sch', text: 'x' }], 'v1', 1).files.length === 1 &&
+    lifecycle21.revisionDiff('a.kicad_sch', '(kicad_sch (label "A"))', '(kicad_sch (label "B"))')
+      .identical === false,
+);
+check(
+  'MCP project lifecycle tools projected (slice 21)',
+  kicadTools.some((tool) => tool.name === 'dockflow_kicad_project_lifecycle_planNew') &&
+    kicadTools.some((tool) => tool.name === 'dockflow_kicad_project_lifecycle_planSaveAs') &&
+    kicadTools.some((tool) => tool.name === 'dockflow_kicad_project_lifecycle_legacyMigration') &&
+    kicadTools.some((tool) => tool.name === 'dockflow_kicad_project_lifecycle_snapshot'),
 );
 
 console.log(`  kicad tools total: ${kicadTools.length}`);

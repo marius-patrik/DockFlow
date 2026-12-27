@@ -344,8 +344,24 @@ conflict detection, schematic/board themes incl. high-contrast and
 colour-blind-safe, grid/snap/cursor/font/gesture preferences,
 context-menu + omnibar contributions, locale units, EN/CS/SK
 Preferences + announcements; Preferences tab, 222 kicad MCP tools).
-Verified by `scripts/kicad-smoke.ts` + unit tests (195 checked /
-336 open).
+Slice 20: file-format round-trip fidelity + verification §14/§15
+(format/version detection with KiCad 7/8 upgrade reports, semantic
+s-expression diff, parse/serialize/reparse harness for
+sch/pcb/pro/sym/mod/dru/wks — inventory, UUID stability incl.
+pad/property, unknown-node + stackup preservation, nanometre
+precision, CS/SK diacritics — fixture corpus, ERC/DRC fixture
+comparison, Gerber/drill/position/BOM golden hashes, SVG visual
+structure diff; Verification tab, 229 kicad MCP tools).
+Slice 21: project lifecycle §1 (new-project wizard, save-all/
+save-as with library relink/save-a-copy, autosave + rotating
+backups + crash recovery, external-change detection, read-only
+outside workspace, legacy-format detection + library conversion
+with migration report, path-variable scopes, embedded-file
+inventory, project notes, version snapshots, lock presence,
+revision diff, ERC/DRC change log; Project tab, 248 kicad MCP
+tools).
+Verified by `scripts/kicad-smoke.ts` + unit tests (232 checked /
+299 open).
 
 ### 5.15 CAD (Fusion 360 parity) — slices 1-11 done
 718-item checklist in `docs/parity/fusion360.md`; plan + contract in

@@ -22,10 +22,12 @@ import { FootprintEditor } from '@/components/kicad/FootprintEditor';
 import { LibrariesPanel } from '@/components/kicad/LibrariesPanel';
 import { OutputsPanel } from '@/components/kicad/OutputsPanel';
 import { PreferencesPanel } from '@/components/kicad/PreferencesPanel';
+import { ProjectPanel } from '@/components/kicad/ProjectPanel';
 import { ScriptingPanel } from '@/components/kicad/ScriptingPanel';
 import { SimulationPanel } from '@/components/kicad/SimulationPanel';
 import { SymbolEditor } from '@/components/kicad/SymbolEditor';
 import { TransferPanel } from '@/components/kicad/TransferPanel';
+import { VerificationPanel } from '@/components/kicad/VerificationPanel';
 import { PanelSidebar } from '@/components/PanelSidebar';
 import { PanelEmpty, SignInRequired } from '@/components/PanelStates';
 import { Button } from '@/components/ui/button';
@@ -123,6 +125,8 @@ export function KicadPanel() {
     | 'libraries'
     | 'scripting'
     | 'preferences'
+    | 'verification'
+    | 'project'
   >('schematic');
   const subEditorRef = useRef(subEditor);
   subEditorRef.current = subEditor;
@@ -851,6 +855,8 @@ export function KicadPanel() {
             'libraries',
             'scripting',
             'preferences',
+            'verification',
+            'project',
           ] as const
         ).map((mode) => (
           <Button
@@ -868,7 +874,15 @@ export function KicadPanel() {
           Update PCB from schematic
         </Button>
       </div>
-      {subEditor === 'preferences' ? (
+      {subEditor === 'project' ? (
+        <ProjectPanel
+          board={board}
+          schematic={schematic}
+          accountKey={session?.user?.id ?? 'anonymous'}
+        />
+      ) : subEditor === 'verification' ? (
+        <VerificationPanel />
+      ) : subEditor === 'preferences' ? (
         <PreferencesPanel preferences={preferences} onChange={updatePreferences} />
       ) : subEditor === 'calculators' ? (
         <CalculatorsPanel

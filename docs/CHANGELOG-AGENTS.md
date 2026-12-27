@@ -2593,3 +2593,27 @@ Older entries: `docs/maintenance-log-archive.md`.
   `ChatComposer` wrapper so Chat/ACP/Percy inherit it and vendor
   PromptComposer is untouched; personal preference, not theme-managed.
   Unit tests 7/7 + settings-defaults drift gate.
+- 2026-12-27: PCB slice 20 file-format round-trip + verification
+  (§14/§15): `src/lib/kicad/round-trip.ts` format/version detection,
+  KiCad 7/8 upgrade reports, semantic s-expression diff, round-trip
+  fidelity (inventory/UUID/unknown-node/nm-precision/diacritics) for
+  sch/pcb/pro/sym/mod/dru/wks, 7-fixture corpus, ERC/DRC fixture
+  comparison, Gerber/drill/position/BOM golden hashes, SVG visual
+  diff; fixes pad/property UUID regeneration, dropped board setup
+  children (stackup), worksheet tbtext name; `kicad.verify.*` auto-MCP
+  (229 kicad tools), Verification tab; unit 8/8 + smoke; parity
+  213 checked / 318 open.
+
+- 2026-12-27: PCB slice 21 project lifecycle §1: pure
+  `src/lib/kicad/project-lifecycle.ts` (new-project wizard validation,
+  save-all/save-as rename + library-table relink to `${KIPRJMOD}`/
+  save-a-copy, autosave policy per document kind, rotating backups,
+  crash-recovery offers, external-change detection, read-only outside
+  workspace, legacy `.pro/.sch/.brd/.lib/.dcm/.mod` detection with
+  native `.lib`/`.mod` conversion + migration report, path-variable
+  global/project scopes, embedded-file inventory, project notes,
+  version snapshots + restore plan, lock-file presence, semantic
+  revision diff, annotation/ERC/DRC change log);
+  `kicad.project.lifecycle.*` auto-MCP (248 kicad tools), Project
+  sub-editor tab. Verified unit tests 18/18 + `scripts/kicad-smoke.ts`
+  all ok. Parity 232 checked / 299 open.

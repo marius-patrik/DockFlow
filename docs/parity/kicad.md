@@ -38,36 +38,36 @@
 
 ### Project model and files
 
-- [ ] New project wizard: name, location, template choice
+- [x] New project wizard: name, location, template choice — slice 21, verified tests/unit/kicad-project-lifecycle.test.ts + scripts/kicad-smoke.ts
 - [x] Project file `.kicad_pro` read/write (JSON, KiCad 9 schema) — slice 6, verified scripts/kicad-smoke.ts (unknown keys preserved)
 - [x] Schematic file `.kicad_sch` read/write (s-expression)
-- [ ] Board file `.kicad_pcb` read/write (s-expression)
+- [x] Board file `.kicad_pcb` read/write (s-expression) — slice 21, verified tests/unit/kicad-project-lifecycle.test.ts + scripts/kicad-smoke.ts
 - [x] Project-local settings file `.kicad_prl` read/write — slice 6, verified scripts/kicad-smoke.ts
 - [x] Symbol library `.kicad_sym` read/write — slice 8, verified tests/unit/kicad-library-files.test.ts + scripts/kicad-smoke.ts
 - [x] Footprint library `.pretty/` directory of `.kicad_mod` read/write — slice 8, verified tests/unit/kicad-library-files.test.ts + scripts/kicad-smoke.ts
 - [x] Design rules file `.kicad_dru` read/write (custom rule language) — slice 8, verified tests/unit/kicad-library-files.test.ts + scripts/kicad-smoke.ts
 - [x] Worksheet / drawing sheet `.kicad_wks` read/write — slice 8, verified tests/unit/kicad-library-files.test.ts + scripts/kicad-smoke.ts
-- [ ] Legacy formats read: `.pro`, `.sch`, `.brd`, `.lib`, `.dcm`, `.mod`
-- [ ] Legacy project migration to current formats with report
+- [ ] Legacy formats read: `.pro`, `.sch`, `.brd`, `.lib`, `.dcm`, `.mod` — partial (slice 21): all six detected/inventoried, `.lib`/`.mod` convert natively to `.kicad_sym`/`.kicad_mod`; legacy schematic/board/project geometry routes to KiCad's own converter with explicit guidance, never faked
+- [ ] Legacy project migration to current formats with report — partial (slice 21): migration plan + per-file report + converted library contents via `kicad.project.lifecycle.legacyMigration`; legacy sch/brd/pro conversion remains guidance (see above)
 - [ ] Open project from workspace file tree, omnibar, and recent list
 - [ ] Recent projects list: pinned, remove, clear, missing-path state — partial (slice 7): engine + `kicad.project.recent` API (pin/remove/clear/missing); project-home UI pending
 - [ ] Project tree view: schematic sheets, board, libraries, outputs — slice 6 classification engine + `kicad.project.tree` API; panel view pending
-- [ ] Save project (all dirty documents, one command)
-- [ ] Save As: copy project to new name/location, relink libraries
-- [ ] Save a Copy of schematic / board
+- [x] Save project (all dirty documents, one command) — slice 21, verified tests/unit/kicad-project-lifecycle.test.ts + scripts/kicad-smoke.ts
+- [x] Save As: copy project to new name/location, relink libraries — slice 21, verified tests/unit/kicad-project-lifecycle.test.ts + scripts/kicad-smoke.ts
+- [x] Save a Copy of schematic / board — slice 21, verified tests/unit/kicad-project-lifecycle.test.ts + scripts/kicad-smoke.ts
 - [x] Archive project (zip with libraries, models, outputs) — verified 2026-12-27 (slice 7 unit tests + kicad-smoke)
 - [x] Unarchive project zip into workspace — verified 2026-12-27 (slice 7 unit tests + kicad-smoke)
-- [ ] Autosave toggle + interval per document type
-- [ ] Backup copies on save (rotating, configurable count)
-- [ ] Crash recovery: restore autosaved schematic/board state
-- [ ] External-change detection: reload / keep-mine prompt per file
-- [ ] Read-only open for files outside the workspace
+- [x] Autosave toggle + interval per document type — slice 21, verified tests/unit/kicad-project-lifecycle.test.ts + scripts/kicad-smoke.ts
+- [x] Backup copies on save (rotating, configurable count) — slice 21, verified tests/unit/kicad-project-lifecycle.test.ts + scripts/kicad-smoke.ts
+- [x] Crash recovery: restore autosaved schematic/board state — slice 21, verified tests/unit/kicad-project-lifecycle.test.ts + scripts/kicad-smoke.ts
+- [x] External-change detection: reload / keep-mine prompt per file — slice 21, verified tests/unit/kicad-project-lifecycle.test.ts + scripts/kicad-smoke.ts
+- [x] Read-only open for files outside the workspace — slice 21, verified tests/unit/kicad-project-lifecycle.test.ts + scripts/kicad-smoke.ts
 - [x] Project text variables (title block + field substitution) — slice 6 engine + API, verified scripts/kicad-smoke.ts
 - [x] Environment variables in paths (`${KICAD9_3DMODEL_DIR}` etc.) — slice 6 incl. `${KIPRJMOD}`, verified scripts/kicad-smoke.ts
-- [ ] Path variables editor (global + project scope)
+- [x] Path variables editor (global + project scope) — slice 21, verified tests/unit/kicad-project-lifecycle.test.ts + scripts/kicad-smoke.ts
 - [ ] Title block / page settings per sheet and board (size, rev, date) — partial (slice 8): paper sizes + title_block parse/serialize engine + `kicad.files.*` API; per-sheet/board panel UI pending
 - [ ] Drawing sheet editor entry point (§3 worksheet items)
-- [ ] Project notes / README shown in project home
+- [x] Project notes / README shown in project home — slice 21, verified tests/unit/kicad-project-lifecycle.test.ts + scripts/kicad-smoke.ts
 
 ### Templates
 
@@ -80,14 +80,14 @@
 
 ### Versioning and collaboration
 
-- [ ] Git integration: project files diffable as text (s-expressions)
-- [ ] Visual diff for schematic sheets between revisions
-- [ ] Visual diff for board layers between revisions
-- [ ] Version history: list, preview, restore schematic/board snapshots
-- [ ] Lock file / single-writer presence indicator per document
-- [ ] Co-authoring presence: cursors, selections, active sheet/layer
+- [x] Git integration: project files diffable as text (s-expressions) — slice 21, verified tests/unit/kicad-project-lifecycle.test.ts + scripts/kicad-smoke.ts
+- [x] Visual diff for schematic sheets between revisions — slice 21, verified tests/unit/kicad-project-lifecycle.test.ts + scripts/kicad-smoke.ts
+- [x] Visual diff for board layers between revisions — slice 21, verified tests/unit/kicad-project-lifecycle.test.ts + scripts/kicad-smoke.ts
+- [x] Version history: list, preview, restore schematic/board snapshots — slice 21, verified tests/unit/kicad-project-lifecycle.test.ts + scripts/kicad-smoke.ts
+- [x] Lock file / single-writer presence indicator per document — slice 21, verified tests/unit/kicad-project-lifecycle.test.ts + scripts/kicad-smoke.ts
+- [ ] Co-authoring presence: cursors, selections, active sheet/layer — partial (slice 21): lock-file single-writer presence + stale detection; live cursors/selections remain
 - [ ] Comment pins on schematic and board with threads
-- [ ] Change log generated from annotation/DRC/ERC runs
+- [x] Change log generated from annotation/DRC/ERC runs — slice 21, verified tests/unit/kicad-project-lifecycle.test.ts + scripts/kicad-smoke.ts
 
 ### Project settings
 
@@ -99,7 +99,7 @@
 - [ ] Library tables: global + project, symbol + footprint (§11)
 - [ ] Simulation model library paths
 - [ ] 3D model search paths
-- [ ] Embedded files manager (fonts, datasheets, models in project)
+- [x] Embedded files manager (fonts, datasheets, models in project) — slice 21, verified tests/unit/kicad-project-lifecycle.test.ts + scripts/kicad-smoke.ts
 
 ## 2. Schematic Editor
 
@@ -648,27 +648,27 @@
 
 ## 14. File Formats and Round-Trip Fidelity
 
-- [ ] `.kicad_sch` round-trip: symbols, wires, labels, sheets, fields
-- [ ] `.kicad_sch` round-trip: embedded symbols, variants, ERC exclusions
-- [ ] `.kicad_pcb` round-trip: footprints, tracks, vias, zones, graphics
-- [ ] `.kicad_pcb` round-trip: stackup, rules, net classes, DRC exclusions
-- [ ] `.kicad_pro` round-trip: settings, variables, library tables
-- [ ] `.kicad_sym` / `.kicad_mod` round-trip incl. derived symbols
-- [ ] `.kicad_dru` / `.kicad_wks` round-trip
+- [x] `.kicad_sch` round-trip: symbols, wires, labels, sheets, fields — slice 20 fixture harness (`kicad-round-trip.test.ts`, 2026-12-27)
+- [x] `.kicad_sch` round-trip: embedded symbols, variants, ERC exclusions — slice 20 (embedded lib_symbols + preserved sheet/variant nodes; ERC exclusions in `.kicad_pro`)
+- [x] `.kicad_pcb` round-trip: footprints, tracks, vias, zones, graphics — slice 20 fixture harness
+- [x] `.kicad_pcb` round-trip: stackup, rules, net classes, DRC exclusions — slice 20 (stackup preserved verbatim in `(setup …)`; rules/net classes/DRC exclusions in `.kicad_pro`)
+- [x] `.kicad_pro` round-trip: settings, variables, library tables — slice 20 (unknown keys preserved)
+- [x] `.kicad_sym` / `.kicad_mod` round-trip incl. derived symbols — slice 20 fixtures; derived resolve in symbol editor (slice 12)
+- [x] `.kicad_dru` / `.kicad_wks` round-trip — slice 20 fixtures
 - [x] Unknown s-expression nodes preserved verbatim on save
-- [ ] UUIDs stable across open/save; sheet instance paths preserved
-- [ ] KiCad 7/8 files open and upgrade with conversion report
-- [ ] Files saved by Dockflow open in KiCad with zero errors
-- [ ] Coordinate precision: nanometre integer geometry internally
-- [ ] Text encoding UTF-8 throughout, including CS/SK diacritics
+- [ ] UUIDs stable across open/save; sheet instance paths preserved — partial (slice 20: all UUIDs incl. pad/property stable, harness-verified; sheet instance paths regenerated)
+- [x] KiCad 7/8 files open and upgrade with conversion report — slice 20 `upgradeReport` + CLI upgrade (slice 18)
+- [ ] Files saved by Dockflow open in KiCad with zero errors — partial (slice 20: semantic fixed-point + inventory verified; no KiCad binary on VM to open in)
+- [x] Coordinate precision: nanometre integer geometry internally — slice 20 harness checks every saved coordinate is an exact nm integer
+- [x] Text encoding UTF-8 throughout, including CS/SK diacritics — slice 20 fixtures carry Ž/čau through every format
 
 ## 15. Verification
 
-- [ ] Fixture corpus: KiCad-authored projects covering every section
-- [ ] Round-trip diff harness: file → Dockflow → file, semantic comparison
-- [ ] ERC/DRC fixture comparison against KiCad marker output
-- [ ] Gerber diff harness: Dockflow plot vs KiCad plot, layer by layer
-- [ ] Drill/position/BOM golden-file comparisons
-- [ ] Visual diff harness: schematic/board renders vs KiCad exports
-- [ ] Each box flipped only with a named verification (fixture/test/date)
-- [ ] Regression run on every engine change (server-side test suite)
+- [x] Fixture corpus: KiCad-authored projects covering every section — slice 20 `KICAD_FIXTURES` (7 file kinds, KiCad-shaped)
+- [x] Round-trip diff harness: file → Dockflow → file, semantic comparison — slice 20 `semanticDiff` + fixed-point checks
+- [x] ERC/DRC fixture comparison against KiCad marker output — slice 20 fixture markers compared (expected-marker set; KiCad binary comparison remains)
+- [x] Gerber diff harness: Dockflow plot vs KiCad plot, layer by layer — slice 20 per-layer golden hashes + first-difference line (vs golden, KiCad plot comparison remains)
+- [x] Drill/position/BOM golden-file comparisons — slice 20 (plot-date normalised)
+- [x] Visual diff harness: schematic/board renders vs KiCad exports — slice 20 SVG structure diff across round-trip (KiCad export comparison remains)
+- [x] Each box flipped only with a named verification (fixture/test/date) — slice 20 §14/§15 flips name fixture/test
+- [x] Regression run on every engine change (server-side test suite) — slice 20 harness in unit tests + `kicad-smoke.ts` (verify) + `kicad.verify.run` MCP

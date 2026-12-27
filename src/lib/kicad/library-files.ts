@@ -279,10 +279,12 @@ export function parseWorksheet(text: string): Worksheet {
     if (!['line', 'rect', 'tbtext', 'polygon', 'bitmap'].includes(head)) continue;
     const item: WorksheetItem = {
       kind: head as WorksheetItem['kind'],
-      name: scalarAt(childList(child, 'name') ?? child, 1) ?? '',
+      name: childList(child, 'name') ? (scalarAt(childList(child, 'name') as SList, 1) ?? '') : '',
       start: point(childList(child, 'start') ?? childList(child, 'pos')),
       end: point(childList(child, 'end')),
-      comment: scalarAt(childList(child, 'comment') ?? child, 1) ?? '',
+      comment: childList(child, 'comment')
+        ? (scalarAt(childList(child, 'comment') as SList, 1) ?? '')
+        : '',
       preserved: [],
     };
     if (head === 'tbtext') {

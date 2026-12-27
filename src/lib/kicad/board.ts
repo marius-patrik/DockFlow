@@ -42,6 +42,8 @@ export interface Pad {
   drill?: number;
   layers: string[];
   netId: number;
+  /** Stable across open/save (§14); generated once when absent. */
+  uuid?: string;
 }
 export interface FootprintInstance {
   uuid: string;
@@ -56,6 +58,8 @@ export interface FootprintInstance {
   pads: Pad[];
   courtyardWidth: number;
   courtyardHeight: number;
+  /** Property UUIDs (Reference/Value/…) stable across open/save (§14). */
+  propertyUuids?: Record<string, string>;
 }
 export interface Track {
   uuid: string;
@@ -109,6 +113,8 @@ export interface Board {
   graphics: BoardGraphic[];
   setup: BoardSetup;
   preserved: SExpr[];
+  /** Unknown `(setup …)` children (stackup, …) re-emitted verbatim (§14). */
+  setupPreserved?: SExpr[];
 }
 
 export const DEFAULT_LAYERS: BoardLayer[] = [
@@ -644,8 +650,9 @@ export function parseBoard(text: string): Board {
   }
   const setup = childList(root, 'setup');
   if (setup) {
-    const padToMask = num(childList(setup, 'pad_to_mask_clearance'), 1);
-    void padToMask;
+    board.setupPreserved = setup.items
+      .slice(1)
+      .filter((node) => headOf(node) !== 'pad_to_mask_clearance');
   }
   board.nets = [];
   for (const node of root.items.slice(1)) {
@@ -721,10 +728,13 @@ export function parseBoard(text: string): Board {
 function parseFootprint(node: SList): FootprintInstance {
   const at = childList(node, 'at');
   const properties = new Map<string, string>();
+  const propertyUuids: Record<string, string> = {};
   for (const property of childLists(node, 'property')) {
     const key = scalarAt(property, 1);
     const value = scalarAt(property, 2);
     if (key && value !== null) properties.set(key, value);
+    const uuid = scalarAt(childList(property, 'uuid') ?? property, 1);
+    if (key && uuid) propertyUuids[key] = uuid;
   }
   const pads: Pad[] = childLists(node, 'pad').map((pad) => {
     const padAt = childList(pad, 'at');
@@ -749,6 +759,7 @@ function parseFootprint(node: SList): FootprintInstance {
             .filter(Boolean)
         : ['F.Cu'],
       netId: num(net, 1),
+      uuid: scalarAt(childList(pad, 'uuid') ?? pad, 1) ?? newUuid(),
     };
   });
   const template = FOOTPRINT_LIBRARY[scalarAt(node, 1) ?? ''];
@@ -765,18 +776,20 @@ function parseFootprint(node: SList): FootprintInstance {
     pads,
     courtyardWidth: template?.courtyard[0] ?? 4,
     courtyardHeight: template?.courtyard[1] ?? 4,
+    ...(Object.keys(propertyUuids).length ? { propertyUuids } : {}),
   };
 }
 
 const f = formatNumber;
 export function serializeBoard(board: Board): string {
-  const property = (key: string, value: string, layer: string) =>
+  const property = (key: string, value: string, layer: string, uuid?: string) =>
     list(
       atom('property'),
       str(key),
       str(value),
       list(atom('at'), atom(0), atom(0), atom(0)),
       list(atom('layer'), str(layer)),
+      ...(uuid ? [list(atom('uuid'), str(uuid))] : []),
       list(
         atom('effects'),
         list(
@@ -801,7 +814,11 @@ export function serializeBoard(board: Board): string {
       atom('layers'),
       ...board.layers.map((layer) => list(atom(layer.id), str(layer.name), atom(layer.type))),
     ),
-    list(atom('setup'), list(atom('pad_to_mask_clearance'), atom(0))),
+    list(
+      atom('setup'),
+      list(atom('pad_to_mask_clearance'), atom(0)),
+      ...(board.setupPreserved ?? []),
+    ),
     ...board.nets.map((net) => list(atom('net'), atom(net.id), str(net.name))),
     ...board.footprints.map((fp) =>
       list(
@@ -811,8 +828,18 @@ export function serializeBoard(board: Board): string {
         list(atom('layer'), str(fp.layer)),
         list(atom('uuid'), str(fp.uuid)),
         list(atom('at'), atom(f(fp.x)), atom(f(fp.y)), atom(f(fp.angle))),
-        property('Reference', fp.reference, fp.layer === 'B.Cu' ? 'B.SilkS' : 'F.SilkS'),
-        property('Value', fp.value, fp.layer === 'B.Cu' ? 'B.Fab' : 'F.Fab'),
+        property(
+          'Reference',
+          fp.reference,
+          fp.layer === 'B.Cu' ? 'B.SilkS' : 'F.SilkS',
+          fp.propertyUuids?.Reference,
+        ),
+        property(
+          'Value',
+          fp.value,
+          fp.layer === 'B.Cu' ? 'B.Fab' : 'F.Fab',
+          fp.propertyUuids?.Value,
+        ),
         list(atom('attr'), atom('smd')),
         ...fp.pads.map((pad) =>
           list(
@@ -825,7 +852,7 @@ export function serializeBoard(board: Board): string {
             ...(pad.drill ? [list(atom('drill'), atom(f(pad.drill)))] : []),
             list(atom('layers'), ...pad.layers.map((layer) => str(layer))),
             list(atom('net'), atom(pad.netId), str(netName(board, pad.netId))),
-            list(atom('uuid'), str(newUuid())),
+            list(atom('uuid'), str(pad.uuid ?? newUuid())),
           ),
         ),
       ),
