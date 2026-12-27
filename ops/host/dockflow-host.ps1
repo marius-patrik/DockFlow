@@ -8,6 +8,7 @@ $Root = (Resolve-Path (Join-Path $PSScriptRoot '..\..')).Path
 Set-Location $Root
 $LogDir = Join-Path $Root 'data\host-logs'
 New-Item -ItemType Directory -Force $LogDir | Out-Null
+$env:PGPORT = '55432' # 5432 often in Windows excluded port ranges
 $Bun = (Get-Command bun -ErrorAction SilentlyContinue).Source
 if (-not $Bun) { $Bun = Join-Path $env:USERPROFILE '.bun\bin\bun.exe' }
 function Log($m) { "$(Get-Date -Format o) $m" | Tee-Object -Append (Join-Path $LogDir 'host.log') }
@@ -15,7 +16,7 @@ function Ensure-Env {
   if (Test-Path '.env') { return }
   $secret = -join ((1..32) | ForEach-Object { '{0:x2}' -f (Get-Random -Maximum 256) })
   @"
-DATABASE_URL=postgres://dockflow:dockflow@127.0.0.1:5432/dockflow
+DATABASE_URL=postgres://dockflow:dockflow@127.0.0.1:55432/dockflow
 API_PORT=3001
 BETTER_AUTH_SECRET=$secret
 BETTER_AUTH_URL=http://127.0.0.1:5173
