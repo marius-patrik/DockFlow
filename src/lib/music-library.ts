@@ -1,0 +1,260 @@
+/**
+ * Pure library-browsing logic for the Music panel (slice 3,
+ * docs/plans/music-app.md): diacritics-insensitive in-library search,
+ * sorting, album/artist grouping, library statistics, LRC synced-lyrics
+ * parsing and playlist export. Shared by the panel, the server
+ * statistics procedure and scripts/music-library-smoke.ts.
+ */
+
+export interface LibraryTrackLike {
+  id: number;
+  title: string;
+  artist: string;
+  album: string;
+  durationMs: number | null;
+  artworkUrl: string | null;
+  residency: string;
+  format: string | null;
+  sizeBytes: number | null;
+  favourite: boolean;
+  createdAt: string | Date;
+}
+
+export type LibrarySort = 'title' | 'artist' | 'album' | 'duration' | 'dateAdded';
+
+/** Lowercase + strip diacritics so "yzomandias" matches "Yzomandias" and
+ *  Czech/Slovak titles match without accents. */
+export function foldLibraryText(value: string): string {
+  return value
+    .normalize('NFD')
+    .replace(/[̀-ͯ]/g, '')
+    .toLowerCase()
+    .trim();
+}
+
+export function searchLibrary<T extends LibraryTrackLike>(tracks: T[], query: string): T[] {
+  const folded = foldLibraryText(query);
+  if (!folded) return tracks;
+  const terms = folded.split(/\s+/);
+  return tracks.filter((track) => {
+    const haystack = foldLibraryText(`${track.title} ${track.artist} ${track.album}`);
+    return terms.every((term) => haystack.includes(term));
+  });
+}
+
+function createdMs(track: LibraryTrackLike): number {
+  const value = track.createdAt instanceof Date ? track.createdAt.getTime() : Date.parse(track.createdAt);
+  return Number.isFinite(value) ? value : 0;
+}
+
+export function sortLibraryTracks<T extends LibraryTrackLike>(tracks: T[], sort: LibrarySort): T[] {
+  const byText = (a: string, b: string) => foldLibraryText(a).localeCompare(foldLibraryText(b));
+  return [...tracks].sort((a, b) => {
+    switch (sort) {
+      case 'artist':
+        return byText(a.artist, b.artist) || byText(a.album, b.album) || byText(a.title, b.title);
+      case 'album':
+        return byText(a.album, b.album) || byText(a.artist, b.artist) || byText(a.title, b.title);
+      case 'duration':
+        return (a.durationMs ?? 0) - (b.durationMs ?? 0) || byText(a.title, b.title);
+      case 'dateAdded':
+        return createdMs(b) - createdMs(a) || byText(a.title, b.title);
+      default:
+        return byText(a.title, b.title) || byText(a.artist, b.artist);
+    }
+  });
+}
+
+export interface AlbumGroup<T extends LibraryTrackLike> {
+  key: string;
+  album: string;
+  artist: string;
+  artworkUrl: string | null;
+  tracks: T[];
+  totalDurationMs: number;
+}
+
+export function groupAlbums<T extends LibraryTrackLike>(tracks: T[]): AlbumGroup<T>[] {
+  const groups = new Map<string, AlbumGroup<T>>();
+  for (const track of tracks) {
+    const album = track.album.trim() || 'Unknown album';
+    const key = `${foldLibraryText(track.artist)}|${foldLibraryText(album)}`;
+    const group = groups.get(key) ?? {
+      key,
+      album,
+      artist: track.artist,
+      artworkUrl: track.artworkUrl,
+      tracks: [],
+      totalDurationMs: 0,
+    };
+    group.tracks.push(track);
+    group.totalDurationMs += track.durationMs ?? 0;
+    if (!group.artworkUrl && track.artworkUrl) group.artworkUrl = track.artworkUrl;
+    groups.set(key, group);
+  }
+  return [...groups.values()].sort((a, b) =>
+    foldLibraryText(a.album).localeCompare(foldLibraryText(b.album)),
+  );
+}
+
+export interface ArtistGroup<T extends LibraryTrackLike> {
+  key: string;
+  artist: string;
+  artworkUrl: string | null;
+  tracks: T[];
+  albumCount: number;
+  totalDurationMs: number;
+}
+
+export function groupArtists<T extends LibraryTrackLike>(tracks: T[]): ArtistGroup<T>[] {
+  const groups = new Map<string, ArtistGroup<T>>();
+  for (const track of tracks) {
+    const artist = track.artist.trim() || 'Unknown artist';
+    const key = foldLibraryText(artist);
+    const group = groups.get(key) ?? {
+      key,
+      artist,
+      artworkUrl: track.artworkUrl,
+      tracks: [],
+      albumCount: 0,
+      totalDurationMs: 0,
+    };
+    group.tracks.push(track);
+    group.totalDurationMs += track.durationMs ?? 0;
+    if (!group.artworkUrl && track.artworkUrl) group.artworkUrl = track.artworkUrl;
+    groups.set(key, group);
+  }
+  for (const group of groups.values()) {
+    group.albumCount = new Set(group.tracks.map((t) => foldLibraryText(t.album))).size;
+  }
+  return [...groups.values()].sort((a, b) =>
+    foldLibraryText(a.artist).localeCompare(foldLibraryText(b.artist)),
+  );
+}
+
+export interface LibraryStatistics {
+  trackCount: number;
+  albumCount: number;
+  artistCount: number;
+  favouriteCount: number;
+  totalDurationMs: number;
+  totalSizeBytes: number;
+  byResidency: Record<string, number>;
+  byFormat: Record<string, number>;
+}
+
+export function libraryStatistics(tracks: LibraryTrackLike[]): LibraryStatistics {
+  const byResidency: Record<string, number> = {};
+  const byFormat: Record<string, number> = {};
+  let totalDurationMs = 0;
+  let totalSizeBytes = 0;
+  let favouriteCount = 0;
+  for (const track of tracks) {
+    totalDurationMs += track.durationMs ?? 0;
+    totalSizeBytes += track.sizeBytes ?? 0;
+    if (track.favourite) favouriteCount += 1;
+    byResidency[track.residency] = (byResidency[track.residency] ?? 0) + 1;
+    const format = (track.format ?? 'unknown').toLowerCase();
+    byFormat[format] = (byFormat[format] ?? 0) + 1;
+  }
+  return {
+    trackCount: tracks.length,
+    albumCount: groupAlbums(tracks).length,
+    artistCount: groupArtists(tracks).length,
+    favouriteCount,
+    totalDurationMs,
+    totalSizeBytes,
+    byResidency,
+    byFormat,
+  };
+}
+
+/** Most-played ranking from history counts (trackId -> plays). */
+export function rankByPlays<T extends LibraryTrackLike>(
+  tracks: T[],
+  plays: Map<number, number>,
+  limit = 50,
+): Array<{ track: T; plays: number }> {
+  return tracks
+    .map((track) => ({ track, plays: plays.get(track.id) ?? 0 }))
+    .filter((entry) => entry.plays > 0)
+    .sort((a, b) => b.plays - a.plays || foldLibraryText(a.track.title).localeCompare(foldLibraryText(b.track.title)))
+    .slice(0, limit);
+}
+
+export interface SyncedLyricLine {
+  atMs: number;
+  text: string;
+}
+
+/** Parse LRC synced lyrics ([mm:ss.xx] lines, multiple stamps per line). */
+export function parseSyncedLyrics(lrc: string | null | undefined): SyncedLyricLine[] {
+  if (!lrc) return [];
+  const lines: SyncedLyricLine[] = [];
+  for (const raw of lrc.split(/\r?\n/)) {
+    const stamps = [...raw.matchAll(/\[(\d{1,3}):(\d{2})(?:[.:](\d{1,3}))?\]/g)];
+    if (stamps.length === 0) continue;
+    const text = raw.replace(/\[(\d{1,3}):(\d{2})(?:[.:](\d{1,3}))?\]/g, '').trim();
+    for (const stamp of stamps) {
+      const minutes = Number(stamp[1]);
+      const seconds = Number(stamp[2]);
+      const fraction = stamp[3] ? Number(stamp[3].padEnd(3, '0')) : 0;
+      lines.push({ atMs: minutes * 60_000 + seconds * 1000 + fraction, text });
+    }
+  }
+  return lines.sort((a, b) => a.atMs - b.atMs);
+}
+
+/** Index of the lyric line active at positionMs (-1 before the first). */
+export function activeLyricIndex(lines: SyncedLyricLine[], positionMs: number): number {
+  let index = -1;
+  for (let i = 0; i < lines.length; i += 1) {
+    if ((lines[i]?.atMs ?? Infinity) <= positionMs) index = i;
+    else break;
+  }
+  return index;
+}
+
+function csvCell(value: string): string {
+  return /[",\n]/.test(value) ? `"${value.replace(/"/g, '""')}"` : value;
+}
+
+/** Export a track list as M3U8, CSV or JSON text (playlist/library export). */
+export function exportTrackList(
+  tracks: LibraryTrackLike[],
+  format: 'm3u8' | 'csv' | 'json',
+  name = 'Dockflow playlist',
+): string {
+  if (format === 'json') {
+    return JSON.stringify(
+      {
+        name,
+        tracks: tracks.map((t) => ({
+          title: t.title,
+          artist: t.artist,
+          album: t.album,
+          durationMs: t.durationMs,
+          residency: t.residency,
+          format: t.format,
+        })),
+      },
+      null,
+      2,
+    );
+  }
+  if (format === 'csv') {
+    const rows = tracks.map((t) =>
+      [t.title, t.artist, t.album, String(t.durationMs ?? ''), t.residency, t.format ?? '']
+        .map(csvCell)
+        .join(','),
+    );
+    return ['title,artist,album,durationMs,residency,format', ...rows].join('\n');
+  }
+  const lines = ['#EXTM3U', `#PLAYLIST:${name}`];
+  for (const track of tracks) {
+    const seconds = track.durationMs ? Math.round(track.durationMs / 1000) : -1;
+    lines.push(`#EXTINF:${seconds},${track.artist} - ${track.title}`);
+    lines.push(track.residency === 'server' ? `/api/music/stream/${track.id}` : track.title);
+  }
+  return lines.join('\n');
+}

@@ -22,6 +22,10 @@ import {
 } from 'lucide-react';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
+import {
+  type MusicLibrarySection,
+  MusicLibraryView,
+} from '@/components/music/music-library-views';
 import { MusicPlaylistView, MusicQueueView } from '@/components/music/music-queue-playlist-views';
 import { PanelSidebar } from '@/components/PanelSidebar';
 import { SignInRequired } from '@/components/PanelStates';
@@ -34,10 +38,12 @@ import {
   nextQueueIndex,
   previousQueueIndex,
 } from '@/lib/music-queue';
+import { activeLyricIndex, parseSyncedLyrics } from '@/lib/music-library';
 import { useToolbarContributions } from '@/lib/toolbar';
 import { useTRPC } from '@/lib/trpc';
 
 interface Playable {
+  trackId?: number | null;
   title: string;
   artist: string;
   album?: string;
@@ -69,7 +75,10 @@ export function MusicPanel() {
   const fileRef = useRef<HTMLInputElement | null>(null);
   const [residency, setResidency] = useState<'client' | 'server'>('server');
   const [queue, setQueue] = useState<MusicQueueState>(emptyQueue);
-  const [view, setView] = useState<'browse' | 'queue' | number>('browse');
+  const [view, setView] = useState<'browse' | 'queue' | 'stats' | MusicLibrarySection | number>(
+    'browse',
+  );
+  const [positionMs, setPositionMs] = useState(0);
   const [newPlaylist, setNewPlaylist] = useState('');
   const queueHydrated = useRef(false);
 
@@ -107,6 +116,17 @@ export function MusicPanel() {
   const setPlaylistTracks = useMutation(trpc.music.setPlaylistTracks.mutationOptions());
   const addToPlaylist = useMutation(trpc.music.addToPlaylist.mutationOptions());
   const persistQueue = useMutation(trpc.music.setQueue.mutationOptions());
+  const recordPlay = useMutation(trpc.music.recordPlay.mutationOptions());
+  const exportLibrary = useMutation(trpc.music.exportLibrary.mutationOptions());
+  const exportPlaylist = useMutation(trpc.music.exportPlaylist.mutationOptions());
+  const history = useQuery({
+    ...trpc.music.history.queryOptions({ limit: 50 }),
+    enabled: Boolean(session),
+  });
+  const statistics = useQuery({
+    ...trpc.music.statistics.queryOptions(),
+    enabled: Boolean(session) && view === 'stats',
+  });
 
   const invalidatePlaylists = useCallback(
     () => queryClient.invalidateQueries({ queryKey: trpc.music.playlists.queryKey() }),
@@ -157,9 +177,20 @@ export function MusicPanel() {
     }
   }, []);
 
+  const recordRef = useRef(recordPlay.mutate);
+  recordRef.current = recordPlay.mutate;
   const play = useCallback(
     (track: Playable) => {
       setNowPlaying(track);
+      setPositionMs(0);
+      recordRef.current({
+        trackId: track.trackId ?? null,
+        title: track.title,
+        artist: track.artist,
+        album: track.album ?? '',
+        artworkUrl: track.artworkUrl ?? null,
+        contextLabel: '',
+      });
       setLyricsFor({ artist: track.artist, title: track.title });
       requestAnimationFrame(() => {
         ensureGraph();
@@ -210,7 +241,14 @@ export function MusicPanel() {
         });
         return false;
       }
-      play({ title: item.title, artist: item.artist, artworkUrl: item.artworkUrl, url });
+      play({
+        trackId: item.trackId,
+        title: item.title,
+        artist: item.artist,
+        album: track?.album,
+        artworkUrl: item.artworkUrl,
+        url,
+      });
       return true;
     },
     // libraryById is rebuilt each render; play is stable
@@ -296,6 +334,27 @@ export function MusicPanel() {
     [],
   );
 
+  // Lock-screen / OS media controls (Media Session API).
+  useEffect(() => {
+    if (!nowPlaying || !('mediaSession' in navigator)) return;
+    navigator.mediaSession.metadata = new MediaMetadata({
+      title: nowPlaying.title,
+      artist: nowPlaying.artist,
+      album: nowPlaying.album ?? '',
+      artwork: nowPlaying.artworkUrl ? [{ src: nowPlaying.artworkUrl }] : [],
+    });
+    navigator.mediaSession.playbackState = playing ? 'playing' : 'paused';
+    navigator.mediaSession.setActionHandler('play', () => void audioRef.current?.play());
+    navigator.mediaSession.setActionHandler('pause', () => audioRef.current?.pause());
+    navigator.mediaSession.setActionHandler('previoustrack', () => stepQueue(-1));
+    navigator.mediaSession.setActionHandler('nexttrack', () => stepQueue(1));
+    navigator.mediaSession.setActionHandler('seekto', (details) => {
+      if (audioRef.current && details.seekTime != null) {
+        audioRef.current.currentTime = details.seekTime;
+      }
+    });
+  }, [nowPlaying, playing, stepQueue]);
+
   if (!session) return <SignInRequired description={t('music.title')} />;
 
   const importFiles = async (files: FileList | null) => {
@@ -323,6 +382,15 @@ export function MusicPanel() {
     }
     await invalidateLibrary();
     toast.add({ type: 'success', title: 'Imported to library' });
+  };
+
+  const downloadExport = (filename: string, content: string) => {
+    const url = URL.createObjectURL(new Blob([content], { type: 'text/plain;charset=utf-8' }));
+    const anchor = document.createElement('a');
+    anchor.href = url;
+    anchor.download = filename;
+    anchor.click();
+    URL.revokeObjectURL(url);
   };
 
   const activePlaylist =
@@ -433,6 +501,22 @@ export function MusicPanel() {
           </button>
         </div>
 
+        <div className="flex flex-col gap-1">
+          <p className="text-sm font-medium">{t('music.library')}</p>
+          {(
+            ['browse', 'songs', 'albums', 'artists', 'favourites', 'recent', 'stats'] as const
+          ).map((section) => (
+            <button
+              key={section}
+              type="button"
+              onClick={() => setView(section)}
+              className={`rounded-md px-2 py-1.5 text-left text-sm hover:bg-muted ${view === section ? 'bg-muted font-medium' : ''}`}
+            >
+              {section === 'browse' ? t('music.browse') : t(`music.${section}`)}
+            </button>
+          ))}
+        </div>
+
         <div className="flex items-center justify-between">
           <p className="text-sm font-medium">{t('music.playlists')}</p>
           <button
@@ -490,100 +574,6 @@ export function MusicPanel() {
           )}
         </div>
 
-        <p className="text-sm font-medium">Library</p>
-        <div className="flex flex-col gap-1">
-          {(library.data ?? []).map((track, trackIndex) => (
-            <div
-              key={track.id}
-              className="flex items-center gap-2 rounded-md px-1 py-1 hover:bg-muted"
-            >
-              {track.artworkUrl ? (
-                <img src={track.artworkUrl} alt="" className="size-8 rounded" />
-              ) : (
-                <Disc3 className="size-8 shrink-0 text-muted-foreground" />
-              )}
-              <button
-                type="button"
-                className="min-w-0 flex-1 text-left"
-                onClick={() =>
-                  playContext((library.data ?? []).map(queueItemFor), trackIndex, 'Library')
-                }
-              >
-                <span className="block truncate text-sm">{track.title}</span>
-                <span className="block truncate text-xs text-muted-foreground">
-                  {track.artist} · {track.residency}
-                </span>
-              </button>
-              <button
-                type="button"
-                aria-label={t('music.playNext')}
-                onClick={() => enqueue(queueItemFor(track), true)}
-              >
-                <SkipForward className="size-4" />
-              </button>
-              <button
-                type="button"
-                aria-label={t('music.addToQueue')}
-                onClick={() => enqueue(queueItemFor(track), false)}
-              >
-                <ListPlus className="size-4" />
-              </button>
-              {(playlists.data?.length ?? 0) > 0 && (
-                <select
-                  aria-label={t('music.addToPlaylist')}
-                  value=""
-                  className="w-6 rounded border bg-background text-xs"
-                  onChange={(event) => {
-                    const playlistId = Number(event.target.value);
-                    if (!playlistId) return;
-                    addToPlaylist.mutate(
-                      { id: playlistId, trackIds: [track.id] },
-                      {
-                        onSuccess: () => {
-                          toast.add({ type: 'success', title: t('music.addedToPlaylist') });
-                          void invalidatePlaylists();
-                        },
-                      },
-                    );
-                  }}
-                >
-                  <option value="">+</option>
-                  {(playlists.data ?? []).map((playlist) => (
-                    <option key={playlist.id} value={playlist.id}>
-                      {playlist.name}
-                    </option>
-                  ))}
-                </select>
-              )}
-              <button
-                type="button"
-                aria-label="Favourite"
-                onClick={() =>
-                  favourite.mutate(
-                    { id: track.id, favourite: !track.favourite },
-                    { onSuccess: () => void invalidateLibrary() },
-                  )
-                }
-              >
-                <Heart className={`size-4 ${track.favourite ? 'fill-current' : ''}`} />
-              </button>
-              <button
-                type="button"
-                aria-label="Remove"
-                onClick={() =>
-                  remove.mutate({ id: track.id }, { onSuccess: () => void invalidateLibrary() })
-                }
-              >
-                <Trash2 className="size-4" />
-              </button>
-            </div>
-          ))}
-          {library.data?.length === 0 && (
-            <p className="text-sm text-muted-foreground">
-              Nothing yet — search the catalogue or import files.
-            </p>
-          )}
-        </div>
       </PanelSidebar>
 
       <main className="flex min-w-0 flex-1 flex-col overflow-y-auto p-4">
@@ -605,6 +595,7 @@ export function MusicPanel() {
                 onPlay={() => setPlaying(true)}
                 onPause={() => setPlaying(false)}
                 onEnded={() => stepQueue(1, true)}
+                onTimeUpdate={(event) => setPositionMs(event.currentTarget.currentTime * 1000)}
               />
               <div className="mt-1 flex items-center gap-3">
                 <button
@@ -653,6 +644,84 @@ export function MusicPanel() {
               </div>
             </div>
           </div>
+        )}
+
+        {(view === 'songs' ||
+          view === 'albums' ||
+          view === 'artists' ||
+          view === 'favourites' ||
+          view === 'recent') && (
+          <MusicLibraryView
+            section={view}
+            tracks={library.data ?? []}
+            history={history.data ?? []}
+            onPlayContext={(tracks, index, label) =>
+              playContext(tracks.map(queueItemFor), index, label)
+            }
+            onEnqueue={(track, next) => enqueue(queueItemFor(track), next)}
+            onFavourite={(track) =>
+              favourite.mutate(
+                { id: track.id, favourite: !track.favourite },
+                { onSuccess: () => void invalidateLibrary() },
+              )
+            }
+            onRemove={(track) =>
+              remove.mutate({ id: track.id }, { onSuccess: () => void invalidateLibrary() })
+            }
+          />
+        )}
+
+        {view === 'stats' && (
+          <section className="mb-4 rounded-lg border p-3">
+            <p className="mb-2 text-sm font-medium">{t('music.stats')}</p>
+            {statistics.isFetching && (
+              <p className="text-sm text-muted-foreground">…</p>
+            )}
+            {statistics.data && (
+              <>
+                <dl className="grid grid-cols-2 gap-2 text-sm sm:grid-cols-4">
+                  <div>{statistics.data.trackCount} {t('music.songs')}</div>
+                  <div>{statistics.data.albumCount} {t('music.albums')}</div>
+                  <div>{statistics.data.artistCount} {t('music.artists')}</div>
+                  <div>{statistics.data.favouriteCount} {t('music.favourites')}</div>
+                  <div>
+                    {Math.round(statistics.data.totalDurationMs / 3_600_000)} h
+                  </div>
+                  <div>{(statistics.data.totalSizeBytes / 1_000_000).toFixed(1)} MB</div>
+                  <div>{statistics.data.totalPlays} plays</div>
+                  <div>
+                    {Object.entries(statistics.data.byResidency)
+                      .map(([key, value]) => `${key}: ${value}`)
+                      .join(' · ')}
+                  </div>
+                </dl>
+                <p className="mb-1 mt-3 text-sm font-medium">{t('music.mostPlayed')}</p>
+                {statistics.data.mostPlayed.map(({ track, plays }) => (
+                  <p key={track.id} className="text-sm">
+                    {track.artist} — {track.title}{' '}
+                    <span className="text-muted-foreground">({plays})</span>
+                  </p>
+                ))}
+                <div className="mt-3 flex gap-2">
+                  {(['m3u8', 'csv', 'json'] as const).map((format) => (
+                    <button
+                      key={format}
+                      type="button"
+                      className="rounded-md border px-2 py-1 text-sm"
+                      onClick={() =>
+                        exportLibrary.mutate(
+                          { format },
+                          { onSuccess: (data) => downloadExport(data.filename, data.content) },
+                        )
+                      }
+                    >
+                      {t('music.exportLibrary')} .{format}
+                    </button>
+                  ))}
+                </div>
+              </>
+            )}
+          </section>
         )}
 
         {view === 'queue' && (
@@ -724,6 +793,26 @@ export function MusicPanel() {
             }
             onBrowse={() => setView('browse')}
           />
+        )}
+
+        {activePlaylist && (
+          <div className="mb-4 flex gap-2">
+            {(['m3u8', 'csv', 'json'] as const).map((format) => (
+              <button
+                key={format}
+                type="button"
+                className="rounded-md border px-2 py-1 text-sm"
+                onClick={() =>
+                  exportPlaylist.mutate(
+                    { id: activePlaylist.id, format },
+                    { onSuccess: (data) => downloadExport(data.filename, data.content) },
+                  )
+                }
+              >
+                {t('music.exportPlaylist')} .{format}
+              </button>
+            ))}
+          </div>
         )}
 
         {view === 'browse' && catalogue.isFetching && (
@@ -867,7 +956,22 @@ export function MusicPanel() {
               Lyrics — {lyricsFor.artist} · {lyricsFor.title}
             </p>
             {lyrics.isFetching && <p className="text-sm text-muted-foreground">Fetching lyrics…</p>}
-            {lyrics.data?.plain ? (
+            {lyrics.data?.synced ? (
+              <div className="flex max-h-80 flex-col gap-1 overflow-y-auto">
+                {parseSyncedLyrics(lyrics.data.synced).map((line, index, lines) => (
+                  <button
+                    key={`${line.atMs}-${index}`}
+                    type="button"
+                    className={`text-left text-sm ${index === activeLyricIndex(lines, positionMs) ? 'font-semibold text-primary' : 'text-muted-foreground'}`}
+                    onClick={() => {
+                      if (audioRef.current) audioRef.current.currentTime = line.atMs / 1000;
+                    }}
+                  >
+                    {line.text || '♪'}
+                  </button>
+                ))}
+              </div>
+            ) : lyrics.data?.plain ? (
               <pre className="whitespace-pre-wrap font-sans text-sm">{lyrics.data.plain}</pre>
             ) : (
               !lyrics.isFetching && (
