@@ -217,7 +217,9 @@ UX-fix screenshot sets (`profile-*.png`, `ux-*.png`, `toolbar-*.png`,
 
 - [ ] **P0** WCAG 2.2 AA contrast (4.5:1 text, 3:1 large/UI) verified for
   every built-in profile, light + dark — accept: automated contrast
-  audit in verify over theme vars.
+  audit in verify over theme vars. Audit live in verify
+  (`scripts/contrast-audit.ts`, shrink-only baseline); 35 exact-match
+  profile failures pinned 2026-12-27, box flips at zero.
 - [ ] **P0** Semantic colour roles (surface/raised/overlay, text tiers,
   accent, success/warning/danger/info) — components consume roles,
   never raw palette values.

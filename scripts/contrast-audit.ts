@@ -1,0 +1,158 @@
+/**
+ * WCAG 2.2 AA contrast audit over theme variables (UX §7/§23).
+ * Checks every built-in profile, light + dark: each *-foreground var
+ * against its matching surface at 4.5:1 (3:1 for inactive/placeholder
+ * tiers and focus ring vs background). Pre-existing failures are pinned
+ * in contrast-baseline.json (only shrinks); new failures fail verify.
+ * Usage: bun scripts/contrast-audit.ts [--write-baseline]
+ */
+import { existsSync, readdirSync, readFileSync, writeFileSync } from 'node:fs';
+import path from 'node:path';
+
+const root = path.join(import.meta.dir, '..');
+type RGBA = [number, number, number, number];
+
+function oklchToRgb(l: number, c: number, hDeg: number): RGBA {
+  const h = (hDeg * Math.PI) / 180;
+  const a = c * Math.cos(h);
+  const b = c * Math.sin(h);
+  const l_ = (l + 0.3963377774 * a + 0.2158037573 * b) ** 3;
+  const m_ = (l - 0.1055613458 * a - 0.0638541728 * b) ** 3;
+  const s_ = (l - 0.0894841775 * a - 1.291485548 * b) ** 3;
+  const lin = [
+    4.0767416621 * l_ - 3.3077115913 * m_ + 0.2309699292 * s_,
+    -1.2684380046 * l_ + 2.6097574011 * m_ - 0.3413193965 * s_,
+    -0.0041960863 * l_ - 0.7034186147 * m_ + 1.707614701 * s_,
+  ];
+  const enc = lin.map((v) => {
+    const x = Math.min(1, Math.max(0, v));
+    return (x <= 0.0031308 ? 12.92 * x : 1.055 * x ** (1 / 2.4) - 0.055) * 255;
+  });
+  return [enc[0], enc[1], enc[2], 1];
+}
+
+function parseColor(raw: string, vars: Map<string, string>, depth = 0): RGBA | null {
+  if (depth > 8) return null;
+  const s = raw.trim();
+  const varMatch = s.match(/^var\((--[a-z0-9-]+)(?:,\s*(.+))?\)$/i);
+  if (varMatch) {
+    const v = vars.get(varMatch[1]);
+    return v ? parseColor(v, vars, depth + 1) : varMatch[2] ? parseColor(varMatch[2], vars, depth + 1) : null;
+  }
+  if (s === 'transparent') return [0, 0, 0, 0];
+  const hex = s.match(/^#([0-9a-f]{3,8})$/i);
+  if (hex) {
+    let h = hex[1];
+    if (h.length === 3 || h.length === 4) h = [...h].map((c) => c + c).join('');
+    if (h.length === 6) h += 'ff';
+    if (h.length !== 8) return null;
+    return [0, 2, 4, 6].map((i) => Number.parseInt(h.slice(i, i + 2), 16)) as RGBA;
+  }
+  const oklch = s.match(/^oklch\(\s*([\d.]+%?)\s+([\d.]+)\s+([\d.]+)(?:\s*\/\s*([\d.]+%?))?\s*\)$/i);
+  if (oklch) {
+    const l = oklch[1].endsWith('%') ? Number.parseFloat(oklch[1]) / 100 : Number.parseFloat(oklch[1]);
+    const rgb = oklchToRgb(l, Number.parseFloat(oklch[2]), Number.parseFloat(oklch[3]));
+    if (oklch[4]) rgb[3] = oklch[4].endsWith('%') ? Number.parseFloat(oklch[4]) / 100 : Number.parseFloat(oklch[4]);
+    return rgb;
+  }
+  const rgb = s.match(/^rgba?\(\s*([\d.]+)[ ,]+([\d.]+)[ ,]+([\d.]+)(?:\s*[/,]\s*([\d.]+%?))?\s*\)$/i);
+  if (rgb) {
+    const a = rgb[4] ? (rgb[4].endsWith('%') ? Number.parseFloat(rgb[4]) / 100 : Number.parseFloat(rgb[4])) : 1;
+    return [Number(rgb[1]), Number(rgb[2]), Number(rgb[3]), a];
+  }
+  const mix = s.match(/^color-mix\(in oklch,\s*(.+?)\s+([\d.]+)%,\s*transparent\)$/i);
+  if (mix) {
+    const c = parseColor(mix[1], vars, depth + 1);
+    if (c) c[3] *= Number.parseFloat(mix[2]) / 100;
+    return c;
+  }
+  return null;
+}
+
+function luminance([r, g, b]: RGBA): number {
+  const f = (v: number) => {
+    const x = v / 255;
+    return x <= 0.03928 ? x / 12.92 : ((x + 0.055) / 1.055) ** 2.4;
+  };
+  return 0.2126 * f(r) + 0.7152 * f(g) + 0.0722 * f(b);
+}
+
+function ratio(fg: RGBA, bg: RGBA): number {
+  const a = fg[3] >= 1 ? fg : (fg.map((v, i) => (i < 3 ? v * fg[3] + bg[i] * (1 - fg[3]) : 1)) as RGBA);
+  const [hi, lo] = [luminance(a), luminance(bg)].sort((x, y) => y - x);
+  return (hi + 0.05) / (lo + 0.05);
+}
+
+/** Base CSS vars from index.css :root + .dark/.light blocks. */
+function baseVars(mode: 'dark' | 'light'): Map<string, string> {
+  const css = readFileSync(path.join(root, 'src/index.css'), 'utf8');
+  const vars = new Map<string, string>();
+  for (const selector of [':root', mode === 'dark' ? '.dark' : '.light']) {
+    const re = new RegExp(`(?:^|\\n)${selector.replace('.', '\\.')}\\s*\\{([^}]*)\\}`, 'g');
+    for (const block of css.matchAll(re)) {
+      for (const decl of block[1].matchAll(/(--[a-z0-9-]+)\s*:\s*([^;]+);/gi)) vars.set(decl[1], decl[2].trim());
+    }
+  }
+  return vars;
+}
+
+interface Failure { key: string; ratio: number; threshold: number }
+
+function auditProfile(name: string, mode: 'dark' | 'light', overrides: Record<string, string>): Failure[] {
+  const vars = baseVars(mode);
+  for (const [k, v] of Object.entries(overrides)) vars.set(k, v);
+  const failures: Failure[] = [];
+  const check = (fgVar: string, bgVar: string, threshold: number) => {
+    const fgRaw = vars.get(fgVar);
+    const bgRaw = vars.get(bgVar);
+    if (!fgRaw || !bgRaw) return;
+    const fg = parseColor(fgRaw, vars);
+    const bg = parseColor(bgRaw, vars);
+    if (!fg || !bg || bg[3] === 0) return;
+    const r = ratio(fg, bg);
+    if (r < threshold) failures.push({ key: `${name}/${mode} ${fgVar} on ${bgVar}`, ratio: Math.round(r * 100) / 100, threshold });
+  };
+  for (const fgVar of vars.keys()) {
+    if (!fgVar.endsWith('-foreground') && fgVar !== '--foreground') continue;
+    const base = fgVar === '--foreground' ? '--background' : fgVar.slice(0, -'-foreground'.length);
+    if (fgVar.includes('-glyph-')) continue; // glyph sits on coloured disc, close-hover pair covers it
+    const bgVar = vars.has(`${base}-background`) ? `${base}-background` : vars.has(`${base}-button-background`) && parseColor(vars.get(`${base}-button-background`)!, vars)?.[3] ? `${base}-button-background` : vars.has(base) ? base : '--background';
+    const soft = /inactive|muted|placeholder|disabled/.test(fgVar);
+    check(fgVar, bgVar, soft ? 3 : 4.5);
+    if (fgVar === '--muted-foreground') check(fgVar, '--background', 4.5);
+  }
+  check('--ring', '--background', 3);
+  return failures;
+}
+
+const all: Failure[] = [];
+for (const mode of ['dark', 'light'] as const) all.push(...auditProfile('defaults', mode, {}));
+const profilesDir = path.join(root, 'profiles');
+for (const name of readdirSync(profilesDir).sort()) {
+  const file = path.join(profilesDir, name, 'color.json');
+  if (!existsSync(file)) continue;
+  const doc = JSON.parse(readFileSync(file, 'utf8'));
+  const themeVars = doc?.settings?.['appearance.themeVars'] ?? {};
+  for (const mode of ['dark', 'light'] as const) {
+    if (themeVars[mode]) all.push(...auditProfile(name, mode, themeVars[mode]));
+  }
+}
+all.sort((a, b) => a.key.localeCompare(b.key));
+
+const baselinePath = path.join(root, 'scripts/contrast-baseline.json');
+if (process.argv.includes('--write-baseline')) {
+  writeFileSync(baselinePath, `${JSON.stringify(all, null, 2)}\n`);
+  console.log(`contrast-audit: baseline written (${all.length} pinned failures)`);
+  process.exit(0);
+}
+const baseline: Failure[] = existsSync(baselinePath) ? JSON.parse(readFileSync(baselinePath, 'utf8')) : [];
+const pinned = new Map(baseline.map((f) => [f.key, f.ratio]));
+const fresh = all.filter((f) => !pinned.has(f.key) || f.ratio < (pinned.get(f.key) ?? 0) - 0.01);
+const fixed = baseline.filter((f) => !all.some((a) => a.key === f.key));
+for (const f of all) console.log(`  ${pinned.has(f.key) ? 'pinned' : 'NEW   '} ${f.key}: ${f.ratio}:1 < ${f.threshold}:1`);
+if (fixed.length) console.log(`contrast-audit: ${fixed.length} pinned failure(s) fixed — shrink baseline (--write-baseline)`);
+if (fresh.length) {
+  console.error(`contrast-audit: ${fresh.length} new/worsened contrast failure(s)`);
+  process.exit(1);
+}
+console.log(`contrast-audit: ok (${all.length} pinned, 0 new)`);

@@ -116,7 +116,7 @@ export const THEME_VARIABLES: ThemeVariable[] = [
   color('Core', 'info', 'Info', 'oklch(0.72 0.14 240)', 'oklch(0.58 0.16 250)'),
   color('Core', 'border', 'Border', 'oklch(1 0 0 / 10%)', 'oklch(0.922 0 0)'),
   color('Core', 'input', 'Input border', 'oklch(1 0 0 / 15%)', 'oklch(0.922 0 0)'),
-  color('Core', 'ring', 'Focus ring', 'oklch(0.556 0 0)', 'oklch(0.708 0 0)'),
+  color('Core', 'ring', 'Focus ring', 'oklch(0.556 0 0)', 'oklch(0.6 0 0)'),
   color('Core', 'overlay', 'Modal overlay', 'oklch(0 0 0 / 45%)', 'oklch(0 0 0 / 25%)'),
   color(
     'Core',
@@ -506,8 +506,8 @@ export const THEME_VARIABLES: ThemeVariable[] = [
     'Window controls',
     'window-control-foreground',
     'Glyph (legacy alias)',
-    'oklch(0.2 0 0 / 65%)',
-    'oklch(0.2 0 0 / 65%)',
+    'var(--foreground)',
+    'var(--foreground)',
   ),
   color(
     'Window controls',
