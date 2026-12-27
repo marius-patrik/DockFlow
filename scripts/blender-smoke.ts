@@ -81,10 +81,6 @@ import { applyParticleOperator, evaluateParticleSystem } from '../src/lib/blende
 import { applyPhysicsOperator, evaluatePhysics } from '../src/lib/blender/physics';
 import { primitiveMesh } from '../src/lib/blender/primitive-mesh';
 import { applyRenderOperator, evaluateCompositor, renderPlan } from '../src/lib/blender/rendering';
-import { evaluateSequencer, sequencerPlan } from '../src/lib/blender/sequencer';
-import { applySequencerOperator } from '../src/lib/blender/sequencer-operators';
-import { maskCoverage, solveReadout, normalizeTracking } from '../src/lib/blender/tracking';
-import { applyTrackingOperator } from '../src/lib/blender/tracking-operators';
 import {
   cameraFieldOfView,
   defaultCamera,
@@ -96,6 +92,13 @@ import {
   speakerGainAt,
 } from '../src/lib/blender/scene-objects';
 import { defaultSceneDocument, identityTransform } from '../src/lib/blender/scene-types';
+import {
+  normalizeScripting,
+  runConsoleLine,
+  runScriptText,
+  scriptingReadout,
+} from '../src/lib/blender/scripting';
+import { applyScriptingOperator } from '../src/lib/blender/scripting-operators';
 import {
   applySculptFaceSetOperator,
   applySculptFilter,
@@ -115,12 +118,16 @@ import {
   applySculptMultiresOperator,
   multiresStatistics,
 } from '../src/lib/blender/sculpt-multires';
+import { evaluateSequencer, sequencerPlan } from '../src/lib/blender/sequencer';
+import { applySequencerOperator } from '../src/lib/blender/sequencer-operators';
 import { evaluateShaderTree, shaderPreviewSvg } from '../src/lib/blender/shader-evaluate';
 import {
   applyShaderNodeOperator,
   defaultShaderTree,
   SHADER_NODE_CATALOGUE,
 } from '../src/lib/blender/shader-nodes';
+import { maskCoverage, normalizeTracking, solveReadout } from '../src/lib/blender/tracking';
+import { applyTrackingOperator } from '../src/lib/blender/tracking-operators';
 import {
   applyUvEditOperator,
   applyUvMapOperator,
@@ -1497,6 +1504,26 @@ check(
   ) < 0.05,
 );
 
+applyScriptingOperator(materialDoc, { operator: 'insertTemplate', template: 'operator' });
+const scriptingTextId = normalizeScripting(materialDoc).activeTextId;
+check(
+  'scripting template registers operator',
+  runScriptText(materialDoc, scriptingTextId).error === '' &&
+    scriptingReadout(materialDoc).registeredCount >= 1,
+);
+check(
+  'scripting console evaluates bpy',
+  runConsoleLine(materialDoc, 'len(bpy.data.objects)').value === String(materialDoc.objects.length),
+);
+check(
+  'scripting sandbox blocks os import',
+  runConsoleLine(materialDoc, 'import os').error.includes('allowlist'),
+);
+check(
+  'scripting bundled addons present',
+  normalizeScripting(materialDoc).addons.some((addon) => addon.id === 'node_wrangler'),
+);
+
 const tools = buildToolRegistry(appRouter).map((tool) => tool.name);
 for (const expected of [
   'dockflow_blender_list',
@@ -1625,6 +1652,9 @@ for (const expected of [
   'dockflow_blender_tracking',
   'dockflow_blender_trackingEvaluate',
   'dockflow_blender_trackingOperator',
+  'dockflow_blender_scripting',
+  'dockflow_blender_scriptingEvaluate',
+  'dockflow_blender_scriptingOperator',
 ]) {
   check(`MCP tool ${expected}`, tools.includes(expected));
 }
