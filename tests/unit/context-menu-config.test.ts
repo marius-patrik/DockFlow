@@ -1,0 +1,142 @@
+import { describe, expect, test } from 'bun:test';
+import {
+  contextGroupLabel,
+  contextGroupOrder,
+  customizeContextActions,
+  EMPTY_CONTEXT_MENU_CONFIG,
+  fillContextTemplate,
+  mergeContextMenuConfigs,
+  parseContextMenuConfig,
+} from '../../src/lib/context-menu-config';
+import type { ToolbarAction } from '../../src/lib/toolbar';
+
+const actions: ToolbarAction[] = [
+  { id: 'file.open', label: 'Open' },
+  { id: 'file.rename', label: 'Rename' },
+  { id: 'file.delete', label: 'Delete', group: 'Panel' },
+  {
+    id: 'file.more',
+    label: 'More',
+    submenu: [
+      { id: 'file.copy-path', label: 'Copy path' },
+      { id: 'file.reveal', label: 'Reveal' },
+    ],
+  },
+];
+
+describe('parseContextMenuConfig', () => {
+  test('garbage parses to empty config', () => {
+    expect(parseContextMenuConfig(null)).toEqual(EMPTY_CONTEXT_MENU_CONFIG);
+    expect(parseContextMenuConfig('nope')).toEqual(EMPTY_CONTEXT_MENU_CONFIG);
+    expect(parseContextMenuConfig({ targets: 'x', customActions: 42 }).customActions).toEqual([]);
+  });
+
+  test('invalid custom actions are dropped, valid kept trimmed', () => {
+    const config = parseContextMenuConfig({
+      customActions: [
+        { id: ' git ', label: ' Git status ', kind: 'shell', value: 'git status' },
+        { id: '', label: 'X', kind: 'shell', value: 'x' },
+        { id: 'bad-kind', label: 'X', kind: 'explode', value: 'x' },
+        { id: 'no-value', label: 'X', kind: 'url', value: '' },
+      ],
+    });
+    expect(config.customActions).toHaveLength(1);
+    expect(config.customActions[0]).toMatchObject({ id: 'git', label: 'Git status' });
+  });
+
+  test('non-string entries are sanitised out of target config', () => {
+    const config = parseContextMenuConfig({
+      targets: { file: { hidden: ['file.delete', 7, null], labels: { 'file.open': 3 } } },
+    });
+    expect(config.targets.file?.hidden).toEqual(['file.delete']);
+    expect(config.targets.file?.labels).toBeUndefined();
+  });
+});
+
+describe('customizeContextActions', () => {
+  test('empty config is identity', () => {
+    expect(customizeContextActions(actions, 'file', EMPTY_CONTEXT_MENU_CONFIG)).toEqual(actions);
+  });
+
+  test('hidden via * and scope, rename, regroup, reorder', () => {
+    const config = parseContextMenuConfig({
+      targets: {
+        '*': { hidden: ['file.delete'] },
+        file: {
+          order: ['file.rename', 'file.open'],
+          labels: { 'file.rename': 'Rename…' },
+          groups: { 'file.rename': 'Edit' },
+        },
+      },
+    });
+    const result = customizeContextActions(actions, 'file', config);
+    expect(result.map((a) => a.id)).toEqual(['file.rename', 'file.open', 'file.more']);
+    expect(result[0]).toMatchObject({ label: 'Rename…', group: 'Edit' });
+    // Other scopes only see the * layer.
+    expect(customizeContextActions(actions, 'folder', config).map((a) => a.id)).toEqual([
+      'file.open',
+      'file.rename',
+      'file.more',
+    ]);
+  });
+
+  test('submenu entries customise recursively; empty submenus drop', () => {
+    const config = parseContextMenuConfig({
+      targets: { file: { hidden: ['file.copy-path', 'file.reveal'] } },
+    });
+    const result = customizeContextActions(actions, 'file', config);
+    expect(result.some((a) => a.id === 'file.more')).toBe(false);
+  });
+
+  test('input actions are not mutated', () => {
+    const config = parseContextMenuConfig({
+      targets: { file: { labels: { 'file.open': 'Open it' } } },
+    });
+    customizeContextActions(actions, 'file', config);
+    expect(actions[0].label).toBe('Open');
+  });
+});
+
+describe('mergeContextMenuConfigs', () => {
+  test('top layer wins per field, labels merge, custom actions merge by id', () => {
+    const base = parseContextMenuConfig({
+      targets: { file: { hidden: ['a'], labels: { x: 'X', y: 'Y' } } },
+      customActions: [{ id: 'git', label: 'Git', kind: 'shell', value: 'git status' }],
+    });
+    const top = parseContextMenuConfig({
+      targets: { file: { labels: { y: 'Why' } } },
+      customActions: [{ id: 'git', label: 'GS', kind: 'shell', value: 'git status -sb' }],
+    });
+    const merged = mergeContextMenuConfigs(base, top);
+    expect(merged.targets.file?.hidden).toEqual(['a']);
+    expect(merged.targets.file?.labels).toEqual({ x: 'X', y: 'Why' });
+    expect(merged.customActions).toHaveLength(1);
+    expect(merged.customActions[0].label).toBe('GS');
+  });
+});
+
+describe('group label/order + templates', () => {
+  const config = parseContextMenuConfig({
+    targets: {
+      '*': { groupLabels: { panel: 'Tools' } },
+      file: { groupOrder: ['Edit', 'panel'], groupLabels: { panel: 'File tools' } },
+    },
+  });
+
+  test('scope group label beats global, falls back to group name', () => {
+    expect(contextGroupLabel('panel', 'file', config)).toBe('File tools');
+    expect(contextGroupLabel('panel', 'folder', config)).toBe('Tools');
+    expect(contextGroupLabel('Window', 'file', config)).toBe('Window');
+  });
+
+  test('group order is scope-specific', () => {
+    expect(contextGroupOrder('file', config)).toEqual(['Edit', 'panel']);
+    expect(contextGroupOrder('folder', config)).toBeUndefined();
+  });
+
+  test('templates fill payload + label, unknown keys stay literal', () => {
+    expect(fillContextTemplate('cat {path} # {label} {missing}', { path: 'a/b.ts' }, 'b.ts')).toBe(
+      'cat a/b.ts # b.ts {missing}',
+    );
+  });
+});
