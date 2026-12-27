@@ -1,5 +1,6 @@
 import { Camera, ClipboardCopy, Images } from 'lucide-react';
 import { useState } from 'react';
+import { NumericInput } from '@/components/NumericInput';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { getSettingsValues } from '@/lib/settings';
@@ -178,36 +179,36 @@ export function VideoSnapshotSection({
           <option value="scene">Scene changes</option>
         </select>
         {mode === 'burst' ? (
-          <Input
-            type="number"
+          <NumericInput
+            id="video-snapshot-count"
             min={1}
             max={60}
             value={count}
             aria-label="Burst frame count"
             className="w-16"
-            onChange={(event) => setCount(Number(event.target.value))}
+            onChange={setCount}
           />
         ) : null}
         {mode !== 'scene' ? (
-          <Input
-            type="number"
+          <NumericInput
+            id="video-snapshot-interval"
             min={0.04}
             step={0.5}
             value={intervalSec}
             aria-label="Extraction interval seconds"
             className="w-20"
-            onChange={(event) => setIntervalSec(Number(event.target.value))}
+            onChange={setIntervalSec}
           />
         ) : (
-          <Input
-            type="number"
+          <NumericInput
+            id="video-snapshot-scene-threshold"
             min={0.05}
             max={0.95}
             step={0.05}
             value={sceneThreshold}
             aria-label="Scene threshold"
             className="w-20"
-            onChange={(event) => setSceneThreshold(Number(event.target.value))}
+            onChange={setSceneThreshold}
           />
         )}
         <Button
