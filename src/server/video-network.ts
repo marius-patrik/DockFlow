@@ -464,7 +464,15 @@ export const videoNetworkProcedures = {
             },
             podcast: parsePodcastFeed(fetched.text),
           };
-        return { ...base, rangeSeek: true };
+        const head = await fetch(input.url, {
+          method: 'HEAD',
+          headers: { 'user-agent': 'Dockflow/1.0', ...sanitizeHeaders(input.headers) },
+          signal: AbortSignal.timeout(15_000),
+        }).catch(() => null);
+        return {
+          ...base,
+          rangeSeek: head?.headers.get('accept-ranges')?.includes('bytes') ?? false,
+        };
       }
       return base;
     }),
