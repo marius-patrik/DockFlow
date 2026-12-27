@@ -566,6 +566,30 @@ export interface CadUnfoldFeature extends CadSolidFeatureBase {
   kind: 'unfold';
 }
 
+/** Imported geometry as an editable base feature (parity §1).
+ * STEP/IGES keep source bytes (kernel re-reads on recompute); mesh
+ * formats keep healed, unit-scaled triangles as binary base64
+ * (Float32 positions, Uint32 indices). */
+export interface CadImportFeature extends CadSolidFeatureBase {
+  kind: 'import';
+  format: 'step' | 'iges' | 'stl' | 'obj' | 'ply' | '3mf';
+  sourceName: string;
+  dataBase64?: string;
+  mesh?: { positionsBase64: string; indicesBase64: string; triangles: number };
+  bodies?: Array<{
+    name: string;
+    color?: string;
+    material?: string;
+    triangleStart: number;
+    triangleCount: number;
+  }>;
+  operation: CadBooleanOperation;
+  /** Source-unit → mm scale applied at import. */
+  unitScale: number;
+  healed?: boolean;
+  stitchToleranceMm?: number;
+}
+
 export type CadSolidFeature =
   | CadExtrudeFeature
   | CadRevolveFeature
@@ -606,7 +630,8 @@ export type CadSolidFeature =
   | CadContourFlangeFeature
   | CadBendFeature
   | CadPunchFeature
-  | CadUnfoldFeature;
+  | CadUnfoldFeature
+  | CadImportFeature;
 
 /** Resolved reference geometry returned by every recompute. */
 export interface CadReferenceGeometry {
