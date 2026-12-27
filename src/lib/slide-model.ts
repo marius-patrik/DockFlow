@@ -312,6 +312,8 @@ export const slideShapeSchema = z.object({
   mediaCaptionLabel: z.string().max(100).default('Captions'),
   cameoShape: z.enum(['rect', 'rounded', 'oval', 'circle']).default('rounded'),
   cameoEffect: z.enum(['none', 'blurBackground', 'softEdges', 'grayscale']).default('none'),
+  /** Design (slice 15, §5): master/background graphic, hideable per slide. */
+  backgroundGraphic: z.boolean().default(false),
 });
 export type SlideShape = z.infer<typeof slideShapeSchema>;
 
@@ -379,9 +381,70 @@ export const slideHeaderFooterSchema = z.object({
 });
 export type SlideHeaderFooter = z.infer<typeof slideHeaderFooterSchema>;
 
+/** Format Background fill (slice 15, §5). `slide.background` mirrors colour. */
+export const slideBackgroundFillSchema = z.object({
+  kind: z.enum(['solid', 'gradient', 'picture', 'texture', 'pattern']).default('solid'),
+  color: z.string().max(32).default('#ffffff'),
+  /** 0 = opaque, 1 = fully transparent. */
+  transparency: z.number().min(0).max(1).default(0),
+  gradientStops: z
+    .array(
+      z.object({
+        color: z.string().max(32).default('#ffffff'),
+        position: z.number().min(0).max(1).default(0),
+      }),
+    )
+    .max(10)
+    .default([]),
+  gradientType: z.enum(['linear', 'radial']).default('linear'),
+  gradientAngle: z.number().min(0).max(360).default(90),
+  pictureDataUrl: z.string().max(8_000_000).default(''),
+  texture: z.string().max(64).default('paper'),
+  pattern: z.string().max(64).default('diagonal'),
+  patternForeground: z.string().max(32).default('#2563eb'),
+  patternBackground: z.string().max(32).default('#ffffff'),
+  tile: z.boolean().default(true),
+  tileScalePct: z.number().min(10).max(400).default(100),
+  offsetXPct: z.number().min(-100).max(100).default(0),
+  offsetYPct: z.number().min(-100).max(100).default(0),
+  alignment: z
+    .enum([
+      'top-left',
+      'top',
+      'top-right',
+      'left',
+      'center',
+      'right',
+      'bottom-left',
+      'bottom',
+      'bottom-right',
+    ])
+    .default('center'),
+});
+export type SlideBackgroundFill = z.infer<typeof slideBackgroundFillSchema>;
+
+export const slideThemeSchema = z.object({
+  name: z.string().max(100).default('Dockflow'),
+  background: z.string().max(32).default('#ffffff'),
+  text: z.string().max(32).default('#111111'),
+  accent: z.string().max(32).default('#2563eb'),
+  headingFont: z.string().max(100).default('Calibri'),
+  bodyFont: z.string().max(100).default('Calibri'),
+  /** Design (slice 15): 12 theme colours dk1 lt1 dk2 lt2 accent1-6 hlink folHlink. */
+  colors: z.array(z.string().max(32)).max(12).default([]),
+  variant: z.string().max(100).default(''),
+  effects: z.enum(['none', 'subtle', 'moderate', 'intense']).default('subtle'),
+  backgroundStyle: z.string().max(64).default(''),
+});
+export type SlideTheme = z.infer<typeof slideThemeSchema>;
+
 export const slideSchema = z.object({
   id: z.string().min(1).max(64),
   background: z.string().max(32).default('#ffffff'),
+  backgroundFill: slideBackgroundFillSchema.prefault({}),
+  hideBackgroundGraphics: z.boolean().default(false),
+  /** Per-slide theme (apply-to-selected); null = deck theme. */
+  themeOverride: slideThemeSchema.nullable().default(null),
   notes: z.string().max(20_000).default(''),
   layout: slideLayoutSchema.default('title-content'),
   hidden: z.boolean().default(false),
@@ -394,16 +457,6 @@ export const slideSchema = z.object({
   shapes: z.array(slideShapeSchema).max(500),
 });
 export type Slide = z.infer<typeof slideSchema>;
-
-export const slideThemeSchema = z.object({
-  name: z.string().max(100).default('Dockflow'),
-  background: z.string().max(32).default('#ffffff'),
-  text: z.string().max(32).default('#111111'),
-  accent: z.string().max(32).default('#2563eb'),
-  headingFont: z.string().max(100).default('Calibri'),
-  bodyFont: z.string().max(100).default('Calibri'),
-});
-export type SlideTheme = z.infer<typeof slideThemeSchema>;
 
 export const slidePropertiesSchema = z.object({
   author: z.string().max(300).default(''),
@@ -441,6 +494,9 @@ export const slideDeckSchema = z.object({
     )
     .max(50)
     .default([]),
+  /** Saved custom themes (slice 15, §5). */
+  customThemes: z.array(slideThemeSchema).max(50).default([]),
+  designIdeasDismissed: z.array(z.string().max(100)).max(100).default([]),
   slides: z.array(slideSchema).min(1).max(500),
 });
 export type SlideDeck = z.infer<typeof slideDeckSchema>;

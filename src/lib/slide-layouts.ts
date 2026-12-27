@@ -7,6 +7,7 @@ import {
   type SlideShape,
   type SlideTheme,
   slideSchema,
+  slideThemeSchema,
 } from './slide-model';
 
 /** Built-in slide layouts + themes (PowerPoint layout gallery / Design tab).
@@ -23,7 +24,8 @@ export const SLIDE_LAYOUTS: { id: SlideLayout; label: string }[] = [
   { id: 'picture-caption', label: 'Picture with Caption' },
 ];
 
-export const SLIDE_THEMES: SlideTheme[] = [
+export const SLIDE_THEMES: SlideTheme[] = (
+  [
   {
     name: 'Dockflow',
     background: '#ffffff',
@@ -72,7 +74,8 @@ export const SLIDE_THEMES: SlideTheme[] = [
     headingFont: 'Courier New',
     bodyFont: 'Courier New',
   },
-];
+] as const
+).map((t) => slideThemeSchema.parse(t));
 
 export const SLIDE_SIZES: { label: string; widthIn: number; heightIn: number }[] = [
   { label: 'Widescreen 16:9', widthIn: 13.333, heightIn: 7.5 },
