@@ -1599,3 +1599,16 @@ Older entries: `docs/maintenance-log-archive.md`.
   named `#dockflow-style-<id>` functions defined once per document and
   the parser round-trips them. Unit tests 12/12 + typst compile
   verified. Parity 47→53 checked / 736 remain.
+- 2026-12-27 document find slice (§2 Editing): Find/Replace/Go To
+  transient bar replacing the basic find bar (`DocumentFindBar.tsx`,
+  WysiwygEditor shrank ~80 lines): match highlighting + navigation
+  results with snippets/count, advanced options over the pure
+  `src/lib/document/find-replace.ts` engine (case, whole words,
+  prefix/suffix, Word wildcards with groups, sounds-like Soundex,
+  all word forms, ignore punctuation/white-space, ^ special codes,
+  formatting + style filters), replace one/all preserving marks
+  with ^& / \1 expansion, Go To kind picker with Word entry syntax
+  (page/section/line/bookmark/table/graphic/object/heading live;
+  footnote/endnote/field/equation/comment collect by name as those
+  node kinds land), Ctrl+F/H/G. EN/CS/SK strings. Unit tests 11/11
+  + i18n parity; parity 53→57 checked / 732 remain.

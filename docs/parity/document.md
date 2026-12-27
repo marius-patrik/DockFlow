@@ -177,10 +177,10 @@
 
 ### Editing
 
-- [ ] Find (Ctrl+F) with navigation pane results + highlighting
-- [ ] Advanced Find: formatting, style, special characters, wildcards, sounds-like, whole words, case
-- [ ] Replace (Ctrl+H), Replace All, formatting in replacement
-- [ ] Go To (Ctrl+G): page, section, line, bookmark, footnote, endnote, field, table, graphic, equation, object, heading, comment
+- [x] Find (Ctrl+F) with navigation pane results + highlighting — Find/Replace/Go To transient bar (`DocumentFindBar.tsx`): every match highlighted in the editor (current stronger), results list with context snippets + count, prev/next wrap, click-to-jump, live refresh on edit; Ctrl+F/H/G open each mode 2026-12-27
+- [x] Advanced Find: formatting, style, special characters, wildcards, sounds-like, whole words, case — pure engine `src/lib/document/find-replace.ts` unit-tested 11/11: match case, whole words, prefix/suffix, Word wildcards (? * [set] [!set] {n,m} < > @ groups), sounds-like Soundex, all word forms, ignore punctuation/white-space with offset mapping, ^p/^t/^#/^$ special codes + Special menu, formatting (bold/italic/underline/strike/highlight/link) and style filters over per-character mark/style metadata 2026-12-27
+- [x] Replace (Ctrl+H), Replace All, formatting in replacement — replace one/all in one transaction preserving the match's marks, ^& found text, ^p/^t codes and \1 wildcard groups in the replacement, occurrence count reported; unit-tested expansion 2026-12-27 (replacement-format picker remains)
+- [x] Go To (Ctrl+G): page, section, line, bookmark, footnote, endnote, field, table, graphic, equation, object, heading, comment — kind picker + Word entry syntax (bare number = page, +n/-n relative, `heading 2`, bookmark names, next-of-kind), targets collected from page-break-before blocks, sections, lines, heading/link bookmarks, tables, graphics, objects; footnote/endnote/field/equation/comment collect by node/mark name as those kinds land; parser unit-tested 2026-12-27
 - [x] Select: all (Ctrl+A) — verified headless 141 chars 2026-12-27
 - [ ] Select objects / select text with similar formatting
 - [ ] Selection pane (objects list, show/hide, reorder)
