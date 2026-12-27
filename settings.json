@@ -2390,6 +2390,13 @@
           "default": ""
         },
         {
+          "key": "files.associations",
+          "label": "Files associations",
+          "description": "Editor language for matching files: comma-separated pattern=language pairs (e.g. *.tpl=html, Dockerfile*=dockerfile). A per-file language override from the status bar wins.",
+          "type": "text",
+          "default": ""
+        },
+        {
           "key": "explorer.sortOrder",
           "label": "Explorer sort order",
           "description": "How Explorer orders files and folders.",
@@ -2438,6 +2445,20 @@
           "description": "Render a folder that contains only one folder as a single combined row (a/b/c).",
           "type": "boolean",
           "default": false
+        },
+        {
+          "key": "explorer.fileNesting.enabled",
+          "label": "Explorer file nesting",
+          "description": "Nest related sibling files (compiled output, lockfiles) under their parent file in Explorer.",
+          "type": "boolean",
+          "default": false
+        },
+        {
+          "key": "explorer.fileNesting.patterns",
+          "label": "Explorer file nesting patterns",
+          "description": "Semicolon-separated parent = child patterns; ${capture} is the text the parent * matched (e.g. *.ts = ${capture}.js).",
+          "type": "text",
+          "default": "*.ts = ${capture}.js, ${capture}.d.ts, ${capture}.js.map; *.js = ${capture}.js.map, ${capture}.min.js, ${capture}.d.ts; *.jsx = ${capture}.js; *.tsx = ${capture}.ts; tsconfig.json = tsconfig.*.json; package.json = package-lock.json, yarn.lock, pnpm-lock.yaml, bun.lockb; *.css = ${capture}.css.map; *.scss = ${capture}.css; *.sass = ${capture}.css; *.less = ${capture}.css"
         },
         {
           "key": "explorer.autoReveal",
@@ -2545,6 +2566,24 @@
           "description": "Ask before syncing (pull then push) from Source Control.",
           "type": "boolean",
           "default": true
+        },
+        {
+          "key": "git.autofetch",
+          "label": "Git autofetch",
+          "description": "Silently fetch from the remote when Source Control opens and on the autofetch period while it stays open.",
+          "type": "boolean",
+          "default": false
+        },
+        {
+          "key": "git.autofetchPeriod",
+          "label": "Git autofetch period",
+          "description": "Minutes between automatic fetches while Source Control is open.",
+          "type": "number",
+          "default": 180,
+          "min": 1,
+          "max": 1440,
+          "step": 1,
+          "unit": "min"
         }
       ]
     },
