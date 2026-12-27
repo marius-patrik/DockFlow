@@ -1,0 +1,119 @@
+# Keep PR branches up to date with their base (Patrik 2026-12-28).
+# Contract: .agents/notes/plans/ci-up-to-date-branches.md
+# Push to dev/main auto-updates open PRs targeting it; /update-branch and
+# /rebase PR comments do the same for one PR on demand.
+name: Update PR branches
+
+"on":
+  push:
+    branches: [dev, main]
+  schedule:
+    # Catch anything a push run missed (conflict resolved, label removed).
+    - cron: "17 * * * *"
+  workflow_dispatch:
+    inputs:
+      base:
+        description: Base branch whose PRs to update
+        type: choice
+        options: [dev, main, all]
+        default: dev
+      pr:
+        description: Single PR number (overrides base)
+        type: string
+        default: ""
+  issue_comment:
+    types: [created]
+
+permissions:
+  contents: write
+  pull-requests: write
+  issues: write
+
+concurrency:
+  group: update-branches-${{ github.event_name }}-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  auto-update:
+    name: Auto-update PR branches
+    if: github.event_name != 'issue_comment'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+
+      - name: Set up Bun
+        uses: oven-sh/setup-bun@v2
+        with:
+          bun-version: 1.4.4
+
+      - name: Update PR branches
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          BASE: ${{ github.event_name == 'push' && github.ref_name || inputs.base || 'all' }}
+          PR: ${{ inputs.pr }}
+        run: |
+          if [ -n "$PR" ]; then
+            bun scripts/update-pr-branches.ts --pr "$PR"
+          else
+            bun scripts/update-pr-branches.ts --base "$BASE"
+          fi
+
+  command:
+    name: /update-branch or /rebase command
+    if: >-
+      github.event_name == 'issue_comment' &&
+      github.event.issue.pull_request &&
+      contains(fromJSON('["OWNER","MEMBER","COLLABORATOR"]'), github.event.comment.author_association) &&
+      (startsWith(github.event.comment.body, '/update-branch') ||
+       startsWith(github.event.comment.body, '/rebase'))
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Set up Bun
+        uses: oven-sh/setup-bun@v2
+        with:
+          bun-version: 1.4.4
+
+      - name: Run command
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          PR: ${{ github.event.issue.number }}
+          BODY: ${{ github.event.comment.body }}
+        run: |
+          set -euo pipefail
+          case "$BODY" in
+            /update-branch*)
+              bun scripts/update-pr-branches.ts --pr "$PR"
+              ;;
+            /rebase*)
+              head=$(gh pr view "$PR" --json headRefName --jq .headRefName)
+              base=$(gh pr view "$PR" --json baseRefName --jq .baseRefName)
+              cross=$(gh pr view "$PR" --json isCrossRepository --jq .isCrossRepository)
+              if [ "$cross" = "true" ] || [ "$head" = "dev" ] || [ "$head" = "main" ]; then
+                gh pr comment "$PR" --body "Refusing to rebase \`$head\`: only same-repo non-protected heads rebase automatically. Merge \`$base\` in via a PR instead."
+                exit 1
+              fi
+              git config user.name "github-actions[bot]"
+              git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+              git fetch origin "$head" "$base"
+              git checkout -B "$head" "origin/$head"
+              if git rebase "origin/$base"; then
+                git push --force-with-lease origin "$head"
+                gh pr edit "$PR" --remove-label needs-rebase || true
+                gh pr comment "$PR" --body "Rebased \`$head\` onto \`$base\`."
+              else
+                git rebase --abort
+                gh pr edit "$PR" --add-label needs-rebase || true
+                gh pr comment "$PR" --body "Rebase of \`$head\` onto \`$base\` hit conflicts and was aborted. Resolve locally: \`git fetch origin && git rebase origin/$base\`."
+                exit 1
+              fi
+              ;;
+          esac
