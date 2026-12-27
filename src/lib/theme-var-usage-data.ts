@@ -255,7 +255,7 @@ export const THEME_VAR_USAGE: Record<string, { area: string; count: number }[]> 
     },
     {
       "area": "components",
-      "count": 8
+      "count": 6
     }
   ],
   "--border-style": [
@@ -927,13 +927,13 @@ export const THEME_VAR_USAGE: Record<string, { area: string; count: number }[]> 
   "--dock-indicator-background": [
     {
       "area": "components",
-      "count": 1
+      "count": 2
     }
   ],
   "--dock-indicator-size": [
     {
       "area": "components",
-      "count": 2
+      "count": 4
     }
   ],
   "--dock-padding": [
@@ -1870,6 +1870,48 @@ export const THEME_VAR_USAGE: Record<string, { area: string; count: number }[]> 
       "count": 1
     }
   ],
+  "--pinned-hover-gap": [
+    {
+      "area": "components",
+      "count": 1
+    }
+  ],
+  "--pinned-hover-padding": [
+    {
+      "area": "components",
+      "count": 2
+    }
+  ],
+  "--pinned-hover-radius": [
+    {
+      "area": "components",
+      "count": 2
+    }
+  ],
+  "--pinned-hover-thumbnail-background": [
+    {
+      "area": "components",
+      "count": 1
+    }
+  ],
+  "--pinned-hover-thumbnail-foreground": [
+    {
+      "area": "components",
+      "count": 1
+    }
+  ],
+  "--pinned-hover-thumbnail-height": [
+    {
+      "area": "components",
+      "count": 1
+    }
+  ],
+  "--pinned-hover-width": [
+    {
+      "area": "components",
+      "count": 1
+    }
+  ],
   "--popover": [
     {
       "area": "index.css",
@@ -1923,7 +1965,7 @@ export const THEME_VAR_USAGE: Record<string, { area: string; count: number }[]> 
     },
     {
       "area": "components",
-      "count": 14
+      "count": 15
     }
   ],
   "--primary-foreground": [

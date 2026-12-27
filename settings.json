@@ -2595,68 +2595,6 @@
           "default": false
         },
         {
-          "key": "editor.cursorStyle",
-          "label": "Cursor style",
-          "description": "Shape of the text cursor in code editors.",
-          "type": "select",
-          "default": "line",
-          "options": [
-            {
-              "value": "line",
-              "label": "Line"
-            },
-            {
-              "value": "block",
-              "label": "Block"
-            },
-            {
-              "value": "underline",
-              "label": "Underline"
-            },
-            {
-              "value": "line-thin",
-              "label": "Line thin"
-            },
-            {
-              "value": "block-outline",
-              "label": "Block outline"
-            },
-            {
-              "value": "underline-thin",
-              "label": "Underline thin"
-            }
-          ]
-        },
-        {
-          "key": "editor.cursorBlinking",
-          "label": "Cursor blinking",
-          "description": "How the text cursor blinks. Reduced motion always keeps it solid.",
-          "type": "select",
-          "default": "smooth",
-          "options": [
-            {
-              "value": "blink",
-              "label": "Blink"
-            },
-            {
-              "value": "smooth",
-              "label": "Smooth"
-            },
-            {
-              "value": "phase",
-              "label": "Phase"
-            },
-            {
-              "value": "expand",
-              "label": "Expand"
-            },
-            {
-              "value": "solid",
-              "label": "Solid"
-            }
-          ]
-        },
-        {
           "key": "breadcrumbs.enabled",
           "label": "Editor breadcrumbs",
           "description": "Show the file path breadcrumb bar above the code editor.",

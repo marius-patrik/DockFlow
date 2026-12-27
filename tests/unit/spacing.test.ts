@@ -19,7 +19,9 @@ function tokenValue(name: string): string {
 
 describe('shell spacing tokens', () => {
   test('main gap is snapped to even px', () => {
-    expect(tokenValue('--main-gap')).toBe('round(var(--main-inset), 2px)');
+    expect(tokenValue('--main-gap')).toBe(
+      'round(calc(var(--main-inset) * var(--touch-spacing-multiplier)), 2px)',
+    );
   });
 
   test('shell spacing derives from the main gap (single source, 4px floor)', () => {
