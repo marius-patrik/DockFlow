@@ -374,36 +374,36 @@
 
 ## 19. Recording & Timeshift
 
-- [ ] Record button: record current stream to file (original mux copy)
-- [ ] Record with transcode profile choice (§20 profiles)
-- [ ] Scheduled recording (start/stop time, channel/URL, recurrence)
+- [x] Record button: record current stream to file (original mux copy) — slice 4, verified 2026-12-27 (video-smoke + unit tests)
+- [x] Record with transcode profile choice (§20 profiles) — slice 4, verified 2026-12-27 (video-smoke + unit tests)
+- [x] Scheduled recording (start/stop time, channel/URL, recurrence) — slice 4, verified 2026-12-27 (video-smoke + unit tests)
 - [ ] Timeshift buffer for live streams (pause/rewind live, §6)
-- [ ] Recording directory + filename pattern settings
-- [ ] Recording indicator + elapsed/size readout; stop without interrupting playback
-- [ ] Split recording by size/duration option
+- [ ] Recording directory + filename pattern settings — partial slice 4: outputDir per job + timestamped names; settings UI pending
+- [x] Recording indicator + elapsed/size readout; stop without interrupting playback — slice 4, verified 2026-12-27 (video-smoke + unit tests)
+- [x] Split recording by size/duration option — slice 4, verified 2026-12-27 (video-smoke + unit tests)
 
 ## 20. Convert / Save (transcode)
 
-- [ ] Convert dialog: source, profile, destination, start/cancel, progress
-- [ ] Profiles: MP4 H.264, WebM VP9/AV1, MKV, MP3, FLAC, GIF, custom
-- [ ] Custom profile editor: container, vcodec, bitrate/CRF, fps, scale, acodec
-- [ ] Batch conversion queue with per-job progress + logs
-- [ ] Remux-only (stream copy) fast path with track selection
-- [ ] Trim/cut: start/end, split by chapters, extract segment losslessly
-- [ ] Merge/concatenate files (same-codec copy + re-encode fallback)
-- [ ] Extract audio track; extract subtitles; extract frames (§18)
-- [ ] Burn-in subtitles / logo / watermark on convert
-- [ ] Loudness normalisation on convert; two-pass encode option
-- [ ] Hardware encoder selection status (NVENC/QSV/VAAPI/VideoToolbox, §30)
-- [ ] Conversion jobs survive panel close (server jobs, notification on done)
+- [ ] Convert dialog: source, profile, destination, start/cancel, progress — partial slice 4: sidebar Convert section (profile/trim/progress/cancel); full dialog pending
+- [x] Profiles: MP4 H.264, WebM VP9/AV1, MKV, MP3, FLAC, GIF, custom — slice 4, verified 2026-12-27 (video-smoke + unit tests)
+- [ ] Custom profile editor: container, vcodec, bitrate/CRF, fps, scale, acodec — partial slice 4: customProfile API/MCP with codec allowlists; editor UI pending
+- [x] Batch conversion queue with per-job progress + logs — slice 4, verified 2026-12-27 (video-smoke + unit tests)
+- [x] Remux-only (stream copy) fast path with track selection — slice 4, verified 2026-12-27 (video-smoke + unit tests)
+- [x] Trim/cut: start/end, split by chapters, extract segment losslessly — slice 4, verified 2026-12-27 (video-smoke + unit tests)
+- [x] Merge/concatenate files (same-codec copy + re-encode fallback) — slice 4, verified 2026-12-27 (video-smoke + unit tests)
+- [x] Extract audio track; extract subtitles; extract frames (§18) — slice 4, verified 2026-12-27 (video-smoke + unit tests)
+- [ ] Burn-in subtitles / logo / watermark on convert — partial slice 4: text-subtitle burn-in + text watermark; bitmap burn-in/logo image pending
+- [x] Loudness normalisation on convert; two-pass encode option — slice 4, verified 2026-12-27 (video-smoke + unit tests)
+- [ ] Hardware encoder selection status (NVENC/QSV/VAAPI/VideoToolbox, §30) — partial: capabilities reports software encoders; HW status pending (no GPU on VM)
+- [x] Conversion jobs survive panel close (server jobs, notification on done) — slice 4, verified 2026-12-27 (video-smoke + unit tests)
 
 ## 21. Stream Output (sout)
 
-- [ ] Stream to HTTP (progressive + HLS output) with URL/port config
-- [ ] Stream to RTMP/SRT/UDP/RTP destinations
-- [ ] Transcode-on-output with profile; duplicate output (file + network)
+- [ ] Stream to HTTP (progressive + HLS output) with URL/port config — partial slice 4: tokenised HLS output; progressive HTTP pending
+- [x] Stream to RTMP/SRT/UDP/RTP destinations — slice 4, verified 2026-12-27 (video-smoke + unit tests)
+- [ ] Transcode-on-output with profile; duplicate output (file + network) — partial slice 4: profile on output + HLS tee to file; push duplicate pending
 - [ ] SAP announcement status; TTL/multicast settings
-- [ ] Stream-out access control (tokenised URLs, host-access gated)
+- [x] Stream-out access control (tokenised URLs, host-access gated) — slice 4, verified 2026-12-27 (video-smoke + unit tests)
 - [ ] "Watch together" synchronised playback (§32) built on sout
 
 ## 22. Disc & Physical Media
@@ -587,16 +587,16 @@
 
 ## 35. Encoding / Muxing Matrix (convert + sout)
 
-- [ ] Muxers: MP4, MKV, WebM, MPEG-TS, MPEG-PS, Ogg, AVI, FLV, WAV, raw
-- [ ] Video encoders: x264, x265, SVT-AV1, VP9, VP8, MPEG-4, MPEG-2, MJPEG, ProRes
-- [ ] Audio encoders: AAC, Opus, Vorbis, MP3, FLAC, AC-3, PCM, ALAC
-- [ ] Subtitle encoders: WebVTT, SRT, ASS, mov_text, burn-in
-- [ ] Rate control: CRF/quality, ABR, CBR, two-pass, maxrate/bufsize (streaming)
+- [ ] Muxers: MP4, MKV, WebM, MPEG-TS, MPEG-PS, Ogg, AVI, FLV, WAV, raw — partial slice 4: all but raw via custom profiles
+- [ ] Video encoders: x264, x265, SVT-AV1, VP9, VP8, MPEG-4, MPEG-2, MJPEG, ProRes — partial slice 4: all listed via custom profile allowlist; preset coverage pending
+- [x] Audio encoders: AAC, Opus, Vorbis, MP3, FLAC, AC-3, PCM, ALAC — slice 4, verified 2026-12-27 (video-smoke + unit tests)
+- [x] Subtitle encoders: WebVTT, SRT, ASS, mov_text, burn-in — slice 4, verified 2026-12-27 (video-smoke + unit tests)
+- [ ] Rate control: CRF/quality, ABR, CBR, two-pass, maxrate/bufsize (streaming) — partial slice 4: CRF/ABR/two-pass; CBR/maxrate on convert pending
 - [ ] GOP/keyframe interval, B-frames, preset/tune, profile/level controls (advanced)
-- [ ] Scale/crop/pad/fps filters in profile; anamorphic handling on encode
-- [ ] Metadata/chapters/cover preserved or stripped per profile toggle
-- [ ] Faststart (moov front) + fragmented MP4 output options
-- [ ] Encode logs retained per job; failed job shows ffmpeg tail + retry
+- [x] Scale/crop/pad/fps filters in profile; anamorphic handling on encode — slice 4, verified 2026-12-27 (video-smoke + unit tests)
+- [x] Metadata/chapters/cover preserved or stripped per profile toggle — slice 4, verified 2026-12-27 (video-smoke + unit tests)
+- [ ] Faststart (moov front) + fragmented MP4 output options — partial slice 4: faststart; fragmented MP4 convert option pending
+- [ ] Encode logs retained per job; failed job shows ffmpeg tail + retry — partial slice 4: log tail + error retained; one-click retry pending
 
 ## 36. Access Modules & Protocols (named)
 
