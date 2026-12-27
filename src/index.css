@@ -416,7 +416,11 @@
      stays identical across densities and follows --main-inset alone.
      Per-container ownership (single source, no stacking) is documented
      in the "Shell spacing" block after the density section. */
-  --shell-spacing: var(--main-gap);
+  /* Floor at 4px: a flush profile (--main-inset: 0, e.g. VS Code) zeroes
+     the card perimeter gap only — chrome padding/gaps/tab insets keep a
+     usable minimum instead of collapsing menubar triggers together and
+     shrinking both bars to bare element height. */
+  --shell-spacing: max(var(--main-gap), 4px);
   --floating-radius: 0.75rem;
   --titlebar-background: var(--shell-background);
   --titlebar-foreground: var(--shell-foreground);
@@ -454,8 +458,36 @@
      giving 2.5px margins that matched nothing). */
   --chrome-element-height: max(24px, round(var(--density-control-height-sm, 1.75rem), 1px));
   --chrome-bar-height: calc(var(--chrome-element-height) + var(--shell-spacing));
-  --titlebar-height-px: var(--chrome-bar-height);
-  --statusbar-height-px: var(--chrome-bar-height);
+  /* Per-bar overrides (theme vars): a profile can pin exact bar/element
+     heights (e.g. VS Code titlebar 35px / status bar 22px) instead of
+     the density-derived chrome height. Defaults keep the derived model. */
+  --titlebar-element-height: var(--chrome-element-height);
+  --statusbar-element-height: var(--chrome-element-height);
+  --chrome-titlebar-height: var(--chrome-bar-height);
+  --chrome-statusbar-height: var(--chrome-bar-height);
+  --titlebar-height-px: var(--chrome-titlebar-height);
+  --statusbar-height-px: var(--chrome-statusbar-height);
+  --titlebar-border: transparent;
+  --statusbar-border: transparent;
+  --sidebar-border-width: 0px;
+  /* Activity bar (pinned placement): geometry + colours are theme vars
+     so a profile can pin e.g. VS Code's 48px bar / 48px buttons /
+     24px icons / zero gap / left active border. Defaults reproduce
+     the previous hardcoded 44px bar with 40px buttons. */
+  --activitybar-background: var(--shell-background);
+  --activitybar-foreground: var(--shell-foreground);
+  --activitybar-inactive-foreground: var(--shell-foreground);
+  --activitybar-active-border: transparent;
+  --activitybar-badge-background: var(--primary);
+  --activitybar-badge-foreground: var(--primary-foreground);
+  --activitybar-border: transparent;
+  --activitybar-border-width: 0px;
+  --activitybar-width: calc(40px + var(--shell-spacing));
+  --activitybar-button-size: 40px;
+  --activitybar-icon-size: 20px;
+  --activitybar-gap: var(--shell-spacing);
+  --tab-active-border-top: transparent;
+  --tab-active-border-top-width: 0px;
   --tab-background: var(--muted);
   --tab-foreground: var(--muted-foreground);
   --tab-active-background: var(--background);
@@ -1509,19 +1541,19 @@ html[data-density="spacious"] {
    align/padding from shell-layout edit mode is inline style and still
    wins over these defaults. */
 [data-shell-region="titlebar"] {
-  align-items: flex-end;
+  align-items: var(--titlebar-align, flex-end);
 }
 [data-shell-region="statusbar"] {
-  align-items: flex-start;
+  align-items: var(--statusbar-align, flex-start);
 }
 [data-shell-region="titlebar"] > [data-shell-element] {
-  height: var(--chrome-element-height);
-  align-self: flex-end;
+  height: var(--titlebar-element-height);
+  align-self: var(--titlebar-align, flex-end);
   align-items: center;
 }
 [data-shell-region="statusbar"] > [data-shell-element] {
-  height: var(--chrome-element-height);
-  align-self: flex-start;
+  height: var(--statusbar-element-height);
+  align-self: var(--statusbar-align, flex-start);
   align-items: center;
 }
 /* Icon-button groups inside a bar element separate by the spacing
@@ -2233,10 +2265,10 @@ html[data-tab-style] .dv-tabs-overflow-dropdown-default {
    top-line tab styles always had. */
 html[data-tab-style="flat"] .dockview-theme-dark,
 html[data-tab-style="flat"] .dockview-theme-light {
-  --dv-activegroup-visiblepanel-tab-background-color: transparent;
-  --dv-inactivegroup-visiblepanel-tab-background-color: transparent;
-  --dv-activegroup-hiddenpanel-tab-background-color: transparent;
-  --dv-inactivegroup-hiddenpanel-tab-background-color: transparent;
+  --dv-activegroup-visiblepanel-tab-background-color: var(--tab-active-background);
+  --dv-inactivegroup-visiblepanel-tab-background-color: var(--tab-active-background);
+  --dv-activegroup-hiddenpanel-tab-background-color: var(--tab-background);
+  --dv-inactivegroup-hiddenpanel-tab-background-color: var(--tab-background);
   --dv-activegroup-visiblepanel-tab-color: var(--tab-active-foreground);
   --dv-inactivegroup-visiblepanel-tab-color: var(--tab-active-foreground);
 }
@@ -3163,3 +3195,84 @@ html[data-tab-style="filled"][data-highlight-style]:not([data-highlight-style="f
   [class~="bg-foreground/70"] {
   background-color: var(--tab-dirty-indicator);
 }
+
+/* Activity bar surfaces: inactive icons dimmed, active icon full
+   foreground with an edge border (VS Code: 2px left, white), badge
+   colours from theme vars. Overrides the generic highlight fill for
+   this surface only, whichever highlight style is active. */
+[data-pinned-surface="activity-bar"] {
+  border-right: var(--activitybar-border-width) solid var(--activitybar-border);
+}
+[data-pinned-surface="activity-bar"][data-side="right"] {
+  border-right: none;
+  border-left: var(--activitybar-border-width) solid var(--activitybar-border);
+}
+[data-pinned-surface="activity-bar"] button svg {
+  width: var(--activitybar-icon-size);
+  height: var(--activitybar-icon-size);
+}
+[data-pinned-surface="activity-bar"] button {
+  color: var(--activitybar-inactive-foreground);
+  border-radius: 0;
+}
+[data-pinned-surface="activity-bar"] button:hover {
+  color: var(--activitybar-foreground);
+  background-color: transparent;
+}
+html[data-highlight-style] [data-pinned-surface="activity-bar"] button[data-highlight-active],
+[data-pinned-surface="activity-bar"] button[data-highlight-active] {
+  color: var(--activitybar-foreground);
+  background-color: transparent;
+  /* biome-ignore lint/complexity/noImportantStyles: highlight :is() list specificity outranks surface rules */
+  background-image: none !important;
+  /* biome-ignore lint/complexity/noImportantStyles: highlight :is() list specificity outranks surface rules */
+  box-shadow: inset 2px 0 0 var(--activitybar-active-border) !important;
+}
+[data-pinned-surface="activity-bar"][data-side="right"] button[data-highlight-active] {
+  box-shadow: inset -2px 0 0 var(--activitybar-active-border);
+}
+[data-pinned-surface="activity-bar"] [data-activity-badge] {
+  background-color: var(--activitybar-badge-background);
+  color: var(--activitybar-badge-foreground);
+}
+/* Sidebar edge border (width 0 by default; flush profiles pin 1px). */
+[data-slot="sidebar-container"][data-side="left"] [data-slot="sidebar-inner"] {
+  border-right: var(--sidebar-border-width) solid var(--sidebar-border);
+}
+[data-slot="sidebar-container"][data-side="right"] [data-slot="sidebar-inner"] {
+  border-left: var(--sidebar-border-width) solid var(--sidebar-border);
+}
+/* Active tab top border (VS Code tab.activeBorderTop), full tab width. */
+html[data-tab-style] .dv-tab.dv-active-tab {
+  /* biome-ignore lint/complexity/noImportantStyles: highlight :is() list sets box-shadow none at higher specificity */
+  box-shadow: inset 0 var(--tab-active-border-top-width) 0 var(--tab-active-border-top) !important;
+}
+
+
+[data-pinned-surface="activity-bar-horizontal"] button {
+  color: var(--activitybar-inactive-foreground);
+  border-radius: 0;
+}
+[data-pinned-surface="activity-bar-horizontal"] button svg {
+  width: var(--activitybar-horizontal-icon-size, 20px);
+  height: var(--activitybar-horizontal-icon-size, 20px);
+}
+[data-pinned-surface="activity-bar-horizontal"] button:hover {
+  color: var(--activitybar-foreground);
+  background-color: transparent;
+}
+html[data-highlight-style] [data-pinned-surface="activity-bar-horizontal"] button[data-highlight-active] {
+  color: var(--activitybar-foreground);
+  background-color: transparent;
+  /* biome-ignore lint/complexity/noImportantStyles: highlight :is() list specificity outranks surface rules */
+  background-image: none !important;
+  /* biome-ignore lint/complexity/noImportantStyles: highlight :is() list specificity outranks surface rules */
+  box-shadow: inset 0 -2px 0 var(--activitybar-active-border) !important;
+}
+[data-pinned-surface="activity-bar-horizontal"][data-side="bottom"] button[data-highlight-active] {
+  box-shadow: inset 0 2px 0 var(--activitybar-active-border);
+}
+[data-sidebar-section-header] svg {
+  display: var(--sidebar-header-icon-display, inline-block);
+}
+

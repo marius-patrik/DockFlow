@@ -8,7 +8,7 @@ import { ShellRegion } from '@/components/ShellLayout';
  */
 export function AppFooter() {
   return (
-    <footer className="flex h-(--statusbar-height-px) shrink-0 items-center bg-(--shell-background) px-(--shell-spacing) text-xs text-(--shell-foreground)">
+    <footer className="flex h-(--statusbar-height-px) shrink-0 items-center bg-(--statusbar-background) px-(--shell-spacing) text-(length:--statusbar-font-size,0.75rem) text-(--statusbar-foreground) border-t border-(--statusbar-border)">
       <ShellRegion region="statusbar" className="flex-1 gap-(--shell-spacing) self-stretch" />
     </footer>
   );

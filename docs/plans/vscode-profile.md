@@ -172,7 +172,13 @@ Nothing installed by this plan; picks needed before slices 3/11.
 ## Status
 
 - 2026-12-27: plan + checklist created (652 boxes, all unchecked).
-  Profile rebuild to exact match running in parallel (separate agent);
-  this document is the contract it builds against. Existing
-  `profiles/vscode/` layers predate the exact-match test and are
-  expected to change substantially.
+- 2026-12-27: profile layers rebuilt (slices 1/2/4 core): Dark/Light
+  Modern colour layers, layout metrics (48px activity bar, 300px
+  sidebar, 35px title/tab bars, 22px blue status bar, 13px Segoe
+  stack), Codicon-like SVG ui-icons, activity-bar top/bottom/hidden
+  as general placements, general theme vars for activity bar / tab
+  top border / sidebar header / omnibar / bar heights. Headless
+  geometry + colour verified at 1600x1000 (side/top/bottom/hidden,
+  signed-in tabs). Remaining: file-tree rows (host-access fixture),
+  Seti file icons + Codicons dependency pick, command centre element,
+  menubar-as-data, Customize Layout, parity boxes flip per item.

@@ -13,6 +13,31 @@ export function AppSidebar() {
   const sidebarPosition = useSetting<string>('appearance.sidebarPosition');
   const titlebarPlacement = useSetting<string>('appearance.titlebarPlacement');
   const statusbarPlacement = useSetting<string>('appearance.statusbarPlacement');
+  const pinnedPlacement = useSetting<string>('general.pinnedPlacement');
+  const pinnedActivityBarSide = useSetting<string>('general.pinnedActivityBarSide');
+  // The sidebar container is fixed to its window edge; a vertical pinned
+  // surface (activity bar / side edge dock) on the SAME edge sits in flow
+  // beside it, so the fixed sidebar must start after it — otherwise it
+  // paints over the activity bar (the VS Code profile bug: activity bar
+  // rendered but completely hidden under the sidebar).
+  const pinnedSide =
+    pinnedPlacement === 'activity-bar'
+      ? pinnedActivityBarSide === 'right'
+        ? 'right'
+        : 'left'
+      : null;
+  const sidebarSide = sidebarPosition === 'right' ? 'right' : 'left';
+  const edgeOffset = pinnedSide === sidebarSide ? 'var(--activitybar-width)' : undefined;
+  // A horizontal activity bar is a full-width row above/below the shell
+  // row; the fixed sidebar must start after it, not paint over it.
+  const topBar =
+    pinnedPlacement === 'activity-bar-top' ? 'var(--activitybar-horizontal-height, 35px)' : '0px';
+  const bottomBar =
+    pinnedPlacement === 'activity-bar-bottom'
+      ? 'var(--activitybar-horizontal-height, 35px)'
+      : '0px';
+  const titlebarOffset = titlebarPlacement === 'inset' ? '0px' : 'var(--titlebar-height-px)';
+  const statusbarOffset = statusbarPlacement === 'inset' ? '0px' : 'var(--statusbar-height-px)';
 
   useKeyCommand({
     id: 'view.toggle-sidebar',
@@ -38,9 +63,14 @@ export function AppSidebar() {
       style={{
         // Sidebar sits strictly between the full-width bars (never under
         // the titlebar); inset bars let it span the full height instead.
-        top: titlebarPlacement === 'inset' ? 0 : 'var(--titlebar-height-px)',
-        bottom: statusbarPlacement === 'inset' ? 0 : 'var(--statusbar-height-px)',
-        height: `calc(100dvh - ${titlebarPlacement === 'inset' ? '0px' : 'var(--titlebar-height-px)'} - ${statusbarPlacement === 'inset' ? '0px' : 'var(--statusbar-height-px)'})`,
+        top: `calc(${titlebarOffset} + ${topBar})`,
+        bottom: `calc(${statusbarOffset} + ${bottomBar})`,
+        height: `calc(100dvh - ${titlebarOffset} - ${topBar} - ${statusbarOffset} - ${bottomBar})`,
+        ...(edgeOffset
+          ? sidebarSide === 'left'
+            ? { left: edgeOffset }
+            : { right: edgeOffset }
+          : {}),
       }}
     >
       {/* Collapsed geometry is owned by index.css (collapsed-centering

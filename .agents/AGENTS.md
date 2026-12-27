@@ -39,6 +39,11 @@ Binaries in `~/workspace/tools/` (typst, pandoc, headless Chrome for tests).
   (theme vars, shell layout, keybindings, highlight/tab styles, placements)
   is a feature, not over-engineering. Never cut customisation for simplicity;
   make it consistent and discoverable instead.
+- **No profile special cases** (Patrik 2026-12-27, hard rule): everything
+  goes through the customisation system; no profile gets special-case
+  components or `if (profile === …)` branches. If a profile look (e.g.
+  VS Code exact match, `docs/plans/vscode-profile.md`) needs something,
+  add a general customisation option usable by all profiles.
 - **Plan first, proper contracts** (Patrik 2026-12-27): before building a
   feature/system, write the plan + contracts (types, APIs, JSON schemas,
   hook interfaces, persistence, migration) in `docs/plans/` or ADR; build
@@ -556,6 +561,15 @@ medians (`scripts/latency-check.ts`, 4x regression gate).
   layers (`src/lib/icon-theme.ts`); panel/file icons resolve dynamically.
 
 ## Maintenance log
+
+- 2026-12-27: VS Code profile exact-match rebuild (plan
+  `docs/plans/vscode-profile.md`, parity `docs/parity/vscode.md`):
+  Dark/Light Modern layers, 48px activity bar/300px sidebar/35px
+  title+tab bars/22px blue status bar, Codicon-like ui-icons,
+  activity-bar top/bottom/hidden general placements, general theme
+  vars (activity bar, tab top border, sidebar header, omnibar, bar
+  heights); fixed sidebar painting over same-side activity bar and
+  over horizontal bars. Headless geometry/colour verified.
 
 - 2026-12-27: shell spacing junction de-stacked (Patrik screenshot,
   "the spacings have to match"): main-card gap + chrome padding measured

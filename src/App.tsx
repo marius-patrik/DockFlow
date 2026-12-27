@@ -711,6 +711,7 @@ function DockflowShell() {
       >
         <ShellLayoutProvider>
           {titlebarFull ? <TitleBar /> : null}
+          <PinnedAppsHost position="top" />
           <GlobalContextMenu onOpenPalette={() => setPaletteOpen(true)} />
           <div
             className={`flex min-h-0 w-full flex-1 ${sidebarPosition === 'right' ? 'flex-row-reverse' : ''}`}

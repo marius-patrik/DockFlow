@@ -313,8 +313,20 @@
               "value": "sidebar"
             },
             {
-              "label": "Activity bar",
+              "label": "Activity bar (side)",
               "value": "activity-bar"
+            },
+            {
+              "label": "Activity bar (top)",
+              "value": "activity-bar-top"
+            },
+            {
+              "label": "Activity bar (bottom)",
+              "value": "activity-bar-bottom"
+            },
+            {
+              "label": "Hidden",
+              "value": "hidden"
             },
             {
               "label": "Floating dock",

@@ -245,7 +245,7 @@ function OmnibarBar({ variant }: { variant: OmnibarVariant }) {
   const chipClass =
     'group flex shrink-0 items-center rounded-full px-0 text-xs font-medium text-accent-foreground outline-none focus-visible:ring-2 focus-visible:ring-ring/50';
   const chipPillClass = cn(
-    'flex h-[calc(var(--chrome-element-height)-2*var(--shell-spacing))] items-center gap-[var(--shell-spacing)] rounded-full bg-accent px-[var(--shell-spacing)] transition-colors group-hover:bg-accent/70',
+    'flex h-[calc(var(--chrome-element-height)-2*var(--shell-spacing))] items-center gap-[var(--shell-spacing)] rounded-(--omnibar-chip-radius,999px) bg-(--omnibar-chip-background,var(--accent)) px-[var(--shell-spacing)] transition-colors group-hover:bg-accent/70',
     variant === 'floating' && 'h-[var(--chrome-element-height)]',
   );
   const badgeClass = cn(
@@ -254,7 +254,7 @@ function OmnibarBar({ variant }: { variant: OmnibarVariant }) {
       'h-[var(--chrome-element-height)] min-w-[var(--chrome-element-height)]',
   );
   const barClass = cn(
-    'relative flex min-w-0 items-center gap-[var(--shell-spacing)] rounded-full border border-border bg-background px-[calc(var(--shell-spacing)-1px)] text-foreground shadow-none transition-colors focus-within:border-ring focus-within:ring-2 focus-within:ring-ring/30',
+    'relative flex min-w-0 items-center gap-[var(--shell-spacing)] rounded-(--omnibar-radius,999px) border border-(--omnibar-border,var(--border)) bg-(--omnibar-background,var(--background)) px-[calc(var(--shell-spacing)-1px)] text-foreground shadow-none transition-colors focus-within:border-ring focus-within:ring-2 focus-within:ring-ring/30',
     // Basis widths are the non-growing size; grow/shrink/basis-auto lets
     // the shell element's flex settings (wrapper + inner flex-1 in
     // ShellLayout) actually stretch or compress the bar in any region.

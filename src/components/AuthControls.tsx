@@ -1,5 +1,5 @@
 import { useQuery, useQueryClient } from '@tanstack/react-query';
-import { LogIn } from 'lucide-react';
+import { CircleUserRound, LogIn } from 'lucide-react';
 import { useState } from 'react';
 import { siApple, siGithub, siGoogle } from 'simple-icons';
 import { ChevronsUpDown, LayoutGrid, LogOut } from '@/components/AnimatedIcon';
@@ -66,7 +66,7 @@ function useAvailableProviders() {
  * Signed out: a Sign in button. Signed in: avatar/name/email menu with
  * provider linking and sign out.
  */
-export function AccountMenu({ variant = 'sidebar' }: { variant?: 'sidebar' | 'bar' }) {
+export function AccountMenu({ variant = 'sidebar' }: { variant?: 'sidebar' | 'bar' | 'activity' }) {
   const { data: session, isPending } = useSession();
   const trpc = useTRPC();
   const [githubDialogOpen, setGithubDialogOpen] = useState(false);
@@ -98,6 +98,19 @@ export function AccountMenu({ variant = 'sidebar' }: { variant?: 'sidebar' | 'ba
   }
 
   if (!session) {
+    if (variant === 'activity') {
+      return (
+        <Button
+          variant="ghost"
+          size="icon"
+          className="size-(--activitybar-button-size)"
+          aria-label="Sign in"
+          onClick={() => setAuthDialogOpen(true)}
+        >
+          <CircleUserRound className="size-(--activitybar-icon-size)" />
+        </Button>
+      );
+    }
     if (variant === 'bar') {
       return (
         <span className="flex items-center gap-1 [&_button]:w-auto">
@@ -159,7 +172,7 @@ export function AccountMenu({ variant = 'sidebar' }: { variant?: 'sidebar' | 'ba
 
   const menuContent = (
     <DropdownMenuContent
-      side={variant === 'bar' ? 'bottom' : isMobile ? 'bottom' : 'right'}
+      side={variant === 'activity' ? 'right' : variant === 'bar' ? 'bottom' : isMobile ? 'bottom' : 'right'}
       align="end"
       sideOffset={4}
       className="w-60"
@@ -214,20 +227,30 @@ export function AccountMenu({ variant = 'sidebar' }: { variant?: 'sidebar' | 'ba
     </DropdownMenuContent>
   );
 
-  if (variant === 'bar') {
+  if (variant !== 'sidebar') {
+    const activity = variant === 'activity';
     return (
       <>
         <DropdownMenu>
           <DropdownMenuTrigger
             render={
-              <Button variant="ghost" size="sm" className="h-7 gap-2 px-1.5" aria-label="Account" />
+              <Button
+                variant="ghost"
+                size={activity ? 'icon' : 'sm'}
+                className={activity ? 'size-(--activitybar-button-size)' : 'h-7 gap-2 px-1.5'}
+                aria-label="Account"
+              />
             }
           >
-            <Avatar className="size-6 rounded-md">
-              <AvatarFallback className="rounded-md text-[10px]">{initials}</AvatarFallback>
+            <Avatar className={activity ? 'size-6 rounded-full' : 'size-6 rounded-md'}>
+              <AvatarFallback className={activity ? 'rounded-full text-[10px]' : 'rounded-md text-[10px]'}>{initials}</AvatarFallback>
             </Avatar>
-            <span className="max-w-28 truncate text-xs font-medium">{session.user.name}</span>
-            <ChevronsUpDown className="size-3.5 text-muted-foreground" />
+            {activity ? null : (
+              <>
+                <span className="max-w-28 truncate text-xs font-medium">{session.user.name}</span>
+                <ChevronsUpDown className="size-3.5 text-muted-foreground" />
+              </>
+            )}
           </DropdownMenuTrigger>
           {menuContent}
         </DropdownMenu>
