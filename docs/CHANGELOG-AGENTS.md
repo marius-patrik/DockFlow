@@ -5192,3 +5192,8 @@ Older entries: `docs/maintenance-log-archive.md`.
   --json`. Picker for the 1-in-5 debt slots; first run:
   IllustratorPanel, `src/lib/layout.ts`, `src/server/sheet-calc.ts`.
   Unit tests 5/5, autonomy-smoke checks added.
+
+- 2026-12-27 workflow (Patrik 23:03): merge-queue completes the PR
+  flow itself — local merged-tree gates, push branch, open + merge
+  PR into `dev`, fast-forward local `dev` to GitHub. `main` + `dev`
+  branch-protected PR-only, admins included; every commit pushed.
