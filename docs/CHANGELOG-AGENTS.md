@@ -3954,3 +3954,4 @@ Older entries: `docs/maintenance-log-archive.md`.
   wiring check added; unit github-i18n + i18n-parity green.
   Remaining deep surfaces (settings/admin, orgs) annotated in
   parity; box stays open. Parity 170/176, 6 open. Client-only.
+- 2026-12-27: UX phase 46 form-error adoption wave 4 (docs/plans/ux-phase46.md): Keychain OTP paste-URI, Document create-style and Document new comment gain visible labels, required markers, inline + summary errors and focus-to-first-error; submit no longer silently disabled/no-op. New EN/CS/SK keys `keychain.otp.invalidUri`, `document.createStyleNoSelection`. Unit tests form-adoption/form-errors/i18n-parity 16/16.
