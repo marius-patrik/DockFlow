@@ -327,18 +327,18 @@
 ### Gradients
 
 - [x] Gradient panel: linear and radial types, angle, aspect ratio, reverse
-- [ ] Gradient stops: add/remove/drag, colour, opacity, location %, midpoint diamond
-- [ ] Gradient annotator on canvas: drag endpoints, midpoint, stop editing in place
-- [ ] Gradient tool (G): drag to set vector, apply to selection
-- [ ] Freeform gradient: point mode, add/move/delete colour points, spread slider
-- [ ] Freeform gradient: lines mode with connected colour stops along lines
-- [ ] Gradient mesh object: create mesh dialog rows/columns/appearance/highlight
-- [ ] Mesh tool (U): add/move/delete mesh points, colour mesh points, handles for falloff
-- [ ] Expand gradient mesh / release mesh object to paths status
+- [x] Gradient stops: add/remove/drag, colour, opacity, location %, midpoint diamond (slice 22: `gradients.ts` engine + Gradient editor/Gradient (G)/Mesh (U) tools + annotator + `illustrator.gradientOp`/`freeformOp`/`meshOp`/`gradientSample`/`applyGradient` auto-MCP)
+- [x] Gradient annotator on canvas: drag endpoints, midpoint, stop editing in place (slice 22: `gradients.ts` engine + Gradient editor/Gradient (G)/Mesh (U) tools + annotator + `illustrator.gradientOp`/`freeformOp`/`meshOp`/`gradientSample`/`applyGradient` auto-MCP)
+- [x] Gradient tool (G): drag to set vector, apply to selection (slice 22: `gradients.ts` engine + Gradient editor/Gradient (G)/Mesh (U) tools + annotator + `illustrator.gradientOp`/`freeformOp`/`meshOp`/`gradientSample`/`applyGradient` auto-MCP)
+- [x] Freeform gradient: point mode, add/move/delete colour points, spread slider (slice 22: `gradients.ts` engine + Gradient editor/Gradient (G)/Mesh (U) tools + annotator + `illustrator.gradientOp`/`freeformOp`/`meshOp`/`gradientSample`/`applyGradient` auto-MCP)
+- [x] Freeform gradient: lines mode with connected colour stops along lines (slice 22: `gradients.ts` engine + Gradient editor/Gradient (G)/Mesh (U) tools + annotator + `illustrator.gradientOp`/`freeformOp`/`meshOp`/`gradientSample`/`applyGradient` auto-MCP)
+- [x] Gradient mesh object: create mesh dialog rows/columns/appearance/highlight (slice 22: `gradients.ts` engine + Gradient editor/Gradient (G)/Mesh (U) tools + annotator + `illustrator.gradientOp`/`freeformOp`/`meshOp`/`gradientSample`/`applyGradient` auto-MCP)
+- [x] Mesh tool (U): add/move/delete mesh points, colour mesh points, handles for falloff (slice 22: `gradients.ts` engine + Gradient editor/Gradient (G)/Mesh (U) tools + annotator + `illustrator.gradientOp`/`freeformOp`/`meshOp`/`gradientSample`/`applyGradient` auto-MCP)
+- [x] Expand gradient mesh / release mesh object to paths status (slice 22: `gradients.ts` engine + Gradient editor/Gradient (G)/Mesh (U) tools + annotator + `illustrator.gradientOp`/`freeformOp`/`meshOp`/`gradientSample`/`applyGradient` auto-MCP)
 - [x] Gradient swatches saved to Swatches; gradient library sets
-- [ ] Gradient applied to stroke: within stroke / along stroke / across stroke
-- [ ] Gradient dither option; gradient printing smoothness (§21)
-- [ ] Edit gradient stops with global/spot colours preserving spot identity
+- [x] Gradient applied to stroke: within stroke / along stroke / across stroke (slice 22: `gradients.ts` engine + Gradient editor/Gradient (G)/Mesh (U) tools + annotator + `illustrator.gradientOp`/`freeformOp`/`meshOp`/`gradientSample`/`applyGradient` auto-MCP)
+- [x] Gradient dither option; gradient printing smoothness (§21) (slice 22: `gradients.ts` engine + Gradient editor/Gradient (G)/Mesh (U) tools + annotator + `illustrator.gradientOp`/`freeformOp`/`meshOp`/`gradientSample`/`applyGradient` auto-MCP)
+- [x] Edit gradient stops with global/spot colours preserving spot identity (slice 22: `gradients.ts` engine + Gradient editor/Gradient (G)/Mesh (U) tools + annotator + `illustrator.gradientOp`/`freeformOp`/`meshOp`/`gradientSample`/`applyGradient` auto-MCP)
 
 ### Patterns
 

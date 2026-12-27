@@ -4073,3 +4073,14 @@ Older entries: `docs/maintenance-log-archive.md`.
   9/9, kicad-smoke all ok. 11 parity boxes flipped
   (354 checked / 177 open).
 - 2026-12-27: UX phase 46 form-error adoption wave 4 (docs/plans/ux-phase46.md): Keychain OTP paste-URI, Document create-style and Document new comment gain visible labels, required markers, inline + summary errors and focus-to-first-error; submit no longer silently disabled/no-op. New EN/CS/SK keys `keychain.otp.invalidUri`, `document.createStyleNoSelection`. Unit tests form-adoption/form-errors/i18n-parity 16/16.
+- 2026-12-27: Vector parity slice 22 gradients depth (§8 complete):
+  stop add/remove/drag + midpoint diamonds, annotator vector/focal,
+  Gradient tool (G), freeform points/lines + spread, gradient mesh
+  (rows/cols/appearance/highlight, Mesh tool (U), expand/release),
+  stroke within/along/across, deterministic dither, global/spot
+  stops + tint; pure `src/lib/illustrator/gradients.ts`, sampling in
+  `paintColorAt` (WebGPU/canvas/SVG agree, SVG exact round-trip via
+  `data-dockflow-gradient`), Gradient editor panel, 5 new
+  `illustrator.*` auto-MCP procedures. Verified unit tests 12/12 new
+  (38/38 combined), illustrator smoke all ok incl. slice-22 checks.
+  Parity 361 → 372/714 checked.
