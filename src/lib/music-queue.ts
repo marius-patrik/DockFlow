@@ -11,6 +11,15 @@ export interface MusicQueueItem {
   /** Playable URL snapshot (preview/remote); server tracks resolve by id. */
   url: string | null;
   durationMs: number | null;
+  /** How the item entered the queue (slice 31); absent = context for
+   * queues persisted before origins existed. */
+  origin?: MusicQueueOrigin | undefined;
+}
+
+export type MusicQueueOrigin = 'context' | 'queued' | 'autoplay';
+
+export function queueItemOrigin(item: MusicQueueItem): MusicQueueOrigin {
+  return item.origin ?? 'context';
 }
 
 export type MusicRepeat = 'off' | 'all' | 'one';
@@ -123,4 +132,83 @@ export function shuffleQueue(
 
 export function queueDurationMs(items: MusicQueueItem[]): number {
   return items.reduce((sum, item) => sum + (item.durationMs ?? 0), 0);
+}
+
+/** Mark a fresh context (album/playlist/artist/radio/library set). */
+export function contextQueueItems(items: MusicQueueItem[]): MusicQueueItem[] {
+  return items.map((item) => ({ ...item, origin: 'context' as const }));
+}
+
+/** End of the contiguous manual-queue block after the current item. */
+export function queuedBlockEnd(state: MusicQueueState): number {
+  let end = state.currentIndex + 1;
+  while (end < state.items.length) {
+    const item = state.items[end];
+    if (!item || queueItemOrigin(item) !== 'queued') break;
+    end += 1;
+  }
+  return end;
+}
+
+/** Play-next / add-to-queue (slice 31): both append FIFO to the manual
+ * block after current, so queued items play before the context resumes
+ * and no context item is skipped. With nothing playing, appends. */
+export function enqueueQueueItem(
+  state: MusicQueueState,
+  item: MusicQueueItem,
+): MusicQueueState {
+  const queued = { ...item, origin: 'queued' as const };
+  if (state.currentIndex < 0 || state.items.length === 0)
+    return { ...state, items: [...state.items, queued] };
+  const items = [...state.items];
+  items.splice(queuedBlockEnd(state), 0, queued);
+  return { ...state, items };
+}
+
+export interface QueueTiming {
+  totalMs: number;
+  /** Current remainder + everything upcoming (known durations only). */
+  remainingMs: number;
+  remainingCount: number;
+  queuedAhead: number;
+  contextAhead: number;
+  unknownDurationCount: number;
+  /** Projected end epoch ms; null when repeat keeps it going or empty. */
+  endsAtMs: number | null;
+  /** Context label playback resumes after the manual block, if any. */
+  resumesContextLabel: string;
+}
+
+export function queueTiming(
+  state: MusicQueueState,
+  positionMs = 0,
+  nowMs = Date.now(),
+): QueueTiming {
+  const totalMs = queueDurationMs(state.items);
+  const upcoming = state.items.slice(state.currentIndex + 1);
+  const current = state.currentIndex >= 0 ? state.items[state.currentIndex] : undefined;
+  const currentRemaining =
+    current?.durationMs != null
+      ? Math.max(0, current.durationMs - Math.max(0, positionMs))
+      : 0;
+  const remainingMs = currentRemaining + queueDurationMs(upcoming);
+  const queuedAhead = upcoming.filter((i) => queueItemOrigin(i) === 'queued').length;
+  const contextAhead = upcoming.filter((i) => queueItemOrigin(i) === 'context').length;
+  const unknownDurationCount = [current, ...upcoming].filter(
+    (i) => i != null && i.durationMs == null,
+  ).length;
+  const endsAtMs =
+    state.repeat === 'off' && (current != null || upcoming.length > 0)
+      ? nowMs + remainingMs
+      : null;
+  return {
+    totalMs,
+    remainingMs,
+    remainingCount: upcoming.length,
+    queuedAhead,
+    contextAhead,
+    unknownDurationCount,
+    endsAtMs,
+    resumesContextLabel: queuedAhead > 0 && contextAhead > 0 ? state.contextLabel : '',
+  };
 }
