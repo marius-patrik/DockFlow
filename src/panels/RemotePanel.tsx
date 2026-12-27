@@ -38,6 +38,8 @@ export function RemotePanel() {
   const [hostName, setHostName] = useState('');
   const [hostAddress, setHostAddress] = useState('');
   const [hostUser, setHostUser] = useState('');
+  const [netcheck, setNetcheck] = useState<string | null>(null);
+  const [taildropTarget, setTaildropTarget] = useState('');
 
   const status = useQuery({
     ...trpc.remote.tailscaleStatus.queryOptions(),
@@ -101,6 +103,41 @@ export function RemotePanel() {
         invalidate();
         toast.add({ title: t('remote.peerAdded') });
       },
+      onError,
+    }),
+  );
+  const netcheckMut = useMutation(
+    trpc.remote.tailscaleNetcheck.mutationOptions({
+      onSuccess: (d) =>
+        setNetcheck(
+          [
+            d.report.nearestDerp ? `DERP ${d.report.nearestDerp}` : '',
+            d.report.udp === null ? '' : `UDP ${d.report.udp}`,
+            d.report.derpLatencyMs
+              .slice(0, 3)
+              .map((r) => `${r.region} ${r.latencyMs}ms`)
+              .join(' · '),
+          ]
+            .filter(Boolean)
+            .join(' — ') || d.report.raw.split('\n')[0],
+        ),
+      onError,
+    }),
+  );
+  const taildropReceive = useMutation(
+    trpc.remote.taildropReceive.mutationOptions({
+      onSuccess: (d) =>
+        toast.add({
+          title: d.received.length
+            ? d.received.map((f) => f.name).join(', ')
+            : t('remote.taildropNone'),
+        }),
+      onError,
+    }),
+  );
+  const taildropSend = useMutation(
+    trpc.remote.taildropSend.mutationOptions({
+      onSuccess: () => toast.add({ title: t('remote.taildropSent') }),
       onError,
     }),
   );
@@ -216,6 +253,19 @@ export function RemotePanel() {
                 ) : null}
               </div>
               {ts.note ? <p className="text-xs text-muted-foreground">{ts.note}</p> : null}
+              {ts.keyExpiryState === 'soon' || ts.keyExpiryState === 'expired' ? (
+                <p className="text-sm text-destructive">
+                  {t('remote.keyExpiryWarning', { days: ts.keyExpiryDaysLeft ?? 0 })}
+                </p>
+              ) : null}
+              {ts.socks5 ? (
+                <p className="text-xs text-muted-foreground">
+                  {t('remote.socks5')}: {ts.socks5}
+                  {ts.daemonRestarts
+                    ? ` · ${t('remote.daemonRestarts', { count: ts.daemonRestarts })}`
+                    : ''}
+                </p>
+              ) : null}
               {ts.authUrl && !ts.loggedIn ? (
                 <p className="text-sm">
                   {t('remote.finishLogin')}{' '}
@@ -342,6 +392,59 @@ export function RemotePanel() {
                       />
                       {t('remote.shieldsUp')}
                     </label>
+                  </div>
+                  <div className="flex flex-col gap-2">
+                    <h3 className="text-sm font-semibold">{t('remote.diagnostics')}</h3>
+                    <div className="flex flex-wrap items-center gap-2">
+                      <Button
+                        variant="outline"
+                        size="sm"
+                        disabled={netcheckMut.isPending}
+                        onClick={() => netcheckMut.mutate()}
+                      >
+                        {t('remote.netcheck')}
+                      </Button>
+                      {netcheck ? (
+                        <span className="text-sm text-muted-foreground">{netcheck}</span>
+                      ) : null}
+                    </div>
+                    <h3 className="text-sm font-semibold">{t('remote.taildrop')}</h3>
+                    <div className="flex flex-wrap items-center gap-2">
+                      <Input
+                        value={taildropTarget}
+                        onChange={(e) => setTaildropTarget(e.target.value)}
+                        placeholder={t('remote.taildropTarget')}
+                        aria-label={t('remote.taildropTarget')}
+                        className="w-52"
+                      />
+                      <label className="text-sm">
+                        <input
+                          type="file"
+                          className="hidden"
+                          onChange={async (e) => {
+                            const file = e.target.files?.[0];
+                            if (!file || !taildropTarget) return;
+                            const buf = new Uint8Array(await file.arrayBuffer());
+                            let bin = '';
+                            for (const b of buf) bin += String.fromCharCode(b);
+                            taildropSend.mutate({
+                              target: taildropTarget,
+                              name: file.name,
+                              contentBase64: btoa(bin),
+                            });
+                          }}
+                        />
+                        <span className="cursor-pointer underline">{t('remote.taildropSend')}</span>
+                      </label>
+                      <Button
+                        variant="outline"
+                        size="sm"
+                        disabled={taildropReceive.isPending}
+                        onClick={() => taildropReceive.mutate()}
+                      >
+                        {t('remote.taildropReceive')}
+                      </Button>
+                    </div>
                   </div>
                   <div>
                     <h3 className="mb-2 text-sm font-semibold">

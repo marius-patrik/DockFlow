@@ -9,6 +9,12 @@ export const WHATS_NEW: WhatsNewEntry[] = [
   {
     date: '2026-12-27',
     title:
+      'Remote tab gains netcheck diagnostics, Taildrop file send/receive, key-expiry warnings, and a supervised managed Tailscale daemon with SOCKS5 tailnet egress',
+    surface: 'Remote',
+  },
+  {
+    date: '2026-12-27',
+    title:
       'New Remote tab: connect Dockflow to your Tailscale tailnet (managed client, login or auth key), share it over HTTPS to open on any tailnet device by link or QR, manage peers/exit node/Funnel, and manage SSH hosts in the same place — peers become SSH hosts in one click',
     surface: 'Remote',
   },

@@ -1,6 +1,6 @@
 # Remote — Tailscale client + SSH hosts, one tab
 
-Status: slice 1 implemented (detection, managed install, per-account
+Status: slices 1–2 implemented (slice 2: netcheck diagnostics, whois, Taildrop send/receive, supervised managed daemon with restart backoff + per-account SOCKS5 tailnet egress, key-expiry warnings) (detection, managed install, per-account
 userspace daemon, login by URL or auth key, status/peers, ping, serve
 HTTPS for Dockflow, funnel opt-in, exit node, DNS readout, logout;
 Remote panel merging Tailscale + SSH host management).
@@ -99,3 +99,14 @@ Serve is tailnet-only. Auth keys never leave the server or appear in
 responses/logs; CLI argv only, no shell interpolation; peer hostnames
 validated before becoming SSH hosts. Managed install downloads only
 from `pkgs.tailscale.com` over HTTPS with a size cap.
+
+## Slice 2 additions
+
+`remote.tailscaleNetcheck` (DERP latency/UDP/IP/captive-portal parsed),
+`remote.tailscaleWhois`, `remote.taildropSend` (≤10 MB, basename-only),
+`remote.taildropWaiting`, `remote.taildropReceive` (into
+`data/tailscale/<userId>/taildrop-in/`). Managed daemon is supervised:
+crash restarts with capped backoff (max 10), restart count + uptime in
+status; userspace daemon also listens SOCKS5 on a deterministic
+per-account localhost port for tailnet egress. Key expiry within
+14 days (or expired) warns plainly in the panel.

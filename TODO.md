@@ -1,5 +1,11 @@
 # TODO
 
+## Remote/Tailscale
+
+- [x] Slice 1: managed client, login, serve/funnel, peers, Remote tab
+- [x] Slice 2: netcheck, whois, Taildrop, daemon supervision/SOCKS5, key-expiry warnings
+- [ ] Slice 3 candidates: serve multiple services, account switching, subnet-route approval readout
+
 ## Social login credentials (code done, credentials pending)
 
 GitHub connects today via the `gh` CLI device flow (account menu →
