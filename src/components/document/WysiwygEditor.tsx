@@ -54,6 +54,13 @@ import { Slider } from '@/components/ui/slider';
 import type { PageSetup } from '@/lib/document';
 import { type ChangeCaseMode, changeCase } from '@/lib/document/change-case';
 import {
+  BULLET_STYLES,
+  BULLET_SYMBOLS,
+  listFormatStyle,
+  NUMBER_FORMATS,
+  normalizeListFormat,
+} from '@/lib/document/list-format';
+import {
   ADD_SPACE_AFTER_PT,
   ADD_SPACE_BEFORE_PT,
   BORDER_PRESETS,
@@ -322,6 +329,44 @@ const ParagraphFormatExtension = Extension.create({
   },
 });
 
+/**
+ * List formatting attrs (bullet glyph library / custom symbol,
+ * numbering format, legal multilevel) on bulletList + orderedList.
+ * Rendering is one inline list-style derived by listFormatStyle;
+ * data attrs carry the values through HTML. Ordered `start` is
+ * Tiptap's own attr (restart numbering).
+ */
+const ListFormatExtension = Extension.create({
+  name: 'listFormat',
+  addGlobalAttributes() {
+    return (['bulletList', 'orderedList'] as const).map((type) => ({
+      types: [type],
+      attributes: Object.fromEntries(
+        (['listStyle', 'bulletSymbol', 'multilevel'] as const).map((attr) => [
+          attr,
+          {
+            default: attr === 'multilevel' ? false : null,
+            parseHTML: (element: HTMLElement) => {
+              const raw = element.getAttribute(`data-${attr}`);
+              if (raw === null) return attr === 'multilevel' ? false : null;
+              return attr === 'multilevel' ? raw === 'true' : raw;
+            },
+            renderHTML: (attributes: Record<string, unknown>) => {
+              const value = attributes[attr];
+              if (value === null || value === undefined || value === false) return {};
+              const style = listFormatStyle(
+                normalizeListFormat(attributes),
+                type === 'orderedList',
+              );
+              return { [`data-${attr}`]: String(value), ...(style ? { style } : {}) };
+            },
+          },
+        ]),
+      ),
+    }));
+  },
+});
+
 /** Word's standard font-colour palette (name, hex). */
 const FONT_COLOURS: Array<[string, string]> = [
   ['Black', '#000000'],
@@ -430,6 +475,7 @@ export function WysiwygEditor({
       SmallCaps,
       HiddenText,
       ParagraphFormatExtension,
+      ListFormatExtension,
       Image.configure({ allowBase64: true }),
       TableKit.configure({ table: { resizable: true } }),
       TaskList,
@@ -799,21 +845,102 @@ export function WysiwygEditor({
             checked: editor.isActive('code'),
             onSelect: () => chain().toggleCode().run(),
           },
-          {
-            id: 'document.bullet-list',
-            label: t('document.bulletList', 'Bullet list'),
-            icon: toolbarAnimatedIcon(ListIcon),
-            checked: editor.isActive('bulletList'),
-            separatorBefore: true,
-            onSelect: () => chain().toggleBulletList().run(),
-          },
-          {
-            id: 'document.ordered-list',
-            label: t('document.orderedList', 'Numbered list'),
-            icon: ListOrdered,
-            checked: editor.isActive('orderedList'),
-            onSelect: () => chain().toggleOrderedList().run(),
-          },
+          (() => {
+            const bulletFormat = normalizeListFormat(editor.getAttributes('bulletList'));
+            const applyBullet = (patch: Record<string, unknown>) => {
+              if (!editor.isActive('bulletList')) chain().toggleBulletList().run();
+              chain().updateAttributes('bulletList', patch).run();
+            };
+            return {
+              id: 'document.bullet-list',
+              label: t('document.bulletList', 'Bullet list'),
+              icon: toolbarAnimatedIcon(ListIcon),
+              checked: editor.isActive('bulletList'),
+              separatorBefore: true,
+              submenu: [
+                {
+                  id: 'document.bullet-list.toggle',
+                  label: t('document.bulletList', 'Bullet list'),
+                  checked: editor.isActive('bulletList'),
+                  onSelect: () => chain().toggleBulletList().run(),
+                },
+                ...BULLET_STYLES.map((style) => ({
+                  id: `document.bullet-style.${style.id}`,
+                  label: `${style.symbol || '∅'}  ${style.label}`,
+                  separatorBefore: style.id === 'disc',
+                  checked:
+                    editor.isActive('bulletList') &&
+                    !bulletFormat.bulletSymbol &&
+                    (bulletFormat.bulletStyle ?? 'disc') === style.id,
+                  onSelect: () =>
+                    applyBullet({
+                      listStyle: style.id === 'disc' ? null : style.id,
+                      bulletSymbol: null,
+                    }),
+                })),
+                ...BULLET_SYMBOLS.map((symbol) => ({
+                  id: `document.bullet-symbol.${symbol}`,
+                  label: `${t('document.defineBullet', 'Define bullet')}: ${symbol}`,
+                  separatorBefore: symbol === BULLET_SYMBOLS[0],
+                  checked: bulletFormat.bulletSymbol === symbol,
+                  onSelect: () => applyBullet({ bulletSymbol: symbol, listStyle: null }),
+                })),
+              ],
+            };
+          })(),
+          (() => {
+            const numberFormat = normalizeListFormat(editor.getAttributes('orderedList'));
+            const applyNumber = (patch: Record<string, unknown>) => {
+              if (!editor.isActive('orderedList')) chain().toggleOrderedList().run();
+              chain().updateAttributes('orderedList', patch).run();
+            };
+            return {
+              id: 'document.ordered-list',
+              label: t('document.orderedList', 'Numbered list'),
+              icon: ListOrdered,
+              checked: editor.isActive('orderedList'),
+              submenu: [
+                {
+                  id: 'document.ordered-list.toggle',
+                  label: t('document.orderedList', 'Numbered list'),
+                  checked: editor.isActive('orderedList'),
+                  onSelect: () => chain().toggleOrderedList().run(),
+                },
+                ...NUMBER_FORMATS.map((format) => ({
+                  id: `document.number-format.${format.id}`,
+                  label: format.label,
+                  separatorBefore: format.id === 'decimal',
+                  checked:
+                    editor.isActive('orderedList') &&
+                    !numberFormat.multilevel &&
+                    (numberFormat.numberFormat ?? 'decimal') === format.id,
+                  onSelect: () =>
+                    applyNumber({
+                      listStyle: format.id === 'decimal' ? null : format.id,
+                      multilevel: false,
+                    }),
+                })),
+                {
+                  id: 'document.multilevel',
+                  label: t('document.multilevelList', 'Multilevel (1. / 1.1 / 1.1.1)'),
+                  separatorBefore: true,
+                  checked: editor.isActive('orderedList') && numberFormat.multilevel,
+                  onSelect: () =>
+                    applyNumber({ multilevel: !numberFormat.multilevel, listStyle: null }),
+                },
+                ...[1, 2, 5, 10].map((start) => ({
+                  id: `document.number-start.${start}`,
+                  label:
+                    start === 1
+                      ? t('document.restartNumbering', 'Restart numbering at 1')
+                      : `${t('document.startNumberingAt', 'Start numbering at')} ${start}`,
+                  separatorBefore: start === 1,
+                  checked: editor.isActive('orderedList') && (numberFormat.start ?? 1) === start,
+                  onSelect: () => applyNumber({ start }),
+                })),
+              ],
+            };
+          })(),
           {
             id: 'document.task-list',
             label: t('document.taskList', 'Task list'),
