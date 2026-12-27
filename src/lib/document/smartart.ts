@@ -8,11 +8,7 @@
  * view and the server document.insert.smartArt* procedures
  * (auto-MCP). Contract: docs/plans/document-smartart.md.
  */
-import {
-  type DocumentShape,
-  iconDefinition,
-  normalizeDocumentShape,
-} from './shapes';
+import { type DocumentShape, iconDefinition, normalizeDocumentShape } from './shapes';
 
 export const SMARTART_CATEGORIES = [
   'list',
@@ -107,15 +103,27 @@ export const SMARTART_COLOUR_SCHEMES: SmartArtColourScheme[] = [
   },
   {
     id: 'blue',
-    colours: [colour('#2e75b6', '#1f4e79'), colour('#5b9bd5', '#2e75b6'), colour('#9dc3e6', '#5b9bd5', '#1f4e79')],
+    colours: [
+      colour('#2e75b6', '#1f4e79'),
+      colour('#5b9bd5', '#2e75b6'),
+      colour('#9dc3e6', '#5b9bd5', '#1f4e79'),
+    ],
   },
   {
     id: 'green',
-    colours: [colour('#548235', '#375623'), colour('#70ad47', '#548235'), colour('#a9d08e', '#70ad47', '#375623')],
+    colours: [
+      colour('#548235', '#375623'),
+      colour('#70ad47', '#548235'),
+      colour('#a9d08e', '#70ad47', '#375623'),
+    ],
   },
   {
     id: 'warm',
-    colours: [colour('#c55a11', '#833c00'), colour('#ed7d31', '#c55a11'), colour('#f4b183', '#ed7d31', '#833c00')],
+    colours: [
+      colour('#c55a11', '#833c00'),
+      colour('#ed7d31', '#c55a11'),
+      colour('#f4b183', '#ed7d31', '#833c00'),
+    ],
   },
   {
     id: 'greyscale',
@@ -153,14 +161,54 @@ const SAMPLE_ICONS = ['check', 'star', 'heart', 'zap', 'shield', 'globe', 'bell'
 export function sampleSmartArtItems(layoutId: string): SmartArtItem[] {
   const category = smartArtLayout(layoutId).category;
   const texts: Record<SmartArtCategory, [string, number][]> = {
-    list: [['First item', 0], ['Second item', 0], ['Third item', 0]],
-    process: [['Plan', 0], ['Build', 0], ['Review', 0], ['Ship', 0]],
-    cycle: [['Plan', 0], ['Do', 0], ['Check', 0], ['Act', 0]],
-    hierarchy: [['Director', 0], ['Manager', 1], ['Manager', 1], ['Team', 2], ['Team', 2]],
-    relationship: [['Core', 0], ['People', 0], ['Process', 0], ['Tools', 0], ['Data', 0]],
-    matrix: [['Strengths', 0], ['Weaknesses', 0], ['Opportunities', 0], ['Threats', 0]],
-    pyramid: [['Vision', 0], ['Strategy', 0], ['Tactics', 0], ['Tasks', 0]],
-    picture: [['Discover', 0], ['Design', 0], ['Deliver', 0]],
+    list: [
+      ['First item', 0],
+      ['Second item', 0],
+      ['Third item', 0],
+    ],
+    process: [
+      ['Plan', 0],
+      ['Build', 0],
+      ['Review', 0],
+      ['Ship', 0],
+    ],
+    cycle: [
+      ['Plan', 0],
+      ['Do', 0],
+      ['Check', 0],
+      ['Act', 0],
+    ],
+    hierarchy: [
+      ['Director', 0],
+      ['Manager', 1],
+      ['Manager', 1],
+      ['Team', 2],
+      ['Team', 2],
+    ],
+    relationship: [
+      ['Core', 0],
+      ['People', 0],
+      ['Process', 0],
+      ['Tools', 0],
+      ['Data', 0],
+    ],
+    matrix: [
+      ['Strengths', 0],
+      ['Weaknesses', 0],
+      ['Opportunities', 0],
+      ['Threats', 0],
+    ],
+    pyramid: [
+      ['Vision', 0],
+      ['Strategy', 0],
+      ['Tactics', 0],
+      ['Tasks', 0],
+    ],
+    picture: [
+      ['Discover', 0],
+      ['Design', 0],
+      ['Deliver', 0],
+    ],
   };
   return texts[category].map(([text, level], index) => ({
     id: `item-${index + 1}`,
@@ -220,7 +268,10 @@ export function defaultSmartArt(layoutId = 'vertical-list'): DocumentSmartArt {
 }
 
 /** Change layout / colours / style, keeping every item (Word behaviour). */
-export function changeSmartArtLayout(graphic: DocumentSmartArt, layoutId: string): DocumentSmartArt {
+export function changeSmartArtLayout(
+  graphic: DocumentSmartArt,
+  layoutId: string,
+): DocumentSmartArt {
   return normalizeSmartArt({ ...graphic, layoutId });
 }
 
@@ -251,7 +302,10 @@ export function addSmartArtItem(
 
 export function removeSmartArtItem(graphic: DocumentSmartArt, index: number): DocumentSmartArt {
   if (graphic.items.length <= 1) return normalizeSmartArt(graphic);
-  return withItems(graphic, graphic.items.filter((_, i) => i !== index));
+  return withItems(
+    graphic,
+    graphic.items.filter((_, i) => i !== index),
+  );
 }
 
 export function moveSmartArtItem(
@@ -331,7 +385,9 @@ const PAD = 36;
 
 export function smartArtGeometry(input: DocumentSmartArt): SmartArtGeometry {
   const graphic = normalizeSmartArt(input);
-  const height = Math.round(Math.min(1200, Math.max(300, (graphic.heightCm / graphic.widthCm) * W)));
+  const height = Math.round(
+    Math.min(1200, Math.max(300, (graphic.heightCm / graphic.widthCm) * W)),
+  );
   const items = graphic.items;
   const n = items.length;
   const nodes: SmartArtNode[] = [];
@@ -357,10 +413,24 @@ export function smartArtGeometry(input: DocumentSmartArt): SmartArtGeometry {
     const h = (innerH - gap * (n - 1)) / n;
     items.forEach((item, i) => {
       const inset = indent ? item.level * 70 : (n - 1 - i) * 26;
-      node(i, PAD + inset, PAD + i * (h + gap), innerW - inset * (indent ? 1 : 2), h, shape,
+      node(
+        i,
+        PAD + inset,
+        PAD + i * (h + gap),
+        innerW - inset * (indent ? 1 : 2),
+        h,
+        shape,
         shape === 'trapezoid'
-          ? { points: [[PAD + inset + 40, PAD + i * (h + gap)], [W - PAD - inset - 40, PAD + i * (h + gap)], [W - PAD - inset, PAD + i * (h + gap) + h], [PAD + inset, PAD + i * (h + gap) + h]] }
-          : {});
+          ? {
+              points: [
+                [PAD + inset + 40, PAD + i * (h + gap)],
+                [W - PAD - inset - 40, PAD + i * (h + gap)],
+                [W - PAD - inset, PAD + i * (h + gap) + h],
+                [PAD + inset, PAD + i * (h + gap) + h],
+              ],
+            }
+          : {},
+      );
     });
   };
   const columns = (shape: SmartArtNodeShape, arrows: boolean) => {
@@ -370,10 +440,16 @@ export function smartArtGeometry(input: DocumentSmartArt): SmartArtGeometry {
     const y = cy - h / 2;
     items.forEach((_, i) => {
       node(i, PAD + i * (w + gap), y, w, h, shape);
-      if (arrows && i > 0) link(PAD + i * (w + gap) - gap + 4, cy, PAD + i * (w + gap) - 4, cy, true);
+      if (arrows && i > 0)
+        link(PAD + i * (w + gap) - gap + 4, cy, PAD + i * (w + gap) - 4, cy, true);
     });
   };
-  const around = (shape: SmartArtNodeShape, centreFirst: boolean, arrows: boolean, icons = false) => {
+  const around = (
+    shape: SmartArtNodeShape,
+    centreFirst: boolean,
+    arrows: boolean,
+    icons = false,
+  ) => {
     const start = centreFirst ? 1 : 0;
     const count = n - start;
     if (centreFirst) {
@@ -414,7 +490,14 @@ export function smartArtGeometry(input: DocumentSmartArt): SmartArtGeometry {
     const w = (innerW - gap * (cols - 1)) / cols;
     const h = (height - PAD - top - gap * (rowsCount - 1)) / rowsCount;
     for (let k = 0; k < count; k += 1) {
-      node(start + k, PAD + (k % cols) * (w + gap), top + Math.floor(k / cols) * (h + gap), w, h, 'rect');
+      node(
+        start + k,
+        PAD + (k % cols) * (w + gap),
+        top + Math.floor(k / cols) * (h + gap),
+        w,
+        h,
+        'rect',
+      );
     }
   };
   const pyramid = (inverted: boolean, segmented: boolean) => {
@@ -428,12 +511,20 @@ export function smartArtGeometry(input: DocumentSmartArt): SmartArtGeometry {
       const topW = segmented ? innerW * (0.06 + 0.94 * topFrac) : w - 70;
       const botW = segmented ? innerW * (0.06 + 0.94 * frac) : w;
       node(i, cx - botW / 2, y, botW, h, 'segment', {
-        points: [[cx - topW / 2, y], [cx + topW / 2, y], [cx + botW / 2, y + h], [cx - botW / 2, y + h]],
+        points: [
+          [cx - topW / 2, y],
+          [cx + topW / 2, y],
+          [cx + botW / 2, y + h],
+          [cx - botW / 2, y + h],
+        ],
       });
     });
   };
   const tree = (horizontal: boolean) => {
-    interface TreeNode { index: number; children: TreeNode[] }
+    interface TreeNode {
+      index: number;
+      children: TreeNode[];
+    }
     const roots: TreeNode[] = [];
     const stack: TreeNode[] = [];
     items.forEach((item, index) => {
@@ -445,7 +536,10 @@ export function smartArtGeometry(input: DocumentSmartArt): SmartArtGeometry {
       stack.length = item.level + 1;
     });
     let leaf = 0;
-    const leaves = Math.max(1, items.filter((_, i) => !items[i + 1] || items[i + 1].level <= items[i].level).length);
+    const leaves = Math.max(
+      1,
+      items.filter((_, i) => !items[i + 1] || items[i + 1].level <= items[i].level).length,
+    );
     const maxDepth = Math.max(...items.map((i) => i.level)) + 1;
     const place = (entry: TreeNode): number => {
       const depth = items[entry.index].level;
@@ -478,11 +572,21 @@ export function smartArtGeometry(input: DocumentSmartArt): SmartArtGeometry {
   };
 
   switch (graphic.layoutId) {
-    case 'vertical-list': rows('rounded', true); break;
-    case 'trapezoid-list': rows('trapezoid', false); break;
-    case 'horizontal-list': columns('rounded', false); break;
-    case 'basic-process': columns('rounded', true); break;
-    case 'chevron-process': columns('chevron', false); break;
+    case 'vertical-list':
+      rows('rounded', true);
+      break;
+    case 'trapezoid-list':
+      rows('trapezoid', false);
+      break;
+    case 'horizontal-list':
+      columns('rounded', false);
+      break;
+    case 'basic-process':
+      columns('rounded', true);
+      break;
+    case 'chevron-process':
+      columns('chevron', false);
+      break;
     case 'step-up-process': {
       const gap = 30;
       const w = (innerW - gap * (n - 1)) / n;
@@ -494,10 +598,18 @@ export function smartArtGeometry(input: DocumentSmartArt): SmartArtGeometry {
       });
       break;
     }
-    case 'basic-cycle': around('circle', false, true); break;
-    case 'block-cycle': around('rounded', false, true); break;
-    case 'radial-cycle': around('circle', true, true); break;
-    case 'radial-relationship': around('rounded', true, false); break;
+    case 'basic-cycle':
+      around('circle', false, true);
+      break;
+    case 'block-cycle':
+      around('rounded', false, true);
+      break;
+    case 'radial-cycle':
+      around('circle', true, true);
+      break;
+    case 'radial-relationship':
+      around('rounded', true, false);
+      break;
     case 'converging':
     case 'diverging': {
       const d = Math.min(innerW, innerH) * 0.36;
@@ -518,15 +630,33 @@ export function smartArtGeometry(input: DocumentSmartArt): SmartArtGeometry {
       }
       break;
     }
-    case 'org-chart': tree(false); break;
-    case 'horizontal-hierarchy': tree(true); break;
-    case 'table-hierarchy': rows('rect', true); break;
-    case 'basic-matrix': grid(false); break;
-    case 'grid-matrix': grid(false); break;
-    case 'titled-matrix': grid(n > 1); break;
-    case 'basic-pyramid': pyramid(false, false); break;
-    case 'inverted-pyramid': pyramid(true, false); break;
-    case 'segmented-pyramid': pyramid(false, true); break;
+    case 'org-chart':
+      tree(false);
+      break;
+    case 'horizontal-hierarchy':
+      tree(true);
+      break;
+    case 'table-hierarchy':
+      rows('rect', true);
+      break;
+    case 'basic-matrix':
+      grid(false);
+      break;
+    case 'grid-matrix':
+      grid(false);
+      break;
+    case 'titled-matrix':
+      grid(n > 1);
+      break;
+    case 'basic-pyramid':
+      pyramid(false, false);
+      break;
+    case 'inverted-pyramid':
+      pyramid(true, false);
+      break;
+    case 'segmented-pyramid':
+      pyramid(false, true);
+      break;
     case 'picture-list': {
       const gap = 18;
       const h = (innerH - gap * (n - 1)) / n;
@@ -549,8 +679,11 @@ export function smartArtGeometry(input: DocumentSmartArt): SmartArtGeometry {
       });
       break;
     }
-    case 'picture-cycle': around('circle', false, true, true); break;
-    default: rows('rounded', true);
+    case 'picture-cycle':
+      around('circle', false, true, true);
+      break;
+    default:
+      rows('rounded', true);
   }
   return { width: W, height, nodes, connectors };
 }
@@ -604,7 +737,9 @@ export function smartArtSvg(input: DocumentSmartArt): string {
           (entry, i) =>
             `<linearGradient id="sa-grad-${i}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${shade(entry.fill, 1.18)}"/><stop offset="1" stop-color="${shade(entry.fill, 0.82)}"/></linearGradient>`,
         )
-        .join('')}<filter id="sa-shadow" x="-20%" y="-20%" width="140%" height="140%"><feDropShadow dx="3" dy="4" stdDeviation="4" flood-opacity="0.3"/></filter><marker id="sa-arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M1 1 L9 5 L1 9 Z" fill="#595959"/></marker></defs>`
+        .join(
+          '',
+        )}<filter id="sa-shadow" x="-20%" y="-20%" width="140%" height="140%"><feDropShadow dx="3" dy="4" stdDeviation="4" flood-opacity="0.3"/></filter><marker id="sa-arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M1 1 L9 5 L1 9 Z" fill="#595959"/></marker></defs>`
     : `<defs><marker id="sa-arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M1 1 L9 5 L1 9 Z" fill="#595959"/></marker></defs>`;
   const connectorSvg = geometry.connectors
     .map(
@@ -617,7 +752,11 @@ export function smartArtSvg(input: DocumentSmartArt): string {
       const item = graphic.items[entry.itemIndex];
       const paletteIndex = entry.itemIndex % scheme.colours.length;
       const palette = scheme.colours[paletteIndex];
-      const fill = outlineOnly ? '#ffffff' : polished ? `url(#sa-grad-${paletteIndex})` : palette.fill;
+      const fill = outlineOnly
+        ? '#ffffff'
+        : polished
+          ? `url(#sa-grad-${paletteIndex})`
+          : palette.fill;
       const stroke = outlineOnly ? palette.fill : palette.outline;
       const strokeWidth = graphic.styleId === 'intense' ? 5 : outlineOnly ? 4 : 2.5;
       const common = `fill="${fill}" stroke="${stroke}" stroke-width="${strokeWidth}"${polished ? ' filter="url(#sa-shadow)"' : ''}`;
@@ -665,7 +804,12 @@ export function smartArtSvg(input: DocumentSmartArt): string {
       return shapeSvg + textSvg;
     })
     .join('');
-  const label = graphic.altText || graphic.items.map((item) => item.text).filter(Boolean).join(', ');
+  const label =
+    graphic.altText ||
+    graphic.items
+      .map((item) => item.text)
+      .filter(Boolean)
+      .join(', ');
   return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${geometry.width} ${geometry.height}" role="img" aria-label="${escapeXml(label)}">${defs}${connectorSvg}${nodeSvg}</svg>`;
 }
 

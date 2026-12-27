@@ -97,7 +97,9 @@ describe('document smartart', () => {
     for (const styleId of ['simple', 'polished', 'intense', 'outline'] as const) {
       expect(smartArtSvg({ ...graphic, styleId })).toContain('<svg');
     }
-    expect(smartArtSvg({ ...graphic, colourSchemeId: 'greyscale', styleId: 'simple' })).toContain('#404040');
+    expect(smartArtSvg({ ...graphic, colourSchemeId: 'greyscale', styleId: 'simple' })).toContain(
+      '#404040',
+    );
   });
 
   test('convert to text outline and to shapes', () => {
