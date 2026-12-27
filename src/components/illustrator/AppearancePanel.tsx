@@ -59,6 +59,7 @@ import {
   type VectorNode,
 } from '@/lib/illustrator/model';
 import { GradientEditor } from './GradientEditor';
+import { PatternEditor } from './PatternEditor';
 
 const BLEND_MODES: BlendMode[] = [
   'normal',
@@ -220,50 +221,7 @@ function PaintEditor({
       {paint.type === 'gradient' && (
         <GradientEditor paint={paint} swatches={swatches} isStroke={isStroke} onChange={onChange} />
       )}
-      {paint.type === 'pattern' && (
-        <div className="space-y-2">
-          <select
-            className="h-7 w-full rounded border bg-background px-1 text-xs"
-            aria-label="Pattern motif"
-            value={paint.motif}
-            onChange={(event) => onChange({ ...paint, motif: event.target.value as PatternMotif })}
-          >
-            {(['stripes', 'dots', 'checker', 'crosshatch', 'grid'] as PatternMotif[]).map(
-              (motif) => (
-                <option key={motif} value={motif} className="capitalize">
-                  {motif}
-                </option>
-              ),
-            )}
-          </select>
-          <ColorPicker
-            value={paint.foreground}
-            label="Pattern foreground"
-            onChange={(foreground) => onChange({ ...paint, foreground })}
-          />
-          <ColorPicker
-            value={paint.background ?? '#ffffff'}
-            label="Pattern background"
-            onChange={(background) => onChange({ ...paint, background })}
-          />
-          <div className="flex flex-wrap gap-2">
-            <NumberField
-              label="Tile"
-              value={paint.scale}
-              min={2}
-              max={200}
-              onChange={(scale) => onChange({ ...paint, scale })}
-            />
-            <NumberField
-              label="Rotate"
-              value={paint.rotation}
-              min={-360}
-              max={360}
-              onChange={(rotation) => onChange({ ...paint, rotation })}
-            />
-          </div>
-        </div>
-      )}
+      {paint.type === 'pattern' && <PatternEditor paint={paint} onChange={onChange} />}
     </div>
   );
 }
