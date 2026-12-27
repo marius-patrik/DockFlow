@@ -386,16 +386,25 @@ parameter values. Every row must be a Dockflow parameter:
   dock easings); motion setting system/full/reduced/off; OS
   reduced-motion collapses durations and always wins over vars
 - [x] Panel switches instant; colour/opacity/transform transitions
-- [ ] Entrance/exit animation per transient layer (menu, dialog,
-  toast, dock reveal) as token choice
+- [x] Entrance/exit animation per transient layer as token choice
+  (`appearance.menuMotion/dialogMotion/toastMotion` fade-zoom/fade/
+  slide/none, theme-managed, stamped html data attrs; keyframes in
+  index.css over `--motion-enter-scale/-offset`; dock reveal keeps
+  `--motion-duration-dock`/`--motion-ease-dock`)
 - [x] Dock easing var (`--motion-ease-dock`); neighbour falloff curve open
-- [ ] Dock bounce/attention animation + setting
+- [x] Dock bounce/attention animation + setting
+  (`general.pinnedDockAttention` none/bounce/pulse on launch from the
+  floating dock, `--motion-duration-attention`/`--dock-attention-height`
+  vars; macOS profile ships bounce as data)
 - [ ] Minimize effect choice (genie/scale/none) for floating
-  windows
+  windows (no floating-window minimise exists yet; lands with it)
 - [x] Sidebar slide duration var (`--motion-duration-sidebar`)
 - [x] Skeleton pulse speed var (`--motion-skeleton-duration`)
-- [ ] Cursor blink rate/style vars (editor + terminal exist
-  partially via settings)
+- [x] Cursor style/blink settings (`editor.cursorStyle` six Monaco
+  shapes + `editor.cursorBlinking` smooth/blink/phase/expand/solid,
+  reduced motion forces solid; terminal `terminal.cursorStyle` +
+  `terminal.cursorBlink`; neither Monaco nor xterm exposes a blink
+  rate, so rate stays engine-owned)
 
 ## I. States & interaction styling
 

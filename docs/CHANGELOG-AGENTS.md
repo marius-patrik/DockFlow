@@ -1571,3 +1571,10 @@ Older entries: `docs/maintenance-log-archive.md`.
   TooltipOptions shortcut fields; total measured 864 → 521,
   baseline shrunk 693 → 521. Remaining mass is server zod/Octokit
   boundaries (github/image/kicad) and pre-existing non-flag errors.
+
+- 2026-12-27 styling §H motion: per-layer transient motion tokens
+  (`appearance.menuMotion/dialogMotion/toastMotion`, theme-managed),
+  dock attention bounce/pulse (`general.pinnedDockAttention`, macOS
+  profile bounce), editor cursor style/blinking settings; Motion vars
+  `--motion-enter-scale/-offset`, `--motion-duration-attention`,
+  `--dock-attention-height`. STYLING-ENGINE §H 3 boxes flipped.
