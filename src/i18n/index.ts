@@ -71,6 +71,7 @@ export const resources = {
         documentLanguage: 'Document language',
         sampleText: 'Sample text',
         missingTranslations: 'Missing translations',
+      },
       kicadPlacement: {
         title: "Footprint properties & groups",
         reference: "Reference",

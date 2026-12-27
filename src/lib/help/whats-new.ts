@@ -18,8 +18,16 @@ export const WHATS_NEW: WhatsNewEntry[] = [
     title:
       'Document equations: structure palette (fractions, scripts, radicals, integrals, matrices), math symbol galleries, Math AutoCorrect, professional/linear formats, justification and numbering, save-to-gallery, normal-text conversion, OMML/MathML and LaTeX interchange, chemical/physics notation',
     surface: 'Document → Insert → Equation',
+  },
+  {
+    date: '2026-12-28',
+    title:
       'Video gains Containers & formats: every container family with its playback route, ffprobe sniffing that wins over file extension, moov-at-end and broken-AVI repair plans, and honest SWF/Smooth Streaming/torrent status',
     surface: 'Video sidebar → Containers & formats',
+  },
+  {
+    date: '2026-12-28',
+    title:
       'Image gains Adjustments & tone verification: brightness/contrast, levels and monotone curves with auto and eyedroppers, HDR exposure, hue/saturation ranges with colourize and vibrance, colour balance, black & white and photo filter, channel mixer and selective colour, shadows/highlights and HDR toning, match/replace colour and apply image — with a server-rendered split test-chart preview',
     surface: 'Image',
   },
@@ -28,10 +36,22 @@ export const WHATS_NEW: WhatsNewEntry[] = [
     title:
       'One shell sidebar: the pinned activity rail and the secondary tab area are now sections/states of the single sidebar — one position, width and visibility in Settings and profile layers, no duplicate sidebars or account controls',
     surface: 'Sidebar',
+  },
+  {
+    date: '2026-12-27',
+    title:
       'Release pipeline: version is now the commit count and never resets, with downloadable client and server builds for macOS, Windows and Linux (x64 and arm64), checksums and release notes for every release',
     surface: 'Settings',
+  },
+  {
+    date: '2026-12-27',
+    title:
       'Video gains Playback & timeline: stop keep/clear position, loop and shuffle modes, master volume, OSD position/duration, renderer status, live-DVR readout and timeline bookmarks',
     surface: 'Video sidebar → Playback & timeline',
+  },
+  {
+    date: '2026-12-27',
+    title:
       'Image gains Painting & brush verification: tip profile with hardness/roundness/wet edges, dab spacing, seeded shape and colour dynamics, scattering, texture and dual brush, transfer build-up, pulled-string smoothing, ten symmetry modes, mixer brush reservoir and gradient/pattern maths — with a server-rendered symmetry stroke preview',
     surface: 'Image',
   },
@@ -40,8 +60,16 @@ export const WHATS_NEW: WhatsNewEntry[] = [
     title:
       'Windows XP profile: Luna blue gradient taskbar and title bars, green labelled Start button, beige surfaces, Tahoma type, red close button, taskbar labels always on and sound cues enabled — pick it in Settings or the welcome look picker',
     surface: 'Settings → Profiles',
+  },
+  {
+    date: '2026-12-27',
+    title:
       'Video gains And more: multi-view grid with audio focus, theatre mode with queue rail, per-profile defaults, HDR readout and phone-remote pairing code',
     surface: 'Video sidebar → And more',
+  },
+  {
+    date: '2026-12-27',
+    title:
       'Image gains Type & shape verification: point/paragraph wrap with overflow, character metrics, justified paragraph layout, hyphenation, type on a path, warp text, live shape outlines with per-corner radii and arrowheads, path operations, frame fit and copy-as-SVG/CSS — with a server-rendered shape + warped-text preview',
     surface: 'Image',
   },
@@ -50,6 +78,10 @@ export const WHATS_NEW: WhatsNewEntry[] = [
     title:
       'CAD patterns and mirror completed: mirror about a face or arbitrary plane, rectangular patterns by extent or spacing in two directions, patterns along a path with tangent or fixed orientation, feature/body/component targets, optimised/identical/adjust compute types, and nested patterns',
     surface: 'CAD',
+  },
+  {
+    date: '2026-12-27',
+    title:
       'Image gains Transform & warp: affine compose/invert with reference-point anchors, numeric W/H/angle/skew fields, nearest/bilinear/bicubic resampling, perspective quad, ten warp presets, puppet pins and seam-carving content-aware scale — with a live warp preview processed server-side',
     surface: 'Image',
   },
@@ -58,6 +90,10 @@ export const WHATS_NEW: WhatsNewEntry[] = [
     title:
       'Welcome "Pick a look" cards now apply the profile look instantly — the picker preloads the profile layers before activating, and the macOS colour layer loads again',
     surface: 'Welcome',
+  },
+  {
+    date: '2026-12-27',
+    title:
       'Compact shell scale: sidebar and account rows are tighter with matched 16px icons, the sidebar collapses to its icon rail earlier on narrow windows instead of clipping labels, the welcome surface is denser, and the status bar sheds informational items before crowding',
     surface: 'Shell',
   },
@@ -102,8 +138,16 @@ export const WHATS_NEW: WhatsNewEntry[] = [
     title:
       'Autonomy: failure recovery decides retry-the-step vs dead-letter — transient failures back off, code failures need a changed approach, permanent failures fail fast with a reason',
     surface: 'Autonomy',
+  },
+  {
+    date: '2026-12-27',
+    title:
       'Video gains Access modules: every protocol with honest ready/partial/host status, an address classifier that hides credentials, and human error messages with Retry and Edit URL actions',
     surface: 'Video sidebar → Access modules',
+  },
+  {
+    date: '2026-12-27',
+    title:
       'Image gains Layers & compositing: all 27 blend modes verified, opacity vs fill, clipping chains, groups pass-through vs isolated, adjustment scoping, blend-if and knockout — with a live layer-stack report and blend preview processed server-side',
     surface: 'Image',
   },
@@ -1598,6 +1642,10 @@ export const WHATS_NEW: WhatsNewEntry[] = [
     title:
       'Video Effects & filters: named catalogue, chain editor with presets and CPU cost, threshold, channel matrix, live adjustments',
     surface: 'Video panel',
+  },
+  {
+    date: '2026-12-27',
+    title:
       'Sheet Styles: Excel cell-style gallery, custom styles from selection, merge styles, Format as Table light/medium/dark with banding options',
     surface: 'Sheet panel',
   },
@@ -1608,6 +1656,10 @@ export const WHATS_NEW: WhatsNewEntry[] = [
     surface: 'CAD panel',
     title: 'Vector Verification: fixture corpus, round-trip/visual/colour/type diffs, performance fixtures',
     surface: 'Vector panel',
+  },
+  {
+    date: '2026-12-27',
+    title:
       'Sheet Tables: insert bound Excel tables with headers choice, total-row aggregates, calculated columns, structured references like Sales[Qty], remove duplicates, xlsx table round-trip',
     surface: 'Sheet panel',
   },

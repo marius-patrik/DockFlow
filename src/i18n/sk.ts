@@ -93,6 +93,7 @@ export default {
     documentLanguage: 'Jazyk dokumentu',
     sampleText: 'Ukážkový text',
     missingTranslations: 'Chýbajúce preklady',
+  },
   kicadPlacement: {
     title: "Vlastnosti puzdra a skupiny",
     reference: "Referencia",
