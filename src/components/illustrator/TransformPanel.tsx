@@ -1,4 +1,12 @@
 import { useState } from 'react';
+import {
+  type AlignBounds,
+  type AlignMode,
+  type AlignTarget,
+  alignObjects,
+  distributeObjects,
+  snapToPixelGrid,
+} from '@/lib/illustrator/align-system';
 import type { VectorDocument } from '@/lib/illustrator/model';
 import {
   applyDialogTransform,
@@ -29,7 +37,40 @@ export function TransformPanel(props: {
   const [scaleStrokes, setScaleStrokes] = useState(false);
   const [fillsOnly, setFillsOnly] = useState(false);
   const [random, setRandom] = useState(false);
+  const [alignTarget, setAlignTarget] = useState<AlignTarget>('selection');
+  const [keyNodeId, setKeyNodeId] = useState('');
+  const [alignBoundsMode, setAlignBoundsMode] = useState<AlignBounds>('geometric');
+  const [pixelGrid, setPixelGrid] = useState(false);
+  const [spacing, setSpacing] = useState('10');
   const disabled = selectedIds.length === 0;
+  const alignOptions = {
+    target: alignTarget,
+    keyNodeId: keyNodeId || selectedIds[0],
+    bounds: alignBoundsMode,
+    pixelGrid,
+  };
+  const runAlign = (mode: AlignMode, label: string) => {
+    const result = alignObjects(doc, selectedIds, mode, alignOptions);
+    props.onDoc(result.document);
+    props.onStatus(`${label} (${alignTarget})`);
+  };
+  const runDistribute = (
+    axis: 'horizontal' | 'vertical',
+    by: 'centres' | 'edges',
+    fixedSpacing?: number,
+  ) => {
+    const result = distributeObjects(doc, selectedIds, axis, {
+      ...alignOptions,
+      by,
+      spacing: fixedSpacing,
+    });
+    props.onDoc(result.document);
+    props.onStatus(
+      fixedSpacing !== undefined
+        ? `Distribute spacing ${fixedSpacing}`
+        : `Distribute ${by} ${axis}`,
+    );
+  };
 
   const run = (spec: DialogTransform, label: string) => {
     if (fillsOnly) {
@@ -129,6 +170,74 @@ export function TransformPanel(props: {
       {check('Copy', copy, setCopy)}
       {check('Scale strokes & effects', scaleStrokes, setScaleStrokes)}
       {check('Pattern/gradient only', fillsOnly, setFillsOnly)}
+      <h3 className={panelHeading}>Align</h3>
+      <label className="flex items-center justify-between gap-2 text-xs">
+        <span className="text-muted-foreground">Align to</span>
+        <select
+          aria-label="Align to"
+          className="h-7 rounded border bg-transparent px-1"
+          value={alignTarget}
+          onChange={(e) => setAlignTarget(e.target.value as AlignTarget)}
+        >
+          <option value="selection">Selection</option>
+          <option value="key-object">Key object</option>
+          <option value="artboard">Artboard</option>
+        </select>
+      </label>
+      {alignTarget === 'key-object' && (
+        <label className="flex items-center justify-between gap-2 text-xs">
+          <span className="text-muted-foreground">Key object</span>
+          <select
+            aria-label="Key object"
+            className="h-7 max-w-32 rounded border bg-transparent px-1"
+            value={keyNodeId || selectedIds[0] || ''}
+            onChange={(e) => setKeyNodeId(e.target.value)}
+          >
+            {selectedIds.map((id) => (
+              <option key={id} value={id}>
+                {doc.nodes.find((n) => n.id === id)?.name ?? id}
+              </option>
+            ))}
+          </select>
+        </label>
+      )}
+      <label className="flex items-center justify-between gap-2 text-xs">
+        <span className="text-muted-foreground">Bounds</span>
+        <select
+          aria-label="Align bounds"
+          className="h-7 rounded border bg-transparent px-1"
+          value={alignBoundsMode}
+          onChange={(e) => setAlignBoundsMode(e.target.value as AlignBounds)}
+        >
+          <option value="geometric">Geometric</option>
+          <option value="preview">Preview (stroke)</option>
+          <option value="glyph">Glyph bounds</option>
+        </select>
+      </label>
+      {check('Align to pixel grid', pixelGrid, setPixelGrid)}
+      <div className="flex flex-wrap gap-1">
+        {button('Align left', () => runAlign('left', 'Align left'))}
+        {button('Align centre', () => runAlign('centre-x', 'Align centre'))}
+        {button('Align right', () => runAlign('right', 'Align right'))}
+        {button('Align top', () => runAlign('top', 'Align top'))}
+        {button('Align middle', () => runAlign('centre-y', 'Align middle'))}
+        {button('Align bottom', () => runAlign('bottom', 'Align bottom'))}
+      </div>
+      <div className="flex flex-wrap gap-1">
+        {button('Distribute H centres', () => runDistribute('horizontal', 'centres'))}
+        {button('Distribute V centres', () => runDistribute('vertical', 'centres'))}
+        {button('Distribute H spacing', () => runDistribute('horizontal', 'edges'))}
+        {button('Distribute V spacing', () => runDistribute('vertical', 'edges'))}
+      </div>
+      {field('Distribute spacing value', spacing, setSpacing)}
+      <div className="flex flex-wrap gap-1">
+        {button('Distribute H by value', () => runDistribute('horizontal', 'edges', num(spacing)))}
+        {button('Distribute V by value', () => runDistribute('vertical', 'edges', num(spacing)))}
+        {button('Snap to pixel grid', () => {
+          props.onDoc(snapToPixelGrid(doc, selectedIds).document);
+          props.onStatus('Snap to pixel grid');
+        })}
+      </div>
       <h3 className={panelHeading}>Transform Each</h3>
       {check('Random (seeded)', random, setRandom)}
       {preview && (
