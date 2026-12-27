@@ -741,6 +741,10 @@ svg.lucide.size-12,
   --tab-group-header-foreground: var(--tab-foreground);
   --tab-group-header-border: var(--tab-border);
   --tab-group-header-border-width: 0px;
+  --tab-preview-font-style: italic;
+  --tab-preview-font-weight: inherit;
+  --tab-preview-foreground: inherit;
+  --tab-preview-opacity: 1;
   --statusbar-item-padding-x: calc(var(--shell-spacing) * 1.5);
   --statusbar-item-gap: var(--shell-spacing);
   --statusbar-item-hover-background: var(--accent);
@@ -2572,6 +2576,15 @@ html {
 }
 .dv-tab .dockflow-tab-content {
   min-width: 0;
+}
+/* Preview (ephemeral) tab label (STYLING-ENGINE §O): stock italic,
+   inherited weight/colour, full opacity; profiles/users restyle or
+   remove the slant via the --tab-preview-* vars. */
+.dv-tab .dockflow-tab-content[data-preview-tab] .dockflow-tab-label {
+  font-style: var(--tab-preview-font-style);
+  font-weight: var(--tab-preview-font-weight);
+  color: var(--tab-preview-foreground);
+  opacity: var(--tab-preview-opacity);
 }
 /* Tab sizing (editor.tabSizing): fit is stock; shrink shares the
    strip equally and truncates labels; fixed pins every tab to
