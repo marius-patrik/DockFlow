@@ -1,6 +1,9 @@
 import { drizzle, type NodePgDatabase } from 'drizzle-orm/node-postgres';
 import { Pool } from 'pg';
-import * as schema from './schema';
+import * as authSchema from './auth-schema';
+import * as appSchema from './schema';
+
+const schema = { ...appSchema, ...authSchema };
 
 let pool: Pool | undefined;
 let database: NodePgDatabase<typeof schema> | undefined;

@@ -1,5 +1,6 @@
 import { fetchRequestHandler } from '@trpc/server/adapters/fetch';
 import { checkDatabase } from '../db';
+import { auth } from './auth';
 import { appRouter } from './trpc';
 
 const port = Number(process.env.API_PORT ?? 3001);
@@ -15,7 +16,15 @@ const server = Bun.serve<TerminalSession>({
   async fetch(request, bunServer) {
     const url = new URL(request.url);
 
+    if (url.pathname.startsWith('/api/auth')) {
+      return auth.handler(request);
+    }
+
     if (url.pathname === '/api/terminal') {
+      const session = await auth.api.getSession({ headers: request.headers });
+      if (!session) {
+        return new Response('Sign in required', { status: 401 });
+      }
       const upgraded = bunServer.upgrade(request, { data: {} });
       return upgraded ? undefined : new Response('WebSocket upgrade failed', { status: 400 });
     }
@@ -32,7 +41,9 @@ const server = Bun.serve<TerminalSession>({
         endpoint: '/api/trpc',
         req: request,
         router: appRouter,
-        createContext: () => ({}),
+        createContext: async ({ req }) => ({
+          session: await auth.api.getSession({ headers: req.headers }),
+        }),
       });
     }
 

@@ -7,6 +7,8 @@ A starter workbench app scaffolded by Percy (Muse) for Patrik.
 - **Client:** Rsbuild + React 19 + TypeScript, packaged with Tauri 2
 - **Package manager / API runtime:** Bun
 - **API:** tRPC (`@trpc/server` fetch adapter on Bun) + TanStack Query client
+- **Auth:** Better Auth (email + password, Drizzle adapter on PostgreSQL,
+  sessions gate the notes API and the terminal)
 - **Layout:** Dockview (`dockview-react`)
 - **Graph:** React Flow (`@xyflow/react`) with Dagre auto-layout
 - **Editor / terminal:** Monaco (`@monaco-editor/react`), xterm.js with a
@@ -35,7 +37,7 @@ bun install
 cp .env.example .env
 bun run db:embedded   # real PostgreSQL from node_modules, no Docker needed
 bun run db:push       # create tables from src/db/schema.ts via Drizzle
-bun run server        # Bun API: tRPC at /api/trpc, terminal WS at /api/terminal
+bun run server        # Bun API: /api/auth, tRPC at /api/trpc, terminal WS at /api/terminal
 bun run dev           # Rsbuild dev server on http://127.0.0.1:5173 with HMR
 ```
 

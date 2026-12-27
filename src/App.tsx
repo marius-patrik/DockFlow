@@ -4,6 +4,7 @@ import { DockviewReact, type DockviewReadyEvent, themeDark } from 'dockview-reac
 import { motion } from 'motion/react';
 import { lazy, Suspense, useState } from 'react';
 import { useTranslation } from 'react-i18next';
+import { AuthControls } from '@/components/AuthControls';
 import { Button } from '@/components/ui/button';
 import { TooltipProvider } from '@/components/ui/tooltip';
 import { TRPCProvider } from '@/lib/trpc';
@@ -114,7 +115,7 @@ function DockflowLayout() {
           <h1 className="text-base font-semibold leading-tight">{t('title')}</h1>
           <p className="text-xs text-muted-foreground">{t('subtitle')}</p>
         </div>
-        <div className="flex gap-1">
+        <div className="flex items-center gap-1">
           {languages.map((language) => (
             <Button
               key={language.code}
@@ -125,6 +126,7 @@ function DockflowLayout() {
               {language.label}
             </Button>
           ))}
+          <AuthControls />
         </div>
       </motion.header>
       <main className="min-h-0 flex-1">

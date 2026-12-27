@@ -5,6 +5,7 @@ import { useTranslation } from 'react-i18next';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Input } from '@/components/ui/input';
+import { useSession } from '@/lib/auth-client';
 import { useTRPC } from '@/lib/trpc';
 
 export function DataPanel() {
@@ -13,8 +14,12 @@ export function DataPanel() {
   const queryClient = useQueryClient();
   const [draft, setDraft] = useState('');
 
+  const { data: session } = useSession();
   const health = useQuery(trpc.health.queryOptions());
-  const notes = useQuery(trpc.notes.list.queryOptions());
+  const notes = useQuery({
+    ...trpc.notes.list.queryOptions(),
+    enabled: Boolean(session),
+  });
   const createNote = useMutation(
     trpc.notes.create.mutationOptions({
       onSuccess: async () => {
@@ -47,6 +52,11 @@ export function DataPanel() {
                 ? `API ok · database: ${health.data.database}`
                 : t('checking')}
           </p>
+          {!session ? (
+            <p className="text-sm text-muted-foreground">
+              Sign in (top right) to see and add your notes. Notes are private to your account.
+            </p>
+          ) : null}
           <div className="flex gap-2">
             <Input
               value={draft}
@@ -58,7 +68,7 @@ export function DataPanel() {
             />
             <Button
               onClick={() => createNote.mutate({ body: draft })}
-              disabled={offline || !draft.trim() || createNote.isPending}
+              disabled={offline || !session || !draft.trim() || createNote.isPending}
             >
               {t('addNote')}
             </Button>

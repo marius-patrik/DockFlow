@@ -1,11 +1,14 @@
 import { FitAddon } from '@xterm/addon-fit';
 import { Terminal } from '@xterm/xterm';
 import { useEffect, useRef } from 'react';
+import { useSession } from '@/lib/auth-client';
 
 export function TerminalPanel() {
   const containerRef = useRef<HTMLDivElement>(null);
+  const { data: session, isPending } = useSession();
 
   useEffect(() => {
+    if (!session) return;
     const container = containerRef.current;
     if (!container) return;
 
@@ -54,7 +57,15 @@ export function TerminalPanel() {
       socket.close();
       terminal.dispose();
     };
-  }, []);
+  }, [session]);
+
+  if (!isPending && !session) {
+    return (
+      <div className="flex h-full items-center justify-center bg-background p-4 text-sm text-muted-foreground">
+        Sign in (top right) to use the terminal.
+      </div>
+    );
+  }
 
   return <div ref={containerRef} className="h-full w-full bg-[#0a0a0a] p-2" />;
 }
