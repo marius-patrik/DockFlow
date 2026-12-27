@@ -1651,6 +1651,55 @@ const aiDoc = await createDocument('ai', 64, 64, { background: 'transparent' });
     smartPainted.layers[0]!.smartFilters?.some((f) => f.filter === 'stained-glass'),
     'gallery filter applies as smart filter',
   );
+
+  // Slice 21: Camera Raw panel-by-panel verification (§36)
+  const rawCatalogue = await caller.rawPanelCatalogue();
+  assert(
+    rawCatalogue.summary.panels === 14 && rawCatalogue.panels.length === 14,
+    'camera raw panel catalogue complete',
+  );
+  const maskingSearch = await caller.rawPanelCatalogue({ query: 'defringe' });
+  assert(
+    maskingSearch.panels.some((panel) => panel.id === 'optics'),
+    'camera raw catalogue search',
+  );
+  const rawResults = await caller.verifyRawPanels();
+  assert(
+    rawResults.total === 14 && rawResults.failed === 0 && rawResults.passed === 14,
+    'every camera raw panel passes reference-photo verification',
+  );
+  const maskingProbe = await caller.rawPanelProbe({ id: 'masking' });
+  assert(maskingProbe.pass, 'single camera raw panel probe evidence');
+  const rawDoc = await caller.create({
+    name: 'raw-panels',
+    width: 96,
+    height: 72,
+    background: 'color',
+    backgroundColor: { r: 100, g: 150, b: 210 },
+  });
+  const rawLayer = rawDoc.layers[0]!.id;
+  const hist = await caller.rawHistogram({ id: rawDoc.id, layerId: rawLayer });
+  assert(
+    hist.luminance.reduce((a, b) => a + b, 0) === 96 * 72 && hist.regions.length === 5,
+    'raw histogram bins + drag regions',
+  );
+  const developed = await caller.rawDevelop({
+    id: rawDoc.id,
+    layerId: rawLayer,
+    settings: {
+      pointColor: { hue: 210, range: 60, saturationShift: 50 },
+      healSpots: [{ x: 48, y: 36, radius: 8, mode: 'remove' }],
+      crop: { x: 0.25, y: 0.25, width: 0.5, height: 0.5 },
+    },
+    masks: [{ kind: 'sky', settings: { exposure: -1 } }],
+    asNewLayer: true,
+  });
+  assert(
+    developed.layers.length === 2 &&
+      developed.layers[1]!.rawSettings?.crop?.width === 0.5 &&
+      developed.layers[1]!.pngBase64 !== rawDoc.layers[0]!.pngBase64,
+    'point colour + heal + crop + sky mask develop as new layer',
+  );
 }
 
 // MCP projection: slice-5+6+7 procedures become dockflow_image_* tools.
@@ -1850,6 +1899,10 @@ for (const name of [
   'dockflow_image_filterCatalogue',
   'dockflow_image_verifyFilters',
   'dockflow_image_filterProbe',
+  'dockflow_image_rawPanelCatalogue',
+  'dockflow_image_verifyRawPanels',
+  'dockflow_image_rawPanelProbe',
+  'dockflow_image_rawHistogram',
 ])
   assert(
     imageTools.some((tool) => tool.name === name),
