@@ -1,0 +1,21 @@
+import type { HostInfo } from '../../lib/host-types';
+
+/**
+ * OpenSSH argv for a host. Imported hosts connect via their ssh-config
+ * alias so ProxyCommand/agent/known_hosts from the config apply; manual
+ * hosts pass explicit options. BatchMode: never hang on a prompt.
+ */
+export function sshArgs(host: HostInfo, extra: string[] = []): string[] {
+  const args = ['-o', 'BatchMode=yes', '-o', 'ConnectTimeout=10', ...extra];
+  if (host.sshAlias) return [...args, host.sshAlias];
+  if (host.port !== 22) args.push('-p', String(host.port));
+  if (host.identityFile) args.push('-i', host.identityFile, '-o', 'IdentitiesOnly=yes');
+  if (host.proxyJump) args.push('-J', host.proxyJump);
+  args.push(host.username ? `${host.username}@${host.hostname}` : (host.hostname ?? ''));
+  return args;
+}
+
+/** Single-quote a value for a remote POSIX shell command template. */
+export function shellQuote(value: string): string {
+  return `'${value.replaceAll("'", `'\\''`)}'`;
+}

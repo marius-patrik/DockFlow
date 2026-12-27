@@ -1,0 +1,34 @@
+import { eq } from 'drizzle-orm';
+import { getDb } from '../../db';
+import { type SshHost, sshHosts, userActiveHost } from '../../db/schema';
+import { type HostInfo, LOCAL_HOST } from '../../lib/host-types';
+
+export function hostInfo(row: SshHost): HostInfo {
+  return {
+    id: row.id,
+    name: row.name,
+    kind: 'ssh',
+    hostname: row.hostname,
+    username: row.username,
+    port: row.port,
+    identityFile: row.identityFile,
+    proxyJump: row.proxyJump,
+    defaultPath: row.defaultPath,
+    sshAlias: row.sshAlias,
+    source: row.source === 'ssh-config' ? 'ssh-config' : 'manual',
+  };
+}
+
+/** The user's selected host; Local when unset, deleted, or no DB. */
+export async function activeHost(userId: string): Promise<HostInfo> {
+  const db = getDb();
+  if (!db) return LOCAL_HOST;
+  const [active] = await db
+    .select()
+    .from(userActiveHost)
+    .where(eq(userActiveHost.userId, userId))
+    .limit(1);
+  if (!active?.hostId) return LOCAL_HOST;
+  const [row] = await db.select().from(sshHosts).where(eq(sshHosts.id, active.hostId)).limit(1);
+  return row && row.userId === userId ? hostInfo(row) : LOCAL_HOST;
+}

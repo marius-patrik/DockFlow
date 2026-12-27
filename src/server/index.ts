@@ -9,6 +9,8 @@ import { type BrowserSocketData, browserWebSocketHandlers, handleBrowserRequest 
 import { capRequestBody } from './cap-request-body';
 import { handleChatRequest } from './chat';
 import { hasHostAccess } from './host-access';
+import { activeHost } from './hosts/active-host';
+import { shellQuote, sshArgs } from './hosts/ssh-args';
 import { handleMcpRequest } from './mcp/http';
 import { handlePdfRequest } from './pdf';
 import { buildTerminalEnv } from './terminal-env';
@@ -25,6 +27,8 @@ type SocketData =
       shell?: string;
       /** Active-repo root for new terminal sessions (repo selector). */
       cwd?: string;
+      /** SSH argv when the selected host is remote (docs/plans/ssh-hosts.md). */
+      sshCommand?: string[];
       terminal?: InstanceType<typeof Bun.Terminal>;
       proc?: ReturnType<typeof Bun.spawn>;
     }
@@ -121,7 +125,17 @@ const server = Bun.serve<SocketData>({
       // Optional shell from the terminal.shell setting; allowlisted below.
       const shell = url.searchParams.get('shell') ?? undefined;
       const cwd = kind === 'terminal' ? await activeRepoRoot(session.user.id) : undefined;
-      const upgraded = bunServer.upgrade(request, { data: { kind, shell, cwd } });
+      // SSH-first: a remote selected host makes new terminals ssh sessions.
+      const host = kind === 'terminal' ? await activeHost(session.user.id) : null;
+      const sshCommand =
+        host && host.kind === 'ssh'
+          ? [
+              'ssh',
+              ...sshArgs(host, ['-tt']),
+              host.defaultPath ? `cd ${shellQuote(host.defaultPath)} && exec $SHELL -i` : '',
+            ].filter(Boolean)
+          : undefined;
+      const upgraded = bunServer.upgrade(request, { data: { kind, shell, cwd, sshCommand } });
       return upgraded ? undefined : new Response('WebSocket upgrade failed', { status: 400 });
     }
 
@@ -265,7 +279,8 @@ const server = Bun.serve<SocketData>({
       // prints "cannot set terminal process group / no job control"
       // and Ctrl+Z/fg/bg break. setsid -c (util-linux) does both;
       // plain spawn elsewhere (macOS setsid has no -c).
-      const command = SETSID ? [SETSID, '-c', shell, '-i'] : [shell, '-i'];
+      const localCommand = SETSID ? [SETSID, '-c', shell, '-i'] : [shell, '-i'];
+      const command = ws.data.sshCommand ?? localCommand;
       const proc = Bun.spawn(command, {
         cwd: ws.data.cwd ?? process.cwd(),
         env: buildTerminalEnv(), // allowlist — never server secrets

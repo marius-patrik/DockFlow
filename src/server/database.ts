@@ -157,6 +157,8 @@ export const INTERNAL_TABLES = new Set([
   'music_tracks',
   'music_playlists',
   'music_acquisitions',
+  'ssh_hosts',
+  'user_active_host',
 ]);
 
 export function isInternalTable(table: string): boolean {

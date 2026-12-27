@@ -21,6 +21,7 @@ import { gitRouter } from './git';
 import { githubProcedures } from './github';
 import { githubActionsProcedures } from './github-actions';
 import { githubAuthRouter } from './github-auth';
+import { hostsRouter } from './hosts';
 import { illustratorRouter } from './illustrator';
 import { imageRouter } from './image';
 import { keychainRouter } from './keychain';
@@ -61,6 +62,7 @@ export const appRouter = t.router({
   files: filesRouter,
   git: gitRouter,
   repos: reposRouter,
+  hosts: hostsRouter,
   githubAuth: githubAuthRouter,
   chat: chatRouter,
   context: contextRouter,

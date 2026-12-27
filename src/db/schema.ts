@@ -234,3 +234,32 @@ export * from './document-schema';
 export * from './github-auth-schema';
 export * from './keychain-schema';
 export * from './pdf-schema';
+
+/** SSH host registry (docs/plans/ssh-hosts.md). Key/agent auth only. */
+export const sshHosts = pgTable('ssh_hosts', {
+  id: serial('id').primaryKey(),
+  userId: text('user_id')
+    .notNull()
+    .references(() => user.id, { onDelete: 'cascade' }),
+  name: text('name').notNull(),
+  hostname: text('hostname').notNull(),
+  username: text('username'),
+  port: integer('port').notNull().default(22),
+  identityFile: text('identity_file'),
+  proxyJump: text('proxy_jump'),
+  defaultPath: text('default_path'),
+  sshAlias: text('ssh_alias'),
+  source: text('source').notNull().default('manual'),
+  createdAt: timestamp('created_at', { withTimezone: true }).notNull().defaultNow(),
+  updatedAt: timestamp('updated_at', { withTimezone: true }).notNull().defaultNow(),
+});
+export type SshHost = typeof sshHosts.$inferSelect;
+
+/** Selected host per user; hostId null = Local (the default). */
+export const userActiveHost = pgTable('user_active_host', {
+  userId: text('user_id')
+    .primaryKey()
+    .references(() => user.id, { onDelete: 'cascade' }),
+  hostId: integer('host_id').references(() => sshHosts.id, { onDelete: 'set null' }),
+  updatedAt: timestamp('updated_at', { withTimezone: true }).notNull().defaultNow(),
+});
