@@ -4507,3 +4507,14 @@ Older entries: `docs/maintenance-log-archive.md`.
   keeps the public API, procedure names/order identical (24),
   importers untouched. New helper unit tests 3/3, github smoke
   62/62. Server-only; API restart after merge.
+
+- Video slice 23 (§26 interface & customisation): 8 new `video.*`
+  interface keys (view mode, toolbar controls, playlist columns,
+  docked sections, status readout, reduced motion, high contrast,
+  colour-blind safe) in settings.json + generated defaults +
+  preference catalogue; pure engine `src/lib/video-interface.ts`;
+  `video.interfaceCatalogue/interfaceResolve` auto-MCP; Interface
+  sidebar section with editors, panel consumes view mode/status/
+  accessibility classes, docked sections hide sidebar sections;
+  EN/CS/SK `video.interface.*`. Parity 235 -> 242 checked.
+  Contract `docs/plans/video-interface-customisation.md`.

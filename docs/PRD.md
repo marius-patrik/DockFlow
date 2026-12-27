@@ -693,8 +693,8 @@ Slices 2–6 add ABR ladder/burn-in/effects, library/playlists, convert/
 record/stream-out, network relay/podcast/radio, and disc (DVD/Blu-ray/
 VCD/SVCD/audio-CD + ISO9660/Joliet, title extraction, freedb) + capture
 (browser camera/screen/mic, server device capture to HLS).
-474-item checklist in `docs/parity/video.md` (235 checked); smoke
-`scripts/video-smoke.ts`. Slices 20–22 add UPnP/DLNA cast + media server, declarative extensions/control (manifests, Media Session, omnibar verbs, phone remote), and disc navigation depth (MPLS playlist order/angles/chapters playable per angle, DVD IFO titles/chapters/angles/region with per-angle cell assembly). Remaining: AI subs/transcript,
+474-item checklist in `docs/parity/video.md` (242 checked); smoke
+`scripts/video-smoke.ts`. Slices 20–23 add UPnP/DLNA cast + media server, declarative extensions/control (manifests, Media Session, omnibar verbs, phone remote), disc navigation depth (MPLS playlist order/angles/chapters playable per angle, DVD IFO titles/chapters/angles/region with per-angle cell assembly), and interface customisation (§26 view modes, toolbar/column/docked-section editors, status readout, reduced-motion/high-contrast/colour-blind-safe, EN/CS/SK interface strings). Remaining: AI subs/transcript,
 menu program execution, fetched poster art, MKV editions.
 
 ### 5.17 Settings — done (see §4)

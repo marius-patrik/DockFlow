@@ -3953,6 +3953,90 @@
           "default": true
         },
         {
+          "key": "video.viewMode",
+          "label": "View mode",
+          "description": "Normal, minimal chrome, or fullscreen controller only.",
+          "type": "select",
+          "default": "normal",
+          "options": [
+            {
+              "value": "normal",
+              "label": "Normal"
+            },
+            {
+              "value": "minimal",
+              "label": "Minimal"
+            },
+            {
+              "value": "fullscreen-controller",
+              "label": "Fullscreen controller"
+            }
+          ]
+        },
+        {
+          "key": "video.toolbarControls",
+          "label": "Toolbar controls",
+          "description": "Comma list of control ids in order; prefix - to hide (Interface section edits this).",
+          "type": "text",
+          "default": ""
+        },
+        {
+          "key": "video.playlistColumns",
+          "label": "Playlist columns",
+          "description": "Comma list of column ids with optional :widthPx; prefix - to hide.",
+          "type": "text",
+          "default": ""
+        },
+        {
+          "key": "video.dockedSections",
+          "label": "Docked sections",
+          "description": "Comma list of sidebar section ids; prefix - to hide.",
+          "type": "text",
+          "default": ""
+        },
+        {
+          "key": "video.statusReadout",
+          "label": "Status readout",
+          "description": "Show codec/bitrate/buffer/dropped-frames/rate line.",
+          "type": "boolean",
+          "default": true
+        },
+        {
+          "key": "video.reducedMotion",
+          "label": "Reduced motion",
+          "description": "Reduce control/OSD animation; auto follows the system.",
+          "type": "select",
+          "default": "auto",
+          "options": [
+            {
+              "value": "auto",
+              "label": "Auto (system)"
+            },
+            {
+              "value": "on",
+              "label": "On"
+            },
+            {
+              "value": "off",
+              "label": "Off"
+            }
+          ]
+        },
+        {
+          "key": "video.highContrast",
+          "label": "High contrast controls",
+          "description": "Stronger control/OSD contrast.",
+          "type": "boolean",
+          "default": false
+        },
+        {
+          "key": "video.colourBlindSafe",
+          "label": "Colour-blind safe status",
+          "description": "Status always carries icon + label, never colour only.",
+          "type": "boolean",
+          "default": false
+        },
+        {
           "key": "video.volumeStep",
           "label": "Volume step (%)",
           "description": "How much one volume key/button press changes volume.",
