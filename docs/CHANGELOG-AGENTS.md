@@ -1680,3 +1680,11 @@ Older entries: `docs/maintenance-log-archive.md`.
   boxes flipped (211/474).
 
 - 2026-12-27 video slice 18 (§19 recording/timeshift + §20 convert remainder): timeshift segment ring + export, recording directory/pattern settings wired, convert dialog + custom-profile editor with shared validation, logo overlay + bitmap-subtitle burn-in; 5 parity boxes flipped (216/474); unit 7/7 new, video-smoke all ok.
+
+- 2026-12-27 video slice 19 (§21 stream output complete + §20 HW
+  status + §32 watch-together): progressive tokenised HTTP MPEG-TS,
+  tee duplicate output (primary + recording + push; +global_header
+  fixes empty matroska recording slave), TTL + SAP announcement with
+  preview, watch rooms by code with host transport/drift/chat,
+  hardware-encoder family status; 6 parity boxes flipped (222/474);
+  unit 9/9 new.

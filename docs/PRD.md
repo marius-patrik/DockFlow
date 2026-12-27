@@ -354,7 +354,7 @@ lyrics offset, track-change notifications).
 Every `music.*` procedure is an MCP tool. Acceptance verified:
 catalogue search finds Yzomandias with metadata and lyrics.
 
-### 5.16c Video (VLC parity) — slices 1–17 live in code
+### 5.16c Video (VLC parity) — slices 1–19 live in code
 Panel `video` (2026-12-27): Shaka Player (HLS+DASH+DRM; hls.js
 rejected as HLS-only after researched comparison in
 `docs/plans/video-player.md`) + JASSUB libass-WASM ASS subtitles +
@@ -367,9 +367,9 @@ Slices 2–6 add ABR ladder/burn-in/effects, library/playlists, convert/
 record/stream-out, network relay/podcast/radio, and disc (DVD/Blu-ray/
 VCD/SVCD/audio-CD + ISO9660/Joliet, title extraction, freedb) + capture
 (browser camera/screen/mic, server device capture to HLS).
-474-item checklist in `docs/parity/video.md` (216 checked); smoke
+474-item checklist in `docs/parity/video.md` (222 checked); smoke
 `scripts/video-smoke.ts`. Remaining: DLNA/cast, AI subs/transcript,
-watch-together, menu execution, fetched poster art, MKV editions.
+menu execution, fetched poster art, MKV editions.
 
 ### 5.17 Settings — done (see §4)
 Sections: general, appearance, editor, terminal, chat, browser, keychain,

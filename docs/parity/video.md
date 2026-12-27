@@ -394,17 +394,17 @@
 - [x] Extract audio track; extract subtitles; extract frames (§18) — slice 4, verified 2026-12-27 (video-smoke + unit tests)
 - [x] Burn-in subtitles / logo / watermark on convert — slice 18: text + bitmap (PGS/VobSub overlay) subtitle burn, logo image overlay (position/opacity/scale), text watermark, composited in one filter_complex; verified 2026-12-27 (unit graph + real logo convert smoke)
 - [x] Loudness normalisation on convert; two-pass encode option — slice 4, verified 2026-12-27 (video-smoke + unit tests)
-- [ ] Hardware encoder selection status (NVENC/QSV/VAAPI/VideoToolbox, §30) — partial: capabilities reports software encoders; HW status pending (no GPU on VM)
+- [x] Hardware encoder selection status (NVENC/QSV/VAAPI/VideoToolbox, §30) — slice 19: `video.soutCatalogue` parses ffmpeg encoders per family (compiled vs usable, /dev/dri presence) and the panel shows the honest status line (compiled, no GPU device on this host, software encoders used); verified 2026-12-27 (unit + smoke parse)
 - [x] Conversion jobs survive panel close (server jobs, notification on done) — slice 4, verified 2026-12-27 (video-smoke + unit tests)
 
 ## 21. Stream Output (sout)
 
-- [ ] Stream to HTTP (progressive + HLS output) with URL/port config — partial slice 4: tokenised HLS output; progressive HTTP pending
+- [x] Stream to HTTP (progressive + HLS output) with URL/port config — slice 19: tokenised progressive MPEG-TS at `/api/video/sout/<token>/stream.ts` (growing-file chunked stream while encoding, Range once finished) beside tokenised HLS; verified 2026-12-27 (unit + smoke procedure presence; live client check pending merge)
 - [x] Stream to RTMP/SRT/UDP/RTP destinations — slice 4, verified 2026-12-27 (video-smoke + unit tests)
-- [ ] Transcode-on-output with profile; duplicate output (file + network) — partial slice 4: profile on output + HLS tee to file; push duplicate pending
-- [ ] SAP announcement status; TTL/multicast settings
+- [x] Transcode-on-output with profile; duplicate output (file + network) — slice 19: one encode tees to primary (HLS/HTTP/push) + recording file + duplicate push URL (`onfail=ignore` slaves, `+global_header` so the matroska recording slave writes a valid header — fixes the slice-4 empty-recording bug); verified 2026-12-27 (real ffmpeg tee smoke, both slaves > 1 kB)
+- [x] SAP announcement status; TTL/multicast settings — slice 19: TTL field applied to udp/rtp URLs (warning for other schemes), SAP announce toggle sends RFC 2974 packets (SDP for MPEG-TS/RTP) to 224.2.127.254:9875 every 30 s with deletion packet on stop, `video.sapPreview` shows SDP/packet without sending; verified 2026-12-27 (unit packet round-trip + smoke)
 - [x] Stream-out access control (tokenised URLs, host-access gated) — slice 4, verified 2026-12-27 (video-smoke + unit tests)
-- [ ] "Watch together" synchronised playback (§32) built on sout
+- [x] "Watch together" synchronised playback (§32) built on sout — slice 19: rooms by 8-character code carrying the tokenised sout HLS URL, host-only play/pause/seek/rate with server-clock projection, drift readout (none/nudge/seek), participants + chat; verified 2026-12-27 (unit state machine + smoke procedure presence)
 
 ## 22. Disc & Physical Media
 
@@ -537,7 +537,7 @@
 - [ ] Dialogue enhancement (centre-channel boost / speech EQ preset) — partial slice 7: `video.dialogueFilter` builds centre-boost + speech EQ/compressor chain; applying it in the playback pipeline pending
 - [ ] Loudness scan + normalisation library-wide (EBU R128, true-peak) — partial slice 7: per-file `video.loudnessScan` (LUFS/true-peak/LRA + peak-capped gain to broadcast/streaming/podcast); library-wide batch + stored gain pending
 - [ ] HDR analysis: MaxCLL/FALL readout, tone-map preview compare
-- [ ] Watch-together rooms: synchronised play/pause/seek, chat, host controls
+- [x] Watch-together rooms: synchronised play/pause/seek, chat, host controls — slice 19 (see §21)
 - [ ] Phone-as-remote: QR pair, transport + queue control
 - [ ] Continue watching across devices/accounts surfaces (home row)
 - [ ] Smart download/offline: pre-transcode to device profile (Tauri/web cache)

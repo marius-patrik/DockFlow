@@ -1,6 +1,17 @@
 # Video Player (VLC Parity) — Plan + Contract
 
-Status: **slice 18 implemented** (recording/timeshift §19 +
+Status: **slice 19 implemented** (stream output §21 complete +
+§20 hardware-encoder status + §32 watch-together: progressive
+tokenised HTTP MPEG-TS beside HLS, tee duplicate output
+(primary + recording + push, `+global_header` fixing the empty
+matroska recording slave), TTL for udp/rtp, SAP announcement
+(RFC 2974/SDP, deletion on stop) with preview, watch rooms by
+code carrying the sout HLS URL with host transport + drift
+readout + chat, HW encoder family status in panel; pure
+`src/lib/video-sout.ts`, `video.soutCatalogue/sapPreview/
+watchRoom*` auto-MCP; 222/474 parity; contract
+`docs/plans/video-sout-watch.md`).
+**slice 18 implemented** (recording/timeshift §19 +
 convert remainder §20: rolling MPEG-TS timeshift ring with
 behind-live clamp + buffered-range export, §17 recording
 directory/pattern wired into record/schedule/export, convert
