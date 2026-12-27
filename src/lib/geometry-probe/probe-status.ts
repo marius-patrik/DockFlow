@@ -14,6 +14,12 @@ export function gapStatus(value: number, expected: number): ProbeStatus {
   return 'fail';
 }
 
+/** Target floor: at/above the token passes, below fails (no warn band:
+ *  an undersized target is an accessibility miss, not a drift). */
+export function targetStatus(value: number, expected: number): ProbeStatus {
+  return value >= expected - TOLERANCE ? 'pass' : 'fail';
+}
+
 export function exactStatus(value: number, expected: number): ProbeStatus {
   if (Math.abs(value - expected) <= TOLERANCE) return 'pass';
   return Math.abs(value - expected) <= 1.5 ? 'warn' : 'fail';

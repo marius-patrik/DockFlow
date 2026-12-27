@@ -3543,3 +3543,12 @@ Older entries: `docs/maintenance-log-archive.md`.
   cwd + last-exit readout; VS Code profile ships it on). EN/CS/SK
   `terminalPanel.*`. Unit 9/9 + hooks verified against real bash/zsh.
   Parity 155 -> 158 checked / 493 open.
+- 2026-12-27: styling min-target (§J, docs/plans/styling-min-target.md):
+  `--min-target-size` (Density group, stock 24px) replaces the four
+  hard-coded 24px floors (chrome element height, collapsed rail CSS +
+  registry default, global button minimum); geometry probe gains
+  `target-size` measurements (bar element heights + pinned button
+  smaller dimension, fail below token − 0.5px) wired from the live var
+  in the edit-mode overlay with readout in the probe section; VS Code
+  ships 22px in both modes as data. STYLING-ENGINE 185/51 on this
+  base; unit tests 5/5 new. Client-only.

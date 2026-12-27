@@ -21,6 +21,12 @@ export const WHATS_NEW: WhatsNewEntry[] = [
   {
     date: '2026-12-27',
     title:
+      'Minimum target size is now a theme variable (stock 24px) flooring chrome buttons and every button; the layout geometry probe flags anything smaller, and the VS Code profile ships its 22px floor',
+    surface: 'Theme / layout edit',
+  },
+  {
+    date: '2026-12-27',
+    title:
       'Hovering pinned apps can show a preview card and jump list (Open/Focus, Close, Pin/Unpin); Windows profile ships both, macOS ships the preview',
     surface: 'Dock / taskbar',
   },
