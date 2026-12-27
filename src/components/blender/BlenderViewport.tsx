@@ -19,6 +19,7 @@ import { compositePaintChannel } from '@/lib/blender/images';
 import { linearToHex, materialViewportParams, normalizeMaterials } from '@/lib/blender/materials';
 import { faceNormal, meshEdges } from '@/lib/blender/mesh-operators';
 import { weightToColor } from '@/lib/blender/paint';
+import { evaluateParticleSystem } from '@/lib/blender/particles';
 import { primitiveMesh } from '@/lib/blender/primitive-mesh';
 import type {
   BlenderMesh,
@@ -61,6 +62,8 @@ interface Props {
   /** Weight paint (slice 17): render the selected mesh with the
    * Blender weight colour ramp for this vertex group. */
   paintWeightGroup?: string | null;
+  /** Frame at which particle systems evaluate in the viewport. */
+  particleFrame?: number;
   onSculptStroke?: (points: SculptDab[]) => void;
   /** Alt-drag in sculpt mode (slice 18): lasso polygon in object
    * space + view normal, for lasso mask/hide. */
@@ -265,6 +268,79 @@ function viewportPalette() {
   };
 }
 
+/** Particle/hair viewport echo (slice 28): same engine as the server,
+ * points for emitters (velocity streaks for line/path), line segments
+ * for hair strands. Hidden / render-none systems draw nothing. */
+function particleViewportObjects(
+  doc: BlenderSceneDocument,
+  object: BlenderObject,
+  frame: number,
+  color: string,
+): Three.Object3D[] {
+  const objects: Three.Object3D[] = [];
+  for (const system of doc.particleSystems ?? []) {
+    if (system.objectId !== object.id || !system.showViewport) continue;
+    if (system.settings.renderType === 'none') continue;
+    const evaluation = evaluateParticleSystem(doc, system, frame);
+    if (evaluation.particles.length) {
+      const geometry = new Three.BufferGeometry();
+      geometry.setAttribute(
+        'position',
+        new Three.Float32BufferAttribute(
+          evaluation.particles.flatMap((particle) => particle.position),
+          3,
+        ),
+      );
+      const points = new Three.Points(
+        geometry,
+        new Three.PointsMaterial({
+          color,
+          size: Math.max(0.01, system.settings.size * 2),
+          sizeAttenuation: true,
+        }),
+      );
+      points.userData.blenderId = object.id;
+      objects.push(points);
+      if (system.settings.renderType === 'line' || system.settings.renderType === 'path') {
+        const streaks: number[] = [];
+        for (const particle of evaluation.particles) {
+          streaks.push(
+            ...particle.position,
+            particle.position[0] - particle.velocity[0] * 0.05,
+            particle.position[1] - particle.velocity[1] * 0.05,
+            particle.position[2] - particle.velocity[2] * 0.05,
+          );
+        }
+        const streakGeometry = new Three.BufferGeometry();
+        streakGeometry.setAttribute('position', new Three.Float32BufferAttribute(streaks, 3));
+        const lines = new Three.LineSegments(
+          streakGeometry,
+          new Three.LineBasicMaterial({ color, transparent: true, opacity: 0.6 }),
+        );
+        lines.userData.blenderId = object.id;
+        objects.push(lines);
+      }
+    }
+    if (evaluation.strands.length) {
+      const segments: number[] = [];
+      for (const strand of evaluation.strands) {
+        for (let i = 0; i + 1 < strand.points.length; i++) {
+          segments.push(...(strand.points[i] as Vec3), ...(strand.points[i + 1] as Vec3));
+        }
+      }
+      const geometry = new Three.BufferGeometry();
+      geometry.setAttribute('position', new Three.Float32BufferAttribute(segments, 3));
+      const lines = new Three.LineSegments(
+        geometry,
+        new Three.LineBasicMaterial({ color, transparent: true, opacity: 0.85 }),
+      );
+      lines.userData.blenderId = object.id;
+      objects.push(lines);
+    }
+  }
+  return objects;
+}
+
 /** Imperative three.js viewport: WebGPURenderer first (final
  * architecture), WebGLRenderer only as capability fallback with the
  * identical scene. React owns chrome; this owns canvas/buffers/gizmos. */
@@ -281,6 +357,7 @@ export function BlenderViewport(props: Props) {
     sculptActive,
     sculptRadius,
     paintWeightGroup,
+    particleFrame,
   } = props;
   const hostRef = useRef<HTMLDivElement>(null);
   const stateRef = useRef(props);
@@ -302,6 +379,7 @@ export function BlenderViewport(props: Props) {
     sculptActive,
     sculptRadius,
     paintWeightGroup,
+    particleFrame,
   ]);
 
   // biome-ignore lint/correctness/useExhaustiveDependencies: mount once, state via refs
@@ -402,7 +480,10 @@ export function BlenderViewport(props: Props) {
             : object.kind === 'pointCloud' && object.pointCloud
               ? `${object.pointCloud.points.length}:${object.pointCloud.displaySize}:${object.pointCloud.points.reduce((sum, point) => sum + point.co[0] + point.co[1] + point.co[2] + point.radius, 0).toFixed(3)}:${object.pointCloud.points[0]?.color ?? ''}`
               : '';
-        const signature = `${editing}:${familySignature}:${latticeSignature}:${volumeSignature}:${JSON.stringify(object.curve ?? null)}:${JSON.stringify(object.surface ?? null)}:${JSON.stringify(object.empty ?? object.light ?? object.camera ?? object.speaker ?? null)}:${JSON.stringify(object.modifiers ?? [])}:${object.kind}:${object.primitive ?? ''}:${object.assetId ?? ''}:${object.color}:${JSON.stringify(object.materialSlots ?? [])}:${JSON.stringify(doc.materials ?? [])}:${JSON.stringify(doc.images ?? [])}:${object.id === selected}:${object.id === selected ? (stateRef.current.paintWeightGroup ?? '') : ''}:${palette.selection}:${palette.lightHelper}:${palette.cameraHelper}`;
+        const particleSignature = JSON.stringify(
+          (doc.particleSystems ?? []).filter((system) => system.objectId === object.id),
+        );
+        const signature = `${stateRef.current.particleFrame ?? 30}:${particleSignature}:${editing}:${familySignature}:${latticeSignature}:${volumeSignature}:${JSON.stringify(object.curve ?? null)}:${JSON.stringify(object.surface ?? null)}:${JSON.stringify(object.empty ?? object.light ?? object.camera ?? object.speaker ?? null)}:${JSON.stringify(object.modifiers ?? [])}:${object.kind}:${object.primitive ?? ''}:${object.assetId ?? ''}:${object.color}:${JSON.stringify(object.materialSlots ?? [])}:${JSON.stringify(doc.materials ?? [])}:${JSON.stringify(doc.images ?? [])}:${object.id === selected}:${object.id === selected ? (stateRef.current.paintWeightGroup ?? '') : ''}:${palette.selection}:${palette.lightHelper}:${palette.cameraHelper}`;
         if (node.userData.signature !== signature || node.userData.meshData !== object.mesh) {
           node.userData.signature = signature;
           node.userData.meshData = object.mesh;
@@ -746,6 +827,14 @@ export function BlenderViewport(props: Props) {
             node.add(sceneObjectHelper(object, doc, object.id === selected, palette));
           } else {
             node.add(new Three.AxesHelper(0.4));
+          }
+          for (const particleObject of particleViewportObjects(
+            doc,
+            object,
+            stateRef.current.particleFrame ?? 30,
+            object.id === selected ? palette.selection : palette.foreground,
+          )) {
+            node.add(particleObject);
           }
         } else if (object.kind === 'mesh' && object.assetId) {
           renderedAssets.add(object.assetId);

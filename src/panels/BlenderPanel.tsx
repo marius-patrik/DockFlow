@@ -28,6 +28,7 @@ import { MaterialProperties } from '@/components/blender/MaterialProperties';
 import { MetaballProperties } from '@/components/blender/MetaballProperties';
 import { ModifierConstraintStack } from '@/components/blender/ModifierConstraintStack';
 import { PaintProperties } from '@/components/blender/PaintProperties';
+import { ParticleProperties } from '@/components/blender/ParticleProperties';
 import { PointCloudProperties } from '@/components/blender/PointCloudProperties';
 import { SceneObjectProperties } from '@/components/blender/SceneObjectProperties';
 import { SculptProperties } from '@/components/blender/SculptProperties';
@@ -200,6 +201,8 @@ export function BlenderPanel() {
   const worldOperator = useMutation(trpc.blender.worldOperator.mutationOptions());
   const lightTreeOperator = useMutation(trpc.blender.lightTreeOperator.mutationOptions());
   const geometryNodeOperator = useMutation(trpc.blender.geometryNodeOperator.mutationOptions());
+  const particleOperator = useMutation(trpc.blender.particleOperator.mutationOptions());
+  const [particleFrame, setParticleFrame] = useState(30);
   const materialUpdateTimer = useRef<number | null>(null);
 
   // Open the most recent scene, or create the default scene on first run.
@@ -1074,6 +1077,7 @@ export function BlenderPanel() {
         sculptActive={sculptMode || paintMode !== null}
         sculptRadius={paintMode ? paintBrush.radius : sculptBrush.radius}
         paintWeightGroup={paintMode === 'weight' ? paintBrush.group : null}
+        particleFrame={particleFrame}
         onSculptStroke={(points) => {
           if (sceneId === null || !selected) return;
           void runOperator(() =>
@@ -1243,6 +1247,39 @@ export function BlenderPanel() {
                     ...(options?.linkId ? { linkId: options.linkId } : {}),
                     ...(options?.socketType ? { socketType: options.socketType } : {}),
                     ...(options?.direction ? { direction: options.direction } : {}),
+                  }),
+                )
+              }
+            />
+          </div>
+        )}
+        {sceneId !== null && document && selected && (
+          <div className="max-h-[45%] shrink-0 overflow-y-auto">
+            <ParticleProperties
+              document={document}
+              selected={selected}
+              frame={particleFrame}
+              onFrameChange={setParticleFrame}
+              onOperator={(operator, options) =>
+                void runOperator(() =>
+                  particleOperator.mutateAsync({
+                    sceneId,
+                    operator,
+                    ...(options?.systemId ? { systemId: options.systemId } : {}),
+                    ...(options?.objectId ? { objectId: options.objectId } : {}),
+                    ...(options?.targetObjectIds
+                      ? { targetObjectIds: options.targetObjectIds }
+                      : {}),
+                    ...(options?.name ? { name: options.name } : {}),
+                    ...(options?.type ? { type: options.type } : {}),
+                    ...(options?.seed !== undefined ? { seed: options.seed } : {}),
+                    ...(options?.settings ? { settings: options.settings } : {}),
+                    ...(options?.frame !== undefined ? { frame: options.frame } : {}),
+                    ...(options?.brush ? { brush: options.brush } : {}),
+                    ...(options?.amount !== undefined ? { amount: options.amount } : {}),
+                    ...(options?.direction ? { direction: options.direction } : {}),
+                    ...(options?.centre ? { centre: options.centre } : {}),
+                    ...(options?.radius !== undefined ? { radius: options.radius } : {}),
                   }),
                 )
               }
