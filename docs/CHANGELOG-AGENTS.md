@@ -5034,3 +5034,13 @@ Older entries: `docs/maintenance-log-archive.md`.
   absolute/relative readout; grid style/visibility/ruler prefs;
   9 new `kicad.schematicCanvas.*` procedures (444 kicad tools),
   Canvas section EN/CS/SK. Parity 435/96.
+
+- 2026-12-28: PCB parity slice 43 schematic clipboard
+  (`.agents/notes/plans/kicad-schematic-clipboard.md`, stacked on
+  slice 42): versioned clipboard payload (items + embedded symbol
+  defs) as system-clipboard text + per-account slot fallback,
+  copy/cut/paste at cursor, paste special keep/re-annotate
+  (multi-unit packages together, collision warnings), selection drag
+  stretching attached wires with orthogonal elbows; 5 new
+  `kicad.schematicClipboard.*` procedures (449 kicad tools),
+  Clipboard block EN/CS/SK. Parity 438/93.

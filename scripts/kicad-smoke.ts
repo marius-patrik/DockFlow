@@ -1948,6 +1948,64 @@ check(
   ),
 );
 
+// Slice 43: schematic clipboard (copy/cut/paste special) + drag keeps
+// connections + MCP.
+const clip43 = await import('../src/lib/kicad/schematic-clipboard');
+const sch43 = {
+  ...emptySchematic(),
+  symbols: [
+    {
+      uuid: 'r1',
+      libId: 'Device:R',
+      reference: 'R1',
+      value: '10k',
+      footprint: 'Resistor_SMD:R_0603',
+      x: 25.4,
+      y: 25.4,
+      angle: 0,
+    },
+  ],
+  wires: [
+    {
+      uuid: 'w1',
+      points: [
+        [25.4, 21.59],
+        [25.4, 12.7],
+      ] as Array<[number, number]>,
+    },
+  ],
+  labels: [{ uuid: 'l1', text: 'VCC', x: 25.4, y: 12.7, kind: 'global_label' as const }],
+};
+const copied43 = clip43.copyToClipboard(sch43, ['r1', 'w1', 'l1']);
+const parsed43 = clip43.parseClipboardText(clip43.clipboardToText(copied43.payload));
+const pasted43 = parsed43
+  ? clip43.pasteClipboard(sch43, parsed43, { annotation: 'reannotate', at: [80, 60] })
+  : null;
+const kept43 = parsed43 ? clip43.pasteClipboard(sch43, parsed43, { annotation: 'keep' }) : null;
+const dragged43 = clip43.dragSelection(sch43, ['r1'], 5.08, 0);
+check(
+  'schematic clipboard copy/paste-special/drag-keep-connections (slice 43)',
+  Boolean(
+    copied43.counts.total === 3 &&
+      parsed43 !== null &&
+      clip43.parseClipboardText('not a payload') === null &&
+      pasted43?.schematic.symbols.map((placed) => placed.reference).join(',') === 'R1,R2' &&
+      kept43?.warnings.length === 1 &&
+      dragged43.stretchedWireUuids.join(',') === 'w1' &&
+      Math.abs((dragged43.schematic.wires[0]?.points[0]?.[0] ?? 0) - 30.48) < 0.001 &&
+      compileNets(dragged43.schematic)
+        .find((net) => net.name === 'VCC')
+        ?.pins.some((pin) => pin.reference === 'R1' && pin.pin === '1'),
+  ),
+);
+check(
+  'MCP schematic clipboard tools projected (slice 43)',
+  ['copy', 'cut', 'parse', 'paste', 'drag'].every((name) =>
+    kicadTools.some((tool) => tool.name === `dockflow_kicad_schematicClipboard_${name}`),
+  ),
+);
+
+
 console.log(`  kicad tools total: ${kicadTools.length}`);
 
 console.log(`  tools: ${kicadTools.map((tool) => tool.name).join(', ')}`);

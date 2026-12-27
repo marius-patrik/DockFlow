@@ -559,8 +559,15 @@ dot/line grid with mil/mm spacing + show/hide, Alt snap override for
 placement/wires/dragging, drawn small-cross/full-sheet/dot cursor,
 rulers + absolute/relative-origin readout; Canvas section EN/CS/SK,
 444 kicad MCP tools).
-Verified by `scripts/kicad-smoke.ts` + unit tests (435 checked /
-96 open).
+Slice 43: schematic clipboard §2 remainder (versioned clipboard
+payload with embedded symbol definitions as system-clipboard text +
+per-account slot fallback, copy/cut/paste at cursor across sheets and
+projects, paste special keep/re-annotate with multi-unit packages kept
+together and collision warnings, selection drag stretching attached
+wires with orthogonal elbows; Clipboard block EN/CS/SK, 449 kicad MCP
+tools).
+Verified by `scripts/kicad-smoke.ts` + unit tests (438 checked /
+93 open).
 
 ### 5.15 CAD (Fusion 360 parity) — slices 1-11 done
 718-item checklist in `docs/parity/fusion360.md`; plan + contract in

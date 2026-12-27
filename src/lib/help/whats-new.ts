@@ -16,6 +16,12 @@ export const WHATS_NEW: WhatsNewEntry[] = [
   {
     date: '2026-12-28',
     title:
+      'PCB schematic clipboard: copy, cut and paste selections at the cursor across sheets and projects, paste special keeps or re-annotates references, and dragging a selection stretches its wires instead of breaking them',
+    surface: 'PCB',
+  },
+  {
+    date: '2026-12-28',
+    title:
       'PCB schematic canvas: space/middle-drag pan, wheel and pinch zoom to cursor, dot/line grid with mil/mm spacing, Alt snap override, drawn crosshair cursor, rulers with absolute and relative coordinate readout',
     surface: 'PCB',
   },

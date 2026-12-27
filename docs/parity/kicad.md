@@ -117,10 +117,10 @@
 - [x] Find (Ctrl+F): reference, value, field, label, net; jump + highlight — slice 26 sidebar Find (diacritics-folded, ranked), click selects + centres
 - [x] Find and replace field values across sheets — slice 26 replace value/footprint/datasheet/custom field (literal + regex via API); single-sheet document today
 - [x] Undo/redo with named history steps — slice 26 named stack (place/wire/label/move/rotate/mirror/duplicate/delete/annotate/inspector/block), Ctrl+Z/Y + buttons + label readout
-- [ ] Copy/paste within sheet, across sheets, across projects
-- [ ] Paste special: keep annotation / re-annotate pasted symbols — partial slice 26: `copySelection` keepAnnotation option + API; clipboard paste UI pending
+- [x] Copy/paste within sheet, across sheets, across projects — slice 43 versioned clipboard payload (items + embedded symbol defs) as system-clipboard text + per-account slot fallback, paste at cursor, Ctrl/Cmd+C/X/V + Clipboard sidebar block, verified tests/unit/kicad-schematic-clipboard.test.ts + scripts/kicad-smoke.ts slice-43 checks
+- [x] Paste special: keep annotation / re-annotate pasted symbols — slice 43 paste-special toggle (re-annotate first-free, multi-unit packages together, power refs untouched; keep reports collisions), verified tests/unit/kicad-schematic-clipboard.test.ts + scripts/kicad-smoke.ts slice-43 checks
 - [x] Duplicate (Ctrl+D) with incremental reference — slice 26 block duplicate re-annotates to next free references (R1+R2 → R3+R4)
-- [ ] Move, drag (keep connections), rotate, mirror X/Y — partial slice 26: drag/rotate/mirror + block transforms live; drag keeping wire connections pending
+- [x] Move, drag (keep connections), rotate, mirror X/Y — slice 26 rotate/mirror/block transforms + slice 43 drag stretches attached wires with orthogonal elbows (whole-selection drag, junctions/labels/no-connects on moved anchors follow), verified tests/unit/kicad-schematic-clipboard.test.ts + scripts/kicad-smoke.ts slice-43 checks
 - [x] Align and distribute selected items — slice 26 six align modes + horizontal/vertical distribute over item bounds
 - [x] Block operations: move, copy, delete, rotate selection block — slice 26 move/rotate/mirror/copy/duplicate/delete over multi-selection, engine + `kicad.schematicEditor.block`
 - [x] Inspector / properties panel for the current selection — slice 26 editable rows (reference/value/footprint/datasheet/position/angle/mirror/unit/flags/custom fields; label text/position), duplicate reference refused
