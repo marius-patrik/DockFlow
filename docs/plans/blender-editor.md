@@ -1,6 +1,14 @@
 # Plan + contract: Blender-parity 3D editor panel
 
-Status: slice 8 implemented 2026-12-27 (metaball objects §5: ball /
+Status: slice 9 implemented 2026-12-27 (text objects §5: body,
+server font picker + bold/italic styles, size, align X/Y incl.
+justify, character/word/line spacing, shear, text-box wrap,
+extrude/bevel/offset/resolution/fill mode via hole-aware glyph
+triangulation server-side (HarfBuzz shaping incl. CS/SK diacritics,
+analytic ring volume verified), follow-curve bend, convert to
+mesh/curve, special-character insert, TextProperties sidebar;
+evaluated mesh cached on the object by the server so viewport/
+modifiers/glTF consume it; all auto-MCP). Slice 8 implemented 2026-12-27 (metaball objects §5: ball /
 capsule / plane / ellipsoid / cube elements with radius, stiffness
 falloff exponent, size, rotation, negative influence; implicit field
 summed and polygonised server-side by marching tetrahedra with
@@ -52,7 +60,7 @@ menu, operator parameters + statistics in the sidebar, E/I/X/A keys);
 edited meshes render in the viewport and export through glTF.
 Remaining slice-2 scope: knife project, modal tools (bevel/loop-cut drag),
 loop-cut falloff type, bevel loop slide + miter types,
-proportional/mirror compose in modal tools, text/surfaces/lattice
+proportional/mirror compose in modal tools, surfaces/lattice
 (§5 remainder), bevel profile/taper objects, curve pen/draw tools,
 multi-object editing. Parity checklist: `docs/parity/blender.md` (715 boxes,
 slice-1/2 items partial, none flipped until full parity behaviour

@@ -1620,3 +1620,15 @@ Older entries: `docs/maintenance-log-archive.md`.
   instantly (live preview, per-profile snapshots, no special
   cases); pure ordering in `src/lib/profile-picker/`, unit tests
   3/3, EN/CS/SK copy, §1 P1 box flipped.
+- 2026-12-27: Blender slice 9 text objects (§5): `BlenderText` data
+  (body/font/bold/italic/size/align/spacing/shear/extrude/bevel/
+  offset/resolution/fill/text-box/follow-curve), server HarfBuzz
+  shaping via shared type engine (`shapeRun` gained bold/italic
+  style selection), pure `evaluate-text.ts` layout (wrap/justify/
+  align/shear/follow-curve bend) + hole-aware glyph triangulation
+  with bevel profile rings (analytic ring volume, manifold);
+  evaluated mesh cached on `object.mesh` on every text mutation and
+  scene save; `blender.textFonts/updateText/textStatistics/
+  convertTextToCurve` auto-MCP; TextProperties sidebar + Add > Text;
+  unit tests 9/9, smoke incl. CS/SK diacritics shaping + MCP tools.
+  Parity boxes stay unchecked (715 open), partials annotated.
