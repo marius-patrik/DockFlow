@@ -715,3 +715,7 @@ Older entries: `docs/maintenance-log-archive.md`.
   retired, `lsp.enabled`), agents via `lsp.*` tRPC auto-MCP.
   Verified `scripts/lsp-smoke.ts`. Monaco lowercases didOpen URIs:
   registry identity case-insensitive, canonical URI stored.
+- Slide slice 3 (2026-12-27): template gallery (6, categories/search,
+  `presentations.templates`/`createFromTemplate`), Save a Copy
+  (`presentations.duplicate`), delete/reset slide, deck statistics
+  (`presentations.statistics`); 4 parity boxes flipped, slide-smoke ok.

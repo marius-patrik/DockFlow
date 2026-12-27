@@ -34,14 +34,14 @@
 ## 1. File / Backstage
 
 - [x] New presentation (blank) (slice 1, slide-smoke)
-- [ ] New from template gallery (built-in templates, search, categories)
+- [x] New from template gallery (built-in templates, search, categories) (slice 3, slide-smoke)
 - [ ] New from custom / organisation templates
 - [ ] Open local file (`.pptx`, `.pptm`, `.ppt`, `.odp`, `.potx`, `.ppsx`, `.thmx`)
 - [ ] Open from cloud / recent / shared-with-me
 - [ ] Recent presentations list (pin, remove, clear, last-modified, path)
 - [x] Save (in-place, dirty indicator, Ctrl+S) (slice 1, slide-smoke)
 - [ ] Save As (name, location, format picker)
-- [ ] Save a Copy
+- [x] Save a Copy (slice 3, presentations.duplicate)
 - [ ] AutoSave toggle + status (cloud documents)
 - [ ] AutoRecover: periodic recovery save, recovery pane after crash, discard/keep
 - [ ] Rename document from title bar / backstage
@@ -97,9 +97,9 @@
 - [ ] New Slide dropdown: layout gallery with live previews (slice 2: 8-layout submenu + inspector picker)
 - [ ] New Slide from reuse-slides pane (browse file, keep source formatting, insert all)
 - [x] Layout picker for existing slide (reflow placeholders, preserve content) (slice 2, slide-smoke)
-- [ ] Reset slide to layout defaults (position, size, formatting)
+- [x] Reset slide to layout defaults (position, size, formatting) (slice 3, slide-smoke)
 - [x] Duplicate slide (Ctrl+D in thumbnail pane) (slice 2, slide-smoke)
-- [ ] Delete slide(s)
+- [x] Delete slide(s) (slice 3, slide-smoke; UI deletes current, op multi)
 - [x] Hide / unhide slide (slice 2, slide-smoke)
 - [ ] Slide thumbnail pane: multi-select (Ctrl/Shift), drag reorder, context menu
 - [ ] Copy/cut/paste slides between presentations (theme handling prompt)

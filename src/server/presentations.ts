@@ -3,6 +3,8 @@ import { and, desc, eq } from 'drizzle-orm';
 import { z } from 'zod';
 import { presentations } from '../db/schema';
 import { type SlideDeck, slideDeckSchema } from '../lib/slide-model';
+import { slideStatistics } from '../lib/slide-operations';
+import { createDeckFromTemplate, searchSlideTemplates } from '../lib/slide-templates';
 import { assertWriteBaseCurrent } from './assert-write-base-current';
 import { decodeBase64WithCap } from './decode-base64-with-cap';
 import { protectedProcedure, requireDb, t } from './procedure';
@@ -107,6 +109,69 @@ export const presentationsRouter = t.router({
       }
       return { deleted: true };
     }),
+  templates: protectedProcedure
+    .input(z.object({ query: z.string().max(200).default('') }).prefault({}))
+    .query(({ input }) =>
+      searchSlideTemplates(input.query).map(({ slides, ...rest }) => ({
+        ...rest,
+        slideCount: slides.length,
+      })),
+    ),
+  createFromTemplate: protectedProcedure
+    .input(z.object({ templateId: z.string().max(100), save: z.boolean().default(true) }))
+    .mutation(async ({ ctx, input }) => {
+      let deck: SlideDeck;
+      try {
+        deck = createDeckFromTemplate(input.templateId);
+      } catch (error) {
+        throw new TRPCError({
+          code: 'BAD_REQUEST',
+          message: error instanceof Error ? error.message : 'Unknown template',
+        });
+      }
+      if (!input.save) return { deck, presentation: null };
+      const db = requireDb();
+      const [row] = await db
+        .insert(presentations)
+        .values({ userId: ctx.session.user.id, name: deck.title, deck })
+        .returning();
+      return { deck, presentation: toClient(row) };
+    }),
+  duplicate: protectedProcedure
+    .input(
+      z.object({
+        id: z.number().int().optional(),
+        deck: slideDeckSchema.optional(),
+        name: nameInput.optional(),
+      }),
+    )
+    .mutation(async ({ ctx, input }) => {
+      const db = requireDb();
+      let deck = input.deck;
+      let name = input.name;
+      if (!deck) {
+        if (input.id === undefined)
+          throw new TRPCError({ code: 'BAD_REQUEST', message: 'id or deck required' });
+        const [row] = await db
+          .select()
+          .from(presentations)
+          .where(and(eq(presentations.id, input.id), eq(presentations.userId, ctx.session.user.id)))
+          .limit(1);
+        if (!row) throw new TRPCError({ code: 'NOT_FOUND', message: 'Presentation not found' });
+        deck = slideDeckSchema.parse(row.deck);
+        name ??= `${row.name} copy`;
+      }
+      name ??= `${deck.title} copy`;
+      const copy = { ...deck, title: name };
+      const [row] = await db
+        .insert(presentations)
+        .values({ userId: ctx.session.user.id, name, deck: copy })
+        .returning();
+      return toClient(row);
+    }),
+  statistics: protectedProcedure
+    .input(z.object({ deck: slideDeckSchema }))
+    .query(({ input }) => slideStatistics(input.deck)),
   exportPptx: protectedProcedure
     .input(z.object({ deck: slideDeckSchema }))
     .mutation(async ({ input }) => {

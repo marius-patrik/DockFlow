@@ -138,3 +138,54 @@ export function visibleSlideIndexes(deck: SlideDeck): number[] {
   const visible = deck.slides.flatMap((s, i) => (s.hidden ? [] : [i]));
   return visible.length > 0 ? visible : deck.slides.map((_, i) => i);
 }
+
+/** Delete slides by index; a deck always keeps at least one slide. */
+export function deleteSlides(deck: SlideDeck, indexes: number[]): SlideDeck {
+  const drop = new Set(indexes);
+  const slides = deck.slides.filter((_, i) => !drop.has(i));
+  return slides.length > 0 ? { ...deck, slides } : deck;
+}
+
+export interface SlideStatistics {
+  slides: number;
+  hiddenSlides: number;
+  shapes: number;
+  words: number;
+  notesWords: number;
+  tables: number;
+  charts: number;
+  images: number;
+}
+
+export function slideStatistics(deck: SlideDeck): SlideStatistics {
+  const words = (text: string) => text.trim().split(/\s+/).filter(Boolean).length;
+  let shapes = 0,
+    wordCount = 0,
+    notesWords = 0,
+    tables = 0,
+    charts = 0,
+    images = 0;
+  for (const slide of deck.slides) {
+    notesWords += words(slide.notes);
+    for (const shape of slide.shapes) {
+      shapes++;
+      wordCount += words(shape.text);
+      if (shape.table) {
+        tables++;
+        wordCount += shape.table.rows.flat().reduce((n, c) => n + words(c), 0);
+      }
+      if (shape.chart) charts++;
+      if (shape.kind === 'image') images++;
+    }
+  }
+  return {
+    slides: deck.slides.length,
+    hiddenSlides: deck.slides.filter((s) => s.hidden).length,
+    shapes,
+    words: wordCount,
+    notesWords,
+    tables,
+    charts,
+    images,
+  };
+}
