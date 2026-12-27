@@ -14,7 +14,6 @@ import { GlobalContextMenuHost } from '@/components/GlobalContextMenuHost';
 import { GroupHeaderActions, GroupHeaderLeftActions } from '@/components/GroupHeaderActions';
 import { McpUiCommandHost } from '@/components/McpUiCommandHost';
 import { MruSwitcher } from '@/components/MruSwitcher';
-import { WindowOverview } from '@/components/WindowOverview';
 import { FloatingOmnibar } from '@/components/Omnibar';
 import { PinnedActivityBar, PinnedAppsHost, usePinnedPlacement } from '@/components/PinnedApps';
 import { PANEL_ICONS } from '@/components/panel-icons';
@@ -32,8 +31,10 @@ import {
 import { SidebarInset, SidebarProvider } from '@/components/ui/sidebar';
 import { Toaster, toast } from '@/components/ui/toast';
 import { TooltipProvider } from '@/components/ui/tooltip';
+import { WindowOverview } from '@/components/WindowOverview';
 import { currentAccountEpoch, isCurrentAccount, setCurrentAccount } from '@/lib/account-epoch';
 import { useSession } from '@/lib/auth-client';
+
   installClipboardCapture,
   openClipboardManager,
   useClipboardManagerOpen,
@@ -67,21 +68,27 @@ const KeychainBridgeHost = lazy(() =>
 import { EDITOR_GROUP_LAYOUTS } from '@/lib/editor-group-layout';
 import { publishShellContextKeys } from '@/lib/keybinding-when/publish-shell-context-keys';
 import { handleKeybindingEvent, registerCommand } from '@/lib/keybindings';
+
   applyEditorGroupLayout,
   applyTilingLayout,
+  cascadeFloatingWindows,
+  centreActiveFloatingWindow,
   clearWindowRule,
   createWorkspace,
+  cycleFloatingWindow,
   cycleTilingLayout,
   equalizeSplits,
   focusWindowDirection,
   getWindowsMeta,
   minimizePanelById,
   moveActiveWindow,
+  movePanelToAdjacentWorkspace,
   movePanelToWorkspace,
   pictureInPicturePanelById,
   resizeActiveWindow,
   setWindowRule,
   snapActivePanel,
+  switchAdjacentWorkspace,
   switchWorkspaceByIndex,
   swapWindowDirection,
   TILING_LAYOUTS,
@@ -118,8 +125,10 @@ import { handleKeybindingEvent, registerCommand } from '@/lib/keybindings';
   toggleSecondarySidebar,
   useDockAreaState,
 } from '@/lib/layout';
+
 import { isPinnedActivityBarSide } from '@/lib/pinned-placement';
 import { createRevisionedSaveQueue } from '@/lib/save-queue/create-revisioned-save-queue';
+
   applySettings,
   getSettingsValues,
   loadLocalSettings,
@@ -131,6 +140,7 @@ import { createRevisionedSaveQueue } from '@/lib/save-queue/create-revisioned-sa
   settingsSaveQueue,
   settingsServerUpdatedAt,
 } from '@/lib/settings-save-queue';
+
 import { reportSyncFailure, reportSyncStart, reportSyncSuccess } from '@/lib/sync-status';
 import { resolveToastDurationMs } from '@/lib/toast/resolve-toast-duration';
 import { runActiveToolbarAction } from '@/lib/toolbar';
@@ -138,8 +148,8 @@ import { TRPCProvider, useTRPC, useTRPCClient } from '@/lib/trpc';
 import { stepUiScale } from '@/lib/ui-scale/step-ui-scale';
 import { registerVscodeCommandAliases } from '@/lib/vscode-command-aliases';
 import { useFileWatch } from '@/lib/watch';
-import { resolveSecondarySidebarDefaultVisibility } from '@/lib/workbench-options/resolve-secondary-sidebar-default-visibility';
 import { useWindowTitle } from '@/lib/window-title/use-window-title';
+import { resolveSecondarySidebarDefaultVisibility } from '@/lib/workbench-options/resolve-secondary-sidebar-default-visibility';
 import type { AppRouter } from '@/server/trpc';
 import { type LayoutBlob, useAppStore } from '@/store/app-store';
 
@@ -882,6 +892,68 @@ function DockflowShell() {
           },
         }),
       ]),
+      registerCommand({
+        id: 'window.cascade-floating',
+        label: 'Cascade floating windows',
+        category: 'Window',
+        defaultBinding: '',
+        handler: () => cascadeFloatingWindows(),
+      }),
+      registerCommand({
+        id: 'window.centre-floating',
+        label: 'Centre floating window',
+        category: 'Window',
+        defaultBinding: '',
+        handler: () => centreActiveFloatingWindow(),
+      }),
+      registerCommand({
+        id: 'window.cycle-floating',
+        label: 'Cycle floating windows',
+        category: 'Window',
+        defaultBinding: '',
+        handler: () => cycleFloatingWindow(1),
+      }),
+      registerCommand({
+        id: 'window.cycle-floating-reverse',
+        label: 'Cycle floating windows (reverse)',
+        category: 'Window',
+        defaultBinding: '',
+        handler: () => cycleFloatingWindow(-1),
+      }),
+      registerCommand({
+        id: 'workspace.next',
+        label: 'Next workspace',
+        category: 'Window',
+        defaultBinding: 'mod+ctrl+right',
+        handler: () => switchAdjacentWorkspace(1),
+      }),
+      registerCommand({
+        id: 'workspace.previous',
+        label: 'Previous workspace',
+        category: 'Window',
+        defaultBinding: 'mod+ctrl+left',
+        handler: () => switchAdjacentWorkspace(-1),
+      }),
+      registerCommand({
+        id: 'workspace.move-window-next',
+        label: 'Move window to next workspace and follow',
+        category: 'Window',
+        defaultBinding: 'mod+ctrl+shift+right',
+        handler: () => {
+          const id = useAppStore.getState().activePanelId;
+          if (id) movePanelToAdjacentWorkspace(id, 1);
+        },
+      }),
+      registerCommand({
+        id: 'workspace.move-window-previous',
+        label: 'Move window to previous workspace and follow',
+        category: 'Window',
+        defaultBinding: 'mod+ctrl+shift+left',
+        handler: () => {
+          const id = useAppStore.getState().activePanelId;
+          if (id) movePanelToAdjacentWorkspace(id, -1);
+        },
+      }),
       registerCommand({
         id: 'view.split-right',
         label: 'Split right',

@@ -32,6 +32,7 @@ import { getSettingsValues, loadLocalSettings, updateSettingsValues } from '@/li
 import { computedThemeVar } from '@/lib/theme';
 import { computeTilingRects, tilingSplitTree } from '@/lib/window-manager/compute-tiling-rects';
 import { directionalNeighbor } from '@/lib/window-manager/directional-neighbor';
+import { cascadeRects, centreRect, cycleIndex } from '@/lib/window-manager/floating-arrange';
 import {
   moveWindowRect,
   resizeWindowRect,
@@ -59,6 +60,12 @@ import {
   parseWindowsMeta,
   type WindowsMeta,
 } from '@/lib/window-manager/workspace-model';
+import {
+  adjacentWorkspaceId,
+  canDeleteWorkspace,
+  moveWorkspaceSlot,
+  renameWorkspaceSlot,
+} from '@/lib/window-manager/workspace-ops';
 import { normalizeSearchEditorSpec } from '@/lib/workspace-search/normalize-search-editor-spec';
 import type { SearchEditorSpec } from '@/lib/workspace-search/search-editor-spec';
 import { searchEditorTitle } from '@/lib/workspace-search/search-editor-title';
@@ -2295,12 +2302,119 @@ export function switchWorkspaceByIndex(index: number): boolean {
 }
 
 export function deleteWorkspace(id: string): boolean {
-  if (windowsMeta.workspaces.length <= 1 || id === windowsMeta.activeWorkspaceId) return false;
+  if (!canDeleteWorkspace(windowsMeta.workspaces, windowsMeta.activeWorkspaceId, id)) return false;
   setWindowsMeta({
     ...windowsMeta,
     workspaces: windowsMeta.workspaces.filter((slot) => slot.id !== id),
+    // Rules pointing at the deleted workspace lose it, never retarget.
+    rules: windowsMeta.rules.map((rule) =>
+      rule.workspaceId === id ? { ...rule, workspaceId: undefined } : rule,
+    ),
   });
   saveLayout();
+  return true;
+}
+
+/** Rename a workspace (id unchanged, so rules/pending stay valid). */
+export function renameWorkspace(id: string, name: string): boolean {
+  const workspaces = renameWorkspaceSlot(windowsMeta.workspaces, id, name);
+  if (!workspaces) return false;
+  setWindowsMeta({ ...windowsMeta, workspaces });
+  saveLayout();
+  return true;
+}
+
+/** Reorder a workspace one step (switch-by-number follows order). */
+export function reorderWorkspace(id: string, delta: -1 | 1): boolean {
+  const workspaces = moveWorkspaceSlot(windowsMeta.workspaces, id, delta);
+  if (!workspaces) return false;
+  setWindowsMeta({ ...windowsMeta, workspaces });
+  saveLayout();
+  return true;
+}
+
+/** Switch to the next/previous workspace, wrapping around. */
+export function switchAdjacentWorkspace(delta: -1 | 1): boolean {
+  const id = adjacentWorkspaceId(windowsMeta.workspaces, windowsMeta.activeWorkspaceId, delta);
+  return id ? switchWorkspace(id) : false;
+}
+
+/** Move a panel to the adjacent workspace and follow it there. */
+export function movePanelToAdjacentWorkspace(id: string, delta: -1 | 1): boolean {
+  const target = adjacentWorkspaceId(windowsMeta.workspaces, windowsMeta.activeWorkspaceId, delta);
+  if (!target || !movePanelToWorkspace(id, target)) return false;
+  return switchWorkspace(target);
+}
+
+// --- floating arrangement (slice 4) ----------------------------------------
+
+function floatingGroups(): DockGroup[] {
+  return (api?.groups ?? []).filter(
+    (group) => group.api.location.type === 'floating' && group.panels.length > 0,
+  );
+}
+
+function placeFloatingGroup(group: DockGroup, rect: WindowRect) {
+  const panel = group.activePanel ?? group.panels[0];
+  if (!api || !panel) return;
+  api.addFloatingGroup(group, rect);
+  setWindowsMeta({
+    ...windowsMeta,
+    floatGeometry: { ...windowsMeta.floatGeometry, [panel.id]: rect },
+  });
+}
+
+/** Cascade every floating window diagonally; tiled peers untouched. */
+export function cascadeFloatingWindows(): boolean {
+  const groups = floatingGroups().filter(
+    (group) =>
+      !group.panels.some((panel) =>
+        windowsMeta.minimized.some((entry) => entry.panelId === panel.id),
+      ),
+  );
+  if (groups.length === 0) return false;
+  const rects = cascadeRects(
+    groups.map((group) => groupRect(group) ?? { x: 0, y: 0, width: 640, height: 480 }),
+    viewportRect(),
+  );
+  groups.forEach((group, index) => {
+    placeFloatingGroup(group, rects[index]);
+  });
+  const activeId = api?.activePanel?.id;
+  if (activeId) raiseFloatingWindow(activeId);
+  applyAlwaysOnTop();
+  syncStore();
+  saveLayout();
+  return true;
+}
+
+/** Centre the active floating window in the viewport. */
+export function centreActiveFloatingWindow(): boolean {
+  const panel = api?.activePanel;
+  if (!api || !panel || panel.api.location.type !== 'floating') return false;
+  const rect = groupRect(panel.group);
+  if (!rect) return false;
+  placeFloatingGroup(panel.group, centreRect(rect, viewportRect()));
+  panel.api.setActive();
+  raiseFloatingWindow(panel.id);
+  applyAlwaysOnTop();
+  syncStore();
+  saveLayout();
+  return true;
+}
+
+/** Cycle focus through floating windows (alt-tab for floaters). */
+export function cycleFloatingWindow(delta: -1 | 1): boolean {
+  const groups = floatingGroups();
+  if (groups.length === 0) return false;
+  const activeGroupId = api?.activePanel?.group.id;
+  const current = groups.findIndex((group) => group.id === activeGroupId);
+  const target = groups[cycleIndex(groups.length, current, delta)];
+  const panel = target?.activePanel ?? target?.panels[0];
+  if (!panel) return false;
+  panel.api.setActive();
+  raiseFloatingWindow(panel.id);
+  syncStore();
   return true;
 }
 

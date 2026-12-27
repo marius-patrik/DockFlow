@@ -8,24 +8,26 @@ import {
   listWindows,
   panelTitle,
   raiseFloatingWindow,
+  renameWorkspace,
+  reorderWorkspace,
   restoreMinimizedPanel,
   snapActivePanel,
   snapPanelById,
   swapWindowsByPanelId,
   switchWorkspace,
   TILING_LAYOUTS,
-  windowIndexAtPoint,
   useWindowsMeta,
   type WindowInfo,
+  windowIndexAtPoint,
 } from '@/lib/layout';
 import { getSettingsValues } from '@/lib/settings';
 import { snapRect, snapZoneAtPoint } from '@/lib/window-manager/snap-rect';
+import type { SnapZone, WindowRect } from '@/lib/window-manager/window-types';
 import {
   liveMinimap,
-  workspaceMinimap,
   type MinimapWindow,
+  workspaceMinimap,
 } from '@/lib/window-manager/workspace-minimap';
-import type { SnapZone, WindowRect } from '@/lib/window-manager/window-types';
 
 /**
  * Drag previews: floating header to edge = snap; tiled header onto
@@ -177,6 +179,8 @@ export function WindowOverview() {
   const meta = useWindowsMeta();
   const [open, setOpen] = useState(false);
   const [windows, setWindows] = useState<WindowInfo[]>([]);
+  const [renamingId, setRenamingId] = useState<string | null>(null);
+  const [renameDraft, setRenameDraft] = useState('');
   const { snapPreview, swapPreview } = useWindowDragPreviews();
 
   useEffect(() => {
@@ -297,6 +301,44 @@ export function WindowOverview() {
                         </span>
                       </span>
                     </button>
+                    <span className="flex flex-col gap-0.5">
+                      <button
+                        type="button"
+                        aria-label={t('windowManager.renameWorkspace', {
+                          defaultValue: 'Rename workspace {{name}}',
+                          name: slot.name,
+                        })}
+                        className="px-1 text-xs text-muted-foreground"
+                        onClick={() => {
+                          setRenamingId(slot.id);
+                          setRenameDraft(slot.name);
+                        }}
+                      >
+                        ✎
+                      </button>
+                      <button
+                        type="button"
+                        aria-label={t('windowManager.moveWorkspaceLeft', {
+                          defaultValue: 'Move workspace {{name}} left',
+                          name: slot.name,
+                        })}
+                        className="px-1 text-xs text-muted-foreground"
+                        onClick={() => reorderWorkspace(slot.id, -1)}
+                      >
+                        ‹
+                      </button>
+                      <button
+                        type="button"
+                        aria-label={t('windowManager.moveWorkspaceRight', {
+                          defaultValue: 'Move workspace {{name}} right',
+                          name: slot.name,
+                        })}
+                        className="px-1 text-xs text-muted-foreground"
+                        onClick={() => reorderWorkspace(slot.id, 1)}
+                      >
+                        ›
+                      </button>
+                    </span>
                     {!isActive && meta.workspaces.length > 1 ? (
                       <button
                         type="button"
@@ -324,6 +366,35 @@ export function WindowOverview() {
                 + {t('windowManager.newWorkspace', { defaultValue: 'New workspace' })}
               </button>
             </div>
+            {renamingId ? (
+              <form
+                className="flex items-center gap-2"
+                onSubmit={(event) => {
+                  event.preventDefault();
+                  if (renameWorkspace(renamingId, renameDraft)) setRenamingId(null);
+                }}
+              >
+                <input
+                  // biome-ignore lint/a11y/noAutofocus: rename starts from an explicit click
+                  autoFocus
+                  aria-label={t('windowManager.renameWorkspaceLabel', {
+                    defaultValue: 'Workspace name',
+                  })}
+                  className="rounded-[var(--menu-item-radius)] border border-border bg-popover px-2 py-1 text-sm"
+                  value={renameDraft}
+                  onChange={(event) => setRenameDraft(event.target.value)}
+                  onKeyDown={(event) => {
+                    if (event.key === 'Escape') setRenamingId(null);
+                  }}
+                />
+                <button
+                  type="submit"
+                  className="rounded-[var(--menu-item-radius)] border border-border px-2 py-1 text-sm"
+                >
+                  {t('windowManager.renameSave', { defaultValue: 'Rename' })}
+                </button>
+              </form>
+            ) : null}
             {windows.length === 0 ? (
               <p className="text-sm text-muted-foreground">
                 {t('windowManager.noWindows', { defaultValue: 'No windows open' })}
