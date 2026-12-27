@@ -1754,6 +1754,104 @@ export interface BlenderRenderSettings {
   };
 }
 
+/** Video Sequencer (slice 34, §16): timeline, strips, markers,
+ * preview/scopes settings. Engine in sequencer.ts. */
+export type BlenderStripType =
+  | 'movie' | 'image' | 'imageSequence' | 'sound' | 'scene' | 'mask'
+  | 'meta' | 'adjustment' | 'text' | 'colour' | 'effect';
+export type BlenderEffectType =
+  | 'crossfade' | 'gammaCross' | 'wipe' | 'glow' | 'transform'
+  | 'speedControl' | 'multicam' | 'gaussianBlur' | 'colour' | 'adjustment';
+export type BlenderStripBlend =
+  'replace' | 'alphaOver' | 'alphaUnder' | 'add' | 'subtract' | 'multiply' | 'screen';
+export type BlenderModifierType =
+  | 'colourBalance' | 'curves' | 'hueCorrect' | 'brightContrast'
+  | 'mask' | 'whiteBalance' | 'tonemap' | 'sequencerTonemap';
+export interface BlenderStripModifier {
+  id: string;
+  type: BlenderModifierType;
+  enabled: boolean;
+  /** Numeric parameters by name (engine defaults fill gaps). */
+  params: Record<string, number>;
+  maskStripId: string;
+}
+export interface BlenderSequencerStrip {
+  id: string;
+  name: string;
+  type: BlenderStripType;
+  channel: number;
+  startFrame: number;
+  durationFrames: number;
+  sourceStartFrame: number;
+  sourceDurationFrames: number;
+  /** Source reference: file path, scene name, mask name or camera. */
+  source: string;
+  color: [number, number, number, number];
+  colourTag: string;
+  locked: boolean;
+  muted: boolean;
+  selected: boolean;
+  speed: number;
+  reverse: boolean;
+  freezeFrame: number;
+  retimingKeys: { frame: number; sourceFrame: number }[];
+  blendMode: BlenderStripBlend;
+  alpha: number;
+  fadeInFrames: number;
+  fadeOutFrames: number;
+  crop: { left: number; right: number; top: number; bottom: number };
+  transform: { x: number; y: number; scaleX: number; scaleY: number; rotation: number };
+  proxy: { enabled: boolean; sizePercent: number; buildOnLoad: boolean };
+  cache: { raw: boolean; prefetchFrames: number };
+  colourSpace: string;
+  deinterlace: boolean;
+  premultiply: boolean;
+  modifiers: BlenderStripModifier[];
+  sound: {
+    volume: number;
+    pan: number;
+    pitch: number;
+    waveformPeaks: number[];
+    volumeKeys: { frame: number; value: number }[];
+    panKeys: { frame: number; value: number }[];
+  };
+  text: {
+    body: string;
+    font: string;
+    size: number;
+    color: [number, number, number, number];
+    alignment: 'left' | 'center' | 'right';
+    boxWidth: number;
+    shadow: boolean;
+    outline: boolean;
+    wrap: boolean;
+  };
+  scene: { camera: string; timeMode: 'sequencer' | 'scene'; renderOverride: string };
+  effect: { type: BlenderEffectType; inputStripIds: string[]; params: Record<string, number> };
+  metaChildIds: string[];
+}
+export interface BlenderSequencer {
+  fps: number;
+  frameStart: number;
+  frameEnd: number;
+  currentFrame: number;
+  previewRange: { enabled: boolean; start: number; end: number };
+  channelCount: number;
+  activeStripId: string;
+  selectionMode: 'single' | 'box' | 'channel';
+  snap: { toStrips: boolean; toMarkers: boolean; toCurrentFrame: boolean; thresholdFrames: number };
+  preview: {
+    scopes: ('histogram' | 'waveform' | 'vectorscope' | 'luma')[];
+    safeAreas: boolean;
+    metadata: boolean;
+    proxySizePercent: number;
+    cacheDisplay: boolean;
+  };
+  markers: { id: string; name: string; frame: number; camera: string }[];
+  strips: BlenderSequencerStrip[];
+  clipboard: BlenderSequencerStrip[];
+}
+
 export interface BlenderSceneDocument {
   schemaVersion: 1;
   objects: BlenderObject[];
@@ -1783,6 +1881,8 @@ export interface BlenderSceneDocument {
   greasePencils?: BlenderGreasePencil[] | undefined;
   /** Rendering & compositor (slice 33, §15); absent on older scenes. */
   render?: BlenderRenderSettings | undefined;
+  /** Video sequencer (slice 34, §16); absent on older scenes. */
+  sequencer?: BlenderSequencer | undefined;
 }
 
 export const identityTransform = (): BlenderTransform => ({
