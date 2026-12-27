@@ -3558,3 +3558,12 @@ Older entries: `docs/maintenance-log-archive.md`.
   complexity warning).
 - 2026-12-27: Image parity slice 20 §35 filter-by-filter verification: 115-filter catalogue (`src/lib/image-filter-catalogue.ts`), 68 gallery filters (`src/server/image-filter-gallery.ts`) through destructive/smart/masked paths, reference-image verification 115/115 (`src/server/image-filter-verification.ts`), panel Filter gallery & verification section, 3 new `image.*` auto-MCP; unit tests 8/8 + smoke slice-20 checks; fixed pre-existing duplicate `catalogue` in image-smoke.
 - 2026-12-27: Image parity slice 21 §36 Camera Raw panel-by-panel verification: 14-panel catalogue (`src/lib/image-raw-panels.ts`), engine gaps (point colour, AI/depth masks, heal/red-eye spots, crop, lens profiles, guided upright, AI denoise/enhance in `src/server/image-raw.ts`), reference-photo verification 14/14 (`src/server/image-raw-verification.ts`), panel Camera Raw panels & verification section, 4 new `image.*` auto-MCP (310 image tools); unit tests 11/11 + smoke slice-21 checks.
+- 2026-12-27 integration verify 3 (continued): merged current main
+  (322a9072) into the verify branch and fixed the new work's gates:
+  biome format (7 files), 25 lint errors (import order/unused,
+  label htmlFor/id, escape/valueOf restricted-name renames,
+  exhaustive-deps, index keys, video-smoke seeded-shuffle assertion)
+  including a real TDZ bug `const point = snappedPoint(point)` in
+  IllustratorPanel add/delete/anchor-point tools, and 7 knip dead
+  exports. Format, lint (error level), contrast, theme-drift and
+  knip (60 baseline, 0 fresh) all pass on the combined tree.
