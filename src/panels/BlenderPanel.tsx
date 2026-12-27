@@ -29,6 +29,7 @@ import { MetaballProperties } from '@/components/blender/MetaballProperties';
 import { ModifierConstraintStack } from '@/components/blender/ModifierConstraintStack';
 import { PaintProperties } from '@/components/blender/PaintProperties';
 import { ParticleProperties } from '@/components/blender/ParticleProperties';
+import { ArmatureProperties } from '@/components/blender/ArmatureProperties';
 import { PhysicsProperties } from '@/components/blender/PhysicsProperties';
 import { PointCloudProperties } from '@/components/blender/PointCloudProperties';
 import { SceneObjectProperties } from '@/components/blender/SceneObjectProperties';
@@ -205,6 +206,7 @@ export function BlenderPanel() {
   const geometryNodeOperator = useMutation(trpc.blender.geometryNodeOperator.mutationOptions());
   const particleOperator = useMutation(trpc.blender.particleOperator.mutationOptions());
   const physicsOperator = useMutation(trpc.blender.physicsOperator.mutationOptions());
+  const armatureOperator = useMutation(trpc.blender.armatureOperator.mutationOptions());
   const [particleFrame, setParticleFrame] = useState(30);
   const materialUpdateTimer = useRef<number | null>(null);
 
@@ -1314,6 +1316,40 @@ export function BlenderPanel() {
                     ...(options?.field ? { field: options.field } : {}),
                     ...(options?.constraint ? { constraint: options.constraint } : {}),
                     ...(options?.world ? { world: options.world } : {}),
+                  }),
+                )
+              }
+            />
+          </div>
+        )}
+        {sceneId !== null && document && (
+          <div className="max-h-[45%] shrink-0 overflow-y-auto">
+            <ArmatureProperties
+              document={document}
+              selected={selected}
+              onOperator={(operator, options) =>
+                void runOperator(() =>
+                  armatureOperator.mutateAsync({
+                    sceneId,
+                    operator,
+                    ...(options?.armatureId ? { armatureId: options.armatureId } : {}),
+                    ...(options?.boneId ? { boneId: options.boneId } : {}),
+                    ...(options?.boneIds ? { boneIds: options.boneIds } : {}),
+                    ...(options?.objectId ? { objectId: options.objectId } : {}),
+                    ...(options?.name ? { name: options.name } : {}),
+                    ...(options?.collectionId ? { collectionId: options.collectionId } : {}),
+                    ...(options?.constraintId ? { constraintId: options.constraintId } : {}),
+                    ...(options?.constraintType ? { constraintType: options.constraintType } : {}),
+                    ...(options?.poseAssetId ? { poseAssetId: options.poseAssetId } : {}),
+                    ...(options?.blend !== undefined ? { blend: options.blend } : {}),
+                    ...(options?.mode ? { mode: options.mode } : {}),
+                    ...(options?.tool ? { tool: options.tool } : {}),
+                    ...(options?.amount !== undefined ? { amount: options.amount } : {}),
+                    ...(options?.bone ? { bone: options.bone } : {}),
+                    ...(options?.pose ? { pose: options.pose } : {}),
+                    ...(options?.armature ? { armature: options.armature } : {}),
+                    ...(options?.collection ? { collection: options.collection } : {}),
+                    ...(options?.constraint ? { constraint: options.constraint } : {}),
                   }),
                 )
               }
