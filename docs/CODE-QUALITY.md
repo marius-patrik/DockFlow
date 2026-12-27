@@ -214,6 +214,17 @@ Baseline 2026-12-27: 149 first-party TS/TSX files, ~55.6k lines
   the same public API, importers untouched. Behaviour identical
   (mechanical extraction; new helper unit tests 4/4 incl.
   value/formula/merge/style round-trip; sheet smoke all ok).
+- [x] `src/server/sheet.ts` (298 → 11) split one function per file
+  into `src/server/sheet/` (input schema + cap, workbook serialiser
+  renamed `workbookToClient`, owned-workbook lookup, xlsx path
+  assertion, and the workbook-or-id resolution deduplicated from
+  three copies into `resolveWorkbookInput`, with
+  workbook/conversion/template/file procedure groups composed in
+  original order by `sheet-router.ts`); original path is a
+  migration barrel re-exporting the same public API, importers
+  untouched, procedure names/order identical (17). Behaviour
+  identical (mechanical extraction; new helper unit tests 5/5;
+  sheet smoke all ok).
 
 ## Worst offenders (multi-function / oversized)
 
@@ -248,7 +259,7 @@ consider raising to error.
    mechanical, low risk.
 2. Server splits (`db-drivers.ts`, `browser.ts`, `music.ts`, `git.ts`,
    `database.ts`, `tiptap-typst.ts`, `context-bus.ts`, `pdf.ts`,
-   `lsp/router.ts`, `repos.ts`, `sheet-xlsx.ts` done; next
+   `lsp/router.ts`, `repos.ts`, `sheet-xlsx.ts`, `sheet.ts` done; next
    `github.ts`, `image-core.ts` — both touched by unmerged parity/strict
    branches, split once those land) — server-processing rule makes
    these grow.
