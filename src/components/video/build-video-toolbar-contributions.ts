@@ -13,6 +13,7 @@ import {
   Square,
 } from 'lucide-react';
 import type { ToolbarContributions } from '@/lib/toolbar';
+import type { AudioEffectsState } from '@/lib/video-audio';
 import {
   DEFAULT_EFFECTS,
   DEINTERLACE_MODES,
@@ -77,6 +78,7 @@ export interface VideoToolbarParams {
     };
     maxHeight: number | null;
     audioDelayMs: number;
+    audio: AudioEffectsState;
   };
   abLoop: AbLoop;
   jumps: JumpConfig;

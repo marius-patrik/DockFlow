@@ -295,7 +295,7 @@ export const githubSocialProcedures = {
     .mutation(async ({ ctx, input }) => {
       const octokit = await githubClient(ctx.headers, ctx.session.user.id);
       const { watching, ...repo } = input;
-      await runGithub(() =>
+      await runGithub<unknown>(() =>
         watching
           ? octokit.rest.activity.setRepoSubscription({ ...repo, subscribed: true, ignored: false })
           : octokit.rest.activity.deleteRepoSubscription(repo),
@@ -388,12 +388,17 @@ export const githubSocialProcedures = {
   githubRateLimit: protectedProcedure.query(async ({ ctx }) => {
     const octokit = await githubClient(ctx.headers, ctx.session.user.id);
     const { data } = await runGithub(() => octokit.rest.rateLimit.get());
-    const map = (entry: { limit: number; remaining: number; reset: number; used: number }) => ({
-      limit: entry.limit,
-      remaining: entry.remaining,
-      used: entry.used,
-      resetAt: new Date(entry.reset * 1000).toISOString(),
-    });
+    const map = (
+      entry: { limit: number; remaining: number; reset: number; used: number } | undefined,
+    ) => {
+      const value = entry ?? { limit: 0, remaining: 0, reset: 0, used: 0 };
+      return {
+        limit: value.limit,
+        remaining: value.remaining,
+        used: value.used,
+        resetAt: new Date(value.reset * 1000).toISOString(),
+      };
+    };
     return {
       core: map(data.resources.core),
       search: map(data.resources.search),

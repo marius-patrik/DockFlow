@@ -579,7 +579,7 @@ export function freeTransformNodes(
   const selected = doc.nodes.filter((n) => ids.includes(n.id));
   if (selected.length === 0)
     return { document: doc, matrix: identityMatrix(), bounds: { x: 0, y: 0, width: 0, height: 0 } };
-  const boxes = selected.map(nodeBounds);
+  const boxes = selected.map((node) => nodeBounds(node));
   const x = Math.min(...boxes.map((b) => b.x));
   const y = Math.min(...boxes.map((b) => b.y));
   const bounds: Bounds = {

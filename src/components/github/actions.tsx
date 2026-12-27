@@ -216,7 +216,7 @@ export function ActionsTab({
                   <span className="block truncate text-xs text-muted-foreground">
                     {t('repository.actions.updated', {
                       path: workflow.path,
-                      time: relativeTime(workflow.updatedAt),
+                      time: relativeTime(workflow.updatedAt ?? ''),
                     })}
                   </span>
                 </span>
@@ -638,7 +638,7 @@ function PendingDeployments({ fullName, runId }: { fullName: string; runId: numb
               review.mutate({
                 ...base,
                 runId,
-                environmentIds: [item.environmentId],
+                environmentIds: item.environmentId ? [item.environmentId] : [],
                 state: 'approved',
               })
             }
@@ -653,7 +653,7 @@ function PendingDeployments({ fullName, runId }: { fullName: string; runId: numb
               review.mutate({
                 ...base,
                 runId,
-                environmentIds: [item.environmentId],
+                environmentIds: item.environmentId ? [item.environmentId] : [],
                 state: 'rejected',
               })
             }

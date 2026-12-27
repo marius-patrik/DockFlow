@@ -18,7 +18,7 @@ export function FilterGallerySection({
   onDone,
 }: {
   doc: Doc;
-  activeLayer: string;
+  activeLayer: string | null;
   onDone: () => void;
 }) {
   const trpc = useTRPC();
@@ -85,7 +85,7 @@ export function FilterGallerySection({
               entry &&
               applyFilter.mutate({
                 id: doc.id,
-                layerId: activeLayer,
+                layerId: activeLayer ?? '',
                 filter: entry.id as never,
                 params: entry.defaults,
                 asSmartFilter: asSmart,

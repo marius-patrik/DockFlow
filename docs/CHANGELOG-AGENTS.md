@@ -5169,3 +5169,13 @@ Older entries: `docs/maintenance-log-archive.md`.
   muted icons, tighter menu gap, language value right-aligned)
   after Patrik screenshot feedback.
 - 2026-12-27: Location selector selection icon moved right of the label by default (`general.locationSwitcherIconPosition` left|right, theme-managed, Settings → Layout); pure resolver `src/lib/location-switcher-icon-position.ts` + unit tests.
+- 2026-12-27: strict-plus exactOptionalPropertyTypes slice 8
+  (stacked on slice 7): 107+ files of root-cause type fixes —
+  misplaced interface fields restored, bad Record/tuple widenings
+  corrected, Octokit param names fixed, zod prefault defaults,
+  video procedure kinds aligned with clients, PanelError title
+  optional, two real runtime bugs fixed (ZonesSection layer names,
+  illustrator anchor shadowing). Chunk-measured (full tsc OOM
+  under load): server chunk 186 -> 0 diagnostics; baseline held
+  at 347 pending a quiet-tree full measurement. Unit tests
+  225/225 targeted.

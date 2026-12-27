@@ -34,12 +34,11 @@ export function ProjectPanel({
   const [templateId, setTemplateId] = useState('blank');
   const [newName, setNewName] = useState('my-board-v2');
   const [report, setReport] = useState('');
-  const [snapshots, setSnapshots] = useState<
-    Array<{ id: string; label: string; createdAt: number; files: number }>
-  >(() => {
+  type SnapshotEntry = { id: string; label: string; createdAt: number; files: number };
+  const [snapshots, setSnapshots] = useState<SnapshotEntry[]>(() => {
     try {
       const raw = localStorage.getItem(`dockflow-kicad-snapshots-${accountKey}`);
-      return raw ? (JSON.parse(raw) as typeof snapshots) : [];
+      return raw ? (JSON.parse(raw) as SnapshotEntry[]) : [];
     } catch {
       return [];
     }

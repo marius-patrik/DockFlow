@@ -406,7 +406,7 @@ export function serializeFootprint(def: FootprintDef): string {
       ...(def.attributes.length ? [list(atom('attr'), ...def.attributes.map((a) => atom(a)))] : []),
       ...def.graphics.map(graphicNode),
       ...def.pads.map(padNode),
-      ...(def.modelDefs ?? def.models.map((path) => ({ path }))).map((model) => {
+      ...(def.modelDefs ?? def.models.map((path): FootprintModelDef => ({ path }))).map((model) => {
         const xyz = (head: string, value?: [number, number, number]) =>
           value
             ? [

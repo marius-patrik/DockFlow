@@ -226,6 +226,23 @@ checklists, ADR discipline, MCP app API, watchdog self-recovery.
    Measured 585 -> 347 diagnostics, zero TS2375/2379 and zero
    TS2304/TS2307 remaining; the 347 are pre-existing non-flag errors
    (TS2345/2339/2322 clusters). Baseline shrunk 395 -> 347.
+   Slice 8 2026-12-27 (stacked on slice 7): root-cause clusters
+   the diagnostics exposed across lib/server/client — misplaced
+   fields restored to their owning interfaces (search options,
+   ImageDocument rawPresets/rawSnapshots, AppearanceItem.brushId,
+   KeyCommand.allowInInput, DescribableLayer group/styles), bad
+   `Record<string | undefined, ...>` and tuple-element widenings
+   corrected, Octokit parameter names fixed (ssh_signing_key_id,
+   visibility, getThreadSubscriptionForAuthenticatedUser), zod
+   `.prefault({})` for defaulted nested objects, video sapParse/
+   frameAnalysis query->mutation to match their clients, PanelError
+   title optional, ZonesSection copperLayerNames argument and an
+   illustrator anchor-point shadowing bug fixed. Full-tree tsc
+   OOM-killed under parallel load, so measurement is chunked:
+   src/server chunk 186 -> 0 diagnostics with the flag on; lib
+   chunk 103 diagnostics addressed (CSS side-effect artefacts
+   excluded). Baseline stays 347 until a quiet-tree full
+   measurement shrinks it — never raised.
    Remaining baselines 2026-12-27: exactOptionalPropertyTypes 347,
    noUncheckedIndexedAccess 13,286.
 4. **Type-aware lint + import boundaries** — boundaries DONE

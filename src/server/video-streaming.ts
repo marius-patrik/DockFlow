@@ -279,7 +279,7 @@ export const videoStreamingProcedures = {
   /** Parse SAP/SDP announcement text into playable RTP sessions. */
   sapParse: protectedProcedure
     .input(z.object({ text: z.string().min(1).max(65_536) }))
-    .query(({ input }) => ({ sessions: parseSapAnnouncement(input.text) })),
+    .mutation(({ input }) => ({ sessions: parseSapAnnouncement(input.text) })),
 
   /**
    * YouTube/Vimeo-class page URL: classify, then extract formats
@@ -417,7 +417,7 @@ export const videoStreamingProcedures = {
         driftMs: z.number().min(-5000).max(5000).default(0),
       }),
     )
-    .query(async ({ input }) => {
+    .mutation(async ({ input }) => {
       const { abs } = resolveWorkspacePath(input.path);
       const probe = await run(
         [

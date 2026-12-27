@@ -127,13 +127,13 @@ export function bevelVertices(
     let closed = false;
     while (current && !visited.has(current.faceIndex)) {
       visited.add(current.faceIndex);
-      const { face, faceIndex } = current;
+      const { face, faceIndex }: { face: number[]; faceIndex: number } = current;
       const at = face.indexOf(vertex);
       const nextVertex = face[(at + 1) % face.length] as number;
       ring.push(truncationPoint(vertex, nextVertex));
-      const neighbourIndex = (incident.get(edgeKey(vertex, nextVertex)) ?? []).find(
-        (f) => f !== faceIndex,
-      );
+      const neighbourIndex: number | undefined = (
+        incident.get(edgeKey(vertex, nextVertex)) ?? []
+      ).find((f) => f !== faceIndex);
       if (neighbourIndex === undefined) break;
       if (visited.has(neighbourIndex)) {
         closed = neighbourIndex === around[0]?.faceIndex && visited.size === around.length;

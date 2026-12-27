@@ -249,7 +249,7 @@ export const githubAdminActionsProcedures = {
     .mutation(async ({ ctx, input }) => {
       const octokit = await githubClient(ctx.headers, ctx.session.user.id);
       const environment = requireEnvironment(omitUndefined(input));
-      await runGithub(() => {
+      await runGithub<unknown>(() => {
         if (input.scope === 'org')
           return input.create
             ? octokit.rest.actions.createOrgVariable({
