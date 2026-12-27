@@ -127,9 +127,9 @@
 - [x] All caps, small caps, hidden text — marks + Ctrl+Shift+A/K/H + Typst #upper/#smallcaps/#hide round-trip verified 2026-12-27
 - [x] Change case: sentence, lower, UPPER, Capitalize Each Word, tOGGLE — pure transform unit-tested (diacritics/apostrophes) + toolbar submenu 2026-12-27
 - [x] Grow/shrink, character shading, character border — grow/shrink Ctrl+]/Ctrl+[ (Font slice); character shading + border colour palettes, editor CSS + Typst #box(fill:/stroke:) round-trip unit-tested + compile verified 2026-12-27
-- [ ] Enclose characters (circle, box, triangle, diamond)
-- [ ] Phonetic guide (ruby text)
-- [ ] Character width / fit text
+- [x] Enclose characters (circle, box, triangle, diamond) — Enclose/phonetic/fit toolbar submenu (4 shapes, shrink-text/enlarge-symbol styles), editor border/SVG-stroke rendering, Typst box stroke+radius with marker round-trip unit-tested + typst compile verified 2026-12-27 (triangle/diamond render as box in PDF; Typst has no symbol form)
+- [x] Phonetic guide (ruby text) — guide text via transient bar, alignment left/center/right/distributed, editor ::before guide above base, Typst two-row stack renders guide above base with marker round-trip unit-tested + typst compile verified 2026-12-27 (guide font/size/offset options remain)
+- [x] Character width / fit text — width presets 1–10cm + arbitrary cm entry (0.1–50), editor justified inter-character stretch, Typst fixed-width box + justified paragraph round-trip unit-tested + typst compile verified 2026-12-27
 - [ ] East Asian layout: horizontal-in-vertical, combine characters
 - [x] Right-to-left / left-to-right text direction — Paragraph submenu LTR/RTL/default, editor direction + dir attr, Typst #text(dir:) round-trip unit-tested + compile verified 2026-12-27
 - [x] Language tagging per run (proofing language) — OpenType submenu language presets (en-GB/en-US/sk/cs/de/fr/ar/he, any BCP 47 tag stored), editor lang attr, Typst #text(lang:/region:) round-trip unit-tested + compile verified 2026-12-27 (proofing engine itself in §9)

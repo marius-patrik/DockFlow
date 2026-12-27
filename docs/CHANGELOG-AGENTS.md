@@ -1301,3 +1301,12 @@ Older entries: `docs/maintenance-log-archive.md`.
   MCP projection of the four new tools. Remaining §5: text/metaballs/
   surfaces, bevel profile/taper objects, pen/draw tools, modal
   radius/tilt, mesh→curve.
+- 2026-12-27: Document parity enclose/phonetic/fit slice: enclose
+  characters (circle/box/triangle/diamond, shrink/enlarge), phonetic
+  guide ruby text (left/center/right/distributed alignment, transient
+  bar entry) and fit-text width (presets + arbitrary cm) as
+  `characterFormat` mark attrs; editor border/SVG-stroke + ::before
+  ruby + inter-character justify rendering, server Typst box/stack/
+  justified-box serializer/parser round-trips unit-tested (all shapes
+  x alignments) + typst compile verified. 3 parity boxes flipped
+  (41 checked / 748 remain).

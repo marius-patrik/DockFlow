@@ -55,6 +55,9 @@ import type { PageSetup } from '@/lib/document';
 import { type ChangeCaseMode, changeCase } from '@/lib/document/change-case';
 import {
   characterFormatStyle,
+  ENCLOSE_SHAPES,
+  type EncloseShape,
+  FIT_TEXT_WIDTHS_CM,
   FONT_FAMILIES,
   FONT_SIZES_PT,
   growFontSize,
@@ -62,7 +65,9 @@ import {
   LIGATURE_MODES,
   type LigatureMode,
   normalizeCharacterFormat,
+  RUBY_ALIGNS,
   RUN_LANGUAGES,
+  type RubyAlign,
   TEXT_EFFECTS,
   type TextEffect,
   UNDERLINE_STYLES,
@@ -303,6 +308,11 @@ const CharacterFormatMark = Mark.create({
         'stylisticSet',
         'contextualAlternates',
         'language',
+        'enclose',
+        'encloseStyle',
+        'rubyText',
+        'rubyAlign',
+        'fitTextWidthCm',
       ].map((name) => [name, { default: null }]),
     );
   },
@@ -335,6 +345,11 @@ const CharacterFormatMark = Mark.create({
             stylisticSet: num('data-stylistic-set'),
             contextualAlternates: el.getAttribute('data-contextual-alternates'),
             language: el.getAttribute('lang'),
+            enclose: el.getAttribute('data-enclose'),
+            encloseStyle: el.getAttribute('data-enclose-style'),
+            rubyText: el.getAttribute('data-ruby-text'),
+            rubyAlign: el.getAttribute('data-ruby-align'),
+            fitTextWidthCm: num('data-fit-text-width-cm'),
           });
         },
       },
@@ -363,6 +378,11 @@ const CharacterFormatMark = Mark.create({
       attrs['data-contextual-alternates'] = String(format.contextualAlternates);
     }
     if (format.language) attrs.lang = format.language;
+    if (format.enclose) attrs['data-enclose'] = format.enclose;
+    if (format.encloseStyle) attrs['data-enclose-style'] = format.encloseStyle;
+    if (format.rubyText) attrs['data-ruby-text'] = format.rubyText;
+    if (format.rubyAlign) attrs['data-ruby-align'] = format.rubyAlign;
+    if (format.fitTextWidthCm) attrs['data-fit-text-width-cm'] = String(format.fitTextWidthCm);
     const style = characterFormatStyle(format);
     if (style) attrs.style = style;
     return ['span', attrs, 0];
@@ -582,12 +602,14 @@ export function WysiwygEditor({
   const [linkOpen, setLinkOpen] = useState(false);
   // Transient content bars opened from toolbar actions (link/find pattern):
   // highlight palette, table grid picker, zoom slider.
-  const [toolBar, setToolBar] = useState<'highlight' | 'colour' | 'table' | 'zoom' | 'font' | null>(
-    null,
-  );
+  const [toolBar, setToolBar] = useState<
+    'highlight' | 'colour' | 'table' | 'zoom' | 'font' | 'character-layout' | null
+  >(null);
   const [customHighlight, setCustomHighlight] = useState('#ffff00');
   const [customColour, setCustomColour] = useState('#c00000');
   const [customFamily, setCustomFamily] = useState('');
+  const [rubyDraft, setRubyDraft] = useState('');
+  const [fitDraft, setFitDraft] = useState('');
   const [customSize, setCustomSize] = useState('');
   const [recentFamilies, setRecentFamilies] = useState<string[]>(() => {
     try {
@@ -1296,6 +1318,113 @@ export function WysiwygEditor({
                     `${t('document.runLanguage', 'Language')}: ${name}`,
                     { language: tag },
                     format.language === tag,
+                  ),
+                ),
+              ],
+            };
+          })(),
+          (() => {
+            const format = normalizeCharacterFormat(editor.getAttributes('characterFormat'));
+            const apply = (patch: Partial<typeof format>) => {
+              const next = normalizeCharacterFormat({ ...format, ...patch });
+              if (isEmptyCharacterFormat(next)) chain().unsetMark('characterFormat').run();
+              else chain().setMark('characterFormat', next).run();
+            };
+            const encloseLabels: Record<EncloseShape, string> = {
+              circle: 'Circle',
+              box: 'Box',
+              triangle: 'Triangle',
+              diamond: 'Diamond',
+            };
+            const rubyLabels: Record<RubyAlign, string> = {
+              left: 'Left',
+              center: 'Center',
+              right: 'Right',
+              distributed: 'Distributed',
+            };
+            const item = (
+              id: string,
+              label: string,
+              patch: Partial<typeof format>,
+              checked: boolean,
+              separatorBefore = false,
+            ) => ({
+              id: `document.character-layout.${id}`,
+              label,
+              checked,
+              separatorBefore,
+              onSelect: () => apply(patch),
+            });
+            return {
+              id: 'document.character-layout',
+              label: t('document.characterLayout', 'Enclose / phonetic / fit'),
+              checked: Boolean(format.enclose || format.rubyText || format.fitTextWidthCm),
+              submenu: [
+                item(
+                  'enclose-none',
+                  `${t('document.encloseCharacters', 'Enclose characters')}: ${t('document.fontDefault', 'Default')}`,
+                  { enclose: null, encloseStyle: null },
+                  !format.enclose,
+                ),
+                ...ENCLOSE_SHAPES.map((shape) =>
+                  item(
+                    `enclose-${shape}`,
+                    `${t('document.encloseCharacters', 'Enclose characters')}: ${t(`document.encloseShape.${shape}`, encloseLabels[shape])}`,
+                    { enclose: shape, encloseStyle: format.encloseStyle ?? 'shrink' },
+                    format.enclose === shape,
+                  ),
+                ),
+                item(
+                  'enclose-style-shrink',
+                  t('document.encloseShrink', 'Enclose style: shrink text'),
+                  { enclose: format.enclose ?? 'circle', encloseStyle: 'shrink' },
+                  format.encloseStyle === 'shrink',
+                  true,
+                ),
+                item(
+                  'enclose-style-enlarge',
+                  t('document.encloseEnlarge', 'Enclose style: enlarge symbol'),
+                  { enclose: format.enclose ?? 'circle', encloseStyle: 'enlarge' },
+                  format.encloseStyle === 'enlarge',
+                ),
+                {
+                  id: 'document.character-layout.ruby-edit',
+                  label: t('document.phoneticGuideEdit', 'Phonetic guide / fit text…'),
+                  separatorBefore: true,
+                  checked: Boolean(format.rubyText || format.fitTextWidthCm),
+                  onSelect: () => {
+                    setRubyDraft(format.rubyText ?? '');
+                    setFitDraft(format.fitTextWidthCm ? String(format.fitTextWidthCm) : '');
+                    setToolBar((open) => (open === 'character-layout' ? null : 'character-layout'));
+                  },
+                },
+                ...RUBY_ALIGNS.map((align) =>
+                  item(
+                    `ruby-align-${align}`,
+                    `${t('document.phoneticAlign', 'Phonetic alignment')}: ${t(`document.rubyAlign.${align}`, rubyLabels[align])}`,
+                    { rubyAlign: align },
+                    (format.rubyAlign ?? 'center') === align,
+                  ),
+                ),
+                item(
+                  'ruby-none',
+                  t('document.phoneticGuideNone', 'No phonetic guide'),
+                  { rubyText: null, rubyAlign: null },
+                  !format.rubyText,
+                ),
+                item(
+                  'fit-none',
+                  `${t('document.fitText', 'Fit text')}: ${t('document.fontDefault', 'Default')}`,
+                  { fitTextWidthCm: null },
+                  !format.fitTextWidthCm,
+                  true,
+                ),
+                ...FIT_TEXT_WIDTHS_CM.map((width) =>
+                  item(
+                    `fit-${width}`,
+                    `${t('document.fitText', 'Fit text')}: ${width} cm`,
+                    { fitTextWidthCm: width },
+                    format.fitTextWidthCm === width,
                   ),
                 ),
               ],
@@ -2237,6 +2366,63 @@ export function WysiwygEditor({
                 ...format,
                 fontFamily: customFamily.trim() || null,
                 fontSizePt: customSize ? Number(customSize) : null,
+              });
+              if (isEmptyCharacterFormat(next)) chain().unsetMark('characterFormat').run();
+              else chain().setMark('characterFormat', next).run();
+              setToolBar(null);
+            }}
+          >
+            {t('document.apply', 'Apply')}
+          </Button>
+          <span className="flex-1" />
+          <Button
+            size="sm"
+            variant="ghost"
+            className="size-7 p-0"
+            aria-label={t('document.close', 'Close')}
+            onClick={() => setToolBar(null)}
+          >
+            <HoverAnimatedIcon icon={XIcon} size={15} />
+          </Button>
+        </div>
+      ) : null}
+      {toolBar === 'character-layout' ? (
+        <div className="flex h-9 shrink-0 items-center gap-1 border-b border-border bg-(--shell-background) px-2">
+          <Input
+            value={rubyDraft}
+            autoFocus
+            placeholder={t('document.phoneticGuidePlaceholder', 'Phonetic guide (ruby)…')}
+            aria-label={t('document.phoneticGuide', 'Phonetic guide')}
+            className="h-7 max-w-56 text-xs"
+            onChange={(event) => setRubyDraft(event.target.value)}
+            onKeyDown={(event) => {
+              if (event.key === 'Escape') setToolBar(null);
+            }}
+          />
+          <Input
+            value={fitDraft}
+            type="number"
+            min={0.1}
+            max={50}
+            step="0.1"
+            placeholder="cm"
+            aria-label={t('document.fitTextWidth', 'Fit text width (cm)')}
+            className="h-7 w-20 text-xs"
+            onChange={(event) => setFitDraft(event.target.value)}
+            onKeyDown={(event) => {
+              if (event.key === 'Escape') setToolBar(null);
+            }}
+          />
+          <Button
+            size="sm"
+            className="h-7 text-xs"
+            onClick={() => {
+              const format = normalizeCharacterFormat(editor.getAttributes('characterFormat'));
+              const next = normalizeCharacterFormat({
+                ...format,
+                rubyText: rubyDraft.trim() || null,
+                rubyAlign: rubyDraft.trim() ? (format.rubyAlign ?? 'center') : null,
+                fitTextWidthCm: fitDraft ? Number(fitDraft) : null,
               });
               if (isEmptyCharacterFormat(next)) chain().unsetMark('characterFormat').run();
               else chain().setMark('characterFormat', next).run();
