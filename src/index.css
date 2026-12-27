@@ -637,6 +637,26 @@ svg.lucide.size-12,
   --panel-sidebar-handle-width: 6px;
   --panel-sidebar-handle-background: transparent;
   --panel-sidebar-handle-hover-background: var(--ring);
+  /* Panel-generic surfaces (§V): sidebar width pins (0 = per-panel
+     prop), empty-state geometry, inspector/form section styling. */
+  --panel-sidebar-default-width: 0px;
+  --panel-sidebar-min-width: 0px;
+  --panel-sidebar-max-width: 0px;
+  --empty-state-media-size: var(--empty-state-icon-size);
+  --empty-state-radius: var(--radius-lg);
+  --empty-state-gap: 1rem;
+  --empty-state-padding: 1.5rem;
+  --empty-state-max-width: 24rem;
+  --inspector-section-padding: 0.75rem;
+  --inspector-section-gap: 0.5rem;
+  --inspector-row-gap: 0.5rem;
+  --inspector-section-header-font-size: 0.75rem;
+  --inspector-section-header-font-weight: 600;
+  --inspector-section-header-transform: uppercase;
+  --inspector-section-header-letter-spacing: 0.025em;
+  --inspector-section-header-color: var(--muted-foreground);
+  --inspector-label-font-size: 0.75rem;
+  --inspector-control-radius: var(--radius-sm);
   /* Region geometry (§B/§M): bounds/defaults layout.ts + ui/sidebar
      read live; footer/rail/section vars consumed centrally below. */
   --sidebar-min-width: 180px;
