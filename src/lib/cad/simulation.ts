@@ -1,7 +1,6 @@
 import type {
   CadDesign,
   CadPhysicalMaterial,
-  CadSimulationLoad,
   CadSimulationResult,
   CadSimulationSelector,
   CadSimulationStudy,
@@ -1110,5 +1109,3 @@ export function studyMaterial(design: CadDesign, study: CadSimulationStudy): Cad
   }
   return material;
 }
-
-export type { CadSimulationLoad };

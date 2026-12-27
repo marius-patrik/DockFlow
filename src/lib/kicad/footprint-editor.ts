@@ -26,14 +26,10 @@ import { bgaRowLetter } from './symbol-editor';
 export { footprintBounds } from './footprint-bounds';
 export {
   checkFootprint,
-  type FootprintIssue,
-  type Ipc7351Options,
   ipc7351Name,
-  type PinPadMapping,
   pinPadMapping,
 } from './footprint-checks';
 export {
-  type FootprintLibraryTreeEntry,
   footprintLibraryTree,
   searchFootprints,
 } from './footprint-library-tree';
@@ -43,15 +39,6 @@ export const PAD_TYPES = ['smd', 'thru_hole', 'np_thru_hole', 'connect'] as cons
 export type PadType = (typeof PAD_TYPES)[number];
 export const PAD_SHAPES = ['rect', 'circle', 'oval', 'roundrect', 'trapezoid', 'custom'] as const;
 export type PadShape = (typeof PAD_SHAPES)[number];
-export const ZONE_CONNECTIONS = [
-  'inherited',
-  'none',
-  'thermal_reliefs',
-  'solid',
-  'thermal_reliefs_only_tht',
-] as const;
-export type ZoneConnection = (typeof ZONE_CONNECTIONS)[number];
-
 export interface EditorPad extends FootprintPadDef {
   type: PadType;
   shape: PadShape;

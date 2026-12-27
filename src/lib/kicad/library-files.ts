@@ -26,7 +26,6 @@ export {
   type FootprintGraphicDef,
   type FootprintModelDef,
   type FootprintPadDef,
-  type PrettyLibraryResult,
   parseFootprint,
   parsePrettyLibrary,
   serializeFootprint,
