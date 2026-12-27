@@ -35,8 +35,7 @@ export const GITHUB_SEARCH_TYPE_LABELS: Record<GitHubSearchType, string> = {
  */
 export function buildSearchQuery(type: GitHubSearchType, query: string): string {
   const trimmed = query.trim();
-  const has = (qualifier: string) =>
-    new RegExp(`(^|\\s)-?${qualifier}:`, 'i').test(trimmed);
+  const has = (qualifier: string) => new RegExp(`(^|\\s)-?${qualifier}:`, 'i').test(trimmed);
   if ((type === 'issues' || type === 'pulls') && !has('type') && !has('is'))
     return `${trimmed} type:${type === 'issues' ? 'issue' : 'pr'}`;
   if (type === 'orgs' && !has('type')) return `${trimmed} type:org`;
@@ -54,16 +53,28 @@ export const SEARCH_QUALIFIERS: SearchQualifierHelp[] = [
   { qualifier: 'repo:owner/name', description: 'Limit to one repository', types: 'all' },
   { qualifier: 'org:name', description: 'Limit to an organisation', types: 'all' },
   { qualifier: 'user:name', description: 'Limit to a user', types: 'all' },
-  { qualifier: 'language:TypeScript', description: 'Language filter', types: ['code', 'repositories'] },
+  {
+    qualifier: 'language:TypeScript',
+    description: 'Language filter',
+    types: ['code', 'repositories'],
+  },
   { qualifier: 'path:src/', description: 'Path contains', types: ['code'] },
   { qualifier: 'filename:package.json', description: 'Exact file name', types: ['code'] },
   { qualifier: 'extension:ts', description: 'File extension', types: ['code'] },
   { qualifier: 'stars:>100', description: 'Star count range', types: ['repositories'] },
   { qualifier: 'forks:>=10', description: 'Fork count range', types: ['repositories'] },
   { qualifier: 'topic:react', description: 'Repository topic', types: ['repositories'] },
-  { qualifier: 'is:open / is:closed / is:merged / is:draft', description: 'State', types: ['issues', 'pulls'] },
+  {
+    qualifier: 'is:open / is:closed / is:merged / is:draft',
+    description: 'State',
+    types: ['issues', 'pulls'],
+  },
   { qualifier: 'label:bug', description: 'Has label', types: ['issues', 'pulls'] },
-  { qualifier: 'author:name', description: 'Opened by', types: ['issues', 'pulls', 'commits', 'discussions'] },
+  {
+    qualifier: 'author:name',
+    description: 'Opened by',
+    types: ['issues', 'pulls', 'commits', 'discussions'],
+  },
   { qualifier: 'assignee:name', description: 'Assigned to', types: ['issues', 'pulls'] },
   { qualifier: 'review-requested:name', description: 'Review requested from', types: ['pulls'] },
   { qualifier: 'mentions:name', description: 'Mentions user', types: ['issues', 'pulls'] },
@@ -75,9 +86,7 @@ export const SEARCH_QUALIFIERS: SearchQualifierHelp[] = [
 ];
 
 export function qualifiersForType(type: GitHubSearchType): SearchQualifierHelp[] {
-  return SEARCH_QUALIFIERS.filter(
-    (entry) => entry.types === 'all' || entry.types.includes(type),
-  );
+  return SEARCH_QUALIFIERS.filter((entry) => entry.types === 'all' || entry.types.includes(type));
 }
 
 export interface SavedGitHubSearch {
@@ -126,9 +135,7 @@ export function upsertSavedSearch(
   const key = `${next.type}:${next.query.trim().toLowerCase()}`;
   return [
     { ...next, name: next.name.trim().slice(0, 80), query: next.query.trim().slice(0, 256) },
-    ...saved.filter(
-      (entry) => `${entry.type}:${entry.query.trim().toLowerCase()}` !== key,
-    ),
+    ...saved.filter((entry) => `${entry.type}:${entry.query.trim().toLowerCase()}` !== key),
   ].slice(0, MAX_SAVED_SEARCHES);
 }
 
@@ -144,10 +151,7 @@ export interface NotificationLike {
 
 export type NotificationGroupBy = 'repo' | 'date' | 'none';
 
-export function filterNotifications<T extends NotificationLike>(
-  items: T[],
-  query: string,
-): T[] {
+export function filterNotifications<T extends NotificationLike>(items: T[], query: string): T[] {
   const needle = query.trim().toLowerCase();
   if (!needle) return items;
   return items.filter((item) =>
@@ -190,9 +194,7 @@ export function groupNotifications<T extends NotificationLike>(
     items: groupItems,
   }));
   if (groupBy === 'date')
-    entries.sort(
-      (a, b) => DATE_BUCKET_ORDER.indexOf(a.label) - DATE_BUCKET_ORDER.indexOf(b.label),
-    );
+    entries.sort((a, b) => DATE_BUCKET_ORDER.indexOf(a.label) - DATE_BUCKET_ORDER.indexOf(b.label));
   else
     entries.sort((a, b) =>
       (b.items[0]?.updatedAt ?? '').localeCompare(a.items[0]?.updatedAt ?? ''),
@@ -206,7 +208,9 @@ export function parseSavedNotificationIds(raw: string | null): string[] {
   try {
     const parsed: unknown = JSON.parse(raw);
     if (!Array.isArray(parsed)) return [];
-    return [...new Set(parsed.filter((id): id is string => typeof id === 'string' && /^\d+$/.test(id)))].slice(0, 500);
+    return [
+      ...new Set(parsed.filter((id): id is string => typeof id === 'string' && /^\d+$/.test(id))),
+    ].slice(0, 500);
   } catch {
     return [];
   }

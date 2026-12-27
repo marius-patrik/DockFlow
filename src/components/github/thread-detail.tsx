@@ -2,7 +2,6 @@ import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { cn } from 'cn';
 import {
   ArrowLeft,
-  Check,
   CheckCircle2,
   CircleDot,
   FileDiff,
@@ -31,7 +30,6 @@ import {
   CommentComposer,
   githubErrorToast,
   LabelChips,
-  MarkdownBody,
   relativeTime,
   StateBadge,
   selectClassName,
@@ -900,111 +898,4 @@ export function PullDetail({
       </ScrollArea>
     </div>
   );
-}
-
-export function Notifications({ navigate }: { navigate: (route: GitHubRoute) => void }) {
-  const trpc = useTRPC();
-  const queryClient = useQueryClient();
-  const [all, setAll] = useState(false);
-  const notifications = useQuery(
-    trpc.integrations.githubNotifications.queryOptions({ all, perPage: 100 }),
-  );
-  const invalidate = () => void queryClient.invalidateQueries(trpc.integrations.pathFilter());
-  const markRead = useMutation(
-    trpc.integrations.githubMarkNotificationRead.mutationOptions({ onSuccess: invalidate }),
-  );
-  const markAll = useMutation(
-    trpc.integrations.githubMarkAllNotificationsRead.mutationOptions({
-      onSuccess: () => {
-        toast.add({ title: 'All notifications marked read' });
-        invalidate();
-      },
-    }),
-  );
-
-  return (
-    <div className="flex min-h-0 min-w-0 flex-1 flex-col">
-      <div className="flex items-center gap-2 px-3 pt-3">
-        <h2 className="text-base font-semibold">Notifications</h2>
-        <label className="flex items-center gap-1 text-xs text-muted-foreground">
-          <input type="checkbox" checked={all} onChange={(event) => setAll(event.target.checked)} />
-          Include read
-        </label>
-        <Button
-          size="sm"
-          variant="outline"
-          className="ml-auto h-7"
-          disabled={markAll.isPending}
-          onClick={() => markAll.mutate()}
-        >
-          Mark all read
-        </Button>
-      </div>
-      <ScrollArea className="min-h-0 min-w-0 flex-1">
-        <div className="grid gap-0.5 p-2">
-          {notifications.isPending ? (
-            <Skeleton className="h-24 w-full" />
-          ) : notifications.isError ? (
-            <PanelError title="Could not load notifications" error={notifications.error} />
-          ) : notifications.data.items.length === 0 ? (
-            <p className="px-2 py-2 text-sm text-muted-foreground">
-              {all ? 'No notifications.' : 'All caught up — no unread notifications.'}
-            </p>
-          ) : (
-            notifications.data.items.map((item) => (
-              <button
-                key={item.id}
-                type="button"
-                className={cn(
-                  'flex min-w-0 items-start gap-2 rounded-md px-2 py-2 text-left hover:bg-accent',
-                  item.unread && 'bg-accent/50',
-                )}
-                onClick={() => {
-                  if (item.unread) markRead.mutate({ threadId: item.id });
-                  navigate(notificationRoute(item));
-                }}
-              >
-                {item.subjectType === 'PullRequest' ? (
-                  <GitPullRequest className="mt-0.5 size-4 shrink-0 text-(--terminal-magenta)" />
-                ) : (
-                  <CircleDot className="mt-0.5 size-4 shrink-0 text-success" />
-                )}
-                <span className="min-w-0 flex-1">
-                  <span
-                    className={cn(
-                      'block truncate text-sm',
-                      item.unread ? 'font-semibold' : 'font-medium',
-                    )}
-                  >
-                    {item.subjectTitle}
-                  </span>
-                  <span className="text-xs text-muted-foreground">
-                    {item.repoFullName} · {item.reason.replaceAll('_', ' ')} ·{' '}
-                    {relativeTime(item.updatedAt)}
-                  </span>
-                </span>
-                {item.unread ? (
-                  <span className="mt-1.5 size-2 shrink-0 rounded-full bg-info" />
-                ) : null}
-              </button>
-            ))
-          )}
-        </div>
-      </ScrollArea>
-    </div>
-  );
-}
-
-function notificationRoute(item: {
-  subjectType: string;
-  subjectUrl: string | null;
-  repoFullName: string;
-}): GitHubRoute {
-  const number = Number(item.subjectUrl?.split('/').pop());
-  if (Number.isInteger(number) && number > 0) {
-    if (item.subjectType === 'PullRequest')
-      return { kind: 'pull', repo: item.repoFullName, number };
-    if (item.subjectType === 'Issue') return { kind: 'issue', repo: item.repoFullName, number };
-  }
-  return { kind: 'repo', repo: item.repoFullName, tab: 'overview' };
 }

@@ -54,6 +54,13 @@ function usePinnedApps() {
     ...trpc.git.status.queryOptions(),
     enabled: Boolean(session),
   });
+  const unread = useQuery({
+    ...trpc.integrations.githubUnreadNotificationCount.queryOptions(),
+    enabled: Boolean(session),
+    refetchInterval: 60_000,
+    retry: false,
+  });
+  const githubUnreadCount = unread.data?.count ?? 0;
   const changedCount = gitStatus.data
     ? gitStatus.data.staged.length +
       gitStatus.data.unstaged.length +
@@ -62,7 +69,7 @@ function usePinnedApps() {
   const pinned = pinnedPanels.filter((id): id is PanelId =>
     (PANEL_IDS as readonly string[]).includes(id),
   );
-  return { activePanelId, panelIds, pinnedPanels, pinned, changedCount };
+  return { activePanelId, panelIds, pinnedPanels, pinned, changedCount, githubUnreadCount };
 }
 
 export function setPinnedPanels(next: string[]) {
@@ -339,7 +346,8 @@ function useEditOutline() {
 export function PinnedActivityBar() {
   const sideSetting = useSetting<string>('general.activityBarSide');
   const side = isPinnedActivityBarSide(sideSetting) ? sideSetting : 'left';
-  const { activePanelId, panelIds, pinnedPanels, pinned, changedCount } = usePinnedApps();
+  const { activePanelId, panelIds, pinnedPanels, pinned, changedCount, githubUnreadCount } =
+    usePinnedApps();
   const drag = usePinnedDragReorder(pinnedPanels);
   const outline = useEditOutline();
   const SettingsIcon = PANEL_ICONS.settings;
@@ -371,7 +379,7 @@ export function PinnedActivityBar() {
           id={id}
           active={activePanelId === id}
           open={panelIds.includes(id)}
-          badge={id === 'git' ? changedCount : 0}
+          badge={id === 'git' ? changedCount : id === 'github' ? githubUnreadCount : 0}
           iconSize={24}
           buttonSize="var(--activitybar-button-size)"
           tooltipSide={side === 'left' ? 'right' : 'left'}
@@ -474,7 +482,8 @@ function dockGeometry(
 export function PinnedFloatingDock() {
   const dock = useDockSettings();
   const { position, align, offset, size, magnification } = dock;
-  const { activePanelId, panelIds, pinnedPanels, pinned, changedCount } = usePinnedApps();
+  const { activePanelId, panelIds, pinnedPanels, pinned, changedCount, githubUnreadCount } =
+    usePinnedApps();
   const drag = usePinnedDragReorder(pinnedPanels);
   const outline = useEditOutline();
   const [scales, setScales] = useState<Record<string, number>>({});
@@ -531,7 +540,7 @@ export function PinnedFloatingDock() {
           id={id}
           active={activePanelId === id}
           open={panelIds.includes(id)}
-          badge={id === 'git' ? changedCount : 0}
+          badge={id === 'git' ? changedCount : id === 'github' ? githubUnreadCount : 0}
           iconSize={Math.round(size * 0.55)}
           buttonSize={size}
           tooltipSide={geo.tooltipSide}
@@ -582,7 +591,8 @@ export function PinnedActivityBarHorizontal({ position }: { position: 'top' | 'b
   const align = useSetting<string>('general.activityBarAlign');
   const startButton = useSetting<boolean>('general.activityBarStartButton');
   const { labels } = useDockSettings();
-  const { activePanelId, panelIds, pinnedPanels, pinned, changedCount } = usePinnedApps();
+  const { activePanelId, panelIds, pinnedPanels, pinned, changedCount, githubUnreadCount } =
+    usePinnedApps();
   const drag = usePinnedDragReorder(pinnedPanels);
   const outline = useEditOutline();
   const SettingsIcon = PANEL_ICONS.settings;
@@ -625,7 +635,7 @@ export function PinnedActivityBarHorizontal({ position }: { position: 'top' | 'b
           id={id}
           active={activePanelId === id}
           open={panelIds.includes(id)}
-          badge={id === 'git' ? changedCount : 0}
+          badge={id === 'git' ? changedCount : id === 'github' ? githubUnreadCount : 0}
           iconSize={20}
           buttonSize="min(var(--activitybar-button-size), var(--activitybar-horizontal-height, 35px))"
           tooltipSide={position === 'top' ? 'bottom' : 'top'}

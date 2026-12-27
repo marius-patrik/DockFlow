@@ -55,8 +55,7 @@ export const githubSearchNotificationsProcedures = {
       const octokit = await githubClient(ctx.headers, ctx.session.user.id);
       const q = buildSearchQuery(input.type, input.query);
       const paging = { page: input.page, per_page: input.perPage };
-      const sort =
-        input.sort === 'best-match' ? undefined : (input.sort as never);
+      const sort = input.sort === 'best-match' ? undefined : (input.sort as never);
       const order = input.sort === 'best-match' ? undefined : input.order;
 
       switch (input.type) {
@@ -282,19 +281,17 @@ export const githubSearchNotificationsProcedures = {
     }),
 
   /** Repository watch state: watching / participating-only / ignored / none. */
-  githubRepoSubscription: protectedProcedure
-    .input(ownerRepoInput)
-    .query(async ({ ctx, input }) => {
-      const octokit = await githubClient(ctx.headers, ctx.session.user.id);
-      try {
-        const { data } = await octokit.rest.activity.getRepoSubscription(input);
-        return { subscribed: data.subscribed, ignored: data.ignored, reason: data.reason };
-      } catch (error) {
-        if ((error as { status?: number })?.status === 404)
-          return { subscribed: false, ignored: false, reason: null };
-        return runGithub(() => Promise.reject(error));
-      }
-    }),
+  githubRepoSubscription: protectedProcedure.input(ownerRepoInput).query(async ({ ctx, input }) => {
+    const octokit = await githubClient(ctx.headers, ctx.session.user.id);
+    try {
+      const { data } = await octokit.rest.activity.getRepoSubscription(input);
+      return { subscribed: data.subscribed, ignored: data.ignored, reason: data.reason };
+    } catch (error) {
+      if ((error as { status?: number })?.status === 404)
+        return { subscribed: false, ignored: false, reason: null };
+      return runGithub(() => Promise.reject(error));
+    }
+  }),
 
   /**
    * Set repository notification level. subscribed=true watches all
@@ -310,9 +307,7 @@ export const githubSearchNotificationsProcedures = {
     )
     .mutation(async ({ ctx, input }) => {
       const octokit = await githubClient(ctx.headers, ctx.session.user.id);
-      const { data } = await runGithub(() =>
-        octokit.rest.activity.setRepoSubscription(input),
-      );
+      const { data } = await runGithub(() => octokit.rest.activity.setRepoSubscription(input));
       return { subscribed: data.subscribed, ignored: data.ignored };
     }),
 

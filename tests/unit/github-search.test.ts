@@ -27,7 +27,9 @@ describe('qualifiersForType', () => {
   test('code gets path qualifiers, repos get stars', () => {
     expect(qualifiersForType('code').some((q) => q.qualifier.startsWith('path:'))).toBe(true);
     expect(qualifiersForType('code').some((q) => q.qualifier.startsWith('stars:'))).toBe(false);
-    expect(qualifiersForType('repositories').some((q) => q.qualifier.startsWith('stars:'))).toBe(true);
+    expect(qualifiersForType('repositories').some((q) => q.qualifier.startsWith('stars:'))).toBe(
+      true,
+    );
   });
 });
 
@@ -47,10 +49,11 @@ describe('saved searches', () => {
     expect(parseSavedSearches(null)).toEqual([]);
   });
   test('upsert moves to front and replaces same query', () => {
-    const saved = upsertSavedSearch(
-      [{ name: 'Old', type: 'code', query: 'foo' }],
-      { name: 'New', type: 'code', query: 'FOO' },
-    );
+    const saved = upsertSavedSearch([{ name: 'Old', type: 'code', query: 'foo' }], {
+      name: 'New',
+      type: 'code',
+      query: 'FOO',
+    });
     expect(saved).toEqual([{ name: 'New', type: 'code', query: 'FOO' }]);
   });
 });
@@ -68,14 +71,17 @@ const notification = (over: Partial<Parameters<typeof groupNotifications>[0][num
 
 describe('notifications grouping/filtering', () => {
   test('filter matches title/repo/reason', () => {
-    const items = [notification({}), notification({ id: '2', subjectTitle: 'Release', repoFullName: 'c/d' })];
+    const items = [
+      notification({}),
+      notification({ id: '2', subjectTitle: 'Release', repoFullName: 'c/d' }),
+    ];
     expect(filterNotifications(items, 'release')).toHaveLength(1);
     expect(filterNotifications(items, 'c/d')).toHaveLength(1);
     expect(filterNotifications(items, '')).toHaveLength(2);
   });
   test('group by repo newest first, by date bucketed', () => {
     const items = [
-      notification({ id: '1', repoFullName: 'a/b', updatedAt: '2026-12-20T10:00:00Z' }),
+      notification({ id: '1', repoFullName: 'a/b', updatedAt: '2026-12-24T10:00:00Z' }),
       notification({ id: '2', repoFullName: 'c/d', updatedAt: '2026-12-27T09:00:00Z' }),
     ];
     expect(groupNotifications(items, 'repo').map((g) => g.label)).toEqual(['c/d', 'a/b']);
