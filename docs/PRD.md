@@ -553,8 +553,14 @@ gallery with outline previews, user-templates directory scan,
 title-block/page-settings editor applied to sheet + board with
 `.kicad_pcb` paper/title_block round-trip; Project home section
 EN/CS/SK, 435 kicad MCP tools).
-Verified by `scripts/kicad-smoke.ts` + unit tests (430 checked /
-101 open).
+Slice 42: schematic canvas §2 remainder (middle/space-drag + scroll
+pan, wheel/pinch zoom anchored at cursor/midpoint, viewport-clipped
+dot/line grid with mil/mm spacing + show/hide, Alt snap override for
+placement/wires/dragging, drawn small-cross/full-sheet/dot cursor,
+rulers + absolute/relative-origin readout; Canvas section EN/CS/SK,
+444 kicad MCP tools).
+Verified by `scripts/kicad-smoke.ts` + unit tests (435 checked /
+96 open).
 
 ### 5.15 CAD (Fusion 360 parity) — slices 1-11 done
 718-item checklist in `docs/parity/fusion360.md`; plan + contract in

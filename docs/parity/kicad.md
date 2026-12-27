@@ -105,12 +105,12 @@
 
 ### Canvas and navigation
 
-- [ ] Pan (middle-drag, space-drag, scroll), zoom to cursor (wheel, pinch)
+- [x] Pan (middle-drag, space-drag, scroll), zoom to cursor (wheel, pinch) — slice 42 anchored `zoomAtPoint`/`pinchView`/`wheelView` engine + canvas gestures (ctrl-wheel = trackpad pinch, scroll-pan per wheel preference), verified tests/unit/kicad-schematic-canvas.test.ts + scripts/kicad-smoke.ts slice-42 checks
 - [x] Zoom presets: fit sheet, fit selection, 100%, zoom in/out steps — slice 26 sidebar buttons + `zoomPreset` engine (100% = 96/25.4 px/mm), in/out commands
-- [ ] Grid: configurable spacing (mil/mm), dots/lines, show/hide
-- [ ] Grid snap for placement, wires, and dragging; snap override modifier
-- [ ] Cursor: crosshair / small cross / full-sheet lines, coordinates readout
-- [ ] Rulers or coordinate status readout (absolute + relative origin)
+- [x] Grid: configurable spacing (mil/mm), dots/lines, show/hide — slice 42 viewport-clipped `visibleGrid` (density doubling, major every 5th), spacing inputs honour mm/mil/inch, style/visibility prefs persisted per account, verified tests/unit/kicad-schematic-canvas.test.ts + scripts/kicad-smoke.ts slice-42 checks
+- [x] Grid snap for placement, wires, and dragging; snap override modifier — slice 42 `snapSheetPoint` routes placement/wire/drag through `toSheet`, Alt overrides (KiCad), verified tests/unit/kicad-schematic-canvas.test.ts + scripts/kicad-smoke.ts slice-42 checks
+- [x] Cursor: crosshair / small cross / full-sheet lines, coordinates readout — slice 42 drawn cursor geometry per preference (small cross/full-sheet/dot/arrow) + readout overlay, verified tests/unit/kicad-schematic-canvas.test.ts + scripts/kicad-smoke.ts slice-42 checks
+- [x] Rulers or coordinate status readout (absolute + relative origin) — slice 42 top/left rulers (nice-step ticks + labels), absolute + relative readout in overlay/sidebar/status, O sets origin, Shift+O resets, verified tests/unit/kicad-schematic-canvas.test.ts + scripts/kicad-smoke.ts slice-42 checks
 - [x] Selection: click, shift-click, drag box (contain/intersect modes) — slice 26 shift-click toggle, drag right=contain / left=intersect over item bounds
 - [x] Selection filter (symbols, wires, labels, text, graphics) — slice 26 symbol/wire/label toggles gate box selection (text/graphics kinds arrive with §2 graphics)
 - [x] Hover highlight of connected net and connected items — slice 26 hover flood over wire geometry highlights net wires/labels + name readout

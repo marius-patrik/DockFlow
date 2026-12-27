@@ -5025,3 +5025,12 @@ Older entries: `docs/maintenance-log-archive.md`.
   (`Board.pageSetup`, `.kicad_pcb` paper/title_block round-trip);
   5 new `kicad.projectHome.*` procedures (435 kicad tools), Project
   home section EN/CS/SK (38 keys). Parity 430/101.
+
+- 2026-12-28: PCB parity slice 42 schematic canvas
+  (`.agents/notes/plans/kicad-schematic-canvas.md`, stacked on
+  slice 41): pan/zoom-to-cursor/pinch/wheel view transforms,
+  viewport-clipped dot/line grid (mil/mm/inch spacing, density
+  doubling), Alt snap override, drawn cursor geometry, rulers +
+  absolute/relative readout; grid style/visibility/ruler prefs;
+  9 new `kicad.schematicCanvas.*` procedures (444 kicad tools),
+  Canvas section EN/CS/SK. Parity 435/96.

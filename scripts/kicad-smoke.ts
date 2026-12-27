@@ -1920,6 +1920,34 @@ check(
   ),
 );
 
+
+// Slice 42: schematic canvas (pan/zoom/grid/snap/cursor/rulers) + MCP.
+const canvas42 = await import('../src/lib/kicad/schematic-canvas');
+const view42 = { x: 40, y: 40, scale: 4 };
+const zoomed42 = canvas42.zoomAtPoint(view42, { x: 300, y: 200 }, 2);
+const grid42 = canvas42.visibleGrid(view42, { width: 800, height: 600 }, 1.27);
+check(
+  'schematic canvas zoom/grid/snap/cursor/rulers/readout (slice 42)',
+  Boolean(
+    Math.abs(canvas42.screenToSheet(zoomed42, { x: 300, y: 200 }).x - 65) < 1e-9 &&
+      canvas42.gridStepMm(50, 'mil') === 1.27 &&
+      grid42.stepMm === 1.27 &&
+      grid42.xs.length > 100 &&
+      canvas42.snapSheetPoint({ x: 1.4, y: 2.6 }, 1.27, true).x === 1.27 &&
+      canvas42.snapSheetPoint({ x: 1.4, y: 2.6 }, 1.27, true, true).x === 1.4 &&
+      canvas42.cursorGeometry('full-crosshair', { x: 10, y: 10 }, view42, { width: 800, height: 600 })
+        .segments.length === 2 &&
+      canvas42.rulerTicks(view42, { width: 800, height: 600 }, 'x').some((tick) => tick.major) &&
+      canvas42.coordinateReadout({ x: 13, y: 14 }, { x: 10, y: 10 }).distanceMm === 5,
+  ),
+);
+check(
+  'MCP schematic canvas tools projected (slice 42)',
+  ['pan', 'zoomAt', 'pinch', 'wheel', 'grid', 'rulers', 'cursor', 'snap', 'readout'].every((name) =>
+    kicadTools.some((tool) => tool.name === `dockflow_kicad_schematicCanvas_${name}`),
+  ),
+);
+
 console.log(`  kicad tools total: ${kicadTools.length}`);
 
 console.log(`  tools: ${kicadTools.map((tool) => tool.name).join(', ')}`);
