@@ -1032,3 +1032,14 @@ Older entries: `docs/maintenance-log-archive.md`.
   theme var, VS Code profile ships fit/off as layout data;
   middle-click closes unpinned tabs (dirty confirm honoured).
   Pure `src/lib/tab-sizing.ts`, unit tests 4/4.
+
+- 2026-12-27: VS Code parity slice 8 continued — editor group layout
+  presets as general customisation (no profile special cases): 8
+  presets (single, two/three columns, two/three rows, grid 2x2, two
+  rows right, two columns bottom) defined as slot data in
+  `src/lib/editor-group-layout.ts`; `applyEditorGroupLayout` in
+  `src/lib/layout.ts` creates the slots by splitting earlier groups,
+  redistributes main-grid panels across them in tab order (edge areas
+  and floating groups untouched), keeps the active panel active and
+  persists; `view.editor-layout-*` commands registered for palette +
+  keybinding rebind. Pure preset/distribution logic unit-tested.

@@ -241,3 +241,9 @@ Nothing installed by this plan; picks needed before slices 3/11.
   click closes unpinned tabs with the dirty confirm. Pure
   `src/lib/tab-sizing.ts` unit-tested. Remaining slice 8: group
   layout presets, readonly editors, tab height density.
+- 2026-12-27: editor group layout presets (slice 8 continued, on
+  tab-sizing branch): 8 presets as slot data
+  (`src/lib/editor-group-layout.ts`), `applyEditorGroupLayout`
+  rearranges main-grid groups and redistributes panels in tab order,
+  `view.editor-layout-*` commands. Remaining slice 8: readonly
+  editors, tab height density.
