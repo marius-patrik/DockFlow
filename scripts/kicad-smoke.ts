@@ -1573,6 +1573,59 @@ check(
     kicadTools.some((tool) => tool.name === 'dockflow_kicad_schematicChecks_updateErcSettings'),
 );
 
+// Slice 31: board synchronisation + MCP.
+const sync31 = await import('../src/lib/kicad/board-sync');
+const schematic31 = structuredClone(schematic);
+const board31 = boardFromSchematic(schematic31);
+const plan31 = sync31.planForwardAnnotation(board31, schematic31, { matchBy: 'path' });
+const renamed31 = structuredClone(schematic31);
+const first31 = renamed31.symbols.find((symbol) => symbol.footprint);
+if (first31) first31.reference = 'R31';
+const forward31 = sync31.applyForwardAnnotation(board31, renamed31, { matchBy: 'path' });
+const back31 = sync31.backAnnotate(forward31.board, schematic31);
+check(
+  'forward plan/apply by path + back-annotation (slice 31)',
+  plan31.added.length === 0 &&
+    forward31.board.footprints.some((fp) => fp.reference === 'R31') &&
+    back31.report.changed.some((change) => change.field === 'reference'),
+);
+check(
+  'MCP board sync tools projected (slice 31)',
+  kicadTools.some((tool) => tool.name === 'dockflow_kicad_boardSync_planForward') &&
+    kicadTools.some((tool) => tool.name === 'dockflow_kicad_boardSync_applyForward') &&
+    kicadTools.some((tool) => tool.name === 'dockflow_kicad_boardSync_backAnnotate') &&
+    kicadTools.some((tool) => tool.name === 'dockflow_kicad_boardSync_crossProbe'),
+);
+
+// Slice 32: schematic graphics, page setup, plot + MCP.
+const gfx32 = await import('../src/lib/kicad/schematic-graphics');
+const schematic32 = gfx32.applyGraphicOp(structuredClone(schematic), {
+  type: 'add',
+  graphic: {
+    uuid: 'gfx32',
+    kind: 'text_box',
+    text: 'Note https://example.com',
+    x: 20,
+    y: 20,
+    width: 40,
+    height: 15,
+  },
+});
+const round32 = parseSchematic(serializeSchematic(schematic32));
+check(
+  'schematic graphics + page setup round-trip (slice 32)',
+  round32.graphics.some((g) => g.uuid === 'gfx32') &&
+    gfx32.graphicHyperlinks(round32).some((l) => l.href === 'https://example.com') &&
+    gfx32.plotSchematic(round32, { format: 'pdf' })[0].content.startsWith('%PDF') &&
+    gfx32.plotSchematic(round32, { format: 'svg', colour: false })[0].content.includes('<svg'),
+);
+check(
+  'MCP schematic graphics tools projected (slice 32)',
+  kicadTools.some((tool) => tool.name === 'dockflow_kicad_schematicGraphics_op') &&
+    kicadTools.some((tool) => tool.name === 'dockflow_kicad_schematicGraphics_plot') &&
+    kicadTools.some((tool) => tool.name === 'dockflow_kicad_schematicGraphics_pageSetup'),
+);
+
 console.log(`  kicad tools total: ${kicadTools.length}`);
 
 console.log(`  tools: ${kicadTools.map((tool) => tool.name).join(', ')}`);

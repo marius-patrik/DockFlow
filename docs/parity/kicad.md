@@ -214,13 +214,13 @@
 ### Netlist and board synchronisation
 
 - [x] Netlist generation from schematic graph (server) — slice 5, verified tests/unit/kicad-schematic-checks.test.ts + scripts/kicad-smoke.ts
-- [ ] Update PCB from schematic (F8): forward annotation dialog — partial slice 2: forward annotation done (placement-preserving); change-report dialog pending
-- [ ] Forward options: reassign footprints, delete extra footprints
-- [ ] Forward options: match by reference / by timestamp (UUID path)
-- [ ] Change report preview before applying to board
-- [ ] Back-annotation: reference/value/footprint changes PCB → schematic
-- [ ] Cross-probing: select in schematic highlights footprint on board
-- [ ] Cross-probing: select footprint highlights symbol in schematic
+- [x] Update PCB from schematic (F8): forward annotation dialog — slice 31 Board sync section (options + live change report + apply), verified tests/unit/kicad-board-sync.test.ts + scripts/kicad-smoke.ts (374 kicad tools)
+- [x] Forward options: reassign footprints, delete extra footprints — slice 31 (locked extras always kept), verified as above
+- [x] Forward options: match by reference / by timestamp (UUID path) — slice 31 (`(path …)` round-trip, rename survives path match), verified as above
+- [x] Change report preview before applying to board — slice 31 (added/removed/changed/kept-extra/warnings, copyable text report), verified as above
+- [x] Back-annotation: reference/value/footprint changes PCB → schematic — slice 31 (collision renames refused with warning), verified as above
+- [x] Cross-probing: select in schematic highlights footprint on board — slice 31 (selects + centres footprint), verified as above
+- [x] Cross-probing: select footprint highlights symbol in schematic — slice 31, verified as above
 - [x] Netlist export formats: KiCad, Cadstar, OrcadPCB2, PADS, Spice — slice 5, verified tests/unit/kicad-schematic-checks.test.ts + scripts/kicad-smoke.ts
 
 ### Fields, BOM, and variants
@@ -239,20 +239,20 @@
 
 ### Graphics and text
 
-- [ ] Text boxes and plain text with font/size/colour/justify
-- [ ] Graphic lines, rectangles, circles, arcs, polygons, Bézier curves
-- [ ] Image placement (PNG/JPEG) with scale and transparency
-- [ ] Tables in schematic (pinout tables, revision tables)
-- [ ] Hyperlinks in text and fields
-- [ ] Drawing sheet frame + title block rendering
-- [ ] Page setup: sheet size (A4–A0, US), orientation, margins
+- [x] Text boxes and plain text with font/size/colour/justify — slice 32, verified tests/unit/kicad-schematic-graphics.test.ts + scripts/kicad-smoke.ts (379 kicad tools)
+- [x] Graphic lines, rectangles, circles, arcs, polygons, Bézier curves — slice 32, verified tests/unit/kicad-schematic-graphics.test.ts + scripts/kicad-smoke.ts (379 kicad tools)
+- [x] Image placement (PNG/JPEG) with scale and transparency — slice 32, verified tests/unit/kicad-schematic-graphics.test.ts + scripts/kicad-smoke.ts (379 kicad tools)
+- [x] Tables in schematic (pinout tables, revision tables) — slice 32, verified tests/unit/kicad-schematic-graphics.test.ts + scripts/kicad-smoke.ts (379 kicad tools)
+- [x] Hyperlinks in text and fields — slice 32, verified tests/unit/kicad-schematic-graphics.test.ts + scripts/kicad-smoke.ts (379 kicad tools)
+- [x] Drawing sheet frame + title block rendering — slice 32, verified tests/unit/kicad-schematic-graphics.test.ts + scripts/kicad-smoke.ts (379 kicad tools)
+- [x] Page setup: sheet size (A4–A0, US), orientation, margins — slice 32, verified tests/unit/kicad-schematic-graphics.test.ts + scripts/kicad-smoke.ts (379 kicad tools)
 
 ### Schematic outputs
 
-- [ ] Plot schematic to PDF (all sheets, per-sheet, colour/BW)
-- [ ] Plot schematic to SVG, DXF, HPGL, PostScript
-- [ ] Print schematic with page setup and scaling
-- [ ] Export netlist (§2 netlist) and BOM (§2 fields) from toolbar
+- [x] Plot schematic to PDF (all sheets, per-sheet, colour/BW) — slice 32, verified tests/unit/kicad-schematic-graphics.test.ts + scripts/kicad-smoke.ts (379 kicad tools)
+- [x] Plot schematic to SVG, DXF, HPGL, PostScript — slice 32, verified tests/unit/kicad-schematic-graphics.test.ts + scripts/kicad-smoke.ts (379 kicad tools)
+- [x] Print schematic with page setup and scaling — slice 32, verified tests/unit/kicad-schematic-graphics.test.ts + scripts/kicad-smoke.ts (379 kicad tools)
+- [ ] Export netlist (§2 netlist) and BOM (§2 fields) from toolbar — partial slice 32: schematic plot from Graphics & page setup section; netlist/BOM toolbar buttons pending
 - [ ] Design blocks: save selection as reusable block with preview
 - [ ] Design blocks: place block, library of blocks per project/account
 - [ ] Hierarchical design block reuse with per-instance fields

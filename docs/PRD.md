@@ -462,9 +462,19 @@ numbering with preview, multi-unit one reference, manual reference
 rename with duplicate detection, project ERC with click-to-locate
 markers + severity filter, editable 12×12 pin-conflict matrix,
 stored exclusions/severities, live debounced server ERC;
-Annotation & ERC sidebar section, 370 kicad MCP tools).
-Verified by `scripts/kicad-smoke.ts` + unit tests (354 checked /
-177 open).
+Annotation & ERC sidebar section, 370 kicad MCP tools). Slice 31:
+netlist/board synchronisation §2 (forward annotation dialog with
+match-by-reference/path, reassign + delete-extra options, live
+change-report preview, back-annotation with collision refusal,
+cross-probing both ways, `(path …)` identity round-trip; Board sync
+sidebar section, 374 kicad MCP tools). Slice 32: schematic graphics,
+text, page setup and plot §2 (text/text boxes/shapes/image/table model
+with KiCad node round-trip, hyperlinks opening in the Browser panel,
+drawing-sheet frame + title block, paper/orientation/margins, plot to
+PDF/SVG/DXF/HPGL/PostScript colour or BW per-sheet or all sheets with
+scale; Graphics & page setup sidebar section, 379 kicad MCP tools).
+Verified by `scripts/kicad-smoke.ts` + unit tests (371 checked /
+160 open).
 
 ### 5.15 CAD (Fusion 360 parity) — slices 1-11 done
 718-item checklist in `docs/parity/fusion360.md`; plan + contract in

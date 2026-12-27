@@ -4,6 +4,17 @@
  * compiles connectivity (nets) + basic ERC from the graph. Coordinates
  * are KiCad millimetres, Y down on the sheet.
  */
+
+import {
+  defaultPageSetup,
+  GRAPHIC_HEADS,
+  graphicToSexpr,
+  type PageSetup,
+  pageSetupToSexpr,
+  parseGraphic,
+  parsePageSetup,
+  type SchematicGraphic,
+} from './schematic-graphics';
 import {
   atom,
   childList,
@@ -25,6 +36,8 @@ import {
   symbolDefToSexpr,
   symbolPinsFor,
 } from './symbol-library';
+
+export type { PageSetup, SchematicGraphic } from './schematic-graphics';
 
 export interface SymbolField {
   name: string;
@@ -171,6 +184,10 @@ export interface Schematic {
   embeddedSymbols: SymbolDef[];
   /** ERC configuration; meaningful on the root sheet (slice 30). */
   ercSettings: ErcSettings;
+  /** Graphic/text/image/table items (slice 32). */
+  graphics: SchematicGraphic[];
+  /** Page setup + title block (slice 32); `paper` mirrors pageSetup.paper. */
+  pageSetup: PageSetup;
   /** Unknown top-level nodes, re-emitted verbatim on save. */
   preserved: SExpr[];
 }
@@ -195,6 +212,8 @@ export function emptySchematic(): Schematic {
     subsheets: {},
     embeddedSymbols: [],
     ercSettings: defaultErcSettings(),
+    graphics: [],
+    pageSetup: defaultPageSetup(),
     preserved: [],
   };
 }
@@ -220,6 +239,9 @@ const KNOWN_HEADS = new Set([
   'sheet_instances',
   'embedded_fonts',
   'dockflow_erc_settings',
+  'title_block',
+  'dockflow_page_margins',
+  ...GRAPHIC_HEADS,
 ]);
 
 export function parseSchematic(text: string): Schematic {
@@ -228,8 +250,8 @@ export function parseSchematic(text: string): Schematic {
   const schematic = emptySchematic();
   const uuidNode = childList(root, 'uuid');
   if (uuidNode) schematic.uuid = scalarAt(uuidNode, 1) ?? schematic.uuid;
-  const paperNode = childList(root, 'paper');
-  if (paperNode) schematic.paper = scalarAt(paperNode, 1) ?? 'A4';
+  schematic.pageSetup = parsePageSetup(root);
+  schematic.paper = schematic.pageSetup.paper;
   const libSymbols = childList(root, 'lib_symbols');
   if (libSymbols) {
     schematic.embeddedSymbols = childLists(libSymbols, 'symbol').map(parseSymbolDef);
@@ -273,6 +295,9 @@ export function parseSchematic(text: string): Schematic {
       } catch {
         schematic.ercSettings = defaultErcSettings();
       }
+    } else if (GRAPHIC_HEADS.has(head)) {
+      const graphic = parseGraphic(node, newUuid());
+      if (graphic) schematic.graphics.push(graphic);
     } else if (head === 'sheet') {
       schematic.sheets.push(parseSheet(node));
     } else if (head === 'label' || head === 'global_label' || head === 'hierarchical_label') {
@@ -840,7 +865,7 @@ export function serializeSchematic(schematic: Schematic): string {
     list(atom('generator'), str('dockflow')),
     list(atom('generator_version'), str('9.0')),
     list(atom('uuid'), str(schematic.uuid)),
-    list(atom('paper'), str(schematic.paper)),
+    ...pageSetupToSexpr({ ...schematic.pageSetup, paper: schematic.paper }),
     ...(JSON.stringify(schematic.ercSettings) !== JSON.stringify(defaultErcSettings())
       ? [list(atom('dockflow_erc_settings'), str(JSON.stringify(schematic.ercSettings)))]
       : []),
@@ -1012,6 +1037,7 @@ export function serializeSchematic(schematic: Schematic): string {
         ),
       ),
     ),
+    ...schematic.graphics.map(graphicToSexpr),
     ...schematic.preserved,
     list(atom('sheet_instances'), list(atom('path'), str('/'), list(atom('page'), str('1')))),
     list(atom('embedded_fonts'), atom('no')),
