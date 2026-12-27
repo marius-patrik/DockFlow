@@ -1,4 +1,21 @@
-import { createDocument, defaultAppearance, newId } from '../src/lib/illustrator/model';
+import {
+  defaultBlend,
+  defaultEnvelope,
+  defaultRepeat,
+  makeBlend,
+  makeEnvelope,
+  makeRepeat,
+} from '../src/lib/illustrator/containers';
+import { applyEffectToSelection, defaultEffect } from '../src/lib/illustrator/effects';
+import { expandAppearance } from '../src/lib/illustrator/evaluate';
+import {
+  createDocument,
+  defaultAppearance,
+  fillItem,
+  newId,
+  nodeBounds,
+  solidPaint,
+} from '../src/lib/illustrator/model';
 import { exportSvg, importSvg, parsePathData } from '../src/lib/illustrator/svg';
 
 let failures = 0;
@@ -807,5 +824,58 @@ check(
   'symbol sprayer creates a set',
   sprayed.document.nodes.some((n) => n.kind === 'group' && n.symbolSet),
 );
+// Slice 6: live effects + envelope/blend/repeat.
+const slice6Rect = (id: string, x: number, color: string) => ({
+  kind: 'shape' as const,
+  id,
+  name: id,
+  shape: 'rect' as const,
+  x,
+  y: 0,
+  width: 100,
+  height: 80,
+  appearance: { items: [fillItem(solidPaint(color))], opacity: 1 },
+  visible: true,
+  locked: false,
+});
+const slice6Doc = createDocument();
+slice6Doc.nodes = [slice6Rect('s6-a', 0, '#000000'), slice6Rect('s6-b', 300, '#ffffff')];
+const warpedDoc = applyEffectToSelection(slice6Doc, ['s6-a'], defaultEffect('warp'));
+check(
+  'warp live effect bends evaluated geometry',
+  nodeBounds(evaluateDocument(warpedDoc)[0].node).y < 0,
+);
+const shadowDoc = applyEffectToSelection(slice6Doc, ['s6-a'], defaultEffect('drop-shadow'));
+check('drop shadow adds silhouette layers', evaluateDocument(shadowDoc).length > 2);
+const envelopeDoc = makeEnvelope(slice6Doc, ['s6-a'], defaultEnvelope('mesh'));
+check(
+  'mesh envelope evaluates contents',
+  evaluateDocument(envelopeDoc).length === 2 &&
+    nodeBounds(evaluateDocument(envelopeDoc)[0].node).width > 90,
+);
+const blendDoc = makeBlend(slice6Doc, ['s6-a', 's6-b'], { ...defaultBlend(), steps: 4 });
+check('blend evaluates sources + intermediates', evaluateDocument(blendDoc).length === 6);
+const repeatDoc = makeRepeat(slice6Doc, ['s6-a'], { ...defaultRepeat('radial'), count: 6 });
+check('radial repeat evaluates instances', evaluateDocument(repeatDoc).length === 7);
+const expandedBlend = expandAppearance(blendDoc, [blendDoc.nodes[0].id]);
+const expandedGroup = expandedBlend.nodes[0];
+check(
+  'expand blend bakes steps',
+  expandedGroup.kind === 'group' && expandedGroup.children.length === 6 && !expandedGroup.blend,
+);
+check(
+  'svg exports evaluated blend/effects',
+  (exportSvg(blendDoc).match(/<path/g) ?? []).length >= 6,
+);
+const { illustratorEffectsProcedures } = await import('../src/server/illustrator-effects');
+check(
+  'slice-6 procedures present for MCP projection',
+  'applyEffect' in illustratorEffectsProcedures &&
+    'makeEnvelope' in illustratorEffectsProcedures &&
+    'makeBlend' in illustratorEffectsProcedures &&
+    'makeRepeat' in illustratorEffectsProcedures &&
+    'warpBrush' in illustratorEffectsProcedures,
+);
+
 if (failures) process.exit(1);
 console.log('illustrator smoke: all ok');

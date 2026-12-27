@@ -160,12 +160,12 @@ export function envelopeMeshGrid(spec: EnvelopeSpec): Vec[] {
 
 function meshPoint(spec: EnvelopeSpec, u: number, v: number): Vec {
   const grid = envelopeMeshGrid(spec);
-  const colFloat = Math.min(Math.max(u, 0), 0.9999) * spec.columns;
-  const rowFloat = Math.min(Math.max(v, 0), 0.9999) * spec.rows;
-  const col = Math.floor(colFloat);
-  const row = Math.floor(rowFloat);
-  const tu = colFloat - col;
-  const tv = rowFloat - row;
+  const colFloat = Math.min(Math.max(u, 0), 1) * spec.columns;
+  const rowFloat = Math.min(Math.max(v, 0), 1) * spec.rows;
+  const col = Math.min(Math.floor(colFloat), spec.columns - 1);
+  const row = Math.min(Math.floor(rowFloat), spec.rows - 1);
+  const tu = Math.min(colFloat - col, 1);
+  const tv = Math.min(rowFloat - row, 1);
   const at = (r: number, c: number) => grid[r * (spec.columns + 1) + c];
   const lerp = (a: Vec, b: Vec, t: number): Vec => ({
     x: a.x + (b.x - a.x) * t,
@@ -182,13 +182,16 @@ function topObjectPoint(spec: EnvelopeSpec, bounds: EffectBounds, u: number, v: 
   const top = spec.topSubpaths ?? [];
   const topBounds = subpathsBounds(top);
   const y = topBounds.y + v * topBounds.height;
+  // Scan just inside the shape so edge rows still find crossings.
+  const scanY = topBounds.y + Math.min(Math.max(v, 0.001), 0.999) * topBounds.height;
   const crossings: number[] = [];
   for (const sp of top) {
     const poly = flattenSubpath(sp, 16);
     for (let i = 0, j = poly.length - 1; i < poly.length; j = i++) {
       const a = poly[i];
       const b = poly[j];
-      if (a.y > y !== b.y > y) crossings.push(((b.x - a.x) * (y - a.y)) / (b.y - a.y) + a.x);
+      if (a.y > scanY !== b.y > scanY)
+        crossings.push(((b.x - a.x) * (scanY - a.y)) / (b.y - a.y) + a.x);
     }
   }
   crossings.sort((a, b) => a - b);
