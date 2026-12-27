@@ -29,10 +29,6 @@ import { SchematicCanvasSection } from '@/components/kicad/SchematicCanvasSectio
 import { SchematicChecksSection } from '@/components/kicad/SchematicChecksSection';
 import { SchematicDirectivesSection } from '@/components/kicad/SchematicDirectivesSection';
 import { SchematicEditSection } from '@/components/kicad/SchematicEditSection';
-import {
-  fetchSchematicClipboard,
-  stashSchematicClipboard,
-} from '@/components/kicad/schematic-clipboard-store';
 import { SchematicGraphicsSection } from '@/components/kicad/SchematicGraphicsSection';
 import { SchematicHierarchySection } from '@/components/kicad/SchematicHierarchySection';
 import {
@@ -43,6 +39,10 @@ import { SchematicWiringSection, type WiringTool } from '@/components/kicad/Sche
 import { ScriptingPanel } from '@/components/kicad/ScriptingPanel';
 import { SimulationPanel } from '@/components/kicad/SimulationPanel';
 import { SymbolEditor } from '@/components/kicad/SymbolEditor';
+import {
+  fetchSchematicClipboard,
+  stashSchematicClipboard,
+} from '@/components/kicad/schematic-clipboard-store';
 import { TransferPanel } from '@/components/kicad/TransferPanel';
 import { VerificationPanel } from '@/components/kicad/VerificationPanel';
 import { PanelSidebar } from '@/components/PanelSidebar';
@@ -95,7 +95,26 @@ import {
   symbolDefFor,
 } from '@/lib/kicad/schematic';
 import { runErcProject } from '@/lib/kicad/schematic-annotation-erc';
+import {
+  coordinateReadout,
+  cursorGeometry,
+  pinchView,
+  rulerTicks,
+  snapSheetPoint,
+  visibleGrid,
+  wheelView,
+  zoomPercent,
+} from '@/lib/kicad/schematic-canvas';
 import { annotateSchematic, ercReport, exportNetlist } from '@/lib/kicad/schematic-checks';
+import {
+  clipboardToText,
+  copyToClipboard,
+  cutToClipboard,
+  dragSelection,
+  type PasteAnnotation,
+  parseClipboardText,
+  pasteClipboard,
+} from '@/lib/kicad/schematic-clipboard';
 import {
   boxSelect,
   deleteSelection,
@@ -109,25 +128,6 @@ import {
   undoHistory,
   zoomPreset,
 } from '@/lib/kicad/schematic-editor';
-import {
-  coordinateReadout,
-  cursorGeometry,
-  pinchView,
-  rulerTicks,
-  snapSheetPoint,
-  visibleGrid,
-  wheelView,
-  zoomPercent,
-} from '@/lib/kicad/schematic-canvas';
-import {
-  clipboardToText,
-  copyToClipboard,
-  cutToClipboard,
-  dragSelection,
-  type PasteAnnotation,
-  parseClipboardText,
-  pasteClipboard,
-} from '@/lib/kicad/schematic-clipboard';
 import { displayReference, placeSymbolUnit } from '@/lib/kicad/schematic-symbols';
 import {
   addWire,
@@ -450,11 +450,7 @@ export function KicadPanel() {
       )
         return;
       const ids =
-        selectedIdsRef.current.length > 0
-          ? selectedIdsRef.current
-          : selected
-            ? [selected]
-            : [];
+        selectedIdsRef.current.length > 0 ? selectedIdsRef.current : selected ? [selected] : [];
       if (ids.length === 0) return;
       const accountKey = session?.user?.id ?? 'anonymous';
       if (cut) {
@@ -491,9 +487,7 @@ export function KicadPanel() {
     });
     commitSchematic('Paste', result.schematic);
     selectIds(result.newUuids, result.newUuids[0] ?? null);
-    setAnnouncement(
-      [`Pasted ${result.counts.total} item(s)`, ...result.warnings].join(' · '),
-    );
+    setAnnouncement([`Pasted ${result.counts.total} item(s)`, ...result.warnings].join(' · '));
   }, [commitSchematic, selectIds, session?.user?.id]);
 
   const rotateSelected = useCallback(() => {
@@ -1283,12 +1277,10 @@ export function KicadPanel() {
     }
     // Drawn cursor per preference (slice 42).
     if (cursorActive) {
-      const geometry = cursorGeometry(
-        preferences.cursor,
-        { x: cursor[0], y: cursor[1] },
-        view,
-        { width: parent.clientWidth, height: parent.clientHeight },
-      );
+      const geometry = cursorGeometry(preferences.cursor, { x: cursor[0], y: cursor[1] }, view, {
+        width: parent.clientWidth,
+        height: parent.clientHeight,
+      });
       ctx.strokeStyle = theme.selection;
       ctx.lineWidth = 1.2;
       for (const segment of geometry.segments) {
@@ -1632,11 +1624,7 @@ export function KicadPanel() {
               {...ctxAttrs('kicad-canvas', { label: 'Schematic canvas' })}
               className="h-full w-full touch-none focus-visible:outline-2 focus-visible:outline-offset-[-2px]"
               style={{
-                cursor: spaceHeld
-                  ? 'grab'
-                  : preferences.cursor === 'arrow'
-                    ? 'default'
-                    : 'none',
+                cursor: spaceHeld ? 'grab' : preferences.cursor === 'arrow' ? 'default' : 'none',
               }}
               onPointerEnter={() => setCursorActive(true)}
               onPointerLeave={() => setCursorActive(false)}

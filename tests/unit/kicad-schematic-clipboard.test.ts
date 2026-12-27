@@ -115,7 +115,10 @@ describe('paste special', () => {
     const pasted = pasteClipboard(target, payload, { annotation: 'reannotate', at: [100, 80] });
     const refs = pasted.schematic.symbols.map((placed) => placed.reference);
     expect(refs).toEqual(['R1', 'R2', 'R3']);
-    expect(pasted.referenceMap).toEqual({ R1: 'R2', R2: 'R3' });
+    expect(Object.entries(pasted.referenceMap).sort()).toEqual([
+      ['R1', 'R2'],
+      ['R2', 'R3'],
+    ]);
     expect(pasted.newUuids).toHaveLength(3);
     expect(new Set(pasted.newUuids).size).toBe(3);
     const centre = pasted.schematic.symbols[1]!;

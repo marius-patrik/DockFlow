@@ -42,19 +42,17 @@ export const kicadSchematicClipboardRouter = t.router({
         schematic: strip(result.schematic),
       };
     }),
-  parse: protectedProcedure
-    .input(z.object({ text: clipboardText }))
-    .query(({ input }) => {
-      const payload = parseClipboardText(input.text);
-      return payload
-        ? {
-            valid: true,
-            counts: clipboardCounts(payload),
-            origin: payload.origin,
-            references: payload.symbols.map((placed) => placed.reference),
-          }
-        : { valid: false, counts: null, origin: null, references: [] as string[] };
-    }),
+  parse: protectedProcedure.input(z.object({ text: clipboardText })).query(({ input }) => {
+    const payload = parseClipboardText(input.text);
+    return payload
+      ? {
+          valid: true,
+          counts: clipboardCounts(payload),
+          origin: payload.origin,
+          references: payload.symbols.map((placed) => placed.reference),
+        }
+      : { valid: false, counts: null, origin: null, references: [] as string[] };
+  }),
   paste: protectedProcedure
     .input(
       z.object({

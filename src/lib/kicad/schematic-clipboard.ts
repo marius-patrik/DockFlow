@@ -412,6 +412,48 @@ const pointKey = (x: number, y: number) => `${Math.round(x * 1000)},${Math.round
 const samePoint = (a: [number, number], b: [number, number]) =>
   Math.abs(a[0] - b[0]) < 0.001 && Math.abs(a[1] - b[1]) < 0.001;
 
+/** Elbow keeping a stretched segment on its original horizontal/vertical run. */
+function elbowForSegment(
+  px: number,
+  py: number,
+  x: number,
+  y: number,
+  prev: [number, number],
+  point: [number, number],
+  anchored: boolean,
+): [number, number] | null {
+  if (Math.abs(py - y) < 0.001 && Math.abs(prev[1] - point[1]) >= 0.001)
+    return anchored ? [prev[0], point[1]] : [point[0], prev[1]];
+  if (Math.abs(px - x) < 0.001 && Math.abs(prev[0] - point[0]) >= 0.001)
+    return anchored ? [point[0], prev[1]] : [prev[0], point[1]];
+  return null;
+}
+
+/** Stretch one wire: anchored points follow the delta, elbows keep runs orthogonal. */
+function stretchWirePoints(
+  original: Array<[number, number]>,
+  onAnchor: (x: number, y: number) => boolean,
+  dx: number,
+  dy: number,
+): Array<[number, number]> {
+  const points: Array<[number, number]> = [];
+  original.forEach(([x, y], index) => {
+    const anchored = onAnchor(x, y);
+    const point: [number, number] = anchored ? [x + dx, y + dy] : [x, y];
+    if (index > 0) {
+      const [px, py] = original[index - 1] as [number, number];
+      const prev = points[points.length - 1] as [number, number];
+      if (anchored !== onAnchor(px, py)) {
+        const elbow = elbowForSegment(px, py, x, y, prev, point, anchored);
+        if (elbow && !samePoint(elbow, prev) && !samePoint(elbow, point)) points.push(elbow);
+      }
+    }
+    if (points.length === 0 || !samePoint(points[points.length - 1] as [number, number], point))
+      points.push(point);
+  });
+  return points;
+}
+
 /**
  * Move a selection and stretch unselected wires touching moved anchors
  * (selected symbol pins, selected wire points, selected
@@ -469,29 +511,7 @@ export function dragSelection(
     const original = schematic.wires.find((entry) => entry.uuid === wire.uuid) ?? wire;
     if (!original.points.some(([x, y]) => onAnchor(x, y))) return wire;
     stretchedWireUuids.push(wire.uuid);
-    const points: Array<[number, number]> = [];
-    original.points.forEach(([x, y], index) => {
-      const anchored = onAnchor(x, y);
-      const point: [number, number] = anchored ? [x + dx, y + dy] : [x, y];
-      if (index > 0) {
-        const [px, py] = original.points[index - 1] as [number, number];
-        const prevAnchored = onAnchor(px, py);
-        const prev = points[points.length - 1] as [number, number];
-        if (anchored !== prevAnchored) {
-          const horizontal = Math.abs(py - y) < 0.001;
-          const vertical = Math.abs(px - x) < 0.001;
-          let elbow: [number, number] | null = null;
-          if (horizontal && Math.abs(prev[1] - point[1]) >= 0.001)
-            elbow = anchored ? [prev[0], point[1]] : [point[0], prev[1]];
-          else if (vertical && Math.abs(prev[0] - point[0]) >= 0.001)
-            elbow = anchored ? [point[0], prev[1]] : [prev[0], point[1]];
-          if (elbow && !samePoint(elbow, prev) && !samePoint(elbow, point)) points.push(elbow);
-        }
-      }
-      if (points.length === 0 || !samePoint(points[points.length - 1] as [number, number], point))
-        points.push(point);
-    });
-    return { ...wire, points };
+    return { ...wire, points: stretchWirePoints(original.points, onAnchor, dx, dy) };
   });
 
   let followedJunctions = 0;

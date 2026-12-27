@@ -4,6 +4,14 @@ import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import type { Schematic } from '@/lib/kicad/schematic';
 import {
+  clipboardToText,
+  copyToClipboard,
+  cutToClipboard,
+  type PasteAnnotation,
+  parseClipboardText,
+  pasteClipboard,
+} from '@/lib/kicad/schematic-clipboard';
+import {
   alignSelection,
   applyInspectorEdit,
   copySelection,
@@ -16,18 +24,7 @@ import {
   rotateSelection,
   type SchematicItemKind,
 } from '@/lib/kicad/schematic-editor';
-import {
-  clipboardToText,
-  copyToClipboard,
-  cutToClipboard,
-  type PasteAnnotation,
-  parseClipboardText,
-  pasteClipboard,
-} from '@/lib/kicad/schematic-clipboard';
-import {
-  fetchSchematicClipboard,
-  stashSchematicClipboard,
-} from './schematic-clipboard-store';
+import { fetchSchematicClipboard, stashSchematicClipboard } from './schematic-clipboard-store';
 
 interface Props {
   schematic: Schematic;
@@ -114,10 +111,7 @@ export function SchematicEditSection(props: Props) {
     });
     block('Paste', result.schematic, result.newUuids);
     setMessage(
-      [
-        t('pcbClipboard.pasted', { count: result.counts.total }),
-        ...result.warnings,
-      ].join(' · '),
+      [t('pcbClipboard.pasted', { count: result.counts.total }), ...result.warnings].join(' · '),
     );
   };
 
