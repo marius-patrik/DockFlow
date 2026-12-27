@@ -49,6 +49,7 @@ main stays green — that is what makes max parallel survivable.)
 | Nested per-area AGENTS.md (minimal, root-pointer, line-capped by unit test) | `src/{server,components,lib,panels}/AGENTS.md`, `scripts/`, `tests/`, `profiles/` |
 | Secret scan (tracked in verify; `--history` pre-push sweep, redacted findings) | `scripts/secret-scan.ts`, `secret-scan-baseline.json` |
 | Hotspot rank (churn × complexity × coverage gap for debt slots) | `scripts/hotspot-rank.ts` |
+| Flaky-test quarantine (skips only via owner+reason+expiry registry, in verify) | `scripts/flaky-quarantine.ts`, `flaky-quarantine.json` |
 
 Existing strengths this builds on: `scripts/verify.ts` single gate
 (format/lint/typecheck/unit/knip-baseline/build/bundle budgets/smoke/
@@ -336,6 +337,18 @@ checklists, ADR discipline, MCP app API, watchdog self-recovery.
     1-in-5 debt slots; first run surfaced IllustratorPanel,
     `src/lib/layout.ts` and `src/server/sheet-calc.ts`. Scores are
     relative within a run only.
+
+13. **Flaky-test quarantine** — DONE 2026-12-27:
+    `scripts/flaky-quarantine.ts`, no dependency. The only legal way
+    to skip a test: a `.skip`/`.todo`/`xit`/`xdescribe` in `tests/`
+    must be registered in `flaky-quarantine.json` with owner, reason,
+    added date and expiry at most 30 days out. Unregistered skips,
+    expired entries, stale entries (skip removed, entry left),
+    duplicates and missing owner/reason fail verify; expiry within a
+    week and any active count warn — the count trends to zero.
+    Registry starts empty (zero skips in tree at adoption). This is
+    the enforcement half of the self-healing rule above (quarantine
+    only with owner + expiry; healer never skips/retries/weakens).
 
 ## Hard rules (also in AGENTS.md)
 

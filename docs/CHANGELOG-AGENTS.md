@@ -5192,3 +5192,4 @@ Older entries: `docs/maintenance-log-archive.md`.
   --json`. Picker for the 1-in-5 debt slots; first run:
   IllustratorPanel, `src/lib/layout.ts`, `src/server/sheet-calc.ts`.
   Unit tests 5/5, autonomy-smoke checks added.
+- 2026-12-27 autonomy: flaky-test quarantine gate (`scripts/flaky-quarantine.ts` + `flaky-quarantine.json`, in verify) — skips only via owner/reason/expiry (≤30d) registry; unregistered/expired/stale fail, active count warns toward zero; registry starts empty (zero skips at adoption); unit tests 9/9, autonomy-smoke checks added. Tier-3 flag: new verify gate.

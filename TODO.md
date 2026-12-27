@@ -45,6 +45,10 @@ Priority tracks, ahead of Active.
       hotspot-rank + flaky-quarantine + worktree-audit built
       merge-pending; `docs/plans/autonomy.md`)
 - [ ] **8** Integration verify 6 merged; slice 5 branch also unmerged
+      boundaries, nested per-area AGENTS.md, secret scan merged;
+      hotspot-rank + flaky-quarantine built merge-pending;
+      `docs/plans/autonomy.md`)
+- [ ] **8** Integration verify 5 (`agent/integration-verify-5`)
 - [ ] **9** Merge-backlog lander (49 branches landed 21:56;
       land the rest serially)
 - [ ] **10** Strict exact-optional slice 8 (slice 7 landed:
@@ -149,6 +153,9 @@ merge.
       dependency picks), Renovate/CI activation on push;
       worktree/branch audit done merge-pending (174 safe-remove
       worktrees at first run — apply after merge)
+      dependency picks), Renovate/CI activation on first GitHub
+      push; flaky-quarantine gate built merge-pending
+      (`agent/autonomy-flaky-quarantine`)
 - [ ] **30** Strict-plus: exact-optional mass → adopt flag; then
       `noUncheckedIndexedAccess` baseline 13,286
 - [ ] **31** Sheet 112/742 — largest

@@ -8,6 +8,7 @@ import { tmpdir } from 'node:os';
 import path from 'node:path';
 import { classifyFailure, findTestWeakening, fingerprint } from './ci-classify';
 import { isRankable, parseNumstat, scoreHotspots } from './hotspot-rank';
+import { evaluateQuarantine, findSkips } from './flaky-quarantine';
 import { checkFile } from './import-boundaries';
 import { classifyRisk } from './risk-tier';
 import { credentialFilenameRule, scanText } from './secret-scan';
@@ -294,6 +295,25 @@ check(
     },
   ]);
   check('hotspot ranks churny untested first', ranked[0]?.path === 'src/hot.ts');
+}
+}
+// Flaky quarantine (autonomy item 13): unregistered/expired skips fail.
+{
+  const skips = findSkips('tests/unit/x.test.ts', `test.${'skip'}('flaky', () => {});`);
+  check('quarantine: unregistered skip fails', !evaluateQuarantine([], skips, '2026-12-27').ok);
+  const entry = {
+    file: 'tests/unit/x.test.ts',
+    test: 'flaky',
+    owner: 'percy',
+    reason: 'smoke',
+    added: '2026-12-01',
+    expires: '2026-12-20',
+  };
+  check('quarantine: expired entry fails', !evaluateQuarantine([entry], skips, '2026-12-27').ok);
+  check(
+    'quarantine: in-date entry passes',
+    evaluateQuarantine([{ ...entry, expires: '2026-12-30' }], skips, '2026-12-27').ok,
+  );
 }
 
 if (failures) {
