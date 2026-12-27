@@ -11,12 +11,12 @@ import {
   GitBranch,
   Github,
   List,
-  Search,
   X,
 } from '@/components/AnimatedIcon';
 import { FileTree } from '@/components/FileTree';
 import type { GitHubTab } from '@/components/GitHubBrowser';
 import { PanelError } from '@/components/PanelStates';
+import { SearchView } from '@/components/SearchView';
 import { Tip } from '@/components/Tip';
 import {
   DropdownMenu,
@@ -26,7 +26,6 @@ import {
   DropdownMenuLabel,
   DropdownMenuTrigger,
 } from '@/components/ui/dropdown-menu';
-import { Input } from '@/components/ui/input';
 import { ScrollArea } from '@/components/ui/scroll-area';
 import {
   SidebarGroup,
@@ -37,7 +36,6 @@ import {
   useSidebar,
 } from '@/components/ui/sidebar';
 import { Skeleton } from '@/components/ui/skeleton';
-import { WorkspaceSearchResults } from '@/components/WorkspaceSearch';
 import { useSession } from '@/lib/auth-client';
 import { FileTypeIcon } from '@/lib/file-icons';
 import { type GitDiffSelection, requestGitDiff } from '@/lib/git-diff-request';
@@ -411,49 +409,6 @@ function ExplorerSections({
           <TimelineView />
         </StackedSection>
       ) : null}
-    </div>
-  );
-}
-
-/** Workspace ripgrep search (same results component as the Files tab). */
-function SearchView() {
-  const { t } = useTranslation();
-  const { data: session } = useSession();
-  const [input, setInput] = useState('');
-  const [query, setQuery] = useState('');
-
-  useEffect(() => {
-    const timer = setTimeout(() => setQuery(input.trim()), 300);
-    return () => clearTimeout(timer);
-  }, [input]);
-
-  if (!session) {
-    return <p className="px-2 py-1 text-xs text-muted-foreground">Sign in to search.</p>;
-  }
-  return (
-    <div className="flex h-full min-h-0 w-full min-w-0 flex-col">
-      <div className="relative min-w-0 shrink-0 p-1.5 pb-1">
-        <Search className="pointer-events-none absolute top-1/2 left-3.5 size-3.5 -translate-y-1/2 text-muted-foreground" />
-        <Input
-          value={input}
-          onChange={(event) => setInput(event.target.value)}
-          placeholder={t('searchInWorkspace', {
-            defaultValue: 'Search in workspace…',
-          })}
-          className="h-8 pl-7 text-[13px]"
-        />
-      </div>
-      <ScrollArea className="min-h-0 min-w-0 flex-1">
-        <div className="min-w-0 p-1">
-          {query.length >= 2 ? (
-            <WorkspaceSearchResults query={query} density="compact" />
-          ) : (
-            <p className="px-1.5 py-1 text-xs text-muted-foreground">
-              Type at least 2 characters to search file names and contents.
-            </p>
-          )}
-        </div>
-      </ScrollArea>
     </div>
   );
 }
