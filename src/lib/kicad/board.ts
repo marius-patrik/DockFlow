@@ -62,6 +62,20 @@ export interface FootprintInstance {
   propertyUuids?: Record<string, string> | undefined;
   /** Schematic symbol path `/<uuid>` (KiCad `(path …)`, slice 31 sync). */
   symbolPath?: string | undefined;
+  /** Custom properties beyond Reference/Value (slice 37). */
+  fields?: Record<string, string> | undefined;
+  /** KiCad `(attr …)` flags (slice 37). */
+  dnp?: boolean | undefined;
+  excludeFromBom?: boolean | undefined;
+  excludeFromPos?: boolean | undefined;
+  excludeFromSim?: boolean | undefined;
+  boardOnly?: boolean | undefined;
+}
+/** Board item group (KiCad `(group …)`, slice 37). Members are item uuids. */
+export interface BoardGroup {
+  uuid: string;
+  name: string;
+  members: string[];
 }
 export interface Track {
   uuid: string;
@@ -70,6 +84,7 @@ export interface Track {
   width: number;
   layer: string;
   netId: number;
+  locked?: boolean | undefined;
 }
 export interface Via {
   uuid: string;
@@ -79,6 +94,7 @@ export interface Via {
   drill: number;
   layers: [string, string];
   netId: number;
+  locked?: boolean | undefined;
 }
 export type ZonePadConnection = 'thermal' | 'solid' | 'none' | 'thru-hole-thermal';
 export type ZoneFillMode = 'solid' | 'hatched';
@@ -191,6 +207,7 @@ export interface BoardGraphic {
   /** Reference image placement guide (data URL, mm size from start/end). */
   image?: { dataUrl: string; opacity: number } | undefined;
   table?: { rows: string[][]; columnWidths: number[]; rowHeight: number } | undefined;
+  locked?: boolean | undefined;
 }
 export interface BoardSetup {
   clearance: number;
@@ -214,6 +231,8 @@ export interface Board {
   setupPreserved?: SExpr[] | undefined;
   /** Board (auxiliary) and drill/place origins, mm (slice 25). */
   origins?: { board: [number, number]; drill: [number, number] } | undefined;
+  /** Item groups (slice 37); absent = none. */
+  groups?: BoardGroup[] | undefined;
 }
 
 export const DEFAULT_LAYERS: BoardLayer[] = [
@@ -839,6 +858,7 @@ function parseGraphic(node: SList, head: string): BoardGraphic {
       ...textProps,
     };
   }
+  const locked = node.items.some((n) => n.kind === 'atom' && n.value === 'locked');
   const start = childList(node, 'start') ?? childList(node, 'center') ?? childList(node, 'at');
   const kind: BoardGraphicKind =
     head === 'gr_rect'
@@ -866,6 +886,7 @@ function parseGraphic(node: SList, head: string): BoardGraphic {
       ? { strokeType: strokeType as BoardGraphic['strokeType'] }
       : {}),
     ...(scalarAt(childList(node, 'fill') ?? node, 1) === 'solid' ? { filled: true } : {}),
+    ...(locked ? { locked: true } : {}),
     ...textProps,
   };
 }
@@ -895,6 +916,7 @@ const KNOWN_HEADS = new Set([
   'image',
   'table',
   'embedded_fonts',
+  'group',
 ]);
 
 export function parseBoard(text: string): Board {
@@ -942,6 +964,9 @@ export function parseBoard(text: string): Board {
         width: num(childList(node, 'width'), 1) || 0.25,
         layer: scalarAt(childList(node, 'layer') ?? node, 1) ?? 'F.Cu',
         netId: num(childList(node, 'net'), 1),
+        ...(node.items.some((n) => n.kind === 'atom' && n.value === 'locked')
+          ? { locked: true }
+          : {}),
       });
     } else if (head === 'via') {
       const at = childList(node, 'at');
@@ -954,7 +979,25 @@ export function parseBoard(text: string): Board {
         drill: num(childList(node, 'drill'), 1) || 0.3,
         layers: [scalarAt(layers ?? node, 1) ?? 'F.Cu', scalarAt(layers ?? node, 2) ?? 'B.Cu'],
         netId: num(childList(node, 'net'), 1),
+        ...(node.items.some((n) => n.kind === 'atom' && n.value === 'locked')
+          ? { locked: true }
+          : {}),
       });
+    } else if (head === 'group') {
+      const membersNode = childList(node, 'members');
+      board.groups = [
+        ...(board.groups ?? []),
+        {
+          uuid: scalarAt(childList(node, 'uuid') ?? node, 1) ?? newUuid(),
+          name: scalarAt(node, 1) ?? '',
+          members: membersNode
+            ? membersNode.items
+                .slice(1)
+                .map((n) => (n.kind === 'list' ? '' : n.value))
+                .filter(Boolean)
+            : [],
+        },
+      ];
     } else if (head === 'zone') {
       board.zones.push(parseZone(node));
     } else if (head === 'gr_poly') {
@@ -971,6 +1014,9 @@ export function parseBoard(text: string): Board {
         width: num(childList(childList(node, 'stroke') ?? node, 'width'), 1),
         polygon,
         filled: scalarAt(childList(node, 'fill') ?? node, 1) === 'solid',
+        ...(node.items.some((n) => n.kind === 'atom' && n.value === 'locked')
+          ? { locked: true }
+          : {}),
       });
     } else if (
       head.startsWith('gr_') ||
@@ -1023,6 +1069,12 @@ function parseFootprint(node: SList): FootprintInstance {
     };
   });
   const template = FOOTPRINT_LIBRARY[scalarAt(node, 1) ?? ''];
+  const fields: Record<string, string> = {};
+  for (const [key, value] of properties)
+    if (key !== 'Reference' && key !== 'Value') fields[key] = value;
+  const attr = childList(node, 'attr');
+  const attrHas = (name: string) =>
+    attr?.items.some((n) => n.kind === 'atom' && n.value === name) ?? false;
   return {
     uuid: scalarAt(childList(node, 'uuid') ?? node, 1) ?? newUuid(),
     libId: scalarAt(node, 1) ?? '',
@@ -1040,6 +1092,12 @@ function parseFootprint(node: SList): FootprintInstance {
     ...(scalarAt(childList(node, 'path') ?? node, 1)
       ? { symbolPath: scalarAt(childList(node, 'path') ?? node, 1) as string }
       : {}),
+    ...(Object.keys(fields).length ? { fields } : {}),
+    ...(attrHas('dnp') ? { dnp: true } : {}),
+    ...(attrHas('exclude_from_bom') ? { excludeFromBom: true } : {}),
+    ...(attrHas('exclude_from_pos_files') ? { excludeFromPos: true } : {}),
+    ...(attrHas('exclude_from_sim') ? { excludeFromSim: true } : {}),
+    ...(attrHas('board_only') ? { boardOnly: true } : {}),
   };
 }
 
@@ -1164,6 +1222,7 @@ function serializeGraphic(graphic: BoardGraphic): SExpr[] {
       : []),
   );
   const layerUuid = [
+    ...(graphic.locked ? [atom('locked')] : []),
     list(atom('layer'), str(graphic.layer)),
     list(atom('uuid'), str(graphic.uuid)),
   ];
@@ -1411,7 +1470,18 @@ export function serializeBoard(board: Board): string {
           fp.propertyUuids?.Value,
         ),
         ...(fp.symbolPath ? [list(atom('path'), str(fp.symbolPath))] : []),
-        list(atom('attr'), atom('smd')),
+        ...Object.entries(fp.fields ?? {}).map(([key, value]) =>
+          property(key, value, fp.layer === 'B.Cu' ? 'B.Fab' : 'F.Fab', fp.propertyUuids?.[key]),
+        ),
+        list(
+          atom('attr'),
+          atom('smd'),
+          ...(fp.dnp ? [atom('dnp')] : []),
+          ...(fp.excludeFromBom ? [atom('exclude_from_bom')] : []),
+          ...(fp.excludeFromPos ? [atom('exclude_from_pos_files')] : []),
+          ...(fp.excludeFromSim ? [atom('exclude_from_sim')] : []),
+          ...(fp.boardOnly ? [atom('board_only')] : []),
+        ),
         ...fp.pads.map((pad) =>
           list(
             atom('pad'),
@@ -1431,6 +1501,7 @@ export function serializeBoard(board: Board): string {
     ...board.tracks.map((track) =>
       list(
         atom('segment'),
+        ...(track.locked ? [atom('locked')] : []),
         list(atom('start'), atom(f(track.start[0])), atom(f(track.start[1]))),
         list(atom('end'), atom(f(track.end[0])), atom(f(track.end[1]))),
         list(atom('width'), atom(f(track.width))),
@@ -1442,6 +1513,7 @@ export function serializeBoard(board: Board): string {
     ...board.vias.map((via) =>
       list(
         atom('via'),
+        ...(via.locked ? [atom('locked')] : []),
         list(atom('at'), atom(f(via.x)), atom(f(via.y))),
         list(atom('size'), atom(f(via.size))),
         list(atom('drill'), atom(f(via.drill))),
@@ -1524,6 +1596,14 @@ export function serializeBoard(board: Board): string {
       );
     }),
     ...board.graphics.flatMap(serializeGraphic),
+    ...(board.groups ?? []).map((group) =>
+      list(
+        atom('group'),
+        str(group.name),
+        list(atom('uuid'), str(group.uuid)),
+        list(atom('members'), ...group.members.map((member) => str(member))),
+      ),
+    ),
     ...board.preserved,
     list(atom('embedded_fonts'), atom('no')),
   );
