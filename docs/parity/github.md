@@ -91,17 +91,17 @@
 - [x] Create issue (title/body) — slice 1
 - [ ] Issue templates / forms support
 - [x] Comment on issue — slice 1
-- [ ] Edit/delete own comments, edit issue title/body
+- [x] Edit/delete own comments, edit issue title/body — slice 6
 - [x] Close/reopen issue — slice 1
-- [ ] Close as completed/not planned, reopen reasons
-- [ ] Labels: apply/remove, create/edit/delete labels
-- [ ] Assignees: assign/unassign (incl. Copilot)
-- [ ] Milestones: assign, create/edit/close, progress
+- [x] Close as completed/not planned, reopen reasons — slice 6
+- [x] Labels: apply/remove, create/edit/delete labels — slice 6
+- [ ] Assignees: assign/unassign (incl. Copilot) — assign/unassign slice 6; Copilot pending
+- [x] Milestones: assign, create/edit/close, progress — slice 6
 - [ ] Projects: add to project, field values
-- [ ] Issue types, sub-issues, dependencies (blocked by/blocking)
-- [ ] Pin/unpin issue, lock/unlock conversation, transfer issue
-- [ ] Reactions on issue/comments
-- [ ] Timeline events (labelled, referenced, cross-referenced, renamed…)
+- [ ] Issue types, sub-issues, dependencies (blocked by/blocking) — dependencies list/add/remove slice 6 (server); types/sub-issues pending
+- [ ] Pin/unpin issue, lock/unlock conversation, transfer issue — pin/lock slice 6; transfer pending
+- [x] Reactions on issue/comments — slice 6
+- [x] Timeline events (labelled, referenced, cross-referenced, renamed…) — slice 6
 - [ ] Linked PRs / development branch creation
 - [ ] Convert issue to discussion
 - [ ] Saved replies
@@ -114,7 +114,7 @@
 - [x] Create PR (title/body/head/base/draft) — slice 1
 - [ ] PR templates
 - [x] Comment on PR — slice 1
-- [ ] Edit PR title/body, close/reopen, convert to draft / ready for review
+- [x] Edit PR title/body, close/reopen, convert to draft / ready for review — slice 6
 - [x] Changed files list with patches — slice 1
 - [ ] Full diff view (split/unified, whitespace toggle, file tree, viewed checkboxes)
 - [x] Inline review comments (create via pending review/reply) — slice 2 (resolve/suggestions pending)
@@ -126,10 +126,10 @@
 - [ ] Mergeability, conflicts guidance, update branch (merge/rebase)
 - [x] Merge: merge commit/squash/rebase, commit message edit — slice 1
 - [ ] Auto-merge enable/disable, merge queue
-- [ ] Delete head branch after merge, restore branch
-- [ ] Labels/assignees/milestone/projects on PR
-- [ ] Linked issues (closing keywords), timeline events
-- [ ] Reactions, lock conversation
+- [x] Delete head branch after merge, restore branch — slice 6
+- [ ] Labels/assignees/milestone/projects on PR — labels/assignees/milestone slice 6; projects pending
+- [ ] Linked issues (closing keywords), timeline events — timeline slice 6; linked issues pending
+- [x] Reactions, lock conversation — slice 6
 - [ ] CODEOWNERS display, required reviewers state
 
 ## 7. Actions / CI

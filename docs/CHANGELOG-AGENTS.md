@@ -757,3 +757,12 @@ Older entries: `docs/maintenance-log-archive.md`.
   panel multi-select + pencil/curvature/shaper/scissors tools +
   Pathfinder/Path/Transform/Align menus. Smoke extended (areas, hole
   triangulation, join/average, shaper recognition).
+- 2026-12-27: Repository parity slice 6 (issue/PR thread management,
+  parity 87/176): `src/server/github-threads.ts`
+  (`githubThreadsProcedures`, auto-MCP) — labels CRUD + set-on-thread,
+  assignees, milestones CRUD + set-on-thread, comment edit/delete,
+  reactions (thread + comment), lock/unlock, pin/unpin (GraphQL),
+  blocked-by/blocking dependencies, timeline, PR edit, draft
+  conversion (GraphQL), delete/restore head branch. Client
+  `thread-meta.tsx` wired into issue + PR detail. Issues/PRs share
+  the issues endpoints for labels/assignees/milestone/lock/reactions.

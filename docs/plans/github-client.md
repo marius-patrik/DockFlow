@@ -1,6 +1,6 @@
 # Plan + contract: GitHub client (full parity)
 
-Status: slices 1-5 implemented 2026-12-27 (slice 2: review submission/pending/request-reviewers, gists, orgs/teams, discussions, security alerts; slice 5: branches/tags/commits/compare/protection; slice 3: Actions workflows/dispatch/re-run/cancel/delete, job logs+annotations, artifacts, caches, runners, release CRUD+generated notes+asset download; smoke-verified, live verification after API restart); remainder tracked in
+Status: slices 1-6 implemented 2026-12-27 (slice 6: issue/PR thread management — labels, assignees, milestones, reactions, comment edit/delete, lock/pin, dependencies, timeline, PR edit/draft/head-branch; slice 2: review submission/pending/request-reviewers, gists, orgs/teams, discussions, security alerts; slice 5: branches/tags/commits/compare/protection; slice 3: Actions workflows/dispatch/re-run/cancel/delete, job logs+annotations, artifacts, caches, runners, release CRUD+generated notes+asset download; smoke-verified, live verification after API restart); remainder tracked in
 `docs/parity/github.md`. Positive statements only; this file is the contract
 the code is built against.
 
@@ -83,11 +83,21 @@ default-branch-only), create repository (visibility, auto-init,
 Client: `social.tsx` (profile route, header star/watch/fork, topics
 editor, create-repo dialog); github.com/<login> URLs route in-app.
 
-Later slices add: reactions, projects
-(GraphQL), code search, blame, compare, tags, milestones, labels CRUD,
-branch protection, webhooks, deploy keys, secrets/variables, environments,
-wiki, profile pages, follow, sponsors. Each lands with its parity boxes
-flipped only after verification.
+Slice 6 procedures live in `src/server/github-threads.ts`
+(`githubThreadsProcedures`, spread into `integrations`, auto-MCP):
+labels list/create/update/delete + set-on-thread, assignable users +
+add/remove assignees, milestones list/create/update/delete +
+set-on-thread, comment update/delete, reactions list/set (thread and
+comment), lock/unlock, pin/unpin (GraphQL), blocked-by/blocking
+dependencies, timeline events, PR update, draft conversion (GraphQL),
+delete/restore head branch. Issues and PRs share the issues endpoints
+for labels/assignees/milestone/lock/reactions. Client:
+`thread-meta.tsx` (ThreadMeta panel, ReactionsBar, CommentTools,
+EditThread) wired into issue and PR detail.
+
+Later slices add: projects (GraphQL), code search, blame, webhooks,
+deploy keys, secrets/variables, environments, wiki, sponsors. Each
+lands with its parity boxes flipped only after verification.
 
 ### 2. Client (`src/components/GitHubBrowser.tsx` + `src/components/github/`)
 
