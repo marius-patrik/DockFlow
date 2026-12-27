@@ -2704,3 +2704,17 @@ Older entries: `docs/maintenance-log-archive.md`.
   is a migration barrel, importers untouched. Behaviour identical
   (document unit suites 63/63, new barrel tests 4/4, Biome warnings
   pre-existing complexity class only).
+- 2026-12-27: Document parity Links slice (§3, 96→102 checked / 687
+  remain): hyperlink insert/edit/remove for web/email/file/place
+  (display text, ScreenTip tooltip as link `title`, target frame,
+  editor-scoped Ctrl+K, autolink + link-on-paste, Ctrl+click follow),
+  bookmarks (inline atom node, Word name rules, hidden `_` bookmarks,
+  sort by name/location, Go To), cross-references (heading/bookmark/
+  footnote/endnote/equation/figure/table/numbered-item targets,
+  full/label-number/text-only/above-below modes, insert as
+  hyperlink). Pure engine `src/lib/document/links.ts` (13 unit tests
+  + Typst round-trip), server `document.insert.hyperlink/bookmarks/
+  crossReferences` auto-MCP, Typst `#link(<label>)` place links +
+  heading `<slug>` labels + `#metadata(none) <name>` bookmarks
+  (real typst compile verified), Links bar EN/CS/SK. Contract
+  `docs/plans/document-links.md`.
