@@ -1,0 +1,229 @@
+import { randomUUID } from 'node:crypto';
+import { mkdir, rm, stat } from 'node:fs/promises';
+import path from 'node:path';
+import { TRPCError } from '@trpc/server';
+import { and, desc, eq, inArray } from 'drizzle-orm';
+import { z } from 'zod';
+import { musicTracks } from '../../db/schema';
+import {
+  groupMusicFacet,
+  MUSIC_METADATA_FIELDS,
+  normalizeMusicMetadata,
+  normalizeMusicMetadataPatch,
+} from '../../lib/music-metadata';
+import { effectiveHost } from '../hosts/effective-host';
+import { remoteList } from '../hosts/remote-files';
+import { fetchRemoteToCache, remoteStat } from '../hosts/remote-source';
+import { hostProcedure, protectedProcedure, requireDb } from '../procedure';
+import { assertWorkspacePathAllowed, resolveWorkspacePath } from '../workspace-path';
+import { findAudioFiles } from './find-audio-files';
+import { importAudioFile } from './import-audio-file';
+import { AUDIO_EXTENSIONS, MAX_AUDIO_BYTES, STAGING_DIR } from './music-store-constants';
+import { ownedTrackIds } from './owned-track-ids';
+import { trackInput } from './track-input';
+
+/** Library residency, host import/upload, metadata and facets procedures. */
+export const musicLibraryProcedures = {
+  library: protectedProcedure.query(async ({ ctx }) => {
+    const db = requireDb();
+    return db
+      .select()
+      .from(musicTracks)
+      .where(eq(musicTracks.userId, ctx.session.user.id))
+      .orderBy(desc(musicTracks.createdAt))
+      .limit(1000);
+  }),
+  addToLibrary: protectedProcedure.input(trackInput).mutation(async ({ ctx, input }) => {
+    const db = requireDb();
+    const [row] = await db
+      .insert(musicTracks)
+      .values({ userId: ctx.session.user.id, ...input, residency: 'remote', source: 'catalogue' })
+      .returning();
+    return row;
+  }),
+  registerClientTrack: protectedProcedure
+    .input(
+      trackInput.extend({
+        relPath: z.string().min(1).max(1000),
+        sizeBytes: z.number().int().optional(),
+      }),
+    )
+    .mutation(async ({ ctx, input }) => {
+      const db = requireDb();
+      const [row] = await db
+        .insert(musicTracks)
+        .values({
+          userId: ctx.session.user.id,
+          title: input.title,
+          artist: input.artist,
+          album: input.album,
+          durationMs: input.durationMs ?? null,
+          artworkUrl: input.artworkUrl ?? null,
+          isrc: input.isrc ?? null,
+          ...normalizeMusicMetadata(input),
+          residency: 'client',
+          location: input.relPath,
+          sizeBytes: input.sizeBytes ?? null,
+          source: 'client-device',
+        })
+        .returning();
+      return row;
+    }),
+  /**
+   * SSH slice 4: import audio from a file or folder on the selected
+   * host (workspace path on Local, remote root-relative path on SSH).
+   * Remote files materialise into the content-addressed store, so
+   * playback/streaming is identical to an upload.
+   */
+  importFromHost: hostProcedure
+    .input(z.object({ path: z.string().min(1).max(1024) }))
+    .mutation(async ({ ctx, input }) => {
+      const host = await effectiveHost(ctx.session.user.id);
+      const trackIds: number[] = [];
+      const importOne = async (rel: string) => {
+        if (!AUDIO_EXTENSIONS.has(path.posix.extname(rel).toLowerCase())) return;
+        let file: string;
+        if (host.kind === 'ssh') {
+          const fetched = await fetchRemoteToCache(host, rel, {
+            cacheDir: path.join(STAGING_DIR, 'remote'),
+            maxBytes: MAX_AUDIO_BYTES,
+          });
+          file = fetched.abs;
+        } else {
+          const resolved = resolveWorkspacePath(rel);
+          await assertWorkspacePathAllowed(resolved.abs, { forbidInternalDirs: true });
+          file = resolved.abs;
+        }
+        const staging = path.join(STAGING_DIR, randomUUID());
+        await mkdir(staging, { recursive: true });
+        try {
+          const copy = path.join(staging, path.posix.basename(rel));
+          await Bun.write(copy, Bun.file(file));
+          trackIds.push(
+            await importAudioFile(ctx.session.user.id, copy, {
+              title: path.posix.basename(rel, path.posix.extname(rel)),
+              source: host.kind === 'ssh' ? 'ssh-host' : 'workspace',
+            }),
+          );
+        } finally {
+          await rm(staging, { recursive: true, force: true }).catch(() => {});
+        }
+      };
+      if (host.kind === 'ssh') {
+        const info = await remoteStat(host, input.path).catch(() => null);
+        if (!info) throw new TRPCError({ code: 'NOT_FOUND', message: `Not found: ${input.path}` });
+        if (!info.isDirectory) {
+          await importOne(info.rel);
+        } else {
+          const walk = async (dir: string, depth: number): Promise<void> => {
+            if (depth > 6 || trackIds.length >= 500) return;
+            const listing = await remoteList(host, dir);
+            for (const entry of listing.entries) {
+              if (entry.type === 'directory') await walk(entry.path, depth + 1);
+              else await importOne(entry.path);
+            }
+          };
+          await walk(info.rel, 0);
+        }
+      } else {
+        const { abs } = resolveWorkspacePath(input.path);
+        await assertWorkspacePathAllowed(abs, { forbidInternalDirs: true });
+        const info = await stat(abs).catch(() => null);
+        if (!info) throw new TRPCError({ code: 'NOT_FOUND', message: `Not found: ${input.path}` });
+        if (info.isDirectory()) {
+          for (const file of (await findAudioFiles(abs)).slice(0, 500)) {
+            const rel = path.relative(process.cwd(), file);
+            await importOne(rel);
+          }
+        } else {
+          await importOne(input.path);
+        }
+      }
+      if (!trackIds.length)
+        throw new TRPCError({ code: 'BAD_REQUEST', message: 'No audio files found there' });
+      return { trackIds };
+    }),
+  uploadToLibrary: hostProcedure
+    .input(
+      z.object({ filename: z.string().min(1).max(500), base64: z.string().max(64 * 1024 * 1024) }),
+    )
+    .mutation(async ({ ctx, input }) => {
+      const staging = path.join(STAGING_DIR, randomUUID());
+      await mkdir(staging, { recursive: true });
+      try {
+        const safeName = path.basename(input.filename);
+        const file = path.join(staging, safeName);
+        await Bun.write(file, Buffer.from(input.base64, 'base64'));
+        const trackId = await importAudioFile(ctx.session.user.id, file, {
+          title: path.basename(safeName, path.extname(safeName)),
+          source: 'upload',
+        });
+        return { trackId };
+      } finally {
+        await rm(staging, { recursive: true, force: true }).catch(() => {});
+      }
+    }),
+  removeFromLibrary: protectedProcedure
+    .input(z.object({ id: z.number().int() }))
+    .mutation(async ({ ctx, input }) => {
+      const db = requireDb();
+      await db
+        .delete(musicTracks)
+        .where(and(eq(musicTracks.id, input.id), eq(musicTracks.userId, ctx.session.user.id)));
+      return { ok: true };
+    }),
+  toggleFavourite: protectedProcedure
+    .input(z.object({ id: z.number().int(), favourite: z.boolean() }))
+    .mutation(async ({ ctx, input }) => {
+      const db = requireDb();
+      await db
+        .update(musicTracks)
+        .set({ favourite: input.favourite })
+        .where(and(eq(musicTracks.id, input.id), eq(musicTracks.userId, ctx.session.user.id)));
+      return { ok: true };
+    }),
+  updateTrackMetadata: protectedProcedure
+    .input(
+      z.object({
+        ids: z.array(z.number().int()).min(1).max(500),
+        patch: z.record(
+          z.enum(MUSIC_METADATA_FIELDS),
+          z.union([z.string().max(2000), z.number(), z.null()]),
+        ),
+      }),
+    )
+    .mutation(async ({ ctx, input }) => {
+      const ids = await ownedTrackIds(ctx.session.user.id, input.ids);
+      if (!ids.length) throw new TRPCError({ code: 'NOT_FOUND', message: 'Tracks not found' });
+      const patch = normalizeMusicMetadataPatch(input.patch);
+      if (!Object.keys(patch).length)
+        throw new TRPCError({ code: 'BAD_REQUEST', message: 'No metadata changes' });
+      const db = requireDb();
+      const rows = await db
+        .update(musicTracks)
+        .set(patch)
+        .where(and(eq(musicTracks.userId, ctx.session.user.id), inArray(musicTracks.id, ids)))
+        .returning();
+      return { updated: rows.length, tracks: rows };
+    }),
+  metadataFacets: protectedProcedure.query(async ({ ctx }) => {
+    const db = requireDb();
+    const tracks = await db
+      .select()
+      .from(musicTracks)
+      .where(eq(musicTracks.userId, ctx.session.user.id));
+    const summarise = (facet: 'genre' | 'composer' | 'year' | 'decade') =>
+      groupMusicFacet(tracks, facet).map((group) => ({
+        label: group.label,
+        trackIds: group.tracks.map((track) => track.id),
+        count: group.tracks.length,
+        totalDurationMs: group.totalDurationMs,
+      }));
+    return {
+      genres: summarise('genre'),
+      composers: summarise('composer'),
+      years: summarise('year'),
+      decades: summarise('decade'),
+    };
+  }),
+};
