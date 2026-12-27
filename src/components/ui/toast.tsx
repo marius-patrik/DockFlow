@@ -13,6 +13,7 @@ import {
 import type * as React from 'react';
 import { Button } from '@/components/ui/button';
 import { notificationAllowed } from '@/lib/notification-preferences/notification-gate';
+import { announceToast } from '@/lib/sound-cues/sound-gate';
 
 const toastManager = ToastPrimitive.createToastManager();
 
@@ -22,9 +23,13 @@ const toastManager = ToastPrimitive.createToastManager();
  * docs/plans/ux-phase23.md). A suppressed add returns a synthetic id
  * and remembers its options, so a later update into an allowed
  * category (the promise loading → success path) still appears, and
- * close/update on a suppressed id never leak a toast.
+ * close/update on a suppressed id never leak a toast. Opt-in sound
+ * cues (UX phase 24) announce only toasts that pass this gate, on
+ * add and on type change (the promise loading → success path).
  */
 const suppressedToasts = new Map<string, { type?: string | undefined }>();
+/** Live toast id → last type, so a cue sounds on type change only. */
+const liveToastTypes = new Map<string, string | undefined>();
 let suppressedCount = 0;
 
 const toast: typeof toastManager = {
@@ -36,9 +41,13 @@ const toast: typeof toastManager = {
       return id;
     }
     if (options.id) suppressedToasts.delete(options.id);
-    return toastManager.add(options);
+    announceToast(options.type);
+    const id = toastManager.add(options);
+    liveToastTypes.set(id, options.type);
+    return id;
   },
   close: (id) => {
+    if (id) liveToastTypes.delete(id);
     if (id && suppressedToasts.delete(id)) return;
     toastManager.close(id);
   },
@@ -49,6 +58,8 @@ const toast: typeof toastManager = {
       const merged = { ...suppressed, ...updates };
       if (notificationAllowed(merged.type)) {
         suppressedToasts.delete(id);
+        announceToast(merged.type);
+        liveToastTypes.set(id, merged.type);
         toastManager.add({ ...merged, id });
       } else {
         suppressedToasts.set(id, merged);
@@ -60,8 +71,13 @@ const toast: typeof toastManager = {
       updates.type !== undefined &&
       !notificationAllowed(updates.type)
     ) {
+      liveToastTypes.delete(id);
       toastManager.close(id);
       return;
+    }
+    if (typeof updates !== 'function' && updates.type !== undefined) {
+      if (liveToastTypes.get(id) !== updates.type) announceToast(updates.type);
+      liveToastTypes.set(id, updates.type);
     }
     toastManager.update(id, updates);
   },

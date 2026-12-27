@@ -10,6 +10,8 @@ import { migrateSettingKeys } from '@/lib/migrate-setting-keys';
 import { setNotificationPreferences } from '@/lib/notification-preferences/notification-gate';
 import { resolveNotificationPreferences } from '@/lib/notification-preferences/resolve-notification-preferences';
 import { defaultShellLayout, parseShellLayout } from '@/lib/shell-layout';
+import { resolveSoundPreferences } from '@/lib/sound-cues/resolve-sound-preferences';
+import { setSoundPreferences } from '@/lib/sound-cues/sound-gate';
 import { resolveTabHeight, resolveTabSizing } from '@/lib/tab-sizing';
 import { applyThemeOverrides, parseThemeOverrides } from '@/lib/theme';
 import {
@@ -409,6 +411,9 @@ export function applySettings(unmigratedValues: SettingsValues): void {
   // Notification preferences + quiet hours (UX phase 23): the toast
   // gate reads these live from the same merged record.
   setNotificationPreferences(resolveNotificationPreferences(merged));
+  // Sound cues (UX phase 24): same merged record, opt-in, quiet
+  // hours carried over so cues honour the silent window too.
+  setSoundPreferences(resolveSoundPreferences(merged));
   const store = useAppStore.getState();
 
   const language = values['general.language'];

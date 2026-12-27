@@ -231,6 +231,51 @@
           "min": 0,
           "max": 23,
           "step": 1
+        },
+        {
+          "key": "general.soundEnabled",
+          "label": "Sound cues",
+          "description": "Play a short sound when a notification appears: success rises, errors fall. Off by default; quiet hours silence cues too.",
+          "type": "boolean",
+          "default": false
+        },
+        {
+          "key": "general.soundVolume",
+          "label": "Sound cue volume",
+          "description": "How loud sound cues are, 0-100. Even at 100 a cue stays subtle.",
+          "type": "slider",
+          "default": 50,
+          "min": 0,
+          "max": 100,
+          "step": 1
+        },
+        {
+          "key": "general.soundSuccess",
+          "label": "Success sound",
+          "description": "Sound cue when something succeeds, such as a save or an import.",
+          "type": "boolean",
+          "default": true
+        },
+        {
+          "key": "general.soundMessage",
+          "label": "Message sound",
+          "description": "Sound cue for plain information notifications.",
+          "type": "boolean",
+          "default": true
+        },
+        {
+          "key": "general.soundWarning",
+          "label": "Warning sound",
+          "description": "Sound cue for warning notifications.",
+          "type": "boolean",
+          "default": true
+        },
+        {
+          "key": "general.soundError",
+          "label": "Error sound",
+          "description": "Sound cue when something fails.",
+          "type": "boolean",
+          "default": true
         }
       ]
     },
