@@ -4897,6 +4897,7 @@ export const resources = {
         viewManyPages: 'Pages',
         viewCtrlWheel: 'Ctrl+wheel / pinch zooms',
         viewPage: 'Page',
+        pageSurface: 'Document page',
         viewSplitPane: 'Split view (same document)',
         viewMode: {
           print: 'Print layout',

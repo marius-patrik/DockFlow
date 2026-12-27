@@ -4901,6 +4901,7 @@ export default {
     viewManyPages: 'Stránky',
     viewCtrlWheel: 'Ctrl+wheel / pinch zooms',
     viewPage: 'Page',
+    pageSurface: 'Stránka dokumentu',
     viewSplitPane: 'Split view (same document)',
     viewMode: {
       print: 'Rozložení při tisku',
