@@ -1649,3 +1649,16 @@ Older entries: `docs/maintenance-log-archive.md`.
   per-account `_workspace.json`, panel Workspace & preferences section,
   `image.*` auto-MCP, unit tests 8/8 + `scripts/image-smoke.ts` all ok.
   Compound parity boxes stay unchecked (602 open).
+- 2026-12-27: Image slice 13 collaboration/cloud/sharing §24:
+  role-enforced shared documents (viewer/commenter/editor/owner through
+  existing `image.*` procedures, owner-store document+history), invites
+  with expiry/accept/decline/revoke + shared-with-me, share-for-review
+  links (token once, SHA-256 stored, signed-in redemption), comment pins
+  (replies/@mentions/resolve, canvas overlay, offline queue), presence +
+  edit lock, cloud versions with checksums, sync/offline op queue,
+  shared libraries + team workspace, document-font activation, local
+  stock search/watermark-place/license, web/mobile companion status;
+  file-backed `data/image-collab/`, panel Collaboration & cloud section,
+  33 new `image.*` auto-MCP, unit tests 10/10 + `scripts/image-smoke.ts`
+  multi-account end-to-end all ok. Compound parity boxes stay unchecked
+  (602 open).
