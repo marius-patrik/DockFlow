@@ -1,4 +1,4 @@
-# Repository i18n (slice 27)
+# Repository i18n (slices 27-28)
 
 Contract for the last actionable Repository parity box
 (`docs/parity/github.md`: "i18n EN/CS/SK for all GitHub strings"). The other
@@ -35,9 +35,17 @@ preview upload, native convert-to-discussion) and stay annotated.
 
 ## Remainder (box stays open, annotated)
 
-Deep surfaces keep English chrome until follow-up slices move them onto
-the same namespace: thread detail/meta, settings/admin, actions,
-security, projects, orgs, gists, discussions, explore, wiki, code,
-insights, packages, releases, refs, search/notifications, account,
-codespaces/copilot, connect dialog. Each follow-up is mechanical:
-add keys in all three locales, swap literals for `t(...)`.
+Slice 28 moves Explore (trending/topics/marketplace/import/social
+preview/pinned note), Wiki, Discussions and Gists onto the same
+namespace (`repository.explore.*`, `repository.wiki.*`,
+`repository.discussion.*`, `repository.gist.*` plus shared
+cancel/edit/delete/history/reply keys), including toasts, placeholders,
+aria labels, empty/error states and interpolated counts. Server-returned
+notes and GitHub/user content stay untranslated.
+
+Remaining deep surfaces keep English chrome until follow-up slices move
+them onto the same namespace: thread detail/meta, settings/admin,
+actions, security, projects, orgs, code, insights, packages, releases,
+refs, search/notifications, account, codespaces/copilot, connect
+dialog. Each follow-up is mechanical: add keys in all three locales,
+swap literals for `t(...)`.
