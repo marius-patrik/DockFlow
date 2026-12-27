@@ -47,6 +47,7 @@ import { sendItemsToComposer } from '@/lib/context-bus';
 import { useKeyCommand } from '@/lib/keybindings';
 import { useMonacoOptions, useMonacoTheme } from '@/lib/monaco';
 import { useOmnibarContribution } from '@/lib/omnibar';
+import { suggestBranchName } from '@/lib/smart-defaults/suggest-branch-name';
 import { useToolbarContributions } from '@/lib/toolbar';
 import { useTRPC, useTRPCClient } from '@/lib/trpc';
 import { useAppStore } from '@/store/app-store';
@@ -159,6 +160,23 @@ export function GitPanel() {
 
   const gitData = status.data;
   const branchList = branches.data?.branches.filter((item) => !item.remote) ?? [];
+
+  // Smart default (UX phase 33): prefill from the draft commit
+  // message, changed paths and the repo's branch prefix style.
+  const openNewBranch = () => {
+    setNewBranch(
+      suggestBranchName({
+        commitMessage,
+        changedPaths: [
+          ...(gitData?.staged ?? []).map((item) => item.path),
+          ...(gitData?.unstaged ?? []).map((item) => item.path),
+          ...(gitData?.untracked ?? []),
+        ],
+        existingBranches: branchList.map((item) => item.name),
+      }),
+    );
+    setShowNewBranch(true);
+  };
 
   // Omnibar: changed-file + branch search; selecting a file opens its diff,
   // selecting a branch checks it out.
@@ -337,7 +355,7 @@ export function GitPanel() {
             label: 'New branch…',
             icon: Plus,
             disabled: !session,
-            onSelect: () => setShowNewBranch(true),
+            onSelect: openNewBranch,
           },
           {
             id: 'git.stage-all',
@@ -532,6 +550,7 @@ export function GitPanel() {
               id="git-new-branch"
               value={newBranch}
               onChange={(event) => setNewBranch(event.target.value)}
+              onFocus={(event) => event.target.select()}
               placeholder="new-branch-name"
               autoFocus
               onKeyDown={(event) => {
@@ -540,6 +559,7 @@ export function GitPanel() {
                 }
               }}
             />
+            <p className="text-xs text-muted-foreground">{t('smartDefaultHint')}</p>
           </div>
           <DialogFooter>
             <Button variant="ghost" onClick={() => setShowNewBranch(false)}>

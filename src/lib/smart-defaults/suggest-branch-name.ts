@@ -50,19 +50,15 @@ export function suggestBranchName(context: {
   changedPaths?: string[] | undefined;
   existingBranches?: string[] | undefined;
 }): string {
-  const existing = (Array.isArray(context?.existingBranches)
-    ? context.existingBranches
-    : []
+  const existing = (
+    Array.isArray(context?.existingBranches) ? context.existingBranches : []
   ).filter((branch): branch is string => typeof branch === 'string');
   const message = typeof context?.commitMessage === 'string' ? context.commitMessage : '';
   const firstLine = message.split('\n')[0]?.trim() ?? '';
 
   let candidate = '';
   const conventional = /^([a-z]+)(?:\([^)]*\))?!?:\s*(.+)$/.exec(firstLine);
-  if (
-    conventional &&
-    (CONVENTIONAL_PREFIXES as readonly string[]).includes(conventional[1])
-  ) {
+  if (conventional && (CONVENTIONAL_PREFIXES as readonly string[]).includes(conventional[1])) {
     const slug = slugifyName(conventional[2]);
     if (slug) candidate = `${conventional[1]}/${slug}`;
   }
