@@ -1,0 +1,111 @@
+import { TRPCError } from '@trpc/server';
+import { z } from 'zod';
+import { conversations } from '../../db/schema';
+import type { ContextItem } from '../../lib/context-bus-core';
+import { promptAcpSession, startAcpSession } from '../acp';
+import { isPercyOwner, sendPercyMessage } from '../percy';
+import { protectedProcedure, requireDb } from '../procedure';
+import { appendContextUserMessage } from './append-context-user-message';
+import { contextItemsInput } from './context-item-input';
+import { ownedConversation } from './owned-conversation';
+import { prepareContextItems } from './prepare-context-items';
+
+export const sendContextProcedure = protectedProcedure
+  .input(
+    z.object({
+      destination: z.discriminatedUnion('kind', [
+        z.object({ kind: z.literal('percy'), conversationId: z.number().int().optional() }),
+        z.object({
+          kind: z.literal('acp'),
+          conversationId: z.number().int().optional(),
+          agentId: z.string().max(100).optional(),
+          sessionId: z.string().max(200).optional(),
+        }),
+        z.object({
+          kind: z.literal('chat'),
+          conversationId: z.number().int().optional(),
+          model: z.string().max(200).optional(),
+        }),
+      ]),
+      message: z.string().max(100_000),
+      items: contextItemsInput,
+    }),
+  )
+  .mutation(async ({ ctx, input }) => {
+    const user = ctx.session.user;
+    const { items, rendered } = await prepareContextItems(user.id, input.items as ContextItem[]);
+    const text = rendered ? `${input.message}\n\n${rendered}` : input.message;
+    const db = requireDb();
+
+    let conversationId = input.destination.conversationId;
+    if (conversationId) {
+      await ownedConversation(user.id, conversationId);
+    } else {
+      const kind = input.destination.kind;
+      const [row] = await db
+        .insert(conversations)
+        .values({
+          userId: user.id,
+          title: kind === 'percy' ? 'Percy' : '',
+          kind,
+          agentId: kind === 'acp' ? (input.destination.agentId ?? null) : null,
+          model: kind === 'chat' ? (input.destination.model ?? null) : null,
+        })
+        .returning({ id: conversations.id });
+      if (!row) throw new TRPCError({ code: 'INTERNAL_SERVER_ERROR' });
+      conversationId = row.id;
+    }
+
+    if (input.destination.kind === 'percy') {
+      if (!(await isPercyOwner(user))) {
+        throw new TRPCError({
+          code: 'FORBIDDEN',
+          message: 'destination-unavailable: Percy bridge is owner-only',
+        });
+      }
+      const messageId = await appendContextUserMessage(
+        conversationId,
+        input.message,
+        rendered,
+        items,
+      );
+      const bridge = await sendPercyMessage(user, text, items);
+      return { conversationId, messageId, bridgeId: bridge.id, rendered };
+    }
+
+    if (input.destination.kind === 'acp') {
+      const messageId = await appendContextUserMessage(
+        conversationId,
+        input.message,
+        rendered,
+        items,
+      );
+      let sessionId = input.destination.sessionId;
+      if (!sessionId) {
+        if (!input.destination.agentId) {
+          throw new TRPCError({
+            code: 'BAD_REQUEST',
+            message: 'destination-unavailable: ACP agent required',
+          });
+        }
+        const started = await startAcpSession({
+          agentId: input.destination.agentId,
+          conversationId,
+          userId: user.id,
+        });
+        sessionId = started.sessionId;
+      }
+      promptAcpSession(sessionId, text, user.id);
+      return { conversationId, messageId, sessionId, rendered };
+    }
+
+    // Chat: message persisted; the client streams the answer via
+    // POST /api/chat (regenerate) so tokens render live.
+    const messageId = await appendContextUserMessage(
+      conversationId,
+      input.message,
+      rendered,
+      items,
+    );
+    return { conversationId, messageId, rendered };
+  });
