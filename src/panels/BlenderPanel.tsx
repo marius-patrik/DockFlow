@@ -186,6 +186,7 @@ export function BlenderPanel() {
   const materialSlot = useMutation(trpc.blender.materialSlot.mutationOptions());
   const materialAssignFaces = useMutation(trpc.blender.materialAssignFaces.mutationOptions());
   const materialNodeOperator = useMutation(trpc.blender.materialNodeOperator.mutationOptions());
+  const nodeGroupOperator = useMutation(trpc.blender.nodeGroupOperator.mutationOptions());
   const imageCreate = useMutation(trpc.blender.imageCreate.mutationOptions());
   const imageUpload = useMutation(trpc.blender.imageUpload.mutationOptions());
   const imageUpdate = useMutation(trpc.blender.imageUpdate.mutationOptions());
@@ -1448,6 +1449,11 @@ export function BlenderPanel() {
                       operator,
                       ...options,
                     }),
+                  )
+                }
+                onGroupOperator={(operator, options) =>
+                  void runOperator(() =>
+                    nodeGroupOperator.mutateAsync({ sceneId, operator, ...options }),
                   )
                 }
                 onImageCreate={(generatedType) =>
