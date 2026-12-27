@@ -18,6 +18,8 @@ import * as Three from 'three';
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 import { AssemblySection } from '@/components/cad/AssemblySection';
 import { CamSection } from '@/components/cad/CamSection';
+import { CustomisationSection } from '@/components/cad/CustomisationSection';
+import { ElectronicsSection } from '@/components/cad/ElectronicsSection';
 import { DrawingSection } from '@/components/cad/DrawingSection';
 import { GenerativeSection } from '@/components/cad/GenerativeSection';
 import { HistorySection } from '@/components/cad/HistorySection';
@@ -44,7 +46,10 @@ import {
   constraintEntityIndexes,
   defaultCadDesign,
 } from '@/lib/cad-types';
+import { CAD_COMMANDS, normalizeCustomisation } from '@/lib/cad/customisation';
+import { registerCommand } from '@/lib/keybindings';
 import { useToolbarContributions } from '@/lib/toolbar';
+import { useAppStore } from '@/store/app-store';
 import { useTRPC } from '@/lib/trpc';
 
 /** CAD editor panel (Fusion parity slices 1-3): sketch + solid feature
@@ -526,6 +531,146 @@ export function CadPanel() {
       setError(e instanceof Error ? e.message : 'Could not create design');
     }
   };
+
+
+  // Fusion-default keybindings (§17): catalogue commands registered in
+  // the shell registry (rebindable, conflict-checked), gated to the
+  // active CAD panel so single letters never steal other panels.
+  const cadCommandHandlers = {
+    'cad.sketch.line': () =>
+      sketch?.kind === 'sketch' &&
+      setSketchEntities(
+        [...sketch.entities, { type: 'line', x1: -20, y1: 0, x2: 20, y2: 0 }],
+        sketchConstraints,
+      ),
+    'cad.sketch.circle': addCircle,
+    'cad.sketch.rectangle': addRectangle,
+    'cad.sketch.arc': () =>
+      sketch?.kind === 'sketch' &&
+      setSketchEntities(
+        [...sketch.entities, { type: 'arc', x1: -20, y1: 0, xm: 0, ym: 15, x2: 20, y2: 0 }],
+        sketchConstraints,
+      ),
+    'cad.sketch.dimension': () => {
+      const entity = sketch?.kind === 'sketch' ? sketch.entities[selectedEntities[0] ?? 0] : null;
+      if (!entity) return;
+      addConstraint({
+        id: nextConstraintId(),
+        kind: entity.type === 'circle' ? 'diameter' : 'length',
+        entity: selectedEntities[0] ?? 0,
+        value: entity.type === 'circle' ? entity.r * 2 : 40,
+      });
+    },
+    'cad.sketch.close': closeDraft,
+    'cad.solid.extrude': () =>
+      sketch &&
+      !extrude &&
+      addSolidFeature({
+        id: nextFeatureId('extrude'),
+        kind: 'extrude',
+        name: 'Extrude',
+        sketchId: sketch.id,
+        depth: 10,
+        operation: 'join',
+      }),
+    'cad.solid.pressPull': () => {
+      if (extrude?.kind !== 'extrude') return;
+      applyDesign({
+        ...design,
+        features: design.features.map((f) =>
+          f.id === extrude.id && f.kind === 'extrude' ? { ...f, depth: f.depth + 1 } : f,
+        ),
+      });
+    },
+    'cad.solid.revolve': () =>
+      sketch &&
+      addSolidFeature({
+        id: nextFeatureId('revolve'),
+        kind: 'revolve',
+        name: 'Revolve',
+        sketchId: sketch.id,
+        axis: 'y',
+        angle: 360,
+        operation: 'join',
+      }),
+    'cad.solid.fillet': () =>
+      addSolidFeature({
+        id: nextFeatureId('fillet'),
+        kind: 'fillet',
+        name: 'Fillet',
+        radius: 2,
+        edges: 'vertical',
+      }),
+    'cad.solid.chamfer': () =>
+      addSolidFeature({
+        id: nextFeatureId('chamfer'),
+        kind: 'chamfer',
+        name: 'Chamfer',
+        distance: 2,
+        edges: 'vertical',
+      }),
+    'cad.solid.hole': () =>
+      addSolidFeature({
+        id: nextFeatureId('hole'),
+        kind: 'hole',
+        name: 'Hole',
+        position: [0, 0],
+        diameter: 6,
+        depth: 10,
+        holeType: 'simple',
+      }),
+    'cad.solid.box': () =>
+      addSolidFeature({
+        id: nextFeatureId('box'),
+        kind: 'primitive',
+        name: 'Box',
+        shape: 'box',
+        size: [20, 20, 10],
+        origin: [0, 0, 5],
+        operation: 'join',
+      }),
+    'cad.solid.cylinder': () =>
+      addSolidFeature({
+        id: nextFeatureId('cylinder'),
+        kind: 'primitive',
+        name: 'Cylinder',
+        shape: 'cylinder',
+        size: [10, 10, 0],
+        origin: [0, 0, 5],
+        operation: 'join',
+      }),
+    'cad.inspect.measure': () =>
+      setError(
+        result
+          ? `Measure: volume ${result.mass.volume.toFixed(1)} mm³ · size ${result.mass.bbox.max
+              .map((value, i) => (value - result.mass.bbox.min[i]).toFixed(1))
+              .join(' × ')} mm`
+          : 'Measure: recompute first',
+      ),
+    'cad.design.new': () => void newDesign(),
+    'cad.design.save': () => applyDesign(design),
+    'cad.shortcutBar': () =>
+      setError(
+        `Shortcut bar: ${normalizeCustomisation(design.customisation).shortcutBar.join(', ')}`,
+      ),
+  } as Record<string, () => void>;
+  const cadCommandHandlersRef = useRef(cadCommandHandlers);
+  cadCommandHandlersRef.current = cadCommandHandlers;
+  useEffect(() => {
+    const disposers = CAD_COMMANDS.map((command) =>
+      registerCommand({
+        id: command.id,
+        label: command.label,
+        category: `CAD · ${command.workspace}`,
+        defaultBinding: command.defaultBinding,
+        when: () => useAppStore.getState().activePanelId === 'cad',
+        handler: () => cadCommandHandlersRef.current[command.id]?.(),
+      }),
+    );
+    return () => {
+      for (const dispose of disposers) dispose();
+    };
+  }, []);
 
   useToolbarContributions('cad', {
     actions: [
@@ -1896,6 +2041,19 @@ export function CadPanel() {
           onNotice={setError}
         />
         <RenderSection
+          design={design}
+          designName={name}
+          onChange={applyDesign}
+          onNotice={setError}
+        />
+        <ElectronicsSection
+          design={design}
+          designName={name}
+          bbox={result?.mass.bbox ?? null}
+          onChange={applyDesign}
+          onNotice={setError}
+        />
+        <CustomisationSection
           design={design}
           designName={name}
           onChange={applyDesign}
