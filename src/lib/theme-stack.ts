@@ -207,6 +207,11 @@ export const BUILTIN_PROFILES: ProfileFolder[] = [
 export const THEME_MANAGED_KEYS: readonly string[] = [
   // layout
   'appearance.density',
+  'appearance.densityChrome',
+  'appearance.densityLists',
+  'appearance.densityForms',
+  'appearance.densityChat',
+  'appearance.touchMode',
   'appearance.fontSize',
   'appearance.uiScale',
   'appearance.sidebarCollapsed',

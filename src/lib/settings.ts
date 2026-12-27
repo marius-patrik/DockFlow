@@ -5,6 +5,11 @@ import { resolveAccentPreset } from '@/lib/accessibility/resolve-accent-preset';
 import { resolveFontSize } from '@/lib/accessibility/resolve-font-size';
 import { accountMirrorKey, currentAccountId } from '@/lib/account-epoch';
 import type { SettingDanger } from '@/lib/dangerous-setting/setting-danger';
+import {
+  DENSITY_SURFACES,
+  resolveSurfaceDensity,
+  surfaceDensityKey,
+} from '@/lib/density/resolve-surface-density';
 import { setBindingOverrides } from '@/lib/keybindings';
 import { migrateSettingKeys } from '@/lib/migrate-setting-keys';
 import { defaultShellLayout, parseShellLayout } from '@/lib/shell-layout';
@@ -474,6 +479,24 @@ export function applySettings(unmigratedValues: SettingsValues): void {
   const density: Density =
     densityRaw === 'compact' || densityRaw === 'spacious' ? densityRaw : 'comfortable';
   document.documentElement.dataset.density = density;
+  // Per-surface density (§J): each surface class may override the global
+  // preset; `inherit` leaves the global bundle in charge. CSS surface
+  // blocks in index.css sit after the global density blocks, so an
+  // explicit surface wins for its var subset only. Touch mode is the
+  // same shape: one attribute raising --min-target-size and the shell
+  // spacing multiplier in CSS. Patches omitting these keys keep the
+  // live choice, like density above.
+  for (const surface of DENSITY_SURFACES) {
+    const key = surfaceDensityKey(surface);
+    const raw = key in values ? values[key] : previousValues[key];
+    const attr = `density${surface[0].toUpperCase()}${surface.slice(1)}`;
+    document.documentElement.dataset[attr] = resolveSurfaceDensity(raw);
+  }
+  const touchRaw =
+    'appearance.touchMode' in values
+      ? values['appearance.touchMode']
+      : previousValues['appearance.touchMode'];
+  document.documentElement.dataset.touchMode = touchRaw === true ? 'on' : 'off';
   const motionRaw =
     'appearance.motion' in values
       ? values['appearance.motion']

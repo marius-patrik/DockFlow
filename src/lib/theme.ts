@@ -343,7 +343,7 @@ export const THEME_VARIABLES: ThemeVariable[] = [
     'Shell',
     'collapsed-rail-button-size',
     'Collapsed rail button size',
-    'max(var(--chrome-element-height), 24px)',
+    'max(var(--chrome-element-height), var(--min-target-size))',
     20,
     64,
     1,
@@ -2354,6 +2354,35 @@ export const THEME_VARIABLES: ThemeVariable[] = [
   length('Density', 'density-tab-gap', 'Tab gap', '0.375rem', 0, 2, 0.0625, 'rem'),
   length('Density', 'density-tab-inset', 'Tab inset', '0.25rem', 0, 1.5, 0.0625, 'rem'),
   length('Density', 'density-tab-close-pad', 'Tab close padding', '0.125rem', 0, 1, 0.0625, 'rem'),
+  // Chrome element sizing input: the global density preset and the
+  // chrome surface density (appearance.densityChrome) write this, so a
+  // forms-density override of --density-control-height-sm cannot shrink
+  // the bars. --chrome-element-height derives from it in index.css.
+  length(
+    'Density',
+    'chrome-control-height',
+    'Chrome control height',
+    '1.75rem',
+    0.75,
+    3.5,
+    0.125,
+    'rem',
+  ),
+  // Target-size floor (§J): buttons, chrome elements and rail buttons
+  // never render smaller. Touch mode raises it to 44px in CSS; an
+  // explicit value here wins over both.
+  length('Density', 'min-target-size', 'Minimum target size', '24px', 16, 64, 1, 'px'),
+  {
+    group: 'Density',
+    name: '--touch-spacing-multiplier',
+    label: 'Touch spacing multiplier',
+    type: 'number',
+    dark: '1',
+    light: '1',
+    min: 1,
+    max: 2.5,
+    step: 0.25,
+  },
 
   // --- Motion -------------------------------------------------------------
   // Durations/easings as theme vars; appearance.motion reduced/off and
