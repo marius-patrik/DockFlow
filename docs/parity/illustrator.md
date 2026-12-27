@@ -238,38 +238,38 @@
 - [x] Pathfinder: Crop
 - [x] Pathfinder: Outline
 - [x] Pathfinder: Minus Back
-- [ ] Pathfinder options: precision, remove redundant points, divide/outline unpainted removal
-- [ ] Pathfinder Alt-click creates compound shape (live, editable operands)
+- [x] Pathfinder options: precision, remove redundant points, divide/outline unpainted removal (slice 19: Path sidebar options persisted, applied server-side in `pathfinder` + `pathfinderOptions`)
+- [x] Pathfinder Alt-click creates compound shape (live, editable operands) (slice 19: Alt-click shape mode, group `compoundShape` spec, change-op/expand/release)
 - [x] Compound shape expand/release; compound path make/release (Ctrl+8)
 - [x] Compound path fill rule (even-odd) editing and reversal direction
 - [ ] Offset Path: offset amount, joins (miter/round/bevel), miter limit, as live effect and expanded (slice 3 partial: expanded/menu form landed; see plan)
 - [ ] Outline Stroke: stroke to filled outline incl. dashes, caps, joins, variable width (slice 3 partial: expanded/menu form landed; see plan)
 - [ ] Outline Object for text/placed art where applicable
-- [ ] Simplify path: curve precision slider, angle threshold, straight lines, show original
-- [ ] Simplify with auto-simplify and point-count readout
+- [x] Simplify path: curve precision slider, angle threshold, straight lines, show original (slice 19: Path sidebar controls + ghost overlay)
+- [x] Simplify with auto-simplify and point-count readout (slice 19: auto precision search, anchors before → after)
 - [x] Add Anchor Points (subdivide every segment)
 - [x] Remove Anchor Points / clean up: stray points, unpainted objects, empty text paths
-- [ ] Average anchors (Ctrl+Alt+J): horizontal, vertical, both (slice 3 partial: expanded/menu form landed; see plan)
+- [x] Average anchors (Ctrl+Alt+J): horizontal, vertical, both (slice 19: Path sidebar Average H/V/Both + server `averageReverse`)
 - [x] Join anchors (Ctrl+J): connect endpoints, corner/smooth choice, gap join with segment
 - [x] Join and average combined workflow (Ctrl+Alt+Shift+J)
-- [ ] Reverse path direction; direction indicator in Attributes panel (slice 3 partial: expanded/menu form landed; see plan)
-- [ ] Split into grid: rows/columns, gutter, guides option, total size
-- [ ] Create guides from path (Make Guides), release guides
+- [x] Reverse path direction; direction indicator in Attributes panel (slice 19: Reverse button + direction readout in Path sidebar)
+- [x] Split into grid: rows/columns, gutter, guides option, total size (slice 19: rows/columns/gutters/guides in panel, total size via server options)
+- [x] Create guides from path (Make Guides), release guides (slice 19: path-shaped guides render in guide colour, release restores paths)
 - [ ] Path > Blend make/release/expand (§14)
 - [ ] Envelope distort make/release/expand (§14)
 - [ ] Rasterize object command with resolution/colour/background options (§17)
 - [ ] Flatten Transparency command (§16/§21)
 - [ ] Expand Appearance; Expand (fill/stroke/gradient/mesh toggles)
-- [ ] Expand gradient to mesh / to specified number of objects
+- [x] Expand gradient to mesh / to specified number of objects (slice 19: linear bands / radial rings as clip groups with interpolated solid fills, count 2–256)
 - [ ] Expand pattern, brush stroke, symbol, live effect each to editable paths
-- [ ] Boolean robustness: self-intersecting, coincident edges, tiny slivers, holes, open paths
+- [x] Boolean robustness: self-intersecting, coincident edges, tiny slivers, holes, open paths (slice 19: ring sanitising before Clipper2 + unit tests for bowtie/coincident/sliver/hole)
 - [x] Boolean result preserves appearance of frontmost/topmost per Illustrator rules
 - [ ] Path operations run server-side with progress + cancel on large selections
 - [ ] Round Corners live effect vs destructive rounding parity (§17)
 - [ ] Zig Zag, Pucker & Bloat, Twist, Roughen as path operations via effects (§17)
 - [ ] Free Distort / transform each as destructive variants (§14)
 - [ ] Slice creation from object/selection (§22)
-- [ ] Trim marks creation (Object > Create Trim Marks) around selection/artboard
+- [x] Trim marks creation (Object > Create Trim Marks) around selection/artboard (slice 19: offset/length, selection or artboard)
 - [ ] Perspective distort of path geometry (§18)
 - [ ] Path text conversion interplay: type on path outline (§10)
 

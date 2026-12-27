@@ -350,7 +350,24 @@ corner rotate with Shift 15°); object/anchor drags smart-snap;
 named undo/redo steps for commits and drag transactions. Server
 `illustrator.directSelection/directEdit` auto-MCP. §5 remainder:
 Edit Colors/Edit Original entry points, history as document
-versions (§1).
+versions (§1). Slice 19 (§6 Path Operations, parity 334/714,
+contract `docs/plans/vector-path-operations.md`): engine
+`src/lib/illustrator/path-operations.ts` — Pathfinder options
+(precision snap, redundant-point removal, divide/outline unpainted
+removal) applied in the server `pathfinder` procedure, ring
+sanitising for boolean robustness (bowtie/coincident/sliver/hole),
+live compound shapes (group `compoundShape` spec, Alt-click shape
+mode, change-op/expand/release, evaluated from stored rings),
+Simplify options (curve precision, angle-threshold corner
+protection, straight lines, auto-simplify, anchor counts,
+show-original ghost), Average H/V/both, Reverse + direction
+readout, Split into Grid (gutters/total/guides), Make/Release
+path-shaped guides, Trim Marks (selection/artboard), Expand
+Gradient to bands/rings. New Path sidebar tab; server
+`illustrator.pathfinderOptions/compoundShape/simplifyPath/
+averageReverse/splitIntoGrid/pathGuides/trimMarks/expandGradient`
+auto-MCP. §6 remainder: offset/outline live-effect depth, expand
+toggles, blend/envelope/rasterize/flatten (§14/§16/§17 surfaces).
 Remaining slices
 per §7 (polish/co-editing). Positive statements only; this file is the
 contract the code is built against. Feature scope is the checklist in

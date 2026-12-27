@@ -35,6 +35,10 @@ import {
   type VectorNode,
 } from '../lib/illustrator/model';
 import {
+  applyPathfinderOptions,
+  normalizePathfinderOptions,
+} from '../lib/illustrator/path-operations';
+import {
   type AlignMode,
   addAnchorPoints,
   alignNodes,
@@ -83,12 +87,13 @@ import { omitUndefined } from '../lib/omit-undefined';
 import { assertWriteBaseCurrent } from './assert-write-base-current';
 import { jsonObjectWithinBytes } from './bounded-json';
 import { illustratorAutomationProcedures } from './illustrator-automation';
+import { illustratorDrawingProcedures } from './illustrator-drawing';
 import { illustratorEffectsProcedures } from './illustrator-effects';
 import { illustratorFormatsProcedures } from './illustrator-formats';
 import { illustratorLifecycleProcedures } from './illustrator-lifecycle';
-import { illustratorSelectionProcedures } from './illustrator-selection';
-import { illustratorDrawingProcedures } from './illustrator-drawing';
 import { illustratorLivePaintProcedures } from './illustrator-live-paint';
+import { illustratorPathOperationsProcedures } from './illustrator-path-operations';
+import { illustratorSelectionProcedures } from './illustrator-selection';
 import { illustratorShapeProcedures } from './illustrator-shapes';
 import { illustratorStructureProcedures } from './illustrator-structure';
 import { layoutTextNode, listFonts, listGlyphs, shapeTextSimple } from './illustrator-text';
@@ -310,11 +315,25 @@ export const illustratorRouter = t.router({
         ]),
         operands: z.array(ringsInput).min(2).max(64),
         groupKeys: z.array(z.string().max(128)).max(64).default([]),
+        options: z
+          .object({
+            precision: z.number().min(0).max(6).optional(),
+            removeRedundantPoints: z.boolean().optional(),
+            divideRemoveUnpainted: z.boolean().optional(),
+            outlineRemoveUnpainted: z.boolean().optional(),
+          })
+          .optional(),
+        painted: z.array(z.boolean()).max(64).default([]),
       }),
     )
     .mutation(async ({ input }) => {
       const c = await loadClipper();
-      const pieces = pathfinder(c, input.op, input.operands, input.groupKeys);
+      const pieces = applyPathfinderOptions(
+        input.op,
+        pathfinder(c, input.op, input.operands, input.groupKeys),
+        normalizePathfinderOptions(input.options),
+        input.painted,
+      );
       return {
         pieces: pieces
           .filter((piece) => piece.rings.length > 0)
@@ -969,4 +988,5 @@ export const illustratorRouter = t.router({
   ...illustratorShapeProcedures,
   ...illustratorDrawingProcedures,
   ...illustratorLivePaintProcedures,
+  ...illustratorPathOperationsProcedures,
 });

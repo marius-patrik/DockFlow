@@ -11,6 +11,7 @@ import {
   type VectorDocument,
   type VectorNode,
 } from '@/lib/illustrator/model';
+import type { PathfinderOptions } from '@/lib/illustrator/path-operations';
 import { type Matrix, transformNode } from '@/lib/illustrator/path-ops';
 import type { useTRPCClient } from '@/lib/trpc';
 
@@ -71,7 +72,7 @@ export function useVectorOps(ctx: VectorOpsContext) {
     const value = Number(raw);
     return Number.isFinite(value) ? value : null;
   };
-  const pathfinderOp = async (op: PathfinderOp) => {
+  const pathfinderOp = async (op: PathfinderOp, options?: PathfinderOptions) => {
     const operands = (selection.length >= 2 ? selection : doc.nodes).filter((n) =>
       nodeSubpaths(n).some((sp) => sp.closed),
     );
@@ -89,6 +90,10 @@ export function useVectorOps(ctx: VectorOpsContext) {
         operands: operands.map(rings),
         groupKeys: operands.map(
           (n) => paintBaseColor(proxyPaint(n.appearance, 'fill'), doc.swatches) ?? n.id,
+        ),
+        options,
+        painted: operands.map(
+          (n) => proxyPaint(n.appearance, op === 'outline' ? 'stroke' : 'fill').type !== 'none',
         ),
       });
       const ids = new Set(operands.map((n) => n.id));

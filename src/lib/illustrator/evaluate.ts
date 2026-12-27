@@ -581,6 +581,36 @@ function evaluateLivePaint(doc: VectorDocument, node: GroupNodeT, ctx: Context):
   return result;
 }
 
+/**
+ * Compound shape (§6): the stored boolean rings render with the group
+ * appearance; operands stay editable children and do not render.
+ */
+function evaluateCompoundShape(node: GroupNodeT, ctx: Context): EvaluatedNode[] {
+  const spec = node.compoundShape;
+  if (!spec || spec.rings.length === 0) return [];
+  return [
+    {
+      node: {
+        kind: 'path',
+        id: node.id,
+        name: node.name,
+        subpaths: spec.rings.map((ring) => ({
+          closed: true,
+          anchors: ring.map((point) => ({ point })),
+        })),
+        fillRule: 'evenodd',
+        appearance: { ...node.appearance, opacity: ctx.opacity },
+        visible: true,
+        locked: node.locked,
+      },
+      clipPolygons: ctx.clipPolygons,
+      maskShapes: ctx.maskShapes,
+      maskInvert: ctx.maskInvert,
+      maskClip: ctx.maskClip,
+    },
+  ];
+}
+
 function evaluateEnvelope(doc: VectorDocument, node: GroupNodeT, ctx: Context): EvaluatedNode[] {
   const spec = node.envelope;
   if (!spec) return evaluateNodes(doc, node.children, ctx);
@@ -655,7 +685,9 @@ function evaluateNodes(doc: VectorDocument, nodes: VectorNode[], ctx: Context): 
         groupCtx.maskClip = node.opacityMask.clip;
       }
       let groupResult: EvaluatedNode[];
-      if (node.livePaint) {
+      if (node.compoundShape) {
+        groupResult = evaluateCompoundShape(node, groupCtx);
+      } else if (node.livePaint) {
         groupResult = evaluateLivePaint(doc, node, groupCtx);
       } else if (node.envelope) {
         groupResult = evaluateEnvelope(doc, node, groupCtx);
@@ -792,7 +824,11 @@ export function expandAppearance(doc: VectorDocument, ids: string[]): VectorDocu
         const selected = force || idSet.has(node.id);
         if (
           selected &&
-          (node.envelope || node.blend || node.repeat || (node.appearance.effects ?? []).length > 0)
+          (node.compoundShape ||
+            node.envelope ||
+            node.blend ||
+            node.repeat ||
+            (node.appearance.effects ?? []).length > 0)
         ) {
           // Envelope/blend/repeat/group effects bake to plain artwork.
           return [
