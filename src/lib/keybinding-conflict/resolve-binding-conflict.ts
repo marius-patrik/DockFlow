@@ -19,8 +19,7 @@ export function resolveBindingConflict(
 ): Record<string, string> {
   const next = { ...overrides, [commandId]: binding };
   for (const conflictId of conflictIds) {
-    next[conflictId] =
-      resolution === 'swap' && conflictIds.length === 1 ? previousBinding : '';
+    next[conflictId] = resolution === 'swap' && conflictIds.length === 1 ? previousBinding : '';
   }
   return next;
 }

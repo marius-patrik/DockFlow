@@ -23,14 +23,7 @@ describe('resolveBindingConflict', () => {
   });
 
   test('swap with several conflicts falls back to unbinding them', () => {
-    const next = resolveBindingConflict(
-      {},
-      'palette',
-      'mod+k',
-      ['a', 'b'],
-      'swap',
-      'mod+p',
-    );
+    const next = resolveBindingConflict({}, 'palette', 'mod+k', ['a', 'b'], 'swap', 'mod+p');
     expect(next).toEqual({ palette: 'mod+k', a: '', b: '' });
   });
 });
