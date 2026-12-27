@@ -1,0 +1,3 @@
+export const FLAG_USER_PRESENT = 0x01;
+export const FLAG_USER_VERIFIED = 0x04;
+export const FLAG_ATTESTED_CREDENTIAL_DATA = 0x40;

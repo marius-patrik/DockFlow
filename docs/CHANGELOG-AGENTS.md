@@ -2962,3 +2962,7 @@ Older entries: `docs/maintenance-log-archive.md`.
   main (TS2375/2379 189 -> 93); baseline re-measured 142 -> 437 (142
   was on the older main slice 4 branched from). Unit tests
   omit-undefined + diagram-model 14/14.
+- 2026-12-27: Code-quality split `src/lib/keychain-passkey.ts`
+  (422 → 36-line barrel) one function per file into
+  `src/lib/keychain-passkey/`; behaviour identical, importers
+  untouched; new unit tests 5/5 + keychain-bridge-smoke ok.

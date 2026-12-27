@@ -156,6 +156,15 @@ Baseline 2026-12-27: 149 first-party TS/TSX files, ~55.6k lines
   document unit suites 63/63, new barrel tests 4/4).
   `filesOver1200Lines` and `filesOver800Lines` each drop by one.
 
+- [x] Leaf lib `src/lib/keychain-passkey.ts` (422 → 36) split
+  one function per file into `src/lib/keychain-passkey/` (passkey
+  types, CBOR encoder + authenticator flags constants, client-data/
+  sha256/uint32/concat helpers renamed descriptively, COSE key,
+  create/assertion/parse, bridge protocol + message guard, injection
+  script); original path is a migration barrel re-exporting the same
+  public API, importers untouched. Behaviour identical (mechanical
+  extraction; new barrel unit tests 5/5, keychain-bridge-smoke ok).
+
 ## Worst offenders (multi-function / oversized)
 
 | File | Lines | Exports | Plan |
@@ -185,7 +194,7 @@ consider raising to error.
 ## Refactor order
 
 1. Leaf libs with few importers (`color/`, `browser-url/`,
-   `keychain-otp/` done; `document-pdf.ts` no longer exists) —
+   `keychain-otp/`, `keychain-passkey/` done; `document-pdf.ts` no longer exists) —
    mechanical, low risk.
 2. Server splits (`db-drivers.ts`, `browser.ts`, `music.ts`, `git.ts`,
    `database.ts`, `tiptap-typst.ts` done; next
