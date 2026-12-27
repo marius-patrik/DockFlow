@@ -1,6 +1,6 @@
 # Document user styles — contract
 
-Status: building 2026-12-27 (Word parity §2 Styles remainder).
+Status: landed 2026-12-27 (Word parity §2 Styles remainder, 67→74 checked).
 
 ## Model
 

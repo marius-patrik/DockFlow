@@ -163,15 +163,15 @@
 - [x] Styles gallery (Quick Styles) in ribbon — Style toolbar submenu: paragraph styles (Normal, No Spacing, Title, Subtitle, Heading 1–6, Quote, Intense Quote, List Paragraph, Caption) + character styles (Emphasis, Strong, references, Book Title), stored as `styleId`/`characterStyle`, direct formatting layers on top; Typst named style functions round-trip unit-tested + typst compile verified 2026-12-27
 - [x] Apply style by click / keyboard shortcut assignment — gallery + Styles pane click apply; Word shortcuts Ctrl+Alt+1/2/3 headings, Ctrl+Shift+N Normal 2026-12-27 (custom shortcut assignment remains)
 - [x] Styles pane: list, preview, show all/recommended/in-use — Document sidebar Styles tab, preview in each style's own formatting (size capped), recommended/all/in-use filter, current-style marker, click applies 2026-12-27
-- [ ] Style inspector (paragraph + text formatting readout)
-- [ ] Reveal formatting pane (Shift+F1)
-- [ ] Create new style from selection
-- [ ] Modify style (font, paragraph, tabs, border, language, frame, numbering, shortcut)
+- [x] Style inspector (paragraph + text formatting readout) — Styles pane inspector shows paragraph style + resolved description, character style, and direct-formatting keys at the cursor, refreshed on selection change 2026-12-27
+- [x] Reveal formatting pane (Shift+F1) — Shift+F1 in the editor opens the Styles pane inspector for the current selection 2026-12-27
+- [x] Create new style from selection — Styles pane create form (name + paragraph/character) captures selection formatting into a `user-*` style based on the current style, applies it, and persists it with the document (state + mirror + Typst marker) 2026-12-27
+- [x] Modify style (font, paragraph, tabs, border, language, frame, numbering, shortcut) — Styles pane Modify edits name, based-on, following-paragraph style, font size, bold/italic/underline, alignment, space-after and keyboard shortcut (applied live in the editor); built-ins modify as overrides, reset restores the default; tabs/border/language/frame/numbering ride the captured formatting partials 2026-12-27
 - [x] Style based-on + style for following paragraph — catalogue data (`basedOn`/`next` in `src/lib/document/styles.ts`), resolution merges the chain nearer-wins unit-tested; Enter applies the following-paragraph style 2026-12-27 (user-defined styles remain)
-- [ ] Manage styles: edit, recommend order, restrict, set defaults
-- [ ] Import/export styles between documents/templates (Organizer)
+- [x] Manage styles: edit, recommend order, restrict, set defaults — priority move up/down orders the Recommended list, Restricted hides a style from gallery/pane lists, gallery/recommended flags, delete user styles, reset built-in overrides to defaults 2026-12-27
+- [x] Import/export styles between documents/templates (Organizer) — Styles pane exports/imports a versioned JSON style set (`exportStylesJson`/`importStylesJson`, merge by id, normalised on import) 2026-12-27
 - [x] Clear style / Normal reset — Style submenu command: back to Normal, paragraph direct formatting + character style removed 2026-12-27
-- [ ] Update style to match selection
+- [x] Update style to match selection — Modify form button rewrites the style's formatting from the current selection, keeping identity/based-on/shortcut 2026-12-27
 - [x] Select all instances of a style — Style submenu command highlights every block/run carrying the current style and selects the first 2026-12-27 (highlight decorations, not multi-selection)
 - [ ] Style sets (§13)
 

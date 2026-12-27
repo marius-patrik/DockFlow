@@ -1625,3 +1625,14 @@ Older entries: `docs/maintenance-log-archive.md`.
   save selection, Selection pane with show/hide/reorder). EN/CS/SK
   strings; parity 57→67 checked / 722 remain (Dictate + Editor pane
   entry remain in §2 Editing).
+- 2026-12-27: Document user styles (Word §2 Styles remainder):
+  document-owned custom styles + built-in overrides persist in
+  document state/mirror and round-trip through Typst via a
+  `dockflow-styles` marker comment (definitions emitted from the
+  merged catalogue); Styles pane gains inspector/reveal formatting
+  (Shift+F1), create-from-selection, Modify (based-on/next/size/
+  alignment/shortcut), manage (recommend order, restrict, reset),
+  update-to-match-selection and Organizer JSON export/import;
+  editor gallery/shortcuts/Find style filter are catalogue-aware;
+  EN/CS/SK strings; parity 67→74 checked / 715 remain (style sets
+  in §13 remain). Contract `docs/plans/document-user-styles.md`.
