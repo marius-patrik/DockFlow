@@ -123,16 +123,17 @@ export const videoPerformanceProcedures = {
   sessionHealth: protectedProcedure
     .input(
       z.object({
-        samples: z
-          .array(z.object({ atSec: z.number(), heapMb: z.number() }))
-          .max(2000),
+        samples: z.array(z.object({ atSec: z.number(), heapMb: z.number() })).max(2000),
       }),
     )
     .query(({ input }) => sessionHealth(input.samples)),
   transcodeCost: protectedProcedure
     .input(
       z.object({
-        durationSec: z.number().min(0).max(7 * 24 * 3600),
+        durationSec: z
+          .number()
+          .min(0)
+          .max(7 * 24 * 3600),
         height: z.number().int().min(144).max(8640),
         realtimeFactor: z.number().min(0.01).max(100),
         cores: z.number().int().min(1).max(256).optional(),

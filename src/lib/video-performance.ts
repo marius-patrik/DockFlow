@@ -39,7 +39,15 @@ export function assessSamples(kind: StartupKind, samplesMs: number[]): SampleAss
     .sort((a, b) => a - b);
   const budgetMs = VIDEO_PERFORMANCE_BUDGETS[kind];
   if (clean.length === 0) {
-    return { kind, budgetMs, count: 0, p50Ms: null, p95Ms: null, maxMs: null, verdict: 'no-samples' };
+    return {
+      kind,
+      budgetMs,
+      count: 0,
+      p50Ms: null,
+      p95Ms: null,
+      maxMs: null,
+      verdict: 'no-samples',
+    };
   }
   const p95Ms = percentile(clean, 0.95);
   return {
@@ -175,7 +183,9 @@ export function cancelJob(
     return { jobs, action: 'not-found' };
   }
   return {
-    jobs: jobs.map((entry) => (entry.id === jobId ? { ...entry, state: 'cancelled' as const } : entry)),
+    jobs: jobs.map((entry) =>
+      entry.id === jobId ? { ...entry, state: 'cancelled' as const } : entry,
+    ),
     action: job.state === 'running' ? 'flagged-running' : 'removed-queued',
   };
 }
@@ -193,7 +203,10 @@ export function recoveryPlan(input: {
   queueLength: number;
   crashKind: string;
 }): RecoveryPlan {
-  const restartAtSec = Math.max(0, (Number.isFinite(input.positionSec) ? input.positionSec : 0) - 2);
+  const restartAtSec = Math.max(
+    0,
+    (Number.isFinite(input.positionSec) ? input.positionSec : 0) - 2,
+  );
   return {
     restartAtSec,
     preserveQueue: true,
@@ -274,13 +287,37 @@ export function transcodeCost(input: {
 
 export const VIDEO_PERFORMANCE_CATALOGUE = [
   { line: 'Direct-play starts < 500 ms on tailnet', mechanism: 'budget + p95 sample assessment' },
-  { line: 'Remux < 1 s; transcode first segment < 3 s', mechanism: 'budget + p95 sample assessment' },
+  {
+    line: 'Remux < 1 s; transcode first segment < 3 s',
+    mechanism: 'budget + p95 sample assessment',
+  },
   { line: 'Seek < 300 ms to first frame', mechanism: 'budget + p95 sample assessment' },
-  { line: '4K HEVC realtime or honest ladder fallback', mechanism: 'realtime-factor ladder cap with stated reason' },
-  { line: 'Panel chunk lazy + prefetched', mechanism: 'lazy panel registry + idle prefetch; perf-budget gate' },
-  { line: 'Memory caps: caches + job concurrency', mechanism: 'VIDEO_MEMORY_CAPS + LRU eviction plan' },
-  { line: 'Simultaneous transcodes queued fairly + cancel', mechanism: 'round-robin per account, cooperative cancel' },
-  { line: 'Pipeline crash recovery at position', mechanism: 'restart at position−2 s, queue kept, notice shown' },
-  { line: 'Long-session stability verified', mechanism: 'heap-slope health check with 8 h projection' },
-  { line: 'Battery/thermal cost surfaced', mechanism: 'CPU-seconds + Wh estimate with assumptions stated' },
+  {
+    line: '4K HEVC realtime or honest ladder fallback',
+    mechanism: 'realtime-factor ladder cap with stated reason',
+  },
+  {
+    line: 'Panel chunk lazy + prefetched',
+    mechanism: 'lazy panel registry + idle prefetch; perf-budget gate',
+  },
+  {
+    line: 'Memory caps: caches + job concurrency',
+    mechanism: 'VIDEO_MEMORY_CAPS + LRU eviction plan',
+  },
+  {
+    line: 'Simultaneous transcodes queued fairly + cancel',
+    mechanism: 'round-robin per account, cooperative cancel',
+  },
+  {
+    line: 'Pipeline crash recovery at position',
+    mechanism: 'restart at position−2 s, queue kept, notice shown',
+  },
+  {
+    line: 'Long-session stability verified',
+    mechanism: 'heap-slope health check with 8 h projection',
+  },
+  {
+    line: 'Battery/thermal cost surfaced',
+    mechanism: 'CPU-seconds + Wh estimate with assumptions stated',
+  },
 ] as const;

@@ -29,7 +29,6 @@ import {
   validateFilterChain,
 } from '../src/lib/video-extensions';
 import { hotkeyConflicts, VIDEO_HOTKEYS } from '../src/lib/video-hotkeys';
-import { ratingLocked, redactStreamUrl, VIDEO_PRIVACY_CATALOGUE } from '../src/lib/video-privacy';
 import {
   classifyLibraryView,
   describeStream,
@@ -51,6 +50,12 @@ import {
   parsePlaylistText,
 } from '../src/lib/video-open';
 import {
+  assessSamples,
+  fairQueueOrder,
+  ladderFallback,
+  VIDEO_PERFORMANCE_CATALOGUE,
+} from '../src/lib/video-performance';
+import {
   nextPlayIndex,
   parseBookmarks,
   serializeBookmarks,
@@ -64,6 +69,7 @@ import {
   normalizeVideoPreferences,
   searchVideoPreferences,
 } from '../src/lib/video-preferences';
+import { ratingLocked, redactStreamUrl, VIDEO_PRIVACY_CATALOGUE } from '../src/lib/video-privacy';
 import {
   recordingFileStem,
   timeshiftBufferStats,
@@ -1794,6 +1800,26 @@ check(
     malformedContained = true;
   }
   check('malformed media probe fails cleanly, pipeline up (§28)', malformedContained);
+  check(
+    'performance budgets + ladder + fair queue + procedures (§29)',
+    VIDEO_PERFORMANCE_CATALOGUE.length === 10 &&
+      assessSamples('direct', [210, 340, 480]).verdict === 'within-budget' &&
+      assessSamples('seek', [100, 900]).verdict === 'over-budget' &&
+      ladderFallback({ sourceHeight: 2160, codec: 'hevc', realtimeFactor: 0.5 }).maxHeight ===
+        720 &&
+      fairQueueOrder([
+        { id: 'a1', accountId: 'a', state: 'queued', queuedAtMs: 1 },
+        { id: 'a2', accountId: 'a', state: 'queued', queuedAtMs: 2 },
+        { id: 'b1', accountId: 'b', state: 'queued', queuedAtMs: 3 },
+      ]).join(',') === 'a1,b1,a2' &&
+      'performanceStatus' in videoRouter._def.procedures &&
+      'performanceAssess' in videoRouter._def.procedures &&
+      'ladderFallback' in videoRouter._def.procedures &&
+      'transcodeQueuePlan' in videoRouter._def.procedures &&
+      'recoveryPlan' in videoRouter._def.procedures &&
+      'sessionHealth' in videoRouter._def.procedures &&
+      'transcodeCost' in videoRouter._def.procedures,
+  );
   await rm(path.join(process.cwd(), 'video-output', 'disc'), { recursive: true, force: true });
 
   // DVD folder with IFO tables: region 2, one title, 2 chapters,

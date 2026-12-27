@@ -78,7 +78,7 @@ export function VideoPerformanceSection({ durationSec }: { durationSec: number }
           })}
         </p>
       ) : null}
-      <label className="flex items-center justify-between gap-2 text-xs">
+      <div className="flex items-center justify-between gap-2 text-xs">
         {t('video.performance.realtimeFactor')}
         <Input
           value={realtimeFactor}
@@ -87,7 +87,7 @@ export function VideoPerformanceSection({ durationSec }: { durationSec: number }
           inputMode="decimal"
           className="h-7 w-20 text-xs"
         />
-      </label>
+      </div>
       <p className="text-xs text-muted-foreground">{ladder.reason}</p>
       <p className="text-xs text-muted-foreground">
         {t('video.performance.cost')}: {cost.label}
