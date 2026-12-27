@@ -116,11 +116,17 @@ import {
 } from '@/lib/music-playback-engine';
 import {
   emptyQueue,
+  type MusicQueueContextKind,
   type MusicQueueItem,
   type MusicQueueState,
   nextQueueIndex,
   previousQueueIndex,
 } from '@/lib/music-queue';
+import {
+  buildContextQueue,
+  insertQueuedItems,
+  parseQueueDepthPrefs,
+} from '@/lib/music-queue-depth';
 import {
   effectiveStreamQuality,
   filterExplicit,
@@ -761,11 +767,23 @@ export function MusicPanel() {
     [nowPlaying, queryClient, trpc, updateEpisodeProgress],
   );
 
-  /** Replace the queue with a context (library/playlist) and play from index. */
-  const playContext = (items: MusicQueueItem[], index: number, contextLabel: string) => {
-    const next = { ...queue, items, currentIndex: index, contextLabel };
+  /** Replace the queue with a context (album/playlist/artist/radio/…)
+   * and play from index; kind + label ride along (slice 43). */
+  const playContext = (
+    items: MusicQueueItem[],
+    index: number,
+    contextLabel: string,
+    contextKind: MusicQueueContextKind = 'other',
+  ) => {
+    const next = buildContextQueue(items, {
+      kind: contextKind,
+      label: contextLabel,
+      startIndex: index,
+      shuffle: queue.shuffle,
+      repeat: queue.repeat,
+    });
     setQueue(next);
-    const item = items[index];
+    const item = next.items[next.currentIndex];
     if (item) playQueueItem(item);
   };
 
@@ -811,6 +829,7 @@ export function MusicPanel() {
                 items,
                 currentIndex: nextIndex,
                 contextLabel: t('music.autoplaySimilar'),
+                contextKind: 'radio',
               });
               const item = items[nextIndex];
               if (item) playQueueItem(item);
@@ -837,11 +856,10 @@ export function MusicPanel() {
   );
 
   const enqueue = (item: MusicQueueItem, next: boolean) => {
-    setQueue((current) => {
-      const items = [...current.items];
-      items.splice(next ? current.currentIndex + 1 : items.length, 0, item);
-      return { ...current, items };
-    });
+    const order = parseQueueDepthPrefs(
+      localStorage.getItem('dockflow.music.queueDepth'),
+    ).playNextOrder;
+    setQueue((current) => insertQueuedItems(current, [item], next ? 'next' : 'append', order));
     toast.add({ type: 'success', title: next ? t('music.playNext') : t('music.addedToQueue') });
   };
 
@@ -1076,7 +1094,7 @@ export function MusicPanel() {
                 if (suggestion.command) runShellCommand(suggestion.command);
                 else if (suggestion.trackId != null) {
                   const track = libraryById.get(suggestion.trackId);
-                  if (track) playContext([queueItemFor(track)], 0, t('music.library'));
+                  if (track) playContext([queueItemFor(track)], 0, t('music.library'), 'library');
                 }
               },
             })),
@@ -1189,7 +1207,13 @@ export function MusicPanel() {
         icon: Play,
         group: 'primary',
         priority: 110,
-        onSelect: () => playContext(tracks.map(queueItemFor), 0, target.label),
+        onSelect: () =>
+          playContext(
+            tracks.map(queueItemFor),
+            0,
+            target.label,
+            target.kind === 'track' ? 'other' : target.kind,
+          ),
       },
       'music.target.play-next': {
         label: t('music.playNext'),
@@ -1928,7 +1952,12 @@ export function MusicPanel() {
             tracks={library.data ?? []}
             history={history.data ?? []}
             onPlayContext={(tracks, index, label) =>
-              playContext(tracks.map(queueItemFor), index, label)
+              playContext(
+                tracks.map(queueItemFor),
+                index,
+                label,
+                view === 'albums' ? 'album' : view === 'artists' ? 'artist' : 'library',
+              )
             }
             onEnqueue={(track, next) => enqueue(queueItemFor(track), next)}
             onFavourite={(track) =>
@@ -1953,7 +1982,7 @@ export function MusicPanel() {
                 .map((id) => libraryById.get(id))
                 .filter(Boolean)
                 .map((track) => queueItemFor(track!));
-              if (items.length) playContext(items, 0, t('music.radioSeeded'));
+              if (items.length) playContext(items, 0, t('music.radioSeeded'), 'radio');
             }}
             nowPlayingStationId={nowPlaying?.live ? (nowPlaying.stationId ?? null) : null}
           />
@@ -1998,6 +2027,7 @@ export function MusicPanel() {
                   .map(queueItemFor),
                 0,
                 label,
+                'mix',
               )
             }
           />
@@ -2018,6 +2048,7 @@ export function MusicPanel() {
                   .map(queueItemFor),
                 0,
                 label,
+                'mix',
               )
             }
           />
@@ -2032,6 +2063,7 @@ export function MusicPanel() {
                   .map(queueItemFor),
                 0,
                 label,
+                'mix',
               )
             }
           />
@@ -2135,6 +2167,7 @@ export function MusicPanel() {
         {view === 'queue' && (
           <MusicQueueView
             queue={queue}
+            positionMs={positionMs}
             onQueueChange={setQueue}
             onPlayItem={(index, item) => {
               setQueue({ ...queue, currentIndex: index });
@@ -2230,7 +2263,12 @@ export function MusicPanel() {
             trackIds={activePlaylistIds}
             tracks={activePlaylistTracks}
             onPlay={(index) =>
-              playContext(activePlaylistTracks.map(queueItemFor), index, activePlaylist.name)
+              playContext(
+                activePlaylistTracks.map(queueItemFor),
+                index,
+                activePlaylist.name,
+                'playlist',
+              )
             }
             onRename={() => {
               const name = window.prompt(t('music.renamePlaylist'), activePlaylist.name);
