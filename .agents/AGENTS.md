@@ -175,7 +175,7 @@ Binaries in `~/workspace/tools/` (typst, pandoc, headless Chrome for tests).
   router, ngspice, three.js/OCCT. Schematic + PCB sub-editors live
   (`src/lib/kicad/`, s-expression round-trip, ERC/DRC, manufacturing
   outputs, calculators, board setup/stackup/net classes + expanded DRC,
-  placement align/distribute/arrange/arrays, 3D viewer scene/collision/
+  placement align/distribute/arrange/arrays + properties/swap/groups/halos, 3D viewer scene/collision/
 glTF/VRML, symbol + footprint editors: wizards/checkers/pad arrays, SPICE simulation via ngspice 42 in ~/workspace/tools/ngspice, manufacturing outputs: fab presets/IPC-2581/ODB++/plots/drawings/job sets, import/export: Eagle/EasyEDA/gEDA/PADS/netlist + DXF/STEP/IDF/SVG with conversion reports, libraries/content manager, sandboxed Python scripting + plugins + headless CLI, customisation/keymaps/themes/accessibility, round-trip/verification harness, project lifecycle wizard/save/autosave/legacy/snapshots, schematic fields/variants/preset BOM, zones/keepouts/copper fill, board graphics/outline/dimensions/barcodes/tables/origins, schematic selection/find/block/inspector/history, schematic symbols chooser/multi-unit/De Morgan/properties/pin-table, schematic wiring routes/buses/labels/net colours, schematic hierarchy sheets/pins/project nets/intersheet refs, board sync forward/back annotation + cross-probing), `kicad.*` auto-MCP;
   `scripts/kicad-smoke.ts`.
   Blender 3D parity likewise: `docs/parity/blender.md` (715 items),

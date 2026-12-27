@@ -168,6 +168,36 @@ export const WHATS_NEW: WhatsNewEntry[] = [
   {
     date: '2026-12-27',
     title:
+      'PCB project home: recent projects with pin/remove/clear/search and missing badges, grouped project tree, templates gallery with board-outline previews and user-template scanning, title-block editor applied to sheet and board',
+    surface: 'PCB',
+  },
+  {
+    date: '2026-12-27',
+    title:
+      'PCB navigate & inspect: find footprints, nets and text and jump to them, filter selection by item kind with counts, measure with snap, net/length/clearance inspectors, zoom to fit board or selection, ratsnest/zone-fill/footprint-text toggles',
+    surface: 'PCB',
+  },
+  {
+    date: '2026-12-27',
+    title:
+      'PCB project settings: project net classes, board design-rule constraints, text and graphics defaults, field name templates, pinned libraries, simulation model paths and 3D model search paths, imported and exported with the real .kicad_pro project file',
+    surface: 'PCB',
+  },
+  {
+    date: '2026-12-27',
+    title:
+      'PCB schematic directives: swap pins within a placed unit, auto-place the remaining units of a package, place net-class directive labels with custom clearance/track/priority rule parameters, see net assignments and conflicts, and SPICE directives listed separately from net directives',
+    surface: 'PCB',
+  },
+  {
+    date: '2026-12-27',
+    title:
+      'PCB placement depth: footprint properties with custom fields, DNP and exclude flags, change or update footprints from the library keeping position and nets, edit a board footprint in the footprint editor, lock tracks and graphics, group items to move/rotate/copy as one, footprint-local ratsnest coloured by net class, and courtyard clearance halos',
+    surface: 'PCB',
+  },
+  {
+    date: '2026-12-27',
+    title:
       'PCB design-rule settings: full global constraint fields (via, annular ring, silk, text), net class colours with visibility toggles, teardrop settings globally, per net class and per pad/via with a live plan count, tuning profiles with per-layer delay and per-net delay readout, and via protection (tenting, covering, plugging, filling) front/back with per-class overrides',
     surface: 'PCB',
   },

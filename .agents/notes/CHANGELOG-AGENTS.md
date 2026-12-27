@@ -5320,3 +5320,58 @@ Older entries: `docs/maintenance-log-archive.md`.
   normal-text, OMML/MathML round-trip, LaTeX input, contexts, chem/physics
   presets), `document.equations.*` auto-MCP, Symbols-bar equation controls,
   EN/CS/SK. 14 parity boxes flipped (318 checked / 471 open on branch).
+
+- 2026-12-27: PCB parity slice 37 placement depth
+  (`docs/plans/kicad-placement-depth.md`): footprint properties/
+  fields/DNP/exclude flags + attr round-trip, change/update
+  footprint from library (nets kept by pad number, locked skipped),
+  edit-in-footprint-editor seed, track/via/graphic locks, board
+  groups (move/rotate/copy, `(group …)` round-trip), footprint-
+  local ratsnest + net-class colour/visibility on canvas,
+  courtyard clearance halos; 7 new `kicad.placement.*` procedures
+  (405 kicad tools), Placement depth section EN/CS/SK (32 keys).
+  Parity 409/122.
+
+- 2026-12-27: PCB parity slice 38 schematic directives
+  (`docs/plans/kicad-schematic-directives.md`): pin swapping
+  (electrical-type groups, composed remap seen by net compilation,
+  `dockflow_pin_swaps` round-trip), remaining-unit auto-placement
+  grid with occupancy skip, net-class directive labels
+  (`netclass_flag` + rule-parameter properties round-trip,
+  priority resolution, stated conflicts), SPICE-vs-net directive
+  classification/inventory; 10 new `kicad.schematicDirectives.*`
+  procedures (415 kicad tools), Pins & directives section
+  EN/CS/SK (16 keys), canvas flag glyph. Parity 414/117.
+
+- 2026-12-27: PCB parity slice 39 project settings
+  (`docs/plans/kicad-project-settings.md`): typed `.kicad_pro`
+  views — project net classes (patterns/assignments rewrite on
+  rename/remove), board constraints in `design_settings.rules`
+  validated against classes, schematic+board text/graphics
+  defaults, field name templates (built-ins protected), pinned
+  libraries, simulation model paths + external command, 3D model
+  search paths with variable expansion, global+project library
+  tables resolved with shadowing/integrity; 5 new
+  `kicad.projectSettings.*` procedures (420 kicad tools), Project
+  settings section EN/CS/SK (42 keys) with `.kicad_pro`
+  import/export. Parity 421/110.
+
+- 2026-12-27: PCB parity slice 40 board navigation
+  (`docs/plans/kicad-board-navigation.md`): item catalogue
+  (rotation-aware bounds), selection filter kind/layer,
+  smallest-first click cycling, intersect/contain box select,
+  diacritics-folded ranked find with jump/highlight, measure with
+  feature/grid snap, net/length/clearance inspectors (zones
+  excluded from bounds clearance), zoom-to-fit, visibility-toggle
+  state; 10 new `kicad.navigation.*` procedures (430 kicad tools),
+  Navigate & inspect section EN/CS/SK. Parity 425/106.
+
+- 2026-12-27: PCB parity slice 41 project home
+  (`docs/plans/kicad-project-home.md`, stacked on slice 40):
+  recent-projects normalisation/search/summary, grouped project
+  tree, templates gallery preview cards (scaled outline + mounting
+  holes), user-templates directory scan with per-directory errors,
+  title-block/page-settings edits applied to sheet + board
+  (`Board.pageSetup`, `.kicad_pcb` paper/title_block round-trip);
+  5 new `kicad.projectHome.*` procedures (435 kicad tools), Project
+  home section EN/CS/SK (38 keys). Parity 430/101.
