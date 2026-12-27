@@ -1466,6 +1466,258 @@ export interface BlenderGreasePencil {
   effects: BlenderGreasePencilEffect[];
 }
 
+/** Rendering & Compositor (slice 33, §15): engine/output/colour/
+ * film settings, view layers + passes, freestyle, light linking,
+ * render slots/jobs and the compositor node graph. Engine in
+ * rendering.ts. */
+export type BlenderRenderEngine = 'eevee' | 'cycles' | 'workbench';
+export type BlenderViewTransform =
+  | 'agx'
+  | 'filmic'
+  | 'standard'
+  | 'pbrNeutral'
+  | 'raw'
+  | 'falseColour';
+export type BlenderRenderFormat =
+  | 'png'
+  | 'jpeg'
+  | 'tiff'
+  | 'openExr'
+  | 'openExrMultilayer'
+  | 'dpx'
+  | 'cineon'
+  | 'hdr'
+  | 'webp'
+  | 'bmp'
+  | 'tga'
+  | 'ffmpeg';
+export type BlenderRenderPass =
+  | 'combined'
+  | 'z'
+  | 'mist'
+  | 'normal'
+  | 'vector'
+  | 'uv'
+  | 'diffuseDirect'
+  | 'diffuseIndirect'
+  | 'diffuseColour'
+  | 'glossyDirect'
+  | 'glossyIndirect'
+  | 'glossyColour'
+  | 'transmissionDirect'
+  | 'transmissionIndirect'
+  | 'transmissionColour'
+  | 'volumeDirect'
+  | 'volumeIndirect'
+  | 'emission'
+  | 'environment'
+  | 'shadow'
+  | 'ao'
+  | 'cryptomatteObject'
+  | 'cryptomatteMaterial'
+  | 'cryptomatteAsset'
+  | 'denoisingData';
+export interface BlenderViewLayer {
+  id: string;
+  name: string;
+  useForRendering: boolean;
+  passes: BlenderRenderPass[];
+  aovs: { name: string; type: 'colour' | 'value' }[];
+  overrideMaterialId: string;
+  excludeCollectionIds: string[];
+}
+export interface BlenderCompositorNode {
+  id: string;
+  type: string;
+  name: string;
+  position: [number, number];
+  mute: boolean;
+  /** Numeric parameters by name (catalogue defaults fill gaps). */
+  params: Record<string, number>;
+  /** Colour parameter RGBA 0..1 (RGB node, mix tint). */
+  color: [number, number, number, number];
+  text: string;
+}
+export interface BlenderCompositorLink {
+  id: string;
+  fromNodeId: string;
+  fromSocket: string;
+  toNodeId: string;
+  toSocket: string;
+}
+export interface BlenderRenderJob {
+  id: string;
+  name: string;
+  frameStart: number;
+  frameEnd: number;
+  frameStep: number;
+  priority: number;
+  status: 'queued' | 'running' | 'done' | 'cancelled' | 'failed';
+  /** Tiles completed / total for the current frame. */
+  tilesDone: number;
+  tilesTotal: number;
+  framesDone: number;
+}
+export interface BlenderRenderSlot {
+  id: string;
+  name: string;
+  frame: number;
+  engine: BlenderRenderEngine;
+  width: number;
+  height: number;
+  stamp: string;
+  meanColor: [number, number, number, number];
+}
+export interface BlenderRenderSettings {
+  engine: BlenderRenderEngine;
+  eevee: {
+    shadowCubeSize: number;
+    shadowCascadeSize: number;
+    softShadows: boolean;
+    lightBleedBias: number;
+    ambientOcclusion: boolean;
+    bloom: boolean;
+    depthOfField: boolean;
+    motionBlur: boolean;
+    screenSpaceRefraction: boolean;
+    screenSpaceReflection: boolean;
+    volumetrics: boolean;
+    hair: boolean;
+    overscanPercent: number;
+  };
+  cycles: {
+    device: 'cpu' | 'gpu';
+    samples: number;
+    adaptiveSampling: boolean;
+    noiseThreshold: number;
+    minSamples: number;
+    timeLimitSeconds: number;
+    seed: number;
+    animatedSeed: boolean;
+    maxBounces: number;
+    diffuseBounces: number;
+    glossyBounces: number;
+    transmissionBounces: number;
+    volumeBounces: number;
+    transparentBounces: number;
+    clampDirect: number;
+    clampIndirect: number;
+    causticsReflective: boolean;
+    causticsRefractive: boolean;
+    filterGlossy: number;
+    multipleImportanceSampling: boolean;
+    lightPortals: boolean;
+    pathGuiding: boolean;
+    denoiseViewport: boolean;
+    denoiseRender: boolean;
+    denoisePrefilter: 'none' | 'fast' | 'accurate';
+    denoisePasses: 'rgb' | 'rgbAlbedo' | 'rgbAlbedoNormal';
+  };
+  workbench: {
+    lighting: 'studio' | 'matcap' | 'flat';
+    matcap: string;
+    colourMode: 'material' | 'object' | 'vertex' | 'single' | 'random' | 'texture';
+    cavity: boolean;
+    shadow: boolean;
+    antiAliasing: 'taa' | 'fxaa' | 'off';
+    outline: boolean;
+  };
+  output: {
+    width: number;
+    height: number;
+    percentage: number;
+    aspectX: number;
+    aspectY: number;
+    border: { enabled: boolean; minX: number; minY: number; maxX: number; maxY: number };
+    cropToBorder: boolean;
+    frameStart: number;
+    frameEnd: number;
+    frameStep: number;
+    frameMapOld: number;
+    frameMapNew: number;
+    pathPattern: string;
+    format: BlenderRenderFormat;
+    colourDepth: 8 | 16 | 32;
+    compression: number;
+    ffmpegContainer: 'mp4' | 'mkv' | 'webm' | 'mov';
+    ffmpegCodec: 'h264' | 'h265' | 'vp9' | 'av1';
+    rateControl: 'constantBitrate' | 'variableBitrate' | 'lossless';
+    audioCodec: 'aac' | 'mp3' | 'opus' | 'none';
+    metadata: boolean;
+  };
+  colourManagement: {
+    displayDevice: string;
+    viewTransform: BlenderViewTransform;
+    look: 'none' | 'veryLowContrast' | 'lowContrast' | 'mediumContrast' | 'highContrast' | 'veryHighContrast';
+    exposure: number;
+    gamma: number;
+    sequencerColourSpace: string;
+    ocioConfigPath: string;
+  };
+  film: {
+    transparent: boolean;
+    exposure: number;
+    pixelFilter: 'blackmanHarris' | 'gaussian' | 'box';
+    pixelFilterWidth: number;
+    overscanPercent: number;
+    motionBlurShutter: number;
+    rollingShutter: 'none' | 'topToBottom';
+  };
+  performance: {
+    tileSize: number;
+    persistentData: boolean;
+    simplifySubdiv: number;
+    simplifyTextureLimit: number;
+    simplifyChildParticles: number;
+    memoryLimitMb: number;
+    queuePriority: number;
+  };
+  freestyle: {
+    enabled: boolean;
+    lineSets: { id: string; name: string; collectionId: string; silhouette: boolean; crease: boolean; border: boolean }[];
+    lineStyles: { id: string; name: string; color: [number, number, number]; alpha: number; thickness: number; chaining: boolean; splitting: boolean }[];
+  };
+  lightLinking: { lightId: string; includeCollectionIds: string[]; excludeCollectionIds: string[]; shadowCollectionIds: string[] }[];
+  shadowCatcherObjectIds: string[];
+  holdoutObjectIds: string[];
+  lightGroups: { id: string; name: string; objectIds: string[] }[];
+  stereoscopy: {
+    enabled: boolean;
+    mode: 'sideBySide' | 'anaglyph' | 'spherical';
+    convergenceDistance: number;
+    interocularDistance: number;
+  };
+  camera: {
+    panoramic: 'none' | 'equirectangular' | 'fisheye' | 'mirrorBall';
+    depthOfField: boolean;
+    fStop: number;
+    focusDistance: number;
+    apertureBlades: number;
+    apertureRotation: number;
+    apertureRatio: number;
+    shiftX: number;
+    shiftY: number;
+    sensorFit: 'horizontal' | 'vertical' | 'auto';
+  };
+  volumetrics: { stepRate: number; maxSteps: number; volumeShadows: boolean; eeveeTileSize: number; eeveeSamples: number };
+  hair: { subdivisions: number; shape: 'ribbon' | '3d'; rootRadius: number; tipRadius: number };
+  subsurface: { method: 'randomWalk' | 'randomWalkSkin' | 'christensenBurley'; anisotropy: number; ior: number };
+  caustics: { reflective: boolean; refractive: boolean; mneeShadow: boolean };
+  sound: { device: string; mixdownFormat: 'wav' | 'mp3' | 'ogg' | 'flac'; sync: boolean; doppler: boolean };
+  viewLayers: BlenderViewLayer[];
+  activeViewLayerId: string;
+  slots: BlenderRenderSlot[];
+  activeSlotId: string;
+  jobs: BlenderRenderJob[];
+  compositor: {
+    useNodes: boolean;
+    backdrop: boolean;
+    realtimePreview: boolean;
+    nodes: BlenderCompositorNode[];
+    links: BlenderCompositorLink[];
+  };
+}
+
 export interface BlenderSceneDocument {
   schemaVersion: 1;
   objects: BlenderObject[];
@@ -1493,6 +1745,8 @@ export interface BlenderSceneDocument {
   animation?: BlenderAnimationData | undefined;
   /** Grease Pencil data-blocks (slice 32, §14); absent on older scenes. */
   greasePencils?: BlenderGreasePencil[] | undefined;
+  /** Rendering & compositor (slice 33, §15); absent on older scenes. */
+  render?: BlenderRenderSettings | undefined;
 }
 
 export const identityTransform = (): BlenderTransform => ({
