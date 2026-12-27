@@ -6,9 +6,9 @@ import path from 'node:path';
 import { TRPCError } from '@trpc/server';
 import { z } from 'zod';
 import {
+  branchNameForCommitOp,
   type CommitOpKind,
   type CommitOpTarget,
-  branchNameForCommitOp,
   commitOpConflictMessage,
   commitOpPullBody,
   commitOpPullTitle,

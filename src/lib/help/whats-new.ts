@@ -9,6 +9,12 @@ export const WHATS_NEW: WhatsNewEntry[] = [
   {
     date: '2026-12-27',
     title:
+      'Revert or cherry-pick any commit from Repository: branch and pull request created for you, conflicts explained',
+    surface: 'Repository → Commits',
+  },
+  {
+    date: '2026-12-27',
+    title:
       'Geometry probe in layout edit mode: every spacing junction measured live against the token',
     surface: 'Edit shell layout',
   },

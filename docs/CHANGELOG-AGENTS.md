@@ -2673,3 +2673,21 @@ Older entries: `docs/maintenance-log-archive.md`.
   existing sculpt procedures auto-MCP. Unit tests 13/13 new
   (`blender-sculpt-stroke`), blender smoke all ok. Parity boxes stay
   unchecked per convention (715 open), §6 annotations updated.
+
+- 2026-12-27 Repository parity slice 24: revert commit (creates PR) +
+  cherry-pick guidance (§4, parity 167→168/176, 8 open). Pure engine
+  `src/lib/github-commit-ops.ts` (branch naming, PR title/body, local
+  guidance for both operations incl. merge `-m 1` and empty-commit
+  handling, conflict parsing/message). Server
+  `src/server/github-commit-ops.ts`: `githubRevertCommit` /
+  `githubCherryPickCommit` (host-access gated, auto-MCP) partial-clone
+  into a throwaway `data/github-commit-ops/` directory, fetch the
+  source commit, `git revert --no-edit` / `git cherry-pick -x` onto
+  the target branch, push `revert-…`/`cherry-pick-…` and open the PR;
+  conflicts abort naming the conflicting files and create nothing,
+  already-applied and no-push-access report plainly, token via
+  askpass env only. Commit dialog gains target-branch picker, both
+  actions, PR navigation and guidance. Unit tests 6/6 new
+  (`github-commit-ops`), github smoke wiring check, git flow
+  validated against a local bare repo (revert, cherry-pick -x trailer,
+  conflict detection).

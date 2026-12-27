@@ -1,7 +1,7 @@
 import { describe, expect, test } from 'bun:test';
 import {
-  type CommitOpTarget,
   branchNameForCommitOp,
+  type CommitOpTarget,
   cherryPickGuidance,
   commitOpConflictMessage,
   commitOpPullBody,

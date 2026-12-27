@@ -151,7 +151,10 @@ check(
   JSON.stringify(parseGitHubUrl('https://github.com/marius-patrik')) ===
     JSON.stringify({ kind: 'profile', login: 'marius-patrik' }),
 );
-check('explore path routes in-app', parseGitHubUrl('https://github.com/explore')?.kind === 'explore');
+check(
+  'explore path routes in-app',
+  parseGitHubUrl('https://github.com/explore')?.kind === 'explore',
+);
 check('reserved path is not a profile', parseGitHubUrl('https://github.com/pricing') === null);
 check(
   'slice4 procedures present and wired',
@@ -780,6 +783,31 @@ check(
       ui.includes('Marketplace') &&
       browser.includes('<ExploreView') &&
       route.includes("kind: 'explore'"),
+  ),
+);
+
+check(
+  'slice 24 commit ops wired',
+  await Promise.all(
+    [
+      '../src/lib/github-commit-ops.ts',
+      '../src/server/github-commit-ops.ts',
+      '../src/server/trpc.ts',
+      '../src/components/github/refs.tsx',
+      '../src/components/github/repo-detail.tsx',
+    ].map((path) => Bun.file(new URL(path, import.meta.url)).text()),
+  ).then(
+    ([lib, server, trpc, ui, detail]) =>
+      lib.includes('cherryPickGuidance') &&
+      lib.includes('branchNameForCommitOp') &&
+      server.includes('githubRevertCommit') &&
+      server.includes('githubCherryPickCommit') &&
+      server.includes("'cherry-pick', '-x'") &&
+      server.includes('GIT_ASKPASS') &&
+      trpc.includes('...githubCommitOpsProcedures') &&
+      ui.includes('Revert (creates PR)') &&
+      ui.includes('Cherry-pick onto branch (creates PR)') &&
+      detail.includes('defaultBranch={info.defaultBranch}'),
   ),
 );
 

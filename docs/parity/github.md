@@ -81,7 +81,7 @@
 - [x] Commit comments create/reply, reactions — slice 5
 - [x] Verified signature badges — slice 5
 - [x] Tags list, create/delete tag — slice 5
-- [ ] Revert commit (creates PR), cherry-pick guidance
+- [x] Revert commit (creates PR), cherry-pick guidance — slice 24 (commit dialog target-branch picker; server partial-clones, runs real `git revert`/`git cherry-pick -x` with `-m 1` for merge commits, pushes a branch and opens the PR in-app; conflicts abort with the conflicting files named and create nothing; local-command guidance for both operations in the dialog; host-access gated, askpass token)
 
 ## 5. Issues
 
