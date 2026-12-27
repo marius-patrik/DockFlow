@@ -148,7 +148,14 @@ omnibar over symbols/footprints/nets/sheets/commands, locale
 mm/mil/inch formatting, EN/CS/SK Preferences surface + screen-reader
 announcements, keyboard Tab-cycle/nudge/place; `src/lib/kicad/customisation.ts`,
 `kicad.customisation.*` MCP tools (222 kicad tools), Preferences
-sub-editor tab)
+sub-editor tab) + slice 20 (file formats + verification §14/§15:
+`src/lib/kicad/round-trip.ts` — format/version detection, KiCad 7/8
+upgrade reports, semantic s-expression diff, round-trip fidelity
+report per file kind, 7-fixture corpus, ERC/DRC fixture comparison,
+golden manufacturing outputs, SVG visual diff; pad/property UUIDs
+and board setup children (stackup) now survive save, worksheet
+tbtext name fixed; `kicad.verify.*` MCP tools (229 kicad tools),
+Verification sub-editor tab)
 implemented
 2026-12-27; tracked in
 `docs/parity/kicad.md`. Positive statements only;

@@ -2464,3 +2464,13 @@ Older entries: `docs/maintenance-log-archive.md`.
   route, GraphQL SAML state; auto-MCP), org Settings tab
   (`org-settings.tsx`) reusing slice-7 scoped org secrets/variables.
   SAML is display-only (no write API), stated in the UI.
+- 2026-12-27: PCB slice 20 file-format round-trip + verification
+  (§14/§15): `src/lib/kicad/round-trip.ts` format/version detection,
+  KiCad 7/8 upgrade reports, semantic s-expression diff, round-trip
+  fidelity (inventory/UUID/unknown-node/nm-precision/diacritics) for
+  sch/pcb/pro/sym/mod/dru/wks, 7-fixture corpus, ERC/DRC fixture
+  comparison, Gerber/drill/position/BOM golden hashes, SVG visual
+  diff; fixes pad/property UUID regeneration, dropped board setup
+  children (stackup), worksheet tbtext name; `kicad.verify.*` auto-MCP
+  (229 kicad tools), Verification tab; unit 8/8 + smoke; parity
+  213 checked / 318 open.
