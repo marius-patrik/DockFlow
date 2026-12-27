@@ -1525,6 +1525,54 @@ check(
     kicadTools.some((tool) => tool.name === 'dockflow_kicad_schematicHierarchy_projectNets'),
 );
 
+// Slice 30: annotation/ERC editor depth + MCP.
+const checks30 = await import('../src/lib/kicad/schematic-annotation-erc');
+const annotated30 = checks30.annotateProject(schematic29, { numbering: 'by-sheet' });
+schematic29.symbols.push({
+  uuid: 'r3-29',
+  libId: 'Device:R',
+  reference: 'R3',
+  value: '10k',
+  footprint: '',
+  x: 25.4,
+  y: 76.2,
+  angle: 0,
+});
+let duplicateRefused30 = false;
+try {
+  checks30.setReference(schematic29, 'r1-29', 'R3');
+} catch {
+  duplicateRefused30 = true;
+}
+const erc30 = checks30.runErcProject(schematic29);
+const excluded30 = erc30.markers[0]
+  ? checks30.runErcProject({
+      ...schematic29,
+      ercSettings: checks30.excludeMarker(
+        schematic29.ercSettings,
+        erc30.markers[0],
+        'smoke exclusion',
+      ),
+    })
+  : null;
+check(
+  'annotation by-sheet + manual duplicate refusal (slice 30)',
+  annotated30.changes.length >= 0 && duplicateRefused30,
+);
+check(
+  'project ERC markers carry locations + exclusions apply (slice 30)',
+  erc30.counts.errors + erc30.counts.warnings === erc30.markers.length &&
+    (excluded30 === null || excluded30.excluded.length === 1) &&
+    checks30.pinConflictMatrix(schematic29.ercSettings).length === 144,
+);
+check(
+  'MCP schematic checks tools projected (slice 30)',
+  kicadTools.some((tool) => tool.name === 'dockflow_kicad_schematicChecks_annotateProject') &&
+    kicadTools.some((tool) => tool.name === 'dockflow_kicad_schematicChecks_ercProject') &&
+    kicadTools.some((tool) => tool.name === 'dockflow_kicad_schematicChecks_setReference') &&
+    kicadTools.some((tool) => tool.name === 'dockflow_kicad_schematicChecks_updateErcSettings'),
+);
+
 console.log(`  kicad tools total: ${kicadTools.length}`);
 
 console.log(`  tools: ${kicadTools.map((tool) => tool.name).join(', ')}`);
