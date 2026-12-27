@@ -15,14 +15,32 @@ export const WHATS_NEW: WhatsNewEntry[] = [
   {
     date: '2026-12-27',
     title:
+      '3D Model baking: combined/diffuse/AO/normal/roughness and 14 bake types into image data-blocks, margin + UDIM + selected-to-active, bake all maps in one go',
+    surface: '3D Model sidebar',
+  },
+  {
+    date: '2026-12-27',
+    title:
       'Workbench chrome settings: menu bar classic/compact/toggle/hidden, command centre and status bar switches, Explorer double-click expand, horizontal list scrolling, and simple/smart/off new-file naming (VS Code profile uses simple)',
     surface: 'Settings → Layout / Workspace',
   },
   {
     date: '2026-12-27',
     title:
+      '3D Model images & texture paint: generate blank/UV-grid/colour-grid images or upload, paint-slot layers per channel with blend modes, paint on the UV canvas, viewport + glTF textures',
+    surface: '3D Model sidebar',
+  },
+  {
+    date: '2026-12-27',
+    title:
       'Codespaces, Copilot seats and the GitHub connect dialog in Repository now follow the app language (English, Czech, Slovak), including the one-time device code steps',
     surface: 'Repository',
+  },
+  {
+    date: '2026-12-27',
+    title:
+      '3D Model shader nodes: add Noise/Checker/Voronoi and 60+ nodes, link them into Principled BSDF, mute/duplicate, live evaluated preview',
+    surface: '3D Model sidebar',
   },
   {
     date: '2026-12-27',
@@ -208,6 +226,12 @@ export const WHATS_NEW: WhatsNewEntry[] = [
     title:
       'Image filter gallery complete: all 115 Photoshop filters (Blur Gallery, Artistic, Brush Strokes, Sketch, Texture and more), each verified destructive + smart + masked',
     surface: 'Image → Filter gallery & verification',
+  },
+  {
+    date: '2026-12-27',
+    title:
+      '3D Model materials: material slots with per-face assignment, full Principled BSDF controls, preset library (glass, gold, car paint, skin…), preview thumbnails',
+    surface: '3D Model sidebar',
   },
   {
     date: '2026-12-27',

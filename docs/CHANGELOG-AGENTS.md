@@ -3684,3 +3684,54 @@ Older entries: `docs/maintenance-log-archive.md`.
   tokenised web UI, transport only). Unit 12/12, video-smoke all
   ok (148 checks). 6 parity boxes flipped (234 checked / 240 open);
   global hotkeys + full menu omnibar annotated partial.
+
+- 2026-12-27: 3D parity slice 21 (§8 shading/materials core):
+  material data-blocks + object slots + per-face slot indices in
+  the scene document, full Principled BSDF input set, blend/shadow/
+  culling/pass/displacement settings, fake user + purge +
+  make-single-user, copy/link slots, assign/select faces by
+  material, 14-preset library, preview SVG (sphere/cube/hair/
+  cloth), per-slot MeshPhysicalMaterial viewport groups, glTF
+  per-slot primitives + KHR transmission/ior/clearcoat/sheen/
+  specular/iridescence; `blender.material*` auto-MCP (9 tools),
+  Material properties sidebar. Unit tests 9/9
+  (`tests/unit/blender-materials.test.ts`), blender-smoke all ok.
+  Parity boxes stay unchecked per convention (715 open), §8
+  annotated. Shader-node editor/textures/baking remain.
+- 2026-12-27 3D slice 22 (§8 shader node graph core): material
+  `nodeTree {nodes, links}`, 60+ node catalogue as data
+  (`shader-nodes.ts`), validated graph operators, deterministic
+  server-side evaluation (`shader-evaluate.ts`: procedural
+  textures, closures, mix/add, volume/displacement) driving
+  Principled inputs, viewport + glTF; `blender.shaderNode*` /
+  `materialNode*` auto-MCP (5 tools), Shader nodes section in
+  Material properties. Unit tests 14/14
+  (`tests/unit/blender-shader-nodes.test.ts`). Parity boxes stay
+  unchecked per convention (715 open), §8 annotated. Node groups,
+  image data-blocks/texture paint and baking remain.
+- 2026-12-27 3D slice 23 (§8 image data-blocks + texture paint):
+  scene `images` data-blocks (generated blank/UV-grid/colour-grid,
+  upload decode via sharp capped 512, packed RGBA base64, colour
+  space/alpha/interpolation/extension, fake user/purge), material
+  paint-slot stack (5 channels, 8 blend modes, opacity) with
+  server UV paint strokes + channel composite, Image/Environment
+  shader nodes sample real pixels, viewport UV map texture,
+  glTF baseColorTexture PNG; `blender.image*`/`paint*` auto-MCP
+  (9 tools), Images & texture paint section in Material
+  properties. Unit tests 10/10 (`tests/unit/blender-images.test.ts`),
+  blender-smoke all ok. Parity boxes stay unchecked per convention
+  (715 open), §8 annotated. Baking + node groups remain.
+- 2026-12-27 3D slice 24 (§8 baking): 14 bake types
+  (combined/diffuse/glossy/transmission/emission/environment/
+  shadow/AO/normal/roughness/metallic/UV/position/vector
+  displacement) rasterised in UV space server-side from the
+  evaluated shader graph + paint slots + scene lights; BVH
+  shadow rays + hemisphere AO, gradient environment, pass
+  toggles, margin dilation, clear/composite, UDIM tile,
+  selected-to-active + cage, multires normal/displacement,
+  deterministic; `blender.bakeCatalogue/bake/bakeAll` auto-MCP
+  write image data-blocks (naming pattern), Baking section in
+  Material properties. Unit tests 7/7
+  (`tests/unit/blender-baking.test.ts`), blender-smoke all ok.
+  Parity boxes stay unchecked per convention (715 open), §8
+  annotated. Node groups + bake job queue remain.

@@ -61,6 +61,10 @@ export interface BlenderMesh {
    * mesh-level seam edges shared by every map, as in Blender.
    * uv-unwrap.ts owns the operators and normalises alignment. */
   uv?: BlenderUvData | undefined;
+  /** Material assignment (slice 21): per-face material slot index,
+   * aligned with faces; slots live on the object. materials.ts owns
+   * the operators and normalises alignment. */
+  faceMaterialIndices?: number[] | undefined;
 }
 
 export interface BlenderUvMap {
@@ -79,6 +83,165 @@ export interface BlenderUvData {
   renderIndex: number;
   /** Seam edges as sorted vertex pairs. */
   seams: Array<[number, number]>;
+}
+
+/** Principled BSDF inputs (slice 21, §8): the full Blender 4.x
+ * input set as data. Colours are linear RGB 0..1 (emission may
+ * exceed via emissionStrength). The shader-node graph that drives
+ * these inputs is the next §8 slice; values here are the defaults
+ * every unconnected socket carries, exactly as in Blender. */
+export interface BlenderPrincipledBsdf {
+  baseColor: Vec3;
+  metallic: number;
+  roughness: number;
+  ior: number;
+  alpha: number;
+  /** Tangent-space normal input; [0.5,0.5,1] is flat. */
+  normal: Vec3;
+  weight: number;
+  diffuseRoughness: number;
+  subsurfaceWeight: number;
+  subsurfaceRadius: Vec3;
+  subsurfaceScale: number;
+  subsurfaceAnisotropy: number;
+  subsurfaceIor: number;
+  specularIorLevel: number;
+  specularTint: Vec3;
+  anisotropic: number;
+  anisotropicRotation: number;
+  transmissionWeight: number;
+  coatWeight: number;
+  coatRoughness: number;
+  coatIor: number;
+  coatTint: Vec3;
+  coatNormal: Vec3;
+  sheenWeight: number;
+  sheenRoughness: number;
+  sheenTint: Vec3;
+  emissionColor: Vec3;
+  emissionStrength: number;
+  thinFilmThickness: number;
+  thinFilmIor: number;
+}
+
+export type BlenderMaterialBlendMode = 'opaque' | 'alphaClip' | 'alphaBlend' | 'alphaHashed';
+export type BlenderMaterialShadowMode = 'opaque' | 'alphaClip' | 'alphaBlend' | 'none';
+export type BlenderDisplacementMethod = 'bump' | 'displacement' | 'both';
+export type BlenderMaterialPreview = 'sphere' | 'cube' | 'hair' | 'cloth';
+
+/** Shader node graph (slice 22, §8): nodes + links driving the
+ * Principled inputs. Socket values are float, linear colour or
+ * vector; `props` carries enum/string node properties (math
+ * operation, blend type, image name…); colour-ramp stops ride on
+ * the node. Engine + catalogue: shader-nodes.ts, evaluation:
+ * shader-evaluate.ts (server-side). */
+export type BlenderSocketType = 'shader' | 'color' | 'float' | 'vector';
+export type BlenderSocketValue = number | Vec3;
+
+export interface BlenderShaderNode {
+  id: string;
+  type: string;
+  name: string;
+  x: number;
+  y: number;
+  muted?: boolean | undefined;
+  inputs: Record<string, BlenderSocketValue>;
+  props: Record<string, string | number | boolean>;
+  stops?: Array<{ position: number; color: Vec3 }> | undefined;
+}
+
+export interface BlenderShaderLink {
+  id: string;
+  fromNode: string;
+  fromSocket: string;
+  toNode: string;
+  toSocket: string;
+}
+
+export interface BlenderShaderNodeTree {
+  nodes: BlenderShaderNode[];
+  links: BlenderShaderLink[];
+}
+
+/** Image data-block (slice 23, §8): generated images compute
+ * pixels deterministically from generatedType until painted or
+ * uploaded, then materialise as packed RGBA (base64, row-major,
+ * top row first, sRGB bytes). External images keep a filepath;
+ * packed pixels are the reloadable copy. Engine: images.ts. */
+export type BlenderImageSource = 'generated' | 'packed' | 'external';
+export type BlenderGeneratedImageType = 'blank' | 'uvGrid' | 'colorGrid';
+export type BlenderImageColorSpace = 'sRGB' | 'linear' | 'nonColor' | 'acescg';
+export type BlenderImageAlphaMode = 'straight' | 'premultiplied' | 'none';
+export type BlenderImageInterpolation = 'linear' | 'closest' | 'cubic' | 'smart';
+export type BlenderImageExtension = 'repeat' | 'clip' | 'extend' | 'mirror';
+
+export interface BlenderImage {
+  id: string;
+  name: string;
+  width: number;
+  height: number;
+  source: BlenderImageSource;
+  generatedType: BlenderGeneratedImageType;
+  /** Blank generated fill, linear RGBA. */
+  generatedColor: [number, number, number, number];
+  colorSpace: BlenderImageColorSpace;
+  alphaMode: BlenderImageAlphaMode;
+  interpolation: BlenderImageInterpolation;
+  extension: BlenderImageExtension;
+  fakeUser: boolean;
+  filepath?: string | undefined;
+  /** Packed RGBA bytes, base64; absent while purely generated. */
+  pixelsBase64?: string | undefined;
+}
+
+/** Texture paint slot (slice 23): one image layer feeding a
+ * Principled channel; slots composite in stack order. */
+export type BlenderPaintChannel = 'baseColor' | 'roughness' | 'metallic' | 'normal' | 'emission';
+export type BlenderPaintBlendMode =
+  'mix' | 'multiply' | 'add' | 'subtract' | 'overlay' | 'screen' | 'darken' | 'lighten';
+
+export interface BlenderPaintSlot {
+  id: string;
+  name: string;
+  channel: BlenderPaintChannel;
+  imageId: string | null;
+  blendMode: BlenderPaintBlendMode;
+  opacity: number;
+  uvMap: string;
+}
+
+/** Material data-block (slice 21): shared by every slot that links
+ * it, fake-user keeps it alive with zero users, as in Blender. */
+export interface BlenderMaterial {
+  id: string;
+  name: string;
+  useNodes: boolean;
+  principled: BlenderPrincipledBsdf;
+  blendMode: BlenderMaterialBlendMode;
+  shadowMode: BlenderMaterialShadowMode;
+  backfaceCulling: boolean;
+  transparentShadow: boolean;
+  passIndex: number;
+  lineArtAlpha: number;
+  displacementMethod: BlenderDisplacementMethod;
+  displacementMidlevel: number;
+  displacementScale: number;
+  /** Viewport display colour, #rrggbb (solid shading). */
+  viewportColor: string;
+  preview: BlenderMaterialPreview;
+  fakeUser: boolean;
+  /** Shader graph (slice 22); absent = Principled defaults only. */
+  nodeTree?: BlenderShaderNodeTree | undefined;
+  /** Texture paint layer stack (slice 23). */
+  paintSlots?: BlenderPaintSlot[] | undefined;
+  activePaintSlot?: number | undefined;
+}
+
+/** One material slot on an object; link 'data' shares the slot list
+ * semantics of mesh data, 'object' is per-object (Blender link). */
+export interface BlenderMaterialSlot {
+  materialId: string | null;
+  link: 'data' | 'object';
 }
 
 export interface BlenderVertexGroup {
@@ -602,6 +765,10 @@ export interface BlenderObject {
   transform: BlenderTransform;
   modifiers?: BlenderModifier[];
   constraints?: BlenderConstraint[];
+  /** Material slots (slice 21); faces pick a slot via
+   * mesh.faceMaterialIndices. */
+  materialSlots?: BlenderMaterialSlot[] | undefined;
+  activeMaterialSlot?: number | undefined;
   /** Base colour, #rrggbb. */
   color: string;
   visible: boolean;
@@ -620,6 +787,10 @@ export interface BlenderSceneDocument {
   assets: Record<string, BlenderAsset>;
   /** Saved brush assets per mode (slice 19); absent on older scenes. */
   brushAssets?: import('./brush-assets').BrushAsset[];
+  /** Material data-blocks (slice 21, §8); absent on older scenes. */
+  materials?: BlenderMaterial[] | undefined;
+  /** Image data-blocks (slice 23, §8); absent on older scenes. */
+  images?: BlenderImage[] | undefined;
 }
 
 export const identityTransform = (): BlenderTransform => ({

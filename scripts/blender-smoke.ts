@@ -1,3 +1,4 @@
+import { BAKE_TYPES, bakeObject } from '../src/lib/blender/baking';
 import {
   builtinBrushAssets,
   normalizeBrushAssets,
@@ -41,14 +42,20 @@ import {
 } from '../src/lib/blender/evaluate-volume';
 import { exportGltf } from '../src/lib/blender/export-gltf';
 import {
-  applyUvEditOperator,
-  applyUvMapOperator,
-  applyUvSeamOperator,
-  unwrapMesh,
-  uvLayoutSvg,
-  uvStatistics,
-} from '../src/lib/blender/uv-unwrap';
+  applyPaintSlotOperator,
+  defaultImage,
+  paintTextureStroke,
+  sampleImage,
+} from '../src/lib/blender/images';
 import { importGltfObjects, parseGltfJson } from '../src/lib/blender/import-gltf';
+import {
+  applySlotOperator,
+  assignFacesToSlot,
+  defaultMaterial,
+  materialLibrary,
+  materialPreviewSvg,
+  materialStatistics,
+} from '../src/lib/blender/materials';
 import { applyMeshOperator, meshEdges, meshStatistics } from '../src/lib/blender/mesh-operators';
 import {
   applyPaintOperator,
@@ -89,6 +96,20 @@ import {
   applySculptMultiresOperator,
   multiresStatistics,
 } from '../src/lib/blender/sculpt-multires';
+import { evaluateShaderTree, shaderPreviewSvg } from '../src/lib/blender/shader-evaluate';
+import {
+  applyShaderNodeOperator,
+  defaultShaderTree,
+  SHADER_NODE_CATALOGUE,
+} from '../src/lib/blender/shader-nodes';
+import {
+  applyUvEditOperator,
+  applyUvMapOperator,
+  applyUvSeamOperator,
+  unwrapMesh,
+  uvLayoutSvg,
+  uvStatistics,
+} from '../src/lib/blender/uv-unwrap';
 import { sceneObjectStatistics } from '../src/server/blender-scene-objects';
 import { refreshTextMesh } from '../src/server/blender-text';
 import { buildToolRegistry } from '../src/server/mcp/build-tool-registry';
@@ -1060,6 +1081,117 @@ check(
     uvLayoutSvg(uvMesh).includes('<polygon'),
 );
 
+// Materials (slice 21).
+const materialDoc = defaultSceneDocument();
+const materialCube = {
+  id: 'mat-cube',
+  name: 'Material Cube',
+  kind: 'mesh' as const,
+  mesh: primitiveMesh('cube'),
+  transform: identityTransform(),
+  color: '#ffffff',
+  visible: true,
+};
+materialDoc.objects = [materialCube];
+materialDoc.materials = [
+  defaultMaterial('red', 'Red'),
+  defaultMaterial('glass', 'Glass', {
+    blendMode: 'alphaBlend',
+    principled: {
+      ...defaultMaterial('x', 'x').principled,
+      transmissionWeight: 1,
+    },
+  }),
+];
+applySlotOperator(materialDoc, materialCube, 'add', { materialId: 'red' });
+applySlotOperator(materialDoc, materialCube, 'add', { materialId: 'glass' });
+assignFacesToSlot(materialCube, 1, [0, 1]);
+const materialStats = materialStatistics(materialDoc);
+const materialGltf = JSON.parse(exportGltf(materialDoc, 'material-smoke')) as {
+  materials: Array<{ name: string; extensions?: Record<string, unknown> }>;
+  meshes: Array<{ primitives: unknown[] }>;
+};
+check(
+  'materials slots + face assignment + glTF primitives/extensions + preview',
+  materialLibrary().length >= 12 &&
+    materialStats.materials.find((m) => m.id === 'glass')?.faces === 2 &&
+    materialGltf.meshes[0]?.primitives.length === 2 &&
+    materialGltf.materials.some(
+      (m) => m.name === 'Glass' && m.extensions?.KHR_materials_transmission !== undefined,
+    ) &&
+    materialPreviewSvg(materialDoc.materials[0] as never).includes('<svg'),
+);
+
+// Shader nodes (slice 22).
+const shaderMaterial = defaultMaterial('shader', 'Shader');
+shaderMaterial.nodeTree = defaultShaderTree(shaderMaterial);
+applyShaderNodeOperator(shaderMaterial, 'add', { nodeType: 'noiseTexture' });
+const noiseNode = shaderMaterial.nodeTree.nodes.find((n) => n.type === 'noiseTexture');
+const principledNode = shaderMaterial.nodeTree.nodes.find((n) => n.type === 'principled');
+applyShaderNodeOperator(shaderMaterial, 'link', {
+  link: {
+    fromNode: noiseNode?.id as string,
+    fromSocket: 'Color',
+    toNode: principledNode?.id as string,
+    toSocket: 'Base Color',
+  },
+});
+const shaderEvalA = evaluateShaderTree(shaderMaterial, { uv: [0.1, 0.2] });
+const shaderEvalB = evaluateShaderTree(shaderMaterial, { uv: [0.8, 0.9] });
+check(
+  'shader nodes catalogue + graph evaluation + preview',
+  SHADER_NODE_CATALOGUE.length >= 60 &&
+    shaderEvalA.nodeCount === 3 &&
+    JSON.stringify(shaderEvalA.principled.baseColor) !==
+      JSON.stringify(shaderEvalB.principled.baseColor) &&
+    shaderPreviewSvg(shaderMaterial, 64, 8).includes('<rect'),
+);
+
+// Images + texture paint (slice 23).
+materialDoc.images = [
+  defaultImage('paint-img', 'Paint', { width: 64, height: 64, generatedType: 'uvGrid' }),
+];
+const paintMaterial = materialDoc.materials?.[0] as NonNullable<
+  (typeof materialDoc.materials)[number]
+>;
+applyPaintSlotOperator(materialDoc, paintMaterial, 'add', {
+  slot: { channel: 'baseColor', imageId: 'paint-img' },
+  newId: 'smoke-slot',
+});
+const paintImage = materialDoc.images[0] as NonNullable<(typeof materialDoc.images)[number]>;
+const touched = paintTextureStroke(paintImage, {
+  points: [[0.5, 0.5]],
+  radius: 0.1,
+  color: [1, 0, 0],
+  strength: 1,
+  blendMode: 'mix',
+  falloff: 0,
+});
+const paintGltf = JSON.parse(exportGltf(materialDoc, 'paint-smoke')) as {
+  images?: Array<{ mimeType: string }>;
+  materials: Array<{ pbrMetallicRoughness: { baseColorTexture?: unknown } }>;
+};
+check(
+  'image data-blocks + paint slot + stroke + glTF texture',
+  touched > 50 &&
+    paintImage.pixelsBase64 !== undefined &&
+    sampleImage(paintImage, [0.5, 0.5], { interpolation: 'closest' }).color[0] > 0.9 &&
+    paintGltf.images?.[0]?.mimeType === 'image/png' &&
+    paintGltf.materials.some((m) => m.pbrMetallicRoughness.baseColorTexture !== undefined),
+);
+
+// Baking (slice 24): every bake type rasterises the material cube.
+const bakeResults = BAKE_TYPES.map((type) =>
+  bakeObject(materialDoc, 'mat-cube', { type, width: 32, height: 32, margin: 2 }),
+);
+check(
+  'baking all types + coverage + data colour space',
+  bakeResults.length === 14 &&
+    bakeResults.every((result) => result.coverage > 0.05 && result.texelsWritten > 50) &&
+    bakeResults.find((result) => result.type === 'ao')?.colorSpace === 'nonColor' &&
+    bakeResults.find((result) => result.type === 'combined')?.colorSpace === 'sRGB',
+);
+
 const tools = buildToolRegistry(appRouter).map((tool) => tool.name);
 for (const expected of [
   'dockflow_blender_list',
@@ -1127,6 +1259,32 @@ for (const expected of [
   'dockflow_blender_uvOperator',
   'dockflow_blender_uvStatistics',
   'dockflow_blender_uvLayout',
+  'dockflow_blender_materials',
+  'dockflow_blender_materialCreate',
+  'dockflow_blender_materialUpdate',
+  'dockflow_blender_materialOperator',
+  'dockflow_blender_materialSlot',
+  'dockflow_blender_materialAssignFaces',
+  'dockflow_blender_materialSelectFaces',
+  'dockflow_blender_materialPreview',
+  'dockflow_blender_materialStatistics',
+  'dockflow_blender_shaderNodeCatalogue',
+  'dockflow_blender_materialNodeTree',
+  'dockflow_blender_materialNodeOperator',
+  'dockflow_blender_materialNodeEvaluate',
+  'dockflow_blender_materialNodePreview',
+  'dockflow_blender_images',
+  'dockflow_blender_imageCreate',
+  'dockflow_blender_imageUpload',
+  'dockflow_blender_imageUpdate',
+  'dockflow_blender_imageOperator',
+  'dockflow_blender_imageSample',
+  'dockflow_blender_paintSlotOperator',
+  'dockflow_blender_texturePaintStroke',
+  'dockflow_blender_paintChannelSample',
+  'dockflow_blender_bakeCatalogue',
+  'dockflow_blender_bake',
+  'dockflow_blender_bakeAll',
 ]) {
   check(`MCP tool ${expected}`, tools.includes(expected));
 }

@@ -520,41 +520,41 @@ the editable mesh model; smoke-verified in `scripts/blender-smoke.ts`.
 
 ### Materials & shader editor
 
-- [ ] Material slots per object/data: add, remove, assign to faces, select by material, copy/link material
-- [ ] Material properties: blend/shadow mode (Eevee-equivalent), backface culling, transparent shadow, pass index, line-art alpha
-- [ ] Shader editor space: node add menu with search, drag links, reroute, frame, group in/out, mute, preview thumbnail
-- [ ] Node editor shared machinery: box/lasso select, duplicate linked, join, swap links, cut links, align/distribute, auto-offset on insert
-- [ ] Principled BSDF full inputs: base colour, metallic, roughness, IOR, alpha, normal, weight, diffuse roughness, subsurface (weight/radius/scale/anisotropy/IOR), specular IOR level/tint, anisotropic (rotation), transmission weight, coat (weight/roughness/IOR/tint/normal), sheen (weight/roughness/tint), emission colour/strength, thin film (thickness/IOR)
-- [ ] Shader nodes: Diffuse, Glossy, Glass, Refraction, Transparent, Translucent, Emission, Holdout, Mix Shader, Add Shader, Toon, Velvet, Sheen, Hair (principled hair), Volume Absorption, Volume Scatter, Principled Volume
-- [ ] Input nodes: Attribute, Camera Data, Fresnel, Geometry, Hair Info, Layer Weight, Light Path, Object Info, Particle Info, Tangent, Texture Coordinate, UV Map, Vertex Colour, Wireframe, Ambient Occlusion, Bevel, Curve Info, Point Info
-- [ ] Texture nodes: Image, Environment, Sky (Nishita), Noise, Voronoi, Wave, Magic, Brick, Checker, Gradient, White Noise, Gabor, Point Density, IES, Musgrave-equivalent noise modes
-- [ ] Colour nodes: Mix Colour, RGB Curves, Hue/Saturation, Bright/Contrast, Gamma, Invert, Light Falloff, Colour Ramp, Combine/Separate Colour
-- [ ] Converter nodes: Math (full operation set), Vector Math, Map Range, Clamp, Colour Ramp, RGB to BW, Shader to RGB, Wavelength, Blackbody, Float Curve, Combine/Separate XYZ
-- [ ] Vector nodes: Bump, Normal Map, Displacement, Vector Displacement, Mapping, Vector Rotate, Vector Transform, Vector Curves, Normal
-- [ ] Script node (OSL-equivalent) status per §18 scripting contract
+- [ ] Material slots per object/data: add, remove, assign to faces, select by material, copy/link material (slice 21: slots + link flag, add/remove/move with face remap, assign all/selected faces, select by material, copy/link slots from object, make-single-user, fake user, purge unused — compound box stays open)
+- [ ] Material properties: blend/shadow mode (Eevee-equivalent), backface culling, transparent shadow, pass index, line-art alpha (slice 21: all stored + editable, blend/backface drive viewport + glTF)
+- [ ] Shader editor space: node add menu with search, drag links, reroute, frame, group in/out, mute, preview thumbnail (slice 22: searchable add menu, link pickers per socket, reroute/frame nodes, mute/duplicate/delete, evaluated UV preview thumbnail + readout in Material properties; canvas drag-links + group in/out remain)
+- [ ] Node editor shared machinery: box/lasso select, duplicate linked, join, swap links, cut links, align/distribute, auto-offset on insert (slice 22: duplicate, unlink, auto-layout by depth, cycle/type-validated links; canvas selection machinery remains)
+- [ ] Principled BSDF full inputs (slice 21: full input set as data, sidebar-editable, viewport physical material + glTF KHR mapping; node-driven sockets live since slice 22): base colour, metallic, roughness, IOR, alpha, normal, weight, diffuse roughness, subsurface (weight/radius/scale/anisotropy/IOR), specular IOR level/tint, anisotropic (rotation), transmission weight, coat (weight/roughness/IOR/tint/normal), sheen (weight/roughness/tint), emission colour/strength, thin film (thickness/IOR)
+- [ ] Shader nodes: Diffuse, Glossy, Glass, Refraction, Transparent, Translucent, Emission, Holdout, Mix Shader, Add Shader, Toon, Velvet, Sheen, Hair (principled hair), Volume Absorption, Volume Scatter, Principled Volume (slice 22: all in catalogue + evaluated to closure parameters; mix/add blend closures)
+- [ ] Input nodes: Attribute, Camera Data, Fresnel, Geometry, Hair Info, Layer Weight, Light Path, Object Info, Particle Info, Tangent, Texture Coordinate, UV Map, Vertex Colour, Wireframe, Ambient Occlusion, Bevel, Curve Info, Point Info (slice 22: all except Hair/Particle/Curve/Point Info evaluated from the shading sample)
+- [ ] Texture nodes: Image, Environment, Sky (Nishita), Noise, Voronoi, Wave, Magic, Brick, Checker, Gradient, White Noise, Gabor, Point Density, IES, Musgrave-equivalent noise modes (slice 22: procedural set evaluated deterministically server-side; Image/Environment sample real image data-blocks since slice 23; Point Density/IES remain)
+- [ ] Colour nodes: Mix Colour, RGB Curves, Hue/Saturation, Bright/Contrast, Gamma, Invert, Light Falloff, Colour Ramp, Combine/Separate Colour (slice 22: all except Light Falloff evaluated; ramp stops editable)
+- [ ] Converter nodes: Math (full operation set), Vector Math, Map Range, Clamp, Colour Ramp, RGB to BW, Shader to RGB, Wavelength, Blackbody, Float Curve, Combine/Separate XYZ (slice 22: full Math operation set + Vector Math/Map Range/Clamp/RGB-to-BW/Wavelength/Blackbody/Float Curve/Combine-Separate XYZ evaluated; Shader to RGB remains)
+- [ ] Vector nodes: Bump, Normal Map, Displacement, Vector Displacement, Mapping, Vector Rotate, Vector Transform, Vector Curves, Normal (slice 22: all except Vector Curves evaluated; displacement feeds Material Output readout)
+- [ ] Script node (OSL-equivalent) status per §18 scripting contract (slice 22: node present as honest status, colour pass-through)
 - [ ] Group nodes: create/edit node groups, group inputs/outputs with types, sockets, panels, default values, tooltips
 - [ ] Node group assets in asset browser; append/link node groups
 - [ ] World shader: background, sky texture, volume, light paths, multiple worlds per scene
 - [ ] Light shader nodes: emission, light falloff, IES texture, node-based light colour/strength
-- [ ] Displacement: bump only / displacement only / both, midlevel, scale, adaptive subdivision (micropolygon)
-- [ ] Material preview: preview scene types (sphere, cube, hair, cloth), preview render in properties
-- [ ] Viewport display colour per material; material library assets with thumbnails
-- [ ] Texture paint slots wired to image nodes; paint-layer stack (base colour, roughness, metallic, normal) with blend modes
-- [ ] Image data-blocks: load, generate (blank/UV grid/colour grid), pack, reload, colour space (sRGB/Linear/Non-Colour/ACEScg), alpha mode, interpolation, extension (repeat/clip/extend/mirror)
+- [ ] Displacement: bump only / displacement only / both, midlevel, scale, adaptive subdivision (micropolygon) (slice 21: method/midlevel/scale stored; evaluation remains)
+- [ ] Material preview: preview scene types (sphere, cube, hair, cloth), preview render in properties (slice 21: deterministic preview SVG per type in properties)
+- [ ] Viewport display colour per material; material library assets with thumbnails (slice 21: viewport colour + 14-preset library with preview thumbnails)
+- [ ] Texture paint slots wired to image nodes; paint-layer stack (base colour, roughness, metallic, normal) with blend modes (slice 23: paint slots per material over baseColor/roughness/metallic/normal/emission channels with 8 blend modes + opacity, UV-canvas painting, viewport base-colour composite texture, glTF baseColorTexture; 3D viewport brush painting remains)
+- [ ] Image data-blocks: load, generate (blank/UV grid/colour grid), pack, reload, colour space (sRGB/Linear/Non-Colour/ACEScg), alpha mode, interpolation, extension (repeat/clip/extend/mirror) (slice 23: all of it — generate/upload decode server-side capped 512, packed RGBA in scene document, fake user, purge unused, sampling honours every setting; external filepath reload from disk remains)
 - [ ] Image editor space: view channels, scopes (histogram, waveform, vectorscope), sample colour, save/save as, render result slots
 - [ ] UDIM image sequences and tiled textures in shader nodes
-- [ ] Procedural texture coordinates: generated, object, camera, window, reflection, UV, normal
+- [ ] Procedural texture coordinates: generated, object, camera, window, reflection, UV, normal (slice 22: Texture Coordinate node outputs all seven; texture nodes default to UV)
 - [ ] Normal-map tangent space (MikkTSpace) matching export targets
 - [ ] Ambient occlusion / cavity / pointiness / dirty-vertex-colour inputs for wear masks
 
 ### Baking
 
-- [ ] Bake types: combined, diffuse, glossy, transmission, emission, environment, shadow, AO, normal, roughness, metallic, UV, position, vector displacement, baking passes per light path
-- [ ] Bake settings: margin/extrusion, ray distance, cage object, selected-to-active, clear image, UDIM tiles
-- [ ] Bake to image data-block with progress, cancel, server job queue (§15)
+- [ ] Bake types: combined, diffuse, glossy, transmission, emission, environment, shadow, AO, normal, roughness, metallic, UV, position, vector displacement, baking passes per light path (slice 24: all 14 types rasterised in UV space from evaluated shader graph + paint slots + scene lights, direct/indirect/colour pass toggles; Cycles path-traced light paths remain — documented approximation)
+- [ ] Bake settings: margin/extrusion, ray distance, cage object, selected-to-active, clear image, UDIM tiles (slice 24: margin dilation, extrusion + ray distance, cage UVs, selected-to-active nearest-source, clear/composite, UDIM tile selection, named/render UV map with smart-unwrap fallback)
+- [ ] Bake to image data-block with progress, cancel, server job queue (§15) (slice 24: writes into image data-blocks with coverage/duration/warnings readout, synchronous server bake; progress/cancel job queue remains)
 - [ ] Bake geometry-nodes attributes and simulation caches (§9, §11)
-- [ ] Multires bake: displacement/normal from multires levels
-- [ ] Bake all maps for a material set in one job with naming pattern
+- [ ] Multires bake: displacement/normal from multires levels (slice 24: highest multires level delta drives vector displacement + normal perturbation when topology matches)
+- [ ] Bake all maps for a material set in one job with naming pattern (slice 24: bakeAll over a type list, naming pattern {object}/{material}/{type}/{tile}, one image per map)
 
 ## 9. Geometry Nodes
 
