@@ -39,14 +39,15 @@ import { fetchUpstream } from './fetch-upstream';
 import { effectiveHost } from './hosts/effective-host';
 import { remoteList } from './hosts/remote-files';
 import { fetchRemoteToCache, remoteStat } from './hosts/remote-source';
+import { musicAnalysisProcedures } from './music-analysis';
+import { musicAutomixProcedures } from './music-automix';
 import {
   classifyAcquisitionInput,
   fetchLyrics,
   foldText,
   searchCatalogue,
 } from './music-catalogue';
-import { musicAnalysisProcedures } from './music-analysis';
-import { musicAutomixProcedures } from './music-automix';
+import { musicCreationProcedures } from './music-creation';
 import { musicPodcastProcedures } from './music-podcast';
 import { musicRadioProcedures } from './music-radio';
 import { trackWaveformPeaks } from './music-waveform';
@@ -359,6 +360,7 @@ export const musicRouter = t.router({
   ...musicPodcastProcedures,
   ...musicAnalysisProcedures,
   ...musicAutomixProcedures,
+  ...musicCreationProcedures,
   catalogueSearch: protectedProcedure
     .input(
       z.object({
