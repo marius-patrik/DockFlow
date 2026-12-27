@@ -902,61 +902,6 @@ export function PullDetail({
   );
 }
 
-export function FileDetail({
-  fullName,
-  path,
-  refName,
-  navigate,
-}: {
-  fullName: string;
-  path: string;
-  refName?: string;
-  navigate: (route: GitHubRoute) => void;
-}) {
-  const trpc = useTRPC();
-  const { owner, repo } = splitRepo(fullName);
-  const file = useQuery(
-    trpc.integrations.githubRepoContents.queryOptions({ owner, repo, path, ref: refName }),
-  );
-  return (
-    <div className="flex min-h-0 min-w-0 flex-1 flex-col">
-      <BackBar fullName={fullName} tab="files" navigate={navigate}>
-        <span className="min-w-0 truncate font-mono">{path}</span>
-        {refName ? <Badge variant="outline">{refName}</Badge> : null}
-      </BackBar>
-      <ScrollArea className="min-h-0 min-w-0 flex-1">
-        <div className="px-3 py-3">
-          {file.isPending ? (
-            <Skeleton className="h-32 w-full" />
-          ) : file.isError ? (
-            <PanelError title="Could not load file" error={file.error} />
-          ) : file.data.kind !== 'file' ? (
-            <p className="text-sm text-muted-foreground">This path is a directory.</p>
-          ) : file.data.binary ? (
-            <p className="text-sm text-muted-foreground">
-              Binary file ({file.data.size} B). Download it from the repository releases or clone
-              the repository to inspect it locally.
-            </p>
-          ) : path.toLowerCase().endsWith('.md') ? (
-            <MarkdownBody text={file.data.text ?? ''} />
-          ) : (
-            <>
-              {file.data.truncated ? (
-                <p className="mb-2 text-xs text-muted-foreground">
-                  Showing the first 512 KiB of {file.data.size} B.
-                </p>
-              ) : null}
-              <pre className="overflow-auto rounded-md border border-border bg-muted/30 px-3 py-2 font-mono text-xs leading-relaxed">
-                {file.data.text}
-              </pre>
-            </>
-          )}
-        </div>
-      </ScrollArea>
-    </div>
-  );
-}
-
 export function Notifications({ navigate }: { navigate: (route: GitHubRoute) => void }) {
   const trpc = useTRPC();
   const queryClient = useQueryClient();

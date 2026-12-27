@@ -25,13 +25,14 @@ import {
 import { useToolbarContributions } from '@/lib/toolbar';
 import { useTRPC } from '@/lib/trpc';
 import { useAppStore } from '@/store/app-store';
+import { FileDetail } from './github/code';
 import { DiscussionDetail } from './github/discussions';
 import { GistDetail, GistList } from './github/gists';
 import { OrgDetail, OrgList } from './github/orgs';
 import { RepoDetail } from './github/repo-detail';
 import { RepoList } from './github/repo-list';
 import { ProfileView } from './github/social';
-import { FileDetail, IssueDetail, Notifications, PullDetail } from './github/thread-detail';
+import { IssueDetail, Notifications, PullDetail } from './github/thread-detail';
 
 export type GitHubTab = GitHubRepoTab;
 

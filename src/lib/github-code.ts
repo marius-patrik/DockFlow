@@ -87,16 +87,19 @@ export function monacoLanguageForPath(path: string): string {
   return LANGUAGE_BY_EXTENSION[extension] ?? 'plaintext';
 }
 
-export type FilePreviewKind =
-  | 'markdown'
-  | 'image'
-  | 'csv'
-  | 'notebook'
-  | 'pdf'
-  | 'code'
-  | 'binary';
+export type FilePreviewKind = 'markdown' | 'image' | 'csv' | 'notebook' | 'pdf' | 'code' | 'binary';
 
-const IMAGE_EXTENSIONS = new Set(['png', 'jpg', 'jpeg', 'gif', 'webp', 'svg', 'bmp', 'ico', 'avif']);
+const IMAGE_EXTENSIONS = new Set([
+  'png',
+  'jpg',
+  'jpeg',
+  'gif',
+  'webp',
+  'svg',
+  'bmp',
+  'ico',
+  'avif',
+]);
 
 /** How the file view renders a path before looking at its bytes. */
 export function filePreviewKind(path: string): FilePreviewKind {
@@ -181,8 +184,7 @@ export function parseNotebook(text: string, maxCells = 100): NotebookCell[] {
     const fallbackLanguage =
       parsed.metadata?.language_info?.name ?? parsed.metadata?.kernelspec?.language ?? null;
     return (parsed.cells ?? []).slice(0, maxCells).map((cell) => ({
-      type:
-        cell.cell_type === 'markdown' ? 'markdown' : cell.cell_type === 'raw' ? 'raw' : 'code',
+      type: cell.cell_type === 'markdown' ? 'markdown' : cell.cell_type === 'raw' ? 'raw' : 'code',
       source: Array.isArray(cell.source) ? cell.source.join('') : (cell.source ?? ''),
       language: cell.metadata?.language ?? fallbackLanguage,
     }));
@@ -198,10 +200,7 @@ export interface LanguageShare {
 }
 
 /** Language byte counts → sorted shares; tiny tails fold into "Other". */
-export function languageShares(
-  languages: Record<string, number>,
-  maxEntries = 8,
-): LanguageShare[] {
+export function languageShares(languages: Record<string, number>, maxEntries = 8): LanguageShare[] {
   const entries = Object.entries(languages)
     .filter(([, bytes]) => bytes > 0)
     .sort((a, b) => b[1] - a[1]);

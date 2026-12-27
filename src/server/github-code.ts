@@ -218,8 +218,7 @@ export const githubCodeProcedures = {
     )
     .query(async ({ ctx, input }) => {
       const octokit = await githubClient(ctx.headers, ctx.session.user.id);
-      const qualifier =
-        input.owner && input.repo ? ` repo:${input.owner}/${input.repo}` : '';
+      const qualifier = input.owner && input.repo ? ` repo:${input.owner}/${input.repo}` : '';
       const { data } = await runGithub(() =>
         octokit.rest.search.code({
           q: `${input.query}${qualifier}`,
@@ -236,9 +235,7 @@ export const githubCodeProcedures = {
           path: item.path,
           sha: item.sha,
           repoFullName: item.repository.full_name,
-          fragments: (
-            (item as { text_matches?: Array<{ fragment?: string }> }).text_matches ?? []
-          )
+          fragments: ((item as { text_matches?: Array<{ fragment?: string }> }).text_matches ?? [])
             .map((match) => match.fragment ?? '')
             .filter(Boolean)
             .slice(0, 3),
@@ -282,7 +279,10 @@ export const githubCodeProcedures = {
     .input(
       ownerRepoInput.extend({
         path: pathInput,
-        contentBase64: z.string().min(1).max(Math.ceil(MAX_UPLOAD_BYTES * 1.4)),
+        contentBase64: z
+          .string()
+          .min(1)
+          .max(Math.ceil(MAX_UPLOAD_BYTES * 1.4)),
         message: messageInput,
         branch: refInput.optional(),
         sha: shaInput.optional(),
