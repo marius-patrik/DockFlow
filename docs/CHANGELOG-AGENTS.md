@@ -1,5 +1,6 @@
 # Maintenance log (moved from AGENTS.md, autonomy phase 2 split)
 
+- 2026-12-27 autonomy: golden eval runner (`scripts/golden-eval.ts`) — validates/aggregates `docs/eval` results (20 tasks × 3, must-not regression, >10% drop), appends `docs/eval/runs.md`; unit tests 5/5.
 Append-only history of what landed, newest last. Rules live in
 `.agents/AGENTS.md`; this file is evidence, not instructions —
 do not load it as context unless tracing when something changed.
