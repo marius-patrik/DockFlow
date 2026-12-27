@@ -9,6 +9,12 @@ export const WHATS_NEW: WhatsNewEntry[] = [
   {
     date: '2026-12-27',
     title:
+      'SmartArt in Document: 24 layouts across list/process/cycle/hierarchy/relationship/matrix/pyramid/picture, text pane with promote/demote, colour schemes, styles, convert to text or shapes',
+    surface: 'Document → Insert → SmartArt',
+  },
+  {
+    date: '2026-12-27',
+    title:
       '3D Model UV editor: seam/smart/cube/cylinder/sphere/lightmap unwrap, island packing, multiple UV maps, glTF UV export',
     surface: '3D Model sidebar',
   },

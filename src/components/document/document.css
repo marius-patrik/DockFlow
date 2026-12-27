@@ -286,11 +286,13 @@
 
 /* Shapes & icons (Insert > Illustrations): block atom at real cm
    size; selection ring matches the object-selection highlight. */
-.dockflow-doc-editor .tiptap .dockflow-document-shape {
+.dockflow-doc-editor .tiptap .dockflow-document-shape,
+.dockflow-doc-editor .tiptap .dockflow-document-smartart {
   margin: 0.35em auto;
   cursor: pointer;
 }
-.dockflow-doc-editor .tiptap .dockflow-document-shape.ProseMirror-selectednode {
+.dockflow-doc-editor .tiptap .dockflow-document-shape.ProseMirror-selectednode,
+.dockflow-doc-editor .tiptap .dockflow-document-smartart.ProseMirror-selectednode {
   outline: 2px solid var(--primary);
   outline-offset: 2px;
   border-radius: 2px;

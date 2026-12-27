@@ -3061,3 +3061,14 @@ Older entries: `docs/maintenance-log-archive.md`.
   `blender.uv*` procedures auto-MCP; glTF TEXCOORD_0 from the
   render UV map; UV editor section in the panel sidebar (island
   canvas + operators); unit tests 14/14 + blender-smoke.
+
+- 2026-12-27: Document parity SmartArt slice (§3 Illustrations):
+  24 layouts (8 Word categories × 3) as pure engine
+  `src/lib/document/smartart.ts` (junk-repair item-tree model,
+  computed geometry, deterministic SVG, 6 colour schemes, 4 styles,
+  text-pane add/remove/move/promote/demote, reset, convert to
+  text/shapes), block atom node + SmartArt bar (category gallery,
+  text pane, layout/colours/style/size/alt), server
+  `document.insert.smartArtCatalogue/smartArt` auto-MCP, Typst
+  marker + outline box fallback round-trip (real compile verified),
+  EN/CS/SK. 3 parity boxes flipped (112 checked / 677 remain).

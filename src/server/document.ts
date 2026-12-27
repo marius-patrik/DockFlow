@@ -40,6 +40,16 @@ import {
   searchIcons,
   shapeSvg,
 } from '../lib/document/shapes';
+import {
+  normalizeSmartArt,
+  SMARTART_CATEGORIES,
+  SMARTART_COLOUR_SCHEMES,
+  SMARTART_LAYOUTS,
+  SMARTART_STYLES,
+  smartArtSvg,
+  smartArtToShapes,
+  smartArtToText,
+} from '../lib/document/smartart';
 import { normalizeCustomStyles } from '../lib/document/styles';
 import { assertWriteBaseCurrent } from './assert-write-base-current';
 import { jsonValueWithinBytes } from './bounded-json';
@@ -604,6 +614,27 @@ export const documentRouter = t.router({
     icons: protectedProcedure
       .input(z.object({ query: z.string().max(200).optional() }))
       .query(({ input }) => ({ icons: searchIcons(input.query ?? '') })),
+    /** Insert > Illustrations > SmartArt (docs/plans/document-smartart.md). */
+    smartArtCatalogue: protectedProcedure.query(() => ({
+      categories: SMARTART_CATEGORIES,
+      layouts: SMARTART_LAYOUTS,
+      colourSchemes: SMARTART_COLOUR_SCHEMES,
+      styles: SMARTART_STYLES,
+    })),
+    smartArt: protectedProcedure
+      .input(z.object({ smartart: z.unknown() }))
+      .mutation(({ input }) => {
+        if (JSON.stringify(input.smartart ?? null).length > 60_000) {
+          throw new TRPCError({ code: 'BAD_REQUEST', message: 'SmartArt graphic is too large.' });
+        }
+        const smartart = normalizeSmartArt(input.smartart);
+        return {
+          smartart,
+          svg: smartArtSvg(smartart),
+          text: smartArtToText(smartart),
+          shapes: smartArtToShapes(smartart),
+        };
+      }),
     convertTableToText: protectedProcedure
       .input(
         z.object({

@@ -72,6 +72,7 @@ import {
 } from '@/components/document/DocumentLinksBar';
 import { DocumentPictureBar, preparePictureNode } from '@/components/document/DocumentPictureBar';
 import { DocumentShapesBar } from '@/components/document/DocumentShapesBar';
+import { DocumentSmartArtBar } from '@/components/document/DocumentSmartArtBar';
 import { DocumentTableBar } from '@/components/document/DocumentTableBar';
 import {
   autoFormatDocument,
@@ -88,6 +89,7 @@ import {
 import { DocumentLink } from '@/components/document/link-extension';
 import { PictureImage } from '@/components/document/picture-extension';
 import { DocumentShapeNode } from '@/components/document/shape-extension';
+import { DocumentSmartArtNode } from '@/components/document/smartart-extension';
 import { HoverAnimatedIcon, toolbarAnimatedIcon } from '@/components/pdf/animated-icon';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -890,6 +892,7 @@ export function WysiwygEditor({
   const undoGroupRef = useRef<{ label: string; at: number }>({ label: '', at: 0 });
   const [linksTab, setLinksTab] = useState<DocumentLinksTab | null>(null);
   const [shapesTab, setShapesTab] = useState<'shapes' | 'icons' | null>(null);
+  const [smartArtOpen, setSmartArtOpen] = useState(false);
   const [showMarks, setShowMarks] = useState(false);
   const [sortHeaderRow, setSortHeaderRow] = useState(false);
   // Transient content bars opened from toolbar actions (link/find pattern):
@@ -965,6 +968,7 @@ export function WysiwygEditor({
       ListFormatExtension,
       PictureImage.configure({ allowBase64: true }),
       DocumentShapeNode,
+      DocumentSmartArtNode,
       TableKit.configure({ table: { resizable: true } }),
       TaskList,
       TaskItem.configure({ nested: true }),
@@ -3107,6 +3111,12 @@ export function WysiwygEditor({
                 onSelect: () => setShapesTab('shapes'),
               },
               {
+                id: 'document.insert.smartart',
+                label: t('document.smartArt', 'SmartArt'),
+                checked: smartArtOpen,
+                onSelect: () => setSmartArtOpen(true),
+              },
+              {
                 id: 'document.insert.icons',
                 label: t('document.icons', 'Icons'),
                 checked: shapesTab === 'icons',
@@ -3560,6 +3570,9 @@ export function WysiwygEditor({
       ) : null}
       {toolBar === 'picture' && editor ? (
         <DocumentPictureBar editor={editor} onClose={() => setToolBar(null)} />
+      ) : null}
+      {smartArtOpen && editor ? (
+        <DocumentSmartArtBar editor={editor} onClose={() => setSmartArtOpen(false)} />
       ) : null}
       {shapesTab && editor ? (
         <DocumentShapesBar
