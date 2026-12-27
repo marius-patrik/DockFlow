@@ -1017,5 +1017,52 @@ check(
   applyDataSet(varDoc, { ...captured, values: { v1: false } }).nodes[0].visible === false,
 );
 
+// Slice 9: 3D effects, web/export, workspaces, accessibility.
+const { evaluateThreeD } = await import('../src/lib/illustrator/three-d');
+const { defaultEffect: defaultEffect9 } = await import('../src/lib/illustrator/effect-catalog');
+const { planArtboardExports, quantizePalette, slicesFromGuides } = await import(
+  '../src/lib/illustrator/web-export'
+);
+const { illustratorWebProcedures } = await import('../src/server/illustrator-web');
+check(
+  'slice-9 procedures present for MCP projection',
+  'exportForScreens' in illustratorWebProcedures &&
+    'exportAssets' in illustratorWebProcedures &&
+    'makeSlices' in illustratorWebProcedures &&
+    'saveForWeb' in illustratorWebProcedures &&
+    'exportIcons' in illustratorWebProcedures &&
+    'batchExport' in illustratorWebProcedures &&
+    'reExport' in illustratorWebProcedures &&
+    'copyAsSvg' in illustratorWebProcedures &&
+    'pasteSvg' in illustratorWebProcedures &&
+    'accessibility' in illustratorWebProcedures &&
+    'workspaceData' in illustratorWebProcedures,
+);
+const rect9 = [
+  {
+    closed: true,
+    anchors: [
+      { point: { x: 0, y: 0 } },
+      { point: { x: 100, y: 0 } },
+      { point: { x: 100, y: 80 } },
+      { point: { x: 0, y: 80 } },
+    ],
+  },
+];
+check(
+  '3d extrude faces',
+  evaluateThreeD(rect9, defaultEffect9('3d-extrude') as never).some((f) => f.role === 'front'),
+);
+check('3d revolve faces', evaluateThreeD(rect9, defaultEffect9('3d-revolve') as never).length > 50);
+check(
+  'export for screens plan',
+  planArtboardExports(slice7Doc, {}).some((plan) => plan.filename.endsWith('@2x.png')),
+);
+check(
+  'save for web palette',
+  quantizePalette(['#ff0000', '#00ff00', '#0000ff'], 2, 'perceptual').palette.length === 2,
+);
+check('slices from guides', slicesFromGuides(slice7Doc).length >= 1);
+
 if (failures) process.exit(1);
 console.log('illustrator smoke: all ok');
