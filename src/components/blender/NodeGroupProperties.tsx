@@ -1,4 +1,6 @@
 import { useId, useMemo, useState } from 'react';
+import { useTranslation } from 'react-i18next';
+import { FormErrorSummary, focusFormField, RequiredMark } from '@/components/FormErrorSummary';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { hexToLinear, linearToHex } from '@/lib/blender/materials';
@@ -17,6 +19,7 @@ import type {
   Vec3,
 } from '@/lib/blender/scene-types';
 import { searchShaderNodes } from '@/lib/blender/shader-nodes';
+import { collectFormErrors } from '@/lib/form-errors/collect-form-errors';
 
 /** Node groups (slice 25, §8): group data-block list with user
  * counts, create-from-selected, instance/ungroup/make-single-user,
@@ -43,8 +46,35 @@ export function NodeGroupProperties({ document, material, selectedNode, onGroupO
   const [addNodeType, setAddNodeType] = useState('rgb');
   const [importText, setImportText] = useState('');
   const [importError, setImportError] = useState('');
+  const [importSubmitted, setImportSubmitted] = useState(false);
+  const { t } = useTranslation();
   const socketNameId = useId();
   const importId = useId();
+  const importErrors = importSubmitted
+    ? collectFormErrors([
+        {
+          fieldId: importId,
+          label: 'Import group JSON',
+          message: !importText.trim() ? t('formFieldRequired') : importError || null,
+        },
+      ])
+    : [];
+  const submitImport = (mode: 'append' | 'link') => {
+    setImportSubmitted(true);
+    if (!importText.trim()) {
+      focusFormField(importId);
+      return;
+    }
+    try {
+      const asset = JSON.parse(importText) as unknown;
+      setImportError('');
+      setImportSubmitted(false);
+      onGroupOperator('import', { asset, importMode: mode, source: 'imported JSON' });
+    } catch {
+      setImportError('Import text is not valid JSON.');
+      focusFormField(importId);
+    }
+  };
   const group = groups.find((g) => g.id === selectedGroupId) ?? groups[0] ?? null;
   const selectedInstance = selectedNode?.type === 'group' ? selectedNode : null;
   const canGroupSelected =
@@ -452,37 +482,30 @@ export function NodeGroupProperties({ document, material, selectedNode, onGroupO
 
       <label htmlFor={importId} className="block text-xs text-muted-foreground">
         Import group JSON
+        <RequiredMark />
         <textarea
           id={importId}
-          aria-label="Import group JSON"
+          aria-required="true"
+          aria-invalid={importErrors.length > 0}
+          aria-describedby={importErrors.length ? `${importId}-error` : undefined}
           className="h-16 w-full rounded-md border border-input bg-background px-2 py-1 text-xs"
           value={importText}
-          onChange={(e) => setImportText(e.target.value)}
+          onChange={(e) => {
+            setImportText(e.target.value);
+            setImportError('');
+          }}
           placeholder='{"format":"dockflow-node-group",…}'
         />
       </label>
-      {importError && <p className="text-xs text-destructive">{importError}</p>}
+      {importErrors.length > 0 && (
+        <p id={`${importId}-error`} className="text-xs text-destructive">
+          {importErrors[0]?.message}
+        </p>
+      )}
+      <FormErrorSummary errors={importErrors} />
       <div className="flex gap-1">
         {(['append', 'link'] as const).map((mode) => (
-          <Button
-            key={mode}
-            size="sm"
-            variant="outline"
-            disabled={!importText.trim()}
-            onClick={() => {
-              try {
-                const asset = JSON.parse(importText) as unknown;
-                setImportError('');
-                onGroupOperator('import', {
-                  asset,
-                  importMode: mode,
-                  source: 'imported JSON',
-                });
-              } catch {
-                setImportError('Import text is not valid JSON.');
-              }
-            }}
-          >
+          <Button key={mode} size="sm" variant="outline" onClick={() => submitImport(mode)}>
             {mode === 'append' ? 'Append' : 'Link'}
           </Button>
         ))}
