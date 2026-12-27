@@ -21,6 +21,7 @@ import { FootprintEditor } from '@/components/kicad/FootprintEditor';
 import { OutputsPanel } from '@/components/kicad/OutputsPanel';
 import { SimulationPanel } from '@/components/kicad/SimulationPanel';
 import { SymbolEditor } from '@/components/kicad/SymbolEditor';
+import { TransferPanel } from '@/components/kicad/TransferPanel';
 import { PanelSidebar } from '@/components/PanelSidebar';
 import { PanelEmpty, SignInRequired } from '@/components/PanelStates';
 import { Button } from '@/components/ui/button';
@@ -79,7 +80,15 @@ export function KicadPanel() {
   const [schematic, setSchematic] = useState<Schematic>(() => emptySchematic());
   const [board, setBoard] = useState<Board>(() => emptyBoard());
   const [subEditor, setSubEditor] = useState<
-    'schematic' | 'pcb' | 'symbol' | 'footprint' | '3d' | 'calculators' | 'simulation' | 'outputs'
+    | 'schematic'
+    | 'pcb'
+    | 'symbol'
+    | 'footprint'
+    | '3d'
+    | 'calculators'
+    | 'simulation'
+    | 'outputs'
+    | 'transfer'
   >('schematic');
   const [tool, setTool] = useState<Tool>('select');
   const [placing, setPlacing] = useState<SymbolDef | null>(null);
@@ -531,6 +540,7 @@ export function KicadPanel() {
             'calculators',
             'simulation',
             'outputs',
+            'transfer',
           ] as const
         ).map((mode) => (
           <Button
@@ -579,6 +589,13 @@ export function KicadPanel() {
         />
       ) : subEditor === 'outputs' ? (
         <OutputsPanel board={board} schematic={schematic} />
+      ) : subEditor === 'transfer' ? (
+        <TransferPanel
+          board={board}
+          schematic={schematic}
+          onBoard={setBoard}
+          onSchematic={setSchematic}
+        />
       ) : subEditor === 'simulation' ? (
         <SimulationPanel schematic={schematic} accountKey={session?.user?.id ?? 'anonymous'} />
       ) : subEditor === 'symbol' ? (

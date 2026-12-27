@@ -101,6 +101,7 @@ import { schematicInput, schematicText, toSchematic } from './kicad-schematic-in
 import { kicadSetupRouter } from './kicad-setup';
 import { kicadSpiceRouter } from './kicad-spice';
 import { kicadSymbolRouter } from './kicad-symbol';
+import { kicadTransferRouter } from './kicad-transfer';
 import { kicadView3dRouter } from './kicad-view3d';
 import { protectedProcedure, t } from './procedure';
 
@@ -424,6 +425,7 @@ export const kicadRouter = t.router({
       .mutation(({ input }) => ({ lines: ratsnest(toBoard(input.board)) })),
   }),
   output: kicadOutputRouter,
+  transfer: kicadTransferRouter,
   calculator: t.router({
     trackWidth: protectedProcedure
       .input(
