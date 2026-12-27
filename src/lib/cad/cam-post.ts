@@ -246,7 +246,12 @@ export function postProcessCam(input: {
     push('%');
     push(`O${program} ${comment(input.setup.name) ?? ''}`.trim());
   } else push(comment(`${input.setup.name} - ${postId} post`));
-  push('G21 G90 G17 G40 G49 G80');
+  const isLathe = machineDef.kind === 'turn' || machineDef.kind === 'mill-turn';
+  push(isLathe ? 'G21 G90 G40 G80' : 'G21 G90 G17 G40 G49 G80');
+  if (input.setup.lathe)
+    push(
+      `G50 S${input.setup.lathe.maxSpindleRpm} ${comment(`chuck ${input.setup.lathe.chuckDiameterMm}mm, stock ${input.setup.lathe.stockDiameterMm}x${input.setup.lathe.stockLengthMm}mm`) ?? ''}`.trim(),
+    );
   push(input.setup.wcs.offsetCode ?? 'G54');
 
   let currentTool: string | null = null;
@@ -268,6 +273,26 @@ export function postProcessCam(input: {
         ? `G41 D${op.toolNumber}`
         : null;
 
+    if (op.probe && canned) {
+      push('G65 P9832 (probe on)');
+      for (const macro of op.probe.macros) push(macro);
+      push('G65 P9833 (probe off)');
+      continue;
+    }
+    if (op.turning?.cycle === 'thread' && canned) {
+      const pitch = op.turning.pitchMm ?? 1.5;
+      push(
+        `G76 P010060 Q50 R50 (thread ${op.turning.starts ?? 1} start, ${op.turning.infeed ?? 'modified-flank'} infeed)`,
+      );
+      push(
+        `G76 X${fmt(Math.min(...op.moves.filter((m) => m.type !== 'rapid').map((m) => m.x)))} Z${fmt(Math.max(...op.moves.map((m) => m.z)))} P${Math.round(613 * pitch)} Q200 F${pitch}`,
+      );
+      continue;
+    }
+    if (op.turning?.cycle === 'transfer') {
+      for (const event of op.turning.events ?? []) push(comment(event));
+      push('M110 (sub-chuck grip)');
+    }
     if (op.drill && canned) {
       const cycleCode =
         op.drill.cycle === 'peck'
@@ -294,9 +319,20 @@ export function postProcessCam(input: {
 
     let lastFeed: number | null = null;
     let compensationApplied = false;
+    const rotary = (move: (typeof op.moves)[number]) =>
+      `${move.aDeg !== undefined ? ` A${fmt(move.aDeg)}` : ''}${move.bDeg !== undefined ? ` B${fmt(move.bDeg)}` : ''}${move.cDeg !== undefined ? ` C${fmt(move.cDeg)}` : ''}`;
+    const latheOp =
+      op.turning !== undefined ||
+      op.kind.startsWith('turn-') ||
+      op.kind === 'groove-part' ||
+      op.kind === 'live-tool' ||
+      op.kind === 'subspindle-transfer';
     for (const move of op.moves) {
+      const coords = latheOp
+        ? `X${fmt(move.x)} Z${fmt(move.z)}`
+        : `X${fmt(move.x)} Y${fmt(move.y)} Z${fmt(move.z)}`;
       if (move.type === 'rapid') {
-        push(`G0 X${fmt(move.x)} Y${fmt(move.y)} Z${fmt(move.z)}`);
+        push(`G0 ${coords}${rotary(move)}`);
         continue;
       }
       const feed = move.feedMmMin ?? op.feedMmMin;
@@ -304,8 +340,9 @@ export function postProcessCam(input: {
       lastFeed = feed;
       const compText = compensation && !compensationApplied ? ` ${compensation}` : '';
       compensationApplied = true;
-      push(`G1 X${fmt(move.x)} Y${fmt(move.y)} Z${fmt(move.z)}${feedText}${compText}`);
+      push(`G1 ${coords}${rotary(move)}${feedText}${compText}`);
     }
+    if (op.turning?.cycle === 'transfer') push('M111 (part eject)');
     if (compensation) push('G40');
   }
 
