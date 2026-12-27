@@ -3105,3 +3105,15 @@ Older entries: `docs/maintenance-log-archive.md`.
   `src/lib/music-settings-depth.ts`, EN/CS/SK, unit 9/9,
   `scripts/music-settings-depth-smoke.ts` all ok. 4 parity boxes
   flipped (213 checked / 275 open).
+- 2026-12-27: Document Charts (§3 Illustrations, plan
+  `docs/plans/document-charts.md`): 26-type catalogue
+  (column/bar/line/area/pie/doughnut/scatter/bubble/radar/
+  histogram/box-whisker/waterfall/funnel/treemap/sunburst/stock/
+  surface/tile-map/combo) as pure engine `src/lib/document/chart.ts`
+  + deterministic SVG `chart-svg.ts`, block atom node, Chart bar
+  (type gallery, embedded data grid + paste TSV/CSV/JSON, elements,
+  Quick Layouts, colour schemes/styles, axis + series formatting,
+  category/series filters, linked workspace data refresh),
+  `document.insert.chartCatalogue/chart/chartRefreshLink`
+  auto-MCP, Typst marker round-trip, EN/CS/SK. Unit 11/11.
+  8 parity boxes flipped (120 checked / 669 remain).
