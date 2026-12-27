@@ -29,6 +29,7 @@ import {
   MusicLibraryView,
 } from '@/components/music/music-library-views';
 import { MusicMetadataEditor } from '@/components/music/music-metadata-editor';
+import { MusicNowPlayingView } from '@/components/music/music-now-playing';
 import { MusicPlaybackControls } from '@/components/music/music-playback-controls';
 import { MusicPodcastView, type PlayableEpisode } from '@/components/music/music-podcast-view';
 import { MusicPlaylistView, MusicQueueView } from '@/components/music/music-queue-playlist-views';
@@ -62,6 +63,7 @@ import {
   previousQueueIndex,
 } from '@/lib/music-queue';
 import { parseSmartPlaylistRules } from '@/lib/music-smart-playlist';
+import { parseVisualizerPrefs } from '@/lib/music-visualizer';
 import type { MusicStatsPeriod } from '@/lib/music-stats';
 import { useToolbarContributions } from '@/lib/toolbar';
 import { useTRPC } from '@/lib/trpc';
@@ -102,15 +104,17 @@ export function MusicPanel() {
   const graphRef = useRef<{
     ctx: AudioContext;
     gain: GainNode;
+    analyser: AnalyserNode;
     filters: BiquadFilterNode[];
   } | null>(null);
   const fileRef = useRef<HTMLInputElement | null>(null);
   const [residency, setResidency] = useState<'client' | 'server'>('server');
   const [queue, setQueue] = useState<MusicQueueState>(emptyQueue);
   const [view, setView] = useState<
-    'browse' | 'queue' | 'stats' | 'radio' | 'podcasts' | MusicLibrarySection | number
+    'browse' | 'queue' | 'stats' | 'radio' | 'podcasts' | 'now' | MusicLibrarySection | number
   >('browse');
   const [positionMs, setPositionMs] = useState(0);
+  const [durationMs, setDurationMs] = useState(0);
   const [prefs, setPrefs] = useState<PlaybackPrefs>(() =>
     parsePlaybackPrefs(localStorage.getItem('dockflow.music.playback')),
   );
@@ -182,6 +186,10 @@ export function MusicPanel() {
     ...trpc.music.statistics.queryOptions({ period: statsPeriod }),
     enabled: Boolean(session) && view === 'stats',
   });
+  const waveform = useQuery({
+    ...trpc.music.waveform.queryOptions({ trackId: nowPlaying?.trackId ?? 0, buckets: 240 }),
+    enabled: Boolean(session) && view === 'now' && nowPlaying?.trackId != null,
+  });
   const searchedHistory = useQuery({
     ...trpc.music.history.queryOptions({ limit: 200, query: historyQuery, period: statsPeriod }),
     enabled: Boolean(session) && view === 'stats',
@@ -222,7 +230,9 @@ export function MusicPanel() {
     [queryClient, trpc],
   );
 
-  /** WebAudio graph: media element -> 10-band EQ -> gain -> destination. */
+  const getAnalyser = useCallback(() => graphRef.current?.analyser ?? null, []);
+
+  /** WebAudio graph: media -> 10-band EQ -> gain -> analyser -> destination. */
   const ensureGraph = useCallback(() => {
     if (graphRef.current || !audioRef.current) return;
     try {
@@ -242,8 +252,11 @@ export function MusicPanel() {
         node.connect(filter);
         node = filter;
       }
-      node.connect(gain).connect(ctx.destination);
-      graphRef.current = { ctx, gain, filters };
+      const analyser = ctx.createAnalyser();
+      analyser.fftSize = 2048;
+      analyser.smoothingTimeConstant = 0.78;
+      node.connect(gain).connect(analyser).connect(ctx.destination);
+      graphRef.current = { ctx, gain, analyser, filters };
     } catch {
       /* element plays directly */
     }
@@ -290,6 +303,18 @@ export function MusicPanel() {
     (track: Playable) => {
       setNowPlaying(track);
       setPositionMs(0);
+      setDurationMs(0);
+      if (
+        document.hidden &&
+        'Notification' in window &&
+        Notification.permission === 'granted' &&
+        parseVisualizerPrefs(localStorage.getItem('dockflow.music.visualizer'))
+          .notifyOnTrackChange
+      )
+        new Notification(track.title, {
+          body: track.artist,
+          icon: track.artworkUrl ?? undefined,
+        });
       setAbLoop({ aSec: null, bSec: null });
       if (!track.live && !track.episodeId && !privateRef.current)
         recordRef.current({
@@ -682,6 +707,7 @@ export function MusicPanel() {
           <p className="text-sm font-medium">{t('music.library')}</p>
           {(
             [
+              'now',
               'browse',
               'songs',
               'albums',
@@ -789,11 +815,23 @@ export function MusicPanel() {
       <main className="flex min-w-0 flex-1 flex-col overflow-y-auto p-4">
         {nowPlaying && (
           <div className="mb-4 flex items-center gap-3 rounded-lg border p-3">
-            {nowPlaying.artworkUrl && (
-              <img src={nowPlaying.artworkUrl} alt="" className="size-14 rounded" />
-            )}
+            <button type="button" aria-label={t('music.now')} onClick={() => setView('now')}>
+              {nowPlaying.artworkUrl ? (
+                <img src={nowPlaying.artworkUrl} alt="" className="size-14 rounded" />
+              ) : (
+                <span className="flex size-14 items-center justify-center rounded bg-muted">
+                  <Music2 className="size-6" />
+                </span>
+              )}
+            </button>
             <div className="min-w-0 flex-1">
-              <p className="truncate font-medium">{nowPlaying.title}</p>
+              <button
+                type="button"
+                className="block max-w-full truncate text-left font-medium hover:underline"
+                onClick={() => setView('now')}
+              >
+                {nowPlaying.title}
+              </button>
               <p className="truncate text-sm text-muted-foreground">{nowPlaying.artist}</p>
               {/* biome-ignore lint/a11y/useMediaCaption: music playback; lyrics render as text in the panel below */}
               <audio
@@ -807,6 +845,8 @@ export function MusicPanel() {
                   setBuffering(false);
                 }}
                 onLoadedMetadata={(event) => {
+                  if (Number.isFinite(event.currentTarget.duration))
+                    setDurationMs(event.currentTarget.duration * 1000);
                   if (nowPlaying.resumeSec) event.currentTarget.currentTime = nowPlaying.resumeSec;
                 }}
                 onPause={(event) => {
@@ -841,6 +881,7 @@ export function MusicPanel() {
                 onTimeUpdate={(event) => {
                   const audio = event.currentTarget;
                   setPositionMs(audio.currentTime * 1000);
+                  if (Number.isFinite(audio.duration)) setDurationMs(audio.duration * 1000);
                   if (nowPlaying.episodeId && Date.now() - episodeProgressSavedAt.current > 10_000)
                     saveEpisodeProgress(audio);
                   const jump = abLoopJump(abLoop, audio.currentTime);
@@ -923,6 +964,60 @@ export function MusicPanel() {
             </div>
           </div>
         )}
+
+        {view === 'now' &&
+          (nowPlaying ? (
+            <div className="mb-4">
+              <MusicNowPlayingView
+                track={nowPlaying}
+                playing={playing}
+                positionMs={positionMs}
+                durationMs={durationMs}
+                favourite={
+                  nowPlaying.trackId != null
+                    ? Boolean(libraryById.get(nowPlaying.trackId)?.favourite)
+                    : false
+                }
+                playlists={(playlists.data ?? [])
+                  .filter((playlist) => playlist.kind !== 'smart')
+                  .map((playlist) => ({ id: playlist.id, name: playlist.name }))}
+                waveformPeaks={waveform.data?.peaks ?? []}
+                lyrics={lyrics.data}
+                lyricsLoading={lyrics.isFetching}
+                getAnalyser={getAnalyser}
+                onToggle={toggle}
+                onStep={(direction) => stepQueue(direction)}
+                onSeek={(sec) => {
+                  if (audioRef.current) audioRef.current.currentTime = Math.max(0, sec);
+                }}
+                onFavourite={() => {
+                  if (nowPlaying.trackId == null) return;
+                  const current = libraryById.get(nowPlaying.trackId);
+                  favourite.mutate(
+                    { id: nowPlaying.trackId, favourite: !current?.favourite },
+                    { onSuccess: () => void invalidateLibrary() },
+                  );
+                }}
+                onAddToPlaylist={(playlistId) => {
+                  if (nowPlaying.trackId == null) return;
+                  addToPlaylist.mutate(
+                    { id: playlistId, trackIds: [nowPlaying.trackId] },
+                    {
+                      onSuccess: () => {
+                        void invalidatePlaylists();
+                        toast.add({ type: 'success', title: t('music.addedToPlaylist') });
+                      },
+                    },
+                  );
+                }}
+                onGoArtist={() => setView('artists')}
+                onGoAlbum={() => setView('albums')}
+                onOpenQueue={() => setView('queue')}
+              />
+            </div>
+          ) : (
+            <p className="mb-4 text-sm text-muted-foreground">{t('music.nowEmpty')}</p>
+          ))}
 
         {metadataTracks && (
           <MusicMetadataEditor
