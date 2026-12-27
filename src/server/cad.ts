@@ -170,6 +170,7 @@ import {
   resolveCadDesignAccess,
 } from './cad-collaboration';
 import { cadDocumentsRouter } from './cad-documents';
+import { cadImportRouter } from './cad-import';
 import {
   accessibilityInput,
   camGeometryInput,
@@ -870,6 +871,28 @@ export const cadRouter = t.router({
     .mutation(async ({ input }) => {
       const result = await kernel<CadRecomputeResult & { stepBase64: string }>({
         op: 'importStep',
+        dataBase64: input.dataBase64,
+      });
+      return { name: input.name, ...result };
+    }),
+  exportIges: protectedProcedure
+    .input(z.object({ document: designInput }))
+    .mutation(async ({ input }) =>
+      kernel<{ dataBase64: string; mass: CadMassProperties }>({
+        op: 'exportIges',
+        design: prepareDesign(input.document as CadDesign),
+      }),
+    ),
+  importIges: protectedProcedure
+    .input(
+      z.object({
+        name: z.string().trim().min(1).max(200),
+        dataBase64: z.string().max(MAX_STEP_BASE64),
+      }),
+    )
+    .mutation(async ({ input }) => {
+      const result = await kernel<CadRecomputeResult & { igesBase64: string }>({
+        op: 'importIges',
         dataBase64: input.dataBase64,
       });
       return { name: input.name, ...result };
@@ -2490,4 +2513,5 @@ export const cadRouter = t.router({
   versioning: cadVersioningRouter,
   /** Collaboration (§1): shares, links, presence, comments, lock, offline sync. */
   collaboration: cadCollaborationRouter,
+  import: cadImportRouter,
 });

@@ -3,7 +3,7 @@
 
 Protocol: one JSON request per stdin line {id, op, ...}, one JSON response
 per stdout line {id, ok, result|error}. Ops: health, recompute,
-exportStep, importStep. Units are millimetres throughout.
+exportStep, importStep, exportIges, importIges. Units are mm.
 
 The design document is a feature program (docs/plans/fusion360-editor.md):
 sketch, extrude, revolve, primitive, fillet, chamfer, shell, draft, hole,
@@ -71,6 +71,8 @@ from OCP.STEPControl import (
     STEPControl_Reader,
     STEPControl_Writer,
 )
+from OCP.IGESControl import IGESControl_Reader, IGESControl_Writer
+from OCP.ShapeFix import ShapeFix_Shape
 from OCP.BRepExtrema import BRepExtrema_DistShapeShape
 from OCP.TopAbs import TopAbs_EDGE, TopAbs_FACE, TopAbs_REVERSED, TopAbs_SHELL
 from OCP.TopoDS import TopoDS_Compound
@@ -1555,6 +1557,8 @@ def apply_feature(shape, feature, sketches, planes=None, design=None):
         )
     if kind == "primitive":
         return combine(shape, primitive_tool(feature), feature.get("operation", "join"))
+    if kind == "import":
+        return combine(shape, import_tool(feature), feature.get("operation", "new"))
     if kind == "sweep":
         return combine(shape, sweep_tool(feature, sketches, planes), feature.get("operation", "join"))
     if kind == "loft":
@@ -1744,6 +1748,111 @@ def import_step(data_base64):
 
 
 
+def import_iges(data_base64):
+    raw = base64.b64decode(data_base64, validate=True)
+    if len(raw) > 64 * 1024 * 1024:
+        raise ValueError("IGES file exceeds 64 MB")
+    with tempfile.NamedTemporaryFile(suffix=".iges", delete=False) as tmp:
+        tmp.write(raw)
+        path = tmp.name
+    try:
+        reader = IGESControl_Reader()
+        if reader.ReadFile(path) != IFSelect_ReturnStatus.IFSelect_RetDone:
+            raise ValueError("IGES import failed: unreadable file")
+        reader.TransferRoots()
+        shape = reader.OneShape()
+        if shape is None or shape.IsNull():
+            raise ValueError("IGES import produced no shape")
+        return shape
+    finally:
+        os.unlink(path)
+
+
+def export_iges(shape):
+    Interface_Static.SetCVal_s("write.iges.unit", "MM")
+    writer = IGESControl_Writer()
+    writer.AddShape(shape)
+    writer.ComputeModel()
+    with tempfile.NamedTemporaryFile(suffix=".iges", delete=False) as tmp:
+        path = tmp.name
+    try:
+        if not writer.Write(path):
+            raise ValueError("IGES export failed in kernel")
+        with open(path, "rb") as fh:
+            return base64.b64encode(fh.read()).decode("ascii")
+    finally:
+        os.unlink(path)
+
+
+def heal_shape(shape, tolerance):
+    """ShapeFix pass: stitch free edges/shells within tolerance."""
+    fixer = ShapeFix_Shape(shape)
+    if tolerance:
+        fixer.SetPrecision(float(tolerance))
+    fixer.Perform()
+    fixed = fixer.Shape()
+    return fixed if fixed is not None and not fixed.IsNull() else shape
+
+
+def mesh_shape(mesh, tolerance):
+    """Sew stored triangles into a shell; solid when closed."""
+    import struct
+
+    positions_raw = base64.b64decode(mesh["positionsBase64"], validate=True)
+    indices_raw = base64.b64decode(mesh["indicesBase64"], validate=True)
+    positions = struct.unpack("<%df" % (len(positions_raw) // 4), positions_raw)
+    indices = struct.unpack("<%dI" % (len(indices_raw) // 4), indices_raw)
+    sewing = BRepBuilderAPI_Sewing(float(tolerance or 1e-4), True, True, True, False)
+    for triangle in range(len(indices) // 3):
+        points = []
+        for corner in range(3):
+            vertex = indices[triangle * 3 + corner] * 3
+            points.append(
+                gp_Pnt(positions[vertex], positions[vertex + 1], positions[vertex + 2])
+            )
+        wire_builder = BRepBuilderAPI_MakeWire()
+        for corner in range(3):
+            wire_builder.Add(
+                BRepBuilderAPI_MakeEdge(points[corner], points[(corner + 1) % 3]).Edge()
+            )
+        sewing.Add(BRepBuilderAPI_MakeFace(wire_builder.Wire(), True).Face())
+    sewing.Perform()
+    shape = sewing.SewedShape()
+    if shape is None or shape.IsNull():
+        raise ValueError("mesh import produced no shape")
+    # Closed shell -> solid so booleans/mass behave.
+    explorer = TopExp_Explorer(shape, TopAbs_SHELL)
+    if explorer.More():
+        shell = TopoDS.Shell(explorer.Current())
+        maker = BRepBuilderAPI_MakeSolid(shell)
+        if maker.IsDone():
+            solid = maker.Solid()
+            props = GProp_GProps()
+            BRepGProp.VolumeProperties_s(solid, props)
+            if props.Mass() < 0:
+                solid.Reverse()
+            return solid
+    return shape
+
+
+def import_tool(feature):
+    """Imported base feature (parity §1): STEP/IGES bytes re-read by
+    OCCT, mesh triangles sewn; heal option runs ShapeFix/stitching."""
+    tolerance = float(feature.get("stitchToleranceMm") or 0)
+    fmt = feature.get("format")
+    if fmt == "step":
+        shape = import_step(feature["dataBase64"])
+    elif fmt == "iges":
+        shape = import_iges(feature["dataBase64"])
+    elif feature.get("mesh"):
+        return mesh_shape(feature["mesh"], tolerance or 1e-4)
+    else:
+        raise ValueError(f"import feature {feature.get('name')} has no geometry payload")
+    if feature.get("healed"):
+        shape = heal_shape(shape, tolerance)
+    return shape
+
+
 def assembly_shape(request):
     """Assembly (parity §8): each instance recomputes its definition
     feature program once (cached by definition id), is placed by its
@@ -1854,9 +1963,21 @@ def handle(request):
         return {"dataBase64": export_step(shape), "mass": mass_properties(shape)}
     if op == "importStep":
         shape = import_step(request["dataBase64"])
+        if request.get("heal"):
+            shape = heal_shape(shape, float(request.get("stitchToleranceMm") or 0))
         result = shape_result(shape)
         result["stepBase64"] = export_step(shape)
         return result
+    if op == "importIges":
+        shape = import_iges(request["dataBase64"])
+        if request.get("heal"):
+            shape = heal_shape(shape, float(request.get("stitchToleranceMm") or 0))
+        result = shape_result(shape)
+        result["igesBase64"] = export_iges(shape)
+        return result
+    if op == "exportIges":
+        shape, _ = recompute_shape(request["design"])
+        return {"dataBase64": export_iges(shape), "mass": mass_properties(shape)}
     raise ValueError(f"unknown op: {op}")
 
 
