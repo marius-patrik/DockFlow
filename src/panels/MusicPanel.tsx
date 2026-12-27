@@ -39,10 +39,14 @@ import {
   MusicLibraryView,
 } from '@/components/music/music-library-views';
 import { MusicMetadataEditor } from '@/components/music/music-metadata-editor';
-import { MusicNowPlayingView } from '@/components/music/music-now-playing';
 import { MusicOfflineView } from '@/components/music/music-offline-view';
 
 // Slice 25: heavy/rare views stay out of the initial panel chunk.
+const MusicNowPlayingView = lazy(() =>
+  import('@/components/music/music-now-playing').then((module) => ({
+    default: module.MusicNowPlayingView,
+  })),
+);
 const MusicPerformanceView = lazy(() =>
   import('@/components/music/music-performance-view').then((module) => ({
     default: module.MusicPerformanceView,
@@ -1515,52 +1519,54 @@ export function MusicPanel() {
         {view === 'now' &&
           (nowPlaying ? (
             <div className="mb-4">
-              <MusicNowPlayingView
-                track={nowPlaying}
-                playing={playing}
-                positionMs={positionMs}
-                durationMs={durationMs}
-                favourite={
-                  nowPlaying.trackId != null
-                    ? Boolean(libraryById.get(nowPlaying.trackId)?.favourite)
-                    : false
-                }
-                playlists={(playlists.data ?? [])
-                  .filter((playlist) => playlist.kind !== 'smart')
-                  .map((playlist) => ({ id: playlist.id, name: playlist.name }))}
-                waveformPeaks={waveform.data?.peaks ?? []}
-                lyrics={lyrics.data}
-                lyricsLoading={lyrics.isFetching}
-                getAnalyser={getAnalyser}
-                onToggle={toggle}
-                onStep={(direction) => stepQueue(direction)}
-                onSeek={(sec) => {
-                  if (audioRef.current) audioRef.current.currentTime = Math.max(0, sec);
-                }}
-                onFavourite={() => {
-                  if (nowPlaying.trackId == null) return;
-                  const current = libraryById.get(nowPlaying.trackId);
-                  favourite.mutate(
-                    { id: nowPlaying.trackId, favourite: !current?.favourite },
-                    { onSuccess: () => void invalidateLibrary() },
-                  );
-                }}
-                onAddToPlaylist={(playlistId) => {
-                  if (nowPlaying.trackId == null) return;
-                  addToPlaylist.mutate(
-                    { id: playlistId, trackIds: [nowPlaying.trackId] },
-                    {
-                      onSuccess: () => {
-                        void invalidatePlaylists();
-                        toast.add({ type: 'success', title: t('music.addedToPlaylist') });
+              <Suspense fallback={null}>
+                <MusicNowPlayingView
+                  track={nowPlaying}
+                  playing={playing}
+                  positionMs={positionMs}
+                  durationMs={durationMs}
+                  favourite={
+                    nowPlaying.trackId != null
+                      ? Boolean(libraryById.get(nowPlaying.trackId)?.favourite)
+                      : false
+                  }
+                  playlists={(playlists.data ?? [])
+                    .filter((playlist) => playlist.kind !== 'smart')
+                    .map((playlist) => ({ id: playlist.id, name: playlist.name }))}
+                  waveformPeaks={waveform.data?.peaks ?? []}
+                  lyrics={lyrics.data}
+                  lyricsLoading={lyrics.isFetching}
+                  getAnalyser={getAnalyser}
+                  onToggle={toggle}
+                  onStep={(direction) => stepQueue(direction)}
+                  onSeek={(sec) => {
+                    if (audioRef.current) audioRef.current.currentTime = Math.max(0, sec);
+                  }}
+                  onFavourite={() => {
+                    if (nowPlaying.trackId == null) return;
+                    const current = libraryById.get(nowPlaying.trackId);
+                    favourite.mutate(
+                      { id: nowPlaying.trackId, favourite: !current?.favourite },
+                      { onSuccess: () => void invalidateLibrary() },
+                    );
+                  }}
+                  onAddToPlaylist={(playlistId) => {
+                    if (nowPlaying.trackId == null) return;
+                    addToPlaylist.mutate(
+                      { id: playlistId, trackIds: [nowPlaying.trackId] },
+                      {
+                        onSuccess: () => {
+                          void invalidatePlaylists();
+                          toast.add({ type: 'success', title: t('music.addedToPlaylist') });
+                        },
                       },
-                    },
-                  );
-                }}
-                onGoArtist={() => setView('artists')}
-                onGoAlbum={() => setView('albums')}
-                onOpenQueue={() => setView('queue')}
-              />
+                    );
+                  }}
+                  onGoArtist={() => setView('artists')}
+                  onGoAlbum={() => setView('albums')}
+                  onOpenQueue={() => setView('queue')}
+                />
+              </Suspense>
             </div>
           ) : (
             <p className="mb-4 text-sm text-muted-foreground">{t('music.nowEmpty')}</p>
