@@ -45,6 +45,7 @@ export interface VideoStreamInfo {
   width: number | null;
   height: number | null;
   channels: number | null;
+  fps: number | null;
   language: string | null;
   title: string | null;
   isDefault: boolean;
@@ -76,6 +77,8 @@ export interface VideoOptions {
   deinterlace: 'off' | 'bwdif' | 'yadif' | 'w3fdif';
   adjustments: VideoAdjustments;
   maxHeight: number | null;
+  /** A/V sync: positive delays audio, negative advances it (slice 9). */
+  audioDelayMs: number;
 }
 export const DEFAULT_VIDEO_OPTIONS: VideoOptions = {
   audioStream: null,
@@ -83,6 +86,7 @@ export const DEFAULT_VIDEO_OPTIONS: VideoOptions = {
   deinterlace: 'off',
   adjustments: { brightness: 0, contrast: 1, saturation: 1, gamma: 1, hue: 0 },
   maxHeight: null,
+  audioDelayMs: 0,
 };
 export interface Rendition {
   id: string;
@@ -133,6 +137,16 @@ export function filterChain(options: VideoOptions, rendition: Rendition | null):
   f.push('format=yuv420p');
   return f.join(',');
 }
+/**
+ * Audio-delay filter (slice 9 synchronisation): adelay pads silence,
+ * atrim+asetpts advances. Exported for smoke.
+ */
+export function audioDelayFilter(audioDelayMs: number): string | null {
+  const ms = Math.min(60_000, Math.max(-60_000, Math.round(audioDelayMs)));
+  if (ms === 0) return null;
+  if (ms > 0) return `adelay=${ms}:all=1`;
+  return `atrim=start=${(-ms / 1000).toFixed(3)},asetpts=PTS-STARTPTS`;
+}
 const BITMAP_SUBS = new Set(['hdmv_pgs_subtitle', 'dvd_subtitle', 'dvb_subtitle', 'xsub']);
 export const isBitmapSubtitle = (codec: string) => BITMAP_SUBS.has(codec);
 
@@ -176,8 +190,18 @@ interface RawStream {
   width?: number;
   height?: number;
   channels?: number;
+  avg_frame_rate?: string;
+  r_frame_rate?: string;
   disposition?: { default?: number; forced?: number; attached_pic?: number };
   tags?: Record<string, string>;
+}
+
+function parseFrameRate(value: string | undefined): number | null {
+  if (!value) return null;
+  const [num, den] = value.split('/').map(Number);
+  if (!num || !Number.isFinite(num)) return null;
+  const fps = den && Number.isFinite(den) && den !== 0 ? num / den : num;
+  return fps > 0 && fps <= 240 ? Math.round(fps * 1000) / 1000 : null;
 }
 
 export async function probeFile(absPath: string): Promise<VideoProbe> {
@@ -233,6 +257,7 @@ export async function probeFile(absPath: string): Promise<VideoProbe> {
       width: stream.width ?? null,
       height: stream.height ?? null,
       channels: stream.channels ?? null,
+      fps: parseFrameRate(stream.avg_frame_rate) ?? parseFrameRate(stream.r_frame_rate),
       language: stream.tags?.language ?? null,
       title: stream.tags?.title ?? null,
       isDefault: stream.disposition?.default === 1,
@@ -303,6 +328,20 @@ export function decidePipeline(
       kind: 'transcode',
       reason: 'Deinterlace/adjustments requested; server filter chain + ABR ladder.',
     };
+  }
+  if (options.audioDelayMs !== 0) {
+    const videoStream = probe.streams.find((s) => s.kind === 'video');
+    const videoCap = videoStream ? VIDEO_CODEC_CAP[videoStream.codec] : undefined;
+    const videoOk = !videoStream || (videoCap !== undefined && caps[videoCap]);
+    return videoOk
+      ? {
+          kind: 'audio-transcode',
+          reason: `Audio delay ${options.audioDelayMs} ms applied server-side; copy video, encode AAC.`,
+        }
+      : {
+          kind: 'transcode',
+          reason: `Audio delay ${options.audioDelayMs} ms + undecodable video; encode H.264/AAC ladder.`,
+        };
   }
   const video = probe.streams.find((s) => s.kind === 'video');
   const audio =
@@ -396,7 +435,13 @@ function ffmpegArgs(
     args.push('-c:v', 'copy');
   }
   if (audio) {
-    if (session.pipeline === 'remux' && (audio.codec === 'aac' || audio.codec === 'mp3')) {
+    const delayFilter = audioDelayFilter(session.options.audioDelayMs ?? 0);
+    if (delayFilter) args.push('-af', delayFilter);
+    if (
+      !delayFilter &&
+      session.pipeline === 'remux' &&
+      (audio.codec === 'aac' || audio.codec === 'mp3')
+    ) {
       args.push('-c:a', 'copy');
     } else {
       args.push('-c:a', 'aac', '-b:a', String(rendition?.audioBitrate ?? 192_000), '-ac', '2');
@@ -730,6 +775,7 @@ export const videoRouter = t.router({
               })
               .prefault({}),
             maxHeight: z.number().int().min(144).max(4320).nullable().default(null),
+            audioDelayMs: z.number().int().min(-60000).max(60000).default(0),
           })
           .prefault({}),
       }),

@@ -27,6 +27,7 @@ import {
   parsePlaylistText,
 } from '../src/lib/video-open';
 import {
+  audioDelayFilter,
   DEFAULT_VIDEO_OPTIONS,
   decidePipeline,
   ensureSegments,
@@ -209,6 +210,21 @@ check(
   'deinterlace forces transcode',
   decidePipeline(probe, caps, { ...DEFAULT_VIDEO_OPTIONS, deinterlace: 'bwdif' }).kind ===
     'transcode',
+);
+check(
+  'audio delay forces audio-transcode',
+  decidePipeline(probe, caps, { ...DEFAULT_VIDEO_OPTIONS, audioDelayMs: 250 }).kind ===
+    'audio-transcode',
+);
+check('audio delay filter pads', audioDelayFilter(250) === 'adelay=250:all=1');
+check(
+  'audio advance filter trims',
+  audioDelayFilter(-250) === 'atrim=start=0.250,asetpts=PTS-STARTPTS',
+);
+check('zero audio delay has no filter', audioDelayFilter(0) === null);
+check(
+  'probe reports fps',
+  probe.streams.some((x) => x.kind !== 'video' || x.fps !== null),
 );
 check(
   'filter chain eq+hue+scale',
