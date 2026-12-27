@@ -558,6 +558,14 @@ UX-fix screenshot sets (`profile-*.png`, `ux-*.png`, `toolbar-*.png`,
   create-style (visible label, missing capture explained) and
   Document new comment (visible label, blank explained); wiring
   pins in form-adoption tests.)
+  Phase 45, docs/plans/ux-phase45.md: adoption wave 3 — general
+  `validateRequiredText` engine; rename-conversation,
+  branch-from-issue and create-pull-request dialogs gain visible
+  labels (PR title/body were placeholder-only), required markers,
+  inline + summary errors and focus-on-first-error; base-equals-head
+  is an explained Base error instead of a disabled button; unit
+  tests 9/9 in form-adoption. Remaining: the long tail of smaller
+  forms.)
 - [x] **P0** Autocomplete/inputmode/autocapitalize correct per field
   (email, URL, code, search); paste never blocked. (Phase 29,
   docs/plans/ux-phase29.md: pure `src/lib/input-attributes/`

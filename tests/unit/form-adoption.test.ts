@@ -149,5 +149,56 @@ describe('UX phase 46 form-error adoption wave 4 wiring', () => {
     expect(source).toContain('document-new-comment');
     expect(source).toContain('<FormErrorSummary errors={commentErrors} />');
     expect(source).not.toContain('disabled={!draft.trim()}');
+import { readFileSync } from 'node:fs';
+import { join } from 'node:path';
+import { validateRequiredText } from '../../src/lib/form-errors/validate-required-text';
+
+const readSource = (path: string) => readFileSync(join(import.meta.dir, '../..', path), 'utf8');
+
+describe('validateRequiredText (phase 45)', () => {
+  test('blank and whitespace-only report in field order; valid passes', () => {
+    const errors = validateRequiredText(
+      [
+        { fieldId: 'a', label: 'A', value: '  ' },
+        { fieldId: 'b', label: 'B', value: 'x' },
+        { fieldId: 'c', label: 'C', value: '' },
+      ],
+      'required-msg',
+    );
+    expect(errors.map((e) => e.fieldId)).toEqual(['a', 'c']);
+    expect(errors[0]).toEqual({ fieldId: 'a', label: 'A', message: 'required-msg' });
+    expect(
+      validateRequiredText([{ fieldId: 'a', label: 'A', value: ' name ' }], 'required-msg'),
+    ).toEqual([]);
+  });
+});
+
+describe('form-error adoption wave 3 wiring (phase 45)', () => {
+  test('rename conversation: labelled, required, summary, no silent disable', () => {
+    const source = readSource('src/components/chat/conversation-dialogs.tsx');
+    expect(source).toContain('id="conversation-rename-name"');
+    expect(source).toContain('<FormErrorSummary');
+    expect(source).toContain('<RequiredMark');
+    expect(source).toContain('validateRequiredText');
+    expect(source).not.toContain('disabled={!renameValue.trim()}');
+  });
+
+  test('branch from issue: required marker, summary, pending-only disable', () => {
+    const source = readSource('src/components/github/branch-from-issue.tsx');
+    expect(source).toContain('id="issue-branch-name"');
+    expect(source).toContain('<FormErrorSummary');
+    expect(source).toContain('<RequiredMark');
+    expect(source).toContain('disabled={createBranch.isPending}');
+    expect(source).not.toContain('disabled={!name.trim()');
+  });
+
+  test('create PR: visible title/description labels, base error explained', () => {
+    const source = readSource('src/components/source-control/GitHubSection.tsx');
+    expect(source).toContain('htmlFor="pr-title"');
+    expect(source).toContain('htmlFor="pr-body"');
+    expect(source).toContain("t('formPrBaseSame')");
+    expect(source).toContain('<FormErrorSummary');
+    expect(source).not.toContain('disabled={!title.trim()');
+    expect(source).not.toContain('aria-label="Pull request title"');
   });
 });

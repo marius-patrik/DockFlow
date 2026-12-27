@@ -1274,6 +1274,7 @@ export default {
   formRequired: 'povinné',
   formFieldRequired: 'Zadejte hodnotu.',
   formPortRange: 'Zadejte port mezi 1 a 65535.',
+  formPrBaseSame: 'Vyberte cílovou větev odlišnou od zdrojové větve.',
   settingsNumberInvalid: 'Zadejte číslo — předchozí hodnota zůstala zachována.',
   smartDefaultHint: 'Navrženo podle kontextu — psaním jej nahradíte.',
   rename: 'Přejmenovat',
