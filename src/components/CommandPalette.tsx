@@ -60,6 +60,7 @@ import {
   updateSettingsValues,
   useSetting,
 } from '@/lib/settings';
+import { settingSearchHaystack } from '@/lib/settings-search/setting-search-haystack';
 import { allProfiles, parseProfileState, profileActivationPatch } from '@/lib/theme-stack';
 import { flattenToolbarActions, useActiveToolbarContributions } from '@/lib/toolbar';
 import { useTRPC } from '@/lib/trpc';
@@ -226,8 +227,8 @@ export function CommandPalette({
           section.fields.map((field) => ({ section, field })),
         ),
         ({ field }) => `setting-${field.key}`,
-        ({ section, field }) =>
-          `${field.label} ${field.key} ${section.title} ${field.description ?? ''}`,
+        // Synonym haystack (phase 16): "dark"/"taskbar" find their setting.
+        ({ section, field }) => settingSearchHaystack(field, section),
       ).slice(0, 8)
     : [];
   const fileResults = fileSearch.data?.results ?? [];

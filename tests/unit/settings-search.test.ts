@@ -1,8 +1,8 @@
 import { describe, expect, test } from 'bun:test';
 import schemaJson from '../../settings.json';
+import { normalizeSearchText } from '../../src/lib/palette/normalize-search-text';
 import { matchesSectionQuery } from '../../src/lib/settings-search/matches-section-query';
 import { matchesSettingQuery } from '../../src/lib/settings-search/matches-setting-query';
-import { normalizeSearchText } from '../../src/lib/settings-search/normalize-search-text';
 import { scoreSettingMatch } from '../../src/lib/settings-search/score-setting-match';
 
 interface Field {
@@ -25,7 +25,10 @@ const keysFor = (query: string) =>
     .map(({ field }) => field.key);
 const topKeyFor = (query: string) =>
   [...all]
-    .map(({ section, field }) => ({ key: field.key, score: scoreSettingMatch(field, section, query) }))
+    .map(({ section, field }) => ({
+      key: field.key,
+      score: scoreSettingMatch(field, section, query),
+    }))
     .filter((entry) => entry.score > 0)
     .sort((a, b) => b.score - a.score)[0]?.key;
 

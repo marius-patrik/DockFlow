@@ -1,4 +1,4 @@
-import { normalizeSearchText } from './normalize-search-text';
+import { normalizeSearchText } from '../palette/normalize-search-text';
 
 /** Normalised query split into tokens; multi-token queries narrow (AND). */
 export function queryTokens(query: string): string[] {

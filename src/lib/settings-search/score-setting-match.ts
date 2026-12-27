@@ -1,8 +1,8 @@
-import { normalizeSearchText } from './normalize-search-text';
+import { normalizeSearchText } from '../palette/normalize-search-text';
 import { queryTokens } from './query-tokens';
-import { SETTING_SYNONYMS } from './setting-synonyms';
 import { settingSearchHaystack } from './setting-search-haystack';
 import type { SearchableSettingField, SearchableSettingSection } from './setting-search-types';
+import { SETTING_SYNONYMS } from './setting-synonyms';
 
 /**
  * Rank for search surfaces: exact label > label prefix > curated

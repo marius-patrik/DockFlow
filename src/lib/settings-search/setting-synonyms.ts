@@ -10,8 +10,7 @@ export const SETTING_SYNONYMS: Record<string, string> = {
   'general.autosave': 'auto save automatically ukladanie ukladani',
   'general.startPanel': 'startup home launch open first startovaci',
   'general.prefetchStrategy': 'preload performance speed rychlost',
-  'general.confirmDestructive':
-    'delete warning prompt ask confirmation potvrdenie potvrzeni',
+  'general.confirmDestructive': 'delete warning prompt ask confirmation potvrdenie potvrzeni',
   'general.confirmCloseDirty': 'unsaved warning prompt discard neulozene neulozene',
   'appearance.sidebarPosition': 'side panel left right bocny panel',
   'appearance.sidebarCollapsed': 'hide sidebar rail skryt',
@@ -20,8 +19,7 @@ export const SETTING_SYNONYMS: Record<string, string> = {
   'appearance.statusbarPlacement': 'status bar bottom bar spodna lista dolni lista',
   'general.secondaryPanelEnabled': 'bottom panel terminal panel druhy panel',
   'general.secondarySidebarEnabled': 'second sidebar aux bar druhy bocny panel',
-  'general.pinnedPlacement':
-    'taskbar dock activity bar pinned apps placement umiestnenie umisteni',
+  'general.pinnedPlacement': 'taskbar dock activity bar pinned apps placement umiestnenie umisteni',
   'general.activityBarSide': 'taskbar activity bar icons side strana',
   'general.activityBarAlign': 'taskbar alignment centre center zarovnanie zarovnani',
   'general.activityBarStartButton': 'start menu windows button tlacidlo tlacitko',
@@ -60,7 +58,8 @@ export const SETTING_SYNONYMS: Record<string, string> = {
   'appearance.windowControls':
     'traffic lights minimise minimize maximise maximize close buttons mac windows ovladacie prvky',
   'appearance.motion': 'animation animations transitions pohyb animacie animace',
-  'appearance.material': 'glass blur acrylic mica vibrancy wallpaper transparency priehladnost pruhlednost',
+  'appearance.material':
+    'glass blur acrylic mica vibrancy wallpaper transparency priehladnost pruhlednost',
   'appearance.reduceTransparency': 'transparency blur glass solid priehladnost pruhlednost',
   'appearance.increaseContrast': 'contrast accessibility viditelnost kontrast',
   'appearance.animateIcons': 'animated icons motion ikony',

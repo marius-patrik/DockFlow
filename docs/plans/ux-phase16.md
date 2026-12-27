@@ -22,7 +22,7 @@ Multi-word queries also had to match verbatim.
 
 - **One matcher everywhere**: pure logic in
   `src/lib/settings-search/` (one function per file) —
-  `normalizeSearchText` (lowercase + diacritics stripped),
+  the palette's `normalizeSearchText` (lowercase + diacritics stripped),
   `SETTING_SYNONYMS` / `SECTION_SYNONYMS` (curated concept terms per
   setting key / section id, EN + CS/SK headline terms),
   `settingSearchHaystack`, `matchesSettingQuery`,

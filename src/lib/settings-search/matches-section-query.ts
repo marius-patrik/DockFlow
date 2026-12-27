@@ -1,7 +1,7 @@
-import { normalizeSearchText } from './normalize-search-text';
+import { normalizeSearchText } from '../palette/normalize-search-text';
 import { queryTokens } from './query-tokens';
-import { SECTION_SYNONYMS } from './setting-synonyms';
 import type { SearchableSettingSection } from './setting-search-types';
+import { SECTION_SYNONYMS } from './setting-synonyms';
 
 /** True when every query token appears in the section's own text/synonyms. */
 export function matchesSectionQuery(section: SearchableSettingSection, query: string): boolean {

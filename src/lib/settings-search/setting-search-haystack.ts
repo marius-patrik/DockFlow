@@ -1,6 +1,6 @@
-import { normalizeSearchText } from './normalize-search-text';
-import { SECTION_SYNONYMS, SETTING_SYNONYMS } from './setting-synonyms';
+import { normalizeSearchText } from '../palette/normalize-search-text';
 import type { SearchableSettingField, SearchableSettingSection } from './setting-search-types';
+import { SECTION_SYNONYMS, SETTING_SYNONYMS } from './setting-synonyms';
 
 /** Everything a query token may match: label, key, copy, options, synonyms. */
 export function settingSearchHaystack(
