@@ -4448,3 +4448,9 @@ Older entries: `docs/maintenance-log-archive.md`.
   `getElementById`), and the 3D panel transform grid render the
   shared `NumericInput`; clearing no longer commits 0/teleports
   the object. Client-only; adoption pins extended.
+- 2026-12-27 code quality: `src/server/image-merge.ts` (426 → 16)
+  split one function per file into `src/server/image-merge/`
+  (align-shift, hdr-options, merge-hdr-layers, photomerge-layers,
+  focus-stack-layers, stack-statistics-layers, import-raw-image);
+  migration barrel keeps the public API, importers untouched.
+  Behaviour identical; new unit tests 4/4.
