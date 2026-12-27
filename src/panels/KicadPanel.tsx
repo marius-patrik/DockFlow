@@ -24,6 +24,7 @@ import { LibrariesPanel } from '@/components/kicad/LibrariesPanel';
 import { OutputsPanel } from '@/components/kicad/OutputsPanel';
 import { PreferencesPanel } from '@/components/kicad/PreferencesPanel';
 import { ProjectPanel } from '@/components/kicad/ProjectPanel';
+import { SchematicEditSection } from '@/components/kicad/SchematicEditSection';
 import { ScriptingPanel } from '@/components/kicad/ScriptingPanel';
 import { SimulationPanel } from '@/components/kicad/SimulationPanel';
 import { SymbolEditor } from '@/components/kicad/SymbolEditor';
@@ -83,6 +84,19 @@ import {
   exportNetlist,
   runErcFull,
 } from '@/lib/kicad/schematic-checks';
+import {
+  boxSelect,
+  deleteSelection,
+  emptyHistory,
+  historyState,
+  netHighlight,
+  pushHistory,
+  redoHistory,
+  type SchematicHistory,
+  type SchematicItemKind,
+  undoHistory,
+  zoomPreset,
+} from '@/lib/kicad/schematic-editor';
 import { BUILTIN_SYMBOLS, type SymbolDef, searchSymbols } from '@/lib/kicad/symbol-library';
 import { useOmnibarContribution } from '@/lib/omnibar';
 import { useToolbarContributions } from '@/lib/toolbar';
@@ -135,6 +149,46 @@ export function KicadPanel() {
   const [tool, setTool] = useState<Tool>('select');
   const [placing, setPlacing] = useState<SymbolDef | null>(null);
   const [selected, setSelected] = useState<string | null>(null);
+  const [selectedIds, setSelectedIds] = useState<string[]>([]);
+  const [selectionFilter, setSelectionFilter] = useState<SchematicItemKind[]>([]);
+  const [hoverNet, setHoverNet] = useState<ReturnType<typeof netHighlight> | null>(null);
+  const [boxDrag, setBoxDrag] = useState<{
+    start: [number, number];
+    current: [number, number];
+  } | null>(null);
+  const [history, setHistory] = useState<SchematicHistory>(() => emptyHistory(emptySchematic()));
+  const schematicRef = useRef(schematic);
+  schematicRef.current = schematic;
+  const commitSchematic = useCallback((label: string, next: Schematic) => {
+    setSchematic(next);
+    setHistory((current) => pushHistory(current, label, next));
+  }, []);
+  const resetSchematic = useCallback((next: Schematic, label: string) => {
+    setSchematic(next);
+    setHistory(emptyHistory(next, label));
+    setSelected(null);
+    setSelectedIds([]);
+  }, []);
+  const undoSchematic = useCallback(() => {
+    setHistory((current) => {
+      const next = undoHistory(current);
+      const step = next.steps[next.index];
+      if (step) setSchematic(step.schematic);
+      return next;
+    });
+  }, []);
+  const redoSchematic = useCallback(() => {
+    setHistory((current) => {
+      const next = redoHistory(current);
+      const step = next.steps[next.index];
+      if (step) setSchematic(step.schematic);
+      return next;
+    });
+  }, []);
+  const selectIds = useCallback((ids: string[], primary: string | null) => {
+    setSelectedIds(ids);
+    setSelected(primary);
+  }, []);
   const [wireStart, setWireStart] = useState<[number, number] | null>(null);
   const [cursor, setCursor] = useState<[number, number]>([0, 0]);
   const [query, setQuery] = useState('');
@@ -195,47 +249,50 @@ export function KicadPanel() {
     [view, snap],
   );
 
-  const placeSymbol = useCallback((def: SymbolDef, x: number, y: number) => {
-    setSchematic((current) => ({
-      ...current,
-      symbols: [
-        ...current.symbols,
-        {
-          uuid: newUuid(),
-          libId: def.libId,
-          reference: def.referencePrefix.startsWith('#')
-            ? `${def.referencePrefix}PWR${current.symbols.length + 1}`
-            : nextReference(current, def.referencePrefix),
-          value: def.name,
-          footprint: def.footprint,
-          x,
-          y,
-          angle: 0,
-        },
-      ],
-    }));
-  }, []);
+  const placeSymbol = useCallback(
+    (def: SymbolDef, x: number, y: number) => {
+      const current = schematicRef.current;
+      const placed = {
+        uuid: newUuid(),
+        libId: def.libId,
+        reference: def.referencePrefix.startsWith('#')
+          ? `${def.referencePrefix}PWR${current.symbols.length + 1}`
+          : nextReference(current, def.referencePrefix),
+        value: def.name,
+        footprint: def.footprint,
+        x,
+        y,
+        angle: 0,
+      };
+      commitSchematic(`Place ${placed.reference}`, {
+        ...current,
+        symbols: [...current.symbols, placed],
+      });
+      selectIds([placed.uuid], placed.uuid);
+    },
+    [commitSchematic, selectIds],
+  );
 
   const deleteSelected = useCallback(() => {
-    if (!selected) return;
-    setSchematic((current) => ({
-      ...current,
-      symbols: current.symbols.filter((symbol) => symbol.uuid !== selected),
-      wires: current.wires.filter((wire) => wire.uuid !== selected),
-      labels: current.labels.filter((label) => label.uuid !== selected),
-    }));
-    setSelected(null);
-  }, [selected]);
+    const ids = selectedIds.length > 0 ? selectedIds : selected ? [selected] : [];
+    if (ids.length === 0) return;
+    commitSchematic(
+      ids.length > 1 ? `Delete ${ids.length} items` : 'Delete item',
+      deleteSelection(schematicRef.current, ids),
+    );
+    selectIds([], null);
+  }, [selected, selectedIds, commitSchematic, selectIds]);
 
   const rotateSelected = useCallback(() => {
     if (!selected) return;
-    setSchematic((current) => ({
+    const current = schematicRef.current;
+    commitSchematic('Rotate symbol', {
       ...current,
       symbols: current.symbols.map((symbol) =>
         symbol.uuid === selected ? { ...symbol, angle: (symbol.angle + 90) % 360 } : symbol,
       ),
-    }));
-  }, [selected]);
+    });
+  }, [selected, commitSchematic]);
 
   const exportFile = useCallback(() => {
     downloadBoardFiles([
@@ -243,10 +300,12 @@ export function KicadPanel() {
     ]);
   }, [schematic]);
 
-  const importFile = useCallback(async (file: File) => {
-    setSchematic(parseSchematic(await file.text()));
-    setSelected(null);
-  }, []);
+  const importFile = useCallback(
+    async (file: File) => {
+      resetSchematic(parseSchematic(await file.text()), `Import ${file.name}`);
+    },
+    [resetSchematic],
+  );
 
   const trpc = useTRPC();
   const archiveProject = useMutation(trpc.kicad.project.archive.mutationOptions());
@@ -309,7 +368,8 @@ export function KicadPanel() {
         setBoard((current) => updateBoardFromSchematic(current, schematic).board);
         setSubEditor('pcb');
       },
-      'kicad.annotate': () => setSchematic((current) => annotateSchematic(current).schematic),
+      'kicad.annotate': () =>
+        commitSchematic('Annotate schematic', annotateSchematic(schematicRef.current).schematic),
       'kicad.archive': () => void downloadArchive(),
       'kicad.schematic.select': () => setTool('select'),
       'kicad.schematic.addSymbol': () => {
@@ -360,7 +420,7 @@ export function KicadPanel() {
       'kicad.schematic.zoomOut': () =>
         setView((current) => ({ ...current, scale: Math.max(1, current.scale * 0.8) })),
       'kicad.schematic.zoomFit': () => setView({ x: 40, y: 40, scale: 4 }),
-      'kicad.schematic.new': () => setSchematic(emptySchematic()),
+      'kicad.schematic.new': () => resetSchematic(emptySchematic(), 'New schematic'),
       'kicad.schematic.import': () => fileRef.current?.click(),
       'kicad.schematic.export': exportFile,
       'kicad.schematic.erc': () => downloadText('erc-report.txt', ercReport(erc, 'text')),
@@ -385,11 +445,13 @@ export function KicadPanel() {
       'kicad.pcb.fabrication': dispatchBoard('kicad.pcb.fabrication'),
     };
   }, [
+    commitSchematic,
     deleteSelected,
     downloadArchive,
     downloadText,
     erc,
     exportFile,
+    resetSchematic,
     rotateSelected,
     schematic,
     selected,
@@ -523,7 +585,7 @@ export function KicadPanel() {
                 id: 'kicad.new',
                 label: 'New schematic',
                 icon: FilePlus2,
-                onSelect: () => setSchematic(emptySchematic()),
+                onSelect: () => resetSchematic(emptySchematic(), 'New schematic'),
               },
               {
                 id: 'kicad.new-from-template',
@@ -533,9 +595,8 @@ export function KicadPanel() {
                   id: `kicad.template.${template.id}`,
                   label: `${template.category}: ${template.name}`,
                   onSelect: () => {
-                    setSchematic(emptySchematic());
+                    resetSchematic(emptySchematic(), `New from template ${template.name}`);
                     setBoard(templateBoard(template));
-                    setSelected(null);
                   },
                 })),
               },
@@ -625,7 +686,7 @@ export function KicadPanel() {
                   id: 'kicad.clear',
                   label: 'Clear sheet',
                   icon: Eraser,
-                  onSelect: () => setSchematic(emptySchematic()),
+                  onSelect: () => resetSchematic(emptySchematic(), 'Clear sheet'),
                 },
                 {
                   id: 'kicad.preferences',
@@ -736,9 +797,11 @@ export function KicadPanel() {
       }
     }
     ctx.globalAlpha = 1;
-    ctx.strokeStyle = accent;
-    ctx.lineWidth = 1.5;
     for (const wire of schematic.wires) {
+      const highlighted = hoverNet?.wireUuids.includes(wire.uuid);
+      const isSelectedWire = selectedIds.includes(wire.uuid);
+      ctx.strokeStyle = isSelectedWire ? theme.selection : accent;
+      ctx.lineWidth = highlighted || isSelectedWire ? 3.5 : 1.5;
       ctx.beginPath();
       wire.points.forEach(([x, y], index) => {
         if (index === 0) ctx.moveTo(toScreenX(x), toScreenY(y));
@@ -763,12 +826,15 @@ export function KicadPanel() {
     }
     ctx.font = `${Math.round(12 * preferences.fontScale)}px ${preferences.textFont}`;
     for (const label of schematic.labels) {
-      ctx.fillStyle = theme.label;
+      ctx.fillStyle =
+        selectedIds.includes(label.uuid) || hoverNet?.labelUuids.includes(label.uuid)
+          ? theme.selection
+          : theme.label;
       ctx.fillText(label.text, toScreenX(label.x) + 3, toScreenY(label.y) - 3);
     }
     for (const placed of schematic.symbols) {
       const def = symbolDefFor(schematic, placed.libId);
-      const isSelected = placed.uuid === selected;
+      const isSelected = placed.uuid === selected || selectedIds.includes(placed.uuid);
       ctx.save();
       ctx.translate(toScreenX(placed.x), toScreenY(placed.y));
       ctx.rotate((placed.angle * Math.PI) / 180);
@@ -820,13 +886,39 @@ export function KicadPanel() {
         ctx.fill();
       }
     }
+    if (boxDrag) {
+      const [x1, y1] = boxDrag.start;
+      const [x2, y2] = boxDrag.current;
+      ctx.strokeStyle = theme.selection;
+      ctx.lineWidth = 1;
+      ctx.setLineDash(x2 >= x1 ? [] : [5, 4]);
+      ctx.strokeRect(
+        toScreenX(Math.min(x1, x2)),
+        toScreenY(Math.min(y1, y2)),
+        Math.abs(x2 - x1) * view.scale,
+        Math.abs(y2 - y1) * view.scale,
+      );
+      ctx.setLineDash([]);
+    }
     if (placing) {
       ctx.globalAlpha = 0.6;
       ctx.strokeStyle = accent;
       ctx.strokeRect(toScreenX(cursor[0]) - 10, toScreenY(cursor[1]) - 10, 20, 20);
       ctx.globalAlpha = 1;
     }
-  }, [schematic, view, selected, wireStart, cursor, placing, preferences, grid]);
+  }, [
+    schematic,
+    view,
+    selected,
+    selectedIds,
+    hoverNet,
+    boxDrag,
+    wireStart,
+    cursor,
+    placing,
+    preferences,
+    grid,
+  ]);
 
   if (isPending) return <PanelEmpty icon={<CircuitBoard />} title="PCB" description="Loading…" />;
   if (!session) return <SignInRequired />;
@@ -965,7 +1057,7 @@ export function KicadPanel() {
             id="kicad"
             side="left"
             defaultWidth={224}
-            className="flex flex-col gap-2 border-r p-2"
+            className="flex flex-col gap-2 overflow-y-auto border-r p-2"
           >
             <Input
               ref={searchInputRef}
@@ -974,7 +1066,7 @@ export function KicadPanel() {
               placeholder="Search symbols…"
               aria-label="Search symbols"
             />
-            <div className="min-h-0 flex-1 overflow-y-auto">
+            <div className="max-h-56 shrink-0 overflow-y-auto">
               {symbols.map((def) => (
                 <button
                   key={def.libId}
@@ -991,9 +1083,45 @@ export function KicadPanel() {
                 </button>
               ))}
             </div>
+            <SchematicEditSection
+              schematic={schematic}
+              selectionIds={selectedIds.length > 0 ? selectedIds : selected ? [selected] : []}
+              primaryId={selected}
+              historyLabel={historyState(history).label}
+              canUndo={historyState(history).canUndo}
+              canRedo={historyState(history).canRedo}
+              onSelect={selectIds}
+              onCommit={commitSchematic}
+              onUndo={undoSchematic}
+              onRedo={redoSchematic}
+              onCentre={(x, y) => {
+                const parent = canvasRef.current?.parentElement;
+                if (!parent) return;
+                setView((current) => ({
+                  ...current,
+                  x: parent.clientWidth / 2 - x * current.scale,
+                  y: parent.clientHeight / 2 - y * current.scale,
+                }));
+              }}
+              onZoomPreset={(preset) => {
+                const parent = canvasRef.current?.parentElement;
+                if (!parent) return;
+                setView((current) =>
+                  zoomPreset(
+                    preset,
+                    schematicRef.current,
+                    selectedIds.length > 0 ? selectedIds : selected ? [selected] : [],
+                    { width: parent.clientWidth, height: parent.clientHeight },
+                    current,
+                  ),
+                );
+              }}
+              onFilterChange={setSelectionFilter}
+            />
             <div className="border-t pt-2 text-xs text-muted-foreground">
               <p>
                 {schematic.symbols.length} symbols · {nets.length} nets
+                {hoverNet?.netName ? ` · net ${hoverNet.netName}` : ''}
               </p>
               {erc.slice(0, 4).map((marker) => (
                 <p
@@ -1030,11 +1158,19 @@ export function KicadPanel() {
                       : 'crosshair',
               }}
               onKeyDown={(event) => {
-                if (event.key === 'Tab') {
+                if ((event.metaKey || event.ctrlKey) && event.key.toLowerCase() === 'z') {
                   event.preventDefault();
-                  setSelected(cycleSelection(schematic.symbols, selected, event.shiftKey ? -1 : 1));
+                  if (event.shiftKey) redoSchematic();
+                  else undoSchematic();
+                } else if ((event.metaKey || event.ctrlKey) && event.key.toLowerCase() === 'y') {
+                  event.preventDefault();
+                  redoSchematic();
+                } else if (event.key === 'Tab') {
+                  event.preventDefault();
+                  const next = cycleSelection(schematic.symbols, selected, event.shiftKey ? -1 : 1);
+                  selectIds(next ? [next] : [], next);
                 } else if (event.key === 'Escape') {
-                  setSelected(null);
+                  selectIds([], null);
                   setPlacing(null);
                   setWireStart(null);
                   setTool('select');
@@ -1089,6 +1225,21 @@ export function KicadPanel() {
                 }
                 const point = toSheet(event);
                 setCursor(point);
+                if (boxDrag) setBoxDrag({ ...boxDrag, current: point });
+                if (!dragRef.current && !panRef.current && tool === 'select' && !placing) {
+                  const highlight = netHighlight(schematicRef.current, {
+                    x: point[0],
+                    y: point[1],
+                  });
+                  const key = highlight.wireUuids.join(',');
+                  setHoverNet((current) =>
+                    (current?.wireUuids.join(',') ?? '') === key
+                      ? current
+                      : highlight.wireUuids.length > 0
+                        ? highlight
+                        : null,
+                  );
+                }
                 if (panRef.current) {
                   setView((current) => ({
                     ...current,
@@ -1145,10 +1296,10 @@ export function KicadPanel() {
                       wireStart[0] === point[0] || wireStart[1] === point[1]
                         ? [wireStart, point]
                         : [wireStart, [point[0], wireStart[1]], point];
-                    setSchematic((current) => ({
-                      ...current,
-                      wires: [...current.wires, { uuid: newUuid(), points }],
-                    }));
+                    commitSchematic('Draw wire', {
+                      ...schematicRef.current,
+                      wires: [...schematicRef.current.wires, { uuid: newUuid(), points }],
+                    });
                     setWireStart(event.shiftKey ? point : null);
                   }
                   return;
@@ -1160,22 +1311,57 @@ export function KicadPanel() {
                 const hit = hitSymbol(point[0], point[1]);
                 if (tool === 'delete') {
                   if (hit) {
-                    setSelected(hit.uuid);
-                    setSchematic((current) => ({
-                      ...current,
-                      symbols: current.symbols.filter((symbol) => symbol.uuid !== hit.uuid),
-                    }));
-                    setSelected(null);
+                    commitSchematic(
+                      `Delete ${hit.reference}`,
+                      deleteSelection(schematicRef.current, [hit.uuid]),
+                    );
+                    selectIds([], null);
                   }
                   return;
                 }
-                setSelected(hit?.uuid ?? null);
-                if (hit)
-                  dragRef.current = { uuid: hit.uuid, dx: point[0] - hit.x, dy: point[1] - hit.y };
+                if (hit && event.shiftKey) {
+                  const ids = selectedIds.includes(hit.uuid)
+                    ? selectedIds.filter((id) => id !== hit.uuid)
+                    : [...selectedIds, hit.uuid];
+                  selectIds(ids, hit.uuid);
+                  return;
+                }
+                if (!hit) {
+                  setBoxDrag({ start: point, current: point });
+                  if (!event.shiftKey) selectIds([], null);
+                  return;
+                }
+                selectIds([hit.uuid], hit.uuid);
+                dragRef.current = { uuid: hit.uuid, dx: point[0] - hit.x, dy: point[1] - hit.y };
               }}
               onPointerUp={(event) => {
                 pointersRef.current.delete(event.pointerId);
                 if (pointersRef.current.size < 2) pinchRef.current = null;
+                if (boxDrag) {
+                  const [x1, y1] = boxDrag.start;
+                  const [x2, y2] = boxDrag.current;
+                  if (Math.abs(x2 - x1) > 0.5 || Math.abs(y2 - y1) > 0.5) {
+                    const ids = boxSelect(
+                      schematicRef.current,
+                      { minX: x1, minY: y1, maxX: x2, maxY: y2 },
+                      x2 >= x1 ? 'contain' : 'intersect',
+                      selectionFilter,
+                    );
+                    selectIds(
+                      event.shiftKey ? [...new Set([...selectedIds, ...ids])] : ids,
+                      ids[0] ?? selected,
+                    );
+                  }
+                  setBoxDrag(null);
+                }
+                if (dragRef.current) {
+                  const moved = schematicRef.current;
+                  setHistory((current) =>
+                    current.steps[current.index]?.schematic === moved
+                      ? current
+                      : pushHistory(current, 'Move symbol', moved),
+                  );
+                }
                 dragRef.current = null;
                 panRef.current = null;
               }}
@@ -1208,10 +1394,10 @@ export function KicadPanel() {
                   event.preventDefault();
                   const text = inlineEdit.text.trim();
                   if (text && inlineEdit.kind === 'label') {
-                    setSchematic((current) => ({
-                      ...current,
+                    commitSchematic(`Add label ${text}`, {
+                      ...schematicRef.current,
                       labels: [
-                        ...current.labels,
+                        ...schematicRef.current.labels,
                         {
                           uuid: newUuid(),
                           text,
@@ -1220,15 +1406,15 @@ export function KicadPanel() {
                           kind: 'label',
                         },
                       ],
-                    }));
+                    });
                   }
                   if (inlineEdit.kind === 'value') {
-                    setSchematic((current) => ({
-                      ...current,
-                      symbols: current.symbols.map((symbol) =>
+                    commitSchematic('Edit value', {
+                      ...schematicRef.current,
+                      symbols: schematicRef.current.symbols.map((symbol) =>
                         symbol.uuid === inlineEdit.uuid ? { ...symbol, value: text } : symbol,
                       ),
-                    }));
+                    });
                   }
                   setInlineEdit(null);
                 }}
