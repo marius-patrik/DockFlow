@@ -30,6 +30,7 @@ export function buildMonacoWidgetColors(palette: Palette, dark: boolean): Record
     diffDeleteWord,
     primary,
     primaryForeground,
+    minimapOpacity,
   } = palette;
   return {
     // Widgets: find, suggest, hover, parameter hints — same popover
@@ -121,7 +122,7 @@ export function buildMonacoWidgetColors(palette: Palette, dark: boolean): Record
     'scrollbarSlider.hoverBackground': withAlpha(scrollbarThumb, 0.45),
     'scrollbarSlider.activeBackground': withAlpha(scrollbarThumb, 0.6),
     'minimap.background': bg,
-    'minimap.foregroundOpacity': dark ? '#000000c0' : '#ffffffc0',
+    'minimap.foregroundOpacity': withAlpha(dark ? '#000000' : '#ffffff', minimapOpacity),
     'minimap.selectionHighlight': withAlpha(highlight, 0.55),
     'minimap.findMatchHighlight': withAlpha(highlight, 0.8),
     'minimap.errorHighlight': destructive,

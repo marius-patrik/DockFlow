@@ -1353,6 +1353,21 @@ export const THEME_VARIABLES: ThemeVariable[] = [
     'var(--terminal-yellow)',
     'var(--terminal-yellow)',
   ),
+  // Editor geometry (STYLING-ENGINE §T): read by useMonacoOptions on
+  // every Monaco surface. Line height 0 = follow the density preset
+  // (compact 1.4 / comfortable 1.55 / spacious 1.7); any positive value
+  // is an explicit override that wins over density. Gutter width maps
+  // to Monaco lineDecorationsWidth, min-chars to lineNumbersMinChars,
+  // minimap max-column is the minimap width proxy Monaco exposes.
+  num('Editor', 'editor-line-height', 'Editor line height (0 = density)', '0', 0, 2.5, 0.01),
+  length('Editor', 'editor-letter-spacing', 'Editor letter spacing', '0px', -2, 4, 0.1),
+  length('Editor', 'editor-gutter-width', 'Editor gutter width', '10px', 0, 40, 0.5),
+  num('Editor', 'editor-line-number-min-chars', 'Line number min chars', '5', 1, 10, 1),
+  length('Editor', 'editor-cursor-width', 'Editor cursor width', '2px', 1, 8, 0.5),
+  length('Editor', 'editor-padding-y', 'Editor top/bottom padding', 'var(--main-gap)', 0, 32, 0.5),
+  num('Editor', 'editor-minimap-scale', 'Minimap scale', '1', 0.5, 3, 0.1),
+  num('Editor', 'editor-minimap-max-column', 'Minimap max column (width)', '120', 40, 240, 4),
+  num('Editor', 'editor-minimap-opacity', 'Minimap opacity', '0.75', 0, 1, 0.05),
 
   // --- Terminal (xterm) ------------------------------------------------------
   color('Terminal', 'terminal-background', 'Terminal background', '#0a0a0a', '#ffffff'),
@@ -1375,6 +1390,87 @@ export const THEME_VARIABLES: ThemeVariable[] = [
   color('Terminal', 'terminal-bright-magenta', 'ANSI bright magenta', '#d670d6', '#bc05bc'),
   color('Terminal', 'terminal-bright-cyan', 'ANSI bright cyan', '#29b8db', '#0598bc'),
   color('Terminal', 'terminal-bright-white', 'ANSI bright white', '#ffffff', '#a5a5a5'),
+  // Terminal geometry (STYLING-ENGINE §T): padding is the xterm
+  // container inset (FitAddon accounts for it), the rest are xterm
+  // options applied live on theme change.
+  length('Terminal', 'terminal-padding-x', 'Terminal padding X', '0.5rem', 0, 2, 0.0625, 'rem'),
+  length('Terminal', 'terminal-padding-y', 'Terminal padding Y', '0.5rem', 0, 2, 0.0625, 'rem'),
+  num('Terminal', 'terminal-line-height', 'Terminal line height', '1', 0.8, 2, 0.01),
+  length('Terminal', 'terminal-letter-spacing', 'Terminal letter spacing', '0px', -2, 4, 0.1),
+  length('Terminal', 'terminal-cursor-width', 'Terminal cursor width', '1px', 1, 8, 0.5),
+
+  // --- Menubar + layout controls (STYLING-ENGINE §L) -------------------------
+  // Menubar trigger text inset defaults to the 1.5x shell-spacing token
+  // (aligns tab/sidebar insets); the status-bar menubar keeps the status
+  // item padding var so status items stay uniform.
+  length(
+    'Shell',
+    'menubar-item-padding-x',
+    'Menubar item padding X',
+    'calc(var(--shell-spacing) * 1.5)',
+    0,
+    32,
+    0.5,
+  ),
+  length('Shell', 'menubar-gap', 'Menubar item gap', 'var(--shell-spacing)', 0, 32, 0.5),
+  length(
+    'Shell',
+    'menubar-item-font-size',
+    'Menubar item font size',
+    'var(--text-sm)',
+    0,
+    2,
+    0.0625,
+    'rem',
+  ),
+  num('Shell', 'menubar-item-font-weight', 'Menubar item font weight', '500', 100, 900, 100),
+  length(
+    'Shell',
+    'menubar-item-radius',
+    'Menubar item radius',
+    'var(--radius-sm)',
+    0,
+    2,
+    0.0625,
+    'rem',
+  ),
+  color(
+    'Shell',
+    'menubar-item-hover-background',
+    'Menubar item hover background',
+    'var(--muted)',
+    'var(--muted)',
+  ),
+  length(
+    'Shell',
+    'layout-controls-size',
+    'Layout controls button size',
+    '1.75rem',
+    0,
+    4,
+    0.0625,
+    'rem',
+  ),
+  length(
+    'Shell',
+    'layout-controls-icon-size',
+    'Layout controls icon size',
+    '1rem',
+    0,
+    2,
+    0.0625,
+    'rem',
+  ),
+  length(
+    'Shell',
+    'layout-controls-radius',
+    'Layout controls radius',
+    'var(--button-radius)',
+    0,
+    2,
+    0.0625,
+    'rem',
+  ),
 
   // --- Diagram ---------------------------------------------------------------
   color('Diagram', 'mermaid-background', 'Diagram background', 'transparent', 'transparent'),

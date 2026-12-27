@@ -856,6 +856,17 @@ svg.lucide.size-12,
   --editor-operator: var(--muted-foreground);
   --editor-tag: var(--terminal-red);
   --editor-attribute: var(--terminal-yellow);
+  /* Editor geometry (§T): line-height 0 = density preset wins in
+     useMonacoOptions; positive value overrides density. */
+  --editor-line-height: 0;
+  --editor-letter-spacing: 0px;
+  --editor-gutter-width: 10px;
+  --editor-line-number-min-chars: 5;
+  --editor-cursor-width: 2px;
+  --editor-padding-y: var(--main-gap);
+  --editor-minimap-scale: 1;
+  --editor-minimap-max-column: 120;
+  --editor-minimap-opacity: 0.75;
   --terminal-background: #0a0a0a;
   --terminal-foreground: #e5e5e5;
   --terminal-cursor: #e5e5e5;
@@ -876,6 +887,21 @@ svg.lucide.size-12,
   --terminal-bright-magenta: #d670d6;
   --terminal-bright-cyan: #29b8db;
   --terminal-bright-white: #ffffff;
+  /* Terminal geometry (§T) + menubar/layout-controls (§L). */
+  --terminal-padding-x: 0.5rem;
+  --terminal-padding-y: 0.5rem;
+  --terminal-line-height: 1;
+  --terminal-letter-spacing: 0px;
+  --terminal-cursor-width: 1px;
+  --menubar-item-padding-x: calc(var(--shell-spacing) * 1.5);
+  --menubar-gap: var(--shell-spacing);
+  --menubar-item-font-size: var(--text-sm);
+  --menubar-item-font-weight: 500;
+  --menubar-item-radius: var(--radius-sm);
+  --menubar-item-hover-background: var(--muted);
+  --layout-controls-size: 1.75rem;
+  --layout-controls-icon-size: 1rem;
+  --layout-controls-radius: var(--button-radius);
   --mermaid-background: transparent;
   --mermaid-primary: #1f2020;
   --mermaid-primary-text: #cccccc;
@@ -2110,10 +2136,10 @@ html[data-density="spacious"] {
    as every other chrome element). */
 [data-shell-region="titlebar"] [data-slot="menubar"],
 [data-shell-region="statusbar"] [data-slot="menubar"] {
-  gap: var(--shell-spacing);
+  gap: var(--menubar-gap);
 }
 [data-shell-region="titlebar"] [data-slot="menubar-trigger"] {
-  padding-inline: calc(var(--shell-spacing) * 1.5);
+  padding-inline: var(--menubar-item-padding-x);
 }
 [data-shell-region="statusbar"] [data-slot="menubar-trigger"] {
   padding-inline: var(--statusbar-item-padding-x);
@@ -4571,4 +4597,31 @@ html[data-increase-contrast="on"] {
 [data-slot="tabs-trigger"][data-active] {
   background: var(--segmented-active-background);
   color: var(--segmented-active-foreground);
+}
+
+/* Menubar items + layout-controls cluster (STYLING-ENGINE §L): font,
+   radius and hover from vars in every region; trigger height stays the
+   chrome element height (shell spacing rules) and the status-bar
+   menubar keeps status item padding. Layout-controls button follows
+   its size var; the sidebar variant is a full-width menu row, so only
+   its height follows the var. */
+[data-slot="menubar-trigger"] {
+  font-size: var(--menubar-item-font-size);
+  font-weight: var(--menubar-item-font-weight);
+  border-radius: var(--menubar-item-radius);
+}
+[data-slot="menubar-trigger"]:hover,
+[data-slot="menubar-trigger"][aria-expanded="true"] {
+  background: var(--menubar-item-hover-background);
+}
+[data-shell-element="layout-controls"] button {
+  height: var(--layout-controls-size);
+  border-radius: var(--layout-controls-radius);
+}
+[data-shell-element="layout-controls"] button:not([data-sidebar="menu-button"]) {
+  width: var(--layout-controls-size);
+}
+[data-shell-element="layout-controls"] button svg {
+  width: var(--layout-controls-icon-size);
+  height: var(--layout-controls-icon-size);
 }
