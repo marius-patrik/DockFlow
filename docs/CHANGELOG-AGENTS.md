@@ -4158,3 +4158,15 @@ Older entries: `docs/maintenance-log-archive.md`.
   `--min-target-size` consumed by buttons/chrome/rail floors,
   `--touch-spacing-multiplier` on the one shell gap); pure resolver
   `src/lib/density/`, unit-tested. STYLING-ENGINE 173→175 done.
+- 2026-12-27: Repository parity slice 39 i18n orgs
+  (`repository.orgsPage.*`, +224 keys EN/CS/SK, 1996 `repository.*`
+  total): org list/detail tabs, people/teams/outside/invitations,
+  team dialog + team members/repositories, org settings (profile,
+  member-privilege catalogue labels/descriptions, Actions
+  permissions/allowed patterns/workflow defaults, org
+  secrets/variables, audit log, SAML state composed client-side),
+  toasts/placeholders/aria/empty states; role/permission/privacy/
+  visibility/base-permission/creation-type labels localised, names
+  and logins untranslated. Smoke slice-21 literals updated to i18n
+  keys. Parity stays 170/176; i18n box stays open for residual
+  repo-detail create-dialog chrome.
