@@ -1883,3 +1883,18 @@ Older entries: `docs/maintenance-log-archive.md`.
   14 parity boxes flipped (168 checked / 363 open), unit tests 13/13
   + kicad-smoke all ok. Official library/model content bundles
   remain (index bundled, contents load on add).
+- 2026-12-27: PCB slice 18 Python scripting/plugins/CLI §12:
+  sandboxed server-side Python (audit hooks refuse file/process/
+  network, CPU/memory/output limits, 10 s timeout, host-access
+  gated) with a `pcbnew` shim (board/footprints/pads/tracks/vias/
+  nets/zones/design settings, FromMM/ToMM/VECTOR2I, ActionPlugin)
+  + `dockflow` board/schematic/erc/drc objects; mutations validated
+  and applied in TypeScript; PCM-compatible plugin packages +
+  project/account discovery (project shadows account) + loose
+  classic action plugins; headless `kicad-cli`-style executor
+  (ERC/DRC exit codes + JSON, Gerber/drill/pos/BOM/PDF/STEP/SVG/
+  netlist exports, sch/pcb upgrade, jobset list/run via the same
+  §9 engine); example gallery; Scripting tab; 209 kicad MCP tools,
+  12 parity boxes flipped (180 checked / 351 open), unit tests
+  10/10 incl. real sandbox refusals + kicad-smoke all ok.
+  Net-class scripting objects remain.

@@ -300,8 +300,13 @@ import/export §10 (Eagle/EasyEDA/gEDA/PADS/Altium-project/netlist
 import with conversion reports, DXF/STEP/IDF/SVG interchange, scaled
 image graphics; Transfer tab, 181 kicad MCP tools). Slice 17: libraries + content manager §11
 (library tables, catalogue search, PCM, legacy migration; Libraries
-tab, 201 kicad MCP tools). Verified by
-`scripts/kicad-smoke.ts` + unit tests (168 checked / 363 open).
+tab, 201 kicad MCP tools). Slice 18: Python scripting, plugins +
+headless CLI §12 (sandboxed server Python with `pcbnew` shim +
+`dockflow` objects, ActionPlugin registration, PCM plugin discovery
+project/account, `kicad-cli`-style ERC/DRC/export/upgrade/jobset
+commands with exit codes; Scripting tab, 209 kicad MCP tools).
+Verified by `scripts/kicad-smoke.ts` + unit tests (180 checked /
+351 open).
 
 ### 5.15 CAD (Fusion 360 parity) — slices 1-11 done
 718-item checklist in `docs/parity/fusion360.md`; plan + contract in

@@ -121,7 +121,19 @@ repository metadata parse + SSRF-guarded fetch, install/update/
 remove planning with KiCad-version compatibility, update checks,
 legacy `.lib`/`.mod` migration; `src/lib/kicad/library-manager.ts`
 + `library-legacy.ts`, `kicad.libraries.*` MCP tools (201 kicad
-tools), Libraries sub-editor tab)
+tools), Libraries sub-editor tab) + slice 18 (Python scripting,
+plugins + headless CLI §12: sandboxed server Python subprocess —
+audit hooks refuse file/process/network access, resource limits,
+host-access gated — with a `pcbnew` shim over the open board
+(footprints/pads/tracks/vias/nets/zones/design settings,
+ActionPlugin registration) and `dockflow` board/schematic/erc/drc
+objects; mutations collected in Python, validated and applied in
+TypeScript; PCM-compatible plugin metadata + project/account
+discovery with shadowing; `kicad-cli`-style executor with ERC/DRC
+exit codes + JSON, export jobs, upgrade, job sets via the §9
+engine; `src/lib/kicad/scripting.ts` +
+`src/server/kicad-script-runner.ts`, `kicad.scripting.*` MCP tools
+(209 kicad tools), Scripting sub-editor tab)
 implemented
 2026-12-27; tracked in
 `docs/parity/kicad.md`. Positive statements only;

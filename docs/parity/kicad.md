@@ -610,19 +610,19 @@
 
 ## 12. Python Scripting, Plugins, and CLI
 
-- [ ] Python scripting console with project/board/schematic objects
-- [ ] `pcbnew`-compatible API surface for board manipulation
-- [ ] Action plugins: register toolbar/menu commands from Python
-- [ ] Plugin discovery from project and account plugin directories
-- [ ] Sandboxed server-side plugin execution with resource limits
-- [ ] Plugin package format with metadata (PCM-compatible)
-- [ ] Headless CLI parity: `kicad-cli`-style commands server-side
-- [ ] CLI: ERC/DRC with exit codes and JSON reports for CI
-- [ ] CLI: Gerber/drill/position/BOM/PDF/STEP export jobs
-- [ ] CLI: schematic/board upgrade and format conversion
-- [ ] Job sets runnable from CLI and UI identically (§9)
-- [ ] Scripting access to design rules, net classes, and zones
-- [ ] Example scripts gallery (placement, export, checks)
+- [x] Python scripting console with project/board/schematic objects (slice 18: Scripting tab console, `pcbnew.GetBoard()` + `dockflow.board/schematic/erc/drc`)
+- [x] `pcbnew`-compatible API surface for board manipulation (slice 18: footprints/pads/tracks/vias/nets/zones/design settings, FromMM/ToMM/VECTOR2I; documented subset in `PCBNEW_API_SURFACE`)
+- [x] Action plugins: register toolbar/menu commands from Python (slice 18: `ActionPlugin` defaults/Run/register, commands runnable from the Scripting tab)
+- [x] Plugin discovery from project and account plugin directories (slice 18: directory listings, project shadows account by identifier, loose classic `.py` plugins)
+- [x] Sandboxed server-side plugin execution with resource limits (slice 18: audit hooks refuse file/process/network, CPU/memory/output caps, 10 s timeout, host-access gated)
+- [x] Plugin package format with metadata (PCM-compatible) (slice 18: `metadata.json` identifier/name/type/versions/licence + `dockflow.commands`)
+- [x] Headless CLI parity: `kicad-cli`-style commands server-side (slice 18: catalogue + argv parser + executor, `kicad.scripting.cli` MCP tool)
+- [x] CLI: ERC/DRC with exit codes and JSON reports for CI (slice 18: exit 0/1/2, `--format json`, `--exit-code-violations`)
+- [x] CLI: Gerber/drill/position/BOM/PDF/STEP export jobs (slice 18: `pcb export gerbers|drill|pos|pdf|step|svg`, `sch export bom|netlist|svg`)
+- [x] CLI: schematic/board upgrade and format conversion (slice 18: `sch|pcb upgrade` re-emit + conversion report)
+- [x] Job sets runnable from CLI and UI identically (§9) (slice 18: same `runOutputJob` engine, `jobset list|run`)
+- [ ] Scripting access to design rules, net classes, and zones (slice 18: design rules read/write + zones read via `board.Zones()`; net-class objects remain)
+- [x] Example scripts gallery (placement, export, checks) (slice 18: list/grid placement, ERC/DRC report, net report, design rules, action-plugin template)
 
 ## 13. Customisation, Keyboard, Accessibility, i18n
 
