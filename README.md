@@ -25,9 +25,9 @@ A starter workbench app scaffolded by Percy (Muse) for Patrik.
 - **Database:** PostgreSQL + Drizzle ORM / drizzle-kit
 - **Icons:** Lucide, Lucide Animated, Simple Icons
 - **Lists:** TanStack Virtual (`@tanstack/react-virtual`)
-- **Styling / UI:** Tailwind CSS 4, shadcn/ui (Base UI, Nova style — every
-  component added via the shadcn CLI into `src/components/ui`, showcased in
-  the Components panel)
+- **Styling / UI:** Tailwind CSS 4, shadcn/ui (Base UI, Nova style — 63 of the 65 registry components added via
+  the shadcn CLI into `src/components/ui` and showcased in the Components
+  panel; `sonner` is superseded by `toast` and `form` by `field` under Base UI)
 - **Lint / format:** Biome (generated shadcn components are lint-exempt via
   an override in `biome.json`)
 
@@ -35,8 +35,7 @@ The UI is a full shadcn shell — collapsible sidebar, header with an
 omnibar/command palette (Cmd/Ctrl+K, includes ripgrep file search), and a
 footer status bar — around a Dockview workspace with split / float / popout /
 maximize window management. Layouts persist in Zustand + localStorage and
-sync to PostgreSQL tied to the signed-in account. Panels: overview, every
-shadcn component, React Flow + Dagre diagram, file explorer (custom tree,
+sync to PostgreSQL tied to the signed-in account. Panels: overview, the shadcn component gallery, React Flow + Dagre diagram, file explorer (custom tree,
 Simple Icons brand icons, real file CRUD), Monaco editor editing real files
 (Cmd/Ctrl+S saves), git client (simple-git + dugite's bundled git: status,
 stage/unstage, commit, branches, fetch/pull/push, log, Monaco DiffEditor and
