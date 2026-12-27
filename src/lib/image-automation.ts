@@ -247,7 +247,11 @@ export function sampleActionSets(): ActionSet[] {
           color: 'orange',
           steps: [
             rec('Duplicate layer', { kind: 'duplicateLayer' }),
-            rec('Gaussian blur', { kind: 'filter', filter: 'gaussian-blur', params: { radius: 8 } }),
+            rec('Gaussian blur', {
+              kind: 'filter',
+              filter: 'gaussian-blur',
+              params: { radius: 8 },
+            }),
             rec('Darken', { kind: 'adjust', brightness: -0.15, contrast: 0.1 }),
           ],
         },
@@ -393,7 +397,10 @@ export function normalizeProcessorOptions(input: ImageProcessorOptions): ImagePr
     }));
   return {
     formats,
-    naming: { template: input.naming?.template || '{name}', startSerial: input.naming?.startSerial },
+    naming: {
+      template: input.naming?.template || '{name}',
+      startSerial: input.naming?.startSerial,
+    },
     copyright: input.copyright?.slice(0, 500),
     includeMetadata: input.includeMetadata !== false,
     actionId: input.actionId,
@@ -461,11 +468,17 @@ export interface PluginManifest {
   /** file-format plugins: export format they provide. */
   format?: ProcessorFormat['format'];
   /** panel plugins: declarative fields rendered by the host. */
-  panel?: { title: string; fields: { id: string; label: string; type: 'text' | 'number' | 'toggle' }[] };
+  panel?: {
+    title: string;
+    fields: { id: string; label: string; type: 'text' | 'number' | 'toggle' }[];
+  };
   marketplaceStatus?: 'local' | 'listed' | 'verified';
 }
 
-export function validatePluginManifest(input: unknown): { plugin?: PluginManifest; errors: string[] } {
+export function validatePluginManifest(input: unknown): {
+  plugin?: PluginManifest;
+  errors: string[];
+} {
   const errors: string[] = [];
   if (!input || typeof input !== 'object') return { errors: ['manifest must be an object'] };
   const m = input as Record<string, unknown>;
@@ -586,7 +599,9 @@ export const DEFAULT_AUTOMATION: AutomationState = {
   playbackMode: 'accelerated',
 };
 
-export function normalizeAutomationState(input: Partial<AutomationState> | undefined): AutomationState {
+export function normalizeAutomationState(
+  input: Partial<AutomationState> | undefined,
+): AutomationState {
   return {
     actionSets: normalizeActionSets(input?.actionSets ?? []),
     droplets: (input?.droplets ?? []).slice(0, 50),

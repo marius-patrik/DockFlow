@@ -51,7 +51,10 @@ describe('image automation', () => {
     expect(importActionSetFile(file)[0]!.actions.length).toBe(set!.actions.length);
     expect(importActionSetFile(JSON.stringify([set]))[0]!.name).toBe(set!.name);
     expect(normalizeActionSets('nope')).toEqual([]);
-    expect(normalizeActionSets([{ name: 'X', actions: [{ name: 'A', steps: [{ step: null }] }] }])[0]!.actions[0]!.steps).toEqual([]);
+    expect(
+      normalizeActionSets([{ name: 'X', actions: [{ name: 'A', steps: [{ step: null }] }] }])[0]!
+        .actions[0]!.steps,
+    ).toEqual([]);
   });
 
   test('batch naming tokens, sanitising, dedupe', () => {
@@ -75,7 +78,10 @@ describe('image automation', () => {
   });
 
   test('plugin manifest validation', () => {
-    expect(validatePluginManifest({ id: 'x', name: 'X', version: '1.0.0', kind: 'filter' }).errors.length).toBeGreaterThan(0);
+    expect(
+      validatePluginManifest({ id: 'x', name: 'X', version: '1.0.0', kind: 'filter' }).errors
+        .length,
+    ).toBeGreaterThan(0);
     const ok = validatePluginManifest({
       id: 'acme.blur',
       name: 'Blur',

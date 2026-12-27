@@ -6,14 +6,14 @@ import {
   type AutomationStep,
   batchFileName,
   contactSheetLayout,
-  dedupeFileNames,
   type DocSummary,
+  dedupeFileNames,
   fitWithin,
   type ImageProcessorOptions,
   normalizeProcessorOptions,
   type PlaybackMode,
-  picturePackageLayout,
   type PluginManifest,
+  picturePackageLayout,
   playbackPlan,
 } from '../lib/image-automation';
 import { convertToProfile, runAction } from './image-color';
@@ -390,7 +390,12 @@ export async function picturePackage(
     });
   }
   return sharp({
-    create: { width: page.width, height: page.height, channels: 4, background: { r: 255, g: 255, b: 255, alpha: 1 } },
+    create: {
+      width: page.width,
+      height: page.height,
+      channels: 4,
+      background: { r: 255, g: 255, b: 255, alpha: 1 },
+    },
   })
     .composite(composites)
     .png()

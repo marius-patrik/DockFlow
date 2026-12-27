@@ -3,14 +3,6 @@ import { join } from 'node:path';
 import { TRPCError } from '@trpc/server';
 import { z } from 'zod';
 import {
-  bindingsForEvent,
-  exportActionSetFile,
-  importActionSetFile,
-  normalizeAutomationState,
-  sampleActionSets,
-  validatePluginManifest,
-} from '../lib/image-automation';
-import {
   angleDegrees,
   clampHistoryOptions,
   countGroupSummary,
@@ -21,6 +13,14 @@ import {
   polygonPerimeterPx,
   toLogical,
 } from '../lib/image-analysis';
+import {
+  bindingsForEvent,
+  exportActionSetFile,
+  importActionSetFile,
+  normalizeAutomationState,
+  sampleActionSets,
+  validatePluginManifest,
+} from '../lib/image-automation';
 import {
   adjacentKeyframeTime,
   cinemagraphPlan,
@@ -57,6 +57,12 @@ import {
   verifyProvenance,
 } from './image-ai';
 import {
+  historyBrushStroke,
+  measureSelection,
+  samplerReadouts,
+  windowLevelLayer,
+} from './image-analysis';
+import {
   contactSheet,
   imageProcessor,
   pdfPresentation,
@@ -65,12 +71,6 @@ import {
   runImageScript,
   runPlugin,
 } from './image-automation';
-import {
-  historyBrushStroke,
-  measureSelection,
-  samplerReadouts,
-  windowLevelLayer,
-} from './image-analysis';
 import {
   assignProfile,
   colorReadout,
@@ -3678,7 +3678,11 @@ export const imageRouter = t.router({
       }),
     )
     .mutation(async ({ ctx, input }) => {
-      let report = { log: [] as string[], warnings: [] as string[], stoppedAt: undefined as string | undefined };
+      let report = {
+        log: [] as string[],
+        warnings: [] as string[],
+        stoppedAt: undefined as string | undefined,
+      };
       const doc = await mutate(
         ctx.session.user.id,
         input.id,
@@ -3703,10 +3707,19 @@ export const imageRouter = t.router({
         normalizeAutomationState(doc.automation).actionSets.find((s) => s.id === input.setId) ??
         sampleActionSets().find((s) => s.id === input.setId);
       if (!set) throw new TRPCError({ code: 'NOT_FOUND', message: 'Action set not found' });
-      return { name: `${set.name.replace(/[^\w-]+/g, '_')}.atn`, content: exportActionSetFile(set) };
+      return {
+        name: `${set.name.replace(/[^\w-]+/g, '_')}.atn`,
+        content: exportActionSetFile(set),
+      };
     }),
   importActionSet: protectedProcedure
-    .input(z.object({ id: z.string(), content: z.string().max(4 * 1024 * 1024), replace: z.boolean().optional() }))
+    .input(
+      z.object({
+        id: z.string(),
+        content: z.string().max(4 * 1024 * 1024),
+        replace: z.boolean().optional(),
+      }),
+    )
     .mutation(({ ctx, input }) =>
       mutate(
         ctx.session.user.id,
@@ -3735,7 +3748,10 @@ export const imageRouter = t.router({
               format: z.enum(['jpeg', 'psd', 'tiff', 'png', 'webp']),
               quality: z.number().int().min(1).max(100).optional(),
               resizeToFit: z
-                .object({ width: z.number().int().min(1).max(16384), height: z.number().int().min(1).max(16384) })
+                .object({
+                  width: z.number().int().min(1).max(16384),
+                  height: z.number().int().min(1).max(16384),
+                })
                 .optional(),
               convertToSrgb: z.boolean().optional(),
             }),
@@ -3762,7 +3778,13 @@ export const imageRouter = t.router({
       });
     }),
   runDroplet: protectedProcedure
-    .input(z.object({ id: z.string(), dropletId: z.string().max(200), ids: z.array(z.string()).min(1).max(50) }))
+    .input(
+      z.object({
+        id: z.string(),
+        dropletId: z.string().max(200),
+        ids: z.array(z.string()).min(1).max(50),
+      }),
+    )
     .mutation(async ({ ctx, input }) => {
       const owner = await load(ctx.session.user.id, input.id);
       const state = normalizeAutomationState(owner.automation);
@@ -3794,7 +3816,7 @@ export const imageRouter = t.router({
   triggerScriptEvent: protectedProcedure
     .input(z.object({ id: z.string(), event: z.string().max(60) }))
     .mutation(async ({ ctx, input }) => {
-      let ran: string[] = [];
+      const ran: string[] = [];
       const doc = await mutate(
         ctx.session.user.id,
         input.id,
@@ -3804,9 +3826,14 @@ export const imageRouter = t.router({
           for (const binding of bindingsForEvent(state.scriptEvents, input.event)) {
             if (binding.actionId) {
               current = (
-                await playAction(current, [...state.actionSets, ...sampleActionSets()], binding.actionId, {
-                  confirmStops: true,
-                })
+                await playAction(
+                  current,
+                  [...state.actionSets, ...sampleActionSets()],
+                  binding.actionId,
+                  {
+                    confirmStops: true,
+                  },
+                )
               ).doc;
               ran.push(`action:${binding.actionId}`);
             }

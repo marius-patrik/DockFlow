@@ -1035,15 +1035,28 @@ const aiDoc = await createDocument('ai', 64, 64, { background: 'transparent' });
 {
   const { sampleActionSets, exportActionSetFile, importActionSetFile, validatePluginManifest } =
     await import('../src/lib/image-automation');
-  const { playAction, imageProcessor, runImageScript, runPlugin, contactSheet, picturePackage, pdfPresentation } =
-    await import('../src/server/image-automation');
+  const {
+    playAction,
+    imageProcessor,
+    runImageScript,
+    runPlugin,
+    contactSheet,
+    picturePackage,
+    pdfPresentation,
+  } = await import('../src/server/image-automation');
   const sets = sampleActionSets();
-  assert(importActionSetFile(exportActionSetFile(sets[0]!))[0]!.id === 'default-actions', 'atn roundtrip');
-  let d = await createDocument('Auto', 80, 40, { background: 'white' });
+  assert(
+    importActionSetFile(exportActionSetFile(sets[0]!))[0]!.id === 'default-actions',
+    'atn roundtrip',
+  );
+  const d = await createDocument('Auto', 80, 40, { background: 'white' });
   const sepia = await playAction(d, sets, 'sepia');
   assert(sepia.log.length === 2, 'sepia action played');
   const stopped = await playAction(d, sets, 'flatten-export');
-  assert(!!stopped.stoppedAt && stopped.doc.layers.length === d.layers.length, 'stop halts before flatten');
+  assert(
+    !!stopped.stoppedAt && stopped.doc.layers.length === d.layers.length,
+    'stop halts before flatten',
+  );
   const confirmed = await playAction(d, sets, 'flatten-export', { confirmStops: true });
   assert(confirmed.doc.layers.length === 1, 'confirmed stop flatten');
   const conditional = await playAction(d, sets, 'web-1024');
@@ -1056,9 +1069,18 @@ const aiDoc = await createDocument('ai', 64, 64, { background: 'transparent' });
     ],
     naming: { template: '{name}-{serial}' },
   });
-  assert(batch.files.length === 6 && batch.errors.length === 0, `processor files ${batch.files.length}`);
-  assert(batch.files[0]!.width === 40 && batch.files[0]!.name.endsWith('.jpg'), 'processor resize+naming');
-  assert(Buffer.from(batch.files[1]!.dataBase64, 'base64').subarray(0, 4).toString() === '8BPS', 'processor psd');
+  assert(
+    batch.files.length === 6 && batch.errors.length === 0,
+    `processor files ${batch.files.length}`,
+  );
+  assert(
+    batch.files[0]!.width === 40 && batch.files[0]!.name.endsWith('.jpg'),
+    'processor resize+naming',
+  );
+  assert(
+    Buffer.from(batch.files[1]!.dataBase64, 'base64').subarray(0, 4).toString() === '8BPS',
+    'processor psd',
+  );
   const scripted = await runImageScript(
     d,
     `console.log(app.activeDocument.name, app.activeDocument.layers.length);
