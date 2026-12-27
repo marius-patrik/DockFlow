@@ -736,4 +736,10 @@ export const WHATS_NEW: WhatsNewEntry[] = [
       'Slide Draw: pen/highlighter/pencil ink with pressure, erasers, lasso, ruler, Ink to Shape, Ink Replay',
     surface: 'Slide panel',
   },
+  {
+    date: '2026-12-27',
+    title:
+      'Slide Illustrations & Links: icon library, SmartArt, chart gallery + data editor, hyperlinks, actions, Zoom links',
+    surface: 'Slide panel',
+  },
 ];

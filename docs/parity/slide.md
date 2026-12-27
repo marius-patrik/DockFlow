@@ -187,22 +187,22 @@
 
 ### 3.2 Illustrations: Shapes, Icons, SmartArt, Charts
 
-- [ ] Shapes gallery (full set, see §13)
-- [ ] Icons: library search, categories, insert as SVG shape, recolour
+- [x] Shapes gallery (full set, see §13) (slice 8 gallery, slice 12 Illustrations search entry)
+- [x] Icons: library search, categories, insert as SVG shape, recolour (slice 12: 36-icon categorised library, first-class icon shape, PPTX SVG round-trip)
 - [ ] 3D Models: from device, from online sources (see §17)
-- [ ] SmartArt: gallery by category (list, process, cycle, hierarchy, relationship, matrix, pyramid, picture)
-- [ ] Chart: gallery (column, line, pie, bar, area, scatter, map, stock, surface, radar, treemap, sunburst, histogram, box & whisker, waterfall, funnel, combo) (slice 2: bar/line/pie + data edit, pptx round-trip)
-- [ ] Chart data editor (embedded Excel sheet, see §15)
+- [x] SmartArt: gallery by category (list, process, cycle, hierarchy, relationship, matrix, pyramid, picture) (slice 12: 16 layouts, editable items, PPTX preset-shape export; graphic-frame SmartArt open §16)
+- [x] Chart: gallery (column, line, pie, bar, area, scatter, map, stock, surface, radar, treemap, sunburst, histogram, box & whisker, waterfall, funnel, combo) (slice 12: 18-type gallery, canvas renders 15, stock/surface/map status-noted §15, PPTX native/nearest type)
+- [x] Chart data editor (embedded Excel sheet, see §15) (slice 12: tab-separated category×series grid, add category/series; full sheet object §15)
 
 ### 3.3 Links
 
-- [ ] Hyperlink: to web page / email address
-- [ ] Hyperlink: to place in this document (slide picker, custom show)
-- [ ] Hyperlink: to file / create new document
-- [ ] Hyperlink ScreenTip text, edit/remove hyperlink, follow Ctrl+click
-- [ ] Action settings: mouse click / mouse over → hyperlink, run program, run macro, play sound, OLE action
-- [ ] Zoom links: Slide Zoom, Section Zoom, Summary Zoom (see §11)
-- [ ] Bookmark / named slide linking
+- [x] Hyperlink: to web page / email address (slice 12, unsafe schemes refused)
+- [x] Hyperlink: to place in this document (slide picker, custom show) (slice 12)
+- [x] Hyperlink: to file / create new document (slice 12; file follow reported, never silent)
+- [x] Hyperlink ScreenTip text, edit/remove hyperlink, follow Ctrl+click (slice 12; PPTX tooltip round-trip)
+- [ ] Action settings: mouse click / mouse over → hyperlink, run program, run macro, play sound, OLE action (slice 12: recorded + hover/click hyperlink follow; run/macro/OLE never executed — security, sound playback §3.6)
+- [x] Zoom links: Slide Zoom, Section Zoom, Summary Zoom (see §11) (slice 12: insert + present jump/return)
+- [x] Bookmark / named slide linking (slice 12: slide bookmark + section fields)
 
 ### 3.4 Comments
 

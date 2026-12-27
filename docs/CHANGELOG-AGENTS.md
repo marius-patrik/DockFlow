@@ -4156,3 +4156,16 @@ Older entries: `docs/maintenance-log-archive.md`.
   ruler snap), canvas draw overlay + Draw inspector section, PPTX
   custGeom export/import round-trip; verified `scripts/slide-smoke.ts`.
   12 parity boxes flipped (110 checked / 487 open).
+
+- 2026-12-27: Slide slice 12 Illustrations + Links (§3.2/§3.3):
+  icon shape kind + 36-icon categorised library (search/recolour,
+  PPTX SVG round-trip), SmartArt shape + 16 layouts/8 categories
+  (editable items, PPTX preset-shape export), 18-type chart gallery
+  (15 canvas-rendered; stock/surface/map status §15) + data-grid
+  editor, hyperlink kinds web/email/slide/file/new-document/
+  bookmark/custom-show + ScreenTip (PPTX tooltip), action settings
+  recorded never executed, Slide/Section/Summary Zoom present
+  jump/return; `presentations.illustrationsCatalogue`/
+  `insertIllustration`/`chartData`/`linkResolve` auto-MCP.
+  11 parity boxes flipped (120 checked / 476 open).
+  Unit slide-illustrations 7/7, i18n-parity 3/3, slide-smoke ok.

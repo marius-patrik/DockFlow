@@ -1,7 +1,7 @@
 # Plan + contract: Slide §3.2 Illustrations + §3.3 Links (slice 12)
 
-Status: building (2026-12-27), stacked on slice 11 (110 checked /
-487 open). No new dependencies, no profile special cases.
+Status: built (2026-12-27), merge-pending stacked on slice 11.
+Parity 120 checked / 476 open. No new dependencies, no profile special cases.
 
 ## Scope
 
