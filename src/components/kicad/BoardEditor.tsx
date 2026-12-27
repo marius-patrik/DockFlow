@@ -26,7 +26,6 @@ import { PanelEmpty } from '@/components/PanelStates';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { ctxAttrs, useContextActions } from '@/lib/context-target';
-import {
   type Board,
   type FootprintInstance,
   instantiateFootprint,
@@ -38,7 +37,6 @@ import {
   ratsnest,
   serializeBoard,
 } from '@/lib/kicad/board';
-import {
   magneticSnap,
   normalizeGrid,
   resolveLayerDisplay,
@@ -46,7 +44,6 @@ import {
 } from '@/lib/kicad/board-appearance';
 import { drcReport, runDrcFull } from '@/lib/kicad/board-drc';
 import { expandGraphicForPlot, originMarkers } from '@/lib/kicad/board-graphics';
-import {
   type BoardDesignSetup,
   boardLayersForSetup,
   copperLayerNames,
@@ -55,7 +52,6 @@ import {
   serializeStackup,
   stackupThicknessMm,
 } from '@/lib/kicad/board-setup';
-import {
   assignLayerColours,
   contextCommandIdsFor,
   cycleSelection,
@@ -72,7 +68,6 @@ import {
 import { downloadBoardFiles } from '@/lib/kicad/download-board-files';
 import { fabricationBundle, plotDrill, positionFile, preflight } from '@/lib/kicad/manufacturing';
 import { courtyardHalos, ratsnestView } from '@/lib/kicad/placement-depth';
-import {
   type CornerMode,
   placeVia,
   type RouterMode,

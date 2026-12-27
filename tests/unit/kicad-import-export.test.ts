@@ -14,7 +14,6 @@ import {
   parseNetlist,
   reportText,
 } from '../../src/lib/kicad/import-export';
-import {
   exportBoardDxf,
   exportBoardSvg,
   exportIdf,

@@ -15,7 +15,6 @@ import {
   moveZOrder,
   normalizeObjectArrange,
 } from '../lib/document/arrange';
-import {
   CHART_CATEGORIES,
   CHART_COLOUR_SCHEMES,
   CHART_QUICK_LAYOUTS,
@@ -28,7 +27,6 @@ import {
 } from '../lib/document/chart';
 import { chartSvg } from '../lib/document/chart-svg';
 import { dictationLanguages, parseDictation } from '../lib/document/dictation';
-import {
   BUILTIN_PENS,
   DRAWING_WRAPS,
   drawingSvg,
@@ -40,7 +38,6 @@ import {
   parseInkMl,
 } from '../lib/document/draw';
 import { recognizeMath, recognizeText } from '../lib/document/draw-recognition';
-import {
   applyMathAutoCorrect,
   convertEquationFormat,
   equationsCatalogue,
@@ -55,14 +52,12 @@ import {
   ommlToEquation,
   validateEquation,
 } from '../lib/document/equations';
-import {
   collectFields,
   evaluateField,
   fieldCatalogue,
   parseFieldInstruction,
   updateAllFields,
 } from '../lib/document/fields';
-import {
   FOOTER_GALLERY,
   HEADER_GALLERY,
   headerFooterTypst,
@@ -70,12 +65,10 @@ import {
   PAGE_NUMBER_GALLERY,
   resolveHeaderFooter,
 } from '../lib/document/header-footer';
-import {
   buildCoverPage,
   COVER_TEMPLATES,
   normalizeCoverProperties,
 } from '../lib/document/insert-pages';
-import {
   buildEmptyTable,
   buildQuickTable,
   buildTableBlock,
@@ -84,7 +77,6 @@ import {
   tableBlockToText,
   textToTableRows,
 } from '../lib/document/insert-tables';
-import {
   BUILDING_BLOCK_CATEGORIES,
   BUILDING_BLOCKS,
   DATE_TIME_FORMATS,
@@ -106,13 +98,11 @@ import {
   WORDART_GALLERY,
   WORDART_TRANSFORMS,
 } from '../lib/document/insert-text';
-import {
   hyphenationCandidates,
   layoutCatalogue,
   layoutTypst,
   resolveLayout,
 } from '../lib/document/layout';
-import {
   CROSS_REFERENCE_MODES,
   collectCrossReferenceTargets,
   crossReferenceDisplay,
@@ -124,7 +114,6 @@ import {
 } from '../lib/document/links';
 import { normalizePictureFormat, PICTURE_FORMATS } from '../lib/document/picture-format';
 import { analyzeProofing } from '../lib/document/proofing';
-import {
   applyCommentOp,
   canEdit,
   combineRevisions,
@@ -137,7 +126,6 @@ import {
   thesaurusLookup,
   wordCountStats,
 } from '../lib/document/review';
-import {
   ICON_CATALOGUE,
   normalizeDocumentShape,
   SHAPE_CATALOGUE,
@@ -146,7 +134,6 @@ import {
   searchIcons,
   shapeSvg,
 } from '../lib/document/shapes';
-import {
   normalizeSmartArt,
   SMARTART_CATEGORIES,
   SMARTART_COLOUR_SCHEMES,
@@ -157,7 +144,6 @@ import {
   smartArtToText,
 } from '../lib/document/smartart';
 import { normalizeCustomStyles } from '../lib/document/styles';
-import {
   EMOJI_CATEGORIES,
   EQUATION_GALLERY,
   equationPreview,
@@ -170,7 +156,6 @@ import {
   searchEmoji,
   searchSymbols,
 } from '../lib/document/symbols';
-import {
   browseTargets,
   immersiveTransform,
   navigationSearch,
@@ -185,7 +170,6 @@ import {
 import { assertWriteBaseCurrent } from './assert-write-base-current';
 import { jsonValueWithinBytes } from './bounded-json';
 import { preparePicture } from './document-picture';
-import {
   convertToPdf,
   DocumentToolError,
   isBinaryPandocFormat,
@@ -196,7 +180,6 @@ import {
 } from './document-tools';
 import { effectiveHost } from './hosts/effective-host';
 import { remoteExists, remoteReadBytes, remoteWriteBytes } from './hosts/remote-source';
-import {
   fillPdfForm,
   listPdfFormFields,
   mergePdfs,

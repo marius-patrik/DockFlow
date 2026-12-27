@@ -20,19 +20,16 @@ import { defaultText } from '../lib/blender/evaluate-text';
 import { defaultVolume, evaluateVolumeMesh } from '../lib/blender/evaluate-volume';
 import { exportGltf } from '../lib/blender/export-gltf';
 import { importGltfObjects } from '../lib/blender/import-gltf';
-import {
   applyMeshOperator,
   type MeshOperator,
   meshStatistics,
 } from '../lib/blender/mesh-operators';
 import { primitiveMesh } from '../lib/blender/primitive-mesh';
-import {
   defaultCamera,
   defaultEmpty,
   defaultLight,
   defaultSpeaker,
 } from '../lib/blender/scene-objects';
-import {
   type BlenderConstraint,
   type BlenderModifier,
   type BlenderObject,
@@ -51,7 +48,6 @@ import { imageProcedures } from './blender-images';
 import { latticeProcedures } from './blender-lattice';
 import { latticeInput } from './blender-lattice-input';
 import { materialProcedures } from './blender-materials';
-import {
   imageInput,
   materialInput,
   materialSlotInput,
@@ -67,7 +63,6 @@ import { particleProcedures, particleSystemInput } from './blender-particles';
 import { physicsProcedures, physicsWorldInput } from './blender-physics';
 import { renderInput, renderProcedures } from './blender-rendering';
 import { sceneObjectProcedures } from './blender-scene-objects';
-import {
   cameraInput,
   emptyDisplayTypeInput,
   emptyInput,
@@ -88,7 +83,6 @@ import { textInput } from './blender-text-input';
 import { trackingInput, trackingProcedures } from './blender-tracking';
 import { uvProcedures } from './blender-uv';
 import { volumeProcedures } from './blender-volume';
-import {
   pointCloudInput,
   pointCloudPresetInput,
   volumeInput,

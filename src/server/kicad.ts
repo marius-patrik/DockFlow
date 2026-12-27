@@ -18,7 +18,6 @@ import {
   serializeBoard,
   updateBoardFromSchematic,
 } from '../lib/kicad/board';
-import {
   attenuator,
   boardProperties,
   calculatorSummary,
@@ -41,7 +40,6 @@ import {
   twistedPair,
   viaProperties,
 } from '../lib/kicad/calculators';
-import {
   archiveManifest,
   defaultProject,
   expandPathVariables,
@@ -56,7 +54,6 @@ import {
   textVariables,
 } from '../lib/kicad/project';
 import { checkArchiveEntries, safeArchivePath } from '../lib/kicad/project-archive';
-import {
   addRecentProject,
   BUILTIN_TEMPLATES,
   clearRecentProjects,
@@ -70,7 +67,6 @@ import {
   templatesByCategory,
   toggleRecentPin,
 } from '../lib/kicad/project-templates';
-import {
   compileNets,
   emptySchematic,
   newUuid,
@@ -79,14 +75,12 @@ import {
   runErc,
   serializeSchematic,
 } from '../lib/kicad/schematic';
-import {
   annotateSchematic,
   ercReport,
   exportNetlist,
   runErcFull,
 } from '../lib/kicad/schematic-checks';
 import { parseSexpr } from '../lib/kicad/sexpr';
-import {
   BUILTIN_SYMBOLS,
   parseSymbolLibrary,
   type SymbolDef,

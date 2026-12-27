@@ -6,7 +6,6 @@ import {
   type Schematic,
   serializeSchematic,
 } from '../../src/lib/kicad/schematic';
-import {
   autoPlaceRemainingUnits,
   classifySchematicText,
   clearPinSwaps,
