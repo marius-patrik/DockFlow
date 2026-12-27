@@ -5093,3 +5093,16 @@ Older entries: `docs/maintenance-log-archive.md`.
   section EN/CS/SK, outline preserved across Univer snapshots,
   xlsx outlineLevel/outlineProperties/rowBreaks round-trip.
   8 parity boxes flipped (134 checked / 720 open).
+- 2026-12-27: Sheet slice 15 Insert > Links & Symbols
+  (docs/plans/sheet-links-symbols.md): worksheet hyperlinks model
+  (web/email/file/place/newDocument, display, tooltip, external
+  location), pure engines src/lib/sheet-links.ts +
+  src/lib/sheet-symbols.ts (normalisation + scheme refusal, place
+  validation, edit/remove, HYPERLINK() formula links, auto-detect,
+  typed follow actions; symbol/emoji catalogue by subset with
+  U+code search and per-workbook recency), 7 sheet.* procedures
+  auto-MCP, Links & symbols sidebar section EN/CS/SK, hyperlinks +
+  recentSymbols preserved across Univer snapshots, xlsx hyperlink
+  round-trip via ExcelJS (tooltip read from sheet XML, which
+  ExcelJS drops). Stacks on slice 14 (unmerged).
+  10 parity boxes flipped (144 checked / 710 open).

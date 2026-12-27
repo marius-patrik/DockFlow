@@ -170,7 +170,7 @@
 - [x] Delete cells (shift left / shift up) (slice 10: sheet.deleteCells)
 - [x] Delete rows / columns (slice 10: sheet.deleteRows/deleteColumns, #REF! semantics)
 - [x] Delete sheet (with confirm if data present) (slice 10: sheet.deleteSheet, references #REF!; confirm dialog open)
-- [x] Clear All / Clear Formats / Clear Contents / Clear Comments / Clear Hyperlinks (slice 10: sheet.clearRange all/formats/contents; comments/hyperlinks open — no comment model yet)
+- [x] Clear All / Clear Formats / Clear Contents / Clear Comments / Clear Hyperlinks (slice 10: sheet.clearRange all/formats/contents; comments open — no comment model yet; hyperlinks removable since slice 15)
 - [x] Row height dialog + AutoFit row height (double-click boundary) (slice 10: sheet.rowHeight pt + AutoFit estimate; double-click boundary open)
 - [x] Column width dialog + AutoFit column width (slice 10: sheet.columnWidth units + AutoFit from longest line)
 - [ ] Default column width setting
@@ -335,14 +335,14 @@
 
 ### Links
 
-- [ ] Insert hyperlink to existing file/web page (address, display text, screen tip)
-- [ ] Hyperlink to place in document (sheet/cell, defined name)
-- [ ] Hyperlink to new document
-- [ ] Hyperlink to e-mail address (subject)
-- [ ] Edit/remove hyperlink, open hyperlink (Ctrl+click)
-- [ ] HYPERLINK() function rendering and navigation
-- [ ] Auto-hyperlink detection for URLs/emails while typing
-- [ ] Follow hyperlink to external workbook cell
+- [x] Insert hyperlink to existing file/web page (address, display text, screen tip) (slice 15: sheet.setHyperlink web/file, www. normalisation, dangerous schemes refused, xlsx round-trip)
+- [x] Hyperlink to place in document (sheet/cell, defined name) (slice 15: quoted sheet names, bare refs, defined names validated; xlsx #Sheet!A1)
+- [x] Hyperlink to new document (slice 15: newDocument kind; following creates a blank workbook under that name; xlsx exports as file link)
+- [x] Hyperlink to e-mail address (subject) (slice 15: mailto with subject, xlsx round-trip)
+- [x] Edit/remove hyperlink, open hyperlink (Ctrl+click) (slice 15: edit replaces intersecting link, remove keeps text, follow from sidebar list; Ctrl+click in Univer grid open)
+- [x] HYPERLINK() function rendering and navigation (slice 15: evaluates to friendly name, listed + resolvable like inserted links; grid link styling of formula cells open)
+- [ ] Auto-hyperlink detection for URLs/emails while typing (slice 15: sheet.detectHyperlinks converts existing URL/e-mail cells; typing-time grid detection open)
+- [x] Follow hyperlink to external workbook cell (slice 15: Book.xlsx#Sheet!A1 and [Book.xlsx]Sheet!A1 resolve to external-workbook action; opening that file in Sheet open)
 
 ### Text
 
@@ -358,9 +358,9 @@
 
 ### Symbols
 
-- [ ] Symbol dialog (font subsets, recently used, character code insert)
-- [ ] Special characters (copyright, trademark, paragraph, etc.)
-- [ ] Emoji insertion (Win+. equivalent picker)
+- [x] Symbol dialog (font subsets, recently used, character code insert) (slice 15: subset catalogue, search by name/char/U+code, recently used per workbook, insert append/replace)
+- [x] Special characters (copyright, trademark, paragraph, etc.) (slice 15: legal subset © ® ™ § ¶ † ‡)
+- [x] Emoji insertion (Win+. equivalent picker) (slice 15: emoji subset in symbol picker)
 
 ## Draw
 
