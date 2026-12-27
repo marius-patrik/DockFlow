@@ -141,6 +141,8 @@ export interface StrokeStyle {
   miterLimit: number;
   dash: number[]; // dash/gap sequence, empty = solid
   dashOffset: number;
+  /** Align dashes to corners/endpoints, adjusting lengths to fit (§9). */
+  dashAlign?: 'none' | 'corners' | undefined;
   align: 'center' | 'inside' | 'outside';
   arrowStart: Arrowhead;
   arrowEnd: Arrowhead;
