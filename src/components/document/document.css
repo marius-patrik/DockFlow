@@ -270,12 +270,12 @@
 /* Bookmark anchors (Insert > Links): bracket marker, Word-style;
    hidden (_) bookmarks stay invisible. */
 .dockflow-doc-editor .tiptap .dockflow-bookmark::before {
-  content: '[';
+  content: "[";
   color: var(--primary);
   font-weight: 600;
 }
 .dockflow-doc-editor .tiptap .dockflow-bookmark::after {
-  content: ']';
+  content: "]";
   color: var(--primary);
   font-weight: 600;
 }

@@ -166,15 +166,15 @@ export function PdfViewer({
   panelId: string;
   source: PdfSource;
   /** Generic panel only: swap the displayed document. */
-  onOpenSource?: (((source: PdfSource) => void)) | undefined;
+  onOpenSource?: ((source: PdfSource) => void) | undefined;
   /** Document panel: current PDF bytes (tools drawer operates on them). */
-  onBytesChange?: (((bytes: Uint8Array) => void)) | undefined;
+  onBytesChange?: ((bytes: Uint8Array) => void) | undefined;
   /** Document panel: loaded pdf.js doc (text extraction). */
-  onDocReady?: (((doc: PDFDocumentProxy | null) => void)) | undefined;
+  onDocReady?: ((doc: PDFDocumentProxy | null) => void) | undefined;
   /** Keep annotations keyed to the original file after in-panel edits. */
   fileKeyOverride?: string | undefined;
   /** Per-page overlay (redact drawing) rendered above the text layer. */
-  pageOverlay?: (((page: number) => ReactNode)) | undefined;
+  pageOverlay?: ((page: number) => ReactNode) | undefined;
 }) {
   const { t } = useTranslation();
   const { data: session } = useSession();

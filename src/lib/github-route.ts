@@ -28,7 +28,14 @@ export type GitHubRoute =
   | { kind: 'repo'; repo: string; tab: GitHubRepoTab }
   | { kind: 'issue'; repo: string; number: number }
   | { kind: 'pull'; repo: string; number: number }
-  | { kind: 'file'; repo: string; path: string; ref?: string | undefined; line?: number | undefined; highlight?: string | undefined }
+  | {
+      kind: 'file';
+      repo: string;
+      path: string;
+      ref?: string | undefined;
+      line?: number | undefined;
+      highlight?: string | undefined;
+    }
   | { kind: 'notifications' }
   | { kind: 'search'; query?: string | undefined; type?: string | undefined }
   | { kind: 'gists' }

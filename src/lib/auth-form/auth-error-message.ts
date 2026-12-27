@@ -4,7 +4,10 @@
  * say so and name the recovery. Unknown errors keep the server text.
  */
 export function authErrorMessage(
-  error: { code?: string | undefined; message?: string | undefined; status?: number | undefined } | null | undefined,
+  error:
+    | { code?: string | undefined; message?: string | undefined; status?: number | undefined }
+    | null
+    | undefined,
   mode: 'sign-in' | 'sign-up',
 ): string {
   const code = (error?.code ?? '').toUpperCase();

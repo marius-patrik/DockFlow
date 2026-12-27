@@ -78,16 +78,16 @@ export interface OmnibarContribution {
   value?: string | undefined;
   /** Seed for the uncontrolled input when this panel becomes active. */
   defaultValue?: string | undefined;
-  onChange?: (((value: string) => void)) | undefined;
+  onChange?: ((value: string) => void) | undefined;
   /** Enter (Shift+Enter inserts a newline when multiline). */
-  onSubmit?: (((value: string) => void | Promise<void>)) | undefined;
+  onSubmit?: ((value: string) => void | Promise<void>) | undefined;
   /**
    * Suggestion provider, called debounced + race-safe when the input is
    * focused and the query changes (including the empty query on focus, for
    * recent/history lists). Errors are treated as an empty list.
    */
-  suggestions?: (((query: string) => OmnibarSuggestion[] | Promise<OmnibarSuggestion[]>)) | undefined;
-  onSelectSuggestion?: (((suggestion: OmnibarSuggestion) => void)) | undefined;
+  suggestions?: ((query: string) => OmnibarSuggestion[] | Promise<OmnibarSuggestion[]>) | undefined;
+  onSelectSuggestion?: ((suggestion: OmnibarSuggestion) => void) | undefined;
   keyboard?: {
     /** Runs before built-in handling; return true to claim the key. */
     onKeyDown?:

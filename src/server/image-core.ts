@@ -193,7 +193,16 @@ export interface ImageLayer {
   generative?: GenerativeParams | undefined;
   maskPngBase64?: string | null | undefined;
   maskEnabled?: boolean | undefined;
-  kind?: 'raster' | 'adjustment' | 'fill' | 'smart' | 'text' | 'shape' | 'frame' | 'generative' | undefined;
+  kind?:
+    | 'raster'
+    | 'adjustment'
+    | 'fill'
+    | 'smart'
+    | 'text'
+    | 'shape'
+    | 'frame'
+    | 'generative'
+    | undefined;
   /** Type/shape/frame parameters (slice 6); pngBase64 is the rendered cache. */
   text?: TextParams | undefined;
   shape?: ShapeParams | undefined;

@@ -1380,13 +1380,7 @@ export const THEME_VARIABLES: ThemeVariable[] = [
   // match colours. Profiles ship exact values (VS Code
   // ship exact values (VS Code searchEditor.findMatch* /
   // editor.findMatch* as colour-layer data).
-  color(
-    'Search',
-    'search-match-background',
-    'Search match background',
-    '#ea5c0055',
-    '#f8c9ab',
-  ),
+  color('Search', 'search-match-background', 'Search match background', '#ea5c0055', '#f8c9ab'),
   color('Search', 'search-match-border', 'Search match border', '#ea5c00', '#ea5c00'),
   color(
     'Search',
@@ -1409,20 +1403,8 @@ export const THEME_VARIABLES: ThemeVariable[] = [
     'var(--muted-foreground)',
     'var(--muted-foreground)',
   ),
-  color(
-    'Search',
-    'editor-find-match-background',
-    'Editor find match',
-    '#515c6a',
-    '#a8ac94',
-  ),
-  color(
-    'Search',
-    'editor-find-match-border',
-    'Editor find match border',
-    '#ea5c00',
-    '#ea5c00',
-  ),
+  color('Search', 'editor-find-match-background', 'Editor find match', '#515c6a', '#a8ac94'),
+  color('Search', 'editor-find-match-border', 'Editor find match border', '#ea5c00', '#ea5c00'),
   color(
     'Search',
     'editor-find-match-highlight-background',
@@ -1649,16 +1631,7 @@ export const THEME_VARIABLES: ThemeVariable[] = [
     dark: 'none',
     light: 'none',
   },
-  length(
-    'Shell',
-    'window-title-max-width',
-    'Window title max width',
-    '32rem',
-    4,
-    64,
-    0.5,
-    'rem',
-  ),
+  length('Shell', 'window-title-max-width', 'Window title max width', '32rem', 4, 64, 0.5, 'rem'),
   num('Shell', 'window-title-opacity', 'Window title opacity', '1', 0, 1, 0.05),
   length(
     'Shell',

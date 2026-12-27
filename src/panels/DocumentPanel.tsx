@@ -155,7 +155,7 @@ function DocumentWorkspace({
 }: {
   panelId: string;
   source: DocumentSource;
-  onOpenSource?: (((source: DocumentSource) => void)) | undefined;
+  onOpenSource?: ((source: DocumentSource) => void) | undefined;
 }) {
   const { t } = useTranslation();
   const { data: session } = useSession();

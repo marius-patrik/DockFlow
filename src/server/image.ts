@@ -5800,15 +5800,13 @@ export const imageRouter = t.router({
       tools: searchTools(input?.query ?? ''),
     })),
   verifyTools: protectedProcedure.query(() => verifyToolInventory()),
-  toolProbe: protectedProcedure
-    .input(z.object({ id: z.string().max(100) }))
-    .query(({ input }) => {
-      try {
-        return verifyTool(input.id);
-      } catch (e) {
-        throw new TRPCError({ code: 'NOT_FOUND', message: (e as Error).message });
-      }
-    }),
+  toolProbe: protectedProcedure.input(z.object({ id: z.string().max(100) })).query(({ input }) => {
+    try {
+      return verifyTool(input.id);
+    } catch (e) {
+      throw new TRPCError({ code: 'NOT_FOUND', message: (e as Error).message });
+    }
+  }),
   openSample: protectedProcedure
     .input(z.object({ sampleId: z.string().max(100) }))
     .mutation(async ({ ctx, input }) => {

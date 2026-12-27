@@ -1340,7 +1340,10 @@ const rect15 = (id: string, x: number, y: number, fill: string) => ({
     },
   ],
   appearance: {
-    items: [model15.strokeItem(model15.solidPaint('#111111')), model15.fillItem(model15.solidPaint(fill))],
+    items: [
+      model15.strokeItem(model15.solidPaint('#111111')),
+      model15.fillItem(model15.solidPaint(fill)),
+    ],
     opacity: 1,
   },
   visible: true,
@@ -1365,7 +1368,11 @@ const painted15 = livePaint15.paintLivePaintFace(
   model15.solidPaint('#00ff00'),
 );
 check('live paint face painted', painted15.faceId !== null);
-const expanded15 = livePaint15.expandLivePaint(c as never, painted15.document, made15.groupId as string);
+const expanded15 = livePaint15.expandLivePaint(
+  c as never,
+  painted15.document,
+  made15.groupId as string,
+);
 check('live paint expand', expanded15.nodeIds.length >= 2);
 const built15 = livePaint15.shapeBuilder(
   c as never,
@@ -1379,12 +1386,16 @@ const built15 = livePaint15.shapeBuilder(
 );
 check('shape builder merge', built15.mergedFaces === 2);
 const shaper15 = livePaint15.makeShaperGroup(doc15 as never, ['a15', 'b15']);
-const scribbled15 = livePaint15.shaperScribble(c as never, shaper15.document, shaper15.groupId as string, [
-  { x: 25, y: 25 },
-  { x: 125, y: 125 },
-]);
+const scribbled15 = livePaint15.shaperScribble(
+  c as never,
+  shaper15.document,
+  shaper15.groupId as string,
+  [
+    { x: 25, y: 25 },
+    { x: 125, y: 125 },
+  ],
+);
 check('shaper scribble combine', scribbled15.action === 'combine');
-
 
 if (failures) process.exit(1);
 console.log('illustrator smoke: all ok');
