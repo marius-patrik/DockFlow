@@ -330,6 +330,25 @@ export function parsePsdHeader(bytes: Uint8Array): PsdHeader | { error: string }
     offset = declared;
     if (declared > bytes.length) break;
   }
+  // Composite image data: compression u16, then raw bytes or RLE row
+  // byte-counts (channels × height u16s) + the counted data. ZIP
+  // compression has no declared length, so sections fitting is enough.
+  if (declared <= bytes.length) {
+    if (offset + 2 > bytes.length) declared = Number.POSITIVE_INFINITY;
+    else {
+      const compression = u16(bytes, offset);
+      if (compression === 0) declared = offset + 2 + width * height * channels * (depth / 8);
+      else if (compression === 1) {
+        const rows = channels * height;
+        if (offset + 2 + rows * 2 > bytes.length) declared = Number.POSITIVE_INFINITY;
+        else {
+          let dataBytes = 0;
+          for (let row = 0; row < rows; row++) dataBytes += u16(bytes, offset + 2 + row * 2);
+          declared = offset + 2 + rows * 2 + dataBytes;
+        }
+      }
+    }
+  }
   return {
     version,
     channels,
