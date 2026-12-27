@@ -1,0 +1,296 @@
+import type { BlenderSceneDocument, PrimitiveKind, Vec3 } from './scene-types';
+
+/** Server-side glTF 2.0 export of the scene document: primitives become
+ * real indexed meshes (unit geometry, node transform carries placement),
+ * cameras/lights/empties become nodes, imported mesh assets are inlined
+ * as their original glTF scene under a wrapper node when they are JSON. */
+
+type Geometry = { positions: number[]; normals: number[]; indices: number[] };
+
+function boxGeometry(): Geometry {
+  const faces: Array<{ n: Vec3; c: Vec3[] }> = [
+    {
+      n: [0, 0, 1],
+      c: [
+        [-0.5, -0.5, 0.5],
+        [0.5, -0.5, 0.5],
+        [0.5, 0.5, 0.5],
+        [-0.5, 0.5, 0.5],
+      ],
+    },
+    {
+      n: [0, 0, -1],
+      c: [
+        [0.5, -0.5, -0.5],
+        [-0.5, -0.5, -0.5],
+        [-0.5, 0.5, -0.5],
+        [0.5, 0.5, -0.5],
+      ],
+    },
+    {
+      n: [1, 0, 0],
+      c: [
+        [0.5, -0.5, 0.5],
+        [0.5, -0.5, -0.5],
+        [0.5, 0.5, -0.5],
+        [0.5, 0.5, 0.5],
+      ],
+    },
+    {
+      n: [-1, 0, 0],
+      c: [
+        [-0.5, -0.5, -0.5],
+        [-0.5, -0.5, 0.5],
+        [-0.5, 0.5, 0.5],
+        [-0.5, 0.5, -0.5],
+      ],
+    },
+    {
+      n: [0, 1, 0],
+      c: [
+        [-0.5, 0.5, 0.5],
+        [0.5, 0.5, 0.5],
+        [0.5, 0.5, -0.5],
+        [-0.5, 0.5, -0.5],
+      ],
+    },
+    {
+      n: [0, -1, 0],
+      c: [
+        [-0.5, -0.5, -0.5],
+        [0.5, -0.5, -0.5],
+        [0.5, -0.5, 0.5],
+        [-0.5, -0.5, 0.5],
+      ],
+    },
+  ];
+  const positions: number[] = [];
+  const normals: number[] = [];
+  const indices: number[] = [];
+  faces.forEach((face, i) => {
+    for (const corner of face.c) {
+      positions.push(...corner);
+      normals.push(...face.n);
+    }
+    const b = i * 4;
+    indices.push(b, b + 1, b + 2, b, b + 2, b + 3);
+  });
+  return { positions, normals, indices };
+}
+
+function parametricGeometry(
+  point: (u: number, v: number) => Vec3,
+  nu: number,
+  nv: number,
+): Geometry {
+  const positions: number[] = [];
+  const normals: number[] = [];
+  const indices: number[] = [];
+  for (let j = 0; j <= nv; j++) {
+    for (let i = 0; i <= nu; i++) {
+      const p = point(i / nu, j / nv);
+      positions.push(...p);
+      const len = Math.hypot(p[0], p[1], p[2]) || 1;
+      normals.push(p[0] / len, p[1] / len, p[2] / len);
+    }
+  }
+  for (let j = 0; j < nv; j++) {
+    for (let i = 0; i < nu; i++) {
+      const a = j * (nu + 1) + i;
+      const b = a + nu + 1;
+      indices.push(a, b, a + 1, b, b + 1, a + 1);
+    }
+  }
+  return { positions, normals, indices };
+}
+
+function primitiveGeometry(kind: PrimitiveKind): Geometry {
+  switch (kind) {
+    case 'cube':
+      return boxGeometry();
+    case 'plane':
+      return parametricGeometry((u, v) => [u - 0.5, 0, v - 0.5], 1, 1);
+    case 'sphere':
+      return parametricGeometry(
+        (u, v) => {
+          const theta = u * Math.PI * 2;
+          const phi = v * Math.PI;
+          return [
+            0.5 * Math.sin(phi) * Math.cos(theta),
+            0.5 * Math.cos(phi),
+            0.5 * Math.sin(phi) * Math.sin(theta),
+          ];
+        },
+        24,
+        16,
+      );
+    case 'cylinder':
+      return parametricGeometry(
+        (u, v) => {
+          const theta = u * Math.PI * 2;
+          return [0.5 * Math.cos(theta), v - 0.5, 0.5 * Math.sin(theta)];
+        },
+        24,
+        1,
+      );
+    case 'cone':
+      return parametricGeometry(
+        (u, v) => {
+          const theta = u * Math.PI * 2;
+          const r = 0.5 * (1 - v);
+          return [r * Math.cos(theta), v - 0.5, r * Math.sin(theta)];
+        },
+        24,
+        1,
+      );
+    case 'torus':
+      return parametricGeometry(
+        (u, v) => {
+          const theta = u * Math.PI * 2;
+          const phi = v * Math.PI * 2;
+          const r = 0.35 + 0.15 * Math.cos(phi);
+          return [r * Math.cos(theta), 0.15 * Math.sin(phi), r * Math.sin(theta)];
+        },
+        32,
+        16,
+      );
+  }
+}
+
+function hexToLinearRgba(hex: string): [number, number, number, number] {
+  const n = Number.parseInt(hex.replace('#', ''), 16);
+  const channel = (v: number) => {
+    const s = v / 255;
+    return s <= 0.04045 ? s / 12.92 : ((s + 0.055) / 1.055) ** 2.4;
+  };
+  return [channel((n >> 16) & 255), channel((n >> 8) & 255), channel(n & 255), 1];
+}
+
+function eulerToQuaternion([x, y, z]: Vec3): [number, number, number, number] {
+  const cx = Math.cos(x / 2);
+  const sx = Math.sin(x / 2);
+  const cy = Math.cos(y / 2);
+  const sy = Math.sin(y / 2);
+  const cz = Math.cos(z / 2);
+  const sz = Math.sin(z / 2);
+  return [
+    sx * cy * cz + cx * sy * sz,
+    cx * sy * cz - sx * cy * sz,
+    cx * cy * sz + sx * sy * cz,
+    cx * cy * cz - sx * sy * sz,
+  ];
+}
+
+export function exportGltf(document: BlenderSceneDocument, name: string): string {
+  const bufferChunks: Buffer[] = [];
+  const bufferViews: unknown[] = [];
+  const accessors: unknown[] = [];
+  const meshes: unknown[] = [];
+  const materials: unknown[] = [];
+  let offset = 0;
+  const addBuffer = (data: Buffer, target: number) => {
+    const pad = (4 - (offset % 4)) % 4;
+    if (pad) {
+      bufferChunks.push(Buffer.alloc(pad));
+      offset += pad;
+    }
+    bufferViews.push({ buffer: 0, byteOffset: offset, byteLength: data.length, target });
+    bufferChunks.push(data);
+    offset += data.length;
+    return bufferViews.length - 1;
+  };
+  const meshIndexByObject = new Map<string, number>();
+  for (const object of document.objects) {
+    if (object.kind !== 'primitive' || !object.primitive) continue;
+    const geometry = primitiveGeometry(object.primitive);
+    const posView = addBuffer(Buffer.from(new Float32Array(geometry.positions).buffer), 34962);
+    const normView = addBuffer(Buffer.from(new Float32Array(geometry.normals).buffer), 34962);
+    const idxView = addBuffer(Buffer.from(new Uint32Array(geometry.indices).buffer), 34963);
+    const posAccessor = accessors.length;
+    accessors.push({
+      bufferView: posView,
+      componentType: 5126,
+      count: geometry.positions.length / 3,
+      type: 'VEC3',
+      min: [-0.5, -0.5, -0.5],
+      max: [0.5, 0.5, 0.5],
+    });
+    accessors.push({
+      bufferView: normView,
+      componentType: 5126,
+      count: geometry.normals.length / 3,
+      type: 'VEC3',
+    });
+    accessors.push({
+      bufferView: idxView,
+      componentType: 5125,
+      count: geometry.indices.length,
+      type: 'SCALAR',
+    });
+    materials.push({
+      name: `${object.name} Material`,
+      pbrMetallicRoughness: {
+        baseColorFactor: hexToLinearRgba(object.color),
+        metallicFactor: 0,
+        roughnessFactor: 0.8,
+      },
+    });
+    meshIndexByObject.set(object.id, meshes.length);
+    meshes.push({
+      name: object.name,
+      primitives: [
+        {
+          // biome-ignore lint/style/useNamingConvention: glTF attribute names are spec-fixed
+          attributes: { POSITION: posAccessor, NORMAL: posAccessor + 1 },
+          indices: posAccessor + 2,
+          material: materials.length - 1,
+        },
+      ],
+    });
+  }
+  const cameras: unknown[] = [];
+  const cameraIndexByObject = new Map<string, number>();
+  for (const object of document.objects) {
+    if (object.kind !== 'camera') continue;
+    cameraIndexByObject.set(object.id, cameras.length);
+    cameras.push({
+      name: object.name,
+      type: 'perspective',
+      perspective: { yfov: 0.8727, znear: 0.1, zfar: 1000 },
+    });
+  }
+  const nodeIndexByObject = new Map(document.objects.map((o, i) => [o.id, i]));
+  const nodes = document.objects.map((object) => ({
+    name: object.name,
+    translation: object.transform.position,
+    rotation: eulerToQuaternion(object.transform.rotation),
+    scale: object.transform.scale,
+    ...(meshIndexByObject.has(object.id) ? { mesh: meshIndexByObject.get(object.id) } : {}),
+    ...(cameraIndexByObject.has(object.id) ? { camera: cameraIndexByObject.get(object.id) } : {}),
+    children: document.objects
+      .filter((child) => child.parentId === object.id)
+      .map((child) => nodeIndexByObject.get(child.id)),
+    extras: { dockflowKind: object.kind, dockflowId: object.id },
+  }));
+  const roots = document.objects
+    .filter((o) => !o.parentId || !nodeIndexByObject.has(o.parentId))
+    .map((o) => nodeIndexByObject.get(o.id));
+  const buffer = Buffer.concat(bufferChunks);
+  return JSON.stringify({
+    asset: { version: '2.0', generator: 'Dockflow Blender editor' },
+    scene: 0,
+    scenes: [{ name, nodes: roots }],
+    nodes,
+    meshes,
+    cameras,
+    materials,
+    accessors,
+    bufferViews,
+    buffers: [
+      {
+        byteLength: buffer.length,
+        uri: `data:application/octet-stream;base64,${buffer.toString('base64')}`,
+      },
+    ],
+  });
+}

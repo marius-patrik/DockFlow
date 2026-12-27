@@ -336,6 +336,7 @@ const PANEL_PREFETCH: Record<PanelId, () => Promise<unknown>> = {
   image: () => import('@/panels/ImagePanel'),
   kicad: () => import('@/panels/KicadPanel'),
   cad: () => import('@/panels/CadPanel'),
+  blender: () => import('@/panels/BlenderPanel'),
 };
 
 const prefetchedPanels = new Set<PanelId>();

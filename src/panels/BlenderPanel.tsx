@@ -1,0 +1,361 @@
+import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
+import { cn } from 'cn';
+import { Box, Camera, Copy, Download, Eye, EyeOff, Lightbulb, Trash2, Upload } from 'lucide-react';
+import { useEffect, useRef, useState } from 'react';
+import { BlenderViewport, type GizmoMode } from '@/components/blender/BlenderViewport';
+import { ColorPicker } from '@/components/ColorPicker';
+import { PanelError, PanelLoading, SignInRequired } from '@/components/PanelStates';
+import { Button } from '@/components/ui/button';
+import { Input } from '@/components/ui/input';
+import { useSession } from '@/lib/auth-client';
+import type { BlenderObject, BlenderSceneDocument, PrimitiveKind } from '@/lib/blender/scene-types';
+import { useToolbarContributions } from '@/lib/toolbar';
+import { useTRPC } from '@/lib/trpc';
+
+const PRIMITIVES: PrimitiveKind[] = ['cube', 'sphere', 'cylinder', 'cone', 'plane', 'torus'];
+
+/** Blender editor panel (slice 1): WebGPU viewport, outliner, properties,
+ * object operators, glTF import/export. Tools live in the global
+ * toolbar; outliner/properties are the panel's own sidebar. */
+export function BlenderPanel() {
+  const { data: session, isPending } = useSession();
+  const trpc = useTRPC();
+  const queryClient = useQueryClient();
+  const [sceneId, setSceneId] = useState<number | null>(null);
+  const [document, setDocument] = useState<BlenderSceneDocument | null>(null);
+  const [selectedId, setSelectedId] = useState<string | null>(null);
+  const [gizmoMode, setGizmoMode] = useState<GizmoMode>('translate');
+  const [rendererKind, setRendererKind] = useState<'webgpu' | 'webgl'>('webgpu');
+  const [error, setError] = useState<string | null>(null);
+  const fileRef = useRef<HTMLInputElement>(null);
+  const saveTimer = useRef<number | null>(null);
+  const baseUpdatedAt = useRef<string | undefined>(undefined);
+
+  const list = useQuery({ ...trpc.blender.list.queryOptions(), enabled: !!session });
+  const create = useMutation(trpc.blender.create.mutationOptions());
+  const save = useMutation(trpc.blender.save.mutationOptions());
+  const addObject = useMutation(trpc.blender.addObject.mutationOptions());
+  const duplicateObject = useMutation(trpc.blender.duplicateObject.mutationOptions());
+  const deleteObject = useMutation(trpc.blender.deleteObject.mutationOptions());
+  const importGltf = useMutation(trpc.blender.importGltf.mutationOptions());
+
+  // Open the most recent scene, or create the default scene on first run.
+  // biome-ignore lint/correctness/useExhaustiveDependencies: open once when session+list settle
+  useEffect(() => {
+    if (!session || sceneId !== null || list.isPending) return;
+    (async () => {
+      try {
+        const first = list.data?.[0];
+        const scene = first
+          ? await queryClient.fetchQuery(trpc.blender.get.queryOptions({ id: first.id }))
+          : await create.mutateAsync({});
+        setSceneId(scene.id);
+        setDocument(scene.document);
+        baseUpdatedAt.current = scene.updatedAt;
+        setSelectedId(scene.document.objects[0]?.id ?? null);
+        localStorage.setItem('dockflow:blender:scene', JSON.stringify(scene));
+      } catch (e) {
+        setError(e instanceof Error ? e.message : 'Could not open scene');
+      }
+    })();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [session, list.isPending, list.data]);
+
+  const applyScene = (scene: { document: BlenderSceneDocument; updatedAt: string }) => {
+    setDocument(scene.document);
+    baseUpdatedAt.current = scene.updatedAt;
+    localStorage.setItem('dockflow:blender:scene', JSON.stringify(scene));
+  };
+
+  const scheduleSave = (next: BlenderSceneDocument) => {
+    setDocument(next);
+    if (sceneId === null) return;
+    if (saveTimer.current) window.clearTimeout(saveTimer.current);
+    saveTimer.current = window.setTimeout(async () => {
+      try {
+        const saved = await save.mutateAsync({
+          id: sceneId,
+          document: next,
+          baseUpdatedAt: baseUpdatedAt.current,
+        });
+        baseUpdatedAt.current = saved.updatedAt;
+      } catch (e) {
+        setError(e instanceof Error ? e.message : 'Save failed');
+      }
+    }, 600);
+  };
+
+  const selected = document?.objects.find((o) => o.id === selectedId) ?? null;
+
+  const updateSelected = (patch: Partial<BlenderObject>) => {
+    if (!document || !selected) return;
+    scheduleSave({
+      ...document,
+      objects: document.objects.map((o) => (o.id === selected.id ? { ...o, ...patch } : o)),
+    });
+  };
+
+  const runOperator = async (
+    fn: () => Promise<{ scene: { document: BlenderSceneDocument; updatedAt: string } }>,
+  ) => {
+    try {
+      const result = await fn();
+      applyScene(result.scene);
+      await queryClient.invalidateQueries({ queryKey: trpc.blender.list.queryKey() });
+    } catch (e) {
+      setError(e instanceof Error ? e.message : 'Operator failed');
+    }
+  };
+
+  const add = (kind: 'primitive' | 'camera' | 'light' | 'empty', primitive?: PrimitiveKind) => {
+    if (sceneId === null) return;
+    void runOperator(async () => {
+      const result = await addObject.mutateAsync({ sceneId, kind, primitive });
+      setSelectedId(result.object.id);
+      return result;
+    });
+  };
+
+  const exportScene = async () => {
+    if (sceneId === null) return;
+    try {
+      const result = await queryClient.fetchQuery(
+        trpc.blender.exportGltf.queryOptions({ sceneId }),
+      );
+      const bytes = Uint8Array.from(atob(result.dataBase64), (c) => c.charCodeAt(0));
+      const url = URL.createObjectURL(new Blob([bytes], { type: result.mime }));
+      const anchor = window.document.createElement('a');
+      anchor.href = url;
+      anchor.download = result.fileName;
+      anchor.click();
+      URL.revokeObjectURL(url);
+    } catch (e) {
+      setError(e instanceof Error ? e.message : 'Export failed');
+    }
+  };
+
+  const importFile = async (file: File) => {
+    if (sceneId === null) return;
+    const buffer = new Uint8Array(await file.arrayBuffer());
+    let binary = '';
+    for (const byte of buffer) binary += String.fromCharCode(byte);
+    void runOperator(() =>
+      importGltf.mutateAsync({ sceneId, fileName: file.name, dataBase64: btoa(binary) }),
+    );
+  };
+
+  useToolbarContributions('blender', {
+    actions: [
+      {
+        id: 'blender.add',
+        label: 'Add',
+        icon: Box,
+        submenu: [
+          ...PRIMITIVES.map((primitive) => ({
+            id: `blender.add.${primitive}`,
+            label: primitive.replace(/^./, (c) => c.toUpperCase()),
+            onSelect: () => add('primitive', primitive),
+          })),
+          {
+            id: 'blender.add.camera',
+            label: 'Camera',
+            icon: Camera,
+            onSelect: () => add('camera'),
+          },
+          {
+            id: 'blender.add.light',
+            label: 'Light',
+            icon: Lightbulb,
+            onSelect: () => add('light'),
+          },
+          { id: 'blender.add.empty', label: 'Empty', onSelect: () => add('empty') },
+        ],
+      },
+      {
+        id: 'blender.gizmo',
+        label: 'Transform',
+        submenu: (['translate', 'rotate', 'scale'] as GizmoMode[]).map((mode) => ({
+          id: `blender.gizmo.${mode}`,
+          label: mode.replace(/^./, (c) => c.toUpperCase()),
+          checked: gizmoMode === mode,
+          onSelect: () => setGizmoMode(mode),
+        })),
+      },
+      {
+        id: 'blender.duplicate',
+        label: 'Duplicate',
+        icon: Copy,
+        disabled: !selected || sceneId === null,
+        onSelect: () =>
+          sceneId !== null &&
+          selected &&
+          void runOperator(() => duplicateObject.mutateAsync({ sceneId, objectId: selected.id })),
+      },
+      {
+        id: 'blender.delete',
+        label: 'Delete',
+        icon: Trash2,
+        destructive: true,
+        disabled: !selected || sceneId === null,
+        onSelect: () => {
+          if (sceneId === null || !selected) return;
+          void (async () => {
+            try {
+              applyScene(await deleteObject.mutateAsync({ sceneId, objectId: selected.id }));
+              setSelectedId(null);
+            } catch (e) {
+              setError(e instanceof Error ? e.message : 'Delete failed');
+            }
+          })();
+        },
+      },
+      {
+        id: 'blender.import',
+        label: 'Import glTF',
+        icon: Upload,
+        onSelect: () => fileRef.current?.click(),
+      },
+      {
+        id: 'blender.export',
+        label: 'Export glTF',
+        icon: Download,
+        onSelect: () => void exportScene(),
+      },
+    ],
+    status: [
+      {
+        id: 'blender.status',
+        label: `${document?.objects.length ?? 0} objects · ${rendererKind === 'webgpu' ? 'WebGPU' : 'WebGL fallback'}`,
+      },
+    ],
+  });
+
+  if (isPending) return <PanelLoading label="Loading Blender…" />;
+  if (!session) return <SignInRequired description="Sign in to open the Blender editor." />;
+  if (error && !document) return <PanelError title="Blender" error={new Error(error)} onRetry={() => setError(null)} />;
+  if (!document) return <PanelLoading label="Opening scene…" />;
+
+  return (
+    <div className="flex h-full min-h-0">
+      <input
+        ref={fileRef}
+        type="file"
+        accept=".gltf,.glb,model/gltf+json,model/gltf-binary"
+        className="hidden"
+        onChange={(event) => {
+          const file = event.target.files?.[0];
+          if (file) void importFile(file);
+          event.target.value = '';
+        }}
+      />
+      <BlenderViewport
+        document={document}
+        selectedId={selectedId}
+        gizmoMode={gizmoMode}
+        onSelect={setSelectedId}
+        onRendererKind={setRendererKind}
+        onTransform={(id, transform) => {
+          if (!document) return;
+          scheduleSave({
+            ...document,
+            objects: document.objects.map((o) => (o.id === id ? { ...o, transform } : o)),
+          });
+        }}
+      />
+      <aside className="flex w-64 shrink-0 flex-col border-l border-border bg-sidebar text-sidebar-foreground">
+        <div className="min-h-0 flex-1 overflow-y-auto p-2">
+          <p className="px-1 pb-1 text-xs font-medium text-muted-foreground">Outliner</p>
+          {document.objects.map((object) => (
+            <div
+              key={object.id}
+              className={cn(
+                'flex w-full items-center gap-2 rounded-md px-2 py-1 text-left text-sm',
+                object.id === selectedId
+                  ? 'bg-accent text-accent-foreground'
+                  : 'hover:bg-accent/50',
+              )}
+            >
+              <button
+                type="button"
+                onClick={() => setSelectedId(object.id)}
+                className="flex min-w-0 flex-1 items-center gap-2 text-left"
+              >
+                <span className="min-w-0 flex-1 truncate">{object.name}</span>
+                <span className="text-xs text-muted-foreground">{object.kind}</span>
+              </button>
+              <button
+                type="button"
+                aria-label={object.visible ? 'Hide' : 'Show'}
+                onClick={() => {
+                  scheduleSave({
+                    ...document,
+                    objects: document.objects.map((o) =>
+                      o.id === object.id ? { ...o, visible: !o.visible } : o,
+                    ),
+                  });
+                }}
+              >
+                {object.visible ? <Eye className="size-3.5" /> : <EyeOff className="size-3.5" />}
+              </button>
+            </div>
+          ))}
+          {document.objects.length === 0 && (
+            <p className="px-1 py-2 text-sm text-muted-foreground">
+              Empty scene. Add an object from the toolbar.
+            </p>
+          )}
+        </div>
+        {selected && (
+          <div className="shrink-0 space-y-2 border-t border-border p-3">
+            <p className="text-xs font-medium text-muted-foreground">Properties</p>
+            <Input
+              value={selected.name}
+              onChange={(event) => updateSelected({ name: event.target.value })}
+              aria-label="Object name"
+            />
+            {(['position', 'rotation', 'scale'] as const).map((field) => (
+              <div key={field} className="grid grid-cols-3 gap-1">
+                {selected.transform[field].map((value, axis) => (
+                  <label
+                    key={'XYZ'[axis]}
+                    htmlFor={`${field}-${axis}`}
+                    className="text-xs text-muted-foreground"
+                  >
+                    {field[0]?.toUpperCase()}
+                    {'XYZ'[axis]}
+                    <Input
+                      id={`${field}-${axis}`}
+                      type="number"
+                      step="0.1"
+                      value={Number(value.toFixed(3))}
+                      onChange={(event) => {
+                        const next = [...selected.transform[field]] as [number, number, number];
+                        next[axis] = Number(event.target.value) || 0;
+                        updateSelected({
+                          transform: { ...selected.transform, [field]: next },
+                        });
+                      }}
+                    />
+                  </label>
+                ))}
+              </div>
+            ))}
+            <ColorPicker
+              label="Object"
+              value={selected.color}
+              onChange={(color) => {
+                if (/^#[0-9a-fA-F]{6}$/.test(color)) updateSelected({ color });
+              }}
+            />
+          </div>
+        )}
+        {error && <p className="shrink-0 px-3 pb-2 text-xs text-destructive">{error}</p>}
+        <div className="shrink-0 border-t border-border p-2">
+          <Button variant="ghost" size="sm" className="w-full" onClick={() => void exportScene()}>
+            <Download className="size-4" /> Export glTF
+          </Button>
+        </div>
+      </aside>
+    </div>
+  );
+}
