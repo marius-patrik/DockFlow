@@ -20,12 +20,12 @@
 - [x] Followers / following lists, follow/unfollow — slice 4
 - [x] Starred repositories list — slice 4
 - [x] Watching / subscriptions list, watch/unwatch repo — slice 4
-- [ ] Sponsors: sponsoring list, sponsor button state
-- [ ] SSH keys, GPG keys management
-- [ ] Personal access tokens (list/create/revoke where API allows)
-- [ ] Sessions / security log
-- [ ] Email addresses management
-- [ ] Blocked users
+- [x] Sponsors: sponsoring list, sponsor button state — slice 10 (sponsoring with tier/privacy, sponsors list, own listing live/not-set-up)
+- [x] SSH keys, GPG keys management — slice 10 (auth + signing SSH keys add/delete with key-shape validation; GPG add/delete, capabilities, verified emails)
+- [ ] Personal access tokens (list/create/revoke where API allows) — no user-token API exists; annotated in account UI slice 10
+- [ ] Sessions / security log — no user-token API exists; annotated in account UI slice 10
+- [x] Email addresses management — slice 10 (list/add/delete, primary + verified badges, primary-email privacy toggle)
+- [x] Blocked users — slice 10 (list, block by username, unblock)
 - [x] Rate-limit status display (remaining, reset) — slice 4
 - [ ] GitHub Enterprise hostname setting
 
@@ -54,21 +54,21 @@
 - [x] README rendered markdown (relative links/images resolved) — slice 1 (links route in-app/browser tab)
 - [x] File tree browsing at any ref/path — slice 1
 - [x] File view (text rendering, size, download) — slice 1
-- [ ] Syntax highlighting in file view (Monaco read-only)
-- [ ] Line numbers, line permalinks, blame view
-- [ ] Raw view, copy raw, copy permalink
-- [ ] Edit file in-app (commit dialog), create file, delete file, rename/move
-- [ ] Upload files (drag-drop, commit)
-- [ ] Image/media preview, CSV/TSV table preview, PDF preview, notebook (.ipynb) preview
+- [x] Syntax highlighting in file view (Monaco read-only) — slice 8 (lazy Monaco, language by path)
+- [x] Line numbers, line permalinks, blame view — slice 8 (blame ranges via GraphQL; permalink copy)
+- [x] Raw view, copy raw, copy permalink — slice 8 (+ raw URL copy)
+- [x] Edit file in-app (commit dialog), create file, delete file, rename/move — slice 8
+- [x] Upload files (drag-drop, commit) — slice 8 (picker + drop, 8 MiB/file cap)
+- [x] Image/media preview, CSV/TSV table preview, PDF preview, notebook (.ipynb) preview — slice 8
 - [ ] GeoJSON/3D (STL) preview
-- [ ] Code search within repo (and global code search)
+- [x] Code search within repo (and global code search) — slice 8 (repo-scoped UI; server supports global)
 - [ ] Symbol navigation / definitions (where API provides)
-- [ ] Latest commit banner, contributors, languages bar, releases/packages sidebar
-- [ ] About sidebar edit, environments, deployments list
-- [ ] Clone URLs (HTTPS/SSH/CLI) with copy; open in local Git tab (clone to workspace)
-- [ ] Download ZIP/tarball of ref
+- [ ] Latest commit banner, contributors, languages bar, releases/packages sidebar — latest commit/contributors/languages/latest release slice 8; packages pending
+- [ ] About sidebar edit, environments, deployments list — deployments list slice 8; about edit pending
+- [ ] Clone URLs (HTTPS/SSH/CLI) with copy; open in local Git tab (clone to workspace) — clone URLs+copy slice 8; clone-to-workspace pending
+- [x] Download ZIP/tarball of ref — slice 8 (32 MiB cap)
 - [ ] Insights: pulse, contributors, traffic, commits, code frequency, dependency graph, network, forks
-- [ ] Community standards checklist, licence detection
+- [x] Community standards checklist, licence detection — slice 8 (health % + checklist; licence slice 1)
 
 ## 4. Branches / tags / commits
 
@@ -161,17 +161,17 @@
 - [x] Notification list (unread/participating filters, reason, subject) — slice 1
 - [x] Click routes in-app to issue/PR/repo — slice 1
 - [x] Mark thread read, mark all read — slice 1
-- [ ] Mark done, save, unsubscribe thread
-- [ ] Notification settings (watching, participating, custom)
-- [ ] Unread badge in shell (pinned app/status bar), polling/refresh
-- [ ] Group by repo/date, search notifications
+- [x] Mark done, save, unsubscribe thread — slice 9 (done/unsubscribe API; save is local, no GitHub endpoint)
+- [x] Notification settings (watching, participating, custom) — slice 9 (per-repo watch level watching/participating/ignored)
+- [x] Unread badge in shell (pinned app/status bar), polling/refresh — slice 9 (pinned-app badge + notifications button, 60s poll)
+- [x] Group by repo/date, search notifications — slice 9
 
 ## 10. Search
 
 - [x] Repository + issue/PR search (search API) — slice 1 (server; omnibar)
-- [ ] Global search UI with type tabs (code/repos/issues/PRs/users/orgs/commits/discussions)
-- [ ] Search syntax help, qualifiers, saved searches
-- [ ] Code search results with path/repo context, jump to file/line
+- [x] Global search UI with type tabs (code/repos/issues/PRs/users/orgs/commits/discussions) — slice 9
+- [x] Search syntax help, qualifiers, saved searches — slice 9 (saved searches local)
+- [ ] Code search results with path/repo context, jump to file/line — path/repo/fragments + jump to file slice 9; jump to line pending (file view has no line param)
 
 ## 11. Gists
 
@@ -220,7 +220,7 @@
 - [x] Actions permissions, secrets/variables (see §7) — slice 7 (allowed actions, SHA pinning, workflow token defaults)
 - [x] Pages settings + deployment status — slice 7 (enable/disable, source branch/folder, custom domain, HTTPS, rebuild, status)
 - [ ] Codespaces settings, Copilot settings
-- [ ] Moderation: interaction limits, blocked users — interaction limits slice 7; blocked users pending
+- [x] Moderation: interaction limits, blocked users — interaction limits slice 7; blocked users slice 10
 - [x] Danger zone: transfer/archive/delete (see §2) — slice 7
 
 ## 17. Shell integration (Dockflow)

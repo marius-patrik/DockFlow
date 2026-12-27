@@ -1,6 +1,6 @@
 # Plan + contract: GitHub client (full parity)
 
-Status: slices 1-7 implemented 2026-12-27 (slice 7: repository Settings tab — general/feature/merge settings, rename/visibility/default branch, collaborators/invitations/teams, rulesets, webhooks+deliveries, deploy keys, Actions permissions, secrets/variables at repo/org/environment scope with server-side sealed-box encryption (`src/server/github-sealed-box.ts`, Node X25519 + @noble/ciphers, no new dependency), environments+protection, deployment approvals in Actions run detail, Pages, interaction limits, danger zone transfer/archive/delete with typed confirmation; slice 6: issue/PR thread management — labels, assignees, milestones, reactions, comment edit/delete, lock/pin, dependencies, timeline, PR edit/draft/head-branch; slice 2: review submission/pending/request-reviewers, gists, orgs/teams, discussions, security alerts; slice 5: branches/tags/commits/compare/protection; slice 3: Actions workflows/dispatch/re-run/cancel/delete, job logs+annotations, artifacts, caches, runners, release CRUD+generated notes+asset download; smoke-verified, live verification after API restart); remainder tracked in
+Status: slices 1-10 implemented 2026-12-27 (slice 10: account settings — SSH authentication/signing keys, GPG keys, emails + primary-email privacy, blocked users, social accounts, Sponsors state, `settings/keys`-style URLs route in-app; PATs/sessions have no user-token API and are annotated, not faked; slice 9: global search UI with type tabs (code/repos/issues/PRs/users/orgs/commits/discussions, sort, syntax help, saved searches) + notifications inbox (done/save/unsubscribe, group by repo/date, search, per-repo watch level, unread pinned-app badge with 60s polling); slice 8: code browsing — Monaco read-only file view with line numbers, blame (GraphQL ranges) + file history, raw/permalink/raw-URL copy, image/CSV-TSV/PDF/notebook previews, edit/create/delete/rename/upload files with commit dialogs, code search with text-match fragments, repo-home sidebar (clone URLs HTTPS/SSH/CLI + copy, ZIP/tarball download, latest commit, languages bar, contributors, latest release, deployments, community-standards checklist); slice 7: repository Settings tab — general/feature/merge settings, rename/visibility/default branch, collaborators/invitations/teams, rulesets, webhooks+deliveries, deploy keys, Actions permissions, secrets/variables at repo/org/environment scope with server-side sealed-box encryption (`src/server/github-sealed-box.ts`, Node X25519 + @noble/ciphers, no new dependency), environments+protection, deployment approvals in Actions run detail, Pages, interaction limits, danger zone transfer/archive/delete with typed confirmation; slice 6: issue/PR thread management — labels, assignees, milestones, reactions, comment edit/delete, lock/pin, dependencies, timeline, PR edit/draft/head-branch; slice 2: review submission/pending/request-reviewers, gists, orgs/teams, discussions, security alerts; slice 5: branches/tags/commits/compare/protection; slice 3: Actions workflows/dispatch/re-run/cancel/delete, job logs+annotations, artifacts, caches, runners, release CRUD+generated notes+asset download; smoke-verified, live verification after API restart); remainder tracked in
 `docs/parity/github.md`. Positive statements only; this file is the contract
 the code is built against.
 
@@ -95,8 +95,16 @@ for labels/assignees/milestone/lock/reactions. Client:
 `thread-meta.tsx` (ThreadMeta panel, ReactionsBar, CommentTools,
 EditThread) wired into issue and PR detail.
 
-Later slices add: projects (GraphQL), code search, blame, webhooks,
-deploy keys, secrets/variables, environments, wiki, sponsors. Each
+Slice 8 procedures live in `src/server/github-code.ts`
+(`githubCodeProcedures`, spread into `integrations`, auto-MCP):
+repo-home aggregate (languages/contributors/latest commit/community/
+deployments/latest release, sections degrade independently), blame,
+code search, write/upload/delete/rename file, archive download.
+Pure helpers in `src/lib/github-code.ts` (unit-tested); client in
+`code.tsx` + lazy `code-editor.tsx` (Monaco) + `repo-home.tsx`.
+
+Later slices add: projects (GraphQL), packages, wiki, sponsors,
+insights, GeoJSON/3D preview, clone-to-workspace. Each
 lands with its parity boxes flipped only after verification.
 
 ### 2. Client (`src/components/GitHubBrowser.tsx` + `src/components/github/`)

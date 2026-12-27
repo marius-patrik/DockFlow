@@ -298,5 +298,86 @@ check(
   );
 }
 
+check(
+  'slice 8 code procedures wired (repo home/blame/search/write/upload/rename/archive)',
+  await Promise.all(
+    ['../src/server/github-code.ts', '../src/server/trpc.ts', '../src/components/github/code.tsx'].map(
+      (path) => Bun.file(new URL(path, import.meta.url)).text(),
+    ),
+  ).then(
+    ([code, trpc, ui]) =>
+      [
+        'githubRepoHome',
+        'githubFileBlame',
+        'githubCodeSearch',
+        'githubWriteFile',
+        'githubUploadFile',
+        'githubDeleteFile',
+        'githubRenameFile',
+        'githubRepoArchive',
+      ].every((name) => code.includes(name)) &&
+      trpc.includes('...githubCodeProcedures') &&
+      ui.includes('GitHubCodeEditor'),
+  ),
+);
+
+check(
+  'slice 9 search/notifications procedures wired',
+  await Promise.all(
+    [
+      '../src/server/github-search-notifications.ts',
+      '../src/server/trpc.ts',
+      '../src/components/github/search-notifications.tsx',
+      '../src/components/PinnedApps.tsx',
+    ].map((path) => Bun.file(new URL(path, import.meta.url)).text()),
+  ).then(
+    ([server, trpc, ui, pinned]) =>
+      [
+        'githubGlobalSearch',
+        'githubUnreadNotificationCount',
+        'githubMarkNotificationDone',
+        'githubDeleteNotificationSubscription',
+        'githubSetRepoSubscription',
+      ].every((name) => server.includes(name)) &&
+      trpc.includes('...githubSearchNotificationsProcedures') &&
+      ui.includes('GlobalSearch') &&
+      ui.includes('RepoWatchSettings') &&
+      pinned.includes('githubUnreadCount'),
+  ),
+);
+check(
+  'search url routes in-app',
+  JSON.stringify(parseGitHubUrl('https://github.com/search?q=label%3Abug&type=issues')) ===
+    JSON.stringify({ kind: 'search', query: 'label:bug', type: 'issues' }),
+);
+
+check(
+  'slice 10 account procedures wired',
+  await Promise.all(
+    [
+      '../src/server/github-account.ts',
+      '../src/server/trpc.ts',
+      '../src/components/github/account.tsx',
+    ].map((path) => Bun.file(new URL(path, import.meta.url)).text()),
+  ).then(
+    ([server, trpc, ui]) =>
+      [
+        'githubSshKeys',
+        'githubAddSshKey',
+        'githubGpgKeys',
+        'githubEmails',
+        'githubBlockedUsers',
+        'githubSponsors',
+        'githubSocialAccounts',
+      ].every((name) => server.includes(name)) &&
+      trpc.includes('...githubAccountProcedures') &&
+      ui.includes('AccountSettings'),
+  ),
+);
+check(
+  'account settings url routes in-app',
+  parseGitHubUrl('https://github.com/settings/keys')?.kind === 'account',
+);
+
 console.log(`github-smoke: ${passed} passed, ${failed} failed`);
 if (failed) process.exit(1);

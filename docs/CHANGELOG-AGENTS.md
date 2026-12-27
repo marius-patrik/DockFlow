@@ -1251,3 +1251,35 @@ Older entries: `docs/maintenance-log-archive.md`.
   rebindable `help.contextual` command and Help menu item (disabled
   when the active panel has no topic); EN/CS/SK copy; unit tests 3/3.
   Client-only, hard-reload.
+
+- 2026-12-27: Repository parity slice 8 (code browsing, parity
+  100→109/176): `src/server/github-code.ts` (repo-home aggregate,
+  GraphQL blame, code search, file write/upload/delete/rename,
+  ZIP/tarball archive; auto-MCP), pure `src/lib/github-code.ts`
+  (language/preview/permalink helpers, 7 unit tests), Monaco
+  read-only file view (lazy `code-editor.tsx`) with blame/history/
+  raw modes and image/CSV/PDF/notebook previews, repo-home sidebar
+  (clone URLs, languages bar, contributors, community checklist),
+  Files-tab code search + create/upload (drag-drop). Based on
+  unmerged slice 7. Live GitHub data not exercised (no test token).
+
+- 2026-12-27 Repository slice 9 (based on unmerged slice 8): global
+  search UI with type tabs (code/repos/issues/PRs/users/orgs/commits/
+  discussions via `githubGlobalSearch`, sort, qualifier syntax help,
+  saved searches in localStorage) and notifications inbox completion
+  (mark done, save locally, unsubscribe thread, group by repo/date,
+  search, per-repo watch level watching/participating/ignored, unread
+  badge on pinned GitHub app + notifications button with 60s polling).
+  Notifications extracted from thread-detail into
+  `search-notifications.tsx`. Parity 109→115/176. Live GitHub data not
+  exercised (no test token).
+
+- 2026-12-27: Repository parity slice 10 (account settings, 115→120/176):
+  `src/server/github-account.ts` (auto-MCP via integrations spread) —
+  SSH authentication + signing keys, GPG keys, emails + primary-email
+  privacy, blocked users, social accounts, Sponsors (GraphQL); pure
+  validation in `src/lib/github-account.ts` shared server/UI; Account
+  view (`src/components/github/account.tsx`) behind header button +
+  toolbar menu, `github.com/settings/keys|emails|blocked_users|sponsors`
+  URLs route in-app. PATs and sessions/security-log have no user-token
+  API — annotated in UI + parity, boxes left open honestly.

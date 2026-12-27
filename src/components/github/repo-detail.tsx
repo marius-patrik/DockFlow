@@ -36,6 +36,7 @@ import { BranchFromIssueHost } from './branch-from-issue';
 import { DiscussionsTab } from './discussions';
 import { BranchesTab, CommitsTab, TagsTab } from './refs';
 import { ReleasesTab } from './releases';
+import { CodeSearchBox, RepoHomeSidebar } from './repo-home';
 import { SecurityTab } from './security';
 import { SettingsTab } from './settings';
 import {
@@ -183,18 +184,34 @@ export function RepoDetail({
         </TabsList>
 
         <TabsContent value="overview" className="min-h-0 flex-1">
-          <ScrollArea className="h-full min-w-0">
-            <div className="px-3 py-3">
-              {info.readme ? (
-                <MarkdownBody text={info.readme} />
-              ) : (
-                <p className="text-sm text-muted-foreground">No README in this repository.</p>
-              )}
-            </div>
-          </ScrollArea>
+          <div className="flex h-full min-h-0 min-w-0">
+            <ScrollArea className="h-full min-w-0 flex-1">
+              <div className="px-3 py-3">
+                {info.readme ? (
+                  <MarkdownBody text={info.readme} />
+                ) : (
+                  <p className="text-sm text-muted-foreground">No README in this repository.</p>
+                )}
+              </div>
+            </ScrollArea>
+            <ScrollArea className="h-full shrink-0 max-lg:hidden">
+              <RepoHomeSidebar
+                fullName={fullName}
+                defaultBranch={info.defaultBranch}
+                navigate={navigate}
+              />
+            </ScrollArea>
+          </div>
         </TabsContent>
 
-        <TabsContent value="files" className="min-h-0 flex-1">
+        <TabsContent value="files" className="flex min-h-0 flex-1 flex-col">
+          <CodeSearchBox fullName={fullName} navigate={navigate} />
+          <CreateFileBar
+            fullName={fullName}
+            directory={path}
+            branch={ref ?? info.defaultBranch}
+            onDone={() => invalidateRepo()}
+          />
           <div className="flex items-center gap-1.5 px-3 pt-2 text-xs">
             <GitBranch className="size-3.5 text-muted-foreground" />
             <span className="text-muted-foreground">{ref ?? info.defaultBranch}</span>
@@ -584,5 +601,144 @@ function CreateDialog({
         </DialogFooter>
       </DialogContent>
     </Dialog>
+  );
+}
+
+/** Create a text file or upload files (picker + drag-drop) with a commit. */
+function CreateFileBar({
+  fullName,
+  directory,
+  branch,
+  onDone,
+}: {
+  fullName: string;
+  directory: string;
+  branch: string;
+  onDone: () => void;
+}) {
+  const trpc = useTRPC();
+  const { owner, repo } = splitRepo(fullName);
+  const [open, setOpen] = useState(false);
+  const [name, setName] = useState('');
+  const [content, setContent] = useState('');
+  const [message, setMessage] = useState('');
+  const fail = (error: Error) =>
+    toast.add({ title: 'GitHub write failed', description: error.message });
+  const write = useMutation(
+    trpc.integrations.githubWriteFile.mutationOptions({
+      onSuccess: () => {
+        toast.add({ title: 'File created' });
+        setOpen(false);
+        setName('');
+        setContent('');
+        onDone();
+      },
+      onError: fail,
+    }),
+  );
+  const upload = useMutation(
+    trpc.integrations.githubUploadFile.mutationOptions({
+      onSuccess: (data) => {
+        toast.add({ title: `Uploaded ${data.path}` });
+        onDone();
+      },
+      onError: fail,
+    }),
+  );
+  const uploadFiles = async (files: FileList | File[]) => {
+    for (const file of [...files].slice(0, 10)) {
+      const buffer = await file.arrayBuffer();
+      let binary = '';
+      const bytes = new Uint8Array(buffer);
+      for (let index = 0; index < bytes.length; index += 8192) {
+        binary += String.fromCharCode(...bytes.subarray(index, index + 8192));
+      }
+      upload.mutate({
+        owner,
+        repo,
+        path: directory ? `${directory}/${file.name}` : file.name,
+        contentBase64: btoa(binary),
+        message: `Upload ${file.name}`,
+        branch,
+      });
+    }
+  };
+  return (
+    <div
+      className="flex items-center gap-1.5 px-3 pt-2"
+      onDragOver={(event) => event.preventDefault()}
+      onDrop={(event) => {
+        event.preventDefault();
+        void uploadFiles(event.dataTransfer.files);
+      }}
+    >
+      <Button size="sm" variant="outline" className="h-7 text-xs" onClick={() => setOpen(true)}>
+        <Plus className="size-3.5" /> New file
+      </Button>
+      <label className="inline-flex h-7 cursor-pointer items-center rounded-md border border-border px-2 text-xs hover:bg-accent">
+        Upload files
+        <input
+          type="file"
+          multiple
+          className="sr-only"
+          aria-label="Upload files"
+          onChange={(event) => {
+            if (event.target.files) void uploadFiles(event.target.files);
+            event.target.value = '';
+          }}
+        />
+      </label>
+      <span className="text-[11px] text-muted-foreground">
+        or drop files here{directory ? ` into ${directory}/` : ''} · commits to {branch}
+      </span>
+      <Dialog open={open} onOpenChange={setOpen}>
+        <DialogContent className="max-w-lg">
+          <DialogHeader>
+            <DialogTitle>New file{directory ? ` in ${directory}/` : ''}</DialogTitle>
+          </DialogHeader>
+          <div className="grid gap-2">
+            <Input
+              value={name}
+              onChange={(event) => setName(event.target.value)}
+              placeholder="path/to/file.txt"
+              aria-label="File path"
+            />
+            <Textarea
+              value={content}
+              onChange={(event) => setContent(event.target.value)}
+              placeholder="File content"
+              rows={8}
+              aria-label="File content"
+            />
+            <Input
+              value={message}
+              onChange={(event) => setMessage(event.target.value)}
+              placeholder={name ? `Create ${name}` : 'Commit message'}
+              aria-label="Commit message"
+            />
+          </div>
+          <DialogFooter>
+            <Button variant="outline" onClick={() => setOpen(false)}>
+              Cancel
+            </Button>
+            <Button
+              disabled={write.isPending || !name.trim()}
+              onClick={() =>
+                write.mutate({
+                  owner,
+                  repo,
+                  path: directory ? `${directory}/${name.trim()}` : name.trim(),
+                  content,
+                  message: message.trim() || `Create ${name.trim()}`,
+                  branch,
+                })
+              }
+            >
+              {write.isPending ? 'Committing…' : 'Create file'}
+            </Button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
+    </div>
   );
 }

@@ -1,6 +1,16 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { cn } from 'cn';
-import { Bell, Building2, Code2, ExternalLink, Home, Unplug, UserRound } from 'lucide-react';
+import {
+  Bell,
+  Building2,
+  Code2,
+  ExternalLink,
+  Home,
+  Search,
+  Settings,
+  Unplug,
+  UserRound,
+} from 'lucide-react';
 import { type MouseEvent, useCallback, useEffect, useRef, useState } from 'react';
 import { Copy, Github } from '@/components/AnimatedIcon';
 import { GitHubConnectDialog } from '@/components/GitHubConnectDialog';
@@ -25,13 +35,16 @@ import {
 import { useToolbarContributions } from '@/lib/toolbar';
 import { useTRPC } from '@/lib/trpc';
 import { useAppStore } from '@/store/app-store';
+import { AccountSettings } from './github/account';
+import { FileDetail } from './github/code';
 import { DiscussionDetail } from './github/discussions';
 import { GistDetail, GistList } from './github/gists';
 import { OrgDetail, OrgList } from './github/orgs';
 import { RepoDetail } from './github/repo-detail';
 import { RepoList } from './github/repo-list';
+import { GlobalSearch, Notifications } from './github/search-notifications';
 import { ProfileView } from './github/social';
-import { FileDetail, IssueDetail, Notifications, PullDetail } from './github/thread-detail';
+import { IssueDetail, PullDetail } from './github/thread-detail';
 
 export type GitHubTab = GitHubRepoTab;
 
@@ -82,6 +95,13 @@ export function GitHubBrowser({
   });
   const ghConnected = githubAuth.data?.state === 'connected';
   const linked = oauthLinked || ghConnected;
+  const unread = useQuery({
+    ...trpc.integrations.githubUnreadNotificationCount.queryOptions(),
+    enabled: Boolean(session) && linked,
+    refetchInterval: 60_000,
+    retry: false,
+  });
+  const unreadCount = unread.data?.count ?? 0;
 
   const disconnect = useMutation(
     trpc.githubAuth.disconnect.mutationOptions({
@@ -160,10 +180,19 @@ export function GitHubBrowser({
         items: [
           {
             id: 'github.notifications',
-            label: 'Notifications',
+            label: unreadCount
+              ? `Notifications (${unreadCount}${unread.data?.capped ? '+' : ''})`
+              : 'Notifications',
             icon: Bell,
             disabled: !linked,
             onSelect: () => navigate({ kind: 'notifications' }),
+          },
+          {
+            id: 'github.search',
+            label: 'Search GitHub',
+            icon: Search,
+            disabled: !linked,
+            onSelect: () => navigate({ kind: 'search' }),
           },
           {
             id: 'github.gists',
@@ -178,6 +207,13 @@ export function GitHubBrowser({
             icon: UserRound,
             disabled: !linked,
             onSelect: () => navigate({ kind: 'profile', login: githubAuth.data?.login ?? '' }),
+          },
+          {
+            id: 'github.account',
+            label: 'Account settings',
+            icon: Settings,
+            disabled: !linked,
+            onSelect: () => navigate({ kind: 'account' }),
           },
           {
             id: 'github.orgs',
@@ -338,6 +374,20 @@ export function GitHubBrowser({
           onClick={() => navigate({ kind: 'notifications' })}
         >
           <Bell className="size-3.5" /> Notifications
+          {unreadCount ? (
+            <span className="rounded-full bg-primary px-1 text-[9px] leading-3.5 text-primary-foreground">
+              {unreadCount}
+              {unread.data?.capped ? '+' : ''}
+            </span>
+          ) : null}
+        </Button>
+        <Button
+          size="sm"
+          variant="ghost"
+          className="h-7 px-1.5"
+          onClick={() => navigate({ kind: 'search' })}
+        >
+          <Search className="size-3.5" /> Search
         </Button>
         <Button
           size="sm"
@@ -363,6 +413,14 @@ export function GitHubBrowser({
         >
           <UserRound className="size-3.5" /> Profile
         </Button>
+        <Button
+          size="sm"
+          variant="ghost"
+          className="h-7 px-1.5"
+          onClick={() => navigate({ kind: 'account' })}
+        >
+          <Settings className="size-3.5" /> Account
+        </Button>
         {compact && onOpenPanel ? (
           <Button size="sm" variant="ghost" className="h-7 px-1.5" onClick={onOpenPanel}>
             Open tab
@@ -375,6 +433,8 @@ export function GitHubBrowser({
   const detail =
     route.kind === 'notifications' ? (
       <Notifications navigate={navigate} />
+    ) : route.kind === 'search' ? (
+      <GlobalSearch initialQuery={route.query} initialType={route.type} navigate={navigate} />
     ) : route.kind === 'gists' ? (
       <GistList navigate={navigate} />
     ) : route.kind === 'gist' ? (
@@ -383,6 +443,8 @@ export function GitHubBrowser({
       <OrgList navigate={navigate} />
     ) : route.kind === 'org' ? (
       <OrgDetail org={route.org} navigate={navigate} />
+    ) : route.kind === 'account' ? (
+      <AccountSettings navigate={navigate} />
     ) : route.kind === 'profile' ? (
       <ProfileView login={route.login} navigate={navigate} />
     ) : route.kind === 'discussion' ? (
