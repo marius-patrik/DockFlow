@@ -1688,3 +1688,11 @@ Older entries: `docs/maintenance-log-archive.md`.
   preview, watch rooms by code with host transport/drift/chat,
   hardware-encoder family status; 6 parity boxes flipped (222/474);
   unit 9/9 new.
+
+- 2026-12-27 video slice 20 (§24 UPnP/DLNA, cast & renderers): SSDP
+  M-SEARCH discovery + classification, DLNA renderer control
+  (AVTransport/RenderingControl, sink-aware direct/transcode
+  profiles), tokenised DLNA media server (device.xml, Browse SOAP,
+  Range + transcode pipe), toolbar Cast picker, Chromecast/AirPlay
+  browser pickers with honest status; 6 parity boxes flipped
+  (228/474); unit 12/12 new, video-smoke all ok.

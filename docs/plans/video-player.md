@@ -1,6 +1,14 @@
 # Video Player (VLC Parity) — Plan + Contract
 
-Status: **slice 19 implemented** (stream output §21 complete +
+Status: **slice 20 implemented** (UPnP/DLNA, cast & renderers §24
+complete: SSDP discovery, DLNA renderer AVTransport/RenderingControl
+with sink-aware direct/transcode profiles, tokenised DLNA media
+server over the account library, toolbar renderer picker,
+Chromecast Remote Playback + AirPlay picker with honest status;
+pure `src/lib/video-cast.ts`, `video.castCatalogue/upnpDiscover/
+rendererProtocolInfo/rendererPlay/rendererControl/dlnaShare*`
+auto-MCP; 228/474 parity; contract `docs/plans/video-cast-dlna.md`).
+**slice 19 implemented** (stream output §21 complete +
 §20 hardware-encoder status + §32 watch-together: progressive
 tokenised HTTP MPEG-TS beside HLS, tee duplicate output
 (primary + recording + push, `+global_header` fixing the empty

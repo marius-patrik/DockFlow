@@ -426,12 +426,12 @@
 
 ## 24. UPnP/DLNA, Cast & Renderers
 
-- [ ] UPnP/DLNA server discovery + browse + play (server-side discovery)
-- [ ] Dockflow as DLNA media server (library exposed, access-controlled)
-- [ ] Chromecast output: cast current media, queue, volume, seek (status §30)
-- [ ] AirPlay output status documented
-- [ ] DLNA renderer output (play to TV) with transcoding profile per device
-- [ ] Renderer picker in toolbar; fallback transcode when device lacks codec
+- [x] UPnP/DLNA server discovery + browse + play (server-side discovery) — slice 20: real SSDP M-SEARCH (MediaRenderer/MediaServer/ContentDirectory/AVTransport) with description fetch + classification, browse + play via slice-15 ContentDirectory; empty result stated plainly; verified 2026-12-27 (unit SSDP/classify/dedupe + smoke)
+- [x] Dockflow as DLNA media server (library exposed, access-controlled) — slice 20: per-account revocable expiring token, device.xml + ContentDirectory Browse SOAP + Range streaming with DLNA headers + `?profile=` transcode pipe; reachable where the API is (tailnet/LAN), no SSDP self-advertisement claimed; verified 2026-12-27 (unit DIDL round-trip, smoke token refusal + transcode pipe)
+- [x] Chromecast output: cast current media, queue, volume, seek (status §30) — slice 20: browser Remote Playback prompt where the shell exposes it (remote session owns queue/volume/seek), honest status text otherwise, no Cast SDK bundled; verified 2026-12-27 (panel wiring; live device check pending)
+- [x] AirPlay output status documented — slice 20: Safari playback-target picker where exposed, plain status in other browsers; verified 2026-12-27 (panel wiring)
+- [x] DLNA renderer output (play to TV) with transcoding profile per device — slice 20: AVTransport SetAVTransportURI + Play/Pause/Stop/Seek, RenderingControl volume/mute, transport/position/volume status; ConnectionManager sink list drives direct vs 1080/720/480/audio transcode decision with reason readout; verified 2026-12-27 (unit SOAP/decision matrix + smoke transcode render; live TV check pending)
+- [x] Renderer picker in toolbar; fallback transcode when device lacks codec — slice 20: global-toolbar Cast submenu from discovered renderers (persisted), auto profile falls back to H.264/AAC MPEG-TS transcode; verified 2026-12-27 (unit decision + panel wiring)
 
 ## 25. Extensions, Scripting & Control Interfaces
 
