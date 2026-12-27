@@ -90,6 +90,31 @@ export interface BoardDesignSetup {
   origin: [number, number];
   auxOrigin: [number, number];
   gridOrigin: [number, number];
+  /** Slice 33 appearance/grid data; absent = defaults (board-appearance). */
+  appearance?: BoardAppearance | undefined;
+  layerPresets?: LayerPreset[] | undefined;
+  grid?: BoardGrid | undefined;
+}
+
+export interface BoardAppearance {
+  themeId: string;
+  customColours: Record<string, string>;
+  opacity: Record<string, number>;
+  highContrast: boolean;
+  soloLayer: string | null;
+  favourites: string[];
+}
+
+export interface LayerPreset {
+  name: string;
+  visible: string[];
+}
+
+export interface BoardGrid {
+  presetId: string;
+  xMm: number;
+  yMm: number;
+  magnetic: { pads: boolean; trackEnds: boolean; graphics: boolean; origin: boolean };
 }
 
 export const TECHNICAL_LAYERS = DEFAULT_LAYERS.filter((layer) => !layer.name.endsWith('.Cu')).map(

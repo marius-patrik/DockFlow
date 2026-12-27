@@ -6,19 +6,52 @@ export default {
     learnMore: 'Viac informácií',
     'shell-layout': {
       title: 'Usporiadajte prostredie',
-      purpose: 'Pretiahnite prvky titulkového, stavového a bočného panela, kam chcete, alebo ich pridajte a odoberte.',
-      safety: 'Zmeny platia okamžite a ukladajú sa automaticky — Obnoviť kedykoľvek vráti predvolené rozloženie.',
+      purpose:
+        'Pretiahnite prvky titulkového, stavového a bočného panela, kam chcete, alebo ich pridajte a odoberte.',
+      safety:
+        'Zmeny platia okamžite a ukladajú sa automaticky — Obnoviť kedykoľvek vráti predvolené rozloženie.',
     },
     'theme-stack': {
       title: 'Vrstvite motívy ako vrstvy',
-      purpose: 'Profily a vrstvy motívov sa aplikujú zhora nadol; neskoršie vrstvy prepisujú skoršie.',
-      safety: 'Nič sa neprepíše natrvalo: vrstvu vypnite alebo prepnite profil a úpravy zostanú uložené pre každý profil.',
+      purpose:
+        'Profily a vrstvy motívov sa aplikujú zhora nadol; neskoršie vrstvy prepisujú skoršie.',
+      safety:
+        'Nič sa neprepíše natrvalo: vrstvu vypnite alebo prepnite profil a úpravy zostanú uložené pre každý profil.',
     },
     'context-menu': {
       title: 'Upravte každú ponuku pravého tlačidla',
-      purpose: 'Skryte, premenujte, presuňte do skupín alebo preusporiadajte akcie ponúk pre každú vec a pridajte vlastné.',
-      safety: 'Zmeny platia okamžite a synchronizujú sa s účtom — Obnoviť vráti predvolené nastavenia.',
+      purpose:
+        'Skryte, premenujte, presuňte do skupín alebo preusporiadajte akcie ponúk pre každú vec a pridajte vlastné.',
+      safety:
+        'Zmeny platia okamžite a synchronizujú sa s účtom — Obnoviť vráti predvolené nastavenia.',
     },
+  },
+  kicadDesignBlocks: {
+    title: 'Návrhové bloky a upratovanie',
+    defaultName: 'Návrhový blok',
+    namePlaceholder: 'Názov bloku',
+    descriptionPlaceholder: 'Popis',
+    scope: 'Rozsah bloku',
+    scopeProject: 'Projekt',
+    scopeAccount: 'Účet',
+    saveSelection: 'Uložiť výber ({{count}})',
+    saveSheet: 'Uložiť list ako blok',
+    searchPlaceholder: 'Hľadať bloky',
+    place: 'Umiestniť',
+    delete: 'Zmazať blok',
+    instanceFieldPlaceholder: 'Hodnota pre inštanciu',
+    exportLibrary: 'Exportovať knižnicu',
+    importLibrary: 'Importovať knižnicu',
+    imported: 'Knižnica má teraz {{count}} blokov',
+    saved: 'Uložené {{name}} ({{count}} symbolov)',
+    placed: 'Umiestnené {{name}}: {{refs}}',
+    cleanupSummary:
+      'Upratovanie by odstránilo {{wires}} vodičov, {{labels}} popisov, {{junctions}} uzlov, {{noConnects}} značiek nepripojenia',
+    cleanup: 'Upratať schému',
+    cleanupDone: 'Schéma uprataná',
+    offGrid: '{{count}} prvkov mimo mriežky',
+    alignGrid: 'Zarovnat na mriežku',
+    aligned: 'Zarovnaných {{count}} prvkov',
   },
   cadA11y: {
     title: 'Prístupnosť',
@@ -3506,7 +3539,8 @@ export default {
       follow: 'Sledovať',
       contributionsYear: '{{count}} príspevkov za posledný rok',
       contributions: '{{count}} príspevkov',
-      rateLimit: 'Limit API: {{coreRemaining}}/{{coreLimit}} core, {{searchRemaining}}/{{searchLimit}} search, {{graphqlRemaining}}/{{graphqlLimit}} GraphQL · reset {{time}}',
+      rateLimit:
+        'Limit API: {{coreRemaining}}/{{coreLimit}} core, {{searchRemaining}}/{{searchLimit}} search, {{graphqlRemaining}}/{{graphqlLimit}} GraphQL · reset {{time}}',
       pinned: 'Pripnuté',
       starred: 'Označené hviezdičkou',
       watching: 'Sledované',

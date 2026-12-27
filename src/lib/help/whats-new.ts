@@ -16,6 +16,12 @@ export const WHATS_NEW: WhatsNewEntry[] = [
   {
     date: '2026-12-27',
     title:
+      'PCB design blocks: save a schematic selection or whole sheet as a reusable block with preview, keep a project/account block library with search and JSON export/import, place instances with fresh references and per-instance field values, clean up dangling wires and labels with a report, and align off-grid items to the grid',
+    surface: 'PCB',
+  },
+  {
+    date: '2026-12-27',
+    title:
       'Density can now differ per region: make the sidebar compact while the main area stays comfortable, or set titlebar and status bar independently — each region inherits the global density until you choose otherwise',
     surface: 'Settings → Appearance',
     target: {
@@ -64,6 +70,12 @@ export const WHATS_NEW: WhatsNewEntry[] = [
     title:
       'Remote tab: switch between tailnet accounts, check Tailnet Lock state, see subnet routes still waiting for admin approval, toggle the Tailscale SSH server, and serve mappings under a path',
     surface: 'Remote',
+  },
+  {
+    date: '2026-12-27',
+    title:
+      'PCB board setup: rename layers and set their type, toggle technical layers, set per-layer opacity, solo a layer, save layer presets, pick or import a board colour theme, edit the physical stackup entry by entry with finish and mask/silk colours, place board/aux/grid origins, and snap magnetically to pads, track ends, graphics and origins',
+    surface: 'PCB',
   },
   {
     date: '2026-12-27',

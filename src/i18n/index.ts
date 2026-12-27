@@ -4,6 +4,32 @@ import { initReactI18next } from 'react-i18next';
 export const resources = {
   en: {
     translation: {
+      kicadDesignBlocks: {
+        title: 'Design blocks & cleanup',
+        defaultName: 'Design block',
+        namePlaceholder: 'Block name',
+        descriptionPlaceholder: 'Description',
+        scope: 'Block scope',
+        scopeProject: 'Project',
+        scopeAccount: 'Account',
+        saveSelection: 'Save selection ({{count}})',
+        saveSheet: 'Save sheet as block',
+        searchPlaceholder: 'Search blocks',
+        place: 'Place',
+        delete: 'Delete block',
+        instanceFieldPlaceholder: 'Per-instance value',
+        exportLibrary: 'Export library',
+        importLibrary: 'Import library',
+        imported: 'Library now has {{count}} blocks',
+        saved: 'Saved {{name}} ({{count}} symbols)',
+        placed: 'Placed {{name}}: {{refs}}',
+        cleanupSummary: 'Cleanup would remove {{wires}} wires, {{labels}} labels, {{junctions}} junctions, {{noConnects}} no-connects',
+        cleanup: 'Clean up schematic',
+        cleanupDone: 'Schematic cleaned',
+        offGrid: '{{count}} items off grid',
+        alignGrid: 'Align to grid',
+        aligned: 'Aligned {{count}} items',
+      },
       cadA11y: {
         title: 'Accessibility',
         hint: 'Keyboard, screen-reader, contrast, motion and colour-vision options for CAD. They apply across every profile.',

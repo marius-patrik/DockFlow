@@ -1626,6 +1626,52 @@ check(
     kicadTools.some((tool) => tool.name === 'dockflow_kicad_schematicGraphics_pageSetup'),
 );
 
+// Slice 33: board appearance, presets, magnetic snap + MCP.
+const appearance33 = await import('../src/lib/kicad/board-appearance');
+const setup33 = (await import('../src/lib/kicad/board-setup')).defaultBoardDesignSetup();
+check(
+  'board appearance themes/presets/snap (slice 33)',
+  appearance33.BOARD_THEMES.length >= 5 &&
+    appearance33.parseBoardTheme(appearance33.exportBoardTheme(setup33)).colours['F.Cu'] ===
+      '#c83434' &&
+    appearance33
+      .applyLayerPreset(setup33, appearance33.builtinLayerPresets(setup33)[1])
+      .includes('F.SilkS') &&
+    appearance33.magneticSnap(board, setup33, [0.1, 0.1], 1).kind === 'origin',
+);
+check(
+  'MCP board setup appearance tools projected (slice 33)',
+  [
+    'appearanceCatalogue',
+    'resolveDisplay',
+    'layerPreset',
+    'magneticSnap',
+    'themeExport',
+    'themeImport',
+    'stackupOp',
+  ].every((name) => kicadTools.some((tool) => tool.name === `dockflow_kicad_setup_${name}`)),
+);
+
+// Slice 34: design blocks, cleanup, grid alignment + MCP.
+const blocks34 = await import('../src/lib/kicad/schematic-design-blocks');
+const block34 = blocks34.createDesignBlock(schematic, [], { name: 'Smoke block' });
+const placed34 = blocks34.placeDesignBlock(schematic, block34, { x: 200, y: 200 });
+check(
+  'design blocks create/place/cleanup/grid (slice 34)',
+  block34.previewSvg.includes('<svg') &&
+    placed34.schematic.symbols.length > schematic.symbols.length &&
+    blocks34.parseDesignBlockLibrary(blocks34.serializeDesignBlockLibrary([block34])).length ===
+      1 &&
+    blocks34.cleanupSchematic(schematic, { dryRun: true }).report.removedWires.length >= 0 &&
+    blocks34.gridAlignmentReport(blocks34.alignSchematicToGrid(schematic).schematic).length === 0,
+);
+check(
+  'MCP design block tools projected (slice 34)',
+  ['create', 'place', 'library', 'cleanup', 'gridAlignment'].every((name) =>
+    kicadTools.some((tool) => tool.name === `dockflow_kicad_designBlocks_${name}`),
+  ),
+);
+
 console.log(`  kicad tools total: ${kicadTools.length}`);
 
 console.log(`  tools: ${kicadTools.map((tool) => tool.name).join(', ')}`);

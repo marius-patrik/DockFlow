@@ -62,7 +62,7 @@ in one section, in priority order.
 - [ ] **2n** 3D 27 (`agent/blender-parity-slice27`; 25+26 built stacked)
 - [ ] **2o** CAD 24 (21 collaboration + 22 import + 23 export built stacked:
       420/298 on stack)
-- [ ] **2p** PCB 32 (slice 31 built: 361/170, board sync)
+- [ ] **2p** PCB 34 built (`agent/pcb-parity-slice34` stacked on 33: 388/143, design blocks + cleanup)
 - [ ] **2q** Music 32 (slice 31 built: 262/226, queue context)
 - [ ] **2r** Video 24 (`agent/video-parity-slice24`; 23 built: 242/232)
 - [ ] **2s** Image 25 — §40 Print & Prepress (merging)
@@ -92,7 +92,7 @@ programmes.
 - [ ] **3i** Music 259/229 — playback engine depth, library residency,
       mini player, shell-level playback surviving panel close
 - [ ] **3j** Video 235/239 — hotkeys, privacy & safety, OpenSubtitles key
-- [ ] **3k** PCB 354/177 — graphics/text + page setup, canvas/navigation
+- [ ] **3k** PCB 388/143 — graphics/text + page setup, canvas/navigation
 - [ ] **3l** Repository 170/6 — orgs i18n active; 5 boxes have no GitHub
       API (PATs, sessions, pin/unpin, social-preview upload, native
       convert-to-discussion)

@@ -4747,3 +4747,21 @@ Older entries: `docs/maintenance-log-archive.md`.
   shrink-only `secret-scan-baseline.json` (1 entry: e2e
   test-account password). History sweep clean: 11,867 blobs,
   0 findings, ahead of the public DockFlow push.
+- 2026-12-27: PCB parity slice 33 board setup + stackup
+  (`docs/plans/kicad-board-setup.md`): appearance engine
+  (`board-appearance.ts` — themes JSON import/export, opacity/solo/
+  high-contrast display resolution, layer presets/favourites, grid
+  presets, magnetic snap, stackup ops), 7 new `kicad.setup.*`
+  procedures (386 kicad tools), Board setup panel editors (layer
+  types/user names/technical toggles, stackup entries, finish/mask/
+  silk, origins, grid/magnetic), editor solo/contrast/custom colours
+  + magnetic cursor snap. Parity 383/148.
+
+- 2026-12-27: PCB parity slice 34 design blocks + cleanup
+  (`docs/plans/kicad-design-blocks.md`): engine
+  (`schematic-design-blocks.ts` — origin-normalised capture with SVG
+  preview + embedded defs, place with re-annotation + per-instance
+  fields, library search/upsert/JSON, cleanup dry-run report, grid
+  alignment report/snap), 5 new `kicad.designBlocks.*` procedures
+  (391 kicad tools), Design blocks & cleanup panel section EN/CS/SK.
+  Parity 388/143.

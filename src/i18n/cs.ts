@@ -6,19 +6,51 @@ export default {
     learnMore: 'Více informací',
     'shell-layout': {
       title: 'Uspořádejte prostředí',
-      purpose: 'Přetáhněte prvky titulkového, stavového a bočního panelu, kam chcete, nebo je přidejte a odeberte.',
-      safety: 'Změny platí okamžitě a ukládají se automaticky — Obnovit kdykoli vrátí výchozí rozložení.',
+      purpose:
+        'Přetáhněte prvky titulkového, stavového a bočního panelu, kam chcete, nebo je přidejte a odeberte.',
+      safety:
+        'Změny platí okamžitě a ukládají se automaticky — Obnovit kdykoli vrátí výchozí rozložení.',
     },
     'theme-stack': {
       title: 'Vrstvěte motivy jako vrstvy',
-      purpose: 'Profily a vrstvy motivů se aplikují shora dolů; pozdější vrstvy přepisují dřívější.',
-      safety: 'Nic se nepřepíše natrvalo: vrstvu vypněte nebo přepněte profil a úpravy zůstanou uložené pro každý profil.',
+      purpose:
+        'Profily a vrstvy motivů se aplikují shora dolů; pozdější vrstvy přepisují dřívější.',
+      safety:
+        'Nic se nepřepíše natrvalo: vrstvu vypněte nebo přepněte profil a úpravy zůstanou uložené pro každý profil.',
     },
     'context-menu': {
       title: 'Upravte každou nabídku pravého tlačítka',
-      purpose: 'Skryjte, přejmenujte, přesuňte do skupin nebo přeřaďte akce nabídek pro každou věc a přidejte vlastní.',
+      purpose:
+        'Skryjte, přejmenujte, přesuňte do skupin nebo přeřaďte akce nabídek pro každou věc a přidejte vlastní.',
       safety: 'Změny platí okamžitě a synchronizují se s účtem — Obnovit vrátí výchozí nastavení.',
     },
+  },
+  kicadDesignBlocks: {
+    title: 'Návrhové bloky a úklid',
+    defaultName: 'Návrhový blok',
+    namePlaceholder: 'Název bloku',
+    descriptionPlaceholder: 'Popis',
+    scope: 'Rozsah bloku',
+    scopeProject: 'Projekt',
+    scopeAccount: 'Účet',
+    saveSelection: 'Uložit výběr ({{count}})',
+    saveSheet: 'Uložit list jako blok',
+    searchPlaceholder: 'Hledat bloky',
+    place: 'Umístit',
+    delete: 'Smazat blok',
+    instanceFieldPlaceholder: 'Hodnota pro instanci',
+    exportLibrary: 'Exportovat knihovnu',
+    importLibrary: 'Importovat knihovnu',
+    imported: 'Knihovna má nyní {{count}} bloků',
+    saved: 'Uloženo {{name}} ({{count}} symbolů)',
+    placed: 'Umístěno {{name}}: {{refs}}',
+    cleanupSummary:
+      'Úklid by odstranil {{wires}} vodičů, {{labels}} popisků, {{junctions}} uzlů, {{noConnects}} značek nepřipojení',
+    cleanup: 'Uklidit schéma',
+    cleanupDone: 'Schéma uklizeno',
+    offGrid: '{{count}} prvků mimo mřížku',
+    alignGrid: 'Zarovnat na mřížku',
+    aligned: 'Zarovnáno {{count}} prvků',
   },
   cadA11y: {
     title: 'Přístupnost',
@@ -3499,7 +3531,8 @@ export default {
       follow: 'Sledovat',
       contributionsYear: '{{count}} příspěvků za poslední rok',
       contributions: '{{count}} příspěvků',
-      rateLimit: 'Limit API: {{coreRemaining}}/{{coreLimit}} core, {{searchRemaining}}/{{searchLimit}} search, {{graphqlRemaining}}/{{graphqlLimit}} GraphQL · reset {{time}}',
+      rateLimit:
+        'Limit API: {{coreRemaining}}/{{coreLimit}} core, {{searchRemaining}}/{{searchLimit}} search, {{graphqlRemaining}}/{{graphqlLimit}} GraphQL · reset {{time}}',
       pinned: 'Připnuté',
       starred: 'Označené hvězdičkou',
       watching: 'Sledované',
