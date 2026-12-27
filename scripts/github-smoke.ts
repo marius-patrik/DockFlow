@@ -811,5 +811,27 @@ check(
   ),
 );
 
+check(
+  'slice 25 enterprise hostname wired',
+  await Promise.all(
+    [
+      '../src/lib/github-enterprise.ts',
+      '../src/server/github-auth.ts',
+      '../src/server/github.ts',
+      '../src/components/GitHubConnectDialog.tsx',
+      '../src/db/github-auth-schema.ts',
+    ].map((path) => Bun.file(new URL(path, import.meta.url)).text()),
+  ).then(
+    ([lib, auth, server, ui, schema]) =>
+      lib.includes('normalizeGithubHostname') &&
+      lib.includes('/api/v3') &&
+      auth.includes("'--hostname'") &&
+      auth.includes('getStoredGitHubConnection') &&
+      server.includes('githubApiBaseUrl(hostname)') &&
+      ui.includes('GitHub Enterprise Server hostname') &&
+      schema.includes("text('hostname')"),
+  ),
+);
+
 console.log(`github-smoke: ${passed} passed, ${failed} failed`);
 if (failed) process.exit(1);

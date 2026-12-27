@@ -9,6 +9,12 @@ export const WHATS_NEW: WhatsNewEntry[] = [
   {
     date: '2026-12-27',
     title:
+      'Connect GitHub Enterprise: set your server hostname in the connect dialog and everything follows it',
+    surface: 'Account → Connect GitHub',
+  },
+  {
+    date: '2026-12-27',
+    title:
       'Revert or cherry-pick any commit from Repository: branch and pull request created for you, conflicts explained',
     surface: 'Repository → Commits',
   },

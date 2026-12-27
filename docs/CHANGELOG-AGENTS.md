@@ -2691,3 +2691,16 @@ Older entries: `docs/maintenance-log-archive.md`.
   (`github-commit-ops`), github smoke wiring check, git flow
   validated against a local bare repo (revert, cherry-pick -x trailer,
   conflict detection).
+
+- 2026-12-27 Repository parity slice 25: GitHub Enterprise hostname
+  (§1, parity 168→169/176, 7 open). Pure engine
+  `src/lib/github-enterprise.ts` (hostname normalisation/validation,
+  web/API/GraphQL/device/clone/wiki URL derivation, loopback/private
+  literal refusal). Connection row gains `hostname` (db:push);
+  device flow runs `gh auth login --hostname`, identity confirms via
+  `https://HOST/api/v3/user`, Octokit baseUrl follows the host, and
+  clone/wiki/import/commit-op git URLs are host-derived. Connect
+  dialog gains the hostname field (no auto-start, so Enterprise can
+  be chosen first) and shows the connected host. Unit tests 5/5 new
+  (`github-enterprise`), github smoke wiring check. Enterprise
+  deep-link routing and provider-token connections remain github.com.
