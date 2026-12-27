@@ -48,6 +48,14 @@ import {
   toggleRecentPin,
   unitToPoints,
 } from '@/lib/illustrator/lifecycle';
+import {
+  CORE_CATALOGUE,
+  deterministicExport,
+  performanceBudget,
+  sceneGraphAudit,
+  spatialIndex,
+  virtualisationPlan,
+} from '@/lib/illustrator/core-engine';
 import type { VectorDocument } from '@/lib/illustrator/model';
 import { Num, panelHeading, panelSection, Sel } from './panel-controls';
 
@@ -669,6 +677,23 @@ export function FilePanel({
         {bestClipboardFormat('dockflow').id}) · placed link/embed for{' '}
         {placedFileMatrix().filter((e) => e.link).length} formats
       </p>
+
+      <h3 className={panelHeading}>Core engine</h3>
+      <p className="text-xs text-muted-foreground">
+        {sceneGraphAudit(doc).objects} objects · {sceneGraphAudit(doc).layers} layers ·{' '}
+        {sceneGraphAudit(doc).artboards} artboards · stable ids{' '}
+        {sceneGraphAudit(doc).stableIds ? 'yes' : 'no'} · spatial index{' '}
+        {spatialIndex(doc).cells} cells (max load {spatialIndex(doc).maxCellLoad}) · render{' '}
+        {virtualisationPlan(doc, { x: 0, y: 0, width: 800, height: 600 }).render}/
+        {virtualisationPlan(doc, { x: 0, y: 0, width: 800, height: 600 }).total} in viewport ·
+        frame estimate {performanceBudget(doc).estimatedFrameMs}ms / 16ms · export hash{' '}
+        {deterministicExport(doc).hash}
+      </p>
+      {CORE_CATALOGUE.filter((c) => c.status !== 'full').map((c) => (
+        <p key={c.id} className="text-xs">
+          {c.label}: {c.status} — {c.note}
+        </p>
+      ))}
     </div>
   );
 }

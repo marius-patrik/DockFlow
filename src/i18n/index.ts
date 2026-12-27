@@ -4,6 +4,11 @@ import { initReactI18next } from 'react-i18next';
 export const resources = {
   en: {
     translation: {
+      vectorCore: {
+        title: 'Core engine',
+        stableIds: 'stable ids',
+        frameEstimate: 'frame estimate',
+      },
       vectorFormats: {
         title: 'Formats & round-trip',
         statusOnly: 'status-only (decoder decisions pending)',

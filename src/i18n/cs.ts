@@ -25,6 +25,11 @@ export default {
       safety: 'Změny platí okamžitě a synchronizují se s účtem — Obnovit vrátí výchozí nastavení.',
     },
   },
+  vectorCore: {
+    title: 'Jádro',
+    stableIds: 'stabilní ID',
+    frameEstimate: 'odhad snímku',
+  },
   vectorFormats: {
     title: 'Formáty a zpětný převod',
     statusOnly: 'pouze stav (čeká se na rozhodnutí o dekodérech)',
