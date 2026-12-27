@@ -531,8 +531,8 @@ svg.lucide.size-12, [data-icon].size-12 { width: calc(var(--icon-size) * 3); hei
   --panel-toolbar-background: var(--main-background, var(--shell-background));
   --panel-toolbar-foreground: var(--main-foreground, var(--shell-foreground));
   --panel-toolbar-border: var(--border);
-  --panel-toolbar-height: var(--chrome-bar-height);
-  --panel-toolbar-padding: var(--shell-spacing);
+  --panel-toolbar-height: 28px;
+  --panel-toolbar-padding: 4px;
   --statusbar-border: transparent;
   --sidebar-border-width: 0px;
   /* Activity bar (pinned placement): geometry + colours are theme vars
