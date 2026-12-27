@@ -40,6 +40,7 @@ const placedSymbolInput = z.object({
   onBoard: z.boolean().optional(),
   excludeFromSim: z.boolean().optional(),
   instanceRefs: z.record(z.string().max(500), z.string().max(64)).optional(),
+  pinSwaps: z.record(z.string().max(32), z.string().max(32)).optional(),
 });
 
 const schematicBase = z.object({
@@ -64,7 +65,19 @@ const schematicBase = z.object({
         text: z.string().max(200),
         x: z.number(),
         y: z.number(),
-        kind: z.enum(['label', 'global_label', 'hierarchical_label']),
+        kind: z.enum(['label', 'global_label', 'hierarchical_label', 'netclass_flag']),
+        netClass: z.string().max(200).optional(),
+        ruleParams: z
+          .object({
+            clearance: z.number().min(0).max(100).optional(),
+            trackWidth: z.number().min(0).max(100).optional(),
+            viaDiameter: z.number().min(0).max(100).optional(),
+            viaDrill: z.number().min(0).max(100).optional(),
+            diffPairWidth: z.number().min(0).max(100).optional(),
+            diffPairGap: z.number().min(0).max(100).optional(),
+            priority: z.number().int().min(-1000).max(1000).optional(),
+          })
+          .optional(),
         shape: z.enum(['input', 'output', 'bidirectional', 'tri_state', 'passive']).optional(),
         angle: z.number().optional(),
         justify: z.enum(['left', 'right', 'center']).optional(),

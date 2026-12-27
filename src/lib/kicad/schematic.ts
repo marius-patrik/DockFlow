@@ -74,6 +74,8 @@ export interface PlacedSymbol {
   instanceRefs?: Record<string, string> | undefined;
   /** 1/absent = normal body, 2 = De Morgan alternate body. */
   bodyStyle?: 1 | 2 | undefined;
+  /** Pin-number remap from pin swapping (slice 38): physical -> effective. */
+  pinSwaps?: Record<string, string> | undefined;
 }
 
 export interface Wire {
@@ -89,12 +91,26 @@ export interface Wire {
 
 export type LabelShape = 'input' | 'output' | 'bidirectional' | 'tri_state' | 'passive';
 
+export interface NetClassRuleParams {
+  clearance?: number | undefined;
+  trackWidth?: number | undefined;
+  viaDiameter?: number | undefined;
+  viaDrill?: number | undefined;
+  diffPairWidth?: number | undefined;
+  diffPairGap?: number | undefined;
+  priority?: number | undefined;
+}
+
 export interface SchematicLabel {
   uuid: string;
   text: string;
   x: number;
   y: number;
-  kind: 'label' | 'global_label' | 'hierarchical_label';
+  kind: 'label' | 'global_label' | 'hierarchical_label' | 'netclass_flag';
+  /** Net class assigned by a netclass_flag directive (slice 38). */
+  netClass?: string | undefined;
+  /** Custom rule parameters carried by the directive (slice 38). */
+  ruleParams?: NetClassRuleParams | undefined;
   /** Direction shape for global/hierarchical labels. */
   shape?: LabelShape | undefined;
   angle?: number | undefined;
@@ -231,6 +247,7 @@ const KNOWN_HEADS = new Set([
   'label',
   'global_label',
   'hierarchical_label',
+  'netclass_flag',
   'junction',
   'no_connect',
   'bus_entry',
@@ -300,7 +317,12 @@ export function parseSchematic(text: string): Schematic {
       if (graphic) schematic.graphics.push(graphic);
     } else if (head === 'sheet') {
       schematic.sheets.push(parseSheet(node));
-    } else if (head === 'label' || head === 'global_label' || head === 'hierarchical_label') {
+    } else if (
+      head === 'label' ||
+      head === 'global_label' ||
+      head === 'hierarchical_label' ||
+      head === 'netclass_flag'
+    ) {
       schematic.labels.push(parseLabel(node, head));
     } else if (head === 'junction' || head === 'no_connect') {
       const at = childList(node, 'at');
@@ -387,6 +409,14 @@ function parsePlacedSymbol(node: SList): PlacedSymbol {
     scalarAt(childList(node, 'body_style') ?? childList(node, 'convert') ?? node, 1),
   );
   const datasheet = properties.get('Datasheet');
+  const pinSwapText = scalarAt(childList(node, 'dockflow_pin_swaps') ?? node, 1);
+  const pinSwaps: Record<string, string> = {};
+  if (pinSwapText) {
+    for (const pair of pinSwapText.split(',')) {
+      const [from, to] = pair.split('=').map((part) => part.trim());
+      if (from && to && from !== to) pinSwaps[from] = to;
+    }
+  }
   return {
     uuid: scalarAt(childList(node, 'uuid') ?? node, 1) ?? newUuid(),
     libId: scalarAt(childList(node, 'lib_id') ?? node, 1) ?? '',
@@ -405,6 +435,7 @@ function parsePlacedSymbol(node: SList): PlacedSymbol {
     ...(flag('in_bom') === false ? { inBom: false } : {}),
     ...(flag('on_board') === false ? { onBoard: false } : {}),
     ...(flag('exclude_from_sim') ? { excludeFromSim: true } : {}),
+    ...(Object.keys(pinSwaps).length ? { pinSwaps } : {}),
   };
 }
 
@@ -442,9 +473,30 @@ function parseWire(node: SList, head: 'wire' | 'bus'): Wire {
 
 const LABEL_SHAPES = new Set(['input', 'output', 'bidirectional', 'tri_state', 'passive']);
 
+const RULE_PARAM_PROPERTIES: Record<string, keyof NetClassRuleParams> = {
+  clearance: 'clearance',
+  track_width: 'trackWidth',
+  trackwidth: 'trackWidth',
+  via_diameter: 'viaDiameter',
+  via_drill: 'viaDrill',
+  diff_pair_width: 'diffPairWidth',
+  diff_pair_gap: 'diffPairGap',
+  priority: 'priority',
+};
+
+export function parseRuleParamValue(raw: string): number | null {
+  const match = /^\s*(-?\d+(?:\.\d+)?)\s*(mm|mil|inch|in)?\s*$/i.exec(raw);
+  if (!match) return null;
+  const value = Number(match[1]);
+  const unit = (match[2] ?? 'mm').toLowerCase();
+  if (unit === 'mil') return value * 0.0254;
+  if (unit === 'inch' || unit === 'in') return value * 25.4;
+  return value;
+}
+
 function parseLabel(
   node: SList,
-  kind: 'label' | 'global_label' | 'hierarchical_label',
+  kind: 'label' | 'global_label' | 'hierarchical_label' | 'netclass_flag',
 ): SchematicLabel {
   const at = childList(node, 'at');
   const shape = scalarAt(childList(node, 'shape') ?? node, 1);
@@ -461,6 +513,21 @@ function parseLabel(
   const fontSize = Number(size && scalarAt(size, 1));
   const angle = Number(at && scalarAt(at, 3));
   const color = colorValue(font ? childList(font, 'color') : undefined);
+  const ruleParams: NetClassRuleParams = {};
+  let netClass: string | undefined;
+  if (kind === 'netclass_flag') {
+    netClass = scalarAt(node, 1) ?? '';
+    for (const property of childLists(node, 'property')) {
+      const key = (scalarAt(property, 1) ?? '').toLowerCase().replace(/[\s-]/g, '_');
+      const value = scalarAt(property, 2) ?? '';
+      if (key === 'netclass' || key === 'net_class') netClass = value;
+      const param = RULE_PARAM_PROPERTIES[key];
+      if (param) {
+        const parsed = parseRuleParamValue(value);
+        if (parsed !== null) ruleParams[param] = param === 'priority' ? Math.round(parsed) : parsed;
+      }
+    }
+  }
   return {
     uuid: scalarAt(childList(node, 'uuid') ?? node, 1) ?? newUuid(),
     text: scalarAt(node, 1) ?? '',
@@ -474,6 +541,8 @@ function parseLabel(
     ...(font && childList(font, 'bold') ? { bold: true } : {}),
     ...(font && childList(font, 'italic') ? { italic: true } : {}),
     ...(color ? { color } : {}),
+    ...(kind === 'netclass_flag' ? { netClass: netClass ?? scalarAt(node, 1) ?? '' } : {}),
+    ...(Object.keys(ruleParams).length ? { ruleParams } : {}),
   };
 }
 
@@ -544,7 +613,7 @@ export function placedPins(
     const rotatedX = x * Math.cos(radians) - y * Math.sin(radians);
     const rotatedY = x * Math.sin(radians) + y * Math.cos(radians);
     return {
-      number: pin.number,
+      number: placed.pinSwaps?.[pin.number] ?? pin.number,
       name: pin.name,
       x: placed.x + rotatedX,
       y: placed.y + rotatedY,
@@ -557,6 +626,8 @@ export interface Net {
   name: string;
   pins: Array<{ reference: string; pin: string }>;
   labels: string[];
+  /** Net-class directive flags touching this net (slice 38). */
+  directiveUuids?: string[] | undefined;
 }
 
 /** Connectivity compiler: pins + wire endpoints + junctions + labels → nets. */
@@ -641,10 +712,15 @@ export function compileNets(schematic: Schematic): Net[] {
   // Labels: same-name labels join (local within the sheet, global
   // everywhere, hierarchical by name until sheet pins land). Bus-syntax
   // labels name bus members instead of joining wire geometry.
-  const labelPriority = { global_label: 0, hierarchical_label: 1, label: 2 } as const;
+  const labelPriority = { global_label: 0, hierarchical_label: 1, label: 2, netclass_flag: 3 } as const;
   const namedRoots = new Map<string, { root: string; priority: number }>();
   const busLabelMembers = new Map<string, string[]>();
   for (const label of schematic.labels) {
+    if (label.kind === 'netclass_flag') {
+      const net = netFor(joinPoint(label.x, label.y));
+      net.directiveUuids = [...(net.directiveUuids ?? []), label.uuid];
+      continue;
+    }
     if (isBusName(label.text, schematic.busAliases)) {
       busLabelMembers.set(label.text, expandBusMembers(label.text, schematic.busAliases) ?? []);
       continue;
@@ -727,6 +803,8 @@ export function compileNets(schematic: Schematic): Net[] {
     const target = folded.get(finalRoot) ?? { name: '', pins: [], labels: [] };
     target.pins.push(...net.pins);
     for (const label of net.labels) if (!target.labels.includes(label)) target.labels.push(label);
+    for (const uuid of net.directiveUuids ?? [])
+      target.directiveUuids = [...new Set([...(target.directiveUuids ?? []), uuid])];
     folded.set(finalRoot, target);
   }
   const priorityOf = (name: string) => namedRoots.get(name)?.priority ?? 3;
@@ -888,6 +966,19 @@ export function serializeSchematic(schematic: Schematic): string {
         list(atom('on_board'), atom(placed.onBoard === false ? 'no' : 'yes')),
         list(atom('dnp'), atom(placed.dnp ? 'yes' : 'no')),
         list(atom('uuid'), str(placed.uuid)),
+        ...(placed.pinSwaps && Object.keys(placed.pinSwaps).length
+          ? [
+              list(
+                atom('dockflow_pin_swaps'),
+                str(
+                  Object.entries(placed.pinSwaps)
+                    .sort(([a], [b]) => a.localeCompare(b))
+                    .map(([from, to]) => `${from}=${to}`)
+                    .join(','),
+                ),
+              ),
+            ]
+          : []),
         property('Reference', placed.reference, placed.x + 2.54, placed.y - 2.54),
         property('Value', placed.value, placed.x + 2.54, placed.y + 2.54),
         property('Footprint', placed.footprint, placed.x, placed.y, false),
@@ -960,7 +1051,10 @@ export function serializeSchematic(schematic: Schematic): string {
     ...schematic.labels.map((label) =>
       list(
         atom(label.kind),
-        str(label.text),
+        str(label.kind === 'netclass_flag' ? (label.netClass ?? label.text) : label.text),
+        ...(label.kind === 'netclass_flag'
+          ? [list(atom('length'), atom('2.54')), list(atom('shape'), atom('round'))]
+          : []),
         ...(label.shape ? [list(atom('shape'), atom(label.shape))] : []),
         list(
           atom('at'),
@@ -984,6 +1078,26 @@ export function serializeSchematic(schematic: Schematic): string {
           list(atom('justify'), atom(label.justify ?? 'left'), atom('bottom')),
         ),
         list(atom('uuid'), str(label.uuid)),
+        ...(label.kind === 'netclass_flag'
+          ? [
+              property('Netclass', label.netClass ?? label.text, label.x, label.y),
+              ...(
+                [
+                  ['Clearance', label.ruleParams?.clearance],
+                  ['Track_width', label.ruleParams?.trackWidth],
+                  ['Via_diameter', label.ruleParams?.viaDiameter],
+                  ['Via_drill', label.ruleParams?.viaDrill],
+                  ['Diff_pair_width', label.ruleParams?.diffPairWidth],
+                  ['Diff_pair_gap', label.ruleParams?.diffPairGap],
+                ] as Array<[string, number | undefined]>
+              )
+                .filter((entry): entry is [string, number] => entry[1] !== undefined)
+                .map(([key, value]) => property(key, `${formatNumber(value)}mm`, label.x, label.y)),
+              ...(label.ruleParams?.priority !== undefined
+                ? [property('Priority', String(label.ruleParams.priority), label.x, label.y)]
+                : []),
+            ]
+          : []),
       ),
     ),
     ...schematic.sheets.map((sheet) =>
