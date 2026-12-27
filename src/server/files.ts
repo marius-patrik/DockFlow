@@ -5,6 +5,9 @@ import path from 'node:path';
 import { TRPCError } from '@trpc/server';
 import { rgPath } from '@vscode/ripgrep';
 import { z } from 'zod';
+import { applyReplacement } from '../lib/workspace-search/apply-replacement';
+import { parseGlobList } from '../lib/workspace-search/parse-glob-list';
+import type { WorkspaceSearchOptions } from '../lib/workspace-search/search-options';
 import { activeRepoRoot } from './active-repo';
 import { decodeBase64WithCap } from './decode-base64-with-cap';
 import {
@@ -142,7 +145,6 @@ function runRipgrep(args: string[], root: string): Promise<string> {
 
 function rgExclusions(root: string): string[] {
   return [
-    '--no-follow',
     '-g',
     '!node_modules',
     '-g',
@@ -171,30 +173,70 @@ interface SearchResult {
   preview: string;
 }
 
-async function searchFiles(query: string, root: string): Promise<SearchResult[]> {
-  const results: SearchResult[] = [];
-  const needle = query.toLowerCase();
+const searchOptionsInput = z.object({
+  caseSensitive: z.boolean().optional(),
+  wholeWord: z.boolean().optional(),
+  regex: z.boolean().optional(),
+  include: z.string().max(500).optional(),
+  exclude: z.string().max(500).optional(),
+  useIgnoreFiles: z.boolean().optional(),
+  followSymlinks: z.boolean().optional(),
+  maxResults: z.number().int().min(1).max(2000).optional(),
+});
 
-  // Filename matches first.
-  const fileList = await runRipgrep(['--files', '--hidden', ...rgExclusions(root)], root);
+function rgOptionArgs(options: WorkspaceSearchOptions): string[] {
+  return [
+    ...(options.regex ? [] : ['--fixed-strings']),
+    options.caseSensitive ? '--case-sensitive' : '--ignore-case',
+    ...(options.wholeWord ? ['--word-regexp'] : []),
+    ...(options.useIgnoreFiles === false ? ['--no-ignore'] : []),
+    options.followSymlinks ? '--follow' : '--no-follow',
+    ...parseGlobList(options.include).flatMap((glob) => ['-g', glob]),
+    ...parseGlobList(options.exclude).flatMap((glob) => ['-g', `!${glob}`]),
+  ];
+}
+
+async function searchFiles(
+  query: string,
+  root: string,
+  options: WorkspaceSearchOptions = {},
+): Promise<{ results: SearchResult[]; truncated: boolean }> {
+  const cap = options.maxResults ?? SEARCH_CAP;
+  const results: SearchResult[] = [];
+  const needle = options.caseSensitive ? query : query.toLowerCase();
+  let truncated = false;
+
+  // Filename matches first (plain substring; content options apply below).
+  const fileList = await runRipgrep(
+    [
+      '--files',
+      '--hidden',
+      ...(options.useIgnoreFiles === false ? ['--no-ignore'] : []),
+      options.followSymlinks ? '--follow' : '--no-follow',
+      ...parseGlobList(options.include).flatMap((glob) => ['-g', glob]),
+      ...parseGlobList(options.exclude).flatMap((glob) => ['-g', `!${glob}`]),
+      ...rgExclusions(root),
+    ],
+    root,
+  );
   for (const file of fileList.split('\n')) {
-    if (results.length >= FILENAME_CAP) break;
+    if (results.length >= Math.min(FILENAME_CAP, cap)) break;
     if (!file || isEnvFile(file) || isInternalWorkspacePath(file, root)) continue;
-    if (file.toLowerCase().includes(needle)) {
+    const haystack = options.caseSensitive ? file : file.toLowerCase();
+    if (haystack.includes(needle)) {
       results.push({ path: file, line: null, preview: file });
     }
   }
 
-  // Then content matches (fixed string, smart-case), filling up to the cap.
-  if (results.length < SEARCH_CAP) {
+  // Then content matches, filling up to the cap.
+  if (results.length < cap) {
     const output = await runRipgrep(
       [
         '--json',
         '--hidden',
-        '--fixed-strings',
-        '--smart-case',
+        ...rgOptionArgs(options),
         '--max-count',
-        '5',
+        '20',
         '--max-filesize',
         '1M',
         ...rgExclusions(root),
@@ -206,7 +248,6 @@ async function searchFiles(query: string, root: string): Promise<SearchResult[]>
       root,
     );
     for (const line of output.split('\n')) {
-      if (results.length >= SEARCH_CAP) break;
       if (!line) continue;
       let parsed: {
         type?: string;
@@ -224,6 +265,10 @@ async function searchFiles(query: string, root: string): Promise<SearchResult[]>
       if (parsed.type !== 'match') continue;
       const filePath = parsed.data?.path?.text?.replace(/^\.\//, '');
       if (!filePath || isEnvFile(filePath) || isInternalWorkspacePath(filePath, root)) continue;
+      if (results.length >= cap) {
+        truncated = true;
+        break;
+      }
       const preview = (parsed.data?.lines?.text ?? '').trim().slice(0, 200);
       results.push({
         path: filePath,
@@ -233,7 +278,7 @@ async function searchFiles(query: string, root: string): Promise<SearchResult[]>
     }
   }
 
-  return results;
+  return { results, truncated };
 }
 
 /**
@@ -533,18 +578,114 @@ export const filesRouter = t.router({
     }),
 
   search: hostProcedure
-    .input(z.object({ query: z.string().trim().min(1).max(200) }))
+    .input(
+      z.object({
+        query: z.string().trim().min(1).max(200),
+        options: searchOptionsInput.optional(),
+      }),
+    )
     .query(async ({ ctx, input }) => {
       try {
         const host = await effectiveHost(ctx.session.user.id);
-        if (host.kind === 'ssh') return { results: await remoteSearch(host, input.query) };
+        if (host.kind === 'ssh') {
+          return {
+            results: await remoteSearch(host, input.query, input.options),
+            truncated: false,
+          };
+        }
         const root = await activeRepoRoot(ctx.session.user.id);
-        return { results: await searchFiles(input.query, root) };
+        return await searchFiles(input.query, root, input.options);
       } catch (error) {
         throw new TRPCError({
           code: 'INTERNAL_SERVER_ERROR',
           message: error instanceof Error ? `Search failed: ${error.message}` : 'Search failed',
         });
       }
+    }),
+
+  /**
+   * Replace across the workspace (Search view). Dry-run returns the
+   * per-file preview counts; a real run writes through the same path
+   * guards as files.write. `paths` restricts to those files (dismissed
+   * matches/files are simply not sent).
+   */
+  replaceInFiles: hostProcedure
+    .input(
+      z.object({
+        query: z.string().min(1).max(200),
+        replacement: z.string().max(2000),
+        options: searchOptionsInput.optional(),
+        paths: z.array(pathInput).max(500).optional(),
+        dryRun: z.boolean().optional(),
+      }),
+    )
+    .mutation(async ({ ctx, input }) => {
+      const options = input.options ?? {};
+      // Validate the regex before touching anything.
+      try {
+        applyReplacement('', input.query, input.replacement, options);
+      } catch (error) {
+        throw new TRPCError({
+          code: 'BAD_REQUEST',
+          message:
+            error instanceof Error
+              ? `Invalid search pattern: ${error.message}`
+              : 'Invalid search pattern',
+        });
+      }
+      const host = await effectiveHost(ctx.session.user.id);
+      let candidatePaths = input.paths;
+      if (!candidatePaths) {
+        const found =
+          host.kind === 'ssh'
+            ? await remoteSearch(host, input.query, { ...options, maxResults: 2000 })
+            : (
+                await searchFiles(input.query, await activeRepoRoot(ctx.session.user.id), {
+                  ...options,
+                  maxResults: 2000,
+                })
+              ).results;
+        candidatePaths = [
+          ...new Set(found.filter((r) => r.line !== null).map((r) => r.path)),
+        ].slice(0, 500);
+      }
+      const files: { path: string; count: number }[] = [];
+      let total = 0;
+      for (const rel of candidatePaths) {
+        if (isEnvFile(rel)) continue;
+        try {
+          let content: string;
+          let writeBack: (next: string) => Promise<void>;
+          if (host.kind === 'ssh') {
+            const read = await remoteRead(host, rel);
+            content = read.content;
+            writeBack = async (next) => {
+              await remoteWrite(host, rel, next, read.encoding);
+            };
+          } else {
+            const root = await activeRepoRoot(ctx.session.user.id);
+            const resolved = resolveWorkspacePath(rel, root);
+            assertMutable(resolved.rel, root);
+            await assertWorkspacePathAllowed(resolved.abs, { root });
+            const info = await stat(resolved.abs);
+            if (info.isDirectory() || info.size > MAX_READ_BYTES) continue;
+            const buffer = await readFile(resolved.abs);
+            const encoding = detectFileEncoding(buffer);
+            content = decodeFileBuffer(buffer, encoding);
+            if (content.slice(0, 8192).includes('\0')) continue;
+            writeBack = async (next) => {
+              await writeFile(resolved.abs, encodeFileContent(next, encoding));
+            };
+          }
+          const replaced = applyReplacement(content, input.query, input.replacement, options);
+          if (replaced.count === 0) continue;
+          if (!input.dryRun) await writeBack(replaced.content);
+          files.push({ path: rel, count: replaced.count });
+          total += replaced.count;
+        } catch {
+          // Vanished/binary/forbidden files are skipped, never fatal.
+        }
+      }
+      return { files, total, dryRun: input.dryRun === true };
     }),
 });
