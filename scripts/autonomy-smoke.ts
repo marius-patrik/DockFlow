@@ -13,6 +13,7 @@ import { credentialFilenameRule, scanText } from './secret-scan';
 import { adoptedFlags, countDiagnostics } from './strict-plus';
 import { decodePng, diffPng, encodePng, evaluateVisual } from './visual-regression';
 import { evaluateGuard } from './worktree-guard';
+import { classifyWorktree, parseWorktreePorcelain } from './worktree-audit';
 
 let failures = 0;
 function check(name: string, ok: boolean, detail = '') {
@@ -241,6 +242,27 @@ check(
     'secret-scan flags tracked env, allows example',
     credentialFilenameRule('.env') === 'tracked-env-file' &&
       credentialFilenameRule('.env.example') === null,
+  );
+}
+
+// Worktree/branch lifetime audit
+{
+  const entries = parseWorktreePorcelain(
+    'worktree /repo\nHEAD abc\nbranch refs/heads/main\n\nworktree /wt/a\nHEAD def\ndetached\n',
+  );
+  check('worktree-audit parses porcelain', entries.length === 2 && entries[1].detached);
+  const base = {
+    branch: 'agent/x',
+    detached: false,
+    prunable: false,
+    pathExists: true,
+    staleDays: 2,
+  };
+  check(
+    'worktree-audit merged clean safe, dirty review, old stale',
+    classifyWorktree({ ...base, merged: true, dirty: false, ageDays: 0 }) === 'safe-remove' &&
+      classifyWorktree({ ...base, merged: true, dirty: true, ageDays: 0 }) === 'merged-dirty' &&
+      classifyWorktree({ ...base, merged: false, dirty: null, ageDays: 9 }) === 'stale',
   );
 }
 
