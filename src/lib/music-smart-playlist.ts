@@ -19,6 +19,10 @@ export const SMART_FIELDS = [
   'year',
   'rating',
   'bpm',
+  'energy',
+  'danceability',
+  'valence',
+  'loudnessLufs',
   'favourite',
   'residency',
   'source',
@@ -133,6 +137,12 @@ function matchRule(track: SmartTrackLike, rule: SmartRule, nowMs: number): boole
       return compareNumber(track.rating ?? 0, rule.operator, Number(rule.value));
     case 'bpm':
       return compareNumber(track.bpm ?? 0, rule.operator, Number(rule.value));
+    case 'energy':
+    case 'danceability':
+    case 'valence':
+      return compareNumber(track[rule.field] ?? 0, rule.operator, Number(rule.value));
+    case 'loudnessLufs':
+      return compareNumber(track.loudnessLufs ?? -70, rule.operator, Number(rule.value));
     case 'durationMinutes':
       return compareNumber((track.durationMs ?? 0) / 60_000, rule.operator, Number(rule.value));
     case 'plays':
@@ -297,6 +307,29 @@ export const SMART_PLAYLIST_TEMPLATES: SmartPlaylistTemplate[] = [
       rules: [{ field: 'lossless', operator: 'is', value: true }],
       limit: null,
       limitBy: 'mostRecent',
+    },
+  },
+  {
+    id: 'high-energy',
+    name: 'High energy',
+    rules: {
+      match: 'all',
+      rules: [{ field: 'energy', operator: 'atLeast', value: 0.7 }],
+      limit: 100,
+      limitBy: 'mostPlayed',
+    },
+  },
+  {
+    id: 'workout-tempo',
+    name: 'Workout tempo',
+    rules: {
+      match: 'all',
+      rules: [
+        { field: 'bpm', operator: 'atLeast', value: 120 },
+        { field: 'danceability', operator: 'atLeast', value: 0.6 },
+      ],
+      limit: 100,
+      limitBy: 'mostPlayed',
     },
   },
   {

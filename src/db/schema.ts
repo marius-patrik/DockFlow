@@ -1,4 +1,4 @@
-import { boolean, integer, jsonb, pgTable, serial, text, timestamp } from 'drizzle-orm/pg-core';
+import { boolean, integer, jsonb, pgTable, real, serial, text, timestamp } from 'drizzle-orm/pg-core';
 import { user } from './auth-schema';
 
 /**
@@ -211,6 +211,16 @@ export const musicTracks = pgTable('music_tracks', {
   rating: integer('rating').notNull().default(0),
   bpm: integer('bpm'),
   musicalKey: text('musical_key').notNull().default(''),
+  /** Server audio analysis (music slice 11): loudness/energy columns are
+   *  filterable; the full result (key/Camelot, segments, confidences)
+   *  lives in `analysis`. */
+  loudnessLufs: real('loudness_lufs'),
+  truePeakDb: real('true_peak_db'),
+  energy: real('energy'),
+  danceability: real('danceability'),
+  valence: real('valence'),
+  analysis: jsonb('analysis'),
+  analyzedAt: timestamp('analyzed_at', { withTimezone: true }),
   createdAt: timestamp('created_at', { withTimezone: true }).notNull().defaultNow(),
 });
 export const musicPlaylists = pgTable('music_playlists', {

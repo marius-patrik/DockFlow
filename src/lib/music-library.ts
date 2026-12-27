@@ -26,6 +26,10 @@ export interface LibraryTrackLike {
   rating?: number;
   bpm?: number | null;
   musicalKey?: string;
+  loudnessLufs?: number | null;
+  energy?: number | null;
+  danceability?: number | null;
+  valence?: number | null;
   createdAt: string | Date;
 }
 
