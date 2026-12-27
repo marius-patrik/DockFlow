@@ -382,6 +382,7 @@ export function MessageScroll({
 }) {
   const ref = useRef<HTMLDivElement>(null);
   const stuck = useRef(true);
+  const alignment = useSetting<string>('chat.messageAlignment');
 
   // biome-ignore lint/correctness/useExhaustiveDependencies: stickKey is the growth signal
   useEffect(() => {
@@ -403,7 +404,14 @@ export function MessageScroll({
         stuck.current = element.scrollHeight - element.scrollTop - element.clientHeight < 80;
       }}
     >
-      <div data-chat-column className="mx-auto flex w-full flex-col gap-5 px-4 py-4">
+      <div
+        data-chat-column
+        data-chat-messages
+        data-chat-alignment={
+          alignment === 'full-width' || alignment === 'bubbles' ? alignment : 'bubble'
+        }
+        className="mx-auto flex w-full flex-col gap-5 px-4 py-4"
+      >
         {children}
       </div>
     </div>

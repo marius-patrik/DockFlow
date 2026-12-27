@@ -1168,3 +1168,8 @@ Older entries: `docs/maintenance-log-archive.md`.
   keychain auto-lock/clipboard-clear = never. Pure decision logic
   `src/lib/dangerous-setting/`, unit tests 5/5. JSON-tab/profile/MCP
   writes are data and stay unprompted.
+- 2026-12-27 styling §U chat slice: `chat.messageAlignment` enum
+  (bubble/full-width/bubbles, theme-managed) + 10 Chat theme vars
+  (message spacing, composer button size/gap, code-block radius/
+  padding/header, assistant bubble) consumed via data-chat-* hooks;
+  defaults reproduce stock. STYLING-ENGINE 166 done / 70 open.

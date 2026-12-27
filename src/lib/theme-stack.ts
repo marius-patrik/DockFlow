@@ -252,6 +252,7 @@ export const THEME_MANAGED_KEYS: readonly string[] = [
   'general.zenSilentNotifications',
   'general.startPanel',
   'chat.composerLayout',
+  'chat.messageAlignment',
   'general.pinnedPanels',
   'general.pinnedPlacement',
   'general.activityBarSide',

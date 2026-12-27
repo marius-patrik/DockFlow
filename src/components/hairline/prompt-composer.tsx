@@ -312,11 +312,12 @@ export function PromptComposer({
         )}
       </div>
 
-      <div className="flex items-center gap-1.5 px-2 pb-2 pt-1">
+      <div data-chat-composer-actions className="flex items-center gap-1.5 px-2 pb-2 pt-1">
         {onFilesSelected && (
           <>
             <button
               type="button"
+              data-chat-composer-button
               aria-label="Attach files"
               disabled={disabled}
               onClick={() => fileRef.current?.click()}
@@ -368,6 +369,7 @@ export function PromptComposer({
           )}
           <button
             type={action === 'send' ? 'submit' : 'button'}
+            data-chat-composer-button
             aria-label={action === 'stop' ? 'Stop' : action === 'wait' ? 'Sending' : 'Send'}
             disabled={action === 'send' ? !canSend : action === 'wait'}
             onClick={action === 'stop' ? onStop : undefined}
