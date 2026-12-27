@@ -89,7 +89,10 @@ export type ParentalRatingCap = 'off' | 'g' | 'pg' | 'pg13' | 'r';
 /** Normalise free-form rating text (PG-13, TV-MA, 18, …) to the ladder. */
 export function normaliseRating(input: string | null | undefined): VideoRating | null {
   if (!input) return null;
-  const value = input.trim().toLowerCase().replace(/[\s_-]+/g, '');
+  const value = input
+    .trim()
+    .toLowerCase()
+    .replace(/[\s_-]+/g, '');
   if (value === 'g' || value === 'u' || value === '0' || value === 'tv y' || value === 'tvy') {
     return 'g';
   }

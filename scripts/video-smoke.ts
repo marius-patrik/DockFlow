@@ -4,7 +4,7 @@
  * (direct/remux/audio-transcode/transcode), segment it to HLS fMP4
  * through the real server path, and convert ASS -> WebVTT.
  */
-import { mkdir, rm } from 'node:fs/promises';
+import { mkdir, rm, writeFile } from 'node:fs/promises';
 import path from 'node:path';
 import { audioFilterChain, normalizeAudioEffects, parseReplayGain } from '../src/lib/video-audio';
 import {
@@ -29,6 +29,7 @@ import {
   validateFilterChain,
 } from '../src/lib/video-extensions';
 import { hotkeyConflicts, VIDEO_HOTKEYS } from '../src/lib/video-hotkeys';
+import { ratingLocked, redactStreamUrl, VIDEO_PRIVACY_CATALOGUE } from '../src/lib/video-privacy';
 import {
   classifyLibraryView,
   describeStream,
@@ -1771,6 +1772,28 @@ check(
       (bdProbe.durationSec ?? 0) > 3.2 &&
       (bdProbe.durationSec ?? 0) < 5,
   );
+  check(
+    'privacy catalogue + procedures + redaction (§28)',
+    VIDEO_PRIVACY_CATALOGUE.length === 8 &&
+      !redactStreamUrl('rtsp://cam:hunter2@host/live?token=abc').includes('hunter2') &&
+      ratingLocked('R', 'pg13', false) &&
+      'privacyStatus' in videoRouter._def.procedures &&
+      'redactStreamUrl' in videoRouter._def.procedures &&
+      'clearWatchHistory' in videoRouter._def.procedures &&
+      'parentalPinSet' in videoRouter._def.procedures &&
+      'parentalPinVerify' in videoRouter._def.procedures &&
+      'ratingCheck' in videoRouter._def.procedures,
+  );
+  const garbagePath = path.join(dir, 'garbage.mkv');
+  await writeFile(garbagePath, Buffer.from(Array.from({ length: 4096 }, (_, i) => i % 251)));
+  let malformedContained = false;
+  try {
+    const garbageProbe = await probeFile(garbagePath);
+    malformedContained = garbageProbe.streams.length === 0;
+  } catch {
+    malformedContained = true;
+  }
+  check('malformed media probe fails cleanly, pipeline up (§28)', malformedContained);
   await rm(path.join(process.cwd(), 'video-output', 'disc'), { recursive: true, force: true });
 
   // DVD folder with IFO tables: region 2, one title, 2 chapters,

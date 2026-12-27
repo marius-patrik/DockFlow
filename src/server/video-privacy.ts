@@ -88,8 +88,7 @@ export const videoPrivacyProcedures = {
     if (!record) return { verified: false, pinSet: false };
     const candidate = Buffer.from(hashPin(record.salt, input.pin), 'hex');
     const expected = Buffer.from(record.hash, 'hex');
-    const verified =
-      candidate.length === expected.length && timingSafeEqual(candidate, expected);
+    const verified = candidate.length === expected.length && timingSafeEqual(candidate, expected);
     return { verified, pinSet: true };
   }),
   parentalPinClear: protectedProcedure.input(pinInput).mutation(async ({ ctx, input }) => {
