@@ -1,8 +1,8 @@
 # SSH hosts — plan & contract
 
-Status: slice 3 implemented (registry, switcher, terminal, Explorer
-files, git, search, repos, watch, ACP on selected host).
-Later slices route remaining panels.
+Status: slice 4 implemented (registry, switcher, terminal, Explorer
+files, git, search, repos, watch, ACP, Database, Document, Music and
+Video sources on selected host).
 
 ## Goal
 
@@ -76,8 +76,21 @@ user's host row or Local), `port-forwards`.
   spawns on the selected host over OpenSSH, session cwd = resolved
   remote root, fs read/write + terminal create route remotely with
   the same .env/internal guards; provider keys stay in the remote
-  login environment). Remaining: Database (via forward),
-  Document/Music/Video file sources.
+  login environment). Slice 4 routes: Database (a loopback
+  Postgres/MySQL connection is the selected host's database, reached
+  through a reused `ssh -N -L` forward bound to 127.0.0.1, driver
+  cache keyed per host+forward; non-loopback hosts connect directly;
+  a SQLite file path materialises to a local snapshot cache keyed by
+  size+mtime, writes land in the snapshot), Document
+  (readFile/writeFile/upload stream binary bytes over ssh under the
+  remote root), Music (`music.importFromHost` imports a file/folder
+  from the selected host into the content-addressed store), Video
+  (probe/open materialise the remote file once into
+  `data/video-cache/remote`, keyed by host+path+size+mtime, so
+  ffprobe/ffmpeg/Range keep seekable local files). Binary transport
+  is `src/server/hosts/remote-source.ts` (streaming `cat`, same
+  .env/internal/symlink guards); DB forwarding is
+  `src/server/hosts/db-forward.ts`.
 - Switching host invalidates host-bound queries client-side (query keys
   carry active host id where panels adopt it).
 
