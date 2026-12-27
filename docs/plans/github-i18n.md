@@ -123,8 +123,23 @@ file-status values localise through `reviewDecisionLabel`/
 through raw; server merge-guidance text, check names/output and
 GitHub/user content stay untranslated.
 
+Slice 35 moves the code file view and the branches/tags/commits
+surfaces onto the same namespace (`repository.code.*`,
+`repository.refs.*`, +138 keys, 1232 total): file modes
+(preview/code/raw/blame/history), copy raw/permalink/raw-URL,
+symbols, GeoJSON/STL/CSV/binary previews, edit/rename/delete commit
+dialogs (including localised commit-message seeds); branch
+create/rename/delete/compare, branch protection read + edit, commit
+list/detail/comments, revert/cherry-pick, tag create/delete,
+including toasts, prompts/confirms, placeholders, aria labels,
+empty states and interpolated counts. Compare-status and file-status
+values localise through `compareStatusLabel`/`prFileStatusLabel`
+with unknown values passing through raw; file contents, commit
+messages, branch/tag names and server/user content stay
+untranslated.
+
 Remaining deep surfaces keep English chrome until follow-up slices move
 them onto the same namespace: settings/admin,
-projects, orgs, code, refs,
+projects, orgs,
 search/notifications, account. Each follow-up is mechanical:
 add keys in all three locales, swap literals for `t(...)`.

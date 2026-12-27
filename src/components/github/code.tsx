@@ -1,6 +1,7 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { ArrowLeft, Copy, Download, FilePen, History, Link2, Pencil, Trash2 } from 'lucide-react';
 import { lazy, Suspense, useMemo, useState } from 'react';
+import { useTranslation } from 'react-i18next';
 import { PanelError } from '@/components/PanelStates';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
@@ -32,12 +33,14 @@ const GitHubCodeEditor = lazy(() =>
   import('./code-editor').then((module) => ({ default: module.GitHubCodeEditor })),
 );
 
-async function copyText(text: string, label: string) {
+type Translate = ReturnType<typeof useTranslation>['t'];
+
+async function copyText(t: Translate, text: string, label: string) {
   try {
     await navigator.clipboard.writeText(text);
-    toast.add({ title: `${label} copied` });
+    toast.add({ title: t('repository.code.copied', { label }) });
   } catch {
-    toast.add({ title: `Could not copy ${label.toLowerCase()}` });
+    toast.add({ title: t('repository.code.copyFailed', { label }) });
   }
 }
 
@@ -59,6 +62,7 @@ export function FileDetail({
   refName?: string | undefined;
   navigate: (route: GitHubRoute) => void;
 }) {
+  const { t } = useTranslation();
   const trpc = useTRPC();
   const queryClient = useQueryClient();
   const { owner, repo } = splitRepo(fullName);
@@ -113,7 +117,7 @@ export function FileDetail({
         {data ? (
           <span className="text-muted-foreground">
             {formatBytes(data.size)}
-            {data.truncated ? ' · truncated at 512 KiB' : ''}
+            {data.truncated ? t('repository.code.truncated') : ''}
           </span>
         ) : null}
         <span className="ml-auto flex flex-wrap items-center gap-1">
@@ -122,37 +126,41 @@ export function FileDetail({
               key={value}
               size="sm"
               variant={mode === value ? 'secondary' : 'ghost'}
-              className="h-7 px-2 text-xs capitalize"
+              className="h-7 px-2 text-xs"
               aria-pressed={mode === value}
               onClick={() => setMode(value)}
             >
-              {value}
+              {t(`repository.code.mode${value.charAt(0).toUpperCase()}${value.slice(1)}`)}
             </Button>
           ))}
           <Button
             size="sm"
             variant="ghost"
             className="h-7 px-2 text-xs"
-            onClick={() => void copyText(text, 'Raw file')}
+            onClick={() => void copyText(t, text, t('repository.code.rawFile'))}
             disabled={!data || data.binary}
           >
-            <Copy className="size-3.5" /> Copy raw
+            <Copy className="size-3.5" /> {t('repository.code.copyRaw')}
           </Button>
           <Button
             size="sm"
             variant="ghost"
             className="h-7 px-2 text-xs"
-            onClick={() => void copyText(filePermalink(fullName, ref, path), 'Permalink')}
+            onClick={() =>
+              void copyText(t, filePermalink(fullName, ref, path), t('repository.code.permalink'))
+            }
           >
-            <Link2 className="size-3.5" /> Permalink
+            <Link2 className="size-3.5" /> {t('repository.code.permalink')}
           </Button>
           <Button
             size="sm"
             variant="ghost"
             className="h-7 px-2 text-xs"
-            onClick={() => void copyText(rawFileUrl(fullName, ref, path), 'Raw URL')}
+            onClick={() =>
+              void copyText(t, rawFileUrl(fullName, ref, path), t('repository.code.rawUrl'))
+            }
           >
-            Raw URL
+            {t('repository.code.rawUrl')}
           </Button>
           <Button
             size="sm"
@@ -161,7 +169,7 @@ export function FileDetail({
             disabled={!data || data.binary}
             onClick={() => setDialog('edit')}
           >
-            <Pencil className="size-3.5" /> Edit
+            <Pencil className="size-3.5" /> {t('repository.code.edit')}
           </Button>
           <Button
             size="sm"
@@ -170,7 +178,7 @@ export function FileDetail({
             disabled={!data}
             onClick={() => setDialog('rename')}
           >
-            <FilePen className="size-3.5" /> Rename
+            <FilePen className="size-3.5" /> {t('repository.code.rename')}
           </Button>
           <Button
             size="sm"
@@ -179,21 +187,25 @@ export function FileDetail({
             disabled={!data}
             onClick={() => setDialog('delete')}
           >
-            <Trash2 className="size-3.5" /> Delete
+            <Trash2 className="size-3.5" /> {t('repository.code.delete')}
           </Button>
         </span>
       </div>
 
       {symbols.length && (mode === 'code' || kind === 'code') ? (
         <div className="flex min-w-0 flex-wrap items-center gap-1 px-3 pt-2 text-xs">
-          <span className="text-muted-foreground">Symbols</span>
+          <span className="text-muted-foreground">{t('repository.code.symbols')}</span>
           {symbols.slice(0, 40).map((symbol) => (
             <Button
               key={`${symbol.name}-${symbol.line}`}
               size="sm"
               variant={targetLine === symbol.line ? 'secondary' : 'ghost'}
               className="h-6 px-1.5 font-mono text-[11px]"
-              aria-label={`${symbol.kind} ${symbol.name}, line ${symbol.line}`}
+              aria-label={t('repository.code.symbolAria', {
+                kind: symbol.kind,
+                name: symbol.name,
+                line: symbol.line,
+              })}
               onClick={() => {
                 setMode('code');
                 setSymbolLine(symbol.line);
@@ -203,27 +215,31 @@ export function FileDetail({
             </Button>
           ))}
           {symbols.length > 40 ? (
-            <span className="text-muted-foreground">+{symbols.length - 40} more</span>
+            <span className="text-muted-foreground">
+              {t('repository.code.moreSymbols', { count: symbols.length - 40 })}
+            </span>
           ) : null}
         </div>
       ) : null}
       {targetLine && mode !== 'blame' && mode !== 'history' ? (
-        <p className="px-3 pt-1 text-[11px] text-muted-foreground">Line {targetLine}</p>
+        <p className="px-3 pt-1 text-[11px] text-muted-foreground">
+          {t('repository.code.line', { line: targetLine })}
+        </p>
       ) : null}
 
       <div className="min-h-0 min-w-0 flex-1 px-3 py-3">
         {file.isPending ? (
           <Skeleton className="h-32 w-full" />
         ) : file.isError ? (
-          <PanelError title="Could not load file" error={file.error} />
+          <PanelError title={t('repository.code.couldNotLoadFile')} error={file.error} />
         ) : !data ? (
-          <p className="text-sm text-muted-foreground">This path is a directory.</p>
+          <p className="text-sm text-muted-foreground">{t('repository.code.directoryPath')}</p>
         ) : mode === 'blame' ? (
           <ScrollArea className="h-full">
             {blame.isPending ? (
               <Skeleton className="h-24 w-full" />
             ) : blame.isError ? (
-              <PanelError title="Could not load blame" error={blame.error} />
+              <PanelError title={t('repository.code.couldNotLoadBlame')} error={blame.error} />
             ) : (
               <div className="grid gap-0.5">
                 {blame.data.ranges.map((range) => (
@@ -253,7 +269,7 @@ export function FileDetail({
             {history.isPending ? (
               <Skeleton className="h-24 w-full" />
             ) : history.isError ? (
-              <PanelError title="Could not load history" error={history.error} />
+              <PanelError title={t('repository.code.couldNotLoadHistory')} error={history.error} />
             ) : (
               <div className="grid gap-0.5">
                 {history.data.items.map((commit) => (
@@ -278,7 +294,7 @@ export function FileDetail({
         ) : mode === 'raw' ? (
           <ScrollArea className="h-full">
             <pre className="whitespace-pre-wrap break-all font-mono text-xs leading-relaxed">
-              {data.binary ? 'Binary file — no raw text preview.' : text}
+              {data.binary ? t('repository.code.binaryNoRaw') : text}
             </pre>
           </ScrollArea>
         ) : mode === 'code' || kind === 'code' ? (
@@ -328,7 +344,7 @@ export function FileDetail({
           stlBytes.isPending ? (
             <Skeleton className="h-32 w-full" />
           ) : stlBytes.isError ? (
-            <PanelError title="Could not load STL preview" error={stlBytes.error} />
+            <PanelError title={t('repository.code.couldNotLoadStl')} error={stlBytes.error} />
           ) : (
             <StlPreviewView contentBase64={stlBytes.data.contentBase64} />
           )
@@ -379,8 +395,10 @@ export function FileDetail({
 }
 
 function GeoJsonPreviewView({ text }: { text: string }) {
+  const { t } = useTranslation();
   const preview = useMemo(() => parseGeoJson(text), [text]);
-  if (!preview) return <p className="text-sm text-muted-foreground">Not valid GeoJSON.</p>;
+  if (!preview)
+    return <p className="text-sm text-muted-foreground">{t('repository.code.notValidGeoJson')}</p>;
   return (
     <ScrollArea className="h-full">
       <div className="grid gap-2">
@@ -388,7 +406,7 @@ function GeoJsonPreviewView({ text }: { text: string }) {
           viewBox="0 0 100 62.5"
           className="w-full rounded-md border border-border bg-muted/20"
           role="img"
-          aria-label={`GeoJSON map, ${preview.featureCount} features`}
+          aria-label={t('repository.code.geoJsonAria', { count: preview.featureCount })}
         >
           {preview.paths.map((pathData) => (
             <path
@@ -411,10 +429,15 @@ function GeoJsonPreviewView({ text }: { text: string }) {
           ))}
         </svg>
         <p className="text-xs text-muted-foreground">
-          {preview.featureCount} feature{preview.featureCount === 1 ? '' : 's'} ·{' '}
-          {preview.geometryTypes.join(', ') || 'no geometry'}
+          {t('repository.code.geoJsonSummary', {
+            count: preview.featureCount,
+            types: preview.geometryTypes.join(', ') || t('repository.code.noGeometry'),
+          })}
           {preview.bounds
-            ? ` · ${preview.bounds.minLon.toFixed(3)}, ${preview.bounds.minLat.toFixed(3)} to ${preview.bounds.maxLon.toFixed(3)}, ${preview.bounds.maxLat.toFixed(3)}`
+            ? ` · ${t('repository.code.boundsRange', {
+                min: `${preview.bounds.minLon.toFixed(3)}, ${preview.bounds.minLat.toFixed(3)}`,
+                max: `${preview.bounds.maxLon.toFixed(3)}, ${preview.bounds.maxLat.toFixed(3)}`,
+              })}`
             : ''}
         </p>
         {preview.sampleProperties ? (
@@ -433,13 +456,15 @@ function GeoJsonPreviewView({ text }: { text: string }) {
 }
 
 function StlPreviewView({ contentBase64 }: { contentBase64: string }) {
+  const { t } = useTranslation();
   const preview = useMemo(() => {
     const binary = atob(contentBase64);
     const bytes = new Uint8Array(binary.length);
     for (let index = 0; index < binary.length; index += 1) bytes[index] = binary.charCodeAt(index);
     return parseStl(bytes);
   }, [contentBase64]);
-  if (!preview) return <p className="text-sm text-muted-foreground">Not a readable STL model.</p>;
+  if (!preview)
+    return <p className="text-sm text-muted-foreground">{t('repository.code.notReadableStl')}</p>;
   return (
     <ScrollArea className="h-full">
       <div className="grid gap-2">
@@ -447,7 +472,7 @@ function StlPreviewView({ contentBase64 }: { contentBase64: string }) {
           viewBox="0 0 100 75"
           className="w-full rounded-md border border-border bg-muted/20"
           role="img"
-          aria-label={`STL model, ${preview.triangleCount} triangles`}
+          aria-label={t('repository.code.stlAria', { count: preview.triangleCount })}
         >
           {preview.polygons.map((polygon) => (
             <polygon
@@ -460,9 +485,12 @@ function StlPreviewView({ contentBase64 }: { contentBase64: string }) {
           ))}
         </svg>
         <p className="text-xs text-muted-foreground">
-          {preview.format} STL · {preview.triangleCount} triangles · bounds{' '}
-          {preview.bounds.min.map((value) => value.toFixed(1)).join(', ')} to{' '}
-          {preview.bounds.max.map((value) => value.toFixed(1)).join(', ')}
+          {t('repository.code.stlSummary', {
+            format: preview.format,
+            count: preview.triangleCount,
+            min: preview.bounds.min.map((value) => value.toFixed(1)).join(', '),
+            max: preview.bounds.max.map((value) => value.toFixed(1)).join(', '),
+          })}
         </p>
       </div>
     </ScrollArea>
@@ -478,9 +506,10 @@ function BinaryNotice({
   downloadUrl: string | null;
   name: string;
 }) {
+  const { t } = useTranslation();
   return (
     <div className="grid gap-2 text-sm text-muted-foreground">
-      <p>Binary file ({formatBytes(size)}).</p>
+      <p>{t('repository.code.binaryFile', { size: formatBytes(size) })}</p>
       {downloadUrl ? (
         <Button
           size="sm"
@@ -497,10 +526,10 @@ function BinaryNotice({
                 anchor.click();
                 URL.revokeObjectURL(url);
               })
-              .catch(() => toast.add({ title: 'Download failed' }));
+              .catch(() => toast.add({ title: t('repository.code.downloadFailed') }));
           }}
         >
-          <Download className="size-3.5" /> Download
+          <Download className="size-3.5" /> {t('repository.code.download')}
         </Button>
       ) : null}
     </div>
@@ -508,8 +537,10 @@ function BinaryNotice({
 }
 
 function CsvPreview({ text, delimiter }: { text: string; delimiter: ',' | '\t' }) {
+  const { t } = useTranslation();
   const rows = parseDelimited(text, delimiter);
-  if (!rows.length) return <p className="text-sm text-muted-foreground">Empty table.</p>;
+  if (!rows.length)
+    return <p className="text-sm text-muted-foreground">{t('repository.code.emptyTable')}</p>;
   const [head, ...body] = rows;
   return (
     <ScrollArea className="h-full">
@@ -539,7 +570,7 @@ function CsvPreview({ text, delimiter }: { text: string; delimiter: ',' | '\t' }
         </tbody>
       </table>
       {rows.length >= 200 ? (
-        <p className="pt-2 text-xs text-muted-foreground">Showing the first 200 rows.</p>
+        <p className="pt-2 text-xs text-muted-foreground">{t('repository.code.firstRows')}</p>
       ) : null}
     </ScrollArea>
   );
@@ -564,19 +595,24 @@ function FileActionDialog({
   onClose: () => void;
   onDone: (nextPath?: string | undefined) => void;
 }) {
+  const { t } = useTranslation();
   const trpc = useTRPC();
   const { owner, repo } = splitRepo(fullName);
   const [content, setContent] = useState(initialContent);
   const [newPath, setNewPath] = useState(path);
-  const [message, setMessage] = useState(
-    kind === 'edit' ? `Update ${path}` : kind === 'rename' ? `Rename ${path}` : `Delete ${path}`,
+  const [message, setMessage] = useState(() =>
+    kind === 'edit'
+      ? t('repository.code.updateMessage', { path })
+      : kind === 'rename'
+        ? t('repository.code.renameMessage', { path })
+        : t('repository.code.deleteMessage', { path }),
   );
   const fail = (error: Error) =>
-    toast.add({ title: 'GitHub write failed', description: error.message });
+    toast.add({ title: t('repository.code.writeFailed'), description: error.message });
   const write = useMutation(
     trpc.integrations.githubWriteFile.mutationOptions({
       onSuccess: () => {
-        toast.add({ title: 'Committed' });
+        toast.add({ title: t('repository.code.committed') });
         onDone(path);
       },
       onError: fail,
@@ -585,7 +621,7 @@ function FileActionDialog({
   const rename = useMutation(
     trpc.integrations.githubRenameFile.mutationOptions({
       onSuccess: (data) => {
-        toast.add({ title: 'Renamed' });
+        toast.add({ title: t('repository.code.renamed') });
         onDone(data.path);
       },
       onError: fail,
@@ -594,7 +630,7 @@ function FileActionDialog({
   const remove = useMutation(
     trpc.integrations.githubDeleteFile.mutationOptions({
       onSuccess: () => {
-        toast.add({ title: 'Deleted' });
+        toast.add({ title: t('repository.code.deleted') });
         onDone();
       },
       onError: fail,
@@ -607,10 +643,10 @@ function FileActionDialog({
         <DialogHeader>
           <DialogTitle>
             {kind === 'edit'
-              ? `Edit ${path}`
+              ? t('repository.code.editTitle', { path })
               : kind === 'rename'
-                ? `Rename ${path}`
-                : `Delete ${path}?`}
+                ? t('repository.code.renameTitle', { path })
+                : t('repository.code.deleteTitle', { path })}
           </DialogTitle>
         </DialogHeader>
         <div className="grid gap-2">
@@ -630,25 +666,26 @@ function FileActionDialog({
             <Input
               value={newPath}
               onChange={(event) => setNewPath(event.target.value)}
-              aria-label="New path"
+              aria-label={t('repository.code.newPath')}
             />
           ) : null}
           {kind === 'delete' ? (
             <p className="text-sm text-muted-foreground">
-              This commits a deletion of <code className="font-mono">{path}</code>
-              {branch ? ` on ${branch}` : ''}. The file stays in git history.
+              {branch
+                ? t('repository.code.deleteDescriptionBranch', { path, branch })
+                : t('repository.code.deleteDescription', { path })}
             </p>
           ) : null}
           <Input
             value={message}
             onChange={(event) => setMessage(event.target.value)}
-            placeholder="Commit message"
-            aria-label="Commit message"
+            placeholder={t('repository.code.commitMessage')}
+            aria-label={t('repository.code.commitMessage')}
           />
         </div>
         <DialogFooter>
           <Button variant="outline" onClick={onClose}>
-            Cancel
+            {t('repository.code.cancel')}
           </Button>
           <Button
             disabled={
@@ -671,7 +708,11 @@ function FileActionDialog({
               else remove.mutate({ owner, repo, path, message: message.trim(), branch, sha });
             }}
           >
-            {pending ? 'Committing…' : kind === 'delete' ? 'Delete file' : 'Commit'}
+            {pending
+              ? t('repository.code.committing')
+              : kind === 'delete'
+                ? t('repository.code.deleteFile')
+                : t('repository.code.commit')}
           </Button>
         </DialogFooter>
       </DialogContent>
