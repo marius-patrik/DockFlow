@@ -6,8 +6,8 @@
 import {
   compileNets,
   type ErcMarker,
-  placedPins,
   type PlacedSymbol,
+  placedPins,
   type Schematic,
   symbolDefFor,
 } from './schematic';
@@ -369,7 +369,9 @@ export function exportNetlist(schematic: Schematic, format: NetlistFormat): stri
       lines.push(`PART ${symbol.reference} ${symbol.footprint || 'UNKNOWN'} ${symbol.value}`);
     }
     for (const net of nets) {
-      lines.push(`NET ${net.name} ${net.pins.map((pin) => `${pin.reference}.${pin.pin}`).join(' ')}`);
+      lines.push(
+        `NET ${net.name} ${net.pins.map((pin) => `${pin.reference}.${pin.pin}`).join(' ')}`,
+      );
     }
     return `${lines.join('\n')}\n`;
   }
