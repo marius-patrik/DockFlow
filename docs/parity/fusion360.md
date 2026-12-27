@@ -225,16 +225,16 @@
 
 ### Geometry creation
 
-- [ ] Line (single, chained polyline, tangent-arc chaining)
-- [ ] Rectangle: corner, centre, 3-point (angled)
-- [ ] Circle: centre-diameter, 2-point, 3-point
-- [ ] Arc: 3-point, centre-point, tangent arc
-- [ ] Ellipse (centre, axes), elliptical arc
-- [ ] Polygon: circumscribed, inscribed, edge-defined
-- [ ] Slot: centre-to-centre, overall, centre-point, 3-point arc slot
-- [ ] Spline: control-point spline, fit-point spline
+- [x] Line (single, chained polyline, tangent-arc chaining) — slice 25, `cad.sketch.*` + unit tests + cad-smoke 2026-12-27
+- [x] Rectangle: corner, centre, 3-point (angled) — slice 25, `cad.sketch.*` + unit tests + cad-smoke 2026-12-27
+- [x] Circle: centre-diameter, 2-point, 3-point — slice 25, `cad.sketch.*` + unit tests + cad-smoke 2026-12-27
+- [x] Arc: 3-point, centre-point, tangent arc — slice 25, `cad.sketch.*` + unit tests + cad-smoke 2026-12-27
+- [x] Ellipse (centre, axes), elliptical arc — slice 25, `cad.sketch.*` + unit tests + cad-smoke 2026-12-27
+- [x] Polygon: circumscribed, inscribed, edge-defined — slice 25, `cad.sketch.*` + unit tests + cad-smoke 2026-12-27
+- [x] Slot: centre-to-centre, overall, centre-point, 3-point arc slot — slice 25, `cad.sketch.*` + unit tests + cad-smoke 2026-12-27
+- [x] Spline: control-point spline, fit-point spline — slice 25, `cad.sketch.*` + unit tests + cad-smoke 2026-12-27
 - [ ] Spline handles: tangent magnitude/direction drag
-- [ ] Conic curve (rho control)
+- [x] Conic curve (rho control) — slice 25, `cad.sketch.*` + unit tests + cad-smoke 2026-12-27
 - [ ] Point (construction / reference)
 - [ ] Text in sketch: font, height, bold/italic, alignment
 - [ ] Text on path (curve-following text)
@@ -245,17 +245,17 @@
 - [ ] Include 3D geometry (reference edges in 3D sketch)
 - [ ] Construction geometry toggle per entity
 - [ ] Centreline toggle per entity (revolve/pattern axis use)
-- [ ] Mirror sketch geometry about a line
-- [ ] Circular pattern of sketch geometry
-- [ ] Rectangular pattern of sketch geometry
-- [ ] Offset sketch curves (distance, chain selection, flip)
-- [ ] Trim curves to intersections
-- [ ] Extend curves to boundary
-- [ ] Break curve at point/intersection
-- [ ] Fillet sketch corners (radius, trim/no-trim)
-- [ ] Chamfer sketch corners (distance/distance-angle)
-- [ ] Scale sketch geometry (factor, reference dimension mode)
-- [ ] Move/copy sketch geometry (translate, rotate, point-to-point)
+- [x] Mirror sketch geometry about a line — slice 25, `cad.sketch.*` + unit tests + cad-smoke 2026-12-27
+- [x] Circular pattern of sketch geometry — slice 25, `cad.sketch.*` + unit tests + cad-smoke 2026-12-27
+- [x] Rectangular pattern of sketch geometry — slice 25, `cad.sketch.*` + unit tests + cad-smoke 2026-12-27
+- [x] Offset sketch curves (distance, chain selection, flip) — slice 25, `cad.sketch.*` + unit tests + cad-smoke 2026-12-27
+- [x] Trim curves to intersections — slice 25, `cad.sketch.*` + unit tests + cad-smoke 2026-12-27
+- [x] Extend curves to boundary — slice 25, `cad.sketch.*` + unit tests + cad-smoke 2026-12-27
+- [x] Break curve at point/intersection — slice 25, `cad.sketch.*` + unit tests + cad-smoke 2026-12-27
+- [x] Fillet sketch corners (radius, trim/no-trim) — slice 25, `cad.sketch.*` + unit tests + cad-smoke 2026-12-27
+- [x] Chamfer sketch corners (distance/distance-angle) — slice 25, `cad.sketch.*` + unit tests + cad-smoke 2026-12-27
+- [x] Scale sketch geometry (factor, reference dimension mode) — slice 25, `cad.sketch.*` + unit tests + cad-smoke 2026-12-27
+- [x] Move/copy sketch geometry (translate, rotate, point-to-point) — slice 25, `cad.sketch.*` + unit tests + cad-smoke 2026-12-27
 - [ ] Import DXF/SVG curves into active sketch (§1)
 
 ### Constraints (full list)
@@ -310,13 +310,13 @@
 - [x] Solver reports conflicting constraints with offending set named
 - [x] Solver diagnostics: DOF count, unconstrained entity list
 - [ ] Large sketches (500+ entities) stay interactive
-- [ ] Sketch profiles detected automatically (closed regions highlighted)
-- [ ] Open profiles selectable for surface/thicken operations
-- [ ] Nested profiles (islands) handled as holes in extrusion
-- [ ] Self-intersecting profile detection with error location
-- [ ] Sketch health check: open ends, tiny entities, duplicate geometry
+- [x] Sketch profiles detected automatically (closed regions highlighted) — slice 25, `cad.sketch.*` + unit tests + cad-smoke 2026-12-27
+- [x] Open profiles selectable for surface/thicken operations — slice 25, `cad.sketch.*` + unit tests + cad-smoke 2026-12-27
+- [x] Nested profiles (islands) handled as holes in extrusion — slice 25, `cad.sketch.*` + unit tests + cad-smoke 2026-12-27
+- [x] Self-intersecting profile detection with error location — slice 25, `cad.sketch.*` + unit tests + cad-smoke 2026-12-27
+- [x] Sketch health check: open ends, tiny entities, duplicate geometry — slice 25, `cad.sketch.*` + unit tests + cad-smoke 2026-12-27
 - [ ] Undo/redo inside sketch editing session
-- [ ] Sketch snaps: endpoint, midpoint, centre, intersection, grid, angle increments
+- [x] Sketch snaps: endpoint, midpoint, centre, intersection, grid, angle increments — slice 25, `cad.sketch.*` + unit tests + cad-smoke 2026-12-27
 - [ ] Inferencing lines: horizontal/vertical/tangent/perpendicular guides
 - [ ] Dimension input boxes appear during geometry creation (type-to-size)
 

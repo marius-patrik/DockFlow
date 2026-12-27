@@ -631,8 +631,12 @@ export function sketchHealth(entities: CadSketchEntity[], tinyThreshold = 0.01):
   }
   // Connected components by shared endpoints (circles stand alone, closed)
   const parent = entities.map((_, i) => i);
-  const find = (i: number): number =>
-    parent[i] === i ? i : (parent[i] = find(parent[i] as number));
+  const find = (i: number): number => {
+    if (parent[i] === i) return i;
+    const root = find(parent[i] as number);
+    parent[i] = root;
+    return root;
+  };
   const byEndpoint = new Map<string, number>();
   entities.forEach((e, i) => {
     for (const p of entityEndpoints(e)) {

@@ -517,6 +517,11 @@ export const WHATS_NEW: WhatsNewEntry[] = [
   },
   {
     date: '2026-12-27',
+    title: 'CAD sketch geometry: builders, patterns, offset, fillet, health checks and snaps',
+    surface: 'CAD panel',
+  },
+  {
+    date: '2026-12-27',
     title: 'Keyboard shortcut cheat sheet and offline banner',
     surface: 'Help menu',
   },

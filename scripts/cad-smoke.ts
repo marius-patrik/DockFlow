@@ -17,12 +17,6 @@ import {
 } from '../src/lib/cad/accessibility';
 import { defaultStoryboard, sampleStoryboard } from '../src/lib/cad/animation';
 import { evaluateAssembly } from '../src/lib/cad/assembly';
-import {
-  defaultCadViewport,
-  inspectMesh,
-  sectionAnalysis,
-  standardViewPose,
-} from '../src/lib/cad/viewport';
 import { generateCamToolpaths } from '../src/lib/cad/cam';
 import {
   additiveBuild,
@@ -97,6 +91,13 @@ import { resolveDesignParameters } from '../src/lib/cad/resolve-design-parameter
 import { bendAllowance, sheetMetalFlatPattern } from '../src/lib/cad/sheet-metal';
 import { solveSimulation } from '../src/lib/cad/simulation';
 import {
+  buildPolygon,
+  buildRectangle,
+  buildSlot,
+  circularPattern,
+  sketchHealth,
+} from '../src/lib/cad/sketch-geometry';
+import {
   CAD_FEATURE_MATRIX,
   CAD_FIXTURES,
   compareFeatureMatrix,
@@ -112,6 +113,12 @@ import {
   diffCadDesigns,
   mergeCadDesigns,
 } from '../src/lib/cad/versioning';
+import {
+  defaultCadViewport,
+  inspectMesh,
+  sectionAnalysis,
+  standardViewPose,
+} from '../src/lib/cad/viewport';
 import {
   type CadDesign,
   type CadFeature,
@@ -2246,17 +2253,31 @@ check(
   const state = defaultCadViewport();
   check('viewport front view', standardViewPose('front', state.pose).direction[1] === -1);
   const cubePositions = [
-    0, 0, 0, 10, 0, 0, 10, 10, 0, 0, 10, 0,
-    0, 0, 10, 10, 0, 10, 10, 10, 10, 0, 10, 10,
+    0, 0, 0, 10, 0, 0, 10, 10, 0, 0, 10, 0, 0, 0, 10, 10, 0, 10, 10, 10, 10, 0, 10, 10,
   ];
   const cubeIndices = [
-    0, 2, 1, 0, 3, 2, 4, 5, 6, 4, 6, 7, 0, 1, 5, 0, 5, 4,
-    2, 3, 7, 2, 7, 6, 0, 4, 7, 0, 7, 3, 1, 2, 6, 1, 6, 5,
+    0, 2, 1, 0, 3, 2, 4, 5, 6, 4, 6, 7, 0, 1, 5, 0, 5, 4, 2, 3, 7, 2, 7, 6, 0, 4, 7, 0, 7, 3, 1, 2,
+    6, 1, 6, 5,
   ];
   const report = inspectMesh(cubePositions, cubeIndices);
   check('viewport inspect cube volume', Math.abs(report.volume - 1000) < 1);
   const section = sectionAnalysis(cubePositions, cubeIndices, 'z', 5);
   check('viewport section area', Math.abs(section.area - 100) < 1);
+}
+
+// Slice 25 (§3 sketch geometry): builders, pattern, health.
+{
+  const rect = buildRectangle('three-point', [0, 0], [10, 0], [10, 4]);
+  check(
+    'sketch rectangle area',
+    Math.abs(Math.abs(sketchHealth(rect).profiles[0]?.area ?? 0) - 40) < 0.01,
+  );
+  const slot = buildSlot('overall', [0, 0], [30, 0], 10);
+  check('sketch slot closed', sketchHealth(slot).profiles[0]?.closed === true);
+  check(
+    'sketch polygon pattern',
+    circularPattern(buildPolygon('inscribed', 6, [0, 0], [10, 0]), [0, 0], 4).length === 24,
+  );
 }
 
 const tools = buildToolRegistry(appRouter).map((tool) => tool.name);
@@ -2422,6 +2443,11 @@ for (const name of [
   'dockflow_cad_viewport_measure',
   'dockflow_cad_viewport_section',
   'dockflow_cad_viewport_selectBy',
+  'dockflow_cad_sketch_catalogue',
+  'dockflow_cad_sketch_build',
+  'dockflow_cad_sketch_transform',
+  'dockflow_cad_sketch_health',
+  'dockflow_cad_sketch_snap',
 ]) {
   check(`mcp tool ${name}`, tools.includes(name));
 }

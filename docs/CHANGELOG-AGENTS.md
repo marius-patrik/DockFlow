@@ -3659,3 +3659,14 @@ Older entries: `docs/maintenance-log-archive.md`.
   edges overlay, clipping, grid/origin/ground). SpaceMouse/lasso/
   marking-menu status-only. Unit 9/9 new, cad-smoke all ok.
   35 parity boxes flipped (455 checked / 263 open of 718).
+
+- 2026-12-27: CAD parity slice 25 sketch geometry (§3, stacked on
+  slice 24): pure engine (rectangle/circle/arc/ellipse/polygon/
+  slot/spline/conic builders, mirror/circular+rectangular pattern/
+  offset/trim/extend/break/fillet/chamfer/scale/move-copy,
+  closed/open/nested profile + self-intersection/health analysis,
+  snap candidates), `cad.sketch.*` procedures (5 tools, auto-MCP),
+  Sketch sidebar section EN/CS/SK. Text/project/3D-sketch/
+  tangent-constraints status-only; ellipse/spline/conic sampled at
+  stated resolution. Unit 10/10 new.
+  26 parity boxes flipped (481 checked / 237 open of 718).

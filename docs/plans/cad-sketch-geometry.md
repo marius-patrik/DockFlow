@@ -1,7 +1,7 @@
 # CAD sketch geometry — contract (Fusion parity §3, slice 25)
 
-Status: building 2026-12-27, stacked on slice 24 (viewport).
-Parity 455/718 before.
+Status: built 2026-12-27, merge-pending stacked on slice 24
+(viewport). Parity 455 → 481/718 (26 boxes flipped).
 
 ## Scope
 

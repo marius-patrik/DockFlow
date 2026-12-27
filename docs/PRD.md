@@ -509,8 +509,11 @@ named views + workspace bookmarks, home, perspective/orthographic
 + focal, display styles + hidden-line quality, section plane +
 area analysis, visibility isolate/invert, selection filters/sets/
 select-by, measure/inspect COM/bbox/draft/thickness/interference,
-`cad.viewport.*` auto-MCP) —
-455/718 parity boxes, analytic verification in `scripts/cad-smoke.ts`.
+`cad.viewport.*` auto-MCP), sketch geometry (§3: rectangle/
+circle/arc/ellipse/polygon/slot/spline/conic builders, mirror/
+pattern/offset/trim/extend/break/fillet/chamfer/scale/move-copy,
+profile/health analysis, snap candidates, `cad.sketch.*`
+auto-MCP) — 481/718 parity boxes, analytic verification in `scripts/cad-smoke.ts`.
 
 ### 5.16 3D Model (Blender parity) — slices 1–20 live
 715-item checklist in `docs/parity/blender.md`; plan + contract in
