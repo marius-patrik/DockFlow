@@ -70,3 +70,15 @@ like every theme-managed key; defaults reproduce stock behaviour, so
 existing accounts see no change until they define profiles, switch to
 the VS Code profile (shell integration on), or edit the settings.
 `settings-defaults.ts` is regenerated from `settings.json`.
+
+## Status
+
+- 2026-12-27: implemented. Parity 155 -> 158 checked / 493 open
+  (3 §28 boxes flipped; §15/§20 annotated partial). Unit tests 9/9
+  (`tests/unit/terminal-profiles.test.ts`); bash + zsh hooks verified
+  emitting OSC 633 `D;<exit>`/`A`/`P;Cwd=` against real shells.
+  Remaining slice 9: long-tail keys (debug/extensions/telemetry/
+  update/trust/remote/chat, terminal tabs/env) plus the unmerged
+  associations/nesting/autofetch and encoding/hotExit/watcherExclude/
+  blame branches. Remaining slices: 3 (Codicon/Seti dependency pick),
+  10 remainder (debug/testing/extensions), 11.

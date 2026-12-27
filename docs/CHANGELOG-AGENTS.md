@@ -3497,3 +3497,13 @@ Older entries: `docs/maintenance-log-archive.md`.
   complexity warning).
 - 2026-12-27: Image parity slice 20 §35 filter-by-filter verification: 115-filter catalogue (`src/lib/image-filter-catalogue.ts`), 68 gallery filters (`src/server/image-filter-gallery.ts`) through destructive/smart/masked paths, reference-image verification 115/115 (`src/server/image-filter-verification.ts`), panel Filter gallery & verification section, 3 new `image.*` auto-MCP; unit tests 8/8 + smoke slice-20 checks; fixed pre-existing duplicate `catalogue` in image-smoke.
 - 2026-12-27: Image parity slice 21 §36 Camera Raw panel-by-panel verification: 14-panel catalogue (`src/lib/image-raw-panels.ts`), engine gaps (point colour, AI/depth masks, heal/red-eye spots, crop, lens profiles, guided upright, AI denoise/enhance in `src/server/image-raw.ts`), reference-photo verification 14/14 (`src/server/image-raw-verification.ts`), panel Camera Raw panels & verification section, 4 new `image.*` auto-MCP (310 image tools); unit tests 11/11 + smoke slice-21 checks.
+- 2026-12-27: VS Code slice 9 long tail 4 — terminal profiles +
+  shell integration (contract `docs/plans/vscode-terminal-profiles.md`):
+  general theme-managed `terminal.profiles` (text form
+  `name=path [args...]`, panel-menu launcher, validated argv spawn),
+  `terminal.defaultProfile` (precedence pick > default > shell >
+  server), `terminal.shellIntegration` (OSC 633 prompt-hook injection
+  for local bash/zsh/fish via generated init files, client OSC 633/7
+  cwd + last-exit readout; VS Code profile ships it on). EN/CS/SK
+  `terminalPanel.*`. Unit 9/9 + hooks verified against real bash/zsh.
+  Parity 155 -> 158 checked / 493 open.
