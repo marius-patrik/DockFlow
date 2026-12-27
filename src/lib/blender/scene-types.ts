@@ -5,7 +5,7 @@ export type Vec3 = [number, number, number];
 
 export type PrimitiveKind = 'cube' | 'sphere' | 'cylinder' | 'cone' | 'plane' | 'torus';
 export type BlenderObjectKind =
-  'primitive' | 'mesh' | 'curve' | 'metaball' | 'text' | 'camera' | 'light' | 'empty';
+  'primitive' | 'mesh' | 'curve' | 'surface' | 'metaball' | 'text' | 'camera' | 'light' | 'empty';
 
 export interface BlenderTransform {
   position: Vec3;
@@ -73,6 +73,33 @@ export interface BlenderCurve {
  * whose names share the prefix before the first dot form one family:
  * the basis object (shortest name) owns threshold/resolution/display
  * and renders the combined surface, as in Blender. */
+/** NURBS surface data (slice 10): a tensor-product rational B-spline
+ * control net evaluated server-side by evaluate-surface.ts. Points are
+ * row-major: index = v * pointsU + u. */
+export interface BlenderSurfacePoint {
+  id?: string;
+  co: Vec3;
+  /** Rational weight; higher pulls the surface toward the point. */
+  weight: number;
+}
+
+export interface BlenderSurface {
+  points: BlenderSurfacePoint[];
+  pointsU: number;
+  pointsV: number;
+  /** Order (degree + 1) per direction, 2..6, clamped to the net size. */
+  orderU: number;
+  orderV: number;
+  cyclicU: boolean;
+  cyclicV: boolean;
+  /** Endpoint interpolation (clamped knots) per direction. */
+  endpointU: boolean;
+  endpointV: boolean;
+  /** Samples per segment when evaluating, per direction. */
+  resolutionU: number;
+  resolutionV: number;
+}
+
 export type MetaballElementType = 'ball' | 'capsule' | 'plane' | 'ellipsoid' | 'cube';
 
 export interface BlenderMetaballElement {
@@ -235,6 +262,7 @@ export interface BlenderObject {
   /** Editable mesh; materialised from the primitive on first edit. */
   mesh?: BlenderMesh;
   curve?: BlenderCurve;
+  surface?: BlenderSurface;
   metaball?: BlenderMetaball;
   text?: BlenderText;
   /** Imported glTF asset id for kind 'mesh'. */
