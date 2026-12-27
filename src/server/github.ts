@@ -3,8 +3,8 @@ import { Octokit } from 'octokit';
 import { z } from 'zod';
 import { githubApiBaseUrl } from '../lib/github-enterprise';
 import { summariseChecks } from '../lib/github-remote';
-import { getStoredGitHubConnection } from './github-auth';
 import { omitUndefined } from '../lib/omit-undefined';
+import { getStoredGitHubConnection } from './github-auth';
 import { protectedProcedure, providerAccessToken } from './procedure';
 
 /**

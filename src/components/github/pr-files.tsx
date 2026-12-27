@@ -234,9 +234,7 @@ export function PrFiles({
   return (
     <div className="grid gap-2">
       <div className="flex flex-wrap items-center gap-2 text-xs">
-        <span
-          className="inline-flex overflow-hidden rounded-md border border-border"
-        >
+        <span className="inline-flex overflow-hidden rounded-md border border-border">
           {(['unified', 'split'] as const).map((value) => (
             <button
               key={value}

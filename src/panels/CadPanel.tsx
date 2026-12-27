@@ -416,8 +416,13 @@ export function CadPanel() {
         .catch(() => undefined);
     }, docMeta.autosave.intervalMinutes * 60_000);
     return () => window.clearInterval(timer);
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [designId, docMeta.autosave.enabled, docMeta.autosave.intervalMinutes, docMeta.readOnly]);
+  }, [
+    designId,
+    docMeta.autosave.enabled,
+    docMeta.autosave.intervalMinutes,
+    docMeta.readOnly,
+    recoverySave.mutateAsync,
+  ]);
 
   const applyDesign = (next: CadDesign) => {
     setDesign(next);

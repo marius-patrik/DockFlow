@@ -1,6 +1,6 @@
 import { useQuery } from '@tanstack/react-query';
 import { ArrowDown, ArrowUp, PinOff } from 'lucide-react';
-import { type CSSProperties, useRef, useState } from 'react';
+import { type CSSProperties, useEffect, useRef, useState } from 'react';
 import { LayoutGrid, Settings } from '@/components/AnimatedIcon';
 import { AccountMenu } from '@/components/AuthControls';
 import { ActivityBarOmnibar } from '@/components/Omnibar';

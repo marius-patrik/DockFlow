@@ -461,7 +461,7 @@ const TYPST_PATTERNS: Record<PageNumberFormat, string> = {
 function typstZoneContent(
   text: string,
   config: HeaderFooterConfig,
-  escape: (text: string) => string,
+  escapeText: (text: string) => string,
 ): string {
   const pattern = TYPST_PATTERNS[config.pageNumber.format];
   const chapterPrefix = config.pageNumber.chapter
@@ -486,7 +486,7 @@ function typstZoneContent(
           // preview resolves them, export keeps the literal token out.
           return '';
         default:
-          return escape(part);
+          return escapeText(part);
       }
     })
     .join('');
@@ -495,7 +495,7 @@ function typstZoneContent(
 function typstZones(
   zones: HeaderFooterZones,
   config: HeaderFooterConfig,
-  escape: (text: string) => string,
+  escapeText: (text: string) => string,
   pageNumberHere: boolean,
 ): string {
   const rendered = { ...zones };
@@ -507,30 +507,30 @@ function typstZones(
   }
   if (!rendered.left && !rendered.center && !rendered.right) return '[]';
   const cell = (alignment: string, text: string) =>
-    `align(${alignment})[${typstZoneContent(text, config, escape)}]`;
+    `align(${alignment})[${typstZoneContent(text, config, escapeText)}]`;
   return `grid(columns: (1fr, auto, 1fr), ${cell('left', rendered.left)}, ${cell('center', rendered.center)}, ${cell('right', rendered.right)})`;
 }
 
 function typstVariant(
   config: HeaderFooterConfig,
-  escape: (text: string) => string,
+  escapeText: (text: string) => string,
   kind: 'header' | 'footer',
 ): string {
   const position = config.pageNumber.position;
   const numberHere =
     (kind === 'header' && position === 'top') || (kind === 'footer' && position === 'bottom');
-  const primary = typstZones(config[kind], config, escape, numberHere);
+  const primary = typstZones(config[kind], config, escapeText, numberHere);
   const branches: Array<{ condition: string; content: string }> = [];
   if (config.differentFirstPage) {
     branches.push({
       condition: 'here().page() == 1',
-      content: typstZones(config.firstPage[kind], config, escape, false),
+      content: typstZones(config.firstPage[kind], config, escapeText, false),
     });
   }
   if (config.differentOddEven) {
     branches.push({
       condition: 'calc.even(here().page())',
-      content: typstZones(config.evenPage[kind], config, escape, false),
+      content: typstZones(config.evenPage[kind], config, escapeText, false),
     });
   }
   if (!branches.length) return `context ${primary}`;
@@ -547,7 +547,7 @@ function typstVariant(
  */
 export function headerFooterTypst(
   config: HeaderFooterConfig,
-  escape: (text: string) => string,
+  escapeText: (text: string) => string,
 ): { clauses: string; counterStart: string } {
   const marginConfig: HeaderFooterConfig =
     config.pageNumber.enabled &&
@@ -561,8 +561,8 @@ export function headerFooterTypst(
           },
         }
       : config;
-  const header = typstVariant(marginConfig, escape, 'header');
-  const footer = typstVariant(marginConfig, escape, 'footer');
+  const header = typstVariant(marginConfig, escapeText, 'header');
+  const footer = typstVariant(marginConfig, escapeText, 'footer');
   return {
     clauses: `header: ${header}, footer: ${footer},`,
     counterStart:

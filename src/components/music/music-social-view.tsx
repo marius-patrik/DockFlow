@@ -424,7 +424,10 @@ export function MusicSocialView() {
             </p>
             <ol className="flex flex-col gap-0.5 text-sm">
               {share.tracks.slice(0, 50).map((track, index) => (
-                <li key={`${track.artist}|${track.album}|${track.title}|${track.durationMs ?? ''}`} className="truncate">
+                <li
+                  key={`${track.artist}|${track.album}|${track.title}|${track.durationMs ?? ''}`}
+                  className="truncate"
+                >
                   {index + 1}. {track.artist} — {track.title}
                 </li>
               ))}
@@ -585,7 +588,10 @@ export function MusicSocialView() {
               <>
                 <h4 className="text-sm font-medium">{t('music.socialRecentPlays')}</h4>
                 {page.recentPlays.slice(0, 10).map((play) => (
-                  <p key={`${play.playedAt}|${play.artist}|${play.title}`} className="truncate text-sm">
+                  <p
+                    key={`${play.playedAt}|${play.artist}|${play.title}`}
+                    className="truncate text-sm"
+                  >
                     {play.artist} — {play.title}
                   </p>
                 ))}

@@ -18,18 +18,6 @@ export interface MusicMetadata {
   musicalKey: string;
 }
 
-export const EMPTY_MUSIC_METADATA: MusicMetadata = {
-  albumArtist: '',
-  composer: '',
-  genre: '',
-  year: null,
-  trackNo: null,
-  discNo: null,
-  rating: 0,
-  bpm: null,
-  musicalKey: '',
-};
-
 export type MetadataTrackLike = LibraryTrackLike & {
   [K in keyof MusicMetadata]?: MusicMetadata[K] | undefined;
 };

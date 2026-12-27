@@ -1,4 +1,5 @@
 import { describe, expect, test } from 'bun:test';
+import { DEFAULT_PAGE_SETUP } from '../../src/lib/document-types';
 import {
   escapeTypst,
   parseTypstInlines,
@@ -7,7 +8,6 @@ import {
   typstToTiptap,
   withTypstPreamble,
 } from '../../src/server/tiptap-typst';
-import { DEFAULT_PAGE_SETUP } from '../../src/lib/document-types';
 
 describe('tiptap-typst barrel', () => {
   test('escapeTypst escapes markup specials', () => {

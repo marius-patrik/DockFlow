@@ -40,14 +40,6 @@ import {
   volumeStatistics,
 } from '../src/lib/blender/evaluate-volume';
 import { exportGltf } from '../src/lib/blender/export-gltf';
-import {
-  applyUvEditOperator,
-  applyUvMapOperator,
-  applyUvSeamOperator,
-  unwrapMesh,
-  uvLayoutSvg,
-  uvStatistics,
-} from '../src/lib/blender/uv-unwrap';
 import { importGltfObjects, parseGltfJson } from '../src/lib/blender/import-gltf';
 import { applyMeshOperator, meshEdges, meshStatistics } from '../src/lib/blender/mesh-operators';
 import {
@@ -89,6 +81,14 @@ import {
   applySculptMultiresOperator,
   multiresStatistics,
 } from '../src/lib/blender/sculpt-multires';
+import {
+  applyUvEditOperator,
+  applyUvMapOperator,
+  applyUvSeamOperator,
+  unwrapMesh,
+  uvLayoutSvg,
+  uvStatistics,
+} from '../src/lib/blender/uv-unwrap';
 import { sceneObjectStatistics } from '../src/server/blender-scene-objects';
 import { refreshTextMesh } from '../src/server/blender-text';
 import { buildToolRegistry } from '../src/server/mcp/build-tool-registry';

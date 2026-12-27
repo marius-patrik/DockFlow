@@ -14,8 +14,7 @@ import { primitiveMesh } from '../../src/lib/blender/primitive-mesh';
 import type { BlenderMesh, Vec3 } from '../../src/lib/blender/scene-types';
 import { applySculptStroke, defaultSculptBrush } from '../../src/lib/blender/sculpt';
 
-const colorAt = (mesh: BlenderMesh, index: number): Vec3 =>
-  mesh.sculpt?.colors[index] ?? [1, 1, 1];
+const colorAt = (mesh: BlenderMesh, index: number): Vec3 => mesh.sculpt?.colors[index] ?? [1, 1, 1];
 
 const dabAt = (co: Vec3, delta?: Vec3) => ({
   co,

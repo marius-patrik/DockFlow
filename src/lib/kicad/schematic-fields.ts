@@ -8,7 +8,7 @@
  * `kicad.schematic.*` procedures share this engine, so agents get the
  * identical behaviour through MCP.
  */
-import type { PlacedSymbol, Schematic, SymbolField } from './schematic';
+import type { PlacedSymbol, Schematic } from './schematic';
 
 export const STANDARD_FIELD_NAMES = ['Reference', 'Value', 'Footprint', 'Datasheet'] as const;
 
@@ -535,20 +535,4 @@ export function supplierLinks(symbol: PlacedSymbol): SupplierLink[] {
     });
   }
   return links;
-}
-
-/** Reorder/add/remove custom fields on a symbol (fields-table row editor). */
-export function setSymbolFields(symbol: PlacedSymbol, fields: SymbolField[]): PlacedSymbol {
-  const cleaned: SymbolField[] = [];
-  const seen = new Set<string>();
-  for (const field of fields) {
-    const name = field.name.trim();
-    if (!name || isStandard(name) || seen.has(name.toLowerCase())) continue;
-    seen.add(name.toLowerCase());
-    cleaned.push({ name, value: field.value, visible: field.visible });
-  }
-  const next = { ...symbol };
-  if (cleaned.length) next.fields = cleaned;
-  else delete next.fields;
-  return next;
 }

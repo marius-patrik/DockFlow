@@ -1341,16 +1341,22 @@ schematic26.symbols = [
   },
 ];
 schematic26.wires = [
-  { uuid: 'w1', points: [[25.4, 12.7], [50.8, 12.7]] },
+  {
+    uuid: 'w1',
+    points: [
+      [25.4, 12.7],
+      [50.8, 12.7],
+    ],
+  },
 ];
 schematic26.labels = [{ uuid: 'l1', text: 'VCC', x: 25.4, y: 12.7, kind: 'global_label' }];
 check(
   'schematic editor box/find/block/inspector/net (slice 26)',
   editor26.boxSelect(schematic26, { minX: 15, minY: 15, maxX: 36, maxY: 36 }).includes('r1') &&
     editor26.findInSchematic(schematic26, 'vcc').some((hit) => hit.kind === 'net') &&
-    editor26.copySelection(schematic26, ['r1']).schematic.symbols.some(
-      (placed) => placed.reference === 'R3',
-    ) &&
+    editor26
+      .copySelection(schematic26, ['r1'])
+      .schematic.symbols.some((placed) => placed.reference === 'R3') &&
     editor26.applyInspectorEdit(schematic26, 'r1', 'reference', 'R2').applied === false &&
     editor26.netHighlight(schematic26, { netName: 'VCC' }).wireUuids.includes('w1') &&
     editor26.replaceFieldValues(schematic26, { field: 'Value', find: '10k', replace: '1k' })

@@ -16,9 +16,7 @@ describe('window title element (STYLING-ENGINE §L)', () => {
         activePanelTitle: 'Code',
       }),
     ).toBe('index.ts — Dockflow');
-    expect(resolveWindowTitleText({ template: '', activePanelTitle: 'Explorer' })).toBe(
-      'Explorer',
-    );
+    expect(resolveWindowTitleText({ template: '', activePanelTitle: 'Explorer' })).toBe('Explorer');
     expect(resolveWindowTitleText({ template: 42, activePanelTitle: '  ' })).toBe('Dockflow');
     expect(resolveWindowTitleText({ template: null })).toBe('Dockflow');
   });
@@ -28,7 +26,9 @@ describe('window title element (STYLING-ENGINE §L)', () => {
     expect(def?.allowedRegions).toEqual(['titlebar', 'statusbar', 'sidebar']);
     expect(def?.settingsKeys).toEqual(['window.title']);
     expect(def?.defaultFlexGrow).toBe(1);
-    expect(read('src/components/shell-elements.tsx')).toContain("'window-title': WindowTitleElement");
+    expect(read('src/components/shell-elements.tsx')).toContain(
+      "'window-title': WindowTitleElement",
+    );
   });
 
   test('title vars registered with stock defaults in index.css', () => {
@@ -59,9 +59,9 @@ describe('window title element (STYLING-ENGINE §L)', () => {
     ] as const) {
       const layout = json(`profiles/${profile}/layout.json`);
       const titlebar = layout.settings['general.shellLayout'].regions.titlebar;
-      expect(titlebar.some((inst: { elementId: string }) => inst.elementId === 'window-title')).toBe(
-        true,
-      );
+      expect(
+        titlebar.some((inst: { elementId: string }) => inst.elementId === 'window-title'),
+      ).toBe(true);
       const color = json(`profiles/${profile}/color.json`);
       for (const mode of ['dark', 'light']) {
         expect(color.settings['appearance.themeVars'][mode]['--window-title-align']).toBe(align);

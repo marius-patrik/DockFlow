@@ -78,13 +78,7 @@ export const THEME_VARIABLES: ThemeVariable[] = [
   color('Core', 'muted-foreground', 'Muted foreground', 'oklch(0.708 0 0)', 'oklch(0.556 0 0)'),
   color('Core', 'accent', 'Accent / hover', 'oklch(0.269 0 0)', 'oklch(0.97 0 0)'),
   color('Core', 'accent-foreground', 'Accent foreground', 'oklch(0.985 0 0)', 'oklch(0.205 0 0)'),
-  color(
-    'Core',
-    'destructive',
-    'Destructive',
-    'oklch(0.704 0.191 22.216)',
-    'oklch(0.577 0.245 27.325)',
-  ),
+  color('Core', 'destructive', 'Destructive', 'oklch(0.6 0.21 25)', 'oklch(0.577 0.245 27.325)'),
   color(
     'Core',
     'destructive-foreground',
@@ -1238,8 +1232,8 @@ export const THEME_VARIABLES: ThemeVariable[] = [
     'Shell',
     'statusbar-attention-foreground',
     'Attention segment foreground',
-    'var(--warning-foreground, var(--foreground))',
-    'var(--warning-foreground, var(--foreground))',
+    'oklch(0.205 0 0)',
+    'oklch(0.205 0 0)',
   ),
 
   // --- Highlight (appearance.highlightStyle) --------------------------------
@@ -1393,13 +1387,7 @@ export const THEME_VARIABLES: ThemeVariable[] = [
   // match colours. Profiles ship exact values (VS Code
   // ship exact values (VS Code searchEditor.findMatch* /
   // editor.findMatch* as colour-layer data).
-  color(
-    'Search',
-    'search-match-background',
-    'Search match background',
-    '#ea5c0055',
-    '#f8c9ab',
-  ),
+  color('Search', 'search-match-background', 'Search match background', '#ea5c0055', '#f8c9ab'),
   color('Search', 'search-match-border', 'Search match border', '#ea5c00', '#ea5c00'),
   color(
     'Search',
@@ -1422,20 +1410,8 @@ export const THEME_VARIABLES: ThemeVariable[] = [
     'var(--muted-foreground)',
     'var(--muted-foreground)',
   ),
-  color(
-    'Search',
-    'editor-find-match-background',
-    'Editor find match',
-    '#515c6a',
-    '#a8ac94',
-  ),
-  color(
-    'Search',
-    'editor-find-match-border',
-    'Editor find match border',
-    '#ea5c00',
-    '#ea5c00',
-  ),
+  color('Search', 'editor-find-match-background', 'Editor find match', '#515c6a', '#a8ac94'),
+  color('Search', 'editor-find-match-border', 'Editor find match border', '#ea5c00', '#ea5c00'),
   color(
     'Search',
     'editor-find-match-highlight-background',
@@ -1662,16 +1638,7 @@ export const THEME_VARIABLES: ThemeVariable[] = [
     dark: 'none',
     light: 'none',
   },
-  length(
-    'Shell',
-    'window-title-max-width',
-    'Window title max width',
-    '32rem',
-    4,
-    64,
-    0.5,
-    'rem',
-  ),
+  length('Shell', 'window-title-max-width', 'Window title max width', '32rem', 4, 64, 0.5, 'rem'),
   num('Shell', 'window-title-opacity', 'Window title opacity', '1', 0, 1, 0.05),
   length(
     'Shell',
@@ -2056,8 +2023,8 @@ export const THEME_VARIABLES: ThemeVariable[] = [
     'Controls',
     'segmented-foreground',
     'Segmented foreground',
-    'color-mix(in oklch, var(--foreground) 60%, transparent)',
-    'color-mix(in oklch, var(--foreground) 60%, transparent)',
+    'color-mix(in oklch, var(--foreground) 75%, transparent)',
+    'color-mix(in oklch, var(--foreground) 75%, transparent)',
   ),
   {
     group: 'Controls',

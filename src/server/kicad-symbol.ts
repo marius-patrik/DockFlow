@@ -13,6 +13,7 @@ import {
   copySymbolToLibrary,
   createSymbol,
   deriveSymbol,
+  type EditableSymbol,
   exportSymbolLibrary,
   fieldsTable,
   importSymbolLibrary,
@@ -25,7 +26,6 @@ import {
   symbolBounds,
   symbolFromPinList,
   wizardSymbol,
-  type EditableSymbol,
 } from '../lib/kicad/symbol-editor';
 import { protectedProcedure, t } from './procedure';
 

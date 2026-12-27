@@ -7,7 +7,7 @@ import type {
   CadCamSurface,
 } from '../cad-types';
 import { offsetPolygon } from './cam';
-import { CamSurfaceModel, geometryBounds, pointInPolygon } from './cam-surface';
+import { CamSurfaceModel, geometryBounds } from './cam-surface';
 
 /**
  * CAM additive, cutting and inspection (Fusion parity §13, slice 13):
@@ -1059,5 +1059,3 @@ export function stockVerification(input: {
   }
   return report;
 }
-
-export { pointInPolygon };

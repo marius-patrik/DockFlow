@@ -41,15 +41,6 @@ export interface RoutingOptions {
   viaType: ViaType;
 }
 
-export const DEFAULT_ROUTING_OPTIONS: RoutingOptions = {
-  cornerMode: '45',
-  routerMode: 'highlight',
-  snapToPads: true,
-  optimize: true,
-  removeRedundant: true,
-  viaType: 'through',
-};
-
 export function normalizeRoutingOptions(input: unknown): RoutingOptions {
   const raw = (input ?? {}) as Partial<RoutingOptions>;
   return {
@@ -1184,16 +1175,4 @@ export function viaShielding(
     }
   }
   return { board: { ...board, vias: [...board.vias, ...vias] }, vias };
-}
-
-/** Net colour override + isolated-net view state as data. */
-export function netViewState(
-  overrides: Record<string, string>,
-  isolatedNet: string | null,
-  net: string,
-): { colour: string | null; dimmed: boolean } {
-  return {
-    colour: overrides[net] ?? null,
-    dimmed: isolatedNet !== null && isolatedNet !== net,
-  };
 }

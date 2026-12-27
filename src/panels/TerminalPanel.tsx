@@ -470,7 +470,7 @@ function TerminalConnectionBadge({
       <span
         className={
           connection === 'connecting'
-            ? 'size-2 animate-pulse rounded-full bg-amber-500'
+            ? 'size-2 animate-pulse rounded-full bg-[var(--warning)]'
             : 'size-2 rounded-full bg-destructive'
         }
       />

@@ -208,7 +208,7 @@ export function GitHubConnectDialog({
               </Avatar>
               <div className="grid">
                 <span className="flex items-center gap-1.5 text-sm font-medium">
-                  <Check className="size-4 text-green-500" />
+                  <Check className="size-4 text-[var(--success)]" />
                   Connected as @{data?.login}
                 </span>
                 <span className="text-xs text-muted-foreground">

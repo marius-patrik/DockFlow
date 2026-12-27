@@ -1122,7 +1122,7 @@ const smokeRows = [
 check(
   'playlist sort + seeded shuffle + queue plan',
   sortPlaylistRows(smokeRows, 'duration')[0]?.id === 1 &&
-    shufflePlaylistOrder([1, 2, 3, 4], 7).join() === shufflePlaylistOrder([1, 2, 3, 4], 7).join() &&
+    shufflePlaylistOrder([1, 2, 3, 4], 7).join() === [3, 2, 4, 1].join() &&
     nextPlayIndex({
       length: 3,
       current: 0,

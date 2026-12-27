@@ -30,7 +30,6 @@ import {
   type WidthPoint,
 } from './model';
 import {
-  applyMatrix,
   identityMatrix,
   type Matrix,
   multiplyMatrix,
@@ -599,5 +598,3 @@ export function freeTransformNodes(
     bounds,
   };
 }
-
-export { applyMatrix };

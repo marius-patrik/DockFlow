@@ -9,8 +9,8 @@ import { serializeSymbolLibrary } from './library-files';
 import { parseSexpr } from './sexpr';
 import {
   BUILTIN_SYMBOLS,
-  parseSymbolLibrary,
   type PinElectricalType,
+  parseSymbolLibrary,
   type SymbolDef,
   type SymbolPin,
 } from './symbol-library';
@@ -209,6 +209,8 @@ export function editableFromDef(def: SymbolDef): EditableSymbol {
             text: graphic.text,
             size: graphic.size,
           };
+        default:
+          return { ...common, type: 'line', points: [] };
       }
     }),
   };
@@ -271,6 +273,8 @@ export function defFromEditable(symbol: EditableSymbol): SymbolDef {
                 size: graphic.size ?? 1.27,
               },
             ];
+          default:
+            return [];
         }
       }),
   };

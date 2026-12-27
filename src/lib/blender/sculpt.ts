@@ -1,14 +1,7 @@
 import { faceCentroid, faceNormal, meshEdges } from './mesh-geometry';
 
 export { dynamicTopology, voxelRemesh } from './sculpt-remesh';
-export {
-  collapseShortEdges,
-  lazyMousePoints,
-  pointInLasso,
-  SCULPT_STROKE_METHODS,
-  type SculptStrokeMethod,
-  strokeDabs,
-} from './sculpt-stroke';
+export { SCULPT_STROKE_METHODS, type SculptStrokeMethod, strokeDabs } from './sculpt-stroke';
 
 import type { BlenderMesh, Vec3 } from './scene-types';
 import { cloneMultires, multiresOf, syncMultiresAfterEdit } from './sculpt-multires';
@@ -21,16 +14,7 @@ import {
   normalizeBrushTexture,
 } from './sculpt-texture';
 
-export {
-  BRUSH_TEXTURE_KINDS,
-  BRUSH_TEXTURE_MAPPINGS,
-  type BrushTexture,
-  type BrushTextureKind,
-  type BrushTextureMapping,
-  brushTextureWeight,
-  defaultBrushTexture,
-  normalizeBrushTexture,
-} from './sculpt-texture';
+export type { BrushTexture } from './sculpt-texture';
 
 /** Sculpt mode engine (slice 14, parity §6): deterministic brush
  * strokes over the editable mesh, executed server-side. A stroke is

@@ -14,8 +14,8 @@ import {
 } from 'lucide-react';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { BoardSetupSection } from '@/components/kicad/BoardSetupSection';
-import { GraphicsSection } from '@/components/kicad/GraphicsSection';
 import { BoardSidebarLists } from '@/components/kicad/BoardSidebarLists';
+import { GraphicsSection } from '@/components/kicad/GraphicsSection';
 import { PlacementSection } from '@/components/kicad/PlacementSection';
 import { RoutingSection } from '@/components/kicad/RoutingSection';
 import { ZonesSection } from '@/components/kicad/ZonesSection';
@@ -36,6 +36,7 @@ import {
   serializeBoard,
 } from '@/lib/kicad/board';
 import { drcReport, runDrcFull } from '@/lib/kicad/board-drc';
+import { expandGraphicForPlot, originMarkers } from '@/lib/kicad/board-graphics';
 import {
   type BoardDesignSetup,
   boardLayersForSetup,
@@ -58,7 +59,6 @@ import {
   snapValue,
   themeById,
 } from '@/lib/kicad/customisation';
-import { expandGraphicForPlot, originMarkers } from '@/lib/kicad/board-graphics';
 import { downloadBoardFiles } from '@/lib/kicad/download-board-files';
 import { fabricationBundle, plotDrill, positionFile, preflight } from '@/lib/kicad/manufacturing';
 import {
@@ -471,6 +471,7 @@ export function BoardEditor({
     ],
   });
 
+  // biome-ignore lint/correctness/useExhaustiveDependencies: imageTick redraws when a reference image finishes loading
   useEffect(() => {
     const canvas = canvasRef.current;
     const parent = canvas?.parentElement;
