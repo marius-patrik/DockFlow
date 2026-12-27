@@ -468,7 +468,13 @@ export const THEME_VARIABLES: ThemeVariable[] = [
   length('Shell', 'tree-row-radius', 'Tree row radius', '0.375rem', 0, 24, 1),
   length('Shell', 'tree-row-gap', 'Tree row gap', '0.375rem', 0, 24, 1),
   length('Shell', 'tree-row-padding-x', 'Tree row padding X', '0.5rem', 0, 32, 1),
-  color('Shell', 'tree-guide-color', 'Tree indent guide', 'var(--sidebar-border)', 'var(--sidebar-border)'),
+  color(
+    'Shell',
+    'tree-guide-color',
+    'Tree indent guide',
+    'var(--sidebar-border)',
+    'var(--sidebar-border)',
+  ),
   length('Shell', 'tree-guide-width', 'Tree indent guide width', 'var(--border-width)', 0, 6, 1),
   length('Shell', 'tree-guide-offset', 'Tree indent guide offset', '8px', 0, 32, 1),
   length(
