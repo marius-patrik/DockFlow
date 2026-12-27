@@ -114,9 +114,7 @@ export function detectKicadFile(name: string, text: string): KicadFileInfo {
     }
   }
   const major =
-    version === null
-      ? null
-      : (VERSION_MAJORS.find(([stamp]) => version >= stamp)?.[1] ?? null);
+    version === null ? null : (VERSION_MAJORS.find(([stamp]) => version >= stamp)?.[1] ?? null);
   return { kind, root, version, generator, generatorVersion, kicadMajor: major };
 }
 
@@ -131,15 +129,16 @@ export function upgradeReport(name: string, text: string): UpgradeReport {
   const info = detectKicadFile(name, text);
   const notes: string[] = [];
   const current = CURRENT_VERSIONS[info.kind];
-  const needsUpgrade =
-    current !== undefined && info.version !== null && info.version < current;
+  const needsUpgrade = current !== undefined && info.version !== null && info.version < current;
   if (needsUpgrade) {
     notes.push(
       `File format ${info.version} (KiCad ${info.kicadMajor ?? '≤8'}) upgrades to ${current} (KiCad 9) on save; geometry, UUIDs and unknown nodes carry over.`,
     );
   }
   if (info.generator && info.generator !== 'dockflow') {
-    notes.push(`Authored by ${info.generator}${info.generatorVersion ? ` ${info.generatorVersion}` : ''}.`);
+    notes.push(
+      `Authored by ${info.generator}${info.generatorVersion ? ` ${info.generatorVersion}` : ''}.`,
+    );
   }
   if (info.kind === 'unknown') notes.push('Unrecognised KiCad file kind; content preserved as-is.');
   return { info, needsUpgrade, notes };
@@ -173,6 +172,25 @@ const nodeKey = (node: SExpr, index: number): string => {
     if (first && ['net', 'footprint', 'symbol', 'property', 'label'].includes(head)) {
       return `${head}:${first}`;
     }
+    // Singleton headers match by head alone, so reordering is not a diff.
+    if (
+      [
+        'version',
+        'generator',
+        'generator_version',
+        'uuid',
+        'paper',
+        'general',
+        'layers',
+        'setup',
+        'lib_symbols',
+        'sheet_instances',
+        'embedded_fonts',
+        'title_block',
+      ].includes(head)
+    ) {
+      return head;
+    }
   }
   return `${head}#${index}`;
 };
@@ -195,7 +213,9 @@ export function semanticDiff(beforeText: string, afterText: string): SemanticDif
   const index = (text: string) => {
     const root = parseDocument(text);
     const map = new Map<string, string>();
-    root.items.slice(1).forEach((node, i) => map.set(nodeKey(node, i), canonicalSexpr(node)));
+    root.items.slice(1).forEach((node, i) => {
+      map.set(nodeKey(node, i), canonicalSexpr(node));
+    });
     return map;
   };
   const before = index(beforeText);
@@ -209,7 +229,12 @@ export function semanticDiff(beforeText: string, afterText: string): SemanticDif
       before: (before.get(key) ?? '').slice(0, 200),
       after: (after.get(key) ?? '').slice(0, 200),
     }));
-  return { identical: !added.length && !removed.length && !changed.length, added, removed, changed };
+  return {
+    identical: !added.length && !removed.length && !changed.length,
+    added,
+    removed,
+    changed,
+  };
 }
 
 /* ------------------------------------------------------------------ */
@@ -396,10 +421,35 @@ export function roundTripFile(name: string, text: string): RoundTripReport {
   const inputHeads = headCounts(text);
   const outputHeads = headCounts(output);
   const knownHeads = new Set([
-    'version', 'generator', 'generator_version', 'uuid', 'paper', 'lib_symbols', 'symbol',
-    'wire', 'bus', 'label', 'global_label', 'hierarchical_label', 'junction', 'no_connect',
-    'sheet_instances', 'embedded_fonts', 'general', 'title_block', 'layers', 'setup', 'net',
-    'footprint', 'segment', 'via', 'zone', 'gr_line', 'gr_rect', 'gr_circle', 'gr_text',
+    'version',
+    'generator',
+    'generator_version',
+    'uuid',
+    'paper',
+    'lib_symbols',
+    'symbol',
+    'wire',
+    'bus',
+    'label',
+    'global_label',
+    'hierarchical_label',
+    'junction',
+    'no_connect',
+    'sheet_instances',
+    'embedded_fonts',
+    'general',
+    'title_block',
+    'layers',
+    'setup',
+    'net',
+    'footprint',
+    'segment',
+    'via',
+    'zone',
+    'gr_line',
+    'gr_rect',
+    'gr_circle',
+    'gr_text',
   ]);
   const unknownNodesPreserved = Object.keys(inputHeads)
     .filter((head) => !knownHeads.has(head))
@@ -450,7 +500,11 @@ export interface GoldenComparison {
 export const normalizeGolden = (text: string): string =>
   text.replace(/^.*\bdate \d{4}-\d{2}-\d{2}T[\d:.]+Z.*$/gm, ';date <normalized>');
 
-export function compareGolden(name: string, expectedRaw: string, actualRaw: string): GoldenComparison {
+export function compareGolden(
+  name: string,
+  expectedRaw: string,
+  actualRaw: string,
+): GoldenComparison {
   const expected = normalizeGolden(expectedRaw);
   const actual = normalizeGolden(actualRaw);
   const expectedLines = expected.split('\n');
@@ -552,19 +606,37 @@ const PCB_FIXTURE = `(kicad_pcb
 `;
 
 export const KICAD_FIXTURES: KicadFixture[] = [
-  { name: 'fixture.kicad_sch', text: SCH_FIXTURE, verifies: '§14 schematic round-trip (embedded symbols, sheet, fields, diacritics)' },
-  { name: 'fixture.kicad_pcb', text: PCB_FIXTURE, verifies: '§14 board round-trip (footprints, tracks, vias, zones, graphics, stackup)' },
+  {
+    name: 'fixture.kicad_sch',
+    text: SCH_FIXTURE,
+    verifies: '§14 schematic round-trip (embedded symbols, sheet, fields, diacritics)',
+  },
+  {
+    name: 'fixture.kicad_pcb',
+    text: PCB_FIXTURE,
+    verifies: '§14 board round-trip (footprints, tracks, vias, zones, graphics, stackup)',
+  },
   {
     name: 'fixture.kicad_pro',
-    text: JSON.stringify({
-      board: { design_settings: { drc_exclusions: ['clearance|1|2'], meta: { version: 2 } } },
-      erc: { erc_exclusions: ['pin_not_connected|R1|1'], meta: { version: 0 } },
-      libraries: { pinned_symbol_libs: ['Device'], pinned_footprint_libs: ['Resistor_SMD'] },
-      meta: { filename: 'fixture.kicad_pro', version: 3 },
-      net_settings: { classes: [{ name: 'Default', clearance: 0.2 }, { name: 'Power', clearance: 0.4 }], meta: { version: 4 } },
-      text_variables: { TITLE: 'Žluťoučký projekt', REV: 'A' },
-      dockflow_unknown_key: { keep: true },
-    }, null, 2),
+    text: JSON.stringify(
+      {
+        board: { design_settings: { drc_exclusions: ['clearance|1|2'], meta: { version: 2 } } },
+        erc: { erc_exclusions: ['pin_not_connected|R1|1'], meta: { version: 0 } },
+        libraries: { pinned_symbol_libs: ['Device'], pinned_footprint_libs: ['Resistor_SMD'] },
+        meta: { filename: 'fixture.kicad_pro', version: 3 },
+        net_settings: {
+          classes: [
+            { name: 'Default', clearance: 0.2 },
+            { name: 'Power', clearance: 0.4 },
+          ],
+          meta: { version: 4 },
+        },
+        text_variables: { TITLE: 'Žluťoučký projekt', REV: 'A' },
+        dockflow_unknown_key: { keep: true },
+      },
+      null,
+      2,
+    ),
     verifies: '§14 project round-trip (settings, variables, exclusions, unknown keys)',
   },
   {
@@ -637,14 +709,16 @@ export function runVerification(fixtures: KicadFixture[] = KICAD_FIXTURES): Veri
       id: `round-trip:${report.name}`,
       label: fixtures[index].verifies,
       pass: report.ok && report.unknownNodesPreserved && report.diacriticsPreserved,
-      detail: report.errors.join('; ') ||
+      detail:
+        report.errors.join('; ') ||
         `inventory ${JSON.stringify(report.after)} uuidsStable=${report.uuidsStable} unknownPreserved=${report.unknownNodesPreserved} nm=${report.nanometrePrecision}`,
     });
     // Second round-trip must be a fixed point (semantic identity).
     const second = roundTripFile(report.name, report.output);
-    const diff = report.info.kind === 'project'
-      ? { identical: report.output === second.output }
-      : semanticDiff(report.output, second.output);
+    const diff =
+      report.info.kind === 'project'
+        ? { identical: report.output === second.output }
+        : semanticDiff(report.output, second.output);
     checks.push({
       id: `fixed-point:${report.name}`,
       label: `${report.name} save is a semantic fixed point`,
@@ -660,13 +734,19 @@ export function runVerification(fixtures: KicadFixture[] = KICAD_FIXTURES): Veri
     id: 'erc-fixture',
     label: 'ERC fixture marker comparison',
     pass: erc.every((marker) => marker.severity !== 'error' || marker.message.length > 0),
-    detail: `${erc.length} markers: ${erc.map((m) => m.message).join(' | ').slice(0, 200)}`,
+    detail: `${erc.length} markers: ${erc
+      .map((m) => m.message)
+      .join(' | ')
+      .slice(0, 200)}`,
   });
   checks.push({
     id: 'drc-fixture',
     label: 'DRC fixture marker comparison',
     pass: drc.every((marker) => marker.message.length > 0),
-    detail: `${drc.length} markers: ${drc.map((m) => m.message).join(' | ').slice(0, 200)}`,
+    detail: `${drc.length} markers: ${drc
+      .map((m) => m.message)
+      .join(' | ')
+      .slice(0, 200)}`,
   });
   const golden: GoldenComparison[] = [];
   const outputs = [
@@ -692,8 +772,14 @@ export function runVerification(fixtures: KicadFixture[] = KICAD_FIXTURES): Veri
   });
   const schSvg = exportSchematicSvg(schematic).content;
   const pcbSvg = exportBoardSvg(board).content;
-  const visual = svgStructureDiff(schSvg, exportSchematicSvg(parseSchematic(serializeSchematic(schematic))).content);
-  const visualBoard = svgStructureDiff(pcbSvg, exportBoardSvg(parseBoard(serializeBoard(board))).content);
+  const visual = svgStructureDiff(
+    schSvg,
+    exportSchematicSvg(parseSchematic(serializeSchematic(schematic))).content,
+  );
+  const visualBoard = svgStructureDiff(
+    pcbSvg,
+    exportBoardSvg(parseBoard(serializeBoard(board))).content,
+  );
   checks.push({
     id: 'visual-diff',
     label: 'Schematic/board SVG visual structure stable across round-trip',

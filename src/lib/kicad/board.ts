@@ -828,8 +828,18 @@ export function serializeBoard(board: Board): string {
         list(atom('layer'), str(fp.layer)),
         list(atom('uuid'), str(fp.uuid)),
         list(atom('at'), atom(f(fp.x)), atom(f(fp.y)), atom(f(fp.angle))),
-        property('Reference', fp.reference, fp.layer === 'B.Cu' ? 'B.SilkS' : 'F.SilkS', fp.propertyUuids?.Reference),
-        property('Value', fp.value, fp.layer === 'B.Cu' ? 'B.Fab' : 'F.Fab', fp.propertyUuids?.Value),
+        property(
+          'Reference',
+          fp.reference,
+          fp.layer === 'B.Cu' ? 'B.SilkS' : 'F.SilkS',
+          fp.propertyUuids?.Reference,
+        ),
+        property(
+          'Value',
+          fp.value,
+          fp.layer === 'B.Cu' ? 'B.Fab' : 'F.Fab',
+          fp.propertyUuids?.Value,
+        ),
         list(atom('attr'), atom('smd')),
         ...fp.pads.map((pad) =>
           list(

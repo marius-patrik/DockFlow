@@ -282,7 +282,9 @@ export function parseWorksheet(text: string): Worksheet {
       name: childList(child, 'name') ? (scalarAt(childList(child, 'name') as SList, 1) ?? '') : '',
       start: point(childList(child, 'start') ?? childList(child, 'pos')),
       end: point(childList(child, 'end')),
-      comment: childList(child, 'comment') ? (scalarAt(childList(child, 'comment') as SList, 1) ?? '') : '',
+      comment: childList(child, 'comment')
+        ? (scalarAt(childList(child, 'comment') as SList, 1) ?? '')
+        : '',
       preserved: [],
     };
     if (head === 'tbtext') {

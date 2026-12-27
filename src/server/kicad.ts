@@ -105,6 +105,7 @@ import { kicadSetupRouter } from './kicad-setup';
 import { kicadSpiceRouter } from './kicad-spice';
 import { kicadSymbolRouter } from './kicad-symbol';
 import { kicadTransferRouter } from './kicad-transfer';
+import { kicadVerifyRouter } from './kicad-verify';
 import { kicadView3dRouter } from './kicad-view3d';
 import { protectedProcedure, t } from './procedure';
 
@@ -432,6 +433,7 @@ export const kicadRouter = t.router({
   libraries: kicadLibrariesRouter,
   scripting: kicadScriptingRouter,
   customisation: kicadCustomisationRouter,
+  verify: kicadVerifyRouter,
   calculator: t.router({
     trackWidth: protectedProcedure
       .input(
