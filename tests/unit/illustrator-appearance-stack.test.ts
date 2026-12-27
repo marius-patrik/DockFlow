@@ -60,7 +60,15 @@ const stacked = (): Appearance => ({
   opacity: 0.8,
   items: [strokeItem(solidPaint('#000000'), 3), fillItem(solidPaint('#00ff00'))],
   effects: [
-    { id: 'fx-warp', kind: 'warp', visible: true, style: 'arc', bend: 20, horizontal: 0, vertical: 0 },
+    {
+      id: 'fx-warp',
+      kind: 'warp',
+      visible: true,
+      style: 'arc',
+      bend: 20,
+      horizontal: 0,
+      vertical: 0,
+    },
     {
       id: 'fx-shadow',
       kind: 'drop-shadow',
@@ -168,10 +176,14 @@ describe('appearance targets (§7)', () => {
 
   test('group appearance paints over contained artwork in evaluation', () => {
     const doc = docWithGroup();
-    const next = setAppearanceTarget(doc, { kind: 'group', id: 'g1' }, {
-      items: [fillItem(solidPaint('#0000ff'))],
-      opacity: 0.5,
-    });
+    const next = setAppearanceTarget(
+      doc,
+      { kind: 'group', id: 'g1' },
+      {
+        items: [fillItem(solidPaint('#0000ff'))],
+        opacity: 0.5,
+      },
+    );
     const evaluated = evaluateDocument(next);
     const overlay = evaluated.find((entry) => entry.node.id === 'g1-group-appearance');
     expect(overlay).toBeDefined();
@@ -185,10 +197,14 @@ describe('appearance targets (§7)', () => {
     const doc = createDocument('t');
     doc.layers.push({ ...doc.layers[0], id: 'layer-2', name: 'Layer 2' });
     doc.nodes = [rect('a'), { ...rect('b', 60), layerId: 'layer-2' }];
-    const next = setAppearanceTarget(doc, { kind: 'layer', id: 'layer-1' }, {
-      items: [strokeItem(solidPaint('#0000ff'), 2)],
-      opacity: 1,
-    });
+    const next = setAppearanceTarget(
+      doc,
+      { kind: 'layer', id: 'layer-1' },
+      {
+        items: [strokeItem(solidPaint('#0000ff'), 2)],
+        opacity: 1,
+      },
+    );
     const ids = evaluateDocument(next).map((entry) => entry.node.id);
     expect(ids).toEqual(['a', 'layer-1-layer-appearance', 'b']);
   });

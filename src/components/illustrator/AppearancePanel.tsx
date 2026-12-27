@@ -5,19 +5,38 @@ import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import {
   addAppearanceItem,
-  applyGraphicStyle,
-  BUILTIN_GRAPHIC_STYLES,
   basicAppearance,
   clearAppearance,
-  cloneAppearance,
-  duplicateAppearanceItem,
-  moveAppearanceItem,
   paintBaseColor,
   proxyPaint,
-  removeAppearanceItem,
   setProxyPaint,
   updateAppearanceItem,
 } from '@/lib/illustrator/appearance';
+import {
+  type AppearanceTargetKind,
+  allGraphicStyles,
+  appearanceRows,
+  appearanceTarget,
+  applyGraphicStyleToNodes,
+  breakGraphicStyleLink,
+  createGraphicStyle,
+  deleteGraphicStyle,
+  duplicateAppearanceRow,
+  duplicateGraphicStyle,
+  exportGraphicStyleLibrary,
+  filterGraphicStyles,
+  GRAPHIC_STYLE_LIBRARIES,
+  importGraphicStyleLibrary,
+  moveAppearanceRow,
+  openGraphicStyleLibrary,
+  redefineGraphicStyle,
+  removeAppearanceRow,
+  reorderAppearanceRow,
+  setAppearanceTarget,
+  setDefaultAppearance,
+  setGraphicStyleOptions,
+} from '@/lib/illustrator/appearance-stack';
+import { WIDTH_PROFILES } from '@/lib/illustrator/brushes';
 import {
   contrastRatio,
   type HarmonyRule,
@@ -26,7 +45,6 @@ import {
   hexToHsb,
   hexToLab,
 } from '@/lib/illustrator/colour';
-import { EFFECT_LABELS } from '@/lib/illustrator/effect-catalog';
 import {
   type Appearance,
   type AppearanceItem,
@@ -390,9 +408,11 @@ function ColourReadout({ color }: { color: string }) {
 }
 
 function StrokeEditor({
+  doc,
   item,
   onChange,
 }: {
+  doc: VectorDocument;
   item: AppearanceItem;
   onChange: (item: AppearanceItem) => void;
 }) {
@@ -501,6 +521,46 @@ function StrokeEditor({
           onChange={(arrowScale) => patch({ arrowScale })}
         />
       </div>
+      <div className="flex flex-wrap items-center gap-2">
+        <select
+          className={selectClass}
+          aria-label="Width profile"
+          value={style.widthProfile ?? ''}
+          onChange={(event) => {
+            const name = event.target.value;
+            const profile =
+              WIDTH_PROFILES.find((entry) => entry.name === name) ??
+              doc.widthProfiles.find((entry) => entry.name === name);
+            patch({
+              widthProfile: name || undefined,
+              widthPoints: profile?.points.length ? profile.points : undefined,
+            });
+          }}
+        >
+          <option value="">Uniform width</option>
+          {[
+            ...WIDTH_PROFILES.map((entry) => entry.name),
+            ...doc.widthProfiles.map((e) => e.name),
+          ].map((name) => (
+            <option key={name} value={name}>
+              {name}
+            </option>
+          ))}
+        </select>
+        <select
+          className={selectClass}
+          aria-label="Brush"
+          value={item.brushId ?? ''}
+          onChange={(event) => onChange({ ...item, brushId: event.target.value || undefined })}
+        >
+          <option value="">No brush</option>
+          {doc.brushes.map((brush) => (
+            <option key={brush.id} value={brush.id}>
+              {brush.name}
+            </option>
+          ))}
+        </select>
+      </div>
     </div>
   );
 }
@@ -509,21 +569,104 @@ export function AppearanceStack({
   doc,
   node,
   onAppearance,
+  onDoc,
+  onEditEffect,
 }: {
   doc: VectorDocument;
   node: VectorNode;
   onAppearance: (appearance: Appearance) => void;
+  onDoc: (doc: VectorDocument) => void;
+  onEditEffect: () => void;
 }) {
   const [expandedId, setExpandedId] = useState<string | null>(null);
-  const appearance = node.appearance;
+  const [targetKind, setTargetKind] = useState<AppearanceTargetKind>('object');
+  const [filter, setFilter] = useState('');
+  const [dragId, setDragId] = useState<string | null>(null);
+  const target =
+    appearanceTarget(doc, node.id, targetKind) ?? appearanceTarget(doc, node.id, 'object');
+  const appearance = target?.appearance ?? node.appearance;
+  const apply = (next: Appearance) => {
+    if (!target || target.kind === 'object') onAppearance(next);
+    else onDoc(setAppearanceTarget(doc, target, next));
+  };
+  const rows = appearanceRows(appearance).filter(
+    (row) => !filter || row.label.toLowerCase().includes(filter.toLowerCase()),
+  );
+  const linkedStyle = appearance.graphicStyleId
+    ? allGraphicStyles(doc).find((style) => style.id === appearance.graphicStyleId)
+    : undefined;
+  const dropOnRow = (event: React.DragEvent, toIndex: number) => {
+    event.preventDefault();
+    if (!dragId) return;
+    if (event.altKey) {
+      const before = new Set(appearanceRows(appearance).map((row) => row.id));
+      const duplicated = duplicateAppearanceRow(appearance, dragId);
+      const copy = appearanceRows(duplicated).find((row) => !before.has(row.id));
+      apply(copy ? reorderAppearanceRow(duplicated, copy.id, toIndex) : duplicated);
+    } else {
+      apply(reorderAppearanceRow(appearance, dragId, toIndex));
+    }
+    setDragId(null);
+  };
+  const rowKeyDown = (event: React.KeyboardEvent, rowId: string, type: string) => {
+    const rowEl = event.currentTarget as HTMLElement;
+    if (event.key === 'ArrowDown' || event.key === 'ArrowUp') {
+      event.preventDefault();
+      const delta = event.key === 'ArrowDown' ? 1 : -1;
+      if (event.altKey && type !== 'opacity') {
+        apply(moveAppearanceRow(appearance, rowId, delta as -1 | 1));
+      } else {
+        const siblings = [
+          ...(rowEl.parentElement?.querySelectorAll<HTMLElement>('[data-appearance-row]') ?? []),
+        ];
+        siblings[siblings.indexOf(rowEl) + delta]?.focus();
+      }
+    } else if ((event.key === 'Delete' || event.key === 'Backspace') && type !== 'opacity') {
+      event.preventDefault();
+      apply(removeAppearanceRow(appearance, rowId));
+    } else if (event.key === 'Enter') {
+      event.preventDefault();
+      if (type === 'effect') onEditEffect();
+      else if (type === 'item') setExpandedId(expandedId === rowId ? null : rowId);
+    }
+  };
   return (
     <div className="space-y-2 p-2">
+      <fieldset className="flex items-center gap-1" aria-label="Appearance target">
+        {(['object', 'group', 'layer'] as AppearanceTargetKind[]).map((kind) => (
+          <Button
+            key={kind}
+            size="sm"
+            variant={targetKind === kind ? 'default' : 'outline'}
+            className="h-7 flex-1 px-1 text-xs capitalize"
+            aria-pressed={targetKind === kind}
+            disabled={kind === 'group' && !appearanceTarget(doc, node.id, 'group')}
+            onClick={() => setTargetKind(kind)}
+          >
+            {kind}
+          </Button>
+        ))}
+      </fieldset>
+      <p className="text-xs text-muted-foreground" aria-live="polite">
+        Target: {target?.label ?? node.name}
+        {linkedStyle ? ` · style “${linkedStyle.name}”` : ''}
+      </p>
+      {linkedStyle && target?.kind === 'object' && (
+        <Button
+          size="sm"
+          variant="ghost"
+          className="h-7 text-xs"
+          onClick={() => onDoc(breakGraphicStyleLink(doc, node.id))}
+        >
+          Break link to style
+        </Button>
+      )}
       <div className="flex flex-wrap gap-1">
         <Button
           size="sm"
           variant="outline"
           className="h-7 text-xs"
-          onClick={() => onAppearance(addAppearanceItem(appearance, 'fill'))}
+          onClick={() => apply(addAppearanceItem(appearance, 'fill'))}
         >
           Add fill
         </Button>
@@ -531,7 +674,7 @@ export function AppearanceStack({
           size="sm"
           variant="outline"
           className="h-7 text-xs"
-          onClick={() => onAppearance(addAppearanceItem(appearance, 'stroke'))}
+          onClick={() => apply(addAppearanceItem(appearance, 'stroke'))}
         >
           Add stroke
         </Button>
@@ -539,7 +682,7 @@ export function AppearanceStack({
           size="sm"
           variant="ghost"
           className="h-7 text-xs"
-          onClick={() => onAppearance(basicAppearance(appearance))}
+          onClick={() => apply(basicAppearance(appearance))}
         >
           Basic
         </Button>
@@ -547,210 +690,297 @@ export function AppearanceStack({
           size="sm"
           variant="ghost"
           className="h-7 text-xs"
-          onClick={() => onAppearance(clearAppearance())}
+          onClick={() => apply(clearAppearance())}
         >
           Clear
         </Button>
       </div>
-      <label className="flex items-center gap-2 text-xs text-muted-foreground">
-        Object opacity
-        <input
-          type="range"
-          min={0}
-          max={100}
-          value={Math.round(appearance.opacity * 100)}
-          aria-label="Object opacity"
-          className="flex-1"
-          onChange={(event) =>
-            onAppearance({ ...appearance, opacity: Number(event.target.value) / 100 })
-          }
-        />
-        {Math.round(appearance.opacity * 100)}%
-      </label>
-      {appearance.items.length === 0 && (
+      <Input
+        value={filter}
+        placeholder="Filter appearance rows…"
+        aria-label="Filter appearance rows"
+        className="h-7 text-xs"
+        onChange={(event) => setFilter(event.target.value)}
+      />
+      {appearance.items.length === 0 && (appearance.effects ?? []).length === 0 && (
         <p className="text-sm text-muted-foreground">No appearance. Add a fill or stroke.</p>
       )}
-      {appearance.items.map((item) => (
-        <div key={item.id} className="rounded border">
-          <div className="flex items-center gap-1 p-1">
-            <button
-              type="button"
-              className="flex min-w-0 flex-1 items-center gap-2 text-left text-sm capitalize"
-              aria-expanded={expandedId === item.id}
-              onClick={() => setExpandedId(expandedId === item.id ? null : item.id)}
-            >
-              <PaintPreview paint={item.paint} swatches={doc.swatches} />
-              <span className="truncate">
-                {item.kind}
-                {item.kind === 'stroke' && item.stroke ? ` ${item.stroke.weight}pt` : ''} ·{' '}
-                {item.paint.type}
-              </span>
-            </button>
-            <Tip content={item.visible ? 'Hide item' : 'Show item'}>
-              <Button
-                size="sm"
-                variant="ghost"
-                className="h-7 px-1 text-xs"
-                aria-label={item.visible ? 'Hide appearance item' : 'Show appearance item'}
-                onClick={() =>
-                  onAppearance(
-                    updateAppearanceItem(appearance, item.id, { visible: !item.visible }),
-                  )
-                }
+      <div className="space-y-1" role="listbox" aria-label="Appearance stack, top row paints last">
+        {rows.map((row, index) => {
+          if (row.type === 'opacity') {
+            return (
+              <div
+                key={row.id}
+                data-appearance-row
+                tabIndex={0}
+                role="option"
+                aria-selected={false}
+                aria-label={`${row.label}. Arrow keys move between rows.`}
+                className="rounded border p-1 outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                onKeyDown={(event) => rowKeyDown(event, row.id, row.type)}
               >
-                {item.visible ? '◉' : '○'}
-              </Button>
-            </Tip>
-            <Tip content="Move up">
-              <Button
-                size="sm"
-                variant="ghost"
-                className="h-7 px-1 text-xs"
-                aria-label="Move appearance item up"
-                onClick={() => onAppearance(moveAppearanceItem(appearance, item.id, -1))}
-              >
-                ↑
-              </Button>
-            </Tip>
-            <Tip content="Move down">
-              <Button
-                size="sm"
-                variant="ghost"
-                className="h-7 px-1 text-xs"
-                aria-label="Move appearance item down"
-                onClick={() => onAppearance(moveAppearanceItem(appearance, item.id, 1))}
-              >
-                ↓
-              </Button>
-            </Tip>
-            <Tip content="Duplicate">
-              <Button
-                size="sm"
-                variant="ghost"
-                className="h-7 px-1 text-xs"
-                aria-label="Duplicate appearance item"
-                onClick={() => onAppearance(duplicateAppearanceItem(appearance, item.id))}
-              >
-                ⧉
-              </Button>
-            </Tip>
-            <Tip content="Delete">
-              <Button
-                size="sm"
-                variant="ghost"
-                className="h-7 px-1 text-xs"
-                aria-label="Delete appearance item"
-                onClick={() => onAppearance(removeAppearanceItem(appearance, item.id))}
-              >
-                ×
-              </Button>
-            </Tip>
-          </div>
-          {expandedId === item.id && (
-            <div className="space-y-2 border-t p-2">
-              <PaintEditor
-                paint={item.paint}
-                swatches={doc.swatches}
-                onChange={(paint) =>
-                  onAppearance(updateAppearanceItem(appearance, item.id, { paint }))
-                }
-              />
-              <div className="flex items-center gap-2">
-                <label className="flex flex-1 items-center gap-2 text-xs text-muted-foreground">
+                <label className="flex items-center gap-2 text-xs text-muted-foreground">
                   Opacity
                   <input
                     type="range"
                     min={0}
                     max={100}
-                    value={Math.round(item.opacity * 100)}
-                    aria-label="Item opacity"
+                    value={Math.round(appearance.opacity * 100)}
+                    aria-label="Object opacity"
                     className="flex-1"
                     onChange={(event) =>
-                      onAppearance(
-                        updateAppearanceItem(appearance, item.id, {
-                          opacity: Number(event.target.value) / 100,
-                        }),
-                      )
+                      apply({ ...appearance, opacity: Number(event.target.value) / 100 })
                     }
                   />
-                  {Math.round(item.opacity * 100)}%
+                  {Math.round(appearance.opacity * 100)}%
                 </label>
-                <select
-                  className="h-7 rounded border bg-background px-1 text-xs capitalize"
-                  aria-label="Blend mode"
-                  value={item.blendMode}
-                  onChange={(event) =>
-                    onAppearance(
-                      updateAppearanceItem(appearance, item.id, {
-                        blendMode: event.target.value as BlendMode,
-                      }),
-                    )
-                  }
-                >
-                  {BLEND_MODES.map((mode) => (
-                    <option key={mode} value={mode}>
-                      {mode}
-                    </option>
-                  ))}
-                </select>
               </div>
-              {item.kind === 'stroke' && (
-                <StrokeEditor
-                  item={item}
-                  onChange={(next) => onAppearance(updateAppearanceItem(appearance, item.id, next))}
-                />
+            );
+          }
+          if (row.type === 'effect') {
+            const effect = (appearance.effects ?? []).find((entry) => entry.id === row.id);
+            if (!effect) return null;
+            return (
+              <div
+                key={row.id}
+                data-appearance-row
+                tabIndex={0}
+                role="option"
+                aria-selected={false}
+                aria-label={`${row.label} effect. Enter re-edits, Alt plus arrows reorder, Delete removes. Drag to reorder, Alt-drag duplicates.`}
+                draggable
+                onDragStart={() => setDragId(row.id)}
+                onDragOver={(event) => event.preventDefault()}
+                onDrop={(event) => dropOnRow(event, index)}
+                onKeyDown={(event) => rowKeyDown(event, row.id, row.type)}
+                className="flex items-center gap-1 rounded border p-1 outline-none focus-visible:ring-2 focus-visible:ring-ring"
+              >
+                <button
+                  type="button"
+                  className="min-w-0 flex-1 truncate text-left text-sm"
+                  aria-label={`Re-edit ${row.label}`}
+                  onClick={onEditEffect}
+                >
+                  {row.label}
+                  {effect.kind === 'warp' ? ` (${effect.style})` : ''}
+                </button>
+                <Tip content={effect.visible ? 'Hide effect' : 'Show effect'}>
+                  <Button
+                    size="sm"
+                    variant="ghost"
+                    className="h-7 px-1 text-xs"
+                    aria-label={effect.visible ? 'Hide effect' : 'Show effect'}
+                    onClick={() =>
+                      apply({
+                        ...appearance,
+                        effects: (appearance.effects ?? []).map((entry) =>
+                          entry.id === effect.id ? { ...entry, visible: !entry.visible } : entry,
+                        ),
+                      })
+                    }
+                  >
+                    {effect.visible ? '◉' : '○'}
+                  </Button>
+                </Tip>
+                <Tip content="Duplicate effect">
+                  <Button
+                    size="sm"
+                    variant="ghost"
+                    className="h-7 px-1 text-xs"
+                    aria-label="Duplicate effect"
+                    onClick={() => apply(duplicateAppearanceRow(appearance, row.id))}
+                  >
+                    ⧉
+                  </Button>
+                </Tip>
+                <Tip content="Delete effect">
+                  <Button
+                    size="sm"
+                    variant="ghost"
+                    className="h-7 px-1 text-xs"
+                    aria-label="Delete effect"
+                    onClick={() => apply(removeAppearanceRow(appearance, row.id))}
+                  >
+                    ✕
+                  </Button>
+                </Tip>
+              </div>
+            );
+          }
+          const item = appearance.items.find((entry) => entry.id === row.id);
+          if (!item) return null;
+          return (
+            <div
+              key={item.id}
+              data-appearance-row
+              tabIndex={0}
+              role="option"
+              aria-selected={expandedId === item.id}
+              aria-label={`${row.label}. Enter expands, Alt plus arrows reorder, Delete removes. Drag to reorder, Alt-drag duplicates.`}
+              draggable
+              onDragStart={() => setDragId(item.id)}
+              onDragOver={(event) => event.preventDefault()}
+              onDrop={(event) => dropOnRow(event, index)}
+              onKeyDown={(event) => rowKeyDown(event, item.id, 'item')}
+              className="rounded border outline-none focus-visible:ring-2 focus-visible:ring-ring"
+            >
+              <div className="flex items-center gap-1 p-1">
+                <button
+                  type="button"
+                  className="flex min-w-0 flex-1 items-center gap-2 text-left text-sm capitalize"
+                  aria-expanded={expandedId === item.id}
+                  onClick={() => setExpandedId(expandedId === item.id ? null : item.id)}
+                >
+                  <PaintPreview paint={item.paint} swatches={doc.swatches} />
+                  <span className="truncate">
+                    {item.kind}
+                    {item.kind === 'stroke' && item.stroke ? ` ${item.stroke.weight}pt` : ''} ·{' '}
+                    {item.paint.type}
+                    {item.brushId ? ' · brush' : ''}
+                  </span>
+                </button>
+                <Tip content={item.visible ? 'Hide item' : 'Show item'}>
+                  <Button
+                    size="sm"
+                    variant="ghost"
+                    className="h-7 px-1 text-xs"
+                    aria-label={item.visible ? 'Hide appearance item' : 'Show appearance item'}
+                    onClick={() =>
+                      apply(updateAppearanceItem(appearance, item.id, { visible: !item.visible }))
+                    }
+                  >
+                    {item.visible ? '◉' : '○'}
+                  </Button>
+                </Tip>
+                <Tip content="Move up">
+                  <Button
+                    size="sm"
+                    variant="ghost"
+                    className="h-7 px-1 text-xs"
+                    aria-label="Move appearance item up"
+                    onClick={() => apply(moveAppearanceRow(appearance, item.id, -1))}
+                  >
+                    ↑
+                  </Button>
+                </Tip>
+                <Tip content="Move down">
+                  <Button
+                    size="sm"
+                    variant="ghost"
+                    className="h-7 px-1 text-xs"
+                    aria-label="Move appearance item down"
+                    onClick={() => apply(moveAppearanceRow(appearance, item.id, 1))}
+                  >
+                    ↓
+                  </Button>
+                </Tip>
+                <Tip content="Duplicate">
+                  <Button
+                    size="sm"
+                    variant="ghost"
+                    className="h-7 px-1 text-xs"
+                    aria-label="Duplicate appearance item"
+                    onClick={() => apply(duplicateAppearanceRow(appearance, item.id))}
+                  >
+                    ⧉
+                  </Button>
+                </Tip>
+                <Tip content="Delete">
+                  <Button
+                    size="sm"
+                    variant="ghost"
+                    className="h-7 px-1 text-xs"
+                    aria-label="Delete appearance item"
+                    onClick={() => apply(removeAppearanceRow(appearance, item.id))}
+                  >
+                    ×
+                  </Button>
+                </Tip>
+              </div>
+              {expandedId === item.id && (
+                <div className="space-y-2 border-t p-2">
+                  <PaintEditor
+                    paint={item.paint}
+                    swatches={doc.swatches}
+                    onChange={(paint) =>
+                      apply(updateAppearanceItem(appearance, item.id, { paint }))
+                    }
+                  />
+                  <div className="flex items-center gap-2">
+                    <label className="flex flex-1 items-center gap-2 text-xs text-muted-foreground">
+                      Opacity
+                      <input
+                        type="range"
+                        min={0}
+                        max={100}
+                        value={Math.round(item.opacity * 100)}
+                        aria-label="Item opacity"
+                        className="flex-1"
+                        onChange={(event) =>
+                          apply(
+                            updateAppearanceItem(appearance, item.id, {
+                              opacity: Number(event.target.value) / 100,
+                            }),
+                          )
+                        }
+                      />
+                      {Math.round(item.opacity * 100)}%
+                    </label>
+                    <select
+                      className="h-7 rounded border bg-background px-1 text-xs capitalize"
+                      aria-label="Blend mode"
+                      value={item.blendMode}
+                      onChange={(event) =>
+                        apply(
+                          updateAppearanceItem(appearance, item.id, {
+                            blendMode: event.target.value as BlendMode,
+                          }),
+                        )
+                      }
+                    >
+                      {BLEND_MODES.map((mode) => (
+                        <option key={mode} value={mode}>
+                          {mode}
+                        </option>
+                      ))}
+                    </select>
+                  </div>
+                  {item.kind === 'stroke' && (
+                    <StrokeEditor
+                      doc={doc}
+                      item={item}
+                      onChange={(next) => apply(updateAppearanceItem(appearance, item.id, next))}
+                    />
+                  )}
+                </div>
               )}
             </div>
-          )}
-        </div>
-      ))}
-      {(appearance.effects ?? []).map((effect) => (
-        <div key={effect.id} className="flex items-center gap-1 rounded border p-1">
-          <span className="min-w-0 flex-1 truncate text-sm">
-            fx · {EFFECT_LABELS[effect.kind]}
-            {effect.kind === 'warp' ? ` (${effect.style})` : ''}
-          </span>
-          <Tip content={effect.visible ? 'Hide effect' : 'Show effect'}>
-            <Button
-              size="sm"
-              variant="ghost"
-              className="h-7 px-1 text-xs"
-              aria-label={effect.visible ? 'Hide effect' : 'Show effect'}
-              onClick={() =>
-                onAppearance({
-                  ...appearance,
-                  effects: (appearance.effects ?? []).map((entry) =>
-                    entry.id === effect.id ? { ...entry, visible: !entry.visible } : entry,
-                  ),
-                })
-              }
-            >
-              {effect.visible ? '◉' : '○'}
-            </Button>
-          </Tip>
-          <Tip content="Delete effect">
-            <Button
-              size="sm"
-              variant="ghost"
-              className="h-7 px-1 text-xs"
-              aria-label="Delete effect"
-              onClick={() =>
-                onAppearance({
-                  ...appearance,
-                  effects: (appearance.effects ?? []).filter((entry) => entry.id !== effect.id),
-                })
-              }
-            >
-              ✕
-            </Button>
-          </Tip>
-        </div>
-      ))}
-      {(appearance.effects ?? []).length > 0 && (
-        <p className="text-xs text-muted-foreground">
-          Re-edit effect parameters in the Effects sidebar tab.
-        </p>
-      )}
+          );
+        })}
+      </div>
+      <div className="flex flex-wrap gap-1 border-t pt-2">
+        <Button
+          size="sm"
+          variant="ghost"
+          className="h-7 text-xs"
+          onClick={() => onDoc(setDefaultAppearance(doc, appearance))}
+        >
+          Set as default for new art
+        </Button>
+        <Button
+          size="sm"
+          variant="ghost"
+          className="h-7 text-xs"
+          disabled={!doc.defaultAppearance}
+          onClick={() => onDoc(setDefaultAppearance(doc, null))}
+        >
+          Reset default appearance
+        </Button>
+      </div>
+      <p className="text-[11px] text-muted-foreground">
+        Drag rows to restack (Alt-drag duplicates). Group/layer fills and strokes paint over the
+        contained artwork.
+      </p>
     </div>
   );
 }
@@ -1018,55 +1248,76 @@ export function GraphicStylesPanel({
   onNode: (node: VectorNode) => void;
   onStatus: (status: string) => void;
 }) {
-  const styles = [...BUILTIN_GRAPHIC_STYLES, ...doc.graphicStyles];
-  const apply = (style: GraphicStyle, add: boolean) => {
+  const [query, setQuery] = useState('');
+  const [thumbSize, setThumbSize] = useState<'small' | 'large' | 'list'>('large');
+  const [libraryName, setLibraryName] = useState(GRAPHIC_STYLE_LIBRARIES[0].name);
+  const [libraryJson, setLibraryJson] = useState('');
+  const [editingId, setEditingId] = useState<string | null>(null);
+  const styles = filterGraphicStyles(allGraphicStyles(doc), query);
+  const apply = (style: GraphicStyle, alt: boolean) => {
     if (!node) {
       onStatus('Select artwork to apply a graphic style');
       return;
     }
-    onNode(applyGraphicStyle(node, style, add ? 'add' : 'replace'));
+    const scope = style.applyScope ?? 'replace';
+    const mode = alt ? (scope === 'replace' ? 'add' : 'replace') : undefined;
+    onDoc(applyGraphicStyleToNodes(doc, style.id, [node.id], mode));
+    onStatus(`Applied style “${style.name}” (${mode ?? scope})`);
   };
+  void onNode;
   return (
     <div className="space-y-2 p-2">
-      <Button
-        size="sm"
-        variant="outline"
+      <div className="flex flex-wrap gap-1">
+        <Button
+          size="sm"
+          variant="outline"
+          className="h-7 text-xs"
+          disabled={!node}
+          onClick={() => {
+            if (node) onDoc(createGraphicStyle(doc, node.id));
+          }}
+        >
+          New style from selection
+        </Button>
+        <select
+          className="h-7 rounded border bg-background px-1 text-xs"
+          aria-label="Thumbnail size"
+          value={thumbSize}
+          onChange={(event) => setThumbSize(event.target.value as typeof thumbSize)}
+        >
+          <option value="small">Small thumbnails</option>
+          <option value="large">Large thumbnails</option>
+          <option value="list">List</option>
+        </select>
+      </div>
+      <Input
+        value={query}
+        placeholder="Search graphic styles…"
+        aria-label="Search graphic styles"
         className="h-7 text-xs"
-        disabled={!node}
-        onClick={() => {
-          if (!node) return;
-          onDoc({
-            ...doc,
-            graphicStyles: [
-              ...doc.graphicStyles,
-              {
-                id: newId('style'),
-                name: `Style ${doc.graphicStyles.length + 1}`,
-                appearance: cloneAppearance(node.appearance),
-              },
-            ],
-          });
-        }}
-      >
-        New style from selection
-      </Button>
+        onChange={(event) => setQuery(event.target.value)}
+      />
       <p className="text-[11px] text-muted-foreground">
-        Click applies, Alt-click adds to appearance.
+        Click applies the style's scope, Alt-click inverts it (replace ↔ add).
       </p>
-      <div className="grid grid-cols-2 gap-1">
+      {styles.length === 0 && (
+        <p className="text-sm text-muted-foreground">No graphic styles match “{query}”.</p>
+      )}
+      <div className={thumbSize === 'list' ? 'space-y-1' : 'grid grid-cols-2 gap-1'}>
         {styles.map((style) => {
           const fill = style.appearance.items.find((i) => i.kind === 'fill');
           const stroke = style.appearance.items.find((i) => i.kind === 'stroke');
+          const editing = editingId === style.id;
           return (
             <div key={style.id} className="rounded border p-1">
               <button
                 type="button"
                 className="w-full text-left"
-                aria-label={`Graphic style ${style.name}`}
+                aria-label={`Graphic style ${style.name}${style.library ? `, library ${style.library}` : ''}`}
                 onClick={(event) => apply(style, event.altKey)}
               >
                 <span
-                  className="block h-10 rounded"
+                  className={`block rounded ${thumbSize === 'small' ? 'h-5' : thumbSize === 'list' ? 'h-3' : 'h-10'}`}
                   style={{
                     background: fill
                       ? fill.paint.type === 'gradient'
@@ -1078,46 +1329,152 @@ export function GraphicStylesPanel({
                     border: stroke
                       ? `${Math.min(stroke.stroke?.weight ?? 1, 6)}px solid ${paintBaseColor(stroke.paint, doc.swatches) ?? 'transparent'}`
                       : undefined,
+                    opacity: style.appearance.opacity,
                   }}
                 />
-                <span className="mt-1 block truncate text-xs">{style.name}</span>
+                <span className="mt-1 block truncate text-xs">
+                  {style.name}
+                  {style.library ? ` · ${style.library}` : ''}
+                  {(style.applyScope ?? 'replace') === 'add' ? ' · adds' : ''}
+                </span>
               </button>
-              {!style.builtin && (
-                <div className="flex gap-1">
-                  <Button
-                    size="sm"
-                    variant="ghost"
-                    className="h-6 px-1 text-[11px]"
-                    onClick={() =>
-                      onDoc({
-                        ...doc,
-                        graphicStyles: [
-                          ...doc.graphicStyles,
-                          { ...style, id: newId('style'), name: `${style.name} copy` },
-                        ],
-                      })
+              <div className="flex flex-wrap gap-1">
+                <Button
+                  size="sm"
+                  variant="ghost"
+                  className="h-6 px-1 text-[11px]"
+                  onClick={() => onDoc(duplicateGraphicStyle(doc, style.id))}
+                >
+                  Duplicate
+                </Button>
+                {!style.builtin && (
+                  <>
+                    <Button
+                      size="sm"
+                      variant="ghost"
+                      className="h-6 px-1 text-[11px]"
+                      aria-expanded={editing}
+                      onClick={() => setEditingId(editing ? null : style.id)}
+                    >
+                      Options
+                    </Button>
+                    <Button
+                      size="sm"
+                      variant="ghost"
+                      className="h-6 px-1 text-[11px]"
+                      disabled={!node}
+                      onClick={() => {
+                        if (node) {
+                          onDoc(redefineGraphicStyle(doc, style.id, node.id));
+                          onStatus(`Redefined style “${style.name}” from selection`);
+                        }
+                      }}
+                    >
+                      Redefine
+                    </Button>
+                    <Button
+                      size="sm"
+                      variant="ghost"
+                      className="h-6 px-1 text-[11px]"
+                      onClick={() => onDoc(deleteGraphicStyle(doc, style.id))}
+                    >
+                      Delete
+                    </Button>
+                  </>
+                )}
+              </div>
+              {editing && !style.builtin && (
+                <div className="space-y-1 border-t pt-1">
+                  <Input
+                    value={style.name}
+                    aria-label="Graphic style name"
+                    className="h-7 text-xs"
+                    onChange={(event) =>
+                      onDoc(setGraphicStyleOptions(doc, style.id, { name: event.target.value }))
                     }
-                  >
-                    Duplicate
-                  </Button>
-                  <Button
-                    size="sm"
-                    variant="ghost"
-                    className="h-6 px-1 text-[11px]"
-                    onClick={() =>
-                      onDoc({
-                        ...doc,
-                        graphicStyles: doc.graphicStyles.filter((s) => s.id !== style.id),
-                      })
-                    }
-                  >
-                    Delete
-                  </Button>
+                  />
+                  <label className="flex items-center gap-1 text-xs text-muted-foreground">
+                    Apply
+                    <select
+                      className="h-7 rounded border bg-background px-1 text-xs"
+                      aria-label="Graphic style apply scope"
+                      value={style.applyScope ?? 'replace'}
+                      onChange={(event) =>
+                        onDoc(
+                          setGraphicStyleOptions(doc, style.id, {
+                            applyScope: event.target.value as 'replace' | 'add',
+                          }),
+                        )
+                      }
+                    >
+                      <option value="replace">Replace appearance</option>
+                      <option value="add">Add to appearance</option>
+                    </select>
+                  </label>
                 </div>
               )}
             </div>
           );
         })}
+      </div>
+      <div className="space-y-1 border-t pt-2">
+        <p className="text-xs font-medium">Style libraries</p>
+        <div className="flex flex-wrap items-center gap-1">
+          <select
+            className="h-7 rounded border bg-background px-1 text-xs"
+            aria-label="Built-in graphic style library"
+            value={libraryName}
+            onChange={(event) => setLibraryName(event.target.value)}
+          >
+            {GRAPHIC_STYLE_LIBRARIES.map((library) => (
+              <option key={library.name} value={library.name}>
+                {library.name} ({library.styles.length})
+              </option>
+            ))}
+          </select>
+          <Button
+            size="sm"
+            variant="outline"
+            className="h-7 text-xs"
+            onClick={() => {
+              onDoc(openGraphicStyleLibrary(doc, libraryName));
+              onStatus(`Opened ${libraryName} style library into the document`);
+            }}
+          >
+            Open library
+          </Button>
+          <Button
+            size="sm"
+            variant="ghost"
+            className="h-7 text-xs"
+            onClick={() => setLibraryJson(exportGraphicStyleLibrary(doc))}
+          >
+            Export library JSON
+          </Button>
+        </div>
+        <textarea
+          value={libraryJson}
+          aria-label="Graphic style library JSON"
+          placeholder="Paste a dockflow-graphic-styles library JSON to import…"
+          className="h-20 w-full rounded border bg-background p-1 text-[11px]"
+          onChange={(event) => setLibraryJson(event.target.value)}
+        />
+        <Button
+          size="sm"
+          variant="outline"
+          className="h-7 text-xs"
+          disabled={!libraryJson.trim()}
+          onClick={() => {
+            try {
+              onDoc(importGraphicStyleLibrary(doc, libraryJson));
+              onStatus('Imported graphic style library');
+            } catch (error) {
+              onStatus(error instanceof Error ? error.message : 'Import failed');
+            }
+          }}
+        >
+          Import library
+        </Button>
       </div>
     </div>
   );

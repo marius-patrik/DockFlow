@@ -845,9 +845,7 @@ export function evaluateDocument(
         `${layer.name} appearance`,
         { opacity: 1 },
       );
-      return overlay.length
-        ? { at: layerLastIndex.get(layerId) ?? result.length, overlay }
-        : null;
+      return overlay.length ? { at: layerLastIndex.get(layerId) ?? result.length, overlay } : null;
     })
     .filter((entry): entry is { at: number; overlay: EvaluatedNode[] } => entry !== null)
     .sort((a, b) => b.at - a.at);

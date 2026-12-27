@@ -47,7 +47,11 @@ const doc = (input: { document: unknown }): VectorDocument => normalizeDocument(
 const id = z.string().min(1).max(200);
 const targetKind = z.enum(['object', 'group', 'layer']);
 
-function targetOrThrow(document: VectorDocument, nodeId: string | null, kind: 'object' | 'group' | 'layer') {
+function targetOrThrow(
+  document: VectorDocument,
+  nodeId: string | null,
+  kind: 'object' | 'group' | 'layer',
+) {
   const target = appearanceTarget(document, nodeId, kind);
   if (!target) {
     throw new TRPCError({
@@ -61,10 +65,19 @@ function targetOrThrow(document: VectorDocument, nodeId: string | null, kind: 'o
 export const illustratorAppearanceProcedures = {
   /** Unified appearance rows (items/effects/opacity) for a target. */
   appearanceRows: protectedProcedure
-    .input(z.object({ document: documentInput, nodeId: id.nullable(), target: targetKind.default('object') }))
+    .input(
+      z.object({
+        document: documentInput,
+        nodeId: id.nullable(),
+        target: targetKind.default('object'),
+      }),
+    )
     .query(({ input }) => {
       const target = targetOrThrow(doc(input), input.nodeId, input.target);
-      return { target: { kind: target.kind, id: target.id, label: target.label }, rows: appearanceRows(target.appearance) };
+      return {
+        target: { kind: target.kind, id: target.id, label: target.label },
+        rows: appearanceRows(target.appearance),
+      };
     }),
   /** Reorder/move/duplicate/remove a stack row on a target. */
   appearanceRowOp: protectedProcedure
@@ -122,7 +135,10 @@ export const illustratorAppearanceProcedures = {
       const document = doc(input);
       const target = targetOrThrow(document, input.nodeId, input.target);
       if (!input.appearance) {
-        return { target: { kind: target.kind, id: target.id, label: target.label }, appearance: target.appearance };
+        return {
+          target: { kind: target.kind, id: target.id, label: target.label },
+          appearance: target.appearance,
+        };
       }
       return {
         document: setAppearanceTarget(document, target, normalizeAppearance(input.appearance)),
@@ -155,7 +171,8 @@ export const illustratorAppearanceProcedures = {
     .mutation(({ input }) => {
       const document = doc(input);
       const needStyle = () => {
-        if (!input.styleId) throw new TRPCError({ code: 'BAD_REQUEST', message: 'styleId required' });
+        if (!input.styleId)
+          throw new TRPCError({ code: 'BAD_REQUEST', message: 'styleId required' });
         return input.styleId;
       };
       const needNode = () => {
@@ -200,7 +217,10 @@ export const illustratorAppearanceProcedures = {
         document: documentInput,
         op: z.enum(['list-builtin', 'open-builtin', 'export', 'import']),
         name: z.string().trim().min(1).max(200).optional(),
-        json: z.string().max(2 * 1024 * 1024).optional(),
+        json: z
+          .string()
+          .max(2 * 1024 * 1024)
+          .optional(),
       }),
     )
     .mutation(({ input }) => {

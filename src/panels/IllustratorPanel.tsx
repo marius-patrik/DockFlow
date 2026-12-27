@@ -3719,7 +3719,13 @@ export function IllustratorPanel() {
             )}
             {sidebarTab === 'appearance' &&
               (selected ? (
-                <AppearanceStack doc={doc} node={selected} onAppearance={applyAppearance} />
+                <AppearanceStack
+                  doc={doc}
+                  node={selected}
+                  onAppearance={applyAppearance}
+                  onDoc={commit}
+                  onEditEffect={() => setSidebarTab('effects')}
+                />
               ) : (
                 <p className="p-3 text-sm text-muted-foreground">
                   Select artwork to edit its appearance stack.

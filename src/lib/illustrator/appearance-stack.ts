@@ -165,10 +165,7 @@ export function findVectorNode(nodes: VectorNode[], id: string): VectorNode | nu
   return null;
 }
 
-function mapVectorNodes(
-  nodes: VectorNode[],
-  fn: (node: VectorNode) => VectorNode,
-): VectorNode[] {
+function mapVectorNodes(nodes: VectorNode[], fn: (node: VectorNode) => VectorNode): VectorNode[] {
   return nodes.map((node) => {
     const mapped = fn(node);
     if (mapped.kind === 'group') {
@@ -277,8 +274,7 @@ export function appearanceTarget(
       : null;
   }
   const layer =
-    doc.layers.find((entry) => entry.id === (node?.layerId ?? doc.activeLayerId)) ??
-    doc.layers[0];
+    doc.layers.find((entry) => entry.id === (node?.layerId ?? doc.activeLayerId)) ?? doc.layers[0];
   if (!layer) return null;
   return {
     kind,

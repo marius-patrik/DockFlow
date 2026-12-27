@@ -1588,12 +1588,9 @@ export function normalizeAppearance(input: unknown): Appearance {
       knockoutGroup: raw.knockoutGroup === true ? true : undefined,
       knockout: raw.knockout === true ? true : undefined,
       stackOrder: Array.isArray(raw.stackOrder)
-        ? (raw.stackOrder as unknown[]).filter(
-            (id): id is string => typeof id === 'string',
-          )
+        ? (raw.stackOrder as unknown[]).filter((id): id is string => typeof id === 'string')
         : undefined,
-      graphicStyleId:
-        typeof raw.graphicStyleId === 'string' ? raw.graphicStyleId : undefined,
+      graphicStyleId: typeof raw.graphicStyleId === 'string' ? raw.graphicStyleId : undefined,
       items: (raw.items as AppearanceItem[]).map((item) => ({
         ...item,
         id: item.id ?? newId(item.kind),

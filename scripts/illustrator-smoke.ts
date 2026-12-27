@@ -1729,7 +1729,15 @@ const node20 = {
     opacity: 0.8,
     items: [strokeItem(solidPaint('#000000'), 3), fillItem(solidPaint('#00ff00'))],
     effects: [
-      { id: 'fx20', kind: 'warp' as const, visible: true, style: 'arc' as const, bend: 10, horizontal: 0, vertical: 0 },
+      {
+        id: 'fx20',
+        kind: 'warp' as const,
+        visible: true,
+        style: 'arc' as const,
+        bend: 10,
+        horizontal: 0,
+        vertical: 0,
+      },
     ],
   },
   visible: true,
@@ -1760,7 +1768,8 @@ check('slice20 built-in library opens', library20.graphicStyles.length === 3);
 const exported20 = appearance20.exportGraphicStyleLibrary(library20);
 check(
   'slice20 library export/import round-trip',
-  appearance20.importGraphicStyleLibrary(createDocument('x'), exported20).graphicStyles.length === 3,
+  appearance20.importGraphicStyleLibrary(createDocument('x'), exported20).graphicStyles.length ===
+    3,
 );
 const groupDoc20 = createDocument('Group appearance smoke');
 groupDoc20.nodes = [
@@ -1779,7 +1788,6 @@ check(
   'slice20 group appearance overlay evaluates',
   evaluateDocument(groupDoc20).some((entry) => entry.node.id === 'group20-group-appearance'),
 );
-
 
 if (failures) process.exit(1);
 console.log('illustrator smoke: all ok');
