@@ -625,7 +625,10 @@ export function applyGeometryEffect(
     case 'add-arrowheads':
       return arrowheadSubpaths(subpaths, effect);
     case 'puppet-warp': {
-      const pins = effect.pins.map((pin) => ({
+      // Expansion grows the mesh falloff radius; pin depth weights overlap
+      // (front pins dominate where pins compete, §14).
+      const falloff = 25 * Math.max(0.1, 1 + effect.expansion / 10) ** 2;
+      const pins = effect.pins.map((pin, index) => ({
         from: {
           x: bounds.x + pin.from.x * bounds.width,
           y: bounds.y + pin.from.y * bounds.height,
@@ -634,6 +637,7 @@ export function applyGeometryEffect(
           x: (pin.to.x - pin.from.x) * bounds.width,
           y: (pin.to.y - pin.from.y) * bounds.height,
         },
+        depthWeight: 1 + Math.max(0, pin.depth ?? index) * 0.25,
       }));
       const step =
         effect.density === 'more'
@@ -647,7 +651,7 @@ export function applyGeometryEffect(
         let dy = 0;
         for (const pin of pins) {
           const dist2 = (p.x - pin.from.x) ** 2 + (p.y - pin.from.y) ** 2;
-          const weight = 1 / (dist2 + 25);
+          const weight = pin.depthWeight / (dist2 + falloff);
           weightSum += weight;
           dx += pin.delta.x * weight;
           dy += pin.delta.y * weight;
@@ -667,7 +671,11 @@ export function transformEffectCopies(
   effect: Extract<LiveEffect, { kind: 'transform' }>,
   bounds: EffectBounds,
 ): Subpath[][] {
-  const centre = { x: bounds.x + bounds.width / 2, y: bounds.y + bounds.height / 2 };
+  const rp = effect.referencePoint ?? 4;
+  const centre = {
+    x: bounds.x + (bounds.width * (rp % 3)) / 2,
+    y: bounds.y + (bounds.height * Math.floor(rp / 3)) / 2,
+  };
   const random = seededRandom(effect.seed);
   const copies: Subpath[][] = [subpaths];
   let current = subpaths;

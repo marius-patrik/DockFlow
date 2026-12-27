@@ -275,6 +275,8 @@ export type LiveEffect = { id: string; visible: boolean } & (
       reflectY: boolean;
       random: boolean;
       seed: number;
+      /** 3×3 reference point 0..8 (§14); absent = centre. */
+      referencePoint?: number | undefined;
     }
   | { kind: 'free-distort'; corners: [Vec, Vec, Vec, Vec] } // normalised TL TR BR BL
   | {
@@ -315,7 +317,7 @@ export type LiveEffect = { id: string; visible: boolean } & (
   | {
       kind: 'puppet-warp';
       /** Pins in normalised bounds coords: rest position → moved position. */
-      pins: { from: Vec; to: Vec }[];
+      pins: { from: Vec; to: Vec; depth?: number | undefined }[];
       density: 'fewer' | 'normal' | 'more';
       expansion: number;
       showMesh: boolean;
