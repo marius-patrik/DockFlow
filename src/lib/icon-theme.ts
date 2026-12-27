@@ -3,10 +3,17 @@
  * Settings keys: appearance.uiIconPack / fileIconPack, colour modes +
  * tints, iconSize, iconStrokeWidth, panelIconMappings (panelId -> icon
  * name or custom:<id>), fileIconMappings (extension or filename -> icon
- * name / brand:<slug> / custom:<id>, optionally {icon,color}), and
- * customIcons ([{id,name,svg}] uploaded SVGs, per account).
+ * name / brand:<slug> / custom:<id>, optionally {icon,color}; `file`,
+ * `folder`, `folder-open` and `folder:<name>` keys included), and
+ * customIcons ([{id,name,svg}] uploaded SVGs, per account). Standalone
+ * packs import/export via `src/lib/icon-pack/` (native JSON + VS Code
+ * file/product icon themes), contract docs/plans/styling-icon-pack.md.
  */
+import { parseIconMappings } from '@/lib/icon-pack/parse-icon-mappings';
+import { sanitizeSvg } from '@/lib/sanitize-svg';
 import { useSetting } from '@/lib/settings';
+
+export { sanitizeSvg };
 
 export interface CustomIcon {
   id: string;
@@ -33,24 +40,6 @@ export interface IconTheme {
   customIcons: CustomIcon[];
 }
 
-function parseMappings(raw: unknown): Record<string, IconMapping> {
-  if (!raw || typeof raw !== 'object' || Array.isArray(raw)) return {};
-  const out: Record<string, IconMapping> = {};
-  for (const [key, value] of Object.entries(raw as Record<string, unknown>)) {
-    if (typeof value === 'string' && value) out[key.toLowerCase()] = { icon: value };
-    else if (value && typeof value === 'object') {
-      const entry = value as Record<string, unknown>;
-      if (typeof entry.icon === 'string' && entry.icon) {
-        out[key.toLowerCase()] = {
-          icon: entry.icon,
-          color: typeof entry.color === 'string' ? entry.color : undefined,
-        };
-      }
-    }
-  }
-  return out;
-}
-
 export function parseCustomIcons(raw: unknown): CustomIcon[] {
   if (!Array.isArray(raw)) return [];
   return raw.flatMap((entry): CustomIcon[] => {
@@ -65,17 +54,6 @@ export function parseCustomIcons(raw: unknown): CustomIcon[] {
       },
     ];
   });
-}
-
-/** Strip scripts/handlers from an uploaded SVG before it is ever rendered. */
-export function sanitizeSvg(svg: string): string {
-  return svg
-    .replace(/<script[\s\S]*?<\/script>/gi, '')
-    .replace(/<foreignObject[\s\S]*?<\/foreignObject>/gi, '')
-    .replace(/\son\w+="[^"]*"/gi, '')
-    .replace(/\son\w+='[^']*'/gi, '')
-    .replace(/href="javascript:[^"]*"/gi, '')
-    .slice(0, 64 * 1024);
 }
 
 export function useIconTheme(): IconTheme {
@@ -101,8 +79,8 @@ export function useIconTheme(): IconTheme {
     size: typeof size === 'number' && size >= 10 && size <= 32 ? size : 16,
     strokeWidth:
       typeof strokeWidth === 'number' && strokeWidth >= 0.5 && strokeWidth <= 4 ? strokeWidth : 2,
-    panelMappings: parseMappings(panelMappings),
-    fileMappings: parseMappings(fileMappings),
+    panelMappings: parseIconMappings(panelMappings),
+    fileMappings: parseIconMappings(fileMappings),
     customIcons: parseCustomIcons(customIcons),
   };
 }
