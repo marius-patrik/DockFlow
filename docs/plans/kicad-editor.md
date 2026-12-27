@@ -2,7 +2,11 @@
 
 Status: slice 1 (schematic) + slice 2 (PCB layout editor: board model,
 `.kicad_pcb` round-trip, forward annotation, placement, 45° routing/vias,
-zones, outline, ratsnest, DRC) implemented 2026-12-27; tracked in
+zones, outline, ratsnest, DRC) + slice 3 (manufacturing outputs:
+Gerber RS-274X/X2, Excellon drill, pick-and-place, grouped BOM,
+IPC-D-356, `.gbrjob`, preflight; `src/lib/kicad/manufacturing.ts`,
+`kicad.output.*` server procedures auto-projected as MCP tools, panel
+File-menu downloads) implemented 2026-12-27; tracked in
 `docs/parity/kicad.md`. Positive statements only;
 this file is the contract the code is built against. Every dependency
 choice in §7 waits for Patrik's decision before installation.

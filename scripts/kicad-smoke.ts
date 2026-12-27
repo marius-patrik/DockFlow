@@ -238,13 +238,82 @@ check(
   reannotated.board.footprints[0]?.x === movedX && reannotated.added.length === 0,
 );
 
+// Manufacturing slice 3: Gerber/drill/position/BOM/IPC-356/preflight.
+const {
+  bomFile,
+  fabricationBundle,
+  gerberJobFile,
+  ipc356File,
+  plotDrill,
+  plotGerbers,
+  positionFile,
+  preflight,
+} = await import('../src/lib/kicad/manufacturing');
+const gerbers = plotGerbers(board, { projectName: 'divider' });
+check('gerber set has 9 fab layers', gerbers.length === 9);
+const topCopper = gerbers.find((f) => f.filename === 'divider-F_Cu.gbr');
+check(
+  'gerber X2 + format header',
+  Boolean(topCopper?.content.includes('%TF.FileFunction,Copper,L1,Top*%')) &&
+    Boolean(topCopper?.content.includes('%FSLAX46Y46*%')) &&
+    Boolean(topCopper?.content.includes('M02*')),
+);
+check(
+  'gerber flashes pads + draws tracks',
+  Boolean(topCopper?.content.includes('D03*')) && Boolean(topCopper?.content.includes('D01*')),
+);
+const bottomCopper = gerbers.find((f) => f.filename === 'divider-B_Cu.gbr');
+check('gerber zone region on B.Cu', Boolean(bottomCopper?.content.includes('G36*')));
+const drill = plotDrill(board, { projectName: 'divider' });
+check(
+  'excellon PTH has via tool + hole',
+  drill[0]?.filename === 'divider-PTH.drl' &&
+    drill[0].content.includes('METRIC') &&
+    drill[0].content.includes('T1C0.300') &&
+    drill[0].content.includes('X30.000Y-30.000'),
+);
+check('excellon combined single file', plotDrill(board, { separate: false }).length === 1);
+const positions = positionFile(board);
+check(
+  'position csv rows',
+  positions.content.startsWith('Ref,Val,Package,PosX,PosY,Rot,Side') &&
+    positions.content.includes('R1,10k,R_0603_1608Metric'),
+);
+check(
+  'position ascii + smd filter',
+  positionFile(board, { format: 'ascii', smdOnly: true }).content.includes('R2'),
+);
+const bom = bomFile(schematic);
+check(
+  'bom groups R1+R2 quantity 2',
+  bom.content.includes('"R1, R2",10k,Resistor_SMD:R_0603_1608Metric,2'),
+);
+check('bom tsv', bomFile(schematic, { format: 'tsv' }).filename === 'bom.tsv');
+check(
+  'ipc356 records',
+  ipc356File(board).content.includes('327VCC') && ipc356File(board).content.includes('999'),
+);
+const job = JSON.parse(gerberJobFile(board, { projectName: 'divider' }).content);
+check('gbrjob specs', job.GeneralSpecs.LayerNumber === 2 && job.FilesAttributes.length === 9);
+const report = preflight(board);
+check(
+  'preflight outline+footprints ok, unrouted none',
+  report.checks.find((c) => c.name === 'Board outline')?.ok === true &&
+    report.unroutedNets.length === 0,
+);
+check('fabrication bundle complete', fabricationBundle(board).length === 14);
+
 // MCP projection: kicad procedures become dockflow_kicad_* tools.
 const { appRouter } = await import('../src/server/trpc');
 const { buildToolRegistry } = await import('../src/server/mcp/build-tool-registry');
 const kicadTools = buildToolRegistry(appRouter).filter((tool) =>
   tool.name.startsWith('dockflow_kicad_'),
 );
-check('MCP kicad tools projected', kicadTools.length >= 8);
+check('MCP kicad tools projected', kicadTools.length >= 22);
+check(
+  'MCP output tools projected',
+  kicadTools.some((tool) => tool.name === 'dockflow_kicad_output_fabricationBundle'),
+);
 console.log(`  tools: ${kicadTools.map((tool) => tool.name).join(', ')}`);
 
 if (failures > 0) {
