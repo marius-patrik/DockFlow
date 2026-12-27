@@ -64,6 +64,7 @@ const KeychainBridgeHost = lazy(() =>
 );
 
 import { EDITOR_GROUP_LAYOUTS } from '@/lib/editor-group-layout';
+import { publishShellContextKeys } from '@/lib/keybinding-when/publish-shell-context-keys';
 import { handleKeybindingEvent, registerCommand } from '@/lib/keybindings';
 import {
   applyEditorGroupLayout,
@@ -866,7 +867,21 @@ function DockflowShell() {
       ),
       registerVscodeCommandAliases(),
     ];
-    const onKeyDown = (event: KeyboardEvent) => handleKeybindingEvent(event);
+    const onKeyDown = (event: KeyboardEvent) => {
+      const state = useAppStore.getState();
+      publishShellContextKeys(
+        {
+          hiddenRegions: state.shellLayout.hiddenRegions ?? [],
+          zenMode: state.zenMode,
+          secondaryOpen: state.secondaryOpen,
+          secondarySidebarOpen: state.secondarySidebarOpen,
+          activePanelId: state.activePanelId,
+          panelIds: state.panelIds,
+        },
+        event.target as HTMLElement | null,
+      );
+      handleKeybindingEvent(event);
+    };
     const onOpenPalette = () => setPaletteOpen(true);
     const onHelp = (event: Event) => {
       const detail = (event as CustomEvent<string | { section: string; panelId?: string | null }>)

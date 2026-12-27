@@ -266,10 +266,10 @@
 
 ## 16. Keybindings
 
-- [ ] Keybindings editor: search by command/key, record keys, when-clause editing, conflict detection, copy command id (editor exists: search/record/conflict replace-swap/reset; aliases listed with VS Code ids; when-clause editing + copy-id remain)
-- [ ] keybindings.json with schema, user overrides over defaults, remove binding (overrides record is theme-managed profile data + per-profile snapshots, '' unbinds; dedicated JSON schema/editor remain)
+- [x] Keybindings editor: search by command/key, record keys, when-clause editing, conflict detection, copy command id (search by command/id/key/when-clause, record + conflict replace-swap + reset, when-clause edit with live validation, copy-id button; aliases listed with VS Code ids)
+- [ ] keybindings.json with schema, user overrides over defaults, remove binding (overrides + whenClauses records are theme-managed profile data + per-profile snapshots, '' unbinds/clears; dedicated JSON schema/editor remain)
 - [ ] Default keymap exactly VS Code (VS Code profile ships keymap as layout data for the 30 aliased commands: mod+shift+p/p/b/j/alt+b, mod+k z, zoom mod+=/-/0, mod+shift+e/g, mod+n/s/shift+s/w/shift+t, mod+\\, mod+`, mod+,, mod+k mod+s/t; debug/F5, groups mod+1..9, editor-action keys remain) (Windows/Linux + macOS variants): Ctrl/Cmd+P, Ctrl+Shift+P, Ctrl+B/J, Ctrl+`, F5, Ctrl+Shift+E/F/G/D/X, Ctrl+1..9 groups, Ctrl+W, Ctrl+Tab, Ctrl+G, Ctrl+T workspace symbols, F12, Shift+F12, Alt+F12, Ctrl+., F2, Ctrl+/, Shift+Alt+F format, Ctrl+K chords (Ctrl+K Ctrl+S keybindings, Ctrl+K Z zen, Ctrl+K M language mode, Ctrl+K Ctrl+T theme)
-- [ ] Chord keybindings support, when-clause context keys (editorTextFocus, sideBarVisible, panelVisible, etc.) (chords live incl. mod+k mod+s/t; when-clauses remain)
+- [x] Chord keybindings support, when-clause context keys (editorTextFocus, sideBarVisible, panelVisible, etc.) (chords incl. mod+k mod+s/t; when-clauses: !/&&/||/==/!=/=~/in over shell context keys sideBarVisible/panelVisible/auxiliaryBarVisible/statusBarVisible/titleBarVisible/zenMode/activePanelId/openPanelIds/editorTextFocus/inputFocus/terminalFocus, disjoint clauses share a key without conflict)
 - [ ] Keybinding hints in menus, palette, tooltips, welcome watermark
 - [ ] Accessibility: keybinding for every command, no mouse-only actions
 

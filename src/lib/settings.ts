@@ -4,7 +4,7 @@ import { resolveAccentPreset } from '@/lib/accessibility/resolve-accent-preset';
 import { resolveFontSize } from '@/lib/accessibility/resolve-font-size';
 import { accountMirrorKey, currentAccountId } from '@/lib/account-epoch';
 import type { SettingDanger } from '@/lib/dangerous-setting/setting-danger';
-import { setBindingOverrides } from '@/lib/keybindings';
+import { setBindingOverrides, setWhenClauseOverrides } from '@/lib/keybindings';
 import { migrateSettingKeys } from '@/lib/migrate-setting-keys';
 import { setNotificationPreferences } from '@/lib/notification-preferences/notification-gate';
 import { resolveNotificationPreferences } from '@/lib/notification-preferences/resolve-notification-preferences';
@@ -167,6 +167,12 @@ export function mergeWithDefaults(rawValues: SettingsValues | null | undefined):
     }
     if (values['keybindings.overrides'] && typeof values['keybindings.overrides'] === 'object') {
       merged['keybindings.overrides'] = values['keybindings.overrides'];
+    }
+    if (
+      values['keybindings.whenClauses'] &&
+      typeof values['keybindings.whenClauses'] === 'object'
+    ) {
+      merged['keybindings.whenClauses'] = values['keybindings.whenClauses'];
     }
     if (values['appearance.themeVars'] && typeof values['appearance.themeVars'] === 'object') {
       merged['appearance.themeVars'] = values['appearance.themeVars'];
@@ -710,6 +716,10 @@ export function applySettings(unmigratedValues: SettingsValues): void {
   if (overrides && typeof overrides === 'object') {
     setBindingOverrides(overrides as Record<string, string>);
   }
+  const whenClauses = values['keybindings.whenClauses'];
+  setWhenClauseOverrides(
+    whenClauses && typeof whenClauses === 'object' ? (whenClauses as Record<string, string>) : {},
+  );
   emitSettings();
 }
 

@@ -1,30 +1,42 @@
 import { memo, useEffect, useMemo, useState } from 'react';
-import { RotateCcw, X } from '@/components/AnimatedIcon';
+import { Copy, RotateCcw, X } from '@/components/AnimatedIcon';
 import { Tip } from '@/components/Tip';
 import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert';
 import { Button } from '@/components/ui/button';
+import { Input } from '@/components/ui/input';
+import { writeClipboardText } from '@/lib/clipboard/write-clipboard-text';
 import { findDuplicateBindings } from '@/lib/keybinding-conflict/find-duplicate-bindings';
 import {
   type BindingConflictResolution,
   resolveBindingConflict,
 } from '@/lib/keybinding-conflict/resolve-binding-conflict';
+import { parseWhenClause } from '@/lib/keybinding-when/parse-when-clause';
 import {
   bindingFor,
   bindingFromEvent,
   conflictsFor,
   formatBinding,
   getBindingOverrides,
+  getWhenClauseOverrides,
   isOverridden,
   listCommands,
   setKeybindingCapture,
   useKeybindingsVersion,
+  whenClauseFor,
 } from '@/lib/keybindings';
 import { getSettingsValues, updateSettingsValues } from '@/lib/settings';
-import { parseKeybindingOverrides, parseProfileState } from '@/lib/theme-stack';
+import {
+  parseKeybindingOverrides,
+  parseKeybindingWhenClauses,
+  parseProfileState,
+} from '@/lib/theme-stack';
 
 export const KeybindingsEditor = memo(function KeybindingsEditor() {
-  useKeybindingsVersion();
+  const version = useKeybindingsVersion();
   const [capturing, setCapturing] = useState<string | null>(null);
+  const [search, setSearch] = useState('');
+  const [editingWhen, setEditingWhen] = useState<string | null>(null);
+  const [whenDraft, setWhenDraft] = useState('');
   const [pendingConflict, setPendingConflict] = useState<{
     commandId: string;
     commandLabel: string;
@@ -33,14 +45,29 @@ export const KeybindingsEditor = memo(function KeybindingsEditor() {
     conflicts: { id: string; label: string }[];
   } | null>(null);
   const grouped = useMemo(() => {
+    void version;
+    const query = search.trim().toLowerCase();
     const byCategory = new Map<string, ReturnType<typeof listCommands>>();
     for (const command of listCommands()) {
+      if (query) {
+        const haystack = [
+          command.id,
+          command.label,
+          command.category,
+          bindingFor(command.id),
+          formatBinding(bindingFor(command.id)),
+          whenClauseFor(command.id),
+        ]
+          .join(' ')
+          .toLowerCase();
+        if (!haystack.includes(query)) continue;
+      }
       const list = byCategory.get(command.category) ?? [];
       list.push(command);
       byCategory.set(command.category, list);
     }
     return [...byCategory.entries()];
-  }, []);
+  }, [search, version]);
 
   useEffect(() => {
     if (!capturing) return;
@@ -98,13 +125,37 @@ export const KeybindingsEditor = memo(function KeybindingsEditor() {
     }
     updateSettingsValues({ 'keybindings.overrides': next });
   };
+  const stackWhenClauses = () =>
+    parseKeybindingWhenClauses(
+      parseProfileState(getSettingsValues()['appearance.profileState']).base[
+        'keybindings.whenClauses'
+      ],
+    );
+  const saveWhenClause = (commandId: string) => {
+    const clause = whenDraft.trim();
+    if (clause && !parseWhenClause(clause).ok) return;
+    updateSettingsValues({
+      'keybindings.whenClauses': { ...getWhenClauseOverrides(), [commandId]: clause },
+    });
+    setEditingWhen(null);
+  };
+  const resetWhenClause = (commandId: string) => {
+    const next = { ...getWhenClauseOverrides() };
+    const stack = stackWhenClauses();
+    if (commandId in stack) next[commandId] = stack[commandId];
+    else delete next[commandId];
+    updateSettingsValues({ 'keybindings.whenClauses': next });
+  };
   const resetAllBindings = () => {
     const next: Record<string, string> = {};
     for (const commandId of Object.keys(stackBindings())) {
       next[commandId] =
         listCommands().find((command) => command.id === commandId)?.defaultBinding ?? '';
     }
-    updateSettingsValues({ 'keybindings.overrides': next });
+    updateSettingsValues({
+      'keybindings.overrides': next,
+      'keybindings.whenClauses': stackWhenClauses(),
+    });
   };
   const resolveConflict = (resolution: BindingConflictResolution) => {
     if (!pendingConflict) return;
@@ -121,7 +172,11 @@ export const KeybindingsEditor = memo(function KeybindingsEditor() {
     setPendingConflict(null);
   };
   const duplicates = findDuplicateBindings(
-    listCommands().map((command) => ({ id: command.id, binding: bindingFor(command.id) })),
+    listCommands().map((command) => ({
+      id: command.id,
+      binding: bindingFor(command.id),
+      whenClause: whenClauseFor(command.id),
+    })),
   );
   const labelFor = (commandId: string) =>
     listCommands().find((command) => command.id === commandId)?.label ?? commandId;
@@ -137,8 +192,18 @@ export const KeybindingsEditor = memo(function KeybindingsEditor() {
         <div>
           <h3 className="text-sm font-medium">Keybindings</h3>
           <p className="text-sm text-muted-foreground">
-            Click a binding, then press the new key combination. Esc cancels.
+            Click a binding, then press the new key combination. Esc cancels. A when clause limits a
+            binding to a context (e.g. <code>editorTextFocus</code>,{' '}
+            <code>activePanelId == 'terminal'</code>); the same key can then mean different things
+            in different contexts.
           </p>
+          <Input
+            value={search}
+            onChange={(event) => setSearch(event.target.value)}
+            placeholder="Search by command, id, key or when clause…"
+            aria-label="Search keybindings"
+            className="mt-3 max-w-md"
+          />
         </div>
         <Button variant="ghost" size="sm" onClick={resetAllBindings}>
           <RotateCcw /> Reset all
@@ -186,62 +251,141 @@ export const KeybindingsEditor = memo(function KeybindingsEditor() {
           </p>
           {commands.map((command) => {
             const binding = bindingFor(command.id);
+            const whenError =
+              editingWhen === command.id && whenDraft.trim()
+                ? parseWhenClause(whenDraft.trim())
+                : null;
             return (
-              <div
-                key={command.id}
-                className="flex items-center gap-2 rounded-md border border-border px-2 py-1.5"
-              >
-                <span className="min-w-0 flex-1 truncate text-sm">
-                  {command.label}
-                  {binding && duplicates.has(binding) ? (
-                    <span className="ml-2 text-xs text-destructive">
-                      Also bound to{' '}
-                      {duplicates
-                        .get(binding)
-                        ?.filter((id) => id !== command.id)
-                        .map(labelFor)
-                        .join(', ')}
+              <div key={command.id} className="rounded-md border border-border px-2 py-1.5">
+                <div className="flex items-center gap-2">
+                  <span className="min-w-0 flex-1 truncate text-sm">
+                    {command.label}
+                    <span className="ml-2 font-mono text-xs text-muted-foreground">
+                      {command.id}
                     </span>
+                    {whenClauseFor(command.id) ? (
+                      <span className="ml-2 font-mono text-xs text-muted-foreground">
+                        when: {whenClauseFor(command.id)}
+                      </span>
+                    ) : null}
+                    {binding && duplicates.has(binding) ? (
+                      <span className="ml-2 text-xs text-destructive">
+                        Also bound to{' '}
+                        {duplicates
+                          .get(binding)
+                          ?.filter((id) => id !== command.id)
+                          .map(labelFor)
+                          .join(', ')}
+                      </span>
+                    ) : null}
+                  </span>
+                  <Tip content="Copy command id">
+                    <Button
+                      variant="ghost"
+                      size="icon"
+                      className="size-7"
+                      aria-label={`Copy command id ${command.id}`}
+                      onClick={() => void writeClipboardText(command.id, { history: false })}
+                    >
+                      <Copy className="size-3.5" />
+                    </Button>
+                  </Tip>
+                  <Button
+                    variant="ghost"
+                    size="sm"
+                    onClick={() => {
+                      setWhenDraft(whenClauseFor(command.id));
+                      setEditingWhen(editingWhen === command.id ? null : command.id);
+                    }}
+                  >
+                    When…
+                  </Button>
+                  <Button
+                    variant={capturing === command.id ? 'default' : 'outline'}
+                    size="sm"
+                    className="min-w-24 font-mono"
+                    onClick={() => {
+                      setPendingConflict(null);
+                      setCapturing(command.id);
+                    }}
+                  >
+                    {capturing === command.id
+                      ? 'Press keys…'
+                      : binding
+                        ? formatBinding(binding)
+                        : 'Unbound'}
+                  </Button>
+                  {binding ? (
+                    <Tip content="Unbind">
+                      <Button
+                        variant="ghost"
+                        size="icon"
+                        className="size-7"
+                        onClick={() => unbind(command.id)}
+                      >
+                        <X className="size-3.5" />
+                      </Button>
+                    </Tip>
                   ) : null}
-                </span>
-                <Button
-                  variant={capturing === command.id ? 'default' : 'outline'}
-                  size="sm"
-                  className="min-w-24 font-mono"
-                  onClick={() => {
-                    setPendingConflict(null);
-                    setCapturing(command.id);
-                  }}
-                >
-                  {capturing === command.id
-                    ? 'Press keys…'
-                    : binding
-                      ? formatBinding(binding)
-                      : 'Unbound'}
-                </Button>
-                {binding ? (
-                  <Tip content="Unbind">
+                  {isOverridden(command.id) ? (
+                    <Tip content="Reset to default">
+                      <Button
+                        variant="ghost"
+                        size="icon"
+                        className="size-7"
+                        onClick={() => resetBinding(command.id)}
+                      >
+                        <RotateCcw className="size-3.5" />
+                      </Button>
+                    </Tip>
+                  ) : null}
+                </div>
+                {editingWhen === command.id ? (
+                  <div className="mt-2 flex flex-wrap items-center gap-2">
+                    <Input
+                      value={whenDraft}
+                      onChange={(event) => setWhenDraft(event.target.value)}
+                      onKeyDown={(event) => {
+                        if (event.key === 'Enter') saveWhenClause(command.id);
+                        if (event.key === 'Escape') setEditingWhen(null);
+                      }}
+                      placeholder="editorTextFocus && !inputFocus"
+                      aria-label={`When clause for ${command.label}`}
+                      aria-invalid={whenError !== null && !whenError.ok}
+                      className="min-w-64 flex-1 font-mono text-xs"
+                    />
                     <Button
-                      variant="ghost"
-                      size="icon"
-                      className="size-7"
-                      onClick={() => unbind(command.id)}
+                      size="sm"
+                      disabled={whenError !== null && !whenError.ok}
+                      onClick={() => saveWhenClause(command.id)}
                     >
-                      <X className="size-3.5" />
+                      Save
                     </Button>
-                  </Tip>
-                ) : null}
-                {isOverridden(command.id) ? (
-                  <Tip content="Reset to default">
-                    <Button
-                      variant="ghost"
-                      size="icon"
-                      className="size-7"
-                      onClick={() => resetBinding(command.id)}
-                    >
-                      <RotateCcw className="size-3.5" />
+                    {command.id in getWhenClauseOverrides() ? (
+                      <Button
+                        size="sm"
+                        variant="outline"
+                        onClick={() => {
+                          resetWhenClause(command.id);
+                          setEditingWhen(null);
+                        }}
+                      >
+                        Reset clause
+                      </Button>
+                    ) : null}
+                    <Button size="sm" variant="ghost" onClick={() => setEditingWhen(null)}>
+                      Cancel
                     </Button>
-                  </Tip>
+                    {whenError !== null && !whenError.ok ? (
+                      <span className="w-full text-xs text-destructive">{whenError.error}</span>
+                    ) : (
+                      <span className="w-full text-xs text-muted-foreground">
+                        Empty means always active. Keys: editorTextFocus, inputFocus, terminalFocus,
+                        sideBarVisible, panelVisible, auxiliaryBarVisible, zenMode, activePanelId,
+                        openPanelIds.
+                      </span>
+                    )}
+                  </div>
                 ) : null}
               </div>
             );

@@ -2888,3 +2888,9 @@ Older entries: `docs/maintenance-log-archive.md`.
   be chosen first) and shows the connected host. Unit tests 5/5 new
   (`github-enterprise`), github smoke wiring check. Enterprise
   deep-link routing and provider-token connections remain github.com.
+- 2026-12-27: VS Code slice 9 when-clause keybindings (contract
+  `docs/plans/vscode-when-clauses.md`): pure engine
+  `src/lib/keybinding-when/` (parser/evaluator/disjointness/context
+  keys, unit-tested), registry gating + `keybindings.whenClauses`
+  theme-managed layer data, shell context keys on keydown, editor
+  search/when-edit/copy-id. Parity 145 -> 147 checked / 504 open.

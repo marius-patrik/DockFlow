@@ -406,3 +406,19 @@ Nothing installed by this plan; picks needed before slices 3/11.
   506 open; §10 complete. Remaining slices: 3 (Codicon/Seti dependency
   pick), 9 remainder (when-clauses/long-tail keys), 10 remainder
   (debug/testing/extensions), 11.
+- 2026-12-27: slice 9 continued (when-clause keybindings, contract
+  `docs/plans/vscode-when-clauses.md`) — general when-clause engine
+  (`src/lib/keybinding-when/`: !/&&/||/parens/==/!=/=~/in, malformed
+  never matches), context-key registry with shell keys published on
+  keydown (sideBarVisible/panelVisible/auxiliaryBarVisible/
+  statusBarVisible/titleBarVisible/zenMode/activePanelId/
+  openPanelIds/editorTextFocus/inputFocus/terminalFocus),
+  `keybindings.whenClauses` theme-managed per-command layer data
+  (merge/diff/snapshot/save-as-profile/profile-diff), disjoint
+  clauses share a key without conflict (registry + editor duplicate
+  warning), keybindings editor search + when-clause editing with
+  live validation + copy command id. Parity 145 -> 147 checked /
+  504 open (§16 editor + chords/when-clauses flipped). Remaining
+  slice 9: long-tail settings keys + keybindings.json schema/editor.
+  Remaining slices: 3 (Codicon/Seti dependency pick), 10 remainder
+  (debug/testing/extensions), 11.
