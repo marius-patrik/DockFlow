@@ -1094,5 +1094,30 @@ check(
   ),
 );
 
+check(
+  'slice 38 i18n settings/admin surfaces wired',
+  await Promise.all(
+    [
+      '../src/components/github/settings.tsx',
+      '../src/components/github/settings-actions.tsx',
+      '../src/components/github/settings-more.tsx',
+      '../src/i18n/index.ts',
+      '../src/i18n/cs.ts',
+      '../src/i18n/sk.ts',
+    ].map((path) => Bun.file(new URL(path, import.meta.url)).text()),
+  ).then(
+    ([settings, actions, more, en, cs, sk]) =>
+      settings.includes('repository.settingsPage.saveGeneral') &&
+      settings.includes('permissionLabel(t,') &&
+      actions.includes('repository.settingsPage.secretsDesc') &&
+      actions.includes('visibilityLabel(t,') &&
+      more.includes('repository.settingsPage.dangerTitle') &&
+      more.includes('repository.settingsPage.deleteDialogTitle') &&
+      en.includes('settingsPage: {') &&
+      cs.includes('settingsPage: {') &&
+      sk.includes('settingsPage: {'),
+  ),
+);
+
 console.log(`github-smoke: ${passed} passed, ${failed} failed`);
 if (failed) process.exit(1);

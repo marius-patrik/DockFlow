@@ -166,7 +166,18 @@ counts. Item-kind, field-type, status-update and board-column labels
 localise in-component with unknown values passing through raw;
 project/field/option/view names and item titles stay untranslated.
 
+Slice 38 moves the settings/admin surfaces onto the same namespace
+(`repository.settingsPage.*` — named to avoid the
+`repository.tab.settings` label string; +223 keys, 1772 total):
+general/features/merge options, collaborators/invitations/teams,
+rulesets, webhooks/deliveries, Actions permissions,
+secrets/variables, environments, deploy keys, Pages, moderation and
+the danger zone, including toasts, placeholders, aria labels, empty
+states and interpolated counts. Permission, visibility, enforcement
+and ruleset-rule labels localise in-component with unknown values
+passing through raw; repository/collaborator/ruleset/environment/
+secret names, URLs and GitHub/user content stay untranslated.
+
 Remaining deep surfaces keep English chrome until follow-up slices move
-them onto the same namespace: settings/admin,
-orgs. Each follow-up is mechanical:
+them onto the same namespace: orgs. Each follow-up is mechanical:
 add keys in all three locales, swap literals for `t(...)`.
