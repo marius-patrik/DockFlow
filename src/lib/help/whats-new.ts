@@ -8,6 +8,11 @@ export interface WhatsNewEntry {
 export const WHATS_NEW: WhatsNewEntry[] = [
   {
     date: '2026-12-27',
+    title: 'See exactly what a profile changes versus the defaults, layer by layer',
+    surface: 'Settings → Profiles',
+  },
+  {
+    date: '2026-12-27',
     title: 'Colour-blind-safe accent presets and a minimum UI font size in Settings',
     surface: 'Settings → Appearance',
   },

@@ -654,9 +654,15 @@ parameter values. Every row must be a Dockflow parameter:
   import/export, VS Code theme import
 - [x] No `if (profile === …)` in shell code (grep gate in
   vscode plan)
-- [ ] Layer diff view: what a profile changes vs defaults
-- [ ] Profile export includes dock/rail settings + vars (managed
-  keys cover dock settings; verify in test)
+- [x] Layer diff view: Settings → Profiles “What it changes”
+  (`ProfileDiffView` over pure `src/lib/profile-diff/`): active stack
+  or any profile vs schema/extra defaults, per setting with winning
+  layer + overridden layers; theme vars/icon mappings/context menu
+  diff per subkey, filterable
+- [x] Profile export includes dock/rail settings + vars (unit test
+  round-trips `general.pinnedDock*`/`activityBar*` + theme vars
+  through folder export/import and asserts every dock/rail key is
+  theme-managed)
 - [ ] Per-profile keybindings layer
 - [ ] Profile inheritance (extend another profile, override keys)
 
