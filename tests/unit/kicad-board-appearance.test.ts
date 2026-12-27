@@ -31,8 +31,10 @@ describe('kicad board appearance (slice 33)', () => {
 
   test('normalize clamps junk appearance/grid', () => {
     const appearance = normalizeAppearance({
-      themeId: 'bogus', customColours: { 'F.Cu': '#AABBCC', 'B.Cu': 'blue' },
-      opacity: { 'F.Cu': 2, 'B.Cu': -1 }, favourites: ['F.Cu', 'F.Cu'],
+      themeId: 'bogus',
+      customColours: { 'F.Cu': '#AABBCC', 'B.Cu': 'blue' },
+      opacity: { 'F.Cu': 2, 'B.Cu': -1 },
+      favourites: ['F.Cu', 'F.Cu'],
     } as never);
     expect(appearance.themeId).toBe('kicad-default');
     expect(appearance.customColours).toEqual({ 'F.Cu': '#aabbcc' });
@@ -50,7 +52,14 @@ describe('kicad board appearance (slice 33)', () => {
     const disabled = { ...base, disabledTechnicalLayers: ['F.SilkS'] };
     expect(resolveLayerDisplay(disabled, 'F.SilkS').visible).toBe(false);
     expect(resolveLayerDisplay(base, 'F.Cu', { hidden: ['F.Cu'] }).visible).toBe(false);
-    const contrast = { ...base, appearance: { ...normalizeAppearance(undefined), highContrast: true, opacity: { 'B.Cu': 0.8 } } };
+    const contrast = {
+      ...base,
+      appearance: {
+        ...normalizeAppearance(undefined),
+        highContrast: true,
+        opacity: { 'B.Cu': 0.8 },
+      },
+    };
     const dimmed = resolveLayerDisplay(contrast, 'B.Cu', { activeLayer: 'F.Cu' });
     expect(dimmed.opacity).toBe(0.25);
     expect(dimmed.colour).toBe('#6b7280');
@@ -70,13 +79,33 @@ describe('kicad board appearance (slice 33)', () => {
 
   test('magnetic snap priority + grid fallback + toggles', () => {
     const board = emptyBoard();
-    board.tracks.push({ uuid: 't1', start: [10, 10], end: [20, 10], width: 0.25, layer: 'F.Cu', netId: 1 } as never);
-    board.graphics.push({ uuid: 'g1', kind: 'line', start: [10.1, 10], end: [30, 10], width: 0.1, layer: 'Edge.Cuts' } as never);
+    board.tracks.push({
+      uuid: 't1',
+      start: [10, 10],
+      end: [20, 10],
+      width: 0.25,
+      layer: 'F.Cu',
+      netId: 1,
+    } as never);
+    board.graphics.push({
+      uuid: 'g1',
+      kind: 'line',
+      start: [10.1, 10],
+      end: [30, 10],
+      width: 0.1,
+      layer: 'Edge.Cuts',
+    } as never);
     const setup = defaultBoardDesignSetup();
     const snap = magneticSnap(board, setup, [10.05, 10], 1);
     expect(snap.kind).toBe('track-end');
     expect(snap.point).toEqual([10, 10]);
-    const noTracks = { ...setup, grid: { ...normalizeGrid(undefined), magnetic: { pads: true, trackEnds: false, graphics: true, origin: true } } };
+    const noTracks = {
+      ...setup,
+      grid: {
+        ...normalizeGrid(undefined),
+        magnetic: { pads: true, trackEnds: false, graphics: true, origin: true },
+      },
+    };
     expect(magneticSnap(board, noTracks, [10.05, 10], 1).kind).toBe('graphic');
     const far = magneticSnap(board, setup, [50.13, 50.13], 0.5);
     expect(far.kind).toBe('grid');
@@ -85,14 +114,21 @@ describe('kicad board appearance (slice 33)', () => {
 
   test('stackup ops keep copper count honest', () => {
     const setup = defaultBoardDesignSetup();
-    const edited = updateStackupEntry(setup, 2, { thicknessMm: 1.2, material: 'Rogers', epsilonR: 3.4 });
+    const edited = updateStackupEntry(setup, 2, {
+      thicknessMm: 1.2,
+      material: 'Rogers',
+      epsilonR: 3.4,
+    });
     expect(edited.stackup.entries[2]?.thicknessMm).toBe(1.2);
-    expect(updateStackupEntry(setup, 2, { thicknessMm: -1 }).stackup.entries[2]?.thicknessMm)
-      .toBe(setup.stackup.entries[2]?.thicknessMm);
+    expect(updateStackupEntry(setup, 2, { thicknessMm: -1 }).stackup.entries[2]?.thicknessMm).toBe(
+      setup.stackup.entries[2]?.thicknessMm,
+    );
     const grown = addStackupCopperLayer(setup);
     expect(grown.copperLayers).toBe(3);
     expect(grown.stackup.entries.filter((entry) => entry.kind === 'copper')).toHaveLength(3);
     expect(() => removeStackupEntry(setup, 1)).toThrow(/copper/i);
-    expect(removeStackupEntry(setup, 0).stackup.entries).toHaveLength(setup.stackup.entries.length - 1);
+    expect(removeStackupEntry(setup, 0).stackup.entries).toHaveLength(
+      setup.stackup.entries.length - 1,
+    );
   });
 });

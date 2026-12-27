@@ -5,6 +5,27 @@
  * MCP tools so agents configure boards exactly like the panel.
  */
 import { z } from 'zod';
+import {
+  addStackupCopperLayer,
+  applyBoardTheme,
+  applyLayerPreset,
+  BOARD_THEMES,
+  builtinLayerPresets,
+  COPPER_FINISHES,
+  exportBoardTheme,
+  GRID_PRESETS,
+  MASK_COLOURS,
+  magneticSnap,
+  normalizeAppearance,
+  normalizeGrid,
+  parseBoardTheme,
+  removeStackupEntry,
+  resolveLayerDisplay,
+  SILK_COLOURS,
+  saveLayerPreset,
+  themeColours,
+  updateStackupEntry,
+} from '../lib/kicad/board-appearance';
 import { drcReport, runDrcFull } from '../lib/kicad/board-drc';
 import {
   applyStackupPreset,
@@ -26,27 +47,6 @@ import {
   TECHNICAL_LAYERS,
   validateBoardDesignSetup,
 } from '../lib/kicad/board-setup';
-import {
-  addStackupCopperLayer,
-  applyBoardTheme,
-  applyLayerPreset,
-  BOARD_THEMES,
-  builtinLayerPresets,
-  COPPER_FINISHES,
-  exportBoardTheme,
-  GRID_PRESETS,
-  magneticSnap,
-  MASK_COLOURS,
-  normalizeAppearance,
-  normalizeGrid,
-  parseBoardTheme,
-  removeStackupEntry,
-  resolveLayerDisplay,
-  saveLayerPreset,
-  SILK_COLOURS,
-  themeColours,
-  updateStackupEntry,
-} from '../lib/kicad/board-appearance';
 import { omitUndefined } from '../lib/omit-undefined';
 import { boardInput, toBoard } from './kicad-board-input';
 import { protectedProcedure, t } from './procedure';
@@ -122,19 +122,33 @@ export const setupInput = z
       .max(100)
       .optional(),
     units: z.enum(['mm', 'mil', 'inch']).optional(),
-    appearance: z.object({
-      themeId: z.string().max(64),
-      customColours: z.record(z.string().max(20), z.string().max(16)),
-      opacity: z.record(z.string().max(20), z.number().min(0).max(1)),
-      highContrast: z.boolean(),
-      soloLayer: z.string().max(20).nullable(),
-      favourites: z.array(z.string().max(20)).max(64),
-    }).optional(),
-    layerPresets: z.array(z.object({ name: z.string().max(64), visible: z.array(z.string().max(20)).max(64) })).max(100).optional(),
-    grid: z.object({
-      presetId: z.string().max(32), xMm: z.number().positive().max(100), yMm: z.number().positive().max(100),
-      magnetic: z.object({ pads: z.boolean(), trackEnds: z.boolean(), graphics: z.boolean(), origin: z.boolean() }),
-    }).optional(),
+    appearance: z
+      .object({
+        themeId: z.string().max(64),
+        customColours: z.record(z.string().max(20), z.string().max(16)),
+        opacity: z.record(z.string().max(20), z.number().min(0).max(1)),
+        highContrast: z.boolean(),
+        soloLayer: z.string().max(20).nullable(),
+        favourites: z.array(z.string().max(20)).max(64),
+      })
+      .optional(),
+    layerPresets: z
+      .array(z.object({ name: z.string().max(64), visible: z.array(z.string().max(20)).max(64) }))
+      .max(100)
+      .optional(),
+    grid: z
+      .object({
+        presetId: z.string().max(32),
+        xMm: z.number().positive().max(100),
+        yMm: z.number().positive().max(100),
+        magnetic: z.object({
+          pads: z.boolean(),
+          trackEnds: z.boolean(),
+          graphics: z.boolean(),
+          origin: z.boolean(),
+        }),
+      })
+      .optional(),
     origin: z.tuple([z.number(), z.number()]).optional(),
     auxOrigin: z.tuple([z.number(), z.number()]).optional(),
     gridOrigin: z.tuple([z.number(), z.number()]).optional(),
@@ -228,59 +242,103 @@ export const kicadSetupRouter = t.router({
       return { markers, ...(input.report ? { report: drcReport(markers, input.report) } : {}) };
     }),
   appearanceCatalogue: protectedProcedure.query(() => ({
-    themes: BOARD_THEMES, gridPresets: GRID_PRESETS,
-    copperFinishes: COPPER_FINISHES, maskColours: MASK_COLOURS, silkColours: SILK_COLOURS,
+    themes: BOARD_THEMES,
+    gridPresets: GRID_PRESETS,
+    copperFinishes: COPPER_FINISHES,
+    maskColours: MASK_COLOURS,
+    silkColours: SILK_COLOURS,
     technicalLayers: TECHNICAL_LAYERS,
   })),
   resolveDisplay: protectedProcedure
-    .input(z.object({ setup: setupInput, hidden: z.array(z.string().max(20)).max(64).default([]), activeLayer: z.string().max(20).optional() }))
+    .input(
+      z.object({
+        setup: setupInput,
+        hidden: z.array(z.string().max(20)).max(64).default([]),
+        activeLayer: z.string().max(20).optional(),
+      }),
+    )
     .mutation(({ input }) => {
       const setup = toSetup(input.setup);
       return {
-        appearance: normalizeAppearance(setup.appearance), grid: normalizeGrid(setup.grid),
+        appearance: normalizeAppearance(setup.appearance),
+        grid: normalizeGrid(setup.grid),
         colours: themeColours(setup),
-        display: Object.fromEntries(boardLayersForSetup(setup).map((layer) => [
-          layer.name, resolveLayerDisplay(setup, layer.name, omitUndefined({ hidden: input.hidden, activeLayer: input.activeLayer })),
-        ])),
+        display: Object.fromEntries(
+          boardLayersForSetup(setup).map((layer) => [
+            layer.name,
+            resolveLayerDisplay(
+              setup,
+              layer.name,
+              omitUndefined({ hidden: input.hidden, activeLayer: input.activeLayer }),
+            ),
+          ]),
+        ),
         presets: [...builtinLayerPresets(setup), ...(setup.layerPresets ?? [])],
       };
     }),
   layerPreset: protectedProcedure
-    .input(z.object({ setup: setupInput, name: z.string().max(64), hidden: z.array(z.string().max(20)).max(64).optional() }))
+    .input(
+      z.object({
+        setup: setupInput,
+        name: z.string().max(64),
+        hidden: z.array(z.string().max(20)).max(64).optional(),
+      }),
+    )
     .mutation(({ input }) => {
       const setup = toSetup(input.setup);
       if (input.hidden) return setupSummary(saveLayerPreset(setup, input.name, input.hidden));
-      const preset = [...builtinLayerPresets(setup), ...(setup.layerPresets ?? [])].find((entry) => entry.name === input.name);
+      const preset = [...builtinLayerPresets(setup), ...(setup.layerPresets ?? [])].find(
+        (entry) => entry.name === input.name,
+      );
       if (!preset) throw new Error(`Unknown layer preset ${input.name}`);
       return { preset, hidden: applyLayerPreset(setup, preset) };
     }),
   magneticSnap: protectedProcedure
-    .input(z.object({ board: boardInput, setup: setupInput, point: z.tuple([z.number(), z.number()]), radiusMm: z.number().min(0).max(50).default(1) }))
-    .mutation(({ input }) => magneticSnap(toBoard(input.board), toSetup(input.setup), input.point, input.radiusMm)),
+    .input(
+      z.object({
+        board: boardInput,
+        setup: setupInput,
+        point: z.tuple([z.number(), z.number()]),
+        radiusMm: z.number().min(0).max(50).default(1),
+      }),
+    )
+    .mutation(({ input }) =>
+      magneticSnap(toBoard(input.board), toSetup(input.setup), input.point, input.radiusMm),
+    ),
   themeExport: protectedProcedure
     .input(z.object({ setup: setupInput, name: z.string().max(64).default('Custom') }))
     .mutation(({ input }) => ({ text: exportBoardTheme(toSetup(input.setup), input.name) })),
   themeImport: protectedProcedure
     .input(z.object({ setup: setupInput, text: z.string().max(100_000) }))
-    .mutation(({ input }) => setupSummary(applyBoardTheme(toSetup(input.setup), parseBoardTheme(input.text)))),
+    .mutation(({ input }) =>
+      setupSummary(applyBoardTheme(toSetup(input.setup), parseBoardTheme(input.text))),
+    ),
   stackupOp: protectedProcedure
-    .input(z.object({
-      setup: setupInput,
-      op: z.enum(['update', 'addCopper', 'remove']),
-      index: z.number().int().min(0).max(80).optional(),
-      patch: z.object({
-        name: z.string().max(64).optional(), material: z.string().max(64).optional(),
-        thicknessMm: z.number().positive().max(10).optional(),
-        epsilonR: z.number().positive().max(100).optional(), lossTangent: z.number().min(0).max(1).optional(),
-      }).optional(),
-    }))
+    .input(
+      z.object({
+        setup: setupInput,
+        op: z.enum(['update', 'addCopper', 'remove']),
+        index: z.number().int().min(0).max(80).optional(),
+        patch: z
+          .object({
+            name: z.string().max(64).optional(),
+            material: z.string().max(64).optional(),
+            thicknessMm: z.number().positive().max(10).optional(),
+            epsilonR: z.number().positive().max(100).optional(),
+            lossTangent: z.number().min(0).max(1).optional(),
+          })
+          .optional(),
+      }),
+    )
     .mutation(({ input }) => {
       const setup = toSetup(input.setup);
       if (input.op === 'addCopper') return setupSummary(addStackupCopperLayer(setup));
       if (input.index === undefined) throw new Error('stackupOp needs an entry index');
-      return setupSummary(input.op === 'remove'
-        ? removeStackupEntry(setup, input.index)
-        : updateStackupEntry(setup, input.index, omitUndefined(input.patch ?? {})));
+      return setupSummary(
+        input.op === 'remove'
+          ? removeStackupEntry(setup, input.index)
+          : updateStackupEntry(setup, input.index, omitUndefined(input.patch ?? {})),
+      );
     }),
   statistics: protectedProcedure.input(z.object({ board: boardInput })).mutation(({ input }) => {
     const board = toBoard(input.board);

@@ -35,6 +35,12 @@ import {
   ratsnest,
   serializeBoard,
 } from '@/lib/kicad/board';
+import {
+  magneticSnap,
+  normalizeGrid,
+  resolveLayerDisplay,
+  themeColours,
+} from '@/lib/kicad/board-appearance';
 import { drcReport, runDrcFull } from '@/lib/kicad/board-drc';
 import { expandGraphicForPlot, originMarkers } from '@/lib/kicad/board-graphics';
 import {
@@ -165,7 +171,16 @@ export function BoardEditor({
     }));
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [probeFootprintUuid]);
-  const visible = useCallback((layer: string) => !hidden.has(layer), [hidden]);
+  const visible = useCallback(
+    (layer: string) => resolveLayerDisplay(setup, layer, { hidden, activeLayer }).visible,
+    [hidden, setup, activeLayer],
+  );
+  const displayColours = useMemo(() => {
+    const merged = { ...layerColours, ...themeColours(setup) };
+    for (const layer of Object.keys(merged))
+      merged[layer] = resolveLayerDisplay(setup, layer, { hidden, activeLayer }).colour;
+    return merged;
+  }, [layerColours, setup, hidden, activeLayer]);
 
   const patch = useCallback(
     (fn: (board: Board) => Board) => onChange(fn(board)),
@@ -514,7 +529,7 @@ export function BoardEditor({
       const settings = normalizeZoneSettings(zone);
       for (const layer of zoneLayers(zone)) {
         if (!visible(layer) || zone.polygon.length < 3) continue;
-        const colour = layerColours[layer] ?? '#888';
+        const colour = displayColours[layer] ?? '#888';
         const filled = (zone.filledPolygons ?? []).filter((entry) => entry.layer === layer);
         const trace = (polygon: Array<[number, number]>) => {
           polygon.forEach(([x, y], i) => {
@@ -609,7 +624,7 @@ export function BoardEditor({
         continue;
       }
       for (const graphic of expandGraphicForPlot(source)) {
-        ctx.strokeStyle = layerColours[graphic.layer] ?? '#aaa';
+        ctx.strokeStyle = displayColours[graphic.layer] ?? '#aaa';
         ctx.lineWidth = Math.max(1, graphic.width * view.scale);
         ctx.setLineDash(
           graphic.strokeType === 'dash'
@@ -712,7 +727,7 @@ export function BoardEditor({
       if (!visible(track.layer)) continue;
       ctx.globalAlpha = dim(track.netId) ? 0.2 : 1;
       ctx.strokeStyle =
-        track.uuid === selected ? boardTheme.selection : (layerColours[track.layer] ?? '#c83434');
+        track.uuid === selected ? boardTheme.selection : (displayColours[track.layer] ?? '#c83434');
       ctx.lineWidth = Math.max(1.5, track.width * view.scale);
       ctx.beginPath();
       ctx.moveTo(pxX(track.start[0]), pxY(track.start[1]));
@@ -742,7 +757,7 @@ export function BoardEditor({
       if (fp.layer === 'B.Cu') ctx.scale(-1, 1);
       ctx.strokeStyle = isSelected
         ? boardTheme.selection
-        : layerColours[fp.layer === 'B.Cu' ? 'B.CrtYd' : 'F.CrtYd'];
+        : displayColours[fp.layer === 'B.Cu' ? 'B.CrtYd' : 'F.CrtYd'];
       ctx.lineWidth = isSelected ? 2 * preferences.selectionWidth : 1;
       ctx.strokeRect(
         (-fp.courtyardWidth / 2) * view.scale,
@@ -752,7 +767,7 @@ export function BoardEditor({
       );
       for (const pad of fp.pads) {
         ctx.globalAlpha = dim(pad.netId) ? 0.25 : 1;
-        ctx.fillStyle = layerColours[padLayer(fp, pad)] ?? '#c83434';
+        ctx.fillStyle = displayColours[padLayer(fp, pad)] ?? '#c83434';
         const w = pad.width * view.scale;
         const h = pad.height * view.scale;
         if (pad.shape === 'circle' || pad.shape === 'oval') {
@@ -842,7 +857,7 @@ export function BoardEditor({
     cursor,
     visible,
     boardTheme,
-    layerColours,
+    displayColours,
     grid,
     preferences.fontScale,
     preferences.selectionWidth,
@@ -853,10 +868,18 @@ export function BoardEditor({
 
   const toBoard = (event: React.PointerEvent): [number, number] => {
     const rect = (event.currentTarget as HTMLElement).getBoundingClientRect();
-    return [
-      snap((event.clientX - rect.left - view.x) / view.scale),
-      snap((event.clientY - rect.top - view.y) / view.scale),
+    const raw: [number, number] = [
+      (event.clientX - rect.left - view.x) / view.scale,
+      (event.clientY - rect.top - view.y) / view.scale,
     ];
+    if (!preferences.snapToGrid) return raw;
+    const snapped = magneticSnap(
+      board,
+      { ...setup, grid: normalizeGrid(setup.grid) },
+      raw,
+      8 / view.scale,
+    );
+    return snapped.kind === 'grid' ? [snap(raw[0]), snap(raw[1])] : snapped.point;
   };
 
   const padAt = (x: number, y: number) => {
@@ -956,7 +979,13 @@ export function BoardEditor({
         />
         <ZonesSection board={board} setup={setup} onChange={onChange} />
         <GraphicsSection board={board} onChange={onChange} />
-        <BoardSetupSection board={board} setup={setup} onSetup={applySetup} />
+        <BoardSetupSection
+          board={board}
+          setup={setup}
+          onSetup={applySetup}
+          hidden={hidden}
+          onHidden={setHidden}
+        />
         {selectedFootprint && onCrossProbeSchematic && (
           <Button
             size="sm"
