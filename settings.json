@@ -283,6 +283,20 @@
           "description": "Sound cue when something fails.",
           "type": "boolean",
           "default": true
+        },
+        {
+          "key": "general.osNotificationsEnabled",
+          "label": "OS notifications",
+          "description": "Show a system notification when something finishes or fails while Dockflow is in the background. Off by default; your browser or OS will ask for permission. Quiet hours silence these too, and every notification also stays in the bell history.",
+          "type": "boolean",
+          "default": false
+        },
+        {
+          "key": "general.osNotificationsOnlyWhenAway",
+          "label": "OS notifications only when away",
+          "description": "Only show system notifications while the Dockflow window is hidden or unfocused, so you never get a banner for a toast already in front of you.",
+          "type": "boolean",
+          "default": true
         }
       ]
     },

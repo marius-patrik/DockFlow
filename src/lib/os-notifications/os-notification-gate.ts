@@ -50,10 +50,7 @@ export function setOsNotificationPreferences(preferences: OsNotificationPreferen
   if (current.enabled) armPermissionRequest();
 }
 
-export function announceOsNotification(
-  input: OsNotificationInput,
-  date: Date = new Date(),
-): void {
+export function announceOsNotification(input: OsNotificationInput, date: Date = new Date()): void {
   const api = notificationApi();
   const show = shouldShowOsNotification(
     input,

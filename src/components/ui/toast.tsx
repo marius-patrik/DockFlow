@@ -14,6 +14,7 @@ import type * as React from 'react';
 import { Button } from '@/components/ui/button';
 import { notificationAllowed } from '@/lib/notification-preferences/notification-gate';
 import { recordNotification } from '@/lib/notifications';
+import { announceOsNotification } from '@/lib/os-notifications/os-notification-gate';
 import { announceToast } from '@/lib/sound-cues/sound-gate';
 
 const toastManager = ToastPrimitive.createToastManager();
@@ -28,11 +29,19 @@ const toastManager = ToastPrimitive.createToastManager();
  * cues (UX phase 24) announce only toasts that pass this gate, on
  * add and on type change (the promise loading → success path).
  * Every add also records into the notification centre history
- * (status-bar bell), including toasts this gate suppresses.
+ * (status-bar bell), including toasts this gate suppresses. Opt-in
+ * OS notifications (UX phase 25) banner the same gate-passing
+ * toasts when the window is away; the bell record is their
+ * in-app mirror.
  */
-const suppressedToasts = new Map<string, { type?: string | undefined }>();
+const suppressedToasts = new Map<
+  string,
+  { type?: string | undefined; title?: unknown; description?: unknown }
+>();
 /** Live toast id → last type, so a cue sounds on type change only. */
 const liveToastTypes = new Map<string, string | undefined>();
+/** Live toast id → last title/description, for the OS banner on type change. */
+const liveToastContent = new Map<string, { title?: unknown; description?: unknown }>();
 let suppressedCount = 0;
 
 const toast: typeof toastManager = {
@@ -54,10 +63,20 @@ const toast: typeof toastManager = {
     announceToast(options.type);
     const id = toastManager.add(options);
     liveToastTypes.set(id, options.type);
+    liveToastContent.set(id, { title: options.title, description: options.description });
+    announceOsNotification({
+      id,
+      type: options.type,
+      title: options.title,
+      description: options.description,
+    });
     return id;
   },
   close: (id) => {
-    if (id) liveToastTypes.delete(id);
+    if (id) {
+      liveToastTypes.delete(id);
+      liveToastContent.delete(id);
+    }
     if (id && suppressedToasts.delete(id)) return;
     toastManager.close(id);
   },
@@ -70,6 +89,13 @@ const toast: typeof toastManager = {
         suppressedToasts.delete(id);
         announceToast(merged.type);
         liveToastTypes.set(id, merged.type);
+        liveToastContent.set(id, { title: merged.title, description: merged.description });
+        announceOsNotification({
+          id,
+          type: merged.type,
+          title: merged.title,
+          description: merged.description,
+        });
         toastManager.add({ ...merged, id });
       } else {
         suppressedToasts.set(id, merged);
@@ -82,12 +108,24 @@ const toast: typeof toastManager = {
       !notificationAllowed(updates.type)
     ) {
       liveToastTypes.delete(id);
+      liveToastContent.delete(id);
       toastManager.close(id);
       return;
     }
-    if (typeof updates !== 'function' && updates.type !== undefined) {
-      if (liveToastTypes.get(id) !== updates.type) announceToast(updates.type);
-      liveToastTypes.set(id, updates.type);
+    if (typeof updates !== 'function') {
+      const previous = liveToastContent.get(id) ?? {};
+      const content = {
+        title: updates.title !== undefined ? updates.title : previous.title,
+        description: updates.description !== undefined ? updates.description : previous.description,
+      };
+      liveToastContent.set(id, content);
+      if (updates.type !== undefined) {
+        if (liveToastTypes.get(id) !== updates.type) {
+          announceToast(updates.type);
+          announceOsNotification({ id, type: updates.type, ...content });
+        }
+        liveToastTypes.set(id, updates.type);
+      }
     }
     toastManager.update(id, updates);
   },

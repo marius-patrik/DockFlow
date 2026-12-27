@@ -54,9 +54,9 @@ describe('os notifications', () => {
     expect(shouldShowOsNotification({ ...done, title: '' }, away, on, at(12))).toBe(false);
     expect(shouldShowOsNotification({ ...done, title: '   ' }, away, on, at(12))).toBe(false);
     expect(shouldShowOsNotification({ ...done, title: 42 }, away, on, at(12))).toBe(false);
-    expect(shouldShowOsNotification({ type: 'error', title: 'Build failed' }, away, on, at(12))).toBe(
-      true,
-    );
+    expect(
+      shouldShowOsNotification({ type: 'error', title: 'Build failed' }, away, on, at(12)),
+    ).toBe(true);
   });
 
   test('only-when-away: visible+focused stays silent, either alone banners', () => {

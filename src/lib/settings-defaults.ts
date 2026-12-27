@@ -26,6 +26,8 @@ export const SETTING_DEFAULTS: Record<string, unknown> = {
   'general.soundMessage': true,
   'general.soundWarning': true,
   'general.soundError': true,
+  'general.osNotificationsEnabled': false,
+  'general.osNotificationsOnlyWhenAway': true,
   'general.sidebarSection': 'files',
   'general.explorerOpenEditors': false,
   'general.explorerOutline': false,

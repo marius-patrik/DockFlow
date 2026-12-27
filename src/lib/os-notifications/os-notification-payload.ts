@@ -27,7 +27,9 @@ export function osNotificationPayload(input: OsNotificationInput): OsNotificatio
   return {
     title,
     body: collapse(input.description, 240),
-    tag: input.id ? `dockflow-toast-${input.id}` : `dockflow-toast-${input.type ?? 'info'}-${title}`,
+    tag: input.id
+      ? `dockflow-toast-${input.id}`
+      : `dockflow-toast-${input.type ?? 'info'}-${title}`,
     silent: true,
   };
 }
