@@ -108,7 +108,20 @@ outline/enclosure profile import, IDF 3.0 `.emn`/`.emp` export +
 image import scaled to mm; every importer returns a mapped/
 approximated/dropped conversion report; `src/lib/kicad/eagle-import.ts`
 + `import-export.ts` + `interchange.ts`, `kicad.transfer.*` MCP tools
-(181 kicad tools), Transfer sub-editor tab)
+(181 kicad tools), Transfer sub-editor tab) + slice 17 (libraries +
+content manager §11: `sym-lib-table`/`fp-lib-table` parse/serialize
+with nickname/URI/type/options/description/visibility, global vs
+project precedence with shadow reporting, add from
+file/directory/URL/git, integrity check (duplicates, missing,
+kind mismatch), official KiCad library index bundled as data,
+unified symbol/footprint catalogue search across fields with
+parametric filters (engineering ranges), favourites/recent usage,
+datasheet/3D presence indicators, embedded library copies, PCM
+repository metadata parse + SSRF-guarded fetch, install/update/
+remove planning with KiCad-version compatibility, update checks,
+legacy `.lib`/`.mod` migration; `src/lib/kicad/library-manager.ts`
++ `library-legacy.ts`, `kicad.libraries.*` MCP tools (201 kicad
+tools), Libraries sub-editor tab)
 implemented
 2026-12-27; tracked in
 `docs/parity/kicad.md`. Positive statements only;

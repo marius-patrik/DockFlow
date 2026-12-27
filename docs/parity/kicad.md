@@ -590,23 +590,23 @@
 
 ## 11. Libraries and Content Manager
 
-- [ ] Official KiCad symbol libraries bundled and searchable
-- [ ] Official KiCad footprint libraries bundled and searchable
-- [ ] Official 3D model library linked to footprints
-- [ ] Library table editor: nickname, URI, type, options, visibility
-- [ ] Global vs project library tables with precedence
-- [ ] Add library from file, directory, URL, or git repository
-- [ ] Plugin and Content Manager (PCM): browse repositories
-- [ ] PCM install/update/remove: symbol, footprint, 3D, plugin packages
-- [ ] PCM package metadata: versions, KiCad compatibility, licence
-- [ ] Library update notifications and one-click update
-- [ ] Symbol/footprint chooser with parametric filtering by fields
-- [ ] Library search across fields (value, MPN, description, keywords)
-- [ ] Favourites and recently used libraries/symbols/footprints
-- [ ] Library integrity check: missing files, duplicate nicknames
-- [ ] Migrate legacy libraries (`.lib`, `.mod`) to current formats
-- [ ] Embedded library copies for project portability (§2 symbols)
-- [ ] Datasheet and 3D model presence indicators in choosers
+- [ ] Official KiCad symbol libraries bundled and searchable (slice 17: official nickname/URI index bundled + searchable, contents load via file/URL/git add; full library content bundle remains)
+- [ ] Official KiCad footprint libraries bundled and searchable (slice 17: index bundled, see symbol note)
+- [ ] Official 3D model library linked to footprints (slice 17: footprint model paths + presence indicators; model content bundle remains)
+- [x] Library table editor: nickname, URI, type, options, visibility
+- [x] Global vs project library tables with precedence
+- [x] Add library from file, directory, URL, or git repository
+- [x] Plugin and Content Manager (PCM): browse repositories
+- [x] PCM install/update/remove: symbol, footprint, 3D, plugin packages
+- [x] PCM package metadata: versions, KiCad compatibility, licence
+- [x] Library update notifications and one-click update
+- [x] Symbol/footprint chooser with parametric filtering by fields
+- [x] Library search across fields (value, MPN, description, keywords)
+- [x] Favourites and recently used libraries/symbols/footprints
+- [x] Library integrity check: missing files, duplicate nicknames
+- [x] Migrate legacy libraries (`.lib`, `.mod`) to current formats
+- [x] Embedded library copies for project portability (§2 symbols)
+- [x] Datasheet and 3D model presence indicators in choosers
 
 ## 12. Python Scripting, Plugins, and CLI
 
