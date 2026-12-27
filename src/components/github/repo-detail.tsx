@@ -64,6 +64,7 @@ import {
   ThreadFilterBar,
   type ThreadFilterValue,
 } from './thread-discovery';
+import { WikiTab } from './wiki';
 
 const TABS: Array<[GitHubRepoTab, string]> = [
   ['overview', 'Overview'],
@@ -74,6 +75,7 @@ const TABS: Array<[GitHubRepoTab, string]> = [
   ['issues', 'Issues'],
   ['pulls', 'Pull requests'],
   ['discussions', 'Discussions'],
+  ['wiki', 'Wiki'],
   ['actions', 'Actions'],
   ['releases', 'Releases'],
   ['security', 'Security'],
@@ -522,6 +524,10 @@ export function RepoDetail({
 
         <TabsContent value="discussions" className="flex min-h-0 flex-1 flex-col">
           <DiscussionsTab fullName={fullName} navigate={navigate} />
+        </TabsContent>
+
+        <TabsContent value="wiki" className="flex min-h-0 flex-1 flex-col">
+          <WikiTab fullName={fullName} />
         </TabsContent>
 
         <TabsContent value="actions" className="flex min-h-0 flex-1 flex-col">
