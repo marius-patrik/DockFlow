@@ -31,6 +31,7 @@ import { resolveTransientMotion } from '@/lib/transient-motion';
 import { resolveToastPosition } from '@/lib/toast/resolve-toast-position';
 import { resolveUiScale } from '@/lib/ui-scale/resolve-ui-scale';
 import { formatWindowTitle } from '@/lib/workbench-options/format-window-title';
+import { resolveEditorShowTabs } from '@/lib/workbench-options/resolve-editor-show-tabs';
 import { resolveWorkbenchOptions } from '@/lib/workbench-options/resolve-workbench-options';
   activeFilePathFromPanelId,
   type OmnibarLocation,
@@ -571,6 +572,11 @@ export function applySettings(unmigratedValues: SettingsValues): void {
       ? merged['editor.previewTabItalic']
       : previousValues['editor.previewTabItalic'];
   document.documentElement.dataset.previewTabItalic = previewTabItalicRaw === false ? 'off' : 'on';
+  const showTabsRaw =
+    'workbench.editorShowTabs' in values
+      ? merged['workbench.editorShowTabs']
+      : previousValues['workbench.editorShowTabs'];
+  document.documentElement.dataset.showTabs = resolveEditorShowTabs(showTabsRaw);
 
   // A legacy tabStyle in the patch also carries its migrated highlight
   // (merged), even when the patch itself has no highlightStyle key.

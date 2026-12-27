@@ -18,6 +18,7 @@ import {
   panelTitle,
   useDockAreaState,
 } from '@/lib/layout';
+import { useSetting } from '@/lib/settings';
 import { useTRPC } from '@/lib/trpc';
 import { useAppStore } from '@/store/app-store';
 
@@ -68,6 +69,7 @@ export function EmptyWorkspace({ onOpenPalette }: { onOpenPalette: () => void })
   const sidebarBinding = useBindingLabel('view.toggle-sidebar');
   const terminalBinding = useBindingLabel('view.toggle-secondary-panel');
   const zenBinding = useBindingLabel('view.toggle-zen');
+  const walkthroughsOpenOnInstall = useSetting('workbench.walkthroughsOpenOnInstall') !== false;
   const location = useAppStore((state) => state.secondaryLocation);
   const sidebarSide = useAppStore((state) => state.secondarySidebarSide);
   const recentFiles = useAppStore((state) => state.recentFiles);
@@ -223,12 +225,12 @@ export function EmptyWorkspace({ onOpenPalette }: { onOpenPalette: () => void })
               )}
             </div>
           </>
-        ) : (
+        ) : walkthroughsOpenOnInstall ? (
           <>
             <OnboardingProfilePicker />
             <SetupChecklist />
           </>
-        )}
+        ) : null}
       </div>
       <div
         data-empty-watermark

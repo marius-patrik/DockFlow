@@ -1279,6 +1279,60 @@
             { "value": "never", "label": "Never" },
             { "value": "windowed", "label": "Windowed only" }
           ]
+        },
+        {
+          "key": "window.titleBarStyle",
+          "label": "Title bar style",
+          "description": "Custom title bar, or native (no custom bar; the window frame owns it). Shell layout edit mode always shows the custom bar.",
+          "type": "select",
+          "default": "custom",
+          "options": [
+            { "value": "custom", "label": "Custom" },
+            { "value": "native", "label": "Native" }
+          ]
+        },
+        {
+          "key": "workbench.editorShowTabs",
+          "label": "Editor tabs",
+          "description": "Show all tabs, only the active tab (pinned tabs stay), or no tab strip.",
+          "type": "select",
+          "default": "multiple",
+          "options": [
+            { "value": "multiple", "label": "Multiple" },
+            { "value": "single", "label": "Single (active only)" },
+            { "value": "none", "label": "None" }
+          ]
+        },
+        {
+          "key": "workbench.editorActionsLocation",
+          "label": "Editor actions location",
+          "description": "Where panel actions live: default (global toolbar with per-panel fallback), title bar only, or hidden.",
+          "type": "select",
+          "default": "default",
+          "options": [
+            { "value": "default", "label": "Default" },
+            { "value": "titleBar", "label": "Title bar" },
+            { "value": "hidden", "label": "Hidden" }
+          ]
+        },
+        {
+          "key": "workbench.productIconTheme",
+          "label": "Product icon theme",
+          "description": "Product (UI) icon pack. Default follows the appearance UI icon pack; animated/static override it.",
+          "type": "select",
+          "default": "default",
+          "options": [
+            { "value": "default", "label": "Default (follow UI icon pack)" },
+            { "value": "animated", "label": "Animated" },
+            { "value": "static", "label": "Static" }
+          ]
+        },
+        {
+          "key": "workbench.walkthroughsOpenOnInstall",
+          "label": "Walkthroughs on first run",
+          "description": "Show the onboarding profile picker and setup checklist in a fresh empty workspace.",
+          "type": "boolean",
+          "default": true
         }
       ]
     },

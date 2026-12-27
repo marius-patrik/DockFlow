@@ -112,6 +112,12 @@ export const WHATS_NEW: WhatsNewEntry[] = [
   {
     date: '2026-12-27',
     title:
+      'Workbench chrome settings: native title bar style, editor tabs multiple/single/none, editor actions in the title bar only or hidden, product icon theme override, and walkthroughs on first run on/off',
+    surface: 'Settings → Layout / Workspace',
+  },
+  {
+    date: '2026-12-27',
+    title:
       'PCB schematic wiring: draw wires orthogonal, at 45 degrees or free-angle with endpoint snapping and automatic junction dots, draw thick buses with aliases and bus entries so DATA[0..7] members connect, place local/global/hierarchical labels with shapes, and colour nets from the new Wiring section',
     surface: 'PCB',
   },

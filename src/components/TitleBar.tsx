@@ -3,6 +3,7 @@ import { ShellRegion } from '@/components/ShellLayout';
 import { useSetting } from '@/lib/settings';
 import { isShellRegionHidden } from '@/lib/shell-layout';
 import { resolveCustomTitleBarVisibility } from '@/lib/workbench-options/resolve-custom-title-bar-visibility';
+import { resolveTitleBarStyle } from '@/lib/workbench-options/resolve-title-bar-style';
 import { useAppStore } from '@/store/app-store';
 
 /**
@@ -14,11 +15,14 @@ import { useAppStore } from '@/store/app-store';
  * `window.customTitleBarVisibility` composes on top: `never` hides the
  * bar, `windowed` hides it while fullscreen, `auto` is stock; edit
  * mode always shows it so it stays configurable.
+ * `window.titleBarStyle: native` also hides the custom bar (the
+ * window frame owns it), composing the same way.
  */
 export function TitleBar() {
   const hidden = useAppStore((state) => isShellRegionHidden(state.shellLayout, 'titlebar'));
   const editMode = useAppStore((state) => state.shellEditMode);
   const visibility = resolveCustomTitleBarVisibility(useSetting('window.customTitleBarVisibility'));
+  const titleBarStyle = resolveTitleBarStyle(useSetting('window.titleBarStyle'));
   const [fullscreen, setFullscreen] = useState(
     () => typeof document !== 'undefined' && Boolean(document.fullscreenElement),
   );
@@ -27,7 +31,10 @@ export function TitleBar() {
     document.addEventListener('fullscreenchange', onChange);
     return () => document.removeEventListener('fullscreenchange', onChange);
   }, []);
-  const settingHidden = visibility === 'never' || (visibility === 'windowed' && fullscreen);
+  const settingHidden =
+    titleBarStyle === 'native' ||
+    visibility === 'never' ||
+    (visibility === 'windowed' && fullscreen);
   if ((hidden || settingHidden) && !editMode) return null;
   return (
     <header className="relative z-20 flex h-(--titlebar-height-px) shrink-0 items-center bg-(--titlebar-background) px-(--shell-spacing) text-(--titlebar-foreground) border-b border-(--titlebar-border) select-none">
