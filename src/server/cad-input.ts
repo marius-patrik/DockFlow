@@ -502,9 +502,7 @@ const featureInput = z.discriminatedUnion('kind', [
   z.object({
     ...solidBase,
     kind: z.literal('ruledSurface'),
-    sections: z
-      .array(z.object({ sketchId: featureId, z: num, scale: num.optional() }))
-      .length(2),
+    sections: z.array(z.object({ sketchId: featureId, z: num, scale: num.optional() })).length(2),
     directionType: z.enum(['normal', 'tangent', 'sweep']).optional(),
     operation,
   }),

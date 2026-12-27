@@ -117,6 +117,7 @@ import {
   resolveSketchFrame,
   setEntityRole,
 } from '../src/lib/cad/sketch-planes';
+import { continuityReport, resolveSurface } from '../src/lib/cad/surface';
 import {
   CAD_FEATURE_MATRIX,
   CAD_FIXTURES,
@@ -2814,10 +2815,8 @@ check(
   );
   check(
     'align resolution translation',
-    resolveAlign(
-      { axis: 'z', face: 'min', target: 20 },
-      { min: [-25, -15, 0], max: [25, 15, 10] },
-    ).translation[2] === 20,
+    resolveAlign({ axis: 'z', face: 'min', target: 20 }, { min: [-25, -15, 0], max: [25, 15, 10] })
+      .translation[2] === 20,
   );
   const drafted = await volumeOf([
     boxFeature,
@@ -2890,6 +2889,129 @@ check(
     'align centroid z at 25',
     Math.abs(aligned.mass.centroid[2] - 25) < 1e-6,
     `(${aligned.mass.centroid[2]})`,
+  );
+}
+
+// Slice 32 (§5 surface depth): sweep with rails, guide-point patch,
+// ruled, trim/extend/split, surface fillet — analytic areas.
+{
+  check(
+    'surface resolution + continuity',
+    resolveSurface({
+      kind: 'surfaceSweep',
+      path: [
+        [0, 0, 0],
+        [0, 0, 30],
+      ],
+      railScale: 2,
+    }).warnings.length === 0 && continuityReport({}).grade === 'G2',
+  );
+  const swept = await volumeOf([
+    lineSketch,
+    {
+      id: 'ss32',
+      kind: 'surfaceSweep',
+      name: 'Surface sweep',
+      sketchId: 'ls',
+      path: [
+        [0, 0, 0],
+        [0, 0, 5],
+      ],
+      operation: 'new',
+    },
+  ]);
+  check('surface sweep area', Math.abs(swept.mass.area - 50) < 1e-6, `(${swept.mass.area})`);
+  const guided = await volumeOf([
+    lineSketch,
+    {
+      id: 'ss32b',
+      kind: 'surfaceSweep',
+      name: 'Guided sweep',
+      sketchId: 'ls',
+      path: [
+        [0, 0, 0],
+        [0, 0, 5],
+      ],
+      railScale: 2,
+      operation: 'new',
+    },
+  ]);
+  check('guide-rail sweep area', Math.abs(guided.mass.area - 75) < 1e-6, `(${guided.mass.area})`);
+  const domed = await volumeOf([
+    rectSketch,
+    {
+      id: 'pa32',
+      kind: 'patch',
+      name: 'Guide patch',
+      sketchId: 'rs',
+      z: 0,
+      edgeCondition: 'tangent',
+      guidePoints: [[0, 0, 10]],
+      operation: 'new',
+    },
+  ]);
+  check('guide-point patch domes', domed.mass.area > 400, `(${domed.mass.area})`);
+  check(
+    'guide-point patch crown height',
+    Math.abs(domed.mass.bbox.max[2] - 10) < 1e-6,
+    `(${domed.mass.bbox.max[2]})`,
+  );
+  const ruled = await volumeOf([
+    lineSketch,
+    {
+      id: 'ru32',
+      kind: 'ruledSurface',
+      name: 'Ruled',
+      sections: [
+        { sketchId: 'ls', z: 0, scale: 1 },
+        { sketchId: 'ls', z: 5, scale: 2 },
+      ],
+      directionType: 'normal',
+      operation: 'new',
+    },
+  ]);
+  check('ruled surface area', Math.abs(ruled.mass.area - 75) < 1e-6, `(${ruled.mass.area})`);
+  const trimmed = await volumeOf([
+    rectSketch,
+    { id: 'pa32b', kind: 'patch', name: 'Patch', sketchId: 'rs', z: 0, operation: 'new' },
+    { id: 'tr32', kind: 'trimSurface', name: 'Trim', plane: 'YZ', offset: 0, keep: 'positive' },
+  ]);
+  check(
+    'trim surface halves patch',
+    Math.abs(trimmed.mass.area - 200) < 1e-6,
+    `(${trimmed.mass.area})`,
+  );
+  const extended = await volumeOf([
+    rectSketch,
+    { id: 'pa32c', kind: 'patch', name: 'Patch', sketchId: 'rs', z: 0, operation: 'new' },
+    { id: 'ex32', kind: 'extendSurface', name: 'Extend', distance: 5, extensionType: 'natural' },
+  ]);
+  // 20x20 patch extended 5 each side -> 30x30.
+  check(
+    'extend surface area',
+    Math.abs(extended.mass.area - 900) < 1e-3,
+    `(${extended.mass.area})`,
+  );
+  const splitSheet = await volumeOf([
+    rectSketch,
+    { id: 'pa32d', kind: 'patch', name: 'Patch', sketchId: 'rs', z: 0, operation: 'new' },
+    { id: 'sp32', kind: 'splitSurface', name: 'Split', plane: 'YZ', offset: 0 },
+  ]);
+  check(
+    'split surface keeps area',
+    Math.abs(splitSheet.mass.area - 400) < 1e-6,
+    `(${splitSheet.mass.area})`,
+  );
+  const filleted = await volumeOf([
+    { ...boxFeature, size: [10, 10, 10], origin: [0, 0, 5] },
+    { id: 'un32', kind: 'unstitch', name: 'Unstitch' },
+    { id: 'st32', kind: 'stitch', name: 'Stitch', tolerance: 0.001 },
+    { id: 'sf32', kind: 'surfaceFillet', name: 'Surface fillet', radius: 1 },
+  ]);
+  check(
+    'surface fillet reduces volume',
+    filleted.mass.volume < 1000 && filleted.mass.volume > 900,
+    `(${filleted.mass.volume})`,
   );
 }
 
@@ -3086,6 +3208,14 @@ for (const name of [
   'dockflow_cad_modify_resolveMove',
   'dockflow_cad_modify_resolveAlign',
   'dockflow_cad_modify_resolveCombine',
+  'dockflow_cad_surface_catalogue',
+  'dockflow_cad_surface_resolve',
+  'dockflow_cad_surface_continuity',
+  'dockflow_cad_surface_zebra',
+  'dockflow_cad_surface_project',
+  'dockflow_cad_surface_wrap',
+  'dockflow_cad_surface_silhouette',
+  'dockflow_cad_surface_browser',
 ]) {
   check(`mcp tool ${name}`, tools.includes(name));
 }

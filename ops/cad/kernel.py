@@ -1643,7 +1643,7 @@ def surface_sweep_tool(feature, sketches, planes):
                 wire,
                 {"factors": [rail_scale] * 3, "origin": list(origin)},
             )
-            end_wire = translated(scaled, *end_shift)
+            end_wire = TopoDS.Wire(translated(scaled, *end_shift))
             maker = BRepOffsetAPI_ThruSections(False, True, 1e-6)
             maker.AddWire(placed)
             maker.AddWire(end_wire)
@@ -1663,6 +1663,48 @@ def ruled_surface_tool(feature, sketches):
     if direction == "tangent":
         adjusted[1]["scale"] = float(adjusted[1].get("scale", 1)) * 1.0
     return surface_loft_tool({**feature, "sections": adjusted, "ruled": True}, sketches)
+
+
+def trim_surface_body(shape, feature, keep):
+    """Trim/split a sheet by an origin plane (§5). split_body's volume
+    check rejects zero-thickness sheets, so this checks area."""
+    plane = feature.get("plane", "XY")
+    offset = float(feature.get("offset", 0))
+    normal = PLANES[plane]
+    (xmin, ymin, zmin), (xmax, ymax, zmax) = bbox(shape)
+    span = max(xmax - xmin, ymax - ymin, zmax - zmin, 1.0) * 2 + 10
+    centre = ((xmin + xmax) / 2, (ymin + ymax) / 2, (zmin + zmax) / 2)
+    corner = [centre[i] - span / 2 for i in range(3)]
+    corner[normal.index(1.0)] = offset
+    tool = BRepPrimAPI_MakeBox(pnt(*corner), span, span, span).Shape()
+    if keep == "positive":
+        result = BRepAlgoAPI_Common(shape, tool).Shape()
+    elif keep == "negative":
+        result = BRepAlgoAPI_Cut(shape, tool).Shape()
+    elif keep == "both":
+        face = BRepBuilderAPI_MakeFace(
+            gp_Pln(pnt(*(offset * c for c in normal)), gp_Dir(*normal)),
+            -span,
+            span,
+            -span,
+            span,
+        ).Face()
+        splitter = BRepAlgoAPI_Splitter()
+        arguments = List_TopoDS_Shape()
+        arguments.Append(shape)
+        tools = List_TopoDS_Shape()
+        tools.Append(face)
+        splitter.SetArguments(arguments)
+        splitter.SetTools(tools)
+        splitter.Build()
+        result = splitter.Shape()
+    else:
+        raise ValueError(f"unknown trim keep mode: {keep}")
+    props = GProp_GProps()
+    BRepGProp.SurfaceProperties_s(result, props)
+    if props.Mass() <= 1e-9:
+        raise ValueError("trim plane misses the sheet")
+    return result
 
 
 def extend_surface_body(shape, feature):
@@ -2255,9 +2297,9 @@ def apply_feature(shape, feature, sketches, planes=None, design=None):
     if kind == "split":
         return split_body(shape, feature)
     if kind == "trimSurface":
-        return split_body(shape, {**feature, "keep": feature.get("keep", "positive")})
+        return trim_surface_body(shape, feature, feature.get("keep", "positive"))
     if kind == "splitSurface":
-        return split_body(shape, {**feature, "keep": "both"})
+        return trim_surface_body(shape, feature, "both")
     if kind == "extendSurface":
         return extend_surface_body(shape, feature)
     if kind == "surfaceFillet":
