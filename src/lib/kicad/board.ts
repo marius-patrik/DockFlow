@@ -8,6 +8,12 @@
 
 import { compileNets, newUuid, type Schematic } from './schematic';
 import {
+  normalizePageSetup,
+  type PageSetup,
+  pageSetupToSexpr,
+  parsePageSetup,
+} from './schematic-graphics';
+import {
   atom,
   childList,
   childLists,
@@ -233,6 +239,8 @@ export interface Board {
   origins?: { board: [number, number]; drill: [number, number] } | undefined;
   /** Item groups (slice 37); absent = none. */
   groups?: BoardGroup[] | undefined;
+  /** Page setup + title block (slice 41); absent = A4, empty block. */
+  pageSetup?: PageSetup | undefined;
 }
 
 export const DEFAULT_LAYERS: BoardLayer[] = [
@@ -925,6 +933,7 @@ export function parseBoard(text: string): Board {
   const board = emptyBoard();
   const general = childList(root, 'general');
   if (general) board.thickness = num(childList(general, 'thickness'), 1) || 1.6;
+  board.pageSetup = parsePageSetup(root);
   const layersNode = childList(root, 'layers');
   if (layersNode) {
     board.layers = layersNode.items
@@ -1424,7 +1433,9 @@ export function serializeBoard(board: Board): string {
       list(atom('thickness'), atom(f(board.thickness))),
       list(atom('legacy_teardrops'), atom('no')),
     ),
-    list(atom('paper'), str('A4')),
+    ...pageSetupToSexpr(board.pageSetup ?? normalizePageSetup(undefined)).filter(
+      (node) => headOf(node) === 'paper' || headOf(node) === 'title_block',
+    ),
     list(
       atom('layers'),
       ...board.layers.map((layer) => list(atom(layer.id), str(layer.name), atom(layer.type))),
