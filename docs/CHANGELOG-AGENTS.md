@@ -4878,3 +4878,12 @@ Older entries: `docs/maintenance-log-archive.md`.
   `src/server/sheet-structure-procedures.ts` (auto-MCP), Cells &
   sheets sidebar section EN/CS/SK, tab-colour xlsx round-trip.
   15 parity boxes flipped (73 checked / 781 open).
+- 2026-12-27: Sheet slice 11 Home Font/Alignment/Number formatting
+  (docs/plans/sheet-format.md): pure engine src/lib/sheet-format.ts
+  (font/underline variants/baseline/colours, border presets + diagonals,
+  alignment/indent/orientation/direction, merge modes, number-format
+  catalogue + preview renderer, clear formats), sheet.format/mergeCells/
+  unmergeCells/formatCatalogue/numberFormatPreview auto-MCP, Format
+  sidebar section EN/CS/SK, xlsx style round-trip incl. borders and
+  flat ht/vt/tb alignment (fixes nested-al shape Univer never read).
+  39 parity boxes flipped (112 checked / 742 open).
