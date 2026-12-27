@@ -1,4 +1,5 @@
 import { type LatticeDeformContext, latticeDeformMesh } from './evaluate-lattice';
+import { evaluateGeometryGroup } from './geometry-nodes';
 import { applyMeshOperator, faceNormal } from './mesh-operators';
 import type { BlenderMesh, BlenderModifier, Vec3 } from './scene-types';
 
@@ -269,6 +270,15 @@ export function evaluateModifier(
         factor: Math.max(0, Math.min(1, modifier.factor)),
         repeat: Math.max(1, Math.min(100, Math.floor(modifier.iterations))),
       });
+    case 'geometryNodes': {
+      const document = context?.document;
+      const group = document?.geometryNodeGroups?.find((g) => g.id === modifier.groupId);
+      if (!document || !group) return clone(mesh);
+      return evaluateGeometryGroup(document, group, mesh, {
+        object: context?.object ?? null,
+        inputs: modifier.inputs,
+      }).mesh;
+    }
   }
 }
 
@@ -307,5 +317,7 @@ export const defaultModifier = (type: BlenderModifier['type'], id: string): Blen
       return { ...base, type };
     case 'smooth':
       return { ...base, type, factor: 0.5, iterations: 1 };
+    case 'geometryNodes':
+      return { ...base, name: 'Geometry Nodes', type, groupId: null, inputs: {} };
   }
 };

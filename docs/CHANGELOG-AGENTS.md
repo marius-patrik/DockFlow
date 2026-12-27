@@ -4696,3 +4696,47 @@ Older entries: `docs/maintenance-log-archive.md`.
   region container after per-surface blocks, bar heights global;
   plan `docs/plans/styling-region-density.md`, unit tests
   `tests/unit/region-density.test.ts`.
+- 2026-12-27: Blender parity slice 26 world + light shader nodes
+  (§8): `worlds` data-blocks + `activeWorldId` (multiple worlds,
+  fake user, mist), Background/World Output/Light Output/Light
+  Falloff/IES catalogue nodes, ray-path samples (Light Path
+  camera/shadow/diffuse split), node groups in world/light trees,
+  viewport background/hemisphere + bake environment/indirect from
+  the active world, baking samples node lights per distance,
+  World & light shader sidebar section with tree editors;
+  `blender.worlds/worldEvaluate/worldOperator/lightEvaluate/
+  lightTreeOperator` auto-MCP. Unit tests 11/11, blender-smoke
+  all ok. Compound parity boxes stay unchecked (715 open), §8
+  annotated.
+- 2026-12-27: Blender parity slice 27 geometry nodes core (§9,
+  stacked on slice 26): `geometryNodeGroups` data-blocks +
+  `geometryNodes` modifier (exposed interface inputs in the stack,
+  viewport echo + glTF applied), 56-node catalogue, point/face/
+  instance field evaluation with implicit conversion, seeded
+  distribute-points/instance-on-points/realize, named attributes,
+  viewer/warning, spreadsheet + warnings + per-node counts,
+  Geometry Nodes sidebar section; `blender.geometryNodeGroups/
+  geometryNodeEvaluate/geometryNodeOperator` auto-MCP. Also removed
+  a stray duplicate `lattice` case in `defaultModifier`. Unit
+  tests 11/11; blender-smoke geometry + MCP checks ok (slice-26
+  world/light smoke check fails on the slice-26 base too,
+  pre-existing). Compound parity boxes stay unchecked (715 open),
+  §9 annotated.
+- 2026-12-27: Blender parity slice 28 particles & hair core (§10,
+  stacked on slice 27): `particleSystems` per-object data-blocks
+  (emitter/hair, add/remove/duplicate/copy-to-selected), deterministic
+  seeded emission (faces area-weighted/verts/volume, jittered/random/
+  grid, density + length vertex groups), velocity normal/tangent/
+  object/random, Newtonian/keyed/none physics (boids/fluid warn +
+  Newtonian), mass/drag/damping/Brownian/subframes, render types,
+  simple/interpolated children with clump/roughness/kink, hair
+  length/segments/root-tip radius/close-tip + dynamics droop, groom
+  brushes comb/length/puff/cut/smooth writing per-strand columns,
+  bake alive-count cache + free bake, convert hair→curves and
+  emitter→point-cloud (velocity/age/lifetime attributes), Particles
+  & Hair sidebar section + viewport points/streaks/strands echo;
+  `blender.particleSystems/particleEvaluate/particleOperator`
+  auto-MCP. Unit tests 16/16; blender-smoke particle + MCP checks ok
+  (202 ok; slice-26 world/light smoke check fails on the slice-27
+  base too, pre-existing). Compound parity boxes stay unchecked
+  (715 open), §10 annotated.

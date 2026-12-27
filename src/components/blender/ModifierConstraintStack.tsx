@@ -3,6 +3,7 @@ import { Button } from '@/components/ui/button';
 import type {
   BlenderConstraint,
   BlenderConstraintType,
+  BlenderGeometryNodeGroup,
   BlenderModifier,
   BlenderObject,
 } from '@/lib/blender/scene-types';
@@ -17,6 +18,7 @@ const MODIFIER_TYPES: BlenderModifier['type'][] = [
   'lattice',
   'triangulate',
   'smooth',
+  'geometryNodes',
 ];
 const CONSTRAINT_TYPES: BlenderConstraintType[] = [
   'copyLocation',
@@ -32,6 +34,7 @@ const CONSTRAINT_TYPES: BlenderConstraintType[] = [
 interface Props {
   object: BlenderObject;
   objects: BlenderObject[];
+  geometryNodeGroups?: BlenderGeometryNodeGroup[];
   onAddModifier: (type: BlenderModifier['type']) => void;
   onUpdateModifier: (modifier: BlenderModifier) => void;
   onRemoveModifier: (id: string) => void;
@@ -47,6 +50,7 @@ interface Props {
 function ModifierParams(props: {
   modifier: BlenderModifier;
   objects: BlenderObject[];
+  geometryNodeGroups?: BlenderGeometryNodeGroup[];
   onChange: (modifier: BlenderModifier) => void;
 }) {
   const m = props.modifier;
@@ -208,6 +212,52 @@ function ModifierParams(props: {
           />
         </div>
       );
+    case 'geometryNodes': {
+      const group = props.geometryNodeGroups?.find((g) => g.id === m.groupId);
+      return (
+        <div className="space-y-1">
+          <label className="block text-xs text-muted-foreground">
+            Node group
+            <select
+              className="h-9 w-full rounded-md border border-input bg-background px-2 text-sm"
+              value={m.groupId ?? ''}
+              onChange={(e) => set({ groupId: e.target.value || null })}
+            >
+              <option value="">None (create in Geometry Nodes section)</option>
+              {(props.geometryNodeGroups ?? []).map((g) => (
+                <option key={g.id} value={g.id}>
+                  {g.name}
+                </option>
+              ))}
+            </select>
+          </label>
+          {(group?.interface.inputs ?? [])
+            .filter((socket) => socket.type !== 'geometry')
+            .map((socket) => {
+              const value = m.inputs[socket.name] ?? socket.default ?? 0;
+              return typeof value === 'number' ? (
+                <NumberField
+                  key={socket.name}
+                  label={socket.name}
+                  value={value}
+                  onChange={(v) => set({ inputs: { ...m.inputs, [socket.name]: v } })}
+                />
+              ) : typeof value === 'boolean' ? (
+                <label key={socket.name} className="flex items-center gap-2 text-xs">
+                  <input
+                    type="checkbox"
+                    checked={value}
+                    onChange={(e) =>
+                      set({ inputs: { ...m.inputs, [socket.name]: e.target.checked } })
+                    }
+                  />
+                  {socket.name}
+                </label>
+              ) : null;
+            })}
+        </div>
+      );
+    }
     case 'triangulate':
       return null;
   }
@@ -291,6 +341,7 @@ export function ModifierConstraintStack(props: Props) {
             </div>
             <ModifierParams
               modifier={modifier}
+              geometryNodeGroups={props.geometryNodeGroups}
               objects={props.objects}
               onChange={props.onUpdateModifier}
             />

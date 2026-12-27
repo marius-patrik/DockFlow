@@ -121,7 +121,7 @@ describe('baking', () => {
     expect(coveredMean(normal.pixels, 2)).toBeGreaterThan(200);
   });
 
-  test('ao + shadow respond to an occluder; environment is unlit gradient', () => {
+  test('ao + shadow respond to an occluder; environment gradient when worldless', () => {
     const open = docWithCube();
     const aoOpen = bakeObject(open, 'cube', { type: 'ao', width: 32, height: 32, margin: 0 });
     const blocked = docWithCube();
@@ -143,6 +143,8 @@ describe('baking', () => {
       margin: 0,
     });
     expect(coveredMean(shadow.pixels, 0)).toBeLessThan(250);
+    open.worlds = [];
+    open.activeWorldId = undefined;
     const env = bakeObject(open, 'cube', { type: 'environment', width: 32, height: 32, margin: 0 });
     expect(env.coverage).toBeGreaterThan(0.1);
     expect(coveredMean(env.pixels, 2)).toBeGreaterThan(coveredMean(env.pixels, 0));

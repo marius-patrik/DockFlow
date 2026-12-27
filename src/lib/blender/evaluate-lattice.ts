@@ -199,6 +199,8 @@ export interface LatticeDeformContext {
   object: BlenderObject;
   /** All scene objects (lattice lookup + constraint evaluation). */
   objects: BlenderObject[];
+  /** Full document (geometry-nodes modifier evaluation, slice 27). */
+  document?: import('./scene-types').BlenderSceneDocument;
 }
 
 /** Deform a mesh by a lattice object (the Lattice modifier core).

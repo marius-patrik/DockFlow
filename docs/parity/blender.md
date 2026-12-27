@@ -50,7 +50,7 @@
 - [ ] Scene switching; scene strip in sequencer references another scene
 - [ ] View layers: add, duplicate, delete, rename, enable/disable per render
 - [ ] View layer passes and overrides (§15)
-- [ ] World data-block: add, duplicate, delete, rename, fake user
+- [ ] World data-block: add, duplicate, delete, rename, fake user (slice 26: all of it + set-active/purge-unused, multiple worlds per scene, mist settings; compound box stays open)
 - [ ] Data-block model: objects, meshes, curves, materials, textures, images, actions, node trees, collections, armatures, cameras, lights, fonts, sounds, movie clips, masks, palettes, brushes, workspaces
 - [ ] Data-block user count display; fake-user pin; orphan purge (recursive)
 - [ ] Rename data-block everywhere (outliner, properties, search)
@@ -526,16 +526,16 @@ the editable mesh model; smoke-verified in `scripts/blender-smoke.ts`.
 - [ ] Node editor shared machinery: box/lasso select, duplicate linked, join, swap links, cut links, align/distribute, auto-offset on insert (slice 22: duplicate, unlink, auto-layout by depth, cycle/type-validated links; canvas selection machinery remains)
 - [ ] Principled BSDF full inputs (slice 21: full input set as data, sidebar-editable, viewport physical material + glTF KHR mapping; node-driven sockets live since slice 22): base colour, metallic, roughness, IOR, alpha, normal, weight, diffuse roughness, subsurface (weight/radius/scale/anisotropy/IOR), specular IOR level/tint, anisotropic (rotation), transmission weight, coat (weight/roughness/IOR/tint/normal), sheen (weight/roughness/tint), emission colour/strength, thin film (thickness/IOR)
 - [ ] Shader nodes: Diffuse, Glossy, Glass, Refraction, Transparent, Translucent, Emission, Holdout, Mix Shader, Add Shader, Toon, Velvet, Sheen, Hair (principled hair), Volume Absorption, Volume Scatter, Principled Volume (slice 22: all in catalogue + evaluated to closure parameters; mix/add blend closures)
-- [ ] Input nodes: Attribute, Camera Data, Fresnel, Geometry, Hair Info, Layer Weight, Light Path, Object Info, Particle Info, Tangent, Texture Coordinate, UV Map, Vertex Colour, Wireframe, Ambient Occlusion, Bevel, Curve Info, Point Info (slice 22: all except Hair/Particle/Curve/Point Info evaluated from the shading sample)
-- [ ] Texture nodes: Image, Environment, Sky (Nishita), Noise, Voronoi, Wave, Magic, Brick, Checker, Gradient, White Noise, Gabor, Point Density, IES, Musgrave-equivalent noise modes (slice 22: procedural set evaluated deterministically server-side; Image/Environment sample real image data-blocks since slice 23; Point Density/IES remain)
-- [ ] Colour nodes: Mix Colour, RGB Curves, Hue/Saturation, Bright/Contrast, Gamma, Invert, Light Falloff, Colour Ramp, Combine/Separate Colour (slice 22: all except Light Falloff evaluated; ramp stops editable)
+- [ ] Input nodes: Attribute, Camera Data, Fresnel, Geometry, Hair Info, Layer Weight, Light Path, Object Info, Particle Info, Tangent, Texture Coordinate, UV Map, Vertex Colour, Wireframe, Ambient Occlusion, Bevel, Curve Info, Point Info (slice 22: all except Hair/Particle/Curve/Point Info evaluated from the shading sample; slice 26: Light Path answers for the actual ray type/depths)
+- [ ] Texture nodes: Image, Environment, Sky (Nishita), Noise, Voronoi, Wave, Magic, Brick, Checker, Gradient, White Noise, Gabor, Point Density, IES, Musgrave-equivalent noise modes (slice 22: procedural set evaluated deterministically server-side; Image/Environment sample real image data-blocks since slice 23; Point Density remains; IES texture node live since slice 26)
+- [ ] Colour nodes: Mix Colour, RGB Curves, Hue/Saturation, Bright/Contrast, Gamma, Invert, Light Falloff, Colour Ramp, Combine/Separate Colour (slice 22: all evaluated since slice 26 Light Falloff; ramp stops editable)
 - [ ] Converter nodes: Math (full operation set), Vector Math, Map Range, Clamp, Colour Ramp, RGB to BW, Shader to RGB, Wavelength, Blackbody, Float Curve, Combine/Separate XYZ (slice 22: full Math operation set + Vector Math/Map Range/Clamp/RGB-to-BW/Wavelength/Blackbody/Float Curve/Combine-Separate XYZ evaluated; Shader to RGB remains)
 - [ ] Vector nodes: Bump, Normal Map, Displacement, Vector Displacement, Mapping, Vector Rotate, Vector Transform, Vector Curves, Normal (slice 22: all except Vector Curves evaluated; displacement feeds Material Output readout)
 - [ ] Script node (OSL-equivalent) status per §18 scripting contract (slice 22: node present as honest status, colour pass-through)
 - [ ] Group nodes: create/edit node groups, group inputs/outputs with types, sockets, panels, default values, tooltips (slice 25: group data-blocks with typed interface sockets/defaults/tooltips/panels/min-max, create-from-selection + create-empty, nested instances flattened recursively for evaluation/viewport/glTF/baking with cycle/missing guards, muted bypass, ungroup/make-single-user/duplicate/delete-guard/purge/fake-user, interface add/remove/rename/move/update rewriting instances, group tree editing via treeOperator + panel node list; canvas drag-link group editing remains)
 - [ ] Node group assets in asset browser; append/link node groups (slice 25: dockflow-node-group JSON export with nested dependencies, import append (local) or link (source recorded, edits refused until make-local); asset-browser thumbnails + external re-link/reload remain)
-- [ ] World shader: background, sky texture, volume, light paths, multiple worlds per scene
-- [ ] Light shader nodes: emission, light falloff, IES texture, node-based light colour/strength
+- [ ] World shader: background, sky texture, volume, light paths, multiple worlds per scene (slice 26: world data-blocks + active world, Background/World Output nodes, sky/environment/procedural/volume closures + node groups in world trees, Light Path ray-type evaluation splitting camera vs shadow/diffuse backgrounds, mist settings + factor, viewport background/hemisphere + bake environment follow the active world; volumetric path tracing + mist render pass remain)
+- [ ] Light shader nodes: emission, light falloff, IES texture, node-based light colour/strength (slice 26: light use-nodes + tree into Light Output, Emission colour/strength drives effective colour/energy, Light Falloff quadratic/linear/constant at shading distance, IES internal downward-lobe profile + external path recorded, baking samples node lights per distance; real IES file parsing remains)
 - [ ] Displacement: bump only / displacement only / both, midlevel, scale, adaptive subdivision (micropolygon) (slice 21: method/midlevel/scale stored; evaluation remains)
 - [ ] Material preview: preview scene types (sphere, cube, hair, cloth), preview render in properties (slice 21: deterministic preview SVG per type in properties)
 - [ ] Viewport display colour per material; material library assets with thumbnails (slice 21: viewport colour + 14-preset library with preview thumbnails)
@@ -558,52 +558,52 @@ the editable mesh model; smoke-verified in `scripts/blender-smoke.ts`.
 
 ## 9. Geometry Nodes
 
-- [ ] Geometry node editor space with modifier integration (§3) and tool node groups
+- [ ] Geometry node editor space with modifier integration (§3) and tool node groups (slice 27: geometryNodes modifier in the stack with exposed interface inputs, Geometry Nodes sidebar section with searchable add + node list/socket editors/link pickers; tool groups + canvas drag-links remain)
 - [ ] Node groups as tools: run from toolbar with exposed inputs, selection input
-- [ ] Sockets typed: geometry, float, int, bool, vector, colour, string, material, image, object, collection, texture, menu, rotation, matrix, bundle/closure equivalents
-- [ ] Field evaluation: fields on point/edge/face/face-corner/curve/instance domains, implicit conversion rules
-- [ ] Input nodes: Group Input, Object Info, Collection Info, Image Info, Is Viewport, Scene Time, Self Object, Named Attribute, ID, Index, Position, Normal, Radius, Material Index, Face Area, Edge Angle/Length, Vertex Neighbours, Face Neighbours
-- [ ] Output nodes: Group Output, Viewer (geometry/attribute preview in viewport + spreadsheet), Warning node
-- [ ] Geometry ops: Join Geometry, Transform Geometry, Set Position, Separate Geometry, Delete Geometry, Duplicate Elements, Merge by Distance, Bounding Box, Convex Hull, Geometry to Instance, Realize Instances, Bake node
-- [ ] Mesh nodes: Cube, Cone, Cylinder, Grid, Ico Sphere, UV Sphere, Circle, Line, Mesh to Points/Curve/Volume, Extrude Mesh, Flip Faces, Triangulate, Subdivide Mesh, Dual Mesh, Split Edges, Edge Paths to Curves, Shortest Edge Paths, Scale Elements, Mesh Boolean, Set Shade Smooth, Set Material/Index
+- [ ] Sockets typed: geometry, float, int, bool, vector, colour, string, material, image, object, collection, texture, menu, rotation, matrix, bundle/closure equivalents (slice 27: geometry/float/int/bool/vector/colour/string/material/object typed sockets + interface defaults/tooltips, link type validation with implicit numeric conversion; image/collection/texture/menu/rotation/matrix/bundle remain)
+- [ ] Field evaluation: fields on point/edge/face/face-corner/curve/instance domains, implicit conversion rules (slice 27: point/face/instance field contexts with position/normal/index/attributes, broadcast + float→vector/colour, bool→float conversion; edge/corner/curve domains remain)
+- [ ] Input nodes: Group Input, Object Info, Collection Info, Image Info, Is Viewport, Scene Time, Self Object, Named Attribute, ID, Index, Position, Normal, Radius, Material Index, Face Area, Edge Angle/Length, Vertex Neighbours, Face Neighbours (slice 27: Group Input/Object Info/Is Viewport/Scene Time/Named Attribute/ID/Index/Position/Normal live; collection/image/self/radius/material-index/face-area/edge/neighbour inputs remain)
+- [ ] Output nodes: Group Output, Viewer (geometry/attribute preview in viewport + spreadsheet), Warning node (slice 27: all three — Viewer captures geometry for the spreadsheet readout, Warning surfaces messages in evaluation warnings)
+- [ ] Geometry ops: Join Geometry, Transform Geometry, Set Position, Separate Geometry, Delete Geometry, Duplicate Elements, Merge by Distance, Bounding Box, Convex Hull, Geometry to Instance, Realize Instances, Bake node (slice 27: all except Convex Hull + Bake node)
+- [ ] Mesh nodes: Cube, Cone, Cylinder, Grid, Ico Sphere, UV Sphere, Circle, Line, Mesh to Points/Curve/Volume, Extrude Mesh, Flip Faces, Triangulate, Subdivide Mesh, Dual Mesh, Split Edges, Edge Paths to Curves, Shortest Edge Paths, Scale Elements, Mesh Boolean, Set Shade Smooth, Set Material/Index (slice 27: Cube/Cone/Cylinder/Grid/UV Sphere/Circle/Set Shade Smooth/Set Material Index; rest remain)
 - [ ] Curve nodes: Bézier Segment, Quadratic Bézier, Arc, Spiral, Star, Curve Line, Curve Circle, Curve Primitive types, Resample Curve, Trim Curve, Fill Curve, Curve to Mesh/Points, Curve to Grease Pencil, Set Curve Radius/Tilt/Normal, Spline Length/Parameter, Sample Curve, Curve of Point, Offset Point in Curve
-- [ ] Point nodes: Points, Distribute Points on Faces, Points to Vertices/Volume/Curves, Set Point Radius
-- [ ] Instance nodes: Instance on Points, Rotate/Scale/Translate Instances, Instance Transform, Pick Instance, Instances to Points, Set Instance Transform
+- [ ] Point nodes: Points, Distribute Points on Faces, Points to Vertices/Volume/Curves, Set Point Radius (slice 27: Points + seeded area-weighted Distribute Points on Faces with normal/id attributes; conversions + radius remain)
+- [ ] Instance nodes: Instance on Points, Rotate/Scale/Translate Instances, Instance Transform, Pick Instance, Instances to Points, Set Instance Transform (slice 27: Instance on Points with selection/rotation/scale fields, Rotate/Scale/Translate Instances, Instances to Points; pick/transform nodes remain)
 - [ ] Volume nodes: Cube Volume, Mesh to Volume, Points to Volume, Volume to Mesh, Distribute Points in Volume, Sample Grid, Grid Info, Set Grid Transform, Volume Cube/Grid primitives
 - [ ] Grease Pencil nodes: Grease Pencil to Curves, Curves to Grease Pencil, Set Grease Pencil Colour/Depth (§14)
-- [ ] Attribute nodes: Store Named Attribute, Remove Named Attribute, Capture Attribute, Attribute Statistic, Sample Index/Nearest/Nearest Surface, Raycast, Proximity, Blur Attribute, Accumulate Field
+- [ ] Attribute nodes: Store Named Attribute, Remove Named Attribute, Capture Attribute, Attribute Statistic, Sample Index/Nearest/Nearest Surface, Raycast, Proximity, Blur Attribute, Accumulate Field (slice 27: Store/Remove/Capture/Statistic/Sample Index; nearest/raycast/proximity/blur/accumulate remain)
 - [ ] Material nodes: Set Material, Material Selection, Replace Material, Set Material Index
 - [ ] Texture nodes in geometry context: Image Texture, Noise, Voronoi, Wave, Magic, Brick, Checker, Gradient, White Noise, Gabor, Environment
-- [ ] Utilities: Math, Vector Math, Boolean Math, Compare, Switch, Menu Switch, Index Switch, Random Value, Map Range, Clamp, Float/Vector/Colour Curves, Colour Ramp, Combine/Separate XYZ/Colour, Rotate Vector, Align Euler to Vector, Axes to Rotation, Invert Rotation, Multiply Matrices, Transform Point/Direction, Project Point, Sort Elements, Points of Curve, String nodes (join, slice, replace, length, to value, special characters)
+- [ ] Utilities: Math, Vector Math, Boolean Math, Compare, Switch, Menu Switch, Index Switch, Random Value, Map Range, Clamp, Float/Vector/Colour Curves, Colour Ramp, Combine/Separate XYZ/Colour, Rotate Vector, Align Euler to Vector, Axes to Rotation, Invert Rotation, Multiply Matrices, Transform Point/Direction, Project Point, Sort Elements, Points of Curve, String nodes (join, slice, replace, length, to value, special characters) (slice 27: Math full set/Vector Math/Boolean Math/Compare/Switch/Random Value/Map Range/Clamp/Combine-Separate XYZ+Colour; curves/ramp/rotation/matrix/sort/string remain)
 - [ ] Simulation zone: simulation input/output, state items, bake simulation, frame stepping, substeps
 - [ ] Repeat zone: iterations, state items, inspection of intermediate iterations
 - [ ] Foreach geometry element zone: per-element processing with index/element outputs
 - [ ] Closure/bundle zones for reusable node sub-graphs with typed interfaces
 - [ ] Named attributes flow to shader (Attribute node), spreadsheet, and export
-- [ ] Spreadsheet editor: geometry domains, attribute columns, instance rows, pinning, filter
-- [ ] Node warnings and socket value inspection (field statistics, single values)
+- [ ] Spreadsheet editor: geometry domains, attribute columns, instance rows, pinning, filter (slice 27: point/face/instance spreadsheet readout with attribute columns in the Geometry Nodes section + evaluate procedure; pinning/filter remain)
+- [ ] Node warnings and socket value inspection (field statistics, single values) (slice 27: evaluation warnings + per-node element counts + Attribute Statistic; socket inspection UI remains)
 - [ ] Performance: node timing overlay, instance counts, attribute memory readout
 - [ ] Geometry nodes on curves/hair/grease-pencil/volume data with domain conversion rules
-- [ ] Modifier inputs exposed in properties with animation/drivers support
+- [ ] Modifier inputs exposed in properties with animation/drivers support (slice 27: interface inputs exposed + editable per modifier in the stack; animation/drivers remain)
 
 ## 10. Particles & Hair
 
-- [ ] Particle systems list per object: add, remove, duplicate, copy to selected
-- [ ] Emitter particles: number, frame start/end, lifetime/random, emit from faces/verts/volume, distribution (jittered, random, grid), seed
-- [ ] Velocity: normal, tangent, object, random, rotation-based; physics type (Newtonian, keyed, boids, fluid, none)
-- [ ] Particle physics: mass, drag, damping, Brownian, integration steps, subframes
+- [ ] Particle systems list per object: add, remove, duplicate, copy to selected (slice 28: per-object system stack with add emitter/hair, remove, duplicate, copy-to-selected, rename, viewport/render toggles in Particles & Hair sidebar section)
+- [ ] Emitter particles: number, frame start/end, lifetime/random, emit from faces/verts/volume, distribution (jittered, random, grid), seed (slice 28: all live, deterministic seeded area-weighted face sampling, density vertex-group rejection)
+- [ ] Velocity: normal, tangent, object, random, rotation-based; physics type (Newtonian, keyed, boids, fluid, none) (slice 28: normal/tangent/object/random live; Newtonian + keyed + none solvers, boids/fluid evaluate as Newtonian with warning; rotation-based velocity remains)
+- [ ] Particle physics: mass, drag, damping, Brownian, integration steps, subframes (slice 28: all live, semi-implicit Euler at subframes/frame, gravity effector weight)
 - [ ] Forces and force fields affect particles (§10); particle collisions with objects
-- [ ] Render as: halo, line, path, object, collection, none; size, scale randomness, rotation, material slot
-- [ ] Children: simple/interpolated, display/render counts, clumping, roughness, kink (curl, radial, wave, braid, spiral)
-- [ ] Hair particle system: hair length, segments, steps, render/display children, hair shape (root/tip radius, close tip)
-- [ ] Particle edit mode: comb, add, length, puff, cut, smooth, weight brushes; mirror editing
-- [ ] Hair dynamics: mass, stiffness, damping, collisions, quality steps, pin goal
-- [ ] Texture control of density/length/clump via particle textures and vertex groups
-- [ ] Particle cache: bake, bake all dynamics, disk cache, frame step, external cache
+- [ ] Render as: halo, line, path, object, collection, none; size, scale randomness, rotation, material slot (slice 28: settings + viewport echo for halo/line/path/none with size/scale-random/rotation/material slot; object/collection render instancing remains)
+- [ ] Children: simple/interpolated, display/render counts, clumping, roughness, kink (curl, radial, wave, braid, spiral) (slice 28: all live for emitter + hair children, capped with warnings)
+- [ ] Hair particle system: hair length, segments, steps, render/display children, hair shape (root/tip radius, close tip) (slice 28: all live, strands along surface normal with gravity droop by stiffness)
+- [ ] Particle edit mode: comb, add, length, puff, cut, smooth, weight brushes; mirror editing (slice 28: comb/length/puff/cut/smooth groom brushes as operators + panel buttons writing per-strand groom columns, centre/radius falloff; canvas brush painting, add/weight, mirror remain)
+- [ ] Hair dynamics: mass, stiffness, damping, collisions, quality steps, pin goal (slice 28: mass/stiffness/damping/pin-goal settings drive droop + groom response; collision solver + quality steps remain)
+- [ ] Texture control of density/length/clump via particle textures and vertex groups (slice 28: density + length vertex groups live; image texture control + clump group remain)
+- [ ] Particle cache: bake, bake all dynamics, disk cache, frame step, external cache (slice 28: bake records deterministic alive-count cache per frame + free bake; disk/external cache files remain)
 - [ ] Curves hair object (§5): add hair, interpolate, duplicate, frizz, clump, curl, straighten, braid, trim, grow/shrink, smooth, slide, noise geometry-node groups as grooming tools
 - [ ] Hair sculpt brushes: comb, add, delete, density, length, puff, smooth, slide, select by ends/roots
 - [ ] Hair attributes: UV map, surface normal, radius, guide curves; attach to surface deformation
-- [ ] Convert particle hair to curves object and back
+- [ ] Convert particle hair to curves object and back (slice 28: hair → poly-spline curves object and emitter → point-cloud object with velocity/age/lifetime attributes; curves → hair remains)
 - [ ] Point cloud / particle attributes in shader (Particle Info) and geometry nodes
 - [ ] Explode modifier driven by particles; particle instance modifier (§3)
 

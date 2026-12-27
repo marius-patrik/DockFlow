@@ -517,6 +517,37 @@ export interface BlenderLight {
   useCustomDistance: boolean;
   cutoffDistance: number;
   specularFactor: number;
+  /** Node shading (slice 26, §8): Emission/Light Falloff/IES graph
+   * into Light Output; absent/false = colour + energy. */
+  useNodes?: boolean | undefined;
+  nodeTree?: BlenderShaderNodeTree | undefined;
+}
+
+/** World mist pass settings (slice 26, §8). */
+export type BlenderMistFalloff = 'quadratic' | 'linear' | 'inverseQuadratic';
+export interface BlenderWorldMist {
+  use: boolean;
+  start: number;
+  depth: number;
+  height: number;
+  falloff: BlenderMistFalloff;
+}
+
+/** World data-block (slice 26, §8): background colour/strength or a
+ * shader graph (Background/Sky/Environment/volume into World
+ * Output), mist settings, fake user. Multiple worlds per scene;
+ * the document's activeWorldId picks the live one. Engine:
+ * worlds.ts. */
+export interface BlenderWorld {
+  id: string;
+  name: string;
+  fakeUser: boolean;
+  useNodes: boolean;
+  /** Background colour, linear RGB. */
+  color: Vec3;
+  strength: number;
+  nodeTree?: BlenderShaderNodeTree | undefined;
+  mist: BlenderWorldMist;
 }
 
 export interface CameraBackgroundImage {
@@ -676,6 +707,118 @@ export interface BlenderMetaball {
   display: 'mesh' | 'wire' | 'bounds';
 }
 
+/** Geometry Nodes (slice 27, §9): node-group data-blocks evaluated
+ * server-side as a modifier. Typed sockets, field evaluation,
+ * instances and named attributes live in geometry-nodes.ts; the
+ * contract is docs/plans/blender-geometry-nodes.md. */
+export type BlenderGeometrySocketType =
+  'geometry' | 'float' | 'int' | 'bool' | 'vector' | 'color' | 'string' | 'material' | 'object';
+
+export type BlenderGeometrySocketValue = number | Vec3 | boolean | string;
+
+export interface BlenderGeometryInterfaceSocket {
+  name: string;
+  type: BlenderGeometrySocketType;
+  default?: BlenderGeometrySocketValue | undefined;
+  tooltip?: string | undefined;
+}
+
+export interface BlenderGeometryNode {
+  id: string;
+  type: string;
+  name: string;
+  x: number;
+  y: number;
+  muted?: boolean | undefined;
+  inputs: Record<string, BlenderGeometrySocketValue>;
+  props: Record<string, string | number | boolean>;
+}
+
+export interface BlenderGeometryNodeGroup {
+  id: string;
+  name: string;
+  fakeUser: boolean;
+  interface: {
+    inputs: BlenderGeometryInterfaceSocket[];
+    outputs: BlenderGeometryInterfaceSocket[];
+  };
+  nodes: BlenderGeometryNode[];
+  links: BlenderShaderLink[];
+}
+
+/** Particles & Hair (slice 28, §10): per-object particle systems
+ * evaluated deterministically server-side by particles.ts; contract
+ * docs/plans/blender-particles.md. */
+export type BlenderParticleType = 'emitter' | 'hair';
+export type BlenderParticleEmitFrom = 'faces' | 'verts' | 'volume';
+export type BlenderParticleDistribution = 'jittered' | 'random' | 'grid';
+export type BlenderParticlePhysics = 'newtonian' | 'keyed' | 'boids' | 'fluid' | 'none';
+export type BlenderParticleRenderType = 'halo' | 'line' | 'path' | 'object' | 'collection' | 'none';
+export type BlenderParticleChildrenType = 'none' | 'simple' | 'interpolated';
+export type BlenderParticleKink = 'none' | 'curl' | 'radial' | 'wave' | 'braid' | 'spiral';
+
+export interface BlenderParticleSettings {
+  count: number;
+  frameStart: number;
+  frameEnd: number;
+  lifetime: number;
+  lifetimeRandom: number;
+  emitFrom: BlenderParticleEmitFrom;
+  distribution: BlenderParticleDistribution;
+  velocityNormal: number;
+  velocityTangent: number;
+  velocityObject: number;
+  velocityRandom: number;
+  physicsType: BlenderParticlePhysics;
+  mass: number;
+  drag: number;
+  damping: number;
+  brownian: number;
+  gravityWeight: number;
+  subframes: number;
+  renderType: BlenderParticleRenderType;
+  size: number;
+  scaleRandom: number;
+  rotation: number;
+  materialSlot: number;
+  instanceObjectId?: string | undefined;
+  instanceCollection?: string | undefined;
+  childrenType: BlenderParticleChildrenType;
+  childrenDisplay: number;
+  childrenRender: number;
+  clump: number;
+  roughness: number;
+  kink: BlenderParticleKink;
+  kinkAmount: number;
+  kinkFrequency: number;
+  hairLength: number;
+  hairSegments: number;
+  hairSteps: number;
+  rootRadius: number;
+  tipRadius: number;
+  closeTip: boolean;
+  dynamicsMass: number;
+  dynamicsStiffness: number;
+  dynamicsDamping: number;
+  pinGoal: number;
+  densityGroup?: string | undefined;
+  lengthGroup?: string | undefined;
+}
+
+export interface BlenderParticleSystem {
+  id: string;
+  objectId: string;
+  name: string;
+  type: BlenderParticleType;
+  seed: number;
+  showViewport: boolean;
+  showRender: boolean;
+  settings: BlenderParticleSettings;
+  /** Hair groom columns aligned with parent strand indices. */
+  groom?: { lengthScale: number[]; offsets: Vec3[] } | undefined;
+  cache?: { baked: boolean; frameStart: number; frameEnd: number; frames: number[] } | undefined;
+}
+
 /** Modifier stack entry (slice 3): non-destructive, evaluated in order
  * by evaluate-modifiers.ts; apply bakes the evaluated mesh. */
 export type BlenderModifier =
@@ -746,6 +889,17 @@ export type BlenderModifier =
       type: 'smooth';
       factor: number;
       iterations: number;
+    }
+  | {
+      id: string;
+      name: string;
+      showViewport: boolean;
+      showRender: boolean;
+      type: 'geometryNodes';
+      /** Geometry node group data-block driving this modifier. */
+      groupId: string | null;
+      /** Exposed interface input values, by socket name. */
+      inputs: Record<string, BlenderGeometrySocketValue>;
     };
 
 export type BlenderConstraintType =
@@ -822,6 +976,13 @@ export interface BlenderSceneDocument {
   images?: BlenderImage[] | undefined;
   /** Shader node group data-blocks (slice 25, §8). */
   nodeGroups?: BlenderNodeGroup[] | undefined;
+  /** World data-blocks (slice 26, §8); absent on older scenes. */
+  worlds?: BlenderWorld[] | undefined;
+  activeWorldId?: string | undefined;
+  /** Geometry node group data-blocks (slice 27, §9). */
+  geometryNodeGroups?: BlenderGeometryNodeGroup[] | undefined;
+  /** Particle systems (slice 28, §10); absent on older scenes. */
+  particleSystems?: BlenderParticleSystem[] | undefined;
 }
 
 export const identityTransform = (): BlenderTransform => ({
@@ -834,6 +995,18 @@ export function defaultSceneDocument(): BlenderSceneDocument {
   return {
     schemaVersion: 1,
     assets: {},
+    worlds: [
+      {
+        id: 'world',
+        name: 'World',
+        fakeUser: false,
+        useNodes: true,
+        color: [0.05, 0.05, 0.05],
+        strength: 1,
+        mist: { use: false, start: 5, depth: 25, height: 0, falloff: 'quadratic' },
+      },
+    ],
+    activeWorldId: 'world',
     objects: [
       {
         id: 'cube',

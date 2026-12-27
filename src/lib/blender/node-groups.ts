@@ -167,7 +167,7 @@ export function uniqueGroupName(groups: BlenderNodeGroup[], base: string): strin
   }
 }
 
-/** Instance counts per group id across material + group trees. */
+/** Instance counts per group id across material, group, world and light trees. */
 export function nodeGroupUsers(document: BlenderSceneDocument): Map<string, number> {
   const users = new Map<string, number>();
   const count = (tree: BlenderShaderNodeTree | undefined) => {
@@ -178,6 +178,8 @@ export function nodeGroupUsers(document: BlenderSceneDocument): Map<string, numb
   };
   for (const material of document.materials ?? []) count(material.nodeTree);
   for (const group of document.nodeGroups ?? []) count(group.tree);
+  for (const world of document.worlds ?? []) count(world.nodeTree);
+  for (const object of document.objects) count(object.light?.nodeTree);
   return users;
 }
 

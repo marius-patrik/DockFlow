@@ -22,11 +22,13 @@ import {
 } from '@/components/blender/BlenderViewport';
 import { CurveProperties } from '@/components/blender/CurveProperties';
 import { EditModeSidebar } from '@/components/blender/EditModeSidebar';
+import { GeometryNodesProperties } from '@/components/blender/GeometryNodesProperties';
 import { LatticeProperties } from '@/components/blender/LatticeProperties';
 import { MaterialProperties } from '@/components/blender/MaterialProperties';
 import { MetaballProperties } from '@/components/blender/MetaballProperties';
 import { ModifierConstraintStack } from '@/components/blender/ModifierConstraintStack';
 import { PaintProperties } from '@/components/blender/PaintProperties';
+import { ParticleProperties } from '@/components/blender/ParticleProperties';
 import { PointCloudProperties } from '@/components/blender/PointCloudProperties';
 import { SceneObjectProperties } from '@/components/blender/SceneObjectProperties';
 import { SculptProperties } from '@/components/blender/SculptProperties';
@@ -34,6 +36,7 @@ import { SurfaceProperties } from '@/components/blender/SurfaceProperties';
 import { TextProperties } from '@/components/blender/TextProperties';
 import { UvProperties } from '@/components/blender/UvProperties';
 import { VolumeProperties } from '@/components/blender/VolumeProperties';
+import { WorldLightProperties } from '@/components/blender/WorldLightProperties';
 import { ColorPicker } from '@/components/ColorPicker';
 import { NumericInput } from '@/components/NumericInput';
 import { PanelSidebar } from '@/components/PanelSidebar';
@@ -196,6 +199,11 @@ export function BlenderPanel() {
   const texturePaintStroke = useMutation(trpc.blender.texturePaintStroke.mutationOptions());
   const bake = useMutation(trpc.blender.bake.mutationOptions());
   const bakeAll = useMutation(trpc.blender.bakeAll.mutationOptions());
+  const worldOperator = useMutation(trpc.blender.worldOperator.mutationOptions());
+  const lightTreeOperator = useMutation(trpc.blender.lightTreeOperator.mutationOptions());
+  const geometryNodeOperator = useMutation(trpc.blender.geometryNodeOperator.mutationOptions());
+  const particleOperator = useMutation(trpc.blender.particleOperator.mutationOptions());
+  const [particleFrame, setParticleFrame] = useState(30);
   const materialUpdateTimer = useRef<number | null>(null);
 
   // Open the most recent scene, or create the default scene on first run.
@@ -1070,6 +1078,7 @@ export function BlenderPanel() {
         sculptActive={sculptMode || paintMode !== null}
         sculptRadius={paintMode ? paintBrush.radius : sculptBrush.radius}
         paintWeightGroup={paintMode === 'weight' ? paintBrush.group : null}
+        particleFrame={particleFrame}
         onSculptStroke={(points) => {
           if (sceneId === null || !selected) return;
           void runOperator(() =>
@@ -1175,6 +1184,109 @@ export function BlenderPanel() {
             </p>
           )}
         </div>
+        {sceneId !== null && document && (
+          <div className="max-h-[45%] shrink-0 overflow-y-auto">
+            <WorldLightProperties
+              document={document}
+              selected={selected}
+              onWorldOperator={(operator, options) =>
+                void runOperator(() =>
+                  worldOperator.mutateAsync({
+                    sceneId,
+                    operator,
+                    ...(options?.worldId ? { worldId: options.worldId } : {}),
+                    ...(options?.name ? { name: options.name } : {}),
+                    ...(options?.color ? { color: options.color } : {}),
+                    ...(options?.strength !== undefined ? { strength: options.strength } : {}),
+                    ...(options?.useNodes !== undefined ? { useNodes: options.useNodes } : {}),
+                    ...(options?.mist ? { mist: options.mist } : {}),
+                    ...(options?.treeOperator && options.treeOperator !== 'reset'
+                      ? { treeOperator: options.treeOperator }
+                      : {}),
+                    ...(options?.treeOptions ? { treeOptions: options.treeOptions } : {}),
+                  }),
+                )
+              }
+              onLightTreeOperator={(operator, options) => {
+                if (!selected) return;
+                void runOperator(() =>
+                  lightTreeOperator.mutateAsync({
+                    sceneId,
+                    objectId: selected.id,
+                    operator,
+                    ...(options?.useNodes !== undefined ? { useNodes: options.useNodes } : {}),
+                    ...(options && operator !== 'setUseNodes' && operator !== 'resetTree'
+                      ? { treeOptions: options }
+                      : {}),
+                  }),
+                );
+              }}
+            />
+          </div>
+        )}
+        {sceneId !== null && document && (
+          <div className="max-h-[45%] shrink-0 overflow-y-auto">
+            <GeometryNodesProperties
+              document={document}
+              selected={selected}
+              onOperator={(operator, options) =>
+                void runOperator(() =>
+                  geometryNodeOperator.mutateAsync({
+                    sceneId,
+                    operator,
+                    ...(options?.groupId ? { groupId: options.groupId } : {}),
+                    ...(options?.name ? { name: options.name } : {}),
+                    ...(options?.nodeId ? { nodeId: options.nodeId } : {}),
+                    ...(options?.nodeType ? { nodeType: options.nodeType } : {}),
+                    ...(options?.x !== undefined ? { x: options.x } : {}),
+                    ...(options?.y !== undefined ? { y: options.y } : {}),
+                    ...(options?.socket ? { socket: options.socket } : {}),
+                    ...(options?.value !== undefined ? { value: options.value } : {}),
+                    ...(options?.prop ? { prop: options.prop } : {}),
+                    ...(options?.propValue !== undefined ? { propValue: options.propValue } : {}),
+                    ...(options?.link ? { link: options.link } : {}),
+                    ...(options?.linkId ? { linkId: options.linkId } : {}),
+                    ...(options?.socketType ? { socketType: options.socketType } : {}),
+                    ...(options?.direction ? { direction: options.direction } : {}),
+                  }),
+                )
+              }
+            />
+          </div>
+        )}
+        {sceneId !== null && document && selected && (
+          <div className="max-h-[45%] shrink-0 overflow-y-auto">
+            <ParticleProperties
+              document={document}
+              selected={selected}
+              frame={particleFrame}
+              onFrameChange={setParticleFrame}
+              onOperator={(operator, options) =>
+                void runOperator(() =>
+                  particleOperator.mutateAsync({
+                    sceneId,
+                    operator,
+                    ...(options?.systemId ? { systemId: options.systemId } : {}),
+                    ...(options?.objectId ? { objectId: options.objectId } : {}),
+                    ...(options?.targetObjectIds
+                      ? { targetObjectIds: options.targetObjectIds }
+                      : {}),
+                    ...(options?.name ? { name: options.name } : {}),
+                    ...(options?.type ? { type: options.type } : {}),
+                    ...(options?.seed !== undefined ? { seed: options.seed } : {}),
+                    ...(options?.settings ? { settings: options.settings } : {}),
+                    ...(options?.frame !== undefined ? { frame: options.frame } : {}),
+                    ...(options?.brush ? { brush: options.brush } : {}),
+                    ...(options?.amount !== undefined ? { amount: options.amount } : {}),
+                    ...(options?.direction ? { direction: options.direction } : {}),
+                    ...(options?.centre ? { centre: options.centre } : {}),
+                    ...(options?.radius !== undefined ? { radius: options.radius } : {}),
+                  }),
+                )
+              }
+            />
+          </div>
+        )}
         {selected && (
           <div className="max-h-[60%] shrink-0 space-y-2 overflow-y-auto border-t border-border p-3">
             <p className="text-xs font-medium text-muted-foreground">Properties</p>
@@ -1691,6 +1803,7 @@ export function BlenderPanel() {
               <ModifierConstraintStack
                 object={selected}
                 objects={document.objects}
+                geometryNodeGroups={document.geometryNodeGroups ?? []}
                 onAddModifier={(type) =>
                   void runOperator(() =>
                     addModifier.mutateAsync({ sceneId, objectId: selected.id, type }),

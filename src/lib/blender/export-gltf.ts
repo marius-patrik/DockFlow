@@ -358,7 +358,11 @@ export function exportGltf(document: BlenderSceneDocument, name: string): string
     const geometry =
       baseMesh && (object.modifiers?.length ?? 0) > 0
         ? meshGeometry(
-            evaluateModifiers(baseMesh, object.modifiers, { object, objects: document.objects }),
+            evaluateModifiers(baseMesh, object.modifiers, {
+              object,
+              objects: document.objects,
+              document,
+            }),
           )
         : baseMesh
           ? meshGeometry(baseMesh)

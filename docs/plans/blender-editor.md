@@ -1,6 +1,45 @@
 # Plan + contract: Blender-parity 3D editor panel
 
-Status: slice 25 implemented 2026-12-27 (§8 shader node groups.
+Status: slice 28 implemented 2026-12-27 (§10 particles & hair core.
+Contract: `docs/plans/blender-particles.md` — per-object
+emitter/hair particle systems, deterministic seeded emission +
+Newtonian/keyed physics, children/kink, groom brushes, bake cache,
+convert to curves/point cloud, Particles & Hair sidebar section +
+viewport echo. Procedures
+`blender.particleSystems/particleEvaluate/particleOperator`
+auto-MCP. Force fields, collisions, boids/fluid solvers and canvas
+groom painting remain. Verified unit tests 16/16 + blender-smoke
+particle checks incl. MCP projection (world/light smoke check
+pre-existing failure on slice-27 base). Slice 27 implemented
+2026-12-27 (§9 geometry nodes core.
+Contract: `docs/plans/blender-geometry-nodes.md` — geometry node
+group data-blocks + geometryNodes modifier with exposed interface
+inputs, 56-node catalogue (input/output/primitives/geometry/
+points/instances/attributes/utilities), point/face/instance field
+evaluation with implicit conversion, seeded distribute-points +
+instance-on-points + realize, named attributes, viewer/warning
+nodes, spreadsheet + per-node counts readout, Geometry Nodes
+sidebar section. Procedures
+`blender.geometryNodeGroups/geometryNodeEvaluate/
+geometryNodeOperator` auto-MCP. Curve/volume breadth, zones, tool
+groups and raycast/proximity remain. Verified unit tests 11/11 +
+blender-smoke geometry checks incl. MCP projection; the slice-26
+world/light smoke check fails on the slice-26 base too
+(pre-existing). Slice 26 implemented 2026-12-27 (§8 world + light shader
+nodes. Contract: `docs/plans/blender-world-light.md` — scene
+document `worlds` data-blocks + `activeWorldId` (multiple worlds,
+fake user, mist settings), Background/World Output + Light
+Output/Light Falloff/IES catalogue nodes, ray-path shading
+samples so Light Path splits camera vs shadow/diffuse world
+backgrounds, node groups inside world/light trees, viewport
+background/hemisphere + bake environment/indirect follow the
+active world, baking samples node lights per distance.
+Procedures `blender.worlds/worldEvaluate/worldOperator/
+lightEvaluate/lightTreeOperator` auto-MCP; World & light shader
+sidebar section with tree editors. IES external file parsing,
+volumetric path tracing and the mist render pass remain.
+Verified unit tests 11/11 + blender-smoke all ok incl. MCP
+projection). Slice 25 implemented 2026-12-27 (§8 shader node groups.
 Contract: `docs/plans/blender-node-groups.md` — scene document
 `nodeGroups` data-blocks with typed interface (defaults/tooltips/
 panels/min-max), `group` instances resolved dynamically everywhere

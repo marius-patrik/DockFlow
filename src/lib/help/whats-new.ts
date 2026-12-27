@@ -27,6 +27,12 @@ export const WHATS_NEW: WhatsNewEntry[] = [
   {
     date: '2026-12-27',
     title:
+      '3D Model Particles & Hair: add emitter or hair systems to any mesh, tune emission, velocity, physics, children and kink, groom strands with comb/length/puff/cut/smooth, bake the cache, and convert hair to curves or particles to a point cloud — viewport draws the same deterministic evaluation',
+    surface: '3D Model sidebar → Particles & Hair',
+  },
+  {
+    date: '2026-12-27',
+    title:
       'Windows now minimise with an effect: scale shrinks into the dock or taskbar icon, genie squeezes in macOS-style, or none for instant — restore plays it in reverse, and reduced motion always wins',
     surface: 'Settings → Appearance',
     target: {
@@ -34,6 +40,12 @@ export const WHATS_NEW: WhatsNewEntry[] = [
       sectionId: 'appearance',
       fieldKey: 'appearance.windowMinimizeEffect',
     },
+  },
+  {
+    date: '2026-12-27',
+    title:
+      '3D Model Geometry Nodes: build node groups with typed sockets and fields, scatter instances over surfaces, store named attributes, and drive it all from a Geometry Nodes modifier with exposed inputs — spreadsheet and warnings included',
+    surface: '3D Model sidebar → Geometry Nodes',
   },
   {
     date: '2026-12-27',
@@ -226,6 +238,12 @@ export const WHATS_NEW: WhatsNewEntry[] = [
     title:
       'Workbench chrome settings: native title bar style, editor tabs multiple/single/none, editor actions in the title bar only or hidden, product icon theme override, and walkthroughs on first run on/off',
     surface: 'Settings → Layout / Workspace',
+  },
+  {
+    date: '2026-12-27',
+    title:
+      '3D Model world & light shaders: multiple worlds with Background/Sky/volume node graphs, Light Path splitting camera vs shadow backgrounds, mist settings, and node-based lights with Emission, Light Falloff and IES driving colour and energy by distance — viewport and baking follow the active world',
+    surface: '3D Model sidebar → World & light shader',
   },
   {
     date: '2026-12-27',

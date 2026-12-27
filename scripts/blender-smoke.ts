@@ -42,6 +42,10 @@ import {
 } from '../src/lib/blender/evaluate-volume';
 import { exportGltf } from '../src/lib/blender/export-gltf';
 import {
+  applyGeometryNodeOperator,
+  evaluateGeometryGroup,
+} from '../src/lib/blender/geometry-nodes';
+import {
   applyPaintSlotOperator,
   defaultImage,
   paintTextureStroke,
@@ -70,6 +74,7 @@ import {
   paintStatistics,
   samplePaint,
 } from '../src/lib/blender/paint';
+import { applyParticleOperator, evaluateParticleSystem } from '../src/lib/blender/particles';
 import { primitiveMesh } from '../src/lib/blender/primitive-mesh';
 import {
   cameraFieldOfView,
@@ -115,6 +120,13 @@ import {
   uvLayoutSvg,
   uvStatistics,
 } from '../src/lib/blender/uv-unwrap';
+import {
+  activeWorld,
+  applyLightTreeOperator,
+  applyWorldOperator,
+  evaluateLight,
+  evaluateWorld,
+} from '../src/lib/blender/worlds';
 import { sceneObjectStatistics } from '../src/server/blender-scene-objects';
 import { refreshTextMesh } from '../src/server/blender-text';
 import { buildToolRegistry } from '../src/server/mcp/build-tool-registry';
@@ -1222,6 +1234,125 @@ check(
     smokeAsset.format === 'dockflow-node-group',
 );
 
+// World + light shader nodes (slice 26): background strength,
+// light-path split, light falloff distance.
+const smokeWorld = activeWorld(materialDoc);
+applyWorldOperator(materialDoc, 'update', {
+  worldId: smokeWorld?.id,
+  color: [0.25, 0.5, 0.75],
+  strength: 2,
+  useNodes: false,
+});
+const smokeLight = materialDoc.objects.find((o) => o.kind === 'light');
+if (smokeLight) {
+  applyLightTreeOperator(materialDoc, smokeLight, 'setUseNodes', { useNodes: true });
+  applyLightTreeOperator(materialDoc, smokeLight, 'add', { nodeType: 'lightFalloff' });
+  const falloff = smokeLight.light?.nodeTree?.nodes.find((n) => n.type === 'lightFalloff');
+  const emission = smokeLight.light?.nodeTree?.nodes.find((n) => n.type === 'emission');
+  applyLightTreeOperator(materialDoc, smokeLight, 'link', {
+    link: {
+      fromNode: falloff?.id as string,
+      fromSocket: 'Quadratic',
+      toNode: emission?.id as string,
+      toSocket: 'Strength',
+    },
+  });
+}
+check(
+  'world background + light falloff evaluation',
+  JSON.stringify(evaluateWorld(materialDoc).radiance) === JSON.stringify([0.5, 1, 1.5]) &&
+    smokeLight !== undefined &&
+    Math.abs(evaluateLight(materialDoc, smokeLight, { distance: 10 }).nodeStrength - 1) < 1e-9,
+);
+
+// Geometry Nodes (slice 27): scatter instances on the cube, realize.
+const { group: smokeGeoGroup } = applyGeometryNodeOperator(materialDoc, 'create', {
+  name: 'Smoke Scatter',
+});
+if (smokeGeoGroup) {
+  applyGeometryNodeOperator(materialDoc, 'addNode', {
+    groupId: smokeGeoGroup.id,
+    nodeType: 'distributePointsOnFaces',
+  });
+  applyGeometryNodeOperator(materialDoc, 'addNode', {
+    groupId: smokeGeoGroup.id,
+    nodeType: 'cube',
+  });
+  applyGeometryNodeOperator(materialDoc, 'addNode', {
+    groupId: smokeGeoGroup.id,
+    nodeType: 'instanceOnPoints',
+  });
+  applyGeometryNodeOperator(materialDoc, 'addNode', {
+    groupId: smokeGeoGroup.id,
+    nodeType: 'realizeInstances',
+  });
+  const freshGroup = () =>
+    materialDoc.geometryNodeGroups?.find((g) => g.id === smokeGeoGroup.id) as typeof smokeGeoGroup;
+  const byType = (type: string) => freshGroup().nodes.find((n) => n.type === type)?.id as string;
+  const linkGeo = (fromNode: string, fromSocket: string, toNode: string, toSocket: string) =>
+    applyGeometryNodeOperator(materialDoc, 'link', {
+      groupId: smokeGeoGroup.id,
+      link: { fromNode, fromSocket, toNode, toSocket },
+    });
+  linkGeo('group-input', 'Geometry', byType('distributePointsOnFaces'), 'Mesh');
+  linkGeo(byType('distributePointsOnFaces'), 'Points', byType('instanceOnPoints'), 'Points');
+  linkGeo(byType('cube'), 'Mesh', byType('instanceOnPoints'), 'Instance');
+  linkGeo(byType('instanceOnPoints'), 'Instances', byType('realizeInstances'), 'Geometry');
+  linkGeo(byType('realizeInstances'), 'Geometry', 'group-output', 'Geometry');
+}
+const smokeGeoEval = smokeGeoGroup
+  ? evaluateGeometryGroup(
+      materialDoc,
+      materialDoc.geometryNodeGroups?.find(
+        (g) => g.id === smokeGeoGroup.id,
+      ) as typeof smokeGeoGroup,
+      primitiveMesh('cube'),
+    )
+  : null;
+check(
+  'geometry nodes scatter + realize evaluation',
+  smokeGeoEval !== null &&
+    smokeGeoEval.mesh.vertices.length > 8 &&
+    smokeGeoEval.warnings.length === 0,
+);
+
+// Particles & Hair (slice 28): emitter falls under gravity, hair
+// strands + children evaluate, groom + convert produce a curve object.
+const { system: smokeEmitter } = applyParticleOperator(materialDoc, 'add', {
+  objectId: 'mat-cube',
+  type: 'emitter',
+  settings: { count: 100, frameStart: 1, frameEnd: 10, lifetime: 50 },
+});
+const smokeEmitterEval = smokeEmitter
+  ? evaluateParticleSystem(materialDoc, smokeEmitter, 30)
+  : null;
+check(
+  'particle emitter evaluation',
+  smokeEmitterEval !== null &&
+    smokeEmitterEval.aliveCount === 100 &&
+    smokeEmitterEval.meanVelocity[1] < 0,
+);
+const { system: smokeHair } = applyParticleOperator(materialDoc, 'add', {
+  objectId: 'mat-cube',
+  type: 'hair',
+  settings: { count: 40, hairLength: 0.5, childrenType: 'simple', childrenDisplay: 2 },
+});
+const smokeHairEval = smokeHair ? evaluateParticleSystem(materialDoc, smokeHair, 1) : null;
+check(
+  'hair strands + children evaluation',
+  smokeHairEval !== null && smokeHairEval.strandCount === 120 && smokeHairEval.childCount === 80,
+);
+const smokeConvert = smokeHair
+  ? applyParticleOperator(materialDoc, 'convertToCurves', { systemId: smokeHair.id })
+  : null;
+check(
+  'hair convert to curves',
+  smokeConvert?.createdObjectId !== undefined &&
+    materialDoc.objects.some(
+      (object) => object.id === smokeConvert.createdObjectId && object.kind === 'curve',
+    ),
+);
+
 const tools = buildToolRegistry(appRouter).map((tool) => tool.name);
 for (const expected of [
   'dockflow_blender_list',
@@ -1318,6 +1449,17 @@ for (const expected of [
   'dockflow_blender_nodeGroups',
   'dockflow_blender_nodeGroupExport',
   'dockflow_blender_nodeGroupOperator',
+  'dockflow_blender_worlds',
+  'dockflow_blender_worldEvaluate',
+  'dockflow_blender_worldOperator',
+  'dockflow_blender_lightEvaluate',
+  'dockflow_blender_lightTreeOperator',
+  'dockflow_blender_geometryNodeGroups',
+  'dockflow_blender_geometryNodeEvaluate',
+  'dockflow_blender_geometryNodeOperator',
+  'dockflow_blender_particleSystems',
+  'dockflow_blender_particleEvaluate',
+  'dockflow_blender_particleOperator',
 ]) {
   check(`MCP tool ${expected}`, tools.includes(expected));
 }
