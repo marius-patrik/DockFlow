@@ -291,7 +291,7 @@ export const githubCodespacesProcedures = {
     );
     return {
       total: data.total_seats,
-      seats: data.seats.map((seat) => ({
+      seats: (data.seats ?? []).map((seat) => ({
         assignee: seat.assignee?.login ?? null,
         avatarUrl: seat.assignee?.avatar_url ?? null,
         team: seat.assigning_team?.name ?? null,
@@ -315,17 +315,20 @@ export const githubCodespacesProcedures = {
       const error = validateCopilotUsernames(input.usernames);
       if (error) throw new Error(error);
       const octokit = await githubClient(ctx.headers, ctx.session.user.id);
-      const { data } = await runGithub(() =>
-        input.action === 'add'
-          ? octokit.rest.copilot.addCopilotSeatsForUsers({
-              org: input.org,
-              selected_usernames: input.usernames,
-            })
-          : octokit.rest.copilot.cancelCopilotSeatAssignmentForUsers({
-              org: input.org,
-              selected_usernames: input.usernames,
-            }),
-      );
-      return { seatsCreated: data.seats_created ?? 0 };
+      const seatsCreated = await runGithub(async () => {
+        if (input.action === 'add') {
+          const { data } = await octokit.rest.copilot.addCopilotSeatsForUsers({
+            org: input.org,
+            selected_usernames: input.usernames,
+          });
+          return data.seats_created ?? 0;
+        }
+        await octokit.rest.copilot.cancelCopilotSeatAssignmentForUsers({
+          org: input.org,
+          selected_usernames: input.usernames,
+        });
+        return 0;
+      });
+      return { seatsCreated };
     }),
 };

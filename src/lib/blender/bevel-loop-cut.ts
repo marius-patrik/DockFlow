@@ -330,7 +330,7 @@ export function bevelEdges(mesh: BlenderMesh, edges: Edge[], options: BevelOptio
       let current: (typeof around)[number] | undefined = start;
       while (current && !visited.has(current.faceIndex)) {
         visited.add(current.faceIndex);
-        const { face, faceIndex } = current;
+        const { face, faceIndex }: { face: number[]; faceIndex: number } = current;
         const at = face.indexOf(vertex);
         for (const point of replacement(faceIndex, at)) {
           if (polygon[polygon.length - 1] !== point) polygon.push(point);
@@ -343,7 +343,9 @@ export function bevelEdges(mesh: BlenderMesh, edges: Edge[], options: BevelOptio
           const ordered = chain[0] === here ? chain : [...chain].reverse();
           for (const point of ordered.slice(1, -1)) polygon.push(point);
         }
-        const neighbourIndex = (incident.get(key) ?? []).find((f) => f !== faceIndex);
+        const neighbourIndex: number | undefined = (incident.get(key) ?? []).find(
+          (f) => f !== faceIndex,
+        );
         current =
           neighbourIndex === undefined
             ? undefined

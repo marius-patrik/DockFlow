@@ -168,7 +168,7 @@ export function AccountMenu({
       );
     }
     return (
-      <SidebarMenu>
+      <SidebarMenu className="gap-0.5">
         <SidebarMenuItem>
           <SignedOutSettingsButton />
         </SidebarMenuItem>
@@ -177,16 +177,17 @@ export function AccountMenu({
         </SidebarMenuItem>
         <SidebarMenuItem>
           <SidebarMenuButton
+            size="sm"
             tooltip={`Edit shell layout${editLayoutShortcut ? ` (${editLayoutShortcut})` : ''}`}
             onClick={() => setShellEditMode(true)}
           >
-            <LayoutGrid />
+            <LayoutGrid className="text-muted-foreground" />
             <span>Edit shell layout</span>
           </SidebarMenuButton>
         </SidebarMenuItem>
         <SidebarMenuItem>
-          <SidebarMenuButton tooltip="Sign in" onClick={() => setAuthDialogOpen(true)}>
-            <LogIn />
+          <SidebarMenuButton size="sm" tooltip="Sign in" onClick={() => setAuthDialogOpen(true)}>
+            <LogIn className="text-muted-foreground" />
             <span>Sign in</span>
           </SidebarMenuButton>
         </SidebarMenuItem>
@@ -347,7 +348,7 @@ export function AccountMenu({
 
   return (
     <>
-      <SidebarMenu>
+      <SidebarMenu className="gap-0.5">
         {/* Discoverability (audit UX 1/8): signed-in keeps the same
             Settings / Language / Edit-layout rows signed-out has, instead
             of hiding them inside the account dropdown. They respect the
@@ -361,10 +362,11 @@ export function AccountMenu({
         </SidebarMenuItem>
         <SidebarMenuItem>
           <SidebarMenuButton
+            size="sm"
             tooltip={`Edit shell layout${editLayoutShortcut ? ` (${editLayoutShortcut})` : ''}`}
             onClick={() => setShellEditMode(true)}
           >
-            <LayoutGrid />
+            <LayoutGrid className="text-muted-foreground" />
             <span>Edit shell layout</span>
           </SidebarMenuButton>
         </SidebarMenuItem>

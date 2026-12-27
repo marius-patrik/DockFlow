@@ -801,7 +801,7 @@ function modalFrequencies(
   const modes: Float64Array[] = [];
   const frequencies: number[] = [];
   for (let mode = 0; mode < 3; mode++) {
-    let x = new Float64Array(dofs);
+    let x: Float64Array = new Float64Array(dofs);
     for (let i = 0; i < dofs; i++) x[i] = Math.sin(i * 0.37 + mode * 1.7) + 0.3;
     for (const dof of fixed.keys()) x[dof] = 0;
     let lambda = 0;
@@ -863,7 +863,7 @@ function bucklingFactor(
       }
     });
   };
-  let x = Float64Array.from(displacement);
+  let x: Float64Array = Float64Array.from(displacement);
   let norm = Math.sqrt(x.reduce((s, v) => s + v * v, 0));
   if (norm === 0) return null;
   for (let i = 0; i < x.length; i++) x[i] /= norm;

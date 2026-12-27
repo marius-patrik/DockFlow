@@ -851,7 +851,9 @@ export const teamWorkspaceSummary = (
 };
 
 /** Fonts a document's type layers reference. */
-export const documentFonts = (layers: { text?: { fontFamily?: string } | null }[]) =>
+export const documentFonts = (
+  layers: { text?: { fontFamily?: string | undefined } | null | undefined }[],
+) =>
   [
     ...new Set(layers.map((l) => l.text?.fontFamily?.trim()).filter((f): f is string => !!f)),
   ].sort();

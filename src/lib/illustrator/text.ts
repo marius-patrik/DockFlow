@@ -312,7 +312,8 @@ export function threadChain(doc: VectorDocument, startId: string): TextNode[] {
   while (cursor && cursor.kind === 'text' && !seen.has(cursor.id)) {
     seen.add(cursor.id);
     chain.push(cursor);
-    cursor = cursor.threadNextId ? doc.nodes.find((n) => n.id === cursor?.threadNextId) : undefined;
+    const nextId = cursor.threadNextId;
+    cursor = nextId ? doc.nodes.find((n) => n.id === nextId) : undefined;
   }
   return chain;
 }

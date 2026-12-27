@@ -514,6 +514,9 @@ export interface DescribableLayer {
   locked?: boolean | undefined;
   clipped?: boolean | undefined;
   maskPngBase64?: string | null | undefined;
+  groupId?: string | null | undefined;
+  styles?: unknown;
+  smartFilters?: unknown[] | undefined;
 }
 export interface DescribableDocument {
   name: string;

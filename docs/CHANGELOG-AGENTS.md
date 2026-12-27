@@ -5165,10 +5165,30 @@ Older entries: `docs/maintenance-log-archive.md`.
   load reject; `ensureBuiltinProfile` no longer caches a rejected
   load forever. Regression test: every built-in activation patch
   carries a non-empty resolved base + theme vars.
-- 2026-12-27 dev branch model (Patrik 22:43): `dev` created from
-  `main` as the integration branch, GitHub-protected (PR-merge only,
-  no direct/force push, no deletion, admins included); worktrees
-  branch off `dev` (`agent-slot`) and merge into `dev`
-  (`merge-queue`); direct `dev`/`main` commits blocked
-  (`worktree-guard`); `main` is release/promotion only via PR
-  dev -> main. CI `Verify` not required yet (currently red).
+- 2026-12-27: Sidebar account footer rows compacted (sm row size,
+  muted icons, tighter menu gap, language value right-aligned)
+  after Patrik screenshot feedback.
+- 2026-12-27: Location selector selection icon moved right of the label by default (`general.locationSwitcherIconPosition` left|right, theme-managed, Settings → Layout); pure resolver `src/lib/location-switcher-icon-position.ts` + unit tests.
+- 2026-12-27: strict-plus exactOptionalPropertyTypes slice 8
+  (stacked on slice 7): 107+ files of root-cause type fixes —
+  misplaced interface fields restored, bad Record/tuple widenings
+  corrected, Octokit param names fixed, zod prefault defaults,
+  video procedure kinds aligned with clients, PanelError title
+  optional, two real runtime bugs fixed (ZonesSection layer names,
+  illustrator anchor shadowing). Chunk-measured (full tsc OOM
+  under load): server chunk 186 -> 0 diagnostics; baseline held
+  at 347 pending a quiet-tree full measurement. Unit tests
+  225/225 targeted.
+
+- 2026-12-27: Vector slice 29 §23 preferences depth: 69-field catalogue engine (`src/lib/illustrator/preferences.ts`, strict normalize/clamp, diff/reset/export/import/search, derived nudge/constrain/greeking/black/units/quota), schema completed (anchor/handle style, smart-guide extras, hyphens, plug-ins folder), catalogue-driven Workspace Preferences panel, `preferencesCatalogue`/`preferencesOp` auto-MCP; unit 5/5, illustrator-smoke all ok; parity 431→442 checked / 272 open.
+
+- 2026-12-27: Vector slice 30 §24 accessibility depth: keyboard nav stops (layer-panel Tab order, wrap, letter jump), accessibility tree (roles/names/decorative), EN/CS/SK announcements (selection position/tool/colour/transform/artboard/layer/severity/comment/anchor), alt-text audit, 5 contrast presets + guide-colour validation, keyboard anchor/handle editing, comment-pin list; `accessibilityCatalogue`/`accessibilityOp` auto-MCP; WorkspacePanel Accessibility section; unit 7/7, illustrator-smoke all ok; parity 442→449 checked / 265 open.
+- 2026-12-27: Vector slice 31 §25 i18n EN/CS/SK: term catalogue, locale format/parse, smart quotes, spell/hyphenate, collation, QWERTZ display, language metadata, RTL detection (`src/lib/illustrator/i18n.ts`, `illustrator.i18nCatalogue/i18nOp` auto-MCP, WorkspacePanel Language section, vectorI18n keys); 9 parity boxes flipped (458 checked / 256 open).
+- 2026-12-27: Autonomy hotspot rank (plan item 12):
+  `scripts/hotspot-rank.ts` ranks tracked src/scripts TS by churn
+  (commits + changed lines) × complexity (size + branch density) ×
+  coverage gap (no unit-test import reference = 1, referenced =
+  0.35); vendor/generated/test/smoke excluded, `--days/--limit/
+  --json`. Picker for the 1-in-5 debt slots; first run:
+  IllustratorPanel, `src/lib/layout.ts`, `src/server/sheet-calc.ts`.
+  Unit tests 5/5, autonomy-smoke checks added.

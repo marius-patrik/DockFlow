@@ -49,7 +49,7 @@ export async function handleMusicStream(request: Request): Promise<Response | nu
       : null;
   const file = profile
     ? Bun.file(await transcodeProfileFile(track.location, profile.id))
-    : quality && quality !== 'original' && isOfflineQuality(quality)
+    : isOfflineQuality(quality) && quality !== 'original'
       ? Bun.file(await transcodeCacheFile(track.location, quality))
       : Bun.file(track.location);
   const downloadName =

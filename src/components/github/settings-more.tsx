@@ -246,7 +246,7 @@ export function PagesSettings({ fullName }: { fullName: string }) {
       {site ? (
         <ToggleRow
           label={t('repository.settingsPage.enforceHttps')}
-          checked={site.httpsEnforced}
+          checked={site.httpsEnforced ?? false}
           disabled={upsert.isPending}
           onChange={(httpsEnforced) => upsert.mutate({ ...base, httpsEnforced })}
         />

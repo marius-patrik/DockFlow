@@ -154,7 +154,7 @@ export async function fetchRemoteToCache(
     written += value.length;
     if (written > options.maxBytes) {
       proc.kill();
-      await sink.end().catch(() => undefined);
+      await Promise.resolve(sink.end()).catch(() => undefined);
       throw new TRPCError({ code: 'PAYLOAD_TOO_LARGE', message: `File too large: ${info.rel}` });
     }
     sink.write(value);

@@ -401,8 +401,14 @@ export function eSeriesFinder(input: { targetOhm: number; series?: string | unde
       consider('parallel', [a, b], (a * b) / (a + b));
     }
   }
-  if (!best) throw new RangeError('no combination found');
-  return best;
+  const found = best as {
+    kind: string;
+    resistorsOhm: number[];
+    totalOhm: number;
+    errorPercent: number;
+  } | null;
+  if (!found) throw new RangeError('no combination found');
+  return found;
 }
 
 const COLOUR_DIGITS: Record<string, number> = {

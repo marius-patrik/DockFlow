@@ -336,6 +336,10 @@ export interface ImageDocument {
   /** Saved work paths (slice 6). */
   paths?: WorkPath[] | undefined;
   /** Camera Raw presets + snapshots (slice 7). */
+  rawPresets?: RawPreset[] | undefined;
+  rawSnapshots?:
+    | { id: string; name: string; settings: RawSettings; masks: RawMask[] }[]
+    | undefined;
   /** AI provenance chain + prompt history (slice 8). */
   provenance?: ProvenanceRecord[] | undefined;
   aiPromptHistory?: string[] | undefined;
@@ -387,10 +391,6 @@ export interface ImageSnapshot {
   height: number;
   layers: ImageLayer[];
   selection?: ImageSelection | null | undefined;
-  rawPresets?: RawPreset[] | undefined;
-  rawSnapshots?:
-    | { id: string; name: string; settings: RawSettings; masks: RawMask[] }[]
-    | undefined;
 }
 export const newId = () => crypto.randomUUID();
 const blankPng = async (w: number, h: number, rgba = { r: 0, g: 0, b: 0, alpha: 0 }) =>
@@ -656,7 +656,7 @@ export async function savePsd(doc: ImageDocument): Promise<Buffer> {
       name: layer.name,
       hidden: !layer.visible,
       opacity: layer.opacity,
-      blendMode: layer.blendMode,
+      blendMode: toBlend(layer.blendMode) as NonNullable<PsdLayer['blendMode']>,
       left: 0,
       top: 0,
       right: info.width,
@@ -1468,8 +1468,8 @@ export async function adjustmentLayer(
     name: type.replace(/-/g, ' ').replace(/\b\w/g, (c) => c.toUpperCase()),
     visible: true,
     opacity: 1,
-    blendMode: 'normal',
-    kind: 'adjustment',
+    blendMode: 'normal' as const,
+    kind: 'adjustment' as const,
     adjustment: { type, params },
     pngBase64: await blankPng(doc.width, doc.height),
     maskEnabled: true,
@@ -1498,8 +1498,8 @@ export async function fillLayerFromParams(
     name: fill.type === 'solid' ? 'Color Fill' : 'Gradient Fill',
     visible: true,
     opacity: 1,
-    blendMode: 'normal',
-    kind: 'fill',
+    blendMode: 'normal' as const,
+    kind: 'fill' as const,
     fill,
     pngBase64: await blankPng(doc.width, doc.height),
     maskEnabled: true,
@@ -1602,7 +1602,7 @@ export function convertToSmartObject(layer: ImageLayer): ImageLayer {
 export function rasterizeLayer(layer: ImageLayer): ImageLayer {
   return omitUndefined({
     ...layer,
-    kind: 'raster',
+    kind: 'raster' as const,
     adjustment: undefined,
     fill: undefined,
     smartSourcePngBase64: undefined,

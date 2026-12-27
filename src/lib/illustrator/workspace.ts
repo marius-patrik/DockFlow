@@ -274,6 +274,9 @@ export interface VectorPreferences {
     handleSize: number;
     highlightOnHover: boolean;
     showHandles: boolean;
+    anchorStyle: 'square' | 'round';
+    handleStyle: 'square' | 'round';
+    anchorColor: string;
   };
   type: {
     sizeIncrement: number;
@@ -302,6 +305,11 @@ export interface VectorPreferences {
     constructionGuides: boolean;
     objectHighlighting: boolean;
     spacingGuides: boolean;
+    smartGuideColor: string;
+    transformToolGuides: boolean;
+    anchorPathLabels: boolean;
+    measurementLabels: boolean;
+    glyphGuides: boolean;
   };
   userInterface: {
     brightness: 'dark' | 'medium-dark' | 'medium-light' | 'light';
@@ -332,7 +340,8 @@ export interface VectorPreferences {
     announceSelection: boolean;
   };
   slices: { showNumbers: boolean; lineColor: string };
-  scratch: { storageQuotaMb: number };
+  hyphens: { language: string; hyphenate: boolean };
+  scratch: { storageQuotaMb: number; pluginsFolder: string };
 }
 
 export function defaultVectorPreferences(): VectorPreferences {
@@ -355,6 +364,9 @@ export function defaultVectorPreferences(): VectorPreferences {
       handleSize: 3,
       highlightOnHover: true,
       showHandles: true,
+      anchorStyle: 'square',
+      handleStyle: 'round',
+      anchorColor: '#1971c2',
     },
     type: {
       sizeIncrement: 1,
@@ -378,6 +390,11 @@ export function defaultVectorPreferences(): VectorPreferences {
       constructionGuides: true,
       objectHighlighting: true,
       spacingGuides: true,
+      smartGuideColor: '#e64980',
+      transformToolGuides: true,
+      anchorPathLabels: true,
+      measurementLabels: true,
+      glyphGuides: false,
     },
     userInterface: {
       brightness: 'dark',
@@ -405,7 +422,8 @@ export function defaultVectorPreferences(): VectorPreferences {
       announceSelection: true,
     },
     slices: { showNumbers: true, lineColor: '#e03131' },
-    scratch: { storageQuotaMb: 2048 },
+    hyphens: { language: 'en-GB', hyphenate: true },
+    scratch: { storageQuotaMb: 2048, pluginsFolder: '' },
   };
 }
 
@@ -413,14 +431,19 @@ export function defaultVectorPreferences(): VectorPreferences {
 export function normalizeVectorPreferences(input: unknown): VectorPreferences {
   const defaults = defaultVectorPreferences();
   if (!input || typeof input !== 'object') return defaults;
-  const raw = input as Record<string, Record<string, unknown>>;
-  const out = { ...defaults } as unknown as Record<string, Record<string, unknown>>;
-  for (const section of Object.keys(defaults)) {
-    if (raw[section] && typeof raw[section] === 'object') {
-      out[section] = {
-        ...(defaults as unknown as Record<string, object>)[section],
-        ...raw[section],
-      };
+  const raw = input as Record<string, unknown>;
+  const out = structuredClone(defaults) as unknown as Record<string, Record<string, unknown>>;
+  for (const [section, fields] of Object.entries(defaults)) {
+    const rawSection = raw[section];
+    if (!rawSection || typeof rawSection !== 'object') continue;
+    for (const [key, fallback] of Object.entries(fields as Record<string, unknown>)) {
+      const value = (rawSection as Record<string, unknown>)[key];
+      if (typeof value !== typeof fallback) continue;
+      if (typeof value === 'number' && !Number.isFinite(value)) continue;
+      if (typeof value === 'string' && typeof fallback === 'string' && fallback.startsWith('#')) {
+        if (!/^#[0-9a-f]{6}$/i.test(value)) continue;
+      }
+      out[section][key] = value;
     }
   }
   return out as unknown as VectorPreferences;

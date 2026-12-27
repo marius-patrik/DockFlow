@@ -217,7 +217,7 @@ export interface CadRenderInput {
   design: CadDesign;
   scene: CadRenderScene;
   /** Decoded decal/canvas pixels by id (server-supplied). */
-  textures?: Record<string | undefined, CadRenderTexture>;
+  textures?: Record<string, CadRenderTexture> | undefined;
   /** Custom environment gradient sampled from the uploaded image. */
   customEnvironment?: CadRenderEnvironment | undefined;
   /** Animation overrides: global opacity + explode scale about centre. */
@@ -584,8 +584,15 @@ export async function renderCadScene(
       if (tri.alpha >= 0.999) depthBuffer[pixel] = Math.min(depthBuffer[pixel], depth);
       let colour = tri.colour;
       if (tri.texture && tri.uv) {
-        const u = tri.uv[0][0] * bary[0] + tri.uv[1][0] * bary[1] + tri.uv[2][0] * bary[2];
-        const v = tri.uv[0][1] * bary[0] + tri.uv[1][1] * bary[1] + tri.uv[2][1] * bary[2];
+        const [uv0, uv1, uv2] = tri.uv;
+        const u =
+          (uv0?.[0] ?? 0) * (bary[0] ?? 0) +
+          (uv1?.[0] ?? 0) * (bary[1] ?? 0) +
+          (uv2?.[0] ?? 0) * (bary[2] ?? 0);
+        const v =
+          (uv0?.[1] ?? 0) * (bary[0] ?? 0) +
+          (uv1?.[1] ?? 0) * (bary[1] ?? 0) +
+          (uv2?.[1] ?? 0) * (bary[2] ?? 0);
         const tx = Math.min(tri.texture.width - 1, Math.max(0, Math.floor(u * tri.texture.width)));
         const ty = Math.min(
           tri.texture.height - 1,
@@ -594,9 +601,9 @@ export async function renderCadScene(
         const offset = (ty * tri.texture.width + tx) * 4;
         const texAlpha = (tri.texture.rgba[offset + 3] ?? 255) / 255;
         colour = [
-          (tri.texture.rgba[offset] / 255) * (0.35 + colour[0]),
-          (tri.texture.rgba[offset + 1] / 255) * (0.35 + colour[1]),
-          (tri.texture.rgba[offset + 2] / 255) * (0.35 + colour[2]),
+          ((tri.texture.rgba[offset] ?? 0) / 255) * (0.35 + (colour[0] ?? 0)),
+          ((tri.texture.rgba[offset + 1] ?? 0) / 255) * (0.35 + (colour[1] ?? 0)),
+          ((tri.texture.rgba[offset + 2] ?? 0) / 255) * (0.35 + (colour[2] ?? 0)),
         ];
         blendPixel(rgba, pixel, colour, tri.alpha * texAlpha, depth, depthBuffer);
         return;
@@ -621,6 +628,7 @@ export async function renderCadScene(
 
   // Trail lines (animation): bright segments over the render.
   for (const [from, to] of input.trailSegments ?? []) {
+    if (!from) continue;
     const a = project(transformPoint(from));
     const b = project(transformPoint(to));
     if (!a || !b) continue;
