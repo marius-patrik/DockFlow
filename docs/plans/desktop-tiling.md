@@ -1,6 +1,6 @@
 # Desktop tiling + floating windows — plan & contract
 
-Status: slices 1–4 built (2026-12-27). Patrik: "make the tiling work like
+Status: slices 1–7 built (2026-12-27). Patrik: "make the tiling work like
 a proper desktop" + clarification: **first-class tiling AND first-class
 floating — both peers, neither a fallback.**
 
@@ -171,5 +171,12 @@ groups/floating/serialisation compatibility; a WM library for floating
    it, `window.scratchpad-remove` returns it to normal. Entries
    (panel, geometry, shown) persist in windows meta; overview lists
    hidden scratchpad windows with a badge and click-to-show.
-7. Next: multi-monitor/Tauri native window parity when desktop
+7. **This slice**: named layout presets (`layout-presets.ts`) —
+   save the current arrangement as a named snapshot (auto-named
+   "Layout N", same name overwrites, cap 24, persisted in windows
+   meta), apply it to the active workspace (arrangement + tiling
+   layout restored), rename/delete; overview preset cards with
+   mini-maps + save button, `window.save-layout-preset` /
+   `window.apply-layout-preset-1..9` commands (rebindable).
+8. Next: multi-monitor/Tauri native window parity when desktop
    build lands.

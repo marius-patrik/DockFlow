@@ -16,6 +16,12 @@ export const WHATS_NEW: WhatsNewEntry[] = [
   {
     date: '2026-12-27',
     title:
+      'Layout presets: save the current window arrangement from the window overview (or the command palette), then re-apply, rename or delete it any time — each preset card shows a mini-map of the saved layout',
+    surface: 'Window manager',
+  },
+  {
+    date: '2026-12-27',
+    title:
       'Theme editor catalogue cleaned up: duplicate and legacy-alias variables removed, so each variable appears once with the default the app actually uses',
     surface: 'Settings → Appearance',
   },
@@ -1149,7 +1155,8 @@ export const WHATS_NEW: WhatsNewEntry[] = [
     date: '2026-12-27',
     title: 'Vector Align: key object/artboard, distribute spacing, pixel grid, glyph bounds',
     surface: 'Vector panel',
-    title: 'Sheet: workbook properties, custom properties, Mark as Final, Inspect, accessibility + compatibility checks, Save As',
+    title:
+      'Sheet: workbook properties, custom properties, Mark as Final, Inspect, accessibility + compatibility checks, Save As',
     surface: 'Sheet panel',
   },
 ];

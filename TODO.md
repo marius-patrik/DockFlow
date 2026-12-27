@@ -62,9 +62,9 @@ order.
       next slice running, live login/serve verification needs
       Patrik's auth
 - [ ] **12** Desktop tiling + floating windows, both first-class —
-      slice 1 merged, slices 2–3 built (per-workspace tiling memory,
-      overview mini-maps, drag-swap/snap, window rules + editor),
-      slice 4 running
+      slices 1–6 merged (tiling/floating peers, workspaces, window
+      rules + editor, sticky/show-desktop, scratchpad), slice 7
+      layout presets built merge-pending
 - [ ] **13** Zed theme/profile (`agent/zed-profile` built,
       merge-pending) — Zed One Dark/Light exact hex as layer data,
       Zed theme JSON import

@@ -4869,3 +4869,8 @@ Older entries: `docs/maintenance-log-archive.md`.
   (`scratchpad.ts` engine + meta, send/toggle-cycle/remove commands
   mod+alt+shift+s / mod+alt+`, context menu, overview badge +
   click-to-show, EN/CS/SK); unit window-manager 4 new tests (40/40).
+- 2026-12-27 desktop tiling slice 7: named layout presets
+  (`layout-presets.ts` engine + meta, save/apply/rename/delete,
+  overview mini-map cards, `window.save-layout-preset` /
+  `apply-layout-preset-1..9` commands, EN/CS/SK); unit
+  window-manager 4 new tests (44/44). Client-only.
