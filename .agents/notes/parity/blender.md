@@ -686,22 +686,22 @@ the editable mesh model; smoke-verified in `scripts/blender-smoke.ts`.
 
 ## 14. Grease Pencil 2D
 
-- [ ] Grease Pencil object add: blank, stroke, monkey, scene line art
-- [ ] Draw mode: brushes (pencil, pen, ink, marker, airbrush, chalk, fill, eraser point/stroke/soft), radius, strength, hardness, aspect, angle, jitter, stabilizer, pressure curves
-- [ ] Draw settings: placement (view, cursor, surface, origin), stroke depth order, align to view, add caps, auto-merge, material pinning
-- [ ] Fill tool: threshold, extend, dilate/erode, invert, unoccluded, transparent areas, leakage fix
-- [ ] Edit mode strokes: select points/strokes, transform, extrude, subdivide, dissolve, separate, copy/paste, convert to curve/mesh
-- [ ] Sculpt strokes mode: smooth, thickness, strength, grab, push, twist, pinch, randomize, clone brushes with falloff
-- [ ] Weight paint strokes; vertex paint strokes with colour/alpha brushes
-- [ ] Layers: add, reorder, hide, lock, opacity, blend mode, mask layers (invert), parent to object/bone, view-layer use, line change, onion skinning per layer
-- [ ] Materials for strokes/fills: stroke colour/style (solid, texture, dots/dashes), fill colour/style (solid, gradient, texture, hatch), holdout, self-overlap
-- [ ] Keyframes: insert/delete keyframe, blank keyframe, duplicate, breakdown, interpolation between strokes, multiframe editing (falloff, selected keys)
-- [ ] Onion skinning: before/after frames, colours, opacity, ghost keyframe types
-- [ ] Modifiers: Array, Build, Colour, Dash, Envelope, Hook, Lattice, Length, Line Art, Mirror, Multiply, Noise, Offset, Opacity, Outline, Simplify, Smooth, Subdivision, Texture Mapping, Thickness, Time Offset, Tint, Weight Angle, Weight Proximity
-- [ ] Effects (shader FX): Blur, Flip, Glow, Pixelate, Rim, Shadow, Swirl, Wave
-- [ ] Line Art modifier: source collection/object/scene, crease angle, material, occlusion levels, intersection, shadow, chaining, silhouette filtering, camera clip
-- [ ] Stroke geometry: cyclic, caps (round/flat), point radius/opacity/rotation/UV editing, simplify adaptive
-- [ ] Convert: curve/mesh to grease pencil, grease pencil to curve/mesh, SVG import/export, PDF export of frames
+- [ ] Grease Pencil object add: blank, stroke, monkey, scene line art (slice 32: blank/stroke/monkey/scene line-art presets; compound box stays open)
+- [ ] Draw mode: brushes (pencil, pen, ink, marker, airbrush, chalk, fill, eraser point/stroke/soft), radius, strength, hardness, aspect, angle, jitter, stabilizer, pressure curves (slice 32: 10-brush catalogue + capture with radius/strength/hardness/aspect/angle/jitter/stabilizer/pressure curves; compound box stays open)
+- [ ] Draw settings: placement (view, cursor, surface, origin), stroke depth order, align to view, add caps, auto-merge, material pinning (slice 32: placement/depth-order/align/caps/auto-merge/material-pin settings; compound box stays open)
+- [ ] Fill tool: threshold, extend, dilate/erode, invert, unoccluded, transparent areas, leakage fix (slice 32: fill brush closes + fills stroke; raster threshold/leakage open; compound box stays open)
+- [ ] Edit mode strokes: select points/strokes, transform, extrude, subdivide, dissolve, separate, copy/paste, convert to curve/mesh (slice 32: select/convert curve-mesh; transform/extrude/subdivide open; compound box stays open)
+- [ ] Sculpt strokes mode: smooth, thickness, strength, grab, push, twist, pinch, randomize, clone brushes with falloff (slice 32: smooth/thickness/strength/grab/push/twist/pinch/randomize/clone with falloff; compound box stays open)
+- [ ] Weight paint strokes; vertex paint strokes with colour/alpha brushes (slice 32: per-point vertex colour + weight paint; compound box stays open)
+- [ ] Layers: add, reorder, hide, lock, opacity, blend mode, mask layers (invert), parent to object/bone, view-layer use, line change, onion skinning per layer (slice 32: add/reorder/hide/lock/opacity/blend/mask/invert/parent/onion; compound box stays open)
+- [ ] Materials for strokes/fills: stroke colour/style (solid, texture, dots/dashes), fill colour/style (solid, gradient, texture, hatch), holdout, self-overlap (slice 32: stroke/fill colour+style, holdout, self-overlap; compound box stays open)
+- [ ] Keyframes: insert/delete keyframe, blank keyframe, duplicate, breakdown, interpolation between strokes, multiframe editing (falloff, selected keys) (slice 32: insert/blank/duplicate/delete, breakdown types, interpolation; multiframe open; compound box stays open)
+- [ ] Onion skinning: before/after frames, colours, opacity, ghost keyframe types (slice 32: before/after ghosts, colours, opacity, ghost types; compound box stays open)
+- [ ] Modifiers: Array, Build, Colour, Dash, Envelope, Hook, Lattice, Length, Line Art, Mirror, Multiply, Noise, Offset, Opacity, Outline, Simplify, Smooth, Subdivision, Texture Mapping, Thickness, Time Offset, Tint, Weight Angle, Weight Proximity (slice 32: all 24 modifiers evaluated; compound box stays open)
+- [ ] Effects (shader FX): Blur, Flip, Glow, Pixelate, Rim, Shadow, Swirl, Wave (slice 32: 8 effects catalogue + descriptors, flip transforms; raster FX open; compound box stays open)
+- [ ] Line Art modifier: source collection/object/scene, crease angle, material, occlusion levels, intersection, shadow, chaining, silhouette filtering, camera clip (slice 32: scene bounds line-art generation; crease/occlusion open; compound box stays open)
+- [ ] Stroke geometry: cyclic, caps (round/flat), point radius/opacity/rotation/UV editing, simplify adaptive (slice 32: cyclic/caps/point radius/opacity/rotation/UV, simplify modifier; compound box stays open)
+- [ ] Convert: curve/mesh to grease pencil, grease pencil to curve/mesh, SVG import/export, PDF export of frames (slice 32: GP to curve/mesh summary, SVG import/export; PDF open; compound box stays open)
 - [ ] 2D animation template workspace with dopesheet + timeline layout (§19)
 - [ ] Grease pencil in geometry nodes and compositor (§9, §15)
 
@@ -709,105 +709,105 @@ the editable mesh model; smoke-verified in `scripts/blender-smoke.ts`.
 
 ### Render engines & settings
 
-- [ ] Eevee-equivalent realtime engine: shadow mapping (cube/cascade, soft shadows, light bleeding bias), ambient occlusion, bloom, depth of field, motion blur, screen-space refraction/reflection, volumetrics, hair, transparent film, overscan
-- [ ] Cycles-equivalent path tracer: CPU/GPU device selection, samples, adaptive sampling (noise threshold, min samples), time limit, seed, animated seed
-- [ ] Path-tracing light paths: max bounces per type, clamp direct/indirect, caustics (reflective/refractive, filter glossy), multiple importance sampling, light portals, path guiding
-- [ ] Denoising: viewport + render, OpenImageDenoise-equivalent, albedo/normal passes, prefilter modes, temporal stability for animation
-- [ ] Workbench engine: studio lighting, matcap, colour modes, cavity, shadow, anti-aliasing (TAA/FXAA equivalents), outline
-- [ ] Render resolution, percentage scale, aspect ratio, border render, crop to border, render region in viewport
-- [ ] Frame range/step, frame mapping, output path with `####` pattern, file formats (PNG, JPEG, TIFF, OpenEXR single/multilayer, DPX, Cineon, HDR, WebP, BMP, TGA), colour depth, compression
-- [ ] Video output: FFmpeg container/codec presets (H.264/H.265/VP9/AV1 equivalents), rate control, audio codec/mixdown, metadata
-- [ ] Colour management: display device, view transform (AgX, Filmic, Standard, Khronos PBR Neutral, Raw, False Colour), look, exposure, gamma, sequencer colour space, OpenColorIO config support
-- [ ] Film: transparent, exposure, pixel filter (Blackman-Harris/Gaussian/box, width), overscan, motion blur shutter/rolling shutter
-- [ ] Performance: tiles, persistent data, simplify (subdiv/texture/child particles/AO bounces), memory limits, render queue with priorities
-- [ ] Freestyle line rendering: line sets, line styles (colour/alpha/thickness modifiers), chaining, splitting, SVG export
-- [ ] Light linking: include/exclude collections per light and shadow linking
-- [ ] Shadow catcher, holdout, light groups with per-group passes
-- [ ] Render passes: combined, Z, mist, normal, vector, UV, diffuse/glossy/transmission/volume direct/indirect/colour, emission, environment, shadow, AO, cryptomatte (object/material/asset), denoising data, AOVs (colour/value)
-- [ ] View layers with pass selection, override collections/materials, use for rendering toggle
-- [ ] Stereoscopy: multiview cameras (left/right/centre), convergence, spherical stereo, output side-by-side/anaglyph
-- [ ] Camera: panoramic types (equirectangular, fisheye, mirror ball), depth of field (f-stop, focus object/distance, aperture blades/rotation/ratio), shift, sensor fit
-- [ ] Motion blur: shutter, shutter type/curve, deformation steps, hair/particle blur
-- [ ] Volumetrics: homogeneous/heterogeneous volumes, step rate, max steps, volume shadows, volume in Eevee-equivalent (tile size, samples, volumetric shadows)
-- [ ] Hair rendering: curve subdivisions, shape (ribbon/3D), root/tip radius, transparent BSDF handling
-- [ ] Subsurface scattering: random walk (fixed radius / skin), Christensen-Burley, anisotropy, IOR
-- [ ] Caustics: reflective/refractive, MNEE shadow caustics with caster/receiver flags
-- [ ] Render jobs server-side: queue, progress per tile/sample, cancel, resume, frame streaming to image editor, render farm node list
-- [ ] Render slots in image editor, compare renders, render metadata stamp (time, date, frame, camera, scene, notes, memory)
-- [ ] Sound: audio device settings, mixdown to file, sequencer audio sync, speaker doppler
+- [ ] Eevee-equivalent realtime engine: shadow mapping (cube/cascade, soft shadows, light bleeding bias), ambient occlusion, bloom, depth of field, motion blur, screen-space refraction/reflection, volumetrics, hair, transparent film, overscan (slice 33: settings modelled (shadows/AO/bloom/DOF/motion blur/SSR/refraction/volumetrics/hair/overscan); rasteriser remains viewport)
+- [ ] Cycles-equivalent path tracer: CPU/GPU device selection, samples, adaptive sampling (noise threshold, min samples), time limit, seed, animated seed (slice 33: device/samples/adaptive/time-limit/seed modelled + sample estimate; path tracer backend remains)
+- [ ] Path-tracing light paths: max bounces per type, clamp direct/indirect, caustics (reflective/refractive, filter glossy), multiple importance sampling, light portals, path guiding (slice 33: bounces/clamp/caustics/filter-glossy/MIS/portals/guiding modelled)
+- [ ] Denoising: viewport + render, OpenImageDenoise-equivalent, albedo/normal passes, prefilter modes, temporal stability for animation (slice 33: viewport+render/prefilter/passes modelled)
+- [ ] Workbench engine: studio lighting, matcap, colour modes, cavity, shadow, anti-aliasing (TAA/FXAA equivalents), outline (slice 33: studio/matcap/colour-mode/cavity/shadow/AA/outline modelled)
+- [ ] Render resolution, percentage scale, aspect ratio, border render, crop to border, render region in viewport (slice 33: resolution/%/aspect/border/crop + effective-size plan live)
+- [ ] Frame range/step, frame mapping, output path with `####` pattern, file formats (PNG, JPEG, TIFF, OpenEXR single/multilayer, DPX, Cineon, HDR, WebP, BMP, TGA), colour depth, compression (slice 33: range/step/mapping, #### paths, formats/depth/compression live in plan)
+- [ ] Video output: FFmpeg container/codec presets (H.264/H.265/VP9/AV1 equivalents), rate control, audio codec/mixdown, metadata (slice 33: FFmpeg container/codec/rate-control/audio/metadata modelled + plan warning)
+- [ ] Colour management: display device, view transform (AgX, Filmic, Standard, Khronos PBR Neutral, Raw, False Colour), look, exposure, gamma, sequencer colour space, OpenColorIO config support (slice 33: display/view-transform/look/exposure/gamma live (AgX/Filmic/PBR-Neutral/Raw/False-Colour curves); OCIO parse remains)
+- [ ] Film: transparent, exposure, pixel filter (Blackman-Harris/Gaussian/box, width), overscan, motion blur shutter/rolling shutter (slice 33: transparent/exposure/pixel-filter/overscan/shutter modelled)
+- [ ] Performance: tiles, persistent data, simplify (subdiv/texture/child particles/AO bounces), memory limits, render queue with priorities (slice 33: tiles/persistent-data/simplify/memory/queue-priority modelled + tile/memory plan)
+- [ ] Freestyle line rendering: line sets, line styles (colour/alpha/thickness modifiers), chaining, splitting, SVG export (slice 33: line sets/styles modelled + SVG export live)
+- [ ] Light linking: include/exclude collections per light and shadow linking (slice 33: include/exclude/shadow collection links modelled + toggle operator)
+- [ ] Shadow catcher, holdout, light groups with per-group passes (slice 33: shadow-catcher/holdout/light-group lists modelled + toggles)
+- [ ] Render passes: combined, Z, mist, normal, vector, UV, diffuse/glossy/transmission/volume direct/indirect/colour, emission, environment, shadow, AO, cryptomatte (object/material/asset), denoising data, AOVs (colour/value) (slice 33: full pass catalogue per view layer + AOVs live)
+- [ ] View layers with pass selection, override collections/materials, use for rendering toggle (slice 33: pass selection/AOVs/overrides/use-for-rendering live)
+- [ ] Stereoscopy: multiview cameras (left/right/centre), convergence, spherical stereo, output side-by-side/anaglyph (slice 33: mode/convergence/interocular modelled)
+- [ ] Camera: panoramic types (equirectangular, fisheye, mirror ball), depth of field (f-stop, focus object/distance, aperture blades/rotation/ratio), shift, sensor fit (slice 33: panoramic/DOF/f-stop/focus/aperture/shift/sensor-fit modelled)
+- [ ] Motion blur: shutter, shutter type/curve, deformation steps, hair/particle blur (slice 33: shutter/rolling-shutter modelled (Eevee + film))
+- [ ] Volumetrics: homogeneous/heterogeneous volumes, step rate, max steps, volume shadows, volume in Eevee-equivalent (tile size, samples, volumetric shadows) (slice 33: settings modelled (shadows/AO/bloom/DOF/motion blur/SSR/refraction/volumetrics/hair/overscan); rasteriser remains viewport)
+- [ ] Hair rendering: curve subdivisions, shape (ribbon/3D), root/tip radius, transparent BSDF handling (slice 33: subdivisions/shape/root-tip radius modelled)
+- [ ] Subsurface scattering: random walk (fixed radius / skin), Christensen-Burley, anisotropy, IOR (slice 33: method/anisotropy/IOR modelled)
+- [ ] Caustics: reflective/refractive, MNEE shadow caustics with caster/receiver flags (slice 33: reflective/refractive/MNEE flags modelled)
+- [ ] Render jobs server-side: queue, progress per tile/sample, cancel, resume, frame streaming to image editor, render farm node list (slice 33: queue/priority/tile-progress/cancel/resume state machine live; farm transport remains)
+- [ ] Render slots in image editor, compare renders, render metadata stamp (time, date, frame, camera, scene, notes, memory) (slice 33: slots + metadata stamp + mean-colour compare data live)
+- [ ] Sound: audio device settings, mixdown to file, sequencer audio sync, speaker doppler (slice 33: device/mixdown/sync/doppler modelled)
 
 ### Compositor
 
-- [ ] Compositor node editor with backdrop, viewer node, preview in image editor
-- [ ] Input nodes: Render Layers, Image, Movie Clip, Mask, RGB, Value, Time, Scene Time, Bokeh Image, Texture
-- [ ] Output nodes: Composite, Viewer, File Output (multilayer EXR, per-slot paths/formats), Split Viewer
-- [ ] Colour nodes: Alpha Over, Colour Balance (lift/gamma/gain, offset/power/slope), Colour Correction, Curves (RGB/hue), Hue Correct, Hue/Saturation/Value, Invert, Mix, Tonemap, Z Combine, Combine/Separate Colour, Set Alpha, Premultiply Key
-- [ ] Filter nodes: Bilateral Blur, Blur, Bokeh Blur, Defocus, Denoise, Despeckle, Dilate/Erode, Directional Blur, Filter (Soften/Sharpen/Laplace/Sobel/Prewitt/Kirsch/Shadow), Glare (streaks/ghost/fog glow/simple star), Inpaint, Kuwahara, Pixelate, Sun Beams, Vector Blur, Anti-Aliasing
-- [ ] Vector nodes: Map UV, Map Value, Normal, Normalise, Vector Curves, Combine/Separate XYZ, Map Range, Rotate, Scale, Translate, Transform, Flip, Crop, Lens Distortion, Movie Distortion, Plane Track Deform, Corner Pin, Displace, ID Mask, Cryptomatte, Double Edge Mask, Box/Ellipse Mask, Keying, Keying Screen, Colour Spill, Channel Key, Chroma Key, Colour Key, Difference Key, Distance Key, Luminance Key
-- [ ] Converter nodes: Math, Switch, Set Alpha, Alpha Convert, Colour Ramp, Combine/Separate Colour, RGB to BW, ID Mask
-- [ ] Group nodes, reroutes, frames shared with shader/geometry editors (§8, §9)
-- [ ] Real-time compositor preview in viewport (camera view) with pass selection
-- [ ] Compositor executes server-side per frame with tile progress (§11 job model)
+- [ ] Compositor node editor with backdrop, viewer node, preview in image editor (slice 33: graph model + evaluation + sidebar node list live; backdrop/viewer surface remains)
+- [ ] Input nodes: Render Layers, Image, Movie Clip, Mask, RGB, Value, Time, Scene Time, Bokeh Image, Texture (slice 33: Render Layers/Image/RGB/Value/Time/Scene Time evaluate; clip/mask/bokeh/texture catalogue)
+- [ ] Output nodes: Composite, Viewer, File Output (multilayer EXR, per-slot paths/formats), Split Viewer (slice 33: Composite/Viewer/File Output/Split Viewer evaluate)
+- [ ] Colour nodes: Alpha Over, Colour Balance (lift/gamma/gain, offset/power/slope), Colour Correction, Curves (RGB/hue), Hue Correct, Hue/Saturation/Value, Invert, Mix, Tonemap, Z Combine, Combine/Separate Colour, Set Alpha, Premultiply Key (slice 33: Alpha Over/Balance/Correction/Curves/HSV/Invert/Mix/Tonemap/Combine-Separate/Set Alpha/Premultiply evaluate; Hue Correct/Z Combine catalogue)
+- [ ] Filter nodes: Bilateral Blur, Blur, Bokeh Blur, Defocus, Denoise, Despeckle, Dilate/Erode, Directional Blur, Filter (Soften/Sharpen/Laplace/Sobel/Prewitt/Kirsch/Shadow), Glare (streaks/ghost/fog glow/simple star), Inpaint, Kuwahara, Pixelate, Sun Beams, Vector Blur, Anti-Aliasing (slice 33: Blur/Dilate-Erode/Glare/Pixelate evaluate; rest catalogue with warnings)
+- [ ] Vector nodes: Map UV, Map Value, Normal, Normalise, Vector Curves, Combine/Separate XYZ, Map Range, Rotate, Scale, Translate, Transform, Flip, Crop, Lens Distortion, Movie Distortion, Plane Track Deform, Corner Pin, Displace, ID Mask, Cryptomatte, Double Edge Mask, Box/Ellipse Mask, Keying, Keying Screen, Colour Spill, Channel Key, Chroma Key, Colour Key, Difference Key, Distance Key, Luminance Key (slice 33: Map Value/Normalise/Map Range/Rotate/Scale/Translate/Transform/Flip/Crop evaluate; tracking/keying/distortion catalogue)
+- [ ] Converter nodes: Math, Switch, Set Alpha, Alpha Convert, Colour Ramp, Combine/Separate Colour, RGB to BW, ID Mask (slice 33: Math/Switch/Alpha Convert/Colour Ramp/RGB-to-BW evaluate)
+- [ ] Group nodes, reroutes, frames shared with shader/geometry editors (§8, §9) (slice 33: catalogue shared with shader/geometry editors remains)
+- [ ] Real-time compositor preview in viewport (camera view) with pass selection (slice 33: realtime-preview flag + capped-buffer evaluation live; viewport camera preview remains)
+- [ ] Compositor executes server-side per frame with tile progress (§11 job model) (slice 33: server-side evaluation per frame live (capped buffer); tile progress via job model)
 
 ## 16. Video Sequencer
 
-- [ ] Sequencer editor: preview + timeline areas, channel list, strip selection modes
-- [ ] Strip types: movie, image/image sequence, sound, scene, mask, meta, adjustment, text, colour
-- [ ] Add strips from file browser drag-drop, menu, and scene/camera references
-- [ ] Strip editing: cut (soft/hard), slip, slide, split, duplicate, lock, mute, rename, colour tag, move to channel
-- [ ] Retiming: retiming keys, freeze frame, speed factor, reverse, speed control effect strip
-- [ ] Transitions: crossfade, gamma cross, wipe (single/double iris, clock), glow, transform, fade in/out
-- [ ] Effects strips: adjustment, colour, glow, Gaussian blur, transform, speed control, multicam
-- [ ] Strip modifiers: colour balance, curves, hue correct, bright/contrast, mask, white balance, tonemap, sequencer tonemap
-- [ ] Strip properties: blend mode/alpha, crop, transform (position/scale/rotation), crop/offset, proxy settings, cache settings, strip colour space, deinterlace, premultiply
-- [ ] Sound strips: waveform display, volume/pan keyframes, pitch, caching, scrubbing audio
-- [ ] Text strips: font, size, colour, alignment, box, shadow, outline, wrap
-- [ ] Scene strips: scene camera, sequencer/scene time modes, render overrides
-- [ ] Mask strips from tracking masks (§17); meta strips group/ungroup with animation
-- [ ] Preview: scopes (histogram, waveform, vectorscope, luma), safe areas, metadata, proxy render sizes, cache display
-- [ ] Sequencer render output to video/image sequence with audio mixdown (§15)
-- [ ] Markers, preview range, snap to strips/markers/current frame, magnetic timeline snapping
-- [ ] Copy/paste strips with animation; strip animation in dopesheet/graph editors
-- [ ] Multicam selector strips; camera binding to markers
+- [ ] Sequencer editor: preview + timeline areas, channel list, strip selection modes (slice 34: sidebar timeline (strips by channel, selection modes single/box/channel) + frame-scrub evaluation live; preview/timeline areas remain)
+- [ ] Strip types: movie, image/image sequence, sound, scene, mask, meta, adjustment, text, colour (slice 34: all types in model + add-strip picker (movie/image/image-sequence/sound/scene/mask/meta/adjustment/text/colour/effect))
+- [ ] Add strips from file browser drag-drop, menu, and scene/camera references (slice 34: menu add + scene/camera reference fields live; file-browser drag-drop remains)
+- [ ] Strip editing: cut (soft/hard), slip, slide, split, duplicate, lock, mute, rename, colour tag, move to channel (slice 34: soft/hard cut, slip, slide, split, duplicate, lock, mute, rename, colour tag, move channel/frame operators live)
+- [ ] Retiming: retiming keys, freeze frame, speed factor, reverse, speed control effect strip (slice 34: retiming keys, freeze, speed, reverse + speed-control effect type live)
+- [ ] Transitions: crossfade, gamma cross, wipe (single/double iris, clock), glow, transform, fade in/out (slice 34: crossfade fades + gamma-cross/wipe/glow/transform effect types live; iris/clock geometry remains)
+- [ ] Effects strips: adjustment, colour, glow, Gaussian blur, transform, speed control, multicam (slice 34: adjustment/colour/glow/gaussian-blur/transform/speed/multicam effect strips with inputs live)
+- [ ] Strip modifiers: colour balance, curves, hue correct, bright/contrast, mask, white balance, tonemap, sequencer tonemap (slice 34: all modifier types in model; colour-balance/curves/hue/bright-contrast/white-balance/tonemap evaluate, mask reference stored)
+- [ ] Strip properties: blend mode/alpha, crop, transform (position/scale/rotation), crop/offset, proxy settings, cache settings, strip colour space, deinterlace, premultiply (slice 34: blend/alpha/crop/transform/proxy/cache/colour-space/deinterlace/premultiply model + blend evaluation live)
+- [ ] Sound strips: waveform display, volume/pan keyframes, pitch, caching, scrubbing audio (slice 34: volume/pan keyframes + pitch + waveform peaks model, audio mix evaluation live; decoded playback/scrub remains)
+- [ ] Text strips: font, size, colour, alignment, box, shadow, outline, wrap (slice 34: font/size/colour/alignment/box/shadow/outline/wrap model + visible-text evaluation live)
+- [ ] Scene strips: scene camera, sequencer/scene time modes, render overrides (slice 34: scene camera, sequencer/scene time mode, render override fields live)
+- [ ] Mask strips from tracking masks (§17); meta strips group/ungroup with animation (slice 34: mask strip + meta group/ungroup live; tracking masks §17, meta animation remains)
+- [ ] Preview: scopes (histogram, waveform, vectorscope, luma), safe areas, metadata, proxy render sizes, cache display (slice 34: histogram/waveform/vectorscope/luma computed + safe-areas/metadata/proxy/cache settings live; preview surface remains)
+- [ ] Sequencer render output to video/image sequence with audio mixdown (§15) (slice 34: plan ties to §15 render output + audio mixdown plan live; media encode remains)
+- [ ] Markers, preview range, snap to strips/markers/current frame, magnetic timeline snapping (slice 34: markers, preview range, magnetic snap to strips/markers/current frame live)
+- [ ] Copy/paste strips with animation; strip animation in dopesheet/graph editors (slice 34: copy/paste with strip data live; dopesheet/graph strip animation remains)
+- [ ] Multicam selector strips; camera binding to markers (slice 34: multicam select operator + marker camera binding field live)
 
 ## 17. Motion Tracking & Masking
 
-- [ ] Movie clip editor: clip open, proxy/timecode building, frame range, start frame, offset
-- [ ] Tracking markers: add, pattern/search size, track forward/backward, keyframe markers, clear track path
-- [ ] Track settings: motion model (translation, translation+rotation, translation+scale, affine, perspective), pattern matching (SAD, normalized cross-correlation), channels RGB/grayscale, normalize, mask
-- [ ] Track refinement: refine markers, filter tracks by error/motion, join tracks, average tracks, copy tracks
-- [ ] Camera solve: focal length/principal point/distortion (polynomial/Brown) estimation, keyframes A/B, tripod mode, refine solver options, solve error readout
-- [ ] Scene setup from solve: camera, tracking scene empties, ground plane/floor alignment (set origin, floor, X/Y axis, scale, distance)
-- [ ] Object tracking: solve object motion, parent objects to tracks, bundle adjustment
-- [ ] 2D stabilization: translation/rotation/scale tracks, anchor frame, autoscale, influence
-- [ ] Undistort footage render; distortion model display in clip editor
-- [ ] Mask mode: spline masks with feather points, parent to tracks, mask layers, blend modes, animation keyframes
-- [ ] Mask in compositor and sequencer (§15, §16); mask rasterisation server-side
-- [ ] Grease-pencil annotations on clip; clip display aspects, scopes, metadata
-- [ ] Tracking data export: camera + points to Alembic/USD; import track data
+- [ ] Movie clip editor: clip open, proxy/timecode building, frame range, start frame, offset (slice 35: clip model source/range/start/offset/proxy/timecode/display-aspect/scopes/metadata/annotations live; decoded clip editor remains)
+- [ ] Tracking markers: add, pattern/search size, track forward/backward, keyframe markers, clear track path (slice 35: markers, pattern/search size, keyframed markers, clear path live; pattern search over patches in engine)
+- [ ] Track settings: motion model (translation, translation+rotation, translation+scale, affine, perspective), pattern matching (SAD, normalized cross-correlation), channels RGB/grayscale, normalize, mask (slice 35: all motion models fit least-squares, SAD+NCC matching, channels/normalize/mask settings live)
+- [ ] Track refinement: refine markers, filter tracks by error/motion, join tracks, average tracks, copy tracks (slice 35: refine, filter by error, join, average, copy operators live)
+- [ ] Camera solve: focal length/principal point/distortion (polynomial/Brown) estimation, keyframes A/B, tripod mode, refine solver options, solve error readout (slice 35: focal/principal-point/Brown distortion model, keyframes A/B, tripod, refine flags, solve error readout live; bundle adjustment remains)
+- [ ] Scene setup from solve: camera, tracking scene empties, ground plane/floor alignment (set origin, floor, X/Y axis, scale, distance) (slice 35: origin/floor/axis/scale/camera setup model + operator live)
+- [ ] Object tracking: solve object motion, parent objects to tracks, bundle adjustment (slice 35: parent-object field + track motion fits live; object bundle adjustment remains)
+- [ ] 2D stabilization: translation/rotation/scale tracks, anchor frame, autoscale, influence (slice 35: translation/rotation/scale tracks, anchor, autoscale, influence transform live)
+- [ ] Undistort footage render; distortion model display in clip editor (slice 35: Brown distort/undistort maths live; footage render remains)
+- [ ] Mask mode: spline masks with feather points, parent to tracks, mask layers, blend modes, animation keyframes (slice 35: spline masks, feather points, parent-to-track offset, layers, blend modes, keyframes live)
+- [ ] Mask in compositor and sequencer (§15, §16); mask rasterisation server-side (slice 35: mask rasterisation/coverage server-side live; compositor/sequencer wiring via mask strips §16)
+- [ ] Grease-pencil annotations on clip; clip display aspects, scopes, metadata (slice 35: clip annotations + display aspect/scopes/metadata model live)
+- [ ] Tracking data export: camera + points to Alembic/USD; import track data (slice 35: JSON + USD camera/points export and JSON import live; Alembic binary remains)
 
 ## 18. Scripting, Python-API Equivalent & Add-ons
 
-- [ ] Scripting workspace: text editor, Python console equivalent, info log layout (§19)
-- [ ] Text editor: syntax highlighting, line numbers, find/replace, templates menu, run script, register/unregister
-- [ ] Console: autocomplete, history, namespace inspection of scene data
-- [ ] API surface mirroring `bpy`: `data` (all data-blocks), `context` (scene, view layer, active/selected, mode), `ops` (every operator callable with properties), `types`, `props` (property definitions), `utils` (register class, previews, user resource), `path`, `app` (version, handlers, timers)
-- [ ] Operators definable in scripts: poll, execute, invoke, modal, draw, properties, undo registration
-- [ ] Panels/menus/UI lists definable in scripts, registered into editor regions
-- [ ] Property groups, custom properties with update callbacks, RNA-style introspection
-- [ ] App handlers: load/save pre/post, frame change, render pre/post, depsgraph update, undo/redo
-- [ ] Timers and modal operators for interactive tools
-- [ ] Keymap registration from scripts; gizmo groups definable in scripts
-- [ ] Sandboxed execution server-side: CPU/memory/time limits, file access confined to workspace, network policy, deterministic import allowlist
-- [ ] Script trust model: auto-run gate per file (§1), trusted scripts list, run-on-load preference
-- [ ] Add-on manager: install from file/URL/repository, enable/disable, preferences per add-on, remove, update, categories, search, tags
-- [ ] Extension platform equivalent: manifest (id, version, permissions, platforms), repository index, update checks
-- [ ] Bundled add-ons parity set: Rigify, Node Wrangler, LoopTools, Bool Tool, Extra Objects, Extra Curves, Sapling Tree Gen, ANT Landscape, IvyGen, Cell Fracture, Real Snow, Dynamic Sky, Sun Position, MeasureIt, 3D Print Toolbox, Import Images as Planes, Copy Attributes, Edit Mesh Tools, Modifier Tools, Animation: Copy Global Transform, Corrective Shape Keys, Simplify F-Curves, Turnaround Camera, Stored Views, Screencast Keys, Material Library, Light Manager, Import/Export formats (§1)
-- [ ] Node Wrangler parity: preview node, lazy connect, mix node insert, frame selected, reload images, batch change blend type, texture setup (Ctrl+Shift+T)
-- [ ] Script templates library: operator, panel, add-on, driver function, custom node, gizmo, keymap
-- [ ] API documentation browser in-app with search and examples
-- [ ] Headless/batch mode: run script against scene server-side as a job with log output
-- [ ] Driver custom functions registered from scripts (§13)
+- [ ] Scripting workspace: text editor, Python console equivalent, info log layout (§19) (slice 36: Scripting sidebar section (text editor + console + info log) live; dedicated workspace layout §19 remains)
+- [ ] Text editor: syntax highlighting, line numbers, find/replace, templates menu, run script, register/unregister (slice 36: text data-blocks, highlight tokeniser, line count, find/replace, templates, run, register live)
+- [ ] Console: autocomplete, history, namespace inspection of scene data (slice 36: console with persistent JSON namespace, bpy-path + namespace autocomplete, inspection readout live)
+- [ ] API surface mirroring `bpy`: `data` (all data-blocks), `context` (scene, view layer, active/selected, mode), `ops` (every operator callable with properties), `types`, `props` (property definitions), `utils` (register class, previews, user resource), `path`, `app` (version, handlers, timers) (slice 36: bpy facade data/context/ops/types/props/utils/path/app live over scene data; full CPython bpy remains)
+- [ ] Operators definable in scripts: poll, execute, invoke, modal, draw, properties, undo registration (slice 36: script operators with poll/properties/execute, undo-registered model, callable via bpy.ops live)
+- [ ] Panels/menus/UI lists definable in scripts, registered into editor regions (slice 36: panel/menu/UI-list/gizmo-group class registration into registry live; region rendering §19 remains)
+- [ ] Property groups, custom properties with update callbacks, RNA-style introspection (slice 36: property groups, typed props with validation, per-object custom properties, registry introspection live)
+- [ ] App handlers: load/save pre/post, frame change, render pre/post, depsgraph update, undo/redo (slice 36: handler registry + firing for load/save/frame/render/depsgraph/undo/redo events live)
+- [ ] Timers and modal operators for interactive tools (slice 36: timers with interval/repeat-return + ticking, modal operator model via registered operators live)
+- [ ] Keymap registration from scripts; gizmo groups definable in scripts (slice 36: keymap registration from scripts + gizmo groups live)
+- [ ] Sandboxed execution server-side: CPU/memory/time limits, file access confined to workspace, network policy, deterministic import allowlist (slice 36: sandboxed interpreter, import allowlist (bpy/math), step/output/time limits, no host access live)
+- [ ] Script trust model: auto-run gate per file (§1), trusted scripts list, run-on-load preference (slice 36: auto-run master switch, trusted texts list, run-on-load gate live)
+- [ ] Add-on manager: install from file/URL/repository, enable/disable, preferences per add-on, remove, update, categories, search, tags (slice 36: add-on manager install/update/enable/disable/remove, categories, search, preferences model live; remote download remains)
+- [ ] Extension platform equivalent: manifest (id, version, permissions, platforms), repository index, update checks (slice 36: extension manifest validation (id/semver/permissions/platforms), repository index model live)
+- [ ] Bundled add-ons parity set: Rigify, Node Wrangler, LoopTools, Bool Tool, Extra Objects, Extra Curves, Sapling Tree Gen, ANT Landscape, IvyGen, Cell Fracture, Real Snow, Dynamic Sky, Sun Position, MeasureIt, 3D Print Toolbox, Import Images as Planes, Copy Attributes, Edit Mesh Tools, Modifier Tools, Animation: Copy Global Transform, Corrective Shape Keys, Simplify F-Curves, Turnaround Camera, Stored Views, Screencast Keys, Material Library, Light Manager, Import/Export formats (§1) (slice 36: bundled catalogue (27 add-ons) with enable state live; executing third-party add-on code remains)
+- [ ] Node Wrangler parity: preview node, lazy connect, mix node insert, frame selected, reload images, batch change blend type, texture setup (Ctrl+Shift+T) (slice 36: Node Wrangler core preview/frame/mix-insert/lazy-connect/reload/blend-cycle/texture-setup live)
+- [ ] Script templates library: operator, panel, add-on, driver function, custom node, gizmo, keymap (slice 36: operator/panel/add-on/driver/custom-node/gizmo/keymap templates, all run in interpreter)
+- [ ] API documentation browser in-app with search and examples (slice 36: API docs catalogue with search + examples in panel and evaluate readout live)
+- [ ] Headless/batch mode: run script against scene server-side as a job with log output (slice 36: headless job runs with status/log records server-side live)
+- [ ] Driver custom functions registered from scripts (§13) (slice 36: driver custom functions from scripts + expression registry, evaluation live)
 
 ## 19. Workspaces, Editors & Customisation
 

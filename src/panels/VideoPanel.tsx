@@ -102,11 +102,11 @@ import {
   stepVolume,
 } from '@/lib/video-playback';
 import { insertPlayNext, nextPlayIndex, shufflePlaylistOrder } from '@/lib/video-playlist';
-import { redactStreamUrl } from '@/lib/video-privacy';
 import {
   deriveVideoPreferenceEffects,
   videoPreferencesFromSettings,
 } from '@/lib/video-preferences';
+import { redactStreamUrl } from '@/lib/video-privacy';
 import { describeSnapshot, type FrameExtractionMode } from '@/lib/video-snapshot';
 import {
   chooseSubtitleTrack,

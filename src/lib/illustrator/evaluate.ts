@@ -643,9 +643,7 @@ function evaluateEnvelope(doc: VectorDocument, node: GroupNodeT, ctx: Context): 
               ...a,
               point: { x: a.point.x + dx, y: a.point.y + dy },
               inHandle: a.inHandle ? { x: a.inHandle.x + dx, y: a.inHandle.y + dy } : undefined,
-              outHandle: a.outHandle
-                ? { x: a.outHandle.x + dx, y: a.outHandle.y + dy }
-                : undefined,
+              outHandle: a.outHandle ? { x: a.outHandle.x + dx, y: a.outHandle.y + dy } : undefined,
             })),
           })),
           original.appearance,

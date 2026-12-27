@@ -46,7 +46,7 @@ describe('breadcrumb vars (STYLING-ENGINE §T)', () => {
       expect(rules).toContain(`var(${name})`);
     }
     expect(rules).toContain('button[data-breadcrumb-item]:hover');
-    expect(rules).toContain("[aria-current='page']");
+    expect(rules).toContain('[aria-current="page"]');
   });
 
   test('component carries no hard-coded size/colour classes', () => {

@@ -102,11 +102,15 @@ import { kicadFootprintRouter } from './kicad-footprint';
 import { kicadGraphicsRouter } from './kicad-graphics';
 import { kicadLibrariesRouter } from './kicad-libraries';
 import { kicadLibraryRouter } from './kicad-library';
+import { kicadNavigationRouter } from './kicad-navigation';
 import { kicadOutputRouter } from './kicad-output';
 import { kicadPlacementRouter } from './kicad-placement';
+import { kicadProjectHomeRouter } from './kicad-project-home';
 import { kicadProjectLifecycleRouter } from './kicad-project-lifecycle';
+import { kicadProjectSettingsRouter } from './kicad-project-settings';
 import { kicadRoutingRouter } from './kicad-routing';
 import { kicadSchematicChecksRouter } from './kicad-schematic-checks';
+import { kicadSchematicDirectivesRouter } from './kicad-schematic-directives';
 import { kicadSchematicEditorRouter } from './kicad-schematic-editor';
 import { kicadSchematicFieldsRouter } from './kicad-schematic-fields';
 import { kicadSchematicGraphicsRouter } from './kicad-schematic-graphics';
@@ -153,6 +157,10 @@ export const kicadRouter = t.router({
   schematicWiring: kicadSchematicWiringRouter,
   schematicHierarchy: kicadSchematicHierarchyRouter,
   schematicChecks: kicadSchematicChecksRouter,
+  schematicDirectives: kicadSchematicDirectivesRouter,
+  projectSettings: kicadProjectSettingsRouter,
+  navigation: kicadNavigationRouter,
+  projectHome: kicadProjectHomeRouter,
   boardSync: kicadBoardSyncRouter,
   schematicGraphics: kicadSchematicGraphicsRouter,
   designBlocks: kicadDesignBlocksRouter,
