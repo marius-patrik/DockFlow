@@ -183,6 +183,16 @@ Baseline 2026-12-27: 149 first-party TS/TSX files, ~55.6k lines
   importers untouched, procedure names/order identical (6).
   Behaviour identical (mechanical extraction; new helper unit
   tests 6/6).
+- [x] `src/server/lsp/router.ts` (451 → 10) split one function per
+  file into `src/server/lsp/router/` (input schemas with the shared
+  `rangeInput` deduplicated from three copies, checked path, compact
+  location/locations/symbols, position tool, code-action fetch, and
+  server/diagnostics/navigation/symbol/completion/edit procedure
+  groups in original order composed by `lsp-router.ts`); original
+  path is a migration barrel re-exporting the same public API,
+  importers untouched, procedure names/order identical (18).
+  Behaviour identical (mechanical extraction; new helper unit
+  tests 5/5).
 
 ## Worst offenders (multi-function / oversized)
 
@@ -216,7 +226,8 @@ consider raising to error.
    `keychain-otp/`, `keychain-passkey/` done; `document-pdf.ts` no longer exists) —
    mechanical, low risk.
 2. Server splits (`db-drivers.ts`, `browser.ts`, `music.ts`, `git.ts`,
-   `database.ts`, `tiptap-typst.ts`, `context-bus.ts`, `pdf.ts` done; next
+   `database.ts`, `tiptap-typst.ts`, `context-bus.ts`, `pdf.ts`,
+   `lsp/router.ts` done; next
    `github.ts`, `image-core.ts` — both touched by unmerged parity/strict
    branches, split once those land) — server-processing rule makes
    these grow.

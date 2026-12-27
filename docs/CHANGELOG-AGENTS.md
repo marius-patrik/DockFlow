@@ -3563,3 +3563,10 @@ Older entries: `docs/maintenance-log-archive.md`.
   version rows; `cad.versioning.*` 13 procedures auto-MCP, Versions
   sidebar section EN/CS/SK. Parity 370 → 381 checked / 338 open;
   unit tests 9/9, cad-smoke all ok.
+- 2026-12-27: code quality: `src/server/lsp/router.ts` (451 → 10)
+  split one function per file into `src/server/lsp/router/` (inputs
+  with deduplicated `rangeInput`, checked path, compact
+  location/locations/symbols, position tool, code-action fetch,
+  procedure groups in original order); migration barrel keeps the
+  public API, procedure names/order identical (18), MCP projection
+  unchanged. New helper unit tests 5/5. Behaviour identical.
