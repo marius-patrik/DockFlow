@@ -5165,3 +5165,12 @@ Older entries: `docs/maintenance-log-archive.md`.
   load reject; `ensureBuiltinProfile` no longer caches a rejected
   load forever. Regression test: every built-in activation patch
   carries a non-empty resolved base + theme vars.
+
+- 2026-12-27: Windows XP profile (`profiles/windows-xp/`, 7 data
+  layers, lazy-loaded like other non-default profiles): Luna blue
+  gradient taskbar/title bars, green labelled Start button (new
+  general `--activitybar-start-*` theme vars + label, consumed by the
+  shared start button), beige #ece9d8 surfaces, Tahoma/Lucida
+  Console, red close + blue caption buttons, taskbar labels always,
+  omnibar hidden, sound cues on at 35% (`general.soundEnabled/Volume`
+  now theme-managed). No profile special-case components.
