@@ -637,6 +637,17 @@ UX-fix screenshot sets (`profile-*.png`, `ux-*.png`, `toolbar-*.png`,
   commits 0 mid-edit.
   Remaining: the long tail of panel numeric fields (per-panel
   helpers in CAD/PCB/Image/Video/Music/Document bars).)
+  Phase 40, docs/plans/ux-phase40.md: adoption wave 7 — every
+  remaining raw number field in Music (automix length, creation
+  start/length/fades/crossfade, offline cap MB, settings helper)
+  and Video (cast seek, snapshot burst/interval/scene threshold,
+  subtitle size/bottom/opacity/outline + cue number/start/end,
+  jump intervals, audio/subtitle delays ms) renders the shared
+  control with the old markup/handler/normaliser bounds; clearing
+  automix length or subtitle size no longer commits a fallback
+  mid-edit, and audio delay commits through the control instead
+  of an uncontrolled blur handler that could commit NaN.
+  Remaining: PCB/Image helpers and the CAD optional fields.)
 - [ ] **P1** Multi-step flows show progress, allow back without loss,
   summarise before commit.
 - [ ] **P2** Inline AI assist in long text fields (opt-in) with diff

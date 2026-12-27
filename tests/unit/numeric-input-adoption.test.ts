@@ -12,6 +12,7 @@ const read = (path: string) => readFileSync(join(import.meta.dir, '../..', path)
  */
 describe('numeric input adoption (phases 34-39)', () => {
 describe('numeric input adoption (phases 34-37)', () => {
+describe('numeric input adoption (phases 34-40)', () => {
   test('shared component carries the phase 32 behaviour', () => {
     const source = read('src/components/NumericInput.tsx');
     expect(source).toContain('commitNumericInput');
@@ -204,5 +205,34 @@ describe('numeric input adoption (phases 34-37)', () => {
     // The modifier stack copy defaulted to step 0.1; its step-less
     // array-offset fields keep that stepping explicitly.
     expect(read('src/components/blender/ModifierConstraintStack.tsx')).toContain('step="0.1"');
+  test('Music/Video fields render shared control (phase 40)', () => {
+    const adopted = [
+      'src/components/music/music-automix-view.tsx',
+      'src/components/music/music-creation-view.tsx',
+      'src/components/music/music-offline-view.tsx',
+      'src/components/music/music-settings-view.tsx',
+      'src/components/video/VideoCastSection.tsx',
+      'src/components/video/VideoSnapshotSection.tsx',
+      'src/components/video/VideoSubtitlesSection.tsx',
+      'src/components/video/VideoTransport.tsx',
+    ];
+    for (const path of adopted) {
+      const source = read(path);
+      expect(source).toContain('<NumericInput');
+      expect(source).not.toContain('type="number"');
+    }
+    // Bounds the old markup/handler/normaliser enforced.
+    expect(read(adopted[0] as string)).toContain('max={200}');
+    expect(read(adopted[1] as string)).toContain('max={3600}');
+    expect(read(adopted[2] as string)).toContain('unit="MB"');
+    expect(read(adopted[3] as string)).toContain('music-setting-${key}');
+    expect(read(adopted[5] as string)).toContain('max={0.95}');
+    const subtitles = read(adopted[6] as string);
+    expect(subtitles).toContain('min={50}');
+    expect(subtitles).toContain('max={300}');
+    expect(subtitles).toContain('max={45}');
+    const transport = read(adopted[7] as string);
+    expect(transport).toContain('unit="ms"');
+    expect(transport).not.toContain('defaultValue={props.audioDelayMs}');
   });
 });

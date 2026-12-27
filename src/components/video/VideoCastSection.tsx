@@ -1,6 +1,7 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { Cast, Pause, Play, Radio, Square, Tv, Volume2, VolumeX } from 'lucide-react';
 import { useCallback, useEffect, useState } from 'react';
+import { NumericInput } from '@/components/NumericInput';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { toast } from '@/components/ui/toast';
@@ -352,12 +353,13 @@ export function VideoCastSection({
         </div>
         <div className="flex items-center gap-1">
           <span className="w-28 shrink-0">Seek (seconds)</span>
-          <Input
-            type="number"
+          <NumericInput
+            id="video-cast-seek"
             min={0}
+            step={0.1}
             value={seekSec}
             aria-label="Renderer seek seconds"
-            onChange={(event) => setSeekSec(Number(event.target.value) || 0)}
+            onChange={setSeekSec}
           />
           <Button
             size="sm"

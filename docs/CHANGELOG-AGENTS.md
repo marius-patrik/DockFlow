@@ -4345,3 +4345,14 @@ Older entries: `docs/maintenance-log-archive.md`.
   payloads (native OLE not executed), signature is typed name + date
   (no certificate crypto), linked flow is a capacity estimate,
   WordArt PDF fallback is boxed text.
+- UX phase 40 (2026-12-27): numeric-input adoption wave 7
+  (`docs/plans/ux-phase40.md`) — every remaining raw
+  `type="number"` field in Music (automix, creation, offline cap,
+  settings helper) and Video (cast seek, snapshot, subtitle style
+  + cue timing, jumps, delays) renders shared `NumericInput`
+  with old markup/handler/normaliser bounds and label association;
+  clearing no longer commits fallbacks mid-edit, audio delay no
+  longer commits NaN from an uncontrolled blur handler. Adoption
+  pins extended; unit 26/26 with numeric engine + i18n parity.
+  Remaining: PCB/Image helpers, CAD optional fields, 3D sidebar
+  (phase 37 merge-pending).

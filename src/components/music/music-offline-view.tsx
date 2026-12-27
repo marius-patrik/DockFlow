@@ -2,6 +2,7 @@ import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { Download, HardDrive, QrCode, Trash2, WifiOff } from 'lucide-react';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
+import { NumericInput } from '@/components/NumericInput';
 import { toast } from '@/components/ui/toast';
 import {
   type CachedDownload,
@@ -292,19 +293,15 @@ export function MusicOfflineView() {
           />
           {t('music.offlineDownloadedOnly')}
         </label>
-        <label className="flex flex-col gap-1 text-sm">
+        <label className="flex flex-col gap-1 text-sm" htmlFor="music-offline-cap-mb">
           {t('music.offlineCapMb')}
-          <input
-            type="number"
+          <NumericInput
+            id="music-offline-cap-mb"
             min={0}
-            className="w-28 rounded-md border bg-background px-2 py-1.5"
+            unit="MB"
+            className="w-28"
             value={settings.capMb}
-            onChange={(event) =>
-              setSettings((prev) => ({
-                ...prev,
-                capMb: Math.max(0, Number(event.target.value) || 0),
-              }))
-            }
+            onChange={(capMb) => setSettings((prev) => ({ ...prev, capMb }))}
           />
         </label>
       </div>

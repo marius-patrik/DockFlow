@@ -2,6 +2,7 @@ import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { Play, Save, Shuffle } from 'lucide-react';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
+import { NumericInput } from '@/components/NumericInput';
 import { toast } from '@/components/ui/toast';
 import type { EnergyArc } from '@/lib/music-automix';
 import { useTRPC } from '@/lib/trpc';
@@ -58,17 +59,15 @@ export function MusicAutomixView({
             ))}
           </select>
         </label>
-        <label className="flex items-center gap-1 text-sm">
+        <label className="flex items-center gap-1 text-sm" htmlFor="music-automix-length">
           {t('music.automixLength')}
-          <input
-            type="number"
+          <NumericInput
+            id="music-automix-length"
             min={2}
             max={200}
             value={length}
-            onChange={(event) =>
-              setLength(Math.max(2, Math.min(200, Number(event.target.value) || 20)))
-            }
-            className="w-20 rounded-md border bg-background px-2 py-1.5 text-sm"
+            onChange={setLength}
+            className="w-20"
           />
         </label>
         <button

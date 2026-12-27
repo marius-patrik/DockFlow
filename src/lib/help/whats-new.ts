@@ -202,6 +202,12 @@ export const WHATS_NEW: WhatsNewEntry[] = [
   {
     date: '2026-12-27',
     title:
+      'Music and Video number fields behave like numeric settings: clear safely without committing a fallback, Esc undoes, decimal commas parse, typed units convert (2s in a delay field, 1GB in the offline cap)',
+    surface: 'Music / Video',
+  },
+  {
+    date: '2026-12-27',
+    title:
       'The Insights, Packages and Releases tabs in Repository now follow the app language (English, Czech, Slovak), including traffic, package versions and the release editor',
     surface: 'Repository',
   },
