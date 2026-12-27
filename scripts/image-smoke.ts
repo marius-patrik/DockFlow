@@ -1040,12 +1040,11 @@ const aiDoc = await createDocument('ai', 64, 64, { background: 'transparent' });
   const {
     playAction,
     imageProcessor,
-    runImageScript,
-    runPlugin,
     contactSheet,
     picturePackage,
     pdfPresentation,
   } = await import('../src/server/image-automation');
+  const { runImageScript, runPlugin } = await import('../src/server/image-scripting');
   const sets = sampleActionSets();
   assert(
     importActionSetFile(exportActionSetFile(sets[0]!))[0]!.id === 'default-actions',

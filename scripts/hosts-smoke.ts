@@ -61,7 +61,7 @@ const migrated = parseShellLayout({
 });
 check(
   'v6 migration prepends host-switcher',
-  migrated?.regions.statusbar[0]?.elementId === 'host-switcher' && migrated?.version === 7,
+  migrated?.regions.statusbar[0]?.elementId === 'host-switcher' && migrated?.version === 8,
 );
 
 if (failures) process.exit(1);

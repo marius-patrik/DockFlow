@@ -1219,7 +1219,7 @@ const star13 = shapes13.createShapeNode(
 );
 check(
   'star live geometry',
-  star13.kind === 'shape' && shapes13.shapeSvgElement(star13).includes('<polygon'),
+  star13.kind === 'shape' && shapes13.shapeSvgElement(star13)?.includes('<polygon') === true,
 );
 check(
   'drag centre + tilde',
