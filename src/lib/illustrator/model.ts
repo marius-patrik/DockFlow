@@ -122,9 +122,167 @@ export interface AppearanceItem {
   /** Brush definition applied to this stroke item (parity §11). */
   brushId?: string;
 }
+/** Warp styles (parity §14/§17): the 15 Illustrator warp presets. */
+export type WarpStyle =
+  | 'arc'
+  | 'arc-lower'
+  | 'arc-upper'
+  | 'arch'
+  | 'bulge'
+  | 'flag'
+  | 'fish'
+  | 'fisheye'
+  | 'inflate'
+  | 'rise'
+  | 'shell-lower'
+  | 'shell-upper'
+  | 'squeeze'
+  | 'twist'
+  | 'wave';
+export const WARP_STYLES: WarpStyle[] = [
+  'arc',
+  'arc-lower',
+  'arc-upper',
+  'arch',
+  'bulge',
+  'flag',
+  'fish',
+  'fisheye',
+  'inflate',
+  'rise',
+  'shell-lower',
+  'shell-upper',
+  'squeeze',
+  'twist',
+  'wave',
+];
+/**
+ * Live effect (parity §17): one row of the appearance effect stack.
+ * Parameters only — evaluation (evaluate.ts via effects.ts) derives the
+ * rendered geometry, so editing a parameter re-renders in place and
+ * Expand Appearance bakes the result. Bend/amount fields are percent
+ * (-100..100) unless noted; distances are points.
+ */
+export type LiveEffect = { id: string; visible: boolean } & (
+  | { kind: 'warp'; style: WarpStyle; bend: number; horizontal: number; vertical: number }
+  | { kind: 'pucker-bloat'; amount: number }
+  | { kind: 'roughen'; size: number; detail: number; points: 'smooth' | 'corner'; seed: number }
+  | { kind: 'tweak'; horizontal: number; vertical: number; seed: number }
+  | { kind: 'twist'; angle: number }
+  | { kind: 'zigzag'; size: number; ridges: number; points: 'smooth' | 'corner' }
+  | {
+      kind: 'transform';
+      copies: number;
+      moveX: number;
+      moveY: number;
+      scaleX: number; // percent
+      scaleY: number; // percent
+      rotate: number; // degrees per copy
+      reflectX: boolean;
+      reflectY: boolean;
+      random: boolean;
+      seed: number;
+    }
+  | { kind: 'free-distort'; corners: [Vec, Vec, Vec, Vec] } // normalised TL TR BR BL
+  | {
+      kind: 'convert-to-shape';
+      shape: 'rectangle' | 'rounded-rectangle' | 'ellipse';
+      mode: 'absolute' | 'relative';
+      width: number;
+      height: number;
+      radius: number;
+    }
+  | { kind: 'round-corners'; radius: number }
+  | { kind: 'offset-path'; offset: number; join: 'round' | 'miter' | 'bevel' }
+  | { kind: 'outline-object' }
+  | { kind: 'outline-stroke' }
+  | { kind: 'crop-marks'; offset: number; length: number }
+  | {
+      kind: 'drop-shadow';
+      opacity: number;
+      offsetX: number;
+      offsetY: number;
+      blur: number;
+      color: string;
+      blendMode: BlendMode;
+    }
+  | { kind: 'inner-glow' | 'outer-glow'; opacity: number; blur: number; color: string }
+  | { kind: 'feather'; radius: number }
+  | {
+      kind: 'scribble';
+      angle: number;
+      overlap: number; // percent
+      variation: number; // percent
+      strokeWidth: number;
+      curviness: number; // percent
+      spacing: number;
+      seed: number;
+    }
+  | { kind: 'add-arrowheads'; start: Arrowhead; end: Arrowhead; scale: number }
+  | {
+      kind: 'puppet-warp';
+      /** Pins in normalised bounds coords: rest position → moved position. */
+      pins: { from: Vec; to: Vec }[];
+      density: 'fewer' | 'normal' | 'more';
+      expansion: number;
+      showMesh: boolean;
+    }
+  | {
+      kind: 'rasterize';
+      colorModel: 'rgb' | 'cmyk' | 'grayscale' | 'bitmap';
+      resolution: number; // ppi
+      background: 'white' | 'black' | 'transparent';
+      antiAlias: 'none' | 'art-optimized' | 'type-optimized';
+    }
+  | { kind: 'svg-filter'; name: string; xml?: string }
+);
+export type LiveEffectKind = LiveEffect['kind'];
+/** Envelope Distort spec on a group (parity §14). */
+export interface EnvelopeSpec {
+  mode: 'warp' | 'mesh' | 'top-object';
+  style: WarpStyle;
+  bend: number;
+  horizontal: number;
+  vertical: number;
+  rows: number;
+  columns: number;
+  /** Mesh control offsets, normalised, (rows+1)×(columns+1) row-major. */
+  meshPoints: Vec[];
+  fidelity: number; // percent
+  preserveShape: boolean;
+  distortAppearance: boolean;
+  distortPattern: boolean;
+  distortGradient: boolean;
+  /** Top-object envelope artwork snapshot (canvas coords). */
+  topSubpaths?: Subpath[];
+}
+/** Blend spec on a group of two source objects (parity §14). */
+export interface BlendSpec {
+  spacing: 'smooth-color' | 'specified-steps' | 'specified-distance';
+  steps: number;
+  distance: number;
+  orientation: 'page' | 'path';
+  /** Custom spine path (canvas coords); absent = straight centre line. */
+  spine?: Subpath[];
+  reverseSpine?: boolean;
+}
+/** Repeat spec on a group holding the source artwork (parity §14). */
+export interface RepeatSpec {
+  mode: 'radial' | 'grid' | 'mirror';
+  count: number;
+  radius: number;
+  angle: number; // degrees swept (radial) / mirror axis angle
+  rows: number;
+  columns: number;
+  spacingX: number;
+  spacingY: number;
+  mirrorOffset: number;
+}
 export interface Appearance {
   items: AppearanceItem[];
   opacity: number;
+  /** Live-effect stack, applied in array order (parity §17). */
+  effects?: LiveEffect[];
   /** Object-level blend mode (Transparency panel); items keep their own. */
   blendMode?: BlendMode;
   /** Isolate blending: children blend only within the group/layer. */
@@ -353,6 +511,12 @@ export type VectorNode =
       opacityMask?: OpacityMask;
       /** Symbol set: children are symbol instances (§12). */
       symbolSet?: boolean;
+      /** Envelope Distort container: children are the contents (§14). */
+      envelope?: EnvelopeSpec;
+      /** Blend container: children are the two source objects (§14). */
+      blend?: BlendSpec;
+      /** Repeat container: children are the live source artwork (§14). */
+      repeat?: RepeatSpec;
       appearance: Appearance;
       visible: boolean;
       locked: boolean;
@@ -397,6 +561,8 @@ export interface VectorDocument {
   symbols: SymbolDef[];
   /** Saved width profiles (§11): name → width points. */
   widthProfiles: { id: string; name: string; points: WidthPoint[] }[];
+  /** Document raster-effects resolution, ppi (Document Setup, §17). */
+  rasterEffectsResolution: number;
   /** Transparency grid (Document Setup, §16). */
   transparencyGrid: { show: boolean; size: number; light: string; dark: string };
   recentColors: string[];
@@ -676,6 +842,7 @@ export function createDocument(name = 'Untitled artwork'): VectorDocument {
     brushes: builtinBrushes(),
     symbols: builtinSymbols(),
     widthProfiles: [],
+    rasterEffectsResolution: 300,
     transparencyGrid: { show: false, size: 16, light: '#ffffff', dark: '#cccccc' },
     recentColors: [],
   };
@@ -704,6 +871,8 @@ export function normalizeDocument(input: unknown): VectorDocument {
   if (Array.isArray(raw.symbols)) doc.symbols = raw.symbols as SymbolDef[];
   if (Array.isArray(raw.widthProfiles))
     doc.widthProfiles = raw.widthProfiles as VectorDocument['widthProfiles'];
+  if (typeof raw.rasterEffectsResolution === 'number')
+    doc.rasterEffectsResolution = raw.rasterEffectsResolution;
   if (raw.transparencyGrid && typeof raw.transparencyGrid === 'object')
     doc.transparencyGrid = { ...doc.transparencyGrid, ...(raw.transparencyGrid as object) };
   const nodes = Array.isArray(raw.nodes) ? (raw.nodes as VectorNode[]) : [];
@@ -729,6 +898,7 @@ export function normalizeAppearance(input: unknown): Appearance {
   if (Array.isArray(raw.items)) {
     return {
       opacity: typeof raw.opacity === 'number' ? raw.opacity : 1,
+      effects: Array.isArray(raw.effects) ? (raw.effects as LiveEffect[]) : undefined,
       blendMode: (raw.blendMode as BlendMode | undefined) ?? undefined,
       isolateBlending: raw.isolateBlending === true ? true : undefined,
       knockoutGroup: raw.knockoutGroup === true ? true : undefined,
