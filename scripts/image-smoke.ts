@@ -1158,6 +1158,154 @@ const aiDoc = await createDocument('ai', 64, 64, { background: 'transparent' });
   assert(readout.totalMemoryBytes > 0 && readout.cachePyramid.length >= 1, 'performance readout');
 }
 
+// Slice 13: collaboration, cloud & sharing (§24) end-to-end via the router.
+{
+  const { imageRouter } = await import('../src/server/image');
+  const stamp = Date.now().toString(36);
+  const callerFor = (id: string, email: string, name: string) =>
+    imageRouter.createCaller({
+      session: { user: { id: `${id}-${stamp}`, email, name } },
+      headers: new Headers(),
+    } as never);
+  const owner = callerFor('smoke-owner', 'owner@example.com', 'Owner');
+  const ana = callerFor('smoke-ana', 'ana@example.com', 'Ana');
+  const bob = callerFor('smoke-bob', 'bob@example.com', 'Bob');
+  const carol = callerFor('smoke-carol', 'carol@example.com', 'Carol');
+  const doc = await owner.create({ name: 'Collab Smoke', width: 64, height: 48 });
+  try {
+    await owner.inviteToEdit({
+      id: doc.id,
+      email: 'ana@example.com',
+      role: 'editor',
+      expiresDays: 7,
+    });
+    const pending = await ana.sharedWithMe();
+    assert(
+      pending.some((s) => s.documentId === doc.id && s.status === 'pending'),
+      'pending invite listed',
+    );
+    const accepted = await ana.respondToInvite({ id: doc.id, accept: true });
+    assert(accepted.role === 'editor', 'invite accepted as editor');
+    const sharedDoc = await ana.get({ id: doc.id });
+    assert(sharedDoc.id === doc.id, 'editor opens shared document');
+    const edited = await ana.addLayer({ id: doc.id, name: 'Ana layer' });
+    assert(
+      edited.layers.some((l) => l.name === 'Ana layer'),
+      'editor edits shared document',
+    );
+    const listed = await ana.list();
+    assert(
+      listed.some((d) => d.id === doc.id && d.sharedRole === 'editor'),
+      'shared document in editor list',
+    );
+    await owner.inviteToEdit({ id: doc.id, email: 'bob@example.com', role: 'viewer' });
+    await bob.respondToInvite({ id: doc.id, accept: true });
+    assert((await bob.get({ id: doc.id })).id === doc.id, 'viewer opens shared document');
+    let viewerEditBlocked = false;
+    try {
+      await bob.addLayer({ id: doc.id, name: 'Nope' });
+    } catch {
+      viewerEditBlocked = true;
+    }
+    assert(viewerEditBlocked, 'viewer edit refused');
+    let viewerCommentBlocked = false;
+    try {
+      await bob.addComment({ id: doc.id, x: 0.5, y: 0.5, body: 'viewer comment' });
+    } catch {
+      viewerCommentBlocked = true;
+    }
+    assert(viewerCommentBlocked, 'viewer comment refused');
+    const { token } = await owner.createShareLink({
+      id: doc.id,
+      role: 'commenter',
+      allowGuestComment: true,
+      expiresDays: 1,
+    });
+    const redeemed = await carol.redeemShareLink({ id: doc.id, token, displayName: 'Carol Guest' });
+    assert(redeemed.role === 'commenter', 'share link redeemed as commenter');
+    const { comment, summary } = await carol.addComment({
+      id: doc.id,
+      x: 0.25,
+      y: 0.75,
+      body: 'Review pin @owner@example.com',
+    });
+    assert(comment.mentions.includes('owner@example.com'), 'comment mention extracted');
+    assert(summary.unresolved === 1, 'unresolved comment counted');
+    await ana.replyComment({ id: doc.id, commentId: comment.id, body: 'On it' });
+    const resolved = await owner.resolveComment({
+      id: doc.id,
+      commentId: comment.id,
+      resolved: true,
+    });
+    assert(resolved.summary.unresolved === 0, 'comment resolved');
+    const presence = await ana.presenceHeartbeat({
+      id: doc.id,
+      cursor: { x: 0.4, y: 0.6 },
+      selectionLabel: 'rect selection',
+    });
+    assert(
+      presence.presence.some((p) => p.name === 'Ana'),
+      'presence heartbeat visible',
+    );
+    const lock = await ana.acquireEditLock({ id: doc.id });
+    assert(lock.acquired, 'editor acquires edit lock');
+    const blocked = await owner.acquireEditLock({ id: doc.id });
+    assert(!blocked.acquired && blocked.lock?.name === 'Ana', 'lock blocks second editor');
+    await ana.releaseEditLock({ id: doc.id });
+    const version = await owner.saveCloudVersion({ id: doc.id, label: 'Review baseline' });
+    assert(version.version.checksum.length === 8, 'cloud version checksum');
+    const cloud = await ana.cloudDocument({ id: doc.id });
+    assert(cloud.versions.length === 1 && cloud.role === 'editor', 'cloud document + versions');
+    const restored = await ana.restoreCloudVersion({ id: doc.id, versionId: version.version.id });
+    assert(restored.doc.id === doc.id, 'editor restores cloud version');
+    await ana.queueOfflineOperation({
+      id: doc.id,
+      kind: 'brush',
+      label: 'Offline stroke',
+      target: 'layer-1',
+    });
+    const flushed = await ana.flushOfflineQueue({ id: doc.id });
+    assert(flushed.flushed.length === 1 && flushed.queuedOps.length === 0, 'offline queue flushes');
+    await owner.shareLibrary({
+      id: doc.id,
+      name: 'Brand swatches',
+      kind: 'swatches',
+      visibility: 'team',
+      sharedWith: [{ email: 'ana@example.com', role: 'viewer' }],
+      itemCount: 12,
+    });
+    assert(
+      (await ana.sharedLibraries()).some((l) => l.name === 'Brand swatches'),
+      'shared library visible',
+    );
+    const fonts = await owner.documentFonts({ id: doc.id });
+    assert(Array.isArray(fonts.available), 'document fonts status');
+    const stock = await owner.searchStock({ query: 'mountain sunrise' });
+    assert(
+      stock.assets.some((a) => a.id === 'alpine-dawn'),
+      'stock search',
+    );
+    const preview = await owner.stockPreview({ assetId: 'alpine-dawn', width: 320 });
+    assert(preview.plan.watermark && preview.pngBase64.length > 100, 'stock watermark preview');
+    const placed = await owner.placeStock({ id: doc.id, assetId: 'alpine-dawn' });
+    assert(
+      placed.doc.layers.some((l) => l.stock?.assetId === 'alpine-dawn' && !l.stock.licensed),
+      'stock placed watermarked',
+    );
+    const licensed = await owner.licenseStock({ id: doc.id, assetId: 'alpine-dawn' });
+    assert(
+      licensed.doc.layers.some((l) => l.stock?.assetId === 'alpine-dawn' && l.stock.licensed),
+      'stock licensed on document',
+    );
+    const team = await ana.teamWorkspace();
+    assert(team.summary.sharedWithMe >= 1, 'team workspace summary');
+    const companion = await owner.webCompanionStatus({ width: 390, touch: true });
+    assert(companion.formFactor === 'phone', 'web companion status');
+  } finally {
+    await owner.delete({ id: doc.id });
+  }
+}
+
 // MCP projection: slice-5+6+7 procedures become dockflow_image_* tools.
 const { appRouter } = await import('../src/server/trpc');
 const { buildToolRegistry } = await import('../src/server/mcp/build-tool-registry');
@@ -1254,6 +1402,39 @@ for (const name of [
   'dockflow_image_convertUnits',
   'dockflow_image_rulerTicks',
   'dockflow_image_simulateColourVision',
+  'dockflow_image_collaborationState',
+  'dockflow_image_inviteToEdit',
+  'dockflow_image_respondToInvite',
+  'dockflow_image_revokeInvite',
+  'dockflow_image_createShareLink',
+  'dockflow_image_revokeShareLink',
+  'dockflow_image_redeemShareLink',
+  'dockflow_image_sharedWithMe',
+  'dockflow_image_addComment',
+  'dockflow_image_replyComment',
+  'dockflow_image_resolveComment',
+  'dockflow_image_deleteComment',
+  'dockflow_image_presenceHeartbeat',
+  'dockflow_image_acquireEditLock',
+  'dockflow_image_releaseEditLock',
+  'dockflow_image_cloudDocument',
+  'dockflow_image_saveCloudVersion',
+  'dockflow_image_restoreCloudVersion',
+  'dockflow_image_deleteCloudVersion',
+  'dockflow_image_queueOfflineOperation',
+  'dockflow_image_flushOfflineQueue',
+  'dockflow_image_setOfflineMode',
+  'dockflow_image_shareLibrary',
+  'dockflow_image_sharedLibraries',
+  'dockflow_image_documentFonts',
+  'dockflow_image_activateFont',
+  'dockflow_image_searchStock',
+  'dockflow_image_stockPreview',
+  'dockflow_image_placeStock',
+  'dockflow_image_licenseStock',
+  'dockflow_image_stockLicenseStatus',
+  'dockflow_image_teamWorkspace',
+  'dockflow_image_webCompanionStatus',
 ])
   assert(
     imageTools.some((tool) => tool.name === name),

@@ -22,6 +22,39 @@ import {
   validatePluginManifest,
 } from '../lib/image-automation';
 import {
+  acquireLock,
+  activePresence,
+  addComment,
+  addShareLink,
+  addVersionEntry,
+  type CollaborationState,
+  commentSummary,
+  contentChecksum,
+  documentFonts,
+  effectiveRole,
+  flushOfflineQueue,
+  fontSyncStatus,
+  inviteExpired,
+  licenseStockAsset,
+  lockStatus,
+  queueOfflineOp,
+  redeemableLink,
+  releaseLock,
+  replyToComment,
+  responsiveStatus,
+  rolePermissions,
+  STOCK_ASSETS,
+  searchStock,
+  setCommentResolved,
+  setInviteStatus,
+  shareLibrary,
+  stockWatermarkPlan,
+  syncStatus,
+  teamWorkspaceSummary,
+  upsertInvite,
+  upsertPresence,
+} from '../lib/image-collaboration';
+import {
   adjacentKeyframeTime,
   cinemagraphPlan,
   clampTimeline,
@@ -94,6 +127,19 @@ import {
   runImageScript,
   runPlugin,
 } from './image-automation';
+import {
+  deleteCollaborationState,
+  deleteVersionSnapshot,
+  ensureCollaborationState,
+  generateShareToken,
+  hashShareToken,
+  listCollaborationStates,
+  loadCollaborationState,
+  loadVersionSnapshot,
+  renderStockAsset,
+  saveCollaborationState,
+  saveVersionSnapshot,
+} from './image-collaboration';
 import {
   assignProfile,
   colorReadout,
@@ -188,17 +234,59 @@ const root = join(process.cwd(), 'data', 'image-docs');
 const dirFor = (userId: string) => join(root, userId.replace(/[^\w-]/g, ''));
 const fileFor = (userId: string, id: string) =>
   join(dirFor(userId), `${id.replace(/[^\w-]/g, '')}.json`);
-async function load(userId: string, id: string): Promise<ImageDocument> {
+async function readDocFile(ownerId: string, id: string): Promise<ImageDocument | null> {
   try {
-    return JSON.parse(await readFile(fileFor(userId, id), 'utf8')) as ImageDocument;
+    return JSON.parse(await readFile(fileFor(ownerId, id), 'utf8')) as ImageDocument;
   } catch {
-    throw new TRPCError({ code: 'NOT_FOUND', message: 'Image document not found' });
+    return null;
   }
 }
+/** Slice 13 access resolution: own documents first, then documents shared
+ * with this account (accepted invite). The document always lives in the
+ * owner's directory; collaborators read/write through it by role. */
+async function resolveAccess(userId: string, id: string) {
+  const own = await readDocFile(userId, id);
+  if (own) return { ownerId: userId, role: 'owner' as const, doc: own, state: null };
+  const state = await loadCollaborationState(id);
+  const role = state ? effectiveRole(state, { id: userId }) : null;
+  if (state && role) {
+    const doc = await readDocFile(state.ownerId, id);
+    if (doc) return { ownerId: state.ownerId, role, doc, state };
+  }
+  return null;
+}
+async function requireAccess(userId: string, id: string, edit = false) {
+  const access = await resolveAccess(userId, id);
+  if (!access) throw new TRPCError({ code: 'NOT_FOUND', message: 'Image document not found' });
+  if (edit && !rolePermissions(access.role).edit) {
+    throw new TRPCError({
+      code: 'FORBIDDEN',
+      message: 'Your role on this shared document does not allow editing',
+    });
+  }
+  return access;
+}
+async function load(userId: string, id: string): Promise<ImageDocument> {
+  const access = await resolveAccess(userId, id);
+  if (!access) throw new TRPCError({ code: 'NOT_FOUND', message: 'Image document not found' });
+  return access.doc;
+}
 async function store(userId: string, doc: ImageDocument): Promise<ImageDocument> {
+  const state = await loadCollaborationState(doc.id);
+  let ownerId = userId;
+  if (state) {
+    const role = effectiveRole(state, { id: userId });
+    if (!rolePermissions(role).edit) {
+      throw new TRPCError({
+        code: 'FORBIDDEN',
+        message: 'Your role on this shared document does not allow editing',
+      });
+    }
+    ownerId = state.ownerId;
+  }
   doc.updatedAt = new Date().toISOString();
-  await mkdir(dirFor(userId), { recursive: true });
-  await writeFile(fileFor(userId, doc.id), JSON.stringify(doc));
+  await mkdir(dirFor(ownerId), { recursive: true });
+  await writeFile(fileFor(ownerId, doc.id), JSON.stringify(doc));
   return doc;
 }
 const historyFileFor = (userId: string, id: string) =>
@@ -246,9 +334,17 @@ async function mutate(
   fn: (doc: ImageDocument) => Promise<ImageDocument> | ImageDocument,
   label = 'Edit',
 ): Promise<ImageDocument> {
-  const doc = await load(userId, id);
+  const access = await resolveAccess(userId, id);
+  if (!access) throw new TRPCError({ code: 'NOT_FOUND', message: 'Image document not found' });
+  if (!rolePermissions(access.role).edit) {
+    throw new TRPCError({
+      code: 'FORBIDDEN',
+      message: 'Your role on this shared document does not allow editing',
+    });
+  }
+  const doc = access.doc;
   const options = historyOptionsOf(doc);
-  const history = await loadHistory(userId, id);
+  const history = await loadHistory(access.ownerId, id);
   if (options.autoFirstSnapshot && !history.undo.length && !(doc.snapshots ?? []).length) {
     doc.snapshots = [
       {
@@ -270,7 +366,7 @@ async function mutate(
   next.editLog = [...(next.editLog ?? []), { at: new Date().toISOString(), action: label }].slice(
     -500,
   );
-  await storeHistory(userId, id, history);
+  await storeHistory(access.ownerId, id, history);
   return store(userId, next);
 }
 const layerOf = (doc: ImageDocument, layerId: string) => {
@@ -611,26 +707,70 @@ const rawMaskInput = z.object({
   settings: rawSettingsInput,
 });
 
+/** Slice 13 helpers: collaboration state with token hashes stripped for
+ * clients, and access+state resolution (owner's first visit registers the
+ * cloud document record). */
+const publicCollaborationState = (state: CollaborationState) => ({
+  ...state,
+  links: state.links.map(({ tokenHash: _tokenHash, ...link }) => link),
+});
+async function collabFor(user: { id: string; email?: string | null }, id: string, edit = false) {
+  const access = await requireAccess(user.id, id, edit);
+  let state = await loadCollaborationState(id);
+  if (!state) {
+    if (access.role !== 'owner') {
+      throw new TRPCError({ code: 'NOT_FOUND', message: 'Collaboration record not found' });
+    }
+    state = await saveCollaborationState(
+      await ensureCollaborationState(id, user.id, user.email ?? null),
+    );
+  }
+  return { access, state };
+}
+const requireSharePermission = (role: string) => {
+  if (!rolePermissions(role as never).share) {
+    throw new TRPCError({ code: 'FORBIDDEN', message: 'Only the owner can share this document' });
+  }
+};
+
 export const imageRouter = t.router({
   list: protectedProcedure.query(async ({ ctx }) => {
+    const userId = ctx.session.user.id;
+    let own: ImageDocument[] = [];
     try {
-      const files = await readdir(dirFor(ctx.session.user.id));
-      const docs = await Promise.all(
+      const files = await readdir(dirFor(userId));
+      own = await Promise.all(
         files
           .filter((f) => f.endsWith('.json') && !f.endsWith('.history.json') && !f.startsWith('_'))
           .map(
             async (f) =>
-              JSON.parse(
-                await readFile(join(dirFor(ctx.session.user.id), f), 'utf8'),
-              ) as ImageDocument,
+              JSON.parse(await readFile(join(dirFor(userId), f), 'utf8')) as ImageDocument,
           ),
       );
-      return docs
-        .map(({ layers: _layers, ...rest }) => ({ ...rest, layerCount: _layers.length }))
-        .sort((a, b) => b.updatedAt.localeCompare(a.updatedAt));
     } catch {
-      return [];
+      own = [];
     }
+    // Slice 13: documents shared with this account ride the same list.
+    const shared: { doc: ImageDocument; ownerId: string; role: string }[] = [];
+    for (const state of await listCollaborationStates()) {
+      if (state.ownerId === userId) continue;
+      const role = effectiveRole(state, { id: userId, email: ctx.session.user.email });
+      if (!role) continue;
+      const doc = await readDocFile(state.ownerId, state.documentId);
+      if (doc) shared.push({ doc, ownerId: state.ownerId, role });
+    }
+    const ownIds = new Set(own.map((d) => d.id));
+    return [
+      ...own.map((doc) => ({ doc, ownerId: userId, role: 'owner' })),
+      ...shared.filter((s) => !ownIds.has(s.doc.id)),
+    ]
+      .map(({ doc: { layers: _layers, ...rest }, ownerId, role }) => ({
+        ...rest,
+        layerCount: _layers.length,
+        ownerId,
+        sharedRole: role,
+      }))
+      .sort((a, b) => b.updatedAt.localeCompare(a.updatedAt));
   }),
   get: protectedProcedure
     .input(idInput)
@@ -653,8 +793,16 @@ export const imageRouter = t.router({
       ),
     ),
   delete: protectedProcedure.input(idInput).mutation(async ({ ctx, input }) => {
-    await rm(fileFor(ctx.session.user.id, input.id), { force: true });
-    await rm(historyFileFor(ctx.session.user.id, input.id), { force: true });
+    const access = await requireAccess(ctx.session.user.id, input.id);
+    if (access.role !== 'owner') {
+      throw new TRPCError({
+        code: 'FORBIDDEN',
+        message: 'Only the owner can delete this document',
+      });
+    }
+    await rm(fileFor(access.ownerId, input.id), { force: true });
+    await rm(historyFileFor(access.ownerId, input.id), { force: true });
+    await deleteCollaborationState(input.id);
     return { ok: true };
   }),
   openPsd: protectedProcedure
@@ -2231,8 +2379,9 @@ export const imageRouter = t.router({
   }),
   // --- Slice 9: history, snapshots, analysis & measurement (§18/§19) ---
   historyState: protectedProcedure.input(idInput).query(async ({ ctx, input }) => {
-    const doc = await load(ctx.session.user.id, input.id);
-    const history = await loadHistory(ctx.session.user.id, input.id);
+    const access = await requireAccess(ctx.session.user.id, input.id);
+    const doc = access.doc;
+    const history = await loadHistory(access.ownerId, input.id);
     const summarize = (states: HistoryState[]) => states.map((s) => ({ label: s.label, at: s.at }));
     return {
       undoDepth: history.undo.length,
@@ -2254,7 +2403,8 @@ export const imageRouter = t.router({
   }),
   undo: protectedProcedure.input(idInput).mutation(async ({ ctx, input }) => {
     const userId = ctx.session.user.id;
-    const history = await loadHistory(userId, input.id);
+    const access = await requireAccess(userId, input.id, true);
+    const history = await loadHistory(access.ownerId, input.id);
     const previous = history.undo.pop();
     if (!previous) return load(userId, input.id);
     history.redo.push({
@@ -2262,12 +2412,13 @@ export const imageRouter = t.router({
       at: new Date().toISOString(),
       doc: await load(userId, input.id),
     });
-    await storeHistory(userId, input.id, history);
+    await storeHistory(access.ownerId, input.id, history);
     return store(userId, previous.doc);
   }),
   redo: protectedProcedure.input(idInput).mutation(async ({ ctx, input }) => {
     const userId = ctx.session.user.id;
-    const history = await loadHistory(userId, input.id);
+    const access = await requireAccess(userId, input.id, true);
+    const history = await loadHistory(access.ownerId, input.id);
     const next = history.redo.pop();
     if (!next) return load(userId, input.id);
     history.undo.push({
@@ -2275,7 +2426,7 @@ export const imageRouter = t.router({
       at: new Date().toISOString(),
       doc: await load(userId, input.id),
     });
-    await storeHistory(userId, input.id, history);
+    await storeHistory(access.ownerId, input.id, history);
     return store(userId, next.doc);
   }),
   /** Click-to-revert: negative steps undo, positive steps redo. */
@@ -2283,7 +2434,8 @@ export const imageRouter = t.router({
     .input(z.object({ id: z.string(), steps: z.number().int().min(-200).max(200) }))
     .mutation(async ({ ctx, input }) => {
       const userId = ctx.session.user.id;
-      const history = await loadHistory(userId, input.id);
+      const access = await requireAccess(userId, input.id, true);
+      const history = await loadHistory(access.ownerId, input.id);
       let current = await load(userId, input.id);
       let remaining = input.steps;
       while (remaining < 0 && history.undo.length) {
@@ -2298,11 +2450,12 @@ export const imageRouter = t.router({
         current = next.doc;
         remaining--;
       }
-      await storeHistory(userId, input.id, history);
+      await storeHistory(access.ownerId, input.id, history);
       return store(userId, current);
     }),
   purgeHistory: protectedProcedure.input(idInput).mutation(async ({ ctx, input }) => {
-    await storeHistory(ctx.session.user.id, input.id, { undo: [], redo: [] });
+    const access = await requireAccess(ctx.session.user.id, input.id, true);
+    await storeHistory(access.ownerId, input.id, { undo: [], redo: [] });
     return { purged: true };
   }),
   setHistoryOptions: protectedProcedure
@@ -4198,4 +4351,640 @@ export const imageRouter = t.router({
       }),
     )
     .query(({ input }) => simulateColourVision(input, input.vision)),
+  // --- Slice 13: collaboration, cloud & sharing (§24) ---
+  collaborationState: protectedProcedure.input(idInput).query(async ({ ctx, input }) => {
+    const { access, state } = await collabFor(ctx.session.user, input.id);
+    return {
+      state: publicCollaborationState(state),
+      role: access.role,
+      permissions: rolePermissions(access.role),
+      comments: commentSummary(state),
+      presence: activePresence(state),
+      lock: lockStatus(state),
+      sync: syncStatus({
+        localUpdatedAt: access.doc.updatedAt,
+        cloudUpdatedAt: state.updatedAt,
+        lastSyncedAt: state.sync.lastSyncedAt,
+        queuedOps: state.sync.queuedOps.length,
+        offline: state.sync.offline,
+      }),
+    };
+  }),
+  inviteToEdit: protectedProcedure
+    .input(
+      z.object({
+        id: z.string(),
+        email: z.string().min(3).max(200),
+        role: z.enum(['viewer', 'commenter', 'editor']),
+        expiresDays: z.number().int().min(1).max(365).optional(),
+      }),
+    )
+    .mutation(async ({ ctx, input }) => {
+      const { access, state } = await collabFor(ctx.session.user, input.id);
+      requireSharePermission(access.role);
+      try {
+        const next = upsertInvite(state, {
+          id: crypto.randomUUID(),
+          email: input.email,
+          role: input.role,
+          expiresDays: input.expiresDays,
+        });
+        return publicCollaborationState(await saveCollaborationState(next));
+      } catch (e) {
+        throw new TRPCError({ code: 'BAD_REQUEST', message: (e as Error).message });
+      }
+    }),
+  respondToInvite: protectedProcedure
+    .input(z.object({ id: z.string(), accept: z.boolean() }))
+    .mutation(async ({ ctx, input }) => {
+      const state = await loadCollaborationState(input.id);
+      const email = ctx.session.user.email?.toLowerCase();
+      const invite = state?.invites.find((i) => i.email === email && i.status === 'pending');
+      if (!state || !invite || inviteExpired(invite)) {
+        throw new TRPCError({ code: 'NOT_FOUND', message: 'No pending invite for your account' });
+      }
+      const next = setInviteStatus(state, invite.id, input.accept ? 'accepted' : 'declined', {
+        id: ctx.session.user.id,
+        name: ctx.session.user.name,
+      });
+      const saved = await saveCollaborationState(next);
+      return {
+        state: publicCollaborationState(saved),
+        role: effectiveRole(saved, { id: ctx.session.user.id, email }),
+      };
+    }),
+  revokeInvite: protectedProcedure
+    .input(z.object({ id: z.string(), inviteId: z.string() }))
+    .mutation(async ({ ctx, input }) => {
+      const { access, state } = await collabFor(ctx.session.user, input.id);
+      requireSharePermission(access.role);
+      return publicCollaborationState(
+        await saveCollaborationState(setInviteStatus(state, input.inviteId, 'revoked', null)),
+      );
+    }),
+  createShareLink: protectedProcedure
+    .input(
+      z.object({
+        id: z.string(),
+        role: z.enum(['viewer', 'commenter']),
+        label: z.string().max(100).optional(),
+        allowGuestComment: z.boolean().optional(),
+        expiresDays: z.number().int().min(1).max(365).optional(),
+      }),
+    )
+    .mutation(async ({ ctx, input }) => {
+      const { access, state } = await collabFor(ctx.session.user, input.id);
+      requireSharePermission(access.role);
+      const { token, tokenHash } = generateShareToken();
+      const linkId = crypto.randomUUID();
+      const saved = await saveCollaborationState(
+        addShareLink(state, {
+          id: linkId,
+          tokenHash,
+          role: input.role,
+          label: input.label,
+          allowGuestComment: input.allowGuestComment,
+          expiresDays: input.expiresDays,
+        }),
+      );
+      // The bearer token is returned exactly once; only its hash is stored.
+      return { token, link: publicCollaborationState(saved).links.find((l) => l.id === linkId) };
+    }),
+  revokeShareLink: protectedProcedure
+    .input(z.object({ id: z.string(), linkId: z.string() }))
+    .mutation(async ({ ctx, input }) => {
+      const { access, state } = await collabFor(ctx.session.user, input.id);
+      requireSharePermission(access.role);
+      const next = {
+        ...state,
+        links: state.links.map((l) =>
+          l.id === input.linkId ? { ...l, revokedAt: new Date().toISOString() } : l,
+        ),
+      };
+      return publicCollaborationState(await saveCollaborationState(next));
+    }),
+  redeemShareLink: protectedProcedure
+    .input(
+      z.object({
+        id: z.string(),
+        token: z.string().min(10).max(200),
+        displayName: z.string().max(100).optional(),
+      }),
+    )
+    .mutation(async ({ ctx, input }) => {
+      const state = await loadCollaborationState(input.id);
+      const link = state ? redeemableLink(state, hashShareToken(input.token)) : null;
+      if (!state || !link) {
+        throw new TRPCError({
+          code: 'NOT_FOUND',
+          message: 'Share link is invalid, expired or revoked',
+        });
+      }
+      const user = ctx.session.user;
+      if (user.id === state.ownerId) return { role: 'owner' as const, documentId: input.id };
+      const role = link.role === 'commenter' || link.allowGuestComment ? 'commenter' : 'viewer';
+      let next = upsertInvite(state, {
+        id: crypto.randomUUID(),
+        email: user.email,
+        role,
+      });
+      const invite = next.invites.find((i) => i.email === user.email.toLowerCase())!;
+      next = setInviteStatus(next, invite.id, 'accepted', {
+        id: user.id,
+        name: input.displayName ?? user.name,
+      });
+      next = {
+        ...next,
+        links: next.links.map((l) =>
+          l.id === link.id ? { ...l, redeemCount: l.redeemCount + 1 } : l,
+        ),
+      };
+      await saveCollaborationState(next);
+      return { role, documentId: input.id };
+    }),
+  sharedWithMe: protectedProcedure.query(async ({ ctx }) => {
+    const user = ctx.session.user;
+    const out = [];
+    for (const state of await listCollaborationStates()) {
+      if (state.ownerId === user.id) continue;
+      const invite = state.invites.find((i) => i.email === user.email.toLowerCase());
+      const role = effectiveRole(state, { id: user.id, email: user.email });
+      if (!invite && !role) continue;
+      const doc = await readDocFile(state.ownerId, state.documentId);
+      out.push({
+        documentId: state.documentId,
+        name: doc?.name ?? 'Shared document',
+        ownerId: state.ownerId,
+        ownerEmail: state.ownerEmail,
+        role: role ?? invite!.role,
+        status: invite?.status ?? 'accepted',
+        updatedAt: doc?.updatedAt ?? state.updatedAt,
+        unresolvedComments: commentSummary(state).unresolved,
+      });
+    }
+    return out.sort((a, b) => b.updatedAt.localeCompare(a.updatedAt));
+  }),
+  addComment: protectedProcedure
+    .input(
+      z.object({
+        id: z.string(),
+        x: z.number().min(0).max(1),
+        y: z.number().min(0).max(1),
+        layerId: z.string().nullable().optional(),
+        body: z.string().min(1).max(4000),
+      }),
+    )
+    .mutation(async ({ ctx, input }) => {
+      const { access, state } = await collabFor(ctx.session.user, input.id);
+      if (!rolePermissions(access.role).comment) {
+        throw new TRPCError({ code: 'FORBIDDEN', message: 'Your role does not allow commenting' });
+      }
+      const next = addComment(state, {
+        id: crypto.randomUUID(),
+        authorId: ctx.session.user.id,
+        authorName: ctx.session.user.name,
+        x: input.x,
+        y: input.y,
+        layerId: input.layerId ?? null,
+        body: input.body,
+      });
+      const saved = await saveCollaborationState(next);
+      return { comment: saved.comments[saved.comments.length - 1], summary: commentSummary(saved) };
+    }),
+  replyComment: protectedProcedure
+    .input(z.object({ id: z.string(), commentId: z.string(), body: z.string().min(1).max(4000) }))
+    .mutation(async ({ ctx, input }) => {
+      const { access, state } = await collabFor(ctx.session.user, input.id);
+      if (!rolePermissions(access.role).comment) {
+        throw new TRPCError({ code: 'FORBIDDEN', message: 'Your role does not allow commenting' });
+      }
+      if (!state.comments.some((c) => c.id === input.commentId)) {
+        throw new TRPCError({ code: 'NOT_FOUND', message: 'Comment not found' });
+      }
+      const saved = await saveCollaborationState(
+        replyToComment(state, input.commentId, {
+          id: crypto.randomUUID(),
+          authorId: ctx.session.user.id,
+          authorName: ctx.session.user.name,
+          body: input.body,
+        }),
+      );
+      return { summary: commentSummary(saved) };
+    }),
+  resolveComment: protectedProcedure
+    .input(z.object({ id: z.string(), commentId: z.string(), resolved: z.boolean() }))
+    .mutation(async ({ ctx, input }) => {
+      const { access, state } = await collabFor(ctx.session.user, input.id);
+      const comment = state.comments.find((c) => c.id === input.commentId);
+      if (!comment) throw new TRPCError({ code: 'NOT_FOUND', message: 'Comment not found' });
+      if (
+        comment.authorId !== ctx.session.user.id &&
+        !rolePermissions(access.role).resolveAnyComment
+      ) {
+        throw new TRPCError({
+          code: 'FORBIDDEN',
+          message: 'Only the author or an editor can resolve this comment',
+        });
+      }
+      const saved = await saveCollaborationState(
+        setCommentResolved(state, input.commentId, input.resolved, ctx.session.user.id),
+      );
+      return { summary: commentSummary(saved) };
+    }),
+  deleteComment: protectedProcedure
+    .input(z.object({ id: z.string(), commentId: z.string() }))
+    .mutation(async ({ ctx, input }) => {
+      const { access, state } = await collabFor(ctx.session.user, input.id);
+      const comment = state.comments.find((c) => c.id === input.commentId);
+      if (!comment) throw new TRPCError({ code: 'NOT_FOUND', message: 'Comment not found' });
+      if (
+        comment.authorId !== ctx.session.user.id &&
+        !rolePermissions(access.role).resolveAnyComment
+      ) {
+        throw new TRPCError({
+          code: 'FORBIDDEN',
+          message: 'Only the author or an editor can delete this comment',
+        });
+      }
+      const saved = await saveCollaborationState({
+        ...state,
+        comments: state.comments.filter((c) => c.id !== input.commentId),
+      });
+      return { summary: commentSummary(saved) };
+    }),
+  presenceHeartbeat: protectedProcedure
+    .input(
+      z.object({
+        id: z.string(),
+        cursor: z
+          .object({ x: z.number().min(0).max(1), y: z.number().min(0).max(1) })
+          .nullable()
+          .optional(),
+        selectionLabel: z.string().max(200).nullable().optional(),
+        layerId: z.string().nullable().optional(),
+      }),
+    )
+    .mutation(async ({ ctx, input }) => {
+      const { state } = await collabFor(ctx.session.user, input.id);
+      const saved = await saveCollaborationState(
+        upsertPresence(state, {
+          userId: ctx.session.user.id,
+          name: ctx.session.user.name,
+          cursor: input.cursor ?? null,
+          selectionLabel: input.selectionLabel ?? null,
+          layerId: input.layerId ?? null,
+        }),
+      );
+      return { presence: activePresence(saved), lock: lockStatus(saved) };
+    }),
+  acquireEditLock: protectedProcedure.input(idInput).mutation(async ({ ctx, input }) => {
+    const { state } = await collabFor(ctx.session.user, input.id, true);
+    const result = acquireLock(state, { id: ctx.session.user.id, name: ctx.session.user.name });
+    if (result.acquired) await saveCollaborationState(result.state);
+    return { acquired: result.acquired, lock: result.heldBy };
+  }),
+  releaseEditLock: protectedProcedure
+    .input(z.object({ id: z.string(), force: z.boolean().optional() }))
+    .mutation(async ({ ctx, input }) => {
+      const { access, state } = await collabFor(ctx.session.user, input.id);
+      const force = input.force === true && access.role === 'owner';
+      const saved = await saveCollaborationState(releaseLock(state, ctx.session.user.id, force));
+      return { lock: lockStatus(saved) };
+    }),
+  cloudDocument: protectedProcedure.input(idInput).query(async ({ ctx, input }) => {
+    const { access, state } = await collabFor(ctx.session.user, input.id);
+    return {
+      documentId: input.id,
+      name: access.doc.name,
+      role: access.role,
+      ownerId: access.ownerId,
+      updatedAt: access.doc.updatedAt,
+      versions: [...state.versions].reverse(),
+      sync: syncStatus({
+        localUpdatedAt: access.doc.updatedAt,
+        cloudUpdatedAt: state.updatedAt,
+        lastSyncedAt: state.sync.lastSyncedAt,
+        queuedOps: state.sync.queuedOps.length,
+        offline: state.sync.offline,
+      }),
+      queuedOps: state.sync.queuedOps,
+      offline: state.sync.offline,
+      lastSyncedAt: state.sync.lastSyncedAt,
+    };
+  }),
+  saveCloudVersion: protectedProcedure
+    .input(
+      z.object({
+        id: z.string(),
+        label: z.string().max(120).optional(),
+        note: z.string().max(500).optional(),
+      }),
+    )
+    .mutation(async ({ ctx, input }) => {
+      const { access, state } = await collabFor(ctx.session.user, input.id, true);
+      const versionId = crypto.randomUUID();
+      const sizeBytes = await saveVersionSnapshot(input.id, versionId, access.doc);
+      const entry = {
+        id: versionId,
+        label: input.label?.trim() || `Version ${state.versions.length + 1}`,
+        note: input.note ?? '',
+        authorId: ctx.session.user.id,
+        authorName: ctx.session.user.name,
+        createdAt: new Date().toISOString(),
+        checksum: contentChecksum(JSON.stringify(access.doc)),
+        sizeBytes,
+        layerCount: access.doc.layers.length,
+        width: access.doc.width,
+        height: access.doc.height,
+      };
+      const next = addVersionEntry(state, entry);
+      const kept = new Set(next.versions.map((v) => v.id));
+      for (const old of state.versions) {
+        if (!kept.has(old.id)) await deleteVersionSnapshot(input.id, old.id);
+      }
+      await saveCollaborationState(next);
+      return { version: entry, versions: [...next.versions].reverse() };
+    }),
+  restoreCloudVersion: protectedProcedure
+    .input(z.object({ id: z.string(), versionId: z.string() }))
+    .mutation(async ({ ctx, input }) => {
+      const { state } = await collabFor(ctx.session.user, input.id, true);
+      if (!state.versions.some((v) => v.id === input.versionId)) {
+        throw new TRPCError({ code: 'NOT_FOUND', message: 'Version not found' });
+      }
+      const snapshot = await loadVersionSnapshot(input.id, input.versionId);
+      if (!snapshot)
+        throw new TRPCError({ code: 'NOT_FOUND', message: 'Version snapshot missing' });
+      const doc = await mutate(
+        ctx.session.user.id,
+        input.id,
+        (current) => ({ ...structuredClone(snapshot), id: current.id }),
+        'Restore cloud version',
+      );
+      return { doc, versionId: input.versionId };
+    }),
+  deleteCloudVersion: protectedProcedure
+    .input(z.object({ id: z.string(), versionId: z.string() }))
+    .mutation(async ({ ctx, input }) => {
+      const { state } = await collabFor(ctx.session.user, input.id, true);
+      await deleteVersionSnapshot(input.id, input.versionId);
+      const saved = await saveCollaborationState({
+        ...state,
+        versions: state.versions.filter((v) => v.id !== input.versionId),
+      });
+      return { versions: [...saved.versions].reverse() };
+    }),
+  queueOfflineOperation: protectedProcedure
+    .input(
+      z.object({
+        id: z.string(),
+        kind: z.string().min(1).max(80),
+        label: z.string().min(1).max(200),
+        target: z.string().max(120).nullable().optional(),
+      }),
+    )
+    .mutation(async ({ ctx, input }) => {
+      const { state } = await collabFor(ctx.session.user, input.id);
+      const saved = await saveCollaborationState(
+        queueOfflineOp(state, {
+          id: crypto.randomUUID(),
+          kind: input.kind,
+          label: input.label,
+          target: input.target ?? null,
+          queuedAt: new Date().toISOString(),
+        }),
+      );
+      return { queuedOps: saved.sync.queuedOps, offline: saved.sync.offline };
+    }),
+  flushOfflineQueue: protectedProcedure.input(idInput).mutation(async ({ ctx, input }) => {
+    const { state } = await collabFor(ctx.session.user, input.id);
+    const { flushed, state: next } = flushOfflineQueue(state);
+    const saved = await saveCollaborationState(next);
+    return { flushed, lastSyncedAt: saved.sync.lastSyncedAt, queuedOps: saved.sync.queuedOps };
+  }),
+  setOfflineMode: protectedProcedure
+    .input(z.object({ id: z.string(), offline: z.boolean() }))
+    .mutation(async ({ ctx, input }) => {
+      const { state } = await collabFor(ctx.session.user, input.id);
+      const saved = await saveCollaborationState({
+        ...state,
+        sync: { ...state.sync, offline: input.offline },
+      });
+      return { offline: saved.sync.offline, queuedOps: saved.sync.queuedOps };
+    }),
+  shareLibrary: protectedProcedure
+    .input(
+      z.object({
+        id: z.string(),
+        name: z.string().min(1).max(120),
+        kind: z.enum([
+          'library',
+          'presets',
+          'swatches',
+          'brushes',
+          'gradients',
+          'styles',
+          'actions',
+        ]),
+        visibility: z.enum(['team', 'invite-only']),
+        sharedWith: z
+          .array(
+            z.object({
+              email: z.string().max(200),
+              role: z.enum(['viewer', 'commenter', 'editor']),
+            }),
+          )
+          .max(100),
+        itemCount: z.number().int().min(0).max(100000),
+      }),
+    )
+    .mutation(async ({ ctx, input }) => {
+      const { state } = await collabFor(ctx.session.user, input.id, true);
+      const saved = await saveCollaborationState(
+        shareLibrary(state, {
+          id: crypto.randomUUID(),
+          name: input.name,
+          kind: input.kind,
+          ownerId: ctx.session.user.id,
+          visibility: input.visibility,
+          sharedWith: input.sharedWith,
+          itemCount: input.itemCount,
+        }),
+      );
+      return { libraries: saved.libraries };
+    }),
+  sharedLibraries: protectedProcedure.query(async ({ ctx }) => {
+    const user = ctx.session.user;
+    const libraries = [];
+    for (const state of await listCollaborationStates()) {
+      for (const library of state.libraries) {
+        if (
+          library.ownerId === user.id ||
+          library.visibility === 'team' ||
+          library.sharedWith.some((s) => s.email === user.email.toLowerCase())
+        ) {
+          libraries.push({ ...library, documentId: state.documentId });
+        }
+      }
+    }
+    return libraries.sort((a, b) => b.updatedAt.localeCompare(a.updatedAt));
+  }),
+  documentFonts: protectedProcedure.input(idInput).query(async ({ ctx, input }) => {
+    const { access, state } = await collabFor(ctx.session.user, input.id);
+    const used = documentFonts(access.doc.layers);
+    const available = listFonts().map((f) => f.family);
+    return {
+      used,
+      available,
+      activated: state.activatedFonts,
+      status: fontSyncStatus(used, available, state.activatedFonts),
+    };
+  }),
+  activateFont: protectedProcedure
+    .input(z.object({ id: z.string(), family: z.string().min(1).max(100) }))
+    .mutation(async ({ ctx, input }) => {
+      const { access, state } = await collabFor(ctx.session.user, input.id, true);
+      const available = listFonts().map((f) => f.family);
+      const match = available.find((f) => f.toLowerCase() === input.family.toLowerCase());
+      if (!match) {
+        throw new TRPCError({
+          code: 'NOT_FOUND',
+          message: `Font ${input.family} is not in the server font library`,
+        });
+      }
+      const saved = await saveCollaborationState({
+        ...state,
+        activatedFonts: [...new Set([...state.activatedFonts, match])],
+      });
+      return {
+        activated: saved.activatedFonts,
+        status: fontSyncStatus(documentFonts(access.doc.layers), available, saved.activatedFonts),
+      };
+    }),
+  searchStock: protectedProcedure
+    .input(
+      z.object({ query: z.string().max(200).optional(), category: z.string().max(80).optional() }),
+    )
+    .query(({ input }) => ({
+      assets: searchStock(input.query ?? '', input.category),
+      categories: [...new Set(STOCK_ASSETS.map((a) => a.category))],
+    })),
+  stockPreview: protectedProcedure
+    .input(z.object({ assetId: z.string(), width: z.number().int().min(64).max(1200).optional() }))
+    .query(async ({ input }) => {
+      const asset = STOCK_ASSETS.find((a) => a.id === input.assetId);
+      if (!asset) throw new TRPCError({ code: 'NOT_FOUND', message: 'Stock asset not found' });
+      const png = await renderStockAsset(asset, { width: input.width ?? 640, watermark: true });
+      return { asset, plan: stockWatermarkPlan(asset, false), pngBase64: png.toString('base64') };
+    }),
+  placeStock: protectedProcedure
+    .input(z.object({ id: z.string(), assetId: z.string() }))
+    .mutation(async ({ ctx, input }) => {
+      const asset = STOCK_ASSETS.find((a) => a.id === input.assetId);
+      if (!asset) throw new TRPCError({ code: 'NOT_FOUND', message: 'Stock asset not found' });
+      const { state } = await collabFor(ctx.session.user, input.id, true);
+      const licensed = state.licenses.some((l) => l.assetId === asset.id);
+      const doc = await mutate(
+        ctx.session.user.id,
+        input.id,
+        async (current) => {
+          const png = await renderStockAsset(asset, {
+            width: current.width,
+            height: current.height,
+            watermark: !licensed,
+          });
+          current.layers.push({
+            id: crypto.randomUUID(),
+            name: asset.title,
+            visible: true,
+            opacity: 1,
+            blendMode: 'normal',
+            pngBase64: png.toString('base64'),
+            stock: { assetId: asset.id, licensed },
+          });
+          return current;
+        },
+        `Place stock ${asset.title}`,
+      );
+      return { doc, plan: stockWatermarkPlan(asset, licensed) };
+    }),
+  licenseStock: protectedProcedure
+    .input(z.object({ id: z.string(), assetId: z.string() }))
+    .mutation(async ({ ctx, input }) => {
+      const asset = STOCK_ASSETS.find((a) => a.id === input.assetId);
+      if (!asset) throw new TRPCError({ code: 'NOT_FOUND', message: 'Stock asset not found' });
+      const { state } = await collabFor(ctx.session.user, input.id, true);
+      const saved = await saveCollaborationState(
+        licenseStockAsset(state, {
+          id: crypto.randomUUID(),
+          assetId: asset.id,
+          licensedBy: ctx.session.user.id,
+          terms: asset.license,
+        }),
+      );
+      const doc = await mutate(
+        ctx.session.user.id,
+        input.id,
+        async (current) => {
+          for (const layer of current.layers) {
+            if (layer.stock?.assetId === asset.id && !layer.stock.licensed) {
+              const png = await renderStockAsset(asset, {
+                width: current.width,
+                height: current.height,
+                watermark: false,
+              });
+              layer.pngBase64 = png.toString('base64');
+              layer.stock = { assetId: asset.id, licensed: true };
+            }
+          }
+          return current;
+        },
+        `License stock ${asset.title}`,
+      );
+      return { doc, licenses: saved.licenses, plan: stockWatermarkPlan(asset, true) };
+    }),
+  stockLicenseStatus: protectedProcedure.input(idInput).query(async ({ ctx, input }) => {
+    const { access, state } = await collabFor(ctx.session.user, input.id);
+    const placed = access.doc.layers
+      .filter((l) => l.stock)
+      .map((l) => {
+        const asset = STOCK_ASSETS.find((a) => a.id === l.stock!.assetId);
+        return {
+          layerId: l.id,
+          layerName: l.name,
+          assetId: l.stock!.assetId,
+          licensed: l.stock!.licensed,
+          plan: asset ? stockWatermarkPlan(asset, l.stock!.licensed) : null,
+        };
+      });
+    return { placed, licenses: state.licenses };
+  }),
+  teamWorkspace: protectedProcedure.query(async ({ ctx }) => {
+    const states = await listCollaborationStates();
+    return {
+      summary: teamWorkspaceSummary(states, {
+        id: ctx.session.user.id,
+        email: ctx.session.user.email,
+      }),
+      documents: states
+        .filter(
+          (s) =>
+            s.ownerId === ctx.session.user.id ||
+            effectiveRole(s, { id: ctx.session.user.id, email: ctx.session.user.email }) !== null ||
+            s.invites.some((i) => i.email === ctx.session.user.email.toLowerCase()),
+        )
+        .map((s) => ({
+          documentId: s.documentId,
+          ownerId: s.ownerId,
+          role: effectiveRole(s, { id: ctx.session.user.id, email: ctx.session.user.email }),
+          unresolvedComments: commentSummary(s).unresolved,
+          presence: activePresence(s).length,
+          libraries: s.libraries.length,
+          updatedAt: s.updatedAt,
+        })),
+    };
+  }),
+  webCompanionStatus: protectedProcedure
+    .input(z.object({ width: z.number().min(0).max(20000), touch: z.boolean().optional() }))
+    .query(({ input }) => responsiveStatus(input.width, input.touch === true)),
 });

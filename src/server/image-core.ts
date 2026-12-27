@@ -198,6 +198,8 @@ export interface ImageLayer {
   groupName?: string;
   locked?: boolean;
   colorLabel?: string | null;
+  /** Placed stock asset (slice 13); watermarked pixels until licensed. */
+  stock?: { assetId: string; licensed: boolean };
 }
 export interface ImageSelection {
   kind: 'rect' | 'ellipse' | 'polygon' | 'mask';
