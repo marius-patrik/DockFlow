@@ -268,10 +268,38 @@ export interface CadPrimitiveFeature extends CadSolidFeatureBase {
   operation: CadBooleanOperation;
 }
 
+export type CadFilletMode = 'constant' | 'variable' | 'chord' | 'face' | 'full-round';
+export type CadChamferMode = 'equal' | 'two-distance' | 'distance-angle';
+export type CadFaceSet = 'top' | 'bottom' | 'side';
+
+export interface CadFilletStation {
+  /** Position along the edge, 0..1. */
+  at: number;
+  radius: number;
+}
+
 export interface CadFilletFeature extends CadSolidFeatureBase {
   kind: 'fillet';
   radius: number;
   edges: CadEdgeSelector;
+  /** Dress-up depth (slice 29); absent = constant. */
+  mode?: CadFilletMode;
+  /** End radius for variable mode (linear law radius → radiusEnd). */
+  radiusEnd?: number;
+  /** Variable-radius stations; overrides the linear law when present. */
+  stations?: CadFilletStation[];
+  /** Chord mode: chord between tangent points; radius is resolved. */
+  chordLength?: number;
+  /** Chord mode dihedral angle in degrees (default 90). */
+  dihedralDeg?: number;
+  /** Face / full-round mode: which face set's rim edges are filleted. */
+  faceSet?: CadFaceSet;
+  /** Corner setback: end fraction (0..0.45) tapering to setbackRadius. */
+  cornerSetback?: number;
+  setbackRadius?: number;
+  /** Expand selection along tangent-continuous edges. */
+  tangentChain?: boolean;
+  continuity?: 'tangent' | 'curvature';
 }
 
 export interface CadChamferFeature extends CadSolidFeatureBase {
@@ -280,6 +308,13 @@ export interface CadChamferFeature extends CadSolidFeatureBase {
   /** Second distance for asymmetric (distance-distance) chamfers. */
   distance2?: number;
   edges: CadEdgeSelector;
+  /** Dress-up depth (slice 29); absent = equal / legacy two-distance. */
+  mode?: CadChamferMode;
+  /** Distance-angle mode angle in degrees; d2 = d·tan(angle). */
+  angleDeg?: number;
+  /** Swap the two distances (which face gets the larger setback). */
+  flip?: boolean;
+  tangentChain?: boolean;
 }
 
 export interface CadShellFeature extends CadSolidFeatureBase {
