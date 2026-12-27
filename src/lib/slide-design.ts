@@ -209,8 +209,20 @@ export interface FontVariant {
   script: string;
 }
 export const FONT_VARIANTS: FontVariant[] = [
-  { id: 'office', label: 'Calibri / Calibri', heading: 'Calibri', body: 'Calibri', script: 'Latin' },
-  { id: 'georgia', label: 'Georgia / Calibri', heading: 'Georgia', body: 'Calibri', script: 'Latin' },
+  {
+    id: 'office',
+    label: 'Calibri / Calibri',
+    heading: 'Calibri',
+    body: 'Calibri',
+    script: 'Latin',
+  },
+  {
+    id: 'georgia',
+    label: 'Georgia / Calibri',
+    heading: 'Georgia',
+    body: 'Calibri',
+    script: 'Latin',
+  },
   { id: 'arial', label: 'Arial / Arial', heading: 'Arial', body: 'Arial', script: 'Latin' },
   {
     id: 'times',
@@ -473,14 +485,17 @@ export function backgroundCss(fill: SlideBackgroundFill): Record<string, string>
   const offset = `${fill.offsetXPct}% ${fill.offsetYPct}%`;
   switch (fill.kind) {
     case 'gradient': {
-      const stops = (fill.gradientStops.length
-        ? fill.gradientStops
-        : [
-            { color: fill.color, position: 0 },
-            { color: '#ffffff', position: 1 },
-          ]
+      const stops = (
+        fill.gradientStops.length
+          ? fill.gradientStops
+          : [
+              { color: fill.color, position: 0 },
+              { color: '#ffffff', position: 1 },
+            ]
       )
-        .map((s) => `${withTransparency(s.color, fill.transparency)} ${Math.round(s.position * 100)}%`)
+        .map(
+          (s) => `${withTransparency(s.color, fill.transparency)} ${Math.round(s.position * 100)}%`,
+        )
         .join(', ');
       return {
         backgroundColor: color,
@@ -728,11 +743,9 @@ export function applyDesignIdea(deck: SlideDeck, slideIndex: number, idea: Desig
     return theme ? applyThemeScope(deck, theme, null) : deck;
   }
   if (idea.kind === 'background' && idea.backgroundStyleId)
-    return applyBackgroundFill(
-      deck,
-      backgroundStyleFill(deck.theme, idea.backgroundStyleId),
-      [slide.id],
-    );
+    return applyBackgroundFill(deck, backgroundStyleFill(deck.theme, idea.backgroundStyleId), [
+      slide.id,
+    ]);
   if (idea.kind === 'variant' && idea.colorVariantId)
     return applyThemeScope(deck, applyColorVariant(deck.theme, idea.colorVariantId), null);
   return deck;

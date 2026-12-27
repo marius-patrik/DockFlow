@@ -62,6 +62,7 @@ import {
   slidesPayload,
 } from '@/lib/slide-clipboard';
 import { resolveHeaderFooter } from '@/lib/slide-comments-text';
+import { backgroundCss, visibleSlideShapes } from '@/lib/slide-design';
 import { groupMemberIds, makeGalleryShape } from '@/lib/slide-drawing';
 import {
   autoCorrectText,
@@ -91,11 +92,9 @@ import {
 import { drawnTableShape, eraseNearestDivider } from '@/lib/slide-insert';
 import {
   applyLayoutToSlide,
-  applyThemeToDeck,
   createSlideFromLayout,
   resetSlideToLayout,
   SLIDE_LAYOUTS,
-  SLIDE_THEMES,
 } from '@/lib/slide-layouts';
 import {
   blankDeck,
@@ -1368,11 +1367,16 @@ export function SlidePanel() {
         className="relative w-full shadow-lg"
         style={{
           aspectRatio: `${deck.widthIn} / ${deck.heightIn}`,
-          background: target.background,
+          ...backgroundCss(target.backgroundFill),
           backgroundImage:
-            interactive && showGrid
-              ? 'linear-gradient(to right, rgba(128,128,128,0.18) 1px, transparent 1px), linear-gradient(to bottom, rgba(128,128,128,0.18) 1px, transparent 1px)'
-              : undefined,
+            [
+              interactive && showGrid
+                ? 'linear-gradient(to right, rgba(128,128,128,0.18) 1px, transparent 1px), linear-gradient(to bottom, rgba(128,128,128,0.18) 1px, transparent 1px)'
+                : '',
+              backgroundCss(target.backgroundFill).backgroundImage ?? '',
+            ]
+              .filter(Boolean)
+              .join(', ') || undefined,
           backgroundSize: interactive && showGrid ? `${scale / 2}px ${scale / 2}px` : undefined,
           animation:
             presenting && target.transition.kind !== 'none'
@@ -1389,7 +1393,7 @@ export function SlidePanel() {
         }
       >
         <style>{`@keyframes slide-fade{from{opacity:0}to{opacity:1}}@keyframes slide-push{from{transform:translateX(6%);opacity:.4}to{transform:none;opacity:1}}@keyframes slide-wipe{from{clip-path:inset(0 100% 0 0)}to{clip-path:inset(0 0 0 0)}}@keyframes slide-zoom{from{transform:scale(.92);opacity:0}to{transform:scale(1);opacity:1}}@keyframes slide-split{from{clip-path:inset(50% 0 50% 0)}to{clip-path:inset(0 0 0 0)}}`}</style>
-        {target.shapes.map((rawShape) => {
+        {visibleSlideShapes(target).map((rawShape) => {
           const shape =
             interactive && draw.replayAtMs !== null && isInk(rawShape)
               ? { ...rawShape, inkPoints: replayPointsAt(rawShape, draw.replayAtMs) }
@@ -1688,27 +1692,32 @@ export function SlidePanel() {
     >
       <div
         className="relative w-full overflow-hidden"
-        style={{ aspectRatio: `${deck.widthIn}/${deck.heightIn}`, background: s.background }}
+        style={{
+          aspectRatio: `${deck.widthIn}/${deck.heightIn}`,
+          ...backgroundCss(s.backgroundFill),
+        }}
       >
-        {s.shapes.slice(0, 8).map((sh) => (
-          <div
-            key={sh.id}
-            className="absolute overflow-hidden text-[6px]"
-            style={{
-              left: `${(sh.x / deck.widthIn) * 100}%`,
-              top: `${(sh.y / deck.heightIn) * 100}%`,
-              width: `${(sh.w / deck.widthIn) * 100}%`,
-              height: `${(sh.h / deck.heightIn) * 100}%`,
-              background:
-                sh.kind === 'text' || sh.kind === 'table' || sh.kind === 'chart'
-                  ? 'transparent'
-                  : sh.fill,
-              color: sh.color,
-            }}
-          >
-            {sh.text}
-          </div>
-        ))}
+        {visibleSlideShapes(s)
+          .slice(0, 8)
+          .map((sh) => (
+            <div
+              key={sh.id}
+              className="absolute overflow-hidden text-[6px]"
+              style={{
+                left: `${(sh.x / deck.widthIn) * 100}%`,
+                top: `${(sh.y / deck.heightIn) * 100}%`,
+                width: `${(sh.w / deck.widthIn) * 100}%`,
+                height: `${(sh.h / deck.heightIn) * 100}%`,
+                background:
+                  sh.kind === 'text' || sh.kind === 'table' || sh.kind === 'chart'
+                    ? 'transparent'
+                    : sh.fill,
+                color: sh.color,
+              }}
+            >
+              {sh.text}
+            </div>
+          ))}
       </div>
       <span className="flex items-center gap-1 text-xs text-muted-foreground">
         {i + 1}
@@ -1955,16 +1964,6 @@ export function SlidePanel() {
         onSlide={(patch) => mutateSlide((s) => ({ ...s, ...patch }))}
         onShape={mutateShape}
         onApplyLayout={(layout) => mutateSlide((s) => applyLayoutToSlide(s, layout, deck))}
-        onApplyTheme={(name) => {
-          const theme = SLIDE_THEMES.find((th) => th.name === name);
-          if (theme) mutate(applyThemeToDeck(deck, theme));
-        }}
-        onBackgroundToAll={() =>
-          mutate({
-            ...deck,
-            slides: deck.slides.map((s) => ({ ...s, background: slide.background })),
-          })
-        }
         onTransitionToAll={() =>
           mutate({
             ...deck,

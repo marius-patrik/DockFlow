@@ -1,5 +1,4 @@
 import { useId } from 'react';
-import { ColorPicker } from '@/components/ColorPicker';
 import { NumericInput } from '@/components/NumericInput';
 import { PanelSidebar } from '@/components/PanelSidebar';
 import { SlideCommentsTextSection } from '@/components/slide/SlideCommentsTextSection';
@@ -17,7 +16,7 @@ import { SlideMediaSection } from '@/components/slide/SlideMediaSection';
 import { SlideParagraphSection } from '@/components/slide/SlideParagraphSection';
 import type { SlideTextMatch } from '@/lib/slide-editing';
 import { CHART_TYPES } from '@/lib/slide-illustrations';
-import { SLIDE_LAYOUTS, SLIDE_SIZES, SLIDE_THEMES } from '@/lib/slide-layouts';
+import { SLIDE_LAYOUTS } from '@/lib/slide-layouts';
 import type { Slide, SlideDeck, SlideLayout, SlideShape } from '@/lib/slide-model';
 import type { AlignMode, ArrangeMode } from '@/lib/slide-operations';
 
@@ -92,8 +91,6 @@ export interface SlideInspectorProps {
   onSlide: (patch: Partial<Slide>) => void;
   onShape: (id: string, patch: Partial<SlideShape>) => void;
   onApplyLayout: (layout: SlideLayout) => void;
-  onApplyTheme: (name: string) => void;
-  onBackgroundToAll: () => void;
   onTransitionToAll: () => void;
   onArrange: (mode: ArrangeMode) => void;
   onAlign: (mode: AlignMode) => void;
@@ -183,6 +180,18 @@ export function SlideInspector(props: SlideInspectorProps) {
         onInsertShape={props.onInsertShapeObject}
         onShape={props.onShape}
       />
+      <SlideDesignSection
+        deck={deck}
+        slide={slide}
+        slideIndex={Math.max(
+          0,
+          deck.slides.findIndex((s) => s.id === slide.id),
+        )}
+        selected={selected}
+        onReplaceDeck={props.onReplaceDeck}
+        onSlide={props.onSlide}
+        onShape={props.onShape}
+      />
       <SlideDrawSection
         slide={slide}
         selected={selected}
@@ -222,19 +231,6 @@ export function SlideInspector(props: SlideInspectorProps) {
             ))}
           </select>
         </Field>
-        <Field label="Background">
-          <ColorPicker
-            value={slide.background}
-            onChange={(c) => props.onSlide({ background: c })}
-          />
-        </Field>
-        <button
-          type="button"
-          className="rounded-md border px-2 py-1"
-          onClick={props.onBackgroundToAll}
-        >
-          Apply background to all
-        </button>
         <Check
           label="Hide slide"
           checked={slide.hidden}
@@ -302,38 +298,6 @@ export function SlideInspector(props: SlideInspectorProps) {
 
       <section className="flex flex-col gap-2 border-t pt-3">
         <h3 className="font-medium">Deck</h3>
-        <Field label="Theme">
-          <select
-            className={inputClass}
-            value={deck.theme.name}
-            onChange={(e) => props.onApplyTheme(e.target.value)}
-          >
-            {SLIDE_THEMES.map((theme) => (
-              <option key={theme.name} value={theme.name}>
-                {theme.name}
-              </option>
-            ))}
-            {!SLIDE_THEMES.some((t) => t.name === deck.theme.name) && (
-              <option value={deck.theme.name}>{deck.theme.name}</option>
-            )}
-          </select>
-        </Field>
-        <Field label="Slide size">
-          <select
-            className={inputClass}
-            value={`${deck.widthIn}x${deck.heightIn}`}
-            onChange={(e) => {
-              const size = SLIDE_SIZES.find((s) => `${s.widthIn}x${s.heightIn}` === e.target.value);
-              if (size) props.onDeck({ widthIn: size.widthIn, heightIn: size.heightIn });
-            }}
-          >
-            {SLIDE_SIZES.map((size) => (
-              <option key={size.label} value={`${size.widthIn}x${size.heightIn}`}>
-                {size.label}
-              </option>
-            ))}
-          </select>
-        </Field>
         <Check
           label="Slide numbers"
           checked={deck.showSlideNumber}

@@ -30,6 +30,21 @@ import {
   symbolFromCode,
 } from '../lib/slide-comments-text';
 import {
+  applyBackgroundFill,
+  applyColorVariant,
+  applyDesignIdea,
+  applyThemeScope,
+  backgroundStyleFill,
+  DESIGN_THEMES,
+  designCatalogue,
+  designIdeas,
+  parseThemeXml,
+  resetSlideBackground,
+  resizeDeck,
+  saveCustomTheme,
+  themeToXml,
+} from '../lib/slide-design';
+import {
   alignShapes,
   distributeShapes,
   groupShapes,
@@ -106,7 +121,14 @@ import {
   searchStockVideos,
   svgToShapes,
 } from '../lib/slide-media';
-import { type SlideDeck, slideDeckSchema, slideSchema, slideShapeSchema } from '../lib/slide-model';
+import {
+  type SlideDeck,
+  slideBackgroundFillSchema,
+  slideDeckSchema,
+  slideSchema,
+  slideShapeSchema,
+  slideThemeSchema,
+} from '../lib/slide-model';
 import { slideStatistics } from '../lib/slide-operations';
 import {
   BULLET_GALLERY,
@@ -1233,6 +1255,90 @@ export const presentationsRouter = t.router({
         brokenLink: input.shape ? breakMediaLink(input.shape) : null,
         svgShapes: input.source.includes('<svg') ? svgToShapes(input.source, input.deck) : [],
       };
+    }),
+  /** Design catalogue (slice 15): themes, variants, sizes, patterns. */
+  designCatalogue: protectedProcedure
+    .input(z.object({}).default({}))
+    .query(() => designCatalogue()),
+  /** Design operation (slice 15): theme/variant/size/background/idea. */
+  designOp: protectedProcedure
+    .input(
+      z.object({
+        deck: slideDeckSchema,
+        op: z
+          .enum([
+            'applyTheme',
+            'colorVariant',
+            'backgroundStyle',
+            'resize',
+            'background',
+            'resetBackground',
+            'idea',
+            'saveCustomTheme',
+            'themeXml',
+            'ideas',
+          ])
+          .default('ideas'),
+        slideIndex: z.number().int().min(0).max(500).default(0),
+        themeName: z.string().max(100).default(''),
+        theme: slideThemeSchema.optional(),
+        variantId: z.string().max(64).default(''),
+        widthIn: z.number().min(1).max(30).default(13.333),
+        heightIn: z.number().min(1).max(30).default(7.5),
+        resizeMode: z.enum(['maximize', 'fit', 'none']).default('fit'),
+        fill: slideBackgroundFillSchema.optional(),
+        ideaId: z.string().max(100).default(''),
+        seed: z.number().int().min(0).max(10_000).default(0),
+      }),
+    )
+    .mutation(({ input }) => {
+      const deck = input.deck;
+      const slide = deck.slides[input.slideIndex] ?? deck.slides[0];
+      const ideas = designIdeas(deck, input.slideIndex, input.seed);
+      let next = deck;
+      if (input.op === 'applyTheme') {
+        const theme =
+          input.theme ??
+          DESIGN_THEMES.find((t) => t.name === input.themeName) ??
+          deck.customThemes.find((t) => t.name === input.themeName);
+        if (theme) next = applyThemeScope(deck, theme, null);
+      } else if (input.op === 'colorVariant')
+        next = applyThemeScope(deck, applyColorVariant(deck.theme, input.variantId), null);
+      else if (input.op === 'backgroundStyle')
+        next = applyBackgroundFill(deck, backgroundStyleFill(deck.theme, input.variantId), null);
+      else if (input.op === 'resize')
+        next = resizeDeck(deck, input.widthIn, input.heightIn, input.resizeMode);
+      else if (input.op === 'background' && input.fill)
+        next = applyBackgroundFill(deck, input.fill, [slide.id]);
+      else if (input.op === 'resetBackground') next = resetSlideBackground(deck, slide.id);
+      else if (input.op === 'idea') {
+        const idea = ideas.find((i) => i.id === input.ideaId);
+        if (idea) next = applyDesignIdea(deck, input.slideIndex, idea);
+      } else if (input.op === 'saveCustomTheme') next = saveCustomTheme(deck, input.themeName);
+      return { deck: next, ideas, themeXml: themeToXml(next.theme) };
+    }),
+  /** Import .thmx/.potx/theme XML (slice 15): server unzips + parses. */
+  importTheme: protectedProcedure
+    .input(
+      z.object({
+        fileBase64: z.string().max(24_000_000).default(''),
+        name: z.string().max(200).default('Imported theme'),
+      }),
+    )
+    .mutation(async ({ input }) => {
+      const bytes = decodeBase64WithCap(input.fileBase64, 16_000_000);
+      const text = bytes.toString('utf8');
+      if (text.includes('clrScheme')) return { theme: parseThemeXml(text, input.name) };
+      const JSZip = (await import('jszip')).default;
+      const zip = await JSZip.loadAsync(bytes);
+      const candidates = Object.keys(zip.files).filter(
+        (path) => path.endsWith('.xml') && path.includes('theme'),
+      );
+      for (const path of candidates) {
+        const xml = await zip.file(path)?.async('string');
+        if (xml?.includes('clrScheme')) return { theme: parseThemeXml(xml, input.name) };
+      }
+      throw new TRPCError({ code: 'BAD_REQUEST', message: 'No theme found in file' });
     }),
   exportPdf: protectedProcedure
     .input(z.object({ deck: slideDeckSchema }))

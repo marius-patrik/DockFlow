@@ -81,6 +81,17 @@ import {
   mediaInventory,
   parseWebVtt,
 } from '../src/lib/slide-media';
+import {
+  applyDesignIdea,
+  backgroundCss,
+  backgroundStyleFill,
+  DESIGN_THEMES,
+  designIdeas,
+  parseThemeXml,
+  resizeDeck,
+  themeColors,
+  themeToXml,
+} from '../src/lib/slide-design';
 import { blankDeck, makeSlideShape, slideDeckSchema } from '../src/lib/slide-model';
 import {
   alignShapeToSlide,
@@ -715,6 +726,19 @@ const mediaBytes = await exportDeckToPptx(mediaDeck as never);
 const mediaZip = await JSZip.loadAsync(mediaBytes);
 const mediaXml = await mediaZip.file('ppt/slides/slide1.xml')?.async('string');
 assert(mediaXml?.includes('Clip') ?? false, 'pptx media shape exported');
+
+// --- Slice 15: Design -------------------------------------------------------
+const designTheme = DESIGN_THEMES[1];
+assert(themeColors(parseThemeXml(themeToXml(designTheme))).length === 12, 'theme xml round-trip');
+const resized = resizeDeck(pitch as never, 10, 7.5, 'fit');
+assert(resized.widthIn === 10 && resized.slides[0].shapes[0].w < pitch.slides[0].shapes[0].w, 'resize fit scales');
+assert(
+  (backgroundCss(backgroundStyleFill(pitch.theme as never, 'accent-gradient')).backgroundImage ?? '').includes('linear-gradient'),
+  'gradient background css',
+);
+const idea = designIdeas(pitch as never, 0).find((i) => i.kind === 'theme');
+assert(idea !== undefined, 'design idea offered');
+assert(applyDesignIdea(pitch as never, 0, idea).theme.name === idea.themeName, 'design idea applies');
 
 console.log(
   `slide-smoke ok: ${bytes.length} bytes, ${back.slides.length} slides, shapes=${back.slides[0].shapes.length}, table+chart+transition+animation+notes round-trip`,
