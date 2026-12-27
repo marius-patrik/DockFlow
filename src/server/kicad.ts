@@ -52,6 +52,20 @@ import {
   preflight,
 } from '../lib/kicad/manufacturing';
 import {
+  archiveManifest,
+  defaultProject,
+  expandPathVariables,
+  newProjectFiles,
+  parseProject,
+  parseProjectLocal,
+  projectTree,
+  serializeProject,
+  serializeProjectLocal,
+  setTextVariable,
+  substituteTextVariables,
+  textVariables,
+} from '../lib/kicad/project';
+import {
   compileNets,
   emptySchematic,
   newUuid,
@@ -765,5 +779,68 @@ export const kicadRouter = t.router({
         }),
       )
       .mutation(({ input }) => chipLandPattern(input)),
+  }),
+  project: t.router({
+    create: protectedProcedure
+      .input(z.object({ name: z.string().min(1).max(100) }))
+      .mutation(({ input }) => {
+        const project = defaultProject(input.name);
+        return { name: project.name, files: newProjectFiles(input.name), textVariables: {} };
+      }),
+    parse: protectedProcedure
+      .input(z.object({ text: z.string().max(2_000_000) }))
+      .mutation(({ input }) => {
+        const project = parseProject(input.text);
+        return { name: project.name, textVariables: textVariables(project), raw: project.raw };
+      }),
+    serialize: protectedProcedure
+      .input(z.object({ name: z.string().min(1).max(100), raw: z.record(z.string(), z.unknown()) }))
+      .mutation(({ input }) => ({ text: serializeProject({ name: input.name, raw: input.raw }) })),
+    setTextVariable: protectedProcedure
+      .input(
+        z.object({
+          text: z.string().max(2_000_000),
+          name: z.string().min(1).max(100),
+          value: z.string().max(1000),
+        }),
+      )
+      .mutation(({ input }) => {
+        const project = setTextVariable(parseProject(input.text), input.name, input.value);
+        return { text: serializeProject(project), textVariables: textVariables(project) };
+      }),
+    substitute: protectedProcedure
+      .input(
+        z.object({ text: z.string().max(100_000), variables: z.record(z.string(), z.string()) }),
+      )
+      .mutation(({ input }) => ({ text: substituteTextVariables(input.text, input.variables) })),
+    expandPath: protectedProcedure
+      .input(
+        z.object({
+          path: z.string().max(2000),
+          variables: z.record(z.string(), z.string()).default({}),
+          projectDir: z.string().max(2000).default(''),
+        }),
+      )
+      .mutation(({ input }) => ({
+        path: expandPathVariables(input.path, input.variables, input.projectDir),
+      })),
+    parseLocal: protectedProcedure
+      .input(z.object({ text: z.string().max(2_000_000) }))
+      .mutation(({ input }) => ({ raw: parseProjectLocal(input.text).raw })),
+    serializeLocal: protectedProcedure
+      .input(z.object({ raw: z.record(z.string(), z.unknown()) }))
+      .mutation(({ input }) => ({ text: serializeProjectLocal({ raw: input.raw }) })),
+    tree: protectedProcedure
+      .input(z.object({ paths: z.array(z.string().max(500)).max(10000) }))
+      .query(({ input }) => projectTree(input.paths)),
+    archiveManifest: protectedProcedure
+      .input(
+        z.object({
+          files: z
+            .array(z.object({ path: z.string().max(500), text: z.string().max(2_000_000) }))
+            .max(1000),
+        }),
+      )
+      .mutation(({ input }) => archiveManifest(input.files)),
   }),
 });

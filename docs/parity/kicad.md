@@ -39,10 +39,10 @@
 ### Project model and files
 
 - [ ] New project wizard: name, location, template choice
-- [ ] Project file `.kicad_pro` read/write (JSON, KiCad 9 schema)
+- [x] Project file `.kicad_pro` read/write (JSON, KiCad 9 schema) — slice 6, verified scripts/kicad-smoke.ts (unknown keys preserved)
 - [x] Schematic file `.kicad_sch` read/write (s-expression)
 - [ ] Board file `.kicad_pcb` read/write (s-expression)
-- [ ] Project-local settings file `.kicad_prl` read/write
+- [x] Project-local settings file `.kicad_prl` read/write — slice 6, verified scripts/kicad-smoke.ts
 - [ ] Symbol library `.kicad_sym` read/write
 - [ ] Footprint library `.pretty/` directory of `.kicad_mod` read/write
 - [ ] Design rules file `.kicad_dru` read/write (custom rule language)
@@ -51,7 +51,7 @@
 - [ ] Legacy project migration to current formats with report
 - [ ] Open project from workspace file tree, omnibar, and recent list
 - [ ] Recent projects list: pinned, remove, clear, missing-path state
-- [ ] Project tree view: schematic sheets, board, libraries, outputs
+- [ ] Project tree view: schematic sheets, board, libraries, outputs — slice 6 classification engine + `kicad.project.tree` API; panel view pending
 - [ ] Save project (all dirty documents, one command)
 - [ ] Save As: copy project to new name/location, relink libraries
 - [ ] Save a Copy of schematic / board
@@ -62,8 +62,8 @@
 - [ ] Crash recovery: restore autosaved schematic/board state
 - [ ] External-change detection: reload / keep-mine prompt per file
 - [ ] Read-only open for files outside the workspace
-- [ ] Project text variables (title block + field substitution)
-- [ ] Environment variables in paths (`${KICAD9_3DMODEL_DIR}` etc.)
+- [x] Project text variables (title block + field substitution) — slice 6 engine + API, verified scripts/kicad-smoke.ts
+- [x] Environment variables in paths (`${KICAD9_3DMODEL_DIR}` etc.) — slice 6 incl. `${KIPRJMOD}`, verified scripts/kicad-smoke.ts
 - [ ] Path variables editor (global + project scope)
 - [ ] Title block / page settings per sheet and board (size, rev, date)
 - [ ] Drawing sheet editor entry point (§3 worksheet items)
