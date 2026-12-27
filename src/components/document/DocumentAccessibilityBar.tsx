@@ -17,8 +17,8 @@ import {
   collectAltTextTargets,
   designateTableHeader,
   generateAltDescription,
-  headingTree,
   type HeadingEntry,
+  headingTree,
   normalizeA11yMetadata,
   normalizeA11ySettings,
   readingOrder,
@@ -46,7 +46,27 @@ function loadStored(): StoredA11y {
   }
 }
 
-function flattenHeadings(entries: HeadingEntry[], depth = 0): Array<HeadingEntry & { depth: number }> {
+function A11yToggle({
+  label,
+  value,
+  onChange,
+}: {
+  label: string;
+  value: boolean;
+  onChange: (next: boolean) => void;
+}) {
+  return (
+    <label className="flex items-center gap-1 text-xs">
+      <input type="checkbox" checked={value} onChange={(event) => onChange(event.target.checked)} />
+      {label}
+    </label>
+  );
+}
+
+function flattenHeadings(
+  entries: HeadingEntry[],
+  depth = 0,
+): Array<HeadingEntry & { depth: number }> {
   return entries.flatMap((entry) => [
     { ...entry, depth },
     ...flattenHeadings(entry.children, depth + 1),
@@ -77,14 +97,8 @@ export function DocumentAccessibilityBar({
   const [altDecorative, setAltDecorative] = useState(false);
 
   const { metadata, settings } = stored;
-  const docJson = useMemo(
-    () => (version >= 0 ? editor.getJSON() : {}),
-    [editor, version],
-  );
-  const report = useMemo(
-    () => checkAccessibility(docJson, metadata),
-    [docJson, metadata],
-  );
+  const docJson = useMemo(() => (version >= 0 ? editor.getJSON() : {}), [editor, version]);
+  const report = useMemo(() => checkAccessibility(docJson, metadata), [docJson, metadata]);
   const targets = useMemo(() => collectAltTextTargets(docJson), [docJson]);
   const headings = useMemo(() => flattenHeadings(headingTree(docJson)), [docJson]);
   const order = useMemo(() => readingOrder(docJson), [docJson]);
@@ -119,8 +133,7 @@ export function DocumentAccessibilityBar({
 
   // High contrast + focus indicators on the editor surface.
   useEffect(() => {
-    const host =
-      editor.view.dom.closest('.dockflow-doc-editor') ?? editor.view.dom.parentElement;
+    const host = editor.view.dom.closest('.dockflow-doc-editor') ?? editor.view.dom.parentElement;
     host?.classList.toggle('dockflow-doc-a11y-contrast', settings.highContrast);
     return () => host?.classList.remove('dockflow-doc-a11y-contrast');
   }, [editor, settings.highContrast]);
@@ -179,24 +192,6 @@ export function DocumentAccessibilityBar({
     window.speechSynthesis.speak(utterance);
   };
 
-  const toggle = (label: string, value: boolean, onChange: (next: boolean) => void) => (
-    <label className="flex items-center gap-1 text-xs">
-      <input
-        type="checkbox"
-        checked={value}
-        onChange={(event) => onChange(event.target.checked)}
-      />
-      {label}
-    </label>
-  );
-
-  const severityLabel = (severity: string) =>
-    severity === 'error'
-      ? t('document.a11yError', 'Error')
-      : severity === 'warning'
-        ? t('document.a11yWarning', 'Warning')
-        : t('document.a11yTip', 'Tip');
-
   return (
     <section
       aria-label={t('document.a11yTitle', 'Accessibility')}
@@ -211,12 +206,16 @@ export function DocumentAccessibilityBar({
           {t('document.a11yCheck', 'Check accessibility')}
         </Button>
         <span className="text-xs text-muted-foreground" role="status">
-          {t('document.a11ySummary', '{{errors}} errors · {{warnings}} warnings · {{tips}} tips · score {{score}}', {
-            errors: report.summary.errors,
-            warnings: report.summary.warnings,
-            tips: report.summary.tips,
-            score: report.summary.score,
-          })}
+          {t(
+            'document.a11ySummary',
+            '{{errors}} errors · {{warnings}} warnings · {{tips}} tips · score {{score}}',
+            {
+              errors: report.summary.errors,
+              warnings: report.summary.warnings,
+              tips: report.summary.tips,
+              score: report.summary.score,
+            },
+          )}
         </span>
         <Button size="sm" variant="ghost" className="h-6 px-1.5 text-xs" onClick={readAloud}>
           {t('document.a11yReadAloud', 'Read aloud')}
@@ -240,17 +239,19 @@ export function DocumentAccessibilityBar({
       ) : null}
 
       <div className="flex flex-wrap items-center gap-3">
-        <label className="flex items-center gap-1 text-xs">
+        <label htmlFor="a11y-doc-title" className="flex items-center gap-1 text-xs">
           {t('document.a11yDocTitle', 'Document title')}
           <Input
+            id="a11y-doc-title"
             value={metadata.title}
             className="h-6 w-44 text-xs"
             onChange={(event) => setMetadata({ title: event.target.value })}
           />
         </label>
-        <label className="flex items-center gap-1 text-xs">
+        <label htmlFor="a11y-language" className="flex items-center gap-1 text-xs">
           {t('document.a11yLanguage', 'Language')}
           <select
+            id="a11y-language"
             value={metadata.language}
             className="h-6 rounded border border-border bg-transparent text-xs"
             onChange={(event) => setMetadata({ language: event.target.value })}
@@ -263,24 +264,26 @@ export function DocumentAccessibilityBar({
             ))}
           </select>
         </label>
-        {toggle(t('document.a11yCheckOnSave', 'Check on save'), settings.checkOnSave, (value) =>
-          setSettings({ checkOnSave: value }),
-        )}
-        {toggle(
-          t('document.a11yCheckOnExport', 'Check on export'),
-          settings.checkOnExport,
-          (value) => setSettings({ checkOnExport: value }),
-        )}
-        {toggle(
-          t('document.a11yHighContrast', 'High contrast'),
-          settings.highContrast,
-          (value) => setSettings({ highContrast: value }),
-        )}
-        {toggle(
-          t('document.a11yAnnouncements', 'Screen-reader announcements'),
-          settings.announcements,
-          (value) => setSettings({ announcements: value }),
-        )}
+        <A11yToggle
+          label={t('document.a11yCheckOnSave', 'Check on save')}
+          value={settings.checkOnSave}
+          onChange={(value) => setSettings({ checkOnSave: value })}
+        />
+        <A11yToggle
+          label={t('document.a11yCheckOnExport', 'Check on export')}
+          value={settings.checkOnExport}
+          onChange={(value) => setSettings({ checkOnExport: value })}
+        />
+        <A11yToggle
+          label={t('document.a11yHighContrast', 'High contrast')}
+          value={settings.highContrast}
+          onChange={(value) => setSettings({ highContrast: value })}
+        />
+        <A11yToggle
+          label={t('document.a11yAnnouncements', 'Screen-reader announcements')}
+          value={settings.announcements}
+          onChange={(value) => setSettings({ announcements: value })}
+        />
       </div>
 
       <div className="grid gap-3 md:grid-cols-3">
@@ -301,7 +304,13 @@ export function DocumentAccessibilityBar({
                       if (issue.blockIndex >= 0) jumpToBlock(editor, issue.blockIndex);
                     }}
                   >
-                    [{severityLabel(issue.severity)}] {issue.title}
+                    [
+                    {issue.severity === 'error'
+                      ? t('document.a11yError', 'Error')
+                      : issue.severity === 'warning'
+                        ? t('document.a11yWarning', 'Warning')
+                        : t('document.a11yTip', 'Tip')}
+                    ] {issue.title}
                   </button>
                   <span className="text-muted-foreground">
                     {' '}
@@ -364,11 +373,25 @@ export function DocumentAccessibilityBar({
                 onChange={(event) => setAltDescription(event.target.value)}
               />
               <div className="flex flex-wrap items-center gap-2">
-                {toggle(t('document.a11yDecorative', 'Decorative'), altDecorative, setAltDecorative)}
-                <Button size="sm" variant="ghost" className="h-6 px-1.5 text-xs" onClick={generateAlt}>
+                <A11yToggle
+                  label={t('document.a11yDecorative', 'Decorative')}
+                  value={altDecorative}
+                  onChange={setAltDecorative}
+                />
+                <Button
+                  size="sm"
+                  variant="ghost"
+                  className="h-6 px-1.5 text-xs"
+                  onClick={generateAlt}
+                >
                   {t('document.a11yGenerate', 'Generate description')}
                 </Button>
-                <Button size="sm" variant="secondary" className="h-6 px-1.5 text-xs" onClick={applyAlt}>
+                <Button
+                  size="sm"
+                  variant="secondary"
+                  className="h-6 px-1.5 text-xs"
+                  onClick={applyAlt}
+                >
                   {t('document.a11yApplyAlt', 'Apply alt text')}
                 </Button>
               </div>
@@ -377,9 +400,7 @@ export function DocumentAccessibilityBar({
         </div>
 
         <div className="flex min-w-0 flex-col gap-1">
-          <h3 className="text-xs font-medium">
-            {t('document.a11yHeadings', 'Heading structure')}
-          </h3>
+          <h3 className="text-xs font-medium">{t('document.a11yHeadings', 'Heading structure')}</h3>
           {headings.length === 0 ? (
             <p className="text-xs text-muted-foreground">
               {t('document.a11yNoHeadings', 'No headings yet.')}
@@ -406,8 +427,8 @@ export function DocumentAccessibilityBar({
             {t('document.a11yReadingOrder', 'Reading order')}
           </h3>
           <ol className="flex list-decimal flex-col pl-4 text-xs text-muted-foreground">
-            {order.slice(0, 30).map((entry, index) => (
-              <li key={`${entry.blockIndex}-${index}`}>
+            {order.slice(0, 30).map((entry) => (
+              <li key={`${entry.blockIndex}-${entry.kind}-${entry.label}`}>
                 {entry.label}
                 {entry.floating ? ` (${t('document.a11yFloating', 'floating')})` : ''}
               </li>

@@ -1095,11 +1095,9 @@ export const documentRouter = t.router({
         }),
       )
       .mutation(({ input }) => validateCaptions(input.webvtt, input.durationSeconds)),
-    announce: protectedProcedure
-      .input(z.object({ event: z.unknown() }))
-      .mutation(({ input }) => ({
-        announcement: announcementFor(input.event as Parameters<typeof announcementFor>[0]),
-      })),
+    announce: protectedProcedure.input(z.object({ event: z.unknown() })).mutation(({ input }) => ({
+      announcement: announcementFor(input.event as Parameters<typeof announcementFor>[0]),
+    })),
   }),
   /** Insert > Pages cover gallery (docs/plans/document-insert-pages.md). */
   insert: t.router({
