@@ -410,6 +410,45 @@ export function ImagePanel() {
       onSuccess: (d) => download(d.name, d.dataBase64, 'application/octet-stream'),
     }),
   );
+  const convertMode = useMutation(trpc.image.convertMode.mutationOptions(onDone));
+  const assignProfile = useMutation(trpc.image.assignProfile.mutationOptions(onDone));
+  const convertProfile = useMutation(trpc.image.convertProfile.mutationOptions(onDone));
+  const setProof = useMutation(trpc.image.setProof.mutationOptions(onDone));
+  const [colorForm, setColorForm] = useState({
+    mode: 'cmyk' as 'rgb' | 'grayscale' | 'cmyk' | 'lab' | 'indexed' | 'duotone' | 'bitmap',
+    profile: 'adobe-rgb' as 'srgb' | 'adobe-rgb' | 'prophoto' | 'display-p3',
+    colors: 256,
+  });
+  const [proofInfo, setProofInfo] = useState<string | null>(null);
+  const proofPreview = useMutation(
+    trpc.image.proofPreview.mutationOptions({
+      onSuccess: (d) =>
+        setProofInfo(
+          `Out of gamut ${d.outOfGamutPct.toFixed(1)}% · max ink ${d.maxInkPct.toFixed(0)}% · mean ink ${d.meanInkPct.toFixed(0)}%`,
+        ),
+    }),
+  );
+  const histogramMut = useMutation(
+    trpc.image.histogram.mutationOptions({
+      onSuccess: (d) =>
+        setProofInfo(
+          `Mean ${d.mean.toFixed(0)} · median ${d.median} · σ ${d.stddev.toFixed(0)} · clipped shadows ${d.clippedShadowPct.toFixed(1)}% / highlights ${d.clippedHighlightPct.toFixed(1)}%`,
+        ),
+    }),
+  );
+  const saveForWeb = useMutation(
+    trpc.image.saveForWeb.mutationOptions({
+      onSuccess: (d) => {
+        download(d.name, d.dataBase64, 'application/octet-stream');
+        setProofInfo(`Saved for web: ${(d.bytes / 1024).toFixed(1)} kB at ${d.width}×${d.height}`);
+      },
+    }),
+  );
+  const exportPdf = useMutation(
+    trpc.image.exportPdf.mutationOptions({
+      onSuccess: (d) => download(d.name, d.dataBase64, 'application/pdf'),
+    }),
+  );
 
   useEffect(() => {
     if (!doc || !canvasRef.current) return;
@@ -1552,6 +1591,149 @@ export function ImagePanel() {
               >
                 Export
               </Button>
+            </div>
+          </details>
+        )}
+        {doc && (
+          <details>
+            <summary className="cursor-pointer font-medium">Colour &amp; Print</summary>
+            <div className="mt-1 flex flex-col gap-1">
+              <div className="text-xs opacity-70">
+                Mode {(doc.colorMode ?? 'rgb').toUpperCase()} · {doc.bitDepth ?? 8}-bit · profile{' '}
+                {doc.profile ?? 'srgb'}
+                {doc.proof ? ` · proof ${doc.proof.simulate}` : ''}
+              </div>
+              <select
+                aria-label="Colour mode"
+                className="bg-transparent"
+                value={colorForm.mode}
+                onChange={(e) =>
+                  setColorForm((f) => ({ ...f, mode: e.target.value as typeof f.mode }))
+                }
+              >
+                {['rgb', 'grayscale', 'cmyk', 'lab', 'indexed', 'duotone', 'bitmap'].map((m) => (
+                  <option key={m} value={m}>
+                    {m.toUpperCase()}
+                  </option>
+                ))}
+              </select>
+              <label>
+                Indexed colours {colorForm.colors}
+                <input
+                  type="range"
+                  min={2}
+                  max={256}
+                  value={colorForm.colors}
+                  onChange={(e) => setColorForm((f) => ({ ...f, colors: +e.target.value }))}
+                  className="w-full"
+                />
+              </label>
+              <Button
+                size="sm"
+                onClick={() =>
+                  docId &&
+                  convertMode.mutate({
+                    id: docId,
+                    mode: colorForm.mode,
+                    colors: colorForm.colors,
+                    dither: 'diffusion',
+                  })
+                }
+              >
+                Convert mode
+              </Button>
+              <select
+                aria-label="Working profile"
+                className="bg-transparent"
+                value={colorForm.profile}
+                onChange={(e) =>
+                  setColorForm((f) => ({ ...f, profile: e.target.value as typeof f.profile }))
+                }
+              >
+                {['srgb', 'adobe-rgb', 'prophoto', 'display-p3'].map((p) => (
+                  <option key={p} value={p}>
+                    {p}
+                  </option>
+                ))}
+              </select>
+              <div className="flex flex-wrap gap-1">
+                <Button
+                  size="sm"
+                  variant="outline"
+                  onClick={() =>
+                    docId && assignProfile.mutate({ id: docId, profile: colorForm.profile })
+                  }
+                >
+                  Assign profile
+                </Button>
+                <Button
+                  size="sm"
+                  variant="outline"
+                  onClick={() =>
+                    docId && convertProfile.mutate({ id: docId, profile: colorForm.profile })
+                  }
+                >
+                  Convert to profile
+                </Button>
+                <Button
+                  size="sm"
+                  variant="outline"
+                  onClick={() =>
+                    docId &&
+                    setProof.mutate({
+                      id: docId,
+                      proof: doc.proof
+                        ? null
+                        : {
+                            simulate: 'cmyk',
+                            intent: 'relative',
+                            simulatePaper: true,
+                            simulateBlackInk: true,
+                            gamutWarning: true,
+                          },
+                    })
+                  }
+                >
+                  {doc.proof ? 'Proof off' : 'Proof CMYK'}
+                </Button>
+                <Button
+                  size="sm"
+                  variant="outline"
+                  onClick={() => docId && proofPreview.mutate({ id: docId })}
+                >
+                  Gamut / ink check
+                </Button>
+                <Button
+                  size="sm"
+                  variant="outline"
+                  onClick={() => docId && histogramMut.mutate({ id: docId })}
+                >
+                  Histogram
+                </Button>
+                <Button
+                  size="sm"
+                  variant="outline"
+                  onClick={() =>
+                    docId &&
+                    saveForWeb.mutate({
+                      id: docId,
+                      format: 'jpeg',
+                      quality: 80,
+                      convertToSrgb: true,
+                    })
+                  }
+                >
+                  Save for Web
+                </Button>
+                <Button
+                  size="sm"
+                  variant="outline"
+                  onClick={() => docId && exportPdf.mutate({ id: docId, marks: true })}
+                >
+                  Print PDF
+                </Button>
+              </div>
+              {proofInfo && <div className="text-xs opacity-80">{proofInfo}</div>}
             </div>
           </details>
         )}
