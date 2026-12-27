@@ -41,11 +41,12 @@ import {
   identityTransform,
 } from '../lib/blender/scene-types';
 import { assertWriteBaseCurrent } from './assert-write-base-current';
+import { bakingProcedures } from './blender-baking';
 import { curveInput, curveOperatorInput } from './blender-curve-input';
+import { imageProcedures } from './blender-images';
 import { latticeProcedures } from './blender-lattice';
 import { latticeInput } from './blender-lattice-input';
 import { materialProcedures } from './blender-materials';
-import { imageProcedures } from './blender-images';
 import { imageInput, materialInput, materialSlotInput } from './blender-materials-input';
 import { meshOperatorInput } from './blender-mesh-operator-input';
 import { metaballProcedures } from './blender-metaball';
@@ -935,6 +936,7 @@ export const blenderRouter = t.router({
   ...materialProcedures,
   ...shaderNodeProcedures,
   ...imageProcedures,
+  ...bakingProcedures,
   exportGltf: protectedProcedure
     .input(z.object({ sceneId: z.number().int() }))
     .query(async ({ ctx, input }) => {
