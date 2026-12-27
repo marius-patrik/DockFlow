@@ -11,16 +11,10 @@ import {
   RefreshCw,
 } from '@/components/AnimatedIcon';
 import { isUnauthorized, PanelEmpty, SignInRequired } from '@/components/PanelStates';
+import { GitHubSection } from '@/components/source-control/GitHubSection';
 import { Tip } from '@/components/Tip';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
-import {
-  ContextMenu,
-  ContextMenuContent,
-  ContextMenuItem,
-  ContextMenuSeparator,
-  ContextMenuTrigger,
-} from '@/components/ui/context-menu';
 import {
   Dialog,
   DialogContent,
@@ -178,109 +172,71 @@ export function SourceControl({
     );
   }
 
-  const { branch, ahead, behind, staged, unstaged, untracked } = status.data;
+  const { branch, upstream, ahead, behind, staged, unstaged, untracked } = status.data;
   const changedCount = staged.length + unstaged.length + untracked.length;
   const busy = stage.isPending || unstage.isPending || discard.isPending;
-
-  const requestDiscard = (path: string, kind: ChangeKind) => {
-    if (confirmDestructiveEnabled()) {
-      setDiscardTarget({ path, kind });
-    } else {
-      discard.mutate({ paths: [path], mode: kind === 'unstaged' ? 'worktree' : kind });
-    }
-  };
-
-  const rowMenu = (path: string, kind: ChangeKind) => (
-    <ContextMenuContent>
-      <ContextMenuItem
-        onClick={() =>
-          onSelect({ path, staged: kind === 'staged', untracked: kind === 'untracked' })
-        }
-      >
-        Open diff
-      </ContextMenuItem>
-      <ContextMenuItem onClick={() => openFile(path)}>Open file</ContextMenuItem>
-      <ContextMenuSeparator />
-      {kind === 'staged' ? (
-        <ContextMenuItem onClick={() => unstage.mutate({ paths: [path] })}>
-          <Minus /> Unstage
-        </ContextMenuItem>
-      ) : (
-        <ContextMenuItem onClick={() => stage.mutate({ paths: [path] })}>
-          <Plus /> Stage
-        </ContextMenuItem>
-      )}
-      <ContextMenuItem onClick={() => void writeClipboardText(path, { source: 'File path' })}>
-        <Copy /> Copy path
-      </ContextMenuItem>
-      <ContextMenuSeparator />
-      <ContextMenuItem variant="destructive" onClick={() => requestDiscard(path, kind)}>
-        <Trash2 /> {kind === 'untracked' ? 'Delete untracked file' : 'Discard changes'}
-      </ContextMenuItem>
-    </ContextMenuContent>
-  );
 
   const changeRow = (path: string, statusLabel: string, kind: ChangeKind) => {
     const active = selected?.path === path && selected.staged === (kind === 'staged');
     const name = path.split('/').pop() ?? path;
     const dir = path.slice(0, path.length - name.length).replace(/\/$/, '');
+    const stageVerb = STAGE_VERB[kind];
     return (
-      <ContextMenu key={`${kind}-${path}`}>
-        <ContextMenuTrigger
-          render={
-            <div
-              data-highlight-active={active || undefined}
-              className={cn(
-                'group flex w-full min-w-0 items-center gap-1 rounded-md px-1.5 hover:bg-accent',
-                compact ? 'py-0.5' : 'py-1',
-                active && 'bg-accent text-accent-foreground',
-              )}
-            >
-              <button
-                type="button"
-                className={cn(
-                  'flex min-w-0 flex-1 items-center gap-1.5 text-left',
-                  compact ? 'text-[13px]' : 'text-sm',
-                )}
-                onClick={() =>
-                  onSelect({ path, staged: kind === 'staged', untracked: kind === 'untracked' })
-                }
-                onDoubleClick={() => openFile(path)}
-              >
-                <FileTypeIcon name={name} />
-                <span className="min-w-0 truncate">{compact ? name : path}</span>
-                {compact && dir ? (
-                  <span className="min-w-0 truncate text-[11px] text-muted-foreground">{dir}</span>
-                ) : null}
-                <Badge variant="outline" className="ml-auto shrink-0 px-1 font-mono text-[10px]">
-                  {statusLabel}
-                </Badge>
-              </button>
-              <Tip content={kind === 'staged' ? 'Unstage' : 'Stage'}>
-                <Button
-                  size="icon"
-                  variant="ghost"
-                  className="size-6 shrink-0 opacity-0 group-hover:opacity-100 focus-visible:opacity-100"
-                  aria-label={`${kind === 'staged' ? 'Unstage' : 'Stage'} ${path}`}
-                  disabled={busy}
-                  onClick={() =>
-                    kind === 'staged'
-                      ? unstage.mutate({ paths: [path] })
-                      : stage.mutate({ paths: [path] })
-                  }
-                >
-                  {kind === 'staged' ? (
-                    <Minus className="size-3.5" />
-                  ) : (
-                    <Plus className="size-3.5" />
-                  )}
-                </Button>
-              </Tip>
-            </div>
-          }
-        />
-        {rowMenu(path, kind)}
-      </ContextMenu>
+      <div
+        key={`${kind}-${path}`}
+        {...ctxAttrs('git-change', { path, kind, label: name })}
+        data-highlight-active={active || undefined}
+        className={cn(
+          'group flex w-full min-w-0 items-center gap-1 rounded-md px-1.5 hover:bg-accent',
+          compact ? 'py-0.5' : 'py-1',
+          active && 'bg-accent text-accent-foreground',
+        )}
+      >
+        {/* Filename first, directory muted after it: the directory is
+            flex-1/min-w-0 so it truncates first and the filename stays
+            visible (it only truncates when it alone exceeds the row).
+            Full path in the tooltip, never native title=. */}
+        <Tip content={<span className="font-mono text-[11px] break-all">{path}</span>} side="right">
+          <button
+            type="button"
+            className={cn(
+              'flex min-w-0 flex-1 items-center gap-1.5 text-left',
+              compact ? 'text-[13px]' : 'text-sm',
+            )}
+            onClick={() =>
+              onSelect({ path, staged: kind === 'staged', untracked: kind === 'untracked' })
+            }
+            onDoubleClick={() => openFile(path)}
+          >
+            <FileTypeIcon name={name} />
+            <span className="min-w-0 shrink truncate">{name}</span>
+            {dir ? (
+              <span className="min-w-0 flex-1 truncate text-[11px] text-muted-foreground">
+                {dir}
+              </span>
+            ) : null}
+            <Badge variant="outline" className="ml-auto shrink-0 px-1 font-mono text-[10px]">
+              {statusLabel}
+            </Badge>
+          </button>
+        </Tip>
+        <Tip content={stageVerb}>
+          <Button
+            size="icon"
+            variant="ghost"
+            className="size-6 shrink-0 opacity-0 group-hover:opacity-100 focus-visible:opacity-100"
+            aria-label={`${stageVerb} ${path}`}
+            disabled={busy}
+            onClick={() =>
+              kind === 'staged'
+                ? unstage.mutate({ paths: [path] })
+                : stage.mutate({ paths: [path] })
+            }
+          >
+            {kind === 'staged' ? <Minus className="size-3.5" /> : <Plus className="size-3.5" />}
+          </Button>
+        </Tip>
+      </div>
     );
   };
 
@@ -377,10 +333,12 @@ export function SourceControl({
             'Untracked',
             untracked.length,
             untracked.length > 0
-              ? groupAction('Stage all', () => stage.mutate({ paths: untracked }))
+              ? groupAction('Add all', () => stage.mutate({ paths: untracked }))
               : null,
             untracked.map((path) => changeRow(path, '?', 'untracked')),
           )}
+
+          <GitHubSection branch={branch} upstream={upstream} ahead={ahead} />
 
           <Separator className="my-2" />
           <div className="grid min-w-0 grid-cols-[minmax(0,1fr)] gap-1.5 px-1 pb-1">

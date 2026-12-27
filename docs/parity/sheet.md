@@ -34,13 +34,13 @@
 
 ## File / Backstage
 
-- [ ] New blank workbook
+- [x] New blank workbook
 - [ ] New workbook from built-in templates (budget, calendar, invoice, etc.)
 - [ ] New workbook from custom / user templates (.xltx/.xltm)
-- [ ] Open .xlsx/.xlsm/.xlsb/.xls/.csv/.tsv/.txt/.ods/.xml/.html files
+- [ ] Open .xlsx/.xlsm/.xlsb/.xls/.csv/.tsv/.txt/.ods/.xml/.html files (slice 1: .xlsx open/import verified by smoke)
 - [ ] Open from recent files list (with pin/unpin, remove)
 - [ ] Open from cloud storage / shared locations
-- [ ] Save (in place, preserving format)
+- [x] Save (in place, preserving format)
 - [ ] Save As (new name/location/format)
 - [ ] Save a Copy
 - [ ] AutoSave toggle (cloud-backed workbooks)

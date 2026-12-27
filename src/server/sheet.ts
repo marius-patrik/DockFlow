@@ -1,0 +1,197 @@
+import { mkdir, readFile, stat, writeFile } from 'node:fs/promises';
+import path from 'node:path';
+import { TRPCError } from '@trpc/server';
+import { and, desc, eq } from 'drizzle-orm';
+import { z } from 'zod';
+import { sheetWorkbooks } from '../db/schema';
+import { blankWorkbook, sheetWorkbookSchema } from '../lib/sheet-model';
+import { assertWriteBaseCurrent } from './assert-write-base-current';
+import { decodeBase64WithCap } from './decode-base64-with-cap';
+import { hostProcedure, protectedProcedure, requireDb, t } from './procedure';
+import { calculateWorkbook, withComputedValues } from './sheet-calc';
+import { workbookToXlsx, xlsxToWorkbook } from './sheet-xlsx';
+import { assertWorkspacePathAllowed, resolveWorkspacePath } from './workspace-path';
+
+const MAX_XLSX_BYTES = 64 * 1024 * 1024;
+const nameInput = z.string().trim().min(1).max(300);
+
+function toClient(row: typeof sheetWorkbooks.$inferSelect) {
+  return {
+    id: row.id,
+    name: row.name,
+    workbook: sheetWorkbookSchema.parse(row.workbook),
+    createdAt: row.createdAt.toISOString(),
+    updatedAt: row.updatedAt.toISOString(),
+  };
+}
+
+async function ownedWorkbook(userId: string, id: number) {
+  const db = requireDb();
+  const [row] = await db
+    .select()
+    .from(sheetWorkbooks)
+    .where(and(eq(sheetWorkbooks.id, id), eq(sheetWorkbooks.userId, userId)))
+    .limit(1);
+  if (!row) throw new TRPCError({ code: 'NOT_FOUND', message: 'Workbook not found' });
+  return row;
+}
+
+function assertXlsxPath(rel: string) {
+  if (!/\.xlsx$/i.test(rel)) {
+    throw new TRPCError({ code: 'BAD_REQUEST', message: 'Only .xlsx files are supported' });
+  }
+}
+
+/**
+ * Sheet workbooks (docs/plans/sheet-app.md). Calculation and xlsx
+ * conversion run here on the server; every procedure is an MCP tool
+ * automatically (dockflow_sheet_*).
+ */
+export const sheetRouter = t.router({
+  list: protectedProcedure.query(async ({ ctx }) => {
+    const db = requireDb();
+    const rows = await db
+      .select({
+        id: sheetWorkbooks.id,
+        name: sheetWorkbooks.name,
+        createdAt: sheetWorkbooks.createdAt,
+        updatedAt: sheetWorkbooks.updatedAt,
+      })
+      .from(sheetWorkbooks)
+      .where(eq(sheetWorkbooks.userId, ctx.session.user.id))
+      .orderBy(desc(sheetWorkbooks.updatedAt));
+    return rows.map((r) => ({
+      ...r,
+      createdAt: r.createdAt.toISOString(),
+      updatedAt: r.updatedAt.toISOString(),
+    }));
+  }),
+  get: protectedProcedure
+    .input(z.object({ id: z.number().int() }))
+    .query(async ({ ctx, input }) => toClient(await ownedWorkbook(ctx.session.user.id, input.id))),
+  create: protectedProcedure
+    .input(z.object({ name: nameInput, workbook: sheetWorkbookSchema.optional() }))
+    .mutation(async ({ ctx, input }) => {
+      const db = requireDb();
+      const workbook = input.workbook ?? blankWorkbook(input.name);
+      const [row] = await db
+        .insert(sheetWorkbooks)
+        .values({ userId: ctx.session.user.id, name: input.name, workbook })
+        .returning();
+      return toClient(row);
+    }),
+  update: protectedProcedure
+    .input(
+      z.object({
+        id: z.number().int(),
+        name: nameInput.optional(),
+        workbook: sheetWorkbookSchema.optional(),
+        baseUpdatedAt: z.string().max(64).optional(),
+      }),
+    )
+    .mutation(async ({ ctx, input }) => {
+      const db = requireDb();
+      const current = await ownedWorkbook(ctx.session.user.id, input.id);
+      if (input.baseUpdatedAt) assertWriteBaseCurrent(input.baseUpdatedAt, current.updatedAt);
+      const [row] = await db
+        .update(sheetWorkbooks)
+        .set({
+          name: input.name ?? current.name,
+          workbook: input.workbook ?? current.workbook,
+          updatedAt: new Date(),
+        })
+        .where(eq(sheetWorkbooks.id, input.id))
+        .returning();
+      return toClient(row);
+    }),
+  delete: protectedProcedure
+    .input(z.object({ id: z.number().int() }))
+    .mutation(async ({ ctx, input }) => {
+      const db = requireDb();
+      await ownedWorkbook(ctx.session.user.id, input.id);
+      await db.delete(sheetWorkbooks).where(eq(sheetWorkbooks.id, input.id));
+      return { ok: true };
+    }),
+  /** Server formula calculation over an ad-hoc workbook snapshot. */
+  calculate: protectedProcedure
+    .input(z.object({ workbook: sheetWorkbookSchema }))
+    .mutation(({ input }) => ({
+      computed: calculateWorkbook(input.workbook),
+      workbook: withComputedValues(input.workbook),
+    })),
+  importXlsx: protectedProcedure
+    .input(
+      z.object({
+        name: nameInput,
+        dataBase64: z
+          .string()
+          .min(1)
+          .max(Math.ceil(MAX_XLSX_BYTES * 1.4)),
+        save: z.boolean().default(true),
+      }),
+    )
+    .mutation(async ({ ctx, input }) => {
+      const bytes = decodeBase64WithCap(input.dataBase64, MAX_XLSX_BYTES);
+      const workbook = withComputedValues(await xlsxToWorkbook(bytes, input.name));
+      if (!input.save) return { id: null, name: input.name, workbook };
+      const db = requireDb();
+      const [row] = await db
+        .insert(sheetWorkbooks)
+        .values({ userId: ctx.session.user.id, name: input.name, workbook })
+        .returning();
+      return toClient(row);
+    }),
+  exportXlsx: protectedProcedure
+    .input(
+      z.object({
+        id: z.number().int().optional(),
+        workbook: sheetWorkbookSchema.optional(),
+      }),
+    )
+    .mutation(async ({ ctx, input }) => {
+      const workbook =
+        input.workbook ??
+        (input.id !== undefined
+          ? sheetWorkbookSchema.parse((await ownedWorkbook(ctx.session.user.id, input.id)).workbook)
+          : null);
+      if (!workbook)
+        throw new TRPCError({ code: 'BAD_REQUEST', message: 'id or workbook required' });
+      const bytes = await workbookToXlsx(workbook);
+      return {
+        name: `${workbook.name.replace(/[^\w.-]+/g, '_')}.xlsx`,
+        dataBase64: bytes.toString('base64'),
+        bytes: bytes.length,
+      };
+    }),
+  /** Open a workspace .xlsx file (host access). */
+  openFile: hostProcedure
+    .input(z.object({ path: z.string().min(1).max(1024) }))
+    .query(async ({ input }) => {
+      const { abs, rel } = resolveWorkspacePath(input.path);
+      assertXlsxPath(rel);
+      await assertWorkspacePathAllowed(abs, { forbidInternalDirs: true });
+      const info = await stat(abs).catch(() => null);
+      if (!info?.isFile()) throw new TRPCError({ code: 'NOT_FOUND', message: `Not found: ${rel}` });
+      if (info.size > MAX_XLSX_BYTES) {
+        throw new TRPCError({
+          code: 'PAYLOAD_TOO_LARGE',
+          message: `File larger than 64 MB: ${rel}`,
+        });
+      }
+      const name = path.basename(rel).replace(/\.xlsx$/i, '');
+      const workbook = withComputedValues(await xlsxToWorkbook(await readFile(abs), name));
+      return { path: rel, name, workbook };
+    }),
+  /** Save a workbook to a workspace .xlsx file (host access). */
+  saveFile: hostProcedure
+    .input(z.object({ path: z.string().min(1).max(1024), workbook: sheetWorkbookSchema }))
+    .mutation(async ({ input }) => {
+      const { abs, rel } = resolveWorkspacePath(input.path);
+      assertXlsxPath(rel);
+      await assertWorkspacePathAllowed(abs, { forbidInternalDirs: true });
+      const bytes = await workbookToXlsx(input.workbook);
+      await mkdir(path.dirname(abs), { recursive: true });
+      await writeFile(abs, bytes);
+      return { path: rel, bytes: bytes.length };
+    }),
+});

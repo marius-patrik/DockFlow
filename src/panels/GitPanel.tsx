@@ -14,13 +14,21 @@ import {
   RefreshCw,
 } from '@/components/AnimatedIcon';
 import 'react-diff-view/style/index.css';
-import { isUnauthorized, PanelEmpty, PanelError, SignInRequired } from '@/components/PanelStates';
+import {
+  isUnauthorized,
+  PanelEmpty,
+  PanelError,
+  PanelLoading,
+  SignInRequired,
+} from '@/components/PanelStates';
 import {
   consumePendingGitDiff,
   GIT_DIFF_EVENT,
   type GitDiffSelection,
   SourceControl,
 } from '@/components/SourceControl';
+import { HunkReview } from '@/components/source-control/HunkReview';
+import { Tip } from '@/components/Tip';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import {
@@ -33,13 +41,14 @@ import {
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { ScrollArea } from '@/components/ui/scroll-area';
-import { Skeleton } from '@/components/ui/skeleton';
 import { toast } from '@/components/ui/toast';
 import { useSession } from '@/lib/auth-client';
-import { useMonacoTheme } from '@/lib/monaco';
+import { sendItemsToComposer } from '@/lib/context-bus';
+import { useKeyCommand } from '@/lib/keybindings';
+import { useMonacoOptions, useMonacoTheme } from '@/lib/monaco';
 import { useOmnibarContribution } from '@/lib/omnibar';
 import { useToolbarContributions } from '@/lib/toolbar';
-import { useTRPC } from '@/lib/trpc';
+import { useTRPC, useTRPCClient } from '@/lib/trpc';
 import { useAppStore } from '@/store/app-store';
 
 type SelectedDiff = GitDiffSelection;
@@ -153,6 +162,14 @@ export function GitPanel() {
 
   // Omnibar: changed-file + branch search; selecting a file opens its diff,
   // selecting a branch checks it out.
+  const client = useTRPCClient();
+  const sendDiffTo = async (destination: 'percy' | 'chat') => {
+    const captured = await client.context.capture.mutate({ kind: 'diff', staged: true });
+    sendItemsToComposer(captured.items, {
+      destination: { kind: destination },
+      message: 'Review the staged diff.',
+    });
+  };
   useOmnibarContribution('git', {
     placeholder: t('omnibar.gitPlaceholder', {
       defaultValue: 'Search changed files and branches…',
@@ -209,7 +226,31 @@ export function GitPanel() {
           disabled: item.current,
           onSelect: () => checkout.mutate({ branch: item.name }),
         }));
-      return [...files, ...branchSuggestions];
+      const actions = [
+        {
+          id: 'git-action:create-pr',
+          label: 'Create pull request…',
+          description: gitData ? `from ${gitData.branch}` : undefined,
+          icon: GitBranchAnimated,
+          group: 'Actions',
+          onSelect: () => window.dispatchEvent(new CustomEvent('dockflow:create-pr')),
+        },
+        {
+          id: 'git-action:send-diff-percy',
+          label: 'Send staged diff to Percy',
+          icon: GitBranchAnimated,
+          group: 'Actions',
+          onSelect: () => void sendDiffTo('percy'),
+        },
+        {
+          id: 'git-action:send-diff-chat',
+          label: 'Send staged diff to Chat',
+          icon: GitBranchAnimated,
+          group: 'Actions',
+          onSelect: () => void sendDiffTo('chat'),
+        },
+      ].filter((item) => matches(item.label));
+      return [...actions, ...files, ...branchSuggestions];
     },
     onSubmit: (value) => {
       const needle = value.trim().toLowerCase();
@@ -224,6 +265,21 @@ export function GitPanel() {
       const untracked = gitData?.untracked.find((path) => path.toLowerCase().includes(needle));
       if (untracked) setSelected({ path: untracked, staged: false, untracked: true });
     },
+  });
+
+  useKeyCommand({
+    id: 'git.create-pull-request',
+    label: 'Create pull request',
+    category: 'Source Control',
+    defaultBinding: 'mod+shift+p',
+    handler: () => window.dispatchEvent(new CustomEvent('dockflow:create-pr')),
+  });
+  useKeyCommand({
+    id: 'git.send-staged-diff-percy',
+    label: 'Send staged diff to Percy',
+    category: 'Source Control',
+    defaultBinding: '',
+    handler: () => void sendDiffTo('percy'),
   });
 
   useToolbarContributions('git', {
@@ -268,6 +324,13 @@ export function GitPanel() {
                     },
                   }))
                 : [{ id: 'git.branches.empty', label: 'No branches', disabled: true }],
+          },
+          {
+            id: 'git.create-pr',
+            label: 'Create pull request…',
+            icon: GitBranch,
+            disabled: !session,
+            onSelect: () => window.dispatchEvent(new CustomEvent('dockflow:create-pr')),
           },
           {
             id: 'git.new-branch',
@@ -556,27 +619,36 @@ function DiffView({ selected, view }: { selected: SelectedDiff; view: 'side' | '
           >
             {(hunks) => hunks.map((hunk) => <Hunk key={hunk.content} hunk={hunk} />)}
           </Diff>
+          <HunkReview path={selected.path} staged={selected.staged} />
         </div>
       </ScrollArea>
     );
   }
 
   const modified = selected.staged ? modifiedStaged : modifiedWorking;
-  if (original.isPending || modified.isPending) return <Skeleton className="m-4 h-48" />;
+  if (original.isPending || modified.isPending) return <PanelLoading label="Loading diff…" />;
+  // An untracked file has no HEAD version by definition; every other
+  // load failure is a real error, never a silently empty diff.
+  const diffError = modified.error ?? (selected.untracked ? null : original.error);
+  if (diffError) {
+    return (
+      <PanelError
+        title="Could not load diff"
+        error={diffError}
+        onRetry={() => {
+          void original.refetch();
+          void modified.refetch();
+        }}
+      />
+    );
+  }
   return (
     <DiffEditor
       original={original.data?.content ?? ''}
       modified={modified.data?.content ?? ''}
       language={languageFor(selected.path)}
       theme={monacoTheme}
-      options={{
-        readOnly: true,
-        renderSideBySide: true,
-        automaticLayout: true,
-        fontSize: 13,
-        scrollBeyondLastLine: false,
-        minimap: { enabled: false },
-      }}
+      options={monacoOptions}
     />
   );
 }

@@ -1,0 +1,292 @@
+import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
+import { UniverSheetsCorePreset } from '@univerjs/preset-sheets-core';
+import UniverPresetSheetsCoreEnUS from '@univerjs/preset-sheets-core/locales/en-US';
+import { createUniver, LocaleType, mergeLocales } from '@univerjs/presets';
+import '@univerjs/preset-sheets-core/lib/index.css';
+import { Calculator, Download, FilePlus2, Save, Table2, Trash2, Upload } from 'lucide-react';
+import { useCallback, useEffect, useRef, useState } from 'react';
+import { useTranslation } from 'react-i18next';
+import { PanelLoading, SignInRequired } from '@/components/PanelStates';
+import { toast } from '@/components/ui/toast';
+import { useSession } from '@/lib/auth-client';
+import { blankWorkbook, type SheetWorkbook, sheetWorkbookSchema } from '@/lib/sheet-model';
+import { useToolbarContributions } from '@/lib/toolbar';
+import { useTRPC } from '@/lib/trpc';
+
+const LOCAL_KEY = 'dockflow-sheet-workbook';
+
+interface UniverHandle {
+  save: () => SheetWorkbook;
+  load: (workbook: SheetWorkbook) => void;
+  dispose: () => void;
+}
+
+function mountUniver(container: HTMLElement, workbook: SheetWorkbook): UniverHandle {
+  const { univer, univerAPI } = createUniver({
+    locale: LocaleType.EN_US,
+    locales: { [LocaleType.EN_US]: mergeLocales(UniverPresetSheetsCoreEnUS) },
+    presets: [UniverSheetsCorePreset({ container })],
+  });
+  let current = univerAPI.createWorkbook(workbook as never);
+  return {
+    save: () => sheetWorkbookSchema.parse(current.save()),
+    load: (next) => {
+      const previous = current.getId();
+      current = univerAPI.createWorkbook(next as never);
+      univerAPI.disposeUnit(previous);
+    },
+    dispose: () => univer.dispose(),
+  };
+}
+
+function downloadBase64(name: string, dataBase64: string) {
+  const bytes = Uint8Array.from(atob(dataBase64), (c) => c.charCodeAt(0));
+  const url = URL.createObjectURL(
+    new Blob([bytes], {
+      type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
+    }),
+  );
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = name;
+  a.click();
+  URL.revokeObjectURL(url);
+}
+
+/**
+ * Sheet panel: Univer renders the grid; calculation, xlsx conversion and
+ * persistence run on the server (docs/plans/sheet-app.md). Tools live in
+ * the global toolbar, per shell rules.
+ */
+export function SheetPanel() {
+  const { t } = useTranslation();
+  const { data: session, isPending } = useSession();
+  const trpc = useTRPC();
+  const queryClient = useQueryClient();
+  const containerRef = useRef<HTMLDivElement>(null);
+  const univerRef = useRef<UniverHandle | null>(null);
+  const fileRef = useRef<HTMLInputElement>(null);
+  const [workbookId, setWorkbookId] = useState<number | null>(null);
+  const [name, setName] = useState('Untitled workbook');
+  const [dirty, setDirty] = useState(false);
+
+  const list = useQuery({ ...trpc.sheet.list.queryOptions(), enabled: Boolean(session) });
+  const create = useMutation(trpc.sheet.create.mutationOptions());
+  const update = useMutation(trpc.sheet.update.mutationOptions());
+  const remove = useMutation(trpc.sheet.delete.mutationOptions());
+  const calculate = useMutation(trpc.sheet.calculate.mutationOptions());
+  const importXlsx = useMutation(trpc.sheet.importXlsx.mutationOptions());
+  const exportXlsx = useMutation(trpc.sheet.exportXlsx.mutationOptions());
+
+  useEffect(() => {
+    if (!containerRef.current || univerRef.current) return;
+    let initial = blankWorkbook();
+    try {
+      const local = localStorage.getItem(LOCAL_KEY);
+      if (local) initial = sheetWorkbookSchema.parse(JSON.parse(local));
+    } catch {
+      // Corrupt local mirror: start blank, server copy is authoritative.
+    }
+    setName(initial.name);
+    const handle = mountUniver(containerRef.current, initial);
+    univerRef.current = handle;
+    const timer = window.setInterval(() => {
+      try {
+        localStorage.setItem(LOCAL_KEY, JSON.stringify(handle.save()));
+      } catch {
+        // Snapshot mid-edit can be transiently invalid; next tick retries.
+      }
+    }, 5000);
+    return () => {
+      window.clearInterval(timer);
+      handle.dispose();
+      univerRef.current = null;
+    };
+  }, []);
+
+  const snapshot = useCallback((): SheetWorkbook | null => {
+    try {
+      return univerRef.current?.save() ?? null;
+    } catch {
+      toast.error('Workbook is not ready yet');
+      return null;
+    }
+  }, []);
+
+  const loadWorkbook = useCallback((workbook: SheetWorkbook, id: number | null) => {
+    univerRef.current?.load(workbook);
+    setWorkbookId(id);
+    setName(workbook.name);
+    setDirty(false);
+    localStorage.setItem(LOCAL_KEY, JSON.stringify(workbook));
+  }, []);
+
+  const save = useCallback(async () => {
+    const workbook = snapshot();
+    if (!workbook) return;
+    const named = { ...workbook, name };
+    try {
+      const row =
+        workbookId === null
+          ? await create.mutateAsync({ name, workbook: named })
+          : await update.mutateAsync({ id: workbookId, name, workbook: named });
+      setWorkbookId(row.id);
+      setDirty(false);
+      await queryClient.invalidateQueries({ queryKey: trpc.sheet.list.queryKey() });
+      toast.success(t('sheet.saved'));
+    } catch (error) {
+      toast.error(error instanceof Error ? error.message : 'Save failed');
+    }
+  }, [snapshot, name, workbookId, create, update, queryClient, trpc, t]);
+
+  const openSaved = useCallback(
+    async (id: number) => {
+      const row = await queryClient.fetchQuery(trpc.sheet.get.queryOptions({ id }));
+      loadWorkbook(row.workbook, row.id);
+    },
+    [queryClient, trpc, loadWorkbook],
+  );
+
+  const onImportFile = useCallback(
+    async (file: File) => {
+      const buffer = new Uint8Array(await file.arrayBuffer());
+      let binary = '';
+      for (let i = 0; i < buffer.length; i += 0x8000) {
+        binary += String.fromCharCode(...buffer.subarray(i, i + 0x8000));
+      }
+      try {
+        const row = await importXlsx.mutateAsync({
+          name: file.name.replace(/\.xlsx$/i, ''),
+          dataBase64: btoa(binary),
+          save: true,
+        });
+        loadWorkbook(row.workbook, row.id);
+        await queryClient.invalidateQueries({ queryKey: trpc.sheet.list.queryKey() });
+      } catch (error) {
+        toast.error(error instanceof Error ? error.message : 'Import failed');
+      }
+    },
+    [importXlsx, loadWorkbook, queryClient, trpc],
+  );
+
+  useToolbarContributions('sheet', [
+    {
+      id: 'file.new',
+      label: 'New workbook',
+      icon: FilePlus2,
+      onSelect: () => loadWorkbook(blankWorkbook(), null),
+    },
+    {
+      id: 'sheet.import',
+      label: 'Open .xlsx…',
+      icon: Upload,
+      onSelect: () => fileRef.current?.click(),
+    },
+    {
+      id: 'file.save',
+      label: 'Save workbook',
+      icon: Save,
+      shortcut: 'mod+s',
+      onSelect: () => void save(),
+    },
+    {
+      id: 'sheet.export',
+      label: 'Export .xlsx',
+      icon: Download,
+      onSelect: () => {
+        const workbook = snapshot();
+        if (!workbook) return;
+        void exportXlsx
+          .mutateAsync({ workbook: { ...workbook, name } })
+          .then((r) => downloadBase64(r.name, r.dataBase64))
+          .catch((e: Error) => toast.error(e.message));
+      },
+    },
+    {
+      id: 'sheet.calculate',
+      label: 'Recalculate (server)',
+      icon: Calculator,
+      onSelect: () => {
+        const workbook = snapshot();
+        if (!workbook) return;
+        void calculate
+          .mutateAsync({ workbook })
+          .then((r) => {
+            const errors = r.computed.filter((c) => c.error).length;
+            toast.success(
+              `Calculated ${r.computed.length} formula cells${errors ? `, ${errors} errors` : ''}`,
+            );
+          })
+          .catch((e: Error) => toast.error(e.message));
+      },
+    },
+  ]);
+
+  if (isPending) return <PanelLoading label="Loading Sheet…" />;
+  if (!session) return <SignInRequired description="Sign in to use Sheet workbooks." />;
+
+  return (
+    <div className="flex h-full min-h-0">
+      <aside className="flex w-52 shrink-0 flex-col gap-1 overflow-y-auto border-r p-2">
+        <input
+          aria-label="Workbook name"
+          className="rounded-md border bg-transparent px-2 py-1 text-sm"
+          value={name}
+          onChange={(e) => {
+            setName(e.target.value);
+            setDirty(true);
+          }}
+        />
+        <p className="px-1 text-xs text-muted-foreground">
+          {dirty ? 'Unsaved changes' : workbookId === null ? 'Not saved yet' : 'Saved'}
+        </p>
+        {(list.data ?? []).map((row) => (
+          <div key={row.id} className="group flex items-center gap-1">
+            <button
+              type="button"
+              className={`flex min-w-0 flex-1 items-center gap-2 rounded-md px-2 py-1.5 text-left text-sm hover:bg-accent ${
+                row.id === workbookId ? 'bg-accent' : ''
+              }`}
+              onClick={() => void openSaved(row.id)}
+            >
+              <Table2 className="size-4 shrink-0" />
+              <span className="truncate">{row.name}</span>
+            </button>
+            <button
+              type="button"
+              aria-label={`Delete ${row.name}`}
+              className="rounded-md p-1 opacity-0 hover:bg-accent group-hover:opacity-100"
+              onClick={() =>
+                void remove.mutateAsync({ id: row.id }).then(async () => {
+                  if (row.id === workbookId) loadWorkbook(blankWorkbook(), null);
+                  await queryClient.invalidateQueries({
+                    queryKey: trpc.sheet.list.queryKey(),
+                  });
+                })
+              }
+            >
+              <Trash2 className="size-4" />
+            </button>
+          </div>
+        ))}
+        {list.data?.length === 0 && (
+          <p className="px-1 text-xs text-muted-foreground">
+            No saved workbooks. Save this one or open an .xlsx file.
+          </p>
+        )}
+      </aside>
+      <div ref={containerRef} className="min-w-0 flex-1" onInput={() => setDirty(true)} />
+      <input
+        ref={fileRef}
+        type="file"
+        accept=".xlsx"
+        className="hidden"
+        onChange={(e) => {
+          const file = e.target.files?.[0];
+          if (file) void onImportFile(file);
+          e.target.value = '';
+        }}
+      />
+    </div>
+  );
+}

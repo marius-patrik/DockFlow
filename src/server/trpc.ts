@@ -34,6 +34,7 @@ import { profilesRouter } from './profiles';
 import { reposRouter } from './repos';
 import { settingsRouter } from './settings';
 import { setupRouter } from './setup';
+import { sheetRouter } from './sheet';
 import { videoRouter } from './video';
 
 export type { Context } from './procedure';
@@ -55,6 +56,7 @@ export const appRouter = t.router({
   profiles: profilesRouter,
   diagrams: diagramsRouter,
   presentations: presentationsRouter,
+  sheet: sheetRouter,
   blender: blenderRouter,
   files: filesRouter,
   git: gitRouter,
