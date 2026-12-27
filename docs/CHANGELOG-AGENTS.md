@@ -1621,3 +1621,10 @@ Older entries: `docs/maintenance-log-archive.md`.
   foreign PDF extraction, SVGZ + raster export, print + package,
   Prepress panel; 12 new illustrator.* procedures auto-MCP;
   parity 94 -> 112/714.
+- 2026-12-27: Vector slice 8 (trace, perspective, data, automation):
+  placed-image node + links/crop/effective-ppi, deterministic Image
+  Trace (presets, abutting/overlapping, server sharp decode),
+  perspective grid + attach, measure + live dimensions,
+  variables/data sets + XML + batch export, nine graph types,
+  actions + batch, sandboxed script API; `illustrator.*` auto-MCP,
+  Trace & Data panel. Parity 112 -> 144/714 (32 boxes flipped).

@@ -944,5 +944,78 @@ const foreignPdf = await renderPdf(slice7Doc, {});
 const foreignBack = await importPdf(foreignPdf.bytes, 'Foreign');
 check('foreign pdf artwork extraction', foreignBack.document.nodes.length >= 1);
 
+// Slice 8: trace, perspective, variables, graphs, actions, script.
+const { tracePixels, defaultTraceOptions } = await import('../src/lib/illustrator/trace');
+const { createGraph, playAction, runScript, captureDataSet, applyDataSet } = await import(
+  '../src/lib/illustrator/automation'
+);
+const { illustratorAutomationProcedures } = await import('../src/server/illustrator-automation');
+check(
+  'slice-8 procedures present for MCP projection',
+  'placeImage' in illustratorAutomationProcedures &&
+    'traceImage' in illustratorAutomationProcedures &&
+    'links' in illustratorAutomationProcedures &&
+    'variables' in illustratorAutomationProcedures &&
+    'graph' in illustratorAutomationProcedures &&
+    'actions' in illustratorAutomationProcedures &&
+    'runScript' in illustratorAutomationProcedures &&
+    'batchExportDataSets' in illustratorAutomationProcedures,
+);
+const traceData = new Uint8ClampedArray(20 * 20 * 4);
+for (let y = 0; y < 20; y++)
+  for (let x = 0; x < 20; x++) {
+    const o = (y * 20 + x) * 4;
+    traceData[o] = x < 10 ? 220 : 30;
+    traceData[o + 1] = 40;
+    traceData[o + 2] = x < 10 ? 30 : 220;
+    traceData[o + 3] = 255;
+  }
+const traced = tracePixels(
+  traceData,
+  20,
+  20,
+  { x: 0, y: 0, width: 200, height: 200 },
+  {
+    ...defaultTraceOptions(),
+    colors: 2,
+    noise: 2,
+  },
+);
+check('trace two colour regions', traced.nodes.length === 2 && traced.palette.length === 2);
+const graphResult = createGraph(
+  slice7Doc,
+  'column',
+  [
+    [10, 4],
+    [20, 8],
+  ],
+  ['Q1', 'Q2'],
+  ['A', 'B'],
+);
+check('graph artwork generated', graphResult.document.graphs.length === 1);
+const scriptResult = runScript(slice7Doc, 'addRect(10, 10, 40, 40, "#2f9e44")');
+check('script adds artwork', scriptResult.document.nodes.length === slice7Doc.nodes.length + 1);
+const actionResult = playAction(slice7Doc, {
+  id: 'smoke',
+  name: 'Smoke',
+  set: 'Default',
+  steps: [
+    { type: 'op', op: 'select-all' },
+    { type: 'op', op: 'move', params: { dx: 3, dy: 0 } },
+  ],
+});
+check('action plays', actionResult.log.length === 2);
+const varDoc = {
+  ...slice7Doc,
+  variables: [
+    { id: 'v1', name: 'Show', kind: 'visibility' as const, nodeId: slice7Doc.nodes[0].id },
+  ],
+};
+const captured = captureDataSet(varDoc, 'Smoke set');
+check(
+  'dataset capture/apply',
+  applyDataSet(varDoc, { ...captured, values: { v1: false } }).nodes[0].visible === false,
+);
+
 if (failures) process.exit(1);
 console.log('illustrator smoke: all ok');

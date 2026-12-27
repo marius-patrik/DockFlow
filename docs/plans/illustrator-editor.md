@@ -112,6 +112,27 @@ print PDF through the same renderer, package zip; Prepress panel
 Slice-7 partials: DWG decoder decision, ICC profile stream, PDF
 images/shadings/multi-page, PSD/BMP/TGA raster, canvas tiling +
 flattener highlight previews, physical printer selection.
+Slice 7 (Formats + prepress, parity 112/714) and slice 8 (Trace,
+perspective, data, automation, parity 144/714): placed-image node kind
+(embedded/linked, crop, link health, effective ppi; DOM overlay +
+Canvas2D pixels + SVG `<image>`), deterministic Image Trace
+(median-cut quantisation, connected regions, boundary rings, RDP
+simplification; all named presets, abutting/overlapping, server sharp
+decode), perspective grid (one/two/three-point presets, plane quads,
+attach re-projection, overlay), measure + live linear/angular/radius
+dimensions, variables/data sets (visibility/text/linked-file/graph-data
+bindings, capture/apply, variable-library XML round-trip, batch SVG
+export zip), graphs (nine types generated as editable groups, TSV/CSV
+data, transpose, ungroup), actions (record/play/step/stop/conditional,
+action-set JSON, batch over data sets) and a sandboxed Dockflow script
+API (line language, no eval); server `illustrator.placeImage`/`links`/
+`updateLink`/`traceImage`/`perspectiveAttach`/`measure`/
+`upsertDimension`/`variables`/`variablesXml`/`batchExportDataSets`/
+`graph`/`actions`/`runScript` auto-MCP, Trace & Data sidebar panel.
+Slice-8 partials: Edit Original round-trip, trace progress/cancel and
+outlines preview rendering, perspective tool keybindings + in-plane
+move/scale, ruler/grid canvas rendering, graph cell-grid editor,
+Monaco script editor, ExtendScript compatibility.
 Remaining slices per §7. Positive statements only; this file is the
 contract the code is built against. Feature scope is the checklist in
 `docs/parity/illustrator.md` (714 boxes, 28 sections); parity means every
