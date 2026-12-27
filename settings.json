@@ -557,8 +557,8 @@
         },
         {
           "key": "general.secondarySidebarSide",
-          "label": "Secondary sidebar side",
-          "description": "Which side the secondary sidebar tab area opens on, independent of the main sidebar. Applies immediately, moving its tabs. If the secondary panel is on the same side, the panel flips to the opposite side (only one tab area fits per side). Toggle it with the secondary sidebar button or its keybinding.",
+          "label": "Sidebar tab area side (legacy)",
+          "description": "Legacy fallback only: the sidebar tab area now swaps into the one shell sidebar at Sidebar position. This value is read only when Sidebar position is unset.",
           "type": "select",
           "default": "left",
           "options": [
@@ -574,8 +574,8 @@
         },
         {
           "key": "general.secondarySidebarWidth",
-          "label": "Secondary sidebar width",
-          "description": "Default width of the secondary sidebar in pixels. Applies immediately when it is open; drag its edge to resize freely afterwards.",
+          "label": "Sidebar tab area width (legacy)",
+          "description": "Legacy fallback only: the sidebar tab area now uses Sidebar width. This value is read only when Sidebar width is unset.",
           "type": "number",
           "unit": "px",
           "default": 280,
@@ -643,8 +643,8 @@
         },
         {
           "key": "general.activityBarSide",
-          "label": "Activity bar side",
-          "description": "Which edge the activity bar sits on, independent of the main sidebar position.",
+          "label": "Sidebar rail order",
+          "description": "Which edge of the one shell sidebar the pinned rail section sits on, relative to Sidebar position: same side is the window edge, opposite is the content edge.",
           "type": "select",
           "default": "left",
           "options": [
