@@ -179,9 +179,15 @@ const deleteRemote: string[] = [];
 const fetchLocal: string[] = [];
 for (const [branch, sha] of remote) {
   if (local.has(branch) || PROTECTED.has(branch) || isExternal(branch)) continue;
-  const merged =
-    (local.has('dev') && (await isAncestor(sha, local.get('dev') as string))) ||
-    (local.has('main') && (await isAncestor(sha, local.get('main') as string)));
+  // Merged into either side's dev/main (local dev may lag remote).
+  const bases = [local.get('dev'), local.get('main'), remote.get('dev'), remote.get('main')].filter(
+    Boolean,
+  ) as string[];
+  let merged = false;
+  for (const base of bases) {
+    await run(['git', 'fetch', '-q', 'origin', base], { capture: true });
+    if (await isAncestor(sha, base)) merged = true;
+  }
   (merged ? deleteRemote : fetchLocal).push(branch);
 }
 
