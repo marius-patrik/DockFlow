@@ -33,6 +33,9 @@ for (const name of [
   'tailscaleAdvertiseExitNode',
   'tailscaleDnsStatus',
   'tailscaleServeMapping',
+  'tailscaleAccounts',
+  'tailscaleSwitchAccount',
+  'tailscaleLockStatus',
 ]) {
   checks.push([`procedure ${name}`, procedures.includes(name)]);
 }

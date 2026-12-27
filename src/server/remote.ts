@@ -4,6 +4,7 @@ import { TRPCError } from '@trpc/server';
 import { and, eq } from 'drizzle-orm';
 import { z } from 'zod';
 import { sshHosts } from '../db/schema';
+import { parseTailscaleAccounts, parseTailscaleLockStatus } from '../lib/tailscale/parse-accounts-lock';
 import { parseDnsStatus } from '../lib/tailscale/parse-dns-status';
 import { keyExpiryState, parseNetcheck } from '../lib/tailscale/parse-netcheck';
 import {
@@ -447,6 +448,28 @@ export const remoteRouter = t.router({
       ok: result.exitCode === 0,
       received,
       output: (result.stdout || result.stderr).trim().slice(0, 2000),
+    };
+  }),
+  tailscaleAccounts: hostProcedure.query(async ({ ctx }) => {
+    const result = await runTailscaleCli(ctx.session.user.id, ['switch', '--list'], 30_000);
+    return {
+      ok: result.exitCode === 0,
+      accounts: parseTailscaleAccounts(result.stdout),
+      output: (result.stdout || result.stderr).trim().slice(0, 2000),
+    };
+  }),
+  tailscaleSwitchAccount: hostProcedure
+    .input(z.object({ id: z.string().min(1).max(80).regex(/^[A-Za-z0-9_-]+$/) }))
+    .mutation(async ({ ctx, input }) => {
+      const result = await runTailscaleCli(ctx.session.user.id, ['switch', input.id], 60_000);
+      if (result.exitCode !== 0) throw cliError(result);
+      return status(ctx.session.user.id);
+    }),
+  tailscaleLockStatus: hostProcedure.mutation(async ({ ctx }) => {
+    const result = await runTailscaleCli(ctx.session.user.id, ['lock', 'status'], 30_000);
+    return {
+      ok: result.exitCode === 0,
+      lock: parseTailscaleLockStatus(result.stdout || result.stderr),
     };
   }),
   peerToSshHost: hostProcedure
