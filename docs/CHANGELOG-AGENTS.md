@@ -3105,3 +3105,11 @@ Older entries: `docs/maintenance-log-archive.md`.
   `src/lib/music-settings-depth.ts`, EN/CS/SK, unit 9/9,
   `scripts/music-settings-depth-smoke.ts` all ok. 4 parity boxes
   flipped (213 checked / 275 open).
+- 2026-12-27: UX phase 34 numeric-input adoption
+  (`docs/plans/ux-phase34.md`): phase 32 control extracted to shared
+  `src/components/NumericInput.tsx` (Settings delegates); adopted in
+  database-connection + SSH-host port fields (1–65535, only valid
+  ports commit) and Document Insert Table columns/rows/width
+  (clearing no longer writes 0; fixed the column-width field's
+  missing id argument). Unit tests 4/4 new, 18/18 with numeric-input
+  + i18n parity.

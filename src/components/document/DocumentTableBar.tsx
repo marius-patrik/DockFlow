@@ -2,6 +2,7 @@ import type { Editor } from '@tiptap/react';
 import { XIcon } from 'lucide-animated';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
+import { NumericInput } from '@/components/NumericInput';
 import { HoverAnimatedIcon } from '@/components/pdf/animated-icon';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -129,16 +130,15 @@ export function DocumentTableBar({ editor, onClose }: { editor: Editor; onClose:
   ) => (
     <label htmlFor={id} className="flex flex-col gap-0.5 text-xs">
       <span className="text-muted-foreground">{label}</span>
-      <Input
+      <NumericInput
         id={id}
-        type="number"
         min={min}
         max={max}
         step={step}
         value={value}
         aria-label={label}
         className="h-7 w-20 text-xs"
-        onChange={(event) => onChange(Number(event.target.value))}
+        onChange={onChange}
       />
     </label>
   );
@@ -226,6 +226,7 @@ export function DocumentTableBar({ editor, onClose }: { editor: Editor; onClose:
           </label>
           {spec.autoFit === 'fixed'
             ? numberField(
+                'table-column-width',
                 t('document.tableColumnWidth', 'Column width (cm)'),
                 spec.fixedColumnWidthCm,
                 0.5,

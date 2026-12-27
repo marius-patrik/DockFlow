@@ -39,6 +39,12 @@ export const WHATS_NEW: WhatsNewEntry[] = [
   {
     date: '2026-12-27',
     title:
+      'Port and table-size fields behave like numeric settings: clear safely, Esc undoes, values clamp and format on blur',
+    surface: 'Database / Hosts / Document',
+  },
+  {
+    date: '2026-12-27',
+    title:
       'Create dialogs suggest a name from context: untitled.ts beside your TypeScript files, a branch name from your commit message, a free table name',
     surface: 'Explorer / Source Control / Database',
   },
