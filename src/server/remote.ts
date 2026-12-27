@@ -73,9 +73,7 @@ async function status(userId: string): Promise<TailscaleStatus> {
       available: true,
       mode: binary.mode,
       version: versionText,
-      note:
-        raw.stderr.trim() ||
-        'The Tailscale daemon is not answering yet. Connect to start it.',
+      note: raw.stderr.trim() || 'The Tailscale daemon is not answering yet. Connect to start it.',
     };
   }
   const serveRaw = await runTailscaleCli(userId, ['serve', 'status', '--json'], 10_000);
@@ -169,8 +167,9 @@ export const remoteRouter = t.router({
     if (result.exitCode !== 0 && !current.loggedIn && !current.authUrl) throw cliError(result);
     return current;
   }),
-  tailscaleLoginUrl: hostProcedure.input(upInput.omit({ authKey: true })).mutation(
-    async ({ ctx, input }) => {
+  tailscaleLoginUrl: hostProcedure
+    .input(upInput.omit({ authKey: true }))
+    .mutation(async ({ ctx, input }) => {
       const userId = ctx.session.user.id;
       await startTailscaleLogin(userId, upArgs(input));
       for (let attempt = 0; attempt < 30; attempt++) {
@@ -179,8 +178,7 @@ export const remoteRouter = t.router({
         if (current.authUrl || current.loggedIn) return current;
       }
       return status(userId);
-    },
-  ),
+    }),
   tailscaleDown: hostProcedure.mutation(async ({ ctx }) => {
     const result = await runTailscaleCli(ctx.session.user.id, ['down']);
     if (result.exitCode !== 0) throw cliError(result);
@@ -224,9 +222,7 @@ export const remoteRouter = t.router({
     .input(
       z.object({
         enabled: z.boolean(),
-        httpsPort: z
-          .union([z.literal(443), z.literal(8443), z.literal(10000)])
-          .default(443),
+        httpsPort: z.union([z.literal(443), z.literal(8443), z.literal(10000)]).default(443),
         targetPort: z.number().int().min(1).max(65535).optional(),
       }),
     )
@@ -244,7 +240,15 @@ export const remoteRouter = t.router({
       return status(userId);
     }),
   tailscalePing: hostProcedure
-    .input(z.object({ target: z.string().min(1).max(255).regex(/^[A-Za-z0-9._:-]+$/) }))
+    .input(
+      z.object({
+        target: z
+          .string()
+          .min(1)
+          .max(255)
+          .regex(/^[A-Za-z0-9._:-]+$/),
+      }),
+    )
     .mutation(async ({ ctx, input }) => {
       const result = await runTailscaleCli(
         ctx.session.user.id,
@@ -294,7 +298,11 @@ export const remoteRouter = t.router({
     .input(
       z.object({
         name: z.string().min(1).max(80),
-        hostname: z.string().min(1).max(255).regex(/^[A-Za-z0-9._-]+$/),
+        hostname: z
+          .string()
+          .min(1)
+          .max(255)
+          .regex(/^[A-Za-z0-9._-]+$/),
         username: z.string().max(80).optional(),
       }),
     )
@@ -303,9 +311,7 @@ export const remoteRouter = t.router({
       const existing = await db
         .select()
         .from(sshHosts)
-        .where(
-          and(eq(sshHosts.userId, ctx.session.user.id), eq(sshHosts.hostname, input.hostname)),
-        )
+        .where(and(eq(sshHosts.userId, ctx.session.user.id), eq(sshHosts.hostname, input.hostname)))
         .limit(1);
       if (existing[0]) return { id: existing[0].id, created: false };
       const [row] = await db

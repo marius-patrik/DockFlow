@@ -3940,3 +3940,5 @@ Older entries: `docs/maintenance-log-archive.md`.
   states section; 6 new `image.*` auto-MCP, 329 image tools).
   Verified unit tests 9/9 new, verification probes 23/23, smoke
   slice-24 checks. Compound parity boxes stay unchecked (602 open).
+
+- 2026-12-27: Remote tab slice 1 (docs/plans/remote-tailscale.md, ADR-0032): managed per-account userspace tailscaled (official static binaries, checksum-verified install), login URL/auth key (encrypted), status/peers/ping, serve HTTPS share link + QR, funnel opt-in, exit node, prefs, peer→SSH host; Remote panel merges Tailscale + SSH hosts; `remote.*` auto-MCP; unit + remote-smoke.

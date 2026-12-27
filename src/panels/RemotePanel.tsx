@@ -1,0 +1,515 @@
+import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
+import {
+  Copy,
+  Globe,
+  Monitor,
+  Network,
+  Plus,
+  RefreshCw,
+  Server,
+  Share2,
+  Trash2,
+} from 'lucide-react';
+import { useEffect, useState } from 'react';
+import { useTranslation } from 'react-i18next';
+import { SignInRequired } from '@/components/PanelStates';
+import { Tip } from '@/components/Tip';
+import { Button } from '@/components/ui/button';
+import { Input } from '@/components/ui/input';
+import { toast } from '@/components/ui/toast';
+import { useSession } from '@/lib/auth-client';
+import { useToolbarContributions } from '@/lib/toolbar';
+import { useTRPC } from '@/lib/trpc';
+
+/**
+ * Remote panel (docs/plans/remote-tailscale.md): managed Tailscale
+ * client + SSH host management in one tab. Connect this Dockflow to a
+ * tailnet, share its MagicDNS HTTPS URL (link + QR) to open it on any
+ * tailnet device, turn peers into SSH hosts, switch the active host.
+ */
+export function RemotePanel() {
+  const { t } = useTranslation();
+  const trpc = useTRPC();
+  const queryClient = useQueryClient();
+  const { data: session } = useSession();
+  const [authKey, setAuthKey] = useState('');
+  const [hostname, setHostname] = useState('dockflow');
+  const [qr, setQr] = useState<string | null>(null);
+  const [hostName, setHostName] = useState('');
+  const [hostAddress, setHostAddress] = useState('');
+  const [hostUser, setHostUser] = useState('');
+
+  const status = useQuery({
+    ...trpc.remote.tailscaleStatus.queryOptions(),
+    enabled: Boolean(session),
+    refetchInterval: 10_000,
+  });
+  const hosts = useQuery({ ...trpc.hosts.list.queryOptions(), enabled: Boolean(session) });
+  const invalidate = () => {
+    queryClient.invalidateQueries(trpc.remote.pathFilter());
+    queryClient.invalidateQueries(trpc.hosts.pathFilter());
+  };
+  const onError = (error: Error) => toast.add({ title: error.message });
+  const install = useMutation(
+    trpc.remote.tailscaleInstall.mutationOptions({ onSuccess: invalidate, onError }),
+  );
+  const login = useMutation(
+    trpc.remote.tailscaleLoginUrl.mutationOptions({
+      onSuccess: (data) => {
+        invalidate();
+        if (data.authUrl) window.open(data.authUrl, '_blank', 'noopener');
+      },
+      onError,
+    }),
+  );
+  const up = useMutation(
+    trpc.remote.tailscaleUp.mutationOptions({
+      onSuccess: () => {
+        setAuthKey('');
+        invalidate();
+      },
+      onError,
+    }),
+  );
+  const down = useMutation(
+    trpc.remote.tailscaleDown.mutationOptions({ onSuccess: invalidate, onError }),
+  );
+  const logout = useMutation(
+    trpc.remote.tailscaleLogout.mutationOptions({ onSuccess: invalidate, onError }),
+  );
+  const serve = useMutation(
+    trpc.remote.tailscaleServe.mutationOptions({ onSuccess: invalidate, onError }),
+  );
+  const funnel = useMutation(
+    trpc.remote.tailscaleFunnel.mutationOptions({ onSuccess: invalidate, onError }),
+  );
+  const ping = useMutation(
+    trpc.remote.tailscalePing.mutationOptions({
+      onSuccess: (data) => toast.add({ title: data.output.split('\n')[0] || t('remote.pingDone') }),
+      onError,
+    }),
+  );
+  const exitNode = useMutation(
+    trpc.remote.tailscaleSetExitNode.mutationOptions({ onSuccess: invalidate, onError }),
+  );
+  const prefs = useMutation(
+    trpc.remote.tailscalePrefs.mutationOptions({ onSuccess: invalidate, onError }),
+  );
+  const peerHost = useMutation(
+    trpc.remote.peerToSshHost.mutationOptions({
+      onSuccess: () => {
+        invalidate();
+        toast.add({ title: t('remote.peerAdded') });
+      },
+      onError,
+    }),
+  );
+  const setActive = useMutation(
+    trpc.hosts.setActive.mutationOptions({
+      onSuccess: () => {
+        invalidate();
+        queryClient.invalidateQueries();
+      },
+      onError,
+    }),
+  );
+  const createHost = useMutation(
+    trpc.hosts.create.mutationOptions({
+      onSuccess: () => {
+        setHostName('');
+        setHostAddress('');
+        setHostUser('');
+        invalidate();
+      },
+      onError,
+    }),
+  );
+  const deleteHost = useMutation(
+    trpc.hosts.delete.mutationOptions({ onSuccess: invalidate, onError }),
+  );
+  const importConfig = useMutation(
+    trpc.hosts.importSshConfig.mutationOptions({ onSuccess: invalidate, onError }),
+  );
+  const testHost = useMutation(
+    trpc.hosts.test.mutationOptions({
+      onSuccess: (data) =>
+        toast.add({
+          title: data.ok ? `${data.latencyMs} ms — ${data.output}` : (data.error ?? 'Failed'),
+        }),
+      onError,
+    }),
+  );
+
+  const shareUrl = status.data?.shareUrl ?? null;
+  useEffect(() => {
+    if (!shareUrl) {
+      setQr(null);
+      return;
+    }
+    let cancelled = false;
+    import('qrcode')
+      .then(({ default: QRCode }) => QRCode.toDataURL(shareUrl, { width: 180, margin: 1 }))
+      .then((url) => {
+        if (!cancelled) setQr(url);
+      })
+      .catch(() => setQr(null));
+    return () => {
+      cancelled = true;
+    };
+  }, [shareUrl]);
+
+  useToolbarContributions('remote', {
+    actions: [
+      {
+        id: 'remote.refresh',
+        label: t('remote.refresh'),
+        icon: RefreshCw,
+        onSelect: () => invalidate(),
+      },
+    ],
+    status: status.data?.loggedIn
+      ? [{ id: 'remote.state', label: status.data.self?.dnsName ?? status.data.backendState }]
+      : [],
+  });
+
+  if (!session) return <SignInRequired />;
+  const ts = status.data;
+
+  return (
+    <div className="h-full overflow-y-auto p-4">
+      <div className="mx-auto flex max-w-3xl flex-col gap-6">
+        <section aria-label={t('remote.tailscale')}>
+          <h2 className="mb-1 flex items-center gap-2 text-base font-semibold">
+            <Network className="size-4" /> {t('remote.tailscale')}
+          </h2>
+          <p className="mb-3 text-sm text-muted-foreground">{t('remote.tailscaleHint')}</p>
+          {status.isLoading ? (
+            <p className="text-sm text-muted-foreground">{t('remote.loading')}</p>
+          ) : status.isError ? (
+            <p className="text-sm text-destructive">{status.error.message}</p>
+          ) : ts ? (
+            <div className="flex flex-col gap-3">
+              <div className="flex flex-wrap items-center gap-2 text-sm">
+                <span
+                  className={`inline-block size-2 rounded-full ${ts.loggedIn ? 'bg-emerald-500' : 'bg-muted-foreground'}`}
+                />
+                <span className="font-medium">
+                  {ts.loggedIn
+                    ? (ts.self?.dnsName ?? ts.backendState)
+                    : ts.available
+                      ? ts.backendState
+                      : t('remote.notInstalled')}
+                </span>
+                {ts.version ? <span className="text-muted-foreground">v{ts.version}</span> : null}
+                <span className="text-muted-foreground">
+                  {ts.mode === 'managed'
+                    ? t('remote.modeManaged')
+                    : ts.mode === 'system'
+                      ? t('remote.modeSystem')
+                      : ''}
+                </span>
+                {ts.tailnet ? <span className="text-muted-foreground">{ts.tailnet}</span> : null}
+                {ts.keyExpiry ? (
+                  <span className="text-muted-foreground">
+                    {t('remote.keyExpiry', { date: ts.keyExpiry.slice(0, 10) })}
+                  </span>
+                ) : null}
+              </div>
+              {ts.note ? <p className="text-xs text-muted-foreground">{ts.note}</p> : null}
+              {ts.authUrl && !ts.loggedIn ? (
+                <p className="text-sm">
+                  {t('remote.finishLogin')}{' '}
+                  <a className="underline" href={ts.authUrl} target="_blank" rel="noreferrer">
+                    {ts.authUrl}
+                  </a>
+                </p>
+              ) : null}
+
+              {!ts.available ? (
+                <div>
+                  <Button onClick={() => install.mutate()} disabled={install.isPending}>
+                    {install.isPending ? t('remote.installing') : t('remote.install')}
+                  </Button>
+                </div>
+              ) : !ts.loggedIn ? (
+                <div className="flex flex-col gap-2">
+                  <div className="flex flex-wrap gap-2">
+                    <Input
+                      value={hostname}
+                      onChange={(e) => setHostname(e.target.value)}
+                      aria-label={t('remote.nodeName')}
+                      placeholder={t('remote.nodeName')}
+                      className="w-44"
+                    />
+                    <Button
+                      onClick={() => login.mutate({ hostname: hostname || undefined })}
+                      disabled={login.isPending}
+                    >
+                      {t('remote.connect')}
+                    </Button>
+                  </div>
+                  <div className="flex flex-wrap gap-2">
+                    <Input
+                      value={authKey}
+                      onChange={(e) => setAuthKey(e.target.value)}
+                      aria-label={t('remote.authKey')}
+                      placeholder={t('remote.authKey')}
+                      type="password"
+                      className="w-72"
+                    />
+                    <Button
+                      variant="outline"
+                      disabled={!authKey || up.isPending}
+                      onClick={() => up.mutate({ authKey, hostname: hostname || undefined })}
+                    >
+                      {t('remote.connectWithKey')}
+                    </Button>
+                  </div>
+                </div>
+              ) : (
+                <>
+                  <div className="flex flex-wrap gap-2">
+                    <Button
+                      variant={ts.serveEnabled ? 'default' : 'outline'}
+                      onClick={() => serve.mutate({ enabled: !ts.serveEnabled, httpsPort: 443 })}
+                      disabled={serve.isPending}
+                    >
+                      <Share2 className="size-4" />
+                      {ts.serveEnabled ? t('remote.serveOff') : t('remote.serveOn')}
+                    </Button>
+                    <Tip content={t('remote.funnelHint')}>
+                      <Button
+                        variant={ts.funnelEnabled ? 'destructive' : 'outline'}
+                        onClick={() =>
+                          funnel.mutate({ enabled: !ts.funnelEnabled, httpsPort: 443 })
+                        }
+                        disabled={funnel.isPending}
+                      >
+                        <Globe className="size-4" />
+                        {ts.funnelEnabled ? t('remote.funnelOff') : t('remote.funnelOn')}
+                      </Button>
+                    </Tip>
+                    <Button variant="ghost" onClick={() => down.mutate()}>
+                      {t('remote.disconnect')}
+                    </Button>
+                    <Button variant="ghost" onClick={() => logout.mutate()}>
+                      {t('remote.logout')}
+                    </Button>
+                  </div>
+                  {shareUrl ? (
+                    <div className="flex items-center gap-4 rounded-lg border p-3">
+                      {qr ? <img src={qr} alt={shareUrl} className="size-[120px]" /> : null}
+                      <div className="min-w-0">
+                        <p className="text-sm font-medium">{t('remote.openAnywhere')}</p>
+                        <p className="truncate text-sm text-muted-foreground">{shareUrl}</p>
+                        <Button
+                          variant="outline"
+                          size="sm"
+                          className="mt-2"
+                          onClick={() => {
+                            navigator.clipboard.writeText(shareUrl);
+                            toast.add({ title: t('remote.copied') });
+                          }}
+                        >
+                          <Copy className="size-3.5" /> {t('remote.copyLink')}
+                        </Button>
+                      </div>
+                    </div>
+                  ) : null}
+                  <div className="flex flex-wrap gap-4 text-sm">
+                    <label className="flex items-center gap-2">
+                      <input
+                        type="checkbox"
+                        checked={ts.acceptRoutes}
+                        onChange={(e) => prefs.mutate({ acceptRoutes: e.target.checked })}
+                      />
+                      {t('remote.acceptRoutes')}
+                    </label>
+                    <label className="flex items-center gap-2">
+                      <input
+                        type="checkbox"
+                        checked={ts.acceptDns}
+                        onChange={(e) => prefs.mutate({ acceptDns: e.target.checked })}
+                      />
+                      {t('remote.acceptDns')}
+                      {ts.magicDnsSuffix ? ` (${ts.magicDnsSuffix})` : ''}
+                    </label>
+                    <label className="flex items-center gap-2">
+                      <input
+                        type="checkbox"
+                        checked={ts.shieldsUp}
+                        onChange={(e) => prefs.mutate({ shieldsUp: e.target.checked })}
+                      />
+                      {t('remote.shieldsUp')}
+                    </label>
+                  </div>
+                  <div>
+                    <h3 className="mb-2 text-sm font-semibold">
+                      {t('remote.peers')} ({ts.peers.length})
+                    </h3>
+                    <ul className="flex flex-col divide-y rounded-lg border">
+                      {ts.peers.map((peer) => (
+                        <li
+                          key={peer.id}
+                          className="flex flex-wrap items-center gap-2 px-3 py-2 text-sm"
+                        >
+                          <span
+                            className={`inline-block size-2 rounded-full ${peer.online ? 'bg-emerald-500' : 'bg-muted-foreground'}`}
+                          />
+                          <span className="font-medium">{peer.hostname}</span>
+                          <span className="text-muted-foreground">{peer.dnsName}</span>
+                          <span className="text-muted-foreground">{peer.ips[0] ?? ''}</span>
+                          <span className="text-muted-foreground">{peer.os}</span>
+                          <span className="ml-auto flex gap-1">
+                            <Button
+                              variant="ghost"
+                              size="sm"
+                              onClick={() => ping.mutate({ target: peer.dnsName || peer.hostname })}
+                            >
+                              {t('remote.ping')}
+                            </Button>
+                            {peer.exitNodeOption ? (
+                              <Button
+                                variant="ghost"
+                                size="sm"
+                                onClick={() =>
+                                  exitNode.mutate({
+                                    exitNode: ts.exitNodeId === peer.id ? null : peer.id,
+                                  })
+                                }
+                              >
+                                {ts.exitNodeId === peer.id
+                                  ? t('remote.exitNodeOff')
+                                  : t('remote.exitNodeOn')}
+                              </Button>
+                            ) : null}
+                            <Button
+                              variant="ghost"
+                              size="sm"
+                              onClick={() =>
+                                peerHost.mutate({
+                                  name: peer.hostname,
+                                  hostname: peer.dnsName || peer.ips[0] || peer.hostname,
+                                })
+                              }
+                            >
+                              <Plus className="size-3.5" /> {t('remote.addSshHost')}
+                            </Button>
+                          </span>
+                        </li>
+                      ))}
+                      {ts.peers.length === 0 ? (
+                        <li className="px-3 py-2 text-sm text-muted-foreground">
+                          {t('remote.noPeers')}
+                        </li>
+                      ) : null}
+                    </ul>
+                  </div>
+                </>
+              )}
+            </div>
+          ) : null}
+        </section>
+
+        <section aria-label={t('remote.sshHosts')}>
+          <h2 className="mb-1 flex items-center gap-2 text-base font-semibold">
+            <Server className="size-4" /> {t('remote.sshHosts')}
+          </h2>
+          <p className="mb-3 text-sm text-muted-foreground">{t('remote.sshHint')}</p>
+          <ul className="mb-3 flex flex-col divide-y rounded-lg border">
+            {(hosts.data?.hosts ?? []).map((host) => (
+              <li
+                key={String(host.id)}
+                className="flex flex-wrap items-center gap-2 px-3 py-2 text-sm"
+              >
+                {host.kind === 'ssh' ? (
+                  <Server className="size-4" />
+                ) : (
+                  <Monitor className="size-4" />
+                )}
+                <span className="font-medium">{host.name}</span>
+                {host.hostname ? (
+                  <span className="text-muted-foreground">
+                    {host.username ? `${host.username}@` : ''}
+                    {host.hostname}
+                  </span>
+                ) : null}
+                <span className="ml-auto flex gap-1">
+                  {hosts.data?.activeId === host.id ? (
+                    <span className="px-2 text-muted-foreground">{t('remote.active')}</span>
+                  ) : (
+                    <Button
+                      variant="ghost"
+                      size="sm"
+                      onClick={() => setActive.mutate({ hostId: host.id })}
+                    >
+                      {t('remote.switch')}
+                    </Button>
+                  )}
+                  {host.kind === 'ssh' ? (
+                    <>
+                      <Button
+                        variant="ghost"
+                        size="sm"
+                        onClick={() => testHost.mutate({ hostId: host.id })}
+                      >
+                        {t('hosts.test')}
+                      </Button>
+                      <Button
+                        variant="ghost"
+                        size="sm"
+                        aria-label={t('hosts.delete')}
+                        onClick={() => deleteHost.mutate({ id: host.id as number })}
+                      >
+                        <Trash2 className="size-3.5" />
+                      </Button>
+                    </>
+                  ) : null}
+                </span>
+              </li>
+            ))}
+          </ul>
+          <div className="flex flex-wrap gap-2">
+            <Input
+              value={hostName}
+              onChange={(e) => setHostName(e.target.value)}
+              placeholder={t('hosts.name')}
+              aria-label={t('hosts.name')}
+              className="w-36"
+            />
+            <Input
+              value={hostAddress}
+              onChange={(e) => setHostAddress(e.target.value)}
+              placeholder={t('hosts.hostname')}
+              aria-label={t('hosts.hostname')}
+              className="w-52"
+            />
+            <Input
+              value={hostUser}
+              onChange={(e) => setHostUser(e.target.value)}
+              placeholder={t('hosts.username')}
+              aria-label={t('hosts.username')}
+              className="w-32"
+            />
+            <Button
+              disabled={!hostName || !hostAddress || createHost.isPending}
+              onClick={() =>
+                createHost.mutate({
+                  name: hostName,
+                  hostname: hostAddress,
+                  username: hostUser || null,
+                  port: 22,
+                })
+              }
+            >
+              <Plus className="size-4" /> {t('hosts.add')}
+            </Button>
+            <Button variant="outline" onClick={() => importConfig.mutate()}>
+              {t('hosts.importConfig')}
+            </Button>
+          </div>
+        </section>
+      </div>
+    </div>
+  );
+}

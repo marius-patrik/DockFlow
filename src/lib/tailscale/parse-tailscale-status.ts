@@ -37,8 +37,7 @@ function peer(raw: unknown): TailscalePeer {
     exitNodeOption: bool(p.ExitNodeOption),
     relay: str(p.Relay),
     lastSeen: str(p.LastSeen) && !str(p.LastSeen).startsWith('0001-') ? str(p.LastSeen) : null,
-    keyExpiry:
-      str(p.KeyExpiry) && !str(p.KeyExpiry).startsWith('0001-') ? str(p.KeyExpiry) : null,
+    keyExpiry: str(p.KeyExpiry) && !str(p.KeyExpiry).startsWith('0001-') ? str(p.KeyExpiry) : null,
     tags: strList(p.Tags),
     rxBytes: num(p.RxBytes),
     txBytes: num(p.TxBytes),
