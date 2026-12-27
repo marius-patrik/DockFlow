@@ -146,6 +146,8 @@ export interface CadExtrudeFeature extends CadSolidFeatureBase {
   extent?: 'distance' | 'symmetric' | 'two-sided';
   /** Second-side depth for two-sided extents. */
   depth2?: number;
+  /** Draft angle (degrees) applied to the extrude walls. */
+  taperAngle?: number;
   operation: CadBooleanOperation;
 }
 
@@ -155,6 +157,8 @@ export interface CadRevolveFeature extends CadSolidFeatureBase {
   /** Sketch-plane axis through the origin the profile revolves about. */
   axis: 'x' | 'y';
   angle: number;
+  /** Revolve symmetric about the sketch plane instead of one-sided. */
+  symmetric?: boolean;
   operation: CadBooleanOperation;
 }
 
@@ -250,6 +254,58 @@ export interface CadMoveFeature extends CadSolidFeatureBase {
   copy?: boolean;
 }
 
+/** Sweep: closed sketch profile swept along a 3D polyline path. The
+ * profile face is translated so the sketch origin sits at path[0]. */
+export interface CadSweepFeature extends CadSolidFeatureBase {
+  kind: 'sweep';
+  sketchId: string;
+  path: Array<[number, number, number]>;
+  operation: CadBooleanOperation;
+}
+
+/** Loft through sketch-profile sections placed at heights along Z,
+ * each optionally scaled about the origin. */
+export interface CadLoftFeature extends CadSolidFeatureBase {
+  kind: 'loft';
+  sections: Array<{ sketchId: string; z: number; scale?: number }>;
+  /** Ruled (straight) surface between sections instead of smooth. */
+  ruled?: boolean;
+  operation: CadBooleanOperation;
+}
+
+/** Coil (helix sweep) about the Z axis through `origin`. */
+export interface CadCoilFeature extends CadSolidFeatureBase {
+  kind: 'coil';
+  /** Centreline radius at the base; `endRadius` tapers it. */
+  radius: number;
+  endRadius?: number;
+  height: number;
+  revolutions: number;
+  sectionDiameter: number;
+  sectionShape?: 'circle' | 'square';
+  handedness?: 'right' | 'left';
+  origin: [number, number, number];
+  operation: CadBooleanOperation;
+}
+
+/** Pipe: circular section swept along a 3D polyline path. */
+export interface CadPipeFeature extends CadSolidFeatureBase {
+  kind: 'pipe';
+  path: Array<[number, number, number]>;
+  diameter: number;
+  /** Wall thickness; 0/omitted = solid. */
+  hollowThickness?: number;
+  operation: CadBooleanOperation;
+}
+
+/** Split the body by an origin plane; keep both sides or one side. */
+export interface CadSplitFeature extends CadSolidFeatureBase {
+  kind: 'split';
+  plane: 'XY' | 'XZ' | 'YZ';
+  offset: number;
+  keep: 'both' | 'positive' | 'negative';
+}
+
 export type CadSolidFeature =
   | CadExtrudeFeature
   | CadRevolveFeature
@@ -262,7 +318,12 @@ export type CadSolidFeature =
   | CadMirrorFeature
   | CadPatternFeature
   | CadScaleFeature
-  | CadMoveFeature;
+  | CadMoveFeature
+  | CadSweepFeature
+  | CadLoftFeature
+  | CadCoilFeature
+  | CadPipeFeature
+  | CadSplitFeature;
 
 export type CadFeature = CadSketchFeature | CadSolidFeature;
 
