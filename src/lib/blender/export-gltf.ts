@@ -1,12 +1,12 @@
 import { deflateSync } from 'node:zlib';
 import { evaluateTransform } from './evaluate-constraints';
-import { compositePaintChannel } from './images';
 import { evaluateCurveMesh } from './evaluate-curve';
 import { evaluateMetaballFamilyMesh } from './evaluate-metaball';
 import { evaluateModifiers } from './evaluate-modifiers';
 import { normalizePointCloud } from './evaluate-point-cloud';
 import { evaluateSurfaceMesh } from './evaluate-surface';
 import { evaluateVolumeMesh } from './evaluate-volume';
+import { compositePaintChannel } from './images';
 import { materialToGltf, normalizeMaterials } from './materials';
 import { faceNormal } from './mesh-operators';
 import { primitiveMesh } from './primitive-mesh';

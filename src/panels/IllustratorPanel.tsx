@@ -3587,9 +3587,9 @@ export function IllustratorPanel() {
                       </g>
                     );
                   })()}
-                {simplifyGhost?.map((sp, i) => (
+                {simplifyGhost?.map((sp) => (
                   <polyline
-                    key={`simplify-ghost-${i}`}
+                    key={`simplify-ghost-${sp.anchors[0]?.point.x ?? 0}-${sp.anchors[0]?.point.y ?? 0}-${sp.anchors.length}`}
                     points={flattenSubpath(sp)
                       .map(
                         (pt) =>

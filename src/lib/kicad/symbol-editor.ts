@@ -301,6 +301,8 @@ export function defFromEditable(symbol: EditableSymbol): SymbolDef {
               ...tag,
             },
           ];
+        default:
+          return [];
       }
     }),
   };
