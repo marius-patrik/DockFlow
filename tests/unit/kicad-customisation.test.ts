@@ -183,7 +183,7 @@ describe('kicad customisation (slice 19)', () => {
   });
 
   test('keyboard-only selection operations', () => {
-    const items = [
+    const items: Array<{ uuid: string; x: number; y: number; angle: number; mirror?: string }> = [
       { uuid: 'b', x: 10, y: 10, angle: 0 },
       { uuid: 'a', x: 0, y: 0, angle: 270 },
     ];
