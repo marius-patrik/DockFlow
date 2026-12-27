@@ -15,6 +15,12 @@ import {
   parametersFromCsv,
   parametersToCsv,
 } from '../src/lib/cad/history';
+import {
+  calibrateCanvas,
+  copyMaterialToCustom,
+  massAnalysis,
+  resolveAppearance,
+} from '../src/lib/cad/materials';
 import { resolveDesignParameters } from '../src/lib/cad/resolve-design-parameters';
 import { bendAllowance, sheetMetalFlatPattern } from '../src/lib/cad/sheet-metal';
 import {
@@ -1077,6 +1083,50 @@ check(
   configurationsFromCsv(configurationsToCsv(configuredDesign))[0]?.parameterValues?.depth === 20,
 );
 
+// Materials & appearance (§10): mass analytic, face override,
+// follow-material sync, custom copy, canvas calibration.
+const materialDesign = {
+  ...defaultCadDesign(),
+  bodyMaterialId: 'aluminium-6061',
+  bodyAppearanceId: 'paint-gloss-red',
+  faceAppearanceIds: { '3': 'chrome-polished' },
+};
+const mass = massAnalysis(materialDesign, [{ id: 'body', volumeMm3: 15000, centroid: [0, 0, 5] }]);
+check('aluminium mass analytic 40.5 g', Math.abs(mass.totalMassGrams - 40.5) < 1e-9);
+check(
+  'face override + body appearance resolve',
+  resolveAppearance(materialDesign, 3).id === 'chrome-polished' &&
+    resolveAppearance(materialDesign).id === 'paint-gloss-red',
+);
+check(
+  'appearance follows material',
+  resolveAppearance({ ...materialDesign, appearanceFollowsMaterial: true }).id ===
+    'brushed-aluminium',
+);
+check(
+  'custom material copy assigned',
+  copyMaterialToCustom(materialDesign, 'abs', 'smoke-abs').bodyMaterialId === 'smoke-abs',
+);
+check(
+  'canvas calibration analytic',
+  Math.abs(
+    calibrateCanvas(
+      {
+        id: 'c',
+        name: 'C',
+        image: 'x.png',
+        plane: 'XY',
+        origin: [0, 0, 0],
+        width: 10,
+        opacity: 0.5,
+      },
+      0.25,
+      0.75,
+      40,
+    ).width - 80,
+  ) < 1e-9,
+);
+
 // MCP projection: cad procedures are tools.
 const tools = buildToolRegistry(appRouter).map((tool) => tool.name);
 for (const name of [
@@ -1093,6 +1143,15 @@ for (const name of [
   'dockflow_cad_exportParametersCsv',
   'dockflow_cad_importConfigurationsCsv',
   'dockflow_cad_snapshotConfiguration',
+  'dockflow_cad_materialLibrary',
+  'dockflow_cad_appearanceLibrary',
+  'dockflow_cad_assignMaterial',
+  'dockflow_cad_copyMaterial',
+  'dockflow_cad_assignAppearance',
+  'dockflow_cad_copyAppearance',
+  'dockflow_cad_resolveAppearance',
+  'dockflow_cad_massAnalysis',
+  'dockflow_cad_calibrateCanvas',
 ]) {
   check(`mcp tool ${name}`, tools.includes(name));
 }

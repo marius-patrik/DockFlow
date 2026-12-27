@@ -18,6 +18,7 @@ import * as Three from 'three';
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 import { AssemblySection } from '@/components/cad/AssemblySection';
 import { HistorySection } from '@/components/cad/HistorySection';
+import { MaterialsSection } from '@/components/cad/MaterialsSection';
 import { SheetMetalSection } from '@/components/cad/SheetMetalSection';
 import { PanelSidebar } from '@/components/PanelSidebar';
 import { PanelError, PanelLoading, SignInRequired } from '@/components/PanelStates';
@@ -25,6 +26,7 @@ import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { useSession } from '@/lib/auth-client';
 import { deleteFeatureWithHealing } from '@/lib/cad/history';
+import { findAppearance, resolveAppearance } from '@/lib/cad/materials';
 import {
   type CadConstraint,
   type CadDesign,
@@ -92,9 +94,9 @@ const CONSTRAINT_GLYPHS: Record<CadConstraint['kind'], string> = {
   pointLineDistance: '↕',
 };
 
-function CadViewport({ result }: { result: CadRecomputeResult | null }) {
+function CadViewport({ result, design }: { result: CadRecomputeResult | null; design: CadDesign }) {
   const hostRef = useRef<HTMLDivElement>(null);
-  const meshRef = useRef<Three.Mesh | null>(null);
+  const meshRef = useRef<Three.Object3D | null>(null);
   const sceneRef = useRef<Three.Scene | null>(null);
 
   useEffect(() => {
@@ -145,26 +147,107 @@ function CadViewport({ result }: { result: CadRecomputeResult | null }) {
     };
   }, []);
 
+  // Appearance (§10): the viewport renders the same resolved PBR
+  // appearance agents read via cad.resolveAppearance — body material,
+  // per-face overrides as geometry groups, decal + canvas planes.
   useEffect(() => {
     const scene = sceneRef.current;
     if (!scene) return;
     if (meshRef.current) {
       scene.remove(meshRef.current);
-      meshRef.current.geometry.dispose();
+      meshRef.current.traverse((object) => {
+        if (object instanceof Three.Mesh) object.geometry.dispose();
+      });
       meshRef.current = null;
     }
-    if (!result || result.mesh.indices.length === 0) return;
-    const geometry = new Three.BufferGeometry();
-    geometry.setAttribute('position', new Three.Float32BufferAttribute(result.mesh.positions, 3));
-    geometry.setIndex(result.mesh.indices);
-    geometry.computeVertexNormals();
-    const mesh = new Three.Mesh(
-      geometry,
-      new Three.MeshStandardMaterial({ color: 0x7dd3fc, metalness: 0.1, roughness: 0.45 }),
-    );
-    scene.add(mesh);
-    meshRef.current = mesh;
-  }, [result]);
+    const group = new Three.Group();
+    const toMaterial = (appearanceId: string | undefined, faceIndex?: number) => {
+      const appearance =
+        faceIndex !== undefined
+          ? resolveAppearance(design, faceIndex)
+          : (findAppearance(design, appearanceId) ?? resolveAppearance(design));
+      return new Three.MeshStandardMaterial({
+        color: new Three.Color(appearance.color),
+        metalness: appearance.metalness,
+        roughness: appearance.roughness,
+        envMapIntensity: appearance.reflectivity,
+        transparent: (appearance.opacity ?? 1) < 1,
+        opacity: appearance.opacity ?? 1,
+      });
+    };
+    if (result && result.mesh.indices.length > 0) {
+      const geometry = new Three.BufferGeometry();
+      geometry.setAttribute('position', new Three.Float32BufferAttribute(result.mesh.positions, 3));
+      geometry.setIndex(result.mesh.indices);
+      geometry.computeVertexNormals();
+      const overrides = design.faceAppearanceIds ?? {};
+      const overrideFaces = Object.keys(overrides)
+        .map(Number)
+        .filter((face) => face * 3 < result.mesh.indices.length);
+      if (overrideFaces.length > 0 && result.mesh.indices.length <= 60000) {
+        const materials = [toMaterial(undefined)];
+        const materialIndex = new Map<string, number>();
+        for (const face of overrideFaces) {
+          const id = overrides[String(face)];
+          if (!materialIndex.has(id)) {
+            materialIndex.set(id, materials.length);
+            materials.push(toMaterial(id, face));
+          }
+        }
+        const triangles = result.mesh.indices.length / 3;
+        for (let face = 0; face < triangles; face++) {
+          geometry.addGroup(face * 3, 3, materialIndex.get(overrides[String(face)]) ?? 0);
+        }
+        group.add(new Three.Mesh(geometry, materials));
+      } else {
+        group.add(new Three.Mesh(geometry, toMaterial(undefined)));
+      }
+    }
+    const loader = new Three.TextureLoader();
+    for (const decal of design.decals ?? []) {
+      const texture = decal.image.startsWith('data:') ? loader.load(decal.image) : undefined;
+      const plane = new Three.Mesh(
+        new Three.PlaneGeometry(decal.scale, decal.scale),
+        new Three.MeshBasicMaterial({
+          map: texture,
+          color: texture ? 0xffffff : 0xf59e0b,
+          transparent: true,
+          opacity: decal.opacity,
+          side: Three.DoubleSide,
+          depthWrite: false,
+        }),
+      );
+      plane.position.set(...decal.position);
+      plane.lookAt(
+        decal.position[0] + decal.normal[0],
+        decal.position[1] + decal.normal[1],
+        decal.position[2] + decal.normal[2],
+      );
+      plane.rotateZ((decal.rotation * Math.PI) / 180);
+      group.add(plane);
+    }
+    for (const canvas of design.canvases ?? []) {
+      if (canvas.visible === false) continue;
+      const texture = canvas.image.startsWith('data:') ? loader.load(canvas.image) : undefined;
+      const plane = new Three.Mesh(
+        new Three.PlaneGeometry(canvas.width, canvas.width * 0.75),
+        new Three.MeshBasicMaterial({
+          map: texture,
+          color: texture ? 0xffffff : 0x64748b,
+          transparent: true,
+          opacity: canvas.opacity,
+          side: Three.DoubleSide,
+          depthWrite: false,
+        }),
+      );
+      plane.position.set(...canvas.origin);
+      if (canvas.plane === 'XZ') plane.rotation.x = -Math.PI / 2;
+      if (canvas.plane === 'YZ') plane.rotation.y = Math.PI / 2;
+      group.add(plane);
+    }
+    scene.add(group);
+    meshRef.current = group;
+  }, [result, design]);
 
   return <div ref={hostRef} className="min-h-0 flex-1" role="img" aria-label="CAD viewport" />;
 }
@@ -1770,6 +1853,12 @@ export function CadPanel() {
             </div>
           </div>
         )}
+        <MaterialsSection
+          design={design}
+          volumeMm3={result?.mass.volume ?? null}
+          onChange={applyDesign}
+          onNotice={setError}
+        />
         <AssemblySection
           design={design}
           savedDesigns={list.data ?? []}
@@ -1815,7 +1904,7 @@ export function CadPanel() {
         {error && (
           <PanelError title="CAD" error={error} onRetry={() => void runRecompute(design)} />
         )}
-        <CadViewport result={result} />
+        <CadViewport result={result} design={design} />
       </div>
       <input
         ref={fileRef}
