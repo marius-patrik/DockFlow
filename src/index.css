@@ -643,6 +643,30 @@ svg.lucide.size-12, [data-icon].size-12 { width: calc(var(--icon-size) * 3); hei
   --statusbar-remote-foreground: var(--primary-foreground);
   --statusbar-attention-background: var(--warning);
   --statusbar-attention-foreground: var(--warning-foreground, var(--foreground));
+  --omnibar-width-header: 24rem;
+  --omnibar-width-statusbar: 18rem;
+  --omnibar-min-width: 0px;
+  --omnibar-max-width: 100%;
+  --palette-width: 24rem;
+  --palette-list-max-height: 18rem;
+  --palette-row-min-height: 0px;
+  --palette-row-padding-x: 0.5rem;
+  --palette-row-padding-y: var(--density-list-pad-y);
+  --palette-radius: var(--dialog-radius, 0.75rem);
+  --palette-shadow: var(--dialog-shadow, 0 10px 15px -3px rgb(0 0 0 / 0.1), 0 4px 6px -4px rgb(0 0 0 / 0.1));
+  --palette-group-header-padding-x: 0.5rem;
+  --palette-group-header-padding-y: 0.375rem;
+  --palette-group-header-font-size: 0.75rem;
+  --palette-group-header-color: var(--muted-foreground);
+  --palette-group-header-font-weight: 500;
+  --palette-group-header-text-transform: none;
+  --palette-shortcut-color: var(--muted-foreground);
+  --palette-shortcut-font-size: 0.75rem;
+  --palette-shortcut-background: transparent;
+  --palette-shortcut-radius: 0.25rem;
+  --palette-shortcut-padding-x: 0px;
+  --search-icon-size: 1rem;
+  --search-clear-size: 1.25rem;
   --tab-background: var(--muted);
   --tab-foreground: var(--muted-foreground);
   --tab-active-background: var(--background);
@@ -1630,6 +1654,46 @@ html[data-density="spacious"] {
 [data-slot="command-item"] {
   padding-block: var(--density-list-pad-y);
   gap: var(--density-gap);
+}
+/* Omnibar/palette parameters (§Q): one var set for every location and
+   profile; defaults above reproduce stock geometry. */
+[data-slot="dialog-content"]:has(> [data-slot="command"]) {
+  border-radius: var(--palette-radius) !important;
+  box-shadow: var(--palette-shadow);
+}
+[data-slot="command"] {
+  border-radius: var(--palette-radius) !important;
+}
+[data-slot="command-list"] {
+  max-height: var(--palette-list-max-height);
+}
+[data-slot="command-item"] {
+  min-height: var(--palette-row-min-height);
+  padding-inline: var(--palette-row-padding-x);
+  padding-block: var(--palette-row-padding-y);
+}
+[data-slot="command-group"] [cmdk-group-heading] {
+  padding-inline: var(--palette-group-header-padding-x);
+  padding-block: var(--palette-group-header-padding-y);
+  font-size: var(--palette-group-header-font-size);
+  color: var(--palette-group-header-color);
+  font-weight: var(--palette-group-header-font-weight);
+  text-transform: var(--palette-group-header-text-transform);
+}
+[data-slot="command-shortcut"] {
+  color: var(--palette-shortcut-color);
+  font-size: var(--palette-shortcut-font-size);
+  background: var(--palette-shortcut-background);
+  border-radius: var(--palette-shortcut-radius);
+  padding-inline: var(--palette-shortcut-padding-x);
+}
+[data-slot="command-input-wrapper"] svg {
+  width: var(--search-icon-size);
+  height: var(--search-icon-size);
+}
+[data-slot="input-group"] button[aria-label^="Clear"] {
+  width: var(--search-clear-size);
+  height: var(--search-clear-size);
 }
 
 /* Menu rows are single-line, always. Root cause of the giant wrapping

@@ -849,3 +849,10 @@ Older entries: `docs/maintenance-log-archive.md`.
   VS Code remote blue as profile data). Defaults reproduce stock.
   STYLING-ENGINE 119→126 done / 105 open; preview-tab italic stays
   open (no preview tabs yet).
+- 2026-12-27: Styling §Q omnibar/palette parameters: omnibar
+  width per location + min/max, palette width/list height/row
+  height+padding/radius/shadow (chaining into dialog vars),
+  group-header and shortcut styling, search icon/clear sizes —
+  24 vars registered in the theme editor (Omnibar group) with
+  matching index.css defaults, consumed centrally by data-slot;
+  stock geometry unchanged, no profile special cases.

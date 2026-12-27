@@ -513,10 +513,10 @@ parameter values. Every row must be a Dockflow parameter:
   floating/hidden), radius/bg/border/chip vars, backdrop
   style/blur/colour/opacity
 - [x] Chip inset = spacing token, concentric radius
-- [ ] Omnibar width/min/max vars per location
-- [ ] Palette width/row height/radius/shadow vars
-- [ ] Palette group header + shortcut kbd styling vars
-- [ ] Search field icon size / clear button vars
+- [x] Omnibar width/min/max vars per location
+- [x] Palette width/row height/radius/shadow vars
+- [x] Palette group header + shortcut kbd styling vars
+- [x] Search field icon size / clear button vars
 
 ## R. Menus, dialogs, popovers, tooltips, toasts
 
