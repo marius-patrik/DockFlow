@@ -24,6 +24,7 @@ import {
 } from '@/lib/theme-stack';
 import { resolveUiScale } from '@/lib/ui-scale/resolve-ui-scale';
 import { formatWindowTitle } from '@/lib/workbench-options/format-window-title';
+import { resolveEditorShowTabs } from '@/lib/workbench-options/resolve-editor-show-tabs';
 import { resolveWorkbenchOptions } from '@/lib/workbench-options/resolve-workbench-options';
 import {
   activeFilePathFromPanelId,
@@ -527,6 +528,11 @@ export function applySettings(unmigratedValues: SettingsValues): void {
   const tabHeightRaw =
     'editor.tabHeight' in values ? merged['editor.tabHeight'] : previousValues['editor.tabHeight'];
   document.documentElement.dataset.tabHeight = resolveTabHeight(tabHeightRaw);
+  const showTabsRaw =
+    'workbench.editorShowTabs' in values
+      ? merged['workbench.editorShowTabs']
+      : previousValues['workbench.editorShowTabs'];
+  document.documentElement.dataset.showTabs = resolveEditorShowTabs(showTabsRaw);
 
   // A legacy tabStyle in the patch also carries its migrated highlight
   // (merged), even when the patch itself has no highlightStyle key.

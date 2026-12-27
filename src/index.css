@@ -2668,6 +2668,20 @@ html[data-wrap-tabs="on"] .dv-tabs-container {
 html[data-wrap-tabs="on"] .dv-tabs-container .dv-tab {
   height: var(--tabbar-height);
 }
+/* Show tabs (workbench.editorShowTabs): single keeps the active tab
+   (and pinned tabs) per group; none collapses the strip entirely.
+   The group/header model is untouched, so multiple restores it. */
+html[data-show-tabs="single"]
+  .dv-tabs-container
+  .dv-tab:not(.dv-active-tab):not(:has([data-pinned-tab])) {
+  display: none;
+}
+html[data-show-tabs="none"] .dv-tabs-and-actions-container {
+  height: 0;
+  min-height: 0;
+  overflow: hidden;
+  border-bottom-width: 0;
+}
 /* biome-ignore lint/style/noDescendingSpecificity: pill container rule later in file wins for pill style */
 html[data-tab-style] .dv-tabs-and-actions-container {
   background-color: var(--tab-group-header-background);
