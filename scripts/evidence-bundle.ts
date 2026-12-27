@@ -105,7 +105,12 @@ function productionAddedLines(diff: string): string[] {
   for (const line of diff.split('\n')) {
     if (line.startsWith('+++ b/')) file = line.slice(6);
     else if (line.startsWith('+') && !line.startsWith('+++')) {
-      if (!file.startsWith('tests/') && !/-smoke\.ts$/.test(file)) lines.push(line.slice(1));
+      if (
+        (file === '' || /\.(ts|tsx)$/.test(file)) &&
+        !file.startsWith('tests/') &&
+        !/-smoke\.ts$/.test(file)
+      )
+        lines.push(line.slice(1));
     }
   }
   return lines;
