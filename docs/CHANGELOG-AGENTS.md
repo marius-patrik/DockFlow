@@ -1220,3 +1220,19 @@ Older entries: `docs/maintenance-log-archive.md`.
   Paragraph `textDirection` LTR/RTL (editor direction + `dir`, Typst
   `#text(dir:)`). Toolbar OpenType submenu + Paragraph direction items;
   parity 35→38 checked, unit tests + typst compile verified.
+
+- 2026-12-27: PCB parity slice 10 (placement operations):
+  `src/lib/kicad/placement.ts` (courtyard bounds with rotation,
+  align left/centre/right/top/middle/bottom, distribute horizontal/
+  vertical with fixed endpoints, arrange grid by selection/reference
+  order, arrange circle with radial/tangent orientation, linear/grid/
+  circular arrays with sequential reference numbering and pad nets kept,
+  duplicate-with-next-reference, exact position edits at any angle,
+  footprint lock reported as skipped in group ops and enforced in
+  drag/rotate/flip/delete). Server `kicad.placement.*`
+  (`src/server/kicad-placement.ts`, 9 procedures) auto-projected as
+  MCP tools (105 `dockflow_kicad_*` total); PCB editor gains Shift-click
+  multi-select and a Placement sidebar section (position fields, flip,
+  lock, duplicate, arrays, align/distribute/arrange). Parity
+  60→64 checked / 469 open (4 flipped; lock + connected-track drag
+  annotated partial). Verified unit tests 5/5 + kicad-smoke all ok.

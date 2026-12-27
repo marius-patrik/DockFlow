@@ -275,7 +275,7 @@ undo/redo, duplicate/merge/flatten, crop/resize/rotate/trim, adjustments,
 multi-format export, new-doc presets, zoom/pan. All `image.*` tRPC
 procedures auto-expose as MCP tools; verified by `scripts/image-smoke.ts`.
 
-### 5.14 PCB (KiCad parity) — slice 1 built
+### 5.14 PCB (KiCad parity) — slices 1-10 built
 531-item checklist in `docs/parity/kicad.md`; plan + contract in
 `docs/plans/kicad-editor.md`. Patrik approved the recommended stack
 (Clipper2, custom router, ngspice, three.js/OCCT). Slice 1: panel `kicad`
@@ -283,8 +283,12 @@ schematic editor (place/move/rotate/delete symbols, orthogonal wires,
 labels, pan/zoom, grid snap), s-expression parser/serialiser preserving
 unknown nodes, built-in symbol library + `.kicad_sym` parsing, connectivity
 compiler, basic ERC, `.kicad_sch` import/export, and `kicad.*` tRPC
-procedures auto-projected as MCP tools. Verified by
-`scripts/kicad-smoke.ts`.
+procedures auto-projected as MCP tools. Slices 2-10 add the PCB layout
+editor (placement incl. align/distribute/arrange/arrays, 45° routing,
+zones, ratsnest, expanded DRC), manufacturing outputs, calculators,
+annotation/ERC/netlists, project files/templates/archive, library file
+formats, and board setup/stackup/net classes. Verified by
+`scripts/kicad-smoke.ts` + unit tests.
 
 ### 5.15 CAD (Fusion 360 parity) — slices 1-2 done
 718-item checklist in `docs/parity/fusion360.md`; plan + contract in

@@ -171,9 +171,9 @@ Binaries in `~/workspace/tools/` (typst, pandoc, headless Chrome for tests).
   contract `docs/plans/kicad-editor.md`; approved stack Clipper2, custom
   router, ngspice, three.js/OCCT. Schematic + PCB sub-editors live
   (`src/lib/kicad/`, s-expression round-trip, ERC/DRC, manufacturing
-  outputs, calculators, board setup/stackup/net classes + expanded DRC),
-  `kicad.*` auto-MCP; `scripts/kicad-smoke.ts`.
-  Blender 3D parity likewise: `docs/parity/blender.md` (715 items),
+  outputs, calculators, board setup/stackup/net classes + expanded DRC,
+  placement align/distribute/arrange/arrays), `kicad.*` auto-MCP;
+  `scripts/kicad-smoke.ts`. Blender 3D parity likewise: `docs/parity/blender.md` (715 items),
   contract `docs/plans/blender-editor.md`; slice 3 live 2026-12-27:
   modifier stack (Array/Mirror/Subdivision/Solidify/Simple Deform/
   Triangulate/Smooth, apply/reorder/mute) + constraint stack (Copy/

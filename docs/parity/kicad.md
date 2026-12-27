@@ -363,17 +363,17 @@
 
 - [x] Import footprints from schematic update (§2 sync) — slice 2, verified scripts/kicad-smoke.ts
 - [x] Place footprint manually from library browser — slice 2, verified scripts/kicad-smoke.ts
-- [ ] Move, drag (with connected tracks), rotate (any angle), flip side — partial slice 2: drag/90° rotate/flip done; connected-track drag + any-angle pending
-- [ ] Position dialog: X/Y, orientation, side, locked flag
-- [ ] Align/distribute footprints, arrange in grid/circle
+- [ ] Move, drag (with connected tracks), rotate (any angle), flip side — partial slice 10: drag, any-angle position editor and flip done; connected-track drag pending
+- [x] Position dialog: X/Y, orientation, side, locked flag — slice 10 Placement sidebar (exact X/Y/any-angle/side/lock), verified tests/unit/kicad-placement.test.ts
+- [x] Align/distribute footprints, arrange in grid/circle — slice 10 (courtyard-edge align, equal-centre distribute, grid by reference, circle radial/tangent), verified tests/unit/kicad-placement.test.ts
 - [ ] Footprint properties: reference, value, fields, DNP, exclude flags
 - [ ] Update footprint from library (per footprint / all)
 - [ ] Change footprint (swap library footprint, keep position/nets)
 - [ ] Edit footprint in footprint editor from board
-- [ ] Lock/unlock footprints, tracks, graphics individually
+- [ ] Lock/unlock footprints, tracks, graphics individually — partial slice 10: footprint lock enforced in drag/rotate/flip/delete/group ops; track/graphic lock pending
 - [ ] Group items; groups move/rotate/copy as one
-- [ ] Array placement: linear, grid, circular, with numbering
-- [ ] Duplicate footprint with next reference
+- [x] Array placement: linear, grid, circular, with numbering — slice 10 (sequential references, pad nets kept), verified tests/unit/kicad-placement.test.ts + kicad-smoke
+- [x] Duplicate footprint with next reference — slice 10, verified tests/unit/kicad-placement.test.ts
 - [ ] Ratsnest display: all nets, selected net, footprint-local — partial slice 2: all + selected-net done; footprint-local pending
 - [ ] Ratsnest colour/visibility per net class
 - [ ] Footprint courtyard and clearance halo display
