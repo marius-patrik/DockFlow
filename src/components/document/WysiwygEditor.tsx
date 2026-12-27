@@ -24,6 +24,7 @@ import {
   UndoIcon,
   XIcon,
 } from 'lucide-animated';
+import {
   AlignJustify,
   ArrowDownAZ,
   Baseline,
@@ -56,6 +57,7 @@ import { DocumentDictateBar } from '@/components/document/DocumentDictateBar';
 import { DocumentDrawBar } from '@/components/document/DocumentDrawBar';
 import { DocumentEditingBar } from '@/components/document/DocumentEditingBar';
 import { DocumentEditorBar } from '@/components/document/DocumentEditorBar';
+import {
   applyFieldDisplay,
   DocumentFieldsBar,
   type FieldsSettings,
@@ -66,36 +68,43 @@ import { DocumentEditorBar } from '@/components/document/DocumentEditorBar';
   unlinkSelectedField,
   updateAllEditorFields,
 } from '@/components/document/DocumentFieldsBar';
+import {
   DocumentFindBar,
   type DocumentFindMode,
   FindHighlightExtension,
   findEditorMatches,
 } from '@/components/document/DocumentFindBar';
+import {
   DocumentHeaderFooterBar,
   type HeaderFooterTab,
 } from '@/components/document/DocumentHeaderFooterBar';
+import {
   DocumentInsertBar,
   insertBlankPage,
   insertPageBreak,
 } from '@/components/document/DocumentInsertBar';
 import { DocumentLayoutBar, type LayoutTab } from '@/components/document/DocumentLayoutBar';
+import {
   DocumentLinksBar,
   type DocumentLinksTab,
   followDocumentLink,
 } from '@/components/document/DocumentLinksBar';
 import { DocumentPictureBar, preparePictureNode } from '@/components/document/DocumentPictureBar';
+import {
   DocumentReviewBar,
   REVIEW_AUTHOR_KEY,
   TRACK_CHANGES_KEY,
 } from '@/components/document/DocumentReviewBar';
 import { DocumentShapesBar } from '@/components/document/DocumentShapesBar';
 import { DocumentSmartArtBar } from '@/components/document/DocumentSmartArtBar';
+import {
   DocumentSymbolsBar,
   type DocumentSymbolsTab,
 } from '@/components/document/DocumentSymbolsBar';
 import { DocumentTableBar } from '@/components/document/DocumentTableBar';
 import { DocumentTextBar, type DocumentTextTab } from '@/components/document/DocumentTextBar';
 import { DocumentViewBar, VIEW_SETTINGS_KEY } from '@/components/document/DocumentViewBar';
+import {
   autoFormatDocument,
   EditingHighlightExtension,
   type EditingRange,
@@ -123,6 +132,7 @@ import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Slider } from '@/components/ui/slider';
 import type { PageSetup } from '@/lib/document';
+import {
   type AutoCorrectOptions,
   autoCorrectBeforeCursor,
   EXTEND_LEVELS,
@@ -133,6 +143,7 @@ import type { PageSetup } from '@/lib/document';
   wordRangeAt,
 } from '@/lib/document/autocorrect';
 import { type ChangeCaseMode, changeCase } from '@/lib/document/change-case';
+import {
   characterFormatStyle,
   ENCLOSE_SHAPES,
   type EncloseShape,
@@ -155,12 +166,14 @@ import { type ChangeCaseMode, changeCase } from '@/lib/document/change-case';
 import { DEFAULT_FIND_OPTIONS } from '@/lib/document/find-replace';
 import { headerFooterConfig, resolveHeaderFooter } from '@/lib/document/header-footer';
 import { resolveLayout } from '@/lib/document/layout';
+import {
   BULLET_STYLES,
   BULLET_SYMBOLS,
   listFormatStyle,
   NUMBER_FORMATS,
   normalizeListFormat,
 } from '@/lib/document/list-format';
+import {
   ADD_SPACE_AFTER_PT,
   ADD_SPACE_BEFORE_PT,
   BORDER_PRESETS,
@@ -182,11 +195,13 @@ import { resolveLayout } from '@/lib/document/layout';
   type TabLeader,
   type TabStopAlignment,
 } from '@/lib/document/paragraph-format';
+import {
   SORT_KEY_TYPES,
   type SortDirection,
   type SortKeyType,
   sortIndices,
 } from '@/lib/document/sort-paragraphs';
+import {
   type CapturedFormatting,
   characterStyleCss,
   customStyleCssRules,
@@ -199,6 +214,7 @@ import { resolveLayout } from '@/lib/document/layout';
   styleCatalogue,
   styleShortcutMatches,
 } from '@/lib/document/styles';
+import {
   immersiveTransform,
   normalizeViewSettings,
   outlineEntries,

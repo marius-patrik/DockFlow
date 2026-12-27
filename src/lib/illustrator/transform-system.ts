@@ -16,6 +16,7 @@ import {
   type VectorDocument,
   type VectorNode,
 } from './model';
+import {
   applyMatrix,
   type Matrix,
   multiplyMatrix,

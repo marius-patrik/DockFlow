@@ -7,46 +7,55 @@ import {
   upsertBrushAsset,
 } from '../src/lib/blender/brush-assets';
 import { defaultConstraint, evaluateTransform } from '../src/lib/blender/evaluate-constraints';
+import {
   applyCurveOperator,
   curveLength,
   defaultCurve,
   evaluateCurveMesh,
 } from '../src/lib/blender/evaluate-curve';
+import {
   applyLatticeOperator,
   defaultLattice,
   latticeStatistics,
 } from '../src/lib/blender/evaluate-lattice';
+import {
   defaultMetaball,
   evaluateMetaballFamilyMesh,
   metaballStatistics,
 } from '../src/lib/blender/evaluate-metaball';
 import { defaultModifier, evaluateModifiers } from '../src/lib/blender/evaluate-modifiers';
+import {
   defaultPointCloud,
   evaluatePointCloudMesh,
   pointCloudStatistics,
 } from '../src/lib/blender/evaluate-point-cloud';
+import {
   applySurfaceOperator,
   defaultSurface,
   evaluateSurfaceMesh,
   surfaceStatistics,
 } from '../src/lib/blender/evaluate-surface';
 import { defaultText } from '../src/lib/blender/evaluate-text';
+import {
   applyVolumeOperator,
   defaultVolume,
   evaluateVolumeMesh,
   volumeStatistics,
 } from '../src/lib/blender/evaluate-volume';
 import { exportGltf } from '../src/lib/blender/export-gltf';
+import {
   applyGeometryNodeOperator,
   evaluateGeometryGroup,
 } from '../src/lib/blender/geometry-nodes';
 import { applyGreasePencilOperator, evaluateGreasePencil } from '../src/lib/blender/grease-pencil';
+import {
   applyPaintSlotOperator,
   defaultImage,
   paintTextureStroke,
   sampleImage,
 } from '../src/lib/blender/images';
 import { importGltfObjects, parseGltfJson } from '../src/lib/blender/import-gltf';
+import {
   applySlotOperator,
   assignFacesToSlot,
   defaultMaterial,
@@ -55,10 +64,12 @@ import { importGltfObjects, parseGltfJson } from '../src/lib/blender/import-gltf
   materialStatistics,
 } from '../src/lib/blender/materials';
 import { applyMeshOperator, meshEdges, meshStatistics } from '../src/lib/blender/mesh-operators';
+import {
   applyNodeGroupOperator,
   exportNodeGroup,
   nodeGroupUsers,
 } from '../src/lib/blender/node-groups';
+import {
   applyPaintOperator,
   applyPaintStroke,
   applyVertexGroupOperator,
@@ -70,6 +81,7 @@ import { applyParticleOperator, evaluateParticleSystem } from '../src/lib/blende
 import { applyPhysicsOperator, evaluatePhysics } from '../src/lib/blender/physics';
 import { primitiveMesh } from '../src/lib/blender/primitive-mesh';
 import { applyRenderOperator, evaluateCompositor, renderPlan } from '../src/lib/blender/rendering';
+import {
   cameraFieldOfView,
   defaultCamera,
   defaultEmpty,
@@ -80,12 +92,14 @@ import { applyRenderOperator, evaluateCompositor, renderPlan } from '../src/lib/
   speakerGainAt,
 } from '../src/lib/blender/scene-objects';
 import { defaultSceneDocument, identityTransform } from '../src/lib/blender/scene-types';
+import {
   normalizeScripting,
   runConsoleLine,
   runScriptText,
   scriptingReadout,
 } from '../src/lib/blender/scripting';
 import { applyScriptingOperator } from '../src/lib/blender/scripting-operators';
+import {
   applySculptFaceSetOperator,
   applySculptFilter,
   applySculptMaskOperator,
@@ -95,22 +109,26 @@ import { applyScriptingOperator } from '../src/lib/blender/scripting-operators';
   sculptStatistics,
   voxelRemesh,
 } from '../src/lib/blender/sculpt';
+import {
   applySculptHide,
   applySculptMaskBy,
   applySculptTrim,
 } from '../src/lib/blender/sculpt-advanced';
+import {
   applySculptMultiresOperator,
   multiresStatistics,
 } from '../src/lib/blender/sculpt-multires';
 import { evaluateSequencer, sequencerPlan } from '../src/lib/blender/sequencer';
 import { applySequencerOperator } from '../src/lib/blender/sequencer-operators';
 import { evaluateShaderTree, shaderPreviewSvg } from '../src/lib/blender/shader-evaluate';
+import {
   applyShaderNodeOperator,
   defaultShaderTree,
   SHADER_NODE_CATALOGUE,
 } from '../src/lib/blender/shader-nodes';
 import { maskCoverage, normalizeTracking, solveReadout } from '../src/lib/blender/tracking';
 import { applyTrackingOperator } from '../src/lib/blender/tracking-operators';
+import {
   applyUvEditOperator,
   applyUvMapOperator,
   applyUvSeamOperator,
@@ -118,6 +136,7 @@ import { applyTrackingOperator } from '../src/lib/blender/tracking-operators';
   uvLayoutSvg,
   uvStatistics,
 } from '../src/lib/blender/uv-unwrap';
+import {
   activeWorld,
   applyLightTreeOperator,
   applyWorldOperator,

@@ -15,6 +15,7 @@ import {
 import { useEffect, useRef, useState } from 'react';
 import { AnimationProperties } from '@/components/blender/AnimationProperties';
 import { ArmatureProperties } from '@/components/blender/ArmatureProperties';
+import {
   BlenderViewport,
   displayMesh,
   type EditSelection,
@@ -51,6 +52,7 @@ import { PanelError, PanelLoading, SignInRequired } from '@/components/PanelStat
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { useSession } from '@/lib/auth-client';
+import {
   type BrushAsset,
   builtinBrushAssets,
   normalizeBrushAssets,
