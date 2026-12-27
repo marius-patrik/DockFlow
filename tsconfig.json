@@ -17,5 +17,5 @@
     "target": "ES2022",
     "types": ["bun"]
   },
-  "include": ["src", "scripts", "rsbuild.config.ts", "drizzle.config.ts"]
+  "include": ["src", "scripts", "tests", "rsbuild.config.ts", "drizzle.config.ts"]
 }

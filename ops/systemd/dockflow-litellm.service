@@ -7,7 +7,13 @@ After=network.target
 Environment=PATH=/opt/hatch-image/bin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin
 EnvironmentFile=/home/hatch/workspace/projects/dockflow/.env
 # httpx (LiteLLM's HTTP client) crashes on bracketed IPv6 entries in
-# NO_PROXY; keep it minimal. No proxy needed: direct egress works.
+# NO_PROXY; keep it minimal. Provider APIs need the VM egress proxy:
+# direct outbound TLS fails and systemd inherits no proxy env from
+# interactive shells (same fix as dockflow-api).
+Environment=HTTPS_PROXY=http://hatch-egress-proxy:3128
+Environment=HTTP_PROXY=http://hatch-egress-proxy:3128
+Environment=https_proxy=http://hatch-egress-proxy:3128
+Environment=http_proxy=http://hatch-egress-proxy:3128
 Environment=NO_PROXY=127.0.0.1,localhost
 Environment=no_proxy=127.0.0.1,localhost
 Type=simple
