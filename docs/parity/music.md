@@ -306,34 +306,34 @@
 - [x] Artist page (top tracks, albums, singles/EPs, appears-on, similar artists) — library-local similar by genre overlap; bio via enrichment (slice 36)
 - [x] Genre page (albums, artists, radio seeds) — radio seed list from top tracks (slice 36)
 - [x] Composer page (works, recordings) — works from extended-metadata work field (slice 36)
-- [ ] Playlist page (cover collage, description, stats, collaborators)
+- [x] Playlist page (cover collage, description, stats, collaborators) — Music → Playlist pages (slice 37)
 - [x] Search within library page
 - [ ] Empty-library onboarding (add folder, import, sample tracks)
 
 ## Playlists
 
 - [x] Create/rename/delete playlist
-- [ ] Playlist description and custom cover image
-- [ ] Add tracks/albums/artists to playlist (menus, drag)
-- [ ] Remove/reorder tracks (drag, multi-select)
-- [ ] Playlist folders (nested organisation)
+- [x] Playlist description and custom cover image — details model, cover URL/data image (slice 37)
+- [x] Add tracks/albums/artists to playlist (menus, drag) — add-selection expansion + existing menus/drag (slice 37)
+- [x] Remove/reorder tracks (drag, multi-select) — drag existing, multi-select remove/move (slice 37)
+- [x] Playlist folders (nested organisation) — folder path + tree (slice 37)
 - [x] Duplicate playlist
 - [x] Merge playlists (slice 14: merge selected into a new playlist, duplicate skipping optional)
 - [x] Playlist deduplication tool (slice 14: keep-first dedupe with removed count)
-- [ ] Sort playlist by field (permanent reorder with undo) (slice 14: permanent sort by title/artist/album/year/duration/rating/BPM/genre; undo pending)
-- [ ] Filter within playlist (slice 14: diacritics-insensitive filter engine in `music-playlist-tools`; playlist-detail UI pending)
+- [x] Sort playlist by field (permanent reorder with undo) — sort returns undo snapshot (slice 37; fields slice 14)
+- [x] Filter within playlist — diacritics-insensitive, Playlist pages UI (slice 37)
 - [x] Playlist total duration, track count, size (slice 14: stats readout with lossless + duplicate counts)
 - [x] Export playlist (M3U8, XSPF, CSV, JSON) (slice 14: plus PLS; smart playlists export their resolved tracks)
 - [ ] Import playlist from file/URL/text tracklist with matching report (slice 14: file + pasted text with preview report; URL fetch pending)
-- [ ] Collaborative playlists (other accounts add/remove, activity log)
-- [ ] Public/private playlist visibility
+- [x] Collaborative playlists (other accounts add/remove, activity log) — editor/viewer collaborators, activity + history (slice 37)
+- [x] Public/private playlist visibility — details flag (slice 37; share links slice 17)
 - [ ] Playlist sharing link (read-only web view where exposed)
-- [ ] Pin playlist to sidebar/home
-- [ ] Playlist artwork auto-collage (slice 14: up-to-4 artwork collage in Playlist tools stats; playlist page pending)
-- [ ] Enhance playlist (suggested additions from library, accept/reject)
-- [ ] Playlist radio (endless similar tracks from playlist seed)
-- [ ] Recover deleted playlist (trash, 30 days)
-- [ ] Playlist version history
+- [x] Pin playlist to sidebar/home — pinned sort first (slice 37)
+- [x] Playlist artwork auto-collage — up-to-4 on playlist page, custom cover wins (slice 37)
+- [x] Enhance playlist (suggested additions from library, accept/reject) — scored with reasons (slice 37)
+- [x] Playlist radio (endless similar tracks from playlist seed) — seed + similar queue (slice 37)
+- [x] Recover deleted playlist (trash, 30 days) — delete trashes, restore/purge (slice 37)
+- [x] Playlist version history — snapshots with diff + restore (slice 37)
 
 ## Smart playlists & rules
 

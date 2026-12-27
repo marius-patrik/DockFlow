@@ -4225,3 +4225,11 @@ Older entries: `docs/maintenance-log-archive.md`.
   `music.browsingArtists/albumPage/artistPage/genrePage/
   composerPage/folderTree/browsingColumns` auto-MCP, Pages section,
   EN/CS/SK. 11 boxes flipped (299/189).
+- 2026-12-27: Music slice 37 playlist depth: details model
+  (description/cover/folder/pinned/visibility/trash/collaborators/
+  history/activity, `details` jsonb, db:push on merge), playlist
+  page + collage, folder tree, enhance, radio, multi-select
+  remove/move, add-selection, sort undo (`music-playlist-depth.ts`),
+  18 `music.playlist*`/`enhancePlaylist`/`collaborativePlaylists`
+  auto-MCP procedures, Playlist pages section, EN/CS/SK.
+  15 boxes flipped (314/174).

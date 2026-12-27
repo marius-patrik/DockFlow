@@ -16,6 +16,12 @@ export const WHATS_NEW: WhatsNewEntry[] = [
   {
     date: '2026-12-27',
     title:
+      'Music → Playlist pages: folders and pinned playlists, cover collage or custom cover, descriptions, collaborators who can edit, enhance suggestions, playlist radio, trash with recovery and version history',
+    surface: 'Music → Playlist pages',
+  },
+  {
+    date: '2026-12-27',
+    title:
       'Music → Pages: album, artist, genre and composer pages over your library, album-vs-track artist toggle, filter chips, column chooser, grid density, alphabet scrubber and a playable folders tree',
     surface: 'Music → Pages',
   },
