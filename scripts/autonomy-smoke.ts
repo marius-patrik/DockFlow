@@ -7,6 +7,7 @@ import { existsSync, mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:
 import { tmpdir } from 'node:os';
 import path from 'node:path';
 import { classifyFailure, findTestWeakening, fingerprint } from './ci-classify';
+import { isRankable, parseNumstat, scoreHotspots } from './hotspot-rank';
 import { checkFile } from './import-boundaries';
 import { classifyRisk } from './risk-tier';
 import { credentialFilenameRule, scanText } from './secret-scan';
@@ -264,6 +265,35 @@ check(
       classifyWorktree({ ...base, merged: true, dirty: true, ageDays: 0 }) === 'merged-dirty' &&
       classifyWorktree({ ...base, merged: false, dirty: null, ageDays: 9 }) === 'stale',
   );
+}
+// Hotspot rank (autonomy Debt): churn x complexity x coverage gap
+{
+  const churn = parseNumstat('commit\n5\t1\tsrc/a.ts\ncommit\n2\t2\tsrc/a.ts');
+  check(
+    'hotspot churn parses',
+    churn.get('src/a.ts')?.commits === 2 && churn.get('src/a.ts')?.changedLines === 10,
+  );
+  check(
+    'hotspot excludes vendor',
+    !isRankable('src/components/hairline/x.ts') && isRankable('src/lib/x.ts'),
+  );
+  const ranked = scoreHotspots([
+    {
+      path: 'src/calm.ts',
+      lines: 100,
+      branches: 10,
+      churn: { commits: 1, changedLines: 5 },
+      testReferenced: false,
+    },
+    {
+      path: 'src/hot.ts',
+      lines: 100,
+      branches: 10,
+      churn: { commits: 20, changedLines: 2000 },
+      testReferenced: false,
+    },
+  ]);
+  check('hotspot ranks churny untested first', ranked[0]?.path === 'src/hot.ts');
 }
 
 if (failures) {

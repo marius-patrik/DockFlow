@@ -5184,3 +5184,11 @@ Older entries: `docs/maintenance-log-archive.md`.
 
 - 2026-12-27: Vector slice 30 §24 accessibility depth: keyboard nav stops (layer-panel Tab order, wrap, letter jump), accessibility tree (roles/names/decorative), EN/CS/SK announcements (selection position/tool/colour/transform/artboard/layer/severity/comment/anchor), alt-text audit, 5 contrast presets + guide-colour validation, keyboard anchor/handle editing, comment-pin list; `accessibilityCatalogue`/`accessibilityOp` auto-MCP; WorkspacePanel Accessibility section; unit 7/7, illustrator-smoke all ok; parity 442→449 checked / 265 open.
 - 2026-12-27: Vector slice 31 §25 i18n EN/CS/SK: term catalogue, locale format/parse, smart quotes, spell/hyphenate, collation, QWERTZ display, language metadata, RTL detection (`src/lib/illustrator/i18n.ts`, `illustrator.i18nCatalogue/i18nOp` auto-MCP, WorkspacePanel Language section, vectorI18n keys); 9 parity boxes flipped (458 checked / 256 open).
+- 2026-12-27: Autonomy hotspot rank (plan item 12):
+  `scripts/hotspot-rank.ts` ranks tracked src/scripts TS by churn
+  (commits + changed lines) × complexity (size + branch density) ×
+  coverage gap (no unit-test import reference = 1, referenced =
+  0.35); vendor/generated/test/smoke excluded, `--days/--limit/
+  --json`. Picker for the 1-in-5 debt slots; first run:
+  IllustratorPanel, `src/lib/layout.ts`, `src/server/sheet-calc.ts`.
+  Unit tests 5/5, autonomy-smoke checks added.

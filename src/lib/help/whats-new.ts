@@ -241,6 +241,12 @@ export const WHATS_NEW: WhatsNewEntry[] = [
   {
     date: '2026-12-27',
     title:
+      'Debt work now has a picker: files are ranked by how often they change, how branchy they are, and whether any unit test touches them, so refactoring slots go to the real hotspots first',
+    surface: 'Autonomy',
+  },
+  {
+    date: '2026-12-27',
+    title:
       'PCB design blocks: save a schematic selection or whole sheet as a reusable block with preview, keep a project/account block library with search and JSON export/import, place instances with fresh references and per-instance field values, clean up dangling wires and labels with a report, and align off-grid items to the grid',
     surface: 'PCB',
   },
