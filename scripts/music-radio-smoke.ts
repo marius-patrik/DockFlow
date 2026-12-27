@@ -14,7 +14,10 @@ import {
 } from '../src/lib/music-radio';
 
 // URL validation: http(s) only, no embedded credentials.
-assert.equal(normalizeRadioUrl('https://ice.example.com/radio.mp3'), 'https://ice.example.com/radio.mp3');
+assert.equal(
+  normalizeRadioUrl('https://ice.example.com/radio.mp3'),
+  'https://ice.example.com/radio.mp3',
+);
 assert.equal(normalizeRadioUrl('ftp://ice.example.com/radio'), null);
 assert.equal(normalizeRadioUrl('https://user:pass@ice.example.com/radio'), null);
 assert.equal(normalizeRadioUrl('not a url'), null);
@@ -39,15 +42,33 @@ assert.equal(normalizeRadioStation({ name: '', streamUrl: 'https://x.example.com
 // Radio Browser mapping + dedupe keeps the most-clicked duplicate.
 const directory = [
   parseRadioBrowserStation({
-    stationuuid: 'a', name: 'Jazz FM', url: 'https://old.example.com/jazz',
-    url_resolved: 'https://ice.example.com/jazz', homepage: 'https://jazz.example.com',
-    favicon: '', country: 'Slovakia', language: 'slovak', tags: 'jazz,smooth',
-    codec: 'MP3', bitrate: 128, votes: 10, clickcount: 100, lastcheckok: 1,
+    stationuuid: 'a',
+    name: 'Jazz FM',
+    url: 'https://old.example.com/jazz',
+    url_resolved: 'https://ice.example.com/jazz',
+    homepage: 'https://jazz.example.com',
+    favicon: '',
+    country: 'Slovakia',
+    language: 'slovak',
+    tags: 'jazz,smooth',
+    codec: 'MP3',
+    bitrate: 128,
+    votes: 10,
+    clickcount: 100,
+    lastcheckok: 1,
   }),
   parseRadioBrowserStation({
-    stationuuid: 'b', name: 'Jazz FM mirror', url_resolved: 'https://ice.example.com/jazz',
-    country: 'Slovakia', language: 'slovak', tags: 'jazz', codec: 'MP3', bitrate: 128,
-    votes: 1, clickcount: 5, lastcheckok: 1,
+    stationuuid: 'b',
+    name: 'Jazz FM mirror',
+    url_resolved: 'https://ice.example.com/jazz',
+    country: 'Slovakia',
+    language: 'slovak',
+    tags: 'jazz',
+    codec: 'MP3',
+    bitrate: 128,
+    votes: 1,
+    clickcount: 5,
+    lastcheckok: 1,
   }),
   parseRadioBrowserStation({ name: 'Broken', url_resolved: 'gopher://nope' }),
 ].filter((entry): entry is NonNullable<typeof entry> => Boolean(entry));
@@ -65,7 +86,9 @@ assert.equal(params.get('limit'), '100');
 
 // PLS / M3U playlist extraction.
 assert.equal(
-  streamUrlFromPlaylist('[playlist]\nNumberOfEntries=1\nFile1=https://ice.example.com/a.mp3\nTitle1=A'),
+  streamUrlFromPlaylist(
+    '[playlist]\nNumberOfEntries=1\nFile1=https://ice.example.com/a.mp3\nTitle1=A',
+  ),
   'https://ice.example.com/a.mp3',
 );
 assert.equal(
@@ -96,7 +119,10 @@ const sorted = sortSavedStations([
   { id: 2, name: 'Alpha', favourite: true, lastPlayedAt: null, playCount: 0 },
   { id: 3, name: 'Gamma', favourite: false, lastPlayedAt: '2026-12-27T12:00:00Z', playCount: 2 },
 ]);
-assert.deepEqual(sorted.map((entry) => entry.id), [2, 3, 1]);
+assert.deepEqual(
+  sorted.map((entry) => entry.id),
+  [2, 3, 1],
+);
 
 // MCP projection: radio procedures ride the music router.
 process.env.DATABASE_URL ??= 'postgres://dockflow:dockflow@127.0.0.1:5432/dockflow';

@@ -60,17 +60,14 @@ async function searchRadioBrowser(filters: {
   let lastError = 'Radio Browser directory unavailable';
   for (const host of RADIO_BROWSER_HOSTS) {
     try {
-      const result = await fetchUpstream(
-        `${host}/json/stations/search?${params.toString()}`,
-        {
-          headers: [
-            ['accept', 'application/json'],
-            ['user-agent', 'Dockflow/0.1 (music radio)'],
-          ],
-          maxBytes: 4 * 1024 * 1024,
-          timeoutMs: 15_000,
-        },
-      );
+      const result = await fetchUpstream(`${host}/json/stations/search?${params.toString()}`, {
+        headers: [
+          ['accept', 'application/json'],
+          ['user-agent', 'Dockflow/0.1 (music radio)'],
+        ],
+        maxBytes: 4 * 1024 * 1024,
+        timeoutMs: 15_000,
+      });
       if (result.status < 200 || result.status >= 300) {
         lastError = `Radio Browser returned ${result.status}`;
         continue;
@@ -167,10 +164,7 @@ export const musicRadioProcedures = {
       .select()
       .from(musicStations)
       .where(
-        and(
-          eq(musicStations.userId, ctx.session.user.id),
-          eq(musicStations.streamUrl, streamUrl),
-        ),
+        and(eq(musicStations.userId, ctx.session.user.id), eq(musicStations.streamUrl, streamUrl)),
       )
       .limit(1);
     if (existing) return { ...existing, hls: isHlsStream(existing.streamUrl), existed: true };
@@ -234,7 +228,13 @@ export const musicRadioProcedures = {
     .query(async ({ ctx, input }) => {
       const station = await ownedStation(ctx.session.user.id, input.id);
       if (isHlsStream(station.streamUrl)) {
-        return { station: station.name, title: null, artist: '', codec: station.codec, bitrate: station.bitrate };
+        return {
+          station: station.name,
+          title: null,
+          artist: '',
+          codec: station.codec,
+          bitrate: station.bitrate,
+        };
       }
       try {
         const result = await fetchUpstream(station.streamUrl, {
@@ -258,7 +258,13 @@ export const musicRadioProcedures = {
           bitrate: Number(headers.get('icy-br')) || station.bitrate,
         };
       } catch {
-        return { station: station.name, title: null, artist: '', codec: station.codec, bitrate: station.bitrate };
+        return {
+          station: station.name,
+          title: null,
+          artist: '',
+          codec: station.codec,
+          bitrate: station.bitrate,
+        };
       }
     }),
 };
@@ -279,9 +285,7 @@ export async function handleMusicRadioStream(request: Request): Promise<Response
   const [station] = await db
     .select()
     .from(musicStations)
-    .where(
-      and(eq(musicStations.id, Number(match[1])), eq(musicStations.userId, session.user.id)),
-    )
+    .where(and(eq(musicStations.id, Number(match[1])), eq(musicStations.userId, session.user.id)))
     .limit(1);
   if (!station) return Response.json({ error: 'station not found' }, { status: 404 });
 

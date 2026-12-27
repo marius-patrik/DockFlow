@@ -31,6 +31,7 @@ import {
 import { MusicMetadataEditor } from '@/components/music/music-metadata-editor';
 import { MusicPlaybackControls } from '@/components/music/music-playback-controls';
 import { MusicPlaylistView, MusicQueueView } from '@/components/music/music-queue-playlist-views';
+import { MusicRadioView, type PlayableStation } from '@/components/music/music-radio-view';
 import {
   MusicSmartPlaylistBuilder,
   MusicSmartPlaylistTemplates,
@@ -66,6 +67,8 @@ import { useTRPC } from '@/lib/trpc';
 
 interface Playable {
   trackId?: number | null;
+  stationId?: number;
+  live?: boolean;
   title: string;
   artist: string;
   album?: string;
@@ -101,9 +104,9 @@ export function MusicPanel() {
   const fileRef = useRef<HTMLInputElement | null>(null);
   const [residency, setResidency] = useState<'client' | 'server'>('server');
   const [queue, setQueue] = useState<MusicQueueState>(emptyQueue);
-  const [view, setView] = useState<'browse' | 'queue' | 'stats' | MusicLibrarySection | number>(
-    'browse',
-  );
+  const [view, setView] = useState<
+    'browse' | 'queue' | 'stats' | 'radio' | MusicLibrarySection | number
+  >('browse');
   const [positionMs, setPositionMs] = useState(0);
   const [prefs, setPrefs] = useState<PlaybackPrefs>(() =>
     parsePlaybackPrefs(localStorage.getItem('dockflow.music.playback')),
@@ -157,6 +160,7 @@ export function MusicPanel() {
   const addToPlaylist = useMutation(trpc.music.addToPlaylist.mutationOptions());
   const persistQueue = useMutation(trpc.music.setQueue.mutationOptions());
   const recordPlay = useMutation(trpc.music.recordPlay.mutationOptions());
+  const recordRadioPlay = useMutation(trpc.music.radioRecordPlay.mutationOptions());
   const exportLibrary = useMutation(trpc.music.exportLibrary.mutationOptions());
   const exportHistory = useMutation(trpc.music.exportHistory.mutationOptions());
   const deleteHistory = useMutation(trpc.music.deleteHistory.mutationOptions());
@@ -282,7 +286,7 @@ export function MusicPanel() {
       setNowPlaying(track);
       setPositionMs(0);
       setAbLoop({ aSec: null, bSec: null });
-      if (!privateRef.current)
+      if (!track.live && !privateRef.current)
         recordRef.current({
           trackId: track.trackId ?? null,
           title: track.title,
@@ -291,7 +295,7 @@ export function MusicPanel() {
           artworkUrl: track.artworkUrl ?? null,
           contextLabel: '',
         });
-      setLyricsFor({ artist: track.artist, title: track.title });
+      setLyricsFor(track.live ? null : { artist: track.artist, title: track.title });
       requestAnimationFrame(() => {
         ensureGraph();
         void graphRef.current?.ctx.resume();
@@ -356,6 +360,26 @@ export function MusicPanel() {
     },
     [libraryById, play],
   );
+
+  /** Live radio: HLS plays direct, Icecast/Shoutcast via the same-origin
+   *  proxy so CORS never silences the EQ graph. */
+  const playStation = (station: PlayableStation) => {
+    recordRadioPlay.mutate(
+      { id: station.id, recordHistory: !privateMode },
+      {
+        onSuccess: () =>
+          queryClient.invalidateQueries({ queryKey: trpc.music.radioStations.queryKey() }),
+      },
+    );
+    play({
+      stationId: station.id,
+      live: true,
+      title: station.name,
+      artist: t('music.radioLive'),
+      artworkUrl: station.favicon || null,
+      url: station.hls ? station.streamUrl : `/api/music/radio/${station.id}`,
+    });
+  };
 
   /** Replace the queue with a context (library/playlist) and play from index. */
   const playContext = (items: MusicQueueItem[], index: number, contextLabel: string) => {
@@ -615,6 +639,7 @@ export function MusicPanel() {
               'years',
               'favourites',
               'recent',
+              'radio',
               'stats',
             ] as const
           ).map((section) => (
@@ -734,9 +759,13 @@ export function MusicPanel() {
                 onError={() => {
                   setBuffering(false);
                   toast.add({ type: 'error', title: t('music.playbackError') });
-                  if (queue.items.length > 1) stepQueue(1, true);
+                  if (!nowPlaying.live && queue.items.length > 1) stepQueue(1, true);
                 }}
                 onEnded={() => {
+                  if (nowPlaying.live) {
+                    setPlaying(false);
+                    return;
+                  }
                   if (sleepTimer?.kind === 'end-of-track') {
                     setSleepTimer(null);
                     setPlaying(false);
@@ -876,6 +905,12 @@ export function MusicPanel() {
           />
         )}
 
+        {view === 'radio' && (
+          <MusicRadioView
+            onPlayStation={playStation}
+            nowPlayingStationId={nowPlaying?.live ? (nowPlaying.stationId ?? null) : null}
+          />
+        )}
         {view === 'stats' && (
           <MusicStatsView
             data={statistics.data}

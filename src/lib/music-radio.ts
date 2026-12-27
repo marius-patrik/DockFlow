@@ -133,9 +133,7 @@ export function radioBrowserSearchParams(filters: RadioSearchFilters): URLSearch
 }
 
 /** Dedupe directory results by stream URL, keeping the most-clicked. */
-export function dedupeRadioStations(
-  stations: RadioDirectoryStation[],
-): RadioDirectoryStation[] {
+export function dedupeRadioStations(stations: RadioDirectoryStation[]): RadioDirectoryStation[] {
   const byUrl = new Map<string, RadioDirectoryStation>();
   for (const station of stations) {
     const existing = byUrl.get(station.streamUrl);
