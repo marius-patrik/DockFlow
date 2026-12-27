@@ -1,5 +1,4 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
-import type { TRPCOptionsProxy } from '@trpc/tanstack-react-query';
 import {
   Disc3,
   Download,
@@ -37,17 +36,6 @@ import {
 } from '@/lib/music-queue';
 import { useToolbarContributions } from '@/lib/toolbar';
 import { useTRPC } from '@/lib/trpc';
-import type { musicRouter } from '@/server/music';
-import type { t as serverRouterFactory } from '@/server/procedure';
-
-/**
- * musicRouter (src/server/music.ts) is not mounted on AppRouter yet, so the
- * shared useTRPC proxy type has no `music` branch. Type the same runtime
- * proxy against the music router directly for full procedure types; delete
- * this shim once `music: musicRouter` lands in src/server/trpc.ts.
- */
-type MusicAppRouter = ReturnType<typeof serverRouterFactory.router<{ music: typeof musicRouter }>>;
-type MusicTRPC = TRPCOptionsProxy<MusicAppRouter>;
 
 interface Playable {
   title: string;
@@ -65,7 +53,7 @@ function formatDuration(ms: number | null | undefined): string {
 
 export function MusicPanel() {
   const { t } = useTranslation();
-  const trpc = useTRPC() as unknown as MusicTRPC;
+  const trpc = useTRPC();
   const queryClient = useQueryClient();
   const { data: session } = useSession();
   const [query, setQuery] = useState('');

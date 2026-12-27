@@ -20,8 +20,8 @@ import { filesRouter } from './files';
 import { gitRouter } from './git';
 import { githubProcedures } from './github';
 import { githubActionsProcedures } from './github-actions';
-import { githubSocialProcedures } from './github-social';
 import { githubAuthRouter } from './github-auth';
+import { githubSocialProcedures } from './github-social';
 import { hostsRouter } from './hosts';
 import { illustratorRouter } from './illustrator';
 import { imageRouter } from './image';
@@ -29,6 +29,7 @@ import { keychainRouter } from './keychain';
 import { kicadRouter } from './kicad';
 import { lspRouter } from './lsp/router';
 import { mcpRouter } from './mcp/router';
+import { musicRouter } from './music';
 import { pdfRouter } from './pdf';
 import { percyRouter } from './percy';
 import { presentationsRouter } from './presentations';
@@ -82,6 +83,7 @@ export const appRouter = t.router({
   image: imageRouter,
   pdf: pdfRouter,
   video: videoRouter,
+  music: musicRouter,
   layouts: t.router({
     get: protectedProcedure.query(async ({ ctx }) => {
       const db = requireDb();
