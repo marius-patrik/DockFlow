@@ -44,7 +44,11 @@ async function fetchJson(url: string): Promise<unknown> {
   if (result.status < 200 || result.status >= 300) {
     throw new Error(`Upstream returned ${result.status}`);
   }
-  return JSON.parse(new TextDecoder().decode(result.body)) as unknown;
+  const parsed = JSON.parse(new TextDecoder().decode(result.body)) as unknown;
+  const upstreamError =
+    parsed && typeof parsed === 'object' ? (parsed as { error?: unknown }).error : null;
+  if (typeof upstreamError === 'string' && upstreamError) throw new Error(upstreamError);
+  return parsed;
 }
 
 function jamendoClientId(): string {

@@ -229,7 +229,8 @@ export function archiveSearchParams(input: {
   ]) {
     params.append('fl[]', field);
   }
-  params.append('sort[]', input.browse || !q ? 'downloads desc' : 'score desc');
+  // Relevance is Archive's default; explicit 'score' sort is rejected.
+  if (input.browse || !q) params.append('sort[]', 'downloads desc');
   return params;
 }
 
