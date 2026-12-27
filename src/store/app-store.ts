@@ -42,7 +42,7 @@ export interface LayoutBlob {
   };
 }
 
-export type OmnibarLocation = 'header' | 'statusbar' | 'sidebar' | 'hidden' | 'floating';
+export type OmnibarLocation = 'header' | 'statusbar' | 'activity-bar' | 'hidden' | 'floating';
 
 /** Active repo (repo selector, docs/plans/repo-selector.md). */
 export interface ActiveRepo {

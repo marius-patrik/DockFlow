@@ -869,9 +869,9 @@ const PinnedPanelsEditor = memo(function PinnedPanelsEditor() {
       <div>
         <h3 className="text-sm font-medium">Pinned panels</h3>
         <p className="text-sm text-muted-foreground">
-          Pinned apps appear in this order on the chosen surface — sidebar, activity bar, floating
-          dock or edge dock. Drag them there to reorder, or use the arrows. Unpinned panels still
-          open from the command palette and menus.
+          Pinned apps appear in this order on the chosen surface — sidebar, activity bar (bottom
+          placement is the taskbar) or floating dock. Drag them there to reorder, or use the arrows.
+          Unpinned panels still open from the command palette and menus.
         </p>
       </div>
       <div className="flex items-center gap-2">

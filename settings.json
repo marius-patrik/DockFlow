@@ -126,7 +126,7 @@
         },
         {
           "default": "statusbar",
-          "description": "Where the command palette button lives. Applies immediately. Seeds the shell layout; once you edit the shell layout (View \u2192 Edit shell layout) the layout wins.",
+          "description": "Where the omnibar lives. Activity bar puts it in the pinned-apps surface (search field in a horizontal bar, search button in a vertical one, field above the sidebar pinned list). Applies immediately. Seeds the shell layout; once you edit the shell layout (View \u2192 Edit shell layout) the layout wins.",
           "key": "general.omnibarLocation",
           "label": "Omnibar location",
           "options": [
@@ -139,8 +139,8 @@
               "value": "statusbar"
             },
             {
-              "label": "Sidebar",
-              "value": "sidebar"
+              "label": "Activity bar",
+              "value": "activity-bar"
             },
             {
               "label": "Floating (draggable)",
@@ -318,7 +318,7 @@
         {
           "key": "general.pinnedPlacement",
           "label": "Pinned apps placement",
-          "description": "Where pinned apps live: in the sidebar, a VS Code-style activity bar, a macOS-style floating dock, or a Windows taskbar-style edge dock. Layout themes set this (VS Code activity bar, macOS floating dock, Windows edge dock, Dockflow sidebar); your choice overrides. Applies immediately.",
+          "description": "Where pinned apps live: in the sidebar, an activity bar (side/top/bottom; bottom is the Windows taskbar look), or a macOS-style floating dock. Layout themes set this (VS Code activity bar, macOS floating dock, Windows bottom activity bar, Dockflow sidebar); your choice overrides. Applies immediately.",
           "type": "select",
           "default": "sidebar",
           "options": [
@@ -345,10 +345,6 @@
             {
               "label": "Floating dock",
               "value": "dock-floating"
-            },
-            {
-              "label": "Edge dock (taskbar)",
-              "value": "dock-edge"
             }
           ]
         },
@@ -370,9 +366,33 @@
           ]
         },
         {
+          "key": "general.activityBarAlign",
+          "label": "Activity bar alignment",
+          "description": "Horizontal activity bar: pinned apps at the start, or centred (Windows taskbar-style, omnibar/start button stay at the leading edge).",
+          "type": "select",
+          "default": "start",
+          "options": [
+            {
+              "label": "Start",
+              "value": "start"
+            },
+            {
+              "label": "Centre",
+              "value": "center"
+            }
+          ]
+        },
+        {
+          "key": "general.activityBarStartButton",
+          "label": "Activity bar start button",
+          "description": "Show an app-grid button at the leading edge of a horizontal activity bar that opens the command palette (Windows Start-style).",
+          "type": "boolean",
+          "default": false
+        },
+        {
           "key": "general.pinnedDockPosition",
           "label": "Dock position",
-          "description": "Which edge the floating dock / edge dock sits on.",
+          "description": "Which edge the floating dock sits on.",
           "type": "select",
           "default": "bottom",
           "options": [
@@ -409,8 +429,8 @@
         },
         {
           "key": "general.pinnedDockLabels",
-          "label": "Edge dock labels",
-          "description": "Show app names next to icons in the bottom edge dock, taskbar-style.",
+          "label": "Activity bar labels",
+          "description": "Show app names next to icons in a horizontal activity bar, taskbar-style.",
           "type": "boolean",
           "default": false
         },
@@ -1008,9 +1028,7 @@
           "type": "boolean"
         },
         {
-          "default": [
-            "80"
-          ],
+          "default": ["80"],
           "description": "Column guides to show in the editor.",
           "key": "editor.rulers",
           "label": "Rulers",

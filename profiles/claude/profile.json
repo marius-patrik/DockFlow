@@ -1,0 +1,6 @@
+{
+  "id": "claude",
+  "label": "Claude",
+  "description": "Claude-style warm layout and clay accent.",
+  "stack": ["layout", "color", "ui-icons", "file-icons", "context-menu"]
+}

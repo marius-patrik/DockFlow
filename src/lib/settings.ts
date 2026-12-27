@@ -406,10 +406,14 @@ export function applySettings(values: SettingsValues): void {
   }
 
   const omnibar = values['general.omnibarLocation'];
-  if (
+  // 'sidebar' was replaced by 'activity-bar' (the omnibar lives in the
+  // pinned-apps surface, whichever placement that is).
+  if (omnibar === 'sidebar') {
+    store.setOmnibarLocation('activity-bar');
+  } else if (
     omnibar === 'header' ||
     omnibar === 'statusbar' ||
-    omnibar === 'sidebar' ||
+    omnibar === 'activity-bar' ||
     omnibar === 'hidden' ||
     omnibar === 'floating'
   ) {

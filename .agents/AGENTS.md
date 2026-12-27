@@ -275,15 +275,21 @@ medians (`scripts/latency-check.ts`, 4x regression gate).
   config persisted `general.shellLayout`; seeded from location settings
   until first edit.
 - Pinned apps placement (`general.pinnedPlacement`, ADR-0025): sidebar |
-  activity-bar (left/right, independent of main sidebar) | dock-floating
-  (macOS, bottom/left/right, magnification setting) | dock-edge (Windows
-  taskbar, bottom/left/right, labels setting); size setting shared.
+  activity-bar (left/right/top/bottom/hidden, independent of main
+  sidebar) | dock-floating (macOS, bottom/left/right, magnification
+  setting). The Windows taskbar is the bottom activity bar with
+  `general.activityBarAlign: center`, `general.activityBarStartButton`,
+  labels setting and `--activitybar-*` geometry — general options, no
+  taskbar/edge-dock component (stored `dock-edge` migrates to
+  `activity-bar-bottom`). Omnibar location `activity-bar` (replaced
+  `sidebar`) renders the search field/button inside the pinned surface.
   Surfaces in `src/components/PinnedApps.tsx` share button/badges/
   drag-reorder/context actions (`pinned-app` target, Placement submenu)
   and `data-highlight-active`; `pinned-list` shell element is the sidebar
   surface (placeholder in edit mode otherwise, inspector carries the
   placement selects). Profile defaults: VS Code activity bar, macOS
-  floating dock, Windows edge dock, Dockflow/Claude/ChatGPT sidebar.
+  floating dock, Windows bottom activity bar (titlebar+statusbar hidden
+  via `hiddenRegions`), Dockflow/Claude/ChatGPT sidebar.
 - Sidebar lower section (element id `file-tree`): header dropdown
   switches Files / Source Control / GitHub / Outline / Search
   (`general.sidebarSection`, `src/components/SidebarSection.tsx`).

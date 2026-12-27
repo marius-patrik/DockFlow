@@ -27,12 +27,17 @@ import {
   useActiveOmnibarContribution,
   useOmnibarMode,
 } from '@/lib/omnibar';
+import { useSetting } from '@/lib/settings';
 import { isShellElementPlaced, type ShellRegionId } from '@/lib/shell-layout';
 import { useAppStore } from '@/store/app-store';
 
 /**
- * The omnibar in its placements (header/titlebar, statusbar, sidebar,
- * floating, hidden), chosen by `general.omnibarLocation` / shell layout.
+ * The omnibar in its placements (header/titlebar, statusbar, activity
+ * bar, floating, hidden), chosen by `general.omnibarLocation` / shell
+ * layout. 'activity-bar' renders inside the pinned-apps surface
+ * (horizontal bar = search field in the taskbar row, vertical bar =
+ * search button, sidebar list = field above the pinned apps); it
+ * replaced the old 'sidebar' location.
  *
  * The bar is driven by the active panel's omnibar contribution
  * (lib/omnibar.ts): placeholder, mode chip, value, suggestions, submit.
@@ -41,7 +46,7 @@ import { useAppStore } from '@/store/app-store';
  * also opens the palette explicitly; Escape returns to the panel input).
  */
 
-type OmnibarVariant = 'header' | 'statusbar' | 'sidebar' | 'floating';
+type OmnibarVariant = 'header' | 'statusbar' | 'activity-bar' | 'floating';
 
 function usePaletteBinding(): string {
   useKeybindingsVersion();
@@ -58,6 +63,7 @@ function SuggestionIcon({ icon }: { icon: OmnibarSuggestion['icon'] }) {
 }
 
 function OmnibarBar({ variant }: { variant: OmnibarVariant }) {
+  const pinnedPlacement = useSetting<string>('general.pinnedPlacement');
   const { t } = useTranslation();
   const binding = usePaletteBinding();
   const active = useActiveOmnibarContribution();
@@ -264,7 +270,7 @@ function OmnibarBar({ variant }: { variant: OmnibarVariant }) {
       'h-[var(--chrome-element-height)] w-96 max-w-full grow shrink basis-auto',
     variant === 'statusbar' &&
       'h-[var(--chrome-element-height)] w-72 max-w-full grow shrink basis-auto',
-    variant === 'sidebar' && 'h-[var(--chrome-element-height)] w-full',
+    variant === 'activity-bar' && 'h-[var(--chrome-element-height)] w-full',
     variant === 'floating' &&
       'h-[calc(var(--chrome-element-height)+2*var(--shell-spacing))] min-w-0 flex-1 border-0 bg-transparent px-[var(--shell-spacing)] focus-within:ring-0',
     multiline && 'h-auto items-end py-[calc(var(--shell-spacing)-1px)]',
@@ -438,7 +444,10 @@ function OmnibarBar({ variant }: { variant: OmnibarVariant }) {
           aria-label={contribution.modeLabel}
           className={cn(
             'absolute left-0 z-50 max-h-80 overflow-y-auto rounded-xl border border-border bg-popover p-1 text-popover-foreground shadow-lg',
-            variant === 'statusbar' ? 'bottom-full mb-1' : 'top-full mt-1',
+            variant === 'statusbar' ||
+              (variant === 'activity-bar' && pinnedPlacement === 'activity-bar-bottom')
+              ? 'bottom-full mb-1'
+              : 'top-full mt-1',
             'w-full min-w-72 max-w-[90vw]',
           )}
         >
@@ -508,13 +517,13 @@ export function StatusBarOmnibar() {
   return <OmnibarBar variant="statusbar" />;
 }
 
-function SidebarOmnibarBar() {
+function ActivityBarOmnibarField({ inSidebar = false }: { inSidebar?: boolean }) {
   const { t } = useTranslation();
   const binding = usePaletteBinding();
   const { state } = useSidebar();
   const active = useActiveOmnibarContribution();
   const { mode } = useOmnibarMode();
-  if (state === 'collapsed') {
+  if (inSidebar && state === 'collapsed') {
     // Icon-width sidebar: no room for an input, degrade to a button that
     // opens the palette (panel input returns when the sidebar expands).
     const Icon = mode === 'panel' ? (active?.contribution.icon ?? Search) : Search;
@@ -532,13 +541,54 @@ function SidebarOmnibarBar() {
       </SidebarMenu>
     );
   }
-  return <OmnibarBar variant="sidebar" />;
+  return <OmnibarBar variant="activity-bar" />;
 }
 
-export function SidebarOmnibar() {
+/**
+ * Omnibar inside the pinned-apps surface (general customisation:
+ * `general.omnibarLocation: 'activity-bar'`). Horizontal surfaces get
+ * the search field (Windows taskbar search); the vertical activity
+ * bar gets a search button opening the palette. If the shell layout
+ * places an omnibar element explicitly, the layout wins.
+ */
+export function ActivityBarOmnibar({
+  orientation = 'horizontal',
+  inSidebar = false,
+}: {
+  orientation?: 'horizontal' | 'vertical';
+  /** Pinned surface is the sidebar list: field spans its width. */
+  inSidebar?: boolean;
+}) {
+  const { t } = useTranslation();
+  const binding = usePaletteBinding();
   const location = useAppStore((state) => state.omnibarLocation);
-  if (location !== 'sidebar') return null;
-  return <SidebarOmnibarBar />;
+  const omnibarPlaced = useAppStore(
+    (state) => state.shellLayoutCustomized && isShellElementPlaced(state.shellLayout, 'omnibar'),
+  );
+  if (location !== 'activity-bar' || omnibarPlaced) return null;
+  if (orientation === 'vertical') {
+    return (
+      <Tip content={`${t('search')} (${binding})`} side="right">
+        <button
+          type="button"
+          aria-label={t('search')}
+          onClick={openGlobalPalette}
+          className="flex shrink-0 items-center justify-center rounded-(--radius) text-shell-foreground transition-colors hover:bg-accent hover:text-accent-foreground"
+          style={{
+            width: 'var(--activitybar-button-size)',
+            height: 'var(--activitybar-button-size)',
+          }}
+        >
+          <Search size={20} animateOnHover />
+        </button>
+      </Tip>
+    );
+  }
+  return (
+    <div className={inSidebar ? 'w-full min-w-0' : 'w-56 min-w-0 shrink'}>
+      <ActivityBarOmnibarField inSidebar={inSidebar} />
+    </div>
+  );
 }
 
 const FLOATING_POS_KEY = 'dockflow-omnibar-pos';
@@ -625,7 +675,7 @@ export function FloatingOmnibar() {
 /** Omnibar as a shell-layout element, rendered for whichever region it
  * was placed in (location setting only seeds the initial placement). */
 export function ShellOmnibar({ region }: { region: ShellRegionId }) {
-  if (region === 'sidebar') return <SidebarOmnibarBar />;
+  if (region === 'sidebar') return <ActivityBarOmnibarField inSidebar />;
   if (region === 'statusbar') return <OmnibarBar variant="statusbar" />;
   return <OmnibarBar variant="header" />;
 }

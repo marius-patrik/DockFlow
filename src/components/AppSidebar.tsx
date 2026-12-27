@@ -2,6 +2,8 @@ import { ShellRegion } from '@/components/ShellLayout';
 import { Sidebar, SidebarRail, useSidebar } from '@/components/ui/sidebar';
 import { useKeyCommand } from '@/lib/keybindings';
 import { useSetting } from '@/lib/settings';
+import { isShellRegionHidden } from '@/lib/shell-layout';
+import { useAppStore } from '@/store/app-store';
 
 /**
  * Sidebar chrome: renders the sidebar region of the shell layout config
@@ -15,8 +17,8 @@ export function AppSidebar() {
   const statusbarPlacement = useSetting<string>('appearance.statusbarPlacement');
   const pinnedPlacement = useSetting<string>('general.pinnedPlacement');
   const pinnedActivityBarSide = useSetting<string>('general.pinnedActivityBarSide');
-  // The sidebar container is fixed to its window edge; a vertical pinned
-  // surface (activity bar / side edge dock) on the SAME edge sits in flow
+  // The sidebar container is fixed to its window edge; a vertical
+  // activity bar on the SAME edge sits in flow
   // beside it, so the fixed sidebar must start after it — otherwise it
   // paints over the activity bar (the VS Code profile bug: activity bar
   // rendered but completely hidden under the sidebar).
@@ -36,8 +38,14 @@ export function AppSidebar() {
     pinnedPlacement === 'activity-bar-bottom'
       ? 'var(--activitybar-horizontal-height, 35px)'
       : '0px';
-  const titlebarOffset = titlebarPlacement === 'inset' ? '0px' : 'var(--titlebar-height-px)';
-  const statusbarOffset = statusbarPlacement === 'inset' ? '0px' : 'var(--statusbar-height-px)';
+  const titlebarHidden = useAppStore((state) => isShellRegionHidden(state.shellLayout, 'titlebar'));
+  const statusbarHidden = useAppStore((state) =>
+    isShellRegionHidden(state.shellLayout, 'statusbar'),
+  );
+  const titlebarOffset =
+    titlebarPlacement === 'inset' || titlebarHidden ? '0px' : 'var(--titlebar-height-px)';
+  const statusbarOffset =
+    statusbarPlacement === 'inset' || statusbarHidden ? '0px' : 'var(--statusbar-height-px)';
 
   useKeyCommand({
     id: 'view.toggle-sidebar',

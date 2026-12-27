@@ -217,6 +217,8 @@ export const THEME_MANAGED_KEYS: readonly string[] = [
   'general.pinnedPanels',
   'general.pinnedPlacement',
   'general.pinnedActivityBarSide',
+  'general.activityBarAlign',
+  'general.activityBarStartButton',
   'general.pinnedDockPosition',
   'general.pinnedDockSize',
   'general.pinnedDockMagnification',

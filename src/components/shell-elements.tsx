@@ -40,7 +40,7 @@ import { getFileTreeActions } from '@/components/FileTree';
 import { GlobalToolbar } from '@/components/GlobalToolbar';
 import { ShellLanguageMenu } from '@/components/LanguageMenu';
 import { LocationSwitcher } from '@/components/LocationSwitcher';
-import { ShellOmnibar } from '@/components/Omnibar';
+import { ActivityBarOmnibar, ShellOmnibar } from '@/components/Omnibar';
 import { usePinnedDragReorder, usePinnedPlacement } from '@/components/PinnedApps';
 import { PANEL_ICONS } from '@/components/panel-icons';
 import { RepoSelector } from '@/components/RepoSelector';
@@ -531,6 +531,9 @@ function PinnedListElement({ region }: ShellElementProps) {
   return (
     <SidebarGroup className="w-full min-w-0 shrink-0 p-0">
       <SidebarGroupContent>
+        {/* Omnibar in the activity bar: with the sidebar placement the
+            pinned surface is this list, so the field sits above it. */}
+        <ActivityBarOmnibar inSidebar />
         <SidebarMenu>
           {pinned.map((id) => {
             const Icon = PANEL_ICONS[id];

@@ -1,8 +1,9 @@
 import { useQuery } from '@tanstack/react-query';
 import { ArrowDown, ArrowUp, PinOff } from 'lucide-react';
 import { type CSSProperties, useRef, useState } from 'react';
-import { LayoutGrid, Search, Settings } from '@/components/AnimatedIcon';
+import { LayoutGrid, Settings } from '@/components/AnimatedIcon';
 import { AccountMenu } from '@/components/AuthControls';
+import { ActivityBarOmnibar } from '@/components/Omnibar';
 import { PANEL_ICONS } from '@/components/panel-icons';
 import { Tip } from '@/components/Tip';
 import { useSession } from '@/lib/auth-client';
@@ -11,7 +12,7 @@ import { openPanel, PANEL_IDS, type PanelId, panelTitle, prefetchPanel } from '@
 import {
   isPinnedActivityBarSide,
   isPinnedDockPosition,
-  isPinnedPlacement,
+  normalizePinnedPlacement,
   PINNED_PLACEMENTS,
   type PinnedDockPosition,
   type PinnedPlacement,
@@ -25,9 +26,11 @@ import { useAppStore } from '@/store/app-store';
  * - sidebar: the pinned-list shell element (shell-elements.tsx)
  * - activity-bar: VS Code-style vertical icon bar on either edge,
  *   independent of the main sidebar's side
+ * - activity-bar-top/bottom: horizontal activity bar; bottom +
+ *   centred alignment + omnibar in the bar is the Windows taskbar
+ *   look — general customisation, no taskbar component
  * - dock-floating: macOS-style floating dock (bottom/left/right,
  *   optional magnification)
- * - dock-edge: Windows taskbar-style edge dock (bottom/left/right)
  *
  * Every surface shares this file's button, badges, drag-reorder and
  * context actions, and marks the active app with
@@ -36,7 +39,7 @@ import { useAppStore } from '@/store/app-store';
 
 export function usePinnedPlacement(): PinnedPlacement {
   const value = useSetting<string>('general.pinnedPlacement');
-  return isPinnedPlacement(value) ? value : 'sidebar';
+  return normalizePinnedPlacement(value);
 }
 
 function usePinnedApps() {
@@ -299,6 +302,7 @@ export function PinnedActivityBar() {
             : 0,
       }}
     >
+      <ActivityBarOmnibar orientation="vertical" />
       {pinned.map((id) => (
         <PinnedAppButton
           key={id}
@@ -416,80 +420,12 @@ export function PinnedFloatingDock() {
   );
 }
 
-/** Windows taskbar-style edge dock. Bottom renders full-width in flow;
- * left/right render in the shell row at their edge. */
-export function PinnedEdgeDock() {
-  const { position, size, labels } = useDockSettings();
-  const { activePanelId, panelIds, pinnedPanels, pinned, changedCount } = usePinnedApps();
-  const drag = usePinnedDragReorder(pinnedPanels);
-  const outline = useEditOutline();
-  const horizontal = position === 'bottom';
-  const tooltipSide = position === 'bottom' ? 'top' : position === 'left' ? 'right' : 'left';
-  const buttonSize = Math.max(36, size - 6);
-  return (
-    <nav
-      aria-label="Pinned apps taskbar"
-      data-pinned-surface="dock-edge"
-      data-shell-element="pinned-list"
-      className={`flex shrink-0 items-center gap-(--shell-spacing) bg-(--shell-background) ${
-        horizontal ? 'w-full flex-row justify-center' : 'flex-col'
-      } ${outline}`}
-      style={
-        horizontal
-          ? {
-              paddingInline: 'var(--shell-spacing)',
-              paddingTop: 0,
-              paddingBottom: 'var(--shell-spacing)',
-            }
-          : {
-              ...verticalSurfacePadding,
-              width: `calc(${buttonSize}px + var(--shell-spacing))`,
-              paddingLeft: position === 'left' ? 'var(--shell-spacing)' : 0,
-              paddingRight: position === 'right' ? 'var(--shell-spacing)' : 0,
-            }
-      }
-    >
-      <ExtraButton
-        label="Search / command palette"
-        tooltipSide={tooltipSide}
-        buttonSize={buttonSize}
-        onClick={() => window.dispatchEvent(new Event('dockflow:open-palette'))}
-      >
-        {horizontal ? <LayoutGrid size={20} animateOnHover /> : <Search size={20} animateOnHover />}
-      </ExtraButton>
-      {pinned.map((id) => (
-        <PinnedAppButton
-          key={id}
-          id={id}
-          active={activePanelId === id}
-          open={panelIds.includes(id)}
-          badge={id === 'git' ? changedCount : 0}
-          iconSize={20}
-          buttonSize={buttonSize}
-          tooltipSide={tooltipSide}
-          label={labels && horizontal}
-          dragging={drag.dragId === id}
-          dragProps={drag.propsFor(id)}
-        />
-      ))}
-      <ExtraButton
-        label="Settings"
-        tooltipSide={tooltipSide}
-        buttonSize={buttonSize}
-        onClick={() => openPanel('settings')}
-      >
-        <Settings size={20} animateOnHover />
-      </ExtraButton>
-    </nav>
-  );
-}
-
 /**
  * Always-mounted pinned surface host: registers context actions for
- * every placement, renders the floating dock (overlay) and the bottom
- * edge dock (in flow, placed by App between the shell row and the
- * status bar). Activity bar / vertical edge dock render in the shell
- * row from App so they take layout space at their edge.
+ * every placement, renders the floating dock (overlay) and the
+ * horizontal activity bars (in flow; bottom placement is the
+ * taskbar). The vertical activity bar renders in the shell row from
+ * App so it takes layout space at its edge.
  */
 /**
  * Horizontal activity bar (VS Code workbench.activityBar.location:
@@ -498,6 +434,9 @@ export function PinnedEdgeDock() {
  * --activitybar-button-size capped by the row height var.
  */
 export function PinnedActivityBarHorizontal({ position }: { position: 'top' | 'bottom' }) {
+  const align = useSetting<string>('general.activityBarAlign');
+  const startButton = useSetting<boolean>('general.activityBarStartButton');
+  const { labels } = useDockSettings();
   const { activePanelId, panelIds, pinnedPanels, pinned, changedCount } = usePinnedApps();
   const drag = usePinnedDragReorder(pinnedPanels);
   const outline = useEditOutline();
@@ -523,6 +462,18 @@ export function PinnedActivityBarHorizontal({ position }: { position: 'top' | 'b
             : undefined,
       }}
     >
+      <ActivityBarOmnibar />
+      {align === 'center' ? <div className="flex-1" /> : null}
+      {startButton ? (
+        <ExtraButton
+          label="Apps / command palette"
+          tooltipSide={position === 'top' ? 'bottom' : 'top'}
+          buttonSize="min(var(--activitybar-button-size), var(--activitybar-horizontal-height, 35px))"
+          onClick={() => window.dispatchEvent(new Event('dockflow:open-palette'))}
+        >
+          <LayoutGrid size={20} animateOnHover />
+        </ExtraButton>
+      ) : null}
       {pinned.map((id) => (
         <PinnedAppButton
           key={id}
@@ -533,6 +484,7 @@ export function PinnedActivityBarHorizontal({ position }: { position: 'top' | 'b
           iconSize={20}
           buttonSize="min(var(--activitybar-button-size), var(--activitybar-horizontal-height, 35px))"
           tooltipSide={position === 'top' ? 'bottom' : 'top'}
+          label={labels}
           dragging={drag.dragId === id}
           dragProps={drag.propsFor(id)}
         />
@@ -556,12 +508,10 @@ export function PinnedActivityBarHorizontal({ position }: { position: 'top' | 'b
 export function PinnedAppsHost({ position = 'bottom' }: { position?: 'top' | 'bottom' }) {
   usePinnedContextActions();
   const placement = usePinnedPlacement();
-  const { position: dockPosition } = useDockSettings();
   if (position === 'top') {
     return placement === 'activity-bar-top' ? <PinnedActivityBarHorizontal position="top" /> : null;
   }
   if (placement === 'activity-bar-bottom') return <PinnedActivityBarHorizontal position="bottom" />;
   if (placement === 'dock-floating') return <PinnedFloatingDock />;
-  if (placement === 'dock-edge' && dockPosition === 'bottom') return <PinnedEdgeDock />;
   return null;
 }

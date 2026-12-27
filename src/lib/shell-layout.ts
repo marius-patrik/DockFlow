@@ -347,6 +347,7 @@ export function defaultShellLayout(seed: ShellLayoutSeed = {}): ShellLayoutConfi
           : []),
       ],
       sidebar: [
+        // 'activity-bar' omnibar renders inside the pinned surface, no element.
         ...(omnibar === 'sidebar' ? [inst('omnibar', 'sidebar')] : []),
         inst('pinned-list', 'sidebar'),
         inst('file-tree', 'sidebar', { flexGrow: 1 }),

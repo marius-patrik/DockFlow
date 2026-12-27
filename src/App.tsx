@@ -6,17 +6,12 @@ import { Plus } from '@/components/AnimatedIcon';
 import { AppFooter } from '@/components/AppFooter';
 import { AppSidebar } from '@/components/AppSidebar';
 import { ClipboardSync } from '@/components/ClipboardSync';
-import { McpUiCommandHost } from '@/components/McpUiCommandHost';
 import { ContextProducers } from '@/components/ContextProducers';
 import { GlobalContextMenu } from '@/components/GlobalContextMenu';
 import { GroupHeaderActions, GroupHeaderLeftActions } from '@/components/GroupHeaderActions';
+import { McpUiCommandHost } from '@/components/McpUiCommandHost';
 import { FloatingOmnibar } from '@/components/Omnibar';
-import {
-  PinnedActivityBar,
-  PinnedAppsHost,
-  PinnedEdgeDock,
-  usePinnedPlacement,
-} from '@/components/PinnedApps';
+import { PinnedActivityBar, PinnedAppsHost, usePinnedPlacement } from '@/components/PinnedApps';
 import { PANEL_ICONS } from '@/components/panel-icons';
 import { SetupChecklist } from '@/components/SetupChecklist';
 import { ShellLayoutProvider } from '@/components/ShellLayout';
@@ -73,6 +68,7 @@ function useKeybindingsVersionLabel(commandId: string): string {
 }
 
 import {
+  applySecondaryEnabledSettings,
   closeActivePanel,
   dockviewComponents,
   dockviewDefaultTabComponent,
@@ -89,7 +85,6 @@ import {
   PANEL_IDS,
   panelTitle,
   prefetchPanelsOnIdle,
-  applySecondaryEnabledSettings,
   setLayoutSyncHandler,
   setSecondaryPanelLocation,
   setSecondarySidebarSide,
@@ -99,7 +94,7 @@ import {
   toggleSecondarySidebar,
   useDockAreaState,
 } from '@/lib/layout';
-import { isPinnedActivityBarSide, isPinnedDockPosition } from '@/lib/pinned-placement';
+import { isPinnedActivityBarSide } from '@/lib/pinned-placement';
 import { createRevisionedSaveQueue } from '@/lib/save-queue/create-revisioned-save-queue';
 import {
   applySettings,
@@ -253,8 +248,8 @@ function EmptyWorkspace({ onOpenPalette }: { onOpenPalette: () => void }) {
       <div className="flex max-h-full flex-col items-center gap-3 overflow-y-auto py-4">
         <p className="text-2xl font-semibold tracking-tight">Welcome to Dockflow</p>
         <p className="max-w-md text-sm text-balance text-muted-foreground">
-          Your files, code, git, GitHub, chat, browser, documents and keychain in one
-          workspace. Start with one of these, or search everything.
+          Your files, code, git, GitHub, chat, browser, documents and keychain in one workspace.
+          Start with one of these, or search everything.
         </p>
         <div className="pointer-events-auto flex flex-wrap justify-center gap-2">
           <Button variant="outline" size="sm" onClick={() => openPanel('files')}>
@@ -410,7 +405,6 @@ function DockflowShell() {
   const secondarySidebarEnabled = useSetting<boolean>('general.secondarySidebarEnabled');
   const pinnedPlacement = usePinnedPlacement();
   const pinnedActivityBarSideSetting = useSetting<string>('general.pinnedActivityBarSide');
-  const pinnedDockPositionSetting = useSetting<string>('general.pinnedDockPosition');
   // Vertical pinned surfaces (activity bar / side edge dock) sit in the
   // shell row at their own edge, independent of the main sidebar side:
   // DOM-first is the left edge in a row, the right edge in row-reverse.
@@ -419,17 +413,8 @@ function DockflowShell() {
       ? isPinnedActivityBarSide(pinnedActivityBarSideSetting)
         ? pinnedActivityBarSideSetting
         : 'left'
-      : pinnedPlacement === 'dock-edge' &&
-          isPinnedDockPosition(pinnedDockPositionSetting) &&
-          pinnedDockPositionSetting !== 'bottom'
-        ? pinnedDockPositionSetting
-        : null;
-  const pinnedSurface =
-    pinnedPlacement === 'activity-bar' ? (
-      <PinnedActivityBar />
-    ) : pinnedSurfaceSide ? (
-      <PinnedEdgeDock />
-    ) : null;
+      : null;
+  const pinnedSurface = pinnedPlacement === 'activity-bar' ? <PinnedActivityBar /> : null;
   const pinnedSurfaceFirst =
     pinnedSurfaceSide !== null && (pinnedSurfaceSide === 'left') !== (sidebarPosition === 'right');
   const [sidebarOpen, setSidebarOpen] = useState(
@@ -456,9 +441,7 @@ function DockflowShell() {
     const layoutText = state.layoutBlob ? JSON.stringify(state.layoutBlob) : '';
     const recents = PANEL_IDS.filter((id) => layoutText.includes(`"${id}"`));
     const strategy =
-      prefetchStrategy === 'recents' ||
-      prefetchStrategy === 'all' ||
-      prefetchStrategy === 'off'
+      prefetchStrategy === 'recents' || prefetchStrategy === 'all' || prefetchStrategy === 'off'
         ? prefetchStrategy
         : 'pinned';
     prefetchPanelsOnIdle(strategy, state.pinnedPanels, recents);
@@ -735,7 +718,11 @@ function DockflowShell() {
                   (index.css), so every visible gap is exactly
                   --main-inset and the grid fills this content box
                   exactly — no margin/padding compensation anywhere. */}
-              <main id="main-content" tabIndex={-1} className="relative min-h-0 flex-1 bg-transparent p-[calc(var(--main-gap)/2)] outline-none">
+              <main
+                id="main-content"
+                tabIndex={-1}
+                className="relative min-h-0 flex-1 bg-transparent p-[calc(var(--main-gap)/2)] outline-none"
+              >
                 <div
                   // Positioning box only, exactly filling <main>'s content
                   // box: card chrome (border/background/radius) is painted
@@ -790,8 +777,8 @@ function DockflowShell() {
             </SidebarInset>
             {!pinnedSurfaceFirst ? pinnedSurface : null}
           </div>
-          {/* Floating dock overlays; bottom edge dock takes flow space
-              between the shell row and the status bar (taskbar). */}
+          {/* Floating dock overlays; bottom activity bar takes flow
+              space between the shell row and the status bar. */}
           <PinnedAppsHost />
           {statusbarFull ? <AppFooter /> : null}
         </ShellLayoutProvider>
