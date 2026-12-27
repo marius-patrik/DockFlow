@@ -17,6 +17,7 @@ import { useTranslation } from 'react-i18next';
 import { Board3dView } from '@/components/kicad/Board3dView';
 import { BoardEditor } from '@/components/kicad/BoardEditor';
 import { BoardSyncSection } from '@/components/kicad/BoardSyncSection';
+import { SchematicGraphicsSection } from '@/components/kicad/SchematicGraphicsSection';
 import { CalculatorsPanel } from '@/components/kicad/CalculatorsPanel';
 import { FieldsPanel } from '@/components/kicad/FieldsPanel';
 import { FootprintEditor } from '@/components/kicad/FootprintEditor';
@@ -1332,6 +1333,7 @@ export function KicadPanel() {
                 setSubEditor('pcb');
               }}
             />
+            <SchematicGraphicsSection schematic={schematic} onCommit={commitSchematic} />
             <div className="border-t pt-2 text-xs text-muted-foreground">
               <p>
                 {schematic.symbols.length} symbols · {nets.length} nets
