@@ -12,6 +12,14 @@ import {
   registerMusicShellHandler,
   runMusicShellCommand,
   subscribeMusicNowPlaying,
+  isMusicAudioPath,
+  musicPlaybackPending,
+  musicTargetActionIds,
+  musicTargetFromPayload,
+  musicTargetKey,
+  musicTargetPayload,
+  registerMusicPlaybackHandler,
+  requestMusicPlayback,
 } from '@/lib/music-shell';
 
 const tracks = [
@@ -82,5 +90,48 @@ describe('music shell integration', () => {
     expect(commands).toEqual(['next']);
     unregister();
     expect(musicShellHandlerMounted()).toBe(false);
+  });
+
+  test('audio path detection for Explorer open-with', () => {
+    expect(isMusicAudioPath('a/b/song.FLAC')).toBe(true);
+    expect(isMusicAudioPath('song.mp3')).toBe(true);
+    expect(isMusicAudioPath('notes.md')).toBe(false);
+    expect(isMusicAudioPath('mp3')).toBe(false);
+  });
+
+  test('target action catalogue per kind', () => {
+    const track = { kind: 'track' as const, id: '7', label: 'Song', trackIds: [7] };
+    expect(musicTargetActionIds(track)).toContain('music.target.remove');
+    expect(musicTargetActionIds(track)).toContain('music.target.favourite');
+    const album = { kind: 'album' as const, id: 'a', label: 'Album', trackIds: [1, 2] };
+    expect(musicTargetActionIds(album)).toEqual([
+      'music.target.play',
+      'music.target.play-next',
+      'music.target.add-to-queue',
+      'music.target.send-to-chat',
+    ]);
+    expect(musicTargetActionIds({ ...album, trackIds: [] })).toEqual([]);
+    expect(musicTargetKey(track)).toBe('music-track:7');
+  });
+
+  test('target payload round-trip + junk rejection', () => {
+    const target = { kind: 'artist' as const, id: 'yz', label: 'Yzomandias', trackIds: [3, 1] };
+    expect(musicTargetFromPayload('artist', musicTargetPayload(target))).toEqual(target);
+    expect(musicTargetFromPayload('track', { id: 'x', 'track-ids': 'a,,0,-2' })).toBeNull();
+    expect(musicTargetFromPayload('track', {})).toBeNull();
+  });
+
+  test('playback request queues until panel registers, then drains once', () => {
+    requestMusicPlayback({ trackIds: [], label: 'empty' });
+    expect(musicPlaybackPending()).toBe(false);
+    requestMusicPlayback({ trackIds: [5, 6], label: 'Album' });
+    expect(musicPlaybackPending()).toBe(true);
+    const seen: unknown[] = [];
+    const unregister = registerMusicPlaybackHandler((r) => seen.push(r));
+    expect(seen).toEqual([{ trackIds: [5, 6], label: 'Album' }]);
+    expect(musicPlaybackPending()).toBe(false);
+    requestMusicPlayback({ trackIds: [9], label: 'Song' });
+    expect(seen).toHaveLength(2);
+    unregister();
   });
 });

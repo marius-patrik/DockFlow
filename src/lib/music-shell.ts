@@ -196,3 +196,116 @@ export function runMusicShellCommand(command: MusicShellCommand): boolean {
 export function musicShellHandlerMounted(): boolean {
   return handler !== null;
 }
+
+// --- Slice 22: focused targets, context menus, cross-panel open ---
+
+/** Audio extensions Explorer offers "Open in Music" / send-to for.
+ *  Mirrors the server import set (music-store-constants). */
+export const MUSIC_AUDIO_EXTENSIONS = [
+  '.mp3', '.m4a', '.aac', '.flac', '.ogg', '.opus', '.wav', '.aiff', '.aif', '.wma', '.alac',
+] as const;
+
+export function isMusicAudioPath(path: string): boolean {
+  const lower = path.toLowerCase();
+  return MUSIC_AUDIO_EXTENSIONS.some((ext) => lower.endsWith(ext));
+}
+
+export type MusicTargetKind = 'track' | 'album' | 'artist' | 'playlist';
+
+/** The thing focused inside Music (toolbar focus + context menus). */
+export interface MusicFocusTarget {
+  kind: MusicTargetKind;
+  /** Stable identity: track/playlist id, album/artist key. */
+  id: string;
+  label: string;
+  trackIds: number[];
+}
+
+export function musicTargetKey(target: MusicFocusTarget): string {
+  return `music-${target.kind}:${target.id}`;
+}
+
+/** Context-target type declared via ctxAttrs for each kind. */
+export function musicContextType(kind: MusicTargetKind): string {
+  return `music-${kind}`;
+}
+
+/**
+ * Action ids a target offers, in menu order. Track targets get the
+ * full set; collections (album/artist/playlist) play/enqueue/send.
+ * Pure so the catalogue is unit-testable; the panel binds handlers.
+ */
+export function musicTargetActionIds(target: MusicFocusTarget): string[] {
+  if (target.trackIds.length === 0) return [];
+  const base = ['music.target.play', 'music.target.play-next', 'music.target.add-to-queue'];
+  if (target.kind === 'track') {
+    return [
+      ...base,
+      'music.target.favourite',
+      'music.target.edit-metadata',
+      'music.target.send-to-chat',
+      'music.target.remove',
+    ];
+  }
+  return [...base, 'music.target.send-to-chat'];
+}
+
+/** Parse a ctxAttrs payload (track ids travel comma-joined). */
+export function musicTargetFromPayload(
+  kind: MusicTargetKind,
+  payload: Record<string, string>,
+): MusicFocusTarget | null {
+  const trackIds = (payload['track-ids'] ?? '')
+    .split(',')
+    .map((part) => Number(part))
+    .filter((id) => Number.isInteger(id) && id > 0);
+  if (trackIds.length === 0) return null;
+  return {
+    kind,
+    id: payload.id ?? payload.label ?? String(trackIds[0]),
+    label: payload.label ?? '',
+    trackIds,
+  };
+}
+
+export function musicTargetPayload(target: MusicFocusTarget): Record<string, string> {
+  return { id: target.id, label: target.label, 'track-ids': target.trackIds.join(',') };
+}
+
+// Cross-panel playback requests (Explorer open-with, sidebar section):
+// the requester may run before the Music panel mounts, so an
+// unhandled request stays pending and drains on registration.
+
+export interface MusicPlaybackRequest {
+  trackIds: number[];
+  label: string;
+}
+
+let playbackHandler: ((request: MusicPlaybackRequest) => void) | null = null;
+let pendingPlayback: MusicPlaybackRequest | null = null;
+
+/** Ask Music to play library tracks; queues until the panel mounts. */
+export function requestMusicPlayback(request: MusicPlaybackRequest): void {
+  if (request.trackIds.length === 0) return;
+  if (playbackHandler) playbackHandler(request);
+  else pendingPlayback = request;
+}
+
+/** Panel registers its playback handler; drains any pending request. */
+export function registerMusicPlaybackHandler(
+  next: (request: MusicPlaybackRequest) => void,
+): () => void {
+  playbackHandler = next;
+  if (pendingPlayback) {
+    const request = pendingPlayback;
+    pendingPlayback = null;
+    next(request);
+  }
+  return () => {
+    if (playbackHandler === next) playbackHandler = null;
+  };
+}
+
+export function musicPlaybackPending(): boolean {
+  return pendingPlayback !== null;
+}
