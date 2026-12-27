@@ -336,7 +336,11 @@ async function landOne(branch: string, baseRef: string, wts: Map<string, string>
         const problem = await verify(dir, branch, baseRef);
         if (problem) return `failed: verify: ${problem}`;
       }
-      const push = await run(['bun', 'scripts/github-push.ts', branch], root);
+      let push = await run(['bun', 'scripts/github-push.ts', branch], root);
+      for (let retry = 0; push.code !== 0 && retry < 2; retry++) {
+        console.log('  push failed (Mac mirror flake?), retrying');
+        push = await run(['bun', 'scripts/github-push.ts', branch], root);
+      }
       if (push.code !== 0) return `failed: push: ${push.out.slice(-500)}`;
       await gh([
         'pr',
@@ -355,6 +359,7 @@ async function landOne(branch: string, baseRef: string, wts: Map<string, string>
       const merged = await gh(['pr', 'merge', branch, '--repo', repoSlug, '--merge']);
       if (merged.code === 0) return 'landed';
       if (/not mergeable|conflict|out of date|behind/i.test(merged.out) && attempt < 3) {
+        console.log(`  pr merge said: ${merged.out.trim().slice(-300)}`);
         await git(['fetch', 'origin', base]);
         console.log(`  ${base} moved; re-updating branch (attempt ${attempt + 1})`);
         continue;
