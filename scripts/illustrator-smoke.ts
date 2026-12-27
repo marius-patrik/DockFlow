@@ -1096,5 +1096,59 @@ check(
     slice7Doc.layers.length,
 );
 
+// Slice 11: selection & path editing.
+const selection11 = await import('../src/lib/illustrator/selection');
+const selectionTransform11 = await import('../src/lib/illustrator/selection-transform');
+const { illustratorSelectionProcedures } = await import('../src/server/illustrator-selection');
+check(
+  'slice-11 procedures present for MCP projection',
+  'selectMenu' in illustratorSelectionProcedures &&
+    'selectSame' in illustratorSelectionProcedures &&
+    'selectObject' in illustratorSelectionProcedures &&
+    'magicWand' in illustratorSelectionProcedures &&
+    'selectRegion' in illustratorSelectionProcedures &&
+    'selectionQuery' in illustratorSelectionProcedures &&
+    'savedSelections' in illustratorSelectionProcedures &&
+    'lockHide' in illustratorSelectionProcedures &&
+    'deleteSelection' in illustratorSelectionProcedures &&
+    'clipboard' in illustratorSelectionProcedures &&
+    'transformSelection' in illustratorSelectionProcedures,
+);
+const all11 = selection11.selectAll(slice7Doc);
+check(
+  'select all + inverse',
+  all11.length > 0 && selection11.selectInverse(slice7Doc, all11).length === 0,
+);
+check(
+  'magic wand + same shape',
+  selection11.magicWand(slice7Doc, all11[0]).includes(all11[0]) &&
+    selection11.selectSame(slice7Doc, all11[0], 'shape').includes(all11[0]),
+);
+const saved11 = selection11.saveSelection(slice7Doc, 'Smoke', all11.slice(0, 2));
+check(
+  'saved selection apply',
+  selection11.applySavedSelection(
+    saved11,
+    saved11.savedSelections[saved11.savedSelections.length - 1].id,
+  ).length === Math.min(2, all11.length),
+);
+const pasted11 = selection11.pasteClipboard(
+  slice7Doc,
+  selection11.copyNodes(slice7Doc, all11.slice(0, 1)),
+  'in-place',
+);
+check('paste in place', pasted11.document.nodes.length === slice7Doc.nodes.length + 1);
+const moved11 = selectionTransform11.applyTransformSpec(slice7Doc, all11.slice(0, 1), {
+  ...selectionTransform11.identityTransform(),
+  dx: 25,
+  copy: true,
+});
+check('transform again copy', moved11.document.nodes.length === slice7Doc.nodes.length + 1);
+check(
+  'hit test + find',
+  selectionTransform11.hitTest(slice7Doc, { x: 10, y: 10 }, { tolerance: 500 }) !== null &&
+    selectionTransform11.findByName(slice7Doc, slice7Doc.nodes[0].name).nodeIds.length >= 1,
+);
+
 if (failures) process.exit(1);
 console.log('illustrator smoke: all ok');

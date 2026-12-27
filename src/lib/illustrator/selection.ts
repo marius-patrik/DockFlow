@@ -1,11 +1,9 @@
 import { paintBaseColor, proxyPaint } from './appearance';
 import {
   type Appearance,
-  flattenSubpath,
   type LayerDef,
   newId,
   nodeBounds,
-  nodeSubpaths,
   type Paint,
   type SavedSelection,
   type Vec,
@@ -73,11 +71,7 @@ const rectsIntersect = (a: Rect, b: Rect): boolean =>
 export function selectOnActiveArtboard(doc: VectorDocument): string[] {
   const board = activeArtboard(doc);
   return doc.nodes
-    .filter(
-      (n) =>
-        selectableTopLevel(doc).includes(n.id) &&
-        rectsIntersect(nodeBounds(n), board),
-    )
+    .filter((n) => selectableTopLevel(doc).includes(n.id) && rectsIntersect(nodeBounds(n), board))
     .map((n) => n.id);
 }
 
@@ -219,20 +213,17 @@ export function selectObject(
         if (node.kind === 'group' && node.clip) nodeIds.push(node.id);
         break;
       case 'stray-points':
-        if (
-          node.kind === 'path' &&
-          node.subpaths.some((sp) => sp.anchors.length === 1)
-        )
+        if (node.kind === 'path' && node.subpaths.some((sp) => sp.anchors.length === 1))
           nodeIds.push(node.id);
         break;
       case 'direction-handles':
         if (node.kind === 'path') {
-          node.subpaths.forEach((sp, s) =>
+          node.subpaths.forEach((sp, s) => {
             sp.anchors.forEach((a, i) => {
               if (a.inHandle || a.outHandle)
                 anchors.push({ nodeId: node.id, subpath: s, anchor: i });
-            }),
-          );
+            });
+          });
           if (anchors.some((a) => a.nodeId === node.id)) nodeIds.push(node.id);
         }
         break;
@@ -293,10 +284,8 @@ export function magicWand(
       if (!selectable.has(node.id)) return false;
       if (
         options.fillColour &&
-        colourDistance(
-          paintBaseColor(proxyPaint(node.appearance, 'fill'), doc.swatches),
-          refFill,
-        ) > options.tolerance
+        colourDistance(paintBaseColor(proxyPaint(node.appearance, 'fill'), doc.swatches), refFill) >
+          options.tolerance
       )
         return false;
       if (
@@ -312,8 +301,7 @@ export function magicWand(
         return false;
       if (
         options.opacity &&
-        Math.abs(node.appearance.opacity - reference.appearance.opacity) >
-          options.tolerance / 255
+        Math.abs(node.appearance.opacity - reference.appearance.opacity) > options.tolerance / 255
       )
         return false;
       if (
@@ -348,11 +336,11 @@ function anchorsWhere(
   const anchors: AnchorRef[] = [];
   for (const { node, selectable } of flattenNodes(doc)) {
     if (!selectable || node.kind !== 'path') continue;
-    node.subpaths.forEach((sp, s) =>
+    node.subpaths.forEach((sp, s) => {
       sp.anchors.forEach((a, i) => {
         if (test(a.point)) anchors.push({ nodeId: node.id, subpath: s, anchor: i });
-      }),
-    );
+      });
+    });
   }
   return { nodeIds: [...new Set(anchors.map((a) => a.nodeId))], anchors };
 }
@@ -466,7 +454,11 @@ export const renameSavedSelection = (
 export function applySavedSelection(doc: VectorDocument, id: string): string[] {
   const saved = doc.savedSelections.find((s) => s.id === id);
   if (!saved) return [];
-  const selectable = new Set(flattenNodes(doc).filter((f) => f.selectable).map((f) => f.node.id));
+  const selectable = new Set(
+    flattenNodes(doc)
+      .filter((f) => f.selectable)
+      .map((f) => f.node.id),
+  );
   return saved.nodeIds.filter((nodeId) => selectable.has(nodeId));
 }
 
@@ -495,14 +487,12 @@ export const hideSelected = (doc: VectorDocument, ids: string[]): VectorDocument
   return mapNodes(doc, (n) => (set.has(n.id) ? { ...n, visible: false } : n));
 };
 export const unlockAll = (doc: VectorDocument): VectorDocument =>
-  mapNodes(
-    { ...doc, layers: doc.layers.map((l) => ({ ...l, locked: l.template })) },
-    (n) => (n.locked ? { ...n, locked: false } : n),
+  mapNodes({ ...doc, layers: doc.layers.map((l) => ({ ...l, locked: l.template })) }, (n) =>
+    n.locked ? { ...n, locked: false } : n,
   );
 export const showAll = (doc: VectorDocument): VectorDocument =>
-  mapNodes(
-    { ...doc, layers: doc.layers.map((l) => ({ ...l, visible: true })) },
-    (n) => (n.visible ? n : { ...n, visible: true }),
+  mapNodes({ ...doc, layers: doc.layers.map((l) => ({ ...l, visible: true })) }, (n) =>
+    n.visible ? n : { ...n, visible: true },
   );
 
 // --- Delete semantics -----------------------------------------------------
@@ -674,8 +664,7 @@ export function pasteClipboard(
         : 12;
   const copies = payload.nodes.map((node) => {
     const copy = cloneNodeWithNewIds(node);
-    copy.layerId =
-      (node.layerId ? layerMap.get(node.layerId) : undefined) ?? next.activeLayerId;
+    copy.layerId = (node.layerId ? layerMap.get(node.layerId) : undefined) ?? next.activeLayerId;
     return dx === 0 && dy === 0 ? copy : transformNode(copy, translateMatrix(dx, dy));
   });
   next = {
@@ -692,4 +681,3 @@ export function cutNodes(
 ): { document: VectorDocument; clipboard: ClipboardPayload } {
   return { document: deleteNodes(doc, ids), clipboard: copyNodes(doc, ids) };
 }
-

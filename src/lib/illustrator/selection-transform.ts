@@ -180,8 +180,16 @@ export function boundingBoxTransform(
       ? bounds.y
       : centre.y;
   const pivot = modifiers.alt ? centre : { x: anchorX, y: anchorY };
-  let scaleX = handle === 'n' || handle === 's' ? 1 : (point.x - pivot.x) / (handle.includes('w') ? bounds.x - pivot.x : bounds.x + bounds.width - pivot.x || 1);
-  let scaleY = handle === 'e' || handle === 'w' ? 1 : (point.y - pivot.y) / (handle.includes('n') ? bounds.y - pivot.y : bounds.y + bounds.height - pivot.y || 1);
+  let scaleX =
+    handle === 'n' || handle === 's'
+      ? 1
+      : (point.x - pivot.x) /
+        (handle.includes('w') ? bounds.x - pivot.x : bounds.x + bounds.width - pivot.x || 1);
+  let scaleY =
+    handle === 'e' || handle === 'w'
+      ? 1
+      : (point.y - pivot.y) /
+        (handle.includes('n') ? bounds.y - pivot.y : bounds.y + bounds.height - pivot.y || 1);
   if (!Number.isFinite(scaleX)) scaleX = 1;
   if (!Number.isFinite(scaleY)) scaleY = 1;
   if (modifiers.shift && handle.length === 2) {
@@ -246,7 +254,9 @@ const segmentDistance = (p: Vec, a: Vec, b: Vec): { distance: number; point: Vec
   const dx = b.x - a.x;
   const dy = b.y - a.y;
   const lengthSq = dx * dx + dy * dy;
-  const t = lengthSq ? Math.max(0, Math.min(1, ((p.x - a.x) * dx + (p.y - a.y) * dy) / lengthSq)) : 0;
+  const t = lengthSq
+    ? Math.max(0, Math.min(1, ((p.x - a.x) * dx + (p.y - a.y) * dy) / lengthSq))
+    : 0;
   const point = { x: a.x + dx * t, y: a.y + dy * t };
   return { distance: Math.hypot(p.x - point.x, p.y - point.y), point, t };
 };
@@ -280,7 +290,15 @@ export function hitTest(
     if (
       !pathOnly &&
       outlines.length === 0 &&
-      rectContains({ x: b.x - tolerance, y: b.y - tolerance, width: b.width + tolerance * 2, height: b.height + tolerance * 2 }, point)
+      rectContains(
+        {
+          x: b.x - tolerance,
+          y: b.y - tolerance,
+          width: b.width + tolerance * 2,
+          height: b.height + tolerance * 2,
+        },
+        point,
+      )
     )
       return node;
   }
@@ -415,9 +433,7 @@ export function findByName(
   return {
     nodeIds: matches.map((n) => n.id),
     bounds,
-    centre: bounds
-      ? { x: bounds.x + bounds.width / 2, y: bounds.y + bounds.height / 2 }
-      : null,
+    centre: bounds ? { x: bounds.x + bounds.width / 2, y: bounds.y + bounds.height / 2 } : null,
   };
 }
 

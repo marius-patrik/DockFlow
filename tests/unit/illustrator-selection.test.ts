@@ -62,7 +62,10 @@ const rect = (id: string, x: number, y: number, fill = '#e03131'): VectorNode =>
   y,
   width: 100,
   height: 80,
-  appearance: { items: [strokeItem(solidPaint('#1c1c1e')), fillItem(solidPaint(fill))], opacity: 1 },
+  appearance: {
+    items: [strokeItem(solidPaint('#1c1c1e')), fillItem(solidPaint(fill))],
+    opacity: 1,
+  },
   visible: true,
   locked: false,
   layerId: 'layer-1',
@@ -232,15 +235,29 @@ describe('saved selections, lock/hide, delete semantics', () => {
     expect(curve?.kind === 'path' && curve.subpaths).toEqual([]);
     const moved = moveAnchors(doc, [{ nodeId: 'curve', subpath: 0, anchor: 0 }], 5, -5);
     const movedCurve = moved.nodes.find((n) => n.id === 'curve');
-    expect(
-      movedCurve?.kind === 'path' && movedCurve.subpaths[0].anchors[0].point,
-    ).toEqual({ x: 305, y: 295 });
+    expect(movedCurve?.kind === 'path' && movedCurve.subpaths[0].anchors[0].point).toEqual({
+      x: 305,
+      y: 295,
+    });
     const tri = fixture();
-    tri.nodes = [path('tri', [{ x: 0, y: 0 }, { x: 10, y: 0 }, { x: 10, y: 10 }], true)];
+    tri.nodes = [
+      path(
+        'tri',
+        [
+          { x: 0, y: 0 },
+          { x: 10, y: 0 },
+          { x: 10, y: 10 },
+        ],
+        true,
+      ),
+    ];
     const opened = deleteSegment(tri, 'tri', 0, 0);
     const triNode = opened.nodes[0];
     expect(triNode.kind === 'path' && triNode.subpaths[0].closed).toBe(false);
-    expect(triNode.kind === 'path' && triNode.subpaths[0].anchors[0].point).toEqual({ x: 10, y: 0 });
+    expect(triNode.kind === 'path' && triNode.subpaths[0].anchors[0].point).toEqual({
+      x: 10,
+      y: 0,
+    });
   });
 });
 
@@ -286,9 +303,14 @@ describe('transforms', () => {
     expect(grown.scaleY).toBe(2);
     const flipped = boundingBoxTransform(bounds, 'e', { x: -50, y: 40 });
     expect(flipped.scaleX).toBeLessThan(0);
-    const rotated = boundingBoxTransform(bounds, 'rotate', { x: 50, y: 140 }, {
-      startPoint: { x: 150, y: 40 },
-    });
+    const rotated = boundingBoxTransform(
+      bounds,
+      'rotate',
+      { x: 50, y: 140 },
+      {
+        startPoint: { x: 150, y: 40 },
+      },
+    );
     expect(rotated.rotation).toBeCloseTo(90, 5);
     const sheared = boundingBoxTransform(bounds, 'n', { x: 90, y: 0 }, { ctrl: true });
     expect(sheared.shear).toBeGreaterThan(0);
@@ -325,9 +347,11 @@ describe('hit test, snap, highlights, find, history', () => {
     const doc = fixture();
     expect(smartSnap(doc, { x: 12, y: 12 }, 6)?.kind).toBe('anchor');
     expect(smartSnap(doc, { x: 61, y: 51 }, 6)?.kind).toBe('centre');
-    const highlights = selectionHighlights(doc, ['curve'], [
-      { nodeId: 'curve', subpath: 0, anchor: 1 },
-    ]);
+    const highlights = selectionHighlights(
+      doc,
+      ['curve'],
+      [{ nodeId: 'curve', subpath: 0, anchor: 1 }],
+    );
     expect(highlights[0].anchors.map((a) => a.selected)).toEqual([false, true, false]);
     expect(highlights[0].segments).toHaveLength(2);
     expect(findByName(doc, 'red').nodeIds).toEqual(['red-a', 'red-b']);

@@ -15,6 +15,7 @@ import {
   buildEnvelopeBlendRepeatMenuItems,
 } from '@/components/illustrator/effects-menus';
 import { PrepressPanel } from '@/components/illustrator/PrepressPanel';
+import { SelectionPanel } from '@/components/illustrator/SelectionPanel';
 import { StructurePanel } from '@/components/illustrator/StructurePanel';
 import { SymbolsPanel } from '@/components/illustrator/SymbolsPanel';
 import { TransparencyPanel } from '@/components/illustrator/TransparencyPanel';
@@ -63,6 +64,24 @@ import {
 } from '@/lib/illustrator/path-ops';
 import { perspectiveGridLines } from '@/lib/illustrator/perspective';
 import {
+  type ClipboardPayload,
+  copyNodes,
+  cutNodes,
+  deleteNodes,
+  flattenNodes,
+  groupSelectionAscend,
+  lassoSelect,
+  magicWand,
+  marqueeSelect,
+  pasteClipboard,
+  selectAll,
+} from '@/lib/illustrator/selection';
+import {
+  applyTransformSpec,
+  type TransformSpec,
+  zoomToSelection,
+} from '@/lib/illustrator/selection-transform';
+import {
   activeArtboard,
   allArtboardsBounds,
   artboardGuides,
@@ -82,6 +101,10 @@ import { useTRPC, useTRPCClient } from '@/lib/trpc';
 
 type Tool =
   | 'select'
+  | 'direct'
+  | 'group-select'
+  | 'magic-wand'
+  | 'lasso'
   | 'pen'
   | 'pencil'
   | 'curvature'
@@ -105,6 +128,10 @@ type Tool =
   | 'artboard';
 const TOOLS: { id: Tool; label: string; shortcut: string }[] = [
   { id: 'select', label: 'Selection', shortcut: 'V' },
+  { id: 'direct', label: 'Direct Selection', shortcut: 'A' },
+  { id: 'group-select', label: 'Group Selection', shortcut: '' },
+  { id: 'magic-wand', label: 'Magic Wand', shortcut: 'Y' },
+  { id: 'lasso', label: 'Lasso', shortcut: 'Q' },
   { id: 'pen', label: 'Pen', shortcut: 'P' },
   { id: 'pencil', label: 'Pencil', shortcut: 'N' },
   { id: 'curvature', label: 'Curvature', shortcut: 'Shift+`' },
@@ -113,7 +140,7 @@ const TOOLS: { id: Tool; label: string; shortcut: string }[] = [
   { id: 'rect', label: 'Rectangle', shortcut: 'M' },
   { id: 'ellipse', label: 'Ellipse', shortcut: 'L' },
   { id: 'line', label: 'Line', shortcut: '\\' },
-  { id: 'polygon', label: 'Polygon', shortcut: 'Y' },
+  { id: 'polygon', label: 'Polygon', shortcut: '' },
   { id: 'text', label: 'Type', shortcut: 'T' },
   { id: 'type-path', label: 'Type on a Path', shortcut: 'Shift+T' },
   { id: 'type-vertical', label: 'Vertical Type', shortcut: 'Alt+T' },
@@ -178,8 +205,12 @@ export function IllustratorPanel() {
     | 'data'
     | 'export'
     | 'workspace'
+    | 'select'
   >('appearance');
   const [tabOrder, setTabOrder] = useState<string[]>([]);
+  const [previousIds, setPreviousIds] = useState<string[]>([]);
+  const [clipboard, setClipboard] = useState<ClipboardPayload | null>(null);
+  const [lastTransform, setLastTransform] = useState<TransformSpec | null>(null);
   const [currentBrushId, setCurrentBrushId] = useState<string | null>('brush-calligraphic-6pt');
   const [currentSymbolId, setCurrentSymbolId] = useState<string | null>('symbol-star');
   const [symbolismTool, setSymbolismTool] = useState<SymbolismTool>('sprayer');
@@ -250,8 +281,14 @@ export function IllustratorPanel() {
   const selected = doc.nodes.find((n) => n.id === selectedId) ?? null;
   const selection = doc.nodes.filter((n) => selectedIds.includes(n.id));
   const selectOnly = (id: string | null) => {
+    setPreviousIds(selectedIds);
     setSelectedId(id);
     setSelectedIds(id ? [id] : []);
+  };
+  const selectMany = (ids: string[]) => {
+    setPreviousIds(selectedIds);
+    setSelectedIds(ids);
+    setSelectedId(ids[ids.length - 1] ?? null);
   };
   const applyAppearance = (appearance: Appearance) => {
     if (!selected) return;
@@ -438,6 +475,43 @@ export function IllustratorPanel() {
       pen.push(point);
       dragRef.current = { start: point, pen };
       if (event.detail === 2 && pen.length > 2) finishCurvature(pen);
+    } else if (tool === 'magic-wand') {
+      const hit = hitNode(doc, point);
+      if (hit) {
+        const ids = magicWand(doc, hit.id);
+        selectMany(ids);
+        setStatus(`Magic Wand: ${ids.length} selected`);
+      }
+    } else if (tool === 'direct') {
+      const hit = hitNode(doc, point);
+      selectOnly(hit?.id ?? null);
+      if (hit)
+        setStatus(
+          hit.kind === 'path'
+            ? `Direct Selection: ${hit.subpaths.reduce((n, sp) => n + sp.anchors.length, 0)} anchors`
+            : `Direct Selection: ${hit.name}`,
+        );
+      dragRef.current = { start: point, nodeId: hit?.id };
+    } else if (tool === 'group-select') {
+      const candidates = flattenNodes(doc)
+        .filter((f) => f.selectable)
+        .map((f) => ({ f, b: nodeBounds(f.node) }))
+        .filter(
+          ({ b }) =>
+            point.x >= b.x &&
+            point.x <= b.x + b.width &&
+            point.y >= b.y &&
+            point.y <= b.y + b.height,
+        )
+        .sort((a, b) => a.b.width * a.b.height - b.b.width * b.b.height);
+      const deepest = candidates[0]?.f.node;
+      if (deepest) {
+        const id = groupSelectionAscend(doc, deepest.id, selectedId);
+        selectOnly(id);
+        setStatus('Group Selection: click again to ascend');
+      }
+    } else if (tool === 'lasso') {
+      dragRef.current = { start: point, pen: [point] };
     } else if (tool === 'select') {
       const hit = hitNode(doc, point);
       if (event.detail === 2 && hit?.kind === 'symbol') {
@@ -453,10 +527,20 @@ export function IllustratorPanel() {
           ids.includes(hit.id) ? ids.filter((id) => id !== hit.id) : [...ids, hit.id],
         );
         setSelectedId(hit.id);
+        dragRef.current = { start: point, nodeId: hit.id };
+      } else if (hit && event.altKey) {
+        const ids = selectedIds.includes(hit.id) ? selectedIds : [hit.id];
+        const pasted = pasteClipboard(doc, copyNodes(doc, ids), 'in-place');
+        commit(pasted.document);
+        selectMany(pasted.nodeIds);
+        dragRef.current = { start: point, nodeId: pasted.nodeIds[0] };
+        setStatus('Alt-drag copy');
+      } else if (hit) {
+        selectOnly(hit.id);
+        dragRef.current = { start: point, nodeId: hit.id };
       } else {
-        selectOnly(hit?.id ?? null);
+        dragRef.current = { start: point, creating: 'marquee' };
       }
-      dragRef.current = { start: point, nodeId: hit?.id };
     } else if (tool === 'pen') {
       const pen = dragRef.current?.pen ?? [];
       pen.push(point);
@@ -684,7 +768,10 @@ export function IllustratorPanel() {
       }
       return;
     }
-    if ((tool === 'pencil' || tool === 'shaper' || tool === 'paintbrush') && drag.pen) {
+    if (
+      (tool === 'pencil' || tool === 'shaper' || tool === 'paintbrush' || tool === 'lasso') &&
+      drag.pen
+    ) {
       drag.pen.push(point);
       drag.pressures?.push(event.pressure || 0.5);
       return;
@@ -764,6 +851,31 @@ export function IllustratorPanel() {
       undoRef.current.push(drag.startDoc);
       if (undoRef.current.length > 100) undoRef.current.shift();
       redoRef.current = [];
+      dragRef.current = null;
+      return;
+    }
+    if (tool === 'lasso' && drag?.pen && drag.pen.length > 2) {
+      const result = lassoSelect(doc, drag.pen, 'objects');
+      selectMany(result.nodeIds);
+      setStatus(`Lasso: ${result.nodeIds.length} selected`);
+      dragRef.current = null;
+      return;
+    }
+    if (drag?.creating === 'marquee') {
+      const end = toCanvas(event);
+      const rect = {
+        x: Math.min(drag.start.x, end.x),
+        y: Math.min(drag.start.y, end.y),
+        width: Math.abs(end.x - drag.start.x),
+        height: Math.abs(end.y - drag.start.y),
+      };
+      if (rect.width > 2 || rect.height > 2) {
+        const result = marqueeSelect(doc, rect, 'objects', event.altKey);
+        selectMany(
+          event.shiftKey ? [...new Set([...selectedIds, ...result.nodeIds])] : result.nodeIds,
+        );
+        setStatus(`Marquee: ${result.nodeIds.length} selected`);
+      } else selectOnly(null);
       dragRef.current = null;
       return;
     }
@@ -1167,7 +1279,43 @@ export function IllustratorPanel() {
           else if (selectedIds.length > 1) commit(groupNodes(doc, selectedIds));
           return;
         }
-        if (event.metaKey || event.ctrlKey) return;
+        if (event.metaKey || event.ctrlKey) {
+          const k = event.key.toLowerCase();
+          if (k === 'a') {
+            event.preventDefault();
+            selectMany(event.shiftKey ? [] : selectAll(doc));
+          } else if (k === 'c' && selectedIds.length) {
+            setClipboard(copyNodes(doc, selectedIds));
+            setStatus(`Copied ${selectedIds.length}`);
+          } else if (k === 'x' && selectedIds.length) {
+            const result = cutNodes(doc, selectedIds);
+            setClipboard(result.clipboard);
+            commit(result.document);
+            selectMany([]);
+          } else if ((k === 'v' || k === 'f' || k === 'b') && clipboard) {
+            event.preventDefault();
+            const result = pasteClipboard(
+              doc,
+              clipboard,
+              k === 'f' ? 'front' : k === 'b' ? 'back' : 'offset',
+            );
+            commit(result.document);
+            selectMany(result.nodeIds);
+          } else if (k === 'd' && lastTransform && selectedIds.length) {
+            event.preventDefault();
+            const result = applyTransformSpec(doc, selectedIds, lastTransform);
+            commit(result.document);
+            selectMany(result.nodeIds);
+            setStatus('Transform again');
+          }
+          return;
+        }
+        if ((event.key === 'Delete' || event.key === 'Backspace') && selectedIds.length) {
+          event.preventDefault();
+          commit(deleteNodes(doc, selectedIds));
+          selectMany([]);
+          return;
+        }
         const key = event.key.toLowerCase();
         if (key.startsWith('arrow') && selection.length) {
           event.preventDefault();
@@ -1190,6 +1338,9 @@ export function IllustratorPanel() {
         else if (key === 's' && event.shiftKey) setTool('symbolism');
         else if (key === 't') setTool(event.shiftKey ? 'type-path' : 'text');
         else if (key === 'v') setTool('select');
+        else if (key === 'a') setTool('direct');
+        else if (key === 'q') setTool('lasso');
+        else if (key === 'y') setTool('magic-wand');
         else if (key === 'p') setTool('pen');
         else if (key === 'n') setTool(event.shiftKey ? 'shaper' : 'pencil');
         else if (key === 'c') setTool('scissors');
@@ -1485,6 +1636,7 @@ export function IllustratorPanel() {
               ['data', 'Trace & Data'],
               ['export', 'Export'],
               ['workspace', 'Workspace'],
+              ['select', 'Select'],
             ] as const
           )
             .slice()
@@ -1607,6 +1759,29 @@ export function IllustratorPanel() {
                   const first = preset.sidebarTabs[0];
                   if (first) setSidebarTab(first as typeof sidebarTab);
                 }}
+              />
+            )}
+            {sidebarTab === 'select' && (
+              <SelectionPanel
+                doc={doc}
+                selection={selection}
+                selectedIds={selectedIds}
+                previousIds={previousIds}
+                clipboard={clipboard}
+                lastTransform={lastTransform}
+                onDoc={commit}
+                onSelect={selectMany}
+                onClipboard={setClipboard}
+                onLastTransform={setLastTransform}
+                onZoomSelection={() => {
+                  const canvas = canvasRef.current;
+                  const view2 = zoomToSelection(doc, selectedIds, {
+                    width: canvas?.clientWidth ?? 900,
+                    height: canvas?.clientHeight ?? 600,
+                  });
+                  if (view2) setView(view2);
+                }}
+                onStatus={setStatus}
               />
             )}
             {sidebarTab === 'styles' && (
