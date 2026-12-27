@@ -441,7 +441,7 @@ Fusion keybindings, mouse presets, preferences, add-ins, script
 console, macros, batch) —
 317/720 parity boxes, analytic verification in `scripts/cad-smoke.ts`.
 
-### 5.16 3D Model (Blender parity) — slices 1–21 live
+### 5.16 3D Model (Blender parity) — slices 1–22 live
 715-item checklist in `docs/parity/blender.md`; plan + contract in
 `docs/plans/blender-editor.md`. Live: WebGPU viewport + object mode +
 glTF import/export, edit mode with server mesh operators (extrude,
@@ -500,9 +500,14 @@ full Principled BSDF inputs, slots with per-face assignment +
 select/copy/link/single-user/fake-user/purge, 14-preset library,
 preview thumbnails, per-slot physical viewport materials,
 glTF per-slot primitives + KHR transmission/ior/clearcoat/
-sheen/specular/iridescence),
+sheen/specular/iridescence), shader node graph (60+ node
+catalogue, validated graph operators, deterministic server-side
+evaluation of procedural textures/closures driving Principled
+inputs, evaluated viewport/glTF, shader editor section with
+preview),
 all auto-projected as MCP tools.
-Remaining: knife project/modal tools, shader nodes/texture paint/baking,
+Remaining: knife project/modal tools, node groups/image
+data-blocks/texture paint/baking,
 geometry nodes, rigging/animation, physics, rendering,
 quadriflow/retopology.
 

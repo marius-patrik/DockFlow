@@ -1,6 +1,29 @@
 # Plan + contract: Blender-parity 3D editor panel
 
-Status: slice 21 implemented 2026-12-27 (§8 shading/materials
+Status: slice 22 implemented 2026-12-27 (§8 shader node graph
+core. Contract: `BlenderMaterial.nodeTree { nodes, links }` —
+typed sockets (shader/color/float/vector, implicit conversion
+between the value types), 60+ node catalogue as data
+(`src/lib/blender/shader-nodes.ts`: output, Principled + 16 BSDF/
+volume shaders, mix/add, input, procedural texture, colour,
+converter, vector, reroute/frame, script status), graph operators
+(add/remove/duplicate/mute/link/unlink/setInput/setProp/setStops/
+move/rename/autoLayout/reset) validating sockets, type
+compatibility and acyclicity. Evaluation
+(`shader-evaluate.ts`, server-side) samples the graph at
+UV/position/normal/view to an effective Principled set + volume/
+displacement readouts; procedural textures are deterministic
+seeded hash noise (noise/voronoi/wave/magic/brick/checker/
+gradient/white-noise/gabor/sky), image/environment nodes report
+placeholder colour until image data-blocks land. Procedures
+`blender.shaderNodeCatalogue/materialNodeTree/
+materialNodeOperator/materialNodeEvaluate/materialNodePreview`
+auto-MCP; Shader nodes section in Material properties (searchable
+add menu, node inspector, link pickers, ramp stops, evaluated
+readout + UV preview); viewport + glTF consume the evaluated
+material. Node groups, image data-blocks/texture paint and baking
+are the next §8 slices).
+Slice 21 implemented 2026-12-27 (§8 shading/materials
 core. Contract: scene document `materials: BlenderMaterial[]`
 data-blocks (id/name/useNodes, full Principled BSDF input set,
 blend/shadow mode, backface culling, transparent shadow, pass

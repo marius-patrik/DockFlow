@@ -3086,3 +3086,14 @@ Older entries: `docs/maintenance-log-archive.md`.
   (`tests/unit/blender-materials.test.ts`), blender-smoke all ok.
   Parity boxes stay unchecked per convention (715 open), §8
   annotated. Shader-node editor/textures/baking remain.
+- 2026-12-27 3D slice 22 (§8 shader node graph core): material
+  `nodeTree {nodes, links}`, 60+ node catalogue as data
+  (`shader-nodes.ts`), validated graph operators, deterministic
+  server-side evaluation (`shader-evaluate.ts`: procedural
+  textures, closures, mix/add, volume/displacement) driving
+  Principled inputs, viewport + glTF; `blender.shaderNode*` /
+  `materialNode*` auto-MCP (5 tools), Shader nodes section in
+  Material properties. Unit tests 14/14
+  (`tests/unit/blender-shader-nodes.test.ts`). Parity boxes stay
+  unchecked per convention (715 open), §8 annotated. Node groups,
+  image data-blocks/texture paint and baking remain.
