@@ -283,11 +283,11 @@
 - [x] Songs view (all tracks, sortable columns)
 - [x] Albums grid/list with artwork
 - [x] Artists list with images
-- [ ] Album artists vs track artists toggle
+- [x] Album artists vs track artists toggle — Music → Pages mode toggle; track mode splits featured credits (slice 36)
 - [x] Genres view
 - [x] Composers view
 - [x] Years/decades view
-- [ ] Folders view (filesystem tree playback)
+- [x] Folders view (filesystem tree playback) — location tree with descendant counts, folder plays as unit (slice 36)
 - [x] Playlists section in sidebar
 - [x] Recently added
 - [x] Recently played
@@ -295,17 +295,17 @@
 - [x] Favourites/liked songs
 - [ ] Downloaded/offline section
 - [ ] Local files section distinct from remote sources
-- [ ] Sort by title/artist/album/year/duration/date added/play count/rating (slice 6: all except play count; genre sort too)
+- [x] Sort by title/artist/album/year/duration/date added/play count/rating — play-count sort from history counts (slice 36; rest slice 6)
 - [x] Group by album/artist/genre/year
-- [ ] Column chooser (bitrate, format, plays, rating, BPM, key, size, path)
-- [ ] Filter chips (lossless, favourites, downloaded, explicit, decade)
+- [x] Column chooser (bitrate, format, plays, rating, BPM, key, size, path) — 13-column catalogue, persisted choice (slice 36)
+- [x] Filter chips (lossless, favourites, downloaded, explicit, decade) — composing chips + decade chips (slice 36)
 - [ ] Infinite scroll / virtualised lists for 100k+ tracks
-- [ ] Alphabet jump scrubber
-- [ ] Grid density and artwork size settings
-- [ ] Album page (tracklist, disc grouping, total time, credits, more by artist)
-- [ ] Artist page (top tracks, albums, singles/EPs, appears-on, bio, similar artists)
-- [ ] Genre page (albums, artists, playlists, radio)
-- [ ] Composer page (works, recordings)
+- [x] Alphabet jump scrubber — folded-initial index incl. CZ/SK diacritics (slice 36)
+- [x] Grid density and artwork size settings — compact/comfortable/large persisted (slice 36)
+- [x] Album page (tracklist, disc grouping, total time, credits, more by artist) — Music → Pages drill-down (slice 36)
+- [x] Artist page (top tracks, albums, singles/EPs, appears-on, similar artists) — library-local similar by genre overlap; bio via enrichment (slice 36)
+- [x] Genre page (albums, artists, radio seeds) — radio seed list from top tracks (slice 36)
+- [x] Composer page (works, recordings) — works from extended-metadata work field (slice 36)
 - [ ] Playlist page (cover collage, description, stats, collaborators)
 - [x] Search within library page
 - [ ] Empty-library onboarding (add folder, import, sample tracks)

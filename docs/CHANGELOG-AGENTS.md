@@ -4218,3 +4218,10 @@ Older entries: `docs/maintenance-log-archive.md`.
   `music.catalogueProviders/Artist/Album`, `wishlistCheck`,
   `catalogueActions` auto-MCP, Catalogue section, EN/CS/SK.
   4 boxes flipped (288/200).
+- 2026-12-27: Music slice 36 browsing depth: album/artist/genre/
+  composer pages, album-vs-track artist grouping, folder tree,
+  filter chips, column chooser, alphabet jump, grid density,
+  play-count sort (`music-browsing-depth.ts`),
+  `music.browsingArtists/albumPage/artistPage/genrePage/
+  composerPage/folderTree/browsingColumns` auto-MCP, Pages section,
+  EN/CS/SK. 11 boxes flipped (299/189).

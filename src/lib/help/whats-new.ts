@@ -16,6 +16,12 @@ export const WHATS_NEW: WhatsNewEntry[] = [
   {
     date: '2026-12-27',
     title:
+      'Music → Pages: album, artist, genre and composer pages over your library, album-vs-track artist toggle, filter chips, column chooser, grid density, alphabet scrubber and a playable folders tree',
+    surface: 'Music → Pages',
+  },
+  {
+    date: '2026-12-27',
+    title:
       'Music → Catalogue: artist pages with full discography and album tracklists even for music you do not own, provider status (Discogs joins with a token), and a wishlist that flags when a wanted track lands in your library',
     surface: 'Music → Catalogue',
   },

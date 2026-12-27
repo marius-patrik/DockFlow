@@ -604,7 +604,7 @@ geometry nodes, rigging/animation, physics, rendering,
 quadriflow/retopology.
 
 ### 5.16b Music (Spotify + Apple Music parity) — slices 1-33 in code
-Panel `music`; 488-item checklist in `docs/parity/music.md` (288 checked / 200 open); plan + contract in `docs/plans/music-app.md`. Catalogue
+Panel `music`; 488-item checklist in `docs/parity/music.md` (299 checked / 189 open); plan + contract in `docs/plans/music-app.md`. Catalogue
 search (MusicBrainz/Deezer/iTunes), LRCLIB lyrics, YouTube matching,
 magnet/YouTube/HTTP acquisition with rights attestation, client-device
 or server-DB residency, queue/playlists/smart playlists, library
