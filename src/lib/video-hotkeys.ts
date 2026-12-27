@@ -7,13 +7,7 @@
  */
 
 export type VideoHotkeyGroup =
-  | 'transport'
-  | 'seek'
-  | 'audio'
-  | 'rate'
-  | 'display'
-  | 'tracks'
-  | 'misc';
+  'transport' | 'seek' | 'audio' | 'rate' | 'display' | 'tracks' | 'misc';
 
 export interface VideoHotkey {
   commandId: string;
@@ -232,10 +226,7 @@ export function nextZoom(zoom: number): number {
 }
 
 function fold(text: string): string {
-  return text
-    .normalize('NFD')
-    .replace(/[̀-ͯ]/g, '')
-    .toLowerCase();
+  return text.normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase();
 }
 
 /** Diacritics-folded catalogue search over label, action and binding. */

@@ -1087,6 +1087,16 @@ export default {
       hide: 'Skrýt',
       reset: 'Obnovit rozhraní',
     },
+    hotkeys: {
+      title: 'Klávesové zkratky',
+      scope:
+        'Výchozí zkratky VLC, aktivní jen při zaměření panelu Video. Změna v Nastavení → Klávesové zkratky.',
+      search: 'Hledat zkratky…',
+      empty: 'Žádné zkratky neodpovídají.',
+      noConflicts: 'Žádné konflikty s vazbami prostředí.',
+      conflicts: 'Konflikty s vazbami prostředí: {{list}}',
+      scoped: 'Sdíleno podle rozsahu s jinými panely: {{list}}',
+    },
   },
   problems: {
     title: 'Problémy',

@@ -1084,6 +1084,16 @@ export const resources = {
           hide: 'Hide',
           reset: 'Reset interface',
         },
+        hotkeys: {
+          title: 'Hotkeys',
+          scope:
+            'VLC defaults, active only while the Video panel is focused. Rebind in Settings → Keybindings.',
+          search: 'Search hotkeys…',
+          empty: 'No hotkeys match.',
+          noConflicts: 'No conflicts with shell bindings.',
+          conflicts: 'Conflicts with shell bindings: {{list}}',
+          scoped: 'Shared by scope with other panels: {{list}}',
+        },
       },
       problems: {
         title: 'Problems',

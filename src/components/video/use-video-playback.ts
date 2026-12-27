@@ -6,7 +6,6 @@ import {
   chapterStepTarget,
   clampRate,
   clampSeek,
-  cycleAbLoop,
   decideEndAction,
   EMPTY_AB_LOOP,
   type EndBehaviour,
@@ -18,17 +17,14 @@ import {
   type OsdState,
   parseGoToTime,
   parsePlaybackPrefs,
-  presetRate,
   resyncCueTime,
-  stepRate,
-  stepVolume,
   type TimeDisplayMode,
   withFilePrefs,
 } from '@/lib/video-playback';
 
 /**
  * Playback-controls state + gestures for the Video panel (slice 9):
- * rate/volume/A-B loop/OSD/sync delays/per-file prefs, VLC hotkeys and
+ * rate/volume/A-B loop/OSD/sync delays/per-file prefs and
  * OS media-session handlers. Extracted from VideoPanel (god-file rule);
  * pure decisions live in src/lib/video-playback.ts.
  */
@@ -271,96 +267,6 @@ export function useVideoPlayback({
       showOsd('Pause');
     }
   }, [showOsd, videoRef.current]);
-
-  // VLC-style hotkeys while the panel exists; text fields keep typing.
-  useEffect(() => {
-    if (!openedTitle) return;
-    const onKey = (event: KeyboardEvent) => {
-      const target = event.target as HTMLElement | null;
-      if (
-        target &&
-        (target.tagName === 'INPUT' ||
-          target.tagName === 'TEXTAREA' ||
-          target.tagName === 'SELECT' ||
-          target.isContentEditable)
-      )
-        return;
-      const key = event.key.toLowerCase();
-      const handled = () => event.preventDefault();
-      if (key === ' ' || key === 'k') {
-        handled();
-        toggle();
-      } else if (key === 'j') {
-        handled();
-        jump(event.shiftKey ? -playbackSettings.jumps.longSec : -playbackSettings.jumps.shortSec);
-      } else if (key === 'l' && event.shiftKey) {
-        handled();
-        setAbLoop((prior) => cycleAbLoop(prior, videoRef.current?.currentTime ?? 0));
-      } else if (key === 'l') {
-        handled();
-        jump(playbackSettings.jumps.shortSec);
-      } else if (key === 'arrowleft') {
-        handled();
-        jump(-playbackSettings.jumps.shortSec);
-      } else if (key === 'arrowright') {
-        handled();
-        jump(playbackSettings.jumps.shortSec);
-      } else if (key === 'arrowup') {
-        handled();
-        applyVolume(stepVolume(volume, 1));
-      } else if (key === 'arrowdown') {
-        handled();
-        applyVolume(stepVolume(volume, -1));
-      } else if (key === ',') {
-        handled();
-        frameStep(-1);
-      } else if (key === '.') {
-        handled();
-        frameStep(1);
-      } else if (key === '[') {
-        handled();
-        applyRate(stepRate(rate, -1));
-      } else if (key === ']') {
-        handled();
-        applyRate(stepRate(rate, 1));
-      } else if (key === '{') {
-        handled();
-        applyRate(presetRate(rate, -1));
-      } else if (key === '}') {
-        handled();
-        applyRate(presetRate(rate, 1));
-      } else if (key === 'm') {
-        handled();
-        applyVolume(muted ? volume || 0.5 : 0);
-      } else if (key === 'f') {
-        handled();
-        void containerRef.current?.requestFullscreen();
-      } else if (key === 'n') {
-        handled();
-        playNextRef.current();
-      } else if (key === 'p') {
-        handled();
-        playPreviousRef.current();
-      }
-    };
-    window.addEventListener('keydown', onKey);
-    return () => window.removeEventListener('keydown', onKey);
-  }, [
-    applyRate,
-    applyVolume,
-    frameStep,
-    jump,
-    muted,
-    playbackSettings.jumps,
-    rate,
-    toggle,
-    volume,
-    containerRef.current?.requestFullscreen,
-    openedTitle,
-    videoRef.current?.currentTime,
-    playPreviousRef.current,
-    playNextRef.current,
-  ]);
 
   // OS media keys + lock-screen metadata.
   useEffect(() => {

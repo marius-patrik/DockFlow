@@ -127,6 +127,16 @@ export function VideoTransport(props: VideoTransportProps) {
   const [expanded, setExpanded] = useState(false);
   const [goTo, setGoTo] = useState('');
   const [goToError, setGoToError] = useState(false);
+  const goToRef = useRef<HTMLInputElement>(null);
+  // Ctrl+T (video.goToTime) focuses the go-to field and expands controls.
+  useEffect(() => {
+    const onGoTo = () => {
+      setExpanded(true);
+      requestAnimationFrame(() => goToRef.current?.focus());
+    };
+    window.addEventListener('dockflow:video-go-to-time', onGoTo);
+    return () => window.removeEventListener('dockflow:video-go-to-time', onGoTo);
+  }, []);
   const { duration, position } = props;
   const percent = (sec: number) => (duration ? `${(sec / duration) * 100}%` : '0%');
 
@@ -364,6 +374,7 @@ export function VideoTransport(props: VideoTransportProps) {
             }}
           >
             <Input
+              ref={goToRef}
               value={goTo}
               onChange={(event) => setGoTo(event.target.value)}
               placeholder="Go to 1:30 / 50% / chapter 2"
@@ -386,6 +397,18 @@ export function VideoTransport(props: VideoTransportProps) {
               className="w-14"
               onChange={(event) =>
                 props.onJumps({ ...props.jumps, shortSec: Number(event.target.value) })
+              }
+            />
+            /
+            <input
+              type="number"
+              min={1}
+              max={3600}
+              value={props.jumps.mediumSec}
+              aria-label="Medium jump seconds"
+              className="w-14"
+              onChange={(event) =>
+                props.onJumps({ ...props.jumps, mediumSec: Number(event.target.value) })
               }
             />
             /
