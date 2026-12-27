@@ -1,6 +1,6 @@
 # Plan + contract: Blender-parity 3D editor panel
 
-Status: slice 23 in progress 2026-12-27 (§8 image data-blocks +
+Status: slice 23 implemented 2026-12-27 (§8 image data-blocks +
 texture paint slots. Contract: scene document
 `images: BlenderImage[]` data-blocks (id/name, width/height
 <=512, source generated|packed|external, generatedType
@@ -27,7 +27,8 @@ Procedures `blender.images/imageCreate/imageUpload/imageUpdate/
 imageOperator/imageSample/paintSlotOperator/texturePaintStroke`
 auto-MCP; Image + texture paint section in Material properties
 (generate/upload, settings, paint-slot stack, UV canvas painting).
-Baking + node groups are the next §8 slices).
+Baking + node groups are the next §8 slices; verified unit
+tests 10/10 + blender-smoke all ok incl. MCP projection).
 Slice 22 implemented 2026-12-27 (§8 shader node graph
 core. Contract: `BlenderMaterial.nodeTree { nodes, links }` —
 typed sockets (shader/color/float/vector, implicit conversion

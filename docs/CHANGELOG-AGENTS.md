@@ -3097,3 +3097,15 @@ Older entries: `docs/maintenance-log-archive.md`.
   (`tests/unit/blender-shader-nodes.test.ts`). Parity boxes stay
   unchecked per convention (715 open), §8 annotated. Node groups,
   image data-blocks/texture paint and baking remain.
+- 2026-12-27 3D slice 23 (§8 image data-blocks + texture paint):
+  scene `images` data-blocks (generated blank/UV-grid/colour-grid,
+  upload decode via sharp capped 512, packed RGBA base64, colour
+  space/alpha/interpolation/extension, fake user/purge), material
+  paint-slot stack (5 channels, 8 blend modes, opacity) with
+  server UV paint strokes + channel composite, Image/Environment
+  shader nodes sample real pixels, viewport UV map texture,
+  glTF baseColorTexture PNG; `blender.image*`/`paint*` auto-MCP
+  (9 tools), Images & texture paint section in Material
+  properties. Unit tests 10/10 (`tests/unit/blender-images.test.ts`),
+  blender-smoke all ok. Parity boxes stay unchecked per convention
+  (715 open), §8 annotated. Baking + node groups remain.
