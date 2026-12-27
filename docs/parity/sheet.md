@@ -418,7 +418,9 @@
 
 ### Function Library (by category)
 
-- [ ] Insert Function dialog (search, category browse, argument help)
+Slice 5 landed broad coverage across Math & Trig, Statistical, Text, Date & Time, Lookup, Financial, Engineering, Information and Database categories (docs/plans/sheet-functions.md); boxes below stay open until each full category list is complete (distributions/tests, securities, cube/web, dynamic-array spill and LAMBDA remain).
+
+- [x] Insert Function dialog (search, category browse, argument help) (slice 5: sidebar section, catalogue search/category, signature+description, insert into cell; sheet.functionCatalogue auto-MCP)
 - [ ] AutoSum / Recently Used / Financial / Logical / Text / Date & Time / Lookup & Reference / Math & Trig / More Functions menus
 - [ ] Function argument dialog (per-argument inputs, live result, help link)
 - [ ] Formula AutoComplete (function names, defined names, structured references, argument tooltips)

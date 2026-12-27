@@ -9,6 +9,12 @@ export const WHATS_NEW: WhatsNewEntry[] = [
   {
     date: '2026-12-27',
     title:
+      'Sheet gains a much broader function library (financial, engineering, database, regex, working-day and more) plus an Insert Function browser in its sidebar: search by name, filter by category, read the signature, and insert into a cell',
+    surface: 'Sheet',
+  },
+  {
+    date: '2026-12-27',
+    title:
       'Sheet gains a Name Manager plus conditional formatting and data validation editors in its sidebar: define names (workbook or sheet scope, with comments), create names from a header row, add highlight/top-10/duplicate/formula rules, set validation criteria with prompts and error alerts, and circle invalid data using server evaluation',
     surface: 'Sheet',
   },
