@@ -2985,3 +2985,14 @@ Older entries: `docs/maintenance-log-archive.md`.
   server `document.insert.shapeCatalogue/shape/icons` auto-MCP, Typst
   marker + box fallback round-trip (real compile verified), EN/CS/SK.
   7 parity boxes flipped (109 checked / 680 remain).
+
+- Repository slice 26 (2026-12-27): Codespaces + Copilot settings
+  (`docs/plans/github-codespaces-copilot.md`) — pure engine
+  `src/lib/github-codespaces-copilot.ts`, server
+  `src/server/github-codespaces.ts` (11 procedures, auto-MCP:
+  codespaces list/machines/create/action/update, user secrets via
+  sealed box, Copilot orgs/seats/seat-action), Account settings
+  sections in `src/components/github/codespaces-copilot.tsx`.
+  Personal Copilot policies have no user-token API (stated in UI).
+  Also repaired two merged what's-new entries on the base.
+  Parity 170/176 checked, 6 open.

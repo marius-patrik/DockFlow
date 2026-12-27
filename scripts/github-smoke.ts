@@ -833,5 +833,30 @@ check(
   ),
 );
 
+check(
+  'slice 26 codespaces + copilot wired',
+  await Promise.all(
+    [
+      '../src/lib/github-codespaces-copilot.ts',
+      '../src/server/github-codespaces.ts',
+      '../src/server/trpc.ts',
+      '../src/components/github/codespaces-copilot.tsx',
+      '../src/components/github/account.tsx',
+    ].map((path) => Bun.file(new URL(path, import.meta.url)).text()),
+  ).then(
+    ([lib, server, trpc, ui, account]) =>
+      lib.includes('validateCreateCodespace') &&
+      lib.includes('summarizeCopilotSeats') &&
+      server.includes('githubCreateCodespace') &&
+      server.includes('sealGitHubSecret') &&
+      server.includes('githubCopilotSeatAction') &&
+      trpc.includes('...githubCodespacesProcedures') &&
+      ui.includes('New codespace') &&
+      ui.includes('Assign seats') &&
+      account.includes('<CodespacesSection />') &&
+      account.includes('<CopilotSection />'),
+  ),
+);
+
 console.log(`github-smoke: ${passed} passed, ${failed} failed`);
 if (failed) process.exit(1);

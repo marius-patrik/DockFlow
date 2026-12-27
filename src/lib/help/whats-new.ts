@@ -9,6 +9,12 @@ export const WHATS_NEW: WhatsNewEntry[] = [
   {
     date: '2026-12-27',
     title:
+      'Codespaces and Copilot in Repository account settings: create/start/stop codespaces, manage their secrets, assign Copilot seats',
+    surface: 'Repository → Account settings',
+  },
+  {
+    date: '2026-12-27',
+    title:
       'Icon packs: import a Dockflow pack or a VS Code file/product icon theme with its SVGs, export your current icons',
     surface: 'Settings → Profiles',
   },
