@@ -1,64 +1,223 @@
-import { blankDeck, slideDeckSchema } from '../src/lib/slide-model';
+import JSZip from 'jszip';
+import {
+  applyLayoutToSlide,
+  applyThemeToDeck,
+  createSlideFromLayout,
+  SLIDE_THEMES,
+} from '../src/lib/slide-layouts';
+import { blankDeck, makeSlideShape, slideDeckSchema } from '../src/lib/slide-model';
+import {
+  alignShapeToSlide,
+  arrangeShape,
+  countSlideTextMatches,
+  makeChartShape,
+  makeTableShape,
+  replaceSlideText,
+  visibleSlideIndexes,
+} from '../src/lib/slide-operations';
 import { exportDeckToPptx, importPptxToDeck } from '../src/server/slide-pptx';
 
-const deck = blankDeck();
+function assert(condition: unknown, message: string): asserts condition {
+  if (!condition) throw new Error(message);
+}
+
+// --- Layouts / themes / operations (pure) -----------------------------------
+let deck = blankDeck();
 deck.title = 'Smoke deck';
-deck.slides[0].shapes.push({
-  id: 'shape1',
-  kind: 'ellipse',
-  x: 2,
-  y: 3,
-  w: 2.5,
-  h: 1.5,
-  rotation: 15,
-  text: 'Ellipse label',
-  fontSize: 18,
-  bold: false,
-  italic: true,
-  color: '#ffffff',
-  fill: '#2563eb',
-  lineColor: '#1e3a8a',
-  align: 'center',
-});
+const twoContent = createSlideFromLayout('two-content', deck);
+assert(
+  twoContent.shapes.filter((s) => s.role === 'body').length === 2,
+  'two-content layout bodies',
+);
+const relayout = applyLayoutToSlide(
+  {
+    ...deck.slides[0],
+    shapes: deck.slides[0].shapes.map((s) => ({
+      ...s,
+      text: s.role === 'title' ? 'Kept title' : 'Kept body',
+    })),
+  },
+  'title-only',
+  deck,
+);
+assert(relayout.shapes[0].text === 'Kept title', 'apply layout preserves title text');
+const midnight = SLIDE_THEMES.find((t) => t.name === 'Midnight');
+assert(midnight, 'Midnight theme exists');
+deck = applyThemeToDeck(deck, midnight);
+assert(deck.slides[0].background === '#0f172a', 'theme applies background');
+assert(deck.slides[0].shapes[0].color === '#f8fafc', 'theme applies placeholder colour');
+
+const table = makeTableShape(3, 2);
+assert(table.table, 'table shape has table data');
+table.table.rows[1][0] = 'Alpha cell';
+const chart = makeChartShape();
+deck.slides[0].transition = {
+  kind: 'fade',
+  durationMs: 900,
+  advanceOnClick: true,
+  advanceAfterMs: 5000,
+};
+deck.slides[0].shapes.push(
+  makeSlideShape({
+    kind: 'ellipse',
+    name: 'Ellipse',
+    x: 2,
+    y: 3,
+    w: 2.5,
+    h: 1.5,
+    rotation: 15,
+    text: 'Ellipse label',
+    fontSize: 18,
+    italic: true,
+    underline: true,
+    strike: true,
+    fontFamily: 'Georgia',
+    color: '#ffffff',
+    fill: '#2563eb',
+    lineColor: '#1e3a8a',
+    lineWidth: 3,
+    dash: 'dash',
+    align: 'center',
+    valign: 'middle',
+    hyperlink: 'https://example.com/slide',
+    altText: 'Blue ellipse',
+    animation: { effect: 'fade', start: 'on-click', durationMs: 800, delayMs: 0 },
+  }),
+  makeSlideShape({
+    kind: 'triangle',
+    name: 'Triangle',
+    x: 9,
+    y: 1,
+    w: 1.5,
+    h: 1.2,
+    fill: '#16a34a',
+  }),
+  makeSlideShape({
+    kind: 'star',
+    name: 'Star',
+    x: 11,
+    y: 1,
+    w: 1.2,
+    h: 1.2,
+    fill: '#f59e0b',
+    hidden: true,
+  }),
+  table,
+  chart,
+);
+deck.slides[0].notes = 'speaker notes survive';
+deck.showSlideNumber = true;
 deck.slides.push({
-  id: 'slide2',
-  background: '#111827',
-  notes: 'speaker notes',
-  shapes: [
+  ...createSlideFromLayout('section', deck),
+  hidden: true,
+  transition: { kind: 'push', durationMs: 600, advanceOnClick: false, advanceAfterMs: 0 },
+});
+assert(visibleSlideIndexes(deck).join() === '0', 'hidden slide skipped in show');
+assert(countSlideTextMatches(deck, 'alpha') === 1, 'find counts table cells');
+deck = replaceSlideText(deck, 'Alpha', 'Beta');
+assert(countSlideTextMatches(deck, 'Beta cell') === 1, 'replace all in table');
+const aligned = alignShapeToSlide(table, deck, 'center');
+assert(Math.abs(aligned.x - (deck.widthIn - table.w) / 2) < 0.001, 'align centre to slide');
+const arranged = arrangeShape(deck.slides[0].shapes, deck.slides[0].shapes[0].id, 'front');
+assert(arranged[arranged.length - 1].id === deck.slides[0].shapes[0].id, 'bring to front');
+deck = slideDeckSchema.parse(deck);
+
+// --- PPTX round-trip ---------------------------------------------------------
+const bytes = await exportDeckToPptx(deck);
+assert(bytes.length > 1000 && bytes.subarray(0, 2).toString() === 'PK', 'export is a pptx zip');
+const zip = await JSZip.loadAsync(bytes);
+const slide1Xml = await zip.file('ppt/slides/slide1.xml')?.async('string');
+assert(slide1Xml?.includes('<p:transition'), 'transition XML injected');
+assert(slide1Xml?.includes('advTm="5000"'), 'advance-after timing injected');
+assert(slide1Xml?.includes('<p:timing>'), 'animation timing injected');
+assert(slide1Xml?.includes('hidden="1"'), 'hidden shape marked');
+
+const back = slideDeckSchema.parse(await importPptxToDeck(bytes, 'smoke.pptx'));
+assert(back.slides.length === 2, `expected 2 slides, got ${back.slides.length}`);
+const texts = back.slides.flatMap((s) => s.shapes.map((sh) => sh.text));
+for (const expected of ['Untitled presentation', 'Ellipse label']) {
+  assert(
+    texts.some((t) => t.includes(expected)),
+    `round-trip lost "${expected}": ${JSON.stringify(texts)}`,
+  );
+}
+const ellipse = back.slides[0].shapes.find((s) => s.text.includes('Ellipse'));
+assert(ellipse && Math.abs(ellipse.x - 2) < 0.05, 'ellipse geometry lost');
+assert(ellipse.underline && ellipse.strike, 'underline/strike round-trip');
+assert(ellipse.fontFamily === 'Georgia', `font family round-trip (${ellipse.fontFamily})`);
+assert(
+  ellipse.hyperlink === 'https://example.com/slide',
+  `hyperlink round-trip (${ellipse.hyperlink})`,
+);
+assert(ellipse.altText === 'Blue ellipse', 'alt text round-trip');
+assert(ellipse.animation.effect === 'fade', `animation round-trip (${ellipse.animation.effect})`);
+assert(
+  back.slides[0].shapes.some((s) => s.kind === 'triangle'),
+  'triangle kind round-trip',
+);
+assert(
+  back.slides[0].shapes.some((s) => s.kind === 'star' && s.hidden),
+  'hidden star round-trip',
+);
+const backTable = back.slides[0].shapes.find((s) => s.kind === 'table');
+assert(backTable?.table?.rows.flat().includes('Beta cell'), 'table cells round-trip');
+const backChart = back.slides[0].shapes.find((s) => s.kind === 'chart');
+assert(
+  backChart?.chart?.series[0]?.values.join() === '4,7,5,9',
+  `chart values round-trip (${JSON.stringify(backChart?.chart)})`,
+);
+assert(backChart.chart.categories.join() === 'Q1,Q2,Q3,Q4', 'chart categories round-trip');
+assert(
+  back.slides[0].notes.includes('speaker notes survive'),
+  `notes round-trip (${back.slides[0].notes})`,
+);
+assert(
+  back.slides[0].transition.kind === 'fade' && back.slides[0].transition.advanceAfterMs === 5000,
+  'transition round-trip',
+);
+assert(back.slides[1].hidden, 'hidden slide round-trip');
+assert(
+  back.slides[1].transition.kind === 'push' && !back.slides[1].transition.advanceOnClick,
+  'push transition round-trip',
+);
+
+// Old slice-1 deck JSON (no new fields) still parses via defaults.
+const legacy = slideDeckSchema.parse({
+  title: 'Legacy',
+  widthIn: 13.333,
+  heightIn: 7.5,
+  slides: [
     {
-      id: 'shape2',
-      kind: 'text',
-      x: 1,
-      y: 1,
-      w: 8,
-      h: 1,
-      rotation: 0,
-      text: 'Second slide',
-      fontSize: 32,
-      bold: true,
-      italic: false,
-      color: '#f9fafb',
-      fill: 'transparent',
-      lineColor: 'transparent',
-      align: 'left',
+      id: 's1',
+      background: '#ffffff',
+      notes: '',
+      shapes: [
+        {
+          id: 'a',
+          kind: 'text',
+          x: 1,
+          y: 1,
+          w: 5,
+          h: 1,
+          rotation: 0,
+          text: 'Hi',
+          fontSize: 24,
+          bold: false,
+          italic: false,
+          color: '#111111',
+          fill: 'transparent',
+          lineColor: 'transparent',
+          align: 'left',
+        },
+      ],
     },
   ],
 });
+assert(
+  legacy.slides[0].transition.kind === 'none' && legacy.theme.name === 'Dockflow',
+  'legacy deck defaults',
+);
 
-const bytes = await exportDeckToPptx(deck);
-if (bytes.length < 1000 || bytes.subarray(0, 2).toString() !== 'PK') {
-  throw new Error(`export not a pptx zip (${bytes.length} bytes)`);
-}
-const back = slideDeckSchema.parse(await importPptxToDeck(bytes, 'smoke.pptx'));
-if (back.slides.length !== 2) throw new Error(`expected 2 slides, got ${back.slides.length}`);
-const texts = back.slides.flatMap((s) => s.shapes.map((sh) => sh.text));
-for (const expected of ['Untitled presentation', 'Ellipse label', 'Second slide']) {
-  if (!texts.some((t) => t.includes(expected))) {
-    throw new Error(`round-trip lost "${expected}": ${JSON.stringify(texts)}`);
-  }
-}
-const ellipse = back.slides[0].shapes.find((s) => s.text.includes('Ellipse'));
-if (!ellipse || Math.abs(ellipse.x - 2) > 0.05) throw new Error('ellipse geometry lost');
 console.log(
-  `slide-smoke ok: ${bytes.length} bytes, ${back.slides.length} slides, texts=${texts.length}`,
+  `slide-smoke ok: ${bytes.length} bytes, ${back.slides.length} slides, shapes=${back.slides[0].shapes.length}, table+chart+transition+animation+notes round-trip`,
 );

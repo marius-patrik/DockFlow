@@ -244,12 +244,17 @@ Not built. 854-item checklist in `docs/parity/sheet.md`. Stack choice
 pending Patrik (Univer recommended vs FortuneSheet vs custom); server-side
 formula engine + xlsx parse/export per ADR-0017/0021.
 
-### 5.13 Slide (PowerPoint parity) — slice 1
-Custom canvas editor panel (`slide`): slide list, drag/resize shapes,
-text/shape/image insertion, inspector, notes, present mode; server
-`presentations` router (CRUD, PptxGenJS export, PresentationML import;
-MCP tools automatic), Postgres + localStorage persistence. Contract
-`docs/plans/slide-app.md`; 596-item checklist `docs/parity/slide.md`.
+### 5.13 Slide (PowerPoint parity) — slices 1-2
+Custom canvas editor panel (`slide`): slide list + sorter, drag/resize
+shapes, text/shape/image/table/chart insertion, 8 layouts, 6 themes,
+slide sizes, transitions, entrance animations, hidden slides/shapes,
+find & replace, undo/redo, format inspector, notes, present mode
+(click-stepped animations, auto-advance, black/white screen); server
+`presentations` router (CRUD, PptxGenJS export with transition/animation
+XML injection, PresentationML import incl. tables/charts/notes/
+transitions/animations; MCP tools automatic), Postgres + localStorage
+persistence. Contract `docs/plans/slide-app.md`; 596-item checklist
+`docs/parity/slide.md` (19 checked).
 
 ### 5.13b Image (Photoshop parity) — slices 1–2 built
 602-item checklist in `docs/parity/photoshop.md`; plan+contract

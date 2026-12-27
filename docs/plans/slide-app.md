@@ -1,4 +1,4 @@
-# Plan + contract: Slide app (PowerPoint parity, slice 1)
+# Plan + contract: Slide app (PowerPoint parity)
 
 Patrik chose custom Slide editor + PptxGenJS export + pptx parser import
 (2026-12-27). Checklist: `docs/parity/slide.md` (596 items).
@@ -6,29 +6,69 @@ Patrik chose custom Slide editor + PptxGenJS export + pptx parser import
 ## Contract
 
 Deck model (`src/lib/slide-model.ts`, shared client/server, zod-validated):
-`SlideDeck { title, widthIn, heightIn, slides[] }`,
-`Slide { id, background, notes, shapes[] }`,
-`SlideShape { id, kind: text|rect|ellipse|line|image, x,y,w,h (inches),
-rotation, text, fontSize, bold, italic, color, fill, lineColor, align,
-imageDataUrl? }`. Coordinates are inches, origin top-left — the PPTX unit.
+`SlideDeck { title, widthIn, heightIn, theme, footerText, showSlideNumber,
+showFooter, showDate, slides[] }`,
+`Slide { id, background, notes, layout, hidden, transition, shapes[] }`,
+`SlideShape { id, kind, x,y,w,h (inches), rotation, flipH/V, name, role,
+text, fontFamily, fontSize, bold, italic, underline, strike, lineHeight,
+color, fill, lineColor, lineWidth, dash, opacity, align, valign, hyperlink,
+altText, locked, hidden, animation, table?, chart?, imageDataUrl? }`.
+Shape kinds: text, rect, ellipse, line, image, triangle, diamond, arrow,
+star, table, chart. Coordinates are inches, origin top-left — the PPTX unit.
+Every field added after slice 1 carries a zod default/prefault, so decks
+saved by older builds parse unchanged (smoke-tested).
+
+Layouts/themes/sizes (`src/lib/slide-layouts.ts`): 8 layouts (title,
+title-content, two-content, section, title-only, blank, comparison,
+picture-caption), 6 built-in themes, 6 slide-size presets.
+`createSlideFromLayout` themes + scales placeholders;
+`applyLayoutToSlide` carries title/body text into new placeholders and keeps
+free shapes; `applyThemeToDeck` restyles backgrounds, placeholders and
+section bands deck-wide. Pure deck operations (duplicate, arrange, align,
+find/replace, table/chart factories, visible-slide list) live in
+`src/lib/slide-operations.ts`.
 
 Server (`src/server/presentations.ts`, tRPC `presentations.*`, therefore
 MCP tools `dockflow_presentations_*` automatically):
 list/get/create/update/delete (per-account Postgres `presentations`,
 deck JSON, optimistic-concurrency `baseUpdatedAt`), `exportPptx`
-(PptxGenJS, returns base64), `importPptx` (JSZip + PresentationML parse:
-slides in presentation order, shapes with geometry/fill/text runs,
-pictures as data URLs; returns deck, optionally saved).
+(PptxGenJS + transition/animation/hidden/alt-text XML injection in
+`src/server/slide-pptx.ts`, returns base64), `importPptx` (JSZip +
+PresentationML parse: slides in presentation order, shapes with
+geometry/fill/line/font/underline/strike/hyperlink/alt-text, pictures,
+tables, charts, speaker notes, hidden slides, transitions and entrance
+animations; returns deck, optionally saved).
 
-Client (`src/panels/SlidePanel.tsx`, panel id `slide`): slide-list sidebar
-(content), canvas editor (drag move, corner resize, double-click text
-edit), inspector sidebar for selected shape, tools via global toolbar +
-focused-target actions + omnibar (search decks/slides), context actions.
-Persistence localStorage + Postgres per account; dirty state; Cmd+S save;
-import/export .pptx via file picker/download. Present mode: fullscreen
-slide navigation.
+Client (`src/panels/SlidePanel.tsx`, panel id `slide`;
+`src/components/slide/SlideShapeView.tsx` renders every shape kind incl.
+table/chart; `SlideInspector.tsx` is the format pane): slide-list sidebar
+(drag reorder, transition star, hidden dimming), canvas editor (drag move,
+corner resize, double-click text edit, zoom, gridlines + snap), slide
+sorter view, inspector (layout, background, transition, theme, size,
+footer/date/number, shape format, arrange/align, animation, table/chart
+data, find & replace), tools via global toolbar + focused-target actions +
+omnibar, undo/redo history, keyboard (Cmd+S/M/D/Z/Y, Cmd+B/I/U, arrows
+nudge, Delete, F5/Shift+F5). Persistence localStorage + Postgres per
+account; dirty state; import/export .pptx via file picker/download.
+Present mode: hidden slides skipped, per-slide transitions, click-stepped
+entrance animations, auto-advance timings, black/white screen (B/W),
+Home/End/PageUp/PageDown navigation.
 
 Slice 1 parity scope: blank deck, add/duplicate/delete/reorder slides,
 text/shape/image insertion, move/resize, formatting basics, notes,
-background, present mode, pptx import/export round-trip for the model
-above. Everything else stays unchecked in the parity list.
+background, present mode, pptx import/export round-trip.
+
+Slice 2 parity scope: layouts + themes + slide sizes, transitions
+(fade/push/wipe/zoom/dissolve/split, duration, advance on click/after,
+apply to all, thumbnail star, pptx round-trip), entrance animations
+(appear/fade/fly-in/zoom/wipe, on-click/with/after, duration/delay, pptx
+timing round-trip), hidden slides/shapes, tables (header/banded, cell
+editing, pptx round-trip), charts (bar/line/pie, data editing, pptx
+round-trip), more shapes (triangle/diamond/arrow/star/line), rich text
+(font family, underline, strike, line height, vertical align, justify),
+shape format (opacity, outline width/dash, flip, lock, exact
+position/size/rotation), arrange + align to slide, hyperlink + alt text,
+footer/date/slide-number, find & replace, undo/redo, sorter view, zoom,
+gridlines/snap, notes/hyperlink/chart/table/transition/animation pptx
+round-trip verified by `scripts/slide-smoke.ts`. Everything else stays
+unchecked in the parity list.

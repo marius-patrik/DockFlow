@@ -1,44 +1,85 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import {
+  BarChart3,
   Bold,
   Circle,
   Copy,
+  Diamond,
   Download,
+  EyeOff,
   ImagePlus,
   Italic,
+  LayoutGrid,
+  Minus,
   Play,
   Plus,
   Presentation,
+  Redo2,
   Save,
   Square,
+  Star,
+  Table,
   Trash2,
+  Triangle,
   Type,
+  Underline,
+  Undo2,
   Upload,
 } from 'lucide-react';
-import { useCallback, useEffect, useRef, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { ColorPicker } from '@/components/ColorPicker';
 import { PanelLoading, SignInRequired } from '@/components/PanelStates';
+import { SlideInspector } from '@/components/slide/SlideInspector';
+import { SlideShapeView } from '@/components/slide/SlideShapeView';
 import { toast } from '@/components/ui/toast';
 import { useSession } from '@/lib/auth-client';
 import { useOmnibarContribution } from '@/lib/omnibar';
 import {
+  applyLayoutToSlide,
+  applyThemeToDeck,
+  createSlideFromLayout,
+  SLIDE_LAYOUTS,
+  SLIDE_THEMES,
+} from '@/lib/slide-layouts';
+import {
   blankDeck,
-  blankSlide,
-  newSlideId,
+  makeSlideShape,
+  type Slide,
   type SlideDeck,
+  type SlideLayout,
   type SlideShape,
+  slideDeckSchema,
 } from '@/lib/slide-model';
+import {
+  type AlignMode,
+  type ArrangeMode,
+  alignShapeToSlide,
+  arrangeShape,
+  duplicateShape,
+  duplicateSlide,
+  makeChartShape,
+  makeTableShape,
+  replaceSlideText,
+  visibleSlideIndexes,
+} from '@/lib/slide-operations';
 import { useToolbarContributions } from '@/lib/toolbar';
 import { useToolbarFocus } from '@/lib/toolbar-focus';
 import { useTRPC } from '@/lib/trpc';
 
 const LOCAL_KEY = 'dockflow-slide-deck';
+const TRANSITION_CSS: Record<string, string> = {
+  fade: 'slide-fade',
+  push: 'slide-push',
+  wipe: 'slide-wipe',
+  zoom: 'slide-zoom',
+  dissolve: 'slide-fade',
+  split: 'slide-split',
+};
 
 function loadLocal(): SlideDeck {
   try {
     const raw = localStorage.getItem(LOCAL_KEY);
-    if (raw) return JSON.parse(raw) as SlideDeck;
+    if (raw) return slideDeckSchema.parse(JSON.parse(raw));
   } catch {
     /* fresh deck */
   }
@@ -58,8 +99,17 @@ export function SlidePanel() {
   const [editingId, setEditingId] = useState<string | null>(null);
   const [dirty, setDirty] = useState(false);
   const [presenting, setPresenting] = useState(false);
+  const [presentStep, setPresentStep] = useState(0);
+  const [blankScreen, setBlankScreen] = useState<'black' | 'white' | null>(null);
+  const [sorter, setSorter] = useState(false);
+  const [zoom, setZoom] = useState(1);
+  const [showGrid, setShowGrid] = useState(false);
+  const [canvasWidth, setCanvasWidth] = useState(960);
   const canvasRef = useRef<HTMLDivElement>(null);
   const fileRef = useRef<HTMLInputElement>(null);
+  const historyRef = useRef<{ past: SlideDeck[]; future: SlideDeck[] }>({ past: [], future: [] });
+  const deckRef = useRef(deck);
+  deckRef.current = deck;
   const dragRef = useRef<{
     id: string;
     mode: 'move' | 'resize';
@@ -67,11 +117,9 @@ export function SlidePanel() {
     startY: number;
     orig: SlideShape;
   } | null>(null);
+  const dragSlideRef = useRef<number | null>(null);
 
-  const list = useQuery({
-    ...trpc.presentations.list.queryOptions(),
-    enabled: Boolean(session),
-  });
+  const list = useQuery({ ...trpc.presentations.list.queryOptions(), enabled: Boolean(session) });
   const create = useMutation(trpc.presentations.create.mutationOptions());
   const update = useMutation(trpc.presentations.update.mutationOptions());
   const exportPptx = useMutation(trpc.presentations.exportPptx.mutationOptions());
@@ -79,22 +127,35 @@ export function SlidePanel() {
 
   const slide = deck.slides[Math.min(slideIndex, deck.slides.length - 1)];
   const selected = slide.shapes.find((s) => s.id === selectedId) ?? null;
+  const fontScale = canvasWidth / deck.widthIn / 72;
 
-  const mutate = useCallback((next: SlideDeck) => {
+  // biome-ignore lint/correctness/useExhaustiveDependencies: re-observe canvas after view switches
+  useEffect(() => {
+    const el = canvasRef.current;
+    if (!el) return;
+    const observer = new ResizeObserver(() => setCanvasWidth(el.clientWidth));
+    observer.observe(el);
+    return () => observer.disconnect();
+  }, [presenting, sorter]);
+
+  const mutate = useCallback((next: SlideDeck, recordHistory = true) => {
+    if (recordHistory) {
+      historyRef.current.past.push(deckRef.current);
+      if (historyRef.current.past.length > 100) historyRef.current.past.shift();
+      historyRef.current.future = [];
+    }
     setDeck(next);
     setDirty(true);
     localStorage.setItem(LOCAL_KEY, JSON.stringify(next));
   }, []);
   const mutateSlide = useCallback(
-    (fn: (s: SlideDeck['slides'][number]) => SlideDeck['slides'][number]) => {
-      setDeck((prev) => {
-        const next = { ...prev, slides: prev.slides.map((s, i) => (i === slideIndex ? fn(s) : s)) };
-        localStorage.setItem(LOCAL_KEY, JSON.stringify(next));
-        return next;
+    (fn: (s: Slide) => Slide) => {
+      mutate({
+        ...deckRef.current,
+        slides: deckRef.current.slides.map((s, i) => (i === slideIndex ? fn(s) : s)),
       });
-      setDirty(true);
     },
-    [slideIndex],
+    [mutate, slideIndex],
   );
   const mutateShape = useCallback(
     (id: string, patch: Partial<SlideShape>) => {
@@ -105,6 +166,22 @@ export function SlidePanel() {
     },
     [mutateSlide],
   );
+  const undo = useCallback(() => {
+    const previous = historyRef.current.past.pop();
+    if (!previous) return;
+    historyRef.current.future.push(deckRef.current);
+    setDeck(previous);
+    setDirty(true);
+    localStorage.setItem(LOCAL_KEY, JSON.stringify(previous));
+  }, []);
+  const redo = useCallback(() => {
+    const next = historyRef.current.future.pop();
+    if (!next) return;
+    historyRef.current.past.push(deckRef.current);
+    setDeck(next);
+    setDirty(true);
+    localStorage.setItem(LOCAL_KEY, JSON.stringify(next));
+  }, []);
 
   const save = useCallback(async () => {
     if (!session) return;
@@ -122,53 +199,204 @@ export function SlidePanel() {
     }
   }, [session, deckId, deck, baseUpdatedAt, create, update, queryClient, trpc, t]);
 
+  const addSlide = useCallback(
+    (layout?: SlideLayout) => {
+      const fresh = createSlideFromLayout(
+        layout ?? deckRef.current.slides[slideIndex]?.layout ?? 'title-content',
+        deckRef.current,
+      );
+      mutate({
+        ...deckRef.current,
+        slides: [
+          ...deckRef.current.slides.slice(0, slideIndex + 1),
+          fresh,
+          ...deckRef.current.slides.slice(slideIndex + 1),
+        ],
+      });
+      setSlideIndex(slideIndex + 1);
+      setSelectedId(null);
+    },
+    [mutate, slideIndex],
+  );
+
+  const visibleIndexes = useMemo(() => visibleSlideIndexes(deck), [deck]);
+  const clickSteps = useMemo(
+    () =>
+      slide.shapes.filter((s) => s.animation.effect !== 'none' && s.animation.start === 'on-click')
+        .length,
+    [slide],
+  );
+  const presentAdvance = useCallback(
+    (direction: 1 | -1) => {
+      if (direction === 1 && presentStep < clickSteps) {
+        setPresentStep(presentStep + 1);
+        return;
+      }
+      const position = visibleIndexes.indexOf(slideIndex);
+      const next = visibleIndexes[position + direction];
+      if (next !== undefined) {
+        setSlideIndex(next);
+        setPresentStep(direction === 1 ? 0 : 99);
+      } else if (direction === 1) {
+        setPresenting(false);
+      }
+    },
+    [presentStep, clickSteps, visibleIndexes, slideIndex],
+  );
+
+  const startPresent = useCallback(
+    (fromBeginning: boolean) => {
+      setSlideIndex(
+        fromBeginning ? visibleIndexes[0] : slide.hidden ? visibleIndexes[0] : slideIndex,
+      );
+      setPresentStep(0);
+      setBlankScreen(null);
+      setPresenting(true);
+    },
+    [visibleIndexes, slide.hidden, slideIndex],
+  );
+
+  useEffect(() => {
+    if (!presenting || slide.transition.advanceAfterMs <= 0) return;
+    const timer = setTimeout(() => presentAdvance(1), slide.transition.advanceAfterMs);
+    return () => clearTimeout(timer);
+  }, [presenting, slide, presentAdvance]);
+
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
+      const target = e.target as HTMLElement;
+      const typing =
+        target instanceof HTMLInputElement ||
+        target instanceof HTMLTextAreaElement ||
+        target instanceof HTMLSelectElement;
       if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 's') {
         e.preventDefault();
         void save();
+        return;
       }
-      if (presenting && (e.key === 'ArrowRight' || e.key === ' ')) {
-        setSlideIndex((i) => Math.min(deck.slides.length - 1, i + 1));
+      if (e.key === 'F5') {
+        e.preventDefault();
+        startPresent(!e.shiftKey);
+        return;
       }
-      if (presenting && e.key === 'ArrowLeft') setSlideIndex((i) => Math.max(0, i - 1));
-      if (presenting && e.key === 'Escape') setPresenting(false);
-      if (
-        !editingId &&
-        selectedId &&
-        (e.key === 'Delete' || e.key === 'Backspace') &&
-        !(e.target instanceof HTMLInputElement) &&
-        !(e.target instanceof HTMLTextAreaElement)
+      if (presenting) {
+        if (['ArrowRight', 'ArrowDown', 'PageDown', ' ', 'Enter'].includes(e.key))
+          presentAdvance(1);
+        else if (['ArrowLeft', 'ArrowUp', 'PageUp'].includes(e.key)) presentAdvance(-1);
+        else if (e.key === 'Home') {
+          setSlideIndex(visibleIndexes[0]);
+          setPresentStep(0);
+        } else if (e.key === 'End') {
+          setSlideIndex(visibleIndexes[visibleIndexes.length - 1]);
+          setPresentStep(99);
+        } else if (e.key.toLowerCase() === 'b')
+          setBlankScreen(blankScreen === 'black' ? null : 'black');
+        else if (e.key.toLowerCase() === 'w')
+          setBlankScreen(blankScreen === 'white' ? null : 'white');
+        else if (e.key === 'Escape') {
+          setPresenting(false);
+          setBlankScreen(null);
+        }
+        return;
+      }
+      if (typing || editingId) return;
+      if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'z') {
+        e.preventDefault();
+        if (e.shiftKey) redo();
+        else undo();
+      } else if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'y') {
+        e.preventDefault();
+        redo();
+      } else if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'm') {
+        e.preventDefault();
+        addSlide();
+      } else if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'd') {
+        e.preventDefault();
+        if (selected) {
+          const copy = duplicateShape(selected);
+          mutateSlide((s) => ({ ...s, shapes: [...s.shapes, copy] }));
+          setSelectedId(copy.id);
+        } else {
+          mutate({
+            ...deck,
+            slides: [
+              ...deck.slides.slice(0, slideIndex + 1),
+              duplicateSlide(slide),
+              ...deck.slides.slice(slideIndex + 1),
+            ],
+          });
+          setSlideIndex(slideIndex + 1);
+        }
+      } else if (
+        selected &&
+        (e.metaKey || e.ctrlKey) &&
+        ['b', 'i', 'u'].includes(e.key.toLowerCase())
       ) {
-        mutateSlide((s) => ({ ...s, shapes: s.shapes.filter((sh) => sh.id !== selectedId) }));
+        e.preventDefault();
+        const key = e.key.toLowerCase();
+        mutateShape(
+          selected.id,
+          key === 'b'
+            ? { bold: !selected.bold }
+            : key === 'i'
+              ? { italic: !selected.italic }
+              : { underline: !selected.underline },
+        );
+      } else if (selected && (e.key === 'Delete' || e.key === 'Backspace')) {
+        mutateSlide((s) => ({ ...s, shapes: s.shapes.filter((sh) => sh.id !== selected.id) }));
         setSelectedId(null);
+      } else if (selected && e.key.startsWith('Arrow')) {
+        e.preventDefault();
+        const step = e.shiftKey ? 0.5 : 0.05;
+        mutateShape(selected.id, {
+          x: selected.x + (e.key === 'ArrowRight' ? step : e.key === 'ArrowLeft' ? -step : 0),
+          y: selected.y + (e.key === 'ArrowDown' ? step : e.key === 'ArrowUp' ? -step : 0),
+        });
       }
     };
     window.addEventListener('keydown', onKey);
     return () => window.removeEventListener('keydown', onKey);
-  }, [save, presenting, deck.slides.length, editingId, selectedId, mutateSlide]);
+  }, [
+    save,
+    presenting,
+    presentAdvance,
+    visibleIndexes,
+    blankScreen,
+    editingId,
+    selected,
+    undo,
+    redo,
+    addSlide,
+    mutateSlide,
+    mutateShape,
+    deck,
+    slide,
+    slideIndex,
+    mutate,
+    startPresent,
+  ]);
 
-  const addShape = (kind: SlideShape['kind']) => {
-    const shape: SlideShape = {
-      id: newSlideId(),
-      kind,
-      x: 4.5,
-      y: 2.8,
-      w: kind === 'text' ? 4.5 : 2.5,
-      h: kind === 'text' ? 0.8 : 1.6,
-      rotation: 0,
-      text: kind === 'text' ? 'Text' : '',
-      fontSize: 28,
-      bold: false,
-      italic: false,
-      color: '#111111',
-      fill: kind === 'text' ? 'transparent' : '#2563eb',
-      lineColor: 'transparent',
-      align: 'left',
-    };
+  const addShape = (shape: SlideShape) => {
     mutateSlide((s) => ({ ...s, shapes: [...s.shapes, shape] }));
     setSelectedId(shape.id);
   };
+  const insertKind = (kind: SlideShape['kind']) =>
+    addShape(
+      makeSlideShape({
+        kind,
+        name: kind,
+        x: 4.5,
+        y: 2.8,
+        w: kind === 'text' ? 4.5 : 2.5,
+        h: kind === 'text' ? 0.8 : kind === 'line' ? 0.05 : 1.6,
+        text: kind === 'text' ? 'Text' : '',
+        fontSize: 28,
+        color: deck.theme.text,
+        fontFamily: deck.theme.bodyFont,
+        fill: kind === 'text' || kind === 'line' ? 'transparent' : deck.theme.accent,
+        lineColor: kind === 'line' ? deck.theme.accent : 'transparent',
+      }),
+    );
 
   const doExport = async () => {
     const result = await exportPptx.mutateAsync({ deck });
@@ -184,7 +412,6 @@ export function SlidePanel() {
     a.click();
     URL.revokeObjectURL(url);
   };
-
   const doImport = async (file: File) => {
     const buffer = await file.arrayBuffer();
     let binary = '';
@@ -197,23 +424,23 @@ export function SlidePanel() {
       dataBase64: btoa(binary),
       save: true,
     });
-    mutate(result.deck);
+    mutate(slideDeckSchema.parse(result.deck), false);
+    historyRef.current = { past: [], future: [] };
     setDeckId(result.presentation?.id ?? null);
     setBaseUpdatedAt(result.presentation?.updatedAt);
     setSlideIndex(0);
     setDirty(false);
     toast.add({ title: `Imported ${result.deck.slides.length} slides` });
   };
-
   const openDeck = async (id: number) => {
     const row = await queryClient.fetchQuery(trpc.presentations.get.queryOptions({ id }));
-    mutate(row.deck);
+    mutate(slideDeckSchema.parse(row.deck), false);
+    historyRef.current = { past: [], future: [] };
     setDeckId(row.id);
     setBaseUpdatedAt(row.updatedAt);
     setSlideIndex(0);
     setDirty(false);
   };
-
   useOmnibarContribution('slide', {
     placeholder: t('slide.search', { defaultValue: 'Search presentations…' }),
     modeLabel: t('slide.title', { defaultValue: 'Slide' }),
@@ -236,7 +463,7 @@ export function SlidePanel() {
           panelId: 'slide',
           key: selected.id,
           type: 'slide-shape',
-          label: selected.kind,
+          label: selected.name || selected.kind,
           actions: [
             {
               id: 'slide.shape.bold',
@@ -253,16 +480,18 @@ export function SlidePanel() {
               onSelect: () => mutateShape(selected.id, { italic: !selected.italic }),
             },
             {
+              id: 'slide.shape.underline',
+              label: 'Underline',
+              icon: Underline,
+              checked: selected.underline,
+              onSelect: () => mutateShape(selected.id, { underline: !selected.underline }),
+            },
+            {
               id: 'slide.shape.duplicate',
               label: 'Duplicate shape',
               icon: Copy,
               onSelect: () => {
-                const copy = {
-                  ...selected,
-                  id: newSlideId(),
-                  x: selected.x + 0.3,
-                  y: selected.y + 0.3,
-                };
+                const copy = duplicateShape(selected);
                 mutateSlide((s) => ({ ...s, shapes: [...s.shapes, copy] }));
                 setSelectedId(copy.id);
               },
@@ -293,7 +522,8 @@ export function SlidePanel() {
           label: 'New presentation',
           icon: Plus,
           onSelect: () => {
-            mutate(blankDeck());
+            mutate(blankDeck(), false);
+            historyRef.current = { past: [], future: [] };
             setDeckId(null);
             setSlideIndex(0);
           },
@@ -318,64 +548,118 @@ export function SlidePanel() {
           onSelect: () => void save(),
         },
       ],
+      edit: [
+        { id: 'edit.undo', label: 'Undo', icon: Undo2, shortcut: '⌘Z', onSelect: undo },
+        { id: 'edit.redo', label: 'Redo', icon: Redo2, shortcut: '⌘⇧Z', onSelect: redo },
+      ],
+      view: [
+        {
+          id: 'slide.sorter',
+          label: 'Slide sorter',
+          icon: LayoutGrid,
+          checked: sorter,
+          onSelect: () => setSorter(!sorter),
+        },
+        {
+          id: 'slide.grid',
+          label: 'Gridlines',
+          checked: showGrid,
+          onSelect: () => setShowGrid(!showGrid),
+        },
+      ],
       panel: {
         label: t('slide.title', { defaultValue: 'Slide' }),
         items: [
           {
             id: 'slide.add-slide',
-            label: 'Add slide',
+            label: 'New slide',
             icon: Plus,
-            onSelect: () => {
-              mutate({
-                ...deck,
-                slides: [
-                  ...deck.slides.slice(0, slideIndex + 1),
-                  blankSlide(),
-                  ...deck.slides.slice(slideIndex + 1),
-                ],
-              });
-              setSlideIndex(slideIndex + 1);
-            },
+            shortcut: '⌘M',
+            submenu: SLIDE_LAYOUTS.map((layout) => ({
+              id: `slide.add-slide.${layout.id}`,
+              label: layout.label,
+              onSelect: () => addSlide(layout.id),
+            })),
           },
           {
             id: 'slide.add-text',
             label: 'Add text box',
             icon: Type,
-            onSelect: () => addShape('text'),
+            onSelect: () => insertKind('text'),
           },
           {
             id: 'slide.add-rect',
             label: 'Add rectangle',
             icon: Square,
-            onSelect: () => addShape('rect'),
+            onSelect: () => insertKind('rect'),
           },
           {
             id: 'slide.add-ellipse',
             label: 'Add ellipse',
             icon: Circle,
-            onSelect: () => addShape('ellipse'),
+            onSelect: () => insertKind('ellipse'),
+          },
+          {
+            id: 'slide.add-triangle',
+            label: 'Add triangle',
+            icon: Triangle,
+            onSelect: () => insertKind('triangle'),
+          },
+          {
+            id: 'slide.add-diamond',
+            label: 'Add diamond',
+            icon: Diamond,
+            onSelect: () => insertKind('diamond'),
+          },
+          {
+            id: 'slide.add-star',
+            label: 'Add star',
+            icon: Star,
+            onSelect: () => insertKind('star'),
+          },
+          {
+            id: 'slide.add-line',
+            label: 'Add line',
+            icon: Minus,
+            onSelect: () => insertKind('line'),
+          },
+          {
+            id: 'slide.add-table',
+            label: 'Insert table',
+            icon: Table,
+            onSelect: () => addShape(makeTableShape()),
+          },
+          {
+            id: 'slide.add-chart',
+            label: 'Insert chart',
+            icon: BarChart3,
+            onSelect: () => addShape(makeChartShape()),
+          },
+          {
+            id: 'slide.hide-slide',
+            label: slide.hidden ? 'Unhide slide' : 'Hide slide',
+            icon: EyeOff,
+            separatorBefore: true,
+            onSelect: () => mutateSlide((s) => ({ ...s, hidden: !s.hidden })),
+          },
+          {
+            id: 'slide.present-current',
+            label: 'Present from current slide',
+            icon: Play,
+            onSelect: () => startPresent(false),
           },
           {
             id: 'slide.present',
-            label: 'Present',
+            label: 'Present from beginning',
             icon: Play,
-            separatorBefore: true,
-            onSelect: () => setPresenting(true),
+            onSelect: () => startPresent(true),
           },
         ],
       },
     },
     actions: [
-      {
-        id: 'slide.add-slide',
-        label: 'Add slide',
-        icon: Plus,
-        onSelect: () => {
-          mutate({ ...deck, slides: [...deck.slides, blankSlide()] });
-          setSlideIndex(deck.slides.length);
-        },
-      },
-      { id: 'slide.present', label: 'Present', icon: Play, onSelect: () => setPresenting(true) },
+      { id: 'slide.add-slide', label: 'Add slide', icon: Plus, onSelect: () => addSlide() },
+      { id: 'slide.present', label: 'Present', icon: Play, onSelect: () => startPresent(true) },
       {
         id: 'slide.export',
         label: 'Export .pptx',
@@ -386,7 +670,7 @@ export function SlidePanel() {
     status: [
       {
         id: 'slide.status',
-        label: `${slideIndex + 1} / ${deck.slides.length}${dirty ? ' • unsaved' : ''}`,
+        label: `${slideIndex + 1} / ${deck.slides.length}${slide.hidden ? ' (hidden)' : ''}${dirty ? ' • unsaved' : ''}`,
       },
     ],
   });
@@ -394,129 +678,225 @@ export function SlidePanel() {
   if (isPending) return <PanelLoading label="Loading Slide…" />;
   if (!session) return <SignInRequired />;
 
-  const scale = canvasRef.current ? canvasRef.current.clientWidth / deck.widthIn : 80;
+  const scale = canvasWidth / deck.widthIn;
+  const snap = (v: number) => (showGrid ? Math.round(v * 10) / 10 : v);
   const onPointerDown = (e: React.PointerEvent, shape: SlideShape, mode: 'move' | 'resize') => {
     e.stopPropagation();
     setSelectedId(shape.id);
+    if (shape.locked) return;
     dragRef.current = { id: shape.id, mode, startX: e.clientX, startY: e.clientY, orig: shape };
     const move = (ev: PointerEvent) => {
       const drag = dragRef.current;
       if (!drag) return;
       const dx = (ev.clientX - drag.startX) / scale;
       const dy = (ev.clientY - drag.startY) / scale;
-      mutateShape(
-        drag.id,
-        drag.mode === 'move'
-          ? { x: drag.orig.x + dx, y: drag.orig.y + dy }
-          : { w: Math.max(0.2, drag.orig.w + dx), h: Math.max(0.15, drag.orig.h + dy) },
-      );
+      // Drag updates bypass history; one entry is recorded on pointer-up.
+      const next = {
+        ...deckRef.current,
+        slides: deckRef.current.slides.map((s, i) =>
+          i === slideIndex
+            ? {
+                ...s,
+                shapes: s.shapes.map((sh) =>
+                  sh.id === drag.id
+                    ? {
+                        ...sh,
+                        ...(drag.mode === 'move'
+                          ? { x: snap(drag.orig.x + dx), y: snap(drag.orig.y + dy) }
+                          : {
+                              w: Math.max(0.2, snap(drag.orig.w + dx)),
+                              h: Math.max(0.15, snap(drag.orig.h + dy)),
+                            }),
+                      }
+                    : sh,
+                ),
+              }
+            : s,
+        ),
+      };
+      setDeck(next);
+      setDirty(true);
+      localStorage.setItem(LOCAL_KEY, JSON.stringify(next));
     };
     const up = () => {
       dragRef.current = null;
       window.removeEventListener('pointermove', move);
       window.removeEventListener('pointerup', up);
     };
+    historyRef.current.past.push(deckRef.current);
+    historyRef.current.future = [];
     window.addEventListener('pointermove', move);
     window.addEventListener('pointerup', up);
   };
 
-  const renderSlide = (interactive: boolean) => (
-    <div
-      ref={interactive ? canvasRef : undefined}
-      className="relative w-full shadow-lg"
-      style={{ aspectRatio: `${deck.widthIn} / ${deck.heightIn}`, background: slide.background }}
-      onPointerDown={
-        interactive
-          ? () => {
-              setSelectedId(null);
-              setEditingId(null);
-            }
-          : undefined
-      }
+  const footer = (index: number) => (
+    <>
+      {deck.showFooter && deck.footerText && (
+        <div
+          className="absolute bottom-[2%] left-[4%] text-xs"
+          style={{ color: deck.theme.text, fontSize: 12 * fontScale }}
+        >
+          {deck.footerText}
+        </div>
+      )}
+      {deck.showDate && (
+        <div
+          className="absolute right-[8%] bottom-[2%] text-xs"
+          style={{ color: deck.theme.text, fontSize: 12 * fontScale }}
+        >
+          {new Date().toLocaleDateString('en-GB')}
+        </div>
+      )}
+      {deck.showSlideNumber && (
+        <div
+          className="absolute right-[3%] bottom-[2%] text-xs"
+          style={{ color: deck.theme.text, fontSize: 12 * fontScale }}
+        >
+          {index + 1}
+        </div>
+      )}
+    </>
+  );
+
+  const renderSlide = (target: Slide, index: number, interactive: boolean) => {
+    let clickSeen = 0;
+    return (
+      <div
+        ref={interactive ? canvasRef : undefined}
+        className="relative w-full shadow-lg"
+        style={{
+          aspectRatio: `${deck.widthIn} / ${deck.heightIn}`,
+          background: target.background,
+          backgroundImage:
+            interactive && showGrid
+              ? 'linear-gradient(to right, rgba(128,128,128,0.18) 1px, transparent 1px), linear-gradient(to bottom, rgba(128,128,128,0.18) 1px, transparent 1px)'
+              : undefined,
+          backgroundSize: interactive && showGrid ? `${scale / 2}px ${scale / 2}px` : undefined,
+          animation:
+            presenting && target.transition.kind !== 'none'
+              ? `${TRANSITION_CSS[target.transition.kind]} ${target.transition.durationMs}ms ease both`
+              : undefined,
+        }}
+        onPointerDown={
+          interactive
+            ? () => {
+                setSelectedId(null);
+                setEditingId(null);
+              }
+            : undefined
+        }
+      >
+        <style>{`@keyframes slide-fade{from{opacity:0}to{opacity:1}}@keyframes slide-push{from{transform:translateX(6%);opacity:.4}to{transform:none;opacity:1}}@keyframes slide-wipe{from{clip-path:inset(0 100% 0 0)}to{clip-path:inset(0 0 0 0)}}@keyframes slide-zoom{from{transform:scale(.92);opacity:0}to{transform:scale(1);opacity:1}}@keyframes slide-split{from{clip-path:inset(50% 0 50% 0)}to{clip-path:inset(0 0 0 0)}}`}</style>
+        {target.shapes.map((shape) => {
+          const animated = shape.animation.effect !== 'none';
+          if (animated && shape.animation.start === 'on-click') clickSeen += 1;
+          const revealed =
+            !presenting ||
+            !animated ||
+            shape.animation.start !== 'on-click' ||
+            clickSeen <= presentStep;
+          return (
+            <SlideShapeView
+              key={shape.id}
+              shape={shape}
+              deckWidthIn={deck.widthIn}
+              deckHeightIn={deck.heightIn}
+              fontScale={fontScale}
+              accent={deck.theme.accent}
+              selected={interactive && shape.id === selectedId}
+              editing={interactive && editingId === shape.id}
+              interactive={interactive}
+              style={{
+                opacity: revealed ? undefined : 0,
+                transition: presenting
+                  ? `opacity ${shape.animation.durationMs}ms ease ${shape.animation.delayMs}ms, transform ${shape.animation.durationMs}ms ease ${shape.animation.delayMs}ms`
+                  : undefined,
+              }}
+              onPointerDown={onPointerDown}
+              onDoubleClick={(s) => setEditingId(s.id)}
+              onTextChange={(s, text) => mutateShape(s.id, { text })}
+              onEditEnd={() => setEditingId(null)}
+            />
+          );
+        })}
+        {footer(index)}
+      </div>
+    );
+  };
+
+  const thumbnail = (s: Slide, i: number) => (
+    <button
+      key={s.id}
+      type="button"
+      draggable
+      className={`rounded-md border p-1 text-left ${i === slideIndex ? 'border-[var(--ring)]' : ''} ${s.hidden ? 'opacity-50' : ''}`}
+      onClick={() => {
+        setSlideIndex(i);
+        setSelectedId(null);
+      }}
+      onDragStart={() => {
+        dragSlideRef.current = i;
+      }}
+      onDragOver={(e) => e.preventDefault()}
+      onDrop={() => {
+        const from = dragSlideRef.current;
+        dragSlideRef.current = null;
+        if (from === null || from === i) return;
+        const slides = [...deck.slides];
+        const [moved] = slides.splice(from, 1);
+        slides.splice(i, 0, moved);
+        mutate({ ...deck, slides });
+        setSlideIndex(i);
+      }}
     >
-      {slide.shapes.map((shape) => {
-        const pct = (v: number, total: number) => `${(v / total) * 100}%`;
-        const isSelected = interactive && shape.id === selectedId;
-        return (
-          // biome-ignore lint/a11y/noStaticElementInteractions: canvas shape drag surface
+      <div
+        className="relative w-full overflow-hidden"
+        style={{ aspectRatio: `${deck.widthIn}/${deck.heightIn}`, background: s.background }}
+      >
+        {s.shapes.slice(0, 8).map((sh) => (
           <div
-            key={shape.id}
-            className="absolute"
+            key={sh.id}
+            className="absolute overflow-hidden text-[6px]"
             style={{
-              left: pct(shape.x, deck.widthIn),
-              top: pct(shape.y, deck.heightIn),
-              width: pct(shape.w, deck.widthIn),
-              height: pct(shape.h, deck.heightIn),
-              transform: `rotate(${shape.rotation}deg)`,
+              left: `${(sh.x / deck.widthIn) * 100}%`,
+              top: `${(sh.y / deck.heightIn) * 100}%`,
+              width: `${(sh.w / deck.widthIn) * 100}%`,
+              height: `${(sh.h / deck.heightIn) * 100}%`,
               background:
-                shape.kind === 'image' || shape.kind === 'text' ? 'transparent' : shape.fill,
-              border:
-                shape.lineColor !== 'transparent' ? `2px solid ${shape.lineColor}` : undefined,
-              borderRadius: shape.kind === 'ellipse' ? '50%' : undefined,
-              outline: isSelected ? '2px solid var(--ring)' : undefined,
-              cursor: interactive ? 'move' : undefined,
+                sh.kind === 'text' || sh.kind === 'table' || sh.kind === 'chart'
+                  ? 'transparent'
+                  : sh.fill,
+              color: sh.color,
             }}
-            onPointerDown={interactive ? (e) => onPointerDown(e, shape, 'move') : undefined}
-            onDoubleClick={interactive ? () => setEditingId(shape.id) : undefined}
           >
-            {shape.kind === 'image' && shape.imageDataUrl && (
-              <img
-                src={shape.imageDataUrl}
-                alt=""
-                className="h-full w-full object-contain"
-                draggable={false}
-              />
-            )}
-            {editingId === shape.id && interactive ? (
-              <textarea
-                className="h-full w-full resize-none bg-transparent outline-none"
-                style={{
-                  fontSize: shape.fontSize * (scale / 96),
-                  color: shape.color,
-                  fontWeight: shape.bold ? 700 : 400,
-                  textAlign: shape.align,
-                }}
-                value={shape.text}
-                onChange={(e) => mutateShape(shape.id, { text: e.target.value })}
-                onBlur={() => setEditingId(null)}
-                onPointerDown={(e) => e.stopPropagation()}
-              />
-            ) : shape.text ? (
-              <div
-                className="h-full w-full overflow-hidden whitespace-pre-wrap"
-                style={{
-                  fontSize: shape.fontSize * (scale / 96),
-                  color: shape.color,
-                  fontWeight: shape.bold ? 700 : 400,
-                  fontStyle: shape.italic ? 'italic' : undefined,
-                  textAlign: shape.align,
-                  lineHeight: 1.2,
-                }}
-              >
-                {shape.text}
-              </div>
-            ) : null}
-            {isSelected && (
-              <div
-                className="absolute -right-1.5 -bottom-1.5 h-3 w-3 cursor-nwse-resize rounded-sm bg-[var(--ring)]"
-                onPointerDown={(e) => onPointerDown(e, shape, 'resize')}
-              />
-            )}
+            {sh.text}
           </div>
-        );
-      })}
-    </div>
+        ))}
+      </div>
+      <span className="flex items-center gap-1 text-xs text-muted-foreground">
+        {i + 1}
+        {s.transition.kind !== 'none' && <Star className="h-3 w-3" aria-label="Has transition" />}
+        {s.hidden && <EyeOff className="h-3 w-3" aria-label="Hidden slide" />}
+      </span>
+    </button>
   );
 
   if (presenting) {
     return (
-      // biome-ignore lint/a11y/noStaticElementInteractions: present-mode click advances; arrows handled globally
+      // biome-ignore lint/a11y/noStaticElementInteractions: present-mode click advances; keys handled globally
       // biome-ignore lint/a11y/useKeyWithClickEvents: arrow keys handled globally
       <div
-        className="flex h-full items-center justify-center bg-black p-4"
-        onClick={() => setSlideIndex((i) => Math.min(deck.slides.length - 1, i + 1))}
+        className="flex h-full items-center justify-center p-4"
+        style={{ background: blankScreen ?? '#000000' }}
+        onClick={() => {
+          if (!blankScreen && slide.transition.advanceOnClick) presentAdvance(1);
+        }}
       >
-        {renderSlide(false)}
+        {!blankScreen && (
+          <div key={slide.id} className="w-full max-w-[1600px]">
+            {renderSlide(slide, slideIndex, false)}
+          </div>
+        )}
       </div>
     );
   }
@@ -538,62 +918,24 @@ export function SlidePanel() {
         <input
           className="w-full rounded-md border bg-transparent px-2 py-1 text-sm"
           value={deck.title}
-          onChange={(e) => mutate({ ...deck, title: e.target.value })}
+          onChange={(e) => mutate({ ...deck, title: e.target.value }, false)}
           aria-label="Presentation title"
         />
-        {deck.slides.map((s, i) => (
-          <button
-            key={s.id}
-            type="button"
-            className={`rounded-md border p-1 text-left ${i === slideIndex ? 'border-[var(--ring)]' : ''}`}
-            onClick={() => {
-              setSlideIndex(i);
-              setSelectedId(null);
-            }}
-            onContextMenu={(e) => e.preventDefault()}
-          >
-            <div
-              className="relative w-full overflow-hidden"
-              style={{ aspectRatio: '16/9', background: s.background }}
-            >
-              {s.shapes.slice(0, 6).map((sh) => (
-                <div
-                  key={sh.id}
-                  className="absolute overflow-hidden text-[6px]"
-                  style={{
-                    left: `${(sh.x / deck.widthIn) * 100}%`,
-                    top: `${(sh.y / deck.heightIn) * 100}%`,
-                    width: `${(sh.w / deck.widthIn) * 100}%`,
-                    height: `${(sh.h / deck.heightIn) * 100}%`,
-                    background: sh.kind === 'text' ? 'transparent' : sh.fill,
-                    color: sh.color,
-                  }}
-                >
-                  {sh.text}
-                </div>
-              ))}
-            </div>
-            <span className="text-xs text-muted-foreground">{i + 1}</span>
-          </button>
-        ))}
+        {deck.slides.map(thumbnail)}
         <div className="flex gap-1">
           <button
             type="button"
             className="flex-1 rounded-md border px-2 py-1 text-xs"
             onClick={() => {
-              const copy = {
-                ...slide,
-                id: newSlideId(),
-                shapes: slide.shapes.map((sh) => ({ ...sh, id: newSlideId() })),
-              };
               mutate({
                 ...deck,
                 slides: [
                   ...deck.slides.slice(0, slideIndex + 1),
-                  copy,
+                  duplicateSlide(slide),
                   ...deck.slides.slice(slideIndex + 1),
                 ],
               });
+              setSlideIndex(slideIndex + 1);
             }}
           >
             Duplicate
@@ -610,99 +952,7 @@ export function SlidePanel() {
             Delete
           </button>
         </div>
-      </aside>
-      <main className="flex min-w-0 flex-1 flex-col gap-2 overflow-auto bg-muted/40 p-6">
-        {renderSlide(true)}
-        <textarea
-          className="min-h-16 w-full rounded-md border bg-background p-2 text-sm"
-          placeholder="Speaker notes"
-          value={slide.notes}
-          onChange={(e) => mutateSlide((s) => ({ ...s, notes: e.target.value }))}
-        />
-      </main>
-      <aside className="flex w-52 shrink-0 flex-col gap-3 overflow-y-auto border-l p-3 text-sm">
-        <div className="flex flex-col gap-1">
-          Slide background
-          <ColorPicker
-            value={slide.background}
-            onChange={(c) => mutateSlide((s) => ({ ...s, background: c }))}
-          />
-        </div>
-        {selected ? (
-          <>
-            <div className="font-medium capitalize">{selected.kind}</div>
-            <label className="flex flex-col gap-1">
-              Text
-              <textarea
-                className="rounded-md border bg-transparent p-2"
-                value={selected.text}
-                onChange={(e) => mutateShape(selected.id, { text: e.target.value })}
-              />
-            </label>
-            <label className="flex flex-col gap-1">
-              Font size
-              <input
-                type="number"
-                min={6}
-                max={200}
-                className="rounded-md border bg-transparent px-2 py-1"
-                value={selected.fontSize}
-                onChange={(e) =>
-                  mutateShape(selected.id, { fontSize: Number(e.target.value) || 24 })
-                }
-              />
-            </label>
-            <div className="flex flex-col gap-1">
-              Text colour
-              <ColorPicker
-                value={selected.color}
-                onChange={(c) => mutateShape(selected.id, { color: c })}
-              />
-            </div>
-            <div className="flex flex-col gap-1">
-              Fill
-              <ColorPicker
-                value={selected.fill === 'transparent' ? '#2563eb' : selected.fill}
-                onChange={(c) => mutateShape(selected.id, { fill: c })}
-              />
-            </div>
-            <label className="flex items-center gap-2">
-              <input
-                type="checkbox"
-                checked={selected.bold}
-                onChange={(e) => mutateShape(selected.id, { bold: e.target.checked })}
-              />{' '}
-              Bold
-            </label>
-            <label className="flex items-center gap-2">
-              <input
-                type="checkbox"
-                checked={selected.italic}
-                onChange={(e) => mutateShape(selected.id, { italic: e.target.checked })}
-              />{' '}
-              Italic
-            </label>
-            <label className="flex flex-col gap-1">
-              Align
-              <select
-                className="rounded-md border bg-transparent px-2 py-1"
-                value={selected.align}
-                onChange={(e) =>
-                  mutateShape(selected.id, { align: e.target.value as SlideShape['align'] })
-                }
-              >
-                <option value="left">Left</option>
-                <option value="center">Center</option>
-                <option value="right">Right</option>
-              </select>
-            </label>
-          </>
-        ) : (
-          <p className="text-muted-foreground">
-            Select a shape to edit it. Double-click to edit text.
-          </p>
-        )}
-        <label className="mt-auto flex cursor-pointer items-center gap-2 rounded-md border px-2 py-1.5">
+        <label className="mt-auto flex cursor-pointer items-center gap-2 rounded-md border px-2 py-1.5 text-sm">
           <ImagePlus className="h-4 w-4" /> Insert image
           <input
             type="file"
@@ -712,33 +962,101 @@ export function SlidePanel() {
               const f = e.target.files?.[0];
               if (!f) return;
               const reader = new FileReader();
-              reader.onload = () => {
-                const shape: SlideShape = {
-                  id: newSlideId(),
-                  kind: 'image',
-                  x: 4,
-                  y: 2,
-                  w: 5,
-                  h: 3.5,
-                  rotation: 0,
-                  text: '',
-                  fontSize: 24,
-                  bold: false,
-                  italic: false,
-                  color: '#111111',
-                  fill: 'transparent',
-                  lineColor: 'transparent',
-                  align: 'left',
-                  imageDataUrl: String(reader.result),
-                };
-                mutateSlide((s) => ({ ...s, shapes: [...s.shapes, shape] }));
-                setSelectedId(shape.id);
-              };
+              reader.onload = () =>
+                addShape(
+                  makeSlideShape({
+                    kind: 'image',
+                    name: f.name,
+                    x: 4,
+                    y: 2,
+                    w: 5,
+                    h: 3.5,
+                    imageDataUrl: String(reader.result),
+                  }),
+                );
               reader.readAsDataURL(f);
             }}
           />
         </label>
       </aside>
+      <main className="flex min-w-0 flex-1 flex-col gap-2 overflow-auto bg-muted/40 p-6">
+        {sorter ? (
+          <div className="grid grid-cols-[repeat(auto-fill,minmax(180px,1fr))] gap-3">
+            {deck.slides.map(thumbnail)}
+          </div>
+        ) : (
+          <>
+            <div className="mx-auto w-full" style={{ maxWidth: `${zoom * 100}%` }}>
+              {renderSlide(slide, slideIndex, true)}
+            </div>
+            <div className="flex items-center gap-2 text-xs text-muted-foreground">
+              <span>Zoom</span>
+              <input
+                type="range"
+                min={0.4}
+                max={1.6}
+                step={0.05}
+                value={zoom}
+                onChange={(e) => setZoom(Number(e.target.value))}
+                aria-label="Canvas zoom"
+              />
+              <span>{Math.round(zoom * 100)}%</span>
+              <button
+                type="button"
+                className="rounded border px-2 py-0.5"
+                onClick={() => setZoom(1)}
+              >
+                Fit
+              </button>
+            </div>
+            <textarea
+              className="min-h-16 w-full rounded-md border bg-background p-2 text-sm"
+              placeholder="Speaker notes"
+              value={slide.notes}
+              onChange={(e) => mutateSlide((s) => ({ ...s, notes: e.target.value }))}
+            />
+          </>
+        )}
+      </main>
+      <SlideInspector
+        deck={deck}
+        slide={slide}
+        selected={selected}
+        onDeck={(patch) => mutate({ ...deck, ...patch })}
+        onSlide={(patch) => mutateSlide((s) => ({ ...s, ...patch }))}
+        onShape={mutateShape}
+        onApplyLayout={(layout) => mutateSlide((s) => applyLayoutToSlide(s, layout, deck))}
+        onApplyTheme={(name) => {
+          const theme = SLIDE_THEMES.find((th) => th.name === name);
+          if (theme) mutate(applyThemeToDeck(deck, theme));
+        }}
+        onBackgroundToAll={() =>
+          mutate({
+            ...deck,
+            slides: deck.slides.map((s) => ({ ...s, background: slide.background })),
+          })
+        }
+        onTransitionToAll={() =>
+          mutate({
+            ...deck,
+            slides: deck.slides.map((s) => ({ ...s, transition: slide.transition })),
+          })
+        }
+        onArrange={(mode: ArrangeMode) => {
+          if (selected)
+            mutateSlide((s) => ({ ...s, shapes: arrangeShape(s.shapes, selected.id, mode) }));
+        }}
+        onAlign={(mode: AlignMode) => {
+          if (selected)
+            mutateSlide((s) => ({
+              ...s,
+              shapes: s.shapes.map((sh) =>
+                sh.id === selected.id ? alignShapeToSlide(sh, deck, mode) : sh,
+              ),
+            }));
+        }}
+        onReplaceAll={(query, replacement) => mutate(replaceSlideText(deck, query, replacement))}
+      />
     </div>
   );
 }

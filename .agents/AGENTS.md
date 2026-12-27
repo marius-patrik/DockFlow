@@ -852,6 +852,17 @@ medians (`scripts/latency-check.ts`, 4x regression gate).
   Contract `docs/plans/slide-app.md`; smoke `scripts/slide-smoke.ts`.
   Deps added: `pptxgenjs`, `jszip` (Patrik-approved stack). API restart
   required to go live.
+- 2026-12-27 Slide slice 2: layouts/themes/sizes
+  (`src/lib/slide-layouts.ts`), pure ops (`src/lib/slide-operations.ts`),
+  shape/table/chart rendering + format inspector
+  (`src/components/slide/`), transitions + entrance animations + hidden
+  slides/shapes + tables + charts + rich text + hyperlink/alt-text +
+  footer/date/number in the deck model (zod prefaults keep slice-1 decks
+  parsing), pptx round-trip for all of it incl. notes (transition/timing
+  XML injected post-PptxGenJS; first `p:cNvPr` is the shape-tree group —
+  shape order starts at the second), sorter/zoom/grid/find-replace/
+  undo-redo, F5 present. Smoke `scripts/slide-smoke.ts` covers round-trip
+  + legacy-deck defaults. API restart required to go live.
 - 2026-12-27 Blender slice 1: `blender` panel, three.js WebGPURenderer
   viewport (WebGL capability fallback, identical scene), orbit +
   transform gizmo + click select, outliner/properties sidebar, server

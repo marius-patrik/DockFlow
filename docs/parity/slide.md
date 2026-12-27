@@ -93,14 +93,14 @@
 
 ### 2.2 Slides
 
-- [ ] New Slide (Ctrl+M) with current layout
-- [ ] New Slide dropdown: layout gallery with live previews
+- [x] New Slide (Ctrl+M) with current layout (slice 2, slide-smoke)
+- [ ] New Slide dropdown: layout gallery with live previews (slice 2: 8-layout submenu + inspector picker)
 - [ ] New Slide from reuse-slides pane (browse file, keep source formatting, insert all)
-- [ ] Layout picker for existing slide (reflow placeholders, preserve content)
+- [x] Layout picker for existing slide (reflow placeholders, preserve content) (slice 2, slide-smoke)
 - [ ] Reset slide to layout defaults (position, size, formatting)
-- [ ] Duplicate slide (Ctrl+D in thumbnail pane)
+- [x] Duplicate slide (Ctrl+D in thumbnail pane) (slice 2, slide-smoke)
 - [ ] Delete slide(s)
-- [ ] Hide / unhide slide
+- [x] Hide / unhide slide (slice 2, slide-smoke)
 - [ ] Slide thumbnail pane: multi-select (Ctrl/Shift), drag reorder, context menu
 - [ ] Copy/cut/paste slides between presentations (theme handling prompt)
 
@@ -108,7 +108,7 @@
 
 - [ ] Font family picker (recent, theme fonts, all fonts, search, preview)
 - [ ] Font size picker + custom size, increase/decrease font size (Ctrl+]/[)
-- [ ] Bold, Italic, Underline (Ctrl+B/I/U)
+- [x] Bold, Italic, Underline (Ctrl+B/I/U) (slice 2, slide-smoke)
 - [ ] Strikethrough, subscript, superscript
 - [ ] Text shadow, outline, glow, reflection, 3-D rotation (Text Effects)
 - [ ] Character spacing (very tight/tight/normal/loose/very loose, custom pt)
@@ -130,7 +130,7 @@
 - [ ] Line spacing (single, 1.5, double, exact, multiple; space before/after)
 - [ ] Paragraph alignment: left, centre, right, justify, distributed (Ctrl+L/E/R/J)
 - [ ] Text direction (horizontal, rotate 90°/270°, stacked)
-- [ ] Align text in shape: top, middle, bottom; more options
+- [x] Align text in shape: top, middle, bottom; more options (slice 2, slide-smoke)
 - [ ] Convert to SmartArt (see §16)
 - [ ] Columns in text box (number, spacing)
 - [ ] Paragraph dialog (indents, spacing, tabs, line/page breaks)
@@ -143,7 +143,7 @@
 ### 2.5 Drawing (Home)
 
 - [ ] Shape gallery (recently used, lines, rectangles, basic, block arrows, equation, flowchart, stars/banners, callouts)
-- [ ] Arrange: bring forward/to front, send backward/to back
+- [x] Arrange: bring forward/to front, send backward/to back (slice 2, slide-smoke)
 - [ ] Arrange: selection pane entry
 - [ ] Arrange: align (left/centre/right/top/middle/bottom, relative to slide/selection)
 - [ ] Arrange: distribute horizontally/vertically
@@ -172,7 +172,7 @@
 ### 3.1 Slides / Tables / Images
 
 - [ ] New Slide (Insert tab entry, same as Home)
-- [ ] Table: insert via grid picker (rows × columns preview)
+- [ ] Table: insert via grid picker (rows × columns preview) (slice 2: insert table + TSV cell edit, pptx round-trip)
 - [ ] Table: Insert Table dialog (exact rows/columns)
 - [ ] Table: Draw Table (freeform grid drawing, eraser)
 - [ ] Table: Excel spreadsheet embed (insert/edit embedded workbook)
@@ -190,7 +190,7 @@
 - [ ] Icons: library search, categories, insert as SVG shape, recolour
 - [ ] 3D Models: from device, from online sources (see §17)
 - [ ] SmartArt: gallery by category (list, process, cycle, hierarchy, relationship, matrix, pyramid, picture)
-- [ ] Chart: gallery (column, line, pie, bar, area, scatter, map, stock, surface, radar, treemap, sunburst, histogram, box & whisker, waterfall, funnel, combo)
+- [ ] Chart: gallery (column, line, pie, bar, area, scatter, map, stock, surface, radar, treemap, sunburst, histogram, box & whisker, waterfall, funnel, combo) (slice 2: bar/line/pie + data edit, pptx round-trip)
 - [ ] Chart data editor (embedded Excel sheet, see §15)
 
 ### 3.3 Links
@@ -211,7 +211,7 @@
 ### 3.5 Text
 
 - [ ] Text Box: draw horizontal / vertical text box
-- [ ] Header & Footer dialog (slide: date/time, footer, slide number, don't show on title; notes/handouts variants)
+- [ ] Header & Footer dialog (slide: date/time, footer, slide number, don't show on title; notes/handouts variants) (slice 2: footer/date/slide-number toggles, pptx export)
 - [ ] WordArt gallery + WordArt styles
 - [ ] Date & Time insert (fixed vs auto-update, calendar types, language)
 - [ ] Slide Number placeholder insert
@@ -259,14 +259,14 @@
 
 ## 5. Design
 
-- [ ] Themes gallery (built-in themes with live slide preview)
+- [ ] Themes gallery (built-in themes with live slide preview) (slice 2: 6 built-in themes in inspector)
 - [ ] Browse for themes (`.thmx` / `.potx`), save current theme
 - [ ] Variants gallery (colour/font/effect variants of current theme)
 - [ ] Variant: colours picker + customise colours (12 theme colours dialog)
 - [ ] Variant: fonts picker + customise fonts (heading/body, scripts)
 - [ ] Variant: effects picker (line/fill effect styles)
 - [ ] Variant: background styles gallery
-- [ ] Slide Size: standard 4:3, widescreen 16:9, widescreen 16:10
+- [x] Slide Size: standard 4:3, widescreen 16:9, widescreen 16:10 (slice 2, slide-smoke)
 - [ ] Slide Size: custom width/height, orientation portrait/landscape, maximize/fit on resize prompt
 - [ ] Slide Size: presets (A4, Letter, banner, overhead, 35mm, custom shows sizes)
 - [ ] Format Background pane: solid fill (colour, transparency)
@@ -274,7 +274,7 @@
 - [ ] Format Background: picture/texture fill (file, clipboard, texture, tiling offsets/scale, alignment)
 - [ ] Format Background: pattern fill (pattern, foreground/background)
 - [ ] Hide background graphics toggle (per slide)
-- [ ] Apply background to all slides
+- [x] Apply background to all slides (slice 2, slide-smoke)
 - [ ] Reset slide background to theme
 - [ ] Design Ideas pane (AI layout suggestions, apply, dismiss, refresh)
 - [ ] Designer: title/section/closing slide suggestions, picture layout suggestions
@@ -283,16 +283,16 @@
 
 ## 6. Transitions
 
-- [ ] Transition gallery: None
-- [ ] Subtle: Fade, Push, Wipe, Split, Reveal, Random Bars, Shape, Uncover, Cover, Flash Once, Appear, Cut
+- [x] Transition gallery: None (slice 2, slide-smoke)
+- [ ] Subtle: Fade, Push, Wipe, Split, Reveal, Random Bars, Shape, Uncover, Cover, Flash Once, Appear, Cut (slice 2: Fade/Push/Wipe/Split + Zoom/Dissolve, pptx round-trip)
 - [ ] Exciting: Morph (see §17), Dissolve, Checkerboard, Blinds, Clock, Ripple, Honeycomb, Glitter, Vortex, Shred, Switch, Flip, Gallery, Cube, Doors, Box, Zoom, Ferris Wheel, Conveyor, Rotate, Window, Orbit, Pan, Dynamic Content
 - [ ] Effect Options per transition (direction, from edge, shape, horizontal/vertical, through black, etc.)
 - [ ] Preview transition (play, auto-preview on apply)
-- [ ] Timing: duration (seconds, spinner)
+- [x] Timing: duration (seconds, spinner) (slice 2, slide-smoke)
 - [ ] Timing: sound (built-in sounds, other sound file, loop until next sound)
-- [ ] Timing: advance on mouse click toggle
-- [ ] Timing: advance after time (auto-advance)
-- [ ] Apply To All slides
+- [x] Timing: advance on mouse click toggle (slice 2, slide-smoke)
+- [x] Timing: advance after time (auto-advance) (slice 2, slide-smoke)
+- [x] Apply To All slides (slice 2, slide-smoke)
 - [ ] Per-slide transition stored; thumbnail star indicator; sorter view transition icons
 - [ ] Transition on section / first slide behaviour with Morph pairing
 - [ ] Dynamic Content transitions animate placeholders vs whole slide
@@ -304,7 +304,7 @@
 
 ### 7.1 Effect catalogue
 
-- [ ] Entrance: Appear, Fade, Fly In, Float In, Split, Wipe, Shape, Wheel, Random Bars, Grow & Turn, Zoom, Swivel, Bounce, Peek In, Plus, Stretch, Strips, Wedge, Box, Checkerboard, Circle, Crawl In, Diamond, Dissolve In, Flash Once, Pinwheel, Rise Up, Spiral In, Basic Zoom, Faded Zoom, Ascend, Center Revolve, Ease In, Faded Swivel, Sling, Thread, Unfold, Boomerang, Bounce (exciting set), Credits, Curve Up, Glide, Movie Credits, Waterfall, Wind, etc. — full PowerPoint catalogue
+- [ ] Entrance: Appear, Fade, Fly In, Float In, Split, Wipe, Shape, Wheel, Random Bars, Grow & Turn, Zoom, Swivel, Bounce, Peek In, Plus, Stretch, Strips, Wedge, Box, Checkerboard, Circle, Crawl In, Diamond, Dissolve In, Flash Once, Pinwheel, Rise Up, Spiral In, Basic Zoom, Faded Zoom, Ascend, Center Revolve, Ease In, Faded Swivel, Sling, Thread, Unfold, Boomerang, Bounce (exciting set), Credits, Curve Up, Glide, Movie Credits, Waterfall, Wind, etc. — full PowerPoint catalogue (slice 2: Appear/Fade/Fly In/Zoom/Wipe, pptx timing round-trip)
 - [ ] Emphasis: Pulse, Color Pulse, Teeter, Grow/Shrink, Spin, Transparency, Object Color, Complement Color, Line Color, Fill Color, Darken, Desaturate, Lighten, Grow With Color, Vertical Grow, Wave, Shimmer, Brush On Color/Underline, Complementary Color 2, Contrasting Color, Flash Once (emphasis), Flicker, Grow/Shrink variants, Wave variants — full catalogue
 - [ ] Exit: Disappear, Fade, Fly Out, Float Out, Split, Wipe, Shape, Wheel, Random Bars, Shrink & Turn, Zoom, Swivel, Bounce, Peek Out, Plus, Stretch, Strips, Wedge, Box, Checkerboard, Circle, Crawl Out, Diamond, Dissolve Out, Flash Once, Pinwheel, Sink Down, Spiral Out, Basic Zoom, Faded Zoom, Descend, Center Revolve, Ease Out, Faded Swivel, Sling, Thread, Fold, Boomerang, Bounce, Curve Down, Glide, Waterfall, Wind — full catalogue
 - [ ] Motion Paths: Lines, Arcs, Turns, Shapes (circle, square, trapezoid, heart, etc.), Loops, Custom Path drawing
@@ -320,7 +320,7 @@
 - [ ] Text animation: group text by 1st/2nd/… level paragraphs, automatically after
 - [ ] Chart animation: as one object / by series / by category / by element in series/category
 - [ ] SmartArt animation: one object / all at once / one by one / level by level
-- [ ] Start: On Click, With Previous, After Previous
+- [x] Start: On Click, With Previous, After Previous (slice 2, slide-smoke)
 - [ ] Duration, delay (spinner + custom)
 - [ ] Move earlier / later in sequence (reorder)
 - [ ] Effect dialog: enhancement (sound, after animation: don't dim / dim / hide after / hide on next click, dim colour)
@@ -345,7 +345,7 @@
 
 ## 8. Slide Show
 
-- [ ] Start: From Beginning (F5), From Current Slide (Shift+F5)
+- [x] Start: From Beginning (F5), From Current Slide (Shift+F5) (slice 2, slide-smoke)
 - [ ] Start: Present in Teams / present online
 - [ ] Custom Slide Show: create named show (slide subset/order), edit, copy, remove, show
 - [ ] Set Up Slide Show: presented by speaker (full screen) / browsed by individual (window) / browsed at kiosk (full screen, loop, Esc only)
@@ -418,9 +418,9 @@
 
 ### 11.1 Presentation views
 
-- [ ] Normal view (thumbnails pane + slide canvas + notes pane)
+- [x] Normal view (thumbnails pane + slide canvas + notes pane) (slice 2, slide-smoke)
 - [ ] Outline view (title/body text outline, promote/demote, move up/down, show formatting, collapse/expand levels, collapse all)
-- [ ] Slide Sorter view (grid thumbnails, zoom, drag reorder, multi-select, sections, transition/animation indicators, slide timings shown)
+- [ ] Slide Sorter view (grid thumbnails, zoom, drag reorder, multi-select, sections, transition/animation indicators, slide timings shown) (slice 2: grid + drag reorder + transition/hidden indicators)
 - [ ] Notes Page view (slide image + notes placeholder, header/footer, page setup)
 - [ ] Reading view (windowed slideshow, navigation controls, Esc exit)
 - [ ] Slide Show view entry (see §8)
@@ -724,16 +724,16 @@
 - [ ] Shapes: preset geometry + adjustment values, freeform paths, connectors + glue preserved
 - [ ] Fills/outlines/effects (gradient stops, picture fills, shadow/glow/bevel/3-D) preserved
 - [ ] Pictures: crop, corrections, recolour, artistic effects, SVG/EMF vectors preserved
-- [ ] Tables: style, banding options, merges, borders, shading, cell margins preserved
-- [ ] Charts: chart type, data workbook, cached values, series/axis formatting preserved
+- [ ] Tables: style, banding options, merges, borders, shading, cell margins preserved (slice 2: cells/header/banding round-trip in slide-smoke)
+- [ ] Charts: chart type, data workbook, cached values, series/axis formatting preserved (slice 2: type/categories/values round-trip in slide-smoke)
 - [ ] SmartArt: diagram data, layout, style, colour variant preserved (not flattened to shapes)
-- [ ] Animations: effects, timing, triggers, text/chart/SmartArt grouping preserved
-- [ ] Transitions: type, effect options, duration, sound, advance settings preserved
+- [ ] Animations: effects, timing, triggers, text/chart/SmartArt grouping preserved (slice 2: entrance effect/start/duration round-trip in slide-smoke)
+- [ ] Transitions: type, effect options, duration, sound, advance settings preserved (slice 2: type/duration/advance round-trip in slide-smoke)
 - [ ] Morph: transition + `!!` forced-matching names preserved
 - [ ] Media: embedded audio/video bytes, trim, poster frame, playback options, captions preserved
 - [ ] 3D models: model bytes, camera view, animation scene preserved
 - [ ] Ink strokes, comments (modern + legacy), notes, handout/notes masters preserved
-- [ ] Hyperlinks, action settings, Zoom links (slide/section/summary) preserved
+- [ ] Hyperlinks, action settings, Zoom links (slide/section/summary) preserved (slice 2: web hyperlink round-trip in slide-smoke)
 - [ ] Headers/footers, slide numbers, date/time fields preserved
 - [ ] Document properties, custom properties, custom XML parts preserved
 - [ ] Unknown / future OOXML parts preserved verbatim (no silent stripping)
@@ -752,7 +752,7 @@
 - [ ] Contextual ribbon tabs: Shape Format, Picture Format, Table Design/Layout, Chart Design/Format, SmartArt Design/Format, Video/Audio Format/Playback, 3D Model Format, Ink tools
 - [ ] Format pane per object type (fill/line/effects/size/properties/alt text)
 - [ ] Thumbnail pane rendering (server-rendered thumbnails, live update, hidden-slide styling, section headers)
-- [ ] Notes pane editing with formatting, spellcheck, comment anchoring
+- [ ] Notes pane editing with formatting, spellcheck, comment anchoring (slice 1-2: notes pane + pptx notes round-trip)
 - [ ] Zoom canvas (Ctrl+wheel, pinch), pan (space-drag / middle-drag / scrollbars), fit-to-window
 - [ ] Drag files/images/text from OS/other apps onto canvas and thumbnail pane
 - [ ] Copy/paste between Slide, Sheet, Document panels with format fidelity
