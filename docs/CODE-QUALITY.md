@@ -267,6 +267,15 @@ Baseline 2026-12-27: 149 first-party TS/TSX files, ~55.6k lines
   Behaviour identical (mechanical extraction; new helper unit
   tests 5/5).
 
+- [x] `src/server/github.ts` (2277 → 11) split into `src/server/github/`:
+  `github-client.ts`, `run-github.ts`, `github-inputs.ts`,
+  `github-mappers.ts`, and procedure groups in original order
+  (repo/issue/pull/activity/review/gist/org/discussion/security)
+  composed by `github-procedures.ts`; original path is a migration
+  barrel, importers untouched, procedure names/order identical (61).
+  Behaviour identical (mechanical extraction; new helper unit tests
+  4/4; `scripts/github-smoke.ts` 64/64, wiring checks repointed).
+
 ## Worst offenders (multi-function / oversized)
 
 | File | Lines | Exports | Plan |
@@ -304,8 +313,8 @@ consider raising to error.
    `lsp/router.ts`, `repos.ts`, `sheet-xlsx.ts` done; next
    `database.ts`, `tiptap-typst.ts`, `files.ts` done; next
    `database.ts`, `tiptap-typst.ts`, `chat.ts` done; next
-   `github.ts`, `image-core.ts` — both touched by unmerged parity/strict
-   branches, split once those land) — server-processing rule makes
+   `github.ts` done; next `image-core.ts` — touched by unmerged
+   parity/strict branches, split once those land) — server-processing rule makes
    these grow.
 1. Leaf libs with few importers (`color/` done; next `browser-url.ts`,
    `keychain-otp.ts`, `document-pdf.ts`) — mechanical, low risk.

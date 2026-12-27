@@ -4385,3 +4385,8 @@ Older entries: `docs/maintenance-log-archive.md`.
   Edit Mode/brush-texture/UV/Bake/Shader sections render the
   shared NumericInput/OptionalNumericInput; adoption pins
   extended, unit tests 16/16 with i18n parity.
+
+- Code quality: `src/server/github.ts` (2277 → 11) split into
+  `src/server/github/` (client/run-github/inputs/mappers + 9 procedure
+  groups in original order, 61 procedures identical); migration barrel,
+  importers untouched. Helper unit tests 4/4, github-smoke 64/64.
