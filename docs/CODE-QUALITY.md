@@ -37,7 +37,7 @@ Baseline 2026-12-27: 149 first-party TS/TSX files, ~55.6k lines
 
 | File | Lines | Exports | Plan |
 | --- | ---: | ---: | --- |
-| `src/lib/layout.ts` | 1625 | 54 | Split by domain: `layout/panel-ids.ts`, `open-panel.ts`, `float-group.ts`, `secondary-panel.ts`, … one function per file. Actively edited (secondary sidebar) — do after it lands. |
+| `src/lib/layout.ts` | 1430 | 54 | Phase 2 started: panel registry extracted to `layout/panel-registry.ts` (407). Next: `open-panel.ts`, `float-group.ts`, `secondary-panel.ts`, … one function per file. |
 | `src/panels/DatabasePanel.tsx` | 2410 | 1 | Extract grid/toolbar/dialogs into `components/database/*`, hooks into `hooks/*`. |
 | `src/panels/DiagramVisualEditor.tsx` | 2089 | 1 | Extract node/edge components, palette, inspector. |
 | `src/panels/PdfPanel.tsx` | 1863 | 3 | Merge into Document panel components; extract annotation layer. |
@@ -50,7 +50,7 @@ Baseline 2026-12-27: 149 first-party TS/TSX files, ~55.6k lines
 | `src/components/AnimatedIcon.tsx` | 272 | 55 | Icon registry exception; consider generated index. |
 | `src/i18n/index.ts` | 1467 | 0 | Locale data exception; split per language when touched. |
 
-31 more files are 400–800 lines; split when next touched, never grow.
+God-file ratchets (`scripts/ratchets.ts`): `maxFileLines`, `filesOver800Lines`, `filesOver1200Lines` (non-vendor) may only shrink. 31 more files are 400–800 lines; split when next touched, never grow.
 
 ## Naming
 
