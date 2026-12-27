@@ -45,6 +45,12 @@ export interface TailscaleStatus {
   keyExpiry: string | null;
   /** Plain-language limits/status for the UI, never a silent no-op. */
   note: string | null;
+  /** Managed daemon supervision + SOCKS5 tailnet egress (slice 2). */
+  daemonRestarts: number;
+  daemonUptimeMs: number | null;
+  socks5: string | null;
+  keyExpiryState: 'none' | 'ok' | 'soon' | 'expired';
+  keyExpiryDaysLeft: number | null;
 }
 
 export const EMPTY_TAILSCALE_STATUS: TailscaleStatus = {
@@ -70,4 +76,9 @@ export const EMPTY_TAILSCALE_STATUS: TailscaleStatus = {
   advertisedRoutes: [],
   keyExpiry: null,
   note: null,
+  daemonRestarts: 0,
+  daemonUptimeMs: null,
+  socks5: null,
+  keyExpiryState: 'none',
+  keyExpiryDaysLeft: null,
 };
