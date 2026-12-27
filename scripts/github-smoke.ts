@@ -59,7 +59,7 @@ check(
 );
 check(
   'pagination contract: repos procedure paginates',
-  await Bun.file(new URL('../src/server/github.ts', import.meta.url))
+  await Bun.file(new URL('../src/server/github/repo-procedures.ts', import.meta.url))
     .text()
     .then((source) =>
       source.includes('octokit.paginate(octokit.rest.repos.listForAuthenticatedUser'),
@@ -95,8 +95,16 @@ check(
 );
 check(
   'slice2 procedures present',
-  await Bun.file(new URL('../src/server/github.ts', import.meta.url))
-    .text()
+  await Promise.all(
+    [
+      '../src/server/github/review-procedures.ts',
+      '../src/server/github/gist-procedures.ts',
+      '../src/server/github/org-procedures.ts',
+      '../src/server/github/discussion-procedures.ts',
+      '../src/server/github/security-procedures.ts',
+    ].map((path) => Bun.file(new URL(path, import.meta.url)).text()),
+  )
+    .then((parts) => parts.join('\n'))
     .then((src) =>
       [
         'githubSubmitReview',
@@ -817,7 +825,7 @@ check(
     [
       '../src/lib/github-enterprise.ts',
       '../src/server/github-auth.ts',
-      '../src/server/github.ts',
+      '../src/server/github/github-client.ts',
       '../src/components/GitHubConnectDialog.tsx',
       '../src/db/github-auth-schema.ts',
     ].map((path) => Bun.file(new URL(path, import.meta.url)).text()),
