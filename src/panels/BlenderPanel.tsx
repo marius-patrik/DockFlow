@@ -29,6 +29,7 @@ import { MetaballProperties } from '@/components/blender/MetaballProperties';
 import { ModifierConstraintStack } from '@/components/blender/ModifierConstraintStack';
 import { PaintProperties } from '@/components/blender/PaintProperties';
 import { ParticleProperties } from '@/components/blender/ParticleProperties';
+import { AnimationProperties } from '@/components/blender/AnimationProperties';
 import { ArmatureProperties } from '@/components/blender/ArmatureProperties';
 import { PhysicsProperties } from '@/components/blender/PhysicsProperties';
 import { PointCloudProperties } from '@/components/blender/PointCloudProperties';
@@ -207,6 +208,7 @@ export function BlenderPanel() {
   const particleOperator = useMutation(trpc.blender.particleOperator.mutationOptions());
   const physicsOperator = useMutation(trpc.blender.physicsOperator.mutationOptions());
   const armatureOperator = useMutation(trpc.blender.armatureOperator.mutationOptions());
+  const animationOperator = useMutation(trpc.blender.animationOperator.mutationOptions());
   const [particleFrame, setParticleFrame] = useState(30);
   const materialUpdateTimer = useRef<number | null>(null);
 
@@ -1350,6 +1352,40 @@ export function BlenderPanel() {
                     ...(options?.armature ? { armature: options.armature } : {}),
                     ...(options?.collection ? { collection: options.collection } : {}),
                     ...(options?.constraint ? { constraint: options.constraint } : {}),
+                  }),
+                )
+              }
+            />
+          </div>
+        )}
+        {sceneId !== null && document && (
+          <div className="max-h-[45%] shrink-0 overflow-y-auto">
+            <AnimationProperties
+              document={document}
+              selected={selected}
+              onOperator={(operator, options) =>
+                void runOperator(() =>
+                  animationOperator.mutateAsync({
+                    sceneId,
+                    operator,
+                    ...(options?.objectId ? { objectId: options.objectId } : {}),
+                    ...(options?.actionId ? { actionId: options.actionId } : {}),
+                    ...(options?.curveId ? { curveId: options.curveId } : {}),
+                    ...(options?.driverId ? { driverId: options.driverId } : {}),
+                    ...(options?.trackId ? { trackId: options.trackId } : {}),
+                    ...(options?.markerId ? { markerId: options.markerId } : {}),
+                    ...(options?.shapeKeyId ? { shapeKeyId: options.shapeKeyId } : {}),
+                    ...(options?.name ? { name: options.name } : {}),
+                    ...(options?.frame !== undefined ? { frame: options.frame } : {}),
+                    ...(options?.amount !== undefined ? { amount: options.amount } : {}),
+                    ...(options?.keyingSetId ? { keyingSetId: options.keyingSetId } : {}),
+                    ...(options?.dataPath ? { dataPath: options.dataPath } : {}),
+                    ...(options?.arrayIndex !== undefined ? { arrayIndex: options.arrayIndex } : {}),
+                    ...(options?.value !== undefined ? { value: options.value } : {}),
+                    ...(options?.modifierType ? { modifierType: options.modifierType } : {}),
+                    ...(options?.settings ? { settings: options.settings as never } : {}),
+                    ...(options?.driver ? { driver: options.driver as never } : {}),
+                    ...(options?.shapeKey ? { shapeKey: options.shapeKey } : {}),
                   }),
                 )
               }
