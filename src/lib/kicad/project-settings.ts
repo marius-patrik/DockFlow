@@ -183,7 +183,10 @@ export function readProjectSettings(project: KicadProject): ProjectSettings {
       textSizeMm: positive(drawing.default_text_size, 1.27),
       lineThickness: positive(drawing.default_line_thickness, 6),
       pinSymbolSizeMm: positive(drawing.pin_symbol_size, 0.635),
-      junctionSizeChoice: Math.min(5, Math.max(0, Math.trunc(num(drawing.junction_size_choice, 3)))),
+      junctionSizeChoice: Math.min(
+        5,
+        Math.max(0, Math.trunc(num(drawing.junction_size_choice, 3))),
+      ),
       labelSizeRatio: positive(drawing.label_size_ratio, 0.375),
       textOffsetRatio: Math.max(0, num(drawing.text_offset_ratio, 0.08)),
     },
@@ -352,7 +355,11 @@ export function removeNetClass(settings: ProjectSettings, name: string): Setting
   if (netClasses.length === settings.netClasses.length) {
     return { settings, message: `No net class named ${name}`, changed: false };
   }
-  return { settings: { ...settings, netClasses }, message: `Removed net class ${name}`, changed: true };
+  return {
+    settings: { ...settings, netClasses },
+    message: `Removed net class ${name}`,
+    changed: true,
+  };
 }
 
 export function renameNetClass(
@@ -386,7 +393,11 @@ export function addFieldTemplate(settings: ProjectSettings, name: string): Setti
     !clean ||
     settings.fieldTemplates.some((template) => template.name.toLowerCase() === clean.toLowerCase())
   ) {
-    return { settings, message: `Field template "${name}" is empty or already exists`, changed: false };
+    return {
+      settings,
+      message: `Field template "${name}" is empty or already exists`,
+      changed: false,
+    };
   }
   return {
     settings: {
@@ -421,7 +432,11 @@ export function moveFieldTemplate(
 ): SettingsResult {
   const index = settings.fieldTemplates.findIndex((template) => template.name === name);
   const target = index + direction;
-  if (index < 0 || target < BUILTIN_FIELD_TEMPLATES.length || target >= settings.fieldTemplates.length) {
+  if (
+    index < 0 ||
+    target < BUILTIN_FIELD_TEMPLATES.length ||
+    target >= settings.fieldTemplates.length
+  ) {
     return { settings, message: `Field template ${name} cannot move that way`, changed: false };
   }
   const fieldTemplates = [...settings.fieldTemplates];
@@ -455,8 +470,11 @@ export function libraryTablesView(input: {
   projectSymbol?: string;
   projectFootprint?: string;
 }): LibraryTablesView {
-  const parse = (text: string | undefined, kind: 'symbol' | 'footprint', scope: 'global' | 'project') =>
-    text?.trim() ? parseLibraryTable(text, kind, scope) : [];
+  const parse = (
+    text: string | undefined,
+    kind: 'symbol' | 'footprint',
+    scope: 'global' | 'project',
+  ) => (text?.trim() ? parseLibraryTable(text, kind, scope) : []);
   const global = [
     ...parse(input.globalSymbol, 'symbol', 'global'),
     ...parse(input.globalFootprint, 'footprint', 'global'),

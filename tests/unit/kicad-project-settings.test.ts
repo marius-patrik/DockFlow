@@ -98,9 +98,13 @@ describe('kicad project settings (slice 39)', () => {
     expect(normalizePaths([' a ', '', 'a', 'b'])).toEqual(['a', 'b']);
     expect(normalizePaths(Array.from({ length: 100 }, (_, i) => `p${i}`))).toHaveLength(64);
     expect(
-      resolveSearchPaths(['${KIPRJMOD}/models', '${KICAD9_3DMODEL_DIR}/x'], {
-        KICAD9_3DMODEL_DIR: '/usr/share/kicad/3dmodels',
-      }, '/proj'),
+      resolveSearchPaths(
+        ['${KIPRJMOD}/models', '${KICAD9_3DMODEL_DIR}/x'],
+        {
+          KICAD9_3DMODEL_DIR: '/usr/share/kicad/3dmodels',
+        },
+        '/proj',
+      ),
     ).toEqual([
       { path: '${KIPRJMOD}/models', resolved: '/proj/models' },
       { path: '${KICAD9_3DMODEL_DIR}/x', resolved: '/usr/share/kicad/3dmodels/x' },

@@ -3,6 +3,7 @@ import { useMemo, useRef, useState } from 'react';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { type Board, serializeBoard } from '@/lib/kicad/board';
+import { ProjectSettingsSection } from '@/components/kicad/ProjectSettingsSection';
 import { BUILTIN_TEMPLATES } from '@/lib/kicad/project-templates';
 import { type Schematic, serializeSchematic } from '@/lib/kicad/schematic';
 import { useTRPC } from '@/lib/trpc';
@@ -226,6 +227,7 @@ export function ProjectPanel({
           </ul>
         </section>
       ) : null}
+      <ProjectSettingsSection projectName={name} />
       {report ? <pre className="whitespace-pre-wrap rounded border p-2">{report}</pre> : null}
     </div>
   );

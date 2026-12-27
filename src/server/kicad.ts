@@ -105,6 +105,7 @@ import { kicadLibraryRouter } from './kicad-library';
 import { kicadOutputRouter } from './kicad-output';
 import { kicadPlacementRouter } from './kicad-placement';
 import { kicadProjectLifecycleRouter } from './kicad-project-lifecycle';
+import { kicadProjectSettingsRouter } from './kicad-project-settings';
 import { kicadRoutingRouter } from './kicad-routing';
 import { kicadSchematicChecksRouter } from './kicad-schematic-checks';
 import { kicadSchematicDirectivesRouter } from './kicad-schematic-directives';
@@ -155,6 +156,7 @@ export const kicadRouter = t.router({
   schematicHierarchy: kicadSchematicHierarchyRouter,
   schematicChecks: kicadSchematicChecksRouter,
   schematicDirectives: kicadSchematicDirectivesRouter,
+  projectSettings: kicadProjectSettingsRouter,
   boardSync: kicadBoardSyncRouter,
   schematicGraphics: kicadSchematicGraphicsRouter,
   designBlocks: kicadDesignBlocksRouter,
