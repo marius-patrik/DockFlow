@@ -16,6 +16,24 @@ import {
   parseChartDataText,
 } from '../lib/document/chart';
 import { chartSvg } from '../lib/document/chart-svg';
+import {
+  BACKGROUND_PATTERNS,
+  BACKGROUND_TEXTURES,
+  BORDER_ART,
+  COLOUR_SETS,
+  DOCUMENT_THEMES,
+  designCssVariables,
+  designStyleOverrides,
+  designTypst,
+  EFFECTS_SETS,
+  FONT_PAIRS,
+  normalizeDocumentDesign,
+  parseThmxXml,
+  SPACING_SETS,
+  STYLE_SETS,
+  themeToThmxXml,
+  WATERMARK_GALLERY,
+} from '../lib/document/design';
 import { dictationLanguages, parseDictation } from '../lib/document/dictation';
 import {
   BUILTIN_PENS,
@@ -28,24 +46,6 @@ import {
   PEN_KINDS,
   parseInkMl,
 } from '../lib/document/draw';
-import {
-  BACKGROUND_PATTERNS,
-  BACKGROUND_TEXTURES,
-  BORDER_ART,
-  COLOUR_SETS,
-  designCssVariables,
-  designStyleOverrides,
-  designTypst,
-  DOCUMENT_THEMES,
-  EFFECTS_SETS,
-  FONT_PAIRS,
-  normalizeDocumentDesign,
-  parseThmxXml,
-  SPACING_SETS,
-  STYLE_SETS,
-  themeToThmxXml,
-  WATERMARK_GALLERY,
-} from '../lib/document/design';
 import { recognizeMath, recognizeText } from '../lib/document/draw-recognition';
 import {
   FOOTER_GALLERY,
@@ -642,20 +642,18 @@ export const documentRouter = t.router({
       patterns: BACKGROUND_PATTERNS,
       textures: BACKGROUND_TEXTURES,
     })),
-    design: protectedProcedure
-      .input(z.object({ design: z.unknown() }))
-      .mutation(({ input }) => {
-        if (JSON.stringify(input.design ?? null).length > 4_500_000) {
-          throw new TRPCError({ code: 'BAD_REQUEST', message: 'Design is too large.' });
-        }
-        const design = normalizeDocumentDesign(input.design);
-        return {
-          design,
-          styleOverrides: designStyleOverrides(design),
-          cssVariables: designCssVariables(design),
-          typst: designTypst(design, (text) => text),
-        };
-      }),
+    design: protectedProcedure.input(z.object({ design: z.unknown() })).mutation(({ input }) => {
+      if (JSON.stringify(input.design ?? null).length > 4_500_000) {
+        throw new TRPCError({ code: 'BAD_REQUEST', message: 'Design is too large.' });
+      }
+      const design = normalizeDocumentDesign(input.design);
+      return {
+        design,
+        styleOverrides: designStyleOverrides(design),
+        cssVariables: designCssVariables(design),
+        typst: designTypst(design, (text) => text),
+      };
+    }),
     themeFile: protectedProcedure
       .input(
         z.object({

@@ -53,6 +53,7 @@ import { useTranslation } from 'react-i18next';
 import { BookmarkNode } from '@/components/document/bookmark-extension';
 import { DocumentChartNode } from '@/components/document/chart-extension';
 import { DocumentChartBar } from '@/components/document/DocumentChartBar';
+import { type DesignTab, DocumentDesignBar } from '@/components/document/DocumentDesignBar';
 import { DocumentDictateBar } from '@/components/document/DocumentDictateBar';
 import { DocumentDrawBar } from '@/components/document/DocumentDrawBar';
 import { DocumentEditingBar } from '@/components/document/DocumentEditingBar';
@@ -134,6 +135,14 @@ import {
   UNDERLINE_STYLES,
   type UnderlineStyle,
 } from '@/lib/document/character-format';
+import {
+  borderArtGlyph,
+  designCssVariables,
+  designStyleOverrides,
+  normalizeDocumentDesign,
+  pageBackgroundCss,
+  pageBorderCss,
+} from '@/lib/document/design';
 import { DEFAULT_FIND_OPTIONS } from '@/lib/document/find-replace';
 import { headerFooterConfig, resolveHeaderFooter } from '@/lib/document/header-footer';
 import {
@@ -873,7 +882,11 @@ export function WysiwygEditor({
   onRevealFormatting,
   onSelectionChange,
 }: Props) {
-  const catalogue = styleCatalogue(customStyles);
+  const design = pageSetup.design ? normalizeDocumentDesign(pageSetup.design) : null;
+  const effectiveStyles = design
+    ? [...designStyleOverrides(design), ...customStyles]
+    : customStyles;
+  const catalogue = styleCatalogue(effectiveStyles);
   const catalogueRef = useRef(catalogue);
   catalogueRef.current = catalogue;
   const revealRef = useRef(onRevealFormatting);
@@ -911,6 +924,7 @@ export function WysiwygEditor({
   const [chartOpen, setChartOpen] = useState(false);
   const [drawOpen, setDrawOpen] = useState(false);
   const [headerFooterTab, setHeaderFooterTab] = useState<HeaderFooterTab | null>(null);
+  const [designTab, setDesignTab] = useState<DesignTab | null>(null);
   const [showMarks, setShowMarks] = useState(false);
   const [sortHeaderRow, setSortHeaderRow] = useState(false);
   // Transient content bars opened from toolbar actions (link/find pattern):
@@ -3176,6 +3190,29 @@ export function WysiwygEditor({
             ],
           },
           {
+            id: 'document.design',
+            label: t('document.design', 'Design'),
+            icon: FilePlus2,
+            submenu: (
+              [
+                'themes',
+                'colours',
+                'fonts',
+                'effects',
+                'styles',
+                'spacing',
+                'watermark',
+                'background',
+                'borders',
+              ] as DesignTab[]
+            ).map((designTabId) => ({
+              id: `document.design.${designTabId}`,
+              label: t(`document.designTab.${designTabId}`, designTabId),
+              checked: designTab === designTabId,
+              onSelect: () => setDesignTab(designTabId),
+            })),
+          },
+          {
             id: 'document.comment-selection',
             label: t('document.comment', 'Add comment'),
             icon: toolbarAnimatedIcon(MessageSquareIcon),
@@ -3392,7 +3429,7 @@ export function WysiwygEditor({
       {insertOpen && editor ? (
         <DocumentInsertBar editor={editor} onClose={() => setInsertOpen(false)} />
       ) : null}
-      {customStyles.length ? <style>{customStyleCssRules(customStyles)}</style> : null}
+      {effectiveStyles.length ? <style>{customStyleCssRules(effectiveStyles)}</style> : null}
       {findMode && editor ? (
         <DocumentFindBar
           editor={editor}
@@ -3625,6 +3662,19 @@ export function WysiwygEditor({
       {chartOpen && editor ? (
         <DocumentChartBar editor={editor} onClose={() => setChartOpen(false)} />
       ) : null}
+      {designTab && onPageSetup ? (
+        <DocumentDesignBar
+          key={designTab}
+          pageSetup={pageSetup}
+          initialTab={designTab}
+          onPageSetup={onPageSetup}
+          onOpenHeaderFooter={() => {
+            setDesignTab(null);
+            setHeaderFooterTab('header');
+          }}
+          onClose={() => setDesignTab(null)}
+        />
+      ) : null}
       {headerFooterTab && onPageSetup ? (
         <DocumentHeaderFooterBar
           pageSetup={pageSetup}
@@ -3697,45 +3747,112 @@ export function WysiwygEditor({
       {/* Page surface */}
       <div className="min-h-0 flex-1 overflow-auto bg-muted/40 px-6 py-6">
         <div
-          className={`dockflow-doc-page dockflow-doc-editor mx-auto rounded-sm${showMarks ? ' dockflow-doc-show-marks' : ''}`}
-          style={{
-            width: `min(100%, ${PAPER_WIDTH_CM[pageSetup.paper]}cm)`,
-            padding: `${pageSetup.marginCm}cm`,
-            fontFamily: pageSetup.fontFamily,
-            fontSize: `${pageSetup.fontSizePt}pt`,
-            zoom: zoom / 100,
-          }}
+          className={`dockflow-doc-page dockflow-doc-editor relative mx-auto rounded-sm${showMarks ? ' dockflow-doc-show-marks' : ''}`}
+          style={
+            {
+              width: `min(100%, ${PAPER_WIDTH_CM[pageSetup.paper]}cm)`,
+              padding: `${pageSetup.marginCm}cm`,
+              fontFamily: pageSetup.fontFamily,
+              fontSize: `${pageSetup.fontSizePt}pt`,
+              zoom: zoom / 100,
+              ...(design
+                ? {
+                    ...designCssVariables(design),
+                    color: design.colours.text,
+                    background:
+                      pageBackgroundCss(design.pageBackground) || design.colours.background,
+                  }
+                : {}),
+            } as React.CSSProperties
+          }
         >
-          {(() => {
-            const resolved = resolveHeaderFooter(headerFooterConfig(pageSetup), {
-              page: 1,
-              title: documentTitle ?? '',
-            });
-            const zoneRow = (zones: typeof resolved.header, className: string) =>
-              zones.left || zones.center || zones.right ? (
-                <div
-                  className={`grid grid-cols-[1fr_auto_1fr] text-[0.85em] opacity-60 ${className}`}
+          {design && design.watermark.kind === 'text' ? (
+            <div
+              aria-hidden
+              className="pointer-events-none absolute inset-0 flex items-center justify-center overflow-hidden"
+            >
+              <span
+                style={{
+                  fontFamily: design.watermark.fontFamily,
+                  fontSize: `${design.watermark.sizePt}pt`,
+                  color: design.watermark.colour,
+                  opacity: design.watermark.opacity,
+                  transform: design.watermark.layout === 'diagonal' ? 'rotate(-45deg)' : undefined,
+                  whiteSpace: 'nowrap',
+                }}
+              >
+                {design.watermark.text}
+              </span>
+            </div>
+          ) : null}
+          {design && design.watermark.kind === 'picture' && design.watermark.picture ? (
+            <div
+              aria-hidden
+              className="pointer-events-none absolute inset-0 flex items-center justify-center overflow-hidden"
+            >
+              <img
+                src={design.watermark.picture}
+                alt=""
+                style={{
+                  width: `${design.watermark.scale * 100}%`,
+                  opacity: design.watermark.opacity,
+                  filter: design.watermark.washout ? 'grayscale(1) brightness(1.6)' : undefined,
+                }}
+              />
+            </div>
+          ) : null}
+          {design && pageBorderCss(design.pageBorder) ? (
+            <div
+              aria-hidden
+              className="pointer-events-none absolute"
+              style={{
+                inset: `${pageBorderCss(design.pageBorder)?.insetPt}pt`,
+                border: pageBorderCss(design.pageBorder)?.border,
+                outline: pageBorderCss(design.pageBorder)?.outline,
+              }}
+            >
+              {design.pageBorder.style === 'art' ? (
+                <span
+                  className="absolute inset-x-0 -top-3 overflow-hidden text-center text-xs tracking-[0.5em]"
+                  style={{ color: design.pageBorder.colour }}
                 >
-                  <span>{zones.left}</span>
-                  <span className="text-center">{zones.center}</span>
-                  <span className="text-right">{zones.right}</span>
-                </div>
-              ) : null;
-            return (
-              <>
-                {resolved.marginPageNumber ? (
+                  {borderArtGlyph(design.pageBorder.art).repeat(40)}
+                </span>
+              ) : null}
+            </div>
+          ) : null}
+          <div className="relative">
+            {(() => {
+              const resolved = resolveHeaderFooter(headerFooterConfig(pageSetup), {
+                page: 1,
+                title: documentTitle ?? '',
+              });
+              const zoneRow = (zones: typeof resolved.header, className: string) =>
+                zones.left || zones.center || zones.right ? (
                   <div
-                    className={`text-[0.85em] opacity-60 ${resolved.marginSide === 'right' ? 'text-right' : ''}`}
+                    className={`grid grid-cols-[1fr_auto_1fr] text-[0.85em] opacity-60 ${className}`}
                   >
-                    {resolved.marginPageNumber}
+                    <span>{zones.left}</span>
+                    <span className="text-center">{zones.center}</span>
+                    <span className="text-right">{zones.right}</span>
                   </div>
-                ) : null}
-                {zoneRow(resolved.header, 'mb-6')}
-                <EditorContent editor={editor} />
-                {zoneRow(resolved.footer, 'mt-6')}
-              </>
-            );
-          })()}
+                ) : null;
+              return (
+                <>
+                  {resolved.marginPageNumber ? (
+                    <div
+                      className={`text-[0.85em] opacity-60 ${resolved.marginSide === 'right' ? 'text-right' : ''}`}
+                    >
+                      {resolved.marginPageNumber}
+                    </div>
+                  ) : null}
+                  {zoneRow(resolved.header, 'mb-6')}
+                  <EditorContent editor={editor} />
+                  {zoneRow(resolved.footer, 'mt-6')}
+                </>
+              );
+            })()}
+          </div>
         </div>
       </div>
     </div>

@@ -242,16 +242,96 @@ export interface StyleSet {
 }
 
 export const STYLE_SETS: StyleSet[] = [
-  { id: 'default', name: 'Default', headingScale: 1, headingWeight: 400, titleAlign: 'left', headingCaps: false, quoteItalic: true },
-  { id: 'distinctive', name: 'Distinctive', headingScale: 1.15, headingWeight: 700, titleAlign: 'left', headingCaps: true, quoteItalic: true },
-  { id: 'elegant', name: 'Elegant', headingScale: 1.05, headingWeight: 400, titleAlign: 'center', headingCaps: false, quoteItalic: true },
-  { id: 'fancy', name: 'Fancy', headingScale: 1.25, headingWeight: 700, titleAlign: 'center', headingCaps: true, quoteItalic: false },
-  { id: 'manuscript', name: 'Manuscript', headingScale: 0.95, headingWeight: 700, titleAlign: 'center', headingCaps: false, quoteItalic: false },
-  { id: 'newsprint', name: 'Newsprint', headingScale: 1.1, headingWeight: 700, titleAlign: 'left', headingCaps: false, quoteItalic: false },
-  { id: 'simple', name: 'Simple', headingScale: 0.9, headingWeight: 400, titleAlign: 'left', headingCaps: false, quoteItalic: false },
-  { id: 'word-2003', name: 'Word 2003', headingScale: 1, headingWeight: 700, titleAlign: 'left', headingCaps: false, quoteItalic: true },
-  { id: 'word-2010', name: 'Word 2010', headingScale: 1.05, headingWeight: 400, titleAlign: 'left', headingCaps: false, quoteItalic: true },
-  { id: 'word-2013', name: 'Word 2013', headingScale: 1, headingWeight: 400, titleAlign: 'left', headingCaps: false, quoteItalic: true },
+  {
+    id: 'default',
+    name: 'Default',
+    headingScale: 1,
+    headingWeight: 400,
+    titleAlign: 'left',
+    headingCaps: false,
+    quoteItalic: true,
+  },
+  {
+    id: 'distinctive',
+    name: 'Distinctive',
+    headingScale: 1.15,
+    headingWeight: 700,
+    titleAlign: 'left',
+    headingCaps: true,
+    quoteItalic: true,
+  },
+  {
+    id: 'elegant',
+    name: 'Elegant',
+    headingScale: 1.05,
+    headingWeight: 400,
+    titleAlign: 'center',
+    headingCaps: false,
+    quoteItalic: true,
+  },
+  {
+    id: 'fancy',
+    name: 'Fancy',
+    headingScale: 1.25,
+    headingWeight: 700,
+    titleAlign: 'center',
+    headingCaps: true,
+    quoteItalic: false,
+  },
+  {
+    id: 'manuscript',
+    name: 'Manuscript',
+    headingScale: 0.95,
+    headingWeight: 700,
+    titleAlign: 'center',
+    headingCaps: false,
+    quoteItalic: false,
+  },
+  {
+    id: 'newsprint',
+    name: 'Newsprint',
+    headingScale: 1.1,
+    headingWeight: 700,
+    titleAlign: 'left',
+    headingCaps: false,
+    quoteItalic: false,
+  },
+  {
+    id: 'simple',
+    name: 'Simple',
+    headingScale: 0.9,
+    headingWeight: 400,
+    titleAlign: 'left',
+    headingCaps: false,
+    quoteItalic: false,
+  },
+  {
+    id: 'word-2003',
+    name: 'Word 2003',
+    headingScale: 1,
+    headingWeight: 700,
+    titleAlign: 'left',
+    headingCaps: false,
+    quoteItalic: true,
+  },
+  {
+    id: 'word-2010',
+    name: 'Word 2010',
+    headingScale: 1.05,
+    headingWeight: 400,
+    titleAlign: 'left',
+    headingCaps: false,
+    quoteItalic: true,
+  },
+  {
+    id: 'word-2013',
+    name: 'Word 2013',
+    headingScale: 1,
+    headingWeight: 400,
+    titleAlign: 'left',
+    headingCaps: false,
+    quoteItalic: true,
+  },
 ];
 
 export interface SpacingSet {
@@ -513,10 +593,11 @@ export function designStyleOverrides(design: DocumentDesign): DocumentStyle[] {
   const set = styleSetOf(design);
   const spacing = spacingSetOf(design);
   const byId = new Map(DOCUMENT_STYLES.map((style) => [style.id, style]));
-  const override = (
-    id: string,
-    patch: Partial<DocumentStyle>,
-  ): DocumentStyle => ({ ...(byId.get(id) as DocumentStyle), ...patch, custom: true });
+  const override = (id: string, patch: Partial<DocumentStyle>): DocumentStyle => ({
+    ...(byId.get(id) as DocumentStyle),
+    ...patch,
+    custom: true,
+  });
   const heading = (id: string, sizePt: number, colour: string): DocumentStyle => {
     const base = byId.get(id) as DocumentStyle;
     return override(id, {
@@ -710,6 +791,9 @@ export function borderArtGlyph(art: string): string {
 // Saved themes (localStorage library) + template defaults
 // ---------------------------------------------------------------------------
 
+export const SAVED_THEMES_STORAGE_KEY = 'dockflow-document-themes';
+export const DEFAULT_DESIGN_STORAGE_KEY = 'dockflow-document-default-design';
+
 export interface SavedTheme {
   id: string;
   name: string;
@@ -841,9 +925,12 @@ function rgb(colour: string): string {
  * Typst lines realising the design in export: text/heading/link
  * colours and fonts, paragraph spacing, and — when printBackground
  * is on — page fill, watermark and border as page background
- * content. `escape` escapes watermark text for Typst markup.
+ * content. `escapeText` escapes watermark text for Typst markup.
  */
-export function designTypst(design: DocumentDesign, escape: (text: string) => string): string[] {
+export function designTypst(
+  design: DocumentDesign,
+  escapeText: (text: string) => string,
+): string[] {
   const lines: string[] = [
     `#set text(fill: ${rgb(design.colours.text)})`,
     `#show heading: set text(font: "${design.fonts.heading.replace(/"/g, '')}", fill: ${rgb(design.colours.accent1)})`,
@@ -860,19 +947,15 @@ export function designTypst(design: DocumentDesign, escape: (text: string) => st
   } else if (background.kind === 'picture' && background.picture.startsWith('data:image/')) {
     // Picture backgrounds export as the fill colour; the image bytes
     // stay in the document state (Typst needs a file, not a data URL).
-    backgroundContent.push(
-      `#rect(width: 100%, height: 100%, fill: ${rgb(background.colour)})`,
-    );
+    backgroundContent.push(`#rect(width: 100%, height: 100%, fill: ${rgb(background.colour)})`);
   } else if (background.kind !== 'none') {
-    backgroundContent.push(
-      `#rect(width: 100%, height: 100%, fill: ${rgb(background.colour)})`,
-    );
+    backgroundContent.push(`#rect(width: 100%, height: 100%, fill: ${rgb(background.colour)})`);
   }
   const watermark = design.watermark;
   if (watermark.kind === 'text' && watermark.text.trim()) {
     const rotate = watermark.layout === 'diagonal' ? 'rotate(-45deg)' : 'rotate(0deg)';
     backgroundContent.push(
-      `#align(center + horizon, ${rotate}[#text(font: "${watermark.fontFamily.replace(/"/g, '')}", size: ${watermark.sizePt}pt, fill: ${rgb(watermark.colour)}.transparentize(${Math.round((1 - watermark.opacity) * 100)}%))[${escape(watermark.text)}]])`,
+      `#align(center + horizon, ${rotate}[#text(font: "${watermark.fontFamily.replace(/"/g, '')}", size: ${watermark.sizePt}pt, fill: ${rgb(watermark.colour)}.transparentize(${Math.round((1 - watermark.opacity) * 100)}%))[${escapeText(watermark.text)}]])`,
     );
   }
   const border = design.pageBorder;
@@ -896,7 +979,9 @@ export function designTypst(design: DocumentDesign, escape: (text: string) => st
     );
   }
   if (backgroundContent.length) {
-    lines.push(`#set page(background: { ${backgroundContent.join('; ')} })`);
+    // The background content block is code mode: no leading #.
+    const code = backgroundContent.map((piece) => piece.replace(/^#/, '')).join('; ');
+    lines.push(`#set page(background: { ${code} })`);
   }
   return lines;
 }

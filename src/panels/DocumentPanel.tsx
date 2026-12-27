@@ -15,6 +15,7 @@ import {
 import { FilePlus2, Save } from 'lucide-react';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
+import { loadDefaultDesign } from '@/components/document/DocumentDesignBar';
 import { DocumentSidebar, type DocumentSidebarTab } from '@/components/document/DocumentSidebar';
 import { PdfTools, RedactOverlay } from '@/components/document/PdfTools';
 import { type SourceApi, SourceEditor } from '@/components/document/SourceEditor';
@@ -466,6 +467,18 @@ function DocumentWorkspace({
           setPageSetup(normalizePageSetup(mirror?.pageSetup ?? saved.pageSetup));
           setComments(saved.comments ?? []);
           setCustomStyles(normalizeCustomStyles(saved.styles));
+        } else if (source.kind === 'untitled') {
+          // Design > Set as default: new documents seed from the
+          // stored template design (docs/plans/document-design.md).
+          const defaultDesign = loadDefaultDesign();
+          if (defaultDesign) {
+            setPageSetup({
+              ...DEFAULT_DOCUMENT_PAGE_SETUP,
+              design: defaultDesign,
+              fontFamily: defaultDesign.defaults.fontFamily,
+              fontSizePt: defaultDesign.defaults.fontSizePt,
+            });
+          }
         }
         void client.document.tools
           .query()

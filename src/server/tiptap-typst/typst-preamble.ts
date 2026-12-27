@@ -1,6 +1,6 @@
-import { DEFAULT_PAGE_SETUP, type PageSetup } from '../../lib/document-types';
 import { designTypst, normalizeDocumentDesign } from '../../lib/document/design';
 import { headerFooterTypst, normalizeHeaderFooter } from '../../lib/document/header-footer';
+import { DEFAULT_PAGE_SETUP, type PageSetup } from '../../lib/document-types';
 import { escapeTypst } from './escape-typst';
 import { escapeTypstString } from './escape-typst-string';
 
