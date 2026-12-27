@@ -538,6 +538,32 @@ export type VectorNode =
       appearance: Appearance;
       visible: boolean;
       locked: boolean;
+    }
+  | {
+      kind: 'image';
+      id: string;
+      name: string;
+      x: number;
+      y: number;
+      width: number;
+      height: number;
+      /** Embedded raster as a data URL; absent when only linked. */
+      src?: string;
+      /** Workspace-relative linked file path (Links panel, §15). */
+      linkPath?: string;
+      embedded: boolean;
+      /** Source pixel dimensions + colour space from placement. */
+      naturalWidth: number;
+      naturalHeight: number;
+      colorSpace: string;
+      format: string;
+      /** Non-destructive crop, fractions of the source (0..1 insets). */
+      crop?: { top: number; right: number; bottom: number; left: number };
+      /** Link health at last check (§15). */
+      linkStatus?: 'ok' | 'modified' | 'missing';
+      appearance: Appearance;
+      visible: boolean;
+      locked: boolean;
     };
 export type TextNode = Extract<VectorNode, { kind: 'text' }>;
 export type GroupNode = Extract<VectorNode, { kind: 'group' }>;
@@ -558,6 +584,97 @@ export interface DocumentMetadata {
   copyrightStatus: 'unknown' | 'copyrighted' | 'public-domain';
   copyrightNotice: string;
   copyrightUrl: string;
+}
+/** Variable definition (parity §19): bound to one object. */
+export interface VariableDef {
+  id: string;
+  name: string;
+  kind: 'visibility' | 'text' | 'linked-file' | 'graph-data';
+  nodeId?: string;
+}
+export interface DataSet {
+  id: string;
+  name: string;
+  values: Record<string, string | boolean>;
+}
+/** One recorded action step (parity §20). */
+export interface ActionStep {
+  type: 'op' | 'menu' | 'stop' | 'path' | 'conditional';
+  /** Operation name for op/menu steps (see automation engine). */
+  op?: string;
+  params?: Record<string, string | number | boolean>;
+  message?: string;
+  /** Conditional: run `op` only when the test holds. */
+  condition?: 'has-selection' | 'no-selection' | 'has-text' | 'document-nonempty';
+  modal?: boolean;
+}
+export interface ActionDef {
+  id: string;
+  name: string;
+  set: string;
+  steps: ActionStep[];
+  shortcut?: string;
+}
+export type GraphType =
+  | 'column'
+  | 'stacked-column'
+  | 'bar'
+  | 'stacked-bar'
+  | 'line'
+  | 'area'
+  | 'scatter'
+  | 'pie'
+  | 'radar';
+/** Live graph object spec (parity §20); artwork is a generated group. */
+export interface GraphSpec {
+  id: string;
+  nodeId: string;
+  type: GraphType;
+  /** Rows are categories, columns are series. */
+  data: number[][];
+  categories: string[];
+  seriesNames: string[];
+  legend: 'none' | 'right' | 'bottom';
+  valueAxisTitle: string;
+  categoryAxisTitle: string;
+  design: 'flat' | 'sliding' | 'repeating';
+}
+/** Live dimension object spec (parity §18); artwork is a generated group. */
+export interface DimensionSpec {
+  id: string;
+  nodeId: string;
+  kind: 'linear' | 'angular' | 'radius';
+  p1: Vec;
+  p2: Vec;
+  center?: Vec;
+  offset: number;
+  precision: number;
+  units: 'pt' | 'mm' | 'cm' | 'in' | 'px';
+  textOverride?: string;
+}
+/** Perspective grid state (parity §18). */
+export interface PerspectiveGrid {
+  visible: boolean;
+  type: 'one-point' | 'two-point' | 'three-point';
+  horizonY: number;
+  vanishingLeft: Vec;
+  vanishingRight: Vec;
+  vanishingVertical: Vec;
+  spacing: number;
+  scale: number;
+  viewingAngle: number;
+  viewingDistance: number;
+  color: string;
+  opacity: number;
+  activePlane: 'left' | 'right' | 'horizontal';
+  locked: boolean;
+  lockStationPoint: boolean;
+  presetName?: string;
+}
+export interface GuideDef {
+  id: string;
+  orientation: 'horizontal' | 'vertical';
+  position: number;
 }
 export interface VectorDocument {
   version: 2;
@@ -583,6 +700,29 @@ export interface VectorDocument {
   /** Transparency grid (Document Setup, §16). */
   transparencyGrid: { show: boolean; size: number; light: string; dark: string };
   recentColors: string[];
+  /** Variables + data sets (§19), actions (§20), live graphs/dimensions. */
+  variables: VariableDef[];
+  dataSets: DataSet[];
+  actions: ActionDef[];
+  graphs: GraphSpec[];
+  dimensions: DimensionSpec[];
+  perspective: PerspectiveGrid;
+  guides: GuideDef[];
+  viewPrefs: {
+    rulers: boolean;
+    rulerUnit: 'pt' | 'mm' | 'cm' | 'in' | 'px';
+    rulerOrigin: Vec;
+    grid: boolean;
+    gridSpacing: number;
+    gridSubdivisions: number;
+    snapToGrid: boolean;
+    snapToPixel: boolean;
+    guidesLocked: boolean;
+    guideColor: string;
+    trimView: boolean;
+    outlinePreview: boolean;
+    viewRotation: number;
+  };
 }
 let counter = 0;
 export function newId(prefix = 'node'): string {
@@ -873,6 +1013,44 @@ export function createDocument(name = 'Untitled artwork'): VectorDocument {
     rasterEffectsResolution: 300,
     transparencyGrid: { show: false, size: 16, light: '#ffffff', dark: '#cccccc' },
     recentColors: [],
+    variables: [],
+    dataSets: [],
+    actions: [],
+    graphs: [],
+    dimensions: [],
+    perspective: {
+      visible: false,
+      type: 'two-point',
+      horizonY: 300,
+      vanishingLeft: { x: -400, y: 300 },
+      vanishingRight: { x: 1200, y: 300 },
+      vanishingVertical: { x: 400, y: -900 },
+      spacing: 50,
+      scale: 1,
+      viewingAngle: 45,
+      viewingDistance: 1000,
+      color: '#1971c2',
+      opacity: 0.5,
+      activePlane: 'left',
+      locked: false,
+      lockStationPoint: false,
+    },
+    guides: [],
+    viewPrefs: {
+      rulers: false,
+      rulerUnit: 'pt',
+      rulerOrigin: { x: 0, y: 0 },
+      grid: false,
+      gridSpacing: 36,
+      gridSubdivisions: 4,
+      snapToGrid: false,
+      snapToPixel: false,
+      guidesLocked: false,
+      guideColor: '#4dabf7',
+      trimView: false,
+      outlinePreview: false,
+      viewRotation: 0,
+    },
   };
 }
 /** Migrate a slice-1 (version 1) document or partial input to version 2. */
@@ -932,6 +1110,20 @@ export function normalizeDocument(input: unknown): VectorDocument {
     doc.rasterEffectsResolution = raw.rasterEffectsResolution;
   if (raw.transparencyGrid && typeof raw.transparencyGrid === 'object')
     doc.transparencyGrid = { ...doc.transparencyGrid, ...(raw.transparencyGrid as object) };
+  for (const key of [
+    'variables',
+    'dataSets',
+    'actions',
+    'graphs',
+    'dimensions',
+    'guides',
+  ] as const) {
+    if (Array.isArray(raw[key])) doc[key] = raw[key] as never;
+  }
+  if (raw.perspective && typeof raw.perspective === 'object')
+    doc.perspective = { ...doc.perspective, ...(raw.perspective as object) };
+  if (raw.viewPrefs && typeof raw.viewPrefs === 'object')
+    doc.viewPrefs = { ...doc.viewPrefs, ...(raw.viewPrefs as object) };
   const nodes = Array.isArray(raw.nodes) ? (raw.nodes as VectorNode[]) : [];
   doc.nodes = nodes.map(normalizeNode);
   doc.symbols = doc.symbols.map((s) => ({ ...s, nodes: (s.nodes ?? []).map(normalizeNode) }));
@@ -1042,8 +1234,8 @@ export function nodeSubpaths(node: VectorNode): Subpath[] {
   if (node.kind === 'path') return node.subpaths;
   if (node.kind === 'shape') return shapeToSubpaths(node);
   if (node.kind === 'group') return node.children.flatMap((child) => nodeSubpaths(child));
-  if (node.kind === 'symbol') {
-    // Instance box; evaluated artwork comes from evaluateDocument.
+  if (node.kind === 'symbol' || node.kind === 'image') {
+    // Instance/placed-image box; evaluated artwork comes from evaluateDocument.
     return [
       {
         closed: true,
