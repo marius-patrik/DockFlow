@@ -27,6 +27,7 @@ import { DrawingSection } from '@/components/cad/DrawingSection';
 import { ElectronicsSection } from '@/components/cad/ElectronicsSection';
 import { GenerativeSection } from '@/components/cad/GenerativeSection';
 import { HistorySection } from '@/components/cad/HistorySection';
+import { ImportSection } from '@/components/cad/ImportSection';
 import { MaterialsSection } from '@/components/cad/MaterialsSection';
 import { RenderSection } from '@/components/cad/RenderSection';
 import { SheetMetalSection } from '@/components/cad/SheetMetalSection';
@@ -2188,6 +2189,21 @@ export function CadPanel() {
           designId={designId}
           designName={name}
           selectedFeatureId={selectedFeatureId}
+          onNotice={setError}
+          onOpen={(row) => {
+            setDesignId(row.id);
+            setName(row.name);
+            setDesign(row.document);
+            baseUpdatedAt.current = row.updatedAt;
+            void runRecompute(row.document);
+            void list.refetch();
+          }}
+        />
+        <ImportSection
+          design={design}
+          designId={designId}
+          savedDesigns={list.data ?? []}
+          onChange={applyDesign}
           onNotice={setError}
           onOpen={(row) => {
             setDesignId(row.id);
