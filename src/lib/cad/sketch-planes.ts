@@ -16,7 +16,7 @@ import type {
   CadSketchReference3d,
   CadSketchText,
 } from '../cad-types';
-import { parseDxf, parseSvg, scaleSketch, importUnitScale } from './import';
+import { importUnitScale, parseDxf, parseSvg, scaleSketch } from './import';
 import { circleThrough, entityLength, type SketchPoint } from './sketch-geometry';
 
 export type Vec3 = [number, number, number];
@@ -532,6 +532,6 @@ export function importCurvesIntoSketch(
 }
 
 /** Total profile length, for panel readouts. */
-export function profileLength(entities: CadSketchEntity[]): number {
+function _profileLength(entities: CadSketchEntity[]): number {
   return profileEntities(entities).reduce((sum, e) => sum + entityLength(e), 0);
 }

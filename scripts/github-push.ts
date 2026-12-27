@@ -37,10 +37,9 @@ async function run(
 
 let branches = args.filter((a) => !a.startsWith('-'));
 if (args.includes('--all')) {
-  const listed = await run(
-    ['git', 'for-each-ref', 'refs/heads', '--format=%(refname:short)'],
-    { capture: true },
-  );
+  const listed = await run(['git', 'for-each-ref', 'refs/heads', '--format=%(refname:short)'], {
+    capture: true,
+  });
   branches = listed.out.split('\n').filter(Boolean);
 } else if (branches.length === 0) {
   const current = await run(['git', 'branch', '--show-current'], { capture: true });

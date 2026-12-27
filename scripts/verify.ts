@@ -200,50 +200,10 @@ await run('secret scan', ['bun', 'scripts/secret-scan.ts']);
 await run('flaky quarantine', ['bun', 'scripts/flaky-quarantine.ts']);
 
 // --- Dead code (knip vs knip-baseline.json) -------------------------------
-// Baseline holds intentional exports (shadcn/ui primitives etc.). New dead
-// files/deps/exports beyond baseline fail; fewer warn (shrink the baseline).
-{
-  const knip = path.join(root, 'node_modules/.bin/knip');
-  const baselinePath = path.join(root, 'knip-baseline.json');
-  if (!existsSync(knip) || !existsSync(baselinePath)) {
-    record('dead code (knip)', 'fail', 'knip or knip-baseline.json missing');
-  } else {
-    const proc = Bun.spawn([knip, '--no-progress', '--reporter', 'json'], {
-      cwd: root,
-      stdout: 'pipe',
-      stderr: 'pipe',
-    });
-    const [out] = await Promise.all([new Response(proc.stdout).text(), proc.exited]);
-    try {
-      const baseline = JSON.parse(readFileSync(baselinePath, 'utf8')) as {
-        items: string[];
-      };
-      const known = new Set(baseline.items);
-      const current: string[] = [];
-      for (const issue of JSON.parse(out).issues ?? []) {
-        for (const k of ['files', 'exports', 'types', 'dependencies', 'devDependencies']) {
-          for (const e of issue[k] ?? []) current.push(`${k}:${issue.file}:${e.name ?? ''}`);
-        }
-      }
-      const fresh = current.filter((i) => !known.has(i));
-      const gone = baseline.items.filter((i) => !current.includes(i));
-      if (fresh.length) {
-        record('dead code (knip)', 'fail', `${fresh.length} new beyond baseline`);
-        for (const f of fresh.slice(0, 25)) console.log(`    ${f}`);
-      } else if (gone.length) {
-        record(
-          'dead code (knip)',
-          'warn',
-          `${gone.length} baseline items gone — shrink knip-baseline.json`,
-        );
-      } else {
-        record('dead code (knip)', 'pass', `${current.length} baseline items, no new dead code`);
-      }
-    } catch (e) {
-      record('dead code (knip)', 'fail', `knip output unparseable: ${String(e)}`);
-    }
-  }
-}
+// Logic lives in scripts/dead-code.ts so the CI "Dead code" job and this
+// gate run the identical check (Patrik 2026-12-27).
+await run('dead code (knip)', ['bun', 'scripts/dead-code.ts']);
+
 if (quick) record('build', 'skip', '--quick');
 else await run('build', ['bun', 'run', 'build']);
 

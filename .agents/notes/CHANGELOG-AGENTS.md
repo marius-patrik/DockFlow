@@ -5590,3 +5590,5 @@ Older entries: `docs/maintenance-log-archive.md`.
   `verify --require-headless` so unit + e2e always run (missing
   Chrome/server fails, never skips; `scripts/chrome-bin.ts` env
   resolution). Verify required status check on `main` (strict).
+
+- 2026-12-27 CI four checks: named Typecheck/Lint/Format/Dead code jobs in `.github/workflows/ci.yml` running the identical package scripts as `scripts/verify.ts` (knip logic extracted to `scripts/dead-code.ts`, shared); required on `main` with Verify. Format/lint errors on dev fixed in the same branch.
