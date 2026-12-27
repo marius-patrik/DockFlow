@@ -3602,3 +3602,10 @@ Older entries: `docs/maintenance-log-archive.md`.
   sidebar tab; 8 new `illustrator.*` procedures auto-MCP. Unit
   16/16 new, illustrator smoke all ok. 11 parity boxes flipped
   (334 checked / 380 open).
+- 2026-12-27: code quality: `src/server/lsp/router.ts` (451 → 10)
+  split one function per file into `src/server/lsp/router/` (inputs
+  with deduplicated `rangeInput`, checked path, compact
+  location/locations/symbols, position tool, code-action fetch,
+  procedure groups in original order); migration barrel keeps the
+  public API, procedure names/order identical (18), MCP projection
+  unchanged. New helper unit tests 5/5. Behaviour identical.
