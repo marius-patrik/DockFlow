@@ -4122,3 +4122,13 @@ Older entries: `docs/maintenance-log-archive.md`.
   + defaults + theme-managed keys + VS Code profile layout data.
   Unit tests 7/7 editor-settings-options. 9 §5 boxes flipped.
   Parity 287 -> 296 checked / 355 open.
+- 2026-12-27 VS Code git stash + merge (§30, plan
+  `docs/plans/vscode-git-stash-merge.md`, stacked on next10):
+  general `git.stashList/Push/Pop/Apply/Drop` + `git.merge`
+  procedures (host-gated, local + SSH host argv, auto-MCP, pure
+  `parse-stash-list`), Source Control stash/merge dialogs +
+  stash-pop menu item (EN/CS/SK), canonical commands delegating to
+  panel toolbar actions, VS Code aliases `git.stash`/`git.merge`.
+  Unit tests parse-stash-list 2/2 + command-aliases + i18n-parity
+  10/10 combined. 2 §30 boxes flipped. Parity 296 -> 298 checked /
+  353 open.

@@ -757,8 +757,8 @@ yet (minimap, peek, debug, testing, merge, gutter, bracket match…).
 - [x] Command `git.pull`
 - [x] Command `git.push`
 - [x] Command `git.sync`
-- [ ] Command `git.stash`
-- [ ] Command `git.merge`
+- [x] Command `git.stash` — 2026-12-27 next11: general `git.stashPush/List/Pop/Apply/Drop` procedures (host-gated, local + SSH host, auto-MCP), Source Control stash dialog (message + include-untracked) and stash-pop menu item, palette alias `git.stash` delegating to the panel action; parser unit-tested
+- [x] Command `git.merge` — 2026-12-27 next11: general `git.merge` procedure (validated branch, `--no-edit`, conflicts surface as errors), Source Control merge-branch dialog, palette alias `git.merge`
 - [x] Command `editor.action.triggerSuggest`
 - [x] Command `editor.action.triggerParameterHints`
 - [x] Command `editor.action.showHover`
