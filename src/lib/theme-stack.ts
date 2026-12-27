@@ -396,6 +396,21 @@ export const THEME_MANAGED_KEYS: readonly string[] = [
   'editor.multiCursorModifier',
   'editor.findSeedSearchStringFromSelection',
   'editor.findAutoFindInSelection',
+  'editor.wordWrap',
+  'editor.wordWrapColumn',
+  'editor.wrappingIndent',
+  'editor.lineNumbers',
+  'editor.glyphMargin',
+  'editor.overviewRuler',
+  'editor.renderLineHighlight',
+  'editor.cursorWidth',
+  'editor.minimapSide',
+  'editor.minimapScale',
+  'editor.minimapShowSlider',
+  'editor.unicodeHighlightInvisible',
+  'editor.guidesBracketPairsHorizontal',
+  'editor.scrollBeyondLastColumn',
+  'editor.dragAndDrop',
   // workbench/window/files/explorer/search/git/terminal (VS Code slice 9
   // settings data; the full list is WORKSPACE_SETTING_KEYS in
   // lib/workbench-options)
@@ -957,7 +972,6 @@ export function profileFromFiles(files: Record<string, string>): ProfileFolder |
     layers: Object.fromEntries(THEME_LAYER_KINDS.map((kind) => [kind, parse(`${kind}.json`)])),
   });
 }
-
 
 /** Convert a VS Code theme JSON document into a colour-only profile. */
 export function vscodeThemeProfile(doc: Record<string, unknown>): ProfileFolder | null {

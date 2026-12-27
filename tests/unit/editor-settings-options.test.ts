@@ -19,6 +19,7 @@ describe('resolveEditorSettingsOptions', () => {
     expect(options.guides).toEqual({
       indentation: true,
       bracketPairs: true,
+      bracketPairsHorizontal: false,
       highlightActiveIndentation: true,
     });
     expect(options.stickyScroll.enabled).toBe(true);
@@ -27,7 +28,13 @@ describe('resolveEditorSettingsOptions', () => {
     expect(options.occurrencesHighlight).toBe('singleFile');
     expect(options.matchBrackets).toBe('always');
     expect(options.formatOnType).toBe(false);
-    expect(options.minimap).toEqual({ renderCharacters: false, autohide: 'none' });
+    expect(options.minimap).toEqual({
+      enabled: false,
+      renderCharacters: false,
+      autohide: 'none',
+      side: 'right',
+      showSlider: 'mouseover',
+    });
     expect(options.guides.highlightActiveIndentation).toBe(true);
     expect(options.accessibilitySupport).toBe('auto');
     expect(options.inlineSuggest.enabled).toBe(true);
@@ -84,6 +91,52 @@ describe('resolveEditorSettingsOptions', () => {
     expect(options.hover.delay).toBe(2000);
     expect(options.minimap.maxColumn).toBeUndefined();
     expect(options.cursorSmoothCaretAnimation).toBe('on');
+  });
+});
+
+describe('editor options depth', () => {
+  test('word wrap enum, legacy booleans and junk', () => {
+    expect(resolveEditorSettingsOptions({ 'editor.wordWrap': 'bounded' }).wordWrap).toBe('bounded');
+    expect(resolveEditorSettingsOptions({ 'editor.wordWrap': false }).wordWrap).toBe('off');
+    expect(resolveEditorSettingsOptions({ 'editor.wordWrap': true }).wordWrap).toBe('on');
+    expect(resolveEditorSettingsOptions({ 'editor.wordWrap': 'sometimes' }).wordWrap).toBe('on');
+  });
+
+  test('line numbers, glyph margin, overview ruler, minimap placement', () => {
+    const options = resolveEditorSettingsOptions({
+      'editor.lineNumbers': 'relative',
+      'editor.glyphMargin': false,
+      'editor.overviewRuler': false,
+      'editor.renderLineHighlight': 'all',
+      'editor.minimap': true,
+      'editor.minimapSide': 'left',
+      'editor.minimapScale': 2,
+      'editor.minimapShowSlider': 'always',
+      'editor.cursorWidth': 4,
+      'editor.wordWrapColumn': 120,
+      'editor.wrappingIndent': 'deepIndent',
+      'editor.unicodeHighlightInvisible': false,
+      'editor.guidesBracketPairsHorizontal': true,
+      'editor.scrollBeyondLastColumn': 999,
+      'editor.dragAndDrop': false,
+    });
+    expect(options.lineNumbers).toBe('relative');
+    expect(options.glyphMargin).toBe(false);
+    expect(options.overviewRuler).toBe(false);
+    expect(options.renderLineHighlight).toBe('all');
+    expect(options.minimap).toMatchObject({
+      enabled: true,
+      side: 'left',
+      scale: 2,
+      showSlider: 'always',
+    });
+    expect(options.cursorWidth).toBe(4);
+    expect(options.wordWrapColumn).toBe(120);
+    expect(options.wrappingIndent).toBe('deepIndent');
+    expect(options.unicodeHighlight.invisibleCharacters).toBe(false);
+    expect(options.guides.bracketPairsHorizontal).toBe(true);
+    expect(options.scrollBeyondLastColumn).toBe(50);
+    expect(options.dragAndDrop).toBe(false);
   });
 });
 

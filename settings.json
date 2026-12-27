@@ -1754,9 +1754,15 @@
         {
           "key": "editor.wordWrap",
           "label": "Word wrap",
-          "description": "Wrap long lines instead of scrolling horizontally.",
-          "type": "boolean",
-          "default": true
+          "description": "Wrap long lines: off, on, at the wrap column, or bounded by the smaller of viewport and column.",
+          "type": "select",
+          "default": "on",
+          "options": [
+            { "value": "off", "label": "Off" },
+            { "value": "on", "label": "On" },
+            { "value": "wordWrapColumn", "label": "At wrap column" },
+            { "value": "bounded", "label": "Bounded" }
+          ]
         },
         {
           "key": "editor.minimap",
@@ -2428,6 +2434,127 @@
               "label": "Multiline selection"
             }
           ]
+        },
+        {
+          "key": "editor.wordWrapColumn",
+          "label": "Word wrap column",
+          "description": "Column used by wordWrapColumn and bounded wrapping.",
+          "type": "number",
+          "default": 80
+        },
+        {
+          "key": "editor.wrappingIndent",
+          "label": "Wrapping indent",
+          "description": "Indentation of wrapped lines.",
+          "type": "select",
+          "default": "same",
+          "options": [
+            { "value": "none", "label": "none" },
+            { "value": "same", "label": "same" },
+            { "value": "indent", "label": "indent" },
+            { "value": "deepIndent", "label": "deepIndent" }
+          ]
+        },
+        {
+          "key": "editor.lineNumbers",
+          "label": "Line numbers",
+          "description": "Line number mode: on, off, relative or interval.",
+          "type": "select",
+          "default": "on",
+          "options": [
+            { "value": "on", "label": "on" },
+            { "value": "off", "label": "off" },
+            { "value": "relative", "label": "relative" },
+            { "value": "interval", "label": "interval" }
+          ]
+        },
+        {
+          "key": "editor.glyphMargin",
+          "label": "Glyph margin",
+          "description": "Show the glyph margin (breakpoints and decorations) left of line numbers.",
+          "type": "boolean",
+          "default": true
+        },
+        {
+          "key": "editor.overviewRuler",
+          "label": "Overview ruler",
+          "description": "Show error, warning, find and cursor markers on the right edge.",
+          "type": "boolean",
+          "default": true
+        },
+        {
+          "key": "editor.renderLineHighlight",
+          "label": "Render line highlight",
+          "description": "Highlight the current line in the gutter, the line, both, or neither.",
+          "type": "select",
+          "default": "gutter",
+          "options": [
+            { "value": "none", "label": "none" },
+            { "value": "gutter", "label": "gutter" },
+            { "value": "line", "label": "line" },
+            { "value": "all", "label": "all" }
+          ]
+        },
+        {
+          "key": "editor.cursorWidth",
+          "label": "Cursor width",
+          "description": "Cursor width in pixels; 0 follows the theme variable.",
+          "type": "number",
+          "default": 0
+        },
+        {
+          "key": "editor.minimapSide",
+          "label": "Minimap side",
+          "description": "Side of the editor the minimap renders on.",
+          "type": "select",
+          "default": "right",
+          "options": [{ "value": "right", "label": "right" }, { "value": "left", "label": "left" }]
+        },
+        {
+          "key": "editor.minimapScale",
+          "label": "Minimap scale",
+          "description": "Minimap scale factor; 0 follows the theme variable.",
+          "type": "number",
+          "default": 0
+        },
+        {
+          "key": "editor.minimapShowSlider",
+          "label": "Minimap slider",
+          "description": "When the minimap slider is visible.",
+          "type": "select",
+          "default": "mouseover",
+          "options": [
+            { "value": "mouseover", "label": "mouseover" },
+            { "value": "always", "label": "always" }
+          ]
+        },
+        {
+          "key": "editor.unicodeHighlightInvisible",
+          "label": "Highlight invisible unicode",
+          "description": "Highlight invisible unicode characters.",
+          "type": "boolean",
+          "default": true
+        },
+        {
+          "key": "editor.guidesBracketPairsHorizontal",
+          "label": "Horizontal bracket pair guides",
+          "description": "Show horizontal bracket pair guides.",
+          "type": "boolean",
+          "default": false
+        },
+        {
+          "key": "editor.scrollBeyondLastColumn",
+          "label": "Scroll beyond last column",
+          "description": "Extra columns to scroll past the longest line.",
+          "type": "number",
+          "default": 5
+        },
+        {
+          "key": "editor.dragAndDrop",
+          "label": "Editor drag and drop",
+          "description": "Drag selected text within the editor to move it.",
+          "type": "boolean",
+          "default": true
         }
       ]
     },
