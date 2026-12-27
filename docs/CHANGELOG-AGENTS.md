@@ -2962,3 +2962,14 @@ Older entries: `docs/maintenance-log-archive.md`.
   main (TS2375/2379 189 -> 93); baseline re-measured 142 -> 437 (142
   was on the older main slice 4 branched from). Unit tests
   omit-undefined + diagram-model 14/14.
+- 2026-12-27: styling §N dock recents + taskbar labels mode:
+  `general.pinnedDockShowRecents`/`RecentsCount`/`Separator`
+  (open unpinned panels, MRU order, dock + horizontal bar;
+  separator placement matrix, section-aware) and
+  `general.activityBarLabels` boolean -> never/always/when-full
+  select (legacy booleans resolve; when-full = Windows combine
+  against measured bar width). Pure engine `src/lib/dock-recents/`;
+  macOS ships recents on, Windows ships when-full, as layout data.
+  Fixed dock context-menu Labels writing the aliased
+  `general.pinnedDockLabels` instead of `pinnedDockShowLabels`.
+  STYLING-ENGINE 180 -> 182 done / 54 open.
