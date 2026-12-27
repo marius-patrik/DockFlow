@@ -3815,3 +3815,21 @@ Older entries: `docs/maintenance-log-archive.md`.
   world/light smoke check fails on the slice-26 base too,
   pre-existing). Compound parity boxes stay unchecked (715 open),
   §9 annotated.
+- 2026-12-27: Blender parity slice 28 particles & hair core (§10,
+  stacked on slice 27): `particleSystems` per-object data-blocks
+  (emitter/hair, add/remove/duplicate/copy-to-selected), deterministic
+  seeded emission (faces area-weighted/verts/volume, jittered/random/
+  grid, density + length vertex groups), velocity normal/tangent/
+  object/random, Newtonian/keyed/none physics (boids/fluid warn +
+  Newtonian), mass/drag/damping/Brownian/subframes, render types,
+  simple/interpolated children with clump/roughness/kink, hair
+  length/segments/root-tip radius/close-tip + dynamics droop, groom
+  brushes comb/length/puff/cut/smooth writing per-strand columns,
+  bake alive-count cache + free bake, convert hair→curves and
+  emitter→point-cloud (velocity/age/lifetime attributes), Particles
+  & Hair sidebar section + viewport points/streaks/strands echo;
+  `blender.particleSystems/particleEvaluate/particleOperator`
+  auto-MCP. Unit tests 16/16; blender-smoke particle + MCP checks ok
+  (202 ok; slice-26 world/light smoke check fails on the slice-27
+  base too, pre-existing). Compound parity boxes stay unchecked
+  (715 open), §10 annotated.

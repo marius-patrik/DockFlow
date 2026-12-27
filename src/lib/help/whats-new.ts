@@ -9,6 +9,12 @@ export const WHATS_NEW: WhatsNewEntry[] = [
   {
     date: '2026-12-27',
     title:
+      '3D Model Particles & Hair: add emitter or hair systems to any mesh, tune emission, velocity, physics, children and kink, groom strands with comb/length/puff/cut/smooth, bake the cache, and convert hair to curves or particles to a point cloud — viewport draws the same deterministic evaluation',
+    surface: '3D Model sidebar → Particles & Hair',
+  },
+  {
+    date: '2026-12-27',
+    title:
       '3D Model Geometry Nodes: build node groups with typed sockets and fields, scatter instances over surfaces, store named attributes, and drive it all from a Geometry Nodes modifier with exposed inputs — spreadsheet and warnings included',
     surface: '3D Model sidebar → Geometry Nodes',
   },

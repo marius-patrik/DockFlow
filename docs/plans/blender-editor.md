@@ -1,6 +1,17 @@
 # Plan + contract: Blender-parity 3D editor panel
 
-Status: slice 27 implemented 2026-12-27 (§9 geometry nodes core.
+Status: slice 28 implemented 2026-12-27 (§10 particles & hair core.
+Contract: `docs/plans/blender-particles.md` — per-object
+emitter/hair particle systems, deterministic seeded emission +
+Newtonian/keyed physics, children/kink, groom brushes, bake cache,
+convert to curves/point cloud, Particles & Hair sidebar section +
+viewport echo. Procedures
+`blender.particleSystems/particleEvaluate/particleOperator`
+auto-MCP. Force fields, collisions, boids/fluid solvers and canvas
+groom painting remain. Verified unit tests 16/16 + blender-smoke
+particle checks incl. MCP projection (world/light smoke check
+pre-existing failure on slice-27 base). Slice 27 implemented
+2026-12-27 (§9 geometry nodes core.
 Contract: `docs/plans/blender-geometry-nodes.md` — geometry node
 group data-blocks + geometryNodes modifier with exposed interface
 inputs, 56-node catalogue (input/output/primitives/geometry/

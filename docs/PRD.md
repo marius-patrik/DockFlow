@@ -501,7 +501,7 @@ out-of-date warning + update-all with change summary, where-used,
 `cad.versioning.*` auto-MCP) —
 381/720 parity boxes, analytic verification in `scripts/cad-smoke.ts`.
 
-### 5.16 3D Model (Blender parity) — slices 1–27 live
+### 5.16 3D Model (Blender parity) — slices 1–28 live
 715-item checklist in `docs/parity/blender.md`; plan + contract in
 `docs/plans/blender-editor.md`. Live: WebGPU viewport + object mode +
 glTF import/export, edit mode with server mesh operators (extrude,
@@ -583,7 +583,11 @@ per distance), geometry nodes core (node-group data-blocks +
 geometryNodes modifier with exposed interface inputs, 56-node
 catalogue, point/face/instance field evaluation, seeded
 distribute-points + instance-on-points + realize, named
-attributes, spreadsheet + warnings readout),
+attributes, spreadsheet + warnings readout), particles & hair
+core (per-object emitter/hair systems, deterministic seeded
+emission faces/verts/volume, Newtonian/keyed/none physics,
+children + kink, groom brushes, bake cache, convert to
+curves/point cloud, viewport echo),
 all auto-projected as MCP tools.
 Remaining: knife project/modal tools,
 image editor scopes, geometry-node breadth/zones, rigging/animation,

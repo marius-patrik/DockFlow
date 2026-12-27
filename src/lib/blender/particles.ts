@@ -70,12 +70,19 @@ export function defaultParticleSettings(type: BlenderParticleType): BlenderParti
 const clamp = (value: number, min: number, max: number, fallback: number): number =>
   Number.isFinite(value) ? Math.min(max, Math.max(min, value)) : fallback;
 
+export type ParticleSettingsPatch = {
+  [K in keyof BlenderParticleSettings]?: BlenderParticleSettings[K] | undefined;
+};
+
 function normalizeSettings(
-  raw: Partial<BlenderParticleSettings> | undefined,
+  raw: ParticleSettingsPatch | undefined,
   type: BlenderParticleType,
 ): BlenderParticleSettings {
   const d = defaultParticleSettings(type);
-  const s = { ...d, ...(raw ?? {}) };
+  const defined = Object.fromEntries(
+    Object.entries(raw ?? {}).filter(([, value]) => value !== undefined),
+  );
+  const s = { ...d, ...defined } as BlenderParticleSettings;
   const pick = <T extends string>(value: T, allowed: readonly T[], fallback: T): T =>
     allowed.includes(value) ? value : fallback;
   return {
@@ -873,7 +880,7 @@ export interface ParticleOperatorOptions {
   name?: string;
   type?: BlenderParticleType;
   seed?: number;
-  settings?: Partial<BlenderParticleSettings>;
+  settings?: ParticleSettingsPatch;
   frame?: number;
   brush?: 'comb' | 'length' | 'puff' | 'cut' | 'smooth';
   amount?: number;

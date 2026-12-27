@@ -588,22 +588,22 @@ the editable mesh model; smoke-verified in `scripts/blender-smoke.ts`.
 
 ## 10. Particles & Hair
 
-- [ ] Particle systems list per object: add, remove, duplicate, copy to selected
-- [ ] Emitter particles: number, frame start/end, lifetime/random, emit from faces/verts/volume, distribution (jittered, random, grid), seed
-- [ ] Velocity: normal, tangent, object, random, rotation-based; physics type (Newtonian, keyed, boids, fluid, none)
-- [ ] Particle physics: mass, drag, damping, Brownian, integration steps, subframes
+- [ ] Particle systems list per object: add, remove, duplicate, copy to selected (slice 28: per-object system stack with add emitter/hair, remove, duplicate, copy-to-selected, rename, viewport/render toggles in Particles & Hair sidebar section)
+- [ ] Emitter particles: number, frame start/end, lifetime/random, emit from faces/verts/volume, distribution (jittered, random, grid), seed (slice 28: all live, deterministic seeded area-weighted face sampling, density vertex-group rejection)
+- [ ] Velocity: normal, tangent, object, random, rotation-based; physics type (Newtonian, keyed, boids, fluid, none) (slice 28: normal/tangent/object/random live; Newtonian + keyed + none solvers, boids/fluid evaluate as Newtonian with warning; rotation-based velocity remains)
+- [ ] Particle physics: mass, drag, damping, Brownian, integration steps, subframes (slice 28: all live, semi-implicit Euler at subframes/frame, gravity effector weight)
 - [ ] Forces and force fields affect particles (§10); particle collisions with objects
-- [ ] Render as: halo, line, path, object, collection, none; size, scale randomness, rotation, material slot
-- [ ] Children: simple/interpolated, display/render counts, clumping, roughness, kink (curl, radial, wave, braid, spiral)
-- [ ] Hair particle system: hair length, segments, steps, render/display children, hair shape (root/tip radius, close tip)
-- [ ] Particle edit mode: comb, add, length, puff, cut, smooth, weight brushes; mirror editing
-- [ ] Hair dynamics: mass, stiffness, damping, collisions, quality steps, pin goal
-- [ ] Texture control of density/length/clump via particle textures and vertex groups
-- [ ] Particle cache: bake, bake all dynamics, disk cache, frame step, external cache
+- [ ] Render as: halo, line, path, object, collection, none; size, scale randomness, rotation, material slot (slice 28: settings + viewport echo for halo/line/path/none with size/scale-random/rotation/material slot; object/collection render instancing remains)
+- [ ] Children: simple/interpolated, display/render counts, clumping, roughness, kink (curl, radial, wave, braid, spiral) (slice 28: all live for emitter + hair children, capped with warnings)
+- [ ] Hair particle system: hair length, segments, steps, render/display children, hair shape (root/tip radius, close tip) (slice 28: all live, strands along surface normal with gravity droop by stiffness)
+- [ ] Particle edit mode: comb, add, length, puff, cut, smooth, weight brushes; mirror editing (slice 28: comb/length/puff/cut/smooth groom brushes as operators + panel buttons writing per-strand groom columns, centre/radius falloff; canvas brush painting, add/weight, mirror remain)
+- [ ] Hair dynamics: mass, stiffness, damping, collisions, quality steps, pin goal (slice 28: mass/stiffness/damping/pin-goal settings drive droop + groom response; collision solver + quality steps remain)
+- [ ] Texture control of density/length/clump via particle textures and vertex groups (slice 28: density + length vertex groups live; image texture control + clump group remain)
+- [ ] Particle cache: bake, bake all dynamics, disk cache, frame step, external cache (slice 28: bake records deterministic alive-count cache per frame + free bake; disk/external cache files remain)
 - [ ] Curves hair object (§5): add hair, interpolate, duplicate, frizz, clump, curl, straighten, braid, trim, grow/shrink, smooth, slide, noise geometry-node groups as grooming tools
 - [ ] Hair sculpt brushes: comb, add, delete, density, length, puff, smooth, slide, select by ends/roots
 - [ ] Hair attributes: UV map, surface normal, radius, guide curves; attach to surface deformation
-- [ ] Convert particle hair to curves object and back
+- [ ] Convert particle hair to curves object and back (slice 28: hair → poly-spline curves object and emitter → point-cloud object with velocity/age/lifetime attributes; curves → hair remains)
 - [ ] Point cloud / particle attributes in shader (Particle Info) and geometry nodes
 - [ ] Explode modifier driven by particles; particle instance modifier (§3)
 
