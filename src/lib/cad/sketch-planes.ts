@@ -77,7 +77,13 @@ export function resolveSketchFrame(
       const offset = finite(host.offset, 0);
       frame =
         host.face === 'bottom'
-          ? { origin: [0, 0, offset], xAxis: [1, 0, 0], yAxis: [0, -1, 0], normal: [0, 0, -1], hostKind: host.kind }
+          ? {
+              origin: [0, 0, offset],
+              xAxis: [1, 0, 0],
+              yAxis: [0, -1, 0],
+              normal: [0, 0, -1],
+              hostKind: host.kind,
+            }
           : { origin: [0, 0, offset], ...ORIGIN_FRAMES.XY, hostKind: host.kind };
       break;
     }
@@ -202,6 +208,8 @@ export function sketchLifecycle(design: CadDesign, action: SketchLifecycleOp): C
           };
         case 'visibility':
           return { ...f, visible: action.visible };
+        default:
+          return f;
       }
     }),
   };
@@ -310,11 +318,7 @@ const GLYPHS: Record<string, string> = {
 };
 const FALLBACK_GLYPH = '0,0 4,0 4,6 0,6 0,0';
 
-const foldChar = (ch: string): string =>
-  ch
-    .normalize('NFD')
-    .replace(/[̀-ͯ]/g, '')
-    .toUpperCase();
+const foldChar = (ch: string): string => ch.normalize('NFD').replace(/[̀-ͯ]/g, '').toUpperCase();
 
 /** Advance width per character, in grid units (glyph 4 + spacing 1.4). */
 export const SKETCH_TEXT_ADVANCE = 5.4;
@@ -326,10 +330,7 @@ export const SKETCH_TEXT_ADVANCE = 5.4;
  * the path tangent, baseline on the path. Bold adds an offset
  * double stroke; italic shears. Height is cap height in mm.
  */
-export function explodeSketchText(
-  text: CadSketchText,
-  path?: CadSketchEntity,
-): CadSketchEntity[] {
+export function explodeSketchText(text: CadSketchText, path?: CadSketchEntity): CadSketchEntity[] {
   const height = Math.max(0.1, finite(text.height, 5));
   const unit = height / 6;
   const chars = [...(text.text ?? '')].slice(0, 200);
@@ -414,9 +415,7 @@ export function samplePath(
       : circleThrough([entity.x1, entity.y1], [entity.xm, entity.ym], [entity.x2, entity.y2]);
   if (!circ) return { point: [0, 0], tangent: [1, 0] };
   const startAngle =
-    entity.type === 'circle'
-      ? Math.PI / 2
-      : Math.atan2(entity.y1 - circ.cy, entity.x1 - circ.cx);
+    entity.type === 'circle' ? Math.PI / 2 : Math.atan2(entity.y1 - circ.cy, entity.x1 - circ.cx);
   const direction =
     entity.type === 'arc'
       ? Math.sign(
@@ -429,10 +428,7 @@ export function samplePath(
     circ.cx + circ.r * Math.cos(angle),
     circ.cy + circ.r * Math.sin(angle),
   ];
-  const tangent: SketchPoint = [
-    -direction * Math.sin(angle),
-    direction * Math.cos(angle),
-  ];
+  const tangent: SketchPoint = [-direction * Math.sin(angle), direction * Math.cos(angle)];
   return { point, tangent };
 }
 
@@ -457,9 +453,9 @@ export function projectToSketch(
       .filter((p) => Array.isArray(p) && p.every((v) => Number.isFinite(v)))
       .map((p) => worldPointToSketch(frame, p as Vec3));
     if (item.kind === 'point') {
-      projected.forEach((p, i) =>
-        points.push({ id: `${item.id}-${i}`, x: p[0], y: p[1], role: 'reference' }),
-      );
+      projected.forEach((p, i) => {
+        points.push({ id: `${item.id}-${i}`, x: p[0], y: p[1], role: 'reference' });
+      });
       continue;
     }
     for (let i = 1; i < projected.length; i++) {

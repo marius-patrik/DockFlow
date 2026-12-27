@@ -182,6 +182,30 @@ export const resources = {
           offset: 'Offset +2',
           scale: 'Scale ×1.25',
         },
+        newSketch: 'New sketch',
+        hidden: 'hidden',
+        host: 'Sketch host',
+        hostConstruction: 'Construction plane',
+        hostTopFace: 'Top face',
+        hostBottomFace: 'Bottom face',
+        hostTangent: 'Tangent to cylinder',
+        hostOffset: 'Offset / radius',
+        flipNormal: 'Flip normal',
+        swapAxes: 'Swap axes',
+        toggleVisibility: 'Show / hide',
+        autoHide: 'Auto-hide consumed',
+        role: {
+          construction: 'All construction',
+          centreline: 'All centreline',
+          reference: 'All reference',
+          normal: 'All normal',
+        },
+        addPoint: 'Add point',
+        projectAxes: 'Project origin axes',
+        text: 'Sketch text',
+        explodeText: 'Explode text',
+        textOnPath: 'Text on path',
+        importCurves: 'Import DXF/SVG',
         health:
           '{{entities}} entities · {{profiles}} closed profiles · {{openEnds}} open ends · {{duplicates}} duplicates · {{intersections}} self-intersections · length {{length}} mm',
       },
@@ -463,17 +487,22 @@ export const resources = {
         learnMore: 'Learn more',
         'shell-layout': {
           title: 'Arrange the shell',
-          purpose: 'Drag titlebar, status bar and sidebar elements where you want them, or add and remove them.',
-          safety: 'Changes apply live and save automatically — Reset restores the default layout any time.',
+          purpose:
+            'Drag titlebar, status bar and sidebar elements where you want them, or add and remove them.',
+          safety:
+            'Changes apply live and save automatically — Reset restores the default layout any time.',
         },
         'theme-stack': {
           title: 'Stack themes like layers',
-          purpose: 'Profiles and theme layers apply top to bottom; later layers override earlier ones.',
-          safety: 'Nothing is overwritten: turn a layer off or switch profile and your tweaks stay saved per profile.',
+          purpose:
+            'Profiles and theme layers apply top to bottom; later layers override earlier ones.',
+          safety:
+            'Nothing is overwritten: turn a layer off or switch profile and your tweaks stay saved per profile.',
         },
         'context-menu': {
           title: 'Shape every right-click menu',
-          purpose: 'Hide, rename, regroup or reorder menu actions per thing you can right-click, and add your own.',
+          purpose:
+            'Hide, rename, regroup or reorder menu actions per thing you can right-click, and add your own.',
           safety: 'Changes apply live and sync to your account — Reset brings the defaults back.',
         },
       },
@@ -3401,7 +3430,8 @@ export const resources = {
           follow: 'Follow',
           contributionsYear: '{{count}} contributions in the last year',
           contributions: '{{count}} contributions',
-          rateLimit: 'API rate limit: {{coreRemaining}}/{{coreLimit}} core, {{searchRemaining}}/{{searchLimit}} search, {{graphqlRemaining}}/{{graphqlLimit}} GraphQL · resets {{time}}',
+          rateLimit:
+            'API rate limit: {{coreRemaining}}/{{coreLimit}} core, {{searchRemaining}}/{{searchLimit}} search, {{graphqlRemaining}}/{{graphqlLimit}} GraphQL · resets {{time}}',
           pinned: 'Pinned',
           starred: 'Starred',
           watching: 'Watching',
@@ -3858,8 +3888,8 @@ export const resources = {
         contextOpen: 'Open {{surface}}',
         contextEmpty:
           'Open Keychain, Database, Diagram or Settings, then choose Help for this panel to see its explanation here.',
-        whatsNewOpen: "Open",
-        aboutVersionUpdated: "Version {{version}} · Updated {{date}}",
+        whatsNewOpen: 'Open',
+        aboutVersionUpdated: 'Version {{version}} · Updated {{date}}',
         context: {
           keychain: {
             title: 'Keychain vault',
@@ -4597,7 +4627,8 @@ export const resources = {
         noStylesInUse: 'No styles in use yet.',
         modifyStyle: 'Modify',
         createStyle: 'Create style from selection',
-        createStyleNoSelection: 'Select formatted text first — there is no formatting to capture yet.',
+        createStyleNoSelection:
+          'Select formatted text first — there is no formatting to capture yet.',
         styleName: 'Style name',
         styleKind: 'Style type',
         paragraphStyle: 'Paragraph',

@@ -6,17 +6,22 @@ export default {
     learnMore: 'Více informací',
     'shell-layout': {
       title: 'Uspořádejte prostředí',
-      purpose: 'Přetáhněte prvky titulkového, stavového a bočního panelu, kam chcete, nebo je přidejte a odeberte.',
-      safety: 'Změny platí okamžitě a ukládají se automaticky — Obnovit kdykoli vrátí výchozí rozložení.',
+      purpose:
+        'Přetáhněte prvky titulkového, stavového a bočního panelu, kam chcete, nebo je přidejte a odeberte.',
+      safety:
+        'Změny platí okamžitě a ukládají se automaticky — Obnovit kdykoli vrátí výchozí rozložení.',
     },
     'theme-stack': {
       title: 'Vrstvěte motivy jako vrstvy',
-      purpose: 'Profily a vrstvy motivů se aplikují shora dolů; pozdější vrstvy přepisují dřívější.',
-      safety: 'Nic se nepřepíše natrvalo: vrstvu vypněte nebo přepněte profil a úpravy zůstanou uložené pro každý profil.',
+      purpose:
+        'Profily a vrstvy motivů se aplikují shora dolů; pozdější vrstvy přepisují dřívější.',
+      safety:
+        'Nic se nepřepíše natrvalo: vrstvu vypněte nebo přepněte profil a úpravy zůstanou uložené pro každý profil.',
     },
     'context-menu': {
       title: 'Upravte každou nabídku pravého tlačítka',
-      purpose: 'Skryjte, přejmenujte, přesuňte do skupin nebo přeřaďte akce nabídek pro každou věc a přidejte vlastní.',
+      purpose:
+        'Skryjte, přejmenujte, přesuňte do skupin nebo přeřaďte akce nabídek pro každou věc a přidejte vlastní.',
       safety: 'Změny platí okamžitě a synchronizují se s účtem — Obnovit vrátí výchozí nastavení.',
     },
   },
@@ -198,6 +203,30 @@ export default {
       offset: 'Offset +2',
       scale: 'Scale ×1.25',
     },
+    newSketch: 'Nový náčrt',
+    hidden: 'skrytý',
+    host: 'Hostitel náčrtu',
+    hostConstruction: 'Konstrukční rovina',
+    hostTopFace: 'Horní plocha',
+    hostBottomFace: 'Dolní plocha',
+    hostTangent: 'Tečna k válci',
+    hostOffset: 'Odsazení / poloměr',
+    flipNormal: 'Obrátit normálu',
+    swapAxes: 'Prohodit osy',
+    toggleVisibility: 'Zobrazit / skrýt',
+    autoHide: 'Skrýt použité',
+    role: {
+      construction: 'Vše konstrukční',
+      centreline: 'Vše osa',
+      reference: 'Vše referenční',
+      normal: 'Vše normální',
+    },
+    addPoint: 'Přidat bod',
+    projectAxes: 'Promítnout osy počátku',
+    text: 'Text náčrtu',
+    explodeText: 'Rozložit text',
+    textOnPath: 'Text na křivce',
+    importCurves: 'Import DXF/SVG',
     health:
       '{{entities}} entit · {{profiles}} uzavřených profilů · {{openEnds}} otevřených konců · {{duplicates}} duplicit · {{intersections}} samoprůsečíků · délka {{length}} mm',
   },
@@ -3407,7 +3436,8 @@ export default {
       follow: 'Sledovat',
       contributionsYear: '{{count}} příspěvků za poslední rok',
       contributions: '{{count}} příspěvků',
-      rateLimit: 'Limit API: {{coreRemaining}}/{{coreLimit}} core, {{searchRemaining}}/{{searchLimit}} search, {{graphqlRemaining}}/{{graphqlLimit}} GraphQL · reset {{time}}',
+      rateLimit:
+        'Limit API: {{coreRemaining}}/{{coreLimit}} core, {{searchRemaining}}/{{searchLimit}} search, {{graphqlRemaining}}/{{graphqlLimit}} GraphQL · reset {{time}}',
       pinned: 'Připnuté',
       starred: 'Označené hvězdičkou',
       watching: 'Sledované',

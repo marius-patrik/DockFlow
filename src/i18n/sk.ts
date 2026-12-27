@@ -6,18 +6,24 @@ export default {
     learnMore: 'Viac informácií',
     'shell-layout': {
       title: 'Usporiadajte prostredie',
-      purpose: 'Pretiahnite prvky titulkového, stavového a bočného panela, kam chcete, alebo ich pridajte a odoberte.',
-      safety: 'Zmeny platia okamžite a ukladajú sa automaticky — Obnoviť kedykoľvek vráti predvolené rozloženie.',
+      purpose:
+        'Pretiahnite prvky titulkového, stavového a bočného panela, kam chcete, alebo ich pridajte a odoberte.',
+      safety:
+        'Zmeny platia okamžite a ukladajú sa automaticky — Obnoviť kedykoľvek vráti predvolené rozloženie.',
     },
     'theme-stack': {
       title: 'Vrstvite motívy ako vrstvy',
-      purpose: 'Profily a vrstvy motívov sa aplikujú zhora nadol; neskoršie vrstvy prepisujú skoršie.',
-      safety: 'Nič sa neprepíše natrvalo: vrstvu vypnite alebo prepnite profil a úpravy zostanú uložené pre každý profil.',
+      purpose:
+        'Profily a vrstvy motívov sa aplikujú zhora nadol; neskoršie vrstvy prepisujú skoršie.',
+      safety:
+        'Nič sa neprepíše natrvalo: vrstvu vypnite alebo prepnite profil a úpravy zostanú uložené pre každý profil.',
     },
     'context-menu': {
       title: 'Upravte každú ponuku pravého tlačidla',
-      purpose: 'Skryte, premenujte, presuňte do skupín alebo preusporiadajte akcie ponúk pre každú vec a pridajte vlastné.',
-      safety: 'Zmeny platia okamžite a synchronizujú sa s účtom — Obnoviť vráti predvolené nastavenia.',
+      purpose:
+        'Skryte, premenujte, presuňte do skupín alebo preusporiadajte akcie ponúk pre každú vec a pridajte vlastné.',
+      safety:
+        'Zmeny platia okamžite a synchronizujú sa s účtom — Obnoviť vráti predvolené nastavenia.',
     },
   },
   cadA11y: {
@@ -198,6 +204,30 @@ export default {
       offset: 'Offset +2',
       scale: 'Scale ×1.25',
     },
+    newSketch: 'Nová skica',
+    hidden: 'skrytá',
+    host: 'Hostiteľ skice',
+    hostConstruction: 'Konštrukčná rovina',
+    hostTopFace: 'Horná plocha',
+    hostBottomFace: 'Dolná plocha',
+    hostTangent: 'Dotyčnica k valcu',
+    hostOffset: 'Odsadenie / polomer',
+    flipNormal: 'Obrátiť normálu',
+    swapAxes: 'Prehodiť osi',
+    toggleVisibility: 'Zobraziť / skryť',
+    autoHide: 'Skryť použité',
+    role: {
+      construction: 'Všetko konštrukčné',
+      centreline: 'Všetko os',
+      reference: 'Všetko referenčné',
+      normal: 'Všetko normálne',
+    },
+    addPoint: 'Pridať bod',
+    projectAxes: 'Premietnuť osi počiatku',
+    text: 'Text skice',
+    explodeText: 'Rozložiť text',
+    textOnPath: 'Text na krivke',
+    importCurves: 'Import DXF/SVG',
     health:
       '{{entities}} entít · {{profiles}} uzavretých profilov · {{openEnds}} otvorených koncov · {{duplicates}} duplicít · {{intersections}} samopresečníkov · dĺžka {{length}} mm',
   },
@@ -3414,7 +3444,8 @@ export default {
       follow: 'Sledovať',
       contributionsYear: '{{count}} príspevkov za posledný rok',
       contributions: '{{count}} príspevkov',
-      rateLimit: 'Limit API: {{coreRemaining}}/{{coreLimit}} core, {{searchRemaining}}/{{searchLimit}} search, {{graphqlRemaining}}/{{graphqlLimit}} GraphQL · reset {{time}}',
+      rateLimit:
+        'Limit API: {{coreRemaining}}/{{coreLimit}} core, {{searchRemaining}}/{{searchLimit}} search, {{graphqlRemaining}}/{{graphqlLimit}} GraphQL · reset {{time}}',
       pinned: 'Pripnuté',
       starred: 'Označené hviezdičkou',
       watching: 'Sledované',

@@ -70,9 +70,9 @@ describe('cad sketch planes (slice 26)', () => {
     );
     expect(construction.origin).toEqual([0, 0, 5]);
     // Junk host falls back instead of crashing.
-    expect(
-      resolveSketchFrame({ plane: 'XY', host: { kind: 'nope' } as never }).normal,
-    ).toEqual([0, 0, 1]);
+    expect(resolveSketchFrame({ plane: 'XY', host: { kind: 'nope' } as never }).normal).toEqual([
+      0, 0, 1,
+    ]);
   });
 
   test('lifecycle: create per component, rename, redefine, auto-hide', () => {
@@ -213,10 +213,36 @@ describe('cad sketch planes (slice 26)', () => {
 
   test('DXF/SVG curves import into the sketch', () => {
     const dxf = [
-      '0', 'SECTION', '2', 'ENTITIES',
-      '0', 'LINE', '8', '0', '10', '0', '20', '0', '11', '10', '21', '0',
-      '0', 'CIRCLE', '8', '0', '10', '5', '20', '5', '40', '3',
-      '0', 'ENDSEC', '0', 'EOF',
+      '0',
+      'SECTION',
+      '2',
+      'ENTITIES',
+      '0',
+      'LINE',
+      '8',
+      '0',
+      '10',
+      '0',
+      '20',
+      '0',
+      '11',
+      '10',
+      '21',
+      '0',
+      '0',
+      'CIRCLE',
+      '8',
+      '0',
+      '10',
+      '5',
+      '20',
+      '5',
+      '40',
+      '3',
+      '0',
+      'ENDSEC',
+      '0',
+      'EOF',
     ].join('\n');
     const fromDxf = importCurvesIntoSketch('dxf', dxf);
     expect(fromDxf.entities.length).toBeGreaterThanOrEqual(2);

@@ -360,10 +360,7 @@ export const cadSketchRouter = t.router({
       }),
     )
     .mutation(({ input }) => ({
-      entities: explodeSketchText(
-        { id: 'text', ...input },
-        input.path,
-      ),
+      entities: explodeSketchText({ id: 'text', ...input }, input.path),
     })),
 
   project: protectedProcedure
@@ -382,9 +379,7 @@ export const cadSketchRouter = t.router({
           .max(1000),
       }),
     )
-    .mutation(({ input }) =>
-      projectToSketch(resolveSketchFrame(input), input.items),
-    ),
+    .mutation(({ input }) => projectToSketch(resolveSketchFrame(input), input.items)),
 
   intersect: protectedProcedure
     .input(
@@ -396,11 +391,7 @@ export const cadSketchRouter = t.router({
       }),
     )
     .mutation(({ input }) => ({
-      entities: intersectMeshWithSketch(
-        resolveSketchFrame(input),
-        input.positions,
-        input.indices,
-      ),
+      entities: intersectMeshWithSketch(resolveSketchFrame(input), input.positions, input.indices),
     })),
 
   importCurves: protectedProcedure
