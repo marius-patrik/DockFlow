@@ -14,6 +14,23 @@ import {
   toLogical,
 } from '../lib/image-analysis';
 import {
+  adjacentKeyframeTime,
+  cinemagraphPlan,
+  clampTimeline,
+  DEFAULT_TIMELINE,
+  type ImageTimeline,
+  onionSkinPlan,
+  optimizeFrames,
+  parseDataSetCsv,
+  removeClip,
+  splitClip,
+  timelineDurationMs,
+  timelineDurationSec,
+  trimClip,
+  tweenFrames,
+  validateDataSets,
+} from '../lib/image-timeline';
+import {
   AI_MODELS,
   aiGenerativeExpand,
   aiGenerativeFill,
@@ -56,6 +73,7 @@ import {
   applyBrushStroke,
   applyLayerMask,
   blankLayer,
+  compositeRaw,
   convertToSmartObject,
   createDocument,
   cropDocument,
@@ -101,6 +119,17 @@ import {
   parseXmpSettings,
   settingsToXmp,
 } from './image-raw-presets';
+import {
+  applyDataSet,
+  docAtFrame,
+  exportAnimatedGif,
+  exportTimelineVideo,
+  extractVideoFrame,
+  heightfieldObj,
+  normalMapFromLayer,
+  probeVideo,
+  renderFramePng,
+} from './image-timeline';
 import {
   listFonts,
   listGlyphs,
@@ -2857,4 +2886,749 @@ export const imageRouter = t.router({
         'Window/level',
       ),
     ),
+  // ---- Slice 10: frame/video timeline + variables ----
+  timelineState: protectedProcedure.input(idInput).query(async ({ ctx, input }) => {
+    const doc = await load(ctx.session.user.id, input.id);
+    const timeline = clampTimeline(doc.timeline ?? structuredClone(DEFAULT_TIMELINE));
+    return {
+      timeline,
+      durationMs: timelineDurationMs(timeline),
+      durationSec: timelineDurationSec(timeline),
+      cinemagraph: cinemagraphPlan(timeline),
+      variables: doc.variables ?? [],
+      dataSets: doc.dataSets ?? [],
+      dataSetIssues: validateDataSets(doc.variables ?? [], doc.dataSets ?? []),
+    };
+  }),
+  setTimeline: protectedProcedure
+    .input(
+      z.object({
+        id: z.string(),
+        kind: z.enum(['frames', 'video']).optional(),
+        fps: z.number().min(1).max(120).optional(),
+        loopCount: z.number().int().min(0).max(65535).optional(),
+        workArea: z
+          .object({ startFrame: z.number().int().min(0), endFrame: z.number().int().min(0) })
+          .nullable()
+          .optional(),
+        onionSkin: z
+          .object({
+            enabled: z.boolean(),
+            before: z.number().int().min(0).max(10),
+            after: z.number().int().min(0).max(10),
+            opacity: z.number().min(0.05).max(1),
+          })
+          .optional(),
+      }),
+    )
+    .mutation(({ ctx, input }) =>
+      mutate(
+        ctx.session.user.id,
+        input.id,
+        (doc) => {
+          const timeline: ImageTimeline = {
+            ...(doc.timeline ?? structuredClone(DEFAULT_TIMELINE)),
+            ...(input.kind ? { kind: input.kind } : {}),
+            ...(input.fps ? { fps: input.fps } : {}),
+            ...(input.loopCount !== undefined ? { loopCount: input.loopCount } : {}),
+            ...(input.workArea !== undefined ? { workArea: input.workArea } : {}),
+            ...(input.onionSkin ? { onionSkin: input.onionSkin } : {}),
+          };
+          doc.timeline = clampTimeline(timeline);
+          return doc;
+        },
+        'Timeline settings',
+      ),
+    ),
+  createFrameAnimation: protectedProcedure
+    .input(
+      z.object({
+        id: z.string(),
+        fromLayers: z.boolean().default(false),
+        delayMs: z.number().min(0).max(60000).default(100),
+      }),
+    )
+    .mutation(({ ctx, input }) =>
+      mutate(
+        ctx.session.user.id,
+        input.id,
+        (doc) => {
+          const stateOf = (onlyId?: string) =>
+            Object.fromEntries(
+              doc.layers.map((l) => [
+                l.id,
+                { visible: onlyId ? l.id === onlyId : l.visible, opacity: l.opacity },
+              ]),
+            );
+          const frames = input.fromLayers
+            ? doc.layers.map((l, i) => ({
+                id: crypto.randomUUID(),
+                name: `Frame ${i + 1} (${l.name})`,
+                delayMs: input.delayMs,
+                layerState: stateOf(l.id),
+              }))
+            : [
+                {
+                  id: crypto.randomUUID(),
+                  name: 'Frame 1',
+                  delayMs: input.delayMs,
+                  layerState: stateOf(),
+                },
+              ];
+          doc.timeline = clampTimeline({
+            ...(doc.timeline ?? structuredClone(DEFAULT_TIMELINE)),
+            kind: 'frames',
+            frames,
+          });
+          return doc;
+        },
+        input.fromLayers ? 'Make frames from layers' : 'Create frame animation',
+      ),
+    ),
+  addFrame: protectedProcedure
+    .input(z.object({ id: z.string(), duplicateIndex: z.number().int().min(0).optional() }))
+    .mutation(({ ctx, input }) =>
+      mutate(
+        ctx.session.user.id,
+        input.id,
+        (doc) => {
+          const timeline = doc.timeline ?? structuredClone(DEFAULT_TIMELINE);
+          const source =
+            input.duplicateIndex !== undefined
+              ? timeline.frames[input.duplicateIndex]
+              : timeline.frames[timeline.frames.length - 1];
+          const frame = source
+            ? { ...structuredClone(source), id: crypto.randomUUID(), name: `${source.name} copy` }
+            : {
+                id: crypto.randomUUID(),
+                name: 'Frame 1',
+                delayMs: 100,
+                layerState: Object.fromEntries(
+                  doc.layers.map((l) => [l.id, { visible: l.visible, opacity: l.opacity }]),
+                ),
+              };
+          timeline.frames.push(frame);
+          doc.timeline = clampTimeline(timeline);
+          return doc;
+        },
+        'Add frame',
+      ),
+    ),
+  deleteFrame: protectedProcedure
+    .input(z.object({ id: z.string(), index: z.number().int().min(0) }))
+    .mutation(({ ctx, input }) =>
+      mutate(
+        ctx.session.user.id,
+        input.id,
+        (doc) => {
+          if (doc.timeline) doc.timeline.frames.splice(input.index, 1);
+          return doc;
+        },
+        'Delete frame',
+      ),
+    ),
+  setFrameDelay: protectedProcedure
+    .input(
+      z.object({
+        id: z.string(),
+        index: z.number().int().min(0).optional(),
+        delayMs: z.number().min(0).max(60000),
+      }),
+    )
+    .mutation(({ ctx, input }) =>
+      mutate(
+        ctx.session.user.id,
+        input.id,
+        (doc) => {
+          for (const [i, frame] of (doc.timeline?.frames ?? []).entries())
+            if (input.index === undefined || input.index === i) frame.delayMs = input.delayMs;
+          return doc;
+        },
+        'Frame delay',
+      ),
+    ),
+  reorderFrame: protectedProcedure
+    .input(z.object({ id: z.string(), from: z.number().int().min(0), to: z.number().int().min(0) }))
+    .mutation(({ ctx, input }) =>
+      mutate(
+        ctx.session.user.id,
+        input.id,
+        (doc) => {
+          const frames = doc.timeline?.frames ?? [];
+          const [moved] = frames.splice(input.from, 1);
+          if (moved) frames.splice(Math.min(input.to, frames.length), 0, moved);
+          return doc;
+        },
+        'Reorder frame',
+      ),
+    ),
+  reverseFrames: protectedProcedure.input(idInput).mutation(({ ctx, input }) =>
+    mutate(
+      ctx.session.user.id,
+      input.id,
+      (doc) => {
+        doc.timeline?.frames.reverse();
+        return doc;
+      },
+      'Reverse frames',
+    ),
+  ),
+  tweenFrames: protectedProcedure
+    .input(
+      z.object({
+        id: z.string(),
+        fromIndex: z.number().int().min(0),
+        steps: z.number().int().min(1).max(200),
+        position: z.boolean().default(true),
+        opacity: z.boolean().default(true),
+        effects: z.boolean().default(true),
+      }),
+    )
+    .mutation(({ ctx, input }) =>
+      mutate(
+        ctx.session.user.id,
+        input.id,
+        (doc) => {
+          const frames = doc.timeline?.frames ?? [];
+          const a = frames[input.fromIndex];
+          const b = frames[input.fromIndex + 1];
+          if (!a || !b)
+            throw new TRPCError({
+              code: 'BAD_REQUEST',
+              message: 'Tween needs two adjacent frames',
+            });
+          frames.splice(
+            input.fromIndex + 1,
+            0,
+            ...tweenFrames(a, b, input.steps, input, () => crypto.randomUUID()),
+          );
+          if (doc.timeline) doc.timeline = clampTimeline(doc.timeline);
+          return doc;
+        },
+        'Tween animation',
+      ),
+    ),
+  optimizeAnimation: protectedProcedure.input(idInput).mutation(({ ctx, input }) =>
+    mutate(
+      ctx.session.user.id,
+      input.id,
+      (doc) => {
+        if (doc.timeline) doc.timeline.frames = optimizeFrames(doc.timeline.frames);
+        return doc;
+      },
+      'Optimise animation',
+    ),
+  ),
+  flattenFramesIntoLayers: protectedProcedure.input(idInput).mutation(({ ctx, input }) =>
+    mutate(
+      ctx.session.user.id,
+      input.id,
+      async (doc) => {
+        const frames = doc.timeline?.frames ?? [];
+        for (const frame of frames)
+          doc.layers.push({
+            id: crypto.randomUUID(),
+            name: frame.name,
+            visible: true,
+            opacity: 1,
+            blendMode: 'normal',
+            pngBase64: (await renderFramePng(doc, frame)).toString('base64'),
+          });
+        return doc;
+      },
+      'Flatten frames into layers',
+    ),
+  ),
+  framePreview: protectedProcedure
+    .input(z.object({ id: z.string(), index: z.number().int().min(0) }))
+    .query(async ({ ctx, input }) => {
+      const doc = await load(ctx.session.user.id, input.id);
+      const timeline = clampTimeline(doc.timeline ?? structuredClone(DEFAULT_TIMELINE));
+      const frame = timeline.frames[input.index];
+      if (!frame) throw new TRPCError({ code: 'NOT_FOUND', message: 'Frame not found' });
+      const onion = [];
+      for (const skin of onionSkinPlan(timeline, input.index)) {
+        const skinFrame = timeline.frames[skin.index]!;
+        onion.push({
+          index: skin.index,
+          opacity: skin.opacity,
+          pngBase64: (await renderFramePng(doc, skinFrame)).toString('base64'),
+        });
+      }
+      return { pngBase64: (await renderFramePng(doc, frame)).toString('base64'), onion };
+    }),
+  applyFrame: protectedProcedure
+    .input(z.object({ id: z.string(), index: z.number().int().min(0) }))
+    .mutation(({ ctx, input }) =>
+      mutate(
+        ctx.session.user.id,
+        input.id,
+        async (doc) => {
+          const frame = doc.timeline?.frames[input.index];
+          if (!frame) throw new TRPCError({ code: 'NOT_FOUND', message: 'Frame not found' });
+          const at = await docAtFrame(doc, frame);
+          doc.layers = at.layers;
+          return doc;
+        },
+        'Apply frame state',
+      ),
+    ),
+  addVideoClip: protectedProcedure
+    .input(
+      z.object({
+        id: z.string(),
+        layerId: z.string(),
+        name: z.string().max(200).optional(),
+        startSec: z.number().min(0).default(0),
+        durationSec: z.number().positive().max(86400).default(5),
+        sourceFps: z.number().min(1).max(240).default(24),
+      }),
+    )
+    .mutation(({ ctx, input }) =>
+      mutate(
+        ctx.session.user.id,
+        input.id,
+        (doc) => {
+          const layer = layerOf(doc, input.layerId);
+          const timeline = doc.timeline ?? structuredClone(DEFAULT_TIMELINE);
+          timeline.kind = 'video';
+          timeline.clips.push({
+            id: crypto.randomUUID(),
+            layerId: layer.id,
+            name: input.name ?? layer.name,
+            startSec: input.startSec,
+            durationSec: input.durationSec,
+            inSec: 0,
+            outSec: input.durationSec,
+            sourceFps: input.sourceFps,
+            interpretFps: input.sourceFps,
+            alphaMode: 'straight',
+            keyframes: [],
+          });
+          doc.timeline = clampTimeline(timeline);
+          return doc;
+        },
+        'Add video clip',
+      ),
+    ),
+  importVideo: protectedProcedure
+    .input(z.object({ id: z.string(), name: z.string().max(200), dataBase64: b64 }))
+    .mutation(({ ctx, input }) =>
+      mutate(
+        ctx.session.user.id,
+        input.id,
+        async (doc) => {
+          const probe = await probeVideo(input.dataBase64);
+          const poster = await extractVideoFrame(input.dataBase64, 0, doc.width, doc.height);
+          const layer = {
+            id: crypto.randomUUID(),
+            name: input.name,
+            visible: true,
+            opacity: 1,
+            blendMode: 'normal' as const,
+            pngBase64: poster,
+          };
+          doc.layers.push(layer);
+          const timeline = doc.timeline ?? structuredClone(DEFAULT_TIMELINE);
+          timeline.kind = 'video';
+          timeline.clips.push({
+            id: crypto.randomUUID(),
+            layerId: layer.id,
+            name: input.name,
+            startSec: 0,
+            durationSec: probe.durationSec || 5,
+            inSec: 0,
+            outSec: probe.durationSec || 5,
+            sourceFps: probe.fps || 24,
+            interpretFps: probe.fps || 24,
+            alphaMode: 'straight',
+            keyframes: [],
+          });
+          doc.timeline = clampTimeline(timeline);
+          return doc;
+        },
+        'Import video',
+      ),
+    ),
+  replaceFootage: protectedProcedure
+    .input(z.object({ id: z.string(), clipId: z.string(), dataBase64: b64 }))
+    .mutation(({ ctx, input }) =>
+      mutate(
+        ctx.session.user.id,
+        input.id,
+        async (doc) => {
+          const clip = doc.timeline?.clips.find((c) => c.id === input.clipId);
+          if (!clip) throw new TRPCError({ code: 'NOT_FOUND', message: 'Clip not found' });
+          const probe = await probeVideo(input.dataBase64);
+          const layer = layerOf(doc, clip.layerId);
+          layer.pngBase64 = await extractVideoFrame(
+            input.dataBase64,
+            clip.inSec,
+            doc.width,
+            doc.height,
+          );
+          clip.outSec = Math.max(clip.inSec + clip.durationSec, probe.durationSec);
+          clip.sourceFps = probe.fps || clip.sourceFps;
+          return doc;
+        },
+        'Replace footage',
+      ),
+    ),
+  interpretFootage: protectedProcedure
+    .input(
+      z.object({
+        id: z.string(),
+        clipId: z.string(),
+        interpretFps: z.number().min(1).max(240).optional(),
+        alphaMode: z.enum(['straight', 'premultiplied', 'ignore']).optional(),
+      }),
+    )
+    .mutation(({ ctx, input }) =>
+      mutate(
+        ctx.session.user.id,
+        input.id,
+        (doc) => {
+          const clip = doc.timeline?.clips.find((c) => c.id === input.clipId);
+          if (!clip) throw new TRPCError({ code: 'NOT_FOUND', message: 'Clip not found' });
+          if (input.interpretFps) clip.interpretFps = input.interpretFps;
+          if (input.alphaMode) clip.alphaMode = input.alphaMode;
+          return doc;
+        },
+        'Interpret footage',
+      ),
+    ),
+  trimClip: protectedProcedure
+    .input(
+      z.object({
+        id: z.string(),
+        clipId: z.string(),
+        edge: z.enum(['head', 'tail']),
+        deltaSec: z.number().min(-86400).max(86400),
+      }),
+    )
+    .mutation(({ ctx, input }) =>
+      mutate(
+        ctx.session.user.id,
+        input.id,
+        (doc) => {
+          const timeline = doc.timeline;
+          const index = timeline?.clips.findIndex((c) => c.id === input.clipId) ?? -1;
+          if (!timeline || index < 0)
+            throw new TRPCError({ code: 'NOT_FOUND', message: 'Clip not found' });
+          timeline.clips[index] = trimClip(timeline.clips[index]!, input.edge, input.deltaSec);
+          doc.timeline = clampTimeline(timeline);
+          return doc;
+        },
+        'Trim clip',
+      ),
+    ),
+  splitClipAt: protectedProcedure
+    .input(z.object({ id: z.string(), clipId: z.string(), atSec: z.number().min(0) }))
+    .mutation(({ ctx, input }) =>
+      mutate(
+        ctx.session.user.id,
+        input.id,
+        (doc) => {
+          const timeline = doc.timeline;
+          const index = timeline?.clips.findIndex((c) => c.id === input.clipId) ?? -1;
+          if (!timeline || index < 0)
+            throw new TRPCError({ code: 'NOT_FOUND', message: 'Clip not found' });
+          const parts = splitClip(timeline.clips[index]!, input.atSec, () => crypto.randomUUID());
+          if (!parts)
+            throw new TRPCError({ code: 'BAD_REQUEST', message: 'Playhead is outside the clip' });
+          timeline.clips.splice(index, 1, ...parts);
+          doc.timeline = clampTimeline(timeline);
+          return doc;
+        },
+        'Split clip',
+      ),
+    ),
+  removeClip: protectedProcedure
+    .input(z.object({ id: z.string(), clipId: z.string(), mode: z.enum(['lift', 'extract']) }))
+    .mutation(({ ctx, input }) =>
+      mutate(
+        ctx.session.user.id,
+        input.id,
+        (doc) => {
+          if (doc.timeline)
+            doc.timeline.clips = removeClip(doc.timeline.clips, input.clipId, input.mode);
+          return doc;
+        },
+        input.mode === 'lift' ? 'Lift clip' : 'Extract clip',
+      ),
+    ),
+  setKeyframe: protectedProcedure
+    .input(
+      z.object({
+        id: z.string(),
+        clipId: z.string(),
+        property: z.enum([
+          'opacity',
+          'positionX',
+          'positionY',
+          'styleOpacity',
+          'maskX',
+          'maskY',
+          'filterAmount',
+        ]),
+        timeSec: z.number().min(0),
+        value: z.number().finite(),
+        interpolation: z.enum(['hold', 'linear']).default('linear'),
+      }),
+    )
+    .mutation(({ ctx, input }) =>
+      mutate(
+        ctx.session.user.id,
+        input.id,
+        (doc) => {
+          const clip = doc.timeline?.clips.find((c) => c.id === input.clipId);
+          if (!clip) throw new TRPCError({ code: 'NOT_FOUND', message: 'Clip not found' });
+          clip.keyframes = clip.keyframes.filter(
+            (k) => !(k.property === input.property && Math.abs(k.timeSec - input.timeSec) < 1e-6),
+          );
+          clip.keyframes.push({
+            id: crypto.randomUUID(),
+            property: input.property,
+            timeSec: input.timeSec,
+            value: input.value,
+            interpolation: input.interpolation,
+          });
+          if (doc.timeline) doc.timeline = clampTimeline(doc.timeline);
+          return doc;
+        },
+        'Set keyframe',
+      ),
+    ),
+  deleteKeyframe: protectedProcedure
+    .input(z.object({ id: z.string(), clipId: z.string(), keyframeId: z.string() }))
+    .mutation(({ ctx, input }) =>
+      mutate(
+        ctx.session.user.id,
+        input.id,
+        (doc) => {
+          const clip = doc.timeline?.clips.find((c) => c.id === input.clipId);
+          if (clip) clip.keyframes = clip.keyframes.filter((k) => k.id !== input.keyframeId);
+          return doc;
+        },
+        'Delete keyframe',
+      ),
+    ),
+  keyframeNav: protectedProcedure
+    .input(
+      z.object({
+        id: z.string(),
+        clipId: z.string(),
+        timeSec: z.number().min(0),
+        direction: z.union([z.literal(1), z.literal(-1)]),
+      }),
+    )
+    .query(async ({ ctx, input }) => {
+      const doc = await load(ctx.session.user.id, input.id);
+      const clip = doc.timeline?.clips.find((c) => c.id === input.clipId);
+      if (!clip) throw new TRPCError({ code: 'NOT_FOUND', message: 'Clip not found' });
+      return { timeSec: adjacentKeyframeTime(clip, input.timeSec, input.direction) };
+    }),
+  setAudioTrack: protectedProcedure
+    .input(
+      z.object({
+        id: z.string(),
+        name: z.string().max(200).default('Audio'),
+        volume: z.number().min(0).max(2).default(1),
+        fadeInSec: z.number().min(0).max(60).default(0),
+        fadeOutSec: z.number().min(0).max(60).default(0),
+        muted: z.boolean().default(false),
+        dataBase64: z
+          .string()
+          .max(48 * 1024 * 1024)
+          .optional(),
+      }),
+    )
+    .mutation(({ ctx, input }) =>
+      mutate(
+        ctx.session.user.id,
+        input.id,
+        (doc) => {
+          const timeline = doc.timeline ?? structuredClone(DEFAULT_TIMELINE);
+          timeline.audio = {
+            name: input.name,
+            volume: input.volume,
+            fadeInSec: input.fadeInSec,
+            fadeOutSec: input.fadeOutSec,
+            muted: input.muted,
+            ...(input.dataBase64
+              ? { dataBase64: input.dataBase64 }
+              : timeline.audio?.dataBase64
+                ? { dataBase64: timeline.audio.dataBase64 }
+                : {}),
+          };
+          doc.timeline = clampTimeline(timeline);
+          return doc;
+        },
+        'Audio track',
+      ),
+    ),
+  exportGif: protectedProcedure
+    .input(
+      z.object({
+        id: z.string(),
+        dither: z.boolean().default(true),
+        width: z.number().int().min(1).max(16384).optional(),
+      }),
+    )
+    .mutation(async ({ ctx, input }) => {
+      const doc = await load(ctx.session.user.id, input.id);
+      const timeline = clampTimeline(doc.timeline ?? structuredClone(DEFAULT_TIMELINE));
+      const gif = await exportAnimatedGif(doc, timeline, input);
+      return { gifBase64: gif.toString('base64'), bytes: gif.length };
+    }),
+  exportVideo: protectedProcedure
+    .input(
+      z.object({
+        id: z.string(),
+        format: z.enum(['mp4', 'webm']).default('mp4'),
+        fps: z.number().min(1).max(60).optional(),
+        width: z.number().int().min(2).max(16384).optional(),
+        range: z.object({ startSec: z.number().min(0), endSec: z.number().positive() }).optional(),
+        alpha: z.boolean().default(false),
+      }),
+    )
+    .mutation(async ({ ctx, input }) => {
+      const doc = await load(ctx.session.user.id, input.id);
+      const timeline = clampTimeline(doc.timeline ?? structuredClone(DEFAULT_TIMELINE));
+      const video = await exportTimelineVideo(doc, timeline, input);
+      return { videoBase64: video.toString('base64'), bytes: video.length, format: input.format };
+    }),
+  normalMapLayer: protectedProcedure
+    .input(layerInput.extend({ strength: z.number().min(0.1).max(10).default(2) }))
+    .mutation(({ ctx, input }) =>
+      mutate(
+        ctx.session.user.id,
+        input.id,
+        async (doc) => {
+          const layer = layerOf(doc, input.layerId);
+          doc.layers.push({
+            id: crypto.randomUUID(),
+            name: `${layer.name} normal map`,
+            visible: true,
+            opacity: 1,
+            blendMode: 'normal',
+            pngBase64: await normalMapFromLayer(doc, layer, input.strength),
+          });
+          return doc;
+        },
+        'Generate normal map',
+      ),
+    ),
+  heightfieldObj: protectedProcedure
+    .input(
+      layerInput.extend({
+        depth: z.number().min(0.01).max(100).default(1),
+        step: z.number().int().min(1).max(1024).optional(),
+      }),
+    )
+    .query(async ({ ctx, input }) => {
+      const doc = await load(ctx.session.user.id, input.id);
+      const layer = layerOf(doc, input.layerId);
+      return { obj: await heightfieldObj(doc, layer, input) };
+    }),
+  defineVariable: protectedProcedure
+    .input(
+      z.object({
+        id: z.string(),
+        name: z.string().min(1).max(100),
+        kind: z.enum(['visibility', 'text', 'pixel']),
+        layerId: z.string(),
+      }),
+    )
+    .mutation(({ ctx, input }) =>
+      mutate(
+        ctx.session.user.id,
+        input.id,
+        (doc) => {
+          layerOf(doc, input.layerId);
+          doc.variables = [
+            ...(doc.variables ?? []).filter((v) => v.name !== input.name),
+            { id: crypto.randomUUID(), name: input.name, kind: input.kind, layerId: input.layerId },
+          ];
+          return doc;
+        },
+        'Define variable',
+      ),
+    ),
+  deleteVariable: protectedProcedure
+    .input(z.object({ id: z.string(), variableId: z.string() }))
+    .mutation(({ ctx, input }) =>
+      mutate(
+        ctx.session.user.id,
+        input.id,
+        (doc) => {
+          doc.variables = (doc.variables ?? []).filter((v) => v.id !== input.variableId);
+          return doc;
+        },
+        'Delete variable',
+      ),
+    ),
+  importDataSets: protectedProcedure
+    .input(
+      z.object({
+        id: z.string(),
+        csv: z.string().max(4 * 1024 * 1024),
+        replace: z.boolean().default(true),
+      }),
+    )
+    .mutation(async ({ ctx, input }) => {
+      const parsed = parseDataSetCsv(input.csv);
+      const doc = await mutate(
+        ctx.session.user.id,
+        input.id,
+        (d) => {
+          const sets = parsed.rows.map((row) => ({ ...row, id: crypto.randomUUID() }));
+          d.dataSets = input.replace ? sets : [...(d.dataSets ?? []), ...sets];
+          return d;
+        },
+        'Import data sets',
+      );
+      return {
+        doc,
+        variables: parsed.variables,
+        issues: validateDataSets(doc.variables ?? [], doc.dataSets ?? []),
+      };
+    }),
+  applyDataSet: protectedProcedure
+    .input(z.object({ id: z.string(), dataSetId: z.string() }))
+    .mutation(async ({ ctx, input }) => {
+      let report: { applied: string[]; skipped: string[] } = { applied: [], skipped: [] };
+      const doc = await mutate(
+        ctx.session.user.id,
+        input.id,
+        async (d) => {
+          const set = (d.dataSets ?? []).find((s) => s.id === input.dataSetId);
+          if (!set) throw new TRPCError({ code: 'NOT_FOUND', message: 'Data set not found' });
+          const result = await applyDataSet(d, d.variables ?? [], set);
+          report = { applied: result.applied, skipped: result.skipped };
+          return result.doc;
+        },
+        'Apply data set',
+      );
+      return { doc, ...report };
+    }),
+  exportDataSets: protectedProcedure.input(idInput).mutation(async ({ ctx, input }) => {
+    const doc = await load(ctx.session.user.id, input.id);
+    const files = [];
+    for (const set of doc.dataSets ?? []) {
+      const { doc: applied } = await applyDataSet(doc, doc.variables ?? [], set);
+      const raw = await compositeRaw(applied);
+      const { default: sharp } = await import('sharp');
+      const png = await sharp(raw.data, {
+        raw: { width: raw.width, height: raw.height, channels: 4 },
+      })
+        .png()
+        .toBuffer();
+      files.push({
+        name: `${set.name.replace(/[^\w-]+/g, '_')}.png`,
+        pngBase64: png.toString('base64'),
+      });
+    }
+    return { files };
+  }),
 });

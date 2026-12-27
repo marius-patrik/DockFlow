@@ -907,6 +907,130 @@ const aiDoc = await createDocument('ai', 64, 64, { background: 'transparent' });
   }
 }
 
+// Slice 10: frame/video timeline, GIF + MP4 export, normal map,
+// heightfield, variables/data sets.
+{
+  const {
+    applyDataSet,
+    exportAnimatedGif,
+    exportTimelineVideo,
+    heightfieldObj,
+    normalMapFromLayer,
+    probeVideo,
+    renderFramePng,
+  } = await import('../src/server/image-timeline');
+  const { clampTimeline, DEFAULT_TIMELINE, parseDataSetCsv } = await import(
+    '../src/lib/image-timeline'
+  );
+  const doc = await createDocument('timeline', 32, 24, {
+    background: 'color',
+    backgroundColor: { r: 255, g: 0, b: 0 },
+  });
+  const top = doc.layers[doc.layers.length - 1]!;
+  top.pngBase64 = (
+    await sharp({
+      create: { width: 32, height: 24, channels: 4, background: { r: 0, g: 0, b: 255, alpha: 1 } },
+    })
+      .png()
+      .toBuffer()
+  ).toString('base64');
+  const state = (visible: boolean, opacity: number, offsetX = 0) => ({
+    [doc.layers[0]!.id]: { visible: true, opacity: 1 },
+    [top.id]: { visible, opacity, offsetX },
+  });
+  const timeline = clampTimeline({
+    ...structuredClone(DEFAULT_TIMELINE),
+    fps: 10,
+    frames: [
+      { id: 'f1', name: 'Frame 1', delayMs: 100, layerState: state(true, 1) },
+      { id: 'f2', name: 'Frame 2', delayMs: 200, layerState: state(false, 1) },
+      { id: 'f3', name: 'Frame 3', delayMs: 100, layerState: state(true, 0.5, 4) },
+    ],
+  });
+  doc.timeline = timeline;
+  const framePng = await renderFramePng(doc, timeline.frames[0]!);
+  assert((await sharp(framePng).metadata()).width === 32, 'frame render size');
+  const gif = await exportAnimatedGif(doc, timeline, { dither: true });
+  assert(gif.subarray(0, 3).toString() === 'GIF', 'animated gif signature');
+  const gifMeta = await sharp(gif, { animated: true }).metadata();
+  assert((gifMeta.pages ?? 0) === 3, `gif pages (${gifMeta.pages})`);
+  assert(gifMeta.delay?.[1] === 200, `gif frame delay (${gifMeta.delay})`);
+  const mp4 = await exportTimelineVideo(doc, timeline, { format: 'mp4', fps: 10 });
+  assert(mp4.subarray(4, 8).toString() === 'ftyp', 'mp4 ftyp box');
+  const probe = await probeVideo(mp4.toString('base64'));
+  assert(probe.width === 32 && probe.durationSec > 0.2, 'probe exported mp4');
+  // Video timeline with opacity keyframes renders through docAtTime.
+  const videoTimeline = clampTimeline({
+    ...structuredClone(DEFAULT_TIMELINE),
+    kind: 'video',
+    fps: 10,
+    clips: [
+      {
+        id: 'c1',
+        layerId: top.id,
+        name: 'Clip',
+        startSec: 0,
+        durationSec: 1,
+        inSec: 0,
+        outSec: 1,
+        sourceFps: 24,
+        interpretFps: 24,
+        alphaMode: 'straight',
+        keyframes: [
+          { id: 'k1', property: 'opacity', timeSec: 0, value: 0, interpolation: 'linear' },
+          { id: 'k2', property: 'opacity', timeSec: 1, value: 1, interpolation: 'linear' },
+        ],
+      },
+    ],
+  });
+  const webm = await exportTimelineVideo(doc, videoTimeline, { format: 'webm', fps: 5 });
+  assert(webm.length > 100, 'webm export bytes');
+  const normal = await normalMapFromLayer(doc, top, 2);
+  const normalSample = await sampleColor(
+    { ...doc, layers: [{ ...top, pngBase64: normal }] },
+    16,
+    12,
+    1,
+  );
+  assert(normalSample.b > 200, 'flat normal map points +Z (blue)');
+  const obj = await heightfieldObj(doc, top, { depth: 1, step: 8 });
+  assert(obj.includes('\nv ') && obj.includes('\nf '), 'heightfield obj vertices/faces');
+  // Variables: text + visibility + pixel replacement via data sets.
+  const { renderTextLayer } = await import('../src/server/image-type-shape');
+  const textParams = {
+    text: 'Hello',
+    x: 2,
+    y: 2,
+    fontFamily: 'DejaVu Sans',
+    fontSize: 10,
+    color: { r: 0, g: 0, b: 0 },
+  };
+  const textLayer = {
+    id: 'text-layer',
+    name: 'Headline',
+    visible: true,
+    opacity: 1,
+    blendMode: 'normal' as const,
+    kind: 'text' as const,
+    text: textParams,
+    pngBase64: (await renderTextLayer(doc, textParams)).pngBase64,
+  };
+  doc.layers.push(textLayer);
+  const variables = [
+    { id: 'v1', name: 'headline', kind: 'text' as const, layerId: 'text-layer' },
+    { id: 'v2', name: 'showBadge', kind: 'visibility' as const, layerId: top.id },
+    { id: 'v3', name: 'swatch', kind: 'pixel' as const, layerId: doc.layers[0]!.id },
+  ];
+  const parsed = parseDataSetCsv('name,headline,showBadge,swatch\nSpring,World,false,#00ff00\n');
+  const applied = await applyDataSet(doc, variables, parsed.rows[0]!);
+  assert(applied.applied.length === 3 && applied.skipped.length === 0, 'data set applied');
+  const appliedText = applied.doc.layers.find((l) => l.id === 'text-layer')!;
+  assert(appliedText.text?.text === 'World', 'text variable replaced');
+  assert(applied.doc.layers.find((l) => l.id === top.id)!.visible === false, 'visibility variable');
+  const swatch = await sampleColor({ ...applied.doc, layers: [applied.doc.layers[0]!] }, 4, 4, 1);
+  assert(swatch.g > 200 && swatch.r < 80, 'pixel variable hex fill');
+}
+
 // MCP projection: slice-5+6+7 procedures become dockflow_image_* tools.
 const { appRouter } = await import('../src/server/trpc');
 const { buildToolRegistry } = await import('../src/server/mcp/build-tool-registry');
@@ -953,6 +1077,23 @@ for (const name of [
   'dockflow_image_measureSelection',
   'dockflow_image_measurementLog',
   'dockflow_image_windowLevel',
+  'dockflow_image_timelineState',
+  'dockflow_image_createFrameAnimation',
+  'dockflow_image_tweenFrames',
+  'dockflow_image_framePreview',
+  'dockflow_image_addVideoClip',
+  'dockflow_image_importVideo',
+  'dockflow_image_splitClipAt',
+  'dockflow_image_setKeyframe',
+  'dockflow_image_setAudioTrack',
+  'dockflow_image_exportGif',
+  'dockflow_image_exportVideo',
+  'dockflow_image_normalMapLayer',
+  'dockflow_image_heightfieldObj',
+  'dockflow_image_defineVariable',
+  'dockflow_image_importDataSets',
+  'dockflow_image_applyDataSet',
+  'dockflow_image_exportDataSets',
 ])
   assert(
     imageTools.some((tool) => tool.name === name),

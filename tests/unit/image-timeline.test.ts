@@ -16,13 +16,16 @@ import {
   timelineDurationMs,
   trimClip,
   tweenFrames,
-  validateDataSets,
   type VideoClip,
+  validateDataSets,
 } from '../../src/lib/image-timeline';
 
 let seq = 0;
 const makeId = () => `id-${++seq}`;
-const frame = (delayMs: number, state: Record<string, { visible: boolean; opacity: number; offsetX?: number }>) => ({
+const frame = (
+  delayMs: number,
+  state: Record<string, { visible: boolean; opacity: number; offsetX?: number }>,
+) => ({
   id: makeId(),
   name: 'F',
   delayMs,

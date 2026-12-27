@@ -20,13 +20,7 @@ export interface AnimationFrame {
 }
 
 export type KeyframeProperty =
-  | 'opacity'
-  | 'positionX'
-  | 'positionY'
-  | 'styleOpacity'
-  | 'maskX'
-  | 'maskY'
-  | 'filterAmount';
+  'opacity' | 'positionX' | 'positionY' | 'styleOpacity' | 'maskX' | 'maskY' | 'filterAmount';
 
 export interface TimelineKeyframe {
   id: string;
@@ -454,8 +448,14 @@ export function validateDataSets(
     for (const [name, value] of Object.entries(set.values)) {
       const variable = byName.get(name);
       if (!variable) issues.push({ set: set.name, issue: `unknown variable "${name}"` });
-      else if (variable.kind === 'visibility' && !/^(true|false|yes|no|1|0|show|hide)$/i.test(value))
-        issues.push({ set: set.name, issue: `"${name}" visibility value "${value}" is not boolean` });
+      else if (
+        variable.kind === 'visibility' &&
+        !/^(true|false|yes|no|1|0|show|hide)$/i.test(value)
+      )
+        issues.push({
+          set: set.name,
+          issue: `"${name}" visibility value "${value}" is not boolean`,
+        });
       else if (value === '') issues.push({ set: set.name, issue: `"${name}" is empty` });
     }
     for (const variable of variables)
