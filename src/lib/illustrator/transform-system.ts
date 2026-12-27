@@ -689,7 +689,7 @@ export function puppetPinOrder(pins: PuppetPin[]): number[] {
     .map((entry) => entry.index);
 }
 
-export function setPuppetPinDepth(pins: PuppetPin[], index: number, depth: number): PuppetPin[] {
+function setPuppetPinDepth(pins: PuppetPin[], index: number, depth: number): PuppetPin[] {
   return pins.map((pin, i) => (i === index ? { ...pin, depth } : pin));
 }
 

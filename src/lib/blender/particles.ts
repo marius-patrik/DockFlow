@@ -220,7 +220,7 @@ export function normalizeParticleSystems(document: BlenderSceneDocument): void {
     });
 }
 
-export function particleSystemsForObject(
+function particleSystemsForObject(
   document: BlenderSceneDocument,
   objectId: string,
 ): BlenderParticleSystem[] {
