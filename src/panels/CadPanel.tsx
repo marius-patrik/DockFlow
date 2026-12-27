@@ -22,6 +22,7 @@ import { DrawingSection } from '@/components/cad/DrawingSection';
 import { GenerativeSection } from '@/components/cad/GenerativeSection';
 import { HistorySection } from '@/components/cad/HistorySection';
 import { MaterialsSection } from '@/components/cad/MaterialsSection';
+import { RenderSection } from '@/components/cad/RenderSection';
 import { SheetMetalSection } from '@/components/cad/SheetMetalSection';
 import { SimulationSection } from '@/components/cad/SimulationSection';
 import { PanelSidebar } from '@/components/PanelSidebar';
@@ -1891,6 +1892,12 @@ export function CadPanel() {
           design={design}
           designName={name}
           bbox={result?.mass.bbox ?? null}
+          onChange={applyDesign}
+          onNotice={setError}
+        />
+        <RenderSection
+          design={design}
+          designName={name}
           onChange={applyDesign}
           onNotice={setError}
         />
