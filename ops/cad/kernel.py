@@ -71,7 +71,9 @@ from OCP.STEPControl import (
     STEPControl_Reader,
     STEPControl_Writer,
 )
+from OCP.BRepExtrema import BRepExtrema_DistShapeShape
 from OCP.TopAbs import TopAbs_EDGE, TopAbs_FACE, TopAbs_REVERSED, TopAbs_SHELL
+from OCP.TopoDS import TopoDS_Compound
 from OCP.TopExp import TopExp, TopExp_Explorer
 from OCP.TopoDS import TopoDS
 from OCP.collections import (
@@ -1741,6 +1743,87 @@ def import_step(data_base64):
         os.unlink(path)
 
 
+
+def assembly_shape(request):
+    """Assembly (parity §8): each instance recomputes its definition
+    feature program once (cached by definition id), is placed by its
+    world matrix, and joins a compound — bodies stay separate so
+    interference (common volume) and clearance (minimum distance)
+    are exact kernel queries. Phantom instances render but are
+    excluded from mass, interference and clearance."""
+    cache = {}
+    placed = []
+    builder = BRep_Builder()
+    compound = TopoDS_Compound()
+    builder.MakeCompound(compound)
+    for instance in request.get("instances", []):
+        definition_id = instance["definitionId"]
+        if definition_id not in cache:
+            design = {
+                "features": instance.get("features", []),
+                "sheetMetalRule": instance.get("sheetMetalRule"),
+            }
+            cache[definition_id] = recompute_shape(design)[0]
+        m = instance["matrix"]
+        trsf = gp_Trsf()
+        trsf.SetValues(m[0], m[1], m[2], m[3], m[4], m[5], m[6], m[7], m[8], m[9], m[10], m[11])
+        shape = BRepBuilderAPI_Transform(cache[definition_id], trsf, True).Shape()
+        builder.Add(compound, shape)
+        placed.append((instance, shape))
+    if not placed:
+        raise ValueError("assembly has no component instances")
+    instances = []
+    total_volume = 0.0
+    weighted = [0.0, 0.0, 0.0]
+    for instance, shape in placed:
+        mass = mass_properties(shape)
+        instances.append({
+            "instanceId": instance["instanceId"],
+            "name": instance.get("name", instance["instanceId"]),
+            "definitionId": instance["definitionId"],
+            "phantom": bool(instance.get("phantom")),
+            "matrix": instance["matrix"],
+            "mass": mass,
+        })
+        if not instance.get("phantom"):
+            total_volume += mass["volume"]
+            for axis in range(3):
+                weighted[axis] += mass["centroid"][axis] * mass["volume"]
+    interference = []
+    clearances = []
+    solid = [(i, s) for i, s in placed if not i.get("phantom")]
+    for a_index in range(len(solid)):
+        for b_index in range(a_index + 1, len(solid)):
+            a_instance, a_shape = solid[a_index]
+            b_instance, b_shape = solid[b_index]
+            common = BRepAlgoAPI_Common(a_shape, b_shape).Shape()
+            props = GProp_GProps()
+            BRepGProp.VolumeProperties_s(common, props)
+            if props.Mass() > 1e-6:
+                interference.append({
+                    "a": a_instance["instanceId"],
+                    "b": b_instance["instanceId"],
+                    "volume": props.Mass(),
+                })
+            distance = BRepExtrema_DistShapeShape(a_shape, b_shape)
+            if distance.IsDone():
+                clearances.append({
+                    "a": a_instance["instanceId"],
+                    "b": b_instance["instanceId"],
+                    "distance": distance.Value(),
+                })
+    clearances.sort(key=lambda entry: entry["distance"])
+    mass = mass_properties(compound)
+    if total_volume > 1e-12:
+        mass["volume"] = total_volume
+        mass["centroid"] = [value / total_volume for value in weighted]
+    return compound, {
+        "instances": instances,
+        "interference": interference,
+        "clearances": clearances,
+    }, mass
+
+
 def handle(request):
     op = request.get("op")
     if op == "health":
@@ -1755,6 +1838,17 @@ def handle(request):
                 "referenceGeometry": reference,
             }
         return shape_result(shape, states, reference)
+    if op == "assembly":
+        shape, assembly, mass = assembly_shape(request)
+        if request.get("massOnly"):
+            return {"mass": mass, "featureStates": [], "referenceGeometry": [], "assembly": assembly}
+        result = shape_result(shape)
+        result["mass"] = mass
+        result["assembly"] = assembly
+        return result
+    if op == "exportAssemblyStep":
+        shape, assembly, mass = assembly_shape(request)
+        return {"dataBase64": export_step(shape), "mass": mass, "assembly": assembly}
     if op == "exportStep":
         shape, _ = recompute_shape(request["design"])
         return {"dataBase64": export_step(shape), "mass": mass_properties(shape)}
