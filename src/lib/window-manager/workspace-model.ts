@@ -1,3 +1,4 @@
+import { type LayoutPreset, parseLayoutPresets } from './layout-presets';
 import { parseScratchpad, type ScratchpadEntry } from './scratchpad';
 import { parseWindowRules, type WindowRule } from './window-rules';
 import { isTilingLayoutId, type TilingLayoutId, type WindowRect } from './window-types';
@@ -36,6 +37,8 @@ export interface WindowsMeta {
   showDesktopRestore: string[];
   /** Scratchpad / special workspace entries (slice 6). */
   scratchpad: ScratchpadEntry[];
+  /** Named layout presets (slice 7). */
+  presets: LayoutPreset[];
 }
 
 export function defaultWindowsMeta(): WindowsMeta {
@@ -50,6 +53,7 @@ export function defaultWindowsMeta(): WindowsMeta {
     sticky: [],
     showDesktopRestore: [],
     scratchpad: [],
+    presets: [],
   };
 }
 
@@ -128,6 +132,7 @@ export function parseWindowsMeta(value: unknown): WindowsMeta {
       ? [...new Set(raw.showDesktopRestore.filter((id): id is string => typeof id === 'string'))]
       : [],
     scratchpad: parseScratchpad(raw.scratchpad),
+    presets: parseLayoutPresets(raw.presets),
   };
 }
 

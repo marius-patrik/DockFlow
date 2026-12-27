@@ -10,6 +10,14 @@ import {
 import { directionalNeighbor } from '@/lib/window-manager/directional-neighbor';
 import { cascadeRects, centreRect, cycleIndex } from '@/lib/window-manager/floating-arrange';
 import {
+  MAX_LAYOUT_PRESETS,
+  nextPresetName,
+  parseLayoutPresets,
+  removeLayoutPreset,
+  renameLayoutPreset,
+  upsertLayoutPreset,
+} from '@/lib/window-manager/layout-presets';
+import {
   parseScratchpad,
   removeFromScratchpad,
   scratchpadRect,
@@ -451,5 +459,54 @@ describe('scratchpad (slice 6)', () => {
     expect(parseScratchpad('junk')).toEqual([]);
     expect(parseWindowsMeta({ scratchpad: parsed }).scratchpad).toEqual(parsed);
     expect(defaultWindowsMeta().scratchpad).toEqual([]);
+  });
+});
+
+describe('layout presets (slice 7)', () => {
+  const blob = { layout: { grid: {} } };
+  test('upsert appends, same name overwrites keeping id/position', () => {
+    const one = upsertLayoutPreset([], 'Focus', blob, 'monocle');
+    expect(one).toHaveLength(1);
+    const two = upsertLayoutPreset(one ?? [], 'focus', { layout: {} }, 'grid');
+    expect(two).toHaveLength(1);
+    expect(two?.[0]).toMatchObject({ id: one?.[0].id, name: 'focus', tilingLayout: 'grid' });
+    expect(upsertLayoutPreset([], '  ', blob, 'grid')).toBeNull();
+    expect(upsertLayoutPreset([], 'X', null, 'grid')).toBeNull();
+  });
+  test('auto name skips taken, cap refuses new names only', () => {
+    let presets = upsertLayoutPreset([], 'Layout 1', blob, 'grid') ?? [];
+    expect(nextPresetName(presets)).toBe('Layout 2');
+    for (let i = presets.length; i < MAX_LAYOUT_PRESETS; i++) {
+      presets = upsertLayoutPreset(presets, `P${i}`, blob, 'grid') ?? presets;
+    }
+    expect(presets).toHaveLength(MAX_LAYOUT_PRESETS);
+    expect(upsertLayoutPreset(presets, 'New', blob, 'grid')).toBeNull();
+    expect(upsertLayoutPreset(presets, 'Layout 1', blob, 'rows')).toHaveLength(MAX_LAYOUT_PRESETS);
+  });
+  test('rename refuses empty/clash, remove drops', () => {
+    const presets =
+      upsertLayoutPreset(upsertLayoutPreset([], 'A', blob, 'grid') ?? [], 'B', blob, 'grid') ?? [];
+    expect(renameLayoutPreset(presets, presets[0].id, 'b')).toBeNull();
+    expect(renameLayoutPreset(presets, presets[0].id, ' ')).toBeNull();
+    expect(renameLayoutPreset(presets, 'nope', 'C')).toBeNull();
+    expect(renameLayoutPreset(presets, presets[0].id, 'C')?.[0].name).toBe('C');
+    expect(removeLayoutPreset(presets, presets[0].id)).toHaveLength(1);
+  });
+  test('parse drops junk/dupes/blobless; meta carries presets', () => {
+    const parsed = parseLayoutPresets([
+      { id: 'preset-1', name: ' Focus ', blob, tilingLayout: 'spiral' },
+      { id: 'preset-1', name: 'Dupe', blob },
+      { id: 'preset-2', name: 'No blob' },
+      { id: 3, name: 'Junk', blob },
+      'junk',
+      { id: 'preset-3', name: 'Bad layout', blob, tilingLayout: 'junk' },
+    ]);
+    expect(parsed).toEqual([
+      { id: 'preset-1', name: 'Focus', blob, tilingLayout: 'spiral' },
+      { id: 'preset-3', name: 'Bad layout', blob, tilingLayout: 'grid' },
+    ]);
+    expect(parseLayoutPresets('junk')).toEqual([]);
+    expect(parseWindowsMeta({ presets: parsed }).presets).toEqual(parsed);
+    expect(defaultWindowsMeta().presets).toEqual([]);
   });
 });
