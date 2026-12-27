@@ -3,6 +3,35 @@ import { join } from 'node:path';
 import { TRPCError } from '@trpc/server';
 import { z } from 'zod';
 import {
+  clipboardPlan,
+  contrastGrade,
+  contrastRatio,
+  DIACRITICS_SAMPLE,
+  decodeAco,
+  decodeAse,
+  describeDocument,
+  describeLayer,
+  detectFormat,
+  dropPlan,
+  encodeAco,
+  encodeAse,
+  FORMAT_REGISTRY,
+  formatLocaleBytes,
+  formatLocaleDate,
+  formatLocaleNumber,
+  generateCubeLut,
+  HIGH_CONTRAST_PALETTE,
+  hexToRgb,
+  KEYBOARD_COMMANDS,
+  layerAnnouncement,
+  nextFocusRegion,
+  parseCubeLut,
+  psdFidelityReport,
+  rtlPlan,
+  serializeCubeLut,
+  toolTooltip,
+} from '../lib/image-access-formats';
+import {
   angleDegrees,
   clampHistoryOptions,
   countGroupSummary,
@@ -192,6 +221,14 @@ import {
   patchLayer,
 } from './image-filters';
 import {
+  EXPORT_FORMATS,
+  exportDocumentFormat,
+  importDocumentFormat,
+  loadAccessibilityPrefs,
+  lutLayerPng,
+  saveAccessibilityPrefs,
+} from './image-formats';
+import {
   focusStackLayers,
   importRawImage,
   mergeHdrLayers,
@@ -226,43 +263,6 @@ import {
   selectionToPath,
 } from './image-type-shape';
 import { loadWorkspaceState, performanceReadout, saveWorkspaceState } from './image-workspace';
-import {
-  clipboardPlan,
-  contrastGrade,
-  contrastRatio,
-  decodeAco,
-  decodeAse,
-  describeDocument,
-  describeLayer,
-  detectFormat,
-  DIACRITICS_SAMPLE,
-  dropPlan,
-  encodeAco,
-  encodeAse,
-  FORMAT_REGISTRY,
-  formatLocaleBytes,
-  formatLocaleDate,
-  formatLocaleNumber,
-  generateCubeLut,
-  hexToRgb,
-  HIGH_CONTRAST_PALETTE,
-  KEYBOARD_COMMANDS,
-  layerAnnouncement,
-  nextFocusRegion,
-  parseCubeLut,
-  psdFidelityReport,
-  rtlPlan,
-  serializeCubeLut,
-  toolTooltip,
-} from '../lib/image-access-formats';
-import {
-  EXPORT_FORMATS,
-  exportDocumentFormat,
-  importDocumentFormat,
-  loadAccessibilityPrefs,
-  lutLayerPng,
-  saveAccessibilityPrefs,
-} from './image-formats';
 import { protectedProcedure, t } from './procedure';
 
 /** Image editor router. Every procedure auto-exposes as an MCP tool

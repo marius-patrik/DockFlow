@@ -667,7 +667,8 @@ export function formatLocaleBytes(bytes: number, locale: ImageLocale): string {
 /** CS/SK diacritics sample used to verify type-tool font fallback. */
 export const DIACRITICS_SAMPLE =
   'Příliš žluťoučký kůň úpěl ďábelské ódy — Ľubomír Ŕa Ňu Ťa Ďa Ää Ôô';
-export const hasDiacritics = (text: string) => /[^\u0000-\u007f]/.test(text);
+export const hasDiacritics = (text: string) =>
+  [...text].some((ch) => (ch.codePointAt(0) ?? 0) > 127);
 
 /** Rich tooltips for the main tools, localised with a stated fallback. */
 export const TOOL_TOOLTIPS: Record<string, Record<ImageLocale, string>> = {
