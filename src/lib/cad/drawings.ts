@@ -56,9 +56,9 @@ export type DrawingPrimitive =
       points: Vec2[];
       closed?: boolean;
       dash?: string;
-      widthMm?: number;
+      widthMm?: number | undefined;
     }
-  | { kind: 'polygon'; layer: string; points: Vec2[]; fill: string; opacity?: number }
+  | { kind: 'polygon'; layer: string; points: Vec2[]; fill: string; opacity?: number | undefined }
   | { kind: 'circle'; layer: string; centre: Vec2; radiusMm: number; dash?: string }
   | {
       kind: 'text';
@@ -1960,7 +1960,7 @@ export function generateDrawing(input: {
   design: CadDesign;
   drawing: CadDrawing;
   result: CadRecomputeResult;
-  designName?: string;
+  designName?: string | undefined;
 }): GeneratedDrawing {
   const { design, drawing, result } = input;
   const warnings = validateDrawing(drawing);

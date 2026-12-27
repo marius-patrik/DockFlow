@@ -230,7 +230,7 @@ export function continuePenPath(
  */
 export function convertAnchor(
   anchor: Anchor,
-  neighbours: { prev?: Vec; next?: Vec } = {},
+  neighbours: { prev?: Vec | undefined; next?: Vec | undefined } = {},
   dragTo?: Vec,
 ): Anchor {
   if (dragTo && dist(dragTo, anchor.point) >= 1) {
@@ -788,7 +788,7 @@ export interface StylusSample {
   pressure?: number;
   tiltX?: number;
   tiltY?: number;
-  rotation?: number;
+  rotation?: number | undefined;
 }
 /** Stylus nib radius factor from pressure/tilt/rotation input. */
 export function stylusNibFactor(
@@ -980,7 +980,7 @@ export function snapDrawingPoint(
   doc: VectorDocument,
   point: Vec,
   options: {
-    tolerance?: number;
+    tolerance?: number | undefined;
     snapToPoint?: boolean;
     snapToGrid?: boolean;
     gridSpacing?: number;

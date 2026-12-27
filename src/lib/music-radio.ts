@@ -8,7 +8,7 @@
 export interface RadioStationInput {
   name: string;
   streamUrl: string;
-  homepage?: string;
+  homepage?: string | undefined;
   favicon?: string;
   country?: string | undefined;
   language?: string | undefined;
@@ -114,7 +114,7 @@ export interface RadioSearchFilters {
   country?: string | undefined;
   tag?: string | undefined;
   language?: string | undefined;
-  limit?: number;
+  limit?: number | undefined;
 }
 
 /** Radio Browser advanced-search query (hidebroken + click order). */

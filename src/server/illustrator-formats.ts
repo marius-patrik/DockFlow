@@ -128,7 +128,9 @@ export async function renderPdf(
   doc: VectorDocument,
   options: {
     preset?: PdfPreset | undefined;
-    marks?: { trim: boolean; registration: boolean; colorBars: boolean; pageInfo: boolean };
+    marks?:
+      | { trim: boolean; registration: boolean; colorBars: boolean; pageInfo: boolean }
+      | undefined;
     markOffset?: number | undefined;
     printSettings?: ReturnType<typeof defaultPrintSettings> | undefined;
     embedPrivateData?: boolean | undefined;
@@ -472,8 +474,8 @@ export async function importPdf(
     closed: boolean;
     anchors: {
       point: { x: number; y: number };
-      inHandle?: { x: number; y: number };
-      outHandle?: { x: number; y: number };
+      inHandle?: { x: number; y: number } | undefined;
+      outHandle?: { x: number; y: number } | undefined;
       smooth?: boolean | undefined;
     }[];
   }[] = [];

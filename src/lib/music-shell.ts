@@ -194,9 +194,9 @@ export function buildMusicOmnibarSuggestions(
 export function musicContextBody(input: {
   title: string;
   artist: string;
-  album?: string;
+  album?: string | undefined;
   queue?: { title: string; artist: string }[];
-  contextLabel?: string;
+  contextLabel?: string | undefined;
 }): { label: string; body: string } {
   const lines = [
     `Track: ${input.artist ? `${input.artist} — ` : ''}${input.title}`,

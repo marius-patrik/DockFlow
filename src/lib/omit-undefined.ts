@@ -12,6 +12,13 @@ export type OmitUndefined<T> = {
   [K in keyof T as undefined extends T[K] ? K : never]?: Exclude<T[K], undefined>;
 };
 
+/**
+ * `Partial<T>` that also accepts explicit `undefined` values — the
+ * shape zod optionals and spread-assembled patches actually produce
+ * under exactOptionalPropertyTypes.
+ */
+export type PartialUndefined<T> = { [K in keyof T]?: T[K] | undefined };
+
 export function omitUndefined<T extends Record<string, unknown>>(value: T): OmitUndefined<T> {
   return Object.fromEntries(
     Object.entries(value).filter(([, entry]) => entry !== undefined),

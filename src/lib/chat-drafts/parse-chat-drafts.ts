@@ -16,7 +16,7 @@ export function parseChatDrafts(raw: unknown): ChatDraftMap {
   const entries: [string, { text: string; updatedAt: number }][] = [];
   for (const [id, value] of Object.entries(raw as Record<string, unknown>)) {
     if (!id || typeof value !== 'object' || value === null) continue;
-    const { text, updatedAt } = value as { text?: unknown; updatedAt?: unknown };
+    const { text, updatedAt } = value as { text?: unknown | undefined; updatedAt?: unknown };
     if (typeof text !== 'string' || text.trim() === '') continue;
     entries.push([
       id,

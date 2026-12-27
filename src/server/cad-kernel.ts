@@ -72,7 +72,7 @@ function ensureWorker(): ChildProcessWithoutNullStreams {
           id: number;
           ok: boolean;
           result?: unknown | undefined;
-          error?: string;
+          error?: string | undefined;
         };
         const entry = pending.get(message.id);
         if (!entry) continue;

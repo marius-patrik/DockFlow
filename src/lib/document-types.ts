@@ -30,7 +30,7 @@ export interface TiptapNode {
   type: string;
   attrs?: Record<string, unknown>;
   content?: TiptapNode[];
-  text?: string;
+  text?: string | undefined;
   marks?: Array<{ type: string; attrs?: Record<string, unknown> }>;
 }
 
@@ -38,7 +38,7 @@ export interface PdfFormField {
   name: string;
   type: 'text' | 'checkbox' | 'radio' | 'dropdown' | 'option-list' | 'other';
   value: string;
-  options?: string[];
+  options?: string[] | undefined;
   readOnly: boolean;
 }
 

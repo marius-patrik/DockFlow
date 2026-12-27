@@ -127,7 +127,11 @@ function installCookiePersistence() {
   if (cookieListenerInstalled || !('serviceWorker' in navigator)) return;
   cookieListenerInstalled = true;
   navigator.serviceWorker.addEventListener('message', (event) => {
-    const data = event.data as { type?: string; profile?: string; dump?: string } | null;
+    const data = event.data as {
+      type?: string | undefined;
+      profile?: string;
+      dump?: string;
+    } | null;
     if (data?.type === 'dockflow-browser:cookies' && data.profile === 'normal') {
       try {
         if (data.dump) localStorage.setItem(COOKIE_STORAGE_KEY, data.dump);
@@ -311,9 +315,9 @@ function dockviewApi(): DockviewLike | null {
 
 export interface OpenBrowserTabOptions {
   url?: string;
-  private?: boolean;
+  private?: boolean | undefined;
   title?: string;
-  id?: string;
+  id?: string | undefined;
 }
 
 /**

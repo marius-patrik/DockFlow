@@ -10,6 +10,7 @@ import {
   reviewState,
   summariseAnnotations,
 } from '../lib/github-pr-readiness';
+import { omitUndefined } from '../lib/omit-undefined';
 import { githubClient, ownerRepoInput, runGithub } from './github';
 import { protectedProcedure } from './procedure';
 
@@ -282,12 +283,14 @@ export const githubPrReadinessProcedures = {
     .mutation(async ({ ctx, input }) => {
       const octokit = await githubClient(ctx.headers, ctx.session.user.id);
       const { data } = await runGithub(() =>
-        octokit.rest.pulls.updateBranch({
-          owner: input.owner,
-          repo: input.repo,
-          pull_number: input.number,
-          expected_head_sha: input.expectedHeadSha,
-        }),
+        octokit.rest.pulls.updateBranch(
+          omitUndefined({
+            owner: input.owner,
+            repo: input.repo,
+            pull_number: input.number,
+            expected_head_sha: input.expectedHeadSha,
+          }),
+        ),
       );
       return { message: data.message, url: data.url };
     }),

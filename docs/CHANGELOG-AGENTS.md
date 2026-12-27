@@ -2966,3 +2966,10 @@ Older entries: `docs/maintenance-log-archive.md`.
   (422 → 36-line barrel) one function per file into
   `src/lib/keychain-passkey/`; behaviour identical, importers
   untouched; new unit tests 5/5 + keychain-bridge-smoke ok.
+- 2026-12-27: strict exact-optional slice 6: diagnostics-targeted
+  widening across model/props types (incl. multiline/nested members),
+  PartialUndefined patch inputs, omitUndefined at Octokit/three.js
+  boundaries, ProfileDiffView ALL_FIELDS import fixed. Measured
+  437 -> 395 diagnostics, zero TS2375/TS2379 remaining; baseline
+  shrunk 437 -> 395. Unit tests omit-undefined/insert-tables/styles/
+  geometry-probe/illustrator-lifecycle/image-workspace 57/57.

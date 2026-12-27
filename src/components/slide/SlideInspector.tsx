@@ -51,7 +51,7 @@ function Num({
 }: {
   label: string;
   value: number;
-  step?: number;
+  step?: number | undefined;
   onChange: (v: number) => void;
 }) {
   return (

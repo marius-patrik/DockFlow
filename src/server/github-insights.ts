@@ -95,7 +95,7 @@ function mapPackage(pkg: {
   html_url?: string;
   created_at?: string;
   updated_at?: string;
-  owner?: { login?: string; avatar_url?: string } | null;
+  owner?: { login?: string; avatar_url?: string } | null | undefined;
   repository?: { full_name?: string; html_url?: string } | null;
 }) {
   return {

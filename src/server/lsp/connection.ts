@@ -6,11 +6,11 @@
 
 export interface JsonRpcMessage {
   jsonrpc: '2.0';
-  id?: number | string;
+  id?: number | string | undefined;
   method?: string | undefined;
   params?: unknown;
   result?: unknown | undefined;
-  error?: { code: number; message: string; data?: unknown };
+  error?: { code: number; message: string; data?: unknown | undefined } | undefined;
 }
 
 const MAX_MESSAGE_BYTES = 64 * 1024 * 1024;

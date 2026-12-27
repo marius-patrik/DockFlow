@@ -151,7 +151,7 @@ export interface BlenderCurve {
  * control net evaluated server-side by evaluate-surface.ts. Points are
  * row-major: index = v * pointsU + u. */
 export interface BlenderSurfacePoint {
-  id?: string;
+  id?: string | undefined;
   co: Vec3;
   /** Rational weight; higher pulls the surface toward the point. */
   weight: number;
@@ -365,7 +365,7 @@ export type VolumeDisplay = 'mesh' | 'wire' | 'bounds' | 'slice';
  * component for vector (3) and colour (3) grids. `background` is the
  * value outside the stored domain (OpenVDB background value). */
 export interface BlenderVolumeGrid {
-  id?: string;
+  id?: string | undefined;
   name: string;
   type: VolumeGridType;
   background: number;
@@ -421,14 +421,14 @@ export type PointAttributeValue = number | boolean | Vec3 | string;
  * attribute equivalent: one value per point, typed. Colour values
  * are #rrggbb, vector values Vec3. */
 export interface BlenderPointAttribute {
-  id?: string;
+  id?: string | undefined;
   name: string;
   type: PointAttributeType;
   values: PointAttributeValue[];
 }
 
 export interface BlenderCloudPoint {
-  id?: string;
+  id?: string | undefined;
   co: Vec3;
   /** Point radius (Blender point radius attribute), world units. */
   radius: number;
@@ -550,8 +550,8 @@ export interface BlenderConstraint {
   influence: number;
   axes: [boolean, boolean, boolean];
   targetId: string | null;
-  min?: Vec3;
-  max?: Vec3;
+  min?: Vec3 | undefined;
+  max?: Vec3 | undefined;
 }
 
 export interface BlenderObject {
@@ -564,7 +564,7 @@ export interface BlenderObject {
   curve?: BlenderCurve;
   surface?: BlenderSurface;
   metaball?: BlenderMetaball;
-  text?: BlenderText;
+  text?: BlenderText | undefined;
   lattice?: BlenderLattice;
   empty?: BlenderEmpty;
   light?: BlenderLight;
@@ -574,7 +574,7 @@ export interface BlenderObject {
   pointCloud?: BlenderPointCloud;
   /** Imported glTF asset id for kind 'mesh'. */
   assetId?: string;
-  parentId?: string | null;
+  parentId?: string | null | undefined;
   transform: BlenderTransform;
   modifiers?: BlenderModifier[];
   constraints?: BlenderConstraint[];

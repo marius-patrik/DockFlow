@@ -138,7 +138,7 @@ export function cyclePanelDockState(state: PanelDockState): PanelDockState {
 /** Custom toolbar editing: add/remove/reorder tool ids. */
 export function editCustomToolbar(
   toolbar: string[],
-  op: { add?: string; remove?: string; move?: { id: string; to: number } },
+  op: { add?: string; remove?: string | undefined; move?: { id: string; to: number } },
 ): string[] {
   let next = [...toolbar];
   if (op.add && !next.includes(op.add)) next.push(op.add);

@@ -1,3 +1,4 @@
+import { omitUndefined, type PartialUndefined } from '../omit-undefined';
 import {
   type Artboard,
   defaultAppearance,
@@ -89,7 +90,7 @@ export const activeArtboard = (doc: VectorDocument): Artboard =>
 /** Create by drag rect or preset click (placed right of existing boards). */
 export function createArtboard(
   doc: VectorDocument,
-  spec: { rect?: Rect; preset?: string; name?: string },
+  spec: { rect?: Rect | undefined; preset?: string | undefined; name?: string | undefined },
 ): VectorDocument {
   if (doc.artboards.length >= MAX_ARTBOARDS) return doc;
   const preset = allArtboardPresets(doc).find((p) => p.name === spec.preset);
@@ -121,7 +122,10 @@ export function createArtboard(
 export function duplicateArtboard(
   doc: VectorDocument,
   id: string,
-  options: { copyArtwork?: boolean; offset?: { x: number; y: number } } = {},
+  options: {
+    copyArtwork?: boolean | undefined;
+    offset?: { x: number; y: number } | undefined;
+  } = {},
 ): VectorDocument {
   const board = doc.artboards.find((b) => b.id === id);
   if (!board || doc.artboards.length >= MAX_ARTBOARDS) return doc;
@@ -164,14 +168,17 @@ export function deleteArtboard(
 export function updateArtboard(
   doc: VectorDocument,
   id: string,
-  patch: Partial<Artboard> & { referencePoint?: number; constrainProportions?: boolean },
+  patch: PartialUndefined<Artboard> & {
+    referencePoint?: number | undefined;
+    constrainProportions?: boolean | undefined;
+  },
 ): VectorDocument {
   const next = cloneDoc(doc);
   const board = next.artboards.find((b) => b.id === id);
   if (!board) return doc;
   const { referencePoint = 0, constrainProportions, ...fields } = patch;
   const old = { ...board };
-  Object.assign(board, fields);
+  Object.assign(board, omitUndefined(fields));
   board.width = Math.max(1, board.width);
   board.height = Math.max(1, board.height);
   if (constrainProportions && fields.width !== undefined && fields.height === undefined)
@@ -213,10 +220,10 @@ export function reorderArtboard(doc: VectorDocument, id: string, toIndex: number
 export function rearrangeArtboards(
   doc: VectorDocument,
   options: {
-    layout?: 'row' | 'column';
-    columns?: number;
-    spacing?: number;
-    moveArtwork?: boolean;
+    layout?: 'row' | 'column' | undefined;
+    columns?: number | undefined;
+    spacing?: number | undefined;
+    moveArtwork?: boolean | undefined;
   } = {},
 ): VectorDocument {
   const spacing = options.spacing ?? 40;
@@ -331,8 +338,8 @@ export function snapArtboard(
   others: Rect[],
   options: {
     guides?: { orientation: 'horizontal' | 'vertical'; position: number }[];
-    grid?: number;
-    threshold?: number;
+    grid?: number | undefined;
+    threshold?: number | undefined;
   } = {},
 ): Rect {
   const threshold = options.threshold ?? 6;
@@ -492,7 +499,11 @@ export function layerTree(doc: VectorDocument, selectedIds: string[] = []): Laye
 const LAYER_COLORS = ['#4f8ff7', '#e03131', '#2f9e44', '#f08c00', '#7048e8', '#e64980', '#0ca678'];
 export function createLayer(
   doc: VectorDocument,
-  options: { name?: string; parentId?: string; template?: boolean } = {},
+  options: {
+    name?: string | undefined;
+    parentId?: string | undefined;
+    template?: boolean | undefined;
+  } = {},
 ): VectorDocument {
   const next = cloneDoc(doc);
   const layer = defaultLayer(
@@ -516,12 +527,12 @@ export function createLayer(
 export function updateLayer(
   doc: VectorDocument,
   id: string,
-  patch: Partial<LayerDef>,
+  patch: PartialUndefined<LayerDef>,
 ): VectorDocument {
   const next = cloneDoc(doc);
   const layer = next.layers.find((l) => l.id === id);
   if (!layer) return doc;
-  Object.assign(layer, patch);
+  Object.assign(layer, omitUndefined(patch));
   layer.dimImages = Math.max(0, Math.min(100, layer.dimImages));
   if (layer.template) layer.print = false;
   return next;

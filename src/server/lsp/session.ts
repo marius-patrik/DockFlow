@@ -257,11 +257,11 @@ export class LspSession {
   private async onServerRequest(method: string, params: unknown): Promise<unknown> {
     switch (method) {
       case 'workspace/configuration': {
-        const items = (params as { items?: unknown[] })?.items ?? [];
+        const items = (params as { items?: unknown[] | undefined })?.items ?? [];
         return items.map(() => ({}));
       }
       case 'workspace/applyEdit':
-        return this.applyWorkspaceEdit(params as { edit?: WorkspaceEditLike });
+        return this.applyWorkspaceEdit(params as { edit?: WorkspaceEditLike | undefined });
       case 'client/registerCapability':
       case 'client/unregisterCapability':
       case 'window/workDoneProgress/create':
@@ -427,8 +427,8 @@ export class LspSession {
       const report = await this.connection.request<{
         kind: string;
         resultId?: string;
-        items?: Diagnostic[];
-        relatedDocuments?: Record<string, { kind: string; items?: Diagnostic[] }>;
+        items?: Diagnostic[] | undefined;
+        relatedDocuments?: Record<string, { kind: string; items?: Diagnostic[] | undefined }>;
       }>('textDocument/diagnostic', {
         textDocument: { uri: doc.uri },
         identifier: provider.identifier,
@@ -562,8 +562,8 @@ export class LspSession {
    * disk. Every path is workspace-checked before anything applies.
    */
   async applyWorkspaceEdit(params: {
-    edit?: WorkspaceEditLike;
-    label?: string;
+    edit?: WorkspaceEditLike | undefined;
+    label?: string | undefined;
   }): Promise<{ applied: boolean; failureReason?: string }> {
     const operations = workspaceEditOperations(params.edit);
     if (this.remote) return this.applyWorkspaceEditRemote(operations, params);
@@ -658,7 +658,7 @@ export class LspSession {
   /** applyEdit broker on an SSH host: closed files edit remotely. */
   private async applyWorkspaceEditRemote(
     operations: ReturnType<typeof workspaceEditOperations>,
-    params: { edit?: WorkspaceEditLike; label?: string },
+    params: { edit?: WorkspaceEditLike | undefined; label?: string | undefined },
   ): Promise<{ applied: boolean; failureReason?: string }> {
     for (const operation of operations) {
       const uris =
@@ -742,7 +742,7 @@ export class LspSession {
   private async applyTextEdits(
     uri: string,
     edits: { range: NonNullable<TextChangeLike['range']>; newText: string }[],
-    params: { edit?: WorkspaceEditLike; label?: string },
+    params: { edit?: WorkspaceEditLike | undefined; label?: string | undefined },
   ): Promise<string | null> {
     const abs = fileUriToPath(uri) as string;
     const open = this.documents.get(documentKey(uri));
@@ -811,9 +811,9 @@ export class LspSession {
 
   /** WS layer forwards editor responses (id, no method) here. */
   handleEditorResponse(message: {
-    id?: unknown;
+    id?: unknown | undefined;
     result?: unknown | undefined;
-    error?: { message?: string };
+    error?: { message?: string } | undefined;
   }): boolean {
     if (typeof message.id !== 'string') return false;
     const pending = this.pendingEditorRequests.get(message.id);

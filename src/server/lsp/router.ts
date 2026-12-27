@@ -280,7 +280,7 @@ export const lspRouter = t.router({
     const { result } = await positionTool(ctx.session.user.id, 'textDocument/completion', input, {
       context: { triggerKind: 1 },
     });
-    const list = (result as { items?: unknown[] } | unknown[] | null) ?? [];
+    const list = (result as { items?: unknown[] | undefined } | unknown[] | null) ?? [];
     const items = Array.isArray(list) ? list : (list.items ?? []);
     return {
       total: items.length,

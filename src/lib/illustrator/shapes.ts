@@ -242,7 +242,7 @@ export function liveShapeSubpaths(node: ShapeNode): Subpath[] {
 export function dragShapeBounds(
   start: Vec,
   end: Vec,
-  options: { fromCentre?: boolean; constrain?: boolean } = {},
+  options: { fromCentre?: boolean | undefined; constrain?: boolean | undefined } = {},
 ): { x: number; y: number; width: number; height: number } {
   let dx = end.x - start.x;
   let dy = end.y - start.y;
@@ -279,37 +279,37 @@ export function constrainAngle(start: Vec, end: Vec, baseAngle = 0): Vec {
 
 export interface ShapeSpec {
   kind: PrimitiveKind;
-  x?: number;
-  y?: number;
-  width?: number;
-  height?: number;
-  sides?: number;
-  cornerRadius?: number;
-  cornerRadii?: [number, number, number, number];
-  cornerTypes?: LiveShape['cornerTypes'];
-  pieStart?: number;
-  pieEnd?: number;
-  starInnerRatio?: number;
-  rotation?: number;
+  x?: number | undefined;
+  y?: number | undefined;
+  width?: number | undefined;
+  height?: number | undefined;
+  sides?: number | undefined;
+  cornerRadius?: number | undefined;
+  cornerRadii?: [number, number, number, number] | undefined;
+  cornerTypes?: LiveShape['cornerTypes'] | undefined;
+  pieStart?: number | undefined;
+  pieEnd?: number | undefined;
+  starInnerRatio?: number | undefined;
+  rotation?: number | undefined;
   /** Line/arc dialog values. */
-  length?: number;
-  angle?: number;
-  filled?: boolean;
+  length?: number | undefined;
+  angle?: number | undefined;
+  filled?: boolean | undefined;
   /** Spiral dialog values. */
-  decay?: number;
-  segments?: number;
-  style?: 'clockwise' | 'counterclockwise';
+  decay?: number | undefined;
+  segments?: number | undefined;
+  style?: 'clockwise' | 'counterclockwise' | undefined;
   /** Grid dialog values. */
-  rows?: number;
-  columns?: number;
-  skew?: number;
-  useOutsideAsFrame?: boolean;
-  concentricDividers?: number;
-  radialDividers?: number;
+  rows?: number | undefined;
+  columns?: number | undefined;
+  skew?: number | undefined;
+  useOutsideAsFrame?: boolean | undefined;
+  concentricDividers?: number | undefined;
+  radialDividers?: number | undefined;
   /** Flare dialog values. */
-  haloRadius?: number;
-  rings?: number;
-  rays?: number;
+  haloRadius?: number | undefined;
+  rings?: number | undefined;
+  rays?: number | undefined;
 }
 
 const KIND_SHAPE: Partial<Record<PrimitiveKind, ShapeNode['shape']>> = {
@@ -615,7 +615,7 @@ export function shapeProperties(node: ShapeNode): Record<string, number | string
 /** Patch live parameters (widget/numeric edits); shape stays live. */
 export function updateLiveShape(
   node: ShapeNode,
-  patch: Partial<LiveShape> & { sides?: number },
+  patch: Partial<LiveShape> & { sides?: number | undefined },
 ): ShapeNode {
   const { sides, ...livePatch } = patch;
   let radii = livePatch.cornerRadii ?? node.live?.cornerRadii;
@@ -634,11 +634,11 @@ export function updateLiveShape(
 export function transformLiveShape(
   node: ShapeNode,
   transform: {
-    scaleX?: number;
-    scaleY?: number;
-    rotate?: number;
-    reflectX?: boolean;
-    reflectY?: boolean;
+    scaleX?: number | undefined;
+    scaleY?: number | undefined;
+    rotate?: number | undefined;
+    reflectX?: boolean | undefined;
+    reflectY?: boolean | undefined;
   },
 ): ShapeNode {
   const scaleX = transform.scaleX ?? 1;

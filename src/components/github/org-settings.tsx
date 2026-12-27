@@ -184,7 +184,7 @@ function OrgAuditLog({ org }: { org: string }) {
   const trpc = useTRPC();
   const [actor, setActor] = useState('');
   const [action, setAction] = useState('');
-  const [applied, setApplied] = useState<{ actor?: string; action?: string }>({});
+  const [applied, setApplied] = useState<{ actor?: string | undefined; action?: string }>({});
   const audit = useQuery(
     trpc.integrations.githubOrgAuditLog.queryOptions({ org, ...applied, perPage: 50 }),
   );

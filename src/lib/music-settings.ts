@@ -136,7 +136,7 @@ export function normaliseSections(
         typeof entry === 'string'
           ? entry
           : entry && typeof entry === 'object'
-            ? String((entry as { id?: unknown }).id ?? '')
+            ? String((entry as { id?: unknown | undefined }).id ?? '')
             : '';
       if (!known.includes(id) || out.some((s) => s.id === id)) continue;
       const visible =
@@ -220,7 +220,7 @@ export function resolveMusicSettings(values: Record<string, unknown>): MusicSett
 export interface NetworkState {
   saveData?: boolean;
   effectiveType?: string;
-  type?: string;
+  type?: string | undefined;
 }
 
 /** Metered = save-data, cellular, or a slow effective connection type. */
@@ -246,7 +246,7 @@ export function musicStreamUrl(trackId: number, qualityTier: MusicQuality): stri
 }
 
 /** Explicit-content filter over title/album markers (enrichment badge). */
-export function filterExplicit<T extends { title: string; album?: string | null }>(
+export function filterExplicit<T extends { title: string; album?: string | null | undefined }>(
   tracks: readonly T[],
   enabled: boolean,
 ): T[] {
@@ -278,7 +278,7 @@ export function parseCustomEqPresets(value: unknown): CustomEqPreset[] {
   const out: CustomEqPreset[] = [];
   for (const entry of raw) {
     if (!entry || typeof entry !== 'object') continue;
-    const name = String((entry as { name?: unknown }).name ?? '')
+    const name = String((entry as { name?: unknown | undefined }).name ?? '')
       .trim()
       .slice(0, 60);
     const gains = (entry as { gains?: unknown }).gains;
@@ -326,7 +326,8 @@ export function parseScrobbleServices(value: unknown): ScrobbleService[] {
   const list = Array.isArray(raw) ? raw : [];
   return SCROBBLE_SERVICES.map((id) => {
     const entry = list.find(
-      (item) => item && typeof item === 'object' && (item as { id?: unknown }).id === id,
+      (item) =>
+        item && typeof item === 'object' && (item as { id?: unknown | undefined }).id === id,
     ) as Record<string, unknown> | undefined;
     return {
       id,

@@ -715,7 +715,12 @@ export function generativePixels(
 export async function aiGenerativeFill(
   doc: ImageDocument,
   prompt: string,
-  options: { seed?: number; variations?: number; referenceLayerId?: string; remove?: boolean } = {},
+  options: {
+    seed?: number | undefined;
+    variations?: number;
+    referenceLayerId?: string | undefined;
+    remove?: boolean | undefined;
+  } = {},
 ): Promise<ImageLayer> {
   const guard = promptGuardrail(prompt);
   if (!guard.allowed) throw new Error(guard.reason);
@@ -781,7 +786,7 @@ export async function aiGenerativeExpand(
   doc: ImageDocument,
   prompt: string,
   expand: { left: number; top: number; right: number; bottom: number },
-  seed?: number,
+  seed?: number | undefined,
 ): Promise<ImageLayer> {
   const guard = promptGuardrail(prompt);
   if (!guard.allowed) throw new Error(guard.reason);
@@ -868,7 +873,11 @@ export function recordProvenance(
   doc: ImageDocument,
   operation: string,
   modelId: string,
-  extra: { prompt?: string; seed?: number; generated?: boolean } = {},
+  extra: {
+    prompt?: string | undefined;
+    seed?: number | undefined;
+    generated?: boolean | undefined;
+  } = {},
 ): ProvenanceRecord {
   const model = AI_MODELS.find((m) => m.id === modelId) ?? AI_MODELS[0]!;
   const prev = doc.provenance?.at(-1)?.hash ?? 'dockflow-genesis';

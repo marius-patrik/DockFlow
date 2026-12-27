@@ -196,7 +196,7 @@ export function buildActivityFeed(input: {
     showRecentPlays: boolean;
   }>;
   blockedUserIds: ReadonlySet<string>;
-  limit?: number;
+  limit?: number | undefined;
 }): ActivityEntry[] {
   const entries: ActivityEntry[] = [];
   for (const share of input.shares) {

@@ -231,9 +231,9 @@ export function KeychainBridgeHost() {
     // Credentials protocol: BrowserPanel relays inject.js requests.
     const onCredentialsRequest = (event: Event) => {
       const detail = (event as CustomEvent).detail as {
-        id?: unknown;
+        id?: unknown | undefined;
         operation?: unknown;
-        options?: unknown;
+        options?: unknown | undefined;
         iframe?: HTMLIFrameElement | null;
       } | null;
       if (!detail || typeof detail.id !== 'string') return;

@@ -10,12 +10,12 @@ export const MUSIC_STATS_PERIODS = ['7d', '30d', '90d', '365d', 'all'] as const;
 export type MusicStatsPeriod = (typeof MUSIC_STATS_PERIODS)[number];
 
 export interface MusicHistoryEntryLike {
-  id?: number;
+  id?: number | undefined;
   trackId: number | null;
   title: string;
   artist: string;
   album: string;
-  contextLabel?: string;
+  contextLabel?: string | undefined;
   playedAt: Date | string;
 }
 
@@ -64,7 +64,7 @@ export function musicStatsPeriodStart(period: MusicStatsPeriod, now: number): nu
 
 export function filterMusicHistory<T extends MusicHistoryEntryLike>(
   entries: readonly T[],
-  options: { period?: MusicStatsPeriod; query?: string; now?: number } = {},
+  options: { period?: MusicStatsPeriod; query?: string; now?: number | undefined } = {},
 ): T[] {
   const now = options.now ?? Date.now();
   const start = musicStatsPeriodStart(options.period ?? 'all', now);

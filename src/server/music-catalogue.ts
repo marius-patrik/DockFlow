@@ -124,7 +124,9 @@ export async function searchCatalogue(query: string, limit = 25): Promise<Catalo
     fetchJson<{ recordings?: MbRecording[] }>(
       `https://musicbrainz.org/ws/2/recording/?query=${q}&fmt=json&limit=${limit}`,
     ),
-    fetchJson<{ data?: DeezerTrack[] }>(`https://api.deezer.com/search?q=${q}&limit=${limit}`),
+    fetchJson<{ data?: DeezerTrack[] | undefined }>(
+      `https://api.deezer.com/search?q=${q}&limit=${limit}`,
+    ),
     fetchJson<{ results?: ItunesTrack[] }>(
       `https://itunes.apple.com/search?term=${q}&entity=song&limit=${limit}`,
     ),

@@ -28,9 +28,9 @@ export function ProjectList({
   repo: initialRepo,
   navigate,
 }: {
-  scope?: Scope;
-  owner?: string;
-  repo?: string;
+  scope?: Scope | undefined;
+  owner?: string | undefined;
+  repo?: string | undefined;
   navigate: Navigate;
 }) {
   const trpc = useTRPC();

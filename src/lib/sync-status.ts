@@ -34,7 +34,7 @@ export function reportSyncFailure(error: unknown): void {
   inFlight = Math.max(0, inFlight - 1);
   const code =
     typeof error === 'object' && error !== null && 'data' in error
-      ? (error as { data?: { code?: string } }).data?.code
+      ? (error as { data?: { code?: string } | undefined }).data?.code
       : undefined;
   const message = error instanceof Error ? error.message : String(error ?? '');
   emit(code === 'CONFLICT' || /conflict/i.test(message) ? 'conflict' : 'offline');

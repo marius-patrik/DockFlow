@@ -40,6 +40,7 @@ import {
   type TraceOptions,
   tracePixels,
 } from '../lib/illustrator/trace';
+import type { PartialUndefined } from '../lib/omit-undefined';
 import { jsonObjectWithinBytes } from './bounded-json';
 import { protectedProcedure } from './procedure';
 
@@ -237,7 +238,7 @@ export const illustratorAutomationProcedures = {
           base64: match?.[2] ?? '',
         };
       }
-      const patch: Partial<Extract<VectorNode, { kind: 'image' }>> =
+      const patch: PartialUndefined<Extract<VectorNode, { kind: 'image' }>> =
         input.action === 'relink'
           ? {
               linkPath: input.linkPath,

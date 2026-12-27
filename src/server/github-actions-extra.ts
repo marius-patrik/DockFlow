@@ -7,6 +7,7 @@ import {
   summariseWorkflowYaml,
   validateWorkflowYaml,
 } from '../lib/github-actions';
+import { omitUndefined } from '../lib/omit-undefined';
 import { githubClient, ownerRepoInput, runGithub } from './github';
 import { protectedProcedure } from './procedure';
 
@@ -38,12 +39,14 @@ export const githubActionsExtraProcedures = {
     .query(async ({ ctx, input }) => {
       const octokit = await githubClient(ctx.headers, ctx.session.user.id);
       const { data } = await runGithub(() =>
-        octokit.rest.repos.getContent({
-          owner: input.owner,
-          repo: input.repo,
-          path: input.path,
-          ref: input.ref,
-        }),
+        octokit.rest.repos.getContent(
+          omitUndefined({
+            owner: input.owner,
+            repo: input.repo,
+            path: input.path,
+            ref: input.ref,
+          }),
+        ),
       );
       if (Array.isArray(data) || data.type !== 'file' || !('content' in data))
         throw new TRPCError({ code: 'NOT_FOUND', message: 'Workflow file not found.' });
@@ -78,15 +81,17 @@ export const githubActionsExtraProcedures = {
         throw new TRPCError({ code: 'BAD_REQUEST', message: problems.join(' ') });
       const octokit = await githubClient(ctx.headers, ctx.session.user.id);
       const { data } = await runGithub(() =>
-        octokit.rest.repos.createOrUpdateFileContents({
-          owner: input.owner,
-          repo: input.repo,
-          path: input.path,
-          message: input.message,
-          content: Buffer.from(input.yaml, 'utf8').toString('base64'),
-          branch: input.branch,
-          sha: input.sha,
-        }),
+        octokit.rest.repos.createOrUpdateFileContents(
+          omitUndefined({
+            owner: input.owner,
+            repo: input.repo,
+            path: input.path,
+            message: input.message,
+            content: Buffer.from(input.yaml, 'utf8').toString('base64'),
+            branch: input.branch,
+            sha: input.sha,
+          }),
+        ),
       );
       return {
         path: input.path,

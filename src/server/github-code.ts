@@ -461,12 +461,14 @@ export const githubCodeProcedures = {
   githubFilePreviewBytes: protectedProcedure.input(fileInput).query(async ({ ctx, input }) => {
     const octokit = await githubClient(ctx.headers, ctx.session.user.id);
     const { data } = await runGithub(() =>
-      octokit.rest.repos.getContent({
-        owner: input.owner,
-        repo: input.repo,
-        path: input.path,
-        ref: input.ref,
-      }),
+      octokit.rest.repos.getContent(
+        omitUndefined({
+          owner: input.owner,
+          repo: input.repo,
+          path: input.path,
+          ref: input.ref,
+        }),
+      ),
     );
     if (Array.isArray(data) || !('content' in data) || typeof data.content !== 'string')
       throw new TRPCError({ code: 'BAD_REQUEST', message: 'Path is not a readable file.' });

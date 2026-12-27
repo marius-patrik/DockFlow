@@ -171,7 +171,10 @@ export function buildOfflinePlan(tracks: OfflineTrackLike[], quality: OfflineQua
 /** navigator.connection snapshot → may we download now? Unknown
  *  connection info counts as unmetered (desktop browsers omit it). */
 export function connectionAllowsDownload(
-  connection: { saveData?: boolean; effectiveType?: string; type?: string } | null | undefined,
+  connection:
+    | { saveData?: boolean; effectiveType?: string; type?: string | undefined }
+    | null
+    | undefined,
   unmeteredOnly: boolean,
 ): boolean {
   if (!unmeteredOnly) return true;

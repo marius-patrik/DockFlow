@@ -173,9 +173,9 @@ interface RawStream {
   index: number;
   codec_type?: string;
   codec_name?: string;
-  width?: number;
-  height?: number;
-  channels?: number;
+  width?: number | undefined;
+  height?: number | undefined;
+  channels?: number | undefined;
   disposition?: { default?: number; forced?: number; attached_pic?: number };
   tags?: Record<string, string>;
 }

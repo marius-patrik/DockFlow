@@ -226,7 +226,7 @@ export interface CadRenderInput {
   /** Extra model rotation (turntable/animation), degrees around Z. */
   modelRotationDeg?: number | undefined;
   /** Trail line segments in model space. */
-  trailSegments?: Array<[Vec3 | undefined, Vec3]>;
+  trailSegments?: Array<[Vec3 | undefined, Vec3]> | undefined;
 }
 
 export interface CadRenderResult {
@@ -397,7 +397,7 @@ export async function renderCadScene(
     points: Array<{ x: number; y: number; depth: number }>;
     colour: Vec3;
     alpha: number;
-    uv?: Array<[number | undefined, number]>;
+    uv?: Array<[number | undefined, number]> | undefined;
     texture?: CadRenderTexture | undefined;
   }
   const triangles: ScreenTri[] = [];
@@ -408,7 +408,7 @@ export async function renderCadScene(
     world: [Vec3, Vec3, Vec3],
     appearance: CadAppearance,
     alphaScale: number,
-    uv?: Array<[number | undefined, number]>,
+    uv?: Array<[number | undefined, number]> | undefined,
     texture?: CadRenderTexture | undefined,
   ) => {
     const projected = world.map(project);

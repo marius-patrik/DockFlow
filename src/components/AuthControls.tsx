@@ -92,7 +92,11 @@ function useAvailableProviders() {
  * Signed out: a Sign in button. Signed in: avatar/name/email menu with
  * provider linking and sign out.
  */
-export function AccountMenu({ variant = 'sidebar' }: { variant?: 'sidebar' | 'bar' | 'activity' }) {
+export function AccountMenu({
+  variant = 'sidebar',
+}: {
+  variant?: 'sidebar' | 'bar' | 'activity' | undefined;
+}) {
   const { data: session, isPending } = useSession();
   const trpc = useTRPC();
   const [githubDialogOpen, setGithubDialogOpen] = useState(false);

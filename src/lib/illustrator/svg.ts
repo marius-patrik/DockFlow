@@ -560,7 +560,7 @@ function strokeAttrs(style: StrokeStyle): string {
 }
 export interface ExportSvgOptions {
   /** Render region (artboard/asset/slice export); default first artboard. */
-  viewBox?: { x: number; y: number; width: number; height: number };
+  viewBox?: { x: number; y: number; width: number; height: number } | undefined;
   /** Only these top-level nodes (asset export). */
   nodeIds?: string[] | undefined;
   /** Background rect colour (slice/matte background). */

@@ -18,14 +18,14 @@ import { useAppStore } from '@/store/app-store';
 /** True when a tRPC error is an auth failure (signed out / session expired). */
 export function isUnauthorized(error: unknown): boolean {
   if (!error || typeof error !== 'object') return false;
-  const candidate = error as { data?: { code?: string }; message?: string };
+  const candidate = error as { data?: { code?: string } | undefined; message?: string };
   return (
     candidate.data?.code === 'UNAUTHORIZED' ||
     candidate.message?.toLowerCase().includes('unauthorized') === true
   );
 }
 
-export function SignInRequired({ description }: { description?: string }) {
+export function SignInRequired({ description }: { description?: string | undefined }) {
   const { t } = useTranslation();
   const setAuthDialogOpen = useAppStore((state) => state.setAuthDialogOpen);
   return (
@@ -120,7 +120,7 @@ export function PanelError({
 }
 
 /** Shared panel loading state: labelled skeleton rows, never a bare block. */
-export function PanelLoading({ label }: { label?: string }) {
+export function PanelLoading({ label }: { label?: string | undefined }) {
   const { t } = useTranslation();
   const text = label ?? t('loadingPanel', { defaultValue: 'Loading…' });
   return (
@@ -145,7 +145,7 @@ export function PanelEmpty({
 }: {
   icon: ReactNode;
   title: string;
-  description?: string;
+  description?: string | undefined;
   /** Keyboard shortcut that performs the primary action, e.g. "⌘N". */
   shortcutHint?: string;
   children?: ReactNode;
@@ -173,7 +173,7 @@ export function PanelEmpty({
 
 /** One panel crashing must not take the whole app down. */
 export class PanelErrorBoundary extends Component<
-  { children?: ReactNode; label?: string },
+  { children?: ReactNode; label?: string | undefined },
   { error: Error | null }
 > {
   state: { error: Error | null } = { error: null };

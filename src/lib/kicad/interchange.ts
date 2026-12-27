@@ -190,7 +190,11 @@ export function importDxf(
 /** DXF export of board layers with units + origin header. */
 export function exportBoardDxf(
   board: Board,
-  options: { layers?: string[]; units?: 'mm' | 'inch'; origin?: [number, number] } = {},
+  options: {
+    layers?: string[] | undefined;
+    units?: 'mm' | 'inch' | undefined;
+    origin?: [number, number] | undefined;
+  } = {},
 ): OutputFile[] {
   const layers = options.layers ?? ['Edge.Cuts', 'F.Cu', 'B.Cu', 'F.SilkS', 'B.SilkS'];
   const unitScale = options.units === 'inch' ? 1 / 25.4 : 1;
@@ -678,7 +682,13 @@ export interface ImageImport {
 /** Read image dimensions from the header and scale to a board graphic. */
 export function importImageGraphic(
   bytes: Uint8Array,
-  options: { widthMm?: number; dpi?: number; layer?: string; x?: number; y?: number } = {},
+  options: {
+    widthMm?: number | undefined;
+    dpi?: number | undefined;
+    layer?: string | undefined;
+    x?: number | undefined;
+    y?: number | undefined;
+  } = {},
 ): ImageImport {
   const report = newReport('image graphic');
   let format: ImageImport['format'] | null = null;

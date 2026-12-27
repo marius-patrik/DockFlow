@@ -5,6 +5,7 @@ import {
   normaliseLinkedPullRequests,
   subIssueProgress,
 } from '../lib/github-issue-relations';
+import { omitUndefined } from '../lib/omit-undefined';
 import { bodyInput, githubClient, mapUser, ownerRepoInput, runGithub } from './github';
 import { protectedProcedure } from './procedure';
 
@@ -50,7 +51,7 @@ function mapIssueRef(issue: {
   state: string;
   html_url: string;
   repository_url?: string | undefined;
-  assignees?: Array<{ login: string; avatar_url: string }> | null;
+  assignees?: Array<{ login: string; avatar_url: string }> | null | undefined;
 }): IssueRef {
   return {
     id: Number(issue.id),
@@ -310,12 +311,14 @@ export const githubIssueRelationsProcedures = {
     .mutation(async ({ ctx, input }) => {
       const octokit = await githubClient(ctx.headers, ctx.session.user.id);
       const { data: created } = await runGithub(() =>
-        octokit.rest.issues.create({
-          owner: input.owner,
-          repo: input.repo,
-          title: input.title,
-          body: input.body || undefined,
-        }),
+        octokit.rest.issues.create(
+          omitUndefined({
+            owner: input.owner,
+            repo: input.repo,
+            title: input.title,
+            body: input.body || undefined,
+          }),
+        ),
       );
       const { data } = await runGithub(() =>
         octokit.rest.issues.addSubIssue({

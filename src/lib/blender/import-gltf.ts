@@ -6,12 +6,12 @@ import { type BlenderObject, identityTransform, type Vec3 } from './scene-types'
  * real geometry through three's GLTFLoader. */
 
 interface GltfNode {
-  name?: string;
+  name?: string | undefined;
   mesh?: number;
   camera?: number;
   translation?: number[];
-  rotation?: number[];
-  scale?: number[];
+  rotation?: number[] | undefined;
+  scale?: number[] | undefined;
   children?: number[];
 }
 
@@ -40,7 +40,7 @@ export function parseGltfJson(bytes: Buffer): { nodes?: GltfNode[]; scenes?: unk
     jsonText = bytes.toString('utf8');
   }
   const parsed = JSON.parse(jsonText) as {
-    asset?: { version?: string };
+    asset?: { version?: string | undefined };
     nodes?: GltfNode[];
     scenes?: unknown[];
   };

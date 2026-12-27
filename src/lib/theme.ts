@@ -19,9 +19,9 @@ export interface ThemeVariable {
   type: ThemeVarType;
   dark: string;
   light: string;
-  min?: number;
-  max?: number;
-  step?: number;
+  min?: number | undefined;
+  max?: number | undefined;
+  step?: number | undefined;
   unit?: string;
 }
 

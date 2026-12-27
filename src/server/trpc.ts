@@ -196,8 +196,8 @@ export const appRouter = t.router({
       const data = await providerFetch<{
         items?: Array<{
           id: string;
-          summary?: string;
-          start?: { dateTime?: string; date?: string };
+          summary?: string | undefined;
+          start?: { dateTime?: string; date?: string | undefined };
         }>;
       }>(`https://www.googleapis.com/calendar/v3/calendars/primary/events?${params}`, accessToken);
       return (data.items ?? []).map((event) => ({

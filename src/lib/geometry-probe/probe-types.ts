@@ -25,11 +25,11 @@ export interface ProbeInput {
   viewport: { width: number; height: number };
   regions: ProbeRegion[];
   /** `.dockflow-main-card` positioning box, when present. */
-  mainCard?: ProbeRect;
+  mainCard?: ProbeRect | undefined;
   /** Pinned surface (dock / activity bar) + its buttons, when present. */
-  pinned?: { kind: string; rect: ProbeRect; buttons: ProbeRect[] };
+  pinned?: { kind: string; rect: ProbeRect; buttons: ProbeRect[] } | undefined;
   /** `general.pinnedDockOffset` setting, for the floating dock. */
-  dockOffset?: number;
+  dockOffset?: number | undefined;
 }
 
 export type ProbeStatus = 'pass' | 'info' | 'warn' | 'fail';

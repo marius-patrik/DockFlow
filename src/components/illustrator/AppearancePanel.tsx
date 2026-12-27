@@ -98,9 +98,9 @@ function NumberField({
 }: {
   label: string;
   value: number;
-  min?: number;
-  max?: number;
-  step?: number;
+  min?: number | undefined;
+  max?: number | undefined;
+  step?: number | undefined;
   onChange: (value: number) => void;
 }) {
   return (

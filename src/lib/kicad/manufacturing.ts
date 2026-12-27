@@ -28,13 +28,13 @@ const FAB_LAYERS: Array<{ layer: string; suffix: string; fileFunction: string }>
 ];
 
 export interface GerberPlotOptions {
-  units?: 'mm' | 'inch';
+  units?: 'mm' | 'inch' | undefined;
   /** Decimal places in coordinates (KiCad 5 or 6); integer digits follow. */
-  decimalPlaces?: 5 | 6;
+  decimalPlaces?: 5 | 6 | undefined;
   /** Emit an aperture macro for roundrect pads instead of a rectangle. */
-  apertureMacros?: boolean;
+  apertureMacros?: boolean | undefined;
   /** Plot origin offset in mm, subtracted from every coordinate. */
-  origin?: [number, number];
+  origin?: [number, number] | undefined;
 }
 const gerberCoord = (value: number, options: GerberPlotOptions) => {
   const decimals = options.decimalPlaces ?? 6;
@@ -292,10 +292,10 @@ function drillHoles(board: Board): DrillHole[] {
 }
 
 export interface ExcellonOptions {
-  units?: 'mm' | 'inch';
-  zeros?: 'decimal' | 'suppress-leading' | 'suppress-trailing';
-  origin?: [number, number];
-  minimalHeader?: boolean;
+  units?: 'mm' | 'inch' | undefined;
+  zeros?: 'decimal' | 'suppress-leading' | 'suppress-trailing' | undefined;
+  origin?: [number, number] | undefined;
+  minimalHeader?: boolean | undefined;
 }
 function excellon(
   holes: DrillHole[],

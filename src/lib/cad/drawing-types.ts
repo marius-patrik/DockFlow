@@ -26,7 +26,7 @@ export interface CadDrawingRevision {
   rev: string;
   date: string;
   description: string;
-  author?: string;
+  author?: string | undefined;
   approvedBy?: string;
 }
 
@@ -104,31 +104,37 @@ export interface CadDrawingView {
   centreLines?: boolean | undefined;
   sketchOverlay?: boolean | undefined;
   section?: CadDrawingSection | undefined;
-  detail?: {
-    shape: 'circle' | 'rectangle';
-    /** Boundary centre in model space. */
-    centre: [number, number, number];
-    radiusMm?: number | undefined;
-    widthMm?: number | undefined;
-    heightMm?: number | undefined;
-    label: string;
-  };
-  break?: {
-    axis: 'horizontal' | 'vertical';
-    fromMm: number;
-    toMm: number;
-    gapMm?: number | undefined;
-    style: 'straight' | 'curved' | 'zigzag';
-  };
-  exploded?: {
-    factor: number;
-    /** Per-instance extra offset in model mm. */
-    offsets?: Record<string, [number, number, number]> | undefined;
-    /** Storyboard (§15) driving the explode factor at a time. */
-    storyboardId?: string | undefined;
-    storyboardTimeSec?: number | undefined;
-  };
-  flatPattern?: { bendAnnotations?: boolean };
+  detail?:
+    | {
+        shape: 'circle' | 'rectangle';
+        /** Boundary centre in model space. */
+        centre: [number, number, number];
+        radiusMm?: number | undefined;
+        widthMm?: number | undefined;
+        heightMm?: number | undefined;
+        label: string;
+      }
+    | undefined;
+  break?:
+    | {
+        axis: 'horizontal' | 'vertical';
+        fromMm: number;
+        toMm: number;
+        gapMm?: number | undefined;
+        style: 'straight' | 'curved' | 'zigzag';
+      }
+    | undefined;
+  exploded?:
+    | {
+        factor: number;
+        /** Per-instance extra offset in model mm. */
+        offsets?: Record<string, [number, number, number]> | undefined;
+        /** Storyboard (§15) driving the explode factor at a time. */
+        storyboardId?: string | undefined;
+        storyboardTimeSec?: number | undefined;
+      }
+    | undefined;
+  flatPattern?: { bendAnnotations?: boolean | undefined } | undefined;
 }
 
 export type CadDrawingDimensionKind =
@@ -167,7 +173,7 @@ export interface CadDrawingDimension {
   suffix?: string;
   /** Manual value override; flagged on the drawing when set. */
   overrideValue?: string;
-  tolerance?: CadDrawingTolerance;
+  tolerance?: CadDrawingTolerance | undefined;
   /** Decimal places for the rendered value. */
   precision?: number;
 }

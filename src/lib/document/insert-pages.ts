@@ -142,7 +142,7 @@ export interface CoverBlock {
   attrs?: Record<string, unknown>;
   content?: Array<{
     type: string;
-    text?: string;
+    text?: string | undefined;
     marks?: Array<{ type: string; attrs?: Record<string, unknown> }>;
   }>;
 }

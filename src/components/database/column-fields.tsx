@@ -23,11 +23,11 @@ export function ColumnFields({
   engine: Engine;
   value: NewColumn;
   onChange: (next: NewColumn) => void;
-  showPrimaryKey?: boolean;
+  showPrimaryKey?: boolean | undefined;
   /** DOM id for the name field (form summary focus target). */
-  nameId?: string;
+  nameId?: string | undefined;
   /** Inline name error after a failed submit (UX phase 31). */
-  nameError?: string;
+  nameError?: string | undefined;
 }) {
   return (
     <div className="grid gap-3">

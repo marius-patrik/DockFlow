@@ -388,7 +388,13 @@ function MarketplaceTab({ navigate }: { navigate: Navigate }) {
 }
 
 /** Explore: trending, topics browse and Marketplace listings, in-app. */
-export function ExploreView({ section, navigate }: { section?: string; navigate: Navigate }) {
+export function ExploreView({
+  section,
+  navigate,
+}: {
+  section?: string | undefined;
+  navigate: Navigate;
+}) {
   const [tab, setTab] = useState(section ?? 'trending');
   return (
     <ScrollArea className="min-h-0 flex-1">

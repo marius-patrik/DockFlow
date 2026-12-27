@@ -181,7 +181,7 @@ function stockSvg(asset: StockAsset, width: number, height: number, watermark: b
 
 export async function renderStockAsset(
   asset: StockAsset,
-  options: { width?: number; height?: number; watermark?: boolean } = {},
+  options: { width?: number | undefined; height?: number; watermark?: boolean } = {},
 ): Promise<Buffer> {
   const width = Math.min(2400, Math.max(16, Math.floor(options.width ?? 1200)));
   const height = Math.min(

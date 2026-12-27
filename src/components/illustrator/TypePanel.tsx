@@ -54,7 +54,7 @@ function Num({
 }: {
   label: string;
   value: number;
-  step?: number;
+  step?: number | undefined;
   onCommit: (v: number) => void;
 }) {
   return (

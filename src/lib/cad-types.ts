@@ -250,9 +250,9 @@ export interface CadPatternFeature extends CadSolidFeatureBase {
   patternType: 'rectangular' | 'circular';
   /** Rectangular: instances per direction and spacing per direction. */
   counts?: [number, number, number];
-  spacing?: [number, number, number];
+  spacing?: [number, number, number] | undefined;
   /** Circular: instance count, total angle (degrees), axis through origin. */
-  count?: number;
+  count?: number | undefined;
   totalAngle?: number;
   axis?: CadAxis;
   /** Linear instance indexes (0 = original) to omit. */
@@ -287,7 +287,7 @@ export interface CadSweepFeature extends CadSolidFeatureBase {
  * each optionally scaled about the origin. */
 export interface CadLoftFeature extends CadSolidFeatureBase {
   kind: 'loft';
-  sections: Array<{ sketchId: string; z: number; scale?: number }>;
+  sections: Array<{ sketchId: string; z: number; scale?: number | undefined }>;
   /** Ruled (straight) surface between sections instead of smooth. */
   ruled?: boolean;
   operation: CadBooleanOperation;
@@ -382,7 +382,7 @@ export interface CadSurfaceRevolveFeature extends CadSolidFeatureBase {
 
 export interface CadSurfaceLoftFeature extends CadSolidFeatureBase {
   kind: 'surfaceLoft';
-  sections: Array<{ sketchId: string; z: number; scale?: number }>;
+  sections: Array<{ sketchId: string; z: number; scale?: number | undefined }>;
   ruled?: boolean;
   operation: CadBooleanOperation;
 }
@@ -614,7 +614,7 @@ export interface CadReferenceGeometry {
   kind: 'constructionPlane' | 'constructionAxis' | 'constructionPoint';
   name: string;
   origin: [number, number, number];
-  normal?: [number, number, number];
+  normal?: [number, number, number] | undefined;
   xAxis?: [number, number, number];
   yAxis?: [number, number, number];
   direction?: [number, number, number];
@@ -699,14 +699,16 @@ export interface CadAppearance {
   metalness: number;
   reflectivity: number;
   opacity?: number | undefined;
-  texture?: {
-    /** Image name or data URL (bounded by the document size cap). */
-    image: string;
-    /** Texture repeat scale (1 = one tile per 100 mm). */
-    scale: number;
-    rotation: number;
-    bumpScale?: number | undefined;
-  };
+  texture?:
+    | {
+        /** Image name or data URL (bounded by the document size cap). */
+        image: string;
+        /** Texture repeat scale (1 = one tile per 100 mm). */
+        scale: number;
+        rotation: number;
+        bumpScale?: number | undefined;
+      }
+    | undefined;
   custom?: boolean | undefined;
 }
 
@@ -786,8 +788,8 @@ export type CadJointType =
   'rigid' | 'revolute' | 'slider' | 'cylindrical' | 'pin-slot' | 'planar' | 'ball';
 
 export interface CadJointLimit {
-  min?: number;
-  max?: number;
+  min?: number | undefined;
+  max?: number | undefined;
   rest?: number;
 }
 
@@ -812,7 +814,7 @@ export interface CadJoint {
   values: [number, number, number];
   limits?: CadJointLimit[];
   stiffness?: number;
-  damping?: number;
+  damping?: number | undefined;
   suppressed?: boolean;
 }
 
@@ -1146,7 +1148,7 @@ export interface CadGenerativeStudy {
   objective: 'minimise-mass' | 'maximise-stiffness';
   safetyFactorTarget?: number;
   massTargetFraction?: number;
-  iterations?: number;
+  iterations?: number | undefined;
 }
 
 export interface CadGenerativeOutcome {
@@ -1307,7 +1309,7 @@ export interface CadCamOperation {
   compensation?: 'computer' | 'control' | 'wear' | 'none' | undefined;
   leadInMm?: number | undefined;
   leadOutMm?: number | undefined;
-  tabs?: { count: number; widthMm: number; heightMm: number };
+  tabs?: { count: number; widthMm: number; heightMm: number } | undefined;
   drillCycle?:
     | 'drill'
     | 'peck'
@@ -1333,7 +1335,7 @@ export interface CadCamOperation {
   /** 3D adaptive rest machining: stock top left by previous ops, mm Z. */
   restStockTopMm?: number | undefined;
   /** 3+2 indexed work plane orientation, degrees. */
-  workPlane?: { tiltDeg: number; rotateDeg: number };
+  workPlane?: { tiltDeg: number; rotateDeg: number } | undefined;
   /** Multi-axis: preferred tool-axis tilt from vertical / hard limit. */
   toolAxisTiltDeg?: number | undefined;
   maxToolAxisDeg?: number | undefined;
@@ -1349,7 +1351,7 @@ export interface CadCamOperation {
   grooveWidthMm?: number | undefined;
   parting?: boolean | undefined;
   /** Turning roughing: groove zones kept clear (grooving-aware). */
-  grooves?: Array<{ zMm: number; widthMm: number; depthMm: number }>;
+  grooves?: Array<{ zMm: number; widthMm: number; depthMm: number }> | undefined;
   /** Live-tool: face contour or radial cross drilling. */
   liveToolMode?: 'face-contour' | 'cross-drill' | undefined;
   /** Probing cycle kind + approach distance. */
@@ -1378,7 +1380,7 @@ export interface CadCamSetup {
   };
   /** Work coordinate system: origin in model coords + axis mapping
    * (permutation of 'xyz', e.g. 'xyz' model axes, 'xzy' Y-up machines). */
-  wcs: { originMm: [number, number, number]; axes: string; offsetCode?: string };
+  wcs: { originMm: [number, number, number]; axes: string; offsetCode?: string | undefined };
   machineId: string;
   /** Physical material id (§10) driving speeds-and-feeds presets. */
   materialId: string;
@@ -1386,15 +1388,17 @@ export interface CadCamSetup {
   fixtureBounds?: CadCamBounds[] | undefined;
   avoidBounds?: CadCamBounds[] | undefined;
   /** Lathe setup (§13 turning): chuck, bar stock, spindle limit. */
-  lathe?: {
-    chuckDiameterMm: number;
-    chuckLengthMm: number;
-    stockDiameterMm: number;
-    stockLengthMm: number;
-    maxSpindleRpm: number;
-    subSpindle?: boolean | undefined;
-    subChuckDiameterMm?: number | undefined;
-  };
+  lathe?:
+    | {
+        chuckDiameterMm: number;
+        chuckLengthMm: number;
+        stockDiameterMm: number;
+        stockLengthMm: number;
+        maxSpindleRpm: number;
+        subSpindle?: boolean | undefined;
+        subChuckDiameterMm?: number | undefined;
+      }
+    | undefined;
   operations: CadCamOperation[];
   /** Hash of the inputs the last generation ran on; stale when it differs. */
   generatedHash?: string | undefined;
@@ -1429,32 +1433,38 @@ export interface CadCamOperationResult {
   rapidDistanceMm: number;
   timeSeconds: number;
   warnings: string[];
-  drill?: {
-    cycle: NonNullable<CadCamOperation['drillCycle']>;
-    points: Array<[number, number]>;
-    depthZMm: number;
-    retractZMm: number;
-    peckMm?: number | undefined;
-    pitchMm?: number | undefined;
-  };
+  drill?:
+    | {
+        cycle: NonNullable<CadCamOperation['drillCycle']>;
+        points: Array<[number, number]>;
+        depthZMm: number;
+        retractZMm: number;
+        peckMm?: number | undefined;
+        pitchMm?: number | undefined;
+      }
+    | undefined;
   /** Strategy metrics: coverage, rest fraction, flat area, … */
   metrics?: Record<string, number> | undefined;
   /** Indexed work-plane orientation (3+2). */
-  orientation?: { aDeg: number; bDeg: number };
+  orientation?: { aDeg: number; bDeg: number } | undefined;
   /** Turning cycle metadata for canned-cycle posts. */
-  turning?: {
-    cycle: 'thread' | 'groove' | 'part' | 'transfer' | 'live-tool';
-    pitchMm?: number | undefined;
-    starts?: number | undefined;
-    infeed?: NonNullable<CadCamOperation['infeed']> | undefined;
-    events?: string[] | undefined;
-  };
+  turning?:
+    | {
+        cycle: 'thread' | 'groove' | 'part' | 'transfer' | 'live-tool';
+        pitchMm?: number | undefined;
+        starts?: number | undefined;
+        infeed?: NonNullable<CadCamOperation['infeed']> | undefined;
+        events?: string[] | undefined;
+      }
+    | undefined;
   /** Probing cycle metadata: touch points + macro per point. */
-  probe?: {
-    kind: NonNullable<CadCamOperation['probeKind']>;
-    points: Array<[number, number, number]>;
-    macros: string[];
-  };
+  probe?:
+    | {
+        kind: NonNullable<CadCamOperation['probeKind']>;
+        points: Array<[number, number, number]>;
+        macros: string[];
+      }
+    | undefined;
 }
 
 export interface CadCamResult {

@@ -217,7 +217,7 @@ export function iconPresetRows(preset: 'favicon' | 'app-icon' | 'pwa'): ExportFo
 export function collectAsset(
   doc: VectorDocument,
   nodeIds: string[],
-  name?: string,
+  name?: string | undefined,
 ): VectorDocument {
   const first = doc.nodes.find((n) => nodeIds.includes(n.id));
   const asset: ExportAsset = {
@@ -619,7 +619,11 @@ export function accessibilityTree(doc: VectorDocument): AccessibilityNode[] {
 export function setObjectWebAttributes(
   doc: VectorDocument,
   nodeId: string,
-  attrs: { altText?: string; decorative?: boolean; hyperlink?: string },
+  attrs: {
+    altText?: string | undefined;
+    decorative?: boolean | undefined;
+    hyperlink?: string | undefined;
+  },
 ): VectorDocument {
   const map = (nodes: VectorNode[]): VectorNode[] =>
     nodes.map((node) => {

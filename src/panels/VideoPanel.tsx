@@ -504,7 +504,7 @@ export function VideoPanel() {
     setQuality(height);
     const player = playerRef.current as unknown as {
       configure: (c: unknown) => void;
-      getVariantTracks: () => Array<{ height?: number; active: boolean }>;
+      getVariantTracks: () => Array<{ height?: number | undefined; active: boolean }>;
       selectVariantTrack: (t: unknown, clearBuffer?: boolean) => void;
     } | null;
     if (!player) return;

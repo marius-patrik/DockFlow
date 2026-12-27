@@ -25,8 +25,8 @@ export function trackWidth(input: {
   temperatureRiseC: number;
   copperThicknessUm: number;
   layer: 'external' | 'internal';
-  lengthMm?: number;
-  ambientC?: number;
+  lengthMm?: number | undefined;
+  ambientC?: number | undefined;
 }) {
   const current = positive('currentA', input.currentA);
   const rise = positive('temperatureRiseC', input.temperatureRiseC);
@@ -68,7 +68,7 @@ export function viaProperties(input: {
   drillMm: number;
   platingThicknessUm: number;
   boardThicknessMm: number;
-  temperatureRiseC?: number;
+  temperatureRiseC?: number | undefined;
 }) {
   const drill = positive('drillMm', input.drillMm);
   const plating = positive('platingThicknessUm', input.platingThicknessUm) / 1000;
@@ -126,9 +126,9 @@ export function electricalSpacing(input: {
 export function microstrip(input: {
   widthMm: number;
   heightMm: number;
-  thicknessUm?: number;
+  thicknessUm?: number | undefined;
   dielectricConstant: number;
-  frequencyGhz?: number;
+  frequencyGhz?: number | undefined;
 }) {
   const w = positive('widthMm', input.widthMm);
   const h = positive('heightMm', input.heightMm);
@@ -156,7 +156,7 @@ export function microstrip(input: {
 export function stripline(input: {
   widthMm: number;
   planeSpacingMm: number;
-  thicknessUm?: number;
+  thicknessUm?: number | undefined;
   dielectricConstant: number;
 }) {
   const w = positive('widthMm', input.widthMm);
@@ -280,7 +280,10 @@ export function attenuator(input: {
   };
 }
 
-export function reflection(input: { vswr?: number | undefined; returnLossDb?: number | undefined }) {
+export function reflection(input: {
+  vswr?: number | undefined;
+  returnLossDb?: number | undefined;
+}) {
   if (input.vswr !== undefined) {
     const vswr = positive('vswr', input.vswr);
     if (vswr < 1) throw new RangeError('vswr must be >= 1');
@@ -307,7 +310,7 @@ export function regulatorDivider(input: {
   referenceV: number;
   targetOutputV: number;
   r1Ohm: number;
-  adjustCurrentUa?: number;
+  adjustCurrentUa?: number | undefined;
 }) {
   const vref = positive('referenceV', input.referenceV);
   const vout = positive('targetOutputV', input.targetOutputV);
@@ -374,7 +377,7 @@ export function eSeriesValues(series: string): number[] {
 }
 
 /** Nearest single / series-pair / parallel-pair E-series combination. */
-export function eSeriesFinder(input: { targetOhm: number; series?: string }) {
+export function eSeriesFinder(input: { targetOhm: number; series?: string | undefined }) {
   const target = positive('targetOhm', input.targetOhm);
   const values = eSeriesValues(input.series ?? 'E24');
   const near = values.filter((value) => value >= target / 20 && value <= target * 20);
@@ -458,7 +461,7 @@ export function resistorColourDecode(bands: string[]) {
 export function resistorColourEncode(input: {
   resistanceOhm: number;
   tolerancePercent: number;
-  bands?: 4 | 5;
+  bands?: 4 | 5 | undefined;
 }) {
   const resistance = positive('resistanceOhm', input.resistanceOhm);
   const bandCount = input.bands ?? 4;
@@ -490,8 +493,8 @@ export function resistorColourEncode(input: {
 
 export function rfConversions(input: {
   frequencyMhz: number;
-  powerDbm?: number;
-  dielectricConstant?: number;
+  powerDbm?: number | undefined;
+  dielectricConstant?: number | undefined;
 }) {
   const freqHz = positive('frequencyMhz', input.frequencyMhz) * 1e6;
   const er = input.dielectricConstant ?? 1;
@@ -514,11 +517,11 @@ export function boardProperties(input: {
   widthMm: number;
   heightMm: number;
   copperThicknessUm: number;
-  coveragePercent?: number;
-  padDiameterMm?: number;
-  drillMm?: number;
-  etchDepthUm?: number;
-  etchUndercutUm?: number;
+  coveragePercent?: number | undefined;
+  padDiameterMm?: number | undefined;
+  drillMm?: number | undefined;
+  etchDepthUm?: number | undefined;
+  etchUndercutUm?: number | undefined;
 }) {
   const width = positive('widthMm', input.widthMm);
   const height = positive('heightMm', input.heightMm);

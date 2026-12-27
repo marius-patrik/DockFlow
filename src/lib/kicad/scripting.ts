@@ -687,7 +687,7 @@ export interface ParsedCli {
   command: CliCommandSpec | null;
   args: string[];
   options: Record<string, string | true>;
-  error?: string;
+  error?: string | undefined;
 }
 
 /** Split a command line respecting single/double quotes. */

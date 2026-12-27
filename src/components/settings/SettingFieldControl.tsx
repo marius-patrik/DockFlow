@@ -41,7 +41,7 @@ export const SettingFieldControl = memo(function SettingFieldControl({
 }: {
   field: SettingField;
   value: unknown;
-  error?: string;
+  error?: string | undefined;
   modified: boolean;
   onChange: (key: string, value: unknown) => void;
   onReset: (key: string) => void;

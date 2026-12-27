@@ -118,7 +118,7 @@ export function renderContextItems(items: ContextItem[]): string {
 }
 
 export function makeContextItem(
-  partial: Omit<ContextItem, 'id' | 'capturedAt'> & { id?: string },
+  partial: Omit<ContextItem, 'id' | 'capturedAt'> & { id?: string | undefined },
 ): ContextItem {
   return {
     ...partial,
