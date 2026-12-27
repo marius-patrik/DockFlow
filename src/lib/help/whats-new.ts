@@ -16,6 +16,12 @@ export const WHATS_NEW: WhatsNewEntry[] = [
   {
     date: '2026-12-27',
     title:
+      '3D Model Motion Tracking: add tracks and markers, fit translation/affine/perspective motion, read camera-solve error, stabilize against an anchor frame, build feathered spline masks with coverage readout, export tracking as JSON/USD',
+    surface: '3D Model sidebar → Motion Tracking',
+  },
+  {
+    date: '2026-12-27',
+    title:
       '3D Model Video Sequencer: build a timeline with movie, image, sound, scene, text, colour and effect strips across channels, split, slip, slide, duplicate and mute strips, add crossfades, glow effects and markers, scrub the frame to see active strips, mean colour, audio mix and scopes',
     surface: '3D Model sidebar → Video Sequencer',
   },

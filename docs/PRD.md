@@ -635,6 +635,14 @@ scopes (histogram/waveform/vectorscope/luma), channel-overlap
 conflicts, magnetic snapping, multicam select, copy/paste,
 render/mixdown plan tied to §15, Video Sequencer sidebar section;
 `blender.sequencer/sequencerEvaluate/sequencerOperator` auto-MCP.
+Slice 35 (§17 motion tracking & masking, stacked on 34):
+clip/tracks/markers model, SAD+NCC pattern matching + search,
+motion-model fits (translation/similarity/affine/perspective),
+Brown distortion distort/undistort, camera-solve readout +
+scene setup, 2D stabilization transform, spline masks with
+feather/parent-track/layers/blends + raster coverage, JSON/USD
+export + JSON import, Motion Tracking sidebar section;
+`blender.tracking/trackingEvaluate/trackingOperator` auto-MCP.
 Slice 33 (§15 rendering & compositor core, stacked on 32):
 Eevee/Cycles/Workbench settings, output/colour-management/film/
 performance/freestyle/light-linking/stereoscopy/camera settings,

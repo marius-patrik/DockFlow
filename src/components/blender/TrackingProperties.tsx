@@ -25,9 +25,7 @@ export function TrackingProperties({ document, onOperator }: Props) {
   const [frame, setFrame] = useState(tracking.clip.startFrame);
   const solve = useMemo(() => solveReadout(tracking), [tracking]);
   const stabilization = useMemo(() => stabilizationAt(tracking, frame), [tracking, frame]);
-  const coverage = tracking.masks[0]
-    ? maskCoverage(tracking, tracking.masks[0].id, frame, 16)
-    : 0;
+  const coverage = tracking.masks[0] ? maskCoverage(tracking, tracking.masks[0].id, frame, 16) : 0;
   const active = tracking.tracks.find((t) => t.id === tracking.activeTrackId);
 
   return (
@@ -70,8 +68,8 @@ export function TrackingProperties({ document, onOperator }: Props) {
       ))}
       <p className="text-xs text-muted-foreground">
         Stabilization dx {stabilization.dx.toFixed(3)} dy {stabilization.dy.toFixed(3)} rot{' '}
-        {stabilization.rotation.toFixed(3)} scale {stabilization.scale.toFixed(3)} · mask
-        coverage {Math.round(coverage * 100)}%
+        {stabilization.rotation.toFixed(3)} scale {stabilization.scale.toFixed(3)} · mask coverage{' '}
+        {Math.round(coverage * 100)}%
       </p>
       <div className="space-y-1">
         {tracking.tracks.slice(0, 12).map((track) => (
@@ -87,7 +85,11 @@ export function TrackingProperties({ document, onOperator }: Props) {
         ))}
       </div>
       <div className="flex flex-wrap gap-1">
-        <Button size="sm" variant="outline" onClick={() => onOperator({ operator: 'addTrack', frame })}>
+        <Button
+          size="sm"
+          variant="outline"
+          onClick={() => onOperator({ operator: 'addTrack', frame })}
+        >
           Add track
         </Button>
         <Button

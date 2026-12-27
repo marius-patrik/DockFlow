@@ -5068,3 +5068,16 @@ Older entries: `docs/maintenance-log-archive.md`.
   Compound parity boxes stay unchecked (715 open), §16 annotated.
   No decoded media playback yet — timeline/blend/audio/scopes
   model is real, frame production remains with §15 output.
+- 2026-12-27: 3D parity slice 35 motion tracking & masking core
+  (`docs/plans/blender-tracking.md`): pure engine `tracking.ts`
+  + `tracking-operators.ts` (clip/tracks/markers, SAD+NCC pattern
+  matching + search window, motion fits translation/similarity/
+  affine/perspective, Brown distortion distort/undistort, solve
+  readout + scene setup, stabilization transform, spline mask
+  rasterisation with feather/parent-track/layer blends, JSON/USD
+  export + JSON import), `blender.tracking/trackingEvaluate/
+  trackingOperator` auto-MCP, Motion Tracking sidebar section.
+  Unit tests 5/5; blender-smoke tracking + MCP checks green.
+  Compound parity boxes stay unchecked (715 open), §17 annotated.
+  No decoded footage/bundle adjustment yet — matching/solve/mask
+  maths are real over marker/patch data.

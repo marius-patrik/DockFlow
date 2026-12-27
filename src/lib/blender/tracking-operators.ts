@@ -140,7 +140,9 @@ export function applyTrackingOperator(
         return mean <= maxError;
       });
       tracking.activeTrackId = tracking.tracks[0]?.id ?? '';
-      return { message: `Filtered ${before - tracking.tracks.length} tracks over error ${maxError}` };
+      return {
+        message: `Filtered ${before - tracking.tracks.length} tracks over error ${maxError}`,
+      };
     }
     case 'refineTrack': {
       if (!active || active.markers.length < 2) return { message: 'Refine needs 2+ markers' };

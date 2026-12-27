@@ -250,8 +250,16 @@ export function searchPattern(
   let best = { x: cx, y: cy, score: matching === 'sad' ? Infinity : -Infinity };
   const hw = Math.floor(pw / 2);
   const hh = Math.floor(ph / 2);
-  for (let y = Math.max(hh, cy - searchRadius); y <= Math.min(ih - 1 - hh, cy + searchRadius); y++) {
-    for (let x = Math.max(hw, cx - searchRadius); x <= Math.min(iw - 1 - hw, cx + searchRadius); x++) {
+  for (
+    let y = Math.max(hh, cy - searchRadius);
+    y <= Math.min(ih - 1 - hh, cy + searchRadius);
+    y++
+  ) {
+    for (
+      let x = Math.max(hw, cx - searchRadius);
+      x <= Math.min(iw - 1 - hw, cx + searchRadius);
+      x++
+    ) {
       const patch: number[] = [];
       for (let py = 0; py < ph; py++)
         for (let px = 0; px < pw; px++) patch.push(image[(y - hh + py) * iw + (x - hw + px)] ?? 0);
@@ -343,7 +351,18 @@ export function fitMotion(model: BlenderMotionModel, src: Point[], dst: Point[])
       rhs.push(d.y);
     }
     const sol = leastSquares(rows, rhs);
-    if (sol) matrix = [sol[0] ?? 1, -(sol[1] ?? 0), sol[2] ?? 0, sol[1] ?? 0, sol[0] ?? 1, sol[3] ?? 0, 0, 0, 1];
+    if (sol)
+      matrix = [
+        sol[0] ?? 1,
+        -(sol[1] ?? 0),
+        sol[2] ?? 0,
+        sol[1] ?? 0,
+        sol[0] ?? 1,
+        sol[3] ?? 0,
+        0,
+        0,
+        1,
+      ];
   } else if (model === 'affine') {
     const rows: number[][] = [];
     const rhs: number[] = [];
@@ -356,7 +375,18 @@ export function fitMotion(model: BlenderMotionModel, src: Point[], dst: Point[])
       rhs.push(d.y);
     }
     const sol = leastSquares(rows, rhs);
-    if (sol) matrix = [sol[0] ?? 1, sol[1] ?? 0, sol[2] ?? 0, sol[3] ?? 0, sol[4] ?? 1, sol[5] ?? 0, 0, 0, 1];
+    if (sol)
+      matrix = [
+        sol[0] ?? 1,
+        sol[1] ?? 0,
+        sol[2] ?? 0,
+        sol[3] ?? 0,
+        sol[4] ?? 1,
+        sol[5] ?? 0,
+        0,
+        0,
+        1,
+      ];
   } else {
     const rows: number[][] = [];
     const rhs: number[] = [];
@@ -384,7 +414,13 @@ export function fitMotion(model: BlenderMotionModel, src: Point[], dst: Point[])
 
 /* ---------- distortion / solve ---------- */
 
-export interface Distortion { k1: number; k2: number; k3: number; p1: number; p2: number }
+export interface Distortion {
+  k1: number;
+  k2: number;
+  k3: number;
+  p1: number;
+  p2: number;
+}
 
 /** Brown–Conrady distortion of a normalised point about the centre. */
 export function distortPoint(p: Point, d: Distortion, centre: Point = { x: 0.5, y: 0.5 }): Point {
@@ -534,9 +570,7 @@ export function stabilizationAt(tracking: BlenderTracking, frame: number): Stabi
     const lenB = Math.hypot(sp.b2.x - sp.b1.x, sp.b2.y - sp.b1.y);
     if (lenB > 1e-9) scale = 1 + (lenA / lenB - 1) * s.influence;
   }
-  const autoscaleFactor = s.autoscale
-    ? 1 + Math.min(0.5, Math.abs(dx) + Math.abs(dy)) * 2
-    : 1;
+  const autoscaleFactor = s.autoscale ? 1 + Math.min(0.5, Math.abs(dx) + Math.abs(dy)) * 2 : 1;
   return { dx, dy, rotation, scale, autoscaleFactor };
 }
 
@@ -576,8 +610,7 @@ export function maskValueAt(
   let value = 0;
   for (const layer of mask.layers) {
     const keyframed = [...layer.keyframes].sort((a, b) => a.frame - b.frame);
-    const source =
-      keyframed.filter((k) => k.frame <= frame).pop()?.points ?? layer.points;
+    const source = keyframed.filter((k) => k.frame <= frame).pop()?.points ?? layer.points;
     const polygon = source.map((pt) => {
       if (!pt.parentTrackId) return { x: pt.x, y: pt.y };
       const track = tracking.tracks.find((t) => t.id === pt.parentTrackId);

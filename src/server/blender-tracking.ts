@@ -42,9 +42,7 @@ function evaluate(document: BlenderSceneDocument, frame?: number) {
   return {
     solve: solveReadout(tracking),
     stabilization: stabilizationAt(tracking, at),
-    maskCoverage: tracking.masks[0]
-      ? maskCoverage(tracking, tracking.masks[0].id, at)
-      : 0,
+    maskCoverage: tracking.masks[0] ? maskCoverage(tracking, tracking.masks[0].id, at) : 0,
   };
 }
 

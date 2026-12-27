@@ -1877,33 +1877,90 @@ export interface BlenderSequencer {
 
 /** Motion Tracking & Masking (slice 35, §17). Engine in tracking.ts. */
 export type BlenderMotionModel =
-  | 'translation' | 'translationRotation' | 'translationScale' | 'affine' | 'perspective';
-export interface BlenderTrackMarker { frame: number; x: number; y: number; keyframed: boolean; error: number }
-export interface BlenderTrack {
-  id: string; name: string; markers: BlenderTrackMarker[];
-  patternSize: number; searchSize: number; motionModel: BlenderMotionModel;
-  matching: 'sad' | 'ncc'; channels: 'rgb' | 'grayscale'; normalize: boolean;
-  useMask: boolean; weight: number; parentObject: string; selected: boolean;
+  'translation' | 'translationRotation' | 'translationScale' | 'affine' | 'perspective';
+export interface BlenderTrackMarker {
+  frame: number;
+  x: number;
+  y: number;
+  keyframed: boolean;
+  error: number;
 }
-export interface BlenderMaskPoint { x: number; y: number; featherX: number; featherY: number; parentTrackId: string }
+export interface BlenderTrack {
+  id: string;
+  name: string;
+  markers: BlenderTrackMarker[];
+  patternSize: number;
+  searchSize: number;
+  motionModel: BlenderMotionModel;
+  matching: 'sad' | 'ncc';
+  channels: 'rgb' | 'grayscale';
+  normalize: boolean;
+  useMask: boolean;
+  weight: number;
+  parentObject: string;
+  selected: boolean;
+}
+export interface BlenderMaskPoint {
+  x: number;
+  y: number;
+  featherX: number;
+  featherY: number;
+  parentTrackId: string;
+}
 export interface BlenderMaskLayer {
-  id: string; name: string; blend: 'merge' | 'add' | 'subtract' | 'multiply';
-  opacity: number; invert: boolean; points: BlenderMaskPoint[];
+  id: string;
+  name: string;
+  blend: 'merge' | 'add' | 'subtract' | 'multiply';
+  opacity: number;
+  invert: boolean;
+  points: BlenderMaskPoint[];
   keyframes: { frame: number; points: BlenderMaskPoint[] }[];
 }
 export interface BlenderTracking {
-  clip: { source: string; frameStart: number; frameEnd: number; startFrame: number; offset: number;
-    proxyEnabled: boolean; proxySizePercent: number; timecode: string; displayAspect: number;
-    scopes: boolean; metadata: boolean; annotations: string[] };
-  tracks: BlenderTrack[]; activeTrackId: string;
-  solve: { focalLength: number; principalPoint: [number, number];
+  clip: {
+    source: string;
+    frameStart: number;
+    frameEnd: number;
+    startFrame: number;
+    offset: number;
+    proxyEnabled: boolean;
+    proxySizePercent: number;
+    timecode: string;
+    displayAspect: number;
+    scopes: boolean;
+    metadata: boolean;
+    annotations: string[];
+  };
+  tracks: BlenderTrack[];
+  activeTrackId: string;
+  solve: {
+    focalLength: number;
+    principalPoint: [number, number];
     distortion: { k1: number; k2: number; k3: number; p1: number; p2: number };
-    keyframeA: number; keyframeB: number; tripod: boolean; refineFocal: boolean;
-    refinePrincipalPoint: boolean; refineDistortion: boolean; error: number };
-  sceneSetup: { originTrackId: string; floorTrackIds: string[]; xAxisTrackId: string;
-    yAxisTrackId: string; scaleDistance: number; cameraName: string };
-  stabilization: { translationTrackId: string; rotationTrackId: string; scaleTrackId: string;
-    anchorFrame: number; autoscale: boolean; influence: number };
+    keyframeA: number;
+    keyframeB: number;
+    tripod: boolean;
+    refineFocal: boolean;
+    refinePrincipalPoint: boolean;
+    refineDistortion: boolean;
+    error: number;
+  };
+  sceneSetup: {
+    originTrackId: string;
+    floorTrackIds: string[];
+    xAxisTrackId: string;
+    yAxisTrackId: string;
+    scaleDistance: number;
+    cameraName: string;
+  };
+  stabilization: {
+    translationTrackId: string;
+    rotationTrackId: string;
+    scaleTrackId: string;
+    anchorFrame: number;
+    autoscale: boolean;
+    influence: number;
+  };
   masks: { id: string; name: string; layers: BlenderMaskLayer[] }[];
 }
 

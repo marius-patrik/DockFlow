@@ -772,19 +772,19 @@ the editable mesh model; smoke-verified in `scripts/blender-smoke.ts`.
 
 ## 17. Motion Tracking & Masking
 
-- [ ] Movie clip editor: clip open, proxy/timecode building, frame range, start frame, offset
-- [ ] Tracking markers: add, pattern/search size, track forward/backward, keyframe markers, clear track path
-- [ ] Track settings: motion model (translation, translation+rotation, translation+scale, affine, perspective), pattern matching (SAD, normalized cross-correlation), channels RGB/grayscale, normalize, mask
-- [ ] Track refinement: refine markers, filter tracks by error/motion, join tracks, average tracks, copy tracks
-- [ ] Camera solve: focal length/principal point/distortion (polynomial/Brown) estimation, keyframes A/B, tripod mode, refine solver options, solve error readout
-- [ ] Scene setup from solve: camera, tracking scene empties, ground plane/floor alignment (set origin, floor, X/Y axis, scale, distance)
-- [ ] Object tracking: solve object motion, parent objects to tracks, bundle adjustment
-- [ ] 2D stabilization: translation/rotation/scale tracks, anchor frame, autoscale, influence
-- [ ] Undistort footage render; distortion model display in clip editor
-- [ ] Mask mode: spline masks with feather points, parent to tracks, mask layers, blend modes, animation keyframes
-- [ ] Mask in compositor and sequencer (§15, §16); mask rasterisation server-side
-- [ ] Grease-pencil annotations on clip; clip display aspects, scopes, metadata
-- [ ] Tracking data export: camera + points to Alembic/USD; import track data
+- [ ] Movie clip editor: clip open, proxy/timecode building, frame range, start frame, offset (slice 35: clip model source/range/start/offset/proxy/timecode/display-aspect/scopes/metadata/annotations live; decoded clip editor remains)
+- [ ] Tracking markers: add, pattern/search size, track forward/backward, keyframe markers, clear track path (slice 35: markers, pattern/search size, keyframed markers, clear path live; pattern search over patches in engine)
+- [ ] Track settings: motion model (translation, translation+rotation, translation+scale, affine, perspective), pattern matching (SAD, normalized cross-correlation), channels RGB/grayscale, normalize, mask (slice 35: all motion models fit least-squares, SAD+NCC matching, channels/normalize/mask settings live)
+- [ ] Track refinement: refine markers, filter tracks by error/motion, join tracks, average tracks, copy tracks (slice 35: refine, filter by error, join, average, copy operators live)
+- [ ] Camera solve: focal length/principal point/distortion (polynomial/Brown) estimation, keyframes A/B, tripod mode, refine solver options, solve error readout (slice 35: focal/principal-point/Brown distortion model, keyframes A/B, tripod, refine flags, solve error readout live; bundle adjustment remains)
+- [ ] Scene setup from solve: camera, tracking scene empties, ground plane/floor alignment (set origin, floor, X/Y axis, scale, distance) (slice 35: origin/floor/axis/scale/camera setup model + operator live)
+- [ ] Object tracking: solve object motion, parent objects to tracks, bundle adjustment (slice 35: parent-object field + track motion fits live; object bundle adjustment remains)
+- [ ] 2D stabilization: translation/rotation/scale tracks, anchor frame, autoscale, influence (slice 35: translation/rotation/scale tracks, anchor, autoscale, influence transform live)
+- [ ] Undistort footage render; distortion model display in clip editor (slice 35: Brown distort/undistort maths live; footage render remains)
+- [ ] Mask mode: spline masks with feather points, parent to tracks, mask layers, blend modes, animation keyframes (slice 35: spline masks, feather points, parent-to-track offset, layers, blend modes, keyframes live)
+- [ ] Mask in compositor and sequencer (§15, §16); mask rasterisation server-side (slice 35: mask rasterisation/coverage server-side live; compositor/sequencer wiring via mask strips §16)
+- [ ] Grease-pencil annotations on clip; clip display aspects, scopes, metadata (slice 35: clip annotations + display aspect/scopes/metadata model live)
+- [ ] Tracking data export: camera + points to Alembic/USD; import track data (slice 35: JSON + USD camera/points export and JSON import live; Alembic binary remains)
 
 ## 18. Scripting, Python-API Equivalent & Add-ons
 
