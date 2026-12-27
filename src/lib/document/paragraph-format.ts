@@ -13,6 +13,70 @@ export type BorderPreset = 'bottom' | 'top' | 'left' | 'right' | 'all' | 'outsid
 export type BorderStyle = 'solid' | 'dashed' | 'dotted' | 'double';
 /** Word Paragraph dialog > Asian Typography line-break rules. */
 export type LineBreakRules = 'standard' | 'strict';
+/** Word Tabs dialog: tab-stop alignment and leader. */
+export type TabStopAlignment = 'left' | 'center' | 'right' | 'decimal' | 'bar';
+export type TabLeader = 'none' | 'dots' | 'dashes' | 'underline';
+export interface TabStop {
+  /** Distance from the left margin in cm. */
+  positionCm: number;
+  alignment: TabStopAlignment;
+  leader: TabLeader;
+}
+export const TAB_STOP_ALIGNMENTS: TabStopAlignment[] = [
+  'left',
+  'center',
+  'right',
+  'decimal',
+  'bar',
+];
+export const TAB_LEADERS: TabLeader[] = ['none', 'dots', 'dashes', 'underline'];
+/** Word's default tab interval (0.5 inch). */
+export const DEFAULT_TAB_INTERVAL_CM = 1.27;
+/** Preset tab-stop positions offered in the Paragraph submenu (cm). */
+export const TAB_STOP_PRESETS_CM = [1.27, 2.54, 5.08, 7.62, 10.16, 12.7, 15.24] as const;
+
+/** Validate/clamp raw tab stops (array, or JSON string from HTML attrs). */
+export function normalizeTabStops(value: unknown): TabStop[] | null {
+  let raw: unknown = value;
+  if (typeof raw === 'string') {
+    try {
+      raw = JSON.parse(raw);
+    } catch {
+      return null;
+    }
+  }
+  if (!Array.isArray(raw)) return null;
+  const stops: TabStop[] = [];
+  for (const entry of raw.slice(0, 32)) {
+    if (!entry || typeof entry !== 'object') continue;
+    const stop = entry as Record<string, unknown>;
+    const positionCm = finiteIn(stop.positionCm, 0.1, 30);
+    if (positionCm === null) continue;
+    stops.push({
+      positionCm: Number(positionCm.toFixed(2)),
+      alignment: TAB_STOP_ALIGNMENTS.includes(stop.alignment as TabStopAlignment)
+        ? (stop.alignment as TabStopAlignment)
+        : 'left',
+      leader: TAB_LEADERS.includes(stop.leader as TabLeader) ? (stop.leader as TabLeader) : 'none',
+    });
+  }
+  stops.sort((a, b) => a.positionCm - b.positionCm);
+  const deduped = stops.filter((stop, i) => i === 0 || stop.positionCm !== stops[i - 1].positionCm);
+  return deduped.length ? deduped : null;
+}
+
+/** Compact marker form: `2.54:left:dots,7.62:right:none`. */
+export function tabStopsToMarker(stops: TabStop[]): string {
+  return stops.map((s) => `${s.positionCm.toFixed(2)}:${s.alignment}:${s.leader}`).join(',');
+}
+export function tabStopsFromMarker(value: string): TabStop[] | null {
+  return normalizeTabStops(
+    value.split(',').map((part) => {
+      const [positionCm, alignment, leader] = part.split(':');
+      return { positionCm: Number(positionCm), alignment, leader };
+    }),
+  );
+}
 export const BORDER_PRESETS: BorderPreset[] = ['bottom', 'top', 'left', 'right', 'all', 'outside'];
 export const BORDER_STYLES: BorderStyle[] = ['solid', 'dashed', 'dotted', 'double'];
 export const BORDER_WIDTHS_PT = [0.5, 1, 1.5, 2.25, 3] as const;
@@ -79,6 +143,8 @@ export interface ParagraphFormat {
   hangingPunctuation: boolean | null;
   /** Allow Latin text to wrap in the middle of a word. */
   allowLatinWrap: boolean | null;
+  /** Custom tab stops (Word Tabs dialog); null = default interval. */
+  tabStops: TabStop[] | null;
 }
 
 export const EMPTY_PARAGRAPH_FORMAT: ParagraphFormat = {
@@ -108,6 +174,7 @@ export const EMPTY_PARAGRAPH_FORMAT: ParagraphFormat = {
   lineBreakRules: null,
   hangingPunctuation: null,
   allowLatinWrap: null,
+  tabStops: null,
 };
 
 export const LINE_SPACING_MULTIPLES = [1, 1.15, 1.5, 2, 2.5, 3] as const;
@@ -180,6 +247,7 @@ export function normalizeParagraphFormat(
         : null,
     hangingPunctuation: boolOrNull(attrs?.hangingPunctuation),
     allowLatinWrap: boolOrNull(attrs?.allowLatinWrap),
+    tabStops: normalizeTabStops(attrs?.tabStops),
   };
 }
 
@@ -221,6 +289,11 @@ export function paragraphFormatStyle(format: ParagraphFormat): string {
   }
   if (format.hangingPunctuation) parts.push('hanging-punctuation: allow-end');
   if (format.allowLatinWrap) parts.push('word-break: break-all', 'overflow-wrap: anywhere');
+  if (format.tabStops?.length) {
+    // CSS has one uniform tab width; the first custom stop is the
+    // closest rendering (alignment/leader ride the stored stops).
+    parts.push(`tab-size: ${format.tabStops[0].positionCm.toFixed(2)}cm`);
+  }
   if (format.shadingColor) parts.push(`background-color: ${format.shadingColor}`);
   const sides = borderSides(format.borderPreset);
   if (sides.length) {

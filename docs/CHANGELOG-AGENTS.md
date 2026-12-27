@@ -1552,3 +1552,12 @@ Older entries: `docs/maintenance-log-archive.md`.
   (clickable via `ToolbarStatusItem.onSelect`), `problems-status`
   shell element, VS Code profile status-bar set as layout data;
   2 parity boxes flipped (18/652 checked).
+- 2026-12-27 document: Paragraph sort (text/number/date, asc/desc,
+  header row; selected paragraphs, cursor run, or table rows by first
+  cell — pure `src/lib/document/sort-paragraphs.ts`), show/hide
+  formatting marks (¶ ends, space dots, tab highlight, ↵ breaks;
+  Ctrl+Shift+8, view-only decorations), tab stops (preset positions,
+  left/center/right/decimal/bar alignment, leaders, clear to default;
+  Tab inserts a tab character; stops per paragraph, Typst marker +
+  `#h(1.27cm)` round-trip). Unit tests + typst compile verified.
+  Parity 44→47 checked / 742 remain.

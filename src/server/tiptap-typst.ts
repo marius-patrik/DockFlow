@@ -15,6 +15,8 @@ import {
   INDENT_STEP_CM,
   lineSpacingFromTypstLeading,
   normalizeParagraphFormat,
+  tabStopsFromMarker,
+  tabStopsToMarker,
   typstLeading,
 } from '../lib/document/paragraph-format';
 import { DEFAULT_PAGE_SETUP, type PageSetup, type TiptapNode } from '../lib/document-types';
@@ -90,7 +92,9 @@ function inlineToTypst(node: TiptapNode, unsupported: Set<string>): string {
   const leading = /^\s*/.exec(raw)?.[0] ?? '';
   const trailing = /\s*$/.exec(raw)?.[0] ?? '';
   const core = raw.slice(leading.length, raw.length - trailing.length || undefined);
-  let out = escapeTypst(core);
+  // Tab characters become horizontal spacing (custom tab stops ride
+  // the paragraph marker; Typst has no tab-stop layout).
+  let out = escapeTypst(core).replace(/\t/g, '#h(1.27cm)');
   const marks = node.marks ?? [];
   const has = (type: string) => marks.some((mark) => mark.type === type);
   // Code first: no other markup applies inside raw text.
@@ -208,7 +212,7 @@ function inlineToTypst(node: TiptapNode, unsupported: Set<string>): string {
     const href = String(link.attrs?.href ?? '');
     if (href) out = `#link("${escapeTypstString(href)}")[${out}]`;
   }
-  out = `${leading}${out}${trailing}`;
+  out = `${leading.replace(/\t/g, '#h(1.27cm)')}${out}${trailing.replace(/\t/g, '#h(1.27cm)')}`;
   for (const mark of marks) {
     if (
       ![
@@ -306,6 +310,7 @@ function paragraphFormatted(node: TiptapNode, body: string): string {
   if (format.lineBreakRules) marker.push(`line-break=${format.lineBreakRules}`);
   if (format.hangingPunctuation) marker.push('hanging-punctuation=true');
   if (format.allowLatinWrap) marker.push('latin-wrap=true');
+  if (format.tabStops?.length) marker.push(`tab-stops=${tabStopsToMarker(format.tabStops)}`);
   if (marker.length) blockMarkers.push(`paragraph: ${marker.join('; ')}`);
   if (blockArgs.length || blockMarkers.length) {
     const markers = blockMarkers.map((entry) => ` /* ${entry} */`).join('');
@@ -481,6 +486,11 @@ export function parseTypstInlines(input: string): TiptapNode[] {
       re: RegExp;
       handle: (m: RegExpExecArray) => void;
     }> = [
+      {
+        // Tab character spacing emitted by the serializer.
+        re: /^#h\(1\.27cm\)/,
+        handle: () => out.push(textNode('\t')),
+      },
       {
         re: /^#link\("((?:[^"\\]|\\.)*)"\)\[([^\]]*)\]/,
         handle: (m) =>
@@ -868,6 +878,8 @@ function unwrapParagraphFormat(
       if (markerLineBreak) attrs.lineBreakRules = markerLineBreak[1];
       if (block[1].includes('hanging-punctuation=true')) attrs.hangingPunctuation = true;
       if (block[1].includes('latin-wrap=true')) attrs.allowLatinWrap = true;
+      const markerTabStops = /tab-stops=([0-9.:a-z,-]+)/.exec(block[1]);
+      if (markerTabStops) attrs.tabStops = tabStopsFromMarker(markerTabStops[1]);
       const fill = /fill:\s*rgb\("(#[0-9a-fA-F]{6})"\)/.exec(block[1]);
       if (fill) attrs.shadingColor = fill[1].toLowerCase();
       const strokeSide =
