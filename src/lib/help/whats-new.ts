@@ -27,6 +27,12 @@ export const WHATS_NEW: WhatsNewEntry[] = [
   {
     date: '2026-12-27',
     title:
+      'Edit keybindings as keybindings.json: VS Code format with validation, removal entries and when clauses, import/export included',
+    surface: 'Settings → Keybindings',
+  },
+  {
+    date: '2026-12-27',
+    title:
       'Keybindings can carry when clauses: the same key means different things in the editor, terminal or sidebar, edited in Settings with live validation',
     surface: 'Settings → Keybindings',
   },

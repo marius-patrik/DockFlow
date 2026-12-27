@@ -3007,3 +3007,7 @@ Older entries: `docs/maintenance-log-archive.md`.
   Fixed dock context-menu Labels writing the aliased
   `general.pinnedDockLabels` instead of `pinnedDockShowLabels`.
   STYLING-ENGINE 180 -> 182 done / 54 open.
+- 2026-12-27: VS Code slice 9 keybindings.json — `src/lib/keybindings-json/`
+  engine (JSONC, schema, key normalisation, removal form, when
+  validation, apply/export round-trip, unit tests 11/11) + Settings →
+  Keybindings JSON view. Parity 148 checked / 503 open.
