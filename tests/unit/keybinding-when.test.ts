@@ -82,3 +82,59 @@ describe('context-key registry', () => {
     expect(getContextKeys()).toEqual({});
   });
 });
+
+describe('when-clause keybinding dispatch', () => {
+  test('same key dispatches by clause; settings override and clear', async () => {
+    const { conflictsFor, handleBinding, registerCommand, setWhenClauseOverrides, whenClauseFor } =
+      await import('@/lib/keybindings');
+    const { findDuplicateBindings } = await import(
+      '@/lib/keybinding-conflict/find-duplicate-bindings'
+    );
+    const ran: string[] = [];
+    const disposers = [
+      registerCommand({
+        id: 'test.when-editor',
+        label: 'Editor action',
+        category: 'Test',
+        defaultBinding: 'mod+shift+u',
+        whenClause: 'editorTextFocus',
+        handler: () => ran.push('editor'),
+      }),
+      registerCommand({
+        id: 'test.when-other',
+        label: 'Other action',
+        category: 'Test',
+        defaultBinding: 'mod+shift+u',
+        whenClause: '!editorTextFocus',
+        handler: () => ran.push('other'),
+      }),
+    ];
+    try {
+      clearContextKeys();
+      expect(handleBinding('mod+shift+u')).toBe(true);
+      setContextKey('editorTextFocus', true);
+      expect(handleBinding('mod+shift+u')).toBe(true);
+      expect(ran).toEqual(['other', 'editor']);
+      // Disjoint clauses: no conflict, no duplicate warning.
+      expect(conflictsFor('mod+shift+u', 'test.when-editor')).toEqual([]);
+      expect(
+        findDuplicateBindings([
+          { id: 'test.when-editor', binding: 'mod+shift+u', whenClause: 'editorTextFocus' },
+          { id: 'test.when-other', binding: 'mod+shift+u', whenClause: '!editorTextFocus' },
+        ]).size,
+      ).toBe(0);
+      // Settings override replaces the registered default; '' clears it.
+      setWhenClauseOverrides({ 'test.when-editor': "activePanelId == 'terminal'" });
+      expect(whenClauseFor('test.when-editor')).toBe("activePanelId == 'terminal'");
+      expect(handleBinding('mod+shift+u')).toBe(false);
+      setWhenClauseOverrides({ 'test.when-editor': '' });
+      expect(whenClauseFor('test.when-editor')).toBe('');
+      expect(handleBinding('mod+shift+u')).toBe(true);
+      expect(ran).toEqual(['other', 'editor', 'editor']);
+    } finally {
+      setWhenClauseOverrides({});
+      clearContextKeys();
+      for (const dispose of disposers) dispose();
+    }
+  });
+});

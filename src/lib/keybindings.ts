@@ -1,4 +1,7 @@
 import { useEffect, useRef, useSyncExternalStore } from 'react';
+import { getContextKeys } from './keybinding-when/context-keys';
+import { whenClauseMatches } from './keybinding-when/evaluate-when-clause';
+import { whenClausesAreDisjoint } from './keybinding-when/when-clauses-are-disjoint';
 
 /**
  * Central keybinding registry.
@@ -35,6 +38,12 @@ export interface KeyCommand {
    * a gated-off command never consumes the key.
    */
   when?: () => boolean;
+  /**
+   * Default when-clause expression (docs/plans/vscode-when-clauses.md):
+   * the binding only fires while it holds in the context keys.
+   * `keybindings.whenClauses` settings override it per command.
+   */
+  whenClause?: string;
 }
 
 /**
@@ -53,11 +62,13 @@ export interface CommandAlias {
   targetId: string;
   defaultBinding?: string;
   allowInInput?: boolean;
+  whenClause?: string;
 }
 
 const commands = new Map<string, KeyCommand>();
 const aliases = new Map<string, CommandAlias>();
 let overrides: Record<string, string> = {};
+let whenClauseOverrides: Record<string, string> = {};
 const listeners = new Set<() => void>();
 let version = 0;
 
@@ -101,7 +112,7 @@ export function useKeyCommand(command: KeyCommand) {
   handlerRef.current = command.handler;
   const whenRef = useRef(command.when);
   whenRef.current = command.when;
-  const { id, label, category, defaultBinding, allowInInput } = command;
+  const { id, label, category, defaultBinding, allowInInput, whenClause } = command;
   useEffect(
     () =>
       registerCommand({
@@ -110,10 +121,11 @@ export function useKeyCommand(command: KeyCommand) {
         category,
         defaultBinding,
         allowInInput,
+        whenClause,
         when: () => whenRef.current?.() ?? true,
         handler: () => handlerRef.current?.(),
       }),
-    [id, label, category, defaultBinding, allowInInput],
+    [id, label, category, defaultBinding, allowInInput, whenClause],
   );
 }
 
@@ -155,6 +167,7 @@ function aliasAsCommand(alias: CommandAlias): KeyCommand {
     category: alias.category,
     defaultBinding: alias.defaultBinding ?? '',
     allowInInput: alias.allowInInput,
+    whenClause: alias.whenClause,
     aliasOf: alias.targetId,
     handler: () => runCommandById(alias.targetId),
   };
@@ -175,6 +188,39 @@ export function setBindingOverrides(next: Record<string, string>) {
 
 export function getBindingOverrides(): Record<string, string> {
   return overrides;
+}
+
+export function setWhenClauseOverrides(next: Record<string, string>) {
+  const signature = JSON.stringify(next);
+  if (signature === JSON.stringify(whenClauseOverrides)) return;
+  whenClauseOverrides = { ...next };
+  emit();
+}
+
+export function getWhenClauseOverrides(): Record<string, string> {
+  return whenClauseOverrides;
+}
+
+/**
+ * Effective when-clause for a command/alias id: the settings record
+ * wins (empty string clears), then the alias's own default, then the
+ * canonical command's registered default.
+ */
+export function whenClauseFor(commandId: string): string {
+  if (commandId in whenClauseOverrides) return whenClauseOverrides[commandId];
+  const alias = aliases.get(commandId);
+  if (alias?.whenClause) return alias.whenClause;
+  const canonical = resolveCommandId(commandId);
+  if (canonical !== commandId && canonical in whenClauseOverrides) {
+    return whenClauseOverrides[canonical];
+  }
+  return commands.get(canonical)?.whenClause ?? '';
+}
+
+/** Function gate + when-clause both pass for this command right now. */
+function commandEnabled(command: KeyCommand): boolean {
+  if (command.when && !command.when()) return false;
+  return whenClauseMatches(whenClauseFor(command.id), getContextKeys());
 }
 
 export function bindingFor(commandId: string): string {
@@ -257,7 +303,9 @@ export function conflictsFor(binding: string, exceptId?: string): KeyCommand[] {
       command.id !== exceptId &&
       // An alias and its target sharing a binding is one command, not a conflict.
       resolveCommandId(command.id) !== exceptCanonical &&
-      bindingFor(command.id) === binding,
+      bindingFor(command.id) === binding &&
+      // Same key under provably disjoint when-clauses is not a conflict.
+      !(exceptId && whenClausesAreDisjoint(whenClauseFor(command.id), whenClauseFor(exceptId))),
   );
 }
 
@@ -287,7 +335,7 @@ function clearPendingChord() {
 export function isChordPrefix(stroke: string): boolean {
   for (const command of listCommands()) {
     if (!command.handler) continue;
-    if (command.when && !command.when()) continue;
+    if (!commandEnabled(command)) continue;
     const binding = bindingFor(command.id);
     if (binding.startsWith(`${stroke} `)) return true;
   }
@@ -299,9 +347,9 @@ function runBoundCommand(binding: string, typing: boolean): boolean {
     if (!command.handler) continue;
     // An alias whose target is not currently registered must not swallow the key.
     if (command.aliasOf && !commands.get(resolveCommandId(command.id))?.handler) continue;
-    if (command.when && !command.when()) continue;
+    if (!commandEnabled(command)) continue;
     if (bindingFor(command.id) !== binding) continue;
-    if (typing && !binding.includes('mod') && !command.allowInInput) return false;
+    if (typing && !binding.includes('mod') && !command.allowInInput) continue;
     command.handler();
     return true;
   }
@@ -313,7 +361,7 @@ export function listActiveBindings(): string[] {
   const bindings = new Set<string>();
   for (const command of listCommands()) {
     if (!command.handler) continue;
-    if (command.when && !command.when()) continue;
+    if (!commandEnabled(command)) continue;
     const binding = bindingFor(command.id);
     if (binding) bindings.add(binding);
   }
