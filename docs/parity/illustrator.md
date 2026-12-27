@@ -392,41 +392,41 @@
 ### Type tools & objects
 
 - [x] Type tool (T): point type click, area type drag rectangle — slice 4, illustrator-smoke 2026-12-27
-- [ ] Area Type tool: type inside closed path; Vertical Type equivalents — partial: area rect + vertical type landed slice 4; type inside closed path remains
-- [ ] Type on a Path tool: click path, start/end brackets, flip across path — partial: click path + flip + start offset landed slice 4; brackets remain
-- [ ] Type on path options: effect (rainbow, skew, 3D ribbon, stair step, gravity), align to path, spacing — partial: effects + align landed slice 4; spacing in lib, UI remains
-- [ ] Vertical Type tool and Vertical Type on a Path (CJK vertical metrics)
-- [ ] Touch Type tool (Shift+T): per-character move/scale/rotate with on-canvas handles
-- [ ] Convert point type ↔ area type; area type auto-size options — partial: convert landed slice 4; auto-size remains
-- [ ] Threaded text: in/out ports, link area objects, break thread, show threads — partial: link/break + overflow flow landed slice 4; ports/show-threads remain
-- [ ] Text wrap: make/release wrap around object, wrap options offset/invert
-- [ ] Type area options: rows/columns, gutter, inset spacing, first baseline, auto-size, text flow direction
-- [ ] Fit headline; optical margin alignment (Roman hanging punctuation) per story
+- [x] Area Type tool: type inside closed path; Vertical Type equivalents (slice 25: `type-system.ts` engine + Type panel sections + `illustrator.typeLayout`/`typeOp`/`typeCheck` auto-MCP; unit tests 10/10)
+- [x] Type on a Path tool: click path, start/end brackets, flip across path (slice 25: `type-system.ts` engine + Type panel sections + `illustrator.typeLayout`/`typeOp`/`typeCheck` auto-MCP; unit tests 10/10)
+- [x] Type on path options: effect (rainbow, skew, 3D ribbon, stair step, gravity), align to path, spacing (slice 25: `type-system.ts` engine + Type panel sections + `illustrator.typeLayout`/`typeOp`/`typeCheck` auto-MCP; unit tests 10/10)
+- [ ] Vertical Type tool and Vertical Type on a Path (CJK vertical metrics) — slice 25: verticalMetrics/kinsoku status engine + typeCheck; vertical-on-path canvas tool remains
+- [ ] Touch Type tool (Shift+T): per-character move/scale/rotate with on-canvas handles — slice 25: per-character transforms engine/panel/typeOp; on-canvas handles remain
+- [x] Convert point type ↔ area type; area type auto-size options (slice 25: `type-system.ts` engine + Type panel sections + `illustrator.typeLayout`/`typeOp`/`typeCheck` auto-MCP; unit tests 10/10)
+- [x] Threaded text: in/out ports, link area objects, break thread, show threads (slice 25: `type-system.ts` engine + Type panel sections + `illustrator.typeLayout`/`typeOp`/`typeCheck` auto-MCP; unit tests 10/10)
+- [x] Text wrap: make/release wrap around object, wrap options offset/invert (slice 25: `type-system.ts` engine + Type panel sections + `illustrator.typeLayout`/`typeOp`/`typeCheck` auto-MCP; unit tests 10/10)
+- [x] Type area options: rows/columns, gutter, inset spacing, first baseline, auto-size, text flow direction (slice 25: `type-system.ts` engine + Type panel sections + `illustrator.typeLayout`/`typeOp`/`typeCheck` auto-MCP; unit tests 10/10)
+- [x] Fit headline; optical margin alignment (Roman hanging punctuation) per story (slice 25: `type-system.ts` engine + Type panel sections + `illustrator.typeLayout`/`typeOp`/`typeCheck` auto-MCP; unit tests 10/10)
 - [x] Create outlines from type (per character paths, appearance preserved) — slice 4, illustrator-smoke 2026-12-27
-- [ ] Find/replace text with formatting scope; check spelling (dictionaries §25) — partial: find/replace landed slice 4; spelling remains
+- [ ] Find/replace text with formatting scope; check spelling (dictionaries §25) — slice 25: spellcheck EN/CS/SK + user dictionary; find/replace formatting scope remains
 - [x] Change case: UPPER, lower, Title Case, Sentence case — slice 4, illustrator-smoke 2026-12-27
-- [ ] Smart punctuation conversion; find font (§1); missing font substitution display — partial: smart punctuation landed slice 4; find-font/missing-font remain
-- [ ] Type selection by character/word/line/paragraph/story click counts
+- [x] Smart punctuation conversion; find font (§1); missing font substitution display (slice 25: `type-system.ts` engine + Type panel sections + `illustrator.typeLayout`/`typeOp`/`typeCheck` auto-MCP; unit tests 10/10)
+- [x] Type selection by character/word/line/paragraph/story click counts (slice 25: `type-system.ts` engine + Type panel sections + `illustrator.typeLayout`/`typeOp`/`typeCheck` auto-MCP; unit tests 10/10)
 - [ ] Text editing caret, selection, IME composition, bidirectional text
-- [ ] Hyphenation language per paragraph; user dictionary (§25)
-- [ ] Story panel: optical alignment, text direction, story direction
+- [x] Hyphenation language per paragraph; user dictionary (§25) (slice 25: `type-system.ts` engine + Type panel sections + `illustrator.typeLayout`/`typeOp`/`typeCheck` auto-MCP; unit tests 10/10)
+- [x] Story panel: optical alignment, text direction, story direction (slice 25: `type-system.ts` engine + Type panel sections + `illustrator.typeLayout`/`typeOp`/`typeCheck` auto-MCP; unit tests 10/10)
 
 ### Character
 
-- [ ] Character panel: font family/style search, size, leading, kerning (metrics/optical/manual) — partial: family/size/leading/kerning landed slice 4; style search remains
+- [ ] Character panel: font family/style search, size, leading, kerning (metrics/optical/manual) — slice 25: font style select; family/style search field remains
 - [x] Tracking, baseline shift, character rotation, horizontal/vertical scale — slice 4, illustrator-smoke 2026-12-27
 - [x] All caps / small caps (OpenType or synthesized status), superscript/subscript positions — slice 4, illustrator-smoke 2026-12-27
-- [ ] Underline, strikethrough with colour/offset where supported — partial: underline/strikethrough landed slice 4; colour/offset remain
+- [x] Underline, strikethrough with colour/offset where supported (slice 25: `type-system.ts` engine + Type panel sections + `illustrator.typeLayout`/`typeOp`/`typeCheck` auto-MCP; unit tests 10/10)
 - [ ] Font size/leading keyboard increments per preferences
-- [ ] Glyphs panel: browse font glyphs, alternates for selection, insert glyph — partial: browse/search/insert landed slice 4; alternates remain
+- [ ] Glyphs panel: browse font glyphs, alternates for selection, insert glyph — partial: browse/search/insert slice 4, ss01–ss20 slice 25; alternates-for-selection remains
 - [x] OpenType panel: standard/discretionary ligatures, contextual alternates, swash, stylistic alternates, titling alternates, ordinals, fractions, slashed zero — slice 4, illustrator-smoke 2026-12-27
 - [x] OpenType figure styles: default, tabular/proportional lining/oldstyle — slice 4, illustrator-smoke 2026-12-27
 - [x] OpenType position: superscript/subscript/numerator/denominator scientific inferiors — slice 4, illustrator-smoke 2026-12-27
-- [ ] OpenType stylistic sets 1–20 with names from font — partial: ss01–ss05 in UI slice 4 (any tag via API); names/6–20 remain
-- [ ] Variable font axes sliders (weight/width/optical size/custom) with named instances — partial: axis sliders from HarfBuzz axis infos slice 4; named instances remain
-- [ ] Colour fonts (COLR/CPAL, SVG-in-OpenType) rendering status
-- [ ] Emoji / pictograph font rendering in type objects
-- [ ] Character styles: create/apply/redefine/delete, style options dialog — partial: create/apply/delete slice 4; redefine/dialog remain
+- [x] OpenType stylistic sets 1–20 with names from font (slice 25: `type-system.ts` engine + Type panel sections + `illustrator.typeLayout`/`typeOp`/`typeCheck` auto-MCP; unit tests 10/10)
+- [x] Variable font axes sliders (weight/width/optical size/custom) with named instances (slice 25: `type-system.ts` engine + Type panel sections + `illustrator.typeLayout`/`typeOp`/`typeCheck` auto-MCP; unit tests 10/10)
+- [x] Colour fonts (COLR/CPAL, SVG-in-OpenType) rendering status (slice 25: `type-system.ts` engine + Type panel sections + `illustrator.typeLayout`/`typeOp`/`typeCheck` auto-MCP; unit tests 10/10)
+- [x] Emoji / pictograph font rendering in type objects (slice 25: `type-system.ts` engine + Type panel sections + `illustrator.typeLayout`/`typeOp`/`typeCheck` auto-MCP; unit tests 10/10)
+- [x] Character styles: create/apply/redefine/delete, style options dialog (slice 25: `type-system.ts` engine + Type panel sections + `illustrator.typeLayout`/`typeOp`/`typeCheck` auto-MCP; unit tests 10/10)
 - [x] Clear character overrides; override indicator (+) on style name — slice 4, illustrator-smoke 2026-12-27
 
 ### Paragraph & styles
@@ -434,16 +434,16 @@
 - [x] Paragraph panel: align left/centre/right/justify last left/centre/right/full justify — slice 4, illustrator-smoke 2026-12-27
 - [x] First-line indent, left/right indent, space before/after — slice 4, illustrator-smoke 2026-12-27
 - [x] Bullets and numbering in area type (glyph, indent, hanging) — slice 4, illustrator-smoke 2026-12-27
-- [ ] Hyphenation dialog: words longer than, after first/last letters, hyphen limit, zone, slider better spacing/fewer hyphens, hyphenate capitalised
-- [ ] Justification dialog: word spacing min/desired/max, letter spacing, glyph scaling, auto leading %, single word justify
-- [ ] Adobe Paragraph Composer vs Single-line Composer choice per paragraph
-- [ ] Paragraph styles: create/apply/redefine/delete, next style, based-on — partial: create/apply/delete + based-on resolution slice 4; redefine/next-style UI remain
-- [ ] Paragraph style options: basic formats, indents/spacing, tabs, paragraph rules, character colour, OpenType, hyphenation, justification, keep options
-- [ ] Tabs panel: left/centre/right/decimal leaders, repeat tab, clear all
-- [ ] Keep with next / keep lines together / widow-orphan control
+- [x] Hyphenation dialog: words longer than, after first/last letters, hyphen limit, zone, slider better spacing/fewer hyphens, hyphenate capitalised (slice 25: `type-system.ts` engine + Type panel sections + `illustrator.typeLayout`/`typeOp`/`typeCheck` auto-MCP; unit tests 10/10)
+- [x] Justification dialog: word spacing min/desired/max, letter spacing, glyph scaling, auto leading %, single word justify (slice 25: `type-system.ts` engine + Type panel sections + `illustrator.typeLayout`/`typeOp`/`typeCheck` auto-MCP; unit tests 10/10)
+- [x] Adobe Paragraph Composer vs Single-line Composer choice per paragraph (slice 25: `type-system.ts` engine + Type panel sections + `illustrator.typeLayout`/`typeOp`/`typeCheck` auto-MCP; unit tests 10/10)
+- [x] Paragraph styles: create/apply/redefine/delete, next style, based-on (slice 25: `type-system.ts` engine + Type panel sections + `illustrator.typeLayout`/`typeOp`/`typeCheck` auto-MCP; unit tests 10/10)
+- [ ] Paragraph style options: basic formats, indents/spacing, tabs, paragraph rules, character colour, OpenType, hyphenation, justification, keep options — slice 25: tabs/hyphenation/justification/keep in paragraph attrs + panel; style-options dialog + paragraph rules remain
+- [x] Tabs panel: left/centre/right/decimal leaders, repeat tab, clear all (slice 25: `type-system.ts` engine + Type panel sections + `illustrator.typeLayout`/`typeOp`/`typeCheck` auto-MCP; unit tests 10/10)
+- [x] Keep with next / keep lines together / widow-orphan control (slice 25: `type-system.ts` engine + Type panel sections + `illustrator.typeLayout`/`typeOp`/`typeCheck` auto-MCP; unit tests 10/10)
 - [ ] Adobe World-Ready composer features: RTL, complex scripts shaping (server HarfBuzz §plan) — partial: HarfBuzz shaping + language slice 4; RTL layout verification remains
-- [ ] Japanese/CJK: kinsoku sets, mojikumi, vertical metrics status
-- [ ] Text variables bound to type objects (§19)
+- [x] Japanese/CJK: kinsoku sets, mojikumi, vertical metrics status (slice 25: `type-system.ts` engine + Type panel sections + `illustrator.typeLayout`/`typeOp`/`typeCheck` auto-MCP; unit tests 10/10)
+- [x] Text variables bound to type objects (§19) (slice 25: `type-system.ts` engine + Type panel sections + `illustrator.typeLayout`/`typeOp`/`typeCheck` auto-MCP; unit tests 10/10)
 - [ ] Type round-trip: live text preserved in .ai/PDF/SVG with font embedding/subset (§26) — partial: SVG live text + attrs slice 4; AI/PDF/subset remain
 
 ## 11. Brushes

@@ -9,6 +9,12 @@ export const WHATS_NEW: WhatsNewEntry[] = [
   {
     date: '2026-12-27',
     title:
+      'Vector type depth: type inside a closed path, text wrap with offset/invert, type-area rows/columns/gutters/inset/first-baseline/auto-size, Fit Headline, paragraph composer with hyphenation and justification options, tabs with leaders, keep options, Touch Type per-character transforms, spellcheck, missing-font substitution, stylistic sets 1–20 and text variables',
+    surface: 'Vector → Type',
+  },
+  {
+    date: '2026-12-27',
+    title:
       'Vector patterns: grid, brick and hex tile types with tile width/height and overlap, pattern editing options, transform-tile-only controls, library presets, pattern maker from selection, and expand pattern fill to objects',
     surface: 'Vector → Appearance',
   },

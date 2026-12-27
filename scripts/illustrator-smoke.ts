@@ -463,6 +463,7 @@ check(
   fancyBack.nodes.some((n) => n.appearance.items.some((i) => i.paint.type === 'pattern')),
 );
 check('svg round-trip keeps swatches', fancyBack.swatches.length === fancy.swatches.length);
+
 if (failures) process.exit(1);
 console.log('illustrator slice 2 smoke: all ok');
 
@@ -645,6 +646,7 @@ check(
   'selection centre',
   Math.abs(selectionCentre([rectNode('a', 0, 0), rectNode('b', 60, 0)]).x - 50) < 0.01,
 );
+
 if (failures) process.exit(1);
 console.log('illustrator slice 3 smoke: all ok');
 
@@ -1899,6 +1901,36 @@ check(
 );
 const mesh22 = gradients22.createGradientMesh(paint22, 2, 2, { appearance: 'to-center' });
 check('slice22 mesh create/sample', mesh22.mesh?.points.length === 9);
+
+// Slice 25: type depth (§10).
+const type25 = await import('../src/lib/illustrator/type-system');
+const { illustratorTypeProcedures: typeProcs25 } = await import('../src/server/illustrator-type');
+check(
+  'slice25 procedures present (auto-MCP)',
+  'typeLayout' in typeProcs25 && 'typeOp' in typeProcs25 && 'typeCheck' in typeProcs25,
+);
+check(
+  'slice25 paragraph composer + spellcheck',
+  type25.composeParagraph('aaaa bbbb cccc dddd', (t: string) => t.length * 10, 95).length > 1 &&
+    type25.spellcheck('the quik', 'en').length === 1,
+);
+check(
+  'slice25 area-in-path + wrap spans',
+  type25.scanlineSpans(
+    [
+      {
+        closed: true,
+        anchors: [
+          { point: { x: 0, y: 0 } },
+          { point: { x: 100, y: 0 } },
+          { point: { x: 100, y: 50 } },
+          { point: { x: 0, y: 50 } },
+        ],
+      },
+    ],
+    25,
+  )[0].x1 === 100,
+);
 
 if (failures) process.exit(1);
 console.log('illustrator smoke: all ok');
