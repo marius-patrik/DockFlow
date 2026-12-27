@@ -99,7 +99,17 @@ try {
       }
     }
   }
-  console.log(`merge-queue: ${branch} integrated into main, gates green`);
+  // Every commit goes straight to GitHub (Patrik 2026-12-27 22:55).
+  const push = Bun.spawn(['bun', 'scripts/github-push.ts', 'main', branch], {
+    cwd: root,
+    stdout: 'inherit',
+    stderr: 'inherit',
+  });
+  if ((await push.exited) !== 0) {
+    console.error('merge-queue: GitHub push FAILED — merge is local only, push before reporting done');
+    process.exit(1);
+  }
+  console.log(`merge-queue: ${branch} integrated into main, gates green, pushed to GitHub`);
   console.log(
     'merge-queue: release the slot (bun scripts/agent-slot.ts release <n>) and remove its worktree',
   );

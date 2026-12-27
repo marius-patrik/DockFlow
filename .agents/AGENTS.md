@@ -11,8 +11,8 @@ that may age. Do not record secrets, tokens, or personal data here.
 Dockflow: desktop-style web app (Tauri for desktop build, never Electron).
 Owner: Patrik. Dev runs on Muse's VM; live client on Patrik's Mac at
 `http://127.0.0.1:5173` (reverse SSH tunnel) and tailnet-only
-`https://mac.taildbbf82.ts.net:8443` (Tailscale Serve). No public exposure,
-no GitHub push without Patrik's instruction.
+`https://mac.taildbbf82.ts.net:8443` (Tailscale Serve). Public repo
+`marius-patrik/DockFlow`; every commit pushes straight to GitHub (below).
 
 ## Stack
 
@@ -61,9 +61,13 @@ Binaries in `~/workspace/tools/` (typst, pandoc, headless Chrome for tests).
 - **Final architecture first** (Patrik 2026-12-27): build the end-state
   architecture immediately (e.g. WebGPU renderer), never a throwaway
   interim that will be replaced.
-- **Commit per atomic change** (Patrik 2026-12-27): every completed atomic
-  change gets its own commit immediately; working tree stays clean between
-  changes; commit messages state the change plainly.
+- **Commit per atomic change, push straight to GitHub** (Patrik
+  2026-12-27 22:55): every completed atomic change gets its own commit
+  immediately, then `bun scripts/github-push.ts` pushes the branch (the
+  VM has no GitHub credentials; the script routes via the Mac mirror).
+  Merges push too: merge-queue pushes `main` + the merged branch, and
+  `dev` pushes on every update. A failed push means not done — report it,
+  never leave commits local-only silently. Never force-push.
 - **Production commercial grade** (Patrik 2026-12-27): Dockflow targets
   Anthropic/OpenAI-grade production quality in UX, polish, reliability,
   onboarding, error/empty/loading states, microcopy and accessibility.
