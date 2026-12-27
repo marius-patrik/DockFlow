@@ -4629,3 +4629,9 @@ Older entries: `docs/maintenance-log-archive.md`.
   shares the submit path, no silent duplicate variant; 3D
   node-group JSON import blank/invalid JSON land on the field.
   Wiring pins in form-adoption tests (14/14; fused file split).
+- 2026-12-27 styling: per-region density override (§B) —
+  `appearance.densitySidebar/Titlebar/Statusbar/Main` theme-managed
+  selects stamp `html[data-density-region-*]`; scoped CSS bundle per
+  region container after per-surface blocks, bar heights global;
+  plan `docs/plans/styling-region-density.md`, unit tests
+  `tests/unit/region-density.test.ts`.
