@@ -373,17 +373,11 @@ export function buildCatalogue(
   ];
 }
 
-const fold = (text: string) =>
-  text
-    .normalize('NFD')
-    .replace(/[̀-ͯ]/g, '')
-    .toLowerCase();
+const fold = (text: string) => text.normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase();
 
 /** Engineering value: 10k, 4.7u, 100n, 1meg, plain numbers. */
 export function parseEngineeringValue(text: string): number | null {
-  const match = text
-    .trim()
-    .match(/^([+-]?\d+(?:\.\d+)?)\s*(meg|[fpnumkKMG])?/);
+  const match = text.trim().match(/^([+-]?\d+(?:\.\d+)?)\s*(meg|[fpnumkKMG])?/);
   if (!match) return null;
   const scale: Record<string, number> = {
     f: 1e-15,

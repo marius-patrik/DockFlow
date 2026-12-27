@@ -103,7 +103,11 @@ describe('library tables', () => {
 });
 
 describe('catalogue search', () => {
-  const usage = recordRecent(toggleFavourite({ favourites: [], recent: [] }, 'Device:R'), 'Device:C', 100);
+  const usage = recordRecent(
+    toggleFavourite({ favourites: [], recent: [] }, 'Device:R'),
+    'Device:C',
+    100,
+  );
   const catalogue = buildCatalogue(builtinEditableSymbols(), builtinEditableFootprints(), usage);
 
   test('search across name/description/keywords with favourite boost', () => {

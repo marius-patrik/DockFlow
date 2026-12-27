@@ -7,16 +7,20 @@
  */
 import { z } from 'zod';
 import { builtinEditableFootprints } from '../lib/kicad/footprint-editor';
+import { parseSymbolLibraryText } from '../lib/kicad/library-files';
 import {
   applyPcmPlan,
   buildCatalogue,
   checkLibraryIntegrity,
   checkPcmUpdates,
   embeddedLibraryCopy,
+  type InstalledPackage,
+  type LibraryTableEntry,
   libraryEntryFromSource,
   migrateLegacyFootprintLibrary,
   migrateLegacySymbolLibrary,
   officialLibraryIndex,
+  type PcmPackage,
   parseLibraryTable,
   parsePcmRepository,
   planPcmOperation,
@@ -26,13 +30,9 @@ import {
   searchCatalogue,
   serializeLibraryTable,
   toggleFavourite,
-  upsertLibraryEntry,
-  type InstalledPackage,
-  type LibraryTableEntry,
-  type PcmPackage,
   type UsageState,
+  upsertLibraryEntry,
 } from '../lib/kicad/library-manager';
-import { parseSymbolLibraryText } from '../lib/kicad/library-files';
 import { builtinEditableSymbols } from '../lib/kicad/symbol-editor';
 import { fetchUpstream } from './fetch-upstream';
 import { protectedProcedure, t } from './procedure';
