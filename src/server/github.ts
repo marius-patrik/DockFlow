@@ -3,8 +3,8 @@ import { Octokit } from 'octokit';
 import { z } from 'zod';
 import { githubApiBaseUrl } from '../lib/github-enterprise';
 import { summariseChecks } from '../lib/github-remote';
-import { getStoredGitHubConnection } from './github-auth';
 import { omitUndefined } from '../lib/omit-undefined';
+import { getStoredGitHubConnection } from './github-auth';
 import { protectedProcedure, providerAccessToken } from './procedure';
 
 /**
@@ -84,7 +84,9 @@ export const mapUser = (user: OctoUser) =>
   user && 'login' in user && user.login
     ? { login: user.login, avatarUrl: user.avatar_url ?? '' }
     : null;
-const mapLabels = (labels: Array<string | { name?: string; color?: string | null }> | undefined) =>
+const mapLabels = (
+  labels: Array<string | { name?: string | undefined; color?: string | null }> | undefined,
+) =>
   (labels ?? []).map((label) =>
     typeof label === 'string'
       ? { name: label, color: '888888' }

@@ -462,7 +462,13 @@ export function effectiveRole(
 
 export function upsertInvite(
   state: CollaborationState,
-  input: { id: string; email: string; role: InviteRole; expiresDays?: number; now?: Date },
+  input: {
+    id: string;
+    email: string;
+    role: InviteRole;
+    expiresDays?: number | undefined;
+    now?: Date;
+  },
 ): CollaborationState {
   const email = normalizeEmail(input.email);
   if (!isEmail(email)) throw new Error('A valid email address is required');
@@ -506,7 +512,7 @@ export function setInviteStatus(
   state: CollaborationState,
   inviteId: string,
   status: InviteStatus,
-  user: { id: string; name?: string | null } | null,
+  user: { id: string; name?: string | null | undefined } | null,
   now = new Date(),
 ): CollaborationState {
   return {
@@ -532,10 +538,10 @@ export function addShareLink(
     id: string;
     tokenHash: string;
     role: 'viewer' | 'commenter';
-    label?: string;
-    allowGuestComment?: boolean;
-    expiresDays?: number;
-    now?: Date;
+    label?: string | undefined;
+    allowGuestComment?: boolean | undefined;
+    expiresDays?: number | undefined;
+    now?: Date | undefined;
   },
 ): CollaborationState {
   const now = input.now ?? new Date();
@@ -574,7 +580,7 @@ export function addComment(
     y: number;
     layerId?: string | null;
     body: string;
-    now?: Date;
+    now?: Date | undefined;
   },
 ): CollaborationState {
   const body = input.body.trim().slice(0, 4000);
@@ -602,7 +608,7 @@ export function addComment(
 export function replyToComment(
   state: CollaborationState,
   commentId: string,
-  reply: { id: string; authorId: string; authorName: string; body: string; now?: Date },
+  reply: { id: string; authorId: string; authorName: string; body: string; now?: Date | undefined },
 ): CollaborationState {
   const body = reply.body.trim().slice(0, 4000);
   if (!body) throw new Error('Reply body is required');
@@ -670,7 +676,7 @@ export const commentSummary = (state: CollaborationState) => ({
 
 export function upsertPresence(
   state: CollaborationState,
-  entry: Omit<PresenceEntry, 'color' | 'updatedAt'> & { now?: Date },
+  entry: Omit<PresenceEntry, 'color' | 'updatedAt'> & { now?: Date | undefined },
 ): CollaborationState {
   const now = (entry.now ?? new Date()).toISOString();
   const next: PresenceEntry = {
@@ -786,7 +792,7 @@ export function flushOfflineQueue(state: CollaborationState, now = new Date()) {
 
 export function shareLibrary(
   state: CollaborationState,
-  library: Omit<SharedLibrary, 'updatedAt'> & { now?: Date },
+  library: Omit<SharedLibrary, 'updatedAt'> & { now?: Date | undefined },
 ): CollaborationState {
   const now = (library.now ?? new Date()).toISOString();
   const entry: SharedLibrary = {
@@ -1054,7 +1060,7 @@ export const stockWatermarkPlan = (asset: StockAsset, licensed: boolean) => ({
 
 export function licenseStockAsset(
   state: CollaborationState,
-  input: { id: string; assetId: string; licensedBy: string; terms: string; now?: Date },
+  input: { id: string; assetId: string; licensedBy: string; terms: string; now?: Date | undefined },
 ): CollaborationState {
   if (state.licenses.some((l) => l.assetId === input.assetId)) return state;
   const now = (input.now ?? new Date()).toISOString();

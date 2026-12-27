@@ -69,18 +69,18 @@ export function normaliseLinkedPullRequests(
     createdAt?: string | null;
     source?: {
       __typename?: string;
-      number?: number;
+      number?: number | undefined;
       title?: string;
-      state?: string;
+      state?: string | undefined;
       merged?: boolean;
       url?: string;
       repository?: { nameWithOwner?: string } | null;
     } | null;
     subject?: {
       __typename?: string;
-      number?: number;
+      number?: number | undefined;
       title?: string;
-      state?: string;
+      state?: string | undefined;
       merged?: boolean;
       url?: string;
       repository?: { nameWithOwner?: string } | null;

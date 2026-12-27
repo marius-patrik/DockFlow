@@ -284,11 +284,11 @@ interface PinnedAppButtonProps {
   iconSize: number;
   buttonSize: number | string;
   tooltipSide: 'top' | 'right' | 'bottom' | 'left';
-  label?: boolean;
+  label?: boolean | undefined;
   showIndicator?: boolean;
   buttonRadius?: string;
   hoverClassName?: string;
-  scale?: number;
+  scale?: number | undefined;
   transformOrigin?: string;
   dragging?: boolean;
   dragProps?: ReturnType<ReturnType<typeof usePinnedDragReorder>['propsFor']>;

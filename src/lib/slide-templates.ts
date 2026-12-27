@@ -9,7 +9,7 @@ export interface SlideTemplate {
   category: string;
   description: string;
   themeName: string;
-  slides: { layout: SlideLayout; title: string; body?: string }[];
+  slides: { layout: SlideLayout; title: string; body?: string | undefined }[];
 }
 
 export const SLIDE_TEMPLATES: SlideTemplate[] = [

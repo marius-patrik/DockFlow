@@ -320,7 +320,7 @@ export const musicEnrichmentProcedures = {
         `${MB}/release/?query=${encodeURIComponent(
           `release:"${input.album}" AND artist:"${input.artist}"`,
         )}&fmt=json&limit=5`,
-      )) as { releases?: { id?: string }[] } | null;
+      )) as { releases?: { id?: string | undefined }[] } | null;
       const releaseId = search?.releases?.[0]?.id;
       if (!releaseId) return { credits: null, images: [], source: null as string | null };
       const [detail, coverArt] = await Promise.all([

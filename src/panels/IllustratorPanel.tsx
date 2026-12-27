@@ -2402,7 +2402,7 @@ export function IllustratorPanel() {
   const saveWith = async (
     mode: 'save' | 'save-as' | 'save-copy',
     options?: SaveOptions,
-    name?: string,
+    name?: string | undefined,
   ) => {
     const session: DocumentSession = {
       documentId: savedId,

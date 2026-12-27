@@ -155,7 +155,7 @@ interface ChatErrorState {
 
 function parseChatError(error: Error): ChatErrorState {
   try {
-    const parsed = JSON.parse(error.message) as { error?: string; message?: string };
+    const parsed = JSON.parse(error.message) as { error?: string | undefined; message?: string };
     if (parsed && typeof parsed === 'object' && (parsed.error || parsed.message)) {
       return { code: parsed.error, message: parsed.message ?? parsed.error ?? error.message };
     }

@@ -280,7 +280,7 @@ export function BoardEditor({
   );
   useEffect(() => {
     const listener = (event: Event) => {
-      const id = (event as CustomEvent<{ id?: string }>).detail?.id;
+      const id = (event as CustomEvent<{ id?: string | undefined }>).detail?.id;
       if (id?.startsWith('kicad.pcb.')) runBoardCommand(id);
     };
     window.addEventListener('dockflow:kicad-command', listener);

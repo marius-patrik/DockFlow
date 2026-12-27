@@ -8,7 +8,7 @@ function templateNode(
   shape: ShapeKind,
   x: number,
   y: number,
-  parentId?: string,
+  parentId?: string | undefined,
 ): DiagramNode {
   const size = defaultNodeSize(shape, label);
   return { id, label, shape, x, y, width: size.width, height: size.height, parentId };
@@ -17,7 +17,7 @@ function templateNode(
 function templateEdge(
   source: string,
   target: string,
-  label?: string,
+  label?: string | undefined,
   extra: Partial<DiagramEdge> = {},
 ): DiagramEdge {
   return {

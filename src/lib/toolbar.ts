@@ -133,7 +133,7 @@ export interface ToolbarContributions {
   /** Items appended to the shell File / Edit / View menus. */
   menus?: {
     file?: ToolbarAction[];
-    edit?: ToolbarAction[];
+    edit?: ToolbarAction[] | undefined;
     view?: ToolbarAction[];
     /** Optional panel-named menu (e.g. "Git", "Database") between View and Window. */
     panel?: { label: string; items: ToolbarAction[] };

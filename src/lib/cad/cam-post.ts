@@ -225,7 +225,7 @@ const fmt = (v: number) => {
 export function postProcessCam(input: {
   setup: CadCamSetup;
   result: CadCamResult;
-  options?: CamPostOptions;
+  options?: CamPostOptions | undefined;
 }): { gcode: string; postId: CadCamPostId; lineCount: number } {
   const machineDef = CAM_MACHINES.find((m) => m.id === input.setup.machineId) ?? CAM_MACHINES[0];
   const postId = input.options?.postId ?? machineDef.postId;

@@ -139,7 +139,7 @@ interface CommitOpInput {
   owner: string;
   repo: string;
   sha: string;
-  baseBranch?: string;
+  baseBranch?: string | undefined;
 }
 
 async function runCommitOp(

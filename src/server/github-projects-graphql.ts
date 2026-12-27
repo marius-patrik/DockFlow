@@ -37,10 +37,12 @@ export const PROJECT_SUMMARY_FRAGMENT = `
   }`;
 
 export interface RawField {
-  id?: string;
-  name?: string;
+  id?: string | undefined;
+  name?: string | undefined;
   dataType?: string;
-  options?: Array<{ id: string; name: string; color: string; description: string | null }>;
+  options?:
+    | Array<{ id: string; name: string; color: string; description: string | null }>
+    | undefined;
   configuration?: {
     duration: number;
     startDate: string;
@@ -97,16 +99,16 @@ export function mapSummary(raw: RawSummary): ProjectSummary {
 export interface RawFieldValue {
   __typename: string;
   field?: RawField;
-  text?: string | null;
-  number?: number | null;
-  date?: string | null;
-  name?: string;
+  text?: string | null | undefined;
+  number?: number | null | undefined;
+  date?: string | null | undefined;
+  name?: string | undefined;
   optionId?: string;
   title?: string;
   iterationId?: string;
-  labels?: { nodes: Array<{ name: string; color: string } | null> };
+  labels?: { nodes: Array<{ name: string; color: string } | null> } | undefined;
   users?: { nodes: Array<{ login: string; avatarUrl: string } | null> };
-  milestone?: { title: string } | null;
+  milestone?: { title: string } | null | undefined;
   repository?: { nameWithOwner: string } | null;
   pullRequests?: { nodes: Array<{ number: number; title: string } | null> };
 }
@@ -149,15 +151,15 @@ export function mapFieldValue(raw: RawFieldValue): ProjectFieldValue {
 
 export interface RawContent {
   __typename: string;
-  id?: string;
+  id?: string | undefined;
   title?: string;
-  body?: string | null;
-  number?: number;
-  state?: string;
+  body?: string | null | undefined;
+  number?: number | undefined;
+  state?: string | undefined;
   url?: string;
   repository?: { nameWithOwner: string };
-  assignees?: { nodes: Array<{ login: string; avatarUrl: string } | null> };
-  labels?: { nodes: Array<{ name: string; color: string } | null> };
+  assignees?: { nodes: Array<{ login: string; avatarUrl: string } | null> } | undefined;
+  labels?: { nodes: Array<{ name: string; color: string } | null> } | undefined;
 }
 
 export interface RawItem {

@@ -67,7 +67,7 @@ interface ProbeStream {
   index: number;
   codec_type?: string;
   codec_name?: string;
-  channels?: number;
+  channels?: number | undefined;
   tags?: Record<string, string>;
 }
 

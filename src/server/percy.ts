@@ -109,7 +109,7 @@ export async function sendPercyMessage(
 
 export interface PercyPollResult {
   status: 'waiting' | 'working' | 'done' | 'error';
-  text?: string;
+  text?: string | undefined;
 }
 
 const ID_PATTERN = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;

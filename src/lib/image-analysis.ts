@@ -2,6 +2,7 @@
  * Geometry, scale calibration, count groups, stack-statistic moments and
  * measurement-log formatting. No pixel access: the server feeds values in,
  * so every function here is unit-testable and shared by panel readouts. */
+import type { PartialUndefined } from './omit-undefined';
 
 export interface AnalysisPoint {
   x: number;
@@ -69,7 +70,7 @@ export const DEFAULT_HISTORY_OPTIONS: HistoryOptions = {
   visibilityUndoable: true,
 };
 
-export function clampHistoryOptions(options: Partial<HistoryOptions>): HistoryOptions {
+export function clampHistoryOptions(options: PartialUndefined<HistoryOptions>): HistoryOptions {
   return {
     states: Math.max(
       1,

@@ -70,13 +70,13 @@ const COMMANDS: Record<string, Command> = {
   // Slovak
   bodka: { type: 'punct', text: '.', sentenceEnd: true },
   čiarka: { type: 'punct', text: ',' },
-  'otáznik': { type: 'punct', text: '?', sentenceEnd: true },
-  'výkričník': { type: 'punct', text: '!', sentenceEnd: true },
+  otáznik: { type: 'punct', text: '?', sentenceEnd: true },
+  výkričník: { type: 'punct', text: '!', sentenceEnd: true },
   dvojbodka: { type: 'punct', text: ':' },
-  'bodkočiarka': { type: 'punct', text: ';' },
+  bodkočiarka: { type: 'punct', text: ';' },
   'tri bodky': { type: 'punct', text: '…' },
-  'pomlčka': { type: 'punct', text: ' —' },
-  'spojovník': { type: 'punct', text: '-' },
+  pomlčka: { type: 'punct', text: ' —' },
+  spojovník: { type: 'punct', text: '-' },
   'otváracia úvodzovka': { type: 'punct', text: '„', open: true },
   'zatváracia úvodzovka': { type: 'punct', text: '“' },
   'otváracia zátvorka': { type: 'punct', text: '(', open: true },
@@ -86,12 +86,12 @@ const COMMANDS: Record<string, Command> = {
   'zmaž posledné slovo': { type: 'action', action: 'delete-word' },
   'zmaž vetu': { type: 'action', action: 'delete-sentence' },
   // Czech
-  'tečka': { type: 'punct', text: '.', sentenceEnd: true },
-  'čárka': { type: 'punct', text: ',' },
-  'otazník': { type: 'punct', text: '?', sentenceEnd: true },
-  'vykřičník': { type: 'punct', text: '!', sentenceEnd: true },
-  'dvojtečka': { type: 'punct', text: ':' },
-  'středník': { type: 'punct', text: ';' },
+  tečka: { type: 'punct', text: '.', sentenceEnd: true },
+  čárka: { type: 'punct', text: ',' },
+  otazník: { type: 'punct', text: '?', sentenceEnd: true },
+  vykřičník: { type: 'punct', text: '!', sentenceEnd: true },
+  dvojtečka: { type: 'punct', text: ':' },
+  středník: { type: 'punct', text: ';' },
   'tři tečky': { type: 'punct', text: '…' },
   'otevírací uvozovka': { type: 'punct', text: '„', open: true },
   'zavírací uvozovka': { type: 'punct', text: '“' },
@@ -116,7 +116,7 @@ function capitalize(word: string): string {
  */
 export function parseDictation(
   transcript: string,
-  options: { capitalizeFirst?: boolean } = {},
+  options: { capitalizeFirst?: boolean | undefined } = {},
 ): { segments: DictationSegment[]; capitalizeNext: boolean } {
   const words = transcript.trim().split(/\s+/).filter(Boolean);
   const segments: DictationSegment[] = [];

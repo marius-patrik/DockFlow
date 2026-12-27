@@ -54,7 +54,7 @@ export function StructurePanel({
   selection: VectorNode[];
   selectedIds: string[];
   onDoc: (doc: VectorDocument) => void;
-  onSelect: (id: string | null, shift?: boolean) => void;
+  onSelect: (id: string | null, shift?: boolean | undefined) => void;
   onStatus: (status: string) => void;
   onZoom: (mode: 'fit-board' | 'fit-all' | 'actual') => void;
 }) {

@@ -36,7 +36,7 @@ function hsalsa20(key: Uint8Array, input: Uint8Array): Uint8Array {
 }
 
 function rawPublicKey(key: ReturnType<typeof generateKeyPairSync>['publicKey']): Uint8Array {
-  const jwk = key.export({ format: 'jwk' }) as { x?: string };
+  const jwk = key.export({ format: 'jwk' }) as { x?: string | undefined };
   if (!jwk.x) throw new Error('X25519 public key export failed');
   return new Uint8Array(Buffer.from(jwk.x, 'base64url'));
 }

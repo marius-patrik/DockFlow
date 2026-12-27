@@ -178,7 +178,7 @@ const roundedRectSubpaths = (b: EffectBounds, radius: number): Subpath[] => {
     outHandle: { x: cx + sx * (r - k), y: cy - sy * r },
   });
   void corner;
-  const pts: { point: Vec; inHandle?: Vec; outHandle?: Vec }[] = [
+  const pts: { point: Vec; inHandle?: Vec | undefined; outHandle?: Vec | undefined }[] = [
     { point: { x: b.x + r, y: b.y } },
     {
       point: { x: b.x + b.width, y: b.y + r },

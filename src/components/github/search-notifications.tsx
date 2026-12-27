@@ -300,14 +300,14 @@ type SearchItem = {
   subtitle: string;
   repoFullName?: string;
   path?: string;
-  number?: number;
+  number?: number | undefined;
   login?: string;
   avatarUrl?: string;
   language?: string | null;
   stars?: number;
   fragments?: string[];
-  labels?: Array<{ name: string; color: string }>;
-  author?: { login: string; avatarUrl: string } | null;
+  labels?: Array<{ name: string; color: string }> | undefined;
+  author?: { login: string; avatarUrl: string } | null | undefined;
   updatedAt?: string;
 };
 

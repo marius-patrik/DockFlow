@@ -66,7 +66,7 @@ export function SourceControl({
   onCommitMessageChange,
   onCommitted,
 }: {
-  density?: DensityVariant;
+  density?: DensityVariant | undefined;
   selected: GitDiffSelection | null;
   onSelect: (selection: GitDiffSelection) => void;
   commitMessage?: string;

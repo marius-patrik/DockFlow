@@ -503,12 +503,12 @@ export const githubThreadsProcedures = {
     return {
       items: data.slice(-300).map((event) => {
         const entry = event as {
-          id?: number;
+          id?: number | undefined;
           event?: string;
           created_at?: string;
-          actor?: { login: string; avatar_url: string } | null;
-          label?: { name: string; color: string };
-          assignee?: { login: string; avatar_url: string } | null;
+          actor?: { login: string; avatar_url: string } | null | undefined;
+          label?: { name: string; color: string } | undefined;
+          assignee?: { login: string; avatar_url: string } | null | undefined;
           rename?: { from: string; to: string };
           commit_id?: string | null;
           state_reason?: string | null;

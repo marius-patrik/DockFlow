@@ -10,7 +10,7 @@ export function buildIconPack(current: {
   customIcons: unknown;
   panelIconMappings: unknown;
   fileIconMappings: unknown;
-  label?: string;
+  label?: string | undefined;
 }): IconPackDocument {
   const icons: IconPackIcon[] = [];
   if (Array.isArray(current.customIcons)) {

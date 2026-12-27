@@ -53,7 +53,12 @@ export function PaintPanel({
   onRecolourSelection: () => void;
   onEditShaperChild: (
     childId: string,
-    edit: { dx?: number; dy?: number; scale?: number; recolour?: boolean },
+    edit: {
+      dx?: number | undefined;
+      dy?: number | undefined;
+      scale?: number | undefined;
+      recolour?: boolean;
+    },
   ) => void;
 }) {
   const set = (patch: Partial<PaintOptions>) => onOptions({ ...options, ...patch });

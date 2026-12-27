@@ -60,6 +60,7 @@ import {
   defaultCadDesign,
 } from '@/lib/cad-types';
 import { registerCommand } from '@/lib/keybindings';
+import { omitUndefined } from '@/lib/omit-undefined';
 import { useToolbarContributions } from '@/lib/toolbar';
 import { useTRPC } from '@/lib/trpc';
 import { useAppStore } from '@/store/app-store';
@@ -198,17 +199,19 @@ function CadViewport({ result, design }: { result: CadRecomputeResult | null; de
         texture.rotation = (appearance.texture.rotation * Math.PI) / 180;
         texture.center.set(0.5, 0.5);
       }
-      return new Three.MeshStandardMaterial({
-        color: new Three.Color(appearance.color),
-        metalness: appearance.metalness,
-        roughness: appearance.roughness,
-        envMapIntensity: appearance.reflectivity,
-        transparent: (appearance.opacity ?? 1) < 1,
-        opacity: appearance.opacity ?? 1,
-        map: texture,
-        bumpMap: texture,
-        bumpScale: appearance.texture?.bumpScale ?? 0,
-      });
+      return new Three.MeshStandardMaterial(
+        omitUndefined({
+          color: new Three.Color(appearance.color),
+          metalness: appearance.metalness,
+          roughness: appearance.roughness,
+          envMapIntensity: appearance.reflectivity,
+          transparent: (appearance.opacity ?? 1) < 1,
+          opacity: appearance.opacity ?? 1,
+          map: texture,
+          bumpMap: texture,
+          bumpScale: appearance.texture?.bumpScale ?? 0,
+        }),
+      );
     };
     if (result && result.mesh.indices.length > 0) {
       const geometry = new Three.BufferGeometry();
@@ -251,14 +254,16 @@ function CadViewport({ result, design }: { result: CadRecomputeResult | null; de
       const texture = decal.image.startsWith('data:') ? loader.load(decal.image) : undefined;
       const plane = new Three.Mesh(
         new Three.PlaneGeometry(decal.scale, decal.scale),
-        new Three.MeshBasicMaterial({
-          map: texture,
-          color: texture ? 0xffffff : 0xf59e0b,
-          transparent: true,
-          opacity: decal.opacity,
-          side: Three.DoubleSide,
-          depthWrite: false,
-        }),
+        new Three.MeshBasicMaterial(
+          omitUndefined({
+            map: texture,
+            color: texture ? 0xffffff : 0xf59e0b,
+            transparent: true,
+            opacity: decal.opacity,
+            side: Three.DoubleSide,
+            depthWrite: false,
+          }),
+        ),
       );
       plane.position.set(...decal.position);
       plane.lookAt(
@@ -274,14 +279,16 @@ function CadViewport({ result, design }: { result: CadRecomputeResult | null; de
       const texture = canvas.image.startsWith('data:') ? loader.load(canvas.image) : undefined;
       const plane = new Three.Mesh(
         new Three.PlaneGeometry(canvas.width, canvas.width * 0.75),
-        new Three.MeshBasicMaterial({
-          map: texture,
-          color: texture ? 0xffffff : 0x64748b,
-          transparent: true,
-          opacity: canvas.opacity,
-          side: Three.DoubleSide,
-          depthWrite: false,
-        }),
+        new Three.MeshBasicMaterial(
+          omitUndefined({
+            map: texture,
+            color: texture ? 0xffffff : 0x64748b,
+            transparent: true,
+            opacity: canvas.opacity,
+            side: Three.DoubleSide,
+            depthWrite: false,
+          }),
+        ),
       );
       plane.position.set(...canvas.origin);
       if (canvas.plane === 'XZ') plane.rotation.x = -Math.PI / 2;

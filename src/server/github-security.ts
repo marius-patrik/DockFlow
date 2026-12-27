@@ -9,6 +9,7 @@ import {
   summariseDependencyChanges,
   validateDependabotConfig,
 } from '../lib/github-security';
+import { omitUndefined } from '../lib/omit-undefined';
 import { githubClient, mapUser, ownerRepoInput, runGithub } from './github';
 import { protectedProcedure } from './procedure';
 
@@ -109,14 +110,16 @@ async function writeRepoFile(
   input: { owner: string; repo: string; path: string; content: string; message: string },
   sha: string | undefined,
 ) {
-  const { data } = await octokit.rest.repos.createOrUpdateFileContents({
-    owner: input.owner,
-    repo: input.repo,
-    path: input.path,
-    message: input.message,
-    content: Buffer.from(input.content, 'utf8').toString('base64'),
-    sha,
-  });
+  const { data } = await octokit.rest.repos.createOrUpdateFileContents(
+    omitUndefined({
+      owner: input.owner,
+      repo: input.repo,
+      path: input.path,
+      message: input.message,
+      content: Buffer.from(input.content, 'utf8').toString('base64'),
+      sha,
+    }),
+  );
   return {
     path: input.path,
     commitSha: data.commit.sha ?? null,
@@ -186,11 +189,13 @@ function advisoryPayload(input: {
     description: input.description || input.summary,
     severity: input.severity as 'critical' | 'high' | 'medium' | 'low' | undefined,
     cwe_ids: parseCweIds(input.cweIds),
-    vulnerabilities: input.vulnerabilities.map((vuln) => ({
-      package: { ecosystem: vuln.ecosystem, name: vuln.name },
-      vulnerable_version_range: vuln.vulnerableVersionRange || undefined,
-      patched_versions: vuln.patchedVersions || undefined,
-    })),
+    vulnerabilities: input.vulnerabilities.map((vuln) =>
+      omitUndefined({
+        package: { ecosystem: vuln.ecosystem, name: vuln.name },
+        vulnerable_version_range: vuln.vulnerableVersionRange || undefined,
+        patched_versions: vuln.patchedVersions || undefined,
+      }),
+    ),
   };
 }
 
@@ -273,12 +278,14 @@ export const githubSecurityProcedures = {
       const octokit = await githubClient(ctx.headers, ctx.session.user.id);
       const result = await runGithub(() =>
         optional(async () => {
-          const { data } = await octokit.rest.securityAdvisories.listRepositoryAdvisories({
-            owner: input.owner,
-            repo: input.repo,
-            state: input.state,
-            per_page: 100,
-          });
+          const { data } = await octokit.rest.securityAdvisories.listRepositoryAdvisories(
+            omitUndefined({
+              owner: input.owner,
+              repo: input.repo,
+              state: input.state,
+              per_page: 100,
+            }),
+          );
           return data.map(mapAdvisory);
         }),
       );
@@ -290,11 +297,13 @@ export const githubSecurityProcedures = {
     .mutation(async ({ ctx, input }) => {
       const octokit = await githubClient(ctx.headers, ctx.session.user.id);
       const { data } = await runGithub(() =>
-        octokit.rest.securityAdvisories.createRepositoryAdvisory({
-          owner: input.owner,
-          repo: input.repo,
-          ...advisoryPayload(input),
-        }),
+        octokit.rest.securityAdvisories.createRepositoryAdvisory(
+          omitUndefined({
+            owner: input.owner,
+            repo: input.repo,
+            ...advisoryPayload(input),
+          }),
+        ),
       );
       return mapAdvisory(data);
     }),
@@ -310,13 +319,15 @@ export const githubSecurityProcedures = {
     .mutation(async ({ ctx, input }) => {
       const octokit = await githubClient(ctx.headers, ctx.session.user.id);
       const { data } = await runGithub(() =>
-        octokit.rest.securityAdvisories.updateRepositoryAdvisory({
-          owner: input.owner,
-          repo: input.repo,
-          ghsa_id: input.ghsaId,
-          state: input.state,
-          ...advisoryPayload(input),
-        }),
+        octokit.rest.securityAdvisories.updateRepositoryAdvisory(
+          omitUndefined({
+            owner: input.owner,
+            repo: input.repo,
+            ghsa_id: input.ghsaId,
+            state: input.state,
+            ...advisoryPayload(input),
+          }),
+        ),
       );
       return mapAdvisory(data);
     }),
@@ -495,14 +506,16 @@ export const githubSecurityProcedures = {
     .mutation(async ({ ctx, input }) => {
       const octokit = await githubClient(ctx.headers, ctx.session.user.id);
       const { data } = await runGithub(() =>
-        octokit.rest.codeScanning.updateDefaultSetup({
-          owner: input.owner,
-          repo: input.repo,
-          state: input.state,
-          query_suite: input.querySuite,
-          threat_model: input.threatModel,
-          languages: input.languages,
-        }),
+        octokit.rest.codeScanning.updateDefaultSetup(
+          omitUndefined({
+            owner: input.owner,
+            repo: input.repo,
+            state: input.state,
+            query_suite: input.querySuite,
+            threat_model: input.threatModel,
+            languages: input.languages,
+          }),
+        ),
       );
       return { runUrl: data.run_url ?? null };
     }),

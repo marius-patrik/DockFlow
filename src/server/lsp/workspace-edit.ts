@@ -36,18 +36,18 @@ export type WorkspaceEditOperation =
 export interface WorkspaceEditLike {
   changes?: Record<string, LspTextEdit[]>;
   documentChanges?: (
-    | { textDocument: { uri: string; version?: number | null }; edits: LspTextEdit[] }
+    | { textDocument: { uri: string; version?: number | null | undefined }; edits: LspTextEdit[] }
     | { kind: 'create'; uri: string; options?: { overwrite?: boolean; ignoreIfExists?: boolean } }
     | {
         kind: 'rename';
         oldUri: string;
         newUri: string;
-        options?: { overwrite?: boolean; ignoreIfExists?: boolean };
+        options?: { overwrite?: boolean; ignoreIfExists?: boolean } | undefined;
       }
     | {
         kind: 'delete';
         uri: string;
-        options?: { recursive?: boolean; ignoreIfNotExists?: boolean };
+        options?: { recursive?: boolean; ignoreIfNotExists?: boolean } | undefined;
       }
   )[];
 }

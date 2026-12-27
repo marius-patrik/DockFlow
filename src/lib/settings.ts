@@ -62,13 +62,13 @@ export interface SettingOption {
 export interface SettingField {
   key: string;
   label: string;
-  description?: string;
+  description?: string | undefined;
   type: SettingFieldType;
   default: unknown;
-  options?: SettingOption[];
-  min?: number;
-  max?: number;
-  step?: number;
+  options?: SettingOption[] | undefined;
+  min?: number | undefined;
+  max?: number | undefined;
+  step?: number | undefined;
   /** Display/input unit for numeric fields (px, ms, %, …); UX phase 32. */
   unit?: string;
   placeholder?: string;
@@ -79,7 +79,7 @@ export interface SettingField {
 export interface SettingSection {
   id: string;
   title: string;
-  description?: string;
+  description?: string | undefined;
   fields: SettingField[];
 }
 

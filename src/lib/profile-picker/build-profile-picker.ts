@@ -15,7 +15,7 @@ export interface ProfilePickerEntry {
 const BUILTIN_ORDER = ['dockflow', 'vscode', 'claude', 'chatgpt', 'macos', 'windows'];
 
 export function buildProfilePicker(input: {
-  profiles: { id: string; label: string; description?: string }[];
+  profiles: { id: string; label: string; description?: string | undefined }[];
   activeProfileId: string | null;
 }): ProfilePickerEntry[] {
   const seen = new Set<string>();

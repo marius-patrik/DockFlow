@@ -188,7 +188,16 @@ checklists, ADR discipline, MCP app API, watchdog self-recovery.
    non-flag errors (missing imports from god-file splits, github
    unknown payloads). Baseline re-measured to 437 so the ratchet
    binds again; it only shrinks from here.
-   Remaining baselines 2026-12-27: exactOptionalPropertyTypes 437,
+   Slice 6 2026-12-27: diagnostics-targeted widening of the
+   remaining exact-optional sites (own model/props types incl.
+   multiline and nested-object members, `PartialUndefined<T>` for
+   patch inputs assembled from zod optionals, `omitUndefined` at
+   Octokit and three.js material boundaries, ProfileDiffView
+   ALL_FIELDS import repaired). Measured on the slice base:
+   437 -> 395 diagnostics with zero TS2375/TS2379 remaining; the
+   395 are pre-existing non-flag errors (TS2322/2339/2345/2304
+   clusters). Baseline shrunk 437 -> 395.
+   Remaining baselines 2026-12-27: exactOptionalPropertyTypes 395,
    noUncheckedIndexedAccess 13,286.
 4. **Type-aware lint + import boundaries** (typescript-eslint
    type-checked rules / boundary plugin) alongside Biome; Biome stays

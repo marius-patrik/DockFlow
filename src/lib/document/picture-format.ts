@@ -134,7 +134,7 @@ export interface PictureInsertValidation {
 }
 
 export function validatePictureInsert(input: {
-  name?: string;
+  name?: string | undefined;
   mime?: string;
   sizeBytes: number;
   bytes?: Uint8Array;

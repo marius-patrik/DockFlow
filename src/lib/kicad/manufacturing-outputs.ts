@@ -366,7 +366,11 @@ export function runOutputJob(
   board: Board,
   schematic: Schematic | undefined,
   job: OutputJob,
-  options: { projectName?: string; variant?: string; dnpReferences?: string[] } = {},
+  options: {
+    projectName?: string | undefined;
+    variant?: string | undefined;
+    dnpReferences?: string[] | undefined;
+  } = {},
 ): JobResult {
   const project = options.projectName ?? 'dockflow';
   const dnp = options.dnpReferences ?? [];

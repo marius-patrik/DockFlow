@@ -46,7 +46,7 @@ const mapRelease = (release: {
   id: number;
   tag_name: string;
   name: string | null;
-  body?: string | null;
+  body?: string | null | undefined;
   draft: boolean;
   prerelease: boolean;
   target_commitish: string;

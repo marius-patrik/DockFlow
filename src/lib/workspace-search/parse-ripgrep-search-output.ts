@@ -1,12 +1,14 @@
 import type { SearchContextLine, SearchMatchResult } from './search-options';
 
 interface RipgrepEvent {
-  type?: string;
-  data?: {
-    path?: { text?: string };
-    lines?: { text?: string };
-    line_number?: number;
-  };
+  type?: string | undefined;
+  data?:
+    | {
+        path?: { text?: string | undefined };
+        lines?: { text?: string | undefined };
+        line_number?: number;
+      }
+    | undefined;
 }
 
 /**

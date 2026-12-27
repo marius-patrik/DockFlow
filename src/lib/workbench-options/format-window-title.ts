@@ -8,7 +8,7 @@
  */
 export function formatWindowTitle(
   template: string,
-  context: { activeFilePath?: string | null; rootName?: string },
+  context: { activeFilePath?: string | null | undefined; rootName?: string },
 ): string {
   const path = context.activeFilePath ?? '';
   const name = path.split('/').pop() ?? '';

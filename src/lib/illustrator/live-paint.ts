@@ -288,7 +288,7 @@ export function makeLivePaint(
   c: ClipperLike,
   doc: VectorDocument,
   ids: string[],
-  options: { gapSize?: LivePaintGapSize; gap?: number } = {},
+  options: { gapSize?: LivePaintGapSize | undefined; gap?: number | undefined } = {},
 ): { document: VectorDocument; groupId: string | null } {
   const nodes = doc.nodes.filter((n) => ids.includes(n.id) && !n.locked);
   if (!nodes.length) return { document: doc, groupId: null };
@@ -353,7 +353,7 @@ function updateLivePaint(
 export function paintLivePaintFace(
   doc: VectorDocument,
   groupId: string,
-  target: { point?: Vec; faceId?: string },
+  target: { point?: Vec | undefined; faceId?: string | undefined },
   fill: Paint | null,
 ): { document: VectorDocument; faceId: string | null } {
   const faceId =
@@ -373,7 +373,7 @@ export function paintLivePaintFace(
 export function paintLivePaintEdge(
   doc: VectorDocument,
   groupId: string,
-  target: { point?: Vec; edgeId?: string; tolerance?: number },
+  target: { point?: Vec | undefined; edgeId?: string | undefined; tolerance?: number | undefined },
   stroke: Paint | null,
   weight?: number,
 ): { document: VectorDocument; edgeId: string | null } {
@@ -528,11 +528,11 @@ function ringDistance(a: Vec[], b: Vec[]): number {
 }
 
 export interface ShapeBuilderOptions {
-  mode?: 'merge' | 'delete';
+  mode?: 'merge' | 'delete' | undefined;
   /** Fill for the merged region; absent keeps the topmost touched face's. */
-  fill?: Paint;
+  fill?: Paint | undefined;
   /** Faces separated by at most this gap merge together (gap detection). */
-  gap?: number;
+  gap?: number | undefined;
 }
 /**
  * Shape Builder (Shift+M): drag across faces to merge them into one
@@ -670,7 +670,7 @@ export function shaperScribble(
   doc: VectorDocument,
   groupId: string,
   points: Vec[],
-  width?: number,
+  width?: number | undefined,
 ): { document: VectorDocument; action: 'combine' | 'delete' | 'none'; childIds: string[] } {
   const group = findGroup(doc, groupId);
   if (!group?.shaper || points.length < 2) return { document: doc, action: 'none', childIds: [] };
@@ -734,7 +734,12 @@ export function editShaperShape(
   doc: VectorDocument,
   groupId: string,
   childId: string,
-  edit: { dx?: number; dy?: number; scale?: number; fill?: Paint },
+  edit: {
+    dx?: number | undefined;
+    dy?: number | undefined;
+    scale?: number | undefined;
+    fill?: Paint | undefined;
+  },
 ): VectorDocument {
   const group = findGroup(doc, groupId);
   if (!group?.shaper) return doc;

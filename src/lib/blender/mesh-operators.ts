@@ -74,7 +74,7 @@ export type MeshOperator =
       type: 'bisect';
       point: Vec3;
       normal: Vec3;
-      fill?: boolean;
+      fill?: boolean | undefined;
       clearInner?: boolean;
       clearOuter?: boolean;
     };

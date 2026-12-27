@@ -26,7 +26,7 @@ import type {
 function NumberField(props: {
   label: string;
   value: number;
-  step?: string;
+  step?: string | undefined;
   onChange: (value: number) => void;
 }) {
   const id = useId();

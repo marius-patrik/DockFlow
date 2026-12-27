@@ -128,7 +128,10 @@ export const PdfPage = memo(function PdfPage({
         if (!cancelled) setRendered(true);
       } catch (error) {
         // RenderingCancelledException on zoom/scroll churn is expected.
-        if (!cancelled && (error as { name?: string })?.name !== 'RenderingCancelledException') {
+        if (
+          !cancelled &&
+          (error as { name?: string | undefined })?.name !== 'RenderingCancelledException'
+        ) {
           console.warn(`PDF page ${pageNumber} render failed`, error);
         }
       }

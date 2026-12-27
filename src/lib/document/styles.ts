@@ -8,6 +8,8 @@
  * server (Typst style functions emitted by the serializer). Pure
  * helpers shared by the editor extension and the Typst serializer.
  */
+
+import type { PartialUndefined } from '../omit-undefined';
 import {
   type CharacterFormat,
   characterFormatStyle,
@@ -34,7 +36,7 @@ export interface StyleCharacter {
   smallCaps: boolean | null;
   /** Font colour (Word theme accent resolved to a concrete hex). */
   color: string | null;
-  format: Partial<CharacterFormat>;
+  format: PartialUndefined<CharacterFormat>;
 }
 
 export interface DocumentStyle {
@@ -50,7 +52,7 @@ export interface DocumentStyle {
   /** Shown in the Styles pane "Recommended" filter. */
   recommended: boolean;
   textAlign: StyleTextAlign | null;
-  paragraph: Partial<ParagraphFormat>;
+  paragraph: PartialUndefined<ParagraphFormat>;
   character: Partial<StyleCharacter>;
   /** Keyboard shortcut that applies the style, e.g. `Mod-Alt-5`. */
   shortcut: string | null;
@@ -458,9 +460,9 @@ export function typstStyleDefinitions(
 }
 
 interface StyleDocNode {
-  type?: string;
+  type?: string | undefined;
   attrs?: Record<string, unknown>;
-  marks?: Array<{ type?: string; attrs?: Record<string, unknown> }>;
+  marks?: Array<{ type?: string | undefined; attrs?: Record<string, unknown> }>;
   content?: StyleDocNode[];
 }
 
@@ -608,7 +610,7 @@ export interface CapturedFormatting {
   paragraphStyleId: string;
   characterStyleId: string | null;
   textAlign: StyleTextAlign | null;
-  paragraph: Partial<ParagraphFormat>;
+  paragraph: PartialUndefined<ParagraphFormat>;
   character: Partial<StyleCharacter>;
 }
 
@@ -746,7 +748,7 @@ export function exportStylesJson(custom: DocumentStyle[]): string {
 /** Parse an organizer file; returns normalised styles or null. */
 export function importStylesJson(text: string): DocumentStyle[] | null {
   try {
-    const parsed = JSON.parse(text) as { styles?: unknown };
+    const parsed = JSON.parse(text) as { styles?: unknown | undefined };
     if (!parsed || !Array.isArray(parsed.styles)) return null;
     return normalizeCustomStyles(parsed.styles);
   } catch {

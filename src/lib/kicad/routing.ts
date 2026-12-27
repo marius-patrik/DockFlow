@@ -450,9 +450,9 @@ export function routeWithLayerSwitch(
     fromLayer: string;
     toLayer: string;
     netId: number;
-    cornerMode?: CornerMode;
-    viaType?: ViaType;
-    setup?: BoardDesignSetup;
+    cornerMode?: CornerMode | undefined;
+    viaType?: ViaType | undefined;
+    setup?: BoardDesignSetup | undefined;
   },
 ): { board: Board; tracks: Track[]; via: Via; valid: boolean; reason?: string } {
   const placed = placeVia(
@@ -523,9 +523,9 @@ export function routeDiffPair(
     negativeNetId: number;
     layer: string;
     setup: BoardDesignSetup;
-    cornerMode?: CornerMode;
-    viaAt?: Point;
-    toLayer?: string;
+    cornerMode?: CornerMode | undefined;
+    viaAt?: Point | undefined;
+    toLayer?: string | undefined;
   },
 ): DiffPairRoute {
   const netClass = resolveNetClass(options.setup, netName(board, options.positiveNetId));
@@ -740,7 +740,7 @@ export function trackChain(board: Board, seedUuid: string): Track[] {
 export function editTracks(
   board: Board,
   uuids: string[],
-  edit: { widthMm?: number; layer?: string },
+  edit: { widthMm?: number | undefined; layer?: string },
 ): Board {
   const set = new Set(uuids);
   return {
@@ -1018,7 +1018,11 @@ export function cleanupBoard(board: Board): { board: Board; report: CleanupRepor
 export function fanoutFootprint(
   board: Board,
   footprintUuid: string,
-  options: { stubMm?: number; toLayer?: string; widthMm?: number } = {},
+  options: {
+    stubMm?: number | undefined;
+    toLayer?: string | undefined;
+    widthMm?: number | undefined;
+  } = {},
 ): { board: Board; tracks: Track[]; vias: Via[] } {
   const fp = board.footprints.find((entry) => entry.uuid === footprintUuid);
   if (!fp) return { board, tracks: [], vias: [] };

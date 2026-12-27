@@ -67,7 +67,11 @@ function subpathPs(sp: Subpath, flipY: (y: number) => number): string[] {
  * flattened (EPS has no live transparency — stated in the header). */
 export function exportEps(
   doc: VectorDocument,
-  options: { artboardIndex?: number; marks?: PrintSettings['marks']; markOffset?: number } = {},
+  options: {
+    artboardIndex?: number | undefined;
+    marks?: PrintSettings['marks'] | undefined;
+    markOffset?: number | undefined;
+  } = {},
 ): string {
   const board = doc.artboards[options.artboardIndex ?? 0] ?? doc.artboards[0];
   const bleed = doc.bleed;

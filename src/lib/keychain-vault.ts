@@ -204,8 +204,8 @@ function imported(
 }
 
 interface BitwardenItem {
-  type?: number;
-  name?: string;
+  type?: number | undefined;
+  name?: string | undefined;
   folderId?: string | null;
   favorite?: boolean;
   notes?: string | null;
@@ -217,7 +217,7 @@ interface BitwardenItem {
   } | null;
   card?: {
     cardholderName?: string | null;
-    number?: string | null;
+    number?: string | null | undefined;
     expMonth?: string | null;
     expYear?: string | null;
     code?: string | null | undefined;
@@ -229,7 +229,7 @@ interface BitwardenItem {
 export function parseBitwardenJson(text: string): ImportedItem[] {
   const data = JSON.parse(text) as {
     folders?: Array<{ id: string; name: string }>;
-    items?: BitwardenItem[];
+    items?: BitwardenItem[] | undefined;
   };
   if (!Array.isArray(data.items)) throw new Error('Not a Bitwarden export (missing items)');
   const folderName = new Map((data.folders ?? []).map((folder) => [folder.id, folder.name]));

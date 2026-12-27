@@ -320,7 +320,7 @@ export function SettingsSection({
   children,
 }: {
   title: string;
-  description?: string;
+  description?: string | undefined;
   children: React.ReactNode;
 }) {
   return (
@@ -343,7 +343,7 @@ export function ToggleRow({
   onChange,
 }: {
   label: string;
-  description?: string;
+  description?: string | undefined;
   checked: boolean;
   disabled?: boolean;
   onChange: (checked: boolean) => void;

@@ -108,7 +108,7 @@ export interface ParsedSbom {
 }
 
 interface RawSbomPackage {
-  name?: unknown;
+  name?: unknown | undefined;
   versionInfo?: unknown;
   licenseConcluded?: unknown;
   licenseDeclared?: unknown;
@@ -118,7 +118,7 @@ interface RawSbomPackage {
 
 /** Parse an SPDX JSON SBOM (GitHub dependency-graph export shape). */
 export function parseSbom(raw: unknown): ParsedSbom {
-  const sbom = (raw ?? {}) as { name?: unknown; packages?: unknown };
+  const sbom = (raw ?? {}) as { name?: unknown | undefined; packages?: unknown };
   const rawPackages = Array.isArray(sbom.packages) ? (sbom.packages as RawSbomPackage[]) : [];
   const packages = rawPackages
     .filter((pkg) => typeof pkg?.name === 'string' && pkg.name.length > 0)
@@ -163,7 +163,7 @@ export interface DependencyChangeSummary {
 export function summariseDependencyChanges(
   changes: Array<{
     change_type?: string;
-    name?: string;
+    name?: string | undefined;
     vulnerabilities?: unknown[];
   }>,
 ): DependencyChangeSummary {

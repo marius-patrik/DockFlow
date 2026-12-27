@@ -13,8 +13,8 @@ export interface NotificationRecord {
   /** Toast this record mirrors; updates to it replace, never duplicate. */
   toastId?: string;
   title: string;
-  description?: string;
-  type?: string;
+  description?: string | undefined;
+  type?: string | undefined;
   /** Epoch milliseconds when the toast was raised. */
   at: number;
   read: boolean;
@@ -23,8 +23,8 @@ export interface NotificationRecord {
 export interface NotificationInput {
   toastId?: string;
   title: string;
-  description?: string;
-  type?: string;
+  description?: string | undefined;
+  type?: string | undefined;
 }
 
 export const NOTIFICATION_CAP = 50;

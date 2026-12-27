@@ -484,16 +484,16 @@ export type CornerType = 'round' | 'inverted' | 'chamfer';
 /** Live Shape parameters (parity §4); absent = plain primitive. */
 export interface LiveShape {
   /** Per-corner radii TL/TR/BR/BL (rect; [0] rounds polygon/star vertices). */
-  cornerRadii?: [number, number, number, number];
-  cornerTypes?: [CornerType, CornerType, CornerType, CornerType];
-  cornerRadiusLinked?: boolean;
+  cornerRadii?: [number, number, number, number] | undefined;
+  cornerTypes?: [CornerType, CornerType, CornerType, CornerType] | undefined;
+  cornerRadiusLinked?: boolean | undefined;
   /** Ellipse pie wedge, degrees clockwise from 3 o'clock. */
-  pieStart?: number;
-  pieEnd?: number;
+  pieStart?: number | undefined;
+  pieEnd?: number | undefined;
   /** Star inner radius as a fraction of the outer radius. */
-  starInnerRatio?: number;
+  starInnerRatio?: number | undefined;
   /** Rotation about the centre, degrees; shape stays live. */
-  rotation?: number;
+  rotation?: number | undefined;
 }
 /** One Live Paint face (parity §3): a planar region + its fill. */
 export interface LivePaintFace {
@@ -1488,7 +1488,7 @@ export function normalizeLivePaint(input: unknown): LivePaintSpec | undefined {
       : 'custom';
   const gap = Math.min(500, Math.max(0, Number(raw.gap) || 0));
   const vec = (v: unknown): Vec | null => {
-    const p = v as { x?: unknown; y?: unknown } | null;
+    const p = v as { x?: unknown | undefined; y?: unknown } | null;
     return p && Number.isFinite(p.x) && Number.isFinite(p.y)
       ? { x: p.x as number, y: p.y as number }
       : null;

@@ -23,7 +23,7 @@ import { githubErrorToast, relativeTime, splitRepo, useInvalidateGitHub } from '
 export interface WorkflowDraft {
   path: string;
   yaml: string;
-  sha?: string;
+  sha?: string | undefined;
   isNew: boolean;
 }
 

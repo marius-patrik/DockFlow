@@ -22,7 +22,10 @@ export interface GeoJsonPreview {
 type Position = [number, number];
 
 function collectGeometry(
-  geometry: { type?: string; coordinates?: unknown; geometries?: unknown[] } | null | undefined,
+  geometry:
+    | { type?: string | undefined; coordinates?: unknown; geometries?: unknown[] }
+    | null
+    | undefined,
   lines: Position[][],
   points: Position[],
   types: Set<string>,
@@ -72,7 +75,7 @@ function collectGeometry(
 /** Parse GeoJSON text into a projectable preview; null when invalid. */
 export function parseGeoJson(text: string): GeoJsonPreview | null {
   let parsed: {
-    type?: string;
+    type?: string | undefined;
     features?: Array<{ geometry?: never; properties?: Record<string, unknown> }>;
     geometry?: never;
     properties?: Record<string, unknown>;

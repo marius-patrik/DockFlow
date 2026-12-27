@@ -308,11 +308,11 @@ export interface StackLayerLike {
   opacity: number;
   blendMode: string;
   clipped?: boolean;
-  groupId?: string | null;
+  groupId?: string | null | undefined;
   maskPngBase64?: string | null;
-  smartFilters?: unknown[];
+  smartFilters?: unknown[] | undefined;
   adjustment?: unknown;
-  fill?: unknown;
+  fill?: unknown | undefined;
   smartSourcePngBase64?: string;
   rawSettings?: unknown;
 }
@@ -418,7 +418,7 @@ export interface EngineJob {
   progress: number;
   createdAt: string;
   finishedAt?: string;
-  error?: string;
+  error?: string | undefined;
   resultBytes?: number;
 }
 

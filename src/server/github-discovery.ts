@@ -15,6 +15,7 @@ import {
   trendingQuery,
 } from '../lib/github-discovery';
 import { githubCloneUrl } from '../lib/github-enterprise';
+import { omitUndefined } from '../lib/omit-undefined';
 import { githubClient, ownerRepoInput, pageInput, runGithub } from './github';
 import { getStoredGitHubConnection } from './github-auth';
 import { hostProcedure, protectedProcedure, providerAccessToken } from './procedure';
@@ -284,8 +285,8 @@ export const githubDiscoveryProcedures = {
       };
       const { data: created } = await runGithub(() =>
         input.org
-          ? octokit.rest.repos.createInOrg({ org: input.org, ...body })
-          : octokit.rest.repos.createForAuthenticatedUser(body),
+          ? octokit.rest.repos.createInOrg(omitUndefined({ org: input.org, ...body }))
+          : octokit.rest.repos.createForAuthenticatedUser(omitUndefined(body)),
       );
       const [owner, repo] = created.full_name.split('/');
       const workRoot = path.join(WORKSPACE_ROOT, 'data', 'github-import', randomUUID());
@@ -409,7 +410,7 @@ export const githubDiscoveryProcedures = {
         __typename: string;
         id: string;
         nameWithOwner?: string;
-        name?: string;
+        name?: string | undefined;
         description: string | null;
         stargazerCount?: number;
         isPrivate?: boolean;

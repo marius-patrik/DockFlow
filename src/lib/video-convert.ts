@@ -224,7 +224,7 @@ export function buildConvertArgs(input: {
   inputPath: string;
   outputPath: string;
   profile: ConvertProfile;
-  options?: ConvertOptions;
+  options?: ConvertOptions | undefined;
   pass?: 1 | 2;
   passLogPrefix?: string;
 }): string[] {

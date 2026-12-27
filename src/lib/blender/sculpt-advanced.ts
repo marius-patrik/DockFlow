@@ -160,7 +160,13 @@ export const SCULPT_HIDE_OPERATORS: SculptHideOperator[] = [
 export function applySculptHide(
   mesh: BlenderMesh,
   operator: SculptHideOperator,
-  options: { faceSetId?: number; min?: Vec3; max?: Vec3; polygon?: Vec3[]; normal?: Vec3 } = {},
+  options: {
+    faceSetId?: number | undefined;
+    min?: Vec3 | undefined;
+    max?: Vec3 | undefined;
+    polygon?: Vec3[] | undefined;
+    normal?: Vec3 | undefined;
+  } = {},
 ): BlenderMesh {
   const result = cloneSculptMesh(mesh);
   const data = sculptDataOf(result);
@@ -246,11 +252,11 @@ export function applySculptTrim(
   mesh: BlenderMesh,
   mode: SculptTrimMode,
   options: {
-    min?: Vec3;
-    max?: Vec3;
-    point?: Vec3;
-    normal?: Vec3;
-    invert?: boolean;
+    min?: Vec3 | undefined;
+    max?: Vec3 | undefined;
+    point?: Vec3 | undefined;
+    normal?: Vec3 | undefined;
+    invert?: boolean | undefined;
   } = {},
 ): BlenderMesh {
   const invert = options.invert === true;

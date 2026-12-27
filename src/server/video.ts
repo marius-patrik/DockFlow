@@ -277,14 +277,14 @@ interface RawStream {
   codec_name?: string;
   profile?: string;
   level?: number;
-  width?: number;
-  height?: number;
+  width?: number | undefined;
+  height?: number | undefined;
   pix_fmt?: string;
   bits_per_raw_sample?: string;
   color_space?: string;
   color_transfer?: string;
   color_primaries?: string;
-  channels?: number;
+  channels?: number | undefined;
   channel_layout?: string;
   sample_rate?: string;
   bit_rate?: string;

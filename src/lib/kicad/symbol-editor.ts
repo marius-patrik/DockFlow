@@ -9,8 +9,8 @@ import { serializeSymbolLibrary } from './library-files';
 import { parseSexpr } from './sexpr';
 import {
   BUILTIN_SYMBOLS,
-  parseSymbolLibrary,
   type PinElectricalType,
+  parseSymbolLibrary,
   type SymbolDef,
   type SymbolPin,
 } from './symbol-library';
@@ -71,7 +71,7 @@ export interface EditorGraphic {
   radius?: number;
   startAngle?: number;
   endAngle?: number;
-  text?: string;
+  text?: string | undefined;
   size?: number;
   fill: GraphicFill;
   strokeWidth: number;

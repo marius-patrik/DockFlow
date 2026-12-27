@@ -37,7 +37,7 @@ export interface ShellElementInstance {
   flexBasis?: string | undefined;
   align?: 'auto' | 'start' | 'center' | 'end' | 'stretch' | undefined;
   style?: ShellElementStyle | undefined;
-  props?: { text?: string } | undefined;
+  props?: { text?: string | undefined } | undefined;
 }
 
 export interface ShellLayoutConfig {
@@ -345,15 +345,15 @@ export const SHELL_ELEMENTS: ShellElementDef[] = [
   {
     id: 'notifications-status',
     label: 'Notifications bell',
-    description:
-      'Notification centre: recent toasts with unread count and do-not-disturb toggle.',
+    description: 'Notification centre: recent toasts with unread count and do-not-disturb toggle.',
     allowedRegions: ALL,
     settingsKeys: ['general.notificationsDoNotDisturb'],
   },
   {
     id: 'music-status',
     label: 'Music now playing',
-    description: 'Now-playing track with play/pause and next; click opens Music. Hidden until something plays.',
+    description:
+      'Now-playing track with play/pause and next; click opens Music. Hidden until something plays.',
     allowedRegions: ALL,
   },
   {

@@ -28,7 +28,14 @@ export type GitHubRoute =
   | { kind: 'repo'; repo: string; tab: GitHubRepoTab }
   | { kind: 'issue'; repo: string; number: number }
   | { kind: 'pull'; repo: string; number: number }
-  | { kind: 'file'; repo: string; path: string; ref?: string | undefined; line?: number | undefined; highlight?: string | undefined }
+  | {
+      kind: 'file';
+      repo: string;
+      path: string;
+      ref?: string | undefined;
+      line?: number | undefined;
+      highlight?: string | undefined;
+    }
   | { kind: 'notifications' }
   | { kind: 'search'; query?: string | undefined; type?: string | undefined }
   | { kind: 'gists' }
@@ -38,9 +45,14 @@ export type GitHubRoute =
   | { kind: 'discussion'; repo: string; number: number }
   | { kind: 'profile'; login: string }
   | { kind: 'account' }
-  | { kind: 'explore'; section?: string }
-  | { kind: 'projects'; scope?: 'viewer' | 'owner' | 'repo'; owner?: string; repo?: string }
-  | { kind: 'project'; id?: string; owner?: string; number?: number };
+  | { kind: 'explore'; section?: string | undefined }
+  | {
+      kind: 'projects';
+      scope?: 'viewer' | 'owner' | 'repo' | undefined;
+      owner?: string;
+      repo?: string | undefined;
+    }
+  | { kind: 'project'; id?: string | undefined; owner?: string; number?: number | undefined };
 
 const RESERVED_PROFILE_SEGMENTS = new Set([
   'about',

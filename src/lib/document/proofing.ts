@@ -136,7 +136,7 @@ function matchCase(source: string, replacement: string): string {
 
 export function analyzeProofing(
   paragraphs: string[],
-  options: { longSentenceWords?: number } = {},
+  options: { longSentenceWords?: number | undefined } = {},
 ): ProofingResult {
   const issues: ProofingIssue[] = [];
   const longSentence = options.longSentenceWords ?? 30;

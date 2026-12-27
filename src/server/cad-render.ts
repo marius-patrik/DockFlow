@@ -96,8 +96,10 @@ export interface RenderFrameOptions {
   opacityScale?: number | undefined;
   explodeScale?: number | undefined;
   modelRotationDeg?: number | undefined;
-  trailSegments?: Array<[[number | undefined, number, number], [number, number, number]]>;
-  cameraOverride?: { azimuthDeg: number; elevationDeg: number; distanceScale: number };
+  trailSegments?:
+    | Array<[[number | undefined, number, number], [number, number, number]]>
+    | undefined;
+  cameraOverride?: { azimuthDeg: number; elevationDeg: number; distanceScale: number } | undefined;
 }
 
 export async function renderDesignPng(

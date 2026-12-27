@@ -24,7 +24,7 @@ export interface BisectOptions {
   point: Vec3;
   normal: Vec3;
   /** Cap the cut when a side is cleared. Default true. */
-  fill?: boolean;
+  fill?: boolean | undefined;
   /** Remove the side the normal points away from (negative side). */
   clearInner?: boolean;
   /** Remove the side the normal points toward (positive side). */

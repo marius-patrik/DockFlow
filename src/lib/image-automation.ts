@@ -468,10 +468,12 @@ export interface PluginManifest {
   /** file-format plugins: export format they provide. */
   format?: ProcessorFormat['format'] | undefined;
   /** panel plugins: declarative fields rendered by the host. */
-  panel?: {
-    title: string;
-    fields: { id: string; label: string; type: 'text' | 'number' | 'toggle' }[];
-  };
+  panel?:
+    | {
+        title: string;
+        fields: { id: string; label: string; type: 'text' | 'number' | 'toggle' }[];
+      }
+    | undefined;
   marketplaceStatus?: 'local' | 'listed' | 'verified' | undefined;
 }
 

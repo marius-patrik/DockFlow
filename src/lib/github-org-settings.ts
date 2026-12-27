@@ -165,8 +165,8 @@ export interface OrgActionsPermissions {
 
 export function normaliseOrgActionsPermissions(raw: {
   enabled_repositories?: string;
-  allowed_actions?: string;
-  sha_pinning_required?: boolean;
+  allowed_actions?: string | undefined;
+  sha_pinning_required?: boolean | undefined;
 }): OrgActionsPermissions {
   const enabled = raw.enabled_repositories;
   const allowed = raw.allowed_actions;
@@ -216,10 +216,10 @@ export function normaliseSecretVisibility(raw: string | undefined): OrgSecretVis
  * passed through with qualifier-looking tokens kept verbatim.
  */
 export function buildAuditPhrase(filters: {
-  actor?: string;
-  action?: string;
-  repo?: string;
-  text?: string;
+  actor?: string | undefined;
+  action?: string | undefined;
+  repo?: string | undefined;
+  text?: string | undefined;
 }): string {
   const parts: string[] = [];
   const clean = (value: string | undefined) => value?.trim().replace(/\s+/g, ' ') ?? '';

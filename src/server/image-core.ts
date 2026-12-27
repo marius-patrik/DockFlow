@@ -1491,11 +1491,11 @@ export async function transformLayer(
   layer: ImageLayer,
   doc: ImageDocument,
   t: {
-    dx?: number;
-    dy?: number;
-    scaleX?: number;
-    scaleY?: number;
-    rotate?: number;
+    dx?: number | undefined;
+    dy?: number | undefined;
+    scaleX?: number | undefined;
+    scaleY?: number | undefined;
+    rotate?: number | undefined;
     flipH?: boolean;
     flipV?: boolean;
   },
@@ -2000,12 +2000,12 @@ export async function adjustLayer(
   layer: ImageLayer,
   doc: ImageDocument,
   adj: {
-    brightness?: number;
-    contrast?: number;
-    saturation?: number;
-    hue?: number;
-    invert?: boolean;
-    grayscale?: boolean;
+    brightness?: number | undefined;
+    contrast?: number | undefined;
+    saturation?: number | undefined;
+    hue?: number | undefined;
+    invert?: boolean | undefined;
+    grayscale?: boolean | undefined;
   },
 ): Promise<ImageLayer> {
   const { data, info } = await rawOf(layer.pngBase64);

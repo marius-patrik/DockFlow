@@ -921,7 +921,7 @@ const KNOWN_COMPONENTS = new Set<string>([
 ]);
 
 type SerializedNode = {
-  type?: string;
+  type?: string | undefined;
   data?: unknown | undefined;
   [key: string]: unknown;
 };
