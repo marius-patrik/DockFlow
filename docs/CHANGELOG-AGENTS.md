@@ -1871,3 +1871,11 @@ Older entries: `docs/maintenance-log-archive.md`.
   open), unit tests 14/14 + kicad-smoke all ok. Binary Altium
   SchDoc/PcbDoc + Allegro geometry and CADSTAR design import remain
   partial (translator/ASCII export route).
+- 2026-12-27: Styling §W layer diff + export completeness
+  (`docs/plans/styling-layer-diff.md`): Settings → Profiles “What it
+  changes” diffs the active stack or any profile against schema/extra
+  defaults per setting (theme vars/icon mappings/context menu per
+  subkey, winning + overridden layers, filterable; pure
+  `src/lib/profile-diff/`); unit test round-trips dock/rail settings +
+  theme vars through profile export/import and asserts every dock/rail
+  key is theme-managed. STYLING-ENGINE 173→175 done / 61 open.

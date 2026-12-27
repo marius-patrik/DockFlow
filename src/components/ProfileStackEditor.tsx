@@ -12,6 +12,7 @@ import {
   X,
 } from '@/components/AnimatedIcon';
 import { CustomSvgIcon } from '@/components/CustomSvgIcon';
+import { ProfileDiffView } from '@/components/ProfileDiffView';
 import { PANEL_ICON_NAMES, PANEL_ICONS } from '@/components/panel-icons';
 import { Tip } from '@/components/Tip';
 import { Button } from '@/components/ui/button';
@@ -524,6 +525,8 @@ export function ProfileStackEditor() {
           </Button>
         ) : null}
       </section>
+
+      <ProfileDiffView profiles={profiles} state={state} />
 
       <section className="space-y-3">
         <div>

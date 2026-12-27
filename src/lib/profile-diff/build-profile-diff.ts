@@ -1,0 +1,116 @@
+/**
+ * Layer diff (styling §W, docs/plans/styling-layer-diff.md): what a
+ * stack of theme layers changes versus the defaults. Layers arrive in
+ * stack order; later layers override earlier per key, and merged keys
+ * (theme vars, icon mappings, context menu) diff per subkey exactly as
+ * resolution merges them. Pure — no profile identity is consulted.
+ */
+
+export interface ProfileDiffLayer {
+  profileId: string;
+  kind: string;
+  label: string;
+  settings: Record<string, unknown>;
+}
+
+export interface ProfileDiffContribution {
+  profileId: string;
+  kind: string;
+  label: string;
+  value: unknown;
+}
+
+export interface ProfileDiffEntry {
+  /** Setting key, or `key.subkey` for merged keys. */
+  key: string;
+  /** The setting key the entry belongs to (grouping / labels). */
+  settingKey: string;
+  defaultValue: unknown;
+  value: unknown;
+  /** Every layer that set this key, in stack order; last one wins. */
+  contributions: ProfileDiffContribution[];
+}
+
+function isRecord(value: unknown): value is Record<string, unknown> {
+  return typeof value === 'object' && value !== null && !Array.isArray(value);
+}
+
+function sameValue(a: unknown, b: unknown): boolean {
+  return Object.is(a, b) || JSON.stringify(a) === JSON.stringify(b);
+}
+
+/** Flatten one setting value into diffable (sub)keys. */
+function flattenSetting(key: string, value: unknown): [string, unknown][] {
+  if (key === 'appearance.themeVars' && isRecord(value)) {
+    const flat: [string, unknown][] = [];
+    for (const mode of ['dark', 'light'] as const) {
+      if (!isRecord(value[mode])) continue;
+      for (const [name, varValue] of Object.entries(value[mode])) {
+        flat.push([`${key}.${mode}.${name}`, varValue]);
+      }
+    }
+    if (typeof value.preset === 'string') flat.push([`${key}.preset`, value.preset]);
+    return flat;
+  }
+  if (
+    (key === 'appearance.panelIconMappings' || key === 'appearance.fileIconMappings') &&
+    isRecord(value)
+  ) {
+    return Object.entries(value).map(([target, mapping]) => [`${key}.${target}`, mapping]);
+  }
+  if (key === 'general.contextMenu' && isRecord(value)) {
+    const flat: [string, unknown][] = [];
+    if (isRecord(value.targets)) {
+      for (const [target, config] of Object.entries(value.targets)) {
+        flat.push([`${key}.targets.${target}`, config]);
+      }
+    }
+    if (Array.isArray(value.customActions) && value.customActions.length > 0) {
+      flat.push([`${key}.customActions`, value.customActions]);
+    }
+    return flat;
+  }
+  return [[key, value]];
+}
+
+/** The default for a (sub)key: merged keys default to absent per subkey. */
+function defaultFor(key: string, settingKey: string, defaults: Record<string, unknown>): unknown {
+  if (key !== settingKey) return undefined;
+  return defaults[settingKey];
+}
+
+export function buildProfileDiff(
+  layers: ProfileDiffLayer[],
+  defaults: Record<string, unknown>,
+): ProfileDiffEntry[] {
+  const byKey = new Map<string, ProfileDiffEntry>();
+  for (const layer of layers) {
+    for (const [settingKey, raw] of Object.entries(layer.settings)) {
+      if (raw === undefined) continue;
+      for (const [key, value] of flattenSetting(settingKey, raw)) {
+        const existing = byKey.get(key);
+        const contribution: ProfileDiffContribution = {
+          profileId: layer.profileId,
+          kind: layer.kind,
+          label: layer.label,
+          value,
+        };
+        if (existing) {
+          existing.value = value;
+          existing.contributions.push(contribution);
+        } else {
+          byKey.set(key, {
+            key,
+            settingKey,
+            defaultValue: defaultFor(key, settingKey, defaults),
+            value,
+            contributions: [contribution],
+          });
+        }
+      }
+    }
+  }
+  return [...byKey.values()]
+    .filter((entry) => !sameValue(entry.value, entry.defaultValue))
+    .sort((a, b) => a.key.localeCompare(b.key));
+}

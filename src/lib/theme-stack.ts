@@ -336,7 +336,7 @@ export const THEME_MANAGED_KEYS: readonly string[] = [
 const MANAGED = new Set(THEME_MANAGED_KEYS);
 
 /** Schema defaults: the diff baseline before any stack was ever applied. */
-const SCHEMA_DEFAULTS: Record<string, unknown> = SETTING_DEFAULTS;
+export const SCHEMA_DEFAULTS: Record<string, unknown> = SETTING_DEFAULTS;
 
 function isRecord(value: unknown): value is Record<string, unknown> {
   return typeof value === 'object' && value !== null && !Array.isArray(value);
@@ -531,7 +531,7 @@ const PROFILE_META_KEYS = new Set([
  * before the stack and the target snapshot, so a key the target
  * profile never set cannot leak in from the outgoing profile.
  */
-const PROFILE_EXTRA_DEFAULTS: Record<string, unknown> = {
+export const PROFILE_EXTRA_DEFAULTS: Record<string, unknown> = {
   'general.pinnedPanels': [...DEFAULT_PINNED_PANELS],
   'general.shellLayout': null,
   'general.contextMenu': EMPTY_CONTEXT_MENU_CONFIG,
