@@ -1695,7 +1695,6 @@ check(
   ),
 );
 
-
 // Slice 36: design-rule settings (teardrops/tuning/via protection) + MCP.
 const designRules36 = await import('../src/lib/kicad/design-rule-settings');
 const setup36 = (await import('../src/lib/kicad/board-setup')).defaultBoardDesignSetup();
