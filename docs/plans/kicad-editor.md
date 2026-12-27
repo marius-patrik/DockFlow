@@ -25,7 +25,12 @@ save-as-template `meta/info.html`+`icon.svg`+`template.json` bundle,
 zip archive/unarchive with path-traversal + size caps, recent-projects
 pin/remove/clear/missing engine; `src/lib/kicad/project-templates.ts`,
 `project-archive.ts`, panel File-menu New-from-template + Archive
-project) implemented 2026-12-27; tracked in
+project) + slice 8 (library/rule/worksheet formats: `.kicad_sym` read/write,
+`.pretty/` of `.kicad_mod` with pads/graphics/models/preserved unknown nodes,
+`.kicad_dru` custom rules parse/serialize/validate, `.kicad_wks` drawing
+sheet + default title-block sheet, paper sizes + title_block engine;
+`src/lib/kicad/library-files.ts`, `kicad.files.*` MCP tools) implemented
+2026-12-27; tracked in
 `docs/parity/kicad.md`. Positive statements only;
 this file is the contract the code is built against. Every dependency
 choice in §7 waits for Patrik's decision before installation.
