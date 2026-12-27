@@ -5,11 +5,10 @@ import { PanelSidebar } from '@/components/PanelSidebar';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { toast } from '@/components/ui/toast';
-import { VideoAndMoreSection } from '@/components/video/VideoAndMoreSection';
-import { VideoPlaybackDepthSection } from '@/components/video/VideoPlaybackDepthSection';
 import { VideoAccessSection } from '@/components/video/VideoAccessSection';
-import { VideoSessionSection } from '@/components/video/VideoSessionSection';
+import { VideoAndMoreSection } from '@/components/video/VideoAndMoreSection';
 import { VideoCastSection } from '@/components/video/VideoCastSection';
+import { VideoContainersSection } from '@/components/video/VideoContainersSection';
 import { VideoConvertSection } from '@/components/video/VideoConvertSection';
 import { VideoDiscCaptureSection } from '@/components/video/VideoDiscCaptureSection';
 import { VideoEffectsSection } from '@/components/video/VideoEffectsSection';
@@ -24,8 +23,10 @@ import { VideoMoreSection } from '@/components/video/VideoMoreSection';
 import { VideoNetworkSection } from '@/components/video/VideoNetworkSection';
 import { VideoPerformanceSection } from '@/components/video/VideoPerformanceSection';
 import { VideoPipelineSection } from '@/components/video/VideoPipelineSection';
+import { VideoPlaybackDepthSection } from '@/components/video/VideoPlaybackDepthSection';
 import { VideoPreferencesSection } from '@/components/video/VideoPreferencesSection';
 import { VideoPrivacySection } from '@/components/video/VideoPrivacySection';
+import { VideoSessionSection } from '@/components/video/VideoSessionSection';
 import { useSetting } from '@/lib/settings';
 import { useTRPC } from '@/lib/trpc';
 import type { RemoteCommand } from '@/lib/video-extensions';
@@ -342,6 +343,7 @@ export function VideoLibrarySidebar({
       <VideoSessionSection positionSec={positionSec} />
       <VideoAndMoreSection queueLength={0} />
       <VideoPlaybackDepthSection positionSec={positionSec} />
+      <VideoContainersSection currentPath={currentPath} />
       <VideoMoreSection
         currentPath={currentPath}
         positionSec={positionSec}

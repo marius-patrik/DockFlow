@@ -6,6 +6,8 @@
  */
 import { mkdir, rm, writeFile } from 'node:fs/promises';
 import path from 'node:path';
+import { classifyAccess, mapAccessError } from '../src/lib/video-access';
+import { evaluateProfileDefaults, multiViewLayout } from '../src/lib/video-and-more';
 import { audioFilterChain, normalizeAudioEffects, parseReplayGain } from '../src/lib/video-audio';
 import {
   buildRendererTranscodeArgs,
@@ -14,6 +16,7 @@ import {
   parseSinkProtocolInfo,
   rendererProfileById,
 } from '../src/lib/video-cast';
+import { classifyContainer, containerPlan, containersCatalogue } from '../src/lib/video-containers';
 import {
   buildConvertArgs,
   buildExtractArgs,
@@ -33,10 +36,6 @@ import {
 import { assessHardLimits, VIDEO_HARD_LIMITS } from '../src/lib/video-hard-limits';
 import { continueWatchingRow, storagePolicyPlan } from '../src/lib/video-home';
 import { hotkeyConflicts, VIDEO_HOTKEYS } from '../src/lib/video-hotkeys';
-import { classifyAccess, mapAccessError } from '../src/lib/video-access';
-import { recoverSession, sleepTimerPlan, stateKeyFor } from '../src/lib/video-session';
-import { multiViewLayout, evaluateProfileDefaults } from '../src/lib/video-and-more';
-import { liveDvr, nextQueueItem, stopPlan } from '../src/lib/video-playback-depth';
 import { evaluateMenus, VIDEO_MENUS } from '../src/lib/video-menus';
 import {
   classifyLibraryView,
@@ -69,6 +68,7 @@ import {
   resolveRangeRequest,
   VIDEO_PIPELINE_CATALOGUE,
 } from '../src/lib/video-pipeline';
+import { liveDvr, nextQueueItem, stopPlan } from '../src/lib/video-playback-depth';
 import {
   nextPlayIndex,
   parseBookmarks,
@@ -90,6 +90,7 @@ import {
   timeshiftExportSegments,
   validateCustomProfile,
 } from '../src/lib/video-recording';
+import { recoverSession, sleepTimerPlan, stateKeyFor } from '../src/lib/video-session';
 import {
   applySoutUrlOptions,
   buildSapPacket,
@@ -1918,8 +1919,8 @@ check(
   );
   check(
     'session recovery + sleep timer + state key (§37)',
-    recoverSession({ savedAt: 0, players: [{ source: '/a.mkv', playing: true }] }, 1000)
-      .players[0].playing === false &&
+    recoverSession({ savedAt: 0, players: [{ source: '/a.mkv', playing: true }] }, 1000).players[0]
+      .playing === false &&
       sleepTimerPlan({ mode: 'minutes', minutes: 10 }).fireInSec === 600 &&
       stateKeyFor('https://u:p@h/a') === stateKeyFor('https://h/a') &&
       'sessionRecover' in videoRouter._def.procedures &&
@@ -1929,7 +1930,8 @@ check(
   check(
     'and-more multi-view + profile defaults (§32)',
     multiViewLayout(['a', 'b'], 0).ok &&
-      !evaluateProfileDefaults({ name: 'kids', ratingsCap: 'PG' }, { kind: 'play', rating: 'R' }).allowed &&
+      !evaluateProfileDefaults({ name: 'kids', ratingsCap: 'PG' }, { kind: 'play', rating: 'R' })
+        .allowed &&
       'moreMultiView' in videoRouter._def.procedures &&
       'moreHdr' in videoRouter._def.procedures,
   );
@@ -1940,6 +1942,16 @@ check(
       liveDvr({ windowStartSec: 0, liveEdgeSec: 3600, positionSec: 3500 }).behindLiveSec === 100 &&
       'playbackStopPlan' in videoRouter._def.procedures &&
       'playbackLiveDvr' in videoRouter._def.procedures,
+  );
+  check(
+    'containers catalogue + sniff-wins + plan (§2)',
+    containersCatalogue().total === 23 &&
+      classifyContainer({ name: 'movie.mp4', probeFormat: 'matroska,webm' }).sniffWins &&
+      containerPlan({ name: 'movie.swf' }).action === 'status' &&
+      containerPlan({ name: 'a.mp4', moovAtEnd: true }).repairs.length === 1 &&
+      'containersCatalogue' in videoRouter._def.procedures &&
+      'containerPlan' in videoRouter._def.procedures &&
+      'containerImageSequence' in videoRouter._def.procedures,
   );
   await rm(path.join(process.cwd(), 'video-output', 'disc'), { recursive: true, force: true });
 
@@ -2079,7 +2091,8 @@ check(
   check(
     'and-more multi-view + profile defaults (§32)',
     multiViewLayout(['a', 'b'], 0).ok &&
-      !evaluateProfileDefaults({ name: 'kids', ratingsCap: 'PG' }, { kind: 'play', rating: 'R' }).allowed &&
+      !evaluateProfileDefaults({ name: 'kids', ratingsCap: 'PG' }, { kind: 'play', rating: 'R' })
+        .allowed &&
       'moreMultiView' in videoRouter._def.procedures &&
       'moreHdr' in videoRouter._def.procedures,
   );
