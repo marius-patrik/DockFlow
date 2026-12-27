@@ -195,6 +195,32 @@ export const sheetCustomPropertySchema = z.object({
 });
 export type SheetCustomProperty = z.infer<typeof sheetCustomPropertySchema>;
 
+/**
+ * Named cell style (slice 12): custom styles and built-in overrides.
+ * `patch` is a SheetFormatPatch (src/lib/sheet-format.ts), kept as a
+ * record here to avoid a model/format import cycle; procedures
+ * validate its shape at the boundary.
+ */
+export const sheetCellStyleSchema = z.object({
+  name: z.string().trim().min(1).max(255),
+  category: z.string().max(128).optional(),
+  patch: z.record(z.string(), z.unknown()).default({}),
+  protection: z
+    .object({ locked: z.boolean().optional(), hidden: z.boolean().optional() })
+    .optional(),
+});
+export type SheetCellStyle = z.infer<typeof sheetCellStyleSchema>;
+
+/** Custom table style definition (slice 12). */
+export const sheetTableStyleSchema = z.object({
+  name: z.string().trim().min(1).max(255),
+  headerFill: z.string().max(16),
+  headerColor: z.string().max(16).default('#ffffff'),
+  bandFill: z.string().max(16),
+  totalFill: z.string().max(16).optional(),
+});
+export type SheetTableStyle = z.infer<typeof sheetTableStyleSchema>;
+
 export const sheetWorkbookSchema = z.object({
   id: z.string().min(1).max(128),
   name: z.string().min(1).max(300),
@@ -213,6 +239,10 @@ export const sheetWorkbookSchema = z.object({
     .array(z.array(z.string().max(255)).min(1).max(256))
     .max(64)
     .default([]),
+  /** Custom cell styles + built-in overrides (slice 12). */
+  cellStyles: z.array(sheetCellStyleSchema).max(512).default([]),
+  /** Custom table styles (slice 12). */
+  tableStyles: z.array(sheetTableStyleSchema).max(256).default([]),
 });
 export type SheetWorkbook = z.infer<typeof sheetWorkbookSchema>;
 
@@ -230,6 +260,8 @@ export function blankWorkbook(name = 'Untitled workbook'): SheetWorkbook {
     customProperties: [],
     final: false,
     customLists: [],
+    cellStyles: [],
+    tableStyles: [],
     sheets: {
       [sheetId]: {
         id: sheetId,
