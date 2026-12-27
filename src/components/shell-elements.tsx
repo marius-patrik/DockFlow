@@ -899,24 +899,33 @@ function SecondarySidebarToggleElement({ region }: ShellElementProps) {
 }
 
 /**
- * Window controls (appearance.windowControls: macos traffic lights /
- * windows buttons / none). Functional layout controls, not decoration:
- * close closes the active panel, minimise toggles the sidebar,
- * maximise maximises/restores the active panel group. Colours, glyph
- * colour, hover surface and dot size are theme vars
- * (--window-control-*, registered in lib/theme.ts) whose defaults chain
- * into the theme palette (destructive/warning/success), so every
- * profile/theme recolours them through the customisation system.
- * Close/maximise with no panel open are visibly inert (muted, tooltip
- * says why) instead of silently doing nothing.
+ * Window controls (appearance.windowControls: macos / windows / custom /
+ * none). Functional layout controls, not decoration: close closes the
+ * active panel, minimise toggles the sidebar, maximise maximises/restores
+ * the active panel group. ONE renderer for every style: macOS traffic
+ * lights and Windows caption buttons are parameter presets (variable
+ * bundles in index.css keyed off html[data-window-controls], pinned as
+ * data by the macos/windows profile colour layers), never separate
+ * components. Every painted dimension/colour/order is a registered
+ * --window-control-* theme var (lib/theme.ts): button box, disc, glyph,
+ * hover/disabled states and flex order. The only preset datum CSS cannot
+ * express is the maximise glyph choice, in the table below. Close/
+ * maximise with no panel open are visibly inert (muted, tooltip says why)
+ * instead of silently doing nothing.
  */
+const WINDOW_CONTROL_PRESETS = {
+  macos: { maximizeGlyph: Maximize2 },
+  windows: { maximizeGlyph: Square },
+  custom: { maximizeGlyph: Maximize2 },
+} as const;
+
 function WindowControlsElement() {
   const style = useSetting<string>('appearance.windowControls');
   const { toggleSidebar, state: sidebarState } = useSidebar();
   const activePanelId = useAppStore((state) => state.activePanelId);
   const [maximized, setMaximized] = useState(false);
   useKeybindingsVersion();
-  if (style !== 'macos' && style !== 'windows') return null;
+  if (style !== 'macos' && style !== 'windows' && style !== 'custom') return null;
   const hasPanel = activePanelId !== null;
   const sidebarLabel = sidebarState === 'collapsed' ? 'Show sidebar' : 'Hide sidebar';
   const controls = [
@@ -930,7 +939,6 @@ function WindowControlsElement() {
         if (hasPanel) closeActivePanel();
       },
       glyph: X,
-      dotClass: 'bg-(--window-control-close)',
     },
     {
       id: 'minimize',
@@ -940,7 +948,6 @@ function WindowControlsElement() {
       pressed: sidebarState === 'collapsed',
       onClick: toggleSidebar,
       glyph: Minus,
-      dotClass: 'bg-(--window-control-minimize)',
     },
     {
       id: 'maximize',
@@ -957,71 +964,24 @@ function WindowControlsElement() {
         maximizeActivePanel();
         setMaximized((value) => !value);
       },
-      glyph: maximized ? Minimize : Maximize2,
-      dotClass: 'bg-(--window-control-maximize)',
+      glyph: maximized ? Minimize : WINDOW_CONTROL_PRESETS[style].maximizeGlyph,
     },
   ];
-  if (style === 'macos') {
-    return (
-      <span className="group/window-controls flex items-center self-center">
-        {controls.map(
-          ({ id, label, shortcut, disabled, pressed, onClick, glyph: Glyph, dotClass }) => (
-            <Tip key={id} content={label} shortcut={shortcut || undefined}>
-              <button
-                type="button"
-                aria-label={label}
-                aria-disabled={disabled || undefined}
-                aria-pressed={pressed}
-                onClick={onClick}
-                // 24px hit area (target-size floor) with the painted dot
-                // centred inside; negative margins make the dot pitch
-                // exactly size+gap instead of hit-area+gap.
-                className="flex size-(--chrome-element-height) shrink-0 items-center justify-center rounded-full mx-[calc((var(--window-control-size)+var(--window-control-gap)-var(--chrome-element-height))/2)] first:ml-0 last:mr-0"
-              >
-                <span
-                  className={`flex size-(--window-control-size) items-center justify-center rounded-full text-(--window-control-foreground) transition-[filter,opacity] duration-(--motion-duration-fast) ${
-                    disabled
-                      ? 'bg-(--window-control-disabled) opacity-60'
-                      : `${dotClass} group-hover/window-controls:brightness-110`
-                  }`}
-                >
-                  <Glyph
-                    className="size-[65%] opacity-0 transition-opacity duration-(--motion-duration-fast) group-hover/window-controls:opacity-100 group-focus-within/window-controls:opacity-100"
-                    strokeWidth={2.5}
-                  />
-                </span>
-              </button>
-            </Tip>
-          ),
-        )}
-      </span>
-    );
-  }
-  // Windows order: minimise, maximise, close.
-  const ordered = [controls[1], controls[2], controls[0]];
   return (
-    <span className="flex items-stretch self-stretch">
-      {ordered.map(({ id, label, shortcut, disabled, pressed, onClick, glyph: Glyph }) => (
+    <span className="window-controls-cluster group/window-controls">
+      {controls.map(({ id, label, shortcut, disabled, pressed, onClick, glyph: Glyph }) => (
         <Tip key={id} content={label} shortcut={shortcut || undefined}>
           <button
             type="button"
+            data-window-control={id}
             aria-label={label}
             aria-disabled={disabled || undefined}
             aria-pressed={pressed}
             onClick={onClick}
-            className={`flex h-full w-11 items-center justify-center self-stretch text-(--titlebar-foreground) transition-colors duration-(--motion-duration-fast) ${
-              disabled
-                ? 'cursor-not-allowed opacity-40'
-                : id === 'close'
-                  ? 'hover:bg-(--window-control-close) hover:text-(--window-control-foreground)'
-                  : 'hover:bg-(--window-control-hover-background)'
-            }`}
           >
-            {id === 'maximize' && !maximized ? (
-              <Square className="size-3.5" />
-            ) : (
-              <Glyph className="size-4" />
-            )}
+            <span data-window-control-disc>
+              <Glyph />
+            </span>
           </button>
         </Tip>
       ))}

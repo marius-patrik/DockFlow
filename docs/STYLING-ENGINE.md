@@ -404,12 +404,13 @@ parameter values. Every row must be a Dockflow parameter:
 ## L. Titlebar / menu bar / window controls
 
 - [x] Titlebar bg/fg/border/height/element-height/align vars
-- [x] Window controls style enum (macos/windows/none) +
-  `--window-control-*` colour/size/gap vars, functional actions
+- [x] Window controls: one renderer, macos/windows/custom presets
+  over the `--window-control-*` parameter set (button box, disc,
+  glyph, order, hover/disabled), functional actions
 - [x] Menubar as shell element; toolbar-actions element
 - [ ] Menu bar item padding/font vars
-- [ ] Traffic-light glyph colour/hover vars (foreground exists)
-- [ ] Caption button width/height vars (Windows 46×32)
+- [x] Traffic-light glyph colour/size/opacity/stroke + hover vars
+- [x] Caption button width/height/radius vars (Windows preset 46px × full height)
 - [ ] Title text alignment/font vars (centre macOS, left Windows)
 - [ ] Layout-controls cluster styling vars (must match theme;
   functional toggles)
