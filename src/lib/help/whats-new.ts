@@ -16,6 +16,12 @@ export const WHATS_NEW: WhatsNewEntry[] = [
   {
     date: '2026-12-27',
     title:
+      'Three new tiling layouts: BSP (balanced splits), Centre main (main window centred with side stacks) and Main + bottom stack — pick them in the window overview or cycle layouts as usual',
+    surface: 'Window manager',
+  },
+  {
+    date: '2026-12-27',
+    title:
       'Floating window stacking: raise/lower a window (mod+alt+PageUp/PageDown) or bring it to front / send it to back (add Shift) — stacking order now persists, and always-on-top windows stay in their own band above the rest',
     surface: 'Window manager',
   },

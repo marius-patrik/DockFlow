@@ -44,7 +44,9 @@ interface WindowRect { x: number; y: number; width: number; height: number }
 Pure geometry engine (`src/lib/window-manager/`): given window count,
 area rect, gap and main ratio, compute rects + a split tree Dockview can
 realise. Layouts: `columns`, `rows`, `grid`, `main-stack` (master +
-stack, ratio adjustable), `monocle` (all windows tabbed/full),
+stack, ratio adjustable), `main-bottom` (master + bottom row),
+`center-main` (centred master, side stacks), `bsp` (balanced
+binary-space partition), `monocle` (all windows tabbed/full),
 `spiral` (dwindle: alternating splits, each new window halves the last).
 Applying a layout rearranges grid windows into the split tree and sets
 sizes from computed rects; floating/edge windows are untouched (peers,
@@ -218,5 +220,16 @@ groups/floating/serialisation compatibility; a WM library for floating
     normal window never crosses into that band. Activation brings
     a window to the front of its band; new windows join on top,
     stale keys prune on normalisation.
-12. Next: multi-monitor/Tauri native window parity when desktop
+12. **This slice**: three more tiling layouts in the same engine —
+    `bsp` (balanced binary-space partition: halve the window set,
+    axis starts on the area's longer side and alternates by depth,
+    split tree mirrors rects exactly), `center-main` (main centred
+    at `mainStackRatio`, remaining windows alternate left/right
+    stacks outward; two windows degrade to main-stack), and
+    `main-bottom` (main on top, stack as a bottom row). All flow
+    through `TILING_LAYOUTS`, so cycle command, overview picker,
+    per-workspace memory, presets and window rules pick them up
+    with no new surface; persisted ids validate via
+    `isTilingLayoutId` as before.
+13. Next: multi-monitor/Tauri native window parity when desktop
     build lands.

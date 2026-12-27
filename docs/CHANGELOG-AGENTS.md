@@ -4897,3 +4897,11 @@ Older entries: `docs/maintenance-log-archive.md`.
   (mod+alt+PageUp/PageDown, +Shift for ends) + context-menu actions,
   always-on-top as a band above normal windows, overview stack
   position EN/CS/SK; unit tests 5 new (60/60). Client-only.
+
+- 2026-12-27: Desktop tiling slice 12 layouts: `bsp` (balanced
+  binary-space partition, axis alternates by depth from the longer
+  side, split tree mirrors rects), `center-main` (centred main,
+  alternating left/right stacks, 2 windows degrade to main-stack),
+  `main-bottom` (main + bottom row) in `compute-tiling-rects.ts` +
+  `TILING_LAYOUTS`; cycle/overview/presets/rules pick them up via
+  the registry. Unit tests 3 new (63/63). Client-only.

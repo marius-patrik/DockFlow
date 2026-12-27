@@ -65,7 +65,8 @@ order.
       slices 1–6 merged (tiling/floating peers, workspaces, window
       rules + editor, sticky/show-desktop, scratchpad), slices 7 layout presets + 8 display zones + 9 focus
       policy/history + 10 modal move/resize modes + 11 stacking
-      order built merge-pending (stack tip slice 11)
+      order + 12 BSP/centre-main/main-bottom layouts built
+      merge-pending (stack tip slice 12)
 - [ ] **13** Zed theme/profile (`agent/zed-profile` built,
       merge-pending) — Zed One Dark/Light exact hex as layer data,
       Zed theme JSON import
