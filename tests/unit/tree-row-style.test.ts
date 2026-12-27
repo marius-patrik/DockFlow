@@ -12,8 +12,8 @@ const VARS: Record<string, string> = {
   '--tree-row-radius': '0.375rem',
   '--tree-row-gap': '0.375rem',
   '--tree-row-padding-x': '0.5rem',
-  '--tree-guide-color': 'var(--border)',
-  '--tree-guide-width': '1px',
+  '--tree-guide-color': 'var(--sidebar-border)',
+  '--tree-guide-width': 'var(--border-width)',
   '--tree-guide-offset': '8px',
 };
 

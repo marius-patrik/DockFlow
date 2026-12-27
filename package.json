@@ -25,7 +25,10 @@
     "dispatch": "bun run scripts/dispatch.ts",
     "merge-queue": "bun run scripts/merge-queue.ts",
     "strict-plus": "bun scripts/heavy-gate.ts -- bun scripts/strict-plus.ts",
-    "land": "bun run scripts/land-all.ts"
+    "land": "bun run scripts/land-all.ts",
+    "format:check": "biome format .",
+    "dead-code": "bun run scripts/dead-code.ts",
+    "cleanup:branches": "bun run scripts/cleanup-branches.ts"
   },
   "type": "module",
   "version": "0.1.0",

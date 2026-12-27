@@ -264,13 +264,6 @@ export function hitTest(doc: unknown, x: number, y: number, zoom = 1, toleranceP
   return { id: '', kind: '', name: '', locked: false, tolerance: tol };
 }
 
-export interface HistoryEntry {
-  name: string;
-  coalesceKey?: string;
-  at?: number;
-  userId?: string;
-}
-
 /** Named undo steps; consecutive same-key entries (a drag) coalesce. */
 export function coalesceHistory(entries: unknown) {
   const steps: { name: string; coalesceKey: string; count: number; userId: string }[] = [];

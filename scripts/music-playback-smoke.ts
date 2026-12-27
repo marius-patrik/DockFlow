@@ -70,7 +70,10 @@ check(
   'seek buffered model',
   seekBarModel({ positionSec: 30, durationSec: 120, buffered: [[0, 60]] }).remainingSec === 90,
 );
-check('recovery bounded', playbackRecoveryPlan({ attempt: 3, errorKind: 'network' }).action === 'skip');
+check(
+  'recovery bounded',
+  playbackRecoveryPlan({ attempt: 3, errorKind: 'network' }).action === 'skip',
+);
 check(
   'playback procedures present',
   ['playbackCatalogue', 'playbackResolve', 'playbackRecovery'].every(

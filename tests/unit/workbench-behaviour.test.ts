@@ -53,10 +53,17 @@ describe('workbench behaviour resolvers', () => {
 
 describe('workbench behaviour settings contract', () => {
   test('schema fields, stock defaults, theme-managed, workspace keys', () => {
-    const fields = new Map(
-      schemaJson.sections.flatMap((section) => section.fields.map((f) => [f.key, f])),
+    type SchemaField = {
+      key: string;
+      default?: unknown;
+      options?: { label: string; value: string }[];
+    };
+    const fields = new Map<string, SchemaField>(
+      schemaJson.sections.flatMap((section) =>
+        section.fields.map((f) => [f.key, f as SchemaField] as const),
+      ),
     );
-    const defaults: Record<string, unknown> = {
+    const defaults: Record<string, string | boolean> = {
       'workbench.activityBarCompact': false,
       'workbench.listKeyboardNavigation': 'highlight',
       'workbench.secondarySideBarDefaultVisibility': 'hidden',
