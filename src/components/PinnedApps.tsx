@@ -9,6 +9,7 @@ import { Tip } from '@/components/Tip';
 import { useSession } from '@/lib/auth-client';
 import { ctxAttrs, useContextActions } from '@/lib/context-target';
 import { openPanel, PANEL_IDS, type PanelId, panelTitle, prefetchPanel } from '@/lib/layout';
+import { useReducedMotion } from '@/lib/motion-preference';
 import {
   isPinnedActivityBarSide,
   isPinnedDockAlign,
@@ -473,7 +474,12 @@ function dockGeometry(
  */
 export function PinnedFloatingDock() {
   const dock = useDockSettings();
-  const { position, align, offset, size, magnification } = dock;
+  const { position, align, offset, size } = dock;
+  // Magnification is JS hover motion: the resolved motion preference
+  // (appearance.motion + OS reduced-motion) gates it without rewriting
+  // the general.pinnedDockMagnification setting.
+  const reducedMotion = useReducedMotion();
+  const magnification = dock.magnification && !reducedMotion;
   const { activePanelId, panelIds, pinnedPanels, pinned, changedCount } = usePinnedApps();
   const drag = usePinnedDragReorder(pinnedPanels);
   const outline = useEditOutline();
@@ -539,7 +545,7 @@ export function PinnedFloatingDock() {
           showIndicator={dock.runningIndicator}
           buttonRadius="var(--dock-button-radius)"
           hoverClassName="hover:bg-(--dock-button-hover-background)"
-          scale={scales[id] ?? 1}
+          scale={magnification ? (scales[id] ?? 1) : 1}
           transformOrigin={geo.origin}
           dragging={drag.dragId === id}
           dragProps={drag.propsFor(id)}

@@ -150,7 +150,9 @@ Binaries in `~/workspace/tools/` (typst, pandoc, headless Chrome for tests).
 - Motion/focus contract (`docs/plans/motion-and-focus.md`): durations/easings
   from `--motion-*` tokens only; `appearance.motion`
   (system/full/reduced/off, theme-managed) stamps `html[data-motion]`;
-  reduced/off + OS query collapse all durations app-wide; one 2px
+  reduced/off + OS query collapse all durations app-wide and gate JS
+  motion (dock magnification, icons) via `src/lib/motion-preference.ts`
+  (`useReducedMotion`, `docs/plans/ux-phase5.md`); one 2px
   `var(--ring)` keyboard ring everywhere (global `:focus-visible` fallback
   in index.css); colour/opacity/transform transitions only, panel switches
   instant.

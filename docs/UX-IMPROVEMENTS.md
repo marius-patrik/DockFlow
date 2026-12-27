@@ -266,8 +266,14 @@ UX-fix screenshot sets (`profile-*.png`, `ux-*.png`, `toolbar-*.png`,
 - [ ] **P0** Motion system: named durations/easings (enter/exit/move),
   transform/opacity only, 60 fps on panel/tab/menu transitions —
   accept: frame-time trace in verify.
-- [ ] **P0** `prefers-reduced-motion` + in-app toggle honoured everywhere
-  (icons, dock magnification, panel transitions, chat streaming).
+- [x] **P0** `prefers-reduced-motion` + in-app toggle honoured everywhere
+  (icons, dock magnification, panel transitions, chat streaming) —
+  verified 2026-12-27 (UX phase 5, `docs/plans/ux-phase5.md`): one
+  resolver (`src/lib/motion-preference.ts`) feeds JS motion (dock
+  magnification gated, animated icons via the shared preference),
+  CSS motion collapses via the `html[data-motion]` block in
+  index.css; resolver truth table unit-tested (5/5). Headless
+  screenshot pending a quieter VM.
 - [ ] **P1** Spatial continuity: panels/menus/dialogs animate from their
   origin (tab, button, dock icon); closing reverses.
 - [ ] **P1** Hover/pressed/selected states on every control within one

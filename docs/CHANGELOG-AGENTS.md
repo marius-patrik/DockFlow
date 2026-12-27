@@ -919,3 +919,13 @@ Older entries: `docs/maintenance-log-archive.md`.
   ENOSPCs on lcov). AGENTS.md pruned 472→459 lines: duplicated stale
   Fusion/Blender "planned" paragraphs removed, KiCad slice detail
   condensed — `agentsMdLines` ratchet green again.
+
+- 2026-12-27: UX phase 5 motion honoured everywhere (plan
+  `docs/plans/ux-phase5.md`, §9 P0 flipped): one pure resolver
+  `resolveMotionPreference` (appearance.motion × OS reduced-motion)
+  in `src/lib/motion-preference/` + hooks in
+  `src/lib/motion-preference.ts`; AnimatedIcon's private listener
+  retired onto it, dock magnification gated on the resolved
+  preference (setting untouched). Unit tests 5/5
+  (`tests/unit/motion-preference.test.ts`), Biome clean on touched
+  files; headless screenshot pending a quieter VM.
