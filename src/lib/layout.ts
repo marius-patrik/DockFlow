@@ -81,6 +81,12 @@ import {
 } from '@/lib/window-manager/scratchpad';
 import { clampWindowRect, snapRect } from '@/lib/window-manager/snap-rect';
 import {
+  interpretWindowModeKey,
+  nextWindowModeState,
+  type WindowModeKind,
+  type WindowModeState,
+} from '@/lib/window-manager/window-mode';
+import {
   matchWindowRule,
   moveWindowRule,
   replaceWindowRule,
@@ -131,6 +137,7 @@ export type {
   WindowRect,
 } from '@/lib/window-manager/window-types';
 export { TILING_LAYOUTS } from '@/lib/window-manager/window-types';
+export type { WindowModeKind, WindowModeState } from '@/lib/window-manager/window-mode';
 export type { SecondaryPanelLocation, SecondarySidebarSide };
 export { windowIndexAtPoint };
 
@@ -2191,6 +2198,82 @@ export function moveActiveWindow(direction: Direction, step = 48): boolean {
   syncStore();
   schedulePersist();
   return true;
+}
+
+/**
+ * Modal move/resize mode (slice 10): arrows/hjkl nudge repeatedly,
+ * Shift = coarse, Tab switches kind, Enter/Escape exits. Move on a
+ * tiled window swaps with the neighbour; on floating it translates.
+ * The mode owns the keyboard (capture) until it exits; entering the
+ * same kind again toggles off. State is transient, never persisted.
+ */
+let windowModeState: WindowModeState | null = null;
+const windowModeListeners = new Set<() => void>();
+
+function setWindowModeState(next: WindowModeState | null) {
+  if (windowModeState === next) return;
+  windowModeState = next;
+  if (next) window.addEventListener('keydown', onWindowModeKeydown, true);
+  else window.removeEventListener('keydown', onWindowModeKeydown, true);
+  for (const listener of windowModeListeners) listener();
+}
+
+export function getWindowModeState(): WindowModeState | null {
+  return windowModeState;
+}
+
+export function useWindowModeState(): WindowModeState | null {
+  return useSyncExternalStore(
+    (listener) => {
+      windowModeListeners.add(listener);
+      return () => windowModeListeners.delete(listener);
+    },
+    getWindowModeState,
+    getWindowModeState,
+  );
+}
+
+export function exitWindowMode() {
+  setWindowModeState(null);
+}
+
+/** Enter (or toggle/switch) move/resize mode for the active window. */
+export function toggleWindowMode(kind: WindowModeKind): boolean {
+  const panelId = api?.activePanel?.id;
+  if (!panelId) return false;
+  setWindowModeState(nextWindowModeState(windowModeState, kind, panelId));
+  return windowModeState !== null;
+}
+
+function onWindowModeKeydown(event: KeyboardEvent) {
+  const state = windowModeState;
+  if (!state) return;
+  const result = interpretWindowModeKey(state, event.key, event.shiftKey);
+  if (result.action === 'pass') return;
+  event.preventDefault();
+  event.stopPropagation();
+  if (result.action === 'exit') {
+    exitWindowMode();
+    return;
+  }
+  if (result.action === 'switch-kind') {
+    setWindowModeState({ kind: result.kind, panelId: state.panelId });
+    return;
+  }
+  if (result.action !== 'nudge') return;
+  // Mode follows its window even if focus drifted; gone = exit.
+  if (!api?.getPanel(state.panelId)) {
+    exitWindowMode();
+    return;
+  }
+  if (api.activePanel?.id !== state.panelId) activatePanelById(state.panelId);
+  if (state.kind === 'resize') {
+    resizeActiveWindow(result.direction, result.step);
+  } else if (api.activePanel?.api.location.type === 'floating') {
+    moveActiveWindow(result.direction, result.step);
+  } else {
+    swapWindowDirection(result.direction);
+  }
 }
 
 /** Swap two windows' panels (drag tiled header onto another window). */
