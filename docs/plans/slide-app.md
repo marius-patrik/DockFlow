@@ -102,3 +102,17 @@ restore/discard; pure decision logic in src/lib/slide-file.ts).
 All new procedures auto-MCP. No new dependencies, no DB schema change
 (properties/final/pin live in deck JSON). Panel surface:
 src/components/slide/SlideFileSection.tsx in the inspector sidebar.
+
+Slice 11 parity scope (§4 Draw): ink shapes on the deck model
+(kind 'ink', points in inches with pressure/tilt/time, tool
+pen/highlighter/pencil, width, colour, opacity, dash); pure engine
+src/lib/slide-ink.ts (RDP simplify, bounds, hit-test, stroke/point
+erase with splitting, lasso select, move/resize, Ink to Shape
+recognition line/rect/ellipse/triangle, convert to freeform shape,
+replay timeline, pen presets/custom sets, ruler angle snap + readout);
+canvas draw overlay in SlidePanel (pointer capture, pressure, live
+stroke), Draw section in the inspector (tools, erasers, lasso, replay
+play/pause/speed, touch spacing toggle, draw-with toggle); PPTX
+round-trip as custGeom freeform (export points, import custGeom back
+to ink). Ink to Text/Math handwriting recognition stays open (no OCR
+dependency decision yet). No new dependencies.
