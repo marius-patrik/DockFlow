@@ -1638,3 +1638,11 @@ Older entries: `docs/maintenance-log-archive.md`.
   (`appearance.fontSizeFloor` raised over `appearance.fontSize`,
   independent of UI zoom); both theme-managed, pure resolvers in
   `src/lib/accessibility/`, unit-tested. STYLING-ENGINE 171→173 done.
+- 2026-12-27: Styling §A/§K/§X contrast checker: declared pairs +
+  WCAG engine extracted to `src/lib/contrast/` (resolve var()/color-mix
+  chains over `parseCssColor`, alpha-composited ratios, worst-first
+  results); `scripts/contrast-audit.ts` refactored onto it with
+  byte-identical output; theme editor shows a below-AA summary
+  (click-to-search) + per-row contrast badges, measured on effective
+  editor values per mode. Unit tests 9/9 (`tests/unit/contrast.test.ts`).
+  STYLING-ENGINE 173→176 done / 60 open.
