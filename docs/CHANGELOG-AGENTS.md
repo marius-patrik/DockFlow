@@ -4402,3 +4402,12 @@ Older entries: `docs/maintenance-log-archive.md`.
   against reviewed baseline `tests/visual/shell-signed-out.png`
   (tolerance 8, ≤2% changed), in-script PNG codec, `--update
   --reviewed` only; unit tests 8/8 + autonomy-smoke checks.
+- 2026-12-27: Code-quality slice: `src/server/keychain.ts`
+  (313 -> 9) split one function per file into
+  `src/server/keychain/` (input schemas, vault/item serialisers,
+  vault lookup renamed `findOwnVault`, HIBP rate limit, and
+  vault/item/HIBP procedure groups in original order composed by
+  `keychain-router.ts`); original path is a migration barrel,
+  importers untouched, procedure names/order identical (13).
+  Behaviour identical (mechanical extraction, bodies verified
+  verbatim apart from Biome reflow; new helper unit tests 4/4).
