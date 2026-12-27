@@ -11,6 +11,7 @@ import {
 } from '@/components/blender/BlenderViewport';
 import { CurveProperties } from '@/components/blender/CurveProperties';
 import { EditModeSidebar } from '@/components/blender/EditModeSidebar';
+import { MetaballProperties } from '@/components/blender/MetaballProperties';
 import { ModifierConstraintStack } from '@/components/blender/ModifierConstraintStack';
 import { ColorPicker } from '@/components/ColorPicker';
 import { PanelSidebar } from '@/components/PanelSidebar';
@@ -18,10 +19,12 @@ import { PanelError, PanelLoading, SignInRequired } from '@/components/PanelStat
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { useSession } from '@/lib/auth-client';
+import { metaballFamily } from '@/lib/blender/evaluate-metaball';
 import { type MeshOperator, meshEdges, meshStatistics } from '@/lib/blender/mesh-operators';
 import type {
   BlenderObject,
   BlenderSceneDocument,
+  MetaballElementType,
   PrimitiveKind,
   Vec3,
 } from '@/lib/blender/scene-types';
@@ -84,6 +87,8 @@ export function BlenderPanel() {
   const meshOperator = useMutation(trpc.blender.meshOperator.mutationOptions());
   const updateCurve = useMutation(trpc.blender.updateCurve.mutationOptions());
   const curveOperator = useMutation(trpc.blender.curveOperator.mutationOptions());
+  const updateMetaball = useMutation(trpc.blender.updateMetaball.mutationOptions());
+  const metaballOperator = useMutation(trpc.blender.metaballOperator.mutationOptions());
   const convertToMesh = useMutation(trpc.blender.convertToMesh.mutationOptions());
   const addModifier = useMutation(trpc.blender.addModifier.mutationOptions());
   const updateModifier = useMutation(trpc.blender.updateModifier.mutationOptions());
@@ -264,13 +269,20 @@ export function BlenderPanel() {
   };
 
   const add = (
-    kind: 'primitive' | 'curve' | 'camera' | 'light' | 'empty',
+    kind: 'primitive' | 'curve' | 'metaball' | 'camera' | 'light' | 'empty',
     primitive?: PrimitiveKind,
     curvePreset?: 'bezier' | 'circle' | 'nurbs' | 'poly',
+    metaballPreset?: MetaballElementType,
   ) => {
     if (sceneId === null) return;
     void runOperator(async () => {
-      const result = await addObject.mutateAsync({ sceneId, kind, primitive, curvePreset });
+      const result = await addObject.mutateAsync({
+        sceneId,
+        kind,
+        primitive,
+        curvePreset,
+        metaballPreset,
+      });
       setSelectedId(result.object.id);
       return result;
     });
@@ -328,6 +340,13 @@ export function BlenderPanel() {
             label,
             onSelect: () => add('curve', undefined, curvePreset),
           })),
+          ...(['ball', 'capsule', 'plane', 'ellipsoid', 'cube'] as MetaballElementType[]).map(
+            (metaballPreset) => ({
+              id: `blender.add.metaball.${metaballPreset}`,
+              label: `Metaball ${metaballPreset.replace(/^./, (c) => c.toUpperCase())}`,
+              onSelect: () => add('metaball', undefined, undefined, metaballPreset),
+            }),
+          ),
           {
             id: 'blender.add.camera',
             label: 'Camera',
@@ -826,6 +845,33 @@ export function BlenderPanel() {
                 onCurveOperator={(operator) =>
                   void runOperator(() =>
                     curveOperator.mutateAsync({ sceneId, objectId: selected.id, operator }),
+                  )
+                }
+                onConvertToMesh={() =>
+                  void runOperator(() =>
+                    convertToMesh.mutateAsync({ sceneId, objectId: selected.id }),
+                  )
+                }
+              />
+            )}
+            {sceneId !== null && selected.kind === 'metaball' && selected.metaball && (
+              <MetaballProperties
+                metaball={selected.metaball}
+                familyNote={(() => {
+                  const family = metaballFamily(document, selected);
+                  if (!family || family.memberIds.length <= 1) return null;
+                  return family.basis.id === selected.id
+                    ? `family basis (${family.memberIds.length} objects)`
+                    : `family member of ${family.basis.name}`;
+                })()}
+                onUpdateMetaball={(metaball) =>
+                  void runOperator(() =>
+                    updateMetaball.mutateAsync({ sceneId, objectId: selected.id, metaball }),
+                  )
+                }
+                onMetaballOperator={(operator) =>
+                  void runOperator(() =>
+                    metaballOperator.mutateAsync({ sceneId, objectId: selected.id, operator }),
                   )
                 }
                 onConvertToMesh={() =>
