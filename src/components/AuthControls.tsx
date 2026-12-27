@@ -41,7 +41,12 @@ import { siApple, siGithub, siGoogle } from '@/lib/brand-icons';
 import { clearClipboardHistory } from '@/lib/clipboard';
 import { bindingLabel, useKeybindingsVersion } from '@/lib/keybindings';
 import { getSettingsValues, updateSettingsValues, useSetting } from '@/lib/settings';
-import { allProfiles, parseProfileState, profileActivationPatch } from '@/lib/theme-stack';
+import {
+  allProfiles,
+  ensureBuiltinProfile,
+  parseProfileState,
+  profileActivationPatch,
+} from '@/lib/theme-stack';
 import { useTRPC } from '@/lib/trpc';
 import { useAppStore } from '@/store/app-store';
 
@@ -242,7 +247,8 @@ export function AccountMenu({ variant = 'sidebar' }: { variant?: 'sidebar' | 'ba
           {allProfiles(profileState).map((profile) => (
             <DropdownMenuItem
               key={profile.manifest.id}
-              onClick={() => {
+              onClick={async () => {
+                await ensureBuiltinProfile(profile.manifest.id);
                 const patch = profileActivationPatch(
                   getSettingsValues(),
                   profileState,

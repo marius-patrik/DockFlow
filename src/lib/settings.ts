@@ -7,6 +7,7 @@ import { migrateSettingKeys } from '@/lib/migrate-setting-keys';
 import { defaultShellLayout, parseShellLayout } from '@/lib/shell-layout';
 import { applyThemeOverrides, parseThemeOverrides } from '@/lib/theme';
 import {
+  ensureStackProfiles,
   migrateLegacyProfileSettings,
   parseProfileState,
   resolveThemedValues,
@@ -374,10 +375,13 @@ export function applySettings(unmigratedValues: SettingsValues): void {
   const rawValues = migrateSettingKeys(unmigratedValues);
   // Theme stack resolution: defaults -> stack layers -> user overrides
   // (diff vs the stack base). Everything below reads the effective values.
-  const values = resolveThemedValues(
-    rawValues,
-    parseProfileState(rawValues['appearance.profileState']),
-  );
+  const profileState = parseProfileState(rawValues['appearance.profileState']);
+  // Lazy built-in profile layers: stored live values carry the resolved
+  // look until they arrive, then re-resolve against the real documents.
+  void ensureStackProfiles(profileState).then((loaded) => {
+    if (loaded) applySettings(rawValues);
+  });
+  const values = resolveThemedValues(rawValues, profileState);
   const merged = mergeWithDefaults(values);
   // A patch that doesn't mention the shell layout (e.g. Settings form state
   // captured before an edit) must not wipe a stored layout.

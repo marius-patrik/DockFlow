@@ -2,6 +2,7 @@ import { unzipFiles, zipFiles } from '../src/lib/profile-zip';
 import {
   BUILTIN_PROFILES,
   EMPTY_PROFILE_STATE,
+  ensureBuiltinProfile,
   parseProfileState,
   profileActivationPatch,
   profileFolderFiles,
@@ -16,6 +17,7 @@ const check = (name: string, ok: boolean) => {
   if (!ok) failures++;
 };
 
+await Promise.all(BUILTIN_PROFILES.map((p) => ensureBuiltinProfile(p.manifest.id)));
 check('6 builtin profiles', BUILTIN_PROFILES.length === 6);
 for (const profile of BUILTIN_PROFILES) {
   check(`${profile.manifest.id} has 4 layers`, Object.keys(profile.layers).length >= 4);

@@ -1,8 +1,9 @@
-import { describe, expect, test } from 'bun:test';
+import { beforeAll, describe, expect, test } from 'bun:test';
 import {
   allProfiles,
   BUILTIN_PROFILES,
   EMPTY_PROFILE_STATE,
+  ensureBuiltinProfile,
   findProfile,
   migrateLegacyProfileSettings,
   NO_PROFILE_BUCKET,
@@ -20,6 +21,10 @@ import {
   userOverrides,
   vscodeThemeProfile,
 } from '../../src/lib/theme-stack';
+
+beforeAll(async () => {
+  await Promise.all(BUILTIN_PROFILES.map((p) => ensureBuiltinProfile(p.manifest.id)));
+});
 
 describe('builtin profiles', () => {
   test('six profiles, each a folder with every layer kind', () => {
