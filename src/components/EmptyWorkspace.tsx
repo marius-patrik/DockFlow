@@ -2,6 +2,7 @@ import { useQuery } from '@tanstack/react-query';
 import { useMemo } from 'react';
 import { useTranslation } from 'react-i18next';
 import { type Conversation, loadMirror, saveMirror } from '@/components/chat/api';
+import { OnboardingProfilePicker } from '@/components/OnboardingProfilePicker';
 import { PANEL_ICONS } from '@/components/panel-icons';
 import { SetupChecklist } from '@/components/SetupChecklist';
 import { Button } from '@/components/ui/button';
@@ -217,7 +218,10 @@ export function EmptyWorkspace({ onOpenPalette }: { onOpenPalette: () => void })
             )}
           </div>
         ) : (
-          <SetupChecklist />
+          <>
+            <OnboardingProfilePicker />
+            <SetupChecklist />
+          </>
         )}
       </div>
       <div

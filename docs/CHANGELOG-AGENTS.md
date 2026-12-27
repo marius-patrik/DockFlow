@@ -1612,3 +1612,11 @@ Older entries: `docs/maintenance-log-archive.md`.
   automixSavePlaylist` auto-MCP, Automix view, EN/CS/SK. Parity
   97→100 checked / 388 open.
 - 2026-12-27 code quality: `KeychainPanel.tsx` split 1321 → 830 (contributions hook, dialogs, sidebar extracted to `components/keychain/*`; type-labels + category-count helpers, unit tests 2/2). Behaviour identical.
+- 2026-12-27: UX phase 14 onboarding profile picker
+  (`docs/plans/ux-phase14.md`): first-run welcome surface shows
+  Dockflow/VS Code/Claude/ChatGPT/macOS/Windows (+ user profiles)
+  as cards above the setup checklist; choosing one activates it via
+  the Settings → Profiles patch path so the real shell restyles
+  instantly (live preview, per-profile snapshots, no special
+  cases); pure ordering in `src/lib/profile-picker/`, unit tests
+  3/3, EN/CS/SK copy, §1 P1 box flipped.
