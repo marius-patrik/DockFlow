@@ -1493,6 +1493,58 @@
           ]
         },
         {
+          "key": "appearance.densitySidebar",
+          "label": "Sidebar density",
+          "description": "Density for the sidebar region only (rows, controls, padding inside it). Inherit follows the global and per-surface Density; an explicit choice wins inside the sidebar.",
+          "type": "select",
+          "default": "inherit",
+          "options": [
+            {"label": "Inherit", "value": "inherit"},
+            {"label": "Compact", "value": "compact"},
+            {"label": "Comfortable", "value": "comfortable"},
+            {"label": "Spacious", "value": "spacious"}
+          ]
+        },
+        {
+          "key": "appearance.densityTitlebar",
+          "label": "Titlebar density",
+          "description": "Density for the titlebar region only (controls and padding inside it; bar height stays global). Inherit follows the global and per-surface Density.",
+          "type": "select",
+          "default": "inherit",
+          "options": [
+            {"label": "Inherit", "value": "inherit"},
+            {"label": "Compact", "value": "compact"},
+            {"label": "Comfortable", "value": "comfortable"},
+            {"label": "Spacious", "value": "spacious"}
+          ]
+        },
+        {
+          "key": "appearance.densityStatusbar",
+          "label": "Status bar density",
+          "description": "Density for the status bar region only (controls and padding inside it; bar height stays global). Inherit follows the global and per-surface Density.",
+          "type": "select",
+          "default": "inherit",
+          "options": [
+            {"label": "Inherit", "value": "inherit"},
+            {"label": "Compact", "value": "compact"},
+            {"label": "Comfortable", "value": "comfortable"},
+            {"label": "Spacious", "value": "spacious"}
+          ]
+        },
+        {
+          "key": "appearance.densityMain",
+          "label": "Main area density",
+          "description": "Density for the main content area only (panel rows, controls, padding, tabs). Inherit follows the global and per-surface Density; an explicit choice wins inside the main area.",
+          "type": "select",
+          "default": "inherit",
+          "options": [
+            {"label": "Inherit", "value": "inherit"},
+            {"label": "Compact", "value": "compact"},
+            {"label": "Comfortable", "value": "comfortable"},
+            {"label": "Spacious", "value": "spacious"}
+          ]
+        },
+        {
           "key": "appearance.touchMode",
           "label": "Touch mode",
           "description": "Larger touch targets (44px minimum, the --min-target-size theme variable) and wider shell spacing (the --touch-spacing-multiplier theme variable). Applies immediately.",

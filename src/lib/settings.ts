@@ -4,12 +4,17 @@ import { resolveAccentPreset } from '@/lib/accessibility/resolve-accent-preset';
 import { resolveFontSize } from '@/lib/accessibility/resolve-font-size';
 import { accountMirrorKey, currentAccountId } from '@/lib/account-epoch';
 import type { SettingDanger } from '@/lib/dangerous-setting/setting-danger';
-import { setBindingOverrides, setWhenClauseOverrides } from '@/lib/keybindings';
+import {
+  DENSITY_REGIONS,
+  regionDensityKey,
+  resolveRegionDensity,
+} from '@/lib/density/resolve-region-density';
 import {
   DENSITY_SURFACES,
   resolveSurfaceDensity,
   surfaceDensityKey,
 } from '@/lib/density/resolve-surface-density';
+import { setBindingOverrides, setWhenClauseOverrides } from '@/lib/keybindings';
 import { migrateSettingKeys } from '@/lib/migrate-setting-keys';
 import { setNotificationPreferences } from '@/lib/notification-preferences/notification-gate';
 import { resolveNotificationPreferences } from '@/lib/notification-preferences/resolve-notification-preferences';
@@ -27,8 +32,8 @@ import {
   parseProfileState,
   resolveThemedValues,
 } from '@/lib/theme-stack';
-import { resolveTransientMotion } from '@/lib/transient-motion';
 import { resolveToastPosition } from '@/lib/toast/resolve-toast-position';
+import { resolveTransientMotion } from '@/lib/transient-motion';
 import { resolveUiScale } from '@/lib/ui-scale/resolve-ui-scale';
 import { formatWindowTitle } from '@/lib/workbench-options/format-window-title';
 import { resolveEditorShowTabs } from '@/lib/workbench-options/resolve-editor-show-tabs';
@@ -483,6 +488,16 @@ export function applySettings(unmigratedValues: SettingsValues): void {
     const raw = key in values ? values[key] : previousValues[key];
     const attr = `density${surface[0].toUpperCase()}${surface.slice(1)}`;
     document.documentElement.dataset[attr] = resolveSurfaceDensity(raw);
+  }
+  // Per-region density (§B): same shape, scoped in CSS to each shell
+  // region's container so e.g. a compact sidebar can sit beside a
+  // comfortable main area. Region blocks sit after the surface blocks,
+  // so an explicit region wins inside its region only.
+  for (const region of DENSITY_REGIONS) {
+    const key = regionDensityKey(region);
+    const raw = key in values ? values[key] : previousValues[key];
+    const attr = `densityRegion${region[0].toUpperCase()}${region.slice(1)}`;
+    document.documentElement.dataset[attr] = resolveRegionDensity(raw);
   }
   const touchRaw =
     'appearance.touchMode' in values
