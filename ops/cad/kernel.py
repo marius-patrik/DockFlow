@@ -64,7 +64,7 @@ from OCP.BRepPrimAPI import (
 from OCP.Bnd import Bnd_Box
 from OCP.BRepBndLib import BRepBndLib
 from OCP.GC import GC_MakeArcOfCircle
-from OCP.GeomAbs import GeomAbs_Circle, GeomAbs_Line, GeomAbs_Plane
+from OCP.GeomAbs import GeomAbs_C1, GeomAbs_C2, GeomAbs_Circle, GeomAbs_Line, GeomAbs_Plane
 from OCP.GProp import GProp_GProps
 from OCP.IFSelect import IFSelect_ReturnStatus
 from OCP.Interface import Interface_Static
@@ -80,11 +80,12 @@ from OCP.XCAFDoc import XCAFDoc_ColorType, XCAFDoc_DocumentTool
 from OCP.IGESControl import IGESControl_Reader, IGESControl_Writer
 from OCP.ShapeFix import ShapeFix_Shape
 from OCP.BRepExtrema import BRepExtrema_DistShapeShape
-from OCP.TopAbs import TopAbs_EDGE, TopAbs_FACE, TopAbs_REVERSED, TopAbs_SHELL
+from OCP.TopAbs import TopAbs_EDGE, TopAbs_FACE, TopAbs_REVERSED, TopAbs_SHELL, TopAbs_VERTEX
 from OCP.TopoDS import TopoDS_Compound
 from OCP.TopExp import TopExp, TopExp_Explorer
 from OCP.TopoDS import TopoDS
 from OCP.collections import (
+    Array1_gp_Pnt2d,
     IndexedMap_TopoDS_Shape_TopTools_ShapeMapHasher,
     List_TopoDS_Shape,
 )
@@ -97,6 +98,7 @@ from OCP.gp import (
     gp_GTrsf,
     gp_Pln,
     gp_Pnt,
+    gp_Pnt2d,
     gp_Trsf,
     gp_Vec,
 )
@@ -611,11 +613,167 @@ def selected_edges(shape, selector):
     return chosen
 
 
+def edge_endpoints(edge):
+    """[(point, unit tangent)] at both ends of an edge."""
+    curve = BRepAdaptor_Curve(edge)
+    ends = []
+    for u in (curve.FirstParameter(), curve.LastParameter()):
+        point, tangent = gp_Pnt(), gp_Vec()
+        curve.D1(u, point, tangent)
+        length = tangent.Magnitude()
+        unit = (
+            (tangent.X() / length, tangent.Y() / length, tangent.Z() / length)
+            if length > 1e-12
+            else (0.0, 0.0, 0.0)
+        )
+        ends.append(((point.X(), point.Y(), point.Z()), unit))
+    return ends
+
+
+def tangent_chain_edges(shape, chosen):
+    """Expand a selection along tangent-continuous edges (slice 29):
+    edges sharing a vertex whose end tangents are parallel."""
+    all_edges = [TopoDS.Edge(e) for e in subshapes(shape, TopAbs_EDGE)]
+    ends = {id(e): edge_endpoints(e) for e in all_edges}
+    selected = {id(e) for e in chosen}
+    frontier = list(chosen)
+    while frontier:
+        current = frontier.pop()
+        for point, tangent in ends[id(current)]:
+            for candidate in all_edges:
+                if id(candidate) in selected:
+                    continue
+                for other_point, other_tangent in ends[id(candidate)]:
+                    same_vertex = all(
+                        abs(a - b) < 1e-7 for a, b in zip(point, other_point)
+                    )
+                    parallel = (
+                        abs(sum(a * b for a, b in zip(tangent, other_tangent)))
+                        > 0.999
+                    )
+                    if same_vertex and parallel:
+                        selected.add(id(candidate))
+                        frontier.append(candidate)
+                        break
+    return [e for e in all_edges if id(e) in selected]
+
+
+def face_set_edges(shape, face_set):
+    """Edges adjacent to planar faces of a set (top/bottom/side)."""
+    chosen, seen = [], set()
+    for raw in subshapes(shape, TopAbs_FACE):
+        face = TopoDS.Face(raw)
+        surface = BRepAdaptor_Surface(face)
+        if surface.GetType() != GeomAbs_Plane:
+            continue
+        nz = surface.Plane().Axis().Direction().Z()
+        if face.Orientation() == TopAbs_REVERSED:
+            nz = -nz
+        matches = (
+            (face_set == "top" and nz > 0.999)
+            or (face_set == "bottom" and nz < -0.999)
+            or (face_set == "side" and abs(nz) < 0.001)
+        )
+        if not matches:
+            continue
+        for edge in subshapes(face, TopAbs_EDGE):
+            key = edge.HashCode(2**31 - 1)
+            if key not in seen:
+                seen.add(key)
+                chosen.append(TopoDS.Edge(edge))
+    if not chosen:
+        raise ValueError(f"no {face_set} face edges on the body to fillet")
+    return chosen
+
+
+def dress_up_edges(shape, feature):
+    mode = feature.get("mode", "constant")
+    if mode in ("face", "full-round"):
+        face_set = feature.get("faceSet", "top")
+        chosen = face_set_edges(shape, face_set)
+        if mode == "full-round":
+            opposite = {"top": ["bottom"], "bottom": ["top"], "side": ["top", "bottom"]}
+            seen = {e.HashCode(2**31 - 1) for e in chosen}
+            for other in opposite.get(face_set, []):
+                for edge in face_set_edges(shape, other):
+                    if edge.HashCode(2**31 - 1) not in seen:
+                        seen.add(edge.HashCode(2**31 - 1))
+                        chosen.append(edge)
+    else:
+        chosen = selected_edges(shape, feature.get("edges", "all"))
+    if feature.get("tangentChain"):
+        chosen = tangent_chain_edges(shape, chosen)
+    return chosen
+
+
+def fillet_law(feature, radius):
+    """Station law [(at, radius)] mirroring src/lib/cad/dress-up.ts."""
+    law = []
+    stations = feature.get("stations") or []
+    by_at = {}
+    for station in stations[:64]:
+        try:
+            at, r = float(station["at"]), float(station["radius"])
+        except (KeyError, TypeError, ValueError):
+            continue
+        if r > 0 and math.isfinite(at) and math.isfinite(r):
+            by_at[min(1.0, max(0.0, at))] = r
+    law = sorted(by_at.items())[:16]
+    if len(law) == 1:
+        law = []
+    if not law and feature.get("mode") == "variable":
+        end = float(feature.get("radiusEnd") or radius)
+        if end > 0 and end != radius:
+            law = [(0.0, radius), (1.0, end)]
+    setback = float(feature.get("cornerSetback") or 0)
+    if setback > 0:
+        clamped = min(0.45, setback)
+        corner = float(feature.get("setbackRadius") or radius * 0.25)
+        base = law or [(0.0, radius), (1.0, radius)]
+
+        def radius_at(t):
+            if t <= base[0][0]:
+                return base[0][1]
+            if t >= base[-1][0]:
+                return base[-1][1]
+            for i in range(1, len(base)):
+                if t <= base[i][0]:
+                    span = base[i][0] - base[i - 1][0]
+                    f = (t - base[i - 1][0]) / span if span else 0
+                    return base[i - 1][1] + f * (base[i][1] - base[i - 1][1])
+            return base[-1][1]
+
+        merged = dict(base)
+        merged[0.0] = corner
+        merged[clamped] = radius_at(clamped)
+        merged[1 - clamped] = radius_at(1 - clamped)
+        merged[1.0] = corner
+        law = sorted(merged.items())
+    return law
+
+
 def fillet_body(shape, feature):
     radius = positive(feature.get("radius", 1), "fillet radius")
+    if feature.get("mode") == "chord" and feature.get("chordLength"):
+        chord = positive(feature["chordLength"], "fillet chord length")
+        dihedral = min(179.0, max(1.0, float(feature.get("dihedralDeg") or 90)))
+        radius = chord / (2 * math.cos(math.radians(dihedral) / 2))
+    law = fillet_law(feature, radius)
     maker = BRepFilletAPI_MakeFillet(shape)
-    for edge in selected_edges(shape, feature.get("edges", "all")):
-        maker.Add(radius, edge)
+    if feature.get("continuity") == "curvature":
+        maker.SetContinuity(GeomAbs_C2, 0.01)
+    else:
+        maker.SetContinuity(GeomAbs_C1, 0.01)
+    for edge in dress_up_edges(shape, feature):
+        if len(law) == 2 and law[0][0] == 0 and law[1][0] == 1:
+            maker.Add(law[0][1], law[1][1], edge)
+        elif law:
+            points = Array1_gp_Pnt2d(1, len(law))
+            for i, (at, r) in enumerate(law, start=1):
+                points.SetValue(i, gp_Pnt2d(at, r))
+            maker.Add(points, edge)
+        else:
+            maker.Add(radius, edge)
     maker.Build()
     if not maker.IsDone():
         raise ValueError("fillet failed: radius too large for the selected edges")
@@ -624,13 +782,24 @@ def fillet_body(shape, feature):
 
 def chamfer_body(shape, feature):
     distance = positive(feature.get("distance", 1), "chamfer distance")
-    distance2 = feature.get("distance2")
+    mode = feature.get("mode") or (
+        "two-distance" if feature.get("distance2") else "equal"
+    )
+    if mode == "two-distance":
+        distance2 = positive(feature.get("distance2") or distance, "chamfer distance2")
+    elif mode == "distance-angle":
+        angle = min(89.0, max(1.0, float(feature.get("angleDeg") or 45)))
+        distance2 = distance * math.tan(math.radians(angle))
+    else:
+        distance2 = distance
+    if feature.get("flip"):
+        distance, distance2 = distance2, distance
     maker = BRepFilletAPI_MakeChamfer(shape)
-    for edge in selected_edges(shape, feature.get("edges", "all")):
-        if distance2:
-            maker.Add(float(distance), float(distance2), edge)
-        else:
+    for edge in dress_up_edges(shape, feature):
+        if abs(distance - distance2) < 1e-12:
             maker.Add(distance, edge)
+        else:
+            maker.Add(distance, distance2, edge)
     maker.Build()
     if not maker.IsDone():
         raise ValueError("chamfer failed: distance too large for the selected edges")

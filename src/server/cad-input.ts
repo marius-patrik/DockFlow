@@ -238,13 +238,35 @@ const featureInput = z.discriminatedUnion('kind', [
     origin: vec3,
     operation,
   }),
-  z.object({ ...solidBase, kind: z.literal('fillet'), radius: num, edges: edgeSelector }),
+  z.object({
+    ...solidBase,
+    kind: z.literal('fillet'),
+    radius: num,
+    edges: edgeSelector,
+    mode: z.enum(['constant', 'variable', 'chord', 'face', 'full-round']).optional(),
+    radiusEnd: num.optional(),
+    stations: z
+      .array(z.object({ at: num, radius: num }))
+      .max(16)
+      .optional(),
+    chordLength: num.optional(),
+    dihedralDeg: num.optional(),
+    faceSet: z.enum(['top', 'bottom', 'side']).optional(),
+    cornerSetback: num.optional(),
+    setbackRadius: num.optional(),
+    tangentChain: z.boolean().optional(),
+    continuity: z.enum(['tangent', 'curvature']).optional(),
+  }),
   z.object({
     ...solidBase,
     kind: z.literal('chamfer'),
     distance: num,
     distance2: num.optional(),
     edges: edgeSelector,
+    mode: z.enum(['equal', 'two-distance', 'distance-angle']).optional(),
+    angleDeg: num.optional(),
+    flip: z.boolean().optional(),
+    tangentChain: z.boolean().optional(),
   }),
   z.object({
     ...solidBase,
