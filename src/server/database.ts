@@ -163,6 +163,7 @@ export const INTERNAL_TABLES = new Set([
   'music_acquisitions',
   'music_queue',
   'music_history',
+  'music_stations',
   'video_library_items',
   'video_playlists',
   'video_bookmarks',
