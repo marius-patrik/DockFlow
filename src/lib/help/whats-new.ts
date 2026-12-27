@@ -9,6 +9,12 @@ export const WHATS_NEW: WhatsNewEntry[] = [
   {
     date: '2026-12-27',
     title:
+      'Vector transforms: Rotate/Reflect (including angle axis)/Scale/Shear dialogs about a 3×3 reference point with copy and scale-strokes, Transform Each with preview and seeded random, pattern/gradient-only transforms, free/perspective distort, Smart Guide snap hints, and unit expressions like 10mm+5pt in numeric fields',
+    surface: 'Vector → Select',
+  },
+  {
+    date: '2026-12-27',
+    title:
       'Vector type depth: type inside a closed path, text wrap with offset/invert, type-area rows/columns/gutters/inset/first-baseline/auto-size, Fit Headline, paragraph composer with hyphenation and justification options, tabs with leaders, keep options, Touch Type per-character transforms, spellcheck, missing-font substitution, stylistic sets 1–20 and text variables',
     surface: 'Vector → Type',
   },

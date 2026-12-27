@@ -4116,3 +4116,5 @@ Older entries: `docs/maintenance-log-archive.md`.
 - 2026-12-27: Vector slice 24 patterns (§8): tile types grid/brick/hex, Pattern Options editor, maker/libraries/expand/propagation, illustrator.pattern* auto-MCP; parity 377→384 checked / 330 open; unit tests 6/6.
 
 - 2026-12-27: Vector slice 25 type depth (§10): area-in-path scanline layout, wrap exclusions, type-area cells, optimum-fit paragraph composer, hyphenation/justification/keep/tabs, Touch Type, selection ranges, spellcheck EN/CS/SK + user dictionary, font status/substitution, ss01–ss20, named instances, CJK vertical metrics, text variables, style redefine; illustrator.typeLayout/typeOp/typeCheck auto-MCP; parity 384→410 checked / 304 open; unit tests 10/10.
+
+- 2026-12-27: Vector slice 26 transforms (§14): `transform-system.ts` dialog/each/fills-only/free-distort/hints/unit-expressions/spine/repeat-handles/puppet-depth, Transform panel, `illustrator.transform*` auto-MCP, puppet expansion+depth and envelope options honoured in evaluation, transform-effect reference point; 8 boxes flipped (418/296), unit tests 11/11.

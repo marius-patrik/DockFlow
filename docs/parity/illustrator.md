@@ -514,34 +514,34 @@
 
 ## 14. Transforms, Envelopes, Blends & Repeats
 
-- [ ] Rotate tool (R): drag, Alt-click set pivot + dialog angle/copy
-- [ ] Reflect tool (O): axis drag, Alt-click dialog horizontal/vertical/angle/copy
-- [ ] Scale tool (S): drag, Alt-click dialog uniform/non-uniform, scale corners/strokes toggles
-- [ ] Shear tool: drag, Alt-click dialog shear angle/axis
-- [ ] Free Transform tool (E): bounding-box move/scale/rotate; Ctrl perspective distort; Ctrl+Alt free distort; Shift constrain
-- [ ] Transform Each dialog: scale/move/rotate/reflect per object, random, preview, copy
-- [ ] Transform panel: flip horizontal/vertical buttons, shear, reference point
-- [ ] Transform Again (Ctrl+D) repeats transform + copy semantics (slice 3 partial: expanded/menu form landed; see plan)
+- [ ] Rotate tool (R): drag, Alt-click set pivot + dialog angle/copy — slice 26: dialog rotate about pivot/reference point + copy in Transform panel; Alt-click canvas pivot remains
+- [ ] Reflect tool (O): axis drag, Alt-click dialog horizontal/vertical/angle/copy — slice 26: dialog reflect H/V/angle-axis + copy; Alt-click canvas axis remains
+- [ ] Scale tool (S): drag, Alt-click dialog uniform/non-uniform, scale corners/strokes toggles — slice 26: dialog uniform/non-uniform scale + scale-strokes toggle; Alt-click canvas pivot remains
+- [ ] Shear tool: drag, Alt-click dialog shear angle/axis — slice 26: dialog shear angle/axis; Alt-click canvas pivot remains
+- [ ] Free Transform tool (E): bounding-box move/scale/rotate; Ctrl perspective distort; Ctrl+Alt free distort; Shift constrain — slice 26: free/perspective distort homography engine + transformOp quad; Ctrl-drag canvas corners remain
+- [x] Transform Each dialog: scale/move/rotate/reflect per object, random, preview, copy (slice 26: `transform-system.ts` engine + Transform panel + `illustrator.transformOp`/`transformHints`/`unitExpression`/`transformContainer` auto-MCP; unit tests 11/11)
+- [x] Transform panel: flip horizontal/vertical buttons, shear, reference point (slice 26: `transform-system.ts` engine + Transform panel + `illustrator.transformOp`/`transformHints`/`unitExpression`/`transformContainer` auto-MCP; unit tests 11/11)
+- [ ] Transform Again (Ctrl+D) repeats transform + copy semantics (slice 3 partial: expanded/menu form landed; see plan) — slice 26: copy semantics in dialog/each transforms; Ctrl+D repeat remains slice-3 form
 - [x] Move by arrow keys with keyboard increment preference; Shift ×10
-- [ ] Puppet Warp tool: mesh generation, pins add/move/delete, pin overlap depth order, expand mesh (slice 6 partial: pins add/drag/clear + IDW deformation + mesh overlay + expand appearance; pin overlap depth order pending)
-- [ ] Puppet Warp options: density, expansion, show mesh (slice 6 partial: density/show-mesh honoured; expansion stored, not yet applied)
-- [ ] Envelope Distort: make with warp (15 styles, bend, horizontal/vertical distortion) (slice 6: landed; box held for on-canvas envelope editing)
-- [ ] Envelope Distort: make with mesh (rows/columns), edit mesh points/handles (slice 6 partial: mesh rows/columns + numeric point offsets in Effects panel; on-canvas handles pending)
-- [ ] Envelope Distort: make with top object; edit contents vs edit envelope toggle (slice 6 partial: make with top object + contents isolation; edit-envelope toggle pending)
-- [ ] Envelope release/expand; envelope options (fidelity, preserve shape, distort appearance/pattern/gradient) (slice 6 partial: release/expand + fidelity honoured; preserve-shape/distort flags stored, evaluation always distorts geometry)
+- [ ] Puppet Warp tool: mesh generation, pins add/move/delete, pin overlap depth order, expand mesh (slice 6 partial: pins add/drag/clear + IDW deformation + mesh overlay + expand appearance; pin overlap depth order pending) — slice 26: pin depth order + depth-weighted overlap; on-canvas pin depth UI remains
+- [x] Puppet Warp options: density, expansion, show mesh (slice 26: `transform-system.ts` engine + Transform panel + `illustrator.transformOp`/`transformHints`/`unitExpression`/`transformContainer` auto-MCP; unit tests 11/11)
+- [ ] Envelope Distort: make with warp (15 styles, bend, horizontal/vertical distortion) (slice 6: landed; box held for on-canvas envelope editing) — slice 26: options honoured in evaluation; on-canvas envelope editing remains
+- [ ] Envelope Distort: make with mesh (rows/columns), edit mesh points/handles (slice 6 partial: mesh rows/columns + numeric point offsets in Effects panel; on-canvas handles pending) — slice 26: mesh + options evaluation; on-canvas handles remain
+- [ ] Envelope Distort: make with top object; edit contents vs edit envelope toggle (slice 6 partial: make with top object + contents isolation; edit-envelope toggle pending) — slice 26: preserve-shape/distort flags honoured; edit-envelope toggle remains
+- [x] Envelope release/expand; envelope options (fidelity, preserve shape, distort appearance/pattern/gradient) (slice 26: `transform-system.ts` engine + Transform panel + `illustrator.transformOp`/`transformHints`/`unitExpression`/`transformContainer` auto-MCP; unit tests 11/11)
 - [x] Warp tool group: Warp, Twirl, Pucker, Bloat, Scallop, Crystallize, Wrinkle with brush options (slice 6; unit tests + illustrator-smoke)
 - [x] Reshape tool: move anchor with smooth falloff to neighbours (slice 6; unit tests + illustrator-smoke)
-- [ ] Blend tool (W): click two objects/anchors to blend; spine path editing (slice 6 partial: click-two-objects landed; spine replace via API, on-canvas spine editing pending)
+- [ ] Blend tool (W): click two objects/anchors to blend; spine path editing (slice 6 partial: click-two-objects landed; spine replace via API, on-canvas spine editing pending) — slice 26: spine point add/move/delete engine + transformContainer; on-canvas spine editing remains
 - [x] Blend options: smooth colour / specified steps / specified distance, orientation align to page/path (slice 6; unit tests + illustrator-smoke)
 - [x] Blend expand; reverse spine; reverse front to back; replace spine (slice 6; unit tests + illustrator-smoke)
-- [ ] Repeat: Radial repeat with count, radius, angle controls on canvas (slice 6 partial: radial repeat + panel controls; on-canvas controls pending)
-- [ ] Repeat: Grid repeat rows/columns/spacing controls (slice 6 partial: grid repeat + panel controls; on-canvas controls pending)
-- [ ] Repeat: Mirror repeat axis controls (slice 6 partial: mirror repeat + panel axis/offset controls; on-canvas controls pending)
+- [ ] Repeat: Radial repeat with count, radius, angle controls on canvas (slice 6 partial: radial repeat + panel controls; on-canvas controls pending) — slice 26: on-canvas handle geometry + drag mapping engine; canvas overlay remains
+- [ ] Repeat: Grid repeat rows/columns/spacing controls (slice 6 partial: grid repeat + panel controls; on-canvas controls pending) — slice 26: spacing handle geometry + drag mapping engine; canvas overlay remains
+- [ ] Repeat: Mirror repeat axis controls (slice 6 partial: mirror repeat + panel axis/offset controls; on-canvas controls pending) — slice 26: axis/offset handle geometry + drag mapping engine; canvas overlay remains
 - [x] Repeat objects remain live: edit source updates all instances; expand repeat (slice 6; unit tests + illustrator-smoke)
-- [ ] Transform live effect (Effect > Distort & Transform > Transform): copies, move/scale/rotate/reflect, random, reference point (§17) (slice 6 partial: copies/move/scale/rotate/reflect/random landed; reference point is centre only)
-- [ ] Rotate/reflect/scale of pattern/gradient only (transform objects/fills toggles)
-- [ ] Smart Guides transform hints: centre, edge, intersection snapping during transforms
-- [ ] Numeric transform entry with unit expressions (e.g. 10mm+5pt) everywhere
+- [x] Transform live effect (Effect > Distort & Transform > Transform): copies, move/scale/rotate/reflect, random, reference point (§17) (slice 26: `transform-system.ts` engine + Transform panel + `illustrator.transformOp`/`transformHints`/`unitExpression`/`transformContainer` auto-MCP; unit tests 11/11)
+- [x] Rotate/reflect/scale of pattern/gradient only (transform objects/fills toggles) (slice 26: `transform-system.ts` engine + Transform panel + `illustrator.transformOp`/`transformHints`/`unitExpression`/`transformContainer` auto-MCP; unit tests 11/11)
+- [x] Smart Guides transform hints: centre, edge, intersection snapping during transforms (slice 26: `transform-system.ts` engine + Transform panel + `illustrator.transformOp`/`transformHints`/`unitExpression`/`transformContainer` auto-MCP; unit tests 11/11)
+- [x] Numeric transform entry with unit expressions (e.g. 10mm+5pt) everywhere (slice 26: `transform-system.ts` engine + Transform panel + `illustrator.transformOp`/`transformHints`/`unitExpression`/`transformContainer` auto-MCP; unit tests 11/11)
 
 ## 15. Placed Images & Image Trace
 

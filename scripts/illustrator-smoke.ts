@@ -1932,5 +1932,24 @@ check(
   )[0].x1 === 100,
 );
 
+// Slice 26: transforms (§14).
+const transform26 = await import('../src/lib/illustrator/transform-system');
+const { illustratorTransformProcedures: transformProcs26 } = await import(
+  '../src/server/illustrator-transforms'
+);
+check(
+  'slice26 procedures present (auto-MCP)',
+  'transformOp' in transformProcs26 &&
+    'transformHints' in transformProcs26 &&
+    'unitExpression' in transformProcs26 &&
+    'transformContainer' in transformProcs26,
+);
+check(
+  'slice26 unit expression + reflect angle',
+  Math.abs((transform26.parseUnitExpression('10mm+5pt') ?? 0) - (10 * (72 / 25.4) + 5)) < 0.01 &&
+    transform26.dialogTransformMatrix({ kind: 'reflect', axis: 'angle', angle: 45 }, { x: 0, y: 0 })
+      .a < 0.01,
+);
+
 if (failures) process.exit(1);
 console.log('illustrator smoke: all ok');
