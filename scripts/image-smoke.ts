@@ -1639,7 +1639,10 @@ const aiDoc = await createDocument('ai', 64, 64, { background: 'transparent' });
     filter: 'flame',
     params: { amount: 1, seed: 7, centerX: 0.5, centerY: 0.85 },
   });
-  assert(painted.layers[0]!.pngBase64 !== galleryDoc.layers[0]!.pngBase64, 'gallery filter applies destructively');
+  assert(
+    painted.layers[0]!.pngBase64 !== galleryDoc.layers[0]!.pngBase64,
+    'gallery filter applies destructively',
+  );
   const smartPainted = await caller.applyFilter({
     id: galleryDoc.id,
     layerId: galleryLayer,

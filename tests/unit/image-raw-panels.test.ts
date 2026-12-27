@@ -48,8 +48,7 @@ describe('camera raw panel catalogue (§36)', () => {
       'highlights',
       'whites',
     ]);
-    for (let i = 1; i < regions.length; i++)
-      expect(regions[i]!.from).toBe(regions[i - 1]!.to);
+    for (let i = 1; i < regions.length; i++) expect(regions[i]!.from).toBe(regions[i - 1]!.to);
   });
 });
 
@@ -106,8 +105,11 @@ describe('camera raw engine gaps (§36)', () => {
     });
     const red = (65 * 96 + 6) * 4;
     const blue = (65 * 96 + 30) * 4;
-    const redDelta = Math.abs(shifted[red]! - reference[red]!) + Math.abs(shifted[red + 1]! - reference[red + 1]!);
-    const blueDelta = Math.abs(shifted[blue]! - reference[blue]!) + Math.abs(shifted[blue + 2]! - reference[blue + 2]!);
+    const redDelta =
+      Math.abs(shifted[red]! - reference[red]!) + Math.abs(shifted[red + 1]! - reference[red + 1]!);
+    const blueDelta =
+      Math.abs(shifted[blue]! - reference[blue]!) +
+      Math.abs(shifted[blue + 2]! - reference[blue + 2]!);
     expect(redDelta).toBeGreaterThan(blueDelta);
   });
 

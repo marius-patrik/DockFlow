@@ -67,7 +67,13 @@ export const RAW_PANELS: RawPanel[] = [
       c('shadows', 'Shadows', 'shadows'),
       c('whites', 'Whites', 'whites'),
       c('blacks', 'Blacks', 'blacks'),
-      c('histogram-drag', 'Histogram drag regions', '', 'available', 'regions map to the six Light sliders'),
+      c(
+        'histogram-drag',
+        'Histogram drag regions',
+        '',
+        'available',
+        'regions map to the six Light sliders',
+      ),
       c('clipping', 'Clipping indicators', '', 'available', 'image.rawClipping'),
     ],
   },
@@ -78,7 +84,13 @@ export const RAW_PANELS: RawPanel[] = [
       c('wb-presets', 'White balance presets', 'whiteBalance'),
       c('temperature', 'Temperature (Kelvin)', 'temperature'),
       c('tint', 'Tint', 'tint'),
-      c('wb-eyedropper', 'White balance eyedropper', 'temperature', 'available', 'sample → Kelvin/tint solve'),
+      c(
+        'wb-eyedropper',
+        'White balance eyedropper',
+        'temperature',
+        'available',
+        'sample → Kelvin/tint solve',
+      ),
       c('vibrance', 'Vibrance', 'vibrance'),
       c('saturation', 'Saturation', 'saturation'),
       c('point-colour', 'Point colour (sample, hue/sat/lum shift, range)', 'pointColor'),
@@ -105,7 +117,11 @@ export const RAW_PANELS: RawPanel[] = [
     id: 'curve',
     label: 'Curve',
     controls: [
-      c('curve-parametric', 'Parametric curve regions', 'curveShadows/curveDarks/curveLights/curveHighlights'),
+      c(
+        'curve-parametric',
+        'Parametric curve regions',
+        'curveShadows/curveDarks/curveLights/curveHighlights',
+      ),
       c('curve-point', 'Point curve (RGB)', 'curvePoints'),
       c('curve-red', 'Red channel curve', 'curveRed'),
       c('curve-green', 'Green channel curve', 'curveGreen'),
@@ -117,7 +133,11 @@ export const RAW_PANELS: RawPanel[] = [
     label: 'Colour Mixer',
     controls: [
       ...['red', 'orange', 'yellow', 'green', 'aqua', 'blue', 'purple', 'magenta'].map((range) =>
-        c(`mixer-${range}`, `${range[0]!.toUpperCase()}${range.slice(1)} hue/saturation/luminance`, `colorMixer.${range}`),
+        c(
+          `mixer-${range}`,
+          `${range[0]!.toUpperCase()}${range.slice(1)} hue/saturation/luminance`,
+          `colorMixer.${range}`,
+        ),
       ),
       c('mixer-point', 'Point colour mixer', 'pointColor'),
     ],
@@ -146,8 +166,20 @@ export const RAW_PANELS: RawPanel[] = [
       c('nr-luminance', 'Luminance noise reduction', 'detail.noiseLuminance'),
       c('nr-colour', 'Colour noise reduction', 'detail.noiseColor'),
       c('nr-detail', 'Noise detail / contrast / smoothness', 'detail.noiseDetail'),
-      c('ai-denoise', 'AI denoise', 'detail.aiDenoise', 'available', 'deterministic edge-aware engine'),
-      c('raw-enhance', 'Raw enhance (super resolution / raw details)', 'detail.rawEnhance', 'available', 'detail pass; 2x upscale is image.aiUpscale'),
+      c(
+        'ai-denoise',
+        'AI denoise',
+        'detail.aiDenoise',
+        'available',
+        'deterministic edge-aware engine',
+      ),
+      c(
+        'raw-enhance',
+        'Raw enhance (super resolution / raw details)',
+        'detail.rawEnhance',
+        'available',
+        'detail pass; 2x upscale is image.aiUpscale',
+      ),
     ],
   },
   {
@@ -212,10 +244,22 @@ export const RAW_PANELS: RawPanel[] = [
       c('mask-radial', 'Radial gradient mask', 'masks[].kind=radial'),
       c('mask-colour-range', 'Colour range mask', 'masks[].kind=color-range'),
       c('mask-luminance-range', 'Luminance range mask', 'masks[].kind=luminance-range'),
-      c('mask-depth-range', 'Depth range mask', 'masks[].kind=depth-range', 'available', 'estimated depth field'),
+      c(
+        'mask-depth-range',
+        'Depth range mask',
+        'masks[].kind=depth-range',
+        'available',
+        'estimated depth field',
+      ),
       c('mask-combine', 'Add / subtract / intersect masks', 'masks[].mode'),
       c('mask-refine', 'Refine (feather / invert)', 'masks[].feather'),
-      c('mask-overlay', 'Mask overlay modes', '', 'available', 'alpha preview data from rawMaskAlpha'),
+      c(
+        'mask-overlay',
+        'Mask overlay modes',
+        '',
+        'available',
+        'alpha preview data from rawMaskAlpha',
+      ),
       c('mask-sliders', 'Per-mask exposure/colour/detail sliders', 'masks[].settings'),
     ],
   },
@@ -227,7 +271,13 @@ export const RAW_PANELS: RawPanel[] = [
       c('heal-heal', 'Heal spots', 'healSpots[].mode=heal'),
       c('heal-clone', 'Clone spots', 'healSpots[].mode=clone'),
       c('heal-opacity', 'Spot opacity', 'healSpots[].opacity'),
-      c('heal-visualise', 'Visualise spots', '', 'available', 'spot list is data; overlay in panel'),
+      c(
+        'heal-visualise',
+        'Visualise spots',
+        '',
+        'available',
+        'spot list is data; overlay in panel',
+      ),
     ],
   },
   {
@@ -239,11 +289,29 @@ export const RAW_PANELS: RawPanel[] = [
       c('crop-flip', 'Flip crop', 'crop.flipHorizontal'),
       c('crop-overlay', 'Crop overlay guides', '', 'available', 'guide data in catalogue'),
       c('red-eye', 'Red-eye removal', 'redEyeSpots'),
-      c('presets', 'Presets panel (built-in + user)', '', 'available', 'image.rawPresets/rawSavePreset'),
+      c(
+        'presets',
+        'Presets panel (built-in + user)',
+        '',
+        'available',
+        'image.rawPresets/rawSavePreset',
+      ),
       c('snapshots', 'Snapshots panel', '', 'available', 'image.rawSnapshot/rawApplySnapshot'),
       c('xmp', 'XMP sidecar save/open', '', 'available', 'image.rawExportXmp/rawImportXmp'),
-      c('filmstrip-sync', 'Filmstrip + sync settings', '', 'status', 'multi-file RAW session pending'),
-      c('save-open-done', 'Save / Open / Done flows', '', 'available', 'develop as new layer or in place'),
+      c(
+        'filmstrip-sync',
+        'Filmstrip + sync settings',
+        '',
+        'status',
+        'multi-file RAW session pending',
+      ),
+      c(
+        'save-open-done',
+        'Save / Open / Done flows',
+        '',
+        'available',
+        'develop as new layer or in place',
+      ),
     ],
   },
 ];
@@ -259,12 +327,54 @@ export interface LensProfile {
   caBlueYellow: number;
 }
 export const LENS_PROFILES: LensProfile[] = [
-  { id: 'generic-24mm', label: 'Generic 24mm wide', distortion: 18, vignette: 42, caRedCyan: 12, caBlueYellow: -8 },
-  { id: 'generic-35mm', label: 'Generic 35mm', distortion: 8, vignette: 26, caRedCyan: 6, caBlueYellow: -4 },
-  { id: 'generic-50mm', label: 'Generic 50mm', distortion: 3, vignette: 16, caRedCyan: 3, caBlueYellow: -2 },
-  { id: 'generic-85mm', label: 'Generic 85mm portrait', distortion: -4, vignette: 22, caRedCyan: -3, caBlueYellow: 2 },
-  { id: 'generic-135mm', label: 'Generic 135mm tele', distortion: -7, vignette: 18, caRedCyan: -5, caBlueYellow: 3 },
-  { id: 'generic-fisheye', label: 'Generic fisheye 8mm', distortion: 64, vignette: 55, caRedCyan: 20, caBlueYellow: -14 },
+  {
+    id: 'generic-24mm',
+    label: 'Generic 24mm wide',
+    distortion: 18,
+    vignette: 42,
+    caRedCyan: 12,
+    caBlueYellow: -8,
+  },
+  {
+    id: 'generic-35mm',
+    label: 'Generic 35mm',
+    distortion: 8,
+    vignette: 26,
+    caRedCyan: 6,
+    caBlueYellow: -4,
+  },
+  {
+    id: 'generic-50mm',
+    label: 'Generic 50mm',
+    distortion: 3,
+    vignette: 16,
+    caRedCyan: 3,
+    caBlueYellow: -2,
+  },
+  {
+    id: 'generic-85mm',
+    label: 'Generic 85mm portrait',
+    distortion: -4,
+    vignette: 22,
+    caRedCyan: -3,
+    caBlueYellow: 2,
+  },
+  {
+    id: 'generic-135mm',
+    label: 'Generic 135mm tele',
+    distortion: -7,
+    vignette: 18,
+    caRedCyan: -5,
+    caBlueYellow: 3,
+  },
+  {
+    id: 'generic-fisheye',
+    label: 'Generic fisheye 8mm',
+    distortion: 64,
+    vignette: 55,
+    caRedCyan: 20,
+    caBlueYellow: -14,
+  },
 ];
 
 /** Crop aspect presets (width:height; 0 = free). */
@@ -280,7 +390,13 @@ export const CROP_ASPECTS: { id: string; label: string; ratio: number }[] = [
 ];
 
 /** Light-panel histogram drag regions, left (blacks) to right (whites). */
-export function histogramRegions(): { id: string; label: string; setting: string; from: number; to: number }[] {
+export function histogramRegions(): {
+  id: string;
+  label: string;
+  setting: string;
+  from: number;
+  to: number;
+}[] {
   return [
     { id: 'blacks', label: 'Blacks', setting: 'blacks', from: 0, to: 0.12 },
     { id: 'shadows', label: 'Shadows', setting: 'shadows', from: 0.12, to: 0.35 },
@@ -299,7 +415,9 @@ export function searchRawPanels(query: string): RawPanel[] {
     (panel) =>
       fold(panel.label).includes(q) ||
       fold(panel.id).includes(q) ||
-      panel.controls.some((control) => fold(control.label).includes(q) || fold(control.setting).includes(q)),
+      panel.controls.some(
+        (control) => fold(control.label).includes(q) || fold(control.setting).includes(q),
+      ),
   );
 }
 

@@ -1,12 +1,11 @@
-import { histogramRegions, RAW_PANELS, rawPanelSummary, searchRawPanels } from '../lib/image-raw-panels';
-import { BUILTIN_RAW_PRESETS, parseXmpSettings, settingsToXmp } from './image-raw-presets';
 import {
-  developRaw,
-  luma,
-  rawMaskAlpha,
-  type RawMask,
-  type RawSettings,
-} from './image-raw';
+  histogramRegions,
+  RAW_PANELS,
+  rawPanelSummary,
+  searchRawPanels,
+} from '../lib/image-raw-panels';
+import { developRaw, luma, type RawMask, type RawSettings, rawMaskAlpha } from './image-raw';
+import { BUILTIN_RAW_PRESETS, parseXmpSettings, settingsToXmp } from './image-raw-presets';
 
 /**
  * Slice 21 (§36): Camera Raw panel-by-panel verification. Every panel in
@@ -118,7 +117,9 @@ const edgeEnergy = (data: Buffer) => {
   for (let y = 0; y < h; y++)
     for (let x = 1; x < w; x++) {
       const i = (y * w + x) * 4;
-      sum += Math.abs(luma(data[i]!, data[i + 1]!, data[i + 2]!) - luma(data[i - 4]!, data[i - 3]!, data[i - 2]!));
+      sum += Math.abs(
+        luma(data[i]!, data[i + 1]!, data[i + 2]!) - luma(data[i - 4]!, data[i - 3]!, data[i - 2]!),
+      );
     }
   return sum / (w * h);
 };
@@ -159,7 +160,12 @@ export const RAW_PANEL_PROBES: Record<string, RawPanelProbe> = {
     masks: [],
   },
   effects: {
-    settings: { clarity: 45, texture: 30, dehaze: 25, effects: { vignetteAmount: -60, grainAmount: 35 } },
+    settings: {
+      clarity: 45,
+      texture: 30,
+      dehaze: 25,
+      effects: { vignetteAmount: -60, grainAmount: 35 },
+    },
     masks: [],
   },
   curve: {
@@ -192,7 +198,9 @@ export const RAW_PANEL_PROBES: Record<string, RawPanelProbe> = {
     masks: [],
   },
   detail: {
-    settings: { detail: { sharpenAmount: 90, sharpenMasking: 30, noiseLuminance: 45, aiDenoise: 40 } },
+    settings: {
+      detail: { sharpenAmount: 90, sharpenMasking: 30, noiseLuminance: 45, aiDenoise: 40 },
+    },
     masks: [],
   },
   optics: {
@@ -219,7 +227,12 @@ export const RAW_PANEL_PROBES: Record<string, RawPanelProbe> = {
   },
   calibration: {
     settings: {
-      calibration: { shadowTint: 40, redPrimaryHue: 60, greenPrimaryHue: -40, bluePrimarySaturation: 50 },
+      calibration: {
+        shadowTint: 40,
+        redPrimaryHue: 60,
+        greenPrimaryHue: -40,
+        bluePrimarySaturation: 50,
+      },
     },
     masks: [],
   },
@@ -354,7 +367,10 @@ export function verifyRawPanel(id: string): RawPanelResult {
       checks.push(['primaries shifted', diff > 0.8]);
       break;
     case 'masking': {
-      checks.push(['sky mask darkens sky', meanLuma(developed, sky) < meanLuma(reference, sky) - 3]);
+      checks.push([
+        'sky mask darkens sky',
+        meanLuma(developed, sky) < meanLuma(reference, sky) - 3,
+      ]);
       const src = new Float32Array(reference.length);
       for (let i = 0; i < reference.length; i++) src[i] = reference[i]!;
       const subjectAlpha = rawMaskAlpha({ kind: 'subject', settings: {} }, src, w, h);
@@ -364,7 +380,10 @@ export function verifyRawPanel(id: string): RawPanelResult {
       checks.push(['subject alpha centre>sky', at(subjectAlpha, 48, 47) > at(subjectAlpha, 48, 6)]);
       checks.push(['sky alpha top>subject', at(skyAlpha, 48, 6) > at(skyAlpha, 48, 47)]);
       checks.push(['people alpha on skin', at(peopleAlpha, 48, 32) > 0.3]);
-      checks.push(['subject region developed', Math.abs(meanLuma(developed, subject) - meanLuma(reference, subject)) > 0.5]);
+      checks.push([
+        'subject region developed',
+        Math.abs(meanLuma(developed, subject) - meanLuma(reference, subject)) > 0.5,
+      ]);
       break;
     }
     case 'heal': {

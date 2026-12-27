@@ -6,6 +6,7 @@ import { type RouterOutputs, useTRPC } from '@/lib/trpc';
 type Doc = RouterOutputs['image']['get'];
 const inputCls = 'rounded border bg-transparent px-1 py-0.5 text-xs';
 const rowCls = 'flex flex-wrap items-center gap-1 text-xs';
+const BIN_IDS = Array.from({ length: 32 }, (_, i) => `histogram-bin-${i}`);
 
 /** Slice 21 panel section: Camera Raw panels & verification (§36) — the
  * 14-panel catalogue with controls mapped to develop settings, apply a
@@ -110,10 +111,10 @@ export function RawPanelsSection({
           {note && <span className="opacity-80">{note}</span>}
         </div>
         {luminance.length > 0 && (
-          <div aria-label="Layer histogram" className="flex h-10 items-end gap-px">
+          <div role="img" aria-label="Layer histogram" className="flex h-10 items-end gap-px">
             {luminance.map((count, bin) => (
               <div
-                key={bin}
+                key={BIN_IDS[bin]}
                 className="min-w-0 flex-1 bg-current opacity-50"
                 style={{ height: `${Math.max(2, (count / peak) * 100)}%` }}
               />

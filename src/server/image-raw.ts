@@ -124,9 +124,7 @@ export interface RawSettings {
         xOffset?: number | undefined;
         yOffset?: number | undefined;
         constrainCrop?: boolean | undefined;
-        guidedLines?:
-          | { x0: number; y0: number; x1: number; y1: number }[]
-          | undefined;
+        guidedLines?: { x0: number; y0: number; x1: number; y1: number }[] | undefined;
       }
     | undefined;
   effects?:
@@ -541,7 +539,7 @@ function tonePipeline(src: Float32Array, s: RawSettings): Float32Array {
       }
     }
     if (s.pointColor) {
-      const centre = ((s.pointColor.hue ?? 0) % 360 + 360) % 360;
+      const centre = (((s.pointColor.hue ?? 0) % 360) + 360) % 360;
       const band = 10 + clamp(s.pointColor.range ?? 50, 0, 100) * 1.1;
       const dist = Math.min(Math.abs(h - centre), 360 - Math.abs(h - centre));
       const weight = Math.max(0, 1 - dist / band) ** 2 * Math.min(1, sat * 3);
@@ -768,7 +766,8 @@ export function rawMaskAlpha(mask: RawMask, src: Float32Array, w: number, h: num
       for (let x = 0; x < w; x++) {
         const i = (y * w + x) * 4;
         depth[y * w + x] =
-          (y / Math.max(1, h - 1)) * 60 + (1 - luma(blurred[i]!, blurred[i + 1]!, blurred[i + 2]!) / 255) * 40;
+          (y / Math.max(1, h - 1)) * 60 +
+          (1 - luma(blurred[i]!, blurred[i + 1]!, blurred[i + 2]!) / 255) * 40;
       }
   }
   const feather = clamp(mask.feather ?? 50, 0, 100) / 100;
@@ -852,8 +851,16 @@ function applyHealSpots(out: Float32Array, w: number, h: number, s: RawSettings)
     if (ringCount) ring = ring.map((v) => v / ringCount);
     const srcDx = (spot.sourceX ?? spot.x + radius * 2) - spot.x;
     const srcDy = (spot.sourceY ?? spot.y) - spot.y;
-    for (let y = Math.max(0, Math.floor(spot.y - radius)); y <= Math.min(h - 1, spot.y + radius); y++)
-      for (let x = Math.max(0, Math.floor(spot.x - radius)); x <= Math.min(w - 1, spot.x + radius); x++) {
+    for (
+      let y = Math.max(0, Math.floor(spot.y - radius));
+      y <= Math.min(h - 1, spot.y + radius);
+      y++
+    )
+      for (
+        let x = Math.max(0, Math.floor(spot.x - radius));
+        x <= Math.min(w - 1, spot.x + radius);
+        x++
+      ) {
         const dist = Math.hypot(x - spot.x, y - spot.y);
         if (dist > radius) continue;
         const i = (y * w + x) * 4;
@@ -879,8 +886,16 @@ function applyHealSpots(out: Float32Array, w: number, h: number, s: RawSettings)
 function applyRedEyeSpots(out: Float32Array, w: number, h: number, s: RawSettings) {
   for (const spot of s.redEyeSpots ?? []) {
     const radius = clamp(spot.radius, 1, Math.max(w, h));
-    for (let y = Math.max(0, Math.floor(spot.y - radius)); y <= Math.min(h - 1, spot.y + radius); y++)
-      for (let x = Math.max(0, Math.floor(spot.x - radius)); x <= Math.min(w - 1, spot.x + radius); x++) {
+    for (
+      let y = Math.max(0, Math.floor(spot.y - radius));
+      y <= Math.min(h - 1, spot.y + radius);
+      y++
+    )
+      for (
+        let x = Math.max(0, Math.floor(spot.x - radius));
+        x <= Math.min(w - 1, spot.x + radius);
+        x++
+      ) {
         if (Math.hypot(x - spot.x, y - spot.y) > radius) continue;
         const i = (y * w + x) * 4;
         const mean = (out[i + 1]! + out[i + 2]!) / 2;
@@ -901,7 +916,10 @@ export function developRaw(
   for (let i = 0; i < data.length; i++) src[i] = data[i]!;
   const straighten = settings.crop?.straighten;
   const effective = straighten
-    ? { ...settings, geometry: { ...settings.geometry, rotate: (settings.geometry?.rotate ?? 0) + straighten } }
+    ? {
+        ...settings,
+        geometry: { ...settings.geometry, rotate: (settings.geometry?.rotate ?? 0) + straighten },
+      }
     : settings;
   const warped = warpGeometry(src, w, h, effective);
   const out = finishPipeline(tonePipeline(warped, effective), w, h, effective);
@@ -973,7 +991,12 @@ export async function developLayer(
       for (let x = 0; x < outWidth; x++) {
         const sx = settings.crop.flipHorizontal ? cx + outWidth - 1 - x : cx + x;
         const sy = settings.crop.flipVertical ? cy + outHeight - 1 - y : cy + y;
-        developed.copy(cropped, (y * outWidth + x) * 4, (sy * width + sx) * 4, (sy * width + sx) * 4 + 4);
+        developed.copy(
+          cropped,
+          (y * outWidth + x) * 4,
+          (sy * width + sx) * 4,
+          (sy * width + sx) * 4 + 4,
+        );
       }
     developed = cropped;
   }

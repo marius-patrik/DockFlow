@@ -318,17 +318,17 @@ import {
 import { loadPresetContent, renderSamplePng, savePresetContent } from './image-presets';
 import { developLayer, type RawMask, type RawSettings } from './image-raw';
 import {
-  rawHistogram,
-  rawPanelCatalogue,
-  verifyRawPanel,
-  verifyRawPanels,
-} from './image-raw-verification';
-import {
   BUILTIN_RAW_PRESETS,
   clippingStats,
   parseXmpSettings,
   settingsToXmp,
 } from './image-raw-presets';
+import {
+  rawHistogram,
+  rawPanelCatalogue,
+  verifyRawPanel,
+  verifyRawPanels,
+} from './image-raw-verification';
 import {
   applyDataSet,
   docAtFrame,
