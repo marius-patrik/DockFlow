@@ -12,7 +12,7 @@ Dockflow: desktop-style web app (Tauri for desktop build, never Electron).
 Owner: Patrik. Dev runs on Muse's VM; live client on Patrik's Mac at
 `http://127.0.0.1:5173` (reverse SSH tunnel) and tailnet-only
 `https://mac.taildbbf82.ts.net:8443` (Tailscale Serve). No public exposure,
-no GitHub push without Patrik's instruction.
+every commit pushed straight to GitHub (Patrik 2026-12-27).
 
 ## Stack
 
@@ -423,11 +423,12 @@ reference/history load just-in-time). Update it same-change.
   `tests/acceptance/` or baselines to make your own change pass.
 - Heavy commands via semaphore: `bun scripts/heavy-gate.ts -- bun run
   typecheck` (max 2 concurrent; editing/reading unlimited).
-- Branch model (Patrik 2026-12-27): `dev` = integration, `main` =
-  release/promotion only (PR dev -> main). Worktrees branch off `dev`,
-  merge into `dev`. GitHub `dev` protected: PR-merge only, no direct/
-  force push, no deletion, admins included; local merge-queue results
-  reach GitHub `dev` via PR, never direct push.
+- Branch model (Patrik 2026-12-27): `dev` = integration (live checkout
+  runs `dev`), `main` = promotion only (PR dev -> main); NO other
+  merges/commits to `main`. Worktrees branch off `dev`, merge into
+  `dev`. ALL merges via GitHub PRs; `dev`+`main` protected (PR-merge
+  only, no direct/force push/deletion, admins incl.). Every commit
+  pushed at once (`bun scripts/github-push.ts`); queue prepares PR.
 - Worktree-by-default (enforced): dispatch via
   `bun scripts/dispatch.ts <task>` (slot + worktree/branch off `dev` +
   `.slot.env`; no shared checkout). One agent = one slot/worktree/
