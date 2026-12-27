@@ -140,8 +140,8 @@
 - [x] Numbering: toggle, library, define new number format — 7 formats (1./1)/a)/A./i./I./01.), start-at/restart, Typst enum round-trip unit-tested 2026-12-27
 - [x] Multilevel list (§15) — legal 1./1.1/1.1.1 toggle, nested Typst round-trip unit-tested 2026-12-27 (gallery/define-new in §15 remain)
 - [x] Decrease / increase indent — toolbar + Ctrl+M/Ctrl+Shift+M, 0.5in steps, Typst inset round-trip unit-tested 2026-12-27
-- [ ] Sort paragraphs / table rows (text, number, date; ascending/descending; header row)
-- [ ] Show/hide formatting marks (¶, Ctrl+Shift+8)
+- [x] Sort paragraphs / table rows (text, number, date; ascending/descending; header row) — Paragraph submenu sort by text/number/date asc/desc + header-row toggle, selected paragraphs or cursor run, table rows by first cell; pure `sort-paragraphs.ts` unit-tested (grouped decimals, ISO/dotted/slashed dates, junk last) 2026-12-27
+- [x] Show/hide formatting marks (¶, Ctrl+Shift+8) — Paragraph submenu toggle + Ctrl+Shift+8, ¶ at paragraph/heading ends, space dots + tab highlight + ↵ hard-break decorations (view-only, never stored) 2026-12-27
 - [ ] Align left / center / right / justify (Ctrl+L/E/R/J)
 - [x] Distributed alignment — Alignment submenu Distributed (justify incl. last line, inter-character), editor text-justify: distribute CSS, Typst #par(justify:) + marker round-trip unit-tested + typst compile verified 2026-12-27
 - [x] Line spacing: single, 1.15, 1.5, double, exact, at least, multiple — toolbar presets (multiple 1–3, exact/at-least pt), Typst leading round-trip unit-tested 2026-12-27 (at-least approximates exact in Typst)
@@ -155,7 +155,7 @@
 - [ ] Paragraph dialog: indents (left/right/first-line/hanging), spacing, alignment — partial 2026-12-27: left/right indent presets (0/1.27/2.54cm) + first-line/hanging in Paragraph submenu, editor CSS + Typst inset/first-line-indent round-trip unit-tested + typst compile verified; arbitrary-value dialog entry remains
 - [x] Paragraph dialog: line/page breaks — widow/orphan, keep with next, keep lines together, page break before, suppress line numbers, don't hyphenate — Paragraph submenu toggles, editor break/widow/hyphens CSS, Typst sticky/breakable/pagebreak/hyphenate round-trip unit-tested + typst compile verified 2026-12-27 (widow/suppress ride Typst marker comment; no line-number rendering yet)
 - [x] Paragraph dialog: outline level, text direction, Asian typography options — outline level body-text/1–9, LTR/RTL direction, Asian line-break standard/strict + hanging punctuation + Latin mid-word wrap in Paragraph submenu, editor CSS + Typst marker round-trip unit-tested + typst compile verified 2026-12-27 (preset menu, not a dialog)
-- [ ] Tabs dialog: tab stops, alignment, leader dots
+- [x] Tabs dialog: tab stops, alignment, leader dots — Paragraph submenu add stop at preset positions with left/center/right/decimal/bar alignment, leader none/dots/dashes/underline, clear to default interval; Tab key inserts tab character, stops stored per paragraph (HTML JSON attr), Typst marker + `#h(1.27cm)` tab round-trip unit-tested + typst compile verified 2026-12-27 (preset menu, not a dialog; editor CSS tab width follows first stop, alignment/leader render in stored stops only)
 - [ ] Ruler tab-stop drag, indent markers drag (§10)
 
 ### Styles
