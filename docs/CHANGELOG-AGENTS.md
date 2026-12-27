@@ -2777,3 +2777,14 @@ Older entries: `docs/maintenance-log-archive.md`.
   `src/lib/music-privacy.ts`, EN/CS/SK, unit 14/14,
   `scripts/music-privacy-smoke.ts` all ok. 10 parity boxes
   flipped (209 checked / 279 open).
+- 2026-12-27: Music slice 27 settings depth: library-roots
+  editor (`music.libraryRoots`, workspace-relative validation,
+  host-gated `music.libraryRootStatus`, scan-now + scheduled
+  chunked scans on panel open), `music.trackColumns`
+  order/visibility for track-list detail lines (stock defaults),
+  autoplay-similar queue-end wiring (`music.autoplaySimilar`
+  ranked with reasons, explicit filter honoured), 14 rebindable
+  Music keybindings in the shell registry. Pure
+  `src/lib/music-settings-depth.ts`, EN/CS/SK, unit 9/9,
+  `scripts/music-settings-depth-smoke.ts` all ok. 4 parity boxes
+  flipped (213 checked / 275 open).

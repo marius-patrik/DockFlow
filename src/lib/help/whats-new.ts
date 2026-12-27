@@ -9,6 +9,12 @@ export const WHATS_NEW: WhatsNewEntry[] = [
   {
     date: '2026-12-27',
     title:
+      'Music settings depth: library roots with scheduled scans, track column defaults, autoplay similar when the queue ends, more rebindable shortcuts',
+    surface: 'Music → Settings',
+  },
+  {
+    date: '2026-12-27',
+    title:
       'Music privacy: protections and licences in one place, upload validation, rate-limited sources, export or delete all your music data',
     surface: 'Music → Privacy',
   },

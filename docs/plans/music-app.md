@@ -1,6 +1,16 @@
 # Plan + contract: Music app (Spotify + Apple Music parity, personal files)
 
-Status: slice 26 (privacy, safety & legal) implemented
+Status: slice 27 (settings depth) implemented 2026-12-27:
+library-roots editor + host-gated `music.libraryRootStatus` +
+scan-now/scheduled chunked scans, `music.trackColumns`
+order/visibility driving track-list detail lines, autoplay-similar
+queue-end wiring (`music.autoplaySimilar` ranked with reasons),
+14 rebindable Music keybindings. Pure
+`src/lib/music-settings-depth.ts`, EN/CS/SK, unit 9/9,
+`scripts/music-settings-depth-smoke.ts` all ok. 4 parity boxes
+flipped (213 checked / 275 open); scrobble token flow remains
+(keys). Contract `docs/plans/music-settings-depth.md`.
+Slice 26 (privacy, safety & legal) implemented
 2026-12-27: Privacy sidebar section (protections in force,
 remote-source licence/attribution catalogue, live per-provider
 rate-limit state, private-session state), upload gate

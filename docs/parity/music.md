@@ -523,19 +523,19 @@
 - [x] Audio quality settings (stream/download, per network) — `music.streamQuality`/`meteredStreamQuality`/`downloadQuality`; metered = save-data/cellular/slow type, stream URL carries `?quality=` (slice 20)
 - [x] Normalisation, crossfade, gapless, automix toggles — `music.normalise`/`crossfadeSec`/`gapless`/`automix` settings (slice 20; dual-deck crossfade execution remains, slice 12)
 - [x] EQ presets management — custom presets save/apply/delete in Music → Settings, built-ins protected (slice 20)
-- [ ] Library roots and scan schedule settings — scan interval setting landed (`music.scanIntervalHours`, slice 20); roots editor remains
+- [x] Library roots and scan schedule settings — `music.libraryRoots` editor in Music → Settings (workspace-relative validation, host-gated `music.libraryRootStatus`, scan-now chunked), scheduled scan on panel open when `music.scanIntervalHours` is due (slice 27)
 - [x] Metadata sources and auto-tag behaviour settings — `music.metadataSources` priority + `music.autoTag` (slice 20)
 - [x] Lyrics source priority settings — `music.lyricsSources` priority (slice 20)
 - [x] Visualizer defaults — `music.visualizerDefault` (slice 20)
 - [x] Home screen section customisation (show/hide/reorder) — `music.homeSections` order/visibility editor (slice 20)
 - [x] Sidebar section customisation — `music.sidebarSections` order/visibility, wired into the panel sidebar (slice 20)
-- [ ] Density, artwork size, column defaults — density + artwork size settings landed (slice 20); column defaults remain
+- [x] Density, artwork size, column defaults — density + artwork size (slice 20); `music.trackColumns` order/visibility editor drives the track-list detail line, defaults reproduce stock (slice 27)
 - [x] Explicit content filter — `music.explicitFilter` hides explicit-marked catalogue results (slice 20)
-- [ ] Autoplay similar after queue ends toggle — `music.autoplaySimilar` setting landed (slice 20); queue-end engine wiring remains
+- [x] Autoplay similar after queue ends toggle — automatic queue end with repeat off fetches `music.autoplaySimilar` (seeded by queue tail, ranked with reasons, explicit filter honoured), appends and plays (slice 27)
 - [x] Notifications settings — `music.notifications` gates track-change notifications (slice 20)
 - [ ] Scrobble service connections — Last.fm/ListenBrainz/Libre.fm config + readiness in Music → Settings (slice 20); token flow + scrobble submission remain (keys)
 - [x] Storage/cache limits — `music.storageLimitMb` + offline cap/eviction (slices 19–20)
-- [ ] Keyboard shortcut customisation (via shell registry) — shell keybinding registry is rebindable; Music-specific bindings remain
+- [x] Keyboard shortcut customisation (via shell registry) — 14 Music commands in the central rebindable registry (transport, shuffle/repeat, queue/lyrics/now-playing, favourite-current, volume, mute, seek ±10 s), palette-visible, edited in Settings → Keybindings (slices 21+27)
 - [x] Theme/profile integration (artwork accent on/off) — `music.artworkAccent` toggle; profile theme vars otherwise honoured (slice 20)
 - [x] Language (EN/CS/SK) for all Music strings — i18n parity enforced in verify (slice 20 settings strings included)
 
