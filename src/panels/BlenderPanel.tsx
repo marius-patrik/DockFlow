@@ -25,6 +25,7 @@ import { EditModeSidebar } from '@/components/blender/EditModeSidebar';
 import { LatticeProperties } from '@/components/blender/LatticeProperties';
 import { MetaballProperties } from '@/components/blender/MetaballProperties';
 import { ModifierConstraintStack } from '@/components/blender/ModifierConstraintStack';
+import { PaintProperties } from '@/components/blender/PaintProperties';
 import { PointCloudProperties } from '@/components/blender/PointCloudProperties';
 import { SceneObjectProperties } from '@/components/blender/SceneObjectProperties';
 import { SculptProperties } from '@/components/blender/SculptProperties';
@@ -42,6 +43,7 @@ import type { PointCloudPreset } from '@/lib/blender/evaluate-point-cloud';
 import type { SurfacePreset } from '@/lib/blender/evaluate-surface';
 import type { VolumePreset } from '@/lib/blender/evaluate-volume';
 import { type MeshOperator, meshEdges, meshStatistics } from '@/lib/blender/mesh-operators';
+import { defaultPaintBrush, type PaintBrush, type PaintMode } from '@/lib/blender/paint';
 import type {
   BlenderObject,
   BlenderSceneDocument,
@@ -71,6 +73,8 @@ export function BlenderPanel() {
   const [editMode, setEditMode] = useState(false);
   const [sculptMode, setSculptMode] = useState(false);
   const [sculptBrush, setSculptBrush] = useState<SculptBrush>(() => defaultSculptBrush());
+  const [paintMode, setPaintMode] = useState<PaintMode | null>(null);
+  const [paintBrush, setPaintBrush] = useState<PaintBrush>(() => defaultPaintBrush());
   const [editSelectMode, setEditSelectMode] = useState<EditSelectMode>('face');
   const [editSelection, setEditSelection] = useState<EditSelection>({
     vertices: [],
@@ -153,6 +157,9 @@ export function BlenderPanel() {
   const sculptMaskBy = useMutation(trpc.blender.sculptMaskBy.mutationOptions());
   const sculptHide = useMutation(trpc.blender.sculptHide.mutationOptions());
   const sculptTrim = useMutation(trpc.blender.sculptTrim.mutationOptions());
+  const paintStroke = useMutation(trpc.blender.paintStroke.mutationOptions());
+  const paintOperator = useMutation(trpc.blender.paintOperator.mutationOptions());
+  const vertexGroup = useMutation(trpc.blender.vertexGroup.mutationOptions());
 
   // Open the most recent scene, or create the default scene on first run.
   // biome-ignore lint/correctness/useExhaustiveDependencies: open once when session+list settle
@@ -530,15 +537,24 @@ export function BlenderPanel() {
       },
       {
         id: 'blender.mode',
-        label: sculptMode ? 'Sculpt Mode' : editMode ? 'Edit Mode' : 'Object Mode',
+        label: paintMode
+          ? paintMode === 'weight'
+            ? 'Weight Paint'
+            : 'Vertex Paint'
+          : sculptMode
+            ? 'Sculpt Mode'
+            : editMode
+              ? 'Edit Mode'
+              : 'Object Mode',
         submenu: [
           {
             id: 'blender.mode.object',
             label: 'Object Mode',
-            checked: !editMode && !sculptMode,
+            checked: !editMode && !sculptMode && !paintMode,
             onSelect: () => {
               setEditMode(false);
               setSculptMode(false);
+              setPaintMode(null);
             },
           },
           {
@@ -549,6 +565,7 @@ export function BlenderPanel() {
             onSelect: () => {
               setEditMode(true);
               setSculptMode(false);
+              setPaintMode(null);
             },
           },
           {
@@ -559,8 +576,21 @@ export function BlenderPanel() {
             onSelect: () => {
               setSculptMode(true);
               setEditMode(false);
+              setPaintMode(null);
             },
           },
+          ...(['vertex', 'weight'] as PaintMode[]).map((mode) => ({
+            id: `blender.mode.${mode}Paint`,
+            label: mode === 'weight' ? 'Weight Paint' : 'Vertex Paint',
+            checked: paintMode === mode,
+            disabled: !selectedMesh,
+            onSelect: () => {
+              setPaintMode(mode);
+              setPaintBrush((brush) => ({ ...brush, mode }));
+              setSculptMode(false);
+              setEditMode(false);
+            },
+          })),
           ...(['vertex', 'edge', 'face'] as EditSelectMode[]).map((mode) => ({
             id: `blender.select.${mode}`,
             label: `Select ${mode}`,
@@ -568,6 +598,7 @@ export function BlenderPanel() {
             onSelect: () => {
               setEditMode(true);
               setSculptMode(false);
+              setPaintMode(null);
               setEditSelectMode(mode);
             },
           })),
@@ -898,17 +929,25 @@ export function BlenderPanel() {
         editSelectMode={editSelectMode}
         editSelection={editSelection}
         onEditSelect={setEditSelection}
-        sculptActive={sculptMode}
-        sculptRadius={sculptBrush.radius}
+        sculptActive={sculptMode || paintMode !== null}
+        sculptRadius={paintMode ? paintBrush.radius : sculptBrush.radius}
+        paintWeightGroup={paintMode === 'weight' ? paintBrush.group : null}
         onSculptStroke={(points) => {
           if (sceneId === null || !selected) return;
           void runOperator(() =>
-            sculptStroke.mutateAsync({
-              sceneId,
-              objectId: selected.id,
-              brush: sculptBrush,
-              points,
-            }),
+            paintMode
+              ? paintStroke.mutateAsync({
+                  sceneId,
+                  objectId: selected.id,
+                  brush: paintBrush,
+                  points,
+                })
+              : sculptStroke.mutateAsync({
+                  sceneId,
+                  objectId: selected.id,
+                  brush: sculptBrush,
+                  points,
+                }),
           );
         }}
         knifeActive={editMode && knifeActive}
@@ -1103,6 +1142,36 @@ export function BlenderPanel() {
                 onTrim={(mode) =>
                   void runOperator(() =>
                     sculptTrim.mutateAsync({ sceneId, objectId: selected.id, mode }),
+                  )
+                }
+              />
+            )}
+            {sceneId !== null && paintMode && selectedMesh && (
+              <PaintProperties
+                mesh={selectedMesh}
+                brush={paintBrush}
+                onBrush={setPaintBrush}
+                onOperator={(operator) =>
+                  void runOperator(() =>
+                    paintOperator.mutateAsync({
+                      sceneId,
+                      objectId: selected.id,
+                      operator,
+                      group: paintBrush.group,
+                      color: paintBrush.color,
+                      weight: paintBrush.weight,
+                    }),
+                  )
+                }
+                onGroupOperator={(operator, name, newName) =>
+                  void runOperator(() =>
+                    vertexGroup.mutateAsync({
+                      sceneId,
+                      objectId: selected.id,
+                      operator,
+                      name,
+                      newName,
+                    }),
                   )
                 }
               />
