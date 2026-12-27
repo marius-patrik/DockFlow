@@ -861,3 +861,12 @@ Older entries: `docs/maintenance-log-archive.md`.
   diagnostics totals, stderr logs, explicit install, restart) plus
   new host-gated `lsp.stop` (auto-MCP). Remaining: trust prompt,
   user-defined servers, multi-server sessions, settings schemas.
+- 2026-12-27 LSP slice 4 (SSH spawn): sessions keyed by host, remote
+  probe resolves absolute root + project TypeScript >= 7 via node/bun
+  (standard install locations probed — non-login SSH PATH on macOS
+  misses /usr/local/bin) or typescript-language-server; spawn over
+  system OpenSSH stdio (`spawn-server.ts`), remote document
+  read/write + applyEdit, watched-files mtime polling (5s, open docs
+  + root config), host-switch teardown in `hosts.setActive`, editor
+  client reconnects per workspace root. Live-verified on Patrik's
+  Mac; remote managed installs remain slice 3.

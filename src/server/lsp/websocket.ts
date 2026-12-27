@@ -1,6 +1,5 @@
-import { activeRepoRoot } from '../active-repo';
 import type { JsonRpcMessage } from './connection';
-import { sessionFor } from './host';
+import { sessionById } from './host';
 import { languageServerById } from './registry';
 import type { LspSession } from './session';
 
@@ -26,12 +25,12 @@ let editorCounter = 0;
 export async function lspSocketData(userId: string, serverId: string): Promise<LspSocketData> {
   const definition = languageServerById(serverId);
   if (!definition) throw new Error(`Unknown language server: ${serverId}`);
-  const workspaceRoot = await activeRepoRoot(userId);
+  const { session } = await sessionById(userId, serverId);
   return {
     kind: 'lsp',
     userId,
     serverId,
-    session: sessionFor(userId, workspaceRoot, definition),
+    session,
     owner: `editor:${++editorCounter}`,
   };
 }
