@@ -170,7 +170,7 @@ export function deleteFeatureWithHealing(
       }
       if (feature.kind !== 'sketch') {
         for (const field of SKETCH_REFERENCE_FIELDS) {
-          if ((feature as Record<string, unknown>)[field] === featureId) {
+          if ((feature as unknown as Record<string, unknown>)[field] === featureId) {
             healed.push(`${feature.name}: sketch deleted, feature suppressed`);
             return { ...feature, suppressed: true };
           }
