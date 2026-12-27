@@ -1,6 +1,6 @@
 # Styling §N — pinned hover preview + jump list
 
-Status: building 2026-12-27 (branch `agent/styling-hover-preview`).
+Status: done 2026-12-27 (branch `agent/styling-hover-preview`).
 Checklist: `docs/STYLING-ENGINE.md` §N (taskbar thumbnail previews /
 jump lists on hover).
 

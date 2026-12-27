@@ -3395,3 +3395,8 @@ Older entries: `docs/maintenance-log-archive.md`.
   `illustrator.directSelection/directEdit` auto-MCP; unit tests 9/9,
   illustrator-smoke slice-18 checks. 6 parity boxes flipped
   (323 checked / 391 open).
+- 2026-12-27 styling §N hover preview: `general.pinnedHoverPreview`
+  off/preview/jump-list/both + `general.pinnedHoverDelay`
+  (theme-managed), shared pinned button PreviewCard (schematic
+  thumbnail, state, badge, jump actions), `--pinned-hover-*` vars,
+  Windows `both` / macOS `preview` as layout data; unit tests 10/10.
