@@ -209,19 +209,21 @@ export const githubAccountProcedures = {
 
   githubBlockedUsers: protectedProcedure.query(async ({ ctx }) => {
     const octokit = await githubClient(ctx.headers, ctx.session.user.id);
-    const { data } = await runGithub(() => octokit.rest.users.listBlockedUsers({ per_page: 100 }));
+    const { data } = await runGithub(() =>
+      octokit.rest.users.listBlockedByAuthenticatedUser({ per_page: 100 }),
+    );
     return data.map((user) => mapUser(user)).filter(Boolean);
   }),
 
   githubBlockUser: protectedProcedure.input(loginInput).mutation(async ({ ctx, input }) => {
     const octokit = await githubClient(ctx.headers, ctx.session.user.id);
-    await runGithub(() => octokit.rest.users.blockUser({ username: input.login }));
+    await runGithub(() => octokit.rest.users.block({ username: input.login }));
     return { blocked: input.login };
   }),
 
   githubUnblockUser: protectedProcedure.input(loginInput).mutation(async ({ ctx, input }) => {
     const octokit = await githubClient(ctx.headers, ctx.session.user.id);
-    await runGithub(() => octokit.rest.users.unblockUser({ username: input.login }));
+    await runGithub(() => octokit.rest.users.unblock({ username: input.login }));
     return { unblocked: input.login };
   }),
 
