@@ -3134,3 +3134,8 @@ Older entries: `docs/maintenance-log-archive.md`.
   `illustrator.shapeWidgets/shapeWidgetDrag` auto-MCP. Unit
   tests 9/9 new (`illustrator-shape-widgets`),
   illustrator-smoke slice-17 checks.
+- 2026-12-27 code quality: `src/server/chat.ts` (386) split one
+  function per file into `src/server/chat/` (gateway, handler,
+  conversation helpers, conversation/message procedure groups);
+  barrel keeps public API + procedure names/order (8); helper unit
+  tests 5/5, Biome clean, bun-build bundles the barrel.
