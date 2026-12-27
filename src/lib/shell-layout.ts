@@ -130,6 +130,13 @@ export const SHELL_ELEMENTS: ShellElementDef[] = [
     allowedRegions: ALL,
   },
   {
+    id: 'command-centre',
+    label: 'Command centre',
+    description:
+      'Centred title-bar search box showing the workspace name; click opens quick open / command palette, sparkle opens Chat.',
+    allowedRegions: BARS,
+  },
+  {
     id: 'toolbar-actions',
     label: 'Global toolbar',
     description:

@@ -1,15 +1,18 @@
 import { useQuery } from '@tanstack/react-query';
 import { cn } from 'cn';
-import { useEffect, useMemo, useState } from 'react';
+import { type ReactNode, useEffect, useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import {
   Check,
   ChevronDown,
+  ChevronRight,
+  Clock,
   FolderTree,
   GitBranch,
   Github,
   List,
   Search,
+  X,
 } from '@/components/AnimatedIcon';
 import { FileTree } from '@/components/FileTree';
 import { GitHubBrowser, type GitHubTab } from '@/components/GitHubBrowser';
@@ -38,7 +41,7 @@ import { Skeleton } from '@/components/ui/skeleton';
 import { WorkspaceSearchResults } from '@/components/WorkspaceSearch';
 import { useSession } from '@/lib/auth-client';
 import { FileTypeIcon } from '@/lib/file-icons';
-import { openPanel } from '@/lib/layout';
+import { closePanelById, openPanel } from '@/lib/layout';
 import { requestLineReveal, scanSymbols } from '@/lib/outline';
 import { updateSettingsValues, useSetting } from '@/lib/settings';
 import { useTRPC } from '@/lib/trpc';
@@ -93,6 +96,11 @@ export function SidebarSection() {
     updateSettingsValues({ 'general.sidebarSection': next });
   const { state: sidebarState, setOpen } = useSidebar();
   const activePanelId = useAppStore((state) => state.activePanelId);
+  const explorerSections = {
+    openEditors: useSetting<boolean>('general.explorerOpenEditors') === true,
+    outline: useSetting<boolean>('general.explorerOutline') === true,
+    timeline: useSetting<boolean>('general.explorerTimeline') === true,
+  };
 
   // Collapsed rail (audit UX 8): the section used to vanish entirely.
   // Show its view icon; clicking expands the sidebar back to the section.
@@ -133,7 +141,8 @@ export function SidebarSection() {
                 aria-label={t('sidebarSection.switch', {
                   defaultValue: 'Switch sidebar view',
                 })}
-                data-sidebar-section-header="" className="flex h-(--sidebar-header-height,1.5rem) w-full min-w-0 shrink-0 items-center gap-1.5 rounded-md px-2 text-left text-(length:--sidebar-header-font-size,0.75rem) font-(--sidebar-header-font-weight,500) tracking-(--sidebar-header-letter-spacing,normal) [text-transform:var(--sidebar-header-transform,none)] text-sidebar-foreground/70 outline-hidden hover:bg-accent hover:text-accent-foreground focus-visible:ring-2 focus-visible:ring-sidebar-ring data-popup-open:bg-accent data-popup-open:text-accent-foreground group-data-[collapsible=icon]:hidden"
+                data-sidebar-section-header=""
+                className="flex h-(--sidebar-header-height,1.5rem) w-full min-w-0 shrink-0 items-center gap-1.5 rounded-md px-2 text-left text-(length:--sidebar-header-font-size,0.75rem) font-(--sidebar-header-font-weight,500) tracking-(--sidebar-header-letter-spacing,normal) [text-transform:var(--sidebar-header-transform,none)] text-sidebar-foreground/70 outline-hidden hover:bg-accent hover:text-accent-foreground focus-visible:ring-2 focus-visible:ring-sidebar-ring data-popup-open:bg-accent data-popup-open:text-accent-foreground group-data-[collapsible=icon]:hidden"
               >
                 <ActiveIcon className="size-3.5 shrink-0" />
                 <span className="min-w-0 truncate">
@@ -180,7 +189,11 @@ export function SidebarSection() {
             </p>
           </div>
         ) : view === 'files' ? (
-          <FileTree density="compact" />
+          explorerSections.openEditors || explorerSections.outline || explorerSections.timeline ? (
+            <ExplorerSections {...explorerSections} />
+          ) : (
+            <FileTree density="compact" />
+          )
         ) : view === 'source-control' ? (
           <SourceControl
             density="compact"
@@ -207,6 +220,180 @@ export function SidebarSection() {
         )}
       </SidebarGroupContent>
     </SidebarGroup>
+  );
+}
+
+/** Collapsible stacked section (Open Editors / Explorer / Outline / Timeline). */
+function StackedSection({
+  title,
+  grow,
+  children,
+}: {
+  title: string;
+  grow?: boolean;
+  children: ReactNode;
+}) {
+  const [open, setOpen] = useState(true);
+  const Chevron = open ? ChevronDown : ChevronRight;
+  return (
+    <div
+      className={cn(
+        'flex min-h-0 w-full min-w-0 flex-col border-t border-sidebar-border first:border-t-0',
+        grow && open ? 'flex-1' : 'shrink-0',
+      )}
+    >
+      <button
+        type="button"
+        aria-expanded={open}
+        onClick={() => setOpen(!open)}
+        className="flex h-(--sidebar-header-height,1.5rem) w-full shrink-0 items-center gap-1 px-2 text-left text-(length:--sidebar-header-font-size,0.75rem) font-(--sidebar-header-font-weight,500) tracking-(--sidebar-header-letter-spacing,normal) [text-transform:var(--sidebar-header-transform,none)] text-sidebar-foreground/70 hover:bg-accent hover:text-accent-foreground"
+      >
+        <Chevron className="size-3.5 shrink-0" />
+        <span className="min-w-0 truncate">{title}</span>
+      </button>
+      {open ? <div className="flex min-h-0 flex-1 flex-col overflow-hidden">{children}</div> : null}
+    </div>
+  );
+}
+
+function OpenEditorsView() {
+  const { t } = useTranslation();
+  const openFiles = useAppStore((state) => state.openFiles);
+  const dirtyFiles = useAppStore((state) => state.dirtyFiles);
+  const activeFile = useActiveFilePath();
+  const openFile = useAppStore((state) => state.openFile);
+  if (openFiles.length === 0) {
+    return (
+      <p className="px-2 py-1 text-xs text-muted-foreground">
+        {t('explorer.noOpenEditors', { defaultValue: 'No open editors.' })}
+      </p>
+    );
+  }
+  return (
+    <ScrollArea className="max-h-48 min-h-0">
+      <div className="min-w-0 p-1">
+        {openFiles.map((path) => (
+          <div
+            key={path}
+            data-highlight-active={path === activeFile || undefined}
+            className={cn(
+              'group flex w-full min-w-0 items-center gap-1.5 rounded-md px-1.5 py-0.5 text-[13px] hover:bg-accent',
+              path === activeFile && 'bg-accent text-accent-foreground',
+            )}
+          >
+            <button
+              type="button"
+              onClick={() => openFile(path)}
+              className="flex min-w-0 flex-1 items-center gap-1.5 text-left"
+            >
+              <FileTypeIcon name={path.split('/').pop() ?? path} />
+              <span className="min-w-0 truncate">{path.split('/').pop()}</span>
+              <span className="min-w-0 truncate text-[11px] text-muted-foreground">{path}</span>
+            </button>
+            {dirtyFiles[path] ? (
+              <span className="size-2 shrink-0 rounded-full bg-current">
+                <span className="sr-only">Unsaved changes</span>
+              </span>
+            ) : null}
+            <Tip content={t('close', { defaultValue: 'Close' })}>
+              <button
+                type="button"
+                aria-label={`Close ${path}`}
+                onClick={() => closePanelById(`editor:${path}`)}
+                className="shrink-0 rounded-sm p-0.5 opacity-0 hover:bg-accent group-hover:opacity-100"
+              >
+                <X className="size-3.5" />
+              </button>
+            </Tip>
+          </div>
+        ))}
+      </div>
+    </ScrollArea>
+  );
+}
+
+function TimelineView() {
+  const { t } = useTranslation();
+  const trpc = useTRPC();
+  const { data: session } = useSession();
+  const activeFile = useActiveFilePath();
+  const log = useQuery({
+    ...trpc.git.log.queryOptions({ limit: 30, path: activeFile ?? undefined }),
+    enabled: Boolean(session) && Boolean(activeFile),
+  });
+  if (!activeFile) {
+    return (
+      <p className="px-2 py-1 text-xs text-muted-foreground">
+        {t('explorer.timelineNoFile', { defaultValue: 'Open a file to see its timeline.' })}
+      </p>
+    );
+  }
+  if (log.isPending) return <Skeleton className="m-2 h-4 w-3/4" />;
+  if (log.isError) return <PanelError title="Could not load timeline" error={log.error} />;
+  if (!log.data?.commits.length) {
+    return (
+      <p className="px-2 py-1 text-xs text-muted-foreground">
+        {t('explorer.timelineEmpty', { defaultValue: 'No commits for this file yet.' })}
+      </p>
+    );
+  }
+  return (
+    <ScrollArea className="max-h-48 min-h-0">
+      <div className="min-w-0 p-1">
+        {log.data.commits.map((commit) => (
+          <div
+            key={commit.hash}
+            className="flex min-w-0 items-center gap-1.5 rounded-md px-1.5 py-0.5 text-[13px] hover:bg-accent"
+          >
+            <Clock className="size-3.5 shrink-0 text-muted-foreground" />
+            <span className="min-w-0 flex-1 truncate">{commit.message}</span>
+            <span className="shrink-0 text-[10px] text-muted-foreground">
+              {commit.shortHash} · {new Date(commit.date).toLocaleDateString()}
+            </span>
+          </div>
+        ))}
+      </div>
+    </ScrollArea>
+  );
+}
+
+/**
+ * Stacked Explorer sections (general.explorer* settings, any profile):
+ * Open Editors above the tree, Outline + Timeline below, each collapsible.
+ */
+function ExplorerSections({
+  openEditors,
+  outline,
+  timeline,
+}: {
+  openEditors: boolean;
+  outline: boolean;
+  timeline: boolean;
+}) {
+  const { t } = useTranslation();
+  return (
+    <div className="flex h-full min-h-0 w-full min-w-0 flex-col overflow-hidden">
+      {openEditors ? (
+        <StackedSection title={t('explorer.openEditors', { defaultValue: 'Open Editors' })}>
+          <OpenEditorsView />
+        </StackedSection>
+      ) : null}
+      <StackedSection title={t('files', { defaultValue: 'Explorer' })} grow>
+        <FileTree density="compact" />
+      </StackedSection>
+      {outline ? (
+        <StackedSection title={t('outline', { defaultValue: 'Outline' })}>
+          <div className="max-h-56 min-h-0 overflow-hidden">
+            <OutlineView />
+          </div>
+        </StackedSection>
+      ) : null}
+      {timeline ? (
+        <StackedSection title={t('explorer.timeline', { defaultValue: 'Timeline' })}>
+          <TimelineView />
+        </StackedSection>
+      ) : null}
+    </div>
   );
 }
 

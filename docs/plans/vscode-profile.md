@@ -185,3 +185,9 @@ Nothing installed by this plan; picks needed before slices 3/11.
 - 2026-12-27: pill (rounded) tabs per Patrik reference + dark status
   bar; general `--tab-radius`/`--tab-pill-*` parameters added, pill
   shape owns its active fill over highlight styles.
+- 2026-12-27: command centre general shell element (workspace name,
+  quick open, chat sparkle) in VS Code titlebar; stacked Explorer
+  sections Open Editors/Outline/Timeline via general
+  `general.explorer*` settings (theme-managed), timeline = git log
+  for active file (`git.log` path filter). Remaining: drag reorder/
+  group labels, outline follow-cursor/sort, local-history timeline.

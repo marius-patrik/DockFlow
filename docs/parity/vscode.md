@@ -93,9 +93,9 @@
 - [ ] Indent guides per level, compact folders (single-child chains collapsed, explorer.compactFolders)
 - [ ] Git decorations: modified/added/deleted/untracked/ignored/conflict colours + letters, folder roll-up dots
 - [ ] Problem decorations: error/warning counts and colours on files and folders
-- [ ] Open Editors section: list, dirty dot, close buttons, drag reorder, group labels
-- [ ] Outline section: symbol tree for active editor, follows cursor, sort by position/name/kind
-- [ ] Timeline section: local history + git commits for active file
+- [ ] Open Editors section: list, dirty dot, close buttons (2026-12-27, `general.explorerOpenEditors`), drag reorder, group labels
+- [ ] Outline section: symbol tree for active editor (2026-12-27 stacked, `general.explorerOutline`), follows cursor, sort by position/name/kind
+- [ ] Timeline section: local history + git commits for active file (git commits 2026-12-27, `general.explorerTimeline`; local history open)
 - [ ] NPM Scripts / other contributed sections framework
 - [ ] New File / New Folder inline input with validation, rename inline (F2), delete to trash with confirm option
 - [ ] Cut/copy/paste files, duplicate via copy-paste, drag-move with modifier copy
@@ -164,7 +164,7 @@
 ## 7. Title bar
 
 - [ ] Custom title bar: window controls, menu bar (Windows/Linux) or native (macOS), centred search/command centre
-- [ ] Command centre: search box centre title bar showing workspace name, click opens quick open, chat/sparkle action (ref screenshots)
+- [x] Command centre: search box centre title bar showing workspace name, click opens quick open, chat/sparkle action (ref screenshots) — 2026-12-27 general `command-centre` shell element, VS Code profile titlebar
 - [ ] Title bar layout controls right: primary sidebar, panel, secondary sidebar, customise layout icons
 - [ ] Window title format configurable (window.title variables: activeEditor, rootName, appName, dirty)
 - [ ] Menu bar: File/Edit/Selection/View/Go/Run/Terminal/Help with full VS Code menu contents and mnemonics
@@ -381,7 +381,7 @@
 - [ ] Every VS Code colour is a color.json layer value over the shared --shell-*/theme vars
 - [ ] Codicon/Seti icon sets are ui-icons/file-icons layer packs selectable by any profile
 - [ ] Activity bar top/bottom/left/right/hidden is a general pinned-placement setting, usable by any profile
-- [ ] Command centre title bar is a general shell-layout element arrangement, usable by any profile
+- [x] Command centre title bar is a general shell-layout element arrangement, usable by any profile — 2026-12-27
 - [ ] Menu bar contents/order are context-menu/menubar layer data, not hard-coded per profile
 - [ ] Missing capability discovered by exact-match test lands as general customisation feature + setting, documented in AGENTS.md
 - [ ] Switching profile changes only resolved settings; component tree identical across profiles

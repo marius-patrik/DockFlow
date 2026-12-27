@@ -8,7 +8,7 @@ import {
   useState,
 } from 'react';
 import { useTranslation } from 'react-i18next';
-import { CornerDownLeft, GripVertical, Search, Send } from '@/components/AnimatedIcon';
+import { CornerDownLeft, GripVertical, Search, Send, Sparkles } from '@/components/AnimatedIcon';
 import { Tip } from '@/components/Tip';
 import { Kbd, KbdGroup } from '@/components/ui/kbd';
 import {
@@ -18,6 +18,7 @@ import {
   useSidebar,
 } from '@/components/ui/sidebar';
 import { bindingLabel, useKeybindingsVersion } from '@/lib/keybindings';
+import { openPanel } from '@/lib/layout';
 import {
   getActiveOmnibarContribution,
   type OmnibarSuggestion,
@@ -678,4 +679,44 @@ export function ShellOmnibar({ region }: { region: ShellRegionId }) {
   if (region === 'sidebar') return <ActivityBarOmnibarField inSidebar />;
   if (region === 'statusbar') return <OmnibarBar variant="statusbar" />;
   return <OmnibarBar variant="header" />;
+}
+
+/**
+ * Command centre (general shell element, any profile): centred search box
+ * showing the workspace name; click opens quick open / the command
+ * palette, sparkle opens Chat. Styled from the omnibar theme vars.
+ */
+export function CommandCentre() {
+  const { t } = useTranslation();
+  const binding = usePaletteBinding();
+  const activeRepo = useAppStore((state) => state.activeRepo);
+  const workspace = activeRepo.fullName ?? activeRepo.label;
+  return (
+    <div className="flex min-w-0 flex-1 items-center justify-center gap-(--shell-spacing)">
+      <Tip
+        content={t('commandCentre.search', { defaultValue: 'Search files and commands' })}
+        shortcut={binding}
+      >
+        <button
+          type="button"
+          onClick={() => openGlobalPalette()}
+          aria-label={t('commandCentre.search', { defaultValue: 'Search files and commands' })}
+          className="flex h-[calc(var(--chrome-element-height)-2*var(--shell-spacing))] w-full max-w-xl min-w-0 items-center justify-center gap-1.5 rounded-(--omnibar-radius) border border-(--omnibar-border) bg-(--omnibar-background) px-3 text-[13px] text-muted-foreground hover:text-foreground"
+        >
+          <Search className="size-3.5 shrink-0" />
+          <span className="min-w-0 truncate">{workspace}</span>
+        </button>
+      </Tip>
+      <Tip content={t('chat', { defaultValue: 'Chat' })}>
+        <button
+          type="button"
+          onClick={() => openPanel('chat')}
+          aria-label={t('chat', { defaultValue: 'Chat' })}
+          className="flex size-(--chrome-element-height) shrink-0 items-center justify-center rounded-md text-muted-foreground hover:bg-accent hover:text-accent-foreground"
+        >
+          <Sparkles className="size-4" />
+        </button>
+      </Tip>
+    </div>
+  );
 }
