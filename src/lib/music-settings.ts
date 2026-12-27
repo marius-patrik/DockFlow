@@ -70,6 +70,7 @@ export const MUSIC_SIDEBAR_SECTIONS = [
   'playlistPages',
   'mixes',
   'sources',
+  'lyrics',
   'discover',
   'enrichment',
   'social',

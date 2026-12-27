@@ -63,6 +63,7 @@ import { MusicPlaybackControls } from '@/components/music/music-playback-control
 import { MusicPlaylistIoView } from '@/components/music/music-playlist-io-view';
 import { MusicMixesView } from '@/components/music/music-mixes-view';
 import { MusicSourcesView } from '@/components/music/music-sources-view';
+import { MusicLyricsView } from '@/components/music/music-lyrics-view';
 import { MusicPlaylistPagesView } from '@/components/music/music-playlist-pages-view';
 import { MusicPodcastView, type PlayableEpisode } from '@/components/music/music-podcast-view';
 import { MusicPlaylistView, MusicQueueView } from '@/components/music/music-queue-playlist-views';
@@ -241,6 +242,7 @@ export function MusicPanel() {
     | 'playlistPages'
     | 'mixes'
     | 'sources'
+    | 'lyrics'
     | 'discover'
     | 'enrichment'
     | 'social'
@@ -1998,6 +2000,7 @@ export function MusicPanel() {
         {view === 'playlistPages' && <MusicPlaylistPagesView />}
         {view === 'mixes' && <MusicMixesView />}
         {view === 'sources' && <MusicSourcesView />}
+        {view === 'lyrics' && <MusicLyricsView />}
         {view === 'discover' && (
           <MusicDiscoveryView
             onPlaySet={(trackIds, label) =>
