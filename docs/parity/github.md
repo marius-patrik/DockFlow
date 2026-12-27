@@ -98,13 +98,13 @@
 - [ ] Assignees: assign/unassign (incl. Copilot) — assign/unassign slice 6; Copilot pending
 - [x] Milestones: assign, create/edit/close, progress — slice 6
 - [x] Projects: add to project, field values — slice 11 (add issue/PR by repo+number in project view, inline field editors)
-- [ ] Issue types, sub-issues, dependencies (blocked by/blocking) — dependencies list/add/remove slice 6 (server); types/sub-issues pending
-- [ ] Pin/unpin issue, lock/unlock conversation, transfer issue — pin/lock slice 6; transfer pending
+- [x] Issue types, sub-issues, dependencies (blocked by/blocking) — dependencies slice 6; slice 16 sub-issues (parent link, list + progress, add existing by #n/owner/repo#n/URL, create, remove) and issue types (organisation-defined list, set/clear via GraphQL; user repos answer no types)
+- [x] Pin/unpin issue, lock/unlock conversation, transfer issue — pin/lock slice 6; transfer slice 16 (target owner/repo, navigates to the transferred issue in-app)
 - [x] Reactions on issue/comments — slice 6
 - [x] Timeline events (labelled, referenced, cross-referenced, renamed…) — slice 6
-- [ ] Linked PRs / development branch creation
-- [ ] Convert issue to discussion
-- [ ] Saved replies
+- [x] Linked PRs / development branch creation — slice 16 (Development section: linked PRs from timeline cross-references/connected events with state, linked branches, create linked branch from the default branch with `issue-<n>-<slug>` prefill)
+- [ ] Convert issue to discussion — slice 16 recreate flow (category picker, attribution + original-thread link, cross-link comment, close as not planned); GitHub exposes no convert API, so native conversion (author/comments preserved) remains
+- [x] Saved replies — slice 16 (insert/save-draft/delete in the comment composer; stored locally per browser, GitHub has no saved-replies API)
 
 ## 6. Pull requests
 

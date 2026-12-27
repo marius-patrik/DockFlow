@@ -557,5 +557,37 @@ check(
   ),
 );
 
+check(
+  'slice 16 issue relationships wired',
+  await Promise.all(
+    [
+      '../src/server/github-issue-relations.ts',
+      '../src/server/trpc.ts',
+      '../src/components/github/issue-relations.tsx',
+      '../src/components/github/thread-detail.tsx',
+      '../src/components/github/shared.tsx',
+      '../src/lib/github-issue-relations.ts',
+    ].map((path) => Bun.file(new URL(path, import.meta.url)).text()),
+  ).then(
+    ([server, trpc, ui, detail, shared, lib]) =>
+      [
+        'githubIssueRelations',
+        'githubAddSubIssue',
+        'githubRemoveSubIssue',
+        'githubCreateSubIssue',
+        'githubSetIssueType',
+        'githubTransferIssue',
+        'githubCreateLinkedBranch',
+        'githubConvertIssueToDiscussion',
+      ].every((name) => server.includes(name)) &&
+      trpc.includes('...githubIssueRelationsProcedures') &&
+      ui.includes('IssueRelations') &&
+      detail.includes('IssueRelations') &&
+      shared.includes('Saved replies') &&
+      lib.includes('parseIssueReference') &&
+      lib.includes('normaliseLinkedPullRequests'),
+  ),
+);
+
 console.log(`github-smoke: ${passed} passed, ${failed} failed`);
 if (failed) process.exit(1);

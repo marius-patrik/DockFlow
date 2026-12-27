@@ -1374,3 +1374,11 @@ Older entries: `docs/maintenance-log-archive.md`.
   Octokit method names verified against the installed package.
   Parity 135→140/176. Live GitHub data not exercised (no test token;
   Patrik's account untouched).
+
+- 2026-12-27: Repository parity slice 16 (issue relationships +
+  development): sub-issues/parent with progress (add by reference,
+  create, remove), organisation issue types set/clear, transfer
+  issue, linked PRs + linked development branches, saved replies in
+  the comment composer (local), convert-to-discussion recreate flow
+  (no GitHub convert API, annotated partial). Parity 140→144/176.
+  Unit tests 9/9, github-smoke slice-16 wiring check.
