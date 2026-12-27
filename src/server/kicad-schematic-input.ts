@@ -50,6 +50,9 @@ export const schematicInput = z.object({
       z.object({
         uuid: z.string().max(64),
         points: z.array(z.tuple([z.number(), z.number()])).max(1000),
+        kind: z.enum(['wire', 'bus']).optional(),
+        color: z.string().max(32).optional(),
+        width: z.number().min(0).max(10).optional(),
       }),
     )
     .max(20000),
@@ -61,6 +64,15 @@ export const schematicInput = z.object({
         x: z.number(),
         y: z.number(),
         kind: z.enum(['label', 'global_label', 'hierarchical_label']),
+        shape: z
+          .enum(['input', 'output', 'bidirectional', 'tri_state', 'passive'])
+          .optional(),
+        angle: z.number().optional(),
+        justify: z.enum(['left', 'right', 'center']).optional(),
+        fontSize: z.number().min(0.1).max(50).optional(),
+        bold: z.boolean().optional(),
+        italic: z.boolean().optional(),
+        color: z.string().max(32).optional(),
       }),
     )
     .max(10000),
@@ -70,6 +82,28 @@ export const schematicInput = z.object({
   noConnects: z
     .array(z.object({ uuid: z.string().max(64), x: z.number(), y: z.number() }))
     .max(10000),
+  busEntries: z
+    .array(
+      z.object({
+        uuid: z.string().max(64),
+        x: z.number(),
+        y: z.number(),
+        dx: z.number(),
+        dy: z.number(),
+      }),
+    )
+    .max(10000)
+    .default([]),
+  busAliases: z
+    .array(
+      z.object({
+        name: z.string().min(1).max(100),
+        members: z.array(z.string().max(100)).max(1024),
+      }),
+    )
+    .max(1024)
+    .default([]),
+  netColors: z.record(z.string().max(200), z.string().max(32)).default({}),
 });
 
 export function toSchematic(input: z.infer<typeof schematicInput>): Schematic {
