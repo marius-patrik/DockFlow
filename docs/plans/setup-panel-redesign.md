@@ -43,11 +43,18 @@ Panel-menu vars: `--panel-menu-row-height`, `--panel-menu-row-gap`,
 
 ## Design
 
-Setup: card surface with shadow, header (icon disc + title + progress
-readout), progress bar, step rows with per-step icon chips, done state
-(check chip, muted label), the first unfinished step emphasised as
-"Next", chevron affordance, footer with dismiss. Compact density:
-13px labels, 12px hints, no oversized type.
+Setup: plain surface (no card-in-dialog), title + count header,
+progress bar, step rows with per-step icon chips, done state (check
+chip), the first unfinished step carries the "Next" pill and the
+only hint text, chevron affordance, footer with dismiss. Readable
+density (Patrik 2026-12-27: the compact cut was unreadable): 36rem
+wide, measured 19px title, 16px step labels, 14px hint at 1.5
+line-height in `--setup-hint-foreground` (80% foreground mix, not
+muted), short hints, generous row padding. Note the root rem
+renders at 14px, so rem values land smaller than named — size vars
+are set for the measured px. Label/hint size and hint colour are
+theme vars (`--setup-label-size`, `--setup-hint-size`,
+`--setup-hint-foreground`).
 
 Panel menu: compact rows (density-chained height), icon + truncating
 label, active row = accent surface + indicator bar + medium weight,

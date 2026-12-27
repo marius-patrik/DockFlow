@@ -1041,7 +1041,7 @@ export const THEME_VAR_USAGE: Record<string, { area: string; count: number }[]> 
   '--foreground': [
     {
       area: 'index.css',
-      count: 25,
+      count: 27,
     },
     {
       area: 'components',
@@ -1519,7 +1519,7 @@ export const THEME_VAR_USAGE: Record<string, { area: string; count: number }[]> 
   '--muted-foreground': [
     {
       area: 'index.css',
-      count: 19,
+      count: 18,
     },
     {
       area: 'components',
@@ -2178,6 +2178,24 @@ export const THEME_VAR_USAGE: Record<string, { area: string; count: number }[]> 
     {
       area: 'components',
       count: 3,
+    },
+  ],
+  '--setup-hint-foreground': [
+    {
+      area: 'components',
+      count: 7,
+    },
+  ],
+  '--setup-hint-size': [
+    {
+      area: 'components',
+      count: 1,
+    },
+  ],
+  '--setup-label-size': [
+    {
+      area: 'components',
+      count: 1,
     },
   ],
   '--setup-padding': [

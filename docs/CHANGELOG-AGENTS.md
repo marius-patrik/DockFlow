@@ -5187,3 +5187,7 @@ Older entries: `docs/maintenance-log-archive.md`.
   collapsed-rail contract). All paint is --setup-* / --panel-menu-*
   theme vars registered in theme-registry (Setup / Panel menu
   groups), defaults chaining into the palette.
+- 2026-12-27: Setup readability fix (Patrik: unreadable): wider
+  (36rem), measured 19px title / 16px labels / 14px hint in new
+  --setup-hint-foreground (80% foreground) instead of 12px muted,
+  short hints (next step only), no card-in-dialog, bigger padding.

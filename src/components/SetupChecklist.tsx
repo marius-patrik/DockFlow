@@ -91,7 +91,7 @@ export function SetupChecklist() {
       id: 'account',
       icon: Lock,
       label: session ? `Signed in as ${session.user.email}` : 'Create your account',
-      hint: 'Syncs your workspace, settings and keychain across devices.',
+      hint: 'Sync across devices.',
       action: () => {
         if (!session) setAuthDialogOpen(true);
       },
@@ -100,30 +100,28 @@ export function SetupChecklist() {
       id: 'profile',
       icon: LayoutGrid,
       label: 'Pick a profile and theme',
-      hint: 'Dockflow, VS Code, Claude, ChatGPT, macOS or Windows — switch any time.',
+      hint: 'Switch any time.',
       action: () => openPanel('settings'),
     },
     {
       id: 'github',
       icon: Github,
       label: 'Connect GitHub',
-      hint:
-        serverItem('github')?.detail ??
-        'Browse repos, issues and pull requests without leaving Dockflow.',
+      hint: serverItem('github')?.detail ?? 'Repos, issues and pull requests.',
       action: () => openPanel('github'),
     },
     {
       id: 'ai',
       icon: Sparkles,
       label: 'Add an AI provider',
-      hint: serverItem('chat')?.detail ?? 'Chat with any model through the built-in gateway.',
+      hint: serverItem('chat')?.detail ?? 'Chat with any model.',
       action: () => openPanel('chat'),
     },
     {
       id: 'first',
       icon: FolderOpen,
-      label: 'Open your first file, chat or document',
-      hint: 'Everything lives in tabs you can split, float and rearrange.',
+      label: 'Open something',
+      hint: 'A file, chat or document.',
       action: () => openPanel('files'),
     },
   ];
@@ -139,7 +137,7 @@ export function SetupChecklist() {
       <Button
         variant="ghost"
         size="sm"
-        className="pointer-events-auto text-muted-foreground"
+        className="pointer-events-auto text-sm"
         onClick={() => update({ ...state, dismissed: false })}
       >
         Setup checklist ({doneCount}/{steps.length})
@@ -154,7 +152,7 @@ export function SetupChecklist() {
     <section
       aria-label="Setup checklist"
       data-setup-checklist=""
-      className="pointer-events-auto w-full text-left text-card-foreground"
+      className="pointer-events-auto w-full text-left"
       style={{
         width: 'min(100%, var(--setup-width))',
         borderRadius: 'var(--setup-radius)',
@@ -164,34 +162,14 @@ export function SetupChecklist() {
         boxShadow: 'var(--setup-shadow)',
       }}
     >
-      <div className="flex items-center" style={{ gap: 'var(--setup-row-gap)' }}>
-        <span
-          aria-hidden
-          className="flex shrink-0 items-center justify-center"
-          style={{
-            width: 'var(--setup-chip-size)',
-            height: 'var(--setup-chip-size)',
-            borderRadius: 'var(--setup-chip-radius)',
-            background: 'var(--setup-chip-done-background)',
-            color: 'var(--setup-chip-done-foreground)',
-          }}
+      <div className="flex items-baseline justify-between pr-10">
+        <h2
+          className="font-semibold tracking-tight"
+          style={{ fontSize: 'var(--setup-title-size)', lineHeight: 1.25 }}
         >
-          <Sparkles size={15} />
-        </span>
-        <div className="min-w-0 flex-1">
-          <h2
-            className="truncate font-semibold tracking-tight"
-            style={{ fontSize: 'var(--setup-title-size)', lineHeight: 1.25 }}
-          >
-            Get set up
-          </h2>
-          <p className="truncate text-xs text-muted-foreground">
-            {doneCount === steps.length
-              ? 'All done — Dockflow is ready.'
-              : `${doneCount} of ${steps.length} done · ${percent}%`}
-          </p>
-        </div>
-        <span className="shrink-0 rounded-full bg-muted px-2 py-0.5 text-[11px] font-medium text-muted-foreground tabular-nums">
+          Get set up
+        </h2>
+        <span className="text-base tabular-nums" style={{ color: 'var(--setup-hint-foreground)' }}>
           {doneCount}/{steps.length}
         </span>
       </div>
@@ -213,7 +191,7 @@ export function SetupChecklist() {
           style={{ width: `${percent}%`, background: 'var(--setup-progress-fill)' }}
         />
       </div>
-      <ol className="flex flex-col" style={{ marginTop: 'var(--setup-gap)', gap: '2px' }}>
+      <ol className="flex flex-col" style={{ marginTop: 'var(--setup-gap)', gap: '0.25rem' }}>
         {steps.map((step) => {
           const done = isDone(step.id);
           const next = step.id === nextId;
@@ -257,39 +235,52 @@ export function SetupChecklist() {
                       : 'var(--setup-chip-foreground)',
                   }}
                 >
-                  {done ? <Check size={15} /> : <Icon size={15} animateOnHover />}
+                  {done ? <Check size={18} /> : <Icon size={18} animateOnHover />}
                 </span>
                 <span className="min-w-0 flex-1">
                   <span
-                    className={`block truncate text-[13px] leading-snug font-medium ${
-                      done ? 'text-muted-foreground' : ''
-                    }`}
+                    className="block truncate font-medium"
+                    style={{
+                      fontSize: 'var(--setup-label-size)',
+                      lineHeight: 1.4,
+                      color: done ? 'var(--setup-hint-foreground)' : undefined,
+                    }}
                   >
                     {step.label}
                   </span>
-                  <span className="block text-xs leading-snug text-pretty text-muted-foreground">
-                    {step.hint}
-                  </span>
+                  {next ? (
+                    <span
+                      className="block text-pretty"
+                      style={{
+                        fontSize: 'var(--setup-hint-size)',
+                        lineHeight: 1.5,
+                        color: 'var(--setup-hint-foreground)',
+                      }}
+                    >
+                      {step.hint}
+                    </span>
+                  ) : null}
                 </span>
                 {next ? (
-                  <span className="shrink-0 rounded-full bg-primary px-2 py-0.5 text-[11px] font-medium text-primary-foreground">
+                  <span className="shrink-0 rounded-full bg-primary px-2.5 py-1 text-xs font-medium text-primary-foreground">
                     Next
                   </span>
                 ) : null}
-                <ChevronRight size={15} className="shrink-0 text-muted-foreground" />
+                <ChevronRight
+                  size={18}
+                  className="shrink-0"
+                  style={{ color: 'var(--setup-hint-foreground)' }}
+                />
               </button>
             </li>
           );
         })}
       </ol>
-      <div className="flex items-center justify-between" style={{ marginTop: 'var(--setup-gap)' }}>
-        <span className="text-xs text-muted-foreground">
-          {doneCount === steps.length ? 'You can reopen this from Help.' : 'Takes about a minute.'}
-        </span>
+      <div className="flex justify-end" style={{ marginTop: 'var(--setup-gap)' }}>
         <Button
           variant="ghost"
           size="sm"
-          className="h-7 px-2 text-xs text-muted-foreground"
+          className="h-9 px-3 text-base"
           onClick={() => update({ ...state, dismissed: true })}
         >
           Dismiss
