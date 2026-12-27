@@ -75,6 +75,7 @@ import {
   samplePaint,
 } from '../src/lib/blender/paint';
 import { applyParticleOperator, evaluateParticleSystem } from '../src/lib/blender/particles';
+import { applyPhysicsOperator, evaluatePhysics } from '../src/lib/blender/physics';
 import { primitiveMesh } from '../src/lib/blender/primitive-mesh';
 import {
   cameraFieldOfView,
@@ -1353,6 +1354,17 @@ check(
     ),
 );
 
+// Physics (slice 29): active body falls, bake records frames.
+applyPhysicsOperator(materialDoc, 'addActive', { objectId: 'mat-cube' });
+const smokePhysics = evaluatePhysics(materialDoc, 49);
+check(
+  'physics rigid body falls under gravity',
+  (smokePhysics.bodies[0]?.position[1] ?? 0) < (materialDoc.objects[0]?.transform.position[1] ?? 0),
+);
+if (materialDoc.physics) materialDoc.physics.frameEnd = 10;
+applyPhysicsOperator(materialDoc, 'bake');
+check('physics bake cache', materialDoc.physics?.cache?.frames.length === 10);
+
 const tools = buildToolRegistry(appRouter).map((tool) => tool.name);
 for (const expected of [
   'dockflow_blender_list',
@@ -1460,6 +1472,9 @@ for (const expected of [
   'dockflow_blender_particleSystems',
   'dockflow_blender_particleEvaluate',
   'dockflow_blender_particleOperator',
+  'dockflow_blender_physicsWorld',
+  'dockflow_blender_physicsEvaluate',
+  'dockflow_blender_physicsOperator',
 ]) {
   check(`MCP tool ${expected}`, tools.includes(expected));
 }
