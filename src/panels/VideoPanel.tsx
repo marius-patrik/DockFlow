@@ -44,13 +44,17 @@ import {
   storeAudioPrefs,
 } from '@/lib/video-audio';
 import {
+  cycleAspect,
+  cycleCrop,
   DEFAULT_DISPLAY,
   DEFAULT_EFFECTS,
+  DEINTERLACE_MODES,
   type DeinterlaceMode,
   type DisplayPrefs,
   type DisplayState,
   displayStyle,
   type EffectsState,
+  FIT_MODES,
   parseDisplayPrefs,
   parseWindowPrefs,
   resolveDisplayPrefs,
@@ -62,6 +66,13 @@ import {
   type RemoteCommand,
   VIDEO_CONTROL_ACTIONS,
 } from '@/lib/video-extensions';
+import {
+  cycleTrackIndex,
+  nextZoom,
+  percentSeekTarget,
+  VIDEO_HOTKEY_WHEN,
+  VIDEO_HOTKEYS,
+} from '@/lib/video-hotkeys';
 import { formatVideoStatus, resolveAccessibility, resolveViewMode } from '@/lib/video-interface';
 import {
   addRecentMedia,
@@ -84,6 +95,9 @@ import {
   normalizeBufferedRanges,
   osdVisible,
   parsePlaybackPrefs,
+  presetRate,
+  stepRate,
+  stepVolume,
 } from '@/lib/video-playback';
 import { insertPlayNext, nextPlayIndex, shufflePlaylistOrder } from '@/lib/video-playlist';
 import {
@@ -370,6 +384,7 @@ export function VideoPanel() {
   const networkOpenMutation = useMutation(trpc.video.networkOpen.mutationOptions());
   const resolveTargetsMutation = useMutation(trpc.video.resolveOpenTargets.mutationOptions());
   const externalSubtitleMutation = useMutation(trpc.video.subtitleFile.mutationOptions());
+  const bookmarkMutation = useMutation(trpc.video.bookmarkAdd.mutationOptions());
   const subtitleAutoLoadMutation = useMutation(trpc.video.subtitleAutoLoad.mutationOptions());
 
   const recordRecent = useCallback((target: string, kind: 'file' | 'url', title: string) => {
@@ -1243,22 +1258,214 @@ export function VideoPanel() {
     },
     [applyRate, applyVolume, runControlAction, seekTo],
   );
-  for (const action of VIDEO_CONTROL_ACTIONS) {
+  // §27 VLC hotkeys: one dispatcher behind the rebindable catalogue
+  // (src/lib/video-hotkeys.ts), gated to the active Video panel.
+  const runHotkeyAction = useCallback(
+    (action: string) => {
+      const jumps = playbackSettings.jumps;
+      const percent = /^seek-percent-(\d)$/.exec(action);
+      if (percent) {
+        const target = percentSeekTarget(Number(percent[1]), duration);
+        if (target !== null) seekTo(target);
+        else showOsd('Seek % needs a known duration');
+        return;
+      }
+      switch (action) {
+        case 'play-pause':
+        case 'stop':
+        case 'next':
+        case 'previous':
+        case 'loop':
+        case 'shuffle':
+        case 'fullscreen':
+        case 'snapshot':
+          runControlAction(action);
+          break;
+        case 'exit-fullscreen':
+          if (document.fullscreenElement) void document.exitFullscreen();
+          break;
+        case 'seek-back':
+          jump(-jumps.shortSec);
+          break;
+        case 'seek-forward':
+          jump(jumps.shortSec);
+          break;
+        case 'seek-back-long':
+          jump(-jumps.longSec);
+          break;
+        case 'seek-forward-long':
+          jump(jumps.longSec);
+          break;
+        case 'seek-back-medium':
+          jump(-jumps.mediumSec);
+          break;
+        case 'seek-forward-medium':
+          jump(jumps.mediumSec);
+          break;
+        case 'frame-step':
+          frameStep(1);
+          break;
+        case 'go-to-time':
+          window.dispatchEvent(new CustomEvent('dockflow:video-go-to-time'));
+          break;
+        case 'ab-loop':
+          setAbLoop((prior) => cycleAbLoop(prior, videoRef.current?.currentTime ?? 0));
+          showOsd('A–B loop');
+          break;
+        case 'volume-up':
+          applyVolume(stepVolume(volume, 1));
+          break;
+        case 'volume-down':
+          applyVolume(stepVolume(volume, -1));
+          break;
+        case 'mute':
+          runControlAction('mute');
+          break;
+        case 'audio-delay-down':
+        case 'audio-delay-up': {
+          const next = clampDelayMs(options.audioDelayMs + (action.endsWith('up') ? 50 : -50));
+          if (next !== options.audioDelayMs) {
+            saveFilePrefs({ audioDelayMs: next });
+            showOsd(`Audio delay ${next} ms`);
+            reopen({ ...options, audioDelayMs: next });
+          }
+          break;
+        }
+        case 'rate-up':
+          applyRate(presetRate(rate, 1));
+          break;
+        case 'rate-down':
+          applyRate(presetRate(rate, -1));
+          break;
+        case 'rate-normal':
+          applyRate(1);
+          break;
+        case 'rate-step-down':
+        case 'rate-fine-down':
+          applyRate(stepRate(rate, -1));
+          break;
+        case 'rate-step-up':
+        case 'rate-fine-up':
+          applyRate(stepRate(rate, 1));
+          break;
+        case 'aspect-cycle':
+          updateDisplay(cycleAspect(options.display));
+          break;
+        case 'crop-cycle':
+          updateDisplay(cycleCrop(options.display));
+          break;
+        case 'fit-cycle': {
+          const index = FIT_MODES.indexOf(options.display.fit);
+          const fit = FIT_MODES[(index + 1) % FIT_MODES.length] ?? 'fit';
+          updateDisplay({ ...options.display, fit });
+          break;
+        }
+        case 'zoom-cycle':
+          updateDisplay({ ...options.display, zoom: nextZoom(options.display.zoom) });
+          break;
+        case 'deinterlace-cycle': {
+          const index = DEINTERLACE_MODES.indexOf(options.deinterlace);
+          const deinterlace = DEINTERLACE_MODES[(index + 1) % DEINTERLACE_MODES.length] ?? 'off';
+          showOsd(`Deinterlace ${deinterlace}`);
+          reopen({ ...options, deinterlace });
+          break;
+        }
+        case 'time-display':
+          setTimeMode((prior) => nextTimeDisplayMode(prior));
+          break;
+        case 'subtitle-cycle': {
+          const tracks = opened?.subtitles ?? [];
+          const current = tracks.findIndex((track) => track.index === subtitleIndex);
+          const next = cycleTrackIndex(current === -1 ? null : current, tracks.length);
+          const track = next === -1 ? null : (tracks[next] ?? null);
+          void selectSubtitle(track);
+          showOsd(
+            track ? `Subtitles ${track.title ?? track.language ?? track.index}` : 'Subtitles off',
+          );
+          break;
+        }
+        case 'audio-cycle': {
+          const tracks = opened?.audioTracks ?? [];
+          const current = tracks.findIndex(
+            (track) =>
+              track.index === options.audioStream ||
+              (options.audioStream === null && track.isDefault),
+          );
+          const next = cycleTrackIndex(current === -1 ? null : current, tracks.length);
+          const track = next === -1 ? null : (tracks[next] ?? null);
+          if (track) {
+            showOsd(`Audio ${track.title ?? track.language ?? track.index}`);
+            reopen({ ...options, audioStream: track.index });
+          } else showOsd('No audio tracks');
+          break;
+        }
+        case 'subtitle-delay-down':
+        case 'subtitle-delay-up': {
+          const next = clampDelayMs(subtitleDelayMs + (action.endsWith('up') ? 50 : -50));
+          setSubtitleDelayMs(next);
+          saveFilePrefs({ subtitleDelayMs: next });
+          applySubtitleSync(next, subtitleFps.from, subtitleFps.to);
+          showOsd(`Subtitle delay ${next} ms`);
+          break;
+        }
+        case 'bookmark-here':
+          if (currentPath) {
+            bookmarkMutation.mutate(
+              { path: currentPath, positionSec: videoRef.current?.currentTime ?? position },
+              {
+                onSuccess: () => showOsd('Bookmark added'),
+                onError: (bookmarkError) => toast.error(bookmarkError.message),
+              },
+            );
+          } else showOsd('Open a file to bookmark it');
+          break;
+        case 'record-toggle':
+          window.dispatchEvent(new CustomEvent('dockflow:video-record-toggle'));
+          break;
+        default:
+          break;
+      }
+    },
+    [
+      applyRate,
+      applySubtitleSync,
+      applyVolume,
+      bookmarkMutation,
+      currentPath,
+      duration,
+      frameStep,
+      jump,
+      opened,
+      options,
+      playbackSettings.jumps,
+      position,
+      rate,
+      reopen,
+      runControlAction,
+      saveFilePrefs,
+      seekTo,
+      selectSubtitle,
+      setAbLoop,
+      setSubtitleDelayMs,
+      setTimeMode,
+      showOsd,
+      subtitleDelayMs,
+      subtitleFps.from,
+      subtitleFps.to,
+      subtitleIndex,
+      updateDisplay,
+      volume,
+    ],
+  );
+  for (const hotkey of VIDEO_HOTKEYS) {
     // biome-ignore lint/correctness/useHookAtTopLevel: fixed catalogue, hook order is stable
     useKeyCommand({
-      id: action.commandId,
-      label: `Video: ${action.label}`,
+      id: hotkey.commandId,
+      label: `Video: ${hotkey.label}`,
       category: 'Video',
-      defaultBinding:
-        action.id === 'play-pause'
-          ? 'mod+alt+v'
-          : action.id === 'next'
-            ? 'mod+alt+.'
-            : action.id === 'previous'
-              ? 'mod+alt+,'
-              : '',
-      whenClause: "activePanelId == 'video'",
-      handler: () => runControlAction(action.id),
+      defaultBinding: hotkey.defaultBinding,
+      whenClause: VIDEO_HOTKEY_WHEN,
+      handler: () => runHotkeyAction(hotkey.action),
     });
   }
   useOmnibarContribution('video', {

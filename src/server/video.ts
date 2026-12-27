@@ -58,6 +58,7 @@ import { handleDlnaRequest, videoCastProcedures } from './video-cast';
 import { handleSoutRequest, videoConvertProcedures } from './video-convert';
 import { handleCaptureRequest, videoDiscProcedures } from './video-disc';
 import { handleRemoteRequest, videoExtensionProcedures } from './video-extensions';
+import { videoHotkeyProcedures } from './video-hotkeys';
 import { videoInterfaceProcedures } from './video-interface';
 import { videoLibraryProcedures } from './video-library';
 import { videoMetadataProcedures } from './video-metadata';
@@ -1380,6 +1381,7 @@ export const videoRouter = t.router({
   ...videoAudioProcedures,
   ...videoCastProcedures,
   ...videoExtensionProcedures,
+  ...videoHotkeyProcedures,
   ...videoInterfaceProcedures,
   ...videoLibraryProcedures,
   ...videoMetadataProcedures,

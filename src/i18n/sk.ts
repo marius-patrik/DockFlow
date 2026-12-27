@@ -1260,6 +1260,16 @@ export default {
       hide: 'Skryť',
       reset: 'Obnoviť rozhranie',
     },
+    hotkeys: {
+      title: 'Klávesové skratky',
+      scope:
+        'Predvolené skratky VLC, aktívne len pri zameraní panela Video. Zmena v Nastaveniach → Klávesové skratky.',
+      search: 'Hľadať skratky…',
+      empty: 'Žiadne skratky nezodpovedajú.',
+      noConflicts: 'Žiadne konflikty s väzbami prostredia.',
+      conflicts: 'Konflikty s väzbami prostredia: {{list}}',
+      scoped: 'Zdieľané podľa rozsahu s inými panelmi: {{list}}',
+    },
   },
   problems: {
     title: 'Problémy',

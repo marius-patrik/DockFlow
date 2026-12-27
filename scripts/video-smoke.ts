@@ -28,6 +28,7 @@ import {
   validateExtensionManifest,
   validateFilterChain,
 } from '../src/lib/video-extensions';
+import { hotkeyConflicts, VIDEO_HOTKEYS } from '../src/lib/video-hotkeys';
 import {
   classifyLibraryView,
   describeStream,
@@ -1893,6 +1894,17 @@ check(
     'interface procedures present (auto-MCP, §26)',
     'interfaceCatalogue' in videoRouter._def.procedures &&
       'interfaceResolve' in videoRouter._def.procedures,
+  );
+  check(
+    'hotkey catalogue + conflicts (§27)',
+    VIDEO_HOTKEYS.length >= 45 &&
+      VIDEO_HOTKEYS.some(
+        (entry) => entry.action === 'play-pause' && entry.defaultBinding === 'space',
+      ) &&
+      hotkeyConflicts({}, [{ commandId: 'omnibar.focus', binding: 'mod+l' }])[0]?.kind ===
+        'conflict' &&
+      'hotkeyCatalogue' in videoRouter._def.procedures &&
+      'hotkeyConflicts' in videoRouter._def.procedures,
   );
   await rm(path.join(process.cwd(), 'video-output', 'disc'), { recursive: true, force: true });
 }

@@ -342,17 +342,26 @@ export function isChordPrefix(stroke: string): boolean {
 }
 
 function runBoundCommand(binding: string, typing: boolean): boolean {
-  for (const command of listCommands()) {
-    if (!command.handler) continue;
+  const candidates = listCommands().filter((command) => {
+    if (!command.handler) return false;
     // An alias whose target is not currently registered must not swallow the key.
-    if (command.aliasOf && !commands.get(resolveCommandId(command.id))?.handler) continue;
-    if (!commandEnabled(command)) continue;
-    if (bindingFor(command.id) !== binding) continue;
-    if (typing && !binding.includes('mod') && !command.allowInInput) continue;
-    command.handler();
+    if (command.aliasOf && !commands.get(resolveCommandId(command.id))?.handler) return false;
+    if (!commandEnabled(command)) return false;
+    if (bindingFor(command.id) !== binding) return false;
+    if (typing && !binding.includes('mod') && !command.allowInInput) return false;
     return true;
-  }
-  return false;
+  });
+  // Panel-scoped commands (when-clause or function gate) win over
+  // ungated shell commands on the same key, so e.g. Video's Ctrl+L
+  // A–B loop beats the omnibar focus while the Video panel is active
+  // and the shell binding keeps the key everywhere else.
+  const scoped = candidates.filter(
+    (command) => command.when !== undefined || whenClauseFor(command.id) !== '',
+  );
+  const winner = scoped[0] ?? candidates[0];
+  if (!winner?.handler) return false;
+  winner.handler();
+  return true;
 }
 
 /** Binding strings currently bound to a handler (for iframe key forwarding). */

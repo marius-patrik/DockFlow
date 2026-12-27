@@ -37,9 +37,10 @@ export function presetRate(rate: number, direction: 1 | -1): number {
 
 export interface JumpConfig {
   shortSec: number;
+  mediumSec: number;
   longSec: number;
 }
-export const DEFAULT_JUMPS: JumpConfig = { shortSec: 10, longSec: 60 };
+export const DEFAULT_JUMPS: JumpConfig = { shortSec: 10, mediumSec: 60, longSec: 300 };
 
 export function normalizeJumps(input: Partial<JumpConfig> | null | undefined): JumpConfig {
   const clamp = (value: unknown, fallback: number) =>
@@ -48,6 +49,7 @@ export function normalizeJumps(input: Partial<JumpConfig> | null | undefined): J
       : fallback;
   return {
     shortSec: clamp(input?.shortSec, DEFAULT_JUMPS.shortSec),
+    mediumSec: clamp(input?.mediumSec, DEFAULT_JUMPS.mediumSec),
     longSec: clamp(input?.longSec, DEFAULT_JUMPS.longSec),
   };
 }
