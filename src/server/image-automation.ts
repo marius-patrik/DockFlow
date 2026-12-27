@@ -1,4 +1,3 @@
-import { createContext, runInContext } from 'node:vm';
 import { PDFDocument } from 'pdf-lib';
 import sharp from 'sharp';
 import {
@@ -12,7 +11,6 @@ import {
   type ImageProcessorOptions,
   normalizeProcessorOptions,
   type PlaybackMode,
-  type PluginManifest,
   picturePackageLayout,
   playbackPlan,
 } from '../lib/image-automation';
@@ -237,95 +235,6 @@ export async function imageProcessor(
     ? errors.map((e) => `${new Date().toISOString()}\t${e.source}\t${e.message}`).join('\n')
     : '';
   return { files, errors, errorLog };
-}
-
-// --- Sandboxed scripting ---
-
-export interface ScriptResult {
-  doc: ImageDocument;
-  log: string[];
-  operations: string[];
-}
-
-/** Run a JavaScript script against the document object model in a node:vm
- * context with no host objects: the API is defined inside the context and
- * records declarative operations, which the server then applies through
- * the same step engine as actions. Scripts cannot reach process/require/
- * filesystem — only `app`, `console.log`, and plain JS. */
-export async function runImageScript(doc: ImageDocument, script: string): Promise<ScriptResult> {
-  if (script.length > 100_000) throw new Error('Script too large (100k limit)');
-  const summary = {
-    name: doc.name,
-    width: doc.width,
-    height: doc.height,
-    colorMode: doc.colorMode ?? 'rgb',
-    layers: doc.layers.map((l) => ({
-      name: l.name,
-      visible: l.visible,
-      opacity: l.opacity,
-      kind: l.kind ?? 'pixel',
-    })),
-    hasSelection: !!doc.selection,
-  };
-  const bootstrap = `
-    const __ops = [];
-    const __log = [];
-    const console = { log: (...a) => __log.push(a.map(String).join(' ')) };
-    const __doc = ${JSON.stringify(summary)};
-    const app = {
-      activeDocument: {
-        get name() { return __doc.name; },
-        get width() { return __doc.width; },
-        get height() { return __doc.height; },
-        get colorMode() { return __doc.colorMode; },
-        get layers() { return __doc.layers; },
-        get hasSelection() { return __doc.hasSelection; },
-        resizeImage(width, height) { __ops.push({ kind: 'resize', width, height }); },
-        flatten() { __ops.push({ kind: 'flatten' }); },
-        convertMode(mode) { __ops.push({ kind: 'convertMode', mode }); },
-        convertProfile(profile) { __ops.push({ kind: 'convertProfile', profile }); },
-        adjust(params) { __ops.push({ kind: 'adjust', ...(params || {}) }); },
-        applyFilter(filter, params) { __ops.push({ kind: 'filter', filter, params: params || {} }); },
-        duplicateLayer(name) { __ops.push({ kind: 'duplicateLayer', layerName: name }); },
-        setLayerVisibility(name, visible) { __ops.push({ kind: 'layerVisibility', layerName: name, visible: !!visible }); },
-        setLayerOpacity(name, opacity) { __ops.push({ kind: 'layerOpacity', layerName: name, opacity }); },
-        renameLayer(name, newName) { __ops.push({ kind: 'renameLayer', layerName: name, newName }); },
-        menuItem(command) { __ops.push({ kind: 'menuItem', command }); },
-      },
-    };
-  `;
-  const context = createContext(Object.create(null));
-  const result = runInContext(
-    `${bootstrap}\n;(() => { ${script}\n })();\nJSON.stringify({ ops: __ops, log: __log })`,
-    context,
-    { timeout: 2000 },
-  ) as string;
-  const parsed = JSON.parse(result) as { ops: AutomationStep[]; log: string[] };
-  if (parsed.ops.length > 500) throw new Error('Script produced too many operations (500 limit)');
-  let current = doc;
-  const operations: string[] = [];
-  for (const op of parsed.ops) {
-    current = await applyAutomationStep(current, op, operations);
-    operations.push(op.kind);
-  }
-  return { doc: current, log: parsed.log.slice(0, 200), operations };
-}
-
-// --- Plugins ---
-
-export async function runPlugin(
-  doc: ImageDocument,
-  plugin: PluginManifest,
-): Promise<{ doc: ImageDocument; log: string[]; exportFormat?: string | undefined }> {
-  const log: string[] = [`Plugin ${plugin.name} ${plugin.version} (${plugin.kind})`];
-  if (plugin.kind === 'file-format') return { doc, log, exportFormat: plugin.format };
-  if (plugin.kind === 'panel') {
-    log.push(`Panel plugin descriptor: ${plugin.panel?.title ?? plugin.name}`);
-    return { doc, log };
-  }
-  let current = doc;
-  for (const step of plugin.steps ?? []) current = await applyAutomationStep(current, step, log);
-  return { doc: current, log };
 }
 
 // --- Contact sheet / picture package / PDF presentation ---
