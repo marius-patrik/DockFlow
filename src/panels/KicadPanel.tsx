@@ -341,10 +341,10 @@ export function KicadPanel() {
     const nudge = (dx: number, dy: number) => () => {
       if (!selected) return;
       const step = preferencesRef.current.gridMm.schematic ?? DEFAULT_GRID;
-      setSchematic((current) => ({
-        ...current,
-        symbols: nudgeItem(current.symbols, selected, dx * step, dy * step),
-      }));
+      commitSchematic('Nudge symbol', {
+        ...schematicRef.current,
+        symbols: nudgeItem(schematicRef.current.symbols, selected, dx * step, dy * step),
+      });
     };
     const dispatchBoard = (id: string) => () => {
       setSubEditor('pcb');
@@ -382,17 +382,17 @@ export function KicadPanel() {
       'kicad.schematic.rotate': rotateSelected,
       'kicad.schematic.mirrorX': () => {
         if (selected)
-          setSchematic((current) => ({
-            ...current,
-            symbols: mirrorItem(current.symbols, selected, 'x'),
-          }));
+          commitSchematic('Mirror symbol X', {
+            ...schematicRef.current,
+            symbols: mirrorItem(schematicRef.current.symbols, selected, 'x'),
+          });
       },
       'kicad.schematic.mirrorY': () => {
         if (selected)
-          setSchematic((current) => ({
-            ...current,
-            symbols: mirrorItem(current.symbols, selected, 'y'),
-          }));
+          commitSchematic('Mirror symbol Y', {
+            ...schematicRef.current,
+            symbols: mirrorItem(schematicRef.current.symbols, selected, 'y'),
+          });
       },
       'kicad.schematic.duplicate': () => {
         const source = schematic.symbols.find((symbol) => symbol.uuid === selected);
@@ -403,8 +403,11 @@ export function KicadPanel() {
           reference: nextReference(schematic, source.reference.replace(/\d+$/, '') || 'U'),
           x: source.x + (preferencesRef.current.gridMm.schematic ?? DEFAULT_GRID) * 4,
         };
-        setSchematic((current) => ({ ...current, symbols: [...current.symbols, copy] }));
-        setSelected(copy.uuid);
+        commitSchematic(`Duplicate ${source.reference}`, {
+          ...schematicRef.current,
+          symbols: [...schematicRef.current.symbols, copy],
+        });
+        selectIds([copy.uuid], copy.uuid);
       },
       'kicad.schematic.delete': deleteSelected,
       'kicad.schematic.editValue': () => {
@@ -453,6 +456,7 @@ export function KicadPanel() {
     exportFile,
     resetSchematic,
     rotateSelected,
+    selectIds,
     schematic,
     selected,
   ]);
@@ -622,16 +626,23 @@ export function KicadPanel() {
                 id: 'kicad.annotate',
                 label: 'Annotate schematic',
                 icon: Tag,
-                onSelect: () => setSchematic((current) => annotateSchematic(current).schematic),
+                onSelect: () =>
+                  commitSchematic(
+                    'Annotate schematic',
+                    annotateSchematic(schematicRef.current).schematic,
+                  ),
               },
               {
                 id: 'kicad.annotate-reset',
                 label: 'Re-annotate (reset, fill gaps)',
                 icon: Tag,
                 onSelect: () =>
-                  setSchematic(
-                    (current) =>
-                      annotateSchematic(current, { existing: 'reset', fillGaps: true }).schematic,
+                  commitSchematic(
+                    'Re-annotate schematic',
+                    annotateSchematic(schematicRef.current, {
+                      existing: 'reset',
+                      fillGaps: true,
+                    }).schematic,
                   ),
               },
               {
