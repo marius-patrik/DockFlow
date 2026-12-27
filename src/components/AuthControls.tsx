@@ -317,14 +317,13 @@ export function AccountMenu({
                 variant="ghost"
                 size={activity ? 'icon' : 'sm'}
                 className={activity ? 'size-(--activitybar-button-size)' : 'h-7 gap-2 px-1.5'}
+                data-account-variant={activity ? 'activity' : 'bar'}
                 aria-label="Account"
               />
             }
           >
-            <Avatar className={activity ? 'size-6 rounded-full' : 'size-6 rounded-md'}>
-              <AvatarFallback
-                className={activity ? 'rounded-full text-[10px]' : 'rounded-md text-[10px]'}
-              >
+            <Avatar className="size-(--account-bar-avatar-size) rounded-(--account-bar-avatar-radius)">
+              <AvatarFallback className="rounded-(--account-bar-avatar-radius) text-(length:--account-bar-avatar-font-size)">
                 {initials}
               </AvatarFallback>
             </Avatar>
@@ -376,18 +375,23 @@ export function AccountMenu({
                 <SidebarMenuButton
                   size="lg"
                   tooltip={session.user.email}
+                  data-account-variant="sidebar"
                   className="data-popup-open:bg-sidebar-accent data-popup-open:text-sidebar-accent-foreground"
                 />
               }
             >
-              <Avatar className="size-8 rounded-lg">
-                <AvatarFallback className="rounded-lg text-xs">{initials}</AvatarFallback>
+              <Avatar className="size-(--account-avatar-size) rounded-(--account-avatar-radius)">
+                <AvatarFallback className="rounded-(--account-avatar-radius) text-(length:--account-avatar-font-size)">
+                  {initials}
+                </AvatarFallback>
               </Avatar>
-              <span className="grid flex-1 text-left text-sm leading-tight">
+              <span className="grid flex-1 text-left text-(length:--account-name-font-size) leading-tight">
                 <span className="truncate font-medium">{session.user.name}</span>
-                <span className="truncate text-xs text-muted-foreground">{session.user.email}</span>
+                <span className="truncate text-(length:--account-detail-font-size) text-muted-foreground">
+                  {session.user.email}
+                </span>
               </span>
-              <ChevronsUpDown className="ml-auto size-4" />
+              <ChevronsUpDown className="ml-auto size-(--account-chevron-size)" />
             </DropdownMenuTrigger>
             {menuContent}
           </DropdownMenu>
