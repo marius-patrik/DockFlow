@@ -36,12 +36,14 @@ import { githubPrFilesProcedures } from './github-pr-files';
 import { githubPrReadinessProcedures } from './github-pr-readiness';
 import { githubProjectsProcedures } from './github-projects';
 import { githubRefsProcedures } from './github-refs';
+import { githubReviewThreadsProcedures } from './github-review-threads';
 import { githubSearchNotificationsProcedures } from './github-search-notifications';
 import { githubSecurityProcedures } from './github-security';
 import { githubSocialProcedures } from './github-social';
 import { githubThreadDiscoveryProcedures } from './github-thread-discovery';
 import { githubThreadsProcedures } from './github-threads';
 import { githubWikiProcedures } from './github-wiki';
+import { githubDiscussionsProcedures } from './github-discussions';
 import { hostsRouter } from './hosts';
 import { illustratorRouter } from './illustrator';
 import { imageRouter } from './image';
@@ -176,6 +178,8 @@ export const appRouter = t.router({
     ...githubIssueRelationsProcedures,
     ...githubOrgSettingsProcedures,
     ...githubWikiProcedures,
+    ...githubDiscussionsProcedures,
+    ...githubReviewThreadsProcedures,
     ...githubDiscoveryProcedures,
     ...githubCommitOpsProcedures,
     ...githubCodespacesProcedures,

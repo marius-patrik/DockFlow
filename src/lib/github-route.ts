@@ -1,9 +1,14 @@
 /**
  * GitHub URL -> in-app route parsing (contract: docs/plans/github-client.md).
- * Markdown links, notification subjects and pasted github.com URLs route
- * inside the GitHub tab; anything unrecognised falls back to Dockflow's
- * Browser tab, never the external system browser.
+ * Markdown links, notification subjects and pasted URLs for the connected
+ * host (github.com or the account's GitHub Enterprise Server hostname,
+ * slice 41) route inside the GitHub tab; anything unrecognised falls back
+ * to Dockflow's Browser tab, never the external system browser. URLs for a
+ * different host than the connected one never route in-app, so an
+ * Enterprise link cannot silently open same-named github.com content.
  */
+
+import { GITHUB_DOTCOM, githubWebOrigin, normalizeGithubHostname } from './github-enterprise';
 
 export type GitHubRepoTab =
   | 'overview'
@@ -105,29 +110,57 @@ const REPO_TABS: Record<string, GitHubRepoTab> = {
   settings: 'settings',
 };
 
-/** Parse a github.com (or api.github.com) URL into an in-app route. */
-export function parseGitHubUrl(raw: string): GitHubRoute | null {
+/** Connected host, normalised; junk input falls back to github.com. */
+function connectedHost(hostname?: string | null): string {
+  try {
+    return normalizeGithubHostname(hostname ?? GITHUB_DOTCOM);
+  } catch {
+    return GITHUB_DOTCOM;
+  }
+}
+
+/**
+ * Parse a URL for the connected host into an in-app route: github.com
+ * (plus api.github.com / gist.github.com) by default, or the account's
+ * GHES hostname (web paths, `/api/v3/repos/...`, `/gist/...`) when given.
+ */
+export function parseGitHubUrl(raw: string, hostname?: string | null): GitHubRoute | null {
   let url: URL;
   try {
     url = new URL(raw);
   } catch {
     return null;
   }
+  const host = connectedHost(hostname);
+  const urlHost = url.port ? `${url.hostname}:${url.port}` : url.hostname;
   const parts = url.pathname.split('/').filter(Boolean).map(decodeURIComponent);
-  if (url.hostname === 'api.github.com') {
+  const apiParts =
+    host === GITHUB_DOTCOM && url.hostname === 'api.github.com'
+      ? parts
+      : host !== GITHUB_DOTCOM && urlHost === host && parts[0] === 'api' && parts[1] === 'v3'
+        ? parts.slice(2)
+        : null;
+  if (apiParts) {
     // /repos/{owner}/{repo}/issues|pulls/{number}
-    if (parts[0] === 'repos' && parts.length >= 3) {
-      const repo = `${parts[1]}/${parts[2]}`;
-      const number = Number(parts[4]);
-      if (parts[3] === 'issues' && Number.isInteger(number) && number > 0)
+    if (apiParts[0] === 'repos' && apiParts.length >= 3) {
+      const repo = `${apiParts[1]}/${apiParts[2]}`;
+      const number = Number(apiParts[4]);
+      if (apiParts[3] === 'issues' && Number.isInteger(number) && number > 0)
         return { kind: 'issue', repo, number };
-      if (parts[3] === 'pulls' && Number.isInteger(number) && number > 0)
+      if (apiParts[3] === 'pulls' && Number.isInteger(number) && number > 0)
         return { kind: 'pull', repo, number };
       return { kind: 'repo', repo, tab: 'overview' };
     }
     return null;
   }
-  if (url.hostname === 'gist.github.com') {
+  if (host !== GITHUB_DOTCOM && urlHost === host && parts[0] === 'gist') {
+    // GHES gists live at HOST/gist/{user}/{id} (no gist subdomain).
+    const id = parts[parts.length - 1];
+    if (id && parts.length >= 3) return { kind: 'gist', id };
+    if (id && parts.length === 2 && /^[0-9a-f]{16,}$/i.test(id)) return { kind: 'gist', id };
+    return { kind: 'gists' };
+  }
+  if (host === GITHUB_DOTCOM && url.hostname === 'gist.github.com') {
     // /{user}/{id} (or bare /{id}); the id is the last path segment.
     const id = parts[parts.length - 1];
     if (id && parts.length >= 2) return { kind: 'gist', id };
@@ -135,7 +168,8 @@ export function parseGitHubUrl(raw: string): GitHubRoute | null {
     if (id && /^[0-9a-f]{16,}$/i.test(id)) return { kind: 'gist', id };
     return { kind: 'gists' };
   }
-  if (url.hostname !== 'github.com' && url.hostname !== 'www.github.com') return null;
+  const webHosts = host === GITHUB_DOTCOM ? ['github.com', 'www.github.com'] : [host];
+  if (!webHosts.includes(urlHost)) return null;
   if (parts.length === 1 && parts[0] === 'notifications') return { kind: 'notifications' };
   if (parts[0] === 'explore' || parts[0] === 'trending')
     return { kind: 'explore', section: 'trending' };
@@ -200,54 +234,56 @@ export function parseGitHubUrl(raw: string): GitHubRoute | null {
   return { kind: 'repo', repo, tab: 'overview' };
 }
 
-/** Canonical github.com URL for a route (copy / browser-tab handoff). */
-export function gitHubRouteUrl(route: GitHubRoute): string {
+/** Canonical URL for a route on the connected host (copy / browser tab). */
+export function gitHubRouteUrl(route: GitHubRoute, hostname?: string | null): string {
+  const host = connectedHost(hostname);
+  const origin = githubWebOrigin(host);
   switch (route.kind) {
     case 'home':
-      return 'https://github.com';
+      return origin;
     case 'notifications':
-      return 'https://github.com/notifications';
+      return `${origin}/notifications`;
     case 'search': {
       const params = new URLSearchParams();
       if (route.query) params.set('q', route.query);
       if (route.type) params.set('type', route.type);
       const suffix = params.toString();
-      return `https://github.com/search${suffix ? `?${suffix}` : ''}`;
+      return `${origin}/search${suffix ? `?${suffix}` : ''}`;
     }
     case 'gists':
-      return 'https://gist.github.com';
+      return host === GITHUB_DOTCOM ? 'https://gist.github.com' : `${origin}/gist`;
     case 'gist':
-      return `https://gist.github.com/${route.id}`;
+      return host === GITHUB_DOTCOM
+        ? `https://gist.github.com/${route.id}`
+        : `${origin}/gist/${route.id}`;
     case 'orgs':
-      return 'https://github.com/settings/organizations';
+      return `${origin}/settings/organizations`;
     case 'org':
-      return `https://github.com/orgs/${route.org}`;
+      return `${origin}/orgs/${route.org}`;
     case 'profile':
-      return `https://github.com/${route.login}`;
+      return `${origin}/${route.login}`;
     case 'account':
-      return 'https://github.com/settings/keys';
+      return `${origin}/settings/keys`;
     case 'explore':
       return route.section === 'marketplace'
-        ? 'https://github.com/marketplace'
+        ? `${origin}/marketplace`
         : route.section === 'topics'
-          ? 'https://github.com/topics'
-          : 'https://github.com/explore';
+          ? `${origin}/topics`
+          : `${origin}/explore`;
     case 'projects':
-      return route.owner
-        ? `https://github.com/orgs/${route.owner}/projects`
-        : 'https://github.com/projects';
+      return route.owner ? `${origin}/orgs/${route.owner}/projects` : `${origin}/projects`;
     case 'project':
       return route.owner && route.number
-        ? `https://github.com/orgs/${route.owner}/projects/${route.number}`
-        : 'https://github.com/projects';
+        ? `${origin}/orgs/${route.owner}/projects/${route.number}`
+        : `${origin}/projects`;
     case 'discussion':
-      return `https://github.com/${route.repo}/discussions/${route.number}`;
+      return `${origin}/${route.repo}/discussions/${route.number}`;
     case 'issue':
-      return `https://github.com/${route.repo}/issues/${route.number}`;
+      return `${origin}/${route.repo}/issues/${route.number}`;
     case 'pull':
-      return `https://github.com/${route.repo}/pull/${route.number}`;
+      return `${origin}/${route.repo}/pull/${route.number}`;
     case 'file':
-      return `https://github.com/${route.repo}/blob/${route.ref ?? 'HEAD'}/${route.path}${route.line ? `#L${route.line}` : ''}`;
+      return `${origin}/${route.repo}/blob/${route.ref ?? 'HEAD'}/${route.path}${route.line ? `#L${route.line}` : ''}`;
     case 'repo': {
       const suffix =
         route.tab === 'overview'
@@ -257,7 +293,7 @@ export function gitHubRouteUrl(route: GitHubRoute): string {
             : route.tab === 'pulls'
               ? '/pulls'
               : `/${route.tab}`;
-      return `https://github.com/${route.repo}${suffix}`;
+      return `${origin}/${route.repo}${suffix}`;
     }
   }
 }

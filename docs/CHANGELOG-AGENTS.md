@@ -4892,3 +4892,13 @@ Older entries: `docs/maintenance-log-archive.md`.
   canvas rulers/grid/trim/outline overlay, Shift+P/Ctrl+Shift+I,
   illustrator.viewCatalogue/viewInfo/viewOp auto-MCP; parity
   420→431 checked / 283 open; unit tests 11/11.
+- 2026-12-27: Repository parity slice 41 Enterprise deep-link
+  routing: parse/route-url/pasted-text extraction take the connected
+  hostname (GHES web + /api/v3 + /gist route in-app from markdown,
+  paste, omnibar; canonical copy/browser, permalink, raw and clone
+  URLs follow the host; other-host URLs never route in-app).
+  Parity stays 171/176 (5 open boxes have no GitHub API).
+
+- Repository slice 42: discussion labels/reactions/upvote/poll vote/close-reopen-delete (GraphQL, viewerCan-gated; poll creation has no API). Parity stays 171/176.
+- Repository slice 43: PR review threads — GraphQL resolved/outdated state + resolve/unresolve, suggested-change insert/preview/apply-as-commit (moved-head refusal), Copilot reviewer request. Parity stays 171/176.
+- Repository slice 44: Dependabot create fix PR — manifest bump engine (npm/composer/pip/cargo/go/gem), server re-fetch + branch + PR, panel button EN/CS/SK. Parity stays 171/176.

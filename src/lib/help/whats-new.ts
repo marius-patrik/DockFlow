@@ -16,6 +16,29 @@ export const WHATS_NEW: WhatsNewEntry[] = [
   {
     date: '2026-12-27',
     title:
+      'Pull request review threads can now be resolved and unresolved in Repository, suggested changes apply as a commit on the PR branch, and Copilot can be requested as a reviewer',
+    surface: 'Repository',
+  },
+  {
+    date: '2026-12-27',
+    title:
+      'Discussions gained labels, reactions, upvotes and polls: edit labels, react, vote in polls, and close, reopen or delete a discussion from its page',
+    surface: 'Repository',
+  },
+  {
+    date: '2026-12-27',
+    title:
+      'GitHub Enterprise links now open inside Repository: pasted or clicked links for your connected Enterprise host route in-app, and copied URLs, permalinks and clone commands use that host instead of github.com',
+    surface: 'Repository',
+  },
+  {
+    date: '2026-12-27',
+    title: 'Repository: create a Dependabot fix PR from an open alert',
+    surface: 'Repository panel',
+  },
+  {
+    date: '2026-12-27',
+    title:
       'Video server pipeline, stated and inspectable: probe cache, direct/remux/transcode decision matrix, segment-cache quota, prioritised job queue, worker caps, conditional Range serving, signed expiring stream URLs and revisioned watch-position sync — with a live decision demo in the sidebar',
     surface: 'Video',
   },

@@ -298,3 +298,37 @@ empty states and interpolated counts. A hardcoded-chrome audit of
 every github component leaves only proper nouns (GitHub,
 SECRET_NAME/VARIABLE_NAME placeholders), closing the i18n parity
 box (171/176; the other 5 open boxes have no GitHub API).
+
+Slice 41 completes Enterprise deep-link routing (the slice-25
+remainder): `parseGitHubUrl`/`gitHubRouteUrl`/
+`extractGitHubRouteFromText` take the connected hostname —
+GHES web paths, `/api/v3/repos/...` and `/gist/...` route in-app
+from markdown links, panel paste and the omnibar; canonical
+copy/open-in-browser URLs, file permalinks, raw URLs
+(`HOST/<repo>/raw/...`) and clone commands (HTTPS/SSH/`GH_HOST=`
+CLI) follow the connected host. URLs for any other host never
+route in-app, so an Enterprise link cannot silently open
+same-named github.com content (and vice versa). github.com
+behaviour is unchanged; junk hostnames fall back to github.com.
+Parity stays 171/176 (the 5 open boxes have no GitHub API).
+
+Slice 42 closes the discussion partials: labels (picker over repo
+labels, add/remove diff via labelable mutations), reactions
+(8-content bar, add/remove), upvote toggle, poll display +
+addDiscussionPollVote, close/reopen/delete (viewerCan-gated).
+Poll creation has no GraphQL mutation — vote/display only.
+Parity stays 171/176.
+
+Slice 43 closes the PR review partials: GraphQL reviewThreads
+enriches REST review comments with thread id + resolved/outdated
+state (empty-map fallback), resolve/unresolve from the thread,
+suggested changes (```suggestion insert template, preview, apply
+as a commit on the head branch; the server re-derives the
+suggestion from the comment and refuses a moved head or left-side
+lines), and a Request Copilot review button (REST bot reviewer
+login `copilot-pull-request-reviewer[bot]`). Parity stays 171/176.
+
+Slice 44 closes the Dependabot create-PR remainder
+(`docs/plans/github-dependabot-fix.md`): open alerts get a Create
+fix PR button; the server re-fetches the alert, bumps the manifest
+to the first patched version and opens the PR. Parity stays 171/176.

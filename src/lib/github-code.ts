@@ -3,7 +3,18 @@
  * docs/parity/github.md §3): Monaco language detection, CSV/TSV and
  * notebook previews, language-share maths, permalinks and clone
  * commands. No I/O — unit-tested in tests/unit/github-code.test.ts.
+ * URLs follow the connected host (github.com or GHES, slice 41).
  */
+
+import { GITHUB_DOTCOM, githubWebOrigin, normalizeGithubHostname } from './github-enterprise';
+
+function originFor(hostname?: string | null): string {
+  try {
+    return githubWebOrigin(hostname ?? GITHUB_DOTCOM);
+  } catch {
+    return githubWebOrigin(GITHUB_DOTCOM);
+  }
+}
 
 const LANGUAGE_BY_EXTENSION: Record<string, string> = {
   ts: 'typescript',
@@ -229,26 +240,40 @@ export function languageShares(languages: Record<string, number>, maxEntries = 8
   return shares;
 }
 
-/** github.com blob permalink, optionally pinned to a line range. */
+/** Blob permalink on the connected host, optionally pinned to lines. */
 export function filePermalink(
   fullName: string,
   ref: string,
   path: string,
   lineStart?: number,
   lineEnd?: number,
+  hostname?: string | null,
 ): string {
   const encodedPath = path.split('/').map(encodeURIComponent).join('/');
   const anchor =
     lineStart && lineStart > 0
       ? `#L${lineStart}${lineEnd && lineEnd > lineStart ? `-L${lineEnd}` : ''}`
       : '';
-  return `https://github.com/${fullName}/blob/${encodeURIComponent(ref)}/${encodedPath}${anchor}`;
+  return `${originFor(hostname)}/${fullName}/blob/${encodeURIComponent(ref)}/${encodedPath}${anchor}`;
 }
 
-/** Raw-content URL for a file at a ref. */
-export function rawFileUrl(fullName: string, ref: string, path: string): string {
+/** Raw-content URL for a file at a ref (GHES serves it under /raw). */
+export function rawFileUrl(
+  fullName: string,
+  ref: string,
+  path: string,
+  hostname?: string | null,
+): string {
   const encodedPath = path.split('/').map(encodeURIComponent).join('/');
-  return `https://raw.githubusercontent.com/${fullName}/${encodeURIComponent(ref)}/${encodedPath}`;
+  let host = GITHUB_DOTCOM;
+  try {
+    host = normalizeGithubHostname(hostname ?? GITHUB_DOTCOM);
+  } catch {
+    host = GITHUB_DOTCOM;
+  }
+  return host === GITHUB_DOTCOM
+    ? `https://raw.githubusercontent.com/${fullName}/${encodeURIComponent(ref)}/${encodedPath}`
+    : `${originFor(host)}/${fullName}/raw/${encodeURIComponent(ref)}/${encodedPath}`;
 }
 
 export interface CloneCommands {
@@ -257,12 +282,22 @@ export interface CloneCommands {
   cli: string;
 }
 
-/** Clone URLs/commands for the repo-home Code menu. */
-export function cloneCommands(fullName: string): CloneCommands {
+/** Clone URLs/commands for the repo-home Code menu, on the connected host. */
+export function cloneCommands(fullName: string, hostname?: string | null): CloneCommands {
+  let host = GITHUB_DOTCOM;
+  try {
+    host = normalizeGithubHostname(hostname ?? GITHUB_DOTCOM);
+  } catch {
+    host = GITHUB_DOTCOM;
+  }
+  const sshHost = host.split(':')[0];
   return {
-    https: `https://github.com/${fullName}.git`,
-    ssh: `git@github.com:${fullName}.git`,
-    cli: `gh repo clone ${fullName}`,
+    https: `${originFor(host)}/${fullName}.git`,
+    ssh: `git@${sshHost}:${fullName}.git`,
+    cli:
+      host === GITHUB_DOTCOM
+        ? `gh repo clone ${fullName}`
+        : `GH_HOST=${host} gh repo clone ${fullName}`,
   };
 }
 

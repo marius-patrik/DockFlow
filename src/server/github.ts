@@ -2,6 +2,7 @@ import { TRPCError } from '@trpc/server';
 import { Octokit } from 'octokit';
 import { z } from 'zod';
 import { githubApiBaseUrl } from '../lib/github-enterprise';
+import { fetchReviewThreadState, parseSuggestion } from '../lib/github-review-threads';
 import { summariseChecks } from '../lib/github-remote';
 import { omitUndefined } from '../lib/omit-undefined';
 import { getStoredGitHubConnection } from './github-auth';
@@ -1168,29 +1169,44 @@ export const githubProcedures = {
 
   githubReviewComments: protectedProcedure.input(pullNumberInput).query(async ({ ctx, input }) => {
     const octokit = await githubClient(ctx.headers, ctx.session.user.id);
-    const data = await runGithub(() =>
-      octokit.paginate(octokit.rest.pulls.listReviewComments, {
-        owner: input.owner,
-        repo: input.repo,
-        pull_number: input.number,
-        per_page: 100,
-      }),
-    );
+    const [data, threadState] = await Promise.all([
+      runGithub(() =>
+        octokit.paginate(octokit.rest.pulls.listReviewComments, {
+          owner: input.owner,
+          repo: input.repo,
+          pull_number: input.number,
+          per_page: 100,
+        }),
+      ),
+      // REST review comments carry no thread id/resolution; GraphQL
+      // reviewThreads supplies both (slice 43), empty map on failure.
+      fetchReviewThreadState(
+        (query, variables) => runGithub(() => octokit.graphql(query, variables)),
+        input.owner,
+        input.repo,
+        input.number,
+      ),
+    ]);
     return {
-      items: data.slice(0, 1000).map((comment) => ({
-        id: comment.id,
-        body: comment.body ?? '',
-        author: mapUser(comment.user),
-        path: comment.path,
-        line: comment.line ?? comment.original_line ?? null,
-        side: comment.side ?? null,
-        createdAt: comment.created_at,
-        inReplyToId: comment.in_reply_to_id ?? null,
-        url: comment.html_url,
-        // REST review comments carry no GraphQL thread id; resolving a
-        // thread needs a thread id from elsewhere (githubResolveReviewThread).
-        threadId: null as string | null,
-      })),
+      items: data.slice(0, 1000).map((comment) => {
+        const thread = threadState.get(comment.id);
+        return {
+          id: comment.id,
+          body: comment.body ?? '',
+          author: mapUser(comment.user),
+          path: comment.path,
+          line: comment.line ?? comment.original_line ?? null,
+          startLine: comment.start_line ?? comment.original_start_line ?? null,
+          side: comment.side ?? null,
+          createdAt: comment.created_at,
+          inReplyToId: comment.in_reply_to_id ?? null,
+          url: comment.html_url,
+          threadId: thread?.threadId ?? null,
+          isResolved: thread?.isResolved ?? null,
+          isOutdated: thread?.isOutdated ?? null,
+          suggestion: parseSuggestion(comment.body ?? ''),
+        };
+      }),
     };
   }),
 
@@ -1882,8 +1898,32 @@ export const githubProcedures = {
             category: { id: string; name: string };
             createdAt: string;
             closed: boolean;
+            locked: boolean;
             upvoteCount: number;
+            viewerHasUpvoted: boolean;
+            viewerCanClose: boolean;
+            viewerCanDelete: boolean;
+            viewerCanLabel: boolean;
             url: string;
+            labels: { nodes: Array<{ id: string; name: string; color: string } | null> } | null;
+            reactionGroups: Array<{
+              content: string;
+              viewerHasReacted: boolean;
+              reactors: { totalCount: number };
+            }> | null;
+            poll: {
+              question: string;
+              totalVoteCount: number;
+              viewerHasVoted: boolean;
+              options: {
+                nodes: Array<{
+                  id: string;
+                  option: string;
+                  totalVoteCount: number;
+                  viewerHasVoted: boolean;
+                } | null>;
+              };
+            } | null;
             comments: { nodes: Array<CommentNode | null> };
           } | null;
         } | null;
@@ -1896,7 +1936,14 @@ export const githubProcedures = {
                 id number title body
                 author { login avatarUrl }
                 category { id name }
-                createdAt closed upvoteCount url
+                createdAt closed locked upvoteCount viewerHasUpvoted
+                viewerCanClose viewerCanDelete viewerCanLabel url
+                labels(first: 50) { nodes { id name color } }
+                reactionGroups { content viewerHasReacted reactors { totalCount } }
+                poll {
+                  question totalVoteCount viewerHasVoted
+                  options(first: 20) { nodes { id option totalVoteCount viewerHasVoted } }
+                }
                 comments(first: 100) {
                   nodes {
                     id body createdAt isAnswer upvoteCount
@@ -1928,8 +1975,27 @@ export const githubProcedures = {
         category: discussion.category,
         createdAt: discussion.createdAt,
         closed: discussion.closed,
+        locked: discussion.locked,
         upvotes: discussion.upvoteCount,
+        viewerHasUpvoted: discussion.viewerHasUpvoted,
+        viewerCanClose: discussion.viewerCanClose,
+        viewerCanDelete: discussion.viewerCanDelete,
+        viewerCanLabel: discussion.viewerCanLabel,
         url: discussion.url,
+        labels: compact(discussion.labels?.nodes ?? []),
+        reactions: (discussion.reactionGroups ?? []).map((group) => ({
+          content: group.content,
+          count: group.reactors.totalCount,
+          viewerHasReacted: group.viewerHasReacted,
+        })),
+        poll: discussion.poll
+          ? {
+              question: discussion.poll.question,
+              totalVoteCount: discussion.poll.totalVoteCount,
+              viewerHasVoted: discussion.poll.viewerHasVoted,
+              options: compact(discussion.poll.options.nodes),
+            }
+          : null,
         comments: compact(discussion.comments.nodes).map((comment) => ({
           id: comment.id,
           body: comment.body,

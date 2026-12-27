@@ -27,7 +27,7 @@
 - [x] Email addresses management — slice 10 (list/add/delete, primary + verified badges, primary-email privacy toggle)
 - [x] Blocked users — slice 10 (list, block by username, unblock)
 - [x] Rate-limit status display (remaining, reset) — slice 4
-- [x] GitHub Enterprise hostname setting — slice 25 (connect dialog hostname field, per-account `hostname` column on the connection, `gh auth login --hostname`, identity via `https://HOST/api/v3/user`, Octokit baseUrl `https://HOST/api/v3`, clone/wiki/import/commit-op URLs follow the host, loopback/private literal hosts refused; enterprise deep-link routing and provider-token connections remain github.com)
+- [x] GitHub Enterprise hostname setting — slice 25 (connect dialog hostname field, per-account `hostname` column on the connection, `gh auth login --hostname`, identity via `https://HOST/api/v3/user`, Octokit baseUrl `https://HOST/api/v3`, clone/wiki/import/commit-op URLs follow the host, loopback/private literal hosts refused; slice 41 enterprise deep-link routing: connected-host web/API/gist URLs route in-app from markdown, paste and omnibar, canonical copy/browser/permalink/raw/clone URLs follow the host, other-host URLs never route in-app; provider-token connections remain github.com)
 
 ## 2. Repository list / discovery
 
@@ -117,10 +117,10 @@
 - [x] Edit PR title/body, close/reopen, convert to draft / ready for review — slice 6
 - [x] Changed files list with patches — slice 1
 - [x] Full diff view (split/unified, whitespace toggle, file tree, viewed checkboxes) — slice 20 (pure diff engine src/lib/github-diff.ts, file tree + filter, viewed state synced via markFileAsViewed/viewerViewedState, collapse on viewed, progress)
-- [x] Inline review comments (create via pending review/reply) — slice 2 (resolve/suggestions pending)
+- [x] Inline review comments (create via pending review/reply) — slice 2; slice 43 thread resolution state (GraphQL reviewThreads: resolved/outdated badges, resolve/unresolve) and suggested changes (insert template in the inline composer, preview, apply as a commit on the PR head branch — server re-derives the suggestion from the comment and refuses when the head has moved)
 - [x] Reviews list (state, author) — slice 1
 - [x] Submit review: comment/approve/request changes, pending review batching — slice 2
-- [x] Request reviewers (users/teams), re-request — slice 2 (Copilot pending)
+- [x] Request reviewers (users/teams), re-request — slice 2; slice 43 Request Copilot review button (REST bot reviewer login)
 - [x] Checks list for head sha (status/conclusion) — slice 1
 - [x] Check detail: annotations, output, re-run — slice 15 (expandable check rows: output title/summary/text, annotations with level counts, re-request check + Actions workflow/failed-jobs re-run)
 - [x] Mergeability, conflicts guidance, update branch (merge/rebase) — slice 15 (merge-state guidance card with behind-by count, update-branch via API with expected head sha; conflicts explain local merge/rebase resolution, which the API cannot do)
@@ -198,12 +198,12 @@
 ## 14. Discussions / wiki
 
 - [x] Discussion categories + list, detail, comments/replies, mark answer — slice 2
-- [x] Create/edit discussion — slice 2 (polls/reactions/labels pending)
+- [x] Create/edit discussion — slice 2; polls/reactions/labels slice 42 (label picker add/remove via GraphQL labelable mutations, 8-reaction bar add/remove, upvote toggle, poll display with percentages + vote via addDiscussionPollVote, close/reopen/delete gated on viewerCan*; poll creation has no GraphQL mutation, stated in plan)
 - [x] Wiki pages list/view/edit/history — slice 22 (no wiki API exists: server clones <repo>.wiki.git per account, fetch+reset before reads, commit+push edits with viewer identity, token via askpass env only; page list with Home/sidebar/footer/header, rendered view with [[wiki-link]] navigation, full-text search, create/edit/rename/delete, first-page creation, per-page history + revision view; wiki URLs route in-app)
 
 ## 15. Security / quality
 
-- [x] Dependabot alerts list/detail, dismiss — slice 2 (create PR pending)
+- [x] Dependabot alerts list/detail, dismiss — slice 2; slice 44 create fix PR (server re-fetches alert, bumps manifest to first patched version — package.json/composer.json/requirements*.txt/Cargo.toml/go.mod/Gemfile — on `dockflow/dependabot-*` branch and opens the PR; transitive/unsupported manifests refuse plainly, lockfiles refresh on install/CI)
 - [x] Code scanning alerts, secret scanning alerts — slice 2
 - [x] Security policy, advisories (create/publish) — slice 12 (policy file view/edit/create in SECURITY.md/.github/docs locations, private vulnerability reporting toggle, advisories list by state, draft create/edit, publish/close, CVE request)
 - [x] Dependency graph + Dependabot config, dependency review on PRs — slice 12 (SPDX SBOM package list with filter, .github/dependabot.yml view/edit/create with shape validation, dependency-review diff for base...head refs with vulnerable additions flagged)

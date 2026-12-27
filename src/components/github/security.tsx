@@ -121,6 +121,18 @@ function SecurityAlertsSection({ fullName }: { fullName: string }) {
     }),
   );
 
+  const createFixPr = useMutation(
+    trpc.integrations.githubDependabotCreateFixPr.mutationOptions({
+      onSuccess: (result) => {
+        toast.add({
+          title: t('repository.security.fixPrCreated', { number: result.number }),
+        });
+        invalidate();
+      },
+      onError: githubErrorToast(t('repository.security.couldNotCreateFixPr')),
+    }),
+  );
+
   return (
     <div className="flex min-h-0 min-w-0 flex-1 flex-col">
       <div className="flex flex-wrap items-center gap-2 px-3 pt-2">
@@ -250,7 +262,21 @@ function SecurityAlertsSection({ fullName }: { fullName: string }) {
                         </p>
                       )}
                       {alert.state === 'open' ? (
-                        <span>
+                        <span className="flex flex-wrap gap-2">
+                          {kind === 'dependabot' ? (
+                            <Button
+                              size="sm"
+                              className="h-7"
+                              disabled={createFixPr.isPending}
+                              onClick={() =>
+                                createFixPr.mutate({ owner, repo, number: alert.number })
+                              }
+                            >
+                              {createFixPr.isPending
+                                ? t('repository.security.creatingFixPr')
+                                : t('repository.security.createFixPr')}
+                            </Button>
+                          ) : null}
                           <Button
                             size="sm"
                             variant="outline"

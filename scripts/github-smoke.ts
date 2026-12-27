@@ -1173,5 +1173,89 @@ check(
   ),
 );
 
+check(
+  'slice 41 enterprise deep-link routing wired',
+  parseGitHubUrl('https://github.example.com/a/b/issues/42', 'github.example.com')?.kind ===
+    'issue' &&
+    parseGitHubUrl('https://github.example.com/a/b/issues/42') === null &&
+    parseGitHubUrl('https://github.com/a/b/issues/42', 'github.example.com') === null &&
+    gitHubRouteUrl({ kind: 'issue', repo: 'a/b', number: 42 }, 'github.example.com') ===
+      'https://github.example.com/a/b/issues/42' &&
+    (await Promise.all(
+      [
+        '../src/components/GitHubBrowser.tsx',
+        '../src/panels/GitHubPanel.tsx',
+        '../src/components/github/code.tsx',
+        '../src/components/github/repo-home.tsx',
+      ].map((path) => Bun.file(new URL(path, import.meta.url)).text()),
+    ).then(
+      ([browser, panel, code, home]) =>
+        browser.includes('githubAuth.data?.hostname') &&
+        panel.includes('githubAuth.data?.hostname') &&
+        code.includes('hostname') &&
+        home.includes('githubAuth.data?.hostname'),
+    )),
+);
+
+check(
+  'slice 42 discussion labels/reactions/poll wired',
+  await Promise.all(
+    [
+      '../src/server/github-discussions.ts',
+      '../src/server/trpc.ts',
+      '../src/components/github/discussions.tsx',
+      '../src/server/github.ts',
+    ].map((path) => Bun.file(new URL(path, import.meta.url)).text()),
+  ).then(
+    ([server, trpc, ui, github]) =>
+      server.includes('addDiscussionPollVote') &&
+      server.includes('addLabelsToLabelable') &&
+      trpc.includes('githubDiscussionsProcedures') &&
+      ui.includes('githubDiscussionPollVote') &&
+      ui.includes('normalizeReactionGroups') &&
+      github.includes('reactionGroups'),
+  ),
+);
+
+check(
+  'slice 43 review threads resolve/suggestions/Copilot wired',
+  await Promise.all(
+    [
+      '../src/server/github-review-threads.ts',
+      '../src/server/trpc.ts',
+      '../src/server/github.ts',
+      '../src/components/github/thread-detail.tsx',
+      '../src/lib/github-review-threads.ts',
+    ].map((path) => Bun.file(new URL(path, import.meta.url)).text()),
+  ).then(
+    ([server, trpc, github, ui, lib]) =>
+      server.includes('unresolveReviewThread') &&
+      server.includes('githubApplySuggestion') &&
+      server.includes('COPILOT_REVIEWER_LOGIN') &&
+      trpc.includes('githubReviewThreadsProcedures') &&
+      github.includes('fetchReviewThreadState') &&
+      ui.includes('githubApplySuggestion') &&
+      ui.includes('githubRequestCopilotReview') &&
+      lib.includes('copilot-pull-request-reviewer[bot]'),
+  ),
+);
+
+check(
+  'slice 44 dependabot fix PR wired',
+  await Promise.all(
+    [
+      '../src/server/github-security.ts',
+      '../src/components/github/security.tsx',
+      '../src/lib/github-dependabot-fix.ts',
+    ].map((path) => Bun.file(new URL(path, import.meta.url)).text()),
+  ).then(
+    ([server, ui, lib]) =>
+      server.includes('githubDependabotCreateFixPr') &&
+      server.includes('bumpManifestDependency') &&
+      ui.includes('githubDependabotCreateFixPr') &&
+      lib.includes('dependabotFixBranchName'),
+  ),
+);
+
 console.log(`github-smoke: ${passed} passed, ${failed} failed`);
 if (failed) process.exit(1);

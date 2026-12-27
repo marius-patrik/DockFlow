@@ -120,8 +120,8 @@ export function GitHubPanel() {
             return [...repoSuggestions, ...issueSuggestions, ...prSuggestions];
           },
           onSubmit: (value) => {
-            // A pasted github.com URL deep-links in-app.
-            const deepLink = extractGitHubRouteFromText(value);
+            // A pasted connected-host URL deep-links in-app.
+            const deepLink = extractGitHubRouteFromText(value, githubAuth.data?.hostname);
             if (deepLink) {
               window.dispatchEvent(new CustomEvent('dockflow:github-route', { detail: deepLink }));
               return;
