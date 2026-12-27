@@ -85,11 +85,13 @@ export const PANEL_IDS = [
   'document',
   'image',
   'slide',
+  'sheet',
   'illustrator',
   'terminal',
   'blender',
   'kicad',
   'cad',
+  'video',
   'settings',
 ] as const;
 
@@ -206,6 +208,14 @@ export const PANEL_REGISTRY: Record<PanelId, PanelDefinition> = {
       'Loading Slide…',
     ),
   },
+  sheet: {
+    id: 'sheet',
+    titleKey: 'sheet.title',
+    component: lazyPanel(
+      () => import('@/panels/SheetPanel').then((m) => ({ default: m.SheetPanel })),
+      'Loading Sheet…',
+    ),
+  },
   illustrator: {
     id: 'illustrator',
     titleKey: 'illustrator',
@@ -252,6 +262,14 @@ export const PANEL_REGISTRY: Record<PanelId, PanelDefinition> = {
     component: lazyPanel(
       () => import('@/panels/MusicPanel').then((m) => ({ default: m.MusicPanel })),
       'Loading Music…',
+    ),
+  },
+  video: {
+    id: 'video',
+    titleKey: 'video.title',
+    component: lazyPanel(
+      () => import('@/panels/VideoPanel').then((m) => ({ default: m.VideoPanel })),
+      'Loading Video…',
     ),
   },
   settings: {
@@ -346,6 +364,7 @@ const PANEL_PREFETCH: Record<PanelId, () => Promise<unknown>> = {
   kicad: () => import('@/panels/KicadPanel'),
   cad: () => import('@/panels/CadPanel'),
   blender: () => import('@/panels/BlenderPanel'),
+  sheet: () => import('@/panels/SheetPanel'),
 };
 
 const prefetchedPanels = new Set<PanelId>();

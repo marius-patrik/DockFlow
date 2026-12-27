@@ -75,6 +75,21 @@ export const presentations = pgTable('presentations', {
 
 export type Presentation = typeof presentations.$inferSelect;
 
+/** Sheet workbooks, per user. `workbook` is the SheetWorkbook snapshot
+ * (docs/plans/sheet-app.md) as jsonb; calculation/xlsx run server-side. */
+export const sheetWorkbooks = pgTable('sheet_workbooks', {
+  id: serial('id').primaryKey(),
+  userId: text('user_id')
+    .notNull()
+    .references(() => user.id, { onDelete: 'cascade' }),
+  name: text('name').notNull(),
+  workbook: jsonb('workbook').notNull(),
+  createdAt: timestamp('created_at', { withTimezone: true }).notNull().defaultNow(),
+  updatedAt: timestamp('updated_at', { withTimezone: true }).notNull().defaultNow(),
+});
+
+export type SheetWorkbookRow = typeof sheetWorkbooks.$inferSelect;
+
 /** Blender editor scenes, per user. `document` is the authoritative
  * scene document (docs/plans/blender-editor.md §2) as jsonb. */
 export const blenderScenes = pgTable('blender_scenes', {

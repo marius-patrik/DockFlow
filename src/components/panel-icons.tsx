@@ -17,6 +17,7 @@ import {
 import {
   Box,
   CircuitBoard,
+  Clapperboard,
   Compass,
   Database,
   FilePenLine,
@@ -29,6 +30,7 @@ import {
   Music2,
   PenTool,
   Presentation,
+  Table2,
   Settings,
   Terminal,
   Workflow,
@@ -64,10 +66,12 @@ const ANIMATED: Record<string, AnimatedIcon> = {
   terminal: animatedIcon(TerminalIcon, 'Terminal'),
   workflow: animatedIcon(WorkflowIcon, 'Workflow'),
   presentation: animatedIcon(WorkflowIcon, 'Presentation'),
+  table: animatedIcon(WorkflowIcon, 'Table'),
   image: ImagePanelIcon,
   'pen-tool': animatedIcon(PenToolIcon, 'PenTool'),
   'circuit-board': animatedIcon(WorkflowIcon, 'CircuitBoard'),
   music: animatedIcon(WorkflowIcon, 'Music'),
+  clapperboard: animatedIcon(WorkflowIcon, 'Clapperboard'),
 };
 
 const STATIC: Record<string, ComponentType<IconProps>> = {
@@ -97,10 +101,12 @@ const STATIC: Record<string, ComponentType<IconProps>> = {
   terminal: Terminal,
   workflow: Workflow,
   presentation: Presentation,
+  table: Table2,
   image: Image,
   'pen-tool': PenTool,
   'circuit-board': CircuitBoard,
   music: Music2,
+  clapperboard: Clapperboard,
 };
 
 export const PANEL_ICON_NAMES = Object.keys(ANIMATED);
@@ -118,12 +124,14 @@ const DEFAULT_PANEL_ICON: Record<PanelId, string> = {
   document: 'file-text',
   illustrator: 'pen-tool',
   slide: 'presentation',
+  sheet: 'table',
   image: 'image',
   terminal: 'terminal',
   blender: 'box',
   kicad: 'circuit-board',
   cad: 'box',
   music: 'music',
+  video: 'clapperboard',
   settings: 'settings',
 };
 

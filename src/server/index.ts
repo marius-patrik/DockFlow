@@ -13,6 +13,7 @@ import { handleMcpRequest } from './mcp/http';
 import { handlePdfRequest } from './pdf';
 import { buildTerminalEnv } from './terminal-env';
 import { appRouter } from './trpc';
+import { handleVideoRequest } from './video';
 
 const port = Number(process.env.API_PORT ?? 3001);
 const ROOT = process.cwd();
@@ -161,6 +162,11 @@ const server = Bun.serve<SocketData>({
 
     if (url.pathname.startsWith('/api/music/stream/')) {
       const response = await handleMusicStream(request);
+      if (response) return response;
+    }
+
+    if (url.pathname.startsWith('/api/video/')) {
+      const response = await handleVideoRequest(request);
       if (response) return response;
     }
 

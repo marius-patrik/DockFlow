@@ -152,6 +152,7 @@ export const INTERNAL_TABLES = new Set([
   'diagrams',
   'blender_scenes',
   'presentations',
+  'sheet_workbooks',
   'cad_designs',
   'music_tracks',
   'music_playlists',

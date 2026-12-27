@@ -932,3 +932,10 @@ medians (`scripts/latency-check.ts`, 4x regression gate).
   attestation host-gated. Smoke verifies Yzomandias live. API restart
   + hard-reload to go live; ensure-stack should reinstall aria2/yt-dlp
   after VM replacement (TODO).
+- 2026-12-27 Sheet slice 1: panel `sheet` (Univer presets/sheets-core,
+  Patrik-approved; install risk-flag explicitly approved by Patrik),
+  server formula engine `src/server/sheet-calc.ts`, xlsx import/export
+  via ExcelJS `src/server/sheet-xlsx.ts`, Postgres `sheet_workbooks`,
+  `sheet.*` tRPC auto-projected as MCP tools, host-gated workspace
+  .xlsx open/save. Contract `docs/plans/sheet-app.md`, smoke
+  `scripts/sheet-smoke.ts`. API restart + db:push + hard-reload to go live.
