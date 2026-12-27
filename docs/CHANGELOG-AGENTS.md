@@ -2118,3 +2118,50 @@ Older entries: `docs/maintenance-log-archive.md`.
   procedure groups + one-function-per-file helpers in
   `src/server/music/`, router composition only in `music.ts`;
   behaviour identical (109 procedures, same names/order).
+- 2026-12-27 document styles slice (§2 Styles): built-in Quick Styles
+  catalogue as data (`src/lib/document/styles.ts`: paragraph + character
+  styles, based-on/next, recommended/quick flags), `styleId` paragraph
+  attr + `characterStyle` mark with direct formatting layered on top,
+  Style toolbar gallery, Styles sidebar pane (preview,
+  recommended/all/in-use), Word style shortcuts, Enter next-style,
+  clear style, select-all-instances highlight; Typst serializer emits
+  named `#dockflow-style-<id>` functions defined once per document and
+  the parser round-trips them. Unit tests 12/12 + typst compile
+  verified. Parity 47→53 checked / 736 remain.
+- 2026-12-27 document find slice (§2 Editing): Find/Replace/Go To
+  transient bar replacing the basic find bar (`DocumentFindBar.tsx`,
+  WysiwygEditor shrank ~80 lines): match highlighting + navigation
+  results with snippets/count, advanced options over the pure
+  `src/lib/document/find-replace.ts` engine (case, whole words,
+  prefix/suffix, Word wildcards with groups, sounds-like Soundex,
+  all word forms, ignore punctuation/white-space, ^ special codes,
+  formatting + style filters), replace one/all preserving marks
+  with ^& / \1 expansion, Go To kind picker with Word entry syntax
+  (page/section/line/bookmark/table/graphic/object/heading live;
+  footnote/endnote/field/equation/comment collect by name as those
+  node kinds land), Ctrl+F/H/G. EN/CS/SK strings. Unit tests 11/11
+  + i18n parity; parity 53→57 checked / 732 remain.
+- 2026-12-27 document editing slice (§2 Editing remainder): pure
+  `src/lib/document/autocorrect.ts` engine (capitalisation rules,
+  replacements + exceptions, math autocorrect + scripts, AutoText
+  expansion, word/sentence/paragraph ranges, formatting signature,
+  autoformat block patterns; unit tests 11/11) wired into
+  WysiwygEditor — AutoCorrect as you type, F8 extend selection,
+  Alt+drag rectangular selection (delete/copy), click-count
+  selection, multi-level undo dropdown with step labels, F4 repeat,
+  AutoFormat document command, and a transient Editing bar
+  (AutoCorrect toggles/exceptions/replacements, AutoText gallery +
+  save selection, Selection pane with show/hide/reorder). EN/CS/SK
+  strings; parity 57→67 checked / 722 remain (Dictate + Editor pane
+  entry remain in §2 Editing).
+- 2026-12-27: Document user styles (Word §2 Styles remainder):
+  document-owned custom styles + built-in overrides persist in
+  document state/mirror and round-trip through Typst via a
+  `dockflow-styles` marker comment (definitions emitted from the
+  merged catalogue); Styles pane gains inspector/reveal formatting
+  (Shift+F1), create-from-selection, Modify (based-on/next/size/
+  alignment/shortcut), manage (recommend order, restrict, reset),
+  update-to-match-selection and Organizer JSON export/import;
+  editor gallery/shortcuts/Find style filter are catalogue-aware;
+  EN/CS/SK strings; parity 67→74 checked / 715 remain (style sets
+  in §13 remain). Contract `docs/plans/document-user-styles.md`.

@@ -1,4 +1,5 @@
 import { DEFAULT_PAGE_SETUP, type PageSetup } from '@/lib/document-types';
+import type { DocumentStyle } from '@/lib/document/styles';
 import { useAppStore } from '@/store/app-store';
 import type { RouterInputs } from './trpc';
 
@@ -389,6 +390,8 @@ export interface DocumentStateData {
   source: string | null;
   pageSetup: DocumentPageSetup;
   comments: DocumentComment[];
+  /** User-defined styles + built-in overrides for this document. */
+  styles: DocumentStyle[];
   title: string;
   updatedAt: string;
 }

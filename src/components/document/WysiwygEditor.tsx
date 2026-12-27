@@ -7,7 +7,7 @@ import { TaskList } from '@tiptap/extension-task-list';
 import { TextAlign } from '@tiptap/extension-text-align';
 import { Typography } from '@tiptap/extension-typography';
 import type { Node as PMNode } from '@tiptap/pm/model';
-import { Plugin, PluginKey } from '@tiptap/pm/state';
+import { Plugin, PluginKey, TextSelection } from '@tiptap/pm/state';
 import { Decoration, DecorationSet } from '@tiptap/pm/view';
 import { type Editor, EditorContent, Extension, Mark, useEditor } from '@tiptap/react';
 import { StarterKit } from '@tiptap/starter-kit';
@@ -16,7 +16,6 @@ import {
   AlignLeftIcon,
   AlignRightIcon,
   BoldIcon,
-  ChevronDownIcon,
   ItalicIcon,
   LinkIcon,
   ListIcon,
@@ -51,11 +50,40 @@ import {
 import { type ReactNode, useCallback, useEffect, useRef, useState } from 'react';
 import { HexColorPicker } from 'react-colorful';
 import { useTranslation } from 'react-i18next';
+import { DocumentEditingBar } from '@/components/document/DocumentEditingBar';
+import {
+  DocumentFindBar,
+  type DocumentFindMode,
+  FindHighlightExtension,
+  findEditorMatches,
+} from '@/components/document/DocumentFindBar';
+import {
+  autoFormatDocument,
+  EditingHighlightExtension,
+  type EditingRange,
+  loadAutoCorrectOptions,
+  loadUserAutoText,
+  saveAutoCorrectOptions,
+  saveUserAutoText,
+  selectAllObjects,
+  selectSimilarFormatting,
+  setEditingHighlight,
+} from '@/components/document/document-editing';
 import { HoverAnimatedIcon, toolbarAnimatedIcon } from '@/components/pdf/animated-icon';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Slider } from '@/components/ui/slider';
 import type { PageSetup } from '@/lib/document';
+import {
+  type AutoCorrectOptions,
+  autoCorrectBeforeCursor,
+  EXTEND_LEVELS,
+  expandAutoText,
+  extendRangeAt,
+  paragraphRangeAt,
+  sentenceRangeAt,
+  wordRangeAt,
+} from '@/lib/document/autocorrect';
 import { type ChangeCaseMode, changeCase } from '@/lib/document/change-case';
 import {
   characterFormatStyle,
@@ -77,6 +105,7 @@ import {
   UNDERLINE_STYLES,
   type UnderlineStyle,
 } from '@/lib/document/character-format';
+import { DEFAULT_FIND_OPTIONS } from '@/lib/document/find-replace';
 import {
   BULLET_STYLES,
   BULLET_SYMBOLS,
@@ -112,6 +141,19 @@ import {
   type SortKeyType,
   sortIndices,
 } from '@/lib/document/sort-paragraphs';
+import {
+  type CapturedFormatting,
+  characterStyleCss,
+  customStyleCssRules,
+  type DocumentStyle,
+  documentStyle,
+  headingStyleId,
+  isUserStyleId,
+  normalizeStyleId,
+  paragraphStyleCss,
+  styleCatalogue,
+  styleShortcutMatches,
+} from '@/lib/document/styles';
 import type { ToolbarAction } from '@/lib/toolbar';
 import { useToolbarFocus } from '@/lib/toolbar-focus';
 import './document.css';
@@ -129,6 +171,11 @@ import './document.css';
 
 export interface WysiwygApi {
   editor: Editor;
+  applyParagraphStyle: (styleId: string) => void;
+  applyCharacterStyle: (styleId: string | null) => void;
+  currentParagraphStyleId: () => string;
+  /** Selection formatting for create/update style + inspector. */
+  captureFormatting: () => CapturedFormatting;
   findNext: (query: string) => boolean;
   selectQuote: (quote: string) => boolean;
   scrollToBlock: (blockIndex: number) => void;
@@ -145,6 +192,12 @@ interface Props {
   onReady: (api: WysiwygApi | null) => void;
   onAddComment: (quote: string) => void;
   onCounts: (words: number, characters: number) => void;
+  /** User-defined styles + built-in overrides for this document. */
+  customStyles: DocumentStyle[];
+  /** Shift+F1 reveal formatting: open the Styles pane inspector. */
+  onRevealFormatting: () => void;
+  /** Selection moved (inspector refresh). */
+  onSelectionChange: () => void;
 }
 
 const PAPER_WIDTH_CM: Record<PageSetup['paper'], number> = {
@@ -274,6 +327,39 @@ const TextColour = Mark.create({
   },
   parseHTML() {
     return [{ tag: 'span[style*="color"]' }];
+  },
+  renderHTML({ HTMLAttributes }) {
+    return ['span', HTMLAttributes, 0];
+  },
+});
+
+/** Character style (Word Home > Styles): named style on a run, stored
+ * as a mark so direct formatting layered inside it wins. Rendering is
+ * the resolved style CSS; data attr carries the id through HTML. */
+const CharacterStyleMark = Mark.create({
+  name: 'characterStyle',
+  addAttributes() {
+    return {
+      styleId: {
+        default: null,
+        parseHTML: (element: HTMLElement) => {
+          const raw = element.getAttribute('data-character-style');
+          return normalizeStyleId(raw, 'character') ?? (isUserStyleId(raw) ? raw : null);
+        },
+        renderHTML: (attributes: Record<string, unknown>) => {
+          const raw = attributes.styleId;
+          const styleId = normalizeStyleId(raw, 'character') ?? (isUserStyleId(raw) ? raw : null);
+          if (!styleId) return {};
+          const css = characterStyleCss(styleId);
+          return css
+            ? { 'data-character-style': styleId, style: css }
+            : { 'data-character-style': styleId };
+        },
+      },
+    };
+  },
+  parseHTML() {
+    return [{ tag: 'span[data-character-style]' }];
   },
   renderHTML({ HTMLAttributes }) {
     return ['span', HTMLAttributes, 0];
@@ -426,6 +512,7 @@ const HiddenText = capsMark('hiddenText', 'data-hidden-text', 'Mod-Shift-h');
  * Ctrl+M / Ctrl+Shift+M indent like Word.
  */
 const PARAGRAPH_FORMAT_ATTRS = [
+  'styleId',
   'lineSpacingMode',
   'lineSpacingMultiple',
   'lineSpacingPt',
@@ -455,6 +542,7 @@ const PARAGRAPH_FORMAT_ATTRS = [
   'tabStops',
 ] as const;
 const STRING_FORMAT_ATTRS = new Set([
+  'styleId',
   'lineSpacingMode',
   'shadingColor',
   'borderPreset',
@@ -486,7 +574,9 @@ const ParagraphFormatExtension = Extension.create({
             {
               default: null,
               parseHTML: (element: HTMLElement) => {
-                const raw = element.getAttribute(`data-${attr}`);
+                const raw = element.getAttribute(
+                  attr === 'styleId' ? 'data-style-id' : `data-${attr}`,
+                );
                 if (raw === null) return null;
                 if (attr === 'tabStops') {
                   try {
@@ -500,14 +590,22 @@ const ParagraphFormatExtension = Extension.create({
               },
               renderHTML: (attributes: Record<string, unknown>) => {
                 if (attributes[attr] === null || attributes[attr] === undefined) return {};
-                const style = paragraphFormatStyle(normalizeParagraphFormat(attributes));
+                // Style CSS first, direct paragraph formatting after
+                // it so direct formatting wins per property.
+                const style = [
+                  paragraphStyleCss(attributes.styleId),
+                  paragraphFormatStyle(normalizeParagraphFormat(attributes)),
+                ]
+                  .filter(Boolean)
+                  .join('; ');
                 const dir =
                   attributes.textDirection === 'rtl' || attributes.textDirection === 'ltr'
                     ? { dir: attributes.textDirection }
                     : {};
                 const raw =
                   attr === 'tabStops' ? JSON.stringify(attributes[attr]) : String(attributes[attr]);
-                return { [`data-${attr}`]: raw, style, ...dir };
+                const dataAttr = attr === 'styleId' ? 'data-style-id' : `data-${attr}`;
+                return { [dataAttr]: raw, style, ...dir };
               },
             },
           ]),
@@ -604,6 +702,46 @@ const FormattingMarksExtension = Extension.create({
   },
 });
 
+/** Select-all-instances highlight (Word Styles pane): ranges of the
+ * current style, view-only decorations cleared on the next edit. */
+const styleInstancesKey = new PluginKey<Array<{ from: number; to: number }>>(
+  'documentStyleInstances',
+);
+const StyleInstancesExtension = Extension.create({
+  name: 'styleInstances',
+  addProseMirrorPlugins() {
+    return [
+      new Plugin<Array<{ from: number; to: number }>>({
+        key: styleInstancesKey,
+        state: {
+          init: () => [],
+          apply: (tr, value) => {
+            const meta = tr.getMeta(styleInstancesKey) as
+              | Array<{ from: number; to: number }>
+              | undefined;
+            if (meta !== undefined) return meta;
+            return tr.docChanged ? [] : value;
+          },
+        },
+        props: {
+          decorations: (state) => {
+            const ranges = styleInstancesKey.getState(state) ?? [];
+            if (!ranges.length) return null;
+            return DecorationSet.create(
+              state.doc,
+              ranges.map((range) =>
+                Decoration.inline(range.from, range.to, {
+                  class: 'dockflow-doc-style-instance',
+                }),
+              ),
+            );
+          },
+        },
+      }),
+    ];
+  },
+});
+
 /**
  * List formatting attrs (bullet glyph library / custom symbol,
  * numbering format, legal multilevel) on bulletList + orderedList.
@@ -668,29 +806,17 @@ const clampZoom = (value: number) =>
 
 function findInEditor(editor: Editor, query: string, fromSelectionEnd = true): boolean {
   if (!query) return false;
-  const needle = query.toLowerCase();
-  const { doc, selection } = editor.state;
-  const start = fromSelectionEnd ? selection.to : 0;
-  let found: { from: number; to: number } | null = null;
-  let first: { from: number; to: number } | null = null;
-  doc.descendants((node, pos) => {
-    if (found || !node.isText || !node.text) return !found;
-    const haystack = node.text.toLowerCase();
-    let at = haystack.indexOf(needle);
-    while (at !== -1) {
-      const range = { from: pos + at, to: pos + at + needle.length };
-      if (!first) first = range;
-      if (range.from >= start) {
-        found = range;
-        return false;
-      }
-      at = haystack.indexOf(needle, at + 1);
-    }
-    return true;
-  });
-  const target = found ?? first;
+  const matches = findEditorMatches(editor, query, DEFAULT_FIND_OPTIONS);
+  if (!matches.length) return false;
+  const start = fromSelectionEnd ? editor.state.selection.to : 0;
+  const target = matches.find((match) => match.from >= start) ?? matches[0];
   if (!target) return false;
-  editor.chain().focus().setTextSelection(target).scrollIntoView().run();
+  editor
+    .chain()
+    .focus()
+    .setTextSelection({ from: target.from, to: Math.max(target.from, target.to) })
+    .scrollIntoView()
+    .run();
   return true;
 }
 
@@ -703,12 +829,36 @@ export function WysiwygEditor({
   onReady,
   onAddComment,
   onCounts,
+  customStyles,
+  onRevealFormatting,
+  onSelectionChange,
 }: Props) {
+  const catalogue = styleCatalogue(customStyles);
+  const catalogueRef = useRef(catalogue);
+  catalogueRef.current = catalogue;
+  const revealRef = useRef(onRevealFormatting);
+  revealRef.current = onRevealFormatting;
+  const selectionChangeRef = useRef(onSelectionChange);
+  selectionChangeRef.current = onSelectionChange;
   const { t } = useTranslation();
-  const [findOpen, setFindOpen] = useState(false);
-  const [findQuery, setFindQuery] = useState('');
-  const [replaceQuery, setReplaceQuery] = useState('');
-  const [findMiss, setFindMiss] = useState(false);
+  const [findMode, setFindMode] = useState<DocumentFindMode | null>(null);
+  const [editingOpen, setEditingOpen] = useState(false);
+  const [autoCorrectOptions, setAutoCorrectOptions] =
+    useState<AutoCorrectOptions>(loadAutoCorrectOptions);
+  const [userAutoText, setUserAutoText] = useState<Record<string, string>>(loadUserAutoText);
+  const [undoLabels, setUndoLabels] = useState<string[]>([]);
+  const autoCorrectRef = useRef(autoCorrectOptions);
+  autoCorrectRef.current = autoCorrectOptions;
+  const userAutoTextRef = useRef(userAutoText);
+  userAutoTextRef.current = userAutoText;
+  const extendRef = useRef<{ level: number; anchor: number }>({ level: -1, anchor: 0 });
+  const rectRangesRef = useRef<EditingRange[]>([]);
+  const lastEditRef = useRef<
+    | { kind: 'text'; text: string; marks: never[] }
+    | { kind: 'mark'; name: string; attrs: Record<string, unknown> }
+    | null
+  >(null);
+  const undoGroupRef = useRef<{ label: string; at: number }>({ label: '', at: 0 });
   const [linkOpen, setLinkOpen] = useState(false);
   const [showMarks, setShowMarks] = useState(false);
   const [sortHeaderRow, setSortHeaderRow] = useState(false);
@@ -749,6 +899,14 @@ export function WysiwygEditor({
   const [linkUrl, setLinkUrl] = useState('');
   const imageInputRef = useRef<HTMLInputElement | null>(null);
   const callbacks = useRef({ onChange, onCounts });
+  // Style actions are defined below the editor; the WysiwygApi handed
+  // to the panel delegates through this ref.
+  const styleActionsRef = useRef<{
+    applyParagraphStyle: (styleId: string) => void;
+    applyCharacterStyle: (styleId: string | null) => void;
+    currentParagraphStyleId: () => string;
+    captureFormatting: () => CapturedFormatting;
+  } | null>(null);
   callbacks.current = { onChange, onCounts };
 
   const editor = useEditor({
@@ -762,12 +920,16 @@ export function WysiwygEditor({
       SubscriptMark,
       SuperscriptMark,
       TextColour,
+      CharacterStyleMark,
       CharacterFormatMark,
       AllCaps,
       SmallCaps,
       HiddenText,
       ParagraphFormatExtension,
       FormattingMarksExtension,
+      StyleInstancesExtension,
+      FindHighlightExtension,
+      EditingHighlightExtension,
       ListFormatExtension,
       Image.configure({ allowBase64: true }),
       TableKit.configure({ table: { resizable: true } }),
@@ -779,6 +941,84 @@ export function WysiwygEditor({
     ],
     content: (initialDoc as never) ?? { type: 'doc', content: [{ type: 'paragraph' }] },
     editorProps: {
+      // AutoCorrect as you type: on a word-boundary trigger, correct
+      // the completed word (capitalisation, replacements, math).
+      handleTextInput: (view, from, to, text) => {
+        if (from !== to || !/^[\s.,;:!?)]$/.test(text)) return false;
+        const $from = view.state.doc.resolve(from);
+        if (!$from.parent.isTextblock) return false;
+        const before = $from.parent.textBetween(0, $from.parentOffset, undefined, '￼');
+        const edit = autoCorrectBeforeCursor(before, autoCorrectRef.current);
+        if (!edit) return false;
+        const start = from - edit.fromEnd;
+        const marks = view.state.doc.resolve(start).marks();
+        const tr = view.state.tr
+          .replaceWith(start, from, view.state.schema.text(edit.text, marks))
+          .setMeta('dockflow-autocorrect', true);
+        tr.setSelection(TextSelection.create(tr.doc, start + edit.text.length));
+        view.dispatch(tr);
+        return false;
+      },
+      handleDOMEvents: {
+        // Word click-count selection: double word, triple sentence,
+        // quadruple paragraph.
+        click: (view, event) => {
+          if (event.detail < 2 || event.altKey) return false;
+          const at = view.posAtCoords({ left: event.clientX, top: event.clientY });
+          if (!at) return false;
+          const $pos = view.state.doc.resolve(at.pos);
+          if (!$pos.parent.isTextblock) return false;
+          const blockText = $pos.parent.textBetween(0, $pos.parent.content.size, undefined, '￼');
+          const range =
+            event.detail === 2
+              ? wordRangeAt(blockText, $pos.parentOffset)
+              : event.detail === 3
+                ? sentenceRangeAt(blockText, $pos.parentOffset)
+                : paragraphRangeAt(blockText, $pos.parentOffset);
+          const start = $pos.start();
+          event.preventDefault();
+          view.dispatch(
+            view.state.tr.setSelection(
+              TextSelection.create(view.state.doc, start + range.from, start + range.to),
+            ),
+          );
+          view.focus();
+          return true;
+        },
+        // Rectangular selection: Alt+drag highlights one range per
+        // visual line; Delete removes them, Ctrl+C copies joined.
+        mousedown: (view, event) => {
+          if (!event.altKey) return false;
+          event.preventDefault();
+          const startX = event.clientX;
+          const startY = event.clientY;
+          const lineHeight = Number.parseFloat(getComputedStyle(view.dom).lineHeight) || 20;
+          const onMove = (move: MouseEvent) => {
+            const left = Math.min(startX, move.clientX);
+            const right = Math.max(startX, move.clientX);
+            const top = Math.min(startY, move.clientY);
+            const bottom = Math.max(startY, move.clientY);
+            const ranges: EditingRange[] = [];
+            for (let y = top; y <= bottom; y += lineHeight) {
+              const a = view.posAtCoords({ left, top: y });
+              const b = view.posAtCoords({ left: right, top: y });
+              if (a && b && a.pos !== b.pos) {
+                ranges.push({ from: Math.min(a.pos, b.pos), to: Math.max(a.pos, b.pos) });
+              }
+            }
+            rectRangesRef.current = ranges;
+            view.dispatch(view.state.tr.setMeta('documentEditingHighlight', ranges));
+          };
+          const onUp = () => {
+            window.removeEventListener('mousemove', onMove);
+            window.removeEventListener('mouseup', onUp);
+            view.focus();
+          };
+          window.addEventListener('mousemove', onMove);
+          window.addEventListener('mouseup', onUp);
+          return true;
+        },
+      },
       // Paste images/files straight into the document (data URLs; the
       // Image extension allows base64). Rich HTML/text paste keeps
       // Tiptap's default handling.
@@ -810,6 +1050,48 @@ export function WysiwygEditor({
         | undefined;
       if (storage) callbacks.current.onCounts(storage.words(), storage.characters());
     },
+    onSelectionUpdate: () => selectionChangeRef.current(),
+    onTransaction: ({ transaction: tr }) => {
+      if (!tr.docChanged || tr.getMeta('history$')) return;
+      // Undo-dropdown labels + F4 repeat source, from the steps.
+      let label = 'Edit';
+      for (const step of tr.steps) {
+        const record = step as unknown as Record<string, unknown>;
+        const slice = record.slice as
+          | {
+              content: {
+                textBetween: (f: number, t: number) => string;
+                size: number;
+                firstChild: { marks: never[] } | null;
+              };
+            }
+          | undefined;
+        const mark = record.mark as
+          | { type: { name: string }; attrs: Record<string, unknown> }
+          | undefined;
+        if (mark) {
+          label = 'Formatting';
+          lastEditRef.current = { kind: 'mark', name: mark.type.name, attrs: mark.attrs };
+        } else if (slice && slice.content.size > 0) {
+          const inserted = slice.content.textBetween(0, slice.content.size);
+          label = inserted && inserted.length <= 2 ? 'Typing' : 'Insert';
+          if (inserted && !tr.getMeta('dockflow-autocorrect')) {
+            lastEditRef.current = {
+              kind: 'text',
+              text: inserted,
+              marks: slice.content.firstChild?.marks ?? [],
+            };
+          }
+        } else {
+          label = 'Delete';
+        }
+      }
+      if (tr.getMeta('dockflow-autocorrect')) label = 'AutoCorrect';
+      const now = Date.now();
+      const grouped = undoGroupRef.current.label === label && now - undoGroupRef.current.at < 1000;
+      undoGroupRef.current = { label, at: now };
+      if (!grouped) setUndoLabels((labels) => [...labels.slice(-49), label]);
+    },
   });
 
   // biome-ignore lint/correctness/useExhaustiveDependencies: register once per editor instance; onReady identity is not a dependency
@@ -821,6 +1103,17 @@ export function WysiwygEditor({
     if (storage) callbacks.current.onCounts(storage.words(), storage.characters());
     onReady({
       editor,
+      applyParagraphStyle: (styleId) => styleActionsRef.current?.applyParagraphStyle(styleId),
+      applyCharacterStyle: (styleId) => styleActionsRef.current?.applyCharacterStyle(styleId),
+      currentParagraphStyleId: () => styleActionsRef.current?.currentParagraphStyleId() ?? 'normal',
+      captureFormatting: () =>
+        styleActionsRef.current?.captureFormatting() ?? {
+          paragraphStyleId: 'normal',
+          characterStyleId: null,
+          textAlign: null,
+          paragraph: {},
+          character: {},
+        },
       findNext: (query) => findInEditor(editor, query),
       selectQuote: (quote) => findInEditor(editor, quote, false),
       scrollToBlock: (blockIndex) => {
@@ -840,49 +1133,8 @@ export function WysiwygEditor({
   }, [editor]);
 
   useEffect(() => {
-    if (findSignal > 0) setFindOpen(true);
+    if (findSignal > 0) setFindMode('find');
   }, [findSignal]);
-
-  const runFind = useCallback(
-    (query: string) => {
-      if (!editor) return;
-      setFindMiss(query.trim() !== '' && !findInEditor(editor, query));
-    },
-    [editor],
-  );
-
-  const replaceOne = useCallback(() => {
-    if (!editor || !findQuery) return;
-    const { from, to } = editor.state.selection;
-    const selected = editor.state.doc.textBetween(from, to);
-    if (selected.toLowerCase() === findQuery.toLowerCase()) {
-      editor.chain().focus().insertContentAt({ from, to }, replaceQuery).run();
-    }
-    runFind(findQuery);
-  }, [editor, findQuery, replaceQuery, runFind]);
-
-  const replaceAll = useCallback(() => {
-    if (!editor || !findQuery) return;
-    const needle = findQuery.toLowerCase();
-    const ranges: Array<{ from: number; to: number }> = [];
-    editor.state.doc.descendants((node, pos) => {
-      if (!node.isText || !node.text) return true;
-      const haystack = node.text.toLowerCase();
-      let at = haystack.indexOf(needle);
-      while (at !== -1) {
-        ranges.push({ from: pos + at, to: pos + at + needle.length });
-        at = haystack.indexOf(needle, at + Math.max(1, needle.length));
-      }
-      return true;
-    });
-    // Replace back-to-front so earlier positions stay valid.
-    let chain = editor.chain().focus();
-    for (const range of [...ranges].reverse()) {
-      chain = chain.insertContentAt(range, replaceQuery);
-    }
-    chain.run();
-    setFindMiss(ranges.length === 0);
-  }, [editor, findQuery, replaceQuery]);
 
   const applyChangeCase = useCallback(
     (mode: ChangeCaseMode) => {
@@ -931,14 +1183,344 @@ export function WysiwygEditor({
     if (!editor) return;
     const dom = editor.view.dom;
     const onKeyDown = (event: KeyboardEvent) => {
+      // Rectangular selection: Delete removes, Ctrl+C copies lines.
+      if (rectRangesRef.current.length > 0) {
+        if (event.key === 'Delete' || event.key === 'Backspace') {
+          event.preventDefault();
+          let tr = editor.state.tr;
+          for (const range of [...rectRangesRef.current].reverse()) {
+            tr = tr.delete(range.from, range.to);
+          }
+          rectRangesRef.current = [];
+          editor.view.dispatch(tr.setMeta('documentEditingHighlight', []));
+          return;
+        }
+        if ((event.ctrlKey || event.metaKey) && event.code === 'KeyC') {
+          event.preventDefault();
+          const lines = rectRangesRef.current.map((range) =>
+            editor.state.doc.textBetween(range.from, range.to, ' '),
+          );
+          void navigator.clipboard?.writeText(lines.join('\n'));
+          return;
+        }
+        if (event.key === 'Escape') {
+          rectRangesRef.current = [];
+          setEditingHighlight(editor, []);
+          return;
+        }
+      }
+      // F8 extend selection (word → sentence → paragraph → document),
+      // Shift+F8 shrink, Escape cancel.
+      if (event.code === 'F8') {
+        event.preventDefault();
+        const extend = extendRef.current;
+        if (extend.level < 0) {
+          extend.anchor = editor.state.selection.from;
+          extend.level = 0;
+        } else {
+          extend.level = event.shiftKey
+            ? Math.max(0, extend.level - 1)
+            : Math.min(EXTEND_LEVELS.length - 1, extend.level + 1);
+        }
+        const level = EXTEND_LEVELS[extend.level] ?? 'word';
+        if (level === 'document') {
+          editor.chain().focus().selectAll().run();
+        } else {
+          const $anchor = editor.state.doc.resolve(extend.anchor);
+          const blockText = $anchor.parent.textBetween(
+            0,
+            $anchor.parent.content.size,
+            undefined,
+            '￼',
+          );
+          const range = extendRangeAt(blockText, $anchor.parentOffset, level);
+          const start = $anchor.start();
+          editor
+            .chain()
+            .focus()
+            .setTextSelection({ from: start + range.from, to: start + range.to })
+            .run();
+        }
+        return;
+      }
+      if (event.key === 'Escape') extendRef.current.level = -1;
+      // F3 expands the AutoText entry named before the cursor.
+      if (event.code === 'F3') {
+        event.preventDefault();
+        const { from, empty } = editor.state.selection;
+        if (!empty) return;
+        const $from = editor.state.doc.resolve(from);
+        const before = $from.parent.textBetween(0, $from.parentOffset, undefined, '￼');
+        const words = before.split(/\s+/).filter(Boolean);
+        for (let take = Math.min(4, words.length); take >= 1; take -= 1) {
+          const name = words.slice(-take).join(' ');
+          const expansion = expandAutoText(name, userAutoTextRef.current);
+          if (expansion !== null) {
+            editor
+              .chain()
+              .focus()
+              .insertContentAt({ from: from - name.length, to: from }, expansion)
+              .run();
+            break;
+          }
+        }
+        return;
+      }
+      // F4 repeats the last edit (typed text or formatting mark).
+      if (event.code === 'F4') {
+        event.preventDefault();
+        const last = lastEditRef.current;
+        if (!last) return;
+        if (last.kind === 'mark') {
+          editor.chain().focus().toggleMark(last.name, last.attrs).run();
+        } else {
+          const { from, to } = editor.state.selection;
+          const tr = editor.state.tr.replaceWith(
+            from,
+            to,
+            editor.state.schema.text(last.text, last.marks),
+          );
+          tr.setSelection(TextSelection.create(tr.doc, from + last.text.length));
+          editor.view.dispatch(tr);
+          editor.commands.focus();
+        }
+        return;
+      }
       if ((event.ctrlKey || event.metaKey) && event.shiftKey && event.code === 'Digit8') {
         event.preventDefault();
         toggleShowMarks();
+        return;
+      }
+      // Word Ctrl+F / Ctrl+H / Ctrl+G open the find bar in that mode.
+      if ((event.ctrlKey || event.metaKey) && !event.shiftKey && !event.altKey) {
+        const mode =
+          event.code === 'KeyF'
+            ? 'find'
+            : event.code === 'KeyH'
+              ? 'replace'
+              : event.code === 'KeyG'
+                ? 'goto'
+                : null;
+        if (mode) {
+          event.preventDefault();
+          setFindMode(mode);
+        }
       }
     };
     dom.addEventListener('keydown', onKeyDown);
     return () => dom.removeEventListener('keydown', onKeyDown);
   }, [editor, toggleShowMarks]);
+
+  // Word Styles: apply a named paragraph/character style. The style
+  // id is stored on the node/mark; direct formatting stays layered on
+  // top (Word cascade), nothing is baked in.
+  const currentParagraphStyleId = useCallback((): string => {
+    if (!editor) return 'normal';
+    const headingLevel = [1, 2, 3, 4, 5, 6].find((level) => editor.isActive('heading', { level }));
+    if (headingLevel) return headingStyleId(headingLevel);
+    return (
+      normalizeStyleId(
+        editor.getAttributes('paragraph').styleId,
+        'paragraph',
+        catalogueRef.current,
+      ) ?? 'normal'
+    );
+  }, [editor]);
+
+  const applyParagraphStyle = useCallback(
+    (styleId: string) => {
+      if (!editor) return;
+      const style = documentStyle(styleId, catalogueRef.current);
+      if (!style || style.kind !== 'paragraph') return;
+      const chain = editor.chain().focus();
+      if (editor.isActive('blockquote')) chain.lift('blockquote');
+      if (styleId.startsWith('heading-')) {
+        const level = Number(styleId.slice('heading-'.length)) as 1;
+        chain.setHeading({ level }).updateAttributes('heading', { styleId });
+      } else {
+        chain.setParagraph().updateAttributes('paragraph', { styleId });
+      }
+      chain.run();
+    },
+    [editor],
+  );
+
+  const applyCharacterStyle = useCallback(
+    (styleId: string | null) => {
+      if (!editor) return;
+      const chain = editor.chain().focus();
+      if (styleId === null) chain.unsetMark('characterStyle');
+      else if (normalizeStyleId(styleId, 'character', catalogueRef.current)) {
+        chain.setMark('characterStyle', { styleId });
+      }
+      chain.run();
+    },
+    [editor],
+  );
+
+  const captureFormatting = useCallback((): CapturedFormatting => {
+    const empty: CapturedFormatting = {
+      paragraphStyleId: 'normal',
+      characterStyleId: null,
+      textAlign: null,
+      paragraph: {},
+      character: {},
+    };
+    if (!editor) return empty;
+    const type = editor.isActive('heading') ? 'heading' : 'paragraph';
+    const attrs = editor.getAttributes(type) as Record<string, unknown>;
+    const paragraph: Record<string, unknown> = {};
+    for (const attr of PARAGRAPH_FORMAT_ATTRS) {
+      if (attr !== 'styleId' && attrs[attr] !== null && attrs[attr] !== undefined) {
+        paragraph[attr] = attrs[attr];
+      }
+    }
+    const format = normalizeCharacterFormat(editor.getAttributes('characterFormat'));
+    const formatPartial = Object.fromEntries(
+      Object.entries(format).filter(([, value]) => value !== null),
+    );
+    const colour = editor.getAttributes('textColour').color as string | undefined;
+    return {
+      paragraphStyleId: currentParagraphStyleId(),
+      characterStyleId: normalizeStyleId(
+        editor.getAttributes('characterStyle').styleId,
+        'character',
+        catalogueRef.current,
+      ),
+      textAlign: (attrs.textAlign as CapturedFormatting['textAlign']) ?? null,
+      paragraph: paragraph as CapturedFormatting['paragraph'],
+      character: {
+        ...(editor.isActive('bold') ? { bold: true } : {}),
+        ...(editor.isActive('italic') ? { italic: true } : {}),
+        ...(editor.isActive('underline') ? { underline: true } : {}),
+        ...(editor.isActive('allCaps') ? { allCaps: true } : {}),
+        ...(editor.isActive('smallCaps') ? { smallCaps: true } : {}),
+        ...(colour ? { color: colour } : {}),
+        ...(Object.keys(formatPartial).length ? { format: formatPartial } : {}),
+      },
+    };
+  }, [editor, currentParagraphStyleId]);
+
+  styleActionsRef.current = {
+    applyParagraphStyle,
+    applyCharacterStyle,
+    currentParagraphStyleId,
+    captureFormatting,
+  };
+
+  // Clear style / Normal reset: back to Normal, paragraph direct
+  // formatting and character style removed (character direct
+  // formatting stays; Clear All Formatting removes that too).
+  const clearStyle = useCallback(() => {
+    if (!editor) return;
+    const cleared = Object.fromEntries(PARAGRAPH_FORMAT_ATTRS.map((attr) => [attr, null]));
+    editor
+      .chain()
+      .focus()
+      .setParagraph()
+      .updateAttributes('paragraph', { ...cleared, styleId: 'normal', textAlign: null })
+      .unsetMark('characterStyle')
+      .run();
+  }, [editor]);
+
+  // Select all instances of the current style: highlight every block
+  // (or run, for a character style) carrying it and move to the first.
+  const selectStyleInstances = useCallback(() => {
+    if (!editor) return;
+    const characterStyleId = normalizeStyleId(
+      editor.getAttributes('characterStyle').styleId,
+      'character',
+      catalogueRef.current,
+    );
+    const ranges: Array<{ from: number; to: number }> = [];
+    if (characterStyleId) {
+      editor.state.doc.descendants((node, pos) => {
+        if (!node.isText || !node.text) return true;
+        const marked = node.marks.some(
+          (mark) => mark.type.name === 'characterStyle' && mark.attrs.styleId === characterStyleId,
+        );
+        if (marked) ranges.push({ from: pos, to: pos + node.text.length });
+        return false;
+      });
+    } else {
+      const styleId = currentParagraphStyleId();
+      editor.state.doc.descendants((node, pos) => {
+        if (node.type.name === 'paragraph' || node.type.name === 'heading') {
+          const nodeStyleId =
+            node.type.name === 'heading'
+              ? headingStyleId(Number(node.attrs.level ?? 1))
+              : (normalizeStyleId(node.attrs.styleId, 'paragraph', catalogueRef.current) ??
+                'normal');
+          if (nodeStyleId === styleId && node.content.size > 0) {
+            ranges.push({ from: pos + 1, to: pos + 1 + node.content.size });
+          }
+          return false;
+        }
+        return true;
+      });
+    }
+    if (!ranges.length) return;
+    const tr = editor.state.tr
+      .setMeta(styleInstancesKey, ranges)
+      .setSelection(TextSelection.create(editor.state.doc, ranges[0].from, ranges[0].to));
+    editor.view.dispatch(tr);
+    editor.commands.focus();
+  }, [editor, currentParagraphStyleId]);
+
+  // Word style shortcuts: Ctrl+Alt+1/2/3 headings, Ctrl+Shift+N
+  // Normal; Enter applies the style-for-following-paragraph.
+  useEffect(() => {
+    if (!editor) return;
+    const dom = editor.view.dom;
+    const onKeyDown = (event: KeyboardEvent) => {
+      const mod = event.ctrlKey || event.metaKey;
+      if (event.shiftKey && event.key === 'F1') {
+        event.preventDefault();
+        revealRef.current();
+        return;
+      }
+      for (const style of catalogueRef.current) {
+        if (styleShortcutMatches(style.shortcut, event)) {
+          event.preventDefault();
+          if (style.kind === 'paragraph') applyParagraphStyle(style.id);
+          else applyCharacterStyle(style.id);
+          return;
+        }
+      }
+      if (mod && event.altKey && ['Digit1', 'Digit2', 'Digit3'].includes(event.code)) {
+        event.preventDefault();
+        applyParagraphStyle(headingStyleId(Number(event.code.slice(-1))));
+        return;
+      }
+      if (mod && event.shiftKey && event.code === 'KeyN') {
+        event.preventDefault();
+        applyParagraphStyle('normal');
+        return;
+      }
+      if (
+        event.key === 'Enter' &&
+        !mod &&
+        !event.altKey &&
+        !event.shiftKey &&
+        editor.state.selection.empty &&
+        !editor.isActive('bulletList') &&
+        !editor.isActive('orderedList') &&
+        !editor.isActive('taskList') &&
+        !editor.isActive('table') &&
+        !editor.isActive('codeBlock') &&
+        !editor.isActive('blockquote')
+      ) {
+        const current = documentStyle(currentParagraphStyleId(), catalogueRef.current);
+        if (current?.next && current.next !== current.id) {
+          event.preventDefault();
+          editor.chain().focus().splitBlock().run();
+          applyParagraphStyle(current.next);
+        }
+      }
+    };
+    dom.addEventListener('keydown', onKeyDown);
+    return () => dom.removeEventListener('keydown', onKeyDown);
+  }, [editor, applyParagraphStyle, applyCharacterStyle, currentParagraphStyleId]);
 
   // Sort selected paragraphs (or the contiguous paragraph run at the
   // cursor), or table rows by their first cell when inside a table.
@@ -1021,40 +1603,45 @@ export function WysiwygEditor({
   const focusActions: ToolbarAction[] = editor
     ? (() => {
         const chain = () => editor.chain().focus();
-        const headingLevel = [1, 2, 3, 4, 5, 6].find((level) =>
-          editor.isActive('heading', { level }),
+        const currentStyleId = currentParagraphStyleId();
+        const currentCharacterStyleId = normalizeStyleId(
+          editor.getAttributes('characterStyle').styleId,
+          'character',
+          catalogue,
         );
-        const styleLabel = headingLevel
-          ? t('document.heading', { level: headingLevel, defaultValue: `Heading ${headingLevel}` })
-          : editor.isActive('blockquote')
-            ? t('document.quote', 'Quote')
-            : editor.isActive('codeBlock')
-              ? t('document.codeBlock', 'Code block')
-              : t('document.paragraph', 'Paragraph');
+        const styleLabel = editor.isActive('codeBlock')
+          ? t('document.codeBlock', 'Code block')
+          : (documentStyle(currentStyleId, catalogue)?.name ??
+            t('document.paragraph', 'Paragraph'));
+        const styleShortcuts: Record<string, string> = {
+          'heading-1': '⌃⌥1',
+          'heading-2': '⌃⌥2',
+          'heading-3': '⌃⌥3',
+          normal: '⌃⇧N',
+        };
         return [
           {
             id: 'document.style',
-            label: `${t('document.style', 'Paragraph style')}: ${styleLabel}`,
+            label: `${t('document.style', 'Style')}: ${styleLabel}`,
             submenu: [
+              // Quick Styles gallery: paragraph styles first, then
+              // character styles, then style commands.
+              ...catalogue
+                .filter((style) => style.kind === 'paragraph' && style.quickStyle && !style.hidden)
+                .map((style) => ({
+                  id: `document.style.${style.id}`,
+                  label: style.name,
+                  shortcut: style.shortcut ?? styleShortcuts[style.id],
+                  checked:
+                    currentStyleId === style.id &&
+                    !editor.isActive('blockquote') &&
+                    !editor.isActive('codeBlock'),
+                  onSelect: () => applyParagraphStyle(style.id),
+                })),
               {
-                id: 'document.style.paragraph',
-                label: t('document.paragraph', 'Paragraph'),
-                checked:
-                  !headingLevel && !editor.isActive('blockquote') && !editor.isActive('codeBlock'),
-                onSelect: () => chain().setParagraph().run(),
-              },
-              ...[1, 2, 3, 4, 5, 6].map((level) => ({
-                id: `document.style.h${level}`,
-                label: t('document.heading', { level, defaultValue: `Heading ${level}` }),
-                checked: headingLevel === level,
-                onSelect: () =>
-                  chain()
-                    .toggleHeading({ level: level as 1 })
-                    .run(),
-              })),
-              {
-                id: 'document.style.quote',
-                label: t('document.quote', 'Quote'),
+                id: 'document.style.blockquote',
+                label: t('document.blockQuote', 'Block quote'),
+                separatorBefore: true,
                 checked: editor.isActive('blockquote'),
                 onSelect: () => chain().toggleBlockquote().run(),
               },
@@ -1063,6 +1650,32 @@ export function WysiwygEditor({
                 label: t('document.codeBlock', 'Code block'),
                 checked: editor.isActive('codeBlock'),
                 onSelect: () => chain().toggleCodeBlock().run(),
+              },
+              ...catalogue
+                .filter((style) => style.kind === 'character' && style.quickStyle && !style.hidden)
+                .map((style, index) => ({
+                  id: `document.character-style.${style.id}`,
+                  label: `${t('document.characterStyle', 'Character')}: ${style.name}`,
+                  separatorBefore: index === 0,
+                  checked: currentCharacterStyleId === style.id,
+                  onSelect: () => applyCharacterStyle(style.id),
+                })),
+              {
+                id: 'document.character-style.none',
+                label: t('document.noCharacterStyle', 'No character style'),
+                checked: currentCharacterStyleId === null,
+                onSelect: () => applyCharacterStyle(null),
+              },
+              {
+                id: 'document.style.clear',
+                label: t('document.clearStyle', 'Clear style (Normal reset)'),
+                separatorBefore: true,
+                onSelect: () => clearStyle(),
+              },
+              {
+                id: 'document.style.select-instances',
+                label: t('document.selectStyleInstances', 'Select all instances of this style'),
+                onSelect: () => selectStyleInstances(),
               },
             ],
           },
@@ -2412,7 +3025,25 @@ export function WysiwygEditor({
             icon: toolbarAnimatedIcon(UndoIcon),
             shortcut: '⌘Z',
             separatorBefore: true,
-            onSelect: () => chain().undo().run(),
+            onSelect: () => {
+              chain().undo().run();
+              setUndoLabels((labels) => labels.slice(0, -1));
+            },
+            // Multi-level undo dropdown: undo N actions at once.
+            submenu: undoLabels.slice(-10).map((_, index, recent) => {
+              const count = index + 1;
+              const names = undoLabels.slice(-count).reverse().join(', ');
+              void recent;
+              return {
+                id: `edit.undo.${count}`,
+                label: `${t('document.undoActions', { count, defaultValue: `Undo ${count} actions` })}: ${names}`,
+                onSelect: () => {
+                  for (let i = 0; i < count; i += 1) editor.commands.undo();
+                  setUndoLabels((labels) => labels.slice(0, -count));
+                  editor.commands.focus();
+                },
+              };
+            }),
           },
           {
             id: 'edit.redo',
@@ -2420,6 +3051,56 @@ export function WysiwygEditor({
             icon: toolbarAnimatedIcon(RedoIcon),
             shortcut: '⇧⌘Z',
             onSelect: () => chain().redo().run(),
+          },
+          {
+            id: 'document.editing',
+            label: t('document.editing', 'Editing'),
+            separatorBefore: true,
+            submenu: [
+              {
+                id: 'document.editing.options',
+                label: t('document.editingOptions', 'AutoCorrect / AutoText / Selection…'),
+                checked: editingOpen,
+                onSelect: () => setEditingOpen((open) => !open),
+              },
+              {
+                id: 'document.editing.select-similar',
+                label: t('document.selectSimilar', 'Select text with similar formatting'),
+                onSelect: () => selectSimilarFormatting(editor),
+              },
+              {
+                id: 'document.editing.select-objects',
+                label: t('document.selectObjects', 'Select objects'),
+                onSelect: () => selectAllObjects(editor),
+              },
+              {
+                id: 'document.editing.extend',
+                label: t('document.extendSelection', 'Extend selection (F8)'),
+                shortcut: 'F8',
+                onSelect: () => {
+                  editor.commands.focus();
+                  editor.view.dom.dispatchEvent(
+                    new KeyboardEvent('keydown', { code: 'F8', bubbles: true }),
+                  );
+                },
+              },
+              {
+                id: 'document.editing.autoformat',
+                label: t('document.autoFormatDocument', 'AutoFormat document'),
+                onSelect: () => autoFormatDocument(editor, autoCorrectRef.current),
+              },
+              {
+                id: 'document.editing.repeat',
+                label: t('document.repeat', 'Repeat'),
+                shortcut: 'F4',
+                onSelect: () => {
+                  editor.commands.focus();
+                  editor.view.dom.dispatchEvent(
+                    new KeyboardEvent('keydown', { code: 'F4', bubbles: true }),
+                  );
+                },
+              },
+            ],
           },
           {
             id: 'document.zoom',
@@ -2523,63 +3204,32 @@ export function WysiwygEditor({
           </Button>
         </div>
       ) : null}
-      {findOpen ? (
-        <div className="flex h-9 shrink-0 items-center gap-1 border-b border-border bg-(--shell-background) px-2">
-          <Input
-            value={findQuery}
-            autoFocus
-            placeholder={t('document.findPlaceholder', 'Find…')}
-            className={`h-7 max-w-56 text-xs ${findMiss ? 'border-destructive' : ''}`}
-            onChange={(event) => {
-              setFindQuery(event.target.value);
-              setFindMiss(false);
-            }}
-            onKeyDown={(event) => {
-              if (event.key === 'Enter') runFind(findQuery);
-              if (event.key === 'Escape') setFindOpen(false);
-            }}
-          />
-          <Input
-            value={replaceQuery}
-            placeholder={t('document.replacePlaceholder', 'Replace with…')}
-            className="h-7 max-w-56 text-xs"
-            onChange={(event) => setReplaceQuery(event.target.value)}
-            onKeyDown={(event) => {
-              if (event.key === 'Enter') replaceOne();
-              if (event.key === 'Escape') setFindOpen(false);
-            }}
-          />
-          <Button
-            size="sm"
-            variant="ghost"
-            className="size-7 p-0"
-            aria-label={t('document.findNext', 'Find next')}
-            onClick={() => runFind(findQuery)}
-          >
-            <HoverAnimatedIcon icon={ChevronDownIcon} size={15} />
-          </Button>
-          <Button size="sm" variant="secondary" className="h-7 text-xs" onClick={replaceOne}>
-            {t('document.replace', 'Replace')}
-          </Button>
-          <Button size="sm" variant="secondary" className="h-7 text-xs" onClick={replaceAll}>
-            {t('document.replaceAll', 'Replace all')}
-          </Button>
-          {findMiss ? (
-            <span className="text-xs text-destructive">
-              {t('document.noResults', 'No results')}
-            </span>
-          ) : null}
-          <span className="flex-1" />
-          <Button
-            size="sm"
-            variant="ghost"
-            className="size-7 p-0"
-            aria-label={t('document.close', 'Close')}
-            onClick={() => setFindOpen(false)}
-          >
-            <HoverAnimatedIcon icon={XIcon} size={15} />
-          </Button>
-        </div>
+      {editingOpen && editor ? (
+        <DocumentEditingBar
+          editor={editor}
+          options={autoCorrectOptions}
+          onOptions={(options) => {
+            setAutoCorrectOptions(options);
+            saveAutoCorrectOptions(options);
+          }}
+          userAutoText={userAutoText}
+          onUserAutoText={(entries) => {
+            setUserAutoText(entries);
+            saveUserAutoText(entries);
+          }}
+          onAutoFormat={() => autoFormatDocument(editor, autoCorrectRef.current)}
+          onClose={() => setEditingOpen(false)}
+        />
+      ) : null}
+      {customStyles.length ? <style>{customStyleCssRules(customStyles)}</style> : null}
+      {findMode && editor ? (
+        <DocumentFindBar
+          editor={editor}
+          mode={findMode}
+          onModeChange={setFindMode}
+          onClose={() => setFindMode(null)}
+          customStyles={customStyles}
+        />
       ) : null}
       {toolBar === 'highlight' ? (
         <div className="flex shrink-0 flex-wrap items-start gap-3 border-b border-border bg-(--shell-background) px-2 py-2">

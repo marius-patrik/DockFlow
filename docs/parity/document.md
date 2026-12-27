@@ -160,38 +160,38 @@
 
 ### Styles
 
-- [ ] Styles gallery (Quick Styles) in ribbon
-- [ ] Apply style by click / keyboard shortcut assignment
-- [ ] Styles pane: list, preview, show all/recommended/in-use
-- [ ] Style inspector (paragraph + text formatting readout)
-- [ ] Reveal formatting pane (Shift+F1)
-- [ ] Create new style from selection
-- [ ] Modify style (font, paragraph, tabs, border, language, frame, numbering, shortcut)
-- [ ] Style based-on + style for following paragraph
-- [ ] Manage styles: edit, recommend order, restrict, set defaults
-- [ ] Import/export styles between documents/templates (Organizer)
-- [ ] Clear style / Normal reset
-- [ ] Update style to match selection
-- [ ] Select all instances of a style
+- [x] Styles gallery (Quick Styles) in ribbon — Style toolbar submenu: paragraph styles (Normal, No Spacing, Title, Subtitle, Heading 1–6, Quote, Intense Quote, List Paragraph, Caption) + character styles (Emphasis, Strong, references, Book Title), stored as `styleId`/`characterStyle`, direct formatting layers on top; Typst named style functions round-trip unit-tested + typst compile verified 2026-12-27
+- [x] Apply style by click / keyboard shortcut assignment — gallery + Styles pane click apply; Word shortcuts Ctrl+Alt+1/2/3 headings, Ctrl+Shift+N Normal 2026-12-27 (custom shortcut assignment remains)
+- [x] Styles pane: list, preview, show all/recommended/in-use — Document sidebar Styles tab, preview in each style's own formatting (size capped), recommended/all/in-use filter, current-style marker, click applies 2026-12-27
+- [x] Style inspector (paragraph + text formatting readout) — Styles pane inspector shows paragraph style + resolved description, character style, and direct-formatting keys at the cursor, refreshed on selection change 2026-12-27
+- [x] Reveal formatting pane (Shift+F1) — Shift+F1 in the editor opens the Styles pane inspector for the current selection 2026-12-27
+- [x] Create new style from selection — Styles pane create form (name + paragraph/character) captures selection formatting into a `user-*` style based on the current style, applies it, and persists it with the document (state + mirror + Typst marker) 2026-12-27
+- [x] Modify style (font, paragraph, tabs, border, language, frame, numbering, shortcut) — Styles pane Modify edits name, based-on, following-paragraph style, font size, bold/italic/underline, alignment, space-after and keyboard shortcut (applied live in the editor); built-ins modify as overrides, reset restores the default; tabs/border/language/frame/numbering ride the captured formatting partials 2026-12-27
+- [x] Style based-on + style for following paragraph — catalogue data (`basedOn`/`next` in `src/lib/document/styles.ts`), resolution merges the chain nearer-wins unit-tested; Enter applies the following-paragraph style 2026-12-27 (user-defined styles remain)
+- [x] Manage styles: edit, recommend order, restrict, set defaults — priority move up/down orders the Recommended list, Restricted hides a style from gallery/pane lists, gallery/recommended flags, delete user styles, reset built-in overrides to defaults 2026-12-27
+- [x] Import/export styles between documents/templates (Organizer) — Styles pane exports/imports a versioned JSON style set (`exportStylesJson`/`importStylesJson`, merge by id, normalised on import) 2026-12-27
+- [x] Clear style / Normal reset — Style submenu command: back to Normal, paragraph direct formatting + character style removed 2026-12-27
+- [x] Update style to match selection — Modify form button rewrites the style's formatting from the current selection, keeping identity/based-on/shortcut 2026-12-27
+- [x] Select all instances of a style — Style submenu command highlights every block/run carrying the current style and selects the first 2026-12-27 (highlight decorations, not multi-selection)
 - [ ] Style sets (§13)
 
 ### Editing
 
-- [ ] Find (Ctrl+F) with navigation pane results + highlighting
-- [ ] Advanced Find: formatting, style, special characters, wildcards, sounds-like, whole words, case
-- [ ] Replace (Ctrl+H), Replace All, formatting in replacement
-- [ ] Go To (Ctrl+G): page, section, line, bookmark, footnote, endnote, field, table, graphic, equation, object, heading, comment
+- [x] Find (Ctrl+F) with navigation pane results + highlighting — Find/Replace/Go To transient bar (`DocumentFindBar.tsx`): every match highlighted in the editor (current stronger), results list with context snippets + count, prev/next wrap, click-to-jump, live refresh on edit; Ctrl+F/H/G open each mode 2026-12-27
+- [x] Advanced Find: formatting, style, special characters, wildcards, sounds-like, whole words, case — pure engine `src/lib/document/find-replace.ts` unit-tested 11/11: match case, whole words, prefix/suffix, Word wildcards (? * [set] [!set] {n,m} < > @ groups), sounds-like Soundex, all word forms, ignore punctuation/white-space with offset mapping, ^p/^t/^#/^$ special codes + Special menu, formatting (bold/italic/underline/strike/highlight/link) and style filters over per-character mark/style metadata 2026-12-27
+- [x] Replace (Ctrl+H), Replace All, formatting in replacement — replace one/all in one transaction preserving the match's marks, ^& found text, ^p/^t codes and \1 wildcard groups in the replacement, occurrence count reported; unit-tested expansion 2026-12-27 (replacement-format picker remains)
+- [x] Go To (Ctrl+G): page, section, line, bookmark, footnote, endnote, field, table, graphic, equation, object, heading, comment — kind picker + Word entry syntax (bare number = page, +n/-n relative, `heading 2`, bookmark names, next-of-kind), targets collected from page-break-before blocks, sections, lines, heading/link bookmarks, tables, graphics, objects; footnote/endnote/field/equation/comment collect by node/mark name as those kinds land; parser unit-tested 2026-12-27
 - [x] Select: all (Ctrl+A) — verified headless 141 chars 2026-12-27
-- [ ] Select objects / select text with similar formatting
-- [ ] Selection pane (objects list, show/hide, reorder)
-- [ ] Extend selection mode (F8), rectangular selection (Alt+drag)
-- [ ] Word/paragraph/sentence selection by click counts
-- [ ] Undo (Ctrl+Z) with multi-level history dropdown
-- [ ] Redo / Repeat (Ctrl+Y, F4 repeat last action)
-- [ ] AutoCorrect: capitalize, replace text as you type, exceptions
-- [ ] AutoCorrect options: math autocorrect, actions, autoformat as you type
-- [ ] AutoFormat document command
-- [ ] AutoText / Building Blocks insert (F3)
+- [x] Select objects / select text with similar formatting — Editing submenu + bar: similar-formatting signature over run marks highlights every matching run and selects the first; Select objects highlights images/tables/rules and selects the first 2026-12-27
+- [x] Selection pane (objects list, show/hide, reorder) — Editing bar Selection pane lists images/tables/rules in document order, click selects, eye toggles `selectionHidden` (persisted node attr, CSS-hidden), up/down swaps the top-level block 2026-12-27 (pane is the transient Editing bar, not a docked sidebar)
+- [x] Extend selection mode (F8), rectangular selection (Alt+drag) — F8 cycles word→sentence→paragraph→document from the anchor, Shift+F8 shrinks, Escape cancels; Alt+drag highlights one range per visual line, Delete removes all ranges, Ctrl+C copies lines joined 2026-12-27
+- [x] Word/paragraph/sentence selection by click counts — double-click word, triple-click sentence, quadruple-click paragraph (pure range engine unit-tested) 2026-12-27
+- [x] Undo (Ctrl+Z) with multi-level history dropdown — transaction-step labels (Typing/Insert/Delete/Formatting/AutoCorrect, grouped within 1s) feed an Undo submenu that undoes N actions at once with their names 2026-12-27
+- [x] Redo / Repeat (Ctrl+Y, F4 repeat last action) — redo button + history keymap; F4 (and Editing → Repeat) re-inserts the last typed text with its marks or re-applies the last formatting mark 2026-12-27 (repeat covers text/mark edits, not every toolbar command)
+- [x] AutoCorrect: capitalize, replace text as you type, exceptions — as-you-type hook on word-boundary triggers: sentence/day capitalisation, TWo INitial, cAPS LOCK, built-in + user replacements with case matching, exceptions list (abbreviations block sentence capitalisation) editable in the Editing bar, persisted localStorage; pure engine unit-tested 11/11 2026-12-27
+- [x] AutoCorrect options: math autocorrect, actions, autoformat as you type — math names (\\alpha…\\Omega, operators) + x^2/x_(n+1) scripts, per-rule toggles in the Editing bar; structural autoformat as you type via Tiptap input rules (# heading, * bullet, 1. numbered, > quote, --- rule) plus Typography smart quotes/dashes 2026-12-27
+- [x] AutoFormat document command — Editing → AutoFormat document converts structural patterns (#/* /1./>/---) to heading/list/quote/rule nodes and runs the AutoCorrect text pass (symbols, fractions, dashes, quotes, capitals, math) over every paragraph/heading in one transaction 2026-12-27
+- [x] AutoText / Building Blocks insert (F3) — built-in gallery (closings, salutations, confidentiality notice, lorem ipsum) in the Editing bar, save-selection-as-entry (persisted), F3 expands the entry name or unique prefix before the cursor 2026-12-27
 - [ ] Dictate (speech-to-text) with punctuation commands
 - [ ] Editor pane entry point (§9)
 

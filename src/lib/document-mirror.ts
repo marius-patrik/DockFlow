@@ -33,6 +33,7 @@ const documentMirrorSchema = z.object({
       resolved: z.boolean(),
     }),
   ),
+  styles: z.array(z.unknown()).max(200).optional().default([]),
   title: z.string(),
   updatedAt: z.string(),
 });

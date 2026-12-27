@@ -1,0 +1,509 @@
+import { useRef, useState } from 'react';
+import { useTranslation } from 'react-i18next';
+import { Button } from '@/components/ui/button';
+import { Input } from '@/components/ui/input';
+import { Label } from '@/components/ui/label';
+import {
+  type CapturedFormatting,
+  characterStyleCss,
+  type DocumentStyle,
+  type DocumentStyleKind,
+  documentStyle,
+  exportStylesJson,
+  importStylesJson,
+  mergeImportedStyles,
+  normalizeCustomStyles,
+  paragraphStyleCss,
+  resolveDocumentStyle,
+  styleCatalogue,
+  styleDescription,
+  styleFromSelection,
+  styleUpdatedFromSelection,
+} from '@/lib/document/styles';
+
+/**
+ * Styles pane (Word Home > Styles): gallery list with preview,
+ * style inspector / reveal-formatting readout, create-from-selection,
+ * modify, update-to-match, manage (order, restrict, reset) and the
+ * Organizer (export/import style sets as JSON). Definitions are
+ * document data owned by the panel; this pane edits them through
+ * the pure engine in lib/document/styles.
+ */
+
+interface Props {
+  customStyles: DocumentStyle[];
+  onCustomStylesChange: (styles: DocumentStyle[]) => void;
+  stylesInUse: Set<string>;
+  currentStyleId: string;
+  onApplyStyle: (styleId: string, kind: DocumentStyleKind) => void;
+  captured: CapturedFormatting | null;
+}
+
+function cssTextToStyleObject(css: string): Record<string, string> {
+  return Object.fromEntries(
+    css
+      .split(';')
+      .map((part) => part.split(':').map((piece) => piece.trim()))
+      .filter(([name, value]) => name && value && !value.includes('!important'))
+      .map(([name, value]) => [
+        name.replace(/-([a-z])/g, (_, letter: string) => letter.toUpperCase()),
+        value,
+      ]),
+  );
+}
+
+const selectClass = 'h-7 w-full rounded-md border border-input bg-transparent px-1 text-xs';
+const labelClass = 'text-[11px]';
+
+export function DocumentStylesPane({
+  customStyles,
+  onCustomStylesChange,
+  stylesInUse,
+  currentStyleId,
+  onApplyStyle,
+  captured,
+}: Props) {
+  const { t } = useTranslation();
+  const [styleFilter, setStyleFilter] = useState<'recommended' | 'all' | 'in-use'>('recommended');
+  const [editingId, setEditingId] = useState<string | null>(null);
+  const [newName, setNewName] = useState('');
+  const [newKind, setNewKind] = useState<DocumentStyleKind>('paragraph');
+  const importRef = useRef<HTMLInputElement | null>(null);
+  const catalogue = styleCatalogue(customStyles);
+  const editing = editingId ? documentStyle(editingId, catalogue) : null;
+  const currentResolved = resolveDocumentStyle(currentStyleId, catalogue);
+  const characterResolved = captured?.characterStyleId
+    ? resolveDocumentStyle(captured.characterStyleId, catalogue)
+    : null;
+
+  const upsert = (style: DocumentStyle) => {
+    const rest = customStyles.filter((entry) => entry.id !== style.id);
+    onCustomStylesChange(normalizeCustomStyles([...rest, { ...style, custom: true }]));
+  };
+  const patch = (style: DocumentStyle, changes: Partial<DocumentStyle>) =>
+    upsert({ ...style, ...changes });
+  const remove = (styleId: string) =>
+    onCustomStylesChange(customStyles.filter((entry) => entry.id !== styleId));
+
+  const visible = catalogue
+    .filter((style) => {
+      if (styleFilter === 'all') return true;
+      if (style.hidden) return false;
+      return styleFilter === 'recommended' ? style.recommended : stylesInUse.has(style.id);
+    })
+    .sort((a, b) => (styleFilter === 'recommended' ? a.priority - b.priority : 0));
+
+  const directLines: string[] = [];
+  if (captured) {
+    const paragraphKeys = Object.keys(captured.paragraph);
+    if (paragraphKeys.length) directLines.push(`Paragraph direct: ${paragraphKeys.join(', ')}`);
+    const characterKeys = Object.keys(captured.character).filter((key) => key !== 'format');
+    const formatKeys = Object.keys(captured.character.format ?? {});
+    const all = [...characterKeys, ...formatKeys];
+    if (all.length) directLines.push(`Character direct: ${all.join(', ')}`);
+    if (captured.textAlign) directLines.push(`Alignment: ${captured.textAlign}`);
+  }
+
+  const downloadStyles = () => {
+    const blob = new Blob([exportStylesJson(customStyles)], { type: 'application/json' });
+    const url = URL.createObjectURL(blob);
+    const anchor = document.createElement('a');
+    anchor.href = url;
+    anchor.download = 'document-styles.json';
+    anchor.click();
+    URL.revokeObjectURL(url);
+  };
+
+  return (
+    <div className="grid gap-2 p-1">
+      {/* Style inspector / reveal formatting (Shift+F1). */}
+      <div className="grid gap-0.5 rounded-md border border-border p-2 text-[11px]">
+        <span className="font-medium">
+          {t('document.styleInspector', 'Style inspector')}
+          {currentResolved ? `: ${currentResolved.style.name}` : ''}
+        </span>
+        {currentResolved
+          ? styleDescription(currentResolved).map((line) => (
+              <span key={line} className="opacity-70">
+                {line}
+              </span>
+            ))
+          : null}
+        {characterResolved ? (
+          <span className="opacity-70">
+            {t('document.characterStyle', 'Character')}: {characterResolved.style.name}
+            {styleDescription(characterResolved).length
+              ? ` — ${styleDescription(characterResolved).join('; ')}`
+              : ''}
+          </span>
+        ) : null}
+        {directLines.map((line) => (
+          <span key={line} className="opacity-70">
+            {line}
+          </span>
+        ))}
+        {!directLines.length ? (
+          <span className="opacity-50">
+            {t('document.noDirectFormatting', 'No direct formatting at the cursor.')}
+          </span>
+        ) : null}
+      </div>
+
+      <select
+        className={selectClass}
+        value={styleFilter}
+        aria-label={t('document.styleFilter', 'Show styles')}
+        onChange={(event) => setStyleFilter(event.target.value as 'recommended' | 'all' | 'in-use')}
+      >
+        <option value="recommended">{t('document.stylesRecommended', 'Recommended')}</option>
+        <option value="all">{t('document.stylesAll', 'All styles')}</option>
+        <option value="in-use">{t('document.stylesInUse', 'In use')}</option>
+      </select>
+
+      <div className="grid gap-0.5">
+        {visible.map((style) => {
+          const resolved = resolveDocumentStyle(style.id, catalogue);
+          const sizePt = resolved?.character.format.fontSizePt ?? null;
+          const previewCss = [
+            style.kind === 'paragraph'
+              ? paragraphStyleCss(style.id, catalogue)
+              : characterStyleCss(style.id, catalogue),
+            sizePt && sizePt > 15 ? 'font-size: 15pt' : '',
+            'margin: 0',
+          ]
+            .filter(Boolean)
+            .join('; ');
+          return (
+            <div
+              key={style.id}
+              className={`flex w-full items-baseline gap-1 rounded-md px-1 py-0.5 hover:bg-(--shell-accent) hover:text-(--shell-accent-foreground) ${
+                style.id === currentStyleId ? 'bg-(--shell-accent)' : ''
+              } ${style.hidden ? 'opacity-50' : ''}`}
+            >
+              <button
+                type="button"
+                className="flex min-w-0 flex-1 items-baseline gap-2 px-1 py-0.5 text-left"
+                onClick={() => onApplyStyle(style.id, style.kind)}
+              >
+                <span className="min-w-0 flex-1 truncate" style={cssTextToStyleObject(previewCss)}>
+                  {style.name}
+                  {style.custom ? ' *' : ''}
+                </span>
+                <span className="shrink-0 text-[10px] opacity-50">
+                  {style.kind === 'paragraph' ? '¶' : 'a'}
+                </span>
+              </button>
+              <Button
+                size="sm"
+                variant="ghost"
+                className="h-6 shrink-0 px-1 text-[10px]"
+                onClick={() => setEditingId(editingId === style.id ? null : style.id)}
+              >
+                {t('document.modifyStyle', 'Modify')}
+              </Button>
+            </div>
+          );
+        })}
+        {styleFilter === 'in-use' && stylesInUse.size === 0 ? (
+          <p className="p-2 text-xs opacity-60">
+            {t('document.noStylesInUse', 'No styles in use yet.')}
+          </p>
+        ) : null}
+      </div>
+
+      {/* Create new style from selection. */}
+      <div className="grid gap-1.5 rounded-md border border-border p-2">
+        <span className="text-[11px] font-medium">
+          {t('document.createStyle', 'Create style from selection')}
+        </span>
+        <Input
+          value={newName}
+          className="h-7 text-xs"
+          placeholder={t('document.styleName', 'Style name')}
+          onChange={(event) => setNewName(event.target.value)}
+        />
+        <div className="flex gap-1">
+          <select
+            className={selectClass}
+            value={newKind}
+            aria-label={t('document.styleKind', 'Style type')}
+            onChange={(event) => setNewKind(event.target.value as DocumentStyleKind)}
+          >
+            <option value="paragraph">{t('document.paragraphStyle', 'Paragraph')}</option>
+            <option value="character">{t('document.characterStyle', 'Character')}</option>
+          </select>
+          <Button
+            size="sm"
+            className="h-7 shrink-0 text-xs"
+            disabled={!newName.trim() || !captured}
+            onClick={() => {
+              if (!captured) return;
+              const made = styleFromSelection(
+                newName,
+                newKind,
+                captured,
+                customStyles,
+                Math.random().toString(36).slice(2, 8),
+              );
+              onCustomStylesChange(normalizeCustomStyles([...customStyles, made]));
+              setEditingId(made.id);
+              setNewName('');
+              onApplyStyle(made.id, made.kind);
+            }}
+          >
+            {t('document.create', 'Create')}
+          </Button>
+        </div>
+      </div>
+
+      {/* Modify / manage the selected style. */}
+      {editing ? (
+        <div className="grid gap-1.5 rounded-md border border-border p-2">
+          <span className="text-[11px] font-medium">
+            {t('document.modifyStyle', 'Modify')}: {editing.name}
+            {editing.custom ? '' : ` (${t('document.builtinStyle', 'built-in')})`}
+          </span>
+          <div className="grid gap-1">
+            <Label className={labelClass}>{t('document.styleName', 'Style name')}</Label>
+            <Input
+              value={editing.name}
+              className="h-7 text-xs"
+              onChange={(event) => patch(editing, { name: event.target.value })}
+            />
+          </div>
+          <div className="grid grid-cols-2 gap-1.5">
+            <div className="grid gap-1">
+              <Label className={labelClass}>{t('document.styleBasedOn', 'Based on')}</Label>
+              <select
+                className={selectClass}
+                value={editing.basedOn ?? ''}
+                onChange={(event) => patch(editing, { basedOn: event.target.value || null })}
+              >
+                <option value="">{t('document.none', 'None')}</option>
+                {catalogue
+                  .filter((style) => style.kind === editing.kind && style.id !== editing.id)
+                  .map((style) => (
+                    <option key={style.id} value={style.id}>
+                      {style.name}
+                    </option>
+                  ))}
+              </select>
+            </div>
+            {editing.kind === 'paragraph' ? (
+              <div className="grid gap-1">
+                <Label className={labelClass}>
+                  {t('document.styleNext', 'Style for following paragraph')}
+                </Label>
+                <select
+                  className={selectClass}
+                  value={editing.next ?? 'normal'}
+                  onChange={(event) => patch(editing, { next: event.target.value })}
+                >
+                  {catalogue
+                    .filter((style) => style.kind === 'paragraph')
+                    .map((style) => (
+                      <option key={style.id} value={style.id}>
+                        {style.name}
+                      </option>
+                    ))}
+                </select>
+              </div>
+            ) : null}
+            <div className="grid gap-1">
+              <Label className={labelClass}>{t('document.fontSize', 'Font size (pt)')}</Label>
+              <Input
+                type="number"
+                min={1}
+                max={1638}
+                className="h-7 text-xs"
+                value={editing.character.format?.fontSizePt ?? ''}
+                onChange={(event) =>
+                  patch(editing, {
+                    character: {
+                      ...editing.character,
+                      format: {
+                        ...editing.character.format,
+                        fontSizePt: event.target.value ? Number(event.target.value) : undefined,
+                      },
+                    },
+                  })
+                }
+              />
+            </div>
+            <div className="grid gap-1">
+              <Label className={labelClass}>{t('document.styleShortcut', 'Shortcut')}</Label>
+              <Input
+                className="h-7 text-xs"
+                placeholder="Mod-Alt-5"
+                value={editing.shortcut ?? ''}
+                onChange={(event) =>
+                  patch(editing, { shortcut: event.target.value.trim() || null })
+                }
+              />
+            </div>
+            {editing.kind === 'paragraph' ? (
+              <>
+                <div className="grid gap-1">
+                  <Label className={labelClass}>{t('document.alignment', 'Alignment')}</Label>
+                  <select
+                    className={selectClass}
+                    value={editing.textAlign ?? ''}
+                    onChange={(event) =>
+                      patch(editing, {
+                        textAlign: (event.target.value || null) as DocumentStyle['textAlign'],
+                      })
+                    }
+                  >
+                    <option value="">{t('document.inherit', 'Inherit')}</option>
+                    <option value="left">{t('document.alignLeft', 'Left')}</option>
+                    <option value="center">{t('document.alignCenter', 'Center')}</option>
+                    <option value="right">{t('document.alignRight', 'Right')}</option>
+                    <option value="justify">{t('document.alignJustify', 'Justify')}</option>
+                  </select>
+                </div>
+                <div className="grid gap-1">
+                  <Label className={labelClass}>
+                    {t('document.spaceAfter', 'Space after (pt)')}
+                  </Label>
+                  <Input
+                    type="number"
+                    min={0}
+                    max={500}
+                    className="h-7 text-xs"
+                    value={editing.paragraph.spaceAfterPt ?? ''}
+                    onChange={(event) =>
+                      patch(editing, {
+                        paragraph: {
+                          ...editing.paragraph,
+                          spaceAfterPt: event.target.value ? Number(event.target.value) : undefined,
+                        },
+                      })
+                    }
+                  />
+                </div>
+              </>
+            ) : null}
+          </div>
+          <div className="flex flex-wrap gap-x-3 gap-y-1 text-xs">
+            {(
+              [
+                ['bold', t('document.bold', 'Bold')],
+                ['italic', t('document.italic', 'Italic')],
+                ['underline', t('document.underline', 'Underline')],
+              ] as const
+            ).map(([key, label]) => (
+              <label key={key} className="flex items-center gap-1">
+                <input
+                  type="checkbox"
+                  checked={editing.character[key] === true}
+                  onChange={(event) =>
+                    patch(editing, {
+                      character: { ...editing.character, [key]: event.target.checked },
+                    })
+                  }
+                />
+                {label}
+              </label>
+            ))}
+            {(
+              [
+                ['quickStyle', t('document.styleInGallery', 'In gallery')],
+                ['recommended', t('document.stylesRecommended', 'Recommended')],
+                ['hidden', t('document.styleRestricted', 'Restricted (hidden)')],
+              ] as const
+            ).map(([key, label]) => (
+              <label key={key} className="flex items-center gap-1">
+                <input
+                  type="checkbox"
+                  checked={editing[key]}
+                  onChange={(event) => patch(editing, { [key]: event.target.checked })}
+                />
+                {label}
+              </label>
+            ))}
+          </div>
+          <div className="flex flex-wrap gap-1">
+            <Button
+              size="sm"
+              variant="secondary"
+              className="h-7 text-xs"
+              disabled={!captured}
+              onClick={() => {
+                if (captured) upsert(styleUpdatedFromSelection(editing, captured));
+              }}
+            >
+              {t('document.updateStyleToMatch', 'Update to match selection')}
+            </Button>
+            <Button
+              size="sm"
+              variant="ghost"
+              className="h-7 text-xs"
+              onClick={() => patch(editing, { priority: Math.max(0, editing.priority - 10) })}
+            >
+              {t('document.moveUp', 'Move up')}
+            </Button>
+            <Button
+              size="sm"
+              variant="ghost"
+              className="h-7 text-xs"
+              onClick={() => patch(editing, { priority: editing.priority + 10 })}
+            >
+              {t('document.moveDown', 'Move down')}
+            </Button>
+            {editing.custom ? (
+              <Button
+                size="sm"
+                variant="ghost"
+                className="h-7 text-xs"
+                onClick={() => {
+                  remove(editing.id);
+                  setEditingId(null);
+                }}
+              >
+                {editing.id.startsWith('user-')
+                  ? t('document.deleteStyle', 'Delete style')
+                  : t('document.resetStyle', 'Reset to default')}
+              </Button>
+            ) : null}
+          </div>
+        </div>
+      ) : null}
+
+      {/* Organizer: export / import style sets. */}
+      <div className="flex gap-1">
+        <Button
+          size="sm"
+          variant="secondary"
+          className="h-7 flex-1 text-xs"
+          disabled={!customStyles.length}
+          onClick={downloadStyles}
+        >
+          {t('document.exportStyles', 'Export styles')}
+        </Button>
+        <Button
+          size="sm"
+          variant="secondary"
+          className="h-7 flex-1 text-xs"
+          onClick={() => importRef.current?.click()}
+        >
+          {t('document.importStyles', 'Import styles')}
+        </Button>
+        <input
+          ref={importRef}
+          type="file"
+          accept="application/json,.json"
+          className="hidden"
+          onChange={(event) => {
+            const file = event.target.files?.[0];
+            event.target.value = '';
+            if (!file) return;
+            void file.text().then((text) => {
+              const imported = importStylesJson(text);
+              if (imported) onCustomStylesChange(mergeImportedStyles(customStyles, imported));
+            });
+          }}
+        />
+      </div>
+    </div>
+  );
+}

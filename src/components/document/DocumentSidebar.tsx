@@ -1,4 +1,4 @@
-import { BookTextIcon, MessageSquareIcon, SettingsIcon } from 'lucide-animated';
+import { BookTextIcon, LayersIcon, MessageSquareIcon, SettingsIcon } from 'lucide-animated';
 import { Check, Trash2 } from 'lucide-react';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
@@ -9,7 +9,9 @@ import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Textarea } from '@/components/ui/textarea';
 import type { DocumentComment, PageSetup } from '@/lib/document';
+import type { CapturedFormatting, DocumentStyle, DocumentStyleKind } from '@/lib/document/styles';
 import type { OutlineEntry } from '@/lib/document-outline';
+import { DocumentStylesPane } from './DocumentStylesPane';
 
 /**
  * App sidebar for the Document panel (outline / comments / page setup),
@@ -17,7 +19,7 @@ import type { OutlineEntry } from '@/lib/document-outline';
  * tab row, accent hover rows.
  */
 
-export type DocumentSidebarTab = 'outline' | 'comments' | 'page';
+export type DocumentSidebarTab = 'outline' | 'styles' | 'comments' | 'page';
 
 interface Props {
   tab: DocumentSidebarTab;
@@ -34,6 +36,14 @@ interface Props {
   onCommentDelete: (id: string) => void;
   pageSetup: PageSetup;
   onPageSetup: (setup: PageSetup) => void;
+  /** Style ids present in the document (Styles pane "in use" filter). */
+  stylesInUse: Set<string>;
+  /** Paragraph style at the cursor, for the current-style marker. */
+  currentStyleId: string;
+  onApplyStyle: (styleId: string, kind: DocumentStyleKind) => void;
+  customStyles: DocumentStyle[];
+  onCustomStylesChange: (styles: DocumentStyle[]) => void;
+  capturedFormatting: CapturedFormatting | null;
 }
 
 export function DocumentSidebar({
@@ -51,11 +61,18 @@ export function DocumentSidebar({
   onCommentDelete,
   pageSetup,
   onPageSetup,
+  stylesInUse,
+  currentStyleId,
+  onApplyStyle,
+  customStyles,
+  onCustomStylesChange,
+  capturedFormatting,
 }: Props) {
   const { t } = useTranslation();
   const [draft, setDraft] = useState('');
   const tabs: Array<{ id: DocumentSidebarTab; label: string; icon: typeof BookTextIcon }> = [
     { id: 'outline', label: t('document.outline', 'Outline'), icon: BookTextIcon },
+    { id: 'styles', label: t('document.styles', 'Styles'), icon: LayersIcon },
     { id: 'comments', label: t('document.comments', 'Comments'), icon: MessageSquareIcon },
     { id: 'page', label: t('document.pageSetup', 'Page'), icon: SettingsIcon },
   ];
@@ -107,6 +124,17 @@ export function DocumentSidebar({
               </button>
             ))
           )
+        ) : null}
+
+        {tab === 'styles' ? (
+          <DocumentStylesPane
+            customStyles={customStyles}
+            onCustomStylesChange={onCustomStylesChange}
+            stylesInUse={stylesInUse}
+            currentStyleId={currentStyleId}
+            onApplyStyle={onApplyStyle}
+            captured={capturedFormatting}
+          />
         ) : null}
 
         {tab === 'comments' ? (
