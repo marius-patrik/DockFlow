@@ -82,6 +82,15 @@ export async function createDockflowMcpServer(ctx: Context): Promise<McpServer> 
   resource('active-repo', 'dockflow://state/active-repo', 'Active repo', () =>
     call('dockflow_repos_active'),
   );
+  resource('music-now-playing', 'dockflow://state/music/now-playing', 'Music now playing', () =>
+    call('dockflow_music_nowPlaying'),
+  );
+  resource('music-queue', 'dockflow://state/music/queue', 'Music queue', () =>
+    call('dockflow_music_queue'),
+  );
+  resource('music-stats', 'dockflow://state/music/stats', 'Music library stats', () =>
+    call('dockflow_music_statistics'),
+  );
   resource('panels', 'dockflow://state/panels', 'Panel catalogue', async () => PANEL_CATALOGUE);
   resource('tools', 'dockflow://state/tools', 'Tool index', async () =>
     (await getToolRegistry()).map((tool) => ({
@@ -144,6 +153,41 @@ export async function createDockflowMcpServer(ctx: Context): Promise<McpServer> 
       'Give me a brief: setup status (dockflow://state/setup), working-tree state ' +
       '(dockflow_git_status), and unread GitHub notifications ' +
       '(dockflow_integrations_githubNotifications). Flag anything needing action first.',
+  );
+
+  prompt(
+    'dockflow_music_build_playlist',
+    'Build a smart playlist from a mood, activity or description.',
+    { request: z.string().describe('What the playlist is for, e.g. "calm focus, lossless"') },
+    ({ request }) =>
+      `Build me a smart playlist for: ${request}\n` +
+      'Call dockflow_music_smartPlaylistFromText with create=false first and show me the ' +
+      'parsed rules, explanations and match count. If the count is zero, broaden the ' +
+      'request (check dockflow://state/music/stats for what the library holds) and preview ' +
+      'again. Only create it (create=true) after I approve the preview, then offer to play ' +
+      'it with dockflow_music_playTracks.',
+  );
+  prompt(
+    'dockflow_music_rediscover',
+    'Rediscover forgotten favourites and never-played tracks.',
+    {},
+    () =>
+      'Help me rediscover my library: read dockflow://state/music/stats, then preview ' +
+      '"favourites not played in 90 days" and "never played" with ' +
+      'dockflow_music_smartPlaylistFromText (create=false). Summarise what you found with ' +
+      'counts and a few example tracks (dockflow_music_globalSearch), and ask before ' +
+      'creating or playing anything.',
+  );
+  prompt(
+    'dockflow_music_focus_mix',
+    'A focus-friendly mix from my library, queued ready to play.',
+    { minutes: z.string().optional().describe('Rough length in minutes, optional') },
+    ({ minutes }) =>
+      `Queue a focus mix${minutes ? ` of about ${minutes} minutes` : ''} from my library: ` +
+      'preview "calm focus tracks" with dockflow_music_smartPlaylistFromText, widen to ' +
+      '"low energy" if too few match, then dockflow_music_playTracks with the matched ' +
+      'track ids. Tell me what is playing (dockflow://state/music/now-playing) and how ' +
+      'to pause it (dockflow_music_playbackControl).',
   );
 
   return server;

@@ -18,7 +18,7 @@ import {
   portableExportPaths,
 } from '../lib/music-offline';
 import { evaluateSmartPlaylist, parseSmartPlaylistRules } from '../lib/music-smart-playlist';
-import { protectedProcedure, requireDb } from './procedure';
+import { hostProcedure, protectedProcedure, requireDb } from './procedure';
 
 /**
  * Music slice 19: offline & downloads. The server resolves download
@@ -209,8 +209,13 @@ export const musicOfflineProcedures = {
     };
   }),
 
-  /** Empty the server transcode cache (originals are untouched). */
-  clearTranscodeCache: protectedProcedure.mutation(async () => {
+  /**
+   * Empty the server transcode cache (originals are untouched). The
+   * cache is shared across accounts, so clearing it is host-gated
+   * like the other filesystem/download operations (importFromHost,
+   * uploadToLibrary, acquireFromLink).
+   */
+  clearTranscodeCache: hostProcedure.mutation(async () => {
     const before = await directoryUsage(TRANSCODE_CACHE_DIR);
     await rm(TRANSCODE_CACHE_DIR, { recursive: true, force: true });
     await mkdir(TRANSCODE_CACHE_DIR, { recursive: true });

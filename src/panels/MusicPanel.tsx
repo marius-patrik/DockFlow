@@ -9,6 +9,7 @@ import {
   MonitorPlay,
   Music2,
   Pause,
+  Pencil,
   Play,
   Plus,
   Repeat,
@@ -25,6 +26,7 @@ import {
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { MusicAnalysisView } from '@/components/music/music-analysis-view';
+import { MusicAutomationView } from '@/components/music/music-automation-view';
 import { MusicAutomixView } from '@/components/music/music-automix-view';
 import { MusicCreationView } from '@/components/music/music-creation-view';
 import { MusicDevicesView } from '@/components/music/music-devices-view';
@@ -56,18 +58,8 @@ import { SignInRequired } from '@/components/PanelStates';
 import { toast } from '@/components/ui/toast';
 import { useSession } from '@/lib/auth-client';
 import { makeContextItem, sendItemsToComposer } from '@/lib/context-bus';
+import { ctxAttrs, useContextActions } from '@/lib/context-target';
 import { useKeyCommand } from '@/lib/keybindings';
-import {
-  buildMusicOmnibarSuggestions,
-  MUSIC_COMMANDS,
-  type MusicShellCommand,
-  musicContextBody,
-  nextRepeatMode,
-  parseMusicOmnibarCommand,
-  publishMusicNowPlaying,
-  registerMusicShellHandler,
-} from '@/lib/music-shell';
-import { useOmnibarContribution } from '@/lib/omnibar';
 import { activeLyricIndex, parseSyncedLyrics } from '@/lib/music-library';
 import {
   type AbLoop,
@@ -94,10 +86,31 @@ import {
   musicStreamUrl,
   resolveMusicSettings,
 } from '@/lib/music-settings';
+import {
+  buildMusicOmnibarSuggestions,
+  MUSIC_COMMANDS,
+  type MusicFocusTarget,
+  type MusicPlaybackRequest,
+  type MusicShellCommand,
+  type MusicTargetKind,
+  musicContextBody,
+  musicContextType,
+  musicTargetActionIds,
+  musicTargetFromPayload,
+  musicTargetKey,
+  musicTargetPayload,
+  nextRepeatMode,
+  parseMusicOmnibarCommand,
+  publishMusicNowPlaying,
+  registerMusicPlaybackHandler,
+  registerMusicShellHandler,
+} from '@/lib/music-shell';
 import { parseSmartPlaylistRules } from '@/lib/music-smart-playlist';
 import type { MusicStatsPeriod } from '@/lib/music-stats';
+import { useOmnibarContribution } from '@/lib/omnibar';
 import { getSettingsValues } from '@/lib/settings';
-import { useToolbarContributions } from '@/lib/toolbar';
+import { type ToolbarAction, useToolbarContributions } from '@/lib/toolbar';
+import { useToolbarFocus } from '@/lib/toolbar-focus';
 import { useTRPC } from '@/lib/trpc';
 
 interface Playable {
@@ -157,6 +170,7 @@ export function MusicPanel() {
     | 'enrichment'
     | 'social'
     | 'devices'
+    | 'automation'
     | 'offline'
     | 'settings'
     | 'now'
@@ -174,6 +188,8 @@ export function MusicPanel() {
   const [newPlaylist, setNewPlaylist] = useState('');
   const [smartBuilder, setSmartBuilder] = useState<'new' | number | null>(null);
   const [metadataTracks, setMetadataTracks] = useState<MusicLibraryTrack[] | null>(null);
+  const [focusedTarget, setFocusedTarget] = useState<MusicFocusTarget | null>(null);
+  const [pendingPlayback, setPendingPlayback] = useState<MusicPlaybackRequest | null>(null);
   const [statsPeriod, setStatsPeriod] = useState<MusicStatsPeriod>('30d');
   const [historyQuery, setHistoryQuery] = useState('');
   const [privateMode, setPrivateMode] = useState(
@@ -678,10 +694,7 @@ export function MusicPanel() {
   );
   const shellHandlerRef = useRef(runShellCommand);
   shellHandlerRef.current = runShellCommand;
-  useEffect(
-    () => registerMusicShellHandler((command) => shellHandlerRef.current(command)),
-    [],
-  );
+  useEffect(() => registerMusicShellHandler((command) => shellHandlerRef.current(command)), []);
   useEffect(() => {
     publishMusicNowPlaying(
       nowPlaying
@@ -823,6 +836,135 @@ export function MusicPanel() {
       ? [{ id: 'music.now', label: `${nowPlaying.artist} — ${nowPlaying.title}`, icon: Music2 }]
       : [],
   });
+
+  // Slice 22: focused-target toolbar actions + per-target context
+  // menus (track/album/artist/playlist), cross-panel playback
+  // requests (Explorer open-with, sidebar Music section).
+  const targetTracks = (target: MusicFocusTarget) =>
+    target.trackIds
+      .map((id) => libraryById.get(id))
+      .filter((track): track is NonNullable<typeof track> => Boolean(track));
+  const targetActions = (target: MusicFocusTarget): ToolbarAction[] => {
+    const tracks = targetTracks(target);
+    const first = tracks[0];
+    const handlers: Record<string, Partial<ToolbarAction>> = {
+      'music.target.play': {
+        label: target.kind === 'track' ? t('music.shellPlay') : t('music.playAll'),
+        icon: Play,
+        group: 'primary',
+        priority: 110,
+        onSelect: () => playContext(tracks.map(queueItemFor), 0, target.label),
+      },
+      'music.target.play-next': {
+        label: t('music.playNext'),
+        icon: SkipForward,
+        group: 'primary',
+        priority: 105,
+        onSelect: () => {
+          for (const track of [...tracks].reverse()) enqueue(queueItemFor(track), true);
+        },
+      },
+      'music.target.add-to-queue': {
+        label: t('music.addToQueue'),
+        icon: ListPlus,
+        group: 'primary',
+        priority: 100,
+        onSelect: () => {
+          for (const track of tracks) enqueue(queueItemFor(track), false);
+        },
+      },
+      'music.target.favourite': {
+        label: t('music.favourite'),
+        icon: Heart,
+        group: t('music.title'),
+        onSelect: () => {
+          if (first)
+            favourite.mutate(
+              { id: first.id, favourite: !first.favourite },
+              { onSuccess: () => void invalidateLibrary() },
+            );
+        },
+      },
+      'music.target.edit-metadata': {
+        label: t('music.editMetadata'),
+        icon: Pencil,
+        group: t('music.title'),
+        onSelect: () => first && setMetadataTracks([first]),
+      },
+      'music.target.send-to-chat': {
+        label: t('music.shellSendToChat'),
+        icon: Send,
+        group: t('music.title'),
+        separatorBefore: true,
+        onSelect: () => {
+          if (!first) return;
+          const context = musicContextBody({
+            title: first.title,
+            artist: first.artist,
+            album: first.album ?? undefined,
+            queue: tracks,
+            contextLabel: target.label,
+          });
+          sendItemsToComposer([
+            makeContextItem({
+              kind: 'text',
+              label: context.label,
+              source: { panelId: 'music', targetType: musicContextType(target.kind) },
+              body: context.body,
+            }),
+          ]);
+        },
+      },
+      'music.target.remove': {
+        label: t('music.remove'),
+        icon: Trash2,
+        group: t('music.title'),
+        destructive: true,
+        separatorBefore: true,
+        onSelect: () => {
+          if (first) remove.mutate({ id: first.id }, { onSuccess: () => void invalidateLibrary() });
+        },
+      },
+    };
+    return musicTargetActionIds(target)
+      .filter((id) => handlers[id])
+      .map((id) => ({ id, label: id, ...handlers[id] }));
+  };
+  useToolbarFocus(
+    focusedTarget && targetTracks(focusedTarget).length > 0
+      ? {
+          panelId: 'music',
+          key: musicTargetKey(focusedTarget),
+          type: musicContextType(focusedTarget.kind),
+          label: focusedTarget.label,
+          actions: targetActions(focusedTarget),
+        }
+      : null,
+  );
+  useContextActions(['music-track', 'music-album', 'music-artist', 'music-playlist'], (target) => {
+    const kind = target.type.replace('music-', '') as MusicTargetKind;
+    const parsed = musicTargetFromPayload(kind, target.payload);
+    if (!parsed || targetTracks(parsed).length === 0) return null;
+    return targetActions(parsed);
+  });
+  useEffect(
+    () =>
+      registerMusicPlaybackHandler((request) => {
+        setPendingPlayback(request);
+        void invalidateLibrary();
+      }),
+    [invalidateLibrary],
+  );
+  useEffect(() => {
+    if (!pendingPlayback) return;
+    const tracks = pendingPlayback.trackIds
+      .map((id) => libraryById.get(id))
+      .filter((track): track is NonNullable<typeof track> => Boolean(track));
+    if (tracks.length === 0) return;
+    setPendingPlayback(null);
+    playContext(tracks.map(queueItemFor), 0, pendingPlayback.label);
+    // biome-ignore lint/correctness/useExhaustiveDependencies: playContext/queueItemFor read current queue/library; re-running on their identity would replay
+  }, [pendingPlayback, libraryById]);
 
   useEffect(
     () => () => {
@@ -1058,7 +1200,24 @@ export function MusicPanel() {
               <button
                 key={playlist.id}
                 type="button"
-                onClick={() => setView(playlist.id)}
+                {...ctxAttrs(
+                  musicContextType('playlist'),
+                  musicTargetPayload({
+                    kind: 'playlist',
+                    id: String(playlist.id),
+                    label: playlist.name,
+                    trackIds: ids,
+                  }),
+                )}
+                onClick={() => {
+                  setView(playlist.id);
+                  setFocusedTarget({
+                    kind: 'playlist',
+                    id: String(playlist.id),
+                    label: playlist.name,
+                    trackIds: ids,
+                  });
+                }}
                 className={`flex items-center gap-2 rounded-md px-2 py-1.5 text-left text-sm hover:bg-muted ${view === playlist.id ? 'bg-muted font-medium' : ''}`}
               >
                 {playlist.kind === 'smart' ? (
@@ -1344,6 +1503,7 @@ export function MusicPanel() {
               remove.mutate({ id: track.id }, { onSuccess: () => void invalidateLibrary() })
             }
             onEditMetadata={setMetadataTracks}
+            onFocusTarget={setFocusedTarget}
           />
         )}
 
@@ -1423,6 +1583,7 @@ export function MusicPanel() {
             onTransfer={transferTo}
           />
         )}
+        {view === 'automation' && <MusicAutomationView />}
         {view === 'offline' && <MusicOfflineView />}
         {view === 'settings' && (
           <MusicSettingsView

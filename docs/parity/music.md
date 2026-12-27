@@ -543,30 +543,30 @@
 
 - [x] Panel id music with pinned app entry and icon
 - [x] Global toolbar contributions (transport, shuffle/repeat, queue, lyrics)
-- [ ] Focused-target actions (track/album/artist/playlist context)
-- [ ] Context menus per target type (grouped, customisable)
+- [x] Focused-target actions (track/album/artist/playlist context) (slice 22: useToolbarFocus from library rows/cards + playlist sidebar)
+- [x] Context menus per target type (grouped, customisable) (slice 22: music-track/album/artist/playlist ctx targets, primary + Music group, context-menu.json layer applies)
 - [x] Omnibar contributions (search library, play commands)
 - [x] Command palette commands (play/pause/next, play album X) (slice 21: transport commands in palette; play-album via omnibar library search)
 - [x] Keybindings scoped + global media keys, rebindable (slice 21: mod+alt transport bindings in central registry + Media Session)
 - [x] Status-bar now-playing shell element (optional)
-- [ ] Sidebar lower-section Music switcher entry
-- [ ] Explorer open-with for audio files/folders
+- [x] Sidebar lower-section Music switcher entry (slice 22: compact now-playing + searchable library, lazy)
+- [x] Explorer open-with for audio files/folders (slice 22: Open in Music imports via host-gated importFromHost and plays)
 - [x] Document/Chat context send (track/playlist as context item)
-- [ ] Send-to from other panels (audio file to Music library)
+- [x] Send-to from other panels (audio file to Music library) (slice 22: Explorer Add to Music library for audio files/folders)
 - [x] Profile/theme variables honoured (no hardcoded colours)
 - [x] Settings schema section music.* in settings.json
 - [x] Per-account persistence localStorage + Postgres
-- [ ] Host-access gating for filesystem roots and downloads
+- [x] Host-access gating for filesystem roots and downloads (slice 22 audit: importFromHost/uploadToLibrary/acquireFromLink hostProcedure; shared transcode-cache clear now host-gated too)
 
 ## MCP & automation
 
-- [ ] music.* tRPC procedures auto-projected as MCP tools
-- [ ] Play/pause/queue/playlist/library search via MCP
-- [ ] Confirmation gates for destructive ops (delete playlist/files, tag write-back)
-- [ ] Resources: now playing, queue, library stats
-- [ ] Prompts: build playlist, rediscover library, focus mix
-- [ ] Agent can build smart playlist from natural language via rules API
-- [ ] Webhooks/automation hooks (track change, playlist updated) where shell supports
+- [x] music.* tRPC procedures auto-projected as MCP tools (slice 23: whole router projected by introspection, incl. automation procedures)
+- [x] Play/pause/queue/playlist/library search via MCP (slice 23: `music.playbackControl`/`playTracks`/`nowPlaying` + existing queue/playlist/`globalSearch`)
+- [x] Confirmation gates for destructive ops (delete playlist/files, tag write-back) (slice 23: tag write-back, playlist replace/merge/dedupe and webhook management explicitly gated in `classify-tool.ts`)
+- [x] Resources: now playing, queue, library stats (slice 23: `dockflow://state/music/{now-playing,queue,stats}`)
+- [x] Prompts: build playlist, rediscover library, focus mix (slice 23: `dockflow_music_{build_playlist,rediscover,focus_mix}`)
+- [x] Agent can build smart playlist from natural language via rules API (slice 23: deterministic EN/CS/SK parser, `music.smartPlaylistFromText` preview + create)
+- [x] Webhooks/automation hooks (track change, playlist updated) where shell supports (slice 23: host-gated subscriptions, HMAC-signed POSTs, retries, delivery log; pending retries are in-memory)
 
 ## Accessibility & input
 

@@ -3,6 +3,7 @@ import { and, desc, eq, gte, lt } from 'drizzle-orm';
 import { z } from 'zod';
 import { musicHistory } from '../../db/schema';
 import { exportMusicHistory, filterMusicHistory, MUSIC_STATS_PERIODS } from '../../lib/music-stats';
+import { emitMusicAutomationEvent } from '../music-automation';
 import { protectedProcedure, requireDb } from '../procedure';
 
 /** Play recording, history listing/export/deletion procedures. */
@@ -24,6 +25,15 @@ export const musicHistoryProcedures = {
         .insert(musicHistory)
         .values({ userId: ctx.session.user.id, ...input })
         .returning();
+      if (row) {
+        emitMusicAutomationEvent(ctx.session.user.id, 'track.change', {
+          trackId: row.trackId,
+          title: row.title,
+          artist: row.artist,
+          album: row.album,
+          contextLabel: row.contextLabel,
+        });
+      }
       return row;
     }),
   history: protectedProcedure

@@ -1,0 +1,119 @@
+import { useQuery } from '@tanstack/react-query';
+import { Music2, Pause, Play, SkipBack, SkipForward } from 'lucide-react';
+import { useState, useSyncExternalStore } from 'react';
+import { useTranslation } from 'react-i18next';
+import { ScrollArea } from '@/components/ui/scroll-area';
+import { Skeleton } from '@/components/ui/skeleton';
+import { useSession } from '@/lib/auth-client';
+import { openPanel } from '@/lib/layout';
+import {
+  formatNowPlaying,
+  getMusicNowPlaying,
+  requestMusicPlayback,
+  runMusicShellCommand,
+  subscribeMusicNowPlaying,
+} from '@/lib/music-shell';
+import { useTRPC } from '@/lib/trpc';
+
+/**
+ * Compact Music view for the sidebar lower section (slice 22): the
+ * same playback the Music tab owns, driven through the shell store —
+ * now-playing transport plus a searchable library list that plays on
+ * click (opening the Music tab so the panel handler mounts).
+ */
+export function MusicSidebarSection() {
+  const { t } = useTranslation();
+  const trpc = useTRPC();
+  const { data: session } = useSession();
+  const snapshot = useSyncExternalStore(subscribeMusicNowPlaying, getMusicNowPlaying);
+  const [query, setQuery] = useState('');
+  const library = useQuery({
+    ...trpc.music.library.queryOptions(),
+    enabled: Boolean(session),
+  });
+
+  if (!session) {
+    return <p className="px-2 py-1 text-xs text-muted-foreground">{t('music.shellSignIn')}</p>;
+  }
+  const folded = query.trim().toLowerCase();
+  const tracks = (library.data ?? [])
+    .filter(
+      (track) =>
+        !folded ||
+        track.title.toLowerCase().includes(folded) ||
+        track.artist.toLowerCase().includes(folded),
+    )
+    .slice(0, 100);
+
+  return (
+    <div className="flex h-full min-h-0 w-full min-w-0 flex-col overflow-hidden">
+      <div className="flex shrink-0 items-center gap-1 px-2 py-1">
+        <Music2 className="size-4 shrink-0 text-muted-foreground" />
+        <span className="min-w-0 flex-1 truncate text-[13px]">
+          {snapshot ? formatNowPlaying(snapshot) : t('music.shellNothingPlaying')}
+        </span>
+        <button
+          type="button"
+          aria-label={t('music.previous')}
+          disabled={!snapshot}
+          onClick={() => runMusicShellCommand('previous')}
+          className="rounded-sm p-1 hover:bg-accent disabled:opacity-40"
+        >
+          <SkipBack className="size-4" />
+        </button>
+        <button
+          type="button"
+          aria-label={snapshot?.playing ? t('music.shellPause') : t('music.shellPlay')}
+          disabled={!snapshot}
+          onClick={() => runMusicShellCommand('toggle')}
+          className="rounded-sm p-1 hover:bg-accent disabled:opacity-40"
+        >
+          {snapshot?.playing ? <Pause className="size-4" /> : <Play className="size-4" />}
+        </button>
+        <button
+          type="button"
+          aria-label={t('music.next')}
+          disabled={!snapshot}
+          onClick={() => runMusicShellCommand('next')}
+          className="rounded-sm p-1 hover:bg-accent disabled:opacity-40"
+        >
+          <SkipForward className="size-4" />
+        </button>
+      </div>
+      <div className="shrink-0 px-2 pb-1">
+        <input
+          value={query}
+          onChange={(event) => setQuery(event.target.value)}
+          placeholder={t('music.searchLibrary')}
+          className="w-full rounded-md border bg-background px-2 py-1 text-[13px]"
+        />
+      </div>
+      <ScrollArea className="min-h-0 min-w-0 flex-1">
+        <div className="min-w-0 p-1">
+          {library.isPending ? (
+            <Skeleton className="m-1 h-24" />
+          ) : tracks.length === 0 ? (
+            <p className="px-1.5 py-1 text-xs text-muted-foreground">{t('music.libraryEmpty')}</p>
+          ) : (
+            tracks.map((track) => (
+              <button
+                key={track.id}
+                type="button"
+                onClick={() => {
+                  openPanel('music');
+                  requestMusicPlayback({ trackIds: [track.id], label: track.title });
+                }}
+                className="flex w-full min-w-0 items-center gap-1.5 rounded-md px-1.5 py-0.5 text-left text-[13px] hover:bg-accent"
+              >
+                <span className="min-w-0 flex-1 truncate">{track.title}</span>
+                <span className="min-w-0 truncate text-[11px] text-muted-foreground">
+                  {track.artist}
+                </span>
+              </button>
+            ))
+          )}
+        </div>
+      </ScrollArea>
+    </div>
+  );
+}

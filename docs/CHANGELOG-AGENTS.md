@@ -2625,3 +2625,20 @@ Older entries: `docs/maintenance-log-archive.md`.
   names/order identical (21). Behaviour identical (mechanical
   extraction; new `database-helpers` unit tests 2/2, Biome clean
   on touched files).
+- 2026-12-27: Music slice 22 shell integration completion:
+  focused-target toolbar actions + per-target context menus
+  (track/album/artist/playlist), sidebar lower-section Music view
+  (compact transport + library), Explorer open-with/send-to for
+  audio files/folders via host-gated import + pending playback
+  request, host-gating audit (transcode-cache clear host-gated);
+  pure logic in `src/lib/music-shell.ts`, EN/CS/SK strings, unit
+  tests 10/10. 6 parity boxes flipped (177 checked / 311 open).
+- 2026-12-27: Music slice 23 MCP & automation: agent playback
+  control (`music.playbackControl`/`playTracks`/`nowPlaying`), MCP
+  resources now-playing/queue/stats + build-playlist/rediscover/
+  focus-mix prompts, confirmation gating for tag write-back and
+  playlist replacement, EN/CS/SK natural-language smart playlists,
+  host-gated HMAC webhook hooks with retries + delivery log, panel
+  Automation section. Pure `src/lib/music-automation.ts`, unit
+  tests 10/10, `scripts/music-automation-smoke.ts` all ok.
+  7 parity boxes flipped (184 checked / 304 open).

@@ -3,13 +3,21 @@ import {
   buildMusicOmnibarSuggestions,
   formatNowPlaying,
   getMusicNowPlaying,
+  isMusicAudioPath,
   MUSIC_COMMANDS,
   musicContextBody,
+  musicPlaybackPending,
   musicShellHandlerMounted,
+  musicTargetActionIds,
+  musicTargetFromPayload,
+  musicTargetKey,
+  musicTargetPayload,
   nextRepeatMode,
   parseMusicOmnibarCommand,
   publishMusicNowPlaying,
+  registerMusicPlaybackHandler,
   registerMusicShellHandler,
+  requestMusicPlayback,
   runMusicShellCommand,
   subscribeMusicNowPlaying,
 } from '@/lib/music-shell';
@@ -51,8 +59,14 @@ describe('music shell integration', () => {
 
   test('context body carries track + capped queue', () => {
     const { label, body } = musicContextBody({
-      title: 'Song', artist: 'Artist', album: 'Album', contextLabel: 'Favourites',
-      queue: [{ title: 'Song', artist: 'Artist' }, { title: 'Two', artist: 'B' }],
+      title: 'Song',
+      artist: 'Artist',
+      album: 'Album',
+      contextLabel: 'Favourites',
+      queue: [
+        { title: 'Song', artist: 'Artist' },
+        { title: 'Two', artist: 'B' },
+      ],
     });
     expect(label).toBe('Music: Song');
     expect(body).toContain('Artist — Song');
@@ -61,10 +75,19 @@ describe('music shell integration', () => {
 
   test('store publish/subscribe + handler dispatch', () => {
     let seen = 0;
-    const unsubscribe = subscribeMusicNowPlaying(() => { seen += 1; });
+    const unsubscribe = subscribeMusicNowPlaying(() => {
+      seen += 1;
+    });
     publishMusicNowPlaying({
-      title: 'T', artist: 'A', album: '', playing: true,
-      shuffle: false, repeat: 'off', queueLength: 1, queueIndex: 0, contextLabel: '',
+      title: 'T',
+      artist: 'A',
+      album: '',
+      playing: true,
+      shuffle: false,
+      repeat: 'off',
+      queueLength: 1,
+      queueIndex: 0,
+      contextLabel: '',
     });
     expect(getMusicNowPlaying()?.title).toBe('T');
     expect(seen).toBe(1);
@@ -82,5 +105,48 @@ describe('music shell integration', () => {
     expect(commands).toEqual(['next']);
     unregister();
     expect(musicShellHandlerMounted()).toBe(false);
+  });
+
+  test('audio path detection for Explorer open-with', () => {
+    expect(isMusicAudioPath('a/b/song.FLAC')).toBe(true);
+    expect(isMusicAudioPath('song.mp3')).toBe(true);
+    expect(isMusicAudioPath('notes.md')).toBe(false);
+    expect(isMusicAudioPath('mp3')).toBe(false);
+  });
+
+  test('target action catalogue per kind', () => {
+    const track = { kind: 'track' as const, id: '7', label: 'Song', trackIds: [7] };
+    expect(musicTargetActionIds(track)).toContain('music.target.remove');
+    expect(musicTargetActionIds(track)).toContain('music.target.favourite');
+    const album = { kind: 'album' as const, id: 'a', label: 'Album', trackIds: [1, 2] };
+    expect(musicTargetActionIds(album)).toEqual([
+      'music.target.play',
+      'music.target.play-next',
+      'music.target.add-to-queue',
+      'music.target.send-to-chat',
+    ]);
+    expect(musicTargetActionIds({ ...album, trackIds: [] })).toEqual([]);
+    expect(musicTargetKey(track)).toBe('music-track:7');
+  });
+
+  test('target payload round-trip + junk rejection', () => {
+    const target = { kind: 'artist' as const, id: 'yz', label: 'Yzomandias', trackIds: [3, 1] };
+    expect(musicTargetFromPayload('artist', musicTargetPayload(target))).toEqual(target);
+    expect(musicTargetFromPayload('track', { id: 'x', 'track-ids': 'a,,0,-2' })).toBeNull();
+    expect(musicTargetFromPayload('track', {})).toBeNull();
+  });
+
+  test('playback request queues until panel registers, then drains once', () => {
+    requestMusicPlayback({ trackIds: [], label: 'empty' });
+    expect(musicPlaybackPending()).toBe(false);
+    requestMusicPlayback({ trackIds: [5, 6], label: 'Album' });
+    expect(musicPlaybackPending()).toBe(true);
+    const seen: unknown[] = [];
+    const unregister = registerMusicPlaybackHandler((r) => seen.push(r));
+    expect(seen).toEqual([{ trackIds: [5, 6], label: 'Album' }]);
+    expect(musicPlaybackPending()).toBe(false);
+    requestMusicPlayback({ trackIds: [9], label: 'Song' });
+    expect(seen).toHaveLength(2);
+    unregister();
   });
 });

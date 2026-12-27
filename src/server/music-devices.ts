@@ -65,6 +65,43 @@ function publicDevice(entry: DeviceEntry, nowMs: number) {
   };
 }
 
+/** Public device list for other music procedures (slice 23 automation). */
+export function listMusicDevices(userId: string) {
+  const now = Date.now();
+  const devices = accountDevices(userId);
+  return sortDevices(
+    [...devices.values()].map((entry) => entry.record),
+    now,
+  ).map((record) => publicDevice(devices.get(record.deviceId) as DeviceEntry, now));
+}
+
+/**
+ * Queue a command for a device from another music procedure.
+ * Returns the target summary, or null when the device is unknown.
+ */
+export function queueMusicDeviceCommand(
+  userId: string,
+  targetDeviceId: string,
+  rawCommand: Record<string, unknown>,
+  fromDeviceId = 'automation',
+) {
+  const devices = accountDevices(userId);
+  const target = devices.get(targetDeviceId);
+  if (!target) return null;
+  const command = normalizeDeviceCommand(rawCommand, {
+    id: randomUUID(),
+    fromDeviceId,
+    createdAtMs: Date.now(),
+  });
+  if (!command) return null;
+  target.commands = [...target.commands.slice(-(MAX_QUEUED_COMMANDS - 1)), command];
+  return {
+    deviceId: target.record.deviceId,
+    name: target.record.name,
+    online: deviceOnline(target.record, Date.now()),
+  };
+}
+
 const deviceIdInput = z.string().refine(isMusicDeviceId, 'Invalid device id');
 
 const queueItemInput = z.object({

@@ -67,6 +67,7 @@ export const MUSIC_SIDEBAR_SECTIONS = [
   'enrichment',
   'social',
   'devices',
+  'automation',
   'offline',
   'stats',
   'settings',
