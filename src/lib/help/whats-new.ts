@@ -9,6 +9,12 @@ export const WHATS_NEW: WhatsNewEntry[] = [
   {
     date: '2026-12-27',
     title:
+      'Camera Raw panels complete: point colour, AI subject/sky/people + depth masks, heal and red-eye spots, crop, lens profiles, guided upright, AI denoise — every panel verified on a reference photo',
+    surface: 'Image → Camera Raw panels & verification',
+  },
+  {
+    date: '2026-12-27',
+    title:
       'Image filter gallery complete: all 115 Photoshop filters (Blur Gallery, Artistic, Brush Strokes, Sketch, Texture and more), each verified destructive + smart + masked',
     surface: 'Image → Filter gallery & verification',
   },
