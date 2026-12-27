@@ -210,7 +210,6 @@ function plotLayer(board: Board, layer: string, options: GerberPlotOptions = {})
 }
 
 export interface GerberOptions extends GerberPlotOptions {
-export interface GerberOptions extends GerberPlotOptions {
   projectName?: string | undefined;
   layers?: string[] | undefined;
 }
@@ -344,7 +343,6 @@ function excellon(
   return lines.join('\n');
 }
 
-export interface DrillOptions extends ExcellonOptions {
 export interface DrillOptions extends ExcellonOptions {
   projectName?: string | undefined;
   /** Separate PTH/NPTH files (KiCad default) or one combined file. */
