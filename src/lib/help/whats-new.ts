@@ -16,6 +16,12 @@ export const WHATS_NEW: WhatsNewEntry[] = [
   {
     date: '2026-12-27',
     title:
+      'Discussion comments and replies can now be upvoted and reacted to, and your own comments can be edited or deleted in place',
+    surface: 'Repository',
+  },
+  {
+    date: '2026-12-27',
+    title:
       'PCB design-rule settings: full global constraint fields (via, annular ring, silk, text), net class colours with visibility toggles, teardrop settings globally, per net class and per pad/via with a live plan count, tuning profiles with per-layer delay and per-net delay readout, and via protection (tenting, covering, plugging, filling) front/back with per-class overrides',
     surface: 'PCB',
   },

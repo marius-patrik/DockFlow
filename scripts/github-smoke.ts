@@ -1257,5 +1257,24 @@ check(
   ),
 );
 
+check(
+  'slice 45 discussion comment actions wired',
+  await Promise.all(
+    [
+      '../src/server/github-discussions.ts',
+      '../src/server/github.ts',
+      '../src/components/github/discussions.tsx',
+    ].map((path) => Bun.file(new URL(path, import.meta.url)).text()),
+  ).then(
+    ([server, github, ui]) =>
+      server.includes('githubUpdateDiscussionComment') &&
+      server.includes('githubDeleteDiscussionComment') &&
+      server.includes('... on DiscussionComment') &&
+      github.includes('viewerCanUpdate') &&
+      ui.includes('commentActions') &&
+      ui.includes('githubDeleteDiscussionComment'),
+  ),
+);
+
 console.log(`github-smoke: ${passed} passed, ${failed} failed`);
 if (failed) process.exit(1);

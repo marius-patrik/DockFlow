@@ -4918,3 +4918,10 @@ Older entries: `docs/maintenance-log-archive.md`.
   (front/back + per-class); 3 new `kicad.setup.designRules*`
   procedures (398 kicad tools), Board Setup section EN/CS/SK.
   Parity 400/131.
+
+- 2026-12-27: Repository parity slice 45 discussion comment actions
+  (`docs/plans/github-discussion-comments.md`): comment/reply
+  reactions + upvote toggles (subject-generic slice-42 procedures,
+  DiscussionComment fragment), comment edit/delete procedures
+  gated in UI on viewerCanUpdate/Delete, shared reaction bar,
+  EN/CS/SK. Parity stays 171/5 (remaining boxes have no GitHub API).
