@@ -5161,3 +5161,11 @@ Older entries: `docs/maintenance-log-archive.md`.
   credentials actions + panel buttons, Access sidebar section
   EN/CS/SK, `video.accessCatalogue/accessClassify/accessError`
   auto-MCP; parity 315 checked / 159 open; unit 5/5 + smoke check.
+- 2026-12-27: Video slice 34 session & state (§37): pure engine
+  `src/lib/video-session.ts` (snapshot normalisation, credential-free
+  state keys, recovery plan paused+clamped, per-file LRU state,
+  audio-focus/ducking, sleep timer, wake status, versioned
+  export/import), Session sidebar section EN/CS/SK,
+  `video.session*` auto-MCP; parity 323 checked / 151 open;
+  unit 7/7 + smoke check. Restore/relaunch wiring into live panels
+  remains (2 boxes partial).

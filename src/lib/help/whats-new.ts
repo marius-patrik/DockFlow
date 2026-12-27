@@ -1378,4 +1378,10 @@ export const WHATS_NEW: WhatsNewEntry[] = [
       'Video Encoding matrix: muxer/encoder catalogue, CBR and maxrate caps, GOP/B-frames/tune/profile/level, fragmented MP4, raw stream, job retry',
     surface: 'Video panel',
   },
+  {
+    date: '2026-12-27',
+    title:
+      'Video Session & state: restore/recovery plans, per-file state, audio-focus and ducking policy, sleep timer, wake status, state export/import',
+    surface: 'Video panel',
+  },
 ];

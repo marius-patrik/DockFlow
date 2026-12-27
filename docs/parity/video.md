@@ -631,15 +631,15 @@ video-smoke all ok).
 - [ ] archive (zip/rar) + iso image access (§2) — partial slice 33: classified by extension, extraction/disc pipeline opens entries
 - [x] Access-module errors map to human messages with retry/edit-URL actions — slice 33: engine mapping + panel Retry/Edit URL buttons + credentials hint
 
-## 37. Multi-Window, Session & State
+## 37. Multi-Window, Session & State — slice 34: engine (`src/lib/video-session.ts`), Session sidebar section, `video.session*` auto-MCP
 
-- [ ] Session restore: open players, positions, queues, rates, tracks restored
-- [ ] Per-file state: position, rate, volume, tracks, delays, adjustments, bookmarks
-- [ ] Per-stream state keyed by URL hash (credentials excluded)
-- [ ] Crash/restart recovery of playback session without losing queue
-- [ ] Two panels playing same file independently (separate sessions)
-- [ ] Audio focus policy: new player pauses others (setting, exceptions)
-- [ ] Ducking: lower video volume during Chat voice / notification (setting)
-- [ ] Sleep timer: pause/stop after duration or at end of item/chapter
-- [ ] Wake/alarm playback status (scheduled play, §19 scheduler reuse)
-- [ ] Export/import all video state (history, playlists, bookmarks, prefs) JSON
+- [ ] Session restore: open players, positions, queues, rates, tracks restored — partial slice 34: snapshot model + recovery plan (paused, clamped); wiring restore into live panels remains
+- [x] Per-file state: position, rate, volume, tracks, delays, adjustments, bookmarks — slice 34: FileState record + LRU upsert
+- [x] Per-stream state keyed by URL hash (credentials excluded) — slice 34: stateKeyFor FNV hash of credential-free identity
+- [ ] Crash/restart recovery of playback session without losing queue — partial slice 34: recoverSession keeps queue/index, age/stale/wasPlaying; automatic relaunch wiring remains
+- [x] Two panels playing same file independently (separate sessions) — slice 34: duplicate player ids suffixed apart, sessions independent
+- [x] Audio focus policy: new player pauses others (setting, exceptions) — slice 34: pause/duck/allow policy + exceptions, panel setting
+- [x] Ducking: lower video volume during Chat voice / notification (setting) — slice 34: duckedVolume maths + duck level setting
+- [x] Sleep timer: pause/stop after duration or at end of item/chapter — slice 34: sleepTimerPlan all three modes, panel controls
+- [x] Wake/alarm playback status (scheduled play, §19 scheduler reuse) — slice 34: wakeStatus pending/due/missed/none
+- [x] Export/import all video state (history, playlists, bookmarks, prefs) JSON — slice 34: versioned export/import, credentials stripped, panel textarea
