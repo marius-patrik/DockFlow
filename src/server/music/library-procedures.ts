@@ -28,6 +28,7 @@ import { assertWorkspacePathAllowed, resolveWorkspacePath } from '../workspace-p
 import { findAudioFiles } from './find-audio-files';
 import { importAudioFile } from './import-audio-file';
 import { AUDIO_EXTENSIONS, MAX_AUDIO_BYTES, STAGING_DIR } from './music-store-constants';
+import { metadataUndoEntry } from './metadata-undo';
 import { ownedTrackIds } from './owned-track-ids';
 import { trackInput } from './track-input';
 
@@ -270,7 +271,7 @@ export const musicLibraryProcedures = {
         ids: z.array(z.number().int()).min(1).max(500),
         patch: z.record(
           z.enum(MUSIC_METADATA_FIELDS),
-          z.union([z.string().max(2000), z.number(), z.null()]),
+          z.union([z.string().max(20000), z.number(), z.boolean(), z.null()]),
         ),
       }),
     )
@@ -281,12 +282,59 @@ export const musicLibraryProcedures = {
       if (!Object.keys(patch).length)
         throw new TRPCError({ code: 'BAD_REQUEST', message: 'No metadata changes' });
       const db = requireDb();
-      const rows = await db
-        .update(musicTracks)
-        .set(patch)
-        .where(and(eq(musicTracks.userId, ctx.session.user.id), inArray(musicTracks.id, ids)))
-        .returning();
-      return { updated: rows.length, tracks: rows };
+      const before = await db
+        .select()
+        .from(musicTracks)
+        .where(and(eq(musicTracks.userId, ctx.session.user.id), inArray(musicTracks.id, ids)));
+      const undo = before.map(metadataUndoEntry);
+      const coreFields = new Set([
+        'title',
+        'artist',
+        'album',
+        'albumArtist',
+        'composer',
+        'genre',
+        'year',
+        'trackNo',
+        'discNo',
+        'rating',
+        'bpm',
+        'musicalKey',
+        'isrc',
+        'artworkUrl',
+      ]);
+      const nullableCore = new Set(['year', 'trackNo', 'discNo', 'bpm', 'isrc', 'artworkUrl']);
+      const corePatch: Record<string, unknown> = {};
+      const extendedPatch: Record<string, unknown> = {};
+      for (const [field, value] of Object.entries(patch)) {
+        if (coreFields.has(field)) {
+          corePatch[field] = value == null && !nullableCore.has(field) ? '' : value;
+        } else if (field === 'artists') {
+          extendedPatch.artists = splitArtists(typeof value === 'string' ? value : '');
+        } else {
+          extendedPatch[field] = value;
+        }
+      }
+      const rows = [];
+      for (const track of before) {
+        const extended = normalizeExtendedMetadata({
+          ...normalizeExtendedMetadata(track.extendedMetadata),
+          ...extendedPatch,
+          ...(typeof corePatch.artist === 'string' && !('artists' in extendedPatch)
+            ? { artists: splitArtists(corePatch.artist) }
+            : {}),
+          ...(typeof corePatch.genre === 'string'
+            ? { genrePath: normalizeGenre(corePatch.genre).path }
+            : {}),
+        });
+        const [row] = await db
+          .update(musicTracks)
+          .set({ ...corePatch, extendedMetadata: extended })
+          .where(and(eq(musicTracks.id, track.id), eq(musicTracks.userId, ctx.session.user.id)))
+          .returning();
+        if (row) rows.push(row);
+      }
+      return { updated: rows.length, tracks: rows, undo };
     }),
   metadataFacets: protectedProcedure.query(async ({ ctx }) => {
     const db = requireDb();

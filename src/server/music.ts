@@ -2,6 +2,7 @@ import { musicAcquisitionProcedures } from './music/acquisition-procedures';
 import { musicCatalogueProcedures } from './music/catalogue-procedures';
 import { musicHistoryProcedures } from './music/history-procedures';
 import { musicLibraryProcedures } from './music/library-procedures';
+import { musicMetadataDepthProcedures } from './music/metadata-depth-procedures';
 import { musicPlaylistProcedures } from './music/playlist-procedures';
 import { musicQueueProcedures } from './music/queue-procedures';
 import { musicStatisticsProcedures } from './music/statistics-procedures';
@@ -59,6 +60,7 @@ export const musicRouter = t.router({
   ...musicFormatProcedures,
   ...musicCatalogueProcedures,
   ...musicLibraryProcedures,
+  ...musicMetadataDepthProcedures,
   ...musicPlaylistProcedures,
   ...musicQueueProcedures,
   ...musicHistoryProcedures,
