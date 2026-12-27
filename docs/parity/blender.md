@@ -439,7 +439,7 @@ the editable mesh model; smoke-verified in `scripts/blender-smoke.ts`.
 
 ### Surfaces, metaballs, text, lattice, empties
 
-- [ ] NURBS surface: U/V order, resolution, cyclic, endpoint, weights, convert to mesh
+- [ ] NURBS surface: U/V order, resolution, cyclic, endpoint, weights, convert to mesh — partial slice 10: tensor-product rational B-spline net with U/V order/resolution/cyclic/endpoint/weights, patch/cylinder/sphere/torus presets, extrude/subdivide/switch/transpose/delete operators, convert-to-mesh + glTF, control-cage overlay live; viewport point dragging + bevel/extrude depth remain
 - [ ] Metaball elements: ball, capsule, plane, ellipsoid, cube; stiffness, resolution, threshold, negative influence — partial slice 8: all five element types + stiffness/threshold/viewport+render resolution/negative live (implicit field, marching-tetrahedra polygonisation server-side, analytic-volume verified); element edit-mode viewport dragging remains
 - [ ] Metaball family sharing, convert to mesh, wire/bounds display — partial slice 8: name-prefix family sharing with basis-owned threshold/resolution/display, convert-to-mesh on the basis, wire + bounds display and non-basis element helpers live; non-basis object rotation does not reorient element cores
 - [ ] Text object: body editing in viewport, font picker (server font list), size, shear, character spacing/word/line — partial slice 9: body editing in sidebar (viewport edit mode remains), server font picker, size/shear/spacing factors live

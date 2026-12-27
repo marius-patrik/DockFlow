@@ -1,6 +1,13 @@
 # Plan + contract: Blender-parity 3D editor panel
 
-Status: slice 9 implemented 2026-12-27 (text objects §5: body,
+Status: slice 10 implemented 2026-12-27 (NURBS surface objects §5:
+tensor-product rational B-spline control net, U/V order + resolution
++ cyclic + endpoint interpolation + per-point weights, patch/
+cylinder/sphere/torus presets (evaluated radii/areas analytic-
+verified), operators move/weight/switch-direction/transpose/toggle-
+cyclic/extrude/subdivide/delete-row, convert-to-mesh, statistics,
+selected control-cage viewport overlay, SurfaceProperties sidebar;
+all auto-MCP). Slice 9 implemented 2026-12-27 (text objects §5: body,
 server font picker + bold/italic styles, size, align X/Y incl.
 justify, character/word/line spacing, shear, text-box wrap,
 extrude/bevel/offset/resolution/fill mode via hole-aware glyph
@@ -60,7 +67,7 @@ menu, operator parameters + statistics in the sidebar, E/I/X/A keys);
 edited meshes render in the viewport and export through glTF.
 Remaining slice-2 scope: knife project, modal tools (bevel/loop-cut drag),
 loop-cut falloff type, bevel loop slide + miter types,
-proportional/mirror compose in modal tools, surfaces/lattice
+proportional/mirror compose in modal tools, lattice/empties
 (§5 remainder), bevel profile/taper objects, curve pen/draw tools,
 multi-object editing. Parity checklist: `docs/parity/blender.md` (715 boxes,
 slice-1/2 items partial, none flipped until full parity behaviour

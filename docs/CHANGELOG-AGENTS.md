@@ -1638,3 +1638,16 @@ Older entries: `docs/maintenance-log-archive.md`.
   (`appearance.fontSizeFloor` raised over `appearance.fontSize`,
   independent of UI zoom); both theme-managed, pure resolvers in
   `src/lib/accessibility/`, unit-tested. STYLING-ENGINE 171→173 done.
+- 2026-12-27: Blender slice 10 NURBS surface objects (§5):
+  `BlenderSurface` tensor-product rational B-spline control net
+  (U/V order/resolution/cyclic/endpoint, per-point weights) evaluated
+  server-side by `evaluate-surface.ts` (shared Cox-de Boor basis with
+  curves; cyclic directions wrap face indices, no seam duplicates);
+  patch/cylinder/sphere/torus presets with evaluated radii/areas
+  analytic-verified; operators move/weight/switch-direction/
+  transpose/toggle-cyclic/extrude/subdivide/delete-row with net-size
+  guards; `blender.updateSurface/surfaceOperator/surfaceStatistics`
+  auto-MCP; Add > NURBS Patch/Cylinder/Sphere/Torus,
+  SurfaceProperties sidebar, selected control-cage overlay,
+  convert-to-mesh + glTF export; unit tests 8/8, smoke incl. MCP
+  tools. Parity boxes stay unchecked (715 open), partial annotated.
