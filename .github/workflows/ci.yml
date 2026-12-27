@@ -90,7 +90,7 @@ jobs:
       - name: Install media smoke-test tools
         run: |
           sudo apt-get update -qq
-          sudo apt-get install -y -qq ffmpeg ripgrep
+          sudo apt-get install -y -qq ffmpeg ripgrep ngspice
 
       - name: Push database schema
         run: bun run db:push
