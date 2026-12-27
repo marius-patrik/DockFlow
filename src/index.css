@@ -681,10 +681,7 @@ svg.lucide.size-12,
   --window-control-close: var(--destructive);
   --window-control-minimize: var(--warning);
   --window-control-maximize: var(--success);
-  --window-control-foreground: var(--foreground);
   --window-control-disabled: var(--muted);
-  --window-control-hover-background: var(--shell-accent);
-  --window-control-size: 12px;
   --window-control-gap: calc(var(--shell-spacing) * 2);
   --window-control-cluster-gap: 0px;
   --window-control-cluster-align-self: center;
@@ -696,7 +693,7 @@ svg.lucide.size-12,
   --window-control-close-hover-background: transparent;
   --window-control-minimize-hover-background: var(--window-control-button-hover-background);
   --window-control-maximize-hover-background: var(--window-control-button-hover-background);
-  --window-control-close-hover-foreground: var(--window-control-foreground);
+  --window-control-close-hover-foreground: var(--window-control-glyph-foreground);
   --window-control-button-margin-inline: calc(
     (
       var(--window-control-disc-size) +
@@ -705,10 +702,10 @@ svg.lucide.size-12,
     ) /
     2
   );
-  --window-control-disc-size: var(--window-control-size);
+  --window-control-disc-size: 12px;
   --window-control-disc-radius: 999px;
   --window-control-disc-hover-filter: brightness(1.1);
-  --window-control-glyph-foreground: var(--window-control-foreground);
+  --window-control-glyph-foreground: var(--foreground);
   --window-control-glyph-size: calc(var(--window-control-disc-size) * 0.65);
   --window-control-maximize-glyph-size: var(--window-control-glyph-size);
   --window-control-glyph-opacity: 0;
@@ -4102,10 +4099,10 @@ html[data-window-controls="macos"] {
   --window-control-button-background: transparent;
   --window-control-button-hover-background: transparent;
   --window-control-close-hover-background: transparent;
-  --window-control-disc-size: var(--window-control-size);
+  --window-control-disc-size: 12px;
   --window-control-disc-radius: 999px;
   --window-control-disc-hover-filter: brightness(1.1);
-  --window-control-glyph-foreground: var(--window-control-foreground);
+  --window-control-glyph-foreground: var(--foreground);
   --window-control-glyph-size: calc(var(--window-control-disc-size) * 0.65);
   --window-control-maximize-glyph-size: var(--window-control-glyph-size);
   --window-control-glyph-opacity: 0;
@@ -4123,7 +4120,7 @@ html[data-window-controls="windows"] {
   --window-control-button-height: 100%;
   --window-control-button-radius: 0px;
   --window-control-button-background: transparent;
-  --window-control-button-hover-background: var(--window-control-hover-background);
+  --window-control-button-hover-background: var(--shell-accent);
   --window-control-close-hover-background: var(--window-control-close);
   --window-control-close-hover-foreground: oklch(1 0 0);
   --window-control-button-margin-inline: 0px;

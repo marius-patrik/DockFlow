@@ -33,6 +33,7 @@ import {
 } from '@/lib/context-menu-config';
 import { DEFAULT_PINNED_PANELS } from '@/lib/default-pinned-panels';
 import { migrateSettingKeys } from '@/lib/migrate-setting-keys';
+import { migrateThemeVars } from '@/lib/migrate-theme-vars';
 import chatgptColor from '../../profiles/chatgpt/color.json';
 import chatgptContextMenu from '../../profiles/chatgpt/context-menu.json';
 import chatgptFileIcons from '../../profiles/chatgpt/file-icons.json';
@@ -422,10 +423,10 @@ function mergeLayerSettings(
       const merged: Record<string, unknown> = { ...current };
       for (const mode of ['dark', 'light'] as const) {
         if (isRecord(value[mode])) {
-          merged[mode] = {
+          merged[mode] = migrateThemeVars({
             ...(isRecord(current[mode]) ? current[mode] : {}),
-            ...value[mode],
-          };
+            ...(value[mode] as Record<string, string>),
+          });
         }
       }
       if (typeof value.preset === 'string') merged.preset = value.preset;

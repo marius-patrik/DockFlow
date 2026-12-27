@@ -39,6 +39,49 @@ describe('parseCssColor', () => {
     expect(parseCssColor('oklch(70% 0.1 200 / 0.5)')?.a).toBe(0.5);
   });
 
+  test('hsl/hsla in comma and space syntax, angle units', () => {
+    expect(parseCssColor('hsl(0 100% 50%)')).toEqual({ r: 255, g: 0, b: 0, a: 1 });
+    expect(parseCssColor('hsl(120, 100%, 25%)')).toEqual({ r: 0, g: 128, b: 0, a: 1 });
+    expect(parseCssColor('hsla(240 100% 50% / 50%)')).toEqual({ r: 0, g: 0, b: 255, a: 0.5 });
+    expect(parseCssColor('hsl(0.5turn 100% 50%)')).toEqual({ r: 0, g: 255, b: 255, a: 1 });
+    expect(parseCssColor('hsl(-120 100% 50%)')).toEqual({ r: 0, g: 0, b: 255, a: 1 });
+  });
+
+  test('named colours', () => {
+    expect(parseCssColor('rebeccapurple')).toEqual({ r: 102, g: 51, b: 153, a: 1 });
+    expect(parseCssColor('SteelBlue')).toEqual({ r: 70, g: 130, b: 180, a: 1 });
+  });
+
+  test('color-mix in srgb with percentage normalisation', () => {
+    expect(parseCssColor('color-mix(in srgb, red, blue)')).toEqual({
+      r: 128,
+      g: 0,
+      b: 128,
+      a: 1,
+    });
+    expect(parseCssColor('color-mix(in srgb, #000 25%, #fff)')).toEqual({
+      r: 191,
+      g: 191,
+      b: 191,
+      a: 1,
+    });
+    const translucent = parseCssColor('color-mix(in srgb, red 30%, blue 30%)');
+    expect(translucent?.a).toBeCloseTo(0.6);
+    expect(translucent?.r).toBe(128);
+  });
+
+  test('color-mix in oklab/oklch and nested colours', () => {
+    const grey = parseCssColor('color-mix(in oklab, black, white)');
+    expect(grey?.r).toBe(grey?.g);
+    expect(grey?.g).toBe(grey?.b);
+    expect(grey?.r).toBeGreaterThan(90);
+    expect(grey?.r).toBeLessThan(110);
+    const nested = parseCssColor('color-mix(in oklch, hsl(0 100% 50%), rgb(0 0 255))');
+    expect(nested).not.toBeNull();
+    expect(parseCssColor('color-mix(in hsl, red, blue)')).toBeNull();
+    expect(parseCssColor('color-mix(in srgb, red)')).toBeNull();
+  });
+
   test('transparent and garbage', () => {
     expect(parseCssColor('transparent')).toEqual({ r: 0, g: 0, b: 0, a: 0 });
     expect(parseCssColor('not-a-color')).toBeNull();
