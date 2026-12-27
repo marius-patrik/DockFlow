@@ -30,6 +30,7 @@ import {
 } from '../src/lib/video-extensions';
 import { assessHardLimits, VIDEO_HARD_LIMITS } from '../src/lib/video-hard-limits';
 import { continueWatchingRow, storagePolicyPlan } from '../src/lib/video-home';
+import { evaluateMenus, VIDEO_MENUS } from '../src/lib/video-menus';
 import { hotkeyConflicts, VIDEO_HOTKEYS } from '../src/lib/video-hotkeys';
 import {
   classifyLibraryView,
@@ -1884,7 +1885,13 @@ check(
         Date.now(),
       ).delete.length === 0 &&
       'homeRow' in videoRouter._def.procedures &&
-      'storagePolicy' in videoRouter._def.procedures,
+      'storagePolicy' in videoRouter._def.procedures &&
+      VIDEO_MENUS.length === 8 &&
+      evaluateMenus({}).some(
+        (item) => item.id === 'media.convert' && !item.enabled && item.disabledReason,
+      ) &&
+      'menusCatalogue' in videoRouter._def.procedures &&
+      'menusEvaluate' in videoRouter._def.procedures,
   );
   await rm(path.join(process.cwd(), 'video-output', 'disc'), { recursive: true, force: true });
 
