@@ -6,15 +6,20 @@
 import { existsSync, mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import path from 'node:path';
+import { computeMetrics, parseGitLog } from './autonomy-metrics';
 import { classifyFailure, findTestWeakening, fingerprint } from './ci-classify';
-import { isRankable, parseNumstat, scoreHotspots } from './hotspot-rank';
+import { isRankable, parseNumstat as parseHotspotNumstat, scoreHotspots } from './hotspot-rank';
+import { evaluateQuarantine, findSkips } from './flaky-quarantine';
+import { buildBundle, parseNumstat } from './evidence-bundle';
+import { decideRecovery, validateDeadLetter } from './failure-recovery';
 import { checkFile } from './import-boundaries';
+import { forecastBranch, pairwiseOverlap } from './merge-forecast';
 import { classifyRisk } from './risk-tier';
 import { credentialFilenameRule, scanText } from './secret-scan';
 import { adoptedFlags, countDiagnostics } from './strict-plus';
 import { decodePng, diffPng, encodePng, evaluateVisual } from './visual-regression';
-import { evaluateGuard } from './worktree-guard';
 import { classifyWorktree, parseWorktreePorcelain } from './worktree-audit';
+import { evaluateGuard } from './worktree-guard';
 
 let failures = 0;
 function check(name: string, ok: boolean, detail = '') {
@@ -23,7 +28,7 @@ function check(name: string, ok: boolean, detail = '') {
 }
 
 // Risk tiers
-check('docs-only is tier 0', classifyRisk(['docs/plans/x.md']).tier === 0);
+check('docs-only is tier 0', classifyRisk(['.agents/notes/plans/x.md']).tier === 0);
 check('ordinary code is tier 1', classifyRisk(['src/panels/FilesPanel.tsx']).tier === 1);
 check('schema is tier 2', classifyRisk(['src/db/schema.ts']).tier === 2);
 check('deps are tier 2', classifyRisk(['package.json']).tier === 2);
@@ -268,7 +273,7 @@ check(
 }
 // Hotspot rank (autonomy Debt): churn x complexity x coverage gap
 {
-  const churn = parseNumstat('commit\n5\t1\tsrc/a.ts\ncommit\n2\t2\tsrc/a.ts');
+  const churn = parseHotspotNumstat('commit\n5\t1\tsrc/a.ts\ncommit\n2\t2\tsrc/a.ts');
   check(
     'hotspot churn parses',
     churn.get('src/a.ts')?.commits === 2 && churn.get('src/a.ts')?.changedLines === 10,
@@ -294,6 +299,110 @@ check(
     },
   ]);
   check('hotspot ranks churny untested first', ranked[0]?.path === 'src/hot.ts');
+}
+// Flaky quarantine (autonomy item 13): unregistered/expired skips fail.
+{
+  const skips = findSkips('tests/unit/x.test.ts', `test.${'skip'}('flaky', () => {});`);
+  check('quarantine: unregistered skip fails', !evaluateQuarantine([], skips, '2026-12-27').ok);
+  const entry = {
+    file: 'tests/unit/x.test.ts',
+    test: 'flaky',
+    owner: 'percy',
+    reason: 'smoke',
+    added: '2026-12-01',
+    expires: '2026-12-20',
+  };
+  check('quarantine: expired entry fails', !evaluateQuarantine([entry], skips, '2026-12-27').ok);
+  check(
+    'quarantine: in-date entry passes',
+    evaluateQuarantine([{ ...entry, expires: '2026-12-30' }], skips, '2026-12-27').ok,
+  );
+}
+// Evidence bundle (autonomy item 13)
+{
+  const bundle = buildBundle({
+    branch: 'agent/x',
+    base: 'main',
+    commits: ['abc feat: x'],
+    files: parseNumstat('5\t1\tsrc/lib/x.ts\n4\t0\ttests/unit/x.test.ts\n1\t1\tTODO.md\n'),
+    diff: '+export const x = 1;\n',
+  });
+  check('evidence bundle clean slice merge-ready', bundle.mergeReady && bundle.tier === 1);
+  const blocked = buildBundle({
+    branch: 'agent/y',
+    base: 'main',
+    commits: ['abc feat: y'],
+    files: [{ path: 'src/components/Y.tsx', added: 2, deleted: 0 }],
+    diff: "+if (profile === 'vscode') return null;\n",
+  });
+  check('evidence bundle blocks profile special-case', !blocked.mergeReady);
+}
+
+// Failure recovery (autonomy item 15): retry the step, not the run.
+{
+  const transient = decideRecovery({ log: 'HTTP 503 service unavailable', attempt: 1 });
+  check(
+    'failure-recovery transient retries with backoff',
+    transient.retry && transient.backoffSeconds === 5,
+  );
+  const loop = decideRecovery({ log: 'error TS2304: Cannot find name x', attempt: 1 });
+  check('failure-recovery identical retry refused', !loop.retry && loop.deadLetter !== null);
+  const dead = decideRecovery({ log: '403 Forbidden', attempt: 1, task: 't', step: 's' });
+  check(
+    'failure-recovery permanent dead-letters validly',
+    !dead.retry && validateDeadLetter(dead.deadLetter).length === 0,
+  );
+}
+
+// Autonomy metrics
+{
+  const now = 1_800_000_000;
+  const records = parseGitLog(
+    `a\x1fp1 p2\x1f${now}\x1fMerge branch 'agent/x'\x1e` +
+      `b\x1fp1\x1f${now}\x1ffix: unfuse entries\x1e`,
+  );
+  const m = computeMetrics(records, { days: 7, now, unmergedBranches: 3 });
+  check(
+    'autonomy-metrics parses + rates + warns',
+    records.length === 2 && m.merges === 1 && m.conflictRepairs === 1 && m.warnings.length > 0,
+  );
+}
+
+// Merge-conflict forecast
+{
+  const clean = forecastBranch({
+    branch: 'agent/a',
+    ahead: 1,
+    behind: 5,
+    branchFiles: ['src/lib/a.ts'],
+    baseFilesSinceBase: ['TODO.md'],
+  });
+  const hotOnly = forecastBranch({
+    branch: 'agent/b',
+    ahead: 1,
+    behind: 5,
+    branchFiles: ['TODO.md'],
+    baseFilesSinceBase: ['TODO.md'],
+  });
+  const code = forecastBranch({
+    branch: 'agent/c',
+    ahead: 1,
+    behind: 90,
+    branchFiles: ['src/lib/a.ts', 'src/lib/b.ts'],
+    baseFilesSinceBase: ['src/lib/a.ts', 'src/lib/b.ts'],
+  });
+  check(
+    'merge-forecast clean/low/high classification',
+    clean.risk === 'clean' && hotOnly.risk === 'low' && code.risk === 'high',
+  );
+  const pairs = pairwiseOverlap([
+    { branch: 'agent/a', files: ['src/lib/x.ts', 'TODO.md'] },
+    { branch: 'agent/b', files: ['src/lib/x.ts', 'TODO.md'] },
+  ]);
+  check(
+    'merge-forecast pairwise overlap excludes hot files',
+    pairs.length === 1 && pairs[0]?.files.join() === 'src/lib/x.ts',
+  );
 }
 
 if (failures) {

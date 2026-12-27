@@ -22,6 +22,18 @@ export const WHATS_NEW: WhatsNewEntry[] = [
   {
     date: '2026-12-27',
     title:
+      'Vector core engine: scene-graph audit with stable-id checks, spatial index and viewport virtualisation for large documents, zoom-aware hit testing, drag-coalesced named undo, co-editing conflict model, deterministic export hash and a 16ms frame-budget estimate',
+    surface: 'Vector → File',
+  },
+  {
+    date: '2026-12-27',
+    title:
+      'Vector formats: full read/write status matrix for 22 formats (legacy DWG/EMF/FXG honestly status-only pending decoder decisions), content-based format detection, SVG construct audit, round-trip fidelity diff with score, deterministic document hash, categorised import reports, clipboard and placed-file matrices',
+    surface: 'Vector → File',
+  },
+  {
+    date: '2026-12-27',
+    title:
       'Vector language depth: tool/effect/blend/harmony names in English/Czech/Slovak, decimal-comma number and measurement formatting with both-separator parsing, smart quotes (EN “ ” / CS/SK „ “), spelling and hyphenation checks, locale sorting, QWERTZ shortcut display and PDF/SVG language metadata',
     surface: 'Vector → Workspace',
   },
@@ -40,6 +52,12 @@ export const WHATS_NEW: WhatsNewEntry[] = [
   {
     date: '2026-12-27',
     title:
+      'Autonomy: failure recovery decides retry-the-step vs dead-letter — transient failures back off, code failures need a changed approach, permanent failures fail fast with a reason',
+    surface: 'Autonomy',
+  },
+  {
+    date: '2026-12-27',
+    title:
       'Image gains Selection & masking: selection algebra, feather/expand/smooth, refine edge with smart radius, contrast and shift edge over your actual selection, colour and focus range readouts, channel calculations and marching-ants contour — all processed server-side',
     surface: 'Image',
   },
@@ -53,6 +71,12 @@ export const WHATS_NEW: WhatsNewEntry[] = [
       sectionId: 'layout',
       fieldKey: 'general.locationSwitcherIconPosition',
     },
+  },
+  {
+    date: '2026-12-27',
+    title:
+      'Merge-conflict forecast for parallel agent work: every unmerged branch is rated clean/low/medium/high against main before integration, with pairwise branch collisions and a cleanest-first landing order',
+    surface: 'Autonomy tooling (scripts/merge-forecast.ts)',
   },
   {
     date: '2026-12-27',
@@ -189,6 +213,18 @@ export const WHATS_NEW: WhatsNewEntry[] = [
     title:
       'Image gains Metadata & File Info: XMP, EXIF camera/GPS and IPTC records, JPEG/PNG export with embedded metadata under none/copyright/contact/all policies, metadata templates and a provenance manifest — all processed server-side',
     surface: 'Image',
+  },
+  {
+    date: '2026-12-27',
+    title:
+      'Flaky-test quarantine gate: a test can only be skipped via a registry entry with an owner, a reason and an expiry within 30 days — unregistered, expired or stale skips now fail verification, so quarantined tests cannot be forgotten',
+    surface: 'Verification',
+  },
+  {
+    date: '2026-12-27',
+    title:
+      'Evidence bundles for slice review: one command prints a branch\'s risk tier, diff by area and same-change checks (tests, docs, no profile special-cases, no secrets), blocking merge on missing evidence',
+    surface: 'Autonomy tooling',
   },
   {
     date: '2026-12-27',
@@ -1394,6 +1430,18 @@ export const WHATS_NEW: WhatsNewEntry[] = [
     date: '2026-12-27',
     title:
       'Worktree/branch lifetime audit: safe-remove, merged-dirty, stale, orphan classification',
+    surface: 'Autonomy scripts',
+  },
+  {
+    date: '2026-12-27',
+    title:
+      'Worktree/branch lifetime audit: safe-remove, merged-dirty, stale, orphan classification',
+    surface: 'Autonomy scripts',
+  },
+  {
+    date: '2026-12-27',
+    title:
+      'Autonomy metrics: merge/revert/fix/conflict-repair rates + integration backlog from git history',
     surface: 'Autonomy scripts',
   },
   {
