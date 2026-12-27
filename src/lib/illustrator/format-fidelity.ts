@@ -277,7 +277,7 @@ const SVG_UNSUPPORTED = [
 ];
 
 export function auditSvg(svg: string): SvgAudit {
-  const count = (tag: string) => (svg.match(new RegExp(`<${tag}[\\s>]`, 'gi')) ?? []).length;
+  const count = (tag: string) => (svg.match(new RegExp(`<${tag}[\\s>/]`, 'gi')) ?? []).length;
   const blends = new Set<string>();
   for (const m of svg.matchAll(/mix-blend-mode\s*:\s*([a-z-]+)/gi)) blends.add(m[1]);
   return {
