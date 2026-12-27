@@ -2177,6 +2177,12 @@ export default {
       deleteDiscussionQuestion: 'Smazat tuto diskusi?',
       couldNotUpdateState: 'Stav diskuse se nepodařilo aktualizovat',
       locked: 'Uzamčeno',
+      editComment: 'Upravit komentář',
+      saveComment: 'Uložit komentář',
+      deleteComment: 'Smazat komentář',
+      deleteCommentQuestion: 'Smazat tento komentář?',
+      couldNotEditComment: 'Komentář se nepodařilo upravit',
+      couldNotDeleteComment: 'Komentář se nepodařilo smazat',
     },
     gist: {
       filename: 'Název souboru',

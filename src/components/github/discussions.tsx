@@ -267,6 +267,8 @@ export function DiscussionDetail({
   const [draftBody, setDraftBody] = useState('');
   const [replyTo, setReplyTo] = useState<string | null>(null);
   const [labelsOpen, setLabelsOpen] = useState(false);
+  const [editingCommentId, setEditingCommentId] = useState<string | null>(null);
+  const [commentDraft, setCommentDraft] = useState('');
   const [labelDraft, setLabelDraft] = useState<string[] | null>(null);
   const discussion = useQuery(
     trpc.integrations.githubDiscussion.queryOptions({ owner, repo, number }),
@@ -333,6 +335,21 @@ export function DiscussionDetail({
       onError: githubErrorToast(t('repository.discussion.couldNotUpvote')),
     }),
   );
+  const updateComment = useMutation(
+    trpc.integrations.githubUpdateDiscussionComment.mutationOptions({
+      onSuccess: () => {
+        setEditingCommentId(null);
+        invalidate();
+      },
+      onError: githubErrorToast(t('repository.discussion.couldNotEditComment')),
+    }),
+  );
+  const deleteComment = useMutation(
+    trpc.integrations.githubDeleteDiscussionComment.mutationOptions({
+      onSuccess: () => invalidate(),
+      onError: githubErrorToast(t('repository.discussion.couldNotDeleteComment')),
+    }),
+  );
   const pollVote = useMutation(
     trpc.integrations.githubDiscussionPollVote.mutationOptions({
       onSuccess: () => invalidate(),
@@ -374,6 +391,130 @@ export function DiscussionDetail({
     </Button>
   );
 
+  const reactionBar = (
+    subjectId: string,
+    reactions: Array<{ content: string; count: number; viewerHasReacted: boolean }>,
+  ) => (
+    <span className="flex flex-wrap items-center gap-1">
+      {normalizeReactionGroups(reactions)
+        .filter((group) => group.count > 0 || group.viewerHasReacted)
+        .map((group) => (
+          <button
+            key={group.content}
+            type="button"
+            aria-pressed={group.viewerHasReacted}
+            disabled={react.isPending}
+            onClick={() =>
+              react.mutate({ subjectId, content: group.content, add: !group.viewerHasReacted })
+            }
+            className={cn(
+              'rounded-full border border-border px-2 py-0.5 text-xs hover:bg-accent',
+              group.viewerHasReacted && 'bg-accent font-medium',
+            )}
+          >
+            {group.emoji} {group.count}
+          </button>
+        ))}
+      {normalizeReactionGroups(reactions)
+        .filter((group) => group.count === 0 && !group.viewerHasReacted)
+        .map((group) => (
+          <button
+            key={group.content}
+            type="button"
+            aria-label={group.content}
+            disabled={react.isPending}
+            onClick={() => react.mutate({ subjectId, content: group.content, add: true })}
+            className="rounded-full px-1.5 py-0.5 text-xs opacity-60 hover:bg-accent hover:opacity-100"
+          >
+            {group.emoji}
+          </button>
+        ))}
+    </span>
+  );
+
+  const commentActions = (item: {
+    id: string;
+    body: string;
+    upvotes: number;
+    viewerHasUpvoted: boolean;
+    viewerCanUpdate: boolean;
+    viewerCanDelete: boolean;
+    reactions: Array<{ content: string; count: number; viewerHasReacted: boolean }>;
+  }) => (
+    <span className="grid gap-1">
+      <span className="flex flex-wrap items-center gap-1 text-xs text-muted-foreground">
+        <button
+          type="button"
+          aria-pressed={item.viewerHasUpvoted}
+          aria-label={t(
+            item.viewerHasUpvoted
+              ? 'repository.discussion.removeUpvote'
+              : 'repository.discussion.upvote',
+          )}
+          disabled={upvote.isPending}
+          onClick={() => upvote.mutate({ subjectId: item.id, add: !item.viewerHasUpvoted })}
+          className={cn(
+            'inline-flex items-center gap-0.5 rounded-full border border-border px-2 py-0.5 hover:bg-accent',
+            item.viewerHasUpvoted && 'bg-accent font-medium text-accent-foreground',
+          )}
+        >
+          <ArrowUp className="size-3" /> {item.upvotes}
+        </button>
+        {item.viewerCanUpdate ? (
+          <Button
+            size="sm"
+            variant="ghost"
+            className="h-7 px-1.5"
+            onClick={() => {
+              setEditingCommentId(editingCommentId === item.id ? null : item.id);
+              setCommentDraft(item.body);
+            }}
+          >
+            {t('repository.discussion.editComment')}
+          </Button>
+        ) : null}
+        {item.viewerCanDelete ? (
+          <Button
+            size="sm"
+            variant="ghost"
+            className="h-7 px-1.5"
+            disabled={deleteComment.isPending}
+            onClick={() => {
+              if (window.confirm(t('repository.discussion.deleteCommentQuestion')))
+                deleteComment.mutate({ commentId: item.id });
+            }}
+          >
+            {t('repository.discussion.deleteComment')}
+          </Button>
+        ) : null}
+      </span>
+      {reactionBar(item.id, item.reactions)}
+      {editingCommentId === item.id ? (
+        <span className="grid gap-1.5">
+          <Textarea
+            value={commentDraft}
+            onChange={(event) => setCommentDraft(event.target.value)}
+            rows={4}
+            className="min-w-0"
+          />
+          <span className="flex gap-1.5">
+            <Button
+              size="sm"
+              disabled={updateComment.isPending || !commentDraft.trim()}
+              onClick={() =>
+                updateComment.mutate({ commentId: item.id, body: commentDraft.trim() })
+              }
+            >
+              {t('repository.discussion.saveComment')}
+            </Button>
+            <Button size="sm" variant="outline" onClick={() => setEditingCommentId(null)}>
+              {t('repository.cancel')}
+            </Button>
+          </span>
+        </span>
+      ) : null}
+    </span>
+  );
   return (
     <div className="flex min-h-0 min-w-0 flex-1 flex-col">
       <div className="flex min-w-0 items-center gap-2 px-3 pt-3 text-xs">
@@ -586,49 +727,7 @@ export function DiscussionDetail({
                 </span>
               </span>
             ) : null}
-            <span
-              className="flex flex-wrap items-center gap-1"
-            >
-              {normalizeReactionGroups(data.reactions)
-                .filter((group) => group.count > 0 || group.viewerHasReacted)
-                .map((group) => (
-                  <button
-                    key={group.content}
-                    type="button"
-                    aria-pressed={group.viewerHasReacted}
-                    disabled={react.isPending}
-                    onClick={() =>
-                      react.mutate({
-                        subjectId: data.id,
-                        content: group.content,
-                        add: !group.viewerHasReacted,
-                      })
-                    }
-                    className={cn(
-                      'rounded-full border border-border px-2 py-0.5 text-xs hover:bg-accent',
-                      group.viewerHasReacted && 'bg-accent font-medium',
-                    )}
-                  >
-                    {group.emoji} {group.count}
-                  </button>
-                ))}
-              {normalizeReactionGroups(data.reactions)
-                .filter((group) => group.count === 0 && !group.viewerHasReacted)
-                .map((group) => (
-                  <button
-                    key={group.content}
-                    type="button"
-                    aria-label={group.content}
-                    disabled={react.isPending}
-                    onClick={() =>
-                      react.mutate({ subjectId: data.id, content: group.content, add: true })
-                    }
-                    className="rounded-full px-1.5 py-0.5 text-xs opacity-60 hover:bg-accent hover:opacity-100"
-                  >
-                    {group.emoji}
-                  </button>
-                ))}
-            </span>
+            {reactionBar(data.id, data.reactions)}
             {data.poll ? (
               <span className="grid gap-1.5">
                 <span className="text-sm font-medium">{data.poll.question}</span>
@@ -677,10 +776,8 @@ export function DiscussionDetail({
                 )}
               >
                 <CommentCard author={item.author} createdAt={item.createdAt} body={item.body} />
+                {commentActions(item)}
                 <span className="flex flex-wrap items-center gap-1 text-xs text-muted-foreground">
-                  <span className="inline-flex items-center gap-0.5 px-1">
-                    <ArrowUp className="size-3" /> {item.upvotes}
-                  </span>
                   {answerButton(item.id, item.isAnswer)}
                   <Button
                     size="sm"
@@ -699,6 +796,7 @@ export function DiscussionDetail({
                     createdAt={reply.createdAt}
                     body={reply.body}
                   />
+                  {commentActions(reply)}
                   <span>{answerButton(reply.id, reply.isAnswer)}</span>
                 </div>
               ))}

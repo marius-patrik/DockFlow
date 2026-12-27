@@ -2163,6 +2163,12 @@ export const resources = {
           deleteDiscussionQuestion: 'Delete this discussion?',
           couldNotUpdateState: 'Could not update discussion state',
           locked: 'Locked',
+          editComment: 'Edit comment',
+          saveComment: 'Save comment',
+          deleteComment: 'Delete comment',
+          deleteCommentQuestion: 'Delete this comment?',
+          couldNotEditComment: 'Could not edit comment',
+          couldNotDeleteComment: 'Could not delete comment',
         },
         gist: {
           filename: 'Filename',
