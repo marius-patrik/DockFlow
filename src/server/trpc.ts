@@ -36,6 +36,7 @@ import { githubPrFilesProcedures } from './github-pr-files';
 import { githubPrReadinessProcedures } from './github-pr-readiness';
 import { githubProjectsProcedures } from './github-projects';
 import { githubRefsProcedures } from './github-refs';
+import { githubReviewThreadsProcedures } from './github-review-threads';
 import { githubSearchNotificationsProcedures } from './github-search-notifications';
 import { githubSecurityProcedures } from './github-security';
 import { githubSocialProcedures } from './github-social';
@@ -176,6 +177,7 @@ export const appRouter = t.router({
     ...githubOrgSettingsProcedures,
     ...githubWikiProcedures,
     ...githubDiscussionsProcedures,
+    ...githubReviewThreadsProcedures,
     ...githubDiscoveryProcedures,
     ...githubCommitOpsProcedures,
     ...githubCodespacesProcedures,
