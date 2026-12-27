@@ -574,19 +574,19 @@
 
 ## 10. Import / Export
 
-- [ ] Import Eagle project (`.sch`/`.brd` XML) schematic + board
-- [ ] Import Altium project (`.PrjPcb`, `.SchDoc`, `.PcbDoc`)
-- [ ] Import OrCAD / Allegro board (`.brd` via translator)
-- [ ] Import CADSTAR, PADS, gEDA/Lepton, EasyEDA designs
-- [ ] Import DXF graphics into board/schematic layers with scaling
-- [ ] Export DXF board layers with units and origin options
-- [ ] Import STEP board outline / enclosure reference model
-- [ ] Export STEP board (§6) and IDF (`.emn`/`.emp`) for MCAD
-- [ ] Import netlist (KiCad/Cadstar/OrcadPCB2/PADS) into board
-- [ ] Import footprint/symbol libraries from Eagle/Altium formats
-- [ ] Import image as board/schematic graphic with scaling
-- [ ] Export schematic/board as SVG for documentation
-- [ ] Conversion report: mapped, approximated, and dropped items listed
+- [x] Import Eagle project (`.sch`/`.brd` XML) schematic + board
+- [ ] Import Altium project (`.PrjPcb`, `.SchDoc`, `.PcbDoc`) — partial slice 16: `.PrjPcb` manifest inventoried + binary OLE detected with ASCII/netlist-export guidance; binary SchDoc/PcbDoc geometry remains
+- [ ] Import OrCAD / Allegro board (`.brd` via translator) — partial slice 16: binary `.brd` detected and routed to IPC-2581/ODB++/netlist translator exports, which import; native binary decode remains
+- [ ] Import CADSTAR, PADS, gEDA/Lepton, EasyEDA designs — partial slice 16: EasyEDA JSON schematic/PCB, gEDA schematic and PADS ASCII board import; CADSTAR design (vs netlist) remains
+- [x] Import DXF graphics into board/schematic layers with scaling
+- [x] Export DXF board layers with units and origin options
+- [x] Import STEP board outline / enclosure reference model
+- [x] Export STEP board (§6) and IDF (`.emn`/`.emp`) for MCAD
+- [x] Import netlist (KiCad/Cadstar/OrcadPCB2/PADS) into board
+- [ ] Import footprint/symbol libraries from Eagle/Altium formats — partial slice 16: Eagle `.lbr` symbols + footprints import (symbols embed into schematic); Altium SchLib/PcbLib binary remains
+- [x] Import image as board/schematic graphic with scaling
+- [x] Export schematic/board as SVG for documentation
+- [x] Conversion report: mapped, approximated, and dropped items listed
 
 ## 11. Libraries and Content Manager
 

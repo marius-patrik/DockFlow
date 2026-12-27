@@ -96,7 +96,19 @@ DNP reports; `src/lib/kicad/manufacturing-outputs.ts` +
 `manufacturing-plots.ts`, output router extracted to
 `src/server/kicad-output.ts`, `kicad.output.*` MCP tools (164 kicad
 tools), Outputs sub-editor tab with preflight/preset/job/variant
-controls + assembly preview)
+controls + assembly preview) + slice 16 (import/export §10: Eagle
+`.sch`/`.brd`/`.lbr` XML schematic/board/library, EasyEDA JSON,
+gEDA/Lepton schematic, PADS ASCII board, Altium `.PrjPcb` manifest +
+binary OLE/Allegro detection with translator guidance, netlist import
+KiCad/Cadstar/OrCAD PCB II/PADS applied to board pad nets, DXF import
+with $INSUNITS scaling + layer mapping and DXF export with
+units/origin, STEP AP214 faceted-B-rep board export + STEP
+outline/enclosure profile import, IDF 3.0 `.emn`/`.emp` export +
+`.emn` import, schematic/board SVG documentation export, raster
+image import scaled to mm; every importer returns a mapped/
+approximated/dropped conversion report; `src/lib/kicad/eagle-import.ts`
++ `import-export.ts` + `interchange.ts`, `kicad.transfer.*` MCP tools
+(181 kicad tools), Transfer sub-editor tab)
 implemented
 2026-12-27; tracked in
 `docs/parity/kicad.md`. Positive statements only;

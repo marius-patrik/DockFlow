@@ -295,8 +295,11 @@ IPC-7351 naming, pin/pad mapping). Slice 14 adds SPICE simulation
 Carlo, tuner, waveform cursors/measurements/FFT). Slice 15 completes
 manufacturing outputs §9 (fab presets, IPC-2581, ODB++, layer plots,
 assembly/fabrication drawings, job sets + zip, stale detection,
-variant DNP bundles, interactive HTML BOM; Outputs tab). Verified by
-`scripts/kicad-smoke.ts` + unit tests (145 checked / 386 open).
+variant DNP bundles, interactive HTML BOM; Outputs tab). Slice 16 adds
+import/export §10 (Eagle/EasyEDA/gEDA/PADS/Altium-project/netlist
+import with conversion reports, DXF/STEP/IDF/SVG interchange, scaled
+image graphics; Transfer tab, 181 kicad MCP tools). Verified by
+`scripts/kicad-smoke.ts` + unit tests (154 checked / 377 open).
 
 ### 5.15 CAD (Fusion 360 parity) — slices 1-5 done
 718-item checklist in `docs/parity/fusion360.md`; plan + contract in

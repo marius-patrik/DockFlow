@@ -814,6 +814,69 @@ check(
     kicadTools.some((tool) => tool.name === 'dockflow_kicad_output_odbPlus'),
 );
 
+// Slice 16: import/export (§10)
+const transfer16 = await import('../src/lib/kicad/import-export');
+const interchange16 = await import('../src/lib/kicad/interchange');
+const eagleSch16 = transfer16.importEagleSchematic(
+  '<eagle><drawing><schematic><libraries><library name="rcl"><symbols><symbol name="R"><pin name="1" x="0" y="3.81" length="short" direction="pas" rot="R90"/><pin name="2" x="0" y="-3.81" length="short" direction="pas" rot="R270"/></symbol></symbols><devicesets><deviceset name="R" prefix="R"><gates><gate name="G$1" symbol="R" x="0" y="0"/></gates><devices><device name="" package="0603"/></devices></deviceset></devicesets></library></libraries><parts><part name="R1" library="rcl" deviceset="R" device="" value="10k"/></parts><sheets><sheet><instances><instance part="R1" gate="G$1" x="25.4" y="50.8"/></instances></sheet></sheets></schematic></drawing></eagle>',
+);
+check(
+  'eagle schematic import + report',
+  eagleSch16.schematic.symbols[0]?.reference === 'R1' &&
+    transfer16.reportText(eagleSch16.report).includes('Mapped:'),
+);
+const dxf16 = interchange16.importDxf(
+  [
+    '0',
+    'SECTION',
+    '2',
+    'ENTITIES',
+    '0',
+    'LINE',
+    '8',
+    'OUTLINE',
+    '10',
+    '0',
+    '20',
+    '0',
+    '11',
+    '50',
+    '21',
+    '0',
+    '0',
+    'ENDSEC',
+    '0',
+    'EOF',
+    '',
+  ].join('\n'),
+);
+check(
+  'dxf import outline + step/idf/svg export',
+  dxf16.board.graphics[0]?.layer === 'Edge.Cuts' &&
+    interchange16.exportStep(board, 'smoke').content.includes('FACETED_BREP') &&
+    interchange16.exportIdf(board, 'smoke').length === 2 &&
+    interchange16.exportBoardSvg(board).content.includes('<svg') &&
+    interchange16.exportSchematicSvg(schematic).content.includes('<svg'),
+);
+const netlist16 = transfer16.applyNetlistToBoard(
+  board,
+  transfer16.parseNetlist(
+    '*PADS-PCB*\n*PART*\nR9 0603\n*NET*\n*SIGNAL* VCC\nR9.1\n*END*\n',
+    'pads',
+  ),
+);
+check(
+  'netlist import applies pad nets',
+  netlist16.board.footprints.some((fp) => fp.reference === 'R9' && fp.pads[0]?.netId !== 0),
+);
+check(
+  'MCP transfer tools projected (slice 16)',
+  kicadTools.some((tool) => tool.name === 'dockflow_kicad_transfer_importEagleSchematic') &&
+    kicadTools.some((tool) => tool.name === 'dockflow_kicad_transfer_exportStep') &&
+    kicadTools.some((tool) => tool.name === 'dockflow_kicad_transfer_importNetlist') &&
+    kicadTools.some((tool) => tool.name === 'dockflow_kicad_transfer_importDxf'),
+);
+
 console.log(`  kicad tools total: ${kicadTools.length}`);
 
 console.log(`  tools: ${kicadTools.map((tool) => tool.name).join(', ')}`);

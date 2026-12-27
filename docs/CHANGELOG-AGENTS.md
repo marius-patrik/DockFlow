@@ -1635,3 +1635,15 @@ Older entries: `docs/maintenance-log-archive.md`.
   bundles; output router extracted (`src/server/kicad-output.ts`),
   Outputs sub-editor tab; 164 kicad MCP tools, 18 parity boxes flipped
   (145 checked / 386 open), unit tests 13/13 + kicad-smoke all ok.
+- 2026-12-27: PCB slice 16 import/export §10: Eagle .sch/.brd/.lbr XML,
+  EasyEDA JSON, gEDA schematic, PADS ASCII, Altium .PrjPcb manifest +
+  binary OLE/Allegro detection, netlist import (KiCad/Cadstar/OrCAD
+  PCB II/PADS) onto board pad nets, DXF import ($INSUNITS scaling,
+  layer mapping) + DXF export (units/origin), STEP AP214 board export
+  + STEP outline import, IDF .emn/.emp export + .emn import,
+  schematic/board SVG, scaled image graphics; conversion reports
+  (mapped/approximated/dropped) on every importer; Transfer tab;
+  181 kicad MCP tools, 9 parity boxes flipped (154 checked / 377
+  open), unit tests 14/14 + kicad-smoke all ok. Binary Altium
+  SchDoc/PcbDoc + Allegro geometry and CADSTAR design import remain
+  partial (translator/ASCII export route).
