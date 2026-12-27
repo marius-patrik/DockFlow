@@ -77,18 +77,66 @@
   width: var(--icon-size);
   height: var(--icon-size);
 }
-svg.lucide.size-2, [data-icon].size-2 { width: calc(var(--icon-size) * 0.5); height: calc(var(--icon-size) * 0.5); }
-svg.lucide.size-2\.5, [data-icon].size-2\.5 { width: calc(var(--icon-size) * 0.625); height: calc(var(--icon-size) * 0.625); }
-svg.lucide.size-3, [data-icon].size-3 { width: var(--icon-size-xs); height: var(--icon-size-xs); }
-svg.lucide.size-3\.5, [data-icon].size-3\.5 { width: var(--icon-size-sm); height: var(--icon-size-sm); }
-svg.lucide.size-4, [data-icon].size-4 { width: var(--icon-size); height: var(--icon-size); }
-svg.lucide.size-5, [data-icon].size-5 { width: var(--icon-size-lg); height: var(--icon-size-lg); }
-svg.lucide.size-6, [data-icon].size-6 { width: var(--icon-size-xl); height: var(--icon-size-xl); }
-svg.lucide.size-7, [data-icon].size-7 { width: calc(var(--icon-size) * 1.75); height: calc(var(--icon-size) * 1.75); }
-svg.lucide.size-8, [data-icon].size-8 { width: calc(var(--icon-size) * 2); height: calc(var(--icon-size) * 2); }
-svg.lucide.size-9, [data-icon].size-9 { width: calc(var(--icon-size) * 2.25); height: calc(var(--icon-size) * 2.25); }
-svg.lucide.size-10, [data-icon].size-10 { width: calc(var(--icon-size) * 2.5); height: calc(var(--icon-size) * 2.5); }
-svg.lucide.size-12, [data-icon].size-12 { width: calc(var(--icon-size) * 3); height: calc(var(--icon-size) * 3); }
+svg.lucide.size-2,
+[data-icon].size-2 {
+  width: calc(var(--icon-size) * 0.5);
+  height: calc(var(--icon-size) * 0.5);
+}
+svg.lucide.size-2\.5,
+[data-icon].size-2\.5 {
+  width: calc(var(--icon-size) * 0.625);
+  height: calc(var(--icon-size) * 0.625);
+}
+svg.lucide.size-3,
+[data-icon].size-3 {
+  width: var(--icon-size-xs);
+  height: var(--icon-size-xs);
+}
+svg.lucide.size-3\.5,
+[data-icon].size-3\.5 {
+  width: var(--icon-size-sm);
+  height: var(--icon-size-sm);
+}
+svg.lucide.size-4,
+[data-icon].size-4 {
+  width: var(--icon-size);
+  height: var(--icon-size);
+}
+svg.lucide.size-5,
+[data-icon].size-5 {
+  width: var(--icon-size-lg);
+  height: var(--icon-size-lg);
+}
+svg.lucide.size-6,
+[data-icon].size-6 {
+  width: var(--icon-size-xl);
+  height: var(--icon-size-xl);
+}
+svg.lucide.size-7,
+[data-icon].size-7 {
+  width: calc(var(--icon-size) * 1.75);
+  height: calc(var(--icon-size) * 1.75);
+}
+svg.lucide.size-8,
+[data-icon].size-8 {
+  width: calc(var(--icon-size) * 2);
+  height: calc(var(--icon-size) * 2);
+}
+svg.lucide.size-9,
+[data-icon].size-9 {
+  width: calc(var(--icon-size) * 2.25);
+  height: calc(var(--icon-size) * 2.25);
+}
+svg.lucide.size-10,
+[data-icon].size-10 {
+  width: calc(var(--icon-size) * 2.5);
+  height: calc(var(--icon-size) * 2.5);
+}
+svg.lucide.size-12,
+[data-icon].size-12 {
+  width: calc(var(--icon-size) * 3);
+  height: calc(var(--icon-size) * 3);
+}
 
 @theme inline {
   --color-background: var(--background);

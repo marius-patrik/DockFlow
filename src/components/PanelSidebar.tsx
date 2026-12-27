@@ -108,7 +108,7 @@ export function PanelSidebar({
     >
       {children}
       <div
-        role="separator"
+        role="slider"
         aria-orientation="vertical"
         aria-label="Resize sidebar"
         aria-valuenow={width}

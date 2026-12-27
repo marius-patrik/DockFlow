@@ -12,7 +12,6 @@ import { PanelErrorBoundary } from '@/components/PanelStates';
 import i18n from '@/i18n';
 import {
   DOCUMENT_FILE_COMPONENT,
-  documentPanelId,
   documentPathFromPanelId,
   LEGACY_PDF_FILE_COMPONENT,
 } from '@/lib/document';

@@ -37,7 +37,6 @@ import { DiscussionsTab } from './discussions';
 import { BranchesTab, CommitsTab, TagsTab } from './refs';
 import { ReleasesTab } from './releases';
 import { SecurityTab } from './security';
-import { RepoSocialActions, TopicsEditor } from './social';
 import {
   LabelChips,
   MarkdownBody,
@@ -47,6 +46,7 @@ import {
   splitRepo,
   UserChip,
 } from './shared';
+import { RepoSocialActions, TopicsEditor } from './social';
 
 const TABS: Array<[GitHubRepoTab, string]> = [
   ['overview', 'Overview'],
