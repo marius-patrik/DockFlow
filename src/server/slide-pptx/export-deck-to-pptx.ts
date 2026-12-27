@@ -13,6 +13,9 @@ export async function exportDeckToPptx(deck: SlideDeck): Promise<Buffer> {
   pptx.defineLayout({ name: 'DOCKFLOW', width: deck.widthIn, height: deck.heightIn });
   pptx.layout = 'DOCKFLOW';
   pptx.title = deck.title;
+  if (deck.properties.author) pptx.author = deck.properties.author;
+  if (deck.properties.company) pptx.company = deck.properties.company;
+  if (deck.properties.subject) pptx.subject = deck.properties.subject;
   pptx.theme = { headFontFace: deck.theme.headingFont, bodyFontFace: deck.theme.bodyFont };
   for (const [slideIndex, slide] of deck.slides.entries()) {
     const s = pptx.addSlide();
@@ -149,7 +152,15 @@ export async function exportDeckToPptx(deck: SlideDeck): Promise<Buffer> {
   const out = (await pptx.write({ outputType: 'nodebuffer' })) as Buffer;
 
   // Inject transitions + entrance animations (PptxGenJS has no API for them).
-  const needsInjection = deck.slides.some(
+  const coreProps: Array<[string, string]> = [
+    ['cp:keywords', deck.properties.keywords],
+    ['dc:description', deck.properties.comments],
+    ['cp:category', deck.properties.category],
+    ['cp:contentStatus', deck.properties.status],
+  ].filter((entry): entry is [string, string] => Boolean(entry[1]));
+  const needsInjection =
+    coreProps.length > 0 ||
+    deck.slides.some(
     (slide) =>
       transitionXml(slide.transition) !== '' ||
       slide.shapes.some(
@@ -158,6 +169,20 @@ export async function exportDeckToPptx(deck: SlideDeck): Promise<Buffer> {
   );
   if (!needsInjection) return out;
   const zip = await JSZip.loadAsync(out);
+  if (coreProps.length > 0) {
+    const coreFile = zip.file('docProps/core.xml');
+    if (coreFile) {
+      let core = await coreFile.async('string');
+      for (const [tag, value] of coreProps) {
+        const element = `<${tag}>${escapeXml(value)}</${tag}>`;
+        const existing = new RegExp(`<${tag}>[\\s\\S]*?</${tag}>`);
+        core = existing.test(core)
+          ? core.replace(existing, element)
+          : core.replace('</cp:coreProperties>', `${element}</cp:coreProperties>`);
+      }
+      zip.file('docProps/core.xml', core);
+    }
+  }
   for (const [index, slide] of deck.slides.entries()) {
     const path = `ppt/slides/slide${index + 1}.xml`;
     const file = zip.file(path);

@@ -128,8 +128,24 @@ export const slideThemeSchema = z.object({
 });
 export type SlideTheme = z.infer<typeof slideThemeSchema>;
 
+export const slidePropertiesSchema = z.object({
+  author: z.string().max(300).default(''),
+  subject: z.string().max(300).default(''),
+  keywords: z.string().max(500).default(''),
+  comments: z.string().max(2_000).default(''),
+  category: z.string().max(200).default(''),
+  status: z.string().max(100).default(''),
+  company: z.string().max(300).default(''),
+});
+export type SlideProperties = z.infer<typeof slidePropertiesSchema>;
+
 export const slideDeckSchema = z.object({
   title: z.string().max(300).default('Untitled presentation'),
+  properties: slidePropertiesSchema.prefault({}),
+  /** Mark as final: read-only until unmarked (server-enforced). */
+  final: z.boolean().default(false),
+  /** Pinned in the Recent presentations list. */
+  pinned: z.boolean().default(false),
   widthIn: z.number().min(4).max(30).default(13.333),
   heightIn: z.number().min(3).max(30).default(7.5),
   theme: slideThemeSchema.prefault({}),

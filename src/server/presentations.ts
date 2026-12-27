@@ -3,11 +3,18 @@ import { and, desc, eq } from 'drizzle-orm';
 import { z } from 'zod';
 import { presentations } from '../db/schema';
 import { type SlideDeck, slideDeckSchema } from '../lib/slide-model';
+import {
+  cleanSlideDeck,
+  inspectSlideDeck,
+  slideDeckInfo,
+  sortRecentPresentations,
+} from '../lib/slide-file';
 import { slideStatistics } from '../lib/slide-operations';
 import { createDeckFromTemplate, searchSlideTemplates } from '../lib/slide-templates';
 import { assertWriteBaseCurrent } from './assert-write-base-current';
 import { decodeBase64WithCap } from './decode-base64-with-cap';
 import { protectedProcedure, requireDb, t } from './procedure';
+import { exportDeckToPdf } from './slide-pdf';
 import { exportDeckToPptx, importPptxToDeck } from './slide-pptx';
 
 const MAX_PPTX_BYTES = 64 * 1024 * 1024;
@@ -28,20 +35,26 @@ export const presentationsRouter = t.router({
   list: protectedProcedure.query(async ({ ctx }) => {
     const db = requireDb();
     const rows = await db
-      .select({
-        id: presentations.id,
-        name: presentations.name,
-        createdAt: presentations.createdAt,
-        updatedAt: presentations.updatedAt,
-      })
+      .select()
       .from(presentations)
       .where(eq(presentations.userId, ctx.session.user.id))
       .orderBy(desc(presentations.updatedAt));
-    return rows.map((r) => ({
-      ...r,
-      createdAt: r.createdAt.toISOString(),
-      updatedAt: r.updatedAt.toISOString(),
-    }));
+    return sortRecentPresentations(
+      rows.map((r) => {
+        const deck = slideDeckSchema.parse(r.deck);
+        const info = slideDeckInfo(deck);
+        return {
+          id: r.id,
+          name: r.name,
+          createdAt: r.createdAt.toISOString(),
+          updatedAt: r.updatedAt.toISOString(),
+          pinned: deck.pinned,
+          final: deck.final,
+          slideCount: info.slideCount,
+          sizeBytes: info.sizeBytes,
+        };
+      }),
+    );
   }),
   get: protectedProcedure
     .input(z.object({ id: z.number().int() }))
@@ -83,6 +96,23 @@ export const presentationsRouter = t.router({
           .where(and(eq(presentations.id, input.id), eq(presentations.userId, ctx.session.user.id)))
           .limit(1);
         assertWriteBaseCurrent(input.baseUpdatedAt, current?.updatedAt);
+      }
+      if (input.deck !== undefined) {
+        const [existing] = await db
+          .select({ deck: presentations.deck })
+          .from(presentations)
+          .where(and(eq(presentations.id, input.id), eq(presentations.userId, ctx.session.user.id)))
+          .limit(1);
+        if (!existing)
+          throw new TRPCError({ code: 'NOT_FOUND', message: 'Presentation not found' });
+        const existingDeck = slideDeckSchema.parse(existing.deck);
+        // Mark-as-final is read-only: only unmarking (final -> false with no
+        // other content change is not required; unmark then edit) passes.
+        if (existingDeck.final && input.deck.final)
+          throw new TRPCError({
+            code: 'FORBIDDEN',
+            message: 'Presentation is marked as final; unmark it to edit',
+          });
       }
       const [row] = await db
         .update(presentations)
@@ -208,5 +238,134 @@ export const presentationsRouter = t.router({
         .values({ userId: ctx.session.user.id, name: deck.title, deck })
         .returning();
       return { deck, presentation: toClient(row) };
+    }),
+  info: protectedProcedure
+    .input(z.object({ id: z.number().int().optional(), deck: slideDeckSchema.optional() }))
+    .query(async ({ ctx, input }) => {
+      if (input.deck) return { ...slideDeckInfo(input.deck), createdAt: null, updatedAt: null };
+      if (input.id === undefined)
+        throw new TRPCError({ code: 'BAD_REQUEST', message: 'id or deck required' });
+      const db = requireDb();
+      const [row] = await db
+        .select()
+        .from(presentations)
+        .where(and(eq(presentations.id, input.id), eq(presentations.userId, ctx.session.user.id)))
+        .limit(1);
+      if (!row) throw new TRPCError({ code: 'NOT_FOUND', message: 'Presentation not found' });
+      return {
+        ...slideDeckInfo(slideDeckSchema.parse(row.deck)),
+        createdAt: row.createdAt.toISOString(),
+        updatedAt: row.updatedAt.toISOString(),
+      };
+    }),
+  inspect: protectedProcedure
+    .input(z.object({ deck: slideDeckSchema }))
+    .query(({ input }) => inspectSlideDeck(input.deck)),
+  clean: protectedProcedure
+    .input(
+      z.object({
+        deck: slideDeckSchema,
+        kind: z.enum([
+          'notes',
+          'hidden-slide',
+          'hidden-shape',
+          'off-slide',
+          'hyperlink',
+          'missing-alt-text',
+          'embedded-image',
+          'property',
+        ]),
+      }),
+    )
+    .mutation(({ input }) => {
+      const deck = cleanSlideDeck(input.deck, input.kind);
+      return { deck, findings: inspectSlideDeck(deck) };
+    }),
+  setPinned: protectedProcedure
+    .input(z.object({ id: z.number().int(), pinned: z.boolean() }))
+    .mutation(async ({ ctx, input }) => {
+      const db = requireDb();
+      const [existing] = await db
+        .select()
+        .from(presentations)
+        .where(and(eq(presentations.id, input.id), eq(presentations.userId, ctx.session.user.id)))
+        .limit(1);
+      if (!existing) throw new TRPCError({ code: 'NOT_FOUND', message: 'Presentation not found' });
+      const deck = { ...slideDeckSchema.parse(existing.deck), pinned: input.pinned };
+      // Pinning is list metadata: keep updatedAt so recency order is honest.
+      const [row] = await db
+        .update(presentations)
+        .set({ deck, updatedAt: existing.updatedAt })
+        .where(and(eq(presentations.id, input.id), eq(presentations.userId, ctx.session.user.id)))
+        .returning();
+      return toClient(row);
+    }),
+  clearRecent: protectedProcedure.mutation(async ({ ctx }) => {
+    const db = requireDb();
+    const rows = await db
+      .select()
+      .from(presentations)
+      .where(eq(presentations.userId, ctx.session.user.id));
+    const unpinned = rows.filter((r) => !slideDeckSchema.parse(r.deck).pinned);
+    for (const row of unpinned) {
+      await db
+        .delete(presentations)
+        .where(and(eq(presentations.id, row.id), eq(presentations.userId, ctx.session.user.id)));
+    }
+    return { removed: unpinned.length, keptPinned: rows.length - unpinned.length };
+  }),
+  rename: protectedProcedure
+    .input(z.object({ id: z.number().int(), name: nameInput }))
+    .mutation(async ({ ctx, input }) => {
+      const db = requireDb();
+      const [existing] = await db
+        .select()
+        .from(presentations)
+        .where(and(eq(presentations.id, input.id), eq(presentations.userId, ctx.session.user.id)))
+        .limit(1);
+      if (!existing) throw new TRPCError({ code: 'NOT_FOUND', message: 'Presentation not found' });
+      const deck = { ...slideDeckSchema.parse(existing.deck), title: input.name };
+      const [row] = await db
+        .update(presentations)
+        .set({ name: input.name, deck, updatedAt: new Date() })
+        .where(and(eq(presentations.id, input.id), eq(presentations.userId, ctx.session.user.id)))
+        .returning();
+      return toClient(row);
+    }),
+  saveAs: protectedProcedure
+    .input(
+      z.object({
+        deck: slideDeckSchema,
+        name: nameInput,
+        format: z.enum(['dockflow', 'pptx', 'pdf']).default('dockflow'),
+      }),
+    )
+    .mutation(async ({ ctx, input }) => {
+      const deck = { ...input.deck, title: input.name };
+      const safe = input.name.replace(/[^\w -]+/g, '').trim() || 'presentation';
+      if (input.format === 'pptx') {
+        const bytes = await exportDeckToPptx(deck);
+        return { format: input.format, filename: `${safe}.pptx`, dataBase64: bytes.toString('base64'), bytes: bytes.length, presentation: null };
+      }
+      if (input.format === 'pdf') {
+        const bytes = await exportDeckToPdf(deck);
+        return { format: input.format, filename: `${safe}.pdf`, dataBase64: bytes.toString('base64'), bytes: bytes.length, presentation: null };
+      }
+      const db = requireDb();
+      const [row] = await db
+        .insert(presentations)
+        .values({ userId: ctx.session.user.id, name: input.name, deck })
+        .returning();
+      return { format: input.format, filename: input.name, dataBase64: null, bytes: 0, presentation: toClient(row) };
+    }),
+  exportPdf: protectedProcedure
+    .input(z.object({ deck: slideDeckSchema }))
+    .mutation(async ({ input }) => {
+      const bytes = await exportDeckToPdf(input.deck);
+      return {
+        filename: `${input.deck.title.replace(/[^\w -]+/g, '').trim() || 'presentation'}.pdf`,
+        dataBase64: bytes.toString('base64'),
+        bytes: bytes.length,
+      };
     }),
 });
