@@ -4518,3 +4518,13 @@ Older entries: `docs/maintenance-log-archive.md`.
   accessibility classes, docked sections hide sidebar sections;
   EN/CS/SK `video.interface.*`. Parity 235 -> 242 checked.
   Contract `docs/plans/video-interface-customisation.md`.
+
+- 2026-12-27: Desktop tiling slice 2: per-workspace tiling-layout
+  memory + overview workspace mini-maps (live rects active,
+  serialised-layout extraction inactive), tiled-header drag
+  swap/snap with previews, floating keyboard resize/move clamped
+  on-screen, window rules (exact/glob match, floating/tiled/snap/
+  always-on-top/workspace, applied on open, context-menu + commands).
+  Pure engines `window-rules.ts`, `workspace-minimap.ts`,
+  `resize-window-rect.ts`; unit tests 20/20 window-manager.
+  Contract `docs/plans/desktop-tiling.md` slice 2. Client-only.

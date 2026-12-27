@@ -16,6 +16,12 @@ export const WHATS_NEW: WhatsNewEntry[] = [
   {
     date: '2026-12-27',
     title:
+      'Desktop windows, round two: each workspace remembers its own tiling layout and shows a live mini-map in the overview, drag a tiled window header onto another window to swap them (or to an edge to snap), move/resize floating windows from the keyboard, and set window rules so a panel always opens floating, tiled, snapped or on a chosen workspace',
+    surface: 'Window manager',
+  },
+  {
+    date: '2026-12-27',
+    title:
       'Proper desktop windows: tiling layouts (columns, rows, grid, main + stack, spiral, monocle), floating windows with snap-to-edge preview, always-on-top, picture-in-picture and minimize, workspaces you can move windows between, and a window overview — all from the command palette or keyboard',
     surface: 'Window manager',
   },
