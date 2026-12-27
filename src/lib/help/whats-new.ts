@@ -16,6 +16,12 @@ export const WHATS_NEW: WhatsNewEntry[] = [
   {
     date: '2026-12-27',
     title:
+      'PCB design-rule settings: full global constraint fields (via, annular ring, silk, text), net class colours with visibility toggles, teardrop settings globally, per net class and per pad/via with a live plan count, tuning profiles with per-layer delay and per-net delay readout, and via protection (tenting, covering, plugging, filling) front/back with per-class overrides',
+    surface: 'PCB',
+  },
+  {
+    date: '2026-12-27',
+    title:
       'PCB custom design rules: write .kicad_dru rules in Board Setup with syntax highlighting, live error reporting and import/export, test which rules apply to an item pair, and DRC enforces clearance, creepage, track width, via, hole, edge, silk, courtyard, diff-pair, length, skew and zone-connection constraints',
     surface: 'PCB',
   },

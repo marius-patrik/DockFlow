@@ -1696,6 +1696,32 @@ check(
 );
 
 
+// Slice 36: design-rule settings (teardrops/tuning/via protection) + MCP.
+const designRules36 = await import('../src/lib/kicad/design-rule-settings');
+const setup36 = (await import('../src/lib/kicad/board-setup')).defaultBoardDesignSetup();
+const settings36 = designRules36.defaultDesignRuleSettings();
+settings36.teardrops.enabled = true;
+settings36.tuningProfiles = [
+  { name: 'HS', netClasses: ['Default'], defaultDelayPsPerMm: 7, layerDelayPsPerMm: {} },
+];
+setup36.designRules = settings36;
+const report36 = designRules36.designRuleSettingsReport(board, setup36);
+check(
+  'design-rule settings normalize/report/delay (slice 36)',
+  designRules36.normalizeDesignRuleSettings({ teardrops: { lengthRatio: 99 } }).teardrops
+    .lengthRatio === 10 &&
+    report36.problems.length === 0 &&
+    designRules36.resolveViaProtection(setup36, 'GND').front.tenting === true &&
+    designRules36.resolveNetDisplay(setup36, 'GND').visible === true &&
+    report36.delays.every((entry) => entry.delayPs >= 0),
+);
+check(
+  'MCP design-rule settings tools projected (slice 36)',
+  ['designRulesCatalogue', 'designRulesResolve', 'designRulesReport'].every((name) =>
+    kicadTools.some((tool) => tool.name === `dockflow_kicad_setup_${name}`),
+  ),
+);
+
 console.log(`  kicad tools total: ${kicadTools.length}`);
 
 console.log(`  tools: ${kicadTools.map((tool) => tool.name).join(', ')}`);

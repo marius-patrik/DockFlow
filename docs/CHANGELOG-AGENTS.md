@@ -4784,3 +4784,12 @@ Older entries: `docs/maintenance-log-archive.md`.
   descriptors), DRC enforcement in `runDrcFull`, 4 new
   `kicad.setup.customRules*` procedures (395 kicad tools), Board
   Setup editor + tester EN/CS/SK. Parity 394/137.
+
+- 2026-12-27: PCB parity slice 36 design-rule settings
+  (`docs/plans/kicad-design-rule-settings.md`): full constraint
+  panel fields, net-class colour/visibility, teardrops
+  (global/per-class/per-pad/per-via + board plan), tuning profiles
+  (per-layer delay, per-net delay maths), via protection
+  (front/back + per-class); 3 new `kicad.setup.designRules*`
+  procedures (398 kicad tools), Board Setup section EN/CS/SK.
+  Parity 400/131.

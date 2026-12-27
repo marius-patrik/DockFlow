@@ -499,8 +499,15 @@ diameter+count/hole size+clearance/edge/silk/courtyard/diff-pair
 gap/length/skew/zone connection; Board Setup editor with highlighted
 preview, import/export and item-pair tester EN/CS/SK, 395 kicad MCP
 tools).
-Verified by `scripts/kicad-smoke.ts` + unit tests (394 checked /
-137 open).
+Slice 36: design-rule settings §5 (full global-constraint panel
+fields incl. via/annular/silk/text, net class colour picker +
+visibility, teardrop settings global/per-class/per-pad/per-via with
+board teardrop plan, tuning profiles with per-layer delay and
+per-net delay maths, via protection front/back + per-class
+overrides; Design rule settings section EN/CS/SK, 398 kicad MCP
+tools).
+Verified by `scripts/kicad-smoke.ts` + unit tests (400 checked /
+131 open).
 
 ### 5.15 CAD (Fusion 360 parity) — slices 1-11 done
 718-item checklist in `docs/parity/fusion360.md`; plan + contract in
