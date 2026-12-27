@@ -152,6 +152,7 @@ export const INTERNAL_TABLES = new Set([
   'diagrams',
   'blender_scenes',
   'presentations',
+  'cad_designs',
 ]);
 
 export function isInternalTable(table: string): boolean {

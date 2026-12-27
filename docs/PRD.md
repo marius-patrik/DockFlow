@@ -260,13 +260,16 @@ compiler, basic ERC, `.kicad_sch` import/export, and `kicad.*` tRPC
 procedures auto-projected as MCP tools. Verified by
 `scripts/kicad-smoke.ts`.
 
-### 5.15 CAD (Fusion 360 parity) — planned
-Not built. 718-item checklist in `docs/parity/fusion360.md`; plan + contract
-in `docs/plans/fusion360-editor.md` (parametric feature-tree document,
-server-side B-rep kernel/sketch solver/simulation/CAM, tessellated viewport
-client, sketch+extrude first slice). Dependency choices pending Patrik
-(OpenCascade server-native vs WASM, three.js viewport, planegcs vs custom
-sketch solver, CalculiX FEA, CAM engine — options with trade-offs in plan).
+### 5.15 CAD (Fusion 360 parity) — slice 1 done
+718-item checklist in `docs/parity/fusion360.md`; plan + contract in
+`docs/plans/fusion360-editor.md`. Patrik approved the recommended stack
+(OpenCascade server-native, planegcs solver, CalculiX, three.js viewport;
+ADR-0029). Slice 1: `cad` panel, sketch (line/arc/circle profiles) +
+extrude (new/join/cut) feature program persisted per account
+(`cad_designs`), OCCT kernel worker server-side (`ops/cad/kernel.py`),
+tessellated three.js viewport, mass properties, STEP AP214 import/export,
+`cad.*` tRPC procedures auto-projected as MCP tools. Verified by
+`scripts/cad-smoke.ts` (analytic volume/area, STEP round-trip).
 
 ### 5.16 3D Model (Blender parity) — planned
 Not built. 715-item checklist in `docs/parity/blender.md`; plan + contract
