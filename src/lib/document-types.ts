@@ -4,6 +4,50 @@
  * browser code in. Contract: docs/plans/server-processing-phase-1.md.
  */
 
+/** Three-zone header/footer text; field tokens: {page} {pages} {title} {author} {chapter} {date} {time}. */
+export interface HeaderFooterZones {
+  left: string;
+  center: string;
+  right: string;
+}
+
+export interface HeaderFooterVariant {
+  header: HeaderFooterZones;
+  footer: HeaderFooterZones;
+}
+
+export type PageNumberFormat =
+  'decimal' | 'roman-lower' | 'roman-upper' | 'letter-lower' | 'letter-upper';
+
+export interface PageNumberSettings {
+  enabled: boolean;
+  position: 'top' | 'bottom' | 'margin-left' | 'margin-right';
+  alignment: 'left' | 'center' | 'right';
+  format: PageNumberFormat;
+  /** First page number; null continues from the previous section. */
+  startAt: number | null;
+  /** Prefix the chapter (heading 1) number, e.g. 2-3. */
+  chapter: boolean;
+  chapterSeparator: '-' | '.' | ':' | '–';
+}
+
+/**
+ * Insert > Header & Footer model (docs/plans/document-header-footer.md).
+ * `header`/`footer`/`pageNumbers` on PageSetup stay as the synced
+ * legacy summary (centre zones + enablement).
+ */
+export interface HeaderFooterConfig {
+  header: HeaderFooterZones;
+  footer: HeaderFooterZones;
+  differentFirstPage: boolean;
+  firstPage: HeaderFooterVariant;
+  differentOddEven: boolean;
+  evenPage: HeaderFooterVariant;
+  /** Section inherits the previous section's header/footer (§12). */
+  linkToPrevious: boolean;
+  pageNumber: PageNumberSettings;
+}
+
 export interface PageSetup {
   /** Typst paper name: a4, us-letter, a5, … */
   paper: 'a4' | 'us-letter' | 'a5' | 'a3';
@@ -13,6 +57,7 @@ export interface PageSetup {
   header: string;
   footer: string;
   pageNumbers: boolean;
+  headerFooter?: HeaderFooterConfig | undefined;
 }
 
 export const DEFAULT_PAGE_SETUP: PageSetup = {

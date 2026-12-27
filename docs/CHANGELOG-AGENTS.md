@@ -3446,3 +3446,28 @@ Older entries: `docs/maintenance-log-archive.md`.
   unit 13/13 + i18n-parity, cad-smoke documents checks + MCP names.
   Remaining §1: versioning/branching, collaboration, import/export
   formats, round-trip fidelity, open-local-file breadth, close prompt.
+- 2026-12-27: Document Charts (§3 Illustrations, plan
+  `docs/plans/document-charts.md`): 26-type catalogue
+  (column/bar/line/area/pie/doughnut/scatter/bubble/radar/
+  histogram/box-whisker/waterfall/funnel/treemap/sunburst/stock/
+  surface/tile-map/combo) as pure engine `src/lib/document/chart.ts`
+  + deterministic SVG `chart-svg.ts`, block atom node, Chart bar
+  (type gallery, embedded data grid + paste TSV/CSV/JSON, elements,
+  Quick Layouts, colour schemes/styles, axis + series formatting,
+  category/series filters, linked workspace data refresh),
+  `document.insert.chartCatalogue/chart/chartRefreshLink`
+  auto-MCP, Typst marker round-trip, EN/CS/SK. Unit 11/11.
+  8 parity boxes flipped (120 checked / 669 remain).
+- 2026-12-27: Document Header & Footer (§3, plan
+  `docs/plans/document-header-footer.md`): header/footer/page-number
+  galleries as data, three-zone editors per variant (primary/first/
+  even), field tokens inserted at the cursor, different first page /
+  odd-even / link-to-previous, page-number position (top/bottom/
+  margins) + alignment + decimal/roman/letter formats + start-at/
+  continue + chapter numbering, removal; pure engine
+  `src/lib/document/header-footer.ts`, config on `PageSetup`
+  (legacy centre strings synced), server
+  `document.insert.headerFooterCatalogue/headerFooter` auto-MCP,
+  Typst zone grids with physical-page variant selection and
+  page-counter start (compile + pdftotext verified), EN/CS/SK.
+  Unit 12/12. 6 parity boxes flipped (126 checked / 663 remain).

@@ -9,6 +9,7 @@ import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Textarea } from '@/components/ui/textarea';
 import type { DocumentComment, PageSetup } from '@/lib/document';
+import { headerFooterConfig, withHeaderFooter } from '@/lib/document/header-footer';
 import type { CapturedFormatting, DocumentStyle, DocumentStyleKind } from '@/lib/document/styles';
 import type { OutlineEntry } from '@/lib/document-outline';
 import { DocumentStylesPane } from './DocumentStylesPane';
@@ -309,7 +310,15 @@ export function DocumentSidebar({
               <Input
                 value={pageSetup.header}
                 className="h-7 text-xs"
-                onChange={(event) => onPageSetup({ ...pageSetup, header: event.target.value })}
+                onChange={(event) => {
+                  const config = headerFooterConfig(pageSetup);
+                  onPageSetup(
+                    withHeaderFooter(pageSetup, {
+                      ...config,
+                      header: { ...config.header, center: event.target.value },
+                    }),
+                  );
+                }}
               />
             </div>
             <div className="grid gap-1">
@@ -317,16 +326,30 @@ export function DocumentSidebar({
               <Input
                 value={pageSetup.footer}
                 className="h-7 text-xs"
-                onChange={(event) => onPageSetup({ ...pageSetup, footer: event.target.value })}
+                onChange={(event) => {
+                  const config = headerFooterConfig(pageSetup);
+                  onPageSetup(
+                    withHeaderFooter(pageSetup, {
+                      ...config,
+                      footer: { ...config.footer, center: event.target.value },
+                    }),
+                  );
+                }}
               />
             </div>
             <label className="flex items-center gap-2 text-xs">
               <input
                 type="checkbox"
                 checked={pageSetup.pageNumbers}
-                onChange={(event) =>
-                  onPageSetup({ ...pageSetup, pageNumbers: event.target.checked })
-                }
+                onChange={(event) => {
+                  const config = headerFooterConfig(pageSetup);
+                  onPageSetup(
+                    withHeaderFooter(pageSetup, {
+                      ...config,
+                      pageNumber: { ...config.pageNumber, enabled: event.target.checked },
+                    }),
+                  );
+                }}
               />
               {t('document.pageNumbers', 'Page numbers')}
             </label>

@@ -1,3 +1,4 @@
+import { normalizeChart } from '../../lib/document/chart';
 import { coverTemplate } from '../../lib/document/insert-pages';
 import { listFormatFromTypstSet } from '../../lib/document/list-format';
 import { normalizeDocumentShape } from '../../lib/document/shapes';
@@ -85,6 +86,22 @@ export function parseTypstDocument(source: string): { doc: TiptapNode; unsupport
         });
       } catch {
         unsupported.add('dockflow-smartart');
+      }
+      i += 1;
+      if (i < lines.length && /^#box\(/.test(lines[i].trim())) i += 1;
+      continue;
+    }
+    // Chart marker emitted by the serializer; the following #box
+    // fallback line is its PDF rendering, not a paragraph.
+    const chartMarker = /^\/\/ dockflow-chart: (\{.*\})$/.exec(line.trim());
+    if (chartMarker) {
+      try {
+        blocks.push({
+          type: 'documentChart',
+          attrs: { chart: normalizeChart(JSON.parse(chartMarker[1])) },
+        });
+      } catch {
+        unsupported.add('dockflow-chart');
       }
       i += 1;
       if (i < lines.length && /^#box\(/.test(lines[i].trim())) i += 1;

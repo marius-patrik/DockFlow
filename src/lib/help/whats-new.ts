@@ -15,6 +15,12 @@ export const WHATS_NEW: WhatsNewEntry[] = [
   {
     date: '2026-12-27',
     title:
+      'Headers, footers and page numbers in Document: galleries, three-zone editing with field tokens, different first/even pages, roman/letter formats, start-at and chapter numbering',
+    surface: 'Document → Insert → Header',
+  },
+  {
+    date: '2026-12-27',
+    title:
       'PCB schematic editor: shift-click and drag-box multi-selection, find and replace, align/distribute, block rotate/mirror/duplicate, an inspector for the selection, hover net highlighting, zoom presets and named undo/redo',
     surface: 'PCB → Schematic',
   },
@@ -76,6 +82,12 @@ export const WHATS_NEW: WhatsNewEntry[] = [
     title:
       'Explore, Wiki, Discussions and Gists in Repository now follow the app language (English, Czech, Slovak)',
     surface: 'Repository',
+  },
+  {
+    date: '2026-12-27',
+    title:
+      'Charts in Document: 26 chart types with an embedded data grid, elements, Quick Layouts, axis/series formatting, filters and linked-data refresh',
+    surface: 'Document → Insert → Chart',
   },
   {
     date: '2026-12-27',

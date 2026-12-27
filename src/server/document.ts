@@ -4,7 +4,27 @@ import { TRPCError } from '@trpc/server';
 import { and, desc, eq } from 'drizzle-orm';
 import { z } from 'zod';
 import { documentStates } from '../db/document-schema';
+import {
+  CHART_CATEGORIES,
+  CHART_COLOUR_SCHEMES,
+  CHART_QUICK_LAYOUTS,
+  CHART_STYLES,
+  CHART_TYPES,
+  chartDataToText,
+  chartToText,
+  normalizeChart,
+  parseChartDataText,
+} from '../lib/document/chart';
+import { chartSvg } from '../lib/document/chart-svg';
 import { dictationLanguages, parseDictation } from '../lib/document/dictation';
+import {
+  FOOTER_GALLERY,
+  HEADER_GALLERY,
+  headerFooterTypst,
+  normalizeHeaderFooter,
+  PAGE_NUMBER_GALLERY,
+  resolveHeaderFooter,
+} from '../lib/document/header-footer';
 import {
   buildCoverPage,
   COVER_TEMPLATES,
@@ -162,6 +182,34 @@ function toolError(error: unknown): TRPCError {
 // State
 // ---------------------------------------------------------------------------
 
+const headerFooterZonesInput = z.object({
+  left: z.string().max(500),
+  center: z.string().max(500),
+  right: z.string().max(500),
+});
+const headerFooterVariantInput = z.object({
+  header: headerFooterZonesInput,
+  footer: headerFooterZonesInput,
+});
+const headerFooterInput = z.object({
+  header: headerFooterZonesInput,
+  footer: headerFooterZonesInput,
+  differentFirstPage: z.boolean(),
+  firstPage: headerFooterVariantInput,
+  differentOddEven: z.boolean(),
+  evenPage: headerFooterVariantInput,
+  linkToPrevious: z.boolean(),
+  pageNumber: z.object({
+    enabled: z.boolean(),
+    position: z.enum(['top', 'bottom', 'margin-left', 'margin-right']),
+    alignment: z.enum(['left', 'center', 'right']),
+    format: z.enum(['decimal', 'roman-lower', 'roman-upper', 'letter-lower', 'letter-upper']),
+    startAt: z.number().int().min(1).max(9999).nullable(),
+    chapter: z.boolean(),
+    chapterSeparator: z.enum(['-', '.', ':', '–']),
+  }),
+});
+
 const pageSetupInput = z.object({
   paper: z.enum(['a4', 'us-letter', 'a5', 'a3']),
   marginCm: z.number().min(0).max(10),
@@ -170,6 +218,7 @@ const pageSetupInput = z.object({
   header: z.string().max(500),
   footer: z.string().max(500),
   pageNumbers: z.boolean(),
+  headerFooter: headerFooterInput.optional(),
 });
 
 const commentInput = z.object({
@@ -633,6 +682,94 @@ export const documentRouter = t.router({
           svg: smartArtSvg(smartart),
           text: smartArtToText(smartart),
           shapes: smartArtToShapes(smartart),
+        };
+      }),
+    /** Insert > Illustrations > Charts (docs/plans/document-charts.md). */
+    chartCatalogue: protectedProcedure.query(() => ({
+      categories: CHART_CATEGORIES,
+      types: CHART_TYPES,
+      colourSchemes: CHART_COLOUR_SCHEMES,
+      styles: CHART_STYLES,
+      quickLayouts: CHART_QUICK_LAYOUTS,
+    })),
+    chart: protectedProcedure.input(z.object({ chart: z.unknown() })).mutation(({ input }) => {
+      if (JSON.stringify(input.chart ?? null).length > 60_000) {
+        throw new TRPCError({ code: 'BAD_REQUEST', message: 'Chart is too large.' });
+      }
+      const chart = normalizeChart(input.chart);
+      return {
+        chart,
+        svg: chartSvg(chart),
+        text: chartToText(chart),
+        data: chartDataToText(chart),
+      };
+    }),
+    chartRefreshLink: hostProcedure
+      .input(z.object({ chart: z.unknown() }))
+      .mutation(async ({ input }) => {
+        const chart = normalizeChart(input.chart);
+        if (!chart.linkSource) {
+          throw new TRPCError({
+            code: 'BAD_REQUEST',
+            message: 'Chart has no linked data source; it is an embedded object.',
+          });
+        }
+        const { abs, rel } = resolveWorkspacePath(chart.linkSource);
+        await assertWorkspacePathAllowed(abs, { forbidInternalDirs: true });
+        let source: string;
+        try {
+          const info = await stat(abs);
+          if (info.isDirectory() || info.size > 2_000_000) {
+            throw new TRPCError({
+              code: 'BAD_REQUEST',
+              message: `Linked chart data must be a file under 2 MB: ${rel}`,
+            });
+          }
+          source = await readFile(abs, 'utf8');
+        } catch (error) {
+          if (error instanceof TRPCError) throw error;
+          throw new TRPCError({ code: 'NOT_FOUND', message: `Not found: ${rel}` });
+        }
+        const parsed = parseChartDataText(source);
+        if (!parsed) {
+          throw new TRPCError({
+            code: 'BAD_REQUEST',
+            message: `Could not parse chart data in ${rel} (expected a header row of series names, then category + values rows).`,
+          });
+        }
+        const refreshed = normalizeChart({ ...chart, ...parsed, hiddenCategories: [] });
+        return { chart: refreshed, svg: chartSvg(refreshed), source: rel };
+      }),
+    /** Insert > Header & Footer (docs/plans/document-header-footer.md). */
+    headerFooterCatalogue: protectedProcedure.query(() => ({
+      headers: HEADER_GALLERY,
+      footers: FOOTER_GALLERY,
+      pageNumbers: PAGE_NUMBER_GALLERY,
+    })),
+    headerFooter: protectedProcedure
+      .input(
+        z.object({
+          config: z.unknown(),
+          title: z.string().max(500).optional(),
+          author: z.string().max(200).optional(),
+          totalPages: z.number().int().min(1).max(100_000).optional(),
+        }),
+      )
+      .mutation(({ input }) => {
+        if (JSON.stringify(input.config ?? null).length > 20_000) {
+          throw new TRPCError({ code: 'BAD_REQUEST', message: 'Header/footer is too large.' });
+        }
+        const config = normalizeHeaderFooter(input.config);
+        const context = {
+          title: input.title,
+          author: input.author,
+          totalPages: input.totalPages,
+        };
+        return {
+          config,
+          firstPage: resolveHeaderFooter(config, { ...context, page: 1 }),
+          secondPage: resolveHeaderFooter(config, { ...context, page: 2 }),
+          typst: headerFooterTypst(config, (text) => text),
         };
       }),
     convertTableToText: protectedProcedure

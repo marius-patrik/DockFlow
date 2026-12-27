@@ -92,7 +92,6 @@ import {
   wirePageSetup,
   withPageMargins,
 } from '@/lib/document';
-import { loadDocumentMirror, saveDocumentMirror } from '@/lib/document-mirror';
 import {
   type CapturedFormatting,
   type DocumentStyle,
@@ -100,6 +99,7 @@ import {
   styleCatalogue,
   stylesInUse,
 } from '@/lib/document/styles';
+import { loadDocumentMirror, saveDocumentMirror } from '@/lib/document-mirror';
 import { nodePlainText, outlineFromDoc, outlineFromSource } from '@/lib/document-outline';
 import type { TiptapNode } from '@/lib/document-types';
 import { useKeyCommand } from '@/lib/keybindings';
@@ -155,7 +155,7 @@ function DocumentWorkspace({
 }: {
   panelId: string;
   source: DocumentSource;
-  onOpenSource?: (((source: DocumentSource) => void)) | undefined;
+  onOpenSource?: ((source: DocumentSource) => void) | undefined;
 }) {
   const { t } = useTranslation();
   const { data: session } = useSession();
@@ -1376,6 +1376,8 @@ function DocumentWorkspace({
             panelId={panelId}
             initialDoc={editorSeed}
             pageSetup={pageSetup as PageSetup}
+            onPageSetup={(setup) => applyPageSetup(setup as DocumentPageSetup)}
+            documentTitle={title}
             findSignal={findSignal}
             onChange={(doc, html) => {
               setDocJson(doc);
