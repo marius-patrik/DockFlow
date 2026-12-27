@@ -603,8 +603,8 @@ Remaining: knife project/modal tools, node groups,
 geometry nodes, rigging/animation, physics, rendering,
 quadriflow/retopology.
 
-### 5.16b Music (Spotify + Apple Music parity) — slices 1-30 in code
-Panel `music`; 488-item checklist in `docs/parity/music.md` (259 checked / 229 open); plan + contract in `docs/plans/music-app.md`. Catalogue
+### 5.16b Music (Spotify + Apple Music parity) — slices 1-32 in code
+Panel `music`; 488-item checklist in `docs/parity/music.md` (270 checked / 218 open); plan + contract in `docs/plans/music-app.md`. Catalogue
 search (MusicBrainz/Deezer/iTunes), LRCLIB lyrics, YouTube matching,
 magnet/YouTube/HTTP acquisition with rights attestation, client-device
 or server-DB residency, queue/playlists/smart playlists, library
@@ -652,7 +652,10 @@ with active-cue follow, Okabe–Ito/Tol/monochrome visualizer
 palettes).
 Library health (slice 30) adds duplicate keep-best, missing-file
 relink, corrupt quarantine, per-source quota usage and
-backup/restore. Every `music.*` procedure is an MCP tool. Acceptance verified:
+backup/restore. Playback engine depth (slice 32) executes
+ReplayGain/loudness gain, tone/balance/mono/night DSP, buffered
+seek bar, resume positions, context sleep timer, intro skip and
+bounded error recovery. Every `music.*` procedure is an MCP tool. Acceptance verified:
 catalogue search finds Yzomandias with metadata and lyrics.
 
 ### 5.16c Video (VLC parity) — slices 1–22 live in code

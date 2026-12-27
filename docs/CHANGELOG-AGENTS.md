@@ -4189,3 +4189,10 @@ Older entries: `docs/maintenance-log-archive.md`.
   (contributions + keybindings hooks, canvas, thumbnail, local-deck
   load/persist extracted to `src/components/slide/*`); behaviour
   identical, Biome clean apart from carried length/complexity warnings.
+- 2026-12-27: Music slice 32 playback engine depth: pure
+  `src/lib/music-playback-engine.ts` (peak-safe ReplayGain/LUFS gain,
+  DSP spec, buffered seek model, per-output volume memory, resume
+  map, context sleep timer, intro skip, bounded recovery),
+  `music.playbackCatalogue/Resolve/Recovery` auto-MCP, panel graph
+  EQ→tone→panner→compressor→gain execution, now-playing buffered
+  bar + remaining, EN/CS/SK. 11 parity boxes flipped (270/218).

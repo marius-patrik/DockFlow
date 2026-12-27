@@ -12,6 +12,12 @@ import {
   sleepTimerFromMinutes,
   sleepTimerRemainingMs,
 } from '../src/lib/music-playback';
+import {
+  playbackRecoveryPlan,
+  resolvePlaybackGain,
+  seekBarModel,
+} from '../src/lib/music-playback-engine';
+import { musicPlaybackProcedures } from '../src/server/music-playback';
 
 let failures = 0;
 function check(name: string, condition: boolean) {
@@ -52,6 +58,25 @@ check(
 );
 check('prefs garbage defaults', parsePlaybackPrefs('nope').volume === 1);
 check('prefs null defaults', parsePlaybackPrefs(null).eqGains.length === 10);
+
+check(
+  'replaygain peak-safe',
+  resolvePlaybackGain(
+    { replayGainMode: 'track', preampDb: 0 },
+    { replayGainTrackGainDb: 6, replayGainTrackPeak: 0.9 },
+  ).peakLimited,
+);
+check(
+  'seek buffered model',
+  seekBarModel({ positionSec: 30, durationSec: 120, buffered: [[0, 60]] }).remainingSec === 90,
+);
+check('recovery bounded', playbackRecoveryPlan({ attempt: 3, errorKind: 'network' }).action === 'skip');
+check(
+  'playback procedures present',
+  ['playbackCatalogue', 'playbackResolve', 'playbackRecovery'].every(
+    (name) => name in musicPlaybackProcedures,
+  ),
+);
 
 if (failures) process.exit(1);
 console.log('music-playback-smoke: all ok');

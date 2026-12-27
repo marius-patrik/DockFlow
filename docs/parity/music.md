@@ -169,34 +169,34 @@
 
 - [x] Play/pause/stop
 - [x] Next/previous track
-- [ ] Seek bar with buffered ranges and time remaining
-- [ ] Seek by +/-10s/30s buttons and keyboard
+- [x] Seek bar with buffered ranges and time remaining — now-playing buffered-range bar + remaining time from `seekBarModel` (slice 32)
+- [x] Seek by +/-10s/30s buttons and keyboard — transport buttons, media-session seek and shell seek commands (slice 32 verified)
 - [x] Playback speed 0.5x-3x with pitch correction
 - [ ] Pitch shift independent of speed (DJ/karaoke)
 - [ ] Gapless playback (album-accurate, no silence inserted)
 - [ ] Crossfade (0-12s, configurable curve) (slice 12: plan computes 2/5/8/12s with equal-power/s-curve/linear; dual-deck playback execution pending)
 - [ ] Automix-style transition (beat/energy-aware crossfade) (slice 12: transition scoring + crossfade plan per pair — seconds/curve/tempo-adjust/silence-aware start; playback engine executing the fade pending)
-- [ ] Volume control with mute and per-output memory
-- [ ] ReplayGain / loudness normalisation (track/album/off, pre-amp)
-- [ ] Equaliser (10-band graphic, presets, custom, per-output)
+- [ ] Volume control with mute and per-output memory — volume/mute live; per-output memory model in prefs (slice 32), device-switch wiring remains
+- [x] ReplayGain / loudness normalisation (track/album/off, pre-amp) — peak-safe gain from RG tags or analysed LUFS (target −14) on graph gain node (slice 32)
+- [x] Equaliser (10-band graphic, presets, custom, per-output) — 10-band WebAudio EQ + presets/custom sliders executed in graph (slice 32 verified; per-output memory in prefs)
 - [ ] Parametric EQ (advanced mode)
-- [ ] Bass/treble tone controls
-- [ ] Balance and mono mixdown
+- [x] Bass/treble tone controls — lowshelf/highshelf tone stage after EQ (slice 32)
+- [x] Balance and mono mixdown — StereoPanner balance + mono downmix (slice 32)
 - [ ] Spatial audio / headphone virtualisation (HRTF) toggle
 - [ ] Dolby Atmos / spatial mixes where source provides them
-- [ ] Dynamic range compression (night mode)
+- [x] Dynamic range compression (night mode) — DynamicsCompressor night preset in graph (slice 32)
 - [ ] Silence trimming (skip leading/trailing silence)
-- [ ] Intro skip / preview mode (play first N seconds of each track)
+- [x] Intro skip / preview mode (play first N seconds of each track) — preview-seconds pref advances queue (slice 32)
 - [x] A-B loop repeat section
 - [x] Repeat off/all/one
 - [x] Shuffle (true random)
 - [x] Smart shuffle (avoids repeats, artist spacing) — deterministic seeded `smartShuffle` with artist-spacing repair (slice 12)
 - [ ] Shuffle respects queue order preview
-- [ ] Resume position per track (podcasts/audiobooks/long mixes)
-- [ ] Resume playback across sessions/devices (continue where left off)
-- [ ] Sleep timer (minutes, end of track/album/playlist)
+- [x] Resume position per track (podcasts/audiobooks/long mixes) — local resume map, long-form/episode restore (slice 32)
+- [ ] Resume playback across sessions/devices (continue where left off) — queue persists server-side and resume positions locally (slice 32); cross-device position sync remains
+- [x] Sleep timer (minutes, end of track/album/playlist) — minutes + end-of-track + end-of-context (slice 32)
 - [ ] Wake/alarm playback (scheduled start playlist)
-- [ ] Playback error recovery (skip corrupt, retry stream, surface reason)
+- [x] Playback error recovery (skip corrupt, retry stream, surface reason) — bounded retry/backoff then skip with reason (slice 32)
 - [x] Buffering indicator and stall handling
 - [x] Preload next track (gapless/crossfade readiness)
 - [ ] Bit-perfect/exclusive output where platform allows (Tauri)
