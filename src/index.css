@@ -728,6 +728,19 @@ svg.lucide.size-12,
   --sidebar-section-header-font-weight: var(--sidebar-header-font-weight, 500);
   --sidebar-section-header-transform: var(--sidebar-header-transform, none);
   --sidebar-section-header-letter-spacing: var(--sidebar-header-letter-spacing, normal);
+  /* Sidebar material (§M): chains into the shell material; tint
+     transparent = stock (shell background shows through). */
+  --sidebar-material-tint: transparent;
+  --sidebar-material-blur: var(--material-blur);
+  --sidebar-material-saturation: var(--material-saturation);
+  /* Tree rows (§M): guide colour transparent = stock (no guides). */
+  --tree-row-height: var(--density-row-height);
+  --tree-indent: 14px;
+  --tree-guide-color: transparent;
+  --tree-guide-width: 1px;
+  /* Account control (§M): sidebar-footer avatar. */
+  --account-avatar-size: 2rem;
+  --account-avatar-radius: var(--radius-lg);
   --secondary-panel-default-height: 240px;
   --secondary-panel-default-width: 320px;
   --secondary-sidebar-default-width: 280px;
@@ -2601,6 +2614,13 @@ html[data-touch-mode="on"] {
 }
 [data-shell-region="sidebar"] {
   gap: var(--shell-spacing);
+  /* Sidebar material (§M): translucent tint + backdrop blur/saturate,
+     separate from the shell material. Stock tint is transparent and
+     blur chains to --material-blur (0 unless a material preset is on),
+     so the default look is unchanged. */
+  background: var(--sidebar-material-tint);
+  backdrop-filter: blur(var(--sidebar-material-blur))
+    saturate(var(--sidebar-material-saturation));
 }
 [data-shell-region="sidebar"] [data-slot="sidebar-group"],
 [data-shell-region="sidebar"] [data-slot="sidebar-header"],
@@ -5059,6 +5079,8 @@ html[data-material="liquid-glass"] {
     --material-noise-opacity: 0 !important;
     --dock-blur: 0px !important;
     --overlay-blur: 0px !important;
+    --sidebar-material-blur: 0px !important;
+    --sidebar-material-saturation: 1 !important;
   }
 }
 html[data-reduce-transparency="on"] {
@@ -5069,6 +5091,9 @@ html[data-reduce-transparency="on"] {
   --dock-blur: 0px !important;
   --dock-background: var(--popover) !important;
   --overlay-blur: 0px !important;
+  --sidebar-material-blur: 0px !important;
+  --sidebar-material-saturation: 1 !important;
+  --sidebar-material-tint: transparent !important;
 }
 @media (prefers-contrast: more) {
   html:not([data-increase-contrast="off"]) {
@@ -5215,6 +5240,87 @@ html[data-increase-contrast="on"] {
 [data-slot="toast"] {
   border-radius: var(--toast-radius);
   box-shadow: var(--toast-shadow);
+}
+/* Toast position (§R): appearance.toastPosition stamps
+   html[data-toast-position]; stock bottom-right is the viewport's own
+   utility classes, these unlayered rules relocate the stack. Top
+   positions flip the stack geometry (anchor, peek/shrink direction,
+   enter/exit travel) so toasts slide from the top edge. */
+html[data-toast-position="bottom-left"] [data-slot="toast-viewport"] {
+  right: auto;
+  left: var(--toast-offset);
+  margin-inline: 0;
+}
+html[data-toast-position="bottom-centre"] [data-slot="toast-viewport"] {
+  right: var(--toast-offset);
+  left: var(--toast-offset);
+  margin-inline: auto;
+}
+html[data-toast-position^="top-"] [data-slot="toast-viewport"] {
+  top: var(--toast-offset);
+  bottom: auto;
+}
+html[data-toast-position="top-left"] [data-slot="toast-viewport"] {
+  right: auto;
+  left: var(--toast-offset);
+  margin-inline: 0;
+}
+html[data-toast-position="top-centre"] [data-slot="toast-viewport"] {
+  right: var(--toast-offset);
+  left: var(--toast-offset);
+  margin-inline: auto;
+}
+html[data-toast-position^="top-"] [data-slot="toast"] {
+  top: 0;
+  bottom: auto;
+  transform-origin: top;
+  --offset-y: calc(
+    var(--toast-offset-y) + calc(var(--toast-index) * var(--gap)) +
+      var(--toast-swipe-movement-y)
+  );
+  transform: translateX(var(--toast-swipe-movement-x))
+    translateY(
+      calc(
+        var(--toast-swipe-movement-y) + (var(--toast-index) * var(--peek)) +
+          (var(--shrink) * var(--height))
+      )
+    )
+    scale(var(--scale));
+}
+html[data-toast-position^="top-"] [data-slot="toast"][data-expanded] {
+  transform: translateX(var(--toast-swipe-movement-x)) translateY(var(--offset-y));
+}
+html[data-toast-position^="top-"] [data-slot="toast"][data-starting-style],
+html[data-toast-position^="top-"]
+  [data-slot="toast"][data-ending-style]:not([data-limited]):not([data-swipe-direction]) {
+  transform: translateY(-150%);
+}
+/* Preview-tab italic (§O): editor.previewTabItalic stamps
+   html[data-preview-tab-italic]; off keeps preview labels upright. */
+html[data-preview-tab-italic="off"] [data-preview-tab] .italic {
+  font-style: normal;
+}
+/* Tree rows (§M): min height + indent guides. The guide layer spans
+   exactly the indent area (--tree-depth set inline per row) and tiles
+   one guide per level; stock guide colour is transparent. */
+[data-tree-row] {
+  position: relative;
+  min-height: var(--tree-row-height);
+}
+[data-tree-row]::before {
+  content: "";
+  position: absolute;
+  inset-block: 0;
+  left: 0;
+  width: calc(var(--tree-indent) * var(--tree-depth, 0));
+  background-image: linear-gradient(
+    to right,
+    transparent calc(100% - var(--tree-guide-width)),
+    var(--tree-guide-color) 0
+  );
+  background-size: var(--tree-indent) 100%;
+  background-repeat: repeat-x;
+  pointer-events: none;
 }
 [data-slot="toast-content"] {
   padding: var(--toast-padding);

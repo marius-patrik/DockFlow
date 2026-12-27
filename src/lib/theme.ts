@@ -393,6 +393,32 @@ export const THEME_VARIABLES: ThemeVariable[] = [
     dark: 'var(--sidebar-header-letter-spacing, normal)',
     light: 'var(--sidebar-header-letter-spacing, normal)',
   },
+  // Sidebar material (§M): separate from the shell material so a profile
+  // pins e.g. macOS vibrancy on the sidebar only. Defaults chain into the
+  // shell material vars; the tint stays transparent (stock) until a
+  // profile/override paints a translucent surface for the blur to act on.
+  color('Shell', 'sidebar-material-tint', 'Sidebar material tint', 'transparent', 'transparent'),
+  length('Shell', 'sidebar-material-blur', 'Sidebar material blur', 'var(--material-blur)', 0, 64),
+  num(
+    'Shell',
+    'sidebar-material-saturation',
+    'Sidebar material saturation',
+    'var(--material-saturation)',
+    0,
+    3,
+    0.05,
+  ),
+  // Tree rows (§M): file-tree row height/indent/guide lines. Guide colour
+  // defaults transparent (stock has no guides); VS Code-style profiles
+  // set it to the border colour.
+  length('Shell', 'tree-row-height', 'Tree row min height', 'var(--density-row-height)', 16, 64),
+  length('Shell', 'tree-indent', 'Tree indent per level', '14px', 0, 40),
+  color('Shell', 'tree-guide-color', 'Tree indent guide colour', 'transparent', 'transparent'),
+  length('Shell', 'tree-guide-width', 'Tree indent guide width', '1px', 0, 4),
+  // Account control (§M): sidebar-footer avatar size/radius (the rail
+  // avatar keeps deriving from the rail button + spacing contract).
+  length('Shell', 'account-avatar-size', 'Account avatar size', '2rem', 16, 64),
+  length('Shell', 'account-avatar-radius', 'Account avatar radius', 'var(--radius-lg)', 0, 32),
   length(
     'Shell',
     'secondary-panel-default-height',

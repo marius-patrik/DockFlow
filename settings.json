@@ -1425,6 +1425,31 @@
           ]
         },
         {
+          "key": "appearance.toastPosition",
+          "label": "Toast position",
+          "description": "Where toast notifications stack. Profiles ship their platform convention (macOS top right, Windows bottom right); width, radius and offset come from the Transient theme variables. Applies immediately.",
+          "type": "select",
+          "default": "bottom-right",
+          "options": [
+            { "label": "Bottom right", "value": "bottom-right" },
+            { "label": "Bottom left", "value": "bottom-left" },
+            { "label": "Bottom centre", "value": "bottom-centre" },
+            { "label": "Top right", "value": "top-right" },
+            { "label": "Top left", "value": "top-left" },
+            { "label": "Top centre", "value": "top-centre" }
+          ]
+        },
+        {
+          "key": "appearance.toastDuration",
+          "label": "Toast duration",
+          "description": "Seconds before a toast dismisses itself; hovering or focusing it pauses the timer. Applies to new toasts.",
+          "type": "slider",
+          "default": 6,
+          "min": 2,
+          "max": 30,
+          "step": 1
+        },
+        {
           "key": "appearance.dropTargetStyle",
           "label": "Drop target style",
           "description": "How a drop target is marked while dragging panels, tabs and files: outline, fill, both, or a dashed outline. Colour, width and fill come from the States theme variables. Applies immediately.",
@@ -1928,6 +1953,13 @@
           "description": "Single-click opens a file in a reusable italic preview tab that the next preview replaces; double-click, editing, or Keep Open makes it permanent.",
           "type": "boolean",
           "default": false
+        },
+        {
+          "key": "editor.previewTabItalic",
+          "label": "Preview tab italic",
+          "description": "Render the preview tab's label in italic, the VS Code convention. Turn off for upright preview labels. Applies immediately.",
+          "type": "boolean",
+          "default": true
         },
         {
           "key": "editor.pinnedTabSizing",

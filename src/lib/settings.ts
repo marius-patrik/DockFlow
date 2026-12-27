@@ -28,6 +28,7 @@ import { applyThemeOverrides, parseThemeOverrides } from '@/lib/theme';
   resolveThemedValues,
 } from '@/lib/theme-stack';
 import { resolveTransientMotion } from '@/lib/transient-motion';
+import { resolveToastPosition } from '@/lib/toast/resolve-toast-position';
 import { resolveUiScale } from '@/lib/ui-scale/resolve-ui-scale';
 import { formatWindowTitle } from '@/lib/workbench-options/format-window-title';
 import { resolveWorkbenchOptions } from '@/lib/workbench-options/resolve-workbench-options';
@@ -560,6 +561,16 @@ export function applySettings(unmigratedValues: SettingsValues): void {
     const raw = key in values ? merged[key] : previousValues[key];
     document.documentElement.dataset[dataset] = resolveTransientMotion(raw, fallback);
   }
+  const toastPositionRaw =
+    'appearance.toastPosition' in values
+      ? merged['appearance.toastPosition']
+      : previousValues['appearance.toastPosition'];
+  document.documentElement.dataset.toastPosition = resolveToastPosition(toastPositionRaw);
+  const previewTabItalicRaw =
+    'editor.previewTabItalic' in values
+      ? merged['editor.previewTabItalic']
+      : previousValues['editor.previewTabItalic'];
+  document.documentElement.dataset.previewTabItalic = previewTabItalicRaw === false ? 'off' : 'on';
 
   // A legacy tabStyle in the patch also carries its migrated highlight
   // (merged), even when the patch itself has no highlightStyle key.

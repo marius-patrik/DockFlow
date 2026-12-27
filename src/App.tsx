@@ -33,7 +33,6 @@ import { Toaster, toast } from '@/components/ui/toast';
 import { TooltipProvider } from '@/components/ui/tooltip';
 import { currentAccountEpoch, isCurrentAccount, setCurrentAccount } from '@/lib/account-epoch';
 import { useSession } from '@/lib/auth-client';
-import {
   installClipboardCapture,
   openClipboardManager,
   useClipboardManagerOpen,
@@ -67,7 +66,6 @@ const KeychainBridgeHost = lazy(() =>
 import { EDITOR_GROUP_LAYOUTS } from '@/lib/editor-group-layout';
 import { publishShellContextKeys } from '@/lib/keybinding-when/publish-shell-context-keys';
 import { handleKeybindingEvent, registerCommand } from '@/lib/keybindings';
-import {
   applyEditorGroupLayout,
   applySecondaryEnabledSettings,
   applyZenModeAreas,
@@ -102,7 +100,6 @@ import {
 } from '@/lib/layout';
 import { isPinnedActivityBarSide } from '@/lib/pinned-placement';
 import { createRevisionedSaveQueue } from '@/lib/save-queue/create-revisioned-save-queue';
-import {
   applySettings,
   getSettingsValues,
   loadLocalSettings,
@@ -110,12 +107,12 @@ import {
   updateSettingsValues,
   useSetting,
 } from '@/lib/settings';
-import {
   noteSettingsServerUpdatedAt,
   settingsSaveQueue,
   settingsServerUpdatedAt,
 } from '@/lib/settings-save-queue';
 import { reportSyncFailure, reportSyncStart, reportSyncSuccess } from '@/lib/sync-status';
+import { resolveToastDurationMs } from '@/lib/toast/resolve-toast-duration';
 import { runActiveToolbarAction } from '@/lib/toolbar';
 import { TRPCProvider, useTRPC, useTRPCClient } from '@/lib/trpc';
 import { stepUiScale } from '@/lib/ui-scale/step-ui-scale';
@@ -361,6 +358,7 @@ function DockflowShell() {
   const zenSilentNotifications = useSetting<boolean>('general.zenSilentNotifications') !== false;
   const notificationsDoNotDisturb =
     useSetting<boolean>('general.notificationsDoNotDisturb') === true;
+  const toastDuration = useSetting<number>('appearance.toastDuration');
   const mainCentered = centeredLayout || (zenMode && zenCenterLayout);
   const secondaryPanelEnabled = useSetting<boolean>('general.secondaryPanelEnabled');
   const secondarySidebarEnabled = useSetting<boolean>('general.secondarySidebarEnabled');
@@ -1083,6 +1081,9 @@ function DockflowShell() {
       ) : null}
       {/* Suppressed toasts still record into the notification centre. */}
       {(zenMode && zenSilentNotifications) || notificationsDoNotDisturb ? null : <Toaster />}
+      {zenMode && zenSilentNotifications ? null : (
+        <Toaster timeout={resolveToastDurationMs(toastDuration)} />
+      )}
     </div>
   );
 }

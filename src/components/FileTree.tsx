@@ -3,6 +3,8 @@ import { cn } from 'cn';
 import { ClipboardPaste, Copy, FilePlus2, Music2, Scissors, Trash2 } from 'lucide-react';
 import { useEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
+import { ClipboardPaste, Copy, FilePlus2, Scissors, Trash2 } from 'lucide-react';
+import { type CSSProperties, useEffect, useState } from 'react';
 import { ChevronRight, FolderPlus, Search, SquarePen } from '@/components/AnimatedIcon';
 import { isUnauthorized, PanelEmpty, PanelError, SignInRequired } from '@/components/PanelStates';
 import { Button } from '@/components/ui/button';
@@ -22,7 +24,6 @@ import { Skeleton } from '@/components/ui/skeleton';
 import { toast } from '@/components/ui/toast';
 import { type DensityVariant, WorkspaceSearchResults } from '@/components/WorkspaceSearch';
 import { useSession } from '@/lib/auth-client';
-import {
   blobToDataUrl,
   getFileClipboard,
   setFileClipboard,
@@ -44,12 +45,10 @@ import { keyboardNavMatch } from '@/lib/workbench-options/keyboard-nav-match';
 import { isExcludedPath, parseFilesExclude } from '@/lib/workbench-options/match-files-exclude';
 import { resolveIncrementalNaming } from '@/lib/workbench-options/resolve-incremental-naming';
 import { resolveListKeyboardNavigation } from '@/lib/workbench-options/resolve-list-keyboard-navigation';
-import {
   resolveTreeExpandMode,
   type TreeExpandMode,
 } from '@/lib/workbench-options/resolve-tree-expand-mode';
 import { resolveWorkbenchOptions } from '@/lib/workbench-options/resolve-workbench-options';
-import {
   resolveExplorerSortOrder,
   sortExplorerEntries,
 } from '@/lib/workbench-options/sort-explorer-entries';
@@ -555,6 +554,7 @@ export function FileTree({
           data-explorer-path={entry.path}
           data-explorer-name={entry.name}
           {...ctxAttrs('file', { path: entry.path, name: entry.name, label: entry.name })}
+          data-tree-row
           data-highlight-active={selectedFile === entry.path || undefined}
           draggable
           onDragStart={(event) => treeDragAndDrop.onDragStartEntry(event, entry)}
@@ -583,6 +583,12 @@ export function FileTree({
                 }
               : {}),
           }}
+          style={
+            {
+              paddingLeft: `calc(var(--tree-indent) * ${depth} + 22px)`,
+              '--tree-depth': depth,
+            } as CSSProperties
+          }
         >
           <FileTypeIcon name={entry.name} />
           <span
@@ -996,6 +1002,48 @@ function DirectoryNode({
     <Collapsible open={open} onOpenChange={setOpen} className="min-w-0">
       <CollapsibleTrigger render={row} />
       <CollapsibleContent className="min-w-0">{content}</CollapsibleContent>
+      <CollapsibleTrigger
+        render={
+          <button
+            type="button"
+            data-tree-row
+            {...ctxAttrs('folder', { path: entry.path, name: entry.name, label: entry.name })}
+            onClick={() => onFocusEntry(entry)}
+            className={cn(
+              'flex w-full min-w-0 items-center gap-1.5 rounded-md px-2 text-left hover:bg-accent',
+              compact ? 'py-0.5 text-[13px]' : 'py-1.5 text-sm',
+            )}
+            style={
+              {
+                paddingLeft: `calc(var(--tree-indent) * ${depth} + 8px)`,
+                '--tree-depth': depth,
+              } as CSSProperties
+            }
+          >
+            <ChevronRight
+              className={cn('size-3.5 shrink-0 transition-transform', open && 'rotate-90')}
+            />
+            <FolderTypeIcon open={open} />
+            <span className="min-w-0 truncate">{entry.name}</span>
+          </button>
+        }
+      />
+      <CollapsibleContent className="min-w-0">
+        {children.isPending ? (
+          <Skeleton className="mx-2 my-1 h-4 w-1/2" />
+        ) : children.isError ? (
+          <p className="px-2 py-1 text-xs text-destructive">{children.error.message}</p>
+        ) : children.data.entries.length === 0 ? (
+          <p
+            className="py-1 text-xs text-muted-foreground"
+            style={{ paddingLeft: `calc(var(--tree-indent) * ${depth} + 36px)` }}
+          >
+            empty
+          </p>
+        ) : (
+          children.data.entries.map((child) => renderEntry(child, depth + 1))
+        )}
+      </CollapsibleContent>
     </Collapsible>
   );
 }

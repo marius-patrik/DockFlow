@@ -536,8 +536,14 @@ parameter values. Every row must be a Dockflow parameter:
 - [x] Header height/font/icon-display vars
 - [x] Section switcher (Explorer/Source Control/Repository/
   Outline/Search) as general component
-- [ ] Sidebar material var separate from shell (vibrancy)
-- [ ] Tree row height/indent/guide-line vars
+- [x] Sidebar material var separate from shell (vibrancy)
+  (`--sidebar-material-tint/-blur/-saturation` on the sidebar region,
+  blur/saturation chain to the shell material vars, tint transparent =
+  stock; reduce-transparency collapses them like the shell material)
+- [x] Tree row height/indent/guide-line vars (`--tree-row-height`
+  chains to the density row, `--tree-indent` 14px drives file-tree
+  padding, `--tree-guide-color/-width` paint one guide per level over
+  the indent area; guide colour transparent = stock)
 - [x] Section header height/transform vars shared with sidebar
   header (`--sidebar-section-header-height/-font-size/-font-weight/
   -transform/-letter-spacing`, type vars chain to the sidebar-header
@@ -550,6 +556,10 @@ parameter values. Every row must be a Dockflow parameter:
   stock = former utility classes, collapsed rail geometry still
   wins; macOS/ChatGPT ship circular avatar, VS Code tighter row as
   data; `docs/plans/styling-account-control.md`)
+- [x] Sidebar footer height + account control size vars (footer
+  height §B; `--account-avatar-size` 2rem + `--account-avatar-radius`
+  chain to `--radius-lg` size the sidebar-footer avatar; the rail
+  avatar keeps deriving from the rail button + spacing contract)
 - [x] Collapsed rail button size var
   (`--collapsed-rail-button-size`, default
   `max(var(--chrome-element-height), 24px)`; rail width/avatar inset
@@ -636,7 +646,9 @@ parameter values. Every row must be a Dockflow parameter:
 - [x] Tab min/max width vars (`--tab-min-width`/`--tab-max-width`)
 - [x] Tab close button visibility mode (`appearance.tabCloseVisibility`
   hover/always/never, theme-managed; VS Code profile = hover)
-- [ ] Preview-tab italic toggle (no preview/ephemeral tabs yet)
+- [x] Preview-tab italic toggle (`editor.previewTabItalic`, default on,
+  theme-managed; stamps `html[data-preview-tab-italic]`, off keeps
+  preview labels upright)
 - [x] Tab separator width/colour vars (`--tab-separator-*`, molded)
 - [x] Group header (split) styling vars (`--tab-group-header-*`
   background/foreground/border/width)
@@ -675,9 +687,11 @@ parameter values. Every row must be a Dockflow parameter:
   (`--dialog-width-scale`/`--dialog-padding` in the primitive so
   caller `sm:max-w-*` still wins; footer margins track padding)
 - [x] Tooltip radius/padding/font vars (`--tooltip-*`)
-- [ ] Toast position/width/radius/duration settings (width/radius/
-  shadow/padding/gap/offset vars done, `--toast-*`; position +
-  duration settings remain)
+- [x] Toast position/width/radius/duration settings (width/radius/
+  shadow/padding/gap/offset vars `--toast-*`;
+  `appearance.toastPosition` six placements + `appearance.toastDuration`
+  2–30s, both theme-managed, macOS profile ships top-right; top
+  placements flip the stack geometry)
 - [x] Sheet/drawer width vars (`--sheet-width`/`-shadow`/`-gap`)
 
 ## S. Controls & forms

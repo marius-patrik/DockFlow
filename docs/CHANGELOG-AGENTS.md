@@ -4164,3 +4164,15 @@ Older entries: `docs/maintenance-log-archive.md`.
   shell-element ids (no profile special cases), dismiss-forever
   localStorage, reduced-motion honoured; pure
   `src/lib/coach-marks/` unit-tested 5/5, EN/CS/SK copy.
+- 2026-12-27: Styling §M/§O/§R sidebar + toast parameters: sidebar
+  material vars (`--sidebar-material-tint/-blur/-saturation`, chain to
+  shell material, reduce-transparency collapses), tree vars
+  (`--tree-row-height/-indent/-guide-color/-guide-width`, file-tree
+  rows + per-level guides), account avatar vars
+  (`--account-avatar-size/-radius`), preview-tab italic toggle
+  (`editor.previewTabItalic`), toast position + duration settings
+  (`appearance.toastPosition` six placements, top flips stack
+  geometry; `appearance.toastDuration` 2-30s; macOS profile ships
+  top-right). All theme-managed/general, defaults reproduce stock;
+  pure resolvers in `src/lib/toast/`, unit-tested.
+  STYLING-ENGINE 173->178 done.
