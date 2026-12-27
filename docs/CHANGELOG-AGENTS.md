@@ -3913,3 +3913,21 @@ Older entries: `docs/maintenance-log-archive.md`.
   + real ink-curve PDF fallback (compile-verified). 17 §4 boxes
   flipped (143 checked / 646 remain; docx-package InkML embedding
   remains). Unit tests 18/18 + i18n parity.
+- 2026-12-27: Repository parity slice 36 i18n
+  global-search/notifications/account surfaces
+  (`repository.globalSearch.*`, `repository.inbox.*`,
+  `repository.accountPage.*`, +185 keys, 1417 total): search
+  types/sorts/syntax-help qualifier descriptions/saved
+  searches/results paging; notification filters/grouping incl.
+  localised date buckets, reason labels, save/done/unsubscribe,
+  per-repo watch level; SSH/GPG keys, emails + primary-email
+  privacy, blocked users, Sponsors, social accounts, tokens/
+  sessions note, including toasts, placeholders, aria labels,
+  empty states and interpolated counts. Search-type/qualifier/
+  bucket/reason/watch-level/key-kind/visibility labels localise
+  in-component with raw pass-through; saved-search names,
+  notification subjects, key titles and user content stay
+  untranslated. Smoke slice-36 wiring check added (62/62); unit
+  github-i18n + i18n-parity green. Remaining deep surfaces
+  (settings/admin, projects, orgs) annotated in parity; box stays
+  open. Parity 170/176, 6 open. Client-only.

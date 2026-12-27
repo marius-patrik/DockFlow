@@ -13,6 +13,7 @@ import {
   Star,
 } from 'lucide-react';
 import { useEffect, useMemo, useState } from 'react';
+import { useTranslation } from 'react-i18next';
 import { PanelError } from '@/components/PanelStates';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import { Badge } from '@/components/ui/badge';
@@ -25,7 +26,6 @@ import i18n from '@/i18n';
 import type { GitHubRoute } from '@/lib/github-route';
 import {
   filterNotifications,
-  GITHUB_SEARCH_TYPE_LABELS,
   GITHUB_SEARCH_TYPES,
   type GitHubSearchType,
   groupNotifications,
@@ -69,6 +69,72 @@ function loadSavedSearches(): SavedGitHubSearch[] {
 
 type SearchSort = 'best-match' | 'updated' | 'created' | 'stars' | 'forks' | 'comments';
 
+type Translate = ReturnType<typeof useTranslation>['t'];
+
+const SEARCH_TYPE_KEYS: Record<GitHubSearchType, string> = {
+  code: 'repository.globalSearch.typeCode',
+  repositories: 'repository.globalSearch.typeRepositories',
+  issues: 'repository.globalSearch.typeIssues',
+  pulls: 'repository.globalSearch.typePulls',
+  users: 'repository.globalSearch.typeUsers',
+  orgs: 'repository.globalSearch.typeOrgs',
+  commits: 'repository.globalSearch.typeCommits',
+  discussions: 'repository.globalSearch.typeDiscussions',
+};
+
+const QUALIFIER_KEYS: Record<string, string> = {
+  'repo:owner/name': 'repository.globalSearch.qualifierRepo',
+  'org:name': 'repository.globalSearch.qualifierOrg',
+  'user:name': 'repository.globalSearch.qualifierUser',
+  'language:TypeScript': 'repository.globalSearch.qualifierLanguage',
+  'path:src/': 'repository.globalSearch.qualifierPath',
+  'filename:package.json': 'repository.globalSearch.qualifierFilename',
+  'extension:ts': 'repository.globalSearch.qualifierExtension',
+  'stars:>100': 'repository.globalSearch.qualifierStars',
+  'forks:>=10': 'repository.globalSearch.qualifierForks',
+  'topic:react': 'repository.globalSearch.qualifierTopic',
+  'is:open / is:closed / is:merged / is:draft': 'repository.globalSearch.qualifierState',
+  'label:bug': 'repository.globalSearch.qualifierLabel',
+  'author:name': 'repository.globalSearch.qualifierAuthor',
+  'assignee:name': 'repository.globalSearch.qualifierAssignee',
+  'review-requested:name': 'repository.globalSearch.qualifierReviewRequested',
+  'mentions:name': 'repository.globalSearch.qualifierMentions',
+  'created:>2026-01-01': 'repository.globalSearch.qualifierCreated',
+  'updated:<2026-01-01': 'repository.globalSearch.qualifierUpdated',
+  'sort:updated-desc': 'repository.globalSearch.qualifierSort',
+  '"exact phrase"': 'repository.globalSearch.qualifierExactPhrase',
+  '-qualifier:value': 'repository.globalSearch.qualifierNegate',
+};
+
+const BUCKET_KEYS: Record<string, string> = {
+  Today: 'repository.inbox.bucketToday',
+  Yesterday: 'repository.inbox.bucketYesterday',
+  'This week': 'repository.inbox.bucketThisWeek',
+  'This month': 'repository.inbox.bucketThisMonth',
+  Older: 'repository.inbox.bucketOlder',
+};
+
+const REASON_KEYS: Record<string, string> = {
+  assign: 'repository.inbox.reasonAssign',
+  author: 'repository.inbox.reasonAuthor',
+  comment: 'repository.inbox.reasonComment',
+  ci_activity: 'repository.inbox.reasonCiActivity',
+  invitation: 'repository.inbox.reasonInvitation',
+  manual: 'repository.inbox.reasonManual',
+  mention: 'repository.inbox.reasonMention',
+  review_requested: 'repository.inbox.reasonReviewRequested',
+  security_alert: 'repository.inbox.reasonSecurityAlert',
+  state_change: 'repository.inbox.reasonStateChange',
+  subscribed: 'repository.inbox.reasonSubscribed',
+  team_mention: 'repository.inbox.reasonTeamMention',
+  approval_requested: 'repository.inbox.reasonApprovalRequested',
+};
+
+function reasonLabel(t: Translate, reason: string): string {
+  const key = REASON_KEYS[reason];
+  return key ? t(key) : reason.replaceAll('_', ' ');
+}
+
 export function GlobalSearch({
   initialQuery,
   initialType,
@@ -78,6 +144,7 @@ export function GlobalSearch({
   initialType?: string | undefined;
   navigate: (route: GitHubRoute) => void;
 }) {
+  const { t } = useTranslation();
   const trpc = useTRPC();
   const [draft, setDraft] = useState(initialQuery ?? '');
   const [query, setQuery] = useState(initialQuery ?? '');
@@ -113,7 +180,10 @@ export function GlobalSearch({
   const saveCurrent = () => {
     if (!query.trim()) return;
     const next = upsertSavedSearch(saved, {
-      name: `${GITHUB_SEARCH_TYPE_LABELS[type]}: ${query.trim()}`,
+      name: t('repository.globalSearch.savedName', {
+        type: t(SEARCH_TYPE_KEYS[type]),
+        query: query.trim(),
+      }),
       type,
       query,
     });
@@ -123,7 +193,7 @@ export function GlobalSearch({
     } catch {
       // storage unavailable; saved list still works for the session
     }
-    toast.add({ title: 'Search saved' });
+    toast.add({ title: t('repository.globalSearch.savedToast') });
   };
 
   const removeSaved = (entry: SavedGitHubSearch) => {
@@ -149,11 +219,11 @@ export function GlobalSearch({
           <Input
             value={draft}
             onChange={(event) => setDraft(event.target.value)}
-            placeholder="Search GitHub — try label:bug repo:owner/name"
-            aria-label="Search GitHub"
+            placeholder={t('repository.globalSearch.placeholder')}
+            aria-label={t('repository.globalSearch.aria')}
           />
           <Button type="submit" size="sm" className="h-9 shrink-0">
-            <Search className="size-3.5" /> Search
+            <Search className="size-3.5" /> {t('repository.globalSearch.search')}
           </Button>
           <Button
             type="button"
@@ -163,20 +233,20 @@ export function GlobalSearch({
             disabled={!query.trim()}
             onClick={saveCurrent}
           >
-            <Bookmark className="size-3.5" /> Save
+            <Bookmark className="size-3.5" /> {t('repository.globalSearch.save')}
           </Button>
         </form>
         <div className="flex flex-wrap items-center gap-2">
           <ToggleChips
-            ariaLabel="Search type"
+            ariaLabel={t('repository.globalSearch.typeAria')}
             value={type}
             options={GITHUB_SEARCH_TYPES.map(
-              (value) => [value, GITHUB_SEARCH_TYPE_LABELS[value]] as [GitHubSearchType, string],
+              (value) => [value, t(SEARCH_TYPE_KEYS[value])] as [GitHubSearchType, string],
             )}
             onChange={(value) => runSearch(draft, value)}
           />
           <select
-            aria-label="Sort results"
+            aria-label={t('repository.globalSearch.sortAria')}
             className={selectClassName}
             value={sort}
             onChange={(event) => {
@@ -184,12 +254,12 @@ export function GlobalSearch({
               setPage(1);
             }}
           >
-            <option value="best-match">Best match</option>
-            <option value="updated">Recently updated</option>
-            <option value="created">Recently created</option>
-            <option value="stars">Most stars</option>
-            <option value="forks">Most forks</option>
-            <option value="comments">Most comments</option>
+            <option value="best-match">{t('repository.globalSearch.sortBestMatch')}</option>
+            <option value="updated">{t('repository.globalSearch.sortUpdated')}</option>
+            <option value="created">{t('repository.globalSearch.sortCreated')}</option>
+            <option value="stars">{t('repository.globalSearch.sortStars')}</option>
+            <option value="forks">{t('repository.globalSearch.sortForks')}</option>
+            <option value="comments">{t('repository.globalSearch.sortComments')}</option>
           </select>
           <Button
             size="sm"
@@ -197,7 +267,9 @@ export function GlobalSearch({
             className="h-7 px-1.5 text-xs"
             onClick={() => setShowHelp((value) => !value)}
           >
-            {showHelp ? 'Hide syntax help' : 'Syntax help'}
+            {showHelp
+              ? t('repository.globalSearch.hideSyntaxHelp')
+              : t('repository.globalSearch.syntaxHelp')}
           </Button>
         </div>
         {showHelp ? (
@@ -212,7 +284,11 @@ export function GlobalSearch({
                 }
               >
                 <code className="shrink-0 font-medium">{entry.qualifier}</code>
-                <span className="truncate text-muted-foreground">{entry.description}</span>
+                <span className="truncate text-muted-foreground">
+                  {QUALIFIER_KEYS[entry.qualifier]
+                    ? t(QUALIFIER_KEYS[entry.qualifier] as string)
+                    : entry.description}
+                </span>
               </button>
             ))}
           </div>
@@ -233,7 +309,7 @@ export function GlobalSearch({
                 </button>
                 <button
                   type="button"
-                  aria-label={`Remove saved search ${entry.name}`}
+                  aria-label={t('repository.globalSearch.removeSaved', { name: entry.name })}
                   className="text-muted-foreground hover:text-foreground"
                   onClick={() => removeSaved(entry)}
                 >
@@ -248,20 +324,23 @@ export function GlobalSearch({
         <div className="grid gap-0.5 p-2">
           {!query.trim() ? (
             <p className="px-2 py-2 text-sm text-muted-foreground">
-              Search code, repositories, issues, pull requests, users, organisations, commits and
-              discussions across GitHub.
+              {t('repository.globalSearch.intro')}
             </p>
           ) : results.isPending ? (
             <Skeleton className="h-24 w-full" />
           ) : results.isError ? (
-            <PanelError title="Search failed" error={results.error} />
+            <PanelError title={t('repository.globalSearch.failed')} error={results.error} />
           ) : results.data.items.length === 0 ? (
-            <p className="px-2 py-2 text-sm text-muted-foreground">No results for “{query}”.</p>
+            <p className="px-2 py-2 text-sm text-muted-foreground">
+              {t('repository.globalSearch.noResults', { query })}
+            </p>
           ) : (
             <>
               <p className="px-2 py-1 text-xs text-muted-foreground">
-                {formatCount(results.data.total, i18n.language)} results
-                {results.data.incomplete ? ' (incomplete — GitHub timed out)' : ''}
+                {t('repository.globalSearch.resultsCount', {
+                  count: formatCount(results.data.total, i18n.language),
+                })}
+                {results.data.incomplete ? t('repository.globalSearch.incomplete') : ''}
               </p>
               {results.data.items.map((item) => (
                 <SearchResultRow key={item.id} item={item} navigate={navigate} />
@@ -273,16 +352,18 @@ export function GlobalSearch({
                   disabled={page <= 1}
                   onClick={() => setPage((value) => value - 1)}
                 >
-                  Previous
+                  {t('repository.globalSearch.previous')}
                 </Button>
-                <span className="text-xs text-muted-foreground">Page {page}</span>
+                <span className="text-xs text-muted-foreground">
+                  {t('repository.globalSearch.page', { page })}
+                </span>
                 <Button
                   size="sm"
                   variant="outline"
                   disabled={page * 30 >= Math.min(results.data.total, 1000)}
                   onClick={() => setPage((value) => value + 1)}
                 >
-                  Next
+                  {t('repository.globalSearch.next')}
                 </Button>
               </div>
             </>
@@ -392,6 +473,7 @@ function SearchResultRow({
 type NotificationFilter = 'unread' | 'all' | 'participating' | 'saved';
 
 export function Notifications({ navigate }: { navigate: (route: GitHubRoute) => void }) {
+  const { t } = useTranslation();
   const trpc = useTRPC();
   const invalidate = useInvalidateGitHub();
   const [filter, setFilter] = useState<NotificationFilter>('unread');
@@ -426,27 +508,27 @@ export function Notifications({ navigate }: { navigate: (route: GitHubRoute) => 
     trpc.integrations.githubMarkAllNotificationsRead.mutationOptions({
       onSuccess: () => {
         onDone();
-        toast.add({ title: 'All notifications marked read' });
+        toast.add({ title: t('repository.inbox.allMarkedRead') });
       },
-      onError: githubErrorToast('Could not mark all read'),
+      onError: githubErrorToast(t('repository.inbox.couldNotMarkAllRead')),
     }),
   );
   const markDone = useMutation(
     trpc.integrations.githubMarkNotificationDone.mutationOptions({
       onSuccess: () => {
         onDone();
-        toast.add({ title: 'Notification done' });
+        toast.add({ title: t('repository.inbox.doneToast') });
       },
-      onError: githubErrorToast('Could not mark done'),
+      onError: githubErrorToast(t('repository.inbox.couldNotMarkDone')),
     }),
   );
   const unsubscribe = useMutation(
     trpc.integrations.githubDeleteNotificationSubscription.mutationOptions({
       onSuccess: () => {
         onDone();
-        toast.add({ title: 'Unsubscribed from thread' });
+        toast.add({ title: t('repository.inbox.unsubscribed') });
       },
-      onError: githubErrorToast('Could not unsubscribe'),
+      onError: githubErrorToast(t('repository.inbox.couldNotUnsubscribe')),
     }),
   );
 
@@ -481,27 +563,27 @@ export function Notifications({ navigate }: { navigate: (route: GitHubRoute) => 
     <div className="flex min-h-0 min-w-0 flex-1 flex-col">
       <div className="grid gap-2 border-b p-3">
         <div className="flex flex-wrap items-center gap-2">
-          <h2 className="text-base font-semibold">Notifications</h2>
+          <h2 className="text-base font-semibold">{t('repository.notifications')}</h2>
           <ToggleChips
-            ariaLabel="Notification filter"
+            ariaLabel={t('repository.inbox.filterAria')}
             value={filter}
             options={[
-              ['unread', 'Unread'],
-              ['all', 'All'],
-              ['participating', 'Participating'],
-              ['saved', `Saved (${savedIds.length})`],
+              ['unread', t('repository.inbox.unread')],
+              ['all', t('repository.inbox.all')],
+              ['participating', t('repository.inbox.participating')],
+              ['saved', t('repository.inbox.savedCount', { count: savedIds.length })],
             ]}
             onChange={setFilter}
           />
           <select
-            aria-label="Group notifications"
+            aria-label={t('repository.inbox.groupAria')}
             className={selectClassName}
             value={groupBy}
             onChange={(event) => setGroupBy(event.target.value as NotificationGroupBy)}
           >
-            <option value="repo">Group by repository</option>
-            <option value="date">Group by date</option>
-            <option value="none">No grouping</option>
+            <option value="repo">{t('repository.inbox.groupRepo')}</option>
+            <option value="date">{t('repository.inbox.groupDate')}</option>
+            <option value="none">{t('repository.inbox.groupNone')}</option>
           </select>
           <Button
             size="sm"
@@ -510,14 +592,14 @@ export function Notifications({ navigate }: { navigate: (route: GitHubRoute) => 
             disabled={markAllRead.isPending}
             onClick={() => markAllRead.mutate()}
           >
-            Mark all read
+            {t('repository.inbox.markAllRead')}
           </Button>
         </div>
         <Input
           value={search}
           onChange={(event) => setSearch(event.target.value)}
-          placeholder="Search notifications…"
-          aria-label="Search notifications"
+          placeholder={t('repository.inbox.searchPlaceholder')}
+          aria-label={t('repository.inbox.searchAria')}
         />
         {repos.length ? (
           <RepoWatchSettings repos={repos} value={settingsRepo} onChange={setSettingsRepo} />
@@ -528,23 +610,23 @@ export function Notifications({ navigate }: { navigate: (route: GitHubRoute) => 
           {notifications.isPending ? (
             <Skeleton className="h-24 w-full" />
           ) : notifications.isError ? (
-            <PanelError title="Could not load notifications" error={notifications.error} />
+            <PanelError title={t('repository.inbox.couldNotLoad')} error={notifications.error} />
           ) : items.length === 0 ? (
             <p className="px-2 py-2 text-sm text-muted-foreground">
               {search
-                ? 'No notifications match your search.'
+                ? t('repository.inbox.noMatch')
                 : filter === 'saved'
-                  ? 'No saved notifications. Save one with the bookmark action.'
+                  ? t('repository.inbox.noSaved')
                   : filter === 'unread'
-                    ? 'All caught up — no unread notifications.'
-                    : 'No notifications.'}
+                    ? t('repository.inbox.allCaughtUp')
+                    : t('repository.inbox.none')}
             </p>
           ) : (
             groups.map((group) => (
               <div key={group.label || 'all'} className="grid gap-0.5">
                 {group.label ? (
                   <p className="px-2 pt-2 pb-1 text-xs font-semibold text-muted-foreground">
-                    {group.label}
+                    {BUCKET_KEYS[group.label] ? t(BUCKET_KEYS[group.label] as string) : group.label}
                   </p>
                 ) : null}
                 {group.items.map((item) => (
@@ -578,7 +660,7 @@ export function Notifications({ navigate }: { navigate: (route: GitHubRoute) => 
                           {item.subjectTitle}
                         </span>
                         <span className="text-xs text-muted-foreground">
-                          {item.repoFullName} · {item.reason.replaceAll('_', ' ')} ·{' '}
+                          {item.repoFullName} · {reasonLabel(t, item.reason)} ·{' '}
                           {relativeTime(item.updatedAt)}
                         </span>
                       </span>
@@ -598,7 +680,9 @@ export function Notifications({ navigate }: { navigate: (route: GitHubRoute) => 
                         ) : (
                           <Bookmark className="size-3.5" />
                         )}
-                        {savedIds.includes(item.id) ? 'Saved' : 'Save'}
+                        {savedIds.includes(item.id)
+                          ? t('repository.inbox.saved')
+                          : t('repository.inbox.save')}
                       </Button>
                       <Button
                         size="sm"
@@ -607,7 +691,7 @@ export function Notifications({ navigate }: { navigate: (route: GitHubRoute) => 
                         disabled={markDone.isPending}
                         onClick={() => markDone.mutate({ threadId: item.id })}
                       >
-                        <Check className="size-3.5" /> Done
+                        <Check className="size-3.5" /> {t('repository.inbox.done')}
                       </Button>
                       <Button
                         size="sm"
@@ -616,7 +700,7 @@ export function Notifications({ navigate }: { navigate: (route: GitHubRoute) => 
                         disabled={unsubscribe.isPending}
                         onClick={() => unsubscribe.mutate({ threadId: item.id })}
                       >
-                        <BellOff className="size-3.5" /> Unsubscribe
+                        <BellOff className="size-3.5" /> {t('repository.inbox.unsubscribe')}
                       </Button>
                     </span>
                   </div>
@@ -639,6 +723,7 @@ function RepoWatchSettings({
   value: string;
   onChange: (repo: string) => void;
 }) {
+  const { t } = useTranslation();
   const trpc = useTRPC();
   const invalidate = useInvalidateGitHub();
   const { owner, repo } = splitRepo(value);
@@ -651,9 +736,9 @@ function RepoWatchSettings({
       onSuccess: () => {
         invalidate();
         void subscription.refetch();
-        toast.add({ title: 'Notification level updated' });
+        toast.add({ title: t('repository.inbox.levelUpdated') });
       },
-      onError: githubErrorToast('Could not update notification level'),
+      onError: githubErrorToast(t('repository.inbox.couldNotUpdateLevel')),
     }),
   );
   const level = subscription.data?.ignored
@@ -663,9 +748,9 @@ function RepoWatchSettings({
       : 'participating';
   return (
     <div className="flex flex-wrap items-center gap-2 text-xs">
-      <span className="font-medium text-muted-foreground">Watch level</span>
+      <span className="font-medium text-muted-foreground">{t('repository.inbox.watchLevel')}</span>
       <select
-        aria-label="Repository for watch settings"
+        aria-label={t('repository.inbox.watchRepoAria')}
         className={selectClassName}
         value={value}
         onChange={(event) => onChange(event.target.value)}
@@ -677,12 +762,12 @@ function RepoWatchSettings({
         ))}
       </select>
       <ToggleChips
-        ariaLabel="Watch level"
+        ariaLabel={t('repository.inbox.watchLevel')}
         value={level}
         options={[
-          ['watching', 'Watching (all)'],
-          ['participating', 'Participating'],
-          ['ignored', 'Ignored'],
+          ['watching', t('repository.inbox.watching')],
+          ['participating', t('repository.inbox.participating')],
+          ['ignored', t('repository.inbox.ignored')],
         ]}
         onChange={(next) =>
           setSubscription.mutate({
@@ -695,7 +780,7 @@ function RepoWatchSettings({
       />
       {subscription.data ? (
         <Badge variant="outline" className="text-[10px]">
-          {level}
+          {t(`repository.inbox.${level}Badge`)}
         </Badge>
       ) : null}
     </div>

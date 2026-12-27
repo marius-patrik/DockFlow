@@ -1047,5 +1047,28 @@ check(
   ),
 );
 
+check(
+  'slice 36 i18n search/inbox/account surfaces wired',
+  await Promise.all(
+    [
+      '../src/components/github/search-notifications.tsx',
+      '../src/components/github/account.tsx',
+      '../src/i18n/index.ts',
+      '../src/i18n/cs.ts',
+      '../src/i18n/sk.ts',
+    ].map((path) => Bun.file(new URL(path, import.meta.url)).text()),
+  ).then(
+    ([searchNotifications, account, en, cs, sk]) =>
+      searchNotifications.includes('repository.globalSearch.savedName') &&
+      searchNotifications.includes('repository.inbox.savedCount') &&
+      searchNotifications.includes('reasonLabel(t,') &&
+      account.includes('repository.accountPage.sponsorsSummary') &&
+      account.includes('repository.accountPage.tokensNote') &&
+      en.includes('globalSearch: {') &&
+      cs.includes('inbox: {') &&
+      sk.includes('accountPage: {'),
+  ),
+);
+
 console.log(`github-smoke: ${passed} passed, ${failed} failed`);
 if (failed) process.exit(1);
