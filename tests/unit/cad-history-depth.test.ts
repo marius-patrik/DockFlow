@@ -1,5 +1,4 @@
 import { describe, expect, test } from 'bun:test';
-import type { CadDesign } from '../../src/lib/cad-types';
 import {
   applyFeatureEdit,
   capturePosition,
@@ -9,12 +8,13 @@ import {
   featureEditFields,
   insertConfiguredInstance,
   lostReferences,
-  repairReference,
   reorderFeature,
+  repairReference,
   setHistoryCapture,
   syncLinkedParameters,
   timelineEntries,
 } from '../../src/lib/cad/history-depth';
+import type { CadDesign } from '../../src/lib/cad-types';
 
 const design = (): CadDesign =>
   ({

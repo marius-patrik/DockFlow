@@ -1,9 +1,4 @@
-import type {
-  CadBaseFeature,
-  CadCapturedPosition,
-  CadDesign,
-  CadFeature,
-} from '../cad-types';
+import type { CadBaseFeature, CadCapturedPosition, CadDesign, CadFeature } from '../cad-types';
 import { deleteFeatureWithHealing } from './history';
 
 /**
@@ -175,7 +170,9 @@ export function applyFeatureEdit(
         value.length !== (spec.value as number[]).length ||
         value.some((entry) => typeof entry !== 'number' || !Number.isFinite(entry)))
     ) {
-      throw new Error(`${feature.name}.${field} must be ${(spec.value as number[]).length} numbers`);
+      throw new Error(
+        `${feature.name}.${field} must be ${(spec.value as number[]).length} numbers`,
+      );
     }
     if (JSON.stringify(next[field]) !== JSON.stringify(value)) changed.push(field);
     next[field] = value;
@@ -215,9 +212,9 @@ export function lostReferences(design: CadDesign): CadLostReference[] {
     const host = record.host as { planeId?: unknown } | undefined;
     if (host) check(feature, 'host.planeId', host.planeId);
     const sections = record.sections as Array<{ sketchId?: unknown }> | undefined;
-    sections?.forEach((section, index) =>
-      check(feature, `sections.${index}.sketchId`, section.sketchId),
-    );
+    sections?.forEach((section, index) => {
+      check(feature, `sections.${index}.sketchId`, section.sketchId);
+    });
   }
   return lost;
 }
@@ -296,8 +293,7 @@ export function timelineEntries(design: CadDesign, componentId?: string): CadTim
     });
   }
   design.features.forEach((feature, index) => {
-    const owned =
-      feature.kind === 'sketch' ? feature.componentId : undefined;
+    const owned = feature.kind === 'sketch' ? feature.componentId : undefined;
     const inScope = componentId
       ? owned === componentId || derived.has(feature.id)
       : owned === undefined;
@@ -388,9 +384,7 @@ export function insertConfiguredInstance(
   id: string,
   name: string,
 ): { document: CadDesign; instanceId: string } {
-  const configuration = (design.configurations ?? []).find(
-    (entry) => entry.id === configurationId,
-  );
+  const configuration = (design.configurations ?? []).find((entry) => entry.id === configurationId);
   if (!configuration) throw new Error(`unknown CAD configuration ${configurationId}`);
   const definitionId =
     Object.values(configuration.componentChoices ?? {})[0] ??

@@ -1,5 +1,4 @@
 import { z } from 'zod';
-import type { CadDesign } from '../lib/cad-types';
 import {
   applyFeatureEdit,
   capturePosition,
@@ -10,12 +9,13 @@ import {
   historyCatalogue,
   insertConfiguredInstance,
   lostReferences,
-  repairReference,
   reorderFeature,
+  repairReference,
   setHistoryCapture,
   syncLinkedParameters,
   timelineEntries,
 } from '../lib/cad/history-depth';
+import type { CadDesign } from '../lib/cad-types';
 import { num } from './cad-input';
 import { protectedProcedure, t } from './procedure';
 
@@ -42,13 +42,11 @@ export const cadHistoryRouter = t.router({
   deletePreview: protectedProcedure
     .input(designInput.extend({ featureId: id }))
     .query(({ input }) => deletePreview(design(input), input.featureId)),
-  editFields: protectedProcedure
-    .input(designInput.extend({ featureId: id }))
-    .query(({ input }) => {
-      const feature = design(input).features.find((entry) => entry.id === input.featureId);
-      if (!feature) throw new Error(`unknown CAD feature ${input.featureId}`);
-      return featureEditFields(feature);
-    }),
+  editFields: protectedProcedure.input(designInput.extend({ featureId: id })).query(({ input }) => {
+    const feature = design(input).features.find((entry) => entry.id === input.featureId);
+    if (!feature) throw new Error(`unknown CAD feature ${input.featureId}`);
+    return featureEditFields(feature);
+  }),
   applyEdit: protectedProcedure
     .input(
       designInput.extend({
@@ -65,7 +63,9 @@ export const cadHistoryRouter = t.router({
     .query(({ input }) => lostReferences(design(input))),
   repair: protectedProcedure
     .input(designInput.extend({ featureId: id, field: z.string().min(1).max(128), newId: id }))
-    .query(({ input }) => repairReference(design(input), input.featureId, input.field, input.newId)),
+    .query(({ input }) =>
+      repairReference(design(input), input.featureId, input.field, input.newId),
+    ),
   timeline: protectedProcedure
     .input(designInput.extend({ componentId: id.optional() }))
     .query(({ input }) => timelineEntries(design(input), input.componentId)),
