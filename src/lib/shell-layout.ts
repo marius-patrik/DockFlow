@@ -65,6 +65,8 @@ export interface ShellElementDef {
   allowedRegions: ShellRegionId[];
   /** Separator / spacer / label can be placed many times. */
   multi?: boolean;
+  /** Global settings.json keys this element owns; shown by Configure… */
+  settingsKeys?: string[];
   defaultFlexGrow?: number;
   defaultFlexShrink?: number;
 }
@@ -78,24 +80,41 @@ export const SHELL_ELEMENTS: ShellElementDef[] = [
     label: 'Sidebar toggle',
     description: 'Collapse / expand the sidebar.',
     allowedRegions: ALL,
+    settingsKeys: [
+      'appearance.sidebarPosition',
+      'appearance.sidebarCollapsed',
+      'appearance.sidebarWidth',
+    ],
   },
   {
     id: 'secondary-panel-toggle',
     label: 'Secondary panel toggle',
     description: 'Show / hide the secondary panel area. Icon follows its location setting.',
     allowedRegions: ALL,
+    settingsKeys: [
+      'general.secondaryPanelEnabled',
+      'general.secondaryPanelLocation',
+      'general.secondaryPanelToggleLocation',
+    ],
   },
   {
     id: 'secondary-sidebar-toggle',
     label: 'Secondary sidebar toggle',
     description: 'Show / hide the secondary sidebar tab area. Icon follows its side setting.',
     allowedRegions: ALL,
+    settingsKeys: [
+      'general.secondarySidebarEnabled',
+      'general.secondarySidebarSide',
+      'general.secondarySidebarWidth',
+      'general.secondarySidebarToggleLocation',
+    ],
   },
   {
     id: 'window-controls',
     label: 'Window controls',
     description: 'macOS traffic lights / Windows buttons (appearance.windowControls).',
     allowedRegions: BARS,
+    settingsKeys: ['appearance.windowControls'],
   },
   {
     id: 'menubar',
@@ -128,6 +147,13 @@ export const SHELL_ELEMENTS: ShellElementDef[] = [
     label: 'Omnibar',
     description: 'Command palette / search button.',
     allowedRegions: ALL,
+    settingsKeys: [
+      'general.omnibarLocation',
+      'general.omnibarBackdropStyle',
+      'general.omnibarBackdropBlur',
+      'general.omnibarBackdropColor',
+      'general.omnibarBackdropOpacity',
+    ],
   },
   {
     id: 'toolbar-actions',
@@ -135,18 +161,21 @@ export const SHELL_ELEMENTS: ShellElementDef[] = [
     description:
       'The one toolbar for every tab: focused-target actions first, then the active panel’s tools. Lives in the titlebar by default; movable.',
     allowedRegions: ALL,
+    settingsKeys: ['general.toolbarLabels'],
   },
   {
     id: 'settings-button',
     label: 'Settings button',
     description: 'Opens the Settings tab.',
     allowedRegions: ALL,
+    settingsKeys: ['general.settingsButtonLocation'],
   },
   {
     id: 'language-menu',
     label: 'Language menu',
     description: 'Interface language switcher.',
     allowedRegions: ALL,
+    settingsKeys: ['general.language', 'general.languageMenuLocation'],
   },
   {
     id: 'account-menu',
@@ -159,6 +188,13 @@ export const SHELL_ELEMENTS: ShellElementDef[] = [
     label: 'Clipboard history',
     description: 'Open the clipboard history manager.',
     allowedRegions: ALL,
+    settingsKeys: [
+      'clipboard.historySize',
+      'clipboard.capture',
+      'clipboard.persist',
+      'clipboard.clearOnLogout',
+      'clipboard.clearOnKeychainLock',
+    ],
   },
   {
     id: 'edit-layout-button',
@@ -172,6 +208,23 @@ export const SHELL_ELEMENTS: ShellElementDef[] = [
     description:
       'Pinned apps. Placement setting chooses sidebar list, activity bar, floating dock or edge dock; non-sidebar placements render at their edge and this element shows a placeholder in edit mode.',
     allowedRegions: ALL,
+    settingsKeys: [
+      'general.pinnedPlacement',
+      'general.activityBarSide',
+      'general.activityBarAlign',
+      'general.activityBarStartButton',
+      'general.activityBarLabels',
+      'general.pinnedDockPosition',
+      'general.pinnedDockAlign',
+      'general.pinnedDockOffset',
+      'general.pinnedDockSize',
+      'general.pinnedDockMagnification',
+      'general.pinnedDockMagnificationScale',
+      'general.pinnedDockAutoHide',
+      'general.pinnedDockShowLabels',
+      'general.pinnedDockRunningIndicator',
+      'general.pinnedDockShowSettings',
+    ],
   },
   {
     id: 'file-tree',
@@ -179,6 +232,11 @@ export const SHELL_ELEMENTS: ShellElementDef[] = [
     description:
       'Sidebar lower section: Files / Source Control / GitHub / Outline / Search, switched from its header dropdown.',
     allowedRegions: ['sidebar'],
+    settingsKeys: [
+      'general.sidebarSection',
+      'appearance.sidebarPosition',
+      'appearance.sidebarWidth',
+    ],
     defaultFlexGrow: 1,
     defaultFlexShrink: 1,
   },
@@ -547,6 +605,30 @@ export function findShellInstance(
 ): { region: ShellRegionId; index: number; instance: ShellElementInstance } | null {
   for (const { id: region } of SHELL_REGIONS) {
     const index = config.regions[region].findIndex((entry) => entry.instanceId === instanceId);
+    if (index >= 0) return { region, index, instance: config.regions[region][index] };
+  }
+  return null;
+}
+
+/** Config with one element instance removed (pure; caller persists). */
+export function removeShellInstance(
+  config: ShellLayoutConfig,
+  instanceId: string,
+): ShellLayoutConfig {
+  const regions = { ...config.regions };
+  for (const { id } of SHELL_REGIONS) {
+    regions[id] = regions[id].filter((entry) => entry.instanceId !== instanceId);
+  }
+  return { ...config, regions };
+}
+
+/** First placed instance of an element, wherever it lives. */
+export function findShellElementInstance(
+  config: ShellLayoutConfig,
+  elementId: string,
+): { region: ShellRegionId; index: number; instance: ShellElementInstance } | null {
+  for (const { id: region } of SHELL_REGIONS) {
+    const index = config.regions[region].findIndex((entry) => entry.elementId === elementId);
     if (index >= 0) return { region, index, instance: config.regions[region][index] };
   }
   return null;
