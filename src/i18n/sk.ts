@@ -32,6 +32,12 @@ export default {
     deterministicHash: 'Deterministický hash',
     fidelity: 'vernosť vlastného porovnania',
   },
+  vectorVerification: {
+    title: 'Overenie',
+    fixtures: 'fixture',
+    sections: 'sekcií',
+    performance: 'výkonnostná fixture',
+  },
   vectorI18n: {
     title: 'Jazyk',
     documentLanguage: 'Jazyk dokumentu',

@@ -10,6 +10,12 @@ export const resources = {
         deterministicHash: 'Deterministic hash',
         fidelity: 'self-diff fidelity',
       },
+      vectorVerification: {
+        title: 'Verification',
+        fixtures: 'fixtures',
+        sections: 'sections',
+        performance: 'performance fixture',
+      },
       vectorI18n: {
         title: 'Language',
         documentLanguage: 'Document language',

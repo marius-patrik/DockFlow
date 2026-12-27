@@ -49,6 +49,12 @@ import {
   unitToPoints,
 } from '@/lib/illustrator/lifecycle';
 import type { VectorDocument } from '@/lib/illustrator/model';
+import {
+  corpusCoverage,
+  performanceFixture,
+  REGRESSION_SUITE,
+  roundTripHarness,
+} from '@/lib/illustrator/verification';
 import { Num, panelHeading, panelSection, Sel } from './panel-controls';
 
 const RECENTS_KEY = 'dockflow:illustrator:recents';
@@ -668,6 +674,15 @@ export function FilePanel({
         {CLIPBOARD_FORMATS.map((c) => c.id).join(', ')} (best here:{' '}
         {bestClipboardFormat('dockflow').id}) · placed link/embed for{' '}
         {placedFileMatrix().filter((e) => e.link).length} formats
+      </p>
+
+      <h3 className={panelHeading}>Verification</h3>
+      <p className="text-xs text-muted-foreground">
+        {corpusCoverage().fixtures} fixtures · {corpusCoverage().sections} sections ·{' '}
+        {corpusCoverage().formats.join('/')} · self round-trip fidelity{' '}
+        {roundTripHarness(doc, doc).fidelityScore}% · byte-stable{' '}
+        {String(roundTripHarness(doc, doc).byteStable)} · performance fixture{' '}
+        {performanceFixture().objects} objects · regression suite {REGRESSION_SUITE.length} checks
       </p>
     </div>
   );

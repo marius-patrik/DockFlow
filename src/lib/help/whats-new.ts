@@ -1210,4 +1210,9 @@ export const WHATS_NEW: WhatsNewEntry[] = [
       'Vector View: rulers, grid, guides, navigator, trim/presentation, outline preview, perspective presets',
     surface: 'Vector panel',
   },
+  {
+    date: '2026-12-27',
+    title: 'Vector Verification: fixture corpus, round-trip/visual/colour/type diffs, performance fixtures',
+    surface: 'Vector panel',
+  },
 ];
