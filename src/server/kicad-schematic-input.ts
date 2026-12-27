@@ -103,6 +103,25 @@ const schematicBase = z.object({
     .max(1024)
     .default([]),
   netColors: z.record(z.string().max(200), z.string().max(32)).default({}),
+  ercSettings: z
+    .object({
+      severities: z.record(z.string().max(64), z.enum(['error', 'warning', 'ignore'])).default({}),
+      exclusions: z
+        .array(
+          z.object({
+            rule: z.string().max(64),
+            reference: z.string().max(64).optional(),
+            message: z.string().max(500).optional(),
+            sheetPath: z.string().max(500).optional(),
+            comment: z.string().max(500),
+          }),
+        )
+        .max(10000)
+        .default([]),
+      pinConflicts: z.record(z.string().max(64), z.enum(['error', 'warning', 'ok'])).default({}),
+      gridMm: z.number().min(0.01).max(100).default(1.27),
+    })
+    .default({ severities: {}, exclusions: [], pinConflicts: {}, gridMm: 1.27 }),
   sheets: z
     .array(
       z.object({

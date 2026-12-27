@@ -130,6 +130,27 @@ export interface SheetInstance {
   pins: SheetPin[];
 }
 
+export interface ErcExclusion {
+  rule: string;
+  reference?: string | undefined;
+  message?: string | undefined;
+  sheetPath?: string | undefined;
+  comment: string;
+}
+
+/** Project ERC configuration (slice 30), carried on the root sheet. */
+export interface ErcSettings {
+  severities: Record<string, 'error' | 'warning' | 'ignore'>;
+  exclusions: ErcExclusion[];
+  /** Pin-conflict overrides keyed `typeA|typeB` (sorted pair). */
+  pinConflicts: Record<string, 'error' | 'warning' | 'ok'>;
+  gridMm: number;
+}
+
+export function defaultErcSettings(): ErcSettings {
+  return { severities: {}, exclusions: [], pinConflicts: {}, gridMm: 1.27 };
+}
+
 export interface Schematic {
   uuid: string;
   paper: string;
@@ -148,6 +169,8 @@ export interface Schematic {
   subsheets: Record<string, Schematic>;
   /** Embedded symbol definitions from lib_symbols (self-contained file). */
   embeddedSymbols: SymbolDef[];
+  /** ERC configuration; meaningful on the root sheet (slice 30). */
+  ercSettings: ErcSettings;
   /** Unknown top-level nodes, re-emitted verbatim on save. */
   preserved: SExpr[];
 }
@@ -171,6 +194,7 @@ export function emptySchematic(): Schematic {
     sheets: [],
     subsheets: {},
     embeddedSymbols: [],
+    ercSettings: defaultErcSettings(),
     preserved: [],
   };
 }
@@ -195,6 +219,7 @@ const KNOWN_HEADS = new Set([
   'sheet',
   'sheet_instances',
   'embedded_fonts',
+  'dockflow_erc_settings',
 ]);
 
 export function parseSchematic(text: string): Schematic {
@@ -236,6 +261,18 @@ export function parseSchematic(text: string): Schematic {
           ? members.items.slice(1).map((item) => scalarAt(list(atom('x'), item), 1) ?? '')
           : [],
       });
+    } else if (head === 'dockflow_erc_settings') {
+      try {
+        const parsed = JSON.parse(scalarAt(node, 1) ?? '{}') as Partial<ErcSettings>;
+        schematic.ercSettings = {
+          severities: parsed.severities ?? {},
+          exclusions: Array.isArray(parsed.exclusions) ? parsed.exclusions : [],
+          pinConflicts: parsed.pinConflicts ?? {},
+          gridMm: typeof parsed.gridMm === 'number' ? parsed.gridMm : 1.27,
+        };
+      } catch {
+        schematic.ercSettings = defaultErcSettings();
+      }
     } else if (head === 'sheet') {
       schematic.sheets.push(parseSheet(node));
     } else if (head === 'label' || head === 'global_label' || head === 'hierarchical_label') {
@@ -685,6 +722,12 @@ export interface ErcMarker {
   rule: string;
   message: string;
   reference?: string | undefined;
+  /** Click-to-locate target (slice 30). */
+  x?: number | undefined;
+  y?: number | undefined;
+  uuid?: string | undefined;
+  sheetPath?: string | undefined;
+  sheetName?: string | undefined;
 }
 
 /**
@@ -798,6 +841,9 @@ export function serializeSchematic(schematic: Schematic): string {
     list(atom('generator_version'), str('9.0')),
     list(atom('uuid'), str(schematic.uuid)),
     list(atom('paper'), str(schematic.paper)),
+    ...(JSON.stringify(schematic.ercSettings) !== JSON.stringify(defaultErcSettings())
+      ? [list(atom('dockflow_erc_settings'), str(JSON.stringify(schematic.ercSettings)))]
+      : []),
     list(atom('lib_symbols'), ...embedded.map(symbolDefToSexpr)),
     ...schematic.symbols.map((placed) =>
       list(
