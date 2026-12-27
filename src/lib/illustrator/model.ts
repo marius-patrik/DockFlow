@@ -3,6 +3,8 @@
  * Shared client/server: server owns geometry ops, client renders.
  * Coordinates are points, y-down, one shared canvas; artboards frame it.
  */
+import { liveShapeSubpaths, normalizeLiveShape } from './shapes';
+
 export interface Vec {
   x: number;
   y: number;
@@ -478,6 +480,55 @@ export interface OpacityMask {
   invert: boolean;
   linked: boolean;
 }
+export type CornerType = 'round' | 'inverted' | 'chamfer';
+/** Live Shape parameters (parity §4); absent = plain primitive. */
+export interface LiveShape {
+  /** Per-corner radii TL/TR/BR/BL (rect; [0] rounds polygon/star vertices). */
+  cornerRadii?: [number, number, number, number];
+  cornerTypes?: [CornerType, CornerType, CornerType, CornerType];
+  cornerRadiusLinked?: boolean;
+  /** Ellipse pie wedge, degrees clockwise from 3 o'clock. */
+  pieStart?: number;
+  pieEnd?: number;
+  /** Star inner radius as a fraction of the outer radius. */
+  starInnerRatio?: number;
+  /** Rotation about the centre, degrees; shape stays live. */
+  rotation?: number;
+}
+/** One Live Paint face (parity §3): a planar region + its fill. */
+export interface LivePaintFace {
+  id: string;
+  /** Closed rings (outer + holes), canvas points. */
+  rings: Vec[][];
+  /** Face fill; null = unpainted (transparent). */
+  fill: Paint | null;
+}
+/** One Live Paint edge (parity §3): a path section + its stroke. */
+export interface LivePaintEdge {
+  id: string;
+  points: Vec[];
+  /** Edge stroke paint; null = unpainted. */
+  stroke: Paint | null;
+  weight: number;
+}
+export type LivePaintGapSize = 'small' | 'medium' | 'large' | 'custom';
+/**
+ * Live Paint group spec (parity §3): children are the source paths;
+ * faces/edges are the planar subdivision derived from them (stored so
+ * rendering needs no boolean engine; recomputed on make/paint ops).
+ * Gaps up to `gap` points are bridged when faces are computed.
+ */
+export interface LivePaintSpec {
+  gapSize: LivePaintGapSize;
+  gap: number;
+  faces: LivePaintFace[];
+  edges: LivePaintEdge[];
+}
+/** Shaper group spec (parity §3): children are recognised shapes. */
+export interface ShaperSpec {
+  /** Scribble ribbon width used for combine/delete gestures. */
+  scribbleWidth: number;
+}
 export type TextMode = 'point' | 'area' | 'path' | 'vertical';
 export type TypeOnPathEffect = 'rainbow' | 'skew' | 'ribbon' | 'stair' | 'gravity';
 export type VectorNode =
@@ -508,6 +559,7 @@ export type VectorNode =
       width: number;
       height: number;
       sides?: number;
+      live?: LiveShape;
       appearance: Appearance;
       visible: boolean;
       locked: boolean;
@@ -573,6 +625,10 @@ export type VectorNode =
       blend?: BlendSpec;
       /** Repeat container: children are the live source artwork (§14). */
       repeat?: RepeatSpec;
+      /** Live Paint group: children are source paths (§3). */
+      livePaint?: LivePaintSpec;
+      /** Shaper group: children are recognised shapes (§3). */
+      shaper?: ShaperSpec;
       appearance: Appearance;
       visible: boolean;
       locked: boolean;
@@ -828,6 +884,12 @@ export interface PerspectiveGrid {
   lockStationPoint: boolean;
   presetName?: string;
 }
+/** Named saved selection (parity §5): node ids, resolved live on apply. */
+export interface SavedSelection {
+  id: string;
+  name: string;
+  nodeIds: string[];
+}
 export interface GuideDef {
   id: string;
   orientation: 'horizontal' | 'vertical';
@@ -871,6 +933,8 @@ export interface VectorDocument {
   dimensions: DimensionSpec[];
   perspective: PerspectiveGrid;
   guides: GuideDef[];
+  /** Named saved selections (parity §5). */
+  savedSelections: SavedSelection[];
   /** Web slices, collected assets, export history (parity §22). */
   slices: SliceDef[];
   assets: ExportAsset[];
@@ -891,6 +955,16 @@ export interface VectorDocument {
     showArtboardNames: boolean;
     globalRulers: boolean;
     viewRotation: number;
+    /** Selection tolerance in screen px for hit testing (parity §5). */
+    selectionTolerance: number;
+    /** Object selection by path only: fill clicks do not select (§5). */
+    objectSelectionByPathOnly: boolean;
+    /** Highlight anchor points on mouse-over (§5). */
+    highlightAnchorsOnHover: boolean;
+    /** Scale strokes & effects with bounding-box transforms (§5). */
+    scaleStrokesAndEffects: boolean;
+    /** Bounds include stroke weight (preview) vs geometry only (§4). */
+    usePreviewBounds: boolean;
   };
 }
 let counter = 0;
@@ -1225,6 +1299,7 @@ export function createDocument(name = 'Untitled artwork'): VectorDocument {
       lockStationPoint: false,
     },
     guides: [],
+    savedSelections: [],
     slices: [],
     assets: [],
     exportHistory: [],
@@ -1244,6 +1319,11 @@ export function createDocument(name = 'Untitled artwork'): VectorDocument {
       showArtboardNames: true,
       globalRulers: true,
       viewRotation: 0,
+      selectionTolerance: 3,
+      objectSelectionByPathOnly: false,
+      highlightAnchorsOnHover: true,
+      scaleStrokesAndEffects: false,
+      usePreviewBounds: false,
     },
   };
 }
@@ -1335,6 +1415,7 @@ export function normalizeDocument(input: unknown): VectorDocument {
     'graphs',
     'dimensions',
     'guides',
+    'savedSelections',
     'slices',
     'assets',
     'exportHistory',
@@ -1355,17 +1436,80 @@ export function normalizeDocument(input: unknown): VectorDocument {
   doc.symbols = doc.symbols.map((s) => ({ ...s, nodes: (s.nodes ?? []).map(normalizeNode) }));
   return doc;
 }
+/** Junk-repair a stored Live Paint spec; undefined when absent/invalid. */
+export function normalizeLivePaint(input: unknown): LivePaintSpec | undefined {
+  if (!input || typeof input !== 'object') return undefined;
+  const raw = input as Record<string, unknown>;
+  const gapSize: LivePaintGapSize =
+    raw.gapSize === 'small' || raw.gapSize === 'medium' || raw.gapSize === 'large'
+      ? raw.gapSize
+      : 'custom';
+  const gap = Math.min(500, Math.max(0, Number(raw.gap) || 0));
+  const vec = (v: unknown): Vec | null => {
+    const p = v as { x?: unknown; y?: unknown } | null;
+    return p && Number.isFinite(p.x) && Number.isFinite(p.y)
+      ? { x: p.x as number, y: p.y as number }
+      : null;
+  };
+  const faces: LivePaintFace[] = (Array.isArray(raw.faces) ? raw.faces : [])
+    .slice(0, 4096)
+    .flatMap((f, i) => {
+      const face = f as Record<string, unknown>;
+      const rings = (Array.isArray(face.rings) ? face.rings : [])
+        .map((ring) =>
+          (Array.isArray(ring) ? ring : []).flatMap((p) => {
+            const v = vec(p);
+            return v ? [v] : [];
+          }),
+        )
+        .filter((ring) => ring.length >= 3);
+      if (!rings.length) return [];
+      return [
+        {
+          id: typeof face.id === 'string' ? face.id : `face-${i + 1}`,
+          rings,
+          fill: (face.fill as Paint | null) ?? null,
+        },
+      ];
+    });
+  const edges: LivePaintEdge[] = (Array.isArray(raw.edges) ? raw.edges : [])
+    .slice(0, 8192)
+    .flatMap((e, i) => {
+      const edge = e as Record<string, unknown>;
+      const points = (Array.isArray(edge.points) ? edge.points : []).flatMap((p) => {
+        const v = vec(p);
+        return v ? [v] : [];
+      });
+      if (points.length < 2) return [];
+      return [
+        {
+          id: typeof edge.id === 'string' ? edge.id : `edge-${i + 1}`,
+          points,
+          stroke: (edge.stroke as Paint | null) ?? null,
+          weight: Math.min(500, Math.max(0.1, Number(edge.weight) || 1.5)),
+        },
+      ];
+    });
+  return { gapSize, gap, faces, edges };
+}
 function normalizeNode(node: VectorNode): VectorNode {
   const base = { ...node, appearance: normalizeAppearance(node.appearance) };
   if (base.kind === 'group') {
     return {
       ...base,
+      livePaint: normalizeLivePaint(base.livePaint),
+      shaper: base.shaper
+        ? {
+            scribbleWidth: Math.min(200, Math.max(1, Number(base.shaper.scribbleWidth) || 24)),
+          }
+        : undefined,
       children: (base.children ?? []).map(normalizeNode),
       opacityMask: base.opacityMask
         ? { ...base.opacityMask, nodes: (base.opacityMask.nodes ?? []).map(normalizeNode) }
         : undefined,
     };
   }
+  if (base.kind === 'shape') return { ...base, live: normalizeLiveShape(base.live) };
   return base;
 }
 export function normalizeAppearance(input: unknown): Appearance {
@@ -1401,60 +1545,8 @@ export function normalizeAppearance(input: unknown): Appearance {
   if (typeof raw.fill === 'string') items.push(fillItem(solidPaint(raw.fill)));
   return { items, opacity: typeof raw.opacity === 'number' ? raw.opacity : 1 };
 }
-const KAPPA = 0.5522847498;
 export function shapeToSubpaths(node: Extract<VectorNode, { kind: 'shape' }>): Subpath[] {
-  const { x, y, width: w, height: h } = node;
-  if (node.shape === 'line') {
-    return [{ closed: false, anchors: [{ point: { x, y } }, { point: { x: x + w, y: y + h } }] }];
-  }
-  if (node.shape === 'rect') {
-    return [
-      {
-        closed: true,
-        anchors: [
-          { point: { x, y } },
-          { point: { x: x + w, y } },
-          { point: { x: x + w, y: y + h } },
-          { point: { x, y: y + h } },
-        ],
-      },
-    ];
-  }
-  if (node.shape === 'polygon') {
-    const sides = Math.max(3, node.sides ?? 6);
-    const cx = x + w / 2;
-    const cy = y + h / 2;
-    return [
-      {
-        closed: true,
-        anchors: Array.from({ length: sides }, (_, i) => {
-          const a = (i / sides) * Math.PI * 2 - Math.PI / 2;
-          return { point: { x: cx + (w / 2) * Math.cos(a), y: cy + (h / 2) * Math.sin(a) } };
-        }),
-      },
-    ];
-  }
-  const rx = w / 2;
-  const ry = h / 2;
-  const cx = x + rx;
-  const cy = y + ry;
-  const anchor = (px: number, py: number, hx: number, hy: number): Anchor => ({
-    point: { x: px, y: py },
-    smooth: true,
-    inHandle: { x: px - hx, y: py - hy },
-    outHandle: { x: px + hx, y: py + hy },
-  });
-  return [
-    {
-      closed: true,
-      anchors: [
-        anchor(cx + rx, cy, 0, ry * KAPPA),
-        anchor(cx, cy + ry, -rx * KAPPA, 0),
-        anchor(cx - rx, cy, 0, -ry * KAPPA),
-        anchor(cx, cy - ry, rx * KAPPA, 0),
-      ],
-    },
-  ];
+  return liveShapeSubpaths(node);
 }
 export function nodeSubpaths(node: VectorNode): Subpath[] {
   if (node.kind === 'path') return node.subpaths;

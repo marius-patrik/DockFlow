@@ -14,6 +14,7 @@ import {
   type Vec,
   type VectorNode,
 } from './model';
+import { transformLiveShape } from './shapes';
 
 export interface Matrix {
   a: number;
@@ -124,6 +125,27 @@ export function transformNode(node: VectorNode, m: Matrix): VectorNode {
     };
   }
   const axisAligned = Math.abs(m.b) < 1e-9 && Math.abs(m.c) < 1e-9;
+  if (node.kind === 'shape' && node.shape !== 'line') {
+    // Live Shapes stay live under move/scale/rotate/reflect (no shear):
+    // matrix columns orthogonal means rotation + axis scales.
+    const orthogonal = Math.abs(m.a * m.c + m.b * m.d) < 1e-9;
+    if (orthogonal) {
+      const centre = applyMatrix(m, { x: node.x + node.width / 2, y: node.y + node.height / 2 });
+      const scaleX = Math.hypot(m.a, m.b);
+      const scaleY = Math.hypot(m.c, m.d);
+      const theta = Math.atan2(m.b, m.a);
+      const signedScaleY = -m.c * Math.sin(theta) + m.d * Math.cos(theta);
+      const width = node.width * scaleX;
+      const height = node.height * scaleY;
+      const moved = transformLiveShape(node, {
+        scaleX,
+        scaleY,
+        rotate: (theta * 180) / Math.PI,
+        reflectY: signedScaleY < 0,
+      });
+      return { ...moved, x: centre.x - width / 2, y: centre.y - height / 2, width, height };
+    }
+  }
   if (node.kind === 'shape' && node.shape !== 'polygon' && axisAligned) {
     const p1 = applyMatrix(m, { x: node.x, y: node.y });
     const p2 = applyMatrix(m, { x: node.x + node.width, y: node.y + node.height });

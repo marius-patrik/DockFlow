@@ -181,7 +181,115 @@ collectInNewLayer/sendToLayer/arrangeNode/groupNodes/ungroupNode/
 lockAllAbove/layerComp/pasteNodes` auto-MCP. Slice-10 partials:
 resize handles, modal options/rearrange dialogs, per-board rulers,
 disclosure collapse, selection-square drag, canvas selection colour,
-clipboard paste wiring, layer fills/effects/knockout. Remaining slices
+clipboard paste wiring, layer fills/effects/knockout. Slice 11
+(Selection & path editing, parity 226/714): pure engines
+`src/lib/illustrator/selection.ts` + `selection-transform.ts` (Select
+menu all/artboard/inverse/reselect, Same 12 criteria, Object 7 criteria,
+Magic Wand tolerance options, marquee/lasso objects+anchors, group
+ascent, saved selections in the document, lock/hide, delete
+object/anchor/segment semantics, anchor move, clipboard
+copy/cut/paste front/back/in-place/centred with paste-remembers-layers,
+move-dialog distance/angle, Transform Again with copy, bounding-box
+handles resize/flip/rotate/shear, Transform-panel numeric X/Y/W/H/
+rotation/shear with 3×3 reference point, scale-strokes preference, hit
+test with tolerance + path-only preferences, smart snap
+anchor/centre/intersection/tangent/path, selection highlights,
+find-by-name, zoom-to-selection, named-step history); Direct/Group/
+Magic Wand/Lasso tools, marquee + Alt-copy drag, Select sidebar,
+clipboard/selection shortcuts; server `illustrator.selectMenu/
+selectSame/selectObject/magicWand/selectRegion/selectionQuery/
+savedSelections/lockHide/deleteSelection/clipboard/transformSelection`
+auto-MCP. Slice-11 partials: canvas anchor/handle dragging, renderer
+anchor highlight + hover states, snap wiring into drags, named history
+in the panel stacks, history as saved versions. Slice 12
+(File/Home lifecycle, parity 253/714): pure engines
+`src/lib/illustrator/lifecycle.ts` + `lifecycle-templates.ts`
+(intent presets Print/Web/Mobile/Film/Art, unit conversion incl.
+ft/in + pica, new-document spec with artboard grid/orientation/
+colour mode/raster/preview/linked bleed, template gallery with
+categories + preview swatches + user templates, recent documents
+pin/remove/clear/missing reconciliation, open-as-copy/read-only
+sessions, save plans in-place/As/Copy with PDF-compatible/ICC/
+linked-files/font-subset options and size/fidelity notes,
+autosave due + recovery snapshot offer, close-prompt decision,
+version snapshots + compare diff, document setup, assign-vs-
+convert colour profiles with gamut-shift warning, document fonts
+with missing flag + Find Font replace); File sidebar (new/
+templates/recents/account documents/save/versions/info/setup/
+fonts), dirty + read-only session state in the panel, autosave +
+recovery snapshot wiring, unsaved-changes prompt on open; server
+`illustrator.lifecycleCatalogue/newDocument/templateDocument/
+savePlan/documentVersion/documentSetupFull/colourProfile/
+documentFonts` auto-MCP. Slice-12 partials: share/co-editing
+entry points, Export for Screens/Asset Export/Save for Web (§22),
+modal New/Setup dialogs (sidebar surface), version preview
+thumbnails, missing-font activation service. Slice 13
+(Live Shapes + primitives, parity 273/714): shape nodes gain
+`live` parameters (per-corner radii/types with link toggle, ellipse
+pie start/end, star inner ratio, rotation; junk-repaired in
+`normalizeDocument`); pure engine `src/lib/illustrator/shapes.ts`
+(rounded/inverted/chamfer corners, pie wedge, polygon/star vertex
+rounding, arc/spiral/rectangular+polar grid/flare generators,
+drag bounds Alt-centre/Shift-constrain, 45° line constrain,
+arrow-key spec adjustment, tilde duplicate offsets, linked radii,
+transform-stays-live, Expand Shape, geometric/preview bounds,
+exact SVG rect/circle/ellipse/polygon/line elements wired into SVG
+export); `transformNode` keeps shapes live under
+move/scale/rotate/reflect (shear converts to path);
+`viewPrefs.usePreviewBounds`; Rectangle/Rounded/Ellipse/Polygon/
+Star/Line/Arc/Spiral/Grid/Flare tools with Alt/Shift/arrow/Space/~
+drag modifiers and current-appearance inheritance; Shapes sidebar
+(click-dialog creation for every primitive + Live Shape properties);
+server `illustrator.createShape/dragShape/adjustShapeSpec/
+updateShape/transformShape/expandShape/shapeProperties` auto-MCP.
+Slice-13 partials: canvas corner/pie/side/transform widget dragging,
+star Ctrl-drag inner radius, shell-wide preview-bounds consumers.
+Slice 14 (Drawing Tools, parity 296/714): pure engine
+`src/lib/illustrator/drawing.ts` (pen click-corner/drag-smooth/
+Alt-break anchors, continue-from-endpoint + close-on-start,
+add/delete/convert anchor preserving curve shape, curvature fit
+with corner marks + move/add/remove editing, pencil
+fidelity/smoothness/fill-new/keep-selected/edit-selected-within-range/
+close-near-start, smooth relaxation, path-eraser section removal,
+join-tool endpoint brush + close, knife freehand/straight polygon
+split, blob-brush elliptical-nib outline + compound merge, eraser
+even-odd hole / open-section removal, Draw Normal/Behind/Inside
+insertion with clipping container, snap to point/grid/pixel/glyph,
+smart alignment/anchor guides, constrain-angle preference, stylus
+pressure/tilt/rotation nib maths); Pen/Curvature sessions with
+rubber-band + guides overlay and precise cursor, Add/Delete/Anchor
+Point, Smooth, Path Eraser, Join, Blob, Eraser and Knife tools,
+Drawing sidebar (options + mode picker, persisted); server
+`illustrator.drawingOptions/penPath/anchorPoint/curvaturePath/
+pencilPath/smoothPath/pathEraser/joinTool/knifeTool/blobBrush/
+eraserTool/drawingSnap` auto-MCP. Slice-14 partials: Shaper
+scribble/edit, Shape Builder and Live Paint (§3 remainder),
+intersection/tangent smart guides, exact brush preview, pencil
+stylus width. Slice 15 (Shape Builder / Live Paint / Shaper,
+parity 306/714): planar face engine `src/lib/illustrator/
+live-paint.ts` — Clipper2 divide of gap-bridged closed rings into
+faces (hole rings reattached), source edges split at crossings
+with stroke inheritance, group model `livePaint`/`shaper` specs
+with junk-repair normalisation and evaluated rendering (painted
+faces under stroke-only sources, painted edges last); Shape
+Builder drag-merge with current fill, Alt-click delete, gap
+detection, Shift+Alt colour pick (Alt deletes here); Live Paint
+Bucket create/fill faces/stroke edges, gap options
+small/medium/large/custom with paint stopping at bridged gaps,
+Live Paint Selection face/edge select + recolour, expand with
+merge-adjacent-same-fill, release, hover face/edge highlight;
+Shaper recognised shapes join a Shaper group, scribble combines
+crossed shapes or deletes the region in one, sidebar edit
+move/resize/recolour; Paint sidebar; server
+`illustrator.shapeBuilder/livePaintMake/livePaintHit/
+livePaintPaintFace/livePaintPaintEdge/livePaintGap/
+livePaintExpand/livePaintRelease/paintPick/shaperGroup/
+shaperScribble/shaperEdit` auto-MCP. Slice-15 partials: faces
+are flattened-ring geometry (curves become dense polygons in
+painted output), Live Paint groups do not reflow when source
+paths are edited in isolation (re-make or change gap to
+recompute), no per-face pattern/gradient paint UI (paint value
+supports it). Remaining slices
 per §7 (polish/co-editing). Positive statements only; this file is the
 contract the code is built against. Feature scope is the checklist in
 `docs/parity/illustrator.md` (714 boxes, 28 sections); parity means every

@@ -23,6 +23,7 @@ import {
   type VectorDocument,
   type VectorNode,
 } from './model';
+import { shapeSvgElement } from './shapes';
 import { effectiveLayerState } from './structure';
 import { svgSlug } from './web-export';
 
@@ -756,13 +757,19 @@ export function exportSvg(doc: VectorDocument, options: ExportSvgOptions = {}): 
       } else if (item.kind === 'fill') {
         const rule =
           node.kind === 'path' && node.fillRule === 'evenodd' ? ' fill-rule="evenodd"' : '';
+        const exact = node.kind === 'shape' ? shapeSvgElement(node) : null;
         parts.push(
-          `${indent}<path id="${svgSlug(node.name)}" class="${svgSlug(node.name)}" d="${d}" fill="${esc(ref)}" fill-opacity="${opacity}" stroke="none"${rule}${blend}/>`,
+          exact
+            ? `${indent}${exact.replace('/>', ` id="${svgSlug(node.name)}" class="${svgSlug(node.name)}" fill="${esc(ref)}" fill-opacity="${opacity}" stroke="none"${blend}/>`)}`
+            : `${indent}<path id="${svgSlug(node.name)}" class="${svgSlug(node.name)}" d="${d}" fill="${esc(ref)}" fill-opacity="${opacity}" stroke="none"${rule}${blend}/>`,
         );
       } else {
         const style = item.stroke ?? defaultStrokeStyle();
+        const exactStroke = node.kind === 'shape' ? shapeSvgElement(node) : null;
         parts.push(
-          `${indent}<path id="${svgSlug(node.name)}" class="${svgSlug(node.name)}" d="${d}" fill="none" stroke="${esc(ref)}" stroke-opacity="${opacity}" ${strokeAttrs(style)}${blend}/>`,
+          exactStroke
+            ? `${indent}${exactStroke.replace('/>', ` id="${svgSlug(node.name)}" class="${svgSlug(node.name)}" fill="none" stroke="${esc(ref)}" stroke-opacity="${opacity}" ${strokeAttrs(style)}${blend}/>`)}`
+            : `${indent}<path id="${svgSlug(node.name)}" class="${svgSlug(node.name)}" d="${d}" fill="none" stroke="${esc(ref)}" stroke-opacity="${opacity}" ${strokeAttrs(style)}${blend}/>`,
         );
       }
     }

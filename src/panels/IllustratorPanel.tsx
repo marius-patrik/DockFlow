@@ -8,13 +8,22 @@ import {
 } from '@/components/illustrator/AppearancePanel';
 import { BrushesPanel } from '@/components/illustrator/BrushesPanel';
 import { DataPanel } from '@/components/illustrator/DataPanel';
+import { DrawingPanel } from '@/components/illustrator/DrawingPanel';
 import { EffectsPanel, type WarpBrushOptions } from '@/components/illustrator/EffectsPanel';
 import { ExportPanel } from '@/components/illustrator/ExportPanel';
 import {
   buildEffectMenuItem,
   buildEnvelopeBlendRepeatMenuItems,
 } from '@/components/illustrator/effects-menus';
+import { FilePanel } from '@/components/illustrator/FilePanel';
+import {
+  defaultPaintOptions,
+  type PaintOptions,
+  PaintPanel,
+} from '@/components/illustrator/PaintPanel';
 import { PrepressPanel } from '@/components/illustrator/PrepressPanel';
+import { SelectionPanel } from '@/components/illustrator/SelectionPanel';
+import { ShapesPanel } from '@/components/illustrator/ShapesPanel';
 import { StructurePanel } from '@/components/illustrator/StructurePanel';
 import { SymbolsPanel } from '@/components/illustrator/SymbolsPanel';
 import { TransparencyPanel } from '@/components/illustrator/TransparencyPanel';
@@ -33,9 +42,51 @@ import {
   setProxyPaint,
 } from '@/lib/illustrator/appearance';
 import { defaultBlend, makeBlend } from '@/lib/illustrator/containers';
+import {
+  addAnchorAtPoint,
+  blobOutline,
+  buildPenSubpath,
+  constrainDrawingPoint,
+  continuePenPath,
+  convertAnchorAtPoint,
+  curvatureSubpath,
+  type DrawingMode,
+  type DrawingOptions,
+  defaultDrawingOptions,
+  deleteAnchorAtPoint,
+  editCurvaturePath,
+  editPathWithPencil,
+  erasePathSections,
+  eraserStroke,
+  findOpenEndpoint,
+  insertWithDrawingMode,
+  joinWithBrush,
+  knifeCut,
+  mergeBlob,
+  nearestAnchor,
+  normalizeDrawingOptions,
+  type PenAnchorInput,
+  pencilSubpath,
+  type StylusSample,
+  smartGuides,
+  smoothSubpaths,
+  snapDrawingPoint,
+} from '@/lib/illustrator/drawing';
 import { defaultEffect } from '@/lib/illustrator/effect-catalog';
 import { applyEffectToSelection } from '@/lib/illustrator/effects';
 import { expandAppearance } from '@/lib/illustrator/evaluate';
+import {
+  autosaveDue,
+  closeDecision,
+  type DocumentSession,
+  defaultAutosave,
+  makeRecoverySnapshot,
+  normalizeRecovery,
+  planSave,
+  recoveryOffer,
+  type SaveOptions,
+} from '@/lib/illustrator/lifecycle';
+import { livePaintHit, pickPaintAt } from '@/lib/illustrator/live-paint';
 import { makeClippingMask, makeOpacityMask, releaseClippingMask } from '@/lib/illustrator/masks';
 import {
   type Appearance,
@@ -63,6 +114,33 @@ import {
 } from '@/lib/illustrator/path-ops';
 import { perspectiveGridLines } from '@/lib/illustrator/perspective';
 import {
+  type ClipboardPayload,
+  copyNodes,
+  cutNodes,
+  deleteNodes,
+  flattenNodes,
+  groupSelectionAscend,
+  lassoSelect,
+  magicWand,
+  marqueeSelect,
+  pasteClipboard,
+  selectAll,
+} from '@/lib/illustrator/selection';
+import {
+  applyTransformSpec,
+  type TransformSpec,
+  zoomToSelection,
+} from '@/lib/illustrator/selection-transform';
+import {
+  arrowAdjustShape,
+  constrainAngle,
+  createShapeNode,
+  dragShapeBounds,
+  type PrimitiveKind,
+  type ShapeSpec,
+  tildeDuplicateOffsets,
+} from '@/lib/illustrator/shapes';
+import {
   activeArtboard,
   allArtboardsBounds,
   artboardGuides,
@@ -82,15 +160,38 @@ import { useTRPC, useTRPCClient } from '@/lib/trpc';
 
 type Tool =
   | 'select'
+  | 'direct'
+  | 'group-select'
+  | 'magic-wand'
+  | 'lasso'
   | 'pen'
+  | 'add-anchor'
+  | 'delete-anchor'
+  | 'anchor-point'
   | 'pencil'
+  | 'smooth'
+  | 'path-eraser'
+  | 'join'
   | 'curvature'
+  | 'blob'
+  | 'eraser'
+  | 'knife'
   | 'shaper'
+  | 'shape-builder'
+  | 'live-paint'
+  | 'live-paint-select'
   | 'scissors'
   | 'rect'
   | 'ellipse'
   | 'line'
   | 'polygon'
+  | 'rounded-rect'
+  | 'star'
+  | 'arc'
+  | 'spiral'
+  | 'grid-rect'
+  | 'grid-polar'
+  | 'flare'
   | 'text'
   | 'type-path'
   | 'type-vertical'
@@ -105,15 +206,38 @@ type Tool =
   | 'artboard';
 const TOOLS: { id: Tool; label: string; shortcut: string }[] = [
   { id: 'select', label: 'Selection', shortcut: 'V' },
+  { id: 'direct', label: 'Direct Selection', shortcut: 'A' },
+  { id: 'group-select', label: 'Group Selection', shortcut: '' },
+  { id: 'magic-wand', label: 'Magic Wand', shortcut: 'Y' },
+  { id: 'lasso', label: 'Lasso', shortcut: 'Q' },
   { id: 'pen', label: 'Pen', shortcut: 'P' },
+  { id: 'add-anchor', label: 'Add Anchor Point', shortcut: '=' },
+  { id: 'delete-anchor', label: 'Delete Anchor Point', shortcut: '-' },
+  { id: 'anchor-point', label: 'Anchor Point', shortcut: 'Shift+C' },
+  { id: 'smooth', label: 'Smooth', shortcut: '' },
+  { id: 'path-eraser', label: 'Path Eraser', shortcut: '' },
+  { id: 'join', label: 'Join', shortcut: '' },
+  { id: 'blob', label: 'Blob Brush', shortcut: 'Shift+B' },
+  { id: 'eraser', label: 'Eraser', shortcut: 'Shift+E' },
+  { id: 'knife', label: 'Knife', shortcut: '' },
   { id: 'pencil', label: 'Pencil', shortcut: 'N' },
   { id: 'curvature', label: 'Curvature', shortcut: 'Shift+`' },
   { id: 'shaper', label: 'Shaper', shortcut: 'Shift+N' },
+  { id: 'shape-builder', label: 'Shape Builder', shortcut: 'Shift+M' },
+  { id: 'live-paint', label: 'Live Paint Bucket', shortcut: 'K' },
+  { id: 'live-paint-select', label: 'Live Paint Selection', shortcut: 'Shift+L' },
   { id: 'scissors', label: 'Scissors', shortcut: 'C' },
   { id: 'rect', label: 'Rectangle', shortcut: 'M' },
   { id: 'ellipse', label: 'Ellipse', shortcut: 'L' },
   { id: 'line', label: 'Line', shortcut: '\\' },
-  { id: 'polygon', label: 'Polygon', shortcut: 'Y' },
+  { id: 'polygon', label: 'Polygon', shortcut: '' },
+  { id: 'rounded-rect', label: 'Rounded Rectangle', shortcut: '' },
+  { id: 'star', label: 'Star', shortcut: '' },
+  { id: 'arc', label: 'Arc', shortcut: '' },
+  { id: 'spiral', label: 'Spiral', shortcut: '' },
+  { id: 'grid-rect', label: 'Rectangular Grid', shortcut: '' },
+  { id: 'grid-polar', label: 'Polar Grid', shortcut: '' },
+  { id: 'flare', label: 'Flare', shortcut: '' },
   { id: 'text', label: 'Type', shortcut: 'T' },
   { id: 'type-path', label: 'Type on a Path', shortcut: 'Shift+T' },
   { id: 'type-vertical', label: 'Vertical Type', shortcut: 'Alt+T' },
@@ -164,6 +288,14 @@ export function IllustratorPanel() {
   const [backend, setBackend] = useState<string>('…');
   const [status, setStatus] = useState('');
   const [savedId, setSavedId] = useState<number | null>(null);
+  const [sessionFlags, setSessionFlags] = useState({
+    readOnly: false,
+    isCopy: false,
+    dirty: false,
+  });
+  const [lastSavedAt, setLastSavedAt] = useState(() => Date.now());
+  const sessionRef = useRef(sessionFlags);
+  sessionRef.current = sessionFlags;
   const [sidebarTab, setSidebarTab] = useState<
     | 'layers'
     | 'appearance'
@@ -178,8 +310,16 @@ export function IllustratorPanel() {
     | 'data'
     | 'export'
     | 'workspace'
+    | 'select'
+    | 'shapes'
+    | 'drawing'
+    | 'paint'
+    | 'file'
   >('appearance');
   const [tabOrder, setTabOrder] = useState<string[]>([]);
+  const [previousIds, setPreviousIds] = useState<string[]>([]);
+  const [clipboard, setClipboard] = useState<ClipboardPayload | null>(null);
+  const [lastTransform, setLastTransform] = useState<TransformSpec | null>(null);
   const [currentBrushId, setCurrentBrushId] = useState<string | null>('brush-calligraphic-6pt');
   const [currentSymbolId, setCurrentSymbolId] = useState<string | null>('symbol-star');
   const [symbolismTool, setSymbolismTool] = useState<SymbolismTool>('sprayer');
@@ -187,6 +327,40 @@ export function IllustratorPanel() {
   const [isolation, setIsolation] = useState<IsolationState | null>(null);
   const [warpTool, setWarpTool] = useState<WarpBrushTool>('warp');
   const [warpBrush, setWarpBrush] = useState<WarpBrushOptions>({ radius: 80, strength: 0.5 });
+  const [drawingOptions, setDrawingOptions] = useState<DrawingOptions>(() => {
+    try {
+      return normalizeDrawingOptions(
+        JSON.parse(localStorage.getItem('dockflow:illustrator:drawing') ?? 'null'),
+      );
+    } catch {
+      return defaultDrawingOptions();
+    }
+  });
+  const [drawingMode, setDrawingMode] = useState<DrawingMode>('normal');
+  const [paintOptions, setPaintOptions] = useState<PaintOptions>(() => {
+    try {
+      return {
+        ...defaultPaintOptions(),
+        ...JSON.parse(localStorage.getItem('dockflow:illustrator:paint') ?? 'null'),
+      };
+    } catch {
+      return defaultPaintOptions();
+    }
+  });
+  const [paintSelection, setPaintSelection] = useState<{
+    groupId: string;
+    faceId: string | null;
+    edgeId: string | null;
+  } | null>(null);
+  const [penSession, setPenSession] = useState<{
+    anchors: PenAnchorInput[];
+    continueFrom?: { nodeId: string; subpathIndex: number; atStart: boolean };
+  } | null>(null);
+  const [curvatureSession, setCurvatureSession] = useState<{
+    points: Vec[];
+    corners: number[];
+  } | null>(null);
+  const [hoverPoint, setHoverPoint] = useState<Vec | null>(null);
   const blendFirstRef = useRef<string | null>(null);
   const docRef = useRef(doc);
   docRef.current = doc;
@@ -205,6 +379,13 @@ export function IllustratorPanel() {
     widthPoint?: { nodeId: string; position: number };
     startDoc?: VectorDocument;
     puppetPin?: number;
+    shapeSpec?: ShapeSpec;
+    tilde?: boolean;
+    space?: boolean;
+    lastPoint?: Vec;
+    samples?: StylusSample[];
+    anchorNodeId?: string;
+    curvatureEdit?: { nodeId: string; anchorIndex: number };
   } | null>(null);
   const undoRef = useRef<VectorDocument[]>([]);
   const redoRef = useRef<VectorDocument[]>([]);
@@ -214,6 +395,11 @@ export function IllustratorPanel() {
   const updateMutation = useMutation(trpc.illustrator.update.mutationOptions());
 
   const commit = useCallback((next: VectorDocument) => {
+    if (sessionRef.current.readOnly) {
+      setStatus('Read-only document: Save As to edit a copy');
+      return;
+    }
+    setSessionFlags((flags) => ({ ...flags, dirty: true }));
     setDoc((prev) => {
       undoRef.current.push(prev);
       if (undoRef.current.length > 100) undoRef.current.shift();
@@ -224,6 +410,58 @@ export function IllustratorPanel() {
   useEffect(() => {
     localStorage.setItem(STORAGE_KEY, JSON.stringify(doc));
   }, [doc]);
+  useEffect(() => {
+    localStorage.setItem('dockflow:illustrator:drawing', JSON.stringify(drawingOptions));
+    localStorage.setItem('dockflow:illustrator:paint', JSON.stringify(paintOptions));
+  }, [drawingOptions, paintOptions]);
+  // Recovery: offer a snapshot newer than the last explicit save (§1).
+  useEffect(() => {
+    try {
+      const raw = localStorage.getItem('dockflow:illustrator:recovery');
+      const offer = recoveryOffer(
+        normalizeRecovery(raw ? JSON.parse(raw) : null),
+        Number(localStorage.getItem('dockflow:illustrator:last-saved') ?? 0),
+      );
+      if (offer && window.confirm(`Restore unsaved recovery snapshot of “${offer.name}”?`)) {
+        setDoc(offer.document);
+        setSessionFlags({ readOnly: false, isCopy: false, dirty: true });
+        setStatus('Recovery snapshot restored');
+      }
+    } catch {
+      /* no recovery snapshot */
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+  // Autosave + recovery snapshot while dirty (§1).
+  useEffect(() => {
+    if (!sessionFlags.dirty || sessionFlags.readOnly) return;
+    const timer = window.setInterval(() => {
+      localStorage.setItem(
+        'dockflow:illustrator:recovery',
+        JSON.stringify(makeRecoverySnapshot(docRef.current)),
+      );
+      let settings = defaultAutosave();
+      try {
+        settings = {
+          ...settings,
+          ...JSON.parse(localStorage.getItem('dockflow:illustrator:autosave') ?? '{}'),
+        };
+      } catch {
+        /* defaults */
+      }
+      const session: DocumentSession = {
+        documentId: savedId,
+        name: docRef.current.name,
+        format: 'ai',
+        readOnly: sessionRef.current.readOnly,
+        isCopy: sessionRef.current.isCopy,
+        dirty: sessionRef.current.dirty,
+      };
+      if (autosaveDue(settings, session, lastSavedAt)) void saveRef.current();
+    }, 15_000);
+    return () => window.clearInterval(timer);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [sessionFlags.dirty, sessionFlags.readOnly, savedId, lastSavedAt]);
   useEffect(() => {
     let cancelled = false;
     if (canvasRef.current) {
@@ -250,8 +488,14 @@ export function IllustratorPanel() {
   const selected = doc.nodes.find((n) => n.id === selectedId) ?? null;
   const selection = doc.nodes.filter((n) => selectedIds.includes(n.id));
   const selectOnly = (id: string | null) => {
+    setPreviousIds(selectedIds);
     setSelectedId(id);
     setSelectedIds(id ? [id] : []);
+  };
+  const selectMany = (ids: string[]) => {
+    setPreviousIds(selectedIds);
+    setSelectedIds(ids);
+    setSelectedId(ids[ids.length - 1] ?? null);
   };
   const applyAppearance = (appearance: Appearance) => {
     if (!selected) return;
@@ -275,30 +519,281 @@ export function IllustratorPanel() {
   };
   const point0 = toCanvas;
   const addNode = (node: VectorNode) => {
-    commit({
-      ...doc,
-      nodes: [...doc.nodes, { ...node, layerId: node.layerId ?? doc.activeLayerId }],
-    });
-    selectOnly(node.id);
+    const placed = insertWithDrawingMode(
+      doc,
+      node,
+      drawingMode,
+      drawingMode === 'normal' ? null : selectedId,
+    );
+    commit(placed.document);
+    if (drawingMode !== 'inside') selectOnly(node.id);
+  };
+  const currentAppearance = (filled: boolean) =>
+    selected
+      ? structuredClone(selected.appearance)
+      : filled
+        ? defaultAppearance()
+        : { items: [strokeItem(solidPaint('#1c1c1e'))], opacity: 1 };
+
+  // --- Shape Builder / Live Paint / Shaper (parity §3, slice 15) ---
+  const livePaintGroup = selected?.kind === 'group' && selected.livePaint ? selected : null;
+  const shaperGroup = selected?.kind === 'group' && selected.shaper ? selected : null;
+  const paintServerError = () =>
+    setStatus('Shape Builder / Live Paint needs sign-in (server Clipper2)');
+  const runShapeBuilder = async (gesture: Vec[], alt: boolean, shift: boolean) => {
+    const operands = selection.length ? selection : doc.nodes;
+    if (alt && shift) {
+      const picked = pickPaintAt(doc, gesture[0]);
+      const color = picked ? paintBaseColor(picked, doc.swatches) : null;
+      if (color) {
+        setPaintOptions({ ...paintOptions, fillColor: color });
+        setStatus(`Picked fill ${color}`);
+      } else setStatus('No fill to pick there');
+      return;
+    }
+    try {
+      const result = await client.illustrator.shapeBuilder.mutate({
+        document: doc as never,
+        ids: operands.map((n) => n.id),
+        gesture,
+        mode: alt ? 'delete' : 'merge',
+        fill: solidPaint(paintOptions.fillColor),
+        gap: paintOptions.builderGap,
+      });
+      if (!result.mergedFaces) {
+        setStatus('Shape Builder: drag across faces of selected shapes');
+        return;
+      }
+      commit(result.document as VectorDocument);
+      selectMany(result.nodeIds);
+      setStatus(
+        alt ? 'Shape Builder: face deleted' : `Shape Builder: merged ${result.mergedFaces} faces`,
+      );
+    } catch {
+      paintServerError();
+    }
+  };
+  const makeLivePaintFromSelection = async () => {
+    const operands = selection.length ? selection : doc.nodes;
+    try {
+      const result = await client.illustrator.livePaintMake.mutate({
+        document: doc as never,
+        ids: operands.map((n) => n.id),
+        gapSize: paintOptions.gapSize,
+        gap: paintOptions.gap,
+      });
+      if (result.groupId) {
+        commit(result.document as VectorDocument);
+        selectOnly(result.groupId);
+        setStatus('Live Paint group created: click faces to fill, edges to stroke');
+      } else setStatus('Live Paint: select overlapping artwork first');
+    } catch {
+      paintServerError();
+    }
+  };
+  const livePaintClick = async (point: Vec) => {
+    try {
+      let document = doc;
+      let groupId = livePaintGroup?.id ?? null;
+      if (!groupId) {
+        const hit = hitNode(doc, point);
+        const operands =
+          selection.length >= 2
+            ? selection
+            : doc.nodes.filter((n) => {
+                if (!hit) return false;
+                const a = nodeBounds(n);
+                const b = nodeBounds(hit);
+                return (
+                  a.x < b.x + b.width &&
+                  a.x + a.width > b.x &&
+                  a.y < b.y + b.height &&
+                  a.y + a.height > b.y
+                );
+              });
+        if (operands.length < 1) {
+          setStatus('Live Paint: click overlapping artwork');
+          return;
+        }
+        const made = await client.illustrator.livePaintMake.mutate({
+          document: doc as never,
+          ids: operands.map((n) => n.id),
+          gapSize: paintOptions.gapSize,
+          gap: paintOptions.gap,
+        });
+        if (!made.groupId) return;
+        document = made.document as VectorDocument;
+        groupId = made.groupId;
+      }
+      const hit = livePaintHit(document, groupId, point, 6 / view.scale);
+      const result = hit.edgeId
+        ? await client.illustrator.livePaintPaintEdge.mutate({
+            document: document as never,
+            groupId,
+            edgeId: hit.edgeId,
+            stroke: solidPaint(paintOptions.fillColor),
+          })
+        : await client.illustrator.livePaintPaintFace.mutate({
+            document: document as never,
+            groupId,
+            point,
+            fill: solidPaint(paintOptions.fillColor),
+          });
+      commit(result.document as VectorDocument);
+      selectOnly(groupId);
+      setStatus(hit.edgeId ? 'Live Paint edge stroked' : 'Live Paint face filled');
+    } catch {
+      paintServerError();
+    }
+  };
+  const livePaintSelectClick = (point: Vec) => {
+    const group =
+      livePaintGroup ??
+      doc.nodes.find(
+        (n) =>
+          n.kind === 'group' &&
+          n.livePaint &&
+          livePaintHit(doc, n.id, point, 6 / view.scale).faceId,
+      );
+    if (!group || group.kind !== 'group') {
+      setStatus('Live Paint Selection: click a Live Paint group face or edge');
+      return;
+    }
+    const hit = livePaintHit(doc, group.id, point, 6 / view.scale);
+    setPaintSelection({ groupId: group.id, ...hit });
+    selectOnly(group.id);
+    setStatus(
+      hit.edgeId
+        ? 'Live Paint edge selected'
+        : hit.faceId
+          ? 'Live Paint face selected'
+          : 'Nothing there',
+    );
+  };
+  const recolourPaintSelection = async () => {
+    if (!paintSelection) return;
+    try {
+      const result = paintSelection.edgeId
+        ? await client.illustrator.livePaintPaintEdge.mutate({
+            document: doc as never,
+            groupId: paintSelection.groupId,
+            edgeId: paintSelection.edgeId,
+            stroke: solidPaint(paintOptions.fillColor),
+          })
+        : await client.illustrator.livePaintPaintFace.mutate({
+            document: doc as never,
+            groupId: paintSelection.groupId,
+            faceId: paintSelection.faceId ?? undefined,
+            fill: solidPaint(paintOptions.fillColor),
+          });
+      commit(result.document as VectorDocument);
+      setStatus('Recoloured');
+    } catch {
+      paintServerError();
+    }
+  };
+  const shaperScribbleGesture = async (points: Vec[]): Promise<boolean> => {
+    // Scribble over a Shaper group, or over plain shapes (grouped first).
+    const group =
+      shaperGroup ??
+      doc.nodes.find(
+        (n) =>
+          n.kind === 'group' &&
+          n.shaper &&
+          points.some((p) => {
+            const b = nodeBounds(n);
+            return p.x >= b.x && p.x <= b.x + b.width && p.y >= b.y && p.y <= b.y + b.height;
+          }),
+      );
+    try {
+      let document = doc;
+      let groupId = group?.id ?? null;
+      if (!groupId) {
+        const touched = doc.nodes.filter((n) => {
+          const b = nodeBounds(n);
+          return points.some(
+            (p) => p.x >= b.x && p.x <= b.x + b.width && p.y >= b.y && p.y <= b.y + b.height,
+          );
+        });
+        if (!touched.length) return false;
+        const made = await client.illustrator.shaperGroup.mutate({
+          document: doc as never,
+          ids: touched.map((n) => n.id),
+        });
+        if (!made.groupId) return false;
+        document = made.document as VectorDocument;
+        groupId = made.groupId;
+      }
+      const result = await client.illustrator.shaperScribble.mutate({
+        document: document as never,
+        groupId,
+        points,
+      });
+      if (result.action === 'none') return false;
+      commit(result.document as VectorDocument);
+      selectOnly(groupId);
+      setStatus(result.action === 'combine' ? 'Shaper: shapes combined' : 'Shaper: region deleted');
+      return true;
+    } catch {
+      paintServerError();
+      return true;
+    }
+  };
+  const snappedPoint = (point: Vec): Vec =>
+    snapDrawingPoint(doc, point, {
+      tolerance: 6 / view.scale,
+      snapToPoint: drawingOptions.snapToPoint,
+      snapToGrid: doc.viewPrefs.snapToGrid,
+      gridSpacing: doc.viewPrefs.gridSpacing,
+      snapToPixel: doc.viewPrefs.snapToPixel,
+      snapToGlyph: drawingOptions.snapToGlyph,
+    }).point;
+  const ToolKind: Partial<Record<Tool, PrimitiveKind>> = {
+    rect: 'rectangle',
+    'rounded-rect': 'rounded-rectangle',
+    ellipse: 'ellipse',
+    line: 'line',
+    polygon: 'polygon',
+    star: 'star',
+    arc: 'arc',
+    spiral: 'spiral',
+    'grid-rect': 'rectangular-grid',
+    'grid-polar': 'polar-grid',
+    flare: 'flare',
   };
   const shapeNode = (
-    shape: 'rect' | 'ellipse' | 'line' | 'polygon',
+    creating: string,
     start: Vec,
     end: Vec,
-  ): VectorNode => ({
-    kind: 'shape',
-    id: newId(),
-    name: shape,
-    shape,
-    x: Math.min(start.x, end.x),
-    y: Math.min(start.y, end.y),
-    width: Math.abs(end.x - start.x),
-    height: Math.abs(end.y - start.y),
-    sides: 6,
-    appearance: defaultAppearance(),
-    visible: true,
-    locked: false,
-  });
+    event: React.PointerEvent,
+    spec?: ShapeSpec,
+  ): VectorNode => {
+    const kind = ToolKind[creating as Tool] ?? 'rectangle';
+    const constrainedEnd = kind === 'line' && event.shiftKey ? constrainAngle(start, end) : end;
+    const bounds = dragShapeBounds(start, constrainedEnd, {
+      fromCentre: event.altKey,
+      constrain: event.shiftKey && kind !== 'line',
+    });
+    return createShapeNode(
+      {
+        kind,
+        sides: kind === 'star' ? 5 : 6,
+        cornerRadius: kind === 'rounded-rectangle' ? 16 : undefined,
+        ...spec,
+        ...bounds,
+        ...(kind === 'line'
+          ? {
+              x: start.x,
+              y: start.y,
+              width: constrainedEnd.x - start.x,
+              height: constrainedEnd.y - start.y,
+            }
+          : {}),
+      },
+      selected?.appearance ? structuredClone(selected.appearance) : defaultAppearance(),
+      newId,
+    );
+  };
 
   const onPointerDown = (event: React.PointerEvent<HTMLCanvasElement>) => {
     const point = toCanvas(event);
@@ -418,6 +913,53 @@ export function IllustratorPanel() {
         selectOnly(pieces[0].id);
         setStatus('Cut with scissors');
       }
+    } else if (tool === 'add-anchor' || tool === 'delete-anchor' || tool === 'anchor-point') {
+      const tol = 12 / view.scale;
+      const candidate = [...doc.nodes]
+        .reverse()
+        .find(
+          (n) =>
+            (n.kind === 'path' || n.kind === 'shape') &&
+            n.visible &&
+            !n.locked &&
+            nearestAnchor(nodeSubpaths(n), point, tol * 2),
+        );
+      const target = candidate ?? hitNode(doc, point);
+      if (target && (target.kind === 'path' || target.kind === 'shape')) {
+        if (tool === 'anchor-point') {
+          dragRef.current = { start: point, anchorNodeId: target.id };
+        } else {
+          const next =
+            tool === 'add-anchor'
+              ? addAnchorAtPoint(target, point, tol * 2)
+              : deleteAnchorAtPoint(target, point, tol);
+          if (next) {
+            commit({ ...doc, nodes: doc.nodes.map((n) => (n.id === target.id ? next : n)) });
+            selectOnly(target.id);
+            setStatus(tool === 'add-anchor' ? 'Anchor added' : 'Anchor deleted');
+          } else setStatus('No anchor or segment there');
+        }
+      } else setStatus('Click a path');
+    } else if (
+      tool === 'smooth' ||
+      tool === 'path-eraser' ||
+      tool === 'join' ||
+      tool === 'blob' ||
+      tool === 'eraser' ||
+      tool === 'knife'
+    ) {
+      dragRef.current = {
+        start: point,
+        pen: [point],
+        samples: [
+          {
+            pressure: event.pressure || 0.5,
+            tiltX: event.tiltX,
+            tiltY: event.tiltY,
+            rotation: event.twist,
+          },
+        ],
+      };
     } else if (tool === 'paintbrush') {
       dragRef.current = { start: point, pen: [point], pressures: [event.pressure || 0.5] };
     } else if (tool === 'symbolism') {
@@ -431,13 +973,112 @@ export function IllustratorPanel() {
       setStatus(`Symbolism: ${symbolismTool}`);
     } else if (tool === 'width') {
       widthToolDown(point, event);
-    } else if (tool === 'pencil' || tool === 'shaper') {
+    } else if (tool === 'live-paint') {
+      void livePaintClick(point);
+    } else if (tool === 'live-paint-select') {
+      livePaintSelectClick(point);
+    } else if (tool === 'pencil' || tool === 'shaper' || tool === 'shape-builder') {
       dragRef.current = { start: point, pen: [point] };
     } else if (tool === 'curvature') {
-      const pen = dragRef.current?.pen ?? [];
-      pen.push(point);
-      dragRef.current = { start: point, pen };
-      if (event.detail === 2 && pen.length > 2) finishCurvature(pen);
+      const snapped = snappedPoint(point);
+      if (!curvatureSession) {
+        // Edit an existing path: drag a point, Alt-click removes it.
+        const candidate = [...doc.nodes]
+          .reverse()
+          .find(
+            (n) =>
+              n.kind === 'path' &&
+              n.visible &&
+              !n.locked &&
+              nearestAnchor(n.subpaths, snapped, 10 / view.scale),
+          );
+        if (candidate?.kind === 'path') {
+          const hit = nearestAnchor(candidate.subpaths, snapped, 10 / view.scale);
+          if (hit && event.altKey) {
+            const next = editCurvaturePath(candidate, hit.subpathIndex, {
+              action: 'remove',
+              anchorIndex: hit.anchorIndex,
+            });
+            if (next) {
+              commit({ ...doc, nodes: doc.nodes.map((n) => (n.id === candidate.id ? next : n)) });
+              setStatus('Curvature point removed');
+            }
+            return;
+          }
+          if (hit && event.detail === 2) {
+            const next = editCurvaturePath(candidate, hit.subpathIndex, {
+              action: 'corner',
+              anchorIndex: hit.anchorIndex,
+            });
+            if (next)
+              commit({ ...doc, nodes: doc.nodes.map((n) => (n.id === candidate.id ? next : n)) });
+            return;
+          }
+          if (hit) {
+            dragRef.current = {
+              start: snapped,
+              curvatureEdit: { nodeId: candidate.id, anchorIndex: hit.anchorIndex },
+            };
+            selectOnly(candidate.id);
+            return;
+          }
+        }
+        setCurvatureSession({ points: [snapped], corners: [] });
+      } else if (event.detail === 2) {
+        const idx = curvatureSession.points.findIndex(
+          (pt) => Math.hypot(pt.x - snapped.x, pt.y - snapped.y) <= 10 / view.scale,
+        );
+        if (idx >= 0)
+          setCurvatureSession({
+            ...curvatureSession,
+            corners: curvatureSession.corners.includes(idx)
+              ? curvatureSession.corners.filter((i) => i !== idx)
+              : [...curvatureSession.corners, idx],
+          });
+        else finishCurvature();
+      } else {
+        setCurvatureSession({
+          ...curvatureSession,
+          points: [...curvatureSession.points, snapped],
+        });
+      }
+    } else if (tool === 'magic-wand') {
+      const hit = hitNode(doc, point);
+      if (hit) {
+        const ids = magicWand(doc, hit.id);
+        selectMany(ids);
+        setStatus(`Magic Wand: ${ids.length} selected`);
+      }
+    } else if (tool === 'direct') {
+      const hit = hitNode(doc, point);
+      selectOnly(hit?.id ?? null);
+      if (hit)
+        setStatus(
+          hit.kind === 'path'
+            ? `Direct Selection: ${hit.subpaths.reduce((n, sp) => n + sp.anchors.length, 0)} anchors`
+            : `Direct Selection: ${hit.name}`,
+        );
+      dragRef.current = { start: point, nodeId: hit?.id };
+    } else if (tool === 'group-select') {
+      const candidates = flattenNodes(doc)
+        .filter((f) => f.selectable)
+        .map((f) => ({ f, b: nodeBounds(f.node) }))
+        .filter(
+          ({ b }) =>
+            point.x >= b.x &&
+            point.x <= b.x + b.width &&
+            point.y >= b.y &&
+            point.y <= b.y + b.height,
+        )
+        .sort((a, b) => a.b.width * a.b.height - b.b.width * b.b.height);
+      const deepest = candidates[0]?.f.node;
+      if (deepest) {
+        const id = groupSelectionAscend(doc, deepest.id, selectedId);
+        selectOnly(id);
+        setStatus('Group Selection: click again to ascend');
+      }
+    } else if (tool === 'lasso') {
+      dragRef.current = { start: point, pen: [point] };
     } else if (tool === 'select') {
       const hit = hitNode(doc, point);
       if (event.detail === 2 && hit?.kind === 'symbol') {
@@ -453,15 +1094,72 @@ export function IllustratorPanel() {
           ids.includes(hit.id) ? ids.filter((id) => id !== hit.id) : [...ids, hit.id],
         );
         setSelectedId(hit.id);
+        dragRef.current = { start: point, nodeId: hit.id };
+      } else if (hit && event.altKey) {
+        const ids = selectedIds.includes(hit.id) ? selectedIds : [hit.id];
+        const pasted = pasteClipboard(doc, copyNodes(doc, ids), 'in-place');
+        commit(pasted.document);
+        selectMany(pasted.nodeIds);
+        dragRef.current = { start: point, nodeId: pasted.nodeIds[0] };
+        setStatus('Alt-drag copy');
+      } else if (hit) {
+        selectOnly(hit.id);
+        dragRef.current = { start: point, nodeId: hit.id };
       } else {
-        selectOnly(hit?.id ?? null);
+        dragRef.current = { start: point, creating: 'marquee' };
       }
-      dragRef.current = { start: point, nodeId: hit?.id };
     } else if (tool === 'pen') {
-      const pen = dragRef.current?.pen ?? [];
-      pen.push(point);
-      dragRef.current = { start: point, pen };
-      if (event.detail === 2 && pen.length > 1) finishPen(pen);
+      const snapped = snappedPoint(point);
+      if (event.detail === 2 && penSession && penSession.anchors.length > 1) {
+        finishPen(false);
+        return;
+      }
+      if (
+        penSession &&
+        penSession.anchors.length > 2 &&
+        Math.hypot(
+          snapped.x - penSession.anchors[0].point.x,
+          snapped.y - penSession.anchors[0].point.y,
+        ) <=
+          8 / view.scale
+      ) {
+        finishPen(true);
+        return;
+      }
+      if (event.altKey && !penSession) {
+        const candidate = [...doc.nodes]
+          .reverse()
+          .find(
+            (n) =>
+              (n.kind === 'path' || n.kind === 'shape') &&
+              nearestAnchor(nodeSubpaths(n), snapped, 10 / view.scale),
+          );
+        if (candidate) {
+          const next = convertAnchorAtPoint(candidate, snapped, undefined, 10 / view.scale);
+          if (next) {
+            commit({ ...doc, nodes: doc.nodes.map((n) => (n.id === candidate.id ? next : n)) });
+            setStatus('Anchor converted');
+          }
+          return;
+        }
+      }
+      if (!penSession) {
+        const endpoint = findOpenEndpoint(doc, snapped, 8 / view.scale);
+        if (endpoint) {
+          setPenSession({
+            anchors: [],
+            continueFrom: {
+              nodeId: endpoint.nodeId,
+              subpathIndex: endpoint.subpathIndex,
+              atStart: endpoint.atStart,
+            },
+          });
+          setStatus('Continuing path — click to add anchors, Enter to finish');
+          return;
+        }
+        setPenSession({ anchors: [] });
+      }
+      dragRef.current = { start: snapped, creating: 'pen-anchor' };
     } else if (tool === 'type-path') {
       const hit = hitNode(doc, point);
       const text = hit ? window.prompt('Type on path text') : null;
@@ -473,35 +1171,92 @@ export function IllustratorPanel() {
     } else if (tool === 'text') {
       dragRef.current = { start: point, creating: 'text-area' };
     } else {
-      dragRef.current = { start: point, creating: tool };
+      dragRef.current = {
+        start: point,
+        creating: tool,
+        shapeSpec: {
+          kind: ToolKind[tool] ?? 'rectangle',
+          sides: tool === 'star' ? 5 : 6,
+          cornerRadius: 16,
+        },
+        lastPoint: point,
+      };
     }
   };
-  const finishPen = (pen: Vec[]) => {
+  const finishPen = (closed: boolean) => {
+    const session = penSession;
+    setPenSession(null);
+    dragRef.current = null;
+    if (!session || session.anchors.length === 0) return;
+    if (session.continueFrom) {
+      const node = doc.nodes.find((n) => n.id === session.continueFrom?.nodeId);
+      if (node) {
+        const next = continuePenPath(
+          node,
+          session.continueFrom.subpathIndex,
+          session.continueFrom.atStart,
+          session.anchors,
+          8 / view.scale,
+        );
+        commit({ ...doc, nodes: doc.nodes.map((n) => (n.id === node.id ? next : n)) });
+        selectOnly(node.id);
+        setStatus('Path continued');
+      }
+      return;
+    }
+    if (session.anchors.length < 2) return;
     addNode({
       kind: 'path',
       id: newId(),
       name: 'Path',
-      subpaths: [{ closed: false, anchors: pen.map((point) => ({ point })) }],
-      appearance: { items: [strokeItem(solidPaint('#1c1c1e'))], opacity: 1 },
+      subpaths: [buildPenSubpath(session.anchors, closed)],
+      appearance: currentAppearance(false),
       visible: true,
       locked: false,
     });
-    dragRef.current = null;
+    setStatus(closed ? 'Closed path' : 'Path');
   };
 
-  const finishCurvature = (points: Vec[]) => {
+  const finishCurvature = () => {
+    const session = curvatureSession;
+    setCurvatureSession(null);
+    if (!session || session.points.length < 2) return;
     addNode({
       kind: 'path',
       id: newId(),
       name: 'Curvature path',
-      subpaths: [{ closed: false, anchors: fitAnchors(points, false) }],
-      appearance: { items: [strokeItem(solidPaint('#1c1c1e'))], opacity: 1 },
+      subpaths: [curvatureSubpath(session.points, session.corners, false)],
+      appearance: currentAppearance(false),
       visible: true,
       locked: false,
     });
-    dragRef.current = null;
+    setStatus('Curvature path');
   };
   const finishFreehand = (points: Vec[], kind: 'pencil' | 'shaper') => {
+    if (kind === 'pencil') {
+      if (drawingOptions.pencilEditSelected && selected?.kind === 'path') {
+        const edited = editPathWithPencil(selected, points, drawingOptions.pencilEditRange);
+        if (edited) {
+          commit({ ...doc, nodes: doc.nodes.map((n) => (n.id === selected.id ? edited : n)) });
+          setStatus('Pencil edited selected path');
+          return;
+        }
+      }
+      const { subpath, closed } = pencilSubpath(points, drawingOptions, 12 / view.scale);
+      const node: VectorNode = {
+        kind: 'path',
+        id: newId(),
+        name: 'Pencil path',
+        subpaths: [subpath],
+        appearance: currentAppearance(closed || drawingOptions.pencilFillNew),
+        visible: true,
+        locked: false,
+      };
+      addNode(node);
+      if (!drawingOptions.pencilKeepSelected) selectOnly(null);
+      setStatus(closed ? 'Pencil closed path' : 'Pencil path');
+      return;
+    }
     const close =
       points.length > 3 &&
       Math.hypot(
@@ -509,11 +1264,11 @@ export function IllustratorPanel() {
         points[0].y - points[points.length - 1].y,
       ) <
         12 / view.scale;
-    if (kind === 'shaper' && close) {
+    if (close) {
       const recognised = recogniseShape(points);
       const xs = points.map((pt) => pt.x);
       const ys = points.map((pt) => pt.y);
-      addNode({
+      const recognisedNode: VectorNode = {
         kind: 'shape',
         id: newId(),
         name: recognised.shape,
@@ -523,25 +1278,133 @@ export function IllustratorPanel() {
         width: Math.max(...xs) - Math.min(...xs),
         height: Math.max(...ys) - Math.min(...ys),
         sides: recognised.sides || 6,
-        appearance: defaultAppearance(),
+        appearance: currentAppearance(true),
         visible: true,
         locked: false,
-      });
+      };
+      const existingGroup = doc.nodes.find(
+        (n) =>
+          n.kind === 'group' &&
+          n.shaper &&
+          recognisedNode.kind === 'shape' &&
+          (() => {
+            const b = nodeBounds(n);
+            return (
+              recognisedNode.x < b.x + b.width &&
+              recognisedNode.x + recognisedNode.width > b.x &&
+              recognisedNode.y < b.y + b.height &&
+              recognisedNode.y + recognisedNode.height > b.y
+            );
+          })(),
+      );
+      if (existingGroup?.kind === 'group') {
+        commit({
+          ...doc,
+          nodes: doc.nodes.map((n) =>
+            n.id === existingGroup.id
+              ? { ...existingGroup, children: [...existingGroup.children, recognisedNode] }
+              : n,
+          ),
+        });
+        selectOnly(existingGroup.id);
+      } else {
+        void client.illustrator.shaperGroup
+          .mutate({
+            document: { ...doc, nodes: [...doc.nodes, recognisedNode] } as never,
+            ids: [recognisedNode.id],
+          })
+          .then((result) => {
+            if (result.groupId) {
+              commit(result.document as VectorDocument);
+              selectOnly(result.groupId);
+            } else addNode(recognisedNode);
+          })
+          .catch(() => addNode(recognisedNode));
+      }
       setStatus(`Shaper recognised ${recognised.shape}`);
       return;
     }
-    const simplified = simplifyPolyline(points, 1.5 / view.scale);
-    addNode({
-      kind: 'path',
-      id: newId(),
-      name: 'Pencil path',
-      subpaths: [{ closed: close, anchors: fitAnchors(simplified, close) }],
-      appearance: close
-        ? defaultAppearance()
-        : { items: [strokeItem(solidPaint('#1c1c1e'))], opacity: 1 },
-      visible: true,
-      locked: false,
+    // Open scribble across shapes: combine/delete via the Shaper group.
+    void shaperScribbleGesture(points).then((handled) => {
+      if (!handled) setStatus('Shaper: draw a closed shape, or scribble across shapes');
     });
+  };
+  const finishDrawingStroke = (
+    toolId: Tool,
+    points: Vec[],
+    samples: StylusSample[],
+    alt: boolean,
+  ) => {
+    const radius = drawingOptions.brushSize / 2;
+    if (toolId === 'join') {
+      const result = joinWithBrush(doc, points, radius);
+      if (result.joinedIds.length) {
+        commit(result.document);
+        selectOnly(result.joinedIds[0]);
+        setStatus('Joined');
+      } else setStatus('Join: brush over two endpoints');
+      return;
+    }
+    if (toolId === 'eraser') {
+      commit(eraserStroke(doc, points, drawingOptions, samples));
+      setStatus('Erased');
+      return;
+    }
+    if (toolId === 'blob') {
+      const blob: VectorNode = {
+        kind: 'path',
+        id: newId(),
+        name: 'Blob brush',
+        subpaths: [blobOutline(points, drawingOptions, samples)],
+        appearance: currentAppearance(true),
+        visible: true,
+        locked: false,
+      };
+      if (drawingMode !== 'normal') {
+        addNode(blob);
+      } else {
+        const merged = mergeBlob(doc, blob);
+        commit(merged.document);
+        selectOnly(merged.mergedInto ?? blob.id);
+        setStatus(merged.mergedInto ? 'Blob merged' : 'Blob brush');
+      }
+      return;
+    }
+    const target =
+      (selected && (selected.kind === 'path' || selected.kind === 'shape') ? selected : null) ??
+      hitNode(doc, points[0]) ??
+      hitNode(doc, points[Math.floor(points.length / 2)]);
+    if (!target) {
+      setStatus('Drag over artwork');
+      return;
+    }
+    if (toolId === 'smooth' && target.kind === 'path') {
+      const next: VectorNode = {
+        ...target,
+        subpaths: smoothSubpaths(target.subpaths, points, radius, drawingOptions),
+      };
+      commit({ ...doc, nodes: doc.nodes.map((n) => (n.id === target.id ? next : n)) });
+      selectOnly(target.id);
+      setStatus('Smoothed');
+    } else if (toolId === 'path-eraser') {
+      const pieces = erasePathSections(target, points, radius);
+      const at = doc.nodes.findIndex((n) => n.id === target.id);
+      const nodes = [...doc.nodes];
+      nodes.splice(at, 1, ...pieces);
+      commit({ ...doc, nodes });
+      if (pieces[0]) selectOnly(pieces[0].id);
+      setStatus('Path erased');
+    } else if (toolId === 'knife') {
+      const pieces = knifeCut(target, points, alt);
+      if (pieces.length > 1) {
+        const at = doc.nodes.findIndex((n) => n.id === target.id);
+        const nodes = [...doc.nodes];
+        nodes.splice(at, 1, ...pieces);
+        commit({ ...doc, nodes });
+        selectOnly(pieces[0].id);
+        setStatus(`Knife cut into ${pieces.length}`);
+      } else setStatus('Knife: drag through an object');
+    }
   };
   const {
     finishPaintbrush,
@@ -653,8 +1516,31 @@ export function IllustratorPanel() {
   };
   const onPointerMove = (event: React.PointerEvent<HTMLCanvasElement>) => {
     const drag = dragRef.current;
+    const rawPoint = toCanvas(event);
+    if (
+      tool === 'pen' ||
+      tool === 'curvature' ||
+      tool === 'pencil' ||
+      tool === 'blob' ||
+      tool === 'eraser' ||
+      tool === 'knife' ||
+      tool === 'live-paint' ||
+      tool === 'live-paint-select' ||
+      tool === 'shape-builder'
+    )
+      setHoverPoint(rawPoint);
     if (!drag) return;
-    const point = toCanvas(event);
+    const point =
+      drag.creating === 'pen-anchor' && event.shiftKey
+        ? constrainDrawingPoint(drag.start, rawPoint, true, drawingOptions.constrainAngle)
+        : rawPoint;
+    if (drag.creating && drag.space && drag.lastPoint) {
+      drag.start = {
+        x: drag.start.x + point.x - drag.lastPoint.x,
+        y: drag.start.y + point.y - drag.lastPoint.y,
+      };
+    }
+    drag.lastPoint = point;
     if (tool === 'artboard' && drag.creating?.startsWith('artboard-move:') && drag.startDoc) {
       const boardId = drag.creating.slice('artboard-move:'.length);
       const board = drag.startDoc.artboards.find((b) => b.id === boardId);
@@ -684,9 +1570,28 @@ export function IllustratorPanel() {
       }
       return;
     }
-    if ((tool === 'pencil' || tool === 'shaper' || tool === 'paintbrush') && drag.pen) {
+    if (
+      (tool === 'pencil' ||
+        tool === 'shaper' ||
+        tool === 'paintbrush' ||
+        tool === 'lasso' ||
+        tool === 'smooth' ||
+        tool === 'path-eraser' ||
+        tool === 'join' ||
+        tool === 'blob' ||
+        tool === 'eraser' ||
+        tool === 'knife' ||
+        tool === 'shape-builder') &&
+      drag.pen
+    ) {
       drag.pen.push(point);
       drag.pressures?.push(event.pressure || 0.5);
+      drag.samples?.push({
+        pressure: event.pressure || 0.5,
+        tiltX: event.tiltX,
+        tiltY: event.tiltY,
+        rotation: event.twist,
+      });
       return;
     }
     if ((tool === 'warp' || tool === 'reshape') && drag.startDoc) {
@@ -767,8 +1672,106 @@ export function IllustratorPanel() {
       dragRef.current = null;
       return;
     }
+    if (drag?.creating === 'pen-anchor') {
+      const end = snappedPoint(toCanvas(event));
+      const handle = { x: end.x - drag.start.x, y: end.y - drag.start.y };
+      setPenSession((session) =>
+        session
+          ? {
+              ...session,
+              anchors: [
+                ...session.anchors,
+                {
+                  point: drag.start,
+                  handle: Math.hypot(handle.x, handle.y) > 2 / view.scale ? handle : undefined,
+                  breakHandles: event.altKey || undefined,
+                },
+              ],
+            }
+          : session,
+      );
+      dragRef.current = null;
+      return;
+    }
+    if (tool === 'anchor-point' && drag?.anchorNodeId) {
+      const node = doc.nodes.find((n) => n.id === drag.anchorNodeId);
+      const end = toCanvas(event);
+      const dragged = Math.hypot(end.x - drag.start.x, end.y - drag.start.y) > 3 / view.scale;
+      if (node) {
+        const next = convertAnchorAtPoint(
+          node,
+          drag.start,
+          dragged ? end : undefined,
+          12 / view.scale,
+        );
+        if (next) {
+          commit({ ...doc, nodes: doc.nodes.map((n) => (n.id === node.id ? next : n)) });
+          selectOnly(node.id);
+          setStatus(dragged ? 'Handle dragged' : 'Anchor converted');
+        }
+      }
+      dragRef.current = null;
+      return;
+    }
+    if (tool === 'curvature' && drag?.curvatureEdit) {
+      const node = doc.nodes.find((n) => n.id === drag.curvatureEdit?.nodeId);
+      if (node?.kind === 'path') {
+        const next = editCurvaturePath(node, 0, {
+          action: 'move',
+          anchorIndex: drag.curvatureEdit.anchorIndex,
+          to: snappedPoint(toCanvas(event)),
+        });
+        if (next) commit({ ...doc, nodes: doc.nodes.map((n) => (n.id === node.id ? next : n)) });
+      }
+      dragRef.current = null;
+      return;
+    }
+    if (
+      (tool === 'smooth' ||
+        tool === 'path-eraser' ||
+        tool === 'join' ||
+        tool === 'blob' ||
+        tool === 'eraser' ||
+        tool === 'knife') &&
+      drag?.pen &&
+      drag.pen.length > 1
+    ) {
+      finishDrawingStroke(tool, drag.pen, drag.samples ?? [], event.altKey);
+      dragRef.current = null;
+      return;
+    }
+    if (tool === 'lasso' && drag?.pen && drag.pen.length > 2) {
+      const result = lassoSelect(doc, drag.pen, 'objects');
+      selectMany(result.nodeIds);
+      setStatus(`Lasso: ${result.nodeIds.length} selected`);
+      dragRef.current = null;
+      return;
+    }
+    if (drag?.creating === 'marquee') {
+      const end = toCanvas(event);
+      const rect = {
+        x: Math.min(drag.start.x, end.x),
+        y: Math.min(drag.start.y, end.y),
+        width: Math.abs(end.x - drag.start.x),
+        height: Math.abs(end.y - drag.start.y),
+      };
+      if (rect.width > 2 || rect.height > 2) {
+        const result = marqueeSelect(doc, rect, 'objects', event.altKey);
+        selectMany(
+          event.shiftKey ? [...new Set([...selectedIds, ...result.nodeIds])] : result.nodeIds,
+        );
+        setStatus(`Marquee: ${result.nodeIds.length} selected`);
+      } else selectOnly(null);
+      dragRef.current = null;
+      return;
+    }
     if (tool === 'paintbrush' && drag?.pen && drag.pen.length > 2) {
       finishPaintbrush(drag.pen, drag.pressures ?? []);
+      dragRef.current = null;
+      return;
+    }
+    if (tool === 'shape-builder' && drag?.pen) {
+      void runShapeBuilder(drag.pen, event.altKey, event.shiftKey);
       dragRef.current = null;
       return;
     }
@@ -830,27 +1833,161 @@ export function IllustratorPanel() {
       }
       dragRef.current = null;
     } else if (drag?.creating) {
-      const node = shapeNode(drag.creating as 'rect', drag.start, toCanvas(event));
-      if (node.kind === 'shape' && node.width > 2 && node.height > 2) addNode(node);
+      const end = toCanvas(event);
+      const node = shapeNode(drag.creating, drag.start, end, event, drag.shapeSpec);
+      const bounds = dragShapeBounds(drag.start, end);
+      if (bounds.width > 2 || bounds.height > 2) {
+        if (drag.tilde) {
+          const copies = tildeDuplicateOffsets(
+            { x: end.x - drag.start.x, y: end.y - drag.start.y },
+            4,
+          ).map((offset) => ({
+            ...translateNode(structuredClone(node), offset.x, offset.y),
+            id: newId(),
+          }));
+          commit({
+            ...doc,
+            nodes: [
+              ...doc.nodes,
+              { ...node, layerId: doc.activeLayerId },
+              ...copies.map((c) => ({ ...c, layerId: doc.activeLayerId })),
+            ],
+          });
+          selectOnly(node.id);
+        } else addNode(node);
+      }
       dragRef.current = null;
     } else if (drag && !drag.pen) {
       dragRef.current = null;
     }
   };
 
-  const save = async () => {
+  const markSaved = (id: number | null) => {
+    const now = Date.now();
+    setLastSavedAt(now);
+    localStorage.setItem('dockflow:illustrator:last-saved', String(now));
+    localStorage.removeItem('dockflow:illustrator:recovery');
+    setSavedId(id);
+    setSessionFlags((flags) => ({ ...flags, dirty: false, isCopy: false, readOnly: false }));
+  };
+  const downloadCopy = async (options: SaveOptions, filename: string) => {
+    const saveBlob = (blob: Blob) => {
+      const url = URL.createObjectURL(blob);
+      const link = document.createElement('a');
+      link.href = url;
+      link.download = filename;
+      link.click();
+      URL.revokeObjectURL(url);
+    };
+    const fromBase64 = (base64: string, type: string) =>
+      saveBlob(new Blob([Uint8Array.from(atob(base64), (c) => c.charCodeAt(0))], { type }));
+    if (options.format === 'pdf') {
+      const result = await client.illustrator.exportPdf.mutate({ document: doc as never });
+      fromBase64(result.base64, 'application/pdf');
+    } else if (options.format === 'eps') {
+      const result = await client.illustrator.exportEps.mutate({ document: doc as never });
+      saveBlob(new Blob([result.text], { type: 'application/postscript' }));
+    } else if (options.format === 'dxf') {
+      const result = await client.illustrator.exportDxf.mutate({ document: doc as never });
+      saveBlob(new Blob([result.text], { type: 'application/dxf' }));
+    } else if (options.format === 'svg') {
+      const result = await client.illustrator.exportSvg.mutate({ document: doc as never });
+      saveBlob(new Blob([result.svg], { type: 'image/svg+xml' }));
+    } else if (options.format === 'svgz') {
+      const result = await client.illustrator.exportSvgz.mutate({ document: doc as never });
+      fromBase64(result.base64, 'image/svg+xml');
+    } else {
+      const result = await client.illustrator.exportAi.mutate({
+        document: doc as never,
+        template: options.format === 'ait',
+      });
+      fromBase64(result.base64, 'application/pdf');
+    }
+  };
+  const saveWith = async (
+    mode: 'save' | 'save-as' | 'save-copy',
+    options?: SaveOptions,
+    name?: string,
+  ) => {
+    const session: DocumentSession = {
+      documentId: savedId,
+      name: name ?? doc.name,
+      format: options?.format ?? 'ai',
+      readOnly: sessionFlags.readOnly,
+      isCopy: sessionFlags.isCopy,
+      dirty: sessionFlags.dirty,
+    };
+    const plan = planSave(doc, session, mode, options, name);
+    if (plan.action === 'refused-read-only') {
+      setStatus('Read-only document: use Save As');
+      return;
+    }
     try {
-      if (savedId) {
-        await updateMutation.mutateAsync({ id: savedId, name: doc.name, document: doc as never });
-      } else {
-        const row = await createMutation.mutateAsync({ name: doc.name, document: doc as never });
-        setSavedId(row.id);
+      if (plan.action === 'download') {
+        await downloadCopy(plan.options, plan.filename);
+        setStatus(`Saved a copy as ${plan.filename}`);
+        return;
       }
-      setStatus('Saved to account');
+      const named = { ...doc, name: name ?? doc.name };
+      if (plan.action === 'update' && savedId) {
+        await updateMutation.mutateAsync({
+          id: savedId,
+          name: named.name,
+          document: named as never,
+        });
+        markSaved(savedId);
+      } else {
+        const row = await createMutation.mutateAsync({
+          name: named.name,
+          document: named as never,
+        });
+        markSaved(row.id);
+      }
+      if (name && name !== doc.name) setDoc(named);
+      setStatus(`Saved ${plan.filename} to account`);
       void listQuery.refetch();
     } catch {
       setStatus('Saved locally (sign in for account save)');
     }
+  };
+  const save = async () => saveWith('save');
+  const saveRef = useRef(save);
+  saveRef.current = save;
+  const openDocument = (
+    next: VectorDocument,
+    opts: { id: number | null; readOnly?: boolean; isCopy?: boolean },
+  ) => {
+    const decision = closeDecision({
+      documentId: savedId,
+      name: doc.name,
+      format: 'ai',
+      readOnly: sessionFlags.readOnly,
+      isCopy: sessionFlags.isCopy,
+      dirty: sessionFlags.dirty,
+    });
+    if (
+      decision !== 'close' &&
+      !window.confirm(
+        decision === 'prompt-read-only'
+          ? 'Discard read-only session changes and open the other document?'
+          : 'Unsaved changes will be lost. Open the other document anyway?',
+      )
+    )
+      return;
+    undoRef.current = [];
+    redoRef.current = [];
+    setDoc(normalizeDocument(next));
+    setSavedId(opts.id);
+    setSessionFlags({ readOnly: !!opts.readOnly, isCopy: !!opts.isCopy, dirty: false });
+    setSelectedId(null);
+    setSelectedIds([]);
+    setStatus(
+      opts.readOnly
+        ? `Opened ${next.name} read-only`
+        : opts.isCopy
+          ? `Opened a copy of ${next.name}`
+          : `Opened ${next.name}`,
+    );
   };
   const exportSvgFile = async () => {
     try {
@@ -1138,6 +2275,12 @@ export function IllustratorPanel() {
     // biome-ignore lint/a11y/noStaticElementInteractions: panel-level tool shortcuts
     <div
       className="flex h-full min-h-0"
+      onKeyUp={(event) => {
+        if (dragRef.current && (event.key === ' ' || event.key === '~' || event.key === '`')) {
+          dragRef.current.space = false;
+          dragRef.current.tilde = false;
+        }
+      }}
       onKeyDown={(event) => {
         const target = event.target as HTMLElement;
         if (
@@ -1148,6 +2291,16 @@ export function IllustratorPanel() {
           return;
         if (event.key === 'Escape' && isolation) {
           exitIsolation();
+          return;
+        }
+        if ((event.key === 'Escape' || event.key === 'Enter') && penSession) {
+          event.preventDefault();
+          finishPen(false);
+          return;
+        }
+        if ((event.key === 'Escape' || event.key === 'Enter') && curvatureSession) {
+          event.preventDefault();
+          finishCurvature();
           return;
         }
         if ((event.metaKey || event.ctrlKey) && event.key === '7') {
@@ -1167,8 +2320,64 @@ export function IllustratorPanel() {
           else if (selectedIds.length > 1) commit(groupNodes(doc, selectedIds));
           return;
         }
-        if (event.metaKey || event.ctrlKey) return;
+        if (event.metaKey || event.ctrlKey) {
+          const k = event.key.toLowerCase();
+          if (k === 'a') {
+            event.preventDefault();
+            selectMany(event.shiftKey ? [] : selectAll(doc));
+          } else if (k === 'c' && selectedIds.length) {
+            setClipboard(copyNodes(doc, selectedIds));
+            setStatus(`Copied ${selectedIds.length}`);
+          } else if (k === 'x' && selectedIds.length) {
+            const result = cutNodes(doc, selectedIds);
+            setClipboard(result.clipboard);
+            commit(result.document);
+            selectMany([]);
+          } else if ((k === 'v' || k === 'f' || k === 'b') && clipboard) {
+            event.preventDefault();
+            const result = pasteClipboard(
+              doc,
+              clipboard,
+              k === 'f' ? 'front' : k === 'b' ? 'back' : 'offset',
+            );
+            commit(result.document);
+            selectMany(result.nodeIds);
+          } else if (k === 'd' && lastTransform && selectedIds.length) {
+            event.preventDefault();
+            const result = applyTransformSpec(doc, selectedIds, lastTransform);
+            commit(result.document);
+            selectMany(result.nodeIds);
+            setStatus('Transform again');
+          }
+          return;
+        }
+        if ((event.key === 'Delete' || event.key === 'Backspace') && selectedIds.length) {
+          event.preventDefault();
+          commit(deleteNodes(doc, selectedIds));
+          selectMany([]);
+          return;
+        }
         const key = event.key.toLowerCase();
+        if (dragRef.current?.creating && (key === '~' || key === '`')) {
+          dragRef.current.tilde = true;
+          return;
+        }
+        if (dragRef.current?.creating && key === ' ') {
+          dragRef.current.space = true;
+          event.preventDefault();
+          return;
+        }
+        if (dragRef.current?.creating && dragRef.current.shapeSpec && key.startsWith('arrow')) {
+          event.preventDefault();
+          dragRef.current.shapeSpec = arrowAdjustShape(
+            dragRef.current.shapeSpec,
+            key.slice(5) as 'up' | 'down' | 'left' | 'right',
+          );
+          setStatus(
+            `Shape: sides ${dragRef.current.shapeSpec.sides ?? '—'}, radius ${dragRef.current.shapeSpec.cornerRadius ?? '—'}`,
+          );
+          return;
+        }
         if (key.startsWith('arrow') && selection.length) {
           event.preventDefault();
           const step = event.shiftKey ? 10 : 1;
@@ -1183,15 +2392,27 @@ export function IllustratorPanel() {
           });
           return;
         }
-        if (key === 'w' && !event.shiftKey) setTool('blend');
+        if (key === '=') setTool('add-anchor');
+        else if (key === '-') setTool('delete-anchor');
+        else if (key === 'c' && event.shiftKey) setTool('anchor-point');
+        else if (key === 'b' && event.shiftKey) setTool('blob');
+        else if (key === 'e' && event.shiftKey) setTool('eraser');
+        else if (key === '`' && event.shiftKey) setTool('curvature');
+        else if (key === 'w' && !event.shiftKey) setTool('blend');
         else if (key === 'r' && event.shiftKey) setTool('warp');
         else if (key === 'b') setTool('paintbrush');
         else if (key === 'w' && event.shiftKey) setTool('width');
         else if (key === 's' && event.shiftKey) setTool('symbolism');
         else if (key === 't') setTool(event.shiftKey ? 'type-path' : 'text');
         else if (key === 'v') setTool('select');
+        else if (key === 'a') setTool('direct');
+        else if (key === 'q') setTool('lasso');
+        else if (key === 'y') setTool('magic-wand');
         else if (key === 'p') setTool('pen');
         else if (key === 'n') setTool(event.shiftKey ? 'shaper' : 'pencil');
+        else if (key === 'm' && event.shiftKey) setTool('shape-builder');
+        else if (key === 'k') setTool('live-paint');
+        else if (key === 'l' && event.shiftKey) setTool('live-paint-select');
         else if (key === 'c') setTool('scissors');
         if (!selected) return;
         if (key === 'x') swapFillStroke();
@@ -1281,6 +2502,13 @@ export function IllustratorPanel() {
         <div className="relative flex min-h-0 min-w-0 flex-1">
           <canvas
             ref={canvasRef}
+            style={{
+              cursor:
+                drawingOptions.preciseCursor &&
+                (tool === 'pen' || tool === 'curvature' || tool === 'pencil')
+                  ? 'crosshair'
+                  : undefined,
+            }}
             className="min-h-0 min-w-0 flex-1 touch-none"
             aria-label="Artwork canvas"
             onPointerDown={onPointerDown}
@@ -1440,6 +2668,134 @@ export function IllustratorPanel() {
                       strokeWidth={line.plane === 'horizon' ? 1.5 : 0.75}
                     />
                   ))}
+                {drawingOptions.smartGuides &&
+                  hoverPoint &&
+                  (tool === 'pen' || tool === 'curvature') &&
+                  smartGuides(doc, hoverPoint, 6 / view.scale).map((guide, i) =>
+                    guide.orientation === 'horizontal' ? (
+                      <line
+                        key={`sg-${guide.orientation}-${guide.position}-${guide.label}`}
+                        x1={0}
+                        x2="100%"
+                        y1={guide.position * view.scale + view.offsetY}
+                        y2={guide.position * view.scale + view.offsetY}
+                        stroke="#e8590c"
+                        strokeDasharray="4 3"
+                      />
+                    ) : (
+                      <line
+                        key={`sg-${guide.orientation}-${guide.position}-${guide.label}`}
+                        y1={0}
+                        y2="100%"
+                        x1={guide.position * view.scale + view.offsetX}
+                        x2={guide.position * view.scale + view.offsetX}
+                        stroke="#e8590c"
+                        strokeDasharray="4 3"
+                      />
+                    ),
+                  )}
+                {penSession && penSession.anchors.length > 0 && (
+                  <g stroke="#4f8ff7" fill="none">
+                    <polyline
+                      points={penSession.anchors
+                        .map(
+                          (a) =>
+                            `${a.point.x * view.scale + view.offsetX},${a.point.y * view.scale + view.offsetY}`,
+                        )
+                        .join(' ')}
+                    />
+                    {drawingOptions.rubberBand && hoverPoint && (
+                      <line
+                        x1={
+                          penSession.anchors[penSession.anchors.length - 1].point.x * view.scale +
+                          view.offsetX
+                        }
+                        y1={
+                          penSession.anchors[penSession.anchors.length - 1].point.y * view.scale +
+                          view.offsetY
+                        }
+                        x2={hoverPoint.x * view.scale + view.offsetX}
+                        y2={hoverPoint.y * view.scale + view.offsetY}
+                        strokeDasharray="4 3"
+                      />
+                    )}
+                    {penSession.anchors.map((a, i) => (
+                      <g key={`${a.point.x}-${a.point.y}-${i}`}>
+                        {a.handle && (
+                          <line
+                            x1={(a.point.x - a.handle.x) * view.scale + view.offsetX}
+                            y1={(a.point.y - a.handle.y) * view.scale + view.offsetY}
+                            x2={(a.point.x + a.handle.x) * view.scale + view.offsetX}
+                            y2={(a.point.y + a.handle.y) * view.scale + view.offsetY}
+                          />
+                        )}
+                        <rect
+                          x={a.point.x * view.scale + view.offsetX - 3}
+                          y={a.point.y * view.scale + view.offsetY - 3}
+                          width={6}
+                          height={6}
+                          fill={i === 0 ? '#4f8ff7' : 'white'}
+                        />
+                      </g>
+                    ))}
+                  </g>
+                )}
+                {curvatureSession && curvatureSession.points.length > 0 && (
+                  <g stroke="#4f8ff7" fill="none">
+                    <polyline
+                      points={[...curvatureSession.points, ...(hoverPoint ? [hoverPoint] : [])]
+                        .map(
+                          (pt) =>
+                            `${pt.x * view.scale + view.offsetX},${pt.y * view.scale + view.offsetY}`,
+                        )
+                        .join(' ')}
+                      strokeDasharray={drawingOptions.rubberBand ? undefined : '4 3'}
+                    />
+                    {curvatureSession.points.map((pt, i) => (
+                      <circle
+                        key={`${pt.x}-${pt.y}-${i}`}
+                        cx={pt.x * view.scale + view.offsetX}
+                        cy={pt.y * view.scale + view.offsetY}
+                        r={curvatureSession.corners.includes(i) ? 4 : 3}
+                        fill={curvatureSession.corners.includes(i) ? '#e8590c' : 'white'}
+                      />
+                    ))}
+                  </g>
+                )}
+                {(tool === 'live-paint' || tool === 'live-paint-select') &&
+                  hoverPoint &&
+                  (() => {
+                    const group =
+                      livePaintGroup ?? doc.nodes.find((n) => n.kind === 'group' && n.livePaint);
+                    if (!group || group.kind !== 'group' || !group.livePaint) return null;
+                    const hit = livePaintHit(doc, group.id, hoverPoint, 6 / view.scale);
+                    const face = group.livePaint.faces.find((f) => f.id === hit.faceId);
+                    const edge = group.livePaint.edges.find((e) => e.id === hit.edgeId);
+                    const toScreen = (pt: Vec) =>
+                      `${pt.x * view.scale + view.offsetX},${pt.y * view.scale + view.offsetY}`;
+                    return (
+                      <g pointerEvents="none">
+                        {face?.rings.map((ring, i) => (
+                          <polygon
+                            key={`lp-face-${i}`}
+                            points={ring.map(toScreen).join(' ')}
+                            fill={paintOptions.fillColor}
+                            fillOpacity={0.35}
+                            stroke="#e8590c"
+                            strokeWidth={1.5}
+                          />
+                        ))}
+                        {edge && (
+                          <polyline
+                            points={edge.points.map(toScreen).join(' ')}
+                            fill="none"
+                            stroke="#e8590c"
+                            strokeWidth={Math.max(2, edge.weight * view.scale)}
+                          />
+                        )}
+                      </g>
+                    );
+                  })()}
                 {doc.guides.map((guide) =>
                   guide.orientation === 'horizontal' ? (
                     <line
@@ -1472,6 +2828,7 @@ export function IllustratorPanel() {
         <div className="flex flex-wrap border-b">
           {(
             [
+              ['file', 'File'],
               ['layers', 'Layers'],
               ['appearance', 'Appearance'],
               ['swatches', 'Swatches'],
@@ -1485,6 +2842,10 @@ export function IllustratorPanel() {
               ['data', 'Trace & Data'],
               ['export', 'Export'],
               ['workspace', 'Workspace'],
+              ['select', 'Select'],
+              ['shapes', 'Shapes'],
+              ['drawing', 'Drawing'],
+              ['paint', 'Paint'],
             ] as const
           )
             .slice()
@@ -1510,6 +2871,29 @@ export function IllustratorPanel() {
         </div>
         {sidebarTab !== 'layers' ? (
           <div className="min-h-0 flex-1 overflow-auto">
+            {sidebarTab === 'file' && (
+              <FilePanel
+                doc={doc}
+                session={{
+                  documentId: savedId,
+                  name: doc.name,
+                  format: 'ai',
+                  readOnly: sessionFlags.readOnly,
+                  isCopy: sessionFlags.isCopy,
+                  dirty: sessionFlags.dirty,
+                }}
+                savedDocs={(listQuery.data ?? []).map((row) => ({
+                  id: row.id,
+                  name: row.name,
+                  document: normalizeDocument(row.document),
+                  updatedAt: row.updatedAt,
+                }))}
+                onOpen={openDocument}
+                onDoc={commit}
+                onSave={(mode, options, name) => void saveWith(mode, options, name)}
+                onStatus={setStatus}
+              />
+            )}
             {sidebarTab === 'appearance' &&
               (selected ? (
                 <AppearanceStack doc={doc} node={selected} onAppearance={applyAppearance} />
@@ -1609,6 +2993,122 @@ export function IllustratorPanel() {
                 }}
               />
             )}
+            {sidebarTab === 'select' && (
+              <SelectionPanel
+                doc={doc}
+                selection={selection}
+                selectedIds={selectedIds}
+                previousIds={previousIds}
+                clipboard={clipboard}
+                lastTransform={lastTransform}
+                onDoc={commit}
+                onSelect={selectMany}
+                onClipboard={setClipboard}
+                onLastTransform={setLastTransform}
+                onZoomSelection={() => {
+                  const canvas = canvasRef.current;
+                  const view2 = zoomToSelection(doc, selectedIds, {
+                    width: canvas?.clientWidth ?? 900,
+                    height: canvas?.clientHeight ?? 600,
+                  });
+                  if (view2) setView(view2);
+                }}
+                onStatus={setStatus}
+              />
+            )}
+            {sidebarTab === 'shapes' && (
+              <ShapesPanel doc={doc} selected={selected} commit={commit} select={selectOnly} />
+            )}
+            {sidebarTab === 'drawing' && (
+              <DrawingPanel
+                options={drawingOptions}
+                onOptions={setDrawingOptions}
+                mode={drawingMode}
+                onMode={(mode) => {
+                  setDrawingMode(mode);
+                  setStatus(
+                    mode === 'inside'
+                      ? 'Draw Inside: new artwork clips to the selected object'
+                      : mode === 'behind'
+                        ? 'Draw Behind'
+                        : 'Draw Normal',
+                  );
+                }}
+                hasContainer={Boolean(selected)}
+                onFinishPath={() => {
+                  if (penSession) finishPen(false);
+                  if (curvatureSession) finishCurvature();
+                }}
+              />
+            )}
+            {sidebarTab === 'paint' && (
+              <PaintPanel
+                options={paintOptions}
+                onOptions={setPaintOptions}
+                hasSelection={selection.length > 0}
+                livePaintGroupId={livePaintGroup?.id ?? null}
+                shaperChildren={
+                  shaperGroup?.children.map((child) => ({ id: child.id, name: child.name })) ?? []
+                }
+                paintSelection={paintSelection}
+                onMakeLivePaint={() => void makeLivePaintFromSelection()}
+                onExpandLivePaint={() => {
+                  if (!livePaintGroup) return;
+                  void client.illustrator.livePaintExpand
+                    .mutate({
+                      document: doc as never,
+                      groupId: livePaintGroup.id,
+                      mergeSameFill: paintOptions.mergeSameFill,
+                    })
+                    .then((result) => {
+                      commit(result.document as VectorDocument);
+                      selectMany(result.nodeIds);
+                      setStatus('Live Paint expanded');
+                    })
+                    .catch(paintServerError);
+                }}
+                onReleaseLivePaint={() => {
+                  if (!livePaintGroup) return;
+                  void client.illustrator.livePaintRelease
+                    .mutate({ document: doc as never, groupId: livePaintGroup.id })
+                    .then((result) => {
+                      commit(result.document as VectorDocument);
+                      selectMany(result.nodeIds);
+                      setStatus('Live Paint released');
+                    })
+                    .catch(paintServerError);
+                }}
+                onGapChange={(gapSize, gap) => {
+                  if (!livePaintGroup) return;
+                  void client.illustrator.livePaintGap
+                    .mutate({ document: doc as never, groupId: livePaintGroup.id, gapSize, gap })
+                    .then((result) => {
+                      commit(result.document as VectorDocument);
+                      setStatus(`Live Paint gap: ${gapSize}`);
+                    })
+                    .catch(paintServerError);
+                }}
+                onRecolourSelection={() => void recolourPaintSelection()}
+                onEditShaperChild={(childId, edit) => {
+                  if (!shaperGroup) return;
+                  void client.illustrator.shaperEdit
+                    .mutate({
+                      document: doc as never,
+                      groupId: shaperGroup.id,
+                      childId,
+                      dx: edit.dx,
+                      dy: edit.dy,
+                      scale: edit.scale,
+                      fill: edit.recolour ? solidPaint(paintOptions.fillColor) : undefined,
+                    })
+                    .then((result) => {
+                      commit(result.document as VectorDocument);
+                      setStatus('Shaper shape edited');
+                    })
+                    .catch(paintServerError);
+                }}
+              />
+            )}
             {sidebarTab === 'styles' && (
               <GraphicStylesPanel
                 doc={doc}
@@ -1651,6 +3151,8 @@ export function IllustratorPanel() {
         )}
         <div className="border-t p-2 text-xs text-muted-foreground">
           {selected ? `${selected.name} · ${selected.kind}` : 'Nothing selected'} · {backend}
+          {sessionFlags.dirty ? ' • unsaved' : ''}
+          {sessionFlags.readOnly ? ' • read-only' : ''}
           {status && <div>{status}</div>}
         </div>
       </div>

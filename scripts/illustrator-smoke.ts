@@ -147,7 +147,7 @@ fresh.nodes.push({
   visible: true,
   locked: false,
 });
-check('export shape as path', exportSvg(fresh).includes('M 0 0'));
+check('export shape as exact rect element', exportSvg(fresh).includes('<rect x="0" y="0"'));
 if (failures) process.exit(1);
 console.log('illustrator smoke: all ok');
 
@@ -437,7 +437,10 @@ const flipped = transformNode(
   rectNode('f', 0, 0, 100, 50),
   reflectMatrix('horizontal', { x: 50, y: 25 }),
 );
-check('reflect keeps shape kind', flipped.kind === 'shape' && nodeBounds(flipped).x === 0);
+check(
+  'reflect keeps shape kind',
+  flipped.kind === 'shape' && Math.abs(nodeBounds(flipped).x) < 0.01,
+);
 const aligned = alignNodes([rectNode('a', 10, 0), rectNode('b', 90, 30)], 'left');
 check(
   'align left',
@@ -1095,6 +1098,293 @@ check(
   structure.releaseToLayers(slice7Doc, slice7Doc.activeLayerId, 'sequence').layers.length >
     slice7Doc.layers.length,
 );
+
+// Slice 11: selection & path editing.
+const selection11 = await import('../src/lib/illustrator/selection');
+const selectionTransform11 = await import('../src/lib/illustrator/selection-transform');
+const { illustratorSelectionProcedures } = await import('../src/server/illustrator-selection');
+check(
+  'slice-11 procedures present for MCP projection',
+  'selectMenu' in illustratorSelectionProcedures &&
+    'selectSame' in illustratorSelectionProcedures &&
+    'selectObject' in illustratorSelectionProcedures &&
+    'magicWand' in illustratorSelectionProcedures &&
+    'selectRegion' in illustratorSelectionProcedures &&
+    'selectionQuery' in illustratorSelectionProcedures &&
+    'savedSelections' in illustratorSelectionProcedures &&
+    'lockHide' in illustratorSelectionProcedures &&
+    'deleteSelection' in illustratorSelectionProcedures &&
+    'clipboard' in illustratorSelectionProcedures &&
+    'transformSelection' in illustratorSelectionProcedures,
+);
+const all11 = selection11.selectAll(slice7Doc);
+check(
+  'select all + inverse',
+  all11.length > 0 && selection11.selectInverse(slice7Doc, all11).length === 0,
+);
+check(
+  'magic wand + same shape',
+  selection11.magicWand(slice7Doc, all11[0]).includes(all11[0]) &&
+    selection11.selectSame(slice7Doc, all11[0], 'shape').includes(all11[0]),
+);
+const saved11 = selection11.saveSelection(slice7Doc, 'Smoke', all11.slice(0, 2));
+check(
+  'saved selection apply',
+  selection11.applySavedSelection(
+    saved11,
+    saved11.savedSelections[saved11.savedSelections.length - 1].id,
+  ).length === Math.min(2, all11.length),
+);
+const pasted11 = selection11.pasteClipboard(
+  slice7Doc,
+  selection11.copyNodes(slice7Doc, all11.slice(0, 1)),
+  'in-place',
+);
+check('paste in place', pasted11.document.nodes.length === slice7Doc.nodes.length + 1);
+const moved11 = selectionTransform11.applyTransformSpec(slice7Doc, all11.slice(0, 1), {
+  ...selectionTransform11.identityTransform(),
+  dx: 25,
+  copy: true,
+});
+check('transform again copy', moved11.document.nodes.length === slice7Doc.nodes.length + 1);
+check(
+  'hit test + find',
+  selectionTransform11.hitTest(slice7Doc, { x: 10, y: 10 }, { tolerance: 500 }) !== null &&
+    selectionTransform11.findByName(slice7Doc, slice7Doc.nodes[0].name).nodeIds.length >= 1,
+);
+
+// Slice 12: file / home lifecycle.
+const lifecycle12 = await import('../src/lib/illustrator/lifecycle');
+const { illustratorLifecycleProcedures } = await import('../src/server/illustrator-lifecycle');
+check(
+  'slice-12 procedures present for MCP projection',
+  'lifecycleCatalogue' in illustratorLifecycleProcedures &&
+    'newDocument' in illustratorLifecycleProcedures &&
+    'templateDocument' in illustratorLifecycleProcedures &&
+    'savePlan' in illustratorLifecycleProcedures &&
+    'documentVersion' in illustratorLifecycleProcedures &&
+    'documentSetupFull' in illustratorLifecycleProcedures &&
+    'colourProfile' in illustratorLifecycleProcedures &&
+    'documentFonts' in illustratorLifecycleProcedures,
+);
+const grid12 = lifecycle12.createFromSpec({
+  name: 'Smoke grid',
+  width: 210,
+  height: 297,
+  unit: 'mm',
+  artboardCount: 4,
+  columns: 2,
+  spacing: 20,
+  colorMode: 'cmyk',
+  bleed: { top: 9, right: 9, bottom: 9, left: 9 },
+  bleedLinked: true,
+});
+check('new document grid + bleed', grid12.artboards.length === 4 && grid12.bleed.top === 9);
+check(
+  'template instantiate',
+  lifecycle12.instantiateTemplate(lifecycle12.builtinTemplates()[0], 'From template').nodes.length >
+    0,
+);
+const plan12 = lifecycle12.planSave(
+  grid12,
+  { documentId: 1, name: 'Smoke grid', format: 'ai', readOnly: false, isCopy: false, dirty: true },
+  'save-copy',
+  { pdfCompatible: false },
+);
+check('save copy plan', plan12.action === 'download' && plan12.filename.endsWith('.ai'));
+check(
+  'recents + versions',
+  lifecycle12.recordRecent([], { documentId: 1, name: 'A' })[0].name === 'A' &&
+    lifecycle12.addVersion([], grid12, 'V1')[0].label === 'V1',
+);
+
+// Slice 13: live shapes + primitives.
+const shapes13 = await import('../src/lib/illustrator/shapes');
+const { illustratorShapeProcedures } = await import('../src/server/illustrator-shapes');
+check(
+  'slice-13 procedures present for MCP projection',
+  'createShape' in illustratorShapeProcedures &&
+    'dragShape' in illustratorShapeProcedures &&
+    'adjustShapeSpec' in illustratorShapeProcedures &&
+    'updateShape' in illustratorShapeProcedures &&
+    'transformShape' in illustratorShapeProcedures &&
+    'expandShape' in illustratorShapeProcedures &&
+    'shapeProperties' in illustratorShapeProcedures,
+);
+const star13 = shapes13.createShapeNode(
+  { kind: 'star', width: 100, height: 100, sides: 5 },
+  { items: [], opacity: 1 },
+  () => 'star-13',
+);
+check(
+  'star live geometry',
+  star13.kind === 'shape' && shapes13.shapeSvgElement(star13).includes('<polygon'),
+);
+check(
+  'drag centre + tilde',
+  shapes13.dragShapeBounds({ x: 50, y: 50 }, { x: 80, y: 70 }, { fromCentre: true }).width === 60 &&
+    shapes13.tildeDuplicateOffsets({ x: 100, y: 0 }, 4).length === 4,
+);
+const grid13 = shapes13.createShapeNode(
+  { kind: 'rectangular-grid', width: 100, height: 80, rows: 2, columns: 3 },
+  { items: [], opacity: 1 },
+  () => 'grid-13',
+);
+check('grid grouped', grid13.kind === 'group');
+
+// Slice 14: drawing tools.
+const drawing14 = await import('../src/lib/illustrator/drawing');
+const { illustratorDrawingProcedures } = await import('../src/server/illustrator-drawing');
+check(
+  'slice-14 procedures present for MCP projection',
+  'drawingOptions' in illustratorDrawingProcedures &&
+    'penPath' in illustratorDrawingProcedures &&
+    'anchorPoint' in illustratorDrawingProcedures &&
+    'curvaturePath' in illustratorDrawingProcedures &&
+    'pencilPath' in illustratorDrawingProcedures &&
+    'smoothPath' in illustratorDrawingProcedures &&
+    'pathEraser' in illustratorDrawingProcedures &&
+    'joinTool' in illustratorDrawingProcedures &&
+    'knifeTool' in illustratorDrawingProcedures &&
+    'blobBrush' in illustratorDrawingProcedures &&
+    'eraserTool' in illustratorDrawingProcedures &&
+    'drawingSnap' in illustratorDrawingProcedures,
+);
+const pen14 = drawing14.buildPenSubpath([
+  { point: { x: 0, y: 0 } },
+  { point: { x: 50, y: 0 }, handle: { x: 20, y: 10 } },
+]);
+check(
+  'pen smooth anchor',
+  pen14.anchors[1].smooth === true && pen14.anchors[0].smooth === undefined,
+);
+const rectDraw14 = {
+  kind: 'path' as const,
+  id: 'rect-14',
+  name: 'rect',
+  subpaths: [
+    {
+      closed: true,
+      anchors: [
+        { x: 0, y: 0 },
+        { x: 100, y: 0 },
+        { x: 100, y: 100 },
+        { x: 0, y: 100 },
+      ].map((point) => ({ point })),
+    },
+  ],
+  appearance: { items: [], opacity: 1 },
+  visible: true,
+  locked: false,
+};
+check(
+  'knife + blob + pencil',
+  drawing14.knifeCut(
+    rectDraw14 as never,
+    [
+      { x: 50, y: -10 },
+      { x: 50, y: 110 },
+    ],
+    true,
+  ).length === 2 &&
+    drawing14.blobOutline(
+      [
+        { x: 0, y: 0 },
+        { x: 80, y: 0 },
+      ],
+      { brushSize: 30 },
+    ).closed &&
+    drawing14.pencilSubpath(
+      [
+        { x: 0, y: 0 },
+        { x: 80, y: 0 },
+        { x: 80, y: 80 },
+        { x: 2, y: 2 },
+      ],
+      {},
+    ).closed,
+);
+
+// Slice 15: Shape Builder / Live Paint / Shaper.
+const livePaint15 = await import('../src/lib/illustrator/live-paint');
+const { illustratorLivePaintProcedures } = await import('../src/server/illustrator-live-paint');
+check(
+  'slice-15 procedures present for MCP projection',
+  'shapeBuilder' in illustratorLivePaintProcedures &&
+    'livePaintMake' in illustratorLivePaintProcedures &&
+    'livePaintHit' in illustratorLivePaintProcedures &&
+    'livePaintPaintFace' in illustratorLivePaintProcedures &&
+    'livePaintPaintEdge' in illustratorLivePaintProcedures &&
+    'livePaintGap' in illustratorLivePaintProcedures &&
+    'livePaintExpand' in illustratorLivePaintProcedures &&
+    'livePaintRelease' in illustratorLivePaintProcedures &&
+    'paintPick' in illustratorLivePaintProcedures &&
+    'shaperGroup' in illustratorLivePaintProcedures &&
+    'shaperScribble' in illustratorLivePaintProcedures &&
+    'shaperEdit' in illustratorLivePaintProcedures,
+);
+const model15 = await import('../src/lib/illustrator/model');
+const rect15 = (id: string, x: number, y: number, fill: string) => ({
+  kind: 'path' as const,
+  id,
+  name: id,
+  subpaths: [
+    {
+      closed: true,
+      anchors: [
+        { point: { x, y } },
+        { point: { x: x + 100, y } },
+        { point: { x: x + 100, y: y + 100 } },
+        { point: { x, y: y + 100 } },
+      ],
+    },
+  ],
+  appearance: {
+    items: [model15.strokeItem(model15.solidPaint('#111111')), model15.fillItem(model15.solidPaint(fill))],
+    opacity: 1,
+  },
+  visible: true,
+  locked: false,
+});
+const doc15 = {
+  ...model15.createDocument(),
+  nodes: [rect15('a15', 0, 0, '#ff0000'), rect15('b15', 50, 50, '#0000ff')],
+};
+const made15 = livePaint15.makeLivePaint(c as never, doc15 as never, ['a15', 'b15']);
+const group15 = made15.document.nodes[0];
+check(
+  'live paint faces + edges',
+  group15.kind === 'group' &&
+    group15.livePaint?.faces.length === 3 &&
+    (group15.livePaint?.edges.length ?? 0) >= 6,
+);
+const painted15 = livePaint15.paintLivePaintFace(
+  made15.document,
+  made15.groupId as string,
+  { point: { x: 75, y: 75 } },
+  model15.solidPaint('#00ff00'),
+);
+check('live paint face painted', painted15.faceId !== null);
+const expanded15 = livePaint15.expandLivePaint(c as never, painted15.document, made15.groupId as string);
+check('live paint expand', expanded15.nodeIds.length >= 2);
+const built15 = livePaint15.shapeBuilder(
+  c as never,
+  doc15 as never,
+  ['a15', 'b15'],
+  [
+    { x: 25, y: 25 },
+    { x: 75, y: 75 },
+  ],
+  { fill: model15.solidPaint('#00aa00') },
+);
+check('shape builder merge', built15.mergedFaces === 2);
+const shaper15 = livePaint15.makeShaperGroup(doc15 as never, ['a15', 'b15']);
+const scribbled15 = livePaint15.shaperScribble(c as never, shaper15.document, shaper15.groupId as string, [
+  { x: 25, y: 25 },
+  { x: 125, y: 125 },
+]);
+check('shaper scribble combine', scribbled15.action === 'combine');
+
 
 if (failures) process.exit(1);
 console.log('illustrator smoke: all ok');

@@ -519,6 +519,68 @@ function evaluateSymbol(
 
 type GroupNodeT = Extract<VectorNode, { kind: 'group' }>;
 
+/**
+ * Live Paint group (§3): painted faces render first, source paths
+ * render stroke-only over them, painted edges render last.
+ */
+function evaluateLivePaint(doc: VectorDocument, node: GroupNodeT, ctx: Context): EvaluatedNode[] {
+  const spec = node.livePaint;
+  if (!spec) return evaluateNodes(doc, node.children, ctx);
+  const result: EvaluatedNode[] = [];
+  for (const face of spec.faces) {
+    if (!face.fill) continue;
+    result.push({
+      node: {
+        kind: 'path',
+        id: `${node.id}-${face.id}`,
+        name: 'Live Paint face',
+        subpaths: face.rings.map((ring) => ({
+          closed: true,
+          anchors: ring.map((point) => ({ point })),
+        })),
+        fillRule: 'evenodd',
+        appearance: { items: [fillItem(face.fill)], opacity: ctx.opacity },
+        visible: true,
+        locked: false,
+      },
+      clipPolygons: ctx.clipPolygons,
+      maskShapes: ctx.maskShapes,
+      maskInvert: ctx.maskInvert,
+      maskClip: ctx.maskClip,
+    });
+  }
+  const strokeOnly = node.children.map((child) => ({
+    ...child,
+    appearance: {
+      ...child.appearance,
+      items: child.appearance.items.filter((item) => item.kind === 'stroke'),
+    },
+  })) as VectorNode[];
+  result.push(...evaluateNodes(doc, strokeOnly, ctx));
+  for (const edge of spec.edges) {
+    if (!edge.stroke) continue;
+    result.push({
+      node: {
+        kind: 'path',
+        id: `${node.id}-${edge.id}`,
+        name: 'Live Paint edge',
+        subpaths: [{ closed: false, anchors: edge.points.map((point) => ({ point })) }],
+        appearance: {
+          items: [strokeItem(edge.stroke, edge.weight)],
+          opacity: ctx.opacity,
+        },
+        visible: true,
+        locked: false,
+      },
+      clipPolygons: ctx.clipPolygons,
+      maskShapes: ctx.maskShapes,
+      maskInvert: ctx.maskInvert,
+      maskClip: ctx.maskClip,
+    });
+  }
+  return result;
+}
+
 function evaluateEnvelope(doc: VectorDocument, node: GroupNodeT, ctx: Context): EvaluatedNode[] {
   const spec = node.envelope;
   if (!spec) return evaluateNodes(doc, node.children, ctx);
@@ -593,7 +655,9 @@ function evaluateNodes(doc: VectorDocument, nodes: VectorNode[], ctx: Context): 
         groupCtx.maskClip = node.opacityMask.clip;
       }
       let groupResult: EvaluatedNode[];
-      if (node.envelope) {
+      if (node.livePaint) {
+        groupResult = evaluateLivePaint(doc, node, groupCtx);
+      } else if (node.envelope) {
         groupResult = evaluateEnvelope(doc, node, groupCtx);
       } else if (node.blend) {
         groupResult = evaluateBlend(doc, node, groupCtx);

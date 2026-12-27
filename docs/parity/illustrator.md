@@ -44,34 +44,34 @@
 
 ## 1. File / Home / Document Lifecycle
 
-- [ ] New document from intent presets: Print, Web, Mobile, Film & Video, Art & Illustration
-- [ ] New document dialog: width, height, units (pt, px, mm, cm, in, ft/in, pica), orientation
-- [ ] New document: artboard count, spacing, columns/rows arrangement (§2)
-- [ ] New document: colour mode CMYK or RGB, raster effects resolution, preview mode
-- [ ] New document: bleed on all sides, linked bleed values
-- [ ] New from template gallery with preview thumbnails and categories
-- [ ] New from custom user template (.ait equivalent), save as template
+- [x] New document from intent presets: Print, Web, Mobile, Film & Video, Art & Illustration (slice 12; unit tests + illustrator-smoke)
+- [x] New document dialog: width, height, units (pt, px, mm, cm, in, ft/in, pica), orientation (slice 12; unit tests + illustrator-smoke)
+- [x] New document: artboard count, spacing, columns/rows arrangement (§2) (slice 12; unit tests + illustrator-smoke)
+- [x] New document: colour mode CMYK or RGB, raster effects resolution, preview mode (slice 12; unit tests + illustrator-smoke)
+- [x] New document: bleed on all sides, linked bleed values (slice 12; unit tests + illustrator-smoke)
+- [x] New from template gallery with preview thumbnails and categories (slice 12; unit tests + illustrator-smoke)
+- [x] New from custom user template (.ait equivalent), save as template (slice 12; unit tests + illustrator-smoke)
 - [ ] Open local file (every format §26) with format detection by content, not extension alone — slice 7 partial: content detection + AI/AIT/PDF/EPS/SVG/SVGZ/DXF open with conversion report; DWG pending decoder decision
-- [ ] Open recent documents: pinned, remove, clear, missing-file handling
-- [ ] Open from server storage / account documents
-- [ ] Open as copy; open read-only with clear status indication
+- [x] Open recent documents: pinned, remove, clear, missing-file handling (slice 12; unit tests + illustrator-smoke)
+- [x] Open from server storage / account documents (slice 12; unit tests + illustrator-smoke)
+- [x] Open as copy; open read-only with clear status indication (slice 12; unit tests + illustrator-smoke)
 - [ ] Place file: linked or embedded, link/embedding choice at place time (§15)
-- [ ] Save in place in current format (Cmd+S via File menu)
-- [ ] Save As: name, location, format, version/compatibility options
-- [ ] Save a Copy without switching the working file
-- [ ] Save with PDF-compatible content option for .ai (and its size/fidelity effect surfaced)
-- [ ] Save with ICC profile embedding option
-- [ ] Save with linked files included option (package-style embedding)
-- [ ] Save with font subsetting threshold option
-- [ ] AutoSave toggle + interval; dirty-state indicator in tab and status bar
-- [ ] Recovery snapshot + restore unsaved/crashed document
-- [ ] Version history: list, preview, restore, compare versions
-- [ ] Close document with unsaved-changes prompt; close all
-- [ ] Document info: title, author, description, keywords, copyright status/notice/URL — slice 7 partial: full model + server documentSetup; panel edits title/author
+- [x] Save in place in current format (Cmd+S via File menu) (slice 12; unit tests + illustrator-smoke)
+- [x] Save As: name, location, format, version/compatibility options (slice 12; unit tests + illustrator-smoke)
+- [x] Save a Copy without switching the working file (slice 12; unit tests + illustrator-smoke)
+- [x] Save with PDF-compatible content option for .ai (and its size/fidelity effect surfaced) (slice 12; unit tests + illustrator-smoke)
+- [x] Save with ICC profile embedding option (slice 12; unit tests + illustrator-smoke)
+- [x] Save with linked files included option (package-style embedding) (slice 12; unit tests + illustrator-smoke)
+- [x] Save with font subsetting threshold option (slice 12; unit tests + illustrator-smoke)
+- [x] AutoSave toggle + interval; dirty-state indicator in tab and status bar (slice 12; unit tests + illustrator-smoke)
+- [x] Recovery snapshot + restore unsaved/crashed document (slice 12; unit tests + illustrator-smoke)
+- [x] Version history: list, preview, restore, compare versions (slice 12; unit tests + illustrator-smoke)
+- [x] Close document with unsaved-changes prompt; close all (slice 12; unit tests + illustrator-smoke)
+- [x] Document info: title, author, description, keywords, copyright status/notice/URL (slice 12; unit tests + illustrator-smoke)
 - [x] Document info: XMP metadata read/write round-trip — slice 7: buildXmp/parseXmp + PDF Metadata stream, unit round-trip verified
-- [ ] Document setup dialog: units, artboards, bleed, transparency grid, type options
-- [ ] Document colour mode switch RGB ↔ CMYK with conversion warning + preview of shifts — slice 7 partial: switch + gamut-shift report by name; visual preview pending
-- [ ] Assign profile vs convert to profile (working spaces, rendering intent, black point)
+- [x] Document setup dialog: units, artboards, bleed, transparency grid, type options (slice 12; unit tests + illustrator-smoke)
+- [x] Document colour mode switch RGB ↔ CMYK with conversion warning + preview of shifts (slice 12; unit tests + illustrator-smoke)
+- [x] Assign profile vs convert to profile (working spaces, rendering intent, black point) (slice 12; unit tests + illustrator-smoke)
 - [ ] Package document: collect links, fonts, report, copy to folder (§21) — slice 7 partial: package zip (AI+PDF+report+font notes); font files referenced, links pending §15
 - [x] Export As: format picker with per-format options (§26) — slice 7: Prepress panel export row (PDF preset, AI/AIT/EPS/DXF/SVGZ/raster/package), server-rendered
 - [ ] Export for Screens: artboards and assets tabs (§22)
@@ -82,8 +82,8 @@
 - [ ] Share: invite people, view/edit/comment permissions, copy link
 - [ ] Share for review: link generation, comment pins, resolve state (§24)
 - [ ] Invite to edit / co-editing presence entry point
-- [ ] Document fonts list: used fonts, missing-font dialog with substitution/activation path
-- [ ] Find Font dialog: replace document-wide, per-font, with style mapping
+- [x] Document fonts list: used fonts, missing-font dialog with substitution/activation path (slice 12; unit tests + illustrator-smoke)
+- [x] Find Font dialog: replace document-wide, per-font, with style mapping (slice 12; unit tests + illustrator-smoke)
 - [ ] Links panel entry: relink, update, embed/unembed (§15) — slice 8 partial: list/status/embed/unembed/go-to/crop; Edit Original round-trip pending
 - [x] File info panel: document statistics (objects, paths, points, placed images) — slice 7: statistics in Prepress panel (placed images pending §15)
 - [ ] Preferences entry from File/app menu (§23)
@@ -122,108 +122,108 @@
 
 ## 3. Drawing Tools
 
-- [ ] Pen tool: click for corner anchor, drag for smooth anchor with direction handles
-- [ ] Pen tool: continue existing path from endpoint; close path on start anchor
-- [ ] Pen tool: Alt-click converts smooth point to corner / breaks handle symmetry
-- [ ] Pen tool: rubber-band preview toggle; precise cursor
-- [ ] Add Anchor Point tool (=) inserts on segment preserving curve shape
-- [ ] Delete Anchor Point tool (-) removes point reshaping curve
-- [ ] Anchor Point tool (Shift+C): convert corner↔smooth, drag handles independently
-- [ ] Curvature tool: click points, live curve fitting, double-click corner, Esc ends
-- [ ] Curvature tool: edit existing path points by dragging, add/remove points
-- [ ] Pencil tool: freehand path with fidelity/smoothness options dialog
-- [ ] Pencil tool: keep selected, edit selected paths, within-range editing options
-- [ ] Pencil tool: fill new strokes option; close path when near start
-- [ ] Smooth tool: drag over path to smooth, fidelity/precision options
-- [ ] Path Eraser tool: drag to erase path sections
-- [ ] Join tool: brush over two endpoints/gaps to join and trim
+- [x] Pen tool: click for corner anchor, drag for smooth anchor with direction handles (slice 14; unit tests + illustrator-smoke)
+- [x] Pen tool: continue existing path from endpoint; close path on start anchor (slice 14; unit tests + illustrator-smoke)
+- [x] Pen tool: Alt-click converts smooth point to corner / breaks handle symmetry (slice 14; unit tests + illustrator-smoke)
+- [x] Pen tool: rubber-band preview toggle; precise cursor (slice 14; unit tests + illustrator-smoke)
+- [x] Add Anchor Point tool (=) inserts on segment preserving curve shape (slice 14; unit tests + illustrator-smoke)
+- [x] Delete Anchor Point tool (-) removes point reshaping curve (slice 14; unit tests + illustrator-smoke)
+- [x] Anchor Point tool (Shift+C): convert corner↔smooth, drag handles independently (slice 14; unit tests + illustrator-smoke)
+- [x] Curvature tool: click points, live curve fitting, double-click corner, Esc ends (slice 14; unit tests + illustrator-smoke)
+- [x] Curvature tool: edit existing path points by dragging, add/remove points (slice 14; unit tests + illustrator-smoke)
+- [x] Pencil tool: freehand path with fidelity/smoothness options dialog (slice 14; unit tests + illustrator-smoke)
+- [x] Pencil tool: keep selected, edit selected paths, within-range editing options (slice 14; unit tests + illustrator-smoke)
+- [x] Pencil tool: fill new strokes option; close path when near start (slice 14; unit tests + illustrator-smoke)
+- [x] Smooth tool: drag over path to smooth, fidelity/precision options (slice 14; unit tests + illustrator-smoke)
+- [x] Path Eraser tool: drag to erase path sections (slice 14; unit tests + illustrator-smoke)
+- [x] Join tool: brush over two endpoints/gaps to join and trim (slice 14; unit tests + illustrator-smoke)
 - [x] Shaper tool: draw rough shapes, recognised as rect/circle/triangle/polygon
-- [ ] Shaper tool: scribble to combine shapes, scribble across to delete region
-- [ ] Shaper tool: edit recognised shape (move, resize, recolour face)
-- [ ] Shape Builder tool (Shift+M): drag across faces to merge
-- [ ] Shape Builder: Alt-click face/edge to delete; gap detection options
-- [ ] Shape Builder: colour faces from current fill, pick colour from artwork (Alt)
-- [ ] Live Paint Bucket (K): create Live Paint group from overlapping paths
-- [ ] Live Paint: fill faces, stroke edges, gap options (small/medium/large/custom paint stops at gaps)
-- [ ] Live Paint Selection tool (Shift+L): select faces/edges, recolour
-- [ ] Live Paint: expand to regular paths; release; merge adjacent same-fill faces on expand
-- [ ] Live Paint face/edge highlighting on hover with cursor feedback
-- [ ] Blob Brush tool (Shift+B): merged filled brush paths, fidelity/smoothness, keep selected
-- [ ] Blob Brush options: size, angle, roundness, pressure variation
-- [ ] Eraser tool (Shift+E): erase artwork, size/angle/roundness/pressure options
+- [x] Shaper tool: scribble to combine shapes, scribble across to delete region (slice 15; unit tests + illustrator-smoke)
+- [x] Shaper tool: edit recognised shape (move, resize, recolour face) (slice 15; unit tests + illustrator-smoke)
+- [x] Shape Builder tool (Shift+M): drag across faces to merge (slice 15; unit tests + illustrator-smoke)
+- [x] Shape Builder: Alt-click face/edge to delete; gap detection options (slice 15; unit tests + illustrator-smoke)
+- [x] Shape Builder: colour faces from current fill, pick colour from artwork (Alt in Illustrator; Shift+Alt here, Alt deletes) (slice 15; unit tests + illustrator-smoke)
+- [x] Live Paint Bucket (K): create Live Paint group from overlapping paths (slice 15; unit tests + illustrator-smoke)
+- [x] Live Paint: fill faces, stroke edges, gap options (small/medium/large/custom paint stops at gaps) (slice 15; unit tests + illustrator-smoke)
+- [x] Live Paint Selection tool (Shift+L): select faces/edges, recolour (slice 15; unit tests + illustrator-smoke)
+- [x] Live Paint: expand to regular paths; release; merge adjacent same-fill faces on expand (slice 15; unit tests + illustrator-smoke)
+- [x] Live Paint face/edge highlighting on hover with cursor feedback (slice 15; unit tests + illustrator-smoke)
+- [x] Blob Brush tool (Shift+B): merged filled brush paths, fidelity/smoothness, keep selected (slice 14; unit tests + illustrator-smoke)
+- [x] Blob Brush options: size, angle, roundness, pressure variation (slice 14; unit tests + illustrator-smoke)
+- [x] Eraser tool (Shift+E): erase artwork, size/angle/roundness/pressure options (slice 14; unit tests + illustrator-smoke)
 - [x] Scissors tool (C): cut path at anchor or segment point
-- [ ] Knife tool: freehand/straight cut through objects (Alt for straight)
-- [ ] Line Segment tool (\): drag, Shift constrain 45°, dialog click for length/angle/fill
-- [ ] Arc tool: click dialog (length axes, type open/closed, base axis, slope, fill)
-- [ ] Spiral tool: click dialog (radius, decay, segments, style)
-- [ ] Rectangular Grid tool: rows/columns, skew, use outside rectangle as frame
-- [ ] Polar Grid tool: concentric dividers, radial dividers, skew
-- [ ] Flare tool: centre, halo, rings, rays, path; edit flare components
+- [x] Knife tool: freehand/straight cut through objects (Alt for straight) (slice 14; unit tests + illustrator-smoke)
+- [x] Line Segment tool (\): drag, Shift constrain 45°, dialog click for length/angle/fill (slice 13; unit tests + illustrator-smoke)
+- [x] Arc tool: click dialog (length axes, type open/closed, base axis, slope, fill) (slice 13; unit tests + illustrator-smoke)
+- [x] Spiral tool: click dialog (radius, decay, segments, style) (slice 13; unit tests + illustrator-smoke)
+- [x] Rectangular Grid tool: rows/columns, skew, use outside rectangle as frame (slice 13; unit tests + illustrator-smoke)
+- [x] Polar Grid tool: concentric dividers, radial dividers, skew (slice 13; unit tests + illustrator-smoke)
+- [x] Flare tool: centre, halo, rings, rays, path; edit flare components (slice 13; unit tests + illustrator-smoke)
 - [x] Measure tool (§18) shared with drawing workflow — slice 8: measurePoints + panel two-selection readout + measure procedure
-- [ ] Width tool (§11 stroke widths) reachable from drawing tool group
-- [ ] Free Transform tool group (§14) reachable from drawing workflow
-- [ ] Drawing modes: Draw Normal, Draw Behind, Draw Inside (clipping container)
-- [ ] Draw Inside with selected object/group as container; exit restores mode
-- [ ] Touch/stylus drawing: pressure, tilt, rotation input where device provides it
-- [ ] Smart Guides while drawing: alignment, anchor, intersection, tangent hints (§23)
-- [ ] Snap to point/grid/pixel/glyph toggles honoured by every drawing tool
-- [ ] Constrain angle preference applied to Shift-constrained drawing
-- [ ] Preview of stroke/fill while drawing matches final appearance incl. brushes
+- [x] Width tool (§11 stroke widths) reachable from drawing tool group (slice 14; unit tests + illustrator-smoke)
+- [ ] Free Transform tool group (§14) reachable from drawing workflow (slice 14 partial: Warp/Reshape/Puppet in toolbar; Free Transform widget remains §14)
+- [x] Drawing modes: Draw Normal, Draw Behind, Draw Inside (clipping container) (slice 14; unit tests + illustrator-smoke)
+- [x] Draw Inside with selected object/group as container; exit restores mode (slice 14; unit tests + illustrator-smoke)
+- [ ] Touch/stylus drawing: pressure, tilt, rotation input where device provides it (slice 14 partial: pressure/tilt/rotation samples drive Blob/Eraser nib; pencil width variation remains)
+- [ ] Smart Guides while drawing: alignment, anchor, intersection, tangent hints (§23) (slice 14 partial: alignment/centre/anchor guides + snap; intersection/tangent hints remain)
+- [ ] Snap to point/grid/pixel/glyph toggles honoured by every drawing tool (slice 14 partial: point/grid/pixel/glyph-bounds snap honoured by pen/curvature; every-tool audit remains)
+- [x] Constrain angle preference applied to Shift-constrained drawing (slice 14; unit tests + illustrator-smoke)
+- [ ] Preview of stroke/fill while drawing matches final appearance incl. brushes (slice 14 partial: rubber-band + current-appearance inheritance; exact brush preview remains)
 
 ## 4. Shapes & Primitives
 
-- [ ] Rectangle tool (M): drag, Alt from centre, Shift square, click dialog W/H
-- [ ] Rounded Rectangle: corner radius dialog, arrow keys adjust radius while dragging
-- [ ] Ellipse tool (L): drag, Alt from centre, Shift circle, click dialog
-- [ ] Polygon tool: sides via arrow keys/dialog, radius, star inset n/a
-- [ ] Star tool: points, radius 1/2, Ctrl-drag inner radius, Alt straight sides
-- [ ] Live Shapes: rectangle corner widgets drag per-corner radius + corner type (round/inverted/chamfer)
-- [ ] Live Shapes: ellipse pie widget (start/end angle, Alt symmetric)
-- [ ] Live Shapes: polygon side-count widget + corner radius
-- [ ] Live Shapes: line length/angle widgets; transform widgets on shape
-- [ ] Live Shape properties in Properties/Transform panel (W/H, radii, angles, sides)
-- [ ] Convert Live Shape to regular path (Expand Shape) preserving appearance
-- [ ] Shape remains live after move/scale/rotate/reflect within transform rules
-- [ ] Rectangle/Ellipse/Polygon/Star creation honours current fill/stroke/appearance
-- [ ] Shape corner radius numeric entry per corner with link toggle
-- [ ] Arrow keys during shape drag: sides/points/radius increments per tool
-- [ ] Spacebar while dragging moves shape in progress
-- [ ] ~ (tilde) drag duplicates shape repeatedly along drag
-- [ ] Grid tools produce grouped lines with fill option (§3)
-- [ ] Primitive shapes round-trip to SVG as rect/circle/ellipse/polygon where exact (§26)
-- [ ] Shape bounds use preview bounds vs geometric bounds preference consistently
+- [x] Rectangle tool (M): drag, Alt from centre, Shift square, click dialog W/H (slice 13; unit tests + illustrator-smoke)
+- [x] Rounded Rectangle: corner radius dialog, arrow keys adjust radius while dragging (slice 13; unit tests + illustrator-smoke)
+- [x] Ellipse tool (L): drag, Alt from centre, Shift circle, click dialog (slice 13; unit tests + illustrator-smoke)
+- [x] Polygon tool: sides via arrow keys/dialog, radius, star inset n/a (slice 13; unit tests + illustrator-smoke)
+- [ ] Star tool: points, radius 1/2, Ctrl-drag inner radius, Alt straight sides (slice 13 partial: points + inner/outer radius dialog/panel; Ctrl-drag inner radius + Alt straight sides remain)
+- [ ] Live Shapes: rectangle corner widgets drag per-corner radius + corner type (round/inverted/chamfer) (slice 13 partial: per-corner radius/type in Shapes panel + server; canvas widget dragging remains)
+- [ ] Live Shapes: ellipse pie widget (start/end angle, Alt symmetric) (slice 13 partial: pie start/end in Shapes panel + server; canvas widget + Alt symmetric remain)
+- [ ] Live Shapes: polygon side-count widget + corner radius (slice 13 partial: sides + corner radius in Shapes panel + server; canvas widget remains)
+- [ ] Live Shapes: line length/angle widgets; transform widgets on shape (slice 13 partial: length/angle properties + rotation in Shapes panel; canvas transform widgets remain)
+- [x] Live Shape properties in Properties/Transform panel (W/H, radii, angles, sides) (slice 13; unit tests + illustrator-smoke)
+- [x] Convert Live Shape to regular path (Expand Shape) preserving appearance (slice 13; unit tests + illustrator-smoke)
+- [x] Shape remains live after move/scale/rotate/reflect within transform rules (slice 13; unit tests + illustrator-smoke)
+- [x] Rectangle/Ellipse/Polygon/Star creation honours current fill/stroke/appearance (slice 13; unit tests + illustrator-smoke)
+- [x] Shape corner radius numeric entry per corner with link toggle (slice 13; unit tests + illustrator-smoke)
+- [x] Arrow keys during shape drag: sides/points/radius increments per tool (slice 13; unit tests + illustrator-smoke)
+- [x] Spacebar while dragging moves shape in progress (slice 13; unit tests + illustrator-smoke)
+- [x] ~ (tilde) drag duplicates shape repeatedly along drag (slice 13; unit tests + illustrator-smoke)
+- [x] Grid tools produce grouped lines with fill option (§3) (slice 13; unit tests + illustrator-smoke)
+- [x] Primitive shapes round-trip to SVG as rect/circle/ellipse/polygon where exact (§26) (slice 13; unit tests + illustrator-smoke)
+- [ ] Shape bounds use preview bounds vs geometric bounds preference consistently (slice 13 partial: geometric/preview bounds engine + viewPrefs.usePreviewBounds + readout; shell-wide bounds consumers remain)
 
 ## 5. Selection & Path Editing
 
-- [ ] Selection tool (V): click, Shift-add, marquee, drag move, Alt-copy
-- [ ] Direct Selection tool (A): anchors, handles, segments; marquee partial selection
-- [ ] Group Selection tool: click selects group, repeated clicks ascend nesting
-- [ ] Magic Wand tool (Y): select by fill/stroke/opacity/blending with tolerance options
-- [ ] Lasso tool (Q): freeform selection of anchors/objects
-- [ ] Select menu: All, All on Active Artboard, Deselect, Reselect, Inverse
-- [ ] Select > Same: appearance, appearance attribute, blending mode, fill & stroke, fill colour, opacity, stroke colour, stroke weight, graphic style, shape, symbol instance, link block series
-- [ ] Select > Object: all text, point text, area text, brushes, clipping masks, stray points, direction handles
-- [ ] Select > Save Selection named sets; edit/delete saved selections
-- [ ] Selection highlights: anchor filled/hollow states, handle lines, segment highlight
-- [ ] Bounding box: resize handles, rotate outside corners, shear with Ctrl, flip by dragging past edge
-- [ ] Transform panel numeric X/Y/W/H/rotation/shear with reference point grid
-- [ ] Scale strokes & effects toggle honoured in bounding-box transforms
-- [ ] Move dialog (Enter): horizontal/vertical/distance/angle, copy button
-- [ ] Copy/paste: Paste, Paste in Front, Paste in Back, Paste in Place, Paste on All Artboards
-- [ ] Cut/copy preserves appearance, layers (paste remembers layers toggle)
-- [ ] Duplicate (Ctrl+D transform again) repeats last transform including copy
-- [ ] Delete anchor/segment/object semantics per selection type
-- [ ] Isolation-aware selection (§13) and lock/hide interplay
-- [ ] Lock selected / lock all above / unlock all; hide selected / show all
-- [ ] Lock/hide state shown in Layers panel and honoured by selection tools
-- [ ] Smart selection snapping: snap to anchor, path, intersection, centre, tangent
-- [ ] Highlight anchor points on mouse-over preference
-- [ ] Selection tolerance preference (px) for tools
-- [ ] Object selection by path only preference
-- [ ] Zoom to selection command
-- [ ] Find object by name (Layers search) selects and centres
+- [x] Selection tool (V): click, Shift-add, marquee, drag move, Alt-copy
+- [ ] Direct Selection tool (A): anchors, handles, segments; marquee partial selection (slice 11 partial: tool + anchor marquee/move/delete engine + server; canvas anchor dragging remains)
+- [x] Group Selection tool: click selects group, repeated clicks ascend nesting
+- [x] Magic Wand tool (Y): select by fill/stroke/opacity/blending with tolerance options
+- [x] Lasso tool (Q): freeform selection of anchors/objects
+- [x] Select menu: All, All on Active Artboard, Deselect, Reselect, Inverse
+- [x] Select > Same: appearance, appearance attribute, blending mode, fill & stroke, fill colour, opacity, stroke colour, stroke weight, graphic style, shape, symbol instance, link block series
+- [x] Select > Object: all text, point text, area text, brushes, clipping masks, stray points, direction handles
+- [x] Select > Save Selection named sets; edit/delete saved selections
+- [ ] Selection highlights: anchor filled/hollow states, handle lines, segment highlight (slice 11 partial: highlight engine + readout; renderer anchor states remain)
+- [ ] Bounding box: resize handles, rotate outside corners, shear with Ctrl, flip by dragging past edge (slice 11 partial: handle/resize/rotate/shear/flip maths + server; canvas handle dragging remains)
+- [x] Transform panel numeric X/Y/W/H/rotation/shear with reference point grid
+- [x] Scale strokes & effects toggle honoured in bounding-box transforms
+- [x] Move dialog (Enter): horizontal/vertical/distance/angle, copy button
+- [x] Copy/paste: Paste, Paste in Front, Paste in Back, Paste in Place, Paste on All Artboards
+- [x] Cut/copy preserves appearance, layers (paste remembers layers toggle)
+- [x] Duplicate (Ctrl+D transform again) repeats last transform including copy
+- [x] Delete anchor/segment/object semantics per selection type
+- [x] Isolation-aware selection (§13) and lock/hide interplay
+- [x] Lock selected / lock all above / unlock all; hide selected / show all
+- [x] Lock/hide state shown in Layers panel and honoured by selection tools
+- [ ] Smart selection snapping: snap to anchor, path, intersection, centre, tangent (slice 11 partial: anchor/centre/intersection/tangent/path snap engine + server; drag wiring remains)
+- [ ] Highlight anchor points on mouse-over preference (slice 11 partial: preference stored; hover rendering remains)
+- [x] Selection tolerance preference (px) for tools
+- [x] Object selection by path only preference
+- [x] Zoom to selection command
+- [x] Find object by name (Layers search) selects and centres
 - [ ] Edit > Edit Colors entry points (§8); Edit > Edit Original for placed files
-- [ ] Undo/Redo multi-level with named steps; redo invalidation semantics
+- [ ] Undo/Redo multi-level with named steps; redo invalidation semantics (slice 11 partial: named-step history engine; panel stacks unnamed)
 - [ ] History states survive save/reopen as document versions (§1)
 
 ## 6. Path Operations

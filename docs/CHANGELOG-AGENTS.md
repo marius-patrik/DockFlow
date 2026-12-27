@@ -2806,3 +2806,54 @@ Older entries: `docs/maintenance-log-archive.md`.
   validators, required markers, associated labels, error summary
   + focus-first-error on failed submit, port range explained;
   EN/CS/SK `formFieldRequired`/`formPortRange`; unit tests 5/5.
+- 2026-12-27: Vector slice 11 selection & path editing (parity
+  204→226/714): pure selection + selection-transform engines (Select
+  menu, Same/Object criteria, Magic Wand, marquee/lasso, group ascent,
+  saved selections, lock/hide, delete semantics, clipboard variants,
+  bounding-box/Transform-panel maths, smart snap, hit-test preferences,
+  named-step history), Direct/Group/Wand/Lasso tools + marquee/Alt-copy
+  + Select sidebar + shortcuts, 11 new `illustrator.*` procedures
+  auto-MCP; unit tests 17/17, illustrator smoke all ok.
+- 2026-12-27: Vector slice 12 file/home lifecycle (parity
+  226→253/714): intent presets + new-document spec (units incl.
+  ft/in/pica, artboard grid, colour mode, raster, preview, linked
+  bleed), template gallery + user templates, recents
+  pin/remove/clear/missing, open copy/read-only, save plans
+  (in-place/As/Copy, PDF-compatible/ICC/linked/font-subset notes),
+  autosave + recovery, close prompt, version snapshots/compare,
+  document info/setup, assign-vs-convert profiles, document fonts
+  + Find Font; File sidebar + dirty/read-only session wiring;
+  8 new `illustrator.*` procedures auto-MCP; unit tests 13/13.
+
+- 2026-12-27: Vector slice 13 live shapes + primitives (parity
+  253 → 273/714): `live` shape parameters (per-corner radius/type,
+  pie, star inner ratio, rotation), pure `shapes.ts` engine
+  (arc/spiral/grids/flare, drag modifiers, Expand Shape, exact SVG
+  elements), shape tools + Shapes sidebar, transform-stays-live,
+  `illustrator.createShape/dragShape/adjustShapeSpec/updateShape/
+  transformShape/expandShape/shapeProperties` auto-MCP; unit tests
+  8/8 + illustrator-smoke all ok.
+
+- 2026-12-27: Vector slice 14 drawing tools (parity 273 → 296/714):
+  pure `drawing.ts` engine (pen corner/smooth/Alt-break, continue +
+  close, add/delete/convert anchor, curvature fit/edit, pencil
+  fidelity/smoothness/edit-selected, smooth, path eraser, join,
+  knife freehand/straight, blob nib + merge, eraser hole/sections,
+  Draw Normal/Behind/Inside, snap/smart guides/constrain angle,
+  stylus nib); Pen/Curvature sessions with rubber-band overlay,
+  nine new tools + Drawing sidebar; 11 new `illustrator.*`
+  procedures auto-MCP; unit tests 13/13 + illustrator-smoke.
+
+- 2026-12-27: Vector slice 15 Shape Builder / Live Paint / Shaper
+  (parity 296 → 306/714): planar face subdivision engine
+  `live-paint.ts` (Clipper2 divide faces + split edges, gap
+  bridging small/medium/large/custom, face/edge paint + hit-test,
+  expand with merge-same-fill, release, Shape Builder
+  merge/delete/gap detection/colour-pick, Shaper scribble
+  combine/delete + edit recognised shape) on the group model
+  (`livePaint`/`shaper` specs, junk-repair normalisation,
+  evaluated rendering); Shape Builder (Shift+M) / Live Paint
+  Bucket (K) / Live Paint Selection (Shift+L) tools + Paint
+  sidebar + hover face/edge highlight; 12 new `illustrator.*`
+  procedures auto-MCP; unit tests 9/9 (44 expectations, real
+  Clipper2) + illustrator-smoke all ok.
