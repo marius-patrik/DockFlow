@@ -1,7 +1,7 @@
 import {
+  flattenSubpath,
   nodeBounds,
   nodeSubpaths,
-  flattenSubpath,
   translateNode,
   type VectorDocument,
   type VectorNode,
@@ -100,15 +100,10 @@ const entries = (doc: VectorDocument, nodeIds: string[], bounds: AlignBounds): E
     .map((node) => ({ node, rect: alignBounds(node, bounds) }));
 };
 
-const referenceRect = (
-  doc: VectorDocument,
-  list: Entry[],
-  options: AlignOptions,
-): Rect | null => {
+const referenceRect = (doc: VectorDocument, list: Entry[], options: AlignOptions): Rect | null => {
   if (list.length === 0) return null;
   if (options.target === 'artboard') {
-    const board =
-      doc.artboards.find((b) => b.id === options.artboardId) ?? doc.artboards[0];
+    const board = doc.artboards.find((b) => b.id === options.artboardId) ?? doc.artboards[0];
     return board ? { x: board.x, y: board.y, width: board.width, height: board.height } : null;
   }
   if (options.target === 'key-object') {
@@ -215,8 +210,7 @@ export function distributeObjects(
     return { ...applyMoves(doc, moves), gap: options.spacing };
   }
 
-  const reference =
-    options.target === 'artboard' ? referenceRect(doc, list, options) : null;
+  const reference = options.target === 'artboard' ? referenceRect(doc, list, options) : null;
   const spanStart = reference ? start(reference) : start(ordered[0].rect);
   const spanEnd = reference
     ? start(reference) + size(reference)
@@ -226,8 +220,7 @@ export function distributeObjects(
     const first = reference ? spanStart : start(ordered[0].rect) + size(ordered[0].rect) / 2;
     const last = reference
       ? spanEnd
-      : start(ordered[ordered.length - 1].rect) +
-        size(ordered[ordered.length - 1].rect) / 2;
+      : start(ordered[ordered.length - 1].rect) + size(ordered[ordered.length - 1].rect) / 2;
     const step = ordered.length > 1 ? (last - first) / (ordered.length - 1) : 0;
     ordered.forEach((entry, i) => {
       if (!reference && (i === 0 || i === ordered.length - 1)) return;

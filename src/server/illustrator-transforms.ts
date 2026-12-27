@@ -1,4 +1,10 @@
 import { z } from 'zod';
+import {
+  alignCatalogue,
+  alignObjects,
+  distributeObjects,
+  snapToPixelGrid,
+} from '../lib/illustrator/align-system';
 import { nodeBounds, normalizeDocument, type VectorDocument } from '../lib/illustrator/model';
 import {
   applyDialogTransform,
@@ -113,6 +119,50 @@ export const illustratorTransformProcedures = {
           };
         }
       }
+    }),
+  alignCatalogue: protectedProcedure
+    .input(z.object({}).optional())
+    .mutation(async () => alignCatalogue()),
+  alignOp: protectedProcedure
+    .input(
+      z.object({
+        document: documentInput,
+        nodeIds: z.array(id).max(500),
+        mode: z.enum(['align', 'distribute', 'pixel-snap']),
+        alignMode: z.enum(['left', 'centre-x', 'right', 'top', 'centre-y', 'bottom']).optional(),
+        axis: z.enum(['horizontal', 'vertical']).optional(),
+        by: z.enum(['centres', 'edges']).optional(),
+        spacing: num.optional(),
+        target: z.enum(['selection', 'key-object', 'artboard']).optional(),
+        keyNodeId: id.optional(),
+        artboardId: id.optional(),
+        bounds: z.enum(['geometric', 'preview', 'glyph']).optional(),
+        pixelGrid: z.boolean().optional(),
+      }),
+    )
+    .mutation(async ({ input }) => {
+      const document = doc(input);
+      const options = {
+        target: input.target,
+        keyNodeId: input.keyNodeId,
+        artboardId: input.artboardId,
+        bounds: input.bounds,
+        pixelGrid: input.pixelGrid,
+      };
+      if (input.mode === 'align') {
+        const result = alignObjects(document, input.nodeIds, input.alignMode ?? 'left', options);
+        return { ...result, gap: null };
+      }
+      if (input.mode === 'distribute') {
+        const result = distributeObjects(document, input.nodeIds, input.axis ?? 'horizontal', {
+          ...options,
+          by: input.by,
+          spacing: input.spacing,
+        });
+        return { ...result, reference: null };
+      }
+      const result = snapToPixelGrid(document, input.nodeIds);
+      return { ...result, reference: null, gap: null };
     }),
   transformHints: protectedProcedure
     .input(
