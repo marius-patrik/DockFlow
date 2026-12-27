@@ -556,8 +556,12 @@ UX-fix screenshot sets (`profile-*.png`, `ux-*.png`, `toolbar-*.png`,
   and the repo's prefix style; Database Create table prefills
   `new_table` uniquified against the schema. Suggestions are
   selected on focus so typing replaces them, with a localised hint —
-  unit tests 14/14. Remaining: numeric-input adoption beyond
-  Settings.)
+  unit tests 14/14. Phase 34, docs/plans/ux-phase34.md: the phase
+  32 control is now the shared `NumericInput` component (Settings
+  delegates); adopted in the database-connection and SSH-host port
+  fields (only valid clamped ports commit) and the Document Insert
+  Table columns/rows/width fields (clearing no longer writes 0) —
+  unit tests 4/4. Remaining: the long tail of panel numeric fields.)
 - [ ] **P1** Multi-step flows show progress, allow back without loss,
   summarise before commit.
 - [ ] **P2** Inline AI assist in long text fields (opt-in) with diff
