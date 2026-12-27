@@ -3533,3 +3533,19 @@ Older entries: `docs/maintenance-log-archive.md`.
   passing through raw. Smoke slice-31 wiring check added (57/57);
   unit github-i18n + i18n-parity 10/10. Remaining deep surfaces
   annotated in parity; box stays open. Parity 170/176, 6 open.
+- 2026-12-27: Repository parity slice 32 — i18n Insights/Packages/
+  Releases surfaces (`repository.insights/packages/releases.*`,
+  +125 keys, 840 total, parity-gated): Insights pulse/commit
+  activity/code frequency/contributors/participation/punch card
+  (day names localised, busiest-day name mapped back through
+  PUNCH_CARD_DAYS)/traffic/popular content/referrers/fork network;
+  Packages scope/type/search/summary/empty states, visibility
+  badges, version state, delete/restore package + version with
+  confirm; Releases list/detail badges, published/created, assets +
+  downloads, tag comparison, create/edit dialog, explicit
+  success/failure toast pairs replacing English-derived
+  `${title} failed`. Server unavailable notes, package types,
+  tags and user content stay untranslated. Smoke slice-32 wiring
+  check added (58/58); unit github-i18n + i18n-parity 11/11.
+  Remaining deep surfaces annotated in parity; box stays open.
+  Parity 170/176, 6 open.
