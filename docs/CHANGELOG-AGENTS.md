@@ -1006,3 +1006,12 @@ Older entries: `docs/maintenance-log-archive.md`.
   Contract `docs/plans/ux-phase7.md`; §17 box annotated partial
   (OTP paste awaits an OTP flow; headless screenshot pending).
   Client-only, hard-reload after merge.
+- 2026-12-27: VS Code parity slice 8 (pinned tabs + recently-closed):
+  Dockview PinnedTabs enabled generally, `editor.pinnedTabSizing`
+  normal/compact theme-managed setting, pin/unpin + reopen-closed in
+  tab context menu (customisable ids), `window.toggle-pin-tab` /
+  `window.reopen-closed` (mod+shift+t) commands, bulk-close spares
+  pinned, persisted closed-editor stack. Pure `src/lib/pinned-tabs.ts`
+  unit tests 6/6 (+preview 8/8), Biome formatted (pre-existing
+  warnings), bun build ok; full tsc shows only pre-existing errors in
+  untouched files. Client-only, hard-reload after merge.

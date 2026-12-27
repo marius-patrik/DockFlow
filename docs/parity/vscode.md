@@ -138,7 +138,7 @@
 - [ ] Merge editor: 3-way merge UI, accept current/incoming/both, conflict navigation
 - [ ] Notebook editor (.ipynb): cells, run, outputs, kernel picker — framework level
 - [ ] Hex editor / binary file handling, large file optimisations warning
-- [ ] Readonly editors, preview editors (italic tab), pinned editors — preview editors landed 2026-12-27 (`editor.previewTabs`); readonly + pinned editors remain
+- [ ] Readonly editors, preview editors (italic tab), pinned editors — preview editors landed 2026-12-27 (`editor.previewTabs`); pinned editors landed 2026-12-27 (Dockview PinnedTabs, `editor.pinnedTabSizing` normal/compact, pin glyph in close slot, bulk-close spares pinned, pinning ends preview); readonly editors remain
 - [ ] Editor decorations API surface for extensions (gutter icons, inline text, overview ruler)
 - [ ] Overview ruler: errors/warnings/find matches/cursor markers right edge
 - [ ] Scroll behaviour: smooth scrolling, scroll beyond last line, mouse wheel zoom (Ctrl+wheel option), fast scroll sensitivity
@@ -147,14 +147,14 @@
 ## 6. Tabs & editor groups
 
 - [ ] Tab bar: 35px height, rounded pill tabs (28px, 6px radius), active pill editor background, inactive transparent dimmed
-- [ ] Tab close X on hover/active, dirty dot replaces X, middle-click close, pin tab (compact pinned area)
+- [ ] Tab close X on hover/active, dirty dot replaces X, middle-click close, pin tab (compact pinned area) — pin tab landed 2026-12-27 (context menu + `window.toggle-pin-tab` command, compact sizing setting); middle-click close remains
 - [x] Preview tab italic title, preview replaced on next open, double-click/ edit makes permanent — 2026-12-27 general `editor.previewTabs` setting (theme-managed, VS Code profile enables as data): single preview slot, clean preview replaced on next open, dirty preview never auto-closed, italic tab (`data-preview-tab`), double-click file/tab, edit, or tab context-menu Keep Open makes permanent; pure `src/lib/preview-tabs.ts` unit-tested 8/8
 - [ ] Tab icons from file icon theme, label with path disambiguation for same-name files
 - [ ] Tab sizing options: fit/shrink/fixed, wrap tabs option, tab height density option
 - [ ] Editor groups: split right/down/left/up (Ctrl+\), drag tab to split/move between groups, group focus navigation
 - [ ] Group layout presets (2 columns, 3 columns, grid 2x2, etc.) via View > Editor Layout
-- [ ] Tab context menu: close, close others/right/saved, pin, split, copy path, reveal, reopen closed
-- [ ] Recently closed editors reopen (Ctrl+Shift+T)
+- [ ] Tab context menu: close, close others/right/saved, pin, split, copy path, reveal, reopen closed — close/others/right/pin/split/reopen-closed landed 2026-12-27; close-saved, copy path, reveal remain
+- [x] Recently closed editors reopen (Ctrl+Shift+T) — 2026-12-27 general: explicit editor closes (tab X, Close, Close others/right, mod+w) push onto a persisted recently-closed stack (cap 20, preview auto-close excluded); `window.reopen-closed` (mod+shift+t, rebindable) + tab context-menu entry reopen the newest not-already-open path as a permanent tab; pure `src/lib/pinned-tabs.ts` unit-tested
 - [ ] Working files MRU quick open (Ctrl+Tab switcher with preview)
 - [ ] Tab bar actions right: split editor, more actions (ellipsis), layout controls
 - [ ] Breadcrumbs row under tabs, editor title actions per file type (preview, run, split)

@@ -213,3 +213,16 @@ Nothing installed by this plan; picks needed before slices 3/11.
   make permanent. Pure decision logic `src/lib/preview-tabs.ts`,
   unit-tested. Remaining slice 8: pinned tabs, tab sizing/wrap,
   group layout presets, recently-closed reopen.
+- 2026-12-27: pinned tabs + recently-closed reopen as general
+  customisation (slice 8): Dockview PinnedTabs enabled for every
+  profile (pinned first in group, flag serialises with layout),
+  `editor.pinnedTabSizing` normal/compact theme-managed setting,
+  tab context-menu Pin/Unpin + Reopen closed editor (both
+  customisable via context-menu layer), `window.toggle-pin-tab` and
+  `window.reopen-closed` (mod+shift+t) commands, pin glyph in the
+  close slot, Close others/right spare pinned tabs, pinning ends
+  preview state. Explicit editor closes push a persisted
+  recently-closed stack (cap 20; preview auto-close excluded).
+  Pure bookkeeping `src/lib/pinned-tabs.ts`, unit-tested 6/6.
+  Remaining slice 8: tab sizing/wrap, group layout presets, MRU
+  Ctrl+Tab switcher, middle-click close.
