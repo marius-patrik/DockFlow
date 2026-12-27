@@ -241,6 +241,57 @@ export const musicAcquisitions = pgTable('music_acquisitions', {
   updatedAt: timestamp('updated_at', { withTimezone: true }).notNull().defaultNow(),
 });
 
+/** Video library (slice 3): scanned items + watch state per account. */
+export const videoLibraryItems = pgTable('video_library_items', {
+  id: serial('id').primaryKey(),
+  userId: text('user_id')
+    .notNull()
+    .references(() => user.id, { onDelete: 'cascade' }),
+  path: text('path').notNull(),
+  title: text('title').notNull(),
+  kind: text('kind').notNull().default('other'),
+  year: integer('year'),
+  season: integer('season'),
+  episode: integer('episode'),
+  durationSec: integer('duration_sec'),
+  sizeBytes: integer('size_bytes'),
+  container: text('container'),
+  videoCodec: text('video_codec'),
+  width: integer('width'),
+  height: integer('height'),
+  tags: jsonb('tags').notNull().default({}),
+  watched: boolean('watched').notNull().default(false),
+  favourite: boolean('favourite').notNull().default(false),
+  rating: integer('rating').notNull().default(0),
+  playCount: integer('play_count').notNull().default(0),
+  positionSec: integer('position_sec').notNull().default(0),
+  lastPlayedAt: timestamp('last_played_at', { withTimezone: true }),
+  missing: boolean('missing').notNull().default(false),
+  createdAt: timestamp('created_at', { withTimezone: true }).notNull().defaultNow(),
+  updatedAt: timestamp('updated_at', { withTimezone: true }).notNull().defaultNow(),
+});
+export const videoPlaylists = pgTable('video_playlists', {
+  id: serial('id').primaryKey(),
+  userId: text('user_id')
+    .notNull()
+    .references(() => user.id, { onDelete: 'cascade' }),
+  name: text('name').notNull(),
+  itemIds: jsonb('item_ids').notNull().default([]),
+  smartRules: jsonb('smart_rules'),
+  createdAt: timestamp('created_at', { withTimezone: true }).notNull().defaultNow(),
+  updatedAt: timestamp('updated_at', { withTimezone: true }).notNull().defaultNow(),
+});
+export const videoBookmarks = pgTable('video_bookmarks', {
+  id: serial('id').primaryKey(),
+  userId: text('user_id')
+    .notNull()
+    .references(() => user.id, { onDelete: 'cascade' }),
+  path: text('path').notNull(),
+  positionSec: integer('position_sec').notNull(),
+  name: text('name').notNull().default(''),
+  createdAt: timestamp('created_at', { withTimezone: true }).notNull().defaultNow(),
+});
+
 export * from './browser-schema';
 export * from './clipboard-schema';
 export * from './document-schema';

@@ -6,6 +6,7 @@ import { z } from 'zod';
 import { auth } from './auth';
 import { hasHostAccess } from './host-access';
 import { hostProcedure, protectedProcedure, t } from './procedure';
+import { videoLibraryProcedures } from './video-library';
 import { assertWorkspacePathAllowed, resolveWorkspacePath } from './workspace-path';
 
 /**
@@ -646,6 +647,7 @@ async function openSession(
 }
 
 export const videoRouter = t.router({
+  ...videoLibraryProcedures,
   capabilities: protectedProcedure.query(async () => {
     const [version, encoders] = await Promise.all([
       run([FFMPEG, '-version'], 10_000),
