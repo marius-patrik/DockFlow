@@ -11,13 +11,13 @@ export interface FileNestingPattern {
 
 /** VS Code's default nesting patterns in Dockflow's text form. */
 export const DEFAULT_FILE_NESTING_PATTERNS =
-  '*.ts = ${capture}.js, ${capture}.d.ts, ${capture}.js.map; ' +
-  '*.js = ${capture}.js.map, ${capture}.min.js, ${capture}.d.ts; ' +
-  '*.jsx = ${capture}.js; *.tsx = ${capture}.ts; ' +
+  `*.ts = \${capture}.js, \${capture}.d.ts, \${capture}.js.map; ` +
+  `*.js = \${capture}.js.map, \${capture}.min.js, \${capture}.d.ts; ` +
+  `*.jsx = \${capture}.js; *.tsx = \${capture}.ts; ` +
   'tsconfig.json = tsconfig.*.json; ' +
   'package.json = package-lock.json, yarn.lock, pnpm-lock.yaml, bun.lockb; ' +
-  '*.css = ${capture}.css.map; *.scss = ${capture}.css; ' +
-  '*.sass = ${capture}.css; *.less = ${capture}.css';
+  `*.css = \${capture}.css.map; *.scss = \${capture}.css; ` +
+  `*.sass = \${capture}.css; *.less = \${capture}.css`;
 
 export function parseFileNestingPatterns(value: unknown): FileNestingPattern[] {
   if (typeof value !== 'string') return [];

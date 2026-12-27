@@ -35,7 +35,7 @@ describe('explorer.fileNesting', () => {
     expect(patterns.length).toBe(10);
     expect(patterns[0]).toEqual({
       parent: '*.ts',
-      children: ['${capture}.js', '${capture}.d.ts', '${capture}.js.map'],
+      children: [`\${capture}.js`, `\${capture}.d.ts`, `\${capture}.js.map`],
     });
     expect(parseFileNestingPatterns('nonsense; *.a=')).toEqual([]);
     expect(parseFileNestingPatterns(42)).toEqual([]);
@@ -67,7 +67,7 @@ describe('explorer.fileNesting', () => {
   });
 
   test('a parent never adopts itself and custom patterns apply', () => {
-    const patterns = parseFileNestingPatterns('*.test.ts = ${capture}.snap');
+    const patterns = parseFileNestingPatterns(`*.test.ts = \${capture}.snap`);
     const roots = nestFileEntries([file('a.test.ts'), file('a.snap'), file('b.ts')], patterns);
     expect(roots.map((root) => root.entry.name)).toEqual(['a.test.ts', 'b.ts']);
     expect(roots[0]?.nested.map((child) => child.entry.name)).toEqual(['a.snap']);

@@ -48,16 +48,14 @@ export function nestFileEntries<T extends NestableEntry>(
       for (const sibling of entries) {
         if (sibling === entry || sibling.type !== 'file' || parentOf.has(sibling)) continue;
         const matches = pattern.children.some((child) => {
-          const expanded = child.split('${capture}').join(capture);
+          const expanded = child.split(`\${capture}`).join(capture);
           return globCapture(expanded, sibling.name) !== null;
         });
         if (matches) parentOf.set(sibling, entry);
       }
     }
   }
-  const nodeOf = new Map<T, NestedEntry<T>>(
-    entries.map((entry) => [entry, { entry, nested: [] }]),
-  );
+  const nodeOf = new Map<T, NestedEntry<T>>(entries.map((entry) => [entry, { entry, nested: [] }]));
   const roots: NestedEntry<T>[] = [];
   for (const entry of entries) {
     const node = nodeOf.get(entry);
