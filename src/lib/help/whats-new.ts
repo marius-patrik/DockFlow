@@ -16,6 +16,12 @@ export const WHATS_NEW: WhatsNewEntry[] = [
   {
     date: '2026-12-27',
     title:
+      'Display zones: split the viewport into virtual monitors (halves, thirds, quadrants, main + side) from the window overview, snap windows to a zone, and move them between zones with mod+alt+shift+[ / ] keeping their relative position and size',
+    surface: 'Window manager',
+  },
+  {
+    date: '2026-12-27',
+    title:
       'Layout presets: save the current window arrangement from the window overview (or the command palette), then re-apply, rename or delete it any time — each preset card shows a mini-map of the saved layout',
     surface: 'Window manager',
   },

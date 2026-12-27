@@ -1,6 +1,6 @@
 # Desktop tiling + floating windows — plan & contract
 
-Status: slices 1–7 built (2026-12-27). Patrik: "make the tiling work like
+Status: slices 1–8 built (2026-12-27). Patrik: "make the tiling work like
 a proper desktop" + clarification: **first-class tiling AND first-class
 floating — both peers, neither a fallback.**
 
@@ -178,5 +178,13 @@ groups/floating/serialisation compatibility; a WM library for floating
    layout restored), rename/delete; overview preset cards with
    mini-maps + save button, `window.save-layout-preset` /
    `window.apply-layout-preset-1..9` commands (rebindable).
-8. Next: multi-monitor/Tauri native window parity when desktop
+8. **This slice**: display zones (`display-zones.ts`) — virtual
+   monitors inside the viewport (single/halves/thirds/quadrants/
+   main+side, persisted in windows meta, overview picker). Floating
+   windows snap to a zone (`window.snap-to-display-1..4`) and move
+   between zones preserving relative position/size
+   (`window.move-to-next/previous-display`, mod+alt+shift+[/]);
+   tiled windows snap-float into the adjacent zone. This is the
+   multi-monitor move semantic ahead of native displays.
+9. Next: multi-monitor/Tauri native window parity when desktop
    build lands.

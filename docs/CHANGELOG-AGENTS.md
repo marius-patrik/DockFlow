@@ -4874,3 +4874,9 @@ Older entries: `docs/maintenance-log-archive.md`.
   overview mini-map cards, `window.save-layout-preset` /
   `apply-layout-preset-1..9` commands, EN/CS/SK); unit
   window-manager 4 new tests (44/44). Client-only.
+- 2026-12-27 desktop tiling slice 8: display zones
+  (`display-zones.ts` engine + meta, single/halves/thirds/quadrants/
+  main+side virtual monitors, snap-to-display-1..4 +
+  move-to-next/previous-display mod+alt+shift+[/] preserving
+  relative geometry, overview picker, EN/CS/SK); unit
+  window-manager 4 new tests (48/48). Client-only.
