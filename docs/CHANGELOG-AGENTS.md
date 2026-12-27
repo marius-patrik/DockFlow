@@ -2888,3 +2888,12 @@ Older entries: `docs/maintenance-log-archive.md`.
   be chosen first) and shows the connected host. Unit tests 5/5 new
   (`github-enterprise`), github smoke wiring check. Enterprise
   deep-link routing and provider-token connections remain github.com.
+- 2026-12-27: strict-plus exactOptionalPropertyTypes server slice:
+  new `omitUndefined` helper strips explicit-undefined keys at
+  Octokit and image/kicad/illustrator server boundaries; image,
+  kicad and illustrator model interfaces widened to
+  `?: T | undefined` for zod-produced data. Also fixed a JSX
+  fragment syntax error in ImagePanel that masked diagnostics.
+  Measured 648 → 460, baseline shrunk 521 → 460. Remaining mass:
+  pre-existing non-flag errors (i18n duplicate keys, sheet parser,
+  diagram editor, github unknown payloads) plus client prop sites.

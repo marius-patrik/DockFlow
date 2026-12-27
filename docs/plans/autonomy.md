@@ -150,7 +150,14 @@ checklists, ADR discipline, MCP app API, watchdog self-recovery.
    vendor slice 2026-12-27: optional props callers pass as `undefined`
    widened to `?: T | undefined` in hairline/react-bits (+ ToolbarAction
    / TooltipOptions), measured 864 → 521 diagnostics on the branch.
-   Remaining baselines 2026-12-27: exactOptionalPropertyTypes 521,
+   Server-boundary slice 2026-12-27: `omitUndefined`
+   (`src/lib/omit-undefined.ts`) strips explicit-undefined keys at
+   Octokit/image/kicad/illustrator call boundaries, and the image,
+   kicad and illustrator model interfaces accept `?: T | undefined`
+   for zod-produced data; measured 648 → 460 on current main (the
+   count had regrown past the 521 baseline with new slices, and a
+   JSX syntax error in ImagePanel had been masking diagnostics).
+   Remaining baselines 2026-12-27: exactOptionalPropertyTypes 460,
    noUncheckedIndexedAccess 13,286.
 4. **Type-aware lint + import boundaries** (typescript-eslint
    type-checked rules / boundary plugin) alongside Biome; Biome stays
