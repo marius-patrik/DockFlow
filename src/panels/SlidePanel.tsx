@@ -54,6 +54,7 @@ import {
   shapeToSvgPicture,
   slidesPayload,
 } from '@/lib/slide-clipboard';
+import { groupMemberIds, makeGalleryShape } from '@/lib/slide-drawing';
 import { shouldOfferRecovery } from '@/lib/slide-file';
 import { stepFontSize } from '@/lib/slide-font';
 import {
@@ -124,6 +125,7 @@ export function SlidePanel() {
   const [baseUpdatedAt, setBaseUpdatedAt] = useState<string | undefined>();
   const [slideIndex, setSlideIndex] = useState(0);
   const [selectedId, setSelectedId] = useState<string | null>(null);
+  const [selectedIds, setSelectedIds] = useState<string[]>([]);
   const [editingId, setEditingId] = useState<string | null>(null);
   const [dirty, setDirty] = useState(false);
   const [recovery, setRecovery] = useState<SlideDeck | null>(null);
@@ -150,7 +152,7 @@ export function SlidePanel() {
   deckRef.current = deck;
   const dragRef = useRef<{
     id: string;
-    mode: 'move' | 'resize';
+    mode: 'move' | 'resize' | 'rotate';
     startX: number;
     startY: number;
     orig: SlideShape;
@@ -599,6 +601,16 @@ export function SlidePanel() {
       }),
     );
 
+  const insertGalleryShape = (preset: string) => {
+    const shape = makeGalleryShape(preset, deckRef.current.theme);
+    addShape(shape);
+    setSelectedIds([shape.id]);
+  };
+  const selectShapes = (ids: string[]) => {
+    setSelectedIds(ids);
+    setSelectedId(ids[ids.length - 1] ?? null);
+  };
+
   const doExport = async () => {
     const result = await exportPptx.mutateAsync({ deck });
     const bytes = Uint8Array.from(atob(result.dataBase64), (c) => c.charCodeAt(0));
@@ -1037,7 +1049,7 @@ export function SlidePanel() {
 
   const scale = canvasWidth / deck.widthIn;
   const snap = (v: number) => (showGrid ? Math.round(v * 10) / 10 : v);
-  const onPointerDown = (e: React.PointerEvent, shape: SlideShape, mode: 'move' | 'resize') => {
+  const onPointerDown = (e: React.PointerEvent, shape: SlideShape, mode: 'move' | 'resize' | 'rotate') => {
     e.stopPropagation();
     if (painter && mode === 'move') {
       mutateShape(shape.id, applyFormat(shape, painter.paint));
@@ -1052,6 +1064,15 @@ export function SlidePanel() {
       setSelectedId(copy.id);
       dragRef.current = { id: copy.id, mode, startX: e.clientX, startY: e.clientY, orig: copy };
     } else {
+      if (e.shiftKey && mode === 'move') {
+        setSelectedIds((prev) =>
+          prev.includes(shape.id) ? prev.filter((id) => id !== shape.id) : [...prev, shape.id],
+        );
+        setSelectedId(shape.id);
+        return;
+      }
+      const members = groupMemberIds(slide.shapes, shape.id);
+      setSelectedIds(members);
       setSelectedId(shape.id);
       if (shape.locked) return;
       dragRef.current = { id: shape.id, mode, startX: e.clientX, startY: e.clientY, orig: shape };
@@ -1074,10 +1095,25 @@ export function SlidePanel() {
                         ...sh,
                         ...(drag.mode === 'move'
                           ? { x: snap(drag.orig.x + dx), y: snap(drag.orig.y + dy) }
-                          : {
-                              w: Math.max(0.2, snap(drag.orig.w + dx)),
-                              h: Math.max(0.15, snap(drag.orig.h + dy)),
-                            }),
+                          : drag.mode === 'rotate'
+                            ? {
+                                rotation:
+                                  Math.round(
+                                    ((Math.atan2(
+                                      ev.clientY -
+                                        (drag.startY + (drag.orig.h / 2) * scale + 24),
+                                      ev.clientX - drag.startX,
+                                    ) *
+                                      180) /
+                                      Math.PI +
+                                      90) %
+                                      360,
+                                  ) || 0,
+                              }
+                            : {
+                                w: Math.max(0.2, snap(drag.orig.w + dx)),
+                                h: Math.max(0.15, snap(drag.orig.h + dy)),
+                              }),
                       }
                     : sh,
                 ),
@@ -1540,6 +1576,10 @@ export function SlidePanel() {
             }));
         }}
         onReplaceAll={(query, replacement) => mutate(replaceSlideText(deck, query, replacement))}
+        selectedIds={selectedIds}
+        onShapes={(shapes) => mutateSlide((s) => ({ ...s, shapes }))}
+        onInsertShape={insertGalleryShape}
+        onSelectShapes={selectShapes}
         deckId={deckId}
         onReplaceDeck={(next) => mutate(next)}
         onOpenPresentation={(id) => void openDeck(id)}

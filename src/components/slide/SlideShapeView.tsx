@@ -1,4 +1,5 @@
 import type { CSSProperties } from 'react';
+import { fillCss, galleryShape, shapeEffectCss, shapeTransform3d } from '@/lib/slide-drawing';
 import { characterCss } from '@/lib/slide-font';
 import type { SlideShape } from '@/lib/slide-model';
 import {
@@ -165,7 +166,7 @@ export interface SlideShapeViewProps {
   editing?: boolean;
   interactive?: boolean;
   style?: CSSProperties;
-  onPointerDown?: (e: React.PointerEvent, shape: SlideShape, mode: 'move' | 'resize') => void;
+  onPointerDown?: (e: React.PointerEvent, shape: SlideShape, mode: 'move' | 'resize' | 'rotate') => void;
   onDoubleClick?: (shape: SlideShape) => void;
   onTextChange?: (shape: SlideShape, text: string) => void;
   onShapePatch?: (shape: SlideShape, patch: Partial<SlideShape>) => void;
@@ -243,6 +244,7 @@ export function SlideShapeView(props: SlideShapeViewProps) {
     ...(textAlignCss(shape) as CSSProperties),
     lineHeight: lineSpacingCss(shape, fontScale),
   };
+  const clipPath = galleryShape(shape.geometry)?.clip ?? CLIP_PATHS[shape.kind];
   const justify =
     shape.valign === 'middle' ? 'center' : shape.valign === 'bottom' ? 'flex-end' : 'flex-start';
   const content = (
@@ -288,11 +290,42 @@ export function SlideShapeView(props: SlideShapeViewProps) {
           <ParagraphText shape={shape} fontScale={fontScale} />
         </div>
       ) : null}
+      {shape.kind === 'line' && (
+        <svg className="absolute inset-0 h-full w-full overflow-visible" aria-hidden="true">
+          <defs>
+            <marker id={`arrow-end-${shape.id}`} markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto">
+              <path d="M0 0 L7 3 L0 6 Z" fill={shape.lineColor === 'transparent' ? shape.color : shape.lineColor} />
+            </marker>
+            <marker id={`arrow-start-${shape.id}`} markerWidth="8" markerHeight="8" refX="1" refY="3" orient="auto">
+              <path d="M7 0 L0 3 L7 6 Z" fill={shape.lineColor === 'transparent' ? shape.color : shape.lineColor} />
+            </marker>
+          </defs>
+          <line
+            x1="0"
+            y1="50%"
+            x2="100%"
+            y2="50%"
+            stroke={shape.lineColor === 'transparent' ? shape.color : shape.lineColor}
+            strokeWidth={shape.lineWidth}
+            strokeDasharray={shape.dash === 'solid' ? undefined : shape.dash === 'dot' || shape.dash === 'roundDot' ? '0.1 4' : shape.dash === 'dashDot' ? '8 3 1 3' : '10 4'}
+            strokeLinecap={shape.lineCap === 'flat' ? 'butt' : shape.lineCap}
+            markerStart={shape.arrowStart !== 'none' ? `url(#arrow-start-${shape.id})` : undefined}
+            markerEnd={shape.arrowEnd !== 'none' ? `url(#arrow-end-${shape.id})` : undefined}
+          />
+        </svg>
+      )}
       {selected && interactive && !shape.locked && (
-        <div
-          className="absolute -right-1.5 -bottom-1.5 h-3 w-3 cursor-nwse-resize rounded-sm bg-[var(--ring)]"
-          onPointerDown={(e) => props.onPointerDown?.(e, shape, 'resize')}
-        />
+        <>
+          <div
+            className="absolute -top-7 left-1/2 h-3.5 w-3.5 -translate-x-1/2 cursor-grab rounded-full border-2 border-[var(--ring)] bg-background"
+            aria-label="Rotate shape"
+            onPointerDown={(e) => props.onPointerDown?.(e, shape, 'rotate')}
+          />
+          <div
+            className="absolute -right-1.5 -bottom-1.5 h-3 w-3 cursor-nwse-resize rounded-sm bg-[var(--ring)]"
+            onPointerDown={(e) => props.onPointerDown?.(e, shape, 'resize')}
+          />
+        </>
       )}
     </>
   );
@@ -301,26 +334,26 @@ export function SlideShapeView(props: SlideShapeViewProps) {
     top: pct(shape.y, props.deckHeightIn),
     width: pct(shape.w, props.deckWidthIn),
     height: pct(autoFitHeightIn(shape), props.deckHeightIn),
-    transform: `rotate(${shape.rotation}deg) scale(${shape.flipH ? -1 : 1}, ${shape.flipV ? -1 : 1})`,
-    background:
-      shape.kind === 'image' ||
-      shape.kind === 'text' ||
-      shape.kind === 'table' ||
-      shape.kind === 'chart'
-        ? 'transparent'
-        : shape.fill,
+    transform: `rotate(${shape.rotation}deg) scale(${shape.flipH ? -1 : 1}, ${shape.flipV ? -1 : 1})${shapeTransform3d(shape)}`,
+    ...(shape.kind === 'image' ||
+    shape.kind === 'text' ||
+    shape.kind === 'table' ||
+    shape.kind === 'chart' ||
+    shape.kind === 'line'
+      ? { background: 'transparent' }
+      : fillCss(shape)),
     border:
-      shape.lineColor !== 'transparent' && !CLIP_PATHS[shape.kind]
-        ? `${shape.lineWidth}px ${shape.dash === 'dot' ? 'dotted' : shape.dash} ${shape.lineColor}`
-        : shape.kind === 'line'
-          ? undefined
-          : undefined,
-    borderTop:
-      shape.kind === 'line'
-        ? `${shape.lineWidth}px ${shape.dash === 'dot' ? 'dotted' : shape.dash} ${shape.lineColor === 'transparent' ? shape.color : shape.lineColor}`
+      shape.lineColor !== 'transparent' && shape.kind !== 'line' && !clipPath
+        ? `${shape.lineWidth}px ${shape.dash === 'dot' || shape.dash === 'roundDot' ? 'dotted' : shape.dash === 'solid' ? 'solid' : 'dashed'} ${shape.lineColor}`
         : undefined,
-    borderRadius: shape.kind === 'ellipse' ? '50%' : undefined,
-    clipPath: CLIP_PATHS[shape.kind],
+    borderRadius:
+      shape.kind === 'ellipse' || shape.geometry === 'ellipse' || shape.geometry === 'flowChartConnector'
+        ? '50%'
+        : shape.geometry.includes('round') || shape.geometry === 'flowChartTerminator' || shape.geometry === 'can' || shape.geometry === 'cloud' || shape.geometry === 'cloudCallout' || shape.geometry === 'wedgeEllipseCallout'
+          ? '18% / 28%'
+          : undefined,
+    clipPath,
+    ...(shapeEffectCss(shape) as CSSProperties),
     opacity: shape.hidden ? 0.35 : shape.opacity,
     outline: selected ? '2px solid var(--ring)' : undefined,
     cursor: interactive

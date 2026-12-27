@@ -2,6 +2,7 @@ import { useId, useState } from 'react';
 import { ColorPicker } from '@/components/ColorPicker';
 import { NumericInput } from '@/components/NumericInput';
 import { PanelSidebar } from '@/components/PanelSidebar';
+import { SlideDrawingSection } from '@/components/slide/SlideDrawingSection';
 import { SlideFileSection } from '@/components/slide/SlideFileSection';
 import { SlideFontSection } from '@/components/slide/SlideFontSection';
 import { SlideParagraphSection } from '@/components/slide/SlideParagraphSection';
@@ -85,6 +86,10 @@ export interface SlideInspectorProps {
   onTransitionToAll: () => void;
   onArrange: (mode: ArrangeMode) => void;
   onAlign: (mode: AlignMode) => void;
+  selectedIds: string[];
+  onShapes: (shapes: SlideShape[]) => void;
+  onInsertShape: (preset: string) => void;
+  onSelectShapes: (ids: string[]) => void;
   onReplaceAll: (query: string, replacement: string) => void;
   deckId: number | null;
   onReplaceDeck: (deck: SlideDeck) => void;
@@ -292,6 +297,17 @@ export function SlideInspector(props: SlideInspectorProps) {
         />
       </section>
 
+      <SlideDrawingSection
+        deck={deck}
+        slide={slide}
+        selected={selected}
+        selectedIds={props.selectedIds}
+        onShape={props.onShape}
+        onShapes={props.onShapes}
+        onInsertShape={props.onInsertShape}
+        onSelectShapes={props.onSelectShapes}
+        onArrange={props.onArrange}
+      />
       {selected ? (
         <section className="flex flex-col gap-2 border-t pt-3">
           <h3 className="font-medium capitalize">{selected.name || selected.kind}</h3>
@@ -433,37 +449,7 @@ export function SlideInspector(props: SlideInspectorProps) {
                 <option value="bottom">Bottom</option>
               </select>
             </Field>
-            <Field label="Dash">
-              <select
-                className={inputClass}
-                value={selected.dash}
-                onChange={(e) => shape({ dash: e.target.value as SlideShape['dash'] })}
-              >
-                <option value="solid">Solid</option>
-                <option value="dash">Dash</option>
-                <option value="dot">Dot</option>
-              </select>
-            </Field>
           </div>
-          <Field label="Fill">
-            <ColorPicker
-              value={selected.fill === 'transparent' ? '#2563eb' : selected.fill}
-              onChange={(c) => shape({ fill: c })}
-            />
-          </Field>
-          <Field label="Outline">
-            <ColorPicker
-              value={selected.lineColor === 'transparent' ? '#111111' : selected.lineColor}
-              onChange={(c) => shape({ lineColor: c })}
-            />
-          </Field>
-          <Num
-            label="Outline width (pt)"
-            step={0.5}
-            min={0}
-            value={selected.lineWidth}
-            onChange={(v) => shape({ lineWidth: v })}
-          />
           <Field label="Hyperlink">
             <input
               className={inputClass}
@@ -481,16 +467,6 @@ export function SlideInspector(props: SlideInspectorProps) {
           </Field>
           <div className="flex flex-wrap gap-x-3 gap-y-1">
             <Check
-              label="Flip horizontal"
-              checked={selected.flipH}
-              onChange={(v) => shape({ flipH: v })}
-            />
-            <Check
-              label="Flip vertical"
-              checked={selected.flipV}
-              onChange={(v) => shape({ flipV: v })}
-            />
-            <Check
               label="Locked"
               checked={selected.locked}
               onChange={(v) => shape({ locked: v })}
@@ -500,45 +476,6 @@ export function SlideInspector(props: SlideInspectorProps) {
               checked={selected.hidden}
               onChange={(v) => shape({ hidden: v })}
             />
-          </div>
-          <h4 className="mt-1 font-medium">Arrange</h4>
-          <div className="grid grid-cols-2 gap-1">
-            {(
-              [
-                ['front', 'Bring to front'],
-                ['forward', 'Bring forward'],
-                ['backward', 'Send backward'],
-                ['back', 'Send to back'],
-              ] as [ArrangeMode, string][]
-            ).map(([mode, label]) => (
-              <button
-                key={mode}
-                type="button"
-                className="rounded-md border px-2 py-1 text-xs"
-                onClick={() => props.onArrange(mode)}
-              >
-                {label}
-              </button>
-            ))}
-            {(
-              [
-                ['left', 'Align left'],
-                ['center', 'Align centre'],
-                ['right', 'Align right'],
-                ['top', 'Align top'],
-                ['middle', 'Align middle'],
-                ['bottom', 'Align bottom'],
-              ] as [AlignMode, string][]
-            ).map(([mode, label]) => (
-              <button
-                key={mode}
-                type="button"
-                className="rounded-md border px-2 py-1 text-xs"
-                onClick={() => props.onAlign(mode)}
-              >
-                {label}
-              </button>
-            ))}
           </div>
           <h4 className="mt-1 font-medium">Entrance animation</h4>
           <div className="grid grid-cols-2 gap-2">
