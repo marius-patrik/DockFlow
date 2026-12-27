@@ -55,6 +55,10 @@ export interface DrawingOptions {
   constrainAngle: number;
   snapToPoint: boolean;
   snapToGlyph: boolean;
+  snapToIntersection: boolean;
+  snapToTangent: boolean;
+  /** Pencil stroke width follows stylus pressure (variable-width profile). */
+  pencilPressureWidth: boolean;
   smartGuides: boolean;
 }
 export const defaultDrawingOptions = (): DrawingOptions => ({
@@ -75,6 +79,9 @@ export const defaultDrawingOptions = (): DrawingOptions => ({
   constrainAngle: 0,
   snapToPoint: true,
   snapToGlyph: false,
+  snapToIntersection: true,
+  snapToTangent: true,
+  pencilPressureWidth: true,
   smartGuides: true,
 });
 /** Junk-tolerant options normalisation (persisted panel state). */
@@ -104,6 +111,9 @@ export function normalizeDrawingOptions(raw: unknown): DrawingOptions {
     constrainAngle: num('constrainAngle', -180, 180),
     snapToPoint: bool('snapToPoint'),
     snapToGlyph: bool('snapToGlyph'),
+    snapToIntersection: bool('snapToIntersection'),
+    snapToTangent: bool('snapToTangent'),
+    pencilPressureWidth: bool('pencilPressureWidth'),
     smartGuides: bool('smartGuides'),
   };
 }
@@ -1032,6 +1042,10 @@ export interface SmartGuide {
   position: number;
   kind: 'edge' | 'centre' | 'anchor' | 'intersection' | 'tangent';
   label: string;
+  /** Diagonal guides (intersection/tangent) carry explicit endpoints. */
+  from?: Vec;
+  to?: Vec;
+  point?: Vec;
 }
 /** Smart Guides while drawing: alignment/anchor/intersection hints. */
 export function smartGuides(doc: VectorDocument, point: Vec, tolerance = 6): SmartGuide[] {
