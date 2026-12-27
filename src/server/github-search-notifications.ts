@@ -1,5 +1,6 @@
 import { z } from 'zod';
 import { buildSearchQuery, GITHUB_SEARCH_TYPES } from '../lib/github-search';
+import { omitUndefined } from '../lib/omit-undefined';
 import { githubClient, mapUser, ownerRepoInput, pageInput, runGithub } from './github';
 import { protectedProcedure } from './procedure';
 
@@ -84,7 +85,7 @@ export const githubSearchNotificationsProcedures = {
         }
         case 'repositories': {
           const { data } = await runGithub(() =>
-            octokit.rest.search.repos({ q, ...paging, sort, order }),
+            octokit.rest.search.repos(omitUndefined({ q, ...paging, sort, order })),
           );
           return {
             total: data.total_count,
@@ -106,7 +107,7 @@ export const githubSearchNotificationsProcedures = {
         case 'issues':
         case 'pulls': {
           const { data } = await runGithub(() =>
-            octokit.rest.search.issuesAndPullRequests({ q, ...paging, sort, order }),
+            octokit.rest.search.issuesAndPullRequests(omitUndefined({ q, ...paging, sort, order })),
           );
           return {
             total: data.total_count,
@@ -134,7 +135,7 @@ export const githubSearchNotificationsProcedures = {
         case 'users':
         case 'orgs': {
           const { data } = await runGithub(() =>
-            octokit.rest.search.users({ q, ...paging, sort, order }),
+            octokit.rest.search.users(omitUndefined({ q, ...paging, sort, order })),
           );
           return {
             total: data.total_count,
@@ -151,7 +152,7 @@ export const githubSearchNotificationsProcedures = {
         }
         case 'commits': {
           const { data } = await runGithub(() =>
-            octokit.rest.search.commits({ q, ...paging, sort, order }),
+            octokit.rest.search.commits(omitUndefined({ q, ...paging, sort, order })),
           );
           return {
             total: data.total_count,

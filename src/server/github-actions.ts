@@ -1,6 +1,7 @@
 import { TRPCError } from '@trpc/server';
 import { z } from 'zod';
 import { parseWorkflowDispatchInputs } from '../lib/github-workflow-inputs';
+import { omitUndefined } from '../lib/omit-undefined';
 import { bodyInput, githubClient, mapUser, ownerRepoInput, pageInput, runGithub } from './github';
 import { protectedProcedure } from './procedure';
 
@@ -409,17 +410,19 @@ export const githubActionsProcedures = {
     .mutation(async ({ ctx, input }) => {
       const octokit = await githubClient(ctx.headers, ctx.session.user.id);
       const { data } = await runGithub(() =>
-        octokit.rest.repos.createRelease({
-          owner: input.owner,
-          repo: input.repo,
-          tag_name: input.tag,
-          target_commitish: input.target || undefined,
-          name: input.name || undefined,
-          body: input.generateNotes ? undefined : input.body || undefined,
-          draft: input.draft,
-          prerelease: input.prerelease,
-          generate_release_notes: input.generateNotes || undefined,
-        }),
+        octokit.rest.repos.createRelease(
+          omitUndefined({
+            owner: input.owner,
+            repo: input.repo,
+            tag_name: input.tag,
+            target_commitish: input.target || undefined,
+            name: input.name || undefined,
+            body: input.generateNotes ? undefined : input.body || undefined,
+            draft: input.draft,
+            prerelease: input.prerelease,
+            generate_release_notes: input.generateNotes || undefined,
+          }),
+        ),
       );
       return mapRelease(data);
     }),
@@ -438,17 +441,19 @@ export const githubActionsProcedures = {
     .mutation(async ({ ctx, input }) => {
       const octokit = await githubClient(ctx.headers, ctx.session.user.id);
       const { data } = await runGithub(() =>
-        octokit.rest.repos.updateRelease({
-          owner: input.owner,
-          repo: input.repo,
-          release_id: input.releaseId,
-          tag_name: input.tag,
-          target_commitish: input.target || undefined,
-          name: input.name,
-          body: input.body,
-          draft: input.draft,
-          prerelease: input.prerelease,
-        }),
+        octokit.rest.repos.updateRelease(
+          omitUndefined({
+            owner: input.owner,
+            repo: input.repo,
+            release_id: input.releaseId,
+            tag_name: input.tag,
+            target_commitish: input.target || undefined,
+            name: input.name,
+            body: input.body,
+            draft: input.draft,
+            prerelease: input.prerelease,
+          }),
+        ),
       );
       return mapRelease(data);
     }),
@@ -476,13 +481,15 @@ export const githubActionsProcedures = {
     .mutation(async ({ ctx, input }) => {
       const octokit = await githubClient(ctx.headers, ctx.session.user.id);
       const { data } = await runGithub(() =>
-        octokit.rest.repos.generateReleaseNotes({
-          owner: input.owner,
-          repo: input.repo,
-          tag_name: input.tag,
-          target_commitish: input.target || undefined,
-          previous_tag_name: input.previousTag || undefined,
-        }),
+        octokit.rest.repos.generateReleaseNotes(
+          omitUndefined({
+            owner: input.owner,
+            repo: input.repo,
+            tag_name: input.tag,
+            target_commitish: input.target || undefined,
+            previous_tag_name: input.previousTag || undefined,
+          }),
+        ),
       );
       return { name: data.name, body: data.body };
     }),

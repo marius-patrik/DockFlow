@@ -4,6 +4,7 @@ import { z } from 'zod';
 import { githubApiBaseUrl } from '../lib/github-enterprise';
 import { summariseChecks } from '../lib/github-remote';
 import { getStoredGitHubConnection } from './github-auth';
+import { omitUndefined } from '../lib/omit-undefined';
 import { protectedProcedure, providerAccessToken } from './procedure';
 
 /**
@@ -268,12 +269,14 @@ export const githubProcedures = {
     .query(async ({ ctx, input }) => {
       const octokit = await githubClient(ctx.headers, ctx.session.user.id);
       const { data } = await runGithub(() =>
-        octokit.rest.repos.getContent({
-          owner: input.owner,
-          repo: input.repo,
-          path: input.path,
-          ref: input.ref,
-        }),
+        octokit.rest.repos.getContent(
+          omitUndefined({
+            owner: input.owner,
+            repo: input.repo,
+            path: input.path,
+            ref: input.ref,
+          }),
+        ),
       );
       if (Array.isArray(data)) {
         return {
@@ -332,14 +335,16 @@ export const githubProcedures = {
     .query(async ({ ctx, input }) => {
       const octokit = await githubClient(ctx.headers, ctx.session.user.id);
       const { data } = await runGithub(() =>
-        octokit.rest.repos.listCommits({
-          owner: input.owner,
-          repo: input.repo,
-          sha: input.ref,
-          path: input.path,
-          page: input.page,
-          per_page: input.perPage,
-        }),
+        octokit.rest.repos.listCommits(
+          omitUndefined({
+            owner: input.owner,
+            repo: input.repo,
+            sha: input.ref,
+            path: input.path,
+            page: input.page,
+            per_page: input.perPage,
+          }),
+        ),
       );
       return {
         hasMore: data.length === input.perPage,
@@ -450,14 +455,16 @@ export const githubProcedures = {
     .mutation(async ({ ctx, input }) => {
       const octokit = await githubClient(ctx.headers, ctx.session.user.id);
       const { data } = await runGithub(() =>
-        octokit.rest.issues.create({
-          owner: input.owner,
-          repo: input.repo,
-          title: input.title,
-          body: input.body || undefined,
-          labels: input.labels.length ? input.labels : undefined,
-          assignees: input.assignees.length ? input.assignees : undefined,
-        }),
+        octokit.rest.issues.create(
+          omitUndefined({
+            owner: input.owner,
+            repo: input.repo,
+            title: input.title,
+            body: input.body || undefined,
+            labels: input.labels.length ? input.labels : undefined,
+            assignees: input.assignees.length ? input.assignees : undefined,
+          }),
+        ),
       );
       return { number: data.number, url: data.html_url };
     }),
@@ -475,15 +482,17 @@ export const githubProcedures = {
     .mutation(async ({ ctx, input }) => {
       const octokit = await githubClient(ctx.headers, ctx.session.user.id);
       const { data } = await runGithub(() =>
-        octokit.rest.issues.update({
-          owner: input.owner,
-          repo: input.repo,
-          issue_number: input.number,
-          title: input.title,
-          body: input.body,
-          state: input.state,
-          state_reason: input.stateReason,
-        }),
+        octokit.rest.issues.update(
+          omitUndefined({
+            owner: input.owner,
+            repo: input.repo,
+            issue_number: input.number,
+            title: input.title,
+            body: input.body,
+            state: input.state,
+            state_reason: input.stateReason,
+          }),
+        ),
       );
       return { number: data.number, state: data.state };
     }),
@@ -668,15 +677,17 @@ export const githubProcedures = {
       }
       const octokit = await githubClient(ctx.headers, ctx.session.user.id);
       const { data } = await runGithub(() =>
-        octokit.rest.pulls.create({
-          owner: input.owner,
-          repo: input.repo,
-          title: input.title,
-          body: input.body || undefined,
-          head: input.head,
-          base: input.base,
-          draft: input.draft,
-        }),
+        octokit.rest.pulls.create(
+          omitUndefined({
+            owner: input.owner,
+            repo: input.repo,
+            title: input.title,
+            body: input.body || undefined,
+            head: input.head,
+            base: input.base,
+            draft: input.draft,
+          }),
+        ),
       );
       // Labels/reviewers are best-effort follow-ups: the PR exists either
       // way, and a scope gap must not report creation as failed.
@@ -792,14 +803,16 @@ export const githubProcedures = {
     .mutation(async ({ ctx, input }) => {
       const octokit = await githubClient(ctx.headers, ctx.session.user.id);
       const { data } = await runGithub(() =>
-        octokit.rest.pulls.merge({
-          owner: input.owner,
-          repo: input.repo,
-          pull_number: input.number,
-          merge_method: input.method,
-          commit_title: input.commitTitle,
-          commit_message: input.commitMessage,
-        }),
+        octokit.rest.pulls.merge(
+          omitUndefined({
+            owner: input.owner,
+            repo: input.repo,
+            pull_number: input.number,
+            merge_method: input.method,
+            commit_title: input.commitTitle,
+            commit_message: input.commitMessage,
+          }),
+        ),
       );
       return { merged: data.merged, sha: data.sha, message: data.message };
     }),
@@ -1035,13 +1048,15 @@ export const githubProcedures = {
     .mutation(async ({ ctx, input }) => {
       const octokit = await githubClient(ctx.headers, ctx.session.user.id);
       const { data } = await runGithub(() =>
-        octokit.rest.pulls.createReview({
-          owner: input.owner,
-          repo: input.repo,
-          pull_number: input.number,
-          event: input.event,
-          body: input.body || undefined,
-        }),
+        octokit.rest.pulls.createReview(
+          omitUndefined({
+            owner: input.owner,
+            repo: input.repo,
+            pull_number: input.number,
+            event: input.event,
+            body: input.body || undefined,
+          }),
+        ),
       );
       return { id: data.id, state: data.state };
     }),
@@ -1067,13 +1082,15 @@ export const githubProcedures = {
     .mutation(async ({ ctx, input }) => {
       const octokit = await githubClient(ctx.headers, ctx.session.user.id);
       const { data } = await runGithub(() =>
-        octokit.rest.pulls.createReview({
-          owner: input.owner,
-          repo: input.repo,
-          pull_number: input.number,
-          body: input.body || undefined,
-          comments: input.comments.length ? input.comments : undefined,
-        }),
+        octokit.rest.pulls.createReview(
+          omitUndefined({
+            owner: input.owner,
+            repo: input.repo,
+            pull_number: input.number,
+            body: input.body || undefined,
+            comments: input.comments.length ? input.comments : undefined,
+          }),
+        ),
       );
       return { id: data.id, state: data.state };
     }),
@@ -1089,14 +1106,16 @@ export const githubProcedures = {
     .mutation(async ({ ctx, input }) => {
       const octokit = await githubClient(ctx.headers, ctx.session.user.id);
       const { data } = await runGithub(() =>
-        octokit.rest.pulls.submitReview({
-          owner: input.owner,
-          repo: input.repo,
-          pull_number: input.number,
-          review_id: input.reviewId,
-          event: input.event,
-          body: input.body || undefined,
-        }),
+        octokit.rest.pulls.submitReview(
+          omitUndefined({
+            owner: input.owner,
+            repo: input.repo,
+            pull_number: input.number,
+            review_id: input.reviewId,
+            event: input.event,
+            body: input.body || undefined,
+          }),
+        ),
       );
       return { id: data.id, state: data.state };
     }),
@@ -1126,13 +1145,15 @@ export const githubProcedures = {
     .mutation(async ({ ctx, input }) => {
       const octokit = await githubClient(ctx.headers, ctx.session.user.id);
       const { data } = await runGithub(() =>
-        octokit.rest.pulls.requestReviewers({
-          owner: input.owner,
-          repo: input.repo,
-          pull_number: input.number,
-          reviewers: input.reviewers.length ? input.reviewers : undefined,
-          team_reviewers: input.teamReviewers.length ? input.teamReviewers : undefined,
-        }),
+        octokit.rest.pulls.requestReviewers(
+          omitUndefined({
+            owner: input.owner,
+            repo: input.repo,
+            pull_number: input.number,
+            reviewers: input.reviewers.length ? input.reviewers : undefined,
+            team_reviewers: input.teamReviewers.length ? input.teamReviewers : undefined,
+          }),
+        ),
       );
       return {
         requestedReviewers: (data.requested_reviewers ?? []).map(mapUser).filter(Boolean),
@@ -1320,13 +1341,15 @@ export const githubProcedures = {
     .mutation(async ({ ctx, input }) => {
       const octokit = await githubClient(ctx.headers, ctx.session.user.id);
       const { data } = await runGithub(() =>
-        octokit.rest.gists.create({
-          description: input.description || undefined,
-          public: input.public,
-          files: Object.fromEntries(
-            input.files.map((file) => [file.filename, { content: file.content }]),
-          ),
-        }),
+        octokit.rest.gists.create(
+          omitUndefined({
+            description: input.description || undefined,
+            public: input.public,
+            files: Object.fromEntries(
+              input.files.map((file) => [file.filename, { content: file.content }]),
+            ),
+          }),
+        ),
       );
       return { id: data.id ?? '' };
     }),
@@ -1351,19 +1374,21 @@ export const githubProcedures = {
     .mutation(async ({ ctx, input }) => {
       const octokit = await githubClient(ctx.headers, ctx.session.user.id);
       const { data } = await runGithub(() =>
-        octokit.rest.gists.update({
-          gist_id: input.id,
-          description: input.description,
-          // Octokit's type omits the null-deletes-file form the API accepts.
-          files: input.files.length
-            ? (Object.fromEntries(
-                input.files.map((file) => [
-                  file.filename,
-                  file.content === null ? null : { content: file.content },
-                ]),
-              ) as Record<string, { content: string }>)
-            : undefined,
-        }),
+        octokit.rest.gists.update(
+          omitUndefined({
+            gist_id: input.id,
+            description: input.description,
+            // Octokit's type omits the null-deletes-file form the API accepts.
+            files: input.files.length
+              ? (Object.fromEntries(
+                  input.files.map((file) => [
+                    file.filename,
+                    file.content === null ? null : { content: file.content },
+                  ]),
+                ) as Record<string, { content: string }>)
+              : undefined,
+          }),
+        ),
       );
       return { id: data.id ?? '' };
     }),
@@ -1538,13 +1563,15 @@ export const githubProcedures = {
     .mutation(async ({ ctx, input }) => {
       const octokit = await githubClient(ctx.headers, ctx.session.user.id);
       const { data } = await runGithub(() =>
-        octokit.rest.teams.create({
-          org: input.org,
-          name: input.name,
-          description: input.description,
-          privacy: input.privacy,
-          parent_team_id: input.parentTeamId,
-        }),
+        octokit.rest.teams.create(
+          omitUndefined({
+            org: input.org,
+            name: input.name,
+            description: input.description,
+            privacy: input.privacy,
+            parent_team_id: input.parentTeamId,
+          }),
+        ),
       );
       return { id: data.id, slug: data.slug, name: data.name };
     }),
@@ -1560,13 +1587,15 @@ export const githubProcedures = {
     .mutation(async ({ ctx, input }) => {
       const octokit = await githubClient(ctx.headers, ctx.session.user.id);
       const { data } = await runGithub(() =>
-        octokit.rest.teams.updateInOrg({
-          org: input.org,
-          team_slug: input.teamSlug,
-          name: input.name,
-          description: input.description,
-          privacy: input.privacy,
-        }),
+        octokit.rest.teams.updateInOrg(
+          omitUndefined({
+            org: input.org,
+            team_slug: input.teamSlug,
+            name: input.name,
+            description: input.description,
+            privacy: input.privacy,
+          }),
+        ),
       );
       return { id: data.id, slug: data.slug, name: data.name };
     }),
@@ -2188,12 +2217,14 @@ export const githubProcedures = {
           'tolerable_risk',
         );
         const { data } = await runGithub(() =>
-          octokit.rest.dependabot.updateAlert({
-            ...base,
-            state: 'dismissed',
-            dismissed_reason: dismissedReason,
-            dismissed_comment: input.comment,
-          }),
+          octokit.rest.dependabot.updateAlert(
+            omitUndefined({
+              ...base,
+              state: 'dismissed',
+              dismissed_reason: dismissedReason,
+              dismissed_comment: input.comment,
+            }),
+          ),
         );
         return { ok: true, state: data.state };
       }
@@ -2208,12 +2239,14 @@ export const githubProcedures = {
           "won't fix",
         );
         const { data } = await runGithub(() =>
-          octokit.rest.codeScanning.updateAlert({
-            ...base,
-            state: 'dismissed',
-            dismissed_reason: dismissedReason,
-            dismissed_comment: input.comment,
-          }),
+          octokit.rest.codeScanning.updateAlert(
+            omitUndefined({
+              ...base,
+              state: 'dismissed',
+              dismissed_reason: dismissedReason,
+              dismissed_comment: input.comment,
+            }),
+          ),
         );
         return { ok: true, state: data.state };
       }
@@ -2228,12 +2261,14 @@ export const githubProcedures = {
         'wont_fix',
       );
       const { data } = await runGithub(() =>
-        octokit.rest.secretScanning.updateAlert({
-          ...base,
-          state: 'resolved',
-          resolution,
-          resolution_comment: input.comment,
-        }),
+        octokit.rest.secretScanning.updateAlert(
+          omitUndefined({
+            ...base,
+            state: 'resolved',
+            resolution,
+            resolution_comment: input.comment,
+          }),
+        ),
       );
       return { ok: true, state: data.state };
     }),
