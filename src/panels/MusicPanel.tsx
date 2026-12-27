@@ -40,6 +40,7 @@ import {
   MusicLibraryView,
 } from '@/components/music/music-library-views';
 import { MusicMetadataEditor } from '@/components/music/music-metadata-editor';
+import { MusicMetadataView } from '@/components/music/music-metadata-view';
 import { MusicOfflineView } from '@/components/music/music-offline-view';
 import { MusicPrivacyView } from '@/components/music/music-privacy-view';
 
@@ -216,6 +217,7 @@ export function MusicPanel() {
     | 'performance'
     | 'privacy'
     | 'formats'
+    | 'metadata'
     | 'offline'
     | 'settings'
     | 'now'
@@ -295,6 +297,8 @@ export function MusicPanel() {
   const remove = useMutation(trpc.music.removeFromLibrary.mutationOptions());
   const favourite = useMutation(trpc.music.toggleFavourite.mutationOptions());
   const updateMetadata = useMutation(trpc.music.updateTrackMetadata.mutationOptions());
+  const undoMetadata = useMutation(trpc.music.undoMetadataEdit.mutationOptions());
+  const [metadataUndo, setMetadataUndo] = useState<Array<Record<string, unknown>>>([]);
   const playlists = useQuery({
     ...trpc.music.playlists.queryOptions(),
     enabled: Boolean(session),
@@ -1716,6 +1720,25 @@ export function MusicPanel() {
             <p className="mb-4 text-sm text-muted-foreground">{t('music.nowEmpty')}</p>
           ))}
 
+        {metadataUndo.length > 0 && (
+          <button
+            type="button"
+            className="mb-4 rounded-md border px-3 py-1.5 text-sm font-medium"
+            onClick={() =>
+              undoMetadata.mutate(
+                { entries: metadataUndo as never },
+                {
+                  onSuccess: () => {
+                    setMetadataUndo([]);
+                    void invalidateLibrary();
+                  },
+                },
+              )
+            }
+          >
+            {t('music.metadataUndo')}
+          </button>
+        )}
         {metadataTracks && (
           <MusicMetadataEditor
             tracks={metadataTracks}
@@ -1725,8 +1748,9 @@ export function MusicPanel() {
               updateMetadata.mutate(
                 { ids, patch },
                 {
-                  onSuccess: () => {
+                  onSuccess: (data) => {
                     setMetadataTracks(null);
+                    setMetadataUndo(data.undo as Array<Record<string, unknown>>);
                     void invalidateLibrary();
                     void invalidatePlaylists();
                   },
@@ -1857,6 +1881,12 @@ export function MusicPanel() {
         {view === 'privacy' && <MusicPrivacyView privateMode={privateMode} />}
         {view === 'formats' && (
           <MusicFormatsView
+            trackId={nowPlaying?.trackId ?? null}
+            trackTitle={nowPlaying?.title ?? ''}
+          />
+        )}
+        {view === 'metadata' && (
+          <MusicMetadataView
             trackId={nowPlaying?.trackId ?? null}
             trackTitle={nowPlaying?.title ?? ''}
           />

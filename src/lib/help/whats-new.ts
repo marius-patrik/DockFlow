@@ -9,14 +9,56 @@ export const WHATS_NEW: WhatsNewEntry[] = [
   {
     date: '2026-12-27',
     title:
+      'Global search, notifications and GitHub account settings in Repository now follow the app language (English, Czech, Slovak), including syntax help, notification grouping and SSH/GPG keys',
+    surface: 'Repository',
+  },
+  {
+    date: '2026-12-27',
+    title:
+      'Account control size is themeable: avatar size and shape, name and email text, row height and chevron are theme variables (macOS and ChatGPT get circular avatars, VS Code a tighter row)',
+    surface: 'Settings → Theme / sidebar footer',
+  },
+  {
+    date: '2026-12-27',
+    title:
+      'Vector colour goes deep: define colours in CMYK/RGB/HSB/Web/Lab/Grayscale with gamut warnings, spot alternates, tints, registration and None swatches, swatch libraries and harmony-linked groups, Colour Guide variations, and full Recolor / Edit Colours',
+    surface: 'Vector → Swatches / Colour',
+  },
+  {
+    date: '2026-12-27',
+    title:
+      'Code files, branches, tags and commits in Repository now follow the app language (English, Czech, Slovak), including blame/history, branch protection and revert/cherry-pick',
+    surface: 'Repository',
+  },
+  {
+    date: '2026-12-27',
+    title:
       'PCB schematic wiring: draw wires orthogonal, at 45 degrees or free-angle with endpoint snapping and automatic junction dots, draw thick buses with aliases and bus entries so DATA[0..7] members connect, place local/global/hierarchical labels with shapes, and colour nets from the new Wiring section',
     surface: 'PCB',
   },
   {
     date: '2026-12-27',
     title:
+      'Colour values accept every CSS format: hsl(), lab(), named colours and color-mix() now work in theme variables and colour settings, with alpha carried in the value',
+    surface: 'Settings → Theme / colour fields',
+  },
+  {
+    date: '2026-12-27',
+    title:
+      'Document Draw: drawing canvas with ballpoint/pencil/highlighter/brush pens and a custom pen set, stroke/point/segment erasers, lasso select, ruler, ink replay, Ink to Shape, and server-side Ink to Math/Text recognition',
+    surface: 'Document → Insert → Drawing canvas',
+  },
+  {
+    date: '2026-12-27',
+    title:
       'CAD number fields behave like numeric settings: component power and the max-mass filter clear to unset, face index, canvas calibration, feature parameters and extrude depth keep their value while retyping, Esc undoes and decimal commas parse',
     surface: 'CAD',
+  },
+  {
+    date: '2026-12-27',
+    title:
+      'Disc navigation: Blu-ray playlists play in authored order with chapters and angle choice, DVD titles show chapters, angles, streams and real region coding from the IFO tables',
+    surface: 'Video panel → Disc & capture',
   },
   {
     date: '2026-12-27',
@@ -63,6 +105,12 @@ export const WHATS_NEW: WhatsNewEntry[] = [
   {
     date: '2026-12-27',
     title:
+      'Image error and edge states: corrupt or truncated PSDs open as recovered copies, a document health report flags missing links/fonts, profile mismatches, transparency and ink limits, and every refusal offers actionable choices',
+    surface: 'Image → Error, empty & edge states',
+  },
+  {
+    date: '2026-12-27',
+    title:
       'Codespaces, Copilot seats and the GitHub connect dialog in Repository now follow the app language (English, Czech, Slovak), including the one-time device code steps',
     surface: 'Repository',
   },
@@ -77,6 +125,12 @@ export const WHATS_NEW: WhatsNewEntry[] = [
     title:
       'Editor syntax colours are fully themeable: constants, properties, parameters, namespaces, decorators, regexps and 16 more token kinds each have their own theme variable, and the VS Code profile matches Dark/Light Modern token colours exactly',
     surface: 'Code editor',
+  },
+  {
+    date: '2026-12-27',
+    title:
+      'Vector appearance is now one stack: drag fills, strokes and effects into order (Alt-drag duplicates, keyboard works too), target object/group/layer, and graphic styles link, redefine, search and travel as libraries',
+    surface: 'Vector → Appearance / Styles',
   },
   {
     date: '2026-12-27',
@@ -131,6 +185,13 @@ export const WHATS_NEW: WhatsNewEntry[] = [
     title:
       'Vector Path tab: Pathfinder with options and Alt-click live compound shapes, Simplify with auto and show-original, Average/Reverse, Split into Grid, path guides, trim marks and Expand Gradient',
     surface: 'Vector → Path',
+    surface: 'Vector → Path',
+  },
+  {
+    date: '2026-12-27',
+    title:
+      'Music metadata depth: extended tags and artwork from your files, file-vs-database conflicts, tag write-back, MusicBrainz auto-tag and genre tree editing',
+    surface: 'Music → Metadata',
   },
   {
     date: '2026-12-27',

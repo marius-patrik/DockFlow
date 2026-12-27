@@ -123,8 +123,39 @@ file-status values localise through `reviewDecisionLabel`/
 through raw; server merge-guidance text, check names/output and
 GitHub/user content stay untranslated.
 
+Slice 35 moves the code file view and the branches/tags/commits
+surfaces onto the same namespace (`repository.code.*`,
+`repository.refs.*`, +138 keys, 1232 total): file modes
+(preview/code/raw/blame/history), copy raw/permalink/raw-URL,
+symbols, GeoJSON/STL/CSV/binary previews, edit/rename/delete commit
+dialogs (including localised commit-message seeds); branch
+create/rename/delete/compare, branch protection read + edit, commit
+list/detail/comments, revert/cherry-pick, tag create/delete,
+including toasts, prompts/confirms, placeholders, aria labels,
+empty states and interpolated counts. Compare-status and file-status
+values localise through `compareStatusLabel`/`prFileStatusLabel`
+with unknown values passing through raw; file contents, commit
+messages, branch/tag names and server/user content stay
+untranslated.
+
+Slice 36 moves global search, the notifications inbox and account
+settings onto the same namespace (`repository.globalSearch.*`,
+`repository.inbox.*` — named to avoid the `repository.notifications`
+nav-label string — and `repository.accountPage.*`, named to avoid the
+`repository.account` string; +185 keys, 1417 total): search
+types/sorts/syntax-help qualifier descriptions/saved
+searches/results paging; notification filters/grouping (date
+buckets localised), reason labels, save/done/unsubscribe and
+per-repo watch level; SSH/GPG keys, emails + primary-email privacy,
+blocked users, Sponsors, social accounts and the tokens/sessions
+note, including toasts, placeholders, aria labels, empty states and
+interpolated counts. Search-type, qualifier, date-bucket, reason,
+watch-level, key-kind and email-visibility values localise
+in-component with unknown values passing through raw; saved-search
+names, notification subjects, key titles, email addresses and
+GitHub/user content stay untranslated.
+
 Remaining deep surfaces keep English chrome until follow-up slices move
 them onto the same namespace: settings/admin,
-projects, orgs, code, refs,
-search/notifications, account. Each follow-up is mechanical:
+projects, orgs. Each follow-up is mechanical:
 add keys in all three locales, swap literals for `t(...)`.

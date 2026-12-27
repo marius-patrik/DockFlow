@@ -309,24 +309,24 @@
 
 ## 4. Draw
 
-- [ ] Drawing canvas insert
-- [ ] Pens: ballpoint, pencil, highlighter, brush variants
-- [ ] Pen colour, thickness, custom pen set (add/remove pens)
-- [ ] Eraser: stroke eraser, point eraser, segment eraser
-- [ ] Lasso select ink strokes
-- [ ] Select ink / objects mode toggle
-- [ ] Ink to Shape conversion
-- [ ] Ink to Math (ink equation to typed equation)
-- [ ] Ink to Text (handwriting recognition, server-side)
-- [ ] Draw with touch / mouse / stylus, pressure sensitivity
-- [ ] Ink replay / playback of strokes
-- [ ] Format ink: colour, width, effects, transparency
-- [ ] Ink as floating object: wrap, position, align, group, rotate
-- [ ] Ink annotations over text (markup pen)
-- [ ] Highlighter over text vs freeform highlight
-- [ ] Ruler tool on canvas (rotate, draw straight lines)
-- [ ] Shapes/shapes gallery from Draw tab
-- [ ] Ink preserved in docx (inkML / drawingML) round-trip
+- [x] Drawing canvas insert — Insert > Drawing canvas, `documentDrawing` atom node, edit-in-place (docs/plans/document-draw.md)
+- [x] Pens: ballpoint, pencil, highlighter, brush variants — pen kinds with distinct rendering (pencil texture, highlighter multiply, brush pressure)
+- [x] Pen colour, thickness, custom pen set (add/remove pens) — persisted pen set, colour/thickness/opacity per pen
+- [x] Eraser: stroke eraser, point eraser, segment eraser
+- [x] Lasso select ink strokes
+- [x] Select ink / objects mode toggle — Ink/Select/Lasso/Eraser tools, drag-move selected
+- [x] Ink to Shape conversion — line/rectangle/oval/triangle/diamond/pentagon/curve classification + idealised outline
+- [x] Ink to Math (ink equation to typed equation) — server-side template recognition, inserts symbol
+- [x] Ink to Text (handwriting recognition, server-side) — printed capitals/digits (cursive remains)
+- [x] Draw with touch / mouse / stylus, pressure sensitivity — pointer events, per-pen pressure response
+- [x] Ink replay / playback of strokes — timed strokes, animated replay
+- [x] Format ink: colour, width, effects, transparency — glow/shadow/soft effects, opacity
+- [x] Ink as floating object: wrap, position, align, group, rotate — wrap/align/rotation on the drawing object
+- [x] Ink annotations over text (markup pen) — annotation mode: transparent canvas, markup pen (anchored overlay on text flow remains)
+- [x] Highlighter over text vs freeform highlight — annotation mode + freeform highlighter strokes
+- [x] Ruler tool on canvas (rotate, draw straight lines) — angle ruler with stroke snapping
+- [x] Shapes/shapes gallery from Draw tab — §3 catalogue gallery in the Draw bar
+- [ ] Ink preserved in docx (inkML / drawingML) round-trip — InkML export/import round-trips via `document.draw.*`; embedding in the docx package remains
 
 ## 5. Design
 

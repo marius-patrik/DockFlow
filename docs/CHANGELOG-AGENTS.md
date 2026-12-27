@@ -3871,3 +3871,142 @@ Older entries: `docs/maintenance-log-archive.md`.
   section; 9 new `image.*` auto-MCP, 323 image tools). Verified
   unit tests 10/10 new, verification probes 12/12, smoke slice-23
   checks. Compound parity boxes stay unchecked (602 open).
+
+- 2026-12-27 styling §A colour formats: `parseCssColor` now resolves
+  hsl/hsla (all hue units), named colours (148), percentage/`none`
+  channels and recursive `color-mix()` in srgb/srgb-linear/hsl/oklab/
+  oklch/lab/lch with spec percentage normalisation + alpha scaling;
+  alpha always read from the value. New `isCssColor` validator is the
+  single colour check for settings fields (var()/relative/system
+  colours pass as browser-resolved). STYLING-ENGINE §A colour-format
+  and alpha boxes flipped. Contract
+  `docs/plans/styling-colour-formats.md`.
+- 2026-12-27: Repository parity slice 35 i18n code/refs surfaces
+  (`repository.code.*`, `repository.refs.*`, +138 keys, 1232 total):
+  file view modes (preview/code/raw/blame/history), copy
+  raw/permalink/raw-URL, symbols, GeoJSON/STL/CSV/binary previews,
+  edit/rename/delete commit dialogs with localised commit-message
+  seeds; branch create/rename/delete/compare, branch protection
+  read + edit (label association fixed), commit list/detail/comments,
+  revert/cherry-pick, tag create/delete, including toasts,
+  prompts/confirms, placeholders, aria labels, empty states and
+  interpolated counts. Compare-status/file-status labels localise
+  in-component with raw pass-through; file contents, commit messages
+  and branch/tag names stay untranslated. Smoke slice-35 wiring
+  check added; unit github-i18n + i18n-parity green. Remaining deep
+  surfaces annotated in parity; box stays open. Parity 170/176,
+  6 open. Client-only.
+- Music slice 29 (2026-12-27): metadata & artwork depth (plan
+  `docs/plans/music-metadata-depth.md`) — `extended_metadata` +
+  `file_metadata` jsonb on `music_tracks` (db:push on merge), pure
+  engine `src/lib/music-metadata-depth/` (tag-name mapping
+  ID3/Vorbis/MP4/APE, split artists, genre normalisation/tree,
+  album grouping, sort names, filename patterns, conflicts,
+  MusicBrainz auto-tag scoring, artwork candidate names), probe
+  returns extended tags + attached-picture inventory, import
+  extracts front/booklet artwork and folder/artist-image fallback
+  (local + SSH host import) into content-addressed artwork store,
+  `GET /api/music/artwork/:trackId[/artist]` session+ownership,
+  procedures `trackMetadataDetail`/`refreshTrackFileMetadata`/
+  `undoMetadataEdit`/`writeTrackTags` (copy-on-write ffmpeg remux,
+  host+confirmation gated)/`setTrackArtwork` (URL/upload/Cover Art
+  Archive/remove/embed)/`autoTagCandidates`/`applyAutoTag`/
+  `genreTree`/`renameGenre`/`filenamePattern` auto-MCP with undo
+  payloads, Metadata sidebar section + batch-editor extended
+  fields + undo, compilation/Various Artists grouping, split-artist
+  grouping, sort-name sorting, EN/CS/SK. Unit 11/11; smoke
+  `scripts/music-metadata-depth-smoke.ts` all pass (real ffmpeg
+  MP3 ID3v2.3/v2.4/FLAC/M4A/Ogg/Opus write/read-back, artwork
+  embed/extract; WAV RIFF-INFO subset + APE container read
+  annotated, fingerprint needs Chromaprint/AcoustID decision).
+  24 parity boxes flipped (254 checked / 234 open).
+- Video slice 22 (2026-12-27): disc navigation depth (§22 remainder,
+  `docs/plans/video-disc-navigation.md`) — pure MPLS parser (PlayItems
+  in authored order, multi-angle clips, SubPaths, chapter marks) and
+  DVD IFO parsers (VMG region mask + TT_SRPT, VTS stream attributes,
+  PTT chapters, PGC angle-block cells) in
+  `src/lib/video-disc-navigation.ts`; inspect enriches folder/ISO
+  discs (playlists playable, DVD titles from TT_SRPT with
+  duration/chapters/angles/streams/region); extraction trims +
+  concatenates playlist segments per angle and assembles DVD
+  selected-angle cell sector ranges; new `discNavigation` procedure
+  (auto-MCP); panel angle picker + chapter/stream/region readouts.
+  Unit 9/9 new, video-smoke all ok incl. generated BDMV + DVD IFO
+  fixtures. 1 parity box flipped (235 checked / 239 open); DVD menu
+  program execution + physical-drive access annotated partial.
+- 2026-12-27 styling §M: account control size vars (11 `--account-*`
+  Shell vars: control height/gap, avatar size/radius/initials, name/
+  detail font sizes, chevron, bar avatar size/radius/initials; stock
+  defaults reproduce the former utility classes, collapsed-rail
+  geometry still wins, activity avatar stays circular; macOS/ChatGPT
+  circular avatar + VS Code tighter row as profile data both modes;
+  contract `docs/plans/styling-account-control.md`). STYLING-ENGINE
+  188 -> 189 done / 47 open. Unit tests 3/3 new + theme-stack green;
+  theme-drift only the 3 known pre-existing FAILs. Client-only.
+- Vector slice 20 (2026-12-27): §7 Appearance & Graphic Styles
+  (`docs/plans/vector-appearance-styles.md`) — unified stack rows
+  (`stackOrder`, opacity pinned bottom), drag/Alt-drag/keyboard
+  reorder, object/group/layer targets painting over contained
+  artwork in evaluation, stroke width-profile/brush pickers,
+  effect-row re-edit, graphic-style link/redefine/options/libraries
+  (built-in sets + JSON export/import), default appearance for new
+  art; 7 new `illustrator.*` procedures auto-MCP. Unit 13/13 new,
+  illustrator smoke all ok. 13 parity boxes flipped
+  (347 checked / 367 open).
+- 2026-12-27: Vector parity slice 21 (§8 Colour system depth,
+  contract `docs/plans/vector-colour-system.md`, stacked on slice
+  20): colour definition CMYK/RGB/HSB/Web-safe/Lab/Grayscale +
+  gamut warning, spot Lab/CMYK alternates, tint swatches resolving
+  live from parents, registration + None, swatch merge/duplicate/
+  options, built-in libraries (nature/food/web/earth/skin/pastels/
+  neons/metallics/CMYK book) + JSON export/import + persistent
+  pins, harmony-linked colour groups, Colour Guide variations +
+  limit-to-library, Recolor assign (preserve tints/spot-global)/
+  reduce/convert/randomise, Edit Colours (balance/blends/converts/
+  invert/saturate/overprint black). New Colour panel in the
+  Swatches tab; 7 new `illustrator.*` procedures auto-MCP. Unit
+  13/13 new, illustrator smoke all ok. 14 parity boxes flipped
+  (361 checked / 353 open). Licensed Pantone/HKS/DIC/Toyo books,
+  gradient stops/freeform/mesh, patterns, eyedropper and colour
+  management remain annotated open.
+- 2026-12-27: Document parity §4 Draw slice: drawing-canvas atom node
+  + Draw bar (pointer canvas mouse/touch/stylus with per-pen pressure
+  response, ballpoint/pencil/highlighter/brush/markup pens, persisted
+  custom pen set, stroke/point/segment erasers, lasso + select modes,
+  angle ruler with snapping, ink replay, format ink with
+  glow/shadow/soft effects, Ink to Shape classification, shapes
+  gallery, annotation ink-over-text mode, wrap/align/rotation);
+  pure engines `src/lib/document/draw.ts` +
+  `draw-recognition.ts` (server-side Ink to Math/Text template
+  recognition, printed capitals/digits), `document.draw.*` auto-MCP
+  (catalogue/drawing/recognize/inkMl), InkML round-trip, Typst marker
+  + real ink-curve PDF fallback (compile-verified). 17 §4 boxes
+  flipped (143 checked / 646 remain; docx-package InkML embedding
+  remains). Unit tests 18/18 + i18n parity.
+- 2026-12-27: Repository parity slice 36 i18n
+  global-search/notifications/account surfaces
+  (`repository.globalSearch.*`, `repository.inbox.*`,
+  `repository.accountPage.*`, +185 keys, 1417 total): search
+  types/sorts/syntax-help qualifier descriptions/saved
+  searches/results paging; notification filters/grouping incl.
+  localised date buckets, reason labels, save/done/unsubscribe,
+  per-repo watch level; SSH/GPG keys, emails + primary-email
+  privacy, blocked users, Sponsors, social accounts, tokens/
+  sessions note, including toasts, placeholders, aria labels,
+  empty states and interpolated counts. Search-type/qualifier/
+  bucket/reason/watch-level/key-kind/visibility labels localise
+  in-component with raw pass-through; saved-search names,
+  notification subjects, key titles and user content stay
+  untranslated. Smoke slice-36 wiring check added (62/62); unit
+  github-i18n + i18n-parity green. Remaining deep surfaces
+  (settings/admin, projects, orgs) annotated in parity; box stays
+  open. Parity 170/176, 6 open. Client-only.
+- 2026-12-27: Image parity slice 24 — error, empty & edge states §39
+  (`src/lib/image-edge-states.ts` 23-case catalogue + PSD header/
+  truncation diagnosis, health findings, guards, history/resource/
+  conflict decision engines; `src/server/image-edge-states.ts`
+  recover-open salvage ladder, health decoding from real pixels,
+  conflict plan over real documents; panel Error, empty & edge
+  states section; 6 new `image.*` auto-MCP, 329 image tools).
+  Verified unit tests 9/9 new, verification probes 23/23, smoke
+  slice-24 checks. Compound parity boxes stay unchecked (602 open).

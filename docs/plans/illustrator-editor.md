@@ -368,6 +368,29 @@ Gradient to bands/rings. New Path sidebar tab; server
 averageReverse/splitIntoGrid/pathGuides/trimMarks/expandGradient`
 auto-MCP. §6 remainder: offset/outline live-effect depth, expand
 toggles, blend/envelope/rasterize/flatten (§14/§16/§17 surfaces).
+Slice 20 (§7 Appearance & Graphic Styles, parity 347/714, contract
+`docs/plans/vector-appearance-styles.md`): unified appearance rows
+(`stackOrder` interleaves items/effects, opacity pinned bottom),
+drag/Alt-drag/keyboard reorder syncing evaluation order,
+object/group/layer targets with contained-artwork painting in
+`evaluateDocument`, stroke width-profile/brush pickers, effect-row
+re-edit, graphic-style link/redefine-propagate/options/libraries
+(built-in sets + JSON export/import), default appearance for new
+art. Server `illustrator.appearanceRows/appearanceRowOp/
+appearanceCopy/appearanceTarget/graphicStyleOp/graphicStyleLibrary/
+defaultAppearance` auto-MCP. §7 remainder: knockout interplay (§16),
+eyedropper tool (§8).
+Slice 21 (§8 Colour system depth, parity 361/714, contract
+`docs/plans/vector-colour-system.md`): colour definition in
+CMYK/RGB/HSB/Web/Lab/Grayscale + gamut warning, spot alternates,
+tint/registration/None swatches, merge/duplicate/options, built-in
++ JSON swatch libraries with persistent pins, harmony-linked colour
+groups, Colour Guide variations + limit-to-library, Recolor
+assign/reduce/convert/randomise, Edit Colours. Server
+`illustrator.colourDefine/swatchOp/swatchLibrary/colorGroupOp/
+colourGuide/recolorArtwork/editColors` auto-MCP. §8 remainder:
+licensed colour books, eyedropper, gradient stops/freeform/mesh,
+patterns, colour management/soft proof.
 Remaining slices
 per §7 (polish/co-editing). Positive statements only; this file is the
 contract the code is built against. Feature scope is the checklist in

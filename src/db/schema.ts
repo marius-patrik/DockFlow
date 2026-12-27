@@ -224,6 +224,13 @@ export const musicTracks = pgTable(
     rating: integer('rating').notNull().default(0),
     bpm: integer('bpm'),
     musicalKey: text('musical_key').notNull().default(''),
+    /** Extended metadata (music slice 29): split artists, identifiers,
+     *  classical/sort fields, embedded lyrics, ReplayGain, artwork
+     *  provenance — junk-repaired by normalizeExtendedMetadata. */
+    extendedMetadata: jsonb('extended_metadata').notNull().default({}),
+    /** Last tag snapshot read from the server file (slice 29), for the
+     *  file-vs-database conflict view; null until a file is probed. */
+    fileMetadata: jsonb('file_metadata'),
     /** Server audio analysis (music slice 11): loudness/energy columns are
      *  filterable; the full result (key/Camelot, segments, confidences)
      *  lives in `analysis`. */

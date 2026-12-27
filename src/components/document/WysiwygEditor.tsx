@@ -54,6 +54,7 @@ import { BookmarkNode } from '@/components/document/bookmark-extension';
 import { DocumentChartNode } from '@/components/document/chart-extension';
 import { DocumentChartBar } from '@/components/document/DocumentChartBar';
 import { DocumentDictateBar } from '@/components/document/DocumentDictateBar';
+import { DocumentDrawBar } from '@/components/document/DocumentDrawBar';
 import { DocumentEditingBar } from '@/components/document/DocumentEditingBar';
 import { DocumentEditorBar } from '@/components/document/DocumentEditorBar';
 import {
@@ -92,6 +93,7 @@ import {
   selectSimilarFormatting,
   setEditingHighlight,
 } from '@/components/document/document-editing';
+import { DocumentDrawingNode } from '@/components/document/drawing-extension';
 import { DocumentLink } from '@/components/document/link-extension';
 import { PictureImage } from '@/components/document/picture-extension';
 import { DocumentShapeNode } from '@/components/document/shape-extension';
@@ -907,6 +909,7 @@ export function WysiwygEditor({
   const [shapesTab, setShapesTab] = useState<'shapes' | 'icons' | null>(null);
   const [smartArtOpen, setSmartArtOpen] = useState(false);
   const [chartOpen, setChartOpen] = useState(false);
+  const [drawOpen, setDrawOpen] = useState(false);
   const [headerFooterTab, setHeaderFooterTab] = useState<HeaderFooterTab | null>(null);
   const [showMarks, setShowMarks] = useState(false);
   const [sortHeaderRow, setSortHeaderRow] = useState(false);
@@ -983,6 +986,7 @@ export function WysiwygEditor({
       ListFormatExtension,
       PictureImage.configure({ allowBase64: true }),
       DocumentShapeNode,
+      DocumentDrawingNode,
       DocumentSmartArtNode,
       DocumentChartNode,
       TableKit.configure({ table: { resizable: true } }),
@@ -3145,6 +3149,12 @@ export function WysiwygEditor({
                 onSelect: () => setShapesTab('icons'),
               },
               {
+                id: 'document.insert.drawing',
+                label: t('document.drawCanvas', 'Drawing canvas'),
+                checked: drawOpen,
+                onSelect: () => setDrawOpen(true),
+              },
+              {
                 id: 'document.insert.header',
                 label: t('document.header', 'Header'),
                 separatorBefore: true,
@@ -3626,6 +3636,9 @@ export function WysiwygEditor({
       ) : null}
       {smartArtOpen && editor ? (
         <DocumentSmartArtBar editor={editor} onClose={() => setSmartArtOpen(false)} />
+      ) : null}
+      {drawOpen && editor ? (
+        <DocumentDrawBar editor={editor} onClose={() => setDrawOpen(false)} />
       ) : null}
       {shapesTab && editor ? (
         <DocumentShapesBar

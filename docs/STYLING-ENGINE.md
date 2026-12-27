@@ -244,10 +244,15 @@ parameter values. Every row must be a Dockflow parameter:
   profiles (migration map)
 - [ ] Contrast pairs declared per token pair; editor warns below
   WCAG AA (see §K)
-- [ ] Colour format freedom: hex/oklch/lab/color-mix accepted
-  everywhere a colour var is consumed
-- [ ] Alpha is part of the colour value, never a separate opacity
-  hack in components
+- [x] Colour format freedom: hex/rgb/hsl/oklch/oklab/lab/lch/color()/
+  named colours/color-mix (recursive, 7 mix spaces) accepted everywhere
+  a colour var is consumed — `parseCssColor` resolves them for canvas
+  consumers (Monaco/xterm/picker), `isCssColor` is the one validator
+  for settings/theme values (var()/relative/system colours pass as
+  browser-resolved)
+- [x] Alpha is part of the colour value, never a separate opacity
+  hack in components (hex alpha digits, `/ alpha`, mix alpha scaling;
+  picker emits #rrggbbaa, `withAlpha` rewrites the value itself)
 
 ## B. Layout regions & geometry
 
@@ -500,8 +505,14 @@ parameter values. Every row must be a Dockflow parameter:
   header (`--sidebar-section-header-height/-font-size/-font-weight/
   -transform/-letter-spacing`, type vars chain to the sidebar-header
   vars with stock fallbacks, height defaults to the density row)
-- [ ] Sidebar footer height + account control size vars (footer
-  height done §B; account control size remains)
+- [x] Sidebar footer height + account control size vars
+  (`--sidebar-footer-height` §B; `--account-control-height/-gap`,
+  `--account-avatar-size/-radius/-font-size`,
+  `--account-name/-detail-font-size`, `--account-chevron-size`,
+  `--account-bar-avatar-size/-radius/-font-size`, Shell group,
+  stock = former utility classes, collapsed rail geometry still
+  wins; macOS/ChatGPT ship circular avatar, VS Code tighter row as
+  data; `docs/plans/styling-account-control.md`)
 - [x] Collapsed rail button size var
   (`--collapsed-rail-button-size`, default
   `max(var(--chrome-element-height), 24px)`; rail width/avatar inset

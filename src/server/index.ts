@@ -15,7 +15,7 @@ import { diffWatchSnapshots, remoteWatchSnapshot, type WatchSnapshot } from './h
 import { shellQuote, sshArgs } from './hosts/ssh-args';
 import { type LspSocketData, lspSocketData, lspWebSocketHandlers } from './lsp/websocket';
 import { handleMcpRequest } from './mcp/http';
-import { handleMusicStream } from './music';
+import { handleMusicArtwork, handleMusicStream } from './music';
 import { handleMusicPodcastEpisode } from './music-podcast';
 import { handleMusicRadioStream } from './music-radio';
 import { handlePdfRequest } from './pdf';
@@ -225,6 +225,11 @@ const server = Bun.serve<SocketData>({
 
     if (url.pathname.startsWith('/api/music/stream/')) {
       const response = await handleMusicStream(request);
+      if (response) return response;
+    }
+
+    if (url.pathname.startsWith('/api/music/artwork/')) {
+      const response = await handleMusicArtwork(request);
       if (response) return response;
     }
 

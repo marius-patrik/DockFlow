@@ -1,6 +1,6 @@
 import { z } from 'zod';
+import { documentDefaultAppearance } from '../lib/illustrator/appearance-stack';
 import {
-  defaultAppearance,
   newId,
   normalizeDocument,
   translateNode,
@@ -139,7 +139,7 @@ export const illustratorShapeProcedures = {
         : undefined;
       const node = createShapeNode(
         input.spec as ShapeSpec,
-        structuredClone(source?.appearance ?? defaultAppearance()),
+        structuredClone(source?.appearance ?? documentDefaultAppearance(doc)),
         newId,
       );
       const placed = { ...node, layerId: doc.activeLayerId };
@@ -171,7 +171,7 @@ export const illustratorShapeProcedures = {
       });
       const base = createShapeNode(
         { ...(input.spec as ShapeSpec), ...bounds },
-        defaultAppearance(),
+        documentDefaultAppearance(doc),
         newId,
       );
       const nodes: VectorNode[] = [{ ...base, layerId: doc.activeLayerId }];

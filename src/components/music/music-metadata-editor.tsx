@@ -7,6 +7,7 @@ import {
   type MusicMetadataField,
   type MusicMetadataPatch,
 } from '@/lib/music-metadata';
+import { normalizeExtendedMetadata } from '@/lib/music-metadata-depth';
 import type { MusicLibraryTrack } from './music-library-views';
 
 interface Props {
@@ -16,17 +17,33 @@ interface Props {
   onSave: (ids: number[], patch: MusicMetadataPatch) => void;
 }
 
-const NUMERIC_FIELDS = new Set<MusicMetadataField>(['year', 'trackNo', 'discNo', 'rating', 'bpm']);
+const NUMERIC_FIELDS = new Set<MusicMetadataField>([
+  'year',
+  'trackNo',
+  'discNo',
+  'rating',
+  'bpm',
+  'replayGainTrackGainDb',
+  'replayGainTrackPeak',
+  'replayGainAlbumGainDb',
+  'replayGainAlbumPeak',
+  'tagPlayCount',
+]);
 
 export function MusicMetadataEditor({ tracks, saving, onClose, onSave }: Props) {
   const { t } = useTranslation();
   const common = useMemo(
     () =>
       commonMusicMetadata(
-        tracks.map((track) => ({
-          ...track,
-          isrc: (track as MusicLibraryTrack & { isrc?: string | null }).isrc ?? null,
-        })),
+        tracks.map((track) => {
+          const extended = normalizeExtendedMetadata(track.extendedMetadata);
+          return {
+            ...track,
+            ...extended,
+            artists: extended.artists.join(', '),
+            isrc: (track as MusicLibraryTrack & { isrc?: string | null }).isrc ?? null,
+          };
+        }),
       ),
     [tracks],
   );
@@ -49,7 +66,14 @@ export function MusicMetadataEditor({ tracks, saving, onClose, onSave }: Props) 
     const patch: MusicMetadataPatch = {};
     for (const field of touched) {
       const value = values[field]?.trim() ?? '';
-      patch[field] = value === '' ? null : NUMERIC_FIELDS.has(field) ? Number(value) : value;
+      patch[field] =
+        field === 'compilation'
+          ? value === 'true'
+          : value === ''
+            ? null
+            : NUMERIC_FIELDS.has(field)
+              ? Number(value)
+              : value;
     }
     if (Object.keys(patch).length)
       onSave(
@@ -80,7 +104,30 @@ export function MusicMetadataEditor({ tracks, saving, onClose, onSave }: Props) 
             className="flex flex-col gap-1 text-xs text-muted-foreground"
           >
             {t(`music.field_${field}`)}
-            {field === 'rating' ? (
+            {field === 'compilation' ? (
+              <span className="flex items-center gap-2 py-1.5 text-sm text-foreground">
+                <input
+                  id={`music-meta-${field}`}
+                  type="checkbox"
+                  checked={values.compilation === 'true'}
+                  onChange={(event) =>
+                    setField('compilation', event.target.checked ? 'true' : 'false')
+                  }
+                />
+                {t('music.compilationHint')}
+              </span>
+            ) : field === 'embeddedLyrics' ? (
+              <textarea
+                id={`music-meta-${field}`}
+                value={values[field] ?? ''}
+                rows={4}
+                placeholder={
+                  tracks.length > 1 && !(field in common) ? t('music.multipleValues') : undefined
+                }
+                onChange={(event) => setField(field, event.target.value)}
+                className="rounded-md border bg-background px-2 py-1.5 text-sm text-foreground"
+              />
+            ) : field === 'rating' ? (
               <span className="flex items-center gap-1 py-1">
                 {[1, 2, 3, 4, 5].map((rating) => (
                   <button

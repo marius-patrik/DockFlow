@@ -1,6 +1,7 @@
 import { useMutation, useQuery } from '@tanstack/react-query';
 import { Heart, KeyRound, Mail, Plus, ShieldBan, Trash2 } from 'lucide-react';
 import { useState } from 'react';
+import { useTranslation } from 'react-i18next';
 import { PanelError } from '@/components/PanelStates';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
@@ -10,7 +11,6 @@ import { Skeleton } from '@/components/ui/skeleton';
 import { Textarea } from '@/components/ui/textarea';
 import { toast } from '@/components/ui/toast';
 import {
-  formatSponsorTier,
   isArmoredGpgPublicKey,
   isValidEmail,
   parseSshPublicKey,
@@ -38,6 +38,7 @@ import {
  */
 
 function SshKeysSection() {
+  const { t } = useTranslation();
   const trpc = useTRPC();
   const invalidate = useInvalidateGitHub();
   const keys = useQuery(trpc.integrations.githubSshKeys.queryOptions());
@@ -50,22 +51,22 @@ function SshKeysSection() {
         invalidate();
         setTitle('');
         setKey('');
-        toast.add({ title: 'SSH key added' });
+        toast.add({ title: t('repository.accountPage.sshAdded') });
       },
-      onError: githubErrorToast('Could not add SSH key'),
+      onError: githubErrorToast(t('repository.accountPage.sshAddFailed')),
     }),
   );
   const remove = useMutation(
     trpc.integrations.githubDeleteSshKey.mutationOptions({
       onSuccess: invalidate,
-      onError: githubErrorToast('Could not delete SSH key'),
+      onError: githubErrorToast(t('repository.accountPage.sshDeleteFailed')),
     }),
   );
   const parsed = key.trim() ? parseSshPublicKey(key) : null;
   return (
     <SettingsSection
-      title="SSH keys"
-      description="Authentication keys push/pull over SSH; signing keys sign commits. Paste a public key only."
+      title={t('repository.accountPage.sshTitle')}
+      description={t('repository.accountPage.sshDescription')}
     >
       {keys.isPending ? (
         <Skeleton className="h-16" />
@@ -80,20 +81,26 @@ function SshKeysSection() {
               <span className="min-w-0 flex-1">
                 <span className="font-medium">{entry.title}</span>{' '}
                 <Badge variant="outline" className="text-[10px]">
-                  {entry.kind}
+                  {entry.kind === 'signing'
+                    ? t('repository.accountPage.sshKindSigning')
+                    : t('repository.accountPage.sshKindAuthentication')}
                 </Badge>
                 <span className="block truncate font-mono text-xs text-muted-foreground">
                   {entryParsed
                     ? `${entryParsed.type}${entryParsed.bits ? ` ${entryParsed.bits}` : ''} ${shortenKeyBlob(entryParsed.blob)}`
                     : shortenKeyBlob(entry.key)}
-                  {entry.createdAt ? ` · added ${relativeTime(entry.createdAt)}` : ''}
-                  {entry.lastUsed ? ` · last used ${relativeTime(entry.lastUsed)}` : ''}
+                  {entry.createdAt
+                    ? ` · ${t('repository.accountPage.addedAgo', { time: relativeTime(entry.createdAt) })}`
+                    : ''}
+                  {entry.lastUsed
+                    ? ` · ${t('repository.accountPage.lastUsed', { time: relativeTime(entry.lastUsed) })}`
+                    : ''}
                 </span>
               </span>
               <Button
                 size="sm"
                 variant="ghost"
-                aria-label={`Delete SSH key ${entry.title}`}
+                aria-label={t('repository.accountPage.deleteSshKey', { title: entry.title })}
                 disabled={remove.isPending}
                 onClick={() => remove.mutate({ id: entry.id, kind: entry.kind })}
               >
@@ -103,24 +110,24 @@ function SshKeysSection() {
           );
         })
       ) : (
-        <p className="text-sm text-muted-foreground">No SSH keys on this account.</p>
+        <p className="text-sm text-muted-foreground">{t('repository.accountPage.noSshKeys')}</p>
       )}
       <div className="flex flex-wrap items-center gap-1.5">
         <Input
           value={title}
           onChange={(event) => setTitle(event.target.value)}
-          placeholder="Title (e.g. MacBook)"
+          placeholder={t('repository.accountPage.sshTitlePlaceholder')}
           className="h-7 w-44 text-xs"
-          aria-label="SSH key title"
+          aria-label={t('repository.accountPage.sshTitleAria')}
         />
         <select
           value={kind}
           onChange={(event) => setKind(event.target.value as typeof kind)}
           className={selectClassName}
-          aria-label="SSH key kind"
+          aria-label={t('repository.accountPage.sshKindAria')}
         >
-          <option value="authentication">Authentication</option>
-          <option value="signing">Signing</option>
+          <option value="authentication">{t('repository.accountPage.sshAuthentication')}</option>
+          <option value="signing">{t('repository.accountPage.sshSigning')}</option>
         </select>
       </div>
       <Textarea
@@ -128,12 +135,10 @@ function SshKeysSection() {
         onChange={(event) => setKey(event.target.value)}
         placeholder="ssh-ed25519 AAAA… comment"
         className="min-h-16 font-mono text-xs"
-        aria-label="SSH public key"
+        aria-label={t('repository.accountPage.sshKeyAria')}
       />
       {key.trim() && !parsed ? (
-        <p className="text-xs text-destructive">
-          That is not a recognised OpenSSH public key line.
-        </p>
+        <p className="text-xs text-destructive">{t('repository.accountPage.sshInvalid')}</p>
       ) : null}
       <Button
         size="sm"
@@ -141,13 +146,14 @@ function SshKeysSection() {
         disabled={!title.trim() || !parsed || add.isPending}
         onClick={() => add.mutate({ title: title.trim(), key: key.trim(), kind })}
       >
-        <Plus className="size-3.5" /> Add SSH key
+        <Plus className="size-3.5" /> {t('repository.accountPage.addSshKey')}
       </Button>
     </SettingsSection>
   );
 }
 
 function GpgKeysSection() {
+  const { t } = useTranslation();
   const trpc = useTRPC();
   const invalidate = useInvalidateGitHub();
   const keys = useQuery(trpc.integrations.githubGpgKeys.queryOptions());
@@ -157,21 +163,21 @@ function GpgKeysSection() {
       onSuccess: () => {
         invalidate();
         setArmored('');
-        toast.add({ title: 'GPG key added' });
+        toast.add({ title: t('repository.accountPage.gpgAdded') });
       },
-      onError: githubErrorToast('Could not add GPG key'),
+      onError: githubErrorToast(t('repository.accountPage.gpgAddFailed')),
     }),
   );
   const remove = useMutation(
     trpc.integrations.githubDeleteGpgKey.mutationOptions({
       onSuccess: invalidate,
-      onError: githubErrorToast('Could not delete GPG key'),
+      onError: githubErrorToast(t('repository.accountPage.gpgDeleteFailed')),
     }),
   );
   return (
     <SettingsSection
-      title="GPG keys"
-      description="Public keys that verify your signed commits and tags."
+      title={t('repository.accountPage.gpgTitle')}
+      description={t('repository.accountPage.gpgDescription')}
     >
       {keys.isPending ? (
         <Skeleton className="h-16" />
@@ -186,12 +192,20 @@ function GpgKeysSection() {
               <span className="block truncate font-mono text-xs text-muted-foreground">
                 {entry.keyId}
                 {entry.fingerprint ? ` · ${entry.fingerprint}` : ''}
-                {entry.expiresAt ? ` · expires ${relativeTime(entry.expiresAt)}` : ''}
+                {entry.expiresAt
+                  ? ` · ${t('repository.accountPage.expires', { time: relativeTime(entry.expiresAt) })}`
+                  : ''}
               </span>
               <span className="flex flex-wrap gap-1 pt-0.5">
-                {entry.canSign ? <Badge variant="outline">sign</Badge> : null}
-                {entry.canEncryptComms ? <Badge variant="outline">encrypt</Badge> : null}
-                {entry.canCertify ? <Badge variant="outline">certify</Badge> : null}
+                {entry.canSign ? (
+                  <Badge variant="outline">{t('repository.accountPage.canSign')}</Badge>
+                ) : null}
+                {entry.canEncryptComms ? (
+                  <Badge variant="outline">{t('repository.accountPage.canEncrypt')}</Badge>
+                ) : null}
+                {entry.canCertify ? (
+                  <Badge variant="outline">{t('repository.accountPage.canCertify')}</Badge>
+                ) : null}
                 {entry.emails.map((email) => (
                   <Badge key={email.email} variant="secondary">
                     {email.email}
@@ -203,7 +217,7 @@ function GpgKeysSection() {
             <Button
               size="sm"
               variant="ghost"
-              aria-label={`Delete GPG key ${entry.keyId}`}
+              aria-label={t('repository.accountPage.deleteGpgKey', { keyId: entry.keyId })}
               disabled={remove.isPending}
               onClick={() => remove.mutate({ id: entry.id })}
             >
@@ -212,19 +226,17 @@ function GpgKeysSection() {
           </div>
         ))
       ) : (
-        <p className="text-sm text-muted-foreground">No GPG keys on this account.</p>
+        <p className="text-sm text-muted-foreground">{t('repository.accountPage.noGpgKeys')}</p>
       )}
       <Textarea
         value={armored}
         onChange={(event) => setArmored(event.target.value)}
         placeholder="-----BEGIN PGP PUBLIC KEY BLOCK-----"
         className="min-h-20 font-mono text-xs"
-        aria-label="Armored GPG public key"
+        aria-label={t('repository.accountPage.gpgKeyAria')}
       />
       {armored.trim() && !isArmoredGpgPublicKey(armored) ? (
-        <p className="text-xs text-destructive">
-          Paste an armored PGP public key block — never a private key.
-        </p>
+        <p className="text-xs text-destructive">{t('repository.accountPage.gpgInvalid')}</p>
       ) : null}
       <Button
         size="sm"
@@ -232,13 +244,14 @@ function GpgKeysSection() {
         disabled={!isArmoredGpgPublicKey(armored) || add.isPending}
         onClick={() => add.mutate({ armoredPublicKey: armored.trim() })}
       >
-        <Plus className="size-3.5" /> Add GPG key
+        <Plus className="size-3.5" /> {t('repository.accountPage.addGpgKey')}
       </Button>
     </SettingsSection>
   );
 }
 
 function EmailsSection() {
+  const { t } = useTranslation();
   const trpc = useTRPC();
   const invalidate = useInvalidateGitHub();
   const emails = useQuery(trpc.integrations.githubEmails.queryOptions());
@@ -248,26 +261,29 @@ function EmailsSection() {
       onSuccess: () => {
         invalidate();
         setDraft('');
-        toast.add({ title: 'Email added — check your inbox to verify' });
+        toast.add({ title: t('repository.accountPage.emailAdded') });
       },
-      onError: githubErrorToast('Could not add email'),
+      onError: githubErrorToast(t('repository.accountPage.emailAddFailed')),
     }),
   );
   const remove = useMutation(
     trpc.integrations.githubDeleteEmail.mutationOptions({
       onSuccess: invalidate,
-      onError: githubErrorToast('Could not delete email'),
+      onError: githubErrorToast(t('repository.accountPage.emailDeleteFailed')),
     }),
   );
   const visibility = useMutation(
     trpc.integrations.githubSetPrimaryEmailVisibility.mutationOptions({
       onSuccess: invalidate,
-      onError: githubErrorToast('Could not change email privacy'),
+      onError: githubErrorToast(t('repository.accountPage.emailPrivacyFailed')),
     }),
   );
   const primary = emails.data?.find((email) => email.primary);
   return (
-    <SettingsSection title="Email addresses" description="Commit attribution and notifications.">
+    <SettingsSection
+      title={t('repository.accountPage.emailsTitle')}
+      description={t('repository.accountPage.emailsDescription')}
+    >
       {emails.isPending ? (
         <Skeleton className="h-16" />
       ) : emails.isError ? (
@@ -277,16 +293,26 @@ function EmailsSection() {
           <div key={entry.email} className="flex items-center gap-2 text-sm">
             <Mail className="size-4 shrink-0 text-muted-foreground" />
             <span className="min-w-0 flex-1 truncate">{entry.email}</span>
-            {entry.primary ? <Badge>primary</Badge> : null}
+            {entry.primary ? <Badge>{t('repository.accountPage.primary')}</Badge> : null}
             <Badge variant={entry.verified ? 'secondary' : 'outline'}>
-              {entry.verified ? 'verified' : 'unverified'}
+              {entry.verified
+                ? t('repository.accountPage.verified')
+                : t('repository.accountPage.unverified')}
             </Badge>
-            {entry.visibility ? <Badge variant="outline">{entry.visibility}</Badge> : null}
+            {entry.visibility ? (
+              <Badge variant="outline">
+                {entry.visibility === 'private'
+                  ? t('repository.accountPage.visibilityPrivate')
+                  : entry.visibility === 'public'
+                    ? t('repository.accountPage.visibilityPublic')
+                    : entry.visibility}
+              </Badge>
+            ) : null}
             {!entry.primary ? (
               <Button
                 size="sm"
                 variant="ghost"
-                aria-label={`Delete email ${entry.email}`}
+                aria-label={t('repository.accountPage.deleteEmail', { email: entry.email })}
                 disabled={remove.isPending}
                 onClick={() => remove.mutate({ email: entry.email })}
               >
@@ -298,8 +324,8 @@ function EmailsSection() {
       )}
       {primary ? (
         <ToggleRow
-          label="Keep my email address private"
-          description="Hide the primary email on your profile and use a no-reply address for web commits."
+          label={t('repository.accountPage.keepPrivate')}
+          description={t('repository.accountPage.keepPrivateDescription')}
           checked={primary.visibility === 'private'}
           disabled={visibility.isPending}
           onChange={(checked) => visibility.mutate({ private: checked })}
@@ -311,14 +337,14 @@ function EmailsSection() {
           onChange={(event) => setDraft(event.target.value)}
           placeholder="you@example.com"
           className="h-7 w-56 text-xs"
-          aria-label="New email address"
+          aria-label={t('repository.accountPage.newEmailAria')}
         />
         <Button
           size="sm"
           disabled={!isValidEmail(draft) || add.isPending}
           onClick={() => add.mutate({ email: draft.trim() })}
         >
-          <Plus className="size-3.5" /> Add email
+          <Plus className="size-3.5" /> {t('repository.accountPage.addEmail')}
         </Button>
       </div>
     </SettingsSection>
@@ -326,6 +352,7 @@ function EmailsSection() {
 }
 
 function BlockedUsersSection({ navigate }: { navigate: (route: GitHubRoute) => void }) {
+  const { t } = useTranslation();
   const trpc = useTRPC();
   const invalidate = useInvalidateGitHub();
   const blocked = useQuery(trpc.integrations.githubBlockedUsers.queryOptions());
@@ -336,19 +363,19 @@ function BlockedUsersSection({ navigate }: { navigate: (route: GitHubRoute) => v
         invalidate();
         setDraft('');
       },
-      onError: githubErrorToast('Could not block user'),
+      onError: githubErrorToast(t('repository.accountPage.blockFailed')),
     }),
   );
   const unblock = useMutation(
     trpc.integrations.githubUnblockUser.mutationOptions({
       onSuccess: invalidate,
-      onError: githubErrorToast('Could not unblock user'),
+      onError: githubErrorToast(t('repository.accountPage.unblockFailed')),
     }),
   );
   return (
     <SettingsSection
-      title="Blocked users"
-      description="Blocked users cannot interact with your repositories or mention you."
+      title={t('repository.accountPage.blockedTitle')}
+      description={t('repository.accountPage.blockedDescription')}
     >
       {blocked.isPending ? (
         <Skeleton className="h-12" />
@@ -372,21 +399,21 @@ function BlockedUsersSection({ navigate }: { navigate: (route: GitHubRoute) => v
                 disabled={unblock.isPending}
                 onClick={() => unblock.mutate({ login: user.login })}
               >
-                Unblock
+                {t('repository.accountPage.unblock')}
               </Button>
             </div>
           ) : null,
         )
       ) : (
-        <p className="text-sm text-muted-foreground">You have not blocked anyone.</p>
+        <p className="text-sm text-muted-foreground">{t('repository.accountPage.noBlocked')}</p>
       )}
       <div className="flex items-center gap-1.5">
         <Input
           value={draft}
           onChange={(event) => setDraft(event.target.value)}
-          placeholder="username to block"
+          placeholder={t('repository.accountPage.usernamePlaceholder')}
           className="h-7 w-48 text-xs"
-          aria-label="Username to block"
+          aria-label={t('repository.accountPage.usernameAria')}
         />
         <Button
           size="sm"
@@ -394,7 +421,7 @@ function BlockedUsersSection({ navigate }: { navigate: (route: GitHubRoute) => v
           disabled={!/^[A-Za-z0-9-]{1,39}$/.test(draft.trim()) || block.isPending}
           onClick={() => block.mutate({ login: draft.trim() })}
         >
-          Block user
+          {t('repository.accountPage.blockUser')}
         </Button>
       </div>
     </SettingsSection>
@@ -402,12 +429,13 @@ function BlockedUsersSection({ navigate }: { navigate: (route: GitHubRoute) => v
 }
 
 function SponsorsSection({ navigate }: { navigate: (route: GitHubRoute) => void }) {
+  const { t } = useTranslation();
   const trpc = useTRPC();
   const sponsors = useQuery(trpc.integrations.githubSponsors.queryOptions());
   return (
     <SettingsSection
-      title="Sponsors"
-      description="Who you sponsor, who sponsors you, and whether your own listing is live."
+      title={t('repository.accountPage.sponsorsTitle')}
+      description={t('repository.accountPage.sponsorsDescription')}
     >
       {sponsors.isPending ? (
         <Skeleton className="h-16" />
@@ -416,13 +444,18 @@ function SponsorsSection({ navigate }: { navigate: (route: GitHubRoute) => void 
       ) : (
         <>
           <p className="text-sm">
-            Your sponsor listing is{' '}
+            {t('repository.accountPage.listing')}{' '}
             <Badge variant={sponsors.data.hasSponsorsListing ? 'secondary' : 'outline'}>
-              {sponsors.data.hasSponsorsListing ? 'live' : 'not set up'}
+              {sponsors.data.hasSponsorsListing
+                ? t('repository.accountPage.live')
+                : t('repository.accountPage.notSetUp')}
             </Badge>{' '}
             <span className="text-muted-foreground">
-              · {sponsors.data.sponsorsTotal} sponsor(s) · sponsoring{' '}
-              {sponsors.data.sponsoringTotal}
+              ·{' '}
+              {t('repository.accountPage.sponsorsSummary', {
+                sponsors: sponsors.data.sponsorsTotal,
+                sponsoring: sponsors.data.sponsoringTotal,
+              })}
             </span>
           </p>
           {sponsors.data.sponsoring.map((entry) => (
@@ -437,14 +470,20 @@ function SponsorsSection({ navigate }: { navigate: (route: GitHubRoute) => void 
               </button>
               <span className="text-xs text-muted-foreground">
                 {entry.tierName ? `${entry.tierName} · ` : ''}
-                {formatSponsorTier(entry.monthlyPriceInDollars)}
-                {entry.privacyLevel === 'PRIVATE' ? ' · private' : ''}
+                {entry.monthlyPriceInDollars
+                  ? t('repository.accountPage.perMonth', { price: entry.monthlyPriceInDollars })
+                  : t('repository.accountPage.customAmount')}
+                {entry.privacyLevel === 'PRIVATE'
+                  ? ` · ${t('repository.accountPage.private')}`
+                  : ''}
               </span>
             </div>
           ))}
           {sponsors.data.sponsors.length ? (
             <p className="flex flex-wrap items-center gap-2 text-sm">
-              <span className="text-muted-foreground">Your sponsors:</span>
+              <span className="text-muted-foreground">
+                {t('repository.accountPage.yourSponsors')}
+              </span>
               {sponsors.data.sponsors.map((user) =>
                 user ? (
                   <button
@@ -465,6 +504,7 @@ function SponsorsSection({ navigate }: { navigate: (route: GitHubRoute) => void 
 }
 
 function SocialAccountsSection() {
+  const { t } = useTranslation();
   const trpc = useTRPC();
   const invalidate = useInvalidateGitHub();
   const accounts = useQuery(trpc.integrations.githubSocialAccounts.queryOptions());
@@ -475,13 +515,13 @@ function SocialAccountsSection() {
         invalidate();
         setDraft('');
       },
-      onError: githubErrorToast('Could not add social account'),
+      onError: githubErrorToast(t('repository.accountPage.socialAddFailed')),
     }),
   );
   const remove = useMutation(
     trpc.integrations.githubDeleteSocialAccount.mutationOptions({
       onSuccess: invalidate,
-      onError: githubErrorToast('Could not remove social account'),
+      onError: githubErrorToast(t('repository.accountPage.socialRemoveFailed')),
     }),
   );
   let draftValid = false;
@@ -491,7 +531,10 @@ function SocialAccountsSection() {
     draftValid = false;
   }
   return (
-    <SettingsSection title="Social accounts" description="Links shown on your GitHub profile.">
+    <SettingsSection
+      title={t('repository.accountPage.socialTitle')}
+      description={t('repository.accountPage.socialDescription')}
+    >
       {accounts.isPending ? (
         <Skeleton className="h-12" />
       ) : accounts.isError ? (
@@ -504,7 +547,7 @@ function SocialAccountsSection() {
             <Button
               size="sm"
               variant="ghost"
-              aria-label={`Remove ${account.url}`}
+              aria-label={t('repository.accountPage.removeSocial', { url: account.url })}
               disabled={remove.isPending}
               onClick={() => remove.mutate({ url: account.url })}
             >
@@ -513,7 +556,7 @@ function SocialAccountsSection() {
           </div>
         ))
       ) : (
-        <p className="text-sm text-muted-foreground">No social accounts linked.</p>
+        <p className="text-sm text-muted-foreground">{t('repository.accountPage.noSocial')}</p>
       )}
       <div className="flex items-center gap-1.5">
         <Input
@@ -521,14 +564,14 @@ function SocialAccountsSection() {
           onChange={(event) => setDraft(event.target.value)}
           placeholder="https://…"
           className="h-7 w-64 text-xs"
-          aria-label="Social account URL"
+          aria-label={t('repository.accountPage.socialUrlAria')}
         />
         <Button
           size="sm"
           disabled={!draftValid || add.isPending}
           onClick={() => add.mutate({ url: draft.trim() })}
         >
-          <Plus className="size-3.5" /> Add link
+          <Plus className="size-3.5" /> {t('repository.accountPage.addLink')}
         </Button>
       </div>
     </SettingsSection>
@@ -536,6 +579,7 @@ function SocialAccountsSection() {
 }
 
 export function AccountSettings({ navigate }: { navigate: (route: GitHubRoute) => void }) {
+  const { t } = useTranslation();
   return (
     <ScrollArea className="min-h-0 flex-1">
       <div className="grid gap-3 p-3">
@@ -547,11 +591,7 @@ export function AccountSettings({ navigate }: { navigate: (route: GitHubRoute) =
         <SocialAccountsSection />
         <CodespacesSection />
         <CopilotSection />
-        <p className="text-xs text-muted-foreground">
-          Personal access tokens and sessions/security log have no user-token API on GitHub, so they
-          cannot be managed here — Dockflow itself connects with a device-flow token you can revoke
-          by disconnecting GitHub.
-        </p>
+        <p className="text-xs text-muted-foreground">{t('repository.accountPage.tokensNote')}</p>
       </div>
     </ScrollArea>
   );

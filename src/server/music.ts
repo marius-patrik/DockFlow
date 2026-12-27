@@ -2,6 +2,7 @@ import { musicAcquisitionProcedures } from './music/acquisition-procedures';
 import { musicCatalogueProcedures } from './music/catalogue-procedures';
 import { musicHistoryProcedures } from './music/history-procedures';
 import { musicLibraryProcedures } from './music/library-procedures';
+import { musicMetadataDepthProcedures } from './music/metadata-depth-procedures';
 import { musicPlaylistProcedures } from './music/playlist-procedures';
 import { musicQueueProcedures } from './music/queue-procedures';
 import { musicStatisticsProcedures } from './music/statistics-procedures';
@@ -24,6 +25,7 @@ import { musicSettingsDepthProcedures } from './music-settings-depth';
 import { musicSocialProcedures } from './music-social';
 import { t } from './procedure';
 
+export { handleMusicArtwork } from './music/handle-music-artwork';
 export { handleMusicStream } from './music/handle-music-stream';
 
 /**
@@ -58,6 +60,7 @@ export const musicRouter = t.router({
   ...musicFormatProcedures,
   ...musicCatalogueProcedures,
   ...musicLibraryProcedures,
+  ...musicMetadataDepthProcedures,
   ...musicPlaylistProcedures,
   ...musicQueueProcedures,
   ...musicHistoryProcedures,

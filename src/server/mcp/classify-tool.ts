@@ -15,6 +15,12 @@ const GATED_PATHS = new Set([
   'music.deleteAutomationHook',
   'music.testAutomationHook',
   'music.deleteMyMusicData',
+  'music.writeTrackTags',
+  'music.setTrackArtwork',
+  'music.applyAutoTag',
+  'music.renameGenre',
+  'music.undoMetadataEdit',
+  'music.refreshTrackFileMetadata',
 ]);
 
 /**

@@ -10,6 +10,7 @@ import {
   Trash2,
 } from 'lucide-react';
 import { useState } from 'react';
+import { useTranslation } from 'react-i18next';
 import { PanelError } from '@/components/PanelStates';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
@@ -33,6 +34,7 @@ import {
 } from '@/lib/github-commit-ops';
 import type { GitHubRoute } from '@/lib/github-route';
 import { useTRPC } from '@/lib/trpc';
+import { prFileStatusLabel } from './pr-files';
 import { MarkdownBody, relativeTime, selectClassName, splitRepo, UserChip } from './shared';
 
 /** Branches / tags / commits surfaces (parity slice 5, §4). */
@@ -43,11 +45,27 @@ function useInvalidate() {
   return () => void queryClient.invalidateQueries(trpc.integrations.pathFilter());
 }
 
-const onError = (error: unknown) =>
-  toast.add({
-    title: 'GitHub request failed',
-    description: error instanceof Error ? error.message : String(error),
-  });
+type Translate = ReturnType<typeof useTranslation>['t'];
+
+function requestFailed(t: Translate) {
+  return (error: unknown) =>
+    toast.add({
+      title: t('repository.refs.requestFailed'),
+      description: error instanceof Error ? error.message : String(error),
+    });
+}
+
+/** Localise a GitHub compare-status value; unknown values pass through raw. */
+function compareStatusLabel(t: Translate, value: string) {
+  const known: Record<string, string> = {
+    identical: 'Identical',
+    ahead: 'Ahead',
+    behind: 'Behind',
+    diverged: 'Diverged',
+  };
+  const key = known[value];
+  return key ? t(`repository.refs.compare${key}`) : value;
+}
 
 export function BranchesTab({
   fullName,
@@ -58,6 +76,8 @@ export function BranchesTab({
   defaultBranch: string;
   onOpenFiles: (branch: string) => void;
 }) {
+  const { t } = useTranslation();
+  const onError = requestFailed(t);
   const trpc = useTRPC();
   const invalidate = useInvalidate();
   const base = splitRepo(fullName);
@@ -73,7 +93,7 @@ export function BranchesTab({
       onSuccess: () => {
         setNewBranch('');
         invalidate();
-        toast.add({ title: 'Branch created' });
+        toast.add({ title: t('repository.refs.branchCreated') });
       },
       onError,
     }),
@@ -95,7 +115,7 @@ export function BranchesTab({
 
   if (branches.isPending) return <Skeleton className="m-3 h-24" />;
   if (branches.isError)
-    return <PanelError title="Could not load branches" error={branches.error} />;
+    return <PanelError title={t('repository.refs.couldNotLoadBranches')} error={branches.error} />;
   const names = branches.data.map((branch) => branch.name);
 
   return (
@@ -116,25 +136,25 @@ export function BranchesTab({
           <Input
             value={newBranch}
             onChange={(event) => setNewBranch(event.target.value)}
-            placeholder="New branch name"
+            placeholder={t('repository.refs.newBranchName')}
             className="h-8 w-52"
-            aria-label="New branch name"
+            aria-label={t('repository.refs.newBranchName')}
           />
           <select
-            aria-label="Create from"
+            aria-label={t('repository.refs.createFrom')}
             className={selectClassName}
             value={fromRef}
             onChange={(event) => setFromRef(event.target.value)}
           >
-            <option value="">from {defaultBranch}</option>
+            <option value="">{t('repository.refs.fromRef', { ref: defaultBranch })}</option>
             {names.map((name) => (
               <option key={name} value={name}>
-                from {name}
+                {t('repository.refs.fromRef', { ref: name })}
               </option>
             ))}
           </select>
           <Button size="sm" type="submit" disabled={create.isPending}>
-            <Plus className="size-3.5" /> Create branch
+            <Plus className="size-3.5" /> {t('repository.refs.createBranch')}
           </Button>
         </form>
 
@@ -152,33 +172,41 @@ export function BranchesTab({
               >
                 {branch.name}
               </button>
-              {branch.name === defaultBranch ? <Badge variant="secondary">default</Badge> : null}
-              {branch.protected ? <Badge variant="outline">protected</Badge> : null}
+              {branch.name === defaultBranch ? (
+                <Badge variant="secondary">{t('repository.refs.defaultBadge')}</Badge>
+              ) : null}
+              {branch.protected ? (
+                <Badge variant="outline">{t('repository.refs.protectedBadge')}</Badge>
+              ) : null}
               <span className="font-mono text-[11px] text-muted-foreground">
                 {branch.sha.slice(0, 7)}
               </span>
               <span className="ml-auto flex shrink-0 gap-1">
                 <Button size="sm" variant="ghost" onClick={() => setProtectionBranch(branch.name)}>
-                  <ShieldCheck className="size-3.5" /> Protection
+                  <ShieldCheck className="size-3.5" /> {t('repository.refs.protection')}
                 </Button>
                 <Button
                   size="sm"
                   variant="ghost"
                   onClick={() => {
-                    const next = window.prompt('Rename branch to', branch.name);
+                    const next = window.prompt(t('repository.refs.renamePrompt'), branch.name);
                     if (next && next !== branch.name)
                       rename.mutate({ ...base, branch: branch.name, newName: next });
                   }}
                 >
-                  Rename
+                  {t('repository.refs.rename')}
                 </Button>
                 {branch.name !== defaultBranch ? (
                   <Button
                     size="sm"
                     variant="ghost"
-                    aria-label={`Delete ${branch.name}`}
+                    aria-label={t('repository.refs.deleteBranchAria', { branch: branch.name })}
                     onClick={() => {
-                      if (window.confirm(`Delete branch ${branch.name}?`))
+                      if (
+                        window.confirm(
+                          t('repository.refs.deleteBranchConfirm', { branch: branch.name }),
+                        )
+                      )
                         remove.mutate({ ...base, branch: branch.name });
                     }}
                   >
@@ -192,11 +220,11 @@ export function BranchesTab({
 
         <div className="grid gap-2 rounded-md border p-3">
           <h3 className="flex items-center gap-2 text-sm font-medium">
-            <GitCompareArrows className="size-4" /> Compare
+            <GitCompareArrows className="size-4" /> {t('repository.refs.compare')}
           </h3>
           <div className="flex flex-wrap items-center gap-2 text-sm">
             <select
-              aria-label="Compare base"
+              aria-label={t('repository.refs.compareBase')}
               className={selectClassName}
               value={compareBase || defaultBranch}
               onChange={(event) => setCompareBase(event.target.value)}
@@ -209,12 +237,12 @@ export function BranchesTab({
             </select>
             <span className="text-muted-foreground">…</span>
             <select
-              aria-label="Compare head"
+              aria-label={t('repository.refs.compareHead')}
               className={selectClassName}
               value={compareHead}
               onChange={(event) => setCompareHead(event.target.value)}
             >
-              <option value="">Select head</option>
+              <option value="">{t('repository.refs.selectHead')}</option>
               {names.map((name) => (
                 <option key={name} value={name}>
                   {name}
@@ -226,12 +254,17 @@ export function BranchesTab({
             compare.isPending ? (
               <Skeleton className="h-16" />
             ) : compare.isError ? (
-              <PanelError title="Could not compare" error={compare.error} />
+              <PanelError title={t('repository.refs.couldNotCompare')} error={compare.error} />
             ) : (
               <div className="grid gap-1 text-sm">
                 <p className="text-muted-foreground">
-                  {compare.data.status}: {compare.data.aheadBy} ahead, {compare.data.behindBy}{' '}
-                  behind, {compare.data.totalCommits} commits, {compare.data.files.length} files
+                  {t('repository.refs.compareSummary', {
+                    status: compareStatusLabel(t, compare.data.status),
+                    ahead: compare.data.aheadBy,
+                    behind: compare.data.behindBy,
+                    commits: compare.data.totalCommits,
+                    files: compare.data.files.length,
+                  })}
                 </p>
                 {compare.data.commits.map((commit) => (
                   <p key={commit.sha} className="truncate">
@@ -243,7 +276,8 @@ export function BranchesTab({
                 ))}
                 {compare.data.files.map((file) => (
                   <p key={file.filename} className="truncate text-xs text-muted-foreground">
-                    {file.status} {file.filename} (+{file.additions} −{file.deletions})
+                    {prFileStatusLabel(t, file.status)} {file.filename} (+{file.additions} −
+                    {file.deletions})
                   </p>
                 ))}
               </div>
@@ -271,6 +305,8 @@ function ProtectionDialog({
   branch: string;
   onClose: () => void;
 }) {
+  const { t } = useTranslation();
+  const onError = requestFailed(t);
   const trpc = useTRPC();
   const invalidate = useInvalidate();
   const base = splitRepo(fullName);
@@ -286,7 +322,7 @@ function ProtectionDialog({
       onSuccess: () => {
         invalidate();
         onClose();
-        toast.add({ title: 'Branch protection updated' });
+        toast.add({ title: t('repository.refs.protectionUpdated') });
       },
       onError,
     }),
@@ -296,37 +332,71 @@ function ProtectionDialog({
     <Dialog open onOpenChange={(open) => !open && onClose()}>
       <DialogContent>
         <DialogHeader>
-          <DialogTitle>Branch protection — {branch}</DialogTitle>
+          <DialogTitle>{t('repository.refs.protectionTitle', { branch })}</DialogTitle>
         </DialogHeader>
         {protection.isPending ? (
           <Skeleton className="h-24" />
         ) : protection.isError ? (
-          <PanelError title="Could not load protection" error={protection.error} />
+          <PanelError
+            title={t('repository.refs.couldNotLoadProtection')}
+            error={protection.error}
+          />
         ) : data?.protected ? (
           <dl className="grid gap-1 text-sm">
-            <p>Required reviews: {data.requiredReviews?.count ?? 'none'}</p>
             <p>
-              Status checks:{' '}
-              {data.requiredStatusChecks
-                ? data.requiredStatusChecks.contexts.join(', ') || 'required'
-                : 'none'}
+              {t('repository.refs.requiredReviews', {
+                count: data.requiredReviews?.count ?? t('repository.refs.none'),
+              })}
             </p>
-            <p>Enforce for admins: {data.enforceAdmins ? 'yes' : 'no'}</p>
-            <p>Linear history: {data.requiredLinearHistory ? 'yes' : 'no'}</p>
-            <p>Force pushes: {data.allowForcePushes ? 'allowed' : 'blocked'}</p>
-            <p>Deletions: {data.allowDeletions ? 'allowed' : 'blocked'}</p>
             <p>
-              Conversation resolution: {data.requiredConversationResolution ? 'required' : 'no'}
+              {t('repository.refs.statusChecks', {
+                value: data.requiredStatusChecks
+                  ? data.requiredStatusChecks.contexts.join(', ') || t('repository.refs.required')
+                  : t('repository.refs.none'),
+              })}
+            </p>
+            <p>
+              {t('repository.refs.enforceAdmins', {
+                value: t(data.enforceAdmins ? 'repository.refs.yes' : 'repository.refs.no'),
+              })}
+            </p>
+            <p>
+              {t('repository.refs.linearHistory', {
+                value: t(data.requiredLinearHistory ? 'repository.refs.yes' : 'repository.refs.no'),
+              })}
+            </p>
+            <p>
+              {t('repository.refs.forcePushes', {
+                value: t(
+                  data.allowForcePushes ? 'repository.refs.allowed' : 'repository.refs.blocked',
+                ),
+              })}
+            </p>
+            <p>
+              {t('repository.refs.deletions', {
+                value: t(
+                  data.allowDeletions ? 'repository.refs.allowed' : 'repository.refs.blocked',
+                ),
+              })}
+            </p>
+            <p>
+              {t('repository.refs.conversationResolution', {
+                value: t(
+                  data.requiredConversationResolution
+                    ? 'repository.refs.required'
+                    : 'repository.refs.no',
+                ),
+              })}
             </p>
           </dl>
         ) : (
-          <p className="text-sm text-muted-foreground">No protection rule on this branch.</p>
+          <p className="text-sm text-muted-foreground">{t('repository.refs.noProtection')}</p>
         )}
         <div className="grid gap-2 text-sm">
-          <label htmlFor="required-approving-reviews" className="flex items-center gap-2">
-            Required approving reviews
+          <label htmlFor="branch-protection-reviews" className="flex items-center gap-2">
+            {t('repository.refs.requiredApprovingReviews')}
             <Input
-              id="required-approving-reviews"
+              id="branch-protection-reviews"
               type="number"
               min={0}
               max={6}
@@ -337,9 +407,9 @@ function ProtectionDialog({
           </label>
           {(
             [
-              ['Enforce for admins', admins, setAdmins],
-              ['Allow force pushes', force, setForce],
-              ['Allow deletions', deletions, setDeletions],
+              [t('repository.refs.enforceAdminsLabel'), admins, setAdmins],
+              [t('repository.refs.allowForcePushes'), force, setForce],
+              [t('repository.refs.allowDeletions'), deletions, setDeletions],
             ] as const
           ).map(([label, value, setter]) => (
             <label key={label} className="flex items-center gap-2">
@@ -354,7 +424,7 @@ function ProtectionDialog({
         </div>
         <DialogFooter>
           <Button variant="outline" onClick={onClose}>
-            Cancel
+            {t('repository.refs.cancel')}
           </Button>
           <Button
             disabled={update.isPending}
@@ -369,7 +439,7 @@ function ProtectionDialog({
               })
             }
           >
-            Save protection
+            {t('repository.refs.saveProtection')}
           </Button>
         </DialogFooter>
       </DialogContent>
@@ -388,12 +458,14 @@ export function CommitsTab({
   defaultBranch: string;
   navigate: (route: GitHubRoute) => void;
 }) {
+  const { t } = useTranslation();
   const trpc = useTRPC();
   const base = splitRepo(fullName);
   const commits = useQuery(trpc.integrations.githubCommits.queryOptions({ ...base, ref: refName }));
   const [selected, setSelected] = useState<string | null>(null);
   if (commits.isPending) return <Skeleton className="m-3 h-24" />;
-  if (commits.isError) return <PanelError title="Could not load commits" error={commits.error} />;
+  if (commits.isError)
+    return <PanelError title={t('repository.refs.couldNotLoadCommits')} error={commits.error} />;
   return (
     <ScrollArea className="h-full min-w-0">
       <div className="grid gap-0.5 p-2">
@@ -412,7 +484,7 @@ export function CommitsTab({
                 <span>{relativeTime(commit.date)}</span>
                 {commit.verified ? (
                   <Badge variant="outline">
-                    <BadgeCheck className="size-3" /> verified
+                    <BadgeCheck className="size-3" /> {t('repository.refs.verified')}
                   </Badge>
                 ) : null}
               </span>
@@ -449,6 +521,8 @@ function CommitDialog({
   navigate: (route: GitHubRoute) => void;
   onClose: () => void;
 }) {
+  const { t } = useTranslation();
+  const onError = requestFailed(t);
   const trpc = useTRPC();
   const invalidate = useInvalidate();
   const base = splitRepo(fullName);
@@ -480,7 +554,7 @@ function CommitDialog({
         {commit.isPending ? (
           <Skeleton className="h-32" />
         ) : commit.isError ? (
-          <PanelError title="Could not load commit" error={commit.error} />
+          <PanelError title={t('repository.refs.couldNotLoadCommit')} error={commit.error} />
         ) : data ? (
           <div className="grid gap-3 text-sm">
             <MarkdownBody text={data.message} />
@@ -489,14 +563,18 @@ function CommitDialog({
               <span>{relativeTime(data.date)}</span>
               {data.verified ? (
                 <Badge variant="outline">
-                  <BadgeCheck className="size-3" /> verified
+                  <BadgeCheck className="size-3" /> {t('repository.refs.verified')}
                   {data.verificationReason ? ` (${data.verificationReason})` : ''}
                 </Badge>
               ) : (
-                <Badge variant="secondary">unverified</Badge>
+                <Badge variant="secondary">{t('repository.refs.unverified')}</Badge>
               )}
               <span>
-                parents: {data.parents.map((parent) => parent.slice(0, 7)).join(', ') || 'none'}
+                {t('repository.refs.parents', {
+                  value:
+                    data.parents.map((parent) => parent.slice(0, 7)).join(', ') ||
+                    t('repository.refs.none'),
+                })}
               </span>
               {data.stats ? (
                 <span>
@@ -515,7 +593,7 @@ function CommitDialog({
             />
             {data.checks.length ? (
               <div className="grid gap-1">
-                <h3 className="font-medium">Checks</h3>
+                <h3 className="font-medium">{t('repository.refs.checks')}</h3>
                 {data.checks.map((check) => (
                   <p key={check.id} className="text-xs text-muted-foreground">
                     {check.name}: {check.conclusion ?? check.status}
@@ -524,11 +602,14 @@ function CommitDialog({
               </div>
             ) : null}
             <div className="grid gap-2">
-              <h3 className="font-medium">Changed files ({data.files.length})</h3>
+              <h3 className="font-medium">
+                {t('repository.refs.changedFiles', { count: data.files.length })}
+              </h3>
               {data.files.map((file) => (
                 <details key={file.filename} className="rounded-md border p-2">
                   <summary className="cursor-pointer truncate text-xs">
-                    {file.status} {file.filename} (+{file.additions} −{file.deletions})
+                    {prFileStatusLabel(t, file.status)} {file.filename} (+{file.additions} −
+                    {file.deletions})
                   </summary>
                   {file.patch ? (
                     <pre className="mt-2 overflow-x-auto text-[11px]">{file.patch}</pre>
@@ -537,7 +618,7 @@ function CommitDialog({
               ))}
             </div>
             <div className="grid gap-2">
-              <h3 className="font-medium">Comments</h3>
+              <h3 className="font-medium">{t('repository.refs.comments')}</h3>
               {(comments.data ?? []).map((entry) => (
                 <div key={entry.id} className="rounded-md border p-2">
                   <p className="flex items-center gap-2 text-xs text-muted-foreground">
@@ -571,8 +652,8 @@ function CommitDialog({
               <Textarea
                 value={body}
                 onChange={(event) => setBody(event.target.value)}
-                placeholder="Comment on this commit"
-                aria-label="Commit comment"
+                placeholder={t('repository.refs.commentPlaceholder')}
+                aria-label={t('repository.refs.commentAria')}
               />
               <Button
                 size="sm"
@@ -580,7 +661,7 @@ function CommitDialog({
                 disabled={!body.trim() || comment.isPending}
                 onClick={() => comment.mutate({ ...base, sha, body })}
               >
-                Comment
+                {t('repository.refs.comment')}
               </Button>
             </div>
           </div>
@@ -612,6 +693,8 @@ function CommitOpsSection({
   navigate: (route: GitHubRoute) => void;
   onClose: () => void;
 }) {
+  const { t } = useTranslation();
+  const onError = requestFailed(t);
   const trpc = useTRPC();
   const invalidate = useInvalidate();
   const base = splitRepo(fullName);
@@ -621,7 +704,7 @@ function CommitOpsSection({
   const onDone = (data: { pullNumber: number; branch: string }) => {
     setResult(data);
     invalidate();
-    toast.add({ title: `Pull request #${data.pullNumber} created` });
+    toast.add({ title: t('repository.refs.prCreated', { number: data.pullNumber }) });
   };
   const revert = useMutation(
     trpc.integrations.githubRevertCommit.mutationOptions({ onSuccess: onDone, onError }),
@@ -640,15 +723,17 @@ function CommitOpsSection({
   };
   return (
     <div className="grid gap-2 rounded-md border p-2">
-      <h3 className="font-medium">Revert / cherry-pick</h3>
+      <h3 className="font-medium">{t('repository.refs.revertCherryPick')}</h3>
       <p className="text-xs text-muted-foreground">
-        Creates a branch and pull request into the target branch
-        {parentCount > 1 ? ' (merge commit: mainline parent 1)' : ''}. Conflicts create nothing and
-        report the conflicting files.
+        {t(
+          parentCount > 1
+            ? 'repository.refs.revertDescriptionMerge'
+            : 'repository.refs.revertDescription',
+        )}
       </p>
       <div className="flex flex-wrap items-center gap-2">
         <select
-          aria-label="Target branch"
+          aria-label={t('repository.refs.targetBranch')}
           className={selectClassName}
           value={targetBranch}
           onChange={(event) => setTargetBranch(event.target.value)}
@@ -668,7 +753,7 @@ function CommitOpsSection({
           disabled={busy}
           onClick={() => revert.mutate({ ...base, sha, baseBranch: targetBranch })}
         >
-          {revert.isPending ? 'Reverting…' : 'Revert (creates PR)'}
+          {revert.isPending ? t('repository.refs.reverting') : t('repository.refs.revertCreatesPr')}
         </Button>
         <Button
           size="sm"
@@ -676,13 +761,18 @@ function CommitOpsSection({
           disabled={busy}
           onClick={() => cherryPick.mutate({ ...base, sha, targetBranch })}
         >
-          {cherryPick.isPending ? 'Cherry-picking…' : 'Cherry-pick onto branch (creates PR)'}
+          {cherryPick.isPending
+            ? t('repository.refs.cherryPicking')
+            : t('repository.refs.cherryPickCreatesPr')}
         </Button>
       </div>
       {result ? (
         <p className="flex items-center gap-2 text-xs">
           <span>
-            Branch <span className="font-mono">{result.branch}</span> → PR #{result.pullNumber}
+            {t('repository.refs.branchToPr', {
+              branch: result.branch,
+              number: result.pullNumber,
+            })}
           </span>
           <Button
             size="sm"
@@ -692,13 +782,13 @@ function CommitOpsSection({
               navigate({ kind: 'pull', repo: fullName, number: result.pullNumber });
             }}
           >
-            Open pull request
+            {t('repository.refs.openPullRequest')}
           </Button>
         </p>
       ) : null}
       <details className="text-xs">
         <summary className="cursor-pointer text-muted-foreground">
-          Do it locally instead (cherry-pick guidance)
+          {t('repository.refs.localGuidance')}
         </summary>
         <pre className="mt-1 overflow-x-auto rounded bg-muted p-2 text-[11px]">
           {cherryPickGuidance(target).join('\n')}
@@ -712,6 +802,8 @@ function CommitOpsSection({
 }
 
 export function TagsTab({ fullName }: { fullName: string }) {
+  const { t } = useTranslation();
+  const onError = requestFailed(t);
   const trpc = useTRPC();
   const invalidate = useInvalidate();
   const base = splitRepo(fullName);
@@ -726,7 +818,7 @@ export function TagsTab({ fullName }: { fullName: string }) {
         setName('');
         setMessage('');
         invalidate();
-        toast.add({ title: 'Tag created' });
+        toast.add({ title: t('repository.refs.tagCreated') });
       },
       onError,
     }),
@@ -735,7 +827,8 @@ export function TagsTab({ fullName }: { fullName: string }) {
     trpc.integrations.githubDeleteTag.mutationOptions({ onSuccess: invalidate, onError }),
   );
   if (tags.isPending) return <Skeleton className="m-3 h-24" />;
-  if (tags.isError) return <PanelError title="Could not load tags" error={tags.error} />;
+  if (tags.isError)
+    return <PanelError title={t('repository.refs.couldNotLoadTags')} error={tags.error} />;
   return (
     <ScrollArea className="h-full min-w-0">
       <div className="grid gap-3 p-3">
@@ -756,17 +849,17 @@ export function TagsTab({ fullName }: { fullName: string }) {
           <Input
             value={name}
             onChange={(event) => setName(event.target.value)}
-            placeholder="Tag name (v1.0.0)"
+            placeholder={t('repository.refs.tagName')}
             className="h-8 w-44"
-            aria-label="Tag name"
+            aria-label={t('repository.refs.tagNameAria')}
           />
           <select
-            aria-label="Tag target branch"
+            aria-label={t('repository.refs.tagTargetBranch')}
             className={selectClassName}
             value={sha}
             onChange={(event) => setSha(event.target.value)}
           >
-            <option value="">branch head…</option>
+            <option value="">{t('repository.refs.branchHead')}</option>
             {(branches.data ?? []).map((branch) => (
               <option key={branch.name} value={branch.sha}>
                 {branch.name}
@@ -776,12 +869,12 @@ export function TagsTab({ fullName }: { fullName: string }) {
           <Input
             value={message}
             onChange={(event) => setMessage(event.target.value)}
-            placeholder="Annotation (optional)"
+            placeholder={t('repository.refs.annotationOptional')}
             className="h-8 w-52"
-            aria-label="Tag annotation"
+            aria-label={t('repository.refs.tagAnnotation')}
           />
           <Button size="sm" type="submit" disabled={create.isPending}>
-            <Plus className="size-3.5" /> Create tag
+            <Plus className="size-3.5" /> {t('repository.refs.createTag')}
           </Button>
         </form>
         <div className="grid gap-0.5">
@@ -799,9 +892,9 @@ export function TagsTab({ fullName }: { fullName: string }) {
                 size="sm"
                 variant="ghost"
                 className="ml-auto"
-                aria-label={`Delete tag ${tag.name}`}
+                aria-label={t('repository.refs.deleteTagAria', { tag: tag.name })}
                 onClick={() => {
-                  if (window.confirm(`Delete tag ${tag.name}?`))
+                  if (window.confirm(t('repository.refs.deleteTagConfirm', { tag: tag.name })))
                     remove.mutate({ ...base, tag: tag.name });
                 }}
               >
@@ -810,7 +903,7 @@ export function TagsTab({ fullName }: { fullName: string }) {
             </div>
           ))}
           {tags.data.items.length === 0 ? (
-            <p className="px-2 text-sm text-muted-foreground">No tags yet.</p>
+            <p className="px-2 text-sm text-muted-foreground">{t('repository.refs.noTags')}</p>
           ) : null}
         </div>
       </div>
