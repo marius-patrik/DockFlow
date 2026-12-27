@@ -106,6 +106,8 @@ export type VectorNode =
       id: string;
       name: string;
       subpaths: Subpath[];
+      /** Compound-path fill rule; absent = nonzero. */
+      fillRule?: 'nonzero' | 'evenodd';
       appearance: Appearance;
       visible: boolean;
       locked: boolean;
