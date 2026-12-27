@@ -2031,12 +2031,8 @@ export function snapPanelById(id: string, zone: SnapZone): boolean {
   const panel = api?.getPanel(id);
   if (!api || !panel) return false;
   const rect = snapRect(zone, viewportRect(), windowGap());
-  if (panel.api.location.type !== 'floating') {
-    if (panel.api.location.type === 'edge') floatGroup(panel.group);
-    else api.addFloatingGroup(panel, rect);
-  } else {
-    api.addFloatingGroup(panel, rect);
-  }
+  if (panel.api.location.type === 'edge') floatGroup(panel.group);
+  api.addFloatingGroup(panel, rect);
   setWindowsMeta({
     ...windowsMeta,
     floatGeometry: { ...windowsMeta.floatGeometry, [id]: rect },
