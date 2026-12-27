@@ -3,6 +3,14 @@ import { useTranslation } from 'react-i18next';
 import { NumericInput } from '@/components/NumericInput';
 import { Button } from '@/components/ui/button';
 import {
+  autoDimension,
+  constraintGlyphs,
+  dimensionFromExpression,
+  inferConstraints,
+  measureDimensions,
+  toggleRadiusDiameter,
+} from '@/lib/cad/sketch-dimensions';
+import {
   buildCircle,
   buildEllipse,
   buildPolygon,
@@ -24,14 +32,6 @@ import {
   setEntityRole,
   sketchLifecycle,
 } from '@/lib/cad/sketch-planes';
-import {
-  autoDimension,
-  constraintGlyphs,
-  dimensionFromExpression,
-  inferConstraints,
-  measureDimensions,
-  toggleRadiusDiameter,
-} from '@/lib/cad/sketch-dimensions';
 import type {
   CadConstraint,
   CadDesign,
@@ -77,8 +77,7 @@ export function SketchSection({
     });
   };
   const append = (built: CadSketchEntity[]) => setEntities([...entities, ...built]);
-  const constraints: CadConstraint[] =
-    sketch?.kind === 'sketch' ? (sketch.constraints ?? []) : [];
+  const constraints: CadConstraint[] = sketch?.kind === 'sketch' ? (sketch.constraints ?? []) : [];
   const showDimensions = sketch?.kind === 'sketch' ? sketch.showDimensions !== false : true;
   const dimensions = measureDimensions(entities, constraints, { precision: dimPrecision });
   const glyphs = constraintGlyphs(entities, constraints);
@@ -599,9 +598,7 @@ export function SketchSection({
               setSketchFields({
                 constraints: [
                   ...constraints,
-                  ...inferConstraints(entities, { existing: constraints }).map(
-                    (i) => i.constraint,
-                  ),
+                  ...inferConstraints(entities, { existing: constraints }).map((i) => i.constraint),
                 ],
               })
             }

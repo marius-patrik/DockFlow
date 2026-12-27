@@ -1,5 +1,4 @@
 import { describe, expect, test } from 'bun:test';
-import type { CadConstraint, CadSketchEntity } from '../../src/lib/cad-types';
 import {
   autoDimension,
   constraintGlyphs,
@@ -11,6 +10,7 @@ import {
   ordinateDimensions,
   toggleRadiusDiameter,
 } from '../../src/lib/cad/sketch-dimensions';
+import type { CadConstraint, CadSketchEntity } from '../../src/lib/cad-types';
 
 const rect: CadSketchEntity[] = [
   { type: 'line', x1: 0, y1: 0, x2: 40, y2: 0 },
@@ -80,9 +80,7 @@ describe('cad sketch dimensions (slice 27)', () => {
   });
 
   test('auto-dimension fully constrains rect + circle, skips existing', () => {
-    const generated = autoDimension(rect, [
-      { id: 'keep', kind: 'length', entity: 0, value: 40 },
-    ]);
+    const generated = autoDimension(rect, [{ id: 'keep', kind: 'length', entity: 0, value: 40 }]);
     const kinds = generated.map((c) => c.kind);
     expect(kinds).toContain('fix');
     expect(kinds).toContain('diameter');

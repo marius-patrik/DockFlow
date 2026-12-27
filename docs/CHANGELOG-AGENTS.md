@@ -4685,3 +4685,15 @@ Older entries: `docs/maintenance-log-archive.md`.
   export that broke cad-smoke imports on main. Unit 6/6 new,
   cad-smoke all ok (345 checks).
   18 parity boxes flipped (499 checked / 219 open of 718).
+- 2026-12-27: CAD parity slice 27 sketch dimensions/glyphs/
+  inference (§3, stacked on slice 26): measure/format dimension
+  constraints (precision/trailing zeros/units/driven parentheses),
+  radius ⇄ diameter toggle, expression/parameter value entry,
+  ordinate dimensions, placement/leader geometry, auto-dimension
+  generation, constraint glyph catalogue/placement with hover
+  highlight entities, constraint inference (coincident/h/v/
+  parallel/perpendicular/equal/concentric/midpoint/tangent);
+  `cad.sketch.dimensions/autoDimension/inferConstraints/glyphs`
+  (auto-MCP), Sketch sidebar Dimensions block EN/CS/SK,
+  `showDimensions` per sketch. Unit 8/8 new.
+  8 parity boxes flipped (507 checked / 211 open of 718).

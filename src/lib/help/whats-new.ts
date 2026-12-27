@@ -978,4 +978,10 @@ export const WHATS_NEW: WhatsNewEntry[] = [
     title: 'PCB variant/field and 3D group import forms explain blank, duplicate and invalid JSON',
     surface: 'PCB / 3D Model',
   },
+  {
+    date: '2026-12-27',
+    title:
+      'CAD sketch dimensions: ordinate, auto-dimension, expression entry, constraint glyphs and inference',
+    surface: 'CAD panel',
+  },
 ];

@@ -268,8 +268,7 @@ export function ordinateDimensions(
   const seen = new Set<string>();
   const out: OrdinateDimension[] = [];
   entities.forEach((entity, index) => {
-    const points: CadPointRef['point'][] =
-      entity.type === 'circle' ? ['center'] : ['start', 'end'];
+    const points: CadPointRef['point'][] = entity.type === 'circle' ? ['center'] : ['start', 'end'];
     for (const point of points) {
       const p = entityPoint(entity, point);
       const key = `${p[0].toFixed(6)},${p[1].toFixed(6)}`;
@@ -328,7 +327,10 @@ export function dimensionPlacement(
     const centre = entityPoint(entity, 'center');
     const radius = entityRadius(entity);
     const angle = (offset * Math.PI) / 180;
-    const rim: SketchPoint = [centre[0] + radius * Math.cos(angle), centre[1] + radius * Math.sin(angle)];
+    const rim: SketchPoint = [
+      centre[0] + radius * Math.cos(angle),
+      centre[1] + radius * Math.sin(angle),
+    ];
     const opposite: SketchPoint = [
       centre[0] - radius * Math.cos(angle),
       centre[1] - radius * Math.sin(angle),
@@ -392,8 +394,7 @@ export function dimensionPlacement(
       [b, lineB],
     ],
     textAnchor: [(lineA[0] + lineB[0]) / 2, (lineA[1] + lineB[1]) / 2],
-    textAngleDeg:
-      orientation === 'horizontal' ? 0 : (Math.atan2(d[1], d[0]) * 180) / Math.PI,
+    textAngleDeg: orientation === 'horizontal' ? 0 : (Math.atan2(d[1], d[0]) * 180) / Math.PI,
     leaderOrientation: orientation,
   };
 }
@@ -414,9 +415,7 @@ export function autoDimension(
   existing: CadConstraint[] = [],
 ): CadConstraint[] {
   const has = (kind: string, entity: number) =>
-    existing.some(
-      (c) => c.kind === kind && constraintEntityIndexes(c).includes(entity),
-    );
+    existing.some((c) => c.kind === kind && constraintEntityIndexes(c).includes(entity));
   const generated: CadConstraint[] = [];
   const fixed = existing.some((c) => c.kind === 'fix');
   entities.forEach((entity, index) => {
@@ -465,9 +464,7 @@ export function autoDimension(
   if (!fixed && entities.length > 0) {
     const first = entities[0];
     const point: CadPointRef =
-      first.type === 'circle'
-        ? { entity: 0, point: 'center' }
-        : { entity: 0, point: 'start' };
+      first.type === 'circle' ? { entity: 0, point: 'center' } : { entity: 0, point: 'start' };
     const p = entityPoint(first, point.point);
     generated.push({ id: nextId('auto-fix'), kind: 'fix', point, x: p[0], y: p[1] });
   }
@@ -607,7 +604,11 @@ export function inferConstraints(
         const crossNorm = Math.abs(da[0] * db[1] - da[1] * db[0]) / (la * lb);
         const dotNorm = Math.abs(da[0] * db[0] + da[1] * db[1]) / (la * lb);
         if (crossNorm <= tol / Math.max(la, lb) + 1e-9)
-          push({ id: nextId('infer-parallel'), kind: 'parallel', a: i, b: j }, 0.95, 'directions parallel');
+          push(
+            { id: nextId('infer-parallel'), kind: 'parallel', a: i, b: j },
+            0.95,
+            'directions parallel',
+          );
         if (dotNorm <= tol / Math.max(la, lb) + 1e-9)
           push(
             { id: nextId('infer-perp'), kind: 'perpendicular', a: i, b: j },
@@ -638,13 +639,21 @@ export function inferConstraints(
         const cb = entityPoint(b, 'center');
         const centreDist = dist(ca, cb);
         if (centreDist <= tol)
-          push({ id: nextId('infer-concentric'), kind: 'concentric', a: i, b: j }, 1, 'centres coincide');
+          push(
+            { id: nextId('infer-concentric'), kind: 'concentric', a: i, b: j },
+            1,
+            'centres coincide',
+          );
         if (Math.abs(entityRadius(a) - entityRadius(b)) <= tol)
           push({ id: nextId('infer-equal'), kind: 'equal', a: i, b: j }, 0.9, 'equal radii');
         const sum = entityRadius(a) + entityRadius(b);
         const diff = Math.abs(entityRadius(a) - entityRadius(b));
         if (Math.abs(centreDist - sum) <= tol || (diff > tol && Math.abs(centreDist - diff) <= tol))
-          push({ id: nextId('infer-tangent'), kind: 'tangent', a: i, b: j }, 0.85, 'circles tangent');
+          push(
+            { id: nextId('infer-tangent'), kind: 'tangent', a: i, b: j },
+            0.85,
+            'circles tangent',
+          );
       }
       const line = a.type === 'line' ? a : b.type === 'line' ? b : null;
       const round = aRound ? a : bRound ? b : null;

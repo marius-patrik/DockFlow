@@ -91,6 +91,14 @@ import { resolveDesignParameters } from '../src/lib/cad/resolve-design-parameter
 import { bendAllowance, sheetMetalFlatPattern } from '../src/lib/cad/sheet-metal';
 import { solveSimulation } from '../src/lib/cad/simulation';
 import {
+  autoDimension,
+  constraintGlyphs,
+  dimensionFromExpression,
+  inferConstraints,
+  measureDimensions,
+  ordinateDimensions,
+} from '../src/lib/cad/sketch-dimensions';
+import {
   buildPolygon,
   buildRectangle,
   buildSlot,
@@ -2362,6 +2370,40 @@ check(
   );
 }
 
+// Slice 27 (§3 dimensions/glyphs/inference): measure/format, ordinate,
+// auto-dimension, glyphs, inference, expression entry.
+{
+  const entities = [
+    ...buildRectangle('corner', [0, 0], [40, 20]),
+    { type: 'circle' as const, cx: 20, cy: 10, r: 5 },
+  ];
+  const measured = measureDimensions(entities, [
+    { id: 'd1', kind: 'diameter', entity: 4, value: 10 },
+  ]);
+  check('sketch dimension diameter', measured[0]?.formatted === '⌀10' && measured[0].satisfied);
+  check(
+    'sketch ordinate dimensions',
+    ordinateDimensions(entities, [0, 0], 'x').some((o) => o.value === 40),
+  );
+  check(
+    'sketch auto-dimension',
+    autoDimension(entities).some((c) => c.kind === 'fix') &&
+      autoDimension(entities).some((c) => c.kind === 'diameter'),
+  );
+  check(
+    'sketch constraint glyphs',
+    constraintGlyphs(entities, [{ id: 'g1', kind: 'horizontal', entity: 0 }])[0]?.glyph === '—',
+  );
+  check(
+    'sketch infer constraints',
+    inferConstraints(entities).some((i) => i.constraint.kind === 'coincident'),
+  );
+  check(
+    'sketch dimension expression',
+    Math.abs(dimensionFromExpression('width / 2', { width: 40 }).value - 20) < 1e-9,
+  );
+}
+
 const tools = buildToolRegistry(appRouter).map((tool) => tool.name);
 for (const name of [
   'dockflow_cad_recompute',
@@ -2537,6 +2579,10 @@ for (const name of [
   'dockflow_cad_sketch_project',
   'dockflow_cad_sketch_intersect',
   'dockflow_cad_sketch_importCurves',
+  'dockflow_cad_sketch_dimensions',
+  'dockflow_cad_sketch_autoDimension',
+  'dockflow_cad_sketch_inferConstraints',
+  'dockflow_cad_sketch_glyphs',
 ]) {
   check(`mcp tool ${name}`, tools.includes(name));
 }

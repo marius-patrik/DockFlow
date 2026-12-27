@@ -584,7 +584,7 @@ XY/XZ/YZ, planar-face, construction-plane and tangent-cylinder
 hosts with orientation, lifecycle/visibility/auto-hide, entity
 roles excluded from profiles, sketch points, stroke-font text
 straight/on-path/exploded, project + mesh-section intersect,
-DXF/SVG curve import into the active sketch) — 499/718 parity boxes, analytic verification in `scripts/cad-smoke.ts`.
+DXF/SVG curve import into the active sketch) — 507/718 parity boxes, analytic verification in `scripts/cad-smoke.ts`.
 
 ### 5.16 3D Model (Blender parity) — slices 1–25 live
 715-item checklist in `docs/parity/blender.md`; plan + contract in

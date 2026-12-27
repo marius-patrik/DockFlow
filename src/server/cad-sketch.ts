@@ -1,5 +1,15 @@
 import { z } from 'zod';
 import {
+  autoDimension,
+  constraintGlyphs,
+  dimensionFromExpression,
+  dimensionPlacement,
+  inferConstraints,
+  measureDimensions,
+  ordinateDimensions,
+  toggleRadiusDiameter,
+} from '../lib/cad/sketch-dimensions';
+import {
   breakEntity,
   buildArc,
   buildCircle,
@@ -34,19 +44,9 @@ import {
   projectToSketch,
   resolveSketchFrame,
   setEntityRole,
-  sketchLifecycle,
   sketchesByComponent,
+  sketchLifecycle,
 } from '../lib/cad/sketch-planes';
-import {
-  autoDimension,
-  constraintGlyphs,
-  dimensionFromExpression,
-  dimensionPlacement,
-  inferConstraints,
-  measureDimensions,
-  ordinateDimensions,
-  toggleRadiusDiameter,
-} from '../lib/cad/sketch-dimensions';
 import { constraintInput, designInput, entityInput, num, sketchHostInput } from './cad-input';
 import { protectedProcedure, t } from './procedure';
 

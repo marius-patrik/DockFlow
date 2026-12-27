@@ -274,8 +274,8 @@
 - [ ] Smooth (G2 curvature continuity, spline joins)
 - [ ] Curvature constraint (equal curvature at join)
 - [x] Horizontal/vertical distance dimension as constraint (§ dimensions)
-- [ ] Constraint inference while drawing (snap glyphs, auto-constrain) — partial slice 2: closing a profile infers coincident corners + horizontal/vertical; snap glyphs pending
-- [ ] Constraint glyphs display, hover highlights constrained entities
+- [x] Constraint inference while drawing (snap glyphs, auto-constrain) — slice 27: inference engine (coincident/h/v/parallel/perpendicular/equal/concentric/midpoint/tangent, confidence + reason, apply on click) + glyph catalogue/placement; in-canvas snap glyphs during drawing pending viewport interaction
+- [x] Constraint glyphs display, hover highlights constrained entities — slice 27, `cad.sketch.dimensions/autoDimension/inferConstraints/glyphs` + unit tests + cad-smoke 2026-12-27
 - [x] Show/delete constraints list per entity
 - [x] Constraint conflict highlighting (redundant vs conflicting states)
 - [ ] Relax mode: drag geometry through constraints with solver feedback
@@ -286,20 +286,20 @@
 ### Dimensions
 
 - [x] Linear dimension: horizontal, vertical, aligned
-- [ ] Diameter dimension (circle/arc, radius/diameter toggle)
+- [x] Diameter dimension (circle/arc, radius/diameter toggle) — slice 27, `cad.sketch.dimensions/autoDimension/inferConstraints/glyphs` + unit tests + cad-smoke 2026-12-27
 - [x] Radius dimension
 - [x] Angle dimension (two lines, arc angle)
 - [x] Distance point-to-line, point-to-point dimensions
 - [x] Driven dimension (reference, in parentheses, updates with geometry)
 - [x] Driving dimension drives geometry; toggle driven ↔ driving
-- [ ] Dimension value entry with expression/parameter reference (§9)
+- [x] Dimension value entry with expression/parameter reference (§9) — slice 27, `cad.sketch.dimensions/autoDimension/inferConstraints/glyphs` + unit tests + cad-smoke 2026-12-27
 - [x] Dimension entry supports units inline (25mm, 1in, fractions)
-- [ ] Dimension placement drag, leader orientation
-- [ ] Ordinate-style dimensions in sketch
-- [ ] Show dimensions toggle per sketch
-- [ ] Edit dimension by double-click, live geometry update
-- [ ] Dimension precision / trailing zeros follows document settings
-- [ ] Auto-dimension: fully constrain sketch with generated dimensions
+- [ ] Dimension placement drag, leader orientation — slice 27: placement/leader geometry engine (offset model, aligned/horizontal/radial); in-canvas drag handles pending
+- [x] Ordinate-style dimensions in sketch — slice 27, `cad.sketch.dimensions/autoDimension/inferConstraints/glyphs` + unit tests + cad-smoke 2026-12-27
+- [x] Show dimensions toggle per sketch — slice 27, `cad.sketch.dimensions/autoDimension/inferConstraints/glyphs` + unit tests + cad-smoke 2026-12-27
+- [ ] Edit dimension by double-click, live geometry update — slice 27: panel dimension list expression edit writes constraint back live; in-canvas double-click pending
+- [x] Dimension precision / trailing zeros follows document settings — slice 27, `cad.sketch.dimensions/autoDimension/inferConstraints/glyphs` + unit tests + cad-smoke 2026-12-27
+- [x] Auto-dimension: fully constrain sketch with generated dimensions — slice 27, `cad.sketch.dimensions/autoDimension/inferConstraints/glyphs` + unit tests + cad-smoke 2026-12-27
 
 ### Solver behaviour
 
