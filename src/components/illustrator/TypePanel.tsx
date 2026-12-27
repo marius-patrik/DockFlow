@@ -19,6 +19,7 @@ import {
   smartPunctuation,
 } from '@/lib/illustrator/text';
 import { useTRPC } from '@/lib/trpc';
+import { panelHeading, panelSection } from './panel-controls';
 
 const FEATURES: [string, string][] = [
   ['liga', 'Standard ligatures'],
@@ -115,15 +116,15 @@ function Check({
   onChange: (v: boolean) => void;
 }) {
   return (
-    <label className="flex items-center gap-2 text-xs">
+    <label className="flex items-center gap-(--inspector-row-gap) text-(length:--inspector-label-font-size)">
       <input type="checkbox" checked={value} onChange={(e) => onChange(e.target.checked)} />
       {label}
     </label>
   );
 }
 const Section = ({ title, children }: { title: string; children: React.ReactNode }) => (
-  <div className="space-y-1.5 border-b p-3">
-    <div className="text-xs font-semibold tracking-wide uppercase">{title}</div>
+  <div className={`${panelSection} border-b`}>
+    <div className={panelHeading}>{title}</div>
     {children}
   </div>
 );

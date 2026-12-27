@@ -1,6 +1,9 @@
 import { cn } from 'cn';
 import { type ReactNode, useCallback, useRef, useState } from 'react';
+import { resolvePanelSidebarWidths } from '@/lib/panel-sidebar/resolve-panel-sidebar-widths';
+import { parseThemeVarNumber } from '@/lib/parse-theme-var-number';
 import { updateSettingsValues, useSetting } from '@/lib/settings';
+import { computedThemeVar } from '@/lib/theme';
 
 /**
  * Shared resizable panel sidebar (docs/CUSTOMIZATION-AUDIT.md F7): every
@@ -11,6 +14,11 @@ import { updateSettingsValues, useSetting } from '@/lib/settings';
  * per-profile snapshot like every other extra), so they survive reloads
  * and follow the account. Handle paint is theme vars
  * (`--panel-sidebar-handle-*`); profiles restyle it with data only.
+ * A profile may also pin `--panel-sidebar-default-width` (and the
+ * `-min-width`/`-max-width` bounds) so every panel sidebar opens at
+ * one consistent width; the stock 0 leaves each panel's own prop
+ * default in charge, and a user-dragged persisted width wins over
+ * both (STYLING-ENGINE §V).
  */
 
 export const PANEL_SIDEBAR_WIDTHS_KEY = 'general.panelSidebarWidths';
@@ -42,12 +50,27 @@ interface PanelSidebarProps {
 export function PanelSidebar({
   id,
   side = 'left',
-  defaultWidth = 256,
-  minWidth = 160,
-  maxWidth = 560,
+  defaultWidth: propDefaultWidth = 256,
+  minWidth: propMinWidth = 160,
+  maxWidth: propMaxWidth = 560,
   className,
   children,
 }: PanelSidebarProps) {
+  // Read live per render: a profile switch re-renders via the settings
+  // snapshot, so pinned widths apply without a reload.
+  const { defaultWidth, minWidth, maxWidth } = resolvePanelSidebarWidths(
+    { defaultWidth: propDefaultWidth, minWidth: propMinWidth, maxWidth: propMaxWidth },
+    {
+      defaultWidth: parseThemeVarNumber(
+        computedThemeVar('--panel-sidebar-default-width'),
+        0,
+        0,
+        1600,
+      ),
+      minWidth: parseThemeVarNumber(computedThemeVar('--panel-sidebar-min-width'), 0, 0, 1600),
+      maxWidth: parseThemeVarNumber(computedThemeVar('--panel-sidebar-max-width'), 0, 0, 1600),
+    },
+  );
   const widths = useSetting<Widths | undefined>(PANEL_SIDEBAR_WIDTHS_KEY);
   const persisted = storedWidth(widths, id);
   const [dragWidth, setDragWidth] = useState<number | null>(null);
