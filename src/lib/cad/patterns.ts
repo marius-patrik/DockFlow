@@ -188,8 +188,7 @@ export function pathStations(
   const stations = [];
   for (let i = 0; i < count; i++) {
     const distance = Math.min(i * step, total);
-    const seg =
-      segments.find((s) => distance <= s.start + s.len) ?? segments[segments.length - 1];
+    const seg = segments.find((s) => distance <= s.start + s.len) ?? segments[segments.length - 1];
     if (!seg) break;
     const t = seg.len > 0 ? (distance - seg.start) / seg.len : 0;
     stations.push({
@@ -270,10 +269,7 @@ export function resolvePattern(feature: Partial<CadPatternFeature>): ResolvedPat
       for (let iy = 0; iy < counts[1]; iy++) {
         for (let ix = 0; ix < counts[0]; ix++) {
           push(
-            add(
-              add(scale(dir1, ix * step[0]), scale(dir2, iy * step[1])),
-              [0, 0, iz * step[2]],
-            ),
+            add(add(scale(dir1, ix * step[0]), scale(dir2, iy * step[1])), [0, 0, iz * step[2]]),
           );
         }
       }
@@ -284,11 +280,7 @@ export function resolvePattern(feature: Partial<CadPatternFeature>): ResolvedPat
     const axisName = feature.axis === 'x' || feature.axis === 'y' ? feature.axis : 'z';
     const axis: Vec3 = axisName === 'x' ? [1, 0, 0] : axisName === 'y' ? [0, 1, 0] : [0, 0, 1];
     const step =
-      Math.abs(totalAngle) >= 360
-        ? totalAngle / count
-        : count > 1
-          ? totalAngle / (count - 1)
-          : 0;
+      Math.abs(totalAngle) >= 360 ? totalAngle / count : count > 1 ? totalAngle / (count - 1) : 0;
     for (let i = 0; i < count; i++) {
       push([0, 0, 0], i === 0 ? null : axis, i * step);
     }

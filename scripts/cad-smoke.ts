@@ -88,6 +88,7 @@ import {
   massAnalysis,
   resolveAppearance,
 } from '../src/lib/cad/materials';
+import { resolvePattern } from '../src/lib/cad/patterns';
 import { defaultRenderScene } from '../src/lib/cad/render';
 import { resolveDesignParameters } from '../src/lib/cad/resolve-design-parameters';
 import { bendAllowance, sheetMetalFlatPattern } from '../src/lib/cad/sheet-metal';
@@ -2707,6 +2708,100 @@ check(
   expectVolume('flipped chamfer same corner area', flipped.mass.volume, 15000 - 160);
 }
 
+// Slice 30 (§4 patterns & mirror): face/arbitrary mirror, rectangular
+// extent, path pattern, nested pattern — analytic volumes.
+{
+  const resolved = resolvePattern({
+    patternType: 'rectangular',
+    spacingType: 'extent',
+    counts: [3, 2, 1],
+    extent: [40, 30, 10],
+  });
+  check('rectangular extent instances', resolved.placedCount === 6);
+  const faceMirror = await volumeOf([
+    boxFeature,
+    {
+      id: 'm30',
+      kind: 'mirror',
+      name: 'Mirror right face',
+      plane: 'YZ',
+      offset: 0,
+      operation: 'join',
+      face: 'right',
+      targetType: 'body',
+    },
+  ]);
+  expectVolume('mirror about right face doubles', faceMirror.mass.volume, 30000);
+  const arbitrary = await volumeOf([
+    boxFeature,
+    {
+      id: 'm30b',
+      kind: 'mirror',
+      name: 'Mirror x=60',
+      plane: 'YZ',
+      offset: 0,
+      operation: 'join',
+      planePoint: [60, 0, 0],
+      planeNormal: [1, 0, 0],
+    },
+  ]);
+  expectVolume('arbitrary plane mirror doubles', arbitrary.mass.volume, 30000);
+  const extent = await volumeOf([
+    boxFeature,
+    {
+      id: 'p30',
+      kind: 'pattern',
+      name: 'Extent x3',
+      patternType: 'rectangular',
+      spacingType: 'extent',
+      counts: [3, 1, 1],
+      extent: [120, 10, 10],
+      computeType: 'identical',
+      targetType: 'feature',
+    },
+  ]);
+  expectVolume('rectangular extent triples', extent.mass.volume, 45000);
+  const path = await volumeOf([
+    boxFeature,
+    {
+      id: 'p30b',
+      kind: 'pattern',
+      name: 'Path x3',
+      patternType: 'path',
+      count: 3,
+      pathSpacing: 60,
+      orientation: 'tangent',
+      path: [
+        [0, 0, 0],
+        [120, 0, 0],
+        [120, 60, 0],
+      ],
+    },
+  ]);
+  expectVolume('path pattern triples', path.mass.volume, 45000);
+  const nested = await volumeOf([
+    boxFeature,
+    {
+      id: 'p30c',
+      kind: 'pattern',
+      name: 'Nested inner',
+      patternType: 'rectangular',
+      counts: [2, 1, 1],
+      spacing: [60, 10, 10],
+    },
+    {
+      id: 'p30d',
+      kind: 'pattern',
+      name: 'Nested outer',
+      patternType: 'rectangular',
+      counts: [1, 2, 1],
+      spacing: [10, 40, 10],
+      computeType: 'adjust',
+    },
+  ]);
+  expectVolume('pattern of pattern quadruples', nested.mass.volume, 60000);
+}
+
 const tools = buildToolRegistry(appRouter).map((tool) => tool.name);
 for (const name of [
   'dockflow_cad_recompute',
@@ -2892,6 +2987,9 @@ for (const name of [
   'dockflow_cad_dressUp_catalogue',
   'dockflow_cad_dressUp_resolveFillet',
   'dockflow_cad_dressUp_resolveChamfer',
+  'dockflow_cad_pattern_catalogue',
+  'dockflow_cad_pattern_resolveMirror',
+  'dockflow_cad_pattern_resolvePattern',
 ]) {
   check(`mcp tool ${name}`, tools.includes(name));
 }
