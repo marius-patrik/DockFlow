@@ -19,6 +19,12 @@ import {
 } from '@/lib/window-manager/display-zones';
 import { cascadeRects, centreRect, cycleIndex } from '@/lib/window-manager/floating-arrange';
 import {
+  interpretWindowModeKey,
+  nextWindowModeState,
+  WINDOW_MODE_COARSE_STEP,
+  WINDOW_MODE_FINE_STEP,
+} from '@/lib/window-manager/window-mode';
+import {
   clampAutoRaiseDelayMs,
   cycleWindowFocusMode,
   decideHoverFocus,
@@ -633,5 +639,38 @@ describe('focus policy + history (slice 9)', () => {
     expect(stepFocusHistory(back.history, -1, () => true).panelId).toBeNull();
     const pruned = pruneFocusHistory(history, (id) => id !== 'gone');
     expect(pruned).toEqual({ entries: ['a', 'c'], index: 1 });
+  });
+});
+
+describe('modal move/resize mode (slice 10)', () => {
+  const move = { kind: 'move' as const, panelId: 'a' };
+  test('arrows and hjkl nudge, shift is coarse', () => {
+    expect(interpretWindowModeKey(move, 'ArrowLeft')).toEqual({
+      action: 'nudge', direction: 'left', step: WINDOW_MODE_FINE_STEP,
+    });
+    expect(interpretWindowModeKey(move, 'J', true)).toEqual({
+      action: 'nudge', direction: 'down', step: WINDOW_MODE_COARSE_STEP,
+    });
+    expect(interpretWindowModeKey(move, 'k')).toEqual({
+      action: 'nudge', direction: 'up', step: WINDOW_MODE_FINE_STEP,
+    });
+  });
+  test('enter/escape exit, tab switches kind, junk swallowed, modifiers pass', () => {
+    expect(interpretWindowModeKey(move, 'Enter')).toEqual({ action: 'exit' });
+    expect(interpretWindowModeKey(move, 'Escape')).toEqual({ action: 'exit' });
+    expect(interpretWindowModeKey(move, 'Tab')).toEqual({
+      action: 'switch-kind', kind: 'resize',
+    });
+    expect(interpretWindowModeKey({ kind: 'resize', panelId: 'a' }, 'Tab')).toEqual({
+      action: 'switch-kind', kind: 'move',
+    });
+    expect(interpretWindowModeKey(move, 'x')).toEqual({ action: 'swallow' });
+    expect(interpretWindowModeKey(move, 'Shift', true)).toEqual({ action: 'pass' });
+  });
+  test('same kind+panel toggles off, other kind/panel switches', () => {
+    expect(nextWindowModeState(move, 'move', 'a')).toBeNull();
+    expect(nextWindowModeState(move, 'resize', 'a')).toEqual({ kind: 'resize', panelId: 'a' });
+    expect(nextWindowModeState(move, 'move', 'b')).toEqual({ kind: 'move', panelId: 'b' });
+    expect(nextWindowModeState(null, 'move', 'a')).toEqual(move);
   });
 });
