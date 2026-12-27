@@ -651,6 +651,36 @@ export default {
     a11yCaptionsToggle: 'Titulky',
     a11yCaptionsNone: 'Táto epizóda nemá deklarovaný prepis.',
     a11yCaptionsLoading: 'Načítavam titulky…',
+    performance: 'Výkon',
+    perfHint:
+      'Rozpočty a živé merania pre veľké knižnice: stránkované vyhľadávanie na serveri, virtualizované zoznamy, ohraničená cache obalov, obnoviteľné skenovanie.',
+    perfBudgetSearch: 'Vyhľadávanie v knižnici pod {{ms}} ms (stránka zo servera + cache)',
+    perfBudgetPlayback: 'Prehrávanie štartuje pod {{ms}} ms z miestneho servera',
+    perfBudgetVirtual: 'Zoznamy skladieb sa virtualizujú nad {{rows}} riadkov',
+    perfBudgetPage:
+      'Stránky knižnice až {{page}} skladieb; skenovanie importuje {{chunk}} súborov na dávku',
+    perfSearchTitle: 'Meranie vyhľadávania na serveri',
+    perfSearchHint:
+      'Prehľadá celú knižnicu na serveri a ukáže čas; opakovanie do 5 sekúnd ide z cache.',
+    perfSearchRun: 'Hľadať',
+    perfSearchResult: '{{total}} výsledkov za {{ms}} ms ({{cached}})',
+    perfCached: 'z cache',
+    perfFresh: 'čerstvé',
+    perfArtworkTitle: 'Cache miniatúr obalov',
+    perfArtworkStats: '{{entries}} miniatúr, {{mb}} MB z rozpočtu {{maxMb}} MB',
+    perfArtworkClear: 'Vymazať cache',
+    perfArtworkCleared: 'Cache obalov vymazaná',
+    perfLoading: 'Načítavam…',
+    perfScanTitle: 'Skenovanie priečinka (obnoviteľné)',
+    perfScanHint:
+      'Importuje priečinok pracovného priestoru po dávkach s priebehom. Zrušenie uloží kontrolný bod; pokračovanie nadviaže. Vyžaduje prístup k hostiteľovi.',
+    perfScanPath: 'Cesta k priečinku v pracovnom priestore',
+    perfScanStart: 'Spustiť skenovanie',
+    perfScanResume: 'Pokračovať v skenovaní ({{offset}}/{{total}})',
+    perfScanCancel: 'Zrušiť',
+    perfScanDone: 'Skenovanie hotové: importovaných {{count}} z {{total}} súborov',
+    perfScanProgress:
+      'Spracovaných {{done}}/{{total}}, importovaných {{imported}}, chýb {{errors}}, zostáva {{eta}}',
     devices: 'Zariadenia',
     devicesHint:
       'Každý prihlásený klient Dockflow sa objaví tu. Ovládajte iné zariadenie na diaľku alebo medzi nimi prenášajte prehrávanie vrátane frontu a pozície.',

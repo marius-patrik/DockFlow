@@ -14,6 +14,11 @@ import {
   sortLibraryTracks,
 } from '@/lib/music-library';
 import { groupMusicFacet, type MusicFacet } from '@/lib/music-metadata';
+import {
+  MUSIC_PERFORMANCE_BUDGETS,
+  scrollTopForIndex,
+  virtualWindow,
+} from '@/lib/music-performance';
 import { type MusicFocusTarget, musicContextType, musicTargetPayload } from '@/lib/music-shell';
 import { formatMusicDuration } from './music-queue-playlist-views';
 
@@ -62,9 +67,39 @@ function TrackRows({
   const [focusIndex, setFocusIndex] = useState(0);
   const playRefs = useRef<Array<HTMLButtonElement | null>>([]);
   const typeahead = useRef<{ buffer: string; at: number }>({ buffer: '', at: 0 });
+  // Slice 25: lists above the budget virtualise — own scroll
+  // container, fixed 56px row pitch (52px row + 4px gap), spacer
+  // geometry from the pure engine. Keyboard focus scrolls the row
+  // into the window first (slice 24 roving tabindex preserved).
+  const virtualised = tracks.length > MUSIC_PERFORMANCE_BUDGETS.virtualiseAboveRows;
+  const scrollRef = useRef<HTMLDivElement | null>(null);
+  const [scrollTop, setScrollTop] = useState(0);
+  const RowPitch = 56;
+  const ViewportHeight = 520;
+  const window_ = virtualised
+    ? virtualWindow({
+        scrollTop,
+        viewportHeight: ViewportHeight,
+        rowHeight: RowPitch,
+        count: tracks.length,
+      })
+    : { start: 0, end: tracks.length, offsetTop: 0, totalHeight: tracks.length * RowPitch };
   const focusRow = (index: number) => {
     setFocusIndex(index);
-    playRefs.current[index]?.focus();
+    if (virtualised && scrollRef.current) {
+      const next = scrollTopForIndex({
+        index,
+        scrollTop: scrollRef.current.scrollTop,
+        viewportHeight: ViewportHeight,
+        rowHeight: RowPitch,
+        count: tracks.length,
+      });
+      scrollRef.current.scrollTop = next;
+      setScrollTop(next);
+      requestAnimationFrame(() => playRefs.current[index]?.focus());
+    } else {
+      playRefs.current[index]?.focus();
+    }
   };
   const onListKeyDown = (event: React.KeyboardEvent) => {
     const target = event.target as HTMLElement;
@@ -93,6 +128,9 @@ function TrackRows({
   if (tracks.length === 0) {
     return <p className="text-sm text-muted-foreground">{t('music.libraryEmpty')}</p>;
   }
+  const rendered = tracks
+    .slice(window_.start, window_.end)
+    .map((track, offset) => ({ track, index: window_.start + offset }));
   return (
     // biome-ignore lint/a11y/noStaticElementInteractions: key handler delegates from the focusable row buttons (roving tabindex)
     <div className="flex flex-col gap-1" onKeyDown={onListKeyDown}>
@@ -113,109 +151,125 @@ function TrackRows({
           </button>
         </div>
       )}
-      {tracks.map((track, index) => (
-        <div
-          key={track.id}
-          {...ctxAttrs(
-            musicContextType('track'),
-            musicTargetPayload({
-              kind: 'track',
-              id: String(track.id),
-              label: track.title,
-              trackIds: [track.id],
-            }),
-          )}
-          onFocusCapture={() =>
-            onFocusTarget?.({
-              kind: 'track',
-              id: String(track.id),
-              label: track.title,
-              trackIds: [track.id],
-            })
-          }
-          className="flex items-center gap-3 rounded-md px-2 py-1.5 hover:bg-muted"
-        >
-          <input
-            type="checkbox"
-            aria-label={t('music.selectTrack')}
-            checked={selected.has(track.id)}
-            onChange={() =>
-              setSelected((current) => {
-                const next = new Set(current);
-                if (next.has(track.id)) next.delete(track.id);
-                else next.add(track.id);
-                return next;
-              })
-            }
-          />
-          {track.artworkUrl ? (
-            <img src={track.artworkUrl} alt="" className="size-10 rounded" loading="lazy" />
-          ) : (
-            <Disc3 className="size-10 shrink-0 text-muted-foreground" />
-          )}
-          <button
-            type="button"
-            data-music-row={index}
-            ref={(element) => {
-              playRefs.current[index] = element;
-            }}
-            tabIndex={index === Math.min(focusIndex, tracks.length - 1) ? 0 : -1}
-            aria-label={`${t('music.play')}: ${track.title} — ${track.artist}`}
-            className="min-w-0 flex-1 text-left"
-            onFocus={() => setFocusIndex(index)}
-            onClick={() => onPlayContext(tracks, index, label)}
-          >
-            <span className="block truncate text-sm font-medium">{track.title}</span>
-            <span className="block truncate text-xs text-muted-foreground">
-              {track.artist}
-              {track.album ? ` · ${track.album}` : ''} · {formatMusicDuration(track.durationMs)} ·{' '}
-              {track.residency}
-              {track.format ? ` · ${track.format}` : ''}
-              {track.genre ? ` · ${track.genre}` : ''}
-              {track.year ? ` · ${track.year}` : ''}
-              {track.bpm ? ` · ${track.bpm} BPM` : ''}
-              {track.musicalKey ? ` · ${track.musicalKey}` : ''}
-            </span>
-          </button>
-          <button
-            type="button"
-            aria-label={t('music.playNext')}
-            onClick={() => onEnqueue(track, true)}
-          >
-            <SkipForward className="size-4" />
-          </button>
-          <button
-            type="button"
-            aria-label={t('music.addToQueue')}
-            onClick={() => onEnqueue(track, false)}
-          >
-            <ListPlus className="size-4" />
-          </button>
-          <button
-            type="button"
-            aria-label={t('music.favourite')}
-            onClick={() => onFavourite(track)}
-          >
-            <Heart className={`size-4 ${track.favourite ? 'fill-current' : ''}`} />
-          </button>
-          {(track.rating ?? 0) > 0 && (
-            <span className="flex items-center gap-0.5 text-xs">
-              <Star className="size-3 fill-current" />
-              {track.rating}
-            </span>
-          )}
-          <button
-            type="button"
-            aria-label={t('music.editMetadata')}
-            onClick={() => onEditMetadata([track])}
-          >
-            <Pencil className="size-4" />
-          </button>
-          <button type="button" aria-label={t('music.remove')} onClick={() => onRemove(track)}>
-            <Trash2 className="size-4" />
-          </button>
+      <div
+        ref={scrollRef}
+        onScroll={virtualised ? (event) => setScrollTop(event.currentTarget.scrollTop) : undefined}
+        className={virtualised ? 'overflow-y-auto' : undefined}
+        style={virtualised ? { maxHeight: ViewportHeight } : undefined}
+      >
+        {virtualised && <div style={{ height: window_.offsetTop }} aria-hidden="true" />}
+        <div className="flex flex-col gap-1">
+          {rendered.map(({ track, index }) => (
+            <div
+              key={track.id}
+              {...ctxAttrs(
+                musicContextType('track'),
+                musicTargetPayload({
+                  kind: 'track',
+                  id: String(track.id),
+                  label: track.title,
+                  trackIds: [track.id],
+                }),
+              )}
+              onFocusCapture={() =>
+                onFocusTarget?.({
+                  kind: 'track',
+                  id: String(track.id),
+                  label: track.title,
+                  trackIds: [track.id],
+                })
+              }
+              className="flex h-[52px] items-center gap-3 rounded-md px-2 py-1.5 hover:bg-muted"
+            >
+              <input
+                type="checkbox"
+                aria-label={t('music.selectTrack')}
+                checked={selected.has(track.id)}
+                onChange={() =>
+                  setSelected((current) => {
+                    const next = new Set(current);
+                    if (next.has(track.id)) next.delete(track.id);
+                    else next.add(track.id);
+                    return next;
+                  })
+                }
+              />
+              {track.artworkUrl ? (
+                <img src={track.artworkUrl} alt="" className="size-10 rounded" loading="lazy" />
+              ) : (
+                <Disc3 className="size-10 shrink-0 text-muted-foreground" />
+              )}
+              <button
+                type="button"
+                data-music-row={index}
+                ref={(element) => {
+                  playRefs.current[index] = element;
+                }}
+                tabIndex={index === Math.min(focusIndex, tracks.length - 1) ? 0 : -1}
+                aria-label={`${t('music.play')}: ${track.title} — ${track.artist}`}
+                className="min-w-0 flex-1 text-left"
+                onFocus={() => setFocusIndex(index)}
+                onClick={() => onPlayContext(tracks, index, label)}
+              >
+                <span className="block truncate text-sm font-medium">{track.title}</span>
+                <span className="block truncate text-xs text-muted-foreground">
+                  {track.artist}
+                  {track.album ? ` · ${track.album}` : ''} · {formatMusicDuration(track.durationMs)}{' '}
+                  · {track.residency}
+                  {track.format ? ` · ${track.format}` : ''}
+                  {track.genre ? ` · ${track.genre}` : ''}
+                  {track.year ? ` · ${track.year}` : ''}
+                  {track.bpm ? ` · ${track.bpm} BPM` : ''}
+                  {track.musicalKey ? ` · ${track.musicalKey}` : ''}
+                </span>
+              </button>
+              <button
+                type="button"
+                aria-label={t('music.playNext')}
+                onClick={() => onEnqueue(track, true)}
+              >
+                <SkipForward className="size-4" />
+              </button>
+              <button
+                type="button"
+                aria-label={t('music.addToQueue')}
+                onClick={() => onEnqueue(track, false)}
+              >
+                <ListPlus className="size-4" />
+              </button>
+              <button
+                type="button"
+                aria-label={t('music.favourite')}
+                onClick={() => onFavourite(track)}
+              >
+                <Heart className={`size-4 ${track.favourite ? 'fill-current' : ''}`} />
+              </button>
+              {(track.rating ?? 0) > 0 && (
+                <span className="flex items-center gap-0.5 text-xs">
+                  <Star className="size-3 fill-current" />
+                  {track.rating}
+                </span>
+              )}
+              <button
+                type="button"
+                aria-label={t('music.editMetadata')}
+                onClick={() => onEditMetadata([track])}
+              >
+                <Pencil className="size-4" />
+              </button>
+              <button type="button" aria-label={t('music.remove')} onClick={() => onRemove(track)}>
+                <Trash2 className="size-4" />
+              </button>
+            </div>
+          ))}
         </div>
-      ))}
+        {virtualised && (
+          <div
+            style={{ height: Math.max(0, window_.totalHeight - window_.end * RowPitch) }}
+            aria-hidden="true"
+          />
+        )}
+      </div>
     </div>
   );
 }

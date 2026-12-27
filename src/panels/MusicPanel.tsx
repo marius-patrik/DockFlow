@@ -23,7 +23,7 @@ import {
   Trash2,
   Upload,
 } from 'lucide-react';
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { lazy, Suspense, useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { MusicAccessibilityView } from '@/components/music/music-accessibility-view';
 import { MusicAnalysisView } from '@/components/music/music-analysis-view';
@@ -41,6 +41,14 @@ import {
 import { MusicMetadataEditor } from '@/components/music/music-metadata-editor';
 import { MusicNowPlayingView } from '@/components/music/music-now-playing';
 import { MusicOfflineView } from '@/components/music/music-offline-view';
+
+// Slice 25: heavy/rare views stay out of the initial panel chunk.
+const MusicPerformanceView = lazy(() =>
+  import('@/components/music/music-performance-view').then((module) => ({
+    default: module.MusicPerformanceView,
+  })),
+);
+
 import { MusicPlaybackControls } from '@/components/music/music-playback-controls';
 import { MusicPlaylistIoView } from '@/components/music/music-playlist-io-view';
 import { MusicPodcastView, type PlayableEpisode } from '@/components/music/music-podcast-view';
@@ -179,6 +187,7 @@ export function MusicPanel() {
     | 'devices'
     | 'automation'
     | 'accessibility'
+    | 'performance'
     | 'offline'
     | 'settings'
     | 'now'
@@ -1689,6 +1698,11 @@ export function MusicPanel() {
             onPrefs={setA11yPrefs}
             onVoiceCommand={runVoiceCommand}
           />
+        )}
+        {view === 'performance' && (
+          <Suspense fallback={null}>
+            <MusicPerformanceView />
+          </Suspense>
         )}
         {view === 'offline' && <MusicOfflineView />}
         {view === 'settings' && (

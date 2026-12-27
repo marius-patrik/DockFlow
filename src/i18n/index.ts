@@ -646,6 +646,36 @@ export const resources = {
         a11yCaptionsToggle: 'Captions',
         a11yCaptionsNone: 'No transcript declared for this episode.',
         a11yCaptionsLoading: 'Loading captions…',
+        performance: 'Performance',
+        perfHint:
+          'Budgets and live measurements for large libraries: paged server search, virtualised lists, bounded artwork cache, resumable scans.',
+        perfBudgetSearch: 'Library search under {{ms}} ms perceived (server page + cache)',
+        perfBudgetPlayback: 'Playback starts under {{ms}} ms from the local server',
+        perfBudgetVirtual: 'Track lists virtualise above {{rows}} rows',
+        perfBudgetPage:
+          'Library pages up to {{page}} tracks; scans import {{chunk}} files per chunk',
+        perfSearchTitle: 'Server search timing',
+        perfSearchHint:
+          'Searches the whole library on the server and reports elapsed time; repeats inside 5 seconds come from cache.',
+        perfSearchRun: 'Search',
+        perfSearchResult: '{{total}} matches in {{ms}} ms ({{cached}})',
+        perfCached: 'cached',
+        perfFresh: 'fresh',
+        perfArtworkTitle: 'Artwork thumbnail cache',
+        perfArtworkStats: '{{entries}} thumbnails, {{mb}} MB of {{maxMb}} MB budget',
+        perfArtworkClear: 'Clear cache',
+        perfArtworkCleared: 'Artwork cache cleared',
+        perfLoading: 'Loading…',
+        perfScanTitle: 'Folder scan (resumable)',
+        perfScanHint:
+          'Imports a workspace folder in chunks with progress. Cancel keeps a checkpoint; resume continues where it stopped. Needs host access.',
+        perfScanPath: 'Workspace folder path',
+        perfScanStart: 'Start scan',
+        perfScanResume: 'Resume scan ({{offset}}/{{total}})',
+        perfScanCancel: 'Cancel',
+        perfScanDone: 'Scan complete: {{count}} imported of {{total}} files',
+        perfScanProgress:
+          '{{done}}/{{total}} processed, {{imported}} imported, {{errors}} errors, ETA {{eta}}',
         devices: 'Devices',
         devicesHint:
           'Every signed-in Dockflow client appears here. Remote-control another device, or transfer playback — queue and position included — between them.',

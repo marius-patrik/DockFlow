@@ -649,6 +649,36 @@ export default {
     a11yCaptionsToggle: 'Titulky',
     a11yCaptionsNone: 'Tato epizoda nemá deklarovaný přepis.',
     a11yCaptionsLoading: 'Načítám titulky…',
+    performance: 'Výkon',
+    perfHint:
+      'Rozpočty a živá měření pro velké knihovny: stránkované vyhledávání na serveru, virtualizované seznamy, omezená cache obalů, obnovitelné skenování.',
+    perfBudgetSearch: 'Vyhledávání v knihovně pod {{ms}} ms (stránka ze serveru + cache)',
+    perfBudgetPlayback: 'Přehrávání startuje pod {{ms}} ms z místního serveru',
+    perfBudgetVirtual: 'Seznamy skladeb se virtualizují nad {{rows}} řádků',
+    perfBudgetPage:
+      'Stránky knihovny až {{page}} skladeb; skenování importuje {{chunk}} souborů na dávku',
+    perfSearchTitle: 'Měření vyhledávání na serveru',
+    perfSearchHint:
+      'Prohledá celou knihovnu na serveru a ukáže čas; opakování do 5 sekund jde z cache.',
+    perfSearchRun: 'Hledat',
+    perfSearchResult: '{{total}} výsledků za {{ms}} ms ({{cached}})',
+    perfCached: 'z cache',
+    perfFresh: 'čerstvé',
+    perfArtworkTitle: 'Cache miniatur obalů',
+    perfArtworkStats: '{{entries}} miniatur, {{mb}} MB z rozpočtu {{maxMb}} MB',
+    perfArtworkClear: 'Vymazat cache',
+    perfArtworkCleared: 'Cache obalů vymazána',
+    perfLoading: 'Načítám…',
+    perfScanTitle: 'Skenování složky (obnovitelné)',
+    perfScanHint:
+      'Importuje složku pracovního prostoru po dávkách s průběhem. Zrušení uloží kontrolní bod; pokračování naváže. Vyžaduje přístup k hostiteli.',
+    perfScanPath: 'Cesta ke složce v pracovním prostoru',
+    perfScanStart: 'Spustit skenování',
+    perfScanResume: 'Pokračovat ve skenování ({{offset}}/{{total}})',
+    perfScanCancel: 'Zrušit',
+    perfScanDone: 'Skenování hotovo: importováno {{count}} z {{total}} souborů',
+    perfScanProgress:
+      'Zpracováno {{done}}/{{total}}, importováno {{imported}}, chyb {{errors}}, zbývá {{eta}}',
     devices: 'Zařízení',
     devicesHint:
       'Každý přihlášený klient Dockflow se objeví zde. Ovládejte jiné zařízení na dálku nebo mezi nimi přenášejte přehrávání včetně fronty a pozice.',
