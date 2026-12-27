@@ -1,5 +1,15 @@
 import { z } from 'zod';
 import {
+  autoDimension,
+  constraintGlyphs,
+  dimensionFromExpression,
+  dimensionPlacement,
+  inferConstraints,
+  measureDimensions,
+  ordinateDimensions,
+  toggleRadiusDiameter,
+} from '../lib/cad/sketch-dimensions';
+import {
   breakEntity,
   buildArc,
   buildCircle,
@@ -26,15 +36,28 @@ import {
   snapCandidates,
   trimExtendLine,
 } from '../lib/cad/sketch-geometry';
-import { entityInput, num } from './cad-input';
+import {
+  centrelineAxes,
+  explodeSketchText,
+  importCurvesIntoSketch,
+  intersectMeshWithSketch,
+  projectToSketch,
+  resolveSketchFrame,
+  setEntityRole,
+  sketchesByComponent,
+  sketchLifecycle,
+} from '../lib/cad/sketch-planes';
+import { constraintInput, designInput, entityInput, num, sketchHostInput } from './cad-input';
 import { protectedProcedure, t } from './procedure';
 
 /**
  * Sketch geometry procedures (Fusion parity §3, slice 25; contract
  * docs/plans/cad-sketch-geometry.md): builders, editing transforms,
  * health analysis and snap candidates over line/arc/circle entities.
- * Auto-MCP (dockflow_cad_sketch_*). Text/project/3D-sketch are
- * status-only in the catalogue, never faked.
+ * Auto-MCP (dockflow_cad_sketch_*). Slice 26 adds hosts/lifecycle,
+ * entity roles, sketch text, projection/section and DXF/SVG curve
+ * import (docs/plans/cad-sketch-planes.md); 3D sketch mode and
+ * tangent/smooth/curvature constraints stay status-only.
  */
 
 const pt = z.tuple([num, num]);
@@ -46,12 +69,8 @@ export const cadSketchRouter = t.router({
     transforms: CAD_SKETCH_TRANSFORMS,
     status: [
       {
-        feature: 'Text in sketch / text on path / explode',
-        note: 'Font-outline dependency decision for Patrik; document text today.',
-      },
-      {
-        feature: 'Project / intersect geometry from bodies',
-        note: 'Kernel section-curve work; DXF/SVG import into sketch today.',
+        feature: 'Sketch text font outlines',
+        note: 'Stroke-font profile geometry today (cad.sketch.text); TrueType outlines are a font dependency decision.',
       },
       {
         feature: '3D sketch mode',
@@ -266,5 +285,200 @@ export const cadSketchRouter = t.router({
           : { angleIncrementDeg: input.angleIncrementDeg }),
         ...(input.origin === undefined ? {} : { origin: input.origin as SketchPoint }),
       }).slice(0, 50),
+    })),
+
+  frame: protectedProcedure
+    .input(
+      z.object({
+        plane: z.enum(['XY', 'XZ', 'YZ']).default('XY'),
+        planeId: z.string().max(100).optional(),
+        host: sketchHostInput.optional(),
+        orientation: z
+          .object({ flipNormal: z.boolean().optional(), swapAxes: z.boolean().optional() })
+          .optional(),
+      }),
+    )
+    .query(({ input }) => resolveSketchFrame(input)),
+
+  lifecycle: protectedProcedure
+    .input(
+      z.object({
+        design: designInput,
+        action: z.discriminatedUnion('op', [
+          z.object({
+            op: z.literal('create'),
+            id: z.string().min(1).max(100),
+            name: z.string().max(200),
+            host: sketchHostInput,
+            componentId: z.string().max(100).optional(),
+          }),
+          z.object({
+            op: z.literal('rename'),
+            sketchId: z.string().max(100),
+            name: z.string().max(200),
+          }),
+          z.object({
+            op: z.literal('redefine-host'),
+            sketchId: z.string().max(100),
+            host: sketchHostInput,
+          }),
+          z.object({
+            op: z.literal('orientation'),
+            sketchId: z.string().max(100),
+            flipNormal: z.boolean().optional(),
+            swapAxes: z.boolean().optional(),
+          }),
+          z.object({
+            op: z.literal('visibility'),
+            sketchId: z.string().max(100),
+            visible: z.boolean(),
+          }),
+          z.object({ op: z.literal('auto-hide-consumed') }),
+        ]),
+      }),
+    )
+    .mutation(({ input }) => {
+      const design = sketchLifecycle(input.design, input.action);
+      return { design, byComponent: sketchesByComponent(design) };
+    }),
+
+  roles: protectedProcedure
+    .input(
+      z.object({
+        entities,
+        role: z.enum(['normal', 'construction', 'centreline', 'reference']),
+        indexes: z.array(z.number().int().min(0).max(9999)).max(10000).optional(),
+      }),
+    )
+    .mutation(({ input }) => {
+      const next = setEntityRole(input.entities, input.role, input.indexes);
+      return { entities: next, centrelineAxes: centrelineAxes(next) };
+    }),
+
+  text: protectedProcedure
+    .input(
+      z.object({
+        text: z.string().max(200),
+        x: num.default(0),
+        y: num.default(0),
+        height: num.positive().default(5),
+        font: z.string().max(100).default('stroke'),
+        bold: z.boolean().optional(),
+        italic: z.boolean().optional(),
+        align: z.enum(['left', 'centre', 'right']).default('left'),
+        path: entityInput.optional(),
+      }),
+    )
+    .mutation(({ input }) => ({
+      entities: explodeSketchText({ id: 'text', ...input }, input.path),
+    })),
+
+  project: protectedProcedure
+    .input(
+      z.object({
+        plane: z.enum(['XY', 'XZ', 'YZ']).default('XY'),
+        host: sketchHostInput.optional(),
+        items: z
+          .array(
+            z.object({
+              id: z.string().max(100),
+              kind: z.enum(['point', 'line', 'polyline']),
+              points: z.array(z.tuple([num, num, num])).max(10000),
+            }),
+          )
+          .max(1000),
+      }),
+    )
+    .mutation(({ input }) => projectToSketch(resolveSketchFrame(input), input.items)),
+
+  intersect: protectedProcedure
+    .input(
+      z.object({
+        plane: z.enum(['XY', 'XZ', 'YZ']).default('XY'),
+        host: sketchHostInput.optional(),
+        positions: z.array(num).max(2_000_000),
+        indices: z.array(z.number().int().min(0).max(10_000_000)).max(2_000_000),
+      }),
+    )
+    .mutation(({ input }) => ({
+      entities: intersectMeshWithSketch(resolveSketchFrame(input), input.positions, input.indices),
+    })),
+
+  importCurves: protectedProcedure
+    .input(
+      z.object({
+        format: z.enum(['dxf', 'svg']),
+        text: z.string().max(4_000_000),
+      }),
+    )
+    .mutation(({ input }) => importCurvesIntoSketch(input.format, input.text)),
+
+  dimensions: protectedProcedure
+    .input(
+      z.object({
+        entities,
+        constraints: z.array(constraintInput).max(10000),
+        precision: z.number().int().min(0).max(6).optional(),
+        trailingZeros: z.boolean().optional(),
+        unit: z.enum(['mm', 'cm', 'm', 'in']).optional(),
+        offset: num.optional(),
+        expression: z.string().max(500).optional(),
+        parameters: z.record(z.string().max(100), num).optional(),
+        toggleId: z.string().max(100).optional(),
+      }),
+    )
+    .mutation(({ input }) => {
+      const constraints = input.toggleId
+        ? input.constraints.map((c) => (c.id === input.toggleId ? toggleRadiusDiameter(c) : c))
+        : input.constraints;
+      return {
+        dimensions: measureDimensions(input.entities, constraints, input),
+        placements: constraints
+          .map((c) => dimensionPlacement(input.entities, c, input.offset ?? 10))
+          .filter((p) => p !== null),
+        ordinateX: ordinateDimensions(input.entities, [0, 0], 'x', input),
+        ordinateY: ordinateDimensions(input.entities, [0, 0], 'y', input),
+        constraints,
+        ...(input.expression
+          ? { expression: dimensionFromExpression(input.expression, input.parameters ?? {}) }
+          : {}),
+      };
+    }),
+
+  autoDimension: protectedProcedure
+    .input(
+      z.object({
+        entities,
+        constraints: z.array(constraintInput).max(10000).optional(),
+      }),
+    )
+    .mutation(({ input }) => ({
+      generated: autoDimension(input.entities, input.constraints ?? []),
+    })),
+
+  inferConstraints: protectedProcedure
+    .input(
+      z.object({
+        entities,
+        tolerance: num.positive().max(10).optional(),
+        constraints: z.array(constraintInput).max(10000).optional(),
+      }),
+    )
+    .mutation(({ input }) => ({
+      inferred: inferConstraints(input.entities, {
+        tolerance: input.tolerance,
+        existing: input.constraints ?? [],
+      }),
+    })),
+
+  glyphs: protectedProcedure
+    .input(
+      z.object({
+        entities,
+        constraints: z.array(constraintInput).max(10000),
+      }),
+    )
+    .mutation(({ input }) => ({
+      glyphs: constraintGlyphs(input.entities, input.constraints),
     })),
 });

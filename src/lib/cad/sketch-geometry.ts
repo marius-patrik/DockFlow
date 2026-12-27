@@ -618,6 +618,30 @@ const pointInPolygon = (p: SketchPoint, poly: SketchPoint[]): boolean => {
 };
 
 export function sketchHealth(entities: CadSketchEntity[], tinyThreshold = 0.01): SketchHealth {
+  // Construction/centreline/reference entities never form profiles
+  // (parity §3 slice 26): analyse profile geometry, remap indexes.
+  if (entities.some((e) => (e.role ?? 'normal') !== 'normal')) {
+    const indexes = entities
+      .map((e, i) => ((e.role ?? 'normal') === 'normal' ? i : -1))
+      .filter((i) => i >= 0);
+    const inner = sketchHealth(
+      indexes.map((i) => entities[i] as CadSketchEntity),
+      tinyThreshold,
+    );
+    const remap = (i: number) => indexes[i] as number;
+    return {
+      profiles: inner.profiles.map((p) => ({ ...p, entityIndexes: p.entityIndexes.map(remap) })),
+      openEnds: inner.openEnds,
+      tinyEntities: inner.tinyEntities.map(remap),
+      duplicatePairs: inner.duplicatePairs.map(([a, b]) => [remap(a), remap(b)]),
+      selfIntersections: inner.selfIntersections.map((s) => ({
+        a: remap(s.a),
+        b: remap(s.b),
+        point: s.point,
+      })),
+      totalLength: inner.totalLength,
+    };
+  }
   const endpointCounts = new Map<string, number>();
   for (const e of entities) {
     for (const p of entityEndpoints(e))

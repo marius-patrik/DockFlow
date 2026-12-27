@@ -93,9 +93,11 @@ Priority tracks, ahead of Active.
 - [ ] **2l** Document §6 Layout (`agent/document-layout`; §5 Design built)
 - [ ] **2m** Vector 24 (slice 23 built: 377/337, stroke completion)
 - [ ] **2n** 3D 27 (`agent/blender-parity-slice27`; 25+26 built stacked)
-- [ ] **2o** CAD 24 (21 collaboration + 22 import + 23 export built stacked:
-      420/298 on stack)
 - [ ] **2p** PCB 34 built (`agent/pcb-parity-slice34` stacked on 33: 388/143, design blocks + cleanup)
+- [ ] **2o** CAD 30 built (`agent/cad-parity-slice30`, stacked
+      26+27+28+29+30: sketch hosts/roles/text/dimensions + hole/thread +
+      fillet/chamfer dress-up + patterns/mirror depth: 528/190); next §3 solver or §4 draft/combine
+- [ ] **2p** PCB 32 (slice 31 built: 361/170, board sync)
 - [ ] **2q** Music 32 (slice 31 built: 262/226, queue context)
 - [ ] **2r** Video 24 (`agent/video-parity-slice24`; 23 built: 242/232)
 - [ ] **2s** Image 25 — §40 Print & Prepress (merging)
@@ -134,7 +136,7 @@ order.
 - [ ] **16** Vector 31 (28 merged, 29+30+31 built merge-pending: 458/256, §23 preferences + §24 accessibility + §25 i18n)
 - [ ] **16** Vector 33 (28 merged, 29+30+31+32+33 built merge-pending: 468/246, §23 preferences + §24 accessibility + §25 i18n + §26 formats + §27 core engine)
 - [ ] **17** 3D 29 (25–28 merged, geometry nodes + particles/world)
-- [ ] **18** CAD 26 (21–25 merged: 481/237)
+- [ ] **18** CAD 30 merged (528/190, patterns/mirror)
 - [ ] **19** PCB 37 (36 merged: 400/131, design-rule settings)
 - [ ] **20** Music 34 (31–33 built stacked: 281/207, free sources
       live-verified)
@@ -157,6 +159,25 @@ merge.
       rail overflow, zoom, region density and the remaining
       customisation depth
 - [ ] **27** Repository 171/5 — remaining 5 boxes have no GitHub
+- [ ] **3a** Sheet 19/835 — largest backlog; Home clipboard/font/alignment,
+      File backstage remainder
+- [ ] **3b** Slide 23/573 — Clipboard, Font/Paragraph depth
+- [ ] **3c** Image 0/602 — compound boxes unchecked by convention, slices
+      1–25 landed; §40 prepress, then remaining sections
+- [ ] **3d** 3D Model 0/715 — same convention, slices 1–26 landed; image
+      editor scopes, geometry nodes
+- [ ] **3e** Document 162/627 — §6 Layout active, §3 Text/Symbols merging,
+      §9 Comments, sections
+- [ ] **3f** VS Code 178/475 — long-tail keys, debug/testing/extensions,
+      Light Modern + visual suite, Codicons/Seti decision
+- [ ] **3g** Vector 372/342 — Type remainder, Transforms/envelopes, Patterns
+- [ ] **3h** CAD 528/190 — export landed on stack; native-format decoders
+      are licence decisions
+- [ ] **3i** Music 259/229 — playback engine depth, library residency,
+      mini player, shell-level playback surviving panel close
+- [ ] **3j** Video 235/239 — hotkeys, privacy & safety, OpenSubtitles key
+- [ ] **3k** PCB 354/177 — graphics/text + page setup, canvas/navigation
+- [ ] **3l** Repository 170/6 — orgs i18n active; 5 boxes have no GitHub
       API (PATs, sessions, pin/unpin, social-preview upload, native
       convert-to-discussion)
 - [ ] **28** God-files / code quality: splits remaining —

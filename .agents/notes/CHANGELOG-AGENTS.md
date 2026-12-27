@@ -5229,3 +5229,62 @@ Older entries: `docs/maintenance-log-archive.md`.
   Console, red close + blue caption buttons, taskbar labels always,
   omnibar hidden, sound cues on at 35% (`general.soundEnabled/Volume`
   now theme-managed). No profile special-case components.
+- 2026-12-27: CAD parity slice 26 sketch planes/roles/text/
+  projection (§3, on merged slice 25): sketch hosts (origin
+  XY/XZ/YZ, construction plane, planar top/bottom face,
+  tangent-cylinder) + orientation resolved identically in the
+  pure engine and OCCT kernel, lifecycle (create/rename/redefine/
+  visibility/auto-hide, per-component grouping), entity roles
+  (construction/centreline/reference excluded from profile
+  faces/wires/health), sketch points, stroke-font text
+  (straight/on-path/explode, bold/italic/align), project included
+  3D geometry, mesh-section intersect, DXF/SVG import into the
+  active sketch; `cad.sketch.*` gains frame/lifecycle/roles/text/
+  project/intersect/importCurves (auto-MCP), Sketch sidebar
+  section EN/CS/SK. Also restored the missing `componentMaterial`
+  export that broke cad-smoke imports on main. Unit 6/6 new,
+  cad-smoke all ok (345 checks).
+  18 parity boxes flipped (499 checked / 219 open of 718).
+- 2026-12-27: CAD parity slice 27 sketch dimensions/glyphs/
+  inference (§3, stacked on slice 26): measure/format dimension
+  constraints (precision/trailing zeros/units/driven parentheses),
+  radius ⇄ diameter toggle, expression/parameter value entry,
+  ordinate dimensions, placement/leader geometry, auto-dimension
+  generation, constraint glyph catalogue/placement with hover
+  highlight entities, constraint inference (coincident/h/v/
+  parallel/perpendicular/equal/concentric/midpoint/tangent);
+  `cad.sketch.dimensions/autoDimension/inferConstraints/glyphs`
+  (auto-MCP), Sketch sidebar Dimensions block EN/CS/SK,
+  `showDimensions` per sketch. Unit 8/8 new.
+  8 parity boxes flipped (507 checked / 211 open of 718).
+- 2026-12-27: CAD parity slice 28 hole + thread depth (§4, stacked
+  on slice 27): thread catalogue ISO metric/UNC/UNF/BSP/NPT with
+  pitch/class/handedness/callouts, hole fit clearance/tapped/
+  threaded, depth distance/through-all/to-object, sketch-point +
+  concentric placements, cosmetic vs modelled thread feature
+  (helical triangular sweep, full/partial length + offset);
+  `cad.holeThread.catalogue/resolve/holePlan` (auto-MCP), Hole &
+  thread sidebar section EN/CS/SK, recompute stamps resolved
+  centres/diameters for the kernel. Unit 8/8 new, cad-smoke
+  analytic volumes. 7 parity boxes flipped (514 checked / 204 open
+  of 718).
+- 2026-12-27: CAD parity slice 29 fillet + chamfer dress-up depth
+  (§4, stacked on slice 28): constant/variable (linear + stations)/
+  chord/face/full-round fillets, corner setback taper, tangent-chain
+  expansion, G1/G2 continuity; chamfer equal/two-distance/
+  distance-angle + flip (two-distance kernel path now passes the
+  reference face OCCT requires — legacy distance2 was broken);
+  `cad.dressUp.catalogue/resolveFillet/resolveChamfer` (auto-MCP),
+  Fillet & chamfer sidebar section EN/CS/SK, pure
+  `src/lib/cad/dress-up.ts`. Unit 10/10 new, cad-smoke analytic
+  volumes. 8 parity boxes flipped (522 checked / 196 open of 718).
+- 2026-12-27: CAD parity slice 30 patterns & mirror depth
+  (§4, stacked on slice 29): mirror origin/arbitrary point+normal/
+  bbox-face planes + target type; rectangular direction vectors +
+  extent/spacing, path pattern arc-length stations with tangent/
+  fixed orientation, compute types optimised/identical/adjust,
+  nested pattern composition; `cad.pattern.catalogue/resolveMirror/
+  resolvePattern` (auto-MCP), Patterns & mirror sidebar section
+  EN/CS/SK, pure `src/lib/cad/patterns.ts`. Unit 6/6 new, cad-smoke
+  analytic volumes. 6 parity boxes flipped (528 checked / 190 open
+  of 718).
