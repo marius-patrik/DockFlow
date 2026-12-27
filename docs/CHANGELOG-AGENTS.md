@@ -3617,3 +3617,10 @@ Older entries: `docs/maintenance-log-archive.md`.
   shrunk 437 -> 395. Unit tests omit-undefined/insert-tables/styles/
   geometry-probe/illustrator-lifecycle/image-workspace 57/57.
 - 2026-12-27: Image parity slice 22 §37 scripting/plugin API surface: catalogue (`src/lib/image-scripting.ts`), expanded sandboxed object model + guides/artboards/alpha channels/metadata in document model, plugin manifest v2 permissions/apiVersion + lifecycle, crash-isolated runPlugin, fixture verification 12/12 (`src/server/image-scripting.ts`), panel Scripting & plugin API section, 4 new `image.*` auto-MCP (314 image tools); unit tests 9/9 new + smoke slice-22 checks.
+- 2026-12-27: code quality: `src/server/repos.ts` (288 → 10) split
+  one function per file into `src/server/repos/` (connection
+  resolution, GitHub error mapping, repo summary, cloned-name set,
+  inputs, owner/repo assertion, selection/discovery/clone procedure
+  groups in original order); migration barrel keeps the public API,
+  procedure names/order identical (6), MCP projection unchanged.
+  New helper unit tests 4/4. Behaviour identical.
