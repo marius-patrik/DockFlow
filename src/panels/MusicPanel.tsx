@@ -24,6 +24,7 @@ import {
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { MusicPlaylistView, MusicQueueView } from '@/components/music/music-queue-playlist-views';
+import { PanelSidebar } from '@/components/PanelSidebar';
 import { SignInRequired } from '@/components/PanelStates';
 import { toast } from '@/components/ui/toast';
 import { useSession } from '@/lib/auth-client';
@@ -347,7 +348,12 @@ export function MusicPanel() {
 
   return (
     <div className="flex h-full min-h-0">
-      <aside className="flex w-72 shrink-0 flex-col gap-3 overflow-y-auto border-r p-3">
+      <PanelSidebar
+        id="music"
+        side="left"
+        defaultWidth={288}
+        className="flex flex-col gap-3 overflow-y-auto border-r p-3"
+      >
         <form
           onSubmit={(event) => {
             event.preventDefault();
@@ -590,7 +596,7 @@ export function MusicPanel() {
             </p>
           )}
         </div>
-      </aside>
+      </PanelSidebar>
 
       <main className="flex min-w-0 flex-1 flex-col overflow-y-auto p-4">
         {nowPlaying && (

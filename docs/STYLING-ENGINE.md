@@ -233,9 +233,13 @@ parameter values. Every row must be a Dockflow parameter:
 - [x] Length vars carry min/max/step for editor sliders
 - [ ] Text vars (shadow, font stack, transform) get structured
   editors instead of free text
-- [ ] Var registry is the single source: CSS defaults generated
-  from / checked against the registry in verify (no unregistered
-  `--*` consumed in shell CSS, no registered var unconsumed)
+- [x] Registry/CSS drift gate in verify (`scripts/theme-drift.ts`):
+  registered defaults checked against `index.css` :root/.dark/.light,
+  profile-layer vars must be registered; pre-existing drift pinned in
+  `theme-drift-baseline.json`, may only shrink
+- [ ] CSS defaults generated from the registry (gate above is the
+  check; generation removes the duplicate), no unregistered `--*`
+  consumed in shell CSS, no registered var unconsumed
 - [ ] Token aliases/deprecation path for renamed vars in saved
   profiles (migration map)
 - [ ] Contrast pairs declared per token pair; editor warns below
@@ -260,7 +264,13 @@ parameter values. Every row must be a Dockflow parameter:
 - [x] Bar heights: `--chrome-titlebar-height`,
   `--chrome-statusbar-height`, element heights per bar
 - [x] Pinned placement enum incl. hidden; activity bar side
+- [x] Panel sidebar resize handles: shared `PanelSidebar`
+  (drag/arrow keys/double-click reset), per-panel persisted width
+  (`general.panelSidebarWidths`), handle vars
+  `--panel-sidebar-handle-*`; adopted by 3D/PCB/Music/CAD/Browser/
+  Document/PDF/Slide sidebars, remaining fixed sidebars migrate on touch
 - [ ] Region resize handles with per-region min/max width vars
+  (shell regions; panel sidebars done above)
 - [ ] Sidebar header/footer heights as vars (header exists)
 - [ ] Panel (bottom) default height + min/max vars
 - [ ] Split sash width / hover width / colour vars

@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import { ColorPicker } from '@/components/ColorPicker';
+import { PanelSidebar } from '@/components/PanelSidebar';
 import { SLIDE_LAYOUTS, SLIDE_SIZES, SLIDE_THEMES } from '@/lib/slide-layouts';
 import type { Slide, SlideDeck, SlideLayout, SlideShape } from '@/lib/slide-model';
 import { type AlignMode, type ArrangeMode, countSlideTextMatches } from '@/lib/slide-operations';
@@ -92,7 +93,12 @@ export function SlideInspector(props: SlideInspectorProps) {
   };
 
   return (
-    <aside className="flex w-60 shrink-0 flex-col gap-4 overflow-y-auto border-l p-3 text-sm">
+    <PanelSidebar
+      id="slide-inspector"
+      side="right"
+      defaultWidth={240}
+      className="flex flex-col gap-4 overflow-y-auto border-l p-3 text-sm"
+    >
       <section className="flex flex-col gap-2">
         <h3 className="font-medium">Find &amp; replace</h3>
         <input
@@ -627,6 +633,6 @@ export function SlideInspector(props: SlideInspectorProps) {
           Select a shape to edit it. Double-click to edit text.
         </p>
       )}
-    </aside>
+    </PanelSidebar>
   );
 }
