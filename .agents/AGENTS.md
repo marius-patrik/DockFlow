@@ -826,6 +826,17 @@ medians (`scripts/latency-check.ts`, 4x regression gate).
   import (.gltf/.glb, asset kept for viewport geometry) + export
   (primitives as indexed meshes, cameras), MCP tools auto-projected
   as `dockflow_blender_*`. Smoke `scripts/blender-smoke.ts`.
+- 2026-12-27 Blender (3D Model) slice 2: edit mode + mesh modelling.
+  Editable `BlenderMesh` (shared vertices, polygon faces) on objects,
+  materialised from primitives (`src/lib/blender/primitive-mesh.ts`);
+  operators in `src/lib/blender/mesh-operators.ts` executed server-side
+  via `blender.meshOperator` (extrude region/individual, inset,
+  subdivide, poke, triangulate, bridge, delete, flip/recalculate
+  normals, merge by distance, proportional transform, smooth, mirror,
+  shade smooth) + `blender.meshStatistics`, auto-MCP. Panel: Tab
+  object/edit, 1/2/3 vertex/edge/face picking, overlay, Mesh toolbar,
+  sidebar parameters/statistics; edited meshes export via glTF.
+  API restart required to go live.
 
 - 2026-12-27 Panel display names: `blender` panel shows as **3D Model**,
   `kicad` as **PCB**, `illustrator` as **Vector** (EN; CS/SK Vektor /

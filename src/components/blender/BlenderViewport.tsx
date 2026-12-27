@@ -4,56 +4,98 @@ import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 import { TransformControls } from 'three/addons/controls/TransformControls.js';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import { WebGPURenderer } from 'three/webgpu';
-import type { BlenderObject, BlenderSceneDocument } from '@/lib/blender/scene-types';
+import { faceNormal, meshEdges } from '@/lib/blender/mesh-operators';
+import { primitiveMesh } from '@/lib/blender/primitive-mesh';
+import type { BlenderMesh, BlenderObject, BlenderSceneDocument } from '@/lib/blender/scene-types';
 
 export type GizmoMode = 'translate' | 'rotate' | 'scale';
+export type EditSelectMode = 'vertex' | 'edge' | 'face';
+
+export interface EditSelection {
+  vertices: number[];
+  edges: string[];
+  faces: number[];
+}
 
 interface Props {
   document: BlenderSceneDocument;
   selectedId: string | null;
   gizmoMode: GizmoMode;
+  editMode: boolean;
+  editSelectMode: EditSelectMode;
+  editSelection: EditSelection;
   onSelect: (id: string | null) => void;
+  onEditSelect: (selection: EditSelection) => void;
   onTransform: (id: string, transform: BlenderObject['transform']) => void;
   onRendererKind: (kind: 'webgpu' | 'webgl') => void;
 }
 
-function primitiveGeometry(kind: BlenderObject['primitive']): Three.BufferGeometry {
-  switch (kind) {
-    case 'sphere':
-      return new Three.SphereGeometry(0.5, 32, 16);
-    case 'cylinder':
-      return new Three.CylinderGeometry(0.5, 0.5, 1, 32);
-    case 'cone':
-      return new Three.ConeGeometry(0.5, 1, 32);
-    case 'plane':
-      return new Three.PlaneGeometry(1, 1).rotateX(-Math.PI / 2);
-    case 'torus':
-      return new Three.TorusGeometry(0.35, 0.15, 16, 48).rotateX(Math.PI / 2);
-    default:
-      return new Three.BoxGeometry(1, 1, 1);
+/** Editable mesh for display: the object's own mesh, or its primitive
+ * materialised locally until the first operator persists it. */
+export function displayMesh(object: BlenderObject): BlenderMesh | null {
+  if (object.mesh) return object.mesh;
+  if (object.kind === 'primitive' && object.primitive) return primitiveMesh(object.primitive);
+  return null;
+}
+
+function meshGeometry(mesh: BlenderMesh, smooth: boolean): Three.BufferGeometry {
+  const positions: number[] = [];
+  const normals: number[] = [];
+  const indices: number[] = [];
+  const triFace: number[] = [];
+  if (smooth) {
+    const accumulated = mesh.vertices.map(() => new Three.Vector3());
+    mesh.faces.forEach((face) => {
+      const n = faceNormal(mesh, face);
+      for (const v of face) accumulated[v]?.add(new Three.Vector3(...n));
+    });
+    mesh.vertices.forEach((v, i) => {
+      positions.push(...v);
+      const n = (accumulated[i] as Three.Vector3).normalize();
+      normals.push(n.x, n.y, n.z);
+    });
+    mesh.faces.forEach((face, faceIndex) => {
+      for (let i = 1; i < face.length - 1; i++) {
+        indices.push(face[0] as number, face[i] as number, face[i + 1] as number);
+        triFace.push(faceIndex);
+      }
+    });
+  } else {
+    mesh.faces.forEach((face, faceIndex) => {
+      const n = faceNormal(mesh, face);
+      const base = positions.length / 3;
+      for (const v of face) {
+        positions.push(...(mesh.vertices[v] as [number, number, number]));
+        normals.push(...n);
+      }
+      for (let i = 1; i < face.length - 1; i++) {
+        indices.push(base, base + i, base + i + 1);
+        triFace.push(faceIndex);
+      }
+    });
   }
+  const geometry = new Three.BufferGeometry();
+  geometry.setAttribute('position', new Three.Float32BufferAttribute(positions, 3));
+  geometry.setAttribute('normal', new Three.Float32BufferAttribute(normals, 3));
+  geometry.setIndex(indices);
+  geometry.userData.triFace = triFace;
+  return geometry;
 }
 
 /** Imperative three.js viewport: WebGPURenderer first (final
  * architecture), WebGLRenderer only as capability fallback with the
  * identical scene. React owns chrome; this owns canvas/buffers/gizmos. */
-export function BlenderViewport({
-  document,
-  selectedId,
-  gizmoMode,
-  onSelect,
-  onTransform,
-  onRendererKind,
-}: Props) {
+export function BlenderViewport(props: Props) {
+  const { document, selectedId, gizmoMode, editMode, editSelectMode, editSelection } = props;
   const hostRef = useRef<HTMLDivElement>(null);
-  const stateRef = useRef({ document, selectedId, gizmoMode, onSelect, onTransform });
-  stateRef.current = { document, selectedId, gizmoMode, onSelect, onTransform };
+  const stateRef = useRef(props);
+  stateRef.current = props;
   const syncRef = useRef<(() => void) | null>(null);
 
   // biome-ignore lint/correctness/useExhaustiveDependencies: sync reads latest via stateRef
   useEffect(() => {
     syncRef.current?.();
-  }, [document, selectedId, gizmoMode]);
+  }, [document, selectedId, gizmoMode, editMode, editSelectMode, editSelection]);
 
   // biome-ignore lint/correctness/useExhaustiveDependencies: mount once, state via refs
   useEffect(() => {
@@ -76,8 +118,16 @@ export function BlenderViewport({
     const assetScenes = new Map<string, Three.Object3D>();
     const loader = new GLTFLoader();
 
+    const overlay = new Three.Group();
+    scene.add(overlay);
     const sync = () => {
-      const { document: doc, selectedId: selected, gizmoMode: mode } = stateRef.current;
+      const {
+        document: doc,
+        selectedId: selected,
+        gizmoMode: mode,
+        editMode: editing,
+        editSelection: editSel,
+      } = stateRef.current;
       const seen = new Set<string>();
       const renderedAssets = new Set<string>();
       for (const object of doc.objects) {
@@ -95,17 +145,25 @@ export function BlenderViewport({
         node.rotation.set(...object.transform.rotation);
         node.scale.set(...object.transform.scale);
         // Rebuild children when kind/asset/colour changes.
+        const meshData = displayMesh(object);
         const signature = `${object.kind}:${object.primitive ?? ''}:${object.assetId ?? ''}:${object.color}:${object.id === selected}`;
-        if (node.userData.signature !== signature) {
+        if (node.userData.signature !== signature || node.userData.meshData !== object.mesh) {
           node.userData.signature = signature;
+          node.userData.meshData = object.mesh;
           node.clear();
-          if (object.kind === 'primitive') {
+          if (meshData) {
+            const smooth =
+              meshData.shadeSmooth ??
+              (object.primitive !== undefined &&
+                object.primitive !== 'cube' &&
+                object.primitive !== 'plane');
             const mesh = new Three.Mesh(
-              primitiveGeometry(object.primitive),
+              meshGeometry(meshData, smooth),
               new Three.MeshStandardMaterial({
                 color: object.color,
                 roughness: 0.8,
-                emissive: object.id === selected ? 0x332200 : 0x000000,
+                emissive: object.id === selected && !editing ? 0x332200 : 0x000000,
+                side: Three.DoubleSide,
               }),
             );
             mesh.userData.blenderId = object.id;
@@ -158,9 +216,82 @@ export function BlenderViewport({
           nodes.delete(id);
         }
       }
+      // Edit-mode overlay: wireframe, vertices, selection highlight.
+      overlay.clear();
+      const editObject = editing ? doc.objects.find((o) => o.id === selected) : undefined;
+      const editMesh = editObject ? displayMesh(editObject) : null;
+      if (editObject && editMesh) {
+        overlay.position.set(...editObject.transform.position);
+        overlay.rotation.set(...editObject.transform.rotation);
+        overlay.scale.set(...editObject.transform.scale);
+        const edgePositions: number[] = [];
+        const selectedEdgePositions: number[] = [];
+        for (const [a, b] of meshEdges(editMesh)) {
+          const target = editSel.edges.includes(`${a}-${b}`)
+            ? selectedEdgePositions
+            : edgePositions;
+          target.push(...(editMesh.vertices[a] as number[]), ...(editMesh.vertices[b] as number[]));
+        }
+        const lineGeometry = (data: number[]) => {
+          const geometry = new Three.BufferGeometry();
+          geometry.setAttribute('position', new Three.Float32BufferAttribute(data, 3));
+          return geometry;
+        };
+        overlay.add(
+          new Three.LineSegments(
+            lineGeometry(edgePositions),
+            new Three.LineBasicMaterial({ color: 0x111111, transparent: true, opacity: 0.55 }),
+          ),
+        );
+        if (selectedEdgePositions.length > 0) {
+          overlay.add(
+            new Three.LineSegments(
+              lineGeometry(selectedEdgePositions),
+              new Three.LineBasicMaterial({ color: 0xff8c1a }),
+            ),
+          );
+        }
+        const pointGeometry = (indices: number[]) => {
+          const data: number[] = [];
+          for (const i of indices) data.push(...(editMesh.vertices[i] as number[]));
+          return lineGeometry(data);
+        };
+        overlay.add(
+          new Three.Points(
+            pointGeometry(editMesh.vertices.map((_, i) => i)),
+            new Three.PointsMaterial({ color: 0x222222, size: 5, sizeAttenuation: false }),
+          ),
+        );
+        if (editSel.vertices.length > 0) {
+          overlay.add(
+            new Three.Points(
+              pointGeometry(editSel.vertices),
+              new Three.PointsMaterial({ color: 0xff8c1a, size: 8, sizeAttenuation: false }),
+            ),
+          );
+        }
+        if (editSel.faces.length > 0) {
+          const highlight: BlenderMesh = {
+            vertices: editMesh.vertices,
+            faces: editSel.faces.map((i) => editMesh.faces[i]).filter((f): f is number[] => !!f),
+          };
+          const highlightMesh = new Three.Mesh(
+            meshGeometry(highlight, false),
+            new Three.MeshBasicMaterial({
+              color: 0xff8c1a,
+              transparent: true,
+              opacity: 0.45,
+              side: Three.DoubleSide,
+              depthTest: false,
+            }),
+          );
+          highlightMesh.renderOrder = 2;
+          overlay.add(highlightMesh);
+        }
+      }
       if (gizmo) {
         gizmo.setMode(mode);
-        const target = selected ? nodes.get(selected) : undefined;
+        const target = !editing && selected ? nodes.get(selected) : undefined;
         if (target) gizmo.attach(target);
         else gizmo.detach();
       }
@@ -180,6 +311,107 @@ export function BlenderViewport({
 
     const onPointerDown = (event: PointerEvent) => {
       if (event.button !== 0 || gizmo?.dragging) return;
+      const state = stateRef.current;
+      if (state.editMode && state.selectedId) {
+        const object = state.document.objects.find((o) => o.id === state.selectedId);
+        const meshData = object ? displayMesh(object) : null;
+        const node = state.selectedId ? nodes.get(state.selectedId) : undefined;
+        if (object && meshData && node) {
+          const rect = host.getBoundingClientRect();
+          const additive = event.shiftKey;
+          const current = state.editSelection;
+          if (state.editSelectMode === 'face') {
+            const pointer = new Three.Vector2(
+              ((event.clientX - rect.left) / rect.width) * 2 - 1,
+              -((event.clientY - rect.top) / rect.height) * 2 + 1,
+            );
+            const raycaster = new Three.Raycaster();
+            raycaster.setFromCamera(pointer, camera);
+            const hit = raycaster.intersectObject(node, true)[0];
+            const triFace =
+              hit?.object instanceof Three.Mesh
+                ? (hit.object.geometry.userData.triFace as number[] | undefined)
+                : undefined;
+            const faceIndex =
+              hit && hit.faceIndex !== undefined && triFace ? triFace[hit.faceIndex] : undefined;
+            if (faceIndex !== undefined) {
+              const faces = additive
+                ? current.faces.includes(faceIndex)
+                  ? current.faces.filter((f) => f !== faceIndex)
+                  : [...current.faces, faceIndex]
+                : [faceIndex];
+              state.onEditSelect({ ...current, faces });
+            } else if (!additive) {
+              state.onEditSelect({ ...current, faces: [] });
+            }
+            return;
+          }
+          // Vertex/edge: nearest in screen space.
+          const projected = meshData.vertices.map((v) => {
+            const world = new Three.Vector3(...v).applyMatrix4(node.matrixWorld);
+            const ndc = world.project(camera);
+            return {
+              x: ((ndc.x + 1) / 2) * rect.width,
+              y: ((1 - ndc.y) / 2) * rect.height,
+              behind: ndc.z > 1,
+            };
+          });
+          const clickX = event.clientX - rect.left;
+          const clickY = event.clientY - rect.top;
+          if (state.editSelectMode === 'vertex') {
+            let best = -1;
+            let bestDistance = 14;
+            projected.forEach((point, i) => {
+              if (point.behind) return;
+              const distance = Math.hypot(point.x - clickX, point.y - clickY);
+              if (distance < bestDistance) {
+                bestDistance = distance;
+                best = i;
+              }
+            });
+            if (best >= 0) {
+              const vertices = additive
+                ? current.vertices.includes(best)
+                  ? current.vertices.filter((v) => v !== best)
+                  : [...current.vertices, best]
+                : [best];
+              state.onEditSelect({ ...current, vertices });
+            } else if (!additive) {
+              state.onEditSelect({ ...current, vertices: [] });
+            }
+            return;
+          }
+          let bestEdge: string | null = null;
+          let bestDistance = 10;
+          for (const [a, b] of meshEdges(meshData)) {
+            const pa = projected[a] as { x: number; y: number; behind: boolean };
+            const pb = projected[b] as { x: number; y: number; behind: boolean };
+            if (pa.behind || pb.behind) continue;
+            const dx = pb.x - pa.x;
+            const dy = pb.y - pa.y;
+            const t = Math.max(
+              0,
+              Math.min(1, ((clickX - pa.x) * dx + (clickY - pa.y) * dy) / (dx * dx + dy * dy || 1)),
+            );
+            const distance = Math.hypot(pa.x + t * dx - clickX, pa.y + t * dy - clickY);
+            if (distance < bestDistance) {
+              bestDistance = distance;
+              bestEdge = `${a}-${b}`;
+            }
+          }
+          if (bestEdge) {
+            const edges = additive
+              ? current.edges.includes(bestEdge)
+                ? current.edges.filter((e) => e !== bestEdge)
+                : [...current.edges, bestEdge]
+              : [bestEdge];
+            state.onEditSelect({ ...current, edges });
+          } else if (!additive) {
+            state.onEditSelect({ ...current, edges: [] });
+          }
+          return;
+        }
+      }
       const rect = host.getBoundingClientRect();
       const pointer = new Three.Vector2(
         ((event.clientX - rect.left) / rect.width) * 2 - 1,
@@ -200,11 +432,11 @@ export function BlenderViewport({
         await webgpu.init();
         if (disposed) return;
         renderer = webgpu;
-        onRendererKind('webgpu');
+        stateRef.current.onRendererKind('webgpu');
       } catch {
         if (disposed) return;
         renderer = new Three.WebGLRenderer({ antialias: true });
-        onRendererKind('webgl');
+        stateRef.current.onRendererKind('webgl');
       }
       renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
       host.appendChild(renderer.domElement);

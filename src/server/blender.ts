@@ -6,6 +6,12 @@ import { blenderScenes } from '../db/schema';
 import { exportGltf } from '../lib/blender/export-gltf';
 import { importGltfObjects } from '../lib/blender/import-gltf';
 import {
+  applyMeshOperator,
+  type MeshOperator,
+  meshStatistics,
+} from '../lib/blender/mesh-operators';
+import { primitiveMesh } from '../lib/blender/primitive-mesh';
+import {
   type BlenderObject,
   type BlenderSceneDocument,
   defaultSceneDocument,
@@ -24,11 +30,17 @@ const MAX_IMPORT_BYTES = 8 * 1024 * 1024;
 
 const vec3 = z.tuple([z.number().finite(), z.number().finite(), z.number().finite()]);
 const transformInput = z.object({ position: vec3, rotation: vec3, scale: vec3 });
+const meshInput = z.object({
+  vertices: z.array(vec3).max(200000),
+  faces: z.array(z.array(z.number().int().min(0)).min(3).max(1000)).max(200000),
+  shadeSmooth: z.boolean().optional(),
+});
 const objectInput = z.object({
   id: z.string().min(1).max(100),
   name: z.string().trim().min(1).max(200),
   kind: z.enum(['primitive', 'mesh', 'camera', 'light', 'empty']),
   primitive: z.enum(['cube', 'sphere', 'cylinder', 'cone', 'plane', 'torus']).optional(),
+  mesh: meshInput.optional(),
   assetId: z.string().max(100).optional(),
   parentId: z.string().max(100).nullable().optional(),
   transform: transformInput,
@@ -293,6 +305,117 @@ export const blenderRouter = t.router({
       document.objects.push(...objects);
       const saved = await saveDocument(ctx.session.user.id, input.sceneId, document);
       return { objects, scene: saved };
+    }),
+  meshOperator: protectedProcedure
+    .input(
+      z.object({
+        sceneId: z.number().int(),
+        objectId: z.string().min(1).max(100),
+        operator: z.discriminatedUnion('type', [
+          z.object({
+            type: z.literal('extrudeFaces'),
+            faceIndices: z.array(z.number().int().min(0)).max(100000),
+            distance: z.number().finite(),
+            individual: z.boolean().optional(),
+          }),
+          z.object({
+            type: z.literal('insetFaces'),
+            faceIndices: z.array(z.number().int().min(0)).max(100000),
+            thickness: z.number().finite().min(0),
+          }),
+          z.object({
+            type: z.literal('subdivide'),
+            faceIndices: z.array(z.number().int().min(0)).max(100000).optional(),
+          }),
+          z.object({
+            type: z.literal('pokeFaces'),
+            faceIndices: z.array(z.number().int().min(0)).max(100000),
+          }),
+          z.object({
+            type: z.literal('triangulate'),
+            faceIndices: z.array(z.number().int().min(0)).max(100000).optional(),
+          }),
+          z.object({
+            type: z.literal('bridgeFaces'),
+            faceA: z.number().int().min(0),
+            faceB: z.number().int().min(0),
+          }),
+          z.object({
+            type: z.literal('deleteFaces'),
+            faceIndices: z.array(z.number().int().min(0)).max(100000),
+          }),
+          z.object({
+            type: z.literal('deleteVertices'),
+            vertexIndices: z.array(z.number().int().min(0)).max(100000),
+          }),
+          z.object({
+            type: z.literal('flipNormals'),
+            faceIndices: z.array(z.number().int().min(0)).max(100000).optional(),
+          }),
+          z.object({ type: z.literal('recalculateNormals') }),
+          z.object({
+            type: z.literal('mergeByDistance'),
+            threshold: z.number().finite().min(0),
+          }),
+          z.object({
+            type: z.literal('transformVertices'),
+            vertexIndices: z.array(z.number().int().min(0)).max(100000),
+            translation: vec3,
+            proportionalRadius: z.number().finite().min(0).optional(),
+            falloff: z.enum(['smooth', 'linear', 'constant', 'sharp']).optional(),
+          }),
+          z.object({
+            type: z.literal('smoothVertices'),
+            vertexIndices: z.array(z.number().int().min(0)).max(100000).optional(),
+            factor: z.number().finite().min(0).max(1),
+            repeat: z.number().int().min(1).max(100),
+          }),
+          z.object({
+            type: z.literal('mirror'),
+            axis: z.union([z.literal(0), z.literal(1), z.literal(2)]),
+            mergeThreshold: z.number().finite().min(0).optional(),
+          }),
+          z.object({ type: z.literal('shadeSmooth'), smooth: z.boolean() }),
+        ]),
+      }),
+    )
+    .mutation(async ({ ctx, input }) => {
+      const row = await loadScene(ctx.session.user.id, input.sceneId);
+      const document = row.document as BlenderSceneDocument;
+      const object = document.objects.find((o) => o.id === input.objectId);
+      if (!object) throw new TRPCError({ code: 'NOT_FOUND', message: 'Object not found' });
+      if (!object.mesh) {
+        if (object.kind !== 'primitive' || !object.primitive) {
+          throw new TRPCError({
+            code: 'BAD_REQUEST',
+            message: 'Object has no editable mesh (convert it first)',
+          });
+        }
+        object.mesh = primitiveMesh(object.primitive);
+      }
+      try {
+        object.mesh = applyMeshOperator(object.mesh, input.operator as MeshOperator);
+      } catch (error) {
+        throw new TRPCError({
+          code: 'BAD_REQUEST',
+          message: error instanceof Error ? error.message : 'Mesh operator failed',
+        });
+      }
+      const saved = await saveDocument(ctx.session.user.id, input.sceneId, document);
+      return { object, scene: saved, statistics: meshStatistics(object.mesh) };
+    }),
+  meshStatistics: protectedProcedure
+    .input(z.object({ sceneId: z.number().int(), objectId: z.string().min(1).max(100) }))
+    .query(async ({ ctx, input }) => {
+      const row = await loadScene(ctx.session.user.id, input.sceneId);
+      const document = row.document as BlenderSceneDocument;
+      const object = document.objects.find((o) => o.id === input.objectId);
+      if (!object) throw new TRPCError({ code: 'NOT_FOUND', message: 'Object not found' });
+      const mesh =
+        object.mesh ??
+        (object.kind === 'primitive' && object.primitive ? primitiveMesh(object.primitive) : null);
+      if (!mesh) throw new TRPCError({ code: 'BAD_REQUEST', message: 'Object has no mesh' });
+      return meshStatistics(mesh);
     }),
   exportGltf: protectedProcedure
     .input(z.object({ sceneId: z.number().int() }))

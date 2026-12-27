@@ -1,4 +1,5 @@
-import type { BlenderSceneDocument, PrimitiveKind, Vec3 } from './scene-types';
+import { faceNormal } from './mesh-operators';
+import type { BlenderMesh, BlenderSceneDocument, PrimitiveKind, Vec3 } from './scene-types';
 
 /** Server-side glTF 2.0 export of the scene document: primitives become
  * real indexed meshes (unit geometry, node transform carries placement),
@@ -157,6 +158,48 @@ function primitiveGeometry(kind: PrimitiveKind): Geometry {
   }
 }
 
+/** Edited mesh -> indexed triangles; flat shading splits vertices per
+ * face, smooth shading shares them with averaged normals. */
+function meshGeometry(mesh: BlenderMesh): Geometry {
+  const positions: number[] = [];
+  const normals: number[] = [];
+  const indices: number[] = [];
+  if (mesh.shadeSmooth) {
+    const accumulated = mesh.vertices.map((): Vec3 => [0, 0, 0]);
+    for (const face of mesh.faces) {
+      const n = faceNormal(mesh, face);
+      for (const v of face) {
+        const a = accumulated[v] as Vec3;
+        a[0] += n[0];
+        a[1] += n[1];
+        a[2] += n[2];
+      }
+    }
+    mesh.vertices.forEach((v, i) => {
+      positions.push(...v);
+      const a = accumulated[i] as Vec3;
+      const len = Math.hypot(a[0], a[1], a[2]) || 1;
+      normals.push(a[0] / len, a[1] / len, a[2] / len);
+    });
+    for (const face of mesh.faces) {
+      for (let i = 1; i < face.length - 1; i++) {
+        indices.push(face[0] as number, face[i] as number, face[i + 1] as number);
+      }
+    }
+  } else {
+    for (const face of mesh.faces) {
+      const n = faceNormal(mesh, face);
+      const base = positions.length / 3;
+      for (const v of face) {
+        positions.push(...(mesh.vertices[v] as Vec3));
+        normals.push(...n);
+      }
+      for (let i = 1; i < face.length - 1; i++) indices.push(base, base + i, base + i + 1);
+    }
+  }
+  return { positions, normals, indices };
+}
+
 function hexToLinearRgba(hex: string): [number, number, number, number] {
   const n = Number.parseInt(hex.replace('#', ''), 16);
   const channel = (v: number) => {
@@ -201,19 +244,30 @@ export function exportGltf(document: BlenderSceneDocument, name: string): string
   };
   const meshIndexByObject = new Map<string, number>();
   for (const object of document.objects) {
-    if (object.kind !== 'primitive' || !object.primitive) continue;
-    const geometry = primitiveGeometry(object.primitive);
+    if (!object.mesh && (object.kind !== 'primitive' || !object.primitive)) continue;
+    const geometry = object.mesh
+      ? meshGeometry(object.mesh)
+      : primitiveGeometry(object.primitive as PrimitiveKind);
     const posView = addBuffer(Buffer.from(new Float32Array(geometry.positions).buffer), 34962);
     const normView = addBuffer(Buffer.from(new Float32Array(geometry.normals).buffer), 34962);
     const idxView = addBuffer(Buffer.from(new Uint32Array(geometry.indices).buffer), 34963);
     const posAccessor = accessors.length;
+    const min: Vec3 = [Infinity, Infinity, Infinity];
+    const max: Vec3 = [-Infinity, -Infinity, -Infinity];
+    for (let i = 0; i < geometry.positions.length; i += 3) {
+      for (let axis = 0; axis < 3; axis++) {
+        const value = geometry.positions[i + axis] as number;
+        min[axis] = Math.min(min[axis] as number, value);
+        max[axis] = Math.max(max[axis] as number, value);
+      }
+    }
     accessors.push({
       bufferView: posView,
       componentType: 5126,
       count: geometry.positions.length / 3,
       type: 'VEC3',
-      min: [-0.5, -0.5, -0.5],
-      max: [0.5, 0.5, 0.5],
+      min,
+      max,
     });
     accessors.push({
       bufferView: normView,

@@ -13,11 +13,22 @@ export interface BlenderTransform {
   scale: Vec3;
 }
 
+/** Editable mesh data (slice 2): shared vertices + polygon faces
+ * (ngons allowed). Edges are derived. Operators in mesh-operators.ts
+ * are the mutation path, executed server-side. */
+export interface BlenderMesh {
+  vertices: Vec3[];
+  faces: number[][];
+  shadeSmooth?: boolean;
+}
+
 export interface BlenderObject {
   id: string;
   name: string;
   kind: BlenderObjectKind;
   primitive?: PrimitiveKind;
+  /** Editable mesh; materialised from the primitive on first edit. */
+  mesh?: BlenderMesh;
   /** Imported glTF asset id for kind 'mesh'. */
   assetId?: string;
   parentId?: string | null;

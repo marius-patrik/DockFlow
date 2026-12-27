@@ -2,12 +2,19 @@ import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { cn } from 'cn';
 import { Box, Camera, Copy, Download, Eye, EyeOff, Lightbulb, Trash2, Upload } from 'lucide-react';
 import { useEffect, useRef, useState } from 'react';
-import { BlenderViewport, type GizmoMode } from '@/components/blender/BlenderViewport';
+import {
+  BlenderViewport,
+  displayMesh,
+  type EditSelection,
+  type EditSelectMode,
+  type GizmoMode,
+} from '@/components/blender/BlenderViewport';
 import { ColorPicker } from '@/components/ColorPicker';
 import { PanelError, PanelLoading, SignInRequired } from '@/components/PanelStates';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { useSession } from '@/lib/auth-client';
+import { type MeshOperator, meshEdges, meshStatistics } from '@/lib/blender/mesh-operators';
 import type { BlenderObject, BlenderSceneDocument, PrimitiveKind } from '@/lib/blender/scene-types';
 import { useToolbarContributions } from '@/lib/toolbar';
 import { useTRPC } from '@/lib/trpc';
@@ -25,6 +32,16 @@ export function BlenderPanel() {
   const [document, setDocument] = useState<BlenderSceneDocument | null>(null);
   const [selectedId, setSelectedId] = useState<string | null>(null);
   const [gizmoMode, setGizmoMode] = useState<GizmoMode>('translate');
+  const [editMode, setEditMode] = useState(false);
+  const [editSelectMode, setEditSelectMode] = useState<EditSelectMode>('face');
+  const [editSelection, setEditSelection] = useState<EditSelection>({
+    vertices: [],
+    edges: [],
+    faces: [],
+  });
+  const [extrudeDistance, setExtrudeDistance] = useState(0.5);
+  const [insetThickness, setInsetThickness] = useState(0.1);
+  const [proportionalRadius, setProportionalRadius] = useState(0);
   const [rendererKind, setRendererKind] = useState<'webgpu' | 'webgl'>('webgpu');
   const [error, setError] = useState<string | null>(null);
   const fileRef = useRef<HTMLInputElement>(null);
@@ -38,6 +55,7 @@ export function BlenderPanel() {
   const duplicateObject = useMutation(trpc.blender.duplicateObject.mutationOptions());
   const deleteObject = useMutation(trpc.blender.deleteObject.mutationOptions());
   const importGltf = useMutation(trpc.blender.importGltf.mutationOptions());
+  const meshOperator = useMutation(trpc.blender.meshOperator.mutationOptions());
 
   // Open the most recent scene, or create the default scene on first run.
   // biome-ignore lint/correctness/useExhaustiveDependencies: open once when session+list settle
@@ -105,6 +123,31 @@ export function BlenderPanel() {
     } catch (e) {
       setError(e instanceof Error ? e.message : 'Operator failed');
     }
+  };
+
+  const selectedMesh = selected ? displayMesh(selected) : null;
+  const statistics = selectedMesh ? meshStatistics(selectedMesh) : null;
+
+  const runMeshOperator = (operator: MeshOperator) => {
+    if (sceneId === null || !selected) return;
+    void runOperator(async () => {
+      const result = await meshOperator.mutateAsync({
+        sceneId,
+        objectId: selected.id,
+        operator,
+      });
+      setEditSelection({ vertices: [], edges: [], faces: [] });
+      return result;
+    });
+  };
+
+  const selectAllEdit = () => {
+    if (!selectedMesh) return;
+    setEditSelection({
+      vertices: selectedMesh.vertices.map((_, i) => i),
+      edges: meshEdges(selectedMesh).map(([a, b]) => `${a}-${b}`),
+      faces: selectedMesh.faces.map((_, i) => i),
+    });
   };
 
   const add = (kind: 'primitive' | 'camera' | 'light' | 'empty', primitive?: PrimitiveKind) => {
@@ -182,6 +225,184 @@ export function BlenderPanel() {
         })),
       },
       {
+        id: 'blender.mode',
+        label: editMode ? 'Edit Mode' : 'Object Mode',
+        submenu: [
+          {
+            id: 'blender.mode.object',
+            label: 'Object Mode',
+            checked: !editMode,
+            onSelect: () => setEditMode(false),
+          },
+          {
+            id: 'blender.mode.edit',
+            label: 'Edit Mode',
+            checked: editMode,
+            disabled: !selectedMesh,
+            onSelect: () => setEditMode(true),
+          },
+          ...(['vertex', 'edge', 'face'] as EditSelectMode[]).map((mode) => ({
+            id: `blender.select.${mode}`,
+            label: `Select ${mode}`,
+            checked: editMode && editSelectMode === mode,
+            onSelect: () => {
+              setEditMode(true);
+              setEditSelectMode(mode);
+            },
+          })),
+        ],
+      },
+      {
+        id: 'blender.mesh',
+        label: 'Mesh',
+        disabled: !editMode || !selectedMesh,
+        submenu: [
+          {
+            id: 'blender.mesh.extrude',
+            label: 'Extrude Faces',
+            disabled: editSelection.faces.length === 0,
+            onSelect: () =>
+              runMeshOperator({
+                type: 'extrudeFaces',
+                faceIndices: editSelection.faces,
+                distance: extrudeDistance,
+              }),
+          },
+          {
+            id: 'blender.mesh.extrudeIndividual',
+            label: 'Extrude Individual Faces',
+            disabled: editSelection.faces.length === 0,
+            onSelect: () =>
+              runMeshOperator({
+                type: 'extrudeFaces',
+                faceIndices: editSelection.faces,
+                distance: extrudeDistance,
+                individual: true,
+              }),
+          },
+          {
+            id: 'blender.mesh.inset',
+            label: 'Inset Faces',
+            disabled: editSelection.faces.length === 0,
+            onSelect: () =>
+              runMeshOperator({
+                type: 'insetFaces',
+                faceIndices: editSelection.faces,
+                thickness: insetThickness,
+              }),
+          },
+          {
+            id: 'blender.mesh.subdivide',
+            label: 'Subdivide',
+            onSelect: () =>
+              runMeshOperator({
+                type: 'subdivide',
+                ...(editSelection.faces.length > 0 ? { faceIndices: editSelection.faces } : {}),
+              }),
+          },
+          {
+            id: 'blender.mesh.poke',
+            label: 'Poke Faces',
+            disabled: editSelection.faces.length === 0,
+            onSelect: () =>
+              runMeshOperator({ type: 'pokeFaces', faceIndices: editSelection.faces }),
+          },
+          {
+            id: 'blender.mesh.triangulate',
+            label: 'Triangulate',
+            onSelect: () =>
+              runMeshOperator({
+                type: 'triangulate',
+                ...(editSelection.faces.length > 0 ? { faceIndices: editSelection.faces } : {}),
+              }),
+          },
+          {
+            id: 'blender.mesh.bridge',
+            label: 'Bridge Faces',
+            disabled: editSelection.faces.length !== 2,
+            onSelect: () =>
+              runMeshOperator({
+                type: 'bridgeFaces',
+                faceA: editSelection.faces[0] as number,
+                faceB: editSelection.faces[1] as number,
+              }),
+          },
+          {
+            id: 'blender.mesh.smooth',
+            label: 'Smooth Vertices',
+            onSelect: () =>
+              runMeshOperator({
+                type: 'smoothVertices',
+                ...(editSelection.vertices.length > 0
+                  ? { vertexIndices: editSelection.vertices }
+                  : {}),
+                factor: 0.5,
+                repeat: 1,
+              }),
+          },
+          {
+            id: 'blender.mesh.mirrorX',
+            label: 'Mirror X',
+            onSelect: () => runMeshOperator({ type: 'mirror', axis: 0 }),
+          },
+          {
+            id: 'blender.mesh.merge',
+            label: 'Merge by Distance',
+            onSelect: () => runMeshOperator({ type: 'mergeByDistance', threshold: 0.001 }),
+          },
+          {
+            id: 'blender.mesh.recalculate',
+            label: 'Recalculate Normals',
+            onSelect: () => runMeshOperator({ type: 'recalculateNormals' }),
+          },
+          {
+            id: 'blender.mesh.flip',
+            label: 'Flip Normals',
+            onSelect: () =>
+              runMeshOperator({
+                type: 'flipNormals',
+                ...(editSelection.faces.length > 0 ? { faceIndices: editSelection.faces } : {}),
+              }),
+          },
+          {
+            id: 'blender.mesh.shadeSmooth',
+            label: 'Shade Smooth',
+            checked: !!selectedMesh?.shadeSmooth,
+            onSelect: () =>
+              runMeshOperator({ type: 'shadeSmooth', smooth: !selectedMesh?.shadeSmooth }),
+          },
+          {
+            id: 'blender.mesh.deleteFaces',
+            label: 'Delete Faces',
+            destructive: true,
+            disabled: editSelection.faces.length === 0,
+            onSelect: () =>
+              runMeshOperator({ type: 'deleteFaces', faceIndices: editSelection.faces }),
+          },
+          {
+            id: 'blender.mesh.deleteVertices',
+            label: 'Delete Vertices',
+            destructive: true,
+            disabled: editSelection.vertices.length === 0,
+            onSelect: () =>
+              runMeshOperator({
+                type: 'deleteVertices',
+                vertexIndices: editSelection.vertices,
+              }),
+          },
+          {
+            id: 'blender.mesh.selectAll',
+            label: 'Select All',
+            onSelect: selectAllEdit,
+          },
+          {
+            id: 'blender.mesh.selectNone',
+            label: 'Select None',
+            onSelect: () => setEditSelection({ vertices: [], edges: [], faces: [] }),
+          },
+        ],
+      },
+      {
         id: 'blender.duplicate',
         label: 'Duplicate',
         icon: Copy,
@@ -225,18 +446,56 @@ export function BlenderPanel() {
     status: [
       {
         id: 'blender.status',
-        label: `${document?.objects.length ?? 0} objects · ${rendererKind === 'webgpu' ? 'WebGPU' : 'WebGL fallback'}`,
+        label:
+          editMode && statistics
+            ? `${statistics.vertices} verts · ${statistics.edges} edges · ${statistics.faces} faces · ${rendererKind === 'webgpu' ? 'WebGPU' : 'WebGL fallback'}`
+            : `${document?.objects.length ?? 0} objects · ${rendererKind === 'webgpu' ? 'WebGPU' : 'WebGL fallback'}`,
       },
     ],
   });
 
   if (isPending) return <PanelLoading label="Loading 3D Model…" />;
   if (!session) return <SignInRequired description="Sign in to open the 3D Model editor." />;
-  if (error && !document) return <PanelError title="3D Model" error={new Error(error)} onRetry={() => setError(null)} />;
+  if (error && !document)
+    return <PanelError title="3D Model" error={new Error(error)} onRetry={() => setError(null)} />;
   if (!document) return <PanelLoading label="Opening scene…" />;
 
   return (
-    <div className="flex h-full min-h-0">
+    // biome-ignore lint/a11y/noStaticElementInteractions: panel-scoped Blender keymap
+    <div
+      className="flex h-full min-h-0 outline-none"
+      // biome-ignore lint/a11y/noNoninteractiveTabindex: keyboard target for edit-mode keys
+      tabIndex={0}
+      onKeyDown={(event) => {
+        if ((event.target as HTMLElement).closest('input, textarea, select')) return;
+        if (event.key === 'Tab') {
+          event.preventDefault();
+          if (selectedMesh) setEditMode((value) => !value);
+        } else if (!editMode) {
+          return;
+        } else if (event.key === '1') setEditSelectMode('vertex');
+        else if (event.key === '2') setEditSelectMode('edge');
+        else if (event.key === '3') setEditSelectMode('face');
+        else if (event.key.toLowerCase() === 'a' && event.altKey) {
+          setEditSelection({ vertices: [], edges: [], faces: [] });
+        } else if (event.key.toLowerCase() === 'a') selectAllEdit();
+        else if (event.key.toLowerCase() === 'e' && editSelection.faces.length > 0) {
+          runMeshOperator({
+            type: 'extrudeFaces',
+            faceIndices: editSelection.faces,
+            distance: extrudeDistance,
+          });
+        } else if (event.key.toLowerCase() === 'i' && editSelection.faces.length > 0) {
+          runMeshOperator({
+            type: 'insetFaces',
+            faceIndices: editSelection.faces,
+            thickness: insetThickness,
+          });
+        } else if (event.key.toLowerCase() === 'x' && editSelection.faces.length > 0) {
+          runMeshOperator({ type: 'deleteFaces', faceIndices: editSelection.faces });
+        }
+      }}
+    >
       <input
         ref={fileRef}
         type="file"
@@ -252,7 +511,14 @@ export function BlenderPanel() {
         document={document}
         selectedId={selectedId}
         gizmoMode={gizmoMode}
-        onSelect={setSelectedId}
+        editMode={editMode}
+        editSelectMode={editSelectMode}
+        editSelection={editSelection}
+        onEditSelect={setEditSelection}
+        onSelect={(id) => {
+          setSelectedId(id);
+          setEditSelection({ vertices: [], edges: [], faces: [] });
+        }}
         onRendererKind={setRendererKind}
         onTransform={(id, transform) => {
           if (!document) return;
@@ -347,6 +613,79 @@ export function BlenderPanel() {
                 if (/^#[0-9a-fA-F]{6}$/.test(color)) updateSelected({ color });
               }}
             />
+          </div>
+        )}
+        {editMode && selected && statistics && (
+          <div className="shrink-0 space-y-2 border-t border-border p-3">
+            <p className="text-xs font-medium text-muted-foreground">
+              Edit Mode · {editSelectMode} select
+            </p>
+            <p className="text-xs text-muted-foreground">
+              {editSelection.vertices.length} verts, {editSelection.edges.length} edges,{' '}
+              {editSelection.faces.length} faces selected · area {statistics.area.toFixed(2)} ·
+              volume {statistics.volume.toFixed(2)}
+              {statistics.nonManifoldEdges > 0
+                ? ` · ${statistics.nonManifoldEdges} non-manifold edges`
+                : ''}
+            </p>
+            <label className="block text-xs text-muted-foreground" htmlFor="extrude-distance">
+              Extrude distance
+              <Input
+                id="extrude-distance"
+                type="number"
+                step="0.1"
+                value={extrudeDistance}
+                onChange={(event) => setExtrudeDistance(Number(event.target.value) || 0)}
+              />
+            </label>
+            <label className="block text-xs text-muted-foreground" htmlFor="inset-thickness">
+              Inset thickness
+              <Input
+                id="inset-thickness"
+                type="number"
+                step="0.05"
+                min="0"
+                value={insetThickness}
+                onChange={(event) => setInsetThickness(Number(event.target.value) || 0)}
+              />
+            </label>
+            <label className="block text-xs text-muted-foreground" htmlFor="proportional-radius">
+              Proportional radius (0 = off)
+              <Input
+                id="proportional-radius"
+                type="number"
+                step="0.5"
+                min="0"
+                value={proportionalRadius}
+                onChange={(event) => setProportionalRadius(Number(event.target.value) || 0)}
+              />
+            </label>
+            <div className="grid grid-cols-3 gap-1">
+              {(['X', 'Y', 'Z'] as const).map((axis, axisIndex) => (
+                <Button
+                  key={axis}
+                  variant="outline"
+                  size="sm"
+                  disabled={editSelection.vertices.length === 0}
+                  onClick={() => {
+                    const translation: [number, number, number] = [0, 0, 0];
+                    translation[axisIndex] = 0.25;
+                    runMeshOperator({
+                      type: 'transformVertices',
+                      vertexIndices: editSelection.vertices,
+                      translation,
+                      proportionalRadius,
+                    });
+                  }}
+                >
+                  Move {axis}+
+                </Button>
+              ))}
+            </div>
+            <p className="text-xs text-muted-foreground">
+              Tab object/edit · 1/2/3 select mode · E extrude · I inset · X delete · A all ·
+              Shift-click adds
+            </p>
           </div>
         )}
         {error && <p className="shrink-0 px-3 pb-2 text-xs text-destructive">{error}</p>}

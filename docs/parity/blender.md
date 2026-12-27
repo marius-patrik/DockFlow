@@ -1,0 +1,891 @@
+# Blender — Blender Parity Checklist
+
+> **Parity = every box below checked + verified.** Not "mostly works", not
+> "looks similar": each item is implemented, exercised end-to-end in the live
+> client, and verified against Blender behaviour (including file round-trip
+> where the item touches the scene format).
+>
+> **Implementation works through this list top-down.** Do not cherry-pick
+> later sections while earlier ones are unchecked, except where a later item
+> is a hard prerequisite for an earlier one (note the dependency inline).
+>
+> **Update boxes as landed:** flip `- [ ]` to `- [x]` in the same change that
+> lands + verifies the item, and note the verification method/date if it is
+> not obvious (e.g. `— verified 2026-12-27 vs Blender glTF fixture`).
+
+## Architecture (Patrik rule)
+
+- **Authoritative processing is server-side; the client is frontend only.**
+  Scene state, history, dependency-graph evaluation, geometry kernels,
+  simulation, baking, path tracing, compositing, tracking solves, and every
+  import/export conversion execute on the server.
+- **Client renders the viewport and captures input.** The client holds a
+  renderable view model (evaluated geometry buffers, selection, gizmo and
+  brush state), echoes transforms and brush strokes optimistically at frame
+  rate, and reconciles with server diffs; the server result is the truth.
+- **Latency strategy:** optimistic local echo for transforms, gizmos, modal
+  operators and sculpt strokes; debounced/coalesced operator batches over
+  websocket; streamed evaluated-geometry diffs for server-originated change
+  (modifier re-evaluation, simulation frames, co-author edits). Full split,
+  interaction tiers and latency budget: `docs/plans/blender-editor.md`.
+- Corollaries: offline = queued operators replayed on reconnect (the client
+  keeps a view model, the engine stays server-side); large scenes stream
+  evaluated buffers per object/collection; render/simulation jobs run as
+  cancellable server jobs with progress, frame streaming and resume.
+
+## 1. File, Scenes & Data-Blocks
+
+- [ ] New file from template: General, 2D Animation, Sculpting, VFX, Video Editing
+- [ ] New file from custom startup template; save startup file
+- [ ] Open `.blend` (current + older Blender versions, forward-compat warning)
+- [ ] Open recent files list (pinned, remove, clear)
+- [ ] Recover last session; recover auto-save; recover unsaved scene
+- [ ] Save (in place); Save As; Save Copy; incremental save (numbered suffix)
+- [ ] Auto-save toggle + interval; temporary-file location setting
+- [ ] Compress file on save toggle; relative/absolute path remapping on save
+- [ ] Load UI / load factory settings toggles on open
+- [ ] Trusted-file prompt for scripts/drivers on open (auto-run Python gate)
+- [ ] File metadata: author, title, description, keywords, licence fields
+- [ ] Multiple scenes per file: add, duplicate (link data / full copy), delete, rename
+- [ ] Scene switching; scene strip in sequencer references another scene
+- [ ] View layers: add, duplicate, delete, rename, enable/disable per render
+- [ ] View layer passes and overrides (§15)
+- [ ] World data-block: add, duplicate, delete, rename, fake user
+- [ ] Data-block model: objects, meshes, curves, materials, textures, images, actions, node trees, collections, armatures, cameras, lights, fonts, sounds, movie clips, masks, palettes, brushes, workspaces
+- [ ] Data-block user count display; fake-user pin; orphan purge (recursive)
+- [ ] Rename data-block everywhere (outliner, properties, search)
+- [ ] Duplicate data-block with/without linked data (single-user copy)
+- [ ] Append data-blocks from another file (objects, materials, node groups, actions, collections, worlds, scenes)
+- [ ] Link data-blocks from another file (live reference, reload on change)
+- [ ] Library override: make override of linked object/collection, edit overridden properties, reset, resync
+- [ ] Proxy legacy files converted to library overrides on load
+- [ ] Relocate / find missing files (textures, libraries, caches, fonts, sounds)
+- [ ] Pack resources into file (textures, fonts, sounds); unpack with path options
+- [ ] External data: make paths relative/absolute, report missing, pack/unpack all
+- [ ] Asset browser: mark asset, catalogs (create, rename, move, delete), tags, description, author, licence
+- [ ] Asset browser: drag asset into scene (append/link/override), asset shelf in viewport
+- [ ] Asset libraries: local, per-account server library, shared library paths
+- [ ] Pose library assets (§12); material/object/node-group assets
+- [ ] Undo history panel: jump to step, undo/redo depth setting
+- [ ] Global undo across modes; per-mode undo steps labelled with operator name
+- [ ] Redo panel (adjust last operator) after every operator with properties
+- [ ] Operator search (F3): run any operator by name with property defaults
+- [ ] Info editor: operator log, copy operator as script call
+- [ ] Splash screen: version, recent files, templates, release notes link
+- [ ] Quit with unsaved-changes prompt; save-on-quit preference
+- [ ] File browser editor: navigation, bookmarks, recent, system locations, thumbnails, sort, filter, search
+- [ ] File browser: create/rename/delete folders and files, drag-drop import
+- [ ] Image/movie/sound/font pickers reuse the file browser with type filters
+- [ ] Drag-and-drop file onto viewport imports by type (blend append, image as plane/reference, mesh import)
+- [ ] Clipboard: copy/paste objects between scenes and files (buffer paste)
+- [ ] Copy/paste data-block references (material, modifier, constraint, node group)
+
+### Import
+
+- [ ] Import glTF 2.0 (`.gltf`/`.glb`): meshes, materials, textures, skinning, shape keys, animation, cameras, lights, collections
+- [ ] Import FBX: meshes, armatures, animation, materials, shape keys, custom properties, axis/unit conversion
+- [ ] Import OBJ: objects/groups, materials (`.mtl`), UVs, normals, vertex colours, axis options
+- [ ] Import USD (`.usd`/`.usda`/`.usdc`/`.usdz`): prims, materials (UsdPreviewSurface), skinning, animation, cameras, lights, volumes, point clouds
+- [ ] Import STL (binary + ASCII), unit/scale options
+- [ ] Import Alembic (`.abc`): meshes, curves, point clouds, transforms, cache playback
+- [ ] Import PLY: mesh, vertex colours, custom attributes
+- [ ] Import Collada (`.dae`): meshes, armatures, animation, materials
+- [ ] Import X3D, VRML, DXF, SVG-as-curves, Grease Pencil SVG
+- [ ] Import BVH motion capture onto armature; import motion-capture marker data
+- [ ] Import images as planes / reference / background / empty-image objects
+- [ ] Import video as movie clip, plane, or sequencer strip by drop target
+- [ ] Import OpenVDB (`.vdb`) volumes with grids and shader binding
+- [ ] Import point clouds (PLY/USD/Alembic) with attributes
+- [ ] Import options per format: scale, forward/up axis, split by object/material, merge vertices, smooth shading, import normals
+- [ ] Import report: objects, materials, warnings, missing textures surfaced in UI
+
+### Export
+
+- [ ] Export glTF 2.0 (`.gltf`/`.glb`): selection/scene, modifiers applied or kept, materials, textures embedded/external, skinning, shape keys, animation (actions/NLA), cameras, lights, custom properties, Draco compression option
+- [ ] Export FBX: axis/unit, smoothing, tangent space, armature + leaf bones, bake animation, shape keys, materials
+- [ ] Export OBJ: selection, modifiers, UVs, normals, materials, vertex colours, axis options
+- [ ] Export USD: prim hierarchy, materials, skinning, animation, cameras, lights, volumes, instanceable collections
+- [ ] Export STL: selection, modifiers, scale, ASCII/binary
+- [ ] Export Alembic: animated meshes/curves/point clouds, frame range, subdiv, UVs, attributes
+- [ ] Export PLY, Collada, X3D, DXF, SVG (Grease Pencil / line art)
+- [ ] Export `.blend` round-trip: open → save → reopen in Blender with scene intact (§24)
+- [ ] Export selected / active collection / whole scene scope on every format
+- [ ] Apply-modifiers, triangulate, and unit-scale options on every mesh export
+- [ ] Export presets: save, load, delete per format; last-used options remembered
+- [ ] Batch export: multiple objects/collections to separate files with naming pattern
+
+## 2. Viewport, Navigation & Display
+
+- [ ] Orbit (MMB drag), pan (Shift+MMB), dolly/zoom (wheel, Ctrl+MMB), roll
+- [ ] Trackball vs turntable orbit style; orbit sensitivity; invert axes options
+- [ ] View all (Home), view selected (Numpad .), view active camera (Numpad 0)
+- [ ] Front/back/left/right/top/bottom orthographic views (Numpad 1/3/7 + Ctrl)
+- [ ] Perspective/orthographic toggle (Numpad 5); local view (/) isolate selection
+- [ ] Camera view: lock camera to view, camera passepartout, safe areas, composition guides
+- [ ] Fly/walk navigation (Shift+`) with speed, gravity, collision options
+- [ ] Zoom to mouse position; auto depth (pick depth under cursor); zoom border (Shift+B)
+- [ ] Clip start/end, focal length, sensor fit viewport settings
+- [ ] Navigation gizmo (axis ball): click axis, drag orbit, ortho/persp toggle
+- [ ] Viewport shading modes: wireframe, solid, material preview, rendered (Z pie)
+- [ ] Solid shading: studio lights, matcap, flat colour, random colour, texture, vertex colour, single colour
+- [ ] Solid shading options: cavity (world/screen), shadow, depth of field preview, outline
+- [ ] X-ray toggle (Alt+Z) with opacity; wireframe overlay opacity
+- [ ] Overlays toggle (Shift+Alt+Z): grid, floor, axes, cursor, annotations, stats
+- [ ] Grid: scale, subdivisions, adaptive fade, axis colours, unit display
+- [ ] Overlays: object origins, relationship lines, motion paths, bones, wireframe, face orientation, normals, sharp edges, seams, creases, bevel weights, attribute text
+- [ ] Statistics overlay: objects, vertices, edges, faces, triangles, memory
+- [ ] 3D cursor: place (Shift+RMB / Shift+S), snap menu, cursor orientation/rotation
+- [ ] Transform orientation gizmo display per mode; gizmo size/opacity settings
+- [ ] Tool shelf (T): tools per mode with icons, active tool settings in titlebar row
+- [ ] Sidebar (N): Item, Tool, View tabs; add-on tabs; numeric transform fields
+- [ ] Header menus per editor/mode: View, Select, Add, Object/Mesh/…, with search
+- [ ] Quad view (Ctrl+Alt+Q): four synced views, lock rotation options
+- [ ] Multiple viewport editors with independent shading, view layer, local collections
+- [ ] Local collections per viewport (visibility independent of scene)
+- [ ] Viewport render image/animation (OpenGL/Eevee-equivalent preview render)
+- [ ] Viewport annotations: draw notes in 3D, annotation layers, onion-skin style display
+- [ ] Measure tool: ruler segments, angle, snap to geometry, annotate measurements
+- [ ] Screenshot / render viewport region to image editor or file
+- [ ] Fullscreen area toggle (Ctrl+Space); maximise area; focus mode
+- [ ] Stereo 3D display modes (anaglyph, interlace, side-by-side) for camera view
+- [ ] Viewport colour management matches render (§15): view transform, look, exposure
+- [ ] Adaptive subdivision / simplify viewport display (§21)
+- [ ] Depth picking accuracy: select through, occluded element dimming in edit mode
+- [ ] Face-centre dots, vertex size, edge width display settings
+- [ ] Theme colours for every viewport element (§19)
+
+## 3. Object Mode
+
+### Add & primitives
+
+- [ ] Add mesh primitives: plane, cube, circle, UV sphere, ico sphere, cylinder, cone, torus, grid, monkey (Suzanne)
+- [ ] Add curve, surface, metaball, text, armature, lattice, empty, image, light, camera, speaker, force field, collection instance, Grease Pencil (§5, §12, §14)
+- [ ] Primitive creation options in redo panel: segments, radius, depth, fill type, location, rotation, enter-edit-mode toggle
+- [ ] Add objects at 3D cursor with cursor orientation option
+- [ ] Add-ons' extra objects surface in the Add menu (§18)
+
+### Selection
+
+- [ ] Click select, shift-click extend, box select (B), circle select (C), lasso select
+- [ ] Select all (A), deselect all (Alt+A), invert selection (Ctrl+I)
+- [ ] Select by type, by collection, by material, by linked data, by trait (similar)
+- [ ] Select active camera, select hierarchy (parent/children), select grouped (Shift+G)
+- [ ] Active object concept: last selected highlighted, drives properties/modifiers
+- [ ] Outliner selection sync both ways; box-select in outliner
+- [ ] Selection stored per scene/view layer; selection sets via collections and vertex groups
+- [ ] Hide selected (H), hide unselected (Shift+H), reveal all (Alt+H)
+- [ ] Disable selection per object/collection (selectability toggle)
+- [ ] Local view isolate with frame-selected on enter/exit
+
+### Transforms
+
+- [ ] Move (G), rotate (R), scale (S) modal operators with axis constraint (X/Y/Z, Shift+axis plane)
+- [ ] Numeric input during modal transform (typed values, expressions, units)
+- [ ] Precision mode (Shift), snap increment (Ctrl), snap + precision combined
+- [ ] Trackball rotate (R R), resize per axis, scale cage tool
+- [ ] Transform gizmos: move, rotate, scale, combined; gizmo orientation follows transform orientation
+- [ ] Transform orientations: global, local, normal, gimbal, view, cursor, custom (create from selection, rename, delete)
+- [ ] Pivot point: bounding-box centre, 3D cursor, individual origins, median point, active element
+- [ ] Proportional editing in object mode: falloff types, radius wheel, connected only
+- [ ] Snap: increment, vertex, edge, face, volume, edge centre, edge perpendicular, face project, face nearest
+- [ ] Snap base: closest, centre, median, active; snap target rotation alignment; snap to self, peel objects
+- [ ] Snap during gizmo drag, modal transform, knife, retopology tools
+- [ ] Apply transform: location, rotation, scale, all; apply to delta transforms
+- [ ] Delta transforms (location/rotation/scale offsets above base transform)
+- [ ] Clear transform: location (Alt+G), rotation (Alt+R), scale (Alt+S), origin
+- [ ] Mirror object (Ctrl+M + axis), interactive mirror tool
+- [ ] Duplicate (Shift+D), linked duplicate (Alt+D) sharing data-block
+- [ ] Delete (X) with confirm options; delete hierarchy
+- [ ] Join objects (Ctrl+J), separate by material/loose parts/selection (edit mode P)
+- [ ] Convert object type: mesh ↔ curve ↔ text ↔ metaball ↔ Grease Pencil, evaluated conversion
+- [ ] Parent (Ctrl+P): object, armature deform, bone, bone relative, vertex, vertex triangle, curve deform, lattice deform, path constraint
+- [ ] Clear parent (Alt+P): keep transform / clear transform / clear inverse
+- [ ] Parent inverse matrix editing; make parent without inverse
+- [ ] Track: damped track, track-to via constraint shortcuts (Ctrl+T)
+- [ ] Copy transforms / copy attributes between objects (Ctrl+L link menu)
+- [ ] Make single user: object, object + data, materials, animation
+- [ ] Make local: linked data to local with selection scope
+- [ ] Randomize transform operator with seed and per-axis ranges
+- [ ] Align objects to each other / to view / to cursor; distribute along axis
+- [ ] Visual transform to loc/rot/scale (bake evaluated transform into channels)
+- [ ] Transform locks per channel (location/rotation/scale lock toggles)
+- [ ] Rotation modes: XYZ/Euler orders, quaternion, axis-angle, with conversion preserving pose
+- [ ] Object properties: name, type, transform, delta, relations, collections, instancing, visibility, viewport display, shading, ray visibility, line art, motion blur, custom properties
+- [ ] Custom properties on every data-block: add, edit, type (float/int/bool/string/array), driver, copy to selected
+- [ ] Object colour and viewport display type: textured, solid, wire, bounds (box/sphere/cone/cylinder/capsule)
+- [ ] Show name, axis, wireframe, all edges, texture space, shadow, in-front toggles
+- [ ] Ray visibility toggles: camera, diffuse, glossy, transmission, shadow, scatter
+- [ ] Holdout and shadow-catcher flags (Cycles-equivalent, §15)
+- [ ] Motion blur object settings: deforming, steps
+- [ ] Pass index and cryptomatte object/material asset naming (§15)
+
+### Origins & geometry placement
+
+- [ ] Set origin: to geometry, to cursor, to centre of mass (surface/volume), origin to selection
+- [ ] Move origin only (affect-only origins toggle) with snapping
+- [ ] Affect-only parents / locations toggles during transform
+- [ ] Geometry to origin, origin to geometry operators
+- [ ] Texture space: auto, location/size editing, texture-space visualisation
+
+### Collections & outliner
+
+- [ ] Create collection (M move to collection, Shift+M link to collection)
+- [ ] Nested collections; collection colour tags; rename, duplicate, delete (with/without objects)
+- [ ] Collection visibility: viewport hide, render disable, exclude from view layer, holdout, indirect-only
+- [ ] Collection instancing: add collection instance object, instance offset editing
+- [ ] Outliner display modes: view layer, scenes, data API, orphan data, Blender file
+- [ ] Outliner filters: object types, state (selected/active/hidden), search with exact/contains
+- [ ] Outliner columns: restrict toggles (selectable, hide viewport, disable render), data-block icons
+- [ ] Drag-drop reparenting and collection moves in outliner; sort alphabetically toggle
+- [ ] Sync selection, auto-scroll to active, expand/collapse all
+- [ ] Collection properties: line art usage, custom properties, override rules
+
+### Instancing & duplication
+
+- [ ] Instancing on vertices / faces of an object (instance display, scale by face)
+- [ ] Collection instances with per-instance override of visibility
+- [ ] Geometry-nodes instancing (§9) and particle instancing (§10) render identically
+- [ ] Make instances real (convert to objects, keep hierarchy option)
+- [ ] Duplicate linked shares mesh/material/animation data; edits propagate
+- [ ] Alt+D instanced sculpt/model edits reflect across instances live
+- [ ] Instance count and memory statistics in status bar
+
+### Constraints (full list)
+
+- [ ] Constraint stack UI: add, reorder, copy to selected, mute, influence slider, expand/collapse
+- [ ] Constraint spaces: world, local, local with parent, custom space object/bone
+- [ ] Camera Solver constraint; Object Solver constraint; Follow Track constraint
+- [ ] Copy Location; Copy Rotation; Copy Scale; Copy Transforms
+- [ ] Limit Distance; Limit Location; Limit Rotation; Limit Scale (with soft limits, affect transform)
+- [ ] Maintain Volume; Transformation (map range per channel); Transform Cache (Alembic/USD)
+- [ ] Clamp To; Damped Track; Locked Track; Track To; Stretch To
+- [ ] Inverse Kinematics (chain length, pole target/angle, iterations, stretch, rotation limits)
+- [ ] Spline IK (chain scaling modes, XZ/Y scale, joint binding)
+- [ ] Action constraint (action range mapped to target transform)
+- [ ] Armature constraint (multi-bone weighted); Child Of (set/clear inverse)
+- [ ] Floor (min/max, offset, sticky); Follow Path (offset, follow curve, forward/up axes)
+- [ ] Pivot (pivot point object, rotation range); Shrinkwrap (surface modes, distance, cull)
+- [ ] Constraint evaluation order with drivers and dependency graph (§13)
+- [ ] Bake constraint result to keyframes (visual keying)
+
+### Modifiers (full stack)
+
+- [ ] Modifier stack UI: add menu by category, reorder (drag/buttons), apply, apply as shape key, duplicate, copy to selected, move to first/last
+- [ ] Per-modifier: show in viewport, show in render, show in edit mode, on-cage display, realtime toggle
+- [ ] Modifier warnings surfaced (missing object, invalid vertex group) with fix hints
+- [ ] Generate — Array (count, offset object/relative/constant, fit length/curve, merge, UV offset, caps)
+- [ ] Generate — Bevel (width modes, segments, profile, angle/weight/vertex-group limits, miter, shading)
+- [ ] Generate — Boolean (exact/fast solver, union/difference/intersect, operand object/collection, self-intersection, hole tolerant)
+- [ ] Generate — Build (frame start/length, randomize, reverse)
+- [ ] Generate — Decimate (collapse, un-subdivide, planar modes; ratio, angle, symmetry, vertex groups)
+- [ ] Generate — Edge Split (angle, sharp edges)
+- [ ] Generate — Geometry Nodes (node group picker, exposed inputs, bake panel §9)
+- [ ] Generate — Mask (vertex group / armature mode, invert)
+- [ ] Generate — Mirror (axes, bisect, flip, mirror object, clipping, merge, UV mirror/flip)
+- [ ] Generate — Multiresolution (subdivide simple/catmull-clark/linear, sculpt levels, render level, reshape, apply base)
+- [ ] Generate — Remesh (blocks/smooth/sharp/voxel modes, octree depth, voxel size, adaptivity)
+- [ ] Generate — Screw (axis, angle, steps, render steps, screw offset, merge, smooth shading)
+- [ ] Generate — Skin (branch smoothing, symmetry, mark root/loose, radii editing)
+- [ ] Generate — Solidify (thickness, offset, rim, crease, material offset, vertex groups, complex mode)
+- [ ] Generate — Subdivision Surface (catmull-clark/simple, levels viewport/render, optimal display, creases, quality, UV smooth)
+- [ ] Generate — Triangulate (quad/ngon methods, minimum vertices)
+- [ ] Generate — Volume to Mesh (density threshold, adaptivity, smooth shading)
+- [ ] Generate — Weld (distance, vertex-group mode, connected/all)
+- [ ] Generate — Wireframe (thickness, offset, crease, material offset, boundary, replace original)
+- [ ] Deform — Armature (object, vertex groups / bone envelopes, preserve volume)
+- [ ] Deform — Cast (sphere/cylinder/cuboid, factor, radius, size, vertex group)
+- [ ] Deform — Corrective Smooth (factor, iterations, scale, only smooth, bind)
+- [ ] Deform — Curve (curve object, deformation axis, vertex group)
+- [ ] Deform — Displace (texture, direction, strength, midlevel, vertex group, UV/local coords)
+- [ ] Deform — Hook (object/bone, falloff, vertex group, reset/recenter, bind)
+- [ ] Deform — Laplacian Deform (anchors vertex group, iterations, bind)
+- [ ] Deform — Lattice (lattice object, strength, vertex group)
+- [ ] Deform — Mesh Deform (cage object, precision, bind, dynamic)
+- [ ] Deform — Shrinkwrap (nearest surface/project/target normal modes, offset, cull, auxiliary target)
+- [ ] Deform — Simple Deform (twist/bend/taper/stretch, axis, limits, origin object)
+- [ ] Deform — Smooth (factor, iterations, axis locks, vertex group)
+- [ ] Deform — Smooth by Angle (angle, keep sharp edges; replaces auto-smooth)
+- [ ] Deform — Surface Deform (target, falloff, bind, sparse bind)
+- [ ] Deform — Warp (from/to objects, falloff curve, texture)
+- [ ] Deform — Wave (speed, height, width, narrowness, start position, lifetime, damping, falloff)
+- [ ] Modify — Data Transfer (vertex/edge/loop/polygon data, mapping modes, layers, mix)
+- [ ] Modify — Mesh Cache (Alembic/MDD/PC2, factor, frame, deform mode, axis mapping)
+- [ ] Modify — Normal Edit (radial/directional, target object, mix, vertex group)
+- [ ] Modify — Weighted Normal (weighting mode, threshold, keep sharp, face influence)
+- [ ] Modify — UV Project (projectors, aspect, scale, image override)
+- [ ] Modify — UV Warp (from/to objects, axis, offset, centre)
+- [ ] Modify — Vertex Weight Edit (falloff curve, add/remove thresholds, mask group/texture)
+- [ ] Modify — Vertex Weight Mix (mix mode/set, vertex set A/B, mask)
+- [ ] Modify — Vertex Weight Proximity (target object/geometry, distances, falloff)
+- [ ] Physics — Cloth, Collision, Dynamic Paint, Explode, Fluid, Ocean, Particle Instance, Particle System, Soft Body (§11)
+- [ ] Modifier evaluation: dependency ordering, animated properties, drivers on modifier inputs
+- [ ] Apply modifier with shape keys present (warning + apply-as-shape-key path)
+- [ ] Modifier presets per type (save/load common setups)
+
+## 4. Mesh Modelling (Edit Mode)
+
+Slice 2 partial (2026-12-27, boxes stay unchecked until full behaviour
+verifies): edit-mode toggle (Tab), vertex/edge/face select (1/2/3,
+shift-add, select all/none), extrude region + individual, inset,
+subdivide, poke, triangulate, bridge faces, delete faces/vertices,
+flip + recalculate normals, merge by distance, proportional vertex
+transform with falloffs, smooth vertices, mirror operator, shade
+smooth/flat, statistics (verts/edges/faces/area/volume/non-manifold).
+Operators run server-side (`blender.meshOperator`, MCP-exposed) over
+the editable mesh model; smoke-verified in `scripts/blender-smoke.ts`.
+
+### Modes & selection
+
+- [ ] Edit mode toggle (Tab) per object type; multi-object editing
+- [ ] Vertex / edge / face select modes (1/2/3), shift-click combine modes
+- [ ] Box, circle, lasso select in edit mode; select through (x-ray selection)
+- [ ] Select all/none/invert; checker deselect; random select with seed
+- [ ] Select loop (Alt+click), ring (Ctrl+Alt+click), loop inner region, boundary loop
+- [ ] Select linked (L), linked flat faces, shortest path (Ctrl+click) with face stepping
+- [ ] Select similar (Shift+G): normal, area, perimeter, material, seam, sharp, crease, bevel weight, vertex group, polygon sides, coplanar, flat/smooth
+- [ ] Select by trait: non-manifold, interior faces, loose geometry, faces by sides, poles by count, ungrouped vertices
+- [ ] Select more/less (Ctrl+Numpad +/−), next/previous active element
+- [ ] Grow/shrink selection along topology; select sharp edges by angle
+- [ ] Hide/reveal selection in edit mode (H / Shift+H / Alt+H)
+- [ ] Vertex groups: assign, remove, select, deselect, weight field, lock, sort, mirror, copy, clean, limit total, normalize
+- [ ] Face maps / face sets on mesh data; attributes list with domain/type editing
+- [ ] Custom attributes: float, int, bool, vector, colour, string; rename, convert domain, duplicate, delete
+- [ ] Colour attributes (vertex colours): layers, active render layer, paint mode (§6)
+- [ ] UV map layers list in mesh data (§7); shape keys list (§13)
+
+### Create & extrude family
+
+- [ ] Extrude region (E), extrude manifold, extrude along normals (Alt+E menu)
+- [ ] Extrude individual faces; extrude to cursor (Ctrl+RMB click-extrude)
+- [ ] Inset faces (I): individual, outset, depth, thickness, boundary, offset even/relative
+- [ ] Bevel (Ctrl+B): width, segments, profile shape, clamp overlap, loop slide, miter types, vertex bevel (Ctrl+Shift+B)
+- [ ] Loop cut and slide (Ctrl+R): cuts count, smoothness, falloff, even, flipped
+- [ ] Offset edge loop (Ctrl+Shift+R); edge loop from selection
+- [ ] Knife tool (K): cut through, angle constrain, snap to midpoint/vertices, axis cut, measure display, occlude toggle
+- [ ] Knife project from view using another object silhouette
+- [ ] Bisect tool: plane cut, fill, clear inner/outer, axis align
+- [ ] Poly build tool: create/extend quad strip, delete, dissolve, tweak vertices
+- [ ] Spin tool: angle, steps, centre, axis, duplicate mode
+- [ ] Screw operator (edit mode) with axis and steps
+- [ ] Bridge edge loops: cuts, twist, smoothness, profile factor/shape
+- [ ] Grid fill; fill (F) ngon; beauty fill; fill holes; triangulate (Ctrl+T); tris to quads (Alt+J)
+- [ ] Poke faces; fan fill; subdivide (cuts, smoothness, quad corner type, fractal, along normal)
+- [ ] Un-subdivide iterations; decimate selection; wireframe operator on selection
+- [ ] Solidify operator on selection; inset + extrude combined workflows via redo panel
+
+### Transform & deform tools
+
+- [ ] Move/rotate/scale in edit mode with orientations, pivot points, numeric input (§3)
+- [ ] Proportional editing: smooth, sphere, root, inverse square, sharp, linear, constant falloffs; radius; connected only; projected from view
+- [ ] Edge slide (G G): even, flipped, clamp; vertex slide; edge crease slide
+- [ ] Shrink/fatten (Alt+S) along normals, offset even; push/pull; shear; to sphere; randomize vertices
+- [ ] Smooth vertices (factor, repeat, axis locks); laplacian smooth operator
+- [ ] Mirror editing (X/Y/Z symmetry toggles) with topology mirror and clipping
+- [ ] Symmetrize operator: direction, threshold; snap to symmetry
+- [ ] Rip (V), rip fill (Alt+V), rip edge; split (Y), split edges/verts/faces by selection
+- [ ] Merge (M): at centre, at cursor, collapse, by distance (threshold, unselected)
+- [ ] Separate (P): by selection, by material, by loose parts
+- [ ] Delete (X): vertices, edges, faces, only edges/faces, dissolve variants
+- [ ] Dissolve vertices/edges/faces with angle limit; limited dissolve; degenerate dissolve
+- [ ] Collapse edges/faces; edge rotate (Ctrl+E menu); edge flip for triangulation
+- [ ] Make edge/face (F) from vertices/edges; make face from edge ring
+- [ ] Sort elements by view axis / cursor distance / material / selected first
+- [ ] Transform tools shelf: annotate, measure, add cube/cone/cylinder/UV sphere/ico sphere interactively
+- [ ] Bend tool (Shift+W), shear tool, sphere tool, randomize tool in toolbar
+- [ ] Cursor-relative transform tools: transform to cursor, align to cursor rotation
+
+### Normals, shading & mesh data
+
+- [ ] Recalculate normals outside/inside (Shift+N); flip normals (Alt+N menu)
+- [ ] Set normals from faces; average normals (face area / corner angle); point normals to target
+- [ ] Split normals: mark sharp (auto-smooth replacement), clear sharp, custom split normals add/clear
+- [ ] Shade smooth / shade flat per object and per face selection
+- [ ] Mark seam, clear seam; mark sharp; mark crease + crease value (Shift+E); bevel weight per edge/vertex
+- [ ] Freestyle edge/face marks; edge data copy between elements
+- [ ] Mesh analysis overlays: distortion, thickness, intersect, degenerate, sharp, overhang with ranges
+- [ ] Statistics: selected/total verts, edges, faces, tris, ngons, area, volume
+- [ ] Clean up: merge by distance, delete loose, degenerate dissolve, split non-planar, split concave
+- [ ] Validate mesh data operator with error report (for imported/corrupt meshes)
+- [ ] Apply base shape / shape-key editing in edit mode (§13)
+- [ ] Edit-mode undo steps per operator; redo panel adjusts last operator
+- [ ] Proportional + snap + mirror compose during every modal tool
+
+## 5. Curves, Surfaces, Metaballs, Text & Volumes
+
+### Curves
+
+- [ ] Bézier curve add: control points, handle types (free, aligned, vector, auto), handle length/angle editing
+- [ ] NURBS curve: order, endpoints, resolution, weights, cyclic, knot modes
+- [ ] Poly spline curves; spline types convertible per spline
+- [ ] Curve edit tools: extrude, subdivide, switch direction, make cyclic, separate, duplicate, delete segment
+- [ ] Tilt (Ctrl+T), radius (Alt+S), mean radius/tilt clear; twist methods (minimum, tangent, Z-up)
+- [ ] Bevel depth/profile object, taper object, fill caps, bevel resolution
+- [ ] Extrude depth, offset, fill mode (full/back/front/none), resolution U/V
+- [ ] Curve deform follow path with radius/offset animation (§13)
+- [ ] Convert curve to mesh with evaluated resolution; mesh to curve
+- [ ] Draw curve tool (freehand Bézier/NURBS/poly with error threshold, refit)
+- [ ] Curve pen tool: click-place points, drag handles, close spline
+- [ ] Hair curves object: sculpt-brush grooming (§10), curve attributes (radius, UV)
+- [ ] Curve attributes in geometry nodes and spreadsheet (§9)
+
+### Surfaces, metaballs, text, lattice, empties
+
+- [ ] NURBS surface: U/V order, resolution, cyclic, endpoint, weights, convert to mesh
+- [ ] Metaball elements: ball, capsule, plane, ellipsoid, cube; stiffness, resolution, threshold, negative influence
+- [ ] Metaball family sharing, convert to mesh, wire/bounds display
+- [ ] Text object: body editing in viewport, font picker (server font list), size, shear, character spacing/word/line
+- [ ] Text: bold/italic/underline materials per character range, alignment, text boxes (multiple, overflow)
+- [ ] Text: extrude, bevel, offset, resolution, fill mode, character info panel
+- [ ] Text on curve (follow curve), text to mesh/curve conversion, special character insert
+- [ ] Lattice object: U/V/W resolution, interpolation types, edit points, outside flag
+- [ ] Empty display types: plain axes, arrows, single arrow, circle, cube, sphere, cone, image
+- [ ] Empty image: transparency, offset, depth (front/back), show in ortho/persp/side views
+- [ ] Speaker object: sound data, volume, pitch, distance attenuation, cone
+- [ ] Light objects (§8): point, sun, spot, area with size/shape/power/colour/shadow settings
+- [ ] Camera object: focal length, sensor, shift, clip, depth of field, passepartout, background images
+- [ ] Volume object: OpenVDB grids, density, step rate, clipping, shader binding (§8, §15)
+- [ ] Point cloud object: attributes, radius, material, geometry-nodes source
+
+## 6. Sculpting & Painting
+
+### Sculpt mode
+
+- [ ] Sculpt mode entry with multires/dyntopo/remesh status in header
+- [ ] Brushes: Draw, Draw Sharp, Clay, Clay Strips, Layer, Inflate/Deflate, Blob, Crease, Smooth, Flatten/Contrast, Fill/Deepen, Scrape, Multiplane Scrape, Pinch/Magnify, Grab, Elastic Deform, Snake Hook, Thumb, Pose, Nudge, Rotate, Slide Relax, Boundary, Cloth, Mask, Face Set Edit, Draw Face Sets, Simplify, Topology, Plane, Trim (box/lasso/line), Project Line
+- [ ] Brush settings: radius (F), strength (Shift+F), autosmooth, plane offset, normal radius, hardness, spacing, jitter, stroke method (space, airbrush, anchored, line, curve)
+- [ ] Falloff curve editor + presets; texture-masked brushes (image/procedural, stencil, tiled, 3D)
+- [ ] Stroke smoothing (lazy mouse), stabilizer, pressure sensitivity (radius/strength curves)
+- [ ] Symmetry: mirror X/Y/Z, radial symmetry count, tile symmetry offsets, symmetry lock per axis
+- [ ] Masking: paint mask, box/lasso mask, mask by cavity/normal/face sets/vertex colour, invert, clear, blur, sharpen, expand/contract, slice by mask
+- [ ] Face sets: draw, assign from visible/materials/normals/UV seams/sharp edges, expand, hide, auto-hide, randomize colours, face-set boundary smoothing
+- [ ] Hide by box/lasso/face set; invert hidden; show all
+- [ ] Dyntopo: constant/detail-size/brush-detail modes, detail flood fill, simplify brush, preserve UVs/sharp edges settings
+- [ ] Multiresolution sculpting: levels, sculpt at level, propagate to higher/lower, reshape, rebuild subdivisions
+- [ ] Voxel remesh (Ctrl+R): voxel size (R picker), adaptivity, fix poles, preserve volume/paint/masks/face sets
+- [ ] Quadriflow remesh: target faces, symmetry, preserve sharp/paint/mesh boundary, seed
+- [ ] Sculpt filters: smooth, inflate, scale, random, relax, surface smooth, sharpen, enhance details, erase displacement, cloth filter modes
+- [ ] Cloth brush/filter simulation settings: mass, damping, gravity, collision with sculpt object
+- [ ] Pose brush: IK segments, origin, scale/rotate/squash modes, connected topology falloff
+- [ ] Trim tools boolean-cut the mesh; project line cuts silhouette
+- [ ] Sculpt paint (colour attribute painting): brushes, blend modes, smear, blur, fill, gradient
+- [ ] Vertex paint mode: brushes, palette, weight/colour sampling, dirty vertex colours, vertex-colour from material
+- [ ] Weight paint mode: brushes, gradient, blur, smear, sample weight, normalize, lock groups (§12)
+- [ ] Texture paint mode (§8): 2D/3D painting, stencil, clone, fill, smear, blur, mask layers
+- [ ] Paint palettes: colour palette data-blocks, gradient palette, brush asset shelf
+- [ ] Brush assets: save/load brush presets, asset browser integration, per-mode brush sets
+- [ ] Undo per stroke; stroke replay determinism for verification
+- [ ] Sculpt performance: partial redraw, threaded brush evaluation server-side, stroke coalescing
+
+### Retopology
+
+- [ ] Retopology workflow: snap to surface (face project, nearest), shrinkwrap modifier target
+- [ ] Poly build / draw quad strip over sculpt with auto-merge and symmetry
+- [ ] Retopo overlays: in-front display, wireframe on sculpt, face orientation check
+- [ ] Loop tools: bridge, circle, curve, flatten, relax, space, stretch, GStretch-style surface draw
+- [ ] Relax/space/equalize operators for edge flow; slide with even spacing
+- [ ] BSurface-style grease-pencil stroke to surface conversion
+- [ ] Check topology: poles count, ngon/tris highlight, non-manifold report, symmetry deviation
+- [ ] Transfer detail: multires reshape from retopo mesh, shrinkwrap + subdiv stack preset
+- [ ] Bake high-to-low poly maps (§8) from retopo pair
+
+## 7. UV Unwrapping & Editing
+
+- [ ] UV editor space: image display, UV overlay, sync selection toggle
+- [ ] Unwrap (angle/conformal methods), smart UV project, lightmap pack, follow active quads, cube/cylinder/sphere projection, project from view (bounds/camera)
+- [ ] Mark/clear seams; seam from sharp edges / islands / UV borders
+- [ ] UV select modes: vertex, edge, face, island; sticky selection modes; pin/unpin
+- [ ] Transform UVs: move/rotate/scale, proportional editing, snap to pixels/vertices/grid
+- [ ] Pack islands: margin, rotate, scale, shape method (bounding box/concave), UDIM aware
+- [ ] Average island scale; minimize stretch (iterations, blend); straighten UVs
+- [ ] Align UVs (X/Y, auto), weld, stitch (limit, midpoint), merge by distance
+- [ ] Copy/paste UVs; mirror UVs; rotate/flip islands; sort elements
+- [ ] UV sculpt brushes: grab, pinch, relax with island constraints
+- [ ] UDIM tiles: add tile, tile grid display, image tile naming, pack per tile
+- [ ] UV test grid / colour grid image generation; export UV layout (SVG/PNG/EPS)
+- [ ] Multiple UV maps per mesh; active render UV; UV map rename/delete
+- [ ] Texture-space and generated coordinates fallback when UVs are absent
+- [ ] Distortion overlay (angle/area stretch colours) in UV editor and viewport
+- [ ] UV seams preserved through modifiers (mirror UV flip, array UV offset, subdiv UV smooth)
+
+## 8. Shading, Materials, Textures & Baking
+
+### Materials & shader editor
+
+- [ ] Material slots per object/data: add, remove, assign to faces, select by material, copy/link material
+- [ ] Material properties: blend/shadow mode (Eevee-equivalent), backface culling, transparent shadow, pass index, line-art alpha
+- [ ] Shader editor space: node add menu with search, drag links, reroute, frame, group in/out, mute, preview thumbnail
+- [ ] Node editor shared machinery: box/lasso select, duplicate linked, join, swap links, cut links, align/distribute, auto-offset on insert
+- [ ] Principled BSDF full inputs: base colour, metallic, roughness, IOR, alpha, normal, weight, diffuse roughness, subsurface (weight/radius/scale/anisotropy/IOR), specular IOR level/tint, anisotropic (rotation), transmission weight, coat (weight/roughness/IOR/tint/normal), sheen (weight/roughness/tint), emission colour/strength, thin film (thickness/IOR)
+- [ ] Shader nodes: Diffuse, Glossy, Glass, Refraction, Transparent, Translucent, Emission, Holdout, Mix Shader, Add Shader, Toon, Velvet, Sheen, Hair (principled hair), Volume Absorption, Volume Scatter, Principled Volume
+- [ ] Input nodes: Attribute, Camera Data, Fresnel, Geometry, Hair Info, Layer Weight, Light Path, Object Info, Particle Info, Tangent, Texture Coordinate, UV Map, Vertex Colour, Wireframe, Ambient Occlusion, Bevel, Curve Info, Point Info
+- [ ] Texture nodes: Image, Environment, Sky (Nishita), Noise, Voronoi, Wave, Magic, Brick, Checker, Gradient, White Noise, Gabor, Point Density, IES, Musgrave-equivalent noise modes
+- [ ] Colour nodes: Mix Colour, RGB Curves, Hue/Saturation, Bright/Contrast, Gamma, Invert, Light Falloff, Colour Ramp, Combine/Separate Colour
+- [ ] Converter nodes: Math (full operation set), Vector Math, Map Range, Clamp, Colour Ramp, RGB to BW, Shader to RGB, Wavelength, Blackbody, Float Curve, Combine/Separate XYZ
+- [ ] Vector nodes: Bump, Normal Map, Displacement, Vector Displacement, Mapping, Vector Rotate, Vector Transform, Vector Curves, Normal
+- [ ] Script node (OSL-equivalent) status per §18 scripting contract
+- [ ] Group nodes: create/edit node groups, group inputs/outputs with types, sockets, panels, default values, tooltips
+- [ ] Node group assets in asset browser; append/link node groups
+- [ ] World shader: background, sky texture, volume, light paths, multiple worlds per scene
+- [ ] Light shader nodes: emission, light falloff, IES texture, node-based light colour/strength
+- [ ] Displacement: bump only / displacement only / both, midlevel, scale, adaptive subdivision (micropolygon)
+- [ ] Material preview: preview scene types (sphere, cube, hair, cloth), preview render in properties
+- [ ] Viewport display colour per material; material library assets with thumbnails
+- [ ] Texture paint slots wired to image nodes; paint-layer stack (base colour, roughness, metallic, normal) with blend modes
+- [ ] Image data-blocks: load, generate (blank/UV grid/colour grid), pack, reload, colour space (sRGB/Linear/Non-Colour/ACEScg), alpha mode, interpolation, extension (repeat/clip/extend/mirror)
+- [ ] Image editor space: view channels, scopes (histogram, waveform, vectorscope), sample colour, save/save as, render result slots
+- [ ] UDIM image sequences and tiled textures in shader nodes
+- [ ] Procedural texture coordinates: generated, object, camera, window, reflection, UV, normal
+- [ ] Normal-map tangent space (MikkTSpace) matching export targets
+- [ ] Ambient occlusion / cavity / pointiness / dirty-vertex-colour inputs for wear masks
+
+### Baking
+
+- [ ] Bake types: combined, diffuse, glossy, transmission, emission, environment, shadow, AO, normal, roughness, metallic, UV, position, vector displacement, baking passes per light path
+- [ ] Bake settings: margin/extrusion, ray distance, cage object, selected-to-active, clear image, UDIM tiles
+- [ ] Bake to image data-block with progress, cancel, server job queue (§15)
+- [ ] Bake geometry-nodes attributes and simulation caches (§9, §11)
+- [ ] Multires bake: displacement/normal from multires levels
+- [ ] Bake all maps for a material set in one job with naming pattern
+
+## 9. Geometry Nodes
+
+- [ ] Geometry node editor space with modifier integration (§3) and tool node groups
+- [ ] Node groups as tools: run from toolbar with exposed inputs, selection input
+- [ ] Sockets typed: geometry, float, int, bool, vector, colour, string, material, image, object, collection, texture, menu, rotation, matrix, bundle/closure equivalents
+- [ ] Field evaluation: fields on point/edge/face/face-corner/curve/instance domains, implicit conversion rules
+- [ ] Input nodes: Group Input, Object Info, Collection Info, Image Info, Is Viewport, Scene Time, Self Object, Named Attribute, ID, Index, Position, Normal, Radius, Material Index, Face Area, Edge Angle/Length, Vertex Neighbours, Face Neighbours
+- [ ] Output nodes: Group Output, Viewer (geometry/attribute preview in viewport + spreadsheet), Warning node
+- [ ] Geometry ops: Join Geometry, Transform Geometry, Set Position, Separate Geometry, Delete Geometry, Duplicate Elements, Merge by Distance, Bounding Box, Convex Hull, Geometry to Instance, Realize Instances, Bake node
+- [ ] Mesh nodes: Cube, Cone, Cylinder, Grid, Ico Sphere, UV Sphere, Circle, Line, Mesh to Points/Curve/Volume, Extrude Mesh, Flip Faces, Triangulate, Subdivide Mesh, Dual Mesh, Split Edges, Edge Paths to Curves, Shortest Edge Paths, Scale Elements, Mesh Boolean, Set Shade Smooth, Set Material/Index
+- [ ] Curve nodes: Bézier Segment, Quadratic Bézier, Arc, Spiral, Star, Curve Line, Curve Circle, Curve Primitive types, Resample Curve, Trim Curve, Fill Curve, Curve to Mesh/Points, Curve to Grease Pencil, Set Curve Radius/Tilt/Normal, Spline Length/Parameter, Sample Curve, Curve of Point, Offset Point in Curve
+- [ ] Point nodes: Points, Distribute Points on Faces, Points to Vertices/Volume/Curves, Set Point Radius
+- [ ] Instance nodes: Instance on Points, Rotate/Scale/Translate Instances, Instance Transform, Pick Instance, Instances to Points, Set Instance Transform
+- [ ] Volume nodes: Cube Volume, Mesh to Volume, Points to Volume, Volume to Mesh, Distribute Points in Volume, Sample Grid, Grid Info, Set Grid Transform, Volume Cube/Grid primitives
+- [ ] Grease Pencil nodes: Grease Pencil to Curves, Curves to Grease Pencil, Set Grease Pencil Colour/Depth (§14)
+- [ ] Attribute nodes: Store Named Attribute, Remove Named Attribute, Capture Attribute, Attribute Statistic, Sample Index/Nearest/Nearest Surface, Raycast, Proximity, Blur Attribute, Accumulate Field
+- [ ] Material nodes: Set Material, Material Selection, Replace Material, Set Material Index
+- [ ] Texture nodes in geometry context: Image Texture, Noise, Voronoi, Wave, Magic, Brick, Checker, Gradient, White Noise, Gabor, Environment
+- [ ] Utilities: Math, Vector Math, Boolean Math, Compare, Switch, Menu Switch, Index Switch, Random Value, Map Range, Clamp, Float/Vector/Colour Curves, Colour Ramp, Combine/Separate XYZ/Colour, Rotate Vector, Align Euler to Vector, Axes to Rotation, Invert Rotation, Multiply Matrices, Transform Point/Direction, Project Point, Sort Elements, Points of Curve, String nodes (join, slice, replace, length, to value, special characters)
+- [ ] Simulation zone: simulation input/output, state items, bake simulation, frame stepping, substeps
+- [ ] Repeat zone: iterations, state items, inspection of intermediate iterations
+- [ ] Foreach geometry element zone: per-element processing with index/element outputs
+- [ ] Closure/bundle zones for reusable node sub-graphs with typed interfaces
+- [ ] Named attributes flow to shader (Attribute node), spreadsheet, and export
+- [ ] Spreadsheet editor: geometry domains, attribute columns, instance rows, pinning, filter
+- [ ] Node warnings and socket value inspection (field statistics, single values)
+- [ ] Performance: node timing overlay, instance counts, attribute memory readout
+- [ ] Geometry nodes on curves/hair/grease-pencil/volume data with domain conversion rules
+- [ ] Modifier inputs exposed in properties with animation/drivers support
+
+## 10. Particles & Hair
+
+- [ ] Particle systems list per object: add, remove, duplicate, copy to selected
+- [ ] Emitter particles: number, frame start/end, lifetime/random, emit from faces/verts/volume, distribution (jittered, random, grid), seed
+- [ ] Velocity: normal, tangent, object, random, rotation-based; physics type (Newtonian, keyed, boids, fluid, none)
+- [ ] Particle physics: mass, drag, damping, Brownian, integration steps, subframes
+- [ ] Forces and force fields affect particles (§10); particle collisions with objects
+- [ ] Render as: halo, line, path, object, collection, none; size, scale randomness, rotation, material slot
+- [ ] Children: simple/interpolated, display/render counts, clumping, roughness, kink (curl, radial, wave, braid, spiral)
+- [ ] Hair particle system: hair length, segments, steps, render/display children, hair shape (root/tip radius, close tip)
+- [ ] Particle edit mode: comb, add, length, puff, cut, smooth, weight brushes; mirror editing
+- [ ] Hair dynamics: mass, stiffness, damping, collisions, quality steps, pin goal
+- [ ] Texture control of density/length/clump via particle textures and vertex groups
+- [ ] Particle cache: bake, bake all dynamics, disk cache, frame step, external cache
+- [ ] Curves hair object (§5): add hair, interpolate, duplicate, frizz, clump, curl, straighten, braid, trim, grow/shrink, smooth, slide, noise geometry-node groups as grooming tools
+- [ ] Hair sculpt brushes: comb, add, delete, density, length, puff, smooth, slide, select by ends/roots
+- [ ] Hair attributes: UV map, surface normal, radius, guide curves; attach to surface deformation
+- [ ] Convert particle hair to curves object and back
+- [ ] Point cloud / particle attributes in shader (Particle Info) and geometry nodes
+- [ ] Explode modifier driven by particles; particle instance modifier (§3)
+
+## 11. Physics & Simulation
+
+- [ ] Simulation cache management: bake, free bake, bake all, disk/memory cache, frame range, resume
+- [ ] Force fields: Force, Vortex, Magnetic, Harmonic, Charge, Lennard-Jones, Wind, Curve Guide, Texture, Smoke Flow, Turbulence, Drag, Boid
+- [ ] Force field settings: strength, flow, noise, seed, falloff (power, min/max distance), effector weights per simulation type
+- [ ] Collision modifier: damping, friction, stickiness, thickness outer/inner, kill particles, absorption
+- [ ] Rigid body: active/passive, mass, shape (box/sphere/capsule/cylinder/cone/convex hull/mesh/compound), friction, restitution, damping, collision groups/collections, margin, deactivation/sleep
+- [ ] Rigid body world: gravity, steps per second, solver iterations, split impulse, time scale, cache
+- [ ] Rigid body constraints: Fixed, Point, Hinge, Slider, Piston, Generic, Generic Spring, Motor; limits, springs, breakable threshold, collide-connected
+- [ ] Rigid body tools: add active/passive to selected, copy from active, bake to keyframes, connect, remove
+- [ ] Soft body: mass, friction, goal (stiffness, damping, vertex group), edges (pull/push/damp/plastic/bend), collision (ball size, stickiness), self-collision, solver settings
+- [ ] Cloth: quality steps, mass, tension/compression/shear/bending stiffness + damping, internal springs, pressure, sewing springs, pin group, collision (object/self, distance, friction, impulse clamping), field weights, shape keys rest shape
+- [ ] Cloth sculpt/filter integration (§6); cloth cache and bake
+- [ ] Fluid liquid (Mantaflow-equivalent): domain (resolution, time scale, gravity, viscosity, surface tension, mesh generation, particle types spray/foam/bubbles, narrow band), flow (liquid, inflow/outflow/geometry, initial velocity), effector (collision, guide), cache format (uni/openvdb), resumable bake
+- [ ] Fluid gas/smoke/fire: domain (smoke/fire/both, dissolve, vorticity, burning rate, flame smoke/temperature, adaptive domain, noise upres), flow (smoke/fire/both, density, temperature, fuel, colour, substeps), effector, OpenVDB cache export
+- [ ] Dynamic paint: canvas (image sequence / vertex colour / waves / weight), brush (paint/erase/displace, proximity, raycast), surfaces list, bake
+- [ ] Ocean modifier: geometry generate/displace, resolution, size, wind velocity, choppiness, foam (coverage, data layer), bake ocean maps, spectrum (Phillips/TMA/Pierson-Moskowitz/JONSWAP/Texel-Marsen-Arsloe)
+- [ ] Simulation playback: frame stepping, subframe interpolation, scrubbing cached frames
+- [ ] Geometry-nodes simulation zones (§9) share the cache/bake UI
+- [ ] Physics presets per type; copy physics from active object
+- [ ] Deterministic seeds: same scene + seed reproduces identical simulation on server
+- [ ] Simulation job progress, cancel, memory/disk usage readout
+
+## 12. Rigging, Armature & Weight Painting
+
+- [ ] Armature object add; edit mode bones: add, extrude (E), subdivide, duplicate, delete, dissolve, separate, split
+- [ ] Bone properties: head/tail, roll, envelope distance/radius, B-bone segments + easing, inherit scale/rotation, local location, connected, deform flag
+- [ ] Bone collections: create, assign, solo, hide, colour sets, bone-group legacy conversion
+- [ ] Pose mode: pose transforms, clear pose (location/rotation/scale/all), copy/paste pose (flipped), pose library assets with blend slider
+- [ ] Bone selection tools: select hierarchy, mirror selection, select by collection, active bone
+- [ ] Auto-name bones L/R suffixes; flip names; symmetrize armature
+- [ ] IK/FK rigging via constraints (§3): IK solver, spline IK, stretch-to, copy transforms, action constraint
+- [ ] Custom bone shapes: object picker, scale, override transform, wireframe display
+- [ ] Armature display: octahedral, stick, B-bone, envelope, wire; show names/axes, in-front, fade unselected
+- [ ] Skinning: parent with automatic weights, envelope weights, empty groups; armature modifier (§3)
+- [ ] Weight paint (§6): brushes, auto-normalize, lock groups, mirror weights, gradient, sample, blur, level, quantize, clean, limit total, normalize all, fix deform bones
+- [ ] Vertex-group tools: assign/remove/select, sort by bone hierarchy, remove unused, mirror vertex group (topology)
+- [ ] Shape-key drivers from bone transforms (§13); corrective shape keys workflow
+- [ ] Rigify-equivalent meta-rig generation: human, animal, face rigs with FK/IK switch, generated control rig (status tracked as add-on parity §18)
+- [ ] Retargeting: copy animation between armatures with bone mapping, bake action
+- [ ] Motion paths for bones/objects: calculate, display frames/keyframes, clear
+- [ ] Onion skinning for pose comparison via ghost frames / pose library thumbnails
+- [ ] Rest pose toggle; apply pose as rest pose; pose position vs rest position display
+- [ ] Bone constraints stack (§3) with target subtarget bone picker
+
+## 13. Animation
+
+- [ ] Timeline editor: play/pause, frame step, jump to start/end/keyframe, preview range, markers
+- [ ] Playback: frame rate, frame dropping/sync to audio, AV-sync, scrubbing with audio
+- [ ] Keyframe insert (I): loc/rot/scale, available, visual, delta, custom keying sets
+- [ ] Keying sets: built-in (location, rotation, scaling, locrot, whole character, selected bones) + user-defined with paths
+- [ ] Auto-keying toggle with mode (add/replace), only active keying set option
+- [ ] Keyframe types: keyframe, breakdown, extreme, jitter, moving hold; colour coding
+- [ ] Interpolation modes: constant, linear, Bézier; easing equations (sine, quad, cubic, quart, quint, expo, circ, back, bounce, elastic) with auto handles
+- [ ] Dope sheet editor: summary, action, shape-key, grease-pencil, mask, cache-file modes; channel filtering/search
+- [ ] Dope sheet tools: move/scale keys, slide, extend, breakdowner, snap to frame/second/marker, copy/paste keys, duplicate, delete, clean keyframes, sample keyframes
+- [ ] Graph editor: F-curve display, handles (free/aligned/vector/auto-clamped), extrapolation (constant/linear), modifiers per curve
+- [ ] F-curve modifiers: Generator (polynomial), Built-in Function (sine/cosine), Cycles, Noise, Limits, Stepped interpolation
+- [ ] Graph editor tools: smooth keys, sample, bake curve, decimate (error ratio), keyframe jump, cursor value readout, normalize view, channel search/grouping
+- [ ] Drivers: add driver to any property, driver editor (scripted expression / averaged / sum / min / max), variables (single property, transform channel, rotational difference, distance, context property), modifiers on driver F-curve
+- [ ] Driver expression namespace: frame, pi, math functions, custom functions via scripting (§18)
+- [ ] Action data-blocks: create, duplicate, fake user, stash, push down to NLA, action slots/layers for multi-object actions
+- [ ] NLA editor: strips, tracks, blend modes (replace, combine, add, subtract, multiply), influence, extrapolation (hold, hold forward, nothing), strip time (repeat, scale, reverse, cyclic), meta strips, transition strips, sound strips
+- [ ] Animation layers via NLA additive strips; solo/mute/lock tracks
+- [ ] Shape keys: basis + relative/absolute keys, value sliders, mute, pin, new from mix, join as shapes, mirror shape key, transfer shape key, shape-key editor mode in dope sheet
+- [ ] Shape-key drivers and corrective workflows; shape keys on curves/lattices
+- [ ] Markers: add, rename, bind to camera, pose markers in action editor
+- [ ] Bake action: visual keying, clear constraints/parents, frame step, only selected bones/objects
+- [ ] Bake sound to F-curve; bake object transform to keyframes
+- [ ] Motion paths (§12); ghosting for grease pencil (§14)
+- [ ] Animated properties everywhere: materials, modifiers, constraints, world, render settings, sequencer strips, node inputs
+- [ ] FCurve copy/paste between properties; copy data path / full data path for scripting
+- [ ] Animation data on every data-block: action, NLA tracks, drivers list in properties
+- [ ] Frame range, frame step, time remapping (old/new), simplify during playback
+- [ ] Alembic/USD cache playback with override frame, scale, velocity attribute (§1)
+- [ ] Animation export in glTF/FBX/USD/Alembic with baked sampling options (§1)
+
+## 14. Grease Pencil 2D
+
+- [ ] Grease Pencil object add: blank, stroke, monkey, scene line art
+- [ ] Draw mode: brushes (pencil, pen, ink, marker, airbrush, chalk, fill, eraser point/stroke/soft), radius, strength, hardness, aspect, angle, jitter, stabilizer, pressure curves
+- [ ] Draw settings: placement (view, cursor, surface, origin), stroke depth order, align to view, add caps, auto-merge, material pinning
+- [ ] Fill tool: threshold, extend, dilate/erode, invert, unoccluded, transparent areas, leakage fix
+- [ ] Edit mode strokes: select points/strokes, transform, extrude, subdivide, dissolve, separate, copy/paste, convert to curve/mesh
+- [ ] Sculpt strokes mode: smooth, thickness, strength, grab, push, twist, pinch, randomize, clone brushes with falloff
+- [ ] Weight paint strokes; vertex paint strokes with colour/alpha brushes
+- [ ] Layers: add, reorder, hide, lock, opacity, blend mode, mask layers (invert), parent to object/bone, view-layer use, line change, onion skinning per layer
+- [ ] Materials for strokes/fills: stroke colour/style (solid, texture, dots/dashes), fill colour/style (solid, gradient, texture, hatch), holdout, self-overlap
+- [ ] Keyframes: insert/delete keyframe, blank keyframe, duplicate, breakdown, interpolation between strokes, multiframe editing (falloff, selected keys)
+- [ ] Onion skinning: before/after frames, colours, opacity, ghost keyframe types
+- [ ] Modifiers: Array, Build, Colour, Dash, Envelope, Hook, Lattice, Length, Line Art, Mirror, Multiply, Noise, Offset, Opacity, Outline, Simplify, Smooth, Subdivision, Texture Mapping, Thickness, Time Offset, Tint, Weight Angle, Weight Proximity
+- [ ] Effects (shader FX): Blur, Flip, Glow, Pixelate, Rim, Shadow, Swirl, Wave
+- [ ] Line Art modifier: source collection/object/scene, crease angle, material, occlusion levels, intersection, shadow, chaining, silhouette filtering, camera clip
+- [ ] Stroke geometry: cyclic, caps (round/flat), point radius/opacity/rotation/UV editing, simplify adaptive
+- [ ] Convert: curve/mesh to grease pencil, grease pencil to curve/mesh, SVG import/export, PDF export of frames
+- [ ] 2D animation template workspace with dopesheet + timeline layout (§19)
+- [ ] Grease pencil in geometry nodes and compositor (§9, §15)
+
+## 15. Rendering & Compositor
+
+### Render engines & settings
+
+- [ ] Eevee-equivalent realtime engine: shadow mapping (cube/cascade, soft shadows, light bleeding bias), ambient occlusion, bloom, depth of field, motion blur, screen-space refraction/reflection, volumetrics, hair, transparent film, overscan
+- [ ] Cycles-equivalent path tracer: CPU/GPU device selection, samples, adaptive sampling (noise threshold, min samples), time limit, seed, animated seed
+- [ ] Path-tracing light paths: max bounces per type, clamp direct/indirect, caustics (reflective/refractive, filter glossy), multiple importance sampling, light portals, path guiding
+- [ ] Denoising: viewport + render, OpenImageDenoise-equivalent, albedo/normal passes, prefilter modes, temporal stability for animation
+- [ ] Workbench engine: studio lighting, matcap, colour modes, cavity, shadow, anti-aliasing (TAA/FXAA equivalents), outline
+- [ ] Render resolution, percentage scale, aspect ratio, border render, crop to border, render region in viewport
+- [ ] Frame range/step, frame mapping, output path with `####` pattern, file formats (PNG, JPEG, TIFF, OpenEXR single/multilayer, DPX, Cineon, HDR, WebP, BMP, TGA), colour depth, compression
+- [ ] Video output: FFmpeg container/codec presets (H.264/H.265/VP9/AV1 equivalents), rate control, audio codec/mixdown, metadata
+- [ ] Colour management: display device, view transform (AgX, Filmic, Standard, Khronos PBR Neutral, Raw, False Colour), look, exposure, gamma, sequencer colour space, OpenColorIO config support
+- [ ] Film: transparent, exposure, pixel filter (Blackman-Harris/Gaussian/box, width), overscan, motion blur shutter/rolling shutter
+- [ ] Performance: tiles, persistent data, simplify (subdiv/texture/child particles/AO bounces), memory limits, render queue with priorities
+- [ ] Freestyle line rendering: line sets, line styles (colour/alpha/thickness modifiers), chaining, splitting, SVG export
+- [ ] Light linking: include/exclude collections per light and shadow linking
+- [ ] Shadow catcher, holdout, light groups with per-group passes
+- [ ] Render passes: combined, Z, mist, normal, vector, UV, diffuse/glossy/transmission/volume direct/indirect/colour, emission, environment, shadow, AO, cryptomatte (object/material/asset), denoising data, AOVs (colour/value)
+- [ ] View layers with pass selection, override collections/materials, use for rendering toggle
+- [ ] Stereoscopy: multiview cameras (left/right/centre), convergence, spherical stereo, output side-by-side/anaglyph
+- [ ] Camera: panoramic types (equirectangular, fisheye, mirror ball), depth of field (f-stop, focus object/distance, aperture blades/rotation/ratio), shift, sensor fit
+- [ ] Motion blur: shutter, shutter type/curve, deformation steps, hair/particle blur
+- [ ] Volumetrics: homogeneous/heterogeneous volumes, step rate, max steps, volume shadows, volume in Eevee-equivalent (tile size, samples, volumetric shadows)
+- [ ] Hair rendering: curve subdivisions, shape (ribbon/3D), root/tip radius, transparent BSDF handling
+- [ ] Subsurface scattering: random walk (fixed radius / skin), Christensen-Burley, anisotropy, IOR
+- [ ] Caustics: reflective/refractive, MNEE shadow caustics with caster/receiver flags
+- [ ] Render jobs server-side: queue, progress per tile/sample, cancel, resume, frame streaming to image editor, render farm node list
+- [ ] Render slots in image editor, compare renders, render metadata stamp (time, date, frame, camera, scene, notes, memory)
+- [ ] Sound: audio device settings, mixdown to file, sequencer audio sync, speaker doppler
+
+### Compositor
+
+- [ ] Compositor node editor with backdrop, viewer node, preview in image editor
+- [ ] Input nodes: Render Layers, Image, Movie Clip, Mask, RGB, Value, Time, Scene Time, Bokeh Image, Texture
+- [ ] Output nodes: Composite, Viewer, File Output (multilayer EXR, per-slot paths/formats), Split Viewer
+- [ ] Colour nodes: Alpha Over, Colour Balance (lift/gamma/gain, offset/power/slope), Colour Correction, Curves (RGB/hue), Hue Correct, Hue/Saturation/Value, Invert, Mix, Tonemap, Z Combine, Combine/Separate Colour, Set Alpha, Premultiply Key
+- [ ] Filter nodes: Bilateral Blur, Blur, Bokeh Blur, Defocus, Denoise, Despeckle, Dilate/Erode, Directional Blur, Filter (Soften/Sharpen/Laplace/Sobel/Prewitt/Kirsch/Shadow), Glare (streaks/ghost/fog glow/simple star), Inpaint, Kuwahara, Pixelate, Sun Beams, Vector Blur, Anti-Aliasing
+- [ ] Vector nodes: Map UV, Map Value, Normal, Normalise, Vector Curves, Combine/Separate XYZ, Map Range, Rotate, Scale, Translate, Transform, Flip, Crop, Lens Distortion, Movie Distortion, Plane Track Deform, Corner Pin, Displace, ID Mask, Cryptomatte, Double Edge Mask, Box/Ellipse Mask, Keying, Keying Screen, Colour Spill, Channel Key, Chroma Key, Colour Key, Difference Key, Distance Key, Luminance Key
+- [ ] Converter nodes: Math, Switch, Set Alpha, Alpha Convert, Colour Ramp, Combine/Separate Colour, RGB to BW, ID Mask
+- [ ] Group nodes, reroutes, frames shared with shader/geometry editors (§8, §9)
+- [ ] Real-time compositor preview in viewport (camera view) with pass selection
+- [ ] Compositor executes server-side per frame with tile progress (§11 job model)
+
+## 16. Video Sequencer
+
+- [ ] Sequencer editor: preview + timeline areas, channel list, strip selection modes
+- [ ] Strip types: movie, image/image sequence, sound, scene, mask, meta, adjustment, text, colour
+- [ ] Add strips from file browser drag-drop, menu, and scene/camera references
+- [ ] Strip editing: cut (soft/hard), slip, slide, split, duplicate, lock, mute, rename, colour tag, move to channel
+- [ ] Retiming: retiming keys, freeze frame, speed factor, reverse, speed control effect strip
+- [ ] Transitions: crossfade, gamma cross, wipe (single/double iris, clock), glow, transform, fade in/out
+- [ ] Effects strips: adjustment, colour, glow, Gaussian blur, transform, speed control, multicam
+- [ ] Strip modifiers: colour balance, curves, hue correct, bright/contrast, mask, white balance, tonemap, sequencer tonemap
+- [ ] Strip properties: blend mode/alpha, crop, transform (position/scale/rotation), crop/offset, proxy settings, cache settings, strip colour space, deinterlace, premultiply
+- [ ] Sound strips: waveform display, volume/pan keyframes, pitch, caching, scrubbing audio
+- [ ] Text strips: font, size, colour, alignment, box, shadow, outline, wrap
+- [ ] Scene strips: scene camera, sequencer/scene time modes, render overrides
+- [ ] Mask strips from tracking masks (§17); meta strips group/ungroup with animation
+- [ ] Preview: scopes (histogram, waveform, vectorscope, luma), safe areas, metadata, proxy render sizes, cache display
+- [ ] Sequencer render output to video/image sequence with audio mixdown (§15)
+- [ ] Markers, preview range, snap to strips/markers/current frame, magnetic timeline snapping
+- [ ] Copy/paste strips with animation; strip animation in dopesheet/graph editors
+- [ ] Multicam selector strips; camera binding to markers
+
+## 17. Motion Tracking & Masking
+
+- [ ] Movie clip editor: clip open, proxy/timecode building, frame range, start frame, offset
+- [ ] Tracking markers: add, pattern/search size, track forward/backward, keyframe markers, clear track path
+- [ ] Track settings: motion model (translation, translation+rotation, translation+scale, affine, perspective), pattern matching (SAD, normalized cross-correlation), channels RGB/grayscale, normalize, mask
+- [ ] Track refinement: refine markers, filter tracks by error/motion, join tracks, average tracks, copy tracks
+- [ ] Camera solve: focal length/principal point/distortion (polynomial/Brown) estimation, keyframes A/B, tripod mode, refine solver options, solve error readout
+- [ ] Scene setup from solve: camera, tracking scene empties, ground plane/floor alignment (set origin, floor, X/Y axis, scale, distance)
+- [ ] Object tracking: solve object motion, parent objects to tracks, bundle adjustment
+- [ ] 2D stabilization: translation/rotation/scale tracks, anchor frame, autoscale, influence
+- [ ] Undistort footage render; distortion model display in clip editor
+- [ ] Mask mode: spline masks with feather points, parent to tracks, mask layers, blend modes, animation keyframes
+- [ ] Mask in compositor and sequencer (§15, §16); mask rasterisation server-side
+- [ ] Grease-pencil annotations on clip; clip display aspects, scopes, metadata
+- [ ] Tracking data export: camera + points to Alembic/USD; import track data
+
+## 18. Scripting, Python-API Equivalent & Add-ons
+
+- [ ] Scripting workspace: text editor, Python console equivalent, info log layout (§19)
+- [ ] Text editor: syntax highlighting, line numbers, find/replace, templates menu, run script, register/unregister
+- [ ] Console: autocomplete, history, namespace inspection of scene data
+- [ ] API surface mirroring `bpy`: `data` (all data-blocks), `context` (scene, view layer, active/selected, mode), `ops` (every operator callable with properties), `types`, `props` (property definitions), `utils` (register class, previews, user resource), `path`, `app` (version, handlers, timers)
+- [ ] Operators definable in scripts: poll, execute, invoke, modal, draw, properties, undo registration
+- [ ] Panels/menus/UI lists definable in scripts, registered into editor regions
+- [ ] Property groups, custom properties with update callbacks, RNA-style introspection
+- [ ] App handlers: load/save pre/post, frame change, render pre/post, depsgraph update, undo/redo
+- [ ] Timers and modal operators for interactive tools
+- [ ] Keymap registration from scripts; gizmo groups definable in scripts
+- [ ] Sandboxed execution server-side: CPU/memory/time limits, file access confined to workspace, network policy, deterministic import allowlist
+- [ ] Script trust model: auto-run gate per file (§1), trusted scripts list, run-on-load preference
+- [ ] Add-on manager: install from file/URL/repository, enable/disable, preferences per add-on, remove, update, categories, search, tags
+- [ ] Extension platform equivalent: manifest (id, version, permissions, platforms), repository index, update checks
+- [ ] Bundled add-ons parity set: Rigify, Node Wrangler, LoopTools, Bool Tool, Extra Objects, Extra Curves, Sapling Tree Gen, ANT Landscape, IvyGen, Cell Fracture, Real Snow, Dynamic Sky, Sun Position, MeasureIt, 3D Print Toolbox, Import Images as Planes, Copy Attributes, Edit Mesh Tools, Modifier Tools, Animation: Copy Global Transform, Corrective Shape Keys, Simplify F-Curves, Turnaround Camera, Stored Views, Screencast Keys, Material Library, Light Manager, Import/Export formats (§1)
+- [ ] Node Wrangler parity: preview node, lazy connect, mix node insert, frame selected, reload images, batch change blend type, texture setup (Ctrl+Shift+T)
+- [ ] Script templates library: operator, panel, add-on, driver function, custom node, gizmo, keymap
+- [ ] API documentation browser in-app with search and examples
+- [ ] Headless/batch mode: run script against scene server-side as a job with log output
+- [ ] Driver custom functions registered from scripts (§13)
+
+## 19. Workspaces, Editors & Customisation
+
+- [ ] Workspaces: Layout, Modelling, Sculpting, UV Editing, Texture Paint, Shading, Animation, Rendering, Compositing, Geometry Nodes, Scripting, plus 2D Animation, VFX (Motion Tracking, Masking), Video Editing
+- [ ] Add/duplicate/delete/reorder workspaces; workspace pinning of scene; filter add-ons per workspace
+- [ ] Editor areas: split/join, swap, duplicate area into new Dockflow panel, area type picker with every editor type
+- [ ] Editor types: 3D Viewport, Image, UV, Shader, Geometry Node, Compositor, Texture Node, Timeline, Dope Sheet, Graph, NLA, Sequencer, Movie Clip, Spreadsheet, Outliner, Properties, File Browser, Asset Browser, Text, Console, Info, Preferences, Drivers
+- [ ] Properties editor tabs: Tool, Render, Output, View Layer, Scene, World, Object, Modifiers, Particles, Physics, Constraints, Data, Material, Texture — context-sensitive per active object
+- [ ] Header, tool shelf, sidebar, status bar regions per editor with collapse and flip-side
+- [ ] Dockflow integration: panel contract, titlebar toolbar contributions, context menus, omnibar commands, sidebar inspector (§ plan)
+- [ ] Preferences: interface (resolution scale, line width, splash, tooltips, Python tooltips, developer extras), themes, keymap, add-ons, input, navigation, keymaps, system (memory, undo steps, compute devices), file paths, save/load, animation, editing (undo, grease pencil, sculpt), viewport (quality, text, gizmos), lights (studio lights, matcaps), colour management defaults
+- [ ] Theme editor: every UI/viewport/node/sequencer/graph colour, theme presets, import/export theme XML/JSON
+- [ ] Interface scaling, font size, custom UI font, mono font, text rendering (hinting, subpixel)
+- [ ] Studio light / matcap library management with custom HDR uploads
+- [ ] Quick favourites menu (Q): add/remove operators and properties, per-mode lists
+- [ ] Pie menus: shading (Z), pivot (.), orientation (,), snap (Shift+S), mode (Ctrl+Tab), proportional (O), transform (Alt+Space) equivalents
+- [ ] Search menus: operator search (F3), menu search, node add search with fuzzy matching
+- [ ] Tooltips with operator name, description, shortcut, Python call (developer extras)
+- [ ] Status bar: scene statistics, active tool hints, running job progress, memory, version
+- [ ] Undo/redo, save state indicator, autosave indicator in header
+- [ ] Layout persistence per account (localStorage + Postgres) with workspace restore on reopen
+- [ ] Multiple Dockflow panels editing the same scene stay in sync (viewport + shader + outliner)
+
+## 20. Keyboard, Mouse & Input
+
+- [ ] Blender keymap preset (industry-compatible preset option) with every binding from §2–§19
+- [ ] Keymap editor: search by name/key, rebind, add/remove bindings, import/export keymap, restore defaults
+- [ ] Modal keymaps per operator (transform confirm/cancel/axis/numeric entry)
+- [ ] Numpad emulation; emulate 3-button mouse (Alt+LMB); left/right click select preference
+- [ ] Mouse: drag threshold, tweak events, continuous grab, tablet pressure/tilt for brushes
+- [ ] Touch/trackpad: two-finger orbit/pan/zoom, pinch, rotate gesture, tap select
+- [ ] Spacebar action preference (play/tools/search); pie menu on drag toggle
+- [ ] Shortcut display in menus/tooltips follows current keymap and OS (Cmd/Ctrl)
+- [ ] Conflict detection with Dockflow shell bindings; scene-panel focus scoping
+- [ ] Numeric input expressions in every field (units, functions, driver `#` prefix)
+- [ ] Drag values in number fields (scrub), shift precision, ctrl step, reset to default (Backspace)
+- [ ] Colour picker fields: RGB/HSV/HSL, hex, eyedropper, palette, gamma-aware display
+
+## 21. Performance & Large Scenes
+
+- [ ] Viewport frame budget: 60 fps orbit on reference scene (1M tris, PBR materials) on Patrik's Mac browser
+- [ ] Instancing renders 100k instances without per-instance draw calls
+- [ ] Evaluated-geometry streaming: per-object buffer diffs, compression, level-of-detail proxies while editing
+- [ ] Simplify settings: subdiv levels, texture size limit, child particles, AO/volume steps, cull camera-frustum objects
+- [ ] Dependency graph: tagged updates only (transform-only edits skip geometry re-evaluation), parallel evaluation server-side
+- [ ] Undo memory management: delta undo for mesh/sculpt strokes, step limit, memory readout
+- [ ] Large-file open: progressive scene load with object streaming and placeholder bounds
+- [ ] Texture streaming/mipmaps; image cache eviction with memory budget
+- [ ] Simulation/render/bake jobs: queue, priority, cancel, resume, progress streaming (§11, §15)
+- [ ] Background save and autosave without viewport hitch
+- [ ] Panel chunk lazy-loads; shell bundle budget unchanged when 3D panel is closed
+- [ ] WebGPU renderer path with WebGL2 fallback feature matrix documented in plan
+- [ ] Deterministic evaluation: same scene state yields identical evaluated geometry hashes
+- [ ] Collaboration: presence, remote selection, operator-level sync, conflict resolution server-side
+
+## 22. Accessibility
+
+- [ ] Full keyboard operation: every operator reachable via search/menu/keymap
+- [ ] Focus indicators and focus order across editor regions; skip-to-viewport shortcut
+- [ ] Screen-reader announcements: mode changes, selection counts, active object, operator results, render progress
+- [ ] Outliner/properties/spreadsheet exposed as accessible tree/grid semantics
+- [ ] Colour-blind safe selection/axis/face-orientation palettes; theme contrast presets (WCAG 2.2 AA UI text)
+- [ ] Reduced-motion respect: gizmo/overlay animation follows Dockflow motion setting
+- [ ] Scalable UI (resolution scale, font size) without layout breakage at 200%
+- [ ] Pointer alternatives: click-drag threshold settings, sticky keys for modal operators, dwell select option
+- [ ] Captions/transcripts for sequencer audio preview where media carries them
+- [ ] Alt text / description fields on objects, materials, assets for assistive readout
+
+## 23. Internationalisation (EN/CS/SK)
+
+- [ ] All UI strings through i18next with EN source, CS and SK translations complete
+- [ ] Operator names/descriptions, tooltips, menus, preferences translated
+- [ ] Number/unit formatting per locale (decimal separator, metric/imperial, angle degrees/radians)
+- [ ] Unit system: metric, imperial, none; length/area/volume/mass/time display units, unit scale
+- [ ] Date/time and file-size formatting per locale in file browser and render stamp
+- [ ] Keyboard layouts CS/SK: shortcuts follow physical keys with layout-aware labels
+- [ ] Text object and sequencer text shaping for CS/SK diacritics with bundled fonts
+- [ ] Translation completeness check in verify (missing-key report per locale)
+
+## 24. Verification & Round-Trip Fidelity
+
+- [ ] Fixture corpus: Blender-authored scenes covering every section above (mesh, sculpt, rig, animation, nodes, physics, grease pencil, sequencer, tracking)
+- [ ] `.blend` round-trip harness: Blender → Dockflow → Blender, data-block diff report
+- [ ] glTF/FBX/USD/Alembic round-trip harness with geometry/material/animation diff thresholds
+- [ ] Render diff harness: reference scene renders vs Blender Eevee/Cycles within tolerance
+- [ ] Operator test suite: each operator exercised headlessly against fixture scenes server-side
+- [ ] Viewport interaction tests: orbit/select/transform/sculpt stroke via headless browser
+- [ ] Performance regression scene with frame-time and evaluation-time budgets (§21)
+- [ ] Each box flipped only with a named verification (fixture/test/manual date)
+- [ ] Regression run on every engine change (server-side test suite + parity counts in verify)

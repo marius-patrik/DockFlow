@@ -1,0 +1,436 @@
+# Plan + contract: Blender-parity 3D editor panel
+
+Status: slice 2 implemented 2026-12-27 (Patrik picked three.js WebGPU +
+manifold-3d + Rapier + headless Cycles). Slice 1: panel + WebGPU
+viewport + object mode + glTF import/export + MCP tools. Slice 2 (mesh
+modelling, §6 item 2 core): editable mesh model on objects
+(`BlenderMesh` shared vertices + polygon faces, materialised from
+primitives), server operators (`blender.meshOperator`, auto-MCP) —
+extrude region/individual, inset, subdivide, poke, triangulate, bridge
+faces, delete faces/vertices, flip/recalculate normals, merge by
+distance, proportional vertex transform (falloffs), smooth vertices,
+mirror, shade smooth — plus `blender.meshStatistics`; edit mode in the
+panel (Tab, 1/2/3 vertex/edge/face select with screen-space + raycast
+picking, shift-add, overlay wireframe/vertices/selection, Mesh toolbar
+menu, operator parameters + statistics in the sidebar, E/I/X/A keys);
+edited meshes render in the viewport and export through glTF.
+Remaining slice-2 scope: bevel, loop cut, knife, proportional/mirror
+compose in modal tools, curves/text/metaballs (§5), multi-object
+editing. Parity checklist: `docs/parity/blender.md` (715 boxes,
+slice-1/2 items partial, none flipped until full parity behaviour
+verifies).
+
+## Goal
+
+A Dockflow panel with Blender parity: modelling, sculpting, UV, shading,
+geometry nodes, particles/hair, physics, rigging, animation, Grease
+Pencil, rendering/compositing, video sequencer, motion tracking, and a
+scripting/add-on surface — inside the Dockflow shell (titlebar toolbar,
+context menus, keybinding registry, omnibar, per-account persistence),
+with authoritative processing on the server per ADR-0017.
+
+## Current state (audit, 2026-12-27)
+
+- `three` 0.180 + `@types/three`, `@react-three/fiber` 9 and
+  `@react-three/drei` 10 are already dependencies, used by React Bits
+  vendor components (ModelViewer with glTF/FBX/OBJ loaders, BlobCursor,
+  Lanyard). The shell bundle stays clean because those components load
+  lazily; a 3D editor panel follows the same lazy-chunk rule.
+- Panels register toolbar/context/keybinding/omnibar contributions;
+  content-only panels with in-panel sidebars/inspectors are the
+  established shape (Document, Diagram).
+- Server: Bun + tRPC + Postgres (embedded cluster) + websocket; heavy
+  work (pandoc/Typst/pdf) already runs server-side with job-style
+  request/response. Binary payloads travel base64 over tRPC today;
+  the terminal proves binary websocket frames for latency paths.
+- The VM has CPU only for rendering purposes; Patrik's Mac browser is
+  the GPU surface. Dev client reaches the Mac over a reverse SSH tunnel
+  (terminal echo RTT measured 1–10 ms on the VM side; tunnel adds its
+  own round trip on top).
+
+## 1. Panel contract
+
+- Panel id `blender:<sceneId>`; one panel per open scene, several panels
+  may view one scene (viewport + shader editor + outliner) and stay in
+  sync through the server scene session (§4).
+- Content: the editor area grid (Blender workspaces as in-panel layout
+  presets: Layout, Modelling, Sculpting, UV Editing, Texture Paint,
+  Shading, Animation, Rendering, Compositing, Geometry Nodes, Scripting,
+  2D Animation, VFX, Video Editing). Editor areas split/join inside the
+  panel; each area hosts one editor type (viewport, outliner,
+  properties, shader/geometry/compositor node editor, UV/image editor,
+  timeline/dope sheet/graph/NLA, sequencer, clip editor, spreadsheet,
+  file/asset browser, text editor, console).
+- Chrome integration, all through existing registries:
+  - Global toolbar: mode switcher, transform orientation, pivot point,
+    snap/proportional toggles, shading mode, workspace picker — the
+    focused-target layer carries selection-scoped actions.
+  - Context menu: target types `blender-object`, `blender-collection`,
+    `blender-material`, `blender-node`, `blender-strip`,
+    `blender-keyframe`, `blender-asset`, each with grouped actions.
+  - Keybindings: Blender keymap preset registered in the keybinding
+    registry, scoped to panel focus, rebindable in Settings, conflicts
+    with shell bindings resolved in favour of the shell.
+  - Omnibar: operator search (F3 equivalent), object/collection/material
+    jump, workspace switch, render/bake job status.
+  - Sidebar: outliner + properties inspector as the panel's own sidebar,
+    consistent with the main sidebar styling.
+- Persistence: scene document + workspace layout + preferences persist
+  localStorage + Postgres per account ("data everywhere"); save via
+  File menu / Cmd+S through the revisioned save queue (ADR-0027).
+- Loading: lazy panel chunk, idle-prefetched; skeleton with scene name
+  and object count while evaluated buffers stream in. Shell bundle
+  budget is unchanged with the panel closed.
+
+## 2. Scene / document model
+
+Authoritative model lives on the server. The client holds a view model:
+evaluated geometry buffers, selection, camera, gizmo/brush state.
+
+```ts
+interface SceneDocument {
+  schemaVersion: number            // migrates forward, one step per version
+  id: string; name: string
+  scenes: Scene[]; activeSceneId: string
+  dataBlocks: Record<DataBlockId, DataBlock>
+  libraries: LibraryRef[]          // linked external files
+  assets: AssetMeta[]
+}
+type DataBlock =
+  | ObjectBlock | MeshBlock | CurveBlock | SurfaceBlock | MetaballBlock
+  | TextBlock | ArmatureBlock | LatticeBlock | CameraBlock | LightBlock
+  | SpeakerBlock | VolumeBlock | PointCloudBlock | GreasePencilBlock
+  | MaterialBlock | TextureBlock | ImageBlock | WorldBlock
+  | CollectionBlock | ActionBlock | NodeTreeBlock | BrushBlock
+  | MovieClipBlock | MaskBlock | SoundBlock | PaletteBlock
+interface DataBlockBase {
+  id: string                       // stable UUID, survives rename
+  name: string                     // unique per type, Blender .001 suffixing
+  users: number; fakeUser: boolean
+  customProperties: CustomProperty[]
+  animation?: AnimationData         // action, NLA tracks, drivers
+  library?: LibraryRef             // linked origin, override map
+}
+```
+
+- Geometry: mesh = half-edge topology + attribute tables per domain
+  (point, edge, face, face-corner) with typed columns (float, int,
+  bool, vector, colour, string). Curves = splines with per-point
+  attributes; volumes = grid references; Grease Pencil = layers of
+  strokes with per-point attributes. One attribute system serves mesh,
+  curves, point clouds, instances and geometry nodes.
+- Dependency graph: nodes are data-blocks + modifier/constraint/driver
+  stages; edits tag dirty stages; evaluation produces evaluated objects
+  (final geometry buffers + instance lists + material assignment) per
+  view layer. Transform-only edits re-evaluate matrices only.
+- Operators are the only mutation path. Every operator is a typed,
+  serialisable record `{ id, properties, selectionSnapshot }` executed
+  server-side, logged for undo/redo, replayable for collaboration and
+  scripting. Undo stores operator inverses / data deltas (stroke deltas
+  for sculpt), capped by step count and memory budget.
+- Storage: Postgres rows for document metadata, data-block JSON, and
+  operator log; large binary payloads (geometry buffers, images, caches,
+  render output) as content-addressed blobs on server disk referenced
+  from Postgres. Native file export is a zip container
+  (`scene.json` + `buffers/` + `images/`) with a versioned manifest.
+- IDs and names: UUID identity, Blender-style unique naming, rename
+  propagates by id reference everywhere (drivers, constraints, nodes).
+
+## 3. Viewport architecture
+
+- Renderer abstraction `ViewportRenderer` with one implementation per
+  §7 D1 decision; the editor core speaks in evaluated buffers, never in
+  renderer scene-graph objects. React owns chrome and inspectors; the
+  viewport canvas is imperative (buffers, gizmos, overlays updated
+  outside React render).
+- Buffer streaming: server sends evaluated geometry as binary frames
+  (positions, normals, UVs, colour, indices, instance matrices) keyed
+  by object id + evaluation version; the client uploads to GPU buffers
+  and swaps atomically per object. Draco/meshopt compression on the
+  wire for large buffers (§7 D7).
+- Picking: GPU ID-buffer pass (object/element ids) for click/box/lasso
+  selection at any scene size; CPU BVH raycast for snapping, knife and
+  brush projection against the view-model copy.
+- Overlays: grid, axes, cursor, origins, relationship lines, normals,
+  face orientation, wireframe, statistics — drawn as line/point passes
+  above the shaded pass, theme-coloured.
+- Gizmos: transform gizmo + tool gizmos rendered in-viewport with
+  hit-testing in screen space; modal operators (G/R/S, bevel, loop cut,
+  knife) run as client state machines feeding §4 tiers.
+- Materials in viewport: Principled BSDF node graphs compile to the
+  renderer's PBR material (subset mapping table in §8); material
+  preview and rendered shading modes add environment lighting, shadows,
+  AO, bloom and depth of field per the Eevee-equivalent checklist.
+- Multiple viewports share one buffer store; each viewport keeps its
+  own camera, shading, overlays, local collections and view layer.
+
+## 4. Server-processing split and latency
+
+Authoritative on the server: scene state, operator execution, undo,
+dependency-graph evaluation, geometry kernels (boolean, remesh,
+decimate, subdiv), geometry-nodes evaluation, simulation (physics,
+particles, hair dynamics, fluid/smoke), baking (textures, caches,
+geometry nodes), path tracing, compositing, tracking solves, sequencer
+rendering, every import/export conversion, scripting execution.
+
+Client interaction tiers (the honest split — a pointer event that waits
+for a server round trip before painting misses the 16.7 ms frame budget
+as soon as tunnel RTT + evaluation exceeds one frame, which sculpt and
+modal modelling hit immediately):
+
+| Tier | Work | Budget |
+| --- | --- | --- |
+| T0 client echo | camera orbit/pan/zoom, gizmo drag transform of evaluated buffers, selection highlight, brush cursor, overlay updates | same frame |
+| T1 client prediction | modal transform of selected elements (proportional weights precomputed server-side per selection), sculpt stroke displacement on the local buffer copy, paint stroke colour, curve handle drag | same frame, reconciled |
+| T2 server operator | operator commit on release / coalesced during drag (≤ 30/s), full re-evaluation, evaluated-buffer diff stream back | RTT + evaluation; client prediction covers the gap |
+| T3 server job | render, simulation bake, texture bake, tracking solve, export, script run: queued, progress-streamed, cancellable, resumable | seconds–hours, frame/tile streaming |
+
+- Reconciliation: every T1 prediction carries the evaluation version it
+  started from; server diffs for a newer version replace predicted
+  buffers wholesale per object. Divergence is visible only as a
+  correction snap, bounded by keeping T2 coalescing tight during drags.
+- Transport: one websocket per scene session; JSON control frames +
+  binary buffer frames (terminal-proven pattern); tRPC for CRUD, file
+  import/export upload/download, job management.
+- Collaboration rides the same operator log: remote operators apply
+  server-side in order, presence/selection broadcast as control frames.
+- Offline: T0/T1 keep working on the view model; operators queue and
+  replay on reconnect with server-side conflict resolution.
+
+## 5. File formats
+
+| Format | Direction | Route (§7 D5/D7) |
+| --- | --- | --- |
+| Native (`.dockblend` zip) | read/write | own schema, lossless |
+| `.blend` | import/export | headless Blender bridge server-side (recommended) |
+| glTF 2.0 `.gltf`/`.glb` | import/export | own reader/writer, Draco option |
+| FBX | import/export | ufbx/assimp-class server library (decision D7) |
+| OBJ + MTL, STL, PLY | import/export | own reader/writer |
+| USD `.usd/.usda/.usdc/.usdz` | import/export | OpenUSD tooling server-side (decision D7) |
+| Alembic `.abc` | import/export | Alembic library server-side (decision D7) |
+| OpenVDB `.vdb` | import/export | volume grid IO server-side |
+| Collada, X3D, DXF, SVG | import/export | own reader/writer, later slices |
+| Images/video/audio | import/export | server ffmpeg + image codecs; EXR multilayer for render/bake |
+
+Mapping fidelity per format is a table in the slice that lands it:
+which data survives (materials, skinning, shape keys, animation,
+custom properties, node graphs) and which converts (node graph →
+Principled parameters for glTF/FBX/USD preview surface).
+
+## 6. Sequencing (viewport + modelling first)
+
+Each slice flips its parity boxes only with verification (§8). Slices
+land top-down through `docs/parity/blender.md` sections.
+
+0. **Decisions + spikes.** Patrik picks D1–D7 (§7). Spikes: viewport
+   orbit/select/transform on a 1M-tri glTF; sculpt stroke T1 prediction
+   over the tunnel with RTT measurement; headless Blender bridge import
+   of a fixture `.blend`. Add `blender` to the verify parity list.
+1. **Panel + viewport + object mode** (§1–§3 of parity): panel contract,
+   scene model, operator log, primitives, transforms/gizmos/snapping,
+   collections/outliner, native save/load, glTF import/export.
+2. **Mesh modelling** (§4–§5): edit mode, extrude/bevel/loop cut/knife/
+   inset/bridge, proportional editing, mirror, curves/text/metaballs.
+3. **Modifiers + constraints** (§3 stacks): full modifier list on the
+   dependency graph, constraint stack, drivers groundwork.
+4. **UV + shading + texture paint** (§7–§8): unwrap/pack, shader node
+   editor, Principled viewport materials, image editor, baking.
+5. **Sculpt + retopology** (§6): brushes, dyntopo, multires, remesh,
+   face sets, masks, retopo tools, high-to-low baking.
+6. **Geometry nodes** (§9): field system, node library, simulation/
+   repeat/foreach zones, spreadsheet, tool node groups.
+7. **Rigging + animation** (§12–§13): armature, weight paint, pose
+   library, timeline/dope sheet/graph/NLA, drivers, shape keys.
+8. **Particles/hair + physics** (§10–§11): emitters, hair curves +
+   grooming, rigid/soft/cloth, fluid/smoke, dynamic paint, ocean.
+9. **Grease Pencil** (§14): draw/edit/sculpt strokes, layers, modifiers,
+   line art, 2D animation workspace.
+10. **Rendering + compositor** (§15): Eevee-equivalent viewport render,
+    path-tracing job service, passes/cryptomatte, compositor nodes,
+    sequencer-grade colour management.
+11. **Sequencer + tracking** (§16–§17): strips/effects/proxies, movie
+    clip tracking, camera solve, masking, stabilization.
+12. **Scripting + add-ons** (§18): API surface, sandboxed execution,
+    add-on manager, bundled add-on parity set, extension manifest.
+
+## 7. Dependency decisions for Patrik
+
+Every item: options, trade-offs, recommendation. Implementation starts
+after Patrik picks; defaults below are the recommended path.
+
+### D1 — Viewport renderer
+
+- **three.js (already installed)** — WebGL2 today, WebGPURenderer
+  progressive path, huge loader/material ecosystem, R3F/drei already in
+  tree. Editor core uses imperative three (buffer-level control);
+  R3F stays for vendor components. Gizmo/picking/overlay machinery is
+  ours to build on top.
+- **Babylon.js** — batteries included (gizmos, node material editor,
+  physics integration, WebGPU), strong glTF. Costs: a second engine
+  beside three in the same app, larger chunk, material model still
+  needs Principled mapping, editor machinery still mostly ours.
+- **Custom WebGPU renderer** — exact control (ID picking, overlays,
+  compute sculpt/paint, path tracing in one stack). Costs: material/
+  shader system, loaders, shadows, post chain all from scratch;
+  WebGPU availability varies by browser, WebGL2 fallback doubles work.
+- **Recommendation: three.js**, imperative core, WebGL2 baseline with
+  WebGPURenderer adopted per-feature as it matures in three.
+
+### D2 — Mesh kernel
+
+- **Custom half-edge kernel (TypeScript, server)** — ngons, attributes,
+  seams/creases/sharp data, edit-mode operators, dyntopo all native to
+  the model in §2. Robust booleans are the hard part.
+- **manifold-3d (WASM)** — robust manifold booleans and mesh repair;
+  triangulated manifold input/output, attribute/ngon data rides outside
+  it. Server-side WASM fits the Bun host.
+- **OpenCascade / CGAL-class kernels** — CAD-grade B-rep, heavy native
+  dependency, model mismatch with polygon modelling.
+- **Recommendation: custom half-edge kernel authoritative +
+  manifold-3d server-side for boolean/remesh robustness.**
+
+### D3 — Physics
+
+- **Rapier (WASM)** — fast rigid bodies, joints, CCD, character
+  controller, deterministic stepping, active maintenance, JS/TS API.
+  Soft body/cloth are outside its scope.
+- **cannon-es** — pure JS, small; solver quality and performance trail
+  Rapier, maintenance is minimal.
+- **Ammo.js (Bullet WASM)** — rigid + soft body + cloth in one engine;
+  large, dated build, awkward API, determinism weaker.
+- **Jolt (WASM)** — excellent rigid-body performance; younger JS
+  bindings.
+- **Recommendation: Rapier for rigid bodies + custom XPBD cloth/soft
+  solver server-side** (cloth parity needs sewing/pressure/self-collision
+  control anyway); Ammo stays the fallback if soft-body parity gates on
+  Bullet behaviour.
+
+### D4 — Path tracing (Cycles parity)
+
+- **Headless Blender + Cycles server-side** — true Cycles output,
+  `.blend` fidelity, every shader node exact. Costs: Blender install
+  on the VM (large), CPU-only rendering on this VM (slow at production
+  samples), GPL process boundary to respect (separate process, file
+  exchange), version pinning.
+- **Custom path tracer** (WebGPU compute client-side, or server CPU) —
+  integrated with scene model and viewport; years of work to approach
+  Cycles feature depth (volumes, hair, SSS, caustics, guiding).
+- **three-gpu-pathtracer-class library** — quick viewport path tracing
+  for material preview; feature subset (no full node graphs, volumes,
+  hair parity).
+- **Recommendation: tiered** — Eevee-equivalent realtime viewport (D1),
+  library path tracer for rendered-preview shading, headless Cycles as
+  the final-render job service. Custom tracer only if Cycles service
+  limits bite in practice.
+
+### D5 — `.blend` format strategy
+
+- **Direct `.blend` parser** — SDNA struct layouts per Blender version;
+  reading geometry/materials is feasible, full fidelity (node graphs,
+  drivers, animation, grease pencil) tracks Blender internals forever.
+- **glTF-native internal model** — interchange-first; loses Blender-only
+  data (modifiers, constraints, node graphs, grease pencil) by design.
+- **Own scene model + headless Blender bridge** — Blender converts
+  `.blend` ↔ interchange (USD/glTF + sidecar JSON for Blender-only
+  data) server-side; export reverses it. Fidelity bounded by the
+  sidecar mapping, which grows slice by slice.
+- **Recommendation: own scene model (§2) + headless Blender bridge for
+  `.blend` import/export** (shared with D4), glTF/USD as interchange,
+  direct parser only for file metadata/thumbnail preview.
+
+### D6 — Sculpting data structures
+
+- **Half-edge + BVH/spatial hash (server authoritative, client mirror
+  for T1)** — dyntopo split/collapse, multires levels as subdivision
+  hierarchy, masks/face sets as attribute columns, stroke-delta undo.
+- **Voxel SDF sculpting** — robust booleans/remesh feel, loses crisp
+  topology control and multires workflow.
+- **GPU compute sculpting (WebGPU)** — fastest strokes; authoritative
+  state then lives client-side, against the server rule.
+- **Recommendation: half-edge + BVH**, voxel remesh as an operator,
+  GPU acceleration later inside the T1 prediction tier.
+
+### D7 — Supporting libraries (flagged as a bundle)
+
+- Picking/snapping BVH: `three-mesh-bvh` (client) vs custom (shared
+  client/server). Recommend custom shared BVH over attribute buffers.
+- Buffer compression: meshoptimizer + Draco encoder/decoder (WASM).
+- Textures: KTX2/Basis transcoder for GPU-compressed streaming.
+- Colour: OpenColorIO (WASM or server native) for AgX/Filmic/ACES
+  parity; three colour management covers the viewport subset first.
+- Denoise: OpenImageDenoise binary server-side for path-traced output.
+- Media: ffmpeg server-side (sequencer, proxies, video output, audio).
+- Format libraries: ufbx or assimp (FBX), OpenUSD tools (USD), Alembic
+  library — server binaries/WASM, each pinned and sandboxed like
+  pandoc/Typst today.
+- Node editor UI: reuse React Flow (Diagram) vs custom canvas editor
+  for shader/geometry/compositor graphs. Recommend evaluating React
+  Flow first (already in tree, Dagre layout), custom only on measured
+  limits with 500+ node graphs.
+
+## 8. Verification
+
+- Fixture corpus: Blender-authored scenes per parity section, stored
+  with the repo test fixtures; each slice adds its fixtures before its
+  boxes flip.
+- Round-trip harnesses: `.blend` via the bridge (data-block diff),
+  glTF/FBX/USD/Alembic (geometry/material/animation diff thresholds),
+  native format (exact).
+- Operator tests: headless server-side execution against fixtures,
+  asserting evaluated-geometry hashes (deterministic evaluation, §2).
+- Viewport tests: headless browser (pwtest) orbit/select/transform/
+  sculpt-stroke flows with screenshot + frame-time measurement;
+  reference scene budget 60 fps orbit at 1M triangles on the Mac
+  client, panel-open skeleton under 100 ms from prefetched chunk.
+- Render diffs: fixture scenes rendered through the job service vs
+  Blender Eevee/Cycles references within stated tolerance per pass.
+- `bun run verify` gains the `blender` parity count in slice 0; rising
+  checked count is the progress claim, per ADR-0022.
+- i18n completeness (EN/CS/SK missing-key report) joins verify when
+  the first UI strings land.
+
+## 9. Hard limits and parity gates
+
+Stated as gates: the parity claim for each area holds when its gate
+passes, and the checklist box flips at that point.
+
+- **Cycles parity gate:** final-render output matches Cycles on the
+  fixture corpus (materials, volumes, hair, SSS, caustics, passes).
+  The headless-Cycles service (D4) passes this gate by construction;
+  CPU-only VM rendering sets the practical sample/resolution envelope,
+  and render jobs expose progress, cancel and resume inside it.
+- **Add-on ecosystem gate:** add-ons written against this panel's API
+  (§18 of parity) install, enable and run sandboxed; the bundled
+  add-on parity set ships built-in. Third-party Blender add-ons run
+  through the headless Blender bridge as batch jobs, with results
+  imported back — interactive `bpy` add-on hosting is its own product
+  surface, scoped separately if Patrik wants it.
+- **Python API gate:** the API mirrors `bpy` shape (`data`, `context`,
+  `ops`, `types`, `props`, handlers, timers) with Dockflow semantics;
+  scripts target this API. Exact `bpy` binary compatibility is the
+  bridge's job (D5), measured by the round-trip harness.
+- **FBX gate:** FBX fidelity is bounded by the chosen library (D7);
+  the mapping table in slice 1 states what survives, and glTF/USD are
+  the recommended interchange formats.
+- **Browser GPU gate:** WebGL2 is the baseline feature matrix;
+  WebGPU features (compute sculpt prediction, path-traced preview)
+  light up per-browser capability detection with identical scene
+  results.
+- **Latency gate:** T1 prediction keeps sculpt/modal modelling at
+  frame rate over the tunnel; measured RTT from the slice-0 spike sets
+  the T2 coalescing rate and the prediction horizon.
+
+## 10. Open decisions for Patrik
+
+1. D1 renderer: three.js (recommended) / Babylon.js / custom WebGPU.
+2. D2 mesh kernel: custom half-edge + manifold-3d (recommended).
+3. D3 physics: Rapier + custom XPBD cloth/soft (recommended) / Ammo.
+4. D4 path tracing: tiered with headless Cycles service (recommended).
+5. D5 `.blend`: own model + headless Blender bridge (recommended).
+6. D6 sculpting: half-edge + BVH (recommended).
+7. D7 supporting bundle: BVH, meshopt/Draco, KTX2, OpenColorIO,
+   OpenImageDenoise, ffmpeg, ufbx/assimp, OpenUSD, Alembic, React Flow
+   evaluation for node editors.
+8. Headless Blender on the VM: install size, version pinning, and
+   CPU-render envelope accepted as the D4/D5 service host.
+9. Native format name/extension (`.dockblend` placeholder in §5).
