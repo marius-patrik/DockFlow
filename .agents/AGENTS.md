@@ -186,6 +186,17 @@ Binaries in `~/workspace/tools/` (typst, pandoc, headless Chrome for tests).
   Triangulate/Smooth, apply/reorder/mute) + constraint stack (Copy/
   Limit/Damped Track) evaluated server-side (`evaluate-modifiers.ts`,
   `evaluate-constraints.ts`), viewport echo + glTF export applied.
+  Fusion 360 CAD parity likewise: `docs/parity/fusion360.md` (720 items),
+  contract `docs/plans/fusion360-editor.md`. Slice 3 (2026-12-27): solid
+  core in OCCT worker (primitives/revolve/fillet/chamfer/shell/draft/hole/
+  mirror/patterns/scale/move), parameters+expressions server-resolved,
+  timeline suppress/reorder, feature error states keep previous body.
+  Custom LM sketch solver stands in for planegcs (Patrik confirmation
+  pending); FEA/CAM dependency choices wait for Patrik.
+  Blender 3D parity likewise: `docs/parity/blender.md` (715 items,
+  planned 2026-12-27), contract `docs/plans/blender-editor.md`;
+  renderer/kernel/physics/Cycles/`.blend`-bridge dependency choices
+  (plan §7, D1–D7) wait for Patrik before any installation.
 - **Code quality (Patrik 2026-12-27, binding):** DRY; self-explanatory names
   — a function is named for exactly what it does, no vague
   `handle/process/do/getData/utils` names; **one function per file, file

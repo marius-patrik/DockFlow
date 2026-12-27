@@ -4,6 +4,12 @@
 Protocol: one JSON request per stdin line {id, op, ...}, one JSON response
 per stdout line {id, ok, result|error}. Ops: health, recompute,
 exportStep, importStep. Units are millimetres throughout.
+
+The design document is a feature program (docs/plans/fusion360-editor.md):
+sketch, extrude, revolve, primitive, fillet, chamfer, shell, draft, hole,
+mirror, pattern, scale, move. Features recompute in timeline order; a
+failing feature after a body exists records an error state and the body
+keeps its previous shape, so downstream features still recompute.
 """
 import base64
 import json
@@ -13,18 +19,32 @@ import sys
 import tempfile
 
 from OCP.BRep import BRep_Tool
-from OCP.BRepAlgoAPI import BRepAlgoAPI_Cut, BRepAlgoAPI_Fuse
+from OCP.BRepAdaptor import BRepAdaptor_Curve, BRepAdaptor_Surface
+from OCP.BRepAlgoAPI import BRepAlgoAPI_Common, BRepAlgoAPI_Cut, BRepAlgoAPI_Fuse
 from OCP.BRepBuilderAPI import (
+    BRepBuilderAPI_GTransform,
     BRepBuilderAPI_MakeEdge,
     BRepBuilderAPI_MakeFace,
     BRepBuilderAPI_MakeWire,
+    BRepBuilderAPI_Transform,
 )
+from OCP.BRepFilletAPI import BRepFilletAPI_MakeChamfer, BRepFilletAPI_MakeFillet
 from OCP.BRepGProp import BRepGProp
 from OCP.BRepMesh import BRepMesh_IncrementalMesh
-from OCP.BRepPrimAPI import BRepPrimAPI_MakePrism
+from OCP.BRepOffsetAPI import BRepOffsetAPI_DraftAngle, BRepOffsetAPI_MakeThickSolid
+from OCP.BRepPrimAPI import (
+    BRepPrimAPI_MakeBox,
+    BRepPrimAPI_MakeCone,
+    BRepPrimAPI_MakeCylinder,
+    BRepPrimAPI_MakePrism,
+    BRepPrimAPI_MakeRevol,
+    BRepPrimAPI_MakeSphere,
+    BRepPrimAPI_MakeTorus,
+)
 from OCP.Bnd import Bnd_Box
 from OCP.BRepBndLib import BRepBndLib
 from OCP.GC import GC_MakeArcOfCircle
+from OCP.GeomAbs import GeomAbs_Circle, GeomAbs_Line, GeomAbs_Plane
 from OCP.GProp import GProp_GProps
 from OCP.IFSelect import IFSelect_ReturnStatus
 from OCP.Interface import Interface_Static
@@ -34,13 +54,71 @@ from OCP.STEPControl import (
     STEPControl_Writer,
 )
 from OCP.TopAbs import TopAbs_EDGE, TopAbs_FACE, TopAbs_REVERSED
-from OCP.TopExp import TopExp_Explorer
+from OCP.TopExp import TopExp, TopExp_Explorer
 from OCP.TopoDS import TopoDS
-from OCP.gp import gp_Ax2, gp_Circ, gp_Dir, gp_Pln, gp_Pnt, gp_Vec
+from OCP.collections import (
+    IndexedMap_TopoDS_Shape_TopTools_ShapeMapHasher,
+    List_TopoDS_Shape,
+)
+from OCP.gp import (
+    gp_Ax1,
+    gp_Ax2,
+    gp_Circ,
+    gp_Dir,
+    gp_GTrsf,
+    gp_Pln,
+    gp_Pnt,
+    gp_Trsf,
+    gp_Vec,
+)
+
+AXES = {"x": (1.0, 0.0, 0.0), "y": (0.0, 1.0, 0.0), "z": (0.0, 0.0, 1.0)}
+PLANES = {"XY": (0.0, 0.0, 1.0), "XZ": (0.0, 1.0, 0.0), "YZ": (1.0, 0.0, 0.0)}
 
 
 def pnt(x, y, z=0.0):
     return gp_Pnt(float(x), float(y), float(z))
+
+
+def positive(value, label):
+    value = float(value)
+    if value <= 0:
+        raise ValueError(f"{label} must be positive")
+    return value
+
+
+def bbox(shape):
+    box = Bnd_Box()
+    BRepBndLib.Add_s(shape, box)
+    return (
+        (box.GetXMin(), box.GetYMin(), box.GetZMin()),
+        (box.GetXMax(), box.GetYMax(), box.GetZMax()),
+    )
+
+
+def translated(shape, dx, dy, dz):
+    trsf = gp_Trsf()
+    trsf.SetTranslation(gp_Vec(float(dx), float(dy), float(dz)))
+    return BRepBuilderAPI_Transform(shape, trsf, True).Shape()
+
+
+def rotated(shape, axis, angle_degrees, origin=(0.0, 0.0, 0.0)):
+    trsf = gp_Trsf()
+    trsf.SetRotation(
+        gp_Ax1(pnt(*origin), gp_Dir(*AXES[axis])), math.radians(float(angle_degrees))
+    )
+    return BRepBuilderAPI_Transform(shape, trsf, True).Shape()
+
+
+def combine(shape, body, operation):
+    """Boolean-combine a feature tool body into the running body."""
+    if shape is None or operation == "new":
+        return body
+    if operation == "cut":
+        return BRepAlgoAPI_Cut(shape, body).Shape()
+    if operation == "intersect":
+        return BRepAlgoAPI_Common(shape, body).Shape()
+    return BRepAlgoAPI_Fuse(shape, body).Shape()
 
 
 def sketch_faces(entities):
@@ -77,36 +155,372 @@ def sketch_faces(entities):
     return faces
 
 
-def extrude_shape(design):
+def profile_body(feature, sketches):
+    sketch = sketches.get(feature.get("sketchId"))
+    if sketch is None:
+        raise ValueError(f"{feature.get('name')} references a missing sketch")
+    return sketch_faces(sketch.get("entities", []))
+
+
+def fuse_all(shapes):
+    body = shapes[0]
+    for extra in shapes[1:]:
+        body = BRepAlgoAPI_Fuse(body, extra).Shape()
+    return body
+
+
+def extrude_tool(feature, sketches):
+    depth = float(feature.get("depth", 10))
+    if depth == 0:
+        raise ValueError("extrude depth must be non-zero")
+    extent = feature.get("extent", "distance")
+    depth2 = float(feature.get("depth2", 0))
+    if extent == "symmetric":
+        total, shift = depth, -depth / 2
+    elif extent == "two-sided":
+        total, shift = depth + depth2, -depth2
+        if total == 0:
+            raise ValueError("two-sided extrude total depth must be non-zero")
+    else:
+        total, shift = depth, 0.0
+    solids = [
+        BRepPrimAPI_MakePrism(face, gp_Vec(0, 0, total)).Shape()
+        for face in profile_body(feature, sketches)
+    ]
+    body = fuse_all(solids)
+    return translated(body, 0, 0, shift) if shift else body
+
+
+def revolve_tool(feature, sketches):
+    angle = float(feature.get("angle", 360))
+    if angle == 0 or abs(angle) > 360:
+        raise ValueError("revolve angle must be within ±360 degrees")
+    axis = gp_Ax1(pnt(0, 0, 0), gp_Dir(*AXES[feature.get("axis", "y")]))
+    solids = [
+        BRepPrimAPI_MakeRevol(face, axis, math.radians(angle)).Shape()
+        for face in profile_body(feature, sketches)
+    ]
+    return fuse_all(solids)
+
+
+def primitive_tool(feature):
+    """Primitive centred on origin; size semantics per shape (contract)."""
+    shape_kind = feature.get("shape")
+    size = [float(v) for v in feature.get("size", [10, 10, 10])]
+    ox, oy, oz = (float(v) for v in feature.get("origin", [0, 0, 0]))
+    if shape_kind == "box":
+        dx, dy, dz = (positive(v, "box size") for v in size)
+        return BRepPrimAPI_MakeBox(pnt(ox - dx / 2, oy - dy / 2, oz - dz / 2), dx, dy, dz).Shape()
+    if shape_kind == "cylinder":
+        radius, height = positive(size[0], "cylinder radius"), positive(size[1], "cylinder height")
+        axis = gp_Ax2(pnt(ox, oy, oz - height / 2), gp_Dir(0, 0, 1))
+        return BRepPrimAPI_MakeCylinder(axis, radius, height).Shape()
+    if shape_kind == "sphere":
+        return BRepPrimAPI_MakeSphere(pnt(ox, oy, oz), positive(size[0], "sphere radius")).Shape()
+    if shape_kind == "cone":
+        r_bottom = positive(size[0], "cone bottom radius")
+        r_top = float(size[1])
+        height = positive(size[2], "cone height")
+        if r_top < 0:
+            raise ValueError("cone top radius must not be negative")
+        axis = gp_Ax2(pnt(ox, oy, oz - height / 2), gp_Dir(0, 0, 1))
+        return BRepPrimAPI_MakeCone(axis, r_bottom, r_top, height).Shape()
+    if shape_kind == "torus":
+        major = positive(size[0], "torus major radius")
+        minor = positive(size[1], "torus minor radius")
+        axis = gp_Ax2(pnt(ox, oy, oz), gp_Dir(0, 0, 1))
+        return BRepPrimAPI_MakeTorus(axis, major, minor).Shape()
+    raise ValueError(f"unknown primitive shape: {shape_kind}")
+
+
+def subshapes(shape, kind):
+    shape_map = IndexedMap_TopoDS_Shape_TopTools_ShapeMapHasher()
+    TopExp.MapShapes_s(shape, kind, shape_map)
+    return [shape_map.FindKey(i) for i in range(1, shape_map.Extent() + 1)]
+
+
+def edge_matches(edge, selector):
+    if selector == "all":
+        return True
+    curve = BRepAdaptor_Curve(edge)
+    if curve.GetType() == GeomAbs_Line:
+        direction = curve.Line().Direction()
+        if selector == "vertical":
+            return abs(direction.Z()) > 0.999
+        if selector == "horizontal":
+            return abs(direction.Z()) < 0.001
+    if curve.GetType() == GeomAbs_Circle and selector == "horizontal":
+        return abs(curve.Circle().Axis().Direction().Z()) > 0.999
+    return False
+
+
+def selected_edges(shape, selector):
+    edges = [TopoDS.Edge(e) for e in subshapes(shape, TopAbs_EDGE)]
+    chosen = [e for e in edges if edge_matches(e, selector)]
+    if not chosen:
+        raise ValueError(f"no {selector} edges on the body to dress up")
+    return chosen
+
+
+def fillet_body(shape, feature):
+    radius = positive(feature.get("radius", 1), "fillet radius")
+    maker = BRepFilletAPI_MakeFillet(shape)
+    for edge in selected_edges(shape, feature.get("edges", "all")):
+        maker.Add(radius, edge)
+    maker.Build()
+    if not maker.IsDone():
+        raise ValueError("fillet failed: radius too large for the selected edges")
+    return maker.Shape()
+
+
+def chamfer_body(shape, feature):
+    distance = positive(feature.get("distance", 1), "chamfer distance")
+    distance2 = feature.get("distance2")
+    maker = BRepFilletAPI_MakeChamfer(shape)
+    for edge in selected_edges(shape, feature.get("edges", "all")):
+        if distance2:
+            maker.Add(float(distance), float(distance2), edge)
+        else:
+            maker.Add(distance, edge)
+    maker.Build()
+    if not maker.IsDone():
+        raise ValueError("chamfer failed: distance too large for the selected edges")
+    return maker.Shape()
+
+
+def planar_faces_at(shape, z_target):
+    chosen = []
+    for raw in subshapes(shape, TopAbs_FACE):
+        face = TopoDS.Face(raw)
+        surface = BRepAdaptor_Surface(face)
+        if surface.GetType() != GeomAbs_Plane:
+            continue
+        if abs(surface.Plane().Axis().Direction().Z()) < 0.999:
+            continue
+        props = GProp_GProps()
+        BRepGProp.SurfaceProperties_s(face, props)
+        if abs(props.CentreOfMass().Z() - z_target) < 1e-6:
+            chosen.append(face)
+    return chosen
+
+
+def shell_body(shape, feature):
+    thickness = positive(feature.get("thickness", 1), "shell thickness")
+    direction = feature.get("direction", "inside")
+    open_faces = feature.get("openFaces", "top")
+    (xmin, ymin, zmin), (xmax, ymax, zmax) = bbox(shape)
+    remove = List_TopoDS_Shape()
+    if open_faces in ("top", "top-bottom"):
+        for face in planar_faces_at(shape, zmax):
+            remove.Append(face)
+    if open_faces in ("bottom", "top-bottom"):
+        for face in planar_faces_at(shape, zmin):
+            remove.Append(face)
+    if open_faces != "none" and remove.IsEmpty():
+        raise ValueError(f"shell: no planar {open_faces} face to open")
+    signed = -thickness if direction == "inside" else thickness
+    maker = BRepOffsetAPI_MakeThickSolid()
+    maker.MakeThickSolidByJoin(shape, remove, signed, 1e-6)
+    if not maker.IsDone():
+        raise ValueError("shell failed: thickness too large for the body")
+    return maker.Shape()
+
+
+def draft_body(shape, feature):
+    angle = float(feature.get("angle", 5))
+    if angle == 0 or abs(angle) >= 89:
+        raise ValueError("draft angle must be within ±89 degrees")
+    maker = BRepOffsetAPI_DraftAngle(shape)
+    added = 0
+    for raw in subshapes(shape, TopAbs_FACE):
+        face = TopoDS.Face(raw)
+        surface = BRepAdaptor_Surface(face)
+        if surface.GetType() != GeomAbs_Plane:
+            continue
+        if abs(surface.Plane().Axis().Direction().Z()) > 0.001:
+            continue
+        maker.Add(
+            face,
+            gp_Dir(0, 0, 1),
+            math.radians(angle),
+            gp_Pln(pnt(0, 0, bbox(shape)[0][2]), gp_Dir(0, 0, 1)),
+        )
+        added += 1
+    if added == 0:
+        raise ValueError("draft: no vertical planar faces on the body")
+    maker.Build()
+    if not maker.IsDone():
+        raise ValueError("draft failed for this body and angle")
+    return maker.Shape()
+
+
+def cylinder_tool(x, y, z_bottom, radius, height):
+    axis = gp_Ax2(pnt(x, y, z_bottom), gp_Dir(0, 0, 1))
+    return BRepPrimAPI_MakeCylinder(axis, radius, height).Shape()
+
+
+def hole_tool(shape, feature):
+    """Hole drilled down from the body's top plane at (x, y)."""
+    x, y = (float(v) for v in feature.get("position", [0, 0]))
+    diameter = positive(feature.get("diameter", 5), "hole diameter")
+    (_, _, zmin), (_, _, zmax) = bbox(shape)
+    through = bool(feature.get("throughAll"))
+    depth = (zmax - zmin + 2) if through else positive(feature.get("depth", 5), "hole depth")
+    top = zmax + 1 if through else zmax
+    tools = [cylinder_tool(x, y, top - depth, diameter / 2, depth)]
+    hole_type = feature.get("holeType", "simple")
+    if hole_type == "counterbore":
+        cb_diameter = positive(feature.get("counterboreDiameter", diameter * 2), "counterbore diameter")
+        cb_depth = positive(feature.get("counterboreDepth", 2), "counterbore depth")
+        if cb_diameter <= diameter:
+            raise ValueError("counterbore diameter must exceed hole diameter")
+        tools.append(cylinder_tool(x, y, zmax - cb_depth, cb_diameter / 2, cb_depth))
+    elif hole_type == "countersink":
+        cs_diameter = positive(feature.get("countersinkDiameter", diameter * 2), "countersink diameter")
+        cs_angle = float(feature.get("countersinkAngle", 90))
+        if cs_diameter <= diameter:
+            raise ValueError("countersink diameter must exceed hole diameter")
+        if cs_angle <= 0 or cs_angle >= 180:
+            raise ValueError("countersink angle must be within 0–180 degrees")
+        sink_depth = (cs_diameter - diameter) / 2 / math.tan(math.radians(cs_angle / 2))
+        axis = gp_Ax2(pnt(x, y, zmax - sink_depth), gp_Dir(0, 0, 1))
+        tools.append(
+            BRepPrimAPI_MakeCone(axis, diameter / 2, cs_diameter / 2, sink_depth).Shape()
+        )
+    elif hole_type != "simple":
+        raise ValueError(f"unknown hole type: {hole_type}")
+    drill_angle = float(feature.get("drillPointAngle", 0))
+    if drill_angle and not through:
+        if drill_angle <= 0 or drill_angle >= 180:
+            raise ValueError("drill point angle must be within 0–180 degrees")
+        tip_depth = diameter / 2 / math.tan(math.radians(drill_angle / 2))
+        axis = gp_Ax2(pnt(x, y, zmax - depth - tip_depth), gp_Dir(0, 0, 1))
+        tools.append(BRepPrimAPI_MakeCone(axis, 0.0, diameter / 2, tip_depth).Shape())
+    return fuse_all(tools)
+
+
+def mirror_body(shape, feature):
+    plane = feature.get("plane", "YZ")
+    offset = float(feature.get("offset", 0))
+    normal = PLANES[plane]
+    point = tuple(offset * component for component in normal)
+    trsf = gp_Trsf()
+    trsf.SetMirror(gp_Ax2(pnt(*point), gp_Dir(*normal)))
+    mirrored = BRepBuilderAPI_Transform(shape, trsf, True).Shape()
+    return combine(shape, mirrored, feature.get("operation", "join"))
+
+
+def pattern_body(shape, feature):
+    suppressed = set(feature.get("suppressedInstances") or [])
+    copies = []
+    if feature.get("patternType", "rectangular") == "rectangular":
+        counts = [int(v) for v in feature.get("counts", [2, 1, 1])]
+        spacing = [float(v) for v in feature.get("spacing", [10, 10, 10])]
+        if any(c < 1 or c > 100 for c in counts):
+            raise ValueError("pattern counts must be within 1–100 per direction")
+        index = 0
+        for iz in range(counts[2]):
+            for iy in range(counts[1]):
+                for ix in range(counts[0]):
+                    if index not in suppressed and (ix, iy, iz) != (0, 0, 0):
+                        copies.append(
+                            translated(
+                                shape,
+                                ix * spacing[0],
+                                iy * spacing[1],
+                                iz * spacing[2],
+                            )
+                        )
+                    index += 1
+    else:
+        count = int(feature.get("count", 4))
+        total_angle = float(feature.get("totalAngle", 360))
+        if count < 1 or count > 360:
+            raise ValueError("circular pattern count must be within 1–360")
+        step = total_angle / count if abs(total_angle) >= 360 else (
+            total_angle / (count - 1) if count > 1 else 0
+        )
+        for i in range(1, count):
+            if i not in suppressed:
+                copies.append(rotated(shape, feature.get("axis", "z"), i * step))
+    if not copies:
+        raise ValueError("pattern produced no instances (check counts/suppression)")
+    return fuse_all([shape, *copies])
+
+
+def scale_body(shape, feature):
+    factors = [positive(v, "scale factor") for v in feature.get("factors", [1, 1, 1])]
+    origin = [float(v) for v in feature.get("origin", [0, 0, 0])]
+    gtrsf = gp_GTrsf()
+    gtrsf.SetValue(1, 1, factors[0])
+    gtrsf.SetValue(2, 2, factors[1])
+    gtrsf.SetValue(3, 3, factors[2])
+    for row in range(3):
+        gtrsf.SetValue(row + 1, 4, origin[row] * (1 - factors[row]))
+    return BRepBuilderAPI_GTransform(shape, gtrsf, True).Shape()
+
+
+def move_body(shape, feature):
+    dx, dy, dz = (float(v) for v in feature.get("translation", [0, 0, 0]))
+    moved = translated(shape, dx, dy, dz)
+    angle = float(feature.get("rotationAngle", 0))
+    if angle:
+        moved = rotated(moved, feature.get("rotationAxis", "z"), angle)
+    return fuse_all([shape, moved]) if feature.get("copy") else moved
+
+
+def apply_feature(shape, feature, sketches):
+    kind = feature.get("kind")
+    if kind == "extrude":
+        return combine(shape, extrude_tool(feature, sketches), feature.get("operation", "join"))
+    if kind == "revolve":
+        return combine(shape, revolve_tool(feature, sketches), feature.get("operation", "join"))
+    if kind == "primitive":
+        return combine(shape, primitive_tool(feature), feature.get("operation", "join"))
+    if shape is None:
+        raise ValueError(f"{feature.get('name')} needs a body first (extrude or primitive)")
+    if kind == "fillet":
+        return fillet_body(shape, feature)
+    if kind == "chamfer":
+        return chamfer_body(shape, feature)
+    if kind == "shell":
+        return shell_body(shape, feature)
+    if kind == "draft":
+        return draft_body(shape, feature)
+    if kind == "hole":
+        return BRepAlgoAPI_Cut(shape, hole_tool(shape, feature)).Shape()
+    if kind == "mirror":
+        return mirror_body(shape, feature)
+    if kind == "pattern":
+        return pattern_body(shape, feature)
+    if kind == "scale":
+        return scale_body(shape, feature)
+    if kind == "move":
+        return move_body(shape, feature)
+    raise ValueError(f"unknown feature kind: {kind}")
+
+
+def recompute_shape(design):
     sketches = {f["id"]: f for f in design.get("features", []) if f.get("kind") == "sketch"}
     shape = None
     states = []
     for feature in design.get("features", []):
-        if feature.get("kind") != "extrude" or feature.get("suppressed"):
+        if feature.get("kind") == "sketch":
             continue
-        sketch = sketches.get(feature.get("sketchId"))
-        if sketch is None:
-            raise ValueError(f"extrude {feature.get('name')} references a missing sketch")
-        depth = float(feature.get("depth", 10))
-        if depth == 0:
-            raise ValueError("extrude depth must be non-zero")
-        solids = [
-            BRepPrimAPI_MakePrism(face, gp_Vec(0, 0, depth)).Shape()
-            for face in sketch_faces(sketch.get("entities", []))
-        ]
-        body = solids[0]
-        for extra in solids[1:]:
-            body = BRepAlgoAPI_Fuse(body, extra).Shape()
-        op = feature.get("operation", "join")
-        if shape is None or op == "new":
-            shape = body
-        elif op == "cut":
-            shape = BRepAlgoAPI_Cut(shape, body).Shape()
-        else:
-            shape = BRepAlgoAPI_Fuse(shape, body).Shape()
-        states.append({"featureId": feature["id"], "status": "ok"})
+        if feature.get("suppressed"):
+            states.append({"featureId": feature["id"], "status": "suppressed"})
+            continue
+        try:
+            shape = apply_feature(shape, feature, sketches)
+            states.append({"featureId": feature["id"], "status": "ok"})
+        except Exception as error:
+            if shape is None:
+                raise
+            states.append(
+                {"featureId": feature["id"], "status": "error", "message": str(error)}
+            )
     if shape is None:
-        raise ValueError("design has no extrude feature")
+        raise ValueError("design has no solid feature")
     return shape, states
 
 
@@ -140,14 +554,13 @@ def mass_properties(shape):
     area_props = GProp_GProps()
     BRepGProp.SurfaceProperties_s(shape, area_props)
     centre = volume_props.CentreOfMass()
-    box = Bnd_Box()
-    BRepBndLib.Add_s(shape, box)
-    xmin, ymin, zmin = box.GetXMin(), box.GetYMin(), box.GetZMin()
-    xmax, ymax, zmax = box.GetXMax(), box.GetYMax(), box.GetZMax()
+    inertia = volume_props.MatrixOfInertia()
+    (xmin, ymin, zmin), (xmax, ymax, zmax) = bbox(shape)
     return {
         "volume": volume_props.Mass(),
         "area": area_props.Mass(),
         "centroid": [centre.X(), centre.Y(), centre.Z()],
+        "inertia": [inertia.Value(1, 1), inertia.Value(2, 2), inertia.Value(3, 3)],
         "bbox": {"min": [xmin, ymin, zmin], "max": [xmax, ymax, zmax]},
     }
 
@@ -203,10 +616,12 @@ def handle(request):
     if op == "health":
         return {"kernel": "occt", "ok": True}
     if op == "recompute":
-        shape, states = extrude_shape(request["design"])
+        shape, states = recompute_shape(request["design"])
+        if request.get("massOnly"):
+            return {"mass": mass_properties(shape), "featureStates": states}
         return shape_result(shape, states)
     if op == "exportStep":
-        shape, _ = extrude_shape(request["design"])
+        shape, _ = recompute_shape(request["design"])
         return {"dataBase64": export_step(shape), "mass": mass_properties(shape)}
     if op == "importStep":
         shape = import_step(request["dataBase64"])

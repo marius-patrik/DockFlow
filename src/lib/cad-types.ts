@@ -122,21 +122,162 @@ export interface CadSolveResult {
   dimensionValues: Array<{ id: string; value: number }>;
 }
 
-export interface CadExtrudeFeature {
+export type CadBooleanOperation = 'new' | 'join' | 'cut' | 'intersect';
+export type CadEdgeSelector = 'all' | 'vertical' | 'horizontal';
+export type CadAxis = 'x' | 'y' | 'z';
+
+/**
+ * Every solid feature carries `suppressed` (timeline) and optional
+ * `expressions`: field name → expression over design parameters
+ * (e.g. `{ depth: 'wall * 2' }`), resolved server-side before recompute.
+ */
+interface CadSolidFeatureBase {
   id: string;
-  kind: 'extrude';
   name: string;
-  sketchId: string;
-  depth: number;
-  operation: 'new' | 'join' | 'cut';
   suppressed?: boolean;
+  expressions?: Record<string, string>;
 }
 
-export type CadFeature = CadSketchFeature | CadExtrudeFeature;
+export interface CadExtrudeFeature extends CadSolidFeatureBase {
+  kind: 'extrude';
+  sketchId: string;
+  depth: number;
+  /** distance (default) | symmetric about the sketch plane | two-sided. */
+  extent?: 'distance' | 'symmetric' | 'two-sided';
+  /** Second-side depth for two-sided extents. */
+  depth2?: number;
+  operation: CadBooleanOperation;
+}
+
+export interface CadRevolveFeature extends CadSolidFeatureBase {
+  kind: 'revolve';
+  sketchId: string;
+  /** Sketch-plane axis through the origin the profile revolves about. */
+  axis: 'x' | 'y';
+  angle: number;
+  operation: CadBooleanOperation;
+}
+
+/**
+ * Primitive centred on `origin`. Size semantics: box [dx, dy, dz],
+ * cylinder [radius, height], sphere [radius], cone [bottom radius,
+ * top radius, height], torus [major radius, minor radius]. Cylinder,
+ * cone and torus axes are Z.
+ */
+export interface CadPrimitiveFeature extends CadSolidFeatureBase {
+  kind: 'primitive';
+  shape: 'box' | 'cylinder' | 'sphere' | 'cone' | 'torus';
+  size: [number, number, number];
+  origin: [number, number, number];
+  operation: CadBooleanOperation;
+}
+
+export interface CadFilletFeature extends CadSolidFeatureBase {
+  kind: 'fillet';
+  radius: number;
+  edges: CadEdgeSelector;
+}
+
+export interface CadChamferFeature extends CadSolidFeatureBase {
+  kind: 'chamfer';
+  distance: number;
+  /** Second distance for asymmetric (distance-distance) chamfers. */
+  distance2?: number;
+  edges: CadEdgeSelector;
+}
+
+export interface CadShellFeature extends CadSolidFeatureBase {
+  kind: 'shell';
+  thickness: number;
+  direction?: 'inside' | 'outside';
+  openFaces: 'top' | 'bottom' | 'top-bottom' | 'none';
+}
+
+export interface CadDraftFeature extends CadSolidFeatureBase {
+  kind: 'draft';
+  /** Degrees; positive tapers vertical faces inward going up. */
+  angle: number;
+}
+
+/** Hole drilled down from the body's top plane at `position` (x, y). */
+export interface CadHoleFeature extends CadSolidFeatureBase {
+  kind: 'hole';
+  position: [number, number];
+  diameter: number;
+  depth: number;
+  throughAll?: boolean;
+  holeType: 'simple' | 'counterbore' | 'countersink';
+  counterboreDiameter?: number;
+  counterboreDepth?: number;
+  countersinkDiameter?: number;
+  countersinkAngle?: number;
+  drillPointAngle?: number;
+}
+
+export interface CadMirrorFeature extends CadSolidFeatureBase {
+  kind: 'mirror';
+  plane: 'XY' | 'XZ' | 'YZ';
+  offset: number;
+  operation: CadBooleanOperation;
+}
+
+export interface CadPatternFeature extends CadSolidFeatureBase {
+  kind: 'pattern';
+  patternType: 'rectangular' | 'circular';
+  /** Rectangular: instances per direction and spacing per direction. */
+  counts?: [number, number, number];
+  spacing?: [number, number, number];
+  /** Circular: instance count, total angle (degrees), axis through origin. */
+  count?: number;
+  totalAngle?: number;
+  axis?: CadAxis;
+  /** Linear instance indexes (0 = original) to omit. */
+  suppressedInstances?: number[];
+}
+
+export interface CadScaleFeature extends CadSolidFeatureBase {
+  kind: 'scale';
+  factors: [number, number, number];
+  origin: [number, number, number];
+}
+
+export interface CadMoveFeature extends CadSolidFeatureBase {
+  kind: 'move';
+  translation: [number, number, number];
+  rotationAxis?: CadAxis;
+  rotationAngle?: number;
+  /** Keep the original body and fuse the moved copy. */
+  copy?: boolean;
+}
+
+export type CadSolidFeature =
+  | CadExtrudeFeature
+  | CadRevolveFeature
+  | CadPrimitiveFeature
+  | CadFilletFeature
+  | CadChamferFeature
+  | CadShellFeature
+  | CadDraftFeature
+  | CadHoleFeature
+  | CadMirrorFeature
+  | CadPatternFeature
+  | CadScaleFeature
+  | CadMoveFeature;
+
+export type CadFeature = CadSketchFeature | CadSolidFeature;
+
+/** User parameter: name, value (mm unless noted), optional expression. */
+export interface CadParameter {
+  name: string;
+  value: number;
+  expression?: string;
+  comment?: string;
+}
 
 export interface CadDesign {
   version: 1;
   units: 'mm';
+  parameters?: CadParameter[];
   features: CadFeature[];
 }
 
@@ -144,13 +285,15 @@ export interface CadMassProperties {
   volume: number;
   area: number;
   centroid: [number, number, number];
+  /** Principal moments of inertia about the centroid (mm⁵, unit density). */
+  inertia: [number, number, number];
   bbox: { min: [number, number, number]; max: [number, number, number] };
 }
 
 export interface CadRecomputeResult {
   mesh: { positions: number[]; indices: number[] };
   mass: CadMassProperties;
-  featureStates: Array<{ featureId: string; status: string }>;
+  featureStates: Array<{ featureId: string; status: string; message?: string }>;
 }
 
 export function defaultCadDesign(): CadDesign {

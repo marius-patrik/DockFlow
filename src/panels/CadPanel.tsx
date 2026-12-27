@@ -1,6 +1,18 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { cn } from 'cn';
-import { Box, Circle, Download, Plus, Square, Trash2, Upload } from 'lucide-react';
+import {
+  Box,
+  ChevronDown,
+  ChevronUp,
+  Circle,
+  Download,
+  Eye,
+  EyeOff,
+  Plus,
+  Square,
+  Trash2,
+  Upload,
+} from 'lucide-react';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import * as Three from 'three';
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
@@ -12,9 +24,11 @@ import { useSession } from '@/lib/auth-client';
 import {
   type CadConstraint,
   type CadDesign,
+  type CadFeature,
   type CadPointRef,
   type CadRecomputeResult,
   type CadSketchEntity,
+  type CadSolidFeature,
   type CadSolveResult,
   constraintEntityIndexes,
   defaultCadDesign,
@@ -22,10 +36,16 @@ import {
 import { useToolbarContributions } from '@/lib/toolbar';
 import { useTRPC } from '@/lib/trpc';
 
-/** CAD editor panel (Fusion parity slices 1-2): sketch + extrude feature
+/** CAD editor panel (Fusion parity slices 1-3): sketch + solid feature
  * program, constraint solver + OCCT kernel server-side, three.js
  * viewport, STEP import/export. Tools live in the global toolbar;
  * browser tree + sketch + constraints are the panel's own sidebar. */
+
+let featureCounter = 100;
+function nextFeatureId(kind: string) {
+  featureCounter += 1;
+  return `${kind}-${featureCounter}`;
+}
 
 let constraintCounter = 100;
 function nextConstraintId() {
@@ -156,6 +176,7 @@ export function CadPanel() {
   const [error, setError] = useState<string | null>(null);
   const [draftPoints, setDraftPoints] = useState<Array<[number, number]>>([]);
   const [selectedEntities, setSelectedEntities] = useState<number[]>([]);
+  const [selectedFeatureId, setSelectedFeatureId] = useState<string | null>(null);
   const [solveResult, setSolveResult] = useState<CadSolveResult | null>(null);
   const dragRef = useRef<CadPointRef | null>(null);
   const fileRef = useRef<HTMLInputElement>(null);
@@ -306,6 +327,33 @@ export function CadPanel() {
     if (sketch?.kind !== 'sketch') return;
     void applySketch(sketch.entities, [...sketchConstraints, constraint]);
   };
+
+  const addSolidFeature = (feature: CadSolidFeature) => {
+    setSelectedFeatureId(feature.id);
+    applyDesign({ ...design, features: [...design.features, feature] });
+  };
+
+  const updateFeature = (id: string, patch: Partial<CadSolidFeature>) => {
+    applyDesign({
+      ...design,
+      features: design.features.map((f) =>
+        f.id === id && f.kind !== 'sketch' ? ({ ...f, ...patch } as CadFeature) : f,
+      ),
+    });
+  };
+
+  const moveFeature = (id: string, delta: number) => {
+    const index = design.features.findIndex((f) => f.id === id);
+    const target = index + delta;
+    if (index < 0 || target < 0 || target >= design.features.length) return;
+    const features = [...design.features];
+    [features[index], features[target]] = [features[target], features[index]];
+    applyDesign({ ...design, features });
+  };
+
+  const selectedFeature = design.features.find(
+    (f): f is CadSolidFeature => f.id === selectedFeatureId && f.kind !== 'sketch',
+  );
 
   const entityPoint = (entity: CadSketchEntity, point: CadPointRef['point']): [number, number] => {
     if (entity.type === 'circle') return [entity.cx, entity.cy];
@@ -508,6 +556,173 @@ export function CadPanel() {
         ],
       },
       {
+        id: 'cad.solid',
+        label: 'Solid',
+        icon: Box,
+        submenu: [
+          {
+            id: 'cad.solid.box',
+            label: 'Box',
+            onSelect: () =>
+              addSolidFeature({
+                id: nextFeatureId('box'),
+                kind: 'primitive',
+                name: 'Box',
+                shape: 'box',
+                size: [20, 20, 10],
+                origin: [0, 0, 5],
+                operation: 'join',
+              }),
+          },
+          {
+            id: 'cad.solid.cylinder',
+            label: 'Cylinder',
+            onSelect: () =>
+              addSolidFeature({
+                id: nextFeatureId('cylinder'),
+                kind: 'primitive',
+                name: 'Cylinder',
+                shape: 'cylinder',
+                size: [10, 10, 0],
+                origin: [0, 0, 5],
+                operation: 'join',
+              }),
+          },
+          {
+            id: 'cad.solid.sphere',
+            label: 'Sphere',
+            onSelect: () =>
+              addSolidFeature({
+                id: nextFeatureId('sphere'),
+                kind: 'primitive',
+                name: 'Sphere',
+                shape: 'sphere',
+                size: [10, 0, 0],
+                origin: [0, 0, 10],
+                operation: 'join',
+              }),
+          },
+          {
+            id: 'cad.solid.revolve',
+            label: 'Revolve sketch',
+            disabled: !sketch,
+            onSelect: () =>
+              sketch &&
+              addSolidFeature({
+                id: nextFeatureId('revolve'),
+                kind: 'revolve',
+                name: 'Revolve',
+                sketchId: sketch.id,
+                axis: 'y',
+                angle: 360,
+                operation: 'join',
+              }),
+          },
+          {
+            id: 'cad.solid.fillet',
+            label: 'Fillet vertical edges',
+            onSelect: () =>
+              addSolidFeature({
+                id: nextFeatureId('fillet'),
+                kind: 'fillet',
+                name: 'Fillet',
+                radius: 2,
+                edges: 'vertical',
+              }),
+          },
+          {
+            id: 'cad.solid.chamfer',
+            label: 'Chamfer vertical edges',
+            onSelect: () =>
+              addSolidFeature({
+                id: nextFeatureId('chamfer'),
+                kind: 'chamfer',
+                name: 'Chamfer',
+                distance: 2,
+                edges: 'vertical',
+              }),
+          },
+          {
+            id: 'cad.solid.shell',
+            label: 'Shell (open top)',
+            onSelect: () =>
+              addSolidFeature({
+                id: nextFeatureId('shell'),
+                kind: 'shell',
+                name: 'Shell',
+                thickness: 2,
+                openFaces: 'top',
+              }),
+          },
+          {
+            id: 'cad.solid.draft',
+            label: 'Draft faces',
+            onSelect: () =>
+              addSolidFeature({
+                id: nextFeatureId('draft'),
+                kind: 'draft',
+                name: 'Draft',
+                angle: 5,
+              }),
+          },
+          {
+            id: 'cad.solid.hole',
+            label: 'Hole (through)',
+            onSelect: () =>
+              addSolidFeature({
+                id: nextFeatureId('hole'),
+                kind: 'hole',
+                name: 'Hole',
+                position: [0, 0],
+                diameter: 6,
+                depth: 10,
+                throughAll: true,
+                holeType: 'simple',
+              }),
+          },
+          {
+            id: 'cad.solid.mirror',
+            label: 'Mirror (YZ plane)',
+            onSelect: () =>
+              addSolidFeature({
+                id: nextFeatureId('mirror'),
+                kind: 'mirror',
+                name: 'Mirror',
+                plane: 'YZ',
+                offset: 0,
+                operation: 'join',
+              }),
+          },
+          {
+            id: 'cad.solid.patternRect',
+            label: 'Rectangular pattern',
+            onSelect: () =>
+              addSolidFeature({
+                id: nextFeatureId('pattern'),
+                kind: 'pattern',
+                name: 'Rectangular pattern',
+                patternType: 'rectangular',
+                counts: [2, 1, 1],
+                spacing: [60, 0, 0],
+              }),
+          },
+          {
+            id: 'cad.solid.patternCirc',
+            label: 'Circular pattern',
+            onSelect: () =>
+              addSolidFeature({
+                id: nextFeatureId('pattern'),
+                kind: 'pattern',
+                name: 'Circular pattern',
+                patternType: 'circular',
+                count: 4,
+                totalAngle: 360,
+                axis: 'z',
+              }),
+          },
+        ],
+      },
+      {
         id: 'cad.exportStep',
         label: 'Export STEP',
         icon: Download,
@@ -556,17 +771,214 @@ export function CadPanel() {
         <div>
           <div className="mb-1 text-xs font-medium text-muted-foreground">Timeline</div>
           <ul className="space-y-1">
-            {design.features.map((feature) => (
-              <li
-                key={feature.id}
-                className="flex items-center gap-2 rounded-md bg-muted/50 px-2 py-1 text-sm"
-              >
-                <Box className="size-4 shrink-0" />
-                <span className="min-w-0 flex-1 truncate">{feature.name}</span>
-                <span className="text-xs text-muted-foreground">{feature.kind}</span>
-              </li>
-            ))}
+            {design.features.map((feature) => {
+              const state = result?.featureStates.find((f) => f.featureId === feature.id);
+              const suppressed = feature.kind !== 'sketch' && feature.suppressed;
+              return (
+                <li
+                  key={feature.id}
+                  className={cn(
+                    'flex items-center gap-1 rounded-md bg-muted/50 px-2 py-1 text-sm',
+                    selectedFeatureId === feature.id && 'bg-muted',
+                    suppressed && 'opacity-50',
+                    state?.status === 'error' && 'text-destructive',
+                  )}
+                >
+                  <button
+                    type="button"
+                    className="flex min-w-0 flex-1 items-center gap-2 text-left"
+                    aria-label={`Select ${feature.name}`}
+                    onClick={() => setSelectedFeatureId(feature.id)}
+                  >
+                    <Box className="size-4 shrink-0" />
+                    <span className="min-w-0 flex-1 truncate">{feature.name}</span>
+                    <span className="text-xs text-muted-foreground">
+                      {state?.status === 'error' ? 'error' : feature.kind}
+                    </span>
+                  </button>
+                  {feature.kind !== 'sketch' && (
+                    <>
+                      <Button
+                        size="sm"
+                        variant="ghost"
+                        className="h-6 px-1"
+                        aria-label={`${suppressed ? 'Unsuppress' : 'Suppress'} ${feature.name}`}
+                        onClick={() => updateFeature(feature.id, { suppressed: !suppressed })}
+                      >
+                        {suppressed ? <EyeOff className="size-3" /> : <Eye className="size-3" />}
+                      </Button>
+                      <Button
+                        size="sm"
+                        variant="ghost"
+                        className="h-6 px-1"
+                        aria-label={`Move ${feature.name} earlier`}
+                        onClick={() => moveFeature(feature.id, -1)}
+                      >
+                        <ChevronUp className="size-3" />
+                      </Button>
+                      <Button
+                        size="sm"
+                        variant="ghost"
+                        className="h-6 px-1"
+                        aria-label={`Move ${feature.name} later`}
+                        onClick={() => moveFeature(feature.id, 1)}
+                      >
+                        <ChevronDown className="size-3" />
+                      </Button>
+                      <Button
+                        size="sm"
+                        variant="ghost"
+                        className="h-6 px-1"
+                        aria-label={`Delete ${feature.name}`}
+                        onClick={() =>
+                          applyDesign({
+                            ...design,
+                            features: design.features.filter((f) => f.id !== feature.id),
+                          })
+                        }
+                      >
+                        <Trash2 className="size-3" />
+                      </Button>
+                    </>
+                  )}
+                </li>
+              );
+            })}
           </ul>
+          {selectedFeature && (
+            <div className="mt-2 space-y-1">
+              <div className="text-xs font-medium text-muted-foreground">
+                {selectedFeature.name} ({selectedFeature.kind})
+              </div>
+              {Object.entries(selectedFeature)
+                .filter(([key, value]) => typeof value === 'number' && key !== 'id')
+                .map(([key, value]) => (
+                  <label
+                    key={key}
+                    htmlFor={`cad-feature-${key}`}
+                    className="flex items-center gap-2 text-xs text-muted-foreground"
+                  >
+                    <span className="w-24 shrink-0 truncate">{key}</span>
+                    <Input
+                      id={`cad-feature-${key}`}
+                      type="number"
+                      className="h-6 text-xs"
+                      defaultValue={String(value)}
+                      key={`${selectedFeature.id}-${key}-${String(value)}`}
+                      onBlur={(event) => {
+                        const next = Number(event.target.value);
+                        if (Number.isFinite(next)) {
+                          updateFeature(selectedFeature.id, {
+                            [key]: next,
+                          } as Partial<CadSolidFeature>);
+                        }
+                      }}
+                    />
+                  </label>
+                ))}
+              {Object.entries(selectedFeature)
+                .filter(([, value]) => Array.isArray(value))
+                .map(([key, value]) => (
+                  <div key={key} className="flex items-center gap-2 text-xs text-muted-foreground">
+                    <span className="w-24 shrink-0 truncate">{key}</span>
+                    {(value as number[]).map((entry, index) => (
+                      <Input
+                        // biome-ignore lint/suspicious/noArrayIndexKey: tuple position is the identity
+                        key={index}
+                        type="number"
+                        aria-label={`${key} ${index + 1}`}
+                        className="h-6 text-xs"
+                        defaultValue={String(entry)}
+                        onBlur={(event) => {
+                          const next = Number(event.target.value);
+                          if (!Number.isFinite(next)) return;
+                          const tuple = [...(value as number[])];
+                          tuple[index] = next;
+                          updateFeature(selectedFeature.id, {
+                            [key]: tuple,
+                          } as Partial<CadSolidFeature>);
+                        }}
+                      />
+                    ))}
+                  </div>
+                ))}
+            </div>
+          )}
+          <div className="mt-3">
+            <div className="mb-1 flex items-center justify-between text-xs font-medium text-muted-foreground">
+              <span>Parameters</span>
+              <Button
+                size="sm"
+                variant="ghost"
+                className="h-6 px-1 text-xs"
+                onClick={() =>
+                  applyDesign({
+                    ...design,
+                    parameters: [
+                      ...(design.parameters ?? []),
+                      { name: `param${(design.parameters?.length ?? 0) + 1}`, value: 10 },
+                    ],
+                  })
+                }
+              >
+                <Plus className="size-3" /> Add
+              </Button>
+            </div>
+            <ul className="space-y-1">
+              {(design.parameters ?? []).map((parameter, index) => (
+                <li key={parameter.name} className="flex items-center gap-1 text-xs">
+                  <Input
+                    aria-label="Parameter name"
+                    className="h-6 w-24 text-xs"
+                    defaultValue={parameter.name}
+                    onBlur={(event) => {
+                      const name = event.target.value.trim();
+                      if (!/^[A-Za-z_][A-Za-z0-9_]*$/.test(name)) return;
+                      applyDesign({
+                        ...design,
+                        parameters: (design.parameters ?? []).map((entry, i) =>
+                          i === index ? { ...entry, name } : entry,
+                        ),
+                      });
+                    }}
+                  />
+                  <Input
+                    aria-label={`Parameter ${parameter.name} value or expression`}
+                    className="h-6 flex-1 text-xs"
+                    defaultValue={parameter.expression ?? String(parameter.value)}
+                    onBlur={(event) => {
+                      const text = event.target.value.trim();
+                      const numeric = Number(text);
+                      applyDesign({
+                        ...design,
+                        parameters: (design.parameters ?? []).map((entry, i) =>
+                          i === index
+                            ? Number.isFinite(numeric) && text !== ''
+                              ? { ...entry, value: numeric, expression: undefined }
+                              : { ...entry, expression: text }
+                            : entry,
+                        ),
+                      });
+                    }}
+                  />
+                  <Button
+                    size="sm"
+                    variant="ghost"
+                    className="h-6 px-1"
+                    aria-label={`Delete parameter ${parameter.name}`}
+                    onClick={() =>
+                      applyDesign({
+                        ...design,
+                        parameters: (design.parameters ?? []).filter((_, i) => i !== index),
+                      })
+                    }
+                  >
+                    <Trash2 className="size-3" />
+                  </Button>
+                </li>
+              ))}
+            </ul>
+          </div>
         </div>
         <div>
           <div className="mb-1 text-xs font-medium text-muted-foreground">
@@ -865,6 +1277,8 @@ export function CadPanel() {
           <div className="space-y-1 text-xs text-muted-foreground">
             <div>Volume: {result.mass.volume.toFixed(1)} mm³</div>
             <div>Area: {result.mass.area.toFixed(1)} mm²</div>
+            <div>Inertia: {result.mass.inertia.map((v) => v.toExponential(2)).join(' / ')} mm⁵</div>
+            <div>Centroid: {result.mass.centroid.map((v) => v.toFixed(1)).join(', ')} mm</div>
             <div>
               Size:{' '}
               {result.mass.bbox.max

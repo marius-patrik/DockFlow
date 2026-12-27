@@ -2,6 +2,7 @@ import { TRPCError } from '@trpc/server';
 import { and, desc, eq } from 'drizzle-orm';
 import { z } from 'zod';
 import { cadDesigns } from '../db/schema';
+import { resolveDesignParameters } from '../lib/cad/resolve-design-parameters';
 import { solveSketch } from '../lib/cad/solve-sketch';
 import type {
   CadConstraint,
@@ -136,29 +137,127 @@ const constraintInput = z.discriminatedUnion('kind', [
     driven,
   }),
 ]);
+const featureId = z.string().min(1).max(100);
+const featureName = z.string().trim().min(1).max(200);
+const operation = z.enum(['new', 'join', 'cut', 'intersect']);
+const edgeSelector = z.enum(['all', 'vertical', 'horizontal']);
+const vec3 = z.tuple([num, num, num]);
+const solidBase = {
+  id: featureId,
+  name: featureName,
+  suppressed: z.boolean().optional(),
+  expressions: z.record(z.string().max(50), z.string().max(500)).optional(),
+};
 const featureInput = z.discriminatedUnion('kind', [
   z.object({
-    id: z.string().min(1).max(100),
+    id: featureId,
     kind: z.literal('sketch'),
-    name: z.string().trim().min(1).max(200),
+    name: featureName,
     plane: z.literal('XY'),
     entities: z.array(entityInput).max(10000),
     constraints: z.array(constraintInput).max(10000).optional(),
   }),
   z.object({
-    id: z.string().min(1).max(100),
+    ...solidBase,
     kind: z.literal('extrude'),
-    name: z.string().trim().min(1).max(200),
-    sketchId: z.string().min(1).max(100),
+    sketchId: featureId,
     depth: num.refine((value) => value !== 0, 'depth must be non-zero'),
-    operation: z.enum(['new', 'join', 'cut']),
-    suppressed: z.boolean().optional(),
+    extent: z.enum(['distance', 'symmetric', 'two-sided']).optional(),
+    depth2: num.optional(),
+    operation,
+  }),
+  z.object({
+    ...solidBase,
+    kind: z.literal('revolve'),
+    sketchId: featureId,
+    axis: z.enum(['x', 'y']),
+    angle: num,
+    operation,
+  }),
+  z.object({
+    ...solidBase,
+    kind: z.literal('primitive'),
+    shape: z.enum(['box', 'cylinder', 'sphere', 'cone', 'torus']),
+    size: vec3,
+    origin: vec3,
+    operation,
+  }),
+  z.object({ ...solidBase, kind: z.literal('fillet'), radius: num, edges: edgeSelector }),
+  z.object({
+    ...solidBase,
+    kind: z.literal('chamfer'),
+    distance: num,
+    distance2: num.optional(),
+    edges: edgeSelector,
+  }),
+  z.object({
+    ...solidBase,
+    kind: z.literal('shell'),
+    thickness: num,
+    direction: z.enum(['inside', 'outside']).optional(),
+    openFaces: z.enum(['top', 'bottom', 'top-bottom', 'none']),
+  }),
+  z.object({ ...solidBase, kind: z.literal('draft'), angle: num }),
+  z.object({
+    ...solidBase,
+    kind: z.literal('hole'),
+    position: z.tuple([num, num]),
+    diameter: num,
+    depth: num,
+    throughAll: z.boolean().optional(),
+    holeType: z.enum(['simple', 'counterbore', 'countersink']),
+    counterboreDiameter: num.optional(),
+    counterboreDepth: num.optional(),
+    countersinkDiameter: num.optional(),
+    countersinkAngle: num.optional(),
+    drillPointAngle: num.optional(),
+  }),
+  z.object({
+    ...solidBase,
+    kind: z.literal('mirror'),
+    plane: z.enum(['XY', 'XZ', 'YZ']),
+    offset: num,
+    operation,
+  }),
+  z.object({
+    ...solidBase,
+    kind: z.literal('pattern'),
+    patternType: z.enum(['rectangular', 'circular']),
+    counts: z.tuple([z.number().int(), z.number().int(), z.number().int()]).optional(),
+    spacing: vec3.optional(),
+    count: z.number().int().optional(),
+    totalAngle: num.optional(),
+    axis: z.enum(['x', 'y', 'z']).optional(),
+    suppressedInstances: z.array(z.number().int().min(0).max(100000)).max(10000).optional(),
+  }),
+  z.object({ ...solidBase, kind: z.literal('scale'), factors: vec3, origin: vec3 }),
+  z.object({
+    ...solidBase,
+    kind: z.literal('move'),
+    translation: vec3,
+    rotationAxis: z.enum(['x', 'y', 'z']).optional(),
+    rotationAngle: num.optional(),
+    copy: z.boolean().optional(),
   }),
 ]);
 const designInput = z
   .object({
     version: z.literal(1),
     units: z.literal('mm'),
+    parameters: z
+      .array(
+        z.object({
+          name: z
+            .string()
+            .regex(/^[A-Za-z_][A-Za-z0-9_]*$/, 'parameter name must be an identifier')
+            .max(100),
+          value: num,
+          expression: z.string().max(500).optional(),
+          comment: z.string().max(500).optional(),
+        }),
+      )
+      .max(1000)
+      .optional(),
     features: z.array(featureInput).max(1000),
   })
   .refine((doc) => Buffer.byteLength(JSON.stringify(doc), 'utf8') <= MAX_DOCUMENT_BYTES, {
@@ -197,10 +296,19 @@ async function kernel<T>(request: Record<string, unknown>): Promise<T> {
  * dimensions drive the solid. A conflicting sketch is a named error
  * listing the offending constraints; redundant constraints solve fine.
  */
-function solveDesignSketches(document: CadDesign): CadDesign {
+function prepareDesign(document: CadDesign): CadDesign {
+  let resolved: CadDesign;
+  try {
+    resolved = resolveDesignParameters(document);
+  } catch (error) {
+    throw new TRPCError({
+      code: 'BAD_REQUEST',
+      message: error instanceof Error ? error.message : 'CAD parameter error',
+    });
+  }
   return {
-    ...document,
-    features: document.features.map((feature) => {
+    ...resolved,
+    features: resolved.features.map((feature) => {
       if (feature.kind !== 'sketch' || !feature.constraints?.length) return feature;
       const result = solveSketch(feature.entities, feature.constraints as CadConstraint[]);
       if (!result.solved) {
@@ -319,7 +427,7 @@ export const cadRouter = t.router({
     .mutation(async ({ input }) =>
       kernel<CadRecomputeResult>({
         op: 'recompute',
-        design: solveDesignSketches(input.document as CadDesign),
+        design: prepareDesign(input.document as CadDesign),
       }),
     ),
   exportStep: protectedProcedure
@@ -327,7 +435,7 @@ export const cadRouter = t.router({
     .mutation(async ({ input }) =>
       kernel<{ dataBase64: string; mass: CadMassProperties }>({
         op: 'exportStep',
-        design: solveDesignSketches(input.document as CadDesign),
+        design: prepareDesign(input.document as CadDesign),
       }),
     ),
   importStep: protectedProcedure
