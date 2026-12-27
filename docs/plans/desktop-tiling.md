@@ -196,5 +196,15 @@ groups/floating/serialisation compatibility; a WM library for floating
    activation, forward branch truncates, closed panels skipped/
    pruned) navigable with `window.focus-back`/`-forward`
    (mod+alt+, / .).
-10. Next: multi-monitor/Tauri native window parity when desktop
+10. **This slice**: modal move/resize modes (`window-mode.ts`) —
+    i3-style keyboard modes (`window.move-mode` mod+alt+shift+m,
+    `window.resize-mode` mod+alt+shift+r, rebindable): arrows/hjkl
+    nudge repeatedly (fine 16px, Shift coarse 64px), Tab switches
+    move<->resize, Enter/Escape exits, other keys swallowed while
+    the mode owns the keyboard; move translates floating windows
+    and swaps tiled windows with the directional neighbour (peers,
+    same gesture), resize grows floating rect / tiled split. Mode
+    follows its window if focus drifts, exits if it closes; badge
+    indicator while active, EN/CS/SK. Transient state, not persisted.
+11. Next: multi-monitor/Tauri native window parity when desktop
     build lands.

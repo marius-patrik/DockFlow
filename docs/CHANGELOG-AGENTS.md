@@ -4882,3 +4882,11 @@ Older entries: `docs/maintenance-log-archive.md`.
   window-manager 4 new tests (48/48). Client-only.
 
 - 2026-12-27: Desktop tiling slice 9 focus policy + history (`focus-policy.ts`): `general.windowFocusMode` click|sloppy|strict + `general.windowAutoRaiseDelayMs`, hover wiring in layout.ts (drag never steals, strict clears, autoraise cancellable), focus history cap 50 with back/forward commands mod+alt+,/. , overview picker EN/CS/SK, settings.json + defaults + theme-managed keys; unit tests 4 new.
+
+- 2026-12-27: Desktop tiling slice 10 modal move/resize modes
+  (`window-mode.ts`): `window.move-mode` mod+alt+shift+m /
+  `window.resize-mode` mod+alt+shift+r, arrows/hjkl fine 16px /
+  Shift coarse 64px, Tab switches kind, Enter/Escape exits, junk
+  swallowed, badge indicator EN/CS/SK; move swaps tiled / translates
+  floating, mode follows its window; unit tests 3 new (55/55).
+  Client-only.
