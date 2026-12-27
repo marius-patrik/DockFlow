@@ -2,6 +2,7 @@ import { useMutation, useQuery } from '@tanstack/react-query';
 import { cn } from 'cn';
 import { ChevronDown, ChevronRight, ShieldAlert, ShieldCheck } from 'lucide-react';
 import { useState } from 'react';
+import { useTranslation } from 'react-i18next';
 import { PanelError } from '@/components/PanelStates';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
@@ -18,7 +19,12 @@ import { Textarea } from '@/components/ui/textarea';
 import { toast } from '@/components/ui/toast';
 import { useTRPC } from '@/lib/trpc';
 import { BypassRequestsSection, CodeqlSection, DependenciesSection } from './security-dependencies';
-import { AdvisoriesSection, SecurityPolicySection } from './security-sections';
+import {
+  AdvisoriesSection,
+  SecurityPolicySection,
+  securitySeverityLabel,
+  securityStateLabel,
+} from './security-sections';
 import {
   githubErrorToast,
   relativeTime,
@@ -31,31 +37,31 @@ import {
 type AlertKind = 'dependabot' | 'code-scanning' | 'secret-scanning';
 type AlertState = 'open' | 'dismissed' | 'fixed' | 'resolved' | 'all';
 
-const KIND_LABELS: Record<AlertKind, string> = {
+const KIND_KEYS: Record<AlertKind, string> = {
   dependabot: 'Dependabot',
-  'code-scanning': 'Code scanning',
-  'secret-scanning': 'Secret scanning',
+  'code-scanning': 'repository.security.kindCodeScanning',
+  'secret-scanning': 'repository.security.kindSecretScanning',
 };
 
 /** Dismissal reasons GitHub accepts per alert kind. */
 const DISMISS_REASONS: Record<AlertKind, Array<[string, string]>> = {
   dependabot: [
-    ['fix_started', 'Fix started'],
-    ['inaccurate', 'Inaccurate'],
-    ['no_bandwidth', 'No bandwidth'],
-    ['not_used', 'Not used'],
-    ['tolerable_risk', 'Tolerable risk'],
+    ['fix_started', 'repository.security.reasonFixStarted'],
+    ['inaccurate', 'repository.security.reasonInaccurate'],
+    ['no_bandwidth', 'repository.security.reasonNoBandwidth'],
+    ['not_used', 'repository.security.reasonNotUsed'],
+    ['tolerable_risk', 'repository.security.reasonTolerableRisk'],
   ],
   'code-scanning': [
-    ['wont_fix', "Won't fix"],
-    ['false_positive', 'False positive'],
-    ['used_in_tests', 'Used in tests'],
+    ['wont_fix', 'repository.security.reasonWontFix'],
+    ['false_positive', 'repository.security.reasonFalsePositive'],
+    ['used_in_tests', 'repository.security.reasonUsedInTests'],
   ],
   'secret-scanning': [
-    ['false_positive', 'False positive'],
-    ['wont_fix', "Won't fix"],
-    ['revoked', 'Revoked'],
-    ['used_in_tests', 'Used in tests'],
+    ['false_positive', 'repository.security.reasonFalsePositive'],
+    ['wont_fix', 'repository.security.reasonWontFix'],
+    ['revoked', 'repository.security.reasonRevoked'],
+    ['used_in_tests', 'repository.security.reasonUsedInTests'],
   ],
 };
 
@@ -82,6 +88,9 @@ function detailText(detail: unknown): string {
 }
 
 function SecurityAlertsSection({ fullName }: { fullName: string }) {
+  const { t } = useTranslation();
+  const kindLabel = (value: AlertKind) =>
+    value === 'dependabot' ? 'Dependabot' : t(KIND_KEYS[value]);
   const trpc = useTRPC();
   const invalidate = useInvalidateGitHub();
   const { owner, repo } = splitRepo(fullName);
@@ -102,13 +111,13 @@ function SecurityAlertsSection({ fullName }: { fullName: string }) {
   const dismiss = useMutation(
     trpc.integrations.githubDismissSecurityAlert.mutationOptions({
       onSuccess: () => {
-        toast.add({ title: 'Alert dismissed' });
+        toast.add({ title: t('repository.security.alertDismissed') });
         setDismissing(null);
         setReason('');
         setComment('');
         invalidate();
       },
-      onError: githubErrorToast('Could not dismiss alert'),
+      onError: githubErrorToast(t('repository.security.couldNotDismissAlert')),
     }),
   );
 
@@ -116,11 +125,11 @@ function SecurityAlertsSection({ fullName }: { fullName: string }) {
     <div className="flex min-h-0 min-w-0 flex-1 flex-col">
       <div className="flex flex-wrap items-center gap-2 px-3 pt-2">
         <ToggleChips
-          ariaLabel="Alert kind"
+          ariaLabel={t('repository.security.alertKind')}
           options={[
-            ['dependabot', KIND_LABELS.dependabot],
-            ['code-scanning', KIND_LABELS['code-scanning']],
-            ['secret-scanning', KIND_LABELS['secret-scanning']],
+            ['dependabot', kindLabel('dependabot')],
+            ['code-scanning', kindLabel('code-scanning')],
+            ['secret-scanning', kindLabel('secret-scanning')],
           ]}
           value={kind}
           onChange={(next) => {
@@ -130,21 +139,21 @@ function SecurityAlertsSection({ fullName }: { fullName: string }) {
           }}
         />
         <select
-          aria-label="Alert state"
+          aria-label={t('repository.security.alertState')}
           className={cn(selectClassName, 'ml-auto')}
           value={state}
           onChange={(event) => setState(event.target.value as AlertState)}
         >
-          <option value="open">Open</option>
+          <option value="open">{t('repository.security.stateOpen')}</option>
           {kind === 'secret-scanning' ? (
-            <option value="resolved">Resolved</option>
+            <option value="resolved">{t('repository.security.stateResolved')}</option>
           ) : (
             <>
-              <option value="dismissed">Dismissed</option>
-              <option value="fixed">Fixed</option>
+              <option value="dismissed">{t('repository.security.stateDismissed')}</option>
+              <option value="fixed">{t('repository.security.stateFixed')}</option>
             </>
           )}
-          <option value="all">All states</option>
+          <option value="all">{t('repository.security.stateAll')}</option>
         </select>
       </div>
       <ScrollArea className="min-h-0 min-w-0 flex-1">
@@ -153,31 +162,37 @@ function SecurityAlertsSection({ fullName }: { fullName: string }) {
             <Skeleton className="h-24 w-full" />
           ) : alerts.isError ? (
             <PanelError
-              title={`Could not load ${KIND_LABELS[kind]} alerts`}
+              title={t('repository.security.couldNotLoadAlerts', { kind: kindLabel(kind) })}
               error={alerts.error}
               onRetry={() => void alerts.refetch()}
             />
           ) : alerts.data.unavailable ? (
             <div className="grid justify-items-start gap-1 px-2 py-3">
               <ShieldAlert className="size-5 text-muted-foreground" />
-              <p className="text-sm font-medium">{KIND_LABELS[kind]} is not available here</p>
+              <p className="text-sm font-medium">
+                {t('repository.security.kindNotAvailable', { kind: kindLabel(kind) })}
+              </p>
               <p className="max-w-md text-sm text-muted-foreground">
                 {typeof alerts.data.unavailable === 'string'
                   ? alerts.data.unavailable
-                  : `${KIND_LABELS[kind]} alerts need the feature enabled for this repository, and access to its security alerts.`}
+                  : t('repository.security.kindUnavailableDetail', { kind: kindLabel(kind) })}
               </p>
             </div>
           ) : alerts.data.items.length === 0 ? (
             <div className="grid justify-items-start gap-1 px-2 py-3">
               <ShieldCheck className="size-5 text-success" />
               <p className="text-sm font-medium">
-                No {state === 'all' ? '' : `${state} `}
-                {KIND_LABELS[kind]} alerts
+                {state === 'all'
+                  ? t('repository.security.noAlerts', { kind: kindLabel(kind) })
+                  : t('repository.security.noAlertsInState', {
+                      state: securityStateLabel(t, state).toLowerCase(),
+                      kind: kindLabel(kind),
+                    })}
               </p>
               <p className="text-sm text-muted-foreground">
                 {state === 'open'
-                  ? 'Nothing needs attention right now.'
-                  : 'Try another state or alert kind.'}
+                  ? t('repository.security.nothingNeedsAttention')
+                  : t('repository.security.tryAnotherState')}
               </p>
             </div>
           ) : (
@@ -200,18 +215,22 @@ function SecurityAlertsSection({ fullName }: { fullName: string }) {
                     <span className="min-w-0 flex-1">
                       <span className="flex flex-wrap items-center gap-2">
                         <span className="min-w-0 truncate text-sm font-medium">
-                          {alert.summary || `Alert #${alert.number}`}
+                          {alert.summary ||
+                            t('repository.security.alertNumber', { number: alert.number })}
                         </span>
                         {alert.severity ? (
                           <Badge variant="outline" className={severityClass(alert.severity)}>
-                            {alert.severity}
+                            {securitySeverityLabel(t, alert.severity)}
                           </Badge>
                         ) : null}
-                        <Badge variant="secondary">{alert.state}</Badge>
+                        <Badge variant="secondary">{securityStateLabel(t, alert.state)}</Badge>
                       </span>
                       <span className="text-xs text-muted-foreground">
-                        #{alert.number} · opened {relativeTime(alert.createdAt)} · updated{' '}
-                        {relativeTime(alert.updatedAt)}
+                        {t('repository.security.openedUpdated', {
+                          number: alert.number,
+                          opened: relativeTime(alert.createdAt),
+                          updated: relativeTime(alert.updatedAt),
+                        })}
                       </span>
                     </span>
                   </button>
@@ -227,7 +246,7 @@ function SecurityAlertsSection({ fullName }: { fullName: string }) {
                         )
                       ) : (
                         <p className="text-sm text-muted-foreground">
-                          No further detail from GitHub for this alert.
+                          {t('repository.security.noFurtherDetail')}
                         </p>
                       )}
                       {alert.state === 'open' ? (
@@ -242,7 +261,7 @@ function SecurityAlertsSection({ fullName }: { fullName: string }) {
                               setComment('');
                             }}
                           >
-                            Dismiss alert…
+                            {t('repository.security.dismissAlertEllipsis')}
                           </Button>
                         </span>
                       ) : null}
@@ -259,21 +278,24 @@ function SecurityAlertsSection({ fullName }: { fullName: string }) {
         <DialogContent className="max-w-md">
           <DialogHeader>
             <DialogTitle>
-              Dismiss {KIND_LABELS[kind]} alert #{dismissing}
+              {t('repository.security.dismissAlertTitle', {
+                kind: kindLabel(kind),
+                number: dismissing,
+              })}
             </DialogTitle>
           </DialogHeader>
           <div className="grid gap-2">
             <label className="grid gap-1 text-xs text-muted-foreground">
-              Reason
+              {t('repository.security.reason')}
               <select
-                aria-label="Dismissal reason"
+                aria-label={t('repository.security.dismissalReason')}
                 className={cn(selectClassName, 'h-8')}
                 value={reason}
                 onChange={(event) => setReason(event.target.value)}
               >
                 {DISMISS_REASONS[kind].map(([value, label]) => (
                   <option key={value} value={value}>
-                    {label}
+                    {t(label)}
                   </option>
                 ))}
               </select>
@@ -281,14 +303,14 @@ function SecurityAlertsSection({ fullName }: { fullName: string }) {
             <Textarea
               value={comment}
               onChange={(event) => setComment(event.target.value)}
-              placeholder="Comment (optional)"
-              aria-label="Dismissal comment"
+              placeholder={t('repository.security.commentOptional')}
+              aria-label={t('repository.security.dismissalComment')}
               rows={3}
             />
           </div>
           <DialogFooter>
             <Button variant="outline" onClick={() => setDismissing(null)}>
-              Cancel
+              {t('repository.cancel')}
             </Button>
             <Button
               variant="destructive"
@@ -305,7 +327,9 @@ function SecurityAlertsSection({ fullName }: { fullName: string }) {
                 })
               }
             >
-              {dismiss.isPending ? 'Dismissing…' : 'Dismiss alert'}
+              {dismiss.isPending
+                ? t('repository.security.dismissing')
+                : t('repository.security.dismissAlert')}
             </Button>
           </DialogFooter>
         </DialogContent>
@@ -318,19 +342,20 @@ type SecuritySection = 'alerts' | 'policy' | 'advisories' | 'dependencies' | 'co
 
 /** Security tab: alerts plus policy/advisories/dependencies/CodeQL/bypass (slice 12). */
 export function SecurityTab({ fullName }: { fullName: string }) {
+  const { t } = useTranslation();
   const [section, setSection] = useState<SecuritySection>('alerts');
   return (
     <div className="flex min-h-0 min-w-0 flex-1 flex-col">
       <div className="flex flex-wrap items-center gap-2 px-3 pt-2">
         <ToggleChips
-          ariaLabel="Security section"
+          ariaLabel={t('repository.security.section')}
           options={[
-            ['alerts', 'Alerts'],
-            ['policy', 'Policy'],
-            ['advisories', 'Advisories'],
-            ['dependencies', 'Dependencies'],
+            ['alerts', t('repository.security.sectionAlerts')],
+            ['policy', t('repository.security.sectionPolicy')],
+            ['advisories', t('repository.security.sectionAdvisories')],
+            ['dependencies', t('repository.security.sectionDependencies')],
             ['codeql', 'CodeQL'],
-            ['bypass', 'Bypass requests'],
+            ['bypass', t('repository.security.sectionBypass')],
           ]}
           value={section}
           onChange={setSection}

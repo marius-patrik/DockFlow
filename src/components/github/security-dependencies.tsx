@@ -2,6 +2,7 @@ import { useMutation, useQuery } from '@tanstack/react-query';
 import { cn } from 'cn';
 import { ShieldCheck } from 'lucide-react';
 import { useEffect, useState } from 'react';
+import { useTranslation } from 'react-i18next';
 import { PanelError } from '@/components/PanelStates';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
@@ -13,6 +14,8 @@ import { defaultDependabotConfig, validateDependabotConfig } from '@/lib/github-
 import { useTRPC } from '@/lib/trpc';
 import {
   SecuritySectionScroll as SectionScroll,
+  securitySeverityLabel,
+  securityStateLabel,
   SecurityUnavailable as Unavailable,
 } from './security-sections';
 import {
@@ -33,6 +36,7 @@ import {
  */
 
 export function DependenciesSection({ fullName }: { fullName: string }) {
+  const { t } = useTranslation();
   const trpc = useTRPC();
   const invalidate = useInvalidateGitHub();
   const { owner, repo } = splitRepo(fullName);
@@ -60,11 +64,11 @@ export function DependenciesSection({ fullName }: { fullName: string }) {
   const saveConfig = useMutation(
     trpc.integrations.githubSaveDependabotConfig.mutationOptions({
       onSuccess: () => {
-        toast.add({ title: 'Dependabot config saved' });
+        toast.add({ title: t('repository.security.dependabotConfigSaved') });
         setConfigEditing(false);
         invalidate();
       },
-      onError: githubErrorToast('Could not save Dependabot config'),
+      onError: githubErrorToast(t('repository.security.couldNotSaveDependabotConfig')),
     }),
   );
   const problems = validateDependabotConfig(configDraft);
@@ -78,34 +82,38 @@ export function DependenciesSection({ fullName }: { fullName: string }) {
   return (
     <SectionScroll>
       <SettingsSection
-        title="Dependency graph"
-        description="Packages GitHub detected from manifests and lockfiles (SPDX SBOM)."
+        title={t('repository.security.dependencyGraph')}
+        description={t('repository.security.dependencyGraphDescription')}
       >
         {graph.isPending ? (
           <Skeleton className="h-24 w-full" />
         ) : graph.isError ? (
           <PanelError
-            title="Could not load the dependency graph"
+            title={t('repository.security.couldNotLoadDependencyGraph')}
             error={graph.error}
             onRetry={() => void graph.refetch()}
           />
         ) : graph.data.unavailable || !graph.data.graph ? (
           <Unavailable
-            title="Dependency graph is not available here"
-            detail={graph.data.unavailable ?? 'Enable the dependency graph for this repository.'}
+            title={t('repository.security.dependencyGraphNotAvailable')}
+            detail={graph.data.unavailable ?? t('repository.security.enableDependencyGraph')}
           />
         ) : (
           <>
             <div className="flex flex-wrap items-center gap-2">
-              <Badge variant="secondary">{graph.data.graph.total} packages</Badge>
+              <Badge variant="secondary">
+                {t('repository.security.packagesCount', { count: graph.data.graph.total })}
+              </Badge>
               {graph.data.graph.truncated ? (
                 <span className="text-xs text-muted-foreground">
-                  Showing the first {graph.data.graph.packages.length}.
+                  {t('repository.security.showingFirst', {
+                    count: graph.data.graph.packages.length,
+                  })}
                 </span>
               ) : null}
               <Input
-                aria-label="Filter packages"
-                placeholder="Filter packages…"
+                aria-label={t('repository.security.filterPackages')}
+                placeholder={t('repository.security.filterPackagesPlaceholder')}
                 className="ml-auto w-52"
                 value={search}
                 onChange={(event) => setSearch(event.target.value)}
@@ -123,28 +131,30 @@ export function DependenciesSection({ fullName }: { fullName: string }) {
                 </div>
               ))}
               {packages.length === 0 ? (
-                <p className="px-2 py-2 text-sm text-muted-foreground">No packages match.</p>
+                <p className="px-2 py-2 text-sm text-muted-foreground">
+                  {t('repository.security.noPackagesMatch')}
+                </p>
               ) : null}
             </div>
           </>
         )}
       </SettingsSection>
       <SettingsSection
-        title="Dependency review"
-        description="Dependency changes between two refs, with known vulnerabilities flagged."
+        title={t('repository.security.dependencyReview')}
+        description={t('repository.security.dependencyReviewDescription')}
       >
         <div className="flex flex-wrap items-center gap-2">
           <Input
-            aria-label="Base ref"
-            placeholder="Base ref"
+            aria-label={t('repository.security.baseRef')}
+            placeholder={t('repository.security.baseRef')}
             className="w-40"
             value={base}
             onChange={(event) => setBase(event.target.value)}
           />
           <span className="text-xs text-muted-foreground">…</span>
           <Input
-            aria-label="Head ref"
-            placeholder="Head ref"
+            aria-label={t('repository.security.headRef')}
+            placeholder={t('repository.security.headRef')}
             className="w-40"
             value={head}
             onChange={(event) => setHead(event.target.value)}
@@ -154,12 +164,14 @@ export function DependenciesSection({ fullName }: { fullName: string }) {
             disabled={!base.trim() || !head.trim() || review.isFetching}
             onClick={() => setReviewRange(`${base.trim()}...${head.trim()}`)}
           >
-            {review.isFetching ? 'Reviewing…' : 'Review'}
+            {review.isFetching
+              ? t('repository.security.reviewing')
+              : t('repository.security.review')}
           </Button>
         </div>
         {reviewRange && review.isError ? (
           <PanelError
-            title="Dependency review failed"
+            title={t('repository.security.dependencyReviewFailed')}
             error={review.error}
             onRetry={() => void review.refetch()}
           />
@@ -168,10 +180,14 @@ export function DependenciesSection({ fullName }: { fullName: string }) {
         ) : reviewRange && review.data?.review ? (
           <>
             <p className="text-sm">
-              {review.data.review.summary.added} added · {review.data.review.summary.removed}{' '}
-              removed
+              {t('repository.security.reviewSummary', {
+                added: review.data.review.summary.added,
+                removed: review.data.review.summary.removed,
+              })}
               {review.data.review.summary.vulnerable
-                ? ` · ${review.data.review.summary.vulnerable} with known vulnerabilities`
+                ? t('repository.security.reviewVulnerable', {
+                    count: review.data.review.summary.vulnerable,
+                  })
                 : ''}
             </p>
             <div className="grid max-h-56 gap-0.5 overflow-auto">
@@ -181,21 +197,27 @@ export function DependenciesSection({ fullName }: { fullName: string }) {
                   className="flex min-w-0 items-center gap-2 rounded-md px-2 py-1 text-sm hover:bg-accent"
                 >
                   <Badge variant={change.changeType === 'added' ? 'secondary' : 'outline'}>
-                    {change.changeType}
+                    {change.changeType === 'added'
+                      ? t('repository.security.changeAdded')
+                      : change.changeType === 'removed'
+                        ? t('repository.security.changeRemoved')
+                        : change.changeType}
                   </Badge>
                   <span className="min-w-0 flex-1 truncate">
                     {change.name} <span className="text-muted-foreground">{change.version}</span>
                   </span>
                   {change.vulnerabilities.map((vuln) => (
                     <Badge key={vuln.advisoryGhsaId ?? vuln.advisorySummary} variant="outline">
-                      {vuln.severity || 'vulnerable'}
+                      {vuln.severity
+                        ? securitySeverityLabel(t, vuln.severity)
+                        : t('repository.security.vulnerable')}
                     </Badge>
                   ))}
                 </div>
               ))}
               {review.data.review.changes.length === 0 ? (
                 <p className="px-2 py-2 text-sm text-muted-foreground">
-                  No dependency changes between these refs.
+                  {t('repository.security.noDependencyChanges')}
                 </p>
               ) : null}
             </div>
@@ -203,14 +225,14 @@ export function DependenciesSection({ fullName }: { fullName: string }) {
         ) : null}
       </SettingsSection>
       <SettingsSection
-        title="Dependabot version updates"
-        description=".github/dependabot.yml — scheduled dependency update pull requests."
+        title={t('repository.security.dependabotUpdates')}
+        description={t('repository.security.dependabotUpdatesDescription')}
       >
         {config.isPending ? (
           <Skeleton className="h-24 w-full" />
         ) : config.isError ? (
           <PanelError
-            title="Could not load the Dependabot config"
+            title={t('repository.security.couldNotLoadDependabotConfig')}
             error={config.error}
             onRetry={() => void config.refetch()}
           />
@@ -218,11 +240,11 @@ export function DependenciesSection({ fullName }: { fullName: string }) {
           <>
             {!config.data.config ? (
               <p className="text-sm text-muted-foreground">
-                No config yet — the starter below watches GitHub Actions weekly.
+                {t('repository.security.noDependabotConfig')}
               </p>
             ) : null}
             <Textarea
-              aria-label="Dependabot config YAML"
+              aria-label={t('repository.security.dependabotConfigYaml')}
               value={configDraft}
               onChange={(event) => setConfigDraft(event.target.value)}
               rows={10}
@@ -236,7 +258,7 @@ export function DependenciesSection({ fullName }: { fullName: string }) {
             <div className="flex justify-end gap-2">
               {config.data.config ? (
                 <Button size="sm" variant="outline" onClick={() => setConfigEditing(false)}>
-                  Cancel
+                  {t('repository.cancel')}
                 </Button>
               ) : null}
               <Button
@@ -252,10 +274,10 @@ export function DependenciesSection({ fullName }: { fullName: string }) {
                 }
               >
                 {saveConfig.isPending
-                  ? 'Saving…'
+                  ? t('repository.saving')
                   : config.data.config
-                    ? 'Save config'
-                    : 'Create config'}
+                    ? t('repository.security.saveConfig')
+                    : t('repository.security.createConfig')}
               </Button>
             </div>
           </>
@@ -271,7 +293,7 @@ export function DependenciesSection({ fullName }: { fullName: string }) {
             ))}
             <div className="flex justify-end">
               <Button size="sm" variant="outline" onClick={() => setConfigEditing(true)}>
-                Edit config…
+                {t('repository.security.editConfig')}
               </Button>
             </div>
           </>
@@ -282,6 +304,7 @@ export function DependenciesSection({ fullName }: { fullName: string }) {
 }
 
 export function CodeqlSection({ fullName }: { fullName: string }) {
+  const { t } = useTranslation();
   const trpc = useTRPC();
   const invalidate = useInvalidateGitHub();
   const { owner, repo } = splitRepo(fullName);
@@ -302,44 +325,44 @@ export function CodeqlSection({ fullName }: { fullName: string }) {
         toast.add({
           title:
             variables.state === 'configured'
-              ? 'CodeQL default setup enabled'
-              : 'CodeQL default setup disabled',
+              ? t('repository.security.codeqlEnabled')
+              : t('repository.security.codeqlDisabled'),
         });
         invalidate();
       },
-      onError: githubErrorToast('Could not update CodeQL setup'),
+      onError: githubErrorToast(t('repository.security.couldNotUpdateCodeql')),
     }),
   );
 
   return (
     <SectionScroll>
       <SettingsSection
-        title="CodeQL default setup"
-        description="GitHub-managed code scanning without a workflow file to maintain."
+        title={t('repository.security.codeqlSetup')}
+        description={t('repository.security.codeqlDescription')}
       >
         {query.isPending ? (
           <Skeleton className="h-24 w-full" />
         ) : query.isError ? (
           <PanelError
-            title="Could not load CodeQL setup"
+            title={t('repository.security.couldNotLoadCodeql')}
             error={query.error}
             onRetry={() => void query.refetch()}
           />
         ) : query.data.unavailable || !query.data.setup ? (
           <Unavailable
-            title="CodeQL setup is not available here"
-            detail={
-              query.data.unavailable ?? 'Code scanning needs admin access to this repository.'
-            }
+            title={t('repository.security.codeqlNotAvailable')}
+            detail={query.data.unavailable ?? t('repository.security.codeqlNeedsAdmin')}
           />
         ) : (
           <>
             <ToggleRow
-              label="Default setup"
+              label={t('repository.security.defaultSetup')}
               description={
                 query.data.setup.languages.length
-                  ? `Languages: ${query.data.setup.languages.join(', ')}${query.data.setup.schedule ? ` · ${query.data.setup.schedule}` : ''}`
-                  : 'Languages are detected automatically.'
+                  ? `${t('repository.security.languagesList', {
+                      languages: query.data.setup.languages.join(', '),
+                    })}${query.data.setup.schedule ? ` · ${query.data.setup.schedule}` : ''}`
+                  : t('repository.security.languagesDetected')
               }
               checked={query.data.setup.state === 'configured'}
               disabled={update.isPending}
@@ -355,29 +378,31 @@ export function CodeqlSection({ fullName }: { fullName: string }) {
             />
             <div className="flex flex-wrap items-center gap-3">
               <label className="flex items-center gap-2 text-xs text-muted-foreground">
-                Query suite
+                {t('repository.security.querySuite')}
                 <select
-                  aria-label="Query suite"
+                  aria-label={t('repository.security.querySuite')}
                   className={selectClassName}
                   value={querySuite}
                   onChange={(event) => setQuerySuite(event.target.value as 'default' | 'extended')}
                 >
-                  <option value="default">Default</option>
-                  <option value="extended">Extended (more queries)</option>
+                  <option value="default">{t('repository.security.querySuiteDefault')}</option>
+                  <option value="extended">{t('repository.security.querySuiteExtended')}</option>
                 </select>
               </label>
               <label className="flex items-center gap-2 text-xs text-muted-foreground">
-                Threat model
+                {t('repository.security.threatModel')}
                 <select
-                  aria-label="Threat model"
+                  aria-label={t('repository.security.threatModel')}
                   className={selectClassName}
                   value={threatModel}
                   onChange={(event) =>
                     setThreatModel(event.target.value as 'remote' | 'remote_and_local')
                   }
                 >
-                  <option value="remote">Remote sources only</option>
-                  <option value="remote_and_local">Remote + local sources</option>
+                  <option value="remote">{t('repository.security.threatRemote')}</option>
+                  <option value="remote_and_local">
+                    {t('repository.security.threatRemoteLocal')}
+                  </option>
                 </select>
               </label>
               <Button
@@ -388,12 +413,14 @@ export function CodeqlSection({ fullName }: { fullName: string }) {
                   update.mutate({ owner, repo, state: 'configured', querySuite, threatModel })
                 }
               >
-                Apply options
+                {t('repository.security.applyOptions')}
               </Button>
             </div>
             {query.data.setup.updatedAt ? (
               <p className="text-xs text-muted-foreground">
-                Last updated {relativeTime(query.data.setup.updatedAt)}
+                {t('repository.security.lastUpdated', {
+                  time: relativeTime(query.data.setup.updatedAt),
+                })}
               </p>
             ) : null}
           </>
@@ -406,6 +433,7 @@ export function CodeqlSection({ fullName }: { fullName: string }) {
 type BypassStatusFilter = 'all' | 'open' | 'approved' | 'denied' | 'expired';
 
 export function BypassRequestsSection({ fullName }: { fullName: string }) {
+  const { t } = useTranslation();
   const trpc = useTRPC();
   const invalidate = useInvalidateGitHub();
   const { owner, repo } = splitRepo(fullName);
@@ -423,13 +451,16 @@ export function BypassRequestsSection({ fullName }: { fullName: string }) {
     trpc.integrations.githubReviewBypassRequest.mutationOptions({
       onSuccess: (_data, variables) => {
         toast.add({
-          title: variables.decision === 'approve' ? 'Bypass approved' : 'Bypass denied',
+          title:
+            variables.decision === 'approve'
+              ? t('repository.security.bypassApproved')
+              : t('repository.security.bypassDenied'),
         });
         setReviewing(null);
         setMessage('');
         invalidate();
       },
-      onError: githubErrorToast('Could not review bypass request'),
+      onError: githubErrorToast(t('repository.security.couldNotReviewBypass')),
     }),
   );
 
@@ -437,40 +468,44 @@ export function BypassRequestsSection({ fullName }: { fullName: string }) {
     <SectionScroll>
       <div className="flex flex-wrap items-center gap-2">
         <ToggleChips
-          ariaLabel="Bypass request status"
+          ariaLabel={t('repository.security.bypassStatus')}
           options={[
-            ['open', 'Open'],
-            ['approved', 'Approved'],
-            ['denied', 'Denied'],
-            ['expired', 'Expired'],
-            ['all', 'All'],
+            ['open', t('repository.security.stateOpen')],
+            ['approved', t('repository.security.stateApproved')],
+            ['denied', t('repository.security.stateDenied')],
+            ['expired', t('repository.security.stateExpired')],
+            ['all', t('repository.security.stateAllShort')],
           ]}
           value={status}
           onChange={setStatus}
         />
-        <span className="text-xs text-muted-foreground">
-          Delegated push-protection bypass requests awaiting a reviewer.
-        </span>
+        <span className="text-xs text-muted-foreground">{t('repository.security.bypassHint')}</span>
       </div>
       {query.isPending ? (
         <Skeleton className="h-32 w-full" />
       ) : query.isError ? (
         <PanelError
-          title="Could not load bypass requests"
+          title={t('repository.security.couldNotLoadBypass')}
           error={query.error}
           onRetry={() => void query.refetch()}
         />
       ) : query.data.unavailable ? (
         <Unavailable
-          title="Bypass requests are not available here"
+          title={t('repository.security.bypassNotAvailable')}
           detail={query.data.unavailable}
         />
       ) : query.data.items.length === 0 ? (
         <div className="grid justify-items-start gap-1 px-2 py-3">
           <ShieldCheck className="size-5 text-success" />
-          <p className="text-sm font-medium">No {status === 'all' ? '' : `${status} `}requests</p>
+          <p className="text-sm font-medium">
+            {status === 'all'
+              ? t('repository.security.noRequests')
+              : t('repository.security.noRequestsInState', {
+                  state: securityStateLabel(t, status).toLowerCase(),
+                })}
+          </p>
           <p className="text-sm text-muted-foreground">
-            Requests appear when delegated bypass is enabled and a push is blocked.
+            {t('repository.security.bypassEmptyHint')}
           </p>
         </div>
       ) : (
@@ -484,7 +519,7 @@ export function BypassRequestsSection({ fullName }: { fullName: string }) {
                 <span className="text-sm font-medium">
                   #{request.number} · {request.requester}
                 </span>
-                <Badge variant="secondary">{request.status}</Badge>
+                <Badge variant="secondary">{securityStateLabel(t, request.status)}</Badge>
                 {request.secretTypes.map((secretType) => (
                   <Badge key={secretType} variant="outline">
                     {secretType}
@@ -492,7 +527,9 @@ export function BypassRequestsSection({ fullName }: { fullName: string }) {
                 ))}
                 <span className="ml-auto text-xs text-muted-foreground">
                   {relativeTime(request.createdAt)}
-                  {request.expiresAt ? ` · expires ${relativeTime(request.expiresAt)}` : ''}
+                  {request.expiresAt
+                    ? ` · ${t('repository.security.expires', { time: relativeTime(request.expiresAt) })}`
+                    : ''}
                 </span>
               </div>
               {request.locations.length ? (
@@ -505,22 +542,23 @@ export function BypassRequestsSection({ fullName }: { fullName: string }) {
               ) : null}
               {request.responses.map((response) => (
                 <p key={response.id} className="text-xs text-muted-foreground">
-                  {response.reviewer} · {response.status} · {relativeTime(response.createdAt)}
+                  {response.reviewer} · {securityStateLabel(t, response.status)} ·{' '}
+                  {relativeTime(response.createdAt)}
                 </p>
               ))}
               {request.status === 'open' ? (
                 reviewing === request.number ? (
                   <div className="grid gap-2">
                     <Textarea
-                      aria-label="Review message"
-                      placeholder="Review message (required, kept in the audit log)"
+                      aria-label={t('repository.security.reviewMessage')}
+                      placeholder={t('repository.security.reviewMessagePlaceholder')}
                       value={message}
                       onChange={(event) => setMessage(event.target.value)}
                       rows={2}
                     />
                     <div className="flex justify-end gap-2">
                       <Button size="sm" variant="outline" onClick={() => setReviewing(null)}>
-                        Cancel
+                        {t('repository.cancel')}
                       </Button>
                       <Button
                         size="sm"
@@ -536,7 +574,7 @@ export function BypassRequestsSection({ fullName }: { fullName: string }) {
                           })
                         }
                       >
-                        Deny
+                        {t('repository.security.deny')}
                       </Button>
                       <Button
                         size="sm"
@@ -551,7 +589,7 @@ export function BypassRequestsSection({ fullName }: { fullName: string }) {
                           })
                         }
                       >
-                        Approve bypass
+                        {t('repository.security.approveBypass')}
                       </Button>
                     </div>
                   </div>
@@ -566,7 +604,7 @@ export function BypassRequestsSection({ fullName }: { fullName: string }) {
                         setMessage('');
                       }}
                     >
-                      Review…
+                      {t('repository.security.reviewEllipsis')}
                     </Button>
                   </div>
                 )

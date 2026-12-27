@@ -1,6 +1,7 @@
 import { useMutation, useQuery } from '@tanstack/react-query';
 import { ShieldAlert, ShieldCheck } from 'lucide-react';
 import { useEffect, useState } from 'react';
+import { useTranslation } from 'react-i18next';
 import { PanelError } from '@/components/PanelStates';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
@@ -31,6 +32,41 @@ import {
  * the githubSecurity* procedures (src/server/github-security.ts).
  */
 
+const STATE_KEYS: Record<string, string> = {
+  open: 'repository.security.stateOpen',
+  dismissed: 'repository.security.stateDismissed',
+  fixed: 'repository.security.stateFixed',
+  resolved: 'repository.security.stateResolved',
+  all: 'repository.security.stateAllShort',
+  draft: 'repository.security.stateDraft',
+  triage: 'repository.security.stateTriage',
+  published: 'repository.security.statePublished',
+  closed: 'repository.security.stateClosed',
+  approved: 'repository.security.stateApproved',
+  denied: 'repository.security.stateDenied',
+  expired: 'repository.security.stateExpired',
+};
+
+/** Localise a GitHub security state value; unknown values pass through raw. */
+export function securityStateLabel(t: (key: string) => string, value: string): string {
+  const key = STATE_KEYS[value];
+  return key ? t(key) : value;
+}
+
+const SEVERITY_KEYS: Record<string, string> = {
+  critical: 'repository.security.severityCritical',
+  high: 'repository.security.severityHigh',
+  medium: 'repository.security.severityMedium',
+  moderate: 'repository.security.severityModerate',
+  low: 'repository.security.severityLow',
+};
+
+/** Localise a GitHub severity value; unknown values pass through raw. */
+export function securitySeverityLabel(t: (key: string) => string, value: string): string {
+  const key = SEVERITY_KEYS[value.toLowerCase()];
+  return key ? t(key) : value;
+}
+
 export function SecurityUnavailable({ title, detail }: { title: string; detail: string }) {
   return (
     <div className="grid justify-items-start gap-1 px-2 py-3">
@@ -50,6 +86,7 @@ export function SecuritySectionScroll({ children }: { children: React.ReactNode 
 }
 
 export function SecurityPolicySection({ fullName }: { fullName: string }) {
+  const { t } = useTranslation();
   const trpc = useTRPC();
   const invalidate = useInvalidateGitHub();
   const { owner, repo } = splitRepo(fullName);
@@ -68,11 +105,11 @@ export function SecurityPolicySection({ fullName }: { fullName: string }) {
   const save = useMutation(
     trpc.integrations.githubSaveSecurityPolicy.mutationOptions({
       onSuccess: () => {
-        toast.add({ title: 'Security policy saved' });
+        toast.add({ title: t('repository.security.policySaved') });
         setEditing(false);
         invalidate();
       },
-      onError: githubErrorToast('Could not save security policy'),
+      onError: githubErrorToast(t('repository.security.couldNotSavePolicy')),
     }),
   );
   const setReporting = useMutation(
@@ -80,12 +117,12 @@ export function SecurityPolicySection({ fullName }: { fullName: string }) {
       onSuccess: (_data, variables) => {
         toast.add({
           title: variables.enabled
-            ? 'Private vulnerability reporting enabled'
-            : 'Private vulnerability reporting disabled',
+            ? t('repository.security.privateReportingEnabled')
+            : t('repository.security.privateReportingDisabled'),
         });
         invalidate();
       },
-      onError: githubErrorToast('Could not change private vulnerability reporting'),
+      onError: githubErrorToast(t('repository.security.couldNotChangePrivateReporting')),
     }),
   );
 
@@ -99,7 +136,7 @@ export function SecurityPolicySection({ fullName }: { fullName: string }) {
     return (
       <SecuritySectionScroll>
         <PanelError
-          title="Could not load the security policy"
+          title={t('repository.security.couldNotLoadPolicy')}
           error={query.error}
           onRetry={() => void query.refetch()}
         />
@@ -109,17 +146,17 @@ export function SecurityPolicySection({ fullName }: { fullName: string }) {
   return (
     <SecuritySectionScroll>
       <SettingsSection
-        title="Private vulnerability reporting"
-        description="Let researchers report vulnerabilities privately instead of opening public issues."
+        title={t('repository.security.privateReporting')}
+        description={t('repository.security.privateReportingDescription')}
       >
         {query.data.privateReporting === null ? (
           <p className="text-sm text-muted-foreground">
             {query.data.privateReportingUnavailable ??
-              'Not available for this repository (needs admin access).'}
+              t('repository.security.privateReportingUnavailable')}
           </p>
         ) : (
           <ToggleRow
-            label="Enabled"
+            label={t('repository.security.enabled')}
             checked={query.data.privateReporting}
             disabled={setReporting.isPending}
             onChange={(enabled) => setReporting.mutate({ owner, repo, enabled })}
@@ -127,18 +164,20 @@ export function SecurityPolicySection({ fullName }: { fullName: string }) {
         )}
       </SettingsSection>
       <SettingsSection
-        title={policy ? `Security policy (${policy.path})` : 'Security policy'}
-        description={
+        title={
           policy
-            ? 'Shown to anyone reporting a vulnerability.'
-            : 'No policy file yet — create one so reporters know how to reach you.'
+            ? t('repository.security.policyTitlePath', { path: policy.path })
+            : t('repository.security.policyTitle')
+        }
+        description={
+          policy ? t('repository.security.policyShown') : t('repository.security.policyNoneYet')
         }
       >
         {!policy ? (
           <label className="flex items-center gap-2 text-xs text-muted-foreground">
-            Location
+            {t('repository.security.location')}
             <select
-              aria-label="Policy location"
+              aria-label={t('repository.security.policyLocation')}
               className={selectClassName}
               value={path}
               onChange={(event) =>
@@ -156,7 +195,7 @@ export function SecurityPolicySection({ fullName }: { fullName: string }) {
         {editing || !policy ? (
           <>
             <Textarea
-              aria-label="Security policy markdown"
+              aria-label={t('repository.security.policyMarkdown')}
               value={draft}
               onChange={(event) => setDraft(event.target.value)}
               rows={14}
@@ -165,7 +204,7 @@ export function SecurityPolicySection({ fullName }: { fullName: string }) {
             <div className="flex justify-end gap-2">
               {policy ? (
                 <Button size="sm" variant="outline" onClick={() => setEditing(false)}>
-                  Cancel
+                  {t('repository.cancel')}
                 </Button>
               ) : null}
               <Button
@@ -173,7 +212,11 @@ export function SecurityPolicySection({ fullName }: { fullName: string }) {
                 disabled={save.isPending || !draft.trim()}
                 onClick={() => save.mutate({ owner, repo, path, content: draft, sha: policy?.sha })}
               >
-                {save.isPending ? 'Saving…' : policy ? 'Save policy' : 'Create policy'}
+                {save.isPending
+                  ? t('repository.saving')
+                  : policy
+                    ? t('repository.security.savePolicy')
+                    : t('repository.security.createPolicy')}
               </Button>
             </div>
           </>
@@ -182,7 +225,7 @@ export function SecurityPolicySection({ fullName }: { fullName: string }) {
             <MarkdownBody text={policy.content} />
             <div className="flex justify-end">
               <Button size="sm" variant="outline" onClick={() => setEditing(true)}>
-                Edit policy…
+                {t('repository.security.editPolicy')}
               </Button>
             </div>
           </>
@@ -211,6 +254,7 @@ const ECOSYSTEMS = [
 type AdvisoryStateFilter = 'all' | 'draft' | 'triage' | 'published' | 'closed';
 
 export function AdvisoriesSection({ fullName }: { fullName: string }) {
+  const { t } = useTranslation();
   const trpc = useTRPC();
   const invalidate = useInvalidateGitHub();
   const { owner, repo } = splitRepo(fullName);
@@ -268,11 +312,11 @@ export function AdvisoriesSection({ fullName }: { fullName: string }) {
   const create = useMutation(
     trpc.integrations.githubCreateAdvisory.mutationOptions({
       onSuccess: () => {
-        toast.add({ title: 'Draft advisory created' });
+        toast.add({ title: t('repository.security.draftAdvisoryCreated') });
         resetForm();
         invalidate();
       },
-      onError: githubErrorToast('Could not create advisory'),
+      onError: githubErrorToast(t('repository.security.couldNotCreateAdvisory')),
     }),
   );
   const update = useMutation(
@@ -281,24 +325,24 @@ export function AdvisoriesSection({ fullName }: { fullName: string }) {
         toast.add({
           title:
             variables.state === 'published'
-              ? 'Advisory published'
+              ? t('repository.security.advisoryPublished')
               : variables.state === 'closed'
-                ? 'Advisory closed'
-                : 'Advisory saved',
+                ? t('repository.security.advisoryClosed')
+                : t('repository.security.advisorySaved'),
         });
         resetForm();
         invalidate();
       },
-      onError: githubErrorToast('Could not update advisory'),
+      onError: githubErrorToast(t('repository.security.couldNotUpdateAdvisory')),
     }),
   );
   const requestCve = useMutation(
     trpc.integrations.githubRequestAdvisoryCve.mutationOptions({
       onSuccess: () => {
-        toast.add({ title: 'CVE requested from GitHub' });
+        toast.add({ title: t('repository.security.cveRequested') });
         invalidate();
       },
-      onError: githubErrorToast('Could not request a CVE'),
+      onError: githubErrorToast(t('repository.security.couldNotRequestCve')),
     }),
   );
 
@@ -306,13 +350,13 @@ export function AdvisoriesSection({ fullName }: { fullName: string }) {
     <SecuritySectionScroll>
       <div className="flex flex-wrap items-center gap-2">
         <ToggleChips
-          ariaLabel="Advisory state"
+          ariaLabel={t('repository.security.advisoryState')}
           options={[
-            ['all', 'All'],
-            ['draft', 'Draft'],
-            ['triage', 'Triage'],
-            ['published', 'Published'],
-            ['closed', 'Closed'],
+            ['all', t('repository.security.stateAllShort')],
+            ['draft', t('repository.security.stateDraft')],
+            ['triage', t('repository.security.stateTriage')],
+            ['published', t('repository.security.statePublished')],
+            ['closed', t('repository.security.stateClosed')],
           ]}
           value={state}
           onChange={setState}
@@ -322,21 +366,27 @@ export function AdvisoriesSection({ fullName }: { fullName: string }) {
         <Skeleton className="h-32 w-full" />
       ) : query.isError ? (
         <PanelError
-          title="Could not load advisories"
+          title={t('repository.security.couldNotLoadAdvisories')}
           error={query.error}
           onRetry={() => void query.refetch()}
         />
       ) : query.data.unavailable ? (
         <SecurityUnavailable
-          title="Advisories are not available here"
+          title={t('repository.security.advisoriesNotAvailable')}
           detail={query.data.unavailable}
         />
       ) : query.data.items.length === 0 ? (
         <div className="grid justify-items-start gap-1 px-2 py-3">
           <ShieldCheck className="size-5 text-success" />
-          <p className="text-sm font-medium">No {state === 'all' ? '' : `${state} `}advisories</p>
+          <p className="text-sm font-medium">
+            {state === 'all'
+              ? t('repository.security.noAdvisories')
+              : t('repository.security.noAdvisoriesInState', {
+                  state: securityStateLabel(t, state).toLowerCase(),
+                })}
+          </p>
           <p className="text-sm text-muted-foreground">
-            Draft one below when you are fixing a vulnerability privately.
+            {t('repository.security.draftAdvisoryHint')}
           </p>
         </div>
       ) : (
@@ -353,19 +403,22 @@ export function AdvisoriesSection({ fullName }: { fullName: string }) {
                   <span className="flex flex-wrap items-center gap-2">
                     <span className="min-w-0 truncate text-sm font-medium">{advisory.summary}</span>
                     {advisory.severity ? (
-                      <Badge variant="outline">{advisory.severity}</Badge>
+                      <Badge variant="outline">{securitySeverityLabel(t, advisory.severity)}</Badge>
                     ) : null}
-                    <Badge variant="secondary">{advisory.state}</Badge>
+                    <Badge variant="secondary">{securityStateLabel(t, advisory.state)}</Badge>
                     {advisory.cveId ? <Badge variant="outline">{advisory.cveId}</Badge> : null}
                   </span>
                   <span className="text-xs text-muted-foreground">
-                    {advisory.ghsaId} · updated {relativeTime(advisory.updatedAt)}
+                    {t('repository.security.advisoryUpdated', {
+                      ghsaId: advisory.ghsaId,
+                      time: relativeTime(advisory.updatedAt),
+                    })}
                   </span>
                 </span>
               </button>
               {expanded === advisory.ghsaId ? (
                 <div className="grid gap-2 border-t border-border px-3 py-2">
-                  <MarkdownBody text={advisory.description} empty="No description." />
+                  <MarkdownBody text={advisory.description} empty={t('repository.noDescription')} />
                   {advisory.vulnerabilities.map((vuln) => (
                     <p
                       key={`${vuln.ecosystem}:${vuln.name}`}
@@ -373,9 +426,11 @@ export function AdvisoriesSection({ fullName }: { fullName: string }) {
                     >
                       {vuln.ecosystem} · {vuln.name}
                       {vuln.vulnerableVersionRange
-                        ? ` · vulnerable ${vuln.vulnerableVersionRange}`
+                        ? ` · ${t('repository.security.vulnerableRange', { range: vuln.vulnerableVersionRange })}`
                         : ''}
-                      {vuln.patchedVersions ? ` · patched in ${vuln.patchedVersions}` : ''}
+                      {vuln.patchedVersions
+                        ? ` · ${t('repository.security.patchedIn', { versions: vuln.patchedVersions })}`
+                        : ''}
                     </p>
                   ))}
                   {advisory.cweIds.length ? (
@@ -402,7 +457,7 @@ export function AdvisoriesSection({ fullName }: { fullName: string }) {
                         });
                       }}
                     >
-                      Edit…
+                      {t('repository.edit')}…
                     </Button>
                     {advisory.state !== 'published' ? (
                       <Button
@@ -430,7 +485,7 @@ export function AdvisoriesSection({ fullName }: { fullName: string }) {
                           })
                         }
                       >
-                        Publish
+                        {t('repository.security.publish')}
                       </Button>
                     ) : null}
                     {!advisory.cveId && advisory.state !== 'closed' ? (
@@ -440,7 +495,7 @@ export function AdvisoriesSection({ fullName }: { fullName: string }) {
                         disabled={requestCve.isPending}
                         onClick={() => requestCve.mutate({ owner, repo, ghsaId: advisory.ghsaId })}
                       >
-                        Request CVE
+                        {t('repository.security.requestCve')}
                       </Button>
                     ) : null}
                     {advisory.state !== 'closed' ? (
@@ -461,7 +516,7 @@ export function AdvisoriesSection({ fullName }: { fullName: string }) {
                           })
                         }
                       >
-                        Close
+                        {t('repository.security.close')}
                       </Button>
                     ) : null}
                   </div>
@@ -472,25 +527,29 @@ export function AdvisoriesSection({ fullName }: { fullName: string }) {
         </div>
       )}
       <SettingsSection
-        title={editingId ? `Edit advisory ${editingId}` : 'New draft advisory'}
-        description="Drafts stay private to repository admins and collaborators until published."
+        title={
+          editingId
+            ? t('repository.security.editAdvisory', { id: editingId })
+            : t('repository.security.newDraftAdvisory')
+        }
+        description={t('repository.security.advisoryDraftDescription')}
       >
         <Input
-          aria-label="Advisory summary"
-          placeholder="Summary"
+          aria-label={t('repository.security.advisorySummary')}
+          placeholder={t('repository.security.summary')}
           value={form.summary}
           onChange={(event) => setForm({ ...form, summary: event.target.value })}
         />
         <Textarea
-          aria-label="Advisory description"
-          placeholder="Description (markdown): impact, affected versions, workarounds…"
+          aria-label={t('repository.security.advisoryDescription')}
+          placeholder={t('repository.security.advisoryDescriptionPlaceholder')}
           value={form.description}
           onChange={(event) => setForm({ ...form, description: event.target.value })}
           rows={5}
         />
         <div className="flex flex-wrap items-center gap-2">
           <select
-            aria-label="Severity"
+            aria-label={t('repository.security.severity')}
             className={selectClassName}
             value={form.severity}
             onChange={(event) =>
@@ -499,13 +558,13 @@ export function AdvisoriesSection({ fullName }: { fullName: string }) {
           >
             {['critical', 'high', 'medium', 'low'].map((severity) => (
               <option key={severity} value={severity}>
-                {severity}
+                {securitySeverityLabel(t, severity)}
               </option>
             ))}
           </select>
           <Input
-            aria-label="CWE ids"
-            placeholder="CWE ids, e.g. CWE-79, CWE-89"
+            aria-label={t('repository.security.cweIds')}
+            placeholder={t('repository.security.cwePlaceholder')}
             className="w-56"
             value={form.cweIds}
             onChange={(event) => setForm({ ...form, cweIds: event.target.value })}
@@ -513,7 +572,7 @@ export function AdvisoriesSection({ fullName }: { fullName: string }) {
         </div>
         <div className="flex flex-wrap items-center gap-2">
           <select
-            aria-label="Package ecosystem"
+            aria-label={t('repository.security.packageEcosystem')}
             className={selectClassName}
             value={form.ecosystem}
             onChange={(event) =>
@@ -527,22 +586,22 @@ export function AdvisoriesSection({ fullName }: { fullName: string }) {
             ))}
           </select>
           <Input
-            aria-label="Affected package"
-            placeholder="Affected package (optional)"
+            aria-label={t('repository.security.affectedPackage')}
+            placeholder={t('repository.security.affectedPackagePlaceholder')}
             className="w-48"
             value={form.packageName}
             onChange={(event) => setForm({ ...form, packageName: event.target.value })}
           />
           <Input
-            aria-label="Vulnerable version range"
-            placeholder="Vulnerable, e.g. < 1.2.3"
+            aria-label={t('repository.security.vulnerableVersionRange')}
+            placeholder={t('repository.security.vulnerablePlaceholder')}
             className="w-40"
             value={form.vulnerableRange}
             onChange={(event) => setForm({ ...form, vulnerableRange: event.target.value })}
           />
           <Input
-            aria-label="Patched versions"
-            placeholder="Patched, e.g. 1.2.3"
+            aria-label={t('repository.security.patchedVersions')}
+            placeholder={t('repository.security.patchedPlaceholder')}
             className="w-36"
             value={form.patchedVersions}
             onChange={(event) => setForm({ ...form, patchedVersions: event.target.value })}
@@ -551,7 +610,7 @@ export function AdvisoriesSection({ fullName }: { fullName: string }) {
         <div className="flex justify-end gap-2">
           {editingId ? (
             <Button size="sm" variant="outline" onClick={resetForm}>
-              Cancel edit
+              {t('repository.security.cancelEdit')}
             </Button>
           ) : null}
           <Button
@@ -563,7 +622,9 @@ export function AdvisoriesSection({ fullName }: { fullName: string }) {
                 : create.mutate(payload())
             }
           >
-            {editingId ? 'Save advisory' : 'Create draft'}
+            {editingId
+              ? t('repository.security.saveAdvisory')
+              : t('repository.security.createDraft')}
           </Button>
         </div>
       </SettingsSection>
