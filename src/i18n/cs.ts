@@ -2382,6 +2382,12 @@ export default {
     switchToGlobal: 'Přepnout na globální hledání',
     terminalPlaceholder: 'Spustit příkaz v terminálu…',
   },
+  terminalPanel: {
+    newWithProfile: 'Nový terminál: {{name}}',
+    newDefault: 'Nový terminál: Výchozí',
+    clear: 'Vyčistit terminál',
+    exitCode: 'návratový kód {{code}}',
+  },
   pdf: {
     addNote: 'Přidat poznámku',
     annotationLocalOnly: 'Poznámka uložena lokálně',

@@ -19,6 +19,7 @@ import { handleMusicStream } from './music';
 import { handleMusicPodcastEpisode } from './music-podcast';
 import { handleMusicRadioStream } from './music-radio';
 import { handlePdfRequest } from './pdf';
+import { parseTerminalArgsParam, shellIntegrationLaunch } from './shell-integration';
 import { buildTerminalEnv } from './terminal-env';
 import { appRouter } from './trpc';
 import { handleVideoRequest } from './video';
@@ -31,6 +32,11 @@ type SocketData =
   | {
       kind: 'terminal' | 'watch';
       shell?: string | undefined;
+      /** Profile argv from the terminal.profiles setting (validated). */
+      shellArgs?: string[] | undefined;
+      /** terminal.shellIntegration: inject OSC 633 prompt hooks. */
+      shellIntegration?: boolean | undefined;
+      shellIntegrationCleanup?: (() => void) | undefined;
       /** Active-repo root for new terminal sessions (repo selector). */
       cwd?: string | undefined;
       /** SSH argv when the selected host is remote (docs/plans/ssh-hosts.md). */
@@ -155,6 +161,8 @@ const server = Bun.serve<SocketData>({
       const kind = url.pathname === '/api/watch' ? 'watch' : 'terminal';
       // Optional shell from the terminal.shell setting; allowlisted below.
       const shell = url.searchParams.get('shell') ?? undefined;
+      const shellArgs = parseTerminalArgsParam(url.searchParams.get('args'));
+      const shellIntegration = url.searchParams.get('shellIntegration') === '1';
       const cwd = kind === 'terminal' ? await activeRepoRoot(session.user.id) : undefined;
       // SSH-first: a remote selected host makes new terminals ssh sessions.
       const host = await effectiveHost(session.user.id);
@@ -167,7 +175,15 @@ const server = Bun.serve<SocketData>({
             ].filter(Boolean)
           : undefined;
       const upgraded = bunServer.upgrade(request, {
-        data: { kind, shell, cwd, sshCommand, watchHost: host.kind === 'ssh' ? host : undefined },
+        data: {
+          kind,
+          shell,
+          shellArgs,
+          shellIntegration,
+          cwd,
+          sshCommand,
+          watchHost: host.kind === 'ssh' ? host : undefined,
+        },
       });
       return upgraded ? undefined : new Response('WebSocket upgrade failed', { status: 400 });
     }
@@ -344,11 +360,18 @@ const server = Bun.serve<SocketData>({
       // prints "cannot set terminal process group / no job control"
       // and Ctrl+Z/fg/bg break. setsid -c (util-linux) does both;
       // plain spawn elsewhere (macOS setsid has no -c).
-      const localCommand = SETSID ? [SETSID, '-c', shell, '-i'] : [shell, '-i'];
+      // Shell integration hooks are local-only; SSH sessions keep the
+      // remote login shell (the client still parses OSC 633/7).
+      const integration =
+        ws.data.shellIntegration && !ws.data.sshCommand ? shellIntegrationLaunch(shell) : undefined;
+      ws.data.shellIntegrationCleanup = integration?.cleanup;
+      const localArgv = [shell, ...(ws.data.shellArgs ?? []), ...(integration?.args ?? []), '-i'];
+      const localCommand = SETSID ? [SETSID, '-c', ...localArgv] : localArgv;
       const command = ws.data.sshCommand ?? localCommand;
       const proc = Bun.spawn(command, {
         cwd: ws.data.cwd ?? process.cwd(),
-        env: buildTerminalEnv(), // allowlist — never server secrets
+        // allowlist — never server secrets; integration adds its flag
+        env: { ...buildTerminalEnv(), ...(integration?.env ?? {}) },
         terminal,
       });
       ws.data.terminal = terminal;
@@ -400,6 +423,7 @@ const server = Bun.serve<SocketData>({
       }
       ws.data.proc?.kill();
       ws.data.terminal?.close();
+      ws.data.shellIntegrationCleanup?.();
     },
   },
 });

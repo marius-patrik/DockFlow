@@ -428,6 +428,9 @@ export const THEME_MANAGED_KEYS: readonly string[] = [
   'git.confirmSync',
   'terminal.fontFamily',
   'terminal.copyOnSelection',
+  'terminal.profiles',
+  'terminal.defaultProfile',
+  'terminal.shellIntegration',
   'terminal.fontSize',
   // color
   'appearance.theme',
