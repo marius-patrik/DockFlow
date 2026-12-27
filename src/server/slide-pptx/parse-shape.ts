@@ -154,19 +154,17 @@ export function parseShape(
     if (marL) shape.indentLeftIn = Number(marL) / EMU_PER_INCH;
     const indent = xml.match(/<a:pPr[^>]*\bindent="(-?\d+)"/)?.[1];
     if (indent) shape.indentFirstLineIn = Number(indent) / EMU_PER_INCH;
-    shape.tabStops = [...xml.matchAll(/<a:tab pos="(\d+)"(?: algn="([^"]+)")?\/>/g)].map(
-      (m) => ({
-        posIn: Number(m[1]) / EMU_PER_INCH,
-        align: (m[2] === 'ctr'
-          ? 'center'
-          : m[2] === 'r'
-            ? 'right'
-            : m[2] === 'dec'
-              ? 'decimal'
-              : 'left') as 'left' | 'center' | 'right' | 'decimal',
-        leader: 'none' as const,
-      }),
-    );
+    shape.tabStops = [...xml.matchAll(/<a:tab pos="(\d+)"(?: algn="([^"]+)")?\/>/g)].map((m) => ({
+      posIn: Number(m[1]) / EMU_PER_INCH,
+      align: (m[2] === 'ctr'
+        ? 'center'
+        : m[2] === 'r'
+          ? 'right'
+          : m[2] === 'dec'
+            ? 'decimal'
+            : 'left') as 'left' | 'center' | 'right' | 'decimal',
+      leader: 'none' as const,
+    }));
     const numCol = xmlAttr(bodyPr, 'numCol');
     if (numCol) shape.columns = Math.min(8, Math.max(1, Number(numCol)));
     const spcCol = xmlAttr(bodyPr, 'spcCol');

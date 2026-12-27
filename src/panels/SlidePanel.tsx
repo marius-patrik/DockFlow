@@ -56,7 +56,6 @@ import {
 } from '@/lib/slide-clipboard';
 import { shouldOfferRecovery } from '@/lib/slide-file';
 import { stepFontSize } from '@/lib/slide-font';
-import { shiftListLevels } from '@/lib/slide-paragraph';
 import {
   applyLayoutToSlide,
   applyThemeToDeck,
@@ -87,6 +86,7 @@ import {
   replaceSlideText,
   visibleSlideIndexes,
 } from '@/lib/slide-operations';
+import { shiftListLevels } from '@/lib/slide-paragraph';
 import { createDeckFromTemplate, SLIDE_TEMPLATES } from '@/lib/slide-templates';
 import { useToolbarContributions } from '@/lib/toolbar';
 import { useToolbarFocus } from '@/lib/toolbar-focus';

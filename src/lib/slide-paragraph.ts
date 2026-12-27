@@ -124,11 +124,7 @@ export function paragraphLines(shape: SlideShape): ParagraphLine[] {
 }
 
 /** Promote (delta -1) or demote (delta +1) the given lines, clamped 0-8. */
-export function shiftListLevels(
-  shape: SlideShape,
-  lineIndexes: number[],
-  delta: 1 | -1,
-): number[] {
+export function shiftListLevels(shape: SlideShape, lineIndexes: number[], delta: 1 | -1): number[] {
   const count = shape.text.split('\n').length;
   const levels = Array.from({ length: count }, (_, i) => lineLevel(shape, i));
   for (const i of lineIndexes) {
@@ -137,10 +133,7 @@ export function shiftListLevels(
   return levels;
 }
 
-export function toggleListType(
-  shape: SlideShape,
-  type: 'bullet' | 'number',
-): Partial<SlideShape> {
+export function toggleListType(shape: SlideShape, type: 'bullet' | 'number'): Partial<SlideShape> {
   return { listType: shape.listType === type ? 'none' : type };
 }
 

@@ -706,4 +706,10 @@ export const WHATS_NEW: WhatsNewEntry[] = [
       'Slide Font: family/size pickers, text effects, change case, highlight, Font dialog, missing-font warning',
     surface: 'Slide panel',
   },
+  {
+    date: '2026-12-27',
+    title:
+      'Slide Paragraph: bullets, numbering, multilevel lists, line spacing, columns, ruler tab stops, AutoFit',
+    surface: 'Slide panel',
+  },
 ];

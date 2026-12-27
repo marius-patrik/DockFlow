@@ -148,6 +148,7 @@ function Ruler({
       {selected.tabStops.length > 0 && (
         <div className="flex flex-col gap-1">
           {selected.tabStops.map((stop, i) => (
+            // biome-ignore lint/suspicious/noArrayIndexKey: tab stops are positional
             <div key={`${stop.posIn}-${i}`} className="flex items-center gap-1">
               <span className="w-14 text-xs">{stop.posIn} in</span>
               <select
@@ -188,9 +189,7 @@ function Ruler({
                 type="button"
                 className={btnClass}
                 aria-label={`Remove tab stop ${stop.posIn}in`}
-                onClick={() =>
-                  onShape({ tabStops: selected.tabStops.filter((_, j) => j !== i) })
-                }
+                onClick={() => onShape({ tabStops: selected.tabStops.filter((_, j) => j !== i) })}
               >
                 ✕
               </button>
@@ -311,11 +310,7 @@ export function SlideParagraphSection({
           checked={selected.wordWrap}
           onChange={(v) => onShape({ wordWrap: v })}
         />
-        <Check
-          label="Right-to-left"
-          checked={selected.rtl}
-          onChange={(v) => onShape({ rtl: v })}
-        />
+        <Check label="Right-to-left" checked={selected.rtl} onChange={(v) => onShape({ rtl: v })} />
         <Check
           label="Keep lines together"
           checked={selected.keepLinesTogether}
@@ -376,21 +371,19 @@ export function SlideParagraphSection({
       {markers && <p className="text-xs text-muted-foreground">Markers: {markers}</p>}
       {selected.listType === 'bullet' && (
         <>
-          <div className="flex flex-wrap gap-1" role="group" aria-label="Bullet gallery">
+          <fieldset className="flex flex-wrap gap-1" aria-label="Bullet gallery">
             {BULLET_GALLERY.map((bullet) => (
               <button
                 key={bullet.id}
                 type="button"
                 className={selected.bulletChar === bullet.char ? activeBtn : btnClass}
                 aria-label={bullet.label}
-                onClick={() =>
-                  onShape({ bulletChar: bullet.char, bulletImageDataUrl: undefined })
-                }
+                onClick={() => onShape({ bulletChar: bullet.char, bulletImageDataUrl: undefined })}
               >
                 {bullet.char}
               </button>
             ))}
-          </div>
+          </fieldset>
           <div className="grid grid-cols-2 gap-2">
             <Field label="Custom bullet character">
               <input
@@ -439,8 +432,7 @@ export function SlideParagraphSection({
                 const file = e.target.files?.[0];
                 if (!file) return;
                 const reader = new FileReader();
-                reader.onload = () =>
-                  onShape({ bulletImageDataUrl: String(reader.result) });
+                reader.onload = () => onShape({ bulletImageDataUrl: String(reader.result) });
                 reader.readAsDataURL(file);
               }}
             />
@@ -492,7 +484,7 @@ export function SlideParagraphSection({
           </div>
         </>
       )}
-      <div className="flex flex-wrap gap-1" role="group" aria-label="Paragraph alignment">
+      <fieldset className="flex flex-wrap gap-1" aria-label="Paragraph alignment">
         {(
           [
             ['left', 'Left (Ctrl+L)'],
@@ -512,7 +504,7 @@ export function SlideParagraphSection({
             {label}
           </button>
         ))}
-      </div>
+      </fieldset>
       <div className="grid grid-cols-2 gap-2">
         <Field label="Line spacing">
           <select

@@ -25,6 +25,7 @@ import {
   stepFontSize,
 } from '../lib/slide-font';
 import { type SlideDeck, slideDeckSchema, slideShapeSchema } from '../lib/slide-model';
+import { slideStatistics } from '../lib/slide-operations';
 import {
   BULLET_GALLERY,
   LINE_SPACING_PRESETS,
@@ -32,7 +33,6 @@ import {
   paragraphLines,
   shiftListLevels,
 } from '../lib/slide-paragraph';
-import { slideStatistics } from '../lib/slide-operations';
 import { createDeckFromTemplate, searchSlideTemplates } from '../lib/slide-templates';
 import { assertWriteBaseCurrent } from './assert-write-base-current';
 import { decodeBase64WithCap } from './decode-base64-with-cap';
@@ -564,7 +564,10 @@ export const presentationsRouter = t.router({
                 ...slide,
                 shapes: slide.shapes.map((shape) =>
                   shape.id === input.shapeId
-                    ? { ...shape, listLevels: shiftListLevels(shape, input.lineIndexes, input.delta) }
+                    ? {
+                        ...shape,
+                        listLevels: shiftListLevels(shape, input.lineIndexes, input.delta),
+                      }
                     : shape,
                 ),
               }

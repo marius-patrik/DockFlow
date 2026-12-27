@@ -182,7 +182,8 @@ function ParagraphText({ shape, fontScale }: { shape: SlideShape; fontScale: num
     <div style={paragraphCss(shape) as CSSProperties}>
       {lines.map((line) => {
         const indentIn =
-          shape.indentLeftIn + line.level * (shape.listType === 'none' ? 0.25 : shape.bulletIndentIn);
+          shape.indentLeftIn +
+          line.level * (shape.listType === 'none' ? 0.25 : shape.bulletIndentIn);
         const marker = line.marker;
         return (
           <div

@@ -147,48 +147,51 @@ export async function exportDeckToPptx(deck: SlideDeck): Promise<Buffer> {
             : { color: hexColor(shape.fill), transparency };
         const shapeName = SHAPE_NAMES[shape.kind] ?? 'rect';
         if (shape.text || shape.kind === 'text') {
-          s.addText(paragraphRuns(shape) as never, {
-            ...base,
-            shape: shapeName,
-            fill,
-            line,
-            fontFace: shape.fontFamily,
-            fontSize: shape.fontSize,
-            bold: shape.bold,
-            italic: shape.italic,
-            underline: shape.underline ? { style: 'sng' } : undefined,
-            strike: shape.strike ? 'sngStrike' : undefined,
-            superscript: shape.baseline === 'super' || undefined,
-            subscript: shape.baseline === 'sub' || undefined,
-            charSpacing: shape.charSpacingPt || undefined,
-            highlight: shape.highlight !== 'transparent' ? hexColor(shape.highlight) : undefined,
-            shadow: shape.textShadow
-              ? { type: 'outer', blur: 4, offset: 2, angle: 45, color: '000000', opacity: 0.45 }
-              : undefined,
-            glow: shape.textGlow
-              ? { size: 8, color: hexColor(shape.color), opacity: 0.6 }
-              : undefined,
-            outline: shape.textOutline ? { color: hexColor(shape.color), size: 0.75 } : undefined,
-            color: hexColor(shape.color),
-            align: shape.align === 'distributed' ? 'justify' : shape.align,
-            valign: shape.valign,
-            lineSpacingMultiple:
-              shape.lineSpacingMode === 'multiple' ? shape.lineHeight : undefined,
-            lineSpacing: shape.lineSpacingMode === 'multiple' ? undefined : shape.lineSpacingPt,
-            paraSpaceBefore: shape.spaceBeforePt || undefined,
-            paraSpaceAfter: shape.spaceAfterPt || undefined,
-            fit: shape.autoFit,
-            vert: TEXT_VERT[shape.textDirection],
-            rtlMode: shape.rtl || undefined,
-            wrap: shape.wordWrap,
-            margin: [
-              shape.marginTopIn * 72,
-              shape.marginRightIn * 72,
-              shape.marginBottomIn * 72,
-              shape.marginLeftIn * 72,
-            ],
-            transparency,
-          } as never);
+          s.addText(
+            paragraphRuns(shape) as never,
+            {
+              ...base,
+              shape: shapeName,
+              fill,
+              line,
+              fontFace: shape.fontFamily,
+              fontSize: shape.fontSize,
+              bold: shape.bold,
+              italic: shape.italic,
+              underline: shape.underline ? { style: 'sng' } : undefined,
+              strike: shape.strike ? 'sngStrike' : undefined,
+              superscript: shape.baseline === 'super' || undefined,
+              subscript: shape.baseline === 'sub' || undefined,
+              charSpacing: shape.charSpacingPt || undefined,
+              highlight: shape.highlight !== 'transparent' ? hexColor(shape.highlight) : undefined,
+              shadow: shape.textShadow
+                ? { type: 'outer', blur: 4, offset: 2, angle: 45, color: '000000', opacity: 0.45 }
+                : undefined,
+              glow: shape.textGlow
+                ? { size: 8, color: hexColor(shape.color), opacity: 0.6 }
+                : undefined,
+              outline: shape.textOutline ? { color: hexColor(shape.color), size: 0.75 } : undefined,
+              color: hexColor(shape.color),
+              align: shape.align === 'distributed' ? 'justify' : shape.align,
+              valign: shape.valign,
+              lineSpacingMultiple:
+                shape.lineSpacingMode === 'multiple' ? shape.lineHeight : undefined,
+              lineSpacing: shape.lineSpacingMode === 'multiple' ? undefined : shape.lineSpacingPt,
+              paraSpaceBefore: shape.spaceBeforePt || undefined,
+              paraSpaceAfter: shape.spaceAfterPt || undefined,
+              fit: shape.autoFit,
+              vert: TEXT_VERT[shape.textDirection],
+              rtlMode: shape.rtl || undefined,
+              wrap: shape.wordWrap,
+              margin: [
+                shape.marginTopIn * 72,
+                shape.marginRightIn * 72,
+                shape.marginBottomIn * 72,
+                shape.marginLeftIn * 72,
+              ],
+              transparency,
+            } as never,
+          );
         } else {
           s.addShape(shapeName as never, { ...base, fill, line } as never);
         }

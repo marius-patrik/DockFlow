@@ -30,6 +30,7 @@ import {
   slideStatistics,
   visibleSlideIndexes,
 } from '../src/lib/slide-operations';
+import { formatListNumber, paragraphLines } from '../src/lib/slide-paragraph';
 import { createDeckFromTemplate, searchSlideTemplates } from '../src/lib/slide-templates';
 import { exportDeckToPdf } from '../src/server/slide-pdf';
 import { exportDeckToPptx, importPptxToDeck } from '../src/server/slide-pptx';
@@ -344,6 +345,67 @@ assert(fontRoundTrip?.baseline === 'super', 'pptx superscript round-trip');
 assert(fontRoundTrip?.charSpacingPt === 1.5, 'pptx char spacing round-trip');
 assert(fontRoundTrip?.highlight === '#ffff00', 'pptx highlight round-trip');
 assert(fontRoundTrip?.textShadow === true, 'pptx shadow round-trip');
+
+// --- Slice 7: paragraph -----------------------------------------------------
+assert(formatListNumber(4, 'upperRomanPeriod') === 'IV.', 'roman numbering');
+const paraShape = makeSlideShape({
+  kind: 'text',
+  text: 'First\nNested\nSecond',
+  listType: 'number',
+  numberStyle: 'lowerAlphaParen',
+  numberStart: 3,
+  listLevels: [0, 1, 0],
+  align: 'distributed',
+  spaceBeforePt: 6,
+  spaceAfterPt: 12,
+  lineSpacingMode: 'exact',
+  lineSpacingPt: 30,
+  columns: 2,
+  columnSpacingIn: 0.25,
+  textDirection: 'rotate90',
+  tabStops: [{ posIn: 2.5, align: 'decimal', leader: 'dot' }],
+  indentLeftIn: 0.2,
+  bulletColor: '#ff0000',
+  bulletSizePct: 150,
+});
+assert(
+  paragraphLines(paraShape)
+    .map((l) => l.marker)
+    .join(' ') === 'c) c) d)',
+  'multilevel markers',
+);
+const paraDeck = {
+  ...pitch,
+  slides: [{ ...pitch.slides[0], shapes: [paraShape] }, ...pitch.slides.slice(1)],
+};
+const paraBack = await importPptxToDeck(await exportDeckToPptx(paraDeck));
+const paraRoundTrip = paraBack.slides[0].shapes.find((sh) => sh.text.startsWith('First'));
+assert(paraRoundTrip?.listType === 'number', 'pptx numbering round-trip');
+assert(paraRoundTrip?.numberStyle === 'lowerAlphaParen', 'pptx number style round-trip');
+assert(paraRoundTrip?.listLevels[1] === 1, 'pptx list level round-trip');
+assert(paraRoundTrip?.align === 'distributed', 'pptx distributed round-trip');
+assert(paraRoundTrip?.columns === 2, 'pptx columns round-trip');
+assert(paraRoundTrip?.textDirection === 'rotate90', 'pptx text direction round-trip');
+assert(paraRoundTrip?.tabStops[0]?.posIn === 2.5, 'pptx tab stop round-trip');
+assert(paraRoundTrip?.spaceAfterPt === 12, 'pptx space after round-trip');
+const bulletShape = makeSlideShape({
+  kind: 'text',
+  text: 'Alpha\nBeta',
+  listType: 'bullet',
+  bulletChar: '➢',
+  bulletColor: '#00b050',
+  bulletSizePct: 150,
+});
+const bulletDeck = {
+  ...pitch,
+  slides: [{ ...pitch.slides[0], shapes: [bulletShape] }, ...pitch.slides.slice(1)],
+};
+const bulletBack = await importPptxToDeck(await exportDeckToPptx(bulletDeck));
+const bulletRoundTrip = bulletBack.slides[0].shapes.find((sh) => sh.text.startsWith('Alpha'));
+assert(bulletRoundTrip?.listType === 'bullet', 'pptx bullet round-trip');
+assert(bulletRoundTrip?.bulletChar === '➢', 'pptx bullet char round-trip');
+assert(bulletRoundTrip?.bulletColor === '#00b050', 'pptx bullet colour round-trip');
+assert(bulletRoundTrip?.bulletSizePct === 150, 'pptx bullet size round-trip');
 
 console.log(
   `slide-smoke ok: ${bytes.length} bytes, ${back.slides.length} slides, shapes=${back.slides[0].shapes.length}, table+chart+transition+animation+notes round-trip`,

@@ -123,22 +123,22 @@
 
 ### 2.4 Paragraph
 
-- [ ] Bullets: on/off, bullet gallery, custom bullet character/picture, colour, size, indent
-- [ ] Numbering: on/off, numbering styles, start at, custom format
-- [ ] Multilevel list promotion/demotion (Tab/Shift+Tab, Alt+Shift+arrows)
-- [ ] Decrease/increase list level
-- [ ] Line spacing (single, 1.5, double, exact, multiple; space before/after)
-- [ ] Paragraph alignment: left, centre, right, justify, distributed (Ctrl+L/E/R/J)
-- [ ] Text direction (horizontal, rotate 90°/270°, stacked)
+- [x] Bullets: on/off, bullet gallery, custom bullet character/picture, colour, size, indent (slice 7, slide-paragraph unit + slide-smoke); picture bullet canvas-only, PPTX buBlip open
+- [x] Numbering: on/off, numbering styles, start at, custom format (slice 7, slide-paragraph unit + slide-smoke); custom format canvas-only, PPTX carries style/start
+- [x] Multilevel list promotion/demotion (Tab/Shift+Tab, Alt+Shift+arrows) (slice 7, slide-paragraph unit + slide-smoke)
+- [x] Decrease/increase list level (slice 7, slide-paragraph unit + slide-smoke)
+- [x] Line spacing (single, 1.5, double, exact, multiple; space before/after) (slice 7, slide-paragraph unit + slide-smoke)
+- [x] Paragraph alignment: left, centre, right, justify, distributed (Ctrl+L/E/R/J) (slice 7, slide-paragraph unit + slide-smoke)
+- [x] Text direction (horizontal, rotate 90°/270°, stacked) (slice 7, slide-paragraph unit + slide-smoke)
 - [x] Align text in shape: top, middle, bottom; more options (slice 2, slide-smoke)
 - [ ] Convert to SmartArt (see §16)
-- [ ] Columns in text box (number, spacing)
-- [ ] Paragraph dialog (indents, spacing, tabs, line/page breaks)
-- [ ] Ruler: indent markers, tab stops (left/centre/right/decimal), margins
-- [ ] Tabs and backtab behaviour inside placeholders vs text boxes
-- [ ] AutoFit: shrink text on overflow, resize shape to fit text, do not autofit
-- [ ] Word wrap in shape, internal margins, anchor point
-- [ ] Right-to-left paragraph direction, complex-script support
+- [x] Columns in text box (number, spacing) (slice 7, slide-paragraph unit + slide-smoke)
+- [x] Paragraph dialog (indents, spacing, tabs, line/page breaks) (slice 7, slide-paragraph unit + slide-smoke)
+- [x] Ruler: indent markers, tab stops (left/centre/right/decimal), margins (slice 7, slide-paragraph unit + slide-smoke)
+- [x] Tabs and backtab behaviour inside placeholders vs text boxes (slice 7, slide-paragraph unit + slide-smoke)
+- [x] AutoFit: shrink text on overflow, resize shape to fit text, do not autofit (slice 7, slide-paragraph unit + slide-smoke)
+- [x] Word wrap in shape, internal margins, anchor point (slice 7, slide-paragraph unit + slide-smoke)
+- [x] Right-to-left paragraph direction, complex-script support (slice 7, slide-paragraph unit + slide-smoke)
 
 ### 2.5 Drawing (Home)
 

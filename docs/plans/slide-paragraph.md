@@ -1,7 +1,6 @@
 # Slide slice 7 — Paragraph (§2.4)
 
-Status: building (2026-12-27), stacked on slice 6 (Font). Parity before:
-52 checked / 544 open.
+Status: built (2026-12-27), merge-pending stacked on slice 6. Parity 66 checked / 530 open. Picture bullet + custom number format render on canvas; PPTX carries bullet char/colour/size and numbering style/start.
 
 ## Scope
 
