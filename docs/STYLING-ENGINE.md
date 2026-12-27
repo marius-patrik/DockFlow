@@ -323,8 +323,13 @@ parameter values. Every row must be a Dockflow parameter:
   `view.zoom-in/out/reset` (`mod+alt+=/-/0`); resolver clamp and
   slider bounds pinned equal by unit test;
   `docs/plans/styling-zoom-level.md`)
-- [ ] Per-region density override (compact sidebar, comfortable
-  content)
+- [x] Per-region density override (compact sidebar, comfortable
+  content): `appearance.densitySidebar/Titlebar/Statusbar/Main`
+  (inherit/compact/comfortable/spacious, theme-managed) stamp
+  `html[data-density-region-*]`; CSS rewrites the full `--density-*`
+  bundle scoped to the region container (main = `.dockflow-main-card`)
+  after the per-surface blocks, so a region wins inside itself only;
+  bar heights stay global; `docs/plans/styling-region-density.md`)
 
 ## C. Spacing system
 

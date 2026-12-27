@@ -4690,3 +4690,9 @@ Older entries: `docs/maintenance-log-archive.md`.
   idle / offline, last handshake, allowed IPs, sharee, traffic/tags/
   last-seen panel readout), `remote.tailscaleBugReport` support ID;
   EN/CS/SK +10 keys; unit 3/3 new, remote-smoke all ok.
+- 2026-12-27 styling: per-region density override (§B) —
+  `appearance.densitySidebar/Titlebar/Statusbar/Main` theme-managed
+  selects stamp `html[data-density-region-*]`; scoped CSS bundle per
+  region container after per-surface blocks, bar heights global;
+  plan `docs/plans/styling-region-density.md`, unit tests
+  `tests/unit/region-density.test.ts`.
