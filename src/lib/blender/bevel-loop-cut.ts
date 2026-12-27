@@ -484,12 +484,11 @@ export function loopCut(mesh: BlenderMesh, seed: Edge, options: LoopCutOptions =
     // Smooth each cut loop along its own sequence (ring order);
     // closed loops wrap, open strips keep their endpoints.
     for (let level = 0; level < cuts; level++) {
-      const loop = ring.map(
-        ([a, b]) => (inserted.get(edgeKey(a, b)) as number[])[level] as number,
-      );
+      const loop = ring.map(([a, b]) => (inserted.get(edgeKey(a, b)) as number[])[level] as number);
       const original = loop.map((v) => vertices[v] as Vec3);
       loop.forEach((vertex, i) => {
-        const prev = original[i - 1] ?? (forward.closed ? original[original.length - 1] : undefined);
+        const prev =
+          original[i - 1] ?? (forward.closed ? original[original.length - 1] : undefined);
         const next = original[i + 1] ?? (forward.closed ? original[0] : undefined);
         if (!prev || !next) return;
         const average = scale(add(prev, next), 0.5);
@@ -511,17 +510,13 @@ export function loopCut(mesh: BlenderMesh, seed: Edge, options: LoopCutOptions =
       faces.push([...face]);
       return;
     }
-    const at = face.findIndex(
-      (v, i) => ringKeys.has(edgeKey(v, face[(i + 1) % 4] as number)),
-    );
+    const at = face.findIndex((v, i) => ringKeys.has(edgeKey(v, face[(i + 1) % 4] as number)));
     if (at < 0) {
       faces.push([...face]);
       return;
     }
     const edgeA = ringEdge(edgeKey(face[at] as number, face[(at + 1) % 4] as number));
-    const edgeB = ringEdge(
-      edgeKey(face[(at + 2) % 4] as number, face[(at + 3) % 4] as number),
-    );
+    const edgeB = ringEdge(edgeKey(face[(at + 2) % 4] as number, face[(at + 3) % 4] as number));
     // Levels run along the directed ring edges; winding follows whether
     // this face traverses edgeA in the directed orientation.
     const traversesDirected = face[at] === edgeA[0];

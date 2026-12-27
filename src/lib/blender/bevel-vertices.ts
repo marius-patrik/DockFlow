@@ -210,9 +210,7 @@ export function bevelVertices(
   };
   return {
     vertices: kept,
-    faces: faces
-      .map((face) => face.map(canonical))
-      .filter((face) => new Set(face).size >= 3),
+    faces: faces.map((face) => face.map(canonical)).filter((face) => new Set(face).size >= 3),
     ...(mesh.shadeSmooth !== undefined ? { shadeSmooth: mesh.shadeSmooth } : {}),
   };
 }
