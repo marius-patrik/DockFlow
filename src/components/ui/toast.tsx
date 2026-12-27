@@ -12,8 +12,28 @@ import {
 } from 'lucide-react';
 import type * as React from 'react';
 import { Button } from '@/components/ui/button';
+import { recordNotification } from '@/lib/notifications';
 
-const toast = ToastPrimitive.createToastManager();
+const baseToast = ToastPrimitive.createToastManager();
+
+/**
+ * App toast manager: every toast also records into the notification
+ * centre history (status-bar bell), including toasts suppressed by
+ * do-not-disturb / zen silent notifications where no Toaster renders.
+ */
+const toast: typeof baseToast = {
+  ...baseToast,
+  add: (options) => {
+    if (typeof options.title === 'string') {
+      recordNotification({
+        title: options.title,
+        ...(typeof options.description === 'string' ? { description: options.description } : {}),
+        ...(options.type ? { type: options.type } : {}),
+      });
+    }
+    return baseToast.add(options);
+  },
+};
 
 function ToastProvider({ ...props }: ToastPrimitive.Provider.Props) {
   return <ToastPrimitive.Provider {...props} />;

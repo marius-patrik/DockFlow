@@ -102,6 +102,11 @@ import {
 import { updateSettingsValues, useSetting } from '@/lib/settings';
 import { findShellElementInstance, SHELL_ELEMENT_MAP } from '@/lib/shell-layout';
 import {
+  isStatusItemVisible,
+  parseHiddenStatusItems,
+  toggleHiddenStatusItem,
+} from '@/lib/status-items';
+import {
   getToolbarContributions,
   groupContextActions,
   runActiveToolbarAction,
@@ -185,6 +190,9 @@ export function GlobalContextMenu({ onOpenPalette }: { onOpenPalette: () => void
   // renames, reorders, regroups hook actions + custom actions.
   const rawMenuConfig = useSetting<unknown>('general.contextMenu');
   const menuConfig = parseContextMenuConfig(rawMenuConfig);
+  const hiddenStatusItems = parseHiddenStatusItems(
+    useSetting<unknown>('general.hiddenStatusItems'),
+  );
 
   useEffect(() => {
     const openMenu = (
@@ -734,8 +742,61 @@ export function GlobalContextMenu({ onOpenPalette }: { onOpenPalette: () => void
   const shellElementDef = shellElementInfo
     ? SHELL_ELEMENT_MAP.get(shellElementInfo.elementId)
     : undefined;
+  // Right-clicking the status bar: toggle each status item's visibility
+  // (shell elements placed in the bar + the active panel's contributed
+  // items), persisted in general.hiddenStatusItems per profile.
+  const statusItemToggleActions: ToolbarAction[] =
+    shellElementInfo?.region === 'statusbar'
+      ? [
+          {
+            id: 'shell.toggle-status-items',
+            label: 'Status bar items',
+            icon: Eye,
+            submenu: [
+              ...[
+                ...new Map(
+                  useAppStore
+                    .getState()
+                    .shellLayout.regions.statusbar.filter(
+                      (instance) =>
+                        instance.elementId !== 'spacer' && instance.elementId !== 'separator',
+                    )
+                    .map((instance) => [instance.elementId, instance] as const),
+                ).values(),
+              ].map((instance) => ({
+                id: `shell.status-item.${instance.elementId}`,
+                label: SHELL_ELEMENT_MAP.get(instance.elementId)?.label ?? instance.elementId,
+                checked: isStatusItemVisible(hiddenStatusItems, instance.elementId),
+                onSelect: () =>
+                  updateSettingsValues({
+                    'general.hiddenStatusItems': toggleHiddenStatusItem(
+                      hiddenStatusItems,
+                      instance.elementId,
+                    ),
+                  }),
+              })),
+              ...getToolbarContributions(useAppStore.getState().activePanelId).status.map(
+                (item, index) => ({
+                  id: `shell.status-item.${item.id}`,
+                  label: item.label,
+                  checked: isStatusItemVisible(hiddenStatusItems, item.id),
+                  separatorBefore: index === 0,
+                  onSelect: () =>
+                    updateSettingsValues({
+                      'general.hiddenStatusItems': toggleHiddenStatusItem(
+                        hiddenStatusItems,
+                        item.id,
+                      ),
+                    }),
+                }),
+              ),
+            ],
+          },
+        ]
+      : [];
   const shellElementActions: ToolbarAction[] = shellElementInfo
     ? [
+        ...statusItemToggleActions,
         {
           id: 'shell.configure-element',
           label: `Configure ${shellElementDef?.label ?? shellElementInfo.elementId}…`,

@@ -58,6 +58,7 @@ import {
   type ShellRegionId,
   withShellRegionVisible,
 } from '@/lib/shell-layout';
+import { isStatusItemVisible, parseHiddenStatusItems } from '@/lib/status-items';
 import { useAppStore } from '@/store/app-store';
 
 /**
@@ -169,6 +170,9 @@ function SortableElement({
   region: ShellRegionId;
 }) {
   const editMode = useAppStore((state) => state.shellEditMode);
+  const hiddenStatusItems = parseHiddenStatusItems(
+    useSetting<unknown>('general.hiddenStatusItems'),
+  );
   const selected = useAppStore((state) => state.selectedShellInstance === instance.instanceId);
   const setSelected = useAppStore((state) => state.setSelectedShellInstance);
   const { state: sidebarState } = useSidebar();
@@ -179,6 +183,15 @@ function SortableElement({
   });
   const Renderer = SHELL_ELEMENT_RENDERERS[instance.elementId];
   if (!Renderer) return null;
+  // Status-bar item toggles (right-click menu): hidden items leave the
+  // bar entirely; layout edit mode still shows them for rearrangement.
+  if (
+    region === 'statusbar' &&
+    !editMode &&
+    !isStatusItemVisible(hiddenStatusItems, instance.elementId)
+  ) {
+    return null;
+  }
 
   const collapsedSidebar = region === 'sidebar' && sidebarState === 'collapsed';
   if (collapsedSidebar && !COLLAPSED_VISIBLE.has(instance.elementId) && !editMode) return null;
@@ -192,6 +205,7 @@ function SortableElement({
       ref={setNodeRef}
       data-shell-element={instance.elementId}
       data-shell-instance={instance.instanceId}
+      data-shell-region={region}
       data-highlight-active={(editMode && selected) || undefined}
       className={`relative flex min-w-0 ${
         region === 'sidebar' ? 'w-full flex-col' : 'items-center'

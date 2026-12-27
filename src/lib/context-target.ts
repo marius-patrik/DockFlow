@@ -61,7 +61,7 @@ export interface ContextTarget {
    * Configure… / Remove element context actions on every shell element,
    * whatever inner target (file, input, …) was clicked.
    */
-  shellElement?: { elementId: string; instanceId?: string };
+  shellElement?: { elementId: string; instanceId?: string; region?: string };
 }
 
 export type ContextActionProvider = (target: ContextTarget) => ToolbarAction[] | null;
@@ -100,6 +100,7 @@ export function resolveContextTarget(target: HTMLElement | null): ContextTarget 
     ? {
         elementId: shellHost.dataset.shellElement,
         instanceId: shellHost.dataset.shellInstance || undefined,
+        region: shellHost.dataset.shellRegion || undefined,
       }
     : undefined;
   const resolved = resolveInnerContextTarget(target);

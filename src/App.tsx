@@ -63,9 +63,8 @@ const KeychainBridgeHost = lazy(() =>
   })),
 );
 
-import { handleKeybindingEvent, registerCommand } from '@/lib/keybindings';
-
 import { EDITOR_GROUP_LAYOUTS } from '@/lib/editor-group-layout';
+import { handleKeybindingEvent, registerCommand } from '@/lib/keybindings';
 import {
   applyEditorGroupLayout,
   applySecondaryEnabledSettings,
@@ -350,6 +349,8 @@ function DockflowShell() {
   const centeredLayoutWidth = useSetting<number>('general.centeredLayoutWidth');
   const zenCenterLayout = useSetting<boolean>('general.zenCenterLayout') !== false;
   const zenSilentNotifications = useSetting<boolean>('general.zenSilentNotifications') !== false;
+  const notificationsDoNotDisturb =
+    useSetting<boolean>('general.notificationsDoNotDisturb') === true;
   const mainCentered = centeredLayout || (zenMode && zenCenterLayout);
   const secondaryPanelEnabled = useSetting<boolean>('general.secondaryPanelEnabled');
   const secondarySidebarEnabled = useSetting<boolean>('general.secondarySidebarEnabled');
@@ -968,7 +969,8 @@ function DockflowShell() {
           />
         </Suspense>
       ) : null}
-      {zenMode && zenSilentNotifications ? null : <Toaster />}
+      {/* Suppressed toasts still record into the notification centre. */}
+      {(zenMode && zenSilentNotifications) || notificationsDoNotDisturb ? null : <Toaster />}
     </div>
   );
 }
