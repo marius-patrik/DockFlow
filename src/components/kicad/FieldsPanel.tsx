@@ -1,6 +1,9 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
+import { useTranslation } from 'react-i18next';
+import { FormErrorSummary, focusFormField, RequiredMark } from '@/components/FormErrorSummary';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
+import { collectFormErrors } from '@/lib/form-errors/collect-form-errors';
 import type { Schematic } from '@/lib/kicad/schematic';
 import {
   type AssemblyVariant,
@@ -40,6 +43,9 @@ export function FieldsPanel({
   const [bulkFind, setBulkFind] = useState('');
   const [bulkValue, setBulkValue] = useState('');
   const [newField, setNewField] = useState('');
+  const [variantSubmitted, setVariantSubmitted] = useState(false);
+  const [fieldSubmitted, setFieldSubmitted] = useState(false);
+  const { t } = useTranslation();
   const [selectedRef, setSelectedRef] = useState('');
   const [message, setMessage] = useState('');
   const loadedFor = useRef<string | null>(null);
@@ -72,6 +78,61 @@ export function FieldsPanel({
     () => (variant ? variantSummary(schematic, variant) : undefined),
     [schematic, variant],
   );
+  const variantName = newVariant.trim();
+  const variantDuplicate = variants.some(
+    (candidate) => candidate.name.toLowerCase() === variantName.toLowerCase(),
+  );
+  const variantErrors = variantSubmitted
+    ? collectFormErrors([
+        {
+          fieldId: 'kicad-variant-name',
+          label: 'New variant name',
+          message: !variantName
+            ? t('formFieldRequired')
+            : variantDuplicate
+              ? `A variant named “${variantName}” already exists.`
+              : null,
+        },
+      ])
+    : [];
+  const submitVariant = () => {
+    setVariantSubmitted(true);
+    if (!variantName || variantDuplicate) {
+      focusFormField('kicad-variant-name');
+      return;
+    }
+    saveVariants([...variants, { name: variantName, overrides: {} }]);
+    setActiveVariant(variantName);
+    setNewVariant('');
+    setVariantSubmitted(false);
+  };
+  const fieldName = newField.trim();
+  const fieldDuplicate = columns.some((column) => column.toLowerCase() === fieldName.toLowerCase());
+  const fieldErrors = fieldSubmitted
+    ? collectFormErrors([
+        {
+          fieldId: 'kicad-field-name',
+          label: 'New field name',
+          message: !fieldName
+            ? t('formFieldRequired')
+            : fieldDuplicate
+              ? `A field column named “${fieldName}” already exists.`
+              : null,
+        },
+      ])
+    : [];
+  const submitField = () => {
+    setFieldSubmitted(true);
+    if (!fieldName || fieldDuplicate) {
+      focusFormField('kicad-field-name');
+      return;
+    }
+    const result = bulkEditFields(schematic, [{ field: fieldName, value: '—' }]);
+    onChange(result.schematic);
+    setNewField('');
+    setFieldSubmitted(false);
+    setMessage(`Field added to ${result.changes.length} symbol(s); edit values in the table`);
+  };
   const selected = schematic.symbols.find((symbol) => symbol.reference === selectedRef);
   const links = selected ? supplierLinks(selected) : [];
 
@@ -147,23 +208,31 @@ export function FieldsPanel({
             </option>
           ))}
         </select>
-        <Input
-          className="h-8 w-36"
-          placeholder="New variant name"
-          aria-label="New variant name"
-          value={newVariant}
-          onChange={(event) => setNewVariant(event.target.value)}
-        />
-        <Button
-          size="sm"
-          variant="outline"
-          disabled={!newVariant.trim()}
-          onClick={() => {
-            saveVariants([...variants, { name: newVariant.trim(), overrides: {} }]);
-            setActiveVariant(newVariant.trim());
-            setNewVariant('');
-          }}
-        >
+        <span className="grid gap-1">
+          <label htmlFor="kicad-variant-name" className="text-xs text-muted-foreground">
+            New variant name
+            <RequiredMark />
+          </label>
+          <Input
+            id="kicad-variant-name"
+            className="h-8 w-36"
+            placeholder="e.g. Assembly A"
+            aria-required="true"
+            aria-invalid={variantErrors.length > 0}
+            aria-describedby={variantErrors.length ? 'kicad-variant-name-error' : undefined}
+            value={newVariant}
+            onChange={(event) => setNewVariant(event.target.value)}
+            onKeyDown={(event) => {
+              if (event.key === 'Enter') submitVariant();
+            }}
+          />
+          {variantErrors.length > 0 && (
+            <span id="kicad-variant-name-error" className="text-xs text-destructive">
+              {variantErrors[0]?.message}
+            </span>
+          )}
+        </span>
+        <Button size="sm" variant="outline" onClick={submitVariant}>
           Add variant
         </Button>
         {variant && (
@@ -195,6 +264,7 @@ export function FieldsPanel({
           Download BOM{variant ? ` (${variant.name})` : ''}
         </Button>
       </div>
+      <FormErrorSummary errors={variantErrors} />
       {summary && (
         <p className="text-xs text-muted-foreground">
           {summary.name}: {summary.populated} populated
@@ -259,29 +329,35 @@ export function FieldsPanel({
         >
           Apply to all
         </Button>
-        <Input
-          className="h-8 w-36"
-          placeholder="New field (e.g. MPN)"
-          aria-label="New field name"
-          value={newField}
-          onChange={(event) => setNewField(event.target.value)}
-        />
-        <Button
-          size="sm"
-          variant="outline"
-          disabled={!newField.trim()}
-          onClick={() => {
-            const result = bulkEditFields(schematic, [{ field: newField.trim(), value: '—' }]);
-            onChange(result.schematic);
-            setNewField('');
-            setMessage(
-              `Field added to ${result.changes.length} symbol(s); edit values in the table`,
-            );
-          }}
-        >
+        <span className="grid gap-1">
+          <label htmlFor="kicad-field-name" className="text-xs text-muted-foreground">
+            New field name
+            <RequiredMark />
+          </label>
+          <Input
+            id="kicad-field-name"
+            className="h-8 w-36"
+            placeholder="e.g. MPN"
+            aria-required="true"
+            aria-invalid={fieldErrors.length > 0}
+            aria-describedby={fieldErrors.length ? 'kicad-field-name-error' : undefined}
+            value={newField}
+            onChange={(event) => setNewField(event.target.value)}
+            onKeyDown={(event) => {
+              if (event.key === 'Enter') submitField();
+            }}
+          />
+          {fieldErrors.length > 0 && (
+            <span id="kicad-field-name-error" className="text-xs text-destructive">
+              {fieldErrors[0]?.message}
+            </span>
+          )}
+        </span>
+        <Button size="sm" variant="outline" onClick={submitField}>
           Add field column
         </Button>
       </div>
+      <FormErrorSummary errors={fieldErrors} />
       {message && <p className="text-xs text-muted-foreground">{message}</p>}
 
       <div className="overflow-x-auto rounded-md border">
