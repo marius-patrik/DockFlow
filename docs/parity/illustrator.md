@@ -303,21 +303,21 @@
 
 ### Swatches & colour definition
 
-- [ ] Swatches panel: grid/list views, thumbnail sizes, sort by name/kind
+- [x] Swatches panel: grid/list views, thumbnail sizes, sort by name/kind (slice 21: `colour-system.ts` engine + Colour panel + `illustrator.colour*`/`swatch*`/`recolorArtwork`/`editColors` auto-MCP)
 - [x] New swatch: name, colour type (process/spot), colour mode, values, global toggle
 - [x] Global swatch: editing swatch recolours all artwork using it live
-- [ ] Process colour definition in CMYK/RGB/HSB/Web-safe RGB/Lab/Grayscale
-- [ ] Spot colour definition with Lab/CMYK alternate values for proofing
-- [ ] Pantone library access subject to licensing (§26 hard limits) with library browser UI
+- [x] Process colour definition in CMYK/RGB/HSB/Web-safe RGB/Lab/Grayscale (slice 21: `colour-system.ts` engine + Colour panel + `illustrator.colour*`/`swatch*`/`recolorArtwork`/`editColors` auto-MCP)
+- [x] Spot colour definition with Lab/CMYK alternate values for proofing (slice 21: `colour-system.ts` engine + Colour panel + `illustrator.colour*`/`swatch*`/`recolorArtwork`/`editColors` auto-MCP)
+- [ ] Pantone library access subject to licensing (§26 hard limits) with library browser UI (slice 21: library browser + generic built-in sets live; licensed Pantone data is a Patrik licensing decision)
 - [ ] Colour Books: Pantone solid/coated/uncoated, metallic, pastels/neons, CMYK books, HKS, DIC, Toyo, Trumatch, Focoltone, ANPA
-- [ ] Swatch libraries: built-in (nature, food, web, etc.), open library, save library, persistent libraries
-- [ ] Colour groups: create, add swatches, rename, delete, harmony-linked groups
+- [x] Swatch libraries: built-in (nature, food, web, etc.), open library, save library, persistent libraries (slice 21: `colour-system.ts` engine + Colour panel + `illustrator.colour*`/`swatch*`/`recolorArtwork`/`editColors` auto-MCP)
+- [x] Colour groups: create, add swatches, rename, delete, harmony-linked groups (slice 21: `colour-system.ts` engine + Colour panel + `illustrator.colour*`/`swatch*`/`recolorArtwork`/`editColors` auto-MCP)
 - [x] Add used colours to swatches; select all unused; delete unused
-- [ ] Merge swatches; duplicate swatch; swatch options edit
-- [ ] Tint swatches: percentage of global/spot colour, tint slider in Color panel
-- [ ] Registration colour swatch (prints on all plates) + None swatch
-- [ ] Colour panel: sliders per mode, hex entry, spectrum bar, out-of-gamut warning
-- [ ] Colour picker dialog: HSB/RGB/Lab/CMYK fields, hex, gamut/web warnings, colour libraries button
+- [x] Merge swatches; duplicate swatch; swatch options edit (slice 21: `colour-system.ts` engine + Colour panel + `illustrator.colour*`/`swatch*`/`recolorArtwork`/`editColors` auto-MCP)
+- [x] Tint swatches: percentage of global/spot colour, tint slider in Color panel (slice 21: `colour-system.ts` engine + Colour panel + `illustrator.colour*`/`swatch*`/`recolorArtwork`/`editColors` auto-MCP)
+- [x] Registration colour swatch (prints on all plates) + None swatch (slice 21: `colour-system.ts` engine + Colour panel + `illustrator.colour*`/`swatch*`/`recolorArtwork`/`editColors` auto-MCP)
+- [x] Colour panel: sliders per mode, hex entry, spectrum bar, out-of-gamut warning (slice 21: `colour-system.ts` engine + Colour panel + `illustrator.colour*`/`swatch*`/`recolorArtwork`/`editColors` auto-MCP)
+- [ ] Colour picker dialog: HSB/RGB/Lab/CMYK fields, hex, gamut/web warnings, colour libraries button (slice 21: definition panel covers modes/hex/spectrum/gamut + libraries browser in-panel; modal picker dialog remains)
 - [x] Fill/Stroke proxy in toolbar + Color panel, X swap, D default black/white, / none
 - [ ] Eyedropper tool (I): pick fill/stroke/appearance/type attributes with options dialog
 - [ ] Eyedropper Alt applies picked appearance; Shift samples colour only (incl. raster/gradient stop)
@@ -353,12 +353,12 @@
 ### Harmonies, recolour, colour management
 
 - [x] Colour Guide panel: harmony rules (complementary, analogous, monochromatic, triad, tetrad, compound, shades, custom)
-- [ ] Colour Guide: base colour from artwork, variations (tints/shades, warm/cool, vivid/muted), limit to swatch library
-- [ ] Edit Colours / Recolor Artwork dialog: colour wheel + harmony editing
-- [ ] Recolor: assign tab mapping current colours to new, rows, exact/preserve tints options
-- [ ] Recolor: reduce colours (presets, colour count, sort, merge), convert to grayscale, convert to spot, convert to process
-- [ ] Recolor preserves spot/global identity where requested; randomise colour order/brightness/saturation
-- [ ] Edit > Edit Colors: adjust colour balance, blend front to back, blend horizontally/vertically, convert to CMYK/RGB/grayscale, invert, saturate, overprint black
+- [x] Colour Guide: base colour from artwork, variations (tints/shades, warm/cool, vivid/muted), limit to swatch library (slice 21: `colour-system.ts` engine + Colour panel + `illustrator.colour*`/`swatch*`/`recolorArtwork`/`editColors` auto-MCP)
+- [ ] Edit Colours / Recolor Artwork dialog: colour wheel + harmony editing (slice 21: assign/reduce/convert/randomise + Edit Colours live in Colour panel; wheel dialog remains)
+- [x] Recolor: assign tab mapping current colours to new, rows, exact/preserve tints options (slice 21: `colour-system.ts` engine + Colour panel + `illustrator.colour*`/`swatch*`/`recolorArtwork`/`editColors` auto-MCP)
+- [x] Recolor: reduce colours (presets, colour count, sort, merge), convert to grayscale, convert to spot, convert to process (slice 21: `colour-system.ts` engine + Colour panel + `illustrator.colour*`/`swatch*`/`recolorArtwork`/`editColors` auto-MCP)
+- [x] Recolor preserves spot/global identity where requested; randomise colour order/brightness/saturation (slice 21: `colour-system.ts` engine + Colour panel + `illustrator.colour*`/`swatch*`/`recolorArtwork`/`editColors` auto-MCP)
+- [x] Edit > Edit Colors: adjust colour balance, blend front to back, blend horizontally/vertically, convert to CMYK/RGB/grayscale, invert, saturate, overprint black (slice 21: `colour-system.ts` engine + Colour panel + `illustrator.colour*`/`swatch*`/`recolorArtwork`/`editColors` auto-MCP)
 - [ ] Colour management: working spaces RGB/CMYK/gray/spot, policies, conversion options
 - [ ] Soft proof: proof setup (device, preserve numbers, rendering intent), proof colours toggle
 - [ ] Gamut warning overlay in proof mode

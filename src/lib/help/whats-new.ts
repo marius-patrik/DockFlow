@@ -9,6 +9,12 @@ export const WHATS_NEW: WhatsNewEntry[] = [
   {
     date: '2026-12-27',
     title:
+      'Vector colour goes deep: define colours in CMYK/RGB/HSB/Web/Lab/Grayscale with gamut warnings, spot alternates, tints, registration and None swatches, swatch libraries and harmony-linked groups, Colour Guide variations, and full Recolor / Edit Colours',
+    surface: 'Vector → Swatches / Colour',
+  },
+  {
+    date: '2026-12-27',
+    title:
       'Vector appearance is now one stack: drag fills, strokes and effects into order (Alt-drag duplicates, keyboard works too), target object/group/layer, and graphic styles link, redefine, search and travel as libraries',
     surface: 'Vector → Appearance / Styles',
   },

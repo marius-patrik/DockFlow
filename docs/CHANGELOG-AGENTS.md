@@ -3619,3 +3619,19 @@ Older entries: `docs/maintenance-log-archive.md`.
   art; 7 new `illustrator.*` procedures auto-MCP. Unit 13/13 new,
   illustrator smoke all ok. 13 parity boxes flipped
   (347 checked / 367 open).
+- 2026-12-27: Vector parity slice 21 (§8 Colour system depth,
+  contract `docs/plans/vector-colour-system.md`, stacked on slice
+  20): colour definition CMYK/RGB/HSB/Web-safe/Lab/Grayscale +
+  gamut warning, spot Lab/CMYK alternates, tint swatches resolving
+  live from parents, registration + None, swatch merge/duplicate/
+  options, built-in libraries (nature/food/web/earth/skin/pastels/
+  neons/metallics/CMYK book) + JSON export/import + persistent
+  pins, harmony-linked colour groups, Colour Guide variations +
+  limit-to-library, Recolor assign (preserve tints/spot-global)/
+  reduce/convert/randomise, Edit Colours (balance/blends/converts/
+  invert/saturate/overprint black). New Colour panel in the
+  Swatches tab; 7 new `illustrator.*` procedures auto-MCP. Unit
+  13/13 new, illustrator smoke all ok. 14 parity boxes flipped
+  (361 checked / 353 open). Licensed Pantone/HKS/DIC/Toyo books,
+  gradient stops/freeform/mesh, patterns, eyedropper and colour
+  management remain annotated open.
