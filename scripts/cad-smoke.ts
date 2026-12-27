@@ -27,6 +27,14 @@ import {
 } from '../src/lib/cad/cam-additive';
 import { postProcessCam, simulateCamToolpaths } from '../src/lib/cad/cam-post';
 import {
+  cadCollabRoleFor,
+  cadLinkVerdict,
+  cadRolePermissions,
+  emptyCadCollaboration,
+  extractCadMentions,
+  planCadOfflineSync,
+} from '../src/lib/cad/collaboration';
+import {
   cadBindingConflicts,
   normalizeCustomisation,
   parseAddInManifest,
@@ -1846,6 +1854,48 @@ check(
   );
 }
 
+// Collaboration (§1): roles, link verdict, mentions, offline plan.
+{
+  const state = emptyCadCollaboration(7, 'owner', 'Owner');
+  state.shares.push({
+    email: 'ed@example.com',
+    userId: 'ed',
+    role: 'edit',
+    invitedBy: 'Owner',
+    invitedAt: '2026-12-27T00:00:00Z',
+  });
+  state.links.push({
+    id: 'l1',
+    tokenHash: 'hash',
+    role: 'view',
+    isPublic: true,
+    passwordSalt: null,
+    passwordHash: null,
+    expiresAt: null,
+    createdBy: 'Owner',
+    createdAt: '',
+    revokedAt: null,
+  });
+  const plan = planCadOfflineSync(
+    [
+      { id: '1', kind: 'comment', baseUpdatedAt: 'x', queuedAt: 'x', body: 'hi' },
+      { id: '2', kind: 'save', baseUpdatedAt: 'stale', queuedAt: 'x' },
+    ],
+    'x',
+  );
+  check(
+    'collaboration roles/link/mentions/offline',
+    cadCollabRoleFor(state, { id: 'owner' }) === 'admin' &&
+      cadCollabRoleFor(state, { id: 'ed' }) === 'edit' &&
+      cadCollabRoleFor(state, { id: 'stranger' }) === null &&
+      cadRolePermissions('view').edit === false &&
+      cadLinkVerdict(state, 'hash', null).ok &&
+      extractCadMentions('@ed@example.com hi')[0] === 'ed@example.com' &&
+      plan.apply.length === 1 &&
+      plan.conflicts.length === 1,
+  );
+}
+
 const tools = buildToolRegistry(appRouter).map((tool) => tool.name);
 for (const name of [
   'dockflow_cad_recompute',
@@ -1966,6 +2016,23 @@ for (const name of [
   'dockflow_cad_versioning_pinReference',
   'dockflow_cad_versioning_updateReferences',
   'dockflow_cad_versioning_whereUsed',
+  'dockflow_cad_collaboration_state',
+  'dockflow_cad_collaboration_sharedWithMe',
+  'dockflow_cad_collaboration_share',
+  'dockflow_cad_collaboration_setShareRole',
+  'dockflow_cad_collaboration_revokeShare',
+  'dockflow_cad_collaboration_createLink',
+  'dockflow_cad_collaboration_revokeLink',
+  'dockflow_cad_collaboration_openLink',
+  'dockflow_cad_collaboration_presence',
+  'dockflow_cad_collaboration_commentAdd',
+  'dockflow_cad_collaboration_commentReply',
+  'dockflow_cad_collaboration_commentResolve',
+  'dockflow_cad_collaboration_commentDelete',
+  'dockflow_cad_collaboration_notifications',
+  'dockflow_cad_collaboration_lockAcquire',
+  'dockflow_cad_collaboration_lockRelease',
+  'dockflow_cad_collaboration_offlineSync',
 ]) {
   check(`mcp tool ${name}`, tools.includes(name));
 }

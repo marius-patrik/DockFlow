@@ -20,6 +20,7 @@ import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 import { AccessibilitySection } from '@/components/cad/AccessibilitySection';
 import { AssemblySection } from '@/components/cad/AssemblySection';
 import { CamSection } from '@/components/cad/CamSection';
+import { CollaborationSection } from '@/components/cad/CollaborationSection';
 import { CustomisationSection } from '@/components/cad/CustomisationSection';
 import { DocumentsSection } from '@/components/cad/DocumentsSection';
 import { DrawingSection } from '@/components/cad/DrawingSection';
@@ -2172,6 +2173,21 @@ export function CadPanel() {
         />
         <VersionsSection
           designId={designId}
+          onNotice={setError}
+          onOpen={(row) => {
+            setDesignId(row.id);
+            setName(row.name);
+            setDesign(row.document);
+            baseUpdatedAt.current = row.updatedAt;
+            void runRecompute(row.document);
+            void list.refetch();
+          }}
+        />
+        <CollaborationSection
+          design={design}
+          designId={designId}
+          designName={name}
+          selectedFeatureId={selectedFeatureId}
           onNotice={setError}
           onOpen={(row) => {
             setDesignId(row.id);
