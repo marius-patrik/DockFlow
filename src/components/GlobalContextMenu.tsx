@@ -7,7 +7,6 @@ import {
   Maximize2,
   PanelLeft,
   PictureInPicture2,
-  Redo2,
   RotateCcw,
   Rows2,
   Save,
@@ -16,10 +15,10 @@ import {
   Settings,
   SquareArrowOutUpRight,
   TextSelect,
-  Undo2,
   X,
 } from 'lucide-react';
 import { useEffect, useRef, useState } from 'react';
+import { ToolbarDropdownItems } from '@/components/toolbar-items';
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -34,6 +33,7 @@ import {
 } from '@/components/ui/dropdown-menu';
 import { useSidebar } from '@/components/ui/sidebar';
 import { toast } from '@/components/ui/toast';
+import { bindingLabel, useKeybindingsVersion } from '@/lib/keybindings';
 import {
   closeActivePanel,
   floatActivePanel,
@@ -46,6 +46,8 @@ import {
   saveLayout,
   splitPanel,
 } from '@/lib/layout';
+import { updateSettingsValues } from '@/lib/settings';
+import { useActiveToolbarContributions } from '@/lib/toolbar';
 import { useAppStore } from '@/store/app-store';
 
 /**
@@ -87,7 +89,9 @@ function detectContext(target: HTMLElement): MenuContext | null {
 export function GlobalContextMenu({ onOpenPalette }: { onOpenPalette: () => void }) {
   const { toggleSidebar } = useSidebar();
   const activePanelId = useAppStore((state) => state.activePanelId);
-  const selectedFile = useAppStore((state) => state.selectedFile);
+  const contributions = useActiveToolbarContributions();
+  useKeybindingsVersion();
+  const pinnedPanels = useAppStore((state) => state.pinnedPanels);
   const [menu, setMenu] = useState<MenuState | null>(null);
   const inputTarget = useRef<HTMLElement | null>(null);
 
@@ -170,6 +174,40 @@ export function GlobalContextMenu({ onOpenPalette }: { onOpenPalette: () => void
     }
   };
 
+  const panelMenuItems = contributions.menus.panel?.items ?? [];
+  const panelActionsBlock =
+    panelMenuItems.length > 0 ? (
+      <>
+        <DropdownMenuGroup>
+          <DropdownMenuLabel>{contributions.menus.panel?.label}</DropdownMenuLabel>
+        </DropdownMenuGroup>
+        <ToolbarDropdownItems items={panelMenuItems} />
+        <DropdownMenuSeparator />
+      </>
+    ) : null;
+
+  const contextBlock =
+    contributions.context.length > 0 ? (
+      <>
+        <ToolbarDropdownItems items={contributions.context} />
+        <DropdownMenuSeparator />
+      </>
+    ) : null;
+  const activeIsPinnable =
+    activePanelId !== null && (PANEL_IDS as readonly string[]).includes(activePanelId);
+  const pinItem = activeIsPinnable ? (
+    <DropdownMenuItem
+      onClick={() => {
+        const next = pinnedPanels.includes(activePanelId)
+          ? pinnedPanels.filter((entry) => entry !== activePanelId)
+          : [...pinnedPanels, activePanelId];
+        updateSettingsValues({ 'general.pinnedPanels': next });
+      }}
+    >
+      {pinnedPanels.includes(activePanelId) ? 'Unpin from sidebar' : 'Pin to sidebar'}
+    </DropdownMenuItem>
+  ) : null;
+
   return (
     <DropdownMenu
       open={menu !== null}
@@ -224,60 +262,29 @@ export function GlobalContextMenu({ onOpenPalette }: { onOpenPalette: () => void
                   {activePanelId ? panelTitle(activePanelId) : 'Panel'}
                 </DropdownMenuLabel>
               </DropdownMenuGroup>
+              {contextBlock}
+              {pinItem}
+              <DropdownMenuSeparator />
               {windowActions}
             </>
           ) : menu.context === 'editor' ? (
             <>
-              <DropdownMenuItem
-                disabled={!selectedFile}
-                onClick={() =>
-                  window.dispatchEvent(
-                    new CustomEvent('dockflow:save-file', {
-                      detail: { path: selectedFile ?? undefined },
-                    }),
-                  )
-                }
-              >
-                <Save /> Save file
-                <DropdownMenuShortcut>⌘S</DropdownMenuShortcut>
-              </DropdownMenuItem>
-              <DropdownMenuItem
-                onClick={() =>
-                  window.dispatchEvent(
-                    new CustomEvent('dockflow:undo', {
-                      detail: { path: selectedFile ?? undefined },
-                    }),
-                  )
-                }
-              >
-                <Undo2 /> Undo
-                <DropdownMenuShortcut>⌘Z</DropdownMenuShortcut>
-              </DropdownMenuItem>
-              <DropdownMenuItem
-                onClick={() =>
-                  window.dispatchEvent(
-                    new CustomEvent('dockflow:redo', {
-                      detail: { path: selectedFile ?? undefined },
-                    }),
-                  )
-                }
-              >
-                <Redo2 /> Redo
-                <DropdownMenuShortcut>⇧⌘Z</DropdownMenuShortcut>
-              </DropdownMenuItem>
+              <ToolbarDropdownItems items={contributions.context} />
               <DropdownMenuSeparator />
               <DropdownMenuItem onClick={onOpenPalette}>
                 <Search /> Find in files…
-                <DropdownMenuShortcut>⌘K</DropdownMenuShortcut>
+                <DropdownMenuShortcut>{bindingLabel('palette.open')}</DropdownMenuShortcut>
               </DropdownMenuItem>
               <DropdownMenuSeparator />
               {windowActions}
             </>
           ) : (
             <>
+              {contextBlock}
+              {panelActionsBlock}
               <DropdownMenuItem onClick={onOpenPalette}>
                 <Command /> Command palette
-                <DropdownMenuShortcut>⌘K</DropdownMenuShortcut>
+                <DropdownMenuShortcut>{bindingLabel('palette.open')}</DropdownMenuShortcut>
               </DropdownMenuItem>
               <DropdownMenuSub>
                 <DropdownMenuSubTrigger>
@@ -313,7 +320,7 @@ export function GlobalContextMenu({ onOpenPalette }: { onOpenPalette: () => void
               <DropdownMenuSeparator />
               <DropdownMenuItem onClick={toggleSidebar}>
                 <PanelLeft /> Toggle sidebar
-                <DropdownMenuShortcut>⌘B</DropdownMenuShortcut>
+                <DropdownMenuShortcut>{bindingLabel('view.toggle-sidebar')}</DropdownMenuShortcut>
               </DropdownMenuItem>
               <DropdownMenuItem onClick={() => openPanel('settings')}>
                 <Settings /> Settings

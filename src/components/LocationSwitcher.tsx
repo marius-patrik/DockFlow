@@ -1,0 +1,246 @@
+import { useQuery } from '@tanstack/react-query';
+import { ChevronsUpDown, Database, Workflow } from 'lucide-react';
+import { useEffect, useMemo, useState } from 'react';
+import { useTranslation } from 'react-i18next';
+import { PANEL_ICONS } from '@/components/panel-icons';
+import { Button } from '@/components/ui/button';
+import {
+  Command,
+  CommandEmpty,
+  CommandGroup,
+  CommandInput,
+  CommandItem,
+  CommandList,
+} from '@/components/ui/command';
+import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover';
+import { useSession } from '@/lib/auth-client';
+import { FileTypeIcon } from '@/lib/file-icons';
+import { openFileInEditor, openPanel, PANEL_IDS, panelTitle, pathFromPanelId } from '@/lib/layout';
+import { useTRPC } from '@/lib/trpc';
+import { useAppStore } from '@/store/app-store';
+
+interface LocalDiagram {
+  key: string;
+  name: string;
+}
+
+function localDiagrams(): LocalDiagram[] {
+  try {
+    const raw = localStorage.getItem('dockflow-diagrams');
+    if (!raw) return [];
+    const parsed = JSON.parse(raw) as { diagrams?: { key: string; name: string }[] };
+    return (parsed.diagrams ?? []).map((d) => ({ key: d.key, name: d.name }));
+  } catch {
+    return [];
+  }
+}
+
+/**
+ * Header location dropdown: switch to any panel, open/recent/project file,
+ * diagram, or database table. Searchable, grouped, current location as value.
+ */
+export function LocationSwitcher() {
+  const { t } = useTranslation();
+  const trpc = useTRPC();
+  const { data: session } = useSession();
+  const activePanelId = useAppStore((state) => state.activePanelId);
+  const openFiles = useAppStore((state) => state.openFiles);
+  const recentFiles = useAppStore((state) => state.recentFiles);
+  const panelIds = useAppStore((state) => state.panelIds);
+  const openFile = useAppStore((state) => state.openFile);
+  const requestDiagram = useAppStore((state) => state.requestDiagram);
+  const requestDbTable = useAppStore((state) => state.requestDbTable);
+  const [open, setOpen] = useState(false);
+  const [query, setQuery] = useState('');
+  const [debounced, setDebounced] = useState('');
+
+  useEffect(() => {
+    const timer = setTimeout(() => setDebounced(query.trim()), 250);
+    return () => clearTimeout(timer);
+  }, [query]);
+
+  const fileSearch = useQuery({
+    ...trpc.files.search.queryOptions({ query: debounced }),
+    enabled: open && Boolean(session) && debounced.length >= 2,
+  });
+  const serverDiagrams = useQuery({
+    ...trpc.diagrams.list.queryOptions(),
+    enabled: open && Boolean(session),
+  });
+  const tables = useQuery({
+    ...trpc.db.tables.queryOptions({ schema: 'public' }),
+    enabled: open && Boolean(session),
+  });
+
+  const activeFile = pathFromPanelId(activePanelId);
+  const currentLabel = activeFile
+    ? (activeFile.split('/').pop() ?? activeFile)
+    : activePanelId
+      ? panelTitle(activePanelId)
+      : t('workspace');
+  const CurrentIcon = activeFile
+    ? null
+    : activePanelId && (PANEL_IDS as readonly string[]).includes(activePanelId)
+      ? PANEL_ICONS[activePanelId as keyof typeof PANEL_ICONS]
+      : null;
+
+  // biome-ignore lint/correctness/useExhaustiveDependencies: `open` refreshes localStorage diagrams on each open
+  const diagrams = useMemo(() => {
+    const merged = new Map<string, LocalDiagram>();
+    for (const d of localDiagrams()) merged.set(d.name, d);
+    for (const d of serverDiagrams.data ?? []) {
+      if (!merged.has(d.name)) merged.set(d.name, { key: `server:${d.id}`, name: d.name });
+    }
+    return [...merged.values()].slice(0, 10);
+  }, [serverDiagrams.data, open]);
+
+  const recent = recentFiles.filter((path) => !openFiles.includes(path)).slice(0, 10);
+  const projectFiles = useMemo(() => {
+    const seen = new Set<string>();
+    const out: string[] = [];
+    for (const hit of fileSearch.data?.results ?? []) {
+      if (seen.has(hit.path) || openFiles.includes(hit.path) || recent.includes(hit.path)) continue;
+      seen.add(hit.path);
+      out.push(hit.path);
+      if (out.length >= 12) break;
+    }
+    return out;
+  }, [fileSearch.data, openFiles, recent]);
+
+  const go = (action: () => void) => {
+    action();
+    setOpen(false);
+    setQuery('');
+  };
+  const goFile = (path: string) =>
+    go(() => {
+      openFile(path);
+      openFileInEditor(path);
+    });
+
+  return (
+    <Popover open={open} onOpenChange={setOpen}>
+      <PopoverTrigger
+        render={
+          <Button variant="ghost" size="sm" className="h-7 max-w-56 gap-1.5 px-2 font-normal" />
+        }
+      >
+        {activeFile ? <FileTypeIcon name={activeFile} className="size-4 shrink-0" /> : null}
+        {CurrentIcon ? <CurrentIcon className="size-4 shrink-0" /> : null}
+        <span className="truncate">{currentLabel}</span>
+        <ChevronsUpDown className="size-3.5 shrink-0 text-muted-foreground" />
+      </PopoverTrigger>
+      <PopoverContent className="w-80 p-0" align="start">
+        <Command shouldFilter={false}>
+          <CommandInput
+            placeholder="Go to panel, file, diagram, table…"
+            value={query}
+            onValueChange={setQuery}
+          />
+          <CommandList className="max-h-96">
+            <CommandEmpty>Nothing found.</CommandEmpty>
+            <CommandGroup heading={t('panels')}>
+              {PANEL_IDS.filter((id) =>
+                panelTitle(id).toLowerCase().includes(debounced.toLowerCase()),
+              ).map((id) => {
+                const Icon = PANEL_ICONS[id];
+                return (
+                  <CommandItem
+                    key={id}
+                    value={`panel ${id}`}
+                    onSelect={() => go(() => openPanel(id))}
+                  >
+                    <Icon className="size-4" />
+                    <span className="flex-1 truncate">{panelTitle(id)}</span>
+                    {panelIds.includes(id) ? (
+                      <span className="size-1.5 rounded-full bg-primary" />
+                    ) : null}
+                  </CommandItem>
+                );
+              })}
+            </CommandGroup>
+            {openFiles.length > 0 ? (
+              <CommandGroup heading={t('openFiles')}>
+                {openFiles
+                  .filter((path) => path.toLowerCase().includes(debounced.toLowerCase()))
+                  .map((path) => (
+                    <CommandItem key={path} value={`open ${path}`} onSelect={() => goFile(path)}>
+                      {<FileTypeIcon name={path} className="size-4 shrink-0" />}
+                      <span className="truncate">{path}</span>
+                    </CommandItem>
+                  ))}
+              </CommandGroup>
+            ) : null}
+            {recent.length > 0 ? (
+              <CommandGroup heading={t('recentFiles')}>
+                {recent
+                  .filter((path) => path.toLowerCase().includes(debounced.toLowerCase()))
+                  .map((path) => (
+                    <CommandItem key={path} value={`recent ${path}`} onSelect={() => goFile(path)}>
+                      {<FileTypeIcon name={path} className="size-4 shrink-0" />}
+                      <span className="truncate">{path}</span>
+                    </CommandItem>
+                  ))}
+              </CommandGroup>
+            ) : null}
+            {projectFiles.length > 0 ? (
+              <CommandGroup heading={t('projectFiles')}>
+                {projectFiles.map((path) => (
+                  <CommandItem key={path} value={`project ${path}`} onSelect={() => goFile(path)}>
+                    {<FileTypeIcon name={path} className="size-4 shrink-0" />}
+                    <span className="truncate">{path}</span>
+                  </CommandItem>
+                ))}
+              </CommandGroup>
+            ) : null}
+            {diagrams.length > 0 ? (
+              <CommandGroup heading={t('diagrams')}>
+                {diagrams
+                  .filter((d) => d.name.toLowerCase().includes(debounced.toLowerCase()))
+                  .map((diagram) => (
+                    <CommandItem
+                      key={diagram.key}
+                      value={`diagram ${diagram.name}`}
+                      onSelect={() =>
+                        go(() => {
+                          requestDiagram(diagram.key, diagram.name);
+                          openPanel('flow');
+                        })
+                      }
+                    >
+                      <Workflow className="size-4" />
+                      <span className="truncate">{diagram.name}</span>
+                    </CommandItem>
+                  ))}
+              </CommandGroup>
+            ) : null}
+            {(tables.data?.tables.length ?? 0) > 0 ? (
+              <CommandGroup heading={t('databaseTables')}>
+                {(tables.data?.tables ?? [])
+                  .filter((table) => table.name.toLowerCase().includes(debounced.toLowerCase()))
+                  .map((table) => (
+                    <CommandItem
+                      key={table.name}
+                      value={`table ${table.name}`}
+                      onSelect={() =>
+                        go(() => {
+                          requestDbTable('public', table.name);
+                          openPanel('data');
+                        })
+                      }
+                    >
+                      <Database className="size-4" />
+                      <span className="flex-1 truncate">public.{table.name}</span>
+                      <span className="text-xs text-muted-foreground">
+                        ~{table.rowEstimate.toLocaleString()}
+                      </span>
+                    </CommandItem>
+                  ))}
+              </CommandGroup>
+            ) : null}
+          </CommandList>
+        </Command>
+      </PopoverContent>
+    </Popover>
+  );
+}

@@ -11,6 +11,7 @@ const WATCH_IGNORED = new Set(['node_modules', '.git', '.postgres-data', 'dist']
 
 interface SocketData {
   kind: 'terminal' | 'watch';
+  shell?: string;
   terminal?: InstanceType<typeof Bun.Terminal>;
   proc?: ReturnType<typeof Bun.spawn>;
 }
@@ -91,7 +92,9 @@ const server = Bun.serve<SocketData>({
         return new Response('Sign in required', { status: 401 });
       }
       const kind = url.pathname === '/api/watch' ? 'watch' : 'terminal';
-      const upgraded = bunServer.upgrade(request, { data: { kind } });
+      // Optional shell from the terminal.shell setting; allowlisted below.
+      const shell = url.searchParams.get('shell') ?? undefined;
+      const upgraded = bunServer.upgrade(request, { data: { kind, shell } });
       return upgraded ? undefined : new Response('WebSocket upgrade failed', { status: 400 });
     }
 
@@ -131,7 +134,12 @@ const server = Bun.serve<SocketData>({
           ws.send(data);
         },
       });
-      const proc = Bun.spawn([process.env.SHELL ?? 'bash', '-i'], {
+      const requested = ws.data.shell;
+      const shell =
+        requested && /^\/(bin|usr\/bin)\/[a-z0-9_-]+$/.test(requested)
+          ? requested
+          : (process.env.SHELL ?? 'bash');
+      const proc = Bun.spawn([shell, '-i'], {
         cwd: process.cwd(),
         env: { ...process.env, TERM: 'xterm-256color' },
         terminal,

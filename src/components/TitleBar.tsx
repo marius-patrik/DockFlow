@@ -21,6 +21,9 @@ import {
   X,
 } from 'lucide-react';
 import { useState } from 'react';
+import { getFileTreeActions } from '@/components/FileTree';
+import { Tip } from '@/components/Tip';
+import { ToolbarMenubarItems } from '@/components/toolbar-items';
 import { Button } from '@/components/ui/button';
 import {
   Dialog,
@@ -36,14 +39,11 @@ import {
   MenubarItem,
   MenubarMenu,
   MenubarSeparator,
-  MenubarShortcut,
-  MenubarSub,
-  MenubarSubContent,
-  MenubarSubTrigger,
   MenubarTrigger,
 } from '@/components/ui/menubar';
 import { useSidebar } from '@/components/ui/sidebar';
 import { toast } from '@/components/ui/toast';
+import { bindingLabel, listCommands, useKeybindingsVersion } from '@/lib/keybindings';
 import {
   closeActivePanel,
   floatActivePanel,
@@ -57,14 +57,8 @@ import {
   saveLayout,
   splitPanel,
 } from '@/lib/layout';
+import { mergeMenuItems, type ToolbarAction, useActiveToolbarContributions } from '@/lib/toolbar';
 import { useAppStore } from '@/store/app-store';
-
-const shortcuts: Array<[string, string]> = [
-  ['⌘K', 'Command palette / open file'],
-  ['⌘S', 'Save file (editor)'],
-  ['⌘B', 'Toggle sidebar'],
-  ['⌘Z / ⇧⌘Z', 'Undo / redo'],
-];
 
 function openSettings() {
   // The settings panel is registered by parallel work; guard until it lands.
@@ -79,30 +73,154 @@ export function TitleBar({ onOpenPalette }: { onOpenPalette: () => void }) {
   const { toggleSidebar } = useSidebar();
   const activePanelId = useAppStore((state) => state.activePanelId);
   const selectedFile = useAppStore((state) => state.selectedFile);
-  const selectedFileDirty = useAppStore((state) =>
-    selectedFile ? Boolean(state.dirtyFiles[selectedFile]) : false,
-  );
-  const mermaidActive = activePanelId === 'flow';
-  const mermaidAction = (action: string) =>
-    window.dispatchEvent(new CustomEvent(`dockflow:mermaid-${action}`));
-  const newInFiles = (kind: 'file' | 'folder') => {
-    openPanel('files');
-    // Give the explorer a tick to mount before asking it to open its dialog.
-    setTimeout(() => window.dispatchEvent(new CustomEvent(`dockflow:new-${kind}`)), 60);
-  };
+  const contributions = useActiveToolbarContributions();
+  useKeybindingsVersion();
   const [aboutOpen, setAboutOpen] = useState(false);
   const [shortcutsOpen, setShortcutsOpen] = useState(false);
 
-  const saveFile = () =>
-    window.dispatchEvent(
-      new CustomEvent('dockflow:save-file', { detail: { path: selectedFile ?? undefined } }),
-    );
-  const editAction = (action: 'undo' | 'redo') => {
-    window.dispatchEvent(
-      new CustomEvent(`dockflow:${action}`, { detail: { path: selectedFile ?? undefined } }),
-    );
-    document.execCommand(action);
+  const newInFiles = (kind: 'file' | 'folder') => {
+    openPanel('files');
+    // Give the explorer a tick to mount, then open its create dialog.
+    setTimeout(() => {
+      const actions = getFileTreeActions();
+      if (kind === 'file') actions?.newFile();
+      else actions?.newFolder();
+    }, 60);
   };
+
+  const split = (direction: 'right' | 'below') => {
+    if (!splitPanel(direction)) {
+      toast.add({ title: 'Nothing to split', description: 'Panel is alone in its group.' });
+    }
+  };
+  const popout = () => {
+    void popoutActivePanel().then((opened) => {
+      if (!opened) toast.add({ title: 'Pop-out was blocked by the browser' });
+    });
+  };
+
+  // Shell-global menu items; active-panel contributions merge into these
+  // (same id replaces, e.g. the editor's file.save / edit.undo).
+  const fileGlobals: ToolbarAction[] = [
+    {
+      id: 'file.new-file',
+      label: 'New file…',
+      icon: FilePlus2,
+      onSelect: () => newInFiles('file'),
+    },
+    {
+      id: 'file.new-folder',
+      label: 'New folder…',
+      icon: FolderPlus,
+      onSelect: () => newInFiles('folder'),
+    },
+    {
+      id: 'file.open',
+      label: 'Open file…',
+      icon: FolderOpen,
+      shortcut: bindingLabel('palette.open'),
+      onSelect: onOpenPalette,
+    },
+    {
+      id: 'file.save',
+      label: 'Save',
+      icon: Save,
+      shortcut: bindingLabel('file.save'),
+      disabled: true,
+      separatorBefore: true,
+    },
+  ];
+  const editGlobals: ToolbarAction[] = [
+    {
+      id: 'edit.undo',
+      label: 'Undo',
+      icon: Undo2,
+      shortcut: bindingLabel('edit.undo'),
+      onSelect: () => document.execCommand('undo'),
+    },
+    {
+      id: 'edit.redo',
+      label: 'Redo',
+      icon: Redo2,
+      shortcut: bindingLabel('edit.redo'),
+      onSelect: () => document.execCommand('redo'),
+    },
+    {
+      id: 'edit.find',
+      label: 'Find in files…',
+      icon: Search,
+      shortcut: bindingLabel('palette.open'),
+      separatorBefore: true,
+      onSelect: onOpenPalette,
+    },
+    {
+      id: 'edit.palette',
+      label: 'Command palette',
+      icon: Command,
+      shortcut: bindingLabel('palette.open'),
+      onSelect: onOpenPalette,
+    },
+  ];
+  const viewGlobals: ToolbarAction[] = [
+    {
+      id: 'view.toggle-sidebar',
+      label: 'Toggle sidebar',
+      icon: PanelLeft,
+      shortcut: bindingLabel('view.toggle-sidebar'),
+      onSelect: toggleSidebar,
+    },
+    {
+      id: 'view.panels',
+      label: 'Panels',
+      icon: LayoutGrid,
+      submenu: PANEL_IDS.map((id) => ({
+        id: `view.panel.${id}`,
+        label: panelTitle(id),
+        checked: activePanelId === id,
+        onSelect: () => openPanel(id),
+      })),
+    },
+    {
+      id: 'view.split-right',
+      label: 'Split right',
+      icon: Columns2,
+      separatorBefore: true,
+      onSelect: () => split('right'),
+    },
+    { id: 'view.split-below', label: 'Split below', icon: Rows2, onSelect: () => split('below') },
+    { id: 'view.float', label: 'Float panel', icon: PictureInPicture2, onSelect: floatActivePanel },
+    { id: 'view.popout', label: 'Pop out panel', icon: SquareArrowOutUpRight, onSelect: popout },
+    {
+      id: 'view.maximize',
+      label: 'Maximize / restore',
+      icon: Maximize2,
+      onSelect: maximizeActivePanel,
+    },
+    {
+      id: 'view.save-layout',
+      label: 'Save layout',
+      icon: Save,
+      separatorBefore: true,
+      onSelect: () => {
+        saveLayout();
+        toast.add({ title: 'Layout saved', description: 'Synced to your account.' });
+      },
+    },
+    {
+      id: 'view.reset-layout',
+      label: 'Reset layout (close all)',
+      icon: RotateCcw,
+      onSelect: () => {
+        resetLayout();
+        toast.add({ title: 'Layout reset — workspace empty' });
+      },
+    },
+  ];
+
+  const fileItems = mergeMenuItems(fileGlobals, contributions.menus.file);
+  const editItems = mergeMenuItems(editGlobals, contributions.menus.edit);
+  const viewItems = mergeMenuItems(viewGlobals, contributions.menus.view);
+  const panelMenu = contributions.menus.panel;
 
   return (
     <header className="relative z-20 flex h-9 shrink-0 items-center gap-2 border-b border-border bg-sidebar px-2 text-sidebar-foreground select-none">
@@ -110,40 +228,7 @@ export function TitleBar({ onOpenPalette }: { onOpenPalette: () => void }) {
         <MenubarMenu>
           <MenubarTrigger>File</MenubarTrigger>
           <MenubarContent>
-            <MenubarItem onClick={() => newInFiles('file')}>
-              <FilePlus2 /> New file…
-            </MenubarItem>
-            <MenubarItem onClick={() => newInFiles('folder')}>
-              <FolderPlus /> New folder…
-            </MenubarItem>
-            {mermaidActive ? (
-              <MenubarItem onClick={() => mermaidAction('new')}>
-                <FilePlus2 /> New diagram
-              </MenubarItem>
-            ) : null}
-            <MenubarItem onClick={onOpenPalette}>
-              <FolderOpen /> Open file…
-              <MenubarShortcut>⌘K</MenubarShortcut>
-            </MenubarItem>
-            <MenubarSeparator />
-            <MenubarItem disabled={!selectedFileDirty} onClick={saveFile}>
-              <Save /> Save
-              <MenubarShortcut>⌘S</MenubarShortcut>
-            </MenubarItem>
-            {mermaidActive ? (
-              <>
-                <MenubarSeparator />
-                <MenubarItem onClick={() => mermaidAction('export-svg')}>
-                  Export diagram as SVG
-                </MenubarItem>
-                <MenubarItem onClick={() => mermaidAction('export-png')}>
-                  Export diagram as PNG
-                </MenubarItem>
-                <MenubarItem onClick={() => mermaidAction('copy-code')}>
-                  Copy diagram code
-                </MenubarItem>
-              </>
-            ) : null}
+            <ToolbarMenubarItems items={fileItems} />
             <MenubarSeparator />
             <MenubarItem onClick={openSettings}>
               <Settings /> Settings
@@ -154,109 +239,25 @@ export function TitleBar({ onOpenPalette }: { onOpenPalette: () => void }) {
         <MenubarMenu>
           <MenubarTrigger>Edit</MenubarTrigger>
           <MenubarContent>
-            <MenubarItem onClick={() => editAction('undo')}>
-              <Undo2 /> Undo
-              <MenubarShortcut>⌘Z</MenubarShortcut>
-            </MenubarItem>
-            <MenubarItem onClick={() => editAction('redo')}>
-              <Redo2 /> Redo
-              <MenubarShortcut>⇧⌘Z</MenubarShortcut>
-            </MenubarItem>
-            <MenubarSeparator />
-            <MenubarItem onClick={onOpenPalette}>
-              <Search /> Find in files…
-              <MenubarShortcut>⌘K</MenubarShortcut>
-            </MenubarItem>
-            <MenubarItem onClick={onOpenPalette}>
-              <Command /> Command palette
-              <MenubarShortcut>⌘K</MenubarShortcut>
-            </MenubarItem>
+            <ToolbarMenubarItems items={editItems} />
           </MenubarContent>
         </MenubarMenu>
 
         <MenubarMenu>
           <MenubarTrigger>View</MenubarTrigger>
           <MenubarContent>
-            <MenubarItem onClick={toggleSidebar}>
-              <PanelLeft /> Toggle sidebar
-              <MenubarShortcut>⌘B</MenubarShortcut>
-            </MenubarItem>
-            {mermaidActive ? (
-              <MenubarItem onClick={() => mermaidAction('toggle-library')}>
-                <PanelLeft /> Toggle diagram library
-              </MenubarItem>
-            ) : null}
-            <MenubarSub>
-              <MenubarSubTrigger>
-                <LayoutGrid /> Panels
-              </MenubarSubTrigger>
-              <MenubarSubContent>
-                {PANEL_IDS.map((id) => (
-                  <MenubarItem key={id} onClick={() => openPanel(id)}>
-                    {panelTitle(id)}
-                  </MenubarItem>
-                ))}
-              </MenubarSubContent>
-            </MenubarSub>
-            <MenubarSeparator />
-            <MenubarItem
-              onClick={() => {
-                if (!splitPanel('right')) {
-                  toast.add({
-                    title: 'Nothing to split',
-                    description: 'Panel is alone in its group.',
-                  });
-                }
-              }}
-            >
-              <Columns2 /> Split right
-            </MenubarItem>
-            <MenubarItem
-              onClick={() => {
-                if (!splitPanel('below')) {
-                  toast.add({
-                    title: 'Nothing to split',
-                    description: 'Panel is alone in its group.',
-                  });
-                }
-              }}
-            >
-              <Rows2 /> Split below
-            </MenubarItem>
-            <MenubarItem onClick={floatActivePanel}>
-              <PictureInPicture2 /> Float panel
-            </MenubarItem>
-            <MenubarItem
-              onClick={() => {
-                void popoutActivePanel().then((opened) => {
-                  if (!opened) toast.add({ title: 'Pop-out was blocked by the browser' });
-                });
-              }}
-            >
-              <SquareArrowOutUpRight /> Pop out panel
-            </MenubarItem>
-            <MenubarItem onClick={maximizeActivePanel}>
-              <Maximize2 /> Maximize / restore
-            </MenubarItem>
-            <MenubarSeparator />
-            <MenubarItem
-              onClick={() => {
-                saveLayout();
-                toast.add({ title: 'Layout saved', description: 'Synced to your account.' });
-              }}
-            >
-              <Save /> Save layout
-            </MenubarItem>
-            <MenubarItem
-              onClick={() => {
-                resetLayout();
-                toast.add({ title: 'Layout reset — workspace empty' });
-              }}
-            >
-              <RotateCcw /> Reset layout (close all)
-            </MenubarItem>
+            <ToolbarMenubarItems items={viewItems} />
           </MenubarContent>
         </MenubarMenu>
+
+        {panelMenu ? (
+          <MenubarMenu>
+            <MenubarTrigger>{panelMenu.label}</MenubarTrigger>
+            <MenubarContent className="max-h-[80vh] overflow-y-auto">
+              <ToolbarMenubarItems items={panelMenu.items} />
+            </MenubarContent>
+          </MenubarMenu>
+        ) : null}
 
         <MenubarMenu>
           <MenubarTrigger>Window</MenubarTrigger>
@@ -283,9 +284,25 @@ export function TitleBar({ onOpenPalette }: { onOpenPalette: () => void }) {
         </MenubarMenu>
       </Menubar>
 
-      <span className="ml-auto truncate text-xs text-muted-foreground">
-        {selectedFile ?? (activePanelId ? panelTitle(activePanelId) : '')}
-      </span>
+      <div className="ml-auto flex items-center gap-0.5">
+        {contributions.actions.map((action) => (
+          <Tip key={action.id} content={action.label} shortcut={action.shortcut}>
+            <Button
+              variant="ghost"
+              size="icon"
+              className="size-7"
+              disabled={action.disabled}
+              aria-label={action.label}
+              onClick={() => action.onSelect?.()}
+            >
+              {action.icon ? <action.icon className="size-4" /> : null}
+            </Button>
+          </Tip>
+        ))}
+        <span className="ml-2 max-w-64 truncate text-xs text-muted-foreground">
+          {selectedFile ?? (activePanelId ? panelTitle(activePanelId) : '')}
+        </span>
+      </div>
 
       <Dialog open={aboutOpen} onOpenChange={setAboutOpen}>
         <DialogContent>
@@ -312,12 +329,14 @@ export function TitleBar({ onOpenPalette }: { onOpenPalette: () => void }) {
             <DialogDescription>Shortcuts available across Dockflow.</DialogDescription>
           </DialogHeader>
           <ul className="grid gap-2 text-sm">
-            {shortcuts.map(([keys, label]) => (
-              <li key={keys} className="flex items-center justify-between gap-4">
-                <span>{label}</span>
-                <Kbd>{keys}</Kbd>
-              </li>
-            ))}
+            {listCommands()
+              .filter((command) => bindingLabel(command.id))
+              .map((command) => (
+                <li key={command.id} className="flex items-center justify-between gap-4">
+                  <span>{command.label}</span>
+                  <Kbd>{bindingLabel(command.id)}</Kbd>
+                </li>
+              ))}
           </ul>
           <div className="flex justify-end">
             <Button size="sm" onClick={() => setShortcutsOpen(false)}>

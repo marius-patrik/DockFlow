@@ -1,5 +1,7 @@
+import { useSyncExternalStore } from 'react';
 import { z } from 'zod';
 import i18n from '@/i18n';
+import { setBindingOverrides } from '@/lib/keybindings';
 import { type OmnibarLocation, type TabDisplay, useAppStore } from '@/store/app-store';
 import schemaJson from '../../settings.json';
 
@@ -68,6 +70,14 @@ export function mergeWithDefaults(values: SettingsValues | null | undefined): Se
   if (values) {
     for (const field of ALL_FIELDS) {
       if (field.key in values) merged[field.key] = values[field.key];
+    }
+    // Non-schema extras that ride along in the same record (account-synced):
+    // pinned panels + keybinding overrides.
+    if (Array.isArray(values['general.pinnedPanels'])) {
+      merged['general.pinnedPanels'] = values['general.pinnedPanels'];
+    }
+    if (values['keybindings.overrides'] && typeof values['keybindings.overrides'] === 'object') {
+      merged['keybindings.overrides'] = values['keybindings.overrides'];
     }
   }
   return merged;
@@ -154,20 +164,93 @@ export function saveLocalSettings(values: SettingsValues, updatedAt: string): vo
   }
 }
 
-/** Apply settings that have real app behaviour (language, accent, density). */
+// --- reactive current values -------------------------------------------------
+// Components read live settings via useSetting(); applySettings() is the
+// single entry point that updates the snapshot, the DOM, and the app store.
+
+let currentValues: SettingsValues = defaultValues();
+const settingsListeners = new Set<() => void>();
+let settingsVersion = 0;
+
+function emitSettings() {
+  settingsVersion += 1;
+  for (const listener of settingsListeners) listener();
+}
+
+export function getSettingsValues(): SettingsValues {
+  return currentValues;
+}
+
+export function subscribeSettings(listener: () => void): () => void {
+  settingsListeners.add(listener);
+  return () => settingsListeners.delete(listener);
+}
+
+/** Live value of one setting; re-renders when settings are applied. */
+export function useSetting<T = unknown>(key: string): T {
+  useSyncExternalStore(
+    subscribeSettings,
+    () => settingsVersion,
+    () => settingsVersion,
+  );
+  return currentValues[key] as T;
+}
+
+let systemThemeQuery: MediaQueryList | null = null;
+
+/** Apply every setting that has real app behaviour. */
 export function applySettings(values: SettingsValues): void {
+  currentValues = mergeWithDefaults(values);
+  const store = useAppStore.getState();
+
   const language = values['general.language'];
   if (typeof language === 'string' && language && i18n.language !== language) {
     void i18n.changeLanguage(language);
   }
+
+  // Theme: dark / light / system (resolved into the store + document class).
+  const theme = values['appearance.theme'];
+  const resolveTheme = (): 'dark' | 'light' =>
+    theme === 'light'
+      ? 'light'
+      : theme === 'system'
+        ? window.matchMedia('(prefers-color-scheme: light)').matches
+          ? 'light'
+          : 'dark'
+        : 'dark';
+  store.setResolvedTheme(resolveTheme());
+  if (theme === 'system') {
+    if (!systemThemeQuery) {
+      systemThemeQuery = window.matchMedia('(prefers-color-scheme: light)');
+      systemThemeQuery.addEventListener('change', () => {
+        if (currentValues['appearance.theme'] === 'system') {
+          useAppStore.getState().setResolvedTheme(resolveTheme());
+          emitSettings();
+        }
+      });
+    }
+  }
+
   const accent = values['appearance.accentColor'];
   if (typeof accent === 'string' && /^#[0-9a-fA-F]{6}$/.test(accent)) {
-    document.documentElement.style.setProperty('--dockflow-accent', accent);
+    const root = document.documentElement.style;
+    root.setProperty('--dockflow-accent', accent);
+    root.setProperty('--primary', accent);
+    root.setProperty('--ring', accent);
+    root.setProperty('--sidebar-primary', accent);
+    root.setProperty('--sidebar-ring', accent);
   }
+
   const density = values['appearance.density'];
   if (typeof density === 'string') {
     document.documentElement.dataset.density = density;
   }
+
+  const fontSize = values['appearance.fontSize'];
+  if (typeof fontSize === 'number') {
+    document.documentElement.style.fontSize = `${fontSize}px`;
+  }
+
   const omnibar = values['general.omnibarLocation'];
   if (
     omnibar === 'header' ||
@@ -176,10 +259,35 @@ export function applySettings(values: SettingsValues): void {
     omnibar === 'hidden' ||
     omnibar === 'floating'
   ) {
-    useAppStore.getState().setOmnibarLocation(omnibar as OmnibarLocation);
+    store.setOmnibarLocation(omnibar as OmnibarLocation);
   }
   const tabDisplay = values['appearance.tabDisplay'];
   if (tabDisplay === 'icon' || tabDisplay === 'icon-text' || tabDisplay === 'text') {
-    useAppStore.getState().setTabDisplay(tabDisplay as TabDisplay);
+    store.setTabDisplay(tabDisplay as TabDisplay);
   }
+  const pinned = values['general.pinnedPanels'];
+  if (Array.isArray(pinned) && pinned.every((entry) => typeof entry === 'string')) {
+    store.setPinnedPanels(pinned as string[]);
+  }
+  const overrides = values['keybindings.overrides'];
+  if (overrides && typeof overrides === 'object') {
+    setBindingOverrides(overrides as Record<string, string>);
+  }
+  emitSettings();
+}
+
+/**
+ * Patch settings values (pinned panels, keybindings, …): persist locally,
+ * apply live, and notify subscribers — the shell syncs to the account.
+ */
+export function updateSettingsValues(patch: SettingsValues): SettingsValues {
+  const next = { ...currentValues, ...patch };
+  saveLocalSettings(next, new Date().toISOString());
+  applySettings(next);
+  return next;
+}
+
+/** Whether destructive actions must ask first (general.confirmDestructive). */
+export function confirmDestructiveEnabled(): boolean {
+  return currentValues['general.confirmDestructive'] !== false;
 }

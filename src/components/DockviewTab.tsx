@@ -2,8 +2,10 @@ import type { IDockviewPanelHeaderProps } from 'dockview-react';
 import { X } from 'lucide-react';
 import { useEffect, useState } from 'react';
 import { PANEL_ICONS } from '@/components/panel-icons';
+import { Tip } from '@/components/Tip';
 import { FileTypeIcon } from '@/lib/file-icons';
 import type { PanelId } from '@/lib/layout';
+import { getSettingsValues } from '@/lib/settings';
 import { useAppStore } from '@/store/app-store';
 
 /**
@@ -32,35 +34,41 @@ export function DockviewTab(props: IDockviewPanelHeaderProps<{ path?: string }>)
   const label = filePath ? (filePath.split('/').pop() ?? filePath) : title;
 
   return (
-    <div
-      className="group/tab flex h-full items-center gap-1.5 pr-1 pl-2.5"
-      title={filePath ?? label}
-    >
-      {showIcon ? (
-        filePath ? (
-          <FileTypeIcon name={label} className="size-3.5" />
-        ) : PanelIcon ? (
-          <PanelIcon size={14} />
-        ) : null
-      ) : null}
-      {showText ? <span className="max-w-40 truncate">{label}</span> : null}
-      <span className="relative flex size-4 shrink-0 items-center justify-center">
-        {dirty ? (
-          <span className="size-2 rounded-full bg-foreground/70 group-hover/tab:hidden" />
+    <Tip content={filePath ?? label}>
+      <div className="group/tab flex h-full items-center gap-1.5 pr-1 pl-2.5">
+        {showIcon ? (
+          filePath ? (
+            <FileTypeIcon name={label} className="size-3.5" />
+          ) : PanelIcon ? (
+            <PanelIcon size={14} />
+          ) : null
         ) : null}
-        <button
-          type="button"
-          aria-label={`Close ${label}`}
-          className={`rounded-sm p-0.5 hover:bg-accent ${dirty ? 'hidden group-hover/tab:block' : ''}`}
-          onPointerDown={(event) => event.stopPropagation()}
-          onClick={(event) => {
-            event.stopPropagation();
-            props.api.close();
-          }}
-        >
-          <X className="size-3" />
-        </button>
-      </span>
-    </div>
+        {showText ? <span className="max-w-40 truncate">{label}</span> : null}
+        <span className="relative flex size-4 shrink-0 items-center justify-center">
+          {dirty ? (
+            <span className="size-2 rounded-full bg-foreground/70 group-hover/tab:hidden" />
+          ) : null}
+          <button
+            type="button"
+            aria-label={`Close ${label}`}
+            className={`rounded-sm p-0.5 hover:bg-accent ${dirty ? 'hidden group-hover/tab:block' : ''}`}
+            onPointerDown={(event) => event.stopPropagation()}
+            onClick={(event) => {
+              event.stopPropagation();
+              if (
+                dirty &&
+                getSettingsValues()['general.confirmCloseDirty'] !== false &&
+                !window.confirm(`Close ${label} with unsaved changes?`)
+              ) {
+                return;
+              }
+              props.api.close();
+            }}
+          >
+            <X className="size-3" />
+          </button>
+        </span>
+      </div>
+    </Tip>
   );
 }

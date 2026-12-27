@@ -10,15 +10,9 @@ import {
   X,
 } from 'lucide-react';
 import { motion } from 'motion/react';
-import { useTranslation } from 'react-i18next';
+import { LocationSwitcher } from '@/components/LocationSwitcher';
 import { HeaderOmnibar } from '@/components/Omnibar';
-import {
-  Breadcrumb,
-  BreadcrumbItem,
-  BreadcrumbList,
-  BreadcrumbPage,
-  BreadcrumbSeparator,
-} from '@/components/ui/breadcrumb';
+import { HeaderSettingsButton } from '@/components/SettingsButton';
 import { Button } from '@/components/ui/button';
 import {
   DropdownMenu,
@@ -36,20 +30,13 @@ import {
   closeActivePanel,
   floatActivePanel,
   maximizeActivePanel,
-  panelTitle,
-  pathFromPanelId,
   popoutActivePanel,
   resetLayout,
   saveLayout,
   splitPanel,
 } from '@/lib/layout';
-import { useAppStore } from '@/store/app-store';
 
 export function AppHeader() {
-  const { t } = useTranslation();
-  const activePanelId = useAppStore((state) => state.activePanelId);
-  const activeFile = pathFromPanelId(activePanelId);
-
   return (
     <motion.header
       initial={{ opacity: 0, y: -8 }}
@@ -58,22 +45,10 @@ export function AppHeader() {
     >
       <SidebarTrigger />
       <Separator orientation="vertical" className="h-4" />
-      <Breadcrumb>
-        <BreadcrumbList>
-          <BreadcrumbItem>
-            <span className="font-semibold text-foreground">{t('title')}</span>
-          </BreadcrumbItem>
-          <BreadcrumbSeparator />
-          <BreadcrumbItem>
-            <BreadcrumbPage>
-              {activePanelId ? panelTitle(activePanelId) : '—'}
-              {activeFile ? <span className="ml-2 text-muted-foreground">{activeFile}</span> : null}
-            </BreadcrumbPage>
-          </BreadcrumbItem>
-        </BreadcrumbList>
-      </Breadcrumb>
+      <LocationSwitcher />
 
       <HeaderOmnibar />
+      <HeaderSettingsButton />
 
       <DropdownMenu>
         <DropdownMenuTrigger

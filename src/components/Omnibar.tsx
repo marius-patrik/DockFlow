@@ -4,7 +4,13 @@ import { useTranslation } from 'react-i18next';
 import { Button } from '@/components/ui/button';
 import { Kbd, KbdGroup } from '@/components/ui/kbd';
 import { SidebarMenu, SidebarMenuButton, SidebarMenuItem } from '@/components/ui/sidebar';
+import { bindingLabel, useKeybindingsVersion } from '@/lib/keybindings';
 import { useAppStore } from '@/store/app-store';
+
+function usePaletteBinding(): string {
+  useKeybindingsVersion();
+  return bindingLabel('palette.open');
+}
 
 /**
  * The omnibar (command palette button) in its five locations, chosen by the
@@ -18,6 +24,7 @@ function openPalette() {
 
 export function HeaderOmnibar() {
   const { t } = useTranslation();
+  const binding = usePaletteBinding();
   const location = useAppStore((state) => state.omnibarLocation);
   if (location !== 'header') return <div className="flex-1" />;
   return (
@@ -30,8 +37,7 @@ export function HeaderOmnibar() {
       <Search className="size-3.5" />
       <span className="flex-1 truncate text-left text-xs">{t('search')}</span>
       <KbdGroup>
-        <Kbd>⌘</Kbd>
-        <Kbd>K</Kbd>
+        <Kbd>{binding}</Kbd>
       </KbdGroup>
     </Button>
   );
@@ -39,6 +45,7 @@ export function HeaderOmnibar() {
 
 export function StatusBarOmnibar() {
   const { t } = useTranslation();
+  const binding = usePaletteBinding();
   const location = useAppStore((state) => state.omnibarLocation);
   if (location !== 'statusbar') return null;
   return (
@@ -49,22 +56,23 @@ export function StatusBarOmnibar() {
     >
       <Search className="size-3.5" />
       <span>{t('search')}</span>
-      <Kbd>⌘K</Kbd>
+      <Kbd>{binding}</Kbd>
     </button>
   );
 }
 
 export function SidebarOmnibar() {
   const { t } = useTranslation();
+  const binding = usePaletteBinding();
   const location = useAppStore((state) => state.omnibarLocation);
   if (location !== 'sidebar') return null;
   return (
     <SidebarMenu>
       <SidebarMenuItem>
-        <SidebarMenuButton tooltip={`${t('search')} (⌘K)`} onClick={openPalette}>
+        <SidebarMenuButton tooltip={`${t('search')} (${binding})`} onClick={openPalette}>
           <Search />
           <span className="flex-1 truncate">{t('search')}</span>
-          <Kbd className="group-data-[collapsible=icon]:hidden">⌘K</Kbd>
+          <Kbd className="group-data-[collapsible=icon]:hidden">{binding}</Kbd>
         </SidebarMenuButton>
       </SidebarMenuItem>
     </SidebarMenu>
@@ -95,6 +103,7 @@ function loadFloatingPos(): FloatingPos {
 
 export function FloatingOmnibar() {
   const { t } = useTranslation();
+  const binding = usePaletteBinding();
   const location = useAppStore((state) => state.omnibarLocation);
   const [pos, setPos] = useState<FloatingPos>(loadFloatingPos);
   const drag = useRef<{ startX: number; startY: number; origin: FloatingPos } | null>(null);
@@ -153,8 +162,7 @@ export function FloatingOmnibar() {
         <Search className="size-4 shrink-0" />
         <span className="flex-1 truncate">{t('search')}</span>
         <KbdGroup>
-          <Kbd>⌘</Kbd>
-          <Kbd>K</Kbd>
+          <Kbd>{binding}</Kbd>
         </KbdGroup>
       </button>
     </div>

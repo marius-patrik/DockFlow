@@ -28,6 +28,7 @@ import {
 import { toast } from '@/components/ui/toast';
 import { signOut, useSession } from '@/lib/auth-client';
 import { FileTypeIcon } from '@/lib/file-icons';
+import { bindingLabel, useKeybindingsVersion } from '@/lib/keybindings';
 import {
   closeActivePanel,
   floatActivePanel,
@@ -40,6 +41,7 @@ import {
   saveLayout,
   splitPanel,
 } from '@/lib/layout';
+import { flattenToolbarActions, useActiveToolbarContributions } from '@/lib/toolbar';
 import { useTRPC } from '@/lib/trpc';
 import { useAppStore } from '@/store/app-store';
 
@@ -54,6 +56,9 @@ export function CommandPalette({
   const queryClient = useQueryClient();
   const { data: session } = useSession();
   const openFile = useAppStore((state) => state.openFile);
+  const activePanelId = useAppStore((state) => state.activePanelId);
+  const contributions = useActiveToolbarContributions();
+  useKeybindingsVersion();
   const [input, setInput] = useState('');
   const [debounced, setDebounced] = useState('');
 
@@ -132,7 +137,12 @@ export function CommandPalette({
     : [];
 
   const fileResults = fileSearch.data?.results ?? [];
+  const panelActions = flattenToolbarActions(contributions).filter(
+    ({ action, path }) => !action.disabled && matches([...path, action.label].join(' ')),
+  );
+
   const nothing =
+    panelActions.length === 0 &&
     panelItems.length === 0 &&
     layoutActions.length === 0 &&
     gitActions.length === 0 &&
@@ -170,6 +180,29 @@ export function CommandPalette({
                   {result.preview ? (
                     <span className="max-w-56 truncate font-mono text-xs text-muted-foreground">
                       {result.preview}
+                    </span>
+                  ) : null}
+                </CommandItem>
+              ))}
+            </CommandGroup>
+          ) : null}
+
+          {panelActions.length > 0 ? (
+            <CommandGroup heading={activePanelId ? panelTitle(activePanelId) : 'Panel'}>
+              {panelActions.map(({ action, path }) => (
+                <CommandItem
+                  key={action.id}
+                  value={`action-${action.id}`}
+                  onSelect={() => run(() => action.onSelect?.())}
+                >
+                  {action.icon ? <action.icon /> : null}
+                  <span className="min-w-0 flex-1 truncate">
+                    {path.length > 0 ? `${path.join(' › ')} › ` : ''}
+                    {action.label}
+                  </span>
+                  {bindingLabel(action.id) || action.shortcut ? (
+                    <span className="text-xs text-muted-foreground">
+                      {bindingLabel(action.id) || action.shortcut}
                     </span>
                   ) : null}
                 </CommandItem>

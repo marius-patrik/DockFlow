@@ -1,6 +1,6 @@
 import { QueryClient, QueryClientProvider, useQuery } from '@tanstack/react-query';
 import { createTRPCClient, httpBatchLink } from '@trpc/client';
-import { DockviewReact, themeDark } from 'dockview-react';
+import { DockviewReact, themeDark, themeLight } from 'dockview-react';
 import { useEffect, useRef, useState } from 'react';
 import { AppFooter } from '@/components/AppFooter';
 import { AppHeader } from '@/components/AppHeader';
@@ -8,6 +8,7 @@ import { AppSidebar } from '@/components/AppSidebar';
 import { AuthDialog } from '@/components/AuthControls';
 import { CommandPalette } from '@/components/CommandPalette';
 import { GlobalContextMenu } from '@/components/GlobalContextMenu';
+import { GroupHeaderActions } from '@/components/GroupHeaderActions';
 import { FloatingOmnibar } from '@/components/Omnibar';
 import { TitleBar } from '@/components/TitleBar';
 import { Button } from '@/components/ui/button';
@@ -16,16 +17,40 @@ import { Toaster } from '@/components/ui/toast';
 import { TooltipProvider } from '@/components/ui/tooltip';
 import { useSession } from '@/lib/auth-client';
 import {
+  bindingLabel,
+  handleKeybindingEvent,
+  registerCommand,
+  useKeybindingsVersion,
+} from '@/lib/keybindings';
+
+function useKeybindingsVersionLabel(commandId: string): string {
+  useKeybindingsVersion();
+  return bindingLabel(commandId);
+}
+
+import {
+  closeActivePanel,
   dockviewComponents,
   dockviewDefaultTabComponent,
   dockviewTabComponents,
   ensureLayoutWiring,
   initLayout,
   loadLayout,
+  maximizeActivePanel,
   openPanel,
+  PANEL_IDS,
+  panelTitle,
   setLayoutSyncHandler,
+  splitPanel,
 } from '@/lib/layout';
-import { applySettings, loadLocalSettings } from '@/lib/settings';
+import {
+  applySettings,
+  getSettingsValues,
+  loadLocalSettings,
+  subscribeSettings,
+  useSetting,
+} from '@/lib/settings';
+import { runActiveToolbarAction } from '@/lib/toolbar';
 import { TRPCProvider, useTRPC, useTRPCClient } from '@/lib/trpc';
 import { useFileWatch } from '@/lib/watch';
 import type { AppRouter } from '@/server/trpc';
@@ -112,6 +137,8 @@ function useLayoutSync() {
 }
 
 function EmptyWorkspace({ onOpenPalette }: { onOpenPalette: () => void }) {
+  const paletteBinding = useKeybindingsVersionLabel('palette.open');
+  const sidebarBinding = useKeybindingsVersionLabel('view.toggle-sidebar');
   return (
     <div className="pointer-events-none absolute inset-0 z-10 flex flex-col items-center justify-center gap-3 text-center">
       <p className="text-2xl font-semibold tracking-tight text-muted-foreground/60">Dockflow</p>
@@ -120,7 +147,7 @@ function EmptyWorkspace({ onOpenPalette }: { onOpenPalette: () => void }) {
       </p>
       <div className="pointer-events-auto flex gap-2">
         <Button variant="outline" size="sm" onClick={onOpenPalette}>
-          Search… <kbd className="ml-1 text-xs text-muted-foreground">⌘K</kbd>
+          Search… <kbd className="ml-1 text-xs text-muted-foreground">{paletteBinding}</kbd>
         </Button>
         <Button variant="ghost" size="sm" onClick={() => openPanel('files')}>
           Open Files
@@ -130,7 +157,7 @@ function EmptyWorkspace({ onOpenPalette }: { onOpenPalette: () => void }) {
         </Button>
       </div>
       <p className="text-xs text-muted-foreground/70">
-        ⌘K palette · ⌘B sidebar · right-click for actions
+        {paletteBinding} palette · {sidebarBinding} sidebar · right-click for actions
       </p>
     </div>
   );
@@ -140,13 +167,50 @@ function DockflowShell() {
   const [paletteOpen, setPaletteOpen] = useState(false);
   const [layoutReady, setLayoutReady] = useState(false);
   const panelIds = useAppStore((state) => state.panelIds);
+  const resolvedTheme = useAppStore((state) => state.resolvedTheme);
+  const sidebarCollapsed = useSetting<boolean>('appearance.sidebarCollapsed');
+  const sidebarPosition = useSetting<string>('appearance.sidebarPosition');
+  const [sidebarOpen, setSidebarOpen] = useState(
+    () => loadLocalSettings().values['appearance.sidebarCollapsed'] !== true,
+  );
+  const { data: session } = useSession();
+  const client = useTRPCClient();
   useLayoutSync();
   useFileWatch();
 
-  // Apply persisted settings (language, omnibar location, …) on load.
+  // Apply persisted settings (theme, language, omnibar location, …) on load.
   useEffect(() => {
     applySettings(loadLocalSettings().values);
   }, []);
+
+  // Sidebar collapsed setting applies live.
+  useEffect(() => {
+    if (typeof sidebarCollapsed === 'boolean') setSidebarOpen(!sidebarCollapsed);
+  }, [sidebarCollapsed]);
+
+  // Account-sync settings changes made outside the Settings panel
+  // (pinned panels, keybindings) — debounced, merged record.
+  useEffect(() => {
+    if (!session) return;
+    let timer: ReturnType<typeof setTimeout> | null = null;
+    let first = true;
+    const unsubscribe = subscribeSettings(() => {
+      if (first) {
+        first = false;
+        return;
+      }
+      if (timer) clearTimeout(timer);
+      timer = setTimeout(() => {
+        client.settings.save.mutate({ data: getSettingsValues() }).catch(() => {
+          // Local copy stands; next change retries.
+        });
+      }, 800);
+    });
+    return () => {
+      if (timer) clearTimeout(timer);
+      unsubscribe();
+    };
+  }, [session, client]);
 
   // HMR can reload layout/store modules without remounting Dockview, which
   // would strand openPanel/openFile; re-assert the wiring on every render.
@@ -154,38 +218,129 @@ function DockflowShell() {
     ensureLayoutWiring();
   });
 
+  // Central keybindings: register shell commands, one global listener.
   useEffect(() => {
-    const onKeyDown = (event: KeyboardEvent) => {
-      if ((event.metaKey || event.ctrlKey) && event.key.toLowerCase() === 'k') {
-        event.preventDefault();
-        setPaletteOpen((open) => !open);
-      }
-    };
+    const disposers = [
+      registerCommand({
+        id: 'palette.open',
+        label: 'Command palette / open file',
+        category: 'General',
+        defaultBinding: 'mod+k',
+        handler: () => setPaletteOpen((open) => !open),
+      }),
+      registerCommand({
+        id: 'file.save',
+        label: 'Save file',
+        category: 'File',
+        defaultBinding: 'mod+s',
+        handler: () => runActiveToolbarAction('file.save'),
+      }),
+      registerCommand({
+        id: 'edit.undo',
+        label: 'Undo',
+        category: 'Edit',
+        defaultBinding: 'mod+z',
+        handler: () => {
+          if (!runActiveToolbarAction('edit.undo')) document.execCommand('undo');
+        },
+      }),
+      registerCommand({
+        id: 'edit.redo',
+        label: 'Redo',
+        category: 'Edit',
+        defaultBinding: 'mod+shift+z',
+        handler: () => {
+          if (!runActiveToolbarAction('edit.redo')) document.execCommand('redo');
+        },
+      }),
+      registerCommand({
+        id: 'db.run-sql',
+        label: 'Run SQL',
+        category: 'Database',
+        defaultBinding: 'mod+enter',
+        handler: () => runActiveToolbarAction('db.run-sql'),
+      }),
+      registerCommand({
+        id: 'window.close-panel',
+        label: 'Close active panel',
+        category: 'Window',
+        defaultBinding: 'mod+w',
+        handler: closeActivePanel,
+      }),
+      registerCommand({
+        id: 'window.maximize',
+        label: 'Maximize / restore panel',
+        category: 'Window',
+        defaultBinding: 'mod+shift+m',
+        handler: maximizeActivePanel,
+      }),
+      registerCommand({
+        id: 'view.split-right',
+        label: 'Split right',
+        category: 'View',
+        defaultBinding: 'mod+\\',
+        handler: () => splitPanel('right'),
+      }),
+      registerCommand({
+        id: 'view.split-below',
+        label: 'Split below',
+        category: 'View',
+        defaultBinding: 'mod+shift+\\',
+        handler: () => splitPanel('below'),
+      }),
+      registerCommand({
+        id: 'general.settings',
+        label: 'Open settings',
+        category: 'General',
+        defaultBinding: 'mod+,',
+        handler: () => openPanel('settings'),
+      }),
+      ...PANEL_IDS.map((id) =>
+        registerCommand({
+          id: `panel.open.${id}`,
+          label: `Open ${panelTitle(id)}`,
+          category: 'Panels',
+          defaultBinding: '',
+          handler: () => openPanel(id),
+        }),
+      ),
+    ];
+    const onKeyDown = (event: KeyboardEvent) => handleKeybindingEvent(event);
     const onOpenPalette = () => setPaletteOpen(true);
-    window.addEventListener('keydown', onKeyDown);
+    window.addEventListener('keydown', onKeyDown, true);
     window.addEventListener('dockflow:open-palette', onOpenPalette);
     return () => {
-      window.removeEventListener('keydown', onKeyDown);
+      for (const dispose of disposers) dispose();
+      window.removeEventListener('keydown', onKeyDown, true);
       window.removeEventListener('dockflow:open-palette', onOpenPalette);
     };
   }, []);
 
   return (
-    <div className="dark h-dvh bg-background text-foreground">
-      <SidebarProvider className="h-full min-h-0 flex-col">
+    <div
+      className={`${resolvedTheme === 'dark' ? 'dark' : 'light'} h-dvh bg-background text-foreground`}
+    >
+      <SidebarProvider
+        open={sidebarOpen}
+        onOpenChange={setSidebarOpen}
+        className="h-full min-h-0 flex-col"
+      >
         <TitleBar onOpenPalette={() => setPaletteOpen(true)} />
         <GlobalContextMenu onOpenPalette={() => setPaletteOpen(true)} />
-        <div className="flex min-h-0 w-full flex-1">
+        <div
+          className={`flex min-h-0 w-full flex-1 ${sidebarPosition === 'right' ? 'flex-row-reverse' : ''}`}
+        >
           <AppSidebar />
           <SidebarInset className="min-h-0 min-w-0">
             <AppHeader />
             <main className="relative min-h-0 flex-1">
               <DockviewReact
-                className="dockview-theme-dark h-full"
-                theme={themeDark}
+                className={`h-full ${resolvedTheme === 'dark' ? 'dockview-theme-dark' : 'dockview-theme-light'}`}
+                theme={resolvedTheme === 'dark' ? themeDark : themeLight}
                 components={dockviewComponents}
                 tabComponents={dockviewTabComponents}
                 defaultTabComponent={dockviewDefaultTabComponent}
+                rightHeaderActionsComponent={GroupHeaderActions}
                 onReady={(event) => {
                   initLayout(event);
                   setLayoutReady(true);
@@ -207,6 +362,13 @@ function DockflowShell() {
   );
 }
 
+function DelayedTooltipProvider({ children }: { children: React.ReactNode }) {
+  const delay = useSetting<number>('appearance.tooltipDelay');
+  return (
+    <TooltipProvider delay={typeof delay === 'number' ? delay : 400}>{children}</TooltipProvider>
+  );
+}
+
 export default function App() {
   const [queryClient] = useState(() => new QueryClient());
   const [trpcClient] = useState(() =>
@@ -218,9 +380,9 @@ export default function App() {
   return (
     <QueryClientProvider client={queryClient}>
       <TRPCProvider queryClient={queryClient} trpcClient={trpcClient}>
-        <TooltipProvider>
+        <DelayedTooltipProvider>
           <DockflowShell />
-        </TooltipProvider>
+        </DelayedTooltipProvider>
       </TRPCProvider>
     </QueryClientProvider>
   );

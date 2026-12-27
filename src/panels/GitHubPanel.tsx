@@ -1,22 +1,22 @@
 import { useQuery } from '@tanstack/react-query';
-import { CircleDot, ExternalLink, GitPullRequest, Lock } from 'lucide-react';
+import { CircleDot, ExternalLink, GitPullRequest, Lock, RefreshCw } from 'lucide-react';
 import { useState } from 'react';
 import { siGithub } from 'simple-icons';
 import { isUnauthorized, PanelEmpty, PanelError, SignInRequired } from '@/components/PanelStates';
-import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import { Badge } from '@/components/ui/badge';
 import { ScrollArea } from '@/components/ui/scroll-area';
 import { Skeleton } from '@/components/ui/skeleton';
-import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
+import { Tabs, TabsContent } from '@/components/ui/tabs';
 import { useSession } from '@/lib/auth-client';
 import { BrandIcon } from '@/lib/file-icons';
+import { useToolbarContributions } from '@/lib/toolbar';
 import { useTRPC } from '@/lib/trpc';
-import { cn } from '@/lib/utils';
 
 export function GitHubPanel() {
   const trpc = useTRPC();
   const { data: session } = useSession();
   const [selectedRepo, setSelectedRepo] = useState<string | null>(null);
+  const [tab, setTab] = useState('issues');
 
   const status = useQuery({
     ...trpc.integrations.status.queryOptions(),
@@ -46,6 +46,95 @@ export function GitHubPanel() {
     enabled: Boolean(session) && linked && Boolean(owner && repo),
   });
 
+  useToolbarContributions('github', {
+    menus: {
+      view: [
+        {
+          id: 'github.view',
+          label: 'GitHub view',
+          submenu: [
+            {
+              id: 'github.view.issues',
+              label: 'Issues',
+              checked: tab === 'issues',
+              onSelect: () => setTab('issues'),
+            },
+            {
+              id: 'github.view.pulls',
+              label: 'Pull requests',
+              checked: tab === 'pulls',
+              onSelect: () => setTab('pulls'),
+            },
+          ],
+        },
+      ],
+      panel: {
+        label: 'GitHub',
+        items: [
+          {
+            id: 'github.repositories',
+            label: selectedRepo ? `Repository: ${selectedRepo}` : 'Repositories',
+            submenu:
+              repos.data && repos.data.length > 0
+                ? repos.data.map((item) => ({
+                    id: `github.repo.${item.fullName}`,
+                    label: item.private ? `${item.fullName} (private)` : item.fullName,
+                    icon: item.private ? Lock : undefined,
+                    checked: selectedRepo === item.fullName,
+                    onSelect: () => setSelectedRepo(item.fullName),
+                  }))
+                : [
+                    {
+                      id: 'github.repositories.empty',
+                      label: linked ? 'No repositories' : 'GitHub not linked',
+                      disabled: true,
+                    },
+                  ],
+          },
+          {
+            id: 'github.refresh',
+            label: 'Refresh',
+            icon: RefreshCw,
+            disabled: !linked,
+            separatorBefore: true,
+            onSelect: () => {
+              void repos.refetch();
+              void issues.refetch();
+              void pullRequests.refetch();
+            },
+          },
+        ],
+      },
+    },
+    context: [
+      {
+        id: 'github.refresh',
+        label: 'Refresh GitHub data',
+        icon: RefreshCw,
+        disabled: !linked,
+        onSelect: () => {
+          void repos.refetch();
+          void issues.refetch();
+          void pullRequests.refetch();
+        },
+      },
+    ],
+    actions: [
+      {
+        id: 'github.refresh',
+        label: 'Refresh GitHub data',
+        icon: RefreshCw,
+        disabled: !linked,
+        onSelect: () => {
+          void repos.refetch();
+          void issues.refetch();
+          void pullRequests.refetch();
+        },
+      },
+    ],
+    status: viewer.data ? [{ id: 'github.viewer', label: `@${viewer.data.login}` }] : [],
+  });
+
   if (!session || isUnauthorized(status.error)) return <SignInRequired />;
   if (status.isPending) {
     return (
@@ -68,89 +157,19 @@ export function GitHubPanel() {
   return (
     <div className="flex h-full flex-col bg-background">
       <div className="flex min-h-0 flex-1">
-        <div className="flex w-64 shrink-0 flex-col border-r border-border">
-          <div className="flex items-center gap-2 px-3 pt-3">
-            <BrandIcon icon={siGithub} className="size-6" />
-            {viewer.isPending ? (
-              <Skeleton className="h-8 w-48" />
-            ) : viewer.isError ? (
-              <p className="text-sm text-destructive">{viewer.error.message}</p>
-            ) : (
-              <>
-                <Avatar className="size-8">
-                  <AvatarImage src={viewer.data.avatarUrl} alt={viewer.data.login} />
-                  <AvatarFallback>{viewer.data.login.slice(0, 2).toUpperCase()}</AvatarFallback>
-                </Avatar>
-                <div className="min-w-0">
-                  <p className="truncate text-sm font-medium">
-                    {viewer.data.name ?? viewer.data.login}
-                  </p>
-                  <a
-                    href={viewer.data.url}
-                    target="_blank"
-                    rel="noreferrer"
-                    className="text-xs text-muted-foreground hover:underline"
-                  >
-                    @{viewer.data.login}
-                  </a>
-                </div>
-              </>
-            )}
-          </div>
-
-          <p className="px-3 pb-1 pt-3 text-xs font-medium uppercase tracking-wide text-muted-foreground">
-            Repositories
-          </p>
-          <ScrollArea className="min-h-0 flex-1">
-            <div className="grid gap-0.5 p-1.5">
-              {repos.isPending ? (
-                <>
-                  <Skeleton className="h-8 w-full" />
-                  <Skeleton className="h-8 w-full" />
-                  <Skeleton className="h-8 w-full" />
-                </>
-              ) : repos.isError ? (
-                <PanelError title="Could not load repositories" error={repos.error} />
-              ) : repos.data.length === 0 ? (
-                <p className="px-2 py-1 text-sm text-muted-foreground">No repositories.</p>
-              ) : (
-                repos.data.map((item) => (
-                  <button
-                    key={item.id}
-                    type="button"
-                    onClick={() => setSelectedRepo(item.fullName)}
-                    className={cn(
-                      'flex items-center gap-1.5 rounded-md px-2 py-1.5 text-left text-sm hover:bg-accent',
-                      selectedRepo === item.fullName && 'bg-accent text-accent-foreground',
-                    )}
-                  >
-                    <span className="min-w-0 flex-1 truncate">{item.fullName}</span>
-                    {item.private ? (
-                      <Lock className="size-3.5 shrink-0 text-muted-foreground" />
-                    ) : null}
-                  </button>
-                ))
-              )}
-            </div>
-          </ScrollArea>
-        </div>
-
         <div className="flex min-w-0 flex-1 flex-col">
           {!selectedRepo ? (
             <PanelEmpty
               icon={<CircleDot />}
               title="Select a repository"
-              description="Issues and pull requests for the selected repository will appear here."
+              description="Pick a repository from the GitHub menu in the toolbar."
             />
           ) : (
-            <Tabs defaultValue="issues" className="flex min-h-0 flex-1 flex-col">
-              <div className="flex items-center gap-2 px-3 pt-2">
-                <span className="min-w-0 truncate text-sm font-medium">{selectedRepo}</span>
-                <TabsList className="ml-auto">
-                  <TabsTrigger value="issues">Issues</TabsTrigger>
-                  <TabsTrigger value="pulls">Pull requests</TabsTrigger>
-                </TabsList>
-              </div>
+            <Tabs
+              value={tab}
+              onValueChange={(value) => setTab(String(value))}
+              className="flex min-h-0 flex-1 flex-col"
+            >
               <TabsContent value="issues" className="min-h-0 flex-1">
                 <ScrollArea className="h-full">
                   <div className="grid gap-1 p-2">

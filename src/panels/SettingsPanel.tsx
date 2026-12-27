@@ -1,11 +1,19 @@
 import Editor from '@monaco-editor/react';
 import { useMutation, useQuery } from '@tanstack/react-query';
-import { RotateCcw, Save, Search } from 'lucide-react';
+import { ArrowDown, ArrowUp, Pin, PinOff, RotateCcw, Save, Search, X } from 'lucide-react';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { PANEL_ICONS } from '@/components/panel-icons';
+import { Tip } from '@/components/Tip';
 import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert';
-import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Checkbox } from '@/components/ui/checkbox';
+import {
+  Dialog,
+  DialogContent,
+  DialogFooter,
+  DialogHeader,
+  DialogTitle,
+} from '@/components/ui/dialog';
 import {
   Field,
   FieldContent,
@@ -29,24 +37,39 @@ import {
 import { Separator } from '@/components/ui/separator';
 import { Slider } from '@/components/ui/slider';
 import { Switch } from '@/components/ui/switch';
-import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { Textarea } from '@/components/ui/textarea';
 import { toast } from '@/components/ui/toast';
 import { useSession } from '@/lib/auth-client';
-import '@/lib/monaco';
+import {
+  bindingFor,
+  bindingFromEvent,
+  conflictsFor,
+  formatBinding,
+  getBindingOverrides,
+  isOverridden,
+  listCommands,
+  setKeybindingCapture,
+  useKeybindingsVersion,
+} from '@/lib/keybindings';
+import { PANEL_IDS, panelTitle } from '@/lib/layout';
+import { useMonacoTheme } from '@/lib/monaco';
 import {
   applySettings,
   defaultValues,
+  getSettingsValues,
   loadLocalSettings,
   mergeWithDefaults,
   SETTINGS_SCHEMA,
   type SettingField,
   type SettingsValues,
   saveLocalSettings,
+  updateSettingsValues,
   validateSettings,
 } from '@/lib/settings';
+import { useToolbarContributions } from '@/lib/toolbar';
 import { useTRPC } from '@/lib/trpc';
 import { cn } from '@/lib/utils';
+import { useAppStore } from '@/store/app-store';
 
 /**
  * Settings panel: the form is rendered dynamically from `settings.json`
@@ -55,6 +78,7 @@ import { cn } from '@/lib/utils';
  * On sign-in the newer copy (by updatedAt) wins.
  */
 export function SettingsPanel() {
+  const monacoTheme = useMonacoTheme();
   const trpc = useTRPC();
   const { data: session } = useSession();
   const [values, setValues] = useState<SettingsValues>(() => loadLocalSettings().values);
@@ -65,6 +89,7 @@ export function SettingsPanel() {
   const [sectionId, setSectionId] = useState(SETTINGS_SCHEMA.sections[0]?.id ?? '');
   const [search, setSearch] = useState('');
   const [tab, setTab] = useState('form');
+  const [searchOpen, setSearchOpen] = useState(false);
   const serverAppliedFor = useRef<string | null>(null);
   const autosaveTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
 
@@ -84,7 +109,13 @@ export function SettingsPanel() {
 
   // biome-ignore lint/correctness/useExhaustiveDependencies: mutation object identity is not a real dependency
   const persist = useCallback(
-    async (next: SettingsValues, notify: boolean) => {
+    async (rawNext: SettingsValues, notify: boolean) => {
+      const extras = getSettingsValues();
+      const next = {
+        ...rawNext,
+        'general.pinnedPanels': extras['general.pinnedPanels'],
+        'keybindings.overrides': extras['keybindings.overrides'],
+      };
       const updatedAt = new Date().toISOString();
       saveLocalSettings(next, updatedAt);
       setLocalUpdatedAt(updatedAt);
@@ -134,12 +165,7 @@ export function SettingsPanel() {
   const updateValue = (key: string, value: unknown) => {
     const next = { ...values, [key]: value };
     setValues(next);
-    if (
-      key === 'general.language' ||
-      key === 'appearance.accentColor' ||
-      key === 'general.omnibarLocation'
-    )
-      applySettings(next);
+    applySettings(next);
     if (autosave || key === 'general.autosave') {
       if (autosaveTimer.current) clearTimeout(autosaveTimer.current);
       autosaveTimer.current = setTimeout(() => {
@@ -181,6 +207,125 @@ export function SettingsPanel() {
     : (visibleSections.find((section) => section.id === sectionId) ?? visibleSections[0]);
   const sectionsToRender = query ? visibleSections : activeSection ? [activeSection] : [];
 
+  useToolbarContributions('settings', {
+    menus: {
+      view: [
+        {
+          id: 'settings.sections',
+          label: 'Settings section',
+          submenu: SETTINGS_SCHEMA.sections.map((section) => ({
+            id: `settings.section.${section.id}`,
+            label: section.title,
+            checked: !query && section.id === activeSection?.id,
+            onSelect: () => {
+              setSearch('');
+              setSectionId(section.id);
+              setTab('form');
+            },
+          })),
+        },
+        {
+          id: 'settings.view-mode',
+          label: 'Settings view',
+          submenu: [
+            {
+              id: 'settings.view.form',
+              label: 'Form',
+              checked: tab === 'form',
+              onSelect: () => setTab('form'),
+            },
+            {
+              id: 'settings.view.json',
+              label: 'JSON values',
+              checked: tab === 'json',
+              onSelect: () => setTab('json'),
+            },
+            {
+              id: 'settings.view.pinned',
+              label: 'Pinned panels',
+              checked: tab === 'pinned',
+              onSelect: () => setTab('pinned'),
+            },
+            {
+              id: 'settings.view.keybindings',
+              label: 'Keybindings',
+              checked: tab === 'keybindings',
+              onSelect: () => setTab('keybindings'),
+            },
+          ],
+        },
+      ],
+      panel: {
+        label: 'Settings',
+        items: [
+          {
+            id: 'settings.save',
+            label: 'Save settings',
+            icon: Save,
+            disabled: !dirty || Object.keys(errors).length > 0 || saveMutation.isPending,
+            onSelect: () => void persist(values, true),
+          },
+          {
+            id: 'settings.search',
+            label: 'Search settings…',
+            icon: Search,
+            onSelect: () => setSearchOpen(true),
+          },
+          {
+            id: 'settings.reset-section',
+            label: 'Reset section',
+            icon: RotateCcw,
+            separatorBefore: true,
+            disabled: !activeSection,
+            onSelect: () => activeSection && resetSection(activeSection.fields),
+          },
+          {
+            id: 'settings.reset-all',
+            label: 'Reset all settings',
+            icon: RotateCcw,
+            onSelect: resetAll,
+          },
+        ],
+      },
+    },
+    context: [
+      {
+        id: 'settings.save',
+        label: 'Save settings',
+        icon: Save,
+        disabled: !dirty || Object.keys(errors).length > 0 || saveMutation.isPending,
+        onSelect: () => void persist(values, true),
+      },
+      {
+        id: 'settings.reset-all',
+        label: 'Reset all settings',
+        icon: RotateCcw,
+        onSelect: resetAll,
+      },
+    ],
+    actions: [
+      {
+        id: 'settings.save',
+        label: dirty ? 'Save settings (unsaved changes)' : 'Save settings',
+        icon: Save,
+        disabled: !dirty || Object.keys(errors).length > 0 || saveMutation.isPending,
+        onSelect: () => void persist(values, true),
+      },
+      {
+        id: 'settings.search',
+        label: 'Search settings',
+        icon: Search,
+        onSelect: () => setSearchOpen(true),
+      },
+    ],
+    status: [
+      {
+        id: 'settings.state',
+        label: dirty ? 'Unsaved changes' : autosave ? 'Autosave on' : 'Saved',
+      },
+    ],
+  });
+
   return (
     <div className="flex h-full min-h-0 flex-col">
       {!session ? (
@@ -192,101 +337,302 @@ export function SettingsPanel() {
         </Alert>
       ) : null}
 
-      <Tabs value={tab} onValueChange={(value) => setTab(String(value))} className="min-h-0 flex-1">
-        <TabsList className="mx-3 mt-3">
-          <TabsTrigger value="form">Form</TabsTrigger>
-          <TabsTrigger value="json">JSON values</TabsTrigger>
-        </TabsList>
-        <TabsContent value="form" className="min-h-0">
-          <div className="flex h-full min-h-0">
-            <nav className="flex w-52 shrink-0 flex-col gap-2 border-r p-2">
-              <div className="relative">
-                <Search className="absolute top-1/2 left-2 size-4 -translate-y-1/2 text-muted-foreground" />
-                <Input
-                  value={search}
-                  onChange={(event) => setSearch(event.target.value)}
-                  placeholder="Search settings…"
-                  className="h-8 pl-8"
-                />
-              </div>
-              <div className="flex items-center gap-1">
-                <Button
-                  size="sm"
-                  className="flex-1"
-                  disabled={!dirty || Object.keys(errors).length > 0 || saveMutation.isPending}
-                  onClick={() => void persist(values, true)}
-                >
-                  <Save /> Save
-                </Button>
-                <Button variant="ghost" size="sm" onClick={resetAll}>
-                  <RotateCcw /> Reset all
-                </Button>
-              </div>
-              {dirty ? <Badge variant="secondary">Unsaved changes</Badge> : null}
-              {autosave ? <Badge variant="outline">Autosave on</Badge> : null}
-              <div className="space-y-1">
-                {SETTINGS_SCHEMA.sections.map((section) => (
-                  <Button
-                    key={section.id}
-                    variant={section.id === activeSection?.id ? 'secondary' : 'ghost'}
-                    size="sm"
-                    className="w-full justify-start"
-                    onClick={() => setSectionId(section.id)}
-                  >
-                    {section.title}
-                  </Button>
-                ))}
-              </div>
-            </nav>
-            <ScrollArea className="min-w-0 flex-1">
-              <div className="mx-auto max-w-2xl space-y-8 p-4">
-                {sectionsToRender.length === 0 ? (
-                  <p className="text-sm text-muted-foreground">No settings match “{search}”.</p>
-                ) : null}
-                {sectionsToRender.map((section) => (
-                  <FieldSet key={section.id}>
-                    <div className="flex items-start justify-between gap-2">
-                      <div>
-                        <FieldLegend>{section.title}</FieldLegend>
-                        {section.description ? (
-                          <p className="text-sm text-muted-foreground">{section.description}</p>
-                        ) : null}
-                      </div>
-                      <Button
-                        variant="ghost"
-                        size="sm"
-                        onClick={() => resetSection(section.fields)}
-                      >
-                        <RotateCcw /> Reset section
-                      </Button>
-                    </div>
-                    <FieldGroup>
-                      {section.fields.map((field) => (
-                        <SettingFieldControl
-                          key={field.key}
-                          field={field}
-                          value={values[field.key]}
-                          error={errors[field.key]}
-                          onChange={(value) => updateValue(field.key, value)}
-                        />
-                      ))}
-                    </FieldGroup>
-                    <Separator />
-                  </FieldSet>
-                ))}
-              </div>
-            </ScrollArea>
-          </div>
-        </TabsContent>
-        <TabsContent value="json" className="min-h-0">
+      {tab === 'pinned' ? (
+        <ScrollArea className="min-h-0 flex-1">
+          <PinnedPanelsEditor />
+        </ScrollArea>
+      ) : tab === 'keybindings' ? (
+        <ScrollArea className="min-h-0 flex-1">
+          <KeybindingsEditor />
+        </ScrollArea>
+      ) : tab === 'json' ? (
+        <div className="min-h-0 flex-1">
           <Editor
             language="json"
-            theme="vs-dark"
+            theme={monacoTheme}
             value={JSON.stringify(values, null, 2)}
             options={{ readOnly: true, minimap: { enabled: false }, fontSize: 13 }}
           />
-        </TabsContent>
-      </Tabs>
+        </div>
+      ) : (
+        <ScrollArea className="min-h-0 flex-1">
+          <div className="mx-auto max-w-2xl space-y-8 p-4">
+            {sectionsToRender.length === 0 ? (
+              <p className="text-sm text-muted-foreground">No settings match “{search}”.</p>
+            ) : null}
+            {sectionsToRender.map((section) => (
+              <FieldSet key={section.id}>
+                <div>
+                  <FieldLegend>{section.title}</FieldLegend>
+                  {section.description ? (
+                    <p className="text-sm text-muted-foreground">{section.description}</p>
+                  ) : null}
+                </div>
+                <FieldGroup>
+                  {section.fields.map((field) => (
+                    <SettingFieldControl
+                      key={field.key}
+                      field={field}
+                      value={values[field.key]}
+                      error={errors[field.key]}
+                      onChange={(value) => updateValue(field.key, value)}
+                    />
+                  ))}
+                </FieldGroup>
+                <Separator />
+              </FieldSet>
+            ))}
+          </div>
+        </ScrollArea>
+      )}
+
+      <Dialog open={searchOpen} onOpenChange={setSearchOpen}>
+        <DialogContent>
+          <DialogHeader>
+            <DialogTitle>Search settings</DialogTitle>
+          </DialogHeader>
+          <Input
+            value={search}
+            onChange={(event) => setSearch(event.target.value)}
+            placeholder="Search settings…"
+            autoFocus
+            onKeyDown={(event) => {
+              if (event.key === 'Enter') {
+                setTab('form');
+                setSearchOpen(false);
+              }
+            }}
+          />
+          <DialogFooter>
+            <Button
+              variant="ghost"
+              onClick={() => {
+                setSearch('');
+                setSearchOpen(false);
+              }}
+            >
+              Clear
+            </Button>
+            <Button
+              onClick={() => {
+                setTab('form');
+                setSearchOpen(false);
+              }}
+            >
+              Show matches
+            </Button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
+    </div>
+  );
+}
+
+function PinnedPanelsEditor() {
+  const pinnedPanels = useAppStore((state) => state.pinnedPanels);
+  const setPinned = (next: string[]) => updateSettingsValues({ 'general.pinnedPanels': next });
+  const move = (id: string, delta: number) => {
+    const index = pinnedPanels.indexOf(id);
+    const target = index + delta;
+    if (index < 0 || target < 0 || target >= pinnedPanels.length) return;
+    const next = [...pinnedPanels];
+    [next[index], next[target]] = [next[target], next[index]];
+    setPinned(next);
+  };
+  return (
+    <div className="mx-auto max-w-2xl space-y-4 p-4">
+      <div>
+        <h3 className="text-sm font-medium">Pinned panels</h3>
+        <p className="text-sm text-muted-foreground">
+          Pinned panels appear in the sidebar, in this order. Unpinned panels still open from the
+          command palette and menus.
+        </p>
+      </div>
+      <div className="grid gap-1">
+        {PANEL_IDS.map((id) => {
+          const Icon = PANEL_ICONS[id];
+          const pinned = pinnedPanels.includes(id);
+          const index = pinnedPanels.indexOf(id);
+          return (
+            <div
+              key={id}
+              className="flex items-center gap-2 rounded-md border border-border px-2 py-1.5"
+            >
+              <Icon size={16} animateOnHover />
+              <span className="min-w-0 flex-1 truncate text-sm">{panelTitle(id)}</span>
+              {pinned ? (
+                <>
+                  <Tip content="Move up">
+                    <Button
+                      variant="ghost"
+                      size="icon"
+                      className="size-7"
+                      disabled={index === 0}
+                      onClick={() => move(id, -1)}
+                    >
+                      <ArrowUp className="size-3.5" />
+                    </Button>
+                  </Tip>
+                  <Tip content="Move down">
+                    <Button
+                      variant="ghost"
+                      size="icon"
+                      className="size-7"
+                      disabled={index === pinnedPanels.length - 1}
+                      onClick={() => move(id, 1)}
+                    >
+                      <ArrowDown className="size-3.5" />
+                    </Button>
+                  </Tip>
+                </>
+              ) : null}
+              <Button
+                variant={pinned ? 'secondary' : 'ghost'}
+                size="sm"
+                onClick={() =>
+                  setPinned(
+                    pinned ? pinnedPanels.filter((entry) => entry !== id) : [...pinnedPanels, id],
+                  )
+                }
+              >
+                {pinned ? <PinOff /> : <Pin />}
+                {pinned ? 'Unpin' : 'Pin'}
+              </Button>
+            </div>
+          );
+        })}
+      </div>
+    </div>
+  );
+}
+
+function KeybindingsEditor() {
+  useKeybindingsVersion();
+  const [capturing, setCapturing] = useState<string | null>(null);
+  const [conflict, setConflict] = useState<string | null>(null);
+  const commands = listCommands();
+  const categories = [...new Set(commands.map((command) => command.category))];
+
+  useEffect(() => {
+    if (!capturing) return;
+    setKeybindingCapture(true);
+    const onKeyDown = (event: KeyboardEvent) => {
+      event.preventDefault();
+      event.stopPropagation();
+      if (event.key === 'Escape') {
+        setCapturing(null);
+        return;
+      }
+      const binding = bindingFromEvent(event);
+      if (!binding) return;
+      const conflicts = conflictsFor(binding, capturing);
+      if (conflicts.length > 0) {
+        setConflict(
+          `${formatBinding(binding)} is already bound to ${conflicts.map((c) => c.label).join(', ')}`,
+        );
+        return;
+      }
+      setConflict(null);
+      updateSettingsValues({
+        'keybindings.overrides': { ...getBindingOverrides(), [capturing]: binding },
+      });
+      setCapturing(null);
+    };
+    window.addEventListener('keydown', onKeyDown, true);
+    return () => {
+      setKeybindingCapture(false);
+      window.removeEventListener('keydown', onKeyDown, true);
+    };
+  }, [capturing]);
+
+  const resetBinding = (commandId: string) => {
+    const next = { ...getBindingOverrides() };
+    delete next[commandId];
+    updateSettingsValues({ 'keybindings.overrides': next });
+  };
+  const unbind = (commandId: string) => {
+    updateSettingsValues({
+      'keybindings.overrides': { ...getBindingOverrides(), [commandId]: '' },
+    });
+  };
+
+  return (
+    <div className="mx-auto max-w-2xl space-y-6 p-4">
+      <div className="flex items-start justify-between gap-2">
+        <div>
+          <h3 className="text-sm font-medium">Keybindings</h3>
+          <p className="text-sm text-muted-foreground">
+            Click a binding, then press the new key combination. Esc cancels.
+          </p>
+          {conflict ? <p className="mt-1 text-sm text-destructive">{conflict}</p> : null}
+        </div>
+        <Button
+          variant="ghost"
+          size="sm"
+          onClick={() => updateSettingsValues({ 'keybindings.overrides': {} })}
+        >
+          <RotateCcw /> Reset all
+        </Button>
+      </div>
+      {categories.map((category) => (
+        <div key={category} className="space-y-1">
+          <p className="text-xs font-medium tracking-wide text-muted-foreground uppercase">
+            {category}
+          </p>
+          {commands
+            .filter((command) => command.category === category)
+            .map((command) => {
+              const binding = bindingFor(command.id);
+              return (
+                <div
+                  key={command.id}
+                  className="flex items-center gap-2 rounded-md border border-border px-2 py-1.5"
+                >
+                  <span className="min-w-0 flex-1 truncate text-sm">{command.label}</span>
+                  <Button
+                    variant={capturing === command.id ? 'default' : 'outline'}
+                    size="sm"
+                    className="min-w-24 font-mono"
+                    onClick={() => {
+                      setConflict(null);
+                      setCapturing(command.id);
+                    }}
+                  >
+                    {capturing === command.id
+                      ? 'Press keys…'
+                      : binding
+                        ? formatBinding(binding)
+                        : 'Unbound'}
+                  </Button>
+                  {binding ? (
+                    <Tip content="Unbind">
+                      <Button
+                        variant="ghost"
+                        size="icon"
+                        className="size-7"
+                        onClick={() => unbind(command.id)}
+                      >
+                        <X className="size-3.5" />
+                      </Button>
+                    </Tip>
+                  ) : null}
+                  {isOverridden(command.id) ? (
+                    <Tip content="Reset to default">
+                      <Button
+                        variant="ghost"
+                        size="icon"
+                        className="size-7"
+                        onClick={() => resetBinding(command.id)}
+                      >
+                        <RotateCcw className="size-3.5" />
+                      </Button>
+                    </Tip>
+                  ) : null}
+                </div>
+              );
+            })}
+        </div>
+      ))}
     </div>
   );
 }

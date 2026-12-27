@@ -24,8 +24,9 @@ import {
   Trash2,
   TriangleAlert,
 } from 'lucide-react';
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { isUnauthorized, PanelEmpty, PanelError, SignInRequired } from '@/components/PanelStates';
+import { Tip } from '@/components/Tip';
 import {
   AlertDialog,
   AlertDialogAction,
@@ -40,13 +41,6 @@ import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Checkbox } from '@/components/ui/checkbox';
 import {
-  ContextMenu,
-  ContextMenuContent,
-  ContextMenuItem,
-  ContextMenuSeparator,
-  ContextMenuTrigger,
-} from '@/components/ui/context-menu';
-import {
   Dialog,
   DialogContent,
   DialogDescription,
@@ -56,7 +50,6 @@ import {
 } from '@/components/ui/dialog';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
-import { ScrollArea } from '@/components/ui/scroll-area';
 import {
   Select,
   SelectContent,
@@ -74,12 +67,15 @@ import {
   TableHeader,
   TableRow,
 } from '@/components/ui/table';
-import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
+import { Tabs, TabsContent } from '@/components/ui/tabs';
 import { Textarea } from '@/components/ui/textarea';
 import { toast } from '@/components/ui/toast';
 import { useSession } from '@/lib/auth-client';
-import '@/lib/monaco';
+import { useMonacoTheme } from '@/lib/monaco';
+import { confirmDestructiveEnabled } from '@/lib/settings';
+import { useToolbarContributions } from '@/lib/toolbar';
 import { useTRPC } from '@/lib/trpc';
+import { useAppStore } from '@/store/app-store';
 
 type Row = Record<string, unknown>;
 
@@ -235,11 +231,15 @@ export function DatabasePanel() {
   >(null);
   const [schema, setSchema] = useState('public');
   const [table, setTable] = useState<string | null>(null);
-  const [tableFilter, setTableFilter] = useState('');
-  const [confirm, setConfirm] = useState<ConfirmState | null>(null);
+  const [confirm, setConfirmState] = useState<ConfirmState | null>(null);
+  const setConfirm = (next: ConfirmState | null) => {
+    if (next && !confirmDestructiveEnabled()) next.run();
+    else setConfirmState(next);
+  };
   const [createOpen, setCreateOpen] = useState(false);
   const [renameTarget, setRenameTarget] = useState<string | null>(null);
   const [renameValue, setRenameValue] = useState('');
+  const [tab, setTab] = useState('rows');
 
   const connections = useQuery({
     ...trpc.db.connections.list.queryOptions(),
@@ -299,185 +299,227 @@ export function DatabasePanel() {
     }),
   );
 
+  const tableEntries = tables.data?.tables ?? [];
+  const dbTableRequest = useAppStore((state) => state.dbTableRequest);
+  // biome-ignore lint/correctness/useExhaustiveDependencies: react to request nonce only
+  useEffect(() => {
+    if (!dbTableRequest) return;
+    switchConnection(null);
+    setSchema(dbTableRequest.schema);
+    setTable(dbTableRequest.table);
+    setTab('rows');
+  }, [dbTableRequest?.nonce]);
+  useToolbarContributions('data', {
+    menus: {
+      view: [
+        {
+          id: 'db.view',
+          label: 'Database view',
+          submenu: [
+            {
+              id: 'db.view.rows',
+              label: 'Rows',
+              checked: tab === 'rows',
+              onSelect: () => setTab('rows'),
+            },
+            {
+              id: 'db.view.structure',
+              label: 'Structure',
+              checked: tab === 'structure',
+              onSelect: () => setTab('structure'),
+            },
+            {
+              id: 'db.view.sql',
+              label: 'SQL',
+              checked: tab === 'sql',
+              onSelect: () => setTab('sql'),
+            },
+          ],
+        },
+      ],
+      panel: {
+        label: 'Database',
+        items: [
+          {
+            id: 'db.connection',
+            label: activeConnection
+              ? `Connection: ${activeConnection.name} (${engine})`
+              : 'Connection: Dockflow (built-in)',
+            icon: Link2,
+            submenu: [
+              {
+                id: 'db.connection.builtin',
+                label: 'Dockflow (built-in) · postgres',
+                checked: connectionId === null,
+                onSelect: () => switchConnection(null),
+              },
+              ...savedConnections.map((entry) => ({
+                id: `db.connection.${entry.id}`,
+                label: `${entry.name} · ${entry.engine}`,
+                checked: connectionId === entry.id,
+                onSelect: () => switchConnection(entry.id),
+              })),
+            ],
+          },
+          {
+            id: 'db.connection.add',
+            label: 'Add connection…',
+            icon: Plus,
+            disabled: !session,
+            onSelect: () => setConnectionDialog({ mode: 'create' }),
+          },
+          {
+            id: 'db.connection.edit',
+            label: 'Edit connection…',
+            icon: Pencil,
+            disabled: !activeConnection,
+            onSelect: () =>
+              activeConnection &&
+              setConnectionDialog({ mode: 'edit', connection: activeConnection }),
+          },
+          {
+            id: 'db.schema',
+            label: `Schema: ${schema}`,
+            icon: Database,
+            separatorBefore: true,
+            submenu: (schemas.data?.schemas ?? [schema]).map((name) => ({
+              id: `db.schema.${name}`,
+              label: name,
+              checked: schema === name,
+              onSelect: () => {
+                setSchema(name);
+                setTable(null);
+              },
+            })),
+          },
+          {
+            id: 'db.tables',
+            label: table ? `Table: ${table}` : 'Tables',
+            icon: Table2,
+            submenu:
+              tableEntries.length > 0
+                ? tableEntries.map((entry) => ({
+                    id: `db.table.${entry.name}`,
+                    label: `${entry.name}${entry.type === 'view' ? ' (view)' : ''}${
+                      entry.rowEstimate >= 0 ? ` · ~${entry.rowEstimate.toLocaleString()} rows` : ''
+                    }`,
+                    checked: table === entry.name,
+                    submenu: [
+                      {
+                        id: `db.table.${entry.name}.open`,
+                        label: 'Open',
+                        onSelect: () => setTable(entry.name),
+                      },
+                      {
+                        id: `db.table.${entry.name}.rename`,
+                        label: 'Rename…',
+                        onSelect: () => {
+                          setRenameTarget(entry.name);
+                          setRenameValue(entry.name);
+                        },
+                      },
+                      {
+                        id: `db.table.${entry.name}.truncate`,
+                        label: 'Truncate…',
+                        onSelect: () =>
+                          setConfirm({
+                            title: `Truncate ${entry.name}?`,
+                            description: 'All rows will be deleted. This cannot be undone.',
+                            actionLabel: 'Truncate',
+                            run: () =>
+                              truncateTable.mutate({ connectionId, schema, table: entry.name }),
+                          }),
+                      },
+                      {
+                        id: `db.table.${entry.name}.drop`,
+                        label: 'Drop…',
+                        destructive: true,
+                        separatorBefore: true,
+                        onSelect: () =>
+                          setConfirm({
+                            title: `Drop ${entry.name}?`,
+                            description:
+                              'The table and all its data will be permanently deleted. This cannot be undone.',
+                            actionLabel: 'Drop table',
+                            run: () =>
+                              dropTable.mutate({ connectionId, schema, table: entry.name }),
+                          }),
+                      },
+                    ],
+                  }))
+                : [{ id: 'db.tables.empty', label: 'No tables', disabled: true }],
+          },
+          {
+            id: 'db.new-table',
+            label: 'New table…',
+            icon: Plus,
+            disabled: !session,
+            onSelect: () => setCreateOpen(true),
+          },
+          {
+            id: 'db.refresh',
+            label: 'Refresh',
+            icon: RefreshCw,
+            separatorBefore: true,
+            disabled: !session,
+            onSelect: () => void invalidate(),
+          },
+        ],
+      },
+    },
+    context: [
+      {
+        id: 'db.new-table',
+        label: 'New table…',
+        icon: Plus,
+        disabled: !session,
+        onSelect: () => setCreateOpen(true),
+      },
+      {
+        id: 'db.refresh',
+        label: 'Refresh',
+        icon: RefreshCw,
+        disabled: !session,
+        onSelect: () => void invalidate(),
+      },
+    ],
+    actions: [
+      {
+        id: 'db.new-table',
+        label: 'New table',
+        icon: Plus,
+        disabled: !session,
+        onSelect: () => setCreateOpen(true),
+      },
+      {
+        id: 'db.refresh',
+        label: 'Refresh database',
+        icon: RefreshCw,
+        disabled: !session,
+        onSelect: () => void invalidate(),
+      },
+    ],
+    status: [
+      {
+        id: 'db.current',
+        label: `${activeConnection?.name ?? 'Dockflow'} (${engine}) · ${schema}${table ? `.${table}` : ''}`,
+        icon: Database,
+      },
+    ],
+  });
+
   if (isPending) return <Skeleton className="m-4 h-40" />;
   if (!session || isUnauthorized(schemas.error)) return <SignInRequired />;
   if (schemas.error) return <PanelError title="Database unavailable" error={schemas.error} />;
 
-  const visibleTables = (tables.data?.tables ?? []).filter((entry) =>
-    entry.name.toLowerCase().includes(tableFilter.toLowerCase()),
-  );
-
   return (
     <div className="flex h-full bg-background">
-      <aside className="flex w-56 shrink-0 flex-col border-r border-border">
-        <div className="grid gap-2 p-2 pb-1">
-          <div className="flex items-center gap-1">
-            <Select
-              value={connectionId ? String(connectionId) : 'builtin'}
-              onValueChange={(value) =>
-                value && switchConnection(value === 'builtin' ? null : Number(value))
-              }
-            >
-              <SelectTrigger className="h-8 min-w-0 flex-1" title="Database connection">
-                <SelectValue placeholder="Dockflow (built-in)" />
-              </SelectTrigger>
-              <SelectContent>
-                <SelectItem value="builtin">Dockflow (built-in)</SelectItem>
-                {savedConnections.map((entry) => (
-                  <SelectItem key={entry.id} value={String(entry.id)}>
-                    {entry.name} · {entry.engine}
-                  </SelectItem>
-                ))}
-              </SelectContent>
-            </Select>
-            <Badge variant="secondary" className="shrink-0">
-              {engine}
-            </Badge>
-            <Button
-              size="icon"
-              variant="ghost"
-              className="size-8 shrink-0"
-              title="Add connection"
-              onClick={() => setConnectionDialog({ mode: 'create' })}
-            >
-              <Plus className="size-4" />
-            </Button>
-            {activeConnection ? (
-              <Button
-                size="icon"
-                variant="ghost"
-                className="size-8 shrink-0"
-                title="Edit connection"
-                onClick={() => setConnectionDialog({ mode: 'edit', connection: activeConnection })}
-              >
-                <Pencil className="size-4" />
-              </Button>
-            ) : null}
-          </div>
-          <div className="flex items-center gap-2">
-            <Database className="size-4 text-muted-foreground" />
-            <Select
-              value={schema}
-              onValueChange={(value) => {
-                if (value) {
-                  setSchema(value);
-                  setTable(null);
-                }
-              }}
-            >
-              <SelectTrigger className="h-8 flex-1">
-                <SelectValue placeholder={schema} />
-              </SelectTrigger>
-              <SelectContent>
-                {(schemas.data?.schemas ?? [schema]).map((name) => (
-                  <SelectItem key={name} value={name}>
-                    {name}
-                  </SelectItem>
-                ))}
-              </SelectContent>
-            </Select>
-            <Button
-              size="icon"
-              variant="ghost"
-              className="size-8"
-              title="Refresh"
-              onClick={() => void invalidate()}
-            >
-              <RefreshCw className="size-4" />
-            </Button>
-          </div>
-          <div className="relative">
-            <Search className="absolute top-2 left-2 size-4 text-muted-foreground" />
-            <Input
-              value={tableFilter}
-              onChange={(event) => setTableFilter(event.target.value)}
-              placeholder="Filter tables…"
-              className="h-8 pl-8"
-            />
-          </div>
-          <Button size="sm" variant="outline" onClick={() => setCreateOpen(true)}>
-            <Plus className="size-4" /> New table
-          </Button>
-        </div>
-        <ScrollArea className="min-h-0 flex-1">
-          <div className="grid gap-0.5 p-1">
-            {tables.isPending ? <Skeleton className="h-24" /> : null}
-            {visibleTables.map((entry) => (
-              <ContextMenu key={entry.name}>
-                <ContextMenuTrigger
-                  render={
-                    <button
-                      type="button"
-                      onClick={() => setTable(entry.name)}
-                      className={`flex w-full items-center gap-2 rounded-md px-2 py-1.5 text-left text-sm hover:bg-accent ${
-                        table === entry.name ? 'bg-accent font-medium' : ''
-                      }`}
-                    />
-                  }
-                >
-                  <Table2 className="size-4 shrink-0 text-muted-foreground" />
-                  <span className="min-w-0 flex-1 truncate">{entry.name}</span>
-                  {entry.type === 'view' ? <Badge variant="secondary">view</Badge> : null}
-                  <span className="text-xs text-muted-foreground">
-                    {entry.rowEstimate >= 0 ? entry.rowEstimate.toLocaleString() : ''}
-                  </span>
-                </ContextMenuTrigger>
-                <ContextMenuContent>
-                  <ContextMenuItem onClick={() => setTable(entry.name)}>Open</ContextMenuItem>
-                  <ContextMenuItem
-                    onClick={() => {
-                      setRenameTarget(entry.name);
-                      setRenameValue(entry.name);
-                    }}
-                  >
-                    Rename…
-                  </ContextMenuItem>
-                  <ContextMenuItem
-                    onClick={() =>
-                      setConfirm({
-                        title: `Truncate ${entry.name}?`,
-                        description: 'All rows will be deleted. This cannot be undone.',
-                        actionLabel: 'Truncate',
-                        run: () =>
-                          truncateTable.mutate({ connectionId, schema, table: entry.name }),
-                      })
-                    }
-                  >
-                    Truncate…
-                  </ContextMenuItem>
-                  <ContextMenuSeparator />
-                  <ContextMenuItem
-                    onClick={() =>
-                      setConfirm({
-                        title: `Drop ${entry.name}?`,
-                        description:
-                          'The table and all its data will be permanently deleted. This cannot be undone.',
-                        actionLabel: 'Drop table',
-                        run: () => dropTable.mutate({ connectionId, schema, table: entry.name }),
-                      })
-                    }
-                  >
-                    Drop…
-                  </ContextMenuItem>
-                </ContextMenuContent>
-              </ContextMenu>
-            ))}
-            {!tables.isPending && visibleTables.length === 0 ? (
-              <p className="p-2 text-sm text-muted-foreground">No tables.</p>
-            ) : null}
-          </div>
-        </ScrollArea>
-      </aside>
-
       <main className="flex min-w-0 flex-1 flex-col">
-        <Tabs defaultValue="rows" className="flex min-h-0 flex-1 flex-col">
-          <div className="flex items-center gap-2 px-2 pt-2">
-            <TabsList className="ml-auto">
-              <TabsTrigger value="rows">Rows</TabsTrigger>
-              <TabsTrigger value="structure">Structure</TabsTrigger>
-              <TabsTrigger value="sql">SQL</TabsTrigger>
-            </TabsList>
-          </div>
+        <Tabs
+          value={tab}
+          onValueChange={(value) => setTab(String(value))}
+          className="flex min-h-0 flex-1 flex-col"
+        >
           <TabsContent value="rows" className="min-h-0 flex-1">
             {table ? (
               <RowsTab
@@ -490,7 +532,7 @@ export function DatabasePanel() {
               <PanelEmpty
                 icon={<Database className="size-6" />}
                 title="No table selected"
-                description="Pick a table on the left, or run SQL in the SQL tab."
+                description="Pick a table from the Database menu in the toolbar, or run SQL in the SQL tab."
               />
             )}
           </TabsContent>
@@ -507,7 +549,7 @@ export function DatabasePanel() {
               <PanelEmpty
                 icon={<Database className="size-6" />}
                 title="No table selected"
-                description="Pick a table on the left."
+                description="Pick a table from the Database menu in the toolbar."
               />
             )}
           </TabsContent>
@@ -573,7 +615,7 @@ export function DatabasePanel() {
         </DialogContent>
       </Dialog>
 
-      <ConfirmDialog confirm={confirm} onClose={() => setConfirm(null)} />
+      <ConfirmDialog confirm={confirm} onClose={() => setConfirmState(null)} />
     </div>
   );
 }
@@ -629,7 +671,11 @@ function RowsTab({
   const [rowForm, setRowForm] = useState<{ mode: 'insert' } | { mode: 'edit'; row: Row } | null>(
     null,
   );
-  const [confirm, setConfirm] = useState<ConfirmState | null>(null);
+  const [confirm, setConfirmState] = useState<ConfirmState | null>(null);
+  const setConfirm = (next: ConfirmState | null) => {
+    if (next && !confirmDestructiveEnabled()) next.run();
+    else setConfirmState(next);
+  };
 
   const meta = useQuery(trpc.db.table.queryOptions({ connectionId, schema, table }));
   const rowsQuery = useQuery(
@@ -683,32 +729,33 @@ function RowsTab({
           id: column.name,
           accessorKey: column.name,
           header: () => (
-            <button
-              type="button"
-              className="flex items-center gap-1 font-medium hover:text-foreground"
-              title={`${column.type}${column.primaryKey ? ' · primary key' : ''}`}
-              onClick={() => {
-                if (orderBy === column.name) {
-                  setOrderDir(orderDir === 'asc' ? 'desc' : 'asc');
-                } else {
-                  setOrderBy(column.name);
-                  setOrderDir('asc');
-                }
-                setPage(0);
-              }}
-            >
-              {column.primaryKey ? <KeyRound className="size-3" /> : null}
-              {column.name}
-              {orderBy === column.name ? (
-                orderDir === 'asc' ? (
-                  <ArrowUp className="size-3" />
+            <Tip content={`${column.type}${column.primaryKey ? ' · primary key' : ''}`}>
+              <button
+                type="button"
+                className="flex items-center gap-1 font-medium hover:text-foreground"
+                onClick={() => {
+                  if (orderBy === column.name) {
+                    setOrderDir(orderDir === 'asc' ? 'desc' : 'asc');
+                  } else {
+                    setOrderBy(column.name);
+                    setOrderDir('asc');
+                  }
+                  setPage(0);
+                }}
+              >
+                {column.primaryKey ? <KeyRound className="size-3" /> : null}
+                {column.name}
+                {orderBy === column.name ? (
+                  orderDir === 'asc' ? (
+                    <ArrowUp className="size-3" />
+                  ) : (
+                    <ArrowDown className="size-3" />
+                  )
                 ) : (
-                  <ArrowDown className="size-3" />
-                )
-              ) : (
-                <ArrowUpDown className="size-3 opacity-40" />
-              )}
-            </button>
+                  <ArrowUpDown className="size-3 opacity-40" />
+                )}
+              </button>
+            </Tip>
           ),
           cell: ({ row }) => {
             const value = row.original[column.name];
@@ -732,20 +779,21 @@ function RowsTab({
               );
             }
             return (
-              <button
-                type="button"
-                className={`block max-w-72 truncate text-left font-mono text-xs ${
-                  value === null ? 'text-muted-foreground italic' : ''
-                }`}
-                title={formatValue(value)}
-                onDoubleClick={() => {
-                  if (hasPk) {
-                    setEditing({ row: row.original, column: column.name, draft: draftOf(value) });
-                  }
-                }}
-              >
-                {formatValue(value)}
-              </button>
+              <Tip content={formatValue(value)}>
+                <button
+                  type="button"
+                  className={`block max-w-72 truncate text-left font-mono text-xs ${
+                    value === null ? 'text-muted-foreground italic' : ''
+                  }`}
+                  onDoubleClick={() => {
+                    if (hasPk) {
+                      setEditing({ row: row.original, column: column.name, draft: draftOf(value) });
+                    }
+                  }}
+                >
+                  {formatValue(value)}
+                </button>
+              </Tip>
             );
           },
         }),
@@ -755,36 +803,38 @@ function RowsTab({
         header: '',
         cell: ({ row }) => (
           <span className="flex justify-end gap-1">
-            <Button
-              size="icon"
-              variant="ghost"
-              className="size-7"
-              title={hasPk ? 'Edit row' : 'No primary key — edit via SQL'}
-              disabled={!hasPk}
-              onClick={() => setRowForm({ mode: 'edit', row: row.original })}
-            >
-              <Pencil className="size-3.5" />
-            </Button>
-            <Button
-              size="icon"
-              variant="ghost"
-              className="size-7"
-              title={hasPk ? 'Delete row' : 'No primary key — delete via SQL'}
-              disabled={!hasPk}
-              onClick={() =>
-                setConfirm({
-                  title: 'Delete row?',
-                  description: `Delete the row with ${pkColumns
-                    .map((name) => `${name} = ${formatValue(row.original[name])}`)
-                    .join(', ')}?`,
-                  actionLabel: 'Delete',
-                  run: () =>
-                    deleteRow.mutate({ connectionId, schema, table, pk: pkOf(row.original) }),
-                })
-              }
-            >
-              <Trash2 className="size-3.5" />
-            </Button>
+            <Tip content={hasPk ? 'Edit row' : 'No primary key — edit via SQL'}>
+              <Button
+                size="icon"
+                variant="ghost"
+                className="size-7"
+                disabled={!hasPk}
+                onClick={() => setRowForm({ mode: 'edit', row: row.original })}
+              >
+                <Pencil className="size-3.5" />
+              </Button>
+            </Tip>
+            <Tip content={hasPk ? 'Delete row' : 'No primary key — delete via SQL'}>
+              <Button
+                size="icon"
+                variant="ghost"
+                className="size-7"
+                disabled={!hasPk}
+                onClick={() =>
+                  setConfirm({
+                    title: 'Delete row?',
+                    description: `Delete the row with ${pkColumns
+                      .map((name) => `${name} = ${formatValue(row.original[name])}`)
+                      .join(', ')}?`,
+                    actionLabel: 'Delete',
+                    run: () =>
+                      deleteRow.mutate({ connectionId, schema, table, pk: pkOf(row.original) }),
+                  })
+                }
+              >
+                <Trash2 className="size-3.5" />
+              </Button>
+            </Tip>
           </span>
         ),
       },
@@ -793,6 +843,31 @@ function RowsTab({
   );
 
   const grid = useLegacyTable({ data: rows, columns, getCoreRowModel: getCoreRowModel() });
+
+  useToolbarContributions('data', {
+    menus: {
+      panel: {
+        label: 'Database',
+        items: [
+          {
+            id: 'db.insert-row',
+            label: 'Insert row…',
+            icon: Plus,
+            separatorBefore: true,
+            onSelect: () => setRowForm({ mode: 'insert' }),
+          },
+        ],
+      },
+    },
+    actions: [
+      {
+        id: 'db.insert-row',
+        label: 'Insert row',
+        icon: Plus,
+        onSelect: () => setRowForm({ mode: 'insert' }),
+      },
+    ],
+  });
 
   if (meta.error) return <PanelError title="Could not load table" error={meta.error} />;
   if (rowsQuery.error) return <PanelError title="Could not load rows" error={rowsQuery.error} />;
@@ -815,18 +890,6 @@ function RowsTab({
             className="h-8 w-56 pl-8"
           />
         </div>
-        <Button size="sm" onClick={() => setRowForm({ mode: 'insert' })}>
-          <Plus className="size-4" /> Insert row
-        </Button>
-        <Button
-          size="icon"
-          variant="ghost"
-          className="size-8"
-          title="Refresh"
-          onClick={() => void invalidate()}
-        >
-          <RefreshCw className="size-4" />
-        </Button>
         {!hasPk && columnsMeta.length > 0 ? (
           <span className="text-xs text-muted-foreground">
             No primary key: inline edit/delete disabled, use SQL.
@@ -931,7 +994,7 @@ function RowsTab({
           onClose={() => setRowForm(null)}
         />
       ) : null}
-      <ConfirmDialog confirm={confirm} onClose={() => setConfirm(null)} />
+      <ConfirmDialog confirm={confirm} onClose={() => setConfirmState(null)} />
     </div>
   );
 }
@@ -1126,7 +1189,11 @@ function StructureTab({
   });
   const [renameTarget, setRenameTarget] = useState<string | null>(null);
   const [renameValue, setRenameValue] = useState('');
-  const [confirm, setConfirm] = useState<ConfirmState | null>(null);
+  const [confirm, setConfirmState] = useState<ConfirmState | null>(null);
+  const setConfirm = (next: ConfirmState | null) => {
+    if (next && !confirmDestructiveEnabled()) next.run();
+    else setConfirmState(next);
+  };
 
   const addColumn = useMutation(
     trpc.db.addColumn.mutationOptions({
@@ -1152,6 +1219,31 @@ function StructureTab({
     }),
   );
 
+  useToolbarContributions('data', {
+    menus: {
+      panel: {
+        label: 'Database',
+        items: [
+          {
+            id: 'db.add-column',
+            label: 'Add column…',
+            icon: Plus,
+            separatorBefore: true,
+            onSelect: () => setAddOpen(true),
+          },
+        ],
+      },
+    },
+    actions: [
+      {
+        id: 'db.add-column',
+        label: 'Add column',
+        icon: Plus,
+        onSelect: () => setAddOpen(true),
+      },
+    ],
+  });
+
   if (meta.error) return <PanelError title="Could not load structure" error={meta.error} />;
   if (meta.isPending) return <Skeleton className="m-4 h-40" />;
 
@@ -1159,9 +1251,6 @@ function StructureTab({
     <div className="h-full overflow-auto p-3">
       <div className="mb-2 flex items-center">
         <h3 className="text-sm font-medium">Columns</h3>
-        <Button size="sm" variant="outline" className="ml-auto" onClick={() => setAddOpen(true)}>
-          <Plus className="size-4" /> Add column
-        </Button>
       </div>
       <Table>
         <TableHeader>
@@ -1180,11 +1269,10 @@ function StructureTab({
               <TableCell className="font-mono text-xs">{column.name}</TableCell>
               <TableCell className="font-mono text-xs">{column.type}</TableCell>
               <TableCell>{column.nullable ? 'yes' : 'no'}</TableCell>
-              <TableCell
-                className="max-w-56 truncate font-mono text-xs"
-                title={column.default ?? ''}
-              >
-                {column.default ?? '—'}
+              <TableCell className="max-w-56 truncate font-mono text-xs">
+                <Tip content={column.default ?? undefined}>
+                  <span>{column.default ?? '—'}</span>
+                </Tip>
               </TableCell>
               <TableCell>
                 <span className="flex gap-1">
@@ -1194,43 +1282,47 @@ function StructureTab({
                     </Badge>
                   ) : null}
                   {column.foreignKey ? (
-                    <Badge variant="outline" title={column.foreignKey}>
-                      <Link2 className="size-3" /> {column.foreignKey}
-                    </Badge>
+                    <Tip content={column.foreignKey}>
+                      <Badge variant="outline">
+                        <Link2 className="size-3" /> {column.foreignKey}
+                      </Badge>
+                    </Tip>
                   ) : null}
                 </span>
               </TableCell>
               <TableCell>
                 <span className="flex justify-end gap-1">
-                  <Button
-                    size="icon"
-                    variant="ghost"
-                    className="size-7"
-                    title="Rename column"
-                    onClick={() => {
-                      setRenameTarget(column.name);
-                      setRenameValue(column.name);
-                    }}
-                  >
-                    <Pencil className="size-3.5" />
-                  </Button>
-                  <Button
-                    size="icon"
-                    variant="ghost"
-                    className="size-7"
-                    title="Drop column"
-                    onClick={() =>
-                      setConfirm({
-                        title: `Drop column ${column.name}?`,
-                        description: 'The column and its data will be permanently deleted.',
-                        actionLabel: 'Drop column',
-                        run: () =>
-                          dropColumn.mutate({ connectionId, schema, table, column: column.name }),
-                      })
-                    }
-                  >
-                    <Trash2 className="size-3.5" />
-                  </Button>
+                  <Tip content="Rename column">
+                    <Button
+                      size="icon"
+                      variant="ghost"
+                      className="size-7"
+                      onClick={() => {
+                        setRenameTarget(column.name);
+                        setRenameValue(column.name);
+                      }}
+                    >
+                      <Pencil className="size-3.5" />
+                    </Button>
+                  </Tip>
+                  <Tip content="Drop column">
+                    <Button
+                      size="icon"
+                      variant="ghost"
+                      className="size-7"
+                      onClick={() =>
+                        setConfirm({
+                          title: `Drop column ${column.name}?`,
+                          description: 'The column and its data will be permanently deleted.',
+                          actionLabel: 'Drop column',
+                          run: () =>
+                            dropColumn.mutate({ connectionId, schema, table, column: column.name }),
+                        })
+                      }
+                    >
+                      <Trash2 className="size-3.5" />
+                    </Button>
+                  </Tip>
                 </span>
               </TableCell>
             </TableRow>
@@ -1314,7 +1406,7 @@ function StructureTab({
         </DialogContent>
       </Dialog>
 
-      <ConfirmDialog confirm={confirm} onClose={() => setConfirm(null)} />
+      <ConfirmDialog confirm={confirm} onClose={() => setConfirmState(null)} />
     </div>
   );
 }
@@ -1521,6 +1613,7 @@ interface QueryResult {
 }
 
 function SqlTab({ connectionId, engine }: { connectionId: number | null; engine: Engine }) {
+  const monacoTheme = useMonacoTheme();
   const trpc = useTRPC();
   const invalidate = useInvalidateDb();
   const [sql, setSql] = useState(
@@ -1550,6 +1643,48 @@ function SqlTab({ connectionId, engine }: { connectionId: number | null; engine:
     if (sql.trim()) runQuery.mutate({ connectionId, sql, readOnly });
   };
 
+  useToolbarContributions('data', {
+    menus: {
+      panel: {
+        label: 'Database',
+        items: [
+          {
+            id: 'db.run-sql',
+            label: runQuery.isPending ? 'Running…' : 'Run SQL',
+            icon: Play,
+            shortcut: '⌘↵',
+            separatorBefore: true,
+            disabled: runQuery.isPending || !sql.trim(),
+            onSelect: run,
+          },
+          {
+            id: 'db.read-only',
+            label: 'Read-only',
+            checked: readOnly,
+            onSelect: () => setReadOnly((value) => !value),
+          },
+        ],
+      },
+    },
+    actions: [
+      {
+        id: 'db.run-sql',
+        label: 'Run SQL',
+        icon: Play,
+        shortcut: '⌘↵',
+        disabled: runQuery.isPending || !sql.trim(),
+        onSelect: run,
+      },
+    ],
+    status: [
+      {
+        id: 'db.sql-mode',
+        label: readOnly ? 'SQL read-only' : 'SQL writes enabled',
+        icon: readOnly ? undefined : TriangleAlert,
+      },
+    ],
+  });
+
   const columns = useMemo<LegacyColumnDef<Row>[]>(
     () =>
       (result?.columns ?? []).map((name) => ({
@@ -1557,14 +1692,15 @@ function SqlTab({ connectionId, engine }: { connectionId: number | null; engine:
         accessorKey: name,
         header: name,
         cell: ({ row }) => (
-          <span
-            className={`block max-w-96 truncate font-mono text-xs ${
-              row.original[name] === null ? 'text-muted-foreground italic' : ''
-            }`}
-            title={formatValue(row.original[name])}
-          >
-            {formatValue(row.original[name])}
-          </span>
+          <Tip content={formatValue(row.original[name])}>
+            <span
+              className={`block max-w-96 truncate font-mono text-xs ${
+                row.original[name] === null ? 'text-muted-foreground italic' : ''
+              }`}
+            >
+              {formatValue(row.original[name])}
+            </span>
+          </Tip>
         ),
       })),
     [result],
@@ -1577,33 +1713,12 @@ function SqlTab({ connectionId, engine }: { connectionId: number | null; engine:
 
   return (
     <div className="flex h-full flex-col">
-      <div className="flex flex-wrap items-center gap-3 p-2 pb-1">
-        <Button size="sm" onClick={run} disabled={runQuery.isPending || !sql.trim()}>
-          <Play className="size-4" /> {runQuery.isPending ? 'Running…' : 'Run'}
-        </Button>
-        <span className="text-xs text-muted-foreground">Cmd/Ctrl+Enter</span>
-        <span
-          className={`ml-auto flex items-center gap-2 rounded-md px-2 py-1 text-sm ${
-            readOnly ? '' : 'bg-destructive/10 text-destructive'
-          }`}
-        >
-          {readOnly ? null : <TriangleAlert className="size-4" />}
-          Read-only
-          <Switch checked={readOnly} onCheckedChange={(checked) => setReadOnly(checked)} />
-        </span>
-        {!readOnly ? (
-          <span className="text-xs text-destructive">Writes enabled — SQL runs as-is.</span>
-        ) : null}
-      </div>
       <div className="h-48 shrink-0 border-b border-border">
         <Editor
           language="sql"
-          theme="vs-dark"
+          theme={monacoTheme}
           value={sql}
           onChange={(value) => setSql(value ?? '')}
-          onMount={(editor, monaco) => {
-            editor.addCommand(monaco.KeyMod.CtrlCmd | monaco.KeyCode.Enter, run);
-          }}
           options={{
             minimap: { enabled: false },
             fontSize: 13,

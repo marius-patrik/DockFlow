@@ -1,5 +1,6 @@
 import { loader } from '@monaco-editor/react';
 import * as monaco from 'monaco-editor';
+import { useAppStore } from '@/store/app-store';
 
 self.MonacoEnvironment = {
   getWorker: (_workerId, label) => {
@@ -33,3 +34,9 @@ self.MonacoEnvironment = {
 loader.config({ monaco });
 
 export { monaco };
+
+/** Monaco theme matching the resolved UI theme. */
+export function useMonacoTheme(): 'vs-dark' | 'vs' {
+  const resolvedTheme = useAppStore((state) => state.resolvedTheme);
+  return resolvedTheme === 'dark' ? 'vs-dark' : 'vs';
+}

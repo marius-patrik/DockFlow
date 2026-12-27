@@ -7,10 +7,10 @@ import type {
 import { type ComponentType, createElement, type FunctionComponent, lazy, Suspense } from 'react';
 import { DockviewTab } from '@/components/DockviewTab';
 import i18n from '@/i18n';
+import { loadLocalSettings } from '@/lib/settings';
 import { FileExplorerPanel } from '@/panels/FileExplorerPanel';
 import { GitHubPanel } from '@/panels/GitHubPanel';
 import { TerminalPanel } from '@/panels/TerminalPanel';
-import { VirtualPanel } from '@/panels/VirtualPanel';
 import { type LayoutBlob, registerEditorOpener, useAppStore } from '@/store/app-store';
 
 function lazyPanel(loader: () => Promise<{ default: unknown }>, label: string): ComponentType {
@@ -46,7 +46,6 @@ export const PANEL_IDS = [
   'flow',
   'data',
   'terminal',
-  'virtual',
   'settings',
 ] as const;
 
@@ -94,7 +93,6 @@ export const PANEL_REGISTRY: Record<PanelId, PanelDefinition> = {
     ),
   },
   terminal: { id: 'terminal', titleKey: 'terminal', component: TerminalPanel },
-  virtual: { id: 'virtual', titleKey: 'virtual', component: VirtualPanel },
   settings: {
     id: 'settings',
     titleKey: 'settings',
@@ -373,6 +371,19 @@ export function initLayout(event: DockviewReadyEvent) {
   }
   syncStore();
 
+  // Start panel: only when nothing was remembered (empty default wins
+  // unless a start panel is explicitly set in settings).
+  if (api.panels.length === 0) {
+    const startPanel = loadLocalSettings().values['general.startPanel'];
+    if (
+      typeof startPanel === 'string' &&
+      startPanel !== 'none' &&
+      (PANEL_IDS as readonly string[]).includes(startPanel)
+    ) {
+      openPanel(startPanel as PanelId);
+    }
+  }
+
   const onChange = () => {
     syncStore();
     schedulePersist();
@@ -390,6 +401,11 @@ export function initLayout(event: DockviewReadyEvent) {
   disposables.push({
     dispose: () => window.removeEventListener('beforeunload', flush),
   });
+}
+
+export function closePanelById(id: string) {
+  api?.getPanel(id)?.api.close();
+  syncStore();
 }
 
 export function openPanel(id: PanelId) {

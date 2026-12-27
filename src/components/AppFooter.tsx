@@ -2,6 +2,7 @@ import { useQuery } from '@tanstack/react-query';
 import { ArrowDown, ArrowUp, Database, GitBranch, Globe, PanelsTopLeft } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import { StatusBarOmnibar } from '@/components/Omnibar';
+import { StatusBarSettingsButton } from '@/components/SettingsButton';
 import { Badge } from '@/components/ui/badge';
 import {
   Select,
@@ -13,6 +14,7 @@ import {
 import { Separator } from '@/components/ui/separator';
 import { useSession } from '@/lib/auth-client';
 import { panelTitle, retitlePanels } from '@/lib/layout';
+import { useActiveToolbarContributions } from '@/lib/toolbar';
 import { useTRPC } from '@/lib/trpc';
 import { useAppStore } from '@/store/app-store';
 
@@ -34,6 +36,7 @@ export function AppFooter() {
   const { data: session } = useSession();
   const activePanelId = useAppStore((state) => state.activePanelId);
   const panelIds = useAppStore((state) => state.panelIds);
+  const contributions = useActiveToolbarContributions();
 
   const health = useQuery({
     ...trpc.health.queryOptions(),
@@ -86,6 +89,14 @@ export function AppFooter() {
       </span>
 
       <StatusBarOmnibar />
+      <StatusBarSettingsButton />
+
+      {contributions.status.map((item) => (
+        <span key={item.id} className="flex items-center gap-1.5">
+          {item.icon ? <item.icon className="size-3.5" /> : null}
+          {item.label}
+        </span>
+      ))}
 
       <div className="ml-auto flex items-center gap-3">
         <span className="flex items-center gap-1.5">

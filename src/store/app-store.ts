@@ -19,6 +19,8 @@ interface AppState {
   selectedFile: string | null;
   /** Paths with an open editor tab, mirrored from Dockview panels. */
   openFiles: string[];
+  /** Recently opened editor files (most recent first), persisted. */
+  recentFiles: string[];
   /** Unsaved-changes flag per open editor file. */
   dirtyFiles: Record<string, boolean>;
   /** Last known layout (localStorage-persisted, account-synced). */
@@ -32,6 +34,14 @@ interface AppState {
   omnibarLocation: OmnibarLocation;
   /** Dockview tab label mode. Mirrors `appearance.tabDisplay`; persisted locally. */
   tabDisplay: TabDisplay;
+  /** Panel ids pinned in the sidebar, in order. Mirrors settings
+   * `general.pinnedPanels`; persisted locally + account-synced via settings. */
+  pinnedPanels: string[];
+  /** Resolved UI theme after applying appearance.theme (incl. system). */
+  resolvedTheme: 'dark' | 'light';
+  /** Pending "open this diagram/table" requests from the location switcher. */
+  diagramRequest: { key: string | null; name: string; nonce: number } | null;
+  dbTableRequest: { schema: string; table: string; nonce: number } | null;
   setActivePanelId: (id: string | null) => void;
   setPanelIds: (ids: string[]) => void;
   setSelectedFile: (path: string | null) => void;
@@ -43,6 +53,11 @@ interface AppState {
   setAuthDialogOpen: (open: boolean) => void;
   setOmnibarLocation: (location: OmnibarLocation) => void;
   setTabDisplay: (display: TabDisplay) => void;
+  setPinnedPanels: (ids: string[]) => void;
+  togglePinnedPanel: (id: string) => void;
+  setResolvedTheme: (theme: 'dark' | 'light') => void;
+  requestDiagram: (key: string | null, name: string) => void;
+  requestDbTable: (schema: string, table: string) => void;
 }
 
 /**
@@ -62,16 +77,28 @@ export const useAppStore = create<AppState>()(
       panelIds: [],
       selectedFile: null,
       openFiles: [],
+      recentFiles: [],
       dirtyFiles: {},
       layoutBlob: null,
       layoutUpdatedAt: null,
       authDialogOpen: false,
       omnibarLocation: 'header',
       tabDisplay: 'icon-text',
+      pinnedPanels: ['files', 'git', 'github', 'editor', 'flow', 'data', 'terminal'],
+      resolvedTheme: 'dark',
+      diagramRequest: null,
+      dbTableRequest: null,
       setActivePanelId: (id) => set({ activePanelId: id }),
       setPanelIds: (ids) => set({ panelIds: ids }),
       setSelectedFile: (path) => set({ selectedFile: path }),
-      setOpenFiles: (paths) => set({ openFiles: paths }),
+      setOpenFiles: (paths) =>
+        set((state) => ({
+          openFiles: paths,
+          recentFiles: [
+            ...paths,
+            ...state.recentFiles.filter((entry) => !paths.includes(entry)),
+          ].slice(0, 20),
+        })),
       setDirtyFile: (path, dirty) =>
         set((state) =>
           state.dirtyFiles[path] === dirty
@@ -79,7 +106,10 @@ export const useAppStore = create<AppState>()(
             : { dirtyFiles: { ...state.dirtyFiles, [path]: dirty } },
         ),
       openFile: (path) => {
-        set({ selectedFile: path });
+        set((state) => ({
+          selectedFile: path,
+          recentFiles: [path, ...state.recentFiles.filter((entry) => entry !== path)].slice(0, 20),
+        }));
         editorOpener?.(path);
       },
       setLayoutBlob: (blob, updatedAt) =>
@@ -90,6 +120,17 @@ export const useAppStore = create<AppState>()(
       setAuthDialogOpen: (open) => set({ authDialogOpen: open }),
       setOmnibarLocation: (location) => set({ omnibarLocation: location }),
       setTabDisplay: (display) => set({ tabDisplay: display }),
+      setPinnedPanels: (ids) => set({ pinnedPanels: ids }),
+      togglePinnedPanel: (id) =>
+        set((state) => ({
+          pinnedPanels: state.pinnedPanels.includes(id)
+            ? state.pinnedPanels.filter((entry) => entry !== id)
+            : [...state.pinnedPanels, id],
+        })),
+      setResolvedTheme: (theme) => set({ resolvedTheme: theme }),
+      requestDiagram: (key, name) => set({ diagramRequest: { key, name, nonce: Date.now() } }),
+      requestDbTable: (schema, table) =>
+        set({ dbTableRequest: { schema, table, nonce: Date.now() } }),
     }),
     {
       name: 'dockflow-store',
@@ -99,6 +140,8 @@ export const useAppStore = create<AppState>()(
         selectedFile: state.selectedFile,
         omnibarLocation: state.omnibarLocation,
         tabDisplay: state.tabDisplay,
+        pinnedPanels: state.pinnedPanels,
+        recentFiles: state.recentFiles,
       }),
     },
   ),

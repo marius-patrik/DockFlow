@@ -7,14 +7,12 @@ import {
   ImageDown,
   Maximize,
   Minus,
-  PanelLeft,
   Pencil,
   Plus,
   Trash2,
 } from 'lucide-react';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert';
-import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import {
   Dialog,
@@ -23,29 +21,22 @@ import {
   DialogHeader,
   DialogTitle,
 } from '@/components/ui/dialog';
-import {
-  DropdownMenu,
-  DropdownMenuContent,
-  DropdownMenuItem,
-  DropdownMenuLabel,
-  DropdownMenuSeparator,
-  DropdownMenuTrigger,
-} from '@/components/ui/dropdown-menu';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { ResizableHandle, ResizablePanel, ResizablePanelGroup } from '@/components/ui/resizable';
-import { ScrollArea } from '@/components/ui/scroll-area';
 import { toast } from '@/components/ui/toast';
 import { useSession } from '@/lib/auth-client';
-import '@/lib/monaco';
 import {
   DEFAULT_DIAGRAM_CODE,
   DEFAULT_DIAGRAM_NAME,
   MERMAID_TEMPLATES,
   registerMermaidLanguage,
 } from '@/lib/mermaid-lang';
+import { useMonacoTheme } from '@/lib/monaco';
+import { confirmDestructiveEnabled } from '@/lib/settings';
+import { useToolbarContributions } from '@/lib/toolbar';
 import { useTRPC } from '@/lib/trpc';
-import { cn } from '@/lib/utils';
+import { useAppStore } from '@/store/app-store';
 
 /**
  * Mermaid editor (panel id stays 'flow'). Diagrams persist in localStorage
@@ -82,11 +73,13 @@ function loadLocal(): { diagrams: DiagramItem[]; currentKey: string | null } {
   } catch {
     // fall through to default
   }
+  // No diagram opened yet: start on an empty untitled diagram, immediately
+  // editable; edits autosave it as a new diagram (local + server).
   const item: DiagramItem = {
     key: newKey(),
     serverId: null,
-    name: DEFAULT_DIAGRAM_NAME,
-    code: DEFAULT_DIAGRAM_CODE,
+    name: 'Untitled diagram',
+    code: 'flowchart TD\n',
     updatedAt: new Date().toISOString(),
   };
   return { diagrams: [item], currentKey: item.key };
@@ -119,6 +112,7 @@ function loadMermaid(): Promise<MermaidApi> {
 }
 
 export function FlowPanel() {
+  const monacoTheme = useMonacoTheme();
   const trpc = useTRPC();
   const queryClient = useQueryClient();
   const { data: session } = useSession();
@@ -129,8 +123,8 @@ export function FlowPanel() {
   );
   const [svg, setSvg] = useState<string>('');
   const [renderError, setRenderError] = useState<string | null>(null);
-  const [libraryOpen, setLibraryOpen] = useState(true);
   const [renameTarget, setRenameTarget] = useState<DiagramItem | null>(null);
+  const [deleteTarget, setDeleteTarget] = useState<DiagramItem | null>(null);
   const [renameValue, setRenameValue] = useState('');
   const [view, setView] = useState({ x: 0, y: 0, scale: 1 });
   const dragRef = useRef<{ startX: number; startY: number; x: number; y: number } | null>(null);
@@ -143,6 +137,18 @@ export function FlowPanel() {
   currentKeyRef.current = currentKey;
 
   const current = diagrams.find((diagram) => diagram.key === currentKey) ?? diagrams[0] ?? null;
+  const diagramRequest = useAppStore((state) => state.diagramRequest);
+  // biome-ignore lint/correctness/useExhaustiveDependencies: react to request nonce only
+  useEffect(() => {
+    if (!diagramRequest) return;
+    const target =
+      diagramsRef.current.find((d) => d.key === diagramRequest.key) ??
+      diagramsRef.current.find((d) => d.name === diagramRequest.name);
+    if (target) {
+      setCurrentKey(target.key);
+      persistLocal(diagramsRef.current, target.key);
+    }
+  }, [diagramRequest?.nonce]);
 
   const serverList = useQuery({
     ...trpc.diagrams.list.queryOptions(),
@@ -268,7 +274,19 @@ export function FlowPanel() {
   };
 
   const deleteDiagram = async (item: DiagramItem) => {
-    const next = diagrams.filter((d) => d.key !== item.key);
+    let next = diagrams.filter((d) => d.key !== item.key);
+    if (next.length === 0) {
+      // Never an empty placeholder: fall back to a blank untitled diagram.
+      next = [
+        {
+          key: newKey(),
+          serverId: null,
+          name: 'Untitled diagram',
+          code: 'flowchart TD\n',
+          updatedAt: new Date().toISOString(),
+        },
+      ];
+    }
     const nextCurrent = currentKey === item.key ? (next[0]?.key ?? null) : currentKey;
     setDiagrams(next);
     setCurrentKey(nextCurrent);
@@ -317,32 +335,6 @@ export function FlowPanel() {
     URL.revokeObjectURL(url);
   };
 
-  const actionsRef = useRef({
-    create: () => {},
-    exportSvg: () => {},
-    exportPng: () => {},
-    copyCode: () => {},
-  });
-  useEffect(() => {
-    const onNew = () => actionsRef.current.create();
-    const onSvg = () => actionsRef.current.exportSvg();
-    const onPng = () => actionsRef.current.exportPng();
-    const onCopy = () => actionsRef.current.copyCode();
-    const onLibrary = () => setLibraryOpen((open) => !open);
-    window.addEventListener('dockflow:mermaid-new', onNew);
-    window.addEventListener('dockflow:mermaid-export-svg', onSvg);
-    window.addEventListener('dockflow:mermaid-export-png', onPng);
-    window.addEventListener('dockflow:mermaid-copy-code', onCopy);
-    window.addEventListener('dockflow:mermaid-toggle-library', onLibrary);
-    return () => {
-      window.removeEventListener('dockflow:mermaid-new', onNew);
-      window.removeEventListener('dockflow:mermaid-export-svg', onSvg);
-      window.removeEventListener('dockflow:mermaid-export-png', onPng);
-      window.removeEventListener('dockflow:mermaid-copy-code', onCopy);
-      window.removeEventListener('dockflow:mermaid-toggle-library', onLibrary);
-    };
-  }, []);
-
   const exportSvg = () => {
     if (!svg || !current) return;
     download(new Blob([svg], { type: 'image/svg+xml' }), `${current.name}.svg`);
@@ -374,162 +366,181 @@ export function FlowPanel() {
     image.src = url;
   };
 
-  actionsRef.current = {
-    create: () => createDiagram('Untitled diagram', MERMAID_TEMPLATES[0].code),
-    exportSvg,
-    exportPng,
-    copyCode: () => {
-      if (!current) return;
-      void navigator.clipboard.writeText(current.code);
-      toast.add({ title: 'Code copied' });
-    },
+  const copyCode = () => {
+    if (!current) return;
+    void navigator.clipboard.writeText(current.code);
+    toast.add({ title: 'Code copied' });
   };
+
+  // No library pane / in-panel tools: everything registers in the toolbar.
+  useToolbarContributions('flow', {
+    menus: {
+      panel: {
+        label: 'Mermaid',
+        items: [
+          {
+            id: 'mermaid.diagrams',
+            label: 'Diagrams',
+            submenu:
+              diagrams.length > 0
+                ? diagrams.map((diagram) => ({
+                    id: `mermaid.diagram.${diagram.key}`,
+                    label: diagram.name,
+                    checked: diagram.key === current?.key,
+                    onSelect: () => {
+                      setCurrentKey(diagram.key);
+                      persistLocal(diagrams, diagram.key);
+                    },
+                  }))
+                : [{ id: 'mermaid.diagrams.empty', label: 'No diagrams', disabled: true }],
+          },
+          {
+            id: 'mermaid.new',
+            label: 'New diagram',
+            icon: FilePlus2,
+            submenu: [
+              {
+                id: 'mermaid.new.blank',
+                label: 'Blank flowchart',
+                onSelect: () => createDiagram('Untitled diagram', MERMAID_TEMPLATES[0].code),
+              },
+              ...MERMAID_TEMPLATES.map((template) => ({
+                id: `mermaid.template.${template.name}`,
+                label: template.name,
+                onSelect: () => createDiagram(template.name, template.code),
+              })),
+            ],
+          },
+          {
+            id: 'mermaid.duplicate',
+            label: 'Duplicate diagram',
+            icon: Copy,
+            disabled: !current,
+            onSelect: () => current && createDiagram(`${current.name} copy`, current.code),
+          },
+          {
+            id: 'mermaid.rename',
+            label: 'Rename diagram…',
+            icon: Pencil,
+            disabled: !current,
+            onSelect: () => {
+              if (!current) return;
+              setRenameTarget(current);
+              setRenameValue(current.name);
+            },
+          },
+          {
+            id: 'mermaid.delete',
+            label: 'Delete diagram',
+            icon: Trash2,
+            destructive: true,
+            disabled: !current,
+            onSelect: () => {
+              if (!current) return;
+              if (confirmDestructiveEnabled()) setDeleteTarget(current);
+              else void deleteDiagram(current);
+            },
+          },
+          {
+            id: 'mermaid.copy-code',
+            label: 'Copy diagram code',
+            icon: Copy,
+            disabled: !current,
+            separatorBefore: true,
+            onSelect: copyCode,
+          },
+          {
+            id: 'mermaid.export-svg',
+            label: 'Export as SVG',
+            icon: Download,
+            disabled: !svg,
+            onSelect: exportSvg,
+          },
+          {
+            id: 'mermaid.export-png',
+            label: 'Export as PNG',
+            icon: ImageDown,
+            disabled: !svg,
+            onSelect: exportPng,
+          },
+          {
+            id: 'mermaid.zoom-in',
+            label: 'Zoom in',
+            icon: Plus,
+            separatorBefore: true,
+            onSelect: () => setView((v) => ({ ...v, scale: Math.min(8, v.scale * 1.2) })),
+          },
+          {
+            id: 'mermaid.zoom-out',
+            label: 'Zoom out',
+            icon: Minus,
+            onSelect: () => setView((v) => ({ ...v, scale: Math.max(0.1, v.scale / 1.2) })),
+          },
+          {
+            id: 'mermaid.zoom-fit',
+            label: 'Fit / reset view',
+            icon: Maximize,
+            onSelect: () => setView({ x: 0, y: 0, scale: 1 }),
+          },
+        ],
+      },
+    },
+    actions: [
+      {
+        id: 'mermaid.new.blank',
+        label: 'New diagram',
+        icon: FilePlus2,
+        onSelect: () => createDiagram('Untitled diagram', MERMAID_TEMPLATES[0].code),
+      },
+      {
+        id: 'mermaid.export-svg',
+        label: 'Export as SVG',
+        icon: Download,
+        disabled: !svg,
+        onSelect: exportSvg,
+      },
+      {
+        id: 'mermaid.export-png',
+        label: 'Export as PNG',
+        icon: ImageDown,
+        disabled: !svg,
+        onSelect: exportPng,
+      },
+    ],
+    context: [
+      {
+        id: 'mermaid.new.blank',
+        label: 'New diagram',
+        icon: FilePlus2,
+        onSelect: () => createDiagram('Untitled diagram', MERMAID_TEMPLATES[0].code),
+      },
+      {
+        id: 'mermaid.export-svg',
+        label: 'Export as SVG',
+        icon: Download,
+        disabled: !svg,
+        onSelect: exportSvg,
+      },
+      {
+        id: 'mermaid.copy-code',
+        label: 'Copy diagram code',
+        icon: Copy,
+        disabled: !current,
+        onSelect: copyCode,
+      },
+    ],
+    status: [
+      {
+        id: 'mermaid.current',
+        label: current ? `${current.name} · ${session ? 'synced' : 'browser only'}` : 'No diagram',
+      },
+    ],
+  });
 
   return (
     <div className="relative flex h-full min-h-0 flex-col">
-      {!libraryOpen ? (
-        <Button
-          variant="outline"
-          size="icon"
-          className="absolute top-2 left-2 z-10 size-7"
-          title="Show diagram library"
-          onClick={() => setLibraryOpen(true)}
-        >
-          <PanelLeft className="size-3.5" />
-        </Button>
-      ) : null}
       <ResizablePanelGroup orientation="horizontal" className="min-h-0 flex-1">
-        {libraryOpen ? (
-          <>
-            <ResizablePanel defaultSize={18} minSize={12}>
-              <ScrollArea className="h-full">
-                <div className="space-y-2 p-2">
-                  <div className="flex items-center gap-1">
-                    <Button
-                      variant="ghost"
-                      size="icon"
-                      className="size-7"
-                      title="Hide diagram library"
-                      onClick={() => setLibraryOpen(false)}
-                    >
-                      <PanelLeft className="size-3.5" />
-                    </Button>
-                    <span className="min-w-0 flex-1 truncate text-sm font-medium">
-                      {current?.name ?? 'No diagram'}
-                    </span>
-                  </div>
-                  <div className="flex flex-wrap items-center gap-1">
-                    <DropdownMenu>
-                      <DropdownMenuTrigger render={<Button variant="outline" size="sm" />}>
-                        <FilePlus2 /> New
-                      </DropdownMenuTrigger>
-                      <DropdownMenuContent align="end">
-                        <DropdownMenuItem
-                          onClick={() =>
-                            createDiagram('Untitled diagram', MERMAID_TEMPLATES[0].code)
-                          }
-                        >
-                          Blank flowchart
-                        </DropdownMenuItem>
-                        <DropdownMenuSeparator />
-                        <DropdownMenuLabel>Templates</DropdownMenuLabel>
-                        {MERMAID_TEMPLATES.map((template) => (
-                          <DropdownMenuItem
-                            key={template.name}
-                            onClick={() => createDiagram(template.name, template.code)}
-                          >
-                            {template.name}
-                          </DropdownMenuItem>
-                        ))}
-                      </DropdownMenuContent>
-                    </DropdownMenu>
-                    <Button
-                      variant="ghost"
-                      size="sm"
-                      disabled={!current}
-                      onClick={() => actionsRef.current.copyCode()}
-                    >
-                      <Copy /> Copy
-                    </Button>
-                    <Button variant="ghost" size="sm" disabled={!svg} onClick={exportSvg}>
-                      <Download /> SVG
-                    </Button>
-                    <Button variant="ghost" size="sm" disabled={!svg} onClick={exportPng}>
-                      <ImageDown /> PNG
-                    </Button>
-                  </div>
-                  {session ? (
-                    <Badge variant="outline">Synced to account + browser</Badge>
-                  ) : (
-                    <Badge variant="secondary">Browser only — sign in to sync</Badge>
-                  )}
-                </div>
-                <div className="space-y-1 p-2 pt-0">
-                  {diagrams.map((diagram) => (
-                    <div
-                      key={diagram.key}
-                      className={cn(
-                        'group flex items-center gap-1 rounded-md px-2 py-1.5 text-sm',
-                        diagram.key === current?.key
-                          ? 'bg-accent text-accent-foreground'
-                          : 'hover:bg-muted',
-                      )}
-                    >
-                      <button
-                        type="button"
-                        className="min-w-0 flex-1 truncate text-left"
-                        onClick={() => {
-                          setCurrentKey(diagram.key);
-                          persistLocal(diagrams, diagram.key);
-                        }}
-                      >
-                        {diagram.name}
-                      </button>
-                      <Button
-                        variant="ghost"
-                        size="icon"
-                        className="size-6 opacity-0 group-hover:opacity-100"
-                        title="Duplicate"
-                        onClick={() => createDiagram(`${diagram.name} copy`, diagram.code)}
-                      >
-                        <Copy className="size-3.5" />
-                      </Button>
-                      <Button
-                        variant="ghost"
-                        size="icon"
-                        className="size-6 opacity-0 group-hover:opacity-100"
-                        title="Rename"
-                        onClick={() => {
-                          setRenameTarget(diagram);
-                          setRenameValue(diagram.name);
-                        }}
-                      >
-                        <Pencil className="size-3.5" />
-                      </Button>
-                      <Button
-                        variant="ghost"
-                        size="icon"
-                        className="size-6 opacity-0 group-hover:opacity-100"
-                        title="Delete"
-                        onClick={() => void deleteDiagram(diagram)}
-                      >
-                        <Trash2 className="size-3.5" />
-                      </Button>
-                    </div>
-                  ))}
-                  {diagrams.length === 0 ? (
-                    <p className="p-2 text-sm text-muted-foreground">
-                      No diagrams yet — create one from New.
-                    </p>
-                  ) : null}
-                </div>
-              </ScrollArea>
-            </ResizablePanel>
-            <ResizableHandle withHandle />
-          </>
-        ) : null}
-
-        <ResizablePanel defaultSize={41} minSize={20}>
+        <ResizablePanel defaultSize={50} minSize={20}>
           <div className="flex h-full min-h-0 flex-col">
             {renderError ? (
               <Alert variant="destructive" className="m-2 mb-0">
@@ -540,7 +551,7 @@ export function FlowPanel() {
             <div className="min-h-0 flex-1">
               <Editor
                 language="mermaid"
-                theme="vs-dark"
+                theme={monacoTheme}
                 value={code}
                 beforeMount={registerMermaidLanguage}
                 onChange={(value) => updateCurrent({ code: value ?? '' })}
@@ -555,37 +566,8 @@ export function FlowPanel() {
           </div>
         </ResizablePanel>
         <ResizableHandle withHandle />
-        <ResizablePanel defaultSize={41} minSize={20}>
+        <ResizablePanel defaultSize={50} minSize={20}>
           <div className="relative h-full min-h-0 overflow-hidden bg-muted/20">
-            <div className="absolute top-2 right-2 z-10 flex gap-1">
-              <Button
-                variant="outline"
-                size="icon"
-                className="size-7"
-                title="Zoom out"
-                onClick={() => setView((v) => ({ ...v, scale: Math.max(0.1, v.scale / 1.2) }))}
-              >
-                <Minus className="size-3.5" />
-              </Button>
-              <Button
-                variant="outline"
-                size="icon"
-                className="size-7"
-                title="Zoom in"
-                onClick={() => setView((v) => ({ ...v, scale: Math.min(8, v.scale * 1.2) }))}
-              >
-                <Plus className="size-3.5" />
-              </Button>
-              <Button
-                variant="outline"
-                size="icon"
-                className="size-7"
-                title="Fit / reset view"
-                onClick={() => setView({ x: 0, y: 0, scale: 1 })}
-              >
-                <Maximize className="size-3.5" />
-              </Button>
-            </div>
             <div
               className="flex h-full cursor-grab items-center justify-center active:cursor-grabbing"
               onWheel={(event) => {
@@ -629,6 +611,31 @@ export function FlowPanel() {
           </div>
         </ResizablePanel>
       </ResizablePanelGroup>
+
+      <Dialog open={deleteTarget !== null} onOpenChange={(open) => !open && setDeleteTarget(null)}>
+        <DialogContent>
+          <DialogHeader>
+            <DialogTitle>Delete diagram?</DialogTitle>
+          </DialogHeader>
+          <p className="text-sm text-muted-foreground">
+            Delete “{deleteTarget?.name}”? This cannot be undone.
+          </p>
+          <DialogFooter>
+            <Button variant="ghost" onClick={() => setDeleteTarget(null)}>
+              Cancel
+            </Button>
+            <Button
+              variant="destructive"
+              onClick={() => {
+                if (deleteTarget) void deleteDiagram(deleteTarget);
+                setDeleteTarget(null);
+              }}
+            >
+              Delete
+            </Button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
 
       <Dialog open={renameTarget !== null} onOpenChange={(open) => !open && setRenameTarget(null)}>
         <DialogContent>

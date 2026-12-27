@@ -14,11 +14,11 @@
               "value": "en"
             },
             {
-              "label": "Čeština",
+              "label": "\u010ce\u0161tina",
               "value": "cs"
             },
             {
-              "label": "Slovenčina",
+              "label": "Sloven\u010dina",
               "value": "sk"
             }
           ],
@@ -39,37 +39,53 @@
           "type": "boolean"
         },
         {
-          "default": "overview",
-          "description": "Panel focused when Dockflow opens with a fresh layout.",
+          "default": "none",
+          "description": "Panel opened on launch when no layout is remembered. None = empty workspace.",
           "key": "general.startPanel",
           "label": "Start panel",
           "options": [
             {
-              "label": "Overview",
-              "value": "overview"
+              "label": "None (empty workspace)",
+              "value": "none"
             },
             {
               "label": "Files",
               "value": "files"
             },
             {
-              "label": "Editor",
+              "label": "Git",
+              "value": "git"
+            },
+            {
+              "label": "GitHub",
+              "value": "github"
+            },
+            {
+              "label": "Code",
               "value": "editor"
+            },
+            {
+              "label": "Mermaid",
+              "value": "flow"
+            },
+            {
+              "label": "Database",
+              "value": "data"
             },
             {
               "label": "Terminal",
               "value": "terminal"
             },
             {
-              "label": "Database",
-              "value": "data"
+              "label": "Settings",
+              "value": "settings"
             }
           ],
           "type": "select"
         },
         {
           "default": "header",
-          "description": "Where the command palette button lives. Applies immediately; Cmd+K always works.",
+          "description": "Where the command palette button lives. Applies immediately.",
           "key": "general.omnibarLocation",
           "label": "Omnibar location",
           "options": [
@@ -95,6 +111,38 @@
             }
           ],
           "type": "select"
+        },
+        {
+          "key": "general.confirmCloseDirty",
+          "label": "Confirm closing unsaved files",
+          "description": "Ask before closing an editor tab with unsaved changes.",
+          "type": "boolean",
+          "default": true
+        },
+        {
+          "key": "general.settingsButtonLocation",
+          "label": "Settings button location",
+          "description": "Where the button that opens Settings lives. Applies immediately.",
+          "type": "select",
+          "default": "account",
+          "options": [
+            {
+              "label": "Account menu",
+              "value": "account"
+            },
+            {
+              "label": "Header",
+              "value": "header"
+            },
+            {
+              "label": "Status bar",
+              "value": "statusbar"
+            },
+            {
+              "label": "Hidden",
+              "value": "hidden"
+            }
+          ]
         }
       ],
       "id": "general",
@@ -185,6 +233,49 @@
             }
           ],
           "type": "select"
+        },
+        {
+          "key": "appearance.sidebarPosition",
+          "label": "Sidebar position",
+          "type": "select",
+          "default": "left",
+          "options": [
+            {
+              "label": "Left",
+              "value": "left"
+            },
+            {
+              "label": "Right",
+              "value": "right"
+            }
+          ]
+        },
+        {
+          "key": "appearance.tooltipsEnabled",
+          "label": "Tooltips",
+          "description": "Show custom tooltips on icon buttons and tabs.",
+          "type": "boolean",
+          "default": true
+        },
+        {
+          "key": "appearance.tooltipDelay",
+          "label": "Tooltip delay (ms)",
+          "description": "How long to hover before a tooltip appears.",
+          "type": "slider",
+          "default": 400,
+          "min": 0,
+          "max": 1500,
+          "step": 50
+        },
+        {
+          "key": "appearance.sidebarWidth",
+          "label": "Sidebar width (px)",
+          "description": "Expanded sidebar width. Drag the sidebar edge to resize; double-click the edge to reset.",
+          "type": "slider",
+          "default": 256,
+          "min": 180,
+          "max": 480,
+          "step": 4
         }
       ],
       "id": "appearance",
@@ -312,40 +403,6 @@
       ],
       "id": "terminal",
       "title": "Terminal"
-    },
-    {
-      "description": "Details stored with your account settings.",
-      "fields": [
-        {
-          "default": "",
-          "key": "profile.displayName",
-          "label": "Display name",
-          "placeholder": "Your name",
-          "type": "text"
-        },
-        {
-          "default": "",
-          "key": "profile.bio",
-          "label": "Bio",
-          "placeholder": "A sentence about you",
-          "type": "textarea"
-        },
-        {
-          "default": "",
-          "key": "profile.birthday",
-          "label": "Birthday",
-          "type": "date"
-        },
-        {
-          "default": "",
-          "description": "Stored with your settings; treat it like a password.",
-          "key": "profile.apiToken",
-          "label": "Personal API token",
-          "type": "password"
-        }
-      ],
-      "id": "profile",
-      "title": "Profile"
     }
   ]
 }

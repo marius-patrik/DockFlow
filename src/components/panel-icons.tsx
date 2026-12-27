@@ -4,7 +4,6 @@ import {
   FolderTreeIcon,
   GitBranchIcon,
   GithubIcon,
-  ListIcon,
   SettingsIcon,
   TerminalIcon,
   WorkflowIcon,
@@ -26,6 +25,5 @@ export const PANEL_ICONS: Record<PanelId, AnimatedIcon> = {
   flow: WorkflowIcon,
   data: DatabaseIcon,
   terminal: TerminalIcon,
-  virtual: ListIcon,
   settings: SettingsIcon,
 };

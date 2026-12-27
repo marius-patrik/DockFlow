@@ -15,23 +15,24 @@ import 'react-diff-view/style/index.css';
 import { isUnauthorized, PanelEmpty, PanelError, SignInRequired } from '@/components/PanelStates';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
-import { Input } from '@/components/ui/input';
-import { ScrollArea } from '@/components/ui/scroll-area';
 import {
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
-} from '@/components/ui/select';
+  Dialog,
+  DialogContent,
+  DialogFooter,
+  DialogHeader,
+  DialogTitle,
+} from '@/components/ui/dialog';
+import { Input } from '@/components/ui/input';
+import { Label } from '@/components/ui/label';
+import { ScrollArea } from '@/components/ui/scroll-area';
 import { Separator } from '@/components/ui/separator';
 import { Skeleton } from '@/components/ui/skeleton';
 import { Textarea } from '@/components/ui/textarea';
 import { toast } from '@/components/ui/toast';
-import { ToggleGroup, ToggleGroupItem } from '@/components/ui/toggle-group';
 import { useSession } from '@/lib/auth-client';
 import { FileTypeIcon } from '@/lib/file-icons';
-import '@/lib/monaco';
+import { useMonacoTheme } from '@/lib/monaco';
+import { useToolbarContributions } from '@/lib/toolbar';
 import { useTRPC } from '@/lib/trpc';
 import { cn } from '@/lib/utils';
 import { useAppStore } from '@/store/app-store';
@@ -130,6 +131,185 @@ export function GitPanel() {
   const push = useMutation(trpc.git.push.mutationOptions(remoteAction('Pushed')));
   const remoteBusy = fetchRemote.isPending || pull.isPending || push.isPending;
 
+  const gitData = status.data;
+  const branchList = branches.data?.branches.filter((item) => !item.remote) ?? [];
+  useToolbarContributions('git', {
+    menus: {
+      panel: {
+        label: 'Git',
+        items: [
+          {
+            id: 'git.fetch',
+            label: 'Fetch',
+            icon: RefreshCw,
+            disabled: !session || remoteBusy,
+            onSelect: () => fetchRemote.mutate(),
+          },
+          {
+            id: 'git.pull',
+            label: 'Pull',
+            icon: ArrowDown,
+            disabled: !session || remoteBusy,
+            onSelect: () => pull.mutate(),
+          },
+          {
+            id: 'git.push',
+            label: 'Push',
+            icon: ArrowUp,
+            disabled: !session || remoteBusy,
+            onSelect: () => push.mutate(),
+          },
+          {
+            id: 'git.branches',
+            label: gitData ? `Branch: ${gitData.branch}` : 'Branches',
+            icon: GitBranch,
+            separatorBefore: true,
+            submenu:
+              branchList.length > 0
+                ? branchList.map((item) => ({
+                    id: `git.branch.${item.name}`,
+                    label: item.name,
+                    checked: item.current,
+                    onSelect: () => {
+                      if (!item.current) checkout.mutate({ branch: item.name });
+                    },
+                  }))
+                : [{ id: 'git.branches.empty', label: 'No branches', disabled: true }],
+          },
+          {
+            id: 'git.new-branch',
+            label: 'New branch…',
+            icon: Plus,
+            disabled: !session,
+            onSelect: () => setShowNewBranch(true),
+          },
+          {
+            id: 'git.stage-all',
+            label: 'Stage all changes',
+            separatorBefore: true,
+            disabled: !gitData || gitData.unstaged.length + gitData.untracked.length === 0,
+            onSelect: () =>
+              gitData &&
+              stage.mutate({
+                paths: [...gitData.unstaged.map((item) => item.path), ...gitData.untracked],
+              }),
+          },
+          {
+            id: 'git.unstage-all',
+            label: 'Unstage all',
+            disabled: !gitData || gitData.staged.length === 0,
+            onSelect: () =>
+              gitData && unstage.mutate({ paths: gitData.staged.map((item) => item.path) }),
+          },
+          {
+            id: 'git.commit',
+            label: gitData ? `Commit ${gitData.staged.length} file(s)` : 'Commit',
+            icon: GitCommitHorizontal,
+            disabled:
+              !commitMessage.trim() || !gitData || gitData.staged.length === 0 || commit.isPending,
+            onSelect: () => commit.mutate({ message: commitMessage.trim() }),
+          },
+          {
+            id: 'git.diff-view',
+            label: 'Diff view',
+            separatorBefore: true,
+            submenu: [
+              {
+                id: 'git.diff.side',
+                label: 'Side by side',
+                checked: diffView === 'side',
+                onSelect: () => setDiffView('side'),
+              },
+              {
+                id: 'git.diff.word',
+                label: 'Word diff',
+                checked: diffView === 'word',
+                onSelect: () => setDiffView('word'),
+              },
+            ],
+          },
+          {
+            id: 'git.open-selected',
+            label: 'Open selected file',
+            disabled: !selected,
+            onSelect: () => selected && openFile(selected.path),
+          },
+        ],
+      },
+    },
+    context: [
+      {
+        id: 'git.fetch',
+        label: 'Fetch',
+        icon: RefreshCw,
+        disabled: !session || remoteBusy,
+        onSelect: () => fetchRemote.mutate(),
+      },
+      {
+        id: 'git.pull',
+        label: 'Pull',
+        icon: ArrowDown,
+        disabled: !session || remoteBusy,
+        onSelect: () => pull.mutate(),
+      },
+      {
+        id: 'git.push',
+        label: 'Push',
+        icon: ArrowUp,
+        disabled: !session || remoteBusy,
+        onSelect: () => push.mutate(),
+      },
+      {
+        id: 'git.commit',
+        label: 'Commit staged changes',
+        icon: GitCommitHorizontal,
+        disabled:
+          !commitMessage.trim() || !gitData || gitData.staged.length === 0 || commit.isPending,
+        onSelect: () => commit.mutate({ message: commitMessage.trim() }),
+      },
+    ],
+    actions: [
+      {
+        id: 'git.fetch',
+        label: 'Fetch',
+        icon: RefreshCw,
+        disabled: !session || remoteBusy,
+        onSelect: () => fetchRemote.mutate(),
+      },
+      {
+        id: 'git.pull',
+        label: 'Pull',
+        icon: ArrowDown,
+        disabled: !session || remoteBusy,
+        onSelect: () => pull.mutate(),
+      },
+      {
+        id: 'git.push',
+        label: 'Push',
+        icon: ArrowUp,
+        disabled: !session || remoteBusy,
+        onSelect: () => push.mutate(),
+      },
+      {
+        id: 'git.commit',
+        label: 'Commit staged changes',
+        icon: GitCommitHorizontal,
+        disabled:
+          !commitMessage.trim() || !gitData || gitData.staged.length === 0 || commit.isPending,
+        onSelect: () => commit.mutate({ message: commitMessage.trim() }),
+      },
+    ],
+    status: gitData
+      ? [
+          {
+            id: 'git.branch',
+            label: `${gitData.branch}${gitData.ahead ? ` ↑${gitData.ahead}` : ''}${gitData.behind ? ` ↓${gitData.behind}` : ''}`,
+            icon: GitBranch,
+          },
+        ]
+      : [],
+  });
+
   if (!session || isUnauthorized(status.error)) return <SignInRequired />;
   if (status.isPending) {
     return (
@@ -149,8 +329,7 @@ export function GitPanel() {
     );
   }
 
-  const { branch, ahead, behind, staged, unstaged, untracked } = status.data;
-  const localBranches = branches.data?.branches.filter((item) => !item.remote) ?? [];
+  const { staged, unstaged, untracked } = status.data;
 
   const changeRow = (
     path: string,
@@ -227,91 +406,6 @@ export function GitPanel() {
     <div className="flex h-full flex-col bg-background">
       <div className="flex min-h-0 flex-1">
         <div className="flex w-72 shrink-0 flex-col border-r border-border">
-          <div className="flex flex-wrap items-center gap-2 p-2 pb-0">
-            <GitBranch className="size-4 text-muted-foreground" />
-            <Select
-              value={branch}
-              onValueChange={(value) => {
-                if (value && value !== branch) checkout.mutate({ branch: value });
-              }}
-            >
-              <SelectTrigger className="h-8 min-w-0 flex-1">
-                <SelectValue placeholder={branch} />
-              </SelectTrigger>
-              <SelectContent>
-                {localBranches.map((item) => (
-                  <SelectItem key={item.name} value={item.name}>
-                    {item.name}
-                    {item.current ? ' ✓' : ''}
-                  </SelectItem>
-                ))}
-              </SelectContent>
-            </Select>
-            {ahead > 0 ? (
-              <Badge variant="secondary">
-                <ArrowUp className="size-3" /> {ahead}
-              </Badge>
-            ) : null}
-            {behind > 0 ? (
-              <Badge variant="secondary">
-                <ArrowDown className="size-3" /> {behind}
-              </Badge>
-            ) : null}
-            <Button size="sm" variant="ghost" onClick={() => setShowNewBranch((value) => !value)}>
-              <Plus /> Branch
-            </Button>
-            <div className="flex w-full items-center gap-1">
-              <Button
-                size="sm"
-                variant="outline"
-                disabled={remoteBusy}
-                onClick={() => fetchRemote.mutate()}
-              >
-                <RefreshCw /> Fetch
-              </Button>
-              <Button
-                size="sm"
-                variant="outline"
-                disabled={remoteBusy}
-                onClick={() => pull.mutate()}
-              >
-                <ArrowDown /> Pull
-              </Button>
-              <Button
-                size="sm"
-                variant="outline"
-                disabled={remoteBusy}
-                onClick={() => push.mutate()}
-              >
-                <ArrowUp /> Push
-              </Button>
-            </div>
-          </div>
-
-          {showNewBranch ? (
-            <div className="flex items-center gap-2 p-2 pb-0">
-              <Input
-                value={newBranch}
-                onChange={(event) => setNewBranch(event.target.value)}
-                placeholder="new-branch-name"
-                className="h-8"
-                autoFocus
-                onKeyDown={(event) => {
-                  if (event.key === 'Enter' && newBranch.trim()) {
-                    createBranch.mutate({ name: newBranch.trim() });
-                  }
-                }}
-              />
-              <Button
-                size="sm"
-                disabled={!newBranch.trim() || createBranch.isPending}
-                onClick={() => createBranch.mutate({ name: newBranch.trim() })}
-              >
-                Create &amp; checkout
-              </Button>
-            </div>
-          ) : null}
-
           <ScrollArea className="min-h-0 flex-1">
             <div className="p-1.5">
               {section(
@@ -368,13 +462,6 @@ export function GitPanel() {
                   placeholder="Commit message…"
                   rows={3}
                 />
-                <Button
-                  disabled={!commitMessage.trim() || staged.length === 0 || commit.isPending}
-                  onClick={() => commit.mutate({ message: commitMessage.trim() })}
-                >
-                  <GitCommitHorizontal />
-                  {commit.isPending ? 'Committing…' : `Commit ${staged.length} file(s)`}
-                </Button>
               </div>
 
               <Separator className="my-3" />
@@ -409,26 +496,6 @@ export function GitPanel() {
                 {selected.path} · {selected.staged ? 'staged' : 'working tree'}
               </Badge>
             ) : null}
-            <ToggleGroup
-              value={[diffView]}
-              onValueChange={(values) => {
-                const next = values[0];
-                if (next === 'side' || next === 'word') setDiffView(next);
-              }}
-              className="rounded-md bg-background/80"
-            >
-              <ToggleGroupItem value="side" size="sm">
-                Side by side
-              </ToggleGroupItem>
-              <ToggleGroupItem value="word" size="sm">
-                Word diff
-              </ToggleGroupItem>
-            </ToggleGroup>
-            {selected ? (
-              <Button size="sm" variant="ghost" onClick={() => openFile(selected.path)}>
-                Open file
-              </Button>
-            ) : null}
           </div>
           <div className="min-h-0 flex-1">
             {selected ? (
@@ -443,11 +510,45 @@ export function GitPanel() {
           </div>
         </div>
       </div>
+      <Dialog open={showNewBranch} onOpenChange={setShowNewBranch}>
+        <DialogContent>
+          <DialogHeader>
+            <DialogTitle>New branch</DialogTitle>
+          </DialogHeader>
+          <div className="grid gap-1.5">
+            <Label htmlFor="git-new-branch">Branch name</Label>
+            <Input
+              id="git-new-branch"
+              value={newBranch}
+              onChange={(event) => setNewBranch(event.target.value)}
+              placeholder="new-branch-name"
+              autoFocus
+              onKeyDown={(event) => {
+                if (event.key === 'Enter' && newBranch.trim()) {
+                  createBranch.mutate({ name: newBranch.trim() });
+                }
+              }}
+            />
+          </div>
+          <DialogFooter>
+            <Button variant="ghost" onClick={() => setShowNewBranch(false)}>
+              Cancel
+            </Button>
+            <Button
+              disabled={!newBranch.trim() || createBranch.isPending}
+              onClick={() => createBranch.mutate({ name: newBranch.trim() })}
+            >
+              Create &amp; checkout
+            </Button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
     </div>
   );
 }
 
 function DiffView({ selected, view }: { selected: SelectedDiff; view: 'side' | 'word' }) {
+  const monacoTheme = useMonacoTheme();
   const trpc = useTRPC();
   const diff = useQuery(
     trpc.git.diff.queryOptions({ path: selected.path, staged: selected.staged }),
@@ -517,7 +618,7 @@ function DiffView({ selected, view }: { selected: SelectedDiff; view: 'side' | '
       original={original.data?.content ?? ''}
       modified={modified.data?.content ?? ''}
       language={languageFor(selected.path)}
-      theme="vs-dark"
+      theme={monacoTheme}
       options={{
         readOnly: true,
         renderSideBySide: true,

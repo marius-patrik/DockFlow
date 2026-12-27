@@ -17,13 +17,13 @@ import {
 import { Skeleton } from '@/components/ui/skeleton';
 import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip';
 import { useIsMobile } from '@/hooks/use-mobile';
+import { updateSettingsValues, useSetting } from '@/lib/settings';
 
 const SIDEBAR_COOKIE_NAME = 'sidebar_state';
 const SIDEBAR_COOKIE_MAX_AGE = 60 * 60 * 24 * 7;
 const SIDEBAR_WIDTH = '16rem';
 const SIDEBAR_WIDTH_MOBILE = '18rem';
 const SIDEBAR_WIDTH_ICON = '3rem';
-const SIDEBAR_KEYBOARD_SHORTCUT = 'b';
 
 type SidebarContextProps = {
   state: 'expanded' | 'collapsed';
@@ -61,6 +61,9 @@ function SidebarProvider({
 }) {
   const isMobile = useIsMobile();
   const [openMobile, setOpenMobile] = React.useState(false);
+  const sidebarWidth = useSetting<number>('appearance.sidebarWidth');
+  const widthPx =
+    typeof sidebarWidth === 'number' ? Math.min(480, Math.max(180, Math.round(sidebarWidth))) : 256;
 
   // This is the internal state of the sidebar.
   // We use openProp and setOpenProp for control from outside the component.
@@ -86,19 +89,6 @@ function SidebarProvider({
     return isMobile ? setOpenMobile((open) => !open) : setOpen((open) => !open);
   }, [isMobile, setOpen, setOpenMobile]);
 
-  // Adds a keyboard shortcut to toggle the sidebar.
-  React.useEffect(() => {
-    const handleKeyDown = (event: KeyboardEvent) => {
-      if (event.key === SIDEBAR_KEYBOARD_SHORTCUT && (event.metaKey || event.ctrlKey)) {
-        event.preventDefault();
-        toggleSidebar();
-      }
-    };
-
-    window.addEventListener('keydown', handleKeyDown);
-    return () => window.removeEventListener('keydown', handleKeyDown);
-  }, [toggleSidebar]);
-
   // We add a state so that we can do data-state="expanded" or "collapsed".
   // This makes it easier to style the sidebar with Tailwind classes.
   const state = open ? 'expanded' : 'collapsed';
@@ -122,7 +112,7 @@ function SidebarProvider({
         data-slot="sidebar-wrapper"
         style={
           {
-            '--sidebar-width': SIDEBAR_WIDTH,
+            '--sidebar-width': `${widthPx}px`,
             '--sidebar-width-icon': SIDEBAR_WIDTH_ICON,
             ...style,
           } as React.CSSProperties
@@ -264,7 +254,9 @@ function SidebarTrigger({ className, onClick, ...props }: React.ComponentProps<t
 }
 
 function SidebarRail({ className, ...props }: React.ComponentProps<'button'>) {
-  const { toggleSidebar } = useSidebar();
+  const { toggleSidebar, state } = useSidebar();
+  const sidebarWidth = useSetting<number>('appearance.sidebarWidth');
+  const dragRef = React.useRef<{ startX: number; startWidth: number; moved: boolean } | null>(null);
 
   return (
     <button
@@ -272,8 +264,41 @@ function SidebarRail({ className, ...props }: React.ComponentProps<'button'>) {
       data-slot="sidebar-rail"
       aria-label="Toggle Sidebar"
       tabIndex={-1}
-      onClick={toggleSidebar}
-      title="Toggle Sidebar"
+      onClick={() => {
+        if (!dragRef.current?.moved) toggleSidebar();
+        dragRef.current = null;
+      }}
+      onDoubleClick={() => updateSettingsValues({ 'appearance.sidebarWidth': 256 })}
+      onPointerDown={(event) => {
+        if (state !== 'expanded') return;
+        dragRef.current = {
+          startX: event.clientX,
+          startWidth: typeof sidebarWidth === 'number' ? sidebarWidth : 256,
+          moved: false,
+        };
+        event.currentTarget.setPointerCapture(event.pointerId);
+      }}
+      onPointerMove={(event) => {
+        const drag = dragRef.current;
+        if (!drag) return;
+        const side = event.currentTarget.closest('[data-side]')?.getAttribute('data-side');
+        const delta = (event.clientX - drag.startX) * (side === 'right' ? -1 : 1);
+        if (Math.abs(delta) > 3) drag.moved = true;
+        if (drag.moved) {
+          updateSettingsValues({
+            'appearance.sidebarWidth': Math.min(
+              480,
+              Math.max(180, Math.round(drag.startWidth + delta)),
+            ),
+          });
+        }
+      }}
+      onPointerUp={() => {
+        // Keep `moved` until click fires so a drag does not toggle.
+        setTimeout(() => {
+          dragRef.current = null;
+        }, 0);
+      }}
       className={cn(
         'absolute inset-y-0 z-20 hidden w-4 transition-all ease-linear group-data-[side=left]:-right-4 group-data-[side=right]:left-0 after:absolute after:inset-y-0 after:start-1/2 after:w-[2px] hover:after:bg-sidebar-border sm:flex ltr:-translate-x-1/2 rtl:-translate-x-1/2',
         'in-data-[side=left]:cursor-w-resize in-data-[side=right]:cursor-e-resize',
@@ -487,6 +512,7 @@ function SidebarMenuButton({
     tooltip?: string | React.ComponentProps<typeof TooltipContent>;
   } & VariantProps<typeof sidebarMenuButtonVariants>) {
   const { isMobile, state } = useSidebar();
+  const tooltipsEnabled = useSetting<boolean>('appearance.tooltipsEnabled');
   const comp = useRender({
     defaultTagName: 'button',
     props: mergeProps<'button'>(
@@ -520,7 +546,7 @@ function SidebarMenuButton({
       <TooltipContent
         side="right"
         align="center"
-        hidden={state !== 'collapsed' || isMobile}
+        hidden={state !== 'collapsed' || isMobile || tooltipsEnabled === false}
         {...tooltip}
       />
     </Tooltip>
