@@ -111,6 +111,7 @@ import {
   settingsSaveQueue,
   settingsServerUpdatedAt,
 } from '@/lib/settings-save-queue';
+import { reportSyncFailure, reportSyncStart, reportSyncSuccess } from '@/lib/sync-status';
 import { runActiveToolbarAction } from '@/lib/toolbar';
 import { TRPCProvider, useTRPC, useTRPCClient } from '@/lib/trpc';
 import { useFileWatch } from '@/lib/watch';
@@ -138,17 +139,21 @@ function useLayoutSync() {
       const queue = layoutQueueRef.current;
       queue.enqueue(async () => {
         if (!isCurrentAccount(epoch)) return;
+        reportSyncStart();
         const result = await client.layouts.save.mutate({
           data: blob,
           baseUpdatedAt: layoutBaseRef.current,
         });
+        reportSyncSuccess();
         layoutBaseRef.current = result.updatedAt;
         if (isCurrentAccount(epoch)) {
           useAppStore.setState({ layoutUpdatedAt: result.updatedAt });
         }
       });
-      void queue.flush().catch(() => {
-        // Offline / conflict / signed out mid-save: local copy stands.
+      void queue.flush().catch((error: unknown) => {
+        // Offline / conflict / signed out mid-save: local copy stands,
+        // sync-status element shows which.
+        reportSyncFailure(error);
       });
     },
     [client],
@@ -517,14 +522,17 @@ function DockflowShell() {
         const data = JSON.parse(snapshot) as Record<string, unknown>;
         settingsSaveQueue.enqueue(async () => {
           if (!isCurrentAccount(epoch)) return;
+          reportSyncStart();
           const result = await client.settings.save.mutate({
             data,
             baseUpdatedAt: settingsServerUpdatedAt() ?? undefined,
           });
+          reportSyncSuccess();
           noteSettingsServerUpdatedAt(result.updatedAt);
         });
-        void settingsSaveQueue.flush().catch(() => {
-          // Local copy stands; next change retries.
+        void settingsSaveQueue.flush().catch((error: unknown) => {
+          // Local copy stands; next change retries. Sync-status shows it.
+          reportSyncFailure(error);
         });
       }, 800);
     });

@@ -47,6 +47,13 @@ Binaries in `~/workspace/tools/` (typst, pandoc, headless Chrome for tests).
   rules and docs state what the system does/is (positive statements), kept
   up to date in the same change; stale/negative framing gets rewritten,
   not appended to. Verify script enforces freshness.
+- **Entire app API as MCP** (Patrik 2026-12-27): AI features work by
+  exposing the whole app API (tRPC procedures + panel actions) as an MCP
+  server; agents get exactly human-level control through the same API,
+  permissions and confirmation gates. No bespoke per-feature AI plumbing.
+- **Final architecture first** (Patrik 2026-12-27): build the end-state
+  architecture immediately (e.g. WebGPU renderer), never a throwaway
+  interim that will be replaced.
 - **Commit per atomic change** (Patrik 2026-12-27): every completed atomic
   change gets its own commit immediately; working tree stays clean between
   changes; commit messages state the change plainly.
@@ -501,6 +508,13 @@ skeleton immediately otherwise); shell interactive < 2 s; initial JS
 
 ## Maintenance log
 
+- 2026-12-27: UX P0 phase 1 (docs/plans/ux-p0-phase1.md): empty
+  workspace is a welcome launchpad + persistent setup checklist
+  (`SetupChecklist`, localStorage), one `<main id="main-content">` +
+  skip link, `html lang` follows i18n, integer type scale via
+  `--text-*` tokens (12/13/14/16/20/24 at 14px root), 24px button
+  target floor. Headless audit: lang en, 1 main, sizes 12/13/14/24.
+
 - 2026-12-27: test floor landed (see Verification): 63 unit tests +
   headless flow tests wired into verify. Unit tests caught pinned-
   placement keys missing from `THEME_MANAGED_KEYS` (profile pinned
@@ -723,3 +737,9 @@ skeleton immediately otherwise); shell interactive < 2 s; initial JS
   element (status bar default, shell-layout v5 migration, attention
   badge + checklist dialog). Smoke `scripts/setup-status-smoke.ts`.
   API restart required for the new router.
+- 2026-12-27: sync-status shell element (IMPROVEMENTS P0 #2 element,
+  contract `docs/plans/setup-state.md`): `src/lib/sync-status.ts`
+  saved/syncing/offline/conflict fed by layout + settings save queues
+  in App.tsx and online/offline events; CONFLICT maps distinctly.
+  Status bar default, shell-layout v6 migration. Backup/restore +
+  production serving from P0 #2 remain open.

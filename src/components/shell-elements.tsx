@@ -46,6 +46,7 @@ import { PANEL_ICONS } from '@/components/panel-icons';
 import { RepoSelector } from '@/components/RepoSelector';
 import { ShellSettingsButton } from '@/components/SettingsButton';
 import { SetupStatusElement } from '@/components/SetupStatusElement';
+import { SyncStatusElement } from '@/components/SyncStatusElement';
 import { SidebarSection } from '@/components/SidebarSection';
 import { Tip } from '@/components/Tip';
 import { ToolbarMenubarItems } from '@/components/toolbar-items';
@@ -960,6 +961,7 @@ export const SHELL_ELEMENT_RENDERERS: Record<string, ComponentType<ShellElementP
   'file-tree': () => <FileTreeElement />,
   'git-status': GitStatusElement,
   'setup-status': () => <SetupStatusElement />,
+  'sync-status': () => <SyncStatusElement />,
   'db-health': DbHealthElement,
   'panel-status': PanelStatusElement,
   'active-panel': ActivePanelElement,

@@ -41,8 +41,8 @@ export interface ShellElementInstance {
 }
 
 export interface ShellLayoutConfig {
-  /** 5 = setup-status migration applied (see parseShellLayout). */
-  version: 5;
+  /** 6 = sync-status migration applied (see parseShellLayout). */
+  version: 6;
   regions: Record<ShellRegionId, ShellElementInstance[]>;
 }
 
@@ -176,6 +176,12 @@ export const SHELL_ELEMENTS: ShellElementDef[] = [
     allowedRegions: ALL,
   },
   {
+    id: 'sync-status',
+    label: 'Sync status',
+    description: 'Account sync state: saved, syncing, offline or conflict.',
+    allowedRegions: ALL,
+  },
+  {
     id: 'db-health',
     label: 'Database health',
     description: 'API / database connection state.',
@@ -292,7 +298,7 @@ export function defaultShellLayout(seed: ShellLayoutSeed = {}): ShellLayoutConfi
     });
   };
   return {
-    version: 5,
+    version: 6,
     regions: {
       titlebar: [
         inst('sidebar-toggle', 'titlebar'),
@@ -319,6 +325,7 @@ export function defaultShellLayout(seed: ShellLayoutSeed = {}): ShellLayoutConfi
           : inst('spacer', 'statusbar', { flexGrow: 1 }),
         inst('git-status', 'statusbar'),
         inst('setup-status', 'statusbar'),
+        inst('sync-status', 'statusbar'),
         inst('clipboard-button', 'statusbar'),
         ...(settingsButton === 'statusbar' ? [inst('settings-button', 'statusbar')] : []),
         ...(language === 'statusbar' ? [inst('language-menu', 'statusbar')] : []),
@@ -461,24 +468,26 @@ export function parseShellLayout(raw: unknown): ShellLayoutConfig | null {
   // bar by default. Layouts saved before it existed (incl. profile
   // layouts) get it prepended once; removing/moving it afterwards
   // sticks.
-  if (raw.version !== 4 && raw.version !== 5 && !placed.has('repo-selector')) {
+  if (raw.version !== 4 && raw.version !== 5 && raw.version !== 6 && !placed.has('repo-selector')) {
     regions.statusbar.unshift(
       createShellInstance('repo-selector', 'statusbar', {
         instanceId: 'repo-selector@statusbar',
       }),
     );
   }
-  // Migration (v4 -> v5): setup-status badges setup items needing
-  // attention in the status bar by default. Append once; removing or
-  // moving it afterwards sticks.
-  if (raw.version !== 5 && !placed.has('setup-status')) {
+  // Migrations (v4 -> v5 setup-status, v5 -> v6 sync-status): both
+  // badge state in the status bar by default. Append each once when
+  // the saved layout predates it; removing/moving afterwards sticks.
+  const appendOnce = (elementId: string, sinceVersion: number) => {
+    if (typeof raw.version === 'number' && raw.version >= sinceVersion) return;
+    if (placed.has(elementId)) return;
     regions.statusbar.push(
-      createShellInstance('setup-status', 'statusbar', {
-        instanceId: 'setup-status@statusbar',
-      }),
+      createShellInstance(elementId, 'statusbar', { instanceId: `${elementId}@statusbar` }),
     );
-  }
-  return { version: 5, regions };
+  };
+  appendOnce('setup-status', 5);
+  appendOnce('sync-status', 6);
+  return { version: 6, regions };
 }
 
 export function isShellElementPlaced(config: ShellLayoutConfig, elementId: string): boolean {
