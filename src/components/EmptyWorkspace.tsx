@@ -2,6 +2,7 @@ import { useQuery } from '@tanstack/react-query';
 import { useMemo } from 'react';
 import { useTranslation } from 'react-i18next';
 import { type Conversation, loadMirror, saveMirror } from '@/components/chat/api';
+import { FeatureTipLine } from '@/components/FeatureTipLine';
 import { OnboardingProfilePicker } from '@/components/OnboardingProfilePicker';
 import { PANEL_ICONS } from '@/components/panel-icons';
 import { SetupChecklist } from '@/components/SetupChecklist';
@@ -144,79 +145,84 @@ export function EmptyWorkspace({ onOpenPalette }: { onOpenPalette: () => void })
           </Button>
         </div>
         {launchpad.returning ? (
-          <div className="flex w-full flex-col gap-4 pt-2">
-            {launchpad.files.length > 0 && (
-              <section className="flex flex-col gap-2">
-                <SectionHeading>{t('launchpad.recentFiles')}</SectionHeading>
-                <div className="grid grid-cols-1 gap-2 sm:grid-cols-2 lg:grid-cols-3">
-                  {launchpad.files.map((path) => (
-                    <button
-                      key={path}
-                      type="button"
-                      className={cardClass}
-                      aria-label={path}
-                      onClick={() => openFileInEditor(path, { permanent: true })}
-                    >
-                      <span className="w-full truncate text-sm font-medium">{fileName(path)}</span>
-                      <span className="w-full truncate text-xs text-muted-foreground">
-                        {fileFolder(path) || path}
-                      </span>
-                    </button>
-                  ))}
-                </div>
-              </section>
-            )}
-            {launchpad.conversations.length > 0 && (
-              <section className="flex flex-col gap-2">
-                <SectionHeading>{t('launchpad.recentConversations')}</SectionHeading>
-                <div className="grid grid-cols-1 gap-2 sm:grid-cols-2 lg:grid-cols-3">
-                  {launchpad.conversations.map((conversation) => (
-                    <button
-                      key={conversation.id}
-                      type="button"
-                      className={cardClass}
-                      onClick={() => openConversation(conversation.id)}
-                    >
-                      <span className="w-full truncate text-sm font-medium">
-                        {conversation.title.trim() ||
-                          t(
-                            conversation.kind === 'percy'
-                              ? 'launchpad.percyChat'
-                              : 'launchpad.untitledChat',
-                          )}
-                      </span>
-                      <span className="w-full truncate text-xs text-muted-foreground">
-                        {Number.isNaN(Date.parse(conversation.updatedAt))
-                          ? ''
-                          : dateFormat.format(new Date(conversation.updatedAt))}
-                      </span>
-                    </button>
-                  ))}
-                </div>
-              </section>
-            )}
-            {launchpad.pinned.length > 0 && (
-              <section className="flex flex-col gap-2">
-                <SectionHeading>{t('launchpad.pinnedApps')}</SectionHeading>
-                <div className="flex flex-wrap gap-2">
-                  {launchpad.pinned.map((id) => {
-                    const Icon = PANEL_ICONS[id as PanelId];
-                    return (
+          <>
+            <FeatureTipLine onOpenPalette={onOpenPalette} />
+            <div className="flex w-full flex-col gap-4 pt-2">
+              {launchpad.files.length > 0 && (
+                <section className="flex flex-col gap-2">
+                  <SectionHeading>{t('launchpad.recentFiles')}</SectionHeading>
+                  <div className="grid grid-cols-1 gap-2 sm:grid-cols-2 lg:grid-cols-3">
+                    {launchpad.files.map((path) => (
                       <button
-                        key={id}
+                        key={path}
                         type="button"
-                        className="pointer-events-auto flex min-w-0 items-center gap-2 rounded-lg border border-border bg-card px-3 py-2 text-sm text-card-foreground transition-colors hover:bg-accent hover:text-accent-foreground focus-visible:outline-2 focus-visible:outline-ring"
-                        onClick={() => openPanel(id as PanelId)}
+                        className={cardClass}
+                        aria-label={path}
+                        onClick={() => openFileInEditor(path, { permanent: true })}
                       >
-                        {Icon ? <Icon size={16} animateOnHover /> : null}
-                        <span className="truncate">{panelTitle(id)}</span>
+                        <span className="w-full truncate text-sm font-medium">
+                          {fileName(path)}
+                        </span>
+                        <span className="w-full truncate text-xs text-muted-foreground">
+                          {fileFolder(path) || path}
+                        </span>
                       </button>
-                    );
-                  })}
-                </div>
-              </section>
-            )}
-          </div>
+                    ))}
+                  </div>
+                </section>
+              )}
+              {launchpad.conversations.length > 0 && (
+                <section className="flex flex-col gap-2">
+                  <SectionHeading>{t('launchpad.recentConversations')}</SectionHeading>
+                  <div className="grid grid-cols-1 gap-2 sm:grid-cols-2 lg:grid-cols-3">
+                    {launchpad.conversations.map((conversation) => (
+                      <button
+                        key={conversation.id}
+                        type="button"
+                        className={cardClass}
+                        onClick={() => openConversation(conversation.id)}
+                      >
+                        <span className="w-full truncate text-sm font-medium">
+                          {conversation.title.trim() ||
+                            t(
+                              conversation.kind === 'percy'
+                                ? 'launchpad.percyChat'
+                                : 'launchpad.untitledChat',
+                            )}
+                        </span>
+                        <span className="w-full truncate text-xs text-muted-foreground">
+                          {Number.isNaN(Date.parse(conversation.updatedAt))
+                            ? ''
+                            : dateFormat.format(new Date(conversation.updatedAt))}
+                        </span>
+                      </button>
+                    ))}
+                  </div>
+                </section>
+              )}
+              {launchpad.pinned.length > 0 && (
+                <section className="flex flex-col gap-2">
+                  <SectionHeading>{t('launchpad.pinnedApps')}</SectionHeading>
+                  <div className="flex flex-wrap gap-2">
+                    {launchpad.pinned.map((id) => {
+                      const Icon = PANEL_ICONS[id as PanelId];
+                      return (
+                        <button
+                          key={id}
+                          type="button"
+                          className="pointer-events-auto flex min-w-0 items-center gap-2 rounded-lg border border-border bg-card px-3 py-2 text-sm text-card-foreground transition-colors hover:bg-accent hover:text-accent-foreground focus-visible:outline-2 focus-visible:outline-ring"
+                          onClick={() => openPanel(id as PanelId)}
+                        >
+                          {Icon ? <Icon size={16} animateOnHover /> : null}
+                          <span className="truncate">{panelTitle(id)}</span>
+                        </button>
+                      );
+                    })}
+                  </div>
+                </section>
+              )}
+            </div>
+          </>
         ) : (
           <>
             <OnboardingProfilePicker />

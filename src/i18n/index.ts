@@ -61,6 +61,26 @@ export const resources = {
         profileHint: 'Applies instantly — change it any time in Settings → Profiles.',
         profileActive: 'Active',
       },
+      featureTip: {
+        heading: 'Did you know?',
+        tryIt: 'Try it',
+        dismiss: 'Dismiss',
+        optOut: "Don't show tips",
+        paletteSearch:
+          'The command palette searches commands, files, settings and help — try "dark" or "vault".',
+        profiles:
+          'Each profile (VS Code, macOS, Windows…) remembers its own settings, so tweaks never leak between looks.',
+        shellLayout:
+          'Right-click any shell element to configure or remove it, or rearrange the whole chrome in layout edit mode.',
+        clipboardHistory: 'Clipboard history keeps what you copied, ready to paste again.',
+        shortcuts:
+          'Every keyboard shortcut is rebindable, and the cheat sheet always shows your live bindings.',
+        uiZoom: 'The whole interface zooms from 80% to 150%, independent of browser zoom.',
+        contextMenus:
+          'Context menus are fully customisable in Settings — hide, rename, regroup or add your own actions.',
+        problems:
+          'The Problems panel collects language-server diagnostics from every open file in one place.',
+      },
       title: 'Dockflow',
       subtitle: 'Rsbuild · React · Tauri · Bun',
       flow: 'Diagram',
@@ -757,6 +777,26 @@ export const resources = {
         profileTitle: 'Vyberte vzhled',
         profileHint: 'Platí okamžitě — kdykoli změňte v Nastavení → Profily.',
         profileActive: 'Aktivní',
+      },
+      featureTip: {
+        heading: 'Věděli jste, že…?',
+        tryIt: 'Vyzkoušet',
+        dismiss: 'Skrýt',
+        optOut: 'Nezobrazovat tipy',
+        paletteSearch:
+          'Paleta příkazů hledá v příkazech, souborech, nastaveních i nápovědě — zkuste „tmavý“ nebo „trezor“.',
+        profiles:
+          'Každý profil (VS Code, macOS, Windows…) si pamatuje vlastní nastavení, takže úpravy nikdy neprosáknou mezi vzhledy.',
+        shellLayout:
+          'Klikněte pravým tlačítkem na libovolný prvek prostředí a nastavte ho či odeberte, nebo celé prostředí přeuspořádejte v režimu úprav rozložení.',
+        clipboardHistory: 'Historie schránky uchovává, co jste zkopírovali, připravené k opětovnému vložení.',
+        shortcuts:
+          'Každou klávesovou zkratku lze přenastavit a přehled zkratek vždy ukazuje vaše aktuální vazby.',
+        uiZoom: 'Celé rozhraní lze přiblížit od 80 % do 150 %, nezávisle na přiblížení prohlížeče.',
+        contextMenus:
+          'Kontextové nabídky jsou v Nastavení plně přizpůsobitelné — skrývejte, přejmenovávejte, přesouvejte nebo přidávejte vlastní akce.',
+        problems:
+          'Panel Problémy shromažďuje diagnostiku jazykových serverů ze všech otevřených souborů na jednom místě.',
       },
       title: 'Dockflow',
       subtitle: 'Rsbuild · React · Tauri · Bun',
@@ -1457,6 +1497,26 @@ export const resources = {
         profileTitle: 'Vyberte vzhľad',
         profileHint: 'Platí okamžite — kedykoľvek zmeňte v Nastaveniach → Profily.',
         profileActive: 'Aktívny',
+      },
+      featureTip: {
+        heading: 'Vedeli ste, že…?',
+        tryIt: 'Vyskúšať',
+        dismiss: 'Skryť',
+        optOut: 'Nezobrazovať tipy',
+        paletteSearch:
+          'Paleta príkazov hľadá v príkazoch, súboroch, nastaveniach aj pomoci — skúste „tmavý“ alebo „trezor“.',
+        profiles:
+          'Každý profil (VS Code, macOS, Windows…) si pamätá vlastné nastavenia, takže úpravy nikdy nepresiaknu medzi vzhľadmi.',
+        shellLayout:
+          'Kliknite pravým tlačidlom na ľubovoľný prvok prostredia a nastavte ho či odstráňte, alebo celé prostredie preusporiadajte v režime úprav rozloženia.',
+        clipboardHistory: 'História schránky uchováva, čo ste skopírovali, pripravené na opätovné vloženie.',
+        shortcuts:
+          'Každú klávesovú skratku možno prenastaviť a prehľad skratiek vždy ukazuje vaše aktuálne väzby.',
+        uiZoom: 'Celé rozhranie možno priblížiť od 80 % do 150 %, nezávisle od priblíženia prehliadača.',
+        contextMenus:
+          'Kontextové ponuky sú v Nastaveniach plne prispôsobiteľné — skrývajte, premenovávajte, presúvajte alebo pridávajte vlastné akcie.',
+        problems:
+          'Panel Problémy zhromažďuje diagnostiku jazykových serverov zo všetkých otvorených súborov na jednom mieste.',
       },
       title: 'Dockflow',
       subtitle: 'Rsbuild · React · Tauri · Bun',
