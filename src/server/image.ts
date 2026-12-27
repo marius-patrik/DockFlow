@@ -107,12 +107,6 @@ import {
   searchImportSources,
 } from '../lib/image-import';
 import {
-  pluginLifecycle,
-  SCRIPT_API_AREAS,
-  scriptApiSummary,
-  searchScriptApi,
-} from '../lib/image-scripting';
-import {
   alignRects,
   brushDynamics,
   combineSelectionMask,
@@ -149,6 +143,12 @@ import {
   searchPresets,
   TUTORIALS,
 } from '../lib/image-presets';
+import {
+  pluginLifecycle,
+  SCRIPT_API_AREAS,
+  scriptApiSummary,
+  searchScriptApi,
+} from '../lib/image-scripting';
 import {
   adjacentKeyframeTime,
   cinemagraphPlan,
@@ -227,17 +227,6 @@ import {
   picturePackage,
   playAction,
 } from './image-automation';
-import {
-  importFromUrl,
-  importProbe,
-  loadFilesIntoStack,
-  pasteClipboard,
-  placeIntoDocument,
-  replacePlacedContents,
-  verifyImportWorkflows,
-  videoFramesToLayers,
-} from './image-import';
-import { runImageScript, runPlugin, scriptApiProbe, verifyScriptApi } from './image-scripting';
 import {
   deleteCollaborationState,
   deleteVersionSnapshot,
@@ -325,6 +314,16 @@ import {
   saveAccessibilityPrefs,
 } from './image-formats';
 import {
+  importFromUrl,
+  importProbe,
+  loadFilesIntoStack,
+  pasteClipboard,
+  placeIntoDocument,
+  replacePlacedContents,
+  verifyImportWorkflows,
+  videoFramesToLayers,
+} from './image-import';
+import {
   focusStackLayers,
   importRawImage,
   mergeHdrLayers,
@@ -351,6 +350,7 @@ import {
   verifyRawPanel,
   verifyRawPanels,
 } from './image-raw-verification';
+import { runImageScript, runPlugin, scriptApiProbe, verifyScriptApi } from './image-scripting';
 import {
   applyDataSet,
   docAtFrame,
@@ -6070,8 +6070,7 @@ export const imageRouter = t.router({
           let action: Parameters<typeof pluginLifecycle>[1];
           if (input.op === 'install' || input.op === 'update') {
             const { plugin, errors } = validatePluginManifest(input.manifest);
-            if (!plugin)
-              throw new TRPCError({ code: 'BAD_REQUEST', message: errors.join('; ') });
+            if (!plugin) throw new TRPCError({ code: 'BAD_REQUEST', message: errors.join('; ') });
             action = { op: input.op, plugin };
           } else {
             if (!input.pluginId)
