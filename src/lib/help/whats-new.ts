@@ -18,6 +18,8 @@ export const WHATS_NEW: WhatsNewEntry[] = [
     title:
       'Document equations: structure palette (fractions, scripts, radicals, integrals, matrices), math symbol galleries, Math AutoCorrect, professional/linear formats, justification and numbering, save-to-gallery, normal-text conversion, OMML/MathML and LaTeX interchange, chemical/physics notation',
     surface: 'Document → Insert → Equation',
+      'Video gains Containers & formats: every container family with its playback route, ffprobe sniffing that wins over file extension, moov-at-end and broken-AVI repair plans, and honest SWF/Smooth Streaming/torrent status',
+    surface: 'Video sidebar → Containers & formats',
   },
   {
     date: '2026-12-27',
@@ -26,12 +28,16 @@ export const WHATS_NEW: WhatsNewEntry[] = [
     surface: 'Sidebar',
       'Release pipeline: version is now the commit count and never resets, with downloadable client and server builds for macOS, Windows and Linux (x64 and arm64), checksums and release notes for every release',
     surface: 'Settings',
+      'Video gains Playback & timeline: stop keep/clear position, loop and shuffle modes, master volume, OSD position/duration, renderer status, live-DVR readout and timeline bookmarks',
+    surface: 'Video sidebar → Playback & timeline',
   },
   {
     date: '2026-12-27',
     title:
       'Windows XP profile: Luna blue gradient taskbar and title bars, green labelled Start button, beige surfaces, Tahoma type, red close button, taskbar labels always on and sound cues enabled — pick it in Settings or the welcome look picker',
     surface: 'Settings → Profiles',
+      'Video gains And more: multi-view grid with audio focus, theatre mode with queue rail, per-profile defaults, HDR readout and phone-remote pairing code',
+    surface: 'Video sidebar → And more',
   },
   {
     date: '2026-12-27',
@@ -88,6 +94,8 @@ export const WHATS_NEW: WhatsNewEntry[] = [
     title:
       'Autonomy: failure recovery decides retry-the-step vs dead-letter — transient failures back off, code failures need a changed approach, permanent failures fail fast with a reason',
     surface: 'Autonomy',
+      'Video gains Access modules: every protocol with honest ready/partial/host status, an address classifier that hides credentials, and human error messages with Retry and Edit URL actions',
+    surface: 'Video sidebar → Access modules',
   },
   {
     date: '2026-12-27',
@@ -1562,5 +1570,17 @@ export const WHATS_NEW: WhatsNewEntry[] = [
     surface: 'Vector panel',
       'Sheet Tables: insert bound Excel tables with headers choice, total-row aggregates, calculated columns, structured references like Sales[Qty], remove duplicates, xlsx table round-trip',
     surface: 'Sheet panel',
+  },
+  {
+    date: '2026-12-27',
+    title:
+      'Video Encoding matrix: muxer/encoder catalogue, CBR and maxrate caps, GOP/B-frames/tune/profile/level, fragmented MP4, raw stream, job retry',
+    surface: 'Video panel',
+  },
+  {
+    date: '2026-12-27',
+    title:
+      'Video Session & state: restore/recovery plans, per-file state, audio-focus and ducking policy, sleep timer, wake status, state export/import',
+    surface: 'Video panel',
   },
 ];
