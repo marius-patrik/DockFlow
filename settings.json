@@ -2613,6 +2613,23 @@
           ]
         },
         {
+          "key": "chat.sendKey",
+          "label": "Send key",
+          "description": "Enter sends and Shift+Enter adds a line, or Enter adds a line and only Cmd/Ctrl+Enter sends — safer for long prompts. Applies to Chat, agent and Percy composers; the send button always sends.",
+          "type": "select",
+          "default": "enter",
+          "options": [
+            {
+              "label": "Enter sends",
+              "value": "enter"
+            },
+            {
+              "label": "Cmd/Ctrl+Enter sends",
+              "value": "mod-enter"
+            }
+          ]
+        },
+        {
           "key": "chat.temperature",
           "label": "Temperature",
           "description": "Sampling temperature for model chats (0 = deterministic, 2 = wild).",
