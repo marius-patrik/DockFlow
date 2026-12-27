@@ -12,6 +12,7 @@ import {
   profileById,
   validateSoutUrl,
 } from '../src/lib/video-convert';
+import { audioFilterChain, normalizeAudioEffects, parseReplayGain } from '../src/lib/video-audio';
 import { DEFAULT_EFFECTS, normalizeEffects } from '../src/lib/video-display';
 import {
   buildClipArgs,
@@ -45,6 +46,7 @@ import {
   videoFilterGraph,
   videoRouter,
 } from '../src/server/video';
+import { scanReplayGainFile } from '../src/server/video-audio';
 import { extractDiscTitle, inspectDisc, startCapture } from '../src/server/video-disc';
 import { buildRelayArgs, startRelay, stopRelay } from '../src/server/video-network';
 import { resolveOpenTarget } from '../src/server/video-open';
@@ -921,6 +923,98 @@ check(
 check(
   'display catalogue procedure present (auto-MCP)',
   'displayCatalogue' in videoRouter._def.procedures,
+);
+
+// Slice 12: audio output & effects — real ffmpeg renders of the
+// ordered chain (normalise/EQ/compressor/spatial/pitch/karaoke/
+// resample), mono + crossfeed/binaural, pipeline decision, and a
+// ReplayGain scan + tag write round-trip on a FLAC fixture.
+const audioDir = path.join(dir, 'audio');
+await mkdir(audioDir, { recursive: true });
+const tonePath = path.join(audioDir, 'tone.flac');
+const toneRun = Bun.spawnSync([
+  'ffmpeg', '-hide_banner', '-v', 'error', '-y',
+  '-f', 'lavfi',
+  '-i', 'aevalsrc=0.5*sin(2*PI*440*t)|0.5*sin(2*PI*880*t):s=48000:d=2',
+  '-c:a', 'flac', tonePath,
+]);
+check('stereo tone fixture generated', toneRun.exitCode === 0);
+const renderAudio = async (name: string, patch: Parameters<typeof normalizeAudioEffects>[0]) => {
+  const chain = audioFilterChain(normalizeAudioEffects(patch), {
+    channels: 2,
+    replayGainDb: null,
+  });
+  if (!chain) return null;
+  const out = path.join(audioDir, `${name}.m4a`);
+  const run = Bun.spawnSync([
+    'ffmpeg', '-hide_banner', '-v', 'error', '-y', '-i', tonePath,
+    '-af', chain, '-c:a', 'aac', out,
+  ]);
+  if (run.exitCode !== 0) return null;
+  return probeFile(out);
+};
+const fullChain = await renderAudio('full-chain', {
+  normalizeEnabled: true,
+  normalizeTargetLufs: -16,
+  eqEnabled: true,
+  eqPreset: 'rock',
+  preampDb: -3,
+  compressorEnabled: true,
+  compressorPreset: 'night',
+  spatialMode: 'widen',
+  stereoWidth: 1.8,
+  pitchSemitones: 2,
+  karaokeEnabled: true,
+  karaokeStrength: 0.7,
+  resampleRate: 44100,
+  resampleQuality: 'high',
+});
+check(
+  'full audio chain renders (loudnorm/EQ/night/widen/pitch/karaoke/resample)',
+  fullChain !== null && Math.abs((fullChain.durationSec ?? 0) - 2) < 0.5,
+);
+const mono = await renderAudio('mono', { spatialMode: 'mono' });
+check(
+  'mono downmix renders 1 channel',
+  mono?.streams.find((stream) => stream.kind === 'audio')?.channels === 1,
+);
+const crossfeed = await renderAudio('crossfeed', { spatialMode: 'crossfeed' });
+const binaural = await renderAudio('binaural', { spatialMode: 'binaural' });
+const reverse = await renderAudio('reverse', { spatialMode: 'reverse', dialogueEnabled: true });
+check('crossfeed + binaural + reverse/dialogue render', Boolean(crossfeed && binaural && reverse));
+check(
+  'audio chain forces audio-transcode pipeline',
+  decidePipeline(probe, caps, {
+    ...DEFAULT_VIDEO_OPTIONS,
+    audio: normalizeAudioEffects({ eqEnabled: true, eqPreset: 'jazz' }),
+  }).kind === 'audio-transcode',
+);
+check(
+  'bypassed audio chain keeps default pipeline',
+  decidePipeline(probe, caps, {
+    ...DEFAULT_VIDEO_OPTIONS,
+    audio: normalizeAudioEffects({ eqEnabled: true, eqPreset: 'jazz', bypassAll: true }),
+  }).kind === decidePipeline(probe, caps, DEFAULT_VIDEO_OPTIONS).kind,
+);
+const rgScan = await scanReplayGainFile(tonePath, 'tone.flac', false, null);
+check(
+  'replaygain scan measures loudness + gain',
+  rgScan.error === null && rgScan.integratedLufs !== null && rgScan.gainDb !== null,
+);
+const rgWrite = await scanReplayGainFile(tonePath, 'tone.flac', true, {
+  REPLAYGAIN_ALBUM_GAIN: '-4.00 dB',
+  REPLAYGAIN_ALBUM_PEAK: '0.500000',
+});
+const rgProbe = await probeFile(tonePath);
+check(
+  'replaygain tags written and read back',
+  rgWrite.written && parseReplayGain(rgProbe.tags).trackGainDb !== null &&
+    parseReplayGain(rgProbe.tags).albumGainDb === -4,
+);
+check(
+  'audio procedures present (auto-MCP)',
+  'audioCatalogue' in videoRouter._def.procedures &&
+    'replayGainScan' in videoRouter._def.procedures,
 );
 
 await rm(openDir, { recursive: true, force: true });
