@@ -41,7 +41,7 @@ export interface LogLine {
   /** Where it came from: "api", "worker", "cron". */
   source?: string;
   /** Fields shown when the line is opened. */
-  data?: Record<string, unknown>;
+  data?: Record<string, unknown> | undefined;
 }
 
 export interface LogStreamProps extends Omit<React.HTMLAttributes<HTMLDivElement>, 'defaultValue'> {

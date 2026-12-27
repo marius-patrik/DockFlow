@@ -121,16 +121,16 @@ import { useToolbarFocus } from '@/lib/toolbar-focus';
 import { useTRPC } from '@/lib/trpc';
 
 interface Playable {
-  trackId?: number | null;
-  stationId?: number;
-  episodeId?: number;
-  resumeSec?: number;
-  autoplay?: boolean;
-  live?: boolean;
+  autoplay?: boolean | undefined;
+  trackId?: number | null | undefined;
+  stationId?: number | undefined;
+  episodeId?: number | undefined;
+  resumeSec?: number | undefined;
+  live?: boolean | undefined;
   title: string;
   artist: string;
-  album?: string;
-  artworkUrl?: string | null;
+  album?: string | undefined;
+  artworkUrl?: string | null | undefined;
   url: string;
 }
 
@@ -225,7 +225,11 @@ export function MusicPanel() {
           musicSettings,
           (
             navigator as Navigator & {
-              connection?: { saveData?: boolean; effectiveType?: string; type?: string };
+              connection?: {
+                saveData?: boolean | undefined;
+                effectiveType?: string | undefined;
+                type?: string | undefined;
+              };
             }
           ).connection,
         ),
@@ -414,7 +418,7 @@ export function MusicPanel() {
       )
         new Notification(track.title, {
           body: track.artist,
-          icon: track.artworkUrl ?? undefined,
+          ...(track.artworkUrl ? { icon: track.artworkUrl } : {}),
         });
       setAbLoop({ aSec: null, bSec: null });
       if (!track.live && !track.episodeId && !privateRef.current)
@@ -469,7 +473,10 @@ export function MusicPanel() {
   });
 
   const playQueueItem = useCallback(
-    (item: MusicQueueItem, opts?: { resumeSec?: number; autoplay?: boolean }) => {
+    (
+      item: MusicQueueItem,
+      opts?: { resumeSec?: number | undefined; autoplay?: boolean | undefined },
+    ) => {
       const track = item.trackId != null ? libraryById.get(item.trackId) : undefined;
       const url = track?.residency === 'server' ? streamUrlFor(track.id) : item.url;
       if (!url) {

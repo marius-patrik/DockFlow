@@ -83,7 +83,7 @@ type Item = {
   progress: number;
   status: 'uploading' | 'done' | 'error';
   error?: string | undefined;
-  result?: unknown;
+  result?: unknown | undefined;
   controller?: AbortController;
 };
 

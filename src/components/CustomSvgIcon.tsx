@@ -6,8 +6,8 @@ export function CustomSvgIcon({
 }: {
   svg: string;
   size: number;
-  className?: string;
-  color?: string;
+  className?: string | undefined;
+  color?: string | undefined;
 }) {
   return (
     <span

@@ -57,7 +57,7 @@ const vulnerabilityInput = z.object({
 });
 
 function statusOf(error: unknown): number | undefined {
-  return (error as { status?: number })?.status;
+  return (error as { status?: number | undefined })?.status;
 }
 
 /** Run an optional-feature call; 403/404/422 become `unavailable`. */
@@ -131,7 +131,7 @@ function mapAdvisory(advisory: {
   description: string | null;
   severity: string | null;
   state: string;
-  author: { login?: string; avatar_url?: string } | null;
+  author: { login?: string | undefined; avatar_url?: string | undefined } | null;
   created_at: string | null;
   updated_at: string | null;
   published_at: string | null;
@@ -140,7 +140,7 @@ function mapAdvisory(advisory: {
     vulnerable_version_range: string | null;
     patched_versions: string | null;
   }> | null;
-  cwe_ids?: string[] | null;
+  cwe_ids?: string[] | null | undefined;
   cvss?: { vector_string: string | null; score: number | null } | null;
 }) {
   return {
@@ -177,7 +177,7 @@ const advisoryWriteInput = {
 function advisoryPayload(input: {
   summary: string;
   description: string;
-  severity?: string;
+  severity?: string | undefined;
   cweIds: string;
   vulnerabilities: Array<z.infer<typeof vulnerabilityInput>>;
 }) {
@@ -342,7 +342,7 @@ export const githubSecurityProcedures = {
           owner: input.owner,
           repo: input.repo,
         });
-        const parsed = parseSbom((data as { sbom?: unknown }).sbom ?? data);
+        const parsed = parseSbom((data as { sbom?: unknown | undefined }).sbom ?? data);
         return {
           documentName: parsed.documentName,
           total: parsed.total,
@@ -394,7 +394,11 @@ export const githubSecurityProcedures = {
           }));
           return {
             summary: summariseDependencyChanges(
-              data as Array<{ change_type?: string; name?: string; vulnerabilities?: unknown[] }>,
+              data as Array<{
+                change_type?: string | undefined;
+                name?: string | undefined;
+                vulnerabilities?: unknown[] | undefined;
+              }>,
             ),
             changes: changes.slice(0, MAX_SBOM_PACKAGES),
           };

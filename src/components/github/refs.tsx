@@ -383,7 +383,7 @@ export function CommitsTab({
   navigate,
 }: {
   fullName: string;
-  refName?: string;
+  refName?: string | undefined;
   defaultBranch: string;
   navigate: (route: GitHubRoute) => void;
 }) {

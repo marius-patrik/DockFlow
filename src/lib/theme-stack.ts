@@ -71,9 +71,9 @@ export interface ThemeLayerDoc {
 export interface ProfileManifest {
   id: string;
   label: string;
-  description?: string;
   /** Parent profile id: its layers stack first, this profile overrides. */
-  extends?: string;
+  extends?: string | undefined;
+  description?: string | undefined;
   /** Layer file names in stack order, e.g. ['layout','color',…]. */
   stack: ThemeLayerKind[];
 }

@@ -234,8 +234,8 @@ export default function SourceStack({
                   scale: open && !chosen ? 0.9 : 1,
                   opacity: open && !chosen ? 0.65 : 1
                 }}
-                whileHover={!reduce && open ? { scale: 1.04, opacity: 1 } : undefined}
-                whileTap={reduce ? undefined : { scale: 0.92 }}
+                {...(!reduce && open ? { whileHover: { scale: 1.04, opacity: 1 } } : {})}
+                {...(reduce ? {} : { whileTap: { scale: 0.92 } })}
                 transition={spring}
                 onClick={() => select(n, Math.sign(n - index))}
               >

@@ -29,7 +29,7 @@ export async function parseCsv(
   options: {
     delimiter?: string;
     onProgress?: (fraction: number) => void;
-    signal?: AbortSignal;
+    signal?: AbortSignal | undefined;
   } = {},
 ): Promise<string[][]> {
   const text = input.charCodeAt(0) === 0xfeff ? input.slice(1) : input;

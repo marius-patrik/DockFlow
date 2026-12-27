@@ -54,9 +54,9 @@ export function FileDetail({
 }: {
   fullName: string;
   path: string;
-  refName?: string;
-  line?: number;
-  highlight?: string;
+  line?: number | undefined;
+  highlight?: string | undefined;
+  refName?: string | undefined;
   navigate: (route: GitHubRoute) => void;
 }) {
   const trpc = useTRPC();
@@ -558,11 +558,11 @@ function FileActionDialog({
   kind: 'edit' | 'rename' | 'delete';
   fullName: string;
   path: string;
-  branch?: string;
+  branch?: string | undefined;
   sha: string;
   initialContent: string;
   onClose: () => void;
-  onDone: (nextPath?: string) => void;
+  onDone: (nextPath?: string | undefined) => void;
 }) {
   const trpc = useTRPC();
   const { owner, repo } = splitRepo(fullName);

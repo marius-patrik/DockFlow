@@ -416,13 +416,13 @@ function fieldMatches(value: string, filter: string): boolean {
 }
 
 export interface CatalogueFilters {
-  kind?: LibraryKind;
-  library?: string;
+  kind?: LibraryKind | undefined;
+  library?: string | undefined;
   /** Parametric field filters, e.g. { Value: '1k..10k', MPN: 'RC0603' }. */
-  fields?: Record<string, string>;
-  hasDatasheet?: boolean;
-  hasModel3d?: boolean;
-  favouritesOnly?: boolean;
+  fields?: Record<string, string> | undefined;
+  hasDatasheet?: boolean | undefined;
+  hasModel3d?: boolean | undefined;
+  favouritesOnly?: boolean | undefined;
 }
 
 export function searchCatalogue(

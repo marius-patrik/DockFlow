@@ -223,7 +223,7 @@ export interface CadModelParameter {
   /** Display name: the user's rename, else `Feature.field`. */
   name: string;
   value: number;
-  expression?: string;
+  expression?: string | undefined;
 }
 
 /** Every numeric feature input as a model parameter (parity §9). */

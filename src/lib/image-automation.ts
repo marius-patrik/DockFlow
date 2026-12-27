@@ -7,30 +7,30 @@
 export type AutomationStep =
   | {
       kind: 'adjust';
-      brightness?: number;
-      contrast?: number;
-      saturation?: number;
-      hue?: number;
-      invert?: boolean;
-      grayscale?: boolean;
+      brightness?: number | undefined;
+      contrast?: number | undefined;
+      saturation?: number | undefined;
+      hue?: number | undefined;
+      invert?: boolean | undefined;
+      grayscale?: boolean | undefined;
     }
-  | { kind: 'filter'; filter: string; params?: Record<string, unknown> }
+  | { kind: 'filter'; filter: string; params?: Record<string | undefined, unknown> }
   | { kind: 'resize'; width: number; height: number }
-  | { kind: 'convertMode'; mode: string; colors?: number }
-  | { kind: 'convertProfile'; profile: string; intent?: string }
+  | { kind: 'convertMode'; mode: string; colors?: number | undefined }
+  | { kind: 'convertProfile'; profile: string; intent?: string | undefined }
   | { kind: 'flatten' }
-  | { kind: 'stop'; message: string; allowContinue?: boolean }
+  | { kind: 'stop'; message: string; allowContinue?: boolean | undefined }
   | { kind: 'menuItem'; command: string }
   | { kind: 'insertPath'; pathName: string }
   | {
       kind: 'conditional';
       condition: ActionCondition;
-      thenActionId?: string;
-      elseActionId?: string;
+      thenActionId?: string | undefined;
+      elseActionId?: string | undefined;
     }
   | { kind: 'layerVisibility'; layerName: string; visible: boolean }
   | { kind: 'layerOpacity'; layerName: string; opacity: number }
-  | { kind: 'duplicateLayer'; layerName?: string }
+  | { kind: 'duplicateLayer'; layerName?: string | undefined }
   | { kind: 'renameLayer'; layerName: string; newName: string };
 
 export interface ActionStepRecord {
@@ -38,7 +38,7 @@ export interface ActionStepRecord {
   label: string;
   enabled: boolean;
   /** Modal control: playback pauses for parameters before this step. */
-  modal?: boolean;
+  modal?: boolean | undefined;
   step: AutomationStep;
 }
 
@@ -57,8 +57,8 @@ export type ActionCondition =
 export interface ImageAction {
   id: string;
   name: string;
-  functionKey?: string;
-  color?: string;
+  functionKey?: string | undefined;
+  color?: string | undefined;
   steps: ActionStepRecord[];
 }
 
@@ -178,7 +178,7 @@ export function playbackPlan(
   sets: ActionSet[],
   actionId: string,
   doc: DocSummary,
-  options: { mode?: PlaybackMode; pauseMs?: number } = {},
+  options: { mode?: PlaybackMode | undefined; pauseMs?: number | undefined } = {},
 ): { entries: PlaybackPlanEntry[]; warnings: string[] } {
   const entries: PlaybackPlanEntry[] = [];
   const warnings: string[] = [];
@@ -325,7 +325,7 @@ export function importActionSetFile(content: string): ActionSet[] {
 
 export interface BatchNaming {
   template: string;
-  startSerial?: number;
+  startSerial?: number | undefined;
 }
 
 export function batchFileName(
@@ -368,17 +368,17 @@ export function dedupeFileNames(names: string[]): string[] {
 
 export interface ProcessorFormat {
   format: 'jpeg' | 'psd' | 'tiff' | 'png' | 'webp';
-  quality?: number;
+  quality?: number | undefined;
   resizeToFit?: { width: number; height: number };
-  convertToSrgb?: boolean;
+  convertToSrgb?: boolean | undefined;
 }
 
 export interface ImageProcessorOptions {
   formats: ProcessorFormat[];
   naming: BatchNaming;
-  copyright?: string;
-  includeMetadata?: boolean;
-  actionId?: string;
+  copyright?: string | undefined;
+  includeMetadata?: boolean | undefined;
+  actionId?: string | undefined;
 }
 
 export function normalizeProcessorOptions(input: ImageProcessorOptions): ImageProcessorOptions {
@@ -423,17 +423,17 @@ export function fitWithin(
 export interface DropletPreset {
   id: string;
   name: string;
-  actionId?: string;
+  actionId?: string | undefined;
   processor: ImageProcessorOptions;
-  suppressDialogs?: boolean;
-  includeSubfolders?: boolean;
+  suppressDialogs?: boolean | undefined;
+  includeSubfolders?: boolean | undefined;
 }
 
 export interface ScriptEventBinding {
   id: string;
   event: string;
-  actionId?: string;
-  script?: string;
+  actionId?: string | undefined;
+  script?: string | undefined;
   enabled: boolean;
 }
 
@@ -462,21 +462,21 @@ export interface PluginManifest {
   name: string;
   version: string;
   kind: PluginKind;
-  description?: string;
+  description?: string | undefined;
   /** filter/automation plugins: steps applied on run. */
-  steps?: AutomationStep[];
+  steps?: AutomationStep[] | undefined;
   /** file-format plugins: export format they provide. */
-  format?: ProcessorFormat['format'];
+  format?: ProcessorFormat['format'] | undefined;
   /** panel plugins: declarative fields rendered by the host. */
   panel?: {
     title: string;
     fields: { id: string; label: string; type: 'text' | 'number' | 'toggle' }[];
   };
-  marketplaceStatus?: 'local' | 'listed' | 'verified';
+  marketplaceStatus?: 'local' | 'listed' | 'verified' | undefined;
 }
 
 export function validatePluginManifest(input: unknown): {
-  plugin?: PluginManifest;
+  plugin?: PluginManifest | undefined;
   errors: string[];
 } {
   const errors: string[] = [];
@@ -528,12 +528,12 @@ export interface SheetLayout {
 export function contactSheetLayout(
   count: number,
   options: {
-    pageWidth?: number;
-    pageHeight?: number;
-    columns?: number;
-    margin?: number;
-    gutter?: number;
-    labels?: boolean;
+    pageWidth?: number | undefined;
+    pageHeight?: number | undefined;
+    columns?: number | undefined;
+    margin?: number | undefined;
+    gutter?: number | undefined;
+    labels?: boolean | undefined;
   } = {},
 ): SheetLayout {
   const pageWidth = Math.min(8192, Math.max(100, options.pageWidth ?? 1240));
@@ -586,8 +586,8 @@ export interface AutomationState {
   droplets: DropletPreset[];
   scriptEvents: ScriptEventBinding[];
   plugins: PluginManifest[];
-  buttonMode?: boolean;
-  playbackMode?: PlaybackMode;
+  buttonMode?: boolean | undefined;
+  playbackMode?: PlaybackMode | undefined;
 }
 
 export const DEFAULT_AUTOMATION: AutomationState = {

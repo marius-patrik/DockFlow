@@ -78,7 +78,7 @@ export interface ImageWorkspace {
   iconicPanels: string[];
   optionsBar: boolean;
   toolbar: 'single' | 'double' | 'simplified';
-  shortcut?: string;
+  shortcut?: string | undefined;
 }
 
 const ws = (

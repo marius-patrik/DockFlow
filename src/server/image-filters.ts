@@ -58,22 +58,22 @@ export type FilterId =
   | 'offset';
 
 export interface FilterParams {
-  radius?: number;
-  amount?: number;
-  angle?: number;
-  distance?: number;
-  threshold?: number;
-  seed?: number;
-  monochromatic?: boolean;
-  cellSize?: number;
-  centerX?: number;
-  centerY?: number;
-  offsetX?: number;
-  offsetY?: number;
-  wrap?: 'wrap' | 'repeat' | 'transparent';
-  kernel?: number[];
-  kernelScale?: number;
-  kernelOffset?: number;
+  radius?: number | undefined;
+  amount?: number | undefined;
+  angle?: number | undefined;
+  distance?: number | undefined;
+  threshold?: number | undefined;
+  seed?: number | undefined;
+  monochromatic?: boolean | undefined;
+  cellSize?: number | undefined;
+  centerX?: number | undefined;
+  centerY?: number | undefined;
+  offsetX?: number | undefined;
+  offsetY?: number | undefined;
+  wrap?: 'wrap' | 'repeat' | 'transparent' | undefined;
+  kernel?: number[] | undefined;
+  kernelScale?: number | undefined;
+  kernelOffset?: number | undefined;
 }
 
 export interface SmartFilter {
@@ -822,11 +822,11 @@ export interface RetouchStroke {
   /** 0..1 strength/exposure/flow. */
   strength: number;
   /** Clone/heal source anchor (Alt-click); offset = source - first point. */
-  source?: { x: number; y: number };
+  source?: { x: number; y: number } | undefined;
   /** Dodge/burn tonal range. */
-  range?: 'shadows' | 'midtones' | 'highlights';
+  range?: 'shadows' | 'midtones' | 'highlights' | undefined;
   /** Liquify twirl direction / red-eye pupil radius scale. */
-  amount?: number;
+  amount?: number | undefined;
 }
 
 /** Local mean colour around a point (for healing colour matching). */

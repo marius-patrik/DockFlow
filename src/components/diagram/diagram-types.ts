@@ -4,19 +4,19 @@ import type { ArrowKind, EdgeLine, EdgeRouting, ShapeKind } from '@/lib/diagram-
 export interface NodeData extends Record<string, unknown> {
   label: string;
   shape: ShapeKind;
-  fill?: string;
-  stroke?: string;
-  textColor?: string;
-  fontSize?: number;
+  fill?: string | undefined;
+  stroke?: string | undefined;
+  textColor?: string | undefined;
+  fontSize?: number | undefined;
 }
 
 export interface EdgeData extends Record<string, unknown> {
-  label?: string;
+  label?: string | undefined;
   line: EdgeLine;
   arrow: ArrowKind;
   routing: EdgeRouting;
-  stroke?: string;
-  strokeWidth?: number;
+  stroke?: string | undefined;
+  strokeWidth?: number | undefined;
 }
 
 export type DNode = Node<NodeData, 'diagram'>;

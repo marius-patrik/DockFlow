@@ -77,7 +77,7 @@ type MenuCallbacks = {
   onSelect?: ((row: DockMenuItem, keyboard: boolean) => void) | undefined;
   onDismiss?: ((restore: boolean) => void) | undefined;
   onBack?: (() => void) | undefined;
-  onExited?: () => void;
+  onExited?: (() => void) | undefined;
 };
 
 type DockMenuProps = MenuCallbacks & {

@@ -101,7 +101,7 @@ export interface EditableSymbol {
   footprint: string;
   footprintFilters: string[];
   /** Parent libId for a derived symbol; pins/graphics inherit on resolve. */
-  extends?: string;
+  extends?: string | undefined;
   unitCount: number;
   fields: SymbolField[];
   pins: EditorPin[];
@@ -186,7 +186,12 @@ export function editableFromDef(def: SymbolDef): EditableSymbol {
         case 'line':
           return { ...common, type: 'line', points: graphic.points };
         case 'circle':
-          return { ...common, type: 'circle', points: [[graphic.x, graphic.y]], radius: graphic.radius };
+          return {
+            ...common,
+            type: 'circle',
+            points: [[graphic.x, graphic.y]],
+            radius: graphic.radius,
+          };
         case 'arc':
           return {
             ...common,
@@ -257,7 +262,15 @@ export function defFromEditable(symbol: EditableSymbol): SymbolDef {
               },
             ];
           case 'text':
-            return [{ type: 'text', x: first[0], y: first[1], text: graphic.text ?? '', size: graphic.size ?? 1.27 }];
+            return [
+              {
+                type: 'text',
+                x: first[0],
+                y: first[1],
+                text: graphic.text ?? '',
+                size: graphic.size ?? 1.27,
+              },
+            ];
         }
       }),
   };
@@ -288,11 +301,11 @@ function finishSymbol(
 
 export interface CreateSymbolOptions {
   name: string;
-  library?: string;
-  referencePrefix?: string;
-  pinCount?: number;
-  unitCount?: number;
-  description?: string;
+  library?: string | undefined;
+  referencePrefix?: string | undefined;
+  pinCount?: number | undefined;
+  unitCount?: number | undefined;
+  description?: string | undefined;
 }
 
 /** New symbol: pins split left/right of a body rectangle, on the 1.27 grid. */
@@ -351,12 +364,12 @@ export type WizardKind = 'dip' | 'qfp' | 'bga';
 export interface WizardOptions {
   kind: WizardKind;
   name: string;
-  library?: string;
+  library?: string | undefined;
   /** DIP/QFP total pins; BGA uses rows × cols. */
-  pinCount?: number;
-  rows?: number;
-  cols?: number;
-  referencePrefix?: string;
+  pinCount?: number | undefined;
+  rows?: number | undefined;
+  cols?: number | undefined;
+  referencePrefix?: string | undefined;
 }
 
 /** JEDEC BGA row letters skip I, O, Q, S, X, Z. */
@@ -458,7 +471,12 @@ export function wizardSymbol(options: WizardOptions): EditableSymbol {
 export function deriveSymbol(
   parent: EditableSymbol,
   name: string,
-  overrides: Partial<Pick<EditableSymbol, 'description' | 'keywords' | 'datasheet' | 'footprint' | 'footprintFilters'>> = {},
+  overrides: Partial<
+    Pick<
+      EditableSymbol,
+      'description' | 'keywords' | 'datasheet' | 'footprint' | 'footprintFilters'
+    >
+  > = {},
 ): EditableSymbol {
   const library = parent.libId.includes(':') ? parent.libId.split(':')[0] : 'User';
   return {
@@ -525,7 +543,13 @@ export function searchLibrary(symbols: EditableSymbol[], query: string): Editabl
   const needle = query.trim().toLowerCase();
   if (!needle) return symbols;
   return symbols.filter((symbol) =>
-    [symbol.libId, symbol.description, symbol.keywords, symbol.footprint, ...symbol.pins.map((p) => p.name)]
+    [
+      symbol.libId,
+      symbol.description,
+      symbol.keywords,
+      symbol.footprint,
+      ...symbol.pins.map((p) => p.name),
+    ]
       .join(' ')
       .toLowerCase()
       .includes(needle),
@@ -538,7 +562,17 @@ export const builtinEditableSymbols = (): EditableSymbol[] => BUILTIN_SYMBOLS.ma
 export function pinTableTsv(symbol: EditableSymbol): string {
   const header = 'number\tname\ttype\tstyle\tunit\tx\ty\tangle\tlength';
   const rows = symbol.pins.map((pin) =>
-    [pin.number, pin.name, pin.electricalType, pin.graphicStyle, pin.unit, pin.x, pin.y, pin.angle, pin.length].join('\t'),
+    [
+      pin.number,
+      pin.name,
+      pin.electricalType,
+      pin.graphicStyle,
+      pin.unit,
+      pin.x,
+      pin.y,
+      pin.angle,
+      pin.length,
+    ].join('\t'),
   );
   return [header, ...rows].join('\n');
 }
@@ -549,7 +583,10 @@ export function pinTableTsv(symbol: EditableSymbol): string {
  * from the table delete their pins. Header row is optional.
  */
 export function applyPinTable(symbol: EditableSymbol, tsv: string): EditableSymbol {
-  const lines = tsv.split(/\r?\n/).map((line) => line.trim()).filter(Boolean);
+  const lines = tsv
+    .split(/\r?\n/)
+    .map((line) => line.trim())
+    .filter(Boolean);
   const rows = lines.filter((line) => !line.toLowerCase().startsWith('number'));
   const byNumber = new Map(symbol.pins.map((pin) => [pin.number, pin]));
   const pins: EditorPin[] = rows.map((line, index) => {
@@ -568,7 +605,9 @@ export function applyPinTable(symbol: EditableSymbol, tsv: string): EditableSymb
     const base = existing ?? fallback;
     const num = (value: string | undefined, fallbackValue: number) => {
       const parsed = Number(value);
-      return value !== undefined && value !== '' && Number.isFinite(parsed) ? parsed : fallbackValue;
+      return value !== undefined && value !== '' && Number.isFinite(parsed)
+        ? parsed
+        : fallbackValue;
     };
     return {
       ...base,
@@ -590,7 +629,10 @@ export function applyPinTable(symbol: EditableSymbol, tsv: string): EditableSymb
   return { ...symbol, pins };
 }
 
-export function sortPins(symbol: EditableSymbol, by: 'number' | 'name' | 'position'): EditableSymbol {
+export function sortPins(
+  symbol: EditableSymbol,
+  by: 'number' | 'name' | 'position',
+): EditableSymbol {
   const numeric = (value: string) => {
     const parsed = Number.parseInt(value, 10);
     return Number.isFinite(parsed) ? parsed : Number.MAX_SAFE_INTEGER;
@@ -619,7 +661,10 @@ export interface ParsedPin {
 export function parsePinList(text: string): ParsedPin[] {
   const pins: ParsedPin[] = [];
   for (const rawLine of text.split(/\r?\n/)) {
-    const cells = rawLine.split(/[\t,;| ]+/).map((cell) => cell.trim()).filter(Boolean);
+    const cells = rawLine
+      .split(/[\t,;| ]+/)
+      .map((cell) => cell.trim())
+      .filter(Boolean);
     if (cells.length < 2) continue;
     if (/^(pin|number|name|no\.?)$/i.test(cells[0] as string)) continue;
     let electricalType: PinElectricalType = 'passive';
@@ -658,7 +703,7 @@ export interface SymbolIssue {
   severity: 'error' | 'warning';
   rule: string;
   message: string;
-  pin?: string;
+  pin?: string | undefined;
 }
 
 /** Pin checker + KLC-style symbol checker with severities. */
@@ -668,7 +713,8 @@ export function checkSymbol(symbol: EditableSymbol, library: EditableSymbol[] = 
     issues.push({ severity: 'error', rule, message, pin });
   const warning = (rule: string, message: string, pin?: string) =>
     issues.push({ severity: 'warning', rule, message, pin });
-  if (!/^[A-Za-z0-9_+.-]+$/.test(symbol.name)) error('name', `Invalid symbol name "${symbol.name}"`);
+  if (!/^[A-Za-z0-9_+.-]+$/.test(symbol.name))
+    error('name', `Invalid symbol name "${symbol.name}"`);
   if (!/^[A-Za-z#]+$/.test(symbol.referencePrefix))
     error('reference', `Reference prefix "${symbol.referencePrefix}" must be letters`);
   if (symbol.extends && library.length > 0 && !library.some((s) => s.libId === symbol.extends))
@@ -682,15 +728,26 @@ export function checkSymbol(symbol: EditableSymbol, library: EditableSymbol[] = 
     seen.set(key, pin);
     if (!pin.number.trim()) error('pin-number', 'Pin with empty number', pin.number);
     if (!pin.name.trim()) warning('pin-name', `Pin ${pin.number} has no name`, pin.number);
-    if (Math.abs(pin.x / GRID - Math.round(pin.x / GRID)) > 0.01 || Math.abs(pin.y / GRID - Math.round(pin.y / GRID)) > 0.01)
+    if (
+      Math.abs(pin.x / GRID - Math.round(pin.x / GRID)) > 0.01 ||
+      Math.abs(pin.y / GRID - Math.round(pin.y / GRID)) > 0.01
+    )
       warning('pin-grid', `Pin ${pin.number} is off the 1.27 mm grid`, pin.number);
-    if (pin.length <= 0) error('pin-length', `Pin ${pin.number} has non-positive length`, pin.number);
-    if ((pin.electricalType === 'power_in' || pin.electricalType === 'power_out') && pin.name === '~')
+    if (pin.length <= 0)
+      error('pin-length', `Pin ${pin.number} has non-positive length`, pin.number);
+    if (
+      (pin.electricalType === 'power_in' || pin.electricalType === 'power_out') &&
+      pin.name === '~'
+    )
       warning('power-name', `Power pin ${pin.number} should be named for its net`, pin.number);
     const alternateNames = new Set<string>();
     for (const alternate of pin.alternates) {
       if (alternateNames.has(alternate.name))
-        error('pin-alternate', `Duplicate alternate ${alternate.name} on pin ${pin.number}`, pin.number);
+        error(
+          'pin-alternate',
+          `Duplicate alternate ${alternate.name} on pin ${pin.number}`,
+          pin.number,
+        );
       alternateNames.add(alternate.name);
     }
   }
@@ -698,7 +755,8 @@ export function checkSymbol(symbol: EditableSymbol, library: EditableSymbol[] = 
   if (!symbol.keywords.trim()) warning('keywords', 'Missing keywords (KLC)');
   if (!symbol.footprint.trim() && symbol.footprintFilters.length === 0)
     warning('footprint', 'No footprint or footprint filters');
-  if (!symbol.datasheet.trim() || symbol.datasheet === '~') warning('datasheet', 'No datasheet link');
+  if (!symbol.datasheet.trim() || symbol.datasheet === '~')
+    warning('datasheet', 'No datasheet link');
   const fieldNames = new Set<string>();
   for (const field of symbol.fields) {
     if (fieldNames.has(field.name)) error('field-duplicate', `Duplicate field ${field.name}`);
@@ -739,14 +797,21 @@ export function copySymbolToLibrary(symbol: EditableSymbol, library: string): Ed
 
 /** Export symbols as a `.kicad_sym` library file (derived symbols resolved). */
 export function exportSymbolLibrary(symbols: EditableSymbol[]): string {
-  return serializeSymbolLibrary(symbols.map((symbol) => defFromEditable(resolveSymbol(symbol, symbols))));
+  return serializeSymbolLibrary(
+    symbols.map((symbol) => defFromEditable(resolveSymbol(symbol, symbols))),
+  );
 }
 
 export function importSymbolLibrary(text: string): EditableSymbol[] {
   return parseSymbolLibrary(parseSexpr(text)).map(editableFromDef);
 }
 
-export function symbolBounds(symbol: EditableSymbol): { minX: number; minY: number; maxX: number; maxY: number } {
+export function symbolBounds(symbol: EditableSymbol): {
+  minX: number;
+  minY: number;
+  maxX: number;
+  maxY: number;
+} {
   const xs: number[] = [];
   const ys: number[] = [];
   for (const pin of symbol.pins) {

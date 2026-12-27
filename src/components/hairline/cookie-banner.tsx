@@ -38,7 +38,7 @@ export type CookieConsent = Record<string, boolean>;
 export interface CookieBannerProps extends Omit<React.HTMLAttributes<HTMLDivElement>, 'onChange'> {
   categories?: CookieCategory[];
   /** The one sentence on the banner. */
-  message?: React.ReactNode;
+  message?: React.ReactNode | undefined;
   /** Link to your cookie policy. */
   policyHref?: string;
   /**

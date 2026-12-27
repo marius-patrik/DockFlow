@@ -47,7 +47,7 @@ interface Settings {
   fontFamily?: string | undefined;
   fontWeight: number | string;
   fontSize?: number | undefined;
-  src?: string;
+  src?: string | undefined;
   fit: 'cover' | 'contain';
   background: number[];
   shape: Shape;
@@ -67,7 +67,7 @@ interface Settings {
   spin: number;
   idle: boolean;
   morphOnClick: boolean;
-  onShapeChange?: (shape: Shape) => void;
+  onShapeChange?: (((shape: Shape) => void)) | undefined;
   position: number[];
   intro: boolean;
   maxRatio: number;

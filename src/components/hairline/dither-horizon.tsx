@@ -54,10 +54,10 @@ export interface DitherHorizonHandle {
 
 export interface DitherHorizonProps
   extends Omit<React.CanvasHTMLAttributes<HTMLCanvasElement>, 'children'> {
-  ref?: React.Ref<DitherHorizonHandle>;
-  state?: DitherHorizonState;
+  ref?: React.Ref<DitherHorizonHandle> | undefined;
+  state?: DitherHorizonState | undefined;
   /** While listening, folds the wave down into a quiet dotted row along the edge. */
-  muted?: boolean;
+  muted?: boolean | undefined;
   /** Read every frame (0..1) without re-rendering React. */
   getLevel?: (() => number) | undefined;
   /** Read every frame (frequency bands 0..1, low to high). */
@@ -65,19 +65,19 @@ export interface DitherHorizonProps
   /** Scalar loudness fallback (0..1) when getLevel is not passed. */
   level?: number | undefined;
   /** Element whose center comets burst out from on spawn and return to on dismiss. */
-  originRef?: React.RefObject<HTMLElement | null>;
+  originRef?: React.RefObject<HTMLElement | null> | undefined;
   /** Container that captures pointer movement for ember lift. Defaults to the canvas parent. */
-  pointerRef?: React.RefObject<HTMLElement | null>;
+  pointerRef?: React.RefObject<HTMLElement | null> | undefined;
   /** Wave envelope: "bar" spans the full edge, "card" rises through the lower center channel. */
-  shape?: 'bar' | 'card';
+  shape?: 'bar' | 'card' | undefined;
   /** "spectral" (full rainbow listening + cool cyan/violet thinking) or "theme" (--chart-1..5 / --primary). */
-  palette?: DitherHorizonPalette;
+  palette?: DitherHorizonPalette | undefined;
   /** Custom CSS color stops (theme vars work too). Overrides palette. */
-  colors?: readonly string[];
+  colors?: readonly string[] | undefined;
   /** Hovering lifts single-cell embers off the crest toward the pointer. */
-  interactive?: boolean;
+  interactive?: boolean | undefined;
   /** Cell size in CSS px, rounded to whole device pixels (default 2.5). */
-  cellSize?: number;
+  cellSize?: number | undefined;
 }
 
 type Rgb = [number, number, number];

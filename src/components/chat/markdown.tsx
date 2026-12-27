@@ -207,7 +207,13 @@ const HEADING_CLASSES = [
   'text-xs font-semibold uppercase tracking-wide text-muted-foreground',
 ];
 
-export function Markdown({ text, streaming = false }: { text: string; streaming?: boolean }) {
+export function Markdown({
+  text,
+  streaming = false,
+}: {
+  text: string;
+  streaming?: boolean | undefined;
+}) {
   const lines = text.replace(/\r\n/g, '\n').split('\n');
   const blocks: ReactNode[] = [];
   let index = 0;

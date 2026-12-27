@@ -35,9 +35,9 @@ export function fieldSurface({
   disabled,
   round = true,
 }: {
-  invalid?: boolean;
-  disabled?: boolean;
-  round?: boolean;
+  invalid?: boolean | undefined;
+  disabled?: boolean | undefined;
+  round?: boolean | undefined;
 }) {
   const ring = invalid
     ? 'shadow-[inset_0_0_0_1px_color-mix(in_oklab,var(--color-red-500)_55%,transparent)] focus-within:shadow-[inset_0_0_0_1px_var(--color-red-500),0_0_0_3px_color-mix(in_oklab,var(--color-red-500)_14%,transparent)]'

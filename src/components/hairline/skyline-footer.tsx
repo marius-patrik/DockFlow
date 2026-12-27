@@ -27,11 +27,11 @@ export interface SkylineFooterProps {
   /** Brand name: shown in the lockup, and it seeds the skyline so every brand gets its own city. */
   brand: string;
   /** Optional logo beside the name. */
-  logo?: React.ReactNode;
+  logo?: React.ReactNode | undefined;
   /** One short line about the product. */
   tagline?: string | undefined;
   /** The main action under the tagline. */
-  action?: SkylineLink;
+  action?: SkylineLink | undefined;
   /** Link columns. */
   columns?: SkylineColumn[];
   /** Optional local clock beside the copyright. */

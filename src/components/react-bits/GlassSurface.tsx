@@ -390,7 +390,7 @@ interface LensSettings {
   tint: string;
   vibrant: boolean;
   filled: boolean;
-  onChange?: (value: number) => void;
+  onChange?: (((value: number) => void)) | undefined;
 }
 
 interface Habit {

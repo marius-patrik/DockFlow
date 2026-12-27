@@ -713,12 +713,12 @@ function ThumbGlyph({
 }
 
 export interface AnswerFooterBarProps {
-  footerRef?: React.Ref<HTMLDivElement>;
+  footerRef?: React.Ref<HTMLDivElement> | undefined;
   copyText?: string | undefined;
   onRegenerate?: (() => void) | undefined;
   feedback?: ExpandableFeedback | undefined;
-  defaultFeedback?: ExpandableFeedback;
-  onFeedback?: (value: ExpandableFeedback) => void;
+  defaultFeedback?: ExpandableFeedback | undefined;
+  onFeedback?: (((value: ExpandableFeedback) => void)) | undefined;
   canCollapse: boolean;
   expanded: boolean;
   bodyId: string;

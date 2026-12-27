@@ -13,6 +13,7 @@ import {
   type PointerEvent as ReactPointerEvent,
   type ReactNode
 } from 'react';
+import { omitUndefined } from '../../lib/omit-undefined';
 
 export interface PillNavItem {
   label: string;
@@ -55,8 +56,8 @@ interface LinkProps {
   className: string;
   'aria-current'?: 'page';
   'aria-label'?: string;
-  tabIndex?: number;
-  onClick?: (event: ReactMouseEvent<HTMLElement>) => void;
+  tabIndex?: number | undefined;
+  onClick?: (((event: ReactMouseEvent<HTMLElement>) => void)) | undefined;
 }
 
 interface Engine {
@@ -851,12 +852,12 @@ const PillNav = ({
                 >
                   {link(
                     item,
-                    {
+                    omitUndefined({
                       className: ITEM,
-                      'aria-current': index === activeIndex ? 'page' : undefined,
+                      'aria-current': index === activeIndex ? ('page' as const) : undefined,
                       'aria-label': item.ariaLabel,
                       onClick: event => choose(item, index, event)
-                    },
+                    }),
                     <>
                       {fill && <span className={FILL} aria-hidden="true" />}
                       <span className={FACE}>{face(item)}</span>
@@ -911,16 +912,16 @@ const PillNav = ({
               <li key={`${item.label}-${index}`}>
                 {link(
                   item,
-                  {
+                  omitUndefined({
                     className: ROW,
-                    'aria-current': index === activeIndex ? 'page' : undefined,
+                    'aria-current': index === activeIndex ? ('page' as const) : undefined,
                     tabIndex: open ? undefined : -1,
                     onClick: event => {
                       choose(item, index, event);
                       setOpen(false);
                       onMenuToggle?.(false);
                     }
-                  },
+                  }),
                   face(item)
                 )}
               </li>

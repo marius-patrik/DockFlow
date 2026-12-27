@@ -41,7 +41,7 @@ export interface LiveCursor {
   /** Any CSS colour; people take the chart colours in order by default. */
   color?: string;
   /** What they're saying right now; clear it to fold the bubble. */
-  message?: string;
+  message?: string | undefined;
   /** Raise it by one for each click to show a ripple. */
   clicks?: number;
   /** The box they're working on, in the same 0–1 units. */

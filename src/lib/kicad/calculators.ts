@@ -280,7 +280,7 @@ export function attenuator(input: {
   };
 }
 
-export function reflection(input: { vswr?: number; returnLossDb?: number }) {
+export function reflection(input: { vswr?: number | undefined; returnLossDb?: number | undefined }) {
   if (input.vswr !== undefined) {
     const vswr = positive('vswr', input.vswr);
     if (vswr < 1) throw new RangeError('vswr must be >= 1');

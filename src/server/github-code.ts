@@ -2,6 +2,7 @@ import { TRPCError } from '@trpc/server';
 import { z } from 'zod';
 import { languageShares } from '../lib/github-code';
 import { parseTopics } from '../lib/github-repo-home';
+import { omitUndefined } from '../lib/omit-undefined';
 import { githubClient, mapUser, ownerRepoInput, pageInput, runGithub } from './github';
 import { protectedProcedure } from './procedure';
 
@@ -86,7 +87,7 @@ export const githubCodeProcedures = {
         await Promise.allSettled([
           octokit.rest.repos.listLanguages(base),
           octokit.rest.repos.listContributors({ ...base, per_page: 30 }),
-          octokit.rest.repos.listCommits({ ...base, sha: input.ref, per_page: 1 }),
+          octokit.rest.repos.listCommits(omitUndefined({ ...base, sha: input.ref, per_page: 1 })),
           octokit.rest.repos.getCommunityProfileMetrics(base),
           octokit.rest.repos.listDeployments({ ...base, per_page: 10 }),
           octokit.rest.repos.getLatestRelease(base),
@@ -246,7 +247,9 @@ export const githubCodeProcedures = {
           path: item.path,
           sha: item.sha,
           repoFullName: item.repository.full_name,
-          fragments: ((item as { text_matches?: Array<{ fragment?: string }> }).text_matches ?? [])
+          fragments: (
+            (item as { text_matches?: Array<{ fragment?: string | undefined }> }).text_matches ?? []
+          )
             .map((match) => match.fragment ?? '')
             .filter(Boolean)
             .slice(0, 3),
@@ -268,15 +271,17 @@ export const githubCodeProcedures = {
     .mutation(async ({ ctx, input }) => {
       const octokit = await githubClient(ctx.headers, ctx.session.user.id);
       const { data } = await runGithub(() =>
-        octokit.rest.repos.createOrUpdateFileContents({
-          owner: input.owner,
-          repo: input.repo,
-          path: input.path,
-          message: input.message,
-          content: Buffer.from(input.content, 'utf8').toString('base64'),
-          branch: input.branch,
-          sha: input.sha,
-        }),
+        octokit.rest.repos.createOrUpdateFileContents(
+          omitUndefined({
+            owner: input.owner,
+            repo: input.repo,
+            path: input.path,
+            message: input.message,
+            content: Buffer.from(input.content, 'utf8').toString('base64'),
+            branch: input.branch,
+            sha: input.sha,
+          }),
+        ),
       );
       return {
         commitSha: data.commit.sha ?? null,
@@ -308,15 +313,17 @@ export const githubCodeProcedures = {
         });
       const octokit = await githubClient(ctx.headers, ctx.session.user.id);
       const { data } = await runGithub(() =>
-        octokit.rest.repos.createOrUpdateFileContents({
-          owner: input.owner,
-          repo: input.repo,
-          path: input.path,
-          message: input.message,
-          content: bytes.toString('base64'),
-          branch: input.branch,
-          sha: input.sha,
-        }),
+        octokit.rest.repos.createOrUpdateFileContents(
+          omitUndefined({
+            owner: input.owner,
+            repo: input.repo,
+            path: input.path,
+            message: input.message,
+            content: bytes.toString('base64'),
+            branch: input.branch,
+            sha: input.sha,
+          }),
+        ),
       );
       return { commitSha: data.commit.sha ?? null, path: input.path, size: bytes.byteLength };
     }),
@@ -334,14 +341,16 @@ export const githubCodeProcedures = {
     .mutation(async ({ ctx, input }) => {
       const octokit = await githubClient(ctx.headers, ctx.session.user.id);
       const { data } = await runGithub(() =>
-        octokit.rest.repos.deleteFile({
-          owner: input.owner,
-          repo: input.repo,
-          path: input.path,
-          message: input.message,
-          branch: input.branch,
-          sha: input.sha,
-        }),
+        octokit.rest.repos.deleteFile(
+          omitUndefined({
+            owner: input.owner,
+            repo: input.repo,
+            path: input.path,
+            message: input.message,
+            branch: input.branch,
+            sha: input.sha,
+          }),
+        ),
       );
       return { commitSha: data.commit.sha ?? null, path: input.path };
     }),
@@ -364,34 +373,40 @@ export const githubCodeProcedures = {
         throw new TRPCError({ code: 'BAD_REQUEST', message: 'New path is the same as the old.' });
       const octokit = await githubClient(ctx.headers, ctx.session.user.id);
       const { data: current } = await runGithub(() =>
-        octokit.rest.repos.getContent({
-          owner: input.owner,
-          repo: input.repo,
-          path: input.path,
-          ref: input.branch,
-        }),
+        octokit.rest.repos.getContent(
+          omitUndefined({
+            owner: input.owner,
+            repo: input.repo,
+            path: input.path,
+            ref: input.branch,
+          }),
+        ),
       );
       if (Array.isArray(current) || !('content' in current) || typeof current.content !== 'string')
         throw new TRPCError({ code: 'BAD_REQUEST', message: 'Path is not a readable file.' });
       const created = await runGithub(() =>
-        octokit.rest.repos.createOrUpdateFileContents({
-          owner: input.owner,
-          repo: input.repo,
-          path: input.newPath,
-          message: input.message,
-          content: current.content.replace(/\n/g, ''),
-          branch: input.branch,
-        }),
+        octokit.rest.repos.createOrUpdateFileContents(
+          omitUndefined({
+            owner: input.owner,
+            repo: input.repo,
+            path: input.newPath,
+            message: input.message,
+            content: current.content.replace(/\n/g, ''),
+            branch: input.branch,
+          }),
+        ),
       );
       await runGithub(() =>
-        octokit.rest.repos.deleteFile({
-          owner: input.owner,
-          repo: input.repo,
-          path: input.path,
-          message: input.message,
-          branch: input.branch,
-          sha: current.sha,
-        }),
+        octokit.rest.repos.deleteFile(
+          omitUndefined({
+            owner: input.owner,
+            repo: input.repo,
+            path: input.path,
+            message: input.message,
+            branch: input.branch,
+            sha: current.sha,
+          }),
+        ),
       );
       return {
         commitSha: created.data.commit.sha ?? null,

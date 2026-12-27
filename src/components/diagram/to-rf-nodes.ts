@@ -1,4 +1,5 @@
-import type { VisualModel } from '@/lib/diagram-model';
+import type { DiagramNode, VisualModel } from '@/lib/diagram-model';
+import { omitUndefined } from '@/lib/omit-undefined';
 import type { DNode } from './diagram-types';
 export function toRfNodes(model: VisualModel, selectedIds = new Set<string>()): DNode[] {
   const depth = (node: DiagramNode): number => {
@@ -13,21 +14,23 @@ export function toRfNodes(model: VisualModel, selectedIds = new Set<string>()): 
   // React Flow requires parents before children.
   return [...model.nodes]
     .sort((a, b) => depth(a) - depth(b))
-    .map((node) => ({
-      id: node.id,
-      type: 'diagram' as const,
-      position: { x: node.x, y: node.y },
-      width: node.width,
-      height: node.height,
-      parentId: node.parentId,
-      selected: selectedIds.has(node.id),
-      data: {
-        label: node.label,
-        shape: node.shape,
-        fill: node.fill,
-        stroke: node.stroke,
-        textColor: node.textColor,
-        fontSize: node.fontSize,
-      },
-    }));
+    .map((node) =>
+      omitUndefined({
+        id: node.id,
+        type: 'diagram' as const,
+        position: { x: node.x, y: node.y },
+        width: node.width,
+        height: node.height,
+        parentId: node.parentId,
+        selected: selectedIds.has(node.id),
+        data: {
+          label: node.label,
+          shape: node.shape,
+          fill: node.fill,
+          stroke: node.stroke,
+          textColor: node.textColor,
+          fontSize: node.fontSize,
+        },
+      }),
+    );
 }

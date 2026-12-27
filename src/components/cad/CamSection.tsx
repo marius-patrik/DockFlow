@@ -221,7 +221,9 @@ export function CamSection({
     ...trpc.cad.camJob.queryOptions({ jobId: jobId ?? '' }),
     enabled: jobId !== null,
     refetchInterval: (query) =>
-      (query.state.data as { status?: string } | undefined)?.status === 'running' ? 800 : false,
+      (query.state.data as { status?: string | undefined } | undefined)?.status === 'running'
+        ? 800
+        : false,
   });
   const result = (job.data?.result ?? null) as CadCamResult | null;
   const stale = Boolean(setup?.generatedHash && result && setup.generatedHash !== result.hash);

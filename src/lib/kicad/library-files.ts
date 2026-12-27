@@ -108,17 +108,17 @@ export const DRU_CONSTRAINT_TYPES = [
 
 export interface DruConstraint {
   type: string;
-  min?: string;
-  opt?: string;
-  max?: string;
-  value?: string; // zone_connection / disallow payload
+  min?: string | undefined;
+  opt?: string | undefined;
+  max?: string | undefined;
+  value?: string | undefined; // zone_connection / disallow payload
 }
 
 export interface DruRule {
   name: string;
   condition: string;
   constraints: DruConstraint[];
-  severity?: 'error' | 'warning' | 'ignore';
+  severity?: 'error' | 'warning' | 'ignore' | undefined;
 }
 
 export interface DruFile {
@@ -242,14 +242,14 @@ export interface WorksheetItem {
   name: string;
   start: [number, number];
   end: [number, number];
-  text?: string;
-  fontSize?: [number, number];
-  bold?: boolean;
-  italic?: boolean;
-  justify?: string;
-  repeat?: number;
-  incrx?: number;
-  incry?: number;
+  text?: string | undefined;
+  fontSize?: [number | undefined, number];
+  bold?: boolean | undefined;
+  italic?: boolean | undefined;
+  justify?: string | undefined;
+  repeat?: number | undefined;
+  incrx?: number | undefined;
+  incry?: number | undefined;
   comment: string;
   preserved: SExpr[];
 }

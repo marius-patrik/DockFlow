@@ -21,13 +21,13 @@ export interface UpstreamFetchResult {
 export async function upstreamFetch(
   rawUrl: string,
   init: {
-    method?: string;
-    headers?: [string, string][];
-    body?: ArrayBuffer | null;
-    allowLocalNetwork?: boolean;
-    adBlock?: boolean;
-    maxBytes?: number;
-    signal?: AbortSignal;
+    method?: string | undefined;
+    headers?: [string, string][] | undefined;
+    body?: ArrayBuffer | null | undefined;
+    allowLocalNetwork?: boolean | undefined;
+    adBlock?: boolean | undefined;
+    maxBytes?: number | undefined;
+    signal?: AbortSignal | undefined;
   } = {},
 ): Promise<UpstreamFetchResult> {
   const headers: [string, string][] = [...(init.headers ?? [])];

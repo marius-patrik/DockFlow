@@ -18,7 +18,21 @@ export interface MusicMetadata {
   musicalKey: string;
 }
 
-export type MetadataTrackLike = LibraryTrackLike & Partial<MusicMetadata>;
+export const EMPTY_MUSIC_METADATA: MusicMetadata = {
+  albumArtist: '',
+  composer: '',
+  genre: '',
+  year: null,
+  trackNo: null,
+  discNo: null,
+  rating: 0,
+  bpm: null,
+  musicalKey: '',
+};
+
+export type MetadataTrackLike = LibraryTrackLike & {
+  [K in keyof MusicMetadata]?: MusicMetadata[K] | undefined;
+};
 
 function cleanText(value: unknown, max = 500): string {
   return typeof value === 'string' ? value.trim().slice(0, max) : '';
@@ -45,7 +59,7 @@ export function parseMusicPosition(value: unknown): number | null {
 }
 
 export function normalizeMusicMetadata(
-  value: Partial<MusicMetadata> | null | undefined,
+  value: { [K in keyof MusicMetadata]?: MusicMetadata[K] | undefined } | null | undefined,
 ): MusicMetadata {
   return {
     albumArtist: cleanText(value?.albumArtist),
@@ -62,10 +76,10 @@ export function normalizeMusicMetadata(
 
 /** Map ffprobe format tags (ID3/Vorbis/MP4 names vary by container). */
 export function metadataFromProbeTags(tags: Record<string, string>): MusicMetadata & {
-  title?: string;
-  artist?: string;
-  album?: string;
-  isrc?: string;
+  title?: string | undefined;
+  artist?: string | undefined;
+  album?: string | undefined;
+  isrc?: string | undefined;
 } {
   const pick = (...keys: string[]) => {
     for (const key of keys) {
@@ -167,11 +181,13 @@ export const MUSIC_METADATA_FIELDS = [
 ] as const;
 export type MusicMetadataField = (typeof MUSIC_METADATA_FIELDS)[number];
 
-export type MusicMetadataPatch = Partial<Record<MusicMetadataField, string | number | null>>;
+export type MusicMetadataPatch = Partial<
+  Record<MusicMetadataField, string | number | null | undefined>
+>;
 
 /** Common values across a selection; differing fields are omitted. */
 export function commonMusicMetadata(
-  tracks: Array<Partial<Record<MusicMetadataField, string | number | null>>>,
+  tracks: Array<Partial<Record<MusicMetadataField, string | number | null | undefined>>>,
 ): MusicMetadataPatch {
   const common: MusicMetadataPatch = {};
   for (const field of MUSIC_METADATA_FIELDS) {
@@ -212,7 +228,7 @@ export function normalizeMusicMetadataPatch(patch: MusicMetadataPatch): MusicMet
 export function metadataFromFilename(filename: string): {
   title: string;
   artist?: string;
-  album?: string;
+  album?: string | undefined;
   trackNo?: number;
 } {
   const stem = filename

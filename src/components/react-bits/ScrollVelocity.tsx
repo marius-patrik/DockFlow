@@ -10,7 +10,8 @@ import {
   useScroll,
   useSpring,
   useTransform,
-  useVelocity
+  useVelocity,
+  type MotionStyle
 } from 'motion/react';
 
 interface VelocityMapping {
@@ -22,25 +23,25 @@ interface VelocityTextProps {
   children: React.ReactNode;
   baseVelocity: number;
   scrollContainerRef?: React.RefObject<HTMLElement | null> | undefined;
-  className?: string;
+  className?: string | undefined;
   damping: number;
   stiffness: number;
   numCopies: number;
-  velocityMapping?: VelocityMapping;
-  parallaxClassName?: string;
-  scrollerClassName?: string;
+  velocityMapping?: VelocityMapping | undefined;
+  parallaxClassName?: string | undefined;
+  scrollerClassName?: string | undefined;
   parallaxStyle?: React.CSSProperties | undefined;
   scrollerStyle?: React.CSSProperties | undefined;
-  separator?: React.ReactNode;
+  separator?: React.ReactNode | undefined;
   pauseOnHover: boolean;
   hoveredRef: React.RefObject<boolean>;
   skewWithVelocity: number;
   scaleWithVelocity: number;
   outline: boolean;
   gap: number;
-  fontSize?: number | string;
-  fontWeight?: number | string;
-  color?: string;
+  fontSize?: number | string | undefined;
+  fontWeight?: number | string | undefined;
+  color?: string | undefined;
   draggable: boolean;
 }
 
@@ -301,7 +302,7 @@ function VelocityText({
     >
       <motion.div
         className={`${scrollerClassName} flex whitespace-nowrap text-center font-sans text-4xl font-bold tracking-[-0.02em] drop-shadow md:text-[5rem] md:leading-[5rem]`}
-        style={{ x, skewX, scaleY, ...typeStyle, ...scrollerStyle }}
+        style={{ x, skewX, scaleY, ...typeStyle, ...scrollerStyle } as MotionStyle}
       >
         {spans}
       </motion.div>

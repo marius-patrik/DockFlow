@@ -732,7 +732,7 @@ const TearTicket: React.FC<TearTicketProps> = ({
                     src={image}
                     alt={imageAlt}
                     draggable={false}
-                    style={reduce ? undefined : { transform: art }}
+                    style={reduce ? {} : { transform: art }}
                   />
                   {scrim ? (
                     <div className="absolute inset-0 [background:linear-gradient(to_top,var(--tt-bg)_0%,color-mix(in_srgb,var(--tt-bg)_72%,transparent)_30%,color-mix(in_srgb,var(--tt-bg)_18%,transparent)_58%,transparent_80%)]" />
@@ -741,7 +741,7 @@ const TearTicket: React.FC<TearTicketProps> = ({
               ) : null}
               <motion.div
                 className="absolute inset-y-0 left-0 [width:calc(var(--tt-w)_-_var(--tt-stub))] [transition:opacity_500ms_ease] group-data-[used]:opacity-55 group-data-[instant]:[transition-duration:0ms] group-data-[orientation=vertical]:bottom-auto group-data-[orientation=vertical]:w-full group-data-[orientation=vertical]:[height:calc(var(--tt-h)_-_var(--tt-stub))]"
-                style={reduce ? undefined : { transform: ink }}
+                style={reduce ? {} : { transform: ink }}
               >
                 {children}
               </motion.div>

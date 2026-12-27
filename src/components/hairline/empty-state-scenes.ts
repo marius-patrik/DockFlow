@@ -45,7 +45,7 @@ const path = (points: Vec3[], close = true) =>
 
 type Style = {
   fills?: [SceneFill, SceneFill, SceneFill];
-  stroke?: SceneStroke;
+  stroke?: SceneStroke | undefined;
   dashed?: boolean;
   hero?: boolean;
 };

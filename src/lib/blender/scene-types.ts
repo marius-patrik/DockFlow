@@ -32,7 +32,7 @@ export interface BlenderTransform {
 export interface BlenderMesh {
   vertices: Vec3[];
   faces: number[][];
-  shadeSmooth?: boolean;
+  shadeSmooth?: boolean | undefined;
   /** Sculpt data (slice 14): per-vertex mask (0 = free, 1 = fully
    * protected), per-face face-set id (0 = none), per-vertex paint
    * colour (linear RGB 0..1). Arrays stay aligned with
@@ -42,11 +42,11 @@ export interface BlenderMesh {
     faceSets: number[];
     colors: Vec3[];
     /** Hidden faces (slice 16 hide operators); viewport skips them. */
-    hiddenFaces?: boolean[];
+    hiddenFaces?: boolean[] | undefined;
     /** Multiresolution stack (slice 15): every subdivision level's
      * geometry + sculpt arrays; the mesh itself mirrors the sculpt
      * level. sculpt-multires.ts owns the operators. */
-    multires?: BlenderMultires;
+    multires?: BlenderMultires | undefined;
   };
   /** Paint data (slice 17): vertex groups with per-vertex weights
    * (weight paint; rigging §12 consumes them) plus colour palettes.
@@ -54,7 +54,7 @@ export interface BlenderMesh {
    * attribute serves sculpt paint and vertex paint, as in Blender.
    * Weight arrays stay aligned with vertices; paint.ts normalises
    * lengths on every operator. */
-  paint?: BlenderPaintData;
+  paint?: BlenderPaintData | undefined;
 }
 
 export interface BlenderVertexGroup {
@@ -104,10 +104,10 @@ export type CurveHandleType = 'free' | 'aligned' | 'vector' | 'auto';
 export type CurveSplineType = 'bezier' | 'nurbs' | 'poly';
 
 export interface BlenderCurvePoint {
-  id?: string;
+  id?: string | undefined;
   co: Vec3;
-  handleLeft?: Vec3;
-  handleRight?: Vec3;
+  handleLeft?: Vec3 | undefined;
+  handleRight?: Vec3 | undefined;
   handleType: CurveHandleType;
   /** Bevel radius multiplier at this point (Alt+S in Blender). */
   radius: number;
@@ -118,7 +118,7 @@ export interface BlenderCurvePoint {
 }
 
 export interface BlenderSpline {
-  id?: string;
+  id?: string | undefined;
   type: CurveSplineType;
   cyclic: boolean;
   /** NURBS order (degree + 1), 2..6. */
@@ -197,7 +197,7 @@ export interface BlenderLattice {
 export type MetaballElementType = 'ball' | 'capsule' | 'plane' | 'ellipsoid' | 'cube';
 
 export interface BlenderMetaballElement {
-  id?: string;
+  id?: string | undefined;
   type: MetaballElementType;
   co: Vec3;
   /** Element orientation, Euler XYZ radians. */

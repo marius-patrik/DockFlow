@@ -1,5 +1,6 @@
 import { TRPCError } from '@trpc/server';
 import { z } from 'zod';
+import { omitUndefined } from '../lib/omit-undefined';
 import { githubClient, mapUser, ownerRepoInput, runGithub } from './github';
 import { protectedProcedure } from './procedure';
 
@@ -95,33 +96,35 @@ export const githubAdminProcedures = {
       const octokit = await githubClient(ctx.headers, ctx.session.user.id);
       const { owner, repo, ...fields } = input;
       const { data } = await runGithub(() =>
-        octokit.rest.repos.update({
-          owner,
-          repo,
-          name: fields.name,
-          description: fields.description ?? undefined,
-          homepage: fields.homepage ?? undefined,
-          private: fields.private,
-          archived: fields.archived,
-          is_template: fields.isTemplate,
-          default_branch: fields.defaultBranch,
-          has_issues: fields.hasIssues,
-          has_projects: fields.hasProjects,
-          has_wiki: fields.hasWiki,
-          has_discussions: fields.hasDiscussions,
-          has_downloads: fields.hasDownloads,
-          allow_squash_merge: fields.allowSquashMerge,
-          allow_merge_commit: fields.allowMergeCommit,
-          allow_rebase_merge: fields.allowRebaseMerge,
-          allow_auto_merge: fields.allowAutoMerge,
-          delete_branch_on_merge: fields.deleteBranchOnMerge,
-          allow_forking: fields.allowForking,
-          web_commit_signoff_required: fields.webCommitSignoffRequired,
-          squash_merge_commit_title: fields.squashMergeCommitTitle,
-          squash_merge_commit_message: fields.squashMergeCommitMessage,
-          merge_commit_title: fields.mergeCommitTitle,
-          merge_commit_message: fields.mergeCommitMessage,
-        }),
+        octokit.rest.repos.update(
+          omitUndefined({
+            owner,
+            repo,
+            name: fields.name,
+            description: fields.description ?? undefined,
+            homepage: fields.homepage ?? undefined,
+            private: fields.private,
+            archived: fields.archived,
+            is_template: fields.isTemplate,
+            default_branch: fields.defaultBranch,
+            has_issues: fields.hasIssues,
+            has_projects: fields.hasProjects,
+            has_wiki: fields.hasWiki,
+            has_discussions: fields.hasDiscussions,
+            has_downloads: fields.hasDownloads,
+            allow_squash_merge: fields.allowSquashMerge,
+            allow_merge_commit: fields.allowMergeCommit,
+            allow_rebase_merge: fields.allowRebaseMerge,
+            allow_auto_merge: fields.allowAutoMerge,
+            delete_branch_on_merge: fields.deleteBranchOnMerge,
+            allow_forking: fields.allowForking,
+            web_commit_signoff_required: fields.webCommitSignoffRequired,
+            squash_merge_commit_title: fields.squashMergeCommitTitle,
+            squash_merge_commit_message: fields.squashMergeCommitMessage,
+            merge_commit_title: fields.mergeCommitTitle,
+            merge_commit_message: fields.mergeCommitMessage,
+          }),
+        ),
       );
       return { fullName: data.full_name, archived: data.archived, private: data.private };
     }),
@@ -338,17 +341,19 @@ export const githubAdminProcedures = {
         }),
       );
       const { data } = await runGithub(() =>
-        octokit.rest.repos.updateRepoRuleset({
-          owner: input.owner,
-          repo: input.repo,
-          ruleset_id: input.rulesetId,
-          name: current.name,
-          target: current.target,
-          enforcement: input.enforcement,
-          bypass_actors: current.bypass_actors as never,
-          conditions: current.conditions as never,
-          rules: current.rules as never,
-        }),
+        octokit.rest.repos.updateRepoRuleset(
+          omitUndefined({
+            owner: input.owner,
+            repo: input.repo,
+            ruleset_id: input.rulesetId,
+            name: current.name,
+            target: current.target === 'repository' ? undefined : current.target,
+            enforcement: input.enforcement,
+            bypass_actors: current.bypass_actors as never,
+            conditions: current.conditions as never,
+            rules: current.rules as never,
+          }),
+        ),
       );
       return { id: data.id, enforcement: data.enforcement };
     }),
@@ -411,12 +416,12 @@ export const githubAdminProcedures = {
           name: 'web',
           active: input.active,
           events: input.events,
-          config: {
+          config: omitUndefined({
             url: input.url,
             content_type: input.contentType,
             secret: input.secret || undefined,
             insecure_ssl: input.insecureSsl ? '1' : '0',
-          },
+          }),
         }),
       );
       return { id: data.id };
@@ -437,20 +442,22 @@ export const githubAdminProcedures = {
     .mutation(async ({ ctx, input }) => {
       const octokit = await githubClient(ctx.headers, ctx.session.user.id);
       const { data } = await runGithub(() =>
-        octokit.rest.repos.updateWebhook({
-          owner: input.owner,
-          repo: input.repo,
-          hook_id: input.hookId,
-          active: input.active,
-          events: input.events,
-          config: {
-            url: input.url,
-            content_type: input.contentType,
-            secret: input.secret || undefined,
-            insecure_ssl:
-              input.insecureSsl === undefined ? undefined : input.insecureSsl ? '1' : '0',
-          },
-        }),
+        octokit.rest.repos.updateWebhook(
+          omitUndefined({
+            owner: input.owner,
+            repo: input.repo,
+            hook_id: input.hookId,
+            active: input.active,
+            events: input.events,
+            config: omitUndefined({
+              url: input.url,
+              content_type: input.contentType,
+              secret: input.secret || undefined,
+              insecure_ssl:
+                input.insecureSsl === undefined ? undefined : input.insecureSsl ? '1' : '0',
+            }),
+          }),
+        ),
       );
       return { id: data.id, active: data.active };
     }),
@@ -627,24 +634,28 @@ export const githubAdminProcedures = {
         : undefined;
       if (input.create) {
         const { data } = await runGithub(() =>
-          octokit.rest.repos.createPagesSite({
-            owner: input.owner,
-            repo: input.repo,
-            build_type: input.buildType,
-            source,
-          }),
+          octokit.rest.repos.createPagesSite(
+            omitUndefined({
+              owner: input.owner,
+              repo: input.repo,
+              build_type: input.buildType,
+              source,
+            }),
+          ),
         );
         return { url: data.html_url, status: data.status };
       }
       await runGithub(() =>
-        octokit.rest.repos.updateInformationAboutPagesSite({
-          owner: input.owner,
-          repo: input.repo,
-          build_type: input.buildType,
-          source,
-          cname: input.cname ?? undefined,
-          https_enforced: input.httpsEnforced,
-        }),
+        octokit.rest.repos.updateInformationAboutPagesSite(
+          omitUndefined({
+            owner: input.owner,
+            repo: input.repo,
+            build_type: input.buildType,
+            source,
+            cname: input.cname ?? undefined,
+            https_enforced: input.httpsEnforced,
+          }),
+        ),
       );
       return { url: null, status: 'updated' };
     }),
@@ -725,13 +736,15 @@ export const githubAdminProcedures = {
     .mutation(async ({ ctx, input }) => {
       const octokit = await githubClient(ctx.headers, ctx.session.user.id);
       const { data } = await runGithub(() =>
-        octokit.rest.repos.transfer({
-          owner: input.owner,
-          repo: input.repo,
-          new_owner: input.newOwner,
-          new_name: input.newName,
-          team_ids: input.teamIds,
-        }),
+        octokit.rest.repos.transfer(
+          omitUndefined({
+            owner: input.owner,
+            repo: input.repo,
+            new_owner: input.newOwner,
+            new_name: input.newName,
+            team_ids: input.teamIds,
+          }),
+        ),
       );
       return { fullName: data.full_name };
     }),

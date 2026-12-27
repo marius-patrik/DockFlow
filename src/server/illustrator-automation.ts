@@ -701,7 +701,12 @@ export const illustratorAutomationProcedures = {
           // Run the action over every data set, one SVG per set + error log.
           const action = find();
           const zip = new JSZip();
-          const report: { dataSet: string; file?: string; error?: string; log: string[] }[] = [];
+          const report: {
+            dataSet: string;
+            file?: string | undefined;
+            error?: string | undefined;
+            log: string[];
+          }[] = [];
           for (const set of document.dataSets) {
             try {
               const applied = applyDataSet(document, set);

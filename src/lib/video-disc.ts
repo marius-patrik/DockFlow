@@ -506,7 +506,7 @@ export interface CaptureRequest {
   platform: CapturePlatform;
   device: string;
   /** Optional second input: ALSA/AVFoundation audio alongside video. */
-  audioDevice?: string;
+  audioDevice?: string | undefined;
   profile: CaptureProfile;
   durationSec: number | null;
   /** HLS playlist path (live preview) — segments land beside it. */

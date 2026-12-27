@@ -74,7 +74,7 @@ export function ChatPanel() {
   const conversationsQuery = useQuery({
     ...trpc.chat.conversations.list.queryOptions(),
     enabled,
-    placeholderData: mirror.conversations.length > 0 ? mirror.conversations : undefined,
+    ...(mirror.conversations.length > 0 ? { placeholderData: mirror.conversations } : {}),
   });
   const modelsQuery = useQuery({ ...trpc.chat.models.queryOptions(), enabled });
   const agentsQuery = useQuery({ ...trpc.acp.agents.queryOptions(), enabled });

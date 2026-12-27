@@ -27,133 +27,153 @@ export interface CurvePoint {
   y: number;
 }
 export interface GradeWheel {
-  hue?: number;
-  saturation?: number;
-  luminance?: number;
+  hue?: number | undefined;
+  saturation?: number | undefined;
+  luminance?: number | undefined;
 }
 export interface RawSettings {
-  profile?: RawProfile;
-  profileAmount?: number; // 0..200, default 100
-  whiteBalance?: WhiteBalancePreset;
-  temperature?: number; // Kelvin 2000..50000
-  tint?: number; // -150..150
-  exposure?: number; // EV -5..5
-  contrast?: number;
-  highlights?: number;
-  shadows?: number;
-  whites?: number;
-  blacks?: number;
-  texture?: number;
-  clarity?: number;
-  dehaze?: number;
-  vibrance?: number;
-  saturation?: number;
+  profile?: RawProfile | undefined;
+  profileAmount?: number | undefined; // 0..200, default 100
+  whiteBalance?: WhiteBalancePreset | undefined;
+  temperature?: number | undefined; // Kelvin 2000..50000
+  tint?: number | undefined; // -150..150
+  exposure?: number | undefined; // EV -5..5
+  contrast?: number | undefined;
+  highlights?: number | undefined;
+  shadows?: number | undefined;
+  whites?: number | undefined;
+  blacks?: number | undefined;
+  texture?: number | undefined;
+  clarity?: number | undefined;
+  dehaze?: number | undefined;
+  vibrance?: number | undefined;
+  saturation?: number | undefined;
   /** Parametric curve regions + point curves (0..255 coordinates). */
-  curveShadows?: number;
-  curveDarks?: number;
-  curveLights?: number;
-  curveHighlights?: number;
-  curvePoints?: CurvePoint[];
-  curveRed?: CurvePoint[];
-  curveGreen?: CurvePoint[];
-  curveBlue?: CurvePoint[];
+  curveShadows?: number | undefined;
+  curveDarks?: number | undefined;
+  curveLights?: number | undefined;
+  curveHighlights?: number | undefined;
+  curvePoints?: CurvePoint[] | undefined;
+  curveRed?: CurvePoint[] | undefined;
+  curveGreen?: CurvePoint[] | undefined;
+  curveBlue?: CurvePoint[] | undefined;
   /** Colour mixer: 8 ranges, each hue/saturation/luminance -100..100. */
-  colorMixer?: Partial<
-    Record<
-      'red' | 'orange' | 'yellow' | 'green' | 'aqua' | 'blue' | 'purple' | 'magenta',
-      { hue?: number; saturation?: number; luminance?: number }
-    >
-  >;
-  grading?: {
-    shadows?: GradeWheel;
-    midtones?: GradeWheel;
-    highlights?: GradeWheel;
-    global?: GradeWheel;
-    blending?: number; // 0..100
-    balance?: number; // -100..100
-  };
-  detail?: {
-    sharpenAmount?: number; // 0..150
-    sharpenRadius?: number; // 0.5..3
-    sharpenDetail?: number;
-    sharpenMasking?: number; // 0..100
-    noiseLuminance?: number; // 0..100
-    noiseColor?: number; // 0..100
-    noiseDetail?: number;
-    noiseContrast?: number;
-    noiseSmoothness?: number;
-  };
-  optics?: {
-    chromaticAberration?: boolean;
-    caRedCyan?: number; // -100..100, sub-pixel channel shift
-    caBlueYellow?: number;
-    defringePurpleAmount?: number; // 0..20
-    defringePurpleHue?: [number, number];
-    defringeGreenAmount?: number;
-    defringeGreenHue?: [number, number];
-    lensDistortion?: number; // -100..100 barrel/pincushion
-    vignetteCorrection?: number; // 0..100
-  };
-  geometry?: {
-    upright?: 'off' | 'auto' | 'level' | 'vertical' | 'full' | 'guided';
-    distortion?: number;
-    vertical?: number;
-    horizontal?: number;
-    rotate?: number; // degrees -45..45
-    scale?: number; // 50..150 %
-    aspect?: number;
-    xOffset?: number;
-    yOffset?: number;
-    constrainCrop?: boolean;
-  };
-  effects?: {
-    grainAmount?: number; // 0..100
-    grainSize?: number; // 0..100
-    grainRoughness?: number; // 0..100
-    vignetteAmount?: number; // -100..100
-    vignetteMidpoint?: number; // 0..100
-    vignetteRoundness?: number; // -100..100
-    vignetteFeather?: number; // 0..100
-    vignetteHighlights?: number; // 0..100
-  };
-  calibration?: {
-    processVersion?: number;
-    shadowTint?: number;
-    redPrimaryHue?: number;
-    redPrimarySaturation?: number;
-    greenPrimaryHue?: number;
-    greenPrimarySaturation?: number;
-    bluePrimaryHue?: number;
-    bluePrimarySaturation?: number;
-  };
-  seed?: number;
+  colorMixer?:
+    | Partial<
+        Record<
+          'red' | 'orange' | 'yellow' | 'green' | 'aqua' | 'blue' | 'purple' | 'magenta',
+          {
+            hue?: number | undefined;
+            saturation?: number | undefined;
+            luminance?: number | undefined;
+          }
+        >
+      >
+    | undefined;
+  grading?:
+    | {
+        shadows?: GradeWheel | undefined;
+        midtones?: GradeWheel | undefined;
+        highlights?: GradeWheel | undefined;
+        global?: GradeWheel | undefined;
+        blending?: number | undefined; // 0..100
+        balance?: number | undefined; // -100..100
+      }
+    | undefined;
+  detail?:
+    | {
+        sharpenAmount?: number | undefined; // 0..150
+        sharpenRadius?: number | undefined; // 0.5..3
+        sharpenDetail?: number | undefined;
+        sharpenMasking?: number | undefined; // 0..100
+        noiseLuminance?: number | undefined; // 0..100
+        noiseColor?: number | undefined; // 0..100
+        noiseDetail?: number | undefined;
+        noiseContrast?: number | undefined;
+        noiseSmoothness?: number | undefined;
+      }
+    | undefined;
+  optics?:
+    | {
+        chromaticAberration?: boolean | undefined;
+        caRedCyan?: number | undefined; // -100..100, sub-pixel channel shift
+        caBlueYellow?: number | undefined;
+        defringePurpleAmount?: number | undefined; // 0..20
+        defringePurpleHue?: [number, number] | undefined;
+        defringeGreenAmount?: number | undefined;
+        defringeGreenHue?: [number, number] | undefined;
+        lensDistortion?: number | undefined; // -100..100 barrel/pincushion
+        vignetteCorrection?: number | undefined; // 0..100
+      }
+    | undefined;
+  geometry?:
+    | {
+        upright?: 'off' | 'auto' | 'level' | 'vertical' | 'full' | 'guided' | undefined;
+        distortion?: number | undefined;
+        vertical?: number | undefined;
+        horizontal?: number | undefined;
+        rotate?: number | undefined; // degrees -45..45
+        scale?: number | undefined; // 50..150 %
+        aspect?: number | undefined;
+        xOffset?: number | undefined;
+        yOffset?: number | undefined;
+        constrainCrop?: boolean | undefined;
+      }
+    | undefined;
+  effects?:
+    | {
+        grainAmount?: number | undefined; // 0..100
+        grainSize?: number | undefined; // 0..100
+        grainRoughness?: number | undefined; // 0..100
+        vignetteAmount?: number | undefined; // -100..100
+        vignetteMidpoint?: number | undefined; // 0..100
+        vignetteRoundness?: number | undefined; // -100..100
+        vignetteFeather?: number | undefined; // 0..100
+        vignetteHighlights?: number | undefined; // 0..100
+      }
+    | undefined;
+  calibration?:
+    | {
+        processVersion?: number | undefined;
+        shadowTint?: number | undefined;
+        redPrimaryHue?: number | undefined;
+        redPrimarySaturation?: number | undefined;
+        greenPrimaryHue?: number | undefined;
+        greenPrimarySaturation?: number | undefined;
+        bluePrimaryHue?: number | undefined;
+        bluePrimarySaturation?: number | undefined;
+      }
+    | undefined;
+  seed?: number | undefined;
 }
 export interface RawMask {
-  id?: string;
-  name?: string;
+  id?: string | undefined;
+  name?: string | undefined;
   kind: 'linear' | 'radial' | 'brush' | 'color-range' | 'luminance-range';
-  mode?: 'add' | 'subtract' | 'intersect';
-  invert?: boolean;
-  feather?: number; // 0..100
+  mode?: 'add' | 'subtract' | 'intersect' | undefined;
+  invert?: boolean | undefined;
+  feather?: number | undefined; // 0..100
   /** linear: gradient from (x0,y0) to (x1,y1); radial: centre + radii. */
-  x0?: number;
-  y0?: number;
-  x1?: number;
-  y1?: number;
-  radiusX?: number;
-  radiusY?: number;
-  rotation?: number;
-  strokes?: { points: { x: number; y: number }[]; radius: number; flow?: number }[];
-  color?: { r: number; g: number; b: number };
-  range?: number; // 0..100 tolerance / luminance band width
-  luminance?: number; // 0..100 centre for luminance-range
+  x0?: number | undefined;
+  y0?: number | undefined;
+  x1?: number | undefined;
+  y1?: number | undefined;
+  radiusX?: number | undefined;
+  radiusY?: number | undefined;
+  rotation?: number | undefined;
+  strokes?:
+    | { points: { x: number; y: number }[]; radius: number; flow?: number | undefined }[]
+    | undefined;
+  color?: { r: number; g: number; b: number } | undefined;
+  range?: number | undefined; // 0..100 tolerance / luminance band width
+  luminance?: number | undefined; // 0..100 centre for luminance-range
   settings: RawSettings;
 }
 export interface RawPreset {
   id: string;
   name: string;
   settings: RawSettings;
-  builtin?: boolean;
+  builtin?: boolean | undefined;
 }
 
 export const clamp = (v: number, lo: number, hi: number) => Math.max(lo, Math.min(hi, v));

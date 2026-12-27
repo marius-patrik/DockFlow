@@ -41,7 +41,7 @@ function SheetContent({
   ...props
 }: SheetPrimitive.Popup.Props & {
   side?: 'top' | 'right' | 'bottom' | 'left';
-  showCloseButton?: boolean;
+  showCloseButton?: boolean | undefined;
 }) {
   return (
     <SheetPortal>

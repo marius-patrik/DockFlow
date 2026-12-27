@@ -24,21 +24,21 @@ export const SCULPT_MASK_BY_OPERATORS: SculptMaskByOperator[] = [
 
 export interface SculptMaskByOptions {
   /** Normal axis for byNormal (0/1/2) and minimum alignment 0..1. */
-  axis?: number;
-  threshold?: number;
+  axis?: number | undefined;
+  threshold?: number | undefined;
   /** Face-set id for byFaceSet. */
-  faceSetId?: number;
+  faceSetId?: number | undefined;
   /** Target colour for byColor; mask = closeness to it. */
-  color?: Vec3;
   /** Region for box/lasso mask (slice 18). Box defaults to the
    * top half of the unit cube; lasso is a polygon projected along
    * normal. Inside gets value (default 1), outside 0; invert swaps. */
-  min?: Vec3;
-  max?: Vec3;
-  polygon?: Vec3[];
-  normal?: Vec3;
-  invert?: boolean;
-  value?: number;
+  min?: Vec3 | undefined;
+  max?: Vec3 | undefined;
+  polygon?: Vec3[] | undefined;
+  normal?: Vec3 | undefined;
+  invert?: boolean | undefined;
+  value?: number | undefined;
+  color?: Vec3 | undefined;
 }
 
 /** Generate a mask from geometry/attributes (Blender Mask menu).

@@ -14,7 +14,7 @@ type Wall = { year: number; month: number; day: number; hour: number; minute: nu
 /* ── Zones ─────────────────────────────────────────────── */
 
 const formatters = new Map<string, Intl.DateTimeFormat>();
-function fmt(timeZone?: string) {
+function fmt(timeZone?: string | undefined) {
   const key = timeZone ?? '';
   let f = formatters.get(key);
   if (!f) {
@@ -39,7 +39,7 @@ const WEEKDAY = { Sun: 0, Mon: 1, Tue: 2, Wed: 3, Thu: 4, Fri: 5, Sat: 6 } as Re
 >;
 
 /** The wall clock at an instant in a zone. */
-export function wallAt(epoch: number, timeZone?: string) {
+export function wallAt(epoch: number, timeZone?: string | undefined) {
   const p: Record<string, string> = {};
   for (const part of fmt(timeZone).formatToParts(new Date(epoch))) p[part.type] = part.value;
   return {
@@ -54,7 +54,7 @@ export function wallAt(epoch: number, timeZone?: string) {
 }
 
 /** The instant a wall-clock time happens in a zone (the earlier one when clocks go back). */
-export function fromWall(w: Wall, timeZone?: string) {
+export function fromWall(w: Wall, timeZone?: string | undefined) {
   const guess = Date.UTC(w.year, w.month - 1, w.day, w.hour, w.minute);
   const off = (t: number) => {
     const a = wallAt(t, timeZone);
@@ -147,7 +147,7 @@ export function formatTimeRange(
     timeZone,
     hour12 = false,
     compact = false,
-  }: { now?: Date; timeZone?: string; hour12?: boolean; compact?: boolean } = {},
+  }: { now?: Date | undefined; timeZone?: string | undefined; hour12?: boolean | undefined; compact?: boolean | undefined } = {},
 ) {
   const time = (w: { hour: number; minute: number }) =>
     hour12
@@ -340,7 +340,7 @@ function readMoment(
 /** Reads a typed range, or null. */
 export function parseTimeRange(
   input: string,
-  { now = new Date(), timeZone }: { now?: Date; timeZone?: string } = {},
+  { now = new Date(), timeZone }: { now?: Date | undefined; timeZone?: string | undefined } = {},
 ): TimeRange | null {
   const t = input.toLowerCase().trim().replace(/\s+/g, ' ').replace(/[–—]/g, '-');
   if (!t) return null;

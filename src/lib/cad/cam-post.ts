@@ -210,11 +210,11 @@ export function simulateCamToolpaths(input: {
 }
 
 export interface CamPostOptions {
-  postId?: CadCamPostId;
-  programNumber?: number;
-  comments?: boolean;
-  toolChange?: 'auto' | 'manual' | 'none';
-  coolant?: boolean;
+  postId?: CadCamPostId | undefined;
+  programNumber?: number | undefined;
+  comments?: boolean | undefined;
+  toolChange?: 'auto' | 'manual' | 'none' | undefined;
+  coolant?: boolean | undefined;
 }
 
 const fmt = (v: number) => {

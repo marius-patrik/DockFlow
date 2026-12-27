@@ -22,7 +22,7 @@ export interface MonolithFooterProps {
   /** One short line about the product. */
   tagline?: string | undefined;
   /** A contact link under the tagline, e.g. an email address. */
-  contact?: MonolithLink;
+  contact?: MonolithLink | undefined;
   /** Link columns. */
   columns?: MonolithColumn[];
   /** "auto" follows the theme; "dark" keeps a dark plate on light pages too. */

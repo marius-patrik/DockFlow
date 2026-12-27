@@ -23,6 +23,7 @@ import {
   type ShapedGlyph,
   wrapText,
 } from '../lib/illustrator/text';
+import { omitUndefined } from '../lib/omit-undefined';
 
 export interface FontFamily {
   family: string;
@@ -291,15 +292,19 @@ export async function layoutTextNode(doc: VectorDocument, node: TextNode): Promi
 
   if (mode === 'path' && node.pathSubpaths?.length) {
     const { glyphs } = await shapeRun(node.text.replace(/\n/g, ' '), character, paragraph);
-    const placed = placeGlyphsOnPath(glyphs, node.pathSubpaths, {
-      origin: { x: node.x, y: node.y },
-      fontSize: size,
-      effect: node.pathEffect,
-      flip: node.pathFlip,
-      startOffset: node.pathStartOffset,
-      align:
-        paragraph.align === 'center' ? 'center' : paragraph.align === 'right' ? 'right' : 'left',
-    });
+    const placed = placeGlyphsOnPath(
+      glyphs,
+      node.pathSubpaths,
+      omitUndefined({
+        origin: { x: node.x, y: node.y },
+        fontSize: size,
+        effect: node.pathEffect,
+        flip: node.pathFlip,
+        startOffset: node.pathStartOffset,
+        align:
+          paragraph.align === 'center' ? 'center' : paragraph.align === 'right' ? 'right' : 'left',
+      }),
+    );
     return {
       glyphSubpaths: placed.subpaths,
       lines: [{ text: node.text, width: glyphs.reduce((s, g) => s + g.advance, 0) * size }],
@@ -332,12 +337,12 @@ export async function layoutTextNode(doc: VectorDocument, node: TextNode): Promi
     node.text,
     syncMeasure,
     (_p, first) => Math.max(10, frameWidth - indentFor(first)),
-    {
+    omitUndefined({
       hyphenate: paragraph.hyphenate,
       language: paragraph.language,
       maxLines:
         mode === 'area' && node.height ? Math.max(1, Math.floor(node.height / leading)) : undefined,
-    },
+    }),
   );
   const subpaths: Subpath[] = [];
   let yPts = mode === 'area' ? leading : 0; // baseline, points below origin

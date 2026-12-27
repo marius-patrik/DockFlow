@@ -17,20 +17,22 @@ import { assertUpstreamUrlAllowed, type UpstreamPolicy } from './upstream-url';
  */
 
 export interface UpstreamFetchOptions {
-  method?: string;
-  headers?: [string, string][];
-  body?: ArrayBuffer | Uint8Array | null;
+  method?: string | undefined;
+  headers?: [string, string][] | undefined;
+  body?: ArrayBuffer | Uint8Array | null | undefined;
   /** SSRF policy for every hop (default: public destinations only). */
-  policy?: UpstreamPolicy;
+  policy?: UpstreamPolicy | undefined;
   /** Response body cap in bytes (default 64 MB). */
-  maxBytes?: number;
-  maxRedirects?: number;
-  timeoutMs?: number;
-  signal?: AbortSignal;
+  maxBytes?: number | undefined;
+  maxRedirects?: number | undefined;
+  timeoutMs?: number | undefined;
+  signal?: AbortSignal | undefined;
   /** Explicit egress proxy (Bun fetch option), when env has none. */
-  proxy?: string;
+  proxy?: string | undefined;
   /** Return a synthetic response instead of fetching (ad blocklist). */
-  intercept?: (url: URL) => { status: number; statusText: string; body: string } | null;
+  intercept?:
+    | (((url: URL) => { status: number; statusText: string; body: string } | null) | undefined)
+    | undefined;
 }
 
 export interface UpstreamFetchResult {

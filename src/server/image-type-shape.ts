@@ -23,25 +23,25 @@ export interface TextParams {
   x: number;
   y: number;
   /** Paragraph box; absent/0 width = point type (no wrap). */
-  boxWidth?: number;
-  boxHeight?: number;
+  boxWidth?: number | undefined;
+  boxHeight?: number | undefined;
   fontFamily: string;
   fontSize: number;
   color: Rgb;
-  bold?: boolean;
-  italic?: boolean;
-  align?: 'left' | 'center' | 'right' | 'justify';
+  bold?: boolean | undefined;
+  italic?: boolean | undefined;
+  align?: 'left' | 'center' | 'right' | 'justify' | undefined;
   /** Line height multiple of fontSize; 0/absent = 1.2. */
-  lineHeight?: number;
+  lineHeight?: number | undefined;
   /** Extra advance per character, px. */
-  letterSpacing?: number;
-  underline?: boolean;
-  strikethrough?: boolean;
-  caps?: 'none' | 'all' | 'small' | 'title';
-  vertical?: boolean;
-  warp?: { style: WarpStyle; bend: number };
+  letterSpacing?: number | undefined;
+  underline?: boolean | undefined;
+  strikethrough?: boolean | undefined;
+  caps?: 'none' | 'all' | 'small' | 'title' | undefined;
+  vertical?: boolean | undefined;
+  warp?: { style: WarpStyle; bend: number } | undefined;
   /** OpenType feature tags forced on, e.g. ['liga','frac','smcp']. */
-  features?: string[];
+  features?: string[] | undefined;
 }
 export type ShapeKind =
   'rect' | 'rounded-rect' | 'ellipse' | 'polygon' | 'star' | 'line' | 'custom-path';
@@ -49,10 +49,10 @@ export interface PathPoint {
   x: number;
   y: number;
   /** Bezier handles (absolute); absent = straight segment. */
-  inX?: number;
-  inY?: number;
-  outX?: number;
-  outY?: number;
+  inX?: number | undefined;
+  inY?: number | undefined;
+  outX?: number | undefined;
+  outY?: number | undefined;
 }
 export interface ShapeParams {
   shape: ShapeKind;
@@ -60,15 +60,29 @@ export interface ShapeParams {
   y: number;
   width: number;
   height: number;
-  radius?: number;
-  sides?: number;
-  points?: number;
-  innerRadius?: number; // 0..1 of outer, star
-  path?: PathPoint[];
-  closed?: boolean;
-  fill?: { type: 'solid' | 'gradient' | 'none'; color: Rgb; colorB?: Rgb; angle?: number };
-  stroke?: { color: Rgb; width: number; dash?: number[]; align?: 'inside' | 'center' | 'outside' };
-  rotation?: number;
+  radius?: number | undefined;
+  sides?: number | undefined;
+  points?: number | undefined;
+  innerRadius?: number | undefined; // 0..1 of outer, star
+  path?: PathPoint[] | undefined;
+  closed?: boolean | undefined;
+  fill?:
+    | {
+        type: 'solid' | 'gradient' | 'none';
+        color: Rgb;
+        colorB?: Rgb | undefined;
+        angle?: number | undefined;
+      }
+    | undefined;
+  stroke?:
+    | {
+        color: Rgb;
+        width: number;
+        dash?: number[] | undefined;
+        align?: 'inside' | 'center' | 'outside' | undefined;
+      }
+    | undefined;
+  rotation?: number | undefined;
 }
 export interface FrameParams {
   shape: 'rect' | 'ellipse' | 'rounded-rect';
@@ -76,13 +90,13 @@ export interface FrameParams {
   y: number;
   width: number;
   height: number;
-  radius?: number;
+  radius?: number | undefined;
   /** Placed image (data) + placement inside the frame. */
-  imagePngBase64?: string;
-  fit?: 'cover' | 'contain' | 'fill';
-  offsetX?: number;
-  offsetY?: number;
-  scale?: number;
+  imagePngBase64?: string | undefined;
+  fit?: 'cover' | 'contain' | 'fill' | undefined;
+  offsetX?: number | undefined;
+  offsetY?: number | undefined;
+  scale?: number | undefined;
 }
 export interface WorkPath {
   id: string;
@@ -415,7 +429,7 @@ export async function renderFrameLayer(doc: ImageDocument, params: FrameParams):
 export async function renderPathLayer(
   doc: ImageDocument,
   path: WorkPath,
-  style: { stroke?: { color: Rgb; width: number }; fill?: Rgb },
+  style: { stroke?: { color: Rgb; width: number } | undefined; fill?: Rgb | undefined },
 ): Promise<string> {
   const d = pathData(path.points, path.closed);
   const fill = style.fill ? css(style.fill) : 'none';

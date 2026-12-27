@@ -341,8 +341,8 @@ export type JobKind =
 export interface OutputJob {
   name: string;
   kinds: JobKind[];
-  preset?: FabPresetId;
-  directory?: string;
+  preset?: FabPresetId | undefined;
+  directory?: string | undefined;
 }
 export const BUILTIN_JOBS: OutputJob[] = [
   { name: 'Fabrication (JLCPCB)', kinds: ['fab'], preset: 'jlcpcb', directory: 'fab' },

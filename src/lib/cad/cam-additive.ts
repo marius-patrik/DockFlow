@@ -100,7 +100,7 @@ export const ADDITIVE_MACHINES: AdditiveMachine[] = [
 export interface AdditiveShape {
   kind: 'box' | 'cylinder' | 'sphere' | 'heightfield';
   sizeMm: Vec3;
-  surface?: CadCamSurface;
+  surface?: CadCamSurface | undefined;
 }
 
 /** Sampled surface points with outward normals for orientation scoring. */
@@ -215,7 +215,7 @@ export interface OrientationCandidate {
 export function additiveOrientationCandidates(input: {
   machine: AdditiveMachine;
   shape: AdditiveShape;
-  supportAngleDeg?: number;
+  supportAngleDeg?: number | undefined;
 }): OrientationCandidate[] {
   const samples = shapeSamples(input.shape);
   const centre: Vec3 = [
@@ -440,10 +440,10 @@ function meshObjectXml(
 export function additiveBuild(input: {
   machineId: string;
   shape: AdditiveShape;
-  materialId?: string;
-  layerHeightMm?: number;
-  orientationId?: string;
-  supportAngleDeg?: number;
+  materialId?: string | undefined;
+  layerHeightMm?: number | undefined;
+  orientationId?: string | undefined;
+  supportAngleDeg?: number | undefined;
 }): AdditiveBuildResult {
   const machine =
     ADDITIVE_MACHINES.find((entry) => entry.id === input.machineId) ?? ADDITIVE_MACHINES[0];
@@ -667,7 +667,7 @@ export function cuttingToolpath(input: {
   process: CuttingProcess;
   materialId: string;
   thicknessMm: number;
-  profiles: Array<{ geometry: CadCamGeometry; hole?: boolean }>;
+  profiles: Array<{ geometry: CadCamGeometry; hole?: boolean | undefined }>;
 }): CuttingResult {
   const params = cuttingParameters(input.process, input.materialId, input.thicknessMm);
   const warnings: string[] = [];
@@ -776,11 +776,11 @@ export function cuttingToolpath(input: {
 
 export interface NestingPart {
   id: string;
-  name?: string;
+  name?: string | undefined;
   widthMm: number;
   heightMm: number;
-  quantity?: number;
-  allowRotate?: boolean;
+  quantity?: number | undefined;
+  allowRotate?: boolean | undefined;
 }
 
 export interface NestingResult {
@@ -805,8 +805,8 @@ export function nestParts(input: {
   parts: NestingPart[];
   sheetWidthMm: number;
   sheetHeightMm: number;
-  spacingMm?: number;
-  marginMm?: number;
+  spacingMm?: number | undefined;
+  marginMm?: number | undefined;
 }): NestingResult {
   const spacing = clamp(input.spacingMm ?? 3, 0, 100);
   const margin = clamp(input.marginMm ?? 5, 0, 100);
@@ -893,7 +893,7 @@ export function inspectionDeviation(input: {
   bounds: { minX: number; minY: number; maxX: number; maxY: number };
   baseZMm: number;
   measuredPoints: Vec3[];
-  toleranceMm?: number;
+  toleranceMm?: number | undefined;
 }): InspectionResult {
   const tolerance = clamp(input.toleranceMm ?? 0.1, 0.001, 10);
   const op = {
@@ -960,7 +960,7 @@ export function stockVerification(input: {
   result: CadCamResult;
   stockBounds: CadCamBounds;
   surface: CadCamSurface;
-  toolDiameterMm?: number;
+  toolDiameterMm?: number | undefined;
 }): Array<{
   operationId: string;
   name: string;

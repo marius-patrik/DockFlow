@@ -401,9 +401,9 @@ export interface DocumentStateData {
 // ---------------------------------------------------------------------------
 
 export interface OpenDocumentDetail {
-  path?: string;
-  url?: string;
-  template?: DocumentTemplateId;
+  path?: string | undefined;
+  url?: string | undefined;
+  template?: DocumentTemplateId | undefined;
 }
 
 let pendingSource: { source: DocumentSource; at: number } | null = null;

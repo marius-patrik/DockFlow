@@ -26,6 +26,7 @@ import {
   TECHNICAL_LAYERS,
   validateBoardDesignSetup,
 } from '../lib/kicad/board-setup';
+import { omitUndefined } from '../lib/omit-undefined';
 import { boardInput, toBoard } from './kicad-board-input';
 import { protectedProcedure, t } from './procedure';
 
@@ -189,7 +190,7 @@ export const kicadSetupRouter = t.router({
       }),
     )
     .mutation(({ input }) => {
-      const markers = runDrcFull(toBoard(input.board), toSetup(input.setup), input);
+      const markers = runDrcFull(toBoard(input.board), toSetup(input.setup), omitUndefined(input));
       return { markers, ...(input.report ? { report: drcReport(markers, input.report) } : {}) };
     }),
   statistics: protectedProcedure.input(z.object({ board: boardInput })).mutation(({ input }) => {

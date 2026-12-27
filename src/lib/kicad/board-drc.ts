@@ -25,8 +25,10 @@ import {
 } from './board-setup';
 
 export interface DrcOptions {
-  severities?: Record<string, 'error' | 'warning' | 'ignore'>;
-  exclusions?: Array<{ rule: string; message?: string; comment?: string }>;
+  severities?: Record<string, 'error' | 'warning' | 'ignore'> | undefined;
+  exclusions?:
+    | Array<{ rule: string; message?: string | undefined; comment?: string | undefined }>
+    | undefined;
 }
 
 const segmentGap = (a: Board['tracks'][number], b: Board['tracks'][number]): number =>

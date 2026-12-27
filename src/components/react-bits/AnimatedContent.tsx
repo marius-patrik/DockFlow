@@ -3,6 +3,7 @@
 import { useEffect, useLayoutEffect, useRef, type CSSProperties, type HTMLAttributes, type ReactNode } from 'react';
 import { gsap } from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
+import { omitUndefined } from '../../lib/omit-undefined';
 
 gsap.registerPlugin(ScrollTrigger);
 
@@ -197,19 +198,21 @@ const AnimatedContent = ({
         return;
       }
 
-      ScrollTrigger.create({
-        trigger: el,
-        scroller,
-        start,
-        once,
-        onEnter: () => tl.play(),
-        onLeaveBack: once
-          ? undefined
-          : () => {
-              if (mask) gsap.set(targets, { maskImage: mask, webkitMaskImage: mask });
-              tl.reverse();
-            }
-      });
+      ScrollTrigger.create(
+        omitUndefined({
+          trigger: el,
+          scroller,
+          start,
+          once,
+          onEnter: () => tl.play(),
+          onLeaveBack: once
+            ? undefined
+            : () => {
+                if (mask) gsap.set(targets, { maskImage: mask, webkitMaskImage: mask });
+                tl.reverse();
+              }
+        })
+      );
     }, el);
 
     return () => ctx.revert();

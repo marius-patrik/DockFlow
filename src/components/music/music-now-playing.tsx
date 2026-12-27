@@ -37,12 +37,12 @@ import {
 } from '@/lib/music-visualizer';
 
 export interface NowPlayingTrack {
-  trackId?: number | null;
+  trackId?: number | null | undefined;
   title: string;
   artist: string;
-  album?: string;
-  artworkUrl?: string | null;
-  live?: boolean;
+  album?: string | undefined;
+  artworkUrl?: string | null | undefined;
+  live?: boolean | undefined;
 }
 
 interface Props {

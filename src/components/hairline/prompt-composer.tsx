@@ -26,30 +26,30 @@ export type ComposerStatus = 'ready' | 'submitted' | 'streaming' | 'error';
 
 export interface PromptComposerProps
   extends Omit<React.FormHTMLAttributes<HTMLFormElement>, 'onSubmit' | 'defaultValue'> {
-  value?: string;
-  defaultValue?: string;
-  onValueChange?: (value: string) => void;
+  value?: string | undefined;
+  defaultValue?: string | undefined;
+  onValueChange?: (((value: string) => void)) | undefined;
   onSubmit: (value: string) => void;
-  onStop?: () => void;
+  onStop?: (() => void) | undefined;
   /** Pass useChat's status straight through. */
-  status?: ComposerStatus;
-  placeholder?: string;
-  disabled?: boolean;
+  status?: ComposerStatus | undefined;
+  placeholder?: string | undefined;
+  disabled?: boolean | undefined;
   /** Shown above the input while disabled, e.g. "You've reached today's limit." */
-  disabledReason?: React.ReactNode;
+  disabledReason?: React.ReactNode | undefined;
   /** Enables the paperclip, paste and drop. */
-  onFilesSelected?: (files: File[]) => void;
-  accept?: string;
+  onFilesSelected?: (((files: File[]) => void)) | undefined;
+  accept?: string | undefined;
   /** Attachment chips, shown above the text. */
-  attachments?: React.ReactNode;
+  attachments?: React.ReactNode | undefined;
   /** Controls at the bottom left, e.g. a mode switcher. */
-  toolbar?: React.ReactNode;
+  toolbar?: React.ReactNode | undefined;
   /** Attach button glyph (default paperclip). */
-  attachIcon?: React.ReactNode;
-  maxLength?: number;
+  attachIcon?: React.ReactNode | undefined;
+  maxLength?: number | undefined;
   /** Allow sending with no text, e.g. when files are attached. */
-  allowEmpty?: boolean;
-  autoFocus?: boolean;
+  allowEmpty?: boolean | undefined;
+  autoFocus?: boolean | undefined;
 }
 
 const FOCUS = 'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/40';

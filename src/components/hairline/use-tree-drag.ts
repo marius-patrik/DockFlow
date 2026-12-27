@@ -60,7 +60,7 @@ type Options = {
   /** Put back (refused, or dropped where it was). Called once the copy is home. */
   onCancel: (id: string, refused: string | null) => void;
   reduced: boolean;
-  disabled?: boolean;
+  disabled?: boolean | undefined;
 };
 
 const EASE = 'cubic-bezier(0.16,1,0.3,1)';

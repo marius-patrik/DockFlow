@@ -68,9 +68,9 @@ export function autoFitColumnWidthPx(spec: InsertTableSpec): number | null {
 }
 
 export interface BuildTableOptions {
-  headerRow?: boolean;
-  autoFit?: TableAutoFit;
-  fixedColumnWidthCm?: number;
+  headerRow?: boolean | undefined;
+  autoFit?: TableAutoFit | undefined;
+  fixedColumnWidthCm?: number | undefined;
 }
 
 /** Table block from a text matrix; ragged rows pad with empty cells. */
@@ -145,7 +145,7 @@ function splitCommaLine(line: string): string[] {
 export function textToTableRows(
   text: string,
   separator: TableSeparator,
-  other?: string,
+  other?: string | undefined,
 ): string[][] {
   const lines = text
     .replace(/\r\n?/g, '\n')
@@ -164,9 +164,9 @@ export function textToTableRows(
 }
 
 interface AnyNode {
-  type?: string;
-  text?: string;
-  content?: AnyNode[];
+  type?: string | undefined;
+  text?: string | undefined;
+  content?: AnyNode[] | undefined;
 }
 
 function nodeText(node: AnyNode): string {
@@ -183,7 +183,7 @@ function csvCell(text: string): string {
 export function tableBlockToText(
   block: AnyNode,
   separator: TableSeparator,
-  other?: string,
+  other?: string | undefined,
 ): string {
   const rows = (block.content ?? []).filter((row) => row.type === 'tableRow');
   const matrix = rows.map((row) =>
@@ -214,11 +214,11 @@ export const QUICK_TABLES: QuickTable[] = [
 ];
 
 export interface QuickTableParams {
-  year?: number;
-  month?: number; // 1-12
+  year?: number | undefined;
+  month?: number | undefined; // 1-12
   /** Monday-first weekday header for the calendar. */
-  weekdayLabels?: string[];
-  monthLabel?: string;
+  weekdayLabels?: string[] | undefined;
+  monthLabel?: string | undefined;
 }
 
 const DEFAULT_WEEKDAYS = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'];

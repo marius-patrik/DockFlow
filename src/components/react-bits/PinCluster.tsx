@@ -175,7 +175,7 @@ export default function PinCluster({
             onClick={() => shift(!active)}
             initial={false}
             animate={{ width: active ? 32 : 68 + Math.min(3, pins.length) * 17, height: active ? 32 : 46 }}
-            whileTap={disabled || reduced ? undefined : { scale: 0.93 }}
+            {...(disabled || reduced ? {} : { whileTap: { scale: 0.93 } })}
             transition={spring}
             style={{ background: surfaceColor }}
           >
@@ -252,7 +252,7 @@ export default function PinCluster({
                       scale: !active ? 0.5 : hot ? 1.13 : 1
                     }}
                     transition={{ ...transition, scale: spring }}
-                    whileTap={reduced || disabled ? undefined : { scale: 0.94 }}
+                    {...(reduced || disabled ? {} : { whileTap: { scale: 0.94 } })}
                     style={{
                       background: paint(pin),
                       width: pinSize,

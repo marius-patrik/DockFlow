@@ -1,6 +1,6 @@
 'use client';
 import { useState, useRef, useId, useEffect, type CSSProperties } from 'react';
-import { motion, AnimatePresence, LayoutGroup, useReducedMotion } from 'motion/react';
+import { motion, AnimatePresence, LayoutGroup, useReducedMotion, type MotionStyle } from 'motion/react';
 import { HugeiconsIcon } from '@hugeicons/react';
 import {
   AtIcon,
@@ -118,7 +118,7 @@ export default function MentionDeck({
   const badge = (item: Mention, compact: boolean) => (
     <motion.span
       className="flex justify-center items-center shrink-0 text-[10px] font-semibold tracking-[-.03em] [color:color-mix(in_srgb,var(--md-tint)_48%,currentColor)] [background:color-mix(in_srgb,var(--md-tint)_17%,var(--md-bg))]"
-      layoutId={reduce ? undefined : 'mention-' + item.id}
+      {...(reduce ? {} : { layoutId: 'mention-' + item.id })}
       transition={{ duration: speed, ease: [0.22, 1, 0.36, 1] }}
       aria-hidden="true"
       style={
@@ -127,7 +127,7 @@ export default function MentionDeck({
           height: compact ? 24 : 30,
           borderRadius: item.type === 'person' ? 99 : compact ? 7 : 9,
           '--md-tint': item.color || accent
-        } as CSSProperties
+        } as MotionStyle
       }
     >
       {item.type === 'person' ? (
@@ -172,7 +172,7 @@ export default function MentionDeck({
               onClick={() => update(item, true)}
               layout={reduce ? false : 'position'}
               initial={false}
-              whileTap={reduce ? undefined : { scale: 0.96 }}
+              {...(reduce ? {} : { whileTap: { scale: 0.96 } })}
               transition={{ duration: speed }}
             >
               {badge(item, true)}
@@ -300,7 +300,7 @@ export default function MentionDeck({
                     <motion.span
                       aria-hidden="true"
                       className="absolute inset-0 [z-index:-1] pointer-events-none [background:color-mix(in_srgb,currentColor_8%,transparent)] rounded-[max(6px,calc(var(--md-radius)_-_6px))]"
-                      layoutId={reduce ? undefined : 'selection'}
+                      {...(reduce ? {} : { layoutId: 'selection' })}
                       transition={{ type: 'spring', stiffness: 630, damping: 43 }}
                     />
                   )}

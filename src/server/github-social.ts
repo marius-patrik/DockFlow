@@ -1,4 +1,5 @@
 import { z } from 'zod';
+import { omitUndefined } from '../lib/omit-undefined';
 import { githubClient, mapUser, ownerRepoInput, pageInput, runGithub } from './github';
 import { protectedProcedure } from './procedure';
 
@@ -313,13 +314,15 @@ export const githubSocialProcedures = {
     .mutation(async ({ ctx, input }) => {
       const octokit = await githubClient(ctx.headers, ctx.session.user.id);
       const { data } = await runGithub(() =>
-        octokit.rest.repos.createFork({
-          owner: input.owner,
-          repo: input.repo,
-          organization: input.organization,
-          name: input.name,
-          default_branch_only: input.defaultBranchOnly,
-        }),
+        octokit.rest.repos.createFork(
+          omitUndefined({
+            owner: input.owner,
+            repo: input.repo,
+            organization: input.organization,
+            name: input.name,
+            default_branch_only: input.defaultBranchOnly,
+          }),
+        ),
       );
       return { fullName: data.full_name, url: data.html_url };
     }),
@@ -348,8 +351,8 @@ export const githubSocialProcedures = {
       };
       const { data } = await runGithub(() =>
         input.org
-          ? octokit.rest.repos.createInOrg({ org: input.org, ...body })
-          : octokit.rest.repos.createForAuthenticatedUser(body),
+          ? octokit.rest.repos.createInOrg(omitUndefined({ org: input.org, ...body }))
+          : octokit.rest.repos.createForAuthenticatedUser(omitUndefined(body)),
       );
       return { fullName: data.full_name, url: data.html_url };
     }),

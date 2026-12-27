@@ -1030,7 +1030,7 @@ export class TactileCreatureEngine {
   private mood: CreatureMood;
   private reduced: boolean;
   private darkBg = false;
-  private onPokeAnnoyed?: () => void;
+  private onPokeAnnoyed?: (() => void) | undefined;
 
   private fullnessSpring: LocalSpring;
   private compactSqSpring = new LocalSpring(0, 140, 15);

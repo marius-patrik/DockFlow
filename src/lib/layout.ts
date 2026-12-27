@@ -922,7 +922,7 @@ const KNOWN_COMPONENTS = new Set<string>([
 
 type SerializedNode = {
   type?: string;
-  data?: unknown;
+  data?: unknown | undefined;
   [key: string]: unknown;
 };
 
@@ -934,10 +934,14 @@ type SerializedNode = {
 function pruneSerializedLayout(layout: unknown): SerializedDockview | null {
   if (!layout || typeof layout !== 'object') return null;
   const source = structuredClone(layout) as {
-    grid?: { root?: SerializedNode };
+    grid?: { root?: SerializedNode } | undefined;
     panels?: Record<string, { contentComponent?: string }>;
-    floatingGroups?: Array<{ data?: SerializedNode; grid?: unknown; position?: unknown }>;
-    popoutGroups?: Array<{ data?: SerializedNode; grid?: unknown }>;
+    floatingGroups?: Array<{
+      data?: SerializedNode | undefined;
+      grid?: unknown | undefined;
+      position?: unknown | undefined;
+    }>;
+    popoutGroups?: Array<{ data?: SerializedNode | undefined; grid?: unknown | undefined }>;
     /** Secondary area: serialized edge group(s), group.views = panel ids. */
     edgeGroups?: Record<
       string,
@@ -1083,7 +1087,7 @@ function migrateFloatingCoords(layout: SerializedDockview) {
   if (!card) return;
   const groups = (
     layout as unknown as {
-      floatingGroups?: Array<{ position?: Record<string, unknown> }>;
+      floatingGroups?: Array<{ position?: Record<string, unknown> | undefined }>;
     }
   ).floatingGroups;
   for (const group of groups ?? []) {
@@ -1167,7 +1171,10 @@ export function retitlePanels() {
   }
 }
 
-function addPanel(id: PanelId, position?: Parameters<DockviewApi['addPanel']>[0]['position']) {
+function addPanel(
+  id: PanelId,
+  position?: Parameters<DockviewApi['addPanel']>[0]['position'] | undefined,
+) {
   if (!api) return undefined;
   return api.addPanel({
     id,

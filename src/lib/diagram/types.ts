@@ -58,25 +58,25 @@ export interface DiagramNode {
   y: number;
   width: number;
   height: number;
-  parentId?: string;
-  fill?: string;
-  stroke?: string;
-  textColor?: string;
-  fontSize?: number;
+  parentId?: string | undefined;
+  fill?: string | undefined;
+  stroke?: string | undefined;
+  textColor?: string | undefined;
+  fontSize?: number | undefined;
 }
 
 export interface DiagramEdge {
   id: string;
   source: string;
   target: string;
-  label?: string;
+  label?: string | undefined;
   line: EdgeLine;
   arrow: ArrowKind;
   routing: EdgeRouting;
-  stroke?: string;
-  strokeWidth?: number;
-  sourceHandle?: string;
-  targetHandle?: string;
+  stroke?: string | undefined;
+  strokeWidth?: number | undefined;
+  sourceHandle?: string | undefined;
+  targetHandle?: string | undefined;
 }
 
 export interface VisualModel {

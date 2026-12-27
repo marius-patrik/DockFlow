@@ -340,7 +340,7 @@ interface GenerativeJob {
   done: number;
   total: number;
   outcomes: CadGenerativeOutcome[];
-  error?: string;
+  error?: string | undefined;
   cancelRequested: boolean;
 }
 const generativeJobs = new Map<string, GenerativeJob>();
@@ -418,7 +418,7 @@ interface CamJob {
   done: number;
   total: number;
   result: CadCamResult | null;
-  error?: string;
+  error?: string | undefined;
   cancelRequested: boolean;
 }
 const camJobs = new Map<string, CamJob>();

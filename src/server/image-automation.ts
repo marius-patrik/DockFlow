@@ -45,7 +45,7 @@ export const docSummary = (doc: ImageDocument): DocSummary => ({
 export interface PlayResult {
   doc: ImageDocument;
   log: string[];
-  stoppedAt?: string;
+  stoppedAt?: string | undefined;
   warnings: string[];
 }
 
@@ -56,7 +56,11 @@ export async function playAction(
   doc: ImageDocument,
   sets: ActionSet[],
   actionId: string,
-  options: { mode?: PlaybackMode; pauseMs?: number; confirmStops?: boolean } = {},
+  options: {
+    mode?: PlaybackMode | undefined;
+    pauseMs?: number | undefined;
+    confirmStops?: boolean | undefined;
+  } = {},
 ): Promise<PlayResult> {
   const plan = playbackPlan(sets, actionId, docSummary(doc), options);
   const log: string[] = [];
@@ -312,7 +316,7 @@ export async function runImageScript(doc: ImageDocument, script: string): Promis
 export async function runPlugin(
   doc: ImageDocument,
   plugin: PluginManifest,
-): Promise<{ doc: ImageDocument; log: string[]; exportFormat?: string }> {
+): Promise<{ doc: ImageDocument; log: string[]; exportFormat?: string | undefined }> {
   const log: string[] = [`Plugin ${plugin.name} ${plugin.version} (${plugin.kind})`];
   if (plugin.kind === 'file-format') return { doc, log, exportFormat: plugin.format };
   if (plugin.kind === 'panel') {
@@ -339,7 +343,12 @@ async function thumbnail(doc: ImageDocument, width: number, height: number): Pro
 
 export async function contactSheet(
   docs: ImageDocument[],
-  options: { columns?: number; labels?: boolean; pageWidth?: number; pageHeight?: number } = {},
+  options: {
+    columns?: number | undefined;
+    labels?: boolean | undefined;
+    pageWidth?: number | undefined;
+    pageHeight?: number | undefined;
+  } = {},
 ): Promise<Buffer> {
   const layout = contactSheetLayout(docs.length, options);
   const composites: sharp.OverlayOptions[] = [];

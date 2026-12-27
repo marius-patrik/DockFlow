@@ -50,9 +50,9 @@ export type ContextTargetType =
 export interface ContextTarget {
   type: ContextTargetType;
   /** Human label for the menu header (file name, tab title, …). */
-  label?: string;
+  label?: string | undefined;
   /** Dockview panel id this target belongs to, when known. */
-  panelId?: string;
+  panelId?: string | undefined;
   payload: Record<string, string>;
   element: HTMLElement | null;
   /**
@@ -61,7 +61,7 @@ export interface ContextTarget {
    * Configure… / Remove element context actions on every shell element,
    * whatever inner target (file, input, …) was clicked.
    */
-  shellElement?: { elementId: string; instanceId?: string; region?: string };
+  shellElement?: { elementId: string; instanceId?: string | undefined; region?: string | undefined } | undefined;
 }
 
 export type ContextActionProvider = (target: ContextTarget) => ToolbarAction[] | null;

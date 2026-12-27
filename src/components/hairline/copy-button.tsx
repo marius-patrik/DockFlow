@@ -40,7 +40,7 @@ export interface CopyButtonProps
   /** Show the label beside the icon. Defaults to false (icon only). */
   showLabel?: boolean;
   /** How long "Copied" stays before it returns to idle (ms). */
-  timeoutMs?: number;
+  timeoutMs?: number | undefined;
   variant?: 'secondary' | 'outline' | 'ghost';
   /** xs 24px, sm 28px, md 36px tall. */
   size?: 'xs' | 'sm' | 'md';

@@ -29,7 +29,7 @@ export interface LatticeLoaderProps {
   errorLabel?: string;
   status?: LatticeStatus;
   pattern?: LatticePatternName | LatticePattern;
-  grid?: LatticeGrid;
+  grid?: LatticeGrid | undefined;
   shape?: 'square' | 'round';
   color?: string;
   doneColor?: string;

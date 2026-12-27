@@ -44,7 +44,7 @@ export interface TaskProgressProps extends Omit<React.HTMLAttributes<HTMLDivElem
   duration?: number;
   stats?: TaskStat[];
   /** A line under the progress, e.g. "You can close this tab. We'll keep going." */
-  message?: string;
+  message?: string | undefined;
   onCancel?: () => void;
   onOpen?: () => void;
   openLabel?: string;

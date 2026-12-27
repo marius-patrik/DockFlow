@@ -12,11 +12,11 @@ export interface RatioSegment {
 
 type Options = {
   segments: RatioSegment[];
-  minRatio?: number;
+  minRatio?: number | undefined;
   disabled: boolean;
   reduced: boolean;
-  onChange?: (ratios: number[]) => void;
-  onCommit?: (ratios: number[]) => void;
+  onChange?: (((ratios: number[]) => void)) | undefined;
+  onCommit?: (((ratios: number[]) => void)) | undefined;
 };
 
 /** Normalizes ratios to sum cleanly to 100. */

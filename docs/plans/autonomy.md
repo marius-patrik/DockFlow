@@ -150,7 +150,45 @@ checklists, ADR discipline, MCP app API, watchdog self-recovery.
    vendor slice 2026-12-27: optional props callers pass as `undefined`
    widened to `?: T | undefined` in hairline/react-bits (+ ToolbarAction
    / TooltipOptions), measured 864 → 521 diagnostics on the branch.
-   Remaining baselines 2026-12-27: exactOptionalPropertyTypes 521,
+   Server-boundary slice 2026-12-27: `omitUndefined`
+   (`src/lib/omit-undefined.ts`) strips explicit-undefined keys at
+   Octokit/image/kicad/illustrator call boundaries, and the image,
+   kicad and illustrator model interfaces accept `?: T | undefined`
+   for zod-produced data; measured 648 → 460 on current main (the
+   count had regrown past the 521 baseline with new slices, and a
+   JSX syntax error in ImagePanel had been masking diagnostics).
+   Client-props slice 2026-12-27: diagnostics-targeted widening of
+   optional props callers pass as `undefined` across client
+   components, shell/lib types and vendor props (function types
+   parenthesised, multiline/inline declarations included), plus
+   boundary inputs (`normalizeMusicMetadata`, auth error, drop-zone,
+   credentials respond); measured 460 → 292.
+   External-boundary slice 2026-12-27: `omitUndefined` / conditional
+   spreads at Motion, GSAP, xyflow, mysql2, AI SDK, Argon2,
+   Notification/RequestInit and TanStack Query placeholderData call
+   sites, own-type widenings (sheet FormulaNode, GitHubRoute, music
+   metadata, diagram node/edge data, blender ids/handles, kicad
+   ArrayOptions), plus two real bugs the diagnostics exposed: sheet
+   AST `arg/left/right: Node` meant the DOM Node type, and a Slovak
+   stats block pasted into the Czech locale (34 duplicate keys, the
+   later Czech values already won at runtime). No diagnostic
+   mentioning exactOptionalPropertyTypes remains; measured
+   292 → 142, all remaining mass is pre-existing non-flag errors
+   (github unknown payloads, diagram missing imports, podcast
+   onError typing).
+   Slice 5 (replay + new surfaces) 2026-12-27: slices 2-4 replayed
+   onto current main (the stacked branch no longer merged), then
+   diagnostics-targeted widening for surfaces added since slice 4
+   (CAD CAM/drawings, kicad symbol/footprint/spice, image
+   collaboration/formats, music social/podcast, illustrator
+   structure/automation, toast/notification options). Measured on
+   current main: 525 -> 437 diagnostics (exact-optional TS2375/2379
+   189 -> 93); the 142 figure was measured on the older main slice 4
+   branched from, and main has since added surfaces plus pre-existing
+   non-flag errors (missing imports from god-file splits, github
+   unknown payloads). Baseline re-measured to 437 so the ratchet
+   binds again; it only shrinks from here.
+   Remaining baselines 2026-12-27: exactOptionalPropertyTypes 437,
    noUncheckedIndexedAccess 13,286.
 4. **Type-aware lint + import boundaries** (typescript-eslint
    type-checked rules / boundary plugin) alongside Biome; Biome stays

@@ -14,7 +14,7 @@ interface TextPressureProps {
   italic?: boolean;
   alpha?: boolean;
   flex?: boolean;
-  stroke?: boolean;
+  stroke?: boolean | undefined;
   scale?: boolean;
   radius?: number;
   smoothing?: number;

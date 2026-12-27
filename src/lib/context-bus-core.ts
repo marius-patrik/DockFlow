@@ -22,17 +22,19 @@ export interface ContextItem {
   kind: ContextKind;
   label: string;
   source: { panelId: string; targetType: string };
-  ref?: {
-    path?: string;
-    range?: { startLine: number; endLine: number };
-    url?: string;
-    repo?: { owner: string; name: string };
-    number?: number;
-    commit?: string;
-  };
+  ref?:
+    | {
+        path?: string | undefined;
+        range?: { startLine: number; endLine: number } | undefined;
+        url?: string | undefined;
+        repo?: { owner: string; name: string } | undefined;
+        number?: number | undefined;
+        commit?: string | undefined;
+      }
+    | undefined;
   body: string;
-  language?: string;
-  truncated?: { originalBytes: number; keptBytes: number };
+  language?: string | undefined;
+  truncated?: { originalBytes: number; keptBytes: number } | undefined;
   capturedAt: string;
 }
 

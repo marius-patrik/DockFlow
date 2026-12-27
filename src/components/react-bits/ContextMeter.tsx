@@ -7,7 +7,7 @@ import { ArrowDown01Icon } from '@hugeicons/core-free-icons';
 export interface ContextItem {
   label: string;
   tokens: number;
-  color?: string;
+  color?: string | undefined;
 }
 export interface ContextMeterProps {
   items?: readonly ContextItem[];

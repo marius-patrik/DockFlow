@@ -252,10 +252,10 @@ export function polarityMarker(
 
 export interface CreateFootprintOptions {
   name: string;
-  library?: string;
-  type?: 'smd' | 'through_hole';
-  description?: string;
-  keywords?: string;
+  library?: string | undefined;
+  type?: 'smd' | 'through_hole' | undefined;
+  description?: string | undefined;
+  keywords?: string | undefined;
 }
 
 export function createFootprint(options: CreateFootprintOptions): EditableFootprint {
@@ -288,21 +288,21 @@ export type FootprintWizardKind = 'chip' | 'soic' | 'qfp' | 'qfn' | 'bga' | 'dip
 export interface FootprintWizardOptions {
   kind: FootprintWizardKind;
   name: string;
-  library?: string;
-  pinCount?: number;
-  rows?: number;
-  cols?: number;
-  pitch?: number;
-  bodyWidth?: number;
-  bodyLength?: number;
-  padWidth?: number;
-  padLength?: number;
+  library?: string | undefined;
+  pinCount?: number | undefined;
+  rows?: number | undefined;
+  cols?: number | undefined;
+  pitch?: number | undefined;
+  bodyWidth?: number | undefined;
+  bodyLength?: number | undefined;
+  padWidth?: number | undefined;
+  padLength?: number | undefined;
   /** QFN exposed-pad size (square, mm); 0 disables. Default bodyWidth-1. */
-  exposedPad?: number;
+  exposedPad?: number | undefined;
   /** Thermal vias in the exposed pad, grid edge count. Default 3. */
-  thermalVias?: number;
+  thermalVias?: number | undefined;
   /** BGA balls to omit, e.g. ["A1", "H8"]. */
-  depopulate?: string[];
+  depopulate?: string[] | undefined;
 }
 
 const smdPad = (
@@ -603,17 +603,17 @@ export function depopulateBalls(
 
 export interface PadArrayOptions {
   kind: 'grid' | 'linear' | 'circular';
-  rows?: number;
-  cols?: number;
-  count?: number;
-  pitchX?: number;
-  pitchY?: number;
-  radius?: number;
-  startAngle?: number;
+  rows?: number | undefined;
+  cols?: number | undefined;
+  count?: number | undefined;
+  pitchX?: number | undefined;
+  pitchY?: number | undefined;
+  radius?: number | undefined;
+  startAngle?: number | undefined;
   numbering: 'row' | 'column' | 'serpentine' | 'alphanumeric';
   template: EditorPad;
-  originX?: number;
-  originY?: number;
+  originX?: number | undefined;
+  originY?: number | undefined;
 }
 
 export function padArrayPads(options: PadArrayOptions): EditorPad[] {

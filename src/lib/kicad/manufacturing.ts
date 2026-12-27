@@ -210,8 +210,8 @@ function plotLayer(board: Board, layer: string, options: GerberPlotOptions = {})
 }
 
 export interface GerberOptions extends GerberPlotOptions {
-  projectName?: string;
-  layers?: string[];
+  projectName?: string | undefined;
+  layers?: string[] | undefined;
 }
 
 /** One Gerber file per fabrication layer (KiCad naming: `<project>-<layer>.gbr`). */
@@ -344,9 +344,9 @@ function excellon(
 }
 
 export interface DrillOptions extends ExcellonOptions {
-  projectName?: string;
+  projectName?: string | undefined;
   /** Separate PTH/NPTH files (KiCad default) or one combined file. */
-  separate?: boolean;
+  separate?: boolean | undefined;
 }
 
 export function plotDrill(board: Board, options: DrillOptions = {}): OutputFile[] {
@@ -367,15 +367,15 @@ const csvCell = (value: string | number) => {
 };
 
 export interface PositionOptions {
-  format?: 'csv' | 'ascii' | 'gerber';
   /** References treated as do-not-populate for this variant. */
-  dnpReferences?: string[];
+  dnpReferences?: string[] | undefined;
   /** Exclude DNP references (default true when dnpReferences given). */
-  excludeDnp?: boolean;
-  variant?: string;
-  side?: 'top' | 'bottom' | 'both';
-  smdOnly?: boolean;
-  units?: 'mm' | 'inch';
+  excludeDnp?: boolean | undefined;
+  variant?: string | undefined;
+  format?: 'csv' | 'ascii' | 'gerber' | undefined;
+  side?: 'top' | 'bottom' | 'both' | undefined;
+  smdOnly?: boolean | undefined;
+  units?: 'mm' | 'inch' | undefined;
 }
 
 /** Pick-and-place position file (KiCad column order). */
@@ -426,9 +426,9 @@ export function positionFile(board: Board, options: PositionOptions = {}): Outpu
 }
 
 export interface BomOptions {
-  format?: 'csv' | 'tsv';
+  format?: 'csv' | 'tsv' | undefined;
   /** Column keys in order; defaults to the KiCad grouped BOM set. */
-  columns?: Array<'references' | 'value' | 'footprint' | 'quantity' | 'datasheet'>;
+  columns?: Array<'references' | 'value' | 'footprint' | 'quantity' | 'datasheet'> | undefined;
 }
 
 /** Grouped BOM from the schematic (power symbols excluded, KiCad grouping). */

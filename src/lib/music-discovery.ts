@@ -103,13 +103,13 @@ export function isLosslessFormat(format: string | null): boolean {
 }
 
 export interface DiscoverySearchOptions {
-  types?: Array<'track' | 'album' | 'artist' | 'playlist'>;
-  genre?: string;
-  yearFrom?: number | null;
-  yearTo?: number | null;
-  losslessOnly?: boolean;
-  source?: string;
-  limit?: number;
+  types?: Array<'track' | 'album' | 'artist' | 'playlist'> | undefined;
+  genre?: string | undefined;
+  yearFrom?: number | null | undefined;
+  yearTo?: number | null | undefined;
+  losslessOnly?: boolean | undefined;
+  source?: string | undefined;
+  limit?: number | undefined;
 }
 
 export interface DiscoverySearchResult {
@@ -343,7 +343,11 @@ export interface Recommendation {
 export function recommendTracks(
   tracks: DiscoveryTrack[],
   plays: DiscoveryPlay[],
-  options: { limit?: number; nowMs?: number; excludeTrackIds?: number[] } = {},
+  options: {
+    limit?: number | undefined;
+    nowMs?: number | undefined;
+    excludeTrackIds?: number[] | undefined;
+  } = {},
 ): Recommendation[] {
   const taste = buildTasteProfile(tracks, plays);
   const nowMs = options.nowMs ?? Date.now();
@@ -416,7 +420,7 @@ export interface HomeSections {
 export function buildHomeSections(
   tracks: DiscoveryTrack[],
   plays: DiscoveryPlay[],
-  options: { nowMs?: number; sectionSize?: number } = {},
+  options: { nowMs?: number | undefined; sectionSize?: number | undefined } = {},
 ): HomeSections {
   const size = Math.max(1, Math.min(50, options.sectionSize ?? 12));
   const taste = buildTasteProfile(tracks, plays);

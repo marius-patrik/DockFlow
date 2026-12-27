@@ -6,8 +6,8 @@ export interface ProvenanceRecord {
   operation: string;
   modelId: string;
   modelVersion: string;
-  prompt?: string;
-  seed?: number;
+  prompt?: string | undefined;
+  seed?: number | undefined;
   generated: boolean;
   hash: string;
 }
@@ -16,5 +16,5 @@ export interface GenerativeParams {
   seed: number;
   variationIndex: number;
   variations: { seed: number; pngBase64: string; rating?: number }[];
-  referenceLayerId?: string;
+  referenceLayerId?: string | undefined;
 }

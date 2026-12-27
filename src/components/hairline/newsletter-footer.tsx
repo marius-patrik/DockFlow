@@ -58,7 +58,7 @@ export interface NewsletterFooterProps extends React.HTMLAttributes<HTMLElement>
   newsletter?: FooterNewsletter;
   socials?: FooterSocial[];
   /** Small links in the bottom row: privacy, terms, cookie settings. */
-  legal?: FooterLink[];
+  legal?: FooterLink[] | undefined;
   copyright?: React.ReactNode;
   /** A link to your status page, with a live dot. */
   status?: { state: 'operational' | 'degraded' | 'outage'; label?: string; href?: string };

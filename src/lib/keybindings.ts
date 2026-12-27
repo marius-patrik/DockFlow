@@ -26,24 +26,23 @@ export interface KeyCommand {
   label: string;
   category: string;
   defaultBinding: string;
-  handler?: () => void;
+  handler?: (() => void) | undefined;
   /** Allow firing while typing in inputs/Monaco (default: only mod combos). */
-  allowInInput?: boolean;
   /** Set on alias entries: the canonical command id this entry runs. */
-  aliasOf?: string;
+  aliasOf?: string | undefined;
   /**
    * Context gate: the command only fires while this returns true.
    * Lets the same binding mean different things in different
    * sub-editors/panels (e.g. PCB schematic vs board `R` rotate);
    * a gated-off command never consumes the key.
    */
-  when?: () => boolean;
   /**
    * Default when-clause expression (docs/plans/vscode-when-clauses.md):
    * the binding only fires while it holds in the context keys.
    * `keybindings.whenClauses` settings override it per command.
    */
-  whenClause?: string;
+  whenClause?: string | undefined;
+  when?: () => boolean | undefined;
 }
 
 /**
@@ -60,9 +59,9 @@ export interface CommandAlias {
   label: string;
   category: string;
   targetId: string;
-  defaultBinding?: string;
-  allowInInput?: boolean;
-  whenClause?: string;
+  whenClause?: string | undefined;
+  defaultBinding?: string | undefined;
+  allowInInput?: boolean | undefined;
 }
 
 const commands = new Map<string, KeyCommand>();

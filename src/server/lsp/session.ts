@@ -812,7 +812,7 @@ export class LspSession {
   /** WS layer forwards editor responses (id, no method) here. */
   handleEditorResponse(message: {
     id?: unknown;
-    result?: unknown;
+    result?: unknown | undefined;
     error?: { message?: string };
   }): boolean {
     if (typeof message.id !== 'string') return false;

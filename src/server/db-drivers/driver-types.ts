@@ -2,13 +2,13 @@ export type Engine = 'postgres' | 'mysql' | 'sqlite';
 
 export interface ConnectionConfig {
   engine: Engine;
-  host?: string | null;
-  port?: number | null;
-  database?: string | null;
-  username?: string | null;
-  password?: string | null;
-  ssl?: boolean;
-  filePath?: string | null;
+  host?: string | null | undefined;
+  port?: number | null | undefined;
+  database?: string | null | undefined;
+  username?: string | null | undefined;
+  password?: string | null | undefined;
+  ssl?: boolean | undefined;
+  filePath?: string | null | undefined;
 }
 
 export interface ColumnMeta {
@@ -25,7 +25,7 @@ export interface ColumnInput {
   type: string;
   nullable: boolean;
   primaryKey: boolean;
-  default?: string;
+  default?: string | undefined;
 }
 
 export interface RowsInput {
@@ -33,9 +33,9 @@ export interface RowsInput {
   table: string;
   limit: number;
   offset: number;
-  orderBy?: string;
+  orderBy?: string | undefined;
   orderDir: 'asc' | 'desc';
-  filter?: string;
+  filter?: string | undefined;
 }
 
 export interface QueryOutput {
@@ -54,7 +54,7 @@ export interface QueryOptions {
    * reach the tables, COPY to file/program, or server-file functions
    * even though the app connection itself is a superuser.
    */
-  hideInternalTables?: ReadonlySet<string>;
+  hideInternalTables?: ReadonlySet<string> | undefined;
 }
 
 export interface Driver {

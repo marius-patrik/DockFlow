@@ -45,7 +45,7 @@ import { SaveLoginPrompt } from './save-login-prompt';
  * and the user confirms every secret release.
  */
 
-type Respond = (ok: boolean, result?: unknown, error?: string) => void;
+type Respond = (ok: boolean, result?: unknown | undefined, error?: string | undefined) => void;
 
 interface PendingPasskey {
   confirm: PasskeyConfirmRequest;

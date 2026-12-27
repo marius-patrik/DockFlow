@@ -45,11 +45,11 @@ export interface TrendChartProps {
   /** How the readout names the dashed line. */
   previousLabel?: string;
   /** The time now (epoch ms): a last bucket that ends after it is unfinished and drawn dashed. The clock at mount by default. */
-  now?: number;
+  now?: number | undefined;
   /** Called with the span dragged across. Leave it out and the chart can't be brushed. */
   onZoom?: (range: { start: number; end: number }) => void;
   /** A line under the figures in the readout, e.g. who sent that day's visitors. */
-  note?: (index: number) => string | null | undefined;
+  note?: (((index: number) => string | null)) | undefined;
   /** The bucket the pointer or keys are on, for linking other widgets to the readout. */
   onActiveChange?: (index: number | null) => void;
   /** Accessible name. */

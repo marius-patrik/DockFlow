@@ -578,7 +578,7 @@ export interface AccessibilityNode {
   role: string;
   label: string;
   decorative: boolean;
-  hyperlink?: string;
+  hyperlink?: string | undefined;
   depth: number;
 }
 

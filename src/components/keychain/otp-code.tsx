@@ -30,7 +30,7 @@ export function OtpCodeView({
 }: {
   config: OtpSecretConfig;
   clipboardClearSeconds: number;
-  onAdvance?: (nextCounter: number) => void;
+  onAdvance?: (((nextCounter: number) => void)) | undefined;
 }) {
   const { t } = useTranslation();
   const [, setTick] = useState(0);

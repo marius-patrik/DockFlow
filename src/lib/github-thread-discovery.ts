@@ -17,16 +17,16 @@ export interface ThreadFilters {
   repo: string;
   state: 'open' | 'closed' | 'all';
   /** Raw search-syntax text from the filter box (qualifiers welcome). */
-  query?: string;
-  label?: string;
-  assignee?: string;
-  author?: string;
-  mentioned?: string;
-  milestone?: string;
+  query?: string | undefined;
+  label?: string | undefined;
+  assignee?: string | undefined;
+  author?: string | undefined;
+  mentioned?: string | undefined;
+  milestone?: string | undefined;
   /** Pull requests only. */
-  reviewer?: string;
-  draft?: boolean;
-  merged?: boolean;
+  reviewer?: string | undefined;
+  draft?: boolean | undefined;
+  merged?: boolean | undefined;
 }
 
 function qualifier(name: string, value: string | undefined): string | null {

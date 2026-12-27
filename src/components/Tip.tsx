@@ -11,9 +11,9 @@ import { useSetting } from '@/lib/settings';
  * Styling/delay come from the shadcn Tooltip + appearance settings
  * (tooltipsEnabled, tooltipDelay via TooltipProvider in App).
  */
-const registry = new Map<string, { content: ReactNode; shortcut?: string }>();
+const registry = new Map<string, { content: ReactNode; shortcut?: string | undefined }>();
 
-export function registerTooltip(id: string, content: ReactNode, shortcut?: string) {
+export function registerTooltip(id: string, content: ReactNode, shortcut?: string | undefined) {
   registry.set(id, { content, shortcut });
 }
 

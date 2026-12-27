@@ -53,6 +53,7 @@ import {
   type ShapeKind,
   type VisualModel,
 } from '@/lib/diagram-model';
+import { omitUndefined } from '@/lib/omit-undefined';
 import { useToolbarContributions } from '@/lib/toolbar';
 import { useToolbarFocus } from '@/lib/toolbar-focus';
 
@@ -300,11 +301,11 @@ function DiagramVisualEditorInner({
             const grandAbsolute = grandParent
               ? absolutePosition(grandParent, nodesRef.current)
               : { x: 0, y: 0 };
-            return {
+            return omitUndefined({
               ...node,
               parentId: parent?.parentId,
               position: { x: absolute.x - grandAbsolute.x, y: absolute.y - grandAbsolute.y },
-            };
+            });
           }
           return node;
         });
@@ -426,16 +427,16 @@ function DiagramVisualEditorInner({
     const parent = parentId ? all.find((node) => node.id === parentId) : undefined;
     const parentAbsolute = parent ? absolutePosition(parent, all) : { x: 0, y: 0 };
     const groupId = newNodeId(new Set(all.map((node) => node.id)));
-    const group: DNode = {
+    const group: DNode = omitUndefined({
       id: groupId,
-      type: 'diagram',
+      type: 'diagram' as const,
       position: { x: minX - parentAbsolute.x, y: minY - parentAbsolute.y },
       width,
       height,
       parentId,
       selected: true,
-      data: { label: 'Group', shape: 'group' },
-    };
+      data: { label: 'Group', shape: 'group' as const },
+    });
     const selectedIds = new Set(selectedNodes.map((node) => node.id));
     const nextNodes: DNode[] = all.map((node) => {
       if (!selectedIds.has(node.id)) return { ...node, selected: false };
@@ -465,7 +466,7 @@ function DiagramVisualEditorInner({
       .filter((node) => node.id !== group.id)
       .map((node) =>
         node.parentId === group.id
-          ? {
+          ? omitUndefined({
               ...node,
               parentId: group.parentId,
               position: {
@@ -473,7 +474,7 @@ function DiagramVisualEditorInner({
                 y: groupAbsolute.y + node.position.y - parentAbsolute.y,
               },
               selected: true,
-            }
+            })
           : node,
       );
     mutate(

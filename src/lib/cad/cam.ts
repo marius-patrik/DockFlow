@@ -194,7 +194,7 @@ export function exportCamTools(tools: CadCamTool[]): string {
 }
 
 export function importCamTools(json: string): CadCamTool[] {
-  const parsed = JSON.parse(json) as { tools?: CadCamTool[] } | CadCamTool[];
+  const parsed = JSON.parse(json) as { tools?: CadCamTool[] | undefined } | CadCamTool[];
   const list = Array.isArray(parsed) ? parsed : (parsed.tools ?? []);
   if (!Array.isArray(list) || list.length === 0 || list.length > 500)
     throw new Error('tool file contains no tools');
@@ -440,11 +440,11 @@ class MoveBuilder {
     points: Pt[],
     z: number,
     options: {
-      closed?: boolean;
-      tabs?: CadCamOperation['tabs'];
-      tabBaseZ?: number;
-      trochoidMm?: number;
-      enterRampMm?: number;
+      closed?: boolean | undefined;
+      tabs?: CadCamOperation['tabs'] | undefined;
+      tabBaseZ?: number | undefined;
+      trochoidMm?: number | undefined;
+      enterRampMm?: number | undefined;
     } = {},
   ) {
     if (points.length === 0) return;

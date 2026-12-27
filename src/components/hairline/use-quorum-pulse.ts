@@ -12,9 +12,9 @@ export interface QuorumReviewer {
   initials: string;
   status: QuorumReviewerStatus;
   /** Optional blocker reason or sign-off note. */
-  note?: string;
+  note?: string | undefined;
   /** Optional relative timestamp (e.g. "4m ago"). */
-  updatedAt?: string;
+  updatedAt?: string | undefined;
 }
 
 export interface QuorumState {

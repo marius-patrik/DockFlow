@@ -10,8 +10,8 @@ export interface RadioStationInput {
   streamUrl: string;
   homepage?: string;
   favicon?: string;
-  country?: string;
-  language?: string;
+  country?: string | undefined;
+  language?: string | undefined;
   tags?: string;
   codec?: string;
   bitrate?: number;
@@ -110,10 +110,10 @@ export function parseRadioBrowserStation(raw: unknown): RadioDirectoryStation | 
 }
 
 export interface RadioSearchFilters {
-  name?: string;
-  country?: string;
-  tag?: string;
-  language?: string;
+  name?: string | undefined;
+  country?: string | undefined;
+  tag?: string | undefined;
+  language?: string | undefined;
   limit?: number;
 }
 

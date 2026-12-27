@@ -44,12 +44,12 @@ export interface TideFooterProps {
   /** Your logo mark, shown beside the name (about 32px). */
   logo?: React.ReactNode;
   /** A short description under the name. */
-  tagline?: string;
+  tagline?: string | undefined;
   /** One way to reach you under the description: an email or a contact page. */
-  contact?: TideLink;
+  contact?: TideLink | undefined;
   columns?: TideColumn[];
   /** The small print: "© 2026 Northwind Labs". */
-  legal?: string;
+  legal?: string | undefined;
   /** Links beside the small print: privacy, terms. */
   legalLinks?: TideLink[];
   className?: string;

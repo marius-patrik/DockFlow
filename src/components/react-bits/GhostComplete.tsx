@@ -435,7 +435,7 @@ export default function GhostComplete({
             className="flex items-center justify-center shrink-0 gap-[7px] leading-none [font-family:inherit] tracking-[inherit] text-[13px] [font-weight:550] border-0 [padding:0_13px] h-[34px] cursor-pointer disabled:opacity-[.52] disabled:[cursor:default]"
             disabled={!text.trim() || disabled || sending}
             onClick={submit}
-            whileTap={reduce ? undefined : { scale: 0.96 }}
+            {...(reduce ? {} : { whileTap: { scale: 0.96 } })}
             style={{ background: color, color: editorColor, borderRadius: Math.min(11, Math.max(5, radius - 10)) }}
           >
             {action}{' '}

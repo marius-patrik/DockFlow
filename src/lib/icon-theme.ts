@@ -23,7 +23,7 @@ export interface CustomIcon {
 
 export interface IconMapping {
   icon: string;
-  color?: string;
+  color?: string | undefined;
 }
 
 export interface IconTheme {

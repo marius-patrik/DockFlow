@@ -270,7 +270,7 @@ function Tick({
 }: {
   id: string;
   out?: boolean;
-  enter?: boolean;
+  enter?: boolean | undefined;
   onDone?: (id: string) => void;
   children: React.ReactNode;
 }) {

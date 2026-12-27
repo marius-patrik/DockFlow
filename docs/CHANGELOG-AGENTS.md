@@ -2920,3 +2920,45 @@ Older entries: `docs/maintenance-log-archive.md`.
   `sanitizeSvg` extracted to `src/lib/sanitize-svg.ts`, generic `file`
   fallback + per-folder-name icons in Explorer; contract
   `docs/plans/styling-icon-pack.md`; unit tests 8/8 new.
+- 2026-12-27: strict-plus exactOptionalPropertyTypes server slice:
+  new `omitUndefined` helper strips explicit-undefined keys at
+  Octokit and image/kicad/illustrator server boundaries; image,
+  kicad and illustrator model interfaces widened to
+  `?: T | undefined` for zod-produced data. Also fixed a JSX
+  fragment syntax error in ImagePanel that masked diagnostics.
+  Measured 648 → 460, baseline shrunk 521 → 460. Remaining mass:
+  pre-existing non-flag errors (i18n duplicate keys, sheet parser,
+  diagram editor, github unknown payloads) plus client prop sites.
+- 2026-12-27: strict-plus exactOptionalPropertyTypes client slice:
+  diagnostics-targeted codemod widened optional props callers pass
+  as `undefined` to `?: T | undefined` across client components,
+  shell/lib types and vendor props (named + inline + multiline
+  declarations, function types parenthesised), plus manual boundary
+  inputs (music metadata, auth error, drop-zone options, keychain
+  credentials respond, footer/CustomSvgIcon props). Type-only plus
+  Biome formatting of touched files. Measured 460 → 292, baseline
+  shrunk 460 → 292. Remaining mass: pre-existing non-flag errors
+  (i18n duplicate keys 34, github unknown payloads, sheet parser,
+  diagram editor) and external-type exact-optional sites (Motion /
+  GSAP vars, NotificationOptions, RequestInit) needing
+  omitUndefined at call sites.
+- 2026-12-27: strict-plus exactOptionalPropertyTypes external slice:
+  omitUndefined / conditional spreads at Motion, GSAP, xyflow,
+  mysql2, AI SDK, Argon2, Notification/RequestInit and placeholderData
+  boundaries; own-type widenings (FormulaNode, GitHubRoute, music
+  metadata, diagram data, blender ids/handles, ArrayOptions, vendor
+  Latest/Settings/checkout errors/week-grid). Also fixed sheet AST
+  `Node` (DOM type) → FormulaNode and removed a Slovak stats block
+  duplicated inside the Czech locale (34 duplicate keys). No
+  exactOptionalPropertyTypes diagnostic remains. Measured 292 → 142,
+  baseline shrunk 292 → 142. Remaining mass is pre-existing non-flag
+  errors only (github unknown payloads, diagram missing imports,
+  podcast onError, toast manager typing).
+- 2026-12-27: strict exact-optional slice 5: slices 2-4 replayed onto
+  current main (stacked branch conflicted in 20+ files), conflict
+  resolutions unioned (newer fields kept + widened; CadParameter
+  expression/comment restored), then diagnostics-targeted widening for
+  post-slice-4 surfaces. Measured 525 -> 437 diagnostics on current
+  main (TS2375/2379 189 -> 93); baseline re-measured 142 -> 437 (142
+  was on the older main slice 4 branched from). Unit tests
+  omit-undefined + diagram-model 14/14.

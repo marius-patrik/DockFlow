@@ -220,7 +220,7 @@ interface BitwardenItem {
     number?: string | null;
     expMonth?: string | null;
     expYear?: string | null;
-    code?: string | null;
+    code?: string | null | undefined;
   } | null;
   identity?: Record<string, string | null | undefined> | null;
 }

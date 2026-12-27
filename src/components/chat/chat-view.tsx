@@ -149,7 +149,7 @@ export function GatewayAlert({ gateway }: { gateway: GatewayModels | undefined }
 }
 
 interface ChatErrorState {
-  code?: string;
+  code?: string | undefined;
   message: string;
 }
 

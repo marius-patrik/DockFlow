@@ -1,5 +1,6 @@
 import { TRPCError } from '@trpc/server';
 import { z } from 'zod';
+import { omitUndefined } from '../lib/omit-undefined';
 import { githubClient, mapUser, ownerRepoInput, runGithub } from './github';
 import { sealGitHubSecret } from './github-sealed-box';
 import { protectedProcedure } from './procedure';
@@ -64,13 +65,15 @@ export const githubAdminActionsProcedures = {
     .mutation(async ({ ctx, input }) => {
       const octokit = await githubClient(ctx.headers, ctx.session.user.id);
       await runGithub(() =>
-        octokit.rest.actions.setGithubActionsPermissionsRepository({
-          owner: input.owner,
-          repo: input.repo,
-          enabled: input.enabled,
-          allowed_actions: input.enabled ? input.allowedActions : undefined,
-          sha_pinning_required: input.shaPinningRequired,
-        }),
+        octokit.rest.actions.setGithubActionsPermissionsRepository(
+          omitUndefined({
+            owner: input.owner,
+            repo: input.repo,
+            enabled: input.enabled,
+            allowed_actions: input.enabled ? input.allowedActions : undefined,
+            sha_pinning_required: input.shaPinningRequired,
+          }),
+        ),
       );
       return { updated: true };
     }),
@@ -98,7 +101,7 @@ export const githubAdminActionsProcedures = {
   /** Actions secrets at repo/org/environment scope. Names + dates only. */
   githubActionsSecrets: protectedProcedure.input(scopedInput).query(async ({ ctx, input }) => {
     const octokit = await githubClient(ctx.headers, ctx.session.user.id);
-    const environment = requireEnvironment(input);
+    const environment = requireEnvironment(omitUndefined(input));
     const data = await runGithub(() =>
       input.scope === 'org'
         ? octokit.paginate(octokit.rest.actions.listOrgSecrets, {
@@ -134,7 +137,7 @@ export const githubAdminActionsProcedures = {
     )
     .mutation(async ({ ctx, input }) => {
       const octokit = await githubClient(ctx.headers, ctx.session.user.id);
-      const environment = requireEnvironment(input);
+      const environment = requireEnvironment(omitUndefined(input));
       const { data: publicKey } = await runGithub(() =>
         input.scope === 'org'
           ? octokit.rest.actions.getOrgPublicKey({ org: input.owner })
@@ -180,7 +183,7 @@ export const githubAdminActionsProcedures = {
     .input(scopedInput.extend({ name: secretNameInput }))
     .mutation(async ({ ctx, input }) => {
       const octokit = await githubClient(ctx.headers, ctx.session.user.id);
-      const environment = requireEnvironment(input);
+      const environment = requireEnvironment(omitUndefined(input));
       await runGithub(() =>
         input.scope === 'org'
           ? octokit.rest.actions.deleteOrgSecret({ org: input.owner, secret_name: input.name })
@@ -203,7 +206,7 @@ export const githubAdminActionsProcedures = {
   /** Actions variables at repo/org/environment scope (values readable). */
   githubActionsVariables: protectedProcedure.input(scopedInput).query(async ({ ctx, input }) => {
     const octokit = await githubClient(ctx.headers, ctx.session.user.id);
-    const environment = requireEnvironment(input);
+    const environment = requireEnvironment(omitUndefined(input));
     const data = await runGithub(() =>
       input.scope === 'org'
         ? octokit.paginate(octokit.rest.actions.listOrgVariables, {
@@ -245,7 +248,7 @@ export const githubAdminActionsProcedures = {
     )
     .mutation(async ({ ctx, input }) => {
       const octokit = await githubClient(ctx.headers, ctx.session.user.id);
-      const environment = requireEnvironment(input);
+      const environment = requireEnvironment(omitUndefined(input));
       await runGithub(() => {
         if (input.scope === 'org')
           return input.create
@@ -255,12 +258,14 @@ export const githubAdminActionsProcedures = {
                 value: input.value,
                 visibility: input.visibility ?? 'private',
               })
-            : octokit.rest.actions.updateOrgVariable({
-                org: input.owner,
-                name: input.name,
-                value: input.value,
-                visibility: input.visibility,
-              });
+            : octokit.rest.actions.updateOrgVariable(
+                omitUndefined({
+                  org: input.owner,
+                  name: input.name,
+                  value: input.value,
+                  visibility: input.visibility,
+                }),
+              );
         if (input.scope === 'environment')
           return input.create
             ? octokit.rest.actions.createEnvironmentVariable({
@@ -298,7 +303,7 @@ export const githubAdminActionsProcedures = {
     .input(scopedInput.extend({ name: secretNameInput }))
     .mutation(async ({ ctx, input }) => {
       const octokit = await githubClient(ctx.headers, ctx.session.user.id);
-      const environment = requireEnvironment(input);
+      const environment = requireEnvironment(omitUndefined(input));
       await runGithub(() =>
         input.scope === 'org'
           ? octokit.rest.actions.deleteOrgVariable({ org: input.owner, name: input.name })
@@ -379,21 +384,23 @@ export const githubAdminActionsProcedures = {
         ...(input.reviewerTeamIds ?? []).map((id) => ({ type: 'Team' as const, id })),
       ];
       const { data } = await runGithub(() =>
-        octokit.rest.repos.createOrUpdateEnvironment({
-          owner: input.owner,
-          repo: input.repo,
-          environment_name: input.name,
-          wait_timer: input.waitTimer,
-          reviewers: reviewers.length ? reviewers : undefined,
-          prevent_self_review: input.preventSelfReview,
-          deployment_branch_policy:
-            input.protectedBranches === undefined && input.customBranchPolicies === undefined
-              ? undefined
-              : {
-                  protected_branches: input.protectedBranches ?? false,
-                  custom_branch_policies: input.customBranchPolicies ?? false,
-                },
-        }),
+        octokit.rest.repos.createOrUpdateEnvironment(
+          omitUndefined({
+            owner: input.owner,
+            repo: input.repo,
+            environment_name: input.name,
+            wait_timer: input.waitTimer,
+            reviewers: reviewers.length ? reviewers : undefined,
+            prevent_self_review: input.preventSelfReview,
+            deployment_branch_policy:
+              input.protectedBranches === undefined && input.customBranchPolicies === undefined
+                ? undefined
+                : {
+                    protected_branches: input.protectedBranches ?? false,
+                    custom_branch_policies: input.customBranchPolicies ?? false,
+                  },
+          }),
+        ),
       );
       return { id: data.id, name: data.name };
     }),

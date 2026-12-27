@@ -279,7 +279,7 @@ export function TerminalPanel() {
   // event; queue briefly if the PTY socket is still connecting.
   useEffect(() => {
     const onRun = (event: Event) => {
-      const command = (event as CustomEvent<{ command?: string }>).detail?.command;
+      const command = (event as CustomEvent<{ command?: string | undefined }>).detail?.command;
       if (!command) return;
       let attempts = 0;
       const send = () => {

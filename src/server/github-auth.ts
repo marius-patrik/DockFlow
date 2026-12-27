@@ -11,6 +11,7 @@ import {
   githubDeviceUrl,
   normalizeGithubHostname,
 } from '../lib/github-enterprise';
+import { omitUndefined } from '../lib/omit-undefined';
 import { decryptPassword, encryptPassword } from './db-drivers';
 import { fetchUpstream } from './fetch-upstream';
 import { protectedProcedure, requireDb, t } from './procedure';
@@ -266,17 +267,20 @@ async function fetchIdentity(token: string, hostname: string): Promise<GithubIde
   // api.github.com, body capped while streaming. Egress proxy passed
   // explicitly so identity confirmation works even when the service env
   // has none (see egressProxy).
-  const result = await fetchUpstream(`${githubApiBaseUrl(hostname)}/user`, {
-    headers: [
-      ['authorization', `Bearer ${token}`],
-      ['accept', 'application/vnd.github+json'],
-      ['x-github-api-version', '2022-11-28'],
-      ['user-agent', 'Dockflow'],
-    ],
-    maxBytes: 1024 * 1024,
-    timeoutMs: 15_000,
-    proxy: egressProxy() ?? undefined,
-  });
+  const result = await fetchUpstream(
+    `${githubApiBaseUrl(hostname)}/user`,
+    omitUndefined({
+      headers: [
+        ['authorization', `Bearer ${token}`],
+        ['accept', 'application/vnd.github+json'],
+        ['x-github-api-version', '2022-11-28'],
+        ['user-agent', 'Dockflow'],
+      ] as [string, string][],
+      maxBytes: 1024 * 1024,
+      timeoutMs: 15_000,
+      proxy: egressProxy() ?? undefined,
+    }),
+  );
   if (result.status < 200 || result.status >= 300) {
     throw new Error(`GitHub API returned ${result.status} while confirming your identity`);
   }

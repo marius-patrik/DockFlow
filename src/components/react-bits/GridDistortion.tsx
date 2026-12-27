@@ -61,7 +61,7 @@ export type GridDistortionMode = 'drag' | 'push' | 'swirl';
 
 export interface GridDistortionProps {
   imageSrc: string;
-  grid?: number;
+  grid?: number | undefined;
   radius?: number;
   strength?: number;
   relaxation?: number;

@@ -53,7 +53,7 @@ export {
 export interface TimeRangePreset {
   label: string;
   /** A range, or one worked out from now (Today, Yesterday). */
-  range: TimeRange | ((now: Date, timeZone?: string) => TimeRange);
+  range: TimeRange | ((now: Date, timeZone?: string | undefined) => TimeRange);
 }
 
 export interface TimeRangePickerProps
@@ -65,7 +65,7 @@ export interface TimeRangePickerProps
   presets?: TimeRangePreset[];
   /** Read and show times in this IANA zone; the viewer's own by default. */
   timeZone?: string | undefined;
-  hour12?: boolean;
+  hour12?: boolean | undefined;
   /** Which edge of the plate the panel lines up with. */
   align?: 'start' | 'end';
   open?: boolean;
@@ -134,7 +134,7 @@ const useNarrow = () =>
     () => false,
   );
 
-function zoneLabel(timeZone?: string) {
+function zoneLabel(timeZone?: string | undefined) {
   try {
     const zone = timeZone ?? Intl.DateTimeFormat().resolvedOptions().timeZone;
     const off = new Intl.DateTimeFormat('en-US', { timeZone: zone, timeZoneName: 'shortOffset' })

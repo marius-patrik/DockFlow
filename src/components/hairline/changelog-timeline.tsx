@@ -27,7 +27,7 @@ export interface ChangelogEntry {
   version?: string;
   /** e.g. ["new"], ["improved", "fixed"]. */
   tags?: string[];
-  body?: React.ReactNode;
+  body?: React.ReactNode | undefined;
   /** An image or video under the text. */
   media?: React.ReactNode;
 }

@@ -120,7 +120,7 @@ function envelope(source: number[], n: number) {
 
 /** Loudness peaks straight from the audio file, when none were given. */
 async function decodePeaks(src: string, n = 128, signal?: AbortSignal) {
-  const data = await (await fetch(src, { signal })).arrayBuffer();
+  const data = await (await fetch(src, signal ? { signal } : {})).arrayBuffer();
   const Ctx =
     window.AudioContext ??
     (window as unknown as { webkitAudioContext: typeof AudioContext }).webkitAudioContext;

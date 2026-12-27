@@ -37,9 +37,9 @@ function CommandDialog({
   title?: string;
   description?: string;
   className?: string;
-  showCloseButton?: boolean;
-  overlayClassName?: string;
-  overlayStyle?: React.CSSProperties;
+  showCloseButton?: boolean | undefined;
+  overlayClassName?: string | undefined;
+  overlayStyle?: React.CSSProperties | undefined;
   children: React.ReactNode;
 }) {
   return (

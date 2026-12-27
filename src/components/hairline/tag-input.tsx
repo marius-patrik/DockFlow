@@ -112,15 +112,15 @@ type Ghost = {
   text: string;
   /** Root coordinates. */
   box: TokenBox;
-  to?: TokenBox;
+  to?: TokenBox | undefined;
   /** Where the letters sit inside the box. */
-  inner?: TokenBox;
-  twin?: string;
-  delay?: number;
+  inner?: TokenBox | undefined;
+  twin?: string | undefined;
+  delay?: number | undefined;
   /** Fades in where it starts (a pasted duplicate) instead of already being there. */
-  appear?: boolean;
-  error?: boolean;
-  avatar?: { image?: string | undefined; name: string };
+  appear?: boolean | undefined;
+  error?: boolean | undefined;
+  avatar?: { image?: string | undefined; name: string } | undefined;
 };
 /** A copy flying to a chip whose place is only known after layout; `after` starts it where it would have landed, after that chip. */
 type Flight = {

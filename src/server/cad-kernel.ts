@@ -71,7 +71,7 @@ function ensureWorker(): ChildProcessWithoutNullStreams {
         const message = JSON.parse(line) as {
           id: number;
           ok: boolean;
-          result?: unknown;
+          result?: unknown | undefined;
           error?: string;
         };
         const entry = pending.get(message.id);

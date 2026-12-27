@@ -8,7 +8,7 @@ import type { SettingDanger } from './setting-danger';
  * danger block never does.
  */
 export function dangerousSettingChange(
-  field: { danger?: SettingDanger },
+  field: { danger?: SettingDanger | undefined },
   previous: unknown,
   next: unknown,
 ): SettingDanger | null {

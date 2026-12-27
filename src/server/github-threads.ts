@@ -1,4 +1,5 @@
 import { z } from 'zod';
+import { omitUndefined } from '../lib/omit-undefined';
 import { githubClient, mapUser, ownerRepoInput, runGithub } from './github';
 import { protectedProcedure } from './procedure';
 
@@ -111,13 +112,15 @@ export const githubThreadsProcedures = {
     .mutation(async ({ ctx, input }) => {
       const octokit = await githubClient(ctx.headers, ctx.session.user.id);
       const { data } = await runGithub(() =>
-        octokit.rest.issues.createLabel({
-          owner: input.owner,
-          repo: input.repo,
-          name: input.name,
-          color: input.color,
-          description: input.description || undefined,
-        }),
+        octokit.rest.issues.createLabel(
+          omitUndefined({
+            owner: input.owner,
+            repo: input.repo,
+            name: input.name,
+            color: input.color,
+            description: input.description || undefined,
+          }),
+        ),
       );
       return mapLabel(data);
     }),
@@ -134,14 +137,16 @@ export const githubThreadsProcedures = {
     .mutation(async ({ ctx, input }) => {
       const octokit = await githubClient(ctx.headers, ctx.session.user.id);
       const { data } = await runGithub(() =>
-        octokit.rest.issues.updateLabel({
-          owner: input.owner,
-          repo: input.repo,
-          name: input.name,
-          new_name: input.newName,
-          color: input.color,
-          description: input.description,
-        }),
+        octokit.rest.issues.updateLabel(
+          omitUndefined({
+            owner: input.owner,
+            repo: input.repo,
+            name: input.name,
+            new_name: input.newName,
+            color: input.color,
+            description: input.description,
+          }),
+        ),
       );
       return mapLabel(data);
     }),
@@ -231,13 +236,15 @@ export const githubThreadsProcedures = {
     .mutation(async ({ ctx, input }) => {
       const octokit = await githubClient(ctx.headers, ctx.session.user.id);
       const { data } = await runGithub(() =>
-        octokit.rest.issues.createMilestone({
-          owner: input.owner,
-          repo: input.repo,
-          title: input.title,
-          description: input.description || undefined,
-          due_on: input.dueOn,
-        }),
+        octokit.rest.issues.createMilestone(
+          omitUndefined({
+            owner: input.owner,
+            repo: input.repo,
+            title: input.title,
+            description: input.description || undefined,
+            due_on: input.dueOn,
+          }),
+        ),
       );
       return mapMilestone(data);
     }),
@@ -255,15 +262,17 @@ export const githubThreadsProcedures = {
     .mutation(async ({ ctx, input }) => {
       const octokit = await githubClient(ctx.headers, ctx.session.user.id);
       const { data } = await runGithub(() =>
-        octokit.rest.issues.updateMilestone({
-          owner: input.owner,
-          repo: input.repo,
-          milestone_number: input.milestoneNumber,
-          title: input.title,
-          description: input.description,
-          state: input.state,
-          due_on: input.dueOn ?? undefined,
-        }),
+        octokit.rest.issues.updateMilestone(
+          omitUndefined({
+            owner: input.owner,
+            repo: input.repo,
+            milestone_number: input.milestoneNumber,
+            title: input.title,
+            description: input.description,
+            state: input.state,
+            due_on: input.dueOn ?? undefined,
+          }),
+        ),
       );
       return mapMilestone(data);
     }),
@@ -408,7 +417,7 @@ export const githubThreadsProcedures = {
       const base = { owner: input.owner, repo: input.repo, issue_number: input.number };
       await runGithub(() =>
         input.locked
-          ? octokit.rest.issues.lock({ ...base, lock_reason: input.lockReason })
+          ? octokit.rest.issues.lock(omitUndefined({ ...base, lock_reason: input.lockReason }))
           : octokit.rest.issues.unlock(base),
       );
       return { locked: input.locked };
@@ -532,15 +541,17 @@ export const githubThreadsProcedures = {
     .mutation(async ({ ctx, input }) => {
       const octokit = await githubClient(ctx.headers, ctx.session.user.id);
       const { data } = await runGithub(() =>
-        octokit.rest.pulls.update({
-          owner: input.owner,
-          repo: input.repo,
-          pull_number: input.number,
-          title: input.title,
-          body: input.body,
-          state: input.state,
-          base: input.base,
-        }),
+        octokit.rest.pulls.update(
+          omitUndefined({
+            owner: input.owner,
+            repo: input.repo,
+            pull_number: input.number,
+            title: input.title,
+            body: input.body,
+            state: input.state,
+            base: input.base,
+          }),
+        ),
       );
       return { number: data.number, state: data.state, title: data.title };
     }),

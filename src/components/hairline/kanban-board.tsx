@@ -56,7 +56,7 @@ export interface KanbanBoardProps<T extends KanbanCard>
   /** A card moved. Throw to fly it back. */
   onMove?: (card: T, to: KanbanColumn, index: number) => Promise<void> | void;
   /** Each card's amount: shown on the card and totalled in its column. */
-  value?: (card: T) => number | null | undefined;
+  value?: (((card: T) => number | null)) | undefined;
   valueFormat?: Intl.NumberFormatOptions;
   locales?: string;
   /** Shows "+ Add …" at the foot of each column. Return the new card (or a promise of it). */

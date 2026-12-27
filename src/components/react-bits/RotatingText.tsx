@@ -22,7 +22,8 @@ import {
   type Transition,
   type VariantLabels,
   type Target,
-  type TargetAndTransition
+  type TargetAndTransition,
+  type MotionStyle
 } from 'motion/react';
 
 function cn(...classes: (string | undefined | null | boolean)[]): string {
@@ -89,7 +90,7 @@ interface EffectPreset {
 
 const LAYOUT_SPRING: Transition = { type: 'spring', damping: 25, stiffness: 300 };
 const WIDTH_SPRING: Transition = { type: 'spring', damping: 34, stiffness: 320 };
-const FLIP_STYLE: React.CSSProperties = { transformOrigin: '50% 50% -0.45em', backfaceVisibility: 'hidden' };
+const FLIP_STYLE: MotionStyle = { transformOrigin: '50% 50% -0.45em', backfaceVisibility: 'hidden' };
 
 const EFFECTS: Record<RotatingTextEffect, (up: boolean) => EffectPreset> = {
   slide: up => ({
@@ -349,7 +350,7 @@ const RotatingText = forwardRef<RotatingTextRef, RotatingTextProps>((props, ref)
                     }
                     transition={{ ...charTransition, delay }}
                     className={cn('inline-block', elementLevelClassName)}
-                    style={charStyle}
+                    style={charStyle ?? {}}
                   >
                     {char}
                   </motion.span>
@@ -374,7 +375,7 @@ const RotatingText = forwardRef<RotatingTextRef, RotatingTextProps>((props, ref)
           mainClassName
         )}
         {...rest}
-        style={blockStyle}
+        style={(blockStyle ?? {}) as MotionStyle}
         onMouseEnter={handleMouseEnter}
         onMouseLeave={handleMouseLeave}
         layout={!highlight}

@@ -28,7 +28,7 @@ export interface TimeBrushProps extends Omit<React.HTMLAttributes<HTMLDivElement
   snap?: (time: number) => number;
   /** How the band writes its edges; hours and minutes by default. `edge` says which end, so a daily chart can name the last day it covers. */
   formatTime?: (time: Date, edge: 'start' | 'end') => string;
-  timeZone?: string;
+  timeZone?: string | undefined;
   disabled?: boolean;
 }
 

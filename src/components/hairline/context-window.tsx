@@ -44,11 +44,11 @@ export interface ContextItem {
   label: string;
   tokens: number;
   /** Optional category tag (e.g. "system", "file", "tool", "chat"). */
-  kind?: string;
+  kind?: string | undefined;
   /** Pinned items stay through compaction and cannot be removed. */
-  pinned?: boolean;
+  pinned?: boolean | undefined;
   /** Any CSS colour; defaults to --chart-1…5. */
-  color?: string;
+  color?: string | undefined;
 }
 
 export interface ContextWindowProps {

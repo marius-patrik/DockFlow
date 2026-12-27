@@ -121,9 +121,14 @@ export function Tooltip({
         onBlur={hide}
         onKeyDown={(e) => e.key === 'Escape' && hide()}
       >
-        {React.cloneElement(children, {
-          'aria-describedby': open ? id : children.props['aria-describedby'],
-        })}
+        {React.cloneElement(
+          children,
+          open
+            ? { 'aria-describedby': id }
+            : children.props['aria-describedby'] !== undefined
+              ? { 'aria-describedby': children.props['aria-describedby'] }
+              : {},
+        )}
       </span>
       {mounted &&
         createPortal(

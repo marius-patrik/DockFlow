@@ -49,7 +49,7 @@ export interface CronInputProps
   /** Called with each valid expression (tidied) and what it means. */
   onValueChange?: (expression: string, schedule: CronSchedule) => void;
   /** The zone the schedule runs in. Many schedulers only run in UTC. */
-  timeZone?: string;
+  timeZone?: string | undefined;
   defaultTimeZone?: string;
   /** Zones to choose from; with two or more, the zone becomes a dropdown. */
   timeZones?: string[];
@@ -61,7 +61,7 @@ export interface CronInputProps
   /** Read schedules typed in English. */
   english?: boolean;
   /** 1:30pm instead of 13:30. */
-  hour12?: boolean;
+  hour12?: boolean | undefined;
   /** Accessible name of the field. */
   label?: string;
   locales?: string | string[];

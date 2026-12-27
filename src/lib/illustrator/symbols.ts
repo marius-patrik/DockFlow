@@ -217,8 +217,8 @@ export interface SymbolismOptions {
   diameter: number;
   intensity: number; // percent
   density: number; // percent (sprayer)
-  symbolId?: string;
-  color?: string;
+  symbolId?: string | undefined;
+  color?: string | undefined;
 }
 
 /**

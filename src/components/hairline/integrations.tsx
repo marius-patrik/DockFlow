@@ -61,7 +61,7 @@ export interface IntegrationsProps
   onConnect: (integration: Integration) => Promise<IntegrationAccount>;
   onDisconnect?: (integration: Integration) => Promise<unknown>;
   /** A link to the integration's own settings once connected. */
-  settingsHref?: (integration: Integration) => string | undefined;
+  settingsHref?: (((integration: Integration) => string)) | undefined;
   title?: string;
   description?: string;
 }

@@ -134,7 +134,7 @@ async function openUpstreamWebSocket(
     const parsed = JSON.parse(text) as {
       target: string;
       protocols?: string[];
-      headers?: [string, string][];
+      headers?: [string, string][] | undefined;
     };
     const target = new URL(parsed.target);
     if (target.protocol !== 'ws:' && target.protocol !== 'wss:') {

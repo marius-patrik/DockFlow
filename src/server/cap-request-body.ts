@@ -1,3 +1,4 @@
+import { omitUndefined } from '../lib/omit-undefined';
 import { PayloadTooLargeError, readBodyWithCap } from './read-body-with-cap';
 
 /**
@@ -30,12 +31,15 @@ export async function capRequestBody(
   const headers = new Headers(request.headers);
   headers.delete('content-length');
   headers.delete('transfer-encoding');
-  return new Request(request.url, {
-    method: request.method,
-    headers,
-    // BodyInit needs an ArrayBuffer-backed view; readBodyWithCap's
-    // Uint8Array is ArrayBufferLike, so copy into a fresh buffer.
-    body: bytes.byteLength > 0 ? new Uint8Array(bytes) : undefined,
-    signal: request.signal,
-  });
+  return new Request(
+    request.url,
+    omitUndefined({
+      method: request.method,
+      headers,
+      // BodyInit needs an ArrayBuffer-backed view; readBodyWithCap's
+      // Uint8Array is ArrayBufferLike, so copy into a fresh buffer.
+      body: bytes.byteLength > 0 ? new Uint8Array(bytes) : undefined,
+      signal: request.signal,
+    }),
+  );
 }

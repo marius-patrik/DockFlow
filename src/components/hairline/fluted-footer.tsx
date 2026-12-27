@@ -23,7 +23,7 @@ export interface FlutedFooterProps {
   /** One short line about the product. */
   tagline?: string | undefined;
   /** A contact link under the tagline, e.g. an email address. */
-  contact?: FlutedLink;
+  contact?: FlutedLink | undefined;
   /** Link columns. */
   columns?: FlutedColumn[];
   /** "auto" follows the theme; "dark" keeps a dark plate on light pages too. */

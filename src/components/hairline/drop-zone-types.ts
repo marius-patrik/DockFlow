@@ -8,7 +8,7 @@ export interface DropZoneFile {
   status: DropZoneStatus;
   /** A fraction from 0 to 1. */
   progress: number;
-  error?: string;
+  error?: string | undefined;
 }
 
 export type DropZoneUpload = (
@@ -34,19 +34,19 @@ export interface DropZoneHandle {
 export interface DropZoneProps
   extends Omit<React.HTMLAttributes<HTMLDivElement>, 'onDrop' | 'title'> {
   /** Resolve when uploaded, throw to offer Retry, and honour the abort signal. */
-  onUpload?: DropZoneUpload;
+  onUpload?: DropZoneUpload | undefined;
   /** Current selection after adding, replacing or removing files. */
-  onFilesChange?: (files: File[]) => void;
-  onFilesRejected?: (rejections: DropZoneRejection[]) => void;
+  onFilesChange?: ((files: File[]) => void) | undefined;
+  onFilesRejected?: ((rejections: DropZoneRejection[]) => void) | undefined;
   /** Native input syntax: MIME types, wildcards or extensions, e.g. "image/*,.pdf". */
-  accept?: string;
+  accept?: string | undefined;
   /** Maximum size of each file in bytes. */
-  maxSize?: number;
-  maxFiles?: number;
+  maxSize?: number | undefined;
+  maxFiles?: number | undefined;
   /** false replaces the current file when a valid new file is selected. */
-  multiple?: boolean;
-  title?: string;
-  hint?: string;
-  disabled?: boolean;
-  ref?: React.Ref<DropZoneHandle>;
+  multiple?: boolean | undefined;
+  title?: string | undefined;
+  hint?: string | undefined;
+  disabled?: boolean | undefined;
+  ref?: React.Ref<DropZoneHandle> | undefined;
 }

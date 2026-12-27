@@ -74,7 +74,7 @@ export interface TimezonePickerProps
   /** Optional custom list of timezones (defaults to curated 42-city global IANA table). */
   zones?: TimezoneEntry[];
   /** Use 12-hour clock format (default false -> 24-hour crisp monospace). */
-  hour12?: boolean;
+  hour12?: boolean | undefined;
   /** Show relative +/-Xh difference from the user's browser timezone (default true). */
   showDiff?: boolean;
   /** Show the 24-hour solar daylight hairline bar (default true). */

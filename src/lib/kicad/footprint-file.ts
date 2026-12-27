@@ -39,26 +39,26 @@ export interface FootprintPadDef {
   angle: number;
   width: number;
   height: number;
-  drill?: number;
-  drillOval?: [number, number];
+  drill?: number | undefined;
+  drillOval?: [number, number] | undefined;
   layers: string[];
-  roundrectRatio?: number;
-  trapezoidDelta?: [number, number];
-  clearance?: number;
-  solderMaskMargin?: number;
-  solderPasteMargin?: number;
-  solderPasteRatio?: number;
-  zoneConnection?: string;
-  net?: string;
+  roundrectRatio?: number | undefined;
+  trapezoidDelta?: [number, number] | undefined;
+  clearance?: number | undefined;
+  solderMaskMargin?: number | undefined;
+  solderPasteMargin?: number | undefined;
+  solderPasteRatio?: number | undefined;
+  zoneConnection?: string | undefined;
+  net?: string | undefined;
   /** Custom-shape graphic primitives (polygon point rings). */
-  customPrimitives?: Array<Array<[number, number]>>;
+  customPrimitives?: Array<Array<[number, number]>> | undefined;
 }
 
 export interface FootprintModelDef {
   path: string;
-  offset?: [number, number, number];
-  scale?: [number, number, number];
-  rotate?: [number, number, number];
+  offset?: [number, number, number] | undefined;
+  scale?: [number, number, number] | undefined;
+  rotate?: [number, number, number] | undefined;
 }
 
 export interface FootprintGraphicDef {
@@ -67,11 +67,11 @@ export interface FootprintGraphicDef {
   width: number;
   start: [number, number];
   end: [number, number];
-  mid?: [number, number];
-  points?: Array<[number, number]>;
-  text?: string;
-  textKind?: string; // reference | value | user
-  fill?: string;
+  mid?: [number, number] | undefined;
+  points?: Array<[number, number]> | undefined;
+  text?: string | undefined;
+  textKind?: string | undefined; // reference | value | user
+  fill?: string | undefined;
 }
 
 export interface FootprintDef {
@@ -83,8 +83,8 @@ export interface FootprintDef {
   pads: FootprintPadDef[];
   graphics: FootprintGraphicDef[];
   models: string[];
-  modelDefs?: FootprintModelDef[];
-  courtyard?: { width: number; height: number };
+  modelDefs?: FootprintModelDef[] | undefined;
+  courtyard?: { width: number | undefined; height: number };
   preserved: SExpr[];
 }
 

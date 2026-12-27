@@ -398,7 +398,7 @@ export interface CadPatchFeature extends CadSolidFeatureBase {
 export interface CadOffsetSurfaceFeature extends CadSolidFeatureBase {
   kind: 'offsetSurface';
   distance: number;
-  flip?: boolean;
+  flip?: boolean | undefined;
 }
 
 export interface CadReverseNormalFeature extends CadSolidFeatureBase {
@@ -634,10 +634,10 @@ export type CadParameterUnit = 'mm' | 'cm' | 'm' | 'in' | 'deg' | 'unitless';
 export interface CadParameter {
   name: string;
   value: number;
-  expression?: string;
-  comment?: string;
-  unit?: CadParameterUnit;
-  favourite?: boolean;
+  expression?: string | undefined;
+  comment?: string | undefined;
+  unit?: CadParameterUnit | undefined;
+  favourite?: boolean | undefined;
 }
 
 /** Named, collapsible timeline group (parity §9). */
@@ -645,7 +645,7 @@ export interface CadFeatureGroup {
   id: string;
   name: string;
   featureIds: string[];
-  collapsed?: boolean;
+  collapsed?: boolean | undefined;
 }
 
 /**
@@ -657,13 +657,13 @@ export interface CadFeatureGroup {
 export interface CadConfiguration {
   id: string;
   name: string;
-  partNumber?: string;
-  parameterValues?: Record<string, number>;
-  suppressedFeatureIds?: string[];
-  componentChoices?: Record<string, string>;
+  partNumber?: string | undefined;
+  parameterValues?: Record<string, number> | undefined;
+  suppressedFeatureIds?: string[] | undefined;
+  componentChoices?: Record<string, string> | undefined;
   /** Material/appearance variant (parity §10, applied at recompute). */
-  materialId?: string;
-  appearanceId?: string;
+  materialId?: string | undefined;
+  appearanceId?: string | undefined;
 }
 
 /**
@@ -683,9 +683,9 @@ export interface CadPhysicalMaterial {
   poissonRatio: number;
   thermalConductivity: number;
   thermalExpansion: number;
-  specificHeat?: number;
-  appearanceId?: string;
-  custom?: boolean;
+  specificHeat?: number | undefined;
+  appearanceId?: string | undefined;
+  custom?: boolean | undefined;
 }
 
 /** Surface appearance (parity §10): PBR colour/roughness/metalness. */
@@ -698,16 +698,16 @@ export interface CadAppearance {
   roughness: number;
   metalness: number;
   reflectivity: number;
-  opacity?: number;
+  opacity?: number | undefined;
   texture?: {
     /** Image name or data URL (bounded by the document size cap). */
     image: string;
     /** Texture repeat scale (1 = one tile per 100 mm). */
     scale: number;
     rotation: number;
-    bumpScale?: number;
+    bumpScale?: number | undefined;
   };
-  custom?: boolean;
+  custom?: boolean | undefined;
 }
 
 /** Decal image placed on a face (parity §10). */
@@ -716,7 +716,7 @@ export interface CadDecal {
   name: string;
   image: string;
   /** Mesh triangle/face index the decal is anchored to, if picked. */
-  faceIndex?: number;
+  faceIndex?: number | undefined;
   position: [number, number, number];
   normal: [number, number, number];
   /** Width in mm; height follows the image aspect in the viewport. */
@@ -724,7 +724,7 @@ export interface CadDecal {
   rotation: number;
   opacity: number;
   /** Continue across adjacent faces (viewport renders one plane). */
-  chainFaces?: boolean;
+  chainFaces?: boolean | undefined;
 }
 
 /** Reference-image canvas on a datum plane (parity §10). */
@@ -737,13 +737,15 @@ export interface CadCanvas {
   /** Calibrated width in mm. */
   width: number;
   opacity: number;
-  visible?: boolean;
+  visible?: boolean | undefined;
   calibration?: {
     /** Two points in image fractions (0–1 across the width). */
     from: number;
     to: number;
     distanceMm: number;
   };
+  expression?: string | undefined;
+  comment?: string | undefined;
 }
 
 /**
@@ -763,21 +765,21 @@ export interface CadTransform {
 export interface CadComponentDefinition {
   id: string;
   name: string;
-  features?: CadFeature[];
-  externalDesignId?: number;
-  deriveFeatureIds?: string[];
+  features?: CadFeature[] | undefined;
+  externalDesignId?: number | undefined;
+  deriveFeatureIds?: string[] | undefined;
 }
 
 export interface CadComponentInstance {
   id: string;
   name: string;
   definitionId: string;
-  parentId?: string;
+  parentId?: string | undefined;
   transform: CadTransform;
-  grounded?: boolean;
-  suppressed?: boolean;
+  grounded?: boolean | undefined;
+  suppressed?: boolean | undefined;
   /** Reference/phantom: shown, excluded from BOM and assembly mass. */
-  phantom?: boolean;
+  phantom?: boolean | undefined;
 }
 
 export type CadJointType =
@@ -826,57 +828,57 @@ export interface CadMotionLink {
 export interface CadDesign {
   version: 1;
   units: 'mm';
-  parameters?: CadParameter[];
   /** Timeline marker: only the first N features recompute (parity §9). */
-  timelineMarker?: number;
-  featureGroups?: CadFeatureGroup[];
-  configurations?: CadConfiguration[];
-  activeConfigurationId?: string;
+  timelineMarker?: number | undefined;
+  featureGroups?: CadFeatureGroup[] | undefined;
+  configurations?: CadConfiguration[] | undefined;
+  activeConfigurationId?: string | undefined;
   /** Renamed model parameters: `${featureId}.${field}` → display name. */
-  modelParameterNames?: Record<string, string>;
-  /** Sheet-metal rule defaults for flange/bend features (parity §7). */
-  sheetMetalRule?: CadSheetMetalRule;
+  modelParameterNames?: Record<string, string> | undefined;
   /** Materials & appearance (parity §10). Custom entries are copies
    * of library items edited in place, persisted with the design. */
-  customMaterials?: CadPhysicalMaterial[];
-  customAppearances?: CadAppearance[];
-  bodyMaterialId?: string;
+  customMaterials?: CadPhysicalMaterial[] | undefined;
+  customAppearances?: CadAppearance[] | undefined;
+  bodyMaterialId?: string | undefined;
   /** Per-component-instance material overrides (instanceId → id). */
-  componentMaterialIds?: Record<string, string>;
-  bodyAppearanceId?: string;
+  componentMaterialIds?: Record<string, string> | undefined;
+  bodyAppearanceId?: string | undefined;
   /** Per-face appearance overrides (face index → appearance id). */
-  faceAppearanceIds?: Record<string, string>;
+  faceAppearanceIds?: Record<string, string> | undefined;
   /** Appearance follows the physical material's synced appearance. */
-  appearanceFollowsMaterial?: boolean;
-  decals?: CadDecal[];
-  canvases?: CadCanvas[];
+  appearanceFollowsMaterial?: boolean | undefined;
+  decals?: CadDecal[] | undefined;
+  canvases?: CadCanvas[] | undefined;
   /** Simulation studies (parity §11), multiple per design. */
-  simulationStudies?: CadSimulationStudy[];
+  simulationStudies?: CadSimulationStudy[] | undefined;
   /** Generative design studies (parity §12), multiple per design. */
-  generativeStudies?: CadGenerativeStudy[];
+  generativeStudies?: CadGenerativeStudy[] | undefined;
   /** CAM setups (parity §13), multiple per design. */
-  camSetups?: CadCamSetup[];
+  camSetups?: CadCamSetup[] | undefined;
   /** Custom CAM tools (parity §13), persisted with the design. */
-  camTools?: CadCamTool[];
+  camTools?: CadCamTool[] | undefined;
   /** Saved CAM operation templates (parity §13). */
-  camOperationTemplates?: CadCamOperationTemplate[];
+  camOperationTemplates?: CadCamOperationTemplate[] | undefined;
   /** Drawings (parity §14), multiple per design. */
-  drawings?: CadDrawing[];
   /** Render scenes (parity §15), separate from the design view. */
-  renderScenes?: CadRenderScene[];
+  renderScenes?: CadRenderScene[] | undefined;
   /** Render gallery entries (parity §15). */
-  renderGallery?: CadRenderGalleryEntry[];
+  renderGallery?: CadRenderGalleryEntry[] | undefined;
   /** Animation storyboards (parity §15). */
-  storyboards?: CadStoryboard[];
   /** Linked PCB designs (parity §16), multiple per design. */
-  electronicsLinks?: CadElectronicsLink[];
+  electronicsLinks?: CadElectronicsLink[] | undefined;
   /** Customisation: toolbar/shortcut/marking/preferences (parity §17). */
-  customisation?: CadCustomisation;
+  customisation?: CadCustomisation | undefined;
+  storyboards?: CadStoryboard[] | undefined;
+  drawings?: CadDrawing[] | undefined;
+  parameters?: CadParameter[] | undefined;
+  /** Sheet-metal rule defaults for flange/bend features (parity §7). */
+  sheetMetalRule?: CadSheetMetalRule | undefined;
   features: CadFeature[];
-  componentDefinitions?: CadComponentDefinition[];
-  components?: CadComponentInstance[];
-  joints?: CadJoint[];
-  motionLinks?: CadMotionLink[];
+  componentDefinitions?: CadComponentDefinition[] | undefined;
+  components?: CadComponentInstance[] | undefined;
+  joints?: CadJoint[] | undefined;
+  motionLinks?: CadMotionLink[] | undefined;
 }
 
 /** Simulation (parity §11): voxel hex-8 FEA studies on the body. */
@@ -931,11 +933,11 @@ export interface CadSimulationStudy {
   name: string;
   type: CadSimulationStudyType;
   /** Defaults to the body material (§10). */
-  materialId?: string;
+  materialId?: string | undefined;
   /** Elements along the longest bbox axis (2–14). */
-  divisions?: number;
-  loads?: CadSimulationLoad[];
-  constraints?: CadSimulationConstraint[];
+  divisions?: number | undefined;
+  loads?: CadSimulationLoad[] | undefined;
+  constraints?: CadSimulationConstraint[] | undefined;
   contacts?: Array<{
     id: string;
     kind: 'bonded' | 'separation' | 'sliding' | 'shrink-fit';
@@ -947,17 +949,17 @@ export interface CadSimulationStudy {
     kind: 'bolt' | 'pin' | 'spring' | 'rigid-link';
     a: CadSimulationSelector;
     b: CadSimulationSelector;
-    stiffness?: number;
+    stiffness?: number | undefined;
   }>;
   /** Simplification: feature ids suppressed for this study's recompute. */
-  suppressFeatureIds?: string[];
-  ambientC?: number;
-  timeSteps?: number;
-  durationS?: number;
-  cycles?: number;
-  massTargetFraction?: number;
-  preserveSelectors?: CadSimulationSelector[];
-  deformedScale?: number;
+  suppressFeatureIds?: string[] | undefined;
+  ambientC?: number | undefined;
+  timeSteps?: number | undefined;
+  durationS?: number | undefined;
+  cycles?: number | undefined;
+  massTargetFraction?: number | undefined;
+  preserveSelectors?: CadSimulationSelector[] | undefined;
+  deformedScale?: number | undefined;
 }
 
 export interface CadSimulationResult {
@@ -1034,7 +1036,7 @@ export interface CadRecomputeResult {
   featureStates: Array<{ featureId: string; status: string; message?: string }>;
   /** Non-fatal recompute warnings (redundant constraints, stale
    * configuration references, rolled-back marker) — parity §9. */
-  warnings?: string[];
+  warnings?: string[] | undefined;
   referenceGeometry: CadReferenceGeometry[];
   assembly?: {
     instances: CadAssemblyInstanceResult[];
@@ -1270,12 +1272,12 @@ export type CadCamOperationKind =
  * row-major over gridBounds [minX, minY, maxX, maxY]). */
 export interface CadCamSurface {
   kind: 'dome' | 'dish' | 'wave' | 'saddle' | 'plane' | 'heightfield';
-  amplitudeMm?: number;
-  wavelengthMm?: number;
+  amplitudeMm?: number | undefined;
+  wavelengthMm?: number | undefined;
   /** Absolute Z of the surface base; defaults to topZ - depth. */
-  baseZMm?: number;
-  grid?: number[][];
-  gridBounds?: [number, number, number, number];
+  baseZMm?: number | undefined;
+  grid?: number[][] | undefined;
+  gridBounds?: [number, number, number, number] | undefined;
 }
 
 export type CadCamGeometry =
@@ -1292,59 +1294,67 @@ export interface CadCamOperation {
   toolId: string;
   geometry: CadCamGeometry;
   /** Surface the operation starts from, model Z. Defaults to stock top. */
-  topZMm?: number;
+  topZMm?: number | undefined;
   depthMm: number;
-  stepdownMm?: number;
+  stepdownMm?: number | undefined;
   /** Stepover as a fraction of tool diameter (0–1). */
-  stepoverFraction?: number;
-  stockToLeaveMm?: number;
-  feedMmMin?: number;
-  plungeFeedMmMin?: number;
-  spindleRpm?: number;
-  safeZMm?: number;
-  compensation?: 'computer' | 'control' | 'wear' | 'none';
-  leadInMm?: number;
-  leadOutMm?: number;
+  stepoverFraction?: number | undefined;
+  stockToLeaveMm?: number | undefined;
+  feedMmMin?: number | undefined;
+  plungeFeedMmMin?: number | undefined;
+  spindleRpm?: number | undefined;
+  safeZMm?: number | undefined;
+  compensation?: 'computer' | 'control' | 'wear' | 'none' | undefined;
+  leadInMm?: number | undefined;
+  leadOutMm?: number | undefined;
   tabs?: { count: number; widthMm: number; heightMm: number };
-  drillCycle?: 'drill' | 'peck' | 'chip-break' | 'ream' | 'bore' | 'counterbore' | 'tap';
-  peckMm?: number;
-  pitchMm?: number;
-  finishingPasses?: number;
-  rampAngleDeg?: number;
-  suppressed?: boolean;
+  drillCycle?:
+    | 'drill'
+    | 'peck'
+    | 'chip-break'
+    | 'ream'
+    | 'bore'
+    | 'counterbore'
+    | 'tap'
+    | undefined;
+  peckMm?: number | undefined;
+  pitchMm?: number | undefined;
+  finishingPasses?: number | undefined;
+  rampAngleDeg?: number | undefined;
+  suppressed?: boolean | undefined;
   /** 3D strategies: target surface inside the geometry boundary. */
-  surface?: CadCamSurface;
+  surface?: CadCamSurface | undefined;
   /** Parallel / flow pass direction, degrees. */
-  angleDeg?: number;
+  angleDeg?: number | undefined;
   /** Scallop finishing: maximum cusp height between passes, mm. */
-  scallopHeightMm?: number;
+  scallopHeightMm?: number | undefined;
   /** Steep-and-shallow split / flat detection slope limit, degrees. */
-  slopeThresholdDeg?: number;
+  slopeThresholdDeg?: number | undefined;
   /** 3D adaptive rest machining: stock top left by previous ops, mm Z. */
-  restStockTopMm?: number;
+  restStockTopMm?: number | undefined;
   /** 3+2 indexed work plane orientation, degrees. */
   workPlane?: { tiltDeg: number; rotateDeg: number };
   /** Multi-axis: preferred tool-axis tilt from vertical / hard limit. */
-  toolAxisTiltDeg?: number;
-  maxToolAxisDeg?: number;
+  toolAxisTiltDeg?: number | undefined;
+  maxToolAxisDeg?: number | undefined;
   /** Flow finishing: width across the guide curve, mm. */
-  flowWidthMm?: number;
+  flowWidthMm?: number | undefined;
   /** Thread milling / turning: internal or external thread. */
-  threadSide?: 'internal' | 'external';
+  threadSide?: 'internal' | 'external' | undefined;
   /** Thread turning: number of starts + infeed strategy. */
-  threadStarts?: number;
-  infeed?: 'radial' | 'flank' | 'modified-flank';
+  threadStarts?: number | undefined;
+  infeed?: 'radial' | 'flank' | 'modified-flank' | undefined;
   /** Groove/part: axial position + width; parting cuts to centre. */
-  grooveZMm?: number;
-  grooveWidthMm?: number;
-  parting?: boolean;
+  grooveZMm?: number | undefined;
+  grooveWidthMm?: number | undefined;
+  parting?: boolean | undefined;
   /** Turning roughing: groove zones kept clear (grooving-aware). */
   grooves?: Array<{ zMm: number; widthMm: number; depthMm: number }>;
   /** Live-tool: face contour or radial cross drilling. */
-  liveToolMode?: 'face-contour' | 'cross-drill';
+  liveToolMode?: 'face-contour' | 'cross-drill' | undefined;
   /** Probing cycle kind + approach distance. */
-  probeKind?: 'surface' | 'edge' | 'bore';
-  probeApproachMm?: number;
+  probeKind?: 'surface' | 'edge' | 'bore' | undefined;
+  probeApproachMm?: number | undefined;
 }
 
 export interface CadCamOperationTemplate {
@@ -1364,7 +1374,7 @@ export interface CadCamSetup {
     /** Extra stock per side around the body (from-body), mm. */
     offsetMm: [number, number, number];
     /** Stock min corner in model coords (box/cylinder). */
-    originMm?: [number, number, number];
+    originMm?: [number, number, number] | undefined;
   };
   /** Work coordinate system: origin in model coords + axis mapping
    * (permutation of 'xyz', e.g. 'xyz' model axes, 'xzy' Y-up machines). */
@@ -1372,9 +1382,9 @@ export interface CadCamSetup {
   machineId: string;
   /** Physical material id (§10) driving speeds-and-feeds presets. */
   materialId: string;
-  fixtureName?: string;
-  fixtureBounds?: CadCamBounds[];
-  avoidBounds?: CadCamBounds[];
+  fixtureName?: string | undefined;
+  fixtureBounds?: CadCamBounds[] | undefined;
+  avoidBounds?: CadCamBounds[] | undefined;
   /** Lathe setup (§13 turning): chuck, bar stock, spindle limit. */
   lathe?: {
     chuckDiameterMm: number;
@@ -1382,12 +1392,12 @@ export interface CadCamSetup {
     stockDiameterMm: number;
     stockLengthMm: number;
     maxSpindleRpm: number;
-    subSpindle?: boolean;
-    subChuckDiameterMm?: number;
+    subSpindle?: boolean | undefined;
+    subChuckDiameterMm?: number | undefined;
   };
   operations: CadCamOperation[];
   /** Hash of the inputs the last generation ran on; stale when it differs. */
-  generatedHash?: string;
+  generatedHash?: string | undefined;
 }
 
 export interface CadCamMove {
@@ -1424,20 +1434,20 @@ export interface CadCamOperationResult {
     points: Array<[number, number]>;
     depthZMm: number;
     retractZMm: number;
-    peckMm?: number;
-    pitchMm?: number;
+    peckMm?: number | undefined;
+    pitchMm?: number | undefined;
   };
   /** Strategy metrics: coverage, rest fraction, flat area, … */
-  metrics?: Record<string, number>;
+  metrics?: Record<string, number> | undefined;
   /** Indexed work-plane orientation (3+2). */
   orientation?: { aDeg: number; bDeg: number };
   /** Turning cycle metadata for canned-cycle posts. */
   turning?: {
     cycle: 'thread' | 'groove' | 'part' | 'transfer' | 'live-tool';
-    pitchMm?: number;
-    starts?: number;
-    infeed?: NonNullable<CadCamOperation['infeed']>;
-    events?: string[];
+    pitchMm?: number | undefined;
+    starts?: number | undefined;
+    infeed?: NonNullable<CadCamOperation['infeed']> | undefined;
+    events?: string[] | undefined;
   };
   /** Probing cycle metadata: touch points + macro per point. */
   probe?: {

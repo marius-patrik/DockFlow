@@ -14,6 +14,7 @@ import {
 } from 'react';
 import { HugeiconsIcon } from '@hugeicons/react';
 import { ArrowUpRight01Icon } from '@hugeicons/core-free-icons';
+import { omitUndefined } from '../../lib/omit-undefined';
 
 export interface CardNavLink {
   label: string;
@@ -67,7 +68,7 @@ interface AnchorProps {
   className: string;
   'aria-label'?: string;
   tabIndex?: number | undefined;
-  onClick?: (event: ReactMouseEvent<HTMLElement>) => void;
+  onClick?: (((event: ReactMouseEvent<HTMLElement>) => void)) | undefined;
 }
 
 const THEMES: Record<string, Record<string, string>> = {
@@ -571,7 +572,7 @@ const CardNav = ({
                     <li key={`${link.label}-${linkIndex}`}>
                       {anchor(
                         link,
-                        {
+                        omitUndefined({
                           className: LINK,
                           'aria-label': link.ariaLabel,
                           tabIndex: open ? undefined : -1,
@@ -579,7 +580,7 @@ const CardNav = ({
                             onLinkClick?.(link, item, event);
                             setOpen(false);
                           }
-                        },
+                        }),
                         <>
                           <span className={ARROW} aria-hidden="true">
                             <HugeiconsIcon className={ARROW_OUT} icon={ArrowUpRight01Icon} size={14} strokeWidth={2} />

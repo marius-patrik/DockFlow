@@ -372,20 +372,20 @@ export function IllustratorPanel() {
   const rendererRef = useRef<IllustratorRenderer | null>(null);
   const dragRef = useRef<{
     start: Vec;
-    nodeId?: string;
-    creating?: string;
-    pen?: Vec[];
-    pressures?: number[];
-    widthPoint?: { nodeId: string; position: number };
-    startDoc?: VectorDocument;
-    puppetPin?: number;
-    shapeSpec?: ShapeSpec;
-    tilde?: boolean;
-    space?: boolean;
-    lastPoint?: Vec;
-    samples?: StylusSample[];
-    anchorNodeId?: string;
-    curvatureEdit?: { nodeId: string; anchorIndex: number };
+    shapeSpec?: ShapeSpec | undefined;
+    tilde?: boolean | undefined;
+    space?: boolean | undefined;
+    lastPoint?: Vec | undefined;
+    samples?: StylusSample[] | undefined;
+    anchorNodeId?: string | undefined;
+    curvatureEdit?: { nodeId: string; anchorIndex: number } | undefined;
+    startDoc?: VectorDocument | undefined;
+    puppetPin?: number | undefined;
+    nodeId?: string | undefined;
+    creating?: string | undefined;
+    pen?: Vec[] | undefined;
+    pressures?: number[] | undefined;
+    widthPoint?: { nodeId: string; position: number } | undefined;
   } | null>(null);
   const undoRef = useRef<VectorDocument[]>([]);
   const redoRef = useRef<VectorDocument[]>([]);
@@ -1468,7 +1468,11 @@ export function IllustratorPanel() {
   const addText = async (
     text: string,
     point: Vec,
-    opts: { mode?: 'point' | 'area' | 'vertical'; width?: number; height?: number } = {},
+    opts: {
+      mode?: 'point' | 'area' | 'vertical' | undefined;
+      width?: number | undefined;
+      height?: number | undefined;
+    } = {},
   ) => {
     const node: VectorNode = {
       kind: 'text',

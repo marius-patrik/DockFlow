@@ -1,5 +1,6 @@
 import { TRPCError } from '@trpc/server';
 import mysql from 'mysql2/promise';
+import { omitUndefined } from '../../lib/omit-undefined';
 import { countSqlStatements } from '../sql/count-sql-statements';
 import { assertIdent } from './assert-ident';
 import { badRequest } from './bad-request';
@@ -349,16 +350,18 @@ export class MysqlDriver implements Driver {
     // session state (USE, SET SESSION …) cannot persist into later
     // queries. Write mode keeps the pooled multi-statement connection.
     const readOnlyConnection = readOnly
-      ? await mysql.createConnection({
-          host: this.config.host ?? '127.0.0.1',
-          port: this.config.port ?? 3306,
-          database: this.config.database ?? undefined,
-          user: this.config.username ?? undefined,
-          password: this.config.password ?? undefined,
-          ssl: this.config.ssl ? { rejectUnauthorized: false } : undefined,
-          connectTimeout: 10_000,
-          multipleStatements: false,
-        })
+      ? await mysql.createConnection(
+          omitUndefined({
+            host: this.config.host ?? '127.0.0.1',
+            port: this.config.port ?? 3306,
+            database: this.config.database ?? undefined,
+            user: this.config.username ?? undefined,
+            password: this.config.password ?? undefined,
+            ssl: this.config.ssl ? { rejectUnauthorized: false } : undefined,
+            connectTimeout: 10_000,
+            multipleStatements: false,
+          }),
+        )
       : undefined;
     const connection = readOnlyConnection ?? (await this.poolInstance.getConnection());
     try {

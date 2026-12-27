@@ -17,17 +17,17 @@ const f3 = (value: number) => Number(value.toFixed(3)).toString();
 
 // --- Vector layer plots -------------------------------------------------------
 export interface PlotOptions {
-  scale?: number;
-  mirror?: boolean;
-  colour?: boolean;
-  side?: 'top' | 'bottom';
+  scale?: number | undefined;
+  mirror?: boolean | undefined;
+  colour?: boolean | undefined;
+  side?: 'top' | 'bottom' | undefined;
 }
 interface DrawItem {
   kind: 'line' | 'rect' | 'circle' | 'text' | 'polygon';
   points: Array<[number, number]>;
   width: number;
-  text?: string;
-  filled?: boolean;
+  text?: string | undefined;
+  filled?: boolean | undefined;
 }
 function layerItems(board: Board, layer: string): DrawItem[] {
   const items: DrawItem[] = [];

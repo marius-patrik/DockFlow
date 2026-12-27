@@ -26,7 +26,7 @@ export interface ThemeVariable {
 }
 
 export interface ThemeOverrides {
-  preset?: string;
+  preset?: string | undefined;
   dark: Record<string, string>;
   light: Record<string, string>;
 }

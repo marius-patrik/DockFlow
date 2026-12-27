@@ -30,17 +30,17 @@ const WATCH_IGNORED = new Set(['node_modules', '.git', '.postgres-data', 'dist',
 type SocketData =
   | {
       kind: 'terminal' | 'watch';
-      shell?: string;
+      shell?: string | undefined;
       /** Active-repo root for new terminal sessions (repo selector). */
-      cwd?: string;
+      cwd?: string | undefined;
       /** SSH argv when the selected host is remote (docs/plans/ssh-hosts.md). */
-      sshCommand?: string[];
+      sshCommand?: string[] | undefined;
       /** Remote watch polling state (SSH slice 3). */
-      watchHost?: HostInfo;
-      watchTimer?: ReturnType<typeof setInterval>;
-      watchSnapshot?: WatchSnapshot;
-      terminal?: InstanceType<typeof Bun.Terminal>;
-      proc?: ReturnType<typeof Bun.spawn>;
+      watchHost?: HostInfo | undefined;
+      watchTimer?: ReturnType<typeof setInterval> | undefined;
+      watchSnapshot?: WatchSnapshot | undefined;
+      terminal?: InstanceType<typeof Bun.Terminal> | undefined;
+      proc?: ReturnType<typeof Bun.spawn> | undefined;
     }
   | BrowserSocketData
   | LspSocketData;

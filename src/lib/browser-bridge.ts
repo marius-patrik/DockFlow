@@ -191,7 +191,7 @@ export function installCredentialsOverride(
 export function respondToCredentialsRequest(
   iframe: HTMLIFrameElement | null,
   id: string,
-  outcome: { result?: unknown; error?: { name: string; message: string } },
+  outcome: { result?: unknown; error?: { name: string; message: string } | undefined },
 ): void {
   const message = { type: 'dockflow-browser:credentials-response', id, ...outcome };
   try {

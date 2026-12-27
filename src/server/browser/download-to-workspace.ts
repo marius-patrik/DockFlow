@@ -15,7 +15,11 @@ const MAX_DOWNLOAD_BYTES = 100 * 1024 * 1024;
 export async function downloadToWorkspace(
   userId: string,
   rawUrl: string,
-  options: { filename?: string; adBlock?: boolean; allowLocalNetwork?: boolean } = {},
+  options: {
+    filename?: string | undefined;
+    adBlock?: boolean | undefined;
+    allowLocalNetwork?: boolean | undefined;
+  } = {},
 ): Promise<{ id: number; filename: string; path: string; sizeBytes: number }> {
   const db = requireDb();
   const result = await upstreamFetch(rawUrl, {
