@@ -3471,3 +3471,17 @@ Older entries: `docs/maintenance-log-archive.md`.
   Typst zone grids with physical-page variant selection and
   page-counter start (compile + pdftotext verified), EN/CS/SK.
   Unit 12/12. 6 parity boxes flipped (126 checked / 663 remain).
+- Repository slice 30 (2026-12-27): i18n Actions surfaces
+  (`docs/plans/github-i18n.md`) — +124 keys EN/CS/SK
+  (`repository.actions.*`, 530 total), parity-gated. Wired the
+  Actions tab (workflows/dispatch, runs/jobs/steps, log
+  search/download, annotations, artifacts, pending deployments,
+  caches, runners) and workflow-file surfaces (editor, starter
+  workflows, usage/billing minutes) incl. toasts, placeholders, aria
+  labels and interpolated counts; GitHub state/conclusion/status and
+  annotation-level labels localise via `actionsStatusLabel` with
+  unknown values passing through raw. Starter "All" category is now
+  a null sentinel so it localises without colliding with a real
+  category name. Smoke slice-30 wiring check added; unit
+  github-i18n + i18n-parity. Remaining deep surfaces annotated in
+  parity; box stays open. Parity 170/176, 6 open.

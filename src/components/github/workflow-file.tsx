@@ -1,6 +1,7 @@
 import { useMutation, useQuery } from '@tanstack/react-query';
 import { FileCode2, Plus } from 'lucide-react';
 import { useState } from 'react';
+import { useTranslation } from 'react-i18next';
 import { PanelError } from '@/components/PanelStates';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
@@ -43,6 +44,7 @@ export function WorkflowFileDialog({
   draft: WorkflowDraft | null;
   onClose: () => void;
 }) {
+  const { t } = useTranslation();
   const trpc = useTRPC();
   const invalidate = useInvalidateGitHub();
   const base = splitRepo(fullName);
@@ -67,8 +69,8 @@ export function WorkflowFileDialog({
     setYaml(draft.isNew ? draft.yaml : (existing.data?.yaml ?? ''));
     setMessage(
       draft.isNew
-        ? `Create ${draft.path.split('/').at(-1)} workflow`
-        : `Update ${draft.path.split('/').at(-1)} workflow`,
+        ? t('repository.actions.createWorkflowMessage', { file: draft.path.split('/').at(-1) })
+        : t('repository.actions.updateWorkflowMessage', { file: draft.path.split('/').at(-1) }),
     );
   }
   if (!draft && seededFor !== null) setSeededFor(null);
@@ -76,11 +78,11 @@ export function WorkflowFileDialog({
   const save = useMutation(
     trpc.integrations.githubSaveWorkflowFile.mutationOptions({
       onSuccess: (data) => {
-        toast.add({ title: `Workflow saved to ${data.path}` });
+        toast.add({ title: t('repository.actions.workflowSavedTo', { path: data.path }) });
         invalidate();
         onClose();
       },
-      onError: githubErrorToast('Could not save workflow'),
+      onError: githubErrorToast(t('repository.actions.couldNotSaveWorkflow')),
     }),
   );
 
@@ -93,17 +95,24 @@ export function WorkflowFileDialog({
       <DialogContent className="max-w-2xl">
         <DialogHeader>
           <DialogTitle>
-            {draft?.isNew ? 'New workflow' : `Workflow ${draft?.path.split('/').at(-1) ?? ''}`}
+            {draft?.isNew
+              ? t('repository.actions.newWorkflow')
+              : t('repository.actions.workflowNamed', {
+                  name: draft?.path.split('/').at(-1) ?? '',
+                })}
           </DialogTitle>
         </DialogHeader>
         {draft && !draft.isNew && existing.isPending ? (
           <Skeleton className="h-64 w-full" />
         ) : draft && !draft.isNew && existing.isError ? (
-          <PanelError title="Could not load workflow file" error={existing.error} />
+          <PanelError
+            title={t('repository.actions.couldNotLoadWorkflowFile')}
+            error={existing.error}
+          />
         ) : (
           <div className="grid gap-2">
             <div className="grid gap-1 text-xs">
-              Path
+              {t('repository.actions.path')}
               <Input
                 value={path}
                 onChange={(event) => setPath(event.target.value)}
@@ -111,21 +120,21 @@ export function WorkflowFileDialog({
                 className="font-mono"
               />
               {!pathValid ? (
-                <span className="text-destructive">
-                  Path must be .github/workflows/&lt;name&gt;.yml
-                </span>
+                <span className="text-destructive">{t('repository.actions.pathMustBe')}</span>
               ) : null}
             </div>
             <div className="flex flex-wrap items-center gap-1.5 text-xs text-muted-foreground">
-              <span className="font-medium text-foreground">{summary.name ?? 'Unnamed'}</span>
+              <span className="font-medium text-foreground">
+                {summary.name ?? t('repository.actions.unnamed')}
+              </span>
               {summary.triggers.map((trigger) => (
                 <Badge key={trigger} variant="outline" className="px-1.5 text-[10px]">
-                  on: {trigger}
+                  {t('repository.actions.onTrigger', { trigger })}
                 </Badge>
               ))}
               {summary.jobs.map((job) => (
                 <Badge key={job} variant="secondary" className="px-1.5 text-[10px]">
-                  job: {job}
+                  {t('repository.actions.jobNamed', { job })}
                 </Badge>
               ))}
             </div>
@@ -135,7 +144,7 @@ export function WorkflowFileDialog({
               rows={18}
               spellCheck={false}
               className="font-mono text-xs"
-              aria-label="Workflow YAML"
+              aria-label={t('repository.actions.workflowYaml')}
             />
             {problems.map((problem) => (
               <p key={problem} className="text-xs text-destructive">
@@ -143,18 +152,17 @@ export function WorkflowFileDialog({
               </p>
             ))}
             <div className="grid gap-1 text-xs">
-              Commit message
+              {t('repository.actions.commitMessage')}
               <Input value={message} onChange={(event) => setMessage(event.target.value)} />
             </div>
             <p className="text-xs text-muted-foreground">
-              Commits to {defaultBranch}. Saving a workflow file needs the workflow permission on
-              the GitHub token.
+              {t('repository.actions.commitsTo', { branch: defaultBranch })}
             </p>
           </div>
         )}
         <DialogFooter>
           <Button variant="outline" onClick={onClose}>
-            Cancel
+            {t('repository.actions.cancel')}
           </Button>
           <Button
             disabled={
@@ -171,7 +179,11 @@ export function WorkflowFileDialog({
               })
             }
           >
-            {save.isPending ? 'Saving…' : draft?.isNew ? 'Create workflow' : 'Save workflow'}
+            {save.isPending
+              ? t('repository.saving')
+              : draft?.isNew
+                ? t('repository.actions.createWorkflow')
+                : t('repository.actions.saveWorkflow')}
           </Button>
         </DialogFooter>
       </DialogContent>
@@ -187,25 +199,26 @@ export function StarterWorkflows({
   fullName: string;
   onPick: (draft: WorkflowDraft) => void;
 }) {
+  const { t } = useTranslation();
   const trpc = useTRPC();
   const base = splitRepo(fullName);
   const starters = useQuery(trpc.integrations.githubStarterWorkflows.queryOptions(base));
-  const [category, setCategory] = useState('All');
-  const categories = ['All', ...new Set((starters.data?.items ?? []).map((item) => item.category))];
+  const [category, setCategory] = useState<string | null>(null);
+  const categories = [null, ...new Set((starters.data?.items ?? []).map((item) => item.category))];
   const visible = (starters.data?.items ?? []).filter(
-    (item) => category === 'All' || item.category === category,
+    (item) => category === null || item.category === category,
   );
   return (
     <div className="grid gap-1.5 px-2 py-1">
       <div className="flex flex-wrap items-center gap-1">
         {categories.map((name) => (
           <Button
-            key={name}
+            key={name ?? 'all'}
             size="sm"
             variant={category === name ? 'secondary' : 'ghost'}
             onClick={() => setCategory(name)}
           >
-            {name}
+            {name ?? t('repository.actions.all')}
           </Button>
         ))}
         <Button
@@ -220,13 +233,13 @@ export function StarterWorkflows({
             })
           }
         >
-          <Plus className="size-3.5" /> Blank workflow
+          <Plus className="size-3.5" /> {t('repository.actions.blankWorkflow')}
         </Button>
       </div>
       {starters.isPending ? (
         <Skeleton className="h-16 w-full" />
       ) : starters.isError ? (
-        <PanelError title="Could not load starter workflows" error={starters.error} />
+        <PanelError title={t('repository.actions.couldNotLoadStarters')} error={starters.error} />
       ) : (
         <div className="grid gap-0.5 sm:grid-cols-2">
           {visible.map((starter) => (
@@ -248,7 +261,7 @@ export function StarterWorkflows({
                 disabled={starter.exists}
                 onClick={() => onPick({ path: starter.path, yaml: starter.yaml, isNew: true })}
               >
-                {starter.exists ? 'Exists' : 'Use'}
+                {starter.exists ? t('repository.actions.exists') : t('repository.actions.use')}
               </Button>
             </div>
           ))}
@@ -260,6 +273,7 @@ export function StarterWorkflows({
 
 /** Usage/billing minutes over the most recent completed runs. */
 export function ActionsUsage({ fullName }: { fullName: string }) {
+  const { t } = useTranslation();
   const trpc = useTRPC();
   const base = splitRepo(fullName);
   const [runs, setRuns] = useState(30);
@@ -274,24 +288,32 @@ export function ActionsUsage({ fullName }: { fullName: string }) {
             variant={runs === count ? 'secondary' : 'ghost'}
             onClick={() => setRuns(count)}
           >
-            Last {count} runs
+            {t('repository.actions.lastRuns', { count })}
           </Button>
         ))}
       </div>
       {usage.isPending ? (
         <Skeleton className="h-16 w-full" />
       ) : usage.isError ? (
-        <PanelError title="Could not load Actions usage" error={usage.error} />
+        <PanelError title={t('repository.actions.couldNotLoadUsage')} error={usage.error} />
       ) : usage.data.runs === 0 ? (
-        <p className="text-sm text-muted-foreground">No completed workflow runs yet.</p>
+        <p className="text-sm text-muted-foreground">{t('repository.actions.noCompletedRuns')}</p>
       ) : (
         <>
           <p className="text-sm">
-            <span className="font-medium">{usage.data.billableMinutes} billable minutes</span>{' '}
+            <span className="font-medium">
+              {t('repository.actions.billableMinutes', { count: usage.data.billableMinutes })}
+            </span>{' '}
             <span className="text-muted-foreground">
-              · {usage.data.jobMinutes} job minutes across {usage.data.jobs} jobs in{' '}
-              {usage.data.runs} completed runs
-              {usage.data.windowFrom ? ` since ${relativeTime(usage.data.windowFrom)}` : ''}
+              ·{' '}
+              {t('repository.actions.usageSummary', {
+                jobMinutes: usage.data.jobMinutes,
+                jobs: usage.data.jobs,
+                runs: usage.data.runs,
+              })}
+              {usage.data.windowFrom
+                ? ` ${t('repository.actions.since', { time: relativeTime(usage.data.windowFrom) })}`
+                : ''}
             </span>
           </p>
           <div className="grid gap-0.5">
@@ -301,20 +323,27 @@ export function ActionsUsage({ fullName }: { fullName: string }) {
                   {row.os}
                 </Badge>
                 <span className="text-muted-foreground">
-                  {row.jobs} jobs · {row.jobMinutes} job minutes · {row.billableMinutes} billable
+                  {t('repository.actions.osUsage', {
+                    jobs: row.jobs,
+                    jobMinutes: row.jobMinutes,
+                    billable: row.billableMinutes,
+                  })}
                 </span>
               </div>
             ))}
           </div>
           <p className="text-xs text-muted-foreground">
             {usage.data.private
-              ? 'Billable minutes: each job rounded up, Linux 1x / Windows 2x / macOS 10x; self-hosted runners are free. Included minutes and overage pricing live in the account billing settings.'
-              : 'This is a public repository: GitHub-hosted runners are free, so billable minutes are shown for scale only. Self-hosted runners are always free.'}
+              ? t('repository.actions.billableNotePrivate')
+              : t('repository.actions.billableNotePublic')}
           </p>
           {usage.data.conclusions.length ? (
             <p className="text-xs text-muted-foreground">
-              Conclusions:{' '}
-              {usage.data.conclusions.map((row) => `${row.conclusion} ${row.count}`).join(' · ')}
+              {t('repository.actions.conclusions', {
+                list: usage.data.conclusions
+                  .map((row) => `${row.conclusion} ${row.count}`)
+                  .join(' · '),
+              })}
             </p>
           ) : null}
         </>

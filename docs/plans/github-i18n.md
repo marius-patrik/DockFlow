@@ -52,8 +52,20 @@ edit/delete and thread edit, including toasts, placeholders, aria
 labels and interpolated counts. It also restores the missing `Check`
 icon import in `thread-detail.tsx` (Approve button).
 
+Slice 30 moves the Actions tab and workflow-file surfaces onto the
+same namespace (`repository.actions.*`, +124 keys, 530 total):
+workflows (view/edit, dispatch dialog, enable/disable), runs with
+re-run/cancel/delete, jobs/steps, log search/download + truncation,
+annotations, artifacts, pending deployments, caches, self-hosted
+runners, the workflow file editor (path/summary/commit message),
+starter workflows and usage/billing minutes, including toasts,
+placeholders, aria labels and interpolated counts. GitHub
+state/conclusion/status values and annotation levels localise through
+`actionsStatusLabel` with unknown values passing through raw; starter
+categories, workflow/job names and log content stay untranslated.
+
 Remaining deep surfaces keep English chrome until follow-up slices move
-them onto the same namespace: settings/admin, actions, security,
+them onto the same namespace: settings/admin, security,
 projects, orgs, code, insights, packages, releases, refs,
 search/notifications, account, codespaces/copilot, connect dialog,
 issue relations, PR readiness/files. Each follow-up is mechanical:
