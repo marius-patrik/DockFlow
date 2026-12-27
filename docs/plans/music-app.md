@@ -1,6 +1,14 @@
 # Plan + contract: Music app (Spotify + Apple Music parity, personal files)
 
-Status: slice 3 (library browsing/history) implemented 2026-12-27:
+Status: slice 4 (playback engine) implemented 2026-12-27: WebAudio
+10-band EQ (32Hz-16kHz shelves/peaking, 8 presets + custom sliders),
+playback speed 0.5-3x with pitch preservation, volume/mute, seek
+-10s/+30s, A-B loop, sleep timer (minutes/end-of-track), buffering
+indicator, error-skip recovery, next-track preload; prefs persist in
+localStorage. Pure logic `src/lib/music-playback.ts`, controls
+`src/components/music/music-playback-controls.tsx`, verified
+`scripts/music-playback-smoke.ts` (21 checks). 10 parity boxes flipped
+(41 checked / 447 open). Slice 3 (library browsing/history) implemented 2026-12-27:
 songs/albums/artists/favourites/recent views with in-library
 diacritics-insensitive search + sort (title/artist/album/duration/date
 added), album/artist grouping with play-context, `music_history` table

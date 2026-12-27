@@ -757,3 +757,9 @@ Older entries: `docs/maintenance-log-archive.md`.
   panel multi-select + pencil/curvature/shaper/scissors tools +
   Pathfinder/Path/Transform/Align menus. Smoke extended (areas, hole
   triangulation, join/average, shaper recognition).
+
+- 2026-12-27: Music slice 4 (playback engine): 10-band WebAudio EQ +
+  presets/custom, speed 0.5-3x pitch-preserved, volume/mute persisted,
+  seek jumps, A-B loop, sleep timer, buffering + error-skip, next-track
+  preload. Pure `src/lib/music-playback.ts` + smoke (21 checks);
+  41 parity boxes checked / 447 open.
