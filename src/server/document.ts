@@ -81,6 +81,18 @@ import {
 import { normalizePictureFormat, PICTURE_FORMATS } from '../lib/document/picture-format';
 import { analyzeProofing } from '../lib/document/proofing';
 import {
+  browseTargets,
+  immersiveTransform,
+  navigationSearch,
+  normalizeViewSettings,
+  outlineEntries,
+  pageEstimates,
+  statusStats,
+  viewCatalogue,
+  visibleOutline,
+  zoomFitPercent,
+} from '../lib/document/view';
+import {
   applyCommentOp,
   canEdit,
   combineRevisions,
@@ -751,6 +763,99 @@ export const documentRouter = t.router({
         }),
       )
       .mutation(({ input }) => canEdit(normalizeProtect(input.settings), input.action, input)),
+  }),
+  /** View tab (docs/plans/document-view.md); pure computation. */
+  view: t.router({
+    catalogue: protectedProcedure.query(() => viewCatalogue()),
+    normalize: protectedProcedure
+      .input(z.object({ settings: z.record(z.string(), z.unknown()) }))
+      .mutation(({ input }) => normalizeViewSettings(input.settings)),
+    zoomFit: protectedProcedure
+      .input(
+        z.object({
+          mode: z.enum([
+            'percent',
+            'fit-page',
+            'text-width',
+            'whole-page',
+            'many-pages',
+            'page-width',
+            'one-page',
+            'multiple-pages',
+          ]),
+          viewportWidth: z.number().max(100_000),
+          viewportHeight: z.number().max(100_000),
+          pageWidth: z.number().max(100_000),
+          pageHeight: z.number().max(100_000),
+          textWidth: z.number().max(100_000).optional(),
+          manyPages: z.number().optional(),
+          percent: z.number().optional(),
+        }),
+      )
+      .mutation(({ input }) => ({ percent: zoomFitPercent(input) })),
+    outline: protectedProcedure
+      .input(
+        z.object({
+          doc: z.unknown(),
+          showLevels: z.number().optional(),
+          collapsed: z.array(z.number()).max(5000).optional(),
+          query: z.string().max(500).optional(),
+        }),
+      )
+      .mutation(({ input }) => {
+        const entries = outlineEntries(input.doc);
+        return {
+          entries,
+          visible: visibleOutline(entries, input.showLevels ?? 9, new Set(input.collapsed ?? [])),
+          pages: pageEstimates(entries),
+          navigation: navigationSearch(entries, input.query ?? ''),
+        };
+      }),
+    immersive: protectedProcedure
+      .input(
+        z.object({
+          text: z.string().max(500_000),
+          settings: z.record(z.string(), z.unknown()).optional(),
+        }),
+      )
+      .mutation(({ input }) =>
+        immersiveTransform(
+          input.text,
+          normalizeViewSettings({ immersive: input.settings ?? {} }).immersive,
+        ),
+      ),
+    status: protectedProcedure
+      .input(
+        z.object({
+          doc: z.unknown(),
+          selectionIndex: z.number().optional(),
+          language: z.string().max(40).optional(),
+          trackChanges: z.boolean().optional(),
+          browseKind: z
+            .enum([
+              'page',
+              'section',
+              'comment',
+              'footnote',
+              'endnote',
+              'field',
+              'table',
+              'graphic',
+              'heading',
+              'edit',
+            ])
+            .optional(),
+        }),
+      )
+      .mutation(({ input }) => ({
+        status: statusStats({
+          entries: outlineEntries(input.doc),
+          selectionIndex: input.selectionIndex,
+          language: input.language,
+          trackChanges: input.trackChanges,
+        }),
+        browseTargets: browseTargets(input.doc, input.browseKind ?? 'page'),
+      })),
   }),
   /** Insert > Pages cover gallery (docs/plans/document-insert-pages.md). */
   insert: t.router({
