@@ -459,8 +459,12 @@ parameter values. Every row must be a Dockflow parameter:
   (`general.pinnedDockAttention` none/bounce/pulse on launch from the
   floating dock, `--motion-duration-attention`/`--dock-attention-height`
   vars; macOS profile ships bounce as data)
-- [ ] Minimize effect choice (genie/scale/none) for floating
-  windows (no floating-window minimise exists yet; lands with it)
+- [x] Minimize effect choice (genie/scale/none) for windows
+  (`appearance.windowMinimizeEffect`, theme-managed, tiled + floating,
+  restore plays it in reverse; `--motion-duration-minimize`/
+  `--window-minimize-scale`/`--window-minimize-genie-skew` vars,
+  reduced motion wins; macOS ships genie, Windows scale, VS Code
+  none as data; `docs/plans/styling-minimize-effect.md`)
 - [x] Sidebar slide duration var (`--motion-duration-sidebar`)
 - [x] Skeleton pulse speed var (`--motion-skeleton-duration`)
 - [x] Cursor style/blink settings (`editor.cursorStyle` six Monaco
@@ -647,7 +651,10 @@ parameter values. Every row must be a Dockflow parameter:
   open unpinned panels in MRU order on dock + horizontal bar,
   separator before-settings/before-recents/both/none; macOS ships
   recents on as layout data; `docs/plans/styling-dock-recents.md`)
-- [ ] Dock minimise-into-icon + open-app bounce (§H)
+- [x] Dock minimise-into-icon + open-app bounce (§H)
+  (`general.pinnedDockMinimizeIntoIcon`: window animates into its
+  button on dock/taskbar/activity bar/pinned list, in-place
+  fallback; open-app bounce is `general.pinnedDockAttention`)
 - [x] Taskbar thumbnail previews / jump lists on hover
   (`general.pinnedHoverPreview` off/preview/jump-list/both +
   `general.pinnedHoverDelay`, theme-managed; shared pinned button on

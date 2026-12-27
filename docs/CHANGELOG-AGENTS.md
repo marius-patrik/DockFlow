@@ -4500,3 +4500,17 @@ Older entries: `docs/maintenance-log-archive.md`.
   50/67/75/80/90/100/110/125/150/175/200, feature-tip copy EN/CS/SK
   updated; contract `docs/plans/styling-zoom-level.md`.
   STYLING-ENGINE 189 → 190 done / 46 open. Client-only.
+- 2026-12-27 styling §H/§N minimize effect
+  (`docs/plans/styling-minimize-effect.md`):
+  `appearance.windowMinimizeEffect` scale/genie/none (theme-managed,
+  tiled + floating, restore in reverse, reduced motion wins) +
+  `general.pinnedDockMinimizeIntoIcon` (animate into the pinned
+  button on dock/taskbar/activity bar/pinned list, in-place
+  fallback); Motion vars `--motion-duration-minimize`/
+  `--window-minimize-scale`/`--window-minimize-genie-skew`; pure
+  keyframe engine `src/lib/window-minimize/`; macOS genie, Windows
+  scale, VS Code none as profile data. Also unfused three
+  merge-artefact fields in `settings.json` (git autofetch period,
+  files associations/encoding, chat send key/message alignment) and
+  a missing comma in `profiles/macos/layout.json`.
+  STYLING-ENGINE 236 → 238 done / 37 open. Client-only.
