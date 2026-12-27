@@ -253,6 +253,13 @@ parameter values. Every row must be a Dockflow parameter:
 - [x] Alpha is part of the colour value, never a separate opacity
   hack in components (hex alpha digits, `/ alpha`, mix alpha scaling;
   picker emits #rrggbbaa, `withAlpha` rewrites the value itself)
+- [x] Contrast pairs declared per token pair (`src/lib/contrast/`:
+  every `*-foreground` on its surface, AA 4.5:1, soft tiers + ring
+  3:1); theme editor warns below WCAG AA (see §K)
+- [ ] Colour format freedom: hex/oklch/lab/color-mix accepted
+  everywhere a colour var is consumed
+- [ ] Alpha is part of the colour value, never a separate opacity
+  hack in components
 
 ## B. Layout regions & geometry
 
@@ -472,8 +479,10 @@ parameter values. Every row must be a Dockflow parameter:
 
 - [x] Focus ring token + global `:focus-visible`
 - [x] Reduced motion (setting + OS)
-- [ ] Contrast checker over registered colour pairs in theme
-  editor + verify report
+- [x] Contrast checker over registered colour pairs in theme
+  editor (summary + per-row badge, click-to-search) + verify report
+  (`scripts/contrast-audit.ts` on the same `src/lib/contrast/`
+  engine, output unchanged by the refactor)
 - [x] Reduce transparency / increase contrast switches (§D)
 - [x] Colour-blind safe accent presets (`appearance.accentPreset`:
   Okabe-Ito blue/sky/green/orange/vermillion/purple, theme-managed;
@@ -770,6 +779,9 @@ parameter values. Every row must be a Dockflow parameter:
   pitch against the live tokens, draws each junction with its px and
   pass/flex/warn/fail status, fractional origins warn)
 - [ ] Contrast warnings in theme editor (§K)
+- [ ] Live geometry probe overlay (spacing measurements) in edit
+  mode
+- [x] Contrast warnings in theme editor (§K)
 - [ ] Var search + "where used" in theme editor
 - [ ] Dock/rail preview in settings (miniature surface)
 - [x] Import macOS/Windows/VS Code theme files into layers

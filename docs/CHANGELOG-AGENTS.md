@@ -4130,3 +4130,11 @@ Older entries: `docs/maintenance-log-archive.md`.
   slice-38 wiring check added (64/64); unit github-i18n +
   i18n-parity green. Remaining deep surface (orgs) annotated in
   parity; box stays open. Parity 170/176, 6 open. Client-only.
+- 2026-12-27: Styling §A/§K/§X contrast checker: declared pairs +
+  WCAG engine extracted to `src/lib/contrast/` (resolve var()/color-mix
+  chains over `parseCssColor`, alpha-composited ratios, worst-first
+  results); `scripts/contrast-audit.ts` refactored onto it with
+  byte-identical output; theme editor shows a below-AA summary
+  (click-to-search) + per-row contrast badges, measured on effective
+  editor values per mode. Unit tests 9/9 (`tests/unit/contrast.test.ts`).
+  STYLING-ENGINE 173→176 done / 60 open.
