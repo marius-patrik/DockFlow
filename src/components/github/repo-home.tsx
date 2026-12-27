@@ -52,6 +52,7 @@ export function RepoHomeSidebar({
   const [aboutOpen, setAboutOpen] = useState(false);
   const { owner, repo } = splitRepo(fullName);
   const home = useQuery(trpc.integrations.githubRepoHome.queryOptions({ owner, repo }));
+  const githubAuth = useQuery(trpc.githubAuth.me.queryOptions());
   const archive = useMutation(
     trpc.integrations.githubRepoArchive.mutationOptions({
       onSuccess: (data) => saveBase64Download(data.filename, data.contentBase64),
@@ -59,7 +60,7 @@ export function RepoHomeSidebar({
         toast.add({ title: t('repository.homePage.archiveFailed'), description: error.message }),
     }),
   );
-  const clone = cloneCommands(fullName);
+  const clone = cloneCommands(fullName, githubAuth.data?.hostname);
   const data = home.data;
 
   return (

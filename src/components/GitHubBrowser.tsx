@@ -492,7 +492,7 @@ export function GitHubBrowser({
         : target.type === 'github-pull' && number > 0
           ? { kind: 'pull', repo, number }
           : { kind: 'repo', repo, tab: 'overview' };
-    const url = gitHubRouteUrl(routeForTarget);
+    const url = gitHubRouteUrl(routeForTarget, githubAuth.data?.hostname);
     return [
       {
         id: 'github.open',
@@ -525,24 +525,27 @@ export function GitHubBrowser({
     ];
   });
 
-  // Markdown/README links: github.com routes in-app, everything else
+  // Markdown/README links: connected-host URLs route in-app, everything else
   // opens in Dockflow's Browser tab. Never the external system browser.
   const interceptLinks = (event: MouseEvent) => {
     const anchor = (event.target as HTMLElement).closest('a');
     const href = anchor?.getAttribute('href');
     if (!href || href.startsWith('#')) return;
     event.preventDefault();
-    const parsed = parseGitHubUrl(href);
+    const parsed = parseGitHubUrl(href, githubAuth.data?.hostname);
     if (parsed) navigate(parsed);
     else if (/^https?:\/\//i.test(href)) openBrowserTab({ url: href });
   };
 
-  // Pasting a github.com URL anywhere in the panel (outside text fields)
+  // Pasting a connected-host URL anywhere in the panel (outside text fields)
   // deep-links in-app instead of doing nothing.
   const interceptPaste = (event: ClipboardEvent) => {
     const target = event.target as HTMLElement;
     if (target.closest('input, textarea, [contenteditable="true"], .monaco-editor')) return;
-    const pasted = extractGitHubRouteFromText(event.clipboardData.getData('text'));
+    const pasted = extractGitHubRouteFromText(
+      event.clipboardData.getData('text'),
+      githubAuth.data?.hostname,
+    );
     if (!pasted) return;
     event.preventDefault();
     navigate(pasted);
