@@ -6,7 +6,7 @@ import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import type { CadDesign } from '@/lib/cad-types';
 import { useTRPC } from '@/lib/trpc';
-import { cn } from '@/lib/utils';
+import { cn } from 'cn';
 
 interface OpenedDesign {
   id: number;
