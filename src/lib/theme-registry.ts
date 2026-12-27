@@ -599,7 +599,18 @@ export const THEME_VARIABLES: ThemeVariable[] = [
     dark: 'var(--shadow-lg)',
     light: 'var(--shadow-lg)',
   },
-  length('Dock', 'dock-button-radius', 'Dock button radius', '0.5rem', 0, 2, 0.125, 'rem'),
+  // Concentric by construction (§G): dock radius minus dock padding,
+  // like --menu-item-radius; an explicit value still wins.
+  length(
+    'Dock',
+    'dock-button-radius',
+    'Dock button radius (concentric)',
+    'max(0px, calc(var(--dock-radius) - var(--dock-padding)))',
+    0,
+    2,
+    0.125,
+    'rem',
+  ),
   color(
     'Dock',
     'dock-button-hover-background',
@@ -661,6 +672,17 @@ export const THEME_VARIABLES: ThemeVariable[] = [
   },
   length('Shell', 'statusbar-font-size', 'Status bar font size', '12px', 9, 18, 1),
   length('Shell', 'omnibar-radius', 'Omnibar radius', '999px', 0, 999, 1),
+  // Concentric by construction (§G): pill radius minus the one-spacing
+  // inset the badge/submit disc sits at inside the omnibar.
+  length(
+    'Shell',
+    'omnibar-chip-radius',
+    'Omnibar chip radius (concentric)',
+    'max(0px, calc(var(--omnibar-radius) - var(--shell-spacing)))',
+    0,
+    999,
+    1,
+  ),
   color(
     'Shell',
     'omnibar-background',

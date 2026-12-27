@@ -317,6 +317,12 @@ export const WHATS_NEW: WhatsNewEntry[] = [
     date: '2026-12-27',
     title:
       'Window backdrop tint follows your accent (mica) and the sidebar gets its own material (vibrancy), both as theme variables',
+    surface: 'Settings',
+  },
+  {
+    date: '2026-12-27',
+    title:
+      'Concentric corners: dock buttons and the omnibar badge/submit disc now derive their radius from the surface around them, so squarer profiles stay square all the way in',
     surface: 'Settings → Theme',
   },
   {

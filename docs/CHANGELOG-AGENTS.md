@@ -4280,3 +4280,12 @@ Older entries: `docs/maintenance-log-archive.md`.
   Contract `docs/plans/styling-preview-tab.md`; unit tests 3/3 new
   (`preview-tab-style`). STYLING-ENGINE 182\u2192183 done / 53 open.
   Also split a mangled numeric/vector what's-new entry pair.
+- 2026-12-27: Styling §G concentric radius completion
+  (`docs/plans/styling-concentric-radius.md`):
+  `--dock-button-radius` defaults to dock radius minus dock
+  padding and new `--omnibar-chip-radius` to pill radius minus
+  shell spacing (both floored at 0, explicit values win, macOS
+  dock pin unchanged as data); omnibar badge/submit consume the
+  chip var. STYLING-ENGINE 183 done / 53 open. Unit 4/4 new;
+  theme-drift only the 3 known pre-existing FAILs and 5 pinned
+  entries now fixed.
