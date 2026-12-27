@@ -131,12 +131,12 @@
 - [ ] Place symbol (A): library browser with search, preview, fields
 - [ ] Symbol chooser: recently used, favourites, footprint preview
 - [ ] Multi-unit symbols: place unit A/B/C, unit swap, gate swap
-- [ ] Symbol properties dialog: reference, value, footprint, datasheet
-- [ ] Custom fields per symbol instance (add, edit, reorder, visibility)
+- [ ] Symbol properties dialog: reference, value, footprint, datasheet — partial slice 22: all four editable in Fields table; modal dialog pending
+- [ ] Custom fields per symbol instance (add, edit, reorder, visibility) — partial slice 22: add/edit/visibility + file-order round-trip live; reorder UI pending
 - [ ] Field text properties: font, size, bold/italic, justify, colour
 - [ ] Symbol position, orientation, mirror in properties
-- [ ] Exclude from simulation / board / BOM flags per symbol
-- [ ] Do-not-populate (DNP) flag per symbol and per variant (§2 variants)
+- [ ] Exclude from simulation / board / BOM flags per symbol — partial slice 22: all flags parse/serialize + BOM honoured, DNP/in-BOM toggles in Fields tab; sim/board toggles pending
+- [x] Do-not-populate (DNP) flag per symbol and per variant (§2 variants) — slice 22, verified tests/unit/kicad-schematic-fields.test.ts + scripts/kicad-smoke.ts (256 kicad tools)
 - [ ] Alternate body style (De Morgan) selection per unit
 - [ ] Pin table view for placed symbol (names, numbers, types, net)
 - [ ] Change symbol (replace library symbol, keep fields/position)
@@ -225,17 +225,17 @@
 
 ### Fields, BOM, and variants
 
-- [ ] Symbol fields table editor (spreadsheet over all symbols)
-- [ ] Field grouping by value/footprint, bulk edit, regex replace
+- [x] Symbol fields table editor (spreadsheet over all symbols) — slice 22, verified tests/unit/kicad-schematic-fields.test.ts + scripts/kicad-smoke.ts (256 kicad tools)
+- [x] Field grouping by value/footprint, bulk edit, regex replace — slice 22, verified tests/unit/kicad-schematic-fields.test.ts + scripts/kicad-smoke.ts (256 kicad tools)
 - [x] BOM export: CSV/TSV with configurable columns and grouping — slice 3, verified scripts/kicad-smoke.ts
-- [ ] BOM grouping rules (value, footprint, fields; DNP handling)
-- [ ] BOM preset templates (fab/assembly house formats)
+- [x] BOM grouping rules (value, footprint, fields; DNP handling) — slice 22, verified tests/unit/kicad-schematic-fields.test.ts + scripts/kicad-smoke.ts (256 kicad tools)
+- [x] BOM preset templates (fab/assembly house formats) — slice 22, verified tests/unit/kicad-schematic-fields.test.ts + scripts/kicad-smoke.ts (256 kicad tools)
 - [x] Interactive HTML BOM (board view + table, highlight on hover) — slice 15, `kicad.output.interactiveBom`, verified unit tests + smoke
-- [ ] Variants: named assembly variants per project
-- [ ] Per-variant DNP, value, and field overrides
-- [ ] Variant-aware BOM, pick-and-place, and schematic PDF
-- [ ] Datasheet links open in Dockflow Browser tab
-- [ ] Manufacturer part number / supplier fields with search hooks
+- [x] Variants: named assembly variants per project — slice 22, verified tests/unit/kicad-schematic-fields.test.ts + scripts/kicad-smoke.ts (256 kicad tools)
+- [x] Per-variant DNP, value, and field overrides — slice 22, verified tests/unit/kicad-schematic-fields.test.ts + scripts/kicad-smoke.ts (256 kicad tools)
+- [ ] Variant-aware BOM, pick-and-place, and schematic PDF — partial slice 22: variant BOM live; pick-and-place via §9 DNP variant bundle, schematic PDF pending
+- [ ] Datasheet links open in Dockflow Browser tab — partial slice 22: datasheet/supplier links listed in Fields tab (new browser tab); Dockflow Browser routing pending
+- [x] Manufacturer part number / supplier fields with search hooks — slice 22, verified tests/unit/kicad-schematic-fields.test.ts + scripts/kicad-smoke.ts (256 kicad tools)
 
 ### Graphics and text
 

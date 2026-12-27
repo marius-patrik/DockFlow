@@ -22,6 +22,22 @@ const placedSymbolInput = z.object({
   y: z.number(),
   angle: z.number(),
   mirror: z.enum(['x', 'y']).optional(),
+  datasheet: z.string().max(2000).optional(),
+  fields: z
+    .array(
+      z.object({
+        name: z.string().min(1).max(80),
+        value: z.string().max(2000),
+        visible: z.boolean(),
+      }),
+    )
+    .max(128)
+    .optional(),
+  unit: z.number().int().min(1).max(64).optional(),
+  dnp: z.boolean().optional(),
+  inBom: z.boolean().optional(),
+  onBoard: z.boolean().optional(),
+  excludeFromSim: z.boolean().optional(),
 });
 
 export const schematicInput = z.object({

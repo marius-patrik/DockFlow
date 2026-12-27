@@ -1077,6 +1077,59 @@ check(
     kicadTools.some((tool) => tool.name === 'dockflow_kicad_project_lifecycle_snapshot'),
 );
 
+const fields22 = await import('../src/lib/kicad/schematic-fields');
+const schematic22 = emptySchematic();
+schematic22.symbols.push(
+  {
+    uuid: newUuid(),
+    libId: 'Device:R',
+    reference: 'R1',
+    value: '10k',
+    footprint: 'Resistor_SMD:R_0603',
+    x: 50,
+    y: 50,
+    angle: 0,
+    datasheet: 'https://example.com/r.pdf',
+    fields: [
+      { name: 'MPN', value: 'RC0603FR-0710KL', visible: false },
+      { name: 'LCSC', value: 'C25804', visible: false },
+    ],
+  },
+  {
+    uuid: newUuid(),
+    libId: 'Device:R',
+    reference: 'R2',
+    value: '10k',
+    footprint: 'Resistor_SMD:R_0603',
+    x: 60,
+    y: 50,
+    angle: 0,
+    dnp: true,
+  },
+);
+const roundTrip22 = parseSchematic(serializeSchematic(schematic22));
+const variant22 = { name: 'Lite', overrides: { R1: { value: '1k' }, R2: { dnp: false } } };
+check(
+  'schematic fields/flags round-trip + variants + preset BOM (slice 22)',
+  roundTrip22.symbols[0]?.fields?.[0]?.value === 'RC0603FR-0710KL' &&
+    roundTrip22.symbols[1]?.dnp === true &&
+    fields22.fieldsTable(schematic22).columns.includes('MPN') &&
+    fields22.variantSummary(schematic22, variant22).dnp.length === 0 &&
+    fields22
+      .variantBomFile(schematic22, { preset: 'jlcpcb', variant: variant22 })
+      .content.includes('C25804') &&
+    fields22.bulkEditFields(schematic22, [{ field: 'Value', find: '10k', value: '10kΩ' }]).changes
+      .length === 2 &&
+    fields22.supplierLinks(schematic22.symbols[0]!).length === 5,
+);
+check(
+  'MCP schematic fields tools projected (slice 22)',
+  kicadTools.some((tool) => tool.name === 'dockflow_kicad_schematic_fields_table') &&
+    kicadTools.some((tool) => tool.name === 'dockflow_kicad_schematic_fields_bulkEdit') &&
+    kicadTools.some((tool) => tool.name === 'dockflow_kicad_schematic_fields_bom') &&
+    kicadTools.some((tool) => tool.name === 'dockflow_kicad_schematic_fields_applyVariant'),
+);
+
 console.log(`  kicad tools total: ${kicadTools.length}`);
 
 console.log(`  tools: ${kicadTools.map((tool) => tool.name).join(', ')}`);

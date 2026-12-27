@@ -25,6 +25,13 @@ import {
   symbolDefToSexpr,
 } from './symbol-library';
 
+export interface SymbolField {
+  name: string;
+  value: string;
+  /** Shown on the sheet; KiCad hides most custom fields by default. */
+  visible: boolean;
+}
+
 export interface PlacedSymbol {
   uuid: string;
   libId: string;
@@ -35,6 +42,20 @@ export interface PlacedSymbol {
   y: number;
   angle: number;
   mirror?: 'x' | 'y';
+  /** Datasheet property; absent means KiCad's `~` placeholder. */
+  datasheet?: string;
+  /** Custom fields beyond Reference/Value/Footprint/Datasheet, in file order. */
+  fields?: SymbolField[];
+  /** Multi-unit package unit (1-based); absent means unit 1. */
+  unit?: number;
+  /** Do-not-populate; absent means populate. */
+  dnp?: boolean;
+  /** Included in BOM; absent means yes. */
+  inBom?: boolean;
+  /** Forward-annotated to the board; absent means yes. */
+  onBoard?: boolean;
+  /** Excluded from simulation; absent means no. */
+  excludeFromSim?: boolean;
 }
 
 export interface Wire {
@@ -144,15 +165,31 @@ export function parseSchematic(text: string): Schematic {
   return schematic;
 }
 
+const STANDARD_FIELDS = new Set(['Reference', 'Value', 'Footprint', 'Datasheet']);
+
 function parsePlacedSymbol(node: SList): PlacedSymbol {
   const at = childList(node, 'at');
   const properties = new Map<string, string>();
+  const fields: SymbolField[] = [];
   for (const property of childLists(node, 'property')) {
     const key = scalarAt(property, 1);
     const value = scalarAt(property, 2);
-    if (key && value !== null) properties.set(key, value);
+    if (!key || value === null) continue;
+    properties.set(key, value);
+    if (!STANDARD_FIELDS.has(key)) {
+      const effects = childList(property, 'effects');
+      const hide = effects ? childList(effects, 'hide') : undefined;
+      fields.push({ name: key, value, visible: scalarAt(hide ?? property, 1) !== 'yes' });
+    }
   }
   const mirror = scalarAt(childList(node, 'mirror') ?? node, 1);
+  const flag = (head: string): boolean | undefined => {
+    const child = childList(node, head);
+    if (!child) return undefined;
+    return scalarAt(child, 1) === 'yes';
+  };
+  const unit = Number(scalarAt(childList(node, 'unit') ?? node, 1));
+  const datasheet = properties.get('Datasheet');
   return {
     uuid: scalarAt(childList(node, 'uuid') ?? node, 1) ?? newUuid(),
     libId: scalarAt(childList(node, 'lib_id') ?? node, 1) ?? '',
@@ -163,6 +200,13 @@ function parsePlacedSymbol(node: SList): PlacedSymbol {
     y: Number(at && scalarAt(at, 2)) || 0,
     angle: Number(at && scalarAt(at, 3)) || 0,
     ...(mirror === 'x' || mirror === 'y' ? { mirror } : {}),
+    ...(datasheet && datasheet !== '~' ? { datasheet } : {}),
+    ...(fields.length ? { fields } : {}),
+    ...(unit > 1 ? { unit } : {}),
+    ...(flag('dnp') ? { dnp: true } : {}),
+    ...(flag('in_bom') === false ? { inBom: false } : {}),
+    ...(flag('on_board') === false ? { onBoard: false } : {}),
+    ...(flag('exclude_from_sim') ? { excludeFromSim: true } : {}),
   };
 }
 
@@ -374,13 +418,17 @@ export function serializeSchematic(schematic: Schematic): string {
   const embedded = [...usedLibIds]
     .map((libId) => symbolDefFor(schematic, libId))
     .filter((def): def is SymbolDef => Boolean(def));
-  const property = (key: string, value: string, x: number, y: number) =>
+  const property = (key: string, value: string, x: number, y: number, visible = true) =>
     list(
       atom('property'),
       str(key),
       str(value),
       list(atom('at'), atom(formatNumber(x)), atom(formatNumber(y)), atom(0)),
-      list(atom('effects'), list(atom('font'), list(atom('size'), atom('1.27'), atom('1.27')))),
+      list(
+        atom('effects'),
+        list(atom('font'), list(atom('size'), atom('1.27'), atom('1.27'))),
+        ...(visible ? [] : [list(atom('hide'), atom('yes'))]),
+      ),
     );
   const root = list(
     atom('kicad_sch'),
@@ -401,16 +449,19 @@ export function serializeSchematic(schematic: Schematic): string {
           atom(placed.angle),
         ),
         ...(placed.mirror ? [list(atom('mirror'), atom(placed.mirror))] : []),
-        list(atom('unit'), atom(1)),
-        list(atom('exclude_from_sim'), atom('no')),
-        list(atom('in_bom'), atom('yes')),
-        list(atom('on_board'), atom('yes')),
-        list(atom('dnp'), atom('no')),
+        list(atom('unit'), atom(placed.unit ?? 1)),
+        list(atom('exclude_from_sim'), atom(placed.excludeFromSim ? 'yes' : 'no')),
+        list(atom('in_bom'), atom(placed.inBom === false ? 'no' : 'yes')),
+        list(atom('on_board'), atom(placed.onBoard === false ? 'no' : 'yes')),
+        list(atom('dnp'), atom(placed.dnp ? 'yes' : 'no')),
         list(atom('uuid'), str(placed.uuid)),
         property('Reference', placed.reference, placed.x + 2.54, placed.y - 2.54),
         property('Value', placed.value, placed.x + 2.54, placed.y + 2.54),
-        property('Footprint', placed.footprint, placed.x, placed.y),
-        property('Datasheet', '~', placed.x, placed.y),
+        property('Footprint', placed.footprint, placed.x, placed.y, false),
+        property('Datasheet', placed.datasheet ?? '~', placed.x, placed.y, false),
+        ...(placed.fields ?? []).map((field) =>
+          property(field.name, field.value, placed.x, placed.y, field.visible),
+        ),
         list(
           atom('instances'),
           list(
@@ -420,7 +471,7 @@ export function serializeSchematic(schematic: Schematic): string {
               atom('path'),
               str(`/${schematic.uuid}`),
               list(atom('reference'), str(placed.reference)),
-              list(atom('unit'), atom(1)),
+              list(atom('unit'), atom(placed.unit ?? 1)),
             ),
           ),
         ),

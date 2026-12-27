@@ -166,7 +166,17 @@ conversion + migration report, path-variable global/project scopes,
 embedded-file inventory, project notes, version snapshots + restore
 plan, lock-file presence, semantic revision diff, annotation/ERC/DRC
 change log; `kicad.project.lifecycle.*` MCP tools (248 kicad tools),
-Project sub-editor tab)
+Project sub-editor tab) + slice 22 (schematic fields/BOM/variants §2:
+placed-symbol model carries datasheet, ordered custom fields with
+visibility, unit and dnp/in_bom/on_board/exclude_from_sim flags through
+`.kicad_sch` round-trip; `src/lib/kicad/schematic-fields.ts` — fields
+table, bulk + regex field editing, grouping, named assembly variants
+with per-reference DNP/value/footprint/field overrides, preset BOMs
+(KiCad/JLCPCB/PCBWay/assembly/procurement) with DNP omit/mark and
+procurement-identity grouping, supplier/datasheet search links;
+legacy grouped BOM honours DNP/in_bom/datasheet;
+`kicad.schematic.fields.*` MCP tools (256 kicad tools), Fields
+sub-editor tab)
 implemented
 2026-12-27; tracked in
 `docs/parity/kicad.md`. Positive statements only;

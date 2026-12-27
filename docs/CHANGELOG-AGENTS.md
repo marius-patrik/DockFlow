@@ -2704,3 +2704,15 @@ Older entries: `docs/maintenance-log-archive.md`.
   is a migration barrel, importers untouched. Behaviour identical
   (document unit suites 63/63, new barrel tests 4/4, Biome warnings
   pre-existing complexity class only).
+- 2026-12-27: PCB slice 22 — schematic fields/BOM/variants (§2):
+  placed-symbol datasheet/custom fields (ordered, visibility)/unit/
+  dnp/in_bom/on_board/exclude_from_sim now round-trip `.kicad_sch`
+  (previously dropped on save); `src/lib/kicad/schematic-fields.ts`
+  fields table, bulk + regex field editing, grouping, named assembly
+  variants (per-reference DNP/value/footprint/field overrides,
+  persisted per account), preset BOMs (KiCad/JLCPCB/PCBWay/assembly/
+  procurement, DNP omit/mark, MPN/LCSC identity grouping), supplier/
+  datasheet links; legacy grouped BOM honours DNP/in_bom/datasheet;
+  `kicad.schematic.fields.*` auto-MCP (256 kicad tools), Fields
+  sub-editor tab. Verified unit tests 10/10 new +
+  `scripts/kicad-smoke.ts` all ok. Parity 240 checked / 291 open.

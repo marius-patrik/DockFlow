@@ -359,9 +359,12 @@ outside workspace, legacy-format detection + library conversion
 with migration report, path-variable scopes, embedded-file
 inventory, project notes, version snapshots, lock presence,
 revision diff, ERC/DRC change log; Project tab, 248 kicad MCP
-tools).
-Verified by `scripts/kicad-smoke.ts` + unit tests (232 checked /
-299 open).
+tools). Slice 22: schematic fields/BOM/variants §2 (custom fields +
+flags round-trip, fields table, bulk/regex edits, grouping, named
+variants with DNP/value/field overrides, preset BOMs incl. JLCPCB/
+PCBWay, supplier links; Fields tab, 256 kicad MCP tools).
+Verified by `scripts/kicad-smoke.ts` + unit tests (240 checked /
+291 open).
 
 ### 5.15 CAD (Fusion 360 parity) — slices 1-11 done
 718-item checklist in `docs/parity/fusion360.md`; plan + contract in

@@ -433,14 +433,18 @@ export interface BomOptions {
 
 /** Grouped BOM from the schematic (power symbols excluded, KiCad grouping). */
 export function bomFile(schematic: Schematic, options: BomOptions = {}): OutputFile {
-  const groups = new Map<string, { references: string[]; value: string; footprint: string }>();
+  const groups = new Map<
+    string,
+    { references: string[]; value: string; footprint: string; datasheet: string }
+  >();
   for (const symbol of schematic.symbols) {
-    if (symbol.reference.startsWith('#')) continue;
-    const key = `${symbol.value}\0${symbol.footprint}`;
+    if (symbol.reference.startsWith('#') || symbol.inBom === false || symbol.dnp) continue;
+    const key = `${symbol.value}\0${symbol.footprint}\0${symbol.datasheet ?? ''}`;
     const group = groups.get(key) ?? {
       references: [],
       value: symbol.value,
       footprint: symbol.footprint,
+      datasheet: symbol.datasheet ?? '~',
     };
     group.references.push(symbol.reference);
     groups.set(key, group);
@@ -467,7 +471,7 @@ export function bomFile(schematic: Schematic, options: BomOptions = {}): OutputF
         value: group.value,
         footprint: group.footprint,
         quantity: group.references.length,
-        datasheet: '~',
+        datasheet: group.datasheet,
       };
       return columns.map((column) => escapeCell(values[column] ?? '')).join(delimiter);
     });
