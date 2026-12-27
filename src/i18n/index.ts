@@ -676,6 +676,26 @@ export const resources = {
         perfScanDone: 'Scan complete: {{count}} imported of {{total}} files',
         perfScanProgress:
           '{{done}}/{{total}} processed, {{imported}} imported, {{errors}} errors, ETA {{eta}}',
+        privacy: 'Privacy',
+        privacyHint:
+          'What protects your library, which licences remote sources carry, and full control over your music data.',
+        privacyPrivateMode: 'Private session: {{state}} (toggle in Stats; stops history recording)',
+        privacyPrivateOn: 'on',
+        privacyPrivateOff: 'off',
+        privacyProtections: 'Protections in force',
+        privacyUploadRules: 'Uploads: up to {{mb}} MB, formats {{formats}}; contents must match the extension.',
+        privacyLicences: 'Remote sources, licences & attribution',
+        privacyRateLimits: 'Remote API rate limits',
+        privacyBackedOff: 'backed off for {{sec}}s after a provider 429',
+        privacyYourData: 'Your data',
+        privacyCounts: '{{tracks}} tracks, {{playlists}} playlists, {{history}} history entries on this account.',
+        privacyExport: 'Export all my music data (JSON)',
+        privacyExported: 'Music data exported',
+        privacyDeleteHint:
+          'Delete every track, playlist, history entry, station, podcast and share on this account, plus server audio files no other account uses. Type DELETE to confirm.',
+        privacyDeleteConfirm: 'Type DELETE to confirm',
+        privacyDelete: 'Delete my music data',
+        privacyDeleted: 'Deleted {{tracks}} tracks and {{files}} server files',
         devices: 'Devices',
         devicesHint:
           'Every signed-in Dockflow client appears here. Remote-control another device, or transfer playback — queue and position included — between them.',

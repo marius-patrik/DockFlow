@@ -63,10 +63,7 @@ const privacy = await readFile(join(process.cwd(), 'src/server/music-privacy.ts'
 for (const name of ['privacyCatalogue', 'exportMyData', 'deleteMyMusicData', 'validateUpload']) {
   check(`procedure ${name} present`, privacy.includes(name));
 }
-const classify = await readFile(
-  join(process.cwd(), 'src/server/mcp/classify-tool.ts'),
-  'utf8',
-);
+const classify = await readFile(join(process.cwd(), 'src/server/mcp/classify-tool.ts'), 'utf8');
 check('deleteMyMusicData confirmation-gated', classify.includes('music.deleteMyMusicData'));
 const library = await readFile(
   join(process.cwd(), 'src/server/music/library-procedures.ts'),

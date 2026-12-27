@@ -40,6 +40,7 @@ import {
 } from '@/components/music/music-library-views';
 import { MusicMetadataEditor } from '@/components/music/music-metadata-editor';
 import { MusicOfflineView } from '@/components/music/music-offline-view';
+import { MusicPrivacyView } from '@/components/music/music-privacy-view';
 
 // Slice 25: heavy/rare views stay out of the initial panel chunk.
 const MusicNowPlayingView = lazy(() =>
@@ -192,6 +193,7 @@ export function MusicPanel() {
     | 'automation'
     | 'accessibility'
     | 'performance'
+    | 'privacy'
     | 'offline'
     | 'settings'
     | 'now'
@@ -1710,6 +1712,7 @@ export function MusicPanel() {
             <MusicPerformanceView />
           </Suspense>
         )}
+        {view === 'privacy' && <MusicPrivacyView privateMode={privateMode} />}
         {view === 'offline' && <MusicOfflineView />}
         {view === 'settings' && (
           <MusicSettingsView
@@ -1941,7 +1944,16 @@ export function MusicPanel() {
                   <Disc3 className="size-10 shrink-0 text-muted-foreground" />
                 )}
                 <div className="min-w-0 flex-1">
-                  <p className="truncate text-sm font-medium">{track.title}</p>
+                  <p className="truncate text-sm font-medium">
+                    {track.title}
+                    {track.explicitness && (
+                      <span className="ml-2 rounded border px-1 text-[10px] uppercase text-muted-foreground">
+                        {track.explicitness === 'explicit'
+                          ? t('music.enrichExplicit')
+                          : t('music.enrichClean')}
+                      </span>
+                    )}
+                  </p>
                   <p className="truncate text-xs text-muted-foreground">
                     {track.artist}
                     {track.album ? ` · ${track.album}` : ''} · {formatDuration(track.durationMs)} ·{' '}

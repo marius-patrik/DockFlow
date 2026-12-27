@@ -34,10 +34,43 @@ export const MUSIC_UPLOAD_FORMATS: Record<string, string> = {
 };
 
 const DANGEROUS_EXTENSIONS = new Set([
-  '.exe', '.dll', '.so', '.dylib', '.sh', '.bash', '.zsh', '.bat', '.cmd',
-  '.ps1', '.js', '.mjs', '.cjs', '.ts', '.py', '.rb', '.pl', '.php', '.jar',
-  '.apk', '.msi', '.dmg', '.pkg', '.deb', '.rpm', '.zip', '.tar', '.gz',
-  '.7z', '.rar', '.html', '.htm', '.svg', '.scr', '.com', '.vbs', '.wsf',
+  '.exe',
+  '.dll',
+  '.so',
+  '.dylib',
+  '.sh',
+  '.bash',
+  '.zsh',
+  '.bat',
+  '.cmd',
+  '.ps1',
+  '.js',
+  '.mjs',
+  '.cjs',
+  '.ts',
+  '.py',
+  '.rb',
+  '.pl',
+  '.php',
+  '.jar',
+  '.apk',
+  '.msi',
+  '.dmg',
+  '.pkg',
+  '.deb',
+  '.rpm',
+  '.zip',
+  '.tar',
+  '.gz',
+  '.7z',
+  '.rar',
+  '.html',
+  '.htm',
+  '.svg',
+  '.scr',
+  '.com',
+  '.vbs',
+  '.wsf',
 ]);
 
 function ascii(bytes: ArrayLike<number>, start: number, length: number): string {
@@ -64,9 +97,7 @@ export function sniffMusicFormat(header: ArrayLike<number>): string | null {
   if (ascii(header, 0, 4) === 'FORM' && ['AIFF', 'AIFC'].includes(ascii(header, 8, 4)))
     return 'aiff';
   if (ascii(header, 0, 4) === 'ADIF') return 'aac';
-  if (
-    header[0] === 0x1a && header[1] === 0x45 && header[2] === 0xdf && header[3] === 0xa3
-  )
+  if (header[0] === 0x1a && header[1] === 0x45 && header[2] === 0xdf && header[3] === 0xa3)
     return 'webm';
   // ASF/WMA header GUID 30 26 B2 75 8E 66 CF 11 A6 D9 00 AA 00 62 CE 6C
   const asf = [0x30, 0x26, 0xb2, 0x75, 0x8e, 0x66, 0xcf, 0x11];
@@ -80,9 +111,7 @@ export function sniffMusicFormat(header: ArrayLike<number>): string | null {
   return null;
 }
 
-export type MusicUploadVerdict =
-  | { ok: true; format: string }
-  | { ok: false; reason: string };
+export type MusicUploadVerdict = { ok: true; format: string } | { ok: false; reason: string };
 
 /**
  * Upload gate: extension allowlist + decoded-size cap + magic-byte

@@ -30,12 +30,24 @@ describe('upload gate', () => {
     expect(validateMusicUpload({ filename: 'a.m4a', sizeBytes: 100, header: M4A }).ok).toBe(true);
   });
   test('refuses executables, disguises and mismatches', () => {
-    expect(validateMusicUpload({ filename: 'evil.exe', sizeBytes: 100, header: EXE }).ok).toBe(false);
-    expect(validateMusicUpload({ filename: 'song.mp3.exe', sizeBytes: 100, header: EXE }).ok).toBe(false);
-    expect(validateMusicUpload({ filename: 'song.exe.mp3', sizeBytes: 100, header: MP3 }).ok).toBe(false);
-    expect(validateMusicUpload({ filename: 'song.mp3', sizeBytes: 100, header: EXE }).ok).toBe(false);
-    expect(validateMusicUpload({ filename: 'song.flac', sizeBytes: 100, header: MP3 }).ok).toBe(false);
-    expect(validateMusicUpload({ filename: 'song.zip', sizeBytes: 100, header: bytes('PK\x03\x04') }).ok).toBe(false);
+    expect(validateMusicUpload({ filename: 'evil.exe', sizeBytes: 100, header: EXE }).ok).toBe(
+      false,
+    );
+    expect(validateMusicUpload({ filename: 'song.mp3.exe', sizeBytes: 100, header: EXE }).ok).toBe(
+      false,
+    );
+    expect(validateMusicUpload({ filename: 'song.exe.mp3', sizeBytes: 100, header: MP3 }).ok).toBe(
+      false,
+    );
+    expect(validateMusicUpload({ filename: 'song.mp3', sizeBytes: 100, header: EXE }).ok).toBe(
+      false,
+    );
+    expect(validateMusicUpload({ filename: 'song.flac', sizeBytes: 100, header: MP3 }).ok).toBe(
+      false,
+    );
+    expect(
+      validateMusicUpload({ filename: 'song.zip', sizeBytes: 100, header: bytes('PK\x03\x04') }).ok,
+    ).toBe(false);
     expect(validateMusicUpload({ filename: 'noext', sizeBytes: 100, header: MP3 }).ok).toBe(false);
   });
   test('refuses empty and oversize', () => {
@@ -73,8 +85,12 @@ describe('client manifest paths', () => {
 
 describe('explicit labelling', () => {
   test('provider metadata wins over title markers', () => {
-    expect(explicitLabel({ title: 'Song (Clean)', providerExplicitness: 'explicit' })).toBe('explicit');
-    expect(explicitLabel({ title: 'Song (Explicit)', providerExplicitness: 'cleaned' })).toBe('clean');
+    expect(explicitLabel({ title: 'Song (Clean)', providerExplicitness: 'explicit' })).toBe(
+      'explicit',
+    );
+    expect(explicitLabel({ title: 'Song (Explicit)', providerExplicitness: 'cleaned' })).toBe(
+      'clean',
+    );
     expect(explicitLabel({ title: 'Song', providerExplicitness: 'notExplicit' })).toBeNull();
   });
   test('title/album fallback', () => {
@@ -112,7 +128,7 @@ describe('rate limiter', () => {
     expect(bucket.tryConsume(1000)).toBe(0);
   });
   test('429 back-off blocks and reports retry-after', () => {
-    const bucket = new TokenBucket(MUSIC_RATE_LIMITS.musicbrainz!, 0);
+    const bucket = new TokenBucket({ perMinute: 50, burst: 5, cacheTtlMs: 0 }, 0);
     bucket.backOff(0, 30_000);
     expect(bucket.tryConsume(0)).toBe(30_000);
     expect(bucket.state(10_000).blockedForMs).toBe(20_000);

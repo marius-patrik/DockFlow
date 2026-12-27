@@ -1,4 +1,4 @@
-import { explicitLabel, type ExplicitLabel } from '../lib/music-privacy';
+import { type ExplicitLabel, explicitLabel } from '../lib/music-privacy';
 import { musicRemoteFetchJson } from './music-privacy';
 
 /** Catalogue search over MusicBrainz + Deezer + iTunes (docs/plans/music-app.md §6.1).
@@ -118,7 +118,10 @@ export async function searchCatalogue(query: string, limit = 25): Promise<Catalo
       'musicbrainz',
       `https://musicbrainz.org/ws/2/recording/?query=${q}&fmt=json&limit=${limit}`,
     ),
-    fetchJson<{ data?: DeezerTrack[] }>('deezer', `https://api.deezer.com/search?q=${q}&limit=${limit}`),
+    fetchJson<{ data?: DeezerTrack[] }>(
+      'deezer',
+      `https://api.deezer.com/search?q=${q}&limit=${limit}`,
+    ),
     fetchJson<{ results?: ItunesTrack[] }>(
       'itunes',
       `https://itunes.apple.com/search?term=${q}&entity=song&limit=${limit}`,

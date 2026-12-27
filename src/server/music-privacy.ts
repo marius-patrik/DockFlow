@@ -52,10 +52,7 @@ const RESPONSE_CACHE_MAX = 256;
 function bucketFor(provider: string): TokenBucket {
   let bucket = buckets.get(provider);
   if (!bucket) {
-    bucket = new TokenBucket(
-      MUSIC_RATE_LIMITS[provider] ?? MUSIC_RATE_LIMITS.default!,
-      Date.now(),
-    );
+    bucket = new TokenBucket(MUSIC_RATE_LIMITS[provider] ?? { perMinute: 60, burst: 10, cacheTtlMs: 300_000 }, Date.now());
     buckets.set(provider, bucket);
   }
   return bucket;
@@ -84,11 +81,8 @@ export function musicRateLimitState(): {
  * Exhausted budget or a provider 429 (Retry-After honoured) serves
  * the cached copy when present, otherwise null — never a retry storm.
  */
-export async function musicRemoteFetchJson<T>(
-  provider: string,
-  url: string,
-): Promise<T | null> {
-  const budget = MUSIC_RATE_LIMITS[provider] ?? MUSIC_RATE_LIMITS.default!;
+export async function musicRemoteFetchJson<T>(provider: string, url: string): Promise<T | null> {
+  const budget = MUSIC_RATE_LIMITS[provider] ?? { perMinute: 60, burst: 10, cacheTtlMs: 300_000 };
   const cacheKey = `${provider}:${url}`;
   const cached = responseCache.get(cacheKey);
   if (cached && Date.now() - cached.at < cached.ttlMs) return cached.value as T;
@@ -106,9 +100,7 @@ export async function musicRemoteFetchJson<T>(
       timeoutMs: 15_000,
     });
     if (result.status === 429) {
-      const retryAfter = result.headers.find(
-        ([name]) => name.toLowerCase() === 'retry-after',
-      )?.[1];
+      const retryAfter = result.headers.find(([name]) => name.toLowerCase() === 'retry-after')?.[1];
       const seconds = Number(retryAfter);
       bucket.backOff(Date.now(), Number.isFinite(seconds) && seconds > 0 ? seconds * 1000 : 60_000);
       return cached ? (cached.value as T) : null;
@@ -247,9 +239,7 @@ export const musicPrivacyProcedures = {
         .where(eq(musicShares.userId, userId));
       const shareIds = ownShares.map((share) => share.id);
       if (shareIds.length) {
-        await db
-          .delete(musicShareComments)
-          .where(inArray(musicShareComments.shareId, shareIds));
+        await db.delete(musicShareComments).where(inArray(musicShareComments.shareId, shareIds));
         await db.delete(musicShareLikes).where(inArray(musicShareLikes.shareId, shareIds));
       }
       await db.delete(musicShareComments).where(eq(musicShareComments.userId, userId));

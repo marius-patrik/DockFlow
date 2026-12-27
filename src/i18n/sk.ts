@@ -681,6 +681,26 @@ export default {
     perfScanDone: 'Skenovanie hotové: importovaných {{count}} z {{total}} súborov',
     perfScanProgress:
       'Spracovaných {{done}}/{{total}}, importovaných {{imported}}, chýb {{errors}}, zostáva {{eta}}',
+    privacy: 'Súkromie',
+    privacyHint:
+      'Čo chráni vašu knižnicu, aké licencie nesú vzdialené zdroje a plná kontrola nad vašimi hudobnými dátami.',
+    privacyPrivateMode: 'Súkromná relácia: {{state}} (prepínač v Štatistikách; zastaví záznam histórie)',
+    privacyPrivateOn: 'zapnutá',
+    privacyPrivateOff: 'vypnutá',
+    privacyProtections: 'Aktívne ochrany',
+    privacyUploadRules: 'Nahrávanie: do {{mb}} MB, formáty {{formats}}; obsah musí zodpovedať prípone.',
+    privacyLicences: 'Vzdialené zdroje, licencie a atribúcia',
+    privacyRateLimits: 'Limity vzdialených API',
+    privacyBackedOff: 'pozastavené na {{sec}} s po odpovedi 429',
+    privacyYourData: 'Vaše dáta',
+    privacyCounts: '{{tracks}} skladieb, {{playlists}} playlistov, {{history}} záznamov histórie na tomto účte.',
+    privacyExport: 'Exportovať všetky moje hudobné dáta (JSON)',
+    privacyExported: 'Hudobné dáta exportované',
+    privacyDeleteHint:
+      'Zmaže všetky skladby, playlisty, históriu, stanice, podcasty a zdieľania na tomto účte vrátane serverových súborov, ktoré nepoužíva iný účet. Na potvrdenie napíšte DELETE.',
+    privacyDeleteConfirm: 'Na potvrdenie napíšte DELETE',
+    privacyDelete: 'Zmazať moje hudobné dáta',
+    privacyDeleted: 'Zmazaných {{tracks}} skladieb a {{files}} serverových súborov',
     devices: 'Zariadenia',
     devicesHint:
       'Každý prihlásený klient Dockflow sa objaví tu. Ovládajte iné zariadenie na diaľku alebo medzi nimi prenášajte prehrávanie vrátane frontu a pozície.',
