@@ -1,0 +1,625 @@
+# Video Player — VLC Parity Checklist (and more)
+
+> **Parity = every box below checked + verified.** Not "plays an mp4":
+> each item is implemented, exercised end-to-end in the live client, and
+> verified against VLC behaviour (including stream/format round-trip
+> where the item touches media files).
+>
+> **Implementation works through this list top-down.** Do not cherry-pick
+> later sections while earlier ones are unchecked, except where a later
+> item is a hard prerequisite for an earlier one (note the dependency
+> inline).
+>
+> **Update boxes as landed:** flip `- [ ]` to `- [x]` in the same change
+> that lands + verifies the item, and note the verification method/date
+> if it is not obvious (e.g. `— verified 2026-12-27 vs fixture mkv`).
+>
+> Plan + contract: `docs/plans/video-player.md`. Items naming VLC
+> services/protocols are parity targets served by Dockflow equivalents
+> (server ffmpeg pipeline), verified by behaviour, not by VLC branding.
+> "And more" items (§32) are Dockflow extensions beyond VLC.
+
+## Architecture (Patrik rule)
+
+- **All processing is server-side; the client is frontend only.** Probing,
+  demuxing decisions, remuxing, transcoding, subtitle conversion/burn-in,
+  thumbnail/storyboard extraction, loudness analysis, recording and
+  stream-out run on the server (ffmpeg/ffprobe). The client renders the
+  delivered stream in a `<video>`/MSE surface and captures input.
+- **Server owns the media session**: source resolution, direct-play vs
+  remux vs transcode decision, rendition ladder, subtitle/audio track
+  selection state of record, watch position, and every operation in this
+  list execute server-side (ADR-0017; tiers in
+  `docs/plans/video-player.md`).
+- **Client capability probe is data, not processing**: the client reports
+  `canPlayType`/`MediaSource.isTypeSupported`/display HDR facts; the
+  server picks the pipeline from them.
+- Corollaries: a file the browser cannot decode still plays (server
+  transcodes); watch state, library, playlists and preferences persist
+  per account (localStorage + Postgres); heavy encodes are server jobs
+  with progress + cancel, never panel-blocking.
+
+## 1. Open / Sources
+
+- [ ] Open file dialog (multi-select, media filter + all-files)
+- [ ] Open folder (recursive scan, playlist from contents)
+- [ ] Drag-and-drop files/folders/URLs onto panel, tab, and pinned app
+- [ ] Open from Explorer/omnibar/search: video extensions route to Video panel
+- [ ] Open multiple files at once (queue vs replace choice)
+- [ ] Open URL / network stream dialog (http/https/rtsp/rtmp/rtp/udp/srt/mms)
+- [ ] Paste URL from clipboard auto-detect (stream, playlist, magnet status)
+- [ ] Open capture device (camera, screen, microphone — §23)
+- [ ] Open disc (DVD/Blu-ray/CD image + physical via host, §22)
+- [ ] Recent media list (files + streams, pin, remove, clear, search)
+- [ ] Resume playback prompt / auto-resume setting per source kind
+- [ ] Continue-watching row with progress, dismiss, mark watched
+- [ ] "Play and exit" / play-and-pause-at-start options
+- [ ] Enqueue vs play-now context actions everywhere a media file appears
+- [ ] Open with options: start time, end time, subtitle file, audio track, rate
+- [ ] Multiple simultaneous players (one panel instance per source/tab)
+- [ ] Picture-in-picture mini player survives panel/tab switch (§9)
+- [ ] Broken/corrupt file: partial playback + honest error state, never blank panel
+- [ ] Password-protected / encrypted container prompt handling
+- [ ] File changed/moved/deleted while queued: relink prompt, queue survives
+- [ ] Very large files (>4 GB, >2 h) open without full download (range streaming)
+- [ ] Zero-byte / non-media file: clear unsupported state with probe detail
+
+## 2. Containers & Formats (decode)
+
+- [ ] MP4/M4V/MOV (ISO BMFF, fragmented MP4, faststart and moov-at-end)
+- [ ] Matroska MKV/MKA/MKS (multiple audio/subtitle tracks, chapters, attachments)
+- [ ] WebM (VP8/VP9/AV1 + Opus/Vorbis)
+- [ ] AVI (legacy codecs, index rebuild for broken AVIs)
+- [ ] MPEG-TS/M2TS/MTS, MPEG-PS, VOB, MPG/MPEG-1/2 program streams
+- [ ] FLV/F4V, SWF video status documented in-app
+- [ ] WMV/ASF, WTV/DVR-MS (Windows recordings)
+- [ ] Ogg/OGV/OGX (Theora/Vorbis/Opus/FLAC-in-Ogg), OGM
+- [ ] RealMedia RM/RMVB status documented in-app
+- [ ] 3GP/3G2, GXF, MXF (broadcast), DV, raw streams (h264/h265/av1 elementary)
+- [ ] Animated GIF/WebP/APNG as video (loop, frame step)
+- [ ] Image sequences (PNG/JPEG/TIFF frames) as video with fps choice
+- [ ] Audio-only files play in Video panel with visualisation/cover art (§12)
+- [ ] Playlist containers: M3U/M3U8, PLS, XSPF, ASX, WPL, cue sheet
+- [ ] HLS (m3u8 master + variants, live + VOD, AES-128, fMP4/CMAF segments)
+- [ ] DASH (MPD, live + VOD, segment templates/timelines)
+- [ ] Smooth Streaming / MSS status documented in-app
+- [ ] Torrent/magnet streaming status documented in-app (no silent failure)
+- [ ] Archive playback: zip/rar/7z containing media (stream from archive)
+- [ ] ISO disc images (DVD/Blu-ray structure) (§22)
+- [ ] Unknown container: ffprobe sniffing wins over extension
+
+## 3. Video Codecs (decode, direct or transcoded)
+
+- [ ] H.264/AVC all profiles/levels incl. 10-bit Hi10P (transcode where needed)
+- [ ] H.265/HEVC 8/10/12-bit, Main/Main10/Main12, range extensions
+- [ ] AV1 (8/10/12-bit), VP9 (incl. profile 2/3), VP8
+- [ ] MPEG-4 Part 2 (DivX/Xvid), MPEG-2, MPEG-1, H.263
+- [ ] VC-1/WMV3, WMV1/2, RealVideo status, Theora, Dirac
+- [ ] ProRes (all flavours), DNxHD/DNxHR, CineForm, FFV1 (archival)
+- [ ] MJPEG, JPEG 2000, HuffYUV/lossless codecs, Ut Video, Lagarith status
+- [ ] Flash Screen Video / Sorenson Spark legacy status
+- [ ] HDR10 (PQ, static metadata), HDR10+, HLG, Dolby Vision (profile handling §30)
+- [ ] Wide gamut BT.2020, BT.601/709 colour primaries honoured end-to-end
+- [ ] 4K/8K, high frame rate (60/120 fps), anamorphic SAR/DAR correct display
+- [ ] Interlaced content (1080i/576i/480i) with deinterlacing (§16)
+- [ ] 3D video: side-by-side/top-bottom/frame-packed MVC status + display modes
+- [ ] Alpha-channel video (WebM VP9 alpha, ProRes 4444) over panel background
+- [ ] Rotation metadata (phone videos) honoured; manual rotate override
+- [ ] Codec not browser-decodable → transparent server transcode, no user action
+
+## 4. Audio Codecs & Tracks (decode)
+
+- [ ] AAC (LC/HE-AAC v1/v2), MP3, MP2, Opus, Vorbis, FLAC, ALAC
+- [ ] AC-3, E-AC-3 (Dolby Digital Plus), DTS, DTS-HD MA, DTS:X status
+- [ ] TrueHD/Atmos status, PCM (all depths/rates), ADPCM variants
+- [ ] WMA/WMA Pro, RealAudio status, AMR-NB/WB, GSM, Speex
+- [ ] Multiple audio tracks: switch mid-playback without restart/seek loss
+- [ ] Track language/title/codec/channel labels from container metadata
+- [ ] Default/forced track selection rules (language preference order)
+- [ ] External audio file load (dub/commentary) with delay adjustment
+- [ ] Audio track disable (mute-video-only playback)
+- [ ] Channel layouts: mono→7.1, downmix to stereo/headphones correctly
+- [ ] Sample rates 8–192 kHz, bit depths 16/24/32, float
+- [ ] ReplayGain / loudness normalisation (track + album, EBU R128, §12)
+- [ ] Bitstream passthrough status documented (browser/Tauri limits, §30)
+
+## 5. Playback Controls
+
+- [ ] Play/pause (button, space, click video, media keys, MCP)
+- [ ] Stop (position kept vs cleared per setting)
+- [ ] Next/previous (playlist item, chapter-aware variant)
+- [ ] Fast-forward/rewind buttons (hold to scrub, click to jump)
+- [ ] Jump forward/backward short/long (configurable seconds, default 10/60)
+- [ ] Frame-by-frame step forward; step backward (server frame fetch)
+- [ ] Slow motion / fast playback rate 0.1x–31.25x, fine steps + presets
+- [ ] Rate change keeps pitch (time-stretch) toggle
+- [ ] Position slider scrub with time tooltip + thumbnail preview (§32)
+- [ ] Scrub while paused shows frame at position
+- [ ] Time display: elapsed / remaining / total, click to toggle, ms option
+- [ ] Go to time dialog (hh:mm:ss, %, chapter)
+- [ ] A–B loop set/clear, loop count
+- [ ] Loop one / loop all / no loop; shuffle/repeat playlist modes (§11)
+- [ ] Playback speed per-file remembered
+- [ ] Volume slider + mute, per-panel and master, remembered
+- [ ] Volume up/down hotkeys with on-screen display
+- [ ] Audio delay +/- (ms, hotkeys, per-file remembered)
+- [ ] Subtitle delay +/- (ms, hotkeys, per-file remembered)
+- [ ] Synchronisation dialog: audio/subtitle delay, subtitle speed/fps resync
+- [ ] Deinterlace toggle + mode (§16) from playback menu
+- [ ] Video track enable/disable (audio-only mode)
+- [ ] Renderer/output selection status (browser surface, Tauri native §30)
+- [ ] Buffering indicator with buffered-range bar; stall recovery without restart
+- [ ] End-of-media behaviour: next, loop, stop, show library (setting)
+- [ ] Error mid-stream: auto-retry with backoff, position preserved
+- [ ] On-screen display (OSD): title, volume, rate, track changes, seek target
+- [ ] OSD styling/position/duration settings; OSD off option
+
+## 6. Seeking & Timeline
+
+- [ ] Seek by slider, hotkeys, mouse wheel (configurable), touch drag
+- [ ] Keyframe-accurate vs frame-accurate seek (server GOP handling)
+- [ ] Seek in transcoded stream without full re-encode restart delay
+- [ ] Seek beyond buffered range restarts pipeline at target (fast)
+- [ ] Chapter markers on timeline, click to jump, chapter list menu
+- [ ] Bookmarks on timeline (§19)
+- [ ] Live stream: seek within DVR window, "live edge" indicator + jump-to-live
+- [ ] Timeshift/pause live stream with growing buffer
+- [ ] Precise seek input (type timestamp in omnibar/command)
+- [ ] Seek preview thumbnails (storyboard) generated server-side
+- [ ] Hover scrub preview without committing seek
+- [ ] Negative/overflow seek clamps gracefully
+
+## 7. Subtitles & Captions
+
+- [ ] Embedded text subtitles: SRT-in-MKV, mov_text, WebVTT, ASS/SSA, MicroDVD
+- [ ] Embedded bitmap subtitles: PGS (Blu-ray), VobSub, DVB subtitles (burn-in path)
+- [ ] External subtitle file load (SRT, ASS/SSA, VTT, SUB, SBV, TTML, MPL2)
+- [ ] Auto-load external subtitles matching filename/language patterns
+- [ ] Subtitle track switch/disable mid-playback, forced-subtitle rules
+- [ ] Multiple simultaneous subtitle tracks (dual subtitles, §32)
+- [ ] ASS/SSA full styling: fonts, colours, positioning, karaoke, animations
+- [ ] Embedded subtitle fonts (MKV attachments) honoured
+- [ ] Text subtitle styling settings: font, size, colour, outline, background, opacity
+- [ ] Subtitle position/vertical offset, safe-area margins
+- [ ] Encoding detection + manual charset override (legacy SRT codepages)
+- [ ] Closed captions CEA-608/708 extraction + display
+- [ ] Teletext subtitles status documented
+- [ ] Subtitle delay + fps-based resync (23.976↔25 etc.)
+- [ ] Download subtitles from OpenSubtitles-class provider (account, hash match)
+- [ ] Subtitle search by title/episode with language filter + rating
+- [ ] Save downloaded/edited subtitles alongside media (host-access gated)
+- [ ] Subtitle editor: timing shift, split/merge cues, text edit, export SRT/VTT/ASS
+- [ ] Burn-in subtitles on export/convert (§20)
+- [ ] Extract embedded subtitle track to file
+- [ ] Hearing-impaired (SDH) track preference; forced-narrative preference
+- [ ] Right-to-left + CJK subtitle rendering correct
+- [ ] Subtitles in PiP/fullscreen/mini-player all render identically
+
+## 8. Video Display & Adjustments
+
+- [ ] Aspect ratio: default, 16:9, 4:3, 1:1, 16:10, 2.21:1, custom; cycle hotkey
+- [ ] Crop: 16:9, 16:10, 4:3, 1:1, custom, interactive crop editor
+- [ ] Zoom: 1:2, 1:1, 2:1, interactive zoom + pan (magnifier)
+- [ ] Fit modes: fit, fill, stretch, original size; window-size coupling setting
+- [ ] Rotate 90/180/270 + flip horizontal/vertical (transform filter)
+- [ ] Image adjustments: brightness, contrast, hue, saturation, gamma
+- [ ] Sharpen, blur, film grain, sepia, invert, posterize filters
+- [ ] Colour threshold / chroma key (green screen) with tolerance
+- [ ] Motion blur, gradient, edge detection, emboss, water surface effects
+- [ ] Puzzle, mirror, kaleidoscope, psychedelic effects (VLC filter set)
+- [ ] Logo/watermark overlay (image, position, opacity)
+- [ ] Text overlay / marquee (text, position, scroll, font)
+- [ ] Timecode overlay; histogram/waveform/vectorscope overlays (§32)
+- [ ] Deinterlace modes: blend, bob, discard, linear, mean, x, yadif, phosphor
+- [ ] Inverse telecine / detelecine for 3:2 pulldown content
+- [ ] Frame-rate conversion / motion interpolation status (server filter)
+- [ ] HDR tone mapping to SDR (multiple curves), SDR→HDR inverse status
+- [ ] Colour space conversion + ICC/display profile awareness (§30)
+- [ ] Effects persist per-file / globally per setting; reset all
+- [ ] Adjustments apply live without pipeline restart where possible
+- [ ] Snapshot honours current adjustments/crop/rotation (§18)
+
+## 9. Window, Fullscreen & Mini-Player
+
+- [ ] Fullscreen (button, double-click, F/Esc), controls auto-hide + reveal
+- [ ] Fullscreen on chosen display (Tauri/multi-monitor status)
+- [ ] Always-on-top toggle (Tauri; in-app floating equivalent on web)
+- [ ] Picture-in-picture (browser PiP API + in-app floating window)
+- [ ] Mini-player mode (compact controls, queue access)
+- [ ] Video embedded vs separate window modes (Dockview tab/floating)
+- [ ] Resize video with window; aspect-locked resize option
+- [ ] Minimal view (video only, no chrome) toggle
+- [ ] Background playback when tab/panel inactive (setting)
+- [ ] Pause when minimised/hidden (setting); resume on return
+- [ ] Screen wake lock while playing (no display sleep)
+- [ ] Screensaver/DPMS inhibit equivalent on Tauri
+- [ ] Title bar shows media title + state; tab title/badge updates
+- [ ] Mouse cursor auto-hide over video; show on move
+- [ ] Touch controls: tap play/pause, double-tap seek, swipe volume/brightness
+- [ ] Gestures: pinch zoom, two-finger scrub (touch devices)
+
+## 10. Audio Output & Effects
+
+- [ ] Output device selection (browser setSinkId / Tauri native status)
+- [ ] Volume normalised across sources; loudness (EBU R128) analysis server-side
+- [ ] Equalizer: 10-band, presets (flat, rock, pop, classical, jazz, custom…)
+- [ ] Preamp gain; EQ per-file/global persistence
+- [ ] Compressor / dynamic range compression (night mode)
+- [ ] Spatializer / stereo widening; mono downmix; reverse stereo
+- [ ] Headphone virtualisation (binaural/HRTF) status + basic crossfeed
+- [ ] Pitch shift independent of rate; karaoke vocal removal (centre cut)
+- [ ] Audio filters chain order + bypass all
+- [ ] Sample-rate conversion quality setting (server resampler)
+- [ ] Audio visualisation for audio-only: spectrum, scope, VU meters, cover art
+- [ ] Gapless audio-track transitions in playlist (audio files)
+- [ ] Crossfade between playlist items (configurable seconds)
+- [ ] ReplayGain tags read/write; scan library loudness (§32)
+
+## 11. Playlist & Queue
+
+- [ ] Playlist view: table (title, duration, artist/album, track, rating…)
+- [ ] Add files/folders/URLs; remove, clear, duplicate entries
+- [ ] Drag-reorder, sort by column, shuffle order materialised
+- [ ] Search/filter within playlist; jump to playing item
+- [ ] Play queue (play next / add to queue) distinct from playlist
+- [ ] Save/load playlists (M3U/XSPF export-import, Dockflow native sync)
+- [ ] Multiple named playlists per account, synced localStorage+Postgres
+- [ ] Smart playlists (rules: genre, rating, unwatched, folder, duration…)
+- [ ] Playlist item metadata edit; remove dead entries scan
+- [ ] Loop/shuffle/repeat modes with visible state
+- [ ] Preload next item (gapless/near-gapless video transition)
+- [ ] Random/sequential next respecting watched state option
+- [ ] Playlist total duration + remaining time readout
+- [ ] Context menu per item (play, enqueue, info, reveal file, remove, rate)
+- [ ] Virtualised rendering for 10k+ item playlists
+
+## 12. Media Library
+
+- [ ] Library folders watched (server scan, incremental, watcher updates)
+- [ ] Library views: movies, shows (season/episode grouping), music videos, other
+- [ ] Filename parsing (title, year, SxxExx) + metadata tag merge
+- [ ] Cover/poster art: embedded, folder art, fetched (provider choice, §32)
+- [ ] Grid/list views, sort, filter (genre, year, rating, watched, resolution)
+- [ ] Full-text search across library metadata + filenames
+- [ ] Watched/unwatched, rating (stars), favourite, play count, last played
+- [ ] Collections/sets grouping; duplicate detection (hash + duration)
+- [ ] Library statistics (count, total duration, storage, codecs)
+- [ ] Missing-file handling: grey out, relink, purge
+- [ ] Library database export/import; rebuild from files
+- [ ] Per-library access control (host-access + account scoping)
+- [ ] Thumbnail generation for library items (server, cached, §32)
+
+## 13. Metadata & Information
+
+- [ ] Media information dialog: container, duration, bitrates, sizes
+- [ ] Stream list: every video/audio/subtitle/attachment track detail
+- [ ] Codec details: profile/level, resolution, fps, chroma, bit depth, HDR
+- [ ] Audio details: channels, layout, sample rate, bitrate, language
+- [ ] Tags: title, artist, album, genre, year, comment, copyright, encoder
+- [ ] Chapters list with names/times; edition selection (MKV editions)
+- [ ] Statistics: frames decoded/dropped, bitrate graph, buffer health
+- [ ] Real-time input/bitrate readout (status contribution)
+- [ ] Edit metadata tags + write back to file (host-access gated, §20)
+- [ ] Cover art view/save; attached files list/extract (MKV attachments)
+- [ ] Hash/checksum of file; verify against known-good status
+
+## 14. Chapters, Bookmarks & Editions
+
+- [ ] Chapter next/previous hotkeys + menu with names
+- [ ] Chapter markers + names on timeline hover
+- [ ] Bookmarks: add at position, name, list, jump, delete, per-file persist
+- [ ] Bookmark export/import; bookmarks synced per account
+- [ ] MKV editions / ordered chapters (segment linking) playback
+- [ ] DVD titles/chapters/angles menus (§22)
+- [ ] Skip intro/recap/credits markers (chapter-name heuristics + manual, §32)
+- [ ] Scene index: auto chapter thumbnails every N seconds (§32)
+
+## 15. Network Streaming (input)
+
+- [ ] HTTP/HTTPS progressive download with range seek
+- [ ] HLS live/VOD with adaptive bitrate switching (manual quality override)
+- [ ] DASH live/VOD adaptive switching (manual quality override)
+- [ ] RTSP (TCP/UDP, auth, ONVIF camera streams)
+- [ ] RTMP/RTMPS ingest playback; SRT listener/caller playback
+- [ ] RTP/UDP multicast + unicast; SAP announcements status
+- [ ] MMS/ MMSH legacy status documented
+- [ ] FTP/SFTP/SMB/NFS file playback via server fetch (host-access gated)
+- [ ] WebDAV playback; authenticated URLs (basic/digest, custom headers)
+- [ ] Cookies/headers/referrer override for stream URLs (advanced open)
+- [ ] Proxy support for stream fetching (settings; SSRF guard, §28)
+- [ ] Network caching/buffer size settings (live, file, disc, network)
+- [ ] Reconnect on drop with position/buffer recovery; retry count setting
+- [ ] Stream recording while playing (§19)
+- [ ] Podcast/RSS feeds as playlist source with episode download
+- [ ] Internet radio directory (Icecast/Shoutcast) browse + play
+- [ ] YouTube/Vimeo-class page URL extraction status (yt-dlp decision, §32)
+- [ ] UPnP/DLNA media server browse + play (§24)
+- [ ] Chromecast/AirPlay/DLNA renderer output (§24)
+
+## 16. Deinterlace, Cadence & Frame Handling
+
+- [ ] Auto deinterlace detection (flagged + heuristic) with override
+- [ ] Deinterlace algorithms: yadif, bwdif, w3fdif, kerndeint, blend/bob/discard
+- [ ] Field order override (TFF/BFF); double-rate bob output option
+- [ ] Inverse telecine (detelecine/pulldown) + decimation
+- [ ] Frame dropping/duplication policy under load (never audio drift)
+- [ ] A/V sync correction: clock source, drift compensation, resync button
+- [ ] Display refresh-rate matching status (24p judder, Tauri/native §30)
+- [ ] Variable frame rate content handled without sync loss
+- [ ] Timestamp discontinuities (broadcast TS) recovered cleanly
+
+## 17. Preferences (all VLC preference areas)
+
+- [ ] Interface: look/feel, playlist integration, systray/mini, OSD, privacy
+- [ ] Audio: output, volume step, normalisation, EQ defaults, resampler
+- [ ] Video: fullscreen default, decorations, deinterlace, filters, snapshots
+- [ ] Subtitles/OSD: language order, encoding, font, size, position, effects
+- [ ] Input/codecs: caching, clock, file/directory defaults, network, HW accel
+- [ ] Stream output: default chain, muxer, TTL, SAP, recording directory
+- [ ] Playlist: loop/shuffle defaults, continue playback, metadata fetch policy
+- [ ] Hotkeys: full rebind UI (§27), mouse wheel actions
+- [ ] Advanced preferences tree (every server pipeline knob, searchable)
+- [ ] Preferences persist per account + profile layer (`video.json`)
+- [ ] Reset preferences (section / all) with confirmation
+- [ ] Import/export preferences JSON
+
+## 18. Snapshot & Frame Capture
+
+- [ ] Take snapshot (PNG/JPEG), sequential naming, save folder setting
+- [ ] Snapshot with/without subtitles, adjustments, crop (toggles)
+- [ ] Snapshot at original resolution vs display size
+- [ ] Copy frame to clipboard (Dockflow clipboard system integration)
+- [ ] Snapshot burst / every N seconds (scene extraction)
+- [ ] Snapshot preview toast with open/reveal actions
+
+## 19. Recording & Timeshift
+
+- [ ] Record button: record current stream to file (original mux copy)
+- [ ] Record with transcode profile choice (§20 profiles)
+- [ ] Scheduled recording (start/stop time, channel/URL, recurrence)
+- [ ] Timeshift buffer for live streams (pause/rewind live, §6)
+- [ ] Recording directory + filename pattern settings
+- [ ] Recording indicator + elapsed/size readout; stop without interrupting playback
+- [ ] Split recording by size/duration option
+
+## 20. Convert / Save (transcode)
+
+- [ ] Convert dialog: source, profile, destination, start/cancel, progress
+- [ ] Profiles: MP4 H.264, WebM VP9/AV1, MKV, MP3, FLAC, GIF, custom
+- [ ] Custom profile editor: container, vcodec, bitrate/CRF, fps, scale, acodec
+- [ ] Batch conversion queue with per-job progress + logs
+- [ ] Remux-only (stream copy) fast path with track selection
+- [ ] Trim/cut: start/end, split by chapters, extract segment losslessly
+- [ ] Merge/concatenate files (same-codec copy + re-encode fallback)
+- [ ] Extract audio track; extract subtitles; extract frames (§18)
+- [ ] Burn-in subtitles / logo / watermark on convert
+- [ ] Loudness normalisation on convert; two-pass encode option
+- [ ] Hardware encoder selection status (NVENC/QSV/VAAPI/VideoToolbox, §30)
+- [ ] Conversion jobs survive panel close (server jobs, notification on done)
+
+## 21. Stream Output (sout)
+
+- [ ] Stream to HTTP (progressive + HLS output) with URL/port config
+- [ ] Stream to RTMP/SRT/UDP/RTP destinations
+- [ ] Transcode-on-output with profile; duplicate output (file + network)
+- [ ] SAP announcement status; TTL/multicast settings
+- [ ] Stream-out access control (tokenised URLs, host-access gated)
+- [ ] "Watch together" synchronised playback (§32) built on sout
+
+## 22. Disc & Physical Media
+
+- [ ] DVD-Video: menus, titles, chapters, angles, subtitles, audio, region status
+- [ ] Blu-ray: menus status (BD-J limits §30), titles, playlists, PGS subs
+- [ ] Audio CD playback + track list + CDDB/metadata lookup
+- [ ] VCD/SVCD playback
+- [ ] ISO image mounting server-side for all disc types
+- [ ] CSS/AACS decryption status documented plainly (legal/keys, §30)
+- [ ] Disc eject / drive selection (host/Tauri status)
+
+## 23. Capture Devices
+
+- [ ] Camera capture (getUserMedia / server V4L2 status) preview + record
+- [ ] Screen capture (display/window/tab) preview + record
+- [ ] Microphone capture with level meter; audio-only recording
+- [ ] Capture format/profile settings; device selection + permission UX
+- [ ] Desktop streaming (screencast to sout, §21)
+
+## 24. UPnP/DLNA, Cast & Renderers
+
+- [ ] UPnP/DLNA server discovery + browse + play (server-side discovery)
+- [ ] Dockflow as DLNA media server (library exposed, access-controlled)
+- [ ] Chromecast output: cast current media, queue, volume, seek (status §30)
+- [ ] AirPlay output status documented
+- [ ] DLNA renderer output (play to TV) with transcoding profile per device
+- [ ] Renderer picker in toolbar; fallback transcode when device lacks codec
+
+## 25. Extensions, Scripting & Control Interfaces
+
+- [ ] Lua extensions equivalent: Dockflow extension API for video (sources/filters)
+- [ ] Playlist parsers as extensions (new site/feed resolvers)
+- [ ] Metadata fetchers as extensions (poster/subtitle providers)
+- [ ] HTTP control interface equivalent: tRPC + MCP tools for every action (§32)
+- [ ] D-Bus/MPRIS equivalent: OS media-session integration (Media Session API)
+- [ ] Global hotkeys (Tauri) for play/pause/next/volume when unfocused
+- [ ] Command-line equivalent: omnibar commands for every menu action
+- [ ] Remote control web UI status (phone as remote, §32)
+
+## 26. Interface & Customisation
+
+- [ ] Toolbar customisation: add/remove/reorder video controls (profile layer)
+- [ ] Skins/themes: video chrome follows Dockflow theme/profile system
+- [ ] Playlist/library column chooser + widths persist
+- [ ] View modes: normal, minimal, fullscreen controller styles
+- [ ] Dockable panels: playlist, library, effects, info, bookmarks sidebars
+- [ ] Context menus target-aware (video surface, playlist item, library item)
+- [ ] Omnibar contributions: play/pause/seek/track/rate/quality commands
+- [ ] Status contributions: codec, bitrate, buffer, dropped frames, rate
+- [ ] i18n EN/CS/SK complete for video surface; locale number/time formats
+- [ ] Accessibility: keyboard-only operation, ARIA labels, focus visible
+- [ ] Reduced-motion + high-contrast behaviour for controls/OSD
+- [ ] Colour-blind safe status indicators (not colour-only)
+
+## 27. Hotkeys (VLC defaults, rebindable)
+
+- [ ] Space play/pause; S stop; F fullscreen; Esc exit fullscreen
+- [ ] Left/Right short jump; Shift+Left/Right long jump; Ctrl+Left/Right medium
+- [ ] Up/Down volume; M mute; Ctrl+Up/Down rate fine
+- [ ] +/- faster/slower; = normal rate; [ ] fine rate steps
+- [ ] N/P next/previous; L loop cycle; R random toggle
+- [ ] A aspect cycle; C crop cycle; O fit/original; Z zoom cycle
+- [ ] V subtitle cycle; B audio cycle; G/H subtitle delay; J/K audio delay
+- [ ] D deinterlace cycle; T position/time display; E frame step
+- [ ] Ctrl+T go-to-time; Ctrl+B bookmarks; Ctrl+L loop A–B (set/clear)
+- [ ] Shift+S snapshot; Shift+R record toggle
+- [ ] 1–9 / 0 seek to percent; numpad crop/zoom variants status
+- [ ] Hotkey conflicts checked against shell bindings; per-panel scope
+
+## 28. Privacy & Safety
+
+- [ ] Metadata/network fetching opt-in (posters, subtitles, CDDB) with clear toggle
+- [ ] No telemetry; watch history local/account only, clearable
+- [ ] Stream URL credentials never logged/shown in UI/history raw
+- [ ] SSRF guard on server stream fetching (private ranges, redirects, §28)
+- [ ] Host-access gating: local files, recording, convert output, sout, DLNA serve
+- [ ] Per-account isolation: library, history, playlists, jobs
+- [ ] Content ratings / parental lock PIN for library items (optional)
+- [ ] Malformed media cannot crash server pipeline (worker isolation, caps)
+
+## 29. Performance & Reliability
+
+- [ ] Direct-play starts < 500 ms on tailnet for browser-native codecs
+- [ ] Remux starts < 1 s; transcode first segment < 3 s (measured, §plan)
+- [ ] Seek in direct/remux < 300 ms to first frame at target
+- [ ] 4K HEVC transcode realtime on VM CPU or honest quality ladder fallback
+- [ ] Panel chunk lazy + prefetched; zero video code in initial bundle
+- [ ] Memory caps: segment cache, storyboard cache, job concurrency limits
+- [ ] Multiple simultaneous transcodes queued with fairness + cancel
+- [ ] Pipeline crash recovery: restart at position, user-visible notice
+- [ ] Long-session stability (8 h playback, no leak/growth) verified
+- [ ] Battery/thermal honesty: transcode cost surfaced in job UI
+
+## 30. Hard Limits Stated In-App (status, not silent gaps)
+
+- [ ] DRM (Widevine/FairPlay/PlayReady) content status + EME path documented
+- [ ] Dolby Vision / Atmos / DTS:X proprietary decode status per platform
+- [ ] Blu-ray BD-J menus + AACS keys status
+- [ ] DVD CSS / region coding status
+- [ ] Hardware decode/encode availability per browser/Tauri platform shown
+- [ ] Bitstream audio passthrough limits in browser shown
+- [ ] Codec patent/licence status for shipped encoders (H.264/HEVC/AAC)
+- [ ] Capture-device + disc-drive access limits on web vs Tauri shown
+
+## 31. Server Pipeline (architecture parity)
+
+- [ ] ffprobe probing cached per file (hash + mtime invalidation)
+- [ ] Direct-play decision matrix from client capability probe
+- [ ] Remux (stream copy) to fragmented MP4/HLS when codecs compatible
+- [ ] Transcode ladder (resolution/bitrate rungs) adaptive HLS output
+- [ ] Audio-only transcode path (incompatible audio, compatible video)
+- [ ] Subtitle conversion to WebVTT; ASS rendered client-side or burned-in
+- [ ] Bitmap subtitle burn-in path; PGS OCR-to-text option (§32)
+- [ ] Segment cache with LRU + per-account quota; cache invalidation on source change
+- [ ] Job queue: probe/thumbnail/transcode/convert/record with priorities
+- [ ] Worker isolation: ffmpeg subprocess caps (CPU, memory, time, output size)
+- [ ] Range-request file serving with correct MIME + conditional requests
+- [ ] Signed, expiring stream URLs bound to account + session
+- [ ] Watch-position sync (revisioned, conflict-safe, ADR-0027)
+- [ ] MCP tools auto-projected from `video.*` tRPC (play/seek/queue/convert…)
+- [ ] Context-bus producer: current media/position/selection sendable to Chat
+
+## 32. And More (Dockflow beyond VLC)
+
+- [ ] Storyboard seek thumbnails + scene-detection chapter index
+- [ ] Skip intro/credits detection (audio fingerprint + chapter heuristics)
+- [ ] AI subtitles: speech-to-text generation (server model) for any track
+- [ ] AI subtitle translation to EN/CS/SK with timing preserved
+- [ ] Dual subtitles (two languages simultaneously, styled independently)
+- [ ] Dialogue enhancement (centre-channel boost / speech EQ preset)
+- [ ] Loudness scan + normalisation library-wide (EBU R128, true-peak)
+- [ ] HDR analysis: MaxCLL/FALL readout, tone-map preview compare
+- [ ] Watch-together rooms: synchronised play/pause/seek, chat, host controls
+- [ ] Phone-as-remote: QR pair, transport + queue control
+- [ ] Continue watching across devices/accounts surfaces (home row)
+- [ ] Smart download/offline: pre-transcode to device profile (Tauri/web cache)
+- [ ] Clip sharing: mark in/out, export/share clip with link (access-controlled)
+- [ ] GIF/WebP clip export with caption text
+- [ ] Frame-accurate clip editor (trim, concat, captions) feeding Document/Slide
+- [ ] Send frame/clip to Image editor, Document, Chat (context bus)
+- [ ] Transcript view: searchable, click-to-seek, copy with timestamps
+- [ ] Speaker diarisation labels in transcript/subtitles (AI)
+- [ ] Content search inside video: spoken-word + on-screen-text (OCR) index
+- [ ] Library enrichment: cast/crew/ratings providers (opt-in, key-gated)
+- [ ] Release calendar / new-episode tracking for shows in library
+- [ ] Duplicate/quality upgrade detection (same title, better encode exists)
+- [ ] Storage manager: cache/transcode disk usage, prune policies
+- [ ] Per-profile video defaults (kids profile: ratings cap, no sout/convert)
+- [ ] Ambient mode: blurred colour bleed around video (theme-aware)
+- [ ] Theatre mode: dim shell chrome, centred video, queue rail
+- [ ] Multi-view: 2–4 streams grid (cameras/sports) with audio focus switch
+- [ ] Live stream chat overlay (Twitch/YouTube-class) status + generic IRC
+- [ ] Playback analytics for own library (time watched, completion) private
+
+## 33. Menus (VLC menu tree equivalents)
+
+- [ ] Media menu: open file/folder/disc/network/capture, recent, save playlist, convert, stream, quit-equivalent
+- [ ] Playback menu: title/chapter/programme, renderer, speed, jump, A–B loop, record, go-to-time
+- [ ] Audio menu: track, device, channels/stereo mode, visualisations, mute, volume
+- [ ] Video menu: track, fullscreen, always-on-top, zoom, aspect, crop, deinterlace, snapshot
+- [ ] Subtitle menu: track, add file, download, synchronisation, font size/position quick controls
+- [ ] Tools menu: effects/adjustments, media info, codec info, preferences, customise interface
+- [ ] View menu: playlist, library, minimal, advanced controls, status bar, OSD, docked panels
+- [ ] Help menu: shortcuts reference, about/version, update status, diagnostics export
+- [ ] Every menu item also an omnibar command + MCP tool + rebindable keybinding
+- [ ] Menu state reflects live pipeline (disabled items explain why via tooltip)
+
+## 34. Effects & Filters (named VLC set)
+
+- [ ] Audio: EQ, compressor, spatializer, pitch shift, karaoke, stereo-to-mono, gain
+- [ ] Audio: normalisation, resampler quality, channel remapping matrix editor
+- [ ] Video adjust: brightness/contrast/hue/saturation/gamma/sharpness live sliders
+- [ ] Video: crop interactive, rotate, mirror, flip, zoom/pan magnifier
+- [ ] Video effects: blur, motion blur, gradient, edge, emboss, invert, sepia, posterize
+- [ ] Video effects: grain, water, psychedelic, kaleidoscope, puzzle, threshold, chroma key
+- [ ] Video overlay: logo, text/marquee, timecode, subtitle burn preview
+- [ ] Deinterlace + IVTC filter chain position correct vs crop/scale
+- [ ] Filter chain editor: order, per-filter bypass, save/load chain presets
+- [ ] Effects preview before/after split view; CPU cost readout per filter
+
+## 35. Encoding / Muxing Matrix (convert + sout)
+
+- [ ] Muxers: MP4, MKV, WebM, MPEG-TS, MPEG-PS, Ogg, AVI, FLV, WAV, raw
+- [ ] Video encoders: x264, x265, SVT-AV1, VP9, VP8, MPEG-4, MPEG-2, MJPEG, ProRes
+- [ ] Audio encoders: AAC, Opus, Vorbis, MP3, FLAC, AC-3, PCM, ALAC
+- [ ] Subtitle encoders: WebVTT, SRT, ASS, mov_text, burn-in
+- [ ] Rate control: CRF/quality, ABR, CBR, two-pass, maxrate/bufsize (streaming)
+- [ ] GOP/keyframe interval, B-frames, preset/tune, profile/level controls (advanced)
+- [ ] Scale/crop/pad/fps filters in profile; anamorphic handling on encode
+- [ ] Metadata/chapters/cover preserved or stripped per profile toggle
+- [ ] Faststart (moov front) + fragmented MP4 output options
+- [ ] Encode logs retained per job; failed job shows ffmpeg tail + retry
+
+## 36. Access Modules & Protocols (named)
+
+- [ ] file, http, https, ftp, sftp, smb, nfs, webdav access
+- [ ] rtsp, rtmp, rtmps, srt, rtp, udp, tcp, multicast access
+- [ ] hls, dash adaptive access with variant/ladder introspection
+- [ ] dvd, bluray, cdda, vcd disc access (§22)
+- [ ] v4l2/dshow/avfoundation capture access status per platform (§23)
+- [ ] screen capture access; pulse/alsa/wasapi audio capture status
+- [ ] upnp, bonjour/mDNS discovery access (§24)
+- [ ] podcast, icecast directory access (§15)
+- [ ] archive (zip/rar) + iso image access (§2)
+- [ ] Access-module errors map to human messages with retry/edit-URL actions
+
+## 37. Multi-Window, Session & State
+
+- [ ] Session restore: open players, positions, queues, rates, tracks restored
+- [ ] Per-file state: position, rate, volume, tracks, delays, adjustments, bookmarks
+- [ ] Per-stream state keyed by URL hash (credentials excluded)
+- [ ] Crash/restart recovery of playback session without losing queue
+- [ ] Two panels playing same file independently (separate sessions)
+- [ ] Audio focus policy: new player pauses others (setting, exceptions)
+- [ ] Ducking: lower video volume during Chat voice / notification (setting)
+- [ ] Sleep timer: pause/stop after duration or at end of item/chapter
+- [ ] Wake/alarm playback status (scheduled play, §19 scheduler reuse)
+- [ ] Export/import all video state (history, playlists, bookmarks, prefs) JSON

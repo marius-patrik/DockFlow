@@ -1,0 +1,452 @@
+# Video Player (VLC Parity) — Plan + Contract
+
+Status: **plan + prep only** (2026-12-27). No implementation, no
+dependencies installed. Parity target: `docs/parity/video.md` (474 items,
+0 checked). Dependency choices in §8 are **options for Patrik's decision**
+(binding rule: discuss dependencies first); recommendations are marked,
+nothing is chosen until Patrik picks. Server-processing rule (ADR-0017)
+applies throughout: the server probes, remuxes, transcodes, converts
+subtitles and extracts thumbnails; the client is a playback surface +
+input. This is the one panel where "processing on the server" and
+"decoding on the client" must be stated precisely (§5) — a browser
+`<video>` element decodes what it is fed, so the contract is: **the
+server decides and prepares every byte the client decodes**.
+
+Environment facts verified 2026-12-27: `ffmpeg`/`ffprobe` 9.1 already on
+the VM (`/usr/bin`, Ubuntu GPL build: libx264, libx265, libsvtav1,
+libvpx/VP9, libopus, libmp3lame, libass, libfreetype/harfbuzz,
+libbluray, libcdio, librubberband, libsoxr, libplacebo disabled); no
+`/dev/dri`, so no VAAPI/QSV/NVENC hardware encode on this VM — CPU
+encode is the planning assumption, hardware is a Tauri/host question
+(§10). 1.5 shared CPUs: realtime 4K HEVC transcode is **not** assumed;
+the ladder + pre-transcode design (§5.4) exists because of this.
+
+## 1. Panel contract
+
+### Identity + routing
+- Panel id: `video` (added to `PANEL_IDS`/`PANEL_REGISTRY` in
+  `src/lib/layout.ts`, lazy chunk, titleKey `video`, i18n EN/CS/SK,
+  heavy-panel prefetch policy). Display name **Video** (generic naming
+  like Image/Vector/PCB; parity target VLC stays in docs).
+- One panel instance per open source, per-file tab pattern:
+  `video:<sourceId>` where `sourceId` is the server media-session id,
+  so Dockview tabs, pinned apps, saved layouts and session restore
+  work unchanged. A bare `video` panel is the library/queue home
+  (continue watching, library, playlists, recent, open URL).
+- File-type routing: `.mp4 .m4v .mov .mkv .webm .avi .ts .m2ts .mts
+  .mpg .mpeg .vob .flv .wmv .asf .ogv .3gp .mxf .dv .gif .webp
+  .m3u .m3u8 .pls .xspf .iso` + audio-only extensions (shared with the
+  future Music panel — routing table decides default, "Open with"
+  lists both) route to Video from Explorer, omnibar, drag-drop and
+  clipboard paste. Extension→panel map lives in the one registry table
+  shared with Document/Image routing; ffprobe sniffing wins over
+  extension. "Open with" context action lists Video for every routable
+  type.
+- Opening a folder/playlist creates a queue session; opening a file
+  inside a library folder offers "play folder as queue" (setting).
+
+### Chrome contributions (no secondary headers in panel)
+- **Global toolbar** (ADR-0026): panel `actions` = Open, Open URL,
+  Play/Pause, Stop, Previous/Next, Loop, Shuffle, Fullscreen, PiP,
+  Snapshot, Record. Focused-target actions via `useToolbarFocus`:
+  playing item → tracks (audio/subtitle/quality), rate, A–B loop,
+  go-to-time, effects; playlist item → play next, enqueue, info,
+  reveal, remove; library item → play, enqueue, mark watched, rate.
+  Transport controls are also an in-panel bottom overlay (content,
+  auto-hiding in fullscreen) — the toolbar mirrors, never duplicates
+  state.
+- **Context menu**: target types `video-surface`, `video-item`
+  (playlist/library), `video-chapter`, `video-bookmark` via
+  `useContextActions` + `ctxAttrs`; customisable through
+  `general.contextMenu` like every other target.
+- **Omnibar**: every menu item (parity §33) as
+  `useOmnibarContribution` entries; fuzzy search over library titles,
+  playlists, chapters, recent; `play <title>`, `seek 12:34` parsing.
+- **Keybindings**: parity §27 defaults registered under namespace
+  `video.*`, rebindable, conflict-checked against shell bindings;
+  single-key bindings active only while the video panel has focus and
+  no text field is editing. OS media keys via Media Session API.
+- **Status contributions**: codec/resolution/fps, pipeline kind
+  (direct/remux/transcode + rung), bitrate, buffer health, dropped
+  frames, rate, recording state.
+
+### Settings / profile layers
+- Settings section `video` (schema-driven): interface, audio, video,
+  subtitles/OSD, input/codecs (caching, pipeline policy), stream
+  output, playlist, privacy, advanced — mirroring parity §17, stored
+  in the settings JSON layer so profiles can ship `video.json`.
+- Playlists, bookmarks, watch state, per-file state, EQ/filter
+  presets, convert profiles persist per account: localStorage cache +
+  Postgres ("data everywhere"), revisioned save queue (ADR-0027).
+
+## 2. Media model (server)
+
+```ts
+type MediaSource =
+  | { kind: 'file'; path: string }              // workspace/host path, host-access gated
+  | { kind: 'url'; url: string; headers?: Record<string,string> }
+  | { kind: 'library'; itemId: string }
+  | { kind: 'disc'; imagePath?: string; drive?: string }
+  | { kind: 'capture'; device: string }
+  | { kind: 'queue'; items: MediaSource[] };    // playlist session
+
+interface ProbeResult {           // ffprobe, cached by (path,mtime,size) or URL hash
+  container: string; durationSec: number | null; bitrate: number | null;
+  streams: StreamInfo[]; chapters: Chapter[]; tags: Record<string,string>;
+  attachments: AttachmentInfo[];  // MKV fonts/cover
+}
+interface StreamInfo {
+  index: number; kind: 'video'|'audio'|'subtitle'|'attachment'|'data';
+  codec: string; profile?: string; level?: string;
+  width?: number; height?: number; fps?: number; pixFmt?: string;
+  bitDepth?: number; colorSpace?: string; colorTransfer?: string; // PQ/HLG
+  hdr?: { format: 'hdr10'|'hdr10+'|'hlg'|'dolby-vision'; maxCll?: number };
+  channels?: number; channelLayout?: string; sampleRate?: number;
+  language?: string; title?: string; isDefault: boolean; isForced: boolean;
+  attachedPic?: boolean;
+}
+
+interface PlaybackSession {       // server state of record
+  id: string; userId: string; source: MediaSource; probe: ProbeResult;
+  pipeline: PipelineDecision;     // §5
+  positionSec: number; rate: number; volume: number; muted: boolean;
+  audioStream: number | null; subtitleStreams: number[]; // dual subs
+  audioDelayMs: number; subtitleDelayMs: number;
+  queue: QueueItem[]; queueIndex: number; loop: 'off'|'one'|'all'; shuffle: boolean;
+  state: 'idle'|'probing'|'buffering'|'playing'|'paused'|'ended'|'error';
+  updatedAt: string;              // revisioned, ADR-0027
+}
+interface PipelineDecision {
+  kind: 'direct' | 'remux' | 'transcode' | 'audio-transcode' | 'burn-in';
+  reason: string;                 // human-readable, shown in status/info
+  renditions: Rendition[];        // ladder for transcode, single for direct/remux
+  subtitleMode: 'native-vtt' | 'ass-client' | 'burn-in' | 'none';
+}
+interface Rendition {
+  id: string; width: number; height: number; videoBitrate: number;
+  audioBitrate: number; codec: string; // e.g. avc1.640028,mp4a.40.2
+}
+```
+
+- **Library**: Postgres tables `video_library_folders`,
+  `video_library_items` (path, probe cache FK, parsed title/year/
+  season/episode, watched, rating, playCount, lastPosition, poster
+  ref), `video_playlists` + items, `video_bookmarks`,
+  `video_watch_state` (per source hash), `video_jobs` (probe/
+  thumbnail/transcode/convert/record), `video_convert_profiles`.
+  Internal tables hidden from Database panel by default (house rule).
+- **Caches** (server file store under project data dir):
+  `data/video-cache/{probe,thumbs,storyboard,segments,subs,posters}/`,
+  content-keyed, LRU with per-account quota + global ceiling, prune
+  policy in settings (parity §32 storage manager).
+
+## 3. API contract (tRPC `video.*`, auto-projected as MCP tools)
+
+- Sessions: `video.open` (source + client capabilities → session +
+  pipeline + stream URLs), `video.session`, `video.close`,
+  `video.control` (play/pause/seek/rate/volume/track/delay/loop/
+  shuffle/next/previous — one mutation, discriminated union, so MCP
+  gets one obvious tool), `video.state` (poll/heartbeat position
+  sync, revisioned).
+- Library: `video.libraryFolders` CRUD, `video.libraryScan` (job),
+  `video.libraryItems` (paginated/filtered), `video.libraryUpdate`
+  (watched/rating), `video.recent`, `video.continueWatching`.
+- Playlists/queue: `video.playlists` CRUD + items reorder,
+  `video.queue` get/set/enqueue/playNext.
+- Tracks/subs: `video.subtitleSearch`, `video.subtitleDownload`,
+  `video.subtitleUpload`, `video.extractTrack`, `video.snapshot`.
+- Jobs: `video.convert` (profile + trim + tracks → job),
+  `video.record` start/stop, `video.jobs` list/cancel/logs,
+  `video.streamOut` start/stop (sout, host-access + tokenised URL).
+- Info: `video.probe` (arbitrary source, host-access for files),
+  `video.capabilities` (server ffmpeg encoders/hwaccel report).
+- Host-access gating (`hostProcedure`): local file sources, library
+  folders, recording/convert output paths, stream-out, DLNA serve,
+  metadata write-back. URL sources: SSRF guard (§7). Destructive MCP
+  calls (delete library item/playlist, overwrite on convert) go
+  through the existing confirmation gates.
+
+### Streaming endpoints (plain HTTP, not tRPC — range/segment semantics)
+- `GET /api/video/stream/:sessionId` — direct-play file with Range,
+  conditional requests, correct MIME; signed expiring token bound to
+  account+session.
+- `GET /api/video/hls/:sessionId/index.m3u8` + `/:rendition/:segment`
+  — remux/transcode HLS (fMP4/CMAF segments), live-edge + DVR window
+  for live sources.
+- `GET /api/video/sub/:sessionId/:stream.vtt` — converted subtitle
+  track (WebVTT); ASS original served for client ASS renderer (D4).
+- `GET /api/video/thumb/:itemId`, `/storyboard/:sessionId/:n` —
+  poster/storyboard JPEGs from cache.
+- All endpoints: auth cookie or signed token, per-account scoping,
+  rate/size caps, no directory listing, path traversal impossible by
+  construction (ids, never client-supplied paths).
+
+## 4. Client rendering
+
+- `<video>` element + MSE where needed (D1): direct play sets `src`;
+  remux/transcode attaches HLS via MSE; native HLS on Safari.
+  Controls are Dockflow chrome (custom overlay, theme vars, motion
+  tokens, 2px focus ring) — never native browser controls.
+- Subtitles: native `<track>` WebVTT for text tracks; ASS via D4
+  renderer overlay; burn-in arrives already in the video. Dual
+  subtitles = two tracks/overlays with independent styling.
+- Overlays: OSD, buffering, storyboard seek preview, effects
+  before/after, ambient/theatre mode chrome — vector/React only.
+- Client reports capabilities once per open: `canPlayType` matrix,
+  `MediaSource.isTypeSupported` for candidate codecs, display size/
+  DPR, HDR display hint (`matchMedia('(dynamic-range: high)')`),
+  max decode resolution probe. Server decides pipeline from this.
+- Position heartbeat every 5 s + on pause/seek/close; server state
+  wins on conflict (revisioned); another tab/device resumes exactly.
+
+## 5. Server pipeline — direct / remux / transcode (the core decision)
+
+### 5.1 Decision matrix (server, per session, from probe + capabilities)
+1. **Direct play** — container + video + audio codecs all
+   client-decodable, subtitle mode satisfiable: serve file with
+   Range. Zero CPU. (mp4/h264/aac, webm/vp9/opus, mkv only if client
+   claims it — Chrome does not reliably, so MKV usually remuxes.)
+2. **Remux** — codecs decodable, container not: `ffmpeg -c copy` to
+   fragmented MP4/HLS segments on demand. Near-zero CPU, seek =
+   restart segmenter at keyframe ≤ target (accurate-seek offset
+   carried in playlist). Audio/subtitle track selection is free here.
+3. **Audio transcode** — video decodable, audio not (DTS/TrueHD/FLAC
+   in MKV): copy video, encode AAC/Opus. Cheap.
+4. **Transcode** — video not decodable (HEVC on non-Safari, Hi10P,
+   MPEG-2, VC-1, ProRes…) or effects/burn-in/deinterlace requested:
+   encode ladder (below). Expensive; job-managed, cached.
+5. **Burn-in** — bitmap subtitles (PGS/VobSub/DVB) or ASS with
+   client renderer unavailable: transcode with subtitle filter;
+   stated in UI ("subtitles burned in — quality ladder applies").
+
+### 5.2 Transcode ladder + encoder policy
+- Rungs (capped by source): 1080p/8 Mb/s, 720p/4, 480p/1.5, 360p/0.8
+  H.264 + AAC (universal MSE decode); AV1/VP9 ladder as opt-in
+  quality mode when client supports it (encode cost stated).
+- Encoder: libx264 `veryfast` default, `faster` under load, CRF 20–23
+  + maxrate caps per rung; two-pass only for convert jobs, never live.
+- Segmenting: 4 s fMP4 segments, keyframe-aligned across rungs,
+  encode-ahead window (default 60 s) then pause encoder (throttle),
+  resume on buffer drain; seek kills + restarts at target segment.
+- Cache: encoded segments keyed by (source hash, rung, segment,
+  filter-chain hash) — rewatch/resume/second viewer reuses; LRU quota.
+- Concurrency: global encoder slots (default 2 on this VM), fair
+  queue, per-account cap; queue position shown honestly in panel.
+- HDR sources: tone-map to SDR (libplacebo/zscale+hable class filter,
+  D3) for SDR clients; HDR passthrough only when client + display
+  claim PQ/HEVC/AV1 decode — stated per session in info dialog.
+- Deinterlace/effects/adjustments are filter-graph insertions; live
+  adjustment changes restart pipeline at position (segment cache key
+  includes filter hash, so toggling back is instant).
+
+### 5.3 Latency tiers (ADR-0017 interpretation for video)
+- **Tier 0 — server authoritative**: probe, pipeline decision, track
+  lists, library, jobs, watch state. Ack < 100 ms tailnet.
+- **Tier 1 — client decode of server-prepared stream**: the browser
+  decodes H.264/AV1/etc. in hardware; this is rendering, not
+  processing of record — identical in kind to drawing server tiles in
+  Image. Every creative/transformative operation (transcode, filter,
+  burn-in, tone-map) is server-side.
+- **Tier 2 — client-only presentation**: volume, rate (with pitch
+  correction via WebAudio where available, server rubberband on
+  convert), subtitle styling/position, aspect/crop display transform,
+  PiP/fullscreen. None alters media of record; snapshot/convert
+  re-apply settings server-side.
+- **Offline**: direct-play files can cache via service worker
+  (opt-in smart download, parity §32); transcode sessions require
+  server — stated, not hidden.
+
+### 5.4 Honest performance envelope (this VM)
+- Direct/remux/audio-transcode: unlimited practical concurrency,
+  start < 1 s. Transcode 1080p H.264 veryfast: ~realtime per slot on
+  1.5 shared CPUs is **not guaranteed** under parallel agent load;
+  ladder starts at a lower rung and steps up (adaptive), pre-transcode
+  job ("prepare for smooth playback") offered for library items, and
+  segment cache makes second play free. 4K HEVC → 1080p transcode is
+  slower than realtime here: UI says so and offers pre-transcode.
+  Numbers to be measured in slice 0 spike and recorded here.
+
+## 6. Subtitles pipeline
+
+- Text tracks (SRT/mov_text/ASS/VTT): extract + convert server-side.
+  SRT/VTT → WebVTT native track. ASS/SSA → served raw to client ASS
+  renderer (D4) for full styling, WebVTT conversion as fallback
+  (styling loss stated).
+- Bitmap tracks (PGS/VobSub/DVB): burn-in path (§5.1.5); optional OCR
+  to text (tesseract-class, D6) as background job, result cached as
+  an extra text track.
+- External files: upload/auto-match by filename; charset detection
+  server-side; delay/fps resync applied server-side to served VTT
+  (client delay is Tier-2 offset on top).
+- Download providers: OpenSubtitles-class API (key-gated, opt-in,
+  hash + title search); AI generation/translation (§32) via existing
+  gateway/local models — same sourcing decision as Image D4.
+
+## 7. Security
+
+- SSRF guard on all server URL fetching (stream, subtitle, poster):
+  reuse browser-proxy guard — private/link-local/metadata ranges
+  blocked, redirect re-validation, credential stripping cross-origin,
+  streaming size caps. LAN stream sources (RTSP cameras, DLNA) are a
+  host-access-only explicit allowlist setting, never default.
+- ffmpeg worker isolation: subprocess with CPU/memory/time/output
+  caps, no network except the one validated source, argv-only (no
+  shell), protocol whitelist (`file,http,https,tcp,udp,rtp,rtsp,srt`
+  per source kind; `concat`/filter-script injection impossible —
+  filter graphs built from typed parameters only).
+- Signed stream URLs expire (default 6 h), bound to account+session;
+  sout/DLNA tokens revocable; credentials in URLs redacted in logs/UI.
+- Host-access flag gates everything touching host files/devices (§3);
+  registration-open accounts get URL playback + own uploads only.
+
+## 8. Dependency options — FOR PATRIK'S DECISION
+
+Nothing below is installed or chosen. Sizes/licences as known 2026-12;
+verify at pick time. Already present: system ffmpeg/ffprobe 9.1 (GPL
+build) — using it as a subprocess is the baseline every option builds
+on; no npm ffmpeg wrapper is required (typed argv builder is ours).
+
+### D1. Client playback engine (MSE/HLS/DASH)
+| Option | Trade-offs |
+|---|---|
+| **Native `<video>` + hls.js** (recommended) | hls.js ~500 kB in panel chunk only; battle-tested ABR, MSE fMP4/TS, live/DVR; DASH added later via dash.js if needed. Safari native HLS path kept. MIT/Apache. |
+| Shaka Player | HLS+DASH+DRM(EME) in one, Google-maintained; larger, opinionated UI-less core; best if DRM/DASH matter early. Apache-2.0. |
+| dash.js + hls.js | Two engines, two ABR behaviours to unify; only if DASH is slice-1. |
+| Video.js / Plyr / Vidstack | UI frameworks — Dockflow chrome is custom anyway; Vidstack headless core is respectable but adds abstraction over hls.js. |
+| mpv/VLC WASM | No credible full build; decode in WASM = slow, no HW accel. Rejected. |
+| Tauri native (libmpv/libvlc sidecar) | True VLC-class decode incl. discs/passthrough on desktop; native binary per OS, IPC surface, web client still needs the server pipeline — two engines to keep in parity. Phase-2 option, §10. |
+Recommendation: hls.js + native; Shaka only if Patrik wants DASH/EME
+in slice 1–2.
+
+### D2. Server media engine distribution
+| Option | Trade-offs |
+|---|---|
+| **System ffmpeg 9.1 subprocess** (recommended) | Already installed, full codec set incl. x264/x265/SVT-AV1/libass/libbluray; GPL build — subprocess invocation, licence review for commercial distribution (§10); VM-replacement reinstall must enter `ops/ensure-stack.sh`. |
+| Static build (BtbN/jellyfin-ffmpeg) in `~/workspace/tools/` | Pinned version, jellyfin build adds tone-mapping/HW patches; ~80 MB binary to manage/update; same GPL terms. |
+| ffmpeg.wasm (client or server) | 25 MB+, single-thread-class speed, no HW; violates server-processing spirit on client. Rejected. |
+| GStreamer pipeline | Flexible graph model; second ecosystem, weaker codec breadth than ffmpeg here. |
+Recommendation: system ffmpeg now; pin jellyfin-ffmpeg static only if
+tone-mapping quality demands it (spike in slice 0).
+
+### D3. HDR tone mapping
+| Option | Trade-offs |
+|---|---|
+| **ffmpeg zscale + tonemap (hable/reinhard/mobius)** (recommended start) | In current build via libzimg; good quality, CPU cost at 4K stated. |
+| libplacebo (Vulkan) | Best quality + Dolby Vision handling; disabled in this build, needs GPU/Vulkan on VM (none). Tauri/host future. |
+| Skip (clip PQ to SDR) | Washed/dark HDR — not production grade. Rejected. |
+
+### D4. ASS/SSA subtitle renderer (client)
+| Option | Trade-offs |
+|---|---|
+| **JASSUB (libass WASM)** (recommended) | True libass rendering incl. karaoke/animations/fonts; ~2 MB WASM in panel chunk, worker-based; MIT + libass ISC. |
+| assjs / SubtitlesOctopus | Older/less complete; Octopus is JASSUB's predecessor. |
+| Server burn-in only | Zero client cost, but forces transcode for every ASS track (anime fansubs) — kills direct play. Fallback only. |
+| WebVTT conversion only | Loses all ASS styling/positioning. Fallback only. |
+
+### D5. Metadata / poster / subtitle providers
+| Option | Trade-offs |
+|---|---|
+| **Embedded tags + folder art first; TMDB-class provider opt-in** (recommended) | Works offline/private by default; provider needs API key in `.env`, sends titles out — explicit opt-in toggle (parity §28). |
+| OpenSubtitles API | De-facto subtitle source; account/key, rate limits; opt-in. |
+| yt-dlp (page-URL extraction) | Unlocks YouTube-class sources; Python binary, cat-and-mouse breakage, ToS grey area — Patrik decision, off by default. |
+| MusicBrainz/CDDB for audio CD | Free, keyless-ish; niche. |
+
+### D6. AI/OCR extras (§32)
+Whisper-class STT (local faster-whisper vs gateway), subtitle
+translation via LiteLLM gateway, PGS OCR via tesseract, scene/skip
+detection via ffmpeg filters (scdet/silencedetect) first — decide with
+the shared AI sourcing decision (Image D4), not separately.
+
+### D7. Cast / DLNA
+| Option | Trade-offs |
+|---|---|
+| **DLNA/UPnP via custom SSDP+SOAP in Bun** (recommended start) | No heavy dep; discovery needs LAN multicast from server — host-access + allowlist; renderer profiles hand-maintained. |
+| Chromecast (castv2 / Google Cast SDK) | Web sender SDK needs HTTPS origin + registered app id; tailnet-only origin complicates. Status-documented until public origin exists. |
+| AirPlay | Proprietary, no open sender. Status only. |
+
+## 9. Sequencing (shippable slices, top-down through parity list)
+
+0. **Decisions + spikes**: Patrik picks D1–D7 load-bearing (D1, D2,
+   D4); spike direct/remux/transcode start + seek latency, x264
+   realtime factor at 720p/1080p on this VM, MKV→fMP4 remux seek
+   accuracy, JASSUB render check; extend `scripts/verify.ts` parity
+   counter to all `docs/parity/*.md` (today only sheet/slide/document
+   — shared slice-0 debt). Exit: measured numbers recorded in §5.4.
+1. **Player core**: panel + routing, open file/URL, probe, direct +
+   remux pipeline, transport/seek/rate/volume, audio/subtitle track
+   switching (VTT), fullscreen/PiP, queue basics, watch-state resume,
+   MCP via `video.*`. (Parity §§1–7 core.)
+2. **Transcode + ladder**: HLS ABR, audio-transcode, burn-in bitmap
+   subs, ASS renderer, deinterlace, adjustments/effects chain,
+   snapshot, storyboard thumbnails. (§§5,7,8,16,18.)
+3. **Library + playlists**: watched folders, scan jobs, posters,
+   continue watching, smart playlists, bookmarks/chapters UI,
+   metadata/info dialogs, preferences complete. (§§11–14,17.)
+4. **Convert/record/sout**: profiles, batch jobs, trim/merge/extract,
+   recording + scheduler, stream-out HLS/RTMP/SRT. (§§19–21,35.)
+5. **Network breadth**: HLS/DASH input ABR, RTSP/SRT/RTP, podcast/
+   radio, DLNA browse+serve+render, subtitle download. (§§15,24,36.)
+6. **Disc + capture**: ISO/DVD/Blu-ray/CD, camera/screen capture.
+   (§§22–23; legal status §10.)
+7. **And more**: AI subs/translation, transcript/search, watch
+   together, remote, multi-view, ambient/theatre. (§32.)
+
+## 10. Risks & hard limits (stated plainly)
+
+- **DRM**: Widevine/FairPlay/PlayReady content (Netflix-class) cannot
+  be played by a server-transcode pipeline — EME requires the CDM in
+  the client and forbids the server touching decoded frames. Dockflow
+  plays DRM-free media; EME passthrough for licensed sources is a
+  Shaka/D1-dependent future, documented in-app (parity §30).
+- **Dolby Vision / Atmos / DTS:X**: proprietary; DV profile 5 has no
+  open decoder path to correct colour, Atmos object audio decodes to
+  channel bed at best. HDR10/HLG + TrueHD/DTS-HD core are the honest
+  ceiling; per-file status shown in info dialog.
+- **Blu-ray/DVD**: AACS/CSS keys and BD-J menus are licensed tech;
+  unencrypted/ISO structures play, commercial encrypted discs are
+  status-documented, not silently broken. No key circumvention ships.
+- **Codec patents/licences**: H.264/HEVC/AAC encode carries patent-pool
+  terms; system ffmpeg is a GPL build (x264/x265). Subprocess use on
+  Patrik's own VM is fine; commercial distribution needs licence
+  review (encoder choice, GPL obligations) before shipping binaries.
+- **CPU ceiling**: §5.4. No GPU on VM; 4K transcode and multi-stream
+  transcode are queue/pre-transcode territory until a host/Tauri
+  native path (D1) or GPU exists.
+- **Browser decode variance**: HEVC/AV1/Opus support differs per
+  browser/OS; capability probe + transcode fallback hides it, at CPU
+  cost. Safari native HLS vs MSE behaviour differences need fixture
+  testing on Patrik's Mac.
+- **Cast**: Chromecast needs a registered app + HTTPS origin;
+  tailnet-only deployment may block it entirely (D7).
+
+## 11. Verification plan
+
+- **Fixture corpus** (`tests/fixtures/video/`): generated + collected
+  samples per container/codec/track/subtitle/HDR/interlace class
+  (ffmpeg lavfi-generated where possible — no copyrighted media in
+  repo); probe snapshot assertions per fixture.
+- **Pipeline matrix smoke** (`scripts/video-smoke.ts`, house pattern):
+  for each fixture × fake capability profile → expected pipeline kind;
+  remux/transcode segment production; seek restart; subtitle
+  conversion diff; snapshot; convert profile round-trip.
+- **Live verification**: headless Chrome playback (muted autoplay)
+  screenshots + `video.currentTime` progression assertions; parity
+  boxes flip only with verification note.
+- **Performance budgets**: panel chunk lazy (zero initial-bundle
+  cost), direct start < 500 ms, remux < 1 s, transcode first segment
+  < 3 s, seek-to-frame < 300 ms direct/remux — measured headlessly,
+  recorded per slice.
+
+## 12. Decisions needed from Patrik
+
+1. D1 playback engine (hls.js recommended vs Shaka for DASH/EME).
+2. D2 ffmpeg distribution (system recommended) + GPL/commercial
+   licence posture.
+3. D4 ASS renderer (JASSUB recommended) — panel chunk +2 MB WASM.
+4. D5 providers: TMDB-class posters, OpenSubtitles, yt-dlp — each
+   opt-in/key/ToS call.
+5. D7 cast scope given tailnet-only origin.
+6. Slice order confirmation (§9) — library (3) vs convert/record (4)
+   vs network breadth (5) priority.
+7. Music panel boundary: audio-only files default to Video or Music
+   once both exist (shared routing table, §1).

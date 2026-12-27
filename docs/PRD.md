@@ -288,6 +288,16 @@ own servers, server-side scan/tags/transcode/analysis, shell-level
 playback engine, `music.*` MCP tools). Dependency choices D1–D12
 pending Patrik; no implementation/deps until picks land.
 
+### 5.16c Video (VLC parity) — planned
+Not built. Plan + prep only (2026-12-27): 474-item checklist in
+`docs/parity/video.md`; plan + contract in `docs/plans/video-player.md`
+(server ffmpeg probe/direct-remux-transcode decision matrix, HLS/MSE
+delivery, subtitle pipeline incl. ASS/bitmap burn-in, library/queue/
+convert/record/sout, `video.*` MCP tools). System ffmpeg/ffprobe 9.1
+already on VM, no GPU — CPU transcode envelope stated in plan §5.4.
+Dependency choices D1–D7 pending Patrik; no implementation/deps until
+picks land.
+
 ### 5.17 Settings — done (see §4)
 Sections: general, appearance, editor, terminal, chat, browser, keychain,
 clipboard, document (+ theme/pinned/keybindings/JSON views).

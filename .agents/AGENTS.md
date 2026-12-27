@@ -848,3 +848,15 @@ medians (`scripts/latency-check.ts`, 4x regression gate).
   processing split, playback engine, `music.*` MCP surface, dependency
   options D1–D12 with recommendations, 7 slices). No implementation or
   deps until Patrik picks D1–D12.
+- 2026-12-27 Video player plan+prep only: `docs/parity/video.md` (474
+  boxes, VLC parity and more) and `docs/plans/video-player.md` (panel
+  `video` contract, server ffmpeg direct/remux/audio-transcode/
+  transcode/burn-in decision matrix from client capability probe,
+  HLS fMP4 + MSE delivery, subtitle pipeline, library/queue/jobs data
+  model, `video.*` tRPC auto-projected as MCP tools, dependency options
+  D1–D7 with recommendations, 7 slices). Verified: system ffmpeg/ffprobe
+  9.1 on VM (GPL build, x264/x265/SVT-AV1/libass/libbluray), no /dev/dri
+  so CPU-only encode — 4K transcode slower than realtime, ladder +
+  pre-transcode + segment cache design. No implementation or deps
+  until Patrik picks D1–D7 (load-bearing: D1 hls.js vs Shaka, D2 ffmpeg
+  distribution/licence, D4 JASSUB ASS renderer).
