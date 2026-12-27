@@ -1,6 +1,7 @@
 import { describe, expect, test } from 'bun:test';
 import { computeTilingRects, tilingSplitTree } from '@/lib/window-manager/compute-tiling-rects';
 import { directionalNeighbor } from '@/lib/window-manager/directional-neighbor';
+import { cascadeRects, centreRect, cycleIndex } from '@/lib/window-manager/floating-arrange';
 import { clampWindowRect, snapRect, snapZoneAtPoint } from '@/lib/window-manager/snap-rect';
 import {
   matchWindowRule,
@@ -14,6 +15,14 @@ import {
   nextWorkspace,
   parseWindowsMeta,
 } from '@/lib/window-manager/workspace-model';
+import {
+  adjacentWorkspaceId,
+  canDeleteWorkspace,
+  isEmptyWorkspace,
+  moveWorkspaceSlot,
+  normalizeWorkspaceName,
+  renameWorkspaceSlot,
+} from '@/lib/window-manager/workspace-ops';
 
 const area = { x: 0, y: 0, width: 1000, height: 800 };
 
@@ -268,5 +277,74 @@ describe('window rules editor helpers', () => {
     expect(moveWindowRule(rules, 'editor:src/App.tsx', -1)[0].match).toBe('editor:src/App.tsx');
     expect(moveWindowRule(rules, 'editor:*', -1)).toBe(rules);
     expect(moveWindowRule(rules, 'nope', 1)).toBe(rules);
+  });
+});
+
+describe('workspace ops (slice 4)', () => {
+  const slots = [
+    { id: 'ws-1', name: '1', blob: {}, pendingPanels: [], tilingLayout: 'grid' as const },
+    { id: 'ws-2', name: '2', blob: null, pendingPanels: [], tilingLayout: 'columns' as const },
+    { id: 'ws-3', name: '3', blob: null, pendingPanels: ['music'], tilingLayout: 'grid' as const },
+  ];
+  test('rename normalizes, caps, refuses empty/unknown, keeps id', () => {
+    expect(normalizeWorkspaceName('  Deep   work ')).toBe('Deep work');
+    expect(normalizeWorkspaceName('   ')).toBeNull();
+    expect(normalizeWorkspaceName('x'.repeat(60))).toHaveLength(40);
+    const renamed = renameWorkspaceSlot(slots, 'ws-2', 'Research');
+    expect(renamed?.[1]).toMatchObject({ id: 'ws-2', name: 'Research' });
+    expect(renameWorkspaceSlot(slots, 'ws-2', ' ')).toBeNull();
+    expect(renameWorkspaceSlot(slots, 'nope', 'X')).toBeNull();
+  });
+  test('reorder swaps within bounds only', () => {
+    expect(moveWorkspaceSlot(slots, 'ws-2', -1)?.map((s) => s.id)).toEqual([
+      'ws-2',
+      'ws-1',
+      'ws-3',
+    ]);
+    expect(moveWorkspaceSlot(slots, 'ws-1', -1)).toBeNull();
+    expect(moveWorkspaceSlot(slots, 'ws-3', 1)).toBeNull();
+  });
+  test('adjacent wraps; single workspace has no neighbour', () => {
+    expect(adjacentWorkspaceId(slots, 'ws-3', 1)).toBe('ws-1');
+    expect(adjacentWorkspaceId(slots, 'ws-1', -1)).toBe('ws-3');
+    expect(adjacentWorkspaceId([slots[0]], 'ws-1', 1)).toBeNull();
+  });
+  test('delete guard: not last, not active; empty detection', () => {
+    expect(canDeleteWorkspace(slots, 'ws-1', 'ws-2')).toBe(true);
+    expect(canDeleteWorkspace(slots, 'ws-1', 'ws-1')).toBe(false);
+    expect(canDeleteWorkspace([slots[0]], 'ws-1', 'ws-1')).toBe(false);
+    expect(isEmptyWorkspace(slots[1])).toBe(true);
+    expect(isEmptyWorkspace(slots[2])).toBe(false);
+  });
+});
+
+describe('floating arrange (slice 4)', () => {
+  const win = { x: 500, y: 400, width: 400, height: 300 };
+  test('cascade offsets diagonally, keeps size, stays on-screen, wraps', () => {
+    const rects = cascadeRects(
+      Array.from({ length: 30 }, () => ({ ...win })),
+      area,
+    );
+    expect(rects[0]).toEqual({ x: 24, y: 24, width: 400, height: 300 });
+    expect(rects[1]).toEqual({ x: 56, y: 56, width: 400, height: 300 });
+    for (const rect of rects) {
+      expect(rect.x + rect.width).toBeLessThanOrEqual(area.width);
+      expect(rect.y + rect.height).toBeLessThanOrEqual(area.height);
+    }
+    expect(new Set(rects.map((r) => r.x)).size).toBeLessThan(30);
+  });
+  test('cascade caps oversized windows to the area', () => {
+    const [rect] = cascadeRects([{ x: 0, y: 0, width: 5000, height: 5000 }], area);
+    expect(rect.width).toBeLessThanOrEqual(area.width);
+    expect(rect.height).toBeLessThanOrEqual(area.height);
+  });
+  test('centre keeps size and centres', () => {
+    expect(centreRect(win, area)).toEqual({ x: 300, y: 250, width: 400, height: 300 });
+  });
+  test('cycle wraps both ways and handles no current', () => {
+    expect(cycleIndex(3, 2, 1)).toBe(0);
+    expect(cycleIndex(3, 0, -1)).toBe(2);
+    expect(cycleIndex(3, -1, 1)).toBe(0);
+    expect(cycleIndex(0, -1, 1)).toBe(-1);
   });
 });
