@@ -188,9 +188,17 @@ function ToastList() {
   ));
 }
 
-function Toaster({ children, toastManager = toast, ...props }: ToastPrimitive.Provider.Props) {
+function Toaster({
+  children,
+  toastManager = toast,
+  limit = 3,
+  timeout = 6000,
+  ...props
+}: ToastPrimitive.Provider.Props) {
+  // Toast rules (UX §13): at most three visible, auto-dismiss pauses
+  // on hover/focus (primitive behaviour), announced via live region.
   return (
-    <ToastProvider toastManager={toastManager} {...props}>
+    <ToastProvider toastManager={toastManager} limit={limit} timeout={timeout} {...props}>
       {children}
       <ToastPortal>
         <ToastViewport>
