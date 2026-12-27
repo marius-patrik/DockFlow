@@ -1570,6 +1570,25 @@ const aiDoc = await createDocument('ai', 64, 64, { background: 'transparent' });
   );
   const reloaded = await caller.presetContentState();
   assert(reloaded.state.items.length === 10, 'user presets persist per account');
+
+  // Slice 18: tool inventory verification (§33)
+  const inventory = await caller.toolInventory();
+  assert(
+    inventory.summary.tools >= 70 && inventory.summary.groups === 21,
+    'tool inventory summary',
+  );
+  const magic = await caller.toolInventory({ query: 'magic' });
+  assert(
+    magic.tools.some((t) => t.id === 'magic-wand'),
+    'tool inventory search',
+  );
+  const verified = await caller.verifyTools();
+  assert(
+    verified.failed === 0 && verified.passed === inventory.summary.tools,
+    'every tool probe passes',
+  );
+  const probe = await caller.toolProbe({ id: 'brush' });
+  assert(probe.pass && probe.evidence.includes('falloff'), 'single tool probe evidence');
 }
 
 // MCP projection: slice-5+6+7 procedures become dockflow_image_* tools.
@@ -1761,6 +1780,9 @@ for (const name of [
   'dockflow_image_presetApplyPlan',
   'dockflow_image_sampleContent',
   'dockflow_image_openSample',
+  'dockflow_image_toolInventory',
+  'dockflow_image_verifyTools',
+  'dockflow_image_toolProbe',
 ])
   assert(
     imageTools.some((tool) => tool.name === name),

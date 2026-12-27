@@ -2894,3 +2894,9 @@ Older entries: `docs/maintenance-log-archive.md`.
   keys, unit-tested), registry gating + `keybindings.whenClauses`
   theme-managed layer data, shell context keys on keydown, editor
   search/when-edit/copy-id. Parity 145 -> 147 checked / 504 open.
+- 2026-12-27: Image parity slice 18 tool inventory verification §33:
+  73 tools inventoried (21 groups, shortcut, §30 options link, backing
+  image.* procedures, canvas/section/status surface) each with an
+  executable probe; verifyToolInventory per-tool evidence; panel Tool
+  inventory & verification section; image.toolInventory/verifyTools/
+  toolProbe auto-MCP; unit tests 10/10 + image-smoke.

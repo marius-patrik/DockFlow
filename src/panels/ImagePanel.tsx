@@ -29,6 +29,7 @@ import { CollaborationSection } from '@/components/image/CollaborationSection';
 import { EngineSection } from '@/components/image/EngineSection';
 import { OptionsSection } from '@/components/image/OptionsSection';
 import { PresetsSection } from '@/components/image/PresetsSection';
+import { ToolInventorySection } from '@/components/image/ToolInventorySection';
 import { RawSection } from '@/components/image/RawSection';
 import { TimelineSection } from '@/components/image/TimelineSection';
 import { TypeShapeSection } from '@/components/image/TypeShapeSection';
@@ -1786,6 +1787,7 @@ export function ImagePanel() {
             <EngineSection doc={doc} />
             <OptionsSection doc={doc} />
             <PresetsSection doc={doc} onDone={invalidate} />
+            <ToolInventorySection doc={doc} />
           </>
         )}
         {doc && (
