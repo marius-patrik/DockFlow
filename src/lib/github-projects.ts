@@ -95,11 +95,13 @@ const OPTION_COLORS = [
  * `Name | description`. Blank lines and duplicate names drop out;
  * colours cycle through GitHub's option palette.
  */
+export type ProjectOptionColor = (typeof OPTION_COLORS)[number];
+
 export function parseSingleSelectOptions(
   text: string,
-): Array<{ name: string; description: string; color: string }> {
+): Array<{ name: string; description: string; color: ProjectOptionColor }> {
   const seen = new Set<string>();
-  const options: Array<{ name: string; description: string; color: string }> = [];
+  const options: Array<{ name: string; description: string; color: ProjectOptionColor }> = [];
   for (const line of text.split('\n')) {
     const [rawName = '', ...rest] = line.split('|');
     const name = rawName.trim().slice(0, 100);

@@ -39,17 +39,20 @@ const projectIdInput = z.object({ projectId: nodeId });
 type Octokit = Awaited<ReturnType<typeof githubClient>>;
 
 async function resolveOwnerId(octokit: Octokit, ownerLogin?: string): Promise<string> {
+  if (!ownerLogin) {
+    const data = await runGithub(() =>
+      octokit.graphql<{ viewer: { id: string } }>('query { viewer { id } }'),
+    );
+    return data.viewer.id;
+  }
   const data = await runGithub(() =>
-    ownerLogin
-      ? octokit.graphql<{ repositoryOwner: { id: string } | null }>(
-          'query($login: String!) { repositoryOwner(login: $login) { id } }',
-          { login: ownerLogin },
-        )
-      : octokit.graphql<{ viewer: { id: string } }>('query { viewer { id } }'),
+    octokit.graphql<{ repositoryOwner: { id: string } | null }>(
+      'query($login: String!) { repositoryOwner(login: $login) { id } }',
+      { login: ownerLogin },
+    ),
   );
-  const id = 'viewer' in data ? data.viewer.id : data.repositoryOwner?.id;
-  if (!id) throw new Error(`GitHub owner ${ownerLogin} not found.`);
-  return id;
+  if (!data.repositoryOwner) throw new Error(`GitHub owner ${ownerLogin} not found.`);
+  return data.repositoryOwner.id;
 }
 
 async function resolveRepoId(octokit: Octokit, owner: string, repo: string): Promise<string> {

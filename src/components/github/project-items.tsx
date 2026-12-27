@@ -19,6 +19,11 @@ import {
 
 type Navigate = (route: import('@/lib/github-route').GitHubRoute) => void;
 
+function splitFullName(fullName: string): { owner: string; repo: string } | null {
+  const [owner, repo] = fullName.trim().split('/');
+  return owner && repo ? { owner, repo } : null;
+}
+
 export function ProjectFieldEditor({
   projectId,
   item,
