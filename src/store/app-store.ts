@@ -2,6 +2,7 @@ import { create } from 'zustand';
 import { persist } from 'zustand/middleware';
 import { DEFAULT_PINNED_PANELS } from '@/lib/default-pinned-panels';
 import { documentPathFromPanelId, isDocumentPath, openDocumentPath } from '@/lib/document';
+import { pushMru } from '@/lib/mru-tabs';
 import { keepPreviewOpen } from '@/lib/preview-tabs';
 import { defaultShellLayout, type ShellLayoutConfig } from '@/lib/shell-layout';
 
@@ -76,6 +77,9 @@ interface AppState {
   /** Recently closed editor paths, most recent first (Ctrl+Shift+T);
    * persisted locally. */
   closedFiles: string[];
+  /** Panel ids by activation recency, most recent first (Ctrl+Tab MRU
+   * switcher); transient, never persisted. */
+  panelMru: string[];
   /** Last known layout (localStorage-persisted, account-synced). */
   layoutBlob: LayoutBlob | null;
   /** ISO timestamp of the last layout save (local or server). */
@@ -194,6 +198,7 @@ export const useAppStore = create<AppState>()(
       previewFile: null,
       pinnedPanelIds: [],
       closedFiles: [],
+      panelMru: [],
       layoutBlob: null,
       layoutUpdatedAt: null,
       authDialogOpen: false,
@@ -218,7 +223,8 @@ export const useAppStore = create<AppState>()(
       githubRepoRequest: null,
       diagramRequest: null,
       dbTableRequest: null,
-      setActivePanelId: (id) => set({ activePanelId: id }),
+      setActivePanelId: (id) =>
+        set((state) => ({ activePanelId: id, panelMru: pushMru(state.panelMru, id) })),
       setPanelIds: (ids) => set({ panelIds: ids }),
       setSelectedFile: (path) => set({ selectedFile: path }),
       setOpenFiles: (paths) =>

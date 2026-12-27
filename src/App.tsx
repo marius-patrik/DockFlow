@@ -11,6 +11,7 @@ import { ContextProducers } from '@/components/ContextProducers';
 import { GlobalContextMenu } from '@/components/GlobalContextMenu';
 import { GroupHeaderActions, GroupHeaderLeftActions } from '@/components/GroupHeaderActions';
 import { McpUiCommandHost } from '@/components/McpUiCommandHost';
+import { MruSwitcher } from '@/components/MruSwitcher';
 import { FloatingOmnibar } from '@/components/Omnibar';
 import { PinnedActivityBar, PinnedAppsHost, usePinnedPlacement } from '@/components/PinnedApps';
 import { PANEL_ICONS } from '@/components/panel-icons';
@@ -954,6 +955,7 @@ function DockflowShell() {
       {zenMode ? null : <FloatingOmnibar />}
       {zenMode ? null : <ConnectionBanner />}
       <ClipboardSync />
+      <MruSwitcher />
       <McpUiCommandHost />
       <ContextProducers />
       <Suspense fallback={null}>
