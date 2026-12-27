@@ -61,6 +61,7 @@ import {
   shapeToSvgPicture,
   slidesPayload,
 } from '@/lib/slide-clipboard';
+import { resolveHeaderFooter } from '@/lib/slide-comments-text';
 import { groupMemberIds, makeGalleryShape } from '@/lib/slide-drawing';
 import {
   autoCorrectText,
@@ -1324,34 +1325,40 @@ export function SlidePanel() {
     window.addEventListener('pointerup', up);
   };
 
-  const footer = (index: number) => (
-    <>
-      {deck.showFooter && deck.footerText && (
-        <div
-          className="absolute bottom-[2%] left-[4%] text-xs"
-          style={{ color: deck.theme.text, fontSize: 12 * fontScale }}
-        >
-          {deck.footerText}
-        </div>
-      )}
-      {deck.showDate && (
-        <div
-          className="absolute right-[8%] bottom-[2%] text-xs"
-          style={{ color: deck.theme.text, fontSize: 12 * fontScale }}
-        >
-          {new Date().toLocaleDateString('en-GB')}
-        </div>
-      )}
-      {deck.showSlideNumber && (
-        <div
-          className="absolute right-[3%] bottom-[2%] text-xs"
-          style={{ color: deck.theme.text, fontSize: 12 * fontScale }}
-        >
-          {index + 1}
-        </div>
-      )}
-    </>
-  );
+  const footer = (index: number) => {
+    const hf = resolveHeaderFooter(deck, index);
+    const footerText = hf.footerText || (deck.showFooter ? deck.footerText : '');
+    const dateText = hf.dateText || (deck.showDate ? new Date().toLocaleDateString('en-GB') : '');
+    const numberText = hf.slideNumberText || (deck.showSlideNumber ? String(index + 1) : '');
+    return (
+      <>
+        {footerText && (
+          <div
+            className="absolute bottom-[2%] left-[4%] text-xs"
+            style={{ color: deck.theme.text, fontSize: 12 * fontScale }}
+          >
+            {footerText}
+          </div>
+        )}
+        {dateText && (
+          <div
+            className="absolute right-[8%] bottom-[2%] text-xs"
+            style={{ color: deck.theme.text, fontSize: 12 * fontScale }}
+          >
+            {dateText}
+          </div>
+        )}
+        {numberText && (
+          <div
+            className="absolute right-[3%] bottom-[2%] text-xs"
+            style={{ color: deck.theme.text, fontSize: 12 * fontScale }}
+          >
+            {numberText}
+          </div>
+        )}
+      </>
+    );
+  };
 
   const renderSlide = (target: Slide, index: number, interactive: boolean) => {
     let clickSeen = 0;

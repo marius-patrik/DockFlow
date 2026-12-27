@@ -10,6 +10,26 @@ import {
   slideClipboardPayloadSchema,
 } from '../lib/slide-clipboard';
 import {
+  addComment,
+  applyWordArt,
+  commentCounts,
+  commentsTextCatalogue,
+  deleteComment,
+  linearToProfessional,
+  makeEquationShape,
+  makeFieldShape,
+  makeOleShape,
+  makeTextBox,
+  makeWordArtShape,
+  oleVerdict,
+  renderField,
+  replyToComment,
+  resolveHeaderFooter,
+  searchEmoji,
+  setCommentResolved,
+  symbolFromCode,
+} from '../lib/slide-comments-text';
+import {
   alignShapes,
   distributeShapes,
   groupShapes,
@@ -74,7 +94,7 @@ import {
   TABLE_GRID_COLS,
   TABLE_GRID_ROWS,
 } from '../lib/slide-insert';
-import { type SlideDeck, slideDeckSchema, slideShapeSchema } from '../lib/slide-model';
+import { type SlideDeck, slideDeckSchema, slideSchema, slideShapeSchema } from '../lib/slide-model';
 import { slideStatistics } from '../lib/slide-operations';
 import {
   BULLET_GALLERY,
@@ -1063,6 +1083,104 @@ export const presentationsRouter = t.router({
       verdict: normaliseLink(input.shape.linkKind, input.shape.linkTarget),
       resolution: resolveLink(input.deck, input.shape, input.fromIndex),
       action: actionVerdict(input.shape),
+    })),
+  /** Comments + Text catalogue (slice 13). */
+  commentsTextCatalogue: protectedProcedure
+    .input(z.object({ emojiQuery: z.string().max(100).default('') }).default({ emojiQuery: '' }))
+    .query(({ input }) => ({ ...commentsTextCatalogue(), emoji: searchEmoji(input.emojiQuery) })),
+  /** Comment operation (slice 13): add/reply/resolve/reopen/delete. */
+  commentOp: protectedProcedure
+    .input(
+      z.object({
+        slide: slideSchema,
+        op: z.enum(['add', 'reply', 'resolve', 'reopen', 'delete']).default('add'),
+        commentId: z.string().max(64).default(''),
+        anchor: z.enum(['slide', 'shape', 'textRange']).default('slide'),
+        shapeId: z.string().max(64).default(''),
+        rangeStart: z.number().int().min(0).max(20_000).default(0),
+        rangeEnd: z.number().int().min(0).max(20_000).default(0),
+        author: z.string().max(200).default(''),
+        body: z.string().max(4_000).default(''),
+      }),
+    )
+    .mutation(({ input }) => {
+      const slide =
+        input.op === 'add'
+          ? addComment(input.slide, input)
+          : input.op === 'reply'
+            ? replyToComment(input.slide, input.commentId, input.author, input.body)
+            : input.op === 'delete'
+              ? deleteComment(input.slide, input.commentId)
+              : setCommentResolved(input.slide, input.commentId, input.op === 'resolve');
+      return { slide, comments: slide.comments };
+    }),
+  /** Insert text object (slice 13): box, WordArt, field, equation, OLE, symbol. */
+  insertTextObject: protectedProcedure
+    .input(
+      z.object({
+        deck: slideDeckSchema,
+        mode: z
+          .enum([
+            'textBox',
+            'verticalTextBox',
+            'wordArt',
+            'dateTime',
+            'slideNumber',
+            'equation',
+            'ole',
+            'symbol',
+          ])
+          .default('textBox'),
+        id: z.string().max(64).default(''),
+        text: z.string().max(2_000).default(''),
+        format: z.string().max(64).default('dmy'),
+        language: z.string().max(35).default('en'),
+        calendar: z.enum(['gregory', 'buddhist', 'islamic']).default('gregory'),
+        autoUpdate: z.boolean().default(true),
+        displayAsIcon: z.boolean().default(false),
+      }),
+    )
+    .mutation(({ input }) => {
+      const { deck } = input;
+      const shape =
+        input.mode === 'verticalTextBox'
+          ? makeTextBox(true, deck)
+          : input.mode === 'wordArt'
+            ? makeWordArtShape(input.id, deck)
+            : input.mode === 'dateTime' || input.mode === 'slideNumber'
+              ? makeFieldShape(input.mode, deck, input)
+              : input.mode === 'equation'
+                ? makeEquationShape(input.text, deck)
+                : input.mode === 'ole'
+                  ? makeOleShape(input.id, input.text, input.displayAsIcon, deck)
+                  : input.mode === 'symbol'
+                    ? {
+                        ...makeTextBox(false, deck),
+                        text: symbolFromCode(input.text) || input.text,
+                      }
+                    : makeTextBox(false, deck);
+      return { shape, ole: oleVerdict(shape) };
+    }),
+  /** Field render (slice 13): live field text + header/footer + counts. */
+  fieldRender: protectedProcedure
+    .input(
+      z.object({
+        deck: slideDeckSchema,
+        shape: slideShapeSchema.optional(),
+        slideIndex: z.number().int().min(0).max(500).default(0),
+        linear: z.string().max(2_000).default(''),
+        wordArtStyle: z.string().max(64).default(''),
+      }),
+    )
+    .query(({ input }) => ({
+      fieldText: input.shape
+        ? renderField(input.shape, input.slideIndex, input.deck.slides.length)
+        : '',
+      headerFooter: resolveHeaderFooter(input.deck, input.slideIndex),
+      commentCounts: commentCounts(input.deck),
+      professional: linearToProfessional(input.linear),
+      wordArt:
+        input.shape && input.wordArtStyle ? applyWordArt(input.shape, input.wordArtStyle) : null,
     })),
   exportPdf: protectedProcedure
     .input(z.object({ deck: slideDeckSchema }))

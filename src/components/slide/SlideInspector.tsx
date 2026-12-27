@@ -2,6 +2,7 @@ import { useId } from 'react';
 import { ColorPicker } from '@/components/ColorPicker';
 import { NumericInput } from '@/components/NumericInput';
 import { PanelSidebar } from '@/components/PanelSidebar';
+import { SlideCommentsTextSection } from '@/components/slide/SlideCommentsTextSection';
 import { SlideDrawingSection } from '@/components/slide/SlideDrawingSection';
 import { type DrawState, SlideDrawSection } from '@/components/slide/SlideDrawSection';
 import {
@@ -156,6 +157,19 @@ export function SlideInspector(props: SlideInspectorProps) {
       <SlideIllustrationsSection
         deck={deck}
         slide={slide}
+        selected={selected}
+        onInsertShape={props.onInsertShapeObject}
+        onShape={props.onShape}
+        onSlide={props.onSlide}
+        onDeck={props.onDeck}
+      />
+      <SlideCommentsTextSection
+        deck={deck}
+        slide={slide}
+        slideIndex={Math.max(
+          0,
+          deck.slides.findIndex((s) => s.id === slide.id),
+        )}
         selected={selected}
         onInsertShape={props.onInsertShapeObject}
         onShape={props.onShape}

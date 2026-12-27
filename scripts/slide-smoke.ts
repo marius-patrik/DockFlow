@@ -10,6 +10,16 @@ import {
   slidesPayload,
 } from '../src/lib/slide-clipboard';
 import {
+  addComment,
+  commentCounts,
+  makeEquationShape,
+  makeFieldShape,
+  makeWordArtShape,
+  replyToComment,
+  resolveHeaderFooter,
+  setCommentResolved,
+} from '../src/lib/slide-comments-text';
+import {
   alignShapes,
   distributeShapes,
   groupShapes,
@@ -627,6 +637,49 @@ assert(
 const illZip = await JSZip.loadAsync(illBytes);
 const illSlideXml = await illZip.file('ppt/slides/slide1.xml')?.async('string');
 assert(illSlideXml?.includes('tooltip="Go there"') ?? false, 'pptx screentip tooltip exported');
+
+// --- Slice 13: Comments + Text ---------------------------------------------
+let commentSlide = addComment(pitch.slides[0], { anchor: 'slide', author: 'A', body: 'note' });
+commentSlide = replyToComment(commentSlide, commentSlide.comments[0].id, 'B', 'reply');
+commentSlide = setCommentResolved(commentSlide, commentSlide.comments[0].id, true);
+assert(
+  commentCounts({ ...pitch, slides: [commentSlide] }).resolved === 1,
+  'comment thread lifecycle',
+);
+const textDeck = {
+  ...pitch,
+  headerFooter: {
+    ...pitch.headerFooter,
+    slideFooter: true,
+    slideFooterText: 'Confidential',
+    slideNumber: true,
+  },
+  slides: [
+    {
+      ...commentSlide,
+      shapes: [
+        makeWordArtShape('glow', pitch),
+        makeEquationShape('a^2 + b^2 = c^2', pitch),
+        makeFieldShape('slideNumber', pitch),
+      ],
+    },
+    ...pitch.slides.slice(1),
+  ],
+};
+assert(
+  resolveHeaderFooter(textDeck as never, 1).footerText === 'Confidential',
+  'header/footer resolves',
+);
+const textBytes = await exportDeckToPptx(textDeck as never);
+const textBack = await importPptxToDeck(textBytes);
+assert(
+  textBack.slides[0].shapes.some((sh) => sh.text.includes('a²')),
+  'pptx equation professional form exported',
+);
+assert(
+  textBack.slides[0].shapes.some((sh) => sh.text.includes('Your text here')),
+  'pptx wordart text exported',
+);
 
 console.log(
   `slide-smoke ok: ${bytes.length} bytes, ${back.slides.length} slides, shapes=${back.slides[0].shapes.length}, table+chart+transition+animation+notes round-trip`,

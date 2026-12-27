@@ -272,6 +272,18 @@ export const slideShapeSchema = z.object({
     .enum(['none', 'hyperlink', 'runProgram', 'runMacro', 'playSound', 'oleAction'])
     .default('none'),
   actionTarget: z.string().max(2_000).default(''),
+  /** Comments + Text (slice 13, §3.4/§3.5). */
+  wordArtStyle: z.string().max(64).default(''),
+  fieldKind: z.enum(['none', 'dateTime', 'slideNumber', 'slideTotal']).default('none'),
+  fieldFormat: z.string().max(64).default(''),
+  fieldCalendar: z.enum(['gregory', 'buddhist', 'islamic']).default('gregory'),
+  fieldLanguage: z.string().max(35).default('en'),
+  fieldAutoUpdate: z.boolean().default(true),
+  /** Linear-format equation source; text holds the professional form. */
+  equationLinear: z.string().max(2_000).default(''),
+  oleProgram: z.string().max(200).default(''),
+  oleSource: z.string().max(2_000).default(''),
+  oleDisplayAsIcon: z.boolean().default(false),
 });
 export type SlideShape = z.infer<typeof slideShapeSchema>;
 
@@ -295,6 +307,50 @@ export const slideLayoutSchema = z.enum([
 ]);
 export type SlideLayout = z.infer<typeof slideLayoutSchema>;
 
+export const slideCommentSchema = z.object({
+  id: z.string().min(1).max(64),
+  anchor: z.enum(['slide', 'shape', 'textRange']).default('slide'),
+  shapeId: z.string().max(64).default(''),
+  /** Character range within the anchored shape's text. */
+  rangeStart: z.number().int().min(0).max(20_000).default(0),
+  rangeEnd: z.number().int().min(0).max(20_000).default(0),
+  author: z.string().max(200).default(''),
+  body: z.string().max(4_000).default(''),
+  createdAt: z.string().max(40).default(''),
+  resolved: z.boolean().default(false),
+  replies: z
+    .array(
+      z.object({
+        id: z.string().min(1).max(64),
+        author: z.string().max(200).default(''),
+        body: z.string().max(4_000).default(''),
+        createdAt: z.string().max(40).default(''),
+      }),
+    )
+    .max(200)
+    .default([]),
+});
+export type SlideComment = z.infer<typeof slideCommentSchema>;
+
+export const slideHeaderFooterSchema = z.object({
+  slideDateTime: z.boolean().default(false),
+  slideDateAutoUpdate: z.boolean().default(true),
+  slideDateFixedText: z.string().max(200).default(''),
+  slideDateFormat: z.string().max(64).default('dmy'),
+  slideDateLanguage: z.string().max(35).default('en'),
+  slideFooter: z.boolean().default(false),
+  slideFooterText: z.string().max(300).default(''),
+  slideNumber: z.boolean().default(false),
+  dontShowOnTitle: z.boolean().default(true),
+  notesHeader: z.boolean().default(false),
+  notesHeaderText: z.string().max(300).default(''),
+  notesDateTime: z.boolean().default(false),
+  notesFooter: z.boolean().default(false),
+  notesFooterText: z.string().max(300).default(''),
+  notesPageNumber: z.boolean().default(false),
+});
+export type SlideHeaderFooter = z.infer<typeof slideHeaderFooterSchema>;
+
 export const slideSchema = z.object({
   id: z.string().min(1).max(64),
   background: z.string().max(32).default('#ffffff'),
@@ -306,6 +362,7 @@ export const slideSchema = z.object({
   /** Section name for Section Zoom (slice 12). */
   section: z.string().max(100).default(''),
   transition: slideTransitionSchema.prefault({}),
+  comments: z.array(slideCommentSchema).max(500).default([]),
   shapes: z.array(slideShapeSchema).max(500),
 });
 export type Slide = z.infer<typeof slideSchema>;
@@ -345,6 +402,7 @@ export const slideDeckSchema = z.object({
   showSlideNumber: z.boolean().default(false),
   showFooter: z.boolean().default(false),
   showDate: z.boolean().default(false),
+  headerFooter: slideHeaderFooterSchema.prefault({}),
   /** Custom shows (slice 12): named slide subsets for links. */
   customShows: z
     .array(
