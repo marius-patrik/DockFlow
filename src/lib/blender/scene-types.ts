@@ -819,6 +819,135 @@ export interface BlenderParticleSystem {
   cache?: { baked: boolean; frameStart: number; frameEnd: number; frames: number[] } | undefined;
 }
 
+/** Physics & Simulation (slice 29, §11): rigid-body world, force
+ * fields and constraints evaluated deterministically server-side
+ * by physics.ts; contract docs/plans/blender-physics.md. */
+export type BlenderRigidBodyType = 'active' | 'passive';
+export type BlenderCollisionShape =
+  | 'box'
+  | 'sphere'
+  | 'capsule'
+  | 'cylinder'
+  | 'cone'
+  | 'convexHull'
+  | 'mesh'
+  | 'compound';
+export type BlenderForceFieldType =
+  | 'force'
+  | 'vortex'
+  | 'magnetic'
+  | 'harmonic'
+  | 'charge'
+  | 'lennardJones'
+  | 'wind'
+  | 'curveGuide'
+  | 'texture'
+  | 'smokeFlow'
+  | 'turbulence'
+  | 'drag'
+  | 'boid';
+export type BlenderRigidConstraintType =
+  | 'fixed'
+  | 'point'
+  | 'hinge'
+  | 'slider'
+  | 'piston'
+  | 'generic'
+  | 'genericSpring'
+  | 'motor';
+
+export interface BlenderCollisionSettings {
+  damping: number;
+  friction: number;
+  stickiness: number;
+  thicknessOuter: number;
+  thicknessInner: number;
+  killParticles: boolean;
+  absorption: number;
+}
+
+export interface BlenderRigidBody {
+  id: string;
+  objectId: string;
+  type: BlenderRigidBodyType;
+  mass: number;
+  shape: BlenderCollisionShape;
+  friction: number;
+  restitution: number;
+  linearDamping: number;
+  angularDamping: number;
+  collisionMargin: number;
+  collisionGroups: number[];
+  useDeactivation: boolean;
+  deactivateLinearVelocity: number;
+  deactivateAngularVelocity: number;
+  startAsleep: boolean;
+  kinematic: boolean;
+  initialVelocity: Vec3;
+  initialAngularVelocity: Vec3;
+  collision: BlenderCollisionSettings;
+}
+
+export interface BlenderForceField {
+  id: string;
+  objectId: string;
+  type: BlenderForceFieldType;
+  strength: number;
+  flow: number;
+  noise: number;
+  seed: number;
+  falloffPower: number;
+  minDistance: number;
+  maxDistance: number;
+  direction: Vec3;
+  weights: {
+    gravity: number;
+    particles: number;
+    rigidBody: number;
+    cloth: number;
+    softBody: number;
+  };
+}
+
+export interface BlenderRigidConstraint {
+  id: string;
+  name: string;
+  type: BlenderRigidConstraintType;
+  objectA: string;
+  objectB: string;
+  enabled: boolean;
+  breakable: boolean;
+  breakingThreshold: number;
+  collideConnected: boolean;
+  limitMin: number;
+  limitMax: number;
+  springStiffness: number;
+  springDamping: number;
+  motorSpeed: number;
+  motorTorque: number;
+}
+
+export interface BlenderPhysicsWorld {
+  gravity: Vec3;
+  stepsPerSecond: number;
+  solverIterations: number;
+  splitImpulse: boolean;
+  timeScale: number;
+  frameStart: number;
+  frameEnd: number;
+  bodies: BlenderRigidBody[];
+  fields: BlenderForceField[];
+  constraints: BlenderRigidConstraint[];
+  cache?:
+    | {
+        baked: boolean;
+        frameStart: number;
+        frameEnd: number;
+        frames: Array<{ frame: number; positions: Record<string, Vec3>; hash: string }>;
+      }
+    | undefined;
+}
+
 /** Modifier stack entry (slice 3): non-destructive, evaluated in order
  * by evaluate-modifiers.ts; apply bakes the evaluated mesh. */
 export type BlenderModifier =
@@ -983,6 +1112,8 @@ export interface BlenderSceneDocument {
   geometryNodeGroups?: BlenderGeometryNodeGroup[] | undefined;
   /** Particle systems (slice 28, §10); absent on older scenes. */
   particleSystems?: BlenderParticleSystem[] | undefined;
+  /** Physics world (slice 29, §11); absent on older scenes. */
+  physics?: BlenderPhysicsWorld | undefined;
 }
 
 export const identityTransform = (): BlenderTransform => ({
