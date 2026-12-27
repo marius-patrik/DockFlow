@@ -10,7 +10,6 @@ import {
   resolveSurfaceDensity,
   surfaceDensityKey,
 } from '@/lib/density/resolve-surface-density';
-import { setBindingOverrides } from '@/lib/keybindings';
 import { migrateSettingKeys } from '@/lib/migrate-setting-keys';
 import { setNotificationPreferences } from '@/lib/notification-preferences/notification-gate';
 import { resolveNotificationPreferences } from '@/lib/notification-preferences/resolve-notification-preferences';
@@ -22,6 +21,7 @@ import { resolveSoundPreferences } from '@/lib/sound-cues/resolve-sound-preferen
 import { setSoundPreferences } from '@/lib/sound-cues/sound-gate';
 import { resolveTabHeight, resolveTabSizing } from '@/lib/tab-sizing';
 import { applyThemeOverrides, parseThemeOverrides } from '@/lib/theme';
+import {
   ensureStackProfiles,
   migrateLegacyProfileSettings,
   parseProfileState,
@@ -32,6 +32,7 @@ import { resolveToastPosition } from '@/lib/toast/resolve-toast-position';
 import { resolveUiScale } from '@/lib/ui-scale/resolve-ui-scale';
 import { formatWindowTitle } from '@/lib/workbench-options/format-window-title';
 import { resolveWorkbenchOptions } from '@/lib/workbench-options/resolve-workbench-options';
+import {
   activeFilePathFromPanelId,
   type OmnibarLocation,
   type TabDisplay,

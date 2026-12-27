@@ -22,6 +22,7 @@ import {
   DialogHeader,
   DialogTitle,
 } from '@/components/ui/dialog';
+import {
   DropdownMenu,
   DropdownMenuContent,
   DropdownMenuGroup,
@@ -36,6 +37,7 @@ import {
 } from '@/components/ui/dropdown-menu';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
+import {
   SidebarMenu,
   SidebarMenuButton,
   SidebarMenuItem,
@@ -45,6 +47,7 @@ import { linkSocial, signIn, signOut, signUp, useSession } from '@/lib/auth-clie
 import { authErrorMessage } from '@/lib/auth-form/auth-error-message';
 import { estimatePasswordStrength } from '@/lib/auth-form/estimate-password-strength';
 import { validateAuthEmail } from '@/lib/auth-form/validate-auth-email';
+import {
   AUTH_PASSWORD_MIN_LENGTH,
   validateAuthPassword,
 } from '@/lib/auth-form/validate-auth-password';
@@ -54,6 +57,7 @@ import { collectFormErrors } from '@/lib/form-errors/collect-form-errors';
 import { firstFormErrorFieldId } from '@/lib/form-errors/first-form-error-field-id';
 import { bindingLabel, useKeybindingsVersion } from '@/lib/keybindings';
 import { getSettingsValues, updateSettingsValues, useSetting } from '@/lib/settings';
+import {
   allProfiles,
   ensureBuiltinProfile,
   parseProfileState,
@@ -378,7 +382,6 @@ export function AccountMenu({
             >
               <Avatar className="size-(--account-avatar-size) rounded-(--account-avatar-radius)">
                 <AvatarFallback className="rounded-(--account-avatar-radius) text-(length:--account-avatar-font-size)">
-                <AvatarFallback className="rounded-(--account-avatar-radius) text-xs">
                   {initials}
                 </AvatarFallback>
               </Avatar>

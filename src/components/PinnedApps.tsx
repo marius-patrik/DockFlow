@@ -9,6 +9,9 @@ import { Tip } from '@/components/Tip';
 import { PreviewCard, PreviewCardContent, PreviewCardTrigger } from '@/components/ui/preview-card';
 import { useSession } from '@/lib/auth-client';
 import { ctxAttrs, useContextActions } from '@/lib/context-target';
+import { clampDockDelay } from '@/lib/dock-rail/clamp-dock-delay';
+import { magnificationScaleAt } from '@/lib/dock-rail/magnification-scale-at';
+import { resolveRailOverflow } from '@/lib/dock-rail/resolve-rail-overflow';
 import { resolveDockRecents } from '@/lib/dock-recents/resolve-dock-recents';
 import {
   type DockSeparatorPlacement,
@@ -24,10 +27,6 @@ import {
   panelTitle,
   prefetchPanel,
 } from '@/lib/layout';
-import { clampDockDelay } from '@/lib/dock-rail/clamp-dock-delay';
-import { magnificationScaleAt } from '@/lib/dock-rail/magnification-scale-at';
-import { resolveRailOverflow } from '@/lib/dock-rail/resolve-rail-overflow';
-import { openPanel, PANEL_IDS, type PanelId, panelTitle, prefetchPanel } from '@/lib/layout';
 import { useReducedMotion } from '@/lib/motion-preference';
 import { clampPinnedHoverDelay } from '@/lib/pinned-hover/clamp-pinned-hover-delay';
 import {
@@ -299,7 +298,6 @@ interface PinnedAppButtonProps {
   dragProps?: ReturnType<ReturnType<typeof usePinnedDragReorder>['propsFor']>;
   /** Floating dock only: play the attention animation on launch. */
   attentionEnabled?: boolean;
-  dragProps: ReturnType<ReturnType<typeof usePinnedDragReorder>['propsFor']>;
 }
 
 function PinnedAppButton({
@@ -326,6 +324,133 @@ function PinnedAppButton({
   const tooltipsEnabled = useSetting<boolean>('appearance.tooltipsEnabled');
   const pinnedPanels = useAppStore((state) => state.pinnedPanels);
   const [cardOpen, setCardOpen] = useState(false);
+  const attention = resolveDockAttention(useSetting<string>('general.pinnedDockAttention'));
+  const [attentionRun, setAttentionRun] = useState(0);
+  const button = (
+    <button
+      type="button"
+      {...ctxAttrs('pinned-app', { 'panel-id': id, label: panelTitle(id) })}
+      {...dragProps}
+      data-highlight-active={active || undefined}
+      aria-label={panelTitle(id)}
+      aria-current={active || undefined}
+      onClick={() => {
+        if (attentionEnabled && attention !== 'none' && !open) setAttentionRun((run) => run + 1);
+        openPanel(id);
+      }}
+      onMouseEnter={() => prefetchPanel(id)}
+      onFocus={() => prefetchPanel(id)}
+      className={`relative flex shrink-0 items-center justify-center gap-1.5 rounded-(--radius) text-shell-foreground transition-[background-color,color,transform] duration-100 ${hoverClassName} ${
+        label ? 'px-2' : ''
+      } ${dragging ? 'opacity-40' : ''}`}
+      style={
+        {
+          width: label ? undefined : buttonSize,
+          height: buttonSize,
+          minWidth: buttonSize,
+          borderRadius: buttonRadius,
+          transform: scale !== 1 ? `scale(${scale})` : undefined,
+          transformOrigin,
+        } as CSSProperties
+      }
+    >
+      <span
+        key={attentionRun}
+        data-dock-attention={attentionRun > 0 ? attention : undefined}
+        onAnimationEnd={() => setAttentionRun(0)}
+        className="flex items-center justify-center"
+      >
+        <Icon size={iconSize} animateOnHover />
+      </span>
+      {label ? <span className="text-xs whitespace-nowrap">{panelTitle(id)}</span> : null}
+      {badge > 0 ? (
+        <span
+          data-activity-badge=""
+          className="absolute top-1.5 right-1 rounded-full bg-primary px-1 text-[9px] leading-3.5 text-primary-foreground"
+        >
+          {badge}
+        </span>
+      ) : open && showIndicator ? (
+        <span
+          className="absolute bottom-0.5 left-1/2 -translate-x-1/2 rounded-full"
+          style={{
+            width: 'var(--dock-indicator-size, 4px)',
+            height: 'var(--dock-indicator-size, 4px)',
+            background: 'var(--dock-indicator-background, var(--primary))',
+          }}
+        />
+      ) : null}
+    </button>
+  );
+  if (hover.mode === 'off' || tooltipsEnabled === false) {
+    return (
+      <Tip content={panelTitle(id)} side={tooltipSide}>
+        {button}
+      </Tip>
+    );
+  }
+  const pinned = pinnedPanels.includes(id);
+  const card = resolvePinnedHoverCard({ open, active, pinned, badge });
+  const runAction = (action: PinnedHoverActionId) => {
+    setCardOpen(false);
+    if (action === 'open') openPanel(id);
+    else if (action === 'close') closePanelById(id);
+    else if (action === 'pin') setPinnedPanels([...pinnedPanels, id]);
+    else setPinnedPanels(pinnedPanels.filter((entry) => entry !== id));
+  };
+  return (
+    <PreviewCard open={cardOpen} onOpenChange={setCardOpen}>
+      <PreviewCardTrigger delay={hoverDelay} closeDelay={150} render={button} />
+      <PreviewCardContent
+        side={tooltipSide}
+        data-pinned-hover-card=""
+        style={{
+          width: 'var(--pinned-hover-width)',
+          borderRadius: 'var(--pinned-hover-radius)',
+          padding: 'var(--pinned-hover-padding)',
+          gap: 'var(--pinned-hover-gap)',
+        }}
+      >
+        {hover.preview ? (
+          <>
+            <div
+              data-pinned-hover-thumbnail=""
+              className="flex items-center justify-center"
+              style={{
+                height: 'var(--pinned-hover-thumbnail-height)',
+                borderRadius: 'calc(var(--pinned-hover-radius) - var(--pinned-hover-padding) / 2)',
+                background: 'var(--pinned-hover-thumbnail-background)',
+                color: 'var(--pinned-hover-thumbnail-foreground)',
+              }}
+            >
+              <Icon size={40} />
+            </div>
+            <div className="flex min-w-0 items-baseline justify-between gap-2">
+              <span className="truncate font-medium">{panelTitle(id)}</span>
+              <span className="shrink-0 text-xs text-muted-foreground">{card.stateLabel}</span>
+            </div>
+            {card.badgeLabel ? (
+              <div className="text-xs text-muted-foreground">{card.badgeLabel}</div>
+            ) : null}
+          </>
+        ) : (
+          <div className="truncate font-medium">{panelTitle(id)}</div>
+        )}
+        {hover.jumpList ? (
+          <div className="flex flex-col" role="menu" aria-label={`${panelTitle(id)} jump list`}>
+            {card.actions.map((action) => (
+              <button
+                key={action.id}
+                type="button"
+                role="menuitem"
+                data-pinned-hover-action={action.id}
+                onClick={() => runAction(action.id)}
+                className="rounded-sm px-2 py-1 text-left text-sm hover:bg-accent hover:text-accent-foreground"
+              >
+                {action.label}
+              </button>
+            ))}
+          </div>
         ) : null}
       </PreviewCardContent>
     </PreviewCard>

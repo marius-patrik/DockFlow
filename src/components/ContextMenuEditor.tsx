@@ -12,6 +12,7 @@ import { SurfaceIntro } from '@/components/SurfaceIntro';
 import { Tip } from '@/components/Tip';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
+import {
   Select,
   SelectContent,
   SelectItem,
@@ -21,6 +22,7 @@ import { Input } from '@/components/ui/input';
 import { Switch } from '@/components/ui/switch';
 import { Textarea } from '@/components/ui/textarea';
 import { toast } from '@/components/ui/toast';
+import {
   CONTEXT_MENU_CATALOG,
   CONTEXT_MENU_SCOPES,
   type ContextMenuConfig,

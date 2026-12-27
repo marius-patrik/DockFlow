@@ -42,8 +42,6 @@ export function useFileWatch() {
       };
       socket.onmessage = (event) => {
         try {
-          const message = JSON.parse(String(event.data)) as { type?: string | undefined };
-          if (message.type === 'change') invalidate();
           const message = JSON.parse(String(event.data)) as {
             type?: string;
             paths?: unknown;
