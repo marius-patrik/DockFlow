@@ -540,6 +540,15 @@ UX-fix screenshot sets (`profile-*.png`, `ux-*.png`, `toolbar-*.png`,
   tests 10/10.)
 - [ ] **P1** Smart defaults from context (branch name, file name, table
   name); format-on-blur with undo; unit-aware numeric inputs.
+  (Phase 32, docs/plans/ux-phase32.md: settings numeric fields are
+  draft-until-commit — clearing no longer writes 0 — with Esc undo,
+  arrow stepping, clamp/step-snap and locale formatting on commit;
+  pure `src/lib/numeric-input/` engine accepts decimal comma,
+  grouping, k/M suffixes and typed units converting into the field
+  unit (`2s` in a ms field, `1GB` in an MB field); 26 schema fields
+  carry a `unit` shown as a suffix and in slider readouts — unit
+  tests 11/11. Remaining: smart defaults from context, adoption
+  beyond Settings.)
 - [ ] **P1** Multi-step flows show progress, allow back without loss,
   summarise before commit.
 - [ ] **P2** Inline AI assist in long text fields (opt-in) with diff

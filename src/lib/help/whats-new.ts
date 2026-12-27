@@ -9,8 +9,18 @@ export const WHATS_NEW: WhatsNewEntry[] = [
   {
     date: '2026-12-27',
     title:
+      'Numeric settings: type 2s or 1,5, clear the field safely, Esc undoes, values clamp and format on blur',
+    surface: 'Settings',
+  },
+  {
+    date: '2026-12-27',
+    title:
       'Window title element: place the title text in any bar, centred or left, with its own font vars',
     surface: 'Edit shell layout',
+  },
+  {
+    date: '2026-12-27',
+    title:
       'Connect GitHub Enterprise: set your server hostname in the connect dialog and everything follows it',
     surface: 'Account → Connect GitHub',
   },
@@ -37,6 +47,10 @@ export const WHATS_NEW: WhatsNewEntry[] = [
     title:
       'Music accessibility: keyboard lists, screen-reader announcements, voice commands, podcast captions, colour-blind palettes',
     surface: 'Music → Accessibility',
+  },
+  {
+    date: '2026-12-27',
+    title:
       'Revert or cherry-pick any commit from Repository: branch and pull request created for you, conflicts explained',
     surface: 'Repository → Commits',
   },

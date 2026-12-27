@@ -2888,3 +2888,13 @@ Older entries: `docs/maintenance-log-archive.md`.
   be chosen first) and shows the connected host. Unit tests 5/5 new
   (`github-enterprise`), github smoke wiring check. Enterprise
   deep-link routing and provider-token connections remain github.com.
+
+- 2026-12-27 UX phase 32 (docs/plans/ux-phase32.md, §18 P1):
+  unit-aware numeric settings inputs. Pure `src/lib/numeric-input/`
+  (parse: grouping/decimal-comma/k-M suffixes/typed-unit conversion
+  for time+data; format: locale + step decimals; commit: clamp +
+  step-snap anchored at min). `NumberSettingControl` drafts until
+  blur/Enter (clearing no longer persists 0), Esc reverts, arrows
+  step (Shift x10), invalid text keeps the previous value with a
+  localised message; `SettingField.unit` + 26 settings.json fields
+  annotated, slider readouts formatted with unit. Unit tests 11/11.
