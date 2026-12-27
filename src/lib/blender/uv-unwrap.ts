@@ -1,4 +1,4 @@
-import { faceCentroid, faceNormal } from './mesh-geometry';
+import { faceNormal } from './mesh-geometry';
 import type { BlenderMesh, BlenderUvData, BlenderUvMap, Vec2, Vec3 } from './scene-types';
 
 /** UV unwrapping & editing engine (slice 20, parity §7). Pure and
@@ -41,13 +41,7 @@ export interface UvUnwrapOptions {
 }
 
 export type UvMapOperator =
-  | 'add'
-  | 'remove'
-  | 'rename'
-  | 'duplicate'
-  | 'setActive'
-  | 'setRender'
-  | 'copyToActive';
+  'add' | 'remove' | 'rename' | 'duplicate' | 'setActive' | 'setRender' | 'copyToActive';
 
 export type UvSeamOperator = 'mark' | 'clear' | 'clearAll' | 'fromSharp' | 'fromUvIslands';
 
@@ -154,7 +148,11 @@ export function normalizeUvData(mesh: BlenderMesh): BlenderUvData {
   };
 }
 
-function withUv(mesh: BlenderMesh): { result: BlenderMesh; data: BlenderUvData; map: BlenderUvMap } {
+function withUv(mesh: BlenderMesh): {
+  result: BlenderMesh;
+  data: BlenderUvData;
+  map: BlenderUvMap;
+} {
   const result = cloneMesh(mesh);
   result.uv = normalizeUvData(result);
   return { result, data: result.uv, map: result.uv.maps[result.uv.activeIndex] as BlenderUvMap };
@@ -231,9 +229,7 @@ export function uvIslands(mesh: BlenderMesh, map: BlenderUvMap): number[][] {
       [cornerUv(from, a), cornerUv(to, a)],
       [cornerUv(from, b), cornerUv(to, b)],
     ];
-    return pairs.every(
-      ([x, y]) => Math.abs(x[0] - y[0]) < 1e-6 && Math.abs(x[1] - y[1]) < 1e-6,
-    );
+    return pairs.every(([x, y]) => Math.abs(x[0] - y[0]) < 1e-6 && Math.abs(x[1] - y[1]) < 1e-6);
   };
   const seen = new Array<boolean>(mesh.faces.length).fill(false);
   const islands: number[][] = [];
@@ -320,7 +316,7 @@ export function packUvIslands(
     ({ placed, totalHeight } = layout(scale));
   }
   const tile = Math.round(options.udimTile ?? 1001);
-  const tileU = ((tile - 1001) % 10 + 10) % 10;
+  const tileU = (((tile - 1001) % 10) + 10) % 10;
   const tileV = Math.floor((tile - 1001) / 10);
   boxes.forEach((box, index) => {
     const at = placed[index] as { x: number; y: number };
@@ -395,8 +391,7 @@ function unfoldIsland(
     for (const neighbour of neighbours[face] ?? []) {
       if (!inIsland.has(neighbour.face) || placedFaces.has(neighbour.face)) continue;
       if (seamSet.has(edgeKey(neighbour.a, neighbour.b))) continue;
-      const cornerOf = (f: number, vertex: number) =>
-        (mesh.faces[f] as number[]).indexOf(vertex);
+      const cornerOf = (f: number, vertex: number) => (mesh.faces[f] as number[]).indexOf(vertex);
       const uvA = map.uvs[face]?.[cornerOf(face, neighbour.a)] as Vec2;
       const uvB = map.uvs[face]?.[cornerOf(face, neighbour.b)] as Vec2;
       const edge: Vec2 = [uvB[0] - uvA[0], uvB[1] - uvA[1]];
@@ -414,9 +409,7 @@ function unfoldIsland(
       centroid[0] /= count;
       centroid[1] /= count;
       const side =
-        Math.sign(
-          edge[0] * (centroid[1] - uvA[1]) - edge[1] * (centroid[0] - uvA[0]),
-        ) || 1;
+        Math.sign(edge[0] * (centroid[1] - uvA[1]) - edge[1] * (centroid[0] - uvA[0])) || 1;
       const posA = mesh.vertices[neighbour.a] as Vec3;
       const posB = mesh.vertices[neighbour.b] as Vec3;
       const placed = new Map<number, Vec2>();
@@ -427,8 +420,7 @@ function unfoldIsland(
         const pos = mesh.vertices[vertex] as Vec3;
         const distA = length3(sub3(pos, posA));
         const distB = length3(sub3(pos, posB));
-        const x =
-          (distA * distA - distB * distB + edgeLength * edgeLength) / (2 * edgeLength);
+        const x = (distA * distA - distB * distB + edgeLength * edgeLength) / (2 * edgeLength);
         const h = Math.sqrt(Math.max(0, distA * distA - x * x));
         placed.set(vertex, [
           uvA[0] + along[0] * x - perp[0] * h * side,
@@ -474,11 +466,12 @@ function meshBounds(mesh: BlenderMesh) {
       min[axis] = Math.min(min[axis] as number, vertex[axis] as number);
       max[axis] = Math.max(max[axis] as number, vertex[axis] as number);
     }
-  return { min, max, size: sub3(max, min), center: [
-    (min[0] + max[0]) / 2,
-    (min[1] + max[1]) / 2,
-    (min[2] + max[2]) / 2,
-  ] as Vec3 };
+  return {
+    min,
+    max,
+    size: sub3(max, min),
+    center: [(min[0] + max[0]) / 2, (min[1] + max[1]) / 2, (min[2] + max[2]) / 2] as Vec3,
+  };
 }
 
 /** Generated coordinates fallback: per-vertex bounding-box
@@ -574,7 +567,7 @@ export function unwrapMesh(
         });
       });
       // Fix wrap-around faces spanning the atan2 seam.
-      result.faces.forEach((face, faceIndex) => {
+      result.faces.forEach((_face, faceIndex) => {
         const uvs = map.uvs[faceIndex] as Vec2[];
         const us = uvs.map(([u]) => u);
         if (Math.max(...us) - Math.min(...us) > 0.5)
@@ -662,7 +655,7 @@ export function unwrapMesh(
           // Neighbour rotation: its shared edge must face back.
           const neighbourSide = edgeDirection(neighbourVerts, neighbour.b, neighbour.a);
           if (neighbourSide < 0) continue;
-          const neighbourRot = ((localSide + 2 - neighbourSide) % 4 + 4) % 4;
+          const neighbourRot = (((localSide + 2 - neighbourSide) % 4) + 4) % 4;
           grid.set(neighbour.face, [gx + dx, gy + dy]);
           orientation.set(neighbour.face, neighbourRot);
           queue.push(neighbour.face);
@@ -744,8 +737,7 @@ export function applyUvMapOperator(
     case 'rename': {
       const map = data.maps[index] as BlenderUvMap;
       const name = (options.name ?? '').trim();
-      if (name && !data.maps.some((other) => other !== map && other.name === name))
-        map.name = name;
+      if (name && !data.maps.some((other) => other !== map && other.name === name)) map.name = name;
       break;
     }
     case 'setActive':
@@ -802,7 +794,9 @@ export function applyUvSeamOperator(
     case 'fromUvIslands': {
       const islands = uvIslands(result, map);
       const islandOf = new Map<number, number>();
-      islands.forEach((island, index) => island.forEach((face) => islandOf.set(face, index)));
+      islands.forEach((island, index) => {
+        for (const face of island) islandOf.set(face, index);
+      });
       faceNeighbours(result).forEach((list, face) => {
         for (const neighbour of list)
           if (islandOf.get(face) !== islandOf.get(neighbour.face))
@@ -908,7 +902,9 @@ export function applyUvEditOperator(
               const own = map.uvs[faceIndex]?.[corner] as Vec2;
               if (Math.abs(uv[0] - own[0]) < 1e-6 && Math.abs(uv[1] - own[1]) < 1e-6)
                 neighboursUv.push(
-                  map.uvs[otherIndex]?.[(otherCorner + otherFace.length - 1) % otherFace.length] as Vec2,
+                  map.uvs[otherIndex]?.[
+                    (otherCorner + otherFace.length - 1) % otherFace.length
+                  ] as Vec2,
                   map.uvs[otherIndex]?.[(otherCorner + 1) % otherFace.length] as Vec2,
                 );
             });
@@ -936,7 +932,13 @@ export function applyUvEditOperator(
       for (const island of targetIslands) {
         const bounds = islandBounds(map, island);
         const axis =
-          operator === 'alignX' ? 0 : operator === 'alignY' ? 1 : bounds.width >= bounds.height ? 1 : 0;
+          operator === 'alignX'
+            ? 0
+            : operator === 'alignY'
+              ? 1
+              : bounds.width >= bounds.height
+                ? 1
+                : 0;
         // Rotate the island so its longer axis is horizontal (auto)
         // or align island min edge to 0 on the chosen axis.
         if (operator === 'alignAuto' && bounds.height > bounds.width) {
@@ -953,9 +955,11 @@ export function applyUvEditOperator(
     case 'weld': {
       const distance = clamp(options.distance ?? 0.001, 0, 1);
       const corners: Array<{ face: number; corner: number; uv: Vec2 }> = [];
-      map.uvs.forEach((faceUvs, face) =>
-        faceUvs.forEach((uv, corner) => corners.push({ face, corner, uv })),
-      );
+      map.uvs.forEach((faceUvs, face) => {
+        faceUvs.forEach((uv, corner) => {
+          corners.push({ face, corner, uv });
+        });
+      });
       for (let i = 0; i < corners.length; i++) {
         const a = corners[i] as (typeof corners)[number];
         const group = [a];
@@ -982,13 +986,13 @@ export function applyUvEditOperator(
       // Average corner UVs of the same vertex across seam edges so
       // islands join back together.
       const byVertex = new Map<number, Array<{ face: number; corner: number }>>();
-      result.faces.forEach((face, faceIndex) =>
+      result.faces.forEach((face, faceIndex) => {
         face.forEach((vertex, corner) => {
           const list = byVertex.get(vertex) ?? [];
           list.push({ face: faceIndex, corner });
           byVertex.set(vertex, list);
-        }),
-      );
+        });
+      });
       for (const list of byVertex.values()) {
         if (list.length < 2) continue;
         const average: Vec2 = [0, 0];
@@ -1061,10 +1065,7 @@ export function applyUvEditOperator(
           ? 1 / clamp(Math.round(options.resolution ?? 1024), 16, 16384)
           : clamp(options.step ?? 0.0625, 0.0001, 1);
       for (const island of targetIslands)
-        eachCorner(island, ([u, v]) => [
-          Math.round(u / step) * step,
-          Math.round(v / step) * step,
-        ]);
+        eachCorner(island, ([u, v]) => [Math.round(u / step) * step, Math.round(v / step) * step]);
       break;
     }
     case 'pinAll':
@@ -1137,9 +1138,7 @@ export function uvStatistics(mesh: BlenderMesh): UvStatistics {
       const lenA = Math.hypot(a2[0], a2[1]);
       const lenB = Math.hypot(b2[0], b2[1]);
       if (lenA < EPS || lenB < EPS) return;
-      const angleUv = Math.acos(
-        clamp((a2[0] * b2[0] + a2[1] * b2[1]) / (lenA * lenB), -1, 1),
-      );
+      const angleUv = Math.acos(clamp((a2[0] * b2[0] + a2[1] * b2[1]) / (lenA * lenB), -1, 1));
       angleErrors.push(Math.abs(angle3d - angleUv));
     });
   });
@@ -1155,7 +1154,7 @@ export function uvStatistics(mesh: BlenderMesh): UvStatistics {
     .filter((d) => d > 0)
     .sort((a, b) => a - b);
   const medianRatio = areaRatios.length
-    ? [...areaRatios].sort((a, b) => a - b)[Math.floor(areaRatios.length / 2)] as number
+    ? ([...areaRatios].sort((a, b) => a - b)[Math.floor(areaRatios.length / 2)] as number)
     : 1;
   const { min, max } = meshBounds(mesh);
   return {
