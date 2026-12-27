@@ -544,6 +544,31 @@ const featureInput = z.discriminatedUnion('kind', [
   }),
   z.object({
     ...solidBase,
+    kind: z.literal('form'),
+    body: z.object({
+      vertices: z.array(vec3).max(20000),
+      faces: z.array(z.array(z.number().int().min(0).max(20000)).min(3).max(64)).max(20000),
+      creases: z
+        .array(z.tuple([z.number().int().min(0), z.number().int().min(0)]))
+        .max(20000)
+        .optional(),
+      symmetry: z
+        .union([
+          z.object({ kind: z.literal('mirror'), plane: z.enum(['XY', 'XZ', 'YZ']) }),
+          z.object({ kind: z.literal('circular'), axis: z.enum(['x', 'y', 'z']), count: num }),
+        ])
+        .nullable()
+        .optional(),
+      displayMode: z.enum(['smooth', 'box', 'smoothBox']).optional(),
+    }),
+    finish: z.enum(['solid', 'surface']).optional(),
+    thickenMm: num.optional(),
+    thickenDirection: z.enum(['inside', 'outside', 'both']).optional(),
+    subdivision: num.optional(),
+    operation,
+  }),
+  z.object({
+    ...solidBase,
     kind: z.literal('rib'),
     sketchId: featureId,
     ribType: z.enum(['rib', 'web']).optional(),

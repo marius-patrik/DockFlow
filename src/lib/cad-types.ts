@@ -696,6 +696,48 @@ export interface CadThickenFeature extends CadSolidFeatureBase {
   side?: 'inside' | 'outside' | 'both';
 }
 
+export type CadFormPrimitive =
+  | 'box'
+  | 'cylinder'
+  | 'sphere'
+  | 'torus'
+  | 'quadball'
+  | 'plane'
+  | 'pipe';
+export type CadFormDisplayMode = 'smooth' | 'box' | 'smoothBox';
+export type CadFormSelectionMode = 'face' | 'edge' | 'vertex';
+export type CadFormSymmetry =
+  | { kind: 'mirror'; plane: 'XY' | 'XZ' | 'YZ' }
+  | { kind: 'circular'; axis: CadAxis; count: number };
+
+/**
+ * Form (T-spline) body (parity §6): quad-dominant control net.
+ * `creases` are vertex-index pairs kept sharp under subdivision;
+ * `symmetry` copies are expanded at resolve/kernel time, so the
+ * stored net is the editable sector only.
+ */
+export interface CadFormBody {
+  vertices: Array<[number, number, number]>;
+  faces: number[][];
+  creases?: Array<[number, number]> | undefined;
+  symmetry?: CadFormSymmetry | null | undefined;
+  displayMode?: CadFormDisplayMode | undefined;
+}
+
+/**
+ * Form feature: one timeline entry per sculpt session; editing it
+ * reopens the control net, finish converts to solid/surface B-rep.
+ */
+export interface CadFormFeature extends CadSolidFeatureBase {
+  kind: 'form';
+  body: CadFormBody;
+  finish?: 'solid' | 'surface' | undefined;
+  thickenMm?: number | undefined;
+  thickenDirection?: 'inside' | 'outside' | 'both' | undefined;
+  subdivision?: number | undefined;
+  operation: CadBooleanOperation;
+}
+
 /** Rib/web: sketch profile(s) given wall thickness, extruded `depth`. */
 export interface CadRibFeature extends CadSolidFeatureBase {
   kind: 'rib';
@@ -905,6 +947,7 @@ export type CadSolidFeature =
   | CadStitchFeature
   | CadUnstitchFeature
   | CadThickenFeature
+  | CadFormFeature
   | CadRibFeature
   | CadOffsetFaceFeature
   | CadReplaceFaceFeature
