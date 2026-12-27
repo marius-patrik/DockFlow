@@ -737,3 +737,15 @@ Older entries: `docs/maintenance-log-archive.md`.
 
 - 2026-12-27 Document paragraph shading + borders: ParagraphFormat gains shadingColor/borderPreset/borderColor/borderWidthPt/borderStyle, Paragraph submenu palette/presets, Typst #block fill/stroke round-trip unit-tested (5/5). Parity 20→22 checked.
 - 2026-12-27 UX contrast audit: `scripts/contrast-audit.ts` in verify (WCAG AA over theme vars, all profiles light+dark, shrink-only baseline, 35 pinned exact-match failures). Fixed dark window-control glyph (near-black on dark), dark destructive, light focus ring.
+- 2026-12-27 Slot allocator stale-worktree fix: claim skips slot
+  numbers whose worktree path/registration/branch survives a previous
+  agent (previously `git worktree add` failed, the slot was returned
+  anyway, and dispatch wrote `.slot.env` into the stale tree);
+  worktree creation + branch verification happen inside the state
+  lock, failed claims record nothing and name the stale slots.
+  Release removes the clean worktree by default (`--keep-worktree`
+  opts out) and stays claimed when removal fails; `gc` drops slots
+  whose worktree is gone (claim pid was never a liveness signal).
+  Dispatch refuses a tree not on the claimed branch. Regression:
+  `scripts/autonomy-smoke.ts` stale-slot block (temp git repo via
+  `DOCKFLOW_SLOT_REPO`).

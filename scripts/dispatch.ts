@@ -42,6 +42,19 @@ const slot = JSON.parse(out.slice(out.indexOf('{'))) as {
   scratchDir: string;
 };
 
+// Refuse a stale tree: the worktree must be on the claimed branch,
+// never a previous agent's leftover checkout at the same path.
+const head = Bun.spawnSync(['git', '-C', slot.worktree, 'branch', '--show-current'], {
+  stdout: 'pipe',
+  stderr: 'pipe',
+});
+if (head.exitCode !== 0 || head.stdout.toString().trim() !== slot.branch) {
+  console.error(
+    `dispatch: ${slot.worktree} is not on ${slot.branch} — stale worktree, not dispatching`,
+  );
+  process.exit(1);
+}
+
 // Slot env: sourced by the agent shell / dev servers so parallel
 // slots never collide on ports, schema or scratch. Gitignored
 // (.slot.env) — per-worktree state, never committed.

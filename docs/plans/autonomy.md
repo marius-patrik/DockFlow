@@ -73,7 +73,12 @@ checklists, ADR discipline, MCP app API, watchdog self-recovery.
   merge one slice, verify affected + smoke on main, then next. Red
   main stops dispatch; fix/revert first. Branch lifetime hours,
   max ~2 days; rebase or kill. Worktree GC on merge/kill
-  (`agent-slot gc` + `git worktree remove`).
+  (`agent-slot gc` + `git worktree remove`). Slot claim only hands
+  out a number whose worktree path is absent/unregistered and whose
+  branch does not exist — a leftover tree makes claim skip that
+  number or fail naming the stale slots, never dispatch into the
+  old checkout; release removes the clean worktree by default and
+  keeps the slot claimed when removal fails (dirty tree).
 - Heavy commands only via `heavy-gate` (typecheck/build/e2e/mutation);
   local checks = affected slice; full verify on quiet tree / CI.
 - Failure recovery: retry the step, not the run; classify transient
