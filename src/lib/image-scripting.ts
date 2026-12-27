@@ -86,9 +86,7 @@ export function pluginLifecycle(
         );
       return {
         plugins: plugins.map((p) =>
-          p.id === action.plugin.id
-            ? { ...action.plugin, enabled: existing.enabled !== false }
-            : p,
+          p.id === action.plugin.id ? { ...action.plugin, enabled: existing.enabled !== false } : p,
         ),
         log: [`Updated ${action.plugin.name} ${existing.version} -> ${action.plugin.version}`],
       };
@@ -165,8 +163,16 @@ export const SCRIPT_API_AREAS: ScriptApiArea[] = [
       prop('preferences', 'Image preferences summary (units, history, performance)'),
       prop('foregroundColor / backgroundColor', 'Paint colours, readable and settable in-script'),
       method('executeAction(command)', 'Run a menu command by id', 'image.runAction'),
-      method('batch(actionId, documentIds)', 'Batch / Image Processor over documents', 'image.batchProcess'),
-      statusMember('open(path) / saveAs(path)', 'method', 'File access goes through host-gated procedures, never the sandbox'),
+      method(
+        'batch(actionId, documentIds)',
+        'Batch / Image Processor over documents',
+        'image.batchProcess',
+      ),
+      statusMember(
+        'open(path) / saveAs(path)',
+        'method',
+        'File access goes through host-gated procedures, never the sandbox',
+      ),
     ],
   },
   {
@@ -175,7 +181,10 @@ export const SCRIPT_API_AREAS: ScriptApiArea[] = [
     object: 'app.activeDocument',
     members: [
       prop('name / width / height / resolution', 'Document geometry'),
-      prop('colorMode / bitDepth / profile', 'Colour state (rgb/cmyk/lab/…, 8/16/32, working profile)'),
+      prop(
+        'colorMode / bitDepth / profile',
+        'Colour state (rgb/cmyk/lab/…, 8/16/32, working profile)',
+      ),
       prop('layers / activeLayer / layer(name)', 'Layer stack and lookup'),
       prop('channels', 'Component channels for the mode + saved alpha channels'),
       prop('paths / guides / artboards', 'Saved work paths, guides, artboards'),
@@ -183,10 +192,19 @@ export const SCRIPT_API_AREAS: ScriptApiArea[] = [
       prop('metadata', 'Title/author/copyright/description/keywords'),
       prop('selection', 'Selection object (bounds + operations)'),
       method('resizeImage(w, h) / resizeCanvas(w, h, anchor)', 'Geometry changes'),
-      method('flatten() / convertMode(mode) / convertProfile(profile)', 'Structure + colour conversion'),
-      method('adjust(params) / applyFilter(filter, params)', 'Destructive adjustment / filter on active layer'),
+      method(
+        'flatten() / convertMode(mode) / convertProfile(profile)',
+        'Structure + colour conversion',
+      ),
+      method(
+        'adjust(params) / applyFilter(filter, params)',
+        'Destructive adjustment / filter on active layer',
+      ),
       method('addLayer(name) / deleteLayer(name) / duplicateLayer(name)', 'Layer lifecycle'),
-      method('addGuide(orientation, position) / addArtboard(name, x, y, w, h)', 'Guides + artboards'),
+      method(
+        'addGuide(orientation, position) / addArtboard(name, x, y, w, h)',
+        'Guides + artboards',
+      ),
       method('addChannel(name) / saveSelectionAsChannel(name)', 'Alpha channels'),
       method('addPath(name, points)', 'Saved work path from anchor points'),
       method('setMetadata(fields)', 'Write document metadata'),
@@ -219,7 +237,10 @@ export const SCRIPT_API_AREAS: ScriptApiArea[] = [
       method('selectAll() / deselect() / invert()', 'Whole-canvas operations'),
       method('expand(px) / contract(px) / feather(px)', 'Selection modification'),
       method('fill(color) / stroke(color, width) / clear()', 'Paint or clear inside the selection'),
-      method('copy() / cut() / paste()', 'Clipboard through the server apply loop; paste makes a layer'),
+      method(
+        'copy() / cut() / paste()',
+        'Clipboard through the server apply loop; paste makes a layer',
+      ),
       method('saveAsChannel(name) / loadChannel(name)', 'Selection ⇄ alpha channel'),
     ],
   },
@@ -234,7 +255,11 @@ export const SCRIPT_API_AREAS: ScriptApiArea[] = [
       prop('path.name / path.points', 'Saved work path anchors'),
       method('path.toSelection()', 'Path becomes the selection'),
       method('path.remove()', 'Delete a saved path'),
-      statusMember('strokePath / fillPath from script', 'method', 'Available as image.strokePath procedure; script op is status'),
+      statusMember(
+        'strokePath / fillPath from script',
+        'method',
+        'Available as image.strokePath procedure; script op is status',
+      ),
     ],
   },
   {
@@ -255,7 +280,11 @@ export const SCRIPT_API_AREAS: ScriptApiArea[] = [
     members: [
       prop('historyStates[]', 'Label + time from edit log and snapshots'),
       prop('layerComps[]', 'Comp names with captured layer count'),
-      statusMember('historyStates[i].restore()', 'method', 'History jump is a panel/procedure surface (image.historyJump)'),
+      statusMember(
+        'historyStates[i].restore()',
+        'method',
+        'History jump is a panel/procedure surface (image.historyJump)',
+      ),
     ],
   },
   {
@@ -272,10 +301,17 @@ export const SCRIPT_API_AREAS: ScriptApiArea[] = [
     label: 'Events & script-events manager',
     object: 'scriptEvents bindings',
     members: [
-      prop('openDocument / saveDocument / closeDocument / newDocument', 'Document lifecycle events'),
+      prop(
+        'openDocument / saveDocument / closeDocument / newDocument',
+        'Document lifecycle events',
+      ),
       prop('exportDocument / printDocument', 'Output events'),
       prop('layerCreated / layerDeleted / selectionChanged / historyChanged', 'Edit events'),
-      method('triggerScriptEvent(event)', 'Run bound actions/scripts for an event', 'image.triggerScriptEvent'),
+      method(
+        'triggerScriptEvent(event)',
+        'Run bound actions/scripts for an event',
+        'image.triggerScriptEvent',
+      ),
     ],
   },
   {
@@ -288,9 +324,21 @@ export const SCRIPT_API_AREAS: ScriptApiArea[] = [
       prop('kind: automation', 'Automation steps; needs document.write'),
       prop('kind: panel', 'Declarative panel descriptor; needs panel'),
       prop('apiVersion / permissions / enabled', 'Version gate, permission allowlist, enable flag'),
-      method('install / update / remove / enable / disable', 'Lifecycle ops with version checks', 'image.pluginLifecycle'),
-      method('runPlugin(pluginId)', 'Permission-gated, crash-isolated execution', 'image.runPlugin'),
-      statusMember('native / UXP plugin code', 'property', 'Declarative sandboxed plugins only; marketplace is status'),
+      method(
+        'install / update / remove / enable / disable',
+        'Lifecycle ops with version checks',
+        'image.pluginLifecycle',
+      ),
+      method(
+        'runPlugin(pluginId)',
+        'Permission-gated, crash-isolated execution',
+        'image.runPlugin',
+      ),
+      statusMember(
+        'native / UXP plugin code',
+        'property',
+        'Declarative sandboxed plugins only; marketplace is status',
+      ),
     ],
   },
   {
@@ -298,28 +346,35 @@ export const SCRIPT_API_AREAS: ScriptApiArea[] = [
     label: 'Generator & droplet API',
     object: 'batch presets',
     members: [
-      method('batchProcess(ids, formats, naming)', 'Image Processor with naming tokens + serial', 'image.batchProcess'),
-      method('runDroplet(dropletId, ids)', 'Saved droplet preset over documents', 'image.runDroplet'),
+      method(
+        'batchProcess(ids, formats, naming)',
+        'Image Processor with naming tokens + serial',
+        'image.batchProcess',
+      ),
+      method(
+        'runDroplet(dropletId, ids)',
+        'Saved droplet preset over documents',
+        'image.runDroplet',
+      ),
       prop('naming tokens {name} {serial} {width} {height} {date}', 'Generator-style asset naming'),
-      statusMember('live asset generation on save', 'property', 'Batch/droplet run on demand; watch-mode generation is status'),
+      statusMember(
+        'live asset generation on save',
+        'property',
+        'Batch/droplet run on demand; watch-mode generation is status',
+      ),
     ],
   },
 ];
 
-const fold = (s: string) =>
-  s
-    .normalize('NFD')
-    .replace(/[̀-ͯ]/g, '')
-    .toLowerCase();
+const fold = (s: string) => s.normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase();
 
 export function searchScriptApi(query: string): ScriptApiArea[] {
   const q = fold(query.trim());
   if (!q) return SCRIPT_API_AREAS;
   return SCRIPT_API_AREAS.map((area) => ({
     ...area,
-    members: area.members.filter(
-      (m) =>
-        fold(`${area.label} ${area.object} ${m.name} ${m.detail}`).includes(q),
+    members: area.members.filter((m) =>
+      fold(`${area.label} ${area.object} ${m.name} ${m.detail}`).includes(q),
     ),
   })).filter((area) => area.members.length > 0 || fold(area.label).includes(q));
 }

@@ -366,8 +366,7 @@ function morphSelection(doc: ImageDocument, px: number): void {
           y > 0 ? current[(y - 1) * doc.width + x]! : 0,
           y < doc.height - 1 ? current[(y + 1) * doc.width + x]! : 0,
         ];
-        next[y * doc.width + x] =
-          amount > 0 ? Math.max(...neighbours) : Math.min(...neighbours);
+        next[y * doc.width + x] = amount > 0 ? Math.max(...neighbours) : Math.min(...neighbours);
       }
     current = next;
   }
@@ -443,12 +442,35 @@ async function applyScriptOp(
     case 'layerBlendMode': {
       const mode = str(op.mode, 40);
       const valid = [
-        'normal', 'dissolve', 'darken', 'multiply', 'color-burn', 'linear-burn',
-        'darker-color', 'lighten', 'screen', 'color-dodge', 'linear-dodge',
-        'lighter-color', 'overlay', 'soft-light', 'hard-light', 'vivid-light',
-        'linear-light', 'pin-light', 'hard-mix', 'difference', 'exclusion',
-        'subtract', 'divide', 'hue', 'saturation', 'color', 'luminosity',
-        'behind', 'clear',
+        'normal',
+        'dissolve',
+        'darken',
+        'multiply',
+        'color-burn',
+        'linear-burn',
+        'darker-color',
+        'lighten',
+        'screen',
+        'color-dodge',
+        'linear-dodge',
+        'lighter-color',
+        'overlay',
+        'soft-light',
+        'hard-light',
+        'vivid-light',
+        'linear-light',
+        'pin-light',
+        'hard-mix',
+        'difference',
+        'exclusion',
+        'subtract',
+        'divide',
+        'hue',
+        'saturation',
+        'color',
+        'luminosity',
+        'behind',
+        'clear',
       ];
       if (!valid.includes(mode)) throw new Error(`Unknown blend mode: ${mode}`);
       layerByName(doc, op.layerName).blendMode = mode as ImageLayer['blendMode'];
@@ -493,7 +515,12 @@ async function applyScriptOp(
     case 'fillSelection':
       return paintSelection(doc, 'fill', parseColor(op.color));
     case 'strokeSelection':
-      return paintSelection(doc, 'stroke', parseColor(op.color), Math.round(clamp(op.width, 1, 100, 1)));
+      return paintSelection(
+        doc,
+        'stroke',
+        parseColor(op.color),
+        Math.round(clamp(op.width, 1, 100, 1)),
+      );
     case 'clearSelection':
       return paintSelection(doc, 'clear', { r: 0, g: 0, b: 0 });
     case 'copySelection':
@@ -546,14 +573,22 @@ async function applyScriptOp(
       const name = str(op.name, 120) || `Alpha ${(doc.channels?.length ?? 0) + 1}`;
       doc.channels = [
         ...(doc.channels ?? []).filter((c) => c.name !== name),
-        { id: newId(), name, width: doc.width, height: doc.height, alphaBase64: alpha.toString('base64') },
+        {
+          id: newId(),
+          name,
+          width: doc.width,
+          height: doc.height,
+          alphaBase64: alpha.toString('base64'),
+        },
       ];
       return doc;
     }
     case 'loadChannel': {
       const channel = (doc.channels ?? []).find((c) => c.name === op.name);
       if (!channel)
-        throw new Error(`Alpha channel not found: ${str(op.name)} (component channels are read-only)`);
+        throw new Error(
+          `Alpha channel not found: ${str(op.name)} (component channels are read-only)`,
+        );
       doc.selection = {
         kind: 'mask',
         x: 0,
@@ -571,12 +606,10 @@ async function applyScriptOp(
       return doc;
     }
     case 'addPath': {
-      const points = (Array.isArray(op.points) ? op.points : [])
-        .slice(0, 1000)
-        .map((p) => {
-          const pt = (p ?? {}) as Record<string, unknown>;
-          return { x: clamp(pt.x, -10000, 30000, 0), y: clamp(pt.y, -10000, 30000, 0) };
-        });
+      const points = (Array.isArray(op.points) ? op.points : []).slice(0, 1000).map((p) => {
+        const pt = (p ?? {}) as Record<string, unknown>;
+        return { x: clamp(pt.x, -10000, 30000, 0), y: clamp(pt.y, -10000, 30000, 0) };
+      });
       if (points.length < 2) throw new Error('A path needs at least two points');
       const name = str(op.name, 120) || `Path ${(doc.paths?.length ?? 0) + 1}`;
       doc.paths = [
@@ -680,7 +713,13 @@ export async function runImageScript(
       version: `Dockflow Image ${SCRIPT_API_VERSION}`,
       apiVersion: SCRIPT_API_VERSION,
       documents: extras.documents ?? [
-        { id: doc.id, name: doc.name, width: doc.width, height: doc.height, layers: doc.layers.length },
+        {
+          id: doc.id,
+          name: doc.name,
+          width: doc.width,
+          height: doc.height,
+          layers: doc.layers.length,
+        },
       ],
       fonts: extras.fonts ?? [],
       preferences: extras.preferences ?? {},
@@ -697,9 +736,7 @@ export async function runImageScript(
       { timeout: 2000 },
     ) as string;
   } catch (error) {
-    throw new Error(
-      `Script failed: ${error instanceof Error ? error.message : String(error)}`,
-    );
+    throw new Error(`Script failed: ${error instanceof Error ? error.message : String(error)}`);
   }
   const parsed = JSON.parse(result) as { ops: ScriptOp[]; log: string[] };
   if (parsed.ops.length > 500) throw new Error('Script produced too many operations (500 limit)');
@@ -737,15 +774,13 @@ export async function runPlugin(
       error: `Plugin lacks permission: ${missing.join(', ')}`,
     };
   try {
-    if (plugin.kind === 'file-format')
-      return { doc, log, ok: true, exportFormat: plugin.format };
+    if (plugin.kind === 'file-format') return { doc, log, ok: true, exportFormat: plugin.format };
     if (plugin.kind === 'panel') {
       log.push(`Panel plugin descriptor: ${plugin.panel?.title ?? plugin.name}`);
       return { doc, log, ok: true };
     }
     let current = structuredClone(doc);
-    for (const step of plugin.steps ?? [])
-      current = await applyAutomationStep(current, step, log);
+    for (const step of plugin.steps ?? []) current = await applyAutomationStep(current, step, log);
     return { doc: current, log, ok: true };
   } catch (error) {
     return {
@@ -772,7 +807,13 @@ async function fixtureDocument(): Promise<ImageDocument> {
   const top = await blankLayer(doc, 'Paint');
   doc.layers.push(top);
   doc.editLog = [{ at: '2026-12-27T00:00:00.000Z', action: 'Open' }];
-  doc.comps = [{ id: 'comp-1', name: 'Default', state: { [doc.layers[0]!.id]: { visible: true, opacity: 1 } } }];
+  doc.comps = [
+    {
+      id: 'comp-1',
+      name: 'Default',
+      state: { [doc.layers[0]!.id]: { visible: true, opacity: 1 } },
+    },
+  ];
   return doc;
 }
 
@@ -863,8 +904,12 @@ const PROBES: {
       if (!r.doc.channels?.some((c) => c.name === 'Subject'))
         throw new Error('alpha channel not saved');
       if (r.doc.selection?.kind !== 'polygon') throw new Error('path did not become selection');
-      const loaded = await runImageScript(r.doc, `app.activeDocument.channels.find(c=>c.name==='Subject').loadAsSelection();`);
-      if (loaded.doc.selection?.kind !== 'mask') throw new Error('channel did not load as selection');
+      const loaded = await runImageScript(
+        r.doc,
+        `app.activeDocument.channels.find(c=>c.name==='Subject').loadAsSelection();`,
+      );
+      if (loaded.doc.selection?.kind !== 'mask')
+        throw new Error('channel did not load as selection');
       return 'alpha channel save/load + path to selection applied';
     },
   },
@@ -1039,7 +1084,12 @@ export async function scriptApiProbe(id: string): Promise<ScriptApiProbeResult> 
   const probe = PROBES.find((p) => p.id === id);
   if (!probe) throw new Error(`Unknown script API probe: ${id}`);
   try {
-    return { id, label: probe.label, pass: true, evidence: await probe.run(await fixtureDocument()) };
+    return {
+      id,
+      label: probe.label,
+      pass: true,
+      evidence: await probe.run(await fixtureDocument()),
+    };
   } catch (error) {
     return {
       id,

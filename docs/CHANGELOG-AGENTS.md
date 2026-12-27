@@ -3502,3 +3502,4 @@ Older entries: `docs/maintenance-log-archive.md`.
   (theme-managed), shared pinned button PreviewCard (schematic
   thumbnail, state, badge, jump actions), `--pinned-hover-*` vars,
   Windows `both` / macOS `preview` as layout data; unit tests 10/10.
+- 2026-12-27: Image parity slice 22 §37 scripting/plugin API surface: catalogue (`src/lib/image-scripting.ts`), expanded sandboxed object model + guides/artboards/alpha channels/metadata in document model, plugin manifest v2 permissions/apiVersion + lifecycle, crash-isolated runPlugin, fixture verification 12/12 (`src/server/image-scripting.ts`), panel Scripting & plugin API section, 4 new `image.*` auto-MCP (314 image tools); unit tests 9/9 new + smoke slice-22 checks.

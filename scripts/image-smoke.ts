@@ -1703,6 +1703,65 @@ const aiDoc = await createDocument('ai', 64, 64, { background: 'transparent' });
       developed.layers[1]!.pngBase64 !== rawDoc.layers[0]!.pngBase64,
     'point colour + heal + crop + sky mask develop as new layer',
   );
+  // Slice 22: scripting / plugin API surface (§37)
+  const apiCatalogue = await caller.scriptApiCatalogue();
+  assert(
+    apiCatalogue.summary.areas >= 11 && apiCatalogue.summary.members > 50,
+    'scripting API catalogue complete',
+  );
+  const apiSearch = await caller.scriptApiCatalogue({ query: 'artboard' });
+  assert(
+    apiSearch.areas.some((area) => area.id === 'guides-artboards'),
+    'scripting API catalogue search',
+  );
+  const apiResults = await caller.verifyScriptApi();
+  assert(
+    apiResults.failed === 0 && apiResults.passed === apiResults.total,
+    'every scripting API area passes fixture verification',
+  );
+  const pluginProbe = await caller.scriptApiProbe({ id: 'plugins' });
+  assert(pluginProbe.pass, 'plugin lifecycle probe evidence');
+  const scripted = await caller.runScript({
+    id: rawDoc.id,
+    script: `const d = app.activeDocument;
+      d.addGuide('vertical', 12);
+      d.selection.selectRect(2, 2, 10, 10);
+      d.saveSelectionAsChannel('Subject');
+      d.setMetadata({ title: 'Scripted' });
+      console.log(app.apiVersion, d.channels.length);`,
+  });
+  assert(
+    scripted.doc.guides?.length === 1 &&
+      scripted.doc.channels?.some((c) => c.name === 'Subject') &&
+      scripted.doc.metadata?.title === 'Scripted',
+    'script object model writes persist',
+  );
+  const lifecycle = await caller.pluginLifecycle({
+    id: rawDoc.id,
+    op: 'install',
+    manifest: {
+      id: 'smoke-filter',
+      name: 'Smoke Filter',
+      version: '1.0.0',
+      kind: 'filter',
+      steps: [{ kind: 'adjust', invert: true }],
+    },
+  });
+  assert(
+    lifecycle.plugins.some((plugin) => plugin.id === 'smoke-filter' && plugin.enabled),
+    'plugin install lifecycle',
+  );
+  const disabled = await caller.pluginLifecycle({
+    id: rawDoc.id,
+    op: 'disable',
+    pluginId: 'smoke-filter',
+  });
+  assert(
+    disabled.plugins.find((plugin) => plugin.id === 'smoke-filter')?.enabled === false,
+    'plugin disable lifecycle',
+  );
+  const deniedRun = await caller.runPlugin({ id: rawDoc.id, pluginId: 'smoke-filter' });
+  assert(deniedRun.ok === false, 'disabled plugin refuses to run');
 }
 
 // MCP projection: slice-5+6+7 procedures become dockflow_image_* tools.
@@ -1906,6 +1965,10 @@ for (const name of [
   'dockflow_image_verifyRawPanels',
   'dockflow_image_rawPanelProbe',
   'dockflow_image_rawHistogram',
+  'dockflow_image_scriptApiCatalogue',
+  'dockflow_image_verifyScriptApi',
+  'dockflow_image_scriptApiProbe',
+  'dockflow_image_pluginLifecycle',
 ])
   assert(
     imageTools.some((tool) => tool.name === name),
