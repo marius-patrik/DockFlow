@@ -95,6 +95,7 @@ import {
 import { boardInput, pointInput as point, toBoard } from './kicad-board-input';
 import { kicadCustomisationRouter } from './kicad-customisation';
 import { kicadFootprintRouter } from './kicad-footprint';
+import { kicadGraphicsRouter } from './kicad-graphics';
 import { kicadLibrariesRouter } from './kicad-libraries';
 import { kicadLibraryRouter } from './kicad-library';
 import { kicadOutputRouter } from './kicad-output';
@@ -132,6 +133,7 @@ export const kicadRouter = t.router({
   placement: kicadPlacementRouter,
   routing: kicadRoutingRouter,
   zones: kicadZonesRouter,
+  graphics: kicadGraphicsRouter,
   view3d: kicadView3dRouter,
   symbol: kicadSymbolRouter,
   footprint: kicadFootprintRouter,

@@ -125,7 +125,19 @@ export const boardInput = z.object({
     .array(
       z.object({
         uuid: z.string().max(64),
-        kind: z.enum(['line', 'rect', 'circle', 'text', 'polygon']),
+        kind: z.enum([
+          'line',
+          'rect',
+          'circle',
+          'arc',
+          'text',
+          'textbox',
+          'polygon',
+          'dimension',
+          'barcode',
+          'image',
+          'table',
+        ]),
         layer: z.string().max(20),
         start: pointInput,
         end: pointInput,
@@ -134,6 +146,45 @@ export const boardInput = z.object({
         polygon: z.array(pointInput).max(10000).optional(),
         filled: z.boolean().optional(),
         netId: z.number().optional(),
+        mid: pointInput.optional(),
+        angle: z.number().optional(),
+        strokeType: z.enum(['solid', 'dash', 'dot', 'dash_dot', 'dash_dot_dot']).optional(),
+        fontSize: z.number().optional(),
+        thickness: z.number().optional(),
+        bold: z.boolean().optional(),
+        italic: z.boolean().optional(),
+        justify: z.enum(['left', 'center', 'right']).optional(),
+        mirrored: z.boolean().optional(),
+        dimension: z
+          .object({
+            kind: z.enum(['aligned', 'orthogonal', 'leader', 'radial', 'angular']),
+            height: z.number(),
+            units: z.enum(['mm', 'mil', 'inch']),
+            precision: z.number(),
+            prefix: z.string().max(50).optional(),
+            suffix: z.string().max(50).optional(),
+            textPosition: z.enum(['middle', 'start', 'end']),
+            arrowLength: z.number(),
+            axis: z.enum(['x', 'y']).optional(),
+            third: pointInput.optional(),
+          })
+          .optional(),
+        barcode: z
+          .object({
+            format: z.enum(['qr', 'code39', 'ean13']),
+            content: z.string().max(500),
+            modules: z.array(z.string().max(500)).max(500).optional(),
+            showText: z.boolean(),
+          })
+          .optional(),
+        image: z.object({ dataUrl: z.string().max(2_000_000), opacity: z.number() }).optional(),
+        table: z
+          .object({
+            rows: z.array(z.array(z.string().max(200)).max(50)).max(200),
+            columnWidths: z.array(z.number()).max(50),
+            rowHeight: z.number(),
+          })
+          .optional(),
       }),
     )
     .max(50000),
@@ -143,5 +194,6 @@ export const boardInput = z.object({
     viaSize: z.number(),
     viaDrill: z.number(),
   }),
+  origins: z.object({ board: pointInput, drill: pointInput }).optional(),
 });
 export const toBoard = (input: z.infer<typeof boardInput>): Board => ({ ...input, preserved: [] });
