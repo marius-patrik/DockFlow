@@ -9,6 +9,12 @@ export const WHATS_NEW: WhatsNewEntry[] = [
   {
     date: '2026-12-27',
     title:
+      'VS Code settings: file associations for editor language, Explorer file nesting (compiled output under its source), git autofetch',
+    surface: 'Settings → Workspace',
+  },
+  {
+    date: '2026-12-27',
+    title:
       'Music settings depth: library roots with scheduled scans, track column defaults, autoplay similar when the queue ends, more rebindable shortcuts',
     surface: 'Music → Settings',
   },

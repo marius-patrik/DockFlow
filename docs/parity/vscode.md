@@ -465,7 +465,7 @@
 - [x] Setting `files.autoSave` — 2026-12-27 slice 9 as general `files.autoSave` off/afterDelay/onFocusChange/onWindowChange (theme-managed); editor panel saves dirty files accordingly
 - [x] Setting `files.autoSaveDelay` — 2026-12-27 slice 9 as general `files.autoSaveDelay` ms (theme-managed); after-delay debounce
 - [x] Setting `files.exclude` — 2026-12-27 slice 9 long tail as general `files.exclude` comma-separated globs (theme-managed, VS Code profile ships **/.git,**/.DS_Store,**/node_modules); Explorer tree filter, pure `match-files-exclude` unit-tested
-- [ ] Setting `files.associations`
+- [x] Setting `files.associations` — 2026-12-27 slice 9 long tail 2 as general `files.associations` comma-separated pattern=language pairs (theme-managed); Code panel language resolution, per-file status-bar override wins, pure engines unit-tested
 - [ ] Setting `files.encoding`
 - [x] Setting `files.eol` — 2026-12-27 slice 9 as general `files.eol` auto/lf/crlf (theme-managed); applied on every editor save, auto keeps existing endings
 - [x] Setting `files.trimTrailingWhitespace` — 2026-12-27 slice 9 as general `files.trimTrailingWhitespace` (theme-managed); applied on every editor save
@@ -473,8 +473,8 @@
 - [ ] Setting `files.hotExit`
 - [ ] Setting `files.watcherExclude`
 - [x] Setting `explorer.compactFolders` — 2026-12-27 slice 9 long tail as general `explorer.compactFolders` (theme-managed, VS Code profile ships true); single-child folder chains render as one a/b/c row, pure `compact-folder-chain` unit-tested
-- [ ] Setting `explorer.fileNesting.enabled`
-- [ ] Setting `explorer.fileNesting.patterns`
+- [x] Setting `explorer.fileNesting.enabled` — 2026-12-27 slice 9 long tail 2 as general `explorer.fileNesting.enabled` (theme-managed, VS Code profile ships true); Explorer parent file rows with collapsible nested children, auto-reveal expands
+- [x] Setting `explorer.fileNesting.patterns` — 2026-12-27 slice 9 long tail 2 as general `explorer.fileNesting.patterns` semicolon-separated parent = child globs with ${capture} (theme-managed, VS Code default table); nesting chains a.ts > a.js > a.js.map, pure engine unit-tested
 - [x] Setting `explorer.sortOrder` — 2026-12-27 slice 9 as general `explorer.sortOrder` default/filesFirst/type/modified/foldersNestsFiles (theme-managed); Explorer sorts client-side, numeric name order
 - [x] Setting `explorer.autoReveal` — 2026-12-27 slice 9 as general `explorer.autoReveal` (theme-managed); Explorer expands ancestors and scrolls to the active file
 - [x] Setting `explorer.decorations.colors` — 2026-12-27 slice 9 as general `explorer.decorationsColors` (theme-managed); Explorer names coloured by git status
@@ -497,7 +497,7 @@
 - [x] Setting `terminal.integrated.copyOnSelection` — 2026-12-27 slice 9 as general `terminal.copyOnSelection` (theme-managed); selection copies via the clipboard system
 - [ ] Setting `terminal.integrated.shellIntegration.enabled`
 - [ ] Setting `terminal.integrated.tabs.enabled`
-- [ ] Setting `git.autofetch`
+- [x] Setting `git.autofetch` — 2026-12-27 slice 9 long tail 2 as general `git.autofetch` + `git.autofetchPeriod` minutes (theme-managed, VS Code profile ships true/180); Source Control silent fetch on mount + period, manual fetch keeps its toast
 - [x] Setting `git.confirmSync` — 2026-12-27 slice 9 as general `git.confirmSync` (theme-managed); Source Control Sync (pull then push) asks first
 - [x] Setting `git.enableSmartCommit` — 2026-12-27 slice 9 as general `git.enableSmartCommit` (theme-managed; VS Code profile ships true); commit with nothing staged stages all first
 - [x] Setting `git.decorations.enabled` — 2026-12-27 slice 9 long tail as general `git.decorationsEnabled` (theme-managed); master switch ANDed with explorer decoration badges/colours in Explorer

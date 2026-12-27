@@ -31,8 +31,8 @@ the mapping is non-trivial. No profile branches, no new dependencies.
   contain `${capture}` (the text the parent's single `*` matched).
   `nestFileEntries(entries, patterns)` groups sibling **files**: a file
   matching a parent glob adopts sibling files matching its expanded
-  child globs; a file adopted by one parent is not itself a parent, and
-  a parent never adopts itself. Directories pass through untouched.
+  child globs; nesting chains (a.ts > a.js > a.js.map), and a parent
+  never adopts itself. Directories pass through untouched.
   Order is preserved; nested children keep their sorted order.
 
 Default nesting patterns (VS Code's defaults, in Dockflow's text form):
