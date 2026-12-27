@@ -54,8 +54,14 @@ describe('curve evaluation', () => {
     const light = defaultCurve('nurbs');
     const heavy = structuredClone(light);
     (heavy.splines[0]?.points[1] as BlenderCurvePoint).weight = 10;
-    const lightSamples = sampleSpline(light.splines[0] as NonNullable<(typeof light.splines)[0]>, 24);
-    const heavySamples = sampleSpline(heavy.splines[0] as NonNullable<(typeof heavy.splines)[0]>, 24);
+    const lightSamples = sampleSpline(
+      light.splines[0] as NonNullable<(typeof light.splines)[0]>,
+      24,
+    );
+    const heavySamples = sampleSpline(
+      heavy.splines[0] as NonNullable<(typeof heavy.splines)[0]>,
+      24,
+    );
     const maxZ = (samples: typeof lightSamples) => Math.max(...samples.map((s) => s.co[2]));
     expect(maxZ(heavySamples)).toBeGreaterThan(maxZ(lightSamples));
   });

@@ -5,6 +5,7 @@ import { TransformControls } from 'three/addons/controls/TransformControls.js';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import { WebGPURenderer } from 'three/webgpu';
 import { evaluateTransform } from '@/lib/blender/evaluate-constraints';
+import { evaluateCurveMesh, sampleSpline } from '@/lib/blender/evaluate-curve';
 import { evaluateModifiers } from '@/lib/blender/evaluate-modifiers';
 import { faceNormal, meshEdges } from '@/lib/blender/mesh-operators';
 import { primitiveMesh } from '@/lib/blender/primitive-mesh';
@@ -53,7 +54,9 @@ export function displayMesh(object: BlenderObject): BlenderMesh | null {
 /** Object-mode display: modifier stack evaluated (client echo of the
  * server evaluation); edit mode keeps the base cage. */
 export function evaluatedMesh(object: BlenderObject): BlenderMesh | null {
-  const base = displayMesh(object);
+  const base =
+    displayMesh(object) ??
+    (object.kind === 'curve' && object.curve ? evaluateCurveMesh(object.curve) : null);
   if (!base) return null;
   return (object.modifiers?.length ?? 0) > 0 ? evaluateModifiers(base, object.modifiers) : base;
 }
@@ -209,7 +212,7 @@ export function BlenderViewport(props: Props) {
         // Rebuild children when kind/asset/colour changes.
         const meshData =
           editing && object.id === selected ? displayMesh(object) : evaluatedMesh(object);
-        const signature = `${editing}:${JSON.stringify(object.modifiers ?? [])}:${object.kind}:${object.primitive ?? ''}:${object.assetId ?? ''}:${object.color}:${object.id === selected}:${palette.selection}:${palette.lightHelper}:${palette.cameraHelper}`;
+        const signature = `${editing}:${JSON.stringify(object.curve ?? null)}:${JSON.stringify(object.modifiers ?? [])}:${object.kind}:${object.primitive ?? ''}:${object.assetId ?? ''}:${object.color}:${object.id === selected}:${palette.selection}:${palette.lightHelper}:${palette.cameraHelper}`;
         if (node.userData.signature !== signature || node.userData.meshData !== object.mesh) {
           node.userData.signature = signature;
           node.userData.meshData = object.mesh;
@@ -252,6 +255,40 @@ export function BlenderViewport(props: Props) {
                   node?.add(gltf.scene.clone(true));
                 });
               }
+            }
+          } else if (object.kind === 'curve' && object.curve) {
+            // Unbevelled curve: sampled spline lines + control points.
+            for (const spline of object.curve.splines) {
+              const samples = sampleSpline(spline, object.curve.resolutionU);
+              const positions: number[] = [];
+              samples.forEach((sample, i) => {
+                const next = samples[i + 1] ?? (spline.cyclic ? samples[0] : undefined);
+                if (next) positions.push(...sample.co, ...next.co);
+              });
+              const lineGeometry = new Three.BufferGeometry();
+              lineGeometry.setAttribute('position', new Three.Float32BufferAttribute(positions, 3));
+              const line = new Three.LineSegments(
+                lineGeometry,
+                new Three.LineBasicMaterial({
+                  color: object.id === selected ? palette.selection : object.color,
+                }),
+              );
+              line.userData.blenderId = object.id;
+              node.add(line);
+              const pointGeometry = new Three.BufferGeometry();
+              pointGeometry.setAttribute(
+                'position',
+                new Three.Float32BufferAttribute(
+                  spline.points.flatMap((cp) => cp.co),
+                  3,
+                ),
+              );
+              node.add(
+                new Three.Points(
+                  pointGeometry,
+                  new Three.PointsMaterial({ color: palette.foreground, size: 0.06 }),
+                ),
+              );
             }
           } else if (object.kind === 'light') {
             const light = new Three.PointLight(object.color, 30);

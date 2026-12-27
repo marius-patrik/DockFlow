@@ -1,4 +1,5 @@
 import { evaluateTransform } from './evaluate-constraints';
+import { evaluateCurveMesh } from './evaluate-curve';
 import { evaluateModifiers } from './evaluate-modifiers';
 import { faceNormal } from './mesh-operators';
 import { primitiveMesh } from './primitive-mesh';
@@ -247,13 +248,16 @@ export function exportGltf(document: BlenderSceneDocument, name: string): string
   };
   const meshIndexByObject = new Map<string, number>();
   for (const object of document.objects) {
-    if (!object.mesh && (object.kind !== 'primitive' || !object.primitive)) continue;
-    const baseMesh = object.mesh ?? (object.primitive ? primitiveMesh(object.primitive) : null);
+    const curveMesh =
+      object.kind === 'curve' && object.curve ? evaluateCurveMesh(object.curve) : null;
+    if (!object.mesh && !curveMesh && (object.kind !== 'primitive' || !object.primitive)) continue;
+    const baseMesh =
+      object.mesh ?? curveMesh ?? (object.primitive ? primitiveMesh(object.primitive) : null);
     const geometry =
       baseMesh && (object.modifiers?.length ?? 0) > 0
         ? meshGeometry(evaluateModifiers(baseMesh, object.modifiers))
-        : object.mesh
-          ? meshGeometry(object.mesh)
+        : baseMesh
+          ? meshGeometry(baseMesh)
           : primitiveGeometry(object.primitive as PrimitiveKind);
     const posView = addBuffer(Buffer.from(new Float32Array(geometry.positions).buffer), 34962);
     const normView = addBuffer(Buffer.from(new Float32Array(geometry.normals).buffer), 34962);

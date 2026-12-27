@@ -106,7 +106,11 @@ export function defaultCurve(preset: CurvePreset): BlenderCurve {
           cyclic: false,
           order: 2,
           useEndpoint: true,
-          points: [point([-1, 0, 0], 'vector'), point([0, 0, 1], 'vector'), point([1, 0, 0], 'vector')],
+          points: [
+            point([-1, 0, 0], 'vector'),
+            point([0, 0, 1], 'vector'),
+            point([1, 0, 0], 'vector'),
+          ],
         },
       ];
       return base;
@@ -211,7 +215,12 @@ function polySamples(spline: BlenderSpline): CurveSample[] {
   if (!spline.cyclic && points.length > 0) {
     const last = points[points.length - 1] as BlenderCurvePoint;
     const prev = samples[samples.length - 1];
-    samples.push({ co: last.co, tangent: prev?.tangent ?? [1, 0, 0], radius: last.radius, tilt: last.tilt });
+    samples.push({
+      co: last.co,
+      tangent: prev?.tangent ?? [1, 0, 0],
+      radius: last.radius,
+      tilt: last.tilt,
+    });
   }
   return samples;
 }
@@ -234,7 +243,8 @@ function bsplineBasis(knots: number[], degree: number, count: number, u: number)
       const leftDenominator = (knots[i + d] as number) - (knots[i] as number);
       const rightDenominator = (knots[i + d + 1] as number) - (knots[i + 1] as number);
       let value = 0;
-      if (leftDenominator > 1e-12) value += ((u - (knots[i] as number)) / leftDenominator) * (basis[i] as number);
+      if (leftDenominator > 1e-12)
+        value += ((u - (knots[i] as number)) / leftDenominator) * (basis[i] as number);
       if (rightDenominator > 1e-12 && i + 1 < count) {
         value += (((knots[i + d + 1] as number) - u) / rightDenominator) * (basis[i + 1] as number);
       }
@@ -251,9 +261,7 @@ function nurbsSamples(spline: BlenderSpline, resolutionU: number): CurveSample[]
   const count = points.length;
   // Knot vector: clamped for endpoint interpolation, uniform otherwise;
   // cyclic wraps control points and uses uniform knots.
-  const control = spline.cyclic
-    ? [...points, ...points.slice(0, degree)]
-    : points;
+  const control = spline.cyclic ? [...points, ...points.slice(0, degree)] : points;
   const controlCount = control.length;
   const knots: number[] = [];
   if (spline.useEndpoint && !spline.cyclic) {
@@ -319,7 +327,9 @@ export function curveLength(curve: BlenderCurve): number {
       total += length(sub((samples[i] as CurveSample).co, (samples[i - 1] as CurveSample).co));
     }
     if (spline.cyclic && samples.length > 1) {
-      total += length(sub((samples[0] as CurveSample).co, (samples[samples.length - 1] as CurveSample).co));
+      total += length(
+        sub((samples[0] as CurveSample).co, (samples[samples.length - 1] as CurveSample).co),
+      );
     }
   }
   return total;
@@ -327,7 +337,11 @@ export function curveLength(curve: BlenderCurve): number {
 
 /** Parallel-transport frames (minimum twist) or Z-up frames, each
  * rotated by the sample tilt around the tangent. */
-function framesFor(samples: CurveSample[], twistMethod: BlenderCurve['twistMethod'], cyclic: boolean) {
+function framesFor(
+  samples: CurveSample[],
+  twistMethod: BlenderCurve['twistMethod'],
+  cyclic: boolean,
+) {
   const frames: Array<{ normal: Vec3; binormal: Vec3 }> = [];
   let normal: Vec3 = [0, 1, 0];
   const firstTangent = samples[0]?.tangent ?? [1, 0, 0];
@@ -443,8 +457,12 @@ function triangulatePolygon(polygon: Vec3[]): Array<[number, number, number]> {
   if (signedArea < 0) order.reverse();
   const cross2 = (a: [number, number], b: [number, number], c: [number, number]) =>
     (b[0] - a[0]) * (c[1] - a[1]) - (b[1] - a[1]) * (c[0] - a[0]);
-  const inside = (p: [number, number], a: [number, number], b: [number, number], c: [number, number]) =>
-    cross2(a, b, p) >= -1e-12 && cross2(b, c, p) >= -1e-12 && cross2(c, a, p) >= -1e-12;
+  const inside = (
+    p: [number, number],
+    a: [number, number],
+    b: [number, number],
+    c: [number, number],
+  ) => cross2(a, b, p) >= -1e-12 && cross2(b, c, p) >= -1e-12 && cross2(c, a, p) >= -1e-12;
   const triangles: Array<[number, number, number]> = [];
   let guard = order.length * order.length + 10;
   while (order.length > 3 && guard-- > 0) {
@@ -459,7 +477,10 @@ function triangulatePolygon(polygon: Vec3[]): Array<[number, number, number]> {
       if (cross2(a, b, c) <= 1e-12) continue;
       const blocked = order.some(
         (index) =>
-          index !== prev && index !== current && index !== next && inside(flat[index] as [number, number], a, b, c),
+          index !== prev &&
+          index !== current &&
+          index !== next &&
+          inside(flat[index] as [number, number], a, b, c),
       );
       if (blocked) continue;
       triangles.push([prev, current, next]);

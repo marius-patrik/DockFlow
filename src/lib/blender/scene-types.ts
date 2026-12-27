@@ -22,7 +22,6 @@ export interface BlenderMesh {
   shadeSmooth?: boolean;
 }
 
-
 /** Curve data (slice 7): splines evaluated server-side by
  * evaluate-curve.ts into a tube (bevel depth), an extruded filled
  * profile (extrude depth on a cyclic spline), or a viewport line. */

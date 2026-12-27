@@ -5,6 +5,13 @@ import { z } from 'zod';
 import { blenderScenes } from '../db/schema';
 import { defaultConstraint, evaluateTransform } from '../lib/blender/evaluate-constraints';
 import { defaultModifier, evaluateModifiers } from '../lib/blender/evaluate-modifiers';
+import {
+  applyCurveOperator,
+  type CurveOperator,
+  curveStatistics,
+  defaultCurve,
+  evaluateCurveMesh,
+} from '../lib/blender/evaluate-curve';
 import { exportGltf } from '../lib/blender/export-gltf';
 import { importGltfObjects } from '../lib/blender/import-gltf';
 import {
@@ -22,6 +29,7 @@ import {
   identityTransform,
 } from '../lib/blender/scene-types';
 import { assertWriteBaseCurrent } from './assert-write-base-current';
+import { curveInput, curveOperatorInput } from './blender-curve-input';
 import { meshOperatorInput } from './blender-mesh-operator-input';
 import { protectedProcedure, requireDb, t } from './procedure';
 
@@ -112,9 +120,10 @@ const constraintInput = z.object({
 const objectInput = z.object({
   id: z.string().min(1).max(100),
   name: z.string().trim().min(1).max(200),
-  kind: z.enum(['primitive', 'mesh', 'camera', 'light', 'empty']),
+  kind: z.enum(['primitive', 'mesh', 'curve', 'camera', 'light', 'empty']),
   primitive: z.enum(['cube', 'sphere', 'cylinder', 'cone', 'plane', 'torus']).optional(),
   mesh: meshInput.optional(),
+  curve: curveInput.optional(),
   assetId: z.string().max(100).optional(),
   parentId: z.string().max(100).nullable().optional(),
   transform: transformInput,
@@ -192,6 +201,7 @@ async function loadObject(userId: string, sceneId: number, objectId: string) {
 function baseMeshOf(object: BlenderObject) {
   if (object.mesh) return object.mesh;
   if (object.kind === 'primitive' && object.primitive) return primitiveMesh(object.primitive);
+  if (object.kind === 'curve' && object.curve) return evaluateCurveMesh(object.curve);
   return null;
 }
 
@@ -267,7 +277,8 @@ export const blenderRouter = t.router({
     .input(
       z.object({
         sceneId: z.number().int(),
-        kind: z.enum(['primitive', 'camera', 'light', 'empty']),
+        kind: z.enum(['primitive', 'curve', 'camera', 'light', 'empty']),
+        curvePreset: z.enum(['bezier', 'circle', 'nurbs', 'poly']).optional(),
         primitive: z.enum(['cube', 'sphere', 'cylinder', 'cone', 'plane', 'torus']).optional(),
         name: z.string().trim().min(1).max(200).optional(),
         transform: transformInput.optional(),
@@ -284,12 +295,15 @@ export const blenderRouter = t.router({
         input.name ??
         (input.kind === 'primitive'
           ? (input.primitive ?? 'cube').replace(/^./, (c) => c.toUpperCase())
-          : input.kind.replace(/^./, (c) => c.toUpperCase()));
+          : input.kind === 'curve'
+            ? (input.curvePreset ?? 'bezier').replace(/^./, (c) => c.toUpperCase())
+            : input.kind.replace(/^./, (c) => c.toUpperCase()));
       const object: BlenderObject = {
         id: randomUUID(),
         name: uniqueName(document, baseName),
         kind: input.kind,
         ...(input.kind === 'primitive' ? { primitive: input.primitive ?? 'cube' } : {}),
+        ...(input.kind === 'curve' ? { curve: defaultCurve(input.curvePreset ?? 'bezier') } : {}),
         transform: input.transform ?? identityTransform(),
         color: input.color ?? '#8a8f98',
         visible: true,
@@ -435,13 +449,10 @@ export const blenderRouter = t.router({
       const document = row.document as BlenderSceneDocument;
       const object = document.objects.find((o) => o.id === input.objectId);
       if (!object) throw new TRPCError({ code: 'NOT_FOUND', message: 'Object not found' });
-      const mesh =
-        object.mesh ??
-        (object.kind === 'primitive' && object.primitive ? primitiveMesh(object.primitive) : null);
+      const mesh = baseMeshOf(object);
       if (!mesh) throw new TRPCError({ code: 'BAD_REQUEST', message: 'Object has no mesh' });
       return meshStatistics(mesh);
     }),
-
   addModifier: protectedProcedure
     .input(
       z.object({
@@ -673,6 +684,86 @@ export const blenderRouter = t.router({
       object.constraints = stack;
       const saved = await saveDocument(ctx.session.user.id, input.sceneId, document);
       return { object, scene: saved };
+    }),
+  updateCurve: protectedProcedure
+    .input(
+      z.object({
+        sceneId: z.number().int(),
+        objectId: z.string().min(1).max(100),
+        curve: curveInput,
+      }),
+    )
+    .mutation(async ({ ctx, input }) => {
+      const { document, object } = await loadObject(
+        ctx.session.user.id,
+        input.sceneId,
+        input.objectId,
+      );
+      if (object.kind !== 'curve') {
+        throw new TRPCError({ code: 'BAD_REQUEST', message: 'Object is not a curve' });
+      }
+      object.curve = input.curve;
+      const saved = await saveDocument(ctx.session.user.id, input.sceneId, document);
+      return { object, scene: saved, statistics: curveStatistics(object.curve) };
+    }),
+  curveOperator: protectedProcedure
+    .input(
+      z.object({
+        sceneId: z.number().int(),
+        objectId: z.string().min(1).max(100),
+        operator: curveOperatorInput,
+      }),
+    )
+    .mutation(async ({ ctx, input }) => {
+      const { document, object } = await loadObject(
+        ctx.session.user.id,
+        input.sceneId,
+        input.objectId,
+      );
+      if (object.kind !== 'curve' || !object.curve) {
+        throw new TRPCError({ code: 'BAD_REQUEST', message: 'Object is not a curve' });
+      }
+      try {
+        object.curve = applyCurveOperator(object.curve, input.operator as CurveOperator);
+      } catch (error) {
+        throw new TRPCError({
+          code: 'BAD_REQUEST',
+          message: error instanceof Error ? error.message : 'Curve operator failed',
+        });
+      }
+      const saved = await saveDocument(ctx.session.user.id, input.sceneId, document);
+      return { object, scene: saved, statistics: curveStatistics(object.curve) };
+    }),
+  curveStatistics: protectedProcedure
+    .input(z.object({ sceneId: z.number().int(), objectId: z.string().min(1).max(100) }))
+    .query(async ({ ctx, input }) => {
+      const { object } = await loadObject(ctx.session.user.id, input.sceneId, input.objectId);
+      if (object.kind !== 'curve' || !object.curve) {
+        throw new TRPCError({ code: 'BAD_REQUEST', message: 'Object is not a curve' });
+      }
+      return curveStatistics(object.curve);
+    }),
+  convertToMesh: protectedProcedure
+    .input(z.object({ sceneId: z.number().int(), objectId: z.string().min(1).max(100) }))
+    .mutation(async ({ ctx, input }) => {
+      const { document, object } = await loadObject(
+        ctx.session.user.id,
+        input.sceneId,
+        input.objectId,
+      );
+      const mesh = baseMeshOf(object);
+      if (!mesh) {
+        throw new TRPCError({
+          code: 'BAD_REQUEST',
+          message: 'No evaluated mesh to convert (set bevel or extrude depth first)',
+        });
+      }
+      object.kind = 'mesh';
+      object.mesh = mesh;
+      delete object.curve;
+      delete object.primitive;
+      const saved = await saveDocument(ctx.session.user.id, input.sceneId, document);
+      return { object, scene: saved, statistics: meshStatistics(mesh) };
     }),
   evaluatedObject: protectedProcedure
     .input(z.object({ sceneId: z.number().int(), objectId: z.string().min(1).max(100) }))
