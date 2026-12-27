@@ -25,6 +25,7 @@ import {
 import { CurveProperties } from '@/components/blender/CurveProperties';
 import { EditModeSidebar } from '@/components/blender/EditModeSidebar';
 import { GeometryNodesProperties } from '@/components/blender/GeometryNodesProperties';
+import { GreasePencilProperties } from '@/components/blender/GreasePencilProperties';
 import { LatticeProperties } from '@/components/blender/LatticeProperties';
 import { MaterialProperties } from '@/components/blender/MaterialProperties';
 import { MetaballProperties } from '@/components/blender/MetaballProperties';
@@ -209,6 +210,7 @@ export function BlenderPanel() {
   const physicsOperator = useMutation(trpc.blender.physicsOperator.mutationOptions());
   const armatureOperator = useMutation(trpc.blender.armatureOperator.mutationOptions());
   const animationOperator = useMutation(trpc.blender.animationOperator.mutationOptions());
+  const greasePencilOperator = useMutation(trpc.blender.greasePencilOperator.mutationOptions());
   const [particleFrame, setParticleFrame] = useState(30);
   const materialUpdateTimer = useRef<number | null>(null);
 
@@ -1388,6 +1390,51 @@ export function BlenderPanel() {
                     ...(options?.settings ? { settings: options.settings as never } : {}),
                     ...(options?.driver ? { driver: options.driver as never } : {}),
                     ...(options?.shapeKey ? { shapeKey: options.shapeKey } : {}),
+                  }),
+                )
+              }
+            />
+          </div>
+        )}
+        {sceneId !== null && document && (
+          <div className="max-h-[45%] shrink-0 overflow-y-auto">
+            <GreasePencilProperties
+              document={document}
+              onOperator={(operator, options) =>
+                void runOperator(() =>
+                  greasePencilOperator.mutateAsync({
+                    sceneId,
+                    operator,
+                    ...(options?.greasePencilId ? { greasePencilId: options.greasePencilId } : {}),
+                    ...(options?.layerId ? { layerId: options.layerId } : {}),
+                    ...(options?.materialId ? { materialId: options.materialId } : {}),
+                    ...(options?.modifierId ? { modifierId: options.modifierId } : {}),
+                    ...(options?.effectId ? { effectId: options.effectId } : {}),
+                    ...(options?.name ? { name: options.name } : {}),
+                    ...(options?.preset ? { preset: options.preset } : {}),
+                    ...(options?.frame !== undefined ? { frame: options.frame } : {}),
+                    ...(options?.amount !== undefined ? { amount: options.amount } : {}),
+                    ...(options?.brush ? { brush: options.brush } : {}),
+                    ...(options?.sculptBrush ? { sculptBrush: options.sculptBrush } : {}),
+                    ...(options?.positions ? { positions: options.positions } : {}),
+                    ...(options?.pressures ? { pressures: options.pressures } : {}),
+                    ...(options?.position ? { position: options.position } : {}),
+                    ...(options?.radius !== undefined ? { radius: options.radius } : {}),
+                    ...(options?.strength !== undefined ? { strength: options.strength } : {}),
+                    ...(options?.color ? { color: options.color } : {}),
+                    ...(options?.blank !== undefined ? { blank: options.blank } : {}),
+                    ...(options?.keyframeType ? { keyframeType: options.keyframeType } : {}),
+                    ...(options?.modifierType ? { modifierType: options.modifierType } : {}),
+                    ...(options?.effectType ? { effectType: options.effectType } : {}),
+                    ...(options?.params ? { params: options.params } : {}),
+                    ...(options?.svg ? { svg: options.svg } : {}),
+                    ...(options?.layer ? { layer: options.layer as never } : {}),
+                    ...(options?.material ? { material: options.material as never } : {}),
+                    ...(options?.settings ? { settings: options.settings } : {}),
+                    ...(options?.onionSkinning
+                      ? { onionSkinning: options.onionSkinning as never }
+                      : {}),
+                    ...(options?.brushSettings ? { brushSettings: options.brushSettings } : {}),
                   }),
                 )
               }
