@@ -78,7 +78,7 @@ order.
 - [ ] **17** 3D 29 (25–28 merged, geometry nodes + particles/world)
 - [ ] **18** CAD 26 (21–25 merged: 481/237)
 - [ ] **19** PCB 37 (36 merged: 400/131, design-rule settings)
-- [ ] **20** Music 41 (40 built stacked: 338/150, lyrics depth)
+- [ ] **20** Music 42 (41 built stacked: 343/145, podcast depth)
 - [ ] **21** Video 29 (25–28 merged: 289/185, privacy/performance/hard-limits/server-pipeline)
 - [ ] **22** Image 28 (27 merged, §42 interactive surfaces,
       351 image tools; compound boxes 0/616 by convention)

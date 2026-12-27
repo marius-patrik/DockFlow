@@ -391,14 +391,14 @@
 
 - [x] Subscribe by RSS feed URL
 - [x] Podcast directory search (Podcast Index / Apple catalogue metadata)
-- [ ] Episode list with descriptions, chapters, transcripts where provided (slice 9: episode list + descriptions + progress; chapters/transcript URLs parsed and stored, viewer pending)
-- [ ] Auto-download new episodes, retention rules
-- [ ] Playback speed, silence trimming, voice boost for speech (slice 9: general speed/EQ/sleep controls apply to episodes; silence trimming + voice boost pending)
+- [x] Episode list with descriptions, chapters, transcripts where provided (slice 41: Podcasting 2.0 chapters JSON + SRT/VTT/JSON transcript viewer in Music → Podcasts depth section, click-to-seek)
+- [ ] Auto-download new episodes, retention rules (slice 41: checked retention + auto-download plans with named reasons, `music.podcastRetention/podcastAutoDownload`; download/delete transport via offline paths remains)
+- [x] Playback speed, silence trimming, voice boost for speech (slice 41: `speechPlaybackPlan` speed 0.5–3×, silence-trim threshold, voice-boost compressor/presence parameters in Podcasts depth section)
 - [x] Resume per episode, played/unplayed state
-- [ ] Sleep timer and queue for episodes (slice 9: sleep timer applies; episode queue pending)
-- [ ] Audiobook library (M4B chapters, bookmarks, speed)
+- [x] Sleep timer and queue for episodes (slice 41: episode queue plan resumes in-progress first with remaining time at speed; sleep timer slice 9)
+- [x] Audiobook library (M4B chapters, bookmarks, speed) (slice 41: `audiobookPlan` ffprobe/M4B chapters, validated bookmarks, progress + remaining at speed, `music.audiobookPlan`)
 - [x] Bookmark with note at timestamp
-- [ ] Transcript search and click-to-seek
+- [x] Transcript search and click-to-seek (slice 41: diacritics-folded search, hits seek the playing episode)
 - [x] OPML import/export subscriptions
 
 ## Radio & live streams
