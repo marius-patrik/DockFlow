@@ -4185,3 +4185,16 @@ Older entries: `docs/maintenance-log-archive.md`.
   gutter + change bars, minimap + slider, hover/suggest widgets);
   stock defaults alias the replaced derivations. Unit tests 8/8
   vscode-color-keys. Parity 345 -> 363 checked / 288 open.
+- 2026-12-27: VS Code next18 colour keys batch 5 (§29, plan
+  `docs/plans/vscode-color-keys-batch5.md`, stacked on next17): the
+  seven §29 keys with a live consumer get dedicated general theme vars
+  + registry entries + exact Dark Modern profile values — Monaco
+  find-toggle/peek/merge headers via palette fields replacing inline
+  derivations in build-monaco-widget-colors, and
+  titleBar.inactiveBackground via a general window-activity stamp
+  (html[data-window-active] from TitleBar focus/blur) painting
+  --titlebar-inactive-background; stock defaults alias the replaced
+  derivations. Remaining §29 keys (statusBar debugging/no-folder,
+  debugToolBar, testing icons, chart.line, contrastBorder) stay open
+  until their surfaces exist. Unit tests 9/9 vscode-color-keys,
+  i18n-parity 3/3. Parity 363 -> 370 checked / 281 open.
