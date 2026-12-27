@@ -3864,3 +3864,12 @@ Older entries: `docs/maintenance-log-archive.md`.
   Unit 9/9 new, video-smoke all ok incl. generated BDMV + DVD IFO
   fixtures. 1 parity box flipped (235 checked / 239 open); DVD menu
   program execution + physical-drive access annotated partial.
+- 2026-12-27 styling §M: account control size vars (11 `--account-*`
+  Shell vars: control height/gap, avatar size/radius/initials, name/
+  detail font sizes, chevron, bar avatar size/radius/initials; stock
+  defaults reproduce the former utility classes, collapsed-rail
+  geometry still wins, activity avatar stays circular; macOS/ChatGPT
+  circular avatar + VS Code tighter row as profile data both modes;
+  contract `docs/plans/styling-account-control.md`). STYLING-ENGINE
+  188 -> 189 done / 47 open. Unit tests 3/3 new + theme-stack green;
+  theme-drift only the 3 known pre-existing FAILs. Client-only.
