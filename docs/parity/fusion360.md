@@ -942,15 +942,15 @@ no per-instance attribution.
 
 ## 20. Verification
 
-- [ ] Fixture corpus: known parts (bracket, housing, gear, sheet-metal enclosure) with reference mass/volume/area/centroid
-- [ ] Mass-properties harness: computed vs reference within stated tolerance per fixture
-- [x] Sketch-solver harness: constraint sets solve to reference coordinates
-- [ ] STEP round-trip harness: export → re-import → volume/topology comparison
-- [ ] Feature-matrix harness: each §4 feature on canonical inputs, geometry asserted
-- [ ] Assembly harness: joint ranges and interference volumes asserted
-- [ ] Sheet-metal harness: flat-pattern dimensions vs hand-computed bend allowance
-- [ ] Simulation harness: cantilever beam deflection/stress vs analytic solution
-- [ ] CAM harness: toolpath bounds, stock-removal volume, no-gouge assertions
-- [ ] Drawing harness: view geometry + dimension values vs model parameters
-- [ ] Each box flipped only with a named verification (fixture/test/manual date)
-- [ ] Regression run on every kernel/solver change (server-side test suite)
+- [x] Fixture corpus: known parts (bracket, housing, gear, sheet-metal enclosure) with reference mass/volume/area/centroid — slice 18, `CAD_FIXTURES` analytic references, cad-smoke 2026-12-27
+- [x] Mass-properties harness: computed vs reference within stated tolerance per fixture — slice 18, `mass.<fixture>.*` checks (±0.1% bracket/housing/gear, ±1% sheet tray), cad-smoke exact on analytic fixtures
+- [x] Sketch-solver harness: constraint sets solve to reference coordinates — slice 18 named `sketch-solver.*` checks in the same report (cad-solver-smoke)
+- [x] STEP round-trip harness: export → re-import → volume/topology comparison — slice 18, `step.*` volume/area/bbox checks on the bracket fixture, cad-smoke exact
+- [x] Feature-matrix harness: each §4 feature on canonical inputs, geometry asserted — slice 18, 19 canonical kinds `feature-matrix.*` vs analytic volume, cad-smoke all exact
+- [x] Assembly harness: joint ranges and interference volumes asserted — slice 18, `assembly.*` joint clamping/motion-link/interference (analytic + kernel compound)
+- [x] Sheet-metal harness: flat-pattern dimensions vs hand-computed bend allowance — slice 18, `sheet-metal.*` allowance/deduction/blank/mass vs hand constants
+- [x] Simulation harness: cantilever beam deflection/stress vs analytic solution — slice 18, `simulation.*` PL³/3EI + Mc/I with stated voxel-locking band, reaction balance exact
+- [x] CAM harness: toolpath bounds, stock-removal volume, no-gouge assertions — slice 18, `cam.*` canonical face/pocket/contour/drill setup, zero gouge cells
+- [x] Drawing harness: view geometry + dimension values vs model parameters — slice 18, `drawing.*` driven dimension/view edges/hole callout vs model
+- [x] Each box flipped only with a named verification (fixture/test/manual date) — slice 18, every check carries id + tolerance + analytic source in the report
+- [x] Regression run on every kernel/solver change (server-side test suite) — slice 18, `cad.verificationRun` auto-MCP + cad-smoke in `scripts/verify.ts` smoke set + unit tests

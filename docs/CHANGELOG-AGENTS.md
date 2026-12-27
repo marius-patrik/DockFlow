@@ -2764,3 +2764,19 @@ Older entries: `docs/maintenance-log-archive.md`.
   procedures), panel Accessibility section, EN/CS/SK `cadA11y.*`
   strings, unit tests 13/13 + cad-smoke checks. 18 parity boxes
   flipped (335 checked / 385 open).
+- 2026-12-27: CAD slice 18 verification harness (§20 complete,
+  contract `docs/plans/cad-verification.md`, stacked on slice 17):
+  pure engine `src/lib/cad/verification.ts` — fixture corpus
+  (L-bracket, shelled housing, gear blank with bore, sheet-metal
+  tray) with analytic volume/area/centroid references and stated
+  tolerances, 19-kind feature matrix vs analytic volume, STEP
+  round-trip comparison, pure assembly (joint clamp/motion-link/
+  interference), sheet-metal (hand-computed bend allowance),
+  simulation (cantilever PL³/3EI + Mc/I, stated voxel band),
+  CAM (bounds/removal/no-gouge), drawing (dimension/view/hole
+  callout) and sketch-solver harnesses; `cad.verificationCatalogue/
+  Run` auto-MCP (kernel fixtures/matrix/STEP/assembly interference
+  when OCCT installed, pure checks always), panel Verification
+  section EN/CS/SK `cadVerify.*`, unit tests 7/7, cad-smoke
+  verification checks exact (229 ok). 11 parity boxes flipped
+  (346 checked / 374 open).

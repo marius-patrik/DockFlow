@@ -419,8 +419,12 @@ console, macros, batch), accessibility (announcements, accessible
 tree/timeline, colour-vision-safe colour maps, contrast check, alt
 text, reduced motion, large targets) + i18n core (locale
 number/date/plural/dimension formatting, EN/CS/SK terminology,
-keyboard help, diagnostics) —
-335/720 parity boxes, analytic verification in `scripts/cad-smoke.ts`.
+keyboard help, diagnostics), verification harness (fixture corpus
+with analytic mass references, 19-kind feature matrix, STEP
+round-trip, assembly/sheet-metal/simulation/CAM/drawing/sketch-solver
+harnesses with stated tolerances, panel Verification section,
+`cad.verification*` auto-MCP) —
+346/720 parity boxes, analytic verification in `scripts/cad-smoke.ts`.
 
 ### 5.16 3D Model (Blender parity) — slices 1–18 live
 715-item checklist in `docs/parity/blender.md`; plan + contract in
