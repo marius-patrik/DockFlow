@@ -1975,7 +1975,7 @@ export function applyTilingLayout(layout: TilingLayoutId, tileAllPanels = false)
       }
     }
   } else {
-    const tree = tilingSplitTree(layout, windows.length);
+    const tree = tilingSplitTree(layout, windows.length, mainCardRect());
     const slots: DockGroup[] = [gridGroups[0]];
     for (const slot of tree.slice(1)) {
       const reference = slots[slot.from ?? 0] ?? slots[0];

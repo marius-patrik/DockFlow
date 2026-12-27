@@ -113,6 +113,57 @@ describe('computeTilingRects', () => {
     expect(computeTilingRects('monocle', 2, area)).toEqual([area, area]);
     expect(computeTilingRects('grid', 0, area)).toEqual([]);
   });
+  test('main-bottom main on top, stack row below', () => {
+    const rects = computeTilingRects('main-bottom', 3, area, 0, 0.6);
+    expect(rects[0]).toEqual({ x: 0, y: 0, width: 1000, height: 480 });
+    expect(rects[1]).toEqual({ x: 0, y: 480, width: 500, height: 320 });
+    expect(rects[2]).toEqual({ x: 500, y: 480, width: 500, height: 320 });
+    expect(tilingSplitTree('main-bottom', 3)).toEqual([
+      {},
+      { from: 0, direction: 'below' },
+      { from: 1, direction: 'right' },
+    ]);
+  });
+  test('center-main centres main, sides alternate left/right', () => {
+    const rects = computeTilingRects('center-main', 5, area, 0, 0.5);
+    expect(rects[0]).toEqual({ x: 250, y: 0, width: 500, height: 800 });
+    expect(rects[1]).toEqual({ x: 0, y: 0, width: 250, height: 400 });
+    expect(rects[2]).toEqual({ x: 750, y: 0, width: 250, height: 400 });
+    expect(rects[3]).toEqual({ x: 0, y: 400, width: 250, height: 400 });
+    expect(rects[4]).toEqual({ x: 750, y: 400, width: 250, height: 400 });
+    expect(tilingSplitTree('center-main', 5)).toEqual([
+      {},
+      { from: 0, direction: 'left' },
+      { from: 0, direction: 'right' },
+      { from: 1, direction: 'below' },
+      { from: 2, direction: 'below' },
+    ]);
+    // Two windows degrade to main-stack (no empty side column).
+    expect(computeTilingRects('center-main', 2, area, 0, 0.5)[0].width).toBe(500);
+  });
+  test('bsp balances halves and tree mirrors rects', () => {
+    const rects = computeTilingRects('bsp', 4, area);
+    expect(rects).toEqual([
+      { x: 0, y: 0, width: 500, height: 400 },
+      { x: 0, y: 400, width: 500, height: 400 },
+      { x: 500, y: 0, width: 500, height: 400 },
+      { x: 500, y: 400, width: 500, height: 400 },
+    ]);
+    expect(tilingSplitTree('bsp', 4, area)).toEqual([
+      {},
+      { from: 0, direction: 'below' },
+      { from: 0, direction: 'right' },
+      { from: 2, direction: 'below' },
+    ]);
+    // Tall area splits vertically first; counts stay covered, no overlap.
+    const tall = { x: 0, y: 0, width: 400, height: 1000 };
+    const five = computeTilingRects('bsp', 5, tall, 8);
+    expect(five).toHaveLength(5);
+    expect(tilingSplitTree('bsp', 5, tall)[3]).toEqual({ from: 0, direction: 'below' });
+    const areaSum = five.reduce((sum, rect) => sum + rect.width * rect.height, 0);
+    expect(areaSum).toBeLessThan(tall.width * tall.height);
+    expect(areaSum).toBeGreaterThan(tall.width * tall.height * 0.9);
+  });
   test('split tree mirrors shapes', () => {
     expect(tilingSplitTree('main-stack', 3)).toEqual([
       {},
