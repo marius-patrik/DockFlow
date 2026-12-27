@@ -175,6 +175,7 @@ import { createCadExportRouter } from './cad-export';
 import { cadDressUpRouter } from './cad-dress-up';
 import { cadHoleThreadRouter } from './cad-hole-thread';
 import { cadModifyRouter } from './cad-modify';
+import { cadSurfaceRouter } from './cad-surface';
 import { cadPatternRouter } from './cad-pattern';
 import { cadImportRouter } from './cad-import';
 import {
@@ -2587,6 +2588,8 @@ export const cadRouter = t.router({
   /** Patterns & mirror depth (§4): catalogue, resolution. */
   pattern: cadPatternRouter,
   modify: cadModifyRouter,
+  /** Surface depth (§5): catalogue, resolution, continuity analysis. */
+  surface: cadSurfaceRouter,
   /** Export breadth (§1): STEP/IGES/meshes, selection, batch, BOM,
    * parameters, sketch/flat DXF, CAM/simulation/drawing reports. */
   export: createCadExportRouter({

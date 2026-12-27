@@ -599,12 +599,75 @@ export interface CadSurfaceLoftFeature extends CadSolidFeatureBase {
   operation: CadBooleanOperation;
 }
 
-/** Patch: planar face filling a closed sketch profile at height `z`. */
+export type CadPatchEdgeCondition = 'free' | 'tangent' | 'curvature';
+export type CadRuledDirectionType = 'normal' | 'tangent' | 'sweep';
+export type CadSurfaceKeep = 'positive' | 'negative' | 'both';
+export type CadSurfaceExtensionType = 'natural' | 'linear';
+
+/** Surface sweep: profile sketch swept along a 3D path as a sheet. */
+export interface CadSurfaceSweepFeature extends CadSolidFeatureBase {
+  kind: 'surfaceSweep';
+  sketchId: string;
+  path: Array<[number, number, number]>;
+  /** Guide rails: profile scale at path end relative to start. */
+  railScale?: number | undefined;
+  operation: CadBooleanOperation;
+}
+
+/**
+ * Patch: face filling a closed sketch profile at height `z`.
+ * Guide points dome the patch through an internal section;
+ * edgeCondition records the boundary continuity intent (§5).
+ */
 export interface CadPatchFeature extends CadSolidFeatureBase {
   kind: 'patch';
   sketchId: string;
   z: number;
+  edgeCondition?: CadPatchEdgeCondition | undefined;
+  guidePoints?: Array<[number, number, number]> | undefined;
   operation: CadBooleanOperation;
+}
+
+/** Ruled surface between two section sketches (§5). */
+export interface CadRuledSurfaceFeature extends CadSolidFeatureBase {
+  kind: 'ruledSurface';
+  sections: Array<{ sketchId: string; z: number; scale?: number | undefined }>;
+  directionType?: CadRuledDirectionType | undefined;
+  operation: CadBooleanOperation;
+}
+
+/** Trim the sheet body by an origin plane, keeping one/both sides. */
+export interface CadTrimSurfaceFeature extends CadSolidFeatureBase {
+  kind: 'trimSurface';
+  plane: 'XY' | 'XZ' | 'YZ';
+  offset: number;
+  keep?: CadSurfaceKeep | undefined;
+}
+
+/** Extend the sheet boundary by `distance` (§5). */
+export interface CadExtendSurfaceFeature extends CadSolidFeatureBase {
+  kind: 'extendSurface';
+  distance: number;
+  extensionType?: CadSurfaceExtensionType | undefined;
+}
+
+/** Fillet shared edges of a stitched sheet body (§5). */
+export interface CadSurfaceFilletFeature extends CadSolidFeatureBase {
+  kind: 'surfaceFillet';
+  radius: number;
+}
+
+/** Chamfer shared edges of a stitched sheet body (§5). */
+export interface CadSurfaceChamferFeature extends CadSolidFeatureBase {
+  kind: 'surfaceChamfer';
+  distance: number;
+}
+
+/** Split the sheet body by an origin plane, both sides kept. */
+export interface CadSplitSurfaceFeature extends CadSolidFeatureBase {
+  kind: 'splitSurface';
+  plane: 'XY' | 'XZ' | 'YZ';
+  offset: number;
 }
 
 export interface CadOffsetSurfaceFeature extends CadSolidFeatureBase {
@@ -829,7 +892,14 @@ export type CadSolidFeature =
   | CadSurfaceExtrudeFeature
   | CadSurfaceRevolveFeature
   | CadSurfaceLoftFeature
+  | CadSurfaceSweepFeature
   | CadPatchFeature
+  | CadRuledSurfaceFeature
+  | CadTrimSurfaceFeature
+  | CadExtendSurfaceFeature
+  | CadSurfaceFilletFeature
+  | CadSurfaceChamferFeature
+  | CadSplitSurfaceFeature
   | CadOffsetSurfaceFeature
   | CadReverseNormalFeature
   | CadStitchFeature

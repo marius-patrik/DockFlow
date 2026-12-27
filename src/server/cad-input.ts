@@ -484,10 +484,50 @@ const featureInput = z.discriminatedUnion('kind', [
   }),
   z.object({
     ...solidBase,
+    kind: z.literal('surfaceSweep'),
+    sketchId: featureId,
+    path: z.array(vec3).min(2).max(512),
+    railScale: num.optional(),
+    operation,
+  }),
+  z.object({
+    ...solidBase,
     kind: z.literal('patch'),
     sketchId: featureId,
     z: num,
+    edgeCondition: z.enum(['free', 'tangent', 'curvature']).optional(),
+    guidePoints: z.array(vec3).max(512).optional(),
     operation,
+  }),
+  z.object({
+    ...solidBase,
+    kind: z.literal('ruledSurface'),
+    sections: z
+      .array(z.object({ sketchId: featureId, z: num, scale: num.optional() }))
+      .length(2),
+    directionType: z.enum(['normal', 'tangent', 'sweep']).optional(),
+    operation,
+  }),
+  z.object({
+    ...solidBase,
+    kind: z.literal('trimSurface'),
+    plane: z.enum(['XY', 'XZ', 'YZ']),
+    offset: num,
+    keep: z.enum(['positive', 'negative', 'both']).optional(),
+  }),
+  z.object({
+    ...solidBase,
+    kind: z.literal('extendSurface'),
+    distance: num,
+    extensionType: z.enum(['natural', 'linear']).optional(),
+  }),
+  z.object({ ...solidBase, kind: z.literal('surfaceFillet'), radius: num }),
+  z.object({ ...solidBase, kind: z.literal('surfaceChamfer'), distance: num }),
+  z.object({
+    ...solidBase,
+    kind: z.literal('splitSurface'),
+    plane: z.enum(['XY', 'XZ', 'YZ']),
+    offset: num,
   }),
   z.object({
     ...solidBase,

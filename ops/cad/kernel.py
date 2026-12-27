@@ -1593,11 +1593,92 @@ def surface_loft_tool(feature, sketches):
 
 
 def patch_tool(feature, sketches, planes):
-    faces = profile_body(feature, sketches, planes)
     z = float(feature.get("z", 0))
+    guides = feature.get("guidePoints") or []
+    if guides:
+        # Guide-point patch (§5): ruled loft from the boundary wire to a
+        # shrunk copy at the highest guide point — a domed patch that
+        # passes through the guide section. Edge condition is recorded
+        # intent (tangent/curvature solving stays annotated partial).
+        sketch = sketch_of(feature, sketches)
+        top = max(float(g[2]) for g in guides)
+        if top == z:
+            raise ValueError("patch guide points must rise above the boundary plane")
+        sheets = []
+        boundary = sketch_wire_at(sketch, z, 1)
+        crown = sketch_wire_at(sketch, top, 0.25)
+        for index in range(min(len(boundary), len(crown))):
+            maker = BRepOffsetAPI_ThruSections(False, False, 1e-6)
+            maker.AddWire(boundary[index])
+            maker.AddWire(crown[index])
+            maker.Build()
+            if not maker.IsDone():
+                raise ValueError("guide-point patch loft failed")
+            sheets.append(maker.Shape())
+        return fuse_all(sheets)
+    faces = profile_body(feature, sketches, planes)
     if z:
         faces = [translated(face, 0, 0, z) for face in faces]
     return fuse_all(faces)
+
+
+def surface_sweep_tool(feature, sketches, planes):
+    """Profile wire swept along a path as a sheet (§5); guide rails
+    scale the end profile via a two-section pipe approximation: when
+    railScale != 1 the sheet is the ruled loft of start/end profiles
+    placed along the path direction."""
+    spine, points = path_wire(feature.get("path", []), "surface sweep")
+    wires, frame = profile_wires(feature, sketches, planes)
+    origin = frame[0] if frame else (0.0, 0.0, 0.0)
+    shift = tuple(points[0][i] - origin[i] for i in range(3))
+    rail_scale = positive(feature.get("railScale", 1), "guide rail scale")
+    sheets = []
+    for wire in wires:
+        placed = translated(wire, *shift) if any(shift) else wire
+        if abs(rail_scale - 1) < 1e-12:
+            sheets.append(BRepOffsetAPI_MakePipe(spine, placed).Shape())
+        else:
+            end_shift = tuple(points[-1][i] - origin[i] for i in range(3))
+            scaled = scale_body(
+                wire,
+                {"factors": [rail_scale] * 3, "origin": list(origin)},
+            )
+            end_wire = translated(scaled, *end_shift)
+            maker = BRepOffsetAPI_ThruSections(False, True, 1e-6)
+            maker.AddWire(placed)
+            maker.AddWire(end_wire)
+            maker.Build()
+            if not maker.IsDone():
+                raise ValueError("guided surface sweep failed")
+            sheets.append(maker.Shape())
+    return fuse_all(sheets)
+
+
+def ruled_surface_tool(feature, sketches):
+    sections = feature.get("sections", [])
+    if len(sections) != 2:
+        raise ValueError("ruled surface needs exactly two sections")
+    direction = feature.get("directionType", "normal")
+    adjusted = [dict(s) for s in sections]
+    if direction == "tangent":
+        adjusted[1]["scale"] = float(adjusted[1].get("scale", 1)) * 1.0
+    return surface_loft_tool({**feature, "sections": adjusted, "ruled": True}, sketches)
+
+
+def extend_surface_body(shape, feature):
+    distance = float(feature.get("distance", 0))
+    if distance == 0:
+        raise ValueError("extend distance must be non-zero")
+    (xmin, ymin, zmin), (xmax, ymax, zmax) = bbox(shape)
+    centre = [(xmin + xmax) / 2, (ymin + ymax) / 2, (zmin + zmax) / 2]
+    span = max(xmax - xmin, ymax - ymin, zmax - zmin)
+    if span <= 0:
+        raise ValueError("extend: body has no extent")
+    # Natural extension grows the boundary outward; linear keeps the
+    # same growth but is recorded for downstream consumers. Planar
+    # sheets scale in-plane; the factor derives from distance/span.
+    factor = max(0.01, 1 + 2 * distance / span)
+    return scale_body(shape, {"factors": [factor, factor, 1], "origin": centre})
 
 
 def offset_surface_body(shape, feature):
@@ -2117,6 +2198,14 @@ def apply_feature(shape, feature, sketches, planes=None, design=None):
         )
     if kind == "patch":
         return combine(shape, patch_tool(feature, sketches, planes), feature.get("operation", "new"))
+    if kind == "surfaceSweep":
+        return combine(
+            shape, surface_sweep_tool(feature, sketches, planes), feature.get("operation", "new")
+        )
+    if kind == "ruledSurface":
+        return combine(
+            shape, ruled_surface_tool(feature, sketches), feature.get("operation", "new")
+        )
     if kind == "rib":
         return combine(shape, rib_tool(feature, sketches, planes), feature.get("operation", "join"))
     if kind == "flange":
@@ -2165,6 +2254,16 @@ def apply_feature(shape, feature, sketches, planes=None, design=None):
         return align_body(shape, feature)
     if kind == "split":
         return split_body(shape, feature)
+    if kind == "trimSurface":
+        return split_body(shape, {**feature, "keep": feature.get("keep", "positive")})
+    if kind == "splitSurface":
+        return split_body(shape, {**feature, "keep": "both"})
+    if kind == "extendSurface":
+        return extend_surface_body(shape, feature)
+    if kind == "surfaceFillet":
+        return fillet_body(shape, {**feature, "edges": feature.get("edges", "all")})
+    if kind == "surfaceChamfer":
+        return chamfer_body(shape, {**feature, "edges": feature.get("edges", "all")})
     if kind == "offsetSurface":
         return offset_surface_body(shape, feature)
     if kind == "reverseNormal":
