@@ -5,7 +5,7 @@
  */
 import { readFileSync } from 'node:fs';
 import { buildMonacoTheme } from '../src/lib/build-monaco-theme';
-import { THEME_VARIABLES } from '../src/lib/theme';
+import { THEME_VARIABLES } from '../src/lib/theme-registry';
 
 let vars: Record<string, string> = {};
 // themeColorHex reads computed vars off <html>; stub the two globals it uses.

@@ -19,13 +19,11 @@ import { toast } from '@/components/ui/toast';
 import { updateSettingsValues, useSetting } from '@/lib/settings';
 import {
   parseThemeOverrides,
-  THEME_GROUPS,
-  THEME_PRESETS,
-  THEME_VARIABLES,
   type ThemeOverrides,
   type ThemeVariable,
   themeValue,
 } from '@/lib/theme';
+import { THEME_GROUPS, THEME_PRESETS, THEME_VARIABLES } from '@/lib/theme-registry';
 import { useAppStore } from '@/store/app-store';
 
 // Grouped once at module load instead of filtering all variables per group
