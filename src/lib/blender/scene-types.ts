@@ -5,7 +5,7 @@ export type Vec3 = [number, number, number];
 
 export type PrimitiveKind = 'cube' | 'sphere' | 'cylinder' | 'cone' | 'plane' | 'torus';
 export type BlenderObjectKind =
-  'primitive' | 'mesh' | 'curve' | 'metaball' | 'camera' | 'light' | 'empty';
+  'primitive' | 'mesh' | 'curve' | 'metaball' | 'text' | 'camera' | 'light' | 'empty';
 
 export interface BlenderTransform {
   position: Vec3;
@@ -91,6 +91,46 @@ export interface BlenderMetaballElement {
   size: Vec3;
   /** Negative elements subtract from the field. */
   negative: boolean;
+}
+
+export type TextAlignX = 'left' | 'center' | 'right' | 'justify';
+export type TextAlignY = 'top' | 'topBaseline' | 'middle' | 'bottomBaseline' | 'bottom';
+export type TextFillMode = 'both' | 'front' | 'back' | 'none';
+
+/** Text data (slice 9): body shaped server-side with HarfBuzz
+ * (illustrator-text shapeRun) into glyph outlines, laid out and
+ * extruded by evaluate-text.ts. The evaluated mesh is cached on
+ * object.mesh by the server on every text mutation, so the viewport,
+ * modifiers, convert-to-mesh and glTF export consume it like any
+ * other evaluated mesh; the text data stays the source of truth. */
+export interface BlenderText {
+  body: string;
+  fontFamily: string;
+  bold: boolean;
+  italic: boolean;
+  /** Cap-to-baseline scale: 1 em = size world units. */
+  size: number;
+  alignX: TextAlignX;
+  alignY: TextAlignY;
+  /** Advance multipliers (Blender spacing factors), 1 = font default. */
+  characterSpacing: number;
+  wordSpacing: number;
+  lineSpacing: number;
+  /** Italic shear: x += shear * y. */
+  shear: number;
+  /** Extrusion depth along local Z, centred. */
+  extrudeDepth: number;
+  bevelDepth: number;
+  bevelResolution: number;
+  /** Contour offset: positive fattens glyphs, negative thins them. */
+  offset: number;
+  /** Bezier flattening segments per curve segment. */
+  resolution: number;
+  fillMode: TextFillMode;
+  /** Wrap width in world units; 0 = no text box. */
+  textBoxWidth: number;
+  /** Curve object the text follows (text on curve), or null. */
+  followCurveId: string | null;
 }
 
 export interface BlenderMetaball {
@@ -196,6 +236,7 @@ export interface BlenderObject {
   mesh?: BlenderMesh;
   curve?: BlenderCurve;
   metaball?: BlenderMetaball;
+  text?: BlenderText;
   /** Imported glTF asset id for kind 'mesh'. */
   assetId?: string;
   parentId?: string | null;

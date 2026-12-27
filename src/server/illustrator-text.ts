@@ -111,9 +111,14 @@ interface LoadedFont {
   font: InstanceType<Hb['Font']>;
   upem: number;
 }
-async function loadFont(family: string, variations: Record<string, number>): Promise<LoadedFont> {
+async function loadFont(
+  family: string,
+  variations: Record<string, number>,
+  bold = false,
+  italic = false,
+): Promise<LoadedFont> {
   const hb = await loadHb();
-  const data = readFileSync(fontPath(family));
+  const data = readFileSync(fontPath(family, bold, italic));
   const blob = new hb.Blob(data.buffer.slice(data.byteOffset, data.byteOffset + data.byteLength));
   const face = new hb.Face(blob, 0);
   const font = new hb.Font(face);
@@ -127,8 +132,14 @@ export async function shapeRun(
   text: string,
   character: CharacterAttrs,
   paragraph?: ParagraphAttrs,
+  style?: { bold?: boolean; italic?: boolean },
 ): Promise<{ glyphs: ShapedGlyph[]; advance: number }> {
-  const { hb, font, upem } = await loadFont(character.fontFamily, character.variations);
+  const { hb, font, upem } = await loadFont(
+    character.fontFamily,
+    character.variations,
+    style?.bold,
+    style?.italic,
+  );
   const shaped =
     character.caps === 'all' || character.caps === 'small' ? text.toLocaleUpperCase() : text;
   const buffer = new hb.Buffer();

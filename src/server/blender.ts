@@ -12,6 +12,7 @@ import {
   evaluateCurveMesh,
 } from '../lib/blender/evaluate-curve';
 import { defaultMetaball, evaluateMetaballFamilyMesh } from '../lib/blender/evaluate-metaball';
+import { defaultText } from '../lib/blender/evaluate-text';
 import { defaultModifier, evaluateModifiers } from '../lib/blender/evaluate-modifiers';
 import { exportGltf } from '../lib/blender/export-gltf';
 import { importGltfObjects } from '../lib/blender/import-gltf';
@@ -35,6 +36,8 @@ import { meshOperatorInput } from './blender-mesh-operator-input';
 import { metaballProcedures } from './blender-metaball';
 import { metaballElementTypeInput, metaballInput } from './blender-metaball-input';
 import { loadObject, loadScene, saveDocument, toClient, uniqueName } from './blender-scene-store';
+import { refreshAllTextMeshes, refreshTextMesh, textProcedures } from './blender-text';
+import { textInput } from './blender-text-input';
 import { protectedProcedure, requireDb, t } from './procedure';
 
 /** Blender editor scenes + operators (docs/plans/blender-editor.md).
@@ -124,11 +127,12 @@ const constraintInput = z.object({
 const objectInput = z.object({
   id: z.string().min(1).max(100),
   name: z.string().trim().min(1).max(200),
-  kind: z.enum(['primitive', 'mesh', 'curve', 'metaball', 'camera', 'light', 'empty']),
+  kind: z.enum(['primitive', 'mesh', 'curve', 'metaball', 'text', 'camera', 'light', 'empty']),
   primitive: z.enum(['cube', 'sphere', 'cylinder', 'cone', 'plane', 'torus']).optional(),
   mesh: meshInput.optional(),
   curve: curveInput.optional(),
   metaball: metaballInput.optional(),
+  text: textInput.optional(),
   assetId: z.string().max(100).optional(),
   parentId: z.string().max(100).nullable().optional(),
   transform: transformInput,
@@ -205,6 +209,7 @@ export const blenderRouter = t.router({
       }),
     )
     .mutation(async ({ ctx, input }) => {
+      await refreshAllTextMeshes(input.document as BlenderSceneDocument);
       const current = await loadScene(ctx.session.user.id, input.id);
       if (input.baseUpdatedAt) assertWriteBaseCurrent(input.baseUpdatedAt, current.updatedAt);
       const db = requireDb();
@@ -235,7 +240,7 @@ export const blenderRouter = t.router({
     .input(
       z.object({
         sceneId: z.number().int(),
-        kind: z.enum(['primitive', 'curve', 'metaball', 'camera', 'light', 'empty']),
+        kind: z.enum(['primitive', 'curve', 'metaball', 'text', 'camera', 'light', 'empty']),
         metaballPreset: metaballElementTypeInput.optional(),
         curvePreset: z.enum(['bezier', 'circle', 'nurbs', 'poly']).optional(),
         primitive: z.enum(['cube', 'sphere', 'cylinder', 'cone', 'plane', 'torus']).optional(),
@@ -258,7 +263,9 @@ export const blenderRouter = t.router({
             ? (input.curvePreset ?? 'bezier').replace(/^./, (c) => c.toUpperCase())
             : input.kind === 'metaball'
               ? 'Mball'
-              : input.kind.replace(/^./, (c) => c.toUpperCase()));
+              : input.kind === 'text'
+                ? 'Text'
+                : input.kind.replace(/^./, (c) => c.toUpperCase()));
       const object: BlenderObject = {
         id: randomUUID(),
         name: uniqueName(document, baseName),
@@ -268,11 +275,13 @@ export const blenderRouter = t.router({
         ...(input.kind === 'metaball'
           ? { metaball: defaultMetaball(input.metaballPreset ?? 'ball') }
           : {}),
+        ...(input.kind === 'text' ? { text: defaultText() } : {}),
         transform: input.transform ?? identityTransform(),
         color: input.color ?? '#8a8f98',
         visible: true,
       };
       document.objects.push(object);
+      await refreshTextMesh(document, object);
       const saved = await saveDocument(ctx.session.user.id, input.sceneId, document);
       return { object, scene: saved };
     }),
@@ -727,6 +736,7 @@ export const blenderRouter = t.router({
       object.mesh = mesh;
       delete object.curve;
       delete object.metaball;
+      delete object.text;
       delete object.primitive;
       const saved = await saveDocument(ctx.session.user.id, input.sceneId, document);
       return { object, scene: saved, statistics: meshStatistics(mesh) };
@@ -749,6 +759,7 @@ export const blenderRouter = t.router({
       };
     }),
   ...metaballProcedures,
+  ...textProcedures,
   exportGltf: protectedProcedure
     .input(z.object({ sceneId: z.number().int() }))
     .query(async ({ ctx, input }) => {
