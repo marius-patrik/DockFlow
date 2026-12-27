@@ -1116,3 +1116,5 @@ medians (`scripts/latency-check.ts`, 4x regression gate).
   `host-switcher` shell element (status bar first, layout v7
   migration) + manage dialog. Next slices route Explorer/git/repos/
   watch/DB/document/music/video/ACP through run-on-host.
+
+- 2026-12-27 Video slice 2: ABR ladder + master playlist, burn-in, deinterlace/adjustments server filter chain (options in cache key), audio-track switch, snapshot/storyboard endpoints, quality/chapters/effects toolbar menus. Smoke extended.
