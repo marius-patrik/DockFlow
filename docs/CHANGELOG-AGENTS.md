@@ -878,3 +878,10 @@ Older entries: `docs/maintenance-log-archive.md`.
   (`withShellRegionVisible` pure helper); shell-layout v8 migration,
   VS Code profile titlebar placement, `applyShellLayout` moved to
   `src/lib/apply-shell-layout.ts` (one function per file, no cycle).
+
+- UX phase 6 (2026-12-27): shortcut conflict resolution — rebinding
+  to a taken binding offers Replace (unbind conflicts), Swap (single
+  conflict), Press different keys, or Cancel; commands sharing a
+  binding carry an "Also bound to …" marker in Settings →
+  Keybindings. Pure logic in `src/lib/keybinding-conflict/`,
+  contract `docs/plans/ux-phase6.md`.
