@@ -1573,6 +1573,30 @@ check(
     kicadTools.some((tool) => tool.name === 'dockflow_kicad_schematicChecks_updateErcSettings'),
 );
 
+// Slice 31: board synchronisation + MCP.
+const sync31 = await import('../src/lib/kicad/board-sync');
+const schematic31 = structuredClone(schematic);
+const board31 = boardFromSchematic(schematic31);
+const plan31 = sync31.planForwardAnnotation(board31, schematic31, { matchBy: 'path' });
+const renamed31 = structuredClone(schematic31);
+const first31 = renamed31.symbols.find((symbol) => symbol.footprint);
+if (first31) first31.reference = 'R31';
+const forward31 = sync31.applyForwardAnnotation(board31, renamed31, { matchBy: 'path' });
+const back31 = sync31.backAnnotate(forward31.board, schematic31);
+check(
+  'forward plan/apply by path + back-annotation (slice 31)',
+  plan31.added.length === 0 &&
+    forward31.board.footprints.some((fp) => fp.reference === 'R31') &&
+    back31.report.changed.some((change) => change.field === 'reference'),
+);
+check(
+  'MCP board sync tools projected (slice 31)',
+  kicadTools.some((tool) => tool.name === 'dockflow_kicad_boardSync_planForward') &&
+    kicadTools.some((tool) => tool.name === 'dockflow_kicad_boardSync_applyForward') &&
+    kicadTools.some((tool) => tool.name === 'dockflow_kicad_boardSync_backAnnotate') &&
+    kicadTools.some((tool) => tool.name === 'dockflow_kicad_boardSync_crossProbe'),
+);
+
 console.log(`  kicad tools total: ${kicadTools.length}`);
 
 console.log(`  tools: ${kicadTools.map((tool) => tool.name).join(', ')}`);
