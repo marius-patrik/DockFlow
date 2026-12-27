@@ -16,6 +16,12 @@ export const WHATS_NEW: WhatsNewEntry[] = [
   {
     date: '2026-12-27',
     title:
+      'More small forms explain themselves: creating a branch with no name, renaming a database table to nothing, and adding a video playlist with no name now show a named error and focus the field instead of a greyed-out button',
+    surface: 'Source Control / Database / Video',
+  },
+  {
+    date: '2026-12-27',
+    title:
       'Proper desktop windows: tiling layouts (columns, rows, grid, main + stack, spiral, monocle), floating windows with snap-to-edge preview, always-on-top, picture-in-picture and minimize, workspaces you can move windows between, and a window overview — all from the command palette or keyboard',
     surface: 'Window manager',
   },

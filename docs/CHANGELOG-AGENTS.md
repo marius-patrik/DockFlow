@@ -4397,3 +4397,10 @@ Older entries: `docs/maintenance-log-archive.md`.
   (tilingLayout/windowGap/mainStackRatio/windowSnapEnabled,
   theme-managed), --window-snap-*/--window-overview-* vars
   registered, i18n EN/CS/SK. No new dependency (Dockview native).
+
+- 2026-12-27: UX phase 50 form-error adoption wave 8
+  (docs/plans/ux-phase50.md): Source Control new branch,
+  Database rename table and Video new playlist get visible
+  labels + required markers, submit explains a blank name
+  (summary + inline + focus) instead of disabling; wiring
+  pins in form-adoption tests (11/11).

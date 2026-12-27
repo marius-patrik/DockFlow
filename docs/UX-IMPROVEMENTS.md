@@ -557,6 +557,11 @@ UX-fix screenshot sets (`profile-*.png`, `ux-*.png`, `toolbar-*.png`,
   paste-URI (blank/invalid explained, no silent no-op), Document
   create-style (visible label, missing capture explained) and
   Document new comment (visible label, blank explained); wiring
+  pins in form-adoption tests. Phase 50,
+  docs/plans/ux-phase50.md: adoption wave 8 — Source Control
+  new branch (blank Enter/click explained, one submit path),
+  Database rename table (visible label, blank explained) and
+  Video new playlist (visible label, blank explained); wiring
   pins in form-adoption tests.)
 - [x] **P0** Autocomplete/inputmode/autocapitalize correct per field
   (email, URL, code, search); paste never blocked. (Phase 29,
