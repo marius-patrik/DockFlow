@@ -205,7 +205,12 @@ export type WatchCommand =
   | { kind: 'pause' }
   | { kind: 'seek'; positionSec: number }
   | { kind: 'rate'; rate: number }
-  | { kind: 'title'; title: string; path?: string; durationSec?: number | null };
+  | {
+      kind: 'title';
+      title: string;
+      path?: string | undefined;
+      durationSec?: number | null | undefined;
+    };
 
 export function projectedWatchPosition(state: WatchState, nowMs: number): number {
   const elapsed = state.playing ? Math.max(0, (nowMs - state.updatedAtMs) / 1000) * state.rate : 0;

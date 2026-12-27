@@ -753,7 +753,9 @@ export function rawMaskAlpha(mask: RawMask, src: Float32Array, w: number, h: num
       bytes,
       w,
       h,
-      mask.kind === 'objects' ? 'object' : (mask.kind as (typeof aiKinds)[number]),
+      mask.kind === 'objects'
+        ? 'object'
+        : (mask.kind as Exclude<(typeof aiKinds)[number], 'objects'>),
       { x: mask.x0 ?? w / 2, y: mask.y0 ?? h / 2 },
     );
   }

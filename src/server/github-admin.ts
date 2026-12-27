@@ -198,7 +198,12 @@ export const githubAdminProcedures = {
           owner: input.owner,
           repo: input.repo,
           invitation_id: input.invitationId,
-          permissions: input.permission,
+          permissions:
+            input.permission === 'pull'
+              ? 'read'
+              : input.permission === 'push'
+                ? 'write'
+                : input.permission,
         }),
       );
       return { updated: true };
@@ -707,11 +712,12 @@ export const githubAdminProcedures = {
         );
         return { limit: null };
       }
+      const limit = input.limit;
       const { data } = await runGithub(() =>
         octokit.rest.interactions.setRestrictionsForRepo({
           owner: input.owner,
           repo: input.repo,
-          limit: input.limit,
+          limit,
           expiry: input.expiry,
         }),
       );

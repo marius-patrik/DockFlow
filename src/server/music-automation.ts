@@ -256,12 +256,13 @@ export const musicAutomationProcedures = {
           .filter((row): row is typeof musicTracks.$inferSelect => Boolean(row));
       } else if (input.query.trim()) {
         const { searchMusicLibrary } = await import('../lib/music-discovery');
+        const { toDiscoveryTrack } = await import('./music-discovery');
         const library = await db.select().from(musicTracks).where(eq(musicTracks.userId, userId));
-        const result = searchMusicLibrary(library, [], input.query, {
+        const result = searchMusicLibrary(library.map(toDiscoveryTrack), [], input.query, {
           types: ['track'],
           limit: input.limit,
         });
-        const ids = result.tracks.map((track) => track.id);
+        const ids = result.tracks.map((entry) => entry.track.id);
         const byId = new Map(library.map((row) => [row.id, row]));
         tracks = ids
           .map((id) => byId.get(id))

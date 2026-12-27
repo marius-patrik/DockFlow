@@ -1,10 +1,10 @@
 import sharp from 'sharp';
+import type { ImageLayer } from './image-core';
 import {
   applyGalleryFilterRaw,
   GALLERY_FILTER_IDS,
   type GalleryFilterId,
 } from './image-filter-gallery';
-import type { ImageLayer } from './image-core';
 
 /**
  * Image slice 4: retouch + classic filters (docs/plans/photoshop-editor.md
@@ -755,6 +755,8 @@ function filterRaw(src: Buffer, w: number, h: number, filter: FilterId, p: Filte
         }
       return out;
     }
+    default:
+      return src;
   }
 }
 

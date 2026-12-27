@@ -303,17 +303,17 @@ export const COMPOSITE_ORDER = [
 
 export interface StackLayerLike {
   name: string;
-  kind?: string;
+  kind?: string | undefined;
   visible: boolean;
   opacity: number;
   blendMode: string;
-  clipped?: boolean;
+  clipped?: boolean | undefined;
   groupId?: string | null | undefined;
-  maskPngBase64?: string | null;
+  maskPngBase64?: string | null | undefined;
   smartFilters?: unknown[] | undefined;
   adjustment?: unknown;
   fill?: unknown | undefined;
-  smartSourcePngBase64?: string;
+  smartSourcePngBase64?: string | undefined;
   rawSettings?: unknown;
 }
 
@@ -872,8 +872,8 @@ export function searchMenus(query: string, catalogue: MenuGroup[] = MENU_CATALOG
 
 export interface MenuCustomisationEntry {
   id: string;
-  hidden?: boolean;
-  color?: string | null;
+  hidden?: boolean | undefined;
+  color?: string | null | undefined;
 }
 
 /** Apply §22 menu customisation (hide + colour) over the catalogue. */

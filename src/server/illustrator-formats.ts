@@ -63,6 +63,7 @@ import {
   separations,
 } from '../lib/illustrator/prepress';
 import { exportSvg, importSvg } from '../lib/illustrator/svg';
+import { omitUndefined } from '../lib/omit-undefined';
 import { jsonObjectWithinBytes } from './bounded-json';
 import { protectedProcedure } from './procedure';
 
@@ -747,7 +748,7 @@ const printSettingsInput = z
     overprint: z.enum(['preserve', 'discard', 'simulate']).default('preserve'),
     flattener: z.enum(['high', 'medium', 'low']).default('high'),
   })
-  .default({});
+  .prefault({});
 
 export const illustratorFormatsProcedures = {
   /** Export PDF with a preset, marks/bleed, XMP (§26). */
@@ -1016,7 +1017,8 @@ export const illustratorFormatsProcedures = {
         shifts = converted.shifts;
       }
       if (input.bleed) doc = { ...doc, bleed: input.bleed };
-      if (input.metadata) doc = { ...doc, metadata: { ...doc.metadata, ...input.metadata } };
+      if (input.metadata)
+        doc = { ...doc, metadata: { ...doc.metadata, ...omitUndefined(input.metadata) } };
       return { document: doc, shifts, statistics: documentStatistics(doc), xmp: buildXmp(doc) };
     }),
 };

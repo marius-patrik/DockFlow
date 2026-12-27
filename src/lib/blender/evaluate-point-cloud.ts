@@ -267,8 +267,8 @@ export type PointCloudOperator =
   | { type: 'deletePoint'; index: number }
   | { type: 'duplicatePoint'; index: number; offset: Vec3 }
   | { type: 'movePoint'; index: number; co: Vec3 }
-  | { type: 'setRadius'; radius: number; index?: number }
-  | { type: 'setColor'; color: string; index?: number }
+  | { type: 'setRadius'; radius: number; index?: number | undefined }
+  | { type: 'setColor'; color: string; index?: number | undefined }
   | { type: 'translate'; offset: Vec3 }
   | { type: 'scale'; factor: number }
   | { type: 'scatter'; preset: PointCloudPreset; count: number; seed: number }

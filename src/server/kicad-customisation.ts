@@ -46,7 +46,7 @@ export const kicadCustomisationRouter = t.router({
         : PCB_COMMANDS,
     })),
   keymap: protectedProcedure
-    .input(z.object({ preset: presetInput, overrides: overridesInput }).default({}))
+    .input(z.object({ preset: presetInput, overrides: overridesInput }).prefault({}))
     .query(({ input }) => {
       const bindings = resolveKeymap(input.preset, input.overrides);
       return { preset: input.preset, bindings, conflicts: findKeymapConflicts(bindings) };

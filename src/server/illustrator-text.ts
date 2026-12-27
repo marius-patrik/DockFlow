@@ -301,8 +301,11 @@ export async function layoutTextNode(doc: VectorDocument, node: TextNode): Promi
         effect: node.pathEffect,
         flip: node.pathFlip,
         startOffset: node.pathStartOffset,
-        align:
-          paragraph.align === 'center' ? 'center' : paragraph.align === 'right' ? 'right' : 'left',
+        align: (paragraph.align === 'center'
+          ? 'center'
+          : paragraph.align === 'right'
+            ? 'right'
+            : 'left') as 'center' | 'right' | 'left',
       }),
     );
     return {

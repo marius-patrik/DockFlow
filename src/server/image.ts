@@ -100,12 +100,6 @@ import {
 } from '../lib/image-engine';
 import { searchFilters } from '../lib/image-filter-catalogue';
 import {
-  pluginLifecycle,
-  SCRIPT_API_AREAS,
-  scriptApiSummary,
-  searchScriptApi,
-} from '../lib/image-scripting';
-import {
   alignRects,
   brushDynamics,
   combineSelectionMask,
@@ -142,6 +136,12 @@ import {
   searchPresets,
   TUTORIALS,
 } from '../lib/image-presets';
+import {
+  pluginLifecycle,
+  SCRIPT_API_AREAS,
+  scriptApiSummary,
+  searchScriptApi,
+} from '../lib/image-scripting';
 import {
   adjacentKeyframeTime,
   cinemagraphPlan,
@@ -220,7 +220,6 @@ import {
   picturePackage,
   playAction,
 } from './image-automation';
-import { runImageScript, runPlugin, scriptApiProbe, verifyScriptApi } from './image-scripting';
 import {
   deleteCollaborationState,
   deleteVersionSnapshot,
@@ -334,6 +333,7 @@ import {
   verifyRawPanel,
   verifyRawPanels,
 } from './image-raw-verification';
+import { runImageScript, runPlugin, scriptApiProbe, verifyScriptApi } from './image-scripting';
 import {
   applyDataSet,
   docAtFrame,
@@ -4473,7 +4473,7 @@ export const imageRouter = t.router({
     )
     .mutation(async ({ ctx, input }) => {
       const state = await loadWorkspaceState(ctx.session.user.id);
-      return saveWorkspaceState(ctx.session.user.id, { ...state, ...input });
+      return saveWorkspaceState(ctx.session.user.id, { ...state, ...omitUndefined(input) });
     }),
   saveMenuCustomisation: protectedProcedure
     .input(
@@ -6053,8 +6053,7 @@ export const imageRouter = t.router({
           let action: Parameters<typeof pluginLifecycle>[1];
           if (input.op === 'install' || input.op === 'update') {
             const { plugin, errors } = validatePluginManifest(input.manifest);
-            if (!plugin)
-              throw new TRPCError({ code: 'BAD_REQUEST', message: errors.join('; ') });
+            if (!plugin) throw new TRPCError({ code: 'BAD_REQUEST', message: errors.join('; ') });
             action = { op: input.op, plugin };
           } else {
             if (!input.pluginId)

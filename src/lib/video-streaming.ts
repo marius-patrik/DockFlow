@@ -7,6 +7,8 @@
  * No I/O here.
  */
 
+import type { PartialUndefined } from './omit-undefined';
+
 // ------------------------------------------------------------- caching ----
 
 export interface CacheSettings {
@@ -29,7 +31,7 @@ const clamp = (value: unknown, min: number, max: number, fallback: number): numb
 };
 
 export function normalizeCacheSettings(
-  input: Partial<CacheSettings> | null | undefined,
+  input: PartialUndefined<CacheSettings> | null | undefined,
 ): CacheSettings {
   return {
     liveMs: clamp(input?.liveMs, 0, 60_000, DEFAULT_CACHE.liveMs),
@@ -59,7 +61,7 @@ export const DEFAULT_RECONNECT: ReconnectPolicy = {
 };
 
 export function normalizeReconnectPolicy(
-  input: Partial<ReconnectPolicy> | null | undefined,
+  input: PartialUndefined<ReconnectPolicy> | null | undefined,
 ): ReconnectPolicy {
   const baseDelayMs = clamp(input?.baseDelayMs, 100, 30_000, DEFAULT_RECONNECT.baseDelayMs);
   return {

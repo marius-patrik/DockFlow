@@ -211,7 +211,7 @@ export const musicLibraryProcedures = {
       const db = requireDb();
       const rows = await db
         .update(musicTracks)
-        .set(patch)
+        .set(patch as Partial<typeof musicTracks.$inferInsert>)
         .where(and(eq(musicTracks.userId, ctx.session.user.id), inArray(musicTracks.id, ids)))
         .returning();
       return { updated: rows.length, tracks: rows };

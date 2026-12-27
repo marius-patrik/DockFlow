@@ -147,8 +147,9 @@ export class LspSession {
     this.proc = proc;
     const connection = new LspConnection(
       (chunk) => {
-        proc.stdin.write(chunk);
-        void proc.stdin.flush();
+        const stdin = proc.stdin as { write: (data: string) => void; flush: () => Promise<void> };
+        stdin.write(chunk);
+        void stdin.flush();
       },
       (method, params) => this.onServerNotification(method, params),
       (method, params) => this.onServerRequest(method, params),

@@ -289,15 +289,11 @@ export async function workbookToXlsx(workbook: SheetWorkbook): Promise<Buffer> {
       for (const [colKey, data] of Object.entries(cols)) {
         const cell = ws.getCell(Number(rowKey) + 1, Number(colKey) + 1);
         if (data.f) {
-          cell.value = {
-            formula: data.f.startsWith('=') ? data.f.slice(1) : data.f,
-            result:
-              typeof data.v === 'number' ||
-              typeof data.v === 'string' ||
-              typeof data.v === 'boolean'
-                ? data.v
-                : undefined,
-          };
+          const formula = data.f.startsWith('=') ? data.f.slice(1) : data.f;
+          cell.value =
+            typeof data.v === 'number' || typeof data.v === 'string' || typeof data.v === 'boolean'
+              ? { formula, result: data.v }
+              : { formula };
         } else if (data.v !== undefined && data.v !== null) {
           cell.value = data.v;
         }

@@ -27,7 +27,7 @@ import { protectedProcedure, requireDb } from './procedure';
 
 type TrackRow = typeof musicTracks.$inferSelect;
 
-function toDiscoveryTrack(row: TrackRow): DiscoveryTrack {
+export function toDiscoveryTrack(row: TrackRow): DiscoveryTrack {
   return {
     id: row.id,
     title: row.title,

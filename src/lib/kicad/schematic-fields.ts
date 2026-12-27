@@ -123,11 +123,11 @@ export interface FieldEdit {
   /** Literal new value, or replacement template when `find` is set ($1, $&). */
   value: string;
   /** Regex to match inside the current value; absent means set literally. */
-  find?: string;
+  find?: string | undefined;
   /** Restrict to these references; absent means every symbol with the field scope. */
-  references?: string[];
+  references?: string[] | undefined;
   /** Only edit symbols whose grouping key matches (see groupSymbols). */
-  onlyWhere?: { field: string; value: string };
+  onlyWhere?: { field: string; value: string } | undefined;
 }
 
 export interface FieldChange {

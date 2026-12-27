@@ -140,9 +140,9 @@ function simplifyClosedRing(points: Vec[], tolerance: number): Vec[] {
 export interface PenAnchorInput {
   point: Vec;
   /** Drag vector from the anchor; absent/short = corner anchor. */
-  handle?: Vec;
+  handle?: Vec | undefined;
   /** Alt while dragging: break handle symmetry (corner with one handle). */
-  breakHandles?: boolean;
+  breakHandles?: boolean | undefined;
 }
 /** One pen anchor from a click (corner) or click-drag (smooth). */
 export function penAnchor(input: PenAnchorInput): Anchor {
@@ -796,9 +796,9 @@ export function knifeCut(node: VectorNode, cutPoints: Vec[], straight = false): 
 // --- Blob Brush / Eraser ---------------------------------------------------
 
 export interface StylusSample {
-  pressure?: number;
-  tiltX?: number;
-  tiltY?: number;
+  pressure?: number | undefined;
+  tiltX?: number | undefined;
+  tiltY?: number | undefined;
   rotation?: number | undefined;
 }
 /** Stylus nib radius factor from pressure/tilt/rotation input. */

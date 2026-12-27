@@ -1376,7 +1376,7 @@ export type CadCamGeometry =
   | { kind: 'circle'; cx: number; cy: number; radius: number }
   | { kind: 'polygon'; points: Array<[number, number]> }
   | { kind: 'points'; points: Array<[number, number]> }
-  | { kind: 'polyline'; points: Array<[number, number]>; closed?: boolean };
+  | { kind: 'polyline'; points: Array<[number, number]>; closed?: boolean | undefined };
 
 export interface CadCamOperation {
   id: string;

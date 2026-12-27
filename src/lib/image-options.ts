@@ -1532,7 +1532,7 @@ export interface MissingResource {
   kind: 'font' | 'link' | 'profile';
   name: string;
   /** suggested substitute/relink target/profile policy, if known */
-  suggestion?: string;
+  suggestion?: string | undefined;
 }
 
 export interface ResolutionDecision {

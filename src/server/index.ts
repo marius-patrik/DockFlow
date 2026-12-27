@@ -45,6 +45,7 @@ type SocketData =
       watchHost?: HostInfo | undefined;
       watchTimer?: ReturnType<typeof setInterval> | undefined;
       watchSnapshot?: WatchSnapshot | undefined;
+      watchSnapshot?: WatchSnapshot | undefined;
       terminal?: InstanceType<typeof Bun.Terminal> | undefined;
       proc?: ReturnType<typeof Bun.spawn> | undefined;
     }

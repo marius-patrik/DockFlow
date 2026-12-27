@@ -79,7 +79,11 @@ export const pageInput = {
 };
 export const bodyInput = z.string().max(65_536).default('');
 
-type OctoUser = { login?: string; avatar_url?: string } | Record<string, never> | null | undefined;
+type OctoUser =
+  | { login?: string | undefined; avatar_url?: string | undefined }
+  | Record<string, never>
+  | null
+  | undefined;
 export const mapUser = (user: OctoUser) =>
   user && 'login' in user && user.login
     ? { login: user.login, avatarUrl: user.avatar_url ?? '' }

@@ -73,7 +73,7 @@ export const kicadLibraryRouter = t.router({
   serializeFootprint: protectedProcedure
     .input(z.object({ footprint: footprintInput }))
     .mutation(({ input }) => ({
-      text: serializeFootprint({ ...input.footprint, preserved: [] } as FootprintDef),
+      text: serializeFootprint({ ...input.footprint, preserved: [] } as unknown as FootprintDef),
     })),
   parsePrettyLibrary: protectedProcedure
     .input(z.object({ files }))
@@ -82,7 +82,7 @@ export const kicadLibraryRouter = t.router({
     .input(z.object({ footprints: z.array(footprintInput).max(5000) }))
     .mutation(({ input }) => ({
       files: serializePrettyLibrary(
-        input.footprints.map((fp) => ({ ...fp, preserved: [] }) as FootprintDef),
+        input.footprints.map((fp) => ({ ...fp, preserved: [] }) as unknown as FootprintDef),
       ),
     })),
   parseDesignRules: protectedProcedure.input(z.object({ text })).mutation(({ input }) => {
@@ -134,7 +134,7 @@ export const kicadLibraryRouter = t.router({
       }),
     )
     .mutation(({ input }) => ({
-      text: serializeWorksheet(input as Parameters<typeof serializeWorksheet>[0]),
+      text: serializeWorksheet(input as unknown as Parameters<typeof serializeWorksheet>[0]),
     })),
   parseTitleBlock: protectedProcedure
     .input(z.object({ text }))
