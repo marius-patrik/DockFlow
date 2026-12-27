@@ -310,6 +310,8 @@ export const VSCODE_COMMAND_ALIASES: readonly CommandAlias[] = [
     category: 'Git',
     targetId: 'git.checkout-command',
   },
+  { id: 'git.stash', label: 'Stash', category: 'Git', targetId: 'git.stash-command' },
+  { id: 'git.merge', label: 'Merge Branch...', category: 'Git', targetId: 'git.merge-command' },
 ];
 
 export function registerVscodeCommandAliases(): () => void {

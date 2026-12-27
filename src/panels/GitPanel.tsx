@@ -87,6 +87,10 @@ export function GitPanel() {
   const [commitMessage, setCommitMessage] = useState('');
   const [newBranch, setNewBranch] = useState('');
   const [showNewBranch, setShowNewBranch] = useState(false);
+  const [showStash, setShowStash] = useState(false);
+  const [stashMessage, setStashMessage] = useState('');
+  const [stashUntracked, setStashUntracked] = useState(false);
+  const [showMerge, setShowMerge] = useState(false);
 
   const enabled = Boolean(session);
   const status = useQuery({ ...trpc.git.status.queryOptions(), enabled });
@@ -137,6 +141,28 @@ export function GitPanel() {
     },
     onError,
   });
+  const stashPush = useMutation(
+    trpc.git.stashPush.mutationOptions({
+      onSuccess: async (data) => {
+        setShowStash(false);
+        setStashMessage('');
+        toast.add({ title: 'Stash', description: data.output });
+        await invalidateGit();
+      },
+      onError,
+    }),
+  );
+  const stashPop = useMutation(trpc.git.stashPop.mutationOptions(remoteAction('Stash pop')));
+  const mergeBranch = useMutation(
+    trpc.git.merge.mutationOptions({
+      onSuccess: async (data) => {
+        setShowMerge(false);
+        toast.add({ title: `Merged ${data.branch}`, description: data.output });
+        await invalidateGit();
+      },
+      onError,
+    }),
+  );
   const fetchRemote = useMutation(trpc.git.fetch.mutationOptions(remoteAction('Fetched')));
   const pull = useMutation(trpc.git.pull.mutationOptions(remoteAction('Pulled')));
   const push = useMutation(trpc.git.push.mutationOptions(remoteAction('Pushed')));
@@ -358,6 +384,28 @@ export function GitPanel() {
             onSelect: openNewBranch,
           },
           {
+            id: 'git.stash',
+            label: t('contextBus.stashChanges', { defaultValue: 'Stash changes…' }),
+            icon: GitBranch,
+            separatorBefore: true,
+            disabled: !session,
+            onSelect: () => setShowStash(true),
+          },
+          {
+            id: 'git.stash-pop',
+            label: t('contextBus.stashPop', { defaultValue: 'Stash pop (latest)' }),
+            icon: GitBranch,
+            disabled: !session || stashPop.isPending,
+            onSelect: () => stashPop.mutate(undefined),
+          },
+          {
+            id: 'git.merge',
+            label: t('contextBus.mergeBranch', { defaultValue: 'Merge branch…' }),
+            icon: GitBranch,
+            disabled: !session,
+            onSelect: () => setShowMerge(true),
+          },
+          {
             id: 'git.stage-all',
             label: 'Stage all changes',
             separatorBefore: true,
@@ -570,6 +618,92 @@ export function GitPanel() {
               onClick={() => createBranch.mutate({ name: newBranch.trim() })}
             >
               Create &amp; checkout
+            </Button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
+      <Dialog open={showStash} onOpenChange={setShowStash}>
+        <DialogContent>
+          <DialogHeader>
+            <DialogTitle>
+              {t('contextBus.stashChanges', { defaultValue: 'Stash changes…' })}
+            </DialogTitle>
+          </DialogHeader>
+          <div className="grid gap-1.5">
+            <Label htmlFor="git-stash-message">
+              {t('contextBus.stashMessage', { defaultValue: 'Stash message (optional)' })}
+            </Label>
+            <Input
+              id="git-stash-message"
+              value={stashMessage}
+              onChange={(event) => setStashMessage(event.target.value)}
+              autoFocus
+              onKeyDown={(event) => {
+                if (event.key === 'Enter') {
+                  stashPush.mutate({
+                    message: stashMessage.trim() || undefined,
+                    includeUntracked: stashUntracked,
+                  });
+                }
+              }}
+            />
+            <label className="flex items-center gap-2 text-sm">
+              <input
+                type="checkbox"
+                checked={stashUntracked}
+                onChange={(event) => setStashUntracked(event.target.checked)}
+              />
+              {t('contextBus.stashIncludeUntracked', {
+                defaultValue: 'Include untracked files',
+              })}
+            </label>
+          </div>
+          <DialogFooter>
+            <Button variant="ghost" onClick={() => setShowStash(false)}>
+              {t('contextBus.cancel', { defaultValue: 'Cancel' })}
+            </Button>
+            <Button
+              disabled={stashPush.isPending}
+              onClick={() =>
+                stashPush.mutate({
+                  message: stashMessage.trim() || undefined,
+                  includeUntracked: stashUntracked,
+                })
+              }
+            >
+              {t('contextBus.stash', { defaultValue: 'Stash' })}
+            </Button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
+      <Dialog open={showMerge} onOpenChange={setShowMerge}>
+        <DialogContent>
+          <DialogHeader>
+            <DialogTitle>
+              {t('contextBus.mergeIntoCurrent', {
+                branch: gitData?.branch ?? '',
+                defaultValue: 'Merge into {{branch}}',
+              })}
+            </DialogTitle>
+          </DialogHeader>
+          <div className="grid gap-1">
+            {branchList
+              .filter((item) => !item.current)
+              .map((item) => (
+                <Button
+                  key={item.name}
+                  variant="ghost"
+                  className="justify-start"
+                  disabled={mergeBranch.isPending}
+                  onClick={() => mergeBranch.mutate({ branch: item.name })}
+                >
+                  <GitBranch className="size-4" /> {item.name}
+                </Button>
+              ))}
+          </div>
+          <DialogFooter>
+            <Button variant="ghost" onClick={() => setShowMerge(false)}>
+              {t('contextBus.cancel', { defaultValue: 'Cancel' })}
             </Button>
           </DialogFooter>
         </DialogContent>

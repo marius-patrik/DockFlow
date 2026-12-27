@@ -156,14 +156,14 @@ describe('command aliases', () => {
       'workbench.action.movePanelToSecondarySideBar',
       'git.branch',
       'git.checkout',
+      'git.stash',
+      'git.merge',
     ]) {
       expect(ids).toContain(id);
     }
     // No-handler commands are not faked.
     expect(ids).not.toContain('workbench.action.debug.start');
     expect(ids).not.toContain('workbench.view.extensions');
-    expect(ids).not.toContain('git.stash');
-    expect(ids).not.toContain('git.merge');
     expect(ids).not.toContain('workbench.action.showAllSymbols');
     expect(ids).not.toContain('workbench.action.files.openFolder');
   });

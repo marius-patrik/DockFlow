@@ -76,11 +76,9 @@ export const gitStashMergeProcedures = {
     }),
 
   /** Merge a branch into the current one; conflicts surface as errors. */
-  merge: hostProcedure
-    .input(z.object({ branch: branchInput }))
-    .mutation(async ({ ctx, input }) => {
-      const branch = validateBranchName(input.branch);
-      const output = (await gitArgv(ctx.session.user.id, ['merge', '--no-edit', branch])).trim();
-      return { branch, output: output || `Merged ${branch}` };
-    }),
+  merge: hostProcedure.input(z.object({ branch: branchInput })).mutation(async ({ ctx, input }) => {
+    const branch = validateBranchName(input.branch);
+    const output = (await gitArgv(ctx.session.user.id, ['merge', '--no-edit', branch])).trim();
+    return { branch, output: output || `Merged ${branch}` };
+  }),
 };

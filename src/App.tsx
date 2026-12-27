@@ -840,6 +840,8 @@ function DockflowShell() {
           ['git.push-command', 'Push', 'git.push'],
           ['git.branch-command', 'Create branch', 'git.new-branch'],
           ['git.checkout-command', 'Checkout branch', 'git.branches'],
+          ['git.stash-command', 'Stash changes', 'git.stash'],
+          ['git.merge-command', 'Merge branch', 'git.merge'],
         ] as const
       ).map(([id, label, actionId]) =>
         registerCommand({
