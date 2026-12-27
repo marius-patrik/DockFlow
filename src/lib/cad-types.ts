@@ -840,11 +840,144 @@ export interface CadDesign {
   appearanceFollowsMaterial?: boolean;
   decals?: CadDecal[];
   canvases?: CadCanvas[];
+  /** Simulation studies (parity §11), multiple per design. */
+  simulationStudies?: CadSimulationStudy[];
   features: CadFeature[];
   componentDefinitions?: CadComponentDefinition[];
   components?: CadComponentInstance[];
   joints?: CadJoint[];
   motionLinks?: CadMotionLink[];
+}
+
+/** Simulation (parity §11): voxel hex-8 FEA studies on the body. */
+export type CadSimulationStudyType =
+  | 'static'
+  | 'nonlinear'
+  | 'modal'
+  | 'thermal'
+  | 'thermal-transient'
+  | 'thermal-stress'
+  | 'buckling'
+  | 'fatigue'
+  | 'shape-optimisation';
+
+export interface CadSimulationSelector {
+  kind: 'face' | 'sphere' | 'all';
+  /** Face axis 0=x 1=y 2=z (kind=face). */
+  axis?: number;
+  side?: 'min' | 'max';
+  centre?: [number, number, number];
+  radius?: number;
+}
+
+export interface CadSimulationLoad {
+  id: string;
+  kind:
+    | 'force'
+    | 'pressure'
+    | 'moment'
+    | 'gravity'
+    | 'remote-force'
+    | 'bearing'
+    | 'temperature'
+    | 'heat-flux'
+    | 'heat-source';
+  selector: CadSimulationSelector;
+  /** Force N / moment N·mm / gravity m/s² vector. */
+  vector?: [number, number, number];
+  /** Pressure MPa / temperature °C / heat W. */
+  magnitude?: number;
+}
+
+export interface CadSimulationConstraint {
+  id: string;
+  kind: 'fixed' | 'pinned' | 'frictionless' | 'prescribed';
+  selector: CadSimulationSelector;
+  displacement?: [number, number, number];
+}
+
+export interface CadSimulationStudy {
+  id: string;
+  name: string;
+  type: CadSimulationStudyType;
+  /** Defaults to the body material (§10). */
+  materialId?: string;
+  /** Elements along the longest bbox axis (2–14). */
+  divisions?: number;
+  loads?: CadSimulationLoad[];
+  constraints?: CadSimulationConstraint[];
+  contacts?: Array<{
+    id: string;
+    kind: 'bonded' | 'separation' | 'sliding' | 'shrink-fit';
+    a: CadSimulationSelector;
+    b: CadSimulationSelector;
+  }>;
+  connectors?: Array<{
+    id: string;
+    kind: 'bolt' | 'pin' | 'spring' | 'rigid-link';
+    a: CadSimulationSelector;
+    b: CadSimulationSelector;
+    stiffness?: number;
+  }>;
+  /** Simplification: feature ids suppressed for this study's recompute. */
+  suppressFeatureIds?: string[];
+  ambientC?: number;
+  timeSteps?: number;
+  durationS?: number;
+  cycles?: number;
+  massTargetFraction?: number;
+  preserveSelectors?: CadSimulationSelector[];
+  deformedScale?: number;
+}
+
+export interface CadSimulationResult {
+  studyId: string;
+  type: CadSimulationStudyType;
+  materialId: string;
+  mesh: {
+    elements: number;
+    nodes: number;
+    elementSizeMm: [number, number, number];
+    maxAspectRatio: number;
+    jacobianWarnings: number;
+    volumeMm3: number;
+  };
+  warnings: string[];
+  nodePositions: number[];
+  elementCentres: number[];
+  displacements?: number[];
+  displacementMagnitude?: number[];
+  maxDisplacementMm?: number;
+  vonMisesMpa?: number[];
+  maxVonMisesMpa?: number;
+  principalMpa?: Array<[number, number, number]>;
+  maxPrincipalMpa?: number;
+  maxStrain?: number;
+  safetyFactor?: number[];
+  minSafetyFactor?: number;
+  reactionsN?: [number, number, number];
+  solver?: { iterations: number; residual: number };
+  deformedPositions?: number[];
+  temperatures?: number[];
+  maxTemperatureC?: number;
+  minTemperatureC?: number;
+  heatFluxWPerMm2?: number;
+  temperatureHistory?: Array<{ timeS: number; maxC: number; meanC: number }>;
+  modalFrequenciesHz?: number[];
+  modeShape?: number[];
+  bucklingLoadFactor?: number | null;
+  fatigue?: {
+    stressAmplitudeMpa: number;
+    lifeCycles: number | null;
+    damageAtCycles: number;
+    enduranceLimitMpa: number;
+  };
+  optimisation?: {
+    densities: number[];
+    massFraction: number;
+    massSavingPercent: number;
+    targetFraction: number;
+  };
 }
 
 export interface CadMassProperties {
