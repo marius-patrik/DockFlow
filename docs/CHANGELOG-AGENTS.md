@@ -1564,3 +1564,9 @@ Older entries: `docs/maintenance-log-archive.md`.
 - 2026-12-27 code quality: `ChatPanel.tsx` split 910 → 364 lines;
   conversations sidebar, contributions hook, dialogs and empty state
   extracted to `src/components/chat/*`, behaviour identical.
+- 2026-12-27 music slice 12: automix/harmonic mixing — transition
+  scoring (Camelot relation, folded BPM, energy arc, loudness) +
+  crossfade plan, greedy set builder with artist spacing, harmonic-next
+  ranking, seeded smart shuffle; `music.automixPlan/harmonicNext/
+  automixSavePlaylist` auto-MCP, Automix view, EN/CS/SK. Parity
+  97→100 checked / 388 open.

@@ -1,6 +1,20 @@
 # Plan + contract: Music app (Spotify + Apple Music parity, personal files)
 
-Status: slice 11 (server audio analysis) implemented 2026-12-27:
+Status: slice 12 (automix / harmonic mixing) implemented 2026-12-27:
+transition scoring over slice-11 analysis (Camelot key relation incl.
+relative/adjacent/energy-boost/mood-shift, BPM folded for half/double
+time, energy-arc fit, loudness step) with a crossfade plan per pair
+(2/5/8/12s, equal-power/s-curve/linear, tempo adjust within +/-8%,
+intro/outro-silence-aware start), greedy set ordering from a seed with
+artist spacing and build/peak/flat/cooldown energy arcs, ranked
+harmonic-next candidates, deterministic seeded smart shuffle with
+artist-spacing repair; `music.automixPlan/harmonicNext/
+automixSavePlaylist` auto-MCP, Automix panel view (generate, transition
+readout, play-as-queue, save-as-playlist), EN/CS/SK strings. Pure logic
+`src/lib/music-automix.ts`, verified `scripts/music-automix-smoke.ts`.
+3 parity boxes flipped (100 checked / 388 open); crossfade execution in
+the playback engine (dual deck) remains. Slice 11 (server audio
+analysis) implemented 2026-12-27:
 loudness via ffmpeg loudnorm (integrated LUFS, true peak, LRA,
 peak-capped normalisation gain), BPM (onset-envelope autocorrelation),
 key + Camelot (chromagram + Krumhansl profiles, harmonic-compatibility
