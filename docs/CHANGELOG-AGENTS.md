@@ -4992,3 +4992,16 @@ Older entries: `docs/maintenance-log-archive.md`.
   classification/inventory; 10 new `kicad.schematicDirectives.*`
   procedures (415 kicad tools), Pins & directives section
   EN/CS/SK (16 keys), canvas flag glyph. Parity 414/117.
+
+- 2026-12-27: PCB parity slice 39 project settings
+  (`docs/plans/kicad-project-settings.md`): typed `.kicad_pro`
+  views — project net classes (patterns/assignments rewrite on
+  rename/remove), board constraints in `design_settings.rules`
+  validated against classes, schematic+board text/graphics
+  defaults, field name templates (built-ins protected), pinned
+  libraries, simulation model paths + external command, 3D model
+  search paths with variable expansion, global+project library
+  tables resolved with shadowing/integrity; 5 new
+  `kicad.projectSettings.*` procedures (420 kicad tools), Project
+  settings section EN/CS/SK (42 keys) with `.kicad_pro`
+  import/export. Parity 421/110.

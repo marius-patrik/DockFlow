@@ -91,14 +91,14 @@
 
 ### Project settings
 
-- [ ] Net classes defined at project level (§5) — partial slice 9: net-class engine/API/panel; `.kicad_pro` persistence pending
+- [x] Net classes defined at project level (§5) — slice 39 `.kicad_pro` `net_settings` persistence (classes/patterns/assignments round-trip), verified tests/unit/kicad-project-settings.test.ts + scripts/kicad-smoke.ts slice-39 checks
 - [x] Schematic design rules / ERC severity settings (§2) — slice 30 stored `ercSettings` (severities/exclusions/pin-conflict matrix/grid) on root sheet, round-trip + panel editors
-- [ ] Board design rules / constraints (§5)
-- [ ] Text and graphics defaults (schematic + board)
-- [ ] Field name templates for symbols
-- [ ] Library tables: global + project, symbol + footprint (§11)
-- [ ] Simulation model library paths
-- [ ] 3D model search paths
+- [x] Board design rules / constraints (§5) — slice 39 constraints grid persisted in `board.design_settings.rules`, validated against net classes, verified tests/unit/kicad-project-settings.test.ts + scripts/kicad-smoke.ts slice-39 checks
+- [x] Text and graphics defaults (schematic + board) — slice 39 schematic drawing + board defaults editors persisted in `.kicad_pro`, verified tests/unit/kicad-project-settings.test.ts + scripts/kicad-smoke.ts slice-39 checks
+- [x] Field name templates for symbols — slice 39 built-ins + custom templates add/remove/reorder persisted in `schematic.drawing.field_names`, verified tests/unit/kicad-project-settings.test.ts + scripts/kicad-smoke.ts slice-39 checks
+- [x] Library tables: global + project, symbol + footprint (§11) — slice 17 tables + slice 39 project-settings view (project shadowing, integrity, pinned libraries in `.kicad_pro`), verified tests/unit/kicad-project-settings.test.ts + scripts/kicad-smoke.ts slice-39 checks
+- [x] Simulation model library paths — slice 39 ordered deduped `spice_library_paths` + external command persisted in `.kicad_pro`, verified tests/unit/kicad-project-settings.test.ts + scripts/kicad-smoke.ts slice-39 checks
+- [x] 3D model search paths — slice 39 ordered deduped `model_search_paths` with `${KIPRJMOD}`/env expansion persisted in `.kicad_pro`, verified tests/unit/kicad-project-settings.test.ts + scripts/kicad-smoke.ts slice-39 checks
 - [x] Embedded files manager (fonts, datasheets, models in project) — slice 21, verified tests/unit/kicad-project-lifecycle.test.ts + scripts/kicad-smoke.ts
 
 ## 2. Schematic Editor

@@ -534,8 +534,15 @@ occupancy-skipping grid, net-class directive labels
 (`netclass_flag` round-trip) with custom rule parameters, priority
 resolution and stated conflicts, SPICE-vs-net directive inventory;
 Pins & directives section EN/CS/SK, 415 kicad MCP tools).
-Verified by `scripts/kicad-smoke.ts` + unit tests (414 checked /
-117 open).
+Slice 39: project settings §1 (project net classes with patterns/
+assignments, board constraints, schematic+board text/graphics
+defaults, field name templates, global+project library-table view
+with pinned libraries, simulation model paths, 3D model search
+paths — all persisted in the real `.kicad_pro` document with
+unknown-key preservation; Project settings section EN/CS/SK,
+420 kicad MCP tools).
+Verified by `scripts/kicad-smoke.ts` + unit tests (421 checked /
+110 open).
 
 ### 5.15 CAD (Fusion 360 parity) — slices 1-11 done
 718-item checklist in `docs/parity/fusion360.md`; plan + contract in

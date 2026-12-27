@@ -1815,6 +1815,40 @@ check(
   ),
 );
 
+// Slice 39: project settings (.kicad_pro net classes/constraints/paths) + MCP.
+const settings39 = await import('../src/lib/kicad/project-settings');
+const project39 = await import('../src/lib/kicad/project');
+const setup39 = await import('../src/lib/kicad/board-setup');
+let ps39 = settings39.readProjectSettings(project39.defaultProject('smoke'));
+ps39 = settings39.upsertNetClass(ps39, {
+  ...setup39.defaultNetClass('Power'),
+  clearance: 0.4,
+  patterns: ['VBUS*'],
+  members: ['VBUS'],
+}).settings;
+ps39 = { ...ps39, modelSearchPaths: ['${KIPRJMOD}/models'], spiceLibraryPaths: ['${KIPRJMOD}/spice'] };
+const written39 = settings39.writeProjectSettings(project39.defaultProject('smoke'), ps39);
+const reread39 = settings39.readProjectSettings(
+  project39.parseProject(project39.serializeProject(written39)),
+);
+check(
+  'project settings net class/paths round-trip (slice 39)',
+  Boolean(
+    reread39.netClasses[1]?.name === 'Power' &&
+      reread39.netClasses[1]?.members[0] === 'VBUS' &&
+      reread39.modelSearchPaths[0] === '${KIPRJMOD}/models' &&
+      settings39.resolveSearchPaths(reread39.spiceLibraryPaths, {}, '/proj')[0]?.resolved ===
+        '/proj/spice' &&
+      settings39.validateProjectSettings(reread39).length === 0,
+  ),
+);
+check(
+  'MCP project settings tools projected (slice 39)',
+  ['read', 'write', 'validate', 'resolvePaths', 'libraryTables'].every((name) =>
+    kicadTools.some((tool) => tool.name === `dockflow_kicad_projectSettings_${name}`),
+  ),
+);
+
 console.log(`  kicad tools total: ${kicadTools.length}`);
 
 console.log(`  tools: ${kicadTools.map((tool) => tool.name).join(', ')}`);
