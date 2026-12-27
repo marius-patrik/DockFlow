@@ -7,6 +7,10 @@ export const user = pgTable('user', {
   email: text('email').notNull().unique(),
   emailVerified: boolean('email_verified').default(false).notNull(),
   image: text('image'),
+  // Host access: permission to touch the machine (terminal, files,
+  // git, database writes, ACP, destructive MCP). Open registration
+  // starts every account without it; owner grants in Settings.
+  hostAccess: boolean('host_access').default(false).notNull(),
   createdAt: timestamp('created_at').defaultNow().notNull(),
   updatedAt: timestamp('updated_at')
     .defaultNow()

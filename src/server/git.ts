@@ -4,7 +4,7 @@ import { TRPCError } from '@trpc/server';
 import { type SimpleGit, simpleGit } from 'simple-git';
 import { z } from 'zod';
 import { activeRepoRoot } from './active-repo';
-import { protectedProcedure, t } from './procedure';
+import { hostProcedure, t } from './procedure';
 import { isEnvFile, isInternalWorkspacePath } from './workspace-path';
 
 const ROOT = process.cwd();
@@ -121,7 +121,7 @@ export function filterEnvFileDiffSections(diff: string, root: string = ROOT): st
 }
 
 export const gitRouter = t.router({
-  status: protectedProcedure.query(async ({ ctx }) => {
+  status: hostProcedure.query(async ({ ctx }) => {
     const { git, root } = await gitForUser(ctx.session.user.id);
     const status = await runGit(() => git.status());
     const staged: Array<{ path: string; status: string }> = [];
@@ -150,7 +150,7 @@ export const gitRouter = t.router({
     };
   }),
 
-  log: protectedProcedure
+  log: hostProcedure
     .input(z.object({ limit: z.number().int().min(1).max(500).optional() }).optional())
     .query(async ({ ctx, input }) => {
       const { git } = await gitForUser(ctx.session.user.id);
@@ -166,7 +166,7 @@ export const gitRouter = t.router({
       };
     }),
 
-  branches: protectedProcedure.query(async ({ ctx }) => {
+  branches: hostProcedure.query(async ({ ctx }) => {
     const { git } = await gitForUser(ctx.session.user.id);
     const summary = await runGit(() => git.branch(['-a']));
     const branches = summary.all
@@ -182,7 +182,7 @@ export const gitRouter = t.router({
     return { current: summary.current, branches };
   }),
 
-  diff: protectedProcedure
+  diff: hostProcedure
     .input(z.object({ path: repoPathInput.optional(), staged: z.boolean().optional() }).optional())
     .query(async ({ ctx, input }) => {
       const { git, root } = await gitForUser(ctx.session.user.id);
@@ -193,7 +193,7 @@ export const gitRouter = t.router({
       return { diff: filterEnvFileDiffSections(diff, root) };
     }),
 
-  show: protectedProcedure
+  show: hostProcedure
     .input(z.object({ path: repoPathInput, ref: z.string().trim().min(1).max(255).optional() }))
     .query(async ({ ctx, input }) => {
       const { git, root } = await gitForUser(ctx.session.user.id);
@@ -215,7 +215,7 @@ export const gitRouter = t.router({
       return { path: filePath, ref, content };
     }),
 
-  stage: protectedProcedure
+  stage: hostProcedure
     .input(z.object({ paths: pathsInput }))
     .mutation(async ({ ctx, input }) => {
       const { git, root } = await gitForUser(ctx.session.user.id);
@@ -224,7 +224,7 @@ export const gitRouter = t.router({
       return { ok: true as const };
     }),
 
-  unstage: protectedProcedure
+  unstage: hostProcedure
     .input(z.object({ paths: pathsInput }))
     .mutation(async ({ ctx, input }) => {
       const { git, root } = await gitForUser(ctx.session.user.id);
@@ -239,7 +239,7 @@ export const gitRouter = t.router({
    * 'untracked' deletes untracked files (git clean). Destructive — the
    * client confirms first when general.confirmDestructive is on.
    */
-  discard: protectedProcedure
+  discard: hostProcedure
     .input(
       z.object({
         paths: pathsInput,
@@ -259,7 +259,7 @@ export const gitRouter = t.router({
       return { ok: true as const };
     }),
 
-  commit: protectedProcedure
+  commit: hostProcedure
     .input(z.object({ message: z.string().trim().min(1).max(5000) }))
     .mutation(async ({ ctx, input }) => {
       const { git } = await gitForUser(ctx.session.user.id);
@@ -267,7 +267,7 @@ export const gitRouter = t.router({
       return { hash: result.commit, summary: input.message.split('\n')[0] ?? input.message };
     }),
 
-  checkout: protectedProcedure
+  checkout: hostProcedure
     .input(z.object({ branch: branchInput }))
     .mutation(async ({ ctx, input }) => {
       const { git } = await gitForUser(ctx.session.user.id);
@@ -276,7 +276,7 @@ export const gitRouter = t.router({
       return { branch };
     }),
 
-  createBranch: protectedProcedure
+  createBranch: hostProcedure
     .input(z.object({ name: branchInput }))
     .mutation(async ({ ctx, input }) => {
       const { git } = await gitForUser(ctx.session.user.id);
@@ -285,13 +285,13 @@ export const gitRouter = t.router({
       return { branch: name };
     }),
 
-  fetch: protectedProcedure.mutation(async ({ ctx }) => {
+  fetch: hostProcedure.mutation(async ({ ctx }) => {
     const { git } = await gitForUser(ctx.session.user.id);
     const result = await runGit(() => git.fetch(['--all', '--prune']));
     return { output: result.raw.trim() || 'Fetch complete' };
   }),
 
-  pull: protectedProcedure.mutation(async ({ ctx }) => {
+  pull: hostProcedure.mutation(async ({ ctx }) => {
     const { git } = await gitForUser(ctx.session.user.id);
     const result = await runGit(() => git.pull());
     const { changes, insertions, deletions } = result.summary;
@@ -303,7 +303,7 @@ export const gitRouter = t.router({
     };
   }),
 
-  push: protectedProcedure.mutation(async ({ ctx }) => {
+  push: hostProcedure.mutation(async ({ ctx }) => {
     const { git } = await gitForUser(ctx.session.user.id);
     const result = await runGit(() => git.push());
     const updated = result.pushed.filter((item) => !item.alreadyUpdated);
@@ -315,7 +315,7 @@ export const gitRouter = t.router({
     };
   }),
 
-  remotes: protectedProcedure.query(async ({ ctx }) => {
+  remotes: hostProcedure.query(async ({ ctx }) => {
     const { git } = await gitForUser(ctx.session.user.id);
     const remotes = await runGit(() => git.getRemotes(true));
     return {

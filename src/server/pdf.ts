@@ -1,11 +1,15 @@
-import { mkdir, readFile, realpath, stat, writeFile } from 'node:fs/promises';
+import { mkdir, readFile, stat, writeFile } from 'node:fs/promises';
 import path from 'node:path';
 import { TRPCError } from '@trpc/server';
 import { and, asc, eq } from 'drizzle-orm';
 import { z } from 'zod';
 import { pdfAnnotations } from '../db/pdf-schema';
 import { auth } from './auth';
-import { protectedProcedure, requireDb, t } from './procedure';
+import { decodeBase64WithCap } from './decode-base64-with-cap';
+import { fetchUpstream } from './fetch-upstream';
+import { hostProcedure, protectedProcedure, requireDb, t } from './procedure';
+import { PayloadTooLargeError } from './read-body-with-cap';
+import { assertWorkspacePathAllowed, resolveWorkspacePath } from './workspace-path';
 
 /**
  * PDF panel backend.
@@ -20,67 +24,12 @@ import { protectedProcedure, requireDb, t } from './procedure';
  *   The client tries these first and falls back to tRPC/direct fetch when
  *   the routes are not wired yet.
  *
- * Path safety mirrors `src/server/files.ts` (that module's helpers are
- * private): reject absolute paths, `..` escapes, `.env*`, and symlinks
- * resolving outside the project root.
+ * Path safety is the shared workspace-path guard: requested and
+ * symlink-resolved targets are both checked.
  */
 
-const ROOT = process.cwd();
 const MAX_PDF_BYTES = 64 * 1024 * 1024;
 const MAX_UPLOAD_BASE64 = 48 * 1024 * 1024; // ~36 MB decoded
-
-let rootRealPath: Promise<string> | undefined;
-function getRootRealPath(): Promise<string> {
-  rootRealPath ??= realpath(ROOT).catch(() => ROOT);
-  return rootRealPath;
-}
-
-interface SafePath {
-  abs: string;
-  rel: string;
-}
-
-function resolveSafePath(input: string): SafePath {
-  if (input.includes('\0') || path.isAbsolute(input) || /^[a-zA-Z]:[\\/]/.test(input)) {
-    throw new TRPCError({ code: 'BAD_REQUEST', message: 'Invalid path' });
-  }
-  const abs = path.resolve(ROOT, input);
-  if (abs !== ROOT && !abs.startsWith(ROOT + path.sep)) {
-    throw new TRPCError({ code: 'BAD_REQUEST', message: 'Path escapes the project root' });
-  }
-  const rel = path.relative(ROOT, abs).split(path.sep).join('/');
-  const base = path.posix.basename(rel);
-  if ((base === '.env' || base.startsWith('.env.')) && base !== '.env.example') {
-    throw new TRPCError({ code: 'FORBIDDEN', message: 'Environment files are not accessible' });
-  }
-  const segments = rel.split('/');
-  if (segments.includes('.git') || segments.includes('.postgres-data')) {
-    throw new TRPCError({ code: 'FORBIDDEN', message: `Refusing to access ${rel}` });
-  }
-  return { abs, rel };
-}
-
-async function assertRealPathInside(abs: string): Promise<void> {
-  const root = await getRootRealPath();
-  let current = abs;
-  for (;;) {
-    try {
-      const real = await realpath(current);
-      if (real !== root && !real.startsWith(root + path.sep)) {
-        throw new TRPCError({
-          code: 'BAD_REQUEST',
-          message: 'Path resolves outside the project root',
-        });
-      }
-      return;
-    } catch (error) {
-      if (error instanceof TRPCError) throw error;
-      const parent = path.dirname(current);
-      if (parent === current) return;
-      current = parent;
-    }
-  }
-}
 
 function assertPdfMagic(bytes: Uint8Array): void {
   // "%PDF-" — allow a small leading-junk window like pdf.js does.
@@ -91,11 +40,11 @@ function assertPdfMagic(bytes: Uint8Array): void {
 }
 
 async function readWorkspacePdf(input: string): Promise<{ rel: string; bytes: Buffer }> {
-  const { abs, rel } = resolveSafePath(input);
+  const { abs, rel } = resolveWorkspacePath(input);
   if (!rel.toLowerCase().endsWith('.pdf')) {
     throw new TRPCError({ code: 'BAD_REQUEST', message: `Not a PDF: ${rel}` });
   }
-  await assertRealPathInside(abs);
+  await assertWorkspacePathAllowed(abs, { forbidInternalDirs: true });
   let bytes: Buffer;
   try {
     const info = await stat(abs);
@@ -118,63 +67,59 @@ async function readWorkspacePdf(input: string): Promise<{ rel: string; bytes: Bu
   return { rel, bytes };
 }
 
-/** Block loopback / link-local / cloud-metadata targets for the proxy.
- * LAN and tailnet hosts stay reachable (the point of the handoff), but the
- * API server itself and metadata endpoints never are. */
-function assertProxyableUrl(raw: string): URL {
+/**
+ * Fetch a remote PDF with per-hop SSRF validation: redirects are
+ * followed manually and every hop passes the shared upstream guard
+ * (DNS-resolved addresses checked; loopback/link-local/metadata always
+ * blocked, LAN/tailnet allowed — the point of the handoff).
+ * Audit 2026-12-27, security #4.
+ */
+export async function fetchRemotePdf(raw: string): Promise<Buffer> {
   let url: URL;
   try {
     url = new URL(raw);
   } catch {
     throw new TRPCError({ code: 'BAD_REQUEST', message: 'Invalid URL' });
   }
-  if (url.protocol !== 'http:' && url.protocol !== 'https:') {
-    throw new TRPCError({ code: 'BAD_REQUEST', message: 'Only http(s) URLs can be proxied' });
+  if (url.username || url.password) {
+    throw new TRPCError({
+      code: 'BAD_REQUEST',
+      message: 'URLs with embedded credentials cannot be proxied',
+    });
   }
-  const host = url.hostname.toLowerCase().replace(/^\[|\]$/g, '');
-  const blocked =
-    host === 'localhost' ||
-    host.endsWith('.localhost') ||
-    host === '::1' ||
-    host === '0.0.0.0' ||
-    /^127\./.test(host) ||
-    /^169\.254\./.test(host) ||
-    host === 'metadata.google.internal';
-  if (blocked) {
-    throw new TRPCError({ code: 'FORBIDDEN', message: 'Refusing to proxy a local address' });
-  }
-  return url;
-}
-
-async function fetchRemotePdf(raw: string): Promise<Buffer> {
-  const url = assertProxyableUrl(raw);
-  let response: Response;
+  let result: Awaited<ReturnType<typeof fetchUpstream>>;
   try {
-    response = await fetch(url, {
-      headers: { accept: 'application/pdf,*/*', 'user-agent': 'Dockflow' },
-      redirect: 'follow',
-      signal: AbortSignal.timeout(30_000),
+    // Shared fetcher: per-hop SSRF validation (LAN/tailnet allowed,
+    // loopback/link-local/metadata always blocked), credentials never
+    // forwarded cross-origin, body read with a streaming cap.
+    result = await fetchUpstream(url.href, {
+      headers: [
+        ['accept', 'application/pdf,*/*'],
+        ['user-agent', 'Dockflow'],
+      ],
+      policy: { allowPrivateNetwork: true },
+      maxBytes: MAX_PDF_BYTES,
+      maxRedirects: 5,
+      timeoutMs: 30_000,
     });
   } catch (error) {
+    if (error instanceof PayloadTooLargeError) {
+      throw new TRPCError({ code: 'PAYLOAD_TOO_LARGE', message: 'Remote PDF larger than 64 MB' });
+    }
+    const message = error instanceof Error ? error.message : 'network error';
+    const blocked = /Blocked|disabled|metadata/i.test(message);
     throw new TRPCError({
-      code: 'BAD_GATEWAY',
-      message: `Could not fetch PDF: ${error instanceof Error ? error.message : 'network error'}`,
+      code: blocked ? 'FORBIDDEN' : 'BAD_GATEWAY',
+      message: blocked ? message : `Could not fetch PDF: ${message}`,
     });
   }
-  if (!response.ok) {
+  if (result.status < 200 || result.status >= 300) {
     throw new TRPCError({
       code: 'BAD_GATEWAY',
-      message: `Remote server returned ${response.status}`,
+      message: `Remote server returned ${result.status}`,
     });
   }
-  const declared = Number(response.headers.get('content-length') ?? 0);
-  if (declared > MAX_PDF_BYTES) {
-    throw new TRPCError({ code: 'PAYLOAD_TOO_LARGE', message: 'Remote PDF larger than 64 MB' });
-  }
-  const bytes = Buffer.from(await response.arrayBuffer());
-  if (bytes.length > MAX_PDF_BYTES) {
-    throw new TRPCError({ code: 'PAYLOAD_TOO_LARGE', message: 'Remote PDF larger than 64 MB' });
-  }
+  const bytes = Buffer.from(result.body);
   assertPdfMagic(bytes);
   return bytes;
 }
@@ -284,7 +229,7 @@ export const pdfRouter = t.router({
 
   /** Base64 fallback for reading a workspace PDF when /api/pdf/file is
    * not wired in server/index.ts yet. Prefer the streaming route. */
-  readFile: protectedProcedure
+  readFile: hostProcedure
     .input(z.object({ path: z.string().min(1).max(1024) }))
     .query(async ({ input }) => {
       const { rel, bytes } = await readWorkspacePdf(input.path);
@@ -292,7 +237,7 @@ export const pdfRouter = t.router({
     }),
 
   /** Store an uploaded PDF under uploads/ (name sanitised, never overwrites). */
-  upload: protectedProcedure
+  upload: hostProcedure
     .input(
       z.object({
         name: z.string().min(1).max(255),
@@ -305,19 +250,24 @@ export const pdfRouter = t.router({
         .replace(/[^\w.\- ]+/g, '_')
         .replace(/^\.+/, '');
       const fileName = base.toLowerCase().endsWith('.pdf') ? base : `${base || 'document'}.pdf`;
-      const bytes = Buffer.from(input.dataBase64, 'base64');
-      if (bytes.length === 0 || bytes.length > MAX_PDF_BYTES) {
+      let bytes: Buffer;
+      try {
+        bytes = decodeBase64WithCap(input.dataBase64, MAX_PDF_BYTES);
+      } catch {
+        throw new TRPCError({ code: 'PAYLOAD_TOO_LARGE', message: 'Upload too large' });
+      }
+      if (bytes.length === 0) {
         throw new TRPCError({ code: 'PAYLOAD_TOO_LARGE', message: 'Upload too large' });
       }
       assertPdfMagic(bytes);
-      const dir = resolveSafePath('uploads');
-      await assertRealPathInside(dir.abs);
+      const dir = resolveWorkspacePath('uploads');
+      await assertWorkspacePathAllowed(dir.abs, { forbidInternalDirs: true });
       await mkdir(dir.abs, { recursive: true });
       // Never overwrite: doc.pdf -> doc-1.pdf -> doc-2.pdf …
       const stem = fileName.slice(0, -4);
       for (let attempt = 0; attempt < 1000; attempt += 1) {
         const candidate = attempt === 0 ? fileName : `${stem}-${attempt}.pdf`;
-        const { abs, rel } = resolveSafePath(`uploads/${candidate}`);
+        const { abs, rel } = resolveWorkspacePath(`uploads/${candidate}`);
         try {
           await writeFile(abs, bytes, { flag: 'wx' });
           return { path: rel, bytes: bytes.length };

@@ -3,6 +3,7 @@ import { z } from 'zod';
 import { checkDatabase } from '../db';
 import { layouts } from '../db/schema';
 import { acpRouter } from './acp';
+import { adminRouter } from './admin';
 import { assertWriteBaseCurrent } from './assert-write-base-current';
 import { auth, configuredProviders } from './auth';
 import { jsonObjectWithinBytes } from './bounded-json';
@@ -39,6 +40,7 @@ export const appRouter = t.router({
   })),
   me: t.procedure.query(({ ctx }) => ctx.session?.user ?? null),
   authProviders: t.procedure.query(() => configuredProviders),
+  admin: adminRouter,
   db: databaseRouter,
   settings: settingsRouter,
   setup: setupRouter,

@@ -75,6 +75,18 @@ export const auth = betterAuth({
   emailAndPassword: {
     enabled: true,
   },
+  user: {
+    additionalFields: {
+      // Read-only on the session user; clients cannot set it at
+      // sign-up or profile update (docs/plans/host-access.md).
+      hostAccess: {
+        type: 'boolean',
+        required: false,
+        defaultValue: false,
+        input: false,
+      },
+    },
+  },
   account: {
     accountLinking: {
       enabled: true,

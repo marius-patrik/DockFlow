@@ -1,6 +1,8 @@
 import { initTRPC, TRPCError } from '@trpc/server';
 import { getDb } from '../db';
 import { auth, type Session } from './auth';
+import { fetchUpstream } from './fetch-upstream';
+import { requireHostAccess } from './host-access';
 
 export interface Context {
   session: Session | null;
@@ -14,6 +16,16 @@ export const protectedProcedure = t.procedure.use(({ ctx, next }) => {
     throw new TRPCError({ code: 'UNAUTHORIZED', message: 'Sign in required' });
   }
   return next({ ctx: { session: ctx.session, headers: ctx.headers } });
+});
+
+/**
+ * Signed-in + host access (docs/plans/host-access.md): terminal,
+ * files, git, database writes, ACP and destructive MCP tools sit
+ * behind this. The flag is read fresh from Postgres per call.
+ */
+export const hostProcedure = protectedProcedure.use(async ({ ctx, next }) => {
+  await requireHostAccess(ctx.session.user.id);
+  return next({ ctx });
 });
 
 export function requireDb() {
@@ -55,18 +67,22 @@ export async function providerAccessToken(headers: Headers, providerId: string):
 }
 
 export async function providerFetch<T>(url: string, accessToken: string): Promise<T> {
-  const response = await fetch(url, {
-    headers: {
-      authorization: `Bearer ${accessToken}`,
-      accept: 'application/json',
-      'user-agent': 'Dockflow',
-    },
+  // Shared fetcher: SSRF-checked hops, Authorization stripped if a
+  // redirect leaves the provider origin, body capped while streaming.
+  const result = await fetchUpstream(url, {
+    headers: [
+      ['authorization', `Bearer ${accessToken}`],
+      ['accept', 'application/json'],
+      ['user-agent', 'Dockflow'],
+    ],
+    maxBytes: 16 * 1024 * 1024,
+    timeoutMs: 30_000,
   });
-  if (!response.ok) {
+  if (result.status < 200 || result.status >= 300) {
     throw new TRPCError({
       code: 'BAD_GATEWAY',
-      message: `Provider API returned ${response.status}`,
+      message: `Provider API returned ${result.status}`,
     });
   }
-  return (await response.json()) as T;
+  return JSON.parse(Buffer.from(result.body).toString('utf8')) as T;
 }

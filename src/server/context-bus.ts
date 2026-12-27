@@ -15,7 +15,7 @@ import { promptAcpSession, startAcpSession } from './acp';
 import { activeRepoRoot } from './active-repo';
 import { filterEnvFileDiffSections, gitForUser, runGit } from './git';
 import { isPercyOwner, sendPercyMessage } from './percy';
-import { protectedProcedure, requireDb, t } from './procedure';
+import { hostProcedure, protectedProcedure, requireDb, t } from './procedure';
 import { assertWorkspacePathAllowed, resolveWorkspacePath } from './workspace-path';
 
 /**
@@ -160,7 +160,7 @@ export const contextRouter = t.router({
     ),
 
   /** Server-owned capture: diff / file / folder tree. */
-  capture: protectedProcedure
+  capture: hostProcedure
     .input(
       z.object({
         kind: z.enum(['diff', 'file', 'folder']),

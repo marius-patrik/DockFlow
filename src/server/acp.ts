@@ -18,7 +18,7 @@ import { TRPCError } from '@trpc/server';
 import { z } from 'zod';
 import { clampAcpOutputByteLimit } from './clamp-acp-output-byte-limit';
 import { dockflowMcpServersForAcp } from './mcp/acp-servers';
-import { protectedProcedure, t } from './procedure';
+import { hostProcedure, protectedProcedure, t } from './procedure';
 import { readBodyWithCap } from './read-body-with-cap';
 import { assertWorkspacePathAllowed, isEnvFile, isInternalWorkspacePath } from './workspace-path';
 
@@ -722,7 +722,7 @@ function toTrpcError(error: unknown): TRPCError {
 export const acpRouter = t.router({
   agents: protectedProcedure.query(() => acpAgentPresets()),
 
-  start: protectedProcedure
+  start: hostProcedure
     .input(z.object({ agentId: z.string().min(1), conversationId: z.number().int() }))
     .mutation(async ({ ctx, input }) => {
       try {
@@ -736,7 +736,7 @@ export const acpRouter = t.router({
       }
     }),
 
-  prompt: protectedProcedure
+  prompt: hostProcedure
     .input(z.object({ sessionId: z.string().min(1), text: z.string().min(1).max(100_000) }))
     .mutation(({ ctx, input }) => {
       try {
@@ -747,7 +747,7 @@ export const acpRouter = t.router({
       }
     }),
 
-  permission: protectedProcedure
+  permission: hostProcedure
     .input(
       z.object({
         sessionId: z.string().min(1),

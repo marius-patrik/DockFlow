@@ -1,8 +1,10 @@
 import { useMutation, useQuery } from '@tanstack/react-query';
+import { cn } from 'cn';
 import { Pin, PinOff, Save } from 'lucide-react';
 import { lazy, memo, Suspense, useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { ArrowDown, ArrowUp, RotateCcw, Search, Settings, X } from '@/components/AnimatedIcon';
+import { PanelLoading } from '@/components/PanelStates';
 import { PANEL_ICONS } from '@/components/panel-icons';
 import { Tip } from '@/components/Tip';
 import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert';
@@ -40,6 +42,7 @@ import { Slider } from '@/components/ui/slider';
 import { Switch } from '@/components/ui/switch';
 import { Textarea } from '@/components/ui/textarea';
 import { toast } from '@/components/ui/toast';
+import { currentAccountEpoch, isCurrentAccount } from '@/lib/account-epoch';
 import { useSession } from '@/lib/auth-client';
 import {
   bindingFor,
@@ -54,6 +57,7 @@ import {
 } from '@/lib/keybindings';
 import { PANEL_IDS, panelTitle } from '@/lib/layout';
 import { useOmnibarContribution } from '@/lib/omnibar';
+import { PINNED_PLACEMENTS } from '@/lib/pinned-placement';
 import {
   applySettings,
   defaultValues,
@@ -65,11 +69,16 @@ import {
   type SettingsValues,
   saveLocalSettings,
   updateSettingsValues,
+  useSetting,
   validateSettings,
 } from '@/lib/settings';
+import {
+  noteSettingsServerUpdatedAt,
+  settingsSaveQueue,
+  settingsServerUpdatedAt,
+} from '@/lib/settings-save-queue';
 import { useToolbarContributions } from '@/lib/toolbar';
 import { useTRPC } from '@/lib/trpc';
-import { cn } from '@/lib/utils';
 import { useAppStore } from '@/store/app-store';
 
 /**
@@ -86,32 +95,50 @@ const ColorPicker = lazy(() =>
   import('@/components/ColorPicker').then((module) => ({ default: module.ColorPicker })),
 );
 const JsonValuesView = lazy(async () => {
-  const [{ default: Editor }, { useMonacoTheme }] = await Promise.all([
+  const [{ default: Editor }, { useMonacoOptions, useMonacoTheme }] = await Promise.all([
     import('@monaco-editor/react'),
     import('@/lib/monaco'),
   ]);
   return {
     default: function JsonValuesView({ values }: { values: SettingsValues }) {
       const monacoTheme = useMonacoTheme();
+      const monacoOptions = useMonacoOptions({ readOnly: true });
       return (
         <Editor
           language="json"
           theme={monacoTheme}
           value={JSON.stringify(values, null, 2)}
-          options={{ readOnly: true, minimap: { enabled: false }, fontSize: 13 }}
+          options={monacoOptions}
         />
       );
     },
   };
 });
+const ProfileStackEditor = lazy(() =>
+  import('@/components/ProfileStackEditor').then((module) => ({
+    default: module.ProfileStackEditor,
+  })),
+);
+const ContextMenuEditor = lazy(() =>
+  import('@/components/ContextMenuEditor').then((module) => ({
+    default: module.ContextMenuEditor,
+  })),
+);
+const HostAccessAdmin = lazy(() =>
+  import('@/components/HostAccessAdmin').then((module) => ({
+    default: module.HostAccessAdmin,
+  })),
+);
 const prefetchThemeEditor = () => void import('@/components/ThemeEditor');
+const prefetchContextMenuEditor = () => void import('@/components/ContextMenuEditor');
+const prefetchProfileEditor = () => void import('@/components/ProfileStackEditor');
 const prefetchJsonView = () => {
   void import('@monaco-editor/react');
   void import('@/lib/monaco');
 };
 
 function ViewFallback({ label }: { label: string }) {
-  return <p className="p-4 text-sm text-muted-foreground">{label}</p>;
+  return <PanelLoading label={label} />;
 }
 
 /**
@@ -124,6 +151,10 @@ export function SettingsPanel() {
   const { t } = useTranslation();
   const trpc = useTRPC();
   const { data: session } = useSession();
+  const adminStatus = useQuery({
+    ...trpc.admin.status.queryOptions(),
+    enabled: Boolean(session),
+  });
   const [initial] = useState(loadLocalSettings);
   const [values, setValues] = useState<SettingsValues>(initial.values);
   const [savedValues, setSavedValues] = useState<SettingsValues>(initial.values);
@@ -133,6 +164,7 @@ export function SettingsPanel() {
   const [tab, setTab] = useState('form');
   const [searchOpen, setSearchOpen] = useState(false);
   const serverAppliedFor = useRef<string | null>(null);
+  const formAccountRef = useRef<string | null | undefined>(undefined);
   const autosaveTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
 
   const errors = useMemo(() => validateSettings(values), [values]);
@@ -170,6 +202,11 @@ export function SettingsPanel() {
         'general.pinnedPanels': extras['general.pinnedPanels'],
         'keybindings.overrides': extras['keybindings.overrides'],
         'appearance.themeVars': extras['appearance.themeVars'],
+        'appearance.profileState': extras['appearance.profileState'],
+        'appearance.panelIconMappings': extras['appearance.panelIconMappings'],
+        'appearance.fileIconMappings': extras['appearance.fileIconMappings'],
+        'appearance.customIcons': extras['appearance.customIcons'],
+        'general.contextMenu': extras['general.contextMenu'],
         'general.shellLayout': extras['general.shellLayout'] ?? null,
       };
       const updatedAt = new Date().toISOString();
@@ -179,10 +216,21 @@ export function SettingsPanel() {
       setSavedValues(next);
       applySettings(next);
       if (session) {
-        try {
-          const result = await saveMutation.mutateAsync({ data: next });
-          saveLocalSettings(next, result.updatedAt);
+        const epoch = currentAccountEpoch();
+        const userId = session.user.id;
+        settingsSaveQueue.enqueue(async () => {
+          if (!isCurrentAccount(epoch)) return;
+          const result = await saveMutation.mutateAsync({
+            data: next,
+            baseUpdatedAt: settingsServerUpdatedAt() ?? undefined,
+          });
+          noteSettingsServerUpdatedAt(result.updatedAt);
+          if (!isCurrentAccount(epoch)) return;
+          saveLocalSettings(next, result.updatedAt, userId);
           setLocalUpdatedAt(result.updatedAt);
+        });
+        try {
+          await settingsSaveQueue.flush();
           if (notify)
             toast.add({ title: 'Settings saved', description: 'Synced to your account.' });
         } catch (error) {
@@ -199,6 +247,23 @@ export function SettingsPanel() {
     [session],
   );
 
+  // Account switch: the form reloads that account's own local mirror, so
+  // the previous account's values never render or persist into this one.
+  useEffect(() => {
+    const userId = session?.user.id ?? null;
+    if (formAccountRef.current === userId) return;
+    if (formAccountRef.current === undefined && !userId) {
+      formAccountRef.current = null;
+      return;
+    }
+    formAccountRef.current = userId;
+    const local = loadLocalSettings(userId);
+    setValues(local.values);
+    setSavedValues(local.values);
+    setLocalUpdatedAt(local.updatedAt);
+    serverAppliedFor.current = null;
+  }, [session]);
+
   // On sign-in: server copy wins if newer than the local copy.
   // biome-ignore lint/correctness/useExhaustiveDependencies: run once per signed-in user; values/localUpdatedAt read at merge time only
   useEffect(() => {
@@ -206,6 +271,7 @@ export function SettingsPanel() {
     if (serverAppliedFor.current === session.user.id) return;
     serverAppliedFor.current = session.user.id;
     const { data, updatedAt } = serverSettings.data;
+    noteSettingsServerUpdatedAt(updatedAt);
     if (data && updatedAt && (!localUpdatedAt || updatedAt > localUpdatedAt)) {
       const merged = mergeWithDefaults(data);
       setValues(merged);
@@ -311,6 +377,7 @@ export function SettingsPanel() {
         { id: 'theme', label: 'Theme variables' },
         { id: 'pinned', label: 'Pinned panels' },
         { id: 'keybindings', label: 'Keybindings' },
+        { id: 'context-menu', label: 'Context menu' },
         { id: 'json', label: 'JSON values' },
       ]
         .filter((view) => matches(view.label))
@@ -419,6 +486,12 @@ export function SettingsPanel() {
               checked: tab === 'keybindings',
               onSelect: () => setTab('keybindings'),
             },
+            {
+              id: 'settings.view.context-menu',
+              label: 'Context menu',
+              checked: tab === 'context-menu',
+              onSelect: () => setTab('context-menu'),
+            },
           ],
         },
       ],
@@ -511,6 +584,13 @@ export function SettingsPanel() {
       },
     })),
     {
+      id: 'view-profiles',
+      label: 'Profiles & themes',
+      active: tab === 'profiles',
+      onSelect: () => setTab('profiles'),
+      prefetch: prefetchProfileEditor,
+    },
+    {
       id: 'view-theme',
       label: 'Theme',
       active: tab === 'theme',
@@ -529,6 +609,23 @@ export function SettingsPanel() {
       active: tab === 'keybindings',
       onSelect: () => setTab('keybindings'),
     },
+    {
+      id: 'view-context-menu',
+      label: 'Context menu',
+      active: tab === 'context-menu',
+      onSelect: () => setTab('context-menu'),
+      prefetch: prefetchContextMenuEditor,
+    },
+    ...(adminStatus.data?.isOwner
+      ? [
+          {
+            id: 'view-host-access',
+            label: 'Host access',
+            active: tab === 'host-access',
+            onSelect: () => setTab('host-access'),
+          },
+        ]
+      : []),
     {
       id: 'view-shell-layout',
       label: 'Edit shell layout',
@@ -569,17 +666,37 @@ export function SettingsPanel() {
           </button>
         ))}
       </nav>
-      <div className="flex min-w-0 flex-1 flex-col">
+      {/* min-h-0: without it this column's min-content height can exceed
+          the panel, pushing the ScrollArea viewport past the bottom
+          edge so the last row stays clipped even at max scroll. */}
+      <div className="flex min-h-0 min-w-0 flex-1 flex-col">
         {!session ? (
           <Alert className="m-3 mb-0">
-            <AlertTitle>Signed out</AlertTitle>
+            <AlertTitle>{t('settings.signedOut', { defaultValue: 'Signed out' })}</AlertTitle>
             <AlertDescription>
-              Settings are stored in this browser only. Sign in to sync them to your account.
+              {t('settings.signedOutDescription', {
+                defaultValue:
+                  'Settings are stored in this browser only. Sign in to sync them to your account.',
+              })}
             </AlertDescription>
+            <Button
+              size="sm"
+              variant="outline"
+              className="mt-2"
+              onClick={() => useAppStore.getState().setAuthDialogOpen(true)}
+            >
+              {t('signIn', { defaultValue: 'Sign in' })}
+            </Button>
           </Alert>
         ) : null}
 
-        {tab === 'theme' ? (
+        {tab === 'profiles' ? (
+          <ScrollArea className="min-h-0 flex-1">
+            <Suspense fallback={<ViewFallback label="Loading profiles…" />}>
+              <ProfileStackEditor />
+            </Suspense>
+          </ScrollArea>
+        ) : tab === 'theme' ? (
           <ScrollArea className="min-h-0 flex-1">
             <Suspense fallback={<ViewFallback label="Loading theme editor…" />}>
               <ThemeEditor />
@@ -593,6 +710,18 @@ export function SettingsPanel() {
           <ScrollArea className="min-h-0 flex-1">
             <KeybindingsEditor />
           </ScrollArea>
+        ) : tab === 'context-menu' ? (
+          <ScrollArea className="min-h-0 flex-1">
+            <Suspense fallback={<ViewFallback label="Loading context menu editor…" />}>
+              <ContextMenuEditor />
+            </Suspense>
+          </ScrollArea>
+        ) : tab === 'host-access' && adminStatus.data?.isOwner ? (
+          <ScrollArea className="min-h-0 flex-1">
+            <Suspense fallback={<ViewFallback label="Loading host access…" />}>
+              <HostAccessAdmin />
+            </Suspense>
+          </ScrollArea>
         ) : tab === 'json' ? (
           <div className="min-h-0 flex-1">
             <Suspense fallback={<ViewFallback label="Loading JSON view…" />}>
@@ -602,12 +731,31 @@ export function SettingsPanel() {
         ) : (
           <ScrollArea className="min-h-0 flex-1">
             {/* w-full + min-w-0 + box-border: the column never exceeds
-                the scroll viewport, so p-4's right padding (matching
+                the scroll viewport, so the right padding (matching
                 the left) always stays inside it instead of the switch
-                column being pushed past the right edge. */}
-            <div className="mx-auto box-border w-full min-w-0 max-w-2xl space-y-8 p-4">
+                column being pushed past the right edge. max-w-5xl +
+                two-column field grid on wide panels so the content
+                fills the panel instead of leaving a right void;
+                pb-10 keeps the last row fully clear of the bottom
+                edge at max scroll. */}
+            <div className="mx-auto box-border w-full min-w-0 max-w-5xl space-y-8 px-6 pt-5 pb-10">
               {sectionsToRender.length === 0 ? (
-                <p className="text-sm text-muted-foreground">No settings match “{search}”.</p>
+                <div className="flex flex-col items-start gap-2 py-10">
+                  <p className="text-sm font-medium">
+                    {t('settings.noMatches', {
+                      search,
+                      defaultValue: 'No settings match “{{search}}”.',
+                    })}
+                  </p>
+                  <p className="text-sm text-muted-foreground">
+                    {t('settings.noMatchesHint', {
+                      defaultValue: 'Try a different term, or clear the search.',
+                    })}
+                  </p>
+                  <Button size="sm" variant="outline" onClick={() => setSearch('')}>
+                    {t('settings.clearSearch', { defaultValue: 'Clear search' })}
+                  </Button>
+                </div>
               ) : null}
               {sectionsToRender.map((section) => (
                 /* min-w-0: a <fieldset> defaults to min-inline-size:
@@ -621,7 +769,10 @@ export function SettingsPanel() {
                       <p className="text-sm text-muted-foreground">{section.description}</p>
                     ) : null}
                   </div>
-                  <FieldGroup className="min-w-0">
+                  {/* Two columns once the viewport is wide enough for
+                      ~26rem columns; minmax(0,1fr) so a long label or
+                      control can never widen a column past the panel. */}
+                  <FieldGroup className="grid min-w-0 grid-cols-[minmax(0,1fr)] content-start gap-x-10 gap-y-5 xl:grid-cols-[minmax(0,1fr)_minmax(0,1fr)]">
                     {section.fields.map((field) => (
                       <SettingFieldControl
                         key={field.key}
@@ -683,6 +834,7 @@ export function SettingsPanel() {
 
 const PinnedPanelsEditor = memo(function PinnedPanelsEditor() {
   const pinnedPanels = useAppStore((state) => state.pinnedPanels);
+  const pinnedPlacement = useSetting<string>('general.pinnedPlacement');
   const setPinned = (next: string[]) => updateSettingsValues({ 'general.pinnedPanels': next });
   const move = (id: string, delta: number) => {
     const index = pinnedPanels.indexOf(id);
@@ -693,13 +845,32 @@ const PinnedPanelsEditor = memo(function PinnedPanelsEditor() {
     setPinned(next);
   };
   return (
-    <div className="mx-auto max-w-2xl space-y-4 p-4">
+    <div className="mx-auto w-full max-w-4xl space-y-4 px-6 pt-5 pb-10">
       <div>
         <h3 className="text-sm font-medium">Pinned panels</h3>
         <p className="text-sm text-muted-foreground">
-          Pinned panels appear in the sidebar, in this order. Unpinned panels still open from the
-          command palette and menus.
+          Pinned apps appear in this order on the chosen surface — sidebar, activity bar, floating
+          dock or edge dock. Drag them there to reorder, or use the arrows. Unpinned panels still
+          open from the command palette and menus.
         </p>
+      </div>
+      <div className="flex items-center gap-2">
+        <Label className="text-sm">Placement</Label>
+        <Select
+          value={pinnedPlacement ?? 'sidebar'}
+          onValueChange={(value) => updateSettingsValues({ 'general.pinnedPlacement': value })}
+        >
+          <SelectTrigger className="h-8 w-56">
+            <SelectValue />
+          </SelectTrigger>
+          <SelectContent>
+            {PINNED_PLACEMENTS.map((option) => (
+              <SelectItem key={option.value} value={option.value}>
+                {option.label}
+              </SelectItem>
+            ))}
+          </SelectContent>
+        </Select>
       </div>
       <div className="grid gap-1">
         {PANEL_IDS.map((id) => {
@@ -817,7 +988,7 @@ const KeybindingsEditor = memo(function KeybindingsEditor() {
   };
 
   return (
-    <div className="mx-auto max-w-2xl space-y-6 p-4">
+    <div className="mx-auto w-full max-w-4xl space-y-6 px-6 pt-5 pb-10">
       <div className="flex items-start justify-between gap-2">
         <div>
           <h3 className="text-sm font-medium">Keybindings</h3>
@@ -917,13 +1088,16 @@ const SettingFieldControl = memo(function SettingFieldControl({
       className="min-w-0"
     >
       {/* min-w-0 on the label column: FieldContent is flex-1 without
-          it, so its min-content (long label/description/mono key)
-          forced the row wider than the column and pushed the switch
-          past the right padding. The key wraps (break-all) instead. */}
+          it, so its min-content (long label/description) forced the
+          row wider than the column and pushed the switch past the
+          right padding. The raw key is not rendered under the
+          description; it lives in the label tooltip (and the JSON
+          view), while search still matches on it. */}
       <FieldContent className="min-w-0">
-        <FieldLabel htmlFor={id}>{field.label}</FieldLabel>
+        <Tip content={<span className="font-mono text-[11px]">{field.key}</span>}>
+          <FieldLabel htmlFor={id}>{field.label}</FieldLabel>
+        </Tip>
         {field.description ? <FieldDescription>{field.description}</FieldDescription> : null}
-        <p className="font-mono text-[11px] break-all text-muted-foreground">{field.key}</p>
       </FieldContent>
       {/* Switch column never shrinks or overflows: fixed 32px switch
           stays fully inside the column's right padding. */}

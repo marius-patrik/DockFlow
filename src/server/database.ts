@@ -1,7 +1,8 @@
 import { TRPCError } from '@trpc/server';
 import { and, eq } from 'drizzle-orm';
 import { z } from 'zod';
-import { dbConnections } from '../db/schema';
+import { dbConnections, userSettings } from '../db/schema';
+import { jsonValueInput } from './bounded-json';
 import {
   builtinPostgresDriver,
   type ConnectionConfig,
@@ -13,7 +14,9 @@ import {
   evictDriver,
   MAX_LIMIT,
 } from './db-drivers';
-import { protectedProcedure, requireDb, t } from './procedure';
+import { requireHostAccess } from './host-access';
+import { isPercyOwner } from './percy';
+import { hostProcedure, protectedProcedure, requireDb, t } from './procedure';
 
 /**
  * Database client backend: built-in Dockflow Postgres plus saved
@@ -111,6 +114,80 @@ async function ownedConnection(userId: string, id: number): Promise<ConnectionRo
   return row;
 }
 
+/**
+ * App-internal tables in the built-in database (auth, keychain, saved
+ * connection passwords, per-user app data). Hidden from the Database
+ * panel by default — a fresh account must not enumerate or read them
+ * (audit 2026-12-27, Broken #8). Reveal requires BOTH the machine-owner
+ * account (same rule as the Percy bridge: PERCY_BRIDGE_EMAIL or first
+ * registered user) AND the explicit `database.showInternalTables`
+ * setting read server-side from stored settings — the setting alone is
+ * self-settable through the generic settings router, so it must never
+ * be sufficient on its own (code review 2026-12-27, critical #3).
+ * Raw SQL on the built-in connection additionally runs under the
+ * restricted `dockflow_panel` role whenever internal tables are not
+ * revealed, so the guard holds against arbitrary SQL, not just the
+ * table-shaped endpoints.
+ */
+export const INTERNAL_TABLES = new Set([
+  'user',
+  'session',
+  'account',
+  'verification',
+  'keychain_vaults',
+  'keychain_items',
+  'github_connections',
+  'db_connections',
+  'clipboard_items',
+  'browser_history',
+  'browser_bookmarks',
+  'browser_downloads',
+  'browser_sessions',
+  'document_states',
+  'pdf_annotations',
+  'layouts',
+  'user_settings',
+  'conversations',
+  'chat_messages',
+  'diagrams',
+]);
+
+export function isInternalTable(table: string): boolean {
+  return INTERNAL_TABLES.has(table.toLowerCase());
+}
+
+interface SessionUser {
+  id: string;
+  email: string;
+}
+
+async function internalTablesRevealed(user: SessionUser): Promise<boolean> {
+  if (!(await isPercyOwner(user))) return false;
+  const db = requireDb();
+  const [row] = await db
+    .select()
+    .from(userSettings)
+    .where(eq(userSettings.userId, user.id))
+    .limit(1);
+  const data = row?.data as Record<string, unknown> | undefined;
+  return data?.['database.showInternalTables'] === true;
+}
+
+/** Block direct access to internal tables on the built-in connection. */
+async function assertTableAccessible(
+  user: SessionUser,
+  connectionId: number | null | undefined,
+  table: string,
+): Promise<void> {
+  if (connectionId || !isInternalTable(table)) return;
+  if (await internalTablesRevealed(user)) return;
+  throw new TRPCError({
+    code: 'FORBIDDEN',
+    message:
+      'App-internal tables are hidden. The machine-owner account can reveal them with "Show app-internal tables" in Settings.',
+  });
+}
+
 async function resolveDriver(userId: string, id: number | null | undefined): Promise<Driver> {
   if (!id) return builtinPostgresDriver();
   const row = await ownedConnection(userId, id);
@@ -129,7 +206,7 @@ export const databaseRouter = t.router({
       return { connections: rows.map(publicConnection) };
     }),
 
-    create: protectedProcedure.input(connectionDraft).mutation(async ({ ctx, input }) => {
+    create: hostProcedure.input(connectionDraft).mutation(async ({ ctx, input }) => {
       const db = requireDb();
       const [row] = await db
         .insert(dbConnections)
@@ -149,7 +226,7 @@ export const databaseRouter = t.router({
       return { connection: publicConnection(row) };
     }),
 
-    update: protectedProcedure
+    update: hostProcedure
       .input(connectionDraft.extend({ id: z.number().int().positive() }))
       .mutation(async ({ ctx, input }) => {
         const db = requireDb();
@@ -174,7 +251,7 @@ export const databaseRouter = t.router({
         return { connection: publicConnection(row) };
       }),
 
-    delete: protectedProcedure
+    delete: hostProcedure
       .input(z.object({ id: z.number().int().positive() }))
       .mutation(async ({ ctx, input }) => {
         const db = requireDb();
@@ -188,7 +265,7 @@ export const databaseRouter = t.router({
         return { ok: true as const };
       }),
 
-    test: protectedProcedure
+    test: hostProcedure
       .input(
         z.union([
           z.object({ id: z.number().int().positive() }),
@@ -230,10 +307,17 @@ export const databaseRouter = t.router({
     .input(base.extend({ schema: z.string().min(1) }))
     .query(async ({ ctx, input }) => {
       const driver = await resolveDriver(ctx.session.user.id, input.connectionId);
-      return { tables: await driver.tables(input.schema) };
+      const tables = await driver.tables(input.schema);
+      if (input.connectionId) return { tables, hiddenInternal: 0 };
+      if (await internalTablesRevealed(ctx.session.user)) {
+        return { tables, hiddenInternal: 0 };
+      }
+      const visible = tables.filter((table) => !isInternalTable(table.name));
+      return { tables: visible, hiddenInternal: tables.length - visible.length };
     }),
 
   table: protectedProcedure.input(schemaTable).query(async ({ ctx, input }) => {
+    await assertTableAccessible(ctx.session.user, input.connectionId, input.table);
     const driver = await resolveDriver(ctx.session.user.id, input.connectionId);
     return driver.table(input.schema, input.table);
   }),
@@ -249,37 +333,41 @@ export const databaseRouter = t.router({
       }),
     )
     .query(async ({ ctx, input }) => {
+      await assertTableAccessible(ctx.session.user, input.connectionId, input.table);
       const driver = await resolveDriver(ctx.session.user.id, input.connectionId);
       return driver.rows(input);
     }),
 
-  insertRow: protectedProcedure
-    .input(schemaTable.extend({ values: z.record(z.string(), z.unknown()) }))
+  insertRow: hostProcedure
+    .input(schemaTable.extend({ values: z.record(z.string().min(1).max(128), jsonValueInput) }))
     .mutation(async ({ ctx, input }) => {
+      await assertTableAccessible(ctx.session.user, input.connectionId, input.table);
       const driver = await resolveDriver(ctx.session.user.id, input.connectionId);
       return driver.insertRow(input.schema, input.table, input.values);
     }),
 
-  updateRow: protectedProcedure
+  updateRow: hostProcedure
     .input(
       schemaTable.extend({
-        pk: z.record(z.string(), z.unknown()),
-        values: z.record(z.string(), z.unknown()),
+        pk: z.record(z.string().min(1).max(128), jsonValueInput),
+        values: z.record(z.string().min(1).max(128), jsonValueInput),
       }),
     )
     .mutation(async ({ ctx, input }) => {
+      await assertTableAccessible(ctx.session.user, input.connectionId, input.table);
       const driver = await resolveDriver(ctx.session.user.id, input.connectionId);
       return driver.updateRow(input.schema, input.table, input.pk, input.values);
     }),
 
-  deleteRow: protectedProcedure
-    .input(schemaTable.extend({ pk: z.record(z.string(), z.unknown()) }))
+  deleteRow: hostProcedure
+    .input(schemaTable.extend({ pk: z.record(z.string().min(1).max(128), jsonValueInput) }))
     .mutation(async ({ ctx, input }) => {
+      await assertTableAccessible(ctx.session.user, input.connectionId, input.table);
       const driver = await resolveDriver(ctx.session.user.id, input.connectionId);
       return driver.deleteRow(input.schema, input.table, input.pk);
     }),
 
-  createTable: protectedProcedure
+  createTable: hostProcedure
     .input(
       base.extend({
         schema: z.string().min(1),
@@ -288,52 +376,59 @@ export const databaseRouter = t.router({
       }),
     )
     .mutation(async ({ ctx, input }) => {
+      await assertTableAccessible(ctx.session.user, input.connectionId, input.name);
       const driver = await resolveDriver(ctx.session.user.id, input.connectionId);
       await driver.createTable(input.schema, input.name, input.columns);
       return { ok: true as const };
     }),
 
-  dropTable: protectedProcedure
+  dropTable: hostProcedure
     .input(schemaTable.extend({ cascade: z.boolean().default(false) }))
     .mutation(async ({ ctx, input }) => {
+      await assertTableAccessible(ctx.session.user, input.connectionId, input.table);
       const driver = await resolveDriver(ctx.session.user.id, input.connectionId);
       await driver.dropTable(input.schema, input.table, input.cascade);
       return { ok: true as const };
     }),
 
-  renameTable: protectedProcedure
+  renameTable: hostProcedure
     .input(schemaTable.extend({ newName: z.string().min(1).max(63) }))
     .mutation(async ({ ctx, input }) => {
+      await assertTableAccessible(ctx.session.user, input.connectionId, input.table);
+      await assertTableAccessible(ctx.session.user, input.connectionId, input.newName);
       const driver = await resolveDriver(ctx.session.user.id, input.connectionId);
       await driver.renameTable(input.schema, input.table, input.newName);
       return { ok: true as const };
     }),
 
-  truncateTable: protectedProcedure
+  truncateTable: hostProcedure
     .input(schemaTable.extend({ cascade: z.boolean().default(false) }))
     .mutation(async ({ ctx, input }) => {
+      await assertTableAccessible(ctx.session.user, input.connectionId, input.table);
       const driver = await resolveDriver(ctx.session.user.id, input.connectionId);
       await driver.truncateTable(input.schema, input.table, input.cascade);
       return { ok: true as const };
     }),
 
-  addColumn: protectedProcedure
+  addColumn: hostProcedure
     .input(schemaTable.extend({ column: columnInput }))
     .mutation(async ({ ctx, input }) => {
+      await assertTableAccessible(ctx.session.user, input.connectionId, input.table);
       const driver = await resolveDriver(ctx.session.user.id, input.connectionId);
       await driver.addColumn(input.schema, input.table, input.column);
       return { ok: true as const };
     }),
 
-  dropColumn: protectedProcedure
+  dropColumn: hostProcedure
     .input(schemaTable.extend({ column: z.string().min(1) }))
     .mutation(async ({ ctx, input }) => {
+      await assertTableAccessible(ctx.session.user, input.connectionId, input.table);
       const driver = await resolveDriver(ctx.session.user.id, input.connectionId);
       await driver.dropColumn(input.schema, input.table, input.column);
       return { ok: true as const };
     }),
 
-  renameColumn: protectedProcedure
+  renameColumn: hostProcedure
     .input(
       schemaTable.extend({
         column: z.string().min(1),
@@ -341,6 +436,7 @@ export const databaseRouter = t.router({
       }),
     )
     .mutation(async ({ ctx, input }) => {
+      await assertTableAccessible(ctx.session.user, input.connectionId, input.table);
       const driver = await resolveDriver(ctx.session.user.id, input.connectionId);
       await driver.renameColumn(input.schema, input.table, input.column, input.newName);
       return { ok: true as const };
@@ -349,7 +445,18 @@ export const databaseRouter = t.router({
   query: protectedProcedure
     .input(base.extend({ sql: z.string().min(1).max(100_000), readOnly: z.boolean() }))
     .mutation(async ({ ctx, input }) => {
+      // Write SQL is host access; read-only SQL stays open to every
+      // signed-in account (docs/plans/host-access.md).
+      if (!input.readOnly) await requireHostAccess(ctx.session.user.id);
       const driver = await resolveDriver(ctx.session.user.id, input.connectionId);
-      return driver.query(input.sql, input.readOnly);
+      // Built-in connection + internal tables not revealed: raw SQL runs
+      // under the restricted panel role (single statement), so internal
+      // tables are unreachable by construction, in read-only and write
+      // mode alike. Saved external connections use the user's own
+      // credentials and are unaffected.
+      const hideInternal = !input.connectionId && !(await internalTablesRevealed(ctx.session.user));
+      return driver.query(input.sql, input.readOnly, {
+        hideInternalTables: hideInternal ? INTERNAL_TABLES : undefined,
+      });
     }),
 });

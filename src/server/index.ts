@@ -8,6 +8,7 @@ import { auth } from './auth';
 import { type BrowserSocketData, browserWebSocketHandlers, handleBrowserRequest } from './browser';
 import { capRequestBody } from './cap-request-body';
 import { handleChatRequest } from './chat';
+import { hasHostAccess } from './host-access';
 import { handleMcpRequest } from './mcp/http';
 import { handlePdfRequest } from './pdf';
 import { buildTerminalEnv } from './terminal-env';
@@ -110,6 +111,10 @@ const server = Bun.serve<SocketData>({
       const session = await auth.api.getSession({ headers: request.headers });
       if (!session) {
         return new Response('Sign in required', { status: 401 });
+      }
+      // Terminal + file watch are host access (docs/plans/host-access.md).
+      if (!(await hasHostAccess(session.user.id))) {
+        return new Response('Host access required', { status: 403 });
       }
       const kind = url.pathname === '/api/watch' ? 'watch' : 'terminal';
       // Optional shell from the terminal.shell setting; allowlisted below.

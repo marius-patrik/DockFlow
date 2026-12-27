@@ -1,9 +1,11 @@
-import { mkdir, readFile, realpath, stat, writeFile } from 'node:fs/promises';
+import { mkdir, readFile, stat, writeFile } from 'node:fs/promises';
 import path from 'node:path';
 import { TRPCError } from '@trpc/server';
 import { and, desc, eq } from 'drizzle-orm';
 import { z } from 'zod';
 import { documentStates } from '../db/document-schema';
+import { assertWriteBaseCurrent } from './assert-write-base-current';
+import { jsonValueWithinBytes } from './bounded-json';
 import {
   convertToPdf,
   DocumentToolError,
@@ -13,7 +15,21 @@ import {
   toolVersions,
   typstCompile,
 } from './document-tools';
-import { protectedProcedure, requireDb, t } from './procedure';
+import {
+  fillPdfForm,
+  listPdfFormFields,
+  mergePdfs,
+  pdfPageCount,
+  redactCover,
+  redactRasterized,
+  reorderPdfPages,
+  rotatePdfPage,
+  splitPdf,
+} from './pdf-operations';
+import { extractedTextToTiptap, extractPdfText } from './pdf-text-extraction';
+import { hostProcedure, protectedProcedure, requireDb, t } from './procedure';
+import { tiptapToTypst, typstToTiptap, withTypstPreamble } from './tiptap-typst';
+import { assertWorkspacePathAllowed, resolveWorkspacePath } from './workspace-path';
 
 /**
  * Document panel backend (replaces/merges the PDF tab; pdf annotations
@@ -28,17 +44,18 @@ import { protectedProcedure, requireDb, t } from './procedure';
  * - `readFile` / `writeFile` / `upload`: workspace document files of any
  *   supported type (text inline, binary base64).
  *
- * PDF page operations (merge/split/form/redact) are deliberately
- * client-side with pdf-lib (src/lib/document-pdf.ts): the bytes are
- * already in the panel and no upload round-trip is needed.
+ * - `pdf.*`: pdf-lib operations + pdf.js text extraction, server-side
+ *   (src/server/pdf-operations.ts, src/server/pdf-text-extraction.ts).
+ * - `typst.*`: Tiptap <-> Typst serialization, server-side
+ *   (src/server/tiptap-typst.ts).
+ * Contract: docs/plans/server-processing-phase-1.md.
  *
- * Path safety mirrors src/server/pdf.ts / files.ts (helpers are private
- * there): reject absolute paths, `..` escapes, `.env*`, `.git`,
- * `.postgres-data`, and symlinks resolving outside the project root.
+ * Path safety is the shared workspace-path guard: requested and
+ * symlink-resolved targets are both checked (`.env*`, `.git`,
+ * `.postgres-data`, escapes).
  * All procedures require a session.
  */
 
-const ROOT = process.cwd();
 const MAX_FILE_BYTES = 64 * 1024 * 1024;
 const MAX_UPLOAD_BASE64 = 48 * 1024 * 1024; // ~36 MB decoded
 const MAX_STATE_BYTES = 4 * 1024 * 1024;
@@ -56,54 +73,6 @@ const DOCUMENT_EXTENSIONS = new Set([
   'odt',
 ]);
 const BINARY_EXTENSIONS = new Set(['docx', 'odt', 'pdf']);
-
-let rootRealPath: Promise<string> | undefined;
-function getRootRealPath(): Promise<string> {
-  rootRealPath ??= realpath(ROOT).catch(() => ROOT);
-  return rootRealPath;
-}
-
-function resolveSafePath(input: string): { abs: string; rel: string } {
-  if (input.includes('\0') || path.isAbsolute(input) || /^[a-zA-Z]:[\\/]/.test(input)) {
-    throw new TRPCError({ code: 'BAD_REQUEST', message: 'Invalid path' });
-  }
-  const abs = path.resolve(ROOT, input);
-  if (abs !== ROOT && !abs.startsWith(ROOT + path.sep)) {
-    throw new TRPCError({ code: 'BAD_REQUEST', message: 'Path escapes the project root' });
-  }
-  const rel = path.relative(ROOT, abs).split(path.sep).join('/');
-  const base = path.posix.basename(rel);
-  if ((base === '.env' || base.startsWith('.env.')) && base !== '.env.example') {
-    throw new TRPCError({ code: 'FORBIDDEN', message: 'Environment files are not accessible' });
-  }
-  const segments = rel.split('/');
-  if (segments.includes('.git') || segments.includes('.postgres-data')) {
-    throw new TRPCError({ code: 'FORBIDDEN', message: `Refusing to access ${rel}` });
-  }
-  return { abs, rel };
-}
-
-async function assertRealPathInside(abs: string): Promise<void> {
-  const root = await getRootRealPath();
-  let current = abs;
-  for (;;) {
-    try {
-      const real = await realpath(current);
-      if (real !== root && !real.startsWith(root + path.sep)) {
-        throw new TRPCError({
-          code: 'BAD_REQUEST',
-          message: 'Path resolves outside the project root',
-        });
-      }
-      return;
-    } catch (error) {
-      if (error instanceof TRPCError) throw error;
-      const parent = path.dirname(current);
-      if (parent === current) return;
-      current = parent;
-    }
-  }
-}
 
 function extensionOf(rel: string): string {
   const base = path.posix.basename(rel);
@@ -164,7 +133,7 @@ const commentInput = z.object({
 
 const stateInput = z.object({
   mode: z.enum(['wysiwyg', 'typst', 'latex', 'markdown', 'pdf']),
-  doc: z.unknown().nullable(),
+  doc: jsonValueWithinBytes(MAX_STATE_BYTES).nullable(),
   source: z.string().max(2_000_000).nullable(),
   pageSetup: pageSetupInput,
   comments: z.array(commentInput).max(1000),
@@ -202,7 +171,195 @@ const fileKeyInput = z.string().min(1).max(512);
 // Router
 // ---------------------------------------------------------------------------
 
+// ---------------------------------------------------------------------------
+// PDF operations + Typst serialization (server processing phase 1)
+// ---------------------------------------------------------------------------
+
+const pdfDataInput = z.string().min(1).max(MAX_UPLOAD_BASE64);
+
+function decodePdf(dataBase64: string): Buffer {
+  const bytes = Buffer.from(dataBase64, 'base64');
+  const head = bytes.subarray(0, 1024).toString('latin1');
+  if (!head.includes('%PDF-')) {
+    throw new TRPCError({ code: 'BAD_REQUEST', message: 'Not a PDF file' });
+  }
+  return bytes;
+}
+
+async function pdfResult(operation: () => Promise<Uint8Array>) {
+  try {
+    const bytes = await operation();
+    return {
+      dataBase64: Buffer.from(bytes).toString('base64'),
+      bytes: bytes.length,
+      pageCount: await pdfPageCount(bytes),
+    };
+  } catch (error) {
+    if (error instanceof TRPCError) throw error;
+    throw new TRPCError({
+      code: 'BAD_REQUEST',
+      message: error instanceof Error ? error.message : 'PDF operation failed',
+    });
+  }
+}
+
+const redactRectInput = z.object({
+  page: z.number().int().min(1).max(100_000),
+  x: z.number().min(-0.1).max(1.1),
+  y: z.number().min(-0.1).max(1.1),
+  w: z.number().min(0).max(1.1),
+  h: z.number().min(0).max(1.1),
+});
+
+const pdfProcedures = t.router({
+  inspect: protectedProcedure
+    .input(z.object({ dataBase64: pdfDataInput }))
+    .mutation(async ({ input }) => {
+      const bytes = decodePdf(input.dataBase64);
+      try {
+        const [pageCount, fields] = await Promise.all([
+          pdfPageCount(bytes),
+          listPdfFormFields(bytes).catch(() => []),
+        ]);
+        return { pageCount, fields };
+      } catch (error) {
+        throw new TRPCError({
+          code: 'BAD_REQUEST',
+          message: error instanceof Error ? error.message : 'Could not read PDF',
+        });
+      }
+    }),
+  merge: protectedProcedure
+    .input(z.object({ partsBase64: z.array(pdfDataInput).min(1).max(50) }))
+    .mutation(({ input }) => {
+      const total = input.partsBase64.reduce((sum, part) => sum + part.length, 0);
+      if (total > MAX_UPLOAD_BASE64) {
+        throw new TRPCError({ code: 'PAYLOAD_TOO_LARGE', message: 'Merge input too large' });
+      }
+      return pdfResult(() => mergePdfs(input.partsBase64.map(decodePdf)));
+    }),
+  reorder: protectedProcedure
+    .input(
+      z.object({
+        dataBase64: pdfDataInput,
+        order: z.array(z.number().int().min(1).max(100_000)).min(1).max(10_000),
+      }),
+    )
+    .mutation(({ input }) =>
+      pdfResult(() => reorderPdfPages(decodePdf(input.dataBase64), input.order)),
+    ),
+  split: protectedProcedure
+    .input(z.object({ dataBase64: pdfDataInput, range: z.string().min(1).max(500) }))
+    .mutation(({ input }) => pdfResult(() => splitPdf(decodePdf(input.dataBase64), input.range))),
+  rotate: protectedProcedure
+    .input(
+      z.object({
+        dataBase64: pdfDataInput,
+        page: z.number().int().min(1).max(100_000),
+        deltaDegrees: z.number().int().min(-360).max(360),
+      }),
+    )
+    .mutation(({ input }) =>
+      pdfResult(() => rotatePdfPage(decodePdf(input.dataBase64), input.page, input.deltaDegrees)),
+    ),
+  fillForm: protectedProcedure
+    .input(
+      z.object({
+        dataBase64: pdfDataInput,
+        values: z.record(z.string().max(500), z.string().max(10_000)),
+        flatten: z.boolean().default(false),
+      }),
+    )
+    .mutation(({ input }) => {
+      if (Object.keys(input.values).length > 1000) {
+        throw new TRPCError({ code: 'BAD_REQUEST', message: 'Too many form fields' });
+      }
+      return pdfResult(() => fillPdfForm(decodePdf(input.dataBase64), input.values, input.flatten));
+    }),
+  redactCover: protectedProcedure
+    .input(z.object({ dataBase64: pdfDataInput, rects: z.array(redactRectInput).min(1).max(1000) }))
+    .mutation(({ input }) =>
+      pdfResult(() => redactCover(decodePdf(input.dataBase64), input.rects)),
+    ),
+  redactRasterized: protectedProcedure
+    .input(
+      z.object({
+        dataBase64: pdfDataInput,
+        replacements: z
+          .array(
+            z.object({
+              page: z.number().int().min(1).max(100_000),
+              pngBase64: z.string().min(1).max(MAX_UPLOAD_BASE64),
+              width: z.number().positive().max(10_000),
+              height: z.number().positive().max(10_000),
+            }),
+          )
+          .min(1)
+          .max(500),
+      }),
+    )
+    .mutation(({ input }) =>
+      pdfResult(() =>
+        redactRasterized(
+          decodePdf(input.dataBase64),
+          input.replacements.map((replacement) => ({
+            page: replacement.page,
+            png: Buffer.from(replacement.pngBase64, 'base64'),
+            width: replacement.width,
+            height: replacement.height,
+          })),
+        ),
+      ),
+    ),
+  extractText: protectedProcedure
+    .input(z.object({ dataBase64: pdfDataInput }))
+    .mutation(async ({ input }) => {
+      try {
+        const pages = await extractPdfText(decodePdf(input.dataBase64));
+        return { pages, doc: extractedTextToTiptap(pages), pageCount: pages.length };
+      } catch (error) {
+        if (error instanceof TRPCError) throw error;
+        throw new TRPCError({
+          code: 'BAD_REQUEST',
+          message: error instanceof Error ? error.message : 'Text extraction failed',
+        });
+      }
+    }),
+});
+
+const typstProcedures = t.router({
+  serialize: protectedProcedure
+    .input(
+      z.object({
+        doc: jsonValueWithinBytes(MAX_STATE_BYTES),
+        pageSetup: pageSetupInput.optional(),
+        includePreamble: z.boolean().default(false),
+      }),
+    )
+    .mutation(({ input }) => {
+      if (JSON.stringify(input.doc ?? null).length > MAX_STATE_BYTES) {
+        throw new TRPCError({ code: 'PAYLOAD_TOO_LARGE', message: 'Document too large' });
+      }
+      const { source, unsupported } = tiptapToTypst(input.doc);
+      return {
+        source:
+          input.includePreamble && input.pageSetup
+            ? withTypstPreamble(source, input.pageSetup)
+            : source,
+        unsupported,
+      };
+    }),
+  parse: protectedProcedure
+    .input(z.object({ source: z.string().max(2_000_000) }))
+    .mutation(({ input }) => typstToTiptap(input.source)),
+  applyPreamble: protectedProcedure
+    .input(z.object({ body: z.string().max(2_000_000), pageSetup: pageSetupInput }))
+    .mutation(({ input }) => ({ source: withTypstPreamble(input.body, input.pageSetup) })),
+});
+
 export const documentRouter = t.router({
+  pdf: pdfProcedures,
+  typst: typstProcedures,
   tools: protectedProcedure.query(() => toolVersions()),
 
   state: t.router({
@@ -223,12 +380,31 @@ export const documentRouter = t.router({
         return row ? rowToState(row) : null;
       }),
     save: protectedProcedure
-      .input(z.object({ fileKey: fileKeyInput, state: stateInput }))
+      .input(
+        z.object({
+          fileKey: fileKeyInput,
+          state: stateInput,
+          baseUpdatedAt: z.string().max(64).optional(),
+        }),
+      )
       .mutation(async ({ ctx, input }) => {
         if (JSON.stringify(input.state).length > MAX_STATE_BYTES) {
           throw new TRPCError({ code: 'PAYLOAD_TOO_LARGE', message: 'Document state too large' });
         }
         const db = requireDb();
+        if (input.baseUpdatedAt) {
+          const [row] = await db
+            .select({ updatedAt: documentStates.updatedAt })
+            .from(documentStates)
+            .where(
+              and(
+                eq(documentStates.userId, ctx.session.user.id),
+                eq(documentStates.fileKey, input.fileKey),
+              ),
+            )
+            .limit(1);
+          assertWriteBaseCurrent(input.baseUpdatedAt, row?.updatedAt);
+        }
         const updatedAt = new Date();
         const values = {
           userId: ctx.session.user.id,
@@ -312,6 +488,7 @@ export const documentRouter = t.router({
           const { pdf } = await convertToPdf(input.from, bytes);
           return {
             format: 'pdf' as const,
+            text: null,
             dataBase64: pdf.toString('base64'),
             bytes: pdf.length,
           };
@@ -323,30 +500,43 @@ export const documentRouter = t.router({
           standalone: input.standalone,
         });
         return isBinaryPandocFormat(input.to)
-          ? { format: input.to, dataBase64: output.toString('base64'), bytes: output.length }
-          : { format: input.to, text: output.toString('utf8'), bytes: output.length };
+          ? {
+              format: input.to,
+              text: null,
+              dataBase64: output.toString('base64'),
+              bytes: output.length,
+            }
+          : {
+              format: input.to,
+              text: output.toString('utf8'),
+              dataBase64: null,
+              bytes: output.length,
+            };
       } catch (error) {
         throw toolError(error);
       }
     }),
 
   compileTypst: protectedProcedure
-    .input(z.object({ source: z.string().max(2_000_000) }))
+    .input(z.object({ source: z.string().max(2_000_000), pageSetup: pageSetupInput.optional() }))
     .mutation(async ({ input }) => {
       try {
-        const { pdf, warnings } = await typstCompile(input.source);
+        const source = input.pageSetup
+          ? withTypstPreamble(input.source, input.pageSetup)
+          : input.source;
+        const { pdf, warnings } = await typstCompile(source);
         return { dataBase64: pdf.toString('base64'), bytes: pdf.length, warnings };
       } catch (error) {
         throw toolError(error);
       }
     }),
 
-  readFile: protectedProcedure
+  readFile: hostProcedure
     .input(z.object({ path: z.string().min(1).max(1024) }))
     .query(async ({ input }) => {
-      const { abs, rel } = resolveSafePath(input.path);
+      const { abs, rel } = resolveWorkspacePath(input.path);
       const ext = assertDocumentPath(rel);
-      await assertRealPathInside(abs);
+      await assertWorkspacePathAllowed(abs, { forbidInternalDirs: true });
       let bytes: Buffer;
       try {
         const info = await stat(abs);
@@ -373,7 +563,7 @@ export const documentRouter = t.router({
         : { path: rel, text: bytes.toString('utf8'), dataBase64: null, bytes: bytes.length };
     }),
 
-  writeFile: protectedProcedure
+  writeFile: hostProcedure
     .input(
       z.object({
         path: z.string().min(1).max(1024),
@@ -382,9 +572,9 @@ export const documentRouter = t.router({
       }),
     )
     .mutation(async ({ input }) => {
-      const { abs, rel } = resolveSafePath(input.path);
+      const { abs, rel } = resolveWorkspacePath(input.path);
       assertDocumentPath(rel);
-      await assertRealPathInside(abs);
+      await assertWorkspacePathAllowed(abs, { forbidInternalDirs: true });
       const bytes =
         input.dataBase64 !== undefined
           ? Buffer.from(input.dataBase64, 'base64')
@@ -398,7 +588,7 @@ export const documentRouter = t.router({
     }),
 
   /** Store an uploaded document under uploads/ (never overwrites). */
-  upload: protectedProcedure
+  upload: hostProcedure
     .input(
       z.object({
         name: z.string().min(1).max(255),
@@ -418,13 +608,13 @@ export const documentRouter = t.router({
       if (bytes.length === 0 || bytes.length > MAX_FILE_BYTES) {
         throw new TRPCError({ code: 'PAYLOAD_TOO_LARGE', message: 'Upload too large' });
       }
-      const dir = resolveSafePath('uploads');
-      await assertRealPathInside(dir.abs);
+      const dir = resolveWorkspacePath('uploads');
+      await assertWorkspacePathAllowed(dir.abs, { forbidInternalDirs: true });
       await mkdir(dir.abs, { recursive: true });
       const stem = base.slice(0, base.length - ext.length - 1) || 'document';
       for (let attempt = 0; attempt < 1000; attempt += 1) {
         const candidate = attempt === 0 ? base : `${stem}-${attempt}.${ext}`;
-        const { abs, rel } = resolveSafePath(`uploads/${candidate}`);
+        const { abs, rel } = resolveWorkspacePath(`uploads/${candidate}`);
         try {
           await writeFile(abs, bytes, { flag: 'wx' });
           return { path: rel, bytes: bytes.length };
