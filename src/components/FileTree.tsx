@@ -87,6 +87,22 @@ function joinPath(parent: string, name: string): string {
   return parent ? `${parent}/${name}` : name;
 }
 
+/** Indent-guide background for a tree row; colour/width/offset are
+ * --tree-guide-* theme vars, visibility is the workbench setting. */
+function treeGuideStyle(
+  depth: number,
+  treeIndent: number,
+  guides: 'none' | 'always' | 'onHover',
+): React.CSSProperties {
+  if (guides === 'none' || depth === 0) return {};
+  return {
+    backgroundImage: `repeating-linear-gradient(to right, transparent 0, transparent calc(${treeIndent}px - var(--tree-guide-width)), var(--tree-guide-color) calc(${treeIndent}px - var(--tree-guide-width)), var(--tree-guide-color) ${treeIndent}px)`,
+    backgroundSize: `${depth * treeIndent}px 100%`,
+    backgroundRepeat: 'no-repeat',
+    backgroundPosition: 'var(--tree-guide-offset) 0',
+  };
+}
+
 /**
  * Unified file tree: ONE component behind the Files tab
  * (density="comfortable", with its search box) and the sidebar Files
@@ -535,21 +551,15 @@ export function FileTree({
             openFile(entry.path);
           }}
           onDoubleClick={() => openFile(entry.path, { permanent: true })}
+          data-tree-row
+          data-compact={compact || undefined}
           className={cn(
-            'flex w-full min-w-0 items-center gap-1.5 rounded-md px-2 text-left hover:bg-accent',
-            compact ? 'py-0.5 text-[13px]' : 'py-1.5 text-sm',
+            'flex w-full min-w-0 items-center text-left hover:bg-accent',
             selectedFile === entry.path && 'bg-accent text-accent-foreground',
           )}
           style={{
             paddingLeft: `${depth * workbench.treeIndent + 22}px`,
-            ...(workbench.treeRenderIndentGuides !== 'none' && depth > 0
-              ? {
-                  backgroundImage: `repeating-linear-gradient(to right, transparent 0, transparent ${workbench.treeIndent - 1}px, var(--border) ${workbench.treeIndent - 1}px, var(--border) ${workbench.treeIndent}px)`,
-                  backgroundSize: `${depth * workbench.treeIndent}px 100%`,
-                  backgroundRepeat: 'no-repeat',
-                  backgroundPosition: '8px 0',
-                }
-              : {}),
+            ...treeGuideStyle(depth, workbench.treeIndent, workbench.treeRenderIndentGuides),
           }}
         >
           <FileTypeIcon name={entry.name} />
@@ -585,6 +595,7 @@ export function FileTree({
         onFocusEntry={setFocusedEntry}
         sortOrder={sortOrder}
         treeIndent={workbench.treeIndent}
+        treeGuides={workbench.treeRenderIndentGuides}
         autoRevealPath={autoReveal ? selectedFile : null}
         decorationForPath={decorationsBadges ? decorationFor : undefined}
         excludePatterns={excludePatterns}
@@ -765,6 +776,7 @@ function DirectoryNode({
   onFocusEntry,
   sortOrder,
   treeIndent,
+  treeGuides,
   autoRevealPath,
   decorationForPath,
   excludePatterns,
@@ -779,6 +791,7 @@ function DirectoryNode({
   onFocusEntry: (entry: FileEntry) => void;
   sortOrder: ReturnType<typeof resolveExplorerSortOrder>;
   treeIndent: number;
+  treeGuides: 'none' | 'always' | 'onHover';
   autoRevealPath: string | null;
   decorationForPath?: ((path: string) => string | undefined) | undefined;
   excludePatterns: readonly string[];
@@ -816,6 +829,7 @@ function DirectoryNode({
           onFocusEntry={onFocusEntry}
           sortOrder={sortOrder}
           treeIndent={treeIndent}
+          treeGuides={treeGuides}
           autoRevealPath={autoRevealPath}
           decorationForPath={decorationForPath}
           excludePatterns={excludePatterns}
@@ -844,12 +858,16 @@ function DirectoryNode({
             onDragLeave={() => dragAndDrop.onDragLeaveFolder(entry.path)}
             onDrop={(event) => dragAndDrop.onDropOnFolder(event, entry.path)}
             onClick={() => onFocusEntry(entry)}
+            data-tree-row
+            data-compact={compact || undefined}
             className={cn(
-              'flex w-full min-w-0 items-center gap-1.5 rounded-md px-2 text-left hover:bg-accent',
-              compact ? 'py-0.5 text-[13px]' : 'py-1.5 text-sm',
+              'flex w-full min-w-0 items-center text-left hover:bg-accent',
               isDropTarget && 'bg-accent text-accent-foreground outline outline-1 outline-ring',
             )}
-            style={{ paddingLeft: `${depth * treeIndent + 8}px` }}
+            style={{
+              paddingLeft: `${depth * treeIndent + 8}px`,
+              ...treeGuideStyle(depth, treeIndent, treeGuides),
+            }}
           >
             <ChevronRight
               className={cn('size-3.5 shrink-0 transition-transform', open && 'rotate-90')}

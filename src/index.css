@@ -667,6 +667,19 @@ svg.lucide.size-12,
   --sidebar-section-header-font-weight: var(--sidebar-header-font-weight, 500);
   --sidebar-section-header-transform: var(--sidebar-header-transform, none);
   --sidebar-section-header-letter-spacing: var(--sidebar-header-letter-spacing, normal);
+  /* Tree rows (Explorer): height chains to the density row so density
+     presets scale trees too; indent itself is the theme-managed
+     workbench.treeIndent setting. */
+  --tree-row-height: var(--density-row-height);
+  --tree-row-height-compact: calc(var(--density-row-height) * 0.75);
+  --tree-row-font-size: 0.875rem;
+  --tree-row-font-size-compact: 0.8125rem;
+  --tree-row-radius: 0.375rem;
+  --tree-row-gap: 0.375rem;
+  --tree-row-padding-x: 0.5rem;
+  --tree-guide-color: var(--border);
+  --tree-guide-width: 1px;
+  --tree-guide-offset: 8px;
   --secondary-panel-default-height: 240px;
   --secondary-panel-default-width: 320px;
   --secondary-sidebar-default-width: 280px;
@@ -1744,6 +1757,19 @@ html[data-density="spacious"] {
 }
 [data-slot="sidebar-footer"] {
   min-height: var(--sidebar-footer-height);
+}
+/* Tree rows (Explorer file/folder): geometry from --tree-* vars;
+   left padding is the indent computation inline, right padding here. */
+[data-tree-row] {
+  height: var(--tree-row-height);
+  font-size: var(--tree-row-font-size);
+  border-radius: var(--tree-row-radius);
+  gap: var(--tree-row-gap);
+  padding-right: var(--tree-row-padding-x);
+}
+[data-tree-row][data-compact] {
+  height: var(--tree-row-height-compact);
+  font-size: var(--tree-row-font-size-compact);
 }
 
 /* --- Collapsed (icon) sidebar centering ------------------------------------
