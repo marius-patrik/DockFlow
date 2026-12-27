@@ -201,7 +201,6 @@ export function SheetPanel() {
         label: 'Open .xlsx/.csv/.tsv…',
         icon: Upload,
         onSelect: () => fileRef.current?.click(),
-
       },
       {
         id: 'file.save',

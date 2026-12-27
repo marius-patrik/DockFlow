@@ -1,4 +1,13 @@
-import { columnIndex, columnLetters, type SheetWorkbook } from '../lib/sheet-model';
+import { columnLetters, type SheetWorkbook } from '../lib/sheet-model';
+import {
+  cellToText,
+  dateToExcelSerial,
+  excelSerialToDate,
+  matchesCriteria,
+} from './sheet-criteria';
+import { FormulaError, type FormulaNode, FormulaParser } from './sheet-formula-parser';
+
+export { dateToExcelSerial, excelSerialToDate, matchesCriteria } from './sheet-criteria';
 
 /**
  * Server formula engine (docs/plans/sheet-app.md): recursive-descent parser
@@ -15,178 +24,6 @@ export interface ComputedCell {
   error?: string;
 }
 
-type Node =
-  | { kind: 'num'; value: number }
-  | { kind: 'str'; value: string }
-  | { kind: 'bool'; value: boolean }
-  | { kind: 'ref'; sheet?: string; row: number; col: number }
-  | { kind: 'range'; sheet?: string; r1: number; c1: number; r2: number; c2: number }
-  | { kind: 'call'; name: string; args: Node[] }
-  | { kind: 'unary'; op: string; arg: Node }
-  | { kind: 'binary'; op: string; left: Node; right: Node };
-
-class FormulaError extends Error {
-  constructor(public code: string) {
-    super(code);
-  }
-}
-
-const REF_RE = /^(\$?)([A-Za-z]{1,3})(\$?)(\d+)$/;
-
-function parseRef(text: string, sheet?: string): Node | null {
-  const m = REF_RE.exec(text);
-  if (!m) return null;
-  return { kind: 'ref', sheet, col: columnIndex(m[2]), row: Number(m[4]) - 1 };
-}
-
-class Parser {
-  private pos = 0;
-  constructor(private src: string) {}
-
-  parse(): Node {
-    const node = this.comparison();
-    this.ws();
-    if (this.pos < this.src.length) throw new FormulaError('#VALUE!');
-    return node;
-  }
-  private ws() {
-    while (this.src[this.pos] === ' ') this.pos++;
-  }
-  private eat(text: string): boolean {
-    this.ws();
-    if (this.src.startsWith(text, this.pos)) {
-      this.pos += text.length;
-      return true;
-    }
-    return false;
-  }
-  private comparison(): Node {
-    let left = this.concat();
-    for (const op of ['<>', '<=', '>=', '=', '<', '>']) {
-      if (this.eat(op)) {
-        left = { kind: 'binary', op, left, right: this.concat() };
-        break;
-      }
-    }
-    return left;
-  }
-  private concat(): Node {
-    let left = this.addSub();
-    while (this.eat('&')) left = { kind: 'binary', op: '&', left, right: this.addSub() };
-    return left;
-  }
-  private addSub(): Node {
-    let left = this.mulDiv();
-    for (;;) {
-      if (this.eat('+')) left = { kind: 'binary', op: '+', left, right: this.mulDiv() };
-      else if (this.eat('-')) left = { kind: 'binary', op: '-', left, right: this.mulDiv() };
-      else return left;
-    }
-  }
-  private mulDiv(): Node {
-    let left = this.power();
-    for (;;) {
-      if (this.eat('*')) left = { kind: 'binary', op: '*', left, right: this.power() };
-      else if (this.eat('/')) left = { kind: 'binary', op: '/', left, right: this.power() };
-      else return left;
-    }
-  }
-  private power(): Node {
-    const base = this.unary();
-    if (this.eat('^')) return { kind: 'binary', op: '^', left: base, right: this.power() };
-    return base;
-  }
-  private unary(): Node {
-    if (this.eat('-')) return { kind: 'unary', op: '-', arg: this.unary() };
-    if (this.eat('+')) return this.unary();
-    let node = this.atom();
-    if (this.eat('%')) node = { kind: 'unary', op: '%', arg: node };
-    return node;
-  }
-  private atom(): Node {
-    this.ws();
-    const ch = this.src[this.pos];
-    if (ch === '(') {
-      this.pos++;
-      const node = this.comparison();
-      if (!this.eat(')')) throw new FormulaError('#VALUE!');
-      return node;
-    }
-    if (ch === '"') {
-      let out = '';
-      this.pos++;
-      while (this.pos < this.src.length) {
-        if (this.src[this.pos] === '"') {
-          if (this.src[this.pos + 1] === '"') {
-            out += '"';
-            this.pos += 2;
-          } else {
-            this.pos++;
-            return { kind: 'str', value: out };
-          }
-        } else out += this.src[this.pos++];
-      }
-      throw new FormulaError('#VALUE!');
-    }
-    if (/[0-9.]/.test(ch ?? '')) {
-      const m = /^\d*\.?\d+(?:[eE][+-]?\d+)?/.exec(this.src.slice(this.pos));
-      if (!m) throw new FormulaError('#VALUE!');
-      this.pos += m[0].length;
-      return { kind: 'num', value: Number(m[0]) };
-    }
-    return this.nameOrRef();
-  }
-  private nameOrRef(): Node {
-    // Optional sheet prefix: 'My Sheet'!A1 or Sheet1!A1
-    let sheet: string | undefined;
-    const quoted = /^'((?:[^']|'')+)'!/.exec(this.src.slice(this.pos));
-    const plain = /^([A-Za-z_][A-Za-z0-9_.]*)!/.exec(this.src.slice(this.pos));
-    if (quoted) {
-      sheet = quoted[1].replace(/''/g, "'");
-      this.pos += quoted[0].length;
-    } else if (plain && !REF_RE.test(plain[1])) {
-      sheet = plain[1];
-      this.pos += plain[0].length;
-    }
-    const m = /^\$?[A-Za-z_][A-Za-z0-9_.$]*/.exec(this.src.slice(this.pos));
-    if (!m) throw new FormulaError('#VALUE!');
-    const name = m[0];
-    this.pos += name.length;
-    if (!sheet && this.eat('(')) {
-      const args: Node[] = [];
-      if (!this.eat(')')) {
-        for (;;) {
-          args.push(this.comparison());
-          if (this.eat(')')) break;
-          if (!this.eat(',') && !this.eat(';')) throw new FormulaError('#VALUE!');
-        }
-      }
-      return { kind: 'call', name: name.toUpperCase(), args };
-    }
-    if (!sheet && /^(TRUE|FALSE)$/i.test(name)) {
-      return { kind: 'bool', value: name.toUpperCase() === 'TRUE' };
-    }
-    const ref = parseRef(name, sheet);
-    if (!ref || ref.kind !== 'ref') throw new FormulaError('#NAME?');
-    if (this.eat(':')) {
-      const m2 = /^\$?[A-Za-z]{1,3}\$?\d+/.exec(this.src.slice(this.pos));
-      if (!m2) throw new FormulaError('#REF!');
-      this.pos += m2[0].length;
-      const end = parseRef(m2[0], sheet);
-      if (!end || end.kind !== 'ref') throw new FormulaError('#REF!');
-      return {
-        kind: 'range',
-        sheet,
-        r1: Math.min(ref.row, end.row),
-        c1: Math.min(ref.col, end.col),
-        r2: Math.max(ref.row, end.row),
-        c2: Math.max(ref.col, end.col),
-      };
-    }
-    return ref;
-  }
-}
-
 function toNumber(value: CellValue): number {
   if (value === null || value === '') return 0;
   if (typeof value === 'number') return value;
@@ -195,11 +32,7 @@ function toNumber(value: CellValue): number {
   if (Number.isNaN(n)) throw new FormulaError('#VALUE!');
   return n;
 }
-function toText(value: CellValue): string {
-  if (value === null) return '';
-  if (typeof value === 'boolean') return value ? 'TRUE' : 'FALSE';
-  return String(value);
-}
+const toText = cellToText;
 function truthy(value: CellValue): boolean {
   if (typeof value === 'boolean') return value;
   if (typeof value === 'number') return value !== 0;
@@ -208,56 +41,6 @@ function truthy(value: CellValue): boolean {
     if (/^false$/i.test(value)) return false;
   }
   throw new FormulaError('#VALUE!');
-}
-
-export function matchesCriteria(value: CellValue, criteria: CellValue): boolean {
-  if (typeof criteria === 'number' || typeof criteria === 'boolean') return value === criteria;
-  const text = String(criteria ?? '');
-  const m = /^(<>|<=|>=|=|<|>)(.*)$/.exec(text);
-  if (m) {
-    const rhsRaw = m[2];
-    const rhsNum = Number(rhsRaw);
-    const cmp =
-      typeof value === 'number' && rhsRaw !== '' && !Number.isNaN(rhsNum)
-        ? value - rhsNum
-        : toText(value).localeCompare(rhsRaw, undefined, { sensitivity: 'base' });
-    switch (m[1]) {
-      case '=':
-        return cmp === 0;
-      case '<>':
-        return cmp !== 0;
-      case '<':
-        return cmp < 0;
-      case '>':
-        return cmp > 0;
-      case '<=':
-        return cmp <= 0;
-      default:
-        return cmp >= 0;
-    }
-  }
-  if (/[*?]/.test(text)) {
-    const re = new RegExp(
-      '^' +
-        text
-          .replace(/[.+^${}()|[\]\\]/g, '\\$&')
-          .replace(/\*/g, '.*')
-          .replace(/\?/g, '.') +
-        '$',
-      'i',
-    );
-    return re.test(toText(value));
-  }
-  const n = Number(text);
-  if (typeof value === 'number' && text !== '' && !Number.isNaN(n)) return value === n;
-  return toText(value).toLowerCase() === text.toLowerCase();
-}
-const EXCEL_EPOCH = Date.UTC(1899, 11, 30);
-export function excelSerialToDate(serial: number) {
-  return new Date(EXCEL_EPOCH + serial * 86400000);
-}
-export function dateToExcelSerial(d: Date) {
-  return (d.getTime() - EXCEL_EPOCH) / 86400000;
 }
 
 export class SheetCalculator {
@@ -289,7 +72,7 @@ export class SheetCalculator {
     this.visiting.add(key);
     try {
       const formula = cell.f.startsWith('=') ? cell.f.slice(1) : cell.f;
-      const value = this.eval(new Parser(formula).parse(), sheetId);
+      const value = this.eval(new FormulaParser(formula).parse(), sheetId);
       const scalar = Array.isArray(value) ? (value[0] ?? null) : value;
       this.cache.set(key, scalar);
       return scalar;
@@ -298,7 +81,7 @@ export class SheetCalculator {
     }
   }
 
-  private eval(node: Node, sheetId: string): CellValue | CellValue[] {
+  private eval(node: FormulaNode, sheetId: string): CellValue | CellValue[] {
     switch (node.kind) {
       case 'num':
       case 'str':
@@ -324,12 +107,12 @@ export class SheetCalculator {
     }
   }
 
-  private scalar(node: Node, sheetId: string): CellValue {
+  private scalar(node: FormulaNode, sheetId: string): CellValue {
     const v = this.eval(node, sheetId);
     return Array.isArray(v) ? (v[0] ?? null) : v;
   }
 
-  private binary(node: Extract<Node, { kind: 'binary' }>, sheetId: string): CellValue {
+  private binary(node: Extract<FormulaNode, { kind: 'binary' }>, sheetId: string): CellValue {
     const l = this.scalar(node.left, sheetId);
     const r = this.scalar(node.right, sheetId);
     switch (node.op) {
@@ -369,7 +152,7 @@ export class SheetCalculator {
     }
   }
 
-  private grid(node: Node, sheetId: string): CellValue[][] {
+  private grid(node: FormulaNode, sheetId: string): CellValue[][] {
     if (node.kind === 'range') {
       const id = this.sheetId(node.sheet, sheetId);
       const rows: CellValue[][] = [];
@@ -383,7 +166,7 @@ export class SheetCalculator {
     const v = this.eval(node, sheetId);
     return [[Array.isArray(v) ? (v[0] ?? null) : v]];
   }
-  private flatArgs(args: Node[], sheetId: string): CellValue[] {
+  private flatArgs(args: FormulaNode[], sheetId: string): CellValue[] {
     const out: CellValue[] = [];
     for (const arg of args) {
       const v = this.eval(arg, sheetId);
@@ -393,7 +176,7 @@ export class SheetCalculator {
     return out;
   }
 
-  private call(node: Extract<Node, { kind: 'call' }>, sheetId: string): CellValue {
+  private call(node: Extract<FormulaNode, { kind: 'call' }>, sheetId: string): CellValue {
     const { name, args } = node;
     if (name === 'IF') {
       if (args.length < 2) throw new FormulaError('#VALUE!');
@@ -410,7 +193,7 @@ export class SheetCalculator {
     }
 
     // Grid-aware / lazy functions (slice 2)
-    const flat = (n: Node) => this.grid(n, sheetId).flat();
+    const flat = (n: FormulaNode) => this.grid(n, sheetId).flat();
     const numsOf = (vals: CellValue[]) => vals.filter((v): v is number => typeof v === 'number');
     if (name === 'IFS') {
       for (let i = 0; i + 1 < args.length; i += 2)
