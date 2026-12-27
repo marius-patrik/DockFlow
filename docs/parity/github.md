@@ -60,11 +60,11 @@
 - [x] Edit file in-app (commit dialog), create file, delete file, rename/move — slice 8
 - [x] Upload files (drag-drop, commit) — slice 8 (picker + drop, 8 MiB/file cap)
 - [x] Image/media preview, CSV/TSV table preview, PDF preview, notebook (.ipynb) preview — slice 8
-- [ ] GeoJSON/3D (STL) preview
+- [x] GeoJSON/3D (STL) preview — slice 18 (GeoJSON map projection with feature/geometry/bounds/properties readout; binary + ASCII STL shaded isometric preview via capped preview-bytes procedure)
 - [x] Code search within repo (and global code search) — slice 8 (repo-scoped UI; server supports global)
-- [ ] Symbol navigation / definitions (where API provides)
+- [x] Symbol navigation / definitions (where API provides) — slice 18 (in-file declaration extraction across TS/JS/Python/Go/Rust/Java-style syntax, symbol bar jumps Monaco to the definition line; GitHub exposes no symbol API, so extraction is local over the fetched file)
 - [x] Latest commit banner, contributors, languages bar, releases/packages sidebar — slice 8 sidebar; packages tab slice 13
-- [ ] About sidebar edit, environments, deployments list — deployments list slice 8; about edit pending
+- [x] About sidebar edit, environments, deployments list — deployments list slice 8; slice 18 About editor (description/website/topics in one save) + environments list with protection rules in the repo-home sidebar
 - [x] Clone URLs (HTTPS/SSH/CLI) with copy; open in local Git tab (clone to workspace) — clone URLs+copy slice 8; clone into workspace slice 17 (toolbar + context action, activates the clone)
 - [x] Download ZIP/tarball of ref — slice 8 (32 MiB cap)
 - [x] Insights: pulse, contributors, traffic, commits, code frequency, dependency graph, network, forks — slice 13 Insights tab (pulse, contributors, commit activity, code frequency, participation, punch card, traffic views/clones/top paths/referrers, fork network; dependency graph slice 12; 202-computing + push-access sections degrade independently)
@@ -171,7 +171,7 @@
 - [x] Repository + issue/PR search (search API) — slice 1 (server; omnibar)
 - [x] Global search UI with type tabs (code/repos/issues/PRs/users/orgs/commits/discussions) — slice 9
 - [x] Search syntax help, qualifiers, saved searches — slice 9 (saved searches local)
-- [ ] Code search results with path/repo context, jump to file/line — path/repo/fragments + jump to file slice 9; jump to line pending (file view has no line param)
+- [x] Code search results with path/repo context, jump to file/line — slice 9 path/repo/fragments; slice 18 jump to line (search fragment resolved to a line in the file view, Monaco reveals + selects it; blob #L anchors route with the line too)
 
 ## 11. Gists
 
