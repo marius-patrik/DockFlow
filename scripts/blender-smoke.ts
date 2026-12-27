@@ -74,6 +74,7 @@ import {
   paintStatistics,
   samplePaint,
 } from '../src/lib/blender/paint';
+import { applyParticleOperator, evaluateParticleSystem } from '../src/lib/blender/particles';
 import { primitiveMesh } from '../src/lib/blender/primitive-mesh';
 import {
   cameraFieldOfView,
@@ -1315,6 +1316,43 @@ check(
     smokeGeoEval.warnings.length === 0,
 );
 
+// Particles & Hair (slice 28): emitter falls under gravity, hair
+// strands + children evaluate, groom + convert produce a curve object.
+const { system: smokeEmitter } = applyParticleOperator(materialDoc, 'add', {
+  objectId: 'mat-cube',
+  type: 'emitter',
+  settings: { count: 100, frameStart: 1, frameEnd: 10, lifetime: 50 },
+});
+const smokeEmitterEval = smokeEmitter
+  ? evaluateParticleSystem(materialDoc, smokeEmitter, 30)
+  : null;
+check(
+  'particle emitter evaluation',
+  smokeEmitterEval !== null &&
+    smokeEmitterEval.aliveCount === 100 &&
+    smokeEmitterEval.meanVelocity[1] < 0,
+);
+const { system: smokeHair } = applyParticleOperator(materialDoc, 'add', {
+  objectId: 'mat-cube',
+  type: 'hair',
+  settings: { count: 40, hairLength: 0.5, childrenType: 'simple', childrenDisplay: 2 },
+});
+const smokeHairEval = smokeHair ? evaluateParticleSystem(materialDoc, smokeHair, 1) : null;
+check(
+  'hair strands + children evaluation',
+  smokeHairEval !== null && smokeHairEval.strandCount === 120 && smokeHairEval.childCount === 80,
+);
+const smokeConvert = smokeHair
+  ? applyParticleOperator(materialDoc, 'convertToCurves', { systemId: smokeHair.id })
+  : null;
+check(
+  'hair convert to curves',
+  smokeConvert?.createdObjectId !== undefined &&
+    materialDoc.objects.some(
+      (object) => object.id === smokeConvert.createdObjectId && object.kind === 'curve',
+    ),
+);
+
 const tools = buildToolRegistry(appRouter).map((tool) => tool.name);
 for (const expected of [
   'dockflow_blender_list',
@@ -1419,6 +1457,9 @@ for (const expected of [
   'dockflow_blender_geometryNodeGroups',
   'dockflow_blender_geometryNodeEvaluate',
   'dockflow_blender_geometryNodeOperator',
+  'dockflow_blender_particleSystems',
+  'dockflow_blender_particleEvaluate',
+  'dockflow_blender_particleOperator',
 ]) {
   check(`MCP tool ${expected}`, tools.includes(expected));
 }
