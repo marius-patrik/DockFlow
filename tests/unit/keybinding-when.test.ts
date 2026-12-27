@@ -178,3 +178,33 @@ describe('keybindings.whenClauses profile layer', () => {
     });
   });
 });
+
+describe('shell context keys', () => {
+  test('publishes visibility, panel and focus keys', async () => {
+    const { publishShellContextKeys } = await import(
+      '@/lib/keybinding-when/publish-shell-context-keys'
+    );
+    clearContextKeys();
+    publishShellContextKeys(
+      {
+        hiddenRegions: ['titlebar'],
+        zenMode: false,
+        secondaryOpen: true,
+        secondarySidebarOpen: false,
+        activePanelId: 'terminal',
+        panelIds: ['files', 'terminal'],
+      },
+      { closest: (selector: string) => (selector === '.xterm' ? {} : null) },
+    );
+    const context = getContextKeys();
+    expect(context.sideBarVisible).toBe(true);
+    expect(context.titleBarVisible).toBe(false);
+    expect(context.panelVisible).toBe(true);
+    expect(context.auxiliaryBarVisible).toBe(false);
+    expect(context.terminalFocus).toBe(true);
+    expect(context.editorTextFocus).toBe(false);
+    expect(whenClauseMatches("panelVisible && activePanelId == 'terminal'", context)).toBe(true);
+    expect(whenClauseMatches("'files' in openPanelIds", context)).toBe(true);
+    clearContextKeys();
+  });
+});
