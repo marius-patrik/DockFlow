@@ -148,6 +148,37 @@ fresh.nodes.push({
   locked: false,
 });
 check('export shape as exact rect element', exportSvg(fresh).includes('<rect x="0" y="0"'));
+// Slice 16: intersection/tangent guides, snap, stylus width, preview, free transform.
+const finish16 = await import('../src/lib/illustrator/drawing-finish');
+const { illustratorDrawingProcedures: drawing16 } = await import(
+  '../src/server/illustrator-drawing'
+);
+check(
+  'slice16 procedures present (auto-MCP)',
+  'strokePreview' in drawing16 && 'freeTransform' in drawing16 && 'drawingSnap' in drawing16,
+);
+const hits16 = finish16.pathIntersections(doc15 as never);
+check('slice16 path intersections', hits16.length === 2);
+const snap16 = finish16.snapDrawingPointComplete(doc15 as never, { x: 102, y: 48 }, { tolerance: 6 });
+check('slice16 snap to intersection', snap16.snappedTo === 'intersection');
+const guides16 = finish16.smartGuidesComplete(doc15 as never, { x: 130, y: 2 }, 6);
+check('slice16 tangent guide', guides16.some((g) => g.kind === 'tangent'));
+const profile16 = finish16.pencilWidthPoints(
+  [{ x: 0, y: 0 }, { x: 100, y: 0 }],
+  [0, 1],
+  4,
+);
+check('slice16 pencil pressure width', profile16[profile16.length - 1].width > profile16[0].width);
+const preview16 = finish16.strokePreview(
+  'pencil',
+  [{ x: 0, y: 0 }, { x: 50, y: 0 }, { x: 100, y: 0 }],
+  { baseWidth: 4 },
+  [{ pressure: 0 }, { pressure: 0.5 }, { pressure: 1 }],
+);
+check('slice16 stroke preview outline', preview16.outlines[0].anchors.length > 4);
+const free16 = finish16.freeTransformNodes(doc15 as never, ['a15'], 'se', { x: 200, y: 200 });
+check('slice16 free transform scale', free16.matrix.a === 2 && free16.matrix.d === 2);
+
 if (failures) process.exit(1);
 console.log('illustrator smoke: all ok');
 
@@ -1385,6 +1416,37 @@ const scribbled15 = livePaint15.shaperScribble(c as never, shaper15.document, sh
 ]);
 check('shaper scribble combine', scribbled15.action === 'combine');
 
+
+// Slice 16: intersection/tangent guides, snap, stylus width, preview, free transform.
+const finish16 = await import('../src/lib/illustrator/drawing-finish');
+const { illustratorDrawingProcedures: drawing16 } = await import(
+  '../src/server/illustrator-drawing'
+);
+check(
+  'slice16 procedures present (auto-MCP)',
+  'strokePreview' in drawing16 && 'freeTransform' in drawing16 && 'drawingSnap' in drawing16,
+);
+const hits16 = finish16.pathIntersections(doc15 as never);
+check('slice16 path intersections', hits16.length === 2);
+const snap16 = finish16.snapDrawingPointComplete(doc15 as never, { x: 102, y: 48 }, { tolerance: 6 });
+check('slice16 snap to intersection', snap16.snappedTo === 'intersection');
+const guides16 = finish16.smartGuidesComplete(doc15 as never, { x: 130, y: 2 }, 6);
+check('slice16 tangent guide', guides16.some((g) => g.kind === 'tangent'));
+const profile16 = finish16.pencilWidthPoints(
+  [{ x: 0, y: 0 }, { x: 100, y: 0 }],
+  [0, 1],
+  4,
+);
+check('slice16 pencil pressure width', profile16[profile16.length - 1].width > profile16[0].width);
+const preview16 = finish16.strokePreview(
+  'pencil',
+  [{ x: 0, y: 0 }, { x: 50, y: 0 }, { x: 100, y: 0 }],
+  { baseWidth: 4 },
+  [{ pressure: 0 }, { pressure: 0.5 }, { pressure: 1 }],
+);
+check('slice16 stroke preview outline', preview16.outlines[0].anchors.length > 4);
+const free16 = finish16.freeTransformNodes(doc15 as never, ['a15'], 'se', { x: 200, y: 200 });
+check('slice16 free transform scale', free16.matrix.a === 2 && free16.matrix.d === 2);
 
 if (failures) process.exit(1);
 console.log('illustrator smoke: all ok');

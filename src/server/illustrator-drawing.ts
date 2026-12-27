@@ -20,10 +20,16 @@ import {
   mergeBlob,
   normalizeDrawingOptions,
   pencilSubpath,
-  smartGuides,
   smoothSubpaths,
-  snapDrawingPoint,
 } from '../lib/illustrator/drawing';
+import {
+  freeTransformNodes,
+  pathIntersections,
+  pencilWidthPoints,
+  smartGuidesComplete,
+  snapDrawingPointComplete,
+  strokePreview,
+} from '../lib/illustrator/drawing-finish';
 import {
   defaultAppearance,
   fillItem,
@@ -66,6 +72,9 @@ const optionsInput = z
     constrainAngle: z.number().optional(),
     snapToPoint: z.boolean().optional(),
     snapToGlyph: z.boolean().optional(),
+    snapToIntersection: z.boolean().optional(),
+    snapToTangent: z.boolean().optional(),
+    pencilPressureWidth: z.boolean().optional(),
     smartGuides: z.boolean().optional(),
   })
   .optional();
@@ -250,6 +259,8 @@ export const illustratorDrawingProcedures = {
         document: documentInput,
         points,
         options: optionsInput,
+        pressures: z.array(z.number().min(0).max(1)).max(20000).optional(),
+        baseWidth: z.number().min(0.1).max(1000).optional(),
         editNodeId: z.string().max(200).optional(),
         appearanceFromNodeId: z.string().max(200).optional(),
         mode: modeInput,
@@ -266,12 +277,32 @@ export const illustratorDrawingProcedures = {
           return { document: replaceNode(doc, node.id, edited), nodeId: node.id, edited: true };
       }
       const { subpath, closed } = pencilSubpath(input.points, options);
+      const appearance = appearanceFor(
+        doc,
+        input.appearanceFromNodeId,
+        closed || options.pencilFillNew,
+      );
+      // Stylus pressure width: variable-width profile on the stroke.
+      if (options.pencilPressureWidth && input.pressures?.length) {
+        const baseWidth = input.baseWidth ?? 2;
+        const widthPoints = pencilWidthPoints(
+          input.points,
+          input.pressures,
+          baseWidth,
+          Math.max(options.pressureVariation, 60),
+        );
+        appearance.items = appearance.items.map((item) =>
+          item.kind === 'stroke' && item.stroke
+            ? { ...item, stroke: { ...item.stroke, widthPoints, pressureSamples: input.pressures } }
+            : item,
+        );
+      }
       const node: VectorNode = {
         kind: 'path',
         id: newId(),
         name: 'Pencil path',
         subpaths: [subpath],
-        appearance: appearanceFor(doc, input.appearanceFromNodeId, closed || options.pencilFillNew),
+        appearance,
         visible: true,
         locked: false,
       };
@@ -421,16 +452,64 @@ export const illustratorDrawingProcedures = {
       const options = normalizeDrawingOptions(input.options ?? {});
       const tolerance = input.tolerance ?? 6;
       return {
-        snap: snapDrawingPoint(doc, input.point, {
+        snap: snapDrawingPointComplete(doc, input.point, {
           tolerance,
           snapToPoint: options.snapToPoint,
           snapToGrid: doc.viewPrefs.snapToGrid,
           gridSpacing: doc.viewPrefs.gridSpacing,
           snapToPixel: doc.viewPrefs.snapToPixel,
           snapToGlyph: options.snapToGlyph,
+          snapToIntersection: options.snapToIntersection,
+          snapToTangent: options.snapToTangent,
         }),
-        guides: options.smartGuides ? smartGuides(doc, input.point, tolerance) : [],
+        guides: options.smartGuides ? smartGuidesComplete(doc, input.point, tolerance) : [],
+        intersections: pathIntersections(doc, input.point, tolerance),
         openEndpoint: findOpenEndpoint(doc, input.point, tolerance),
       };
+    }),
+  /** Exact in-progress stroke preview outline (final appearance). */
+  strokePreview: protectedProcedure
+    .input(
+      z.object({
+        kind: z.enum(['pencil', 'paintbrush', 'blob', 'eraser']),
+        points,
+        options: optionsInput,
+        samples: samplesInput,
+        baseWidth: z.number().min(0.1).max(1000).optional(),
+      }),
+    )
+    .mutation(({ input }) => {
+      const options = normalizeDrawingOptions(input.options ?? {});
+      return strokePreview(
+        input.kind,
+        input.points,
+        { ...options, baseWidth: input.baseWidth },
+        input.samples ?? [],
+      );
+    }),
+  /** Free Transform handle drag over the selection (scale/rotate/shear/distort). */
+  freeTransform: protectedProcedure
+    .input(
+      z.object({
+        document: documentInput,
+        ids: z.array(z.string().max(200)).min(1).max(1000),
+        handle: z.enum([
+          'nw', 'n', 'ne', 'e', 'se', 's', 'sw', 'w',
+          'rotate-nw', 'rotate-ne', 'rotate-se', 'rotate-sw',
+        ]),
+        to: vec,
+        shift: z.boolean().optional(),
+        alt: z.boolean().optional(),
+        ctrl: z.boolean().optional(),
+      }),
+    )
+    .mutation(({ input }) => {
+      const doc = normalizeDocument(input.document);
+      const result = freeTransformNodes(doc, input.ids, input.handle, input.to, {
+        shift: input.shift,
+        alt: input.alt,
+        ctrl: input.ctrl,
+      });
+      return { document: result.document, matrix: result.matrix, bounds: result.bounds };
     }),
 };
