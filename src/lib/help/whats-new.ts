@@ -9,6 +9,12 @@ export const WHATS_NEW: WhatsNewEntry[] = [
   {
     date: '2026-12-27',
     title:
+      'The Security tab in Repository now follows the app language (English, Czech, Slovak), including alerts, advisories, dependency graph and bypass requests',
+    surface: 'Repository',
+  },
+  {
+    date: '2026-12-27',
+    title:
       'The Actions tab in Repository now follows the app language (English, Czech, Slovak), including workflow runs, logs, caches and billing minutes',
     surface: 'Repository',
   },
