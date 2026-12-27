@@ -173,6 +173,8 @@ export const SETTING_DEFAULTS: Record<string, unknown> = {
   'music.homeSections': '',
   'music.customEqPresets': '',
   'music.scrobbleServices': '',
+  'music.libraryRoots': '',
+  'music.trackColumns': '',
   'general.notificationsDoNotDisturb': false,
   'workbench.treeIndent': 14,
   'workbench.treeRenderIndentGuides': 'none',

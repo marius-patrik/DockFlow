@@ -3089,6 +3089,20 @@
           "description": "Last.fm / ListenBrainz / Libre.fm connection state, edited in Music \u2192 Settings. Tokens are never stored here.",
           "type": "text",
           "default": ""
+        },
+        {
+          "key": "music.libraryRoots",
+          "label": "Library roots (JSON)",
+          "description": "Workspace folders scanned into the library, edited in Music \u2192 Settings.",
+          "type": "text",
+          "default": ""
+        },
+        {
+          "key": "music.trackColumns",
+          "label": "Track columns (JSON)",
+          "description": "Order and visibility of track-list detail columns, edited in Music \u2192 Settings.",
+          "type": "text",
+          "default": ""
         }
       ]
     }
