@@ -16,6 +16,12 @@ export const WHATS_NEW: WhatsNewEntry[] = [
   {
     date: '2026-12-27',
     title:
+      'Video server pipeline, stated and inspectable: probe cache, direct/remux/transcode decision matrix, segment-cache quota, prioritised job queue, worker caps, conditional Range serving, signed expiring stream URLs and revisioned watch-position sync — with a live decision demo in the sidebar',
+    surface: 'Video',
+  },
+  {
+    date: '2026-12-27',
+    title:
       'Theme editor catalogue cleaned up: duplicate and legacy-alias variables removed, so each variable appears once with the default the app actually uses',
     surface: 'Settings → Appearance',
   },
@@ -142,6 +148,12 @@ export const WHATS_NEW: WhatsNewEntry[] = [
     title:
       'Remote tab: daemon health warnings, HTTPS cert domains, per-peer direct-or-relay connection detail with traffic and last-seen, and a one-click Tailscale bug report ID',
     surface: 'Remote',
+  },
+  {
+    date: '2026-12-27',
+    title:
+      'Video hard limits stated plainly: DRM/EME, Dolby Vision/Atmos/DTS:X, Blu-ray BD-J/AACS, DVD CSS/region, hardware codecs, bitstream passthrough, codec patents and capture/disc access — each with this client’s live probe verdict and a workaround',
+    surface: 'Video',
   },
   {
     date: '2026-12-27',
@@ -298,6 +310,18 @@ export const WHATS_NEW: WhatsNewEntry[] = [
     title:
       'Rename, branch-from-issue and create-pull-request dialogs now label their fields and explain an empty name or title (and a base branch equal to the head) instead of a silently disabled button',
     surface: 'Chat / Repository / Source Control',
+  },
+  {
+    date: '2026-12-27',
+    title:
+      'Video performance & reliability: startup and seek budgets with sample assessment, live segment-cache usage against its cap, a 4K ladder fallback readout that states its reason, and a transcode cost estimate in CPU-seconds and watt-hours — all in the new Performance & reliability section',
+    surface: 'Video',
+  },
+  {
+    date: '2026-12-27',
+    title:
+      'Video privacy & safety: network poster/subtitle/CDDB fetching is opt-in and off by default, stream URLs in recents are stored with credentials masked, watch history clears per account, and a parental rating cap with PIN locks higher-rated items — all in the new Privacy & safety section',
+    surface: 'Video',
   },
   {
     date: '2026-12-27',

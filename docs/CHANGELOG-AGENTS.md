@@ -4869,3 +4869,20 @@ Older entries: `docs/maintenance-log-archive.md`.
   (`scratchpad.ts` engine + meta, send/toggle-cycle/remove commands
   mod+alt+shift+s / mod+alt+`, context menu, overview badge +
   click-to-show, EN/CS/SK); unit window-manager 4 new tests (40/40).
+- 2026-12-27: Video parity slice 25 (§28 Privacy & Safety, parity
+  262/212): network-metadata opt-in setting (default off) gating
+  subtitle-provider fetch, stream-credential redaction engine +
+  redacted recents, clearWatchHistory, parental rating cap + salted
+  SHA-256 PIN per account, privacy catalogue/status procedures
+  (auto-MCP), Privacy sidebar section EN/CS/SK, malformed-media
+  smoke containment. Unit 8/8, video-smoke all ok.
+- 2026-12-27: Video parity slice 26 (§29 Performance & Reliability,
+  parity 267/207, stacked on slice 25): budget/p95 sample assessment,
+  realtime-factor ladder fallback, memory caps + LRU eviction, fair
+  per-account transcode queue + cancel, crash recovery plan,
+  heap-slope session health, transcode CPU/Wh cost; performance
+  procedures (auto-MCP), Performance sidebar section EN/CS/SK.
+  Measured tailnet/8 h claims annotated partial. Unit 8/8.
+
+- 2026-12-27: Video slice 27 hard limits §30 — 8-entry catalogue (DRM/EME, Dolby/DTS:X, BD-J/AACS, DVD CSS/region, hardware codecs, bitstream passthrough, codec patents, capture/disc) with web vs Tauri statements + workarounds, live client probe (EME + MediaCapabilities), Hard limits sidebar section EN/CS/SK, `video.hardLimitsCatalogue/Assess` auto-MCP; parity 275 checked / 199 open; unit 4/4 + smoke check.
+- 2026-12-27: Video slice 28 server pipeline §31 — 15-entry catalogue, decision matrix, probe cache (hash+size+mtime) + conditional Range (ETag/304/If-Range/suffix/416) wired in server, segment-cache LRU quota, prioritised fair job queue, worker caps, HMAC signed expiring URLs, revisioned watch merge, context-bus payload, Server pipeline sidebar section EN/CS/SK, `video.pipeline*` auto-MCP; parity 289 checked / 185 open (bitmap burn-in partial, PGS OCR §32); unit 8/8 + smoke check.

@@ -4,7 +4,7 @@
  * (direct/remux/audio-transcode/transcode), segment it to HLS fMP4
  * through the real server path, and convert ASS -> WebVTT.
  */
-import { mkdir, rm } from 'node:fs/promises';
+import { mkdir, rm, writeFile } from 'node:fs/promises';
 import path from 'node:path';
 import { audioFilterChain, normalizeAudioEffects, parseReplayGain } from '../src/lib/video-audio';
 import {
@@ -28,6 +28,7 @@ import {
   validateExtensionManifest,
   validateFilterChain,
 } from '../src/lib/video-extensions';
+import { assessHardLimits, VIDEO_HARD_LIMITS } from '../src/lib/video-hard-limits';
 import { hotkeyConflicts, VIDEO_HOTKEYS } from '../src/lib/video-hotkeys';
 import {
   classifyLibraryView,
@@ -50,6 +51,17 @@ import {
   parsePlaylistText,
 } from '../src/lib/video-open';
 import {
+  assessSamples,
+  fairQueueOrder,
+  ladderFallback,
+  VIDEO_PERFORMANCE_CATALOGUE,
+} from '../src/lib/video-performance';
+import {
+  decidePipelineKind,
+  resolveRangeRequest,
+  VIDEO_PIPELINE_CATALOGUE,
+} from '../src/lib/video-pipeline';
+import {
   nextPlayIndex,
   parseBookmarks,
   serializeBookmarks,
@@ -63,6 +75,7 @@ import {
   normalizeVideoPreferences,
   searchVideoPreferences,
 } from '../src/lib/video-preferences';
+import { ratingLocked, redactStreamUrl, VIDEO_PRIVACY_CATALOGUE } from '../src/lib/video-privacy';
 import {
   recordingFileStem,
   timeshiftBufferStats,
@@ -116,6 +129,7 @@ import { handleRemoteRequest } from '../src/server/video-extensions';
 import { sha256File, thumbnailFor } from '../src/server/video-metadata';
 import { buildRelayArgs, startRelay, stopRelay } from '../src/server/video-network';
 import { resolveOpenTarget } from '../src/server/video-open';
+import { signStreamToken, verifyStreamToken } from '../src/server/video-pipeline';
 import { digestProbeUrl } from '../src/server/video-streaming';
 
 let failures = 0;
@@ -1770,6 +1784,82 @@ check(
       bdProbe.streams.some((x) => x.codec === 'h264') &&
       (bdProbe.durationSec ?? 0) > 3.2 &&
       (bdProbe.durationSec ?? 0) < 5,
+  );
+  check(
+    'privacy catalogue + procedures + redaction (§28)',
+    VIDEO_PRIVACY_CATALOGUE.length === 8 &&
+      !redactStreamUrl('rtsp://cam:hunter2@host/live?token=abc').includes('hunter2') &&
+      ratingLocked('R', 'pg13', false) &&
+      'privacyStatus' in videoRouter._def.procedures &&
+      'redactStreamUrl' in videoRouter._def.procedures &&
+      'clearWatchHistory' in videoRouter._def.procedures &&
+      'parentalPinSet' in videoRouter._def.procedures &&
+      'parentalPinVerify' in videoRouter._def.procedures &&
+      'ratingCheck' in videoRouter._def.procedures,
+  );
+  const garbagePath = path.join(dir, 'garbage.mkv');
+  await writeFile(garbagePath, Buffer.from(Array.from({ length: 4096 }, (_, i) => i % 251)));
+  let malformedContained = false;
+  try {
+    const garbageProbe = await probeFile(garbagePath);
+    malformedContained = garbageProbe.streams.length === 0;
+  } catch {
+    malformedContained = true;
+  }
+  check('malformed media probe fails cleanly, pipeline up (§28)', malformedContained);
+  check(
+    'performance budgets + ladder + fair queue + procedures (§29)',
+    VIDEO_PERFORMANCE_CATALOGUE.length === 10 &&
+      assessSamples('direct', [210, 340, 480]).verdict === 'within-budget' &&
+      assessSamples('seek', [100, 900]).verdict === 'over-budget' &&
+      ladderFallback({ sourceHeight: 2160, codec: 'hevc', realtimeFactor: 0.5 }).maxHeight ===
+        720 &&
+      fairQueueOrder([
+        { id: 'a1', accountId: 'a', state: 'queued', queuedAtMs: 1 },
+        { id: 'a2', accountId: 'a', state: 'queued', queuedAtMs: 2 },
+        { id: 'b1', accountId: 'b', state: 'queued', queuedAtMs: 3 },
+      ]).join(',') === 'a1,b1,a2' &&
+      'performanceStatus' in videoRouter._def.procedures &&
+      'performanceAssess' in videoRouter._def.procedures &&
+      'ladderFallback' in videoRouter._def.procedures &&
+      'transcodeQueuePlan' in videoRouter._def.procedures &&
+      'recoveryPlan' in videoRouter._def.procedures &&
+      'sessionHealth' in videoRouter._def.procedures &&
+      'transcodeCost' in videoRouter._def.procedures,
+  );
+  check(
+    'hard limits catalogue + probe verdicts + procedures (§30)',
+    VIDEO_HARD_LIMITS.length === 8 &&
+      assessHardLimits({ shell: 'web', emeKeySystems: ['Widevine'] })
+        .find((v) => v.id === 'drm-eme')
+        ?.live.includes('widevine') === true &&
+      assessHardLimits({})
+        .find((v) => v.id === 'hardware-codecs')
+        ?.live.includes('unavailable') === true &&
+      'hardLimitsCatalogue' in videoRouter._def.procedures &&
+      'hardLimitsAssess' in videoRouter._def.procedures,
+  );
+  check(
+    'server pipeline catalogue + decision/range/signed-url + procedures (§31)',
+    VIDEO_PIPELINE_CATALOGUE.length === 15 &&
+      decidePipelineKind({
+        container: false,
+        video: true,
+        audio: true,
+        burnSubtitle: false,
+        filters: false,
+      }).kind === 'remux' &&
+      resolveRangeRequest({ sizeBytes: 1000, mtimeMs: 5, range: 'bytes=-50' }).start === 950 &&
+      verifyStreamToken(signStreamToken('acct', 'sess', Date.now() + 60_000), 'acct', Date.now())
+        .valid &&
+      !verifyStreamToken(signStreamToken('acct', 'sess', Date.now() - 1), 'acct', Date.now())
+        .valid &&
+      !verifyStreamToken(signStreamToken('acct', 'sess', Date.now() + 60_000), 'other', Date.now())
+        .valid &&
+      'pipelineCatalogue' in videoRouter._def.procedures &&
+      'pipelineDecide' in videoRouter._def.procedures &&
+      'pipelineSignedUrl' in videoRouter._def.procedures &&
+      'pipelineWatchMerge' in videoRouter._def.procedures,
   );
   await rm(path.join(process.cwd(), 'video-output', 'disc'), { recursive: true, force: true });
 

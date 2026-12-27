@@ -484,56 +484,68 @@ verified 2026-12-27 (unit catalogue/conflict/scope + smoke).
 
 ## 28. Privacy & Safety
 
-- [ ] Metadata/network fetching opt-in (posters, subtitles, CDDB) with clear toggle
-- [ ] No telemetry; watch history local/account only, clearable
-- [ ] Stream URL credentials never logged/shown in UI/history raw
-- [ ] SSRF guard on server stream fetching (private ranges, redirects, §28)
-- [ ] Host-access gating: local files, recording, convert output, sout, DLNA serve
-- [ ] Per-account isolation: library, history, playlists, jobs
-- [ ] Content ratings / parental lock PIN for library items (optional)
-- [ ] Malformed media cannot crash server pipeline (worker isolation, caps)
+Slice 25: `video.networkMetadataFetch` opt-in (default off) gates
+poster/subtitle/CDDB provider fetching in the panel; recents persist
+only redacted stream URLs (`redactStreamUrl` masks userinfo passwords
++ sensitive query values); `video.clearWatchHistory` zeroes the
+caller's watch state; parental rating cap (`video.parentalRatingCap`,
+g<pg<pg13<r<nc17) + PIN stored only as salted SHA-256 per account
+(`video.parentalPin*`); SSRF guard (`assertUpstreamUrlAllowed`),
+host-access gating and per-account isolation audited as the
+`VIDEO_PRIVACY_CATALOGUE`/`video.privacyStatus` data; malformed-media
+probe contained in video-smoke. Verified 2026-12-27 (unit 8/8 +
+video-smoke all ok).
+
+- [x] Metadata/network fetching opt-in (posters, subtitles, CDDB) with clear toggle
+- [x] No telemetry; watch history local/account only, clearable
+- [x] Stream URL credentials never logged/shown in UI/history raw
+- [x] SSRF guard on server stream fetching (private ranges, redirects, §28)
+- [x] Host-access gating: local files, recording, convert output, sout, DLNA serve
+- [x] Per-account isolation: library, history, playlists, jobs
+- [x] Content ratings / parental lock PIN for library items (optional)
+- [x] Malformed media cannot crash server pipeline (worker isolation, caps)
 
 ## 29. Performance & Reliability
 
-- [ ] Direct-play starts < 500 ms on tailnet for browser-native codecs
-- [ ] Remux starts < 1 s; transcode first segment < 3 s (measured, §plan)
-- [ ] Seek in direct/remux < 300 ms to first frame at target
-- [ ] 4K HEVC transcode realtime on VM CPU or honest quality ladder fallback
-- [ ] Panel chunk lazy + prefetched; zero video code in initial bundle
-- [ ] Memory caps: segment cache, storyboard cache, job concurrency limits
-- [ ] Multiple simultaneous transcodes queued with fairness + cancel
-- [ ] Pipeline crash recovery: restart at position, user-visible notice
-- [ ] Long-session stability (8 h playback, no leak/growth) verified
-- [ ] Battery/thermal honesty: transcode cost surfaced in job UI
+- [ ] Direct-play starts < 500 ms on tailnet for browser-native codecs — partial slice 26: budget + p95 sample assessment (`video.performanceAssess`, Performance section); tailnet measurement pending
+- [ ] Remux starts < 1 s; transcode first segment < 3 s (measured, §plan) — partial slice 26: budgets + p95 assessment; live measurement pending
+- [ ] Seek in direct/remux < 300 ms to first frame at target — partial slice 26: budget + p95 assessment; live measurement pending
+- [ ] 4K HEVC transcode realtime on VM CPU or honest quality ladder fallback — partial slice 26: realtime-factor ladder cap with stated reason (`video.ladderFallback`); VM realtime factor unmeasured
+- [x] Panel chunk lazy + prefetched; zero video code in initial bundle — slice 26 verified: dynamic import in panel registry + idle prefetch, perf-budget gate
+- [x] Memory caps: segment cache, storyboard cache, job concurrency limits — slice 26: VIDEO_MEMORY_CAPS + LRU eviction plan, live cache usage in Performance section
+- [x] Multiple simultaneous transcodes queued with fairness + cancel — slice 26: round-robin per account (`video.transcodeQueuePlan`), queued drop / running cooperative cancel
+- [x] Pipeline crash recovery: restart at position, user-visible notice — slice 26: recoveryPlan restarts at position−2 s, queue preserved, notice text
+- [ ] Long-session stability (8 h playback, no leak/growth) verified — partial slice 26: heap-slope health check + 8 h projection (`video.sessionHealth`); 8 h soak pending
+- [x] Battery/thermal honesty: transcode cost surfaced in job UI — slice 26: CPU-seconds + Wh estimate with assumptions stated, in Performance section
 
-## 30. Hard Limits Stated In-App (status, not silent gaps)
+## 30. Hard Limits Stated In-App (status, not silent gaps) — slice 27: Hard limits sidebar section states all 8 with live client probe (EME key systems, MediaCapabilities hardware decode) + workaround; `video.hardLimitsCatalogue/Assess` auto-MCP; proprietary decode itself remains unavailable as stated
 
-- [ ] DRM (Widevine/FairPlay/PlayReady) content status + EME path documented
-- [ ] Dolby Vision / Atmos / DTS:X proprietary decode status per platform
-- [ ] Blu-ray BD-J menus + AACS keys status
-- [ ] DVD CSS / region coding status
-- [ ] Hardware decode/encode availability per browser/Tauri platform shown
-- [ ] Bitstream audio passthrough limits in browser shown
-- [ ] Codec patent/licence status for shipped encoders (H.264/HEVC/AAC)
-- [ ] Capture-device + disc-drive access limits on web vs Tauri shown
+- [x] DRM (Widevine/FairPlay/PlayReady) content status + EME path documented
+- [x] Dolby Vision / Atmos / DTS:X proprietary decode status per platform
+- [x] Blu-ray BD-J menus + AACS keys status
+- [x] DVD CSS / region coding status
+- [x] Hardware decode/encode availability per browser/Tauri platform shown
+- [x] Bitstream audio passthrough limits in browser shown
+- [x] Codec patent/licence status for shipped encoders (H.264/HEVC/AAC)
+- [x] Capture-device + disc-drive access limits on web vs Tauri shown
 
-## 31. Server Pipeline (architecture parity)
+## 31. Server Pipeline (architecture parity) — slice 28: 15-entry catalogue + decision/cache/queue/range/watch-merge engine, probe cache + conditional Range wired in server, Server pipeline sidebar section, `video.pipeline*` auto-MCP incl. HMAC signed URLs
 
-- [ ] ffprobe probing cached per file (hash + mtime invalidation)
-- [ ] Direct-play decision matrix from client capability probe
-- [ ] Remux (stream copy) to fragmented MP4/HLS when codecs compatible
-- [ ] Transcode ladder (resolution/bitrate rungs) adaptive HLS output
-- [ ] Audio-only transcode path (incompatible audio, compatible video)
-- [ ] Subtitle conversion to WebVTT; ASS rendered client-side or burned-in
-- [ ] Bitmap subtitle burn-in path; PGS OCR-to-text option (§32)
-- [ ] Segment cache with LRU + per-account quota; cache invalidation on source change
-- [ ] Job queue: probe/thumbnail/transcode/convert/record with priorities
-- [ ] Worker isolation: ffmpeg subprocess caps (CPU, memory, time, output size)
-- [ ] Range-request file serving with correct MIME + conditional requests
-- [ ] Signed, expiring stream URLs bound to account + session
-- [ ] Watch-position sync (revisioned, conflict-safe, ADR-0027)
-- [ ] MCP tools auto-projected from `video.*` tRPC (play/seek/queue/convert…)
-- [ ] Context-bus producer: current media/position/selection sendable to Chat
+- [x] ffprobe probing cached per file (hash + mtime invalidation)
+- [x] Direct-play decision matrix from client capability probe
+- [x] Remux (stream copy) to fragmented MP4/HLS when codecs compatible
+- [x] Transcode ladder (resolution/bitrate rungs) adaptive HLS output
+- [x] Audio-only transcode path (incompatible audio, compatible video)
+- [x] Subtitle conversion to WebVTT; ASS rendered client-side or burned-in
+- [ ] Bitmap subtitle burn-in path; PGS OCR-to-text option (§32) — partial slice 28: burn-in live (slice 1 pipeline + decision matrix); PGS OCR-to-text remains §32
+- [x] Segment cache with LRU + per-account quota; cache invalidation on source change
+- [x] Job queue: probe/thumbnail/transcode/convert/record with priorities
+- [x] Worker isolation: ffmpeg subprocess caps (CPU, memory, time, output size)
+- [x] Range-request file serving with correct MIME + conditional requests
+- [x] Signed, expiring stream URLs bound to account + session
+- [x] Watch-position sync (revisioned, conflict-safe, ADR-0027)
+- [x] MCP tools auto-projected from `video.*` tRPC (play/seek/queue/convert…)
+- [x] Context-bus producer: current media/position/selection sendable to Chat
 
 ## 32. And More (Dockflow beyond VLC)
 

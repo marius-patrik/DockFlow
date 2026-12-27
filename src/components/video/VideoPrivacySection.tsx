@@ -1,0 +1,167 @@
+import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
+import { ShieldCheck } from 'lucide-react';
+import { useState } from 'react';
+import { useTranslation } from 'react-i18next';
+import { toast } from 'sonner';
+import { Button } from '@/components/ui/button';
+import { Input } from '@/components/ui/input';
+import { updateSettingsValues, useSetting } from '@/lib/settings';
+import { useTRPC } from '@/lib/trpc';
+import { redactStreamUrl, VIDEO_PRIVACY_CATALOGUE } from '@/lib/video-privacy';
+
+/**
+ * Video slice 25 sidebar section (parity §28): network-fetch opt-in,
+ * parental rating cap + PIN, watch-history clearing, redaction
+ * preview and the privacy catalogue readout. Settings persist per
+ * account through the shared settings system (profile video.json
+ * layer can preset them); the PIN itself never leaves the server.
+ */
+export function VideoPrivacySection() {
+  const { t } = useTranslation();
+  const trpc = useTRPC();
+  const queryClient = useQueryClient();
+  const networkFetch = useSetting<boolean>('video.networkMetadataFetch');
+  const ratingCap = useSetting<string>('video.parentalRatingCap');
+  const [pin, setPin] = useState('');
+  const [preview, setPreview] = useState('');
+  const pinStatus = useQuery(trpc.video.parentalPinStatus.queryOptions());
+  const invalidatePin = () =>
+    queryClient.invalidateQueries({ queryKey: trpc.video.parentalPinStatus.queryKey() });
+  const setPinMutation = useMutation(
+    trpc.video.parentalPinSet.mutationOptions({
+      onSuccess: () => {
+        setPin('');
+        void invalidatePin();
+        toast.success(t('video.privacy.pinIsSet'));
+      },
+      onError: (error) => toast.error(error.message),
+    }),
+  );
+  const verifyPinMutation = useMutation(
+    trpc.video.parentalPinVerify.mutationOptions({
+      onSuccess: (result) =>
+        result.verified
+          ? toast.success(t('video.privacy.pinVerified'))
+          : toast.error(t('video.privacy.pinWrong')),
+      onError: (error) => toast.error(error.message),
+    }),
+  );
+  const clearPinMutation = useMutation(
+    trpc.video.parentalPinClear.mutationOptions({
+      onSuccess: (result) => {
+        if (result.cleared) {
+          setPin('');
+          void invalidatePin();
+          toast.success(t('video.privacy.pinNotSet'));
+        } else {
+          toast.error(t('video.privacy.pinWrong'));
+        }
+      },
+      onError: (error) => toast.error(error.message),
+    }),
+  );
+  const clearHistoryMutation = useMutation(
+    trpc.video.clearWatchHistory.mutationOptions({
+      onSuccess: (result) =>
+        toast.success(t('video.privacy.historyCleared', { count: result.cleared })),
+      onError: (error) => toast.error(error.message),
+    }),
+  );
+  const pinValid = /^\d{4,8}$/.test(pin);
+  return (
+    <section aria-label={t('video.privacy.title')} className="space-y-2">
+      <div className="flex items-center gap-2 text-sm font-medium">
+        <ShieldCheck className="size-4" /> {t('video.privacy.title')}
+      </div>
+      <label className="flex items-center gap-2 text-xs">
+        <input
+          type="checkbox"
+          checked={networkFetch === true}
+          onChange={(event) =>
+            updateSettingsValues({ 'video.networkMetadataFetch': event.target.checked })
+          }
+        />
+        {t('video.privacy.networkFetch')}
+      </label>
+      <p className="text-xs text-muted-foreground">{t('video.privacy.networkFetchHint')}</p>
+      <label className="flex items-center justify-between gap-2 text-xs">
+        {t('video.privacy.ratingCap')}
+        <select
+          aria-label={t('video.privacy.ratingCap')}
+          className="h-7 rounded-md border bg-background px-1 text-xs"
+          value={ratingCap ?? 'off'}
+          onChange={(event) =>
+            updateSettingsValues({ 'video.parentalRatingCap': event.target.value })
+          }
+        >
+          <option value="off">Off</option>
+          <option value="g">G</option>
+          <option value="pg">PG</option>
+          <option value="pg13">PG-13</option>
+          <option value="r">R</option>
+        </select>
+      </label>
+      <p className="text-xs text-muted-foreground">
+        {pinStatus.data?.pinSet ? t('video.privacy.pinIsSet') : t('video.privacy.pinNotSet')}
+      </p>
+      <Input
+        value={pin}
+        onChange={(event) => setPin(event.target.value.replace(/\D/g, '').slice(0, 8))}
+        placeholder={t('video.privacy.pin')}
+        aria-label={t('video.privacy.pin')}
+        inputMode="numeric"
+        type="password"
+        className="h-7 text-xs"
+      />
+      <div className="flex flex-wrap gap-1">
+        <Button
+          size="sm"
+          variant="outline"
+          disabled={!pinValid || setPinMutation.isPending}
+          onClick={() => setPinMutation.mutate({ pin })}
+        >
+          {t('video.privacy.pinSet')}
+        </Button>
+        <Button
+          size="sm"
+          variant="outline"
+          disabled={!pinValid || verifyPinMutation.isPending}
+          onClick={() => verifyPinMutation.mutate({ pin })}
+        >
+          {t('video.privacy.pinVerify')}
+        </Button>
+        <Button
+          size="sm"
+          variant="outline"
+          disabled={!pinValid || clearPinMutation.isPending}
+          onClick={() => clearPinMutation.mutate({ pin })}
+        >
+          {t('video.privacy.pinClear')}
+        </Button>
+        <Button
+          size="sm"
+          variant="outline"
+          disabled={clearHistoryMutation.isPending}
+          onClick={() => clearHistoryMutation.mutate()}
+        >
+          {t('video.privacy.clearHistory')}
+        </Button>
+      </div>
+      <Input
+        value={preview}
+        onChange={(event) => setPreview(event.target.value)}
+        placeholder={t('video.privacy.redactPreview')}
+        aria-label={t('video.privacy.redactPreview')}
+        className="h-7 text-xs"
+      />
+      {preview ? (
+        <p className="break-all text-xs text-muted-foreground">{redactStreamUrl(preview)}</p>
+      ) : null}
+      {VIDEO_PRIVACY_CATALOGUE.map((entry) => (
+        <p key={entry.surface} className="text-xs text-muted-foreground">
+          <span className="font-medium text-foreground">{entry.surface}:</span> {entry.mechanism}
+        </p>
+      ))}
+    </section>
+  );
+}
