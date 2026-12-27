@@ -2503,7 +2503,7 @@ export function stackWindowById(id: string, op: StackingOp): boolean {
   return true;
 }
 
-export function toggleAlwaysOnTopByIdexport function toggleAlwaysOnTopById(id: string): boolean {
+export function toggleAlwaysOnTopById(id: string): boolean {
   const onTop = windowsMeta.alwaysOnTop.includes(id);
   setWindowsMeta({
     ...windowsMeta,
