@@ -96,8 +96,8 @@ import {
 } from '../lib/kicad/symbol-library';
 import { boardInput, pointInput as point, toBoard } from './kicad-board-input';
 import { kicadBoardSyncRouter } from './kicad-board-sync';
-import { kicadSchematicGraphicsRouter } from './kicad-schematic-graphics';
 import { kicadCustomisationRouter } from './kicad-customisation';
+import { kicadDesignBlocksRouter } from './kicad-design-blocks';
 import { kicadFootprintRouter } from './kicad-footprint';
 import { kicadGraphicsRouter } from './kicad-graphics';
 import { kicadLibrariesRouter } from './kicad-libraries';
@@ -109,6 +109,7 @@ import { kicadRoutingRouter } from './kicad-routing';
 import { kicadSchematicChecksRouter } from './kicad-schematic-checks';
 import { kicadSchematicEditorRouter } from './kicad-schematic-editor';
 import { kicadSchematicFieldsRouter } from './kicad-schematic-fields';
+import { kicadSchematicGraphicsRouter } from './kicad-schematic-graphics';
 import { kicadSchematicHierarchyRouter } from './kicad-schematic-hierarchy';
 import { schematicInput, schematicText, toSchematic } from './kicad-schematic-input';
 import { kicadSchematicSymbolsRouter } from './kicad-schematic-symbols';
@@ -154,6 +155,7 @@ export const kicadRouter = t.router({
   schematicChecks: kicadSchematicChecksRouter,
   boardSync: kicadBoardSyncRouter,
   schematicGraphics: kicadSchematicGraphicsRouter,
+  designBlocks: kicadDesignBlocksRouter,
   view3d: kicadView3dRouter,
   symbol: kicadSymbolRouter,
   footprint: kicadFootprintRouter,
