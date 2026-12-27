@@ -43,6 +43,7 @@ main stays green — that is what makes max parallel survivable.)
 | Strict-plus TS per-flag error ratchet | `scripts/strict-plus.ts`, `strict-plus-baseline.json` |
 | Coverage floor ratchet (bun test --coverage, lcov weighted) | `scripts/coverage-ratchet.ts`, `coverage-baseline.json`, in verify |
 | Golden eval runner (validate/aggregate/regression/append) | `scripts/golden-eval.ts`, `docs/eval/runs.md` |
+| Visual regression, reviewed baselines only | `scripts/visual-regression.ts`, `tests/visual/` |
 
 Existing strengths this builds on: `scripts/verify.ts` single gate
 (format/lint/typecheck/unit/knip-baseline/build/bundle budgets/smoke/
@@ -226,8 +227,16 @@ checklists, ADR discipline, MCP app API, watchdog self-recovery.
    (initial floor lines 72.87%, functions 76.85%, 92 files); rises warn
    to raise the floor. Scope is tested files only — a regression guard,
    not a whole-repo claim or a target.
-8. **Visual regression** scoped to shell/design-system surfaces,
-   updated only via reviewed change, never auto-accept.
+8. **Visual regression** — DONE 2026-12-27: `scripts/visual-regression.ts`
+   captures the signed-out shell (1600×1000, reduced motion,
+   chrome-headless-shell) and pixel-diffs it against the reviewed
+   baseline `tests/visual/shell-signed-out.png` (channel tolerance 8,
+   ≤2% pixels changed); PNG codec implemented in-script, no new
+   dependency. Baseline updates require `--update --reviewed` after
+   inspecting the emitted `.current.png`/`.diff.png` (gitignored) —
+   never auto-accepted. More surfaces join `VISUAL_SURFACES` as they
+   stabilise; run on a quiet tree (parallel merges legitimately move
+   the shell).
 9. **Renovate + merge queue** activate on first GitHub push
    (Patrik declined push 2026-12-27; config ready).
 10. **AGENTS.md split/prune** — DONE: maintenance log →
