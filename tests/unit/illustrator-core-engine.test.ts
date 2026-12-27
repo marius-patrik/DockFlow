@@ -1,8 +1,8 @@
 import { describe, expect, test } from 'bun:test';
 import {
   autosavePlan,
-  coalesceHistory,
   CORE_CATALOGUE,
+  coalesceHistory,
   deterministicExport,
   evaluationOrder,
   hitTest,
@@ -58,7 +58,10 @@ describe('vector core engine §27', () => {
   test('evaluation order: geometry → appearance → effects → composite', () => {
     const order = evaluationOrder({
       appearance: { items: [{ kind: 'fill' }, { kind: 'stroke' }] },
-      effects: [{ kind: 'blur', visible: true }, { kind: 'hidden', visible: false }],
+      effects: [
+        { kind: 'blur', visible: true },
+        { kind: 'hidden', visible: false },
+      ],
     });
     expect(order[0]).toBe('geometry');
     expect(order).toContain('appearance:fill');

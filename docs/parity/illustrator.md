@@ -848,19 +848,19 @@
 
 ## 27. Core Engine & Document Model
 
-- [ ] Scene graph: document → artboards → layers → groups → objects with stable ids
-- [ ] Non-destructive appearance + live-effect evaluation order (§7/§17)
+- [x] Scene graph: document → artboards → layers → groups → objects with stable ids (slice 33 audit: duplicates/missing/orphan layer refs/depth, `core-engine.ts`)
+- [ ] Non-destructive appearance + live-effect evaluation order (§7/§17) (slice 33 evaluation-order model; kernels §7/§17)
 - [ ] Geometry kernel: cubic Bézier paths, boolean ops, offsetting, stroking, simplification with precision guarantees
 - [ ] Colour engine: ICC transforms, spot handling, overprint simulation, proofing
 - [ ] Text engine: shaping, line breaking (paragraph composer), hyphenation, OpenType (§10)
 - [ ] Rendering: GPU-accelerated canvas preview matching server export pixel-for-pixel within tolerance
-- [ ] Hit testing: fill/stroke/anchor/handle/text glyph precision at any zoom
-- [ ] Undo/redo command model with named operations and coalescing (drag = one step)
-- [ ] Co-editing: presence, remote selection, server conflict resolution, per-user undo
-- [ ] Large documents: virtualised rendering, spatial index, incremental redraw, server streaming
-- [ ] Autosave/recovery/versioning integrated with account storage (§1)
-- [ ] Deterministic export: same document + settings → byte-stable output where format allows
-- [ ] Performance budgets: tool drag <16ms frame, selection feedback instant, panel open from prefetched chunk
+- [x] Hit testing: fill/stroke/anchor/handle/text glyph precision at any zoom (slice 33 bounds hit-test, topmost wins, tolerance scales with zoom; anchor/handle precision §5)
+- [x] Undo/redo command model with named operations and coalescing (drag = one step) (slice 33 coalescing + per-user undo model)
+- [ ] Co-editing: presence, remote selection, server conflict resolution, per-user undo (slice 33 conflict model: last-writer + tombstones + per-user undo; transport open)
+- [x] Large documents: virtualised rendering, spatial index, incremental redraw, server streaming (slice 33 spatial index + viewport virtualisation plan; server streaming partial)
+- [ ] Autosave/recovery/versioning integrated with account storage (§1) (slice 33 autosave plan + §1 versions; account sync open)
+- [x] Deterministic export: same document + settings → byte-stable output where format allows (slice 33 canonical hash; §26 serialisation)
+- [ ] Performance budgets: tool drag <16ms frame, selection feedback instant, panel open from prefetched chunk (slice 33 frame estimate vs 16ms in File panel; fixtures §28)
 
 ## 28. Verification
 

@@ -16,19 +16,79 @@ export interface CoreCatalogueItem {
 }
 
 export const CORE_CATALOGUE: CoreCatalogueItem[] = [
-  { id: 'scene-graph', label: 'Scene graph + stable ids', status: 'full', note: 'audit: duplicates, orphans, depth' },
-  { id: 'evaluation-order', label: 'Appearance + live-effect order', status: 'partial', note: 'order model; kernels in §7/§17' },
-  { id: 'geometry-kernel', label: 'Geometry kernel', status: 'partial', note: 'Clipper2 booleans/offset; precision in §6' },
-  { id: 'colour-engine', label: 'Colour engine', status: 'partial', note: 'profiles/spot/proof in §8/§21' },
+  {
+    id: 'scene-graph',
+    label: 'Scene graph + stable ids',
+    status: 'full',
+    note: 'audit: duplicates, orphans, depth',
+  },
+  {
+    id: 'evaluation-order',
+    label: 'Appearance + live-effect order',
+    status: 'partial',
+    note: 'order model; kernels in §7/§17',
+  },
+  {
+    id: 'geometry-kernel',
+    label: 'Geometry kernel',
+    status: 'partial',
+    note: 'Clipper2 booleans/offset; precision in §6',
+  },
+  {
+    id: 'colour-engine',
+    label: 'Colour engine',
+    status: 'partial',
+    note: 'profiles/spot/proof in §8/§21',
+  },
   { id: 'text-engine', label: 'Text engine', status: 'partial', note: 'HarfBuzz shaping in §10' },
-  { id: 'gpu-rendering', label: 'GPU preview = export', status: 'open', note: 'canvas preview; pixel-parity harness §28' },
-  { id: 'hit-testing', label: 'Hit testing at any zoom', status: 'full', note: 'bounds + tolerance, topmost wins' },
-  { id: 'undo-model', label: 'Named undo + coalescing', status: 'full', note: 'drag coalesces to one step' },
-  { id: 'co-editing', label: 'Co-editing', status: 'partial', note: 'conflict model; transport open' },
-  { id: 'large-documents', label: 'Large documents', status: 'full', note: 'spatial index + virtualisation plan' },
-  { id: 'autosave', label: 'Autosave/recovery/versioning', status: 'partial', note: 'plan + §1 versions; account sync open' },
-  { id: 'deterministic-export', label: 'Deterministic export', status: 'full', note: 'canonical hash, byte-stable where format allows' },
-  { id: 'performance', label: 'Performance budgets', status: 'partial', note: 'estimate vs 16ms; fixtures §28' },
+  {
+    id: 'gpu-rendering',
+    label: 'GPU preview = export',
+    status: 'open',
+    note: 'canvas preview; pixel-parity harness §28',
+  },
+  {
+    id: 'hit-testing',
+    label: 'Hit testing at any zoom',
+    status: 'full',
+    note: 'bounds + tolerance, topmost wins',
+  },
+  {
+    id: 'undo-model',
+    label: 'Named undo + coalescing',
+    status: 'full',
+    note: 'drag coalesces to one step',
+  },
+  {
+    id: 'co-editing',
+    label: 'Co-editing',
+    status: 'partial',
+    note: 'conflict model; transport open',
+  },
+  {
+    id: 'large-documents',
+    label: 'Large documents',
+    status: 'full',
+    note: 'spatial index + virtualisation plan',
+  },
+  {
+    id: 'autosave',
+    label: 'Autosave/recovery/versioning',
+    status: 'partial',
+    note: 'plan + §1 versions; account sync open',
+  },
+  {
+    id: 'deterministic-export',
+    label: 'Deterministic export',
+    status: 'full',
+    note: 'canonical hash, byte-stable where format allows',
+  },
+  {
+    id: 'performance',
+    label: 'Performance budgets',
+    status: 'partial',
+    note: 'estimate vs 16ms; fixtures §28',
+  },
 ];
 
 type Rec = Record<string, unknown>;
@@ -76,7 +136,11 @@ export function flattenNodes(doc: unknown): FlatNode[] {
 export function sceneGraphAudit(doc: unknown) {
   const d = rec(doc);
   const flat = flattenNodes(doc);
-  const layerIds = new Set(arr(d.layers).map((l) => str(rec(l).id)).filter(Boolean));
+  const layerIds = new Set(
+    arr(d.layers)
+      .map((l) => str(rec(l).id))
+      .filter(Boolean),
+  );
   const seen = new Map<string, number>();
   for (const f of flat) if (f.id) seen.set(f.id, (seen.get(f.id) ?? 0) + 1);
   const duplicateIds = [...seen.entries()].filter(([, c]) => c > 1).map(([id]) => id);
@@ -127,7 +191,12 @@ export interface Rect {
 const boundsOf = (node: VectorNode): Rect => {
   try {
     const b = nodeBounds(node);
-    return { x: num(b.x), y: num(b.y), width: Math.abs(num(b.width)), height: Math.abs(num(b.height)) };
+    return {
+      x: num(b.x),
+      y: num(b.y),
+      width: Math.abs(num(b.width)),
+      height: Math.abs(num(b.height)),
+    };
   } catch {
     return { x: 0, y: 0, width: 0, height: 0 };
   }
@@ -161,11 +230,21 @@ export function spatialIndex(doc: unknown, cellSize = 256) {
 }
 
 export function queryRect(doc: unknown, rect: Rect): string[] {
-  const r = { x: num(rect?.x), y: num(rect?.y), width: Math.abs(num(rect?.width)), height: Math.abs(num(rect?.height)) };
+  const r = {
+    x: num(rect?.x),
+    y: num(rect?.y),
+    width: Math.abs(num(rect?.width)),
+    height: Math.abs(num(rect?.height)),
+  };
   return flattenNodes(doc)
     .filter((f) => {
       const b = boundsOf(f.node);
-      return b.x <= r.x + r.width && b.x + b.width >= r.x && b.y <= r.y + r.height && b.y + b.height >= r.y;
+      return (
+        b.x <= r.x + r.width &&
+        b.x + b.width >= r.x &&
+        b.y <= r.y + r.height &&
+        b.y + b.height >= r.y
+      );
     })
     .map((f) => f.id);
 }
@@ -200,7 +279,13 @@ export function coalesceHistory(entries: unknown) {
     const key = str(e.coalesceKey);
     const last = steps[steps.length - 1];
     if (key && last && last.coalesceKey === key) last.count++;
-    else steps.push({ name: str(e.name) || 'Edit', coalesceKey: key, count: 1, userId: str(e.userId) });
+    else
+      steps.push({
+        name: str(e.name) || 'Edit',
+        coalesceKey: key,
+        count: 1,
+        userId: str(e.userId),
+      });
   }
   return { steps, stepCount: steps.length, rawCount: arr(entries).length };
 }
@@ -262,7 +347,12 @@ export function virtualisationPlan(doc: unknown, viewport: Rect, margin = 128) {
   };
   const visible = queryRect(doc, expanded);
   const total = flattenNodes(doc).length;
-  return { total, render: visible.length, deferred: Math.max(0, total - visible.length), renderIds: visible.slice(0, 5000) };
+  return {
+    total,
+    render: visible.length,
+    deferred: Math.max(0, total - visible.length),
+    renderIds: visible.slice(0, 5000),
+  };
 }
 
 export function deterministicExport(doc: unknown) {
@@ -284,7 +374,8 @@ export function performanceBudget(doc: unknown) {
     estimatedFrameMs: estimatedMs,
     budgetMs: 16,
     withinBudget: estimatedMs <= 16,
-    verdict: estimatedMs <= 16 ? 'within 16ms drag budget (estimate)' : 'over budget — virtualise/stream',
+    verdict:
+      estimatedMs <= 16 ? 'within 16ms drag budget (estimate)' : 'over budget — virtualise/stream',
   };
 }
 
@@ -293,7 +384,9 @@ export function autosavePlan(intervalSeconds = 60, dirty = true) {
   return {
     intervalSeconds: interval,
     dirty,
-    action: dirty ? `autosave in ≤${interval}s, keep version history` : 'clean — no autosave needed',
+    action: dirty
+      ? `autosave in ≤${interval}s, keep version history`
+      : 'clean — no autosave needed',
     recovery: 'restore latest autosave or named version (§1)',
   };
 }

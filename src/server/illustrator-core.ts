@@ -1,8 +1,8 @@
 import { z } from 'zod';
 import {
   autosavePlan,
-  coalesceHistory,
   CORE_CATALOGUE,
+  coalesceHistory,
   deterministicExport,
   evaluationOrder,
   hitTest,
@@ -66,7 +66,9 @@ export const illustratorCoreProcedures = {
         case 'spatial-index':
           return { index: spatialIndex(input.document) };
         case 'query-rect':
-          return { ids: queryRect(input.document, input.rect ?? { x: 0, y: 0, width: 0, height: 0 }) };
+          return {
+            ids: queryRect(input.document, input.rect ?? { x: 0, y: 0, width: 0, height: 0 }),
+          };
         case 'hit-test':
           return { hit: hitTest(input.document, input.x ?? 0, input.y ?? 0, input.zoom ?? 1) };
         case 'coalesce-history':
