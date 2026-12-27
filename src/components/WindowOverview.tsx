@@ -417,6 +417,9 @@ export function WindowOverview() {
                       {entry.alwaysOnTop
                         ? ` · ${t('windowManager.alwaysOnTop', { defaultValue: 'Always on top' })}`
                         : ''}
+                      {entry.sticky
+                        ? ` · ${t('windowManager.sticky', { defaultValue: 'Sticky (all workspaces)' })}`
+                        : ''}
                       {entry.rect
                         ? ` · ${Math.round(entry.rect.width)}×${Math.round(entry.rect.height)}`
                         : ''}

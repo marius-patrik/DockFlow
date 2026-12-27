@@ -232,6 +232,7 @@ export const resources = {
         noWindows: 'No windows open',
         tilingLayout: 'Tiling: {{layout}}',
         alwaysOnTop: 'Always on top',
+        sticky: 'Sticky (all workspaces)',
         rules: {
           title: 'Window rules',
           description:

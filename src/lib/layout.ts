@@ -31,6 +31,13 @@ import { decidePreviewOpen, keepPreviewOpen } from '@/lib/preview-tabs';
 import { getSettingsValues, loadLocalSettings, updateSettingsValues } from '@/lib/settings';
 import { computedThemeVar } from '@/lib/theme';
 import { computeTilingRects, tilingSplitTree } from '@/lib/window-manager/compute-tiling-rects';
+import {
+  duplicateWorkspaceSlot,
+  floatingGridRects,
+  showDesktopPlan,
+  stickyPanelsToCarry,
+  toggleStickyPanel,
+} from '@/lib/window-manager/desktop-ops';
 import { directionalNeighbor } from '@/lib/window-manager/directional-neighbor';
 import { cascadeRects, centreRect, cycleIndex } from '@/lib/window-manager/floating-arrange';
 import {
@@ -1785,6 +1792,7 @@ export interface WindowInfo {
   mode: WindowMode;
   rect: WindowRect | null;
   alwaysOnTop: boolean;
+  sticky: boolean;
 }
 
 function mainCardRect(): WindowRect {
@@ -1821,6 +1829,7 @@ export function listWindows(): WindowInfo[] {
       mode: groupMode(group),
       rect: groupRect(group),
       alwaysOnTop: group.panels.some((panel) => windowsMeta.alwaysOnTop.includes(panel.id)),
+      sticky: group.panels.some((panel) => windowsMeta.sticky.includes(panel.id)),
     }));
   for (const minimized of windowsMeta.minimized) {
     if (!windows.some((entry) => entry.panelIds.includes(minimized.panelId))) {
@@ -1831,6 +1840,7 @@ export function listWindows(): WindowInfo[] {
         mode: 'minimized',
         rect: minimized.rect,
         alwaysOnTop: windowsMeta.alwaysOnTop.includes(minimized.panelId),
+        sticky: windowsMeta.sticky.includes(minimized.panelId),
       });
     }
   }
@@ -2274,7 +2284,13 @@ export function switchWorkspace(id: string): boolean {
       ? { ...slot, blob: current, tilingLayout: windowsMeta.tilingLayout }
       : slot,
   );
-  const pending = target.pendingPanels;
+  const openIds = [
+    ...(api?.groups ?? []).flatMap((group) => group.panels.map((panel) => panel.id)),
+    ...windowsMeta.minimized.map((entry) => entry.panelId),
+  ];
+  const pending = [
+    ...new Set([...target.pendingPanels, ...stickyPanelsToCarry(windowsMeta.sticky, openIds)]),
+  ];
   setWindowsMeta({
     ...windowsMeta,
     workspaces: workspaces.map((slot) => (slot.id === id ? { ...slot, pendingPanels: [] } : slot)),
@@ -2433,6 +2449,72 @@ export function movePanelToWorkspace(id: string, workspaceId: string): boolean {
     minimized: windowsMeta.minimized.filter((entry) => entry.panelId !== id),
   });
   panel.api.close();
+  syncStore();
+  saveLayout();
+  return true;
+}
+
+// --- desktop ops (slice 5) --------------------------------------------------
+
+/** Toggle sticky: the panel follows across workspaces. */
+export function toggleStickyPanelById(id: string): boolean {
+  const sticky = toggleStickyPanel(windowsMeta.sticky, id);
+  setWindowsMeta({ ...windowsMeta, sticky });
+  saveLayout();
+  return sticky.includes(id);
+}
+
+/** Show desktop: minimize every visible window; press again to restore. */
+export function toggleShowDesktop(): boolean {
+  if (!api) return false;
+  const visible = listWindows()
+    .filter((entry) => entry.mode !== 'minimized' && entry.mode !== 'edge')
+    .flatMap((entry) => entry.panelIds);
+  const plan = showDesktopPlan(
+    visible,
+    windowsMeta.minimized.map((entry) => entry.panelId),
+    windowsMeta.showDesktopRestore,
+  );
+  if (plan.minimize.length === 0 && plan.restore.length === 0) return false;
+  setWindowsMeta({ ...windowsMeta, showDesktopRestore: plan.nextRestoreList });
+  for (const id of plan.minimize) minimizePanelById(id);
+  for (const id of plan.restore) restoreMinimizedPanel(id);
+  // Minimize/restore rewrite meta; re-assert the restore list.
+  setWindowsMeta({ ...windowsMeta, showDesktopRestore: plan.nextRestoreList });
+  syncStore();
+  saveLayout();
+  return true;
+}
+
+/** Duplicate the active workspace (same layout) and switch to the copy. */
+export function duplicateActiveWorkspace(): string | null {
+  const slot = nextWorkspace(windowsMeta);
+  const workspaces = duplicateWorkspaceSlot(
+    windowsMeta.workspaces,
+    windowsMeta.activeWorkspaceId,
+    slot.id,
+    strippedBlob(),
+  );
+  if (!workspaces) return null;
+  setWindowsMeta({ ...windowsMeta, workspaces });
+  switchWorkspace(slot.id);
+  return slot.id;
+}
+
+/** Arrange floating windows in a grid filling the viewport. */
+export function arrangeFloatingGrid(): boolean {
+  const groups = floatingGroups().filter(
+    (group) =>
+      !group.panels.some((panel) =>
+        windowsMeta.minimized.some((entry) => entry.panelId === panel.id),
+      ),
+  );
+  if (groups.length === 0) return false;
+  const rects = floatingGridRects(groups.length, viewportRect(), Math.max(8, windowGap()));
+  groups.forEach((group, index) => placeFloatingGroup(group, rects[index]));
+  const activeId = api?.activePanel?.id;
+  if (activeId) raiseFloatingWindow(activeId);
+  applyAlwaysOnTop();
   syncStore();
   saveLayout();
   return true;

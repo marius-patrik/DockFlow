@@ -248,6 +248,7 @@ export default {
     noWindows: 'Žádná otevřená okna',
     tilingLayout: 'Dlaždicové: {{layout}}',
     alwaysOnTop: 'Vždy navrchu',
+    sticky: 'Připnuté na všech plochách',
     rules: {
       title: 'Pravidla oken',
       description:

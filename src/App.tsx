@@ -71,11 +71,15 @@ import { handleKeybindingEvent, registerCommand } from '@/lib/keybindings';
 
   applyEditorGroupLayout,
   applyTilingLayout,
+  arrangeFloatingGrid,
   cascadeFloatingWindows,
   centreActiveFloatingWindow,
+  duplicateActiveWorkspace,
   clearWindowRule,
   createWorkspace,
   cycleFloatingWindow,
+  toggleShowDesktop,
+  toggleStickyPanelById,
   cycleTilingLayout,
   equalizeSplits,
   focusWindowDirection,
@@ -919,6 +923,37 @@ function DockflowShell() {
         category: 'Window',
         defaultBinding: '',
         handler: () => cycleFloatingWindow(-1),
+      }),
+      registerCommand({
+        id: 'window.toggle-sticky',
+        label: 'Toggle sticky window (all workspaces)',
+        category: 'Window',
+        defaultBinding: 'mod+alt+s',
+        handler: () => {
+          const id = useAppStore.getState().activePanelId;
+          if (id) toggleStickyPanelById(id);
+        },
+      }),
+      registerCommand({
+        id: 'window.show-desktop',
+        label: 'Show desktop (minimize/restore all)',
+        category: 'Window',
+        defaultBinding: 'mod+alt+d',
+        handler: () => toggleShowDesktop(),
+      }),
+      registerCommand({
+        id: 'window.arrange-floating-grid',
+        label: 'Arrange floating windows in grid',
+        category: 'Window',
+        defaultBinding: '',
+        handler: () => arrangeFloatingGrid(),
+      }),
+      registerCommand({
+        id: 'workspace.duplicate',
+        label: 'Duplicate workspace',
+        category: 'Window',
+        defaultBinding: '',
+        handler: () => duplicateActiveWorkspace(),
       }),
       registerCommand({
         id: 'workspace.next',
