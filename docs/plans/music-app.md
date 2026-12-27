@@ -1,6 +1,21 @@
 # Plan + contract: Music app (Spotify + Apple Music parity, personal files)
 
-Status: slice 28 (formats & codecs) implemented 2026-12-27:
+Status: slice 29 (metadata & artwork depth) implemented 2026-12-27:
+extended_metadata + file_metadata jsonb (db:push on merge),
+ID3/Vorbis/MP4 tag mapping, split artists, embedded front/booklet
+artwork extraction + folder/artist-image fallback on host import,
+artwork endpoint, Metadata sidebar section (conflicts + refresh,
+artwork replace/remove/embed, copy-on-write tag write-back,
+MusicBrainz auto-tag, Cover Art Archive, genre tree rename/merge,
+filename patterns, split rules), batch-editor extended fields,
+undo on every metadata mutation, compilation/Various Artists
+grouping, EN/CS/SK, unit 11/11, `scripts/music-metadata-depth-smoke.ts`
+all pass (real ffmpeg MP3 ID3v2.3/v2.4/FLAC/M4A/Ogg/Opus tag
+write/read-back + artwork embed/extract; WAV RIFF-INFO subset and
+APE-container read remain annotated). 24 parity boxes flipped
+(254 checked / 234 open). Contract
+`docs/plans/music-metadata-depth.md`. Slice 28 (formats & codecs)
+implemented 2026-12-27:
 format catalogue with native/transcode/render/status routes,
 stream endpoint auto-transcodes non-native formats (WMA/APE/DSD/
 ALAC/AIFF/Musepack/WavPack/TTA) to Opus 256 and refuses

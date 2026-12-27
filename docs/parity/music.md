@@ -133,37 +133,37 @@
 
 ## Metadata & artwork
 
-- [ ] Read ID3v2.3/v2.4 tags
-- [ ] Read Vorbis comments (FLAC/Ogg/Opus)
-- [ ] Read MP4/M4A atoms
-- [ ] Read APE tags
+- [x] Read ID3v2.3/v2.4 tags — ffprobe probe + extended mapping; smoke generates both versions (slice 29)
+- [x] Read Vorbis comments (FLAC/Ogg/Opus) — smoke-verified FLAC/Ogg/Opus (slice 29)
+- [x] Read MP4/M4A atoms — smoke-verified M4A incl. mdta metadata tags (slice 29)
+- [ ] Read APE tags (slice 29: APE name mapping unit-tested; ffprobe does not parse APEv2 appended to WAV and no APE encoder exists on the VM to verify a native container)
 - [x] Title/artist/album/album-artist/composer/genre/year/track/disc fields
-- [ ] Multiple artists (feat./&/comma splitting rules, configurable)
-- [ ] Embedded artwork extraction (front cover + booklet images)
-- [ ] Folder artwork (cover.jpg/folder.png) fallback
-- [ ] Artist images from library folders
-- [ ] Lyrics embedded in tags (plain + synced LRC)
-- [ ] ReplayGain tags read (track + album gain/peak)
-- [ ] BPM, musical key, rating, play count from tags where present (slice 6: BPM/key/rating from ffprobe tags; play count remains history-derived)
-- [ ] ISRC, barcode, catalogue number, label, copyright fields
-- [ ] MusicBrainz IDs in tags honoured
+- [x] Multiple artists (feat./&/comma splitting rules, configurable) — `splitArtists` rules + Metadata view toggles; artist grouping per split artist (slice 29)
+- [x] Embedded artwork extraction (front cover + booklet images) — attached-picture inventory, front + booklet extracted to content-addressed artwork store on import (slice 29)
+- [x] Folder artwork (cover.jpg/folder.png) fallback — host import (local + SSH) folder-artwork fallback (slice 29)
+- [x] Artist images from library folders — artist-image stems on host import, served per track (slice 29)
+- [x] Lyrics embedded in tags (plain + synced LRC) — embedded lyrics + synced detection stored and shown (slice 29)
+- [x] ReplayGain tags read (track + album gain/peak) — track/album gain+peak read, edited and written back (slice 29)
+- [x] BPM, musical key, rating, play count from tags where present (slice 6: BPM/key/rating from ffprobe tags; play count remains history-derived) — BPM/key/rating (slice 6) + tag play count (slice 29)
+- [x] ISRC, barcode, catalogue number, label, copyright fields — extended_metadata fields, editor + write-back (slice 29)
+- [x] MusicBrainz IDs in tags honoured — recording/release/artist IDs read, edited, auto-tag + Cover Art Archive keyed by them (slice 29)
 - [x] Tag editor (single track, all fields)
 - [x] Batch tag editor (multi-select, common fields, per-field clear)
-- [ ] Tag write-back to files (server-side, format-correct, atomic)
-- [ ] Artwork replace/remove/embed from file or URL
-- [ ] Filename-to-tag and tag-to-filename patterns (slice 6: filename-to-tag import fallback for common patterns; tag-to-filename pending)
-- [ ] Auto-tag from MusicBrainz (release lookup by fingerprint/metadata)
+- [x] Tag write-back to files (server-side, format-correct, atomic) — copy-on-write ffmpeg remux to a new content-addressed object; smoke-verified MP3/FLAC/M4A/Ogg/Opus, WAV RIFF-INFO subset (slice 29)
+- [x] Artwork replace/remove/embed from file or URL — URL/upload/Cover Art Archive/remove + optional embed; sharp-validated (slice 29)
+- [x] Filename-to-tag and tag-to-filename patterns (slice 6: filename-to-tag import fallback for common patterns; tag-to-filename pending) — `%artist%/%album%/%track%…` patterns both ways + preview procedure (slice 29)
+- [x] Auto-tag from MusicBrainz (release lookup by fingerprint/metadata) — metadata/ISRC lookup with scored candidates, server-side re-fetch on apply; fingerprint is the separate box below (slice 29)
 - [ ] Acoustic fingerprint identification (Chromaprint/AcoustID)
-- [ ] Cover art fetch from MusicBrainz Cover Art Archive
+- [x] Cover art fetch from MusicBrainz Cover Art Archive — front-1200 by release ID (slice 29)
 - [x] Lyrics fetch from LRCLIB (synced where available)
 - [ ] Artist bio/image fetch from MusicBrainz/Wikipedia (cached, attributed)
-- [ ] Genre normalisation / genre tree editing
-- [ ] Album grouping rules (album artist, compilation flag, disc handling) (slice 6: album-artist grouping + disc/track order; compilation flag pending)
-- [ ] Various-artists/compilation handling
-- [ ] Classical metadata (work, movement, conductor, orchestra, soloist)
-- [ ] Sort-name fields (artist/album sort order)
-- [ ] Metadata conflict view (tag vs database override, non-destructive overrides)
-- [ ] Undo for batch metadata edits
+- [x] Genre normalisation / genre tree editing — alias folding + hierarchy, genre tree, rename/merge with undo (slice 29)
+- [x] Album grouping rules (album artist, compilation flag, disc handling) (slice 6: album-artist grouping + disc/track order; compilation flag pending) — album-artist + compilation + disc order (slices 6/29)
+- [x] Various-artists/compilation handling — compilation flag / Various Artists album-artist groups by album alone (slice 29)
+- [x] Classical metadata (work, movement, conductor, orchestra, soloist) — extended fields read/edited/written (slice 29)
+- [x] Sort-name fields (artist/album sort order) — artist/album/title sort fields + derived sort names in sorting/grouping (slice 29)
+- [x] Metadata conflict view (tag vs database override, non-destructive overrides) — file snapshot vs database table; refresh none/fill-missing/file-wins (slice 29)
+- [x] Undo for batch metadata edits — every metadata/artwork/write/auto-tag/genre mutation returns undo entries (slice 29)
 
 ## Playback engine
 
