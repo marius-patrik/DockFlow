@@ -682,6 +682,14 @@ svg.lucide.size-12,
   --activitybar-button-radius: 0px;
   --activitybar-hover-background: transparent;
   --activitybar-active-background: transparent;
+  /* Start button (general.activityBarStartButton): a profile may give
+     it its own surface/label (e.g. a green labelled pill) with data. */
+  --activitybar-start-background: transparent;
+  --activitybar-start-foreground: var(--activitybar-foreground);
+  --activitybar-start-hover-background: var(--activitybar-hover-background);
+  --activitybar-start-radius: var(--radius);
+  --activitybar-start-width: auto;
+  --activitybar-start-label: "";
   /* Floating dock (pinned placement): every painted dimension/colour
      is a theme var so profiles pin e.g. macOS material (translucent
      blur, hairline border, large radius) with data only. Behaviour
@@ -4853,6 +4861,21 @@ html[data-tab-style="filled"][data-highlight-style]:not([data-highlight-style="f
 [data-pinned-surface="activity-bar"] button {
   color: var(--activitybar-inactive-foreground);
   border-radius: var(--activitybar-button-radius);
+}
+.activitybar-start-button {
+  background: var(--activitybar-start-background);
+  color: var(--activitybar-start-foreground);
+  border-radius: var(--activitybar-start-radius);
+  width: var(--activitybar-start-width);
+  gap: 6px;
+  font-weight: 700;
+  font-style: italic;
+}
+.activitybar-start-button:hover {
+  background: var(--activitybar-start-hover-background);
+}
+.activitybar-start-button::after {
+  content: var(--activitybar-start-label);
 }
 [data-pinned-surface="activity-bar"] button:hover {
   color: var(--activitybar-foreground);

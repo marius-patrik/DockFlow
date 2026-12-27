@@ -20,7 +20,7 @@ const TIER3: [RegExp, string][] = [
   [/^(ratchets|knip)-baseline\.json$/, 'quality baseline'],
   [/^ops\/systemd\//, 'service definitions'],
   [/(^|\/)AGENTS\.md$/, 'agent instructions'],
-  [/^docs\/adr\//, 'architecture decision record'],
+  [/^(\.agents\/notes|docs)\/adr\//, 'architecture decision record'],
 ];
 
 const TIER2: [RegExp, string][] = [
@@ -50,7 +50,12 @@ export function classifyRisk(files: string[]): RiskVerdict {
     for (const [re, why] of TIER2) if (re.test(f)) bump(2, `${f} (${why})`);
   }
   if (files.length > 25) bump(2, `${files.length} files changed (>25)`);
-  if (files.length > 0 && files.every((f) => f.endsWith('.md') && !f.startsWith('docs/adr/'))) {
+  if (
+    files.length > 0 &&
+    files.every(
+      (f) => f.endsWith('.md') && !f.startsWith('.agents/notes/adr/') && !f.startsWith('docs/adr/'),
+    )
+  ) {
     // Docs-only is tier 0 unless a tier-3 rule already fired (AGENTS/ADR).
     if (tier === 1) {
       tier = 0;

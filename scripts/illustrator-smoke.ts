@@ -2060,5 +2060,41 @@ check(
     a11y30.contrastPresets().length === 5,
 );
 
+// Slice 32: formats depth (§26).
+const fmt32 = await import('../src/lib/illustrator/format-fidelity');
+const { illustratorFormatFidelityProcedures: fmtProcs32 } = await import(
+  '../src/server/illustrator-format-fidelity'
+);
+check(
+  'slice32 procedures present (auto-MCP)',
+  'formatFidelityCatalogue' in fmtProcs32 && 'formatFidelityOp' in fmtProcs32,
+);
+check(
+  'slice32 matrix/detect/audit/diff/canonical/report',
+  fmt32.FORMAT_MATRIX.length === 22 &&
+    fmt32.detectFormat(new TextEncoder().encode('%PDF-1.7'), 'x.svg').format === 'pdf' &&
+    fmt32.auditSvg('<svg><path d="M0 0"/><foreignObject/></svg>').unsupported.length === 1 &&
+    (() => {
+      const d = createDocument();
+      return fmt32.roundTripDiff(d, structuredClone(d)).fidelityScore === 100;
+    })() &&
+    fmt32.contentHash({ a: 1, b: 2 }) === fmt32.contentHash({ b: 2, a: 1 }) &&
+    fmt32.summariseImportReport(['Font substituted']).fonts.length === 1 &&
+    fmt32.placedFileMatrix().find((e) => e.format === 'dwg')?.link === false,
+);
+
+
+// Slice 33: core engine (§27).
+const core33 = await import('../src/lib/illustrator/core-engine');
+const { illustratorCoreProcedures: coreProcs33 } = await import('../src/server/illustrator-core');
+check('slice33 procedures present (auto-MCP)', 'coreCatalogue' in coreProcs33 && 'coreOp' in coreProcs33);
+check(
+  'slice33 audit/index/coalesce/conflicts/budget',
+  core33.CORE_CATALOGUE.length === 13 &&
+    core33.sceneGraphAudit(createDocument()).stableIds === true &&
+    core33.coalesceHistory([{ name: 'Move', coalesceKey: 'd' }, { name: 'Move', coalesceKey: 'd' }]).stepCount === 1 &&
+    core33.performanceBudget(createDocument()).budgetMs === 16,
+);
+
 if (failures) process.exit(1);
 console.log('illustrator smoke: all ok');

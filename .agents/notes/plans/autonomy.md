@@ -37,6 +37,8 @@ main stays green — that is what makes max parallel survivable.)
 | Task brief template | `docs/templates/task-brief.md` |
 | Golden-task eval set + rubric | `docs/eval/golden-tasks.md` |
 | Worktree/branch lifetime audit (safe-remove/stale/orphan) | `scripts/worktree-audit.ts` |
+| Autonomy metrics (merge/revert/fix/conflict-repair rates, backlog) | `scripts/autonomy-metrics.ts` |
+| Merge-conflict forecast (clean/low/medium/high + landing order) | `scripts/merge-forecast.ts` |
 | Smoke for all of the above | `scripts/autonomy-smoke.ts` (verify glob) |
 | Rules in agent instructions | `.agents/AGENTS.md` § Autonomy & gates |
 | Worktree-by-default dispatch (branch off `dev`) + serial merge queue into `dev` + dev/main-commit guard/hook; `main` = release/promotion via PR dev -> main; GitHub `dev` protected (PR-merge only, no direct/force push, no deletion, admins included) | `scripts/dispatch.ts`, `scripts/merge-queue.ts`, `scripts/worktree-guard.ts`, `.githooks/pre-commit` |
@@ -49,6 +51,9 @@ main stays green — that is what makes max parallel survivable.)
 | Nested per-area AGENTS.md (minimal, root-pointer, line-capped by unit test) | `src/{server,components,lib,panels}/AGENTS.md`, `scripts/`, `tests/`, `profiles/` |
 | Secret scan (tracked in verify; `--history` pre-push sweep, redacted findings) | `scripts/secret-scan.ts`, `secret-scan-baseline.json` |
 | Hotspot rank (churn × complexity × coverage gap for debt slots) | `scripts/hotspot-rank.ts` |
+| Flaky-test quarantine (skips only via owner+reason+expiry registry, in verify) | `scripts/flaky-quarantine.ts`, `flaky-quarantine.json` |
+| Evidence bundle: deterministic review packet per branch (tier/gate, areas, same-change checks, blockers) | `scripts/evidence-bundle.ts` |
+| Failure recovery: transient/model-fixable/permanent/budget, changed-approach rule, dead-letter | `scripts/failure-recovery.ts` |
 
 Existing strengths this builds on: `scripts/verify.ts` single gate
 (format/lint/typecheck/unit/knip-baseline/build/bundle budgets/smoke/
@@ -325,6 +330,22 @@ checklists, ADR discipline, MCP app API, watchdog self-recovery.
     orphan-merged, 13 merged-dirty, 58 active. (Items 12-13,
     hotspot-rank and flaky-quarantine, are built on unmerged
     branches; numbering to reconcile at merge.)
+16. **Merge-conflict forecast** — DONE 2026-12-27:
+    `scripts/merge-forecast.ts`, no dependency. For every unmerged
+    `agent/*` branch, intersects files changed since merge-base
+    with files main changed since the same base: clean (no overlap,
+    land first), low (overlap only on union-resolve hot files —
+    what's-new/changelog/TODO/i18n/PRD/parity), medium (code
+    overlap), high (≥5 code files, or ≥2 while ≥50 behind).
+    Reports pairwise branch-vs-branch code overlap (the next
+    collision after the first of a pair lands) and a cleanest-first
+    landing order; `--branch`, `--limit`, `--base`, `--json`,
+    `--strict` (exit 1 on any high). Report-only, not a verify
+    gate — the forecast changes while agents run; file-level, not
+    hunk-level, so it is a forecast, not a verdict. First live run
+    correctly flagged all four unmerged autonomy branches colliding
+    on `scripts/autonomy-smoke.ts`. (Item 15, metrics, is built on
+    an unmerged branch; numbering to reconcile at merge.)
 
 12. **Hotspot rank** — DONE 2026-12-27: `scripts/hotspot-rank.ts`,
     no dependency. Ranks tracked `src`/`scripts` TS by churn
@@ -336,6 +357,59 @@ checklists, ADR discipline, MCP app API, watchdog self-recovery.
     1-in-5 debt slots; first run surfaced IllustratorPanel,
     `src/lib/layout.ts` and `src/server/sheet-calc.ts`. Scores are
     relative within a run only.
+
+13. **Flaky-test quarantine** — DONE 2026-12-27:
+    `scripts/flaky-quarantine.ts`, no dependency. The only legal way
+    to skip a test: a `.skip`/`.todo`/`xit`/`xdescribe` in `tests/`
+    must be registered in `flaky-quarantine.json` with owner, reason,
+    added date and expiry at most 30 days out. Unregistered skips,
+    expired entries, stale entries (skip removed, entry left),
+    duplicates and missing owner/reason fail verify; expiry within a
+    week and any active count warn — the count trends to zero.
+    Registry starts empty (zero skips in tree at adoption). This is
+    the enforcement half of the self-healing rule above (quarantine
+    only with owner + expiry; healer never skips/retries/weakens).
+
+12. **Hotspot rank** — built on `agent/autonomy-hotspot-rank`
+    (merge-pending at writing): churn × complexity × coverage-gap
+    picker for the 1-in-5 debt slots.
+13. **Evidence bundle** — DONE 2026-12-27:
+    `scripts/evidence-bundle.ts [branch] [--base main] [--json]
+    [--check]`, no dependency. Deterministic review packet from
+    merge-base diff: commits, diff size by area, risk tier + gate,
+    same-change checks — tests touched, docs/TODO/what's-new
+    touched, no test weakening, no profile special-cases, no new
+    suppressions/`any`, no secrets in added lines (redacted),
+    i18n locale warning, atomic-commit count. Blockers fail
+    `--check`; warnings make missing evidence visible. It never
+    claims tests passed — verify decides; the bundle stops review
+    capacity being spent re-deriving facts.
+15. **Failure recovery** — DONE 2026-12-27:
+    `scripts/failure-recovery.ts`, no dependency. Classifies a
+    failed step transient (429/5xx/network/resource — retry the
+    step after capped exponential backoff 5s→300s) /
+    model-fixable (type/test/lint/merge — retry only with a
+    changed approach note; identical retry refused as a loop) /
+    permanent (auth/spec-conflict/human decision — fail fast) /
+    budget-exhausted. Non-retry verdicts emit a validated
+    dead-letter record (task, step, class, reason, attempts,
+    checkpoint, next action); exit 0 retry / 2 dead-letter.
+    Decides only — never re-runs anything itself, so it cannot
+    become a silent infinite requeue. (Items 12-13 hotspot-rank /
+    flaky-quarantine and evidence/metrics/merge-forecast are built
+    on unmerged branches; numbering to reconcile at merge.)
+15. **Autonomy metrics** — DONE 2026-12-27:
+    `scripts/autonomy-metrics.ts`, no dependency. The "metrics to
+    watch" above computed from git history on a ref: merges/day,
+    branches merged, revert rate (of merges), fix rate and
+    conflict-repair rate (of non-merge commits, subject-classified
+    proxies), unmerged-branch integration backlog; warning
+    thresholds revert >5%, fix >25%, conflict-repair >10%;
+    `--days/--ref/--json/--strict`. Report-only, not a verify gate
+    (history legitimately churns during integration); review
+    minutes/cost stay with the golden-eval runner. First live run
+    (2d): 356 merges, 0 reverts, fix rate 3.3%, conflict-repair
+    0.9%, 57 unmerged branches, no thresholds tripped.
 
 ## Hard rules (also in AGENTS.md)
 
