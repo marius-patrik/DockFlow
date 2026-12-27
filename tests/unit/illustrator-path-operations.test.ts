@@ -5,7 +5,6 @@ import {
   defaultAppearance,
   fillItem,
   normalizeDocument,
-  solidPaint,
   type VectorNode,
 } from '../../src/lib/illustrator/model';
 import {
@@ -97,7 +96,9 @@ describe('pathfinder options', () => {
       { rings: [rectRing(0, 0, 10, 10)], operand: 0 },
       { rings: [rectRing(20, 0, 10, 10)], operand: 1 },
     ];
-    expect(applyPathfinderOptions('divide', pieces, defaultPathfinderOptions(), [true, false])).toHaveLength(1);
+    expect(
+      applyPathfinderOptions('divide', pieces, defaultPathfinderOptions(), [true, false]),
+    ).toHaveLength(1);
     expect(
       applyPathfinderOptions(
         'divide',
@@ -106,9 +107,13 @@ describe('pathfinder options', () => {
         [true, false],
       ),
     ).toHaveLength(2);
-    expect(applyPathfinderOptions('outline', pieces, defaultPathfinderOptions(), [false, true])).toHaveLength(1);
+    expect(
+      applyPathfinderOptions('outline', pieces, defaultPathfinderOptions(), [false, true]),
+    ).toHaveLength(1);
     // Other ops never drop unpainted pieces.
-    expect(applyPathfinderOptions('unite', pieces, defaultPathfinderOptions(), [false, false])).toHaveLength(2);
+    expect(
+      applyPathfinderOptions('unite', pieces, defaultPathfinderOptions(), [false, false]),
+    ).toHaveLength(2);
   });
 
   test('boolean robustness: coincident points, slivers, self-intersection, holes', () => {
@@ -139,10 +144,16 @@ describe('pathfinder options', () => {
     const united = pathfinder(c, 'unite', [[bowtie], [rectRing(200, 200, 10, 10)]]);
     expect(united[0].rings.length).toBeGreaterThanOrEqual(2);
     // Hole: minus front punches a hole ring pair.
-    const holed = pathfinder(c, 'minusFront', [[rectRing(0, 0, 100, 100)], [rectRing(25, 25, 50, 50)]]);
+    const holed = pathfinder(c, 'minusFront', [
+      [rectRing(0, 0, 100, 100)],
+      [rectRing(25, 25, 50, 50)],
+    ]);
     expect(holed[0].rings).toHaveLength(2);
     // Coincident edges: two rects sharing an edge unite cleanly.
-    const coincident = pathfinder(c, 'unite', [[rectRing(0, 0, 50, 50)], [rectRing(50, 0, 50, 50)]]);
+    const coincident = pathfinder(c, 'unite', [
+      [rectRing(0, 0, 50, 50)],
+      [rectRing(50, 0, 50, 50)],
+    ]);
     expect(coincident[0].rings).toHaveLength(1);
   });
 });
@@ -319,7 +330,10 @@ describe('direction, grid, guides, trim marks', () => {
   });
 
   test('trim marks are 8 offset lines around bounds', () => {
-    const marks = trimMarkSubpaths({ x: 100, y: 100, width: 200, height: 100 }, { offset: 12, length: 24 });
+    const marks = trimMarkSubpaths(
+      { x: 100, y: 100, width: 200, height: 100 },
+      { offset: 12, length: 24 },
+    );
     expect(marks).toHaveLength(8);
     expect(marks[0].anchors).toEqual([{ point: { x: 100, y: 64 } }, { point: { x: 100, y: 88 } }]);
   });
@@ -379,13 +393,22 @@ describe('expand gradient', () => {
     if (first?.kind === 'group') {
       expect(first.clip).toBe(true);
       const fill = first.children[0].appearance.items.find((i) => i.kind === 'fill');
-      expect(fill?.paint).toEqual({ type: 'solid', color: gradientColorAt(
-        { type: 'gradient', gradientType: 'linear', angle: 0, aspectRatio: 1, stops: [
-          { offset: 0, color: '#000000', opacity: 1 },
-          { offset: 1, color: '#ffffff', opacity: 1 },
-        ] },
-        0.125,
-      ) });
+      expect(fill?.paint).toEqual({
+        type: 'solid',
+        color: gradientColorAt(
+          {
+            type: 'gradient',
+            gradientType: 'linear',
+            angle: 0,
+            aspectRatio: 1,
+            stops: [
+              { offset: 0, color: '#000000', opacity: 1 },
+              { offset: 1, color: '#ffffff', opacity: 1 },
+            ],
+          },
+          0.125,
+        ),
+      });
     }
     // Evaluated bands render (clip applied), solid node has no gradient.
     const doc = createDocument('bands');

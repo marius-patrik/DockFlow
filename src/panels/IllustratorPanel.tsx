@@ -44,6 +44,18 @@ import {
 } from '@/lib/illustrator/appearance';
 import { defaultBlend, makeBlend } from '@/lib/illustrator/containers';
 import {
+  boundingBoxHit,
+  boundsMovingPoints,
+  directHitTest,
+  hoverAnchor,
+  moveDirectionHandle,
+  moveSegment,
+  selectionBoundsOf,
+  selectionOverlay,
+  snappedMoveDelta,
+  toggleAnchorRefs,
+} from '@/lib/illustrator/direct-selection';
+import {
   addAnchorAtPoint,
   blobOutline,
   buildPenSubpath,
@@ -80,18 +92,6 @@ import {
   snapDrawingPointComplete,
   strokePreview,
 } from '@/lib/illustrator/drawing-finish';
-import {
-  boundsMovingPoints,
-  boundingBoxHit,
-  directHitTest,
-  hoverAnchor,
-  moveDirectionHandle,
-  moveSegment,
-  selectionBoundsOf,
-  selectionOverlay,
-  snappedMoveDelta,
-  toggleAnchorRefs,
-} from '@/lib/illustrator/direct-selection';
 import { defaultEffect } from '@/lib/illustrator/effect-catalog';
 import { applyEffectToSelection } from '@/lib/illustrator/effects';
 import { expandAppearance } from '@/lib/illustrator/evaluate';
@@ -118,9 +118,9 @@ import {
   nodeBounds,
   nodeSubpaths,
   normalizeDocument,
+  type Subpath,
   solidPaint,
   strokeItem,
-  type Subpath,
   translateNode,
   type Vec,
   type VectorDocument,
@@ -3591,7 +3591,10 @@ export function IllustratorPanel() {
                   <polyline
                     key={`simplify-ghost-${i}`}
                     points={flattenSubpath(sp)
-                      .map((pt) => `${pt.x * view.scale + view.offsetX},${pt.y * view.scale + view.offsetY}`)
+                      .map(
+                        (pt) =>
+                          `${pt.x * view.scale + view.offsetX},${pt.y * view.scale + view.offsetY}`,
+                      )
                       .join(' ')}
                     fill="none"
                     stroke="#e8590c"

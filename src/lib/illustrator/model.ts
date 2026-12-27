@@ -1468,14 +1468,12 @@ export function normalizeCompoundShape(input: unknown): CompoundShapeSpec | unde
   const rings: Vec[][] = (Array.isArray(raw.rings) ? raw.rings : [])
     .slice(0, 4096)
     .flatMap((ring) => {
-      const points = (Array.isArray(ring) ? ring : [])
-        .slice(0, 20000)
-        .flatMap((p) => {
-          const v = p as { x?: unknown; y?: unknown } | null;
-          return v && Number.isFinite(v.x) && Number.isFinite(v.y)
-            ? [{ x: v.x as number, y: v.y as number }]
-            : [];
-        });
+      const points = (Array.isArray(ring) ? ring : []).slice(0, 20000).flatMap((p) => {
+        const v = p as { x?: unknown; y?: unknown } | null;
+        return v && Number.isFinite(v.x) && Number.isFinite(v.y)
+          ? [{ x: v.x as number, y: v.y as number }]
+          : [];
+      });
       return points.length >= 3 ? [points] : [];
     });
   return { op, rings };

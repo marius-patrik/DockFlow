@@ -68,7 +68,8 @@ const ringsOf = (node: VectorNode): Ring[] =>
 
 const selectedNodes = (document: VectorDocument, nodeIds: string[]): VectorNode[] => {
   const nodes = document.nodes.filter((n) => nodeIds.includes(n.id));
-  if (nodes.length === 0) throw new TRPCError({ code: 'BAD_REQUEST', message: 'No matching objects' });
+  if (nodes.length === 0)
+    throw new TRPCError({ code: 'BAD_REQUEST', message: 'No matching objects' });
   return nodes;
 };
 
@@ -91,9 +92,7 @@ async function computeCompoundRings(
   const c = await loadClipper();
   const pieces = pathfinder(c, op, operands.map(ringsOf));
   const applied = applyPathfinderOptions(op, pieces, normalizePathfinderOptions(optionsInputValue));
-  return applied.flatMap((piece) =>
-    piece.rings.map((ring) => ring.map(([x, y]) => ({ x, y }))),
-  );
+  return applied.flatMap((piece) => piece.rings.map((ring) => ring.map(([x, y]) => ({ x, y }))));
 }
 
 export const illustratorPathOperationsProcedures = {
@@ -164,21 +163,31 @@ export const illustratorPathOperationsProcedures = {
         return { document: replaceNodes(document, input.ids, [group]), nodeIds: [group.id] };
       }
       const group = selected.find((n) => n.kind === 'group' && n.compoundShape);
-      if (!group || group.kind !== 'group' || !group.compoundShape) {
+      if (group?.kind !== 'group' || !group.compoundShape) {
         throw new TRPCError({ code: 'BAD_REQUEST', message: 'No compound shape selected' });
       }
       if (input.action === 'expand') {
-        const rings = await computeCompoundRings(group.children, group.compoundShape.op, input.options);
+        const rings = await computeCompoundRings(
+          group.children,
+          group.compoundShape.op,
+          input.options,
+        );
         const expanded = expandCompoundShape({
           ...group,
           compoundShape: { op: group.compoundShape.op, rings },
         });
         const nodes = expanded ? [expanded] : [];
-        return { document: replaceNodes(document, [group.id], nodes), nodeIds: nodes.map((n) => n.id) };
+        return {
+          document: replaceNodes(document, [group.id], nodes),
+          nodeIds: nodes.map((n) => n.id),
+        };
       }
       if (input.action === 'release') {
         const nodes = releaseCompoundShape(group) ?? [];
-        return { document: replaceNodes(document, [group.id], nodes), nodeIds: nodes.map((n) => n.id) };
+        return {
+          document: replaceNodes(document, [group.id], nodes),
+          nodeIds: nodes.map((n) => n.id),
+        };
       }
       const rings = await computeCompoundRings(group.children, input.op, input.options);
       const updated: VectorNode = {
@@ -246,7 +255,13 @@ export const illustratorPathOperationsProcedures = {
       z.object({
         document: documentInput,
         ids,
-        action: z.enum(['average-horizontal', 'average-vertical', 'average-both', 'reverse', 'direction']),
+        action: z.enum([
+          'average-horizontal',
+          'average-vertical',
+          'average-both',
+          'reverse',
+          'direction',
+        ]),
       }),
     )
     .mutation(async ({ input }) => {
@@ -284,7 +299,10 @@ export const illustratorPathOperationsProcedures = {
       return {
         document: replaceNodes(document, input.ids, nodes),
         nodeIds: nodes.map((n) => n.id),
-        directions: nodes.map((node) => ({ id: node.id, direction: pathDirection(nodeSubpaths(node)) })),
+        directions: nodes.map((node) => ({
+          id: node.id,
+          direction: pathDirection(nodeSubpaths(node)),
+        })),
       };
     }),
 
@@ -340,7 +358,11 @@ export const illustratorPathOperationsProcedures = {
         const guides = guidesFromNodes(selected);
         return {
           document: {
-            ...replaceNodes(document, selected.map((n) => n.id), []),
+            ...replaceNodes(
+              document,
+              selected.map((n) => n.id),
+              [],
+            ),
             guides: [...document.guides, ...guides],
           },
           nodeIds: [] as string[],

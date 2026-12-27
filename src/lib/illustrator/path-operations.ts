@@ -13,6 +13,7 @@ import {
 import { type PathfinderPiece, type Ring, sanitizeRings } from './pathfinder';
 
 export { sanitizeRing, sanitizeRings } from './pathfinder';
+
 import { simplifySubpaths } from './path-ops';
 
 /**
@@ -209,8 +210,7 @@ export function simplifyWithOptions(
   options: SimplifyOptions,
 ): { subpaths: Subpath[]; originalPoints: number; simplifiedPoints: number; precision: number } {
   const originalPoints = anchorCount(subpaths);
-  const run = (precision: number) =>
-    simplifySubpaths(subpaths, precision, options.straightLines);
+  const run = (precision: number) => simplifySubpaths(subpaths, precision, options.straightLines);
   let precision = options.curvePrecision;
   let result = run(precision);
   if (options.auto && originalPoints > 4) {
@@ -235,7 +235,11 @@ export function simplifyWithOptions(
         const next = original.anchors[(i + 1) % n];
         if (!sp.closed && (i === 0 || i === n - 1)) continue;
         if (turnAngle(prev.point, anchor.point, next.point) < options.angleThreshold) continue;
-        if (anchors.some((a) => Math.hypot(a.point.x - anchor.point.x, a.point.y - anchor.point.y) < 0.01)) {
+        if (
+          anchors.some(
+            (a) => Math.hypot(a.point.x - anchor.point.x, a.point.y - anchor.point.y) < 0.01,
+          )
+        ) {
           continue;
         }
         // Insert in path order: after the nearest preceding kept anchor.
@@ -369,7 +373,9 @@ export function splitIntoGrid(
     for (let column = 0; column < options.columns; column++) {
       const x = bounds.x + column * (cellWidth + options.columnGutter);
       const y = bounds.y + row * (cellHeight + options.rowGutter);
-      nodes.push(rectNode(`${node.name} ${row + 1},${column + 1}`, x, y, cellWidth, cellHeight, node));
+      nodes.push(
+        rectNode(`${node.name} ${row + 1},${column + 1}`, x, y, cellWidth, cellHeight, node),
+      );
       if (options.addGuides) {
         if (row === 0 && column > 0) {
           guides.push({ id: newId('guide'), orientation: 'vertical', position: x });
@@ -404,7 +410,10 @@ export function guidesFromNodes(nodes: VectorNode[]): GuideDef[] {
 }
 
 /** Release Guides: path guides become path nodes again. */
-export function nodesFromGuides(guides: GuideDef[], appearance: VectorNode['appearance']): VectorNode[] {
+export function nodesFromGuides(
+  guides: GuideDef[],
+  appearance: VectorNode['appearance'],
+): VectorNode[] {
   return guides.flatMap((guide) =>
     guide.points && guide.points.length >= 2
       ? [
@@ -476,7 +485,13 @@ const hexToRgb = (hex: string): [number, number, number] => {
 };
 
 const rgbToHex = ([r, g, b]: [number, number, number]): string =>
-  `#${[r, g, b].map((v) => Math.round(Math.min(255, Math.max(0, v))).toString(16).padStart(2, '0')).join('')}`;
+  `#${[r, g, b]
+    .map((v) =>
+      Math.round(Math.min(255, Math.max(0, v)))
+        .toString(16)
+        .padStart(2, '0'),
+    )
+    .join('')}`;
 
 export function gradientColorAt(gradient: GradientPaint, t: number): string {
   const stops = [...gradient.stops].sort((a, b) => a.offset - b.offset);
@@ -512,7 +527,7 @@ export function expandGradientBands(node: VectorNode, count: number): VectorNode
   const fill = node.appearance.items.find(
     (item) => item.kind === 'fill' && item.visible && item.paint.type === 'gradient',
   );
-  if (!fill || fill.paint.type !== 'gradient') return null;
+  if (fill?.paint.type !== 'gradient') return null;
   const gradient = fill.paint;
   const bands = Math.min(256, Math.max(2, Math.round(count) || 16));
   const bounds = nodeBounds(node);

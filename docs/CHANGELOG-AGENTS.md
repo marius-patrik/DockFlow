@@ -3485,3 +3485,14 @@ Older entries: `docs/maintenance-log-archive.md`.
   category name. Smoke slice-30 wiring check added; unit
   github-i18n + i18n-parity. Remaining deep surfaces annotated in
   parity; box stays open. Parity 170/176, 6 open.
+- Vector slice 19 (2026-12-27): §6 Path Operations
+  (`docs/plans/vector-path-operations.md`) — Pathfinder options
+  (precision/redundant/unpainted) in server procedure, ring
+  sanitising boolean robustness, live compound shapes (Alt-click,
+  change-op/expand/release, evaluated rings), Simplify
+  (precision/angle/straight/auto/counts/ghost), Average H/V/both,
+  Reverse + direction readout, Split into Grid, Make/Release path
+  guides, Trim Marks, Expand Gradient bands/rings; new Path
+  sidebar tab; 8 new `illustrator.*` procedures auto-MCP. Unit
+  16/16 new, illustrator smoke all ok. 11 parity boxes flipped
+  (334 checked / 380 open).

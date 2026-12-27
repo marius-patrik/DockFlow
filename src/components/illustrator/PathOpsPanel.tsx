@@ -14,8 +14,8 @@ import {
   type PathfinderOptions,
   pathDirection,
   type SimplifyOptions,
-  simplifyWithOptions,
   type SplitGridOptions,
+  simplifyWithOptions,
 } from '@/lib/illustrator/path-operations';
 import { useTRPCClient } from '@/lib/trpc';
 import { Num, panelHeading, panelSection, Sel } from './panel-controls';
@@ -84,8 +84,7 @@ export function PathOpsPanel({
   const [trimOffset, setTrimOffset] = useState(12);
   const [trimLength, setTrimLength] = useState(24);
   const ids = selection.length ? selection.map((n) => n.id) : selected ? [selected.id] : [];
-  const compound =
-    selected?.kind === 'group' && selected.compoundShape ? selected : null;
+  const compound = selected?.kind === 'group' && selected.compoundShape ? selected : null;
   const direction = selected ? pathDirection(nodeSubpaths(selected)) : null;
 
   useEffect(() => {
@@ -266,9 +265,7 @@ export function PathOpsPanel({
               ids,
               options: simplify,
             });
-            onStatus(
-              `Simplified: ${result.originalPoints} → ${result.simplifiedPoints} anchors`,
-            );
+            onStatus(`Simplified: ${result.originalPoints} → ${result.simplifiedPoints} anchors`);
             return result;
           })
         }
@@ -277,9 +274,7 @@ export function PathOpsPanel({
       </button>
 
       <h3 className={panelHeading}>Average / direction</h3>
-      {direction && (
-        <p className="text-xs text-muted-foreground">Path direction: {direction}</p>
-      )}
+      {direction && <p className="text-xs text-muted-foreground">Path direction: {direction}</p>}
       <div className="flex flex-wrap gap-1">
         {(
           [
@@ -306,7 +301,13 @@ export function PathOpsPanel({
       </div>
 
       <h3 className={panelHeading}>Split into grid</h3>
-      <Num label="Rows" value={grid.rows} min={1} max={100} onCommit={(rows) => setGrid({ ...grid, rows })} />
+      <Num
+        label="Rows"
+        value={grid.rows}
+        min={1}
+        max={100}
+        onCommit={(rows) => setGrid({ ...grid, rows })}
+      />
       <Num
         label="Columns"
         value={grid.columns}

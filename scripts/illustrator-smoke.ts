@@ -1612,8 +1612,28 @@ check(
 const divide19 = pathOps19.applyPathfinderOptions(
   'divide',
   [
-    { rings: [[[0, 0], [10, 0], [10, 10], [0, 10]]], operand: 0 },
-    { rings: [[[20, 0], [30, 0], [30, 10], [20, 10]]], operand: 1 },
+    {
+      rings: [
+        [
+          [0, 0],
+          [10, 0],
+          [10, 10],
+          [0, 10],
+        ],
+      ],
+      operand: 0,
+    },
+    {
+      rings: [
+        [
+          [20, 0],
+          [30, 0],
+          [30, 10],
+          [20, 10],
+        ],
+      ],
+      operand: 1,
+    },
   ],
   pathOps19.defaultPathfinderOptions(),
   [true, false],

@@ -35,6 +35,10 @@ import {
   type VectorNode,
 } from '../lib/illustrator/model';
 import {
+  applyPathfinderOptions,
+  normalizePathfinderOptions,
+} from '../lib/illustrator/path-operations';
+import {
   type AlignMode,
   addAnchorPoints,
   alignNodes,
@@ -51,10 +55,6 @@ import {
   simplifySubpaths,
   transformNode,
 } from '../lib/illustrator/path-ops';
-import {
-  applyPathfinderOptions,
-  normalizePathfinderOptions,
-} from '../lib/illustrator/path-operations';
 import {
   fromClipperPaths,
   pathfinder,
@@ -87,13 +87,13 @@ import { omitUndefined } from '../lib/omit-undefined';
 import { assertWriteBaseCurrent } from './assert-write-base-current';
 import { jsonObjectWithinBytes } from './bounded-json';
 import { illustratorAutomationProcedures } from './illustrator-automation';
+import { illustratorDrawingProcedures } from './illustrator-drawing';
 import { illustratorEffectsProcedures } from './illustrator-effects';
 import { illustratorFormatsProcedures } from './illustrator-formats';
 import { illustratorLifecycleProcedures } from './illustrator-lifecycle';
-import { illustratorSelectionProcedures } from './illustrator-selection';
-import { illustratorDrawingProcedures } from './illustrator-drawing';
 import { illustratorLivePaintProcedures } from './illustrator-live-paint';
 import { illustratorPathOperationsProcedures } from './illustrator-path-operations';
+import { illustratorSelectionProcedures } from './illustrator-selection';
 import { illustratorShapeProcedures } from './illustrator-shapes';
 import { illustratorStructureProcedures } from './illustrator-structure';
 import { layoutTextNode, listFonts, listGlyphs, shapeTextSimple } from './illustrator-text';
