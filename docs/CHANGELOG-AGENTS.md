@@ -839,3 +839,11 @@ Older entries: `docs/maintenance-log-archive.md`.
   999→846 lines). Unit tests 12/12 new + blender-smoke all ok,
   manifold/analytic-volume verified. Parity boxes annotated partial
   (modal drag, miter types, falloff type, knife remain).
+- 2026-12-27: 3D slice 6 (knife tool): `knife-mesh.ts` view-ribbon
+  cut (occlusion depth test, cut-through, vertex/midpoint snap, axis
+  cut, angle constrain), `knifeCut` mesh operator auto-MCP, panel K
+  click-path with overlay + measure + sidebar options, mesh-operator
+  zod schema extracted to `blender-mesh-operator-input.ts` (router
+  back under 800 lines). Unit tests 10/10 new, blender-smoke all ok,
+  manifold/volume/area analytic. Based on unmerged slice 5 branch;
+  merge slice 5 then slice 6. Parity knife box annotated partial.

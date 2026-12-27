@@ -370,7 +370,7 @@ the editable mesh model; smoke-verified in `scripts/blender-smoke.ts`.
 - [ ] Bevel (Ctrl+B): width, segments, profile shape, clamp overlap, loop slide, miter types, vertex bevel (Ctrl+Shift+B) — partial slices 4–5: edge + vertex bevel width/segments/profile/clamp server operators + Ctrl+B/Ctrl+Shift+B, modal drag + loop slide + miter types remain
 - [ ] Loop cut and slide (Ctrl+R): cuts count, smoothness, falloff, even, flipped — partial slices 4–5: ring walk, cuts count, slide factor, smoothness, even, flipped + Ctrl+R, falloff type + modal drag remain
 - [ ] Offset edge loop (Ctrl+Shift+R); edge loop from selection
-- [ ] Knife tool (K): cut through, angle constrain, snap to midpoint/vertices, axis cut, measure display, occlude toggle
+- [ ] Knife tool (K): cut through, angle constrain, snap to midpoint/vertices, axis cut, measure display, occlude toggle — partial slice 6: view-ribbon server operator + panel click path (K, Enter/Esc/Backspace, overlay, measure), occlusion depth test / cut-through, midpoint+vertex snap, axis cut, 15° angle constrain; live drag preview + per-segment angle display remain
 - [ ] Knife project from view using another object silhouette
 - [ ] Bisect tool: plane cut, fill, clear inner/outer, axis align — partial slice 5: arbitrary-plane server operator (fill caps from chained intersection loops, clear inner/outer) + panel axis/offset/clear controls, modal plane placement + panel fill toggle remain
 - [ ] Poly build tool: create/extend quad strip, delete, dissolve, tweak vertices
