@@ -1,0 +1,120 @@
+import { openFileInEditor } from '@/lib/layout';
+import { monaco } from '@/lib/monaco';
+import { requestLineReveal } from '@/lib/outline';
+
+/**
+ * Editor side of LSP (docs/plans/lsp.md): Monaco's native LSP client
+ * over a WebSocket to the server-side host (/api/lsp/ws). One client
+ * per language server, shared by every Monaco surface; models attach
+ * by file:// URI. The host owns initialize/documents/diagnostics.
+ */
+
+const LSP_LANGUAGES: Record<string, string> = {
+  typescript: 'typescript',
+  typescriptreact: 'typescript',
+  javascript: 'typescript',
+  javascriptreact: 'typescript',
+};
+
+const clients = new Map<string, Promise<boolean>>();
+
+/** Registry server id serving a Monaco languageId, or null. */
+export function lspServerForLanguage(languageId: string): string | null {
+  return LSP_LANGUAGES[languageId] ?? null;
+}
+
+/** file:// URI for a workspace-relative path (model identity). */
+export function workspaceFileUri(workspaceRoot: string, relPath: string): string {
+  const encoded = relPath.split('/').map(encodeURIComponent).join('/');
+  return `file://${workspaceRoot}/${encoded}`;
+}
+
+/**
+ * Connect the native Monaco LSP client for a server (once). Resolves
+ * false when the socket fails (no host access / server unavailable) —
+ * Monaco's built-in workers then remain the fallback.
+ */
+export function ensureLspClient(serverId: string, workspaceRoot?: string): Promise<boolean> {
+  if (workspaceRoot) registerFileOpener(workspaceRoot);
+  let pending = clients.get(serverId);
+  if (!pending) {
+    pending = connect(serverId).catch(() => {
+      clients.delete(serverId);
+      return false;
+    });
+    clients.set(serverId, pending);
+  }
+  return pending;
+}
+
+async function connect(serverId: string): Promise<boolean> {
+  const protocol = window.location.protocol === 'https:' ? 'wss:' : 'ws:';
+  const socket = new WebSocket(
+    `${protocol}//${window.location.host}/api/lsp/ws?server=${encodeURIComponent(serverId)}`,
+  );
+  await new Promise<void>((resolve, reject) => {
+    socket.onopen = () => resolve();
+    socket.onerror = () => reject(new Error('LSP WebSocket failed'));
+    setTimeout(() => reject(new Error('LSP WebSocket timed out')), 10_000);
+  });
+  socket.onclose = () => clients.delete(serverId);
+  const transport = monaco.lsp.WebSocketTransport.fromWebSocket(socket);
+  // Registers completion/hover/definition/references/rename/code
+  // actions/formatting/symbols/semantic tokens/inlay hints/diagnostics
+  // providers against the host session.
+  new monaco.lsp.MonacoLspClient(transport, { allowedLocalCommands: [] });
+  retireBuiltInTypeScript(serverId);
+  return true;
+}
+
+/**
+ * Monaco's built-in TS/JS worker retires where the real server is
+ * active, so completions/diagnostics never compete or duplicate.
+ */
+function retireBuiltInTypeScript(serverId: string): void {
+  if (serverId !== 'typescript') return;
+  const mode = {
+    completionItems: false,
+    hovers: false,
+    definitions: false,
+    references: false,
+    documentSymbols: false,
+    rename: false,
+    signatureHelp: false,
+    documentHighlights: false,
+    codeActions: false,
+    diagnostics: false,
+    inlayHints: false,
+  };
+  monaco.typescript.typescriptDefaults.setModeConfiguration(mode);
+  monaco.typescript.javascriptDefaults.setModeConfiguration(mode);
+  const diagnostics = { noSemanticValidation: true, noSyntaxValidation: true };
+  monaco.typescript.typescriptDefaults.setDiagnosticsOptions(diagnostics);
+  monaco.typescript.javascriptDefaults.setDiagnosticsOptions(diagnostics);
+}
+
+let openerRoot: string | null = null;
+
+/**
+ * Cross-file go-to-definition/references: Monaco asks the opener for
+ * file:// resources; map them back to Dockflow editor tabs + reveal.
+ */
+function registerFileOpener(workspaceRoot: string): void {
+  if (openerRoot === workspaceRoot) return;
+  openerRoot = workspaceRoot;
+  monaco.editor.registerEditorOpener({
+    openCodeEditor(_source, resource, selectionOrPosition) {
+      if (resource.scheme !== 'file') return false;
+      const prefix = `${workspaceRoot}/`;
+      if (!resource.path.startsWith(prefix)) return false;
+      const relPath = decodeURIComponent(resource.path.slice(prefix.length));
+      openFileInEditor(relPath);
+      const line =
+        selectionOrPosition && 'startLineNumber' in selectionOrPosition
+          ? selectionOrPosition.startLineNumber
+          : selectionOrPosition?.lineNumber;
+      if (line) requestLineReveal(relPath, line);
+      return true;
+    },
+  });
+}
