@@ -21,6 +21,7 @@ import {
   type PaintOptions,
   PaintPanel,
 } from '@/components/illustrator/PaintPanel';
+import { PathOpsPanel } from '@/components/illustrator/PathOpsPanel';
 import { PrepressPanel } from '@/components/illustrator/PrepressPanel';
 import { SelectionPanel } from '@/components/illustrator/SelectionPanel';
 import { ShapesPanel } from '@/components/illustrator/ShapesPanel';
@@ -112,12 +113,14 @@ import {
   createDocument,
   defaultAppearance,
   fillItem,
+  flattenSubpath,
   newId,
   nodeBounds,
   nodeSubpaths,
   normalizeDocument,
   solidPaint,
   strokeItem,
+  type Subpath,
   translateNode,
   type Vec,
   type VectorDocument,
@@ -351,6 +354,7 @@ export function IllustratorPanel() {
     | 'shapes'
     | 'drawing'
     | 'paint'
+    | 'path'
     | 'file'
   >('appearance');
   const [tabOrder, setTabOrder] = useState<string[]>([]);
@@ -374,6 +378,7 @@ export function IllustratorPanel() {
     }
   });
   const [drawingMode, setDrawingMode] = useState<DrawingMode>('normal');
+  const [simplifyGhost, setSimplifyGhost] = useState<Subpath[] | null>(null);
   const [paintOptions, setPaintOptions] = useState<PaintOptions>(() => {
     try {
       return {
@@ -3582,8 +3587,35 @@ export function IllustratorPanel() {
                       </g>
                     );
                   })()}
+                {simplifyGhost?.map((sp, i) => (
+                  <polyline
+                    key={`simplify-ghost-${i}`}
+                    points={flattenSubpath(sp)
+                      .map((pt) => `${pt.x * view.scale + view.offsetX},${pt.y * view.scale + view.offsetY}`)
+                      .join(' ')}
+                    fill="none"
+                    stroke="#e8590c"
+                    strokeWidth={1.5}
+                    strokeDasharray="5 4"
+                    pointerEvents="none"
+                  />
+                ))}
                 {doc.guides.map((guide) =>
-                  guide.orientation === 'horizontal' ? (
+                  guide.points && guide.points.length >= 2 ? (
+                    <polyline
+                      key={guide.id}
+                      points={guide.points
+                        .map(
+                          (pt) =>
+                            `${pt.x * view.scale + view.offsetX},${pt.y * view.scale + view.offsetY}`,
+                        )
+                        .join(' ')}
+                      fill="none"
+                      stroke={doc.viewPrefs.guideColor}
+                      strokeWidth={1}
+                      pointerEvents="none"
+                    />
+                  ) : guide.orientation === 'horizontal' ? (
                     <line
                       key={guide.id}
                       x1={0}
@@ -3632,6 +3664,7 @@ export function IllustratorPanel() {
               ['shapes', 'Shapes'],
               ['drawing', 'Drawing'],
               ['paint', 'Paint'],
+              ['path', 'Path'],
             ] as const
           )
             .slice()
@@ -3894,6 +3927,18 @@ export function IllustratorPanel() {
                     })
                     .catch(paintServerError);
                 }}
+              />
+            )}
+            {sidebarTab === 'path' && (
+              <PathOpsPanel
+                doc={doc}
+                selection={selection}
+                selected={selected}
+                commit={commit}
+                selectMany={selectMany}
+                onStatus={setStatus}
+                onPathfinder={(op, options) => void pathfinderOp(op, options)}
+                onGhost={setSimplifyGhost}
               />
             )}
             {sidebarTab === 'styles' && (

@@ -1593,5 +1593,86 @@ check(
   snapped18.snap?.kind === 'anchor' && snapped18.delta.x === 400 && snapped18.delta.y === 300,
 );
 
+// Slice 19: path operations completion (§6).
+const pathOps19 = await import('../src/lib/illustrator/path-operations');
+const { illustratorPathOperationsProcedures: pathProcs19 } = await import(
+  '../src/server/illustrator-path-operations'
+);
+check(
+  'slice19 procedures present (auto-MCP)',
+  'compoundShape' in pathProcs19 &&
+    'simplifyPath' in pathProcs19 &&
+    'splitIntoGrid' in pathProcs19 &&
+    'pathGuides' in pathProcs19 &&
+    'trimMarks' in pathProcs19 &&
+    'expandGradient' in pathProcs19 &&
+    'pathfinderOptions' in pathProcs19 &&
+    'averageReverse' in pathProcs19,
+);
+const divide19 = pathOps19.applyPathfinderOptions(
+  'divide',
+  [
+    { rings: [[[0, 0], [10, 0], [10, 10], [0, 10]]], operand: 0 },
+    { rings: [[[20, 0], [30, 0], [30, 10], [20, 10]]], operand: 1 },
+  ],
+  pathOps19.defaultPathfinderOptions(),
+  [true, false],
+);
+check('slice19 divide removes unpainted', divide19.length === 1);
+const simplify19 = pathOps19.simplifyWithOptions(
+  [
+    {
+      closed: false,
+      anchors: Array.from({ length: 41 }, (_, i) => ({
+        point: { x: i * 10, y: Math.sin(i / 3) * 20 },
+      })),
+    },
+  ],
+  { curvePrecision: 50, angleThreshold: 0, straightLines: false, auto: true },
+);
+check(
+  'slice19 auto simplify counts',
+  simplify19.originalPoints === 41 && simplify19.simplifiedPoints < 41,
+);
+const grid19 = pathOps19.splitIntoGrid(
+  {
+    kind: 'path',
+    id: 'grid19',
+    name: 'grid19',
+    subpaths: [
+      {
+        closed: true,
+        anchors: [
+          { point: { x: 0, y: 0 } },
+          { point: { x: 200, y: 0 } },
+          { point: { x: 200, y: 100 } },
+          { point: { x: 0, y: 100 } },
+        ],
+      },
+    ],
+    appearance: defaultAppearance(),
+    visible: true,
+    locked: false,
+  } as never,
+  { rows: 2, columns: 2, rowGutter: 0, columnGutter: 0, addGuides: true },
+);
+check('slice19 split grid + guides', grid19.nodes.length === 4 && grid19.guides.length === 2);
+check(
+  'slice19 trim marks + direction',
+  pathOps19.trimMarkSubpaths({ x: 0, y: 0, width: 100, height: 100 }, { offset: 12, length: 24 })
+    .length === 8 &&
+    pathOps19.pathDirection([
+      {
+        closed: true,
+        anchors: [
+          { point: { x: 0, y: 0 } },
+          { point: { x: 100, y: 0 } },
+          { point: { x: 100, y: 100 } },
+          { point: { x: 0, y: 100 } },
+        ],
+      },
+    ]) === 'clockwise',
+);
+
 if (failures) process.exit(1);
 console.log('illustrator smoke: all ok');

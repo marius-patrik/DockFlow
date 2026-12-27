@@ -77,7 +77,15 @@ export function sanitizeRing(ring: Ring, epsilon = 1e-9): Ring {
   ) {
     points.pop();
   }
-  return points.length >= 3 && Math.abs(ringArea(points)) > epsilon ? points : [];
+  if (points.length < 3) return [];
+  // Signed area cancels on self-intersecting (bowtie) rings, so sliver
+  // detection uses the bounding box: collinear rings have none.
+  const xs = points.map((p) => p[0]);
+  const ys = points.map((p) => p[1]);
+  const bboxArea = (Math.max(...xs) - Math.min(...xs)) * (Math.max(...ys) - Math.min(...ys));
+  return bboxArea > epsilon && (Math.abs(ringArea(points)) > epsilon || bboxArea > 1)
+    ? points
+    : [];
 }
 
 export const sanitizeRings = (rings: Ring[], epsilon = 1e-9): Ring[] =>
