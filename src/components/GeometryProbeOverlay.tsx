@@ -35,6 +35,7 @@ function toRect(id: string, label: string, el: Element): ProbeRect {
 function collectProbeInput(dockOffset: number): ProbeInput {
   const spacing = Number.parseFloat(computedThemeVar('--shell-spacing')) || 4;
   const mainGap = Number.parseFloat(computedThemeVar('--main-gap')) || spacing;
+  const minTargetSize = Number.parseFloat(computedThemeVar('--min-target-size')) || 24;
   const regions: ProbeRegion[] = [];
   for (const def of SHELL_REGIONS) {
     const container = document.querySelector(
@@ -82,12 +83,14 @@ function collectProbeInput(dockOffset: number): ProbeInput {
     mainCard: mainCard ? toRect('main', 'Main card', mainCard) : undefined,
     pinned,
     dockOffset,
+    minTargetSize,
   };
 }
 
 export interface GeometryProbeReading {
   spacing: number;
   mainGap: number;
+  minTargetSize: number;
   measurements: ProbeMeasurement[];
 }
 
@@ -109,6 +112,7 @@ export function GeometryProbeOverlay({
       const next: GeometryProbeReading = {
         spacing: input.spacing,
         mainGap: input.mainGap,
+        minTargetSize: input.minTargetSize ?? 24,
         measurements: measureGeometry(input),
       };
       // Dragging in edit mode re-measures on the tick; only re-render

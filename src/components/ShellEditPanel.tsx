@@ -443,8 +443,9 @@ function GeometryProbeSection() {
         <>
           <p className="text-[11px] text-muted-foreground">
             Spacing {formatProbeValue(reading.spacing)} · main gap{' '}
-            {formatProbeValue(reading.mainGap)} · {summary.counts.pass} pass · {summary.counts.info}{' '}
-            flex · {summary.counts.warn} warn · {summary.counts.fail} fail
+            {formatProbeValue(reading.mainGap)} · min target{' '}
+            {formatProbeValue(reading.minTargetSize)} · {summary.counts.pass} pass ·{' '}
+            {summary.counts.info} flex · {summary.counts.warn} warn · {summary.counts.fail} fail
           </p>
           {summary.problems.length === 0 ? (
             <p className="text-[11px] text-(--success)">Every measured junction matches.</p>
