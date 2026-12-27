@@ -268,6 +268,84 @@ export const musicHistory = pgTable('music_history', {
   contextLabel: text('context_label').notNull().default(''),
   playedAt: timestamp('played_at', { withTimezone: true }).notNull().defaultNow(),
 });
+/** Internet radio stations per account (music slice 8): custom URLs and
+ *  Radio Browser directory picks, with favourites + recent plays. */
+export const musicStations = pgTable('music_stations', {
+  id: serial('id').primaryKey(),
+  userId: text('user_id')
+    .notNull()
+    .references(() => user.id, { onDelete: 'cascade' }),
+  name: text('name').notNull(),
+  streamUrl: text('stream_url').notNull(),
+  homepage: text('homepage').notNull().default(''),
+  favicon: text('favicon').notNull().default(''),
+  country: text('country').notNull().default(''),
+  language: text('language').notNull().default(''),
+  tags: text('tags').notNull().default(''),
+  codec: text('codec').notNull().default(''),
+  bitrate: integer('bitrate').notNull().default(0),
+  source: text('source').notNull().default('custom'),
+  externalId: text('external_id').notNull().default(''),
+  favourite: boolean('favourite').notNull().default(false),
+  playCount: integer('play_count').notNull().default(0),
+  lastPlayedAt: timestamp('last_played_at', { withTimezone: true }),
+  createdAt: timestamp('created_at', { withTimezone: true }).notNull().defaultNow(),
+});
+/** Podcast subscriptions per account (music slice 9): RSS/Atom feeds
+ *  subscribed by URL or Apple directory search; episodes sync on refresh. */
+export const musicPodcasts = pgTable('music_podcasts', {
+  id: serial('id').primaryKey(),
+  userId: text('user_id')
+    .notNull()
+    .references(() => user.id, { onDelete: 'cascade' }),
+  feedUrl: text('feed_url').notNull(),
+  title: text('title').notNull(),
+  author: text('author').notNull().default(''),
+  description: text('description').notNull().default(''),
+  artworkUrl: text('artwork_url').notNull().default(''),
+  language: text('language').notNull().default(''),
+  website: text('website').notNull().default(''),
+  lastFetchedAt: timestamp('last_fetched_at', { withTimezone: true }),
+  createdAt: timestamp('created_at', { withTimezone: true }).notNull().defaultNow(),
+});
+/** Podcast episodes (music slice 9): feed snapshot + per-account resume
+ *  position and played state; guid dedupes across refreshes. */
+export const musicPodcastEpisodes = pgTable('music_podcast_episodes', {
+  id: serial('id').primaryKey(),
+  podcastId: integer('podcast_id')
+    .notNull()
+    .references(() => musicPodcasts.id, { onDelete: 'cascade' }),
+  userId: text('user_id')
+    .notNull()
+    .references(() => user.id, { onDelete: 'cascade' }),
+  guid: text('guid').notNull(),
+  title: text('title').notNull(),
+  description: text('description').notNull().default(''),
+  audioUrl: text('audio_url').notNull(),
+  audioType: text('audio_type').notNull().default(''),
+  durationSec: integer('duration_sec'),
+  publishedAt: timestamp('published_at', { withTimezone: true }),
+  episodeNo: integer('episode_no'),
+  seasonNo: integer('season_no'),
+  chaptersUrl: text('chapters_url').notNull().default(''),
+  transcriptUrl: text('transcript_url').notNull().default(''),
+  positionSec: integer('position_sec').notNull().default(0),
+  played: boolean('played').notNull().default(false),
+  createdAt: timestamp('created_at', { withTimezone: true }).notNull().defaultNow(),
+});
+/** Timestamped episode bookmarks with notes (music slice 9). */
+export const musicPodcastBookmarks = pgTable('music_podcast_bookmarks', {
+  id: serial('id').primaryKey(),
+  userId: text('user_id')
+    .notNull()
+    .references(() => user.id, { onDelete: 'cascade' }),
+  episodeId: integer('episode_id')
+    .notNull()
+    .references(() => musicPodcastEpisodes.id, { onDelete: 'cascade' }),
+  positionSec: integer('position_sec').notNull().default(0),
+  note: text('note').notNull().default(''),
+  createdAt: timestamp('created_at', { withTimezone: true }).notNull().defaultNow(),
+});
 /** Video library (slice 3): scanned items + watch state per account. */
 export const videoLibraryItems = pgTable('video_library_items', {
   id: serial('id').primaryKey(),

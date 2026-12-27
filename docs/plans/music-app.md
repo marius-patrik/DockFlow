@@ -1,6 +1,40 @@
 # Plan + contract: Music app (Spotify + Apple Music parity, personal files)
 
-Status: slice 7 (listening stats + history) implemented 2026-12-27:
+Status: slice 10 (Now Playing + visualizers) implemented 2026-12-27:
+full Now Playing view (large artwork, blurred backdrop, artwork-palette
+theme with accent fallback, transport/favourite/add-to-playlist/
+go-to-artist-album/queue/fullscreen), canvas visualizers fed by an
+AnalyserNode tap on the EQ graph (spectrum log-spaced bars, live
+waveform, oscilloscope, aurora, ambient colour wash; beat pulse from
+bass energy; 5 presets, fps cap, FFT size, reduced-motion caps),
+server waveform overview (`music.waveform`, ffmpeg mono-8kHz peaks,
+cached, owned server-resident tracks; click-to-seek peak strip),
+synced lyrics in Now Playing with per-track remembered offset
+(+/-250 ms steps), optional track-change notifications (hidden tab
+only, permission on enable). Pure logic `src/lib/music-visualizer.ts`,
+verified `scripts/music-visualizer-smoke.ts` + generated-tone ffmpeg
+peaks. 16 parity boxes flipped (89 checked / 399 open). Slice 9 (podcasts) implemented 2026-12-27: subscribe by
+RSS/Atom feed URL or Apple directory search, episode sync on refresh
+(guid dedupe), resume position + played/unplayed/in-progress state
+(progress saved throttled + on pause/end, private mode gates history),
+timestamped bookmarks with notes, OPML import/export, same-origin
+episode proxy with Range forwarding; `music.podcast*` auto-MCP,
+tables music_podcasts/music_podcast_episodes/music_podcast_bookmarks
+(db:push required on merge). Pure logic `src/lib/music-podcast.ts`,
+verified `scripts/music-podcast-smoke.ts` + live directory search and
+live feed parse. 5 parity boxes flipped (73 checked / 415 open).
+Slice 8 (internet radio) implemented 2026-12-27: Radio Browser
+directory search/browse by name/country/genre/language (server-side,
+hidebroken, click-ordered, deduped), custom station URLs with PLS/M3U
+playlist resolution, `music_stations` table (db:push required on merge)
+with favourites + recently played (play count/last played, history
+snapshot unless private mode), Icecast/Shoutcast playback through a
+same-origin SSRF-guarded stream proxy (HLS direct), ICY now-playing
+title + bitrate polled server-side; `music.radioStations/radioSearch/
+radioAddStation/radioToggleFavourite/radioRemoveStation/radioRecordPlay/
+radioNowPlaying` auto-MCP. Pure logic `src/lib/music-radio.ts`, verified
+`scripts/music-radio-smoke.ts` + live Radio Browser search. 5 parity
+boxes flipped (68 checked / 420 open). Slice 7 (listening stats + history) implemented 2026-12-27:
 period dashboard (7/30/90/365 days, all time) with top
 tracks/artists/albums/genres, listening-clock heatmap (weekday x
 hour), current/longest streaks, active days, milestones, taste

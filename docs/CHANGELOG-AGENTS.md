@@ -7,6 +7,14 @@ do not load it as context unless tracing when something changed.
 
 ## Maintenance log
 
+- 2026-12-27: Music slice 8 internet radio: `music_stations` table
+  (db:push on merge), Radio Browser directory search/browse
+  (name/country/genre/language), custom station URLs with PLS/M3U
+  resolution, favourites + recently played, same-origin SSRF-guarded
+  stream proxy for Icecast/Shoutcast (HLS direct), ICY now-playing
+  polling; `music.radio*` auto-MCP, pure `src/lib/music-radio.ts`,
+  verified `scripts/music-radio-smoke.ts` + live directory search.
+  5 parity boxes flipped (68 checked / 420 open).
 - 2026-12-27: Document parity Font slice: run-level font family
   (recent/theme/server-installed picker + custom entry), font size
   (Word list + arbitrary pt, Ctrl+]/Ctrl+[ grow/shrink), underline
@@ -1346,3 +1354,23 @@ Older entries: `docs/maintenance-log-archive.md`.
   page-events/keybindings hooks, toolbar builder, find bar, frame content
   and clear dialogs extracted to `src/components/browser/*` (mechanical,
   behaviour identical).
+- 2026-12-27: Music slice 9 podcasts: `music_podcasts` /
+  `music_podcast_episodes` / `music_podcast_bookmarks` tables
+  (db:push on merge), subscribe by RSS/Atom feed URL or Apple
+  directory search, episode sync on refresh (guid dedupe), resume
+  position + played state (throttled progress saves), timestamped
+  bookmarks, OPML import/export, same-origin Range-forwarding
+  episode proxy; `music.podcast*` auto-MCP, pure
+  `src/lib/music-podcast.ts`, verified `scripts/music-podcast-smoke.ts`
+  + live directory/feed checks. 5 parity boxes flipped
+  (73 checked / 415 open).
+- 2026-12-27: Music slice 10 Now Playing + visualizers: full view
+  (artwork palette theme, blurred backdrop, transport/favourite/
+  playlist/artist/album/queue/fullscreen), AnalyserNode canvas
+  visualizers (spectrum/waveform/oscilloscope/aurora/ambient, beat
+  pulse, presets, fps cap, FFT size, reduced-motion), server
+  `music.waveform` ffmpeg peaks with click-to-seek strip, per-track
+  lyrics offset, optional hidden-tab track notifications; pure
+  `src/lib/music-visualizer.ts`, verified
+  `scripts/music-visualizer-smoke.ts`. 16 parity boxes flipped
+  (89 checked / 399 open).

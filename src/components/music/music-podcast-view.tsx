@@ -1,0 +1,589 @@
+import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
+import {
+  Bookmark,
+  Check,
+  Download,
+  Play,
+  Plus,
+  Podcast,
+  RefreshCw,
+  Search,
+  Trash2,
+  Upload,
+} from 'lucide-react';
+import { useRef, useState } from 'react';
+import { useTranslation } from 'react-i18next';
+import { toast } from '@/components/ui/toast';
+import { episodeResumeSec } from '@/lib/music-podcast';
+import { useTRPC } from '@/lib/trpc';
+
+export interface PlayableEpisode {
+  episodeId: number;
+  title: string;
+  podcastTitle: string;
+  artworkUrl: string | null;
+  resumeSec: number;
+}
+
+function formatClock(totalSec: number | null | undefined): string {
+  if (!totalSec) return '';
+  const sec = Math.round(totalSec);
+  const hours = Math.floor(sec / 3600);
+  const minutes = Math.floor((sec % 3600) / 60);
+  const seconds = sec % 60;
+  return hours
+    ? `${hours}:${String(minutes).padStart(2, '0')}:${String(seconds).padStart(2, '0')}`
+    : `${minutes}:${String(seconds).padStart(2, '0')}`;
+}
+
+function downloadText(filename: string, content: string) {
+  const url = URL.createObjectURL(new Blob([content], { type: 'text/x-opml;charset=utf-8' }));
+  const anchor = document.createElement('a');
+  anchor.href = url;
+  anchor.download = filename;
+  anchor.click();
+  URL.revokeObjectURL(url);
+}
+
+export function MusicPodcastView({
+  onPlayEpisode,
+  nowPlayingEpisodeId,
+  currentPositionSec,
+  onSeekCurrent,
+}: {
+  onPlayEpisode: (episode: PlayableEpisode) => void;
+  nowPlayingEpisodeId: number | null;
+  currentPositionSec: number;
+  onSeekCurrent: (sec: number) => void;
+}) {
+  const { t } = useTranslation();
+  const trpc = useTRPC();
+  const queryClient = useQueryClient();
+  const [selectedId, setSelectedId] = useState<number | null>(null);
+  const [filter, setFilter] = useState<'all' | 'unplayed' | 'in-progress'>('all');
+  const [feedUrl, setFeedUrl] = useState('');
+  const [search, setSearch] = useState('');
+  const [submittedSearch, setSubmittedSearch] = useState('');
+  const [bookmarkNote, setBookmarkNote] = useState('');
+  const opmlRef = useRef<HTMLInputElement | null>(null);
+
+  const subscriptions = useQuery(trpc.music.podcastSubscriptions.queryOptions());
+  const episodes = useQuery({
+    ...trpc.music.podcastEpisodes.queryOptions({
+      podcastId: selectedId ?? 0,
+      filter,
+      limit: 200,
+    }),
+    enabled: selectedId !== null,
+  });
+  const directory = useQuery({
+    ...trpc.music.podcastSearch.queryOptions({ query: submittedSearch, limit: 25 }),
+    enabled: submittedSearch.length > 0,
+  });
+  const bookmarks = useQuery(trpc.music.podcastBookmarks.queryOptions({}));
+
+  const subscribe = useMutation(trpc.music.podcastSubscribe.mutationOptions());
+  const refresh = useMutation(trpc.music.podcastRefresh.mutationOptions());
+  const refreshAll = useMutation(trpc.music.podcastRefreshAll.mutationOptions());
+  const unsubscribe = useMutation(trpc.music.podcastUnsubscribe.mutationOptions());
+  const markPlayed = useMutation(trpc.music.podcastMarkPlayed.mutationOptions());
+  const addBookmark = useMutation(trpc.music.podcastAddBookmark.mutationOptions());
+  const deleteBookmark = useMutation(trpc.music.podcastDeleteBookmark.mutationOptions());
+  const exportOpml = useMutation(trpc.music.podcastExportOpml.mutationOptions());
+  const importOpml = useMutation(trpc.music.podcastImportOpml.mutationOptions());
+
+  const onError = (error: Error) => toast.add({ type: 'error', title: error.message });
+  const invalidate = () => {
+    void queryClient.invalidateQueries({ queryKey: trpc.music.podcastSubscriptions.queryKey() });
+    void queryClient.invalidateQueries({ queryKey: trpc.music.podcastEpisodes.queryKey() });
+    void queryClient.invalidateQueries({ queryKey: trpc.music.podcastBookmarks.queryKey() });
+  };
+  const selected = (subscriptions.data ?? []).find((podcast) => podcast.id === selectedId);
+  const subscribedFeeds = new Set((subscriptions.data ?? []).map((podcast) => podcast.feedUrl));
+  const inputClass = 'min-w-0 flex-1 rounded-md border bg-background px-2 py-1.5 text-sm';
+
+  const doSubscribe = (url: string) =>
+    subscribe.mutate(
+      { feedUrl: url },
+      {
+        onSuccess: (data) => {
+          invalidate();
+          if (data.podcast) setSelectedId(data.podcast.id);
+          toast.add({ type: 'success', title: data.podcast?.title ?? url });
+        },
+        onError,
+      },
+    );
+
+  return (
+    <div className="flex flex-col gap-5">
+      <div>
+        <div className="mb-2 flex flex-wrap items-center gap-2">
+          <h2 className="flex flex-1 items-center gap-2 font-medium">
+            <Podcast className="size-4" /> {t('music.podcastSubscriptions')}
+          </h2>
+          <button
+            type="button"
+            className="flex items-center gap-1 rounded-md border px-2 py-1 text-sm disabled:opacity-50"
+            disabled={refreshAll.isPending || !(subscriptions.data ?? []).length}
+            onClick={() =>
+              refreshAll.mutate(undefined, {
+                onSuccess: (data) => {
+                  invalidate();
+                  toast.add({
+                    type: 'success',
+                    title: `${data.added} ${t('music.podcastNewEpisodes')}`,
+                  });
+                },
+                onError,
+              })
+            }
+          >
+            <RefreshCw className="size-4" /> {t('music.podcastRefreshAll')}
+          </button>
+          <button
+            type="button"
+            className="flex items-center gap-1 rounded-md border px-2 py-1 text-sm disabled:opacity-50"
+            disabled={!(subscriptions.data ?? []).length}
+            onClick={() =>
+              exportOpml.mutate(undefined, {
+                onSuccess: (data) => downloadText(data.filename, data.content),
+                onError,
+              })
+            }
+          >
+            <Download className="size-4" /> {t('music.podcastExportOpml')}
+          </button>
+          <input
+            ref={opmlRef}
+            type="file"
+            accept=".opml,.xml,text/xml"
+            hidden
+            onChange={(event) => {
+              const file = event.target.files?.[0];
+              event.target.value = '';
+              if (!file) return;
+              void file.text().then((content) =>
+                importOpml.mutate(
+                  { content },
+                  {
+                    onSuccess: (data) => {
+                      invalidate();
+                      toast.add({
+                        type: 'success',
+                        title: `${data.imported}/${data.total} ${t('music.podcastSubscriptions')}`,
+                      });
+                    },
+                    onError,
+                  },
+                ),
+              );
+            }}
+          />
+          <button
+            type="button"
+            className="flex items-center gap-1 rounded-md border px-2 py-1 text-sm"
+            onClick={() => opmlRef.current?.click()}
+          >
+            <Upload className="size-4" /> {t('music.podcastImportOpml')}
+          </button>
+        </div>
+        {(subscriptions.data ?? []).length === 0 ? (
+          <p className="text-sm text-muted-foreground">{t('music.podcastEmpty')}</p>
+        ) : (
+          <ul className="flex flex-col">
+            {(subscriptions.data ?? []).map((podcast) => (
+              <li
+                key={podcast.id}
+                className={`flex items-center gap-3 rounded-md px-2 py-1.5 hover:bg-muted ${selectedId === podcast.id ? 'bg-muted' : ''}`}
+              >
+                {podcast.artworkUrl ? (
+                  <img
+                    src={podcast.artworkUrl}
+                    alt=""
+                    className="size-10 shrink-0 rounded object-cover"
+                  />
+                ) : (
+                  <span className="flex size-10 shrink-0 items-center justify-center rounded bg-muted">
+                    <Podcast className="size-4" />
+                  </span>
+                )}
+                <button
+                  type="button"
+                  className="min-w-0 flex-1 text-left"
+                  onClick={() => setSelectedId(selectedId === podcast.id ? null : podcast.id)}
+                >
+                  <span className="block truncate text-sm font-medium">{podcast.title}</span>
+                  <span className="block truncate text-xs text-muted-foreground">
+                    {[
+                      podcast.author,
+                      `${podcast.episodeCount} ${t('music.podcastEpisodes')}`,
+                      podcast.unplayedCount
+                        ? `${podcast.unplayedCount} ${t('music.podcastUnplayed')}`
+                        : '',
+                    ]
+                      .filter(Boolean)
+                      .join(' · ')}
+                  </span>
+                </button>
+                {podcast.unplayedCount > 0 && (
+                  <span className="rounded-full bg-primary px-1.5 text-xs text-primary-foreground">
+                    {podcast.unplayedCount}
+                  </span>
+                )}
+                <button
+                  type="button"
+                  className="rounded-md border px-2 py-1 disabled:opacity-50"
+                  aria-label={t('music.podcastRefresh')}
+                  disabled={refresh.isPending}
+                  onClick={() =>
+                    refresh.mutate({ id: podcast.id }, { onSuccess: () => invalidate(), onError })
+                  }
+                >
+                  <RefreshCw className="size-4" />
+                </button>
+                <button
+                  type="button"
+                  className="rounded-md border px-2 py-1"
+                  aria-label={t('music.remove')}
+                  onClick={() =>
+                    unsubscribe.mutate(
+                      { id: podcast.id },
+                      {
+                        onSuccess: () => {
+                          if (selectedId === podcast.id) setSelectedId(null);
+                          invalidate();
+                        },
+                        onError,
+                      },
+                    )
+                  }
+                >
+                  <Trash2 className="size-4" />
+                </button>
+              </li>
+            ))}
+          </ul>
+        )}
+      </div>
+
+      {selected && (
+        <div>
+          <div className="mb-2 flex flex-wrap items-center gap-2">
+            <h3 className="min-w-0 flex-1 truncate font-medium">{selected.title}</h3>
+            {(['all', 'unplayed', 'in-progress'] as const).map((value) => (
+              <button
+                key={value}
+                type="button"
+                aria-pressed={filter === value}
+                className={`rounded-md border px-2 py-1 text-sm ${filter === value ? 'bg-muted font-medium' : ''}`}
+                onClick={() => setFilter(value)}
+              >
+                {t(
+                  value === 'all'
+                    ? 'music.podcastAll'
+                    : value === 'unplayed'
+                      ? 'music.podcastUnplayed'
+                      : 'music.podcastInProgress',
+                )}
+              </button>
+            ))}
+          </div>
+          {selected.description && (
+            <p className="mb-3 line-clamp-3 text-sm text-muted-foreground">
+              {selected.description}
+            </p>
+          )}
+          {episodes.isFetching ? (
+            <p className="text-sm text-muted-foreground">{t('music.buffering')}…</p>
+          ) : (episodes.data ?? []).length === 0 ? (
+            <p className="text-sm text-muted-foreground">{t('music.podcastNoResults')}</p>
+          ) : (
+            <ul className="flex flex-col">
+              {(episodes.data ?? []).map((episode) => (
+                <li
+                  key={episode.id}
+                  className="flex items-start gap-3 rounded-md px-2 py-2 hover:bg-muted"
+                >
+                  <button
+                    type="button"
+                    className="mt-0.5 rounded-md border px-2 py-1"
+                    aria-label={`${t('music.playAll')}: ${episode.title}`}
+                    onClick={() =>
+                      onPlayEpisode({
+                        episodeId: episode.id,
+                        title: episode.title,
+                        podcastTitle: selected.title,
+                        artworkUrl: selected.artworkUrl || null,
+                        resumeSec: episodeResumeSec(episode.positionSec, episode.durationSec),
+                      })
+                    }
+                  >
+                    <Play className="size-4" />
+                  </button>
+                  <span className="min-w-0 flex-1">
+                    <span
+                      className={`block truncate text-sm font-medium ${episode.state === 'played' ? 'text-muted-foreground' : ''}`}
+                    >
+                      {episode.title}
+                    </span>
+                    <span className="block text-xs text-muted-foreground">
+                      {[
+                        episode.publishedAt
+                          ? new Date(episode.publishedAt).toLocaleDateString()
+                          : '',
+                        formatClock(episode.durationSec),
+                        episode.state === 'in-progress'
+                          ? `${t('music.podcastResume')} ${formatClock(episode.positionSec)}`
+                          : episode.state === 'played'
+                            ? t('music.podcastPlayed')
+                            : '',
+                      ]
+                        .filter(Boolean)
+                        .join(' · ')}
+                    </span>
+                    {episode.description && (
+                      <span className="mt-0.5 line-clamp-2 block text-xs text-muted-foreground">
+                        {episode.description}
+                      </span>
+                    )}
+                    {episode.durationSec ? (
+                      <span className="mt-1 block h-1 overflow-hidden rounded bg-muted">
+                        <span
+                          className="block h-full bg-primary"
+                          style={{
+                            width: `${Math.min(100, (episode.positionSec / episode.durationSec) * 100)}%`,
+                          }}
+                        />
+                      </span>
+                    ) : null}
+                  </span>
+                  <button
+                    type="button"
+                    className="rounded-md border px-2 py-1"
+                    aria-label={
+                      episode.state === 'played'
+                        ? t('music.podcastMarkUnplayed')
+                        : t('music.podcastMarkPlayed')
+                    }
+                    aria-pressed={episode.state === 'played'}
+                    onClick={() =>
+                      markPlayed.mutate(
+                        { episodeId: episode.id, played: episode.state !== 'played' },
+                        { onSuccess: () => invalidate(), onError },
+                      )
+                    }
+                  >
+                    <Check
+                      className={`size-4 ${episode.state === 'played' ? 'text-primary' : 'text-muted-foreground'}`}
+                    />
+                  </button>
+                </li>
+              ))}
+            </ul>
+          )}
+        </div>
+      )}
+
+      {(bookmarks.data ?? []).length > 0 || nowPlayingEpisodeId !== null ? (
+        <div>
+          <h3 className="mb-2 flex items-center gap-2 font-medium">
+            <Bookmark className="size-4" /> {t('music.podcastBookmarks')}
+          </h3>
+          {nowPlayingEpisodeId !== null && (
+            <form
+              className="mb-2 flex gap-2"
+              onSubmit={(event) => {
+                event.preventDefault();
+                addBookmark.mutate(
+                  {
+                    episodeId: nowPlayingEpisodeId,
+                    positionSec: currentPositionSec,
+                    note: bookmarkNote.trim(),
+                  },
+                  {
+                    onSuccess: () => {
+                      setBookmarkNote('');
+                      invalidate();
+                    },
+                    onError,
+                  },
+                );
+              }}
+            >
+              <input
+                value={bookmarkNote}
+                onChange={(event) => setBookmarkNote(event.target.value)}
+                placeholder={t('music.podcastBookmarkNote')}
+                className={inputClass}
+              />
+              <button
+                type="submit"
+                className="flex items-center gap-1 rounded-md border px-2 py-1 text-sm"
+              >
+                <Bookmark className="size-4" /> {formatClock(currentPositionSec)}
+              </button>
+            </form>
+          )}
+          <ul className="flex flex-col">
+            {(bookmarks.data ?? []).map((bookmark) => (
+              <li
+                key={bookmark.id}
+                className="flex items-center gap-3 rounded-md px-2 py-1.5 hover:bg-muted"
+              >
+                <button
+                  type="button"
+                  className="min-w-0 flex-1 text-left"
+                  onClick={() => {
+                    if (bookmark.episodeId === nowPlayingEpisodeId) {
+                      onSeekCurrent(bookmark.positionSec);
+                    } else {
+                      const podcast = (subscriptions.data ?? []).find(
+                        (row) => row.id === bookmark.podcastId,
+                      );
+                      onPlayEpisode({
+                        episodeId: bookmark.episodeId,
+                        title: bookmark.episodeTitle,
+                        podcastTitle: podcast?.title ?? '',
+                        artworkUrl: podcast?.artworkUrl || null,
+                        resumeSec: bookmark.positionSec,
+                      });
+                    }
+                  }}
+                >
+                  <span className="block truncate text-sm">
+                    {formatClock(bookmark.positionSec)} · {bookmark.episodeTitle}
+                  </span>
+                  {bookmark.note && (
+                    <span className="block truncate text-xs text-muted-foreground">
+                      {bookmark.note}
+                    </span>
+                  )}
+                </button>
+                <button
+                  type="button"
+                  className="rounded-md border px-2 py-1"
+                  aria-label={t('music.remove')}
+                  onClick={() =>
+                    deleteBookmark.mutate(
+                      { id: bookmark.id },
+                      { onSuccess: () => invalidate(), onError },
+                    )
+                  }
+                >
+                  <Trash2 className="size-4" />
+                </button>
+              </li>
+            ))}
+          </ul>
+        </div>
+      ) : null}
+
+      <form
+        className="rounded-md border p-3"
+        onSubmit={(event) => {
+          event.preventDefault();
+          setSubmittedSearch(search.trim());
+        }}
+      >
+        <p className="mb-2 text-sm font-medium">{t('music.podcastDirectory')}</p>
+        <div className="flex gap-2">
+          <input
+            value={search}
+            onChange={(event) => setSearch(event.target.value)}
+            placeholder={t('music.podcastSearch')}
+            className={inputClass}
+            required
+          />
+          <button
+            type="submit"
+            className="flex items-center gap-1 rounded-md border px-2 py-1 text-sm"
+          >
+            <Search className="size-4" /> {t('music.radioSearch')}
+          </button>
+        </div>
+        {submittedSearch && (
+          <div className="mt-3">
+            {directory.isFetching ? (
+              <p className="text-sm text-muted-foreground">{t('music.buffering')}…</p>
+            ) : directory.isError ? (
+              <p className="text-sm text-destructive">{directory.error.message}</p>
+            ) : (directory.data ?? []).length === 0 ? (
+              <p className="text-sm text-muted-foreground">{t('music.podcastNoResults')}</p>
+            ) : (
+              <ul className="flex flex-col">
+                {(directory.data ?? []).map((result) => (
+                  <li
+                    key={result.feedUrl}
+                    className="flex items-center gap-3 rounded-md px-2 py-1.5 hover:bg-muted"
+                  >
+                    {result.artworkUrl ? (
+                      <img
+                        src={result.artworkUrl}
+                        alt=""
+                        className="size-10 shrink-0 rounded object-cover"
+                      />
+                    ) : (
+                      <span className="flex size-10 shrink-0 items-center justify-center rounded bg-muted">
+                        <Podcast className="size-4" />
+                      </span>
+                    )}
+                    <span className="min-w-0 flex-1">
+                      <span className="block truncate text-sm font-medium">{result.title}</span>
+                      <span className="block truncate text-xs text-muted-foreground">
+                        {[
+                          result.author,
+                          result.genre,
+                          result.episodeCount
+                            ? `${result.episodeCount} ${t('music.podcastEpisodes')}`
+                            : '',
+                        ]
+                          .filter(Boolean)
+                          .join(' · ')}
+                      </span>
+                    </span>
+                    <button
+                      type="button"
+                      className="flex items-center gap-1 rounded-md border px-2 py-1 text-sm disabled:opacity-50"
+                      disabled={subscribe.isPending || subscribedFeeds.has(result.feedUrl)}
+                      onClick={() => doSubscribe(result.feedUrl)}
+                    >
+                      <Plus className="size-4" /> {t('music.podcastSubscribe')}
+                    </button>
+                  </li>
+                ))}
+              </ul>
+            )}
+          </div>
+        )}
+      </form>
+
+      <form
+        className="rounded-md border p-3"
+        onSubmit={(event) => {
+          event.preventDefault();
+          doSubscribe(feedUrl.trim());
+          setFeedUrl('');
+        }}
+      >
+        <p className="mb-2 text-sm font-medium">{t('music.podcastSubscribe')}</p>
+        <div className="flex gap-2">
+          <input
+            value={feedUrl}
+            onChange={(event) => setFeedUrl(event.target.value)}
+            placeholder={t('music.podcastFeedUrl')}
+            className={inputClass}
+            required
+          />
+          <button
+            type="submit"
+            disabled={subscribe.isPending}
+            className="flex items-center gap-1 rounded-md border px-2 py-1 text-sm disabled:opacity-50"
+          >
+            <Plus className="size-4" /> {t('music.podcastSubscribe')}
+          </button>
+        </div>
+      </form>
+    </div>
+  );
+}
