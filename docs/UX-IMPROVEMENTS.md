@@ -130,8 +130,14 @@ UX-fix screenshot sets (`profile-*.png`, `ux-*.png`, `toolbar-*.png`,
 - [ ] **P1** Settings discoverability: every setting searchable by synonym
   ("dark", "font size", "dock"), deep-linkable, "changed from default"
   indicator + per-setting reset.
-- [ ] **P2** Feature discovery rotation: subtle "did you know" in empty
-  states, capped frequency, never modal.
+- [x] **P2** Feature discovery rotation: subtle "did you know" in empty
+  states, capped frequency, never modal. (Phase 22,
+  docs/plans/ux-phase22.md: one rotating tip line in the returning-user
+  launchpad, at most one per calendar day and stable within the day,
+  eight tips with Try-it destinations, dismiss-forever + opt-out,
+  EN/CS/SK copy, pure rotation logic unit-tested 6/6. First-run
+  welcome keeps picker + checklist without a tip. Headless screenshot
+  pending.)
 
 ## 3. States: empty / loading / error / success / offline
 
@@ -382,7 +388,13 @@ UX-fix screenshot sets (`profile-*.png`, `ux-*.png`, `toolbar-*.png`,
 - [ ] **P1** Agent/background task completion notifies with deep link;
   permission requests queue visibly with context.
 - [ ] **P1** Notification preferences per category; quiet hours; badge
-  counts accurate and clearable.
+  counts accurate and clearable. (Partial, phase 23,
+  docs/plans/ux-phase23.md: per-category toggles
+  success/info/warning/error plus a wrap-aware quiet-hours window in
+  Settings → General, enforced at the one toast manager so every call
+  site inherits them; quiet hours hide success/info only, warning and
+  error always break through. Badge counts remain — no notifications
+  centre/bell on this base yet.)
 - [ ] **P2** OS notifications (Tauri/browser permission) for long tasks,
   opt-in, with in-app mirror.
 
@@ -393,8 +405,14 @@ UX-fix screenshot sets (`profile-*.png`, `ux-*.png`, `toolbar-*.png`,
 - [ ] **P1** Icon craft: optical sizes, consistent stroke width per pack,
   animated icons animate meaningfully (not wiggle), file icons legible
   at 14 px.
-- [ ] **P1** Sound design (opt-in, off by default): subtle success/error/
-  message cues with volume + per-event toggles.
+- [x] **P1** Sound design (opt-in, off by default): subtle success/error/
+  message cues with volume + per-event toggles. (Phase 24,
+  docs/plans/ux-phase24.md: `general.soundEnabled` off by default,
+  volume slider with quadratic capped gain, per-event toggles for
+  success/message/warning/error in Settings → General; pure
+  `src/lib/sound-cues/` engine + WebAudio sine cues, announced only
+  for toasts passing the phase-23 gate, quiet hours silence every
+  category, bursts coalesce with error override — unit tests 7/7.)
 - [ ] **P2** Seasonal/profile Easter eggs that never impede work;
   confetti only for genuine milestones, reduced-motion safe.
 - [ ] **P2** Cursor affordances: resize/grab/text/not-allowed correct on
@@ -442,7 +460,15 @@ UX-fix screenshot sets (`profile-*.png`, `ux-*.png`, `toolbar-*.png`,
 - [ ] **P1** Changelog/what's-new on update with deep links to changed
   surfaces; version + build visible in About/status.
 - [ ] **P1** In-app docs search over PRD/help content from omnibar;
-  offline-available.
+  offline-available. (Phase 21, docs/plans/ux-phase21.md: pure
+  `src/lib/help-search/` index over shipped help content — sections,
+  contextual topics, tour steps, what's-new, shortcuts cheat sheet —
+  built in the active locale with English keyword synonyms, token
+  matching with diacritics folding, Help group in the command
+  palette deep-linking via the existing `dockflow:help` event;
+  offline and signed-out by construction, unit tests 6/6.
+  Remaining: PRD corpus itself is a repo document, not shipped UI
+  copy, so it is not indexed; headless screenshot.)
 - [ ] **P2** Interactive tutorials per panel (do-it-with-me steps with
   completion state).
 
@@ -495,6 +521,23 @@ UX-fix screenshot sets (`profile-*.png`, `ux-*.png`, `toolbar-*.png`,
   buttons/menus/tabs wrap or truncate gracefully.
 - [ ] **P0** Dates/times/numbers/currency/file sizes localised; relative
   times with absolute tooltip; timezone shown where ambiguous.
+  (Phase 19, docs/plans/ux-phase19.md: pure Intl engine
+  `src/lib/date-time/` — relative time with locale words for
+  now/yesterday, absolute date-time always carrying its timezone,
+  file sizes with locale decimal separator; `RelativeTime`
+  component puts the absolute instant in the shared tooltip;
+  GitHub `relativeTime`/`formatBytes` delegate so all call sites
+  localise, repo list adopts the component — unit tests 8/8.
+  Phase 20, docs/plans/ux-phase20.md: number audit — pure
+  `src/lib/number-format/` (`formatCount`, `formatPercentPoints`);
+  every non-vendor bare `toLocaleString()` count (chat tokens,
+  Repository stars/totals, database rows) now groups in the app
+  locale instead of the browser locale, percent readouts use the
+  locale decimal separator + pre-% space, and the last absolute
+  timestamps carry their timezone — unit tests 8/8, grep gate
+  clean. Remaining: currency (no money surface exists yet; first
+  one uses Intl currency style), tooltip adoption at
+  string-interpolated call sites, screenshot pass.)
 - [ ] **P1** RTL readiness: logical properties, mirrored chrome option,
   bidi-safe text rendering in chat/document.
 - [ ] **P1** Locale-aware sorting/search (diacritics-insensitive),

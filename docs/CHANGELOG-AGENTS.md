@@ -2235,3 +2235,80 @@ Older entries: `docs/maintenance-log-archive.md`.
   priorities, scrobble config. Pure `src/lib/music-settings.ts`,
   unit tests 9/9 + settings-defaults + i18n parity green.
   13 parity boxes flipped (161 checked / 327 open).
+
+- 2026-12-27: UX phase 19 localised time/file sizes
+  (`docs/plans/ux-phase19.md`): pure Intl engine
+  `src/lib/date-time/` (relative/absolute-with-timezone/file-size,
+  one function per file), `RelativeTime` component with absolute
+  tooltip, GitHub `relativeTime`/`formatBytes` delegate with the
+  active language (hard-coded English "3h ago"/KiB gone), repo
+  list adopts the component. No new i18n keys or dependencies;
+  unit tests 8/8. §19 P0 box annotated partial.
+
+- 2026-12-27: UX phase 20 localised numbers/percents/dates
+  (`docs/plans/ux-phase20.md`, stacked on phase 19): pure
+  `src/lib/number-format/` (`formatCount`, `formatPercentPoints`,
+  one function per file); every non-vendor bare `toLocaleString()`
+  count migrated to app-locale grouping (chat tokens, Repository
+  stars/search/log size, database row estimates/counts, location
+  switcher), percent readouts (PCB connectivity, CAD nesting,
+  Image ink/gamut/clipping) use locale decimal + pre-% space, last
+  absolute timestamps (rate-limit expiry, Music history, Keychain)
+  delegate to `formatAbsoluteDateTime` with explicit timezone.
+  Currency deferred honestly — no money surface exists yet.
+  No new i18n keys or dependencies; unit tests 8/8 new (19/19 with
+  date-time + i18n parity). §19 P0 box annotated partial.
+
+- 2026-12-27: UX phase 21 in-app help search
+  (`docs/plans/ux-phase21.md`, stacked on phase 20): pure
+  `src/lib/help-search/` (`buildHelpSearchIndex`,
+  `searchHelpEntries`, one function per file) indexes shipped help
+  content in the active locale — Help sections with English keyword
+  synonyms, contextual topics, tour steps, what's-new, shortcuts —
+  token-substring matching with diacritics folding (fuzzy subsequence
+  over long bodies matched nonsense, kept as title-only fallback).
+  Command palette gains a Help group (query only, cap 6, frecency)
+  deep-linking through the existing `dockflow:help` event /
+  `help.shortcuts` command; offline and signed-out safe.
+  `help.searchGroup` EN/CS/SK; unit tests 6/6 (9/9 with i18n
+  parity). §16 P1 box annotated partial (PRD corpus not shipped).
+
+- 2026-12-27: UX phase 22 feature discovery rotation
+  (`docs/plans/ux-phase22.md`, stacked on phase 21): pure
+  `src/lib/feature-tips/` (registry, junk-tolerant state parse,
+  `pickFeatureTip`, state updates) drives one subtle did-you-know
+  line in the returning-user launchpad — at most one tip per
+  calendar day, stable within the day, next undismissed tip the
+  next day, dismiss-forever + opt-out persisted in localStorage,
+  never modal. Eight tips (palette search, profiles, shell layout,
+  clipboard history, shortcuts, UI zoom, context menus, Problems)
+  with Try-it destinations (panel/palette/command), EN/CS/SK copy;
+  unit tests 6/6 (9/9 with i18n parity). §2 P2 box flipped.
+
+- 2026-12-27: UX phase 23 notification preferences + quiet hours
+  (`docs/plans/ux-phase23.md`, stacked on phase 22): per-category
+  toggles (success/info/warning/error; untyped + loading count as
+  info) and a wrap-aware quiet-hours window in Settings → General,
+  pure engine in `src/lib/notification-preferences/` (category map,
+  quiet-window test, junk-tolerant resolve, decision, live gate
+  registry fed by `applySettings`). Enforced by wrapping the one
+  toast manager in `ui/toast.tsx` — suppressed adds return synthetic
+  ids, updates into an allowed category revive, promise routes
+  through the gate — so all ~314 call sites inherit the preferences
+  with no changes. Quiet hours hide success/info only; warning and
+  error always break through. Defaults reproduce stock behaviour;
+  not theme-managed (personal, not profile look). Unit tests 8/8.
+  §13 P1 box annotated partial (badge counts await a notifications
+  centre).
+- 2026-12-27: UX phase 24 opt-in sound design
+  (`docs/plans/ux-phase24.md`, stacked on phase 23): §14 P1 box
+  flipped. `general.soundEnabled` off by default, volume slider
+  (quadratic gain capped at 0.15), per-event toggles
+  success/message/warning/error in Settings → General; pure engine
+  `src/lib/sound-cues/` (junk-tolerant resolve carrying the quiet
+  window, cue note sequences, one decision function, live gate fed
+  by `applySettings`) + WebAudio sine renderer, no assets/deps.
+  Cues announce only toasts passing the phase-23 gate (add, revive,
+  type change), quiet hours silence every category, bursts
+  coalesce at 150 ms with error override, loading never sounds.
+  Not theme-managed. Unit tests 7/7.

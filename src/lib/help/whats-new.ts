@@ -9,6 +9,38 @@ export const WHATS_NEW: WhatsNewEntry[] = [
   {
     date: '2026-12-27',
     title:
+      'Optional sound cues for notifications — success rises, errors fall, quiet hours stay silent',
+    surface: 'Settings → General',
+  },
+  {
+    date: '2026-12-27',
+    title:
+      'Notification preferences per category and quiet hours — warnings and errors still get through',
+    surface: 'Settings → General',
+  },
+  {
+    date: '2026-12-27',
+    title: 'A did-you-know tip on the empty workspace, one a day, dismissible forever',
+    surface: 'Empty workspace',
+  },
+  {
+    date: '2026-12-27',
+    title: 'Help is searchable: Cmd+K finds vault, SSH host and report-a-problem answers',
+    surface: 'Command palette',
+  },
+  {
+    date: '2026-12-27',
+    title: 'Counts and percents follow your language too — grouping, decimals and all',
+    surface: 'Chat, Repository, Database',
+  },
+  {
+    date: '2026-12-27',
+    title: 'Times and file sizes speak your language; hover a relative time for the exact moment',
+    surface: 'Repository',
+  },
+  {
+    date: '2026-12-27',
+    title:
       'Repository Actions: edit workflow files, start from templates, see billing minutes, compare release tags',
     surface: 'Repository → Actions',
   },

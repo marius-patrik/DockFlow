@@ -35,8 +35,10 @@ import {
   TableHeader,
   TableRow,
 } from '@/components/ui/table';
+import i18n from '@/i18n';
 import { readClipboardText, registerClipboardProvider, writeClipboardText } from '@/lib/clipboard';
 import { useContextActions } from '@/lib/context-target';
+import { formatCount } from '@/lib/number-format/format-count';
 import { confirmDestructiveEnabled } from '@/lib/settings';
 import { useToolbarContributions } from '@/lib/toolbar';
 import { useToolbarFocus } from '@/lib/toolbar-focus';
@@ -490,7 +492,9 @@ export function RowsTab({
             No primary key: inline edit/delete disabled, use SQL.
           </span>
         ) : null}
-        <span className="ml-auto text-xs text-muted-foreground">{total.toLocaleString()} rows</span>
+        <span className="ml-auto text-xs text-muted-foreground">
+          {formatCount(total, i18n.language)} rows
+        </span>
       </div>
 
       <div ref={gridRef} className="min-h-0 flex-1 overflow-auto">

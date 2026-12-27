@@ -1,6 +1,8 @@
 import { Disc3, Heart, ListPlus, Pencil, Play, SkipForward, Star, Trash2 } from 'lucide-react';
 import { useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
+import i18n from '@/i18n';
+import { formatAbsoluteDateTime } from '@/lib/date-time/format-absolute-date-time';
 import {
   groupAlbums,
   groupArtists,
@@ -263,7 +265,7 @@ export function MusicLibraryView(props: Props) {
                     </span>
                   </span>
                   <span className="text-xs text-muted-foreground">
-                    {new Date(entry.playedAt).toLocaleString()}
+                    {formatAbsoluteDateTime(entry.playedAt, i18n.language)}
                   </span>
                 </button>
               ))}

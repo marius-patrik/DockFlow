@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
+import i18n from '@/i18n';
 import type { Board } from '@/lib/kicad/board';
 import {
   applyStackupPreset,
@@ -15,6 +16,7 @@ import {
   stackupThicknessMm,
   validateBoardDesignSetup,
 } from '@/lib/kicad/board-setup';
+import { formatPercentPoints } from '@/lib/number-format/format-percent-points';
 
 /**
  * Board Setup sidebar section (slice 9): stackup presets, copper layer
@@ -186,8 +188,8 @@ export function BoardSetupSection({
       ))}
       <p className="mt-2 text-xs text-muted-foreground">
         {stats.pads} pads · {stats.drillCount} drills ({stats.drillSizesMm.join('/')}mm) ·{' '}
-        {stats.trackLengthMm.toFixed(1)}mm tracks · {stats.connectivityPercent.toFixed(0)}%
-        connected
+        {stats.trackLengthMm.toFixed(1)}mm tracks ·{' '}
+        {formatPercentPoints(stats.connectivityPercent, i18n.language, 0)} connected
         {stats.outlineAreaMm2 !== null ? ` · ${stats.outlineAreaMm2.toFixed(0)}mm²` : ''}
       </p>
     </div>

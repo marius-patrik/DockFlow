@@ -12,17 +12,31 @@ import {
 } from 'lucide-react';
 import type * as React from 'react';
 import { Button } from '@/components/ui/button';
+import { notificationAllowed } from '@/lib/notification-preferences/notification-gate';
 import { recordNotification } from '@/lib/notifications';
+import { announceToast } from '@/lib/sound-cues/sound-gate';
 
-const baseToast = ToastPrimitive.createToastManager();
+const toastManager = ToastPrimitive.createToastManager();
 
 /**
- * App toast manager: every toast also records into the notification
- * centre history (status-bar bell), including toasts suppressed by
- * do-not-disturb / zen silent notifications where no Toaster renders.
+ * The one toast manager every call site shares, gated by the user's
+ * notification preferences and quiet hours (UX phase 23,
+ * docs/plans/ux-phase23.md). A suppressed add returns a synthetic id
+ * and remembers its options, so a later update into an allowed
+ * category (the promise loading → success path) still appears, and
+ * close/update on a suppressed id never leak a toast. Opt-in sound
+ * cues (UX phase 24) announce only toasts that pass this gate, on
+ * add and on type change (the promise loading → success path).
+ * Every add also records into the notification centre history
+ * (status-bar bell), including toasts this gate suppresses.
  */
-const toast: typeof baseToast = {
-  ...baseToast,
+const suppressedToasts = new Map<string, { type?: string | undefined }>();
+/** Live toast id → last type, so a cue sounds on type change only. */
+const liveToastTypes = new Map<string, string | undefined>();
+let suppressedCount = 0;
+
+const toast: typeof toastManager = {
+  ' subscribe': (listener) => toastManager[' subscribe'](listener),
   add: (options) => {
     if (typeof options.title === 'string') {
       recordNotification({
@@ -31,7 +45,79 @@ const toast: typeof baseToast = {
         ...(options.type ? { type: options.type } : {}),
       });
     }
-    return baseToast.add(options);
+    if (!notificationAllowed(options.type)) {
+      const id = options.id ?? `suppressed-notification-${++suppressedCount}`;
+      suppressedToasts.set(id, options);
+      return id;
+    }
+    if (options.id) suppressedToasts.delete(options.id);
+    announceToast(options.type);
+    const id = toastManager.add(options);
+    liveToastTypes.set(id, options.type);
+    return id;
+  },
+  close: (id) => {
+    if (id) liveToastTypes.delete(id);
+    if (id && suppressedToasts.delete(id)) return;
+    toastManager.close(id);
+  },
+  update: (id, updates) => {
+    const suppressed = suppressedToasts.get(id);
+    if (suppressed) {
+      if (typeof updates === 'function') return;
+      const merged = { ...suppressed, ...updates };
+      if (notificationAllowed(merged.type)) {
+        suppressedToasts.delete(id);
+        announceToast(merged.type);
+        liveToastTypes.set(id, merged.type);
+        toastManager.add({ ...merged, id });
+      } else {
+        suppressedToasts.set(id, merged);
+      }
+      return;
+    }
+    if (
+      typeof updates !== 'function' &&
+      updates.type !== undefined &&
+      !notificationAllowed(updates.type)
+    ) {
+      liveToastTypes.delete(id);
+      toastManager.close(id);
+      return;
+    }
+    if (typeof updates !== 'function' && updates.type !== undefined) {
+      if (liveToastTypes.get(id) !== updates.type) announceToast(updates.type);
+      liveToastTypes.set(id, updates.type);
+    }
+    toastManager.update(id, updates);
+  },
+  promise: async (promiseValue, options) => {
+    const loading =
+      typeof options.loading === 'string'
+        ? { type: 'loading', title: options.loading }
+        : { type: 'loading', ...options.loading };
+    const id = toast.add(loading);
+    try {
+      const value = await promiseValue;
+      const success =
+        typeof options.success === 'function' ? options.success(value) : options.success;
+      toast.update(
+        id,
+        typeof success === 'string'
+          ? { type: 'success', title: success }
+          : { type: 'success', ...success },
+      );
+      return value;
+    } catch (error) {
+      const failure = typeof options.error === 'function' ? options.error(error) : options.error;
+      toast.update(
+        id,
+        typeof failure === 'string'
+          ? { type: 'error', title: failure }
+          : { type: 'error', ...failure },
+      );
+      throw error;
+    }
   },
 };
 

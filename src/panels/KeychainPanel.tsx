@@ -37,9 +37,11 @@ import {
 } from '@/components/ui/empty';
 import { Input } from '@/components/ui/input';
 import { toast } from '@/components/ui/toast';
+import i18n from '@/i18n';
 import { useSession } from '@/lib/auth-client';
 import { clearClipboardHistory } from '@/lib/clipboard';
 import { ctxAttrs } from '@/lib/context-target';
+import { formatAbsoluteDateTime } from '@/lib/date-time/format-absolute-date-time';
 import {
   createVault,
   decryptItemPayload,
@@ -781,7 +783,7 @@ export function KeychainPanel() {
             <p className="text-[11px] text-muted-foreground">
               {t('keychain.updatedAt', {
                 defaultValue: 'Updated {{date}}',
-                date: new Date(selectedRecord.updatedAt).toLocaleString(),
+                date: formatAbsoluteDateTime(selectedRecord.updatedAt, i18n.language),
               })}
               {selectedRecord.folder ? (
                 <>

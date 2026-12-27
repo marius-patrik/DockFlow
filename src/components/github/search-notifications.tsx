@@ -21,6 +21,7 @@ import { Input } from '@/components/ui/input';
 import { ScrollArea } from '@/components/ui/scroll-area';
 import { Skeleton } from '@/components/ui/skeleton';
 import { toast } from '@/components/ui/toast';
+import i18n from '@/i18n';
 import type { GitHubRoute } from '@/lib/github-route';
 import {
   filterNotifications,
@@ -35,6 +36,7 @@ import {
   type SavedGitHubSearch,
   upsertSavedSearch,
 } from '@/lib/github-search';
+import { formatCount } from '@/lib/number-format/format-count';
 import { useTRPC } from '@/lib/trpc';
 import {
   githubErrorToast,
@@ -258,7 +260,7 @@ export function GlobalSearch({
           ) : (
             <>
               <p className="px-2 py-1 text-xs text-muted-foreground">
-                {results.data.total.toLocaleString()} results
+                {formatCount(results.data.total, i18n.language)} results
                 {results.data.incomplete ? ' (incomplete — GitHub timed out)' : ''}
               </p>
               {results.data.items.map((item) => (
@@ -380,7 +382,7 @@ function SearchResultRow({
       </span>
       {typeof item.stars === 'number' ? (
         <span className="flex shrink-0 items-center gap-1 text-xs text-muted-foreground">
-          <Star className="size-3.5" /> {item.stars.toLocaleString()}
+          <Star className="size-3.5" /> {formatCount(item.stars, i18n.language)}
         </span>
       ) : null}
     </button>

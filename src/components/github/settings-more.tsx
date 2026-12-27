@@ -15,6 +15,8 @@ import { Input } from '@/components/ui/input';
 import { Skeleton } from '@/components/ui/skeleton';
 import { Textarea } from '@/components/ui/textarea';
 import { toast } from '@/components/ui/toast';
+import i18n from '@/i18n';
+import { formatAbsoluteDateTime } from '@/lib/date-time/format-absolute-date-time';
 import { useTRPC } from '@/lib/trpc';
 import {
   githubErrorToast,
@@ -253,7 +255,7 @@ export function ModerationSettings({ fullName }: { fullName: string }) {
             Who can interact
             {limits.data.expiresAt ? (
               <span className="block text-xs text-muted-foreground">
-                expires {new Date(limits.data.expiresAt).toLocaleString()}
+                expires {formatAbsoluteDateTime(limits.data.expiresAt, i18n.language)}
               </span>
             ) : null}
           </span>

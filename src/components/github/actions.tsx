@@ -27,6 +27,8 @@ import { Input } from '@/components/ui/input';
 import { ScrollArea } from '@/components/ui/scroll-area';
 import { Skeleton } from '@/components/ui/skeleton';
 import { toast } from '@/components/ui/toast';
+import i18n from '@/i18n';
+import { formatCount } from '@/lib/number-format/format-count';
 import { useTRPC } from '@/lib/trpc';
 import {
   formatBytes,
@@ -678,7 +680,8 @@ function JobDetail({ fullName, job }: { fullName: string; job: JobShape }) {
             <>
               {logs.data.truncated ? (
                 <p className="text-xs text-muted-foreground">
-                  Log truncated in view ({logs.data.totalChars.toLocaleString()} characters total).
+                  Log truncated in view ({formatCount(logs.data.totalChars, i18n.language)}{' '}
+                  characters total).
                 </p>
               ) : null}
               <pre className="max-h-96 min-w-0 overflow-auto rounded-md bg-muted/50 p-2 font-mono text-[11px] break-all whitespace-pre-wrap">

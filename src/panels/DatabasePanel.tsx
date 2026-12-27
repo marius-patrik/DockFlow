@@ -42,9 +42,11 @@ import {
 import { Input } from '@/components/ui/input';
 import { Tabs, TabsContent } from '@/components/ui/tabs';
 import { toast } from '@/components/ui/toast';
+import i18n from '@/i18n';
 import { useSession } from '@/lib/auth-client';
 import { writeClipboardText } from '@/lib/clipboard';
 import { useContextActions } from '@/lib/context-target';
+import { formatCount } from '@/lib/number-format/format-count';
 import { useOmnibarContribution } from '@/lib/omnibar';
 import { confirmDestructiveEnabled, useSetting } from '@/lib/settings';
 import { useToolbarContributions } from '@/lib/toolbar';
@@ -185,7 +187,9 @@ export function DatabasePanel() {
           id: `db-table:${schema}.${entry.name}`,
           label: entry.name,
           description: `${schema}${entry.type === 'view' ? ' · view' : ''}${
-            entry.rowEstimate >= 0 ? ` · ~${entry.rowEstimate.toLocaleString()} rows` : ''
+            entry.rowEstimate >= 0
+              ? ` · ~${formatCount(entry.rowEstimate, i18n.language)} rows`
+              : ''
           }`,
           icon: List,
           group: 'Tables',
@@ -369,7 +373,9 @@ export function DatabasePanel() {
                 ? tableEntries.map((entry) => ({
                     id: `db.table.${entry.name}`,
                     label: `${entry.name}${entry.type === 'view' ? ' (view)' : ''}${
-                      entry.rowEstimate >= 0 ? ` · ~${entry.rowEstimate.toLocaleString()} rows` : ''
+                      entry.rowEstimate >= 0
+                        ? ` · ~${formatCount(entry.rowEstimate, i18n.language)} rows`
+                        : ''
                     }`,
                     checked: table === entry.name,
                     submenu: [

@@ -19,7 +19,9 @@ import {
   TableHeader,
   TableRow,
 } from '@/components/ui/table';
+import i18n from '@/i18n';
 import { registerMonacoClipboard, useMonacoOptions, useMonacoTheme } from '@/lib/monaco';
+import { formatCount } from '@/lib/number-format/format-count';
 import { useToolbarContributions } from '@/lib/toolbar';
 import { useTRPC } from '@/lib/trpc';
 import type { Engine, Row } from './database-types';
@@ -157,7 +159,7 @@ export function SqlTab({ connectionId, engine }: { connectionId: number | null; 
         ) : result ? (
           <>
             <p className="border-b border-border px-3 py-1.5 text-xs text-muted-foreground">
-              {result.command} · {result.rowCount.toLocaleString()} row
+              {result.command} · {formatCount(result.rowCount, i18n.language)} row
               {result.rowCount === 1 ? '' : 's'}
               {result.rows.length < result.rowCount ? ` (showing first ${result.rows.length})` : ''}{' '}
               · {result.durationMs} ms

@@ -26,7 +26,9 @@ import { RawSection } from '@/components/image/RawSection';
 import { TypeShapeSection } from '@/components/image/TypeShapeSection';
 import { PanelEmpty, PanelLoading, SignInRequired } from '@/components/PanelStates';
 import { Button } from '@/components/ui/button';
+import i18n from '@/i18n';
 import { useSession } from '@/lib/auth-client';
+import { formatPercentPoints } from '@/lib/number-format/format-percent-points';
 import { useToolbarContributions } from '@/lib/toolbar';
 import { type RouterOutputs, useTRPC } from '@/lib/trpc';
 
@@ -427,7 +429,7 @@ export function ImagePanel() {
     trpc.image.proofPreview.mutationOptions({
       onSuccess: (d) =>
         setProofInfo(
-          `Out of gamut ${d.outOfGamutPct.toFixed(1)}% · max ink ${d.maxInkPct.toFixed(0)}% · mean ink ${d.meanInkPct.toFixed(0)}%`,
+          `Out of gamut ${formatPercentPoints(d.outOfGamutPct, i18n.language)} · max ink ${formatPercentPoints(d.maxInkPct, i18n.language, 0)} · mean ink ${formatPercentPoints(d.meanInkPct, i18n.language, 0)}`,
         ),
     }),
   );
@@ -435,7 +437,7 @@ export function ImagePanel() {
     trpc.image.histogram.mutationOptions({
       onSuccess: (d) =>
         setProofInfo(
-          `Mean ${d.mean.toFixed(0)} · median ${d.median} · σ ${d.stddev.toFixed(0)} · clipped shadows ${d.clippedShadowPct.toFixed(1)}% / highlights ${d.clippedHighlightPct.toFixed(1)}%`,
+          `Mean ${d.mean.toFixed(0)} · median ${d.median} · σ ${d.stddev.toFixed(0)} · clipped shadows ${formatPercentPoints(d.clippedShadowPct, i18n.language)} / highlights ${formatPercentPoints(d.clippedHighlightPct, i18n.language)}`,
         ),
     }),
   );
