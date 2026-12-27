@@ -31,6 +31,7 @@ import { Textarea } from '@/components/ui/textarea';
 import { toast } from '@/components/ui/toast';
 import type { GitHubRoute } from '@/lib/github-route';
 import { useTRPC } from '@/lib/trpc';
+import { OrgSettings } from './org-settings';
 import {
   githubErrorToast,
   relativeTime,
@@ -41,7 +42,7 @@ import {
   useInvalidateGitHub,
 } from './shared';
 
-type OrgTab = 'repos' | 'people' | 'teams' | 'outside' | 'invitations';
+type OrgTab = 'repos' | 'people' | 'teams' | 'outside' | 'invitations' | 'settings';
 type TeamPrivacy = 'closed' | 'secret';
 type RepoPermission = 'pull' | 'triage' | 'push' | 'maintain' | 'admin';
 
@@ -626,6 +627,7 @@ export function OrgDetail({
             ['teams', `Teams (${data.teams.length})`],
             ['outside', `Outside (${data.outsideCollaborators.length})`],
             ['invitations', `Invitations (${data.invitations.length})`],
+            ['settings', 'Settings'],
           ]}
           value={tab}
           onChange={setTab}
@@ -813,6 +815,8 @@ export function OrgDetail({
                   </span>
                 ))
             )
+          ) : tab === 'settings' ? (
+            <OrgSettings org={org} />
           ) : data.invitations.length === 0 ? (
             <p className="px-2 py-2 text-sm text-muted-foreground">No pending invitations.</p>
           ) : (

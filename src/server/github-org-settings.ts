@@ -161,8 +161,7 @@ export const githubOrgSettingsProcedures = {
       if (profile.blog !== undefined) patch.blog = profile.blog;
       if (profile.location !== undefined) patch.location = profile.location;
       if (profile.email !== undefined) patch.email = profile.email;
-      if (profile.twitterUsername !== undefined)
-        patch.twitter_username = profile.twitterUsername;
+      if (profile.twitterUsername !== undefined) patch.twitter_username = profile.twitterUsername;
       if (Object.keys(patch).length === 0)
         throw new TRPCError({ code: 'BAD_REQUEST', message: 'Nothing to update' });
       await runGithub(() =>
@@ -187,8 +186,7 @@ export const githubOrgSettingsProcedures = {
         octokit.rest.actions.setGithubActionsPermissionsOrganization({
           org: input.org,
           enabled_repositories: input.enabledRepositories,
-          allowed_actions:
-            input.enabledRepositories === 'none' ? undefined : input.allowedActions,
+          allowed_actions: input.enabledRepositories === 'none' ? undefined : input.allowedActions,
           sha_pinning_required: input.shaPinningRequired,
         }),
       );

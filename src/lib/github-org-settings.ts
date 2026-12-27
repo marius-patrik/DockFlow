@@ -126,9 +126,7 @@ export type OrgPrivilegeValue = boolean | OrgBasePermission | OrgCreationType;
  * absent rather than defaulted, so the UI can say "not visible"
  * instead of inventing a value.
  */
-export function readOrgPrivileges(
-  org: Record<string, unknown>,
-): Record<string, OrgPrivilegeValue> {
+export function readOrgPrivileges(org: Record<string, unknown>): Record<string, OrgPrivilegeValue> {
   const values: Record<string, OrgPrivilegeValue> = {};
   for (const field of ORG_PRIVILEGE_FIELDS) {
     const raw = org[field.key];
