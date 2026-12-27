@@ -531,6 +531,82 @@ const featureInput = z.discriminatedUnion('kind', [
   }),
   z.object({
     ...solidBase,
+    kind: z.literal('form'),
+    primitive: z.enum(['box', 'cylinder', 'sphere', 'torus', 'quadball', 'plane', 'pipe']),
+    size: vec3,
+    origin: vec3.optional(),
+    segments: z.tuple([num, num]).optional(),
+    sourceFace: z.enum(['top', 'bottom']).optional(),
+    displayMode: z.enum(['smooth', 'box', 'smoothBox']).optional(),
+    selectionMode: z.enum(['face', 'edge', 'vertex']).optional(),
+    operations: z
+      .array(
+        z.discriminatedUnion('op', [
+          z.object({
+            op: z.literal('edit'),
+            selection: z.array(num).max(4096),
+            selectionMode: z.enum(['face', 'edge', 'vertex']).optional(),
+            translation: vec3.optional(),
+            rotationAxis: z.enum(['x', 'y', 'z']).optional(),
+            rotationAngle: num.optional(),
+            scale: vec3.optional(),
+            falloffRadius: num.optional(),
+          }),
+          z.object({ op: z.literal('insertEdge'), edge: z.tuple([num, num]) }),
+          z.object({
+            op: z.literal('insertPoint'),
+            face: num,
+            u: num.optional(),
+            v: num.optional(),
+          }),
+          z.object({ op: z.literal('subdivide'), faces: z.array(num).max(4096).optional() }),
+          z.object({
+            op: z.literal('bridge'),
+            a: z.array(num).max(1024),
+            b: z.array(num).max(1024),
+          }),
+          z.object({ op: z.literal('fillHole'), loop: z.array(num).max(1024).optional() }),
+          z.object({
+            op: z.literal('crease'),
+            edges: z.array(z.tuple([num, num])).max(4096),
+            creased: z.boolean().optional(),
+          }),
+          z.object({ op: z.literal('weld'), vertices: z.array(num).max(4096) }),
+          z.object({
+            op: z.literal('mergeEdges'),
+            a: z.tuple([num, num]),
+            b: z.tuple([num, num]),
+          }),
+          z.object({
+            op: z.literal('symmetry'),
+            plane: z.enum(['XY', 'XZ', 'YZ']).optional(),
+            offset: num.optional(),
+            clear: z.boolean().optional(),
+          }),
+          z.object({
+            op: z.literal('circularSymmetry'),
+            axis: z.enum(['x', 'y', 'z']).optional(),
+            count: num,
+          }),
+          z.object({
+            op: z.literal('thicken'),
+            thickness: num,
+            direction: z.enum(['inside', 'outside', 'both']).optional(),
+          }),
+          z.object({
+            op: z.literal('pull'),
+            referencePoints: z.array(vec3).max(4096),
+            strength: num.optional(),
+          }),
+          z.object({ op: z.literal('convert'), target: z.enum(['solid', 'surface']) }),
+        ]),
+      )
+      .max(1024)
+      .optional(),
+    operation,
+  }),
+  z.object({
+    ...solidBase,
     kind: z.literal('offsetSurface'),
     distance: num,
     flip: z.boolean().optional(),
