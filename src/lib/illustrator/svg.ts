@@ -1,5 +1,6 @@
 import { paintBaseColor } from './appearance';
 import { expandStrokeItem } from './brushes';
+import { evaluateDocument } from './evaluate';
 import {
   type Anchor,
   type Appearance,
@@ -375,6 +376,8 @@ export function importSvg(svg: string, name = 'Imported artwork'): VectorDocumen
       if (Array.isArray(parsed.symbols)) doc.symbols = parsed.symbols;
       if (Array.isArray(parsed.widthProfiles)) doc.widthProfiles = parsed.widthProfiles;
       if (parsed.transparencyGrid) doc.transparencyGrid = parsed.transparencyGrid;
+      if (typeof parsed.rasterEffectsResolution === 'number')
+        doc.rasterEffectsResolution = parsed.rasterEffectsResolution;
     } catch {
       /* foreign metadata */
     }
@@ -588,6 +591,15 @@ export function exportSvg(doc: VectorDocument): string {
   };
   const renderNode = (node: VectorNode, indent: string): string[] => {
     if (!node.visible) return [];
+    // Live effects and envelope/blend/repeat containers export as their
+    // evaluated artwork (parameters stay in the Dockflow document).
+    const isLiveContainer =
+      node.kind === 'group' && (node.envelope || node.blend || node.repeat);
+    if (isLiveContainer || (node.appearance.effects ?? []).some((effect) => effect.visible)) {
+      return evaluateDocument({ ...doc, nodes: [node] }).flatMap((entry) =>
+        renderNode(entry.node, indent),
+      );
+    }
     if (node.kind === 'group') {
       const attrs: string[] = [`id="${esc(node.name)}"`];
       if (node.appearance.opacity < 1) attrs.push(`opacity="${round(node.appearance.opacity)}"`);
@@ -721,6 +733,7 @@ export function exportSvg(doc: VectorDocument): string {
       symbols: doc.symbols,
       widthProfiles: doc.widthProfiles,
       transparencyGrid: doc.transparencyGrid,
+      rasterEffectsResolution: doc.rasterEffectsResolution,
       recentColors: doc.recentColors,
     }),
   );
