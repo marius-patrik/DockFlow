@@ -26,6 +26,7 @@ import {
   hexToHsb,
   hexToLab,
 } from '@/lib/illustrator/colour';
+import { EFFECT_LABELS } from '@/lib/illustrator/effects';
 import {
   type Appearance,
   type AppearanceItem,
@@ -703,6 +704,53 @@ export function AppearanceStack({
           )}
         </div>
       ))}
+      {(appearance.effects ?? []).map((effect) => (
+        <div key={effect.id} className="flex items-center gap-1 rounded border p-1">
+          <span className="min-w-0 flex-1 truncate text-sm">
+            fx · {EFFECT_LABELS[effect.kind]}
+            {effect.kind === 'warp' ? ` (${effect.style})` : ''}
+          </span>
+          <Tip content={effect.visible ? 'Hide effect' : 'Show effect'}>
+            <Button
+              size="sm"
+              variant="ghost"
+              className="h-7 px-1 text-xs"
+              aria-label={effect.visible ? 'Hide effect' : 'Show effect'}
+              onClick={() =>
+                onAppearance({
+                  ...appearance,
+                  effects: (appearance.effects ?? []).map((entry) =>
+                    entry.id === effect.id ? { ...entry, visible: !entry.visible } : entry,
+                  ),
+                })
+              }
+            >
+              {effect.visible ? '◉' : '○'}
+            </Button>
+          </Tip>
+          <Tip content="Delete effect">
+            <Button
+              size="sm"
+              variant="ghost"
+              className="h-7 px-1 text-xs"
+              aria-label="Delete effect"
+              onClick={() =>
+                onAppearance({
+                  ...appearance,
+                  effects: (appearance.effects ?? []).filter((entry) => entry.id !== effect.id),
+                })
+              }
+            >
+              ✕
+            </Button>
+          </Tip>
+        </div>
+      ))}
+      {(appearance.effects ?? []).length > 0 && (
+        <p className="text-xs text-muted-foreground">
+          Re-edit effect parameters in the Effects sidebar tab.
+        </p>
+      )}
     </div>
   );
 }

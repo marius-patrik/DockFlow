@@ -7,6 +7,11 @@ import {
   SwatchesPanel,
 } from '@/components/illustrator/AppearancePanel';
 import { BrushesPanel } from '@/components/illustrator/BrushesPanel';
+import { EffectsPanel, type WarpBrushOptions } from '@/components/illustrator/EffectsPanel';
+import {
+  buildEffectMenuItem,
+  buildEnvelopeBlendRepeatMenuItems,
+} from '@/components/illustrator/effects-menus';
 import { SymbolsPanel } from '@/components/illustrator/SymbolsPanel';
 import { TransparencyPanel } from '@/components/illustrator/TransparencyPanel';
 import { TypePanel } from '@/components/illustrator/TypePanel';
@@ -22,6 +27,13 @@ import {
   proxyPaint,
   setProxyPaint,
 } from '@/lib/illustrator/appearance';
+import { defaultBlend, makeBlend } from '@/lib/illustrator/containers';
+import {
+  applyEffectToSelection,
+  applyWarpBrushToSelection,
+  defaultEffect,
+  type WarpBrushTool,
+} from '@/lib/illustrator/effects';
 import { expandAppearance } from '@/lib/illustrator/evaluate';
 import { makeClippingMask, makeOpacityMask, releaseClippingMask } from '@/lib/illustrator/masks';
 import {
@@ -69,6 +81,10 @@ type Tool =
   | 'paintbrush'
   | 'width'
   | 'symbolism'
+  | 'blend'
+  | 'warp'
+  | 'reshape'
+  | 'puppet'
   | 'eyedropper';
 const TOOLS: { id: Tool; label: string; shortcut: string }[] = [
   { id: 'select', label: 'Selection', shortcut: 'V' },
@@ -87,6 +103,10 @@ const TOOLS: { id: Tool; label: string; shortcut: string }[] = [
   { id: 'paintbrush', label: 'Paintbrush', shortcut: 'B' },
   { id: 'width', label: 'Width', shortcut: 'Shift+W' },
   { id: 'symbolism', label: 'Symbol Sprayer', shortcut: 'Shift+S' },
+  { id: 'blend', label: 'Blend', shortcut: 'W' },
+  { id: 'warp', label: 'Warp', shortcut: 'Shift+R' },
+  { id: 'reshape', label: 'Reshape', shortcut: '' },
+  { id: 'puppet', label: 'Puppet Warp', shortcut: '' },
   { id: 'eyedropper', label: 'Eyedropper', shortcut: 'I' },
 ];
 const STORAGE_KEY = 'dockflow:illustrator:document';
@@ -133,12 +153,16 @@ export function IllustratorPanel() {
     | 'brushes'
     | 'symbols'
     | 'transparency'
+    | 'effects'
   >('appearance');
   const [currentBrushId, setCurrentBrushId] = useState<string | null>('brush-calligraphic-6pt');
   const [currentSymbolId, setCurrentSymbolId] = useState<string | null>('symbol-star');
   const [symbolismTool, setSymbolismTool] = useState<SymbolismTool>('sprayer');
   const [symbolism, setSymbolism] = useState({ diameter: 160, intensity: 60, density: 60 });
   const [isolation, setIsolation] = useState<IsolationState | null>(null);
+  const [warpTool, setWarpTool] = useState<WarpBrushTool>('warp');
+  const [warpBrush, setWarpBrush] = useState<WarpBrushOptions>({ radius: 80, strength: 0.5 });
+  const blendFirstRef = useRef<string | null>(null);
   const docRef = useRef(doc);
   docRef.current = doc;
   const viewRef = useRef(view);
@@ -154,6 +178,8 @@ export function IllustratorPanel() {
     pen?: Vec[];
     pressures?: number[];
     widthPoint?: { nodeId: string; position: number };
+    startDoc?: VectorDocument;
+    puppetPin?: number;
   } | null>(null);
   const undoRef = useRef<VectorDocument[]>([]);
   const redoRef = useRef<VectorDocument[]>([]);
@@ -248,7 +274,71 @@ export function IllustratorPanel() {
   const onPointerDown = (event: React.PointerEvent<HTMLCanvasElement>) => {
     const point = toCanvas(event);
     (event.currentTarget as HTMLCanvasElement).setPointerCapture(event.pointerId);
-    if (tool === 'eyedropper') {
+    if (tool === 'blend') {
+      const hit = hitNode(doc, point);
+      if (!hit) {
+        setStatus('Blend tool: click the first object');
+      } else if (!blendFirstRef.current) {
+        blendFirstRef.current = hit.id;
+        selectOnly(hit.id);
+        setStatus('Blend tool: click the second object');
+      } else if (hit.id !== blendFirstRef.current) {
+        const next = makeBlend(doc, [blendFirstRef.current, hit.id], defaultBlend());
+        commit(next);
+        const blend = next.nodes.find((n) => n.kind === 'group' && n.blend);
+        if (blend) selectOnly(blend.id);
+        blendFirstRef.current = null;
+        setSidebarTab('effects');
+        setStatus('Blend made');
+      }
+    } else if (tool === 'warp' || tool === 'reshape') {
+      dragRef.current = { start: point, startDoc: doc };
+    } else if (tool === 'puppet') {
+      const hit = hitNode(doc, point);
+      if (hit) {
+        const bounds = nodeBounds(hit);
+        const pin = {
+          x: bounds.width ? (point.x - bounds.x) / bounds.width : 0.5,
+          y: bounds.height ? (point.y - bounds.y) / bounds.height : 0.5,
+        };
+        const existing = (hit.appearance.effects ?? []).find((e) => e.kind === 'puppet-warp');
+        let next: VectorDocument;
+        let pinIndex: number;
+        if (existing && existing.kind === 'puppet-warp') {
+          pinIndex = existing.pins.length;
+          next = {
+            ...doc,
+            nodes: doc.nodes.map((n) =>
+              n.id === hit.id
+                ? {
+                    ...n,
+                    appearance: {
+                      ...n.appearance,
+                      effects: (n.appearance.effects ?? []).map((e) =>
+                        e.id === existing.id && e.kind === 'puppet-warp'
+                          ? { ...e, pins: [...e.pins, { from: pin, to: pin }] }
+                          : e,
+                      ),
+                    },
+                  }
+                : n,
+            ),
+          };
+        } else {
+          pinIndex = 0;
+          const effect = defaultEffect('puppet-warp');
+          if (effect.kind === 'puppet-warp') effect.pins = [{ from: pin, to: pin }];
+          next = applyEffectToSelection(doc, [hit.id], effect);
+        }
+        selectOnly(hit.id);
+        setSidebarTab('effects');
+        dragRef.current = { start: point, nodeId: hit.id, startDoc: doc, puppetPin: pinIndex };
+        setDoc(next);
+        setStatus('Puppet pin placed — drag to warp');
+      } else {
+        setStatus('Puppet Warp: click artwork to place a pin');
+      }
+    } else if (tool === 'eyedropper') {
       const hit = hitNode(doc, point);
       if (hit && selected && hit.id !== selected.id) {
         if (event.altKey) {
@@ -517,6 +607,59 @@ export function IllustratorPanel() {
       drag.pressures?.push(event.pressure || 0.5);
       return;
     }
+    if ((tool === 'warp' || tool === 'reshape') && drag.startDoc) {
+      const delta = { x: point.x - drag.start.x, y: point.y - drag.start.y };
+      const ids = selection.length
+        ? selection.map((n) => n.id)
+        : docRef.current.nodes.map((n) => n.id);
+      setDoc(
+        applyWarpBrushToSelection(
+          drag.startDoc,
+          ids,
+          point,
+          warpBrush.radius / view.scale,
+          tool === 'reshape' ? 'reshape' : warpTool,
+          warpBrush.strength,
+          delta,
+        ),
+      );
+      return;
+    }
+    if (tool === 'puppet' && drag.nodeId && drag.puppetPin !== undefined) {
+      const nodeId = drag.nodeId;
+      const pinIndex = drag.puppetPin;
+      setDoc((prev) => {
+        const node = prev.nodes.find((n) => n.id === nodeId);
+        if (!node) return prev;
+        const bounds = nodeBounds(node);
+        const to = {
+          x: bounds.width ? (point.x - bounds.x) / bounds.width : 0.5,
+          y: bounds.height ? (point.y - bounds.y) / bounds.height : 0.5,
+        };
+        return {
+          ...prev,
+          nodes: prev.nodes.map((n) =>
+            n.id === nodeId
+              ? {
+                  ...n,
+                  appearance: {
+                    ...n.appearance,
+                    effects: (n.appearance.effects ?? []).map((e) =>
+                      e.kind === 'puppet-warp'
+                        ? {
+                            ...e,
+                            pins: e.pins.map((pin, i) => (i === pinIndex ? { ...pin, to } : pin)),
+                          }
+                        : e,
+                    ),
+                  },
+                }
+              : n,
+          ),
+        };
+      });
+      return;
+    }
     if (tool === 'width' && drag.widthPoint) {
       widthToolDrag(point, event.altKey);
       return;
@@ -535,6 +678,13 @@ export function IllustratorPanel() {
   };
   const onPointerUp = (event: React.PointerEvent<HTMLCanvasElement>) => {
     const drag = dragRef.current;
+    if (drag?.startDoc && (tool === 'warp' || tool === 'reshape' || tool === 'puppet')) {
+      undoRef.current.push(drag.startDoc);
+      if (undoRef.current.length > 100) undoRef.current.shift();
+      redoRef.current = [];
+      dragRef.current = null;
+      return;
+    }
     if (tool === 'paintbrush' && drag?.pen && drag.pen.length > 2) {
       finishPaintbrush(drag.pen, drag.pressures ?? []);
       dragRef.current = null;
@@ -832,8 +982,16 @@ export function IllustratorPanel() {
                 shortcut: 'Shift+mod+F10',
                 onSelect: () => setSidebarTab('transparency'),
               },
+              ...buildEnvelopeBlendRepeatMenuItems({
+                doc,
+                selection,
+                commit,
+                setSidebarTab,
+                setStatus,
+              }),
             ],
           },
+          buildEffectMenuItem({ doc, selection, commit, setSidebarTab, setStatus }),
         ],
       },
     },
@@ -895,7 +1053,9 @@ export function IllustratorPanel() {
           });
           return;
         }
-        if (key === 'b') setTool('paintbrush');
+        if (key === 'w' && !event.shiftKey) setTool('blend');
+        else if (key === 'r' && event.shiftKey) setTool('warp');
+        else if (key === 'b') setTool('paintbrush');
         else if (key === 'w' && event.shiftKey) setTool('width');
         else if (key === 's' && event.shiftKey) setTool('symbolism');
         else if (key === 't') setTool(event.shiftKey ? 'type-path' : 'text');
@@ -1012,6 +1172,7 @@ export function IllustratorPanel() {
               ['brushes', 'Brushes'],
               ['symbols', 'Symbols'],
               ['transparency', 'Transparency'],
+              ['effects', 'Effects'],
             ] as const
           ).map(([id, label]) => (
             <button
@@ -1093,6 +1254,19 @@ export function IllustratorPanel() {
                 onDoc={commit}
                 onStatus={setStatus}
                 onEditGroup={editGroup}
+              />
+            )}
+            {sidebarTab === 'effects' && (
+              <EffectsPanel
+                doc={doc}
+                selection={selection}
+                onDoc={commit}
+                onStatus={setStatus}
+                warpTool={warpTool}
+                onWarpTool={setWarpTool}
+                warpBrush={warpBrush}
+                onWarpBrush={setWarpBrush}
+                onActivateTool={(nextTool) => setTool(nextTool)}
               />
             )}
             {sidebarTab === 'styles' && (
