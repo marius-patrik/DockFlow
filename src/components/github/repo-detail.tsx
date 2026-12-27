@@ -37,6 +37,7 @@ import { BranchFromIssueHost } from './branch-from-issue';
 import { DiscussionsTab } from './discussions';
 import { ReleasesTab } from './releases';
 import { SecurityTab } from './security';
+import { RepoSocialActions, TopicsEditor } from './social';
 import {
   LabelChips,
   MarkdownBody,
@@ -132,7 +133,10 @@ export function RepoDetail({
           )}
           {info.fork ? <Badge variant="secondary">fork</Badge> : null}
           {info.archived ? <Badge variant="secondary">archived</Badge> : null}
-          <span className="ml-auto flex items-center gap-3 text-xs text-muted-foreground">
+          <span className="ml-auto">
+            <RepoSocialActions fullName={fullName} navigate={navigate} />
+          </span>
+          <span className="flex items-center gap-3 text-xs text-muted-foreground">
             <span className="inline-flex items-center gap-1">
               <Star className="size-3.5" /> {info.stars}
             </span>
@@ -160,6 +164,7 @@ export function RepoDetail({
               {topic}
             </Badge>
           ))}
+          <TopicsEditor fullName={fullName} topics={info.topics} />
         </div>
       </div>
 

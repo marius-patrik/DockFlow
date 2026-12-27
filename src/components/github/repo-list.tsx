@@ -12,6 +12,7 @@ import { ctxAttrs } from '@/lib/context-target';
 import type { GitHubRoute } from '@/lib/github-route';
 import { useTRPC } from '@/lib/trpc';
 import { relativeTime, selectClassName } from './shared';
+import { CreateRepoButton, StarToggle } from './social';
 
 type SortKey = 'pushed' | 'name' | 'stars' | 'forks' | 'issues';
 type VisibilityFilter = 'all' | 'public' | 'private';
@@ -72,14 +73,17 @@ export function RepoList({
   return (
     <div className="flex min-h-0 min-w-0 flex-1 flex-col">
       <div className={cn('grid gap-1.5', compact ? 'px-2 pt-2' : 'px-3 pt-3')}>
-        <div className="relative min-w-0">
-          <Search className="pointer-events-none absolute top-1/2 left-2 size-3.5 -translate-y-1/2 text-muted-foreground" />
-          <Input
-            value={query}
-            onChange={(event) => setQuery(event.target.value)}
-            placeholder="Search repositories…"
-            className="h-7 pl-7 text-xs"
-          />
+        <div className="flex items-center gap-1.5">
+          <div className="relative min-w-0 flex-1">
+            <Search className="pointer-events-none absolute top-1/2 left-2 size-3.5 -translate-y-1/2 text-muted-foreground" />
+            <Input
+              value={query}
+              onChange={(event) => setQuery(event.target.value)}
+              placeholder="Search repositories…"
+              className="h-7 pl-7 text-xs"
+            />
+          </div>
+          <CreateRepoButton navigate={navigate} />
         </div>
         {!compact ? (
           <div className="flex flex-wrap items-center gap-1.5">
@@ -158,75 +162,77 @@ export function RepoList({
             visible.map((repo) => {
               const active = selectedRepo === repo.fullName;
               return (
-                <button
-                  key={repo.id}
-                  type="button"
-                  {...ctxAttrs('github-repo', {
-                    'full-name': repo.fullName,
-                    label: repo.fullName,
-                  })}
-                  data-highlight-active={active || undefined}
-                  onClick={() => navigate({ kind: 'repo', repo: repo.fullName, tab: 'overview' })}
-                  className={cn(
-                    'min-w-0 rounded-md px-2 text-left hover:bg-accent',
-                    compact ? 'py-1' : 'py-2',
-                    active && 'bg-accent text-accent-foreground',
-                  )}
-                >
-                  <span className="flex min-w-0 items-center gap-1.5">
-                    {repo.private ? (
-                      <Lock className="size-3.5 shrink-0 text-muted-foreground" />
-                    ) : repo.fork ? (
-                      <GitFork className="size-3.5 shrink-0 text-muted-foreground" />
-                    ) : repo.archived ? (
-                      <Archive className="size-3.5 shrink-0 text-muted-foreground" />
-                    ) : (
-                      <Github className="size-3.5 shrink-0 text-muted-foreground" />
+                <div key={repo.id} className="flex min-w-0 items-start">
+                  <button
+                    type="button"
+                    {...ctxAttrs('github-repo', {
+                      'full-name': repo.fullName,
+                      label: repo.fullName,
+                    })}
+                    data-highlight-active={active || undefined}
+                    onClick={() => navigate({ kind: 'repo', repo: repo.fullName, tab: 'overview' })}
+                    className={cn(
+                      'min-w-0 flex-1 rounded-md px-2 text-left hover:bg-accent',
+                      compact ? 'py-1' : 'py-2',
+                      active && 'bg-accent text-accent-foreground',
                     )}
-                    <span
-                      className={cn(
-                        'min-w-0 truncate font-medium',
-                        compact ? 'text-[13px]' : 'text-sm',
+                  >
+                    <span className="flex min-w-0 items-center gap-1.5">
+                      {repo.private ? (
+                        <Lock className="size-3.5 shrink-0 text-muted-foreground" />
+                      ) : repo.fork ? (
+                        <GitFork className="size-3.5 shrink-0 text-muted-foreground" />
+                      ) : repo.archived ? (
+                        <Archive className="size-3.5 shrink-0 text-muted-foreground" />
+                      ) : (
+                        <Github className="size-3.5 shrink-0 text-muted-foreground" />
                       )}
-                    >
-                      {repo.fullName}
+                      <span
+                        className={cn(
+                          'min-w-0 truncate font-medium',
+                          compact ? 'text-[13px]' : 'text-sm',
+                        )}
+                      >
+                        {repo.fullName}
+                      </span>
+                      {repo.private ? (
+                        <Badge variant="outline" className="shrink-0 px-1 text-[10px]">
+                          private
+                        </Badge>
+                      ) : null}
+                      {repo.archived ? (
+                        <Badge variant="secondary" className="shrink-0 px-1 text-[10px]">
+                          archived
+                        </Badge>
+                      ) : null}
+                      {!compact ? (
+                        <span className="ml-auto shrink-0 text-[11px] text-muted-foreground">
+                          {relativeTime(repo.pushedAt)}
+                        </span>
+                      ) : null}
                     </span>
-                    {repo.private ? (
-                      <Badge variant="outline" className="shrink-0 px-1 text-[10px]">
-                        private
-                      </Badge>
-                    ) : null}
-                    {repo.archived ? (
-                      <Badge variant="secondary" className="shrink-0 px-1 text-[10px]">
-                        archived
-                      </Badge>
+                    {!compact && repo.description ? (
+                      <span className="mt-0.5 block truncate text-xs text-muted-foreground">
+                        {repo.description}
+                      </span>
                     ) : null}
                     {!compact ? (
-                      <span className="ml-auto shrink-0 text-[11px] text-muted-foreground">
-                        {relativeTime(repo.pushedAt)}
+                      <span className="mt-1 flex flex-wrap items-center gap-3 text-[11px] text-muted-foreground">
+                        {repo.language ? <span>{repo.language}</span> : null}
+                        <span className="inline-flex items-center gap-0.5">
+                          <Star className="size-3" /> {repo.stars}
+                        </span>
+                        <span className="inline-flex items-center gap-0.5">
+                          <GitFork className="size-3" /> {repo.forks}
+                        </span>
+                        <span className="inline-flex items-center gap-0.5">
+                          <CircleDot className="size-3" /> {repo.openIssues}
+                        </span>
                       </span>
                     ) : null}
-                  </span>
-                  {!compact && repo.description ? (
-                    <span className="mt-0.5 block truncate text-xs text-muted-foreground">
-                      {repo.description}
-                    </span>
-                  ) : null}
-                  {!compact ? (
-                    <span className="mt-1 flex flex-wrap items-center gap-3 text-[11px] text-muted-foreground">
-                      {repo.language ? <span>{repo.language}</span> : null}
-                      <span className="inline-flex items-center gap-0.5">
-                        <Star className="size-3" /> {repo.stars}
-                      </span>
-                      <span className="inline-flex items-center gap-0.5">
-                        <GitFork className="size-3" /> {repo.forks}
-                      </span>
-                      <span className="inline-flex items-center gap-0.5">
-                        <CircleDot className="size-3" /> {repo.openIssues}
-                      </span>
-                    </span>
-                  ) : null}
-                </button>
+                  </button>
+                  {!compact ? <StarToggle fullName={repo.fullName} /> : null}
+                </div>
               );
             })
           )}

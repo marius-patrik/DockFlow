@@ -28,7 +28,36 @@ export type GitHubRoute =
   | { kind: 'gist'; id: string }
   | { kind: 'orgs' }
   | { kind: 'org'; org: string }
-  | { kind: 'discussion'; repo: string; number: number };
+  | { kind: 'discussion'; repo: string; number: number }
+  | { kind: 'profile'; login: string };
+
+const RESERVED_PROFILE_SEGMENTS = new Set([
+  'about',
+  'account',
+  'apps',
+  'codespaces',
+  'collections',
+  'dashboard',
+  'events',
+  'explore',
+  'features',
+  'issues',
+  'join',
+  'login',
+  'logout',
+  'marketplace',
+  'new',
+  'notifications',
+  'orgs',
+  'pricing',
+  'pulls',
+  'search',
+  'settings',
+  'sponsors',
+  'stars',
+  'topics',
+  'trending',
+]);
 
 const REPO_TABS: Record<string, GitHubRepoTab> = {
   '': 'overview',
@@ -83,6 +112,9 @@ export function parseGitHubUrl(raw: string): GitHubRoute | null {
   }
   if (parts[0] === 'orgs' && parts[1]) return { kind: 'org', org: parts[1] };
   if (parts.length === 1 && parts[0] === 'orgs') return { kind: 'orgs' };
+  // A lone segment is a user profile, unless it is a reserved GitHub path.
+  if (parts.length === 1)
+    return RESERVED_PROFILE_SEGMENTS.has(parts[0]) ? null : { kind: 'profile', login: parts[0] };
   if (parts.length < 2) return null;
   const repo = `${parts[0]}/${parts[1]}`;
   const section = parts[2] ?? '';
@@ -116,6 +148,8 @@ export function gitHubRouteUrl(route: GitHubRoute): string {
       return 'https://github.com/settings/organizations';
     case 'org':
       return `https://github.com/orgs/${route.org}`;
+    case 'profile':
+      return `https://github.com/${route.login}`;
     case 'discussion':
       return `https://github.com/${route.repo}/discussions/${route.number}`;
     case 'issue':

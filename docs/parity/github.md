@@ -15,18 +15,18 @@
 - [x] Connect via `gh` device flow, no OAuth app — verified 2026-12-27 (Patrik)
 - [x] Disconnect (local token removal)
 - [x] Viewer identity (login, avatar) in panel + status bar
-- [ ] Viewer profile page (bio, company, location, links, pinned repos)
-- [ ] Contribution graph / activity feed
-- [ ] Followers / following lists, follow/unfollow
-- [ ] Starred repositories list
-- [ ] Watching / subscriptions list, watch/unwatch repo
+- [x] Viewer profile page (bio, company, location, links, pinned repos) — slice 4
+- [x] Contribution graph / activity feed — slice 4
+- [x] Followers / following lists, follow/unfollow — slice 4
+- [x] Starred repositories list — slice 4
+- [x] Watching / subscriptions list, watch/unwatch repo — slice 4
 - [ ] Sponsors: sponsoring list, sponsor button state
 - [ ] SSH keys, GPG keys management
 - [ ] Personal access tokens (list/create/revoke where API allows)
 - [ ] Sessions / security log
 - [ ] Email addresses management
 - [ ] Blocked users
-- [ ] Rate-limit status display (remaining, reset)
+- [x] Rate-limit status display (remaining, reset) — slice 4
 - [ ] GitHub Enterprise hostname setting
 
 ## 2. Repository list / discovery
@@ -36,15 +36,15 @@
 - [x] Sort: updated/pushed/name/stars/forks/open issues — slice 1
 - [x] Filter: visibility, fork, archived, owner/org — slice 1
 - [x] Rich rows: description, language, stars, forks, issues, private/fork/archived badges — slice 1
-- [ ] Create repository (name, description, visibility, init options, template, .gitignore/license)
+- [x] Create repository (name, description, visibility, init options, template, .gitignore/license) — slice 4
 - [ ] Import repository
-- [ ] Fork repository (into account/org, branch selection)
-- [ ] Star/unstar from list and detail
+- [x] Fork repository (into account/org, branch selection) — slice 4
+- [x] Star/unstar from list and detail — slice 4
 - [ ] Pin/unpin repositories
 - [ ] Transfer repository
 - [ ] Archive/unarchive, delete repository (typed confirmation)
 - [ ] Rename, change visibility, default branch setting
-- [ ] Topics edit
+- [x] Topics edit — slice 4
 - [ ] Social preview image
 - [ ] Explore/trending, marketplace, topics browse
 

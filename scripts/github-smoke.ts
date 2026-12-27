@@ -144,5 +144,36 @@ check(
     .then((src) => src.includes('...githubActionsProcedures')),
 );
 
+check(
+  'profile url',
+  JSON.stringify(parseGitHubUrl('https://github.com/marius-patrik')) ===
+    JSON.stringify({ kind: 'profile', login: 'marius-patrik' }),
+);
+check('reserved path is not a profile', parseGitHubUrl('https://github.com/explore') === null);
+check(
+  'slice4 procedures present and wired',
+  await Promise.all(
+    ['../src/server/github-social.ts', '../src/server/trpc.ts'].map((path) =>
+      Bun.file(new URL(path, import.meta.url)).text(),
+    ),
+  ).then(
+    ([src, trpc]) =>
+      [
+        'githubProfile',
+        'githubFollowers',
+        'githubSetFollowing',
+        'githubStarred',
+        'githubWatching',
+        'githubRepoSocial',
+        'githubSetStarred',
+        'githubSetWatching',
+        'githubForkRepo',
+        'githubCreateRepo',
+        'githubUpdateTopics',
+        'githubRateLimit',
+      ].every((n) => src.includes(n)) && trpc.includes('...githubSocialProcedures'),
+  ),
+);
+
 console.log(`github-smoke: ${passed} passed, ${failed} failed`);
 if (failed) process.exit(1);
