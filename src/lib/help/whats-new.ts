@@ -9,6 +9,12 @@ export const WHATS_NEW: WhatsNewEntry[] = [
   {
     date: '2026-12-27',
     title:
+      'Vector, Image and 3D number fields keep their value while retyping: stroke width, font size, new-document and resize dimensions and object position/rotation/scale clear without committing, Esc undoes and decimal commas parse',
+    surface: 'Vector / Image / 3D Model',
+  },
+  {
+    date: '2026-12-27',
+    title:
       'Code files, branches, tags and commits in Repository now follow the app language (English, Czech, Slovak), including blame/history, branch protection and revert/cherry-pick',
     surface: 'Repository',
   },

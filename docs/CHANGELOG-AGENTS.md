@@ -3826,3 +3826,11 @@ Older entries: `docs/maintenance-log-archive.md`.
   check added; unit github-i18n + i18n-parity green. Remaining deep
   surfaces annotated in parity; box stays open. Parity 170/176,
   6 open. Client-only.
+- 2026-12-27: UX phase 44 numeric-input adoption wave 11
+  (`docs/plans/ux-phase44.md`): Vector Appearance `NumberField` +
+  Type `Num` helpers, Image panel new-document width/height/
+  resolution and resize width/height (number state seeded from the
+  document; Resize image/canvas read state instead of
+  `getElementById`), and the 3D panel transform grid render the
+  shared `NumericInput`; clearing no longer commits 0/teleports
+  the object. Client-only; adoption pins extended.
