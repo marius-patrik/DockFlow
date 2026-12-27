@@ -15,6 +15,7 @@ import {
   buildEnvelopeBlendRepeatMenuItems,
 } from '@/components/illustrator/effects-menus';
 import { PrepressPanel } from '@/components/illustrator/PrepressPanel';
+import { StructurePanel } from '@/components/illustrator/StructurePanel';
 import { SymbolsPanel } from '@/components/illustrator/SymbolsPanel';
 import { TransparencyPanel } from '@/components/illustrator/TransparencyPanel';
 import { TypePanel } from '@/components/illustrator/TypePanel';
@@ -32,7 +33,7 @@ import {
   setProxyPaint,
 } from '@/lib/illustrator/appearance';
 import { defaultBlend, makeBlend } from '@/lib/illustrator/containers';
-import { defaultEffect, EFFECT_CATALOG, EFFECT_LABELS } from '@/lib/illustrator/effect-catalog';
+import { defaultEffect } from '@/lib/illustrator/effect-catalog';
 import { applyEffectToSelection } from '@/lib/illustrator/effects';
 import { expandAppearance } from '@/lib/illustrator/evaluate';
 import { makeClippingMask, makeOpacityMask, releaseClippingMask } from '@/lib/illustrator/masks';
@@ -61,6 +62,19 @@ import {
   translateMatrix,
 } from '@/lib/illustrator/path-ops';
 import { perspectiveGridLines } from '@/lib/illustrator/perspective';
+import {
+  activeArtboard,
+  allArtboardsBounds,
+  artboardGuides,
+  createArtboard,
+  duplicateArtboard,
+  effectiveLayerState,
+  groupNodes,
+  moveArtboard,
+  snapArtboard,
+  ungroupNode,
+  zoomToFit,
+} from '@/lib/illustrator/structure';
 import { applySymbolismTool, type SymbolismTool } from '@/lib/illustrator/symbols';
 import { applyWarpBrushToSelection, type WarpBrushTool } from '@/lib/illustrator/warp-brush';
 import { useToolbarContributions } from '@/lib/toolbar';
@@ -87,7 +101,8 @@ type Tool =
   | 'warp'
   | 'reshape'
   | 'puppet'
-  | 'eyedropper';
+  | 'eyedropper'
+  | 'artboard';
 const TOOLS: { id: Tool; label: string; shortcut: string }[] = [
   { id: 'select', label: 'Selection', shortcut: 'V' },
   { id: 'pen', label: 'Pen', shortcut: 'P' },
@@ -110,6 +125,7 @@ const TOOLS: { id: Tool; label: string; shortcut: string }[] = [
   { id: 'reshape', label: 'Reshape', shortcut: '' },
   { id: 'puppet', label: 'Puppet Warp', shortcut: '' },
   { id: 'eyedropper', label: 'Eyedropper', shortcut: 'I' },
+  { id: 'artboard', label: 'Artboard', shortcut: 'Shift+O' },
 ];
 const STORAGE_KEY = 'dockflow:illustrator:document';
 
@@ -126,6 +142,8 @@ function hitNode(doc: VectorDocument, point: Vec): VectorNode | null {
   for (let i = doc.nodes.length - 1; i >= 0; i--) {
     const node = doc.nodes[i];
     if (!node.visible || node.locked) continue;
+    const layerState = effectiveLayerState(doc, node.layerId);
+    if (!layerState.visible || layerState.locked) continue;
     const b = nodeBounds(node);
     if (point.x >= b.x && point.x <= b.x + b.width && point.y >= b.y && point.y <= b.y + b.height) {
       return node;
@@ -255,8 +273,12 @@ export function IllustratorPanel() {
       y: (event.clientY - rect.top - view.offsetY) / view.scale,
     };
   };
+  const point0 = toCanvas;
   const addNode = (node: VectorNode) => {
-    commit({ ...doc, nodes: [...doc.nodes, node] });
+    commit({
+      ...doc,
+      nodes: [...doc.nodes, { ...node, layerId: node.layerId ?? doc.activeLayerId }],
+    });
     selectOnly(node.id);
   };
   const shapeNode = (
@@ -281,7 +303,31 @@ export function IllustratorPanel() {
   const onPointerDown = (event: React.PointerEvent<HTMLCanvasElement>) => {
     const point = toCanvas(event);
     (event.currentTarget as HTMLCanvasElement).setPointerCapture(event.pointerId);
-    if (tool === 'blend') {
+    if (tool === 'artboard') {
+      const hitBoard = [...doc.artboards]
+        .reverse()
+        .find(
+          (b) =>
+            point.x >= b.x &&
+            point.x <= b.x + b.width &&
+            point.y >= b.y &&
+            point.y <= b.y + b.height,
+        );
+      if (hitBoard && event.altKey) {
+        commit(
+          duplicateArtboard(doc, hitBoard.id, {
+            copyArtwork: true,
+            offset: { x: hitBoard.width + 40, y: 0 },
+          }),
+        );
+        setStatus(`Duplicated ${hitBoard.name} with artwork`);
+      } else if (hitBoard) {
+        commit({ ...doc, activeArtboardId: hitBoard.id });
+        dragRef.current = { start: point, creating: `artboard-move:${hitBoard.id}`, startDoc: doc };
+      } else {
+        dragRef.current = { start: point, creating: 'artboard-new' };
+      }
+    } else if (tool === 'blend') {
       const hit = hitNode(doc, point);
       if (!hit) {
         setStatus('Blend tool: click the first object');
@@ -609,6 +655,35 @@ export function IllustratorPanel() {
     const drag = dragRef.current;
     if (!drag) return;
     const point = toCanvas(event);
+    if (tool === 'artboard' && drag.creating?.startsWith('artboard-move:') && drag.startDoc) {
+      const boardId = drag.creating.slice('artboard-move:'.length);
+      const board = drag.startDoc.artboards.find((b) => b.id === boardId);
+      if (board) {
+        const snapped = snapArtboard(
+          { ...board, x: board.x + point.x - drag.start.x, y: board.y + point.y - drag.start.y },
+          drag.startDoc.artboards.filter((b) => b.id !== boardId),
+          {
+            guides: drag.startDoc.guides,
+            grid: drag.startDoc.viewPrefs.snapToGrid
+              ? drag.startDoc.viewPrefs.gridSpacing
+              : undefined,
+          },
+        );
+        setDoc(
+          moveArtboard(
+            drag.startDoc,
+            boardId,
+            snapped.x - board.x,
+            snapped.y - board.y,
+            !event.shiftKey,
+          ),
+        );
+        setStatus(
+          `${board.name}: ${Math.round(snapped.width)}×${Math.round(snapped.height)} at ${Math.round(snapped.x)}, ${Math.round(snapped.y)}${event.shiftKey ? ' (artboard only)' : ''}`,
+        );
+      }
+      return;
+    }
     if ((tool === 'pencil' || tool === 'shaper' || tool === 'paintbrush') && drag.pen) {
       drag.pen.push(point);
       drag.pressures?.push(event.pressure || 0.5);
@@ -702,7 +777,44 @@ export function IllustratorPanel() {
       dragRef.current = null;
       return;
     }
-    if (drag?.creating === 'text-area') {
+    if (tool === 'artboard' && drag?.creating === 'artboard-new') {
+      const end = toCanvas(event);
+      const width = Math.abs(end.x - drag.start.x);
+      const height = Math.abs(end.y - drag.start.y);
+      if (width > 4 && height > 4) {
+        commit(
+          createArtboard(doc, {
+            rect: {
+              x: Math.min(drag.start.x, end.x),
+              y: Math.min(drag.start.y, end.y),
+              width,
+              height,
+            },
+          }),
+        );
+        setStatus(`Artboard ${Math.round(width)}×${Math.round(height)}`);
+      } else {
+        // Click: preset-sized board centred on the click.
+        const board = activeArtboard(doc);
+        commit(
+          createArtboard(doc, {
+            rect: {
+              x: point0(event).x - board.width / 2,
+              y: point0(event).y - board.height / 2,
+              width: board.width,
+              height: board.height,
+            },
+          }),
+        );
+      }
+      dragRef.current = null;
+    } else if (tool === 'artboard' && drag?.creating?.startsWith('artboard-move:')) {
+      if (drag.startDoc) {
+        undoRef.current.push(drag.startDoc);
+        redoRef.current = [];
+      }
+      dragRef.current = null;
+    } else if (drag?.creating === 'text-area') {
       const end = toCanvas(event);
       const width = Math.abs(end.x - drag.start.x);
       const height = Math.abs(end.y - drag.start.y);
@@ -1049,6 +1161,12 @@ export function IllustratorPanel() {
             );
           return;
         }
+        if ((event.metaKey || event.ctrlKey) && event.key.toLowerCase() === 'g') {
+          event.preventDefault();
+          if (event.shiftKey && selected?.kind === 'group') commit(ungroupNode(doc, selected.id));
+          else if (selectedIds.length > 1) commit(groupNodes(doc, selectedIds));
+          return;
+        }
         if (event.metaKey || event.ctrlKey) return;
         const key = event.key.toLowerCase();
         if (key.startsWith('arrow') && selection.length) {
@@ -1081,6 +1199,7 @@ export function IllustratorPanel() {
         else if (key === '/')
           applyAppearance(setProxyPaint(selected.appearance, 'fill', { type: 'none' }));
         else if (key === 'i') setTool('eyedropper');
+        else if (key === 'o' && event.shiftKey) setTool('artboard');
       }}
     >
       <div
@@ -1198,8 +1317,112 @@ export function IllustratorPanel() {
                   />
                 ) : null,
               )}
-            {(doc.perspective.visible || doc.guides.length > 0) && (
+            {
               <svg className="absolute inset-0 h-full w-full" aria-hidden="true">
+                {doc.artboards.map((board, index) => {
+                  const guides = artboardGuides(doc, board);
+                  const x = board.x * view.scale + view.offsetX;
+                  const y = board.y * view.scale + view.offsetY;
+                  const w = board.width * view.scale;
+                  const h = board.height * view.scale;
+                  const active = board.id === doc.activeArtboardId;
+                  return (
+                    <g key={board.id}>
+                      {board.fadeOutside && active && (
+                        <rect x={0} y={0} width="100%" height="100%" fill="rgba(0,0,0,0.35)" />
+                      )}
+                      <rect
+                        x={x}
+                        y={y}
+                        width={w}
+                        height={h}
+                        fill="none"
+                        stroke={active ? '#4f8ff7' : '#868e96'}
+                        strokeWidth={active ? 2 : 1}
+                      />
+                      <rect
+                        x={guides.bleed.x * view.scale + view.offsetX}
+                        y={guides.bleed.y * view.scale + view.offsetY}
+                        width={guides.bleed.width * view.scale}
+                        height={guides.bleed.height * view.scale}
+                        fill="none"
+                        stroke="#e03131"
+                        strokeDasharray="4 3"
+                        strokeWidth={0.75}
+                      />
+                      {board.videoSafeAreas && (
+                        <>
+                          <rect
+                            x={guides.actionSafe.x * view.scale + view.offsetX}
+                            y={guides.actionSafe.y * view.scale + view.offsetY}
+                            width={guides.actionSafe.width * view.scale}
+                            height={guides.actionSafe.height * view.scale}
+                            fill="none"
+                            stroke="#2f9e44"
+                            strokeWidth={0.75}
+                          />
+                          <rect
+                            x={guides.titleSafe.x * view.scale + view.offsetX}
+                            y={guides.titleSafe.y * view.scale + view.offsetY}
+                            width={guides.titleSafe.width * view.scale}
+                            height={guides.titleSafe.height * view.scale}
+                            fill="none"
+                            stroke="#f08c00"
+                            strokeWidth={0.75}
+                          />
+                        </>
+                      )}
+                      {board.showCenterMark && (
+                        <>
+                          <line
+                            x1={x + w / 2 - 8}
+                            x2={x + w / 2 + 8}
+                            y1={y + h / 2}
+                            y2={y + h / 2}
+                            stroke="#868e96"
+                          />
+                          <line
+                            x1={x + w / 2}
+                            x2={x + w / 2}
+                            y1={y + h / 2 - 8}
+                            y2={y + h / 2 + 8}
+                            stroke="#868e96"
+                          />
+                        </>
+                      )}
+                      {board.showCrossHairs && (
+                        <>
+                          <line
+                            x1={x + w / 2}
+                            x2={x + w / 2}
+                            y1={y}
+                            y2={y + h}
+                            stroke="#adb5bd"
+                            strokeDasharray="3 3"
+                          />
+                          <line
+                            x1={x}
+                            x2={x + w}
+                            y1={y + h / 2}
+                            y2={y + h / 2}
+                            stroke="#adb5bd"
+                            strokeDasharray="3 3"
+                          />
+                        </>
+                      )}
+                      {doc.viewPrefs.showArtboardNames && (
+                        <text
+                          x={x}
+                          y={Math.max(12, y - 4)}
+                          fontSize={11}
+                          fill={active ? '#4f8ff7' : '#868e96'}
+                        >
+                          {index + 1} · {board.name}
+                        </text>
+                      )}
+                    </g>
+                  );
+                })}
                 {doc.perspective.visible &&
                   perspectiveGridLines(doc.perspective, doc.artboards[0]).map((line, i) => (
                     <line
@@ -1241,7 +1464,7 @@ export function IllustratorPanel() {
                   ),
                 )}
               </svg>
-            )}
+            }
           </div>
         </div>
       </div>
@@ -1397,35 +1620,33 @@ export function IllustratorPanel() {
             )}
           </div>
         ) : (
-          <div className="min-h-0 flex-1 overflow-auto p-1">
-            {[...doc.nodes].reverse().map((node) => (
-              <button
-                key={node.id}
-                type="button"
-                className={cn(
-                  'flex w-full items-center justify-between rounded px-2 py-1 text-left text-sm',
-                  selectedIds.includes(node.id) && 'bg-accent',
-                )}
-                onClick={(event) => {
-                  if (event.shiftKey) {
-                    setSelectedIds((ids) =>
-                      ids.includes(node.id)
-                        ? ids.filter((id) => id !== node.id)
-                        : [...ids, node.id],
-                    );
-                    setSelectedId(node.id);
-                  } else selectOnly(node.id);
-                }}
-              >
-                <span className="truncate">{node.name}</span>
-                <span className="text-xs text-muted-foreground">{node.kind}</span>
-              </button>
-            ))}
-            {doc.nodes.length === 0 && (
-              <p className="p-2 text-sm text-muted-foreground">
-                Draw with the shape or pen tools, or import an SVG.
-              </p>
-            )}
+          <div className="min-h-0 flex-1 overflow-auto">
+            <StructurePanel
+              doc={doc}
+              selection={selection}
+              selectedIds={selectedIds}
+              onDoc={commit}
+              onSelect={(id, shift) => {
+                if (!id) return selectOnly(null);
+                if (shift) {
+                  setSelectedIds((ids) =>
+                    ids.includes(id) ? ids.filter((x) => x !== id) : [...ids, id],
+                  );
+                  setSelectedId(id);
+                } else selectOnly(id);
+              }}
+              onStatus={setStatus}
+              onZoom={(mode) => {
+                const canvas = canvasRef.current;
+                const viewport = {
+                  width: canvas?.clientWidth ?? 900,
+                  height: canvas?.clientHeight ?? 600,
+                };
+                if (mode === 'actual') setView((v) => ({ ...v, scale: 1 }));
+                else if (mode === 'fit-all') setView(zoomToFit(allArtboardsBounds(doc), viewport));
+                else setView(zoomToFit(activeArtboard(doc), viewport));
+              }}
+            />
           </div>
         )}
         <div className="border-t p-2 text-xs text-muted-foreground">

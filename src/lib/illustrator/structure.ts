@@ -64,11 +64,12 @@ export function boundsOf(nodes: VectorNode[]): Rect | null {
   if (boxes.length === 0) return null;
   const x = Math.min(...boxes.map((b) => b.x));
   const y = Math.min(...boxes.map((b) => b.y));
+  const round3 = (v: number) => Math.round(v * 1000) / 1000;
   return {
-    x,
-    y,
-    width: Math.max(...boxes.map((b) => b.x + b.width)) - x,
-    height: Math.max(...boxes.map((b) => b.y + b.height)) - y,
+    x: round3(x),
+    y: round3(y),
+    width: round3(Math.max(...boxes.map((b) => b.x + b.width)) - x),
+    height: round3(Math.max(...boxes.map((b) => b.y + b.height)) - y),
   };
 }
 /** Top-level nodes whose centre lies on the board (its artwork). */
@@ -77,7 +78,9 @@ export function nodesOnArtboard(doc: VectorDocument, board: Artboard): VectorNod
     const b = nodeBounds(node);
     const cx = b.x + b.width / 2;
     const cy = b.y + b.height / 2;
-    return cx >= board.x && cx <= board.x + board.width && cy >= board.y && cy <= board.y + board.height;
+    return (
+      cx >= board.x && cx <= board.x + board.width && cy >= board.y && cy <= board.y + board.height
+    );
   });
 }
 export const activeArtboard = (doc: VectorDocument): Artboard =>
@@ -175,7 +178,8 @@ export function updateArtboard(
     board.height = Math.max(1, (board.width * old.height) / old.width);
   if (constrainProportions && fields.height !== undefined && fields.width === undefined)
     board.width = Math.max(1, (board.height * old.width) / old.height);
-  if (fields.x === undefined) board.x = old.x + ((referencePoint % 3) / 2) * (old.width - board.width);
+  if (fields.x === undefined)
+    board.x = old.x + ((referencePoint % 3) / 2) * (old.width - board.width);
   if (fields.y === undefined)
     board.y = old.y + (Math.floor(referencePoint / 3) / 2) * (old.height - board.height);
   return next;
@@ -229,7 +233,13 @@ export function rearrangeArtboards(
       x: origin.x + (index % columns) * cellW,
       y: origin.y + Math.floor(index / columns) * cellH,
     };
-    next = moveArtboard(next, board.id, target.x - board.x, target.y - board.y, options.moveArtwork ?? true);
+    next = moveArtboard(
+      next,
+      board.id,
+      target.x - board.x,
+      target.y - board.y,
+      options.moveArtwork ?? true,
+    );
   });
   return next;
 }
@@ -247,7 +257,7 @@ export function fitArtboardToArtwork(
 }
 export function convertRectangleToArtboard(doc: VectorDocument, nodeId: string): VectorDocument {
   const node = doc.nodes.find((n) => n.id === nodeId && n.kind === 'shape' && n.shape === 'rect');
-  if (!node || node.kind !== 'shape' || doc.artboards.length >= MAX_ARTBOARDS) return doc;
+  if (node?.kind !== 'shape' || doc.artboards.length >= MAX_ARTBOARDS) return doc;
   const next = cloneDoc(doc);
   next.nodes = next.nodes.filter((n) => n.id !== nodeId);
   const board: Artboard = {
@@ -319,7 +329,11 @@ export function pasteOnAllArtboards(doc: VectorDocument, nodeIds: string[]): Vec
 export function snapArtboard(
   board: Rect,
   others: Rect[],
-  options: { guides?: { orientation: 'horizontal' | 'vertical'; position: number }[]; grid?: number; threshold?: number } = {},
+  options: {
+    guides?: { orientation: 'horizontal' | 'vertical'; position: number }[];
+    grid?: number;
+    threshold?: number;
+  } = {},
 ): Rect {
   const threshold = options.threshold ?? 6;
   const xs = others.flatMap((o) => [o.x, o.x + o.width]);
@@ -384,19 +398,25 @@ export const allArtboardsBounds = (doc: VectorDocument): Rect => ({
   x: Math.min(...doc.artboards.map((b) => b.x)),
   y: Math.min(...doc.artboards.map((b) => b.y)),
   width:
-    Math.max(...doc.artboards.map((b) => b.x + b.width)) - Math.min(...doc.artboards.map((b) => b.x)),
+    Math.max(...doc.artboards.map((b) => b.x + b.width)) -
+    Math.min(...doc.artboards.map((b) => b.x)),
   height:
-    Math.max(...doc.artboards.map((b) => b.y + b.height)) - Math.min(...doc.artboards.map((b) => b.y)),
+    Math.max(...doc.artboards.map((b) => b.y + b.height)) -
+    Math.min(...doc.artboards.map((b) => b.y)),
 });
 /** Boards intersecting the visible canvas rect (virtualised rendering). */
 export const visibleArtboards = (doc: VectorDocument, view: Rect): Artboard[] =>
   doc.artboards.filter(
     (b) =>
-      b.x < view.x + view.width && b.x + b.width > view.x && b.y < view.y + view.height && b.y + b.height > view.y,
+      b.x < view.x + view.width &&
+      b.x + b.width > view.x &&
+      b.y < view.y + view.height &&
+      b.y + b.height > view.y,
   );
 /** Trim/bleed/slug/video-safe rects + centre/cross-hair lines for a board. */
 export function artboardGuides(doc: VectorDocument, board: Artboard) {
-  const bleed = board.bleed ?? Math.max(doc.bleed.top, doc.bleed.right, doc.bleed.bottom, doc.bleed.left);
+  const bleed =
+    board.bleed ?? Math.max(doc.bleed.top, doc.bleed.right, doc.bleed.bottom, doc.bleed.left);
   const slug = board.slug ?? 0;
   const inset = (amount: number): Rect => ({
     x: board.x - amount,
@@ -510,7 +530,11 @@ export function duplicateLayer(doc: VectorDocument, id: string): VectorDocument 
   const source = layerById(doc, id);
   if (!source) return doc;
   const next = cloneDoc(doc);
-  const copy: LayerDef = { ...structuredClone(source), id: newId('layer'), name: `${source.name} copy` };
+  const copy: LayerDef = {
+    ...structuredClone(source),
+    id: newId('layer'),
+    name: `${source.name} copy`,
+  };
   next.layers.splice(next.layers.findIndex((l) => l.id === id) + 1, 0, copy);
   for (const node of layerNodes(doc, id)) {
     const cloned = cloneNodeWithNewIds(node);
@@ -561,7 +585,10 @@ export function mergeLayers(doc: VectorDocument, ids: string[]): VectorDocument 
   return next;
 }
 export const flattenArtwork = (doc: VectorDocument): VectorDocument =>
-  mergeLayers(doc, doc.layers.map((l) => l.id));
+  mergeLayers(
+    doc,
+    doc.layers.map((l) => l.id),
+  );
 /** Alt-click eye / lock: isolate one layer, restore by toggling again. */
 export function isolateLayerVisibility(doc: VectorDocument, id: string): VectorDocument {
   const othersVisible = doc.layers.some((l) => l.id !== id && l.visible);
@@ -581,7 +608,11 @@ export function collectInNewLayer(doc: VectorDocument, nodeIds: string[]): Vecto
   const withLayer = createLayer(doc, { name: 'Collected artwork' });
   return sendToLayer(withLayer, nodeIds, withLayer.activeLayerId);
 }
-export function sendToLayer(doc: VectorDocument, nodeIds: string[], layerId: string): VectorDocument {
+export function sendToLayer(
+  doc: VectorDocument,
+  nodeIds: string[],
+  layerId: string,
+): VectorDocument {
   if (!layerById(doc, layerId)) return doc;
   const next = cloneDoc(doc);
   next.nodes = next.nodes.map((n) => (nodeIds.includes(n.id) ? { ...n, layerId } : n));
@@ -655,7 +686,7 @@ export function groupNodes(doc: VectorDocument, nodeIds: string[]): VectorDocume
 }
 export function ungroupNode(doc: VectorDocument, nodeId: string): VectorDocument {
   const group = doc.nodes.find((n) => n.id === nodeId && n.kind === 'group');
-  if (!group || group.kind !== 'group') return doc;
+  if (group?.kind !== 'group') return doc;
   const next = cloneDoc(doc);
   const index = next.nodes.findIndex((n) => n.id === nodeId);
   const children = structuredClone(group.children).map((child) => ({
@@ -726,8 +757,7 @@ export function pasteNodes(
   const nodeIds: string[] = [];
   for (const node of nodes) {
     const copy = cloneNodeWithNewIds(node);
-    copy.layerId =
-      (node.layerId ? layerMap.get(node.layerId) : undefined) ?? next.activeLayerId;
+    copy.layerId = (node.layerId ? layerMap.get(node.layerId) : undefined) ?? next.activeLayerId;
     nodeIds.push(copy.id);
     next.nodes.push(copy);
   }

@@ -374,14 +374,13 @@ export const illustratorStructureProcedures = {
       z.object({
         document: documentInput,
         nodes: z.array(jsonObjectWithinBytes(4 * 1024 * 1024)).max(1000),
-        sourceLayers: z.array(jsonObjectWithinBytes(64 * 1024)).max(500).default([]),
+        sourceLayers: z
+          .array(jsonObjectWithinBytes(64 * 1024))
+          .max(500)
+          .default([]),
       }),
     )
     .mutation(({ input }) =>
-      pasteNodes(
-        doc(input),
-        input.nodes as unknown as VectorNode[],
-        input.sourceLayers as never,
-      ),
+      pasteNodes(doc(input), input.nodes as unknown as VectorNode[], input.sourceLayers as never),
     ),
 };

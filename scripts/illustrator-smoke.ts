@@ -1064,5 +1064,37 @@ check(
 );
 check('slices from guides', slicesFromGuides(slice7Doc).length >= 1);
 
+// Slice 10: artboards + layers structure.
+const structure = await import('../src/lib/illustrator/structure');
+const { illustratorStructureProcedures } = await import('../src/server/illustrator-structure');
+check(
+  'slice-10 procedures present for MCP projection',
+  'artboards' in illustratorStructureProcedures &&
+    'createArtboard' in illustratorStructureProcedures &&
+    'rearrangeArtboards' in illustratorStructureProcedures &&
+    'pasteOnAllArtboards' in illustratorStructureProcedures &&
+    'layers' in illustratorStructureProcedures &&
+    'createLayer' in illustratorStructureProcedures &&
+    'releaseToLayers' in illustratorStructureProcedures &&
+    'layerComp' in illustratorStructureProcedures &&
+    'pasteNodes' in illustratorStructureProcedures,
+);
+const structureDoc10 = structure.createArtboard(slice7Doc, { preset: 'A4' });
+check(
+  'artboard preset created',
+  structureDoc10.artboards.length === slice7Doc.artboards.length + 1,
+);
+check('artboard range parse', structure.parseArtboardRange('1,3-4', 5).join(',') === '0,2,3');
+const layered10 = structure.createLayer(structureDoc10, { name: 'Smoke layer' });
+check(
+  'layer created + tree',
+  structure.layerTree(layered10).some((row) => row.layer.name === 'Smoke layer'),
+);
+check(
+  'release to layers sequence',
+  structure.releaseToLayers(slice7Doc, slice7Doc.activeLayerId, 'sequence').layers.length >
+    slice7Doc.layers.length,
+);
+
 if (failures) process.exit(1);
 console.log('illustrator smoke: all ok');
