@@ -1386,13 +1386,7 @@ export const THEME_VARIABLES: ThemeVariable[] = [
   // match colours. Profiles ship exact values (VS Code
   // ship exact values (VS Code searchEditor.findMatch* /
   // editor.findMatch* as colour-layer data).
-  color(
-    'Search',
-    'search-match-background',
-    'Search match background',
-    '#ea5c0055',
-    '#f8c9ab',
-  ),
+  color('Search', 'search-match-background', 'Search match background', '#ea5c0055', '#f8c9ab'),
   color('Search', 'search-match-border', 'Search match border', '#ea5c00', '#ea5c00'),
   color(
     'Search',
@@ -1415,20 +1409,8 @@ export const THEME_VARIABLES: ThemeVariable[] = [
     'var(--muted-foreground)',
     'var(--muted-foreground)',
   ),
-  color(
-    'Search',
-    'editor-find-match-background',
-    'Editor find match',
-    '#515c6a',
-    '#a8ac94',
-  ),
-  color(
-    'Search',
-    'editor-find-match-border',
-    'Editor find match border',
-    '#ea5c00',
-    '#ea5c00',
-  ),
+  color('Search', 'editor-find-match-background', 'Editor find match', '#515c6a', '#a8ac94'),
+  color('Search', 'editor-find-match-border', 'Editor find match border', '#ea5c00', '#ea5c00'),
   color(
     'Search',
     'editor-find-match-highlight-background',
@@ -1516,6 +1498,66 @@ export const THEME_VARIABLES: ThemeVariable[] = [
   num('Editor', 'editor-minimap-scale', 'Minimap scale', '1', 0.5, 3, 0.1),
   num('Editor', 'editor-minimap-max-column', 'Minimap max column (width)', '120', 40, 240, 4),
   num('Editor', 'editor-minimap-opacity', 'Minimap opacity', '0.75', 0, 1, 0.05),
+  // Breadcrumb bar (§T): EditorBreadcrumbs geometry/colours. Defaults
+  // reproduce the stock slim bar; VS Code ships 22px/13px as data.
+  length('Editor', 'breadcrumb-height', 'Breadcrumb height', '20px', 0, 48, 1),
+  length('Editor', 'breadcrumb-padding-x', 'Breadcrumb inline padding', '8px', 0, 32, 1),
+  length('Editor', 'breadcrumb-gap', 'Breadcrumb gap', '2px', 0, 16, 0.5),
+  {
+    group: 'Editor',
+    name: '--breadcrumb-font',
+    label: 'Breadcrumb font',
+    type: 'text',
+    dark: 'inherit',
+    light: 'inherit',
+  },
+  length('Editor', 'breadcrumb-font-size', 'Breadcrumb font size', '12px', 9, 20, 0.5),
+  num('Editor', 'breadcrumb-font-weight', 'Breadcrumb font weight', '400', 100, 900, 100),
+  color(
+    'Editor',
+    'breadcrumb-foreground',
+    'Breadcrumb foreground',
+    'var(--muted-foreground)',
+    'var(--muted-foreground)',
+  ),
+  color(
+    'Editor',
+    'breadcrumb-active-foreground',
+    'Breadcrumb active foreground',
+    'var(--foreground)',
+    'var(--foreground)',
+  ),
+  color(
+    'Editor',
+    'breadcrumb-separator-color',
+    'Breadcrumb separator colour',
+    'var(--breadcrumb-foreground)',
+    'var(--breadcrumb-foreground)',
+  ),
+  length('Editor', 'breadcrumb-separator-size', 'Breadcrumb separator size', '12px', 8, 24, 1),
+  color(
+    'Editor',
+    'breadcrumb-hover-background',
+    'Breadcrumb hover background',
+    'var(--accent)',
+    'var(--accent)',
+  ),
+  color(
+    'Editor',
+    'breadcrumb-hover-foreground',
+    'Breadcrumb hover foreground',
+    'var(--accent-foreground)',
+    'var(--accent-foreground)',
+  ),
+  length('Editor', 'breadcrumb-item-padding-x', 'Breadcrumb item padding', '4px', 0, 16, 1),
+  {
+    group: 'Editor',
+    name: '--breadcrumb-item-radius',
+    label: 'Breadcrumb item radius',
+    type: 'text',
+    dark: 'var(--radius-sm)',
+    light: 'var(--radius-sm)',
+  },
 
   // --- Terminal (xterm) ------------------------------------------------------
   color('Terminal', 'terminal-background', 'Terminal background', '#0a0a0a', '#ffffff'),
@@ -1655,16 +1697,7 @@ export const THEME_VARIABLES: ThemeVariable[] = [
     dark: 'none',
     light: 'none',
   },
-  length(
-    'Shell',
-    'window-title-max-width',
-    'Window title max width',
-    '32rem',
-    4,
-    64,
-    0.5,
-    'rem',
-  ),
+  length('Shell', 'window-title-max-width', 'Window title max width', '32rem', 4, 64, 0.5, 'rem'),
   num('Shell', 'window-title-opacity', 'Window title opacity', '1', 0, 1, 0.05),
   length(
     'Shell',
