@@ -1589,3 +1589,13 @@ Older entries: `docs/maintenance-log-archive.md`.
   missing Slovak `music.*` statistics/history keys (orphaned Slovak
   duplicate block removed from `cs`), translated slide/sheet
   English leakage in CS/SK; 818 keys per locale, unit tests 3/3.
+- 2026-12-27 document styles slice (§2 Styles): built-in Quick Styles
+  catalogue as data (`src/lib/document/styles.ts`: paragraph + character
+  styles, based-on/next, recommended/quick flags), `styleId` paragraph
+  attr + `characterStyle` mark with direct formatting layered on top,
+  Style toolbar gallery, Styles sidebar pane (preview,
+  recommended/all/in-use), Word style shortcuts, Enter next-style,
+  clear style, select-all-instances highlight; Typst serializer emits
+  named `#dockflow-style-<id>` functions defined once per document and
+  the parser round-trips them. Unit tests 12/12 + typst compile
+  verified. Parity 47→53 checked / 736 remain.

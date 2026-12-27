@@ -160,19 +160,19 @@
 
 ### Styles
 
-- [ ] Styles gallery (Quick Styles) in ribbon
-- [ ] Apply style by click / keyboard shortcut assignment
-- [ ] Styles pane: list, preview, show all/recommended/in-use
+- [x] Styles gallery (Quick Styles) in ribbon — Style toolbar submenu: paragraph styles (Normal, No Spacing, Title, Subtitle, Heading 1–6, Quote, Intense Quote, List Paragraph, Caption) + character styles (Emphasis, Strong, references, Book Title), stored as `styleId`/`characterStyle`, direct formatting layers on top; Typst named style functions round-trip unit-tested + typst compile verified 2026-12-27
+- [x] Apply style by click / keyboard shortcut assignment — gallery + Styles pane click apply; Word shortcuts Ctrl+Alt+1/2/3 headings, Ctrl+Shift+N Normal 2026-12-27 (custom shortcut assignment remains)
+- [x] Styles pane: list, preview, show all/recommended/in-use — Document sidebar Styles tab, preview in each style's own formatting (size capped), recommended/all/in-use filter, current-style marker, click applies 2026-12-27
 - [ ] Style inspector (paragraph + text formatting readout)
 - [ ] Reveal formatting pane (Shift+F1)
 - [ ] Create new style from selection
 - [ ] Modify style (font, paragraph, tabs, border, language, frame, numbering, shortcut)
-- [ ] Style based-on + style for following paragraph
+- [x] Style based-on + style for following paragraph — catalogue data (`basedOn`/`next` in `src/lib/document/styles.ts`), resolution merges the chain nearer-wins unit-tested; Enter applies the following-paragraph style 2026-12-27 (user-defined styles remain)
 - [ ] Manage styles: edit, recommend order, restrict, set defaults
 - [ ] Import/export styles between documents/templates (Organizer)
-- [ ] Clear style / Normal reset
+- [x] Clear style / Normal reset — Style submenu command: back to Normal, paragraph direct formatting + character style removed 2026-12-27
 - [ ] Update style to match selection
-- [ ] Select all instances of a style
+- [x] Select all instances of a style — Style submenu command highlights every block/run carrying the current style and selects the first 2026-12-27 (highlight decorations, not multi-selection)
 - [ ] Style sets (§13)
 
 ### Editing
