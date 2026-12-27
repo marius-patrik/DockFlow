@@ -161,17 +161,17 @@
 - [x] Notification list (unread/participating filters, reason, subject) — slice 1
 - [x] Click routes in-app to issue/PR/repo — slice 1
 - [x] Mark thread read, mark all read — slice 1
-- [ ] Mark done, save, unsubscribe thread
-- [ ] Notification settings (watching, participating, custom)
-- [ ] Unread badge in shell (pinned app/status bar), polling/refresh
-- [ ] Group by repo/date, search notifications
+- [x] Mark done, save, unsubscribe thread — slice 9 (done/unsubscribe API; save is local, no GitHub endpoint)
+- [x] Notification settings (watching, participating, custom) — slice 9 (per-repo watch level watching/participating/ignored)
+- [x] Unread badge in shell (pinned app/status bar), polling/refresh — slice 9 (pinned-app badge + notifications button, 60s poll)
+- [x] Group by repo/date, search notifications — slice 9
 
 ## 10. Search
 
 - [x] Repository + issue/PR search (search API) — slice 1 (server; omnibar)
-- [ ] Global search UI with type tabs (code/repos/issues/PRs/users/orgs/commits/discussions)
-- [ ] Search syntax help, qualifiers, saved searches
-- [ ] Code search results with path/repo context, jump to file/line
+- [x] Global search UI with type tabs (code/repos/issues/PRs/users/orgs/commits/discussions) — slice 9
+- [x] Search syntax help, qualifiers, saved searches — slice 9 (saved searches local)
+- [ ] Code search results with path/repo context, jump to file/line — path/repo/fragments + jump to file slice 9; jump to line pending (file view has no line param)
 
 ## 11. Gists
 

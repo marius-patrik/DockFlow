@@ -855,3 +855,14 @@ Older entries: `docs/maintenance-log-archive.md`.
   (clone URLs, languages bar, contributors, community checklist),
   Files-tab code search + create/upload (drag-drop). Based on
   unmerged slice 7. Live GitHub data not exercised (no test token).
+
+- 2026-12-27 Repository slice 9 (based on unmerged slice 8): global
+  search UI with type tabs (code/repos/issues/PRs/users/orgs/commits/
+  discussions via `githubGlobalSearch`, sort, qualifier syntax help,
+  saved searches in localStorage) and notifications inbox completion
+  (mark done, save locally, unsubscribe thread, group by repo/date,
+  search, per-repo watch level watching/participating/ignored, unread
+  badge on pinned GitHub app + notifications button with 60s polling).
+  Notifications extracted from thread-detail into
+  `search-notifications.tsx`. Parity 109→115/176. Live GitHub data not
+  exercised (no test token).

@@ -321,5 +321,35 @@ check(
   ),
 );
 
+check(
+  'slice 9 search/notifications procedures wired',
+  await Promise.all(
+    [
+      '../src/server/github-search-notifications.ts',
+      '../src/server/trpc.ts',
+      '../src/components/github/search-notifications.tsx',
+      '../src/components/PinnedApps.tsx',
+    ].map((path) => Bun.file(new URL(path, import.meta.url)).text()),
+  ).then(
+    ([server, trpc, ui, pinned]) =>
+      [
+        'githubGlobalSearch',
+        'githubUnreadNotificationCount',
+        'githubMarkNotificationDone',
+        'githubDeleteNotificationSubscription',
+        'githubSetRepoSubscription',
+      ].every((name) => server.includes(name)) &&
+      trpc.includes('...githubSearchNotificationsProcedures') &&
+      ui.includes('GlobalSearch') &&
+      ui.includes('RepoWatchSettings') &&
+      pinned.includes('githubUnreadCount'),
+  ),
+);
+check(
+  'search url routes in-app',
+  JSON.stringify(parseGitHubUrl('https://github.com/search?q=label%3Abug&type=issues')) ===
+    JSON.stringify({ kind: 'search', query: 'label:bug', type: 'issues' }),
+);
+
 console.log(`github-smoke: ${passed} passed, ${failed} failed`);
 if (failed) process.exit(1);
