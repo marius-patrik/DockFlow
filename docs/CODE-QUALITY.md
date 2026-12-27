@@ -48,6 +48,12 @@ Baseline 2026-12-27: 149 first-party TS/TSX files, ~55.6k lines
   `src/lib/diagram/` (types, palette, metadata, generate/parse Mermaid,
   layout, fit-groups, templates); original path is a migration barrel.
   Behaviour identical (diagram-model unit tests 12/12).
+- [x] `src/server/browser.ts` (931 → 40) split one function per file into
+  `src/server/browser/` (upstream fetch + SSRF guard, download filename/
+  path helpers, assets, HTTP handler, wisp + WS relay, download-to-
+  workspace, tRPC router); original path is a migration barrel.
+  Behaviour identical (`scripts/browser-smoke.ts` all ok, incl. wisp
+  loopback refusal); `filesOver800Lines` ratchet 43 → 42.
 
 ## Worst offenders (multi-function / oversized)
 
@@ -61,7 +67,6 @@ Baseline 2026-12-27: 149 first-party TS/TSX files, ~55.6k lines
 | `src/panels/DocumentPanel.tsx` | 1739 | 2 | Extract modes (wysiwyg/source/pdf) into `components/document/*`. |
 | `src/panels/KeychainPanel.tsx` | 1521 | 1 | Extract item list/detail/dialogs into `components/keychain/*`. |
 | `src/panels/BrowserPanel.tsx` | 1224 | 2 | Extract address bar, tab strip, devtools into `components/browser/*`. |
-| `src/server/browser.ts` | 1031 | 13 | Split fetch/wisp/downloads/assets into named files. |
 | `src/lib/theme.ts` | 778 | 10 | Registry exception for variables; split apply/parse/presets functions out. |
 | `src/components/AnimatedIcon.tsx` | 272 | 55 | Icon registry exception; consider generated index. |
 | `src/i18n/index.ts` | 1467 | 0 | Locale data exception; split per language when touched. |
@@ -82,8 +87,8 @@ consider raising to error.
 
 1. Leaf libs with few importers (`color/` done; next `browser-url.ts`,
    `keychain-otp.ts`, `document-pdf.ts`) — mechanical, low risk.
-2. Server splits (`db-drivers.ts`, `browser.ts`) — server-processing rule
-   makes these grow; split before Sheet/Slide engines land.
+2. Server splits (`db-drivers.ts`, `browser.ts` done; next `github.ts`,
+   `image-core.ts`, `music.ts`) — server-processing rule makes these grow.
 3. Panel component extraction, one panel per change, verified headlessly.
 4. `layout.ts` last (most importers, actively changing).
 5. Raise Biome warn rules to error per rule as counts reach zero;
