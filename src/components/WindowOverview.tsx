@@ -17,6 +17,7 @@ import {
   restoreMinimizedPanel,
   saveLayoutPreset,
   setDisplayZoneLayout,
+  setWindowFocusMode,
   showScratchpadPanel,
   snapActivePanel,
   snapPanelById,
@@ -24,7 +25,9 @@ import {
   switchWorkspace,
   TILING_LAYOUTS,
   useWindowsMeta,
+  WINDOW_FOCUS_MODES,
   type WindowInfo,
+  windowFocusMode,
   windowIndexAtPoint,
 } from '@/lib/layout';
 import { getSettingsValues } from '@/lib/settings';
@@ -399,6 +402,35 @@ export function WindowOverview() {
               <span className="text-xs text-muted-foreground">
                 {t('windowManager.displayZonesHint', {
                   defaultValue: 'Move window between zones: mod+alt+shift+[ / ]',
+                })}
+              </span>
+            </div>
+            <div className="flex flex-wrap items-center gap-2">
+              <span className="text-sm font-medium">
+                {t('windowManager.focusMode', { defaultValue: 'Window focus' })}
+              </span>
+              {WINDOW_FOCUS_MODES.map((mode) => (
+                <button
+                  key={mode.id}
+                  type="button"
+                  data-window-focus-mode={mode.id}
+                  aria-pressed={windowFocusMode() === mode.id}
+                  className={
+                    windowFocusMode() === mode.id
+                      ? 'rounded-[var(--menu-item-radius)] border border-ring bg-accent px-3 py-1.5 text-sm'
+                      : 'rounded-[var(--menu-item-radius)] border border-border px-3 py-1.5 text-sm'
+                  }
+                  onClick={() => {
+                    setWindowFocusMode(mode.id);
+                    setWindows(listWindows());
+                  }}
+                >
+                  {t(`windowManager.focusMode_${mode.id}`, { defaultValue: mode.label })}
+                </button>
+              ))}
+              <span className="text-xs text-muted-foreground">
+                {t('windowManager.focusHistoryHint', {
+                  defaultValue: 'Focus history: mod+alt+, / .',
                 })}
               </span>
             </div>

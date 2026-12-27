@@ -99,6 +99,8 @@ import {
   movePanelToAdjacentWorkspace,
   movePanelToWorkspace,
   pictureInPicturePanelById,
+  cycleWindowFocusModeSetting,
+  navigateFocusHistory,
   resizeActiveWindow,
   setWindowRule,
   snapActivePanel,
@@ -1025,6 +1027,27 @@ function DockflowShell() {
           const id = useAppStore.getState().activePanelId;
           if (id) removePanelFromScratchpad(id);
         },
+      }),
+      registerCommand({
+        id: 'window.focus-back',
+        label: 'Focus previous window (history)',
+        category: 'Window',
+        defaultBinding: 'mod+alt+,',
+        handler: () => navigateFocusHistory(-1),
+      }),
+      registerCommand({
+        id: 'window.focus-forward',
+        label: 'Focus next window (history)',
+        category: 'Window',
+        defaultBinding: 'mod+alt+.',
+        handler: () => navigateFocusHistory(1),
+      }),
+      registerCommand({
+        id: 'window.cycle-focus-mode',
+        label: 'Cycle window focus mode',
+        category: 'Window',
+        defaultBinding: '',
+        handler: () => cycleWindowFocusModeSetting(),
       }),
       registerCommand({
         id: 'window.arrange-floating-grid',
