@@ -390,20 +390,29 @@
 
 ### Arrange
 
-- [ ] Position object (with text wrapping presets, more layout options)
-- [ ] Wrap text: in line, square, tight, through, top and bottom, behind, in front
-- [ ] Wrap points editing; wrap side (both/left/right/largest)
-- [ ] Distance from text (top/bottom/left/right)
-- [ ] Bring forward / bring to front; send backward / send to back
-- [ ] Selection pane z-order (§2)
-- [ ] Align objects: left/center/right/top/middle/bottom, align to page/margin/selected
-- [ ] Distribute horizontally / vertically
-- [ ] Group / ungroup / regroup objects
-- [ ] Rotate: presets, flip horizontal/vertical, more rotation options (angle)
-- [ ] Object size: height/width numeric, lock aspect, relative to page/margin
-- [ ] Anchor object to paragraph; move with text; lock anchor
-- [ ] Layout Options floating button on object selection
-- [ ] Table / picture / shape / textbox arrange parity (shared engine)
+> Landed 2026-12-27 (`docs/plans/document-arrange.md`): shared
+> `ObjectArrange` engine (`src/lib/document/arrange.ts`) on every object
+> kind, Arrange section in the Layout bar, Selection pane, floating
+> Layout Options button, `document.arrange.*` auto-MCP, Typst
+> float/place export + marker round-trip; unit tests 10/10. Honest
+> partials: behind/front exact page placement resolves on export,
+> tight/through contour is editor shape-outside (Typst float box),
+> grouped objects keep individual anchors until §12 sections.
+
+- [x] Position object (with text wrapping presets, more layout options)
+- [x] Wrap text: in line, square, tight, through, top and bottom, behind, in front
+- [x] Wrap points editing; wrap side (both/left/right/largest)
+- [x] Distance from text (top/bottom/left/right)
+- [x] Bring forward / bring to front; send backward / send to back
+- [x] Selection pane z-order (§2)
+- [x] Align objects: left/center/right/top/middle/bottom, align to page/margin/selected
+- [x] Distribute horizontally / vertically
+- [x] Group / ungroup / regroup objects
+- [x] Rotate: presets, flip horizontal/vertical, more rotation options (angle)
+- [x] Object size: height/width numeric, lock aspect, relative to page/margin
+- [x] Anchor object to paragraph; move with text; lock anchor
+- [x] Layout Options floating button on object selection
+- [x] Table / picture / shape / textbox arrange parity (shared engine)
 
 
 ## 7. References

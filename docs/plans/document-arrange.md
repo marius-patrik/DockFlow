@@ -1,6 +1,6 @@
 # Document Layout > Arrange (§6) — plan & contract
 
-Status: building slice (2026-12-27) — §6 Arrange, stacked on the
+Status: landed slice (2026-12-27) — §6 Arrange, stacked on the
 Layout slice (`agent/document-layout`). Parity: `docs/parity/document.md` §6.
 
 ## Scope

@@ -4117,3 +4117,13 @@ Older entries: `docs/maintenance-log-archive.md`.
   `src/lib/document/layout.ts`, Layout bar + Page Setup sub-tabs,
   column breaks, `document.layout.*` auto-MCP, EN/CS/SK. Parity
   160 checked / 631 open. Arrange remains.
+
+- 2026-12-27 Document §6 Arrange slice: shared `ObjectArrange` engine
+  (`src/lib/document/arrange.ts`) — position presets + more layout
+  options, wrap modes/side/points/distance, z-order + Selection pane,
+  align/distribute, group/ungroup/regroup, rotate/flip, numeric +
+  relative size, anchor — as the `arrange` attribute on picture/shape/
+  drawing/chart/SmartArt/table nodes, Arrange section in the Layout
+  bar, floating Layout Options button, `document.arrange.*` auto-MCP,
+  Typst float/place export + marker round-trip, EN/CS/SK. Parity
+  173 checked / 616 open (grep). Stacked on `agent/document-layout`.

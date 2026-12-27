@@ -9,6 +9,12 @@ export const WHATS_NEW: WhatsNewEntry[] = [
   {
     date: '2026-12-27',
     title:
+      'Document Arrange: position presets and more layout options, wrap text (square, tight, through, top and bottom, behind, in front) with wrap points and distance from text, bring forward/send backward, a Selection pane with z-order and visibility, align and distribute, group/ungroup/regroup, rotate and flip, numeric and relative size, and anchor controls — one shared engine for pictures, shapes, drawings, charts, SmartArt, tables and text boxes, with a floating Layout Options button on selection',
+    surface: 'Document → Layout → Arrange',
+  },
+  {
+    date: '2026-12-27',
+    title:
       'Document Layout tab: Page Setup with margins/gutter, orientation and custom paper size, columns (presets, widths, line between), page/column/wrapping breaks, line numbers, hyphenation with manual review, and numeric indent/spacing controls — editor and PDF export follow',
     surface: 'Document → Layout',
   },
