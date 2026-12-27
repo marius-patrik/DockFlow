@@ -25,6 +25,10 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { MusicAnalysisView } from '@/components/music/music-analysis-view';
 import { MusicAutomixView } from '@/components/music/music-automix-view';
+import { MusicCreationView } from '@/components/music/music-creation-view';
+import { MusicDevicesView } from '@/components/music/music-devices-view';
+import { MusicDiscoveryView } from '@/components/music/music-discovery-view';
+import { MusicEnrichmentView } from '@/components/music/music-enrichment-view';
 import {
   type MusicLibrarySection,
   type MusicLibraryTrack,
@@ -33,6 +37,7 @@ import {
 import { MusicMetadataEditor } from '@/components/music/music-metadata-editor';
 import { MusicNowPlayingView } from '@/components/music/music-now-playing';
 import { MusicPlaybackControls } from '@/components/music/music-playback-controls';
+import { MusicPlaylistIoView } from '@/components/music/music-playlist-io-view';
 import { MusicPodcastView, type PlayableEpisode } from '@/components/music/music-podcast-view';
 import { MusicPlaylistView, MusicQueueView } from '@/components/music/music-queue-playlist-views';
 import { MusicRadioView, type PlayableStation } from '@/components/music/music-radio-view';
@@ -40,7 +45,9 @@ import {
   MusicSmartPlaylistBuilder,
   MusicSmartPlaylistTemplates,
 } from '@/components/music/music-smart-playlist';
+import { MusicSocialView } from '@/components/music/music-social-view';
 import { MusicStatsView } from '@/components/music/music-stats-view';
+import { useMusicDevices } from '@/components/music/use-music-devices';
 import { PanelSidebar } from '@/components/PanelSidebar';
 import { SignInRequired } from '@/components/PanelStates';
 import { toast } from '@/components/ui/toast';
@@ -75,6 +82,7 @@ interface Playable {
   stationId?: number;
   episodeId?: number;
   resumeSec?: number;
+  autoplay?: boolean;
   live?: boolean;
   title: string;
   artist: string;
@@ -120,6 +128,12 @@ export function MusicPanel() {
     | 'podcasts'
     | 'analysis'
     | 'automix'
+    | 'creation'
+    | 'playlistTools'
+    | 'discover'
+    | 'enrichment'
+    | 'social'
+    | 'devices'
     | 'now'
     | MusicLibrarySection
     | number
@@ -341,6 +355,7 @@ export function MusicPanel() {
       requestAnimationFrame(() => {
         ensureGraph();
         void graphRef.current?.ctx.resume();
+        if (track.autoplay === false) return;
         void audioRef.current
           ?.play()
           .catch(() => toast.add({ type: 'error', title: 'Playback failed' }));
@@ -377,7 +392,7 @@ export function MusicPanel() {
   });
 
   const playQueueItem = useCallback(
-    (item: MusicQueueItem) => {
+    (item: MusicQueueItem, opts?: { resumeSec?: number; autoplay?: boolean }) => {
       const track = item.trackId != null ? libraryById.get(item.trackId) : undefined;
       const url = track?.residency === 'server' ? `/api/music/stream/${track.id}` : item.url;
       if (!url) {
@@ -397,6 +412,8 @@ export function MusicPanel() {
         album: track?.album,
         artworkUrl: item.artworkUrl,
         url,
+        resumeSec: opts?.resumeSec,
+        autoplay: opts?.autoplay,
       });
       return true;
     },
@@ -502,6 +519,95 @@ export function MusicPanel() {
       return { ...current, items };
     });
     toast.add({ type: 'success', title: next ? t('music.playNext') : t('music.addedToQueue') });
+  };
+
+  const transferPlayback = useMutation(trpc.music.transferPlayback.mutationOptions());
+  const musicDevices = useMusicDevices({
+    enabled: Boolean(session),
+    getState: () => ({
+      trackId: nowPlaying?.trackId ?? null,
+      title: nowPlaying?.title ?? '',
+      artist: nowPlaying?.artist ?? '',
+      album: nowPlaying?.album ?? '',
+      artworkUrl: nowPlaying?.artworkUrl ?? null,
+      playing,
+      positionSec: (audioRef.current?.currentTime ?? positionMs / 1000) || 0,
+      durationSec: durationMs / 1000,
+      volume: prefs.volume,
+      muted: prefs.muted,
+      queueLength: queue.items.length,
+      queueIndex: queue.currentIndex,
+      contextLabel: queue.contextLabel,
+      outputLabel: '',
+      outputLatencyMs: (graphRef.current?.ctx.outputLatency ?? 0) * 1000,
+    }),
+    handlers: {
+      play: () => void audioRef.current?.play(),
+      pause: () => audioRef.current?.pause(),
+      toggle,
+      next: () => stepQueue(1),
+      previous: () => stepQueue(-1),
+      seek: (sec) => {
+        if (audioRef.current) audioRef.current.currentTime = sec;
+      },
+      volume: (volume) => setPrefs((current) => ({ ...current, volume, muted: false })),
+      transfer: (command) => {
+        const payload = command.transfer;
+        if (!payload) return;
+        const items = payload.items as MusicQueueItem[];
+        setQueue({
+          items,
+          currentIndex: payload.currentIndex,
+          contextLabel: payload.contextLabel,
+          shuffle: payload.shuffle,
+          repeat: payload.repeat,
+        });
+        setPrefs((current) => ({ ...current, volume: payload.volume, muted: false }));
+        const item = items[payload.currentIndex];
+        if (item) {
+          playQueueItem(item, { resumeSec: payload.positionSec, autoplay: payload.playing });
+          toast.add({ type: 'success', title: t('music.devicesTransferredHere') });
+        }
+      },
+      headphonesRemoved: () => {
+        if (playing) {
+          audioRef.current?.pause();
+          toast.add({ type: 'info', title: t('music.devicesHeadphonesRemoved') });
+        }
+      },
+    },
+  });
+
+  const transferTo = (sourceDeviceId: string, targetDeviceId: string) => {
+    if (queue.items.length === 0) {
+      toast.add({ type: 'error', title: t('music.devicesNothingToTransfer') });
+      return;
+    }
+    transferPlayback.mutate(
+      {
+        fromDeviceId: musicDevices.deviceId,
+        sourceDeviceId,
+        targetDeviceId,
+        queue: {
+          items: queue.items.map((item) => ({
+            trackId: item.trackId ?? null,
+            title: item.title,
+            artist: item.artist,
+            artworkUrl: item.artworkUrl ?? null,
+            url: item.url ?? null,
+            durationMs: item.durationMs ?? null,
+          })),
+          currentIndex: Math.max(0, queue.currentIndex),
+          contextLabel: queue.contextLabel,
+          shuffle: queue.shuffle,
+          repeat: queue.repeat,
+        },
+      },
+      {
+        onSuccess: () => toast.add({ type: 'success', title: t('music.devicesTransferred') }),
+        onError: (error) => toast.add({ type: 'error', title: error.message }),
+      },
+    );
   };
 
   useToolbarContributions('music', {
@@ -731,6 +837,12 @@ export function MusicPanel() {
               'podcasts',
               'analysis',
               'automix',
+              'creation',
+              'playlistTools',
+              'discover',
+              'enrichment',
+              'social',
+              'devices',
               'stats',
             ] as const
           ).map((section) => (
@@ -1108,6 +1220,51 @@ export function MusicPanel() {
                 label,
               )
             }
+          />
+        )}
+        {view === 'creation' && <MusicCreationView />}
+        {view === 'playlistTools' && <MusicPlaylistIoView />}
+        {view === 'discover' && (
+          <MusicDiscoveryView
+            onPlaySet={(trackIds, label) =>
+              playContext(
+                trackIds
+                  .map((id) => libraryById.get(id))
+                  .filter((track) => track !== undefined)
+                  .map(queueItemFor),
+                0,
+                label,
+              )
+            }
+          />
+        )}
+        {view === 'enrichment' && (
+          <MusicEnrichmentView
+            onPlaySet={(trackIds, label) =>
+              playContext(
+                trackIds
+                  .map((id) => libraryById.get(id))
+                  .filter((track) => track !== undefined)
+                  .map(queueItemFor),
+                0,
+                label,
+              )
+            }
+          />
+        )}
+        {view === 'social' && <MusicSocialView />}
+        {view === 'devices' && (
+          <MusicDevicesView
+            deviceId={musicDevices.deviceId}
+            deviceName={musicDevices.deviceName}
+            onRename={musicDevices.setDeviceName}
+            nowTitle={nowPlaying?.title ?? ''}
+            nowArtist={nowPlaying?.artist ?? ''}
+            playing={playing}
+            onLocalToggle={toggle}
+            onLocalNext={() => stepQueue(1)}
+            onLocalPrevious={() => stepQueue(-1)}
+            onTransfer={transferTo}
           />
         )}
         {view === 'stats' && (

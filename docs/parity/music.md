@@ -38,9 +38,9 @@
 - [ ] Import from Explorer panel (send-to Music)
 - [ ] Import from browser downloads / clipboard audio files
 - [ ] Upload audio files from client device to server library (resumable, chunked)
-- [ ] Import M3U/M3U8/PLS/XSPF playlists with relative-path resolution
-- [ ] Import iTunes/Music library XML
-- [ ] Import Spotify/Apple Music playlist exports (CSV/JSON/text tracklists, matched to local files)
+- [x] Import M3U/M3U8/PLS/XSPF playlists with relative-path resolution (slice 14: base-folder resolution, matching report)
+- [x] Import iTunes/Music library XML (slice 14: every embedded playlist imported, master lists skipped)
+- [x] Import Spotify/Apple Music playlist exports (CSV/JSON/text tracklists, matched to local files) (slice 14: ISRC/location/normalised artist-title matching with confidence)
 - [ ] Import from Subsonic/Navidrome server (library mirror)
 - [ ] Import from Jellyfin server (library mirror)
 - [ ] Import from WebDAV share
@@ -318,18 +318,18 @@
 - [ ] Remove/reorder tracks (drag, multi-select)
 - [ ] Playlist folders (nested organisation)
 - [x] Duplicate playlist
-- [ ] Merge playlists
-- [ ] Playlist deduplication tool
-- [ ] Sort playlist by field (permanent reorder with undo)
-- [ ] Filter within playlist
-- [ ] Playlist total duration, track count, size
-- [ ] Export playlist (M3U8, XSPF, CSV, JSON)
-- [ ] Import playlist from file/URL/text tracklist with matching report
+- [x] Merge playlists (slice 14: merge selected into a new playlist, duplicate skipping optional)
+- [x] Playlist deduplication tool (slice 14: keep-first dedupe with removed count)
+- [ ] Sort playlist by field (permanent reorder with undo) (slice 14: permanent sort by title/artist/album/year/duration/rating/BPM/genre; undo pending)
+- [ ] Filter within playlist (slice 14: diacritics-insensitive filter engine in `music-playlist-tools`; playlist-detail UI pending)
+- [x] Playlist total duration, track count, size (slice 14: stats readout with lossless + duplicate counts)
+- [x] Export playlist (M3U8, XSPF, CSV, JSON) (slice 14: plus PLS; smart playlists export their resolved tracks)
+- [ ] Import playlist from file/URL/text tracklist with matching report (slice 14: file + pasted text with preview report; URL fetch pending)
 - [ ] Collaborative playlists (other accounts add/remove, activity log)
 - [ ] Public/private playlist visibility
 - [ ] Playlist sharing link (read-only web view where exposed)
 - [ ] Pin playlist to sidebar/home
-- [ ] Playlist artwork auto-collage
+- [ ] Playlist artwork auto-collage (slice 14: up-to-4 artwork collage in Playlist tools stats; playlist page pending)
 - [ ] Enhance playlist (suggested additions from library, accept/reject)
 - [ ] Playlist radio (endless similar tracks from playlist seed)
 - [ ] Recover deleted playlist (trash, 30 days)
@@ -355,16 +355,16 @@
 
 ## Search & discovery
 
-- [ ] Global search (tracks, albums, artists, playlists, lyrics)
-- [ ] Instant search with typo tolerance and ranking
-- [ ] Search filters (type, genre, year, lossless, source)
-- [ ] Search history and recent searches
+- [ ] Global search (tracks, albums, artists, playlists, lyrics) (slice 15: tracks/albums/artists/playlists in Discover; lyric text is not stored locally, lyric-line search pending)
+- [x] Instant search with typo tolerance and ranking — debounced Discover search, diacritics-folded, edit-distance typo tolerance, field-weighted ranking (slice 15)
+- [x] Search filters (type, genre, year, lossless, source) — `music.globalSearch` type/genre/year-range/lossless/source filters with facets; genre/source/lossless in the Discover UI (slice 15)
+- [x] Search history and recent searches — deduped capped recent-search chips, clearable, persisted locally (slice 15)
 - [ ] Voice search where platform supports
-- [ ] Browse home (quick picks, jump back in, made for you, new releases from sources)
+- [ ] Browse home (quick picks, jump back in, made for you, new releases from sources) (slice 15: quick picks/jump back in/made for you/because-you-listened/new in library; new releases from external sources pending)
 - [ ] Charts from free sources (e.g. ListenBrainz/Last.fm charts, Jamendo)
 - [ ] New releases from followed artists (MusicBrainz/free sources)
-- [ ] Similar artists graph exploration
-- [ ] Audio-feature discovery (tempo/energy/key similarity from local analysis) (slice 12: harmonic-next ranking from analysis; browse surface pending)
+- [x] Similar artists graph exploration — `music.similarArtists` from shared genre + audio-feature centroid distance (slice 15)
+- [x] Audio-feature discovery (tempo/energy/key similarity from local analysis) — `music.audioNeighbours` tempo (half/double folded)/energy/danceability/valence/key neighbours (slice 15)
 - [ ] Sample/cover/original relationship browsing (MusicBrainz relationships)
 - [ ] Concerts/events for followed artists (free listings where available, links out)
 - [ ] Podcast discovery (free RSS directories)
@@ -376,16 +376,16 @@
 
 ## Artist/album enrichment
 
-- [ ] Artist bio, images, discography completeness vs MusicBrainz
-- [ ] Missing-album detection (in discography, not in library)
-- [ ] Follow artist (new-release alerts from free sources)
-- [ ] Artist top tracks from own play counts
-- [ ] Related/similar artists (ListenBrainz/MusicBrainz)
-- [ ] Album credits and liner notes (booklet images)
-- [ ] Release variants grouping (deluxe/remaster/regional)
-- [ ] Explicit/clean version badges
+- [x] Artist bio, images, discography completeness vs MusicBrainz — Enrichment artist page: Wikipedia bio + Wikidata/Commons image, MusicBrainz release-group discography with owned/missing state and completeness % (slice 16)
+- [x] Missing-album detection (in discography, not in library) — variant-suffix-insensitive base-title matching against MusicBrainz release groups (slice 16)
+- [x] Follow artist (new-release alerts from free sources) — follow list (local) + `music.followedNewReleases` MusicBrainz check since follow date, alerts in Enrichment view (slice 16)
+- [x] Artist top tracks from own play counts — `music.artistTopTracks` ranked by plays, favourite/rating tie-break (slice 15)
+- [x] Related/similar artists (ListenBrainz/MusicBrainz) — MusicBrainz artist relations + local similar-artist engine on the artist page; ListenBrainz pending keys (slice 16)
+- [x] Album credits and liner notes (booklet images) — `music.albumCredits`: MusicBrainz artist credit/labels/catalogue/barcode/packaging + Cover Art Archive images incl. booklet/liner scans (slice 16)
+- [x] Release variants grouping (deluxe/remaster/regional) — library albums grouped by base title with variant kind + preferred edition (slice 16)
+- [x] Explicit/clean version badges — from title/album markers, shown on top/popular tracks with library counts (slice 16)
 - [ ] Album review/ratings from free sources where licensed
-- [ ] Track popularity from own stats + scrobble services
+- [ ] Track popularity from own stats + scrobble services (slice 16: own-stats popularity score — log plays + favourite/rating — on artist page + overview; scrobble services pending keys)
 
 ## Podcasts & audiobooks
 
@@ -443,40 +443,40 @@
 - [ ] Year-in-review (Wrapped equivalent, shareable cards) (slice 7: last-year period dashboard + milestones; shareable cards pending)
 - [x] Streaks and milestones
 - [x] Taste profile (genre/artist affinity, audio-feature averages)
-- [ ] Recommendation engine from local history + ListenBrainz similar users
-- [ ] Because-you-listened rows with explanations
+- [ ] Recommendation engine from local history + ListenBrainz similar users (slice 15: local engine — artist/genre affinity, audio-feature centroid fit, favourite/rating, unplayed + recency rotation, explained; ListenBrainz pending keys)
+- [x] Because-you-listened rows with explanations — top-artist rows with per-track reason labels in Discover (slice 15)
 - [ ] Skip-feedback learning (dislike/hide artist/track)
 - [x] Private listening mode (no history/scrobble)
 - [x] Delete history range / reset stats
 
 ## Social & sharing
 
-- [ ] Profile page (public playlists, top artists, recent plays opt-in)
-- [ ] Follow other accounts, activity feed (opt-in)
-- [ ] Share track/album/playlist link
-- [ ] Share with timestamp (start at mm:ss)
-- [ ] Share card image generation (artwork + title)
+- [x] Profile page (public playlists, top artists, recent plays opt-in) — Share & social view: per-account profile page, each surface opt-in, defaults private (slice 17)
+- [x] Follow other accounts, activity feed (opt-in) — follow/unfollow + feed of public shares and opted-in recent plays (slice 17)
+- [x] Share track/album/playlist link — token share links with metadata snapshot, visibility, expiry, revocation; save-to-library copies metadata only (slice 17)
+- [x] Share with timestamp (start at mm:ss) — start-at offset in the link (`t=`) and on the share (slice 17)
+- [x] Share card image generation (artwork + title) — 1200×630 PNG via server SVG + sharp, artwork embedded when fetchable (slice 17)
 - [ ] Collaborative queue / group session (Jam equivalent, host controls)
 - [ ] Listening party (synchronised playback across accounts)
-- [ ] Friend activity sidebar (opt-in, privacy controls)
-- [ ] Comments on shared playlists
-- [ ] Playlist likes/followers
-- [ ] Block/report for shared content
-- [ ] Privacy controls per surface (history, top artists, activity)
+- [ ] Friend activity sidebar (opt-in, privacy controls) (slice 17: activity feed in the Share & social view with per-surface privacy; dedicated sidebar surface pending)
+- [x] Comments on shared playlists — comments on any share, author/owner delete (slice 17)
+- [x] Playlist likes/followers — likes on shares + follower/following counts (slice 17)
+- [x] Block/report for shared content — blocks hide shares/feed both ways and sever follows; share/comment reports stored (slice 17)
+- [x] Privacy controls per surface (history, top artists, activity) — profile/top-artists/recent-plays/public-playlists toggles, all default off (slice 17)
 
 ## Devices & remote control
 
-- [ ] Device list (this browser, Tauri app, other signed-in clients)
-- [ ] Transfer playback between devices (handoff with position)
-- [ ] Remote control another device (play/pause/queue/volume)
-- [ ] Connect-style session (one queue, many controllers)
+- [x] Device list (this browser, Tauri app, other signed-in clients) — Connect registry: every signed-in client heartbeats (name/kind/state), online/offline + now-playing per device in the Devices view (slice 18)
+- [x] Transfer playback between devices (handoff with position) — queue + extrapolated position + volume handed over, source paused, wireless-latency compensation (slice 18)
+- [x] Remote control another device (play/pause/queue/volume) — transport + volume commands queued per device, drained on heartbeat; seek/next/previous via `music.deviceCommand` (slice 18)
+- [x] Connect-style session (one queue, many controllers) — shared persisted queue + per-device command queues; any client or MCP agent controls any device (slice 18)
 - [ ] DLNA/UPnP renderer output (server pushes to LAN device)
 - [ ] Chromecast output where platform allows
 - [ ] AirPlay via OS output picker guidance (Tauri/macOS)
-- [ ] Bluetooth output indication and latency compensation
+- [ ] Bluetooth output indication and latency compensation — partial (slice 18): wireless output labelled when the platform exposes it, output-latency compensation applied on transfer; live output picker remains
 - [ ] Multi-room sync playback (server-coordinated, drift correction)
-- [ ] Headphone detection pause/resume where platform allows
-- [ ] Car mode (large targets, voice-friendly, Android Auto/CarPlay via Tauri mobile later)
+- [ ] Headphone detection pause/resume where platform allows — partial (slice 18): labelled headphone output disappearing mid-playback pauses; resume + unlabelled outputs remain
+- [x] Car mode (large targets, voice-friendly, Android Auto/CarPlay via Tauri mobile later) — large-target transport in the Devices view; voice/Android Auto/CarPlay remain Tauri-mobile work (slice 18)
 
 ## Offline & downloads
 
@@ -513,10 +513,10 @@
 - [x] Key-mix suggestions (harmonic mixing) — `music.harmonicNext` ranks Camelot/BPM/energy-compatible next tracks (slice 12)
 - [x] Setlist builder with energy curve — Automix view: build/peak/flat/cooldown arcs, greedy harmonic ordering, play-as-queue + save-as-playlist (slice 12)
 - [ ] Record mix to file (server/client capture)
-- [ ] Sample/slice a track region to new file
-- [ ] Trim/convert tool (format, fade in/out, normalise) server-side
-- [ ] Ringtone maker (clip export)
-- [ ] Playlist-to-mixtape export (single file with chapters/cue)
+- [x] Sample/slice a track region to new file — Create view + `music.clipExport` kind=sample (≤120s, fades/normalise, optional save to library) (slice 13)
+- [x] Trim/convert tool (format, fade in/out, normalise) server-side — `music.clipExport`/`music.convertTrack`, MP3/M4A/FLAC/OGG/Opus/WAV, loudnorm -14 LUFS (slice 13)
+- [x] Ringtone maker (clip export) — kind=ringtone capped at 40s (slice 13)
+- [x] Playlist-to-mixtape export (single file with chapters/cue) — `music.mixtapeExport`: equal-power crossfades, per-track normalise, embedded chapters (MP3/M4A) + CUE sheet (slice 13)
 
 ## Settings & customisation
 

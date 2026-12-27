@@ -1976,3 +1976,38 @@ Older entries: `docs/maintenance-log-archive.md`.
   Chat/Percy/ACP; Source Control integration box evidenced
   (GitHubSection). Parity 144→152/176. Unit tests 8/8,
   github-smoke slice-17 wiring check.
+
+- 2026-12-27 Music slice 15 (global search + discovery): typo-tolerant
+  ranked library search with filters/facets, recent searches, browse
+  home sections, local explained recommendations, similar artists,
+  artist top tracks, audio-feature neighbours; `music.globalSearch/
+  home/recommendations/similarArtists/artistTopTracks/audioNeighbours`
+  auto-MCP, Discover view, EN/CS/SK. Parity 111→118 checked / 370 open.
+
+- 2026-12-27 Music slice 16 (artist/album enrichment): artist pages
+  (Wikipedia bio, Wikidata/Commons image, MusicBrainz discography
+  completeness + missing albums, related artists), follow-artist
+  new-release alerts, album credits + booklet images (Cover Art
+  Archive), release-variant grouping, explicit/clean badges,
+  own-stats popularity; `music.enrichmentOverview/artistPage/
+  followedNewReleases/albumCredits/releaseVariants/trackPopularity`
+  auto-MCP, Enrichment view, EN/CS/SK. Parity 118→125 checked /
+  363 open.
+
+- 2026-12-27 Music slice 17 (social & sharing): per-surface privacy
+  profile (defaults private), token share links for
+  track/album/playlist with start-at timestamps, visibility, expiry,
+  revocation, save-shared-to-library (metadata only), 1200×630
+  share-card PNGs, follows + activity feed, likes/comments/reports/
+  blocks; `music.social*/createShare/resolveShare/shareCard/
+  activityFeed` etc. auto-MCP, Share & social view, EN/CS/SK, 7 new
+  tables (db:push on merge). Parity 125→134 checked / 354 open.
+
+- 2026-12-27 Music slice 18 (devices & remote control): Connect-style
+  per-account in-memory device registry, 4 s heartbeat presence with
+  extrapolated now-playing, remote transport/volume command queues,
+  queue+position transfer between clients (source paused, wireless
+  latency compensated), rename/forget, car mode, headphone-removal
+  pause where labels are exposed; `music.deviceHeartbeat/devices/
+  deviceCommand/transferPlayback/deviceForget` auto-MCP, Devices
+  view, EN/CS/SK. Parity 134→139 checked / 349 open.

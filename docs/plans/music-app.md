@@ -1,6 +1,99 @@
 # Plan + contract: Music app (Spotify + Apple Music parity, personal files)
 
-Status: slice 12 (automix / harmonic mixing) implemented 2026-12-27:
+Status: slice 18 (devices & remote control) implemented 2026-12-27:
+Connect-style per-account device registry (in-memory; survives panel
+close, not API restart) — every signed-in client heartbeats name/
+kind/playback state every 4 s and drains its remote-command queue;
+Devices view lists online/offline devices with extrapolated
+now-playing position, remote transport + volume, rename/forget, and
+large-target car mode; transfer hands the queue + extrapolated
+position + volume to another device (source paused, wireless-output
+latency compensated); labelled headphone output disappearing
+mid-playback pauses. `music.deviceHeartbeat/devices/deviceCommand/
+transferPlayback/deviceForget` auto-MCP, EN/CS/SK strings. Pure
+logic `src/lib/music-devices.ts`, verified
+`scripts/music-devices-smoke.ts` + unit tests. 5 parity boxes
+flipped (139 checked / 349 open); DLNA/Chromecast/AirPlay outputs
+and multi-room sync remain. Slice 17 (social & sharing) implemented
+2026-12-27:
+per-surface privacy profile (profile page, top artists, recent plays,
+public playlists — all default private), token share links for
+tracks/albums/playlists with start-at timestamps, link/public
+visibility, expiry and revocation, save-shared-to-library (metadata
+copy only, deduped by ISRC/title+artist), 1200×630 share-card PNGs
+(server SVG + sharp, artwork embedded best-effort), follows +
+activity feed (public shares + opted-in plays), likes, comments,
+reports and blocks (sever follows, hide both ways);
+`music.socialProfile/updateSocialProfile/socialDirectory/
+socialProfilePage/followAccount/blockAccount/createShare/myShares/
+revokeShare/resolveShare/likeShare/commentShare/deleteShareComment/
+reportShare/saveSharedToLibrary/shareCard/activityFeed` auto-MCP,
+Share & social panel view, EN/CS/SK strings, 7 new tables
+(db:push on merge). Pure logic `src/lib/music-social.ts`, verified
+`scripts/music-social-smoke.ts` + unit tests. 9 parity boxes flipped
+(134 checked / 354 open); collaborative queue/listening party remain.
+Slice 16 (artist/album enrichment) implemented 2026-12-27:
+artist pages with Wikipedia bio + Wikidata/Commons image, MusicBrainz
+discography completeness + missing-album detection (variant-suffix
+insensitive), follow-artist new-release alerts, related artists
+(MusicBrainz relations + local similar engine), album credits +
+booklet/liner images (MusicBrainz + Cover Art Archive), release-variant
+grouping, explicit/clean badges, own-stats track popularity;
+`music.enrichmentOverview/artistPage/followedNewReleases/albumCredits/
+releaseVariants/trackPopularity` auto-MCP, Enrichment panel view,
+EN/CS/SK strings, 1 h in-process upstream cache + serialised
+MusicBrainz requests. Pure logic `src/lib/music-enrichment.ts`,
+verified `scripts/music-enrichment-smoke.ts` + unit tests + live
+MusicBrainz discography check (Yzomandias). 7 parity boxes flipped
+(125 checked / 363 open); album reviews and scrobble-service
+popularity remain (keys). Slice 15 (global search + discovery)
+implemented 2026-12-27:
+instant typo-tolerant diacritics-folded search across tracks/albums/
+artists/playlists with type/genre/year/lossless/source filters and
+facets, recent searches (local, deduped/capped), browse home (quick
+picks, jump back in, made for you, because-you-listened rows, new in
+library), a local recommendation engine (artist/genre affinity,
+audio-feature centroid fit, favourite/rating, unplayed boost, recency
+rotation) with per-track reasons, similar artists, artist top tracks
+and audio-feature neighbours; `music.globalSearch/home/
+recommendations/similarArtists/artistTopTracks/audioNeighbours`
+auto-MCP, Discover panel view, EN/CS/SK strings. Pure logic
+`src/lib/music-discovery.ts`, verified
+`scripts/music-discovery-smoke.ts` + unit tests. 7 parity boxes
+flipped (118 checked / 370 open); lyric-line search (lyrics not stored
+locally), external new releases and ListenBrainz remain. Slice 14
+(playlist import/export + tools) implemented
+2026-12-27: import M3U/M3U8/PLS/XSPF (relative paths resolved against
+a base folder), Spotify/Apple CSV/TSV + JSON + plain-text tracklists,
+and iTunes/Music library XML (every embedded playlist, master lists
+skipped); entries match the owned library by ISRC, file location, or
+normalised (diacritics/feat.-insensitive) artist+title with album/
+duration agreement, previewed as a confidence + unmatched report
+before import creates manual playlists from matched tracks only.
+Export M3U8/CSV/JSON/XSPF/PLS (smart playlists export resolved
+tracks), merge selected playlists, keep-first dedupe, permanent sort
+by 8 fields, playlist stats (count/duration/size/lossless/duplicates)
+with artwork collage; `music.previewPlaylistImport/importPlaylistFile/
+exportPlaylistFile/mergePlaylists/dedupePlaylist/sortPlaylist/
+playlistStats` auto-MCP, Playlist tools panel view, EN/CS/SK strings.
+Pure logic `src/lib/music-playlist-io.ts` +
+`src/lib/music-playlist-tools.ts`, verified
+`scripts/music-playlist-io-smoke.ts` + unit tests. 7 parity boxes
+flipped (111 checked / 377 open); import-from-URL, sort undo and
+playlist-detail filter/collage UI remain. Slice 13 (DJ creation
+tools) implemented 2026-12-27:
+server-side ffmpeg trim/convert (MP3/M4A/FLAC/OGG/Opus/WAV, bitrate,
+fade in/out, loudnorm normalisation to -14 LUFS), sample (<=120s) and
+ringtone (<=40s) clips with optional save-back to the library, and
+playlist-to-mixtape export (single file, equal-power crossfades,
+per-track normalise, embedded chapters on MP3/M4A plus a CUE sheet,
+non-server-resident tracks skipped and reported);
+`music.clipExport/convertTrack/mixtapeExport` auto-MCP, Create panel
+view, EN/CS/SK strings. Pure logic `src/lib/music-creation.ts`,
+verified `scripts/music-creation-smoke.ts` (real renders, chapters
+probed back) + unit tests. 4 parity boxes flipped (104 checked / 384
+open); DJ decks/hot cues/beatgrid/record-mix remain. Slice 12
+(automix / harmonic mixing) implemented 2026-12-27:
 transition scoring over slice-11 analysis (Camelot key relation incl.
 relative/adjacent/energy-boost/mood-shift, BPM folded for half/double
 time, energy-arc fit, loudness step) with a crossfade plan per pair
