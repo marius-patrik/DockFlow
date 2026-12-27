@@ -69,6 +69,7 @@ import { videoHomeProcedures } from './video-home';
 import { videoHotkeyProcedures } from './video-hotkeys';
 import { videoInterfaceProcedures } from './video-interface';
 import { videoLibraryProcedures } from './video-library';
+import { videoMenuProcedures } from './video-menus';
 import { videoMetadataProcedures } from './video-metadata';
 import { videoMoreProcedures } from './video-more';
 import { handleNetworkRequest, videoNetworkProcedures } from './video-network';
@@ -1430,6 +1431,7 @@ export const videoRouter = t.router({
   ...videoPreferenceProcedures,
   ...videoHardLimitsProcedures,
   ...videoHomeProcedures,
+  ...videoMenuProcedures,
   ...videoPerformanceProcedures,
   ...videoPipelineProcedures,
   ...videoPrivacyProcedures,
