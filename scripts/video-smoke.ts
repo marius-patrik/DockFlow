@@ -36,6 +36,7 @@ import { hotkeyConflicts, VIDEO_HOTKEYS } from '../src/lib/video-hotkeys';
 import { classifyAccess, mapAccessError } from '../src/lib/video-access';
 import { recoverSession, sleepTimerPlan, stateKeyFor } from '../src/lib/video-session';
 import { multiViewLayout, evaluateProfileDefaults } from '../src/lib/video-and-more';
+import { liveDvr, nextQueueItem, stopPlan } from '../src/lib/video-playback-depth';
 import { evaluateMenus, VIDEO_MENUS } from '../src/lib/video-menus';
 import {
   classifyLibraryView,
@@ -1931,6 +1932,14 @@ check(
       !evaluateProfileDefaults({ name: 'kids', ratingsCap: 'PG' }, { kind: 'play', rating: 'R' }).allowed &&
       'moreMultiView' in videoRouter._def.procedures &&
       'moreHdr' in videoRouter._def.procedures,
+  );
+  check(
+    'playback depth stop/queue/live-DVR (§5/§6)',
+    stopPlan(42, 'keep-position').resumeSec === 42 &&
+      nextQueueItem({ length: 3, index: 2, loop: 'all', shuffle: false }).index === 0 &&
+      liveDvr({ windowStartSec: 0, liveEdgeSec: 3600, positionSec: 3500 }).behindLiveSec === 100 &&
+      'playbackStopPlan' in videoRouter._def.procedures &&
+      'playbackLiveDvr' in videoRouter._def.procedures,
   );
   await rm(path.join(process.cwd(), 'video-output', 'disc'), { recursive: true, force: true });
 

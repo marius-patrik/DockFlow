@@ -6,6 +6,7 @@ import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { toast } from '@/components/ui/toast';
 import { VideoAndMoreSection } from '@/components/video/VideoAndMoreSection';
+import { VideoPlaybackDepthSection } from '@/components/video/VideoPlaybackDepthSection';
 import { VideoAccessSection } from '@/components/video/VideoAccessSection';
 import { VideoSessionSection } from '@/components/video/VideoSessionSection';
 import { VideoCastSection } from '@/components/video/VideoCastSection';
@@ -340,6 +341,7 @@ export function VideoLibrarySidebar({
       <VideoAccessSection onPlayUrl={onPlayUrl} />
       <VideoSessionSection positionSec={positionSec} />
       <VideoAndMoreSection queueLength={0} />
+      <VideoPlaybackDepthSection positionSec={positionSec} />
       <VideoMoreSection
         currentPath={currentPath}
         positionSec={positionSec}

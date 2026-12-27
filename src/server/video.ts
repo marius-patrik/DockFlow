@@ -61,6 +61,7 @@ import { fetchRemoteToCache } from './hosts/remote-source';
 import { hostProcedure, protectedProcedure, t } from './procedure';
 import { videoAccessProcedures } from './video-access';
 import { videoAndMoreProcedures } from './video-and-more';
+import { videoPlaybackDepthProcedures } from './video-playback-depth';
 import { videoSessionProcedures } from './video-session';
 import { videoAudioProcedures } from './video-audio';
 import { handleDlnaRequest, videoCastProcedures } from './video-cast';
@@ -1443,6 +1444,7 @@ export const videoRouter = t.router({
   ...videoAccessProcedures,
   ...videoSessionProcedures,
   ...videoAndMoreProcedures,
+  ...videoPlaybackDepthProcedures,
   ...videoPerformanceProcedures,
   ...videoPipelineProcedures,
   ...videoPrivacyProcedures,
