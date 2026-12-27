@@ -154,5 +154,13 @@ groups/floating/serialisation compatibility; a WM library for floating
    windows, centre active, cycle floating focus both ways;
    `floating-arrange.ts`, `window.cascade-floating` /
    `centre-floating` / `cycle-floating(-reverse)` commands).
-5. Next: multi-monitor/Tauri native window parity when desktop
-   build lands.
+5. **This slice**: desktop ops (`desktop-ops.ts`) — sticky windows
+   (panel follows across workspaces, `window.toggle-sticky`
+   mod+alt+s, overview badge), show-desktop (minimize all visible /
+   restore exactly those, `window.show-desktop` mod+alt+d),
+   duplicate active workspace (same layout, inserted after source,
+   `workspace.duplicate`), arrange floating windows in a viewport
+   grid (`window.arrange-floating-grid`). Meta gains `sticky` +
+   `showDesktopRestore`, parsed defensively.
+6. Next: multi-monitor/Tauri native window parity when desktop
+   build lands; scratchpad/special workspace.

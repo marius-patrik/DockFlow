@@ -4543,3 +4543,7 @@ Older entries: `docs/maintenance-log-archive.md`.
   `workspace.next/previous/move-window-next/move-window-previous`,
   `window.cascade-floating/centre-floating/cycle-floating(-reverse)`,
   overview rename/reorder controls, EN/CS/SK. Unit 31/31.
+- 2026-12-27 desktop tiling slice 5: sticky windows, show-desktop,
+  duplicate workspace, floating grid arrange (`desktop-ops.ts`,
+  commands mod+alt+s/d, overview sticky badge, EN/CS/SK); unit
+  window-manager 5 new tests.
