@@ -1,6 +1,6 @@
 # Slide slice 6 — Font (§2.3)
 
-Status: building (2026-12-27), stacked on slice 5 (clipboard, 39 checked).
+Status: built (2026-12-27), merge-pending stacked on slice 5. Parity 52 checked / 544 open. Caps/reflection/3-D rotation render on canvas; PPTX export carries baseline/spacing/highlight/shadow/glow/outline (pptxgenjs has no cap/reflection), import parses cap/reflection.
 
 ## Scope
 

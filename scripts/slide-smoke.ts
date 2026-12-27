@@ -10,6 +10,7 @@ import {
   slidesPayload,
 } from '../src/lib/slide-clipboard';
 import { inspectSlideDeck, slideDeckInfo } from '../src/lib/slide-file';
+import { changeCase, clearFormatting, missingFonts, stepFontSize } from '../src/lib/slide-font';
 import {
   applyLayoutToSlide,
   applyThemeToDeck,
@@ -317,6 +318,32 @@ assert(
   moveSlides(pitch, [0, 1], pitch.slides.length).slides.at(-1)?.id === pitch.slides[1].id,
   'thumbnail block move',
 );
+
+// --- Slice 6: font ----------------------------------------------------------
+assert(stepFontSize(24, 1) === 28 && stepFontSize(24, -1) === 20, 'font size ladder');
+assert(changeCase('hello brave world', 'capitalize') === 'Hello Brave World', 'change case');
+const fontShape = makeSlideShape({
+  kind: 'text',
+  text: 'Formatted',
+  baseline: 'super',
+  charSpacingPt: 1.5,
+  highlight: '#ffff00',
+  caps: 'small',
+  textShadow: true,
+  fontFamily: 'Papyrus',
+});
+assert(clearFormatting(fontShape, pitch.theme).baseline === 'none', 'clear formatting');
+const fontDeck = {
+  ...pitch,
+  slides: [{ ...pitch.slides[0], shapes: [fontShape] }, ...pitch.slides.slice(1)],
+};
+assert(missingFonts(fontDeck)[0]?.family === 'Papyrus', 'missing font report');
+const fontBack = await importPptxToDeck(await exportDeckToPptx(fontDeck));
+const fontRoundTrip = fontBack.slides[0].shapes.find((sh) => sh.text === 'Formatted');
+assert(fontRoundTrip?.baseline === 'super', 'pptx superscript round-trip');
+assert(fontRoundTrip?.charSpacingPt === 1.5, 'pptx char spacing round-trip');
+assert(fontRoundTrip?.highlight === '#ffff00', 'pptx highlight round-trip');
+assert(fontRoundTrip?.textShadow === true, 'pptx shadow round-trip');
 
 console.log(
   `slide-smoke ok: ${bytes.length} bytes, ${back.slides.length} slides, shapes=${back.slides[0].shapes.length}, table+chart+transition+animation+notes round-trip`,

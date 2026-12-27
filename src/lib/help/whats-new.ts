@@ -700,4 +700,10 @@ export const WHATS_NEW: WhatsNewEntry[] = [
     title: 'Slide clipboard: Paste Special, Format Painter, clipboard pane, thumbnail multi-select',
     surface: 'Slide panel',
   },
+  {
+    date: '2026-12-27',
+    title:
+      'Slide Font: family/size pickers, text effects, change case, highlight, Font dialog, missing-font warning',
+    surface: 'Slide panel',
+  },
 ];

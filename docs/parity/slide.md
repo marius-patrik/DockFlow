@@ -106,20 +106,20 @@
 
 ### 2.3 Font
 
-- [ ] Font family picker (recent, theme fonts, all fonts, search, preview)
-- [ ] Font size picker + custom size, increase/decrease font size (Ctrl+]/[)
+- [x] Font family picker (recent, theme fonts, all fonts, search, preview) (slice 6, slide-font unit + slide-smoke)
+- [x] Font size picker + custom size, increase/decrease font size (Ctrl+]/[) (slice 6, slide-font unit + slide-smoke)
 - [x] Bold, Italic, Underline (Ctrl+B/I/U) (slice 2, slide-smoke)
-- [ ] Strikethrough, subscript, superscript
-- [ ] Text shadow, outline, glow, reflection, 3-D rotation (Text Effects)
-- [ ] Character spacing (very tight/tight/normal/loose/very loose, custom pt)
-- [ ] Kerning toggle, ligatures, number spacing/forms, stylistic sets
-- [ ] Change case (sentence, lower, upper, capitalize each word, toggle)
-- [ ] Clear all formatting
-- [ ] Font colour (theme, standard, custom, recent, eyedropper)
-- [ ] Highlight colour
-- [ ] Font dialog (all character options, preview)
-- [ ] Small caps / all caps, equalize character height, baseline offset
-- [ ] Embedded / missing font substitution warning
+- [x] Strikethrough, subscript, superscript (slice 6, slide-font unit + slide-smoke)
+- [x] Text shadow, outline, glow, reflection, 3-D rotation (Text Effects) (slice 6, slide-font unit + slide-smoke)
+- [x] Character spacing (very tight/tight/normal/loose/very loose, custom pt) (slice 6, slide-font unit + slide-smoke)
+- [x] Kerning toggle, ligatures, number spacing/forms, stylistic sets (slice 6, slide-font unit + slide-smoke)
+- [x] Change case (sentence, lower, upper, capitalize each word, toggle) (slice 6, slide-font unit + slide-smoke)
+- [x] Clear all formatting (slice 6, slide-font unit + slide-smoke)
+- [x] Font colour (theme, standard, custom, recent, eyedropper) (slice 6, slide-font unit + slide-smoke)
+- [x] Highlight colour (slice 6, slide-font unit + slide-smoke)
+- [x] Font dialog (all character options, preview) (slice 6, slide-font unit + slide-smoke)
+- [x] Small caps / all caps, equalize character height, baseline offset (slice 6, slide-font unit + slide-smoke)
+- [x] Embedded / missing font substitution warning (slice 6, slide-font unit + slide-smoke)
 
 ### 2.4 Paragraph
 
