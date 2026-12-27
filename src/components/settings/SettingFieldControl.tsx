@@ -1,5 +1,6 @@
 import { cn } from 'cn';
 import { lazy, memo, Suspense } from 'react';
+import { useTranslation } from 'react-i18next';
 import { RotateCcw } from '@/components/AnimatedIcon';
 import { Tip } from '@/components/Tip';
 import { Button } from '@/components/ui/button';
@@ -23,7 +24,9 @@ import {
 import { Slider } from '@/components/ui/slider';
 import { Switch } from '@/components/ui/switch';
 import { Textarea } from '@/components/ui/textarea';
+import { formatNumericInput } from '@/lib/numeric-input/format-numeric-input';
 import type { SettingField } from '@/lib/settings';
+import { NumberSettingControl } from './NumberSettingControl';
 
 // Code-split: the colour picker pulls react-colorful, only needed when a
 // colour field renders.
@@ -46,6 +49,7 @@ export const SettingFieldControl = memo(function SettingFieldControl({
   onChange: (key: string, value: unknown) => void;
   onReset: (key: string) => void;
 }) {
+  const { i18n } = useTranslation();
   const id = `setting-${field.key}`;
   const horizontal = field.type === 'boolean';
 
@@ -94,7 +98,7 @@ export const SettingFieldControl = memo(function SettingFieldControl({
       {/* Switch column never shrinks or overflows: fixed 32px switch
           stays fully inside the column's right padding. */}
       <div className={cn(horizontal ? 'ml-auto shrink-0' : 'w-full min-w-0')}>
-        {renderControl(field, id, value, (next) => onChange(field.key, next))}
+        {renderControl(field, id, value, i18n.language, (next) => onChange(field.key, next))}
       </div>
       {error ? <FieldError>{error}</FieldError> : null}
     </Field>
@@ -105,6 +109,7 @@ function renderControl(
   field: SettingField,
   id: string,
   value: unknown,
+  locale: string,
   onChange: (value: unknown) => void,
 ) {
   switch (field.type) {
@@ -171,23 +176,15 @@ function renderControl(
               if (typeof first === 'number') onChange(first);
             }}
           />
-          <span className="w-10 text-right font-mono text-sm">{numeric}</span>
+          <span className="w-16 shrink-0 text-right font-mono text-sm tabular-nums">
+            {formatNumericInput(numeric, { locale, step: field.step })}
+            {field.unit ? ` ${field.unit}` : ''}
+          </span>
         </div>
       );
     }
     case 'number':
-      return (
-        <Input
-          id={id}
-          type="number"
-          value={typeof value === 'number' ? value : ''}
-          min={field.min}
-          max={field.max}
-          step={field.step}
-          placeholder={field.placeholder}
-          onChange={(event) => onChange(event.target.value === '' ? 0 : Number(event.target.value))}
-        />
-      );
+      return <NumberSettingControl field={field} id={id} value={value} onChange={onChange} />;
     case 'color':
       return (
         <Suspense fallback={<div className="h-8 w-full rounded-md border border-border" />}>

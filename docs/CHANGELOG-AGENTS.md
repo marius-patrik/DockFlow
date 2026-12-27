@@ -2966,3 +2966,13 @@ Older entries: `docs/maintenance-log-archive.md`.
   (422 → 36-line barrel) one function per file into
   `src/lib/keychain-passkey/`; behaviour identical, importers
   untouched; new unit tests 5/5 + keychain-bridge-smoke ok.
+
+- 2026-12-27 UX phase 32 (docs/plans/ux-phase32.md, §18 P1):
+  unit-aware numeric settings inputs. Pure `src/lib/numeric-input/`
+  (parse: grouping/decimal-comma/k-M suffixes/typed-unit conversion
+  for time+data; format: locale + step decimals; commit: clamp +
+  step-snap anchored at min). `NumberSettingControl` drafts until
+  blur/Enter (clearing no longer persists 0), Esc reverts, arrows
+  step (Shift x10), invalid text keeps the previous value with a
+  localised message; `SettingField.unit` + 26 settings.json fields
+  annotated, slider readouts formatted with unit. Unit tests 11/11.

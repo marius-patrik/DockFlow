@@ -806,6 +806,7 @@ export default {
   formRequired: 'povinné',
   formFieldRequired: 'Zadejte hodnotu.',
   formPortRange: 'Zadejte port mezi 1 a 65535.',
+  settingsNumberInvalid: 'Zadejte číslo — předchozí hodnota zůstala zachována.',
   rename: 'Přejmenovat',
   delete: 'Smazat',
   gatewayDown: 'Brána modelů není dostupná',

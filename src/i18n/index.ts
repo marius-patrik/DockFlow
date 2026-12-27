@@ -804,6 +804,7 @@ export const resources = {
       formRequired: 'required',
       formFieldRequired: 'Enter a value.',
       formPortRange: 'Enter a port between 1 and 65535.',
+      settingsNumberInvalid: 'Enter a number — the previous value was kept.',
       rename: 'Rename',
       delete: 'Delete',
       gatewayDown: 'Model gateway unreachable',

@@ -21,6 +21,12 @@ export const WHATS_NEW: WhatsNewEntry[] = [
   {
     date: '2026-12-27',
     title:
+      'Numeric settings: type 2s or 1,5, clear the field safely, Esc undoes, values clamp and format on blur',
+    surface: 'Settings',
+  },
+  {
+    date: '2026-12-27',
+    title:
       'Window title element: place the title text in any bar, centred or left, with its own font vars',
     surface: 'Edit shell layout',
   },
