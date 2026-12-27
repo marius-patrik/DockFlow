@@ -3,6 +3,7 @@ import { TRPCError } from '@trpc/server';
 import {
   convertToModelMessages,
   createUIMessageStreamResponse,
+  stepCountIs,
   streamText,
   toUIMessageStream,
   type UIMessage,
@@ -10,7 +11,11 @@ import {
 import { and, asc, desc, eq } from 'drizzle-orm';
 import { z } from 'zod';
 import { type Conversation, chatMessages, conversations } from '../db/schema';
-import { protectedProcedure, requireDb, t } from './procedure';
+import { jsonValueWithinBytes } from './bounded-json';
+import { fetchUpstream } from './fetch-upstream';
+import { DOCKFLOW_CHAT_SYSTEM_NOTE, dockflowChatTools } from './mcp/chat-tools';
+import { type Context, protectedProcedure, requireDb, t } from './procedure';
+import { readBodyWithCap } from './read-body-with-cap';
 
 /**
  * Chat backend: a LiteLLM gateway (OpenAI-compatible, default
@@ -38,12 +43,18 @@ export interface GatewayModels {
 /** Proxy GET <gateway>/models; never throws, reports 'down' instead. */
 export async function fetchGatewayModels(timeoutMs = 3000): Promise<GatewayModels> {
   try {
-    const response = await fetch(`${litellmBaseUrl()}/models`, {
-      headers: gatewayHeaders(),
-      signal: AbortSignal.timeout(timeoutMs),
+    // Loopback gateway: explicit allowLoopback policy, master key
+    // stripped if a redirect leaves the gateway origin, body capped.
+    const result = await fetchUpstream(`${litellmBaseUrl()}/models`, {
+      headers: Object.entries(gatewayHeaders()),
+      policy: { allowPrivateNetwork: true, allowLoopback: true },
+      maxBytes: 4 * 1024 * 1024,
+      timeoutMs,
     });
-    if (!response.ok) return { gateway: 'down', models: [] };
-    const data = (await response.json()) as { data?: Array<{ id?: unknown }> };
+    if (result.status < 200 || result.status >= 300) return { gateway: 'down', models: [] };
+    const data = JSON.parse(Buffer.from(result.body).toString('utf8')) as {
+      data?: Array<{ id?: unknown }>;
+    };
     const models = (data.data ?? [])
       .map((entry) => entry.id)
       .filter((id): id is string => typeof id === 'string');
@@ -70,10 +81,12 @@ interface ChatRequestBody {
  * {error:'gateway-unreachable', message} when the LiteLLM gateway cannot be
  * reached at all.
  */
-export async function handleChatRequest(request: Request, userId: string): Promise<Response> {
+export async function handleChatRequest(request: Request, ctx: Context): Promise<Response> {
+  const userId = ctx.session?.user.id ?? '';
   let body: ChatRequestBody;
   try {
-    body = (await request.json()) as ChatRequestBody;
+    const bytes = await readBodyWithCap(request.body, 32 * 1024 * 1024);
+    body = JSON.parse(Buffer.from(bytes).toString('utf8')) as ChatRequestBody;
   } catch {
     return Response.json({ error: 'invalid-json' }, { status: 400 });
   }
@@ -130,9 +143,18 @@ export async function handleChatRequest(request: Request, userId: string): Promi
 
   const result = streamText({
     model: provider(model),
-    system: typeof body.system === 'string' && body.system ? body.system : undefined,
+    system: [
+      typeof body.system === 'string' && body.system ? body.system : undefined,
+      DOCKFLOW_CHAT_SYSTEM_NOTE,
+    ]
+      .filter(Boolean)
+      .join('\n\n'),
     temperature: typeof body.temperature === 'number' ? body.temperature : undefined,
     messages: await convertToModelMessages(body.messages),
+    // Entire app API as tools, same registry/gates as MCP
+    // (docs/plans/mcp-app-api.md).
+    tools: dockflowChatTools(ctx),
+    stopWhen: stepCountIs(8),
     abortSignal: request.signal,
     onError: ({ error }) => {
       console.error('Chat stream error:', error);
@@ -216,7 +238,7 @@ async function touchConversation(
 }
 
 const roleInput = z.string().min(1).max(32);
-const partsInput = z.unknown();
+const partsInput = z.array(jsonValueWithinBytes(16 * 1024 * 1024)).max(1000);
 
 export const chatRouter = t.router({
   models: protectedProcedure.query(() => fetchGatewayModels()),

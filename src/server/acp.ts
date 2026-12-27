@@ -1,6 +1,7 @@
 import { type ChildProcess, spawn } from 'node:child_process';
 import { randomUUID } from 'node:crypto';
-import { mkdir, readFile, realpath, writeFile } from 'node:fs/promises';
+import { createReadStream } from 'node:fs';
+import { mkdir, stat, writeFile } from 'node:fs/promises';
 import path from 'node:path';
 import { Readable, Writable } from 'node:stream';
 import {
@@ -15,7 +16,11 @@ import {
 } from '@agentclientprotocol/sdk';
 import { TRPCError } from '@trpc/server';
 import { z } from 'zod';
+import { clampAcpOutputByteLimit } from './clamp-acp-output-byte-limit';
+import { dockflowMcpServersForAcp } from './mcp/acp-servers';
 import { protectedProcedure, t } from './procedure';
+import { readBodyWithCap } from './read-body-with-cap';
+import { assertWorkspacePathAllowed, isEnvFile, isInternalWorkspacePath } from './workspace-path';
 
 /**
  * ACP (Agent Client Protocol) client: spawns coding agents (Claude Code,
@@ -47,6 +52,9 @@ const EVENT_BUFFER_CAP = 1000;
 const PERMISSION_TIMEOUT_MS = 10 * 60 * 1000;
 const TERMINAL_TIMEOUT_MS = 5 * 60 * 1000;
 const TERMINAL_OUTPUT_CAP = 1024 * 1024;
+/** Agent stdout: one NDJSON line may not exceed this (runaway guard). */
+const MAX_AGENT_LINE_BYTES = 8 * 1024 * 1024;
+
 const START_TIMEOUT_MS = 30_000;
 
 /** Env keys passed through to agent subprocesses (plus provider API keys). */
@@ -128,7 +136,9 @@ interface PendingPermission {
 
 interface AcpTerminal {
   proc: ChildProcess;
-  output: string;
+  /** Captured output as byte chunks, tail-trimmed to outputByteLimit. */
+  outputChunks: Buffer[];
+  outputBytes: number;
   truncated: boolean;
   outputByteLimit: number;
   exit: Promise<{ exitCode: number | null; signal: string | null }>;
@@ -183,23 +193,13 @@ function emit(session: AcpSession, event: AcpEvent): void {
 }
 
 // ---------------------------------------------------------------------------
-// Path safety for fs/* and terminal cwd — mirrors src/server/files.ts rules,
-// adapted to ACP's absolute paths. Project root only, .env* refused (except
-// .env.example), .git/.postgres-data not writable, symlink escapes refused.
+// Path safety for fs/* and terminal cwd — shared workspace-path guard,
+// adapted to ACP's absolute paths. Project root only; .env* (except
+// .env.example) and app-internal directories (data/ incl. GitHub tokens,
+// .git/, .postgres-data/) refused read and write, including via symlink.
 // ---------------------------------------------------------------------------
 
-function isEnvFile(rel: string): boolean {
-  const base = path.posix.basename(rel);
-  return (base === '.env' || base.startsWith('.env.')) && base !== '.env.example';
-}
-
-let rootRealPath: Promise<string> | undefined;
-function getRootRealPath(): Promise<string> {
-  rootRealPath ??= realpath(ROOT).catch(() => ROOT);
-  return rootRealPath;
-}
-
-async function resolveAgentPath(input: string, write: boolean): Promise<string> {
+async function resolveAgentPath(input: string, _write: boolean): Promise<string> {
   if (!input || input.includes('\0')) throw new Error('Invalid path');
   const abs = path.isAbsolute(input) ? path.resolve(input) : path.resolve(ROOT, input);
   if (abs !== ROOT && !abs.startsWith(ROOT + path.sep)) {
@@ -207,29 +207,14 @@ async function resolveAgentPath(input: string, write: boolean): Promise<string> 
   }
   const rel = path.relative(ROOT, abs).split(path.sep).join('/');
   if (isEnvFile(rel)) throw new Error('Environment files are not accessible to agents');
-  if (write) {
-    const segments = rel.split('/');
-    if (segments.includes('.git') || segments.includes('.postgres-data')) {
-      throw new Error(`Refusing to modify ${rel}`);
-    }
+  if (isInternalWorkspacePath(rel)) {
+    throw new Error('App-internal directories are not accessible to agents');
   }
-  // Symlink guard: deepest existing ancestor must resolve inside the root.
-  const root = await getRootRealPath();
-  let current = abs;
-  for (;;) {
-    try {
-      const real = await realpath(current);
-      if (real !== root && !real.startsWith(root + path.sep)) {
-        throw new Error('Path resolves outside the project root');
-      }
-      return abs;
-    } catch (error) {
-      if (error instanceof Error && error.message.includes('outside')) throw error;
-      const parent = path.dirname(current);
-      if (parent === current) return abs;
-      current = parent;
-    }
-  }
+  // Shared guard: symlink-resolved target must stay in the root and must
+  // not be an env file or internal directory (notes.txt -> .env and
+  // link -> data/gh/... are both refused).
+  await assertWorkspacePathAllowed(abs, { forbidInternalDirs: true });
+  return abs;
 }
 
 // ---------------------------------------------------------------------------
@@ -275,7 +260,10 @@ export async function startAcpSession(options: {
   };
 
   proc.stderr?.on('data', (chunk: Buffer) => {
-    session.stderrTail = (session.stderrTail + chunk.toString('utf8')).slice(-4000);
+    // Slice the chunk before concatenating so a huge stderr write is
+    // never fully materialised into the tail string.
+    const tail = chunk.subarray(-4000).toString('utf8');
+    session.stderrTail = (session.stderrTail + tail).slice(-4000);
   });
 
   const failStart = (message: string): Error => {
@@ -325,9 +313,15 @@ export async function startAcpSession(options: {
     })
     .onRequest(methods.client.fs.readTextFile, async ({ params }) => {
       const abs = await resolveAgentPath(params.path, false);
-      const buffer = await readFile(abs);
-      if (buffer.length > MAX_READ_BYTES) throw new Error('File is larger than 1 MB');
-      let content = buffer.toString('utf8');
+      // Stat first, then stream with cap: the 1 MB limit is enforced
+      // before/while reading, never after loading the whole file.
+      const info = await stat(abs);
+      if (info.size > MAX_READ_BYTES) throw new Error('File is larger than 1 MB');
+      const bytes = await readBodyWithCap(
+        Readable.toWeb(createReadStream(abs)) as unknown as ReadableStream<Uint8Array>,
+        MAX_READ_BYTES,
+      );
+      let content = Buffer.from(bytes).toString('utf8');
       if (params.line != null || params.limit != null) {
         const lines = content.split('\n');
         const start = Math.max(0, (params.line ?? 1) - 1);
@@ -359,10 +353,11 @@ export async function startAcpSession(options: {
         stdio: ['ignore', 'pipe', 'pipe'],
       });
       const terminalId = randomUUID();
-      const outputByteLimit = params.outputByteLimit ?? TERMINAL_OUTPUT_CAP;
+      const outputByteLimit = clampAcpOutputByteLimit(params.outputByteLimit);
       const terminal: AcpTerminal = {
         proc: terminalProc,
-        output: '',
+        outputChunks: [],
+        outputBytes: 0,
         truncated: false,
         outputByteLimit,
         exited: null,
@@ -387,11 +382,26 @@ export async function startAcpSession(options: {
         }, TERMINAL_TIMEOUT_MS),
       };
       const capture = (chunk: Buffer) => {
-        terminal.output += chunk.toString('utf8');
-        if (Buffer.byteLength(terminal.output, 'utf8') > outputByteLimit) {
+        // Byte-counted tail: keep at most outputByteLimit bytes, trim
+        // whole chunks from the front (no per-chunk re-encode of the
+        // whole capture, which was quadratic).
+        let piece = chunk;
+        if (piece.length > outputByteLimit) {
+          piece = piece.subarray(piece.length - outputByteLimit);
           terminal.truncated = true;
-          // Keep the tail: the most recent output is what agents check.
-          terminal.output = terminal.output.slice(-outputByteLimit);
+        }
+        terminal.outputChunks.push(piece);
+        terminal.outputBytes += piece.length;
+        while (terminal.outputBytes > outputByteLimit && terminal.outputChunks.length > 1) {
+          const dropped = terminal.outputChunks.shift() as Buffer;
+          terminal.outputBytes -= dropped.length;
+          terminal.truncated = true;
+        }
+        if (terminal.outputBytes > outputByteLimit) {
+          const only = terminal.outputChunks[0] as Buffer;
+          terminal.outputChunks[0] = only.subarray(only.length - outputByteLimit);
+          terminal.outputBytes = outputByteLimit;
+          terminal.truncated = true;
         }
       };
       terminalProc.stdout?.on('data', capture);
@@ -403,7 +413,7 @@ export async function startAcpSession(options: {
       const terminal = session.terminals.get(params.terminalId);
       if (!terminal) throw new Error(`Unknown terminal: ${params.terminalId}`);
       return {
-        output: terminal.output,
+        output: Buffer.concat(terminal.outputChunks, terminal.outputBytes).toString('utf8'),
         truncated: terminal.truncated,
         exitStatus: terminal.exited,
       };
@@ -437,9 +447,30 @@ export async function startAcpSession(options: {
       return {};
     });
 
+  // Cap one NDJSON line from the agent: a runaway agent emitting an
+  // unterminated line would otherwise grow the SDK's buffer without
+  // bound. Over-cap kills the agent; the exit handler reports it.
+  let lineBytes = 0;
+  const lineCap = new TransformStream<Uint8Array, Uint8Array>({
+    transform(chunk, controller) {
+      for (const byte of chunk) {
+        lineBytes = byte === 0x0a ? 0 : lineBytes + 1;
+        if (lineBytes > MAX_AGENT_LINE_BYTES) {
+          try {
+            proc.kill('SIGKILL');
+          } catch {
+            // Already gone.
+          }
+          controller.error(new Error('Agent output line exceeds 8 MB cap'));
+          return;
+        }
+      }
+      controller.enqueue(chunk);
+    },
+  });
   const stream = ndJsonStream(
     Writable.toWeb(proc.stdin) as unknown as WritableStream<Uint8Array>,
-    Readable.toWeb(proc.stdout) as unknown as ReadableStream<Uint8Array>,
+    (Readable.toWeb(proc.stdout) as ReadableStream<Uint8Array>).pipeThrough(lineCap),
   );
   const connection = app.connect(stream);
   session.connection = connection;
@@ -485,7 +516,12 @@ export async function startAcpSession(options: {
       'initialize',
     );
     const created = await withTimeout(
-      connection.agent.request(methods.agent.session.new, { cwd: ROOT, mcpServers: [] }),
+      connection.agent.request(methods.agent.session.new, {
+        cwd: ROOT,
+        // Dockflow itself as MCP server (entire app API) when a bearer
+        // token is configured; empty otherwise.
+        mcpServers: dockflowMcpServersForAcp(),
+      }),
       'session/new',
     );
     session.acpSessionId = created.sessionId;

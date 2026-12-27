@@ -126,7 +126,9 @@ const server = Bun.serve<SocketData>({
         return Response.json({ error: 'unauthorized' }, { status: 401 });
       }
       const capped = await capRequestBody(request, 32 * 1024 * 1024);
-      return capped instanceof Response ? capped : handleChatRequest(capped, session.user.id);
+      return capped instanceof Response
+        ? capped
+        : handleChatRequest(capped, { session, headers: request.headers });
     }
 
     // ACP agent events (SSE), session required; 404 for unknown sessions
