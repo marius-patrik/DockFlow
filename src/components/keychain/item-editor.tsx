@@ -1,6 +1,7 @@
 import { Dices } from 'lucide-react';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
+import { NumericInput } from '@/components/NumericInput';
 import { Button } from '@/components/ui/button';
 import { Label } from '@/components/ui/label';
 import {
@@ -131,31 +132,53 @@ function OtpConfigEditor({
             </SelectContent>
           </Select>
         </div>
-        <EditField
-          label={t('keychain.otp.digits', { defaultValue: 'Digits' })}
-          value={String(config.digits)}
-          type="number"
-          onChange={(value) =>
-            onChange({ ...config, digits: Math.min(10, Math.max(4, Number(value) || 6)) })
-          }
-        />
+        {/* Shared NumericInput (UX phase 35): only valid clamped
+            values commit; clearing never commits a fallback. */}
+        <div className="flex flex-col gap-1">
+          <Label htmlFor="keychain-otp-digits" className="text-xs text-muted-foreground">
+            {t('keychain.otp.digits', { defaultValue: 'Digits' })}
+          </Label>
+          <NumericInput
+            id="keychain-otp-digits"
+            value={config.digits}
+            min={4}
+            max={10}
+            step={1}
+            className="h-8"
+            onChange={(digits) => onChange({ ...config, digits })}
+          />
+        </div>
       </div>
       {config.kind === 'totp' ? (
-        <EditField
-          label={t('keychain.otp.period', { defaultValue: 'Period (seconds)' })}
-          value={String(config.period)}
-          type="number"
-          onChange={(value) =>
-            onChange({ ...config, period: Math.min(300, Math.max(5, Number(value) || 30)) })
-          }
-        />
+        <div className="flex flex-col gap-1">
+          <Label htmlFor="keychain-otp-period" className="text-xs text-muted-foreground">
+            {t('keychain.otp.period', { defaultValue: 'Period (seconds)' })}
+          </Label>
+          <NumericInput
+            id="keychain-otp-period"
+            value={config.period}
+            min={5}
+            max={300}
+            step={1}
+            unit="s"
+            className="h-8"
+            onChange={(period) => onChange({ ...config, period })}
+          />
+        </div>
       ) : (
-        <EditField
-          label={t('keychain.otp.counter', { defaultValue: 'Counter' })}
-          value={String(config.counter)}
-          type="number"
-          onChange={(value) => onChange({ ...config, counter: Math.max(0, Number(value) || 0) })}
-        />
+        <div className="flex flex-col gap-1">
+          <Label htmlFor="keychain-otp-counter" className="text-xs text-muted-foreground">
+            {t('keychain.otp.counter', { defaultValue: 'Counter' })}
+          </Label>
+          <NumericInput
+            id="keychain-otp-counter"
+            value={config.counter}
+            min={0}
+            step={1}
+            className="h-8"
+            onChange={(counter) => onChange({ ...config, counter })}
+          />
+        </div>
       )}
       <div className="flex items-end gap-1.5">
         <div className="min-w-0 flex-1">
