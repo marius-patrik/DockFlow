@@ -87,6 +87,16 @@ import {
 import { DocumentShapesBar } from '@/components/document/DocumentShapesBar';
 import { DocumentSmartArtBar } from '@/components/document/DocumentSmartArtBar';
 import { DocumentTableBar } from '@/components/document/DocumentTableBar';
+import { DocumentViewBar, VIEW_SETTINGS_KEY } from '@/components/document/DocumentViewBar';
+import {
+  immersiveTransform,
+  normalizeViewSettings,
+  outlineEntries,
+  rulerTicks,
+  statusStats,
+  VIEW_MODES,
+  type ViewSettings,
+} from '@/lib/document/view';
 import {
   autoFormatDocument,
   EditingHighlightExtension,
@@ -903,6 +913,16 @@ export function WysiwygEditor({
     'comments' | 'tracking' | 'thesaurus' | 'word-count' | null
   >(null);
   const [insertOpen, setInsertOpen] = useState(false);
+  const [viewOpen, setViewOpen] = useState(false);
+  const [viewSettings, setViewSettings] = useState<ViewSettings>(() => {
+    try {
+      return normalizeViewSettings(JSON.parse(localStorage.getItem(VIEW_SETTINGS_KEY) ?? '{}'));
+    } catch {
+      return normalizeViewSettings({});
+    }
+  });
+  const [capsLock, setCapsLock] = useState(false);
+  const [numLock, setNumLock] = useState(false);
   const [autoCorrectOptions, setAutoCorrectOptions] =
     useState<AutoCorrectOptions>(loadAutoCorrectOptions);
   const [userAutoText, setUserAutoText] = useState<Record<string, string>>(loadUserAutoText);
@@ -961,6 +981,20 @@ export function WysiwygEditor({
       // storage unavailable; zoom stays session-local
     }
   }, [zoom]);
+  useEffect(() => {
+    try {
+      localStorage.setItem(VIEW_SETTINGS_KEY, JSON.stringify(viewSettings));
+    } catch {
+      // storage unavailable; view stays session-local
+    }
+    if (editorInstanceRef.current) {
+      const readOnly =
+        (viewSettings.mode === 'read' && !viewSettings.editInReadMode) ||
+        viewSettings.mode === 'immersive' ||
+        viewSettings.mode === 'focus';
+      editorInstanceRef.current.setEditable(!readOnly);
+    }
+  }, [viewSettings]);
   const callbacks = useRef({ onChange, onCounts });
   // Style actions are defined below the editor; the WysiwygApi handed
   // to the panel delegates through this ref.
@@ -3416,6 +3450,45 @@ export function WysiwygEditor({
             ],
           },
           {
+            id: 'document.view',
+            label: t('document.view', 'View'),
+            icon: FilePlus2,
+            separatorBefore: true,
+            submenu: [
+              ...VIEW_MODES.map((mode) => ({
+                id: `document.view.${mode}`,
+                label: t(`document.viewMode.${mode}`, mode),
+                checked: viewSettings.mode === mode,
+                onSelect: () => {
+                  setViewSettings((v) => ({ ...v, mode }));
+                  setViewOpen(true);
+                },
+              })),
+              {
+                id: 'document.view.options',
+                label: t('document.viewOptions', 'View options…'),
+                separatorBefore: true,
+                checked: viewOpen,
+                onSelect: () => setViewOpen((open) => !open),
+              },
+              {
+                id: 'document.view.navigation',
+                label: t('document.viewNavigation', 'Navigation pane'),
+                checked: viewSettings.navigationPane,
+                onSelect: () => {
+                  setViewSettings((v) => ({ ...v, navigationPane: !v.navigationPane }));
+                  setViewOpen(true);
+                },
+              },
+              {
+                id: 'document.view.split',
+                label: t('document.viewSplit', 'Split window'),
+                checked: viewSettings.split,
+                onSelect: () => setViewSettings((v) => ({ ...v, split: !v.split })),
+              },
+            ],
+          },
+          {
             id: 'document.zoom',
             label: `${t('document.zoom', 'Zoom')}: ${zoom}%`,
             icon: ZoomIn,
@@ -3452,6 +3525,33 @@ export function WysiwygEditor({
 
   if (!editor) return null;
   const chain = () => editor.chain().focus();
+  const viewEntries = outlineEntries(editor.getJSON());
+  const viewStatus = statusStats({
+    entries: viewEntries,
+    language: 'en-GB',
+    trackChanges: localStorage.getItem(TRACK_CHANGES_KEY) === '1',
+    capsLock,
+    numLock,
+  });
+  const immersive = immersiveTransform(
+    viewEntries.map((e) => e.text).join('\n'),
+    viewSettings.immersive,
+  );
+  const pageDark =
+    viewSettings.pageDark ||
+    viewSettings.immersive.pageColour === 'dark' ||
+    viewSettings.immersive.pageColour === 'contrast';
+  const pageBackground =
+    viewSettings.mode === 'immersive' && viewSettings.immersive.pageColour === 'sepia'
+      ? '#f4ecd8'
+      : pageDark
+        ? '#16181d'
+        : undefined;
+  const pageColour = pageDark
+    ? '#e8e8e8'
+    : viewSettings.immersive.pageColour === 'sepia' && viewSettings.mode === 'immersive'
+      ? '#3b2f1d'
+      : undefined;
 
   return (
     <div className="flex min-h-0 flex-1 flex-col">
@@ -3492,6 +3592,16 @@ export function WysiwygEditor({
           editor={editor}
           initialTab={reviewTab}
           onClose={() => setReviewTab(null)}
+        />
+      ) : null}
+      {viewOpen && editor ? (
+        <DocumentViewBar
+          editor={editor}
+          settings={viewSettings}
+          onSettings={setViewSettings}
+          zoom={zoom}
+          onZoom={(value) => setZoom(clampZoom(value))}
+          onClose={() => setViewOpen(false)}
         />
       ) : null}
       {insertOpen && editor ? (
@@ -3830,60 +3940,201 @@ export function WysiwygEditor({
         </div>
       ) : null}
       {/* Page surface */}
-      <div className="min-h-0 flex-1 overflow-auto bg-muted/40 px-6 py-6">
-        <div
-          className={`dockflow-doc-page dockflow-doc-editor mx-auto rounded-sm${showMarks ? ' dockflow-doc-show-marks' : ''}`}
-          style={{
-            width: `min(100%, ${resolveLayout(pageSetup, { widthCm: PAPER_WIDTH_CM[pageSetup.paper], heightCm: PAPER_WIDTH_CM[pageSetup.paper] * 1.414 }).widthCm}cm)`,
-            padding: `${pageSetup.marginCm + (pageSetup.gutterPosition === 'top' ? (pageSetup.gutterCm ?? 0) : 0)}cm ${pageSetup.marginCm}cm ${pageSetup.marginCm}cm ${pageSetup.marginCm + (pageSetup.gutterPosition !== 'top' ? (pageSetup.gutterCm ?? 0) : 0)}cm`,
-            fontFamily: pageSetup.fontFamily,
-            fontSize: `${pageSetup.fontSizePt}pt`,
-            zoom: zoom / 100,
-          }}
-        >
-          {(() => {
-            const resolved = resolveHeaderFooter(headerFooterConfig(pageSetup), {
-              page: 1,
-              title: documentTitle ?? '',
-            });
-            const zoneRow = (zones: typeof resolved.header, className: string) =>
-              zones.left || zones.center || zones.right ? (
-                <div
-                  className={`grid grid-cols-[1fr_auto_1fr] text-[0.85em] opacity-60 ${className}`}
-                >
-                  <span>{zones.left}</span>
-                  <span className="text-center">{zones.center}</span>
-                  <span className="text-right">{zones.right}</span>
-                </div>
-              ) : null;
-            return (
-              <>
-                {resolved.marginPageNumber ? (
+      <div
+        className={`min-h-0 flex-1 overflow-auto px-6 py-6 ${viewSettings.mode === 'focus' ? 'bg-black' : viewSettings.mode === 'web' ? 'bg-background' : 'bg-muted/40'}`}
+        onWheel={(event) => {
+          if (event.ctrlKey || event.metaKey) {
+            event.preventDefault();
+            setZoom((value) => clampZoom(value + (event.deltaY < 0 ? 10 : -10)));
+          }
+        }}
+        onKeyDown={(event) => {
+          setCapsLock(event.getModifierState?.('CapsLock') ?? false);
+          setNumLock(event.getModifierState?.('NumLock') ?? false);
+        }}
+      >
+        {viewSettings.rulers ? (
+          <div
+            aria-hidden
+            className="mx-auto flex justify-between text-[9px] text-muted-foreground"
+            style={{ width: `min(100%, ${PAPER_WIDTH_CM[pageSetup.paper]}cm)` }}
+          >
+            {rulerTicks(PAPER_WIDTH_CM[pageSetup.paper]).map((tick) => (
+              <span key={tick.cm} className={tick.major ? '' : 'opacity-40'}>
+                {tick.label ?? '|'}
+              </span>
+            ))}
+          </div>
+        ) : null}
+        <div className={viewSettings.split ? 'grid grid-cols-2 gap-4' : undefined}>
+          <div
+            className={`dockflow-doc-page dockflow-doc-editor mx-auto rounded-sm${showMarks ? ' dockflow-doc-show-marks' : ''} dockflow-doc-view-${viewSettings.mode}${viewSettings.mode === 'outline' && !viewSettings.outlineShowFormatting ? ' dockflow-doc-outline-plain' : ''}${viewSettings.mode === 'outline' && viewSettings.outlineFirstLineOnly ? ' dockflow-doc-outline-first-line' : ''}`}
+            style={{
+              width:
+                viewSettings.mode === 'web' || viewSettings.mode === 'draft'
+                  ? '100%'
+                  : viewSettings.mode === 'immersive'
+                    ? `min(100%, ${immersive.columnWidthCh}ch)`
+                    : viewSettings.mode === 'read'
+                      ? 'min(100%, 1100px)'
+                      : `min(100%, ${resolveLayout(pageSetup, { widthCm: PAPER_WIDTH_CM[pageSetup.paper], heightCm: PAPER_WIDTH_CM[pageSetup.paper] * 1.414 }).widthCm}cm)`,
+              padding:
+                viewSettings.mode === 'web' || viewSettings.mode === 'draft'
+                  ? '1rem'
+                  : `${pageSetup.marginCm + (pageSetup.gutterPosition === 'top' ? (pageSetup.gutterCm ?? 0) : 0)}cm ${pageSetup.marginCm}cm ${pageSetup.marginCm}cm ${pageSetup.marginCm + (pageSetup.gutterPosition !== 'top' ? (pageSetup.gutterCm ?? 0) : 0)}cm`,
+              fontFamily:
+                viewSettings.draftFont && viewSettings.mode === 'draft'
+                  ? 'ui-monospace, monospace'
+                  : pageSetup.fontFamily,
+              fontSize: `${pageSetup.fontSizePt * (viewSettings.mode === 'read' ? viewSettings.readTextSize / 100 : 1)}pt`,
+              zoom: zoom / 100,
+              background: pageBackground,
+              color: pageColour,
+              backgroundImage: viewSettings.gridlines
+                ? `linear-gradient(to right, rgb(127 127 127 / 0.18) 1px, transparent 1px), linear-gradient(to bottom, rgb(127 127 127 / 0.18) 1px, transparent 1px)`
+                : undefined,
+              backgroundSize: viewSettings.gridlines
+                ? `${viewSettings.grid.spacingCm}cm ${viewSettings.grid.spacingCm}cm`
+                : undefined,
+              backgroundPosition: viewSettings.gridlines
+                ? `${viewSettings.grid.originXCm}cm ${viewSettings.grid.originYCm}cm`
+                : undefined,
+              lineHeight: viewSettings.mode === 'immersive' ? immersive.lineHeight : undefined,
+              letterSpacing:
+                viewSettings.mode === 'immersive' ? `${immersive.letterSpacingEm}em` : undefined,
+              marginLeft: viewSettings.verticalRuler ? '1.5rem' : undefined,
+            }}
+          >
+            {(() => {
+              const resolved = resolveHeaderFooter(headerFooterConfig(pageSetup), {
+                page: 1,
+                title: documentTitle ?? '',
+              });
+              const zoneRow = (zones: typeof resolved.header, className: string) =>
+                zones.left || zones.center || zones.right ? (
                   <div
-                    className={`text-[0.85em] opacity-60 ${resolved.marginSide === 'right' ? 'text-right' : ''}`}
+                    className={`grid grid-cols-[1fr_auto_1fr] text-[0.85em] opacity-60 ${className}`}
                   >
-                    {resolved.marginPageNumber}
+                    <span>{zones.left}</span>
+                    <span className="text-center">{zones.center}</span>
+                    <span className="text-right">{zones.right}</span>
                   </div>
-                ) : null}
-                {zoneRow(resolved.header, 'mb-6')}
-                <div
+                ) : null;
+              return (
+                <>
+                  {resolved.marginPageNumber ? (
+                    <div
+                      className={`text-[0.85em] opacity-60 ${resolved.marginSide === 'right' ? 'text-right' : ''}`}
+                    >
+                      {resolved.marginPageNumber}
+                    </div>
+                  ) : null}
+                  {zoneRow(resolved.header, 'mb-6')}
+                  <div
+                    style={{
+                      columnCount:
+                        viewSettings.mode === 'read'
+                          ? viewSettings.readColumns
+                          : resolveLayout(pageSetup).columns.count,
+                      columnGap: `${resolveLayout(pageSetup).columns.spacingCm}cm`,
+                      columnRule: resolveLayout(pageSetup).columns.lineBetween
+                        ? '1px solid currentColor'
+                        : undefined,
+                      hyphens:
+                        resolveLayout(pageSetup).hyphenation.mode === 'automatic'
+                          ? 'auto'
+                          : 'manual',
+                    }}
+                  >
+                    <EditorContent editor={editor} />
+                  </div>
+                  {zoneRow(resolved.footer, 'mt-6')}
+                </>
+              );
+            })()}
+          </div>
+          {viewSettings.split ? (
+            <div
+              className="dockflow-doc-page mx-auto overflow-auto rounded-sm p-6"
+              style={{ background: pageBackground, color: pageColour, zoom: zoom / 100 }}
+              aria-label={t('document.viewSplitPane', 'Split view (same document)')}
+            >
+              {viewEntries.map((entry) => (
+                <p
+                  key={entry.index}
                   style={{
-                    columnCount: resolveLayout(pageSetup).columns.count,
-                    columnGap: `${resolveLayout(pageSetup).columns.spacingCm}cm`,
-                    columnRule: resolveLayout(pageSetup).columns.lineBetween
-                      ? '1px solid currentColor'
-                      : undefined,
-                    hyphens:
-                      resolveLayout(pageSetup).hyphenation.mode === 'automatic' ? 'auto' : 'manual',
+                    fontWeight: entry.level ? 700 : undefined,
+                    fontSize: entry.level ? `${1.6 - entry.level * 0.1}em` : undefined,
                   }}
                 >
-                  <EditorContent editor={editor} />
-                </div>
-                {zoneRow(resolved.footer, 'mt-6')}
-              </>
-            );
-          })()}
+                  {entry.text || '\u00a0'}
+                </p>
+              ))}
+            </div>
+          ) : null}
         </div>
+      </div>
+      <div className="flex h-7 shrink-0 flex-wrap items-center gap-3 border-t border-border bg-(--shell-background) px-2 text-[11px] text-muted-foreground">
+        {VIEW_MODES.map((mode) => (
+          <button
+            key={mode}
+            type="button"
+            className={
+              viewSettings.mode === mode ? 'font-semibold text-foreground capitalize' : 'capitalize'
+            }
+            onClick={() => setViewSettings((v) => ({ ...v, mode }))}
+          >
+            {t(`document.viewMode.${mode}`, mode)}
+          </button>
+        ))}
+        {viewSettings.statusItems.includes('page') ? (
+          <span>
+            {t('document.viewPage', 'Page')} {viewStatus.page} / {viewStatus.pages}
+          </span>
+        ) : null}
+        {viewSettings.statusItems.includes('words') ? (
+          <button type="button" onClick={() => setReviewTab('word-count')}>
+            {viewStatus.words} {t('document.words', 'words')}
+          </button>
+        ) : null}
+        {viewSettings.statusItems.includes('proofing') ? (
+          <button type="button" onClick={() => setEditorPaneOpen(true)}>
+            {t('document.proofing', 'Proofing')}: {viewStatus.proofingIssues}
+          </button>
+        ) : null}
+        {viewSettings.statusItems.includes('language') ? <span>{viewStatus.language}</span> : null}
+        {viewSettings.statusItems.includes('track-changes') ? (
+          <span>
+            {t('document.trackChanges', 'Track changes')}:{' '}
+            {viewStatus.trackChanges ? t('document.on', 'on') : t('document.off', 'off')}
+          </span>
+        ) : null}
+        {viewSettings.statusItems.includes('section') ? (
+          <span>
+            {t('document.section', 'Section')} {viewStatus.section}
+          </span>
+        ) : null}
+        {viewSettings.statusItems.includes('line-column') ? (
+          <span>
+            {t('document.line', 'Line')} {viewStatus.line}, {t('document.column', 'Column')}{' '}
+            {viewStatus.column}
+          </span>
+        ) : null}
+        {viewSettings.statusItems.includes('locks') ? (
+          <span>
+            Caps {viewStatus.capsLock ? 'on' : 'off'} · Num {viewStatus.numLock ? 'on' : 'off'}
+          </span>
+        ) : null}
+        <span className="flex-1" />
+        <button type="button" onClick={() => setZoom((v) => clampZoom(v - 10))}>
+          −
+        </button>
+        <button type="button" onClick={() => setToolBar('zoom')}>
+          {zoom}%
+        </button>
+        <button type="button" onClick={() => setZoom((v) => clampZoom(v + 10))}>
+          +
+        </button>
       </div>
     </div>
   );
