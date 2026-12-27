@@ -1,5 +1,8 @@
 import { initializeCanvas, type Layer as PsdLayer, readPsd, writePsdBuffer } from 'ag-psd';
 import sharp from 'sharp';
+import { applyFilterRaw, type SmartFilter } from './image-filters';
+
+export type { FilterId, FilterParams, SmartFilter } from './image-filters';
 
 /** Photoshop slice 1 core: document model, brush engine, PSD, sharp ops.
  * Layers are full-canvas RGBA PNGs in slice 1; tile store replaces the
@@ -166,6 +169,8 @@ export interface ImageLayer {
   fillOpacity?: number;
   styles?: LayerStyle;
   smartSourcePngBase64?: string;
+  /** Non-destructive filter stack (slice 4), applied in order at composite. */
+  smartFilters?: SmartFilter[];
   groupId?: string | null;
   groupName?: string;
   locked?: boolean;
@@ -843,6 +848,22 @@ async function renderLayerWithStyles(
   } else {
     pixels = await rawPng(layer.pngBase64);
   }
+  // Smart filters run on the layer pixels before mask/styles (slice 4).
+  for (const smartFilter of layer.smartFilters ?? []) {
+    if (!smartFilter.enabled) continue;
+    pixels = {
+      ...pixels,
+      data: applyFilterRaw(
+        pixels.data,
+        width,
+        height,
+        smartFilter.filter,
+        smartFilter.params,
+        null,
+        smartFilter.opacity,
+      ),
+    };
+  }
   // Mask multiplies layer alpha (styles follow masked alpha, Photoshop default).
   if (layer.maskPngBase64 && layer.maskEnabled !== false) {
     const mask = await rawPng(layer.maskPngBase64);
@@ -1202,6 +1223,7 @@ export function rasterizeLayer(layer: ImageLayer): ImageLayer {
     adjustment: undefined,
     fill: undefined,
     smartSourcePngBase64: undefined,
+    smartFilters: undefined,
     styles: undefined,
   };
 }
@@ -1281,6 +1303,16 @@ export function selectionAlpha(
   const feather = sel.feather ?? 0;
   if (feather > 0 && Number.isFinite(dist)) alpha = Math.max(0, Math.min(1, 0.5 + dist / feather));
   return sel.inverted ? 1 - alpha : alpha;
+}
+
+/** Per-pixel selection alpha mask for filter/retouch engines (slice 4). */
+export function selectionMask(doc: ImageDocument): Float32Array | null {
+  if (!doc.selection) return null;
+  const mask = new Float32Array(doc.width * doc.height);
+  for (let y = 0; y < doc.height; y++)
+    for (let x = 0; x < doc.width; x++)
+      mask[y * doc.width + x] = selectionAlpha(doc.selection, x, y);
+  return mask;
 }
 
 type Rgb = { r: number; g: number; b: number };
