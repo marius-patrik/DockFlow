@@ -757,3 +757,11 @@ Older entries: `docs/maintenance-log-archive.md`.
   panel multi-select + pencil/curvature/shaper/scissors tools +
   Pathfinder/Path/Transform/Align menus. Smoke extended (areas, hole
   triangulation, join/average, shaper recognition).
+- 2026-12-27: Vector slice 4 (Type, parity 53/714): character/paragraph
+  attrs + styles in model, pure text lib (case/smart punctuation/
+  hyphenation/wrap/type-on-path effects/outlines/threading), server
+  HarfBuzz layout engine + font registry + glyph browser
+  (`illustrator.fonts`/`glyphs`/`layoutText`/`layoutThread`/
+  `createOutlines`/`textOp`, auto-MCP), Type panel + point/area/path/
+  vertical tools, SVG live-text attrs. Panel menus were built but never
+  mounted in the toolbar contribution — wired. Smoke extended.
