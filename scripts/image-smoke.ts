@@ -1306,6 +1306,79 @@ const aiDoc = await createDocument('ai', 64, 64, { background: 'transparent' });
   }
 }
 
+// Slice 14: accessibility, i18n & formats (§25/§26) end-to-end via the router.
+{
+  const { imageRouter } = await import('../src/server/image');
+  const stamp = Date.now().toString(36);
+  const caller = imageRouter.createCaller({
+    session: { user: { id: `smoke-access-${stamp}`, email: 'access@example.com', name: 'Access' } },
+    headers: new Headers(),
+  } as never);
+  const doc = await caller.create({ name: 'Access Smoke', width: 32, height: 24 });
+  try {
+    const prefs = await caller.saveAccessibilityPrefs({
+      prefs: { locale: 'sk', highContrast: true, uiFontScale: 1.25, cursorSize: 'large' },
+    });
+    assert(prefs.locale === 'sk' && prefs.highContrast, 'accessibility prefs saved');
+    assert((await caller.accessibilityPrefs()).uiFontScale === 1.25, 'accessibility prefs persist');
+    const keyboard = await caller.keyboardCommands({ locale: 'cs' });
+    assert(keyboard.commands.length > 60, 'keyboard catalogue localised');
+    assert(
+      (await caller.nextFocusRegion({ current: 'canvas' })).region === 'layers-panel',
+      'focus cycling',
+    );
+    await caller.setAltText({ id: doc.id, altText: 'Testovací obrázok' });
+    const described = await caller.describeDocument({ id: doc.id, locale: 'sk' });
+    assert(described.description.includes('Testovací'), 'document description carries alt text');
+    const contrast = await caller.contrastCheck({ foreground: '#ffffff', background: '#000000' });
+    assert(contrast.aaaNormal && contrast.ratio > 20, 'contrast checker AAA');
+    const catalogue = await caller.formatCatalogue();
+    assert(catalogue.formats.length >= 40, 'format catalogue complete');
+    for (const format of ['bmp', 'tga', 'ppm', 'pam', 'ico', 'wbmp', 'psd'] as const) {
+      const exported = await caller.exportFormat({ id: doc.id, format });
+      assert(exported.bytes > 18, `${format} export bytes`);
+      const detected = await caller.detectFormat({
+        dataBase64: exported.dataBase64.slice(0, 4096),
+      });
+      if (['bmp', 'ppm', 'pam', 'ico', 'psd'].includes(format)) {
+        assert(detected.format !== null, `${format} detected from magic bytes`);
+      }
+      if (['bmp', 'tga', 'ppm', 'pam', 'wbmp'].includes(format)) {
+        const imported = await caller.importFormat({
+          name: exported.name,
+          dataBase64: exported.dataBase64,
+        });
+        assert(
+          imported.doc.width === 32 && imported.doc.height === 24,
+          `${format} import round-trip`,
+        );
+        await caller.delete({ id: imported.doc.id });
+      }
+    }
+    const fidelity = await caller.fidelityReport({ id: doc.id });
+    assert(fidelity.format === 'psd' && fidelity.compositeIncluded, 'fidelity report');
+    const swatches = [{ name: 'Červená', r: 200, g: 30, b: 40 }];
+    for (const format of ['aco', 'ase'] as const) {
+      const exported = await caller.exportSwatches({ format, swatches });
+      const imported = await caller.importSwatches({ format, dataBase64: exported.dataBase64 });
+      assert(imported.swatches[0]?.name === 'Červená', `${format} swatch round-trip`);
+    }
+    const lut = await caller.exportCubeLut({ grade: 'mono', size: 4 });
+    const applied = await caller.applyCubeLut({ id: doc.id, text: lut.text });
+    assert(
+      applied.layers.some((l) => l.name.startsWith('LUT:')),
+      'cube LUT applied as layer',
+    );
+    const drop = await caller.dropPlan({ fileNames: ['a.bmp', 'b.heic'] });
+    assert(
+      drop.plan[0].action === 'open-as-document' && drop.plan[1].action === 'status',
+      'drop plan honest',
+    );
+  } finally {
+    await caller.delete({ id: doc.id });
+  }
+}
+
 // MCP projection: slice-5+6+7 procedures become dockflow_image_* tools.
 const { appRouter } = await import('../src/server/trpc');
 const { buildToolRegistry } = await import('../src/server/mcp/build-tool-registry');
@@ -1435,6 +1508,30 @@ for (const name of [
   'dockflow_image_stockLicenseStatus',
   'dockflow_image_teamWorkspace',
   'dockflow_image_webCompanionStatus',
+  'dockflow_image_accessibilityPrefs',
+  'dockflow_image_saveAccessibilityPrefs',
+  'dockflow_image_keyboardCommands',
+  'dockflow_image_nextFocusRegion',
+  'dockflow_image_describeDocument',
+  'dockflow_image_setAltText',
+  'dockflow_image_announceLayer',
+  'dockflow_image_contrastCheck',
+  'dockflow_image_highContrastPalette',
+  'dockflow_image_localeFormat',
+  'dockflow_image_toolTooltip',
+  'dockflow_image_rtlPlan',
+  'dockflow_image_formatCatalogue',
+  'dockflow_image_detectFormat',
+  'dockflow_image_exportFormat',
+  'dockflow_image_importFormat',
+  'dockflow_image_fidelityReport',
+  'dockflow_image_exportSwatches',
+  'dockflow_image_importSwatches',
+  'dockflow_image_exportCubeLut',
+  'dockflow_image_applyCubeLut',
+  'dockflow_image_clipboardPlan',
+  'dockflow_image_dropPlan',
+  'dockflow_image_copyLayerToDocument',
 ])
   assert(
     imageTools.some((tool) => tool.name === name),
