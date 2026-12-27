@@ -569,6 +569,12 @@ export const WHATS_NEW: WhatsNewEntry[] = [
   {
     date: '2026-12-27',
     title:
+      'Live dock and activity-bar preview in Settings — placement, size, magnification and labels as you change them',
+    surface: 'Settings → Pinned panels',
+  },
+  {
+    date: '2026-12-27',
+    title:
       'Optional sound cues for notifications — success rises, errors fall, quiet hours stay silent',
     surface: 'Settings → General',
   },

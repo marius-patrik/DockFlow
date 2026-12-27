@@ -855,6 +855,11 @@ parameter values. Every row must be a Dockflow parameter:
   accent, Windows Terminal schemes, iTerm2 `.itermcolors` plist —
   all recognised by content in `profileFromFiles`, landing as
   colour-only user profiles; `src/lib/theme-import/`)
+- [x] Dock/rail preview in settings (miniature surface):
+  Settings → Pinned panels renders a live scaled stage from the same
+  settings snapshot + `--dock-*`/`--activitybar-*` vars as the shell
+  (all placements, hover magnification, caption readout)
+- [ ] Import macOS/Windows/VS Code theme files into layers
 
 ## Y. Verification
 

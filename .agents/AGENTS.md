@@ -468,6 +468,7 @@ reference/history load just-in-time). Update it same-change.
   `keybindings.json` is a layer kind. Icon packs/mappings/custom SVGs are settings layers.
   Theme editor: structured control per var shape (shadow/font/enum/easing/filter/features/
   length-expression, raw escape) + where-used index (`scripts/theme-var-usage.ts`).
+  Icon packs/mappings/SVGs are layers; dock/rail previews live in Settings.
 
 ## Maintenance log
 
