@@ -5297,3 +5297,4 @@ Older entries: `docs/maintenance-log-archive.md`.
   (`worktree-guard`); `main` is release/promotion only via PR
   dev -> main. CI `Verify` not required yet (currently red).
 - 2026-12-27 one shell sidebar: activity rail is a section of AppSidebar, secondary tab area swaps into the same slot at canonical appearance.sidebarPosition/Width (legacy secondary keys fallback only), one account control; plan docs/plans/one-shell-sidebar.md, resolver unit tests 6/6.
+- 2026-12-28: theme CI track — registered activitybar-start radius/width/label, stock `--min-target-size`, completed windows-xp foreground palette (contrast green), theme-stack smoke 7 profiles, palette/shell literals routed to theme tokens (ratchet baselines shrunk).
