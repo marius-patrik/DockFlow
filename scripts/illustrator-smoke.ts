@@ -1446,5 +1446,55 @@ check(
   Math.abs(free16.matrix.a - 2) < 1e-9 && Math.abs(free16.matrix.d - 2) < 1e-9,
 );
 
+// Slice 17: canvas Live Shape widgets + preview bounds.
+const widgets17 = await import('../src/lib/illustrator/shape-widgets');
+const shapes17 = await import('../src/lib/illustrator/shapes');
+const { illustratorShapeProcedures: shapeProcs17 } = await import(
+  '../src/server/illustrator-shapes'
+);
+check(
+  'slice17 procedures present (auto-MCP)',
+  'shapeWidgets' in shapeProcs17 && 'shapeWidgetDrag' in shapeProcs17,
+);
+const rect17 = shapes17.createShapeNode(
+  { kind: 'rectangle', x: 0, y: 0, width: 100, height: 80 },
+  defaultAppearance(),
+  () => 'rect17',
+) as never;
+const corner17 = widgets17.shapeWidgets(rect17).find((w) => w.id === 'corner-1');
+check('slice17 corner widget present', corner17?.kind === 'corner');
+const dragged17 = widgets17.applyShapeWidgetDrag(
+  rect17,
+  corner17 as never,
+  { x: 80, y: 20 },
+  { x: 94, y: 6 },
+);
+check('slice17 corner drag radius', dragged17.live?.cornerRadii?.[1] === 20);
+check(
+  'slice17 corner click cycles type',
+  widgets17.cycleShapeCornerType(dragged17, 1).live?.cornerTypes?.[1] === 'inverted',
+);
+const star17 = shapes17.createShapeNode(
+  { kind: 'star', x: 0, y: 0, width: 100, height: 100, sides: 5 },
+  defaultAppearance(),
+  () => 'star17',
+) as never;
+const inner17 = widgets17.shapeWidgets(star17).find((w) => w.id === 'star-inner');
+const straight17 = widgets17.applyShapeWidgetDrag(
+  star17,
+  inner17 as never,
+  { x: 50, y: 20 },
+  { x: 65, y: 30 },
+  { alt: true },
+);
+check(
+  'slice17 star Alt straight sides',
+  Math.abs((straight17.live?.starInnerRatio ?? 0) - Math.cos(Math.PI / 5)) < 1e-9,
+);
+check(
+  'slice17 preview bounds wider than geometric',
+  nodeBounds(rect17 as never, 'preview').width >= nodeBounds(rect17 as never).width,
+);
+
 if (failures) process.exit(1);
 console.log('illustrator smoke: all ok');

@@ -3026,3 +3026,17 @@ Older entries: `docs/maintenance-log-archive.md`.
   `drawingSnap`, `pencilPath` pressures — auto-MCP. Unit tests
   12/12 new (`illustrator-drawing-finish`), illustrator-smoke
   slice-16 checks.
+- 2026-12-27 Vector parity slice 17: §4 Shapes completion
+  (parity 311→317/714, §4 complete). Engine
+  `src/lib/illustrator/shape-widgets.ts`: canvas Live Shape
+  widgets (rect corner drag + click-cycle type, ellipse pie
+  Alt-symmetric, polygon sides/radius, star inner Alt
+  straight-sides, line endpoints, bounding-box transform
+  Shift/Alt/flip), star Ctrl-drag inner radius with frozen
+  outer bounds; preview/geometric bounds mode on
+  `nodeBounds`/`boundsOf` wired into selection, free
+  transform, zoom, transform specs and readouts with a
+  Shapes-panel toggle. Server
+  `illustrator.shapeWidgets/shapeWidgetDrag` auto-MCP. Unit
+  tests 9/9 new (`illustrator-shape-widgets`),
+  illustrator-smoke slice-17 checks.
