@@ -7,11 +7,11 @@ preview upload, native convert-to-discussion) and stay annotated.
 
 ## Approach
 
-- One `github.*` namespace in the existing i18n resources
+- One `repository.*` namespace in the existing i18n resources
   (`src/i18n/index.ts` EN inline, `cs.ts`/`sk.ts` lazy), so the shipped
   parity gate (`tests/unit/i18n-parity.test.ts`) covers every new key:
   same keys, non-empty, same `{{placeholders}}` in all three locales.
-- Components read strings with `useTranslation()` and `t('github.…')`;
+- Components read strings with `useTranslation()` and `t('repository.…')`;
   non-component helpers use the shared `i18n` instance, matching
   `relativeTime`/`formatBytes` in `src/components/github/shared.tsx`.
 - User/GitHub content (repo names, descriptions, topics, logins, branch

@@ -27,6 +27,7 @@ import {
   useRef,
   useState,
 } from 'react';
+import { useTranslation } from 'react-i18next';
 import { Copy, Github } from '@/components/AnimatedIcon';
 import { GitHubConnectDialog } from '@/components/GitHubConnectDialog';
 import { isUnauthorized, PanelEmpty, SignInRequired } from '@/components/PanelStates';
@@ -104,6 +105,7 @@ export function GitHubBrowser({
   /** Compact only: "open in GitHub tab" affordance. */
   onOpenPanel?: () => void;
 }) {
+  const { t } = useTranslation();
   const compact = density === 'compact';
   const trpc = useTRPC();
   const queryClient = useQueryClient();
@@ -238,12 +240,15 @@ export function GitHubBrowser({
         void queryClient.invalidateQueries(trpc.files.pathFilter());
         void queryClient.invalidateQueries(trpc.git.pathFilter());
         toast.add({
-          title: `Cloned ${record.active.fullName ?? record.active.label} into the workspace`,
-          description: 'Files, Source Control and new terminals now use this repo.',
+          title: t('repository.clonedIntoWorkspace', {
+            repo: record.active.fullName ?? record.active.label,
+          }),
+          description: t('repository.clonedDescription'),
         });
         openPanel('files');
       },
-      onError: (error) => toast.add({ title: 'Clone failed', description: error.message }),
+      onError: (error) =>
+        toast.add({ title: t('repository.cloneFailed'), description: error.message }),
     }),
   );
   const cloneRepo = useCallback(
@@ -259,8 +264,8 @@ export function GitHubBrowser({
   const keyGate = () => !compact && useAppStore.getState().activePanelId === 'github';
   useKeyCommand({
     id: 'github.back',
-    label: 'Repository: back',
-    category: 'Repository',
+    label: t('repository.commandBack'),
+    category: t('repository.panel'),
     defaultBinding: 'alt+shift+arrowleft',
     handler: () => {
       if (keyGate()) goHistory(-1);
@@ -268,8 +273,8 @@ export function GitHubBrowser({
   });
   useKeyCommand({
     id: 'github.forward',
-    label: 'Repository: forward',
-    category: 'Repository',
+    label: t('repository.commandForward'),
+    category: t('repository.panel'),
     defaultBinding: 'alt+shift+arrowright',
     handler: () => {
       if (keyGate()) goHistory(1);
@@ -277,8 +282,8 @@ export function GitHubBrowser({
   });
   useKeyCommand({
     id: 'github.new-issue',
-    label: 'Repository: new issue',
-    category: 'Repository',
+    label: t('repository.commandNewIssue'),
+    category: t('repository.panel'),
     defaultBinding: 'mod+shift+i',
     handler: () => {
       if (keyGate()) openCreate('issue');
@@ -286,8 +291,8 @@ export function GitHubBrowser({
   });
   useKeyCommand({
     id: 'github.notifications',
-    label: 'Repository: notifications',
-    category: 'Repository',
+    label: t('repository.commandNotifications'),
+    category: t('repository.panel'),
     defaultBinding: 'mod+shift+g',
     handler: () => {
       if (keyGate()) navigate({ kind: 'notifications' });
@@ -341,69 +346,71 @@ export function GitHubBrowser({
   useToolbarContributions('github', {
     menus: {
       panel: {
-        label: 'Repository',
+        label: t('repository.panel'),
         items: [
           {
             id: 'github.notifications',
             label: unreadCount
-              ? `Notifications (${unreadCount}${unread.data?.capped ? '+' : ''})`
-              : 'Notifications',
+              ? t('repository.notificationsCount', {
+                  count: `${unreadCount}${unread.data?.capped ? '+' : ''}`,
+                })
+              : t('repository.notifications'),
             icon: Bell,
             disabled: !linked,
             onSelect: () => navigate({ kind: 'notifications' }),
           },
           {
             id: 'github.search',
-            label: 'Search GitHub',
+            label: t('repository.searchGitHub'),
             icon: Search,
             disabled: !linked,
             onSelect: () => navigate({ kind: 'search' }),
           },
           {
             id: 'github.explore',
-            label: 'Explore GitHub',
+            label: t('repository.exploreGitHub'),
             icon: Compass,
             disabled: !linked,
             onSelect: () => navigate({ kind: 'explore' }),
           },
           {
             id: 'github.gists',
-            label: 'Gists',
+            label: t('repository.gists'),
             icon: Code2,
             disabled: !linked,
             onSelect: () => navigate({ kind: 'gists' }),
           },
           {
             id: 'github.profile',
-            label: 'Profile',
+            label: t('repository.profile'),
             icon: UserRound,
             disabled: !linked,
             onSelect: () => navigate({ kind: 'profile', login: githubAuth.data?.login ?? '' }),
           },
           {
             id: 'github.account',
-            label: 'Account settings',
+            label: t('repository.accountSettings'),
             icon: Settings,
             disabled: !linked,
             onSelect: () => navigate({ kind: 'account' }),
           },
           {
             id: 'github.projects',
-            label: 'Projects',
+            label: t('repository.projects'),
             icon: KanbanSquare,
             disabled: !linked,
             onSelect: () => navigate({ kind: 'projects' }),
           },
           {
             id: 'github.orgs',
-            label: 'Organizations',
+            label: t('repository.organizations'),
             icon: Building2,
             disabled: !linked,
             onSelect: () => navigate({ kind: 'orgs' }),
           },
           {
             id: 'github.disconnect',
-            label: 'Disconnect GitHub',
+            label: t('repository.disconnect'),
             icon: Unplug,
             destructive: true,
             separatorBefore: true,
@@ -420,42 +427,44 @@ export function GitHubBrowser({
       : [
           {
             id: 'github.back',
-            label: 'Back',
+            label: t('repository.back'),
             icon: ArrowLeft,
             disabled: !canMoveRouteHistory(history, -1),
             onSelect: () => goHistory(-1),
           },
           {
             id: 'github.forward',
-            label: 'Forward',
+            label: t('repository.forward'),
             icon: ArrowRight,
             disabled: !canMoveRouteHistory(history, 1),
             onSelect: () => goHistory(1),
           },
           {
             id: 'github.new-issue',
-            label: 'New issue',
+            label: t('repository.newIssue'),
             icon: CircleDot,
             disabled: !linked || !currentRepo,
             onSelect: () => openCreate('issue'),
           },
           {
             id: 'github.new-pull',
-            label: 'New pull request',
+            label: t('repository.newPullRequest'),
             icon: GitPullRequest,
             disabled: !linked || !currentRepo,
             onSelect: () => openCreate('pull'),
           },
           {
             id: 'github.notifications',
-            label: unreadCount ? `Notifications (${unreadCount})` : 'Notifications',
+            label: unreadCount
+              ? t('repository.notificationsCount', { count: unreadCount })
+              : t('repository.notifications'),
             icon: Bell,
             disabled: !linked,
             onSelect: () => navigate({ kind: 'notifications' }),
           },
           {
             id: 'github.clone',
-            label: 'Clone into workspace',
+            label: t('repository.cloneIntoWorkspace'),
             icon: Download,
             disabled: !linked || !currentRepo || clone.isPending,
             onSelect: () => {
@@ -464,7 +473,7 @@ export function GitHubBrowser({
           },
           {
             id: 'github.refresh-route',
-            label: 'Refresh',
+            label: t('repository.refresh'),
             icon: RefreshCw,
             disabled: !linked,
             onSelect: refresh,
@@ -487,7 +496,7 @@ export function GitHubBrowser({
     return [
       {
         id: 'github.open',
-        label: 'Open',
+        label: t('repository.open'),
         onSelect: () => {
           navigate(routeForTarget);
           onOpenPanel?.();
@@ -495,20 +504,20 @@ export function GitHubBrowser({
       },
       {
         id: 'github.copy-url',
-        label: 'Copy GitHub URL',
+        label: t('repository.copyUrl'),
         icon: Copy,
         onSelect: () => void writeClipboardText(url, { source: 'GitHub' }),
       },
       {
         id: 'github.clone',
-        label: 'Clone into workspace',
+        label: t('repository.cloneIntoWorkspace'),
         icon: Download,
         disabled: clone.isPending,
         onSelect: () => cloneRepo(repo),
       },
       {
         id: 'github.open-browser-tab',
-        label: 'Open in browser tab',
+        label: t('repository.openInBrowserTab'),
         icon: ExternalLink,
         separatorBefore: true,
         onSelect: () => openBrowserTab({ url, title: target.payload.label ?? repo }),
@@ -541,7 +550,7 @@ export function GitHubBrowser({
 
   if (!session || isUnauthorized(status.error)) {
     return compact ? (
-      <p className="px-2 py-1 text-xs text-muted-foreground">Sign in for GitHub.</p>
+      <p className="px-2 py-1 text-xs text-muted-foreground">{t('repository.signInForGitHub')}</p>
     ) : (
       <SignInRequired />
     );
@@ -560,28 +569,25 @@ export function GitHubBrowser({
       <>
         {compact ? (
           <div className="grid min-w-0 grid-cols-[minmax(0,1fr)] gap-2 px-2 py-2">
-            <p className="text-xs text-muted-foreground">
-              GitHub not connected. Connect with a one-time device code to browse repositories,
-              issues, pull requests and notifications here.
-            </p>
+            <p className="text-xs text-muted-foreground">{t('repository.notConnectedCompact')}</p>
             <Button
               size="sm"
               className="h-7 justify-self-start"
               onClick={() => setConnectOpen(true)}
             >
               <BrandIcon icon={siGithub} className="size-4" />
-              Connect GitHub
+              {t('repository.connect')}
             </Button>
           </div>
         ) : (
           <PanelEmpty
             icon={<BrandIcon icon={siGithub} className="size-6" />}
-            title="GitHub not connected"
-            description="Connect with a one-time device code (no OAuth app needed), or link GitHub from the account menu. Repositories, code, issues, pull requests, actions, releases and notifications all open here, in-app."
+            title={t('repository.notConnected')}
+            description={t('repository.notConnectedDescription')}
           >
             <Button onClick={() => setConnectOpen(true)}>
               <BrandIcon icon={siGithub} className="size-4" />
-              Connect GitHub
+              {t('repository.connect')}
             </Button>
           </PanelEmpty>
         )}
@@ -608,7 +614,9 @@ export function GitHubBrowser({
             </AvatarFallback>
           </Avatar>
           <span className="min-w-0 truncate font-medium">@{githubAuth.data?.login}</span>
-          {!compact ? <span className="text-muted-foreground">via GitHub CLI</span> : null}
+          {!compact ? (
+            <span className="text-muted-foreground">{t('repository.viaCli')}</span>
+          ) : null}
         </>
       ) : (
         <span className="font-medium">GitHub</span>
@@ -618,7 +626,7 @@ export function GitHubBrowser({
           size="sm"
           variant="ghost"
           className="h-7 px-1.5"
-          aria-label="Back"
+          aria-label={t('repository.back')}
           disabled={!canMoveRouteHistory(history, -1)}
           onClick={() => goHistory(-1)}
         >
@@ -628,7 +636,7 @@ export function GitHubBrowser({
           size="sm"
           variant="ghost"
           className="h-7 px-1.5"
-          aria-label="Forward"
+          aria-label={t('repository.forward')}
           disabled={!canMoveRouteHistory(history, 1)}
           onClick={() => goHistory(1)}
         >
@@ -640,7 +648,7 @@ export function GitHubBrowser({
           className="h-7 px-1.5"
           onClick={() => navigate({ kind: 'home' })}
         >
-          <Home className="size-3.5" /> Repositories
+          <Home className="size-3.5" /> {t('repository.repositories')}
         </Button>
         <Button
           size="sm"
@@ -648,7 +656,7 @@ export function GitHubBrowser({
           className="h-7 px-1.5"
           onClick={() => navigate({ kind: 'notifications' })}
         >
-          <Bell className="size-3.5" /> Notifications
+          <Bell className="size-3.5" /> {t('repository.notifications')}
           {unreadCount ? (
             <span className="rounded-full bg-primary px-1 text-[9px] leading-3.5 text-primary-foreground">
               {unreadCount}
@@ -662,7 +670,7 @@ export function GitHubBrowser({
           className="h-7 px-1.5"
           onClick={() => navigate({ kind: 'search' })}
         >
-          <Search className="size-3.5" /> Search
+          <Search className="size-3.5" /> {t('repository.search')}
         </Button>
         <Button
           size="sm"
@@ -670,7 +678,7 @@ export function GitHubBrowser({
           className="h-7 px-1.5"
           onClick={() => navigate({ kind: 'explore' })}
         >
-          <Compass className="size-3.5" /> Explore
+          <Compass className="size-3.5" /> {t('repository.explore')}
         </Button>
         <Button
           size="sm"
@@ -678,7 +686,7 @@ export function GitHubBrowser({
           className="h-7 px-1.5"
           onClick={() => navigate({ kind: 'gists' })}
         >
-          <Code2 className="size-3.5" /> Gists
+          <Code2 className="size-3.5" /> {t('repository.gists')}
         </Button>
         <Button
           size="sm"
@@ -686,7 +694,7 @@ export function GitHubBrowser({
           className="h-7 px-1.5"
           onClick={() => navigate({ kind: 'orgs' })}
         >
-          <Building2 className="size-3.5" /> Orgs
+          <Building2 className="size-3.5" /> {t('repository.orgs')}
         </Button>
         <Button
           size="sm"
@@ -694,7 +702,7 @@ export function GitHubBrowser({
           className="h-7 px-1.5"
           onClick={() => navigate({ kind: 'projects' })}
         >
-          <KanbanSquare className="size-3.5" /> Projects
+          <KanbanSquare className="size-3.5" /> {t('repository.projects')}
         </Button>
         <Button
           size="sm"
@@ -702,7 +710,7 @@ export function GitHubBrowser({
           className="h-7 px-1.5"
           onClick={() => navigate({ kind: 'profile', login: githubAuth.data?.login ?? '' })}
         >
-          <UserRound className="size-3.5" /> Profile
+          <UserRound className="size-3.5" /> {t('repository.profile')}
         </Button>
         <Button
           size="sm"
@@ -710,11 +718,11 @@ export function GitHubBrowser({
           className="h-7 px-1.5"
           onClick={() => navigate({ kind: 'account' })}
         >
-          <Settings className="size-3.5" /> Account
+          <Settings className="size-3.5" /> {t('repository.account')}
         </Button>
         {compact && onOpenPanel ? (
           <Button size="sm" variant="ghost" className="h-7 px-1.5" onClick={onOpenPanel}>
-            Open tab
+            {t('repository.openTab')}
           </Button>
         ) : null}
       </span>
@@ -796,8 +804,8 @@ export function GitHubBrowser({
           {detail ?? (
             <PanelEmpty
               icon={<Github className="size-6" />}
-              title="Select a repository"
-              description="Every repository you can access is listed on the left. Open one for its code, issues, pull requests, actions and releases — all in-app."
+              title={t('repository.selectRepository')}
+              description={t('repository.selectRepositoryDescription')}
             />
           )}
         </div>
