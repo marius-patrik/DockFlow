@@ -788,26 +788,26 @@ the editable mesh model; smoke-verified in `scripts/blender-smoke.ts`.
 
 ## 18. Scripting, Python-API Equivalent & Add-ons
 
-- [ ] Scripting workspace: text editor, Python console equivalent, info log layout (§19)
-- [ ] Text editor: syntax highlighting, line numbers, find/replace, templates menu, run script, register/unregister
-- [ ] Console: autocomplete, history, namespace inspection of scene data
-- [ ] API surface mirroring `bpy`: `data` (all data-blocks), `context` (scene, view layer, active/selected, mode), `ops` (every operator callable with properties), `types`, `props` (property definitions), `utils` (register class, previews, user resource), `path`, `app` (version, handlers, timers)
-- [ ] Operators definable in scripts: poll, execute, invoke, modal, draw, properties, undo registration
-- [ ] Panels/menus/UI lists definable in scripts, registered into editor regions
-- [ ] Property groups, custom properties with update callbacks, RNA-style introspection
-- [ ] App handlers: load/save pre/post, frame change, render pre/post, depsgraph update, undo/redo
-- [ ] Timers and modal operators for interactive tools
-- [ ] Keymap registration from scripts; gizmo groups definable in scripts
-- [ ] Sandboxed execution server-side: CPU/memory/time limits, file access confined to workspace, network policy, deterministic import allowlist
-- [ ] Script trust model: auto-run gate per file (§1), trusted scripts list, run-on-load preference
-- [ ] Add-on manager: install from file/URL/repository, enable/disable, preferences per add-on, remove, update, categories, search, tags
-- [ ] Extension platform equivalent: manifest (id, version, permissions, platforms), repository index, update checks
-- [ ] Bundled add-ons parity set: Rigify, Node Wrangler, LoopTools, Bool Tool, Extra Objects, Extra Curves, Sapling Tree Gen, ANT Landscape, IvyGen, Cell Fracture, Real Snow, Dynamic Sky, Sun Position, MeasureIt, 3D Print Toolbox, Import Images as Planes, Copy Attributes, Edit Mesh Tools, Modifier Tools, Animation: Copy Global Transform, Corrective Shape Keys, Simplify F-Curves, Turnaround Camera, Stored Views, Screencast Keys, Material Library, Light Manager, Import/Export formats (§1)
-- [ ] Node Wrangler parity: preview node, lazy connect, mix node insert, frame selected, reload images, batch change blend type, texture setup (Ctrl+Shift+T)
-- [ ] Script templates library: operator, panel, add-on, driver function, custom node, gizmo, keymap
-- [ ] API documentation browser in-app with search and examples
-- [ ] Headless/batch mode: run script against scene server-side as a job with log output
-- [ ] Driver custom functions registered from scripts (§13)
+- [ ] Scripting workspace: text editor, Python console equivalent, info log layout (§19) (slice 36: Scripting sidebar section (text editor + console + info log) live; dedicated workspace layout §19 remains)
+- [ ] Text editor: syntax highlighting, line numbers, find/replace, templates menu, run script, register/unregister (slice 36: text data-blocks, highlight tokeniser, line count, find/replace, templates, run, register live)
+- [ ] Console: autocomplete, history, namespace inspection of scene data (slice 36: console with persistent JSON namespace, bpy-path + namespace autocomplete, inspection readout live)
+- [ ] API surface mirroring `bpy`: `data` (all data-blocks), `context` (scene, view layer, active/selected, mode), `ops` (every operator callable with properties), `types`, `props` (property definitions), `utils` (register class, previews, user resource), `path`, `app` (version, handlers, timers) (slice 36: bpy facade data/context/ops/types/props/utils/path/app live over scene data; full CPython bpy remains)
+- [ ] Operators definable in scripts: poll, execute, invoke, modal, draw, properties, undo registration (slice 36: script operators with poll/properties/execute, undo-registered model, callable via bpy.ops live)
+- [ ] Panels/menus/UI lists definable in scripts, registered into editor regions (slice 36: panel/menu/UI-list/gizmo-group class registration into registry live; region rendering §19 remains)
+- [ ] Property groups, custom properties with update callbacks, RNA-style introspection (slice 36: property groups, typed props with validation, per-object custom properties, registry introspection live)
+- [ ] App handlers: load/save pre/post, frame change, render pre/post, depsgraph update, undo/redo (slice 36: handler registry + firing for load/save/frame/render/depsgraph/undo/redo events live)
+- [ ] Timers and modal operators for interactive tools (slice 36: timers with interval/repeat-return + ticking, modal operator model via registered operators live)
+- [ ] Keymap registration from scripts; gizmo groups definable in scripts (slice 36: keymap registration from scripts + gizmo groups live)
+- [ ] Sandboxed execution server-side: CPU/memory/time limits, file access confined to workspace, network policy, deterministic import allowlist (slice 36: sandboxed interpreter, import allowlist (bpy/math), step/output/time limits, no host access live)
+- [ ] Script trust model: auto-run gate per file (§1), trusted scripts list, run-on-load preference (slice 36: auto-run master switch, trusted texts list, run-on-load gate live)
+- [ ] Add-on manager: install from file/URL/repository, enable/disable, preferences per add-on, remove, update, categories, search, tags (slice 36: add-on manager install/update/enable/disable/remove, categories, search, preferences model live; remote download remains)
+- [ ] Extension platform equivalent: manifest (id, version, permissions, platforms), repository index, update checks (slice 36: extension manifest validation (id/semver/permissions/platforms), repository index model live)
+- [ ] Bundled add-ons parity set: Rigify, Node Wrangler, LoopTools, Bool Tool, Extra Objects, Extra Curves, Sapling Tree Gen, ANT Landscape, IvyGen, Cell Fracture, Real Snow, Dynamic Sky, Sun Position, MeasureIt, 3D Print Toolbox, Import Images as Planes, Copy Attributes, Edit Mesh Tools, Modifier Tools, Animation: Copy Global Transform, Corrective Shape Keys, Simplify F-Curves, Turnaround Camera, Stored Views, Screencast Keys, Material Library, Light Manager, Import/Export formats (§1) (slice 36: bundled catalogue (27 add-ons) with enable state live; executing third-party add-on code remains)
+- [ ] Node Wrangler parity: preview node, lazy connect, mix node insert, frame selected, reload images, batch change blend type, texture setup (Ctrl+Shift+T) (slice 36: Node Wrangler core preview/frame/mix-insert/lazy-connect/reload/blend-cycle/texture-setup live)
+- [ ] Script templates library: operator, panel, add-on, driver function, custom node, gizmo, keymap (slice 36: operator/panel/add-on/driver/custom-node/gizmo/keymap templates, all run in interpreter)
+- [ ] API documentation browser in-app with search and examples (slice 36: API docs catalogue with search + examples in panel and evaluate readout live)
+- [ ] Headless/batch mode: run script against scene server-side as a job with log output (slice 36: headless job runs with status/log records server-side live)
+- [ ] Driver custom functions registered from scripts (§13) (slice 36: driver custom functions from scripts + expression registry, evaluation live)
 
 ## 19. Workspaces, Editors & Customisation
 

@@ -75,7 +75,7 @@ order.
 - [ ] **15** Document next (§5 Design, §6 Layout, §7 References
       built merge-pending: 192/599 on stack)
 - [ ] **16** Vector 28 (27+28 merged/built: 431/283, §18 view)
-- [ ] **17** 3D 36 (29 physics + 30 rigging + 31 animation merged; 32 grease pencil + 33 rendering/compositor + 34 video sequencer + 35 motion tracking/masking built stacked; §18 scripting next)
+- [ ] **17** 3D 37 (29 physics + 30 rigging + 31 animation merged; 32 grease pencil + 33 rendering/compositor + 34 video sequencer + 35 motion tracking/masking + 36 scripting/add-ons built stacked; §19 workspaces next)
 - [ ] **18** CAD 26 (21–25 merged: 481/237)
 - [ ] **19** PCB 37 (36 merged: 400/131, design-rule settings)
 - [ ] **20** Music 34 (31–33 built stacked: 281/207, free sources
@@ -118,7 +118,7 @@ merge.
 - [ ] **33** Image 0/616 — compound boxes unchecked by convention,
       slices 1–27 landed; deepen partials (live glyph shaping,
       presence transport), flip compound clauses
-- [ ] **34** 3D Model 0/715 — same convention, slices 1–35 built/merged;
+- [ ] **34** 3D Model 0/715 — same convention, slices 1–36 built/merged;
       curve/volume nodes, simulation/repeat zones, image scopes
 - [ ] **35** Document 162/627 merged (192/599 on stack) — §8
       Mailings, §9 Review, sections

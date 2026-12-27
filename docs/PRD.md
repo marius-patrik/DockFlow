@@ -635,6 +635,19 @@ scopes (histogram/waveform/vectorscope/luma), channel-overlap
 conflicts, magnetic snapping, multicam select, copy/paste,
 render/mixdown plan tied to §15, Video Sequencer sidebar section;
 `blender.sequencer/sequencerEvaluate/sequencerOperator` auto-MCP.
+Slice 36 (§18 scripting & add-ons, stacked on 35):
+text data-blocks + highlight/find-replace/templates, sandboxed
+Python-subset interpreter server-side (import allowlist bpy/math,
+step/output/time limits) against a bpy facade
+(data/context/ops/types/props/utils/path/app), script operators/
+panels/menus/property groups/gizmo groups registered and callable
+via bpy.ops, app handlers + timers + keymaps, console with
+persistent namespace + autocomplete, add-on manager (27 bundled,
+manifest install/update/enable/remove/search) + extension manifest
+validation/repositories, Node Wrangler core, driver custom
+functions, auto-run trust gate, headless jobs, Scripting sidebar
+section (EN/CS/SK); `blender.scripting/scriptingEvaluate/
+scriptingOperator` auto-MCP.
 Slice 35 (§17 motion tracking & masking, stacked on 34):
 clip/tracks/markers model, SAD+NCC pattern matching + search,
 motion-model fits (translation/similarity/affine/perspective),

@@ -16,6 +16,12 @@ export const WHATS_NEW: WhatsNewEntry[] = [
   {
     date: '2026-12-27',
     title:
+      '3D Model Scripting: write and run bpy-style scripts in a sandboxed server interpreter, register operators and panels, use the console with autocomplete, manage add-ons and extensions, insert operator/panel/add-on templates',
+    surface: '3D Model sidebar → Scripting',
+  },
+  {
+    date: '2026-12-27',
+    title:
       '3D Model Motion Tracking: add tracks and markers, fit translation/affine/perspective motion, read camera-solve error, stabilize against an anchor frame, build feathered spline masks with coverage readout, export tracking as JSON/USD',
     surface: '3D Model sidebar → Motion Tracking',
   },

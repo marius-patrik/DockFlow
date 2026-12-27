@@ -5081,3 +5081,18 @@ Older entries: `docs/maintenance-log-archive.md`.
   Compound parity boxes stay unchecked (715 open), §17 annotated.
   No decoded footage/bundle adjustment yet — matching/solve/mask
   maths are real over marker/patch data.
+- 2026-12-27: 3D parity slice 36 scripting & add-ons core
+  (`docs/plans/blender-scripting.md`): sandboxed Python-subset
+  interpreter `scripting-interpreter.ts` (import allowlist,
+  step/output/time caps) + engine `scripting.ts` /
+  `scripting-operators.ts` (bpy facade data/context/ops/types/
+  props/utils/path/app, class/handler/timer/keymap registry,
+  console namespace + autocomplete, templates, add-on manager +
+  extension manifest validation, Node Wrangler core, driver
+  functions, auto-run trust gate, headless jobs),
+  `blender.scripting/scriptingEvaluate/scriptingOperator`
+  auto-MCP, Scripting sidebar section EN/CS/SK.
+  Unit tests 11/11; blender-smoke scripting + MCP checks.
+  Compound parity boxes stay unchecked (715 open), §18 annotated.
+  No CPython/remote add-on download yet — interpreter and
+  management model are real over scene data.
