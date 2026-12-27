@@ -1,6 +1,21 @@
 # Plan + contract: Blender-parity 3D editor panel
 
-Status: slice 18 implemented 2026-12-27 (sculpt stroke methods +
+Status: slice 19 implemented 2026-12-27 (brush system
+completion §6: F radius / Shift+F strength modal sizing in the
+panel (mouse adjusts, click/Enter confirms, Esc restores) for
+sculpt + paint; falloff curve editor UI (draggable points +
+presets, custom curve) and pressure response curve editor;
+texture-masked brushes — procedural checker/stripes/rings/noise
++ uploaded image (bounded grayscale grid, bilinear), tiled /
+stencil / 3D mapping, rotation/offset/strength/invert, applied
+server-side to sculpt + vertex/weight paint weight; normal
+radius (averaged dab normal), stroke stabilizer (exponential
+lag, exact endpoint); brush assets — built-in starters +
+per-mode (sculpt/vertex/weight) user assets persisted in the
+scene document, asset shelf in sculpt/paint properties,
+`blender.brushAssets/brushAssetSave/brushAssetDelete` auto-MCP.
+Quadriflow, retopology and texture paint (§8) remain).
+Slice 18 implemented 2026-12-27 (sculpt stroke methods +
 remaining brushes §6: space/airbrush (timed dabs)/anchored
 (drag-scaled)/line/curve (Catmull-Rom) stroke methods with seeded
 jitter, lazy-mouse lag, hardness, pressure strength/radius

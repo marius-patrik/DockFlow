@@ -2690,3 +2690,15 @@ Older entries: `docs/maintenance-log-archive.md`.
   camera insert, paste + drag-drop through prepare, format selected
   picture, change picture) + `pictureFormat` image-node attribute,
   EN/CS/SK strings. 9 parity boxes flipped (96 checked / 693 remain).
+- 2026-12-27: 3D parity slice 19 (brush system completion §6):
+  texture-masked brushes (`src/lib/blender/sculpt-texture.ts` —
+  procedural checker/stripes/rings/noise + uploaded image grid,
+  tiled/stencil/3D mapping, rotation/offset/strength/invert)
+  applied server-side to sculpt + vertex/weight paint; normal
+  radius, stroke stabilizer, pressure response curve; brush
+  assets (`src/lib/blender/brush-assets.ts` — built-in starters
+  + per-mode user assets in the scene document,
+  `blender.brushAssets/brushAssetSave/brushAssetDelete`
+  auto-MCP); panel F/Shift+F modal sizing, falloff + pressure
+  curve editors, texture controls, asset shelf. Unit tests
+  12/12 new, blender smoke all ok incl. new MCP tools.

@@ -411,7 +411,7 @@ queue, turntable, gallery, storyboards with transform/explode/camera/
 visibility/joint actions, trail lines, MP4/WebM publish) —
 294/720 parity boxes, analytic verification in `scripts/cad-smoke.ts`.
 
-### 5.16 3D Model (Blender parity) — slices 1–18 live
+### 5.16 3D Model (Blender parity) — slices 1–19 live
 715-item checklist in `docs/parity/blender.md`; plan + contract in
 `docs/plans/blender-editor.md`. Live: WebGPU viewport + object mode +
 glTF import/export, edit mode with server mesh operators (extrude,
@@ -453,7 +453,11 @@ apply-base/delete/unsubdivide/rebuild; viewport stroke capture +
 brush ring + Alt-drag lasso), vertex + weight paint modes (draw/blur/smear/fill/
 gradient tools, 8 blend modes, vertex groups with lock/
 auto-normalize/mirror-weights, dirty vertex colours, palettes,
-weight-ramp viewport),
+weight-ramp viewport), brush system completion (F/Shift+F
+modal sizing, falloff + pressure curve editors, texture-masked
+brushes procedural/image with tiled/stencil/3D mapping, normal
+radius, stabilizer, per-mode brush assets in the scene
+document),
 all auto-projected as MCP tools.
 Remaining: knife project/modal tools, UV/shading,
 geometry nodes, rigging/animation, physics, rendering.
