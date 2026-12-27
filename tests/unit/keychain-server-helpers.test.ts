@@ -26,7 +26,7 @@ describe('keychain server helpers', () => {
 
   test('vaultToClient and itemToClient serialise dates and defaults', () => {
     const at = new Date('2026-12-27T00:00:00Z');
-    const kdfParams = { algorithm: 'argon2id', t: 3, m: 65536, p: 1, dkLen: 32, version: 1 };
+    const kdfParams = { algorithm: 'argon2id' as const, t: 3, m: 65536, p: 1, dkLen: 32, version: 1 };
     expect(
       vaultToClient({
         id: 'v1',

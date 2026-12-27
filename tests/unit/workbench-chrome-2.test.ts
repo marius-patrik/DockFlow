@@ -7,7 +7,8 @@ import { resolveEditorShowTabs } from '@/lib/workbench-options/resolve-editor-sh
 import { resolveProductIconTheme } from '@/lib/workbench-options/resolve-product-icon-theme';
 import { resolveTitleBarStyle } from '@/lib/workbench-options/resolve-title-bar-style';
 import { WORKSPACE_SETTING_KEYS } from '@/lib/workbench-options/workspace-setting-keys';
-import schemaJson from '../../settings.json';
+import type { SettingField } from '../../src/lib/settings';
+import { SETTINGS_SCHEMA } from '../../src/lib/settings-schema';
 
 const KEYS = [
   'window.titleBarStyle',
@@ -53,7 +54,9 @@ describe('workbench chrome 2 resolvers', () => {
 describe('workbench chrome 2 settings contract', () => {
   test('schema fields, stock defaults, theme-managed, workspace keys', () => {
     const fields = new Map(
-      schemaJson.sections.flatMap((section) => section.fields.map((f) => [f.key, f])),
+      SETTINGS_SCHEMA.sections.flatMap((section) =>
+        section.fields.map((f): [string, SettingField] => [f.key, f]),
+      ),
     );
     const defaults: Record<string, unknown> = {
       'window.titleBarStyle': 'custom',

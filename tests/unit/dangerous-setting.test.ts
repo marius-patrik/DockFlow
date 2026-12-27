@@ -1,5 +1,5 @@
 import { describe, expect, test } from 'bun:test';
-import schemaJson from '../../settings.json';
+import { ALL_FIELDS } from '../../src/lib/settings-schema';
 import { dangerousSettingChange } from '../../src/lib/dangerous-setting/dangerous-setting-change';
 import type { SettingDanger } from '../../src/lib/dangerous-setting/setting-danger';
 
@@ -35,7 +35,7 @@ describe('dangerousSettingChange', () => {
   });
 
   test('schema marks the known dangerous fields with consequence copy', () => {
-    const dangerous = schemaJson.sections.flatMap((s) => s.fields).filter((f) => 'danger' in f);
+    const dangerous = ALL_FIELDS.filter((f) => f.danger);
     expect(dangerous.map((f) => f.key).sort()).toEqual([
       'browser.allowLocalNetwork',
       'clipboard.persist',
@@ -47,11 +47,11 @@ describe('dangerousSettingChange', () => {
       'keychain.clipboardClearSeconds',
     ]);
     for (const f of dangerous) {
-      expect((f as { danger: SettingDanger }).danger.consequence.length).toBeGreaterThan(40);
+      expect(f.danger?.consequence.length ?? 0).toBeGreaterThan(40);
       // The safe default must not itself be the dangerous value, except
       // clipboard.persist which ships on and prompts when re-enabled.
       if (f.key !== 'clipboard.persist')
-        expect(f.default).not.toBe((f as { danger: SettingDanger }).danger.when);
+        expect(f.default).not.toBe(f.danger?.when);
     }
   });
 });

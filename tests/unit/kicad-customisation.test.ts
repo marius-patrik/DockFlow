@@ -13,6 +13,7 @@ import {
   normalizePcbPreferences,
   nudgeItem,
   PCB_COMMANDS,
+  type PlaceableItem,
   PCB_THEMES,
   parseMeasurement,
   resolveKeymap,
@@ -183,7 +184,7 @@ describe('kicad customisation (slice 19)', () => {
   });
 
   test('keyboard-only selection operations', () => {
-    const items = [
+    const items: PlaceableItem[] = [
       { uuid: 'b', x: 10, y: 10, angle: 0 },
       { uuid: 'a', x: 0, y: 0, angle: 270 },
     ];

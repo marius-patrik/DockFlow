@@ -7,7 +7,8 @@ import { resolveCustomTitleBarVisibility } from '@/lib/workbench-options/resolve
 import { resolveListKeyboardNavigation } from '@/lib/workbench-options/resolve-list-keyboard-navigation';
 import { resolveSecondarySidebarDefaultVisibility } from '@/lib/workbench-options/resolve-secondary-sidebar-default-visibility';
 import { WORKSPACE_SETTING_KEYS } from '@/lib/workbench-options/workspace-setting-keys';
-import schemaJson from '../../settings.json';
+import type { SettingField } from '../../src/lib/settings';
+import { SETTINGS_SCHEMA } from '../../src/lib/settings-schema';
 
 const KEYS = [
   'workbench.activityBarCompact',
@@ -54,7 +55,9 @@ describe('workbench behaviour resolvers', () => {
 describe('workbench behaviour settings contract', () => {
   test('schema fields, stock defaults, theme-managed, workspace keys', () => {
     const fields = new Map(
-      schemaJson.sections.flatMap((section) => section.fields.map((f) => [f.key, f])),
+      SETTINGS_SCHEMA.sections.flatMap((section) =>
+        section.fields.map((f): [string, SettingField] => [f.key, f]),
+      ),
     );
     const defaults: Record<string, unknown> = {
       'workbench.activityBarCompact': false,

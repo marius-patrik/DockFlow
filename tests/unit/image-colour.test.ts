@@ -106,7 +106,7 @@ describe('image colour (§44)', () => {
     const embedded = embedPngIcc(png, 'sRGB IEC61966-2.1', new Uint8Array(deflateSync(profile)));
     const found = extractPngIccCompressed(embedded);
     expect(found?.name).toBe('sRGB IEC61966-2.1');
-    expect(new Uint8Array(inflateSync(found!.compressed))).toEqual(profile);
+    expect(Array.from(inflateSync(found!.compressed))).toEqual(Array.from(profile));
     expect(stripPngIcc(embedded)).toEqual(png);
   });
 
