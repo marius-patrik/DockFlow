@@ -36,6 +36,7 @@ for (const name of [
   'tailscaleAccounts',
   'tailscaleSwitchAccount',
   'tailscaleLockStatus',
+  'tailscaleBugReport',
 ]) {
   checks.push([`procedure ${name}`, procedures.includes(name)]);
 }

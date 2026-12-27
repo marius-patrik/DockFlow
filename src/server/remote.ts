@@ -8,6 +8,7 @@ import {
   parseTailscaleAccounts,
   parseTailscaleLockStatus,
 } from '../lib/tailscale/parse-accounts-lock';
+import { parseBugReport } from '../lib/tailscale/parse-bug-report';
 import { parseDnsStatus } from '../lib/tailscale/parse-dns-status';
 import { keyExpiryState, parseNetcheck } from '../lib/tailscale/parse-netcheck';
 import {
@@ -481,6 +482,14 @@ export const remoteRouter = t.router({
     return {
       ok: result.exitCode === 0,
       lock: parseTailscaleLockStatus(result.stdout || result.stderr),
+    };
+  }),
+  tailscaleBugReport: hostProcedure.mutation(async ({ ctx }) => {
+    const result = await runTailscaleCli(ctx.session.user.id, ['bugreport'], 60_000);
+    if (result.exitCode !== 0) throw cliError(result);
+    return {
+      ...parseBugReport(result.stdout || result.stderr),
+      output: result.stdout.trim().slice(0, 2000),
     };
   }),
   peerToSshHost: hostProcedure
