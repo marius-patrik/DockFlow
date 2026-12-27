@@ -25,6 +25,7 @@ export const boardInput = z.object({
         angle: z.number(),
         layer: z.string().max(20),
         locked: z.boolean().optional(),
+        symbolPath: z.string().max(200).optional(),
         courtyardWidth: z.number(),
         courtyardHeight: z.number(),
         pads: z

@@ -16,6 +16,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Board3dView } from '@/components/kicad/Board3dView';
 import { BoardEditor } from '@/components/kicad/BoardEditor';
+import { BoardSyncSection } from '@/components/kicad/BoardSyncSection';
 import { CalculatorsPanel } from '@/components/kicad/CalculatorsPanel';
 import { FieldsPanel } from '@/components/kicad/FieldsPanel';
 import { FootprintEditor } from '@/components/kicad/FootprintEditor';
@@ -179,6 +180,7 @@ export function KicadPanel() {
     nonce: number;
   } | null>(null);
   const [selected, setSelected] = useState<string | null>(null);
+  const [probeFootprintUuid, setProbeFootprintUuid] = useState<string | null>(null);
   const [selectedIds, setSelectedIds] = useState<string[]>([]);
   const [selectionFilter, setSelectionFilter] = useState<SchematicItemKind[]>([]);
   const [hoverNet, setHoverNet] = useState<ReturnType<typeof netHighlight> | null>(null);
@@ -1215,6 +1217,15 @@ export function KicadPanel() {
             onChange={setBoard}
             onUpdateFromSchematic={updatePcb}
             preferences={preferences}
+            probeFootprintUuid={probeFootprintUuid}
+            onCrossProbeSchematic={(reference) => {
+              const symbol = schematic.symbols.find((entry) => entry.reference === reference);
+              if (symbol) {
+                setSelected(symbol.uuid);
+                setSelectedIds([symbol.uuid]);
+              }
+              setSubEditor('schematic');
+            }}
           />
         </div>
       ) : (
@@ -1309,6 +1320,17 @@ export function KicadPanel() {
               onCommit={commitSchematic}
               onCommitRoot={commitRoot}
               onLocate={locateMarker}
+            />
+            <BoardSyncSection
+              board={board}
+              schematic={schematic}
+              selectedSymbol={selectedSymbol ?? null}
+              onApplyBoard={setBoard}
+              onBackAnnotate={(next) => commitSchematic('Back-annotate from PCB', next)}
+              onCrossProbeBoard={(footprintUuid) => {
+                setProbeFootprintUuid(footprintUuid);
+                setSubEditor('pcb');
+              }}
             />
             <div className="border-t pt-2 text-xs text-muted-foreground">
               <p>

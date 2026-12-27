@@ -91,11 +91,15 @@ export function BoardEditor({
   onChange,
   onUpdateFromSchematic,
   preferences: preferencesInput,
+  probeFootprintUuid,
+  onCrossProbeSchematic,
 }: {
   board: Board;
   onChange: (board: Board) => void;
   onUpdateFromSchematic: () => void;
   preferences?: PcbPreferences;
+  probeFootprintUuid?: string | null;
+  onCrossProbeSchematic?: (reference: string) => void;
 }) {
   const preferences = useMemo(
     () => normalizePcbPreferences(preferencesInput ?? DEFAULT_PCB_PREFERENCES),
@@ -147,6 +151,20 @@ export function BoardEditor({
   const nest = useMemo(() => ratsnest(board), [board]);
   const drc = useMemo(() => runDrcFull(board, setup), [board, setup]);
   const selectedFootprint = board.footprints.find((fp) => fp.uuid === selected);
+  useEffect(() => {
+    if (!probeFootprintUuid) return;
+    const target = board.footprints.find((fp) => fp.uuid === probeFootprintUuid);
+    if (!target) return;
+    setSelected(target.uuid);
+    setSelectedSet([target.uuid]);
+    setAnnouncement(`Cross-probe: ${target.reference} highlighted on board`);
+    setView((current) => ({
+      ...current,
+      x: 400 - target.x * current.scale,
+      y: 300 - target.y * current.scale,
+    }));
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [probeFootprintUuid]);
   const visible = useCallback((layer: string) => !hidden.has(layer), [hidden]);
 
   const patch = useCallback(
@@ -939,6 +957,15 @@ export function BoardEditor({
         <ZonesSection board={board} setup={setup} onChange={onChange} />
         <GraphicsSection board={board} onChange={onChange} />
         <BoardSetupSection board={board} setup={setup} onSetup={applySetup} />
+        {selectedFootprint && onCrossProbeSchematic && (
+          <Button
+            size="sm"
+            variant="ghost"
+            onClick={() => onCrossProbeSchematic(selectedFootprint.reference)}
+          >
+            Highlight {selectedFootprint.reference} in schematic
+          </Button>
+        )}
         <div className="border-t pt-2 text-xs text-muted-foreground">
           <p>
             {board.footprints.length} footprints · {board.tracks.length} tracks ·{' '}
