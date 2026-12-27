@@ -8,14 +8,21 @@ import { protectedProcedure, t } from './procedure';
 
 /**
  * User profile folders on disk: data/profiles/<userId>/<profileId>/
- * {profile,layout,color,ui-icons,file-icons,context-menu}.json — the same folder
+ * {profile,layout,color,ui-icons,file-icons,context-menu,keybindings}.json — the same folder
  * shape as the built-ins in repo profiles/. The settings record
  * (Postgres, per account) is the sync source of truth; `sync` mirrors
  * it to folders so profiles are real files the user can inspect/copy,
  * and `list` reads folders back (e.g. dropped in by hand).
  */
 const ROOT = process.cwd();
-const LAYER_KINDS = ['layout', 'color', 'ui-icons', 'file-icons', 'context-menu'] as const;
+const LAYER_KINDS = [
+  'layout',
+  'color',
+  'ui-icons',
+  'file-icons',
+  'context-menu',
+  'keybindings',
+] as const;
 const MAX_PROFILE_BYTES = 512 * 1024;
 
 function userDir(userId: string): string {
@@ -33,12 +40,13 @@ const profileInput = z.object({
     id: z.string().regex(/^[a-z0-9][a-z0-9-_]*$/i),
     label: z.string().max(120),
     description: z.string().max(500).optional(),
-    stack: z.array(z.enum(['layout', 'color', 'ui-icons', 'file-icons', 'context-menu'])).max(5),
+    extends: z
+      .string()
+      .regex(/^[a-z0-9][a-z0-9-_]*$/i)
+      .optional(),
+    stack: z.array(z.enum(LAYER_KINDS)).max(6),
   }),
-  layers: z.record(
-    z.enum(['layout', 'color', 'ui-icons', 'file-icons', 'context-menu']),
-    jsonObjectInput,
-  ),
+  layers: z.record(z.enum(LAYER_KINDS), jsonObjectInput),
 });
 
 async function writeProfileFolder(

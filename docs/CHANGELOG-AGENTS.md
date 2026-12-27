@@ -2078,3 +2078,12 @@ Older entries: `docs/maintenance-log-archive.md`.
   the file view, blob `#L` anchors route with line). Pure
   `src/lib/github-repo-home.ts`, unit tests 10/10, github-smoke 44/44.
   Parity 152 -> 156/176.
+- 2026-12-27: Styling §W profile inheritance + keybindings layer
+  (`docs/plans/styling-profile-inheritance.md`): manifest `extends`
+  (parent chain stacks first, child wins per key, cycle/missing/depth
+  guarded, Extends picker + expanded-stack diff/modified detection);
+  sixth layer kind `keybindings.json` (`keybindings.overrides`
+  theme-managed, per-command merge + user diff, parse sanitisation,
+  save-current captures live bindings, editor reset pins defaults over
+  stack bindings; built-ins ship the folder file, VS Code keymap data
+  remains its slice). STYLING-ENGINE 175→177 done / 59 open; §W complete.

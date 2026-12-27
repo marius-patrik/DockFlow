@@ -1,0 +1,7 @@
+{
+  "kind": "keybindings",
+  "label": "macOS keybindings",
+  "settings": {
+    "keybindings.overrides": {}
+  }
+}

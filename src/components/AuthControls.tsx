@@ -59,6 +59,7 @@ import {
   ensureBuiltinProfile,
   parseProfileState,
   profileActivationPatch,
+  profileChain,
 } from '@/lib/theme-stack';
 import { useTRPC } from '@/lib/trpc';
 import { useAppStore } from '@/store/app-store';
@@ -261,7 +262,11 @@ export function AccountMenu({ variant = 'sidebar' }: { variant?: 'sidebar' | 'ba
             <DropdownMenuItem
               key={profile.manifest.id}
               onClick={async () => {
-                await ensureBuiltinProfile(profile.manifest.id);
+                await Promise.all(
+                  profileChain(profileState, profile.manifest.id).map((entry) =>
+                    ensureBuiltinProfile(entry.manifest.id),
+                  ),
+                );
                 const patch = profileActivationPatch(
                   getSettingsValues(),
                   profileState,

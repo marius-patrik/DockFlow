@@ -19,7 +19,8 @@ import {
   setKeybindingCapture,
   useKeybindingsVersion,
 } from '@/lib/keybindings';
-import { updateSettingsValues } from '@/lib/settings';
+import { getSettingsValues, updateSettingsValues } from '@/lib/settings';
+import { parseKeybindingOverrides, parseProfileState } from '@/lib/theme-stack';
 
 export const KeybindingsEditor = memo(function KeybindingsEditor() {
   useKeybindingsVersion();
@@ -78,9 +79,31 @@ export const KeybindingsEditor = memo(function KeybindingsEditor() {
     };
   }, [capturing]);
 
+  // Bindings the active profile stack sets (keybindings layer): a
+  // reset pins the command's default so the user layer wins over the
+  // profile, instead of deleting into the layer's binding.
+  const stackBindings = () =>
+    parseKeybindingOverrides(
+      parseProfileState(getSettingsValues()['appearance.profileState']).base[
+        'keybindings.overrides'
+      ],
+    );
   const resetBinding = (commandId: string) => {
     const next = { ...getBindingOverrides() };
-    delete next[commandId];
+    if (commandId in stackBindings()) {
+      next[commandId] =
+        listCommands().find((command) => command.id === commandId)?.defaultBinding ?? '';
+    } else {
+      delete next[commandId];
+    }
+    updateSettingsValues({ 'keybindings.overrides': next });
+  };
+  const resetAllBindings = () => {
+    const next: Record<string, string> = {};
+    for (const commandId of Object.keys(stackBindings())) {
+      next[commandId] =
+        listCommands().find((command) => command.id === commandId)?.defaultBinding ?? '';
+    }
     updateSettingsValues({ 'keybindings.overrides': next });
   };
   const resolveConflict = (resolution: BindingConflictResolution) => {
@@ -117,11 +140,7 @@ export const KeybindingsEditor = memo(function KeybindingsEditor() {
             Click a binding, then press the new key combination. Esc cancels.
           </p>
         </div>
-        <Button
-          variant="ghost"
-          size="sm"
-          onClick={() => updateSettingsValues({ 'keybindings.overrides': {} })}
-        >
+        <Button variant="ghost" size="sm" onClick={resetAllBindings}>
           <RotateCcw /> Reset all
         </Button>
       </div>

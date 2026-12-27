@@ -12,6 +12,7 @@ import { buildProfileDiff, type ProfileDiffLayer } from '@/lib/profile-diff/buil
 import { formatDiffValue } from '@/lib/profile-diff/format-diff-value';
 import { ALL_FIELDS } from '@/lib/settings';
 import {
+  expandedProfileStack,
   findProfile,
   PROFILE_EXTRA_DEFAULTS,
   type ProfileFolder,
@@ -48,15 +49,15 @@ export function ProfileDiffView({
           : [];
       });
     }
-    const profile = profiles.find((entry) => entry.manifest.id === target);
-    if (!profile) return [];
-    return profile.manifest.stack.flatMap((kind) => {
-      const doc = profile.layers[kind];
+    // Expanded inheritance stack: parent layers diff first, attributed
+    // to their own profile, the child overrides per key.
+    return expandedProfileStack(state, target).flatMap((ref) => {
+      const doc = findProfile(state, ref.profileId)?.layers[ref.kind];
       return doc
-        ? [{ profileId: profile.manifest.id, kind, label: doc.label, settings: doc.settings }]
+        ? [{ profileId: ref.profileId, kind: ref.kind, label: doc.label, settings: doc.settings }]
         : [];
     });
-  }, [profiles, state, target]);
+  }, [state, target]);
 
   const diff = useMemo(() => buildProfileDiff(layers, DEFAULTS), [layers]);
   const needle = query.trim().toLowerCase();
