@@ -1374,3 +1374,52 @@ Older entries: `docs/maintenance-log-archive.md`.
   `src/lib/music-visualizer.ts`, verified
   `scripts/music-visualizer-smoke.ts`. 16 parity boxes flipped
   (89 checked / 399 open).
+- 2026-12-27: VS Code parity slice 8 (pinned tabs + recently-closed):
+  Dockview PinnedTabs enabled generally, `editor.pinnedTabSizing`
+  normal/compact theme-managed setting, pin/unpin + reopen-closed in
+  tab context menu (customisable ids), `window.toggle-pin-tab` /
+  `window.reopen-closed` (mod+shift+t) commands, bulk-close spares
+  pinned, persisted closed-editor stack. Pure `src/lib/pinned-tabs.ts`
+  unit tests 6/6 (+preview 8/8), Biome formatted (pre-existing
+  warnings), bun build ok; full tsc shows only pre-existing errors in
+  untouched files. Client-only, hard-reload after merge.
+
+- 2026-12-27: VS Code parity slice 8 MRU switcher (general, no profile
+  special cases): store mirrors panel activation recency (`panelMru`,
+  transient); `window.next-editor`/`window.previous-editor`
+  (mod+tab/mod+shift+tab, rebindable, work while typing) open
+  `MruSwitcher` listing open panels most-recent-first with title/path/
+  dirty dot — hold modifier + tap Tab or arrows cycles, release/
+  Enter/click activates, Esc cancels. Pure `src/lib/mru-tabs.ts`
+  unit-tested 5/5; EN/CS/SK strings. Parity MRU box flipped.
+
+- 2026-12-27: VS Code parity slice 8 continued — tab sizing/wrap +
+  middle-click close as general customisation (no profile special
+  cases): theme-managed `editor.tabSizing` (fit/shrink/fixed) and
+  `editor.wrapTabs` settings stamped on <html>, `--tab-fixed-width`
+  theme var, VS Code profile ships fit/off as layout data;
+  middle-click closes unpinned tabs (dirty confirm honoured).
+  Pure `src/lib/tab-sizing.ts`, unit tests 4/4.
+
+- 2026-12-27: VS Code parity slice 8 continued — editor group layout
+  presets as general customisation (no profile special cases): 8
+  presets (single, two/three columns, two/three rows, grid 2x2, two
+  rows right, two columns bottom) defined as slot data in
+  `src/lib/editor-group-layout.ts`; `applyEditorGroupLayout` in
+  `src/lib/layout.ts` creates the slots by splitting earlier groups,
+  redistributes main-grid panels across them in tab order (edge areas
+  and floating groups untouched), keeps the active panel active and
+  persists; `view.editor-layout-*` commands registered for palette +
+  keybinding rebind. Pure preset/distribution logic unit-tested.
+
+- 2026-12-27: VS Code parity slice 8 complete — readonly editor tabs +
+  tab height density as general customisation (no profile special
+  cases): per-file readonly toggle (tab context menu, rebindable
+  `editor.toggle-readonly` command, File menu) persisted in the store,
+  Monaco `readOnly`, lock glyph on the tab, Save/undo/redo disabled,
+  dirty files refuse with a toast; theme-managed `editor.tabHeight`
+  (default/compact/spacious) stamped on <html>, CSS shifts pill/bar
+  keeping uniform spacing margins, VS Code profile ships default as
+  layout data. Pure `src/lib/readonly-editor.ts` + `resolveTabHeight`,
+  unit tests 5/5 + tab-sizing suite. Parity readonly, tab-sizing,
+  enablePreview and pinnedTabSizing boxes flipped (16/652).

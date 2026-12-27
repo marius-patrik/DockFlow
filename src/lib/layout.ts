@@ -6,6 +6,11 @@ import {
   LEGACY_PDF_FILE_COMPONENT,
 } from '@/lib/document';
 import {
+  distributePanels,
+  type EditorGroupLayoutId,
+  editorGroupLayoutPreset,
+} from '@/lib/editor-group-layout';
+import {
   BROWSER_PAGE_COMPONENT,
   BROWSER_PAGE_PREFIX,
   EDITOR_FILE_COMPONENT,
@@ -15,6 +20,7 @@ import {
   panelTitle,
   pathFromPanelId,
 } from '@/lib/layout/panel-registry';
+import { closableTabIds, popClosedFile, pushClosedFile } from '@/lib/pinned-tabs';
 import { decidePreviewOpen, keepPreviewOpen } from '@/lib/preview-tabs';
 import { getSettingsValues, loadLocalSettings, updateSettingsValues } from '@/lib/settings';
 import {
@@ -577,6 +583,10 @@ function syncStore() {
   }
   const panelIds = api.panels.map((panel) => panel.id);
   if (panelIds.join('\n') !== store.panelIds.join('\n')) store.setPanelIds(panelIds);
+  const pinnedPanelIds = api.panels.filter((panel) => panel.api.isPinned).map((panel) => panel.id);
+  if (pinnedPanelIds.join('\n') !== store.pinnedPanelIds.join('\n')) {
+    store.setPinnedPanelIds(pinnedPanelIds);
+  }
   const activePanelId = api.activePanel?.id ?? null;
   if (activePanelId !== store.activePanelId) store.setActivePanelId(activePanelId);
   const openFiles = panelIds
@@ -1192,9 +1202,44 @@ export function initLayout(event: DockviewReadyEvent) {
   });
 }
 
+/** Record an editor tab on the recently-closed stack (Ctrl+Shift+T)
+ * before it closes. Preview replacement bypasses this on purpose:
+ * auto-closed previews are not user closes. */
+function recordClosedEditor(panel: { id: string } | undefined) {
+  if (!panel) return;
+  const path = pathFromPanelId(panel.id);
+  if (!path) return;
+  const store = useAppStore.getState();
+  store.setClosedFiles(pushClosedFile(store.closedFiles, path));
+}
+
 export function closePanelById(id: string) {
+  recordClosedEditor(api?.getPanel(id));
   api?.getPanel(id)?.api.close();
   syncStore();
+}
+
+/** Pin/unpin a tab (Dockview PinnedTabs: pinned tabs render first in
+ * their group and bulk-close operations spare them). Pinning an editor
+ * tab also makes it permanent (ends preview state). */
+export function togglePinPanelById(id: string) {
+  const panel = api?.getPanel(id);
+  if (!panel) return;
+  const next = !panel.api.isPinned;
+  panel.api.setPinned(next);
+  const path = pathFromPanelId(id);
+  if (next && path) keepEditorTabOpen(path);
+  syncStore();
+  saveLayout();
+}
+
+/** Reopen the most recently closed editor (Ctrl+Shift+T), as a
+ * permanent tab. No-op when the stack is empty/all open. */
+export function reopenClosedEditor() {
+  const store = useAppStore.getState();
+  const { path, rest } = popClosedFile(store.closedFiles, new Set(store.openFiles));
+  store.setClosedFiles(rest);
+  if (path) openFileInEditor(path, { permanent: true });
 }
 
 /** Tab context-menu operations, all by panel id so right-clicking a
@@ -1209,8 +1254,19 @@ export function activatePanelById(id: string) {
 export function closeOtherPanels(id: string) {
   const panel = api?.getPanel(id);
   if (!panel) return;
+  const pinned = new Set(panel.group.panels.filter((p) => p.api.isPinned).map((p) => p.id));
+  const closable = new Set(
+    closableTabIds(
+      panel.group.panels.map((p) => p.id),
+      pinned,
+      id,
+    ),
+  );
   for (const other of [...panel.group.panels]) {
-    if (other.id !== id) other.api.close();
+    if (closable.has(other.id)) {
+      recordClosedEditor(other);
+      other.api.close();
+    }
   }
   panel.api.setActive();
   syncStore();
@@ -1221,7 +1277,20 @@ export function closePanelsToRight(id: string) {
   if (!panel) return;
   const panels = panel.group.panels;
   const index = panels.findIndex((entry) => entry.id === id);
-  for (const other of panels.slice(index + 1)) other.api.close();
+  const pinned = new Set(panels.filter((p) => p.api.isPinned).map((p) => p.id));
+  const closable = new Set(
+    closableTabIds(
+      panels.slice(index + 1).map((p) => p.id),
+      pinned,
+      id,
+    ),
+  );
+  for (const other of panels.slice(index + 1)) {
+    if (closable.has(other.id)) {
+      recordClosedEditor(other);
+      other.api.close();
+    }
+  }
   syncStore();
 }
 
@@ -1346,9 +1415,50 @@ export function splitPanel(direction: 'right' | 'below', id?: PanelId): boolean 
   return true;
 }
 
+/**
+ * Apply an editor group layout preset to the main grid: create the
+ * preset's group slots (splitting from earlier slots per the preset
+ * data), redistribute the grid panels across them in tab order, and
+ * let the emptied surplus groups collapse away. Edge areas and
+ * floating groups are untouched. Returns false when there is no grid
+ * panel to arrange (an all-empty preset would be invisible anyway).
+ */
+export function applyEditorGroupLayout(id: EditorGroupLayoutId): boolean {
+  const preset = editorGroupLayoutPreset(id);
+  if (!api || !preset) return false;
+  const gridGroups = api.groups.filter((group) => group.api.location.type === 'grid');
+  const panels = gridGroups.flatMap((group) => group.panels);
+  if (panels.length === 0) return false;
+  const activeId = api.activePanel?.id;
+  const first = gridGroups[0] ?? api.addGroup();
+  const slots = [first];
+  for (const slot of preset.slots.slice(1)) {
+    const reference = slots[slot.from ?? 0] ?? first;
+    slots.push(api.addGroup({ referenceGroup: reference, direction: slot.direction ?? 'right' }));
+  }
+  const distribution = distributePanels(
+    panels.map((panel) => panel.id),
+    slots.length,
+  );
+  distribution.forEach((panelIds, slotIndex) => {
+    for (const panelId of panelIds) {
+      const panel = api?.getPanel(panelId);
+      if (panel && panel.group.id !== slots[slotIndex].id) {
+        panel.api.moveTo({ group: slots[slotIndex] });
+      }
+    }
+  });
+  const active = activeId ? api.getPanel(activeId) : undefined;
+  (active ?? panels[0])?.api.setActive();
+  syncStore();
+  saveLayout();
+  return true;
+}
+
 export function closeActivePanel() {
   const active = api?.activePanel;
   if (!active) return;
+  recordClosedEditor(active);
   active.api.close();
   syncStore();
 }

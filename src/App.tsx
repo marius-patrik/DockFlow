@@ -11,6 +11,7 @@ import { ContextProducers } from '@/components/ContextProducers';
 import { GlobalContextMenu } from '@/components/GlobalContextMenu';
 import { GroupHeaderActions, GroupHeaderLeftActions } from '@/components/GroupHeaderActions';
 import { McpUiCommandHost } from '@/components/McpUiCommandHost';
+import { MruSwitcher } from '@/components/MruSwitcher';
 import { FloatingOmnibar } from '@/components/Omnibar';
 import { PinnedActivityBar, PinnedAppsHost, usePinnedPlacement } from '@/components/PinnedApps';
 import { PANEL_ICONS } from '@/components/panel-icons';
@@ -27,7 +28,7 @@ import {
   DropdownMenuTrigger,
 } from '@/components/ui/dropdown-menu';
 import { SidebarInset, SidebarProvider } from '@/components/ui/sidebar';
-import { Toaster } from '@/components/ui/toast';
+import { Toaster, toast } from '@/components/ui/toast';
 import { TooltipProvider } from '@/components/ui/tooltip';
 import { currentAccountEpoch, isCurrentAccount, setCurrentAccount } from '@/lib/account-epoch';
 import { useSession } from '@/lib/auth-client';
@@ -74,7 +75,9 @@ function useKeybindingsVersionLabel(commandId: string): string {
   return bindingLabel(commandId);
 }
 
+import { EDITOR_GROUP_LAYOUTS } from '@/lib/editor-group-layout';
 import {
+  applyEditorGroupLayout,
   applySecondaryEnabledSettings,
   applyZenModeAreas,
   closeActivePanel,
@@ -93,11 +96,13 @@ import {
   PANEL_IDS,
   panelTitle,
   prefetchPanelsOnIdle,
+  reopenClosedEditor,
   setLayoutSyncHandler,
   setSecondaryPanelLocation,
   setSecondarySidebarSide,
   setSecondarySidebarWidth,
   splitPanel,
+  togglePinPanelById,
   toggleSecondaryPanel,
   toggleSecondarySidebar,
   useDockAreaState,
@@ -691,6 +696,41 @@ function DockflowShell() {
         handler: closeActivePanel,
       }),
       registerCommand({
+        id: 'window.reopen-closed',
+        label: 'Reopen closed editor',
+        category: 'Window',
+        defaultBinding: 'mod+shift+t',
+        handler: reopenClosedEditor,
+      }),
+      registerCommand({
+        id: 'editor.toggle-readonly',
+        label: 'Toggle active editor readonly',
+        category: 'Editor',
+        defaultBinding: '',
+        handler: () => {
+          const state = useAppStore.getState();
+          const activeId = state.activePanelId;
+          if (!activeId?.startsWith('editor:')) return;
+          const path = activeId.slice('editor:'.length);
+          if (state.toggleReadonlyFile(path) === 'dirty') {
+            toast.add({
+              title: 'Save first',
+              description: 'A file with unsaved changes cannot become readonly.',
+            });
+          }
+        },
+      }),
+      registerCommand({
+        id: 'window.toggle-pin-tab',
+        label: 'Pin / unpin active tab',
+        category: 'Window',
+        defaultBinding: '',
+        handler: () => {
+          const activeId = useAppStore.getState().activePanelId;
+          if (activeId) togglePinPanelById(activeId);
+        },
+      }),
+      registerCommand({
         id: 'window.maximize',
         label: 'Maximize / restore panel',
         category: 'Window',
@@ -711,6 +751,15 @@ function DockflowShell() {
         defaultBinding: 'mod+shift+\\',
         handler: () => splitPanel('below'),
       }),
+      ...EDITOR_GROUP_LAYOUTS.map((preset) =>
+        registerCommand({
+          id: `view.editor-layout-${preset.id}`,
+          label: `Editor Layout: ${preset.label}`,
+          category: 'View',
+          defaultBinding: '',
+          handler: () => applyEditorGroupLayout(preset.id),
+        }),
+      ),
       registerCommand({
         id: 'view.toggle-secondary-panel',
         label: 'Toggle secondary panel',
@@ -956,6 +1005,11 @@ function DockflowShell() {
                     // which index.css pins to the viewport — without that,
                     // boundedWithinViewport meant bounded within this card.
                     floatingGroupBounds="boundedWithinViewport"
+                    pinnedTabs={{
+                      enabled: true,
+                      compact: getSettingsValues()['editor.pinnedTabSizing'] === 'compact',
+                      contextMenuItem: false,
+                    }}
                     onReady={(event) => {
                       initLayout(event);
                       setLayoutReady(true);
@@ -980,6 +1034,7 @@ function DockflowShell() {
       {zenMode ? null : <FloatingOmnibar />}
       {zenMode ? null : <ConnectionBanner />}
       <ClipboardSync />
+      <MruSwitcher />
       <McpUiCommandHost />
       <ContextProducers />
       <Suspense fallback={null}>

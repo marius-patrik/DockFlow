@@ -1337,6 +1337,48 @@
           "default": false
         },
         {
+          "key": "editor.pinnedTabSizing",
+          "label": "Pinned tab sizing",
+          "description": "Pinned tabs stay first in their tab group and are spared by Close others / Close to the right. Compact renders pinned tabs icon-only.",
+          "type": "select",
+          "default": "normal",
+          "options": [
+            { "value": "normal", "label": "Normal" },
+            { "value": "compact", "label": "Compact (icon only)" }
+          ]
+        },
+        {
+          "key": "editor.tabSizing",
+          "label": "Tab sizing",
+          "description": "Fit sizes tabs to their label, shrink shares the tab strip width equally (labels truncate), fixed makes every tab the fixed tab width from the theme.",
+          "type": "select",
+          "default": "fit",
+          "options": [
+            { "value": "fit", "label": "Fit" },
+            { "value": "shrink", "label": "Shrink" },
+            { "value": "fixed", "label": "Fixed" }
+          ]
+        },
+        {
+          "key": "editor.wrapTabs",
+          "label": "Wrap tabs",
+          "description": "Wrap tabs onto additional rows when the tab strip is full instead of scrolling horizontally.",
+          "type": "boolean",
+          "default": false
+        },
+        {
+          "key": "editor.tabHeight",
+          "label": "Tab height",
+          "description": "Tab strip height density. Default follows the chrome element height; compact and spacious shift tabs one step while keeping uniform spacing margins.",
+          "type": "select",
+          "default": "default",
+          "options": [
+            { "value": "default", "label": "Default" },
+            { "value": "compact", "label": "Compact" },
+            { "value": "spacious", "label": "Spacious" }
+          ]
+        },
+        {
           "key": "editor.fontSize",
           "label": "Editor font size",
           "description": "Code editor font size in pixels.",
@@ -1365,9 +1407,7 @@
           "label": "Rulers",
           "description": "Column guides to show in the editor.",
           "type": "multiselect",
-          "default": [
-            "80"
-          ],
+          "default": ["80"],
           "options": [
             {
               "label": "80",

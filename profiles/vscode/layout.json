@@ -45,6 +45,10 @@
     "editor.fontSize": 14,
     "editor.minimap": true,
     "editor.previewTabs": true,
+    "editor.pinnedTabSizing": "normal",
+    "editor.tabSizing": "fit",
+    "editor.wrapTabs": false,
+    "editor.tabHeight": "default",
     "terminal.fontSize": 14,
     "general.shellLayout": {
       "version": 8,

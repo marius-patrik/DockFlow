@@ -2,7 +2,9 @@ import { create } from 'zustand';
 import { persist } from 'zustand/middleware';
 import { DEFAULT_PINNED_PANELS } from '@/lib/default-pinned-panels';
 import { documentPathFromPanelId, isDocumentPath, openDocumentPath } from '@/lib/document';
+import { pushMru } from '@/lib/mru-tabs';
 import { keepPreviewOpen } from '@/lib/preview-tabs';
+import { toggleReadonlyPath } from '@/lib/readonly-editor';
 import { defaultShellLayout, type ShellLayoutConfig } from '@/lib/shell-layout';
 
 /** Where the secondary panel area (Dockview edge group) sits. */
@@ -70,6 +72,18 @@ interface AppState {
   /** Path of the preview (ephemeral) editor tab, if any
    * (`editor.previewTabs`); transient, never persisted. */
   previewFile: string | null;
+  /** Ids of pinned Dockview panels, mirrored from Dockview's PinnedTabs
+   * module (the flag itself serialises with the layout blob). */
+  pinnedPanelIds: string[];
+  /** Recently closed editor paths, most recent first (Ctrl+Shift+T);
+   * persisted locally. */
+  closedFiles: string[];
+  /** Panel ids by activation recency, most recent first (Ctrl+Tab MRU
+   * switcher); transient, never persisted. */
+  panelMru: string[];
+  /** Editor file paths toggled readonly (lock glyph, Monaco readOnly);
+   * persisted locally. Dirty files refuse (see readonly-editor.ts). */
+  readonlyFiles: string[];
   /** Last known layout (localStorage-persisted, account-synced). */
   layoutBlob: LayoutBlob | null;
   /** ISO timestamp of the last layout save (local or server). */
@@ -133,6 +147,11 @@ interface AppState {
    * on, opens as the preview tab unless `permanent` (double-click). */
   openFile: (path: string, options?: { permanent?: boolean }) => void;
   setPreviewFile: (path: string | null) => void;
+  setPinnedPanelIds: (ids: string[]) => void;
+  setClosedFiles: (paths: string[]) => void;
+  /** Toggle a file readonly/writable; returns the refusal reason when
+   * a dirty file refuses to become readonly, else null. */
+  toggleReadonlyFile: (path: string) => 'dirty' | null;
   setLayoutBlob: (blob: LayoutBlob | null, updatedAt?: string | null) => void;
   setAuthDialogOpen: (open: boolean) => void;
   setOmnibarLocation: (location: OmnibarLocation) => void;
@@ -184,6 +203,10 @@ export const useAppStore = create<AppState>()(
       recentFiles: [],
       dirtyFiles: {},
       previewFile: null,
+      pinnedPanelIds: [],
+      closedFiles: [],
+      panelMru: [],
+      readonlyFiles: [],
       layoutBlob: null,
       layoutUpdatedAt: null,
       authDialogOpen: false,
@@ -208,7 +231,8 @@ export const useAppStore = create<AppState>()(
       githubRepoRequest: null,
       diagramRequest: null,
       dbTableRequest: null,
-      setActivePanelId: (id) => set({ activePanelId: id }),
+      setActivePanelId: (id) =>
+        set((state) => ({ activePanelId: id, panelMru: pushMru(state.panelMru, id) })),
       setPanelIds: (ids) => set({ panelIds: ids }),
       setSelectedFile: (path) => set({ selectedFile: path }),
       setOpenFiles: (paths) =>
@@ -229,6 +253,21 @@ export const useAppStore = create<AppState>()(
           previewFile: dirty ? keepPreviewOpen(state.previewFile, path) : state.previewFile,
         })),
       setPreviewFile: (path) => set({ previewFile: path }),
+      setPinnedPanelIds: (ids) => set({ pinnedPanelIds: ids }),
+      setClosedFiles: (paths) => set({ closedFiles: paths }),
+      toggleReadonlyFile: (path) => {
+        let refusal: 'dirty' | null = null;
+        set((state) => {
+          const result = toggleReadonlyPath(
+            state.readonlyFiles,
+            path,
+            Boolean(state.dirtyFiles[path]),
+          );
+          refusal = result.refusal;
+          return result.changed ? { readonlyFiles: result.paths } : {};
+        });
+        return refusal;
+      },
       openFile: (path, options) => {
         if (isDocumentPath(path)) {
           openDocumentPath(path);
@@ -292,6 +331,8 @@ export const useAppStore = create<AppState>()(
         tabDisplay: state.tabDisplay,
         pinnedPanels: state.pinnedPanels,
         recentFiles: state.recentFiles,
+        closedFiles: state.closedFiles,
+        readonlyFiles: state.readonlyFiles,
         secondaryOpen: state.secondaryOpen,
         secondaryLocation: state.secondaryLocation,
         secondarySize: state.secondarySize,

@@ -6,6 +6,7 @@ import type { SettingDanger } from '@/lib/dangerous-setting/setting-danger';
 import { setBindingOverrides } from '@/lib/keybindings';
 import { migrateSettingKeys } from '@/lib/migrate-setting-keys';
 import { defaultShellLayout, parseShellLayout } from '@/lib/shell-layout';
+import { resolveTabHeight, resolveTabSizing } from '@/lib/tab-sizing';
 import { applyThemeOverrides, parseThemeOverrides } from '@/lib/theme';
 import {
   migrateLegacyProfileSettings,
@@ -521,6 +522,15 @@ export function applySettings(unmigratedValues: SettingsValues): void {
     dropTargetRaw === 'outline' || dropTargetRaw === 'fill' || dropTargetRaw === 'dashed'
       ? dropTargetRaw
       : 'outline-fill';
+  const tabSizingRaw =
+    'editor.tabSizing' in values ? merged['editor.tabSizing'] : previousValues['editor.tabSizing'];
+  document.documentElement.dataset.tabSizing = resolveTabSizing(tabSizingRaw);
+  const wrapTabsRaw =
+    'editor.wrapTabs' in values ? merged['editor.wrapTabs'] : previousValues['editor.wrapTabs'];
+  document.documentElement.dataset.wrapTabs = wrapTabsRaw === true ? 'on' : 'off';
+  const tabHeightRaw =
+    'editor.tabHeight' in values ? merged['editor.tabHeight'] : previousValues['editor.tabHeight'];
+  document.documentElement.dataset.tabHeight = resolveTabHeight(tabHeightRaw);
 
   // A legacy tabStyle in the patch also carries its migrated highlight
   // (merged), even when the patch itself has no highlightStyle key.

@@ -19,6 +19,7 @@ const resources = {
         importConfig: 'Import ~/.ssh/config',
         add: 'Add host',
       },
+      mruSwitcher: { label: 'Switch editor', unsaved: 'Unsaved changes' },
       layoutControls: {
         customize: 'Customize Layout',
         primarySidebar: 'Primary sidebar',
@@ -691,6 +692,7 @@ const resources = {
         importConfig: 'Importovat ~/.ssh/config',
         add: 'Přidat host',
       },
+      mruSwitcher: { label: 'Přepnout editor', unsaved: 'Neuložené změny' },
       layoutControls: {
         customize: 'Přizpůsobit rozložení',
         primarySidebar: 'Primární postranní panel',
@@ -1365,6 +1367,7 @@ const resources = {
         importConfig: 'Importovať ~/.ssh/config',
         add: 'Pridať host',
       },
+      mruSwitcher: { label: 'Prepnúť editor', unsaved: 'Neuložené zmeny' },
       layoutControls: {
         customize: 'Prispôsobiť rozloženie',
         primarySidebar: 'Primárny bočný panel',

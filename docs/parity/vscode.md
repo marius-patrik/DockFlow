@@ -138,8 +138,7 @@
 - [ ] Merge editor: 3-way merge UI, accept current/incoming/both, conflict navigation
 - [ ] Notebook editor (.ipynb): cells, run, outputs, kernel picker — framework level
 - [ ] Hex editor / binary file handling, large file optimisations warning
-- [ ] Readonly editors, preview editors (italic tab), pinned editors — preview editors landed 2026-12-27 (`editor.previewTabs`); readonly + pinned editors remain
-- [ ] Editor decorations API surface for extensions (gutter icons, inline text, overview ruler)
+- [x] Readonly editors, preview editors (italic tab), pinned editors — readonly landed 2026-12-27 (per-file toggle via tab context menu `tab.toggle-readonly`, `editor.toggle-readonly` command, File menu; Monaco readOnly, lock glyph `data-readonly-tab`, Save/undo/redo disabled, dirty files refuse, persisted locally, pure `src/lib/readonly-editor.ts` unit-tested); preview editors landed 2026-12-27 (`editor.previewTabs`); pinned editors landed 2026-12-27 (Dockview PinnedTabs, `editor.pinnedTabSizing` normal/compact, pin glyph in close slot, bulk-close spares pinned, pinning ends preview); - [ ] Editor decorations API surface for extensions (gutter icons, inline text, overview ruler)
 - [ ] Overview ruler: errors/warnings/find matches/cursor markers right edge
 - [ ] Scroll behaviour: smooth scrolling, scroll beyond last line, mouse wheel zoom (Ctrl+wheel option), fast scroll sensitivity
 - [ ] Accessibility: screen reader mode, aria labels, accessible view for hover/terminal/output
@@ -147,15 +146,15 @@
 ## 6. Tabs & editor groups
 
 - [ ] Tab bar: 35px height, rounded pill tabs (28px, 6px radius), active pill editor background, inactive transparent dimmed
-- [ ] Tab close X on hover/active, dirty dot replaces X, middle-click close, pin tab (compact pinned area)
+- [ ] Tab close X on hover/active, dirty dot replaces X, middle-click close, pin tab (compact pinned area) — pin tab landed 2026-12-27 (context menu + `window.toggle-pin-tab` command, compact sizing setting); middle-click close landed 2026-12-27 (pinned spared, dirty confirm honoured)
 - [x] Preview tab italic title, preview replaced on next open, double-click/ edit makes permanent — 2026-12-27 general `editor.previewTabs` setting (theme-managed, VS Code profile enables as data): single preview slot, clean preview replaced on next open, dirty preview never auto-closed, italic tab (`data-preview-tab`), double-click file/tab, edit, or tab context-menu Keep Open makes permanent; pure `src/lib/preview-tabs.ts` unit-tested 8/8
 - [ ] Tab icons from file icon theme, label with path disambiguation for same-name files
-- [ ] Tab sizing options: fit/shrink/fixed, wrap tabs option, tab height density option
+- [x] Tab sizing options: fit/shrink/fixed, wrap tabs option, tab height density option — 2026-12-27 general theme-managed `editor.tabSizing`/`editor.wrapTabs`/`editor.tabHeight` (default/compact/spacious, html data attributes drive CSS, bar = pill + 2x spacing so margins stay uniform; VS Code profile ships fit/off/default as layout data)
 - [ ] Editor groups: split right/down/left/up (Ctrl+\), drag tab to split/move between groups, group focus navigation
-- [ ] Group layout presets (2 columns, 3 columns, grid 2x2, etc.) via View > Editor Layout
-- [ ] Tab context menu: close, close others/right/saved, pin, split, copy path, reveal, reopen closed
-- [ ] Recently closed editors reopen (Ctrl+Shift+T)
-- [ ] Working files MRU quick open (Ctrl+Tab switcher with preview)
+- [x] Group layout presets (2 columns, 3 columns, grid 2x2, etc.) via View > Editor Layout — 2026-12-27 general: 8 presets (single, two/three columns, two/three rows, grid 2x2, two rows right, two columns bottom) as slot data in `src/lib/editor-group-layout.ts`, applied to main-grid groups by `applyEditorGroupLayout` (panels redistributed in tab order, edge/floating untouched), `view.editor-layout-*` commands (palette + rebindable); pure distribution unit-tested
+- [ ] Tab context menu: close, close others/right/saved, pin, split, copy path, reveal, reopen closed — close/others/right/pin/split/reopen-closed landed 2026-12-27; close-saved, copy path, reveal remain
+- [x] Recently closed editors reopen (Ctrl+Shift+T) — 2026-12-27 general: explicit editor closes (tab X, Close, Close others/right, mod+w) push onto a persisted recently-closed stack (cap 20, preview auto-close excluded); `window.reopen-closed` (mod+shift+t, rebindable) + tab context-menu entry reopen the newest not-already-open path as a permanent tab; pure `src/lib/pinned-tabs.ts` unit-tested
+- [x] Working files MRU quick open (Ctrl+Tab switcher with preview) — 2026-12-27 general: `window.next-editor`/`window.previous-editor` (mod+tab / mod+shift+tab, rebindable) open an MRU switcher over open panels (activation order mirrored in store `panelMru`, pure `src/lib/mru-tabs.ts` unit-tested); hold modifier + tap Tab or arrows to cycle, release/Enter/click activates, Esc cancels; rows show title, path, dirty dot
 - [ ] Tab bar actions right: split editor, more actions (ellipsis), layout controls
 - [ ] Breadcrumbs row under tabs, editor title actions per file type (preview, run, split)
 - [ ] Tabs background/border/active/inactive/hover colours from theme (tab.*, editorGroupHeader.*)
@@ -400,11 +399,11 @@
 - [ ] Setting `workbench.panel.alignment`
 - [ ] Setting `workbench.statusBar.visible`
 - [ ] Setting `workbench.editor.showTabs`
-- [ ] Setting `workbench.editor.tabSizing`
-- [ ] Setting `workbench.editor.wrapTabs`
+- [x] Setting `workbench.editor.tabSizing` — 2026-12-27 as general `editor.tabSizing` fit/shrink/fixed (theme-managed; VS Code profile ships fit as layout data)
+- [x] Setting `workbench.editor.wrapTabs` — 2026-12-27 as general `editor.wrapTabs` (theme-managed; VS Code profile ships off as layout data)
 - [ ] Setting `workbench.editor.labelFormat`
-- [ ] Setting `workbench.editor.enablePreview`
-- [ ] Setting `workbench.editor.pinnedTabSizing`
+- [x] Setting `workbench.editor.enablePreview` — 2026-12-27 as general `editor.previewTabs` (theme-managed; VS Code profile enables as layout data)
+- [x] Setting `workbench.editor.pinnedTabSizing` — 2026-12-27 as general `editor.pinnedTabSizing` normal/compact (theme-managed; VS Code profile ships normal as layout data)
 - [ ] Setting `workbench.tree.indent`
 - [ ] Setting `workbench.tree.renderIndentGuides`
 - [ ] Setting `workbench.list.keyboardNavigation`

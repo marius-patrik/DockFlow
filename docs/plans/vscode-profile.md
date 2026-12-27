@@ -213,3 +213,45 @@ Nothing installed by this plan; picks needed before slices 3/11.
   make permanent. Pure decision logic `src/lib/preview-tabs.ts`,
   unit-tested. Remaining slice 8: pinned tabs, tab sizing/wrap,
   group layout presets, recently-closed reopen.
+- 2026-12-27: pinned tabs + recently-closed reopen (slice 8) and
+  working-files MRU switcher: Dockview PinnedTabs module for every
+  profile with `editor.pinnedTabSizing` theme-managed setting, pin/
+  unpin + reopen-closed tab context actions, persisted closed stack
+  (mod+shift+t); Ctrl+Tab MRU quick open (`window.next-editor` /
+  `window.previous-editor`, hold-modifier cycling, release commits)
+  over activation order (`panelMru`). Remaining slice 8: tab sizing/
+  wrap, group layout presets, readonly editors, middle-click close.
+- 2026-12-27: pinned tabs + recently-closed reopen as general
+  customisation (slice 8): Dockview PinnedTabs enabled for every
+  profile (pinned first in group, flag serialises with layout),
+  `editor.pinnedTabSizing` normal/compact theme-managed setting,
+  tab context-menu Pin/Unpin + Reopen closed editor (both
+  customisable via context-menu layer), `window.toggle-pin-tab` and
+  `window.reopen-closed` (mod+shift+t) commands, pin glyph in the
+  close slot, Close others/right spare pinned tabs, pinning ends
+  preview state. Explicit editor closes push a persisted
+  recently-closed stack (cap 20; preview auto-close excluded).
+  Pure bookkeeping `src/lib/pinned-tabs.ts`, unit-tested 6/6.
+  Remaining slice 8: tab sizing/wrap, group layout presets, MRU
+  Ctrl+Tab switcher, middle-click close.
+- 2026-12-27: tab sizing/wrap + middle-click close (slice 8
+  continued, on pinned/MRU branch): general theme-managed
+  `editor.tabSizing` fit/shrink/fixed + `editor.wrapTabs`, stamped
+  as html data attributes, `--tab-fixed-width` theme var; middle-
+  click closes unpinned tabs with the dirty confirm. Pure
+  `src/lib/tab-sizing.ts` unit-tested. Remaining slice 8: group
+  layout presets, readonly editors, tab height density.
+- 2026-12-27: editor group layout presets (slice 8 continued, on
+  tab-sizing branch): 8 presets as slot data
+  (`src/lib/editor-group-layout.ts`), `applyEditorGroupLayout`
+  rearranges main-grid groups and redistributes panels in tab order,
+  `view.editor-layout-*` commands. Remaining slice 8: readonly
+  editors, tab height density.
+- 2026-12-27: slice 8 complete — pinned tabs, recently-closed reopen,
+  MRU Ctrl+Tab switcher, tab sizing/wrap + middle-click close, editor
+  group layout presets, readonly editors (per-file toggle, dirty
+  refusal, lock glyph, Monaco readOnly) and tab height density
+  (`editor.tabHeight` default/compact/spacious), all general
+  customisation. Remaining slices: 3 (Codicon/Seti dependency pick),
+  6 (status bar item set), 9 (settings/commands data), 10 (debug/
+  testing/extensions surfaces), 11 (Light Modern + visual suite).

@@ -3,7 +3,7 @@ import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { Save, SaveAll } from 'lucide-react';
 import { type RefObject, useEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { FilePenLine, FileText, FolderOpen, Redo, Undo } from '@/components/AnimatedIcon';
+import { FilePenLine, FileText, FolderOpen, Lock, Redo, Undo } from '@/components/AnimatedIcon';
 import { isUnauthorized, PanelError, PanelLoading, SignInRequired } from '@/components/PanelStates';
 import { Button } from '@/components/ui/button';
 import {
@@ -158,7 +158,10 @@ function RealFileEditor({ path }: { path: string }) {
   const minimap = useSetting<boolean>('editor.minimap');
   const formatOnSave = useSetting<boolean>('editor.formatOnSave');
   const rulers = useSetting<string[]>('editor.rulers');
+  const readonly = useAppStore((state) => state.readonlyFiles.includes(path));
+  const toggleReadonlyFile = useAppStore((state) => state.toggleReadonlyFile);
   const monacoOptions = useMonacoOptions({
+    readOnly: readonly,
     minimap: { enabled: minimap === true },
     tabSize: typeof tabSize === 'number' ? tabSize : 2,
     wordWrap: wordWrap === false ? 'off' : 'on',
@@ -209,7 +212,7 @@ function RealFileEditor({ path }: { path: string }) {
   );
   const saveRef = useRef(() => {});
   saveRef.current = () => {
-    if (!dirty || save.isPending) return;
+    if (readonly || !dirty || save.isPending) return;
     if (formatOnSave && editorRef.current) {
       void editorRef.current
         .getAction('editor.action.formatDocument')
@@ -246,9 +249,22 @@ function RealFileEditor({ path }: { path: string }) {
           label: 'Save',
           icon: Save,
           shortcut: '⌘S',
-          disabled: !dirty || save.isPending,
+          disabled: readonly || !dirty || save.isPending,
           separatorBefore: true,
           onSelect: () => saveRef.current(),
+        },
+        {
+          id: 'editor.toggle-readonly',
+          label: readonly ? 'Make writable' : 'Make readonly',
+          icon: Lock,
+          onSelect: () => {
+            if (toggleReadonlyFile(path) === 'dirty') {
+              toast.add({
+                title: 'Save first',
+                description: 'A file with unsaved changes cannot become readonly.',
+              });
+            }
+          },
         },
       ],
       edit: [
@@ -257,6 +273,7 @@ function RealFileEditor({ path }: { path: string }) {
           label: 'Undo',
           icon: Undo,
           shortcut: '⌘Z',
+          disabled: readonly,
           onSelect: () => editorRef.current?.trigger('toolbar', 'undo', null),
         },
         {
@@ -264,6 +281,7 @@ function RealFileEditor({ path }: { path: string }) {
           label: 'Redo',
           icon: Redo,
           shortcut: '⇧⌘Z',
+          disabled: readonly,
           onSelect: () => editorRef.current?.trigger('toolbar', 'redo', null),
         },
       ],
@@ -274,7 +292,7 @@ function RealFileEditor({ path }: { path: string }) {
         label: dirty ? 'Save (unsaved changes)' : 'Save',
         icon: Save,
         shortcut: '⌘S',
-        disabled: !dirty || save.isPending,
+        disabled: readonly || !dirty || save.isPending,
         onSelect: () => saveRef.current(),
       },
     ],
@@ -284,7 +302,7 @@ function RealFileEditor({ path }: { path: string }) {
         label: 'Save file',
         icon: Save,
         shortcut: '⌘S',
-        disabled: !dirty || save.isPending,
+        disabled: readonly || !dirty || save.isPending,
         onSelect: () => saveRef.current(),
       },
       {
@@ -304,6 +322,7 @@ function RealFileEditor({ path }: { path: string }) {
     ],
     status: [
       { id: 'editor.file', label: dirty ? `${path} •` : path },
+      ...(readonly ? [{ id: 'editor.readonly', label: 'Readonly' }] : []),
       ...(lspActive
         ? [
             {

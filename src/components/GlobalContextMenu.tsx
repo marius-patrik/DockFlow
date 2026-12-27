@@ -8,6 +8,7 @@ import {
   ExternalLink,
   Eye,
   LayoutDashboard,
+  Lock,
   PanelBottom,
   PanelLeft,
   PictureInPicture2,
@@ -90,9 +91,11 @@ import {
   PANEL_IDS,
   type PanelId,
   panelTitle,
+  reopenClosedEditor,
   resetLayout,
   saveLayout,
   splitPanelById,
+  togglePinPanelById,
   toggleSecondaryPanel,
   toggleSecondarySidebar,
 } from '@/lib/layout';
@@ -417,6 +420,12 @@ export function GlobalContextMenu({ onOpenPalette }: { onOpenPalette: () => void
   if (targetInfo?.type === 'tab' && targetInfo.panelId) {
     const id = targetInfo.panelId;
     const previewPath = useAppStore.getState().previewFile;
+    const isPinned = useAppStore.getState().pinnedPanelIds.includes(id);
+    const hasClosed = useAppStore.getState().closedFiles.length > 0;
+    const editorPath = id.startsWith('editor:') ? id.slice('editor:'.length) : null;
+    const isReadonly = editorPath
+      ? useAppStore.getState().readonlyFiles.includes(editorPath)
+      : false;
     if (previewPath && id === `editor:${previewPath}`) {
       builtinTargetActions.push({
         id: 'tab.keep-open',
@@ -450,6 +459,38 @@ export function GlobalContextMenu({ onOpenPalette }: { onOpenPalette: () => void
         icon: Rows2,
         onSelect: () => split('below'),
       },
+      ...(editorPath
+        ? [
+            {
+              id: 'tab.toggle-readonly',
+              label: isReadonly ? 'Make writable' : 'Make readonly',
+              icon: Lock,
+              onSelect: () => {
+                if (useAppStore.getState().toggleReadonlyFile(editorPath) === 'dirty') {
+                  toast.add({
+                    title: 'Save first',
+                    description: 'A file with unsaved changes cannot become readonly.',
+                  });
+                }
+              },
+            },
+          ]
+        : []),
+      {
+        id: 'tab.pin',
+        label: isPinned ? 'Unpin tab' : 'Pin tab',
+        onSelect: () => togglePinPanelById(id),
+      },
+      ...(hasClosed
+        ? [
+            {
+              id: 'tab.reopen-closed',
+              label: 'Reopen closed editor',
+              shortcut: bindingLabel('window.reopen-closed') ?? undefined,
+              onSelect: reopenClosedEditor,
+            },
+          ]
+        : []),
       { id: 'tab.close', label: 'Close', icon: X, onSelect: () => closePanelById(id) },
       {
         id: 'tab.close-others',
