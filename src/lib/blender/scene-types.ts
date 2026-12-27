@@ -22,6 +22,89 @@ export interface BlenderMesh {
   shadeSmooth?: boolean;
 }
 
+/** Modifier stack entry (slice 3): non-destructive, evaluated in order
+ * by evaluate-modifiers.ts; apply bakes the evaluated mesh. */
+export type BlenderModifier =
+  | {
+      id: string;
+      name: string;
+      showViewport: boolean;
+      showRender: boolean;
+      type: 'array';
+      count: number;
+      offset: Vec3;
+    }
+  | {
+      id: string;
+      name: string;
+      showViewport: boolean;
+      showRender: boolean;
+      type: 'mirror';
+      axes: [boolean, boolean, boolean];
+      mergeDistance: number;
+    }
+  | {
+      id: string;
+      name: string;
+      showViewport: boolean;
+      showRender: boolean;
+      type: 'subdivision';
+      levels: number;
+      subdivisionType: 'catmullClark' | 'simple';
+    }
+  | {
+      id: string;
+      name: string;
+      showViewport: boolean;
+      showRender: boolean;
+      type: 'solidify';
+      thickness: number;
+      offset: number;
+    }
+  | {
+      id: string;
+      name: string;
+      showViewport: boolean;
+      showRender: boolean;
+      type: 'simpleDeform';
+      mode: 'twist' | 'bend' | 'taper' | 'stretch';
+      axis: 0 | 1 | 2;
+      angle: number;
+      factor: number;
+    }
+  | { id: string; name: string; showViewport: boolean; showRender: boolean; type: 'triangulate' }
+  | {
+      id: string;
+      name: string;
+      showViewport: boolean;
+      showRender: boolean;
+      type: 'smooth';
+      factor: number;
+      iterations: number;
+    };
+
+export type BlenderConstraintType =
+  | 'copyLocation'
+  | 'copyRotation'
+  | 'copyScale'
+  | 'copyTransforms'
+  | 'limitLocation'
+  | 'limitRotation'
+  | 'limitScale'
+  | 'dampedTrack';
+
+export interface BlenderConstraint {
+  id: string;
+  name: string;
+  type: BlenderConstraintType;
+  enabled: boolean;
+  influence: number;
+  axes: [boolean, boolean, boolean];
+  targetId: string | null;
+  min?: Vec3;
+  max?: Vec3;
+}
+
 export interface BlenderObject {
   id: string;
   name: string;
@@ -33,6 +116,8 @@ export interface BlenderObject {
   assetId?: string;
   parentId?: string | null;
   transform: BlenderTransform;
+  modifiers?: BlenderModifier[];
+  constraints?: BlenderConstraint[];
   /** Base colour, #rrggbb. */
   color: string;
   visible: boolean;

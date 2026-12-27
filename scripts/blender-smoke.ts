@@ -1,3 +1,5 @@
+import { defaultConstraint, evaluateTransform } from '../src/lib/blender/evaluate-constraints';
+import { defaultModifier, evaluateModifiers } from '../src/lib/blender/evaluate-modifiers';
 import { exportGltf } from '../src/lib/blender/export-gltf';
 import { importGltfObjects, parseGltfJson } from '../src/lib/blender/import-gltf';
 import { applyMeshOperator, meshStatistics } from '../src/lib/blender/mesh-operators';
@@ -136,6 +138,74 @@ const editedGltf = parseGltfJson(Buffer.from(exportGltf(editedDocument, 'Edited'
 };
 check('edited mesh exports to glTF', editedGltf.meshes.length === 1);
 
+// Slice 3 modifiers + constraints, analytic expectations.
+const arrayed = evaluateModifiers(cube, [
+  { ...defaultModifier('array', 'a'), count: 3, offset: [2, 0, 0] } as never,
+]);
+check(
+  'array x3 triples volume/faces',
+  meshStatistics(arrayed).faces === 18 && Math.abs(meshStatistics(arrayed).volume - 3) < 1e-9,
+);
+const subdiv = evaluateModifiers(cube, [
+  { ...defaultModifier('subdivision', 's'), levels: 1 } as never,
+]);
+check(
+  'catmull-clark cube 26v/24f smooth',
+  meshStatistics(subdiv).vertices === 26 &&
+    meshStatistics(subdiv).faces === 24 &&
+    subdiv.shadeSmooth === true,
+);
+const subdiv2 = evaluateModifiers(cube, [
+  { ...defaultModifier('subdivision', 's'), levels: 2 } as never,
+]);
+check(
+  'catmull-clark level2 98v/96f',
+  meshStatistics(subdiv2).vertices === 98 && meshStatistics(subdiv2).faces === 96,
+);
+const solid = evaluateModifiers(plane, [
+  { ...defaultModifier('solidify', 'so'), thickness: 0.2, offset: 0 } as never,
+]);
+check(
+  'solidify plane closed volume 0.2',
+  Math.abs(meshStatistics(solid).volume - 0.2) < 1e-9 &&
+    meshStatistics(solid).nonManifoldEdges === 0,
+);
+const twisted = evaluateModifiers(cube, [defaultModifier('simpleDeform', 't')]);
+check(
+  'twist moves top vertices',
+  twisted.vertices.some((v, i) => Math.abs(v[0] - (cube.vertices[i] as number[])[0]) > 0.01),
+);
+const stackOrder = evaluateModifiers(cube, [
+  { ...defaultModifier('array', 'a'), count: 2, offset: [2, 0, 0] } as never,
+  defaultModifier('triangulate', 'tr'),
+]);
+check('stack order array then triangulate 24 tris', meshStatistics(stackOrder).faces === 24);
+const muted = evaluateModifiers(cube, [
+  { ...defaultModifier('array', 'a'), count: 5, showViewport: false } as never,
+]);
+check('muted modifier is identity', meshStatistics(muted).faces === 6);
+const constraintDoc = defaultSceneDocument();
+const cubeObj = constraintDoc.objects[0] as (typeof constraintDoc.objects)[number];
+const camObj = constraintDoc.objects[1] as (typeof constraintDoc.objects)[number];
+cubeObj.constraints = [{ ...defaultConstraint('copyLocation', 'c1', camObj.id), influence: 0.5 }];
+const copied = evaluateTransform(cubeObj, constraintDoc.objects);
+check('copy location influence 0.5 lerps', copied.position[0] === 3.5 && copied.position[1] === 3);
+cubeObj.constraints = [defaultConstraint('limitLocation', 'c2', null)];
+cubeObj.transform.position = [99, 0, 0];
+check('limit location clamps', evaluateTransform(cubeObj, constraintDoc.objects).position[0] === 5);
+cubeObj.transform.position = [0, 0, 0];
+cubeObj.constraints = [defaultConstraint('dampedTrack', 'c3', camObj.id)];
+const tracked = evaluateTransform(cubeObj, constraintDoc.objects);
+check('damped track rotates toward target', tracked.rotation[1] !== 0);
+const modDoc = defaultSceneDocument();
+(modDoc.objects[0] as (typeof modDoc.objects)[number]).modifiers = [
+  { ...defaultModifier('array', 'a'), count: 2, offset: [2, 0, 0] } as never,
+];
+const modGltf = parseGltfJson(Buffer.from(exportGltf(modDoc, 'Mod'), 'utf8')) as {
+  accessors: Array<{ count: number }>;
+};
+check('export applies modifiers (48 flat verts)', modGltf.accessors[0]?.count === 48);
+
 const tools = buildToolRegistry(appRouter).map((tool) => tool.name);
 for (const expected of [
   'dockflow_blender_list',
@@ -146,6 +216,10 @@ for (const expected of [
   'dockflow_blender_exportGltf',
   'dockflow_blender_meshOperator',
   'dockflow_blender_meshStatistics',
+  'dockflow_blender_addModifier',
+  'dockflow_blender_applyModifier',
+  'dockflow_blender_addConstraint',
+  'dockflow_blender_evaluatedObject',
 ]) {
   check(`MCP tool ${expected}`, tools.includes(expected));
 }

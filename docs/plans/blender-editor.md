@@ -1,6 +1,6 @@
 # Plan + contract: Blender-parity 3D editor panel
 
-Status: slice 2 implemented 2026-12-27 (Patrik picked three.js WebGPU +
+Status: slice 3 implemented 2026-12-27 (modifier stack: Array/Mirror/Subdivision Catmull-Clark+Simple/Solidify/Simple Deform/Triangulate/Smooth, add/reorder/duplicate/mute/apply, server evaluation + glTF export applied; constraint stack: Copy Location/Rotation/Scale/Transforms, Limit Location/Rotation/Scale, Damped Track, influence/axes/target, cycle-safe; panel stack UI; MCP tools auto-projected). Slice 2 implemented 2026-12-27 (Patrik picked three.js WebGPU +
 manifold-3d + Rapier + headless Cycles). Slice 1: panel + WebGPU
 viewport + object mode + glTF import/export + MCP tools. Slice 2 (mesh
 modelling, §6 item 2 core): editable mesh model on objects

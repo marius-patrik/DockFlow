@@ -3,6 +3,8 @@ import { TRPCError } from '@trpc/server';
 import { and, desc, eq } from 'drizzle-orm';
 import { z } from 'zod';
 import { blenderScenes } from '../db/schema';
+import { defaultConstraint, evaluateTransform } from '../lib/blender/evaluate-constraints';
+import { defaultModifier, evaluateModifiers } from '../lib/blender/evaluate-modifiers';
 import { exportGltf } from '../lib/blender/export-gltf';
 import { importGltfObjects } from '../lib/blender/import-gltf';
 import {
@@ -12,6 +14,8 @@ import {
 } from '../lib/blender/mesh-operators';
 import { primitiveMesh } from '../lib/blender/primitive-mesh';
 import {
+  type BlenderConstraint,
+  type BlenderModifier,
   type BlenderObject,
   type BlenderSceneDocument,
   defaultSceneDocument,
@@ -35,6 +39,75 @@ const meshInput = z.object({
   faces: z.array(z.array(z.number().int().min(0)).min(3).max(1000)).max(200000),
   shadeSmooth: z.boolean().optional(),
 });
+
+const axesInput = z.tuple([z.boolean(), z.boolean(), z.boolean()]);
+const modifierBase = {
+  id: z.string().min(1).max(100),
+  name: z.string().trim().min(1).max(200),
+  showViewport: z.boolean(),
+  showRender: z.boolean(),
+};
+const modifierInput = z.discriminatedUnion('type', [
+  z.object({
+    ...modifierBase,
+    type: z.literal('array'),
+    count: z.number().int().min(1).max(1000),
+    offset: vec3,
+  }),
+  z.object({
+    ...modifierBase,
+    type: z.literal('mirror'),
+    axes: axesInput,
+    mergeDistance: z.number().finite().min(0).max(10),
+  }),
+  z.object({
+    ...modifierBase,
+    type: z.literal('subdivision'),
+    levels: z.number().int().min(0).max(4),
+    subdivisionType: z.enum(['catmullClark', 'simple']),
+  }),
+  z.object({
+    ...modifierBase,
+    type: z.literal('solidify'),
+    thickness: z.number().finite().min(-10).max(10),
+    offset: z.number().finite().min(-1).max(1),
+  }),
+  z.object({
+    ...modifierBase,
+    type: z.literal('simpleDeform'),
+    mode: z.enum(['twist', 'bend', 'taper', 'stretch']),
+    axis: z.union([z.literal(0), z.literal(1), z.literal(2)]),
+    angle: z.number().finite(),
+    factor: z.number().finite(),
+  }),
+  z.object({ ...modifierBase, type: z.literal('triangulate') }),
+  z.object({
+    ...modifierBase,
+    type: z.literal('smooth'),
+    factor: z.number().finite().min(0).max(1),
+    iterations: z.number().int().min(1).max(100),
+  }),
+]);
+const constraintInput = z.object({
+  id: z.string().min(1).max(100),
+  name: z.string().trim().min(1).max(200),
+  type: z.enum([
+    'copyLocation',
+    'copyRotation',
+    'copyScale',
+    'copyTransforms',
+    'limitLocation',
+    'limitRotation',
+    'limitScale',
+    'dampedTrack',
+  ]),
+  enabled: z.boolean(),
+  influence: z.number().finite().min(0).max(1),
+  axes: axesInput,
+  targetId: z.string().max(100).nullable(),
+  min: vec3.optional(),
+  max: vec3.optional(),
+});
 const objectInput = z.object({
   id: z.string().min(1).max(100),
   name: z.string().trim().min(1).max(200),
@@ -44,6 +117,8 @@ const objectInput = z.object({
   assetId: z.string().max(100).optional(),
   parentId: z.string().max(100).nullable().optional(),
   transform: transformInput,
+  modifiers: z.array(modifierInput).max(100).optional(),
+  constraints: z.array(constraintInput).max(100).optional(),
   color: z.string().regex(/^#[0-9a-fA-F]{6}$/),
   visible: z.boolean(),
 });
@@ -104,6 +179,19 @@ function uniqueName(document: BlenderSceneDocument, base: string): string {
     const candidate = `${base}.${String(i).padStart(3, '0')}`;
     if (!names.has(candidate)) return candidate;
   }
+}
+
+async function loadObject(userId: string, sceneId: number, objectId: string) {
+  const row = await loadScene(userId, sceneId);
+  const document = row.document as BlenderSceneDocument;
+  const object = document.objects.find((o) => o.id === objectId);
+  if (!object) throw new TRPCError({ code: 'NOT_FOUND', message: 'Object not found' });
+  return { document, object };
+}
+function baseMeshOf(object: BlenderObject) {
+  if (object.mesh) return object.mesh;
+  if (object.kind === 'primitive' && object.primitive) return primitiveMesh(object.primitive);
+  return null;
 }
 
 export const blenderRouter = t.router({
@@ -416,6 +504,256 @@ export const blenderRouter = t.router({
         (object.kind === 'primitive' && object.primitive ? primitiveMesh(object.primitive) : null);
       if (!mesh) throw new TRPCError({ code: 'BAD_REQUEST', message: 'Object has no mesh' });
       return meshStatistics(mesh);
+    }),
+
+  addModifier: protectedProcedure
+    .input(
+      z.object({
+        sceneId: z.number().int(),
+        objectId: z.string().min(1).max(100),
+        type: z.enum([
+          'array',
+          'mirror',
+          'subdivision',
+          'solidify',
+          'simpleDeform',
+          'triangulate',
+          'smooth',
+        ]),
+      }),
+    )
+    .mutation(async ({ ctx, input }) => {
+      const { document, object } = await loadObject(
+        ctx.session.user.id,
+        input.sceneId,
+        input.objectId,
+      );
+      const modifier = defaultModifier(input.type, randomUUID());
+      object.modifiers = [...(object.modifiers ?? []), modifier];
+      const saved = await saveDocument(ctx.session.user.id, input.sceneId, document);
+      return { object, modifier, scene: saved };
+    }),
+  updateModifier: protectedProcedure
+    .input(
+      z.object({
+        sceneId: z.number().int(),
+        objectId: z.string().min(1).max(100),
+        modifier: modifierInput,
+      }),
+    )
+    .mutation(async ({ ctx, input }) => {
+      const { document, object } = await loadObject(
+        ctx.session.user.id,
+        input.sceneId,
+        input.objectId,
+      );
+      const index = (object.modifiers ?? []).findIndex((m) => m.id === input.modifier.id);
+      if (index < 0) throw new TRPCError({ code: 'NOT_FOUND', message: 'Modifier not found' });
+      (object.modifiers as BlenderModifier[])[index] = input.modifier as BlenderModifier;
+      const saved = await saveDocument(ctx.session.user.id, input.sceneId, document);
+      return { object, scene: saved };
+    }),
+  removeModifier: protectedProcedure
+    .input(
+      z.object({
+        sceneId: z.number().int(),
+        objectId: z.string().min(1).max(100),
+        modifierId: z.string().min(1).max(100),
+      }),
+    )
+    .mutation(async ({ ctx, input }) => {
+      const { document, object } = await loadObject(
+        ctx.session.user.id,
+        input.sceneId,
+        input.objectId,
+      );
+      object.modifiers = (object.modifiers ?? []).filter((m) => m.id !== input.modifierId);
+      const saved = await saveDocument(ctx.session.user.id, input.sceneId, document);
+      return { object, scene: saved };
+    }),
+  moveModifier: protectedProcedure
+    .input(
+      z.object({
+        sceneId: z.number().int(),
+        objectId: z.string().min(1).max(100),
+        modifierId: z.string().min(1).max(100),
+        direction: z.enum(['up', 'down', 'first', 'last']),
+      }),
+    )
+    .mutation(async ({ ctx, input }) => {
+      const { document, object } = await loadObject(
+        ctx.session.user.id,
+        input.sceneId,
+        input.objectId,
+      );
+      const stack = [...(object.modifiers ?? [])];
+      const index = stack.findIndex((m) => m.id === input.modifierId);
+      if (index < 0) throw new TRPCError({ code: 'NOT_FOUND', message: 'Modifier not found' });
+      const [item] = stack.splice(index, 1);
+      const target =
+        input.direction === 'up'
+          ? Math.max(0, index - 1)
+          : input.direction === 'down'
+            ? Math.min(stack.length, index + 1)
+            : input.direction === 'first'
+              ? 0
+              : stack.length;
+      stack.splice(target, 0, item as BlenderModifier);
+      object.modifiers = stack;
+      const saved = await saveDocument(ctx.session.user.id, input.sceneId, document);
+      return { object, scene: saved };
+    }),
+  duplicateModifier: protectedProcedure
+    .input(
+      z.object({
+        sceneId: z.number().int(),
+        objectId: z.string().min(1).max(100),
+        modifierId: z.string().min(1).max(100),
+      }),
+    )
+    .mutation(async ({ ctx, input }) => {
+      const { document, object } = await loadObject(
+        ctx.session.user.id,
+        input.sceneId,
+        input.objectId,
+      );
+      const source = (object.modifiers ?? []).find((m) => m.id === input.modifierId);
+      if (!source) throw new TRPCError({ code: 'NOT_FOUND', message: 'Modifier not found' });
+      object.modifiers = [
+        ...(object.modifiers ?? []),
+        { ...structuredClone(source), id: randomUUID(), name: `${source.name} Copy` },
+      ];
+      const saved = await saveDocument(ctx.session.user.id, input.sceneId, document);
+      return { object, scene: saved };
+    }),
+  applyModifier: protectedProcedure
+    .input(
+      z.object({
+        sceneId: z.number().int(),
+        objectId: z.string().min(1).max(100),
+        modifierId: z.string().min(1).max(100).optional(),
+      }),
+    )
+    .mutation(async ({ ctx, input }) => {
+      const { document, object } = await loadObject(
+        ctx.session.user.id,
+        input.sceneId,
+        input.objectId,
+      );
+      const base = baseMeshOf(object);
+      if (!base) throw new TRPCError({ code: 'BAD_REQUEST', message: 'Object has no mesh' });
+      const stack = object.modifiers ?? [];
+      const upto = input.modifierId
+        ? stack.findIndex((m) => m.id === input.modifierId)
+        : stack.length - 1;
+      if (upto < 0) throw new TRPCError({ code: 'NOT_FOUND', message: 'Modifier not found' });
+      object.mesh = evaluateModifiers(base, stack.slice(0, upto + 1));
+      object.modifiers = stack.slice(upto + 1);
+      const saved = await saveDocument(ctx.session.user.id, input.sceneId, document);
+      return { object, scene: saved, statistics: meshStatistics(object.mesh) };
+    }),
+  addConstraint: protectedProcedure
+    .input(
+      z.object({
+        sceneId: z.number().int(),
+        objectId: z.string().min(1).max(100),
+        type: constraintInput.shape.type,
+        targetId: z.string().max(100).nullable().optional(),
+      }),
+    )
+    .mutation(async ({ ctx, input }) => {
+      const { document, object } = await loadObject(
+        ctx.session.user.id,
+        input.sceneId,
+        input.objectId,
+      );
+      const constraint = defaultConstraint(input.type, randomUUID(), input.targetId ?? null);
+      object.constraints = [...(object.constraints ?? []), constraint];
+      const saved = await saveDocument(ctx.session.user.id, input.sceneId, document);
+      return { object, constraint, scene: saved };
+    }),
+  updateConstraint: protectedProcedure
+    .input(
+      z.object({
+        sceneId: z.number().int(),
+        objectId: z.string().min(1).max(100),
+        constraint: constraintInput,
+      }),
+    )
+    .mutation(async ({ ctx, input }) => {
+      const { document, object } = await loadObject(
+        ctx.session.user.id,
+        input.sceneId,
+        input.objectId,
+      );
+      const index = (object.constraints ?? []).findIndex((c) => c.id === input.constraint.id);
+      if (index < 0) throw new TRPCError({ code: 'NOT_FOUND', message: 'Constraint not found' });
+      (object.constraints as BlenderConstraint[])[index] = input.constraint as BlenderConstraint;
+      const saved = await saveDocument(ctx.session.user.id, input.sceneId, document);
+      return { object, scene: saved };
+    }),
+  removeConstraint: protectedProcedure
+    .input(
+      z.object({
+        sceneId: z.number().int(),
+        objectId: z.string().min(1).max(100),
+        constraintId: z.string().min(1).max(100),
+      }),
+    )
+    .mutation(async ({ ctx, input }) => {
+      const { document, object } = await loadObject(
+        ctx.session.user.id,
+        input.sceneId,
+        input.objectId,
+      );
+      object.constraints = (object.constraints ?? []).filter((c) => c.id !== input.constraintId);
+      const saved = await saveDocument(ctx.session.user.id, input.sceneId, document);
+      return { object, scene: saved };
+    }),
+  moveConstraint: protectedProcedure
+    .input(
+      z.object({
+        sceneId: z.number().int(),
+        objectId: z.string().min(1).max(100),
+        constraintId: z.string().min(1).max(100),
+        direction: z.enum(['up', 'down']),
+      }),
+    )
+    .mutation(async ({ ctx, input }) => {
+      const { document, object } = await loadObject(
+        ctx.session.user.id,
+        input.sceneId,
+        input.objectId,
+      );
+      const stack = [...(object.constraints ?? [])];
+      const index = stack.findIndex((c) => c.id === input.constraintId);
+      if (index < 0) throw new TRPCError({ code: 'NOT_FOUND', message: 'Constraint not found' });
+      const [item] = stack.splice(index, 1);
+      stack.splice(
+        input.direction === 'up' ? Math.max(0, index - 1) : Math.min(stack.length, index + 1),
+        0,
+        item as BlenderConstraint,
+      );
+      object.constraints = stack;
+      const saved = await saveDocument(ctx.session.user.id, input.sceneId, document);
+      return { object, scene: saved };
+    }),
+  evaluatedObject: protectedProcedure
+    .input(z.object({ sceneId: z.number().int(), objectId: z.string().min(1).max(100) }))
+    .query(async ({ ctx, input }) => {
+      const { document, object } = await loadObject(
+        ctx.session.user.id,
+        input.sceneId,
+        input.objectId,
+      );
+      const base = baseMeshOf(object);
+      const mesh = base ? evaluateModifiers(base, object.modifiers ?? []) : null;
+      return {
+        objectId: object.id,
+        transform: evaluateTransform(object, document.objects),
+        mesh,
+        statistics: mesh ? meshStatistics(mesh) : null,
+      };
     }),
   exportGltf: protectedProcedure
     .input(z.object({ sceneId: z.number().int() }))

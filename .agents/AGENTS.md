@@ -180,10 +180,12 @@ Binaries in `~/workspace/tools/` (typst, pandoc, headless Chrome for tests).
   Fusion 360 CAD parity likewise: `docs/parity/fusion360.md` (718 items,
   planned 2026-12-27), contract `docs/plans/fusion360-editor.md`; kernel/
   solver/viewport/FEA/CAM dependency choices wait for Patrik.
-  Blender 3D parity likewise: `docs/parity/blender.md` (715 items,
-  planned 2026-12-27), contract `docs/plans/blender-editor.md`;
-  renderer/kernel/physics/Cycles/`.blend`-bridge dependency choices
-  (plan §7, D1–D7) wait for Patrik before any installation.
+  Blender 3D parity likewise: `docs/parity/blender.md` (715 items),
+  contract `docs/plans/blender-editor.md`; slice 3 live 2026-12-27:
+  modifier stack (Array/Mirror/Subdivision/Solidify/Simple Deform/
+  Triangulate/Smooth, apply/reorder/mute) + constraint stack (Copy/
+  Limit/Damped Track) evaluated server-side (`evaluate-modifiers.ts`,
+  `evaluate-constraints.ts`), viewport echo + glTF export applied.
 - **Code quality (Patrik 2026-12-27, binding):** DRY; self-explanatory names
   — a function is named for exactly what it does, no vague
   `handle/process/do/getData/utils` names; **one function per file, file
