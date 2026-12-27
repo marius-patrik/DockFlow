@@ -131,15 +131,15 @@ export function changeCase(text: string, mode: ChangeCaseMode): string {
     case 'upper':
       return text.toUpperCase();
     case 'capitalize':
-      return text.toLowerCase().replace(/(^|[\s(\["'“‘-])(\p{L})/gu, (_, p, c) => p + c.toUpperCase());
+      return text
+        .toLowerCase()
+        .replace(/(^|[\s(["'“‘-])(\p{L})/gu, (_, p, c) => p + c.toUpperCase());
     case 'toggle':
       return [...text]
         .map((c) => (c === c.toLowerCase() ? c.toUpperCase() : c.toLowerCase()))
         .join('');
     case 'sentence':
-      return text
-        .toLowerCase()
-        .replace(/(^\s*\p{L}|[.!?]\s+\p{L})/gu, (m) => m.toUpperCase());
+      return text.toLowerCase().replace(/(^\s*\p{L}|[.!?]\s+\p{L})/gu, (m) => m.toUpperCase());
   }
 }
 
@@ -179,7 +179,11 @@ export function characterCss(shape: SlideShape): Record<string, string | number 
   if (shape.textShadow) shadows.push('0.06em 0.06em 0.08em rgba(0,0,0,0.45)');
   if (shape.textGlow) shadows.push(`0 0 0.35em ${shape.color}`);
   const numeric = [
-    shape.numberForm === 'lining' ? 'lining-nums' : shape.numberForm === 'oldstyle' ? 'oldstyle-nums' : '',
+    shape.numberForm === 'lining'
+      ? 'lining-nums'
+      : shape.numberForm === 'oldstyle'
+        ? 'oldstyle-nums'
+        : '',
     shape.numberSpacing === 'tabular'
       ? 'tabular-nums'
       : shape.numberSpacing === 'proportional'

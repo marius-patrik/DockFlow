@@ -106,17 +106,14 @@ export async function exportDeckToPptx(deck: SlideDeck): Promise<Buffer> {
             superscript: shape.baseline === 'super' || undefined,
             subscript: shape.baseline === 'sub' || undefined,
             charSpacing: shape.charSpacingPt || undefined,
-            highlight:
-              shape.highlight !== 'transparent' ? hexColor(shape.highlight) : undefined,
+            highlight: shape.highlight !== 'transparent' ? hexColor(shape.highlight) : undefined,
             shadow: shape.textShadow
               ? { type: 'outer', blur: 4, offset: 2, angle: 45, color: '000000', opacity: 0.45 }
               : undefined,
             glow: shape.textGlow
               ? { size: 8, color: hexColor(shape.color), opacity: 0.6 }
               : undefined,
-            outline: shape.textOutline
-              ? { color: hexColor(shape.color), size: 0.75 }
-              : undefined,
+            outline: shape.textOutline ? { color: hexColor(shape.color), size: 0.75 } : undefined,
             color: hexColor(shape.color),
             align: shape.align,
             valign: shape.valign,
@@ -175,12 +172,12 @@ export async function exportDeckToPptx(deck: SlideDeck): Promise<Buffer> {
   const needsInjection =
     coreProps.length > 0 ||
     deck.slides.some(
-    (slide) =>
-      transitionXml(slide.transition) !== '' ||
-      slide.shapes.some(
-        (shape) => shape.animation.effect !== 'none' || shape.hidden || shape.altText,
-      ),
-  );
+      (slide) =>
+        transitionXml(slide.transition) !== '' ||
+        slide.shapes.some(
+          (shape) => shape.animation.effect !== 'none' || shape.hidden || shape.altText,
+        ),
+    );
   if (!needsInjection) return out;
   const zip = await JSZip.loadAsync(out);
   if (coreProps.length > 0) {

@@ -55,6 +55,7 @@ import {
   slidesPayload,
 } from '@/lib/slide-clipboard';
 import { shouldOfferRecovery } from '@/lib/slide-file';
+import { stepFontSize } from '@/lib/slide-font';
 import {
   applyLayoutToSlide,
   applyThemeToDeck,
@@ -456,6 +457,11 @@ export function SlidePanel() {
               ? { italic: !selected.italic }
               : { underline: !selected.underline },
         );
+      } else if (selected && (e.metaKey || e.ctrlKey) && (e.key === ']' || e.key === '[')) {
+        e.preventDefault();
+        mutateShape(selected.id, {
+          fontSize: stepFontSize(selected.fontSize, e.key === ']' ? 1 : -1),
+        });
       } else if (selected && (e.key === 'Delete' || e.key === 'Backspace')) {
         mutateSlide((s) => ({ ...s, shapes: s.shapes.filter((sh) => sh.id !== selected.id) }));
         setSelectedId(null);

@@ -495,9 +495,7 @@ export const presentationsRouter = t.router({
             ? {
                 ...slide,
                 shapes: slide.shapes.map((shape) =>
-                  shape.id === input.shapeId
-                    ? clearFormatting(shape, input.deck.theme)
-                    : shape,
+                  shape.id === input.shapeId ? clearFormatting(shape, input.deck.theme) : shape,
                 ),
               }
             : slide,
@@ -505,7 +503,12 @@ export const presentationsRouter = t.router({
       },
     })),
   stepFontSize: protectedProcedure
-    .input(z.object({ size: z.number().min(6).max(200), direction: z.union([z.literal(1), z.literal(-1)]) }))
+    .input(
+      z.object({
+        size: z.number().min(6).max(200),
+        direction: z.union([z.literal(1), z.literal(-1)]),
+      }),
+    )
     .query(({ input }) => ({ size: stepFontSize(input.size, input.direction) })),
   exportPdf: protectedProcedure
     .input(z.object({ deck: slideDeckSchema }))

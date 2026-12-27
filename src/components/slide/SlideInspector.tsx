@@ -3,19 +3,11 @@ import { ColorPicker } from '@/components/ColorPicker';
 import { NumericInput } from '@/components/NumericInput';
 import { PanelSidebar } from '@/components/PanelSidebar';
 import { SlideFileSection } from '@/components/slide/SlideFileSection';
+import { SlideFontSection } from '@/components/slide/SlideFontSection';
 import { SLIDE_LAYOUTS, SLIDE_SIZES, SLIDE_THEMES } from '@/lib/slide-layouts';
 import type { Slide, SlideDeck, SlideLayout, SlideShape } from '@/lib/slide-model';
 import { type AlignMode, type ArrangeMode, countSlideTextMatches } from '@/lib/slide-operations';
 
-const FONTS = [
-  'Calibri',
-  'Arial',
-  'Georgia',
-  'Times New Roman',
-  'Courier New',
-  'Verdana',
-  'Helvetica',
-];
 const inputClass = 'w-full rounded-md border bg-transparent px-2 py-1 text-sm';
 
 function Field({ label, children }: { label: string; children: React.ReactNode }) {
@@ -426,51 +418,7 @@ export function SlideInspector(props: SlideInspectorProps) {
               onChange={(v) => shape({ opacity: v })}
             />
           </div>
-          <Field label="Font">
-            <select
-              className={inputClass}
-              value={selected.fontFamily}
-              onChange={(e) => shape({ fontFamily: e.target.value })}
-            >
-              {FONTS.map((font) => (
-                <option key={font} value={font}>
-                  {font}
-                </option>
-              ))}
-            </select>
-          </Field>
-          <div className="grid grid-cols-2 gap-2">
-            <Num
-              label="Font size"
-              step={1}
-              value={selected.fontSize}
-              onChange={(v) => shape({ fontSize: v })}
-            />
-            <Num
-              label="Line height"
-              step={0.1}
-              value={selected.lineHeight}
-              onChange={(v) => shape({ lineHeight: v })}
-            />
-          </div>
-          <div className="flex flex-wrap gap-x-3 gap-y-1">
-            <Check label="Bold" checked={selected.bold} onChange={(v) => shape({ bold: v })} />
-            <Check
-              label="Italic"
-              checked={selected.italic}
-              onChange={(v) => shape({ italic: v })}
-            />
-            <Check
-              label="Underline"
-              checked={selected.underline}
-              onChange={(v) => shape({ underline: v })}
-            />
-            <Check
-              label="Strike"
-              checked={selected.strike}
-              onChange={(v) => shape({ strike: v })}
-            />
-          </div>
+          <SlideFontSection deck={deck} selected={selected} onShape={shape} />
           <div className="grid grid-cols-3 gap-2">
             <Field label="Align">
               <select
@@ -507,9 +455,6 @@ export function SlideInspector(props: SlideInspectorProps) {
               </select>
             </Field>
           </div>
-          <Field label="Text colour">
-            <ColorPicker value={selected.color} onChange={(c) => shape({ color: c })} />
-          </Field>
           <Field label="Fill">
             <ColorPicker
               value={selected.fill === 'transparent' ? '#2563eb' : selected.fill}
