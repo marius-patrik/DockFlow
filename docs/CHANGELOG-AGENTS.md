@@ -1611,3 +1611,4 @@ Older entries: `docs/maintenance-log-archive.md`.
   ranking, seeded smart shuffle; `music.automixPlan/harmonicNext/
   automixSavePlaylist` auto-MCP, Automix view, EN/CS/SK. Parity
   97→100 checked / 388 open.
+- 2026-12-27 code quality: `KeychainPanel.tsx` split 1321 → 830 (contributions hook, dialogs, sidebar extracted to `components/keychain/*`; type-labels + category-count helpers, unit tests 2/2). Behaviour identical.
