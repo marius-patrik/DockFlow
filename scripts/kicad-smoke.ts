@@ -1880,6 +1880,46 @@ check(
   ),
 );
 
+
+// Slice 41: project home (recent/tree/gallery/scan/title block) + MCP.
+const home41 = await import('../src/lib/kicad/project-home');
+const recent41 = home41.normalizeRecentProjects(
+  [
+    { path: 'projects/alpha', name: 'Alpha', openedAt: 1 },
+    { path: 'projects/beta', name: 'Beta', pinned: true, openedAt: 2 },
+  ],
+  ['projects/alpha'],
+);
+const scan41 = home41.scanUserTemplates([
+  { path: 'tpl/mine/template.json', text: JSON.stringify({ id: 'mine', name: 'Mine' }) },
+  { path: 'tpl/mine/icon.svg', text: '<svg/>' },
+  { path: 'tpl/bad/template.json', text: '{nope' },
+]);
+const board41 = home41.applyTitleBlockToBoard(board40.emptyBoard(), {
+  paper: 'A3',
+  titleBlock: { title: 'Demo', revision: 'B' },
+});
+check(
+  'project home recent/tree/gallery/scan/title block (slice 41)',
+  Boolean(
+    recent41[0]?.name === 'Beta' &&
+      recent41[0]?.missing === true &&
+      home41.projectTreeGroups(['a/a.kicad_sch', 'a/a.kicad_pcb', 'a/out.gbr']).length === 3 &&
+      home41.templateGallery({ query: 'raspberry' }).cards.length === 1 &&
+      scan41.templates.length === 1 &&
+      scan41.templates[0]?.hasIcon === true &&
+      scan41.errors.length === 1 &&
+      board40.serializeBoard(board41).includes('(title "Demo")') &&
+      board40.parseBoard(board40.serializeBoard(board41)).pageSetup?.paper === 'A3',
+  ),
+);
+check(
+  'MCP project home tools projected (slice 41)',
+  ['recent', 'tree', 'gallery', 'scanUserTemplates', 'titleBlock'].every((name) =>
+    kicadTools.some((tool) => tool.name === `dockflow_kicad_projectHome_${name}`),
+  ),
+);
+
 console.log(`  kicad tools total: ${kicadTools.length}`);
 
 console.log(`  tools: ${kicadTools.map((tool) => tool.name).join(', ')}`);

@@ -16,6 +16,12 @@ export const WHATS_NEW: WhatsNewEntry[] = [
   {
     date: '2026-12-27',
     title:
+      'PCB project home: recent projects with pin/remove/clear/search and missing badges, grouped project tree, templates gallery with board-outline previews and user-template scanning, title-block editor applied to sheet and board',
+    surface: 'PCB',
+  },
+  {
+    date: '2026-12-27',
+    title:
       'PCB navigate & inspect: find footprints, nets and text and jump to them, filter selection by item kind with counts, measure with snap, net/length/clearance inspectors, zoom to fit board or selection, ratsnest/zone-fill/footprint-text toggles',
     surface: 'PCB',
   },

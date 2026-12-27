@@ -5015,3 +5015,13 @@ Older entries: `docs/maintenance-log-archive.md`.
   excluded from bounds clearance), zoom-to-fit, visibility-toggle
   state; 10 new `kicad.navigation.*` procedures (430 kicad tools),
   Navigate & inspect section EN/CS/SK. Parity 425/106.
+
+- 2026-12-27: PCB parity slice 41 project home
+  (`docs/plans/kicad-project-home.md`, stacked on slice 40):
+  recent-projects normalisation/search/summary, grouped project
+  tree, templates gallery preview cards (scaled outline + mounting
+  holes), user-templates directory scan with per-directory errors,
+  title-block/page-settings edits applied to sheet + board
+  (`Board.pageSetup`, `.kicad_pcb` paper/title_block round-trip);
+  5 new `kicad.projectHome.*` procedures (435 kicad tools), Project
+  home section EN/CS/SK (38 keys). Parity 430/101.

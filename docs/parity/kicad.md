@@ -49,9 +49,9 @@
 - [x] Worksheet / drawing sheet `.kicad_wks` read/write — slice 8, verified tests/unit/kicad-library-files.test.ts + scripts/kicad-smoke.ts
 - [ ] Legacy formats read: `.pro`, `.sch`, `.brd`, `.lib`, `.dcm`, `.mod` — partial (slice 21): all six detected/inventoried, `.lib`/`.mod` convert natively to `.kicad_sym`/`.kicad_mod`; legacy schematic/board/project geometry routes to KiCad's own converter with explicit guidance, never faked
 - [ ] Legacy project migration to current formats with report — partial (slice 21): migration plan + per-file report + converted library contents via `kicad.project.lifecycle.legacyMigration`; legacy sch/brd/pro conversion remains guidance (see above)
-- [ ] Open project from workspace file tree, omnibar, and recent list
-- [ ] Recent projects list: pinned, remove, clear, missing-path state — partial (slice 7): engine + `kicad.project.recent` API (pin/remove/clear/missing); project-home UI pending
-- [ ] Project tree view: schematic sheets, board, libraries, outputs — slice 6 classification engine + `kicad.project.tree` API; panel view pending
+- [ ] Open project from workspace file tree, omnibar, and recent list — partial (slice 41): recent-list open live in Project home (loads entry, bumps recency); file-tree/omnibar routing remains
+- [x] Recent projects list: pinned, remove, clear, missing-path state — slice 41 Project home UI (pin/remove/clear-unpinned/search/missing badge, per-account persisted) over slice 7 engine + `kicad.projectHome.recent`, verified tests/unit/kicad-project-home.test.ts + scripts/kicad-smoke.ts slice-41 checks
+- [x] Project tree view: schematic sheets, board, libraries, outputs — slice 41 grouped tree in Project home over slice 6 classification + `kicad.projectHome.tree`, verified tests/unit/kicad-project-home.test.ts + scripts/kicad-smoke.ts slice-41 checks
 - [x] Save project (all dirty documents, one command) — slice 21, verified tests/unit/kicad-project-lifecycle.test.ts + scripts/kicad-smoke.ts
 - [x] Save As: copy project to new name/location, relink libraries — slice 21, verified tests/unit/kicad-project-lifecycle.test.ts + scripts/kicad-smoke.ts
 - [x] Save a Copy of schematic / board — slice 21, verified tests/unit/kicad-project-lifecycle.test.ts + scripts/kicad-smoke.ts
@@ -65,15 +65,15 @@
 - [x] Project text variables (title block + field substitution) — slice 6 engine + API, verified scripts/kicad-smoke.ts
 - [x] Environment variables in paths (`${KICAD9_3DMODEL_DIR}` etc.) — slice 6 incl. `${KIPRJMOD}`, verified scripts/kicad-smoke.ts
 - [x] Path variables editor (global + project scope) — slice 21, verified tests/unit/kicad-project-lifecycle.test.ts + scripts/kicad-smoke.ts
-- [ ] Title block / page settings per sheet and board (size, rev, date) — partial (slice 8): paper sizes + title_block parse/serialize engine + `kicad.files.*` API; per-sheet/board panel UI pending
+- [x] Title block / page settings per sheet and board (size, rev, date) — slice 41 editor (paper/portrait/title/date/rev/company/comment) applied to live sheet + board; board `(paper)`/`(title_block)` parse/serialize round-trip, `kicad.projectHome.titleBlock`, verified tests/unit/kicad-project-home.test.ts + scripts/kicad-smoke.ts slice-41 checks
 - [ ] Drawing sheet editor entry point (§3 worksheet items)
 - [x] Project notes / README shown in project home — slice 21, verified tests/unit/kicad-project-lifecycle.test.ts + scripts/kicad-smoke.ts
 
 ### Templates
 
-- [ ] Built-in project templates gallery with previews — partial (slice 7): 8 built-in templates in File → New from template submenu + `kicad.project.templates` API; preview cards pending
+- [x] Built-in project templates gallery with previews — slice 41 gallery cards with scaled outline + mounting-hole SVG previews, category filter + search, click selects wizard template; `kicad.projectHome.gallery`, verified tests/unit/kicad-project-home.test.ts + scripts/kicad-smoke.ts slice-41 checks
 - [x] Template categories: Arduino shields, Raspberry Pi HATs, Eurocard, etc. — verified 2026-12-27 (slice 7 unit tests + kicad-smoke)
-- [ ] User templates directory support — partial (slice 7): `template.json` manifest parse + save-as-template bundle; directory scanning pending
+- [x] User templates directory support — slice 41 directory scan (`<dir>/template.json` + icon/info detection, per-directory errors, duplicate-id refusal) feeding the gallery; `kicad.projectHome.scanUserTemplates`, verified tests/unit/kicad-project-home.test.ts + scripts/kicad-smoke.ts slice-41 checks
 - [x] Save project as template (with meta/info.html + icon) — verified 2026-12-27 (slice 7 unit tests + kicad-smoke)
 - [x] Template variables substituted on instantiation — verified 2026-12-27 (slice 7 unit tests + kicad-smoke)
 - [x] Board templates: outline + stackup + rules presets (e.g. fab presets) — verified 2026-12-27 (slice 7 unit tests + kicad-smoke)

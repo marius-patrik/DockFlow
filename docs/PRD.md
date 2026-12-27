@@ -547,8 +547,14 @@ cycling, intersect/contain box select, diacritics-folded ranked
 find with jump/highlight, measure with feature/grid snap,
 net/length/clearance inspectors, zoom-to-fit, visibility toggles;
 Navigate & inspect section EN/CS/SK, 430 kicad MCP tools).
-Verified by `scripts/kicad-smoke.ts` + unit tests (425 checked /
-106 open).
+Slice 41: project home §1 remainder (recent projects UI with
+pin/remove/clear/search/missing, grouped project tree, templates
+gallery with outline previews, user-templates directory scan,
+title-block/page-settings editor applied to sheet + board with
+`.kicad_pcb` paper/title_block round-trip; Project home section
+EN/CS/SK, 435 kicad MCP tools).
+Verified by `scripts/kicad-smoke.ts` + unit tests (430 checked /
+101 open).
 
 ### 5.15 CAD (Fusion 360 parity) — slices 1-11 done
 718-item checklist in `docs/parity/fusion360.md`; plan + contract in
