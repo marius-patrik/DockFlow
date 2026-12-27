@@ -11,10 +11,13 @@ import {
   DialogHeader,
   DialogTitle,
 } from '@/components/ui/dialog';
+import { Input } from '@/components/ui/input';
+import { Label } from '@/components/ui/label';
 import { toast } from '@/components/ui/toast';
 import { siGithub } from '@/lib/brand-icons';
 import { writeClipboardText } from '@/lib/clipboard';
 import { BrandIcon } from '@/lib/file-icons';
+import { githubHostLabel, normalizeGithubHostname } from '@/lib/github-enterprise';
 import { useTRPC } from '@/lib/trpc';
 
 /**
@@ -36,6 +39,8 @@ export function GitHubConnectDialog({
   const queryClient = useQueryClient();
   const [copied, setCopied] = useState(false);
   const [cancelled, setCancelled] = useState(false);
+  const [hostname, setHostname] = useState('github.com');
+  const [hostnameError, setHostnameError] = useState<string | null>(null);
   const startedRef = useRef(false);
   const toastedLoginRef = useRef<string | null>(null);
 
@@ -77,7 +82,6 @@ export function GitHubConnectDialog({
     }),
   );
 
-  const { mutate: startMutate } = start;
   useEffect(() => {
     if (!open) {
       startedRef.current = false;
@@ -89,8 +93,9 @@ export function GitHubConnectDialog({
     startedRef.current = true;
     setCancelled(false);
     setCopied(false);
-    if (status.data?.state !== 'connected') startMutate();
-  }, [open, status.isPending, status.data?.state, startMutate]);
+    setHostnameError(null);
+    if (status.data?.hostname) setHostname(status.data.hostname);
+  }, [open, status.isPending, status.data?.hostname]);
 
   const data = status.data ?? start.data;
   const state = cancelled ? 'not-connected' : (data?.state ?? 'starting');
@@ -183,7 +188,7 @@ export function GitHubConnectDialog({
                 }
               >
                 <ExternalLink className="size-4" />
-                Open github.com/login/device
+                Open {data.hostname}/login/device
               </Button>
             </div>
             <p className="flex items-center gap-2 text-sm text-muted-foreground">
@@ -206,6 +211,9 @@ export function GitHubConnectDialog({
                   <Check className="size-4 text-green-500" />
                   Connected as @{data?.login}
                 </span>
+                <span className="text-xs text-muted-foreground">
+                  {githubHostLabel(data?.hostname ?? 'github.com')}
+                </span>
                 {data?.scopes ? (
                   <span className="text-xs text-muted-foreground">Scopes: {data.scopes}</span>
                 ) : null}
@@ -213,23 +221,59 @@ export function GitHubConnectDialog({
             </div>
             <p className="text-xs text-muted-foreground">
               Disconnecting removes the token from Dockflow and the server&apos;s GitHub CLI config.
-              To also revoke it on GitHub, visit github.com/settings/applications.
+              To also revoke it on GitHub, visit {data?.hostname ?? 'github.com'}
+              /settings/applications.
             </p>
           </div>
         ) : state === 'expired' || state === 'error' ? (
-          <p className="py-2 text-sm text-destructive">
-            {data?.error ??
-              (state === 'expired'
-                ? 'The one-time code expired. Start again to get a new code.'
-                : 'GitHub login failed.')}
-          </p>
+          <div className="grid gap-3 py-2">
+            <p className="text-sm text-destructive">
+              {data?.error ??
+                (state === 'expired'
+                  ? 'The one-time code expired. Start again to get a new code.'
+                  : 'GitHub login failed.')}
+            </p>
+            <div className="grid gap-1.5">
+              <Label htmlFor="github-hostname">Hostname</Label>
+              <Input
+                id="github-hostname"
+                value={hostname}
+                onChange={(event) => {
+                  setHostname(event.target.value);
+                  setHostnameError(null);
+                }}
+                placeholder="github.com or github.example.com"
+                autoComplete="off"
+                spellCheck={false}
+              />
+              {hostnameError ? <p className="text-sm text-destructive">{hostnameError}</p> : null}
+            </div>
+          </div>
         ) : (
-          <div className="grid gap-2 py-2">
+          <div className="grid gap-3 py-2">
             <p className="text-sm text-muted-foreground">
               {data && !data.ghAvailable
                 ? 'The GitHub CLI (gh) is not available on the server. Install it or set GH_BIN to its path, then try again.'
-                : 'Not connected yet. Start the device flow to get a one-time code.'}
+                : 'Not connected yet. Choose the host, then start the device flow to get a one-time code.'}
             </p>
+            <div className="grid gap-1.5">
+              <Label htmlFor="github-hostname">Hostname</Label>
+              <Input
+                id="github-hostname"
+                value={hostname}
+                onChange={(event) => {
+                  setHostname(event.target.value);
+                  setHostnameError(null);
+                }}
+                placeholder="github.com or github.example.com"
+                autoComplete="off"
+                spellCheck={false}
+              />
+              <p className="text-xs text-muted-foreground">
+                github.com, or your GitHub Enterprise Server hostname.
+              </p>
+              {hostnameError ? <p className="text-sm text-destructive">{hostnameError}</p> : null}
+            </div>
           </div>
         )}
 
@@ -268,8 +312,16 @@ export function GitHubConnectDialog({
               <Button
                 disabled={start.isPending}
                 onClick={() => {
+                  let normalized: string;
+                  try {
+                    normalized = normalizeGithubHostname(hostname);
+                  } catch (error) {
+                    setHostnameError(error instanceof Error ? error.message : 'Invalid hostname');
+                    return;
+                  }
+                  setHostname(normalized);
                   setCancelled(false);
-                  start.mutate();
+                  start.mutate({ hostname: normalized });
                 }}
               >
                 <RefreshCw className="size-4" />
