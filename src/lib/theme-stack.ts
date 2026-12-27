@@ -415,6 +415,7 @@ export const THEME_MANAGED_KEYS: readonly string[] = [
   'workbench.viewAlwaysShowHeaderActions',
   'chat.commandCenterEnabled',
   'window.customTitleBarVisibility',
+  'workbench.panelAlignment',
   'files.autoSave',
   'files.autoSaveDelay',
   'files.trimTrailingWhitespace',
@@ -757,6 +758,13 @@ export function settingsBucketId(activeProfileId: string | null): string {
 const PROFILE_META_KEYS = new Set([
   'appearance.profileState',
   'general.pinnedPanelsDocumentMigrated',
+  // Colour-scheme auto-detect + preferred themes describe which
+  // profile to be in, so they live outside every bucket: capturing
+  // them per profile would lose them on the switch they trigger
+  // (docs/plans/vscode-panel-preferred-themes.md).
+  'window.autoDetectColorScheme',
+  'workbench.preferredDarkColorTheme',
+  'workbench.preferredLightColorTheme',
 ]);
 
 /**
@@ -886,7 +894,9 @@ export function stackPatch(
   // Reset every key the outgoing profile could have set: schema keys to
   // schema defaults, extras to empty defaults, unknown extras to
   // undefined (dropped on persist) unless the snapshot restores them.
-  for (const [key, value] of Object.entries(SCHEMA_DEFAULTS)) patch[key] = value;
+  for (const [key, value] of Object.entries(SCHEMA_DEFAULTS)) {
+    patch[key] = PROFILE_META_KEYS.has(key) && key in values ? values[key] : value;
+  }
   for (const [key, value] of Object.entries(PROFILE_EXTRA_DEFAULTS)) {
     patch[key] = Array.isArray(value) ? [...value] : value;
   }

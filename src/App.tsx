@@ -115,11 +115,18 @@ import {
   settingsServerUpdatedAt,
 } from '@/lib/settings-save-queue';
 import { reportSyncFailure, reportSyncStart, reportSyncSuccess } from '@/lib/sync-status';
+import {
+  ensureBuiltinProfile,
+  parseProfileState,
+  profileActivationPatch,
+  profileChain,
+} from '@/lib/theme-stack';
 import { runActiveToolbarAction } from '@/lib/toolbar';
 import { TRPCProvider, useTRPC, useTRPCClient } from '@/lib/trpc';
 import { stepUiScale } from '@/lib/ui-scale/step-ui-scale';
 import { registerVscodeCommandAliases } from '@/lib/vscode-command-aliases';
 import { useFileWatch } from '@/lib/watch';
+import { preferredProfileForScheme } from '@/lib/workbench-options/preferred-profile-for-scheme';
 import { resolveSecondarySidebarDefaultVisibility } from '@/lib/workbench-options/resolve-secondary-sidebar-default-visibility';
 import type { AppRouter } from '@/server/trpc';
 import { type LayoutBlob, useAppStore } from '@/store/app-store';
@@ -352,6 +359,10 @@ function DockflowShell() {
   const secondarySidebarDefaultVisibility = useSetting<string>(
     'workbench.secondarySideBarDefaultVisibility',
   );
+  const autoDetectColorScheme = useSetting<boolean>('window.autoDetectColorScheme');
+  const preferredDarkColorTheme = useSetting<string>('workbench.preferredDarkColorTheme');
+  const preferredLightColorTheme = useSetting<string>('workbench.preferredLightColorTheme');
+  const profileStateSetting = useSetting<unknown>('appearance.profileState');
   const zenMode = useAppStore((state) => state.zenMode);
   const centeredLayout = useSetting<boolean>('general.centeredLayout') === true;
   const centeredLayoutWidth = useSetting<number>('general.centeredLayoutWidth');
@@ -421,6 +432,40 @@ function DockflowShell() {
       setSecondaryPanelLocation(secondaryLocationSetting);
     }
   }, [secondaryLocationSetting]);
+
+  // Preferred colour themes: while auto-detect colour scheme is on,
+  // the profile named for the resolved OS scheme is activated through
+  // the same path as the profile picker (docs/plans/
+  // vscode-panel-preferred-themes.md). Guarded so a manual profile
+  // pick is only overridden when the target actually changes.
+  const preferredSwitchRef = useRef<string | null>(null);
+  useEffect(() => {
+    const state = parseProfileState(profileStateSetting);
+    const target = preferredProfileForScheme({
+      autoDetectColorScheme,
+      scheme: resolvedTheme,
+      preferredDarkColorTheme,
+      preferredLightColorTheme,
+      activeProfileId: state.activeProfileId,
+    });
+    if (!target || preferredSwitchRef.current === target) return;
+    preferredSwitchRef.current = target;
+    void (async () => {
+      await Promise.all(
+        profileChain(state, target).map((profile) => ensureBuiltinProfile(profile.manifest.id)),
+      );
+      const current = parseProfileState(getSettingsValues()['appearance.profileState']);
+      const patch = profileActivationPatch(getSettingsValues(), current, target);
+      if (patch) updateSettingsValues(patch);
+      else preferredSwitchRef.current = null;
+    })();
+  }, [
+    autoDetectColorScheme,
+    preferredDarkColorTheme,
+    preferredLightColorTheme,
+    profileStateSetting,
+    resolvedTheme,
+  ]);
 
   // Secondary areas disabled (setting/profile) hide immediately.
   // biome-ignore lint/correctness/useExhaustiveDependencies: settings are the trigger; the helper re-reads them

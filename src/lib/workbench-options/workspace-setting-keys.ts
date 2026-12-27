@@ -24,6 +24,7 @@ export const WORKSPACE_SETTING_KEYS: readonly string[] = [
   'workbench.viewAlwaysShowHeaderActions',
   'chat.commandCenterEnabled',
   'window.customTitleBarVisibility',
+  'workbench.panelAlignment',
   'files.autoSave',
   'files.autoSaveDelay',
   'files.trimTrailingWhitespace',

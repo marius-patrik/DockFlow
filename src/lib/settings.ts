@@ -24,6 +24,7 @@ import {
 } from '@/lib/theme-stack';
 import { resolveUiScale } from '@/lib/ui-scale/resolve-ui-scale';
 import { formatWindowTitle } from '@/lib/workbench-options/format-window-title';
+import { resolvePanelAlignment } from '@/lib/workbench-options/resolve-panel-alignment';
 import { resolveWorkbenchOptions } from '@/lib/workbench-options/resolve-workbench-options';
 import {
   activeFilePathFromPanelId,
@@ -595,6 +596,23 @@ export function applySettings(unmigratedValues: SettingsValues): void {
       : previousValues['workbench.viewAlwaysShowHeaderActions'];
   document.documentElement.dataset.alwaysShowHeaderActions =
     alwaysShowHeaderActionsRaw === true ? 'on' : 'off';
+  // workbench.panelAlignment: secondary panel horizontal extent
+  // (index.css insets the tagged panel edge group at bottom/top).
+  document.documentElement.dataset.panelAlignment = resolvePanelAlignment(
+    'workbench.panelAlignment' in values
+      ? values['workbench.panelAlignment']
+      : previousValues['workbench.panelAlignment'],
+  );
+  const secondaryPanelLocation =
+    'general.secondaryPanelLocation' in values
+      ? values['general.secondaryPanelLocation']
+      : previousValues['general.secondaryPanelLocation'];
+  document.documentElement.dataset.secondaryPanelLocation =
+    secondaryPanelLocation === 'top' ||
+    secondaryPanelLocation === 'left' ||
+    secondaryPanelLocation === 'right'
+      ? secondaryPanelLocation
+      : 'bottom';
   // window.title template (empty = stock title). Active-file changes
   // re-expand it via the store subscription below.
   document.title = formatWindowTitle(workbench.windowTitle, {
