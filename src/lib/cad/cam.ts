@@ -11,6 +11,16 @@ import type {
   CadCamTool,
   CadDesign,
 } from '../cad-types';
+import {
+  type AdvancedCamOutput,
+  generateSurfaceOperation,
+  SURFACE_OPERATION_KINDS,
+} from './cam-surface';
+import {
+  generateProbeOperation,
+  generateTurningOperation,
+  TURNING_OPERATION_KINDS,
+} from './cam-turning';
 
 /**
  * CAM engine (Fusion parity §13, slice 12): manufacturing setups with
@@ -496,7 +506,14 @@ function generateOperation(ctx: GenContext, op: CadCamOperation): CadCamOperatio
     clamp(op.plungeFeedMmMin ?? speeds.plungeFeedMmMin, 1, ctx.machine.maxFeedMmMin),
   );
   const spindle = Math.round(
-    clamp(op.spindleRpm ?? speeds.spindleRpm, 10, ctx.machine.maxSpindleRpm),
+    clamp(
+      op.spindleRpm ?? speeds.spindleRpm,
+      10,
+      Math.min(
+        ctx.machine.maxSpindleRpm,
+        ctx.setup.lathe?.maxSpindleRpm ?? ctx.machine.maxSpindleRpm,
+      ),
+    ),
   );
   const topZ = op.topZMm ?? ctx.stock.max[2];
   const safeZ = topZ + clamp(op.safeZMm ?? 5, 0.5, 200);
@@ -513,6 +530,34 @@ function generateOperation(ctx: GenContext, op: CadCamOperation): CadCamOperatio
   let drill: CadCamOperationResult['drill'];
 
   const polygon = geometryPolygon(op.geometry);
+  let advanced: AdvancedCamOutput | null = null;
+  if (
+    SURFACE_OPERATION_KINDS.has(op.kind) ||
+    TURNING_OPERATION_KINDS.has(op.kind) ||
+    op.kind === 'probe'
+  ) {
+    const advCtx = {
+      setup: ctx.setup,
+      stock: ctx.stock,
+      machineAxes: ctx.machine.axes,
+      tool: toolDef,
+      topZ,
+      depth,
+      stepover,
+      stepdown,
+      feed,
+      plungeFeed,
+      safeZ,
+      leave,
+    };
+    advanced = SURFACE_OPERATION_KINDS.has(op.kind)
+      ? generateSurfaceOperation(op, advCtx)
+      : op.kind === 'probe'
+        ? generateProbeOperation(op, advCtx)
+        : generateTurningOperation(op, advCtx);
+    builder.moves.push(...advanced.moves);
+    warnings.push(...advanced.warnings);
+  }
 
   switch (op.kind) {
     case 'face': {
@@ -647,7 +692,10 @@ function generateOperation(ctx: GenContext, op: CadCamOperation): CadCamOperatio
         break;
       }
       const { cx, cy } = op.geometry;
-      const orbit = Math.max(0.1, op.geometry.radius - radius - leave);
+      const orbit =
+        op.kind === 'thread-mill' && op.threadSide === 'external'
+          ? op.geometry.radius + radius + leave
+          : Math.max(0.1, op.geometry.radius - radius - leave);
       const pitch =
         op.kind === 'thread-mill'
           ? clamp(op.pitchMm ?? toolDef.threadPitchMm ?? 1, 0.1, 10)
@@ -739,10 +787,14 @@ function generateOperation(ctx: GenContext, op: CadCamOperation): CadCamOperatio
       builder.retract();
       break;
     }
+    default:
+      // 3D surface / turning / probing kinds generated above.
+      break;
   }
 
+  const isTurning = TURNING_OPERATION_KINDS.has(op.kind);
   // Avoid surfaces + travel limits are reported, never silently cut.
-  for (const bounds of ctx.setup.avoidBounds ?? []) {
+  for (const bounds of isTurning ? [] : (ctx.setup.avoidBounds ?? [])) {
     const hits = builder.moves.filter(
       (m) =>
         m.type !== 'rapid' &&
@@ -754,15 +806,17 @@ function generateOperation(ctx: GenContext, op: CadCamOperation): CadCamOperatio
     ).length;
     if (hits > 0) warnings.push(`${hits} cutting moves enter an avoid surface`);
   }
-  const overTravel = builder.moves.some(
-    (m) =>
-      Math.abs(m.x - ctx.setup.wcs.originMm[0]) > ctx.machine.travelMm[0] ||
-      Math.abs(m.y - ctx.setup.wcs.originMm[1]) > ctx.machine.travelMm[1],
-  );
+  const overTravel =
+    !isTurning &&
+    builder.moves.some(
+      (m) =>
+        Math.abs(m.x - ctx.setup.wcs.originMm[0]) > ctx.machine.travelMm[0] ||
+        Math.abs(m.y - ctx.setup.wcs.originMm[1]) > ctx.machine.travelMm[1],
+    );
   if (overTravel) warnings.push('toolpath exceeds machine travel');
-  if (depth > toolDef.fluteLengthMm)
+  if (!isTurning && op.kind !== 'probe' && depth > toolDef.fluteLengthMm)
     warnings.push(`depth ${depth}mm exceeds flute length ${toolDef.fluteLengthMm}mm`);
-  if (depth > toolDef.stickOutMm)
+  if (!isTurning && op.kind !== 'probe' && depth > toolDef.stickOutMm)
     warnings.push(
       `depth ${depth}mm exceeds stick-out ${toolDef.stickOutMm}mm (holder collision risk)`,
     );
@@ -778,7 +832,7 @@ function generateOperation(ctx: GenContext, op: CadCamOperation): CadCamOperatio
     const [x, y, z] = [...axes].map((axis) => model['xyz'.indexOf(axis)]);
     return { ...m, x, y, z };
   };
-  const moves = builder.moves.map(toWcs);
+  const moves = isTurning ? builder.moves : builder.moves.map(toWcs);
   if (drill) {
     drill = {
       ...drill,
@@ -823,6 +877,10 @@ function generateOperation(ctx: GenContext, op: CadCamOperation): CadCamOperatio
     timeSeconds: seconds,
     warnings,
     drill,
+    metrics: advanced?.metrics,
+    orientation: advanced?.orientation,
+    turning: advanced?.turning,
+    probe: advanced?.probe,
   };
 }
 

@@ -2374,3 +2374,37 @@ Older entries: `docs/maintenance-log-archive.md`.
   multi-account end-to-end all ok. Compound parity boxes stay unchecked
   (602 open).
 - 2026-12-27 image slice 14: accessibility, i18n & formats §25/§26 — per-account accessibility preferences (high contrast + AAA palette, UI/panel text scale, cursor size/precise, reduced motion system/on/off, focus-ring width, layer/tool announcements, colour-blind proof, EN/CS/SK locale, RTL mirroring plan), keyboard-operation catalogue (60+ localised commands) + focus region cycling, screen-reader document/layer descriptions with document+layer alt text editing and aria-live announcements, WCAG contrast checker, Intl locale number/date/byte formatting + CS/SK diacritics sample + localised rich tooltips with stated fallback, 44-entry format registry with honest read/write/status per format (PSD/PSB/TIFF/PNG/JPEG/WebP/AVIF/HEIC/JXL/GIF/PDF/SVG/EPS/DCS/EXR/HDR/Cineon/JP2/RAW/BMP/TGA/ICO/PCX/PNM/SGI/IFF/WBMP/DICOM/FITS + preset formats), magic-byte detection, real codecs for BMP (24/32-bit), TGA (raw+RLE), PBM/PGM/PPM/PAM (binary+ASCII), ICO (PNG-embedded), WBMP, ACO/ASE swatches (diacritics names) and .cube 3D LUTs (parse/serialise/generate/apply as layer), PSD/PSB fidelity report (30k limit guidance, per-feature preserved/partial/flattened/status), clipboard + drag-drop plans, copy-layer-to-document; `src/lib/image-access-formats.ts` + `src/server/image-formats.ts`, panel Accessibility & formats section, 24 new `image.*` auto-MCP; verified unit tests 15/15 + `scripts/image-smoke.ts`. Honest scope: HEIC/JXL/EXR/HDR/PSB and Adobe-binary preset formats (.abr/.grd/.pat/.tpl/.csh) are status-only pending decoder/dependency decisions, clipboard PNG carries alpha without ICC, compound boxes stay unchecked until every clause verifies.
+- 2026-12-27: CAD slice 13 CAM completion (§13): 3D milling strategies
+  (adaptive rest, horizontal, parallel/contour/scallop/pencil/radial/
+  spiral/morphed/flow/steep-shallow/flat, 3+2, swarf, multi-axis with
+  axis limits + holder risk) over analytic/heightfield surfaces,
+  external thread milling, turning (lathe setup, grooving-aware rough,
+  finish, groove/part, multi-start thread, centreline drill, live-tool,
+  sub-spindle transfer), probing cycles + work-offset solver, additive
+  FFF/SLA/SLS/metal orientation/supports/slicing/3MF, laser/plasma/
+  waterjet kerf cutting + nesting, deviation inspection + per-op stock
+  verification; posts A/B/C + lathe G50/G76 + probe macros; panel op
+  kinds + additive/cutting/inspection section;
+  `cad.camAdditive/camCutting/camInspection/camProbeOffset` auto-MCP;
+  30 parity boxes flipped (230 checked / 488 open), unit tests 15/15
+  new + cad-smoke all ok. B-rep CAM geometry picking and body-mesh
+  additive slicing remain.
+- 2026-12-27: CAD slice 14 Drawings (§14): drawings persist with the
+  design; ISO/ASME sheets A0–A4/ANSI/custom, multiple sheets, title
+  blocks bound to properties, border/zones, revision table, calibration
+  bar; base/projected/section (full/half/offset)/detail/auxiliary/
+  break/broken-out/exploded/flat-pattern views projected server-side
+  from the recompute mesh (hidden-line classification, tangent classes,
+  shaded faces, centre marks, thread cosmetics, sketch overlay, hatch
+  editing); driven dimensions (linear/ordinate/diameter/radius/angle/
+  arc/baseline/chain) with symmetric/deviation/limits/ISO-fit
+  tolerances, general tolerance block, override flagging, hole
+  callouts; GD&T/datum/surface-texture/weld/leader/balloon/note/
+  revision-cloud annotations; BOM structured/parts-only + balloon
+  renumber, hole/bend tables; model-hash out-of-date + update; vector
+  PDF, layered DXF, SVG export, 1:1 print verification; panel Drawings
+  section with preview; `cad.drawingLibrary/Generate/Export/
+  RenumberBalloons/PrintCheck` auto-MCP; 39 parity boxes flipped (269
+  checked / 449 open), unit tests 8/8 new + cad-smoke all ok. Exact-
+  curve OCCT HLR, DWG binary, storyboard explode and revision-history
+  binding remain partial.

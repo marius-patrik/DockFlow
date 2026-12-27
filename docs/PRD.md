@@ -374,8 +374,15 @@ topology optimisation outcomes per material × manufacturing method,
 job progress/cancel, outcome exploration/scatter/insert), CAM
 (setups/stock/WCS/machines, tool library + cutting presets, 2D
 toolpaths as a cancellable job, stock-removal simulation,
-Fanuc/Haas/Mazak/GRBL/Marlin G-code posts, setup sheet) —
-201/720 parity boxes, analytic verification in `scripts/cad-smoke.ts`.
+Fanuc/Haas/Mazak/GRBL/Marlin G-code posts, setup sheet), CAM 3D
+milling strategies + turning + probing + additive (orientation/
+supports/slicing/3MF) + laser/plasma/waterjet cutting + nesting +
+inspection/stock verification, drawings (ISO/ASME sheets, title blocks,
+base/projected/section/detail/auxiliary/break/exploded/flat-pattern
+views, driven dimensions + tolerances/fits, GD&T/datum/surface/weld/
+balloon annotations, BOM/hole/bend tables, out-of-date update, PDF/DXF/
+SVG export, print calibration) —
+269/720 parity boxes, analytic verification in `scripts/cad-smoke.ts`.
 
 ### 5.16 3D Model (Blender parity) — slices 1–16 live
 715-item checklist in `docs/parity/blender.md`; plan + contract in

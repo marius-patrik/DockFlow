@@ -13,7 +13,25 @@ import {
   generateCamToolpaths,
   importCamTools,
 } from '../lib/cad/cam';
+import {
+  ADDITIVE_MACHINES,
+  additiveBuild,
+  CUTTING_PROCESSES,
+  cuttingToolpath,
+  inspectionDeviation,
+  nestParts,
+  stockVerification,
+} from '../lib/cad/cam-additive';
 import { camSetupSheet, postProcessCam, simulateCamToolpaths } from '../lib/cad/cam-post';
+import { probeWorkOffsetUpdate } from '../lib/cad/cam-turning';
+import { drawingSheetToSvg, drawingToDxf, drawingToPdf } from '../lib/cad/drawing-export';
+import {
+  DRAWING_GDT_SYMBOLS,
+  DRAWING_SHEET_PRESETS,
+  generateDrawing,
+  renumberBalloons,
+  verifyPrintScale,
+} from '../lib/cad/drawings';
 import {
   filterOutcomes,
   GENERATIVE_METHODS,
@@ -63,6 +81,7 @@ import type {
   CadCamSetup,
   CadConstraint,
   CadDesign,
+  CadDrawing,
   CadGenerativeOutcome,
   CadGenerativeStudy,
   CadMassProperties,
@@ -72,9 +91,12 @@ import type {
 import { assertWriteBaseCurrent } from './assert-write-base-current';
 import { assemblyRequest, hasAssembly } from './cad-assembly';
 import {
+  camGeometryInput,
   camSetupInput,
+  camSurfaceInput,
   constraintInput,
   designInput,
+  drawingInput,
   entityInput,
   generativeStudyInput,
   num,
@@ -348,6 +370,58 @@ interface CamJob {
 }
 const camJobs = new Map<string, CamJob>();
 let camJobCounter = 0;
+
+function findDrawing(
+  document: CadDesign,
+  drawing: CadDrawing | undefined,
+  drawingId: string | undefined,
+): CadDrawing {
+  if (drawing) return drawing;
+  const found =
+    (document.drawings ?? []).find((entry) => entry.id === drawingId) ?? document.drawings?.[0];
+  if (!found) throw new TRPCError({ code: 'NOT_FOUND', message: 'design has no drawing' });
+  return found;
+}
+
+/** Full recompute for drawing projection; bbox fallback without kernel. */
+async function recomputeForDrawing(
+  userId: string,
+  document: CadDesign,
+): Promise<{ result: CadRecomputeResult; warning: string | null }> {
+  if (cadKernelInstalled() && document.features.length > 0) {
+    try {
+      const prepared = prepareDesignWithReport(document);
+      if (hasAssembly(document)) {
+        const { instances } = await assemblyRequest(userId, prepared.document, prepareDesign);
+        return {
+          result: await kernel<CadRecomputeResult>({ op: 'assembly', instances }),
+          warning: null,
+        };
+      }
+      return {
+        result: await kernel<CadRecomputeResult>({ op: 'recompute', design: prepared.document }),
+        warning: null,
+      };
+    } catch {
+      // fall through to the bounding-box drawing
+    }
+  }
+  return {
+    result: {
+      mesh: { positions: [], indices: [] },
+      mass: {
+        volume: 0,
+        area: 0,
+        centroid: [0, 0, 5],
+        inertia: [0, 0, 0],
+        bbox: { min: [-25, -15, 0], max: [25, 15, 10] },
+      },
+      featureStates: [],
+      referenceGeometry: [],
+    },
+    warning: 'kernel recompute unavailable; drawing shows the bounding box',
+  };
+}
 
 export const cadRouter = t.router({
   kernelStatus: protectedProcedure.query(async () => {
@@ -1118,7 +1192,131 @@ export const cadRouter = t.router({
     machines: CAM_MACHINES,
     cuttingPresets: CAM_CUTTING_PRESETS,
     posts: ['fanuc', 'haas', 'mazak', 'grbl', 'marlin'],
+    additiveMachines: ADDITIVE_MACHINES,
+    cuttingProcesses: CUTTING_PROCESSES,
   })),
+  /** Additive build: orientation optimisation, supports, slicing,
+   * estimates and a 3MF package (part + supports) as base64. */
+  camAdditive: protectedProcedure
+    .input(
+      z.object({
+        machineId: z.string().min(1).max(100),
+        shape: z.object({
+          kind: z.enum(['box', 'cylinder', 'sphere', 'heightfield']),
+          sizeMm: z.tuple([num.positive(), num.positive(), num.positive()]),
+          surface: camSurfaceInput.optional(),
+        }),
+        materialId: z.string().min(1).max(100).optional(),
+        layerHeightMm: num.positive().optional(),
+        orientationId: z.string().min(1).max(100).optional(),
+        supportAngleDeg: num.min(5).max(85).optional(),
+      }),
+    )
+    .mutation(async ({ input }) => {
+      const build = additiveBuild(input);
+      const { default: JSZip } = await import('jszip');
+      const zip = new JSZip();
+      for (const [path, content] of Object.entries(build.threeMfParts)) zip.file(path, content);
+      const threeMfBase64 = await zip.generateAsync({ type: 'base64' });
+      const { threeMfParts: _parts, ...summary } = build;
+      return { ...summary, threeMfBase64 };
+    }),
+  /** Laser/plasma/waterjet cutting toolpath with kerf compensation,
+   * plus optional sheet nesting (incl. sheet-metal flat patterns). */
+  camCutting: protectedProcedure
+    .input(
+      z.object({
+        process: z.enum(['laser', 'plasma', 'waterjet']),
+        materialId: z.string().min(1).max(100),
+        thicknessMm: num.positive(),
+        profiles: z
+          .array(z.object({ geometry: camGeometryInput, hole: z.boolean().optional() }))
+          .max(500),
+        nesting: z
+          .object({
+            sheetWidthMm: num.positive(),
+            sheetHeightMm: num.positive(),
+            spacingMm: num.min(0).optional(),
+            marginMm: num.min(0).optional(),
+            parts: z
+              .array(
+                z.object({
+                  id: z.string().min(1).max(100),
+                  name: z.string().max(200).optional(),
+                  widthMm: num.positive(),
+                  heightMm: num.positive(),
+                  quantity: z.number().int().min(1).max(1000).optional(),
+                  allowRotate: z.boolean().optional(),
+                }),
+              )
+              .max(500),
+          })
+          .optional(),
+      }),
+    )
+    .mutation(async ({ input }) => ({
+      cutting: cuttingToolpath(input),
+      nesting: input.nesting ? nestParts(input.nesting) : null,
+    })),
+  /** Inspection: measured-point deviation vs the target surface and
+   * in-process stock verification after each operation. */
+  camInspection: protectedProcedure
+    .input(
+      z.object({
+        document: designInput,
+        setupId: z.string().min(1).max(100).optional(),
+        setup: camSetupInput.optional(),
+        surface: camSurfaceInput,
+        measuredPoints: z
+          .array(z.tuple([num, num, num]))
+          .max(10000)
+          .optional(),
+        toleranceMm: num.positive().optional(),
+      }),
+    )
+    .mutation(async ({ ctx, input }) => {
+      const document = input.document as CadDesign;
+      const setup =
+        (input.setup as CadCamSetup | undefined) ?? findCamSetup(document, input.setupId ?? '');
+      const { result } = await runCamGenerate(ctx.session.user.id, document, setup);
+      const stock = result.stockBounds;
+      return {
+        stockVerification: stockVerification({
+          result,
+          stockBounds: stock,
+          surface: input.surface,
+        }),
+        deviation: input.measuredPoints?.length
+          ? inspectionDeviation({
+              surface: input.surface,
+              bounds: {
+                minX: stock.min[0],
+                minY: stock.min[1],
+                maxX: stock.max[0],
+                maxY: stock.max[1],
+              },
+              baseZMm: input.surface.baseZMm ?? stock.min[2],
+              measuredPoints: input.measuredPoints,
+              toleranceMm: input.toleranceMm,
+            })
+          : null,
+      };
+    }),
+  /** Work-offset update from nominal vs probed touch points. */
+  camProbeOffset: protectedProcedure
+    .input(
+      z.object({
+        nominal: z
+          .array(z.tuple([num, num, num]))
+          .min(1)
+          .max(1000),
+        measured: z
+          .array(z.tuple([num, num, num]))
+          .min(1)
+          .max(1000),
+      }),
+    )
+    .mutation(async ({ input }) => probeWorkOffsetUpdate(input)),
   /** Generate toolpaths for a setup (also reports stale state). */
   camGenerate: protectedProcedure
     .input(
@@ -1304,6 +1502,137 @@ export const cadRouter = t.router({
     .mutation(async ({ input }) => ({
       json: exportCamTools(camToolsForDesign(input.document as CadDesign)),
     })),
+  /** Drawing library: sheet presets, GD&T symbols, standards (§14). */
+  drawingLibrary: protectedProcedure.query(async () => ({
+    sheetPresets: DRAWING_SHEET_PRESETS,
+    gdtSymbols: DRAWING_GDT_SYMBOLS,
+    standards: ['ISO', 'ASME'],
+    viewKinds: [
+      'base',
+      'projected',
+      'section',
+      'detail',
+      'auxiliary',
+      'break',
+      'broken-out-section',
+      'exploded',
+      'flat-pattern',
+    ],
+    exportFormats: ['svg', 'dxf', 'pdf'],
+  })),
+  /**
+   * Generate (update) a drawing: recompute the model, project every
+   * view, render sheets + tables, report out-of-date state. Returns
+   * the drawing stamped with the current model hash.
+   */
+  drawingGenerate: protectedProcedure
+    .input(
+      z.object({
+        document: designInput,
+        drawing: drawingInput.optional(),
+        drawingId: z.string().min(1).max(100).optional(),
+        designName: z.string().max(200).optional(),
+      }),
+    )
+    .mutation(async ({ ctx, input }) => {
+      const document = input.document as CadDesign;
+      const drawing = findDrawing(
+        document,
+        input.drawing as CadDrawing | undefined,
+        input.drawingId,
+      );
+      const { result, warning } = await recomputeForDrawing(ctx.session.user.id, document);
+      const generated = generateDrawing({
+        design: document,
+        drawing,
+        result,
+        designName: input.designName,
+      });
+      if (warning) generated.warnings.push(warning);
+      return {
+        generated,
+        sheetsSvg: generated.sheets.map((sheet) => drawingSheetToSvg(sheet)),
+        updatedDrawing: {
+          ...drawing,
+          generatedHash: generated.modelHash,
+          generatedAt: new Date().toISOString(),
+        },
+      };
+    }),
+  /** Export a generated drawing sheet as SVG / layered DXF / PDF. */
+  drawingExport: protectedProcedure
+    .input(
+      z.object({
+        document: designInput,
+        drawing: drawingInput.optional(),
+        drawingId: z.string().min(1).max(100).optional(),
+        designName: z.string().max(200).optional(),
+        format: z.enum(['svg', 'dxf', 'pdf']),
+        sheetIndex: z.number().int().min(0).max(49).optional(),
+      }),
+    )
+    .mutation(async ({ ctx, input }) => {
+      const document = input.document as CadDesign;
+      const drawing = findDrawing(
+        document,
+        input.drawing as CadDrawing | undefined,
+        input.drawingId,
+      );
+      const { result } = await recomputeForDrawing(ctx.session.user.id, document);
+      const generated = generateDrawing({
+        design: document,
+        drawing,
+        result,
+        designName: input.designName,
+      });
+      const sheetIndex = input.sheetIndex ?? 0;
+      const sheet = generated.sheets[sheetIndex];
+      if (!sheet) throw new TRPCError({ code: 'NOT_FOUND', message: `no sheet ${sheetIndex}` });
+      if (input.format === 'svg')
+        return {
+          filename: `${drawing.name}-${sheet.name}.svg`,
+          mime: 'image/svg+xml',
+          content: drawingSheetToSvg(sheet),
+          base64: null,
+        };
+      if (input.format === 'dxf')
+        return {
+          filename: `${drawing.name}-${sheet.name}.dxf`,
+          mime: 'application/dxf',
+          content: drawingToDxf(generated, sheetIndex),
+          base64: null,
+        };
+      return {
+        filename: `${drawing.name}.pdf`,
+        mime: 'application/pdf',
+        content: null,
+        base64: Buffer.from(drawingToPdf(generated)).toString('base64'),
+      };
+    }),
+  /** Renumber balloon annotations to match BOM item order. */
+  drawingRenumberBalloons: protectedProcedure
+    .input(
+      z.object({
+        document: designInput,
+        drawing: drawingInput.optional(),
+        drawingId: z.string().min(1).max(100).optional(),
+      }),
+    )
+    .mutation(async ({ ctx, input }) => {
+      const document = input.document as CadDesign;
+      const drawing = findDrawing(
+        document,
+        input.drawing as CadDrawing | undefined,
+        input.drawingId,
+      );
+      const { result } = await recomputeForDrawing(ctx.session.user.id, document);
+      const generated = generateDrawing({ design: document, drawing, result });
+      return { drawing: renumberBalloons(drawing, generated.bom), bom: generated.bom };
+    }),
+  /** 1:1 print scale verification from the calibration bar. */
+  drawingPrintCheck: protectedProcedure
+    .input(z.object({ expectedMm: num.positive(), measuredMm: num.positive() }))
+    .mutation(async ({ input }) => verifyPrintScale(input)),
   sheetMetalRules: protectedProcedure.query(async () => SHEET_METAL_RULE_LIBRARY),
   sheetMetalFlatPattern: protectedProcedure
     .input(

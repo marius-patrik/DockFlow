@@ -5,6 +5,10 @@
  * Units are millimetres.
  */
 
+import type { CadDrawing } from './cad/drawing-types';
+
+export type * from './cad/drawing-types';
+
 export type CadSketchEntity =
   | { type: 'line'; x1: number; y1: number; x2: number; y2: number }
   | { type: 'arc'; x1: number; y1: number; xm: number; ym: number; x2: number; y2: number }
@@ -850,6 +854,8 @@ export interface CadDesign {
   camTools?: CadCamTool[];
   /** Saved CAM operation templates (parity §13). */
   camOperationTemplates?: CadCamOperationTemplate[];
+  /** Drawings (parity §14), multiple per design. */
+  drawings?: CadDrawing[];
   features: CadFeature[];
   componentDefinitions?: CadComponentDefinition[];
   components?: CadComponentInstance[];
@@ -1213,7 +1219,48 @@ export type CadCamOperationKind =
   | 'engrave'
   | 'trace'
   | 'chamfer'
-  | 'drill';
+  | 'drill'
+  // 3D milling (§13 slice 13): surface strategies over a heightfield /
+  // analytic surface inside the operation geometry boundary.
+  | 'adaptive-3d'
+  | 'horizontal-clearing'
+  | 'parallel-finishing'
+  | 'contour-finishing'
+  | 'scallop-finishing'
+  | 'pencil-finishing'
+  | 'radial-finishing'
+  | 'spiral-finishing'
+  | 'morphed-spiral'
+  | 'flow-finishing'
+  | 'steep-shallow'
+  | 'flat-finishing'
+  | 'indexed-3plus2'
+  | 'swarf'
+  | 'multi-axis-contour'
+  // Turning (§13 slice 13): geometry polyline points are
+  // [axial Z, radius] profile points; moves emit X = diameter, Z = axial.
+  | 'turn-rough'
+  | 'turn-finish'
+  | 'groove-part'
+  | 'thread-turn'
+  | 'turn-drill'
+  | 'live-tool'
+  | 'subspindle-transfer'
+  // Probing (§13 slice 13).
+  | 'probe';
+
+/** Target surface for 3D strategies: analytic shape or sampled
+ * heightfield (grid values are Z offsets from the operation base,
+ * row-major over gridBounds [minX, minY, maxX, maxY]). */
+export interface CadCamSurface {
+  kind: 'dome' | 'dish' | 'wave' | 'saddle' | 'plane' | 'heightfield';
+  amplitudeMm?: number;
+  wavelengthMm?: number;
+  /** Absolute Z of the surface base; defaults to topZ - depth. */
+  baseZMm?: number;
+  grid?: number[][];
+  gridBounds?: [number, number, number, number];
+}
 
 export type CadCamGeometry =
   | { kind: 'rect'; x: number; y: number; width: number; height: number }
@@ -1249,6 +1296,39 @@ export interface CadCamOperation {
   finishingPasses?: number;
   rampAngleDeg?: number;
   suppressed?: boolean;
+  /** 3D strategies: target surface inside the geometry boundary. */
+  surface?: CadCamSurface;
+  /** Parallel / flow pass direction, degrees. */
+  angleDeg?: number;
+  /** Scallop finishing: maximum cusp height between passes, mm. */
+  scallopHeightMm?: number;
+  /** Steep-and-shallow split / flat detection slope limit, degrees. */
+  slopeThresholdDeg?: number;
+  /** 3D adaptive rest machining: stock top left by previous ops, mm Z. */
+  restStockTopMm?: number;
+  /** 3+2 indexed work plane orientation, degrees. */
+  workPlane?: { tiltDeg: number; rotateDeg: number };
+  /** Multi-axis: preferred tool-axis tilt from vertical / hard limit. */
+  toolAxisTiltDeg?: number;
+  maxToolAxisDeg?: number;
+  /** Flow finishing: width across the guide curve, mm. */
+  flowWidthMm?: number;
+  /** Thread milling / turning: internal or external thread. */
+  threadSide?: 'internal' | 'external';
+  /** Thread turning: number of starts + infeed strategy. */
+  threadStarts?: number;
+  infeed?: 'radial' | 'flank' | 'modified-flank';
+  /** Groove/part: axial position + width; parting cuts to centre. */
+  grooveZMm?: number;
+  grooveWidthMm?: number;
+  parting?: boolean;
+  /** Turning roughing: groove zones kept clear (grooving-aware). */
+  grooves?: Array<{ zMm: number; widthMm: number; depthMm: number }>;
+  /** Live-tool: face contour or radial cross drilling. */
+  liveToolMode?: 'face-contour' | 'cross-drill';
+  /** Probing cycle kind + approach distance. */
+  probeKind?: 'surface' | 'edge' | 'bore';
+  probeApproachMm?: number;
 }
 
 export interface CadCamOperationTemplate {
@@ -1279,6 +1359,16 @@ export interface CadCamSetup {
   fixtureName?: string;
   fixtureBounds?: CadCamBounds[];
   avoidBounds?: CadCamBounds[];
+  /** Lathe setup (§13 turning): chuck, bar stock, spindle limit. */
+  lathe?: {
+    chuckDiameterMm: number;
+    chuckLengthMm: number;
+    stockDiameterMm: number;
+    stockLengthMm: number;
+    maxSpindleRpm: number;
+    subSpindle?: boolean;
+    subChuckDiameterMm?: number;
+  };
   operations: CadCamOperation[];
   /** Hash of the inputs the last generation ran on; stale when it differs. */
   generatedHash?: string;
@@ -1290,6 +1380,12 @@ export interface CadCamMove {
   y: number;
   z: number;
   feedMmMin?: number;
+  /** Rotary axes for 3+2 / simultaneous multi-axis / live-tool (C). */
+  aDeg?: number;
+  bDeg?: number;
+  cDeg?: number;
+  /** Unit tool-axis vector (multi-axis / swarf), model coords. */
+  toolAxis?: [number, number, number];
 }
 
 export interface CadCamOperationResult {
@@ -1314,6 +1410,24 @@ export interface CadCamOperationResult {
     retractZMm: number;
     peckMm?: number;
     pitchMm?: number;
+  };
+  /** Strategy metrics: coverage, rest fraction, flat area, … */
+  metrics?: Record<string, number>;
+  /** Indexed work-plane orientation (3+2). */
+  orientation?: { aDeg: number; bDeg: number };
+  /** Turning cycle metadata for canned-cycle posts. */
+  turning?: {
+    cycle: 'thread' | 'groove' | 'part' | 'transfer' | 'live-tool';
+    pitchMm?: number;
+    starts?: number;
+    infeed?: NonNullable<CadCamOperation['infeed']>;
+    events?: string[];
+  };
+  /** Probing cycle metadata: touch points + macro per point. */
+  probe?: {
+    kind: NonNullable<CadCamOperation['probeKind']>;
+    points: Array<[number, number, number]>;
+    macros: string[];
   };
 }
 

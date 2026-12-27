@@ -618,7 +618,7 @@ export const camToolInput = z.object({
   threadPitchMm: num.positive().optional(),
   angleDeg: num.min(1).max(179).optional(),
 });
-const camGeometryInput = z.discriminatedUnion('kind', [
+export const camGeometryInput = z.discriminatedUnion('kind', [
   z.object({
     kind: z.literal('rect'),
     x: num,
@@ -650,6 +650,14 @@ const camGeometryInput = z.discriminatedUnion('kind', [
     closed: z.boolean().optional(),
   }),
 ]);
+export const camSurfaceInput = z.object({
+  kind: z.enum(['dome', 'dish', 'wave', 'saddle', 'plane', 'heightfield']),
+  amplitudeMm: num.min(0).optional(),
+  wavelengthMm: num.positive().optional(),
+  baseZMm: num.optional(),
+  grid: z.array(z.array(num).max(200)).max(200).optional(),
+  gridBounds: z.tuple([num, num, num, num]).optional(),
+});
 const camOperationParams = {
   toolId: featureId,
   topZMm: num.optional(),
@@ -679,6 +687,30 @@ const camOperationParams = {
   finishingPasses: z.number().int().min(0).max(10).optional(),
   rampAngleDeg: num.min(0).max(45).optional(),
   suppressed: z.boolean().optional(),
+  surface: camSurfaceInput.optional(),
+  angleDeg: num.min(-360).max(360).optional(),
+  scallopHeightMm: num.positive().optional(),
+  slopeThresholdDeg: num.min(0).max(90).optional(),
+  restStockTopMm: num.optional(),
+  workPlane: z
+    .object({ tiltDeg: num.min(-180).max(180), rotateDeg: num.min(-360).max(360) })
+    .optional(),
+  toolAxisTiltDeg: num.min(0).max(90).optional(),
+  maxToolAxisDeg: num.min(0).max(90).optional(),
+  flowWidthMm: num.positive().optional(),
+  threadSide: z.enum(['internal', 'external']).optional(),
+  threadStarts: z.number().int().min(1).max(8).optional(),
+  infeed: z.enum(['radial', 'flank', 'modified-flank']).optional(),
+  grooveZMm: num.optional(),
+  grooveWidthMm: num.positive().optional(),
+  parting: z.boolean().optional(),
+  grooves: z
+    .array(z.object({ zMm: num, widthMm: num.positive(), depthMm: num.min(0) }))
+    .max(100)
+    .optional(),
+  liveToolMode: z.enum(['face-contour', 'cross-drill']).optional(),
+  probeKind: z.enum(['surface', 'edge', 'bore']).optional(),
+  probeApproachMm: num.positive().optional(),
 };
 const camOperationKind = z.enum([
   'face',
@@ -692,6 +724,29 @@ const camOperationKind = z.enum([
   'trace',
   'chamfer',
   'drill',
+  'adaptive-3d',
+  'horizontal-clearing',
+  'parallel-finishing',
+  'contour-finishing',
+  'scallop-finishing',
+  'pencil-finishing',
+  'radial-finishing',
+  'spiral-finishing',
+  'morphed-spiral',
+  'flow-finishing',
+  'steep-shallow',
+  'flat-finishing',
+  'indexed-3plus2',
+  'swarf',
+  'multi-axis-contour',
+  'turn-rough',
+  'turn-finish',
+  'groove-part',
+  'thread-turn',
+  'turn-drill',
+  'live-tool',
+  'subspindle-transfer',
+  'probe',
 ]);
 export const camSetupInput = z.object({
   id: featureId,
@@ -712,6 +767,17 @@ export const camSetupInput = z.object({
   fixtureName: featureName.optional(),
   fixtureBounds: z.array(camBoundsInput).max(50).optional(),
   avoidBounds: z.array(camBoundsInput).max(50).optional(),
+  lathe: z
+    .object({
+      chuckDiameterMm: num.positive(),
+      chuckLengthMm: num.positive(),
+      stockDiameterMm: num.positive(),
+      stockLengthMm: num.positive(),
+      maxSpindleRpm: num.positive(),
+      subSpindle: z.boolean().optional(),
+      subChuckDiameterMm: num.positive().optional(),
+    })
+    .optional(),
   operations: z
     .array(
       z.object({
@@ -734,6 +800,244 @@ export const camTemplateInput = z.object({
     toolId: featureId.optional(),
     depthMm: num.positive().optional(),
   }),
+});
+
+const drawingText = z.string().max(2000);
+const drawingRecord = z.record(z.string().max(100), drawingText);
+export const drawingInput = z.object({
+  id: featureId,
+  name: featureName,
+  standard: z.enum(['ISO', 'ASME']),
+  source: z.enum(['design', 'assembly']),
+  sheets: z
+    .array(
+      z.object({
+        id: featureId,
+        name: featureName,
+        preset: z.enum([
+          'A0',
+          'A1',
+          'A2',
+          'A3',
+          'A4',
+          'ANSI-A',
+          'ANSI-B',
+          'ANSI-C',
+          'ANSI-D',
+          'ANSI-E',
+          'custom',
+        ]),
+        customWidthMm: num.positive().optional(),
+        customHeightMm: num.positive().optional(),
+        orientation: z.enum(['landscape', 'portrait']).optional(),
+        border: z.boolean().optional(),
+        zones: z.boolean().optional(),
+        revisionTable: z.boolean().optional(),
+        printCalibration: z.boolean().optional(),
+        titleBlock: z
+          .object({
+            template: z.string().min(1).max(100),
+            fields: drawingRecord,
+            customFields: drawingRecord.optional(),
+          })
+          .optional(),
+      }),
+    )
+    .min(1)
+    .max(50),
+  views: z
+    .array(
+      z.object({
+        id: featureId,
+        name: featureName,
+        sheetId: featureId,
+        kind: z.enum([
+          'base',
+          'projected',
+          'section',
+          'detail',
+          'auxiliary',
+          'break',
+          'broken-out-section',
+          'exploded',
+          'flat-pattern',
+        ]),
+        parentViewId: featureId.optional(),
+        projectedDirection: z.enum(['up', 'down', 'left', 'right']).optional(),
+        orientation: z.enum([
+          'front',
+          'back',
+          'top',
+          'bottom',
+          'right',
+          'left',
+          'isometric',
+          'custom',
+        ]),
+        normal: vec3.optional(),
+        up: vec3.optional(),
+        position: z.tuple([num, num]),
+        scale: num.positive().max(100),
+        style: z.enum(['hidden-lines', 'no-hidden-lines', 'shaded', 'shaded-hidden']),
+        tangentEdges: z.enum(['show', 'hide', 'phantom']).optional(),
+        interferenceDisplay: z.boolean().optional(),
+        threadCosmetic: z.boolean().optional(),
+        centreMarks: z.boolean().optional(),
+        centreLines: z.boolean().optional(),
+        sketchOverlay: z.boolean().optional(),
+        section: z
+          .object({
+            planeNormal: vec3.optional(),
+            offsetMm: num,
+            mode: z.enum(['full', 'half', 'offset', 'broken-out']),
+            keepSide: z.enum(['below', 'above']).optional(),
+            offsetSteps: z
+              .array(z.object({ untilXMm: num, offsetMm: num }))
+              .max(50)
+              .optional(),
+            label: z.string().min(1).max(10),
+            hatchPattern: z.enum(['ansi31', 'cross', 'dots', 'none']).optional(),
+            hatchAngleDeg: num.optional(),
+            hatchScaleMm: num.positive().optional(),
+          })
+          .optional(),
+        detail: z
+          .object({
+            shape: z.enum(['circle', 'rectangle']),
+            centre: vec3,
+            radiusMm: num.positive().optional(),
+            widthMm: num.positive().optional(),
+            heightMm: num.positive().optional(),
+            label: z.string().min(1).max(10),
+          })
+          .optional(),
+        break: z
+          .object({
+            axis: z.enum(['horizontal', 'vertical']),
+            fromMm: num,
+            toMm: num,
+            gapMm: num.min(0).optional(),
+            style: z.enum(['straight', 'curved', 'zigzag']),
+          })
+          .optional(),
+        exploded: z
+          .object({
+            factor: num.min(0).max(10),
+            offsets: z.record(featureId, vec3).optional(),
+          })
+          .optional(),
+        flatPattern: z.object({ bendAnnotations: z.boolean().optional() }).optional(),
+      }),
+    )
+    .max(200),
+  dimensions: z
+    .array(
+      z.object({
+        id: featureId,
+        viewId: featureId,
+        kind: z.enum([
+          'linear-horizontal',
+          'linear-vertical',
+          'linear-aligned',
+          'ordinate',
+          'diameter',
+          'radius',
+          'angle',
+          'arc-length',
+          'baseline',
+          'chain',
+        ]),
+        points: z.array(vec3).max(100),
+        holeFeatureId: featureId.optional(),
+        offsetMm: num.optional(),
+        prefix: z.string().max(50).optional(),
+        suffix: z.string().max(50).optional(),
+        overrideValue: z.string().max(100).optional(),
+        precision: z.number().int().min(0).max(6).optional(),
+        tolerance: z
+          .object({
+            mode: z.enum(['none', 'symmetric', 'deviation', 'limits', 'fit']),
+            plusMm: num.min(0).optional(),
+            minusMm: num.min(0).optional(),
+            upperMm: num.optional(),
+            lowerMm: num.optional(),
+            fitClass: z.string().max(20).optional(),
+          })
+          .optional(),
+      }),
+    )
+    .max(1000),
+  annotations: z
+    .array(
+      z.object({
+        id: featureId,
+        viewId: featureId.optional(),
+        kind: z.enum([
+          'gdt',
+          'datum',
+          'surface-texture',
+          'weld',
+          'leader',
+          'balloon',
+          'note',
+          'revision-cloud',
+        ]),
+        position: z.tuple([num, num]),
+        anchor: vec3.optional(),
+        text: drawingText.optional(),
+        symbol: z.string().max(50).optional(),
+        toleranceMm: num.min(0).optional(),
+        datums: z.array(z.string().max(10)).max(3).optional(),
+        modifiers: z.array(z.string().max(30)).max(10).optional(),
+        datumLetter: z.string().max(10).optional(),
+        raMicrometers: num.positive().optional(),
+        lay: z.string().max(20).optional(),
+        cutoffMm: num.positive().optional(),
+        weldType: z.enum(['fillet', 'groove', 'spot', 'plug', 'seam']).optional(),
+        weldSizeMm: num.min(0).optional(),
+        weldLengthMm: num.min(0).optional(),
+        tailNote: drawingText.optional(),
+        bomItem: z.number().int().min(1).max(10000).optional(),
+        instanceId: featureId.optional(),
+        cloudPoints: z
+          .array(z.tuple([num, num]))
+          .max(100)
+          .optional(),
+        deltaTag: z.string().max(10).optional(),
+      }),
+    )
+    .max(1000),
+  tables: z
+    .object({
+      bom: z
+        .object({
+          enabled: z.boolean(),
+          mode: z.enum(['structured', 'parts-only']),
+          sort: z.enum(['item', 'name', 'quantity', 'mass']),
+          groupBy: z.enum(['none', 'material', 'definition']).optional(),
+          position: z.tuple([num, num]),
+        })
+        .optional(),
+      holeTable: z.object({ enabled: z.boolean(), position: z.tuple([num, num]) }).optional(),
+      bendTable: z.object({ enabled: z.boolean(), position: z.tuple([num, num]) }).optional(),
+    })
+    .optional(),
+  revisions: z
+    .array(
+      z.object({
+        rev: z.string().min(1).max(20),
+        date: z.string().max(30),
+        description: drawingText,
+        author: z.string().max(100).optional(),
+        approvedBy: z.string().max(100).optional(),
+      }),
+    )
+    .max(100)
+    .optional(),
+  properties: drawingRecord.optional(),
+  generalTolerance: z.enum(['fine', 'medium', 'coarse', 'very-coarse']).optional(),
+  generatedHash: z.string().max(64).optional(),
+  generatedAt: z.string().max(40).optional(),
 });
 
 export const designInput = z
@@ -961,6 +1265,7 @@ export const designInput = z
     camSetups: z.array(camSetupInput).max(50).optional(),
     camTools: z.array(camToolInput).max(500).optional(),
     camOperationTemplates: z.array(camTemplateInput).max(200).optional(),
+    drawings: z.array(drawingInput).max(50).optional(),
     modelParameterNames: z.record(z.string().max(200), z.string().trim().max(100)).optional(),
     features: z.array(featureInput).max(1000),
   })
