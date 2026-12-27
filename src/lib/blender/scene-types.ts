@@ -1964,6 +1964,100 @@ export interface BlenderTracking {
   masks: { id: string; name: string; layers: BlenderMaskLayer[] }[];
 }
 
+/** Scripting & add-ons (slice 36, §18). Engine in scripting.ts +
+ * scripting-interpreter.ts; scripts run server-side in a sandboxed
+ * Python-subset interpreter against a `bpy` facade. */
+export type BlenderScriptValue =
+  string | number | boolean | null | BlenderScriptValue[] | { [key: string]: BlenderScriptValue };
+export interface BlenderScriptText {
+  id: string;
+  name: string;
+  source: string;
+  autoRun: boolean;
+  trusted: boolean;
+  registered: boolean;
+}
+export interface BlenderScriptProperty {
+  name: string;
+  type: 'float' | 'int' | 'bool' | 'string' | 'enum' | 'floatVector' | 'color';
+  defaultValue: BlenderScriptValue;
+  min: number;
+  max: number;
+  items: string[];
+}
+export interface BlenderRegisteredClass {
+  id: string;
+  kind: 'operator' | 'panel' | 'menu' | 'uiList' | 'propertyGroup' | 'gizmoGroup';
+  /** Blender idname, e.g. `object.simple_operator`. */
+  name: string;
+  label: string;
+  region: string;
+  properties: BlenderScriptProperty[];
+  poll: string;
+  sourceTextId: string;
+}
+export interface BlenderAddon {
+  id: string;
+  name: string;
+  version: string;
+  category: string;
+  description: string;
+  enabled: boolean;
+  bundled: boolean;
+  repository: string;
+  preferences: Record<string, string | number | boolean>;
+}
+export interface BlenderScripting {
+  texts: BlenderScriptText[];
+  activeTextId: string;
+  frameCurrent: number;
+  registered: BlenderRegisteredClass[];
+  handlers: {
+    id: string;
+    event: string;
+    textId: string;
+    functionName: string;
+    persistent: boolean;
+  }[];
+  timers: {
+    id: string;
+    textId: string;
+    functionName: string;
+    intervalSeconds: number;
+    nextRunAt: number;
+    repeat: boolean;
+  }[];
+  keymaps: {
+    id: string;
+    name: string;
+    spaceType: string;
+    bindings: { type: string; value: string; operator: string }[];
+  }[];
+  addons: BlenderAddon[];
+  repositories: {
+    id: string;
+    name: string;
+    url: string;
+    index: { id: string; version: string }[];
+  }[];
+  driverFunctions: { name: string; expression: string }[];
+  customProperties: Record<string, Record<string, BlenderScriptValue>>;
+  consoleHistory: string[];
+  consoleVars: Record<string, BlenderScriptValue>;
+  trust: { autoRunEnabled: boolean; runOnLoad: boolean; trustedTextIds: string[] };
+  limits: { maxSteps: number; maxOutputLines: number; timeoutMs: number };
+  infoLog: { at: number; level: 'info' | 'warning' | 'error'; message: string }[];
+  jobs: {
+    id: string;
+    textId: string;
+    status: 'done' | 'error';
+    startedAt: number;
+    finishedAt: number;
+    log: string[];
+    error: string;
+  }[];
+}
+
 export interface BlenderSceneDocument {
   schemaVersion: 1;
   objects: BlenderObject[];
@@ -1997,6 +2091,8 @@ export interface BlenderSceneDocument {
   sequencer?: BlenderSequencer | undefined;
   /** Motion tracking & masking (slice 35, §17); absent on older scenes. */
   tracking?: BlenderTracking | undefined;
+  /** Scripting & add-ons (slice 36, §18); absent on older scenes. */
+  scripting?: BlenderScripting | undefined;
 }
 
 export const identityTransform = (): BlenderTransform => ({
