@@ -31,7 +31,12 @@ export const CAD_COMMANDS: CadCommand[] = [
   { id: 'cad.sketch.circle', label: 'Circle', workspace: 'sketch', defaultBinding: 'c' },
   { id: 'cad.sketch.rectangle', label: 'Rectangle', workspace: 'sketch', defaultBinding: 'r' },
   { id: 'cad.sketch.arc', label: 'Arc', workspace: 'sketch', defaultBinding: 'a' },
-  { id: 'cad.sketch.dimension', label: 'Sketch dimension', workspace: 'sketch', defaultBinding: 'd' },
+  {
+    id: 'cad.sketch.dimension',
+    label: 'Sketch dimension',
+    workspace: 'sketch',
+    defaultBinding: 'd',
+  },
   { id: 'cad.sketch.close', label: 'Close profile', workspace: 'sketch', defaultBinding: '' },
   { id: 'cad.solid.extrude', label: 'Extrude', workspace: 'solid', defaultBinding: 'e' },
   { id: 'cad.solid.pressPull', label: 'Press/pull', workspace: 'solid', defaultBinding: 'q' },
@@ -48,7 +53,12 @@ export const CAD_COMMANDS: CadCommand[] = [
   { id: 'cad.design.new', label: 'New design', workspace: 'design', defaultBinding: '' },
   { id: 'cad.design.save', label: 'Save design', workspace: 'design', defaultBinding: 'mod+s' },
   { id: 'cad.shortcutBar', label: 'Shortcut bar', workspace: 'design', defaultBinding: 's' },
-  { id: 'cad.electronics.fit', label: 'Enclosure fit check', workspace: 'electronics', defaultBinding: '' },
+  {
+    id: 'cad.electronics.fit',
+    label: 'Enclosure fit check',
+    workspace: 'electronics',
+    defaultBinding: '',
+  },
 ];
 
 export const CAD_WORKSPACES: Array<{ id: CadWorkspaceId; label: string }> = [
@@ -67,10 +77,34 @@ export const MOUSE_PRESETS: Record<
   CadMousePreset,
   { label: string; orbit: string; pan: string; zoom: string; select: string }
 > = {
-  fusion: { label: 'Fusion', orbit: 'Shift+middle-drag', pan: 'Middle-drag', zoom: 'Wheel', select: 'Left click' },
-  solidworks: { label: 'SolidWorks', orbit: 'Middle-drag', pan: 'Ctrl+middle-drag', zoom: 'Wheel', select: 'Left click' },
-  inventor: { label: 'Inventor', orbit: 'F4+left-drag', pan: 'Middle-drag', zoom: 'Wheel', select: 'Left click' },
-  tinkercad: { label: 'Tinkercad', orbit: 'Right-drag', pan: 'Shift+right-drag', zoom: 'Wheel', select: 'Left click' },
+  fusion: {
+    label: 'Fusion',
+    orbit: 'Shift+middle-drag',
+    pan: 'Middle-drag',
+    zoom: 'Wheel',
+    select: 'Left click',
+  },
+  solidworks: {
+    label: 'SolidWorks',
+    orbit: 'Middle-drag',
+    pan: 'Ctrl+middle-drag',
+    zoom: 'Wheel',
+    select: 'Left click',
+  },
+  inventor: {
+    label: 'Inventor',
+    orbit: 'F4+left-drag',
+    pan: 'Middle-drag',
+    zoom: 'Wheel',
+    select: 'Left click',
+  },
+  tinkercad: {
+    label: 'Tinkercad',
+    orbit: 'Right-drag',
+    pan: 'Shift+right-drag',
+    zoom: 'Wheel',
+    select: 'Left click',
+  },
 };
 
 export const DEFAULT_CAD_PREFERENCES: CadPreferences = {
@@ -92,11 +126,21 @@ export const DEFAULT_CAD_PREFERENCES: CadPreferences = {
 export function defaultCustomisation(): CadCustomisation {
   return {
     toolbarPins: {
-      sketch: ['cad.sketch.line', 'cad.sketch.circle', 'cad.sketch.rectangle', 'cad.sketch.dimension'],
+      sketch: [
+        'cad.sketch.line',
+        'cad.sketch.circle',
+        'cad.sketch.rectangle',
+        'cad.sketch.dimension',
+      ],
       solid: ['cad.solid.extrude', 'cad.solid.pressPull', 'cad.solid.fillet', 'cad.solid.hole'],
       design: ['cad.design.new', 'cad.design.save'],
     },
-    shortcutBar: ['cad.solid.extrude', 'cad.sketch.circle', 'cad.solid.fillet', 'cad.inspect.measure'],
+    shortcutBar: [
+      'cad.solid.extrude',
+      'cad.sketch.circle',
+      'cad.solid.fillet',
+      'cad.inspect.measure',
+    ],
     markingMenus: {
       face: ['cad.solid.extrude', 'cad.solid.pressPull', 'cad.solid.fillet', 'cad.inspect.measure'],
       edge: ['cad.solid.fillet', 'cad.solid.chamfer', 'cad.inspect.measure'],
@@ -145,7 +189,8 @@ export function normalizeCustomisation(
       ? cleanIds(input.shortcutBar, addIns)
       : base.shortcutBar,
     markingMenus: Object.keys(markingMenus).length ? markingMenus : base.markingMenus,
-    mousePreset: input.mousePreset && input.mousePreset in MOUSE_PRESETS ? input.mousePreset : 'fusion',
+    mousePreset:
+      input.mousePreset && input.mousePreset in MOUSE_PRESETS ? input.mousePreset : 'fusion',
     preferences: prefs,
     addIns,
     macro: (input.macro ?? []).slice(0, 1000),
@@ -258,7 +303,10 @@ export function runCadScript(design: CadDesign, script: string): CadScriptResult
   const errors: string[] = [];
   const operations: string[] = [];
   let counter = next.features.length + 1;
-  const lines = script.split('\n').map((l) => l.trim()).filter((l) => l && !l.startsWith('#'));
+  const lines = script
+    .split('\n')
+    .map((l) => l.trim())
+    .filter((l) => l && !l.startsWith('#'));
   if (lines.length > 500) errors.push('script exceeds 500 lines');
   for (const line of lines.slice(0, 500)) {
     const match = line.match(/^(?:design\.(\w+)|print)\((.*)\)$/);
@@ -280,7 +328,8 @@ export function runCadScript(design: CadDesign, script: string): CadScriptResult
         output.push(next.features.map((f) => `${f.kind}:${f.name}`).join(', ') || '(no features)');
       else if (argText.includes('parameters'))
         output.push(
-          (next.parameters ?? []).map((p) => `${p.name}=${p.value}`).join(', ') || '(no parameters)',
+          (next.parameters ?? []).map((p) => `${p.name}=${p.value}`).join(', ') ||
+            '(no parameters)',
         );
       else output.push(String(args[0] ?? ''));
       continue;

@@ -72,7 +72,12 @@ export function ElectronicsSection({
       </div>
       <p className="text-[11px] leading-snug text-muted-foreground">{ELECTRONICS_SCOPE}</p>
       <div className="flex flex-wrap gap-1">
-        <Button size="sm" variant="outline" className="h-7 text-xs" onClick={() => fileRef.current?.click()}>
+        <Button
+          size="sm"
+          variant="outline"
+          className="h-7 text-xs"
+          onClick={() => fileRef.current?.click()}
+        >
           <Plus className="size-3" /> Import .kicad_pcb
         </Button>
         <Button
@@ -173,9 +178,14 @@ export function ElectronicsSection({
         <div className="space-y-2">
           <div className="grid grid-cols-3 gap-1">
             {(['X', 'Y', 'Z'] as const).map((axis, i) => (
-              <label key={axis} className="text-[11px] text-muted-foreground">
+              <label
+                key={axis}
+                htmlFor={`cad-pcb-origin-${axis}`}
+                className="text-[11px] text-muted-foreground"
+              >
                 Origin {axis}
                 <Input
+                  id={`cad-pcb-origin-${axis}`}
                   type="number"
                   className="h-7 text-xs"
                   value={link.placement.origin[i]}
@@ -189,9 +199,10 @@ export function ElectronicsSection({
             ))}
           </div>
           <div className="grid grid-cols-2 gap-1">
-            <label className="text-[11px] text-muted-foreground">
+            <label htmlFor="cad-pcb-rotation" className="text-[11px] text-muted-foreground">
               Rotation °
               <Input
+                id="cad-pcb-rotation"
                 type="number"
                 className="h-7 text-xs"
                 value={link.placement.rotationDeg}
@@ -203,9 +214,10 @@ export function ElectronicsSection({
                 }
               />
             </label>
-            <label className="text-[11px] text-muted-foreground">
+            <label htmlFor="cad-pcb-clearance" className="text-[11px] text-muted-foreground">
               Wall clearance mm
               <Input
+                id="cad-pcb-clearance"
                 type="number"
                 className="h-7 text-xs"
                 value={link.enclosureClearanceMm}
@@ -265,7 +277,8 @@ export function ElectronicsSection({
                       ),
                       ...r.keepOutViolations.map((v) => `keep-out: ${v.reference} in ${v.keepOut}`),
                       ...r.outlineViolations.map(
-                        (v) => `outline: ${v.reference} overhangs ${(-v.clearanceMm).toFixed(2)} mm`,
+                        (v) =>
+                          `outline: ${v.reference} overhangs ${(-v.clearanceMm).toFixed(2)} mm`,
                       ),
                       r.stale ? 'link stale — re-import the board' : '',
                     ]
@@ -346,8 +359,8 @@ export function ElectronicsSection({
               {link.components.slice(0, 50).map((component) => (
                 <li key={component.reference} className="flex items-center gap-1 text-xs">
                   <span className="min-w-0 flex-1 truncate">
-                    {component.reference} {component.value} · {component.bodyHeightMm.toFixed(1)} mm ·{' '}
-                    {component.side}
+                    {component.reference} {component.value} · {component.bodyHeightMm.toFixed(1)} mm
+                    · {component.side}
                   </span>
                   <Input
                     type="number"

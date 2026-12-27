@@ -883,32 +883,32 @@ no per-instance attribution.
 
 ## 16. Electronics Integration
 
-- [ ] Linked PCB design: board outline from sketch/body face
-- [ ] 3D PCB push to mechanical design (components as bodies)
-- [ ] Mechanical keep-outs / enclosure fit check against PCB
-- [ ] Pull mechanical changes back to board outline
-- [ ] Component placement clearance vs enclosure walls
-- [ ] Electronics cooling study handoff (§11)
-- [ ] ECAD import: STEP of populated board, IDF/IDX exchange status
-- [ ] Schematic/layout editing scope documented in-product (linked tool)
+- [x] Linked PCB design: board outline from sketch/body face — slice 16, unit tests + cad-smoke 2026-12-27
+- [x] 3D PCB push to mechanical design (components as bodies) — slice 16, unit tests + cad-smoke 2026-12-27
+- [x] Mechanical keep-outs / enclosure fit check against PCB — slice 16, unit tests + cad-smoke 2026-12-27
+- [x] Pull mechanical changes back to board outline — slice 16, unit tests + cad-smoke 2026-12-27
+- [x] Component placement clearance vs enclosure walls — slice 16, unit tests + cad-smoke 2026-12-27
+- [x] Electronics cooling study handoff (§11) — slice 16, unit tests + cad-smoke 2026-12-27
+- [x] ECAD import: STEP of populated board, IDF/IDX exchange status — slice 16, unit tests + cad-smoke 2026-12-27
+- [x] Schematic/layout editing scope documented in-product (linked tool) — slice 16, unit tests + cad-smoke 2026-12-27
 
 ## 17. Customisation, Keyboard, API
 
-- [ ] Toolbar customisation: pin/unpin commands per workspace (Dockflow titlebar contributions)
-- [ ] Shortcut bar (S) command set customisation (§2)
-- [ ] Marking-menu customisation per context
-- [ ] Keyboard shortcuts: Fusion defaults (L line, C circle, E extrude, Q press-pull…)
-- [ ] Rebindable shortcuts via Dockflow keybinding registry, conflict detection
-- [ ] Mouse/navigation presets (Fusion, SolidWorks, Inventor, Tinkercad styles)
-- [ ] Preferences: units, precision, graphics quality, autosave interval
-- [ ] Preferences: default material/appearance, thread standard
-- [ ] Preferences: sketch inference/snapping toggles and increments
-- [ ] API: script console (Python-style) against design model, server-sandboxed
-- [ ] API: add-in manifest, command registration in toolbar
-- [ ] API: batch operations (export all configurations, regenerate CAM)
-- [ ] Macro recording of modelling operations to script status
-- [ ] Theme: viewport colours follow Dockflow theme stack; CAD colour overrides
-- [ ] Workspace layouts persist per account (Dockflow layout system)
+- [x] Toolbar customisation: pin/unpin commands per workspace (Dockflow titlebar contributions) — slice 16, unit tests + cad-smoke 2026-12-27
+- [x] Shortcut bar (S) command set customisation (§2) — slice 16, unit tests + cad-smoke 2026-12-27
+- [x] Marking-menu customisation per context — slice 16, unit tests + cad-smoke 2026-12-27
+- [x] Keyboard shortcuts: Fusion defaults (L line, C circle, E extrude, Q press-pull…) — slice 16, unit tests + cad-smoke 2026-12-27
+- [x] Rebindable shortcuts via Dockflow keybinding registry, conflict detection — slice 16, unit tests + cad-smoke 2026-12-27
+- [x] Mouse/navigation presets (Fusion, SolidWorks, Inventor, Tinkercad styles) — slice 16, unit tests + cad-smoke 2026-12-27
+- [x] Preferences: units, precision, graphics quality, autosave interval — slice 16, unit tests + cad-smoke 2026-12-27
+- [x] Preferences: default material/appearance, thread standard — slice 16, unit tests + cad-smoke 2026-12-27
+- [x] Preferences: sketch inference/snapping toggles and increments — slice 16, unit tests + cad-smoke 2026-12-27
+- [x] API: script console (Python-style) against design model, server-sandboxed — slice 16, unit tests + cad-smoke 2026-12-27
+- [x] API: add-in manifest, command registration in toolbar — slice 16, unit tests + cad-smoke 2026-12-27
+- [x] API: batch operations (export all configurations, regenerate CAM) — slice 16, unit tests + cad-smoke 2026-12-27
+- [x] Macro recording of modelling operations to script status — slice 16, unit tests + cad-smoke 2026-12-27
+- [x] Theme: viewport colours follow Dockflow theme stack; CAD colour overrides — slice 16, unit tests + cad-smoke 2026-12-27
+- [x] Workspace layouts persist per account (Dockflow layout system) — slice 16, unit tests + cad-smoke 2026-12-27
 
 ## 18. Accessibility
 

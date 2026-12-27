@@ -19,8 +19,8 @@ import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 import { AssemblySection } from '@/components/cad/AssemblySection';
 import { CamSection } from '@/components/cad/CamSection';
 import { CustomisationSection } from '@/components/cad/CustomisationSection';
-import { ElectronicsSection } from '@/components/cad/ElectronicsSection';
 import { DrawingSection } from '@/components/cad/DrawingSection';
+import { ElectronicsSection } from '@/components/cad/ElectronicsSection';
 import { GenerativeSection } from '@/components/cad/GenerativeSection';
 import { HistorySection } from '@/components/cad/HistorySection';
 import { MaterialsSection } from '@/components/cad/MaterialsSection';
@@ -32,6 +32,7 @@ import { PanelError, PanelLoading, SignInRequired } from '@/components/PanelStat
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { useSession } from '@/lib/auth-client';
+import { CAD_COMMANDS, normalizeCustomisation } from '@/lib/cad/customisation';
 import { deleteFeatureWithHealing } from '@/lib/cad/history';
 import { findAppearance, resolveAppearance } from '@/lib/cad/materials';
 import {
@@ -46,11 +47,10 @@ import {
   constraintEntityIndexes,
   defaultCadDesign,
 } from '@/lib/cad-types';
-import { CAD_COMMANDS, normalizeCustomisation } from '@/lib/cad/customisation';
 import { registerCommand } from '@/lib/keybindings';
 import { useToolbarContributions } from '@/lib/toolbar';
-import { useAppStore } from '@/store/app-store';
 import { useTRPC } from '@/lib/trpc';
+import { useAppStore } from '@/store/app-store';
 
 /** CAD editor panel (Fusion parity slices 1-3): sketch + solid feature
  * program, constraint solver + OCCT kernel server-side, three.js
@@ -531,7 +531,6 @@ export function CadPanel() {
       setError(e instanceof Error ? e.message : 'Could not create design');
     }
   };
-
 
   // Fusion-default keybindings (§17): catalogue commands registered in
   // the shell registry (rebindable, conflict-checked), gated to the

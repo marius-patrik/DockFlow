@@ -8,9 +8,7 @@
  * over the link model; schematic/layout editing stays in the PCB
  * panel — `ELECTRONICS_SCOPE` states that in-product.
  */
-import type { Board } from '../kicad/board';
-import { exportIdf, exportStep } from '../kicad/interchange';
-import { boardOutline, componentHeight } from '../kicad/view3d';
+
 import type {
   CadDesign,
   CadElectronicsComponent,
@@ -19,6 +17,9 @@ import type {
   CadSimulationStudy,
   CadSketchEntity,
 } from '../cad-types';
+import type { Board } from '../kicad/board';
+import { exportIdf, exportStep } from '../kicad/interchange';
+import { boardOutline, componentHeight } from '../kicad/view3d';
 
 export const ELECTRONICS_SCOPE =
   'Schematic capture and PCB layout live in the PCB panel (the linked tool). ' +
@@ -55,7 +56,10 @@ export function pointInPolygon(point: Point, polygon: Point[]): boolean {
   for (let i = 0, j = polygon.length - 1; i < polygon.length; j = i++) {
     const [xi, yi] = polygon[i];
     const [xj, yj] = polygon[j];
-    if (yi > point[1] !== yj > point[1] && point[0] < ((xj - xi) * (point[1] - yi)) / (yj - yi) + xi)
+    if (
+      yi > point[1] !== yj > point[1] &&
+      point[0] < ((xj - xi) * (point[1] - yi)) / (yj - yi) + xi
+    )
       inside = !inside;
   }
   return inside;
@@ -65,7 +69,8 @@ function segmentDistance(point: Point, a: Point, b: Point): number {
   const dx = b[0] - a[0];
   const dy = b[1] - a[1];
   const lengthSq = dx * dx + dy * dy;
-  const t = lengthSq === 0 ? 0 : clamp(((point[0] - a[0]) * dx + (point[1] - a[1]) * dy) / lengthSq, 0, 1);
+  const t =
+    lengthSq === 0 ? 0 : clamp(((point[0] - a[0]) * dx + (point[1] - a[1]) * dy) / lengthSq, 0, 1);
   return Math.hypot(point[0] - (a[0] + t * dx), point[1] - (a[1] + t * dy));
 }
 
@@ -87,7 +92,10 @@ export function outlineFromSketch(entities: CadSketchEntity[]): Point[] {
   if (circle?.type === 'circle' && entities.length === 1) {
     return Array.from({ length: 64 }, (_, i) => {
       const angle = (i / 64) * Math.PI * 2;
-      return [circle.cx + circle.r * Math.cos(angle), circle.cy + circle.r * Math.sin(angle)] as Point;
+      return [
+        circle.cx + circle.r * Math.cos(angle),
+        circle.cy + circle.r * Math.sin(angle),
+      ] as Point;
     });
   }
   const points: Point[] = [];
@@ -246,7 +254,8 @@ export function enclosureFit(
       const dy = Math.abs(component.y - keepOut.y);
       const inside =
         keepOut.kind === 'circle'
-          ? Math.hypot(dx, dy) < keepOut.widthMm / 2 + Math.min(component.widthMm, component.heightMm) / 2
+          ? Math.hypot(dx, dy) <
+            keepOut.widthMm / 2 + Math.min(component.widthMm, component.heightMm) / 2
           : dx < (keepOut.widthMm + component.widthMm) / 2 &&
             dy < (keepOut.heightMm + component.heightMm) / 2;
       if (inside && component.bodyHeightMm > 0)
@@ -260,7 +269,10 @@ export function enclosureFit(
   return {
     boardAreaMm2: Math.abs(polygonArea(link.outline)),
     componentCount: link.components.length,
-    tallestTopMm: Math.max(0, ...link.components.filter((c) => c.side === 'top').map((c) => c.bodyHeightMm)),
+    tallestTopMm: Math.max(
+      0,
+      ...link.components.filter((c) => c.side === 'top').map((c) => c.bodyHeightMm),
+    ),
     tallestBottomMm: Math.max(
       0,
       ...link.components.filter((c) => c.side === 'bottom').map((c) => c.bodyHeightMm),
@@ -270,7 +282,9 @@ export function enclosureFit(
     outlineViolations,
     minWallClearanceMm: minWall,
     fits:
-      wallViolations.length === 0 && keepOutViolations.length === 0 && outlineViolations.length === 0,
+      wallViolations.length === 0 &&
+      keepOutViolations.length === 0 &&
+      outlineViolations.length === 0,
     stale: link.syncedHash !== undefined && link.syncedHash !== electronicsHash(link),
   };
 }
@@ -361,7 +375,9 @@ export function normalizeElectronicsLink(link: CadElectronicsLink): CadElectroni
     name: link.name.slice(0, 120) || 'PCB',
     thicknessMm: clamp(link.thicknessMm, 0.2, 10),
     enclosureClearanceMm: clamp(link.enclosureClearanceMm, 0, 50),
-    outline: link.outline.slice(0, 2000).map(([x, y]) => [clamp(x, -10000, 10000), clamp(y, -10000, 10000)] as Point),
+    outline: link.outline
+      .slice(0, 2000)
+      .map(([x, y]) => [clamp(x, -10000, 10000), clamp(y, -10000, 10000)] as Point),
     components: link.components.slice(0, 5000).map((c) => ({
       ...c,
       widthMm: clamp(c.widthMm, 0.05, 1000),

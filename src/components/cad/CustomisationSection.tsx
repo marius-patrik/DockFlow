@@ -45,7 +45,9 @@ export function CustomisationSection({
   const customisation = normalizeCustomisation(design.customisation);
   const [workspace, setWorkspace] = useState<CadWorkspaceId>('solid');
   const [context, setContext] = useState('face');
-  const [script, setScript] = useState("design.add_box('Plate', 40, 30, 5)\nprint(design.features)");
+  const [script, setScript] = useState(
+    "design.add_box('Plate', 40, 30, 5)\nprint(design.features)",
+  );
   const [manifest, setManifest] = useState('');
   const [output, setOutput] = useState('');
 
@@ -98,7 +100,10 @@ export function CustomisationSection({
           commandRow(command, pins.includes(command.id), () =>
             update({
               ...customisation,
-              toolbarPins: { ...customisation.toolbarPins, [workspace]: toggleIn(pins, command.id) },
+              toolbarPins: {
+                ...customisation.toolbarPins,
+                [workspace]: toggleIn(pins, command.id),
+              },
             }),
           ),
         )}
@@ -110,7 +115,10 @@ export function CustomisationSection({
       <ul className="max-h-28 space-y-0.5 overflow-auto">
         {CAD_COMMANDS.map((command) =>
           commandRow(command, customisation.shortcutBar.includes(command.id), () =>
-            update({ ...customisation, shortcutBar: toggleIn(customisation.shortcutBar, command.id) }),
+            update({
+              ...customisation,
+              shortcutBar: toggleIn(customisation.shortcutBar, command.id),
+            }),
           ),
         )}
       </ul>
@@ -134,7 +142,10 @@ export function CustomisationSection({
           commandRow(command, marking.includes(command.id), () =>
             update({
               ...customisation,
-              markingMenus: { ...customisation.markingMenus, [context]: toggleIn(marking, command.id) },
+              markingMenus: {
+                ...customisation.markingMenus,
+                [context]: toggleIn(marking, command.id),
+              },
             }),
           ),
         )}
@@ -177,11 +188,12 @@ export function CustomisationSection({
             ))}
           </select>
         </label>
-        <label className="text-[11px] text-muted-foreground">
+        <label htmlFor="cad-pref-precision" className="text-[11px] text-muted-foreground">
           Precision
           <Input
             type="number"
             className="h-7 text-xs"
+            id="cad-pref-precision"
             value={prefs.precision}
             onChange={(event) =>
               update({
@@ -213,11 +225,12 @@ export function CustomisationSection({
             ))}
           </select>
         </label>
-        <label className="text-[11px] text-muted-foreground">
+        <label htmlFor="cad-pref-autosave" className="text-[11px] text-muted-foreground">
           Autosave (s)
           <Input
             type="number"
             className="h-7 text-xs"
+            id="cad-pref-autosave"
             value={prefs.autosaveIntervalSec}
             onChange={(event) =>
               update({
@@ -227,10 +240,11 @@ export function CustomisationSection({
             }
           />
         </label>
-        <label className="text-[11px] text-muted-foreground">
+        <label htmlFor="cad-pref-material" className="text-[11px] text-muted-foreground">
           Default material
           <Input
             className="h-7 text-xs"
+            id="cad-pref-material"
             value={prefs.defaultMaterialId}
             onChange={(event) =>
               update({
@@ -260,11 +274,12 @@ export function CustomisationSection({
             <option value="bspt">BSPT</option>
           </select>
         </label>
-        <label className="text-[11px] text-muted-foreground">
+        <label htmlFor="cad-pref-snap" className="text-[11px] text-muted-foreground">
           Snap increment mm
           <Input
             type="number"
             className="h-7 text-xs"
+            id="cad-pref-snap"
             value={prefs.snapIncrementMm}
             onChange={(event) =>
               update({
@@ -274,10 +289,11 @@ export function CustomisationSection({
             }
           />
         </label>
-        <label className="text-[11px] text-muted-foreground">
+        <label htmlFor="cad-pref-viewport-bg" className="text-[11px] text-muted-foreground">
           Viewport background (blank = theme)
           <Input
             className="h-7 text-xs"
+            id="cad-pref-viewport-bg"
             value={prefs.viewportBackground}
             placeholder="theme"
             onChange={(event) =>
@@ -350,13 +366,17 @@ export function CustomisationSection({
               result.addIn as CadCustomisation['addIns'][number],
             ],
           });
-          setOutput(`add-in ${result.addIn.name} registered: ${result.addIn.commands.length} toolbar commands`);
+          setOutput(
+            `add-in ${result.addIn.name} registered: ${result.addIn.commands.length} toolbar commands`,
+          );
         }}
       >
         Register add-in
       </Button>
 
-      <div className="text-[11px] font-medium text-muted-foreground">Script console (sandboxed)</div>
+      <div className="text-[11px] font-medium text-muted-foreground">
+        Script console (sandboxed)
+      </div>
       <pre className="whitespace-pre-wrap text-[10px] text-muted-foreground">{CAD_SCRIPT_HELP}</pre>
       <textarea
         className="h-24 w-full rounded-md border border-border bg-background px-2 py-1 font-mono text-[11px]"
@@ -400,9 +420,7 @@ export function CustomisationSection({
           variant="outline"
           className="h-7 text-xs"
           disabled={customisation.macro.length === 0}
-          onClick={() =>
-            setScript(customisation.macro.map((step) => step.script).join('\n'))
-          }
+          onClick={() => setScript(customisation.macro.map((step) => step.script).join('\n'))}
         >
           Macro → script
         </Button>
@@ -425,7 +443,9 @@ export function CustomisationSection({
         </Button>
       </div>
       {output && (
-        <pre className="whitespace-pre-wrap rounded-md bg-muted/50 px-2 py-1 text-[11px]">{output}</pre>
+        <pre className="whitespace-pre-wrap rounded-md bg-muted/50 px-2 py-1 text-[11px]">
+          {output}
+        </pre>
       )}
     </div>
   );

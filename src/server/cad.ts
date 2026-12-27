@@ -32,22 +32,29 @@ import { camSetupSheet, postProcessCam, simulateCamToolpaths } from '../lib/cad/
 import { probeWorkOffsetUpdate } from '../lib/cad/cam-turning';
 import {
   batchPlan,
-  cadBindingConflicts,
   CAD_COMMANDS,
   CAD_SCRIPT_HELP,
   CAD_WORKSPACES,
+  cadBindingConflicts,
   defaultCustomisation,
-  macroToScript,
   MOUSE_PRESETS,
+  macroToScript,
   normalizeCustomisation,
   parseAddInManifest,
   runCadScript,
 } from '../lib/cad/customisation';
 import { drawingSheetToSvg, drawingToDxf, drawingToPdf } from '../lib/cad/drawing-export';
 import {
+  DRAWING_GDT_SYMBOLS,
+  DRAWING_SHEET_PRESETS,
+  generateDrawing,
+  renumberBalloons,
+  verifyPrintScale,
+} from '../lib/cad/drawings';
+import {
   coolingStudy,
-  ecadExchange,
   ELECTRONICS_SCOPE,
+  ecadExchange,
   enclosureFit,
   findElectronicsLink,
   linkFromBoard,
@@ -56,13 +63,6 @@ import {
   outlineFromSketch,
   pullOutlineToBoard,
 } from '../lib/cad/electronics';
-import {
-  DRAWING_GDT_SYMBOLS,
-  DRAWING_SHEET_PRESETS,
-  generateDrawing,
-  renumberBalloons,
-  verifyPrintScale,
-} from '../lib/cad/drawings';
 import {
   filterOutcomes,
   GENERATIVE_METHODS,
@@ -127,17 +127,18 @@ import type {
   CadSimulationStudy,
   CadStoryboard,
 } from '../lib/cad-types';
+import { parseBoard } from '../lib/kicad/board';
 import { assertWriteBaseCurrent } from './assert-write-base-current';
 import { assemblyRequest, hasAssembly } from './cad-assembly';
 import {
   camGeometryInput,
-  customisationInput,
-  electronicsLinkInput,
   camSetupInput,
   camSurfaceInput,
   constraintInput,
+  customisationInput,
   designInput,
   drawingInput,
+  electronicsLinkInput,
   entityInput,
   generativeStudyInput,
   num,
@@ -156,7 +157,6 @@ import {
   runRenderQueue,
   storyboardRenderOptions,
 } from './cad-render';
-import { parseBoard } from '../lib/kicad/board';
 import { protectedProcedure, requireDb, t } from './procedure';
 
 /**
@@ -2077,7 +2077,10 @@ export const cadRouter = t.router({
           code: 'PRECONDITION_FAILED',
           message: 'model bounds unavailable (kernel); outline from a sketch instead',
         });
-      return { outline: outlineFromBodyFace(bounds, input.insetMm ?? 0), source: 'body-face' as const };
+      return {
+        outline: outlineFromBodyFace(bounds, input.insetMm ?? 0),
+        source: 'body-face' as const,
+      };
     }),
   electronicsFit: protectedProcedure
     .input(
@@ -2104,7 +2107,10 @@ export const cadRouter = t.router({
     .input(
       z.object({
         link: electronicsLinkInput,
-        previousOutline: z.array(z.tuple([num, num])).min(3).max(2000),
+        previousOutline: z
+          .array(z.tuple([num, num]))
+          .min(3)
+          .max(2000),
       }),
     )
     .mutation(async ({ input }) =>
@@ -2175,13 +2181,9 @@ export const cadRouter = t.router({
   macroScript: protectedProcedure
     .input(z.object({ document: designInput }))
     .mutation(async ({ input }) => ({
-      script: macroToScript(
-        normalizeCustomisation((input.document as CadDesign).customisation),
-      ),
+      script: macroToScript(normalizeCustomisation((input.document as CadDesign).customisation)),
     })),
   batchPlan: protectedProcedure
-    .input(
-      z.object({ document: designInput, designName: z.string().trim().min(1).max(200) }),
-    )
+    .input(z.object({ document: designInput, designName: z.string().trim().min(1).max(200) }))
     .mutation(async ({ input }) => batchPlan(input.document as CadDesign, input.designName)),
 });

@@ -1,8 +1,8 @@
 import { describe, expect, test } from 'bun:test';
 import {
   batchPlan,
-  cadBindingConflicts,
   CAD_COMMANDS,
+  cadBindingConflicts,
   defaultCustomisation,
   macroToScript,
   normalizeCustomisation,
@@ -78,7 +78,9 @@ describe('electronics outline', () => {
     const circle = outlineFromSketch([{ type: 'circle', cx: 0, cy: 0, r: 10 }]);
     expect(Math.abs(polygonArea(circle))).toBeGreaterThan(313);
     expect(Math.abs(polygonArea(circle))).toBeLessThan(Math.PI * 100);
-    expect(Math.abs(polygonArea(outlineFromBodyFace({ min: [0, 0, 0], max: [60, 40, 10] }, 5)))).toBe(1500);
+    expect(
+      Math.abs(polygonArea(outlineFromBodyFace({ min: [0, 0, 0], max: [60, 40, 10] }, 5))),
+    ).toBe(1500);
   });
 
   test('signed outline clearance', () => {
@@ -212,7 +214,9 @@ describe('customisation', () => {
 
   test('viewport colours follow theme unless overridden', () => {
     const prefs = defaultCustomisation().preferences;
-    expect(resolveViewportColours(prefs, { background: '#111', edge: '#eee' }).followsTheme).toBe(true);
+    expect(resolveViewportColours(prefs, { background: '#111', edge: '#eee' }).followsTheme).toBe(
+      true,
+    );
     const overridden = resolveViewportColours(
       { ...prefs, viewportBackground: '#123456' },
       { background: '#111', edge: '#eee' },

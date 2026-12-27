@@ -1135,7 +1135,10 @@ export const electronicsLinkInput = z.object({
   id: featureId,
   name: featureName,
   source: z.enum(['sketch', 'body-face', 'kicad-board', 'step', 'idf']),
-  outline: z.array(z.tuple([num, num])).min(3).max(2000),
+  outline: z
+    .array(z.tuple([num, num]))
+    .min(3)
+    .max(2000),
   thicknessMm: num.min(0.2).max(10),
   components: z
     .array(
