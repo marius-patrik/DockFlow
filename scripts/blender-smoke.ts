@@ -1,3 +1,4 @@
+import { BAKE_TYPES, bakeObject } from '../src/lib/blender/baking';
 import {
   builtinBrushAssets,
   normalizeBrushAssets,
@@ -1179,6 +1180,18 @@ check(
     paintGltf.materials.some((m) => m.pbrMetallicRoughness.baseColorTexture !== undefined),
 );
 
+// Baking (slice 24): every bake type rasterises the material cube.
+const bakeResults = BAKE_TYPES.map((type) =>
+  bakeObject(materialDoc, 'mat-cube', { type, width: 32, height: 32, margin: 2 }),
+);
+check(
+  'baking all types + coverage + data colour space',
+  bakeResults.length === 14 &&
+    bakeResults.every((result) => result.coverage > 0.05 && result.texelsWritten > 50) &&
+    bakeResults.find((result) => result.type === 'ao')?.colorSpace === 'nonColor' &&
+    bakeResults.find((result) => result.type === 'combined')?.colorSpace === 'sRGB',
+);
+
 const tools = buildToolRegistry(appRouter).map((tool) => tool.name);
 for (const expected of [
   'dockflow_blender_list',
@@ -1269,6 +1282,9 @@ for (const expected of [
   'dockflow_blender_paintSlotOperator',
   'dockflow_blender_texturePaintStroke',
   'dockflow_blender_paintChannelSample',
+  'dockflow_blender_bakeCatalogue',
+  'dockflow_blender_bake',
+  'dockflow_blender_bakeAll',
 ]) {
   check(`MCP tool ${expected}`, tools.includes(expected));
 }
