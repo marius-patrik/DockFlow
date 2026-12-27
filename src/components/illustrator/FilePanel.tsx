@@ -1,5 +1,13 @@
 import { useEffect, useMemo, useState } from 'react';
 import {
+  CORE_CATALOGUE,
+  deterministicExport,
+  performanceBudget,
+  sceneGraphAudit,
+  spatialIndex,
+  virtualisationPlan,
+} from '@/lib/illustrator/core-engine';
+import {
   bestClipboardFormat,
   CLIPBOARD_FORMATS,
   contentHash,
@@ -48,14 +56,6 @@ import {
   toggleRecentPin,
   unitToPoints,
 } from '@/lib/illustrator/lifecycle';
-import {
-  CORE_CATALOGUE,
-  deterministicExport,
-  performanceBudget,
-  sceneGraphAudit,
-  spatialIndex,
-  virtualisationPlan,
-} from '@/lib/illustrator/core-engine';
 import type { VectorDocument } from '@/lib/illustrator/model';
 import {
   corpusCoverage,
@@ -688,11 +688,11 @@ export function FilePanel({
       <p className="text-xs text-muted-foreground">
         {sceneGraphAudit(doc).objects} objects · {sceneGraphAudit(doc).layers} layers ·{' '}
         {sceneGraphAudit(doc).artboards} artboards · stable ids{' '}
-        {sceneGraphAudit(doc).stableIds ? 'yes' : 'no'} · spatial index{' '}
-        {spatialIndex(doc).cells} cells (max load {spatialIndex(doc).maxCellLoad}) · render{' '}
+        {sceneGraphAudit(doc).stableIds ? 'yes' : 'no'} · spatial index {spatialIndex(doc).cells}{' '}
+        cells (max load {spatialIndex(doc).maxCellLoad}) · render{' '}
         {virtualisationPlan(doc, { x: 0, y: 0, width: 800, height: 600 }).render}/
-        {virtualisationPlan(doc, { x: 0, y: 0, width: 800, height: 600 }).total} in viewport ·
-        frame estimate {performanceBudget(doc).estimatedFrameMs}ms / 16ms · export hash{' '}
+        {virtualisationPlan(doc, { x: 0, y: 0, width: 800, height: 600 }).total} in viewport · frame
+        estimate {performanceBudget(doc).estimatedFrameMs}ms / 16ms · export hash{' '}
         {deterministicExport(doc).hash}
       </p>
       {CORE_CATALOGUE.filter((c) => c.status !== 'full').map((c) => (

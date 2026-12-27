@@ -1412,7 +1412,7 @@ export const WHATS_NEW: WhatsNewEntry[] = [
     date: '2026-12-27',
     title: 'Czech and Slovak are complete again — every string checked in all three languages',
     surface: 'Language',
-    target: { kind: 'settings', sectionId: 'layout', fieldKey: 'general.language' },
+    target: { kind: 'settings', sectionId: 'general', fieldKey: 'general.language' },
   },
   {
     date: '2026-12-27',

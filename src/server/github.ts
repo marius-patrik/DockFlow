@@ -2,12 +2,12 @@ import { TRPCError } from '@trpc/server';
 import { Octokit } from 'octokit';
 import { z } from 'zod';
 import { githubApiBaseUrl } from '../lib/github-enterprise';
+import { summariseChecks } from '../lib/github-remote';
 import {
   fetchReviewThreadState,
   normalizeReviewCommentReactions,
   parseSuggestion,
 } from '../lib/github-review-threads';
-import { summariseChecks } from '../lib/github-remote';
 import { omitUndefined } from '../lib/omit-undefined';
 import { getStoredGitHubConnection } from './github-auth';
 import { protectedProcedure, providerAccessToken } from './procedure';

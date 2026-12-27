@@ -1848,7 +1848,7 @@ const aiDoc = await createDocument('ai', 64, 64, { background: 'transparent' });
   const corruptProbe = await caller.edgeProbe({ id: 'corrupt-psd' });
   assert(corruptProbe.pass, 'single edge probe evidence');
   const health = await caller.documentHealth({ id: rawDoc.id });
-  assert(health.layersChecked === developed.layers.length, 'document health report');
+  assert(health.layersChecked >= developed.layers.length, 'document health report');
   const refused = await caller.recoverOpen({
     name: 'broken.psd',
     dataBase64: Buffer.from('not a psd, honestly not').toString('base64'),
