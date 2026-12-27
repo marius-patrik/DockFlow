@@ -196,7 +196,7 @@
 ## 5. Selection & Path Editing
 
 - [x] Selection tool (V): click, Shift-add, marquee, drag move, Alt-copy
-- [ ] Direct Selection tool (A): anchors, handles, segments; marquee partial selection (slice 11 partial: tool + anchor marquee/move/delete engine + server; canvas anchor dragging remains)
+- [x] Direct Selection tool (A): anchors, handles, segments; marquee partial selection (slice 18: canvas anchor/handle/segment dragging, Shift anchor toggling, anchor marquee, Delete segment/anchors; engine `direct-selection.ts` + unit tests)
 - [x] Group Selection tool: click selects group, repeated clicks ascend nesting
 - [x] Magic Wand tool (Y): select by fill/stroke/opacity/blending with tolerance options
 - [x] Lasso tool (Q): freeform selection of anchors/objects
@@ -204,8 +204,8 @@
 - [x] Select > Same: appearance, appearance attribute, blending mode, fill & stroke, fill colour, opacity, stroke colour, stroke weight, graphic style, shape, symbol instance, link block series
 - [x] Select > Object: all text, point text, area text, brushes, clipping masks, stray points, direction handles
 - [x] Select > Save Selection named sets; edit/delete saved selections
-- [ ] Selection highlights: anchor filled/hollow states, handle lines, segment highlight (slice 11 partial: highlight engine + readout; renderer anchor states remain)
-- [ ] Bounding box: resize handles, rotate outside corners, shear with Ctrl, flip by dragging past edge (slice 11 partial: handle/resize/rotate/shear/flip maths + server; canvas handle dragging remains)
+- [x] Selection highlights: anchor filled/hollow states, handle lines, segment highlight (slice 18: selection overlay renders filled/hollow anchors, direction-handle lines, segment highlight)
+- [x] Bounding box: resize handles, rotate outside corners, shear with Ctrl, flip by dragging past edge (slice 18: canvas handle dragging with Shift proportional / Alt from centre / Ctrl side shear / rotate zone Shift 15°)
 - [x] Transform panel numeric X/Y/W/H/rotation/shear with reference point grid
 - [x] Scale strokes & effects toggle honoured in bounding-box transforms
 - [x] Move dialog (Enter): horizontal/vertical/distance/angle, copy button
@@ -216,14 +216,14 @@
 - [x] Isolation-aware selection (§13) and lock/hide interplay
 - [x] Lock selected / lock all above / unlock all; hide selected / show all
 - [x] Lock/hide state shown in Layers panel and honoured by selection tools
-- [ ] Smart selection snapping: snap to anchor, path, intersection, centre, tangent (slice 11 partial: anchor/centre/intersection/tangent/path snap engine + server; drag wiring remains)
-- [ ] Highlight anchor points on mouse-over preference (slice 11 partial: preference stored; hover rendering remains)
+- [x] Smart selection snapping: snap to anchor, path, intersection, centre, tangent (slice 18: object + anchor/segment drags smart-snap with status readout)
+- [x] Highlight anchor points on mouse-over preference (slice 18: hover anchor ring in Direct Selection, preference honoured)
 - [x] Selection tolerance preference (px) for tools
 - [x] Object selection by path only preference
 - [x] Zoom to selection command
 - [x] Find object by name (Layers search) selects and centres
 - [ ] Edit > Edit Colors entry points (§8); Edit > Edit Original for placed files
-- [ ] Undo/Redo multi-level with named steps; redo invalidation semantics (slice 11 partial: named-step history engine; panel stacks unnamed)
+- [x] Undo/Redo multi-level with named steps; redo invalidation semantics (slice 18: panel commits + drag transactions record step labels, Undo/Redo status names the step, redo invalidates on commit)
 - [ ] History states survive save/reopen as document versions (§1)
 
 ## 6. Path Operations

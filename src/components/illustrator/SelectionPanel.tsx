@@ -88,6 +88,7 @@ export function SelectionPanel(props: {
   doc: VectorDocument;
   selection: VectorNode[];
   selectedIds: string[];
+  anchorCount?: number;
   previousIds: string[];
   clipboard: ClipboardPayload | null;
   lastTransform: TransformSpec | null;
@@ -148,6 +149,7 @@ export function SelectionPanel(props: {
       </div>
       <p className="text-xs text-muted-foreground">
         {selectedIds.length} selected · {anchorCount} anchors
+        {props.anchorCount ? ` · ${props.anchorCount} direct-selected` : ''}
         {bounds &&
           ` · ${Math.round(bounds.width)}×${Math.round(bounds.height)} at ${Math.round(bounds.x)},${Math.round(bounds.y)}`}
       </p>

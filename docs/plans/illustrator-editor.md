@@ -333,6 +333,24 @@ consumers: `nodeBounds`/`boundsOf` accept a bounds mode
 (preview pads by half the widest visible stroke), selection
 bounds + free-transform handles honour it. Server
 `illustrator.shapeWidgets/shapeWidgetDrag` auto-MCP.
+Slice 18 (§5 Selection canvas completion, parity 323/714,
+contract `docs/plans/vector-selection-canvas.md`): engine
+`src/lib/illustrator/direct-selection.ts` — anchor/handle/segment
+hit testing (anchors win over segments, curved segments hit where
+drawn), hover anchor per preference, Shift anchor toggling,
+direction-handle dragging with smooth mirroring (Alt breaks),
+segment dragging, selection overlay model (bounding box + 8
+handles + rotate zones + filled/hollow anchors + handle lines +
+segment highlights), bounding-box hit zones, smart-guide snapped
+drag deltas. Panel: Direct Selection click/drag anchors, handles
+and segments, anchor marquee, Delete segment/anchors, arrow nudge
+anchors; Selection-tool bounding-box dragging (resize/flip,
+Shift proportional, Alt from centre, Ctrl side shear, outside-
+corner rotate with Shift 15°); object/anchor drags smart-snap;
+named undo/redo steps for commits and drag transactions. Server
+`illustrator.directSelection/directEdit` auto-MCP. §5 remainder:
+Edit Colors/Edit Original entry points, history as document
+versions (§1).
 Remaining slices
 per §7 (polish/co-editing). Positive statements only; this file is the
 contract the code is built against. Feature scope is the checklist in
