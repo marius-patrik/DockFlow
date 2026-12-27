@@ -284,6 +284,34 @@
   content: none;
 }
 
+/* Fields (§11): shading always/never/when-selected, Alt+F9 code view
+   shows { INSTRUCTION } instead of the result, locked fields marked. */
+.dockflow-doc-editor .tiptap.field-shading-always .dockflow-field {
+  background: color-mix(in srgb, var(--primary) 14%, transparent);
+  border-radius: 2px;
+}
+.dockflow-doc-editor .tiptap.field-shading-selected .dockflow-field.ProseMirror-selectednode {
+  background: color-mix(in srgb, var(--primary) 22%, transparent);
+  border-radius: 2px;
+}
+.dockflow-doc-editor .tiptap .dockflow-field-locked {
+  outline: 1px dashed color-mix(in srgb, var(--primary) 55%, transparent);
+  outline-offset: 1px;
+}
+.dockflow-doc-editor .tiptap.field-codes .dockflow-field {
+  font-family: ui-monospace, monospace;
+  font-size: 0.92em;
+}
+.dockflow-doc-editor .tiptap.field-codes .dockflow-field::before {
+  content: "{ " attr(data-instruction) " }";
+}
+.dockflow-doc-editor .tiptap.field-codes .dockflow-field {
+  color: transparent;
+}
+.dockflow-doc-editor .tiptap.field-codes .dockflow-field::before {
+  color: var(--foreground);
+}
+
 /* Shapes & icons (Insert > Illustrations): block atom at real cm
    size; selection ring matches the object-selection highlight. */
 .dockflow-doc-editor .tiptap .dockflow-document-shape,

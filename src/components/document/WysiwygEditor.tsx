@@ -58,6 +58,17 @@ import { DocumentDrawBar } from '@/components/document/DocumentDrawBar';
 import { DocumentEditingBar } from '@/components/document/DocumentEditingBar';
 import { DocumentEditorBar } from '@/components/document/DocumentEditorBar';
 import {
+  applyFieldDisplay,
+  DocumentFieldsBar,
+  type FieldsSettings,
+  loadFieldsSettings,
+  navigateField,
+  saveFieldsSettings,
+  setSelectedFieldLocked,
+  unlinkSelectedField,
+  updateAllEditorFields,
+} from '@/components/document/DocumentFieldsBar';
+import {
   DocumentFindBar,
   type DocumentFindMode,
   FindHighlightExtension,
@@ -89,15 +100,6 @@ import { DocumentSmartArtBar } from '@/components/document/DocumentSmartArtBar';
 import { DocumentTableBar } from '@/components/document/DocumentTableBar';
 import { DocumentViewBar, VIEW_SETTINGS_KEY } from '@/components/document/DocumentViewBar';
 import {
-  immersiveTransform,
-  normalizeViewSettings,
-  outlineEntries,
-  rulerTicks,
-  statusStats,
-  VIEW_MODES,
-  type ViewSettings,
-} from '@/lib/document/view';
-import {
   autoFormatDocument,
   EditingHighlightExtension,
   type EditingRange,
@@ -110,6 +112,7 @@ import {
   setEditingHighlight,
 } from '@/components/document/document-editing';
 import { DocumentDrawingNode } from '@/components/document/drawing-extension';
+import { FieldNode } from '@/components/document/field-extension';
 import { DocumentLink } from '@/components/document/link-extension';
 import { PictureImage } from '@/components/document/picture-extension';
 import { CommentMark, RevisionMark } from '@/components/document/review-extension';
@@ -203,6 +206,15 @@ import {
   styleCatalogue,
   styleShortcutMatches,
 } from '@/lib/document/styles';
+import {
+  immersiveTransform,
+  normalizeViewSettings,
+  outlineEntries,
+  rulerTicks,
+  statusStats,
+  VIEW_MODES,
+  type ViewSettings,
+} from '@/lib/document/view';
 import type { ToolbarAction } from '@/lib/toolbar';
 import { useToolbarFocus } from '@/lib/toolbar-focus';
 import { useTRPCClient } from '@/lib/trpc';
@@ -913,6 +925,10 @@ export function WysiwygEditor({
     'comments' | 'tracking' | 'thesaurus' | 'word-count' | null
   >(null);
   const [insertOpen, setInsertOpen] = useState(false);
+  const [fieldsOpen, setFieldsOpen] = useState(false);
+  const [fieldsSettings, setFieldsSettings] = useState<FieldsSettings>(loadFieldsSettings);
+  const fieldsSettingsRef = useRef(fieldsSettings);
+  fieldsSettingsRef.current = fieldsSettings;
   const [viewOpen, setViewOpen] = useState(false);
   const [viewSettings, setViewSettings] = useState<ViewSettings>(() => {
     try {
@@ -1017,6 +1033,7 @@ export function WysiwygEditor({
       }),
       DocumentLink.configure({ openOnClick: false, autolink: true, linkOnPaste: true }),
       BookmarkNode,
+      FieldNode,
       CommentMark,
       RevisionMark,
       Highlight.configure({ multicolor: true }),
@@ -1259,6 +1276,10 @@ export function WysiwygEditor({
   });
   editorInstanceRef.current = editor;
 
+  useEffect(() => {
+    if (editor) applyFieldDisplay(editor, fieldsSettingsRef.current);
+  }, [editor]);
+
   // biome-ignore lint/correctness/useExhaustiveDependencies: register once per editor instance; onReady identity is not a dependency
   useEffect(() => {
     if (!editor) return;
@@ -1418,6 +1439,45 @@ export function WysiwygEditor({
       if (event.code === 'F7') {
         event.preventDefault();
         setEditorPaneOpen(true);
+        return;
+      }
+      // Fields (§11): Ctrl+F9 insert, F9 update all, Alt+F9 codes,
+      // F11/Shift+F11 navigate, Ctrl+F11 lock, Ctrl+Shift+F11 unlock,
+      // Ctrl+Shift+F9 unlink.
+      if (event.code === 'F9' && (event.ctrlKey || event.metaKey) && event.shiftKey) {
+        event.preventDefault();
+        unlinkSelectedField(editor);
+        return;
+      }
+      if (event.code === 'F9' && (event.ctrlKey || event.metaKey)) {
+        event.preventDefault();
+        setFieldsOpen(true);
+        return;
+      }
+      if (event.code === 'F9' && event.altKey) {
+        event.preventDefault();
+        const next = {
+          ...fieldsSettingsRef.current,
+          showCodes: !fieldsSettingsRef.current.showCodes,
+        };
+        setFieldsSettings(next);
+        saveFieldsSettings(next);
+        applyFieldDisplay(editor, next);
+        return;
+      }
+      if (event.code === 'F9') {
+        event.preventDefault();
+        updateAllEditorFields(editor);
+        return;
+      }
+      if (event.code === 'F11' && (event.ctrlKey || event.metaKey)) {
+        event.preventDefault();
+        setSelectedFieldLocked(editor, !event.shiftKey);
+        return;
+      }
+      if (event.code === 'F11') {
+        event.preventDefault();
+        navigateField(editor, event.shiftKey ? -1 : 1);
         return;
       }
       // Review (§9): Ctrl+Alt+M comment, Ctrl+Shift+E track changes.
@@ -3255,6 +3315,13 @@ export function WysiwygEditor({
                 onSelect: () => setLinksTab('cross-reference'),
               },
               {
+                id: 'document.insert.field',
+                label: t('document.fieldInsert', 'Insert field'),
+                shortcut: 'Ctrl+F9',
+                checked: fieldsOpen,
+                onSelect: () => setFieldsOpen((open) => !open),
+              },
+              {
                 id: 'document.insert.shapes',
                 label: t('document.shapes', 'Shapes'),
                 separatorBefore: true,
@@ -3606,6 +3673,14 @@ export function WysiwygEditor({
       ) : null}
       {insertOpen && editor ? (
         <DocumentInsertBar editor={editor} onClose={() => setInsertOpen(false)} />
+      ) : null}
+      {fieldsOpen && editor ? (
+        <DocumentFieldsBar
+          editor={editor}
+          settings={fieldsSettings}
+          onSettings={setFieldsSettings}
+          onClose={() => setFieldsOpen(false)}
+        />
       ) : null}
       {customStyles.length ? <style>{customStyleCssRules(customStyles)}</style> : null}
       {findMode && editor ? (
