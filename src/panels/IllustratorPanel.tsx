@@ -68,10 +68,17 @@ import {
   type PenAnchorInput,
   pencilSubpath,
   type StylusSample,
-  smartGuides,
   smoothSubpaths,
-  snapDrawingPoint,
 } from '@/lib/illustrator/drawing';
+import {
+  type FreeTransformHandle,
+  freeTransformHandles,
+  freeTransformNodes,
+  pencilWidthPoints,
+  smartGuidesComplete,
+  snapDrawingPointComplete,
+  strokePreview,
+} from '@/lib/illustrator/drawing-finish';
 import { defaultEffect } from '@/lib/illustrator/effect-catalog';
 import { applyEffectToSelection } from '@/lib/illustrator/effects';
 import { expandAppearance } from '@/lib/illustrator/evaluate';
@@ -202,6 +209,7 @@ type Tool =
   | 'warp'
   | 'reshape'
   | 'puppet'
+  | 'free-transform'
   | 'eyedropper'
   | 'artboard';
 const TOOLS: { id: Tool; label: string; shortcut: string }[] = [
@@ -248,6 +256,7 @@ const TOOLS: { id: Tool; label: string; shortcut: string }[] = [
   { id: 'warp', label: 'Warp', shortcut: 'Shift+R' },
   { id: 'reshape', label: 'Reshape', shortcut: '' },
   { id: 'puppet', label: 'Puppet Warp', shortcut: '' },
+  { id: 'free-transform', label: 'Free Transform', shortcut: 'E' },
   { id: 'eyedropper', label: 'Eyedropper', shortcut: 'I' },
   { id: 'artboard', label: 'Artboard', shortcut: 'Shift+O' },
 ];
@@ -361,6 +370,11 @@ export function IllustratorPanel() {
     corners: number[];
   } | null>(null);
   const [hoverPoint, setHoverPoint] = useState<Vec | null>(null);
+  const [strokePreviewState, setStrokePreviewState] = useState<{
+    kind: 'pencil' | 'paintbrush' | 'blob' | 'eraser';
+    points: Vec[];
+    samples: StylusSample[];
+  } | null>(null);
   const blendFirstRef = useRef<string | null>(null);
   const docRef = useRef(doc);
   docRef.current = doc;
@@ -386,6 +400,7 @@ export function IllustratorPanel() {
     pen?: Vec[] | undefined;
     pressures?: number[] | undefined;
     widthPoint?: { nodeId: string; position: number } | undefined;
+    freeTransform?: { handle: FreeTransformHandle; ids: string[] } | undefined;
   } | null>(null);
   const undoRef = useRef<VectorDocument[]>([]);
   const redoRef = useRef<VectorDocument[]>([]);
@@ -740,14 +755,29 @@ export function IllustratorPanel() {
     }
   };
   const snappedPoint = (point: Vec): Vec =>
-    snapDrawingPoint(doc, point, {
+    snapDrawingPointComplete(doc, point, {
       tolerance: 6 / view.scale,
       snapToPoint: drawingOptions.snapToPoint,
       snapToGrid: doc.viewPrefs.snapToGrid,
       gridSpacing: doc.viewPrefs.gridSpacing,
       snapToPixel: doc.viewPrefs.snapToPixel,
       snapToGlyph: drawingOptions.snapToGlyph,
+      snapToIntersection: drawingOptions.snapToIntersection,
+      snapToTangent: drawingOptions.snapToTangent,
     }).point;
+  const selectionBounds = () => {
+    const nodes = selection.length ? selection : selected ? [selected] : [];
+    if (!nodes.length) return null;
+    const boxes = nodes.map(nodeBounds);
+    const x = Math.min(...boxes.map((b) => b.x));
+    const y = Math.min(...boxes.map((b) => b.y));
+    return {
+      x,
+      y,
+      width: Math.max(...boxes.map((b) => b.x + b.width)) - x,
+      height: Math.max(...boxes.map((b) => b.y + b.height)) - y,
+    };
+  };
   const ToolKind: Partial<Record<Tool, PrimitiveKind>> = {
     rect: 'rectangle',
     'rounded-rect': 'rounded-rectangle',
@@ -798,7 +828,44 @@ export function IllustratorPanel() {
   const onPointerDown = (event: React.PointerEvent<HTMLCanvasElement>) => {
     const point = toCanvas(event);
     (event.currentTarget as HTMLCanvasElement).setPointerCapture(event.pointerId);
-    if (tool === 'artboard') {
+    if (tool === 'free-transform') {
+      const bounds = selectionBounds();
+      const tol = 10 / view.scale;
+      const handle = bounds
+        ? freeTransformHandles(bounds).find(
+            (h) => Math.hypot(h.point.x - point.x, h.point.y - point.y) <= tol,
+          )
+        : undefined;
+      const rotateCorner =
+        bounds && !handle
+          ? freeTransformHandles(bounds)
+              .filter((h) => h.handle.length === 2)
+              .find((h) => Math.hypot(h.point.x - point.x, h.point.y - point.y) <= tol * 2.2)
+          : undefined;
+      if (bounds && (handle || rotateCorner)) {
+        dragRef.current = {
+          start: point,
+          startDoc: doc,
+          freeTransform: {
+            handle: handle
+              ? handle.handle
+              : (`rotate-${rotateCorner?.handle}` as FreeTransformHandle),
+            ids: (selection.length ? selection : selected ? [selected] : []).map((n) => n.id),
+          },
+        };
+        setStatus(
+          handle
+            ? 'Free Transform: Shift proportional · Alt from centre · Ctrl shear/distort'
+            : 'Free Transform: rotate (Shift = 15° steps)',
+        );
+      } else {
+        const hit = hitNode(doc, point);
+        if (hit) {
+          selectOnly(hit.id);
+          setStatus('Free Transform: drag a handle (outside a corner rotates)');
+        } else setStatus('Free Transform: select artwork first');
+      }
+    } else if (tool === 'artboard') {
       const hitBoard = [...doc.artboards]
         .reverse()
         .find(
@@ -820,7 +887,7 @@ export function IllustratorPanel() {
         commit({ ...doc, activeArtboardId: hitBoard.id });
         dragRef.current = { start: point, creating: `artboard-move:${hitBoard.id}`, startDoc: doc };
       } else {
-        dragRef.current = { start: point, creating: 'artboard-new' };
+        dragRef.current = { start: snappedPoint(point), creating: 'artboard-new' };
       }
     } else if (tool === 'blend') {
       const hit = hitNode(doc, point);
@@ -903,8 +970,9 @@ export function IllustratorPanel() {
         setStatus(`Eyedropper: ${hit.name} (Alt-click artwork to apply its appearance)`);
       }
     } else if (tool === 'scissors') {
-      const hit = hitNode(doc, point);
-      const pieces = hit ? scissorsCut(hit, point) : null;
+      const snapped = snappedPoint(point);
+      const hit = hitNode(doc, snapped);
+      const pieces = hit ? scissorsCut(hit, snapped) : null;
       if (hit && pieces) {
         commit({
           ...doc,
@@ -914,6 +982,7 @@ export function IllustratorPanel() {
         setStatus('Cut with scissors');
       }
     } else if (tool === 'add-anchor' || tool === 'delete-anchor' || tool === 'anchor-point') {
+      const point = snappedPoint(point);
       const tol = 12 / view.scale;
       const candidate = [...doc.nodes]
         .reverse()
@@ -978,7 +1047,19 @@ export function IllustratorPanel() {
     } else if (tool === 'live-paint-select') {
       livePaintSelectClick(point);
     } else if (tool === 'pencil' || tool === 'shaper' || tool === 'shape-builder') {
-      dragRef.current = { start: point, pen: [point] };
+      dragRef.current = {
+        start: point,
+        pen: [point],
+        pressures: [event.pressure || 0.5],
+        samples: [
+          {
+            pressure: event.pressure || 0.5,
+            tiltX: event.tiltX,
+            tiltY: event.tiltY,
+            rotation: event.twist,
+          },
+        ],
+      };
     } else if (tool === 'curvature') {
       const snapped = snappedPoint(point);
       if (!curvatureSession) {
@@ -1167,12 +1248,12 @@ export function IllustratorPanel() {
       else if (!hit) setStatus('Type on a Path: click a path or shape');
     } else if (tool === 'type-vertical') {
       const text = window.prompt('Vertical type text');
-      if (text) void addText(text, point, { mode: 'vertical' });
+      if (text) void addText(text, snappedPoint(point), { mode: 'vertical' });
     } else if (tool === 'text') {
-      dragRef.current = { start: point, creating: 'text-area' };
+      dragRef.current = { start: snappedPoint(point), creating: 'text-area' };
     } else {
       dragRef.current = {
-        start: point,
+        start: snappedPoint(point),
         creating: tool,
         shapeSpec: {
           kind: ToolKind[tool] ?? 'rectangle',
@@ -1232,7 +1313,7 @@ export function IllustratorPanel() {
     });
     setStatus('Curvature path');
   };
-  const finishFreehand = (points: Vec[], kind: 'pencil' | 'shaper') => {
+  const finishFreehand = (points: Vec[], kind: 'pencil' | 'shaper', pressures: number[] = []) => {
     if (kind === 'pencil') {
       if (drawingOptions.pencilEditSelected && selected?.kind === 'path') {
         const edited = editPathWithPencil(selected, points, drawingOptions.pencilEditRange);
@@ -1243,12 +1324,33 @@ export function IllustratorPanel() {
         }
       }
       const { subpath, closed } = pencilSubpath(points, drawingOptions, 12 / view.scale);
+      const appearance = currentAppearance(closed || drawingOptions.pencilFillNew);
+      // Stylus pressure width: variable-width profile on the stroke.
+      if (drawingOptions.pencilPressureWidth && pressures.length > 1) {
+        appearance.items = appearance.items.map((item) =>
+          item.kind === 'stroke' && item.stroke
+            ? {
+                ...item,
+                stroke: {
+                  ...item.stroke,
+                  widthPoints: pencilWidthPoints(
+                    points,
+                    pressures,
+                    item.stroke.weight,
+                    Math.max(drawingOptions.pressureVariation, 60),
+                  ),
+                  pressureSamples: pressures,
+                },
+              }
+            : item,
+        );
+      }
       const node: VectorNode = {
         kind: 'path',
         id: newId(),
         name: 'Pencil path',
         subpaths: [subpath],
-        appearance: currentAppearance(closed || drawingOptions.pencilFillNew),
+        appearance,
         visible: true,
         locked: false,
       };
@@ -1530,7 +1632,12 @@ export function IllustratorPanel() {
       tool === 'knife' ||
       tool === 'live-paint' ||
       tool === 'live-paint-select' ||
-      tool === 'shape-builder'
+      tool === 'shape-builder' ||
+      tool === 'paintbrush' ||
+      tool === 'rect' ||
+      tool === 'ellipse' ||
+      tool === 'line' ||
+      tool === 'free-transform'
     )
       setHoverPoint(rawPoint);
     if (!drag) return;
@@ -1545,6 +1652,17 @@ export function IllustratorPanel() {
       };
     }
     drag.lastPoint = point;
+    if (tool === 'free-transform' && drag.freeTransform && drag.startDoc) {
+      const result = freeTransformNodes(
+        drag.startDoc,
+        drag.freeTransform.ids,
+        drag.freeTransform.handle,
+        snappedPoint(point),
+        { shift: event.shiftKey, alt: event.altKey, ctrl: event.ctrlKey || event.metaKey },
+      );
+      setDoc(result.document);
+      return;
+    }
     if (tool === 'artboard' && drag.creating?.startsWith('artboard-move:') && drag.startDoc) {
       const boardId = drag.creating.slice('artboard-move:'.length);
       const board = drag.startDoc.artboards.find((b) => b.id === boardId);
@@ -1590,6 +1708,20 @@ export function IllustratorPanel() {
     ) {
       drag.pen.push(point);
       drag.pressures?.push(event.pressure || 0.5);
+      if (tool === 'pencil' || tool === 'paintbrush' || tool === 'blob' || tool === 'eraser')
+        setStrokePreviewState({
+          kind: tool,
+          points: [...drag.pen],
+          samples: [
+            ...(drag.samples ?? []),
+            {
+              pressure: event.pressure || 0.5,
+              tiltX: event.tiltX,
+              tiltY: event.tiltY,
+              rotation: event.twist,
+            },
+          ],
+        });
       drag.samples?.push({
         pressure: event.pressure || 0.5,
         tiltX: event.tiltX,
@@ -1669,6 +1801,15 @@ export function IllustratorPanel() {
   };
   const onPointerUp = (event: React.PointerEvent<HTMLCanvasElement>) => {
     const drag = dragRef.current;
+    setStrokePreviewState(null);
+    if (tool === 'free-transform' && drag?.freeTransform && drag.startDoc) {
+      undoRef.current.push(drag.startDoc);
+      if (undoRef.current.length > 100) undoRef.current.shift();
+      redoRef.current = [];
+      setSessionFlags((flags) => ({ ...flags, dirty: true }));
+      dragRef.current = null;
+      return;
+    }
     if (drag?.startDoc && (tool === 'warp' || tool === 'reshape' || tool === 'puppet')) {
       undoRef.current.push(drag.startDoc);
       if (undoRef.current.length > 100) undoRef.current.shift();
@@ -1780,12 +1921,12 @@ export function IllustratorPanel() {
       return;
     }
     if ((tool === 'pencil' || tool === 'shaper') && drag?.pen && drag.pen.length > 2) {
-      finishFreehand(drag.pen, tool);
+      finishFreehand(drag.pen, tool, drag.pressures ?? []);
       dragRef.current = null;
       return;
     }
     if (tool === 'artboard' && drag?.creating === 'artboard-new') {
-      const end = toCanvas(event);
+      const end = snappedPoint(toCanvas(event));
       const width = Math.abs(end.x - drag.start.x);
       const height = Math.abs(end.y - drag.start.y);
       if (width > 4 && height > 4) {
@@ -1822,7 +1963,7 @@ export function IllustratorPanel() {
       }
       dragRef.current = null;
     } else if (drag?.creating === 'text-area') {
-      const end = toCanvas(event);
+      const end = snappedPoint(toCanvas(event));
       const width = Math.abs(end.x - drag.start.x);
       const height = Math.abs(end.y - drag.start.y);
       const text = window.prompt(width > 10 && height > 10 ? 'Area type text' : 'Type text');
@@ -1837,7 +1978,7 @@ export function IllustratorPanel() {
       }
       dragRef.current = null;
     } else if (drag?.creating) {
-      const end = toCanvas(event);
+      const end = snappedPoint(toCanvas(event));
       const node = shapeNode(drag.creating, drag.start, end, event, drag.shapeSpec);
       const bounds = dragShapeBounds(drag.start, end);
       if (bounds.width > 2 || bounds.height > 2) {
@@ -2401,6 +2542,7 @@ export function IllustratorPanel() {
         else if (key === 'c' && event.shiftKey) setTool('anchor-point');
         else if (key === 'b' && event.shiftKey) setTool('blob');
         else if (key === 'e' && event.shiftKey) setTool('eraser');
+        else if (key === 'e') setTool('free-transform');
         else if (key === '`' && event.shiftKey) setTool('curvature');
         else if (key === 'w' && !event.shiftKey) setTool('blend');
         else if (key === 'r' && event.shiftKey) setTool('warp');
@@ -2674,9 +2816,35 @@ export function IllustratorPanel() {
                   ))}
                 {drawingOptions.smartGuides &&
                   hoverPoint &&
-                  (tool === 'pen' || tool === 'curvature') &&
-                  smartGuides(doc, hoverPoint, 6 / view.scale).map((guide, i) =>
-                    guide.orientation === 'horizontal' ? (
+                  (tool === 'pen' ||
+                    tool === 'curvature' ||
+                    tool === 'pencil' ||
+                    tool === 'rect' ||
+                    tool === 'ellipse' ||
+                    tool === 'line' ||
+                    tool === 'free-transform') &&
+                  smartGuidesComplete(doc, hoverPoint, 6 / view.scale).map((guide) =>
+                    guide.from && guide.to ? (
+                      <g key={`sg-${guide.kind}-${guide.label}-${guide.from.x}-${guide.from.y}`}>
+                        <line
+                          x1={guide.from.x * view.scale + view.offsetX}
+                          y1={guide.from.y * view.scale + view.offsetY}
+                          x2={guide.to.x * view.scale + view.offsetX}
+                          y2={guide.to.y * view.scale + view.offsetY}
+                          stroke="#e8590c"
+                          strokeDasharray="4 3"
+                        />
+                        {guide.point && (
+                          <circle
+                            cx={guide.point.x * view.scale + view.offsetX}
+                            cy={guide.point.y * view.scale + view.offsetY}
+                            r={guide.kind === 'intersection' ? 4 : 3}
+                            fill="none"
+                            stroke="#e8590c"
+                          />
+                        )}
+                      </g>
+                    ) : guide.orientation === 'horizontal' ? (
                       <line
                         key={`sg-${guide.orientation}-${guide.position}-${guide.label}`}
                         x1={0}
@@ -2698,6 +2866,65 @@ export function IllustratorPanel() {
                       />
                     ),
                   )}
+                {strokePreviewState &&
+                  strokePreview(
+                    strokePreviewState.kind,
+                    strokePreviewState.points,
+                    {
+                      ...drawingOptions,
+                      baseWidth:
+                        selected?.appearance.items.find((i) => i.kind === 'stroke')?.stroke
+                          ?.weight ?? 2,
+                    },
+                    strokePreviewState.samples,
+                  ).outlines.map((outline, i) => (
+                    <polygon
+                      key={`stroke-preview-${i}`}
+                      points={outline.anchors
+                        .map(
+                          (a) =>
+                            `${a.point.x * view.scale + view.offsetX},${a.point.y * view.scale + view.offsetY}`,
+                        )
+                        .join(' ')}
+                      fill={
+                        strokePreviewState.kind === 'eraser'
+                          ? 'rgba(224,49,49,0.25)'
+                          : (paintBaseColor(
+                              proxyPaint(currentAppearance(true), 'fill'),
+                              doc.swatches,
+                            ) ?? '#1c1c1e')
+                      }
+                      stroke={strokePreviewState.kind === 'eraser' ? '#e03131' : 'none'}
+                      strokeDasharray={strokePreviewState.kind === 'eraser' ? '4 3' : undefined}
+                    />
+                  ))}
+                {tool === 'free-transform' &&
+                  selectionBounds() &&
+                  (() => {
+                    const bounds = selectionBounds() as NonNullable<
+                      ReturnType<typeof selectionBounds>
+                    >;
+                    return (
+                      <g stroke="#4f8ff7" fill="white">
+                        <rect
+                          x={bounds.x * view.scale + view.offsetX}
+                          y={bounds.y * view.scale + view.offsetY}
+                          width={bounds.width * view.scale}
+                          height={bounds.height * view.scale}
+                          fill="none"
+                        />
+                        {freeTransformHandles(bounds).map((h) => (
+                          <rect
+                            key={h.handle}
+                            x={h.point.x * view.scale + view.offsetX - 4}
+                            y={h.point.y * view.scale + view.offsetY - 4}
+                            width={8}
+                            height={8}
+                          />
+                        ))}
+                      </g>
+                    );
+                  })()}
                 {penSession && penSession.anchors.length > 0 && (
                   <g stroke="#4f8ff7" fill="none">
                     <polyline

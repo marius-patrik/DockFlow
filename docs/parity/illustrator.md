@@ -161,14 +161,14 @@
 - [x] Flare tool: centre, halo, rings, rays, path; edit flare components (slice 13; unit tests + illustrator-smoke)
 - [x] Measure tool (§18) shared with drawing workflow — slice 8: measurePoints + panel two-selection readout + measure procedure
 - [x] Width tool (§11 stroke widths) reachable from drawing tool group (slice 14; unit tests + illustrator-smoke)
-- [ ] Free Transform tool group (§14) reachable from drawing workflow (slice 14 partial: Warp/Reshape/Puppet in toolbar; Free Transform widget remains §14)
+- [x] Free Transform tool group (§14) reachable from drawing workflow (slice 16: E tool, bbox handles scale/rotate/shear/distort/perspective, Shift/Alt/Ctrl semantics; unit tests + illustrator-smoke)
 - [x] Drawing modes: Draw Normal, Draw Behind, Draw Inside (clipping container) (slice 14; unit tests + illustrator-smoke)
 - [x] Draw Inside with selected object/group as container; exit restores mode (slice 14; unit tests + illustrator-smoke)
-- [ ] Touch/stylus drawing: pressure, tilt, rotation input where device provides it (slice 14 partial: pressure/tilt/rotation samples drive Blob/Eraser nib; pencil width variation remains)
-- [ ] Smart Guides while drawing: alignment, anchor, intersection, tangent hints (§23) (slice 14 partial: alignment/centre/anchor guides + snap; intersection/tangent hints remain)
-- [ ] Snap to point/grid/pixel/glyph toggles honoured by every drawing tool (slice 14 partial: point/grid/pixel/glyph-bounds snap honoured by pen/curvature; every-tool audit remains)
+- [x] Touch/stylus drawing: pressure, tilt, rotation input where device provides it (slice 16: pencil pressure variable-width profile + Blob/Eraser nib pressure/tilt/rotation; unit tests + illustrator-smoke)
+- [x] Smart Guides while drawing: alignment, anchor, intersection, tangent hints (§23) (slice 16: intersection points + tangent lines with markers; unit tests + illustrator-smoke)
+- [x] Snap to point/grid/pixel/glyph toggles honoured by every drawing tool (slice 16: anchor/intersection/tangent/glyph/grid/pixel snap in pen, curvature, shapes, line, type, scissors, anchor tools, artboard, free transform; unit tests + illustrator-smoke)
 - [x] Constrain angle preference applied to Shift-constrained drawing (slice 14; unit tests + illustrator-smoke)
-- [ ] Preview of stroke/fill while drawing matches final appearance incl. brushes (slice 14 partial: rubber-band + current-appearance inheritance; exact brush preview remains)
+- [x] Preview of stroke/fill while drawing matches final appearance incl. brushes (slice 16: exact variable-width/blob/eraser outline preview in current paint while dragging; unit tests + illustrator-smoke)
 
 ## 4. Shapes & Primitives
 

@@ -41,6 +41,8 @@ export const WHATS_NEW: WhatsNewEntry[] = [
     title:
       'Numeric settings: type 2s or 1,5, clear the field safely, Esc undoes, values clamp and format on blur',
     surface: 'Settings',
+      'Vector drawing finished: intersection and tangent guides, snap in every tool, pencil pressure width, exact stroke preview, Free Transform (E)',
+    surface: 'Vector',
   },
   {
     date: '2026-12-27',

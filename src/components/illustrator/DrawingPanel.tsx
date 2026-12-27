@@ -115,6 +115,9 @@ export function DrawingPanel({
       {check('Smart Guides', 'smartGuides')}
       {check('Snap to point', 'snapToPoint')}
       {check('Snap to glyph', 'snapToGlyph')}
+      {check('Snap to intersection', 'snapToIntersection')}
+      {check('Snap to tangent', 'snapToTangent')}
+      {check('Pencil pressure width', 'pencilPressureWidth')}
       <Num
         label="Constrain angle °"
         value={options.constrainAngle}

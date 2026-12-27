@@ -3011,3 +3011,18 @@ Older entries: `docs/maintenance-log-archive.md`.
   engine (JSONC, schema, key normalisation, removal form, when
   validation, apply/export round-trip, unit tests 11/11) + Settings →
   Keybindings JSON view. Parity 148 checked / 503 open.
+
+- 2026-12-27 Vector parity slice 16: drawing-tools completion
+  (§3 complete, parity 306→311/714). Engine
+  `src/lib/illustrator/drawing-finish.ts`: path intersections,
+  tangent hints, complete Smart Guides, snap priority
+  anchor/intersection/tangent/glyph/grid/pixel wired into pen,
+  curvature, shapes, line, type, scissors, anchor tools,
+  artboard and Free Transform; Pencil stylus pressure
+  variable-width profile; exact in-progress stroke preview
+  outline; Free Transform tool (E) scale/rotate/shear/
+  distort/perspective handle maths. Server
+  `illustrator.strokePreview/freeTransform`, completed
+  `drawingSnap`, `pencilPath` pressures — auto-MCP. Unit tests
+  12/12 new (`illustrator-drawing-finish`), illustrator-smoke
+  slice-16 checks.
