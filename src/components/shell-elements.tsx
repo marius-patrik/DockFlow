@@ -41,6 +41,7 @@ import { HostSwitcher } from '@/components/HostSwitcher';
 import { ShellLanguageMenu } from '@/components/LanguageMenu';
 import { LayoutControls } from '@/components/LayoutControls';
 import { LocationSwitcher } from '@/components/LocationSwitcher';
+import { MusicStatusElement } from '@/components/MusicStatusElement';
 import { ActivityBarOmnibar, CommandCentre, ShellOmnibar } from '@/components/Omnibar';
 import { usePinnedDragReorder, usePinnedPlacement } from '@/components/PinnedApps';
 import { PANEL_ICONS } from '@/components/panel-icons';
@@ -931,6 +932,7 @@ export const SHELL_ELEMENT_RENDERERS: Record<string, ComponentType<ShellElementP
   'db-health': DbHealthElement,
   'panel-status': PanelStatusElement,
   'notifications-status': NotificationsStatusElement,
+  'music-status': () => <MusicStatusElement />,
   'active-panel': ActivePanelElement,
   clock: ClockElement,
   // Separator owns no spacing: region flex gap (1x) is the only separation

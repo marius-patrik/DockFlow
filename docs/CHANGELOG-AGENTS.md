@@ -2413,3 +2413,9 @@ Older entries: `docs/maintenance-log-archive.md`.
   SSH, `files.replaceInFiles` dry-run + guarded writes (auto-MCP),
   SearchView toggles/replace/filters/grouped highlighted results/
   dismiss/history; parity 134/518, workspace-search unit tests 8/8.
+- 2026-12-27: Music slice 21 shell integration: now-playing store +
+  `music-status` shell element, 8 rebindable transport commands
+  (palette/keybindings editor), omnibar library search + transport
+  verbs, toolbar shuffle/repeat/lyrics/send-to-chat (context bus);
+  pure `src/lib/music-shell.ts`, EN/CS/SK strings, unit tests 6/6.
+  10 parity boxes flipped (171 checked / 317 open).

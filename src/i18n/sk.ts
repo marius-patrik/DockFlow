@@ -90,6 +90,13 @@ export default {
   cad: 'CAD',
   music: {
     title: 'Hudba',
+    shellToggle: 'Prehrať / pozastaviť',
+    shellLyrics: 'Text piesne',
+    shellNowPlaying: 'Práve hrá',
+    shellPlay: 'Prehrať',
+    shellPause: 'Pozastaviť',
+    shellOmnibarPlaceholder: 'Hľadať v knižnici, alebo napíšte pauza / ďalšia / náhodne…',
+    shellSendToChat: 'Poslať skladbu do chatu',
     queue: 'Fronta',
     playlists: 'Playlisty',
     newPlaylist: 'Nový playlist…',

@@ -541,21 +541,21 @@
 
 ## Shell integration (Dockflow)
 
-- [ ] Panel id music with pinned app entry and icon
-- [ ] Global toolbar contributions (transport, shuffle/repeat, queue, lyrics)
+- [x] Panel id music with pinned app entry and icon
+- [x] Global toolbar contributions (transport, shuffle/repeat, queue, lyrics)
 - [ ] Focused-target actions (track/album/artist/playlist context)
 - [ ] Context menus per target type (grouped, customisable)
-- [ ] Omnibar contributions (search library, play commands)
-- [ ] Command palette commands (play/pause/next, play album X)
-- [ ] Keybindings scoped + global media keys, rebindable
-- [ ] Status-bar now-playing shell element (optional)
+- [x] Omnibar contributions (search library, play commands)
+- [x] Command palette commands (play/pause/next, play album X) (slice 21: transport commands in palette; play-album via omnibar library search)
+- [x] Keybindings scoped + global media keys, rebindable (slice 21: mod+alt transport bindings in central registry + Media Session)
+- [x] Status-bar now-playing shell element (optional)
 - [ ] Sidebar lower-section Music switcher entry
 - [ ] Explorer open-with for audio files/folders
-- [ ] Document/Chat context send (track/playlist as context item)
+- [x] Document/Chat context send (track/playlist as context item)
 - [ ] Send-to from other panels (audio file to Music library)
-- [ ] Profile/theme variables honoured (no hardcoded colours)
-- [ ] Settings schema section music.* in settings.json
-- [ ] Per-account persistence localStorage + Postgres
+- [x] Profile/theme variables honoured (no hardcoded colours)
+- [x] Settings schema section music.* in settings.json
+- [x] Per-account persistence localStorage + Postgres
 - [ ] Host-access gating for filesystem roots and downloads
 
 ## MCP & automation

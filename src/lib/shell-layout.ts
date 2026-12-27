@@ -336,6 +336,12 @@ export const SHELL_ELEMENTS: ShellElementDef[] = [
     settingsKeys: ['general.notificationsDoNotDisturb'],
   },
   {
+    id: 'music-status',
+    label: 'Music now playing',
+    description: 'Now-playing track with play/pause and next; click opens Music. Hidden until something plays.',
+    allowedRegions: ALL,
+  },
+  {
     id: 'active-panel',
     label: 'Active panel',
     description: 'Active panel name and open panel count.',
