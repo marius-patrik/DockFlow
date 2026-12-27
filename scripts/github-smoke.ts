@@ -351,5 +351,33 @@ check(
     JSON.stringify({ kind: 'search', query: 'label:bug', type: 'issues' }),
 );
 
+check(
+  'slice 10 account procedures wired',
+  await Promise.all(
+    [
+      '../src/server/github-account.ts',
+      '../src/server/trpc.ts',
+      '../src/components/github/account.tsx',
+    ].map((path) => Bun.file(new URL(path, import.meta.url)).text()),
+  ).then(
+    ([server, trpc, ui]) =>
+      [
+        'githubSshKeys',
+        'githubAddSshKey',
+        'githubGpgKeys',
+        'githubEmails',
+        'githubBlockedUsers',
+        'githubSponsors',
+        'githubSocialAccounts',
+      ].every((name) => server.includes(name)) &&
+      trpc.includes('...githubAccountProcedures') &&
+      ui.includes('AccountSettings'),
+  ),
+);
+check(
+  'account settings url routes in-app',
+  parseGitHubUrl('https://github.com/settings/keys')?.kind === 'account',
+);
+
 console.log(`github-smoke: ${passed} passed, ${failed} failed`);
 if (failed) process.exit(1);

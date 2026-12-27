@@ -20,12 +20,12 @@
 - [x] Followers / following lists, follow/unfollow — slice 4
 - [x] Starred repositories list — slice 4
 - [x] Watching / subscriptions list, watch/unwatch repo — slice 4
-- [ ] Sponsors: sponsoring list, sponsor button state
-- [ ] SSH keys, GPG keys management
-- [ ] Personal access tokens (list/create/revoke where API allows)
-- [ ] Sessions / security log
-- [ ] Email addresses management
-- [ ] Blocked users
+- [x] Sponsors: sponsoring list, sponsor button state — slice 10 (sponsoring with tier/privacy, sponsors list, own listing live/not-set-up)
+- [x] SSH keys, GPG keys management — slice 10 (auth + signing SSH keys add/delete with key-shape validation; GPG add/delete, capabilities, verified emails)
+- [ ] Personal access tokens (list/create/revoke where API allows) — no user-token API exists; annotated in account UI slice 10
+- [ ] Sessions / security log — no user-token API exists; annotated in account UI slice 10
+- [x] Email addresses management — slice 10 (list/add/delete, primary + verified badges, primary-email privacy toggle)
+- [x] Blocked users — slice 10 (list, block by username, unblock)
 - [x] Rate-limit status display (remaining, reset) — slice 4
 - [ ] GitHub Enterprise hostname setting
 
@@ -220,7 +220,7 @@
 - [x] Actions permissions, secrets/variables (see §7) — slice 7 (allowed actions, SHA pinning, workflow token defaults)
 - [x] Pages settings + deployment status — slice 7 (enable/disable, source branch/folder, custom domain, HTTPS, rebuild, status)
 - [ ] Codespaces settings, Copilot settings
-- [ ] Moderation: interaction limits, blocked users — interaction limits slice 7; blocked users pending
+- [x] Moderation: interaction limits, blocked users — interaction limits slice 7; blocked users slice 10
 - [x] Danger zone: transfer/archive/delete (see §2) — slice 7
 
 ## 17. Shell integration (Dockflow)

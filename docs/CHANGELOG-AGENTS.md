@@ -866,3 +866,13 @@ Older entries: `docs/maintenance-log-archive.md`.
   Notifications extracted from thread-detail into
   `search-notifications.tsx`. Parity 109→115/176. Live GitHub data not
   exercised (no test token).
+
+- 2026-12-27: Repository parity slice 10 (account settings, 115→120/176):
+  `src/server/github-account.ts` (auto-MCP via integrations spread) —
+  SSH authentication + signing keys, GPG keys, emails + primary-email
+  privacy, blocked users, social accounts, Sponsors (GraphQL); pure
+  validation in `src/lib/github-account.ts` shared server/UI; Account
+  view (`src/components/github/account.tsx`) behind header button +
+  toolbar menu, `github.com/settings/keys|emails|blocked_users|sponsors`
+  URLs route in-app. PATs and sessions/security-log have no user-token
+  API — annotated in UI + parity, boxes left open honestly.
