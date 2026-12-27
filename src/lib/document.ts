@@ -1,4 +1,3 @@
-import { z } from 'zod';
 import { DEFAULT_PAGE_SETUP, type PageSetup } from '@/lib/document-types';
 import { useAppStore } from '@/store/app-store';
 import type { RouterInputs } from './trpc';
@@ -392,56 +391,6 @@ export interface DocumentStateData {
   comments: DocumentComment[];
   title: string;
   updatedAt: string;
-}
-
-// localStorage mirror: instant restore / offline, Postgres is truth once
-// the state query lands (same pattern as PDF annotations).
-const MIRROR_PREFIX = 'dockflow-document-state:';
-
-const documentMirrorSchema = z.object({
-  mode: z.enum(['wysiwyg', 'typst', 'latex', 'markdown', 'pdf']),
-  doc: z.unknown().nullable(),
-  source: z.string().nullable(),
-  pageSetup: z.object({
-    paper: z.enum(['a4', 'us-letter', 'a5', 'a3']),
-    marginCm: z.number(),
-    fontFamily: z.string(),
-    fontSizePt: z.number(),
-    header: z.string(),
-    footer: z.string(),
-    pageNumbers: z.boolean(),
-  }),
-  comments: z.array(
-    z.object({
-      id: z.string(),
-      quote: z.string(),
-      text: z.string(),
-      author: z.string(),
-      createdAt: z.string(),
-      resolved: z.boolean(),
-    }),
-  ),
-  title: z.string(),
-  updatedAt: z.string(),
-});
-
-export function loadDocumentMirror(fileKey: string): DocumentStateData | null {
-  try {
-    const raw = localStorage.getItem(MIRROR_PREFIX + fileKey);
-    if (!raw) return null;
-    const parsed = documentMirrorSchema.safeParse(JSON.parse(raw));
-    return parsed.success ? (parsed.data as DocumentStateData) : null;
-  } catch {
-    return null;
-  }
-}
-
-export function saveDocumentMirror(fileKey: string, state: DocumentStateData): void {
-  try {
-    localStorage.setItem(MIRROR_PREFIX + fileKey, JSON.stringify(state));
-  } catch {
-    // Quota / private mode: mirror is best-effort.
-  }
 }
 
 // ---------------------------------------------------------------------------

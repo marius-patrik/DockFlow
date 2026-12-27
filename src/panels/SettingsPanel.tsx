@@ -75,13 +75,13 @@ import {
   saveLocalSettings,
   updateSettingsValues,
   useSetting,
-  validateSettings,
 } from '@/lib/settings';
 import {
   noteSettingsServerUpdatedAt,
   settingsSaveQueue,
   settingsServerUpdatedAt,
 } from '@/lib/settings-save-queue';
+import { validateSettings } from '@/lib/settings-validation';
 import { findProfile, parseProfileState } from '@/lib/theme-stack';
 import { useToolbarContributions } from '@/lib/toolbar';
 import { useTRPC } from '@/lib/trpc';
