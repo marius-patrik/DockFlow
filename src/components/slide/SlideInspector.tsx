@@ -13,6 +13,7 @@ import { SlideFileSection } from '@/components/slide/SlideFileSection';
 import { SlideFontSection } from '@/components/slide/SlideFontSection';
 import { SlideIllustrationsSection } from '@/components/slide/SlideIllustrationsSection';
 import { type DrawTableState, SlideInsertSection } from '@/components/slide/SlideInsertSection';
+import { SlideMediaSection } from '@/components/slide/SlideMediaSection';
 import { SlideParagraphSection } from '@/components/slide/SlideParagraphSection';
 import type { SlideTextMatch } from '@/lib/slide-editing';
 import { CHART_TYPES } from '@/lib/slide-illustrations';
@@ -175,6 +176,12 @@ export function SlideInspector(props: SlideInspectorProps) {
         onShape={props.onShape}
         onSlide={props.onSlide}
         onDeck={props.onDeck}
+      />
+      <SlideMediaSection
+        deck={deck}
+        selected={selected}
+        onInsertShape={props.onInsertShapeObject}
+        onShape={props.onShape}
       />
       <SlideDrawSection
         slide={slide}

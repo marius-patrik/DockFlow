@@ -81,6 +81,9 @@ export const slideShapeSchema = z.object({
     'ink',
     'icon',
     'smartart',
+    'video',
+    'audio',
+    'cameo',
   ]),
   x: z.number().min(-20).max(40),
   y: z.number().min(-20).max(40),
@@ -284,6 +287,31 @@ export const slideShapeSchema = z.object({
   oleProgram: z.string().max(200).default(''),
   oleSource: z.string().max(2_000).default(''),
   oleDisplayAsIcon: z.boolean().default(false),
+  /** Media (slice 14, §3.6): video/audio/cameo shapes. */
+  mediaSource: z.string().max(16_000_000).default(''),
+  mediaKind: z
+    .enum(['embedded', 'linked', 'online', 'recorded', 'screen', 'cameo', 'stock'])
+    .default('embedded'),
+  mediaMime: z.string().max(100).default(''),
+  mediaDurationSec: z.number().min(0).max(86_400).default(0),
+  mediaTrimStartSec: z.number().min(0).max(86_400).default(0),
+  /** 0 = play to the end. */
+  mediaTrimEndSec: z.number().min(0).max(86_400).default(0),
+  mediaFadeInSec: z.number().min(0).max(60).default(0),
+  mediaFadeOutSec: z.number().min(0).max(60).default(0),
+  mediaPosterDataUrl: z.string().max(8_000_000).optional(),
+  mediaStart: z.enum(['onClick', 'automatically', 'inClickSequence']).default('onClick'),
+  mediaLoop: z.boolean().default(false),
+  mediaRewind: z.boolean().default(false),
+  mediaHideWhenNotPlaying: z.boolean().default(false),
+  mediaPlayAcrossSlides: z.boolean().default(false),
+  mediaVolume: z.number().min(0).max(1).default(1),
+  mediaMuted: z.boolean().default(false),
+  mediaCaptionsVtt: z.string().max(500_000).default(''),
+  mediaCaptionsShown: z.boolean().default(true),
+  mediaCaptionLabel: z.string().max(100).default('Captions'),
+  cameoShape: z.enum(['rect', 'rounded', 'oval', 'circle']).default('rounded'),
+  cameoEffect: z.enum(['none', 'blurBackground', 'softEdges', 'grayscale']).default('none'),
 });
 export type SlideShape = z.infer<typeof slideShapeSchema>;
 

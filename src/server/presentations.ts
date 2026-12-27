@@ -94,6 +94,18 @@ import {
   TABLE_GRID_COLS,
   TABLE_GRID_ROWS,
 } from '../lib/slide-insert';
+import {
+  breakMediaLink,
+  captionAt,
+  classifyMediaSource,
+  makeMediaShape,
+  mediaCatalogue,
+  mediaInventory,
+  parseWebVtt,
+  playbackPlan,
+  searchStockVideos,
+  svgToShapes,
+} from '../lib/slide-media';
 import { type SlideDeck, slideDeckSchema, slideSchema, slideShapeSchema } from '../lib/slide-model';
 import { slideStatistics } from '../lib/slide-operations';
 import {
@@ -1182,6 +1194,46 @@ export const presentationsRouter = t.router({
       wordArt:
         input.shape && input.wordArtStyle ? applyWordArt(input.shape, input.wordArtStyle) : null,
     })),
+  /** Media catalogue (slice 14). */
+  mediaCatalogue: protectedProcedure
+    .input(z.object({ stockQuery: z.string().max(100).default('') }).default({ stockQuery: '' }))
+    .query(({ input }) => ({ ...mediaCatalogue(), stock: searchStockVideos(input.stockQuery) })),
+  /** Insert media shape (slice 14): video/audio/cameo/gif from source. */
+  insertMedia: protectedProcedure
+    .input(
+      z.object({
+        deck: slideDeckSchema,
+        mode: z.enum(['video', 'audio', 'cameo', 'gif']).default('video'),
+        source: z.string().max(16_000_000).default(''),
+        name: z.string().max(200).default(''),
+      }),
+    )
+    .mutation(({ input }) => ({
+      shape: makeMediaShape(input.mode, input.source, input.deck, input.name),
+      classification: input.source ? classifyMediaSource(input.source) : null,
+    })),
+  /** Media operation (slice 14): classify/plan/captions/inventory/break-link/svg. */
+  mediaOp: protectedProcedure
+    .input(
+      z.object({
+        deck: slideDeckSchema,
+        shape: slideShapeSchema.optional(),
+        source: z.string().max(500_000).default(''),
+        atSec: z.number().min(0).max(86_400).default(0),
+      }),
+    )
+    .query(({ input }) => {
+      const cues = input.shape ? parseWebVtt(input.shape.mediaCaptionsVtt) : [];
+      return {
+        classification: input.source ? classifyMediaSource(input.source) : null,
+        plan: input.shape ? playbackPlan(input.shape) : null,
+        cues,
+        captionAt: captionAt(cues, input.atSec),
+        inventory: mediaInventory(input.deck),
+        brokenLink: input.shape ? breakMediaLink(input.shape) : null,
+        svgShapes: input.source.includes('<svg') ? svgToShapes(input.source, input.deck) : [],
+      };
+    }),
   exportPdf: protectedProcedure
     .input(z.object({ deck: slideDeckSchema }))
     .mutation(async ({ input }) => {

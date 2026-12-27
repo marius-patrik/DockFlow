@@ -552,6 +552,82 @@ export function SlideShapeView(props: SlideShapeViewProps) {
       {shape.kind === 'chart' && <ChartView shape={shape} />}
       {shape.kind === 'icon' && <IconView shape={shape} />}
       {shape.kind === 'smartart' && <SmartArtView shape={shape} fontScale={fontScale} />}
+      {(shape.kind === 'video' || shape.kind === 'audio' || shape.kind === 'cameo') && (
+        <div
+          className="flex h-full w-full items-center justify-center overflow-hidden bg-black/85 text-white"
+          style={{
+            borderRadius:
+              shape.kind === 'cameo'
+                ? shape.cameoShape === 'oval' || shape.cameoShape === 'circle'
+                  ? '50%'
+                  : shape.cameoShape === 'rounded'
+                    ? '8%'
+                    : 0
+                : 0,
+            filter:
+              shape.kind === 'cameo' && shape.cameoEffect === 'grayscale'
+                ? 'grayscale(1)'
+                : undefined,
+          }}
+        >
+          {shape.kind === 'cameo' ? (
+            <span style={{ fontSize: 16 * fontScale }}>◉ {shape.text || 'Camera'}</span>
+          ) : !shape.mediaSource ? (
+            <span style={{ fontSize: 16 * fontScale }}>
+              {shape.kind === 'audio' ? '♪' : '▶'} {shape.name || shape.kind}
+            </span>
+          ) : /youtube-nocookie\.com\/embed|player\.vimeo\.com/.test(shape.mediaSource) ? (
+            <iframe
+              src={shape.mediaSource}
+              title={shape.altText || shape.name || 'Video'}
+              className="h-full w-full border-0"
+              allow="accelerometer; autoplay; encrypted-media; picture-in-picture"
+              allowFullScreen
+            />
+          ) : shape.kind === 'audio' ? (
+            // biome-ignore lint/a11y/useMediaCaption: captions track added when VTT present
+            <audio
+              src={shape.mediaSource}
+              controls
+              loop={shape.mediaLoop}
+              muted={shape.mediaMuted}
+              autoPlay={shape.mediaStart === 'automatically'}
+              className="w-full"
+              aria-label={shape.altText || shape.name}
+            >
+              {shape.mediaCaptionsShown && shape.mediaCaptionsVtt && (
+                <track
+                  kind="captions"
+                  label={shape.mediaCaptionLabel}
+                  src={`data:text/vtt;charset=utf-8,${encodeURIComponent(shape.mediaCaptionsVtt)}`}
+                  default
+                />
+              )}
+            </audio>
+          ) : (
+            // biome-ignore lint/a11y/useMediaCaption: captions track added when VTT present
+            <video
+              src={shape.mediaSource}
+              poster={shape.mediaPosterDataUrl}
+              controls
+              loop={shape.mediaLoop}
+              muted={shape.mediaMuted}
+              autoPlay={shape.mediaStart === 'automatically'}
+              className="h-full w-full object-contain"
+              aria-label={shape.altText || shape.name}
+            >
+              {shape.mediaCaptionsShown && shape.mediaCaptionsVtt && (
+                <track
+                  kind="captions"
+                  label={shape.mediaCaptionLabel}
+                  src={`data:text/vtt;charset=utf-8,${encodeURIComponent(shape.mediaCaptionsVtt)}`}
+                  default
+                />
+              )}
+            </video>
+          )}
+        </div>
+      )}
       {shape.kind === 'ink' && shape.inkPoints.length > 0 && (
         <svg
           className="absolute inset-0 h-full w-full overflow-visible"

@@ -198,6 +198,38 @@ export async function exportDeckToPptx(deck: SlideDeck): Promise<Buffer> {
             objectName: `SmartArtNode:${shape.smartArtLayout}:${nodeIndex}`,
           } as never);
         }
+      } else if (
+        (shape.kind === 'video' || shape.kind === 'audio') &&
+        shape.mediaSource &&
+        !shape.mediaSource.includes('player.vimeo.com')
+      ) {
+        // Media (slice 14, §3.6): embedded/linked/online via addMedia.
+        const online = shape.mediaSource.includes('youtube-nocookie.com/embed/');
+        s.addMedia({
+          ...base,
+          type: online ? 'online' : shape.kind,
+          ...(online
+            ? {
+                link: shape.mediaSource.replace(
+                  'youtube-nocookie.com/embed/',
+                  'youtube.com/watch?v=',
+                ),
+              }
+            : shape.mediaSource.startsWith('data:')
+              ? { data: shape.mediaSource }
+              : { path: shape.mediaSource }),
+          ...(shape.mediaPosterDataUrl ? { cover: shape.mediaPosterDataUrl } : {}),
+        } as never);
+      } else if (shape.kind === 'video' || shape.kind === 'audio' || shape.kind === 'cameo') {
+        s.addText(`${shape.kind === 'audio' ? '♪' : '▶'} ${shape.name || shape.kind}`, {
+          ...base,
+          shape: 'roundRect' as never,
+          fill: { color: '111827' },
+          color: 'FFFFFF',
+          align: 'center',
+          valign: 'middle',
+          fontSize: 16,
+        } as never);
       } else if (shape.kind === 'table' && shape.table) {
         const cellRows = shape.table.embeddedSheet
           ? evaluateSheetCells(shape.table.rows)

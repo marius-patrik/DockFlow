@@ -75,6 +75,12 @@ import {
   resetSlideToLayout,
   SLIDE_THEMES,
 } from '../src/lib/slide-layouts';
+import {
+  classifyMediaSource,
+  makeMediaShape,
+  mediaInventory,
+  parseWebVtt,
+} from '../src/lib/slide-media';
 import { blankDeck, makeSlideShape, slideDeckSchema } from '../src/lib/slide-model';
 import {
   alignShapeToSlide,
@@ -680,6 +686,35 @@ assert(
   textBack.slides[0].shapes.some((sh) => sh.text.includes('Your text here')),
   'pptx wordart text exported',
 );
+
+// --- Slice 14: Media --------------------------------------------------------
+assert(classifyMediaSource('https://youtu.be/dQw4w9WgXcQ').playable, 'youtube embed classified');
+const mediaDeck = {
+  ...pitch,
+  slides: [
+    {
+      ...pitch.slides[0],
+      shapes: [
+        {
+          ...makeMediaShape('video', 'https://www.youtube.com/watch?v=dQw4w9WgXcQ', pitch, 'Clip'),
+          mediaDurationSec: 30,
+          mediaTrimStartSec: 2,
+          mediaCaptionsVtt: 'WEBVTT\n\n00:00.000 --> 00:02.000\nHello\n',
+          altText: 'Demo clip',
+        },
+        makeMediaShape('audio', 'data:audio/mpeg;base64,AAAA', pitch, 'Song'),
+        makeMediaShape('cameo', '', pitch),
+      ],
+    },
+    ...pitch.slides.slice(1),
+  ],
+};
+assert(mediaInventory(mediaDeck as never).items.length === 3, 'media inventory counts');
+assert(parseWebVtt(mediaDeck.slides[0].shapes[0].mediaCaptionsVtt).length === 1, 'captions parse');
+const mediaBytes = await exportDeckToPptx(mediaDeck as never);
+const mediaZip = await JSZip.loadAsync(mediaBytes);
+const mediaXml = await mediaZip.file('ppt/slides/slide1.xml')?.async('string');
+assert(mediaXml?.includes('Clip') ?? false, 'pptx media shape exported');
 
 console.log(
   `slide-smoke ok: ${bytes.length} bytes, ${back.slides.length} slides, shapes=${back.slides[0].shapes.length}, table+chart+transition+animation+notes round-trip`,
