@@ -2952,6 +2952,23 @@
             {
               "label": "Cmd/Ctrl+Enter sends",
               "value": "mod-enter"
+          "key": "chat.messageAlignment",
+          "label": "Message alignment",
+          "description": "Bubble puts your messages in a right-aligned bubble with answers full width; full width stretches both; bubbles gives answers a left bubble too.",
+          "type": "select",
+          "default": "bubble",
+          "options": [
+            {
+              "label": "User bubble right",
+              "value": "bubble"
+            },
+            {
+              "label": "Full width",
+              "value": "full-width"
+            },
+            {
+              "label": "Both bubbles",
+              "value": "bubbles"
             }
           ]
         },

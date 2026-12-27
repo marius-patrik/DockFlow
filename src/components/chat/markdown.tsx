@@ -246,6 +246,7 @@ export function Markdown({
           streaming={streaming}
           collapseAfter={24}
           className="my-1"
+          data-chat-code-block=""
         />,
       );
       continue;

@@ -323,6 +323,7 @@ export const THEME_MANAGED_KEYS: readonly string[] = [
   'general.hiddenStatusItems',
   'general.startPanel',
   'chat.composerLayout',
+  'chat.messageAlignment',
   'general.pinnedPanels',
   'general.pinnedPlacement',
   'general.activityBarSide',

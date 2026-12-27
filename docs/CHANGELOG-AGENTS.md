@@ -4096,3 +4096,8 @@ Older entries: `docs/maintenance-log-archive.md`.
   confirmation while editor files are unsaved. Pure logic in
   `src/lib/window-title/`, contract `docs/plans/ux-phase8.md`,
   unit tests 4/4.
+- 2026-12-27 styling §U chat slice: `chat.messageAlignment` enum
+  (bubble/full-width/bubbles, theme-managed) + 10 Chat theme vars
+  (message spacing, composer button size/gap, code-block radius/
+  padding/header, assistant bubble) consumed via data-chat-* hooks;
+  defaults reproduce stock. STYLING-ENGINE 166 done / 70 open.

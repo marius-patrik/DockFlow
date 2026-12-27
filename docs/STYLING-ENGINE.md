@@ -674,10 +674,14 @@ parameter values. Every row must be a Dockflow parameter:
 - [x] Chat column width, font size, line height, bubble
   bg/radius/padding/max-width, composer bg/border/radius/font/
   shadow, sidebar width/bg, row height/radius/font vars (18)
-- [ ] User/assistant alignment enum (bubble right vs full width)
-- [ ] Composer button size/gap vars
-- [ ] Code block radius/padding/header vars
-- [ ] Message spacing var
+- [x] User/assistant alignment enum (`chat.messageAlignment`
+  bubble/full-width/bubbles, theme-managed; assistant bubble
+  bg/radius/max-width vars)
+- [x] Composer button size/gap vars
+  (`--chat-composer-button-size/-gap`, inline pill scales 1.125x)
+- [x] Code block radius/padding/header vars
+  (`--chat-code-radius/-padding-x/-padding-y/-header-height`)
+- [x] Message spacing var (`--chat-message-spacing`)
 
 ## V. Panels (generic)
 
