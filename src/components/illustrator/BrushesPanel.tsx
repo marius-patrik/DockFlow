@@ -70,8 +70,7 @@ export function BrushesPanel({
   };
   const applyWidthProfile = (name: string) => {
     const profile =
-      WIDTH_PROFILES.find((p) => p.name === name) ??
-      doc.widthProfiles.find((p) => p.name === name);
+      WIDTH_PROFILES.find((p) => p.name === name) ?? doc.widthProfiles.find((p) => p.name === name);
     if (!profile || selection.length === 0) return;
     const ids = new Set(selection.map((n) => n.id));
     onDoc({
@@ -124,7 +123,11 @@ export function BrushesPanel({
             </option>
           ))}
         </select>
-        <Button size="sm" variant="ghost" onClick={() => setView(view === 'grid' ? 'list' : 'grid')}>
+        <Button
+          size="sm"
+          variant="ghost"
+          onClick={() => setView(view === 'grid' ? 'list' : 'grid')}
+        >
           {view === 'grid' ? 'List' : 'Grid'}
         </Button>
       </div>
@@ -209,13 +212,11 @@ export function BrushesPanel({
       <div>
         <p className={panelHeading}>New brush</p>
         <div className="mt-1 flex flex-wrap gap-1">
-          {(['calligraphic', 'bristle', 'scatter', 'art', 'pattern'] as BrushKind[]).map(
-            (kind) => (
-              <Button key={kind} size="sm" variant="outline" onClick={() => newBrush(kind)}>
-                {kind}
-              </Button>
-            ),
-          )}
+          {(['calligraphic', 'bristle', 'scatter', 'art', 'pattern'] as BrushKind[]).map((kind) => (
+            <Button key={kind} size="sm" variant="outline" onClick={() => newBrush(kind)}>
+              {kind}
+            </Button>
+          ))}
         </div>
         <p className="mt-1 text-xs text-muted-foreground">
           Scatter/art/pattern brushes take the selected artwork; calligraphic/bristle start from
@@ -227,7 +228,11 @@ export function BrushesPanel({
           <p className={panelHeading}>Brush options — {current.name}</p>
           {(current.kind === 'calligraphic' || current.kind === 'bristle') && (
             <>
-              <Num label="Angle °" value={current.angle} onCommit={(v) => updateBrush({ angle: v })} />
+              <Num
+                label="Angle °"
+                value={current.angle}
+                onCommit={(v) => updateBrush({ angle: v })}
+              />
               <Num
                 label="Roundness %"
                 value={current.roundness}
@@ -415,13 +420,15 @@ export function BrushesPanel({
             disabled={selection.length === 0}
             onClick={() => {
               const name = window.prompt('Width profile name');
-              const points = selection[0]?.appearance.items.find(
-                (i) => i.kind === 'stroke',
-              )?.stroke?.widthPoints;
+              const points = selection[0]?.appearance.items.find((i) => i.kind === 'stroke')?.stroke
+                ?.widthPoints;
               if (name && points) {
                 onDoc({
                   ...doc,
-                  widthProfiles: [...doc.widthProfiles, { id: newId('width-profile'), name, points }],
+                  widthProfiles: [
+                    ...doc.widthProfiles,
+                    { id: newId('width-profile'), name, points },
+                  ],
                 });
                 onStatus(`Saved width profile ${name}`);
               } else onStatus('Select a stroke with width points first (Width tool, Shift+W)');
@@ -444,4 +451,3 @@ export function BrushesPanel({
     </div>
   );
 }
-

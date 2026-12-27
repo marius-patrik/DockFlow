@@ -1,5 +1,10 @@
-import { colorToRgba01, paintBaseColor, paintColorAt, type Rgba01 } from '@/lib/illustrator/appearance';
-import { evaluateDocument, type EvaluatedNode, type MaskShape } from '@/lib/illustrator/evaluate';
+import {
+  colorToRgba01,
+  paintBaseColor,
+  paintColorAt,
+  type Rgba01,
+} from '@/lib/illustrator/appearance';
+import { type EvaluatedNode, evaluateDocument, type MaskShape } from '@/lib/illustrator/evaluate';
 import {
   type AppearanceItem,
   BLEND_MODES,
@@ -125,10 +130,7 @@ export function triangulateRings(rings: Vec[][], fillRule: 'nonzero' | 'evenodd'
     let merged = signedArea(ring) < 0 ? [...ring].reverse() : [...ring];
     for (const hole of holes) {
       const oriented = signedArea(hole) > 0 ? [...hole].reverse() : [...hole];
-      const start = oriented.reduce(
-        (best, p, k) => (p.x > oriented[best].x ? k : best),
-        0,
-      );
+      const start = oriented.reduce((best, p, k) => (p.x > oriented[best].x ? k : best), 0);
       const holePt = oriented[start];
       // Nearest visible merged vertex (bridge must not cross any edge).
       let bridge = -1;
@@ -426,12 +428,7 @@ export function buildVertexBatches(doc: VectorDocument, selectedId: string | nul
     }
     return id;
   };
-  const push = (
-    blendMode: BlendMode,
-    p: Vec,
-    colour: Rgba01,
-    evaluated?: EvaluatedNode,
-  ) => {
+  const push = (blendMode: BlendMode, p: Vec, colour: Rgba01, evaluated?: EvaluatedNode) => {
     const key = evaluated
       ? `${blendMode}|${idOf(evaluated.clipPolygons)}|${idOf(evaluated.maskShapes)}|${evaluated.maskInvert ? 'i' : ''}|${evaluated.maskClip ? 'k' : ''}`
       : blendMode;

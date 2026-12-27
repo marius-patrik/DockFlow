@@ -697,7 +697,10 @@ export function normalizeDocument(input: unknown): VectorDocument {
   // Slice-5 collections: absent (older document) keeps the built-in
   // libraries; a present array is respected exactly, deletions included.
   if (Array.isArray(raw.brushes))
-    doc.brushes = (raw.brushes as BrushDef[]).map((b) => ({ ...defaultBrush(b.kind, b.name), ...b }));
+    doc.brushes = (raw.brushes as BrushDef[]).map((b) => ({
+      ...defaultBrush(b.kind, b.name),
+      ...b,
+    }));
   if (Array.isArray(raw.symbols)) doc.symbols = raw.symbols as SymbolDef[];
   if (Array.isArray(raw.widthProfiles))
     doc.widthProfiles = raw.widthProfiles as VectorDocument['widthProfiles'];

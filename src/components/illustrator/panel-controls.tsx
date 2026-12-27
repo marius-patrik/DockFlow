@@ -62,4 +62,3 @@ export function Sel<T extends string>({
 
 export const panelSection = 'space-y-2 p-3';
 export const panelHeading = 'text-xs font-semibold tracking-wide text-muted-foreground uppercase';
-

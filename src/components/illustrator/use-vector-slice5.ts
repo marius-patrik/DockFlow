@@ -1,8 +1,4 @@
-import {
-  distanceAtPosition,
-  nearestPathPosition,
-  setWidthPoints,
-} from '@/lib/illustrator/brushes';
+import { distanceAtPosition, nearestPathPosition, setWidthPoints } from '@/lib/illustrator/brushes';
 import { applyIsolationEdit, type IsolationKind } from '@/lib/illustrator/evaluate';
 import {
   defaultStrokeStyle,
@@ -115,7 +111,11 @@ export function useVectorSlice5(ctx: Slice5Context) {
     }, null);
     if (event.altKey && nearest && nearest.delta < 0.08) {
       commit(
-        setWidthPoints(doc, target.id, points.filter((wp) => wp.position !== nearest.position)),
+        setWidthPoints(
+          doc,
+          target.id,
+          points.filter((wp) => wp.position !== nearest.position),
+        ),
       );
       setStatus('Width point deleted');
       return;
@@ -179,12 +179,7 @@ export function useVectorSlice5(ctx: Slice5Context) {
     );
   };
 
-  const enterIsolation = (
-    label: string,
-    kind: IsolationKind,
-    id: string,
-    nodes: VectorNode[],
-  ) => {
+  const enterIsolation = (label: string, kind: IsolationKind, id: string, nodes: VectorNode[]) => {
     setIsolation({ label, returnDoc: doc, kind, id });
     setDoc({ ...doc, nodes: structuredClone(nodes) });
     selectOnly(null);

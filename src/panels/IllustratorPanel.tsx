@@ -22,11 +22,12 @@ import {
   proxyPaint,
   setProxyPaint,
 } from '@/lib/illustrator/appearance';
+import { expandAppearance } from '@/lib/illustrator/evaluate';
+import { makeClippingMask, makeOpacityMask, releaseClippingMask } from '@/lib/illustrator/masks';
 import {
   type Appearance,
   createDocument,
   defaultAppearance,
-  defaultStrokeStyle,
   fillItem,
   newId,
   nodeBounds,
@@ -41,25 +42,13 @@ import {
 } from '@/lib/illustrator/model';
 import {
   fitAnchors,
-  type Matrix,
   recogniseShape,
   scissorsCut,
   simplifyPolyline,
   transformNode,
   translateMatrix,
 } from '@/lib/illustrator/path-ops';
-import { distanceAtPosition, nearestPathPosition, setWidthPoints } from '@/lib/illustrator/brushes';
-import { applyIsolationEdit, expandAppearance } from '@/lib/illustrator/evaluate';
-import {
-  makeClippingMask,
-  makeOpacityMask,
-  releaseClippingMask,
-} from '@/lib/illustrator/masks';
-import {
-  applySymbolismTool,
-  placeSymbolInstance,
-  type SymbolismTool,
-} from '@/lib/illustrator/symbols';
+import { applySymbolismTool, type SymbolismTool } from '@/lib/illustrator/symbols';
 import { useToolbarContributions } from '@/lib/toolbar';
 import { useTRPC, useTRPCClient } from '@/lib/trpc';
 
@@ -136,7 +125,14 @@ export function IllustratorPanel() {
   const [status, setStatus] = useState('');
   const [savedId, setSavedId] = useState<number | null>(null);
   const [sidebarTab, setSidebarTab] = useState<
-    'layers' | 'appearance' | 'swatches' | 'styles' | 'type' | 'brushes' | 'symbols' | 'transparency'
+    | 'layers'
+    | 'appearance'
+    | 'swatches'
+    | 'styles'
+    | 'type'
+    | 'brushes'
+    | 'symbols'
+    | 'transparency'
   >('appearance');
   const [currentBrushId, setCurrentBrushId] = useState<string | null>('brush-calligraphic-6pt');
   const [currentSymbolId, setCurrentSymbolId] = useState<string | null>('symbol-star');
@@ -158,9 +154,7 @@ export function IllustratorPanel() {
     pen?: Vec[];
     pressures?: number[];
     widthPoint?: { nodeId: string; position: number };
-  } | null>(
-    null,
-  );
+  } | null>(null);
   const undoRef = useRef<VectorDocument[]>([]);
   const redoRef = useRef<VectorDocument[]>([]);
 
@@ -996,10 +990,10 @@ export function IllustratorPanel() {
         <canvas
           ref={canvasRef}
           className="min-h-0 min-w-0 flex-1 touch-none"
-        aria-label="Artwork canvas"
-        onPointerDown={onPointerDown}
-        onPointerMove={onPointerMove}
-        onPointerUp={onPointerUp}
+          aria-label="Artwork canvas"
+          onPointerDown={onPointerDown}
+          onPointerMove={onPointerMove}
+          onPointerUp={onPointerUp}
           onWheel={(event) => {
             const factor = event.deltaY < 0 ? 1.1 : 0.9;
             setView((v) => ({ ...v, scale: Math.min(16, Math.max(0.05, v.scale * factor)) }));

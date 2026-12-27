@@ -15,7 +15,12 @@ import {
  * dynamic instances carry colour/opacity overrides that stay linked.
  */
 
-export function symbolBounds(symbol: SymbolDef): { x: number; y: number; width: number; height: number } {
+export function symbolBounds(symbol: SymbolDef): {
+  x: number;
+  y: number;
+  width: number;
+  height: number;
+} {
   const boxes = symbol.nodes.map(nodeBounds);
   if (boxes.length === 0) return { x: 0, y: 0, width: 100, height: 100 };
   const x = Math.min(...boxes.map((b) => b.x));
@@ -206,14 +211,7 @@ export function breakSymbolLink(
 }
 
 export type SymbolismTool =
-  | 'sprayer'
-  | 'shifter'
-  | 'scruncher'
-  | 'sizer'
-  | 'spinner'
-  | 'stainer'
-  | 'screener'
-  | 'styler';
+  'sprayer' | 'shifter' | 'scruncher' | 'sizer' | 'spinner' | 'stainer' | 'screener' | 'styler';
 
 export interface SymbolismOptions {
   diameter: number;
@@ -236,8 +234,7 @@ export function applySymbolismTool(
   const radius = options.diameter / 2;
   const intensity = options.intensity / 100;
   if (tool === 'sprayer') {
-    const symbol =
-      doc.symbols.find((s) => s.id === options.symbolId) ?? doc.symbols[0];
+    const symbol = doc.symbols.find((s) => s.id === options.symbolId) ?? doc.symbols[0];
     if (!symbol) return { document: doc };
     const bounds = symbolBounds(symbol);
     const count = Math.max(1, Math.round((options.density / 100) * 24));

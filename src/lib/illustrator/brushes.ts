@@ -13,10 +13,10 @@ import {
   nodeBounds,
   nodeSubpaths,
   type Paint,
-  solidPaint,
-  strokeItem,
   type StrokeStyle,
   type Subpath,
+  solidPaint,
+  strokeItem,
   type Vec,
   type VectorDocument,
   type VectorNode,
@@ -60,7 +60,9 @@ export function sampleSubpath(sp: Subpath, step = 4): PathSample[] {
   if (pts.length < 2) return [];
   const cumulative = [0];
   for (let i = 1; i < pts.length; i++) {
-    cumulative.push(cumulative[i - 1] + Math.hypot(pts[i].x - pts[i - 1].x, pts[i].y - pts[i - 1].y));
+    cumulative.push(
+      cumulative[i - 1] + Math.hypot(pts[i].x - pts[i - 1].x, pts[i].y - pts[i - 1].y),
+    );
   }
   if (sp.closed) {
     cumulative.push(
@@ -71,7 +73,9 @@ export function sampleSubpath(sp: Subpath, step = 4): PathSample[] {
   const total = cumulative[cumulative.length - 1];
   if (total <= 0) return [];
   const at = (distance: number): { point: Vec; tangent: Vec } => {
-    const d = sp.closed ? ((distance % total) + total) % total : Math.min(Math.max(distance, 0), total);
+    const d = sp.closed
+      ? ((distance % total) + total) % total
+      : Math.min(Math.max(distance, 0), total);
     let i = 1;
     while (i < cumulative.length - 1 && cumulative[i] < d) i++;
     const segLen = cumulative[i] - cumulative[i - 1] || 1;
@@ -110,7 +114,11 @@ export function subpathLength(sp: Subpath): number {
 }
 
 /** Width at position t from width points (smooth interpolation). */
-export function widthAt(points: WidthPoint[] | undefined, t: number, fallback: number): { left: number; right: number } {
+export function widthAt(
+  points: WidthPoint[] | undefined,
+  t: number,
+  fallback: number,
+): { left: number; right: number } {
   if (!points || points.length === 0) return { left: fallback / 2, right: fallback / 2 };
   const sorted = [...points].sort((a, b) => a.position - b.position);
   const sides = (p: WidthPoint) => ({
@@ -221,7 +229,7 @@ function variationScale(brush: BrushDef, sample: PathSample, style: StrokeStyle)
       // No live stylus tilt in the model; path direction drives the
       // variation, matching how a tilted pen tracks stroke direction.
       const angle = Math.atan2(sample.tangent.y, sample.tangent.x);
-      return 1 - amount / 2 + (Math.abs(Math.sin(angle - (brush.angle * Math.PI) / 180)) * amount);
+      return 1 - amount / 2 + Math.abs(Math.sin(angle - (brush.angle * Math.PI) / 180)) * amount;
     }
     default:
       return 1;
@@ -244,7 +252,7 @@ export function calligraphicSubpaths(
       samples.map((sample) => {
         const scale = variationScale(brush, sample, style) * (style.weight / 2 || 1);
         const a = (brush.diameter / 2) * scale;
-        const b = a * Math.max(brush.roundness, 1) / 100;
+        const b = (a * Math.max(brush.roundness, 1)) / 100;
         const n = { x: sample.normal.x * sign, y: sample.normal.y * sign };
         const nu = n.x * u.x + n.y * u.y;
         const nv = n.x * v.x + n.y * v.y;
@@ -295,8 +303,7 @@ export function bristleSubpaths(
       const centre: Subpath = {
         closed: false,
         anchors: samples.map((sample, i) => {
-          const wobble =
-            Math.sin(i * 0.7 + s) * jitter * (1 - brush.stiffness / 100) * 3;
+          const wobble = Math.sin(i * 0.7 + s) * jitter * (1 - brush.stiffness / 100) * 3;
           const reach = (brush.bristleLength / 100) * (1 - Math.abs(jitter) * 0.3);
           void reach;
           return {
@@ -313,10 +320,7 @@ export function bristleSubpaths(
   return { subpaths: result, opacity: brush.paintOpacity / 100 };
 }
 
-function transformArtwork(
-  artwork: BrushArtwork,
-  map: (p: Vec) => Vec,
-): Subpath[] {
+function transformArtwork(artwork: BrushArtwork, map: (p: Vec) => Vec): Subpath[] {
   return artwork.subpaths.map((sp) => ({
     closed: sp.closed,
     anchors: sp.anchors.map((a) => ({
@@ -432,9 +436,7 @@ function scatterNodes(
         y: sample.point.y + sample.normal.y * scatterOffset,
       };
       const baseAngle =
-        brush.rotationRelative === 'path'
-          ? Math.atan2(sample.tangent.y, sample.tangent.x)
-          : 0;
+        brush.rotationRelative === 'path' ? Math.atan2(sample.tangent.y, sample.tangent.x) : 0;
       const angle =
         baseAngle +
         ((brush.rotation +
@@ -476,7 +478,8 @@ function artNodes(
     const total = samples[samples.length - 1].distance || 1;
     const atDistance = (distance: number): PathSample => {
       let best = samples[0];
-      for (const s of samples) if (Math.abs(s.distance - distance) < Math.abs(best.distance - distance)) best = s;
+      for (const s of samples)
+        if (Math.abs(s.distance - distance) < Math.abs(best.distance - distance)) best = s;
       return best;
     };
     const flip = brush.direction === 'right-to-left' || brush.direction === 'bottom-to-top';
@@ -547,12 +550,19 @@ function patternNodes(
     const samples = sampleSubpath(sp, 2);
     const atDistance = (distance: number): PathSample => {
       let best = samples[0];
-      for (const s of samples) if (Math.abs(s.distance - distance) < Math.abs(best.distance - distance)) best = s;
+      for (const s of samples)
+        if (Math.abs(s.distance - distance) < Math.abs(best.distance - distance)) best = s;
       return best;
     };
     if (brush.startArtwork && !sp.closed) {
       const s = atDistance(0);
-      place(brush.startArtwork, s.point, Math.atan2(s.tangent.y, s.tangent.x), tileLength, 'Pattern start tile');
+      place(
+        brush.startArtwork,
+        s.point,
+        Math.atan2(s.tangent.y, s.tangent.x),
+        tileLength,
+        'Pattern start tile',
+      );
     }
     for (let i = 0; i < count; i++) {
       const centreDistance = i * (tileLength + gap) + tileLength / 2;
@@ -588,7 +598,13 @@ function patternNodes(
     }
     if (brush.endArtwork && !sp.closed) {
       const s = atDistance(total);
-      place(brush.endArtwork, s.point, Math.atan2(s.tangent.y, s.tangent.x), tileLength, 'Pattern end tile');
+      place(
+        brush.endArtwork,
+        s.point,
+        Math.atan2(s.tangent.y, s.tangent.x),
+        tileLength,
+        'Pattern end tile',
+      );
     }
   }
   return nodes;
@@ -614,7 +630,9 @@ export function expandStrokeItem(
             name: brush ? `${brush.name} stroke` : 'Width stroke',
             subpaths,
             appearance: {
-              items: [{ ...fillItem(item.paint), opacity: item.opacity, blendMode: item.blendMode }],
+              items: [
+                { ...fillItem(item.paint), opacity: item.opacity, blendMode: item.blendMode },
+              ],
               opacity,
             },
             visible: true,

@@ -413,8 +413,9 @@ export function importSvg(svg: string, name = 'Imported artwork'): VectorDocumen
     if (tag === 'use') {
       const href = (a.href ?? a['xlink:href'] ?? '').replace(/^#/, '');
       const symbol =
-        doc.symbols.find((candidate) => `symbol-${candidate.id}` === href || candidate.id === href) ??
-        doc.symbols.find((candidate) => href.endsWith(candidate.id));
+        doc.symbols.find(
+          (candidate) => `symbol-${candidate.id}` === href || candidate.id === href,
+        ) ?? doc.symbols.find((candidate) => href.endsWith(candidate.id));
       if (symbol) {
         const origin = apply(matrix, { x: num(a.x), y: num(a.y) });
         const rotate = a.transform?.match(/rotate\(([-\d.]+)/);
@@ -651,8 +652,7 @@ export function exportSvg(doc: VectorDocument): string {
       }
       const ref = paintRef(item.paint, node);
       const opacity = round(node.appearance.opacity * item.opacity);
-      const blendMode =
-        item.blendMode !== 'normal' ? item.blendMode : node.appearance.blendMode;
+      const blendMode = item.blendMode !== 'normal' ? item.blendMode : node.appearance.blendMode;
       const blend =
         blendMode && blendMode !== 'normal' ? ` style="mix-blend-mode:${blendMode}"` : '';
       if (node.kind === 'text' && !node.glyphSubpaths && item.kind === 'fill') {

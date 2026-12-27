@@ -10,8 +10,8 @@ import {
   expandSymbolSet,
   redefineSymbol,
   replaceSymbolInstances,
-  symbolInstanceCount,
   type SymbolismTool,
+  symbolInstanceCount,
 } from '@/lib/illustrator/symbols';
 import { Num, panelHeading, panelSection, Sel } from './panel-controls';
 
@@ -74,7 +74,11 @@ export function SymbolsPanel({
           aria-label="Search symbols"
           className="min-w-0 flex-1 rounded border bg-transparent px-2 py-1 text-xs"
         />
-        <Button size="sm" variant="ghost" onClick={() => setView(view === 'grid' ? 'list' : 'grid')}>
+        <Button
+          size="sm"
+          variant="ghost"
+          onClick={() => setView(view === 'grid' ? 'list' : 'grid')}
+        >
           {view === 'grid' ? 'List' : 'Grid'}
         </Button>
       </div>
@@ -187,10 +191,20 @@ export function SymbolsPanel({
       <div>
         <p className={panelHeading}>New symbol from selection</p>
         <div className="mt-1 flex gap-1">
-          <Button size="sm" variant="outline" disabled={selection.length === 0} onClick={() => newSymbol('dynamic')}>
+          <Button
+            size="sm"
+            variant="outline"
+            disabled={selection.length === 0}
+            onClick={() => newSymbol('dynamic')}
+          >
             Dynamic
           </Button>
-          <Button size="sm" variant="outline" disabled={selection.length === 0} onClick={() => newSymbol('static')}>
+          <Button
+            size="sm"
+            variant="outline"
+            disabled={selection.length === 0}
+            onClick={() => newSymbol('static')}
+          >
             Static
           </Button>
         </div>
@@ -216,13 +230,16 @@ export function SymbolsPanel({
           />
           <div className="flex items-center justify-between text-xs">
             <span className="text-muted-foreground">Registration point</span>
-            <span className="grid grid-cols-3 gap-0.5" role="radiogroup" aria-label="Registration point">
-              {Array.from({ length: 9 }, (_, i) => (
+            <span
+              className="grid grid-cols-3 gap-0.5"
+              role="radiogroup"
+              aria-label="Registration point"
+            >
+              {[0, 1, 2, 3, 4, 5, 6, 7, 8].map((i) => (
                 <button
                   key={i}
                   type="button"
-                  role="radio"
-                  aria-checked={current.registration === i}
+                  aria-pressed={current.registration === i}
                   aria-label={`Registration ${i + 1}`}
                   className={`size-3 rounded-full border ${current.registration === i ? 'bg-accent-foreground' : ''}`}
                   onClick={() =>
@@ -310,4 +327,3 @@ export function SymbolsPanel({
     </div>
   );
 }
-

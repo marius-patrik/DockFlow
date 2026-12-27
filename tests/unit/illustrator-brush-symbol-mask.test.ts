@@ -128,7 +128,12 @@ describe('brushes', () => {
 
 describe('symbols', () => {
   test('create from selection, place, count, replace, delete unused', () => {
-    const created = createSymbolFromSelection(docWith([rect('a', 10, 10)]), ['a'], 'Box', 'dynamic');
+    const created = createSymbolFromSelection(
+      docWith([rect('a', 10, 10)]),
+      ['a'],
+      'Box',
+      'dynamic',
+    );
     expect(created.document.nodes[0].kind).toBe('symbol');
     expect(symbolInstanceCount(created.document, created.symbol.id)).toBe(1);
     const placed = placeSymbolInstance(created.document, created.symbol.id, { x: 300, y: 200 });
@@ -153,22 +158,32 @@ describe('symbols', () => {
 
   test('symbolism sprayer makes a set; sizer/spinner act inside diameter', () => {
     const doc = docWith([]);
-    const sprayed = applySymbolismTool(doc, 'sprayer', { x: 200, y: 200 }, {
-      diameter: 200,
-      intensity: 50,
-      density: 50,
-      symbolId: 'symbol-star',
-    });
+    const sprayed = applySymbolismTool(
+      doc,
+      'sprayer',
+      { x: 200, y: 200 },
+      {
+        diameter: 200,
+        intensity: 50,
+        density: 50,
+        symbolId: 'symbol-star',
+      },
+    );
     const set = sprayed.document.nodes[0];
     expect(set.kind).toBe('group');
     if (set.kind === 'group') expect(set.children.length).toBe(12);
     const expanded = expandSymbolSet(sprayed.document, [sprayed.setId as string]);
     expect(expanded.nodes.length).toBe(12);
-    const sized = applySymbolismTool(expanded, 'sizer', { x: 200, y: 200 }, {
-      diameter: 400,
-      intensity: 100,
-      density: 50,
-    });
+    const sized = applySymbolismTool(
+      expanded,
+      'sizer',
+      { x: 200, y: 200 },
+      {
+        diameter: 400,
+        intensity: 100,
+        density: 50,
+      },
+    );
     const before = expanded.nodes[0];
     const after = sized.document.nodes[0];
     if (before.kind === 'symbol' && after.kind === 'symbol') {
@@ -221,10 +236,14 @@ describe('masks and transparency', () => {
   });
 
   test('flatten transparency evaluates symbols and keeps clip groups', () => {
-    const placed = placeSymbolInstance(docWith([rect('art', 0, 0), rect('clip', 10, 10)]), 'symbol-star', {
-      x: 300,
-      y: 300,
-    });
+    const placed = placeSymbolInstance(
+      docWith([rect('art', 0, 0), rect('clip', 10, 10)]),
+      'symbol-star',
+      {
+        x: 300,
+        y: 300,
+      },
+    );
     const masked = makeClippingMask(placed.document, ['art', 'clip']);
     const flat = flattenTransparency(masked, 'high');
     expect(flat.nodes.some((n) => n.kind === 'symbol')).toBe(false);

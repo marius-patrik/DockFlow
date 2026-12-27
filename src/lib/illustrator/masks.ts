@@ -1,10 +1,5 @@
 import { evaluateDocument } from './evaluate';
-import {
-  type BlendMode,
-  newId,
-  type VectorDocument,
-  type VectorNode,
-} from './model';
+import { type BlendMode, newId, type VectorDocument, type VectorNode } from './model';
 
 /**
  * Masks + transparency (parity §16): clipping groups, opacity masks,
@@ -110,8 +105,7 @@ export function setTransparency(
   }>,
 ): VectorDocument {
   const mapNode = (node: VectorNode): VectorNode => {
-    const mapped =
-      node.kind === 'group' ? { ...node, children: node.children.map(mapNode) } : node;
+    const mapped = node.kind === 'group' ? { ...node, children: node.children.map(mapNode) } : node;
     if (!ids.includes(node.id)) return mapped;
     return {
       ...mapped,
@@ -121,9 +115,7 @@ export function setTransparency(
           ? { opacity: Math.min(1, Math.max(0, patch.opacity)) }
           : {}),
         ...(patch.blendMode !== undefined ? { blendMode: patch.blendMode } : {}),
-        ...(patch.isolateBlending !== undefined
-          ? { isolateBlending: patch.isolateBlending }
-          : {}),
+        ...(patch.isolateBlending !== undefined ? { isolateBlending: patch.isolateBlending } : {}),
         ...(patch.knockoutGroup !== undefined ? { knockoutGroup: patch.knockoutGroup } : {}),
         ...(patch.knockout !== undefined ? { knockout: patch.knockout } : {}),
       },
@@ -152,21 +144,15 @@ export function blendChannel(mode: BlendMode, backdrop: number, source: number):
     case 'color-dodge':
       return source === 1 ? 1 : Math.min(1, backdrop / (1 - source));
     case 'overlay':
-      return backdrop <= 0.5
-        ? 2 * backdrop * source
-        : 1 - 2 * (1 - backdrop) * (1 - source);
+      return backdrop <= 0.5 ? 2 * backdrop * source : 1 - 2 * (1 - backdrop) * (1 - source);
     case 'soft-light': {
       if (source <= 0.5) return backdrop - (1 - 2 * source) * backdrop * (1 - backdrop);
       const d =
-        backdrop <= 0.25
-          ? ((16 * backdrop - 12) * backdrop + 4) * backdrop
-          : Math.sqrt(backdrop);
+        backdrop <= 0.25 ? ((16 * backdrop - 12) * backdrop + 4) * backdrop : Math.sqrt(backdrop);
       return backdrop + (2 * source - 1) * (d - backdrop);
     }
     case 'hard-light':
-      return source <= 0.5
-        ? 2 * backdrop * source
-        : 1 - 2 * (1 - backdrop) * (1 - source);
+      return source <= 0.5 ? 2 * backdrop * source : 1 - 2 * (1 - backdrop) * (1 - source);
     case 'difference':
       return Math.abs(backdrop - source);
     case 'exclusion':
@@ -228,9 +214,7 @@ export function flattenTransparency(
             kind: 'path' as const,
             id: newId('mask-shape'),
             name: 'Mask shape',
-            subpaths: [
-              { closed: true, anchors: shape.points.map((point) => ({ point })) },
-            ],
+            subpaths: [{ closed: true, anchors: shape.points.map((point) => ({ point })) }],
             appearance: {
               items: [
                 {

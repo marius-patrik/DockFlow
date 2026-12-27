@@ -5,8 +5,8 @@ import {
   flattenSubpath,
   newId,
   nodeSubpaths,
-  solidPaint,
   type Subpath,
+  solidPaint,
   type Vec,
   type VectorDocument,
   type VectorNode,
@@ -249,7 +249,11 @@ function evaluateSymbol(
     ...ctx,
     opacity: ctx.opacity * node.appearance.opacity * (overrides?.opacity ?? 1),
   };
-  return evaluateNodes(doc, symbol.nodes.map((child) => recolor(transform(child))), childCtx);
+  return evaluateNodes(
+    doc,
+    symbol.nodes.map((child) => recolor(transform(child))),
+    childCtx,
+  );
 }
 
 function evaluateNodes(doc: VectorDocument, nodes: VectorNode[], ctx: Context): EvaluatedNode[] {
@@ -318,9 +322,7 @@ export function expandAppearance(doc: VectorDocument, ids: string[]): VectorDocu
       return [
         {
           ...node,
-          children: node.children.flatMap((child) =>
-            expandNode({ ...child, id: child.id }),
-          ),
+          children: node.children.flatMap((child) => expandNode({ ...child, id: child.id })),
         },
       ];
     }

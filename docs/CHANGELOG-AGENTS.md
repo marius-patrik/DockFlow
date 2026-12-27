@@ -856,3 +856,15 @@ Older entries: `docs/maintenance-log-archive.md`.
   Verified `scripts/image-smoke.ts` (clone/dodge/sponge, blur bleed,
   seeded noise, selection-confined filter, CAF inpaint, patch, smart
   filter enable/disable, liquify).
+
+- 2026-12-27: Vector parity slice 5 (brushes, symbols, masks,
+  transparency; plan `docs/plans/illustrator-editor.md`, parity
+  53→82/714): brush definitions + width points in the model, pure
+  brush/symbol/mask/evaluate libs, group + symbol-instance nodes,
+  WebGPU fragment clip/mask test + transparency checkerboard, SVG
+  symbol/use/clipPath/mask export and use/metadata import, Brushes/
+  Symbols/Transparency panels, paintbrush/width/symbolism tools,
+  isolation editing, 23 new `illustrator.*` procedures (auto-MCP).
+  Verified: unit tests 12/12, illustrator-smoke all ok, Biome
+  error-clean on touched files; full tsc shows pre-existing errors
+  outside illustrator (sheet-formula-parser, document-list, kicad).

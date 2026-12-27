@@ -9,7 +9,23 @@ import {
   remapDocumentColors,
   usedColors,
 } from '../lib/illustrator/appearance';
+import {
+  applyBrush,
+  createBrush,
+  deleteUnusedBrushes,
+  expandBrushStrokes,
+} from '../lib/illustrator/brushes';
 import { harmonyColors } from '../lib/illustrator/colour';
+import { expandAppearance, expandSymbolInstance } from '../lib/illustrator/evaluate';
+import {
+  flattenTransparency,
+  makeClippingMask,
+  makeOpacityMask,
+  releaseClippingMask,
+  releaseOpacityMask,
+  setOpacityMaskOptions,
+  setTransparency,
+} from '../lib/illustrator/masks';
 import {
   BLEND_MODES,
   type BrushDef,
@@ -42,22 +58,6 @@ import {
   type Ring,
   toClipperPaths,
 } from '../lib/illustrator/pathfinder';
-import {
-  applyBrush,
-  createBrush,
-  deleteUnusedBrushes,
-  expandBrushStrokes,
-} from '../lib/illustrator/brushes';
-import { expandAppearance, expandSymbolInstance } from '../lib/illustrator/evaluate';
-import {
-  flattenTransparency,
-  makeClippingMask,
-  makeOpacityMask,
-  releaseClippingMask,
-  releaseOpacityMask,
-  setOpacityMaskOptions,
-  setTransparency,
-} from '../lib/illustrator/masks';
 import { exportSvg, importSvg } from '../lib/illustrator/svg';
 import {
   applySymbolismTool,
