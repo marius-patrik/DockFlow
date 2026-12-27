@@ -23,6 +23,7 @@ import {
 } from '@/components/sheet/sheet-structure-section';
 import { SheetStylesSection } from '@/components/sheet/sheet-styles-section';
 import { SheetTablesSection } from '@/components/sheet/sheet-tables-section';
+import { SheetThemesSection } from '@/components/sheet/sheet-themes-section';
 import { toast } from '@/components/ui/toast';
 import { useSession } from '@/lib/auth-client';
 import type { HyperlinkAction } from '@/lib/sheet-links';
@@ -105,6 +106,8 @@ export function SheetPanel() {
       cellStyles: workbook.cellStyles,
       tableStyles: workbook.tableStyles,
       recentSymbols: workbook.recentSymbols,
+      theme: workbook.theme,
+      customThemes: workbook.customThemes,
     };
     tablesRef.current = Object.fromEntries(
       Object.values(workbook.sheets).map((sheet) => [sheet.id, sheet.tables ?? []]),
@@ -204,6 +207,14 @@ export function SheetPanel() {
   const resetPageBreaksMut = useMutation(trpc.sheet.resetPageBreaks.mutationOptions());
   const setHeaderFooterMut = useMutation(trpc.sheet.setHeaderFooter.mutationOptions());
   const copyPageSetupMut = useMutation(trpc.sheet.copyPageSetup.mutationOptions());
+  const applyThemeMut = useMutation(trpc.sheet.applyTheme.mutationOptions());
+  const setThemeColorsMut = useMutation(trpc.sheet.setThemeColors.mutationOptions());
+  const setThemeFontsMut = useMutation(trpc.sheet.setThemeFonts.mutationOptions());
+  const setThemeEffectsMut = useMutation(trpc.sheet.setThemeEffects.mutationOptions());
+  const saveCustomThemeMut = useMutation(trpc.sheet.saveCustomTheme.mutationOptions());
+  const deleteCustomThemeMut = useMutation(trpc.sheet.deleteCustomTheme.mutationOptions());
+  const exportThemeMut = useMutation(trpc.sheet.exportTheme.mutationOptions());
+  const importThemeMut = useMutation(trpc.sheet.importTheme.mutationOptions());
   const unmergeCellsMut = useMutation(trpc.sheet.unmergeCells.mutationOptions());
   const structureMutations: Record<
     SheetStructureOp,
@@ -796,6 +807,34 @@ export function SheetPanel() {
             setHeaderFooterMut.mutateAsync({ workbook, patch })
           }
           copyPageSetup={async (workbook) => copyPageSetupMut.mutateAsync({ workbook })}
+        />
+        <SheetThemesSection
+          snapshot={snapshot}
+          peek={peek}
+          apply={(workbook) => {
+            loadWorkbook({ ...workbook, name }, workbookId);
+            setDirty(true);
+          }}
+          applyTheme={async (workbook, themeId) => applyThemeMut.mutateAsync({ workbook, themeId })}
+          setThemeColors={async (workbook, colors) =>
+            setThemeColorsMut.mutateAsync({ workbook, colors })
+          }
+          setThemeFonts={async (workbook, fonts) =>
+            setThemeFontsMut.mutateAsync({ workbook, ...fonts })
+          }
+          setThemeEffects={async (workbook, effects) =>
+            setThemeEffectsMut.mutateAsync({ workbook, effects })
+          }
+          saveCustomTheme={async (workbook, themeName) =>
+            saveCustomThemeMut.mutateAsync({ workbook, name: themeName })
+          }
+          deleteCustomTheme={async (workbook, themeName) =>
+            deleteCustomThemeMut.mutateAsync({ workbook, name: themeName })
+          }
+          exportTheme={async (workbook) => exportThemeMut.mutateAsync({ workbook })}
+          importTheme={async (workbook, dataBase64) =>
+            importThemeMut.mutateAsync({ workbook, dataBase64 })
+          }
         />
         <SheetStructureSection
           snapshot={snapshot}

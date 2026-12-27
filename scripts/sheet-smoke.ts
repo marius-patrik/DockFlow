@@ -690,3 +690,33 @@ assert(
 );
 assert(copyPageSetup(setup16, {}).copiedTo.length === 0, 'slice16 copy with one sheet');
 console.log('sheet slice16 smoke: all ok');
+
+// Slice 17: Page Layout > Themes.
+import { applyTheme, saveCustomTheme, setThemeColors, themeInfo } from '../src/lib/sheet-themes';
+import { buildThemeFile, parseThemeFile } from '../src/server/sheet-theme-file';
+
+const wb17 = blankWorkbook('Slice17');
+const sheet17 = wb17.sheets[wb17.sheetOrder[0]];
+if (sheet17) {
+  sheet17.tabColor = '#4472c4';
+  sheet17.cellData = {
+    '0': { '0': { v: 'head', t: 1, s: { ff: 'Calibri Light', bg: { rgb: '#4472c4' } } } },
+  };
+}
+let themed17 = applyTheme(wb17, { themeId: 'Facet' });
+assert(themed17.workbook.theme.name === 'Facet', 'slice17 gallery apply');
+assert(themed17.recoloured >= 2 && themed17.refonted >= 1, 'slice17 recolour/refont counts');
+themed17 = setThemeColors(themed17.workbook, { colors: { accent1: '#123abc' } });
+assert(themed17.workbook.theme.colors.accent1 === '#123abc', 'slice17 custom colour');
+const saved17 = saveCustomTheme(themed17.workbook, { name: 'Smoke Theme' }).workbook;
+assert(themeInfo(saved17).customThemes.length === 1, 'slice17 custom theme saved');
+const themeBytes = await workbookToXlsx(saved17);
+const themeRoundTrip = await xlsxToWorkbook(themeBytes, 'Slice17');
+assert(themeRoundTrip.theme.name === 'Smoke Theme', 'slice17 theme name xlsx round-trip');
+assert(themeRoundTrip.theme.colors.accent1 === '#123abc', 'slice17 theme colour xlsx round-trip');
+assert(themeRoundTrip.theme.majorFont === saved17.theme.majorFont, 'slice17 theme font xlsx round-trip');
+const thmx = await buildThemeFile(saved17);
+assert(thmx.fileName === 'Smoke Theme.thmx', 'slice17 thmx file name');
+const parsedThmx = await parseThemeFile(Buffer.from(thmx.dataBase64, 'base64'));
+assert(parsedThmx.name === 'Smoke Theme' && parsedThmx.colors.accent1 === '#123abc', 'slice17 thmx round-trip');
+console.log('sheet slice17 smoke: all ok');
