@@ -84,12 +84,7 @@ export function printerById(id: unknown): PrinterProperties {
 
 export type PrintRangeMode = 'all' | 'current' | 'custom';
 export type PrintWhat =
-  | 'document'
-  | 'properties'
-  | 'tracked-changes'
-  | 'styles'
-  | 'autotext'
-  | 'key-assignments';
+  'document' | 'properties' | 'tracked-changes' | 'styles' | 'autotext' | 'key-assignments';
 export const PRINT_WHAT: PrintWhat[] = [
   'document',
   'properties',
@@ -186,7 +181,11 @@ export function normalizePrintSettings(raw: unknown): PrintSettings {
     duplex: printer.duplex
       ? pick(r.duplex, ['one-sided', 'flip-long-edge', 'flip-short-edge'], 'one-sided')
       : 'one-sided',
-    orientationOverride: pick(r.orientationOverride, ['document', 'portrait', 'landscape'], 'document'),
+    orientationOverride: pick(
+      r.orientationOverride,
+      ['document', 'portrait', 'landscape'],
+      'document',
+    ),
     paperOverride:
       paperOverride !== 'document' && !printer.papers.includes(paperOverride)
         ? 'document'
@@ -301,7 +300,9 @@ export function parsePageRange(
       push(Number(match[1]), token);
       continue;
     }
-    errors.push(`"${rawToken.trim()}" is not a page, range or section page (try 1,3,5-12 or p1s2).`);
+    errors.push(
+      `"${rawToken.trim()}" is not a page, range or section page (try 1,3,5-12 or p1s2).`,
+    );
   }
   if (!spec.trim()) errors.push('Enter a page range, for example 1,3,5-12 or p1s2.');
   return { pages, errors, warnings };
@@ -442,7 +443,9 @@ export function planPrintJob(rawSettings: unknown, info: PrintDocInfo): PrintJob
       ? 100
       : scaleToPaperPercent(documentPaper, settings.scaleToPaper);
   if (settings.booklet && settings.duplex === 'one-sided') {
-    warnings.push('Booklet printing needs duplex; sheets are planned front/back for manual flipping.');
+    warnings.push(
+      'Booklet printing needs duplex; sheets are planned front/back for manual flipping.',
+    );
   }
   if (settings.booklet && settings.pagesPerSheet !== 1) {
     warnings.push('Booklet imposition overrides pages-per-sheet (2 pages per side).');
@@ -463,7 +466,12 @@ export function planPrintJob(rawSettings: unknown, info: PrintDocInfo): PrintJob
     }
   } else {
     for (let start = 0; start < selected.length; start += settings.pagesPerSheet) {
-      sides.push(gridPlacements(selected.slice(start, start + settings.pagesPerSheet), settings.pagesPerSheet));
+      sides.push(
+        gridPlacements(
+          selected.slice(start, start + settings.pagesPerSheet),
+          settings.pagesPerSheet,
+        ),
+      );
     }
   }
 
@@ -485,7 +493,9 @@ export function planPrintJob(rawSettings: unknown, info: PrintDocInfo): PrintJob
   };
   if (settings.collate) {
     for (let copy = 1; copy <= settings.copies; copy += 1) {
-      sheetsPerCopy.forEach((_, index) => emit(copy, index));
+      sheetsPerCopy.forEach((_, index) => {
+        emit(copy, index);
+      });
     }
   } else {
     sheetsPerCopy.forEach((_, index) => {
@@ -574,7 +584,9 @@ export function printWhatContent(what: PrintWhat, data: PrintWhatData = {}): Pri
     }
     if (!lines.length) lines.push('(no AutoText entries)');
   } else if (what === 'key-assignments') {
-    for (const entry of [...(data.keyAssignments ?? [])].sort((a, b) => a.keys.localeCompare(b.keys))) {
+    for (const entry of [...(data.keyAssignments ?? [])].sort((a, b) =>
+      a.keys.localeCompare(b.keys),
+    )) {
       lines.push(`${entry.keys} — ${entry.command}`);
     }
     if (!lines.length) lines.push('(no key assignments)');

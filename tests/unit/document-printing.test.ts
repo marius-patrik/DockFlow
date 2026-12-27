@@ -7,10 +7,10 @@ import {
   planPrintJob,
   prepareDocForPrint,
   previewModel,
+  printingCatalogue,
   printRenderManifest,
   printToPdfOptions,
   printWhatContent,
-  printingCatalogue,
   scaleToPaperPercent,
 } from '../../src/lib/document/printing';
 
@@ -42,7 +42,11 @@ describe('parsePageRange', () => {
 
 describe('normalizePrintSettings', () => {
   test('clamps against printer capabilities', () => {
-    const pdf = normalizePrintSettings({ printerId: 'print-to-pdf', copies: 50, sourceRest: 'tray-1' });
+    const pdf = normalizePrintSettings({
+      printerId: 'print-to-pdf',
+      copies: 50,
+      sourceRest: 'tray-1',
+    });
     expect(pdf.copies).toBe(1);
     expect(pdf.sourceRest).toBe('auto');
     const junk = normalizePrintSettings({ copies: -3, pagesPerSheet: 3, duplex: 'sideways' });
@@ -121,10 +125,7 @@ describe('booklet', () => {
     ]);
   });
   test('sheets per booklet splits signatures; duplex warning', () => {
-    const plan = planPrintJob(
-      { booklet: true, sheetsPerBooklet: 1 },
-      { pageCount: 8 },
-    );
+    const plan = planPrintJob({ booklet: true, sheetsPerBooklet: 1 }, { pageCount: 8 });
     expect(plan.summary.sheets).toBe(2);
     expect(plan.warnings.some((w) => w.includes('duplex'))).toBe(true);
     expect(plan.sheets[0].front.placements.map((p) => p.page)).toEqual([4, 1]);
@@ -135,9 +136,9 @@ describe('booklet', () => {
 
 describe('printWhatContent', () => {
   test('all listings', () => {
-    expect(printWhatContent('properties', { properties: { Title: 'T', Author: '' } }).lines).toEqual([
-      'Title: T',
-    ]);
+    expect(
+      printWhatContent('properties', { properties: { Title: 'T', Author: '' } }).lines,
+    ).toEqual(['Title: T']);
     const changes = printWhatContent('tracked-changes', {
       revisions: [{ kind: 'insert', author: 'Patrik', createdAt: 0, text: 'hi' }],
       comments: [{ author: 'A', body: 'note', quote: 'q', resolved: false }],
@@ -147,12 +148,13 @@ describe('printWhatContent', () => {
     expect(
       printWhatContent('styles', { styles: [{ name: 'Normal', kind: 'paragraph' }] }).lines,
     ).toEqual(['Normal (paragraph)']);
-    expect(printWhatContent('autotext', { autoText: [{ name: 'sig', text: 'Bye' }] }).lines).toEqual([
-      'sig: Bye',
-    ]);
     expect(
-      printWhatContent('key-assignments', { keyAssignments: [{ keys: 'Ctrl+P', command: 'Print' }] })
-        .lines,
+      printWhatContent('autotext', { autoText: [{ name: 'sig', text: 'Bye' }] }).lines,
+    ).toEqual(['sig: Bye']);
+    expect(
+      printWhatContent('key-assignments', {
+        keyAssignments: [{ keys: 'Ctrl+P', command: 'Print' }],
+      }).lines,
     ).toEqual(['Ctrl+P — Print']);
     expect(printWhatContent('styles').lines[0]).toContain('no styles');
   });
@@ -164,7 +166,13 @@ describe('printWhatContent', () => {
         {
           type: 'paragraph',
           attrs: { styleName: 'Quote' },
-          content: [{ type: 'text', text: 'x', marks: [{ type: 'bold', attrs: { characterStyle: 'Emphasis' } }] }],
+          content: [
+            {
+              type: 'text',
+              text: 'x',
+              marks: [{ type: 'bold', attrs: { characterStyle: 'Emphasis' } }],
+            },
+          ],
         },
       ],
     };
