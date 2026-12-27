@@ -1,6 +1,20 @@
 # Video Player (VLC Parity) — Plan + Contract
 
-Status: **slice 13 implemented** (playlist & queue §11 + chapters/
+Status: **slice 14 implemented** (library views §12 remainder +
+metadata §13: movies/shows/music-videos/other classification,
+season grouping with missing episodes, collections, duplicate
+detection, grid/list browse with genre/year/rating/watched/
+resolution filters, embedded + folder poster art, cached server
+thumbnails, media-information readout over a rich probe
+(profile/level/pixFmt/bit depth/colour/HDR/layout/sample rate/
+stream bitrate/attachments), tag write-back, cover/attachment
+extract, SHA-256 verify, library JSON export/import + rebuild,
+playback-statistics engine; `video.libraryViews/Browse`,
+`posterArt`, `thumbnail`, `mediaInfo`, `editTags`,
+`extractAttachment`, `checksum`, `playbackStatistics`,
+`libraryExport/Import/Rebuild` auto-MCP; 181/474 parity. Fetched
+poster provider, MKV editions, live statistics readout pending).
+**slice 13 implemented** (playlist & queue §11 + chapters/
 bookmarks §14: virtualised playlist table with column sort/filter,
 drag-reorder, duplicates, dead-entry + duplicate clean, metadata
 edit, M3U/XSPF export + M3U/PLS/XSPF/ASX/WPL/CUE import, seeded

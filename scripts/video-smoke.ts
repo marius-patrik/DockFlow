@@ -15,6 +15,12 @@ import {
 } from '../src/lib/video-convert';
 import { DEFAULT_EFFECTS, normalizeEffects } from '../src/lib/video-display';
 import {
+  classifyLibraryView,
+  describeStream,
+  groupShows,
+  rankPosterCandidates,
+} from '../src/lib/video-metadata';
+import {
   buildClipArgs,
   parseCues,
   parseLoudnorm,
@@ -56,6 +62,7 @@ import {
 } from '../src/server/video';
 import { scanReplayGainFile } from '../src/server/video-audio';
 import { extractDiscTitle, inspectDisc, startCapture } from '../src/server/video-disc';
+import { sha256File, thumbnailFor } from '../src/server/video-metadata';
 import { buildRelayArgs, startRelay, stopRelay } from '../src/server/video-network';
 import { resolveOpenTarget } from '../src/server/video-open';
 
@@ -1097,6 +1104,76 @@ check(
     'playlistImport' in videoRouter._def.procedures &&
     'queuePlan' in videoRouter._def.procedures &&
     'bookmarkExport' in videoRouter._def.procedures,
+);
+
+// Slice 14: library views + media metadata (rich probe, thumbnail
+// cache, checksum, poster ranking, procedure presence / auto-MCP).
+const richProbe = await probeFile(mkvPath);
+const richVideo = richProbe.streams.find((stream) => stream.kind === 'video');
+check(
+  'rich probe stream detail (profile/pixFmt/bitrate/sample rate)',
+  richVideo !== undefined &&
+    richVideo.pixFmt !== null &&
+    describeStream(richVideo).includes('640×360') &&
+    richProbe.streams.some((stream) => stream.kind === 'audio' && stream.sampleRate !== null),
+);
+const thumb = await thumbnailFor(mkvPath, richProbe.durationSec);
+const thumbAgain = await thumbnailFor(mkvPath, richProbe.durationSec);
+check('thumbnail generated then cached', !thumb.cached && thumbAgain.cached);
+const digest = await sha256File(mkvPath);
+check('sha256 checksum computed', /^[0-9a-f]{64}$/.test(digest));
+check(
+  'library views classify + group + poster ranking',
+  classifyLibraryView({
+    id: 1,
+    path: 'Shows/x.mkv',
+    title: 'Show',
+    kind: 'show',
+    year: null,
+    season: 1,
+    episode: 2,
+    durationSec: 1800,
+    sizeBytes: 1,
+    width: 1920,
+    height: 1080,
+    rating: 0,
+    watched: false,
+    favourite: false,
+    missing: false,
+    tags: {},
+  }) === 'shows' &&
+    groupShows([
+      {
+        id: 1,
+        path: 'a.mkv',
+        title: 'Show',
+        kind: 'show',
+        year: null,
+        season: 1,
+        episode: 2,
+        durationSec: 1,
+        sizeBytes: 1,
+        width: null,
+        height: null,
+        rating: 0,
+        watched: false,
+        favourite: false,
+        missing: false,
+        tags: {},
+      },
+    ])[0]?.seasons[0]?.missingEpisodes.join() === '1' &&
+    rankPosterCandidates('Dune.mkv', ['poster.jpg', 'Dune.png'])[0] === 'Dune.png',
+);
+check(
+  'metadata procedures present (auto-MCP)',
+  'libraryViews' in videoRouter._def.procedures &&
+    'libraryBrowse' in videoRouter._def.procedures &&
+    'mediaInfo' in videoRouter._def.procedures &&
+    'editTags' in videoRouter._def.procedures &&
+    'extractAttachment' in videoRouter._def.procedures &&
+    'checksum' in videoRouter._def.procedures &&
+    'libraryExport' in videoRouter._def.procedures &&
+    'libraryRebuild' in videoRouter._def.procedures,
 );
 
 await rm(openDir, { recursive: true, force: true });

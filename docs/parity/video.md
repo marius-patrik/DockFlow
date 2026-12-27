@@ -276,32 +276,32 @@
 ## 12. Media Library
 
 - [x] Library folders watched (server scan, incremental, watcher updates) (slice 3; M3U only for save/load, scan-on-demand for folders)
-- [ ] Library views: movies, shows (season/episode grouping), music videos, other
+- [x] Library views: movies, shows (season/episode grouping), music videos, other (slice 14)
 - [x] Filename parsing (title, year, SxxExx) + metadata tag merge (slice 3)
-- [ ] Cover/poster art: embedded, folder art, fetched (provider choice, §32)
-- [ ] Grid/list views, sort, filter (genre, year, rating, watched, resolution)
+- [ ] Cover/poster art: embedded, folder art, fetched (provider choice, §32) — partial slice 14: embedded attached-pic + folder-art ranking/preview; fetched provider art pending
+- [x] Grid/list views, sort, filter (genre, year, rating, watched, resolution) (slice 14)
 - [x] Full-text search across library metadata + filenames (slice 3)
 - [x] Watched/unwatched, rating (stars), favourite, play count, last played (slice 3)
-- [ ] Collections/sets grouping; duplicate detection (hash + duration)
+- [x] Collections/sets grouping; duplicate detection (hash + duration) (slice 14)
 - [x] Library statistics (count, total duration, storage, codecs) (slice 3)
 - [x] Missing-file handling: grey out, relink, purge (slice 3)
-- [ ] Library database export/import; rebuild from files
+- [x] Library database export/import; rebuild from files (slice 14)
 - [x] Per-library access control (host-access + account scoping) (slice 3)
-- [ ] Thumbnail generation for library items (server, cached, §32)
+- [x] Thumbnail generation for library items (server, cached, §32) (slice 14)
 
 ## 13. Metadata & Information
 
-- [ ] Media information dialog: container, duration, bitrates, sizes
-- [ ] Stream list: every video/audio/subtitle/attachment track detail
-- [ ] Codec details: profile/level, resolution, fps, chroma, bit depth, HDR
-- [ ] Audio details: channels, layout, sample rate, bitrate, language
-- [ ] Tags: title, artist, album, genre, year, comment, copyright, encoder
-- [ ] Chapters list with names/times; edition selection (MKV editions)
-- [ ] Statistics: frames decoded/dropped, bitrate graph, buffer health
+- [x] Media information dialog: container, duration, bitrates, sizes (slice 14)
+- [x] Stream list: every video/audio/subtitle/attachment track detail (slice 14)
+- [x] Codec details: profile/level, resolution, fps, chroma, bit depth, HDR (slice 14)
+- [x] Audio details: channels, layout, sample rate, bitrate, language (slice 14)
+- [x] Tags: title, artist, album, genre, year, comment, copyright, encoder (slice 14)
+- [ ] Chapters list with names/times; edition selection (MKV editions) — partial slice 14: chapters listed in media info; ffprobe does not expose MKV editions, selection pending
+- [ ] Statistics: frames decoded/dropped, bitrate graph, buffer health — partial slice 14: `video.playbackStatistics` engine + auto-MCP from player samples; live in-panel readout pending
 - [ ] Real-time input/bitrate readout (status contribution)
-- [ ] Edit metadata tags + write back to file (host-access gated, §20)
-- [ ] Cover art view/save; attached files list/extract (MKV attachments)
-- [ ] Hash/checksum of file; verify against known-good status
+- [x] Edit metadata tags + write back to file (host-access gated, §20) (slice 14)
+- [x] Cover art view/save; attached files list/extract (MKV attachments) (slice 14)
+- [x] Hash/checksum of file; verify against known-good status (slice 14)
 
 ## 14. Chapters, Bookmarks & Editions
 

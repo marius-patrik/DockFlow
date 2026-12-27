@@ -1617,3 +1617,19 @@ Older entries: `docs/maintenance-log-archive.md`.
   menu, chapter menu, bookmark file) + chapter-name timeline hover.
   Verified unit 8/8 + video-smoke all ok. 13 parity boxes flipped
   (168/474); chapter hotkeys/editions/manual skip markers pending.
+- 2026-12-27: Video slice 14 library views (§12 remainder) +
+  metadata (§13): pure `src/lib/video-metadata.ts` (view
+  classification, show/season grouping + missing episodes,
+  collections, duplicate detection hash/size/title, browse
+  filter/sort/facets, poster ranking, stream/tag formatting,
+  playback statistics, checksum verify, library export/import
+  validation), rich ffprobe stream detail (profile/level/pixFmt/
+  bit depth/colour/HDR/layout/sample rate/bitrate/attachments),
+  server `video.libraryViews/Browse`, `posterArt`, `thumbnail`
+  (cached), `mediaInfo`, `editTags` (remux write-back),
+  `extractAttachment`, `checksum`, `playbackStatistics`,
+  `libraryExport/Import/Rebuild` auto-MCP, Library views & media
+  info sidebar section. Verified unit 11/11 + video-smoke all ok
+  (rich probe, thumbnail cache, SHA-256). 13 parity boxes flipped
+  (181/474); fetched poster provider, MKV editions, live
+  statistics readout pending.
