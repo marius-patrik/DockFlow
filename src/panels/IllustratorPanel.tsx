@@ -12,6 +12,7 @@ import {
   buildEffectMenuItem,
   buildEnvelopeBlendRepeatMenuItems,
 } from '@/components/illustrator/effects-menus';
+import { PrepressPanel } from '@/components/illustrator/PrepressPanel';
 import { SymbolsPanel } from '@/components/illustrator/SymbolsPanel';
 import { TransparencyPanel } from '@/components/illustrator/TransparencyPanel';
 import { TypePanel } from '@/components/illustrator/TypePanel';
@@ -151,6 +152,7 @@ export function IllustratorPanel() {
     | 'symbols'
     | 'transparency'
     | 'effects'
+    | 'prepress'
   >('appearance');
   const [currentBrushId, setCurrentBrushId] = useState<string | null>('brush-calligraphic-6pt');
   const [currentSymbolId, setCurrentSymbolId] = useState<string | null>('symbol-star');
@@ -974,6 +976,11 @@ export function IllustratorPanel() {
                 onSelect: () => setSidebarTab('symbols'),
               },
               {
+                id: 'illustrator.prepress-panel',
+                label: 'Prepress / export panel',
+                onSelect: () => setSidebarTab('prepress'),
+              },
+              {
                 id: 'illustrator.transparency-panel',
                 label: 'Transparency panel',
                 shortcut: 'Shift+mod+F10',
@@ -1170,6 +1177,7 @@ export function IllustratorPanel() {
               ['symbols', 'Symbols'],
               ['transparency', 'Transparency'],
               ['effects', 'Effects'],
+              ['prepress', 'Prepress'],
             ] as const
           ).map(([id, label]) => (
             <button
@@ -1265,6 +1273,9 @@ export function IllustratorPanel() {
                 onWarpBrush={setWarpBrush}
                 onActivateTool={(nextTool) => setTool(nextTool)}
               />
+            )}
+            {sidebarTab === 'prepress' && (
+              <PrepressPanel doc={doc} onDoc={commit} onStatus={setStatus} />
             )}
             {sidebarTab === 'styles' && (
               <GraphicStylesPanel
