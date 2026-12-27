@@ -4797,3 +4797,10 @@ Older entries: `docs/maintenance-log-archive.md`.
   Interactive checks section, 5 new `image.*` auto-MCP (351 image
   tools), probes 14/14, unit 13/13 new. Compound boxes unchecked
   (616 open).
+
+- 2026-12-27: Vector slice 28 view system (§18): `view-system.ts`
+  rulers/grid/guides/pixel/zoom-hand-rotation-navigator/info/
+  perspective-define+presets+handles+in-plane, View panel tab,
+  canvas rulers/grid/trim/outline overlay, Shift+P/Ctrl+Shift+I,
+  illustrator.viewCatalogue/viewInfo/viewOp auto-MCP; parity
+  420→431 checked / 283 open; unit tests 11/11.

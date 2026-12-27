@@ -628,29 +628,29 @@
 
 ## 18. Perspective, Measurement & Dimension
 
-- [ ] Perspective Grid tool (Shift+P): show/hide grid (Ctrl+Shift+I) — slice 8 partial: show/hide + overlay in panel; Shift+P/Ctrl+Shift+I bindings pending
+- [x] Perspective Grid tool (Shift+P): show/hide grid (Ctrl+Shift+I) — slice 28: Shift+P + Ctrl+Shift+I toggle, View panel show/hide
 - [x] Perspective presets: one-point, two-point, three-point — slice 8: one/two/three-point presets, plane quads from vanishing points
-- [ ] Define Perspective Grid dialog: type, scale, viewing angle/distance, horizon height, grid colour/opacity, gridline spacing — slice 8 partial: type/spacing/horizon/plane controls; full dialog pending
+- [x] Define Perspective Grid dialog: type, scale, viewing angle/distance, horizon height, grid colour/opacity, gridline spacing — slice 28: View panel Define section, clamped validation
 - [x] Perspective planes: left/right/horizontal active plane switching (1/2/3 keys, plane widget) — slice 8: left/right/horizontal active plane select, active plane highlighted in overlay
-- [ ] Perspective Selection tool: move/scale objects in perspective plane — slice 8 partial: attach re-projects; in-plane move/scale pending
+- [x] Perspective Selection tool: move/scale objects in perspective plane — slice 28: in-plane move/scale engine + View panel + viewOp procedure
 - [x] Attach object to active plane; move plane to match object; release with perspective — slice 8: attachToPlane point-wise re-projection + perspectiveAttach procedure
 - [ ] Draw shapes/type directly in perspective with plane snapping
-- [ ] Perspective grid move/rotate vanishing points, horizon, grid extent handles
-- [ ] Save perspective grid as preset; lock grid / lock station point
+- [ ] Perspective grid move/rotate vanishing points, horizon, grid extent handles — slice 28 partial: handle-move engine + viewOp with lock/station-point rules; canvas drag handles pending
+- [x] Save perspective grid as preset; lock grid / lock station point — slice 28: named presets save/apply/delete, locks honoured by handle moves
 - [x] Measure tool: distance, angle, width/height readout; Shift constrain — slice 8: measurePoints + panel two-selection readout + measure procedure
-- [ ] Info panel: cursor X/Y, selection W/H, colour values under cursor, angle/distance while measuring — slice 8 partial: selection bounds/measure readout; cursor colour pending
+- [x] Info panel: cursor X/Y, selection W/H, colour values under cursor, angle/distance while measuring — slice 28: View panel Info (cursor/selection/colour under cursor) + viewInfo
 - [x] Dimension tools (technical drawing): linear, angular, radius dimension objects (live, editable text) — slice 8: linear/angular/radius live dimension groups regenerated from spec
 - [ ] Dimension style: extension lines, arrowheads, text position, precision, units — slice 8 partial: precision/units/text override in spec; style editor pending
-- [ ] Rulers: show/hide, unit change via context menu, origin drag/reset, artboard vs global — slice 8 partial: ruler prefs + origin in viewPrefs; ruler rendering pending
-- [ ] Guides: drag from ruler, smart guides, make/release guides, lock/clear guides, guide colour/style prefs — slice 8 partial: guide overlay + lock/colour prefs; drag-from-ruler pending
-- [ ] Grid: show/hide, snap to grid, gridline/subdivision/colour prefs, grids in back/front — slice 8 partial: grid/snap prefs in viewPrefs; canvas grid rendering pending
-- [ ] Snap to pixel, pixel preview mode, align new objects to pixel grid option
+- [ ] Rulers: show/hide, unit change via context menu, origin drag/reset, artboard vs global — slice 28 partial: ruler rendering + unit/global-artboard/origin numeric + reset in View panel; context-menu unit + origin drag pending
+- [x] Guides: drag from ruler, smart guides, make/release guides, lock/clear guides, guide colour/style prefs — slice 28: drag-from-ruler, make/release/clear, solid/dashed + colour
+- [x] Grid: show/hide, snap to grid, gridline/subdivision/colour prefs, grids in back/front — slice 28: canvas grid rendering, spacing/subdivisions/colour, in-front/back draw order
+- [x] Snap to pixel, pixel preview mode, align new objects to pixel grid option — slice 28: pixel preview rendering, align-new on creation, align selection
 - [ ] Overprint preview, separations preview entry points (§21)
-- [ ] Trim view (hide outside artboard artwork); presentation mode
-- [ ] Outline/GPU/CPU preview modes; preview on CPU fallback status
-- [ ] Zoom tool (Z): click, Alt-click out, drag marquee, scrubby zoom, animated zoom pref
-- [ ] Hand tool (H) pan; spacebar temporary hand; navigator panel thumbnail pan/zoom
-- [ ] View rotation: rotate canvas view (non-destructive) + reset
+- [x] Trim view (hide outside artboard artwork); presentation mode — slice 28: trim mask overlay, presentation hides tool rail + sidebar, Esc exits
+- [x] Outline/GPU/CPU preview modes; preview on CPU fallback status — slice 28: preview mode select, outline path overlay, GPU→CPU fallback status readout
+- [ ] Zoom tool (Z): click, Alt-click out, drag marquee, scrubby zoom, animated zoom pref — slice 28 partial: cursor-anchored wheel zoom, scrubby/animated prefs + engine (marquee/steps unit-tested), View panel zoom; Z tool gestures pending
+- [ ] Hand tool (H) pan; spacebar temporary hand; navigator panel thumbnail pan/zoom — slice 28 partial: navigator thumbnail with view rect + click-to-centre, pan engine; H/spacebar hand pending
+- [x] View rotation: rotate canvas view (non-destructive) + reset — slice 28: rotation control + reset, pointer mapping un-rotates
 - [ ] Multiple document views/windows of same document with independent zoom/scroll
 
 ## 19. Variables & Data-Driven Graphics

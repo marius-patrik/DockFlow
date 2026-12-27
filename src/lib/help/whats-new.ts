@@ -1090,4 +1090,10 @@ export const WHATS_NEW: WhatsNewEntry[] = [
     title: 'Vector Align: key object/artboard, distribute spacing, pixel grid, glyph bounds',
     surface: 'Vector panel',
   },
+  {
+    date: '2026-12-27',
+    title:
+      'Vector View: rulers, grid, guides, navigator, trim/presentation, outline preview, perspective presets',
+    surface: 'Vector panel',
+  },
 ];

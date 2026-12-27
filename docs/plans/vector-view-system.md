@@ -1,6 +1,6 @@
 # Vector View System — plan + contract (slice 28, parity §18)
 
-Status: building. No new dependencies, no profile special cases.
+Status: built slice 28 (431 checked / 283 open). No new dependencies, no profile special cases.
 
 ## Scope
 
