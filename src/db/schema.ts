@@ -1,4 +1,4 @@
-import { jsonb, pgTable, serial, text, timestamp } from 'drizzle-orm/pg-core';
+import { boolean, integer, jsonb, pgTable, serial, text, timestamp } from 'drizzle-orm/pg-core';
 import { user } from './auth-schema';
 
 /**
@@ -45,3 +45,25 @@ export const diagrams = pgTable('diagrams', {
 });
 
 export type Diagram = typeof diagrams.$inferSelect;
+
+/** Saved external database connections (Postgres/MySQL/SQLite), per user.
+ *  Passwords are AES-256-GCM encrypted server-side, never sent to clients. */
+export const dbConnections = pgTable('db_connections', {
+  id: serial('id').primaryKey(),
+  userId: text('user_id')
+    .notNull()
+    .references(() => user.id, { onDelete: 'cascade' }),
+  name: text('name').notNull(),
+  engine: text('engine').notNull(),
+  host: text('host'),
+  port: integer('port'),
+  database: text('database'),
+  username: text('username'),
+  passwordEncrypted: text('password_encrypted'),
+  ssl: boolean('ssl').notNull().default(false),
+  filePath: text('file_path'),
+  createdAt: timestamp('created_at', { withTimezone: true }).notNull().defaultNow(),
+  updatedAt: timestamp('updated_at', { withTimezone: true }).notNull().defaultNow(),
+});
+
+export type DbConnection = typeof dbConnections.$inferSelect;

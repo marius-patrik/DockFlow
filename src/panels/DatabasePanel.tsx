@@ -92,22 +92,70 @@ interface ColumnMeta {
   foreignKey: string | null;
 }
 
-const COLUMN_TYPES = [
-  'text',
-  'varchar',
-  'integer',
-  'bigint',
-  'boolean',
-  'timestamptz',
-  'date',
-  'numeric',
-  'uuid',
-  'jsonb',
-  'serial',
-  'bigserial',
-] as const;
+type Engine = 'postgres' | 'mysql' | 'sqlite';
 
-type ColumnType = (typeof COLUMN_TYPES)[number];
+const COLUMN_TYPES: Record<Engine, readonly string[]> = {
+  postgres: [
+    'text',
+    'varchar',
+    'integer',
+    'bigint',
+    'boolean',
+    'timestamptz',
+    'date',
+    'numeric',
+    'uuid',
+    'jsonb',
+    'serial',
+    'bigserial',
+  ],
+  mysql: [
+    'text',
+    'varchar',
+    'integer',
+    'bigint',
+    'boolean',
+    'datetime',
+    'date',
+    'decimal',
+    'json',
+    'serial',
+    'bigserial',
+  ],
+  sqlite: ['text', 'integer', 'real', 'blob', 'numeric', 'boolean', 'datetime', 'json', 'serial'],
+};
+
+type ColumnType =
+  | 'text'
+  | 'varchar'
+  | 'integer'
+  | 'bigint'
+  | 'boolean'
+  | 'timestamptz'
+  | 'datetime'
+  | 'date'
+  | 'numeric'
+  | 'decimal'
+  | 'real'
+  | 'blob'
+  | 'uuid'
+  | 'jsonb'
+  | 'json'
+  | 'serial'
+  | 'bigserial';
+
+interface SavedConnection {
+  id: number;
+  name: string;
+  engine: Engine;
+  host: string | null;
+  port: number | null;
+  database: string | null;
+  username: string | null;
+  hasPassword: boolean;
+  ssl: boolean;
+  filePath: string | null;
+}
 
 interface NewColumn {
   name: string;
@@ -178,6 +226,13 @@ export function DatabasePanel() {
   const trpc = useTRPC();
   const invalidate = useInvalidateDb();
 
+  const [connectionId, setConnectionId] = useState<number | null>(() => {
+    const stored = localStorage.getItem('dockflow-db-connection');
+    return stored ? Number(stored) || null : null;
+  });
+  const [connectionDialog, setConnectionDialog] = useState<
+    { mode: 'create' } | { mode: 'edit'; connection: SavedConnection } | null
+  >(null);
   const [schema, setSchema] = useState('public');
   const [table, setTable] = useState<string | null>(null);
   const [tableFilter, setTableFilter] = useState('');
@@ -186,11 +241,37 @@ export function DatabasePanel() {
   const [renameTarget, setRenameTarget] = useState<string | null>(null);
   const [renameValue, setRenameValue] = useState('');
 
-  const schemas = useQuery({ ...trpc.db.schemas.queryOptions(), enabled: Boolean(session) });
-  const tables = useQuery({
-    ...trpc.db.tables.queryOptions({ schema }),
+  const connections = useQuery({
+    ...trpc.db.connections.list.queryOptions(),
     enabled: Boolean(session),
   });
+  const savedConnections = (connections.data?.connections ?? []) as SavedConnection[];
+  const activeConnection = savedConnections.find((entry) => entry.id === connectionId) ?? null;
+  const engine: Engine = activeConnection?.engine ?? 'postgres';
+
+  const schemas = useQuery({
+    ...trpc.db.schemas.queryOptions({ connectionId }),
+    enabled: Boolean(session),
+  });
+  const tables = useQuery({
+    ...trpc.db.tables.queryOptions({ connectionId, schema }),
+    enabled: Boolean(session) && (schemas.data?.schemas.includes(schema) ?? false),
+  });
+
+  const switchConnection = (id: number | null) => {
+    setConnectionId(id);
+    if (id) localStorage.setItem('dockflow-db-connection', String(id));
+    else localStorage.removeItem('dockflow-db-connection');
+    setTable(null);
+    const next = savedConnections.find((entry) => entry.id === id);
+    setSchema(
+      next?.engine === 'sqlite'
+        ? 'main'
+        : next?.engine === 'mysql'
+          ? (next.database ?? '')
+          : 'public',
+    );
+  };
 
   const dropTable = useMutation(
     trpc.db.dropTable.mutationOptions({
@@ -230,6 +311,49 @@ export function DatabasePanel() {
     <div className="flex h-full bg-background">
       <aside className="flex w-56 shrink-0 flex-col border-r border-border">
         <div className="grid gap-2 p-2 pb-1">
+          <div className="flex items-center gap-1">
+            <Select
+              value={connectionId ? String(connectionId) : 'builtin'}
+              onValueChange={(value) =>
+                value && switchConnection(value === 'builtin' ? null : Number(value))
+              }
+            >
+              <SelectTrigger className="h-8 min-w-0 flex-1" title="Database connection">
+                <SelectValue placeholder="Dockflow (built-in)" />
+              </SelectTrigger>
+              <SelectContent>
+                <SelectItem value="builtin">Dockflow (built-in)</SelectItem>
+                {savedConnections.map((entry) => (
+                  <SelectItem key={entry.id} value={String(entry.id)}>
+                    {entry.name} · {entry.engine}
+                  </SelectItem>
+                ))}
+              </SelectContent>
+            </Select>
+            <Badge variant="secondary" className="shrink-0">
+              {engine}
+            </Badge>
+            <Button
+              size="icon"
+              variant="ghost"
+              className="size-8 shrink-0"
+              title="Add connection"
+              onClick={() => setConnectionDialog({ mode: 'create' })}
+            >
+              <Plus className="size-4" />
+            </Button>
+            {activeConnection ? (
+              <Button
+                size="icon"
+                variant="ghost"
+                className="size-8 shrink-0"
+                title="Edit connection"
+                onClick={() => setConnectionDialog({ mode: 'edit', connection: activeConnection })}
+              >
+                <Pencil className="size-4" />
+              </Button>
+            ) : null}
+          </div>
           <div className="flex items-center gap-2">
             <Database className="size-4 text-muted-foreground" />
             <Select
@@ -245,7 +369,7 @@ export function DatabasePanel() {
                 <SelectValue placeholder={schema} />
               </SelectTrigger>
               <SelectContent>
-                {(schemas.data?.schemas ?? ['public']).map((name) => (
+                {(schemas.data?.schemas ?? [schema]).map((name) => (
                   <SelectItem key={name} value={name}>
                     {name}
                   </SelectItem>
@@ -314,7 +438,8 @@ export function DatabasePanel() {
                         title: `Truncate ${entry.name}?`,
                         description: 'All rows will be deleted. This cannot be undone.',
                         actionLabel: 'Truncate',
-                        run: () => truncateTable.mutate({ schema, table: entry.name }),
+                        run: () =>
+                          truncateTable.mutate({ connectionId, schema, table: entry.name }),
                       })
                     }
                   >
@@ -328,7 +453,7 @@ export function DatabasePanel() {
                         description:
                           'The table and all its data will be permanently deleted. This cannot be undone.',
                         actionLabel: 'Drop table',
-                        run: () => dropTable.mutate({ schema, table: entry.name }),
+                        run: () => dropTable.mutate({ connectionId, schema, table: entry.name }),
                       })
                     }
                   >
@@ -355,7 +480,12 @@ export function DatabasePanel() {
           </div>
           <TabsContent value="rows" className="min-h-0 flex-1">
             {table ? (
-              <RowsTab key={`${schema}.${table}`} schema={schema} table={table} />
+              <RowsTab
+                key={`${connectionId}.${schema}.${table}`}
+                connectionId={connectionId}
+                schema={schema}
+                table={table}
+              />
             ) : (
               <PanelEmpty
                 icon={<Database className="size-6" />}
@@ -366,7 +496,13 @@ export function DatabasePanel() {
           </TabsContent>
           <TabsContent value="structure" className="min-h-0 flex-1">
             {table ? (
-              <StructureTab key={`${schema}.${table}`} schema={schema} table={table} />
+              <StructureTab
+                key={`${connectionId}.${schema}.${table}`}
+                connectionId={connectionId}
+                engine={engine}
+                schema={schema}
+                table={table}
+              />
             ) : (
               <PanelEmpty
                 icon={<Database className="size-6" />}
@@ -376,14 +512,32 @@ export function DatabasePanel() {
             )}
           </TabsContent>
           <TabsContent value="sql" className="min-h-0 flex-1">
-            <SqlTab />
+            <SqlTab connectionId={connectionId} engine={engine} />
           </TabsContent>
         </Tabs>
       </main>
 
+      {connectionDialog ? (
+        <ConnectionDialog
+          key={connectionDialog.mode === 'edit' ? connectionDialog.connection.id : 'new'}
+          initial={connectionDialog.mode === 'edit' ? connectionDialog.connection : null}
+          onClose={() => setConnectionDialog(null)}
+          onSaved={(id) => {
+            setConnectionDialog(null);
+            switchConnection(id);
+          }}
+          onDeleted={() => {
+            setConnectionDialog(null);
+            switchConnection(null);
+          }}
+        />
+      ) : null}
+
       <CreateTableDialog
         open={createOpen}
         onOpenChange={setCreateOpen}
+        connectionId={connectionId}
+        engine={engine}
         schema={schema}
         onCreated={(name) => setTable(name)}
       />
@@ -405,7 +559,12 @@ export function DatabasePanel() {
               disabled={!renameValue.trim() || renameTable.isPending}
               onClick={() =>
                 renameTarget &&
-                renameTable.mutate({ schema, table: renameTarget, newName: renameValue.trim() })
+                renameTable.mutate({
+                  connectionId,
+                  schema,
+                  table: renameTarget,
+                  newName: renameValue.trim(),
+                })
               }
             >
               Rename
@@ -449,7 +608,15 @@ function ConfirmDialog({
   );
 }
 
-function RowsTab({ schema, table }: { schema: string; table: string }) {
+function RowsTab({
+  connectionId,
+  schema,
+  table,
+}: {
+  connectionId: number | null;
+  schema: string;
+  table: string;
+}) {
   const trpc = useTRPC();
   const invalidate = useInvalidateDb();
   const [page, setPage] = useState(0);
@@ -464,9 +631,10 @@ function RowsTab({ schema, table }: { schema: string; table: string }) {
   );
   const [confirm, setConfirm] = useState<ConfirmState | null>(null);
 
-  const meta = useQuery(trpc.db.table.queryOptions({ schema, table }));
+  const meta = useQuery(trpc.db.table.queryOptions({ connectionId, schema, table }));
   const rowsQuery = useQuery(
     trpc.db.rows.queryOptions({
+      connectionId,
       schema,
       table,
       limit: pageSize,
@@ -498,6 +666,7 @@ function RowsTab({ schema, table }: { schema: string; table: string }) {
     const column = columnsMeta.find((entry) => entry.name === editing.column);
     if (!column) return;
     updateRow.mutate({
+      connectionId,
       schema,
       table,
       pk: pkOf(editing.row),
@@ -609,7 +778,8 @@ function RowsTab({ schema, table }: { schema: string; table: string }) {
                     .map((name) => `${name} = ${formatValue(row.original[name])}`)
                     .join(', ')}?`,
                   actionLabel: 'Delete',
-                  run: () => deleteRow.mutate({ schema, table, pk: pkOf(row.original) }),
+                  run: () =>
+                    deleteRow.mutate({ connectionId, schema, table, pk: pkOf(row.original) }),
                 })
               }
             >
@@ -753,6 +923,7 @@ function RowsTab({ schema, table }: { schema: string; table: string }) {
 
       {rowForm ? (
         <RowFormDialog
+          connectionId={connectionId}
           schema={schema}
           table={table}
           columns={columnsMeta}
@@ -766,12 +937,14 @@ function RowsTab({ schema, table }: { schema: string; table: string }) {
 }
 
 function RowFormDialog({
+  connectionId,
   schema,
   table,
   columns,
   initial,
   onClose,
 }: {
+  connectionId: number | null;
   schema: string;
   table: string;
   columns: ColumnMeta[];
@@ -823,9 +996,15 @@ function RowFormDialog({
       const pk = Object.fromEntries(
         columns.filter((c) => c.primaryKey).map((c) => [c.name, initial[c.name]]),
       );
-      updateRow.mutate({ schema, table, pk, values });
+      updateRow.mutate({
+        connectionId,
+        schema,
+        table,
+        pk,
+        values,
+      });
     } else {
-      insertRow.mutate({ schema, table, values });
+      insertRow.mutate({ connectionId, schema, table, values });
     }
   };
 
@@ -923,10 +1102,20 @@ function RowFormDialog({
   );
 }
 
-function StructureTab({ schema, table }: { schema: string; table: string }) {
+function StructureTab({
+  connectionId,
+  engine,
+  schema,
+  table,
+}: {
+  connectionId: number | null;
+  engine: Engine;
+  schema: string;
+  table: string;
+}) {
   const trpc = useTRPC();
   const invalidate = useInvalidateDb();
-  const meta = useQuery(trpc.db.table.queryOptions({ schema, table }));
+  const meta = useQuery(trpc.db.table.queryOptions({ connectionId, schema, table }));
   const [addOpen, setAddOpen] = useState(false);
   const [newColumn, setNewColumn] = useState<NewColumn>({
     name: '',
@@ -1035,7 +1224,8 @@ function StructureTab({ schema, table }: { schema: string; table: string }) {
                         title: `Drop column ${column.name}?`,
                         description: 'The column and its data will be permanently deleted.',
                         actionLabel: 'Drop column',
-                        run: () => dropColumn.mutate({ schema, table, column: column.name }),
+                        run: () =>
+                          dropColumn.mutate({ connectionId, schema, table, column: column.name }),
                       })
                     }
                   >
@@ -1072,7 +1262,7 @@ function StructureTab({ schema, table }: { schema: string; table: string }) {
               To {schema}.{table}
             </DialogDescription>
           </DialogHeader>
-          <ColumnFields value={newColumn} onChange={setNewColumn} />
+          <ColumnFields engine={engine} value={newColumn} onChange={setNewColumn} />
           <DialogFooter>
             <Button variant="ghost" onClick={() => setAddOpen(false)}>
               Cancel
@@ -1081,6 +1271,7 @@ function StructureTab({ schema, table }: { schema: string; table: string }) {
               disabled={!newColumn.name.trim() || addColumn.isPending}
               onClick={() =>
                 addColumn.mutate({
+                  connectionId,
                   schema,
                   table,
                   column: { ...newColumn, name: newColumn.name.trim() },
@@ -1109,6 +1300,7 @@ function StructureTab({ schema, table }: { schema: string; table: string }) {
               onClick={() =>
                 renameTarget &&
                 renameColumn.mutate({
+                  connectionId,
                   schema,
                   table,
                   column: renameTarget,
@@ -1128,10 +1320,12 @@ function StructureTab({ schema, table }: { schema: string; table: string }) {
 }
 
 function ColumnFields({
+  engine,
   value,
   onChange,
   showPrimaryKey = true,
 }: {
+  engine: Engine;
   value: NewColumn;
   onChange: (next: NewColumn) => void;
   showPrimaryKey?: boolean;
@@ -1157,7 +1351,7 @@ function ColumnFields({
             <SelectValue placeholder={value.type} />
           </SelectTrigger>
           <SelectContent>
-            {COLUMN_TYPES.map((type) => (
+            {COLUMN_TYPES[engine].map((type) => (
               <SelectItem key={type} value={type}>
                 {type}
               </SelectItem>
@@ -1199,11 +1393,15 @@ function ColumnFields({
 function CreateTableDialog({
   open,
   onOpenChange,
+  connectionId,
+  engine,
   schema,
   onCreated,
 }: {
   open: boolean;
   onOpenChange: (open: boolean) => void;
+  connectionId: number | null;
+  engine: Engine;
   schema: string;
   onCreated: (name: string) => void;
 }) {
@@ -1211,7 +1409,13 @@ function CreateTableDialog({
   const invalidate = useInvalidateDb();
   const [name, setName] = useState('');
   const [columns, setColumns] = useState<NewColumn[]>([
-    { name: 'id', type: 'bigserial', nullable: false, primaryKey: true, default: '' },
+    {
+      name: 'id',
+      type: engine === 'sqlite' ? 'serial' : 'bigserial',
+      nullable: false,
+      primaryKey: true,
+      default: '',
+    },
     { name: '', type: 'text', nullable: true, primaryKey: false, default: '' },
   ]);
 
@@ -1262,6 +1466,7 @@ function CreateTableDialog({
                 </Button>
               </div>
               <ColumnFields
+                engine={engine}
                 value={column}
                 onChange={(next) =>
                   setColumns(columns.map((entry, i) => (i === index ? next : entry)))
@@ -1292,6 +1497,7 @@ function CreateTableDialog({
             }
             onClick={() =>
               createTable.mutate({
+                connectionId,
                 schema,
                 name: name.trim(),
                 columns: columns.map((column) => ({ ...column, name: column.name.trim() })),
@@ -1314,11 +1520,13 @@ interface QueryResult {
   durationMs: number;
 }
 
-function SqlTab() {
+function SqlTab({ connectionId, engine }: { connectionId: number | null; engine: Engine }) {
   const trpc = useTRPC();
   const invalidate = useInvalidateDb();
   const [sql, setSql] = useState(
-    "select table_name from information_schema.tables where table_schema = 'public';",
+    engine === 'sqlite'
+      ? "select name from sqlite_master where type = 'table';"
+      : "select table_name from information_schema.tables where table_schema = 'public';",
   );
   const [readOnly, setReadOnly] = useState(true);
   const [result, setResult] = useState<QueryResult | null>(null);
@@ -1339,7 +1547,7 @@ function SqlTab() {
   );
 
   const run = () => {
-    if (sql.trim()) runQuery.mutate({ sql, readOnly });
+    if (sql.trim()) runQuery.mutate({ connectionId, sql, readOnly });
   };
 
   const columns = useMemo<LegacyColumnDef<Row>[]>(
@@ -1455,5 +1663,217 @@ function SqlTab() {
         )}
       </div>
     </div>
+  );
+}
+
+function ConnectionDialog({
+  initial,
+  onClose,
+  onSaved,
+  onDeleted,
+}: {
+  initial: SavedConnection | null;
+  onClose: () => void;
+  onSaved: (id: number) => void;
+  onDeleted: () => void;
+}) {
+  const trpc = useTRPC();
+  const invalidate = useInvalidateDb();
+  const [name, setName] = useState(initial?.name ?? '');
+  const [engine, setEngine] = useState<Engine>(initial?.engine ?? 'postgres');
+  const [host, setHost] = useState(initial?.host ?? '127.0.0.1');
+  const [port, setPort] = useState(
+    String(initial?.port ?? (initial?.engine === 'mysql' ? 3306 : 5432)),
+  );
+  const [database, setDatabase] = useState(initial?.database ?? '');
+  const [username, setUsername] = useState(initial?.username ?? '');
+  const [password, setPassword] = useState('');
+  const [ssl, setSsl] = useState(initial?.ssl ?? false);
+  const [filePath, setFilePath] = useState(initial?.filePath ?? 'app.db');
+  const [testResult, setTestResult] = useState<string | null>(null);
+
+  const draft = {
+    name: name.trim() || 'Untitled',
+    engine,
+    host: engine === 'sqlite' ? null : host.trim() || null,
+    port: engine === 'sqlite' ? null : Number(port) || null,
+    database: engine === 'sqlite' ? null : database.trim() || null,
+    username: engine === 'sqlite' ? null : username.trim() || null,
+    password: password || null,
+    ssl,
+    filePath: engine === 'sqlite' ? filePath.trim() || null : null,
+  };
+
+  const create = useMutation(
+    trpc.db.connections.create.mutationOptions({
+      onSuccess: async (data) => {
+        toast.add({ title: 'Connection saved' });
+        await invalidate();
+        onSaved(data.connection.id);
+      },
+      onError: (error) => toast.add({ title: 'Save failed', description: error.message }),
+    }),
+  );
+  const update = useMutation(
+    trpc.db.connections.update.mutationOptions({
+      onSuccess: async (data) => {
+        toast.add({ title: 'Connection saved' });
+        await invalidate();
+        onSaved(data.connection.id);
+      },
+      onError: (error) => toast.add({ title: 'Save failed', description: error.message }),
+    }),
+  );
+  const remove = useMutation(
+    trpc.db.connections.delete.mutationOptions({
+      onSuccess: async () => {
+        toast.add({ title: 'Connection deleted' });
+        await invalidate();
+        onDeleted();
+      },
+      onError: (error) => toast.add({ title: 'Delete failed', description: error.message }),
+    }),
+  );
+  const test = useMutation(
+    trpc.db.connections.test.mutationOptions({
+      onSuccess: (data) => setTestResult(`Connected in ${data.durationMs}ms`),
+      onError: (error) => setTestResult(`Failed: ${error.message}`),
+    }),
+  );
+
+  const busy = create.isPending || update.isPending || remove.isPending;
+
+  return (
+    <Dialog open onOpenChange={(open) => !open && onClose()}>
+      <DialogContent className="max-h-[85vh] overflow-y-auto sm:max-w-md">
+        <DialogHeader>
+          <DialogTitle>{initial ? 'Edit connection' : 'Add connection'}</DialogTitle>
+          <DialogDescription>
+            Passwords are encrypted server-side and never sent back to the browser. SQLite files
+            live in the project data/ directory.
+          </DialogDescription>
+        </DialogHeader>
+        <div className="grid gap-3">
+          <div className="grid gap-1">
+            <Label>Name</Label>
+            <Input
+              value={name}
+              onChange={(event) => setName(event.target.value)}
+              placeholder="Production"
+            />
+          </div>
+          <div className="grid gap-1">
+            <Label>Engine</Label>
+            <Select
+              value={engine}
+              onValueChange={(value) => {
+                if (!value) return;
+                const next = value as Engine;
+                setEngine(next);
+                if (next === 'mysql' && port === '5432') setPort('3306');
+                if (next === 'postgres' && port === '3306') setPort('5432');
+              }}
+            >
+              <SelectTrigger className="h-8">
+                <SelectValue placeholder={engine} />
+              </SelectTrigger>
+              <SelectContent>
+                <SelectItem value="postgres">Postgres</SelectItem>
+                <SelectItem value="mysql">MySQL / MariaDB</SelectItem>
+                <SelectItem value="sqlite">SQLite</SelectItem>
+              </SelectContent>
+            </Select>
+          </div>
+          {engine === 'sqlite' ? (
+            <div className="grid gap-1">
+              <Label>File (inside data/)</Label>
+              <Input
+                value={filePath}
+                onChange={(event) => setFilePath(event.target.value)}
+                className="font-mono text-xs"
+                placeholder="app.db"
+              />
+            </div>
+          ) : (
+            <>
+              <div className="grid grid-cols-[1fr_6rem] gap-2">
+                <div className="grid gap-1">
+                  <Label>Host</Label>
+                  <Input value={host} onChange={(event) => setHost(event.target.value)} />
+                </div>
+                <div className="grid gap-1">
+                  <Label>Port</Label>
+                  <Input
+                    value={port}
+                    onChange={(event) => setPort(event.target.value)}
+                    inputMode="numeric"
+                  />
+                </div>
+              </div>
+              <div className="grid gap-1">
+                <Label>Database</Label>
+                <Input value={database} onChange={(event) => setDatabase(event.target.value)} />
+              </div>
+              <div className="grid gap-1">
+                <Label>Username</Label>
+                <Input
+                  value={username}
+                  onChange={(event) => setUsername(event.target.value)}
+                  autoComplete="off"
+                />
+              </div>
+              <div className="grid gap-1">
+                <Label>
+                  Password{initial?.hasPassword ? ' (leave blank to keep current)' : ''}
+                </Label>
+                <Input
+                  type="password"
+                  value={password}
+                  onChange={(event) => setPassword(event.target.value)}
+                  autoComplete="new-password"
+                />
+              </div>
+              <span className="flex items-center gap-2 text-sm">
+                <Switch id="connection-ssl" checked={ssl} onCheckedChange={setSsl} />
+                <Label htmlFor="connection-ssl">SSL</Label>
+              </span>
+            </>
+          )}
+          {testResult ? <p className="text-sm text-muted-foreground">{testResult}</p> : null}
+        </div>
+        <DialogFooter className="flex-wrap gap-2">
+          {initial ? (
+            <Button
+              variant="destructive"
+              disabled={busy}
+              onClick={() => remove.mutate({ id: initial.id })}
+            >
+              <Trash2 className="size-4" /> Delete
+            </Button>
+          ) : null}
+          <Button
+            variant="outline"
+            disabled={test.isPending}
+            onClick={() => {
+              setTestResult(null);
+              test.mutate({ draft });
+            }}
+          >
+            {test.isPending ? 'Testing…' : 'Test connection'}
+          </Button>
+          <Button variant="ghost" onClick={onClose}>
+            Cancel
+          </Button>
+          <Button
+            disabled={busy || !name.trim()}
+            onClick={() =>
+              initial ? update.mutate({ ...draft, id: initial.id }) : create.mutate(draft)
+            }
+          >
+            Save
+          </Button>
+        </DialogFooter>
+      </DialogContent>
+    </Dialog>
   );
 }

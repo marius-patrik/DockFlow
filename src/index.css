@@ -5,6 +5,13 @@
 @import "@xterm/xterm/css/xterm.css";
 
 @custom-variant dark (&:is(.dark *));
+/* shadcn Base UI components style orientation via data-horizontal:/data-vertical:
+   variants, but Base UI sets data-orientation="horizontal|vertical" instead of
+   boolean data-horizontal/data-vertical attributes. Without these mappings the
+   variants compile to [data-horizontal] presence selectors that never match
+   (giant full-height tab triggers, broken separators/sliders/scrollbars). */
+@custom-variant data-horizontal (&:is([data-horizontal], [data-orientation="horizontal"]));
+@custom-variant data-vertical (&:is([data-vertical], [data-orientation="vertical"]));
 
 @theme inline {
   --color-background: var(--background);
