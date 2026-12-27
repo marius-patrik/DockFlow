@@ -43,6 +43,11 @@ import type { ImportedTheme } from '@/lib/theme-import/imported-theme';
 import { parseItermColors } from '@/lib/theme-import/parse-iterm-colors';
 import { parseWindowsTerminalScheme } from '@/lib/theme-import/parse-windows-terminal-scheme';
 import { parseWindowsTheme } from '@/lib/theme-import/parse-windows-theme';
+import { migrateThemeVars } from '@/lib/migrate-theme-vars';
+import chatgptColor from '../../profiles/chatgpt/color.json';
+import chatgptContextMenu from '../../profiles/chatgpt/context-menu.json';
+import chatgptFileIcons from '../../profiles/chatgpt/file-icons.json';
+import chatgptLayout from '../../profiles/chatgpt/layout.json';
 import chatgptManifest from '../../profiles/chatgpt/profile.json';
 import claudeManifest from '../../profiles/claude/profile.json';
 import dockflowColor from '../../profiles/dockflow/color.json';
@@ -678,10 +683,10 @@ function mergeLayerSettings(
       const merged: Record<string, unknown> = { ...current };
       for (const mode of ['dark', 'light'] as const) {
         if (isRecord(value[mode])) {
-          merged[mode] = {
+          merged[mode] = migrateThemeVars({
             ...(isRecord(current[mode]) ? current[mode] : {}),
-            ...value[mode],
-          };
+            ...(value[mode] as Record<string, string>),
+          });
         }
       }
       if (typeof value.preset === 'string') merged.preset = value.preset;

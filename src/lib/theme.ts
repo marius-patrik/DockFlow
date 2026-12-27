@@ -8,6 +8,7 @@
  */
 
 import { normalizeCssColor } from '@/lib/color/normalize-css-color';
+import { migrateThemeVars } from '@/lib/migrate-theme-vars';
 
 export type ThemeVarType = 'color' | 'length' | 'number' | 'font' | 'shadow' | 'text';
 
@@ -954,26 +955,11 @@ export const THEME_VARIABLES: ThemeVariable[] = [
   ),
   color(
     'Window controls',
-    'window-control-foreground',
-    'Glyph (legacy alias)',
-    'var(--foreground)',
-    'var(--foreground)',
-  ),
-  color(
-    'Window controls',
     'window-control-disabled',
     'Disabled disc',
     'var(--muted)',
     'var(--muted)',
   ),
-  color(
-    'Window controls',
-    'window-control-hover-background',
-    'Hover (legacy alias)',
-    'var(--shell-accent)',
-    'var(--shell-accent)',
-  ),
-  length('Window controls', 'window-control-size', 'Disc size (legacy alias)', '12px', 8, 24, 1),
   length('Window controls', 'window-control-gap', 'Disc gap', '8px', 0, 24, 1),
   length('Window controls', 'window-control-cluster-gap', 'Cluster gap', '0px', 0, 24, 1),
   {
@@ -1040,8 +1026,8 @@ export const THEME_VARIABLES: ThemeVariable[] = [
     'Window controls',
     'window-control-close-hover-foreground',
     'Close hover glyph',
-    'var(--window-control-foreground)',
-    'var(--window-control-foreground)',
+    'var(--window-control-glyph-foreground)',
+    'var(--window-control-glyph-foreground)',
   ),
   {
     group: 'Window controls',
@@ -1066,8 +1052,8 @@ export const THEME_VARIABLES: ThemeVariable[] = [
     'Window controls',
     'window-control-glyph-foreground',
     'Glyph colour',
-    'var(--window-control-foreground)',
-    'var(--window-control-foreground)',
+    'var(--foreground)',
+    'var(--foreground)',
   ),
   {
     group: 'Window controls',
@@ -2682,11 +2668,13 @@ export function parseThemeOverrides(raw: unknown): ThemeOverrides {
   const candidate = raw as Partial<ThemeOverrides>;
   const clean = (value: unknown): Record<string, string> => {
     if (!value || typeof value !== 'object') return {};
-    return Object.fromEntries(
-      Object.entries(value as Record<string, unknown>).filter(
-        ([key, entry]) => key.startsWith('--') && typeof entry === 'string',
-      ),
-    ) as Record<string, string>;
+    return migrateThemeVars(
+      Object.fromEntries(
+        Object.entries(value as Record<string, unknown>).filter(
+          ([key, entry]) => key.startsWith('--') && typeof entry === 'string',
+        ),
+      ) as Record<string, string>,
+    );
   };
   return {
     preset: typeof candidate.preset === 'string' ? candidate.preset : undefined,

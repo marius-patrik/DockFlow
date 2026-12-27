@@ -75,6 +75,34 @@ function rgbaToOklab(color: Rgba): number[] {
     Math.cbrt(0.2119034982 * r + 0.6806995451 * g + 0.1073969566 * b),
     Math.cbrt(0.0883024619 * r + 0.2817188376 * g + 0.6299787005 * b),
   ];
+/** Split on commas that are not nested inside parentheses. */
+function splitTopLevel(text: string): string[] {
+  const parts: string[] = [];
+  let depth = 0;
+  let start = 0;
+  for (let i = 0; i < text.length; i++) {
+    if (text[i] === '(') depth++;
+    else if (text[i] === ')') depth--;
+    else if (text[i] === ',' && depth === 0) {
+      parts.push(text.slice(start, i).trim());
+      start = i + 1;
+    }
+  }
+  parts.push(text.slice(start).trim());
+  return parts;
+}
+
+/** RGBA -> OKLab triple (inverse of oklabToRgba). */
+function rgbaToOklab({ r, g, b }: Rgba): [number, number, number] {
+  const linear = [r, g, b].map((channel) => {
+    const srgb = channel / 255;
+    return srgb <= 0.04045 ? srgb / 12.92 : ((srgb + 0.055) / 1.055) ** 2.4;
+  });
+  const lms = [
+    0.4122214708 * linear[0] + 0.5363325363 * linear[1] + 0.0514459929 * linear[2],
+    0.2119034982 * linear[0] + 0.6806995451 * linear[1] + 0.1073969566 * linear[2],
+    0.0883024619 * linear[0] + 0.2817188376 * linear[1] + 0.6299787005 * linear[2],
+  ].map((value) => Math.cbrt(value));
   return [
     0.2104542553 * lms[0] + 0.793617785 * lms[1] - 0.0040720468 * lms[2],
     1.9779984951 * lms[0] - 2.428592205 * lms[1] + 0.4505937099 * lms[2],
@@ -330,6 +358,91 @@ function parseColorMix(text: string): Rgba | null {
  * when authored as oklch/color-mix, so canvas consumers (Monaco, xterm)
  * depend on those forms parsing. Relative colour syntax and var()
  * chains are browser-resolved and return null here.
+/**
+ * color-mix(in <space>, <colour> [<pct>%], <colour> [<pct>%]) with
+ * srgb / srgb-linear / oklab / oklch interpolation, premultiplied
+ * alpha, and the spec's percentage normalisation (a sum under 100%
+ * scales alpha down). Hue interpolation in oklch is the shorter arc.
+ */
+function parseColorMix(text: string): Rgba | null {
+  const inner = text.match(/^color-mix\((.*)\)$/s)?.[1];
+  if (!inner) return null;
+  const parts = splitTopLevel(inner);
+  if (parts.length !== 3) return null;
+  const space = parts[0].match(/^in\s+(srgb|srgb-linear|oklab|oklch)$/)?.[1];
+  if (!space) return null;
+  const stops = parts.slice(1).map((part) => {
+    const match = part.match(/^(.*?)\s+([\d.]+)%$/s);
+    const colour = parseCssColor(match ? match[1] : part);
+    return colour ? { colour, pct: match ? Number(match[2]) : null } : null;
+  });
+  if (!stops[0] || !stops[1]) return null;
+  let [p1, p2] = [stops[0].pct, stops[1].pct];
+  if (p1 === null && p2 === null) [p1, p2] = [50, 50];
+  else if (p1 === null) p1 = 100 - (p2 as number);
+  else if (p2 === null) p2 = 100 - p1;
+  const sum = p1 + p2;
+  if (sum <= 0) return null;
+  const alphaScale = sum < 100 ? sum / 100 : 1;
+  const w1 = p1 / sum;
+  const w2 = p2 / sum;
+  const [c1, c2] = [stops[0].colour, stops[1].colour];
+  const alpha = (c1.a * w1 + c2.a * w2) * alphaScale;
+  // Premultiply by each colour's own alpha, un-premultiply by the mix.
+  const premix = (v1: number, v2: number) =>
+    alpha > 0 ? (v1 * c1.a * w1 + v2 * c2.a * w2) / (alpha / alphaScale) : 0;
+  if (space === 'srgb') {
+    return {
+      r: clampToByte(premix(c1.r, c2.r)),
+      g: clampToByte(premix(c1.g, c2.g)),
+      b: clampToByte(premix(c1.b, c2.b)),
+      a: alpha,
+    };
+  }
+  if (space === 'srgb-linear') {
+    const toLinear = (v: number) => {
+      const srgb = v / 255;
+      return srgb <= 0.04045 ? srgb / 12.92 : ((srgb + 0.055) / 1.055) ** 2.4;
+    };
+    return linearToRgba(
+      [
+        premix(toLinear(c1.r), toLinear(c2.r)),
+        premix(toLinear(c1.g), toLinear(c2.g)),
+        premix(toLinear(c1.b), toLinear(c2.b)),
+      ],
+      alpha,
+    );
+  }
+  const lab1 = rgbaToOklab(c1);
+  const lab2 = rgbaToOklab(c2);
+  if (space === 'oklab') {
+    return oklabToRgba(
+      premix(lab1[0], lab2[0]),
+      premix(lab1[1], lab2[1]),
+      premix(lab1[2], lab2[2]),
+      alpha,
+    );
+  }
+  const polar = (lab: [number, number, number]) =>
+    [lab[0], Math.hypot(lab[1], lab[2]), Math.atan2(lab[2], lab[1])] as const;
+  const [l1, ch1, h1] = polar(lab1);
+  const [l2, ch2, h2] = polar(lab2);
+  let hueDelta = h2 - h1;
+  if (hueDelta > Math.PI) hueDelta -= 2 * Math.PI;
+  if (hueDelta < -Math.PI) hueDelta += 2 * Math.PI;
+  const hueWeight = alpha > 0 ? (c2.a * w2) / (alpha / alphaScale) : 0;
+  const hue = h1 + hueDelta * hueWeight;
+  const lightness = premix(l1, l2);
+  const chroma = premix(ch1, ch2);
+  return oklabToRgba(lightness, chroma * Math.cos(hue), chroma * Math.sin(hue), alpha);
+}
+
+/**
+ * Parse hex / rgb(a) / hsl(a) / oklch / oklab / lab / lch / color() /
+ * color-mix() / named CSS colours to RGBA, so a colour var accepts the
+ * same formats in canvas consumers (Monaco, xterm, Mermaid) as in CSS.
+ * Computed custom properties come back from Chrome as lab()/color()
+ * even when authored as oklch/color-mix, so those forms parse too.
  */
 export function parseCssColor(value: string): Rgba | null {
   const text = value.trim().toLowerCase();
@@ -441,5 +554,37 @@ export function parseCssColor(value: string): Rgba | null {
       a: parseAlpha(colorFn[4]),
     };
   }
+  const hsl = text.match(
+    /^hsla?\(\s*(-?[\d.]+)(deg|rad|turn|grad)?[\s,]+([\d.]+)%[\s,]+([\d.]+)%(?:\s*[/,]\s*([\d.]+%?))?\s*\)$/,
+  );
+  if (hsl) {
+    const unitScale = { deg: 1, grad: 0.9, rad: 180 / Math.PI, turn: 360 } as const;
+    const hue =
+      (((Number(hsl[1]) * unitScale[(hsl[2] as keyof typeof unitScale) ?? 'deg']) % 360) + 360) %
+      360;
+    const saturation = Math.min(100, Math.max(0, Number(hsl[3]))) / 100;
+    const lightness = Math.min(100, Math.max(0, Number(hsl[4]))) / 100;
+    const chroma = (1 - Math.abs(2 * lightness - 1)) * saturation;
+    const x = chroma * (1 - Math.abs(((hue / 60) % 2) - 1));
+    const m = lightness - chroma / 2;
+    const sector = [
+      [chroma, x, 0],
+      [x, chroma, 0],
+      [0, chroma, x],
+      [0, x, chroma],
+      [x, 0, chroma],
+      [chroma, 0, x],
+    ][Math.floor(hue / 60) % 6];
+    return {
+      r: clampToByte((sector[0] + m) * 255),
+      g: clampToByte((sector[1] + m) * 255),
+      b: clampToByte((sector[2] + m) * 255),
+      a: parseAlpha(hsl[5]),
+    };
+  }
+  if (text.startsWith('color-mix(')) return parseColorMix(text);
+  const named = NAMED_CSS_COLORS[text];
+  if (named) return { r: named[0], g: named[1], b: named[2], a: 1 };
+  if (text === 'transparent') return { r: 0, g: 0, b: 0, a: 0 };
   return null;
 }

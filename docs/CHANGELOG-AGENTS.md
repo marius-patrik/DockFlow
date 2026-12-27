@@ -4189,3 +4189,12 @@ Older entries: `docs/maintenance-log-archive.md`.
   (contributions + keybindings hooks, canvas, thumbnail, local-deck
   load/persist extracted to `src/components/slide/*`); behaviour
   identical, Biome clean apart from carried length/complexity warnings.
+- 2026-12-27: Styling §A token foundations: theme-var rename
+  aliases (`THEME_VAR_ALIASES` + `migrateThemeVars` on read of saved
+  overrides and profile layers; current wins, alias dropped,
+  `var(--old)` rewritten) with the three legacy window-control vars
+  retired from registry/CSS/profiles; colour-format freedom in
+  `parseCssColor` (hsl, 148 named colours, color-mix in
+  srgb/srgb-linear/oklab/oklch). Unit tests 19/19 (aliases + colour),
+  theme-stack 28/28, drift baseline shrunk (disc-size). STYLING-ENGINE
+  173→175 done / 61 open on this branch.
