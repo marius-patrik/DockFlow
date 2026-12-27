@@ -798,6 +798,9 @@ export const WHATS_NEW: WhatsNewEntry[] = [
     title:
       'Advanced surfaces introduce themselves: shell layout, theme stack and context-menu editors explain what they do on first open',
     surface: 'Settings → Profiles / Context menu, shell layout edit',
+  },
+  {
+    date: '2026-12-27',
     title: 'Settings search speaks your words: try "dark", "taskbar" or "tmavý"',
     surface: 'Settings search',
   },
@@ -806,8 +809,14 @@ export const WHATS_NEW: WhatsNewEntry[] = [
     title:
       'Density per surface (chrome, lists, forms, chat) and a touch mode with 44px targets in Settings',
     surface: 'Settings → Appearance',
+  },
+  {
+    date: '2026-12-27',
     title: 'First-use coach marks point out the omnibar, toolbar, pinned apps and context menus',
     surface: 'Shell',
+  },
+  {
+    date: '2026-12-27',
     title: "What's new entries now open the changed surface directly",
     surface: "Help → What's new",
     target: { kind: 'help', section: 'whats-new' },
