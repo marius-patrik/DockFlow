@@ -48,7 +48,6 @@ import { meshOperatorInput } from './blender-mesh-operator-input';
 import { metaballProcedures } from './blender-metaball';
 import { metaballElementTypeInput, metaballInput } from './blender-metaball-input';
 import { sceneObjectProcedures } from './blender-scene-objects';
-import { sculptProcedures } from './blender-sculpt';
 import {
   cameraInput,
   emptyDisplayTypeInput,
@@ -58,6 +57,7 @@ import {
   speakerInput,
 } from './blender-scene-objects-input';
 import { loadObject, loadScene, saveDocument, toClient, uniqueName } from './blender-scene-store';
+import { sculptProcedures } from './blender-sculpt';
 import { surfaceProcedures } from './blender-surface';
 import { surfaceInput, surfacePresetInput } from './blender-surface-input';
 import { refreshAllTextMeshes, refreshTextMesh, textProcedures } from './blender-text';

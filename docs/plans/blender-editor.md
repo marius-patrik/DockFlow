@@ -1,6 +1,22 @@
 # Plan + contract: Blender-parity 3D editor panel
 
-Status: slice 13 implemented 2026-12-27 (volume + point cloud
+Status: slice 14 implemented 2026-12-27 (sculpt mode §6 core:
+22 brushes — draw/draw-sharp/clay/clay-strips/layer/inflate/blob/
+crease/smooth/flatten/fill/scrape/pinch/grab/snake-hook/thumb/
+nudge/rotate/slide-relax/mask/face-set/paint — over deterministic
+server strokes (spacing resample, falloff presets + custom curve,
+pressure, plane offset, autosmooth, XYZ mirror symmetry), per-vertex
+mask + paint colour and per-face face sets stored on the mesh and
+rendered as vertex colours, mask operators invert/clear/blur/
+sharpen/expand/contract, face sets by normals/random/expand/shrink,
+9 whole-mesh filters, voxel remesh (occupancy grid, manifold
+welded quads), dyntopo detail flood (edge splits in range,
+mask/colour interpolated); Sculpt mode in the panel mode menu with
+viewport stroke capture + brush ring and SculptProperties sidebar;
+`blender.sculptStroke/sculptFilter/sculptMaskOperator/
+sculptFaceSetOperator/sculptRemesh/sculptStatistics` auto-MCP.
+Sphere/cylinder primitive winding corrected to outward normals).
+Slice 13 implemented 2026-12-27 (volume + point cloud
 objects §5, completing the §5 object types: dense voxel domain with
 named float/vector/colour grids (density + temperature presets
 smoke/fog/cloud/empty, deterministic fbm cloud), clipping, step

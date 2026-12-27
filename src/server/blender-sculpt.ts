@@ -2,6 +2,7 @@ import { TRPCError } from '@trpc/server';
 import { z } from 'zod';
 import { meshStatistics } from '../lib/blender/mesh-operators';
 import { primitiveMesh } from '../lib/blender/primitive-mesh';
+import type { BlenderMesh, BlenderObject } from '../lib/blender/scene-types';
 import {
   applySculptFaceSetOperator,
   applySculptFilter,
@@ -16,7 +17,6 @@ import {
   sculptStatistics,
   voxelRemesh,
 } from '../lib/blender/sculpt';
-import type { BlenderMesh, BlenderObject } from '../lib/blender/scene-types';
 import { loadObject, saveDocument } from './blender-scene-store';
 import {
   sculptBrushInput,
@@ -84,11 +84,7 @@ export const sculptProcedures = {
     )
     .mutation(async ({ ctx, input }) =>
       mutateMesh(ctx.session.user.id, input.sceneId, input.objectId, (mesh) =>
-        applySculptStroke(
-          mesh,
-          input.brush as SculptBrush,
-          input.points as SculptDab[],
-        ),
+        applySculptStroke(mesh, input.brush as SculptBrush, input.points as SculptDab[]),
       ),
     ),
   sculptFilter: protectedProcedure
@@ -120,11 +116,7 @@ export const sculptProcedures = {
     )
     .mutation(async ({ ctx, input }) =>
       mutateMesh(ctx.session.user.id, input.sceneId, input.objectId, (mesh) =>
-        applySculptMaskOperator(
-          mesh,
-          input.operator as SculptMaskOperator,
-          input.iterations ?? 1,
-        ),
+        applySculptMaskOperator(mesh, input.operator as SculptMaskOperator, input.iterations ?? 1),
       ),
     ),
   sculptFaceSetOperator: protectedProcedure
@@ -151,9 +143,7 @@ export const sculptProcedures = {
         mode: z.enum(['voxel', 'dyntopo']),
         voxelSize: z.number().finite().min(0.001).max(10).optional(),
         detailSize: z.number().finite().min(0.001).max(10).optional(),
-        centre: z
-          .tuple([z.number().finite(), z.number().finite(), z.number().finite()])
-          .optional(),
+        centre: z.tuple([z.number().finite(), z.number().finite(), z.number().finite()]).optional(),
         radius: z.number().finite().min(0).max(1000).optional(),
       }),
     )

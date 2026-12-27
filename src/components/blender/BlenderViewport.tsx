@@ -16,7 +16,6 @@ import { normalizePointCloud } from '@/lib/blender/evaluate-point-cloud';
 import { evaluateSurfaceMesh } from '@/lib/blender/evaluate-surface';
 import { evaluateVolumeMesh } from '@/lib/blender/evaluate-volume';
 import { faceNormal, meshEdges } from '@/lib/blender/mesh-operators';
-import type { SculptDab } from '@/lib/blender/sculpt';
 import { primitiveMesh } from '@/lib/blender/primitive-mesh';
 import type {
   BlenderMesh,
@@ -24,6 +23,7 @@ import type {
   BlenderSceneDocument,
   Vec3,
 } from '@/lib/blender/scene-types';
+import type { SculptDab } from '@/lib/blender/sculpt';
 import { themeColorHex } from '@/lib/theme';
 import { sceneObjectHelper } from './scene-object-helpers';
 
@@ -109,11 +109,7 @@ function sculptVertexColor(mesh: BlenderMesh, vertex: number, faceIndex: number)
   const mask = data.mask[vertex] ?? 0;
   const tint = FACE_SET_TINTS[(data.faceSets[faceIndex] ?? 0) % FACE_SET_TINTS.length] as Vec3;
   const shade = 1 - mask * 0.75;
-  return [
-    paint[0] * tint[0] * shade,
-    paint[1] * tint[1] * shade,
-    paint[2] * tint[2] * shade,
-  ];
+  return [paint[0] * tint[0] * shade, paint[1] * tint[1] * shade, paint[2] * tint[2] * shade];
 }
 
 function meshGeometry(mesh: BlenderMesh, smooth: boolean): Three.BufferGeometry {
@@ -702,7 +698,8 @@ export function BlenderViewport(props: Props) {
       }
       if (gizmo) {
         gizmo.setMode(mode);
-        const target = !editing && !stateRef.current.sculptActive && selected ? nodes.get(selected) : undefined;
+        const target =
+          !editing && !stateRef.current.sculptActive && selected ? nodes.get(selected) : undefined;
         if (target) gizmo.attach(target);
         else gizmo.detach();
       }
@@ -725,7 +722,6 @@ export function BlenderViewport(props: Props) {
       attributes: true,
       attributeFilter: ['style', 'class'],
     });
-
 
     // Sculpt stroke capture + brush ring (slice 14).
     const ringGeometry = new Three.BufferGeometry().setFromPoints(

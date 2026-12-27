@@ -1,5 +1,5 @@
-import { cloneSculptMesh } from './sculpt';
 import type { BlenderMesh, Vec3 } from './scene-types';
+import { cloneSculptMesh } from './sculpt';
 
 /** Sculpt remeshing (slice 14): voxel remesh (occupancy grid,
  * exposed faces welded manifold) and dyntopo detail flood (split
@@ -89,12 +89,60 @@ export function voxelRemesh(mesh: BlenderMesh, voxelSize: number): BlenderMesh {
   };
   const faces: number[][] = [];
   const directions: Array<{ d: Vec3; quad: (x: number, y: number, z: number) => number[] }> = [
-    { d: [1, 0, 0], quad: (x, y, z) => [corner(x + 1, y, z), corner(x + 1, y + 1, z), corner(x + 1, y + 1, z + 1), corner(x + 1, y, z + 1)] },
-    { d: [-1, 0, 0], quad: (x, y, z) => [corner(x, y, z + 1), corner(x, y + 1, z + 1), corner(x, y + 1, z), corner(x, y, z)] },
-    { d: [0, 1, 0], quad: (x, y, z) => [corner(x, y + 1, z + 1), corner(x + 1, y + 1, z + 1), corner(x + 1, y + 1, z), corner(x, y + 1, z)] },
-    { d: [0, -1, 0], quad: (x, y, z) => [corner(x, y, z), corner(x + 1, y, z), corner(x + 1, y, z + 1), corner(x, y, z + 1)] },
-    { d: [0, 0, 1], quad: (x, y, z) => [corner(x, y, z + 1), corner(x + 1, y, z + 1), corner(x + 1, y + 1, z + 1), corner(x, y + 1, z + 1)] },
-    { d: [0, 0, -1], quad: (x, y, z) => [corner(x + 1, y, z), corner(x, y, z), corner(x, y + 1, z), corner(x + 1, y + 1, z)] },
+    {
+      d: [1, 0, 0],
+      quad: (x, y, z) => [
+        corner(x + 1, y, z),
+        corner(x + 1, y + 1, z),
+        corner(x + 1, y + 1, z + 1),
+        corner(x + 1, y, z + 1),
+      ],
+    },
+    {
+      d: [-1, 0, 0],
+      quad: (x, y, z) => [
+        corner(x, y, z + 1),
+        corner(x, y + 1, z + 1),
+        corner(x, y + 1, z),
+        corner(x, y, z),
+      ],
+    },
+    {
+      d: [0, 1, 0],
+      quad: (x, y, z) => [
+        corner(x, y + 1, z + 1),
+        corner(x + 1, y + 1, z + 1),
+        corner(x + 1, y + 1, z),
+        corner(x, y + 1, z),
+      ],
+    },
+    {
+      d: [0, -1, 0],
+      quad: (x, y, z) => [
+        corner(x, y, z),
+        corner(x + 1, y, z),
+        corner(x + 1, y, z + 1),
+        corner(x, y, z + 1),
+      ],
+    },
+    {
+      d: [0, 0, 1],
+      quad: (x, y, z) => [
+        corner(x, y, z + 1),
+        corner(x + 1, y, z + 1),
+        corner(x + 1, y + 1, z + 1),
+        corner(x, y + 1, z + 1),
+      ],
+    },
+    {
+      d: [0, 0, -1],
+      quad: (x, y, z) => [
+        corner(x + 1, y, z),
+        corner(x, y, z),
+        corner(x, y + 1, z),
+        corner(x + 1, y + 1, z),
+      ],
+    },
   ];
   for (const key of occupied) {
     const [x, y, z] = key.split(',').map(Number) as [number, number, number];
@@ -225,4 +273,3 @@ export function dynamicTopology(
   }
   return result;
 }
-

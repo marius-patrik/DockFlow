@@ -42,7 +42,6 @@ import type { PointCloudPreset } from '@/lib/blender/evaluate-point-cloud';
 import type { SurfacePreset } from '@/lib/blender/evaluate-surface';
 import type { VolumePreset } from '@/lib/blender/evaluate-volume';
 import { type MeshOperator, meshEdges, meshStatistics } from '@/lib/blender/mesh-operators';
-import { defaultSculptBrush, type SculptBrush } from '@/lib/blender/sculpt';
 import type {
   BlenderObject,
   BlenderSceneDocument,
@@ -52,6 +51,7 @@ import type {
   PrimitiveKind,
   Vec3,
 } from '@/lib/blender/scene-types';
+import { defaultSculptBrush, type SculptBrush } from '@/lib/blender/sculpt';
 import { useToolbarContributions } from '@/lib/toolbar';
 import { useTRPC } from '@/lib/trpc';
 
@@ -147,9 +147,7 @@ export function BlenderPanel() {
   const sculptStroke = useMutation(trpc.blender.sculptStroke.mutationOptions());
   const sculptFilter = useMutation(trpc.blender.sculptFilter.mutationOptions());
   const sculptMaskOperator = useMutation(trpc.blender.sculptMaskOperator.mutationOptions());
-  const sculptFaceSetOperator = useMutation(
-    trpc.blender.sculptFaceSetOperator.mutationOptions(),
-  );
+  const sculptFaceSetOperator = useMutation(trpc.blender.sculptFaceSetOperator.mutationOptions());
   const sculptRemesh = useMutation(trpc.blender.sculptRemesh.mutationOptions());
 
   // Open the most recent scene, or create the default scene on first run.

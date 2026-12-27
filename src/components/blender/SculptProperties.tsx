@@ -1,6 +1,7 @@
 import { useId, useState } from 'react';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
+import type { BlenderMesh, Vec3 } from '@/lib/blender/scene-types';
 import {
   SCULPT_BRUSHES,
   SCULPT_FILTERS,
@@ -10,7 +11,6 @@ import {
   type SculptMaskOperator,
   sculptStatistics,
 } from '@/lib/blender/sculpt';
-import type { BlenderMesh, Vec3 } from '@/lib/blender/scene-types';
 
 /** Sculpt properties (slice 14): brush picker + radius/strength/
  * falloff/spacing/plane/autosmooth, symmetry, mask + face-set
@@ -96,11 +96,7 @@ export function SculptProperties({
         </select>
       </label>
       <div className="grid grid-cols-2 gap-2">
-        <NumberField
-          label="Radius"
-          value={brush.radius}
-          onChange={(radius) => set({ radius })}
-        />
+        <NumberField label="Radius" value={brush.radius} onChange={(radius) => set({ radius })} />
         <NumberField
           label="Strength"
           value={brush.strength}
@@ -173,7 +169,11 @@ export function SculptProperties({
           <input
             type="color"
             value={`#${brush.color
-              .map((c) => Math.round(c * 255).toString(16).padStart(2, '0'))
+              .map((c) =>
+                Math.round(c * 255)
+                  .toString(16)
+                  .padStart(2, '0'),
+              )
               .join('')}`}
             onChange={(e) => {
               const hex = e.target.value;
@@ -187,18 +187,16 @@ export function SculptProperties({
       </div>
       <p className="text-xs font-medium text-muted-foreground">Mask</p>
       <div className="flex flex-wrap gap-1">
-        {(['invert', 'clear', 'blur', 'sharpen', 'expand', 'contract'] as const).map(
-          (operator) => (
-            <Button
-              key={operator}
-              size="sm"
-              variant="outline"
-              onClick={() => onMaskOperator(operator)}
-            >
-              {brushLabel(operator)}
-            </Button>
-          ),
-        )}
+        {(['invert', 'clear', 'blur', 'sharpen', 'expand', 'contract'] as const).map((operator) => (
+          <Button
+            key={operator}
+            size="sm"
+            variant="outline"
+            onClick={() => onMaskOperator(operator)}
+          >
+            {brushLabel(operator)}
+          </Button>
+        ))}
       </div>
       <p className="text-xs font-medium text-muted-foreground">Face sets</p>
       <div className="flex flex-wrap gap-1">
@@ -238,11 +236,7 @@ export function SculptProperties({
         </select>
       </label>
       <div className="grid grid-cols-2 gap-2">
-        <NumberField
-          label="Filter strength"
-          value={filterStrength}
-          onChange={setFilterStrength}
-        />
+        <NumberField label="Filter strength" value={filterStrength} onChange={setFilterStrength} />
         <NumberField
           label="Iterations"
           value={filterIterations}

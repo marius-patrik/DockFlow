@@ -1,6 +1,7 @@
 import { faceCentroid, faceNormal, meshEdges } from './mesh-geometry';
 
 export { dynamicTopology, voxelRemesh } from './sculpt-remesh';
+
 import type { BlenderMesh, Vec3 } from './scene-types';
 
 /** Sculpt mode engine (slice 14, parity §6): deterministic brush
@@ -181,9 +182,7 @@ type SculptData = NonNullable<BlenderMesh['sculpt']>;
 export function sculptDataOf(mesh: BlenderMesh): SculptData {
   const data = mesh.sculpt;
   const mask = mesh.vertices.map((_, i) => clamp(data?.mask[i] ?? 0, 0, 1));
-  const faceSets = mesh.faces.map((_, i) =>
-    Math.max(0, Math.round(data?.faceSets[i] ?? 0)),
-  );
+  const faceSets = mesh.faces.map((_, i) => Math.max(0, Math.round(data?.faceSets[i] ?? 0)));
   const colors = mesh.vertices.map((_, i) => {
     const c = data?.colors[i];
     return c
@@ -259,7 +258,9 @@ export function resampleStroke(points: SculptDab[], spacing: number): SculptDab[
   }
   const last = points[points.length - 1] as SculptDab;
   const tail = dabs[dabs.length - 1] as SculptDab;
-  if (Math.hypot(last.co[0] - tail.co[0], last.co[1] - tail.co[1], last.co[2] - tail.co[2]) > 1e-9) {
+  if (
+    Math.hypot(last.co[0] - tail.co[0], last.co[1] - tail.co[1], last.co[2] - tail.co[2]) > 1e-9
+  ) {
     dabs.push(last);
   }
   return dabs;
@@ -393,11 +394,7 @@ export function applySculptStroke(
         case 'scrape': {
           const height = dot(sub(vertex, planePoint), dab.normal);
           const applies =
-            brush.type === 'flatten'
-              ? true
-              : brush.type === 'scrape'
-                ? height > 0
-                : height < 0;
+            brush.type === 'flatten' ? true : brush.type === 'scrape' ? height > 0 : height < 0;
           if (!applies) break;
           const target =
             brush.type === 'clay' || brush.type === 'clayStrips'
@@ -448,8 +445,7 @@ export function applySculptStroke(
         case 'thumb':
         case 'nudge': {
           const delta = dab.delta ?? [0, 0, 0];
-          const scale =
-            brush.type === 'snakeHook' ? 1 : brush.type === 'thumb' ? 0.5 : 1;
+          const scale = brush.type === 'snakeHook' ? 1 : brush.type === 'thumb' ? 0.5 : 1;
           move([delta[0] * w * scale, delta[1] * w * scale, delta[2] * w * scale]);
           if (brush.type === 'snakeHook') {
             // Stretch along the drag direction as it pulls.
@@ -544,7 +540,7 @@ export function applySculptFilter(
   let result = cloneSculptMesh(mesh);
   const amount = clamp(strength, -2, 2);
   const rounds = Math.max(1, Math.min(100, Math.round(iterations)));
-  let state = (seed >>> 0) || 1;
+  let state = seed >>> 0 || 1;
   const random = () => {
     state = (state * 1664525 + 1013904223) >>> 0;
     return state / 4294967296;
@@ -632,13 +628,7 @@ export function applySculptFilter(
 }
 
 export type SculptMaskOperator =
-  | 'invert'
-  | 'clear'
-  | 'blur'
-  | 'sharpen'
-  | 'expand'
-  | 'contract'
-  | 'fill';
+  'invert' | 'clear' | 'blur' | 'sharpen' | 'expand' | 'contract' | 'fill';
 
 export function applySculptMaskOperator(
   mesh: BlenderMesh,
@@ -673,18 +663,15 @@ export function applySculptMaskOperator(
           return Math.max(value, ...neighbourValues, 0);
         case 'contract':
           return Math.min(value, ...neighbourValues, 1);
+        default:
+          return value;
       }
     });
   }
   return result;
 }
 
-export type SculptFaceSetOperator =
-  | 'byNormals'
-  | 'randomColors'
-  | 'clear'
-  | 'expand'
-  | 'shrink';
+export type SculptFaceSetOperator = 'byNormals' | 'randomColors' | 'clear' | 'expand' | 'shrink';
 
 /** Face-set assignment: by dominant normal axis (6 sets), seeded
  * random sets, clear, and grow/shrink of the active set across
@@ -711,7 +698,7 @@ export function applySculptFaceSetOperator(
     return result;
   }
   if (operator === 'randomColors') {
-    let state = ((options.seed ?? 1) >>> 0) || 1;
+    let state = (options.seed ?? 1) >>> 0 || 1;
     const count = Math.max(1, Math.min(64, Math.round(options.count ?? 8)));
     data.faceSets = data.faceSets.map(() => {
       state = (state * 1664525 + 1013904223) >>> 0;
@@ -763,8 +750,6 @@ export function sculptStatistics(mesh: BlenderMesh): SculptStatistics {
     maskedVertices: masked,
     maskCoverage: mesh.vertices.length ? masked / mesh.vertices.length : 0,
     faceSetCount: new Set(data.faceSets.filter((id) => id > 0)).size,
-    paintedVertices: data.colors.filter(
-      (c) => c[0] < 0.99 || c[1] < 0.99 || c[2] < 0.99,
-    ).length,
+    paintedVertices: data.colors.filter((c) => c[0] < 0.99 || c[1] < 0.99 || c[2] < 0.99).length,
   };
 }

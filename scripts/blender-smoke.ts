@@ -49,6 +49,16 @@ import {
   speakerGainAt,
 } from '../src/lib/blender/scene-objects';
 import { defaultSceneDocument } from '../src/lib/blender/scene-types';
+import {
+  applySculptFaceSetOperator,
+  applySculptFilter,
+  applySculptMaskOperator,
+  applySculptStroke,
+  defaultSculptBrush,
+  dynamicTopology,
+  sculptStatistics,
+  voxelRemesh,
+} from '../src/lib/blender/sculpt';
 import { sceneObjectStatistics } from '../src/server/blender-scene-objects';
 import { refreshTextMesh } from '../src/server/blender-text';
 import { buildToolRegistry } from '../src/server/mcp/build-tool-registry';
@@ -734,6 +744,56 @@ check(
       undefined,
 );
 
+// Sculpt mode (slice 14): draw stroke, mask protection, face sets,
+// filter, voxel remesh manifold, dyntopo refinement.
+const sculptBase = primitiveMesh('sphere');
+const sculpted = applySculptStroke(
+  sculptBase,
+  { ...defaultSculptBrush(), radius: 0.3, strength: 1, spacing: 0.5 },
+  [
+    { co: [0, 0.5, 0], normal: [0, 1, 0], pressure: 1 },
+    { co: [0.2, 0.45, 0], normal: [0.4, 0.9, 0], pressure: 1 },
+  ],
+);
+check(
+  'sculpt draw stroke raises surface',
+  Math.max(...sculpted.vertices.map((v) => v[1])) >
+    Math.max(...sculptBase.vertices.map((v) => v[1])),
+);
+const sculptMasked = applySculptMaskOperator(sculpted, 'fill');
+const sculptProtected = applySculptStroke(
+  sculptMasked,
+  { ...defaultSculptBrush(), radius: 0.3, strength: 1, spacing: 1 },
+  [{ co: [0, 0.5, 0], normal: [0, 1, 0], pressure: 1 }],
+);
+check(
+  'sculpt mask protects vertices',
+  sculptProtected.vertices.every(
+    (v, i) => v[1] === (sculptMasked.vertices[i] as [number, number, number])[1],
+  ),
+);
+check(
+  'sculpt face sets by normals + statistics',
+  sculptStatistics(applySculptFaceSetOperator(primitiveMesh('cube'), 'byNormals')).faceSetCount ===
+    6,
+);
+check(
+  'sculpt inflate filter grows volume',
+  meshStatistics(applySculptFilter(sculptBase, 'inflate', 1, 3)).volume >
+    meshStatistics(sculptBase).volume,
+);
+const sculptVoxel = voxelRemesh(primitiveMesh('cube'), 0.25);
+check(
+  'voxel remesh manifold box',
+  meshStatistics(sculptVoxel).nonManifoldEdges === 0 &&
+    Math.abs(meshStatistics(sculptVoxel).volume - 1) < 1e-6,
+);
+const sculptDyntopo = dynamicTopology(primitiveMesh('cube'), [0, 0, 0], 0, 0.6);
+check(
+  'dyntopo refines and stays manifold',
+  sculptDyntopo.vertices.length > 8 && meshStatistics(sculptDyntopo).nonManifoldEdges === 0,
+);
+
 const tools = buildToolRegistry(appRouter).map((tool) => tool.name);
 for (const expected of [
   'dockflow_blender_list',
@@ -777,6 +837,12 @@ for (const expected of [
   'dockflow_blender_updatePointCloud',
   'dockflow_blender_pointCloudOperator',
   'dockflow_blender_pointCloudStatistics',
+  'dockflow_blender_sculptStroke',
+  'dockflow_blender_sculptFilter',
+  'dockflow_blender_sculptMaskOperator',
+  'dockflow_blender_sculptFaceSetOperator',
+  'dockflow_blender_sculptRemesh',
+  'dockflow_blender_sculptStatistics',
 ]) {
   check(`MCP tool ${expected}`, tools.includes(expected));
 }
