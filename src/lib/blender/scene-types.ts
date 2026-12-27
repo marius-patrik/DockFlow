@@ -15,7 +15,9 @@ export type BlenderObjectKind =
   | 'camera'
   | 'light'
   | 'empty'
-  | 'speaker';
+  | 'speaker'
+  | 'volume'
+  | 'pointCloud';
 
 export interface BlenderTransform {
   position: Vec3;
@@ -292,6 +294,99 @@ export interface BlenderSpeaker {
   coneOuterVolume: number;
 }
 
+export type VolumeGridType = 'float' | 'vector' | 'color';
+export type VolumeDisplay = 'mesh' | 'wire' | 'bounds' | 'slice';
+
+/** One named scalar/vector/colour grid of a volume (slice 13), the
+ * OpenVDB grid equivalent: values are row-major over the volume
+ * resolution (index = (z * resY + y) * resX + x), interleaved by
+ * component for vector (3) and colour (3) grids. `background` is the
+ * value outside the stored domain (OpenVDB background value). */
+export interface BlenderVolumeGrid {
+  id?: string;
+  name: string;
+  type: VolumeGridType;
+  background: number;
+  values: number[];
+}
+
+/** Principled Volume shader binding (slice 13): which grid drives
+ * density/colour/emission plus the physical parameters a renderer
+ * consumes (anisotropy, absorption, blackbody). Stored as data; the
+ * viewport echoes the threshold mesh, full volumetrics are §15. */
+export interface BlenderVolumeShader {
+  densityAttribute: string;
+  densityScale: number;
+  color: string;
+  anisotropy: number;
+  absorptionColor: string;
+  emissionStrength: number;
+  emissionColor: string;
+  blackbodyIntensity: number;
+  temperatureAttribute: string;
+}
+
+/** Volume data (slice 13): a dense voxel domain centred on the
+ * object origin with named grids (density always present), evaluated
+ * by evaluate-volume.ts — statistics, threshold (volume-to-mesh)
+ * polygonisation of exposed voxel faces, slice extraction. Domain
+ * `size` is the world extents; voxel size derives per axis. */
+export interface BlenderVolume {
+  /** Voxels per axis, 2..64, product capped. */
+  resolution: [number, number, number];
+  /** Domain extents in world units, centred on the origin. */
+  size: Vec3;
+  grids: BlenderVolumeGrid[];
+  /** Render step rate (Blender Volume Step Rate), 0.01..10. */
+  stepRate: number;
+  /** Density clipping: values below/above are clipped in display
+   * and threshold evaluation (Blender clipping start/end). */
+  clipMin: number;
+  clipMax: number;
+  /** Isosurface level for the threshold mesh / convert-to-mesh. */
+  threshold: number;
+  display: VolumeDisplay;
+  /** Slice display plane: axis + normalised position 0..1. */
+  sliceAxis: 0 | 1 | 2;
+  slicePosition: number;
+  shader: BlenderVolumeShader;
+}
+
+export type PointAttributeType = 'float' | 'int' | 'bool' | 'vector' | 'color';
+export type PointAttributeValue = number | boolean | Vec3 | string;
+
+/** A named per-point attribute column (slice 13), the geometry-nodes
+ * attribute equivalent: one value per point, typed. Colour values
+ * are #rrggbb, vector values Vec3. */
+export interface BlenderPointAttribute {
+  id?: string;
+  name: string;
+  type: PointAttributeType;
+  values: PointAttributeValue[];
+}
+
+export interface BlenderCloudPoint {
+  id?: string;
+  co: Vec3;
+  /** Point radius (Blender point radius attribute), world units. */
+  radius: number;
+  /** Point colour, #rrggbb. */
+  color: string;
+}
+
+/** Point cloud data (slice 13): points with radius + colour and
+ * typed attribute columns, evaluated by evaluate-point-cloud.ts —
+ * statistics, distribution presets (grid/sphere/box/helix),
+ * convert-to-mesh (octahedron per point) and glTF POINTS export.
+ * Geometry-nodes source/sink behaviour is §9. */
+export interface BlenderPointCloud {
+  points: BlenderCloudPoint[];
+  attributes: BlenderPointAttribute[];
+  /** Viewport point size multiplier over the point radius. */
+  displaySize: number;
+  showRadius: boolean;
+}
+
 export interface BlenderMetaball {
   elements: BlenderMetaballElement[];
   /** Isosurface level of the summed field. */
@@ -413,6 +508,8 @@ export interface BlenderObject {
   light?: BlenderLight;
   camera?: BlenderCamera;
   speaker?: BlenderSpeaker;
+  volume?: BlenderVolume;
+  pointCloud?: BlenderPointCloud;
   /** Imported glTF asset id for kind 'mesh'. */
   assetId?: string;
   parentId?: string | null;
