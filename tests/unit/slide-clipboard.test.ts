@@ -8,8 +8,8 @@ import {
   pastePayload,
   pushClipboardHistory,
   serializeClipboardPayload,
-  shapeToSvgPicture,
   shapesPayload,
+  shapeToSvgPicture,
   slidesPayload,
 } from '../../src/lib/slide-clipboard';
 import { blankDeck, blankSlide, makeSlideShape } from '../../src/lib/slide-model';
@@ -36,7 +36,10 @@ describe('slide clipboard', () => {
   });
 
   test('destination-theme paste remaps theme colours and fonts', () => {
-    const source = { ...blankDeck(), theme: { ...blankDeck().theme, headingFont: 'Arial', bodyFont: 'Calibri' } };
+    const source = {
+      ...blankDeck(),
+      theme: { ...blankDeck().theme, headingFont: 'Arial', bodyFont: 'Calibri' },
+    };
     const destination = {
       ...blankDeck(),
       theme: {
@@ -83,9 +86,7 @@ describe('slide clipboard', () => {
     const shape = makeSlideShape({ kind: 'rect', text: 'Box', fill: '#123456' });
     const picture = pastePayload(deck, 0, shapesPayload([shape], deck.theme), 'picture');
     expect(picture.deck.slides[0].shapes.at(-1)?.kind).toBe('image');
-    expect(picture.deck.slides[0].shapes.at(-1)?.imageDataUrl).toStartWith(
-      'data:image/svg+xml',
-    );
+    expect(picture.deck.slides[0].shapes.at(-1)?.imageDataUrl).toStartWith('data:image/svg+xml');
     const plain = pastePayload(deck, 0, shapesPayload([shape], deck.theme), 'unformatted-text');
     expect(plain.deck.slides[0].shapes.at(-1)?.text).toBe('Box');
     expect(plain.deck.slides[0].shapes.at(-1)?.fill).toBe('transparent');

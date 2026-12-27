@@ -3,6 +3,13 @@ import { and, desc, eq } from 'drizzle-orm';
 import { z } from 'zod';
 import { presentations } from '../db/schema';
 import {
+  clipboardPreview,
+  PASTE_MODES,
+  parseClipboardPayload,
+  pastePayload,
+  slideClipboardPayloadSchema,
+} from '../lib/slide-clipboard';
+import {
   cleanSlideDeck,
   inspectSlideDeck,
   slideDeckInfo,
@@ -376,6 +383,33 @@ export const presentationsRouter = t.router({
         presentation: toClient(row),
       };
     }),
+  /** Validate a clipboard payload string (slice 5). */
+  clipboardProbe: protectedProcedure
+    .input(z.object({ text: z.string().max(20_000_000) }))
+    .query(({ input }) => {
+      const payload = parseClipboardPayload(input.text);
+      return payload
+        ? { valid: true, kind: payload.kind, preview: clipboardPreview(payload) }
+        : { valid: false, kind: null, preview: null };
+    }),
+  /** Paste Special server-side: apply a payload to a deck (slice 5). */
+  paste: protectedProcedure
+    .input(
+      z.object({
+        deck: slideDeckSchema,
+        slideIndex: z.number().int().min(0).default(0),
+        payload: slideClipboardPayloadSchema,
+        mode: z.enum(PASTE_MODES as [string, ...string[]]).default('keep-source'),
+      }),
+    )
+    .mutation(({ input }) =>
+      pastePayload(
+        input.deck,
+        input.slideIndex,
+        input.payload,
+        input.mode as (typeof PASTE_MODES)[number],
+      ),
+    ),
   exportPdf: protectedProcedure
     .input(z.object({ deck: slideDeckSchema }))
     .mutation(async ({ input }) => {

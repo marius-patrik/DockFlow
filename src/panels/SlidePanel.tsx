@@ -3,6 +3,7 @@ import {
   BarChart3,
   Bold,
   Circle,
+  ClipboardPaste,
   Copy,
   Diamond,
   Download,
@@ -11,11 +12,13 @@ import {
   Italic,
   LayoutGrid,
   Minus,
+  Paintbrush,
   Play,
   Plus,
   Presentation,
   Redo2,
   Save,
+  Scissors,
   Square,
   Star,
   Table,
@@ -29,11 +32,28 @@ import {
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { PanelLoading, SignInRequired } from '@/components/PanelStates';
+import { pasteModeLabel, SlideClipboardPane } from '@/components/slide/SlideClipboardPane';
 import { SlideInspector } from '@/components/slide/SlideInspector';
 import { SlideShapeView } from '@/components/slide/SlideShapeView';
 import { toast } from '@/components/ui/toast';
 import { useSession } from '@/lib/auth-client';
 import { useOmnibarContribution } from '@/lib/omnibar';
+import {
+  applyFormat,
+  captureFormat,
+  moveSlides,
+  PASTE_MODES,
+  type PasteMode,
+  parseClipboardPayload,
+  pastePayload,
+  pushClipboardHistory,
+  type SlideClipboardPayload,
+  type SlideFormatPaint,
+  serializeClipboardPayload,
+  shapesPayload,
+  shapeToSvgPicture,
+  slidesPayload,
+} from '@/lib/slide-clipboard';
 import { shouldOfferRecovery } from '@/lib/slide-file';
 import {
   applyLayoutToSlide,
@@ -72,6 +92,7 @@ import { useTRPC } from '@/lib/trpc';
 
 const LOCAL_KEY = 'dockflow-slide-deck';
 const RECOVERY_KEY = 'dockflow-slide-recovery';
+const PASTE_MODE_KEY = 'dockflow-slide-default-paste-mode';
 const TRANSITION_CSS: Record<string, string> = {
   fade: 'slide-fade',
   push: 'slide-push',
@@ -108,6 +129,15 @@ export function SlidePanel() {
   const [presentStep, setPresentStep] = useState(0);
   const [blankScreen, setBlankScreen] = useState<'black' | 'white' | null>(null);
   const [sorter, setSorter] = useState(false);
+  const [selectedSlides, setSelectedSlides] = useState<number[]>([]);
+  const [clipboardHistory, setClipboardHistory] = useState<SlideClipboardPayload[]>([]);
+  const [clipboardOpen, setClipboardOpen] = useState(false);
+  const [defaultPasteMode, setDefaultPasteMode] = useState<PasteMode>(() => {
+    const stored = localStorage.getItem(PASTE_MODE_KEY);
+    return PASTE_MODES.includes(stored as PasteMode) ? (stored as PasteMode) : 'keep-source';
+  });
+  const [painter, setPainter] = useState<{ paint: SlideFormatPaint; locked: boolean } | null>(null);
+  const [pasteOptions, setPasteOptions] = useState<SlideClipboardPayload | null>(null);
   const [zoom, setZoom] = useState(1);
   const [showGrid, setShowGrid] = useState(false);
   const [canvasWidth, setCanvasWidth] = useState(960);
@@ -124,6 +154,7 @@ export function SlidePanel() {
     orig: SlideShape;
   } | null>(null);
   const dragSlideRef = useRef<number | null>(null);
+  const addShapeRef = useRef<(shape: SlideShape) => void>(() => {});
 
   const list = useQuery({ ...trpc.presentations.list.queryOptions(), enabled: Boolean(session) });
   const create = useMutation(trpc.presentations.create.mutationOptions());
@@ -203,6 +234,51 @@ export function SlidePanel() {
     setDirty(true);
     localStorage.setItem(LOCAL_KEY, JSON.stringify(next));
   }, []);
+
+  const copyPayload = useCallback((payload: SlideClipboardPayload) => {
+    setClipboardHistory((history) => pushClipboardHistory(history, payload));
+    void navigator.clipboard?.writeText(serializeClipboardPayload(payload)).catch(() => {});
+  }, []);
+  const doPaste = useCallback(
+    (payload: SlideClipboardPayload, mode: PasteMode = defaultPasteMode) => {
+      const result = pastePayload(deckRef.current, slideIndex, payload, mode);
+      mutate(result.deck);
+      setSlideIndex(result.slideIndex);
+      setSelectedId(result.selectedShapeId);
+      setPasteOptions(payload);
+    },
+    [defaultPasteMode, mutate, slideIndex],
+  );
+  const copySelection = useCallback(() => {
+    const current = deckRef.current;
+    if (selected) copyPayload(shapesPayload([selected], current.theme));
+    else {
+      const indexes = selectedSlides.length > 0 ? selectedSlides : [slideIndex];
+      copyPayload(
+        slidesPayload(
+          indexes.map((i) => current.slides[i]),
+          current.theme,
+        ),
+      );
+    }
+  }, [copyPayload, selected, selectedSlides, slideIndex]);
+  const cutSelection = useCallback(() => {
+    copySelection();
+    if (selected) {
+      mutateSlide((sl) => ({ ...sl, shapes: sl.shapes.filter((sh) => sh.id !== selected.id) }));
+      setSelectedId(null);
+    } else if (deckRef.current.slides.length > 1) {
+      const indexes = selectedSlides.length > 0 ? selectedSlides : [slideIndex];
+      mutate(deleteSlides(deckRef.current, indexes));
+      setSelectedSlides([]);
+      setSlideIndex(Math.max(0, slideIndex - 1));
+    }
+  }, [copySelection, mutate, mutateSlide, selected, selectedSlides, slideIndex]);
+  const pasteFromHistory = useCallback(() => {
+    const payload = clipboardHistory[0];
+    if (payload) doPaste(payload);
+    else toast.add({ title: 'Clipboard is empty — copy a shape or slide first' });
+  }, [clipboardHistory, doPaste]);
 
   const save = useCallback(async () => {
     if (!session) return;
@@ -321,7 +397,24 @@ export function SlidePanel() {
         return;
       }
       if (typing || editingId) return;
-      if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'z') {
+      if (e.key === 'Escape' && painter) {
+        setPainter(null);
+        return;
+      }
+      if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'c') {
+        e.preventDefault();
+        copySelection();
+      } else if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'x') {
+        e.preventDefault();
+        cutSelection();
+      } else if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'v') {
+        // The paste event handles system-clipboard payloads; this covers
+        // the in-app history when no paste event payload arrives.
+        if (clipboardHistory.length > 0) {
+          e.preventDefault();
+          pasteFromHistory();
+        }
+      } else if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'z') {
         e.preventDefault();
         if (e.shiftKey) redo();
         else undo();
@@ -395,12 +488,69 @@ export function SlidePanel() {
     slideIndex,
     mutate,
     startPresent,
+    painter,
+    copySelection,
+    cutSelection,
+    clipboardHistory,
+    pasteFromHistory,
   ]);
+
+  // Cross-app paste: Dockflow payloads, plain/HTML text and images.
+  useEffect(() => {
+    const onPaste = (e: ClipboardEvent) => {
+      const target = e.target as HTMLElement;
+      if (
+        presenting ||
+        editingId ||
+        target instanceof HTMLInputElement ||
+        target instanceof HTMLTextAreaElement ||
+        target instanceof HTMLSelectElement
+      )
+        return;
+      const data = e.clipboardData;
+      if (!data) return;
+      const payload = parseClipboardPayload(data.getData('text/plain'));
+      if (payload) {
+        e.preventDefault();
+        setClipboardHistory((history) => pushClipboardHistory(history, payload));
+        doPaste(payload);
+        return;
+      }
+      const image = [...data.files].find((f) => f.type.startsWith('image/'));
+      if (image) {
+        e.preventDefault();
+        const reader = new FileReader();
+        reader.onload = () =>
+          addShapeRef.current(
+            makeSlideShape({
+              kind: 'image',
+              name: image.name || 'Pasted image',
+              x: 4,
+              y: 2,
+              w: 5,
+              h: 3.5,
+              imageDataUrl: String(reader.result),
+            }),
+          );
+        reader.readAsDataURL(image);
+        return;
+      }
+      const html = data.getData('text/html');
+      const text = data.getData('text/plain') || html.replace(/<[^>]+>/g, ' ').trim();
+      if (text) {
+        e.preventDefault();
+        doPaste({ kind: 'text', text });
+      }
+    };
+    window.addEventListener('paste', onPaste);
+    return () => window.removeEventListener('paste', onPaste);
+  }, [presenting, editingId, doPaste]);
 
   const addShape = (shape: SlideShape) => {
     mutateSlide((s) => ({ ...s, shapes: [...s.shapes, shape] }));
     setSelectedId(shape.id);
   };
+  addShapeRef.current = addShape;
   const insertKind = (kind: SlideShape['kind']) =>
     addShape(
       makeSlideShape({
@@ -536,6 +686,38 @@ export function SlidePanel() {
               },
             },
             {
+              id: 'slide.shape.copy',
+              label: 'Copy shape',
+              icon: Copy,
+              shortcut: '⌘C',
+              onSelect: copySelection,
+            },
+            {
+              id: 'slide.shape.cut',
+              label: 'Cut shape',
+              icon: Scissors,
+              shortcut: '⌘X',
+              onSelect: cutSelection,
+            },
+            {
+              id: 'slide.shape.copy-picture',
+              label: 'Copy as picture',
+              icon: ClipboardPaste,
+              onSelect: () => {
+                const picture = shapeToSvgPicture(selected);
+                copyPayload(shapesPayload([picture], deckRef.current.theme));
+                toast.add({ title: 'Picture copied — paste it anywhere in the deck' });
+              },
+            },
+            {
+              id: 'slide.shape.format-painter',
+              label: painter?.locked ? 'Format Painter (locked)' : 'Format Painter',
+              icon: Paintbrush,
+              checked: Boolean(painter),
+              onSelect: () =>
+                setPainter(painter ? null : { paint: captureFormat(selected), locked: false }),
+            },
+            {
               id: 'slide.shape.delete',
               label: 'Delete shape',
               icon: Trash2,
@@ -624,6 +806,60 @@ export function SlidePanel() {
       edit: [
         { id: 'edit.undo', label: 'Undo', icon: Undo2, shortcut: '⌘Z', onSelect: undo },
         { id: 'edit.redo', label: 'Redo', icon: Redo2, shortcut: '⌘⇧Z', onSelect: redo },
+        {
+          id: 'slide.cut',
+          label: selected ? 'Cut shape' : 'Cut slide(s)',
+          icon: Scissors,
+          shortcut: '⌘X',
+          separatorBefore: true,
+          onSelect: cutSelection,
+        },
+        {
+          id: 'slide.copy',
+          label: selected ? 'Copy shape' : 'Copy slide(s)',
+          icon: Copy,
+          shortcut: '⌘C',
+          onSelect: copySelection,
+        },
+        {
+          id: 'slide.paste',
+          label: 'Paste',
+          icon: ClipboardPaste,
+          shortcut: '⌘V',
+          onSelect: pasteFromHistory,
+        },
+        {
+          id: 'slide.paste-special',
+          label: 'Paste Special',
+          icon: ClipboardPaste,
+          submenu: PASTE_MODES.map((mode) => ({
+            id: `slide.paste-special.${mode}`,
+            label: pasteModeLabel(mode),
+            onSelect: () => {
+              const payload = clipboardHistory[0];
+              if (payload) doPaste(payload, mode);
+              else toast.add({ title: 'Clipboard is empty — copy a shape or slide first' });
+            },
+          })),
+        },
+        {
+          id: 'slide.clipboard-pane',
+          label: 'Clipboard pane',
+          icon: ClipboardPaste,
+          checked: clipboardOpen,
+          onSelect: () => setClipboardOpen(!clipboardOpen),
+        },
+        {
+          id: 'slide.format-painter',
+          label: 'Format Painter',
+          icon: Paintbrush,
+          checked: Boolean(painter),
+          onSelect: () => {
+            if (painter) setPainter(null);
+            else if (selected) setPainter({ paint: captureFormat(selected), locked: false });
+            else toast.add({ title: 'Select a shape to copy its formatting' });
+          },
+        },
       ],
       view: [
         {
@@ -773,9 +1009,23 @@ export function SlidePanel() {
   const snap = (v: number) => (showGrid ? Math.round(v * 10) / 10 : v);
   const onPointerDown = (e: React.PointerEvent, shape: SlideShape, mode: 'move' | 'resize') => {
     e.stopPropagation();
-    setSelectedId(shape.id);
-    if (shape.locked) return;
-    dragRef.current = { id: shape.id, mode, startX: e.clientX, startY: e.clientY, orig: shape };
+    if (painter && mode === 'move') {
+      mutateShape(shape.id, applyFormat(shape, painter.paint));
+      if (!painter.locked) setPainter(null);
+      setSelectedId(shape.id);
+      return;
+    }
+    // Ctrl/Cmd-drag copies the shape, then drags the copy.
+    if ((e.ctrlKey || e.metaKey) && mode === 'move' && !shape.locked) {
+      const copy = { ...shape, id: Math.random().toString(36).slice(2, 10), role: 'none' as const };
+      mutateSlide((sl) => ({ ...sl, shapes: [...sl.shapes, copy] }));
+      setSelectedId(copy.id);
+      dragRef.current = { id: copy.id, mode, startX: e.clientX, startY: e.clientY, orig: copy };
+    } else {
+      setSelectedId(shape.id);
+      if (shape.locked) return;
+      dragRef.current = { id: shape.id, mode, startX: e.clientX, startY: e.clientY, orig: shape };
+    }
     const move = (ev: PointerEvent) => {
       const drag = dragRef.current;
       if (!drag) return;
@@ -920,24 +1170,44 @@ export function SlidePanel() {
       key={s.id}
       type="button"
       draggable
-      className={`rounded-md border p-1 text-left ${i === slideIndex ? 'border-[var(--ring)]' : ''} ${s.hidden ? 'opacity-50' : ''}`}
-      onClick={() => {
+      aria-pressed={selectedSlides.includes(i)}
+      className={`rounded-md border p-1 text-left ${i === slideIndex || selectedSlides.includes(i) ? 'border-[var(--ring)]' : ''} ${selectedSlides.includes(i) ? 'bg-accent/60' : ''} ${s.hidden ? 'opacity-50' : ''}`}
+      onClick={(e) => {
+        setSelectedId(null);
+        if (e.shiftKey) {
+          const from = Math.min(slideIndex, i);
+          const to = Math.max(slideIndex, i);
+          setSelectedSlides(Array.from({ length: to - from + 1 }, (_, k) => from + k));
+        } else if (e.ctrlKey || e.metaKey) {
+          setSelectedSlides((prev) =>
+            prev.includes(i) ? prev.filter((x) => x !== i) : [...prev, i].sort((a, b) => a - b),
+          );
+          setSlideIndex(i);
+        } else {
+          setSelectedSlides([]);
+          setSlideIndex(i);
+        }
+      }}
+      onContextMenu={(e) => {
+        e.preventDefault();
+        if (!selectedSlides.includes(i)) setSelectedSlides([i]);
         setSlideIndex(i);
         setSelectedId(null);
+        setClipboardOpen(true);
       }}
       onDragStart={() => {
         dragSlideRef.current = i;
+        if (!selectedSlides.includes(i)) setSelectedSlides([i]);
       }}
       onDragOver={(e) => e.preventDefault()}
       onDrop={() => {
         const from = dragSlideRef.current;
         dragSlideRef.current = null;
-        if (from === null || from === i) return;
-        const slides = [...deck.slides];
-        const [moved] = slides.splice(from, 1);
-        slides.splice(i, 0, moved);
-        mutate({ ...deck, slides });
+        if (from === null) return;
+        const indexes = selectedSlides.includes(from) ? selectedSlides : [from];
+        mutate(moveSlides(deck, indexes, i));
         setSlideIndex(i);
+        setSelectedSlides([]);
       }}
     >
       <div
@@ -1005,6 +1275,40 @@ export function SlidePanel() {
           e.target.value = '';
         }}
       />
+      {clipboardOpen && (
+        <SlideClipboardPane
+          history={clipboardHistory}
+          defaultMode={defaultPasteMode}
+          painterArmed={Boolean(painter)}
+          painterLocked={Boolean(painter?.locked)}
+          onPaste={doPaste}
+          onPasteAll={() => {
+            let next = deckRef.current;
+            let index = slideIndex;
+            for (const payload of [...clipboardHistory].reverse()) {
+              const result = pastePayload(next, index, payload, defaultPasteMode);
+              next = result.deck;
+              index = result.slideIndex;
+            }
+            mutate(next);
+            setSlideIndex(index);
+          }}
+          onClear={() => setClipboardHistory([])}
+          onRemove={(index) =>
+            setClipboardHistory((history) => history.filter((_, i) => i !== index))
+          }
+          onDefaultMode={(mode) => {
+            setDefaultPasteMode(mode);
+            localStorage.setItem(PASTE_MODE_KEY, mode);
+          }}
+          onPainter={(lock) => {
+            if (painter && !lock) setPainter(null);
+            else if (selected) setPainter({ paint: captureFormat(selected), locked: lock });
+            else toast.add({ title: 'Select a shape to copy its formatting' });
+          }}
+          onClose={() => setClipboardOpen(false)}
+        />
+      )}
       <aside className="flex w-44 shrink-0 flex-col gap-2 overflow-y-auto border-r p-2">
         <input
           className="w-full rounded-md border bg-transparent px-2 py-1 text-sm"
@@ -1095,6 +1399,32 @@ export function SlidePanel() {
               }}
             >
               Discard
+            </button>
+          </div>
+        )}
+        {pasteOptions && (
+          <div className="flex flex-wrap items-center gap-1 rounded-md border bg-background px-3 py-2 text-xs">
+            <span className="mr-1 text-muted-foreground">Paste options:</span>
+            {PASTE_MODES.map((mode) => (
+              <button
+                key={mode}
+                type="button"
+                className="rounded border px-2 py-0.5"
+                onClick={() => {
+                  // Re-paste in the chosen mode instead of the last paste.
+                  undo();
+                  doPaste(pasteOptions, mode);
+                }}
+              >
+                {pasteModeLabel(mode)}
+              </button>
+            ))}
+            <button
+              type="button"
+              className="ml-auto rounded border px-2 py-0.5"
+              onClick={() => setPasteOptions(null)}
+            >
+              Dismiss
             </button>
           </div>
         )}

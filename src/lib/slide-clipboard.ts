@@ -5,9 +5,9 @@ import {
   type Slide,
   type SlideDeck,
   type SlideShape,
+  type SlideTheme,
   slideSchema,
   slideShapeSchema,
-  type SlideTheme,
   slideThemeSchema,
 } from './slide-model';
 
@@ -232,7 +232,10 @@ export function pastePayload(
               payload.kind === 'text'
                 ? payload.text
                 : payload.kind === 'shapes'
-                  ? payload.shapes.map((s) => s.text).filter(Boolean).join('\n')
+                  ? payload.shapes
+                      .map((s) => s.text)
+                      .filter(Boolean)
+                      .join('\n')
                   : payload.slides
                       .flatMap((s) => s.shapes.map((sh) => sh.text))
                       .filter(Boolean)
