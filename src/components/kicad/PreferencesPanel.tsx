@@ -1,5 +1,6 @@
-import { useMemo, useState } from 'react';
+import { useId, useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
+import { NumericInput } from '@/components/NumericInput';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { formatBinding, getBindingOverrides } from '@/lib/keybindings';
@@ -36,6 +37,7 @@ export function PreferencesPanel({
   onChange: (next: PcbPreferences) => void;
 }) {
   const { t, i18n } = useTranslation();
+  const uid = useId();
   const [query, setQuery] = useState('');
   const patch = (partial: Partial<PcbPreferences>) => onChange({ ...preferences, ...partial });
   const resolved = useMemo(
@@ -124,23 +126,23 @@ export function PreferencesPanel({
     step: number,
     min: number,
     max: number,
-  ) => (
-    <label className={labelClass}>
-      <span>{label}</span>
-      <input
-        type="number"
-        value={value}
-        step={step}
-        min={min}
-        max={max}
-        onChange={(event) => {
-          const next = Number.parseFloat(event.target.value);
-          if (Number.isFinite(next)) apply(next);
-        }}
-        className="h-8 w-24 rounded-md border bg-background px-2 text-sm"
-      />
-    </label>
-  );
+  ) => {
+    const id = `${uid}-${label.toLowerCase().replace(/[^a-z0-9]+/g, '-')}`;
+    return (
+      <label htmlFor={id} className={labelClass}>
+        <span>{label}</span>
+        <NumericInput
+          id={id}
+          value={value}
+          step={step}
+          min={min}
+          max={max}
+          onChange={apply}
+          className="h-8 w-24 rounded-md border bg-background px-2 text-sm"
+        />
+      </label>
+    );
+  };
 
   return (
     <div className="min-h-0 flex-1 overflow-y-auto p-3">

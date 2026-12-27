@@ -648,6 +648,16 @@ UX-fix screenshot sets (`profile-*.png`, `ux-*.png`, `toolbar-*.png`,
   mid-edit, and audio delay commits through the control instead
   of an uncontrolled blur handler that could commit NaN.
   Remaining: PCB/Image helpers and the CAD optional fields.)
+  Phase 41, docs/plans/ux-phase41.md: adoption wave 8 — every
+  `type="number"` field in the PCB sections (copper layers 1–32,
+  origins, placement helper + exact position, preferences helper,
+  tune target, symbol position, zones helper) and Image sections
+  (sampler/scale/window, comment pin 0–100, options catalogue
+  fields, timeline delay/tween, type/shape fields) renders the
+  shared control; clearing copper layers no longer commits the
+  fallback 2 and clearing a zone clearance no longer commits 0.
+  Remaining: CAD optional fields (can adopt the variant) plus
+  phase 37 (3D) / phase 40 (Music/Video) merging.)
 - [ ] **P1** Multi-step flows show progress, allow back without loss,
   summarise before commit.
 - [ ] **P2** Inline AI assist in long text fields (opt-in) with diff

@@ -208,6 +208,12 @@ export const WHATS_NEW: WhatsNewEntry[] = [
   {
     date: '2026-12-27',
     title:
+      'PCB and Image number fields behave like numeric settings: clear safely without committing 0 or a fallback, Esc undoes, decimal commas parse, arrows step',
+    surface: 'PCB / Image',
+  },
+  {
+    date: '2026-12-27',
+    title:
       'The Insights, Packages and Releases tabs in Repository now follow the app language (English, Czech, Slovak), including traffic, package versions and the release editor',
     surface: 'Repository',
   },

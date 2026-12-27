@@ -1,5 +1,6 @@
 import { useMutation, useQuery } from '@tanstack/react-query';
-import { useEffect, useState } from 'react';
+import { useEffect, useId, useState } from 'react';
+import { NumericInput } from '@/components/NumericInput';
 import { Button } from '@/components/ui/button';
 import type { ToolOptionField, ToolOptionsState, ToolOptionValues } from '@/lib/image-options';
 import { type RouterOutputs, useTRPC } from '@/lib/trpc';
@@ -20,6 +21,7 @@ export function OptionsSection({ doc }: { doc: Doc }) {
   const trpc = useTRPC();
   const catalogue = useQuery(trpc.image.toolOptionsCatalogue.queryOptions({}));
   const saved = useQuery(trpc.image.toolOptionsState.queryOptions());
+  const uid = useId();
   const [tool, setTool] = useState('Brush');
   const [state, setState] = useState<ToolOptionsState | null>(null);
   const [dialogQuery, setDialogQuery] = useState('');
@@ -140,14 +142,15 @@ export function OptionsSection({ doc }: { doc: Doc }) {
               )}
               {field.kind === 'number' && (
                 <>
-                  <input
+                  <NumericInput
+                    id={`${uid}-${field.key}`}
+                    aria-label={field.label}
                     className={`${inputCls} w-20`}
-                    type="number"
                     min={field.min}
                     max={field.max}
                     step={field.step ?? 1}
                     value={Number(values[field.key] ?? field.default)}
-                    onChange={(e) => setValue(field, Number(e.target.value))}
+                    onChange={(value) => setValue(field, value)}
                   />
                   {field.unit && <span className={labelCls}>{field.unit}</span>}
                 </>

@@ -1,5 +1,6 @@
 import { useMutation, useQuery } from '@tanstack/react-query';
-import { useEffect, useState } from 'react';
+import { useEffect, useId, useState } from 'react';
+import { NumericInput } from '@/components/NumericInput';
 import { Button } from '@/components/ui/button';
 import { type RouterOutputs, useTRPC } from '@/lib/trpc';
 
@@ -38,6 +39,7 @@ export function CollaborationSection({
   const fonts = useQuery(trpc.image.documentFonts.queryOptions({ id: doc.id }));
   const libraries = useQuery(trpc.image.sharedLibraries.queryOptions());
   const stockStatus = useQuery(trpc.image.stockLicenseStatus.queryOptions({ id: doc.id }));
+  const uid = useId();
   const [stockQuery, setStockQuery] = useState('');
   const stock = useQuery(trpc.image.searchStock.queryOptions({ query: stockQuery }));
   const [viewportWidth, setViewportWidth] = useState(() =>
@@ -401,22 +403,24 @@ export function CollaborationSection({
                 Comments ({data.comments.unresolved} unresolved / {data.comments.total})
               </div>
               <div className={rowCls}>
-                <input
+                <NumericInput
+                  id={`${uid}-pin-x`}
                   className={`${inputCls} w-14`}
-                  type="number"
                   min={0}
                   max={100}
+                  step={1}
                   value={commentX}
-                  onChange={(e) => setCommentX(Number(e.target.value))}
+                  onChange={setCommentX}
                   aria-label="Pin X percent"
                 />
-                <input
+                <NumericInput
+                  id={`${uid}-pin-y`}
                   className={`${inputCls} w-14`}
-                  type="number"
                   min={0}
                   max={100}
+                  step={1}
                   value={commentY}
-                  onChange={(e) => setCommentY(Number(e.target.value))}
+                  onChange={setCommentY}
                   aria-label="Pin Y percent"
                 />
                 <input

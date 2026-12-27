@@ -1,5 +1,6 @@
 import { useMutation } from '@tanstack/react-query';
-import { useState } from 'react';
+import { useId, useState } from 'react';
+import { NumericInput } from '@/components/NumericInput';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import type { Board, BoardGraphic } from '@/lib/kicad/board';
@@ -33,6 +34,7 @@ export function GraphicsSection({
   const trpc = useTRPC();
   const addRemote = useMutation(trpc.kicad.graphics.add.mutationOptions());
   const outlineDxf = useMutation(trpc.kicad.graphics.outlineFromDxf.mutationOptions());
+  const uid = useId();
   const [layer, setLayer] = useState('F.SilkS');
   const [text, setText] = useState('REV A');
   const [dimensionKind, setDimensionKind] = useState('aligned');
@@ -190,17 +192,18 @@ export function GraphicsSection({
   const originInput = (label: string, which: 'board' | 'drill', axis: 0 | 1) => (
     <div className="flex items-center gap-1 text-xs">
       <span>{label}</span>
-      <Input
+      <NumericInput
+        id={`${uid}-origin-${which}-${axis}`}
         aria-label={`${label} ${axis === 0 ? 'X' : 'Y'}`}
         className="h-7 w-16"
-        type="number"
+        step={0.01}
         value={origins[which][axis]}
-        onChange={(event) => {
+        onChange={(value) => {
           const next = {
             board: [...origins.board] as [number, number],
             drill: [...origins.drill] as [number, number],
           };
-          next[which][axis] = Number(event.target.value) || 0;
+          next[which][axis] = value;
           onChange({ ...board, origins: next });
         }}
       />

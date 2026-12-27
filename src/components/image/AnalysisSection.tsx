@@ -1,5 +1,6 @@
 import { useMutation, useQuery } from '@tanstack/react-query';
-import { useState } from 'react';
+import { useId, useState } from 'react';
+import { NumericInput } from '@/components/NumericInput';
 import { Button } from '@/components/ui/button';
 import { type RouterOutputs, useTRPC } from '@/lib/trpc';
 
@@ -57,6 +58,7 @@ export function AnalysisSection({
   const clearLog = useMutation(trpc.image.clearMeasurements.mutationOptions(onSuccess));
   const stackStats = useMutation(trpc.image.stackStatistics.mutationOptions(onSuccess));
   const windowLevel = useMutation(trpc.image.windowLevel.mutationOptions(onSuccess));
+  const uid = useId();
   const [x, setX] = useState(Math.floor(doc.width / 2));
   const [y, setY] = useState(Math.floor(doc.height / 2));
   const [scalePx, setScalePx] = useState(100);
@@ -179,22 +181,24 @@ export function AnalysisSection({
         ) : null}
       </div>
       <div className="grid grid-cols-2 gap-1">
-        <label className={labelCls}>
+        <label htmlFor={`${uid}-sampler-x`} className={labelCls}>
           X
-          <input
+          <NumericInput
+            id={`${uid}-sampler-x`}
             className={inputCls}
-            type="number"
+            step={1}
             value={x}
-            onChange={(e) => setX(Number(e.target.value))}
+            onChange={setX}
           />
         </label>
-        <label className={labelCls}>
+        <label htmlFor={`${uid}-sampler-y`} className={labelCls}>
           Y
-          <input
+          <NumericInput
+            id={`${uid}-sampler-y`}
             className={inputCls}
-            type="number"
+            step={1}
             value={y}
-            onChange={(e) => setY(Number(e.target.value))}
+            onChange={setY}
           />
         </label>
       </div>
@@ -263,17 +267,23 @@ export function AnalysisSection({
             : `(default ${doc.resolution ?? 72}px = 1in)`}
         </div>
         <div className="grid grid-cols-3 gap-1">
-          <input
+          <NumericInput
+            id={`${uid}-scale-px`}
+            aria-label="Scale pixels"
             className={inputCls}
-            type="number"
+            min={0}
+            step={1}
             value={scalePx}
-            onChange={(e) => setScalePx(Number(e.target.value))}
+            onChange={setScalePx}
           />
-          <input
+          <NumericInput
+            id={`${uid}-scale-logical`}
+            aria-label="Scale logical length"
             className={inputCls}
-            type="number"
+            min={0}
+            step={0.01}
             value={scaleLogical}
-            onChange={(e) => setScaleLogical(Number(e.target.value))}
+            onChange={setScaleLogical}
           />
           <input
             className={inputCls}
@@ -369,22 +379,25 @@ export function AnalysisSection({
           </Button>
         </div>
         <div className="grid grid-cols-2 gap-1">
-          <label className={labelCls}>
+          <label htmlFor={`${uid}-window-centre`} className={labelCls}>
             Window centre
-            <input
+            <NumericInput
+              id={`${uid}-window-centre`}
               className={inputCls}
-              type="number"
+              step={1}
               value={windowCenter}
-              onChange={(e) => setWindowCenter(Number(e.target.value))}
+              onChange={setWindowCenter}
             />
           </label>
-          <label className={labelCls}>
+          <label htmlFor={`${uid}-window-width`} className={labelCls}>
             Window width
-            <input
+            <NumericInput
+              id={`${uid}-window-width`}
               className={inputCls}
-              type="number"
+              min={0}
+              step={1}
               value={windowWidth}
-              onChange={(e) => setWindowWidth(Number(e.target.value))}
+              onChange={setWindowWidth}
             />
           </label>
         </div>
