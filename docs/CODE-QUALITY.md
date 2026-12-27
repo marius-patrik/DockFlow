@@ -284,6 +284,17 @@ Baseline 2026-12-27: 149 first-party TS/TSX files, ~55.6k lines
   unit tests 4/4 incl. HDR/collage/focus/statistics PNGs and RAW
   open/refusal through the barrel).
 
+- [x] `src/server/github-threads.ts` (615 → 12) split one function per
+  file into `src/server/github-threads/` (input schemas, label/
+  milestone/reaction/thread-ref mappers, and label/assignee/
+  milestone/comment-reaction/thread-state/pull-request procedure
+  groups in original order composed by
+  `github-threads-procedures.ts`); original path is a migration
+  barrel re-exporting the same public API, importers untouched,
+  procedure names/order identical (24). Behaviour identical
+  (mechanical extraction; new helper unit tests 3/3; github smoke
+  62/62 with the slice-6 wiring check reading the group files).
+
 ## Worst offenders (multi-function / oversized)
 
 | File | Lines | Exports | Plan |
@@ -323,6 +334,8 @@ consider raising to error.
    `database.ts`, `tiptap-typst.ts`, `chat.ts` done; next
    `lsp/router.ts`, `repos.ts`, `sheet-xlsx.ts`, `keychain.ts` done; next
    `lsp/router.ts`, `repos.ts`, `sheet-xlsx.ts`, `image-merge.ts` done; next
+   `lsp/router.ts`, `repos.ts`, `sheet-xlsx.ts`,
+   `github-threads.ts` done; next
    `github.ts`, `image-core.ts` — both touched by unmerged parity/strict
    branches, split once those land) — server-processing rule makes
    these grow.

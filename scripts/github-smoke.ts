@@ -210,11 +210,18 @@ check(
 check(
   'slice6 procedures present and wired',
   await Promise.all(
-    ['../src/server/github-threads.ts', '../src/server/trpc.ts'].map((path) =>
-      Bun.file(new URL(path, import.meta.url)).text(),
-    ),
-  ).then(
-    ([src, trpc]) =>
+    [
+      '../src/server/github-threads/label-procedures.ts',
+      '../src/server/github-threads/assignee-procedures.ts',
+      '../src/server/github-threads/milestone-procedures.ts',
+      '../src/server/github-threads/comment-reaction-procedures.ts',
+      '../src/server/github-threads/thread-state-procedures.ts',
+      '../src/server/github-threads/pull-request-procedures.ts',
+      '../src/server/trpc.ts',
+    ].map((path) => Bun.file(new URL(path, import.meta.url)).text()),
+  ).then(([labels, assignees, milestones, comments, state, pulls, trpc]) => {
+    const src = [labels, assignees, milestones, comments, state, pulls].join('\n');
+    return (
       [
         'githubLabels',
         'githubCreateLabel',
@@ -233,8 +240,9 @@ check(
         'githubUpdatePullRequest',
         'githubSetPullDraft',
         'githubSetPullHeadBranch',
-      ].every((n) => src.includes(n)) && trpc.includes('...githubThreadsProcedures'),
-  ),
+      ].every((n) => src.includes(n)) && trpc.includes('...githubThreadsProcedures')
+    );
+  }),
 );
 
 check(
