@@ -4668,3 +4668,11 @@ Older entries: `docs/maintenance-log-archive.md`.
   tangent-constraints status-only; ellipse/spline/conic sampled at
   stated resolution. Unit 10/10 new.
   26 parity boxes flipped (481 checked / 237 open of 718).
+
+- 2026-12-27: UX phase 53 form-error adoption wave 11
+  (`docs/plans/ux-phase53.md`): GitHub team dialog and Actions
+  secret/variable forms gain visible labels, required markers,
+  inline + summary errors, focus-on-first-error, Enter submit for
+  team; unfused leftover `<Input type="number">` tag in
+  settings-actions (broke parsing on main). Wiring pins in
+  form-adoption tests (16/16).

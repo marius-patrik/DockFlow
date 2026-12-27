@@ -46,7 +46,7 @@ in one section, in priority order.
       exact hex as layer data, Zed theme JSON import
 - [ ] **2d** Styling next slice (`agent/styling-rail-overflow-menu` built;
       zoom-level built merge-pending)
-- [ ] **2e** UX phase 53 (phases 49–51 built merge-pending, 52 merged)
+- [ ] **2e** UX phase 54 (53 built merge-pending `agent/ux-phase53`; 49–51 built merge-pending, 52 merged)
 - [ ] **2f** Code-quality next split (github-wiki built merge-pending)
 - [ ] **2g** Autonomy next slice (`docs/plans/autonomy.md`)
 - [ ] **2h** Integration verify 5 (`agent/integration-verify-5`)
