@@ -17,6 +17,7 @@ const LSP_LANGUAGES: Record<string, string> = {
 };
 
 const clients = new Map<string, Promise<boolean>>();
+const sockets = new Map<string, WebSocket>();
 
 /** Registry server id serving a Monaco languageId, or null. */
 export function lspServerForLanguage(languageId: string): string | null {
@@ -36,18 +37,28 @@ export function workspaceFileUri(workspaceRoot: string, relPath: string): string
  */
 export function ensureLspClient(serverId: string, workspaceRoot?: string): Promise<boolean> {
   if (workspaceRoot) registerFileOpener(workspaceRoot);
-  let pending = clients.get(serverId);
+  // Keyed by workspace root: a host/repo switch reconnects to the new
+  // session instead of reusing the old host's client.
+  const key = `${serverId}\n${workspaceRoot ?? ''}`;
+  for (const [otherKey, socket] of sockets) {
+    if (otherKey !== key && otherKey.startsWith(`${serverId}\n`)) {
+      socket.close();
+      sockets.delete(otherKey);
+      clients.delete(otherKey);
+    }
+  }
+  let pending = clients.get(key);
   if (!pending) {
-    pending = connect(serverId).catch(() => {
-      clients.delete(serverId);
+    pending = connect(serverId, key).catch(() => {
+      clients.delete(key);
       return false;
     });
-    clients.set(serverId, pending);
+    clients.set(key, pending);
   }
   return pending;
 }
 
-async function connect(serverId: string): Promise<boolean> {
+async function connect(serverId: string, key: string): Promise<boolean> {
   const protocol = window.location.protocol === 'https:' ? 'wss:' : 'ws:';
   const socket = new WebSocket(
     `${protocol}//${window.location.host}/api/lsp/ws?server=${encodeURIComponent(serverId)}`,
@@ -57,7 +68,11 @@ async function connect(serverId: string): Promise<boolean> {
     socket.onerror = () => reject(new Error('LSP WebSocket failed'));
     setTimeout(() => reject(new Error('LSP WebSocket timed out')), 10_000);
   });
-  socket.onclose = () => clients.delete(serverId);
+  sockets.set(key, socket);
+  socket.onclose = () => {
+    clients.delete(key);
+    sockets.delete(key);
+  };
   const transport = monaco.lsp.WebSocketTransport.fromWebSocket(socket);
   // Registers completion/hover/definition/references/rename/code
   // actions/formatting/symbols/semantic tokens/inlay hints/diagnostics

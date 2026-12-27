@@ -8,8 +8,15 @@ definition opener, agent `lsp.*` read tools, `scripts/lsp-smoke.ts`.
 Slice 2 shipped 2026-12-27: agent rename/prepareRename/codeActions/
 applyCodeAction/format tools, applyEdit broker for editor-open buffers
 (through Monaco, undoable) + documentChanges resource operations,
-Problems panel. Slice 3 next: Settings → Language Servers, trust
-prompt, registry breadth/managed installs.
+Problems panel. Slice 4 shipped 2026-12-27: SSH spawn (probe +
+system OpenSSH stdio, project TypeScript >= 7 via node/bun or
+typescript-language-server on the host, standard install locations
+probed for non-login PATH), remote document read/write + applyEdit
+broker, watched-files mtime polling, host-switch session teardown,
+editor client reconnect per workspace root; live-verified against
+Patrik's Mac (initialize/diagnostics/hover). Slice 3 next: Settings
+→ Language Servers, trust prompt, registry breadth/managed installs
+(incl. remote).
 
 ## Goal
 
@@ -344,9 +351,10 @@ approving the tier-1 list and install-on-demand model.
    context-menu contributions; agent rename/codeActions/format.
 3. **Registry breadth**: tier-1 servers + managed installs +
    user-defined servers; SQL/Markdown/JSON surfaces opt in.
-4. **SSH hosts**: spawn over SSH, remote managed installs, watched
-   -files polling, host-switch session teardown; acceptance on
-   Patrik's Mac + desktop.
+4. **SSH hosts** (shipped, Mac-verified): spawn over SSH, watched
+   -files polling, host-switch session teardown. Remote managed
+   installs ride slice 3; desktop (Windows) acceptance pending a
+   POSIX shell + TypeScript server there.
 5. **Polish/parity**: VS Code parity boxes (IntelliSense section),
    trust prompt UX, progress UI, per-server settings schemas in
    Settings UI, frozen acceptance tests per server.

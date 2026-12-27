@@ -8,13 +8,34 @@ import { mkdir, mkdtemp, readFile, rm, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import path from 'node:path';
 import { languageServerById } from '../src/server/lsp/registry';
+import { parseRemoteProbe } from '../src/server/lsp/resolve-remote-server';
 import { LspSession } from '../src/server/lsp/session';
+import { remoteServerCommand } from '../src/server/lsp/spawn-server';
 
 let failures = 0;
 const check = (name: string, ok: boolean, detail = '') => {
   console.log(`${ok ? 'ok' : 'FAIL'} ${name}${detail ? ` — ${detail}` : ''}`);
   if (!ok) failures++;
 };
+
+// Slice 4: SSH probe parsing + remote spawn command quoting.
+const probe = parseRemoteProbe(
+  'root=/Users/x/dev/app\nnode=/opt/homebrew/bin/node\nbun=\ntls=\ntsc=yes\ntsversion=7.1.2\n',
+);
+check(
+  'remote probe resolves project typescript',
+  probe.workspaceRoot === '/Users/x/dev/app' &&
+    probe.resolved?.command[1] === '/Users/x/dev/app/node_modules/typescript/bin/tsc',
+  probe.detail,
+);
+const noServer = parseRemoteProbe('root=/home/x/app\nnode=\nbun=\ntls=\ntsc=no\ntsversion=\n');
+check('remote probe reports missing server', noServer.resolved === null, noServer.detail);
+check(
+  'remote command quotes paths',
+  remoteServerCommand("/tmp/a'b", ['node', '/tmp/a b/tsc', '--lsp']) ===
+    "cd '/tmp/a'\\''b' && exec 'node' '/tmp/a b/tsc' '--lsp'",
+  remoteServerCommand("/tmp/a'b", ['node', '/tmp/a b/tsc', '--lsp']),
+);
 
 const root = await mkdtemp(path.join(tmpdir(), 'dockflow-lsp-'));
 try {

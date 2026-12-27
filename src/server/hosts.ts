@@ -140,6 +140,9 @@ export const hostsRouter = t.router({
           target: userActiveHost.userId,
           set: { hostId, updatedAt: new Date() },
         });
+      // LSP sessions belong to a host; switching tears the old ones down.
+      const { stopSessionsForUserExcept } = await import('./lsp/host');
+      await stopSessionsForUserExcept(ctx.session.user.id, input.hostId);
       return { activeId: input.hostId };
     }),
   exec: hostProcedure

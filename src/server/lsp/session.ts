@@ -1,13 +1,23 @@
 import { mkdir, readFile, rename, rm, stat, writeFile } from 'node:fs/promises';
 import path from 'node:path';
 import type { Diagnostic, InitializeResult } from 'vscode-languageserver-protocol';
-import { buildTerminalEnv } from '../terminal-env';
+import { type HostInfo, LOCAL_HOST } from '../../lib/host-types';
 import { assertWorkspacePathAllowed, isEnvFile } from '../workspace-path';
 import { LspConnection } from './connection';
 import { documentKey, fileUriToPath, pathToFileUri, relativeToRoot } from './file-uri';
 import { languageIdForPath } from './language-id-for-path';
 import type { LanguageServerDefinition } from './registry';
+import {
+  remoteCreateDocument,
+  remoteDeleteDocument,
+  remoteDocumentMtimes,
+  remoteReadDocument,
+  remoteRenameDocument,
+  remoteWriteDocument,
+} from './remote-documents';
+import { probeRemoteServer } from './resolve-remote-server';
 import { type ResolvedServerCommand, resolveServerCommand } from './resolve-server-command';
+import { spawnLanguageServer } from './spawn-server';
 import {
   compareEditsDescending,
   type WorkspaceEditLike,
@@ -59,14 +69,21 @@ export class LspSession {
     { resolve: (value: unknown) => void; reject: (error: Error) => void }
   >();
   private idleTimer: ReturnType<typeof setTimeout> | undefined;
+  private watchedTimer: ReturnType<typeof setInterval> | undefined;
+  private watchedMtimes = new Map<string, number | null>();
   private lastUsedAt = Date.now();
 
   constructor(
     readonly userId: string,
     readonly workspaceRoot: string,
     readonly definition: LanguageServerDefinition,
+    readonly host: HostInfo = LOCAL_HOST,
   ) {
-    this.key = `${userId}\n${workspaceRoot}\n${definition.id}`;
+    this.key = `${userId}\n${host.id}\n${workspaceRoot}\n${definition.id}`;
+  }
+
+  get remote(): boolean {
+    return this.host.kind === 'ssh';
   }
 
   get running(): boolean {
@@ -114,16 +131,19 @@ export class LspSession {
   }
 
   private async start(): Promise<void> {
-    const resolved = resolveServerCommand(this.definition, this.workspaceRoot);
-    if (!resolved) throw new Error(`No ${this.definition.label} server available`);
+    let resolved: ResolvedServerCommand | null;
+    if (this.remote) {
+      const probe = await probeRemoteServer(this.host, this.definition);
+      resolved = probe.resolved;
+      if (!resolved) {
+        throw new Error(`No ${this.definition.label} server on ${this.host.name}: ${probe.detail}`);
+      }
+    } else {
+      resolved = resolveServerCommand(this.definition, this.workspaceRoot);
+      if (!resolved) throw new Error(`No ${this.definition.label} server available`);
+    }
     this.resolved = resolved;
-    const proc = Bun.spawn(resolved.command, {
-      cwd: this.workspaceRoot,
-      env: buildTerminalEnv(),
-      stdin: 'pipe',
-      stdout: 'pipe',
-      stderr: 'pipe',
-    });
+    const proc = spawnLanguageServer(this.host, this.workspaceRoot, resolved.command);
     this.proc = proc;
     const connection = new LspConnection(
       (chunk) => {
@@ -147,17 +167,18 @@ export class LspSession {
 
     const rootUri = pathToFileUri(this.workspaceRoot);
     this.initializeResult = await connection.request<InitializeResult>('initialize', {
-      processId: process.pid,
+      processId: this.remote ? null : process.pid,
       clientInfo: { name: 'Dockflow', version: '0.1.0' },
       locale: 'en',
       rootPath: this.workspaceRoot,
       rootUri,
-      workspaceFolders: [{ uri: rootUri, name: path.basename(this.workspaceRoot) }],
+      workspaceFolders: [{ uri: rootUri, name: path.posix.basename(this.workspaceRoot) }],
       capabilities: clientCapabilities(),
       initializationOptions: {},
     });
     connection.notify('initialized', {});
     this.state = 'running';
+    this.startWatchedPolling();
   }
 
   private async pumpStdout(
@@ -197,6 +218,7 @@ export class LspSession {
 
   async stop(): Promise<void> {
     clearTimeout(this.idleTimer);
+    clearInterval(this.watchedTimer);
     if (this.state === 'stopped') return;
     this.state = 'stopped';
     try {
@@ -247,7 +269,7 @@ export class LspSession {
         return null;
       case 'workspace/workspaceFolders':
         return [
-          { uri: pathToFileUri(this.workspaceRoot), name: path.basename(this.workspaceRoot) },
+          { uri: pathToFileUri(this.workspaceRoot), name: path.posix.basename(this.workspaceRoot) },
         ];
       default:
         throw new Error(`Unsupported server request: ${method}`);
@@ -332,8 +354,8 @@ export class LspSession {
 
   /** Agent lease: open from editor buffer when present, else disk. */
   async openDocumentFromDisk(relPath: string, owner: string): Promise<OpenDocument> {
-    const abs = path.join(this.workspaceRoot, relPath);
-    await assertWorkspacePathAllowed(abs, { root: this.workspaceRoot });
+    const abs = path.posix.join(this.workspaceRoot, relPath);
+    if (!this.remote) await assertWorkspacePathAllowed(abs, { root: this.workspaceRoot });
     const uri = pathToFileUri(abs);
     const existing = this.documents.get(documentKey(uri));
     if (existing) {
@@ -341,7 +363,9 @@ export class LspSession {
       await this.ensureStarted();
       return existing;
     }
-    const text = await readFile(abs, 'utf8');
+    const text = this.remote
+      ? await remoteReadDocument(this.host, relPath)
+      : await readFile(abs, 'utf8');
     const doc = await this.openDocument(uri, languageIdForPath(relPath), 1, text, owner);
     if (!doc) throw new Error(`No language server for ${relPath}`);
     return doc;
@@ -428,6 +452,47 @@ export class LspSession {
     }
   }
 
+  /**
+   * Watched-files polling for SSH sessions (slice 4): open documents
+   * plus root config files, mtime-compared every 5s while running.
+   * Changes notify the server and refresh diagnostics; the editor
+   * buffer stays truth for open documents.
+   */
+  private startWatchedPolling(): void {
+    if (!this.remote || this.watchedTimer) return;
+    this.watchedTimer = setInterval(() => {
+      if (!this.running) return;
+      void this.pollWatchedFiles().catch(() => undefined);
+    }, 5000);
+  }
+
+  private async pollWatchedFiles(): Promise<void> {
+    const rels = [
+      ...new Set([
+        ...[...this.documents.values()].map((doc) => doc.relPath),
+        'tsconfig.json',
+        'jsconfig.json',
+        'package.json',
+      ]),
+    ];
+    const mtimes = await remoteDocumentMtimes(this.host, rels);
+    const changes: { uri: string; type: number }[] = [];
+    for (const [rel, mtime] of mtimes) {
+      const previous = this.watchedMtimes.get(rel);
+      if (previous !== undefined && previous !== mtime) {
+        changes.push({
+          uri: pathToFileUri(path.posix.join(this.workspaceRoot, rel)),
+          type: mtime === null ? 3 : previous === null ? 1 : 2,
+        });
+      }
+      this.watchedMtimes.set(rel, mtime);
+    }
+    if (changes.length > 0) {
+      this.connection?.notify('workspace/didChangeWatchedFiles', { changes });
+      void this.refreshAllDiagnostics();
+    }
+  }
+
   /** Diagnostics for one relPath (fresh pull), or the whole cache. */
   async diagnosticsFor(relPath?: string): Promise<{ uri: string; items: Diagnostic[] }[]> {
     if (relPath) {
@@ -492,6 +557,7 @@ export class LspSession {
     label?: string;
   }): Promise<{ applied: boolean; failureReason?: string }> {
     const operations = workspaceEditOperations(params.edit);
+    if (this.remote) return this.applyWorkspaceEditRemote(operations, params);
     // Validate every path first so a refused edit applies nothing.
     for (const operation of operations) {
       const uris =
@@ -573,6 +639,97 @@ export class LspSession {
     return { applied: true };
   }
 
+  private relForUri(uri: string): string | null {
+    const abs = fileUriToPath(uri);
+    if (!abs) return null;
+    const rel = relativeToRoot(this.workspaceRoot, abs);
+    return rel && !isEnvFile(rel) ? rel : null;
+  }
+
+  /** applyEdit broker on an SSH host: closed files edit remotely. */
+  private async applyWorkspaceEditRemote(
+    operations: ReturnType<typeof workspaceEditOperations>,
+    params: { edit?: WorkspaceEditLike; label?: string },
+  ): Promise<{ applied: boolean; failureReason?: string }> {
+    for (const operation of operations) {
+      const uris =
+        operation.kind === 'rename' ? [operation.oldUri, operation.newUri] : [operation.uri];
+      for (const uri of uris) {
+        if (!this.relForUri(uri)) return { applied: false, failureReason: `Refused path ${uri}` };
+      }
+    }
+    const watched: { uri: string; type: number }[] = [];
+    try {
+      for (const operation of operations) {
+        if (operation.kind === 'edit') {
+          const failure = await this.applyTextEdits(operation.uri, operation.edits, params);
+          if (failure) return { applied: false, failureReason: failure };
+        } else if (operation.kind === 'create') {
+          const rel = this.relForUri(operation.uri) as string;
+          const result = await remoteCreateDocument(
+            this.host,
+            rel,
+            operation.overwrite ?? false,
+            operation.ignoreIfExists ?? false,
+          );
+          if (result === 'exists' && !operation.ignoreIfExists && !operation.overwrite) {
+            return { applied: false, failureReason: `File exists: ${operation.uri}` };
+          }
+          watched.push({ uri: operation.uri, type: 1 });
+        } else if (operation.kind === 'rename') {
+          const result = await remoteRenameDocument(
+            this.host,
+            this.relForUri(operation.oldUri) as string,
+            this.relForUri(operation.newUri) as string,
+            operation.overwrite ?? false,
+            operation.ignoreIfExists ?? false,
+          );
+          if (result === 'exists' && !operation.ignoreIfExists && !operation.overwrite) {
+            return { applied: false, failureReason: `File exists: ${operation.newUri}` };
+          }
+          const open = this.documents.get(documentKey(operation.oldUri));
+          if (open && result === 'renamed') {
+            this.documents.delete(documentKey(operation.oldUri));
+            open.uri = operation.newUri;
+            open.relPath = this.relForUri(operation.newUri) ?? open.relPath;
+            this.documents.set(documentKey(operation.newUri), open);
+            this.connection?.notify('textDocument/didClose', {
+              textDocument: { uri: operation.oldUri },
+            });
+            this.connection?.notify('textDocument/didOpen', {
+              textDocument: {
+                uri: open.uri,
+                languageId: open.languageId,
+                version: open.version,
+                text: open.text,
+              },
+            });
+          }
+          watched.push({ uri: operation.oldUri, type: 3 }, { uri: operation.newUri, type: 1 });
+        } else {
+          await remoteDeleteDocument(
+            this.host,
+            this.relForUri(operation.uri) as string,
+            operation.recursive ?? false,
+            operation.ignoreIfNotExists ?? false,
+          );
+          const open = this.documents.get(documentKey(operation.uri));
+          if (open) this.closeDocument(open.uri, [...open.owners][0] ?? 'agent');
+          watched.push({ uri: operation.uri, type: 3 });
+        }
+      }
+    } catch (error) {
+      return {
+        applied: false,
+        failureReason: error instanceof Error ? error.message : String(error),
+      };
+    }
+    if (watched.length > 0) {
+      this.connection?.notify('workspace/didChangeWatchedFiles', { changes: watched });
+    }
+    return { applied: true };
+  }
+
   private async applyTextEdits(
     uri: string,
     edits: { range: NonNullable<TextChangeLike['range']>; newText: string }[],
@@ -594,11 +751,19 @@ export class LspSession {
       if (!result?.applied) return result?.failureReason ?? 'Editor refused the edit';
       return null;
     }
-    let text = open?.text ?? (await readFile(abs, 'utf8'));
+    let text =
+      open?.text ??
+      (this.remote
+        ? await remoteReadDocument(this.host, this.relForUri(uri) as string)
+        : await readFile(abs, 'utf8'));
     for (const edit of [...edits].sort(compareEditsDescending)) {
       text = applyTextChange(text, { range: edit.range, text: edit.newText });
     }
-    await writeFile(abs, text, 'utf8');
+    if (this.remote) {
+      await remoteWriteDocument(this.host, this.relForUri(uri) as string, text);
+    } else {
+      await writeFile(abs, text, 'utf8');
+    }
     if (open) {
       open.text = text;
       open.version += 1;
