@@ -2,6 +2,7 @@
  * Authoritative copy lives server-side; the panel holds a view model. */
 
 export type Vec3 = [number, number, number];
+export type Vec2 = [number, number];
 
 export type PrimitiveKind = 'cube' | 'sphere' | 'cylinder' | 'cone' | 'plane' | 'torus';
 export type BlenderObjectKind =
@@ -55,6 +56,29 @@ export interface BlenderMesh {
    * Weight arrays stay aligned with vertices; paint.ts normalises
    * lengths on every operator. */
   paint?: BlenderPaintData | undefined;
+  /** UV data (slice 20): named UV maps with per-face-corner UVs
+   * (uvs[face][corner], aligned with faces), pinned corners, and
+   * mesh-level seam edges shared by every map, as in Blender.
+   * uv-unwrap.ts owns the operators and normalises alignment. */
+  uv?: BlenderUvData | undefined;
+}
+
+export interface BlenderUvMap {
+  name: string;
+  /** Per face, per corner UV coordinates. */
+  uvs: Vec2[][];
+  /** Pinned corners (minimize stretch / unwrap keep them fixed). */
+  pinned?: boolean[][];
+}
+
+export interface BlenderUvData {
+  maps: BlenderUvMap[];
+  /** Map being edited in the UV editor. */
+  activeIndex: number;
+  /** Map used for rendering/export (glTF TEXCOORD_0). */
+  renderIndex: number;
+  /** Seam edges as sorted vertex pairs. */
+  seams: Array<[number, number]>;
 }
 
 export interface BlenderVertexGroup {

@@ -441,7 +441,7 @@ Fusion keybindings, mouse presets, preferences, add-ins, script
 console, macros, batch) —
 317/720 parity boxes, analytic verification in `scripts/cad-smoke.ts`.
 
-### 5.16 3D Model (Blender parity) — slices 1–19 live
+### 5.16 3D Model (Blender parity) — slices 1–20 live
 715-item checklist in `docs/parity/blender.md`; plan + contract in
 `docs/plans/blender-editor.md`. Live: WebGPU viewport + object mode +
 glTF import/export, edit mode with server mesh operators (extrude,
@@ -487,10 +487,19 @@ weight-ramp viewport), brush system completion (F/Shift+F
 modal sizing, falloff + pressure curve editors, texture-masked
 brushes procedural/image with tiled/stencil/3D mapping, normal
 radius, stabilizer, per-mode brush assets in the scene
-document),
+document), UV unwrapping & editing (seam-island rigid unfold,
+smart/cube/cylinder/sphere/project-view/lightmap/follow-active-
+quads/reset, seams from sharp edges/UV islands, island packing
+with margin/rotation/UDIM, average island scale, minimize
+stretch with pins, align/weld/stitch/mirror/flip/rotate/sort/
+snap, multiple UV maps with active+render, distortion/coverage
+statistics, layout + test-grid SVG export, generated-coordinate
+fallback, glTF TEXCOORD_0 from the render map, island canvas in
+the sidebar),
 all auto-projected as MCP tools.
-Remaining: knife project/modal tools, UV/shading,
-geometry nodes, rigging/animation, physics, rendering.
+Remaining: knife project/modal tools, shading/texture paint,
+geometry nodes, rigging/animation, physics, rendering,
+quadriflow/retopology.
 
 ### 5.16b Music (Spotify + Apple Music parity) — slices 1-24 live in code
 Panel `music`; 488-item checklist in `docs/parity/music.md` (193 checked

@@ -3049,3 +3049,15 @@ Older entries: `docs/maintenance-log-archive.md`.
   inventory 40, size tiers + latency probe; panel Verification
   matrices section; image.verificationCatalogue/verifyMatrices
   auto-MCP; unit tests 9/9, matrices 113 pass/0 fail/12 status.
+- 2026-12-27: 3D slice 20 UV unwrapping & editing (§7): mesh.uv
+  data model (named maps, per-corner UVs, pinned corners,
+  mesh-level seams), engine `uv-unwrap.ts` (seam-island rigid
+  unfold, smart/cube/cylinder/sphere/project-view/lightmap/
+  follow-active-quads/reset, island shelf-pack with margin/
+  rotation/UDIM, average island scale, minimize stretch,
+  align/weld/stitch/mirror/flip/rotate/sort/snap/pin/transform,
+  seams from sharp/UV islands, distortion/coverage statistics,
+  layout + test-grid SVG, generated coordinates); 6 new
+  `blender.uv*` procedures auto-MCP; glTF TEXCOORD_0 from the
+  render UV map; UV editor section in the panel sidebar (island
+  canvas + operators); unit tests 14/14 + blender-smoke.

@@ -38,6 +38,7 @@ import {
   multiresStatistics,
   type SculptMultiresOperator,
 } from '../lib/blender/sculpt-multires';
+import { uvStatistics } from '../lib/blender/uv-unwrap';
 import { paintBrushInput } from './blender-paint-input';
 import { loadObject, loadScene, saveDocument } from './blender-scene-store';
 import {
@@ -98,6 +99,7 @@ export async function mutateMesh(
     sculpt: sculptStatistics(object.mesh),
     paint: paintStatistics(object.mesh),
     multires: multiresStatistics(object.mesh),
+    uv: uvStatistics(object.mesh),
   };
 }
 
