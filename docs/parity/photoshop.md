@@ -915,3 +915,18 @@
 - [ ] Repeat transform / step-and-repeat with offset accumulation
 - [ ] Transformed bounds for crop-to-content and reveal-all
 - [ ] Live document warp preview with coverage delta
+
+## 48. Type & Shape Verification
+
+- [ ] Point vs paragraph type wrap from measured widths; overflow split by box height
+- [ ] Tracking, leading, baseline shift, caps, horizontal/vertical scale maths
+- [ ] Alignment anchors, indents, space before/after, justify word-spacing
+- [ ] Hyphenation split points + justification limits (dictionary partial)
+- [ ] Type on a path arc-length placement, flip, start/end, baseline shift
+- [ ] Warp Text arc/arch/bulge/flag/wave/fish/rise/squeeze/twist, bend + distortion
+- [ ] Live shape outlines: per-corner radii, polygon, star, line arrowheads
+- [ ] Live resize radius linking/clamping, pixel snapping, align edges
+- [ ] Stroke dash segmentation with offset; align inside/centre/outside
+- [ ] Path operations combine/subtract/intersect/exclude (grid coverage partial)
+- [ ] Frame fit cover/contain/fill with scale, offset and crop
+- [ ] Copy shape as SVG/CSS; live shape + warped-text preview

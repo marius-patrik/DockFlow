@@ -5164,3 +5164,11 @@ Older entries: `docs/maintenance-log-archive.md`.
   content-aware scale, repeat transform; `image.transform*` +
   `image.warpPreview` auto-MCP (378 image tools), Transform panel
   section, probes 12/12, unit tests 10/10. Compound boxes 0/676.
+- 2026-12-27: Image slice 33 type & shape verification (§48):
+  point/paragraph wrap + overflow, character metrics, paragraph
+  justify/indents, hyphenation + justification limits, type on a
+  path, warp text fields, live shape outlines (per-corner radii,
+  star, arrowheads), path-operation grid coverage, frame fit,
+  copy SVG/CSS; `image.typeShape*` auto-MCP (383 image tools),
+  Type & shape verification panel section, probes 12/12, unit
+  tests 11/11. Compound boxes 0/688.

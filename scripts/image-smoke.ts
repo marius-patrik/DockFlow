@@ -2057,6 +2057,28 @@ const aiDoc = await createDocument('ai', 64, 64, { background: 'transparent' });
   assert(transformReport.width > 0, 'transform report over real document');
   const warpPreview = await caller.warpPreview({ id: rawDoc.id, preset: 'bulge', bend: 0.6 });
   assert(warpPreview.previewPngBase64.length > 100, 'warp preview PNG');
+  // Slice 33: type & shape verification (§48)
+  const typeShapeCatalogue = await caller.typeShapeCatalogue();
+  assert(typeShapeCatalogue.summary.total >= 12, 'type/shape catalogue');
+  const typeShapeSearch = await caller.typeShapeCatalogue({ query: 'hyphenation' });
+  assert(
+    typeShapeSearch.cases.some((item) => item.id === 'hyphenation'),
+    'type/shape catalogue search',
+  );
+  const typeShapeResults = await caller.verifyTypeShape();
+  assert(typeShapeResults.passed === typeShapeResults.total, 'every type/shape check passes');
+  const typeShapeProbe = await caller.typeShapeProbe({ id: 'path-operations' });
+  assert(typeShapeProbe.pass, 'single type/shape probe evidence');
+  const typeShapeReport = await caller.typeShapeReport({ id: rawDoc.id });
+  assert(typeShapeReport.width > 0, 'type/shape report over real document');
+  const typeShapePreview = await caller.typeShapePreview({
+    id: rawDoc.id,
+    shape: 'star',
+    warp: 'arc',
+    bend: 40,
+  });
+  assert(typeShapePreview.shapePngBase64.length > 100, 'shape preview PNG');
+  assert(typeShapePreview.textPngBase64.length > 100, 'warped text preview PNG');
 }
 
 // MCP projection: slice-5+6+7 procedures become dockflow_image_* tools.
