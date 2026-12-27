@@ -1220,3 +1220,4 @@ Older entries: `docs/maintenance-log-archive.md`.
   Paragraph `textDirection` LTR/RTL (editor direction + `dir`, Typst
   `#text(dir:)`). Toolbar OpenType submenu + Paragraph direction items;
   parity 35→38 checked, unit tests + typst compile verified.
+- 2026-12-27 styling §C/§M/§V: spacing scale (`--space-xs…2xl` derived from `--shell-spacing`), list/tree row + indent/guide vars, form gap vars, panel interior padding/section-gap vars (20 vars, Spacing group), consumed centrally by data-slot in index.css + `data-panel-state`; defaults reproduce stock. 5 boxes flipped.

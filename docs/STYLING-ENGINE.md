@@ -287,10 +287,13 @@ parameter values. Every row must be a Dockflow parameter:
 - [x] One owner per junction (gap OR padding, never both)
 - [x] Icon pitch = button + 1× spacing on every chrome surface
 - [x] Tab spacing documented multiple (`--tab-spacing` 1.5×)
-- [ ] Spacing scale tokens for panel interiors (4/8/12/16/24)
-  derived from the one token, used by all panels
-- [ ] List/tree row height + indent vars per density
-- [ ] Form control padding/gap vars
+- [x] Spacing scale tokens for panel interiors (`--space-xs/sm/md/
+  lg/xl/2xl` = 1/2/3/4/6/8x `--shell-spacing`, Spacing group)
+- [x] List/tree row height + indent vars (`--list-row-height[-sm/-lg]`
+  chain to density rows, `--list-row-padding-x/-gap`, `--tree-indent/
+  -inset/-guide-width/-guide-color` on sidebar sub-menus)
+- [x] Form gap vars (`--form-field/-group/-section-gap` on field
+  slots; control padding vars are §S)
 - [ ] Verify gate: geometry probe asserting equal junction spacing
   (headless measurement, all profiles)
 
@@ -458,7 +461,8 @@ parameter values. Every row must be a Dockflow parameter:
 - [x] Section switcher (Explorer/Source Control/Repository/
   Outline/Search) as general component
 - [ ] Sidebar material var separate from shell (vibrancy)
-- [ ] Tree row height/indent/guide-line vars
+- [x] Tree row height/indent/guide-line vars (§C `--list-row-*` /
+  `--tree-*`, consumed by sidebar sub-menu)
 - [ ] Section header height/transform vars shared with sidebar
   header
 - [ ] Sidebar footer height + account control size vars
@@ -610,7 +614,8 @@ parameter values. Every row must be a Dockflow parameter:
 
 - [x] Shared PanelLoading/Error/Empty/SignInRequired states
 - [x] No secondary headers; tools in global titlebar toolbar
-- [ ] Panel interior padding token (§C)
+- [x] Panel interior padding token (`--panel-padding` +
+  `--panel-section-gap`, shared panel states; panels adopt on touch)
 - [ ] Panel sidebar width default var (apps may have own sidebars,
   consistent with main)
 - [ ] Empty-state icon size/opacity vars (§F)
