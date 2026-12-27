@@ -2118,3 +2118,14 @@ Older entries: `docs/maintenance-log-archive.md`.
   procedure groups + one-function-per-file helpers in
   `src/server/music/`, router composition only in `music.ts`;
   behaviour identical (109 procedures, same names/order).
+- 2026-12-27: Styling §A/§X structured theme-var editors + where-used
+  (plan `docs/plans/styling-structured-editors.md`): pure
+  `src/lib/theme-var-editor/` classify/parse/serialise (shadow layers,
+  font stacks, keyword enums, easing, filter, OpenType features,
+  length expressions; round-trip tested over every registry default),
+  `ThemeVarStructuredEditor` with Raw escape in the theme editor,
+  diacritics-folded var search matching editor kind, per-row
+  where-used (generated consumption index
+  `src/lib/theme-var-usage-data.ts` via `scripts/theme-var-usage.ts`
+  + staleness unit test, plus registry chaining). STYLING-ENGINE
+  179 done / 57 open.

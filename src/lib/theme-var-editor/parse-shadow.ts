@@ -14,7 +14,10 @@ export function parseShadow(value: string): ShadowLayer[] | null {
   if (!trimmed || trimmed === 'none' || trimmed.startsWith('var(')) return null;
   const layers: ShadowLayer[] = [];
   for (const part of splitTopLevel(trimmed)) {
-    const tokens = part.trim().split(/\s+(?![^()]*\))/).filter(Boolean);
+    const tokens = part
+      .trim()
+      .split(/\s+(?![^()]*\))/)
+      .filter(Boolean);
     const layer: ShadowLayer = { inset: false, x: 0, y: 0, blur: 0, spread: 0, color: '' };
     const lengths: number[] = [];
     const colorTokens: string[] = [];

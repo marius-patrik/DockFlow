@@ -1,7 +1,8 @@
 import type { LengthExpression } from './types';
 
 const KEYWORDS = new Set(['none', 'normal', 'auto', 'inherit', 'initial', 'unset', 'revert']);
-const NUMBER_UNIT = /^(-?\d+(?:\.\d+)?)(px|rem|em|%|vh|vw|svh|svw|ch|ex|pt|pc|cm|mm|in|s|ms|deg|fr)?$/;
+const NUMBER_UNIT =
+  /^(-?\d+(?:\.\d+)?)(px|rem|em|%|vh|vw|svh|svw|ch|ex|pt|pc|cm|mm|in|s|ms|deg|fr)?$/;
 const VAR_REF = /^var\(\s*(--[\w-]+)\s*(?:,\s*(.+))?\)$/s;
 const CALC_MULTIPLIER = /^calc\(\s*var\(\s*(--[\w-]+)\s*\)\s*([*/])\s*(-?[\d.]+)\s*\)$/;
 

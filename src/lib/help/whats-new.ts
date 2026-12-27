@@ -8,6 +8,12 @@ export interface WhatsNewEntry {
 export const WHATS_NEW: WhatsNewEntry[] = [
   {
     date: '2026-12-27',
+    title:
+      'Theme editor: structured controls for shadows, fonts and keywords, plus where each variable is used',
+    surface: 'Settings → Theme',
+  },
+  {
+    date: '2026-12-27',
     title: 'Profiles can extend another profile and ship their own keyboard shortcuts',
     surface: 'Settings → Profiles',
   },

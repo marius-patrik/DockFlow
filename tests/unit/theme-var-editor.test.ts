@@ -1,6 +1,7 @@
 import { describe, expect, test } from 'bun:test';
 import path from 'node:path';
 import { buildThemeVarUsage } from '../../scripts/theme-var-usage';
+import { THEME_VARIABLES } from '../../src/lib/theme-registry';
 import { classifyThemeVar } from '../../src/lib/theme-var-editor/classify-theme-var';
 import { parseEasing } from '../../src/lib/theme-var-editor/parse-easing';
 import { parseFilter } from '../../src/lib/theme-var-editor/parse-filter';
@@ -16,7 +17,6 @@ import { serializeFontStack } from '../../src/lib/theme-var-editor/serialize-fon
 import { serializeLengthExpression } from '../../src/lib/theme-var-editor/serialize-length-expression';
 import { serializeShadow } from '../../src/lib/theme-var-editor/serialize-shadow';
 import { THEME_VAR_USAGE } from '../../src/lib/theme-var-usage-data';
-import { THEME_VARIABLES } from '../../src/lib/theme-registry';
 
 describe('classifyThemeVar', () => {
   test('every text/font/shadow var gets a structured kind', () => {

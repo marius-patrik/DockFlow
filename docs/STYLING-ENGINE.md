@@ -231,8 +231,13 @@ parameter values. Every row must be a Dockflow parameter:
 - [x] Vars chain (`--dock-background: var(--popover)`) so palette
   changes propagate
 - [x] Length vars carry min/max/step for editor sliders
-- [ ] Text vars (shadow, font stack, transform) get structured
-  editors instead of free text
+- [x] Text vars get structured editors instead of free text
+  (`ThemeVarStructuredEditor` over pure `src/lib/theme-var-editor/`:
+  shadow layers, font-stack list with preview, keyword enums
+  (transform/border-style/align/display/weight), easing presets +
+  control points, filter amount, OpenType feature toggles, length
+  expressions (number+unit / var reference / calc multiplier /
+  keyword); Raw toggle keeps every CSS value expressible)
 - [x] Registry/CSS drift gate in verify (`scripts/theme-drift.ts`):
   registered defaults checked against `index.css` :root/.dark/.light,
   profile-layer vars must be registered; pre-existing drift pinned in
@@ -680,7 +685,11 @@ parameter values. Every row must be a Dockflow parameter:
 - [ ] Live geometry probe overlay (spacing measurements) in edit
   mode
 - [ ] Contrast warnings in theme editor (§K)
-- [ ] Var search + "where used" in theme editor
+- [x] Var search + "where used" in theme editor (search folds
+  diacritics and matches editor kind; each row shows consumption
+  counts by area from the generated `theme-var-usage-data.ts` index —
+  `scripts/theme-var-usage.ts`, staleness unit test — plus registry
+  chaining: vars whose defaults reference it)
 - [ ] Dock/rail preview in settings (miniature surface)
 - [ ] Import macOS/Windows/VS Code theme files into layers
 
