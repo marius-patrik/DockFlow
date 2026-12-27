@@ -201,5 +201,35 @@ check(
   ),
 );
 
+check(
+  'slice6 procedures present and wired',
+  await Promise.all(
+    ['../src/server/github-threads.ts', '../src/server/trpc.ts'].map((path) =>
+      Bun.file(new URL(path, import.meta.url)).text(),
+    ),
+  ).then(
+    ([src, trpc]) =>
+      [
+        'githubLabels',
+        'githubCreateLabel',
+        'githubSetThreadLabels',
+        'githubSetAssignees',
+        'githubMilestones',
+        'githubSetThreadMilestone',
+        'githubUpdateComment',
+        'githubDeleteComment',
+        'githubReactions',
+        'githubSetReaction',
+        'githubSetThreadLocked',
+        'githubSetIssuePinned',
+        'githubIssueDependencies',
+        'githubThreadTimeline',
+        'githubUpdatePullRequest',
+        'githubSetPullDraft',
+        'githubSetPullHeadBranch',
+      ].every((n) => src.includes(n)) && trpc.includes('...githubThreadsProcedures'),
+  ),
+);
+
 console.log(`github-smoke: ${passed} passed, ${failed} failed`);
 if (failed) process.exit(1);

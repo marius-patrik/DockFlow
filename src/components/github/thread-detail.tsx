@@ -39,6 +39,7 @@ import {
   UserChip,
   useInvalidateGitHub,
 } from './shared';
+import { CommentTools, EditThread, ThreadMeta } from './thread-meta';
 
 function BackBar({
   fullName,
@@ -145,14 +146,38 @@ export function IssueDetail({
               ) : null}
             </span>
           </div>
+          <EditThread
+            owner={owner}
+            repo={repo}
+            number={number}
+            kind="issue"
+            title={data.title}
+            body={data.body}
+            state={data.state}
+          />
+          <ThreadMeta
+            owner={owner}
+            repo={repo}
+            number={number}
+            kind="issue"
+            labels={data.labels}
+            assignees={data.assignees}
+            milestoneTitle={data.milestone}
+            locked={data.locked}
+          />
           <CommentCard author={data.author} createdAt={data.createdAt} body={data.body} />
           {data.comments.map((item) => (
-            <CommentCard
-              key={item.id}
-              author={item.author}
-              createdAt={item.createdAt}
-              body={item.body}
-            />
+            <div key={item.id} className="grid gap-1">
+              <CommentCard author={item.author} createdAt={item.createdAt} body={item.body} />
+              <CommentTools
+                owner={owner}
+                repo={repo}
+                number={number}
+                commentId={item.id}
+                body={item.body}
+                authorLogin={item.author?.login ?? null}
+              />
+            </div>
           ))}
           {data.locked ? (
             <p className="text-sm text-muted-foreground">This conversation is locked.</p>
@@ -729,6 +754,27 @@ export function PullDetail({
 
           {section === 'conversation' ? (
             <>
+              <EditThread
+                owner={owner}
+                repo={repo}
+                number={number}
+                kind="pull"
+                title={data.title}
+                body={data.body}
+                state={data.state}
+              />
+              <ThreadMeta
+                owner={owner}
+                repo={repo}
+                number={number}
+                kind="pull"
+                labels={data.labels}
+                assignees={data.assignees}
+                milestoneTitle={data.milestone}
+                locked={data.locked}
+                draft={data.draft}
+                merged={data.merged}
+              />
               <CommentCard author={data.author} createdAt={data.createdAt} body={data.body} />
               {data.reviews
                 .filter((review) => review.body.trim() || review.state !== 'COMMENTED')
@@ -751,12 +797,17 @@ export function PullDetail({
                   </div>
                 ))}
               {data.comments.map((item) => (
-                <CommentCard
-                  key={item.id}
-                  author={item.author}
-                  createdAt={item.createdAt}
-                  body={item.body}
-                />
+                <div key={item.id} className="grid gap-1">
+                  <CommentCard author={item.author} createdAt={item.createdAt} body={item.body} />
+                  <CommentTools
+                    owner={owner}
+                    repo={repo}
+                    number={number}
+                    commentId={item.id}
+                    body={item.body}
+                    authorLogin={item.author?.login ?? null}
+                  />
+                </div>
               ))}
               <ReviewPanel
                 owner={owner}
