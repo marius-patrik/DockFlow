@@ -1342,3 +1342,7 @@ Older entries: `docs/maintenance-log-archive.md`.
   theme group) consumed by alert variants (warning/info/success
   added), typed toasts and the offline banner. STYLING-ENGINE
   165 done / 71 open on this branch.
+- 2026-12-27 code quality: `BrowserPanel.tsx` split 1227 → 655 lines —
+  page-events/keybindings hooks, toolbar builder, find bar, frame content
+  and clear dialogs extracted to `src/components/browser/*` (mechanical,
+  behaviour identical).

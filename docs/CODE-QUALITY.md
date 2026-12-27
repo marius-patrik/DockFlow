@@ -55,6 +55,13 @@ Baseline 2026-12-27: 149 first-party TS/TSX files, ~55.6k lines
   Behaviour identical (`scripts/browser-smoke.ts` all ok, incl. wisp
   loopback refusal); `filesOver800Lines` ratchet 43 → 42.
 
+- [x] `src/panels/BrowserPanel.tsx` split (1227 → 655): page-event bridge
+  hook, keybindings hook, toolbar-contribution builder, find bar, frame
+  content and clear-data/history dialogs extracted to
+  `src/components/browser/*`, props/zoom/setting helpers one per file.
+  Behaviour identical (mechanical extraction; Biome clean on touched
+  files, no typecheck errors in touched files).
+
 ## Worst offenders (multi-function / oversized)
 
 | File | Lines | Exports | Plan |
@@ -66,7 +73,6 @@ Baseline 2026-12-27: 149 first-party TS/TSX files, ~55.6k lines
 | `src/panels/PdfPanel.tsx` | 1863 | 3 | Merge into Document panel components; extract annotation layer. |
 | `src/panels/DocumentPanel.tsx` | 1739 | 2 | Extract modes (wysiwyg/source/pdf) into `components/document/*`. |
 | `src/panels/KeychainPanel.tsx` | 1521 | 1 | Extract item list/detail/dialogs into `components/keychain/*`. |
-| `src/panels/BrowserPanel.tsx` | 1224 | 2 | Extract address bar, tab strip, devtools into `components/browser/*`. |
 | `src/lib/theme.ts` | 778 | 10 | Registry exception for variables; split apply/parse/presets functions out. |
 | `src/components/AnimatedIcon.tsx` | 272 | 55 | Icon registry exception; consider generated index. |
 | `src/i18n/index.ts` | 1467 | 0 | Locale data exception; split per language when touched. |
@@ -89,7 +95,8 @@ consider raising to error.
    `keychain-otp.ts`, `document-pdf.ts`) — mechanical, low risk.
 2. Server splits (`db-drivers.ts`, `browser.ts` done; next `github.ts`,
    `image-core.ts`, `music.ts`) — server-processing rule makes these grow.
-3. Panel component extraction, one panel per change, verified headlessly.
+3. Panel component extraction, one panel per change, verified headlessly
+   (Database, Diagram, Browser done; next untouched: Flow, Slide, Chat).
 4. `layout.ts` last (most importers, actively changing).
 5. Raise Biome warn rules to error per rule as counts reach zero;
    add a verify check that no `utils/helpers/misc` file reappears.
