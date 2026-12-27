@@ -3,6 +3,11 @@ import { and, eq } from 'drizzle-orm';
 import { z } from 'zod';
 import { musicPlaylists } from '../../db/schema';
 import {
+  normalizePlaylistDetails,
+  recordPlaylistChange,
+  sortPlaylistsForSidebar,
+} from '../../lib/music-playlist-depth';
+import {
   evaluateSmartPlaylist,
   SMART_PLAYLIST_TEMPLATES,
   type SmartPlaylistRules,
@@ -23,10 +28,14 @@ export const musicPlaylistProcedures = {
       .from(musicPlaylists)
       .where(eq(musicPlaylists.userId, ctx.session.user.id))
       .orderBy(musicPlaylists.createdAt);
-    if (!rows.some((row) => row.kind === 'smart')) return rows;
+    const visible = rows
+      .map((row) => ({ ...row, details: normalizePlaylistDetails(row.details) }))
+      .filter((row) => !row.details.deletedAt);
+    const sorted = sortPlaylistsForSidebar(visible);
+    if (!sorted.some((row) => row.kind === 'smart')) return sorted;
     const enriched = await enrichedLibraryTracks(ctx.session.user.id);
     return Promise.all(
-      rows.map(async (row) => ({
+      sorted.map(async (row) => ({
         ...row,
         trackIds: await resolvedPlaylistTrackIds(ctx.session.user.id, row, enriched),
       })),
@@ -166,12 +175,28 @@ export const musicPlaylistProcedures = {
     .input(z.object({ id: z.number().int() }))
     .mutation(async ({ ctx, input }) => {
       const db = requireDb();
+      const [source] = await db
+        .select()
+        .from(musicPlaylists)
+        .where(and(eq(musicPlaylists.id, input.id), eq(musicPlaylists.userId, ctx.session.user.id)))
+        .limit(1);
+      if (!source) return { ok: true };
+      const at = new Date().toISOString();
+      const details = recordPlaylistChange(
+        { ...normalizePlaylistDetails(source.details), deletedAt: at },
+        {
+          at,
+          action: 'trashed',
+          actorId: ctx.session.user.id,
+          name: source.name,
+          trackIds: Array.isArray(source.trackIds) ? (source.trackIds as number[]) : [],
+        },
+      );
       await db
-        .delete(musicPlaylists)
-        .where(
-          and(eq(musicPlaylists.id, input.id), eq(musicPlaylists.userId, ctx.session.user.id)),
-        );
-      return { ok: true };
+        .update(musicPlaylists)
+        .set({ details, updatedAt: new Date() })
+        .where(eq(musicPlaylists.id, input.id));
+      return { ok: true, trashed: true };
     }),
   duplicatePlaylist: protectedProcedure
     .input(z.object({ id: z.number().int() }))
@@ -191,6 +216,12 @@ export const musicPlaylistProcedures = {
           trackIds: source.trackIds,
           kind: source.kind,
           rules: source.rules,
+          details: {
+            ...normalizePlaylistDetails(source.details),
+            deletedAt: null,
+            history: [],
+            activity: [],
+          },
         })
         .returning();
       return row;

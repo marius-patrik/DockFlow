@@ -9,8 +9,8 @@ import { musicStatisticsProcedures } from './music/statistics-procedures';
 import { musicAccessibilityProcedures } from './music-accessibility';
 import { musicAnalysisProcedures } from './music-analysis';
 import { musicAutomationProcedures } from './music-automation';
-import { musicBrowsingDepthProcedures } from './music-browsing-depth';
 import { musicAutomixProcedures } from './music-automix';
+import { musicBrowsingDepthProcedures } from './music-browsing-depth';
 import { musicCatalogueDepthProcedures } from './music-catalogue-depth';
 import { musicCreationProcedures } from './music-creation';
 import { musicDeviceProcedures } from './music-devices';
@@ -21,6 +21,7 @@ import { musicLibraryHealthProcedures } from './music-library-health';
 import { musicOfflineProcedures } from './music-offline';
 import { musicPerformanceProcedures } from './music-performance';
 import { musicPlaybackProcedures } from './music-playback';
+import { musicPlaylistDepthProcedures } from './music-playlist-depth';
 import { musicPlaylistIoProcedures } from './music-playlist-io';
 import { musicPodcastProcedures } from './music-podcast';
 import { musicPrivacyProcedures } from './music-privacy';
@@ -57,6 +58,7 @@ export const musicRouter = t.router({
   ...musicAutomixProcedures,
   ...musicCreationProcedures,
   ...musicPlaylistIoProcedures,
+  ...musicPlaylistDepthProcedures,
   ...musicDiscoveryProcedures,
   ...musicEnrichmentProcedures,
   ...musicSocialProcedures,
