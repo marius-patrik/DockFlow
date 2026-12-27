@@ -1,6 +1,6 @@
 # Plan + contract: Blender-parity 3D editor panel
 
-Status: slice 20 in progress 2026-12-27 (§7 UV unwrapping &
+Status: slice 20 implemented 2026-12-27 (§7 UV unwrapping &
 editing core. Contract: `BlenderMesh.uv` holds
 `{ maps: [{ name, uvs: Vec2[][] (per face, per corner),
 pinned?: boolean[][] }], activeIndex, renderIndex,

@@ -499,21 +499,21 @@ the editable mesh model; smoke-verified in `scripts/blender-smoke.ts`.
 
 ## 7. UV Unwrapping & Editing
 
-- [ ] UV editor space: image display, UV overlay, sync selection toggle
-- [ ] Unwrap (angle/conformal methods), smart UV project, lightmap pack, follow active quads, cube/cylinder/sphere projection, project from view (bounds/camera)
-- [ ] Mark/clear seams; seam from sharp edges / islands / UV borders
-- [ ] UV select modes: vertex, edge, face, island; sticky selection modes; pin/unpin
-- [ ] Transform UVs: move/rotate/scale, proportional editing, snap to pixels/vertices/grid
-- [ ] Pack islands: margin, rotate, scale, shape method (bounding box/concave), UDIM aware
-- [ ] Average island scale; minimize stretch (iterations, blend); straighten UVs
-- [ ] Align UVs (X/Y, auto), weld, stitch (limit, midpoint), merge by distance
-- [ ] Copy/paste UVs; mirror UVs; rotate/flip islands; sort elements
+- [ ] UV editor space: image display, UV overlay, sync selection toggle — partial slice 20: UV section in the 3D Model sidebar with island canvas (per-island colours, click selects island, pinned corners marked), map list, unwrap/seam/edit operators, statistics readout; image display + sync selection remain
+- [ ] Unwrap (angle/conformal methods), smart UV project, lightmap pack, follow active quads, cube/cylinder/sphere projection, project from view (bounds/camera) — partial slice 20: seam-island rigid unfolding (angle-preserving per face), smart UV project (normal-angle clusters), lightmap pack, follow active quads grid walk, cube/cylinder/sphere projection, project from view (axis bounds) live server-side; conformal/ABF solver + camera-view projection remain
+- [ ] Mark/clear seams; seam from sharp edges / islands / UV borders — partial slice 20: mark/clear/clear-all by edge list over MCP, seams from sharp edges (angle limit) and from UV islands live; edit-mode edge marking UI remains
+- [ ] UV select modes: vertex, edge, face, island; sticky selection modes; pin/unpin — partial slice 20: island selection on the canvas + pin/unpin (all or per island, respected by minimize stretch); vertex/edge/face select modes remain
+- [ ] Transform UVs: move/rotate/scale, proportional editing, snap to pixels/vertices/grid — partial slice 20: transform operator (move/rotate/scale per island or map) + snap to pixels/grid live; proportional editing + snap to vertices remain
+- [ ] Pack islands: margin, rotate, scale, shape method (bounding box/concave), UDIM aware — partial slice 20: shelf pack with margin, optional 90° rotation, scale-to-fit and UDIM tile offset live; concave shape packing remains
+- [ ] Average island scale; minimize stretch (iterations, blend); straighten UVs — partial slice 20: average island scale (texel-density equalisation) + minimize stretch (iterations/blend, pinned-aware) live; straighten remains
+- [ ] Align UVs (X/Y, auto), weld, stitch (limit, midpoint), merge by distance — partial slice 20: align X/Y/auto, weld by distance and stitch (same-vertex averaging) live; stitch limit/midpoint modes remain
+- [ ] Copy/paste UVs; mirror UVs; rotate/flip islands; sort elements — partial slice 20: copy UV map to active, mirror X/Y, flip X/Y, rotate 90° and sort islands live; per-element copy/paste remains
 - [ ] UV sculpt brushes: grab, pinch, relax with island constraints
-- [ ] UDIM tiles: add tile, tile grid display, image tile naming, pack per tile
-- [ ] UV test grid / colour grid image generation; export UV layout (SVG/PNG/EPS)
-- [ ] Multiple UV maps per mesh; active render UV; UV map rename/delete
-- [ ] Texture-space and generated coordinates fallback when UVs are absent
-- [ ] Distortion overlay (angle/area stretch colours) in UV editor and viewport
+- [ ] UDIM tiles: add tile, tile grid display, image tile naming, pack per tile — partial slice 20: pack into a UDIM tile offset (1001-based) live; tile management/display/naming remain
+- [ ] UV test grid / colour grid image generation; export UV layout (SVG/PNG/EPS) — partial slice 20: test grid + colour grid SVG generation and UV layout SVG export live (`blender.uvLayout`, sidebar download); PNG/EPS remain
+- [ ] Multiple UV maps per mesh; active render UV; UV map rename/delete — partial slice 20: multiple named UV maps with add/duplicate/rename/remove/copy-to-active, active + render map (glTF TEXCOORD_0 from render map) live
+- [ ] Texture-space and generated coordinates fallback when UVs are absent — partial slice 20: generated coordinates (bounding-box normalised) via `blender.uvStatistics`; texture-space transform remains
+- [ ] Distortion overlay (angle/area stretch colours) in UV editor and viewport — partial slice 20: distortion statistics (mean/max area ratio, mean angle error, texel density range) computed server-side + readout; colour overlay remains
 - [ ] UV seams preserved through modifiers (mirror UV flip, array UV offset, subdiv UV smooth)
 
 ## 8. Shading, Materials, Textures & Baking
