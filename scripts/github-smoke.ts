@@ -151,7 +151,8 @@ check(
   JSON.stringify(parseGitHubUrl('https://github.com/marius-patrik')) ===
     JSON.stringify({ kind: 'profile', login: 'marius-patrik' }),
 );
-check('reserved path is not a profile', parseGitHubUrl('https://github.com/explore') === null);
+check('explore path routes in-app', parseGitHubUrl('https://github.com/explore')?.kind === 'explore');
+check('reserved path is not a profile', parseGitHubUrl('https://github.com/pricing') === null);
 check(
   'slice4 procedures present and wired',
   await Promise.all(
