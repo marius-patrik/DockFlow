@@ -14,6 +14,7 @@ import {
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { BoardSetupSection } from '@/components/kicad/BoardSetupSection';
 import { BoardSidebarLists } from '@/components/kicad/BoardSidebarLists';
+import { PlacementSection } from '@/components/kicad/PlacementSection';
 import { PanelSidebar } from '@/components/PanelSidebar';
 import { PanelEmpty } from '@/components/PanelStates';
 import { Button } from '@/components/ui/button';
@@ -40,6 +41,7 @@ import {
   stackupThicknessMm,
 } from '@/lib/kicad/board-setup';
 import { fabricationBundle, plotDrill, positionFile, preflight } from '@/lib/kicad/manufacturing';
+import { downloadBoardFiles } from '@/lib/kicad/download-board-files';
 import { newUuid } from '@/lib/kicad/schematic';
 import { useToolbarContributions } from '@/lib/toolbar';
 
@@ -65,6 +67,7 @@ export function BoardEditor({
   const [activeLayer, setActiveLayer] = useState('F.Cu');
   const [hidden, setHidden] = useState<Set<string>>(new Set());
   const [selected, setSelected] = useState<string | null>(null);
+  const [selectedSet, setSelectedSet] = useState<string[]>([]);
   const [highlightNet, setHighlightNet] = useState<number | null>(null);
   const [routeStart, setRouteStart] = useState<[number, number] | null>(null);
   const [routeNet, setRouteNet] = useState('');
@@ -113,7 +116,7 @@ export function BoardEditor({
     patch((b) => ({
       ...b,
       footprints: b.footprints.map((fp) =>
-        fp.uuid === selected ? { ...fp, angle: (fp.angle + 90) % 360 } : fp,
+        fp.uuid === selected && !fp.locked ? { ...fp, angle: (fp.angle + 90) % 360 } : fp,
       ),
     }));
   }, [patch, selected]);
@@ -123,7 +126,7 @@ export function BoardEditor({
     patch((b) => ({
       ...b,
       footprints: b.footprints.map((fp) =>
-        fp.uuid === selected ? { ...fp, layer: fp.layer === 'F.Cu' ? 'B.Cu' : 'F.Cu' } : fp,
+        fp.uuid === selected && !fp.locked ? { ...fp, layer: fp.layer === 'F.Cu' ? 'B.Cu' : 'F.Cu' } : fp,
       ),
     }));
   }, [patch, selected]);
@@ -132,7 +135,7 @@ export function BoardEditor({
     if (!selected) return;
     patch((b) => ({
       ...b,
-      footprints: b.footprints.filter((fp) => fp.uuid !== selected),
+      footprints: b.footprints.filter((fp) => fp.uuid !== selected || fp.locked),
       tracks: b.tracks.filter((t) => t.uuid !== selected),
       vias: b.vias.filter((v) => v.uuid !== selected),
       zones: b.zones.filter((z) => z.uuid !== selected),
@@ -141,25 +144,11 @@ export function BoardEditor({
     setSelected(null);
   }, [patch, selected]);
 
-  const exportFile = useCallback(() => {
-    const url = URL.createObjectURL(new Blob([serializeBoard(board)], { type: 'text/plain' }));
-    const anchor = document.createElement('a');
-    anchor.href = url;
-    anchor.download = 'board.kicad_pcb';
-    anchor.click();
-    URL.revokeObjectURL(url);
-  }, [board]);
-
-  const downloadFiles = useCallback((files: Array<{ filename: string; content: string }>) => {
-    for (const file of files) {
-      const url = URL.createObjectURL(new Blob([file.content], { type: 'text/plain' }));
-      const anchor = document.createElement('a');
-      anchor.href = url;
-      anchor.download = file.filename;
-      anchor.click();
-      URL.revokeObjectURL(url);
-    }
-  }, []);
+  const exportFile = useCallback(
+    () => downloadBoardFiles([{ filename: 'board.kicad_pcb', content: serializeBoard(board) }]),
+    [board],
+  );
+  const downloadFiles = downloadBoardFiles;
 
   useToolbarContributions('kicad', {
     actions: [
@@ -386,7 +375,7 @@ export function BoardEditor({
     // Footprints: courtyard, pads, reference
     for (const fp of board.footprints) {
       if (!visible(fp.layer)) continue;
-      const isSelected = fp.uuid === selected;
+      const isSelected = fp.uuid === selected || selectedSet.includes(fp.uuid);
       ctx.save();
       ctx.translate(pxX(fp.x), pxY(fp.y));
       ctx.rotate((fp.angle * Math.PI) / 180);
@@ -480,7 +469,7 @@ export function BoardEditor({
       ctx.lineTo(pxX(marker.x) - 5, pxY(marker.y) + 5);
       ctx.stroke();
     }
-  }, [board, view, selected, highlightNet, nest, drc, routeStart, zonePoints, cursor, visible]);
+  }, [board, view, selected, selectedSet, highlightNet, nest, drc, routeStart, zonePoints, cursor, visible]);
 
   const toBoard = (event: React.PointerEvent): [number, number] => {
     const rect = (event.currentTarget as HTMLElement).getBoundingClientRect();
@@ -561,18 +550,21 @@ export function BoardEditor({
           }}
           nest={nest}
         />
+        <PlacementSection
+          board={board}
+          selectedUuids={selectedSet.length > 0 ? selectedSet : selected ? [selected] : []}
+          onChange={onChange}
+          onSelect={(uuids) => {
+            setSelectedSet(uuids);
+            setSelected(uuids[0] ?? null);
+          }}
+        />
         <BoardSetupSection board={board} setup={setup} onSetup={applySetup} />
         <div className="border-t pt-2 text-xs text-muted-foreground">
           <p>
             {board.footprints.length} footprints · {board.tracks.length} tracks ·{' '}
             {board.vias.length} vias
           </p>
-          {selectedFootprint && (
-            <p className="mt-1">
-              {selectedFootprint.reference} = {selectedFootprint.value} · {selectedFootprint.libId}{' '}
-              · {selectedFootprint.layer}
-            </p>
-          )}
           {drc.slice(0, 6).map((marker) => (
             <button
               key={`${marker.rule}-${marker.message}`}
@@ -726,7 +718,7 @@ export function BoardEditor({
             }
             const hit = footprintAt(point[0], point[1]);
             if (tool === 'delete') {
-              if (hit) {
+              if (hit && !hit.locked) {
                 setSelected(hit.uuid);
                 patch((b) => ({
                   ...b,
@@ -736,8 +728,16 @@ export function BoardEditor({
               }
               return;
             }
+            if (hit && event.shiftKey) {
+              setSelectedSet((cur) =>
+                cur.includes(hit.uuid) ? cur.filter((uuid) => uuid !== hit.uuid) : [...cur, hit.uuid],
+              );
+              setSelected(hit.uuid);
+              return;
+            }
             setSelected(hit?.uuid ?? null);
-            if (hit)
+            setSelectedSet(hit ? [hit.uuid] : []);
+            if (hit && !hit.locked)
               dragRef.current = { uuid: hit.uuid, dx: point[0] - hit.x, dy: point[1] - hit.y };
           }}
           onPointerUp={() => {
