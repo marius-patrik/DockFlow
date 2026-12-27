@@ -10,6 +10,7 @@ import {
   Trash2,
 } from 'lucide-react';
 import { useState } from 'react';
+import { NumericInput } from '@/components/NumericInput';
 import { PanelError } from '@/components/PanelStates';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
@@ -277,7 +278,7 @@ function ProtectionDialog({
   const protection = useQuery(
     trpc.integrations.githubBranchProtection.queryOptions({ ...base, branch }),
   );
-  const [reviews, setReviews] = useState('1');
+  const [reviews, setReviews] = useState(1);
   const [admins, setAdmins] = useState(false);
   const [force, setForce] = useState(false);
   const [deletions, setDeletions] = useState(false);
@@ -323,14 +324,15 @@ function ProtectionDialog({
           <p className="text-sm text-muted-foreground">No protection rule on this branch.</p>
         )}
         <div className="grid gap-2 text-sm">
-          <label className="flex items-center gap-2">
+          <label className="flex items-center gap-2" htmlFor="branch-required-reviews">
             Required approving reviews
-            <Input
-              type="number"
+            <NumericInput
+              id="branch-required-reviews"
               min={0}
               max={6}
+              step={1}
               value={reviews}
-              onChange={(event) => setReviews(event.target.value)}
+              onChange={setReviews}
               className="h-8 w-20"
             />
           </label>
@@ -361,7 +363,7 @@ function ProtectionDialog({
               update.mutate({
                 ...base,
                 branch,
-                requiredReviewCount: Number(reviews),
+                requiredReviewCount: Math.round(reviews),
                 enforceAdmins: admins,
                 allowForcePushes: force,
                 allowDeletions: deletions,

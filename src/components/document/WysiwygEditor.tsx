@@ -96,6 +96,7 @@ import { DocumentLink } from '@/components/document/link-extension';
 import { PictureImage } from '@/components/document/picture-extension';
 import { DocumentShapeNode } from '@/components/document/shape-extension';
 import { DocumentSmartArtNode } from '@/components/document/smartart-extension';
+import { NumericInput, OptionalNumericInput } from '@/components/NumericInput';
 import { HoverAnimatedIcon, toolbarAnimatedIcon } from '@/components/pdf/animated-icon';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -3506,19 +3507,16 @@ export function WysiwygEditor({
             className="h-7 max-w-56 text-xs"
             onChange={(event) => setCustomFamily(event.target.value)}
           />
-          <Input
-            value={customSize}
-            type="number"
+          <OptionalNumericInput
+            id="document-custom-font-size"
+            value={customSize ? Number(customSize) : null}
             min={1}
             max={1638}
-            step="0.5"
-            placeholder="pt"
+            step={0.5}
+            unit="pt"
             aria-label={t('document.fontSize', 'Font size')}
             className="h-7 w-20 text-xs"
-            onChange={(event) => setCustomSize(event.target.value)}
-            onKeyDown={(event) => {
-              if (event.key === 'Escape') setToolBar(null);
-            }}
+            onChange={(next) => setCustomSize(next === null ? '' : String(next))}
           />
           <Button
             size="sm"
@@ -3562,19 +3560,16 @@ export function WysiwygEditor({
               if (event.key === 'Escape') setToolBar(null);
             }}
           />
-          <Input
-            value={fitDraft}
-            type="number"
+          <OptionalNumericInput
+            id="document-fit-text-width"
+            value={fitDraft ? Number(fitDraft) : null}
             min={0.1}
             max={50}
-            step="0.1"
-            placeholder="cm"
+            step={0.1}
+            unit="cm"
             aria-label={t('document.fitTextWidth', 'Fit text width (cm)')}
             className="h-7 w-20 text-xs"
-            onChange={(event) => setFitDraft(event.target.value)}
-            onKeyDown={(event) => {
-              if (event.key === 'Escape') setToolBar(null);
-            }}
+            onChange={(next) => setFitDraft(next === null ? '' : String(next))}
           />
           <Button
             size="sm"
@@ -3651,20 +3646,17 @@ export function WysiwygEditor({
           />
           <span className="text-xs text-muted-foreground">{ZOOM_MAX}%</span>
           <div className="flex items-center gap-0.5">
-            <Input
-              key={zoom}
-              type="number"
+            <NumericInput
+              id="document-zoom-percent"
               min={ZOOM_MIN}
               max={ZOOM_MAX}
-              defaultValue={zoom}
+              step={5}
+              unit="%"
+              value={zoom}
               aria-label={t('document.zoomPercent', 'Zoom percentage')}
               className="h-7 w-16 text-xs"
-              onBlur={(event) => setZoom(clampZoom(Number(event.target.value)))}
-              onKeyDown={(event) => {
-                if (event.key === 'Enter') event.currentTarget.blur();
-              }}
+              onChange={(next) => setZoom(clampZoom(next))}
             />
-            <span className="text-xs text-muted-foreground">%</span>
           </div>
           <Button size="sm" variant="ghost" className="h-7 text-xs" onClick={() => setZoom(100)}>
             100%

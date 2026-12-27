@@ -1,6 +1,7 @@
 import { XIcon } from 'lucide-animated';
 import { useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
+import { OptionalNumericInput } from '@/components/NumericInput';
 import { HoverAnimatedIcon } from '@/components/pdf/animated-icon';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -261,27 +262,27 @@ export function DocumentHeaderFooterBar({
                 ))}
               </select>
             </label>
-            <label className="flex flex-col gap-0.5 text-xs">
+            <label htmlFor="document-hf-start-at" className="flex flex-col gap-0.5 text-xs">
               <span className="text-muted-foreground">
                 {t('document.hfStartAt', 'Start at (blank = continue)')}
               </span>
-              <Input
-                type="number"
+              <OptionalNumericInput
+                id="document-hf-start-at"
                 min={1}
                 max={9999}
+                step={1}
                 className="h-7 w-24 text-xs"
-                value={pageNumber.startAt ?? ''}
+                value={pageNumber.startAt ?? null}
                 aria-label={t('document.hfStartAt', 'Start at (blank = continue)')}
-                onChange={(event) => {
-                  const value = event.target.value.trim();
+                onChange={(startAt) =>
                   apply({
                     ...config,
                     pageNumber: {
                       ...pageNumber,
-                      startAt: value === '' ? null : Math.max(1, Math.round(Number(value)) || 1),
+                      startAt: startAt === null ? null : Math.round(startAt),
                     },
-                  });
-                }}
+                  })
+                }
               />
             </label>
             {toggle(
