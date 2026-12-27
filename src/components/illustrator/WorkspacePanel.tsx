@@ -6,6 +6,22 @@ import {
   contrastPresets,
   keyboardNavStops,
 } from '@/lib/illustrator/accessibility';
+import {
+  collate,
+  formatMeasurement,
+  formatNumber,
+  hyphenate,
+  languageMetadata,
+  lookupTerm,
+  missingTranslations,
+  parseMeasurement,
+  punctuationSpacing,
+  shortcutDisplay,
+  smartQuotes,
+  spellCheck,
+  TERM_CATALOGUE,
+  type VectorLocale,
+} from '@/lib/illustrator/i18n';
 import type { VectorDocument, VectorNode } from '@/lib/illustrator/model';
 import {
   exportPreferences,
@@ -95,6 +111,8 @@ export function WorkspacePanel({
   const [shortcutCommand, setShortcutCommand] = useState('tool.selection');
   const [shortcutKey, setShortcutKey] = useState('v');
   const [prefQuery, setPrefQuery] = useState('');
+  const [docLocale, setDocLocale] = useState<VectorLocale>('cs');
+  const [langText, setLangText] = useState('"barva" 50% 12,5 mm');
   const conflicts = findShortcutConflicts(state.shortcuts);
   const selected = selection[0] ?? null;
 
@@ -440,6 +458,47 @@ export function WorkspacePanel({
             </>
           );
         })()}
+      </section>
+      <section className={panelSection}>
+        <h3 className={panelHeading}>Language</h3>
+        <Sel
+          label="Document language"
+          value={docLocale}
+          options={[
+            ['en', 'English'],
+            ['cs', 'Čeština'],
+            ['sk', 'Slovenčina'],
+          ]}
+          onCommit={(v) => setDocLocale(v as VectorLocale)}
+        />
+        <label className="flex items-center justify-between gap-2 text-xs">
+          <span className="text-muted-foreground">Sample text</span>
+          <input
+            className="w-40 rounded border bg-transparent px-1 py-0.5"
+            value={langText}
+            onChange={(e) => setLangText(e.target.value)}
+          />
+        </label>
+        <p className="text-xs">{punctuationSpacing(smartQuotes(langText, docLocale), docLocale)}</p>
+        <p className="text-xs text-muted-foreground">
+          {formatNumber(1234.5, docLocale)} · {formatMeasurement(72, 'mm', docLocale)} · parsed{' '}
+          {parseMeasurement('12,5 mm')?.points.toFixed(1) ?? '—'} pt
+        </p>
+        <p className="text-xs text-muted-foreground">
+          {TERM_CATALOGUE.slice(0, 6)
+            .map((term) => lookupTerm(term.id, docLocale).text)
+            .join(' · ')}
+        </p>
+        <p className="text-xs text-muted-foreground">
+          Spell: {spellCheck(langText, docLocale).length} findings · Hyphenation:{' '}
+          {hyphenate('dokumentace', docLocale)} · Sorted:{' '}
+          {collate(['žlutá', 'červená', 'modrá'], docLocale).join(', ')}
+        </p>
+        <p className="text-xs text-muted-foreground">
+          Shortcut Ctrl+Z shows as {shortcutDisplay('Ctrl+Z', docLocale)} · PDF/SVG lang{' '}
+          {languageMetadata(docLocale).pdfLang} · Missing translations:{' '}
+          {missingTranslations().length}
+        </p>
       </section>
     </div>
   );

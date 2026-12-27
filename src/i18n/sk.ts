@@ -26,6 +26,12 @@ export default {
         'Zmeny platia okamžite a synchronizujú sa s účtom — Obnoviť vráti predvolené nastavenia.',
     },
   },
+  vectorI18n: {
+    title: 'Jazyk',
+    documentLanguage: 'Jazyk dokumentu',
+    sampleText: 'Ukážkový text',
+    missingTranslations: 'Chýbajúce preklady',
+  },
   kicadDesignBlocks: {
     title: 'Návrhové bloky a upratovanie',
     defaultName: 'Návrhový blok',

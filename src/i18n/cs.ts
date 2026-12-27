@@ -25,6 +25,12 @@ export default {
       safety: 'Změny platí okamžitě a synchronizují se s účtem — Obnovit vrátí výchozí nastavení.',
     },
   },
+  vectorI18n: {
+    title: 'Jazyk',
+    documentLanguage: 'Jazyk dokumentu',
+    sampleText: 'Ukázkový text',
+    missingTranslations: 'Chybějící překlady',
+  },
   kicadDesignBlocks: {
     title: 'Návrhové bloky a úklid',
     defaultName: 'Návrhový blok',

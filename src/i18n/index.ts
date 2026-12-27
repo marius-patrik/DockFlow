@@ -4,6 +4,12 @@ import { initReactI18next } from 'react-i18next';
 export const resources = {
   en: {
     translation: {
+      vectorI18n: {
+        title: 'Language',
+        documentLanguage: 'Document language',
+        sampleText: 'Sample text',
+        missingTranslations: 'Missing translations',
+      },
       kicadDesignBlocks: {
         title: 'Design blocks & cleanup',
         defaultName: 'Design block',
