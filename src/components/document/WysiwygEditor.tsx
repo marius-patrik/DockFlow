@@ -124,9 +124,9 @@ import { PictureImage } from '@/components/document/picture-extension';
 import { CommentMark, RevisionMark } from '@/components/document/review-extension';
 import { DocumentShapeNode } from '@/components/document/shape-extension';
 import { DocumentSmartArtNode } from '@/components/document/smartart-extension';
+import { ArrangeTable } from '@/components/document/table-extension';
 import { DocumentTextBoxNode } from '@/components/document/text-object-extension';
 import { NumericInput, OptionalNumericInput } from '@/components/NumericInput';
-import { ArrangeTable } from '@/components/document/table-extension';
 import { HoverAnimatedIcon, toolbarAnimatedIcon } from '@/components/pdf/animated-icon';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -4123,6 +4123,8 @@ export function WysiwygEditor({
       ) : null}
       {/* Page surface */}
       <div
+        role="application"
+        aria-label={t('document.pageSurface', 'Document page')}
         className={`min-h-0 flex-1 overflow-auto px-6 py-6 ${viewSettings.mode === 'focus' ? 'bg-black' : viewSettings.mode === 'web' ? 'bg-background' : 'bg-muted/40'}`}
         onWheel={(event) => {
           if (event.ctrlKey || event.metaKey) {
@@ -4236,7 +4238,7 @@ export function WysiwygEditor({
             })()}
           </div>
           {viewSettings.split ? (
-            <div
+            <aside
               className="dockflow-doc-page mx-auto overflow-auto rounded-sm p-6"
               style={{ background: pageBackground, color: pageColour, zoom: zoom / 100 }}
               aria-label={t('document.viewSplitPane', 'Split view (same document)')}
@@ -4252,7 +4254,7 @@ export function WysiwygEditor({
                   {entry.text || '\u00a0'}
                 </p>
               ))}
-            </div>
+            </aside>
           ) : null}
         </div>
       </div>
