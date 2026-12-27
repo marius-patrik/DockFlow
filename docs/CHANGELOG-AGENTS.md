@@ -3684,3 +3684,11 @@ Older entries: `docs/maintenance-log-archive.md`.
   tokenised web UI, transport only). Unit 12/12, video-smoke all
   ok (148 checks). 6 parity boxes flipped (234 checked / 240 open);
   global hotkeys + full menu omnibar annotated partial.
+- 2026-12-27: code-quality split `src/server/sheet-xlsx.ts`
+  (382 -> 8) one function per file into `src/server/sheet-xlsx/`
+  (range parse/ref, ARGB conversion, Excel cell style/conversion,
+  style application, both workbook converters; duplicated
+  merge-range parser deduplicated onto `parseCellRange`);
+  migration barrel keeps the public API, importers untouched.
+  New helper unit tests 4/4, sheet smoke all ok. Behaviour
+  identical.
