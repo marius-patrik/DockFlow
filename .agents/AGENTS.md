@@ -525,6 +525,16 @@ medians (`scripts/latency-check.ts`, 4x regression gate).
 
 ## Maintenance log
 
+- 2026-12-27: shell corner junction fixed (Patrik screenshot):
+  collapsed rail width = `--rail-button-size` (chrome element height,
+  24px floor) + 2x spacing = statusbar height, rail buttons are that
+  square (utilities-layer restatement beats `size-8!`), account avatar
+  inset one spacing token inside its button with equal padding, main
+  grid clip radius concentric with the card corner (card radius +
+  half gap). Verified headless geometry + screenshot, compact and
+  comfortable: card gap 4px to rail and statusbar, avatar margins
+  equal to both window edges, account row on the statusbar band.
+
 - 2026-12-27: CAD slice 2 (constraints solver): `CadConstraint` contract
   in `src/lib/cad-types.ts`, LM solver `src/lib/cad/solve-sketch.ts`
   (DOF/redundant/conflicting diagnostics, drag targets, driven

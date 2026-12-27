@@ -43,10 +43,10 @@ export function AppSidebar() {
         height: `calc(100dvh - ${titlebarPlacement === 'inset' ? '0px' : 'var(--titlebar-height-px)'} - ${statusbarPlacement === 'inset' ? '0px' : 'var(--statusbar-height-px)'})`,
       }}
     >
-      {/* Collapsed px-2 is half the centering contract: 48px rail - 8px
-          per side = the 32px column the size-8 menu buttons fill exactly
-          (index.css collapsed-centering block removes every other inset).
-          Resize cursor flips with the side the rail sits on. */}
+      {/* Collapsed geometry is owned by index.css (collapsed-centering
+          block): rail = chrome element + 2x spacing, buttons are
+          chrome-element squares centred in it. Resize cursor flips
+          with the side the rail sits on. */}
       <div
         data-sidebar-column=""
         className="flex min-h-0 w-full min-w-0 flex-1 flex-col px-1 py-1 group-data-[collapsible=icon]:cursor-e-resize group-data-[collapsible=icon]:px-2 [[data-side=right][data-collapsible=icon]_&]:cursor-w-resize"

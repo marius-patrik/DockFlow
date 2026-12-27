@@ -599,7 +599,11 @@ body {
    (overlay z 40 > titlebar 20 / sidebar 10, < menus/dialogs/tooltips 50). */
 .dockview-theme-dark > .dv-grid-view,
 .dockview-theme-light > .dv-grid-view {
-  border-radius: var(--main-effective-radius, var(--main-radius));
+  /* Concentric with the card corner: the grid box sits half a gap
+     outside the card border, so its clip radius is the card radius
+     plus that half gap — the same radius offset the corner, cutting
+     into the card's arc at the sidebar/statusbar junction. */
+  border-radius: calc(var(--main-effective-radius, var(--main-radius)) + var(--main-gap) / 2);
   overflow: hidden;
 }
 .dockview-theme-dark .dv-floating-overlay-host,
@@ -1098,11 +1102,15 @@ html[data-density="spacious"] {
 }
 
 /* --- Collapsed (icon) sidebar centering ------------------------------------
-   Exact geometry, identical for left/right sidebars and every density:
-   rail = --sidebar-width-icon (3rem = 48px); AppSidebar's collapsed px-2
-   insets 8px per side, leaving a 32px column; menu buttons are size-8!
-   (32px) with p-0!, so a 16px icon sits at 16..32px and the 32px account
-   avatar at 8..40px — both centred on the rail's 24px midline.
+   Exact geometry, identical for left/right sidebars: the rail is one
+   chrome element wide plus the spacing token per side — exactly the
+   statusbar's height — and every rail button is a chrome-element
+   square, so the account row at the rail's foot occupies the same
+   band as statusbar elements (same centre line at the corner
+   junction) and the app-grid row above it keeps the same pitch.
+   The account avatar is inset by one spacing token inside its
+   button (fully inside, equal padding on every side, 2x spacing to
+   the window edges) instead of filling the button edge to edge.
    This block exists because the density group padding above is unlayered
    and therefore beat the p-0 utility on SidebarGroup, stacking a second
    inset inside the first: the pinned button landed at 16..48px
@@ -1114,17 +1122,24 @@ html[data-density="spacious"] {
    first child (icon/avatar) centred — the old p-2! + overflow-clip model
    only centred a first child that was exactly 16px (or a 32px avatar in
    the lg p-0! variant) and let gap+label overflow invisibly. */
-/* Rail width floor: the theme editor can shrink --sidebar-width-icon to
-   2.5rem, narrower than the 32px button + 8px insets below, which pushed
-   icons off-centre and clipped them. The rail never goes under 3rem. */
+/* Rail button size: the chrome element height, floored at the 24px
+   target-size minimum (compact chrome is 21px). Rail width, button
+   squares and the avatar inset all derive from this one token. */
+[data-collapsible="icon"] {
+  --rail-button-size: max(var(--chrome-element-height), 24px);
+}
+/* Rail width derived from the chrome geometry (element + 2x spacing,
+   the statusbar height), never --sidebar-width-icon: a theme value
+   narrower than button + insets pushed icons off-centre and clipped
+   them, and a wider one broke the corner junction alignment. */
 [data-collapsible="icon"] [data-slot="sidebar-container"],
 [data-collapsible="icon"] [data-slot="sidebar-gap"] {
-  width: max(var(--sidebar-width-icon), 3rem);
+  width: calc(var(--rail-button-size) + 2 * var(--shell-spacing));
 }
 /* AppSidebar's column: own the collapsed inset here instead of relying on
    the group-data px-2 utility alone. */
 [data-collapsible="icon"] [data-sidebar-column] {
-  padding-inline: 0.5rem;
+  padding-inline: var(--shell-spacing);
 }
 /* Shell-layout wrappers carry inline instance padding/align; collapsed,
    neither may offset the rail column. */
@@ -1158,9 +1173,12 @@ html[data-density="spacious"] {
    full (not just via the size-8!/p-0! utilities) so density heights and
    caller h-* classes cannot stretch the row. */
 [data-collapsible="icon"] [data-sidebar="menu-button"] {
-  width: 2rem;
-  height: 2rem;
-  min-width: 2rem;
+  /* biome-ignore lint/complexity/noImportantStyles: must beat the size-8! collapsed utility in ui/sidebar */
+  width: var(--rail-button-size) !important;
+  /* biome-ignore lint/complexity/noImportantStyles: must beat the size-8! collapsed utility in ui/sidebar */
+  height: var(--rail-button-size) !important;
+  min-width: var(--rail-button-size);
+  min-height: var(--rail-button-size);
   flex: none;
   padding: 0;
   margin-inline: auto;
@@ -1169,6 +1187,32 @@ html[data-density="spacious"] {
 }
 [data-collapsible="icon"] [data-sidebar="menu-button"] > :not(:first-child) {
   display: none;
+}
+/* The size-8! collapsed utility lives in the utilities layer, where
+   !important beats unlayered !important regardless of specificity —
+   the chrome-element size must be restated in that layer (later in
+   the file, equal specificity) to win. */
+@layer utilities {
+  [data-collapsible="icon"] [data-sidebar="menu-button"] {
+    /* biome-ignore lint/complexity/noImportantStyles: must beat the size-8! collapsed utility in ui/sidebar */
+    width: var(--rail-button-size) !important;
+    /* biome-ignore lint/complexity/noImportantStyles: must beat the size-8! collapsed utility in ui/sidebar */
+    height: var(--rail-button-size) !important;
+  }
+}
+/* Account avatar in the rail: one spacing token of padding inside
+   its chrome-element button on every side (never edge-to-edge, where
+   the button's overflow clip ate its border ring and hover surface),
+   so its distance to the window corner equals its distance to the
+   app-grid row above. Floor keeps two initials legible in compact. */
+[data-collapsible="icon"] [data-shell-element="account-menu"] [data-slot="avatar"] {
+  width: max(1rem, calc(var(--rail-button-size) - 2 * var(--shell-spacing)));
+  height: max(1rem, calc(var(--rail-button-size) - 2 * var(--shell-spacing)));
+  border-radius: 999px;
+}
+[data-collapsible="icon"] [data-shell-element="account-menu"] [data-slot="avatar-fallback"] {
+  border-radius: 999px;
+  font-size: 0.625rem;
 }
 /* Badges (git count / open dot) have no room in the rail; the tooltip
    and active state carry the information instead. */
@@ -1202,12 +1246,14 @@ html[data-density="spacious"] {
   display: none;
 }
 /* Plain-button elements placed in the sidebar (clipboard) and icon rows
-   (toolbar actions): same 32px centred geometry, label span removed. */
+   (toolbar actions): same chrome-element centred geometry, label
+   span removed. */
 [data-collapsible="icon"] [data-shell-element="clipboard-button"] button,
 [data-collapsible="icon"] [data-shell-element="toolbar-actions"] button {
-  width: 2rem;
-  height: 2rem;
-  min-width: 2rem;
+  width: var(--rail-button-size);
+  height: var(--rail-button-size);
+  min-width: var(--rail-button-size);
+  min-height: var(--rail-button-size);
   flex: none;
   padding: 0;
   margin-inline: auto;
@@ -1222,7 +1268,7 @@ html[data-density="spacious"] {
   flex-wrap: nowrap;
 }
 [data-collapsible="icon"] [data-slot="sidebar-menu-skeleton"] {
-  width: 2rem;
+  width: var(--rail-button-size);
   margin-inline: auto;
   justify-content: center;
   padding-inline: 0;
@@ -1538,15 +1584,16 @@ html[data-density="spacious"] {
 [data-shell-region="sidebar"] [data-slot="sidebar-group-label"] {
   padding-inline: calc(var(--shell-spacing) * 1.5);
 }
-/* Collapsed rail: same 1x margin. Rail width is derived (2rem button +
-   2x spacing) instead of --sidebar-width-icon (3rem = 42px at the 14px
-   root, leaving 7px margins around the 28px button — the collapsed
-   block's 48px/8px arithmetic assumed a 16px root). Column padding is
-   the spacing token; button padding re-zeroed after the menu-button
-   inset above. Centering contract otherwise unchanged. */
+/* Collapsed rail: same 1x margin. Rail width is derived (chrome
+   element + 2x spacing = the statusbar height) instead of
+   --sidebar-width-icon, so the rail foot and the statusbar form one
+   square corner with the account button centred on the statusbar
+   element band. Column padding is the spacing token; button padding
+   re-zeroed after the menu-button inset above. Centering contract
+   otherwise unchanged (collapsed-centering block). */
 [data-collapsible="icon"] [data-slot="sidebar-container"],
 [data-collapsible="icon"] [data-slot="sidebar-gap"] {
-  width: calc(2rem + 2 * var(--shell-spacing));
+  width: calc(var(--rail-button-size) + 2 * var(--shell-spacing));
 }
 [data-collapsible="icon"] [data-sidebar-column] {
   padding-inline: var(--shell-spacing);
@@ -2237,7 +2284,9 @@ html[data-tab-style="flat"]
   padding: 0;
   background: transparent;
   box-shadow: none;
-  border-radius: var(--main-effective-radius, var(--main-radius));
+  /* Concentric clip (see the .dv-grid-view rule above): card radius
+     plus the half gap between grid box and card border. */
+  border-radius: calc(var(--main-effective-radius, var(--main-radius)) + var(--main-gap) / 2);
   overflow: hidden;
 }
 /* Dockview slots clip, never scroll: .dv-view defaults to
