@@ -65,7 +65,11 @@ export function WorkspacesProperties({ document, onOperator }: Props) {
         ))}
       </div>
       <div className="flex flex-wrap gap-1">
-        <Button size="sm" variant="outline" onClick={() => onOperator({ operator: 'addWorkspace' })}>
+        <Button
+          size="sm"
+          variant="outline"
+          onClick={() => onOperator({ operator: 'addWorkspace' })}
+        >
           {t('blenderWorkspaces.add')}
         </Button>
         <Button

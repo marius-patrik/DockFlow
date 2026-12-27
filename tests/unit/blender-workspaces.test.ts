@@ -66,7 +66,10 @@ describe('blender workspaces', () => {
     applyWorkspacesOperator(document, { operator: 'pinScene', name: 'Scene.001' });
     expect(activeWorkspace(normalizeWorkspaces(document)).pinScene).toBe(true);
     expect(activeWorkspace(normalizeWorkspaces(document)).sceneName).toBe('Scene.001');
-    applyWorkspacesOperator(document, { operator: 'setAddonFilter', source: 'rigify, node_wrangler' });
+    applyWorkspacesOperator(document, {
+      operator: 'setAddonFilter',
+      source: 'rigify, node_wrangler',
+    });
     expect(activeWorkspace(normalizeWorkspaces(document)).addonFilter).toEqual([
       'rigify',
       'node_wrangler',
@@ -187,10 +190,18 @@ describe('blender workspaces', () => {
       applyWorkspacesOperator(document, { operator: 'removeStudioLight', key: 'studio-city' }),
     ).toThrow();
 
-    applyWorkspacesOperator(document, { operator: 'toggleFavourite', key: 'mesh.bevel', mode: 'edit' });
+    applyWorkspacesOperator(document, {
+      operator: 'toggleFavourite',
+      key: 'mesh.bevel',
+      mode: 'edit',
+    });
     state = normalizeWorkspaces(document);
     expect(state.quickFavourites.edit).toContain('mesh.bevel');
-    applyWorkspacesOperator(document, { operator: 'toggleFavourite', key: 'mesh.bevel', mode: 'edit' });
+    applyWorkspacesOperator(document, {
+      operator: 'toggleFavourite',
+      key: 'mesh.bevel',
+      mode: 'edit',
+    });
     expect(normalizeWorkspaces(document).quickFavourites.edit).not.toContain('mesh.bevel');
     applyWorkspacesOperator(document, { operator: 'setFavouritesMode', mode: 'edit' });
     expect(normalizeWorkspaces(document).favouritesMode).toBe('edit');
@@ -202,7 +213,9 @@ describe('blender workspaces', () => {
     });
     expect(pie.message).toContain('Rendered');
     expect(pie.output[0]).toContain('RENDERED');
-    expect(() => applyWorkspacesOperator(document, { operator: 'invokePie', pie: 'nope' })).toThrow();
+    expect(() =>
+      applyWorkspacesOperator(document, { operator: 'invokePie', pie: 'nope' }),
+    ).toThrow();
 
     expect(fuzzyScore('ext', 'Extrude Region')).toBeGreaterThan(0);
     expect(fuzzyScore('zzz', 'Extrude Region')).toBe(-1);

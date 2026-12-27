@@ -138,7 +138,15 @@ export const WORKSPACES_CATALOGUE = {
     'graph.background',
     'graph.curve',
   ] as const,
-  pieMenus: ['shading', 'pivot', 'orientation', 'snap', 'mode', 'proportional', 'transform'] as const,
+  pieMenus: [
+    'shading',
+    'pivot',
+    'orientation',
+    'snap',
+    'mode',
+    'proportional',
+    'transform',
+  ] as const,
   favouritesModes: ['object', 'edit', 'sculpt', 'pose', 'paint', 'uv'] as const,
 };
 
@@ -201,21 +209,53 @@ export const PIE_MENUS: Record<
     label: 'Shading',
     shortcut: 'Z',
     items: [
-      { id: 'wireframe', label: 'Wireframe', python: "bpy.context.space_data.shading.type = 'WIREFRAME'" },
+      {
+        id: 'wireframe',
+        label: 'Wireframe',
+        python: "bpy.context.space_data.shading.type = 'WIREFRAME'",
+      },
       { id: 'solid', label: 'Solid', python: "bpy.context.space_data.shading.type = 'SOLID'" },
-      { id: 'material', label: 'Material Preview', python: "bpy.context.space_data.shading.type = 'MATERIAL'" },
-      { id: 'rendered', label: 'Rendered', python: "bpy.context.space_data.shading.type = 'RENDERED'" },
+      {
+        id: 'material',
+        label: 'Material Preview',
+        python: "bpy.context.space_data.shading.type = 'MATERIAL'",
+      },
+      {
+        id: 'rendered',
+        label: 'Rendered',
+        python: "bpy.context.space_data.shading.type = 'RENDERED'",
+      },
     ],
   },
   pivot: {
     label: 'Pivot Point',
     shortcut: '.',
     items: [
-      { id: 'boundingBox', label: 'Bounding Box Center', python: "bpy.context.scene.tool_settings.transform_pivot_point = 'BOUNDING_BOX_CENTER'" },
-      { id: 'cursor', label: '3D Cursor', python: "bpy.context.scene.tool_settings.transform_pivot_point = 'CURSOR'" },
-      { id: 'individual', label: 'Individual Origins', python: "bpy.context.scene.tool_settings.transform_pivot_point = 'INDIVIDUAL_ORIGINS'" },
-      { id: 'median', label: 'Median Point', python: "bpy.context.scene.tool_settings.transform_pivot_point = 'MEDIAN_POINT'" },
-      { id: 'active', label: 'Active Element', python: "bpy.context.scene.tool_settings.transform_pivot_point = 'ACTIVE_ELEMENT'" },
+      {
+        id: 'boundingBox',
+        label: 'Bounding Box Center',
+        python: "bpy.context.scene.tool_settings.transform_pivot_point = 'BOUNDING_BOX_CENTER'",
+      },
+      {
+        id: 'cursor',
+        label: '3D Cursor',
+        python: "bpy.context.scene.tool_settings.transform_pivot_point = 'CURSOR'",
+      },
+      {
+        id: 'individual',
+        label: 'Individual Origins',
+        python: "bpy.context.scene.tool_settings.transform_pivot_point = 'INDIVIDUAL_ORIGINS'",
+      },
+      {
+        id: 'median',
+        label: 'Median Point',
+        python: "bpy.context.scene.tool_settings.transform_pivot_point = 'MEDIAN_POINT'",
+      },
+      {
+        id: 'active',
+        label: 'Active Element',
+        python: "bpy.context.scene.tool_settings.transform_pivot_point = 'ACTIVE_ELEMENT'",
+      },
     ],
   },
   orientation: {
@@ -231,11 +271,31 @@ export const PIE_MENUS: Record<
     label: 'Snap',
     shortcut: 'Shift+S',
     items: [
-      { id: 'selectionToGrid', label: 'Selection to Grid', python: 'bpy.ops.view3d.snap_selected_to_grid()' },
-      { id: 'selectionToCursor', label: 'Selection to Cursor', python: 'bpy.ops.view3d.snap_selected_to_cursor()' },
-      { id: 'cursorToSelected', label: 'Cursor to Selected', python: 'bpy.ops.view3d.snap_cursor_to_selected()' },
-      { id: 'cursorToWorld', label: 'Cursor to World Origin', python: 'bpy.ops.view3d.snap_cursor_to_center()' },
-      { id: 'selectionToActive', label: 'Selection to Active', python: 'bpy.ops.view3d.snap_selected_to_active()' },
+      {
+        id: 'selectionToGrid',
+        label: 'Selection to Grid',
+        python: 'bpy.ops.view3d.snap_selected_to_grid()',
+      },
+      {
+        id: 'selectionToCursor',
+        label: 'Selection to Cursor',
+        python: 'bpy.ops.view3d.snap_selected_to_cursor()',
+      },
+      {
+        id: 'cursorToSelected',
+        label: 'Cursor to Selected',
+        python: 'bpy.ops.view3d.snap_cursor_to_selected()',
+      },
+      {
+        id: 'cursorToWorld',
+        label: 'Cursor to World Origin',
+        python: 'bpy.ops.view3d.snap_cursor_to_center()',
+      },
+      {
+        id: 'selectionToActive',
+        label: 'Selection to Active',
+        python: 'bpy.ops.view3d.snap_selected_to_active()',
+      },
     ],
   },
   mode: {
@@ -265,7 +325,11 @@ export const PIE_MENUS: Record<
       { id: 'move', label: 'Move', python: 'bpy.ops.transform.translate()' },
       { id: 'rotate', label: 'Rotate', python: 'bpy.ops.transform.rotate()' },
       { id: 'scale', label: 'Scale', python: 'bpy.ops.transform.resize()' },
-      { id: 'annotate', label: 'Annotate', python: "bpy.ops.wm.tool_set_by_id(name='builtin.annotate')" },
+      {
+        id: 'annotate',
+        label: 'Annotate',
+        python: "bpy.ops.wm.tool_set_by_id(name='builtin.annotate')",
+      },
     ],
   },
 };
@@ -280,44 +344,300 @@ interface SearchEntry {
 }
 
 const SEARCH_CATALOGUE: SearchEntry[] = [
-  { kind: 'operator', id: 'object.add', label: 'Add Object', shortcut: 'Shift+A', python: 'bpy.ops.mesh.primitive_cube_add()', description: 'Add a new object to the scene' },
-  { kind: 'operator', id: 'object.delete', label: 'Delete Object', shortcut: 'X', python: 'bpy.ops.object.delete()', description: 'Delete selected objects' },
-  { kind: 'operator', id: 'object.duplicate', label: 'Duplicate Object', shortcut: 'Shift+D', python: 'bpy.ops.object.duplicate()', description: 'Duplicate selected objects' },
-  { kind: 'operator', id: 'transform.translate', label: 'Move', shortcut: 'G', python: 'bpy.ops.transform.translate()', description: 'Move selected items' },
-  { kind: 'operator', id: 'transform.rotate', label: 'Rotate', shortcut: 'R', python: 'bpy.ops.transform.rotate()', description: 'Rotate selected items' },
-  { kind: 'operator', id: 'transform.resize', label: 'Scale', shortcut: 'S', python: 'bpy.ops.transform.resize()', description: 'Scale selected items' },
-  { kind: 'operator', id: 'mesh.extrude', label: 'Extrude Region', shortcut: 'E', python: 'bpy.ops.mesh.extrude_region_move()', description: 'Extrude selected faces' },
-  { kind: 'operator', id: 'mesh.loopcut', label: 'Loop Cut', shortcut: 'Ctrl+R', python: 'bpy.ops.mesh.loopcut_slide()', description: 'Insert a loop cut' },
-  { kind: 'operator', id: 'mesh.bevel', label: 'Bevel', shortcut: 'Ctrl+B', python: 'bpy.ops.mesh.bevel()', description: 'Bevel selected edges' },
-  { kind: 'operator', id: 'render.render', label: 'Render Image', shortcut: 'F12', python: 'bpy.ops.render.render()', description: 'Render the active scene' },
-  { kind: 'operator', id: 'wm.save', label: 'Save File', shortcut: 'Ctrl+S', python: 'bpy.ops.wm.save_mainfile()', description: 'Save the current file' },
-  { kind: 'operator', id: 'ed.undo', label: 'Undo', shortcut: 'Ctrl+Z', python: 'bpy.ops.ed.undo()', description: 'Undo the last action' },
-  { kind: 'menu', id: 'view3d.add', label: 'Add Menu', shortcut: 'Shift+A', python: "bpy.ops.wm.call_menu(name='VIEW3D_MT_add')", description: 'Open the Add menu' },
-  { kind: 'menu', id: 'view3d.snap', label: 'Snap Menu', shortcut: 'Shift+S', python: "bpy.ops.wm.call_menu(name='VIEW3D_MT_snap')", description: 'Open the Snap menu' },
-  { kind: 'menu', id: 'object.context', label: 'Object Context Menu', shortcut: 'W', python: "bpy.ops.wm.call_menu(name='VIEW3D_MT_object_context_menu')", description: 'Open the object context menu' },
-  { kind: 'node', id: 'shader.principled', label: 'Principled BSDF', shortcut: '', python: "tree.nodes.new('ShaderNodeBsdfPrincipled')", description: 'Add a Principled BSDF shader node' },
-  { kind: 'node', id: 'shader.texImage', label: 'Image Texture', shortcut: '', python: "tree.nodes.new('ShaderNodeTexImage')", description: 'Add an Image Texture node' },
-  { kind: 'node', id: 'geometry.distribute', label: 'Distribute Points on Faces', shortcut: '', python: "tree.nodes.new('GeometryNodeDistributePointsOnFaces')", description: 'Scatter points over faces' },
-  { kind: 'node', id: 'geometry.instance', label: 'Instance on Points', shortcut: '', python: "tree.nodes.new('GeometryNodeInstanceOnPoints')", description: 'Instance geometry on points' },
-  { kind: 'node', id: 'compositor.blur', label: 'Blur', shortcut: '', python: "tree.nodes.new('CompositorNodeBlur')", description: 'Blur the compositor image' },
+  {
+    kind: 'operator',
+    id: 'object.add',
+    label: 'Add Object',
+    shortcut: 'Shift+A',
+    python: 'bpy.ops.mesh.primitive_cube_add()',
+    description: 'Add a new object to the scene',
+  },
+  {
+    kind: 'operator',
+    id: 'object.delete',
+    label: 'Delete Object',
+    shortcut: 'X',
+    python: 'bpy.ops.object.delete()',
+    description: 'Delete selected objects',
+  },
+  {
+    kind: 'operator',
+    id: 'object.duplicate',
+    label: 'Duplicate Object',
+    shortcut: 'Shift+D',
+    python: 'bpy.ops.object.duplicate()',
+    description: 'Duplicate selected objects',
+  },
+  {
+    kind: 'operator',
+    id: 'transform.translate',
+    label: 'Move',
+    shortcut: 'G',
+    python: 'bpy.ops.transform.translate()',
+    description: 'Move selected items',
+  },
+  {
+    kind: 'operator',
+    id: 'transform.rotate',
+    label: 'Rotate',
+    shortcut: 'R',
+    python: 'bpy.ops.transform.rotate()',
+    description: 'Rotate selected items',
+  },
+  {
+    kind: 'operator',
+    id: 'transform.resize',
+    label: 'Scale',
+    shortcut: 'S',
+    python: 'bpy.ops.transform.resize()',
+    description: 'Scale selected items',
+  },
+  {
+    kind: 'operator',
+    id: 'mesh.extrude',
+    label: 'Extrude Region',
+    shortcut: 'E',
+    python: 'bpy.ops.mesh.extrude_region_move()',
+    description: 'Extrude selected faces',
+  },
+  {
+    kind: 'operator',
+    id: 'mesh.loopcut',
+    label: 'Loop Cut',
+    shortcut: 'Ctrl+R',
+    python: 'bpy.ops.mesh.loopcut_slide()',
+    description: 'Insert a loop cut',
+  },
+  {
+    kind: 'operator',
+    id: 'mesh.bevel',
+    label: 'Bevel',
+    shortcut: 'Ctrl+B',
+    python: 'bpy.ops.mesh.bevel()',
+    description: 'Bevel selected edges',
+  },
+  {
+    kind: 'operator',
+    id: 'render.render',
+    label: 'Render Image',
+    shortcut: 'F12',
+    python: 'bpy.ops.render.render()',
+    description: 'Render the active scene',
+  },
+  {
+    kind: 'operator',
+    id: 'wm.save',
+    label: 'Save File',
+    shortcut: 'Ctrl+S',
+    python: 'bpy.ops.wm.save_mainfile()',
+    description: 'Save the current file',
+  },
+  {
+    kind: 'operator',
+    id: 'ed.undo',
+    label: 'Undo',
+    shortcut: 'Ctrl+Z',
+    python: 'bpy.ops.ed.undo()',
+    description: 'Undo the last action',
+  },
+  {
+    kind: 'menu',
+    id: 'view3d.add',
+    label: 'Add Menu',
+    shortcut: 'Shift+A',
+    python: "bpy.ops.wm.call_menu(name='VIEW3D_MT_add')",
+    description: 'Open the Add menu',
+  },
+  {
+    kind: 'menu',
+    id: 'view3d.snap',
+    label: 'Snap Menu',
+    shortcut: 'Shift+S',
+    python: "bpy.ops.wm.call_menu(name='VIEW3D_MT_snap')",
+    description: 'Open the Snap menu',
+  },
+  {
+    kind: 'menu',
+    id: 'object.context',
+    label: 'Object Context Menu',
+    shortcut: 'W',
+    python: "bpy.ops.wm.call_menu(name='VIEW3D_MT_object_context_menu')",
+    description: 'Open the object context menu',
+  },
+  {
+    kind: 'node',
+    id: 'shader.principled',
+    label: 'Principled BSDF',
+    shortcut: '',
+    python: "tree.nodes.new('ShaderNodeBsdfPrincipled')",
+    description: 'Add a Principled BSDF shader node',
+  },
+  {
+    kind: 'node',
+    id: 'shader.texImage',
+    label: 'Image Texture',
+    shortcut: '',
+    python: "tree.nodes.new('ShaderNodeTexImage')",
+    description: 'Add an Image Texture node',
+  },
+  {
+    kind: 'node',
+    id: 'geometry.distribute',
+    label: 'Distribute Points on Faces',
+    shortcut: '',
+    python: "tree.nodes.new('GeometryNodeDistributePointsOnFaces')",
+    description: 'Scatter points over faces',
+  },
+  {
+    kind: 'node',
+    id: 'geometry.instance',
+    label: 'Instance on Points',
+    shortcut: '',
+    python: "tree.nodes.new('GeometryNodeInstanceOnPoints')",
+    description: 'Instance geometry on points',
+  },
+  {
+    kind: 'node',
+    id: 'compositor.blur',
+    label: 'Blur',
+    shortcut: '',
+    python: "tree.nodes.new('CompositorNodeBlur')",
+    description: 'Blur the compositor image',
+  },
 ];
 
 const BUILTIN_LAYOUTS: [string, string, [BlenderEditorType, number, number, number, number][]][] = [
-  ['layout', 'Layout', [['viewport3d', 0, 0, 0.78, 0.92], ['outliner', 0.78, 0, 0.22, 0.4], ['properties', 0.78, 0.4, 0.22, 0.52], ['timeline', 0, 0.92, 1, 0.08]]],
-  ['modelling', 'Modelling', [['viewport3d', 0, 0, 0.78, 1], ['outliner', 0.78, 0, 0.22, 0.4], ['properties', 0.78, 0.4, 0.22, 0.6]]],
-  ['sculpting', 'Sculpting', [['viewport3d', 0, 0, 0.8, 1], ['properties', 0.8, 0, 0.2, 1]]],
-  ['uv-editing', 'UV Editing', [['uv', 0, 0, 0.5, 1], ['viewport3d', 0.5, 0, 0.5, 1]]],
-  ['texture-paint', 'Texture Paint', [['image', 0, 0, 0.5, 1], ['viewport3d', 0.5, 0, 0.5, 1]]],
-  ['shading', 'Shading', [['viewport3d', 0, 0, 1, 0.55], ['shader', 0, 0.55, 0.78, 0.45], ['properties', 0.78, 0.55, 0.22, 0.45]]],
-  ['animation', 'Animation', [['viewport3d', 0, 0, 0.7, 0.7], ['outliner', 0.7, 0, 0.3, 0.7], ['dopeSheet', 0, 0.7, 1, 0.3]]],
-  ['rendering', 'Rendering', [['image', 0, 0, 0.78, 1], ['properties', 0.78, 0, 0.22, 1]]],
-  ['compositing', 'Compositing', [['compositor', 0, 0, 0.78, 0.7], ['image', 0, 0.7, 0.78, 0.3], ['properties', 0.78, 0, 0.22, 1]]],
-  ['geometry-nodes', 'Geometry Nodes', [['viewport3d', 0, 0, 1, 0.5], ['geometryNode', 0, 0.5, 0.78, 0.5], ['spreadsheet', 0.78, 0.5, 0.22, 0.5]]],
-  ['scripting', 'Scripting', [['text', 0, 0, 0.5, 0.7], ['console', 0.5, 0, 0.5, 0.7], ['info', 0, 0.7, 1, 0.3]]],
-  ['2d-animation', '2D Animation', [['viewport3d', 0, 0, 0.78, 0.85], ['outliner', 0.78, 0, 0.22, 0.85], ['dopeSheet', 0, 0.85, 1, 0.15]]],
-  ['motion-tracking', 'Motion Tracking', [['movieClip', 0, 0, 0.78, 0.85], ['properties', 0.78, 0, 0.22, 0.85], ['graph', 0, 0.85, 1, 0.15]]],
-  ['masking', 'Masking', [['movieClip', 0, 0, 0.78, 1], ['properties', 0.78, 0, 0.22, 1]]],
-  ['video-editing', 'Video Editing', [['sequencer', 0, 0, 1, 0.6], ['image', 0, 0.6, 0.6, 0.4], ['properties', 0.6, 0.6, 0.4, 0.4]]],
+  [
+    'layout',
+    'Layout',
+    [
+      ['viewport3d', 0, 0, 0.78, 0.92],
+      ['outliner', 0.78, 0, 0.22, 0.4],
+      ['properties', 0.78, 0.4, 0.22, 0.52],
+      ['timeline', 0, 0.92, 1, 0.08],
+    ],
+  ],
+  [
+    'modelling',
+    'Modelling',
+    [
+      ['viewport3d', 0, 0, 0.78, 1],
+      ['outliner', 0.78, 0, 0.22, 0.4],
+      ['properties', 0.78, 0.4, 0.22, 0.6],
+    ],
+  ],
+  [
+    'sculpting',
+    'Sculpting',
+    [
+      ['viewport3d', 0, 0, 0.8, 1],
+      ['properties', 0.8, 0, 0.2, 1],
+    ],
+  ],
+  [
+    'uv-editing',
+    'UV Editing',
+    [
+      ['uv', 0, 0, 0.5, 1],
+      ['viewport3d', 0.5, 0, 0.5, 1],
+    ],
+  ],
+  [
+    'texture-paint',
+    'Texture Paint',
+    [
+      ['image', 0, 0, 0.5, 1],
+      ['viewport3d', 0.5, 0, 0.5, 1],
+    ],
+  ],
+  [
+    'shading',
+    'Shading',
+    [
+      ['viewport3d', 0, 0, 1, 0.55],
+      ['shader', 0, 0.55, 0.78, 0.45],
+      ['properties', 0.78, 0.55, 0.22, 0.45],
+    ],
+  ],
+  [
+    'animation',
+    'Animation',
+    [
+      ['viewport3d', 0, 0, 0.7, 0.7],
+      ['outliner', 0.7, 0, 0.3, 0.7],
+      ['dopeSheet', 0, 0.7, 1, 0.3],
+    ],
+  ],
+  [
+    'rendering',
+    'Rendering',
+    [
+      ['image', 0, 0, 0.78, 1],
+      ['properties', 0.78, 0, 0.22, 1],
+    ],
+  ],
+  [
+    'compositing',
+    'Compositing',
+    [
+      ['compositor', 0, 0, 0.78, 0.7],
+      ['image', 0, 0.7, 0.78, 0.3],
+      ['properties', 0.78, 0, 0.22, 1],
+    ],
+  ],
+  [
+    'geometry-nodes',
+    'Geometry Nodes',
+    [
+      ['viewport3d', 0, 0, 1, 0.5],
+      ['geometryNode', 0, 0.5, 0.78, 0.5],
+      ['spreadsheet', 0.78, 0.5, 0.22, 0.5],
+    ],
+  ],
+  [
+    'scripting',
+    'Scripting',
+    [
+      ['text', 0, 0, 0.5, 0.7],
+      ['console', 0.5, 0, 0.5, 0.7],
+      ['info', 0, 0.7, 1, 0.3],
+    ],
+  ],
+  [
+    '2d-animation',
+    '2D Animation',
+    [
+      ['viewport3d', 0, 0, 0.78, 0.85],
+      ['outliner', 0.78, 0, 0.22, 0.85],
+      ['dopeSheet', 0, 0.85, 1, 0.15],
+    ],
+  ],
+  [
+    'motion-tracking',
+    'Motion Tracking',
+    [
+      ['movieClip', 0, 0, 0.78, 0.85],
+      ['properties', 0.78, 0, 0.22, 0.85],
+      ['graph', 0, 0.85, 1, 0.15],
+    ],
+  ],
+  [
+    'masking',
+    'Masking',
+    [
+      ['movieClip', 0, 0, 0.78, 1],
+      ['properties', 0.78, 0, 0.22, 1],
+    ],
+  ],
+  [
+    'video-editing',
+    'Video Editing',
+    [
+      ['sequencer', 0, 0, 1, 0.6],
+      ['image', 0, 0.6, 0.6, 0.4],
+      ['properties', 0.6, 0.6, 0.4, 0.4],
+    ],
+  ],
 ];
 
 let idCounter = 0;
@@ -357,7 +677,9 @@ export function makeArea(
 
 function builtinWorkspaces(): BlenderWorkspace[] {
   return BUILTIN_LAYOUTS.map(([id, name, areas]) => {
-    const built = areas.map(([type, x, y, w, h], i) => makeArea(type, x, y, w, h, `${id}-area-${i + 1}`));
+    const built = areas.map(([type, x, y, w, h], i) =>
+      makeArea(type, x, y, w, h, `${id}-area-${i + 1}`),
+    );
     return {
       id,
       name,
@@ -433,7 +755,10 @@ function defaultWorkspaces(): BlenderWorkspaces {
   };
 }
 
-function normalizeArea(raw: Partial<BlenderEditorArea> | undefined, index: number): BlenderEditorArea {
+function normalizeArea(
+  raw: Partial<BlenderEditorArea> | undefined,
+  index: number,
+): BlenderEditorArea {
   const type = (WORKSPACES_CATALOGUE.editorTypes as readonly string[]).includes(raw?.type ?? '')
     ? (raw?.type as BlenderEditorType)
     : 'viewport3d';
@@ -511,13 +836,18 @@ function normalizePreferences(
       compressFile: bool(raw?.saveLoad?.compressFile, base.saveLoad.compressFile),
       loadUi: bool(raw?.saveLoad?.loadUi, base.saveLoad.loadUi),
       autoSave: bool(raw?.saveLoad?.autoSave, base.saveLoad.autoSave),
-      autoSaveMinutes: clamp(num(raw?.saveLoad?.autoSaveMinutes, base.saveLoad.autoSaveMinutes), 0.5, 120),
+      autoSaveMinutes: clamp(
+        num(raw?.saveLoad?.autoSaveMinutes, base.saveLoad.autoSaveMinutes),
+        0.5,
+        120,
+      ),
     },
     animation: {
       frameRate: clamp(num(raw?.animation?.frameRate, base.animation.frameRate), 1, 240),
       syncToAudio: bool(raw?.animation?.syncToAudio, base.animation.syncToAudio),
       defaultInterpolation:
-        str(raw?.animation?.defaultInterpolation).slice(0, 40) || base.animation.defaultInterpolation,
+        str(raw?.animation?.defaultInterpolation).slice(0, 40) ||
+        base.animation.defaultInterpolation,
     },
     editing: {
       globalUndo: bool(raw?.editing?.globalUndo, base.editing.globalUndo),
@@ -535,7 +865,8 @@ function normalizePreferences(
     },
     colourManagement: {
       viewTransform:
-        str(raw?.colourManagement?.viewTransform).slice(0, 40) || base.colourManagement.viewTransform,
+        str(raw?.colourManagement?.viewTransform).slice(0, 40) ||
+        base.colourManagement.viewTransform,
       look: str(raw?.colourManagement?.look).slice(0, 40) || base.colourManagement.look,
       exposure: clamp(num(raw?.colourManagement?.exposure, 0), -10, 10),
       gamma: clamp(num(raw?.colourManagement?.gamma, 1), 0.1, 4),
@@ -548,18 +879,18 @@ export function normalizeWorkspaces(document: BlenderSceneDocument): BlenderWork
   const raw = (document.workspaces ?? {}) as Partial<BlenderWorkspaces>;
   const base = defaultWorkspaces();
   const seen = new Set<string>();
-  const workspaces = (Array.isArray(raw.workspaces) && raw.workspaces.length
-    ? raw.workspaces
-    : base.workspaces
+  const workspaces = (
+    Array.isArray(raw.workspaces) && raw.workspaces.length ? raw.workspaces : base.workspaces
   )
     .slice(0, 64)
     .map((entry, i) => {
       let id = str(entry?.id) || `workspace-${i + 1}`;
       while (seen.has(id)) id = `${id}-2`;
       seen.add(id);
-      const areas = (Array.isArray(entry?.areas) && entry.areas.length
-        ? entry.areas
-        : [makeArea('viewport3d', 0, 0, 1, 1)]
+      const areas = (
+        Array.isArray(entry?.areas) && entry.areas.length
+          ? entry.areas
+          : [makeArea('viewport3d', 0, 0, 1, 1)]
       )
         .slice(0, 32)
         .map(normalizeArea);
@@ -587,7 +918,8 @@ export function normalizeWorkspaces(document: BlenderSceneDocument): BlenderWork
   const colors: Record<string, string> = { ...THEME_PRESETS.blenderDark };
   if (raw.theme?.colors && typeof raw.theme.colors === 'object') {
     for (const [key, value] of Object.entries(raw.theme.colors).slice(0, 128)) {
-      if (typeof value === 'string' && HEX.test(value)) colors[key.slice(0, 60)] = value.toLowerCase();
+      if (typeof value === 'string' && HEX.test(value))
+        colors[key.slice(0, 60)] = value.toLowerCase();
     }
   }
   const favourites: Record<string, string[]> = {};
@@ -669,7 +1001,16 @@ export function propertiesTabsFor(kind: BlenderObjectKind | undefined): string[]
   if (kind === 'camera' || kind === 'light' || kind === 'speaker' || kind === 'empty') {
     return [...base, 'constraints', 'data'];
   }
-  return [...base, 'modifiers', 'particles', 'physics', 'constraints', 'data', 'material', 'texture'];
+  return [
+    ...base,
+    'modifiers',
+    'particles',
+    'physics',
+    'constraints',
+    'data',
+    'material',
+    'texture',
+  ];
 }
 
 /** Fuzzy subsequence score; -1 when the query does not match. */
@@ -890,11 +1231,7 @@ export function integrationContract(state: BlenderWorkspaces) {
   };
 }
 
-export function workspacesReadout(
-  document: BlenderSceneDocument,
-  query = '',
-  activeObjectId = '',
-) {
+export function workspacesReadout(document: BlenderSceneDocument, query = '', activeObjectId = '') {
   const state = normalizeWorkspaces(document);
   const workspace = activeWorkspace(state);
   const activeObject =

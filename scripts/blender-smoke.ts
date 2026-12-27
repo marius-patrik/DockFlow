@@ -99,8 +99,6 @@ import {
   scriptingReadout,
 } from '../src/lib/blender/scripting';
 import { applyScriptingOperator } from '../src/lib/blender/scripting-operators';
-import { normalizeWorkspaces, workspacesReadout } from '../src/lib/blender/workspaces';
-import { applyWorkspacesOperator } from '../src/lib/blender/workspaces-operators';
 import {
   applySculptFaceSetOperator,
   applySculptFilter,
@@ -138,6 +136,8 @@ import {
   uvLayoutSvg,
   uvStatistics,
 } from '../src/lib/blender/uv-unwrap';
+import { normalizeWorkspaces, workspacesReadout } from '../src/lib/blender/workspaces';
+import { applyWorkspacesOperator } from '../src/lib/blender/workspaces-operators';
 import {
   activeWorld,
   applyLightTreeOperator,
@@ -1542,9 +1542,10 @@ check(
 );
 check(
   'workspaces theme export',
-  applyWorkspacesOperator(materialDoc, { operator: 'exportTheme', format: 'xml' }).output[0]?.includes(
-    '<theme',
-  ) === true,
+  applyWorkspacesOperator(materialDoc, {
+    operator: 'exportTheme',
+    format: 'xml',
+  }).output[0]?.includes('<theme') === true,
 );
 
 const tools = buildToolRegistry(appRouter).map((tool) => tool.name);

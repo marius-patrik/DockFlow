@@ -1,8 +1,4 @@
-import type {
-  BlenderEditorType,
-  BlenderSceneDocument,
-  BlenderWorkspace,
-} from './scene-types';
+import type { BlenderEditorType, BlenderSceneDocument, BlenderWorkspace } from './scene-types';
 import {
   activeWorkspace,
   applyThemePreset,
@@ -72,8 +68,7 @@ export function applyWorkspacesOperator(
   const state = normalizeWorkspaces(document);
   const workspace = (): BlenderWorkspace => {
     const found =
-      state.workspaces.find((entry) => entry.id === input.workspaceId) ??
-      activeWorkspace(state);
+      state.workspaces.find((entry) => entry.id === input.workspaceId) ?? activeWorkspace(state);
     return found;
   };
   const area = (ws: BlenderWorkspace) => {
@@ -179,13 +174,28 @@ export function applyWorkspacesOperator(
       const target = area(ws);
       const vertical = input.direction !== 'horizontal';
       const created = vertical
-        ? makeArea(target.type, target.x + target.width / 2, target.y, target.width / 2, target.height)
-        : makeArea(target.type, target.x, target.y + target.height / 2, target.width, target.height / 2);
+        ? makeArea(
+            target.type,
+            target.x + target.width / 2,
+            target.y,
+            target.width / 2,
+            target.height,
+          )
+        : makeArea(
+            target.type,
+            target.x,
+            target.y + target.height / 2,
+            target.width,
+            target.height / 2,
+          );
       if (vertical) target.width /= 2;
       else target.height /= 2;
       ws.areas.push(created);
       ws.activeAreaId = created.id;
-      return { message: `split ${target.type} area (${vertical ? 'vertical' : 'horizontal'})`, output: [created.id] };
+      return {
+        message: `split ${target.type} area (${vertical ? 'vertical' : 'horizontal'})`,
+        output: [created.id],
+      };
     }
     case 'joinArea': {
       const ws = workspace();
@@ -196,8 +206,14 @@ export function applyWorkspacesOperator(
       if (!other) throw new Error('no second area to join');
       target.x = Math.min(target.x, other.x);
       target.y = Math.min(target.y, other.y);
-      target.width = Math.min(1, Math.max(target.x + target.width, other.x + other.width) - target.x);
-      target.height = Math.min(1, Math.max(target.y + target.height, other.y + other.height) - target.y);
+      target.width = Math.min(
+        1,
+        Math.max(target.x + target.width, other.x + other.width) - target.x,
+      );
+      target.height = Math.min(
+        1,
+        Math.max(target.y + target.height, other.y + other.height) - target.y,
+      );
       ws.areas = ws.areas.filter((entry) => entry.id !== other.id);
       ws.activeAreaId = target.id;
       return { message: `joined areas into ${target.type}`, output: [] };
@@ -238,7 +254,9 @@ export function applyWorkspacesOperator(
     case 'setAreaType': {
       const ws = workspace();
       const target = area(ws);
-      if (!(WORKSPACES_CATALOGUE.editorTypes as readonly string[]).includes(input.editorType ?? '')) {
+      if (
+        !(WORKSPACES_CATALOGUE.editorTypes as readonly string[]).includes(input.editorType ?? '')
+      ) {
         throw new Error(`unknown editor type ${input.editorType ?? ''}`);
       }
       target.type = input.editorType as BlenderEditorType;
@@ -422,7 +440,10 @@ export function applyWorkspacesOperator(
         lastSeenAt: Date.now(),
       };
       state.panels = [...state.panels.filter((entry) => entry.id !== panel.id), panel].slice(-64);
-      return { message: `panel ${panel.id} registered at revision ${state.revision}`, output: [panel.id] };
+      return {
+        message: `panel ${panel.id} registered at revision ${state.revision}`,
+        output: [panel.id],
+      };
     }
     case 'panelSync': {
       const panel = state.panels.find((entry) => entry.id === input.panelId);
@@ -435,7 +456,10 @@ export function applyWorkspacesOperator(
       const tip = input.key ? tooltipFor(state, input.key) : null;
       return {
         message: `revision ${state.revision}${stale ? ' (panel was stale, now synced)' : ' (in sync)'}`,
-        output: [...search, ...(tip ? [`${tip.label} — ${tip.description} [${tip.shortcut}] ${tip.python}`] : [])],
+        output: [
+          ...search,
+          ...(tip ? [`${tip.label} — ${tip.description} [${tip.shortcut}] ${tip.python}`] : []),
+        ],
       };
     }
     case 'restoreLayout': {
