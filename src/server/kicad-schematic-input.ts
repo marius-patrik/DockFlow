@@ -34,6 +34,7 @@ const placedSymbolInput = z.object({
     .max(128)
     .optional(),
   unit: z.number().int().min(1).max(64).optional(),
+  bodyStyle: z.union([z.literal(1), z.literal(2)]).optional(),
   dnp: z.boolean().optional(),
   inBom: z.boolean().optional(),
   onBoard: z.boolean().optional(),
