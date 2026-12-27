@@ -340,8 +340,12 @@ export async function startCapture(
       if (code !== 0) session.error = stderr.slice(-400) || `ffmpeg exited ${code}`;
     }
   })();
-  // Give ffmpeg a moment to fail fast on a missing device.
-  await Bun.sleep(700);
+  // Fail fast on a missing device: wait for the first segment or an
+  // ffmpeg exit, whichever comes first (bounded; load varies).
+  for (let i = 0; i < 50 && session.state === 'live'; i++) {
+    if (await Bun.file(path.join(dir, 'index.m3u8')).exists()) break;
+    await Bun.sleep(100);
+  }
   if (session.state === 'error')
     throw new TRPCError({
       code: 'BAD_REQUEST',
