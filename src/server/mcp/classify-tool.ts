@@ -3,6 +3,18 @@ import type { McpToolClass } from './types';
 const DESTRUCTIVE =
   /(delete|remove|drop|truncate|purge|clear|revoke|disconnect|destroy|wipe|reset|forget|unlink|kill|terminate|mergepull|closeissue|closepull)/i;
 const SECRET_PREFIXES = ['keychain.', 'githubAuth.'];
+/** Destructive-by-effect procedures whose names miss the pattern above:
+ *  tag write-back, wholesale playlist replacement/merge, and webhook
+ *  management (server calls a user-chosen URL). */
+const GATED_PATHS = new Set([
+  'music.updateTrackMetadata',
+  'music.setPlaylistTracks',
+  'music.mergePlaylists',
+  'music.dedupePlaylist',
+  'music.createAutomationHook',
+  'music.deleteAutomationHook',
+  'music.testAutomationHook',
+]);
 
 /**
  * Gate class for a procedure: queries read, mutations write, and
@@ -11,6 +23,7 @@ const SECRET_PREFIXES = ['keychain.', 'githubAuth.'];
  */
 export function classifyTool(path: string, type: 'query' | 'mutation'): McpToolClass {
   if (SECRET_PREFIXES.some((prefix) => path.startsWith(prefix))) return 'gated';
+  if (GATED_PATHS.has(path)) return 'gated';
   if (type === 'query') return 'read';
   if (DESTRUCTIVE.test(path)) return 'gated';
   if (path.startsWith('clipboard.')) return 'gated';
