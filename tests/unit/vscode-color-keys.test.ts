@@ -165,6 +165,35 @@ describe('VSCODE_COLOR_MAP (§29 colour keys)', () => {
     expect(vars['--editor-minimap-background']).toBe('#abcdef');
   });
 
+  test('batch 5 keys map to dedicated vars with exact Dark Modern values', () => {
+    const batch5: Record<string, [string, string]> = {
+      'inputOption.activeBackground': ['--input-option-active-background', '#0078d4'],
+      'peekView.border': ['--peek-view-border', '#0078d4'],
+      'peekViewEditor.background': ['--peek-view-editor-background', '#001f33'],
+      'peekViewResult.background': ['--peek-view-result-background', '#252526'],
+      'merge.currentHeaderBackground': ['--merge-current-header-background', '#367366'],
+      'merge.incomingHeaderBackground': ['--merge-incoming-header-background', '#395f8f'],
+      'titleBar.inactiveBackground': ['--titlebar-inactive-background', '#181818'],
+    };
+    for (const [key, [varName, hex]] of Object.entries(batch5)) {
+      expect(VSCODE_COLOR_MAP[key], key).toBe(varName);
+      expect(darkVars[varName], key).toBe(hex);
+    }
+    const profile = vscodeThemeProfile({
+      name: 'Fixture Dark',
+      type: 'dark',
+      colors: { 'peekView.border': '#123456', 'titleBar.inactiveBackground': '#abcdef' },
+    });
+    if (!profile?.layers.color) throw new Error('expected colour profile');
+    const vars = (
+      profile.layers.color.settings['appearance.themeVars'] as {
+        dark: Record<string, string>;
+      }
+    ).dark;
+    expect(vars['--peek-view-border']).toBe('#123456');
+    expect(vars['--titlebar-inactive-background']).toBe('#abcdef');
+  });
+
   test('theme import converts new keys and ignores junk', () => {
     const profile = vscodeThemeProfile({
       name: 'Fixture Dark',

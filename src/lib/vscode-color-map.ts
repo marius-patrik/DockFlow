@@ -54,6 +54,12 @@ export const VSCODE_COLOR_MAP: Record<string, string> = {
   'editorHoverWidget.background': '--editor-hover-widget-background',
   'editorSuggestWidget.background': '--editor-suggest-widget-background',
   'editorSuggestWidget.selectedBackground': '--editor-suggest-widget-selected-background',
+  'inputOption.activeBackground': '--input-option-active-background',
+  'peekView.border': '--peek-view-border',
+  'peekViewEditor.background': '--peek-view-editor-background',
+  'peekViewResult.background': '--peek-view-result-background',
+  'merge.currentHeaderBackground': '--merge-current-header-background',
+  'merge.incomingHeaderBackground': '--merge-incoming-header-background',
   // Tabs / editor groups
   'editorGroupHeader.tabsBackground': '--editor-group-header-tabs-background',
   'editorGroupHeader.tabsBorder': '--editor-group-header-tabs-border',
@@ -81,6 +87,7 @@ export const VSCODE_COLOR_MAP: Record<string, string> = {
   'statusBarItem.remoteBackground': '--statusbar-remote-background',
   'statusBarItem.remoteForeground': '--statusbar-remote-foreground',
   'titleBar.activeBackground': '--titlebar-background',
+  'titleBar.inactiveBackground': '--titlebar-inactive-background',
   'titleBar.activeForeground': '--titlebar-foreground',
   'titleBar.border': '--titlebar-border',
   // Lists / trees

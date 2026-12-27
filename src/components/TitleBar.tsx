@@ -30,11 +30,29 @@ export function TitleBar() {
     document.addEventListener('fullscreenchange', onChange);
     return () => document.removeEventListener('fullscreenchange', onChange);
   }, []);
+  // Window activity stamp: html[data-window-active] drives the inactive
+  // title bar colour (--titlebar-inactive-background) in index.css.
+  useEffect(() => {
+    const stamp = () => {
+      document.documentElement.dataset.windowActive = String(document.hasFocus());
+    };
+    stamp();
+    window.addEventListener('focus', stamp);
+    window.addEventListener('blur', stamp);
+    return () => {
+      window.removeEventListener('focus', stamp);
+      window.removeEventListener('blur', stamp);
+      delete document.documentElement.dataset.windowActive;
+    };
+  }, []);
   const settingHidden =
     nativeStyle || visibility === 'never' || (visibility === 'windowed' && fullscreen);
   if ((hidden || settingHidden) && !editMode) return null;
   return (
-    <header className="relative z-20 flex h-(--titlebar-height-px) shrink-0 items-center bg-(--titlebar-background) px-(--shell-spacing) text-(--titlebar-foreground) border-b border-(--titlebar-border) select-none">
+    <header
+      data-shell-titlebar
+      className="relative z-20 flex h-(--titlebar-height-px) shrink-0 items-center bg-(--titlebar-background) px-(--shell-spacing) text-(--titlebar-foreground) border-b border-(--titlebar-border) select-none"
+    >
       <ShellRegion region="titlebar" className="flex-1 gap-(--shell-spacing) self-stretch" />
     </header>
   );

@@ -588,6 +588,18 @@ svg.lucide.size-12,
   --editor-hover-widget-background: var(--editor-widget-background);
   --editor-suggest-widget-background: var(--editor-widget-background);
   --editor-suggest-widget-selected-background: var(--accent);
+  /* Dedicated colour vars (VS Code §29 batch 5). */
+  --input-option-active-background: color-mix(in oklch, var(--highlight-color) 25%, transparent);
+  --peek-view-border: var(--highlight-color);
+  --peek-view-editor-background: var(--editor-background);
+  --peek-view-result-background: color-mix(
+    in oklch,
+    var(--editor-widget-background) 60%,
+    var(--editor-background)
+  );
+  --merge-current-header-background: color-mix(in oklch, var(--success) 35%, transparent);
+  --merge-incoming-header-background: color-mix(in oklch, var(--info) 35%, transparent);
+  --titlebar-inactive-background: var(--titlebar-background);
   /* Unified chrome surface: sidebar = titlebar = status bar, no borders
      between them; the main area is a rounded inset card on top of it. */
   --shell-background: var(--sidebar);
@@ -1560,6 +1572,18 @@ html[data-tab-style] .tab-plus-after-tabs {
   --editor-hover-widget-background: var(--editor-widget-background);
   --editor-suggest-widget-background: var(--editor-widget-background);
   --editor-suggest-widget-selected-background: var(--accent);
+  /* Dedicated colour vars (VS Code §29 batch 5). */
+  --input-option-active-background: color-mix(in oklch, var(--highlight-color) 25%, transparent);
+  --peek-view-border: var(--highlight-color);
+  --peek-view-editor-background: var(--editor-background);
+  --peek-view-result-background: color-mix(
+    in oklch,
+    var(--editor-widget-background) 60%,
+    var(--editor-background)
+  );
+  --merge-current-header-background: color-mix(in oklch, var(--success) 35%, transparent);
+  --merge-incoming-header-background: color-mix(in oklch, var(--info) 35%, transparent);
+  --titlebar-inactive-background: var(--titlebar-background);
   --diff-selection-background-color: oklch(0.85 0.06 250);
   --diff-gutter-insert-background-color: oklch(0.9 0.06 150);
   --diff-gutter-delete-background-color: oklch(0.9 0.05 20);
@@ -2413,6 +2437,13 @@ html[data-density="spacious"] {
 [data-shell-region="titlebar"] [data-slot="menubar-trigger"],
 [data-shell-region="statusbar"] [data-slot="menubar-trigger"] {
   height: var(--chrome-element-height);
+}
+/* Inactive window: title bar paints --titlebar-inactive-background
+   (VS Code titleBar.inactiveBackground, §29 batch 5). TitleBar stamps
+   html[data-window-active] from window focus/blur; the stock var
+   aliases --titlebar-background, so this is invisible by default. */
+html[data-window-active="false"] [data-shell-titlebar] {
+  background: var(--titlebar-inactive-background);
 }
 /* Omnibar pill (h-6 statusbar / h-7 header utilities): min-height, not
    height, so a multiline (chat) bar can still grow past the element
