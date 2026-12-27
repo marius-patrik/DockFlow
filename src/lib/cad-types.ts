@@ -386,25 +386,48 @@ export interface CadThreadFeature extends CadSolidFeatureBase {
   resolvedMinor?: number | undefined;
 }
 
+export type CadPatternTargetType = 'feature' | 'body' | 'component';
+export type CadPatternComputeType = 'optimised' | 'identical' | 'adjust';
+export type CadMirrorFace = 'top' | 'bottom' | 'front' | 'back' | 'left' | 'right';
+
 export interface CadMirrorFeature extends CadSolidFeatureBase {
   kind: 'mirror';
   plane: 'XY' | 'XZ' | 'YZ';
   offset: number;
   operation: CadBooleanOperation;
+  /** Arbitrary mirror plane (wins over plane/offset when both set). */
+  planePoint?: [number, number, number] | undefined;
+  planeNormal?: [number, number, number] | undefined;
+  /** Mirror about the body's planar extreme face on this side. */
+  face?: CadMirrorFace | undefined;
+  targetType?: CadPatternTargetType | undefined;
 }
 
 export interface CadPatternFeature extends CadSolidFeatureBase {
   kind: 'pattern';
-  patternType: 'rectangular' | 'circular';
+  patternType: 'rectangular' | 'circular' | 'path';
   /** Rectangular: instances per direction and spacing per direction. */
   counts?: [number, number, number];
   spacing?: [number, number, number] | undefined;
-  /** Circular: instance count, total angle (degrees), axis through origin. */
+  /** Circular/path: instance count, total angle (degrees), axis through origin. */
   count?: number | undefined;
   totalAngle?: number;
   axis?: CadAxis;
   /** Linear instance indexes (0 = original) to omit. */
   suppressedInstances?: number[];
+  /** spacing = per-step distance; extent = total span (rectangular
+   * per direction in `extent`, path arc length in `pathExtent`). */
+  spacingType?: 'spacing' | 'extent' | undefined;
+  extent?: [number, number, number] | undefined;
+  /** Rectangular direction vectors (default +X, +Y; third count +Z). */
+  directions?: [[number, number, number], [number, number, number]] | undefined;
+  /** Path pattern polyline + per-step arc-length spacing. */
+  path?: Array<[number, number, number]> | undefined;
+  pathSpacing?: number | undefined;
+  pathExtent?: number | undefined;
+  orientation?: 'tangent' | 'fixed' | undefined;
+  targetType?: CadPatternTargetType | undefined;
+  computeType?: CadPatternComputeType | undefined;
 }
 
 export interface CadScaleFeature extends CadSolidFeatureBase {

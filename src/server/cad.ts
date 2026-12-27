@@ -174,6 +174,7 @@ import { cadDocumentsRouter } from './cad-documents';
 import { createCadExportRouter } from './cad-export';
 import { cadDressUpRouter } from './cad-dress-up';
 import { cadHoleThreadRouter } from './cad-hole-thread';
+import { cadPatternRouter } from './cad-pattern';
 import { cadImportRouter } from './cad-import';
 import {
   accessibilityInput,
@@ -2582,6 +2583,8 @@ export const cadRouter = t.router({
   holeThread: cadHoleThreadRouter,
   /** Fillet + chamfer dress-up depth (§4): catalogue, resolution. */
   dressUp: cadDressUpRouter,
+  /** Patterns & mirror depth (§4): catalogue, resolution. */
+  pattern: cadPatternRouter,
   /** Export breadth (§1): STEP/IGES/meshes, selection, batch, BOM,
    * parameters, sketch/flat DXF, CAM/simulation/drawing reports. */
   export: createCadExportRouter({

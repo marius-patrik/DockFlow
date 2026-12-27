@@ -1042,24 +1042,95 @@ def thread_body(shape, feature):
 
 
 def mirror_body(shape, feature):
-    plane = feature.get("plane", "YZ")
-    offset = float(feature.get("offset", 0))
-    normal = PLANES[plane]
-    point = tuple(offset * component for component in normal)
+    # Slice 30: arbitrary plane point/normal, bbox extreme face, or
+    # the legacy origin plane + offset.
+    if feature.get("planeNormal") is not None or feature.get("planePoint") is not None:
+        normal = tuple(float(v) for v in feature.get("planeNormal", (0, 0, 1)))
+        point = tuple(float(v) for v in feature.get("planePoint", (0, 0, 0)))
+        if math.sqrt(sum(v * v for v in normal)) <= 1e-12:
+            normal = (0.0, 0.0, 1.0)
+    elif feature.get("face") in ("top", "bottom", "front", "back", "left", "right"):
+        (xmin, ymin, zmin), (xmax, ymax, zmax) = bbox(shape)
+        faces = {
+            "top": ((0.0, 0.0, zmax), (0.0, 0.0, 1.0)),
+            "bottom": ((0.0, 0.0, zmin), (0.0, 0.0, -1.0)),
+            "front": ((0.0, ymin, 0.0), (0.0, -1.0, 0.0)),
+            "back": ((0.0, ymax, 0.0), (0.0, 1.0, 0.0)),
+            "left": ((xmin, 0.0, 0.0), (-1.0, 0.0, 0.0)),
+            "right": ((xmax, 0.0, 0.0), (1.0, 0.0, 0.0)),
+        }
+        point, normal = faces[feature["face"]]
+    else:
+        plane = feature.get("plane", "YZ")
+        offset = float(feature.get("offset", 0))
+        normal = PLANES[plane]
+        point = tuple(offset * component for component in normal)
     trsf = gp_Trsf()
     trsf.SetMirror(gp_Ax2(pnt(*point), gp_Dir(*normal)))
     mirrored = BRepBuilderAPI_Transform(shape, trsf, True).Shape()
     return combine(shape, mirrored, feature.get("operation", "join"))
 
 
+def _unit(vector, fallback):
+    norm = math.sqrt(sum(v * v for v in vector))
+    if norm <= 1e-12:
+        return fallback
+    return tuple(v / norm for v in vector)
+
+
+def _path_stations(path, count, spacing_type, spacing, extent):
+    points = []
+    for raw in path[:1000]:
+        point = tuple(float(v) for v in raw)
+        if not points or math.dist(point, points[-1]) > 1e-12:
+            points.append(point)
+    if len(points) < 2:
+        raise ValueError("path pattern needs at least two path points")
+    segments = []
+    total = 0.0
+    for start, end in zip(points, points[1:]):
+        seg_len = math.dist(start, end)
+        segments.append((start, end, seg_len, total))
+        total += seg_len
+    if spacing_type == "extent":
+        step = max(0.0, extent) / (count - 1) if count > 1 else 0.0
+    else:
+        step = max(0.0, spacing)
+    stations = []
+    for i in range(count):
+        distance = min(i * step, total)
+        seg = next((s for s in segments if distance <= s[3] + s[2]), segments[-1])
+        start, end, seg_len, seg_start = seg
+        t = (distance - seg_start) / seg_len if seg_len > 0 else 0.0
+        point = tuple(start[k] + (end[k] - start[k]) * t for k in range(3))
+        tangent = _unit(tuple(end[k] - start[k] for k in range(3)), (1.0, 0.0, 0.0))
+        stations.append((point, tangent))
+    return stations
+
+
 def pattern_body(shape, feature):
     suppressed = set(feature.get("suppressedInstances") or [])
     copies = []
-    if feature.get("patternType", "rectangular") == "rectangular":
+    pattern_type = feature.get("patternType", "rectangular")
+    if pattern_type == "rectangular":
         counts = [int(v) for v in feature.get("counts", [2, 1, 1])]
         spacing = [float(v) for v in feature.get("spacing", [10, 10, 10])]
         if any(c < 1 or c > 100 for c in counts):
-            raise ValueError("pattern counts must be within 1–100 per direction")
+            raise ValueError("pattern counts must be within 1-100 per direction")
+        if feature.get("spacingType") == "extent":
+            extent = [float(v) for v in feature.get("extent", [10, 10, 10])]
+            spacing = [
+                extent[i] / (counts[i] - 1) if counts[i] > 1 else 0.0 for i in range(3)
+            ]
+        directions = feature.get("directions") or []
+        dir1 = _unit(
+            tuple(float(v) for v in directions[0]) if len(directions) > 0 else (1, 0, 0),
+            (1.0, 0.0, 0.0),
+        )
+        dir2 = _unit(
+            tuple(float(v) for v in directions[1]) if len(directions) > 1 else (0, 1, 0),
+            (0.0, 1.0, 0.0),
+        )
         index = 0
         for iz in range(counts[2]):
             for iy in range(counts[1]):
@@ -1068,17 +1139,60 @@ def pattern_body(shape, feature):
                         copies.append(
                             translated(
                                 shape,
-                                ix * spacing[0],
-                                iy * spacing[1],
-                                iz * spacing[2],
+                                ix * spacing[0] * dir1[0]
+                                + iy * spacing[1] * dir2[0],
+                                ix * spacing[0] * dir1[1]
+                                + iy * spacing[1] * dir2[1],
+                                ix * spacing[0] * dir1[2]
+                                + iy * spacing[1] * dir2[2]
+                                + iz * spacing[2],
                             )
                         )
                     index += 1
+    elif pattern_type == "path":
+        count = int(feature.get("count", 4))
+        if count < 1 or count > 100:
+            raise ValueError("path pattern count must be within 1-100")
+        stations = _path_stations(
+            feature.get("path", []),
+            count,
+            feature.get("spacingType", "spacing"),
+            float(feature.get("pathSpacing", 10)),
+            float(feature.get("pathExtent", 30)),
+        )
+        origin = stations[0][0]
+        for i, (point, tangent) in enumerate(stations):
+            if i == 0 or i in suppressed:
+                continue
+            copy = shape
+            if feature.get("orientation", "tangent") == "tangent":
+                dot = max(-1.0, min(1.0, tangent[0]))
+                angle = math.degrees(math.acos(dot))
+                if angle > 1e-9:
+                    if angle > 180 - 1e-9:
+                        axis = (0.0, 0.0, 1.0)
+                    else:
+                        axis = _unit(
+                            (0.0, -tangent[2], tangent[1]), (0.0, 0.0, 1.0)
+                        )
+                    trsf = gp_Trsf()
+                    trsf.SetRotation(
+                        gp_Ax1(pnt(0, 0, 0), gp_Dir(*axis)), math.radians(angle)
+                    )
+                    copy = BRepBuilderAPI_Transform(copy, trsf, True).Shape()
+            copies.append(
+                translated(
+                    copy,
+                    point[0] - origin[0],
+                    point[1] - origin[1],
+                    point[2] - origin[2],
+                )
+            )
     else:
         count = int(feature.get("count", 4))
         total_angle = float(feature.get("totalAngle", 360))
         if count < 1 or count > 360:
-            raise ValueError("circular pattern count must be within 1–360")
+            raise ValueError("circular pattern count must be within 1-360")
         step = total_angle / count if abs(total_angle) >= 360 else (
             total_angle / (count - 1) if count > 1 else 0
         )
