@@ -3944,3 +3944,8 @@ Older entries: `docs/maintenance-log-archive.md`.
 - 2026-12-27: Remote tab slice 1 (docs/plans/remote-tailscale.md, ADR-0032): managed per-account userspace tailscaled (official static binaries, checksum-verified install), login URL/auth key (encrypted), status/peers/ping, serve HTTPS share link + QR, funnel opt-in, exit node, prefs, peer→SSH host; Remote panel merges Tailscale + SSH hosts; `remote.*` auto-MCP; unit + remote-smoke.
 
 - 2026-12-27 remote slice 2: netcheck/whois parsers, Taildrop send/waiting/receive, supervised managed tailscaled (restart backoff, SOCKS5 egress), key-expiry warnings; panel diagnostics + Taildrop sections EN/CS/SK; tests 7/7, remote-smoke all ok.
+
+- 2026-12-27 remote slice 3: subnet-route advertising (CIDR-validated,
+  whole-set refusal), exit-node advertising, DNS status parser,
+  serve mapping detail/add/remove, peer whois panel action; EN/CS/SK;
+  unit 7/7 new, remote-smoke all ok.

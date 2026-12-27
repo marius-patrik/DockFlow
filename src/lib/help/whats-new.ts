@@ -9,6 +9,12 @@ export const WHATS_NEW: WhatsNewEntry[] = [
   {
     date: '2026-12-27',
     title:
+      'Remote tab: advertise subnet routes and exit node, check DNS status, manage individual Serve mappings, and Whois any peer',
+    surface: 'Remote',
+  },
+  {
+    date: '2026-12-27',
+    title:
       'Remote tab gains netcheck diagnostics, Taildrop file send/receive, key-expiry warnings, and a supervised managed Tailscale daemon with SOCKS5 tailnet egress',
     surface: 'Remote',
   },

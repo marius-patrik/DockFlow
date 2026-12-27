@@ -677,7 +677,9 @@ Document), pop-out windows.
 - Remote: managed per-account Tailscale client (userspace tailscaled,
   serve HTTPS share link/QR, funnel opt-in) merged with SSH host
   management in the Remote tab (docs/plans/remote-tailscale.md, ADR-0032);
-  anyone running Dockflow can open it on any tailnet device.
+  anyone running Dockflow can open it on any tailnet device. Slice 3:
+  subnet routes, exit-node advertising, DNS status, serve mappings,
+  peer whois.
 - Self-recovery: systemd `dockflow-db/api/dev/tunnel/litellm`
   (Restart=always), tunnel retry loop heals Mac sleep/wake, 10-min
   watchdog runs `ops/ensure-stack.sh` on health failure (silent when
