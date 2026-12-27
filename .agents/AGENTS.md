@@ -65,8 +65,9 @@ Binaries in `~/workspace/tools/` (typst, pandoc, headless Chrome for tests).
   2026-12-27 22:55): every completed atomic change gets its own commit
   immediately, then `bun scripts/github-push.ts` pushes the branch (the
   VM has no GitHub credentials; the script routes via the Mac mirror).
-  Merges push too: merge-queue pushes `main` + the merged branch, and
-  `dev` pushes on every update. A failed push means not done — report it,
+  Merges push too: merge-queue pushes `dev` + the merged branch;
+  `main` is PR-protected, so it updates via promotion PR from `dev`.
+  A failed push means not done — report it,
   never leave commits local-only silently. Never force-push.
 - **Production commercial grade** (Patrik 2026-12-27): Dockflow targets
   Anthropic/OpenAI-grade production quality in UX, polish, reliability,

@@ -100,7 +100,9 @@ try {
     }
   }
   // Every commit goes straight to GitHub (Patrik 2026-12-27 22:55).
-  const push = Bun.spawn(['bun', 'scripts/github-push.ts', 'main', branch], {
+  // main is PR-protected on GitHub; branch + dev push directly,
+  // main updates via promotion PR from dev.
+  const push = Bun.spawn(['bun', 'scripts/github-push.ts', 'dev', branch], {
     cwd: root,
     stdout: 'inherit',
     stderr: 'inherit',
