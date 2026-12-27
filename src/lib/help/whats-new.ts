@@ -8,6 +8,11 @@ export interface WhatsNewEntry {
 export const WHATS_NEW: WhatsNewEntry[] = [
   {
     date: '2026-12-27',
+    title: 'First-use coach marks point out the omnibar, toolbar, pinned apps and context menus',
+    surface: 'Shell',
+  },
+  {
+    date: '2026-12-27',
     title: 'Colour-blind-safe accent presets and a minimum UI font size in Settings',
     surface: 'Settings → Appearance',
   },

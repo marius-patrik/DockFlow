@@ -61,6 +61,24 @@ export const resources = {
         profileHint: 'Applies instantly — change it any time in Settings → Profiles.',
         profileActive: 'Active',
       },
+      coachMark: {
+        omnibarTitle: 'Search everything from here',
+        omnibarBody:
+          'The omnibar searches files, commands, settings and conversations. Its context follows the panel you are in — switch it with the location picker.',
+        toolbarTitle: 'Tools for the focused panel',
+        toolbarBody:
+          'The global toolbar holds the actions of whatever you are working on, so panels stay free of their own toolbars. Right-click it to customise.',
+        pinnedTitle: 'Your apps, placed your way',
+        pinnedBody:
+          'Pinned apps can live in the sidebar, an activity bar on any edge, or a floating dock. Right-click to change placement, size and labels.',
+        contextTitle: 'Right-click works everywhere',
+        contextBody:
+          'Tabs, files, shell elements and panels all have context menus, and every menu is customisable in Settings → Context menu.',
+        progress: '{{current}} of {{total}}',
+        next: 'Next',
+        gotIt: 'Got it',
+        skipTour: 'Skip tour',
+      },
       title: 'Dockflow',
       subtitle: 'Rsbuild · React · Tauri · Bun',
       flow: 'Diagram',
@@ -756,6 +774,24 @@ export const resources = {
         profileTitle: 'Vyberte vzhled',
         profileHint: 'Platí okamžitě — kdykoli změňte v Nastavení → Profily.',
         profileActive: 'Aktivní',
+      },
+      coachMark: {
+        omnibarTitle: 'Odtud hledejte ve všem',
+        omnibarBody:
+          'Omnibar hledá soubory, příkazy, nastavení i konverzace. Jeho kontext sleduje panel, ve kterém jste — přepnete ho výběrem umístění.',
+        toolbarTitle: 'Nástroje pro aktivní panel',
+        toolbarBody:
+          'Globální panel nástrojů obsahuje akce toho, na čem právě pracujete, takže panely nepotřebují vlastní lišty. Kliknutím pravým tlačítkem ho přizpůsobíte.',
+        pinnedTitle: 'Vaše aplikace, umístěné po vašem',
+        pinnedBody:
+          'Připnuté aplikace mohou být v postranním panelu, v liště aktivit na libovolné hraně, nebo v plovoucím docku. Pravým tlačítkem změníte umístění, velikost i popisky.',
+        contextTitle: 'Pravé tlačítko funguje všude',
+        contextBody:
+          'Karty, soubory, prvky shellu i panely mají kontextové nabídky a každou lze přizpůsobit v Nastavení → Kontextová nabídka.',
+        progress: '{{current}} z {{total}}',
+        next: 'Další',
+        gotIt: 'Rozumím',
+        skipTour: 'Přeskočit prohlídku',
       },
       title: 'Dockflow',
       subtitle: 'Rsbuild · React · Tauri · Bun',
@@ -1455,6 +1491,24 @@ export const resources = {
         profileTitle: 'Vyberte vzhľad',
         profileHint: 'Platí okamžite — kedykoľvek zmeňte v Nastaveniach → Profily.',
         profileActive: 'Aktívny',
+      },
+      coachMark: {
+        omnibarTitle: 'Odtiaľto hľadajte vo všetkom',
+        omnibarBody:
+          'Omnibar hľadá súbory, príkazy, nastavenia aj konverzácie. Jeho kontext sleduje panel, v ktorom ste — prepnete ho výberom umiestnenia.',
+        toolbarTitle: 'Nástroje pre aktívny panel',
+        toolbarBody:
+          'Globálny panel nástrojov obsahuje akcie toho, na čom práve pracujete, takže panely nepotrebujú vlastné lišty. Kliknutím pravým tlačidlom ho prispôsobíte.',
+        pinnedTitle: 'Vaše aplikácie, umiestnené po vašom',
+        pinnedBody:
+          'Pripnuté aplikácie môžu byť v bočnom paneli, v lište aktivít na ľubovoľnej hrane, alebo v plávajúcom docku. Pravým tlačidlom zmeníte umiestnenie, veľkosť aj popisky.',
+        contextTitle: 'Pravé tlačidlo funguje všade',
+        contextBody:
+          'Karty, súbory, prvky shellu aj panely majú kontextové ponuky a každú možno prispôsobiť v Nastavenia → Kontextová ponuka.',
+        progress: '{{current}} z {{total}}',
+        next: 'Ďalší',
+        gotIt: 'Rozumiem',
+        skipTour: 'Preskočiť prehliadku',
       },
       title: 'Dockflow',
       subtitle: 'Rsbuild · React · Tauri · Bun',
