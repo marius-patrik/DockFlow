@@ -17,6 +17,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { Board3dView } from '@/components/kicad/Board3dView';
 import { BoardEditor } from '@/components/kicad/BoardEditor';
 import { CalculatorsPanel } from '@/components/kicad/CalculatorsPanel';
+import { SymbolEditor } from '@/components/kicad/SymbolEditor';
 import { PanelSidebar } from '@/components/PanelSidebar';
 import { PanelEmpty, SignInRequired } from '@/components/PanelStates';
 import { Button } from '@/components/ui/button';
@@ -28,6 +29,7 @@ import {
   serializeBoard,
   updateBoardFromSchematic,
 } from '@/lib/kicad/board';
+import { downloadBoardFiles } from '@/lib/kicad/download-board-files';
 import { bomFile } from '@/lib/kicad/manufacturing';
 import {
   compileNets,
@@ -58,6 +60,8 @@ import { useToolbarContributions } from '@/lib/toolbar';
 import { useTRPC } from '@/lib/trpc';
 
 type Tool = 'select' | 'wire' | 'label' | 'delete';
+const subEditorLabel = (mode: string) =>
+  mode === 'pcb' ? 'PCB' : mode === '3d' ? '3D' : mode[0]?.toUpperCase() + mode.slice(1);
 const GRID = 1.27;
 const snap = (value: number) => Math.round(value / GRID) * GRID;
 
@@ -71,7 +75,7 @@ export function KicadPanel() {
   const { data: session, isPending } = useSession();
   const [schematic, setSchematic] = useState<Schematic>(() => emptySchematic());
   const [board, setBoard] = useState<Board>(() => emptyBoard());
-  const [subEditor, setSubEditor] = useState<'schematic' | 'pcb' | '3d' | 'calculators'>('schematic');
+  const [subEditor, setSubEditor] = useState<'schematic' | 'pcb' | 'symbol' | '3d' | 'calculators'>('schematic');
   const [tool, setTool] = useState<Tool>('select');
   const [placing, setPlacing] = useState<SymbolDef | null>(null);
   const [selected, setSelected] = useState<string | null>(null);
@@ -148,13 +152,7 @@ export function KicadPanel() {
   }, [selected]);
 
   const exportFile = useCallback(() => {
-    const blob = new Blob([serializeSchematic(schematic)], { type: 'text/plain' });
-    const url = URL.createObjectURL(blob);
-    const anchor = document.createElement('a');
-    anchor.href = url;
-    anchor.download = 'schematic.kicad_sch';
-    anchor.click();
-    URL.revokeObjectURL(url);
+    downloadBoardFiles([{ filename: 'schematic.kicad_sch', content: serializeSchematic(schematic) }]);
   }, [schematic]);
 
   const importFile = useCallback(async (file: File) => {
@@ -516,7 +514,7 @@ export function KicadPanel() {
   return (
     <div className="flex h-full min-h-0 flex-col">
       <div className="flex shrink-0 gap-1 border-b p-1" role="tablist" aria-label="PCB sub-editors">
-        {(['schematic', 'pcb', '3d', 'calculators'] as const).map((mode) => (
+        {(['schematic', 'pcb', 'symbol', '3d', 'calculators'] as const).map((mode) => (
           <Button
             key={mode}
             size="sm"
@@ -525,7 +523,7 @@ export function KicadPanel() {
             variant={subEditor === mode ? 'default' : 'ghost'}
             onClick={() => setSubEditor(mode)}
           >
-            {mode === 'schematic' ? 'Schematic' : mode === 'pcb' ? 'PCB' : mode === '3d' ? '3D' : 'Calculators'}
+            {subEditorLabel(mode)}
           </Button>
         ))}
         <Button size="sm" variant="ghost" onClick={updatePcb}>
@@ -561,6 +559,8 @@ export function KicadPanel() {
             setSubEditor('schematic');
           }}
         />
+      ) : subEditor === 'symbol' ? (
+        <SymbolEditor />
       ) : subEditor === '3d' ? (
         <div className="min-h-0 flex-1">
           <Board3dView board={board} />
