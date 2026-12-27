@@ -5,11 +5,11 @@ import {
   applySpacingSet,
   COLOUR_SETS,
   DEFAULT_DOCUMENT_DESIGN,
+  DOCUMENT_THEMES,
   designCssVariables,
   designFromTheme,
   designStyleOverrides,
   designTypst,
-  DOCUMENT_THEMES,
   EFFECTS_SETS,
   FONT_PAIRS,
   normalizeDocumentDesign,
@@ -17,9 +17,9 @@ import {
   pageBackgroundCss,
   pageBorderCss,
   parseThmxXml,
-  saveThemeToLibrary,
   SPACING_SETS,
   STYLE_SETS,
+  saveThemeToLibrary,
   themeToThmxXml,
   WATERMARK_GALLERY,
 } from '../../src/lib/document/design';
@@ -203,7 +203,11 @@ describe('designTypst', () => {
     const design = normalizeDocumentDesign({
       ...DEFAULT_DOCUMENT_DESIGN,
       watermark: { ...DEFAULT_DOCUMENT_DESIGN.watermark, kind: 'text', text: 'DRAFT' },
-      pageBackground: { ...DEFAULT_DOCUMENT_DESIGN.pageBackground, kind: 'fill', colour: '#ffeecc' },
+      pageBackground: {
+        ...DEFAULT_DOCUMENT_DESIGN.pageBackground,
+        kind: 'fill',
+        colour: '#ffeecc',
+      },
       pageBorder: { ...DEFAULT_DOCUMENT_DESIGN.pageBorder, style: 'solid' },
     });
     const lines = designTypst(design, (text) => text).join('\n');

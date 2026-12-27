@@ -332,32 +332,32 @@
 
 ### Document Formatting
 
-- [ ] Themes gallery: built-in themes, browse custom theme (.thmx)
-- [ ] Save current theme
-- [ ] Theme colours: built-in sets, customize (text/background/accent/hyperlink)
-- [ ] Theme fonts: built-in sets, customize heading/body fonts
-- [ ] Theme effects sets
-- [ ] Style set gallery (§13) with live preview
-- [ ] Fonts gallery (heading/body pairs)
-- [ ] Colours gallery (palette sets)
-- [ ] Paragraph spacing sets (compact, open, relaxed, etc.)
-- [ ] Set as default (template defaults for new documents)
-- [ ] Reset to theme / template defaults
+- [x] Themes gallery: built-in themes, browse custom theme (.thmx) — 8 built-in themes with live previews + browse .thmx (OOXML zip/XML parse, sysClr/srgbClr) in Design bar; unit-tested round-trip 2026-12-27
+- [x] Save current theme — saved-theme library (localStorage) + Export .thmx (zip with theme/theme1.xml)
+- [x] Theme colours: built-in sets, customize (text/background/accent/hyperlink) — 10 colour sets + custom editor for text/background/accent1-6/hyperlink/followed (react-colorful)
+- [x] Theme fonts: built-in sets, customize heading/body fonts — 6 heading/body pairs + custom heading/body pickers
+- [x] Theme effects sets — none/subtle/moderate/intense heading shadow sets, editor + CSS var
+- [x] Style set gallery (§13) with live preview — 10 style sets (Default…Word 2013) with live preview; derived style overrides
+- [x] Fonts gallery (heading/body pairs) — heading/body pair gallery with previews
+- [x] Colours gallery (palette sets) — palette set gallery with previews
+- [x] Paragraph spacing sets (compact, open, relaxed, etc.) — No Paragraph Space/Compact/Tight/Open/Relaxed/Double; defaults + Normal override
+- [x] Set as default (template defaults for new documents) — template design stored locally; new untitled documents seed from it
+- [x] Reset to theme / template defaults — reset to stored template default or stock Office design
 
 ### Page Background
 
-- [ ] Watermark gallery (confidential, draft, urgent, etc.)
-- [ ] Custom watermark: picture (scale, washout) or text (font, size, colour, layout)
-- [ ] Remove watermark
-- [ ] Page colour (fill, gradient, texture, pattern, picture)
-- [ ] Page borders: style, colour, width, art, options (margin offset, apply to section/first page)
-- [ ] Page background shown in print / export option
+- [x] Watermark gallery (confidential, draft, urgent, etc.) — Confidential/Do Not Copy/Draft/Urgent/ASAP/Sample gallery
+- [x] Custom watermark: picture (scale, washout) or text (font, size, colour, layout) — text (font/size/colour/opacity/diagonal-horizontal) or picture (scale, washout); screen overlay + Typst text watermark (picture exports as state-held image, fill fallback)
+- [x] Remove watermark — remove action in watermark tab
+- [x] Page colour (fill, gradient, texture, pattern, picture) — fill/gradient/texture/pattern/picture page background, editor surface live; export fill/gradient (texture/pattern/picture export as fill colour)
+- [x] Page borders: style, colour, width, art, options (margin offset, apply to section/first page) — solid/double/dashed/dotted/art, colour/width/offset, apply all/first-page/section; Typst frame (first-page counter-gated, art = dotted frame + glyph row on screen)
+- [x] Page background shown in print / export option — printBackground toggle gates background/watermark/border in Typst export
 
 ### Design-adjacent
 
-- [ ] Header/footer design galleries (§3)
-- [ ] Cover page / table / list design galleries reuse theme
-- [ ] Document defaults: default font, paragraph spacing for document
+- [x] Header/footer design galleries (§3) — Design bar opens Header/Footer galleries (§3, already checked there)
+- [x] Cover page / table / list design galleries reuse theme — --doc-* CSS variables drive headings/links/table headers/blockquote; cover/table/list surfaces inherit theme colours/fonts
+- [x] Document defaults: default font, paragraph spacing for document — default font/size/spacing in design.defaults, synced to page setup + Normal override
 
 ## 6. Layout
 

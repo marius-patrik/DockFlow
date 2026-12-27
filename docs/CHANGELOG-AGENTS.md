@@ -3940,3 +3940,18 @@ Older entries: `docs/maintenance-log-archive.md`.
   states section; 6 new `image.*` auto-MCP, 329 image tools).
   Verified unit tests 9/9 new, verification probes 23/23, smoke
   slice-24 checks. Compound parity boxes stay unchecked (602 open).
+- 2026-12-27: Document parity §5 Design complete (20 boxes, 163 checked /
+  626 remain): `PageSetup.design` model + pure engine
+  `src/lib/document/design.ts` (8 themes, 10 colour sets, 6 font pairs,
+  effects/style/spacing sets, watermark + page background/border,
+  derived style overrides, .thmx OOXML XML round-trip, saved-theme
+  library, CSS variables, Typst clauses with print-background gating
+  and first-page border counter gate), Design bar with galleries/live
+  previews/custom colours+fonts/.thmx browse+export (jszip), editor
+  page background/watermark/border overlay + `--doc-*` variables,
+  set-as-default seeding new untitled documents, server
+  `document.design.*` auto-MCP, EN/CS/SK strings. Verified unit
+  14/14 + i18n parity, real Typst compile (gradient + diagonal
+  watermark + double first-page border). Partials: picture
+  watermark/background and texture/pattern export as fill colour
+  (image bytes stay in document state), art border exports dotted.
