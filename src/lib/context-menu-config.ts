@@ -59,7 +59,34 @@ export interface ContextMenuTargetConfig {
   groups?: Record<string, string> | undefined;
   groupOrder?: string[] | undefined;
   groupLabels?: Record<string, string> | undefined;
+  /** Ordered menu section ids; unlisted sections keep canonical order after. */
+  sections?: string[] | undefined;
+  /** Menu sections omitted for this scope (clipboard can never be hidden). */
+  hiddenSections?: string[] | undefined;
+  /** Sections rendered flat at root instead of as a submenu. */
+  rootSections?: string[] | undefined;
 }
+
+/** Named menu sections GlobalContextMenu assembles, in canonical order. */
+export const CONTEXT_MENU_SECTIONS = [
+  'edit-layout',
+  'target',
+  'send-to',
+  'provider-extras',
+  'primary',
+  'clipboard',
+  'find-in-files',
+  'shell-element',
+  'target-groups',
+  'contributions',
+  'panel',
+  'window',
+  'layout',
+  'view',
+  'app',
+] as const;
+
+export type ContextMenuSection = (typeof CONTEXT_MENU_SECTIONS)[number];
 
 export interface ContextMenuConfig {
   version: 1;
@@ -100,7 +127,7 @@ export const CONTEXT_MENU_SCOPES: { id: string; label: string }[] = [
   { id: 'search-result', label: 'Search result' },
   { id: 'chrome', label: 'Shell chrome' },
   { id: 'empty', label: 'Empty area' },
-  { id: 'clipboard', label: 'Clipboard submenu' },
+  { id: 'clipboard', label: 'Clipboard (root)' },
   { id: 'window', label: 'Window submenu' },
   { id: 'layout', label: 'Layout submenu' },
   { id: 'view', label: 'View submenu' },
@@ -200,6 +227,9 @@ function parseTargetConfig(raw: unknown): ContextMenuTargetConfig | null {
     groups: stringRecord(raw.groups),
     groupOrder: stringList(raw.groupOrder),
     groupLabels: stringRecord(raw.groupLabels),
+    sections: stringList(raw.sections),
+    hiddenSections: stringList(raw.hiddenSections),
+    rootSections: stringList(raw.rootSections),
   };
   return Object.values(config).some((value) => value !== undefined) ? config : null;
 }
@@ -242,6 +272,14 @@ export function parseContextMenuConfig(raw: unknown): ContextMenuConfig {
   return { version: 1, targets, customActions };
 }
 
+function unionLists(
+  a: string[] | undefined,
+  b: string[] | undefined,
+): string[] | undefined {
+  if (!a && !b) return undefined;
+  return [...new Set([...(a ?? []), ...(b ?? [])])];
+}
+
 /**
  * Merge two configs (theme-stack layering): `top` wins per target field;
  * custom actions merge by id, top wins. Used by profile layers.
@@ -260,6 +298,11 @@ export function mergeContextMenuConfigs(
       groups: { ...existing.groups, ...entry.groups },
       groupOrder: entry.groupOrder ?? existing.groupOrder,
       groupLabels: { ...existing.groupLabels, ...entry.groupLabels },
+      sections: entry.sections ?? existing.sections,
+      // Top layer wins outright (an explicit [] re-shows profile-hidden
+      // sections); union only applies between * and scope in one config.
+      hiddenSections: entry.hiddenSections ?? existing.hiddenSections,
+      rootSections: entry.rootSections ?? existing.rootSections,
     };
   }
   const byId = new Map(base.customActions.map((action) => [action.id, action]));
@@ -277,7 +320,31 @@ function scopeConfig(config: ContextMenuConfig, scope: string): ContextMenuTarge
     groups: { ...global.groups, ...own.groups },
     groupOrder: own.groupOrder ?? global.groupOrder,
     groupLabels: { ...global.groupLabels, ...own.groupLabels },
+    sections: own.sections ?? global.sections,
+    hiddenSections: unionLists(global.hiddenSections, own.hiddenSections),
+    rootSections: unionLists(global.rootSections, own.rootSections),
   };
+}
+
+/**
+ * Resolve the section layout for one scope: canonical order reordered by
+ * the config's `sections`, minus `hiddenSections`, each flagged root vs
+ * submenu. Clipboard is invariant (Patrik 2026-12-28): always present,
+ * always at root, in every profile — config cannot hide or demote it.
+ */
+export function resolveContextMenuSections(
+  scope: string,
+  config: ContextMenuConfig,
+  canonical: readonly string[],
+): { id: string; root: boolean }[] {
+  const own = scopeConfig(config, scope);
+  const hidden = new Set((own.hiddenSections ?? []).filter((id) => id !== 'clipboard'));
+  const root = new Set([...(own.rootSections ?? []), 'clipboard']);
+  const listed = (own.sections ?? []).filter((id) => canonical.includes(id));
+  const ordered = [...listed, ...canonical.filter((id) => !listed.includes(id))];
+  return ordered
+    .filter((id) => !hidden.has(id))
+    .map((id) => ({ id, root: root.has(id) }));
 }
 
 /**
