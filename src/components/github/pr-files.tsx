@@ -236,7 +236,6 @@ export function PrFiles({
       <div className="flex flex-wrap items-center gap-2 text-xs">
         <span
           className="inline-flex overflow-hidden rounded-md border border-border"
-          aria-label="Diff layout"
         >
           {(['unified', 'split'] as const).map((value) => (
             <button
