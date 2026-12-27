@@ -4648,7 +4648,7 @@ export default {
     layoutRestartPage: 'Restartovat na každé stránce',
     layoutRestartSection: 'Restartovat v každém oddílu',
     layoutSectionBreaksNote: 'Konce oddílů dělí dokument na oddíly.',
-    section: 'Oddíl',
+    sectionLabel: 'Oddíl',
     sectionBreak: {
       'next-page': 'Konec oddílu (Další stránka)',
       continuous: 'Konec oddílu (Nepřetržitý)',

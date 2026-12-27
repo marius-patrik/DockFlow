@@ -61,23 +61,6 @@ import {
   normalizeCoverProperties,
 } from '../lib/document/insert-pages';
 import {
-  applySubdocumentOp,
-  collectSections,
-  deleteSectionBreak,
-  insertSectionBreak,
-  normalizeSectionProperties,
-  normalizeSubdocuments,
-  parseSectPrXml,
-  patchSectionProperties,
-  resolvePageNumbering,
-  SECTION_CATALOGUE,
-  sectPrXml,
-  sectionTypstClause,
-  setLinkToPrevious,
-  setSectionStartType,
-} from '../lib/document/sections';
-import { DEFAULT_PAGE_SETUP } from '../lib/document-types';
-import {
   buildEmptyTable,
   buildQuickTable,
   buildTableBlock,
@@ -140,6 +123,22 @@ import {
   wordCountStats,
 } from '../lib/document/review';
 import {
+  applySubdocumentOp,
+  collectSections,
+  deleteSectionBreak,
+  insertSectionBreak,
+  normalizeSectionProperties,
+  normalizeSubdocuments,
+  parseSectPrXml,
+  patchSectionProperties,
+  resolvePageNumbering,
+  SECTION_CATALOGUE,
+  sectionTypstClause,
+  sectPrXml,
+  setLinkToPrevious,
+  setSectionStartType,
+} from '../lib/document/sections';
+import {
   ICON_CATALOGUE,
   normalizeDocumentShape,
   SHAPE_CATALOGUE,
@@ -184,6 +183,7 @@ import {
   visibleOutline,
   zoomFitPercent,
 } from '../lib/document/view';
+import { DEFAULT_PAGE_SETUP } from '../lib/document-types';
 import { assertWriteBaseCurrent } from './assert-write-base-current';
 import { jsonValueWithinBytes } from './bounded-json';
 import { preparePicture } from './document-picture';
@@ -966,9 +966,7 @@ export const documentRouter = t.router({
           op: z.enum(['insert', 'delete', 'start-type', 'link', 'patch']),
           breakIndex: z.number().int().min(0).max(1000).optional(),
           atBlock: z.number().int().min(0).max(100000).optional(),
-          startType: z
-            .enum(['next-page', 'continuous', 'even-page', 'odd-page'])
-            .optional(),
+          startType: z.enum(['next-page', 'continuous', 'even-page', 'odd-page']).optional(),
           linked: z.boolean().optional(),
           properties: z.unknown().optional(),
         }),
@@ -1007,10 +1005,7 @@ export const documentRouter = t.router({
       )
       .query(({ input }) => {
         const setup = { ...DEFAULT_PAGE_SETUP, ...((input.pageSetup as object) ?? {}) };
-        return resolvePageNumbering(
-          collectSections(input.doc, setup),
-          input.pagesPerSection,
-        );
+        return resolvePageNumbering(collectSections(input.doc, setup), input.pagesPerSection);
       }),
     sectPr: protectedProcedure
       .input(z.object({ xml: z.string().max(20000) }))
@@ -1041,10 +1036,7 @@ export const documentRouter = t.router({
         }),
       )
       .mutation(({ input }) => ({
-        subdocuments: applySubdocumentOp(
-          normalizeSubdocuments(input.list),
-          input.op as never,
-        ),
+        subdocuments: applySubdocumentOp(normalizeSubdocuments(input.list), input.op as never),
       })),
   }),
   /** Insert > Pages cover gallery (docs/plans/document-insert-pages.md). */

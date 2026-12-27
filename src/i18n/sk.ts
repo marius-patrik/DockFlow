@@ -4658,7 +4658,7 @@ export default {
     layoutRestartPage: 'Reštartovať na každej strane',
     layoutRestartSection: 'Reštartovať v každom oddiele',
     layoutSectionBreaksNote: 'Zlomy oddielov delia dokument na oddiely.',
-    section: 'Oddiel',
+    sectionLabel: 'Oddiel',
     sectionBreak: {
       'next-page': 'Zlom oddielu (Ďalšia strana)',
       continuous: 'Zlom oddielu (Priebežný)',

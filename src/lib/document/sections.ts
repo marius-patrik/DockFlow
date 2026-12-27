@@ -40,8 +40,7 @@ function oneOf<T extends string>(value: unknown, allowed: readonly T[]): T | und
 
 /** Junk-tolerant normalisation; unknown keys dropped, caps honoured. */
 export function normalizeSectionProperties(value: unknown): SectionProperties {
-  const raw =
-    value && typeof value === 'object' ? (value as Record<string, unknown>) : {};
+  const raw = value && typeof value === 'object' ? (value as Record<string, unknown>) : {};
   const out: SectionProperties = {};
   const paper = oneOf(raw.paper, PAPERS);
   if (paper) out.paper = paper;
@@ -65,12 +64,7 @@ export function normalizeSectionProperties(value: unknown): SectionProperties {
   if (raw.lineNumbers && typeof raw.lineNumbers === 'object') {
     out.lineNumbers = normalizeLineNumbers(raw.lineNumbers);
   }
-  const verticalAlign = oneOf(raw.verticalAlign, [
-    'top',
-    'center',
-    'justified',
-    'bottom',
-  ] as const);
+  const verticalAlign = oneOf(raw.verticalAlign, ['top', 'center', 'justified', 'bottom'] as const);
   if (verticalAlign) out.verticalAlign = verticalAlign;
   const headerDistanceCm = num(raw.headerDistanceCm, 0, 10);
   if (headerDistanceCm !== undefined) out.headerDistanceCm = headerDistanceCm;
@@ -85,10 +79,7 @@ export function normalizeSectionProperties(value: unknown): SectionProperties {
     'document-end',
   ] as const);
   if (footnotePlacement) out.footnotePlacement = footnotePlacement;
-  const endnotePlacement = oneOf(raw.endnotePlacement, [
-    'section-end',
-    'document-end',
-  ] as const);
+  const endnotePlacement = oneOf(raw.endnotePlacement, ['section-end', 'document-end'] as const);
   if (endnotePlacement) out.endnotePlacement = endnotePlacement;
   return out;
 }
@@ -111,6 +102,8 @@ export interface DocumentSection {
   effectiveSetup: PageSetup;
   /** Header/footer after Link-to-Previous resolution. */
   effectiveHeaderFooter: HeaderFooterConfig;
+  /** This section's own config (page numbering never inherits via link). */
+  ownHeaderFooter: HeaderFooterConfig;
   linkedToPrevious: boolean;
 }
 
@@ -153,7 +146,12 @@ export function collectSections(doc: unknown, baseSetup: PageSetup): DocumentSec
       properties.headerFooter ?? effectiveSetup.headerFooter,
       effectiveSetup,
     );
-    const linked = sections.length > 0 && own.linkToPrevious && previousHeaderFooter !== null;
+    // No stored config = Word's default Link to Previous; an explicit
+    // config links only when its flag says so. The final section's
+    // config is the document setup's, governed by its flag.
+    const hasOwnConfig = properties.headerFooter !== undefined || breakBlock === null;
+    const linked =
+      sections.length > 0 && previousHeaderFooter !== null && (!hasOwnConfig || own.linkToPrevious);
     const effectiveHeaderFooter = linked ? (previousHeaderFooter as HeaderFooterConfig) : own;
     sections.push({
       index: sections.length,
@@ -164,6 +162,7 @@ export function collectSections(doc: unknown, baseSetup: PageSetup): DocumentSec
       properties,
       effectiveSetup,
       effectiveHeaderFooter,
+      ownHeaderFooter: own,
       linkedToPrevious: linked,
     });
     previousHeaderFooter = effectiveHeaderFooter;
@@ -191,7 +190,10 @@ export function insertSectionBreak(
   const at = Math.min(content.length, Math.max(0, Math.round(atBlock) || 0));
   content.splice(at, 0, {
     type: 'sectionBreak',
-    attrs: { startType: normalizeStartType(startType), properties: normalizeSectionProperties(properties) },
+    attrs: {
+      startType: normalizeStartType(startType),
+      properties: normalizeSectionProperties(properties),
+    },
   });
   return withDoc(doc, content);
 }
@@ -316,7 +318,7 @@ export function resolvePageNumbering(
       if ((firstPhysical % 2 === 0) !== wantEven) fillerPages = 1;
     }
     physical += fillerPages;
-    const settings = section.effectiveHeaderFooter.pageNumber;
+    const settings = section.ownHeaderFooter.pageNumber;
     const restarted = settings.startAt !== null;
     const firstDisplayed = restarted ? (settings.startAt as number) : nextDisplayed;
     const lastDisplayed = pages > 0 ? firstDisplayed + pages - 1 : firstDisplayed;
@@ -342,9 +344,7 @@ export function sectionTypstClause(section: DocumentSection): string {
   const width = landscape ? paper.heightCm : paper.widthCm;
   const height = landscape ? paper.widthCm : paper.heightCm;
   const columns = normalizeColumns(setup.columns).count;
-  const lines = [
-    `#set page(width: ${width}cm, height: ${height}cm, margin: ${setup.marginCm}cm)`,
-  ];
+  const lines = [`#set page(width: ${width}cm, height: ${height}cm, margin: ${setup.marginCm}cm)`];
   if (columns > 1) lines.push(`#columns(${columns})`);
   if (section.index > 0) {
     if (section.startType === 'next-page') lines.push('#pagebreak()');
@@ -423,8 +423,7 @@ export function parseSectPrXml(xml: string): {
 } {
   const type = attr(xml, 'type', 'val');
   const startType =
-    (Object.entries(DOCX_TYPE).find(([, v]) => v === type)?.[0] as SectionStartType) ??
-    'next-page';
+    (Object.entries(DOCX_TYPE).find(([, v]) => v === type)?.[0] as SectionStartType) ?? 'next-page';
   const properties: SectionProperties = {};
   const pgW = Number(attr(xml, 'pgSz', 'w'));
   const pgH = Number(attr(xml, 'pgSz', 'h'));
@@ -433,9 +432,11 @@ export function parseSectPrXml(xml: string): {
     properties.orientation = orient === 'landscape' ? 'landscape' : 'portrait';
     const widthCm = (orient === 'landscape' ? pgH : pgW) / TWIPS_PER_CM;
     const heightCm = (orient === 'landscape' ? pgW : pgH) / TWIPS_PER_CM;
-    const known = (Object.entries(CONTRACT_PAPER_CM) as Array<
-      [PageSetup['paper'], { widthCm: number; heightCm: number }]
-    >).find(
+    const known = (
+      Object.entries(CONTRACT_PAPER_CM) as Array<
+        [PageSetup['paper'], { widthCm: number; heightCm: number }]
+      >
+    ).find(
       ([, size]) =>
         Math.abs(size.widthCm - widthCm) < 0.1 && Math.abs(size.heightCm - heightCm) < 0.1,
     );
@@ -487,8 +488,7 @@ export function normalizeSubdocuments(value: unknown): SubdocumentEntry[] {
     if (!entry || typeof entry !== 'object') continue;
     const raw = entry as Record<string, unknown>;
     const path = typeof raw.path === 'string' ? raw.path.slice(0, 500) : '';
-    const id =
-      typeof raw.id === 'string' && raw.id ? raw.id.slice(0, 64) : `sub-${out.length + 1}`;
+    const id = typeof raw.id === 'string' && raw.id ? raw.id.slice(0, 64) : `sub-${out.length + 1}`;
     if (!path || seen.has(id)) continue;
     seen.add(id);
     out.push({
@@ -534,7 +534,8 @@ export function applySubdocumentOp(
         entry.id === op.id
           ? {
               ...entry,
-              expanded: op.kind === 'expand' ? true : op.kind === 'collapse' ? false : entry.expanded,
+              expanded:
+                op.kind === 'expand' ? true : op.kind === 'collapse' ? false : entry.expanded,
               locked: op.kind === 'lock' ? true : op.kind === 'unlock' ? false : entry.locked,
             }
           : entry,
@@ -547,7 +548,10 @@ export function applySubdocumentOp(
       const first = merging[0] as SubdocumentEntry;
       const merged: SubdocumentEntry = {
         ...first,
-        title: merging.map((entry) => entry.title).join(' + ').slice(0, 200),
+        title: merging
+          .map((entry) => entry.title)
+          .join(' + ')
+          .slice(0, 200),
         locked: merging.some((entry) => entry.locked),
       };
       let placed = false;

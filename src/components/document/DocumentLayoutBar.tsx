@@ -158,8 +158,7 @@ export function DocumentLayoutBar({
 
   // Sections (§12): break insert + per-section start/link/numbering.
   const [sectionRevision, setSectionRevision] = useState(0);
-  const sections =
-    sectionRevision >= 0 ? collectSections(editor.getJSON(), pageSetup) : [];
+  const sections = sectionRevision >= 0 ? collectSections(editor.getJSON(), pageSetup) : [];
   const applyDoc = (doc: unknown) => {
     editor.commands.setContent(doc as never);
     setSectionRevision((value) => value + 1);
@@ -484,7 +483,7 @@ export function DocumentLayoutBar({
                 className="flex flex-wrap items-center gap-2 text-xs text-muted-foreground"
               >
                 <span>
-                  {t('document.section', 'Section')} {section.index + 1}
+                  {t('document.sectionLabel', 'Section')} {section.index + 1}
                 </span>
                 {section.index > 0
                   ? selectField(
@@ -512,7 +511,12 @@ export function DocumentLayoutBar({
                       (value) => {
                         if (section.breakBlock !== null) {
                           applyDoc(
-                            setLinkToPrevious(editor.getJSON(), pageSetup, section.index - 1, value),
+                            setLinkToPrevious(
+                              editor.getJSON(),
+                              pageSetup,
+                              section.index - 1,
+                              value,
+                            ),
                           );
                         } else {
                           const inherited = sections[section.index - 1]?.effectiveHeaderFooter;
@@ -539,9 +543,7 @@ export function DocumentLayoutBar({
                     size="sm"
                     variant="ghost"
                     className="h-6 px-2 text-xs"
-                    onClick={() =>
-                      applyDoc(deleteSectionBreak(editor.getJSON(), section.index))
-                    }
+                    onClick={() => applyDoc(deleteSectionBreak(editor.getJSON(), section.index))}
                   >
                     {t('document.sectionDeleteBreak', 'Delete break')}
                   </Button>

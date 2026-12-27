@@ -4706,7 +4706,7 @@ export const resources = {
         layoutRestartPage: 'Restart each page',
         layoutRestartSection: 'Restart each section',
         layoutSectionBreaksNote: 'Section breaks split the document into sections.',
-        section: 'Section',
+        sectionLabel: 'Section',
         sectionBreak: {
           'next-page': 'Section break (Next Page)',
           continuous: 'Section break (Continuous)',

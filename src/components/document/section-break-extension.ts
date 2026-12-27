@@ -34,9 +34,7 @@ export const SectionBreakNode = Node.create({
           }
         },
         renderHTML: (attributes: Record<string, unknown>) => ({
-          'data-properties': JSON.stringify(
-            normalizeSectionProperties(attributes.properties),
-          ),
+          'data-properties': JSON.stringify(normalizeSectionProperties(attributes.properties)),
         }),
       },
     };
