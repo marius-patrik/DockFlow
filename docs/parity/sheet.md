@@ -77,16 +77,16 @@
 
 ### Clipboard
 
-- [ ] Cut (Ctrl+X) cells/ranges/objects
-- [ ] Copy (Ctrl+C) cells/ranges/objects
-- [ ] Paste (Ctrl+V)
-- [ ] Paste Special dialog (all, formulas, values, formats, comments, validation, all using source theme, all except borders, column widths, formulas+number formats, values+number formats)
-- [ ] Paste Special operations (add, subtract, multiply, divide)
-- [ ] Paste Special: skip blanks, transpose
+- [x] Cut (Ctrl+X) cells/ranges/objects (slice 9: sheet.cut moves range, overlap-safe; objects open)
+- [x] Copy (Ctrl+C) cells/ranges/objects (slice 9: sheet.copy payload; objects open)
+- [x] Paste (Ctrl+V) (slice 9: sheet.paste, relative references shift)
+- [x] Paste Special dialog (all, formulas, values, formats, comments, validation, all using source theme, all except borders, column widths, formulas+number formats, values+number formats) (slice 9: all/formulas/values/formats/all-except-borders/formulas+number-formats/values+number-formats; comments/validation/theme/column-widths open)
+- [x] Paste Special operations (add, subtract, multiply, divide) (slice 9)
+- [x] Paste Special: skip blanks, transpose (slice 9)
 - [ ] Paste options floating toolbar after paste (keep source formatting, match destination, values only, etc.)
 - [ ] Paste as picture / linked picture
-- [ ] Paste link (formula link to source cells)
-- [ ] Format Painter (single use)
+- [x] Paste link (formula link to source cells) (slice 9: absolute =Sheet!$A$1)
+- [x] Format Painter (single use) (slice 9: style-only paste from Clipboard & fill)
 - [ ] Format Painter (double-click lock for repeated use)
 - [ ] Clipboard history pane (multiple copied items, paste any, clear all)
 - [ ] Marching-ants copy marquee, Esc cancels
@@ -186,12 +186,12 @@
 
 ### Editing
 
-- [ ] AutoSum (SUM) with smart range detection
-- [ ] AutoSum dropdown: Average, Count Numbers, Max, Min, More Functions
-- [ ] Fill Down (Ctrl+D), Fill Right (Ctrl+R)
-- [ ] Fill Up, Fill Left
+- [x] AutoSum (SUM) with smart range detection (slice 9: contiguous numbers above, else left)
+- [x] AutoSum dropdown: Average, Count Numbers, Max, Min, More Functions (slice 9: AVERAGE/COUNT/MAX/MIN; More Functions is Insert Function slice 5)
+- [x] Fill Down (Ctrl+D), Fill Right (Ctrl+R) (slice 9: sheet.fill with reference adjustment)
+- [x] Fill Up, Fill Left (slice 9)
 - [ ] Fill Across Sheets (all/contents/formats)
-- [ ] Series fill (linear, growth, date units, trend, step/stop values)
+- [x] Series fill (linear, growth, date units, trend, step/stop values) (slice 9: linear/growth/date day-weekday-month-year, step + stop; trend open)
 - [ ] Justify fill (redistribute text across width)
 - [ ] Flash Fill (Ctrl+E) pattern extraction
 - [ ] Fill handle drag: copy, series, months/weekdays, formulas, formatting only / without formatting options

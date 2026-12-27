@@ -9,6 +9,12 @@ export const WHATS_NEW: WhatsNewEntry[] = [
   {
     date: '2026-12-27',
     title:
+      'Sheet gains Clipboard & fill in its sidebar: copy, cut and paste ranges with Paste Special modes (values, formats, number formats, except borders, link), add/subtract/multiply/divide operations, skip blanks, transpose, format painter, fill in four directions, series fill, and AutoSum with smart range detection — all computed server-side',
+    surface: 'Sheet',
+  },
+  {
+    date: '2026-12-27',
+    title:
       'Sheet gains Sort & Filter in its sidebar: sort a range A to Z or Z to A with headers, filter rows by contains with clear, remove duplicate rows, and split text into columns by delimiter — all computed server-side',
     surface: 'Sheet',
   },

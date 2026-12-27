@@ -4105,3 +4105,11 @@ Older entries: `docs/maintenance-log-archive.md`.
   filter sidebar section, EN/CS/SK `sheet.data.*`; unit 13/13, smoke
   slice-8 checks; parity 35 -> 45 checked / 809 open. Stacked on
   slice 7.
+- 2026-12-27: Sheet slice 9 (Home Clipboard, Fill, AutoSum): pure
+  `src/lib/sheet-clipboard.ts` (copy payload, Paste Special modes +
+  operations + skip-blanks/transpose/link, relative-reference
+  shifting, cut, format painter, fill four directions, linear/
+  growth/date series, AutoSum smart range), `sheet.copy/paste/cut/
+  fill/series/autoSum` auto-MCP, Clipboard & fill sidebar section,
+  EN/CS/SK `sheet.clipboard.*`; unit 8/8, smoke slice-9 checks;
+  parity 45 -> 58 checked / 796 open. Stacked on slice 8.

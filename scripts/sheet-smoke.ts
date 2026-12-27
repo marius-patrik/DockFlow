@@ -309,3 +309,42 @@ assert(
   'slice8 text to columns',
 );
 console.log('sheet slice8 smoke: all ok');
+
+// Slice 9: Clipboard, Paste Special, Fill, Series, AutoSum.
+import {
+  autoSum,
+  copyCells,
+  cutCells,
+  fillRange,
+  pasteCells,
+  seriesFill,
+} from '../src/lib/sheet-clipboard';
+
+const wb9 = blankWorkbook('Slice9');
+const sheet9 = wb9.sheets[wb9.sheetOrder[0]];
+sheet9.cellData = {
+  '0': { '0': { v: 10, t: 2 }, '1': { v: 20, t: 2 } },
+  '1': { '0': { v: 30, t: 2, f: '=A1+B1' }, '1': { v: 'text', t: 1 } },
+};
+const payload9 = copyCells(wb9, { range: 'A1:B2' }).payload;
+const pasted9 = pasteCells(wb9, { payload: payload9, destination: 'D4' });
+assert(pasted9.pasted === 4, 'slice9 paste all');
+assert(
+  pasted9.workbook.sheets[pasted9.workbook.sheetOrder[0]].cellData['4']?.['3']?.f === '=D4+E4',
+  'slice9 paste shifts formulas',
+);
+assert(
+  pasteCells(wb9, { payload: payload9, destination: 'D1', mode: 'link' }).workbook.sheets[
+    wb9.sheetOrder[0]
+  ].cellData['0']?.['3']?.f === '=Sheet1!$A$1',
+  'slice9 paste link',
+);
+assert(cutCells(wb9, { range: 'A1:B2', destination: 'D1' }).moved === 4, 'slice9 cut');
+assert(fillRange(wb9, { range: 'A1:B3', direction: 'down' }).filled === 4, 'slice9 fill down');
+assert(
+  seriesFill(wb9, { range: 'A1:A4', type: 'linear', step: 5 }).workbook.sheets[wb9.sheetOrder[0]]
+    .cellData['3']?.['0']?.v === 25,
+  'slice9 series',
+);
+assert(autoSum(wb9, { target: 'A3' }).formula === '=SUM(A1:A2)', 'slice9 autoSum');
+console.log('sheet slice9 smoke: all ok');
