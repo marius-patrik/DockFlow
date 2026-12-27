@@ -240,14 +240,26 @@ parameter values. Every row must be a Dockflow parameter:
 - [ ] CSS defaults generated from the registry (gate above is the
   check; generation removes the duplicate), no unregistered `--*`
   consumed in shell CSS, no registered var unconsumed
-- [ ] Token aliases/deprecation path for renamed vars in saved
-  profiles (migration map)
+- [x] Token aliases/deprecation path for renamed vars in saved
+  profiles: `THEME_VAR_ALIASES` (`src/lib/theme-var-aliases.ts`) +
+  `migrateThemeVars` on read (saved overrides in
+  `parseThemeOverrides`, profile layers in stack merge; current name
+  wins, alias dropped, `var(--old)` references rewritten, storage
+  self-heals on next save). First renames landed:
+  `--window-control-{foreground,hover-background,size}` →
+  `--window-control-{glyph-foreground,button-hover-background,disc-size}`,
+  legacy registry/CSS/profile entries removed
 - [ ] Contrast pairs declared per token pair; editor warns below
   WCAG AA (see §K)
-- [ ] Colour format freedom: hex/oklch/lab/color-mix accepted
-  everywhere a colour var is consumed
+- [x] Colour format freedom: hex/rgb/hsl/oklch/oklab/lab/lch/
+  color()/color-mix() (srgb, srgb-linear, oklab, oklch interpolation,
+  premultiplied alpha, percentage normalisation) and the 148 named
+  colours all parse in `parseCssColor`, so canvas consumers (Monaco,
+  xterm, Mermaid) accept every format CSS does
 - [ ] Alpha is part of the colour value, never a separate opacity
-  hack in components
+  hack in components (colour values carry alpha through every format
+  above incl. color-mix; remaining separate opacities are state
+  opacities — glyph/disabled — not colour alpha)
 
 ## B. Layout regions & geometry
 
