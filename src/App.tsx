@@ -91,6 +91,7 @@ import {
   setLayoutSyncHandler,
   setSecondaryPanelLocation,
   setSecondarySidebarSide,
+  setSecondarySidebarVisible,
   setSecondarySidebarWidth,
   splitPanel,
   togglePinPanelById,
@@ -119,6 +120,7 @@ import { TRPCProvider, useTRPC, useTRPCClient } from '@/lib/trpc';
 import { stepUiScale } from '@/lib/ui-scale/step-ui-scale';
 import { registerVscodeCommandAliases } from '@/lib/vscode-command-aliases';
 import { useFileWatch } from '@/lib/watch';
+import { resolveSecondarySidebarDefaultVisibility } from '@/lib/workbench-options/resolve-secondary-sidebar-default-visibility';
 import type { AppRouter } from '@/server/trpc';
 import { type LayoutBlob, useAppStore } from '@/store/app-store';
 
@@ -347,6 +349,9 @@ function DockflowShell() {
   const secondarySidebarSide = useAppStore((state) => state.secondarySidebarSide);
   const secondarySidebarSideSetting = useSetting<string>('general.secondarySidebarSide');
   const secondarySidebarWidthSetting = useSetting<number>('general.secondarySidebarWidth');
+  const secondarySidebarDefaultVisibility = useSetting<string>(
+    'workbench.secondarySideBarDefaultVisibility',
+  );
   const zenMode = useAppStore((state) => state.zenMode);
   const centeredLayout = useSetting<boolean>('general.centeredLayout') === true;
   const centeredLayoutWidth = useSetting<number>('general.centeredLayoutWidth');
@@ -437,6 +442,20 @@ function DockflowShell() {
   // Secondary sidebar width setting applies live when open. First run
   // is skipped: a restored layout's dragged width wins over the
   // default until the user actually changes the setting.
+  // workbench.secondarySideBarDefaultVisibility: a default, not a
+  // lock — the restored layout wins on load (first value skipped,
+  // like the width setting below); changing it shows/hides now.
+  const defaultVisibilitySeen = useRef(false);
+  useEffect(() => {
+    if (!defaultVisibilitySeen.current) {
+      defaultVisibilitySeen.current = true;
+      return;
+    }
+    setSecondarySidebarVisible(
+      resolveSecondarySidebarDefaultVisibility(secondarySidebarDefaultVisibility) === 'visible',
+    );
+  }, [secondarySidebarDefaultVisibility]);
+
   const widthSettingSeen = useRef(false);
   useEffect(() => {
     if (!widthSettingSeen.current) {

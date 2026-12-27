@@ -802,6 +802,16 @@ export function toggleSecondarySidebar() {
 }
 
 /**
+ * Show/hide the secondary sidebar to a target state
+ * (workbench.secondarySideBarDefaultVisibility). No-op when already
+ * there; respects the enabled setting via toggleArea.
+ */
+export function setSecondarySidebarVisible(visible: boolean) {
+  if (useAppStore.getState().secondarySidebarOpen === visible) return;
+  toggleArea(sidebarArea);
+}
+
+/**
  * Close an edge area for good (its tab-bar X): every tab in it is
  * closed and the edge group collapses + hides, persisted as closed.
  * Dockview's group api.close() cannot do this — removeGroup early-
