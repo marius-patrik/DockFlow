@@ -70,6 +70,8 @@ export const lspWebSocketHandlers = {
     } catch {
       return;
     }
+    // Responses to host->editor requests (workspace/applyEdit).
+    if (!message.method && session.handleEditorResponse(message)) return;
     const reply = (result: unknown) =>
       ws.send(JSON.stringify({ jsonrpc: '2.0', id: message.id, result }));
     const replyError = (error: unknown) =>

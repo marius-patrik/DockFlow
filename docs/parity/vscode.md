@@ -187,7 +187,7 @@
 ## 9. Panel (bottom)
 
 - [ ] Panel tabs: Problems, Output, Debug Console, Terminal, Ports, plus extension panels — uppercase tab labels, active underline
-- [ ] Problems panel: grouped by file, severity icons, counts, filter input, click navigates, quick fix action
+- [ ] Problems panel: grouped by file, severity icons, counts, filter input, click navigates, quick fix action (panel shipped LSP slice 2; quick-fix action in panel remains)
 - [ ] Output panel: channel picker, log levels, word wrap, clear, lock scroll, open log file
 - [ ] Debug Console: REPL input, evaluated output, coloured types
 - [ ] Ports panel: forwarded ports list, visibility, open in browser, copy address

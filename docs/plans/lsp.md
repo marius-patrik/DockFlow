@@ -5,8 +5,11 @@ MonacoLspClient + `vscode-languageserver-protocol` types). Decision
 record: ADR-0031. Shipped: host/session/document registry,
 push+pull diagnostics, TypeScript `tsc --lsp`, editor client +
 definition opener, agent `lsp.*` read tools, `scripts/lsp-smoke.ts`.
-Slice 2 next: rename/code actions/formatting agent+editor polish,
-Problems panel, Settings → Language Servers, trust prompt.
+Slice 2 shipped 2026-12-27: agent rename/prepareRename/codeActions/
+applyCodeAction/format tools, applyEdit broker for editor-open buffers
+(through Monaco, undoable) + documentChanges resource operations,
+Problems panel. Slice 3 next: Settings → Language Servers, trust
+prompt, registry breadth/managed installs.
 
 ## Goal
 

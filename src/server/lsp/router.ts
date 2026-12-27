@@ -3,6 +3,7 @@ import { hostProcedure, t } from '../procedure';
 import { resolveWorkspacePath } from '../workspace-path';
 import { fileUriToPath, relativeToRoot } from './file-uri';
 import { languageServerStatuses, restartLanguageServer, sessionForPath } from './host';
+import { summariseWorkspaceEdit, type WorkspaceEditLike } from './workspace-edit';
 
 /**
  * lsp.* — language intelligence for agents, auto-projected as MCP
@@ -85,6 +86,50 @@ async function positionTool(
   const { session, workspaceRoot } = await sessionForPath(userId, relPath);
   const result = await session.positionRequest(method, relPath, input.line, input.character, extra);
   return { workspaceRoot, result };
+}
+
+interface CodeActionLike {
+  title: string;
+  kind?: string;
+  isPreferred?: boolean;
+  disabled?: { reason: string };
+  edit?: WorkspaceEditLike;
+  command?: { command: string; arguments?: unknown[] };
+}
+
+async function fetchCodeActions(
+  userId: string,
+  input: {
+    path: string;
+    range?: {
+      start: { line: number; character: number };
+      end: { line: number; character: number };
+    };
+    only?: string[];
+  },
+): Promise<CodeActionLike[]> {
+  const relPath = checkedPath(input.path);
+  const { session } = await sessionForPath(userId, relPath);
+  const doc = await session.openDocumentFromDisk(relPath, 'agent');
+  await session.refreshDiagnostics(doc);
+  const range = input.range ?? {
+    start: { line: 0, character: 0 },
+    end: { line: 0, character: 0 },
+  };
+  const result = await session.request<unknown>('textDocument/codeAction', {
+    textDocument: { uri: doc.uri },
+    range,
+    context: { diagnostics: session.cachedDiagnostics(doc.uri), only: input.only },
+  });
+  const list = Array.isArray(result) ? result : [];
+  // Bare Commands normalise to actions carrying the command.
+  return list.map((entry) => {
+    const item = entry as CodeActionLike & { command?: string; arguments?: unknown[] };
+    if (typeof item.command === 'string') {
+      return { title: item.title, command: { command: item.command, arguments: item.arguments } };
+    }
+    return item;
+  });
 }
 
 export const lspRouter = t.router({
@@ -222,4 +267,157 @@ export const lspRouter = t.router({
       }),
     };
   }),
+
+  prepareRename: hostProcedure.input(positionInput).query(async ({ ctx, input }) => {
+    const { result } = await positionTool(ctx.session.user.id, 'textDocument/prepareRename', input);
+    return result ?? { range: null };
+  }),
+
+  rename: hostProcedure
+    .input(
+      positionInput.extend({
+        newName: z.string().min(1).max(200),
+        apply: z.boolean().default(true),
+      }),
+    )
+    .mutation(async ({ ctx, input }) => {
+      const relPath = checkedPath(input.path);
+      const { session, workspaceRoot } = await sessionForPath(ctx.session.user.id, relPath);
+      const doc = await session.openDocumentFromDisk(relPath, 'agent');
+      const edit = await session.request<WorkspaceEditLike | null>('textDocument/rename', {
+        textDocument: { uri: doc.uri },
+        position: { line: input.line, character: input.character },
+        newName: input.newName,
+      });
+      const summary = summariseWorkspaceEdit(edit, (uri) => {
+        const abs = fileUriToPath(uri);
+        return abs ? (relativeToRoot(workspaceRoot, abs) ?? abs) : uri;
+      });
+      if (!input.apply || !edit) return { applied: false, ...summary };
+      const result = await session.applyWorkspaceEdit({
+        edit,
+        label: `Rename to ${input.newName}`,
+      });
+      return { ...result, ...summary };
+    }),
+
+  codeActions: hostProcedure
+    .input(
+      z.object({
+        path: pathInput,
+        range: z
+          .object({
+            start: z.object({ line: z.number().int().min(0), character: z.number().int().min(0) }),
+            end: z.object({ line: z.number().int().min(0), character: z.number().int().min(0) }),
+          })
+          .optional(),
+        only: z.array(z.string().max(100)).max(20).optional(),
+      }),
+    )
+    .query(async ({ ctx, input }) => {
+      const actions = await fetchCodeActions(ctx.session.user.id, input);
+      return {
+        total: actions.length,
+        actions: actions.slice(0, RESULT_CAP).map((action, index) => ({
+          index,
+          title: action.title,
+          kind: action.kind ?? undefined,
+          isPreferred: action.isPreferred ?? undefined,
+          disabled: action.disabled?.reason ?? undefined,
+        })),
+      };
+    }),
+
+  applyCodeAction: hostProcedure
+    .input(
+      z.object({
+        path: pathInput,
+        range: z
+          .object({
+            start: z.object({ line: z.number().int().min(0), character: z.number().int().min(0) }),
+            end: z.object({ line: z.number().int().min(0), character: z.number().int().min(0) }),
+          })
+          .optional(),
+        only: z.array(z.string().max(100)).max(20).optional(),
+        index: z.number().int().min(0).max(1000).optional(),
+        title: z.string().min(1).max(300).optional(),
+      }),
+    )
+    .mutation(async ({ ctx, input }) => {
+      const relPath = checkedPath(input.path);
+      const { session, workspaceRoot } = await sessionForPath(ctx.session.user.id, relPath);
+      const actions = await fetchCodeActions(ctx.session.user.id, input);
+      const action =
+        input.title !== undefined
+          ? actions.find((entry) => entry.title === input.title)
+          : actions[input.index ?? 0];
+      if (!action) return { applied: false, failureReason: 'Code action not found' };
+      let resolved = action;
+      if (!resolved.edit && !resolved.command) {
+        resolved = await session.request<CodeActionLike>('codeAction/resolve', action);
+      }
+      let applied = true;
+      let failureReason: string | undefined;
+      if (resolved.edit) {
+        const result = await session.applyWorkspaceEdit({
+          edit: resolved.edit,
+          label: resolved.title,
+        });
+        applied = result.applied;
+        failureReason = result.failureReason;
+      }
+      if (applied && resolved.command) {
+        await session.request('workspace/executeCommand', {
+          command: resolved.command.command,
+          arguments: resolved.command.arguments ?? [],
+        });
+      }
+      const summary = summariseWorkspaceEdit(resolved.edit, (uri) => {
+        const abs = fileUriToPath(uri);
+        return abs ? (relativeToRoot(workspaceRoot, abs) ?? abs) : uri;
+      });
+      return { applied, failureReason, title: resolved.title, kind: resolved.kind, ...summary };
+    }),
+
+  format: hostProcedure
+    .input(
+      z.object({
+        path: pathInput,
+        range: z
+          .object({
+            start: z.object({ line: z.number().int().min(0), character: z.number().int().min(0) }),
+            end: z.object({ line: z.number().int().min(0), character: z.number().int().min(0) }),
+          })
+          .optional(),
+        tabSize: z.number().int().min(1).max(16).default(2),
+        insertSpaces: z.boolean().default(true),
+        apply: z.boolean().default(true),
+      }),
+    )
+    .mutation(async ({ ctx, input }) => {
+      const relPath = checkedPath(input.path);
+      const { session, workspaceRoot } = await sessionForPath(ctx.session.user.id, relPath);
+      const doc = await session.openDocumentFromDisk(relPath, 'agent');
+      const options = { tabSize: input.tabSize, insertSpaces: input.insertSpaces };
+      const edits = input.range
+        ? await session.request<unknown>('textDocument/rangeFormatting', {
+            textDocument: { uri: doc.uri },
+            range: input.range,
+            options,
+          })
+        : await session.request<unknown>('textDocument/formatting', {
+            textDocument: { uri: doc.uri },
+            options,
+          });
+      const list = Array.isArray(edits) ? edits : [];
+      if (!input.apply || list.length === 0) {
+        return { applied: false, edits: list.length, path: relPath };
+      }
+      const result = await session.applyWorkspaceEdit({
+        edit: { changes: { [doc.uri]: list as never[] } },
+        label: `Format ${relPath}`,
+      });
+      void workspaceRoot;
+      return { ...result, edits: list.length, path: relPath };
+    }),
 });

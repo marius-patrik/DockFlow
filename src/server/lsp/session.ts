@@ -1,4 +1,4 @@
-import { readFile, writeFile } from 'node:fs/promises';
+import { mkdir, readFile, rename, rm, stat, writeFile } from 'node:fs/promises';
 import path from 'node:path';
 import type { Diagnostic, InitializeResult } from 'vscode-languageserver-protocol';
 import { buildTerminalEnv } from '../terminal-env';
@@ -8,6 +8,11 @@ import { documentKey, fileUriToPath, pathToFileUri, relativeToRoot } from './fil
 import { languageIdForPath } from './language-id-for-path';
 import type { LanguageServerDefinition } from './registry';
 import { type ResolvedServerCommand, resolveServerCommand } from './resolve-server-command';
+import {
+  compareEditsDescending,
+  type WorkspaceEditLike,
+  workspaceEditOperations,
+} from './workspace-edit';
 
 export interface OpenDocument {
   /** Canonical file:// URI (real case). */
@@ -48,6 +53,11 @@ export class LspSession {
   private diagnostics = new Map<string, Diagnostic[]>();
   private diagnosticResultIds = new Map<string, string>();
   private editors = new Set<EditorSink>();
+  private editorRequestCounter = 0;
+  private pendingEditorRequests = new Map<
+    string,
+    { resolve: (value: unknown) => void; reject: (error: Error) => void }
+  >();
   private idleTimer: ReturnType<typeof setTimeout> | undefined;
   private lastUsedAt = Date.now();
 
@@ -471,46 +481,178 @@ export class LspSession {
   // ---- applyEdit broker ---------------------------------------------------
 
   /**
-   * workspace/applyEdit: closed files edit on disk (path-checked);
-   * documents open in an editor are refused in slice 1 (the editor
-   * apply path lands with rename/code-actions in slice 2) so buffers
-   * never diverge silently.
+   * workspace/applyEdit broker (slice 2): `changes` and
+   * `documentChanges` (text edits + create/rename/delete). Documents
+   * open in an editor edit through that editor (Monaco model, undoable,
+   * dirty dot; didChange syncs the registry); closed files edit on
+   * disk. Every path is workspace-checked before anything applies.
    */
-  private async applyWorkspaceEdit(params: {
+  async applyWorkspaceEdit(params: {
     edit?: WorkspaceEditLike;
+    label?: string;
   }): Promise<{ applied: boolean; failureReason?: string }> {
-    const changes = params.edit?.changes ?? {};
-    for (const [uri, edits] of Object.entries(changes)) {
-      const abs = fileUriToPath(uri);
-      if (!abs) return { applied: false, failureReason: `Unsupported URI ${uri}` };
-      const relPath = relativeToRoot(this.workspaceRoot, abs);
-      if (!relPath || isEnvFile(relPath)) {
-        return { applied: false, failureReason: `Refused path ${relPath ?? uri}` };
-      }
-      const open = this.documents.get(documentKey(uri));
-      if (open && [...open.owners].some((owner) => owner.startsWith('editor:'))) {
-        return {
-          applied: false,
-          failureReason: `${relPath} is open in the editor; applyEdit lands in slice 2`,
-        };
-      }
-      await assertWorkspacePathAllowed(abs, { root: this.workspaceRoot });
-      let text = open?.text ?? (await readFile(abs, 'utf8'));
-      for (const edit of [...edits].sort(compareEditsDescending)) {
-        text = applyTextChange(text, { range: edit.range, text: edit.newText });
-      }
-      await writeFile(abs, text, 'utf8');
-      if (open) {
-        open.text = text;
-        open.version += 1;
-        this.connection?.notify('textDocument/didChange', {
-          textDocument: { uri: open.uri, version: open.version },
-          contentChanges: [{ text }],
-        });
-        void this.refreshDiagnostics(open);
+    const operations = workspaceEditOperations(params.edit);
+    // Validate every path first so a refused edit applies nothing.
+    for (const operation of operations) {
+      const uris =
+        operation.kind === 'rename' ? [operation.oldUri, operation.newUri] : [operation.uri];
+      for (const uri of uris) {
+        const abs = fileUriToPath(uri);
+        if (!abs) return { applied: false, failureReason: `Unsupported URI ${uri}` };
+        const relPath = relativeToRoot(this.workspaceRoot, abs);
+        if (!relPath || isEnvFile(relPath)) {
+          return { applied: false, failureReason: `Refused path ${relPath ?? uri}` };
+        }
+        await assertWorkspacePathAllowed(abs, { root: this.workspaceRoot });
       }
     }
+    const watched: { uri: string; type: number }[] = [];
+    for (const operation of operations) {
+      if (operation.kind === 'edit') {
+        const failure = await this.applyTextEdits(operation.uri, operation.edits, params);
+        if (failure) return { applied: false, failureReason: failure };
+      } else if (operation.kind === 'create') {
+        const abs = fileUriToPath(operation.uri) as string;
+        const exists = await stat(abs).then(
+          () => true,
+          () => false,
+        );
+        if (exists && !operation.overwrite) {
+          if (operation.ignoreIfExists) continue;
+          return { applied: false, failureReason: `File exists: ${operation.uri}` };
+        }
+        await mkdir(path.dirname(abs), { recursive: true });
+        await writeFile(abs, '', 'utf8');
+        watched.push({ uri: operation.uri, type: 1 });
+      } else if (operation.kind === 'rename') {
+        const oldAbs = fileUriToPath(operation.oldUri) as string;
+        const newAbs = fileUriToPath(operation.newUri) as string;
+        const exists = await stat(newAbs).then(
+          () => true,
+          () => false,
+        );
+        if (exists && !operation.overwrite) {
+          if (operation.ignoreIfExists) continue;
+          return { applied: false, failureReason: `File exists: ${operation.newUri}` };
+        }
+        await mkdir(path.dirname(newAbs), { recursive: true });
+        await rename(oldAbs, newAbs);
+        const open = this.documents.get(documentKey(operation.oldUri));
+        if (open) {
+          this.documents.delete(documentKey(operation.oldUri));
+          open.uri = operation.newUri;
+          open.relPath = relativeToRoot(this.workspaceRoot, newAbs) ?? open.relPath;
+          this.documents.set(documentKey(operation.newUri), open);
+          this.connection?.notify('textDocument/didClose', {
+            textDocument: { uri: operation.oldUri },
+          });
+          this.connection?.notify('textDocument/didOpen', {
+            textDocument: {
+              uri: open.uri,
+              languageId: open.languageId,
+              version: open.version,
+              text: open.text,
+            },
+          });
+        }
+        watched.push({ uri: operation.oldUri, type: 3 }, { uri: operation.newUri, type: 1 });
+      } else {
+        const abs = fileUriToPath(operation.uri) as string;
+        await rm(abs, {
+          recursive: operation.recursive ?? false,
+          force: operation.ignoreIfNotExists ?? false,
+        });
+        const open = this.documents.get(documentKey(operation.uri));
+        if (open) this.closeDocument(open.uri, [...open.owners][0] ?? 'agent');
+        watched.push({ uri: operation.uri, type: 3 });
+      }
+    }
+    if (watched.length > 0) {
+      this.connection?.notify('workspace/didChangeWatchedFiles', { changes: watched });
+    }
     return { applied: true };
+  }
+
+  private async applyTextEdits(
+    uri: string,
+    edits: { range: NonNullable<TextChangeLike['range']>; newText: string }[],
+    params: { edit?: WorkspaceEditLike; label?: string },
+  ): Promise<string | null> {
+    const abs = fileUriToPath(uri) as string;
+    const open = this.documents.get(documentKey(uri));
+    const editorOpen = open && [...open.owners].some((owner) => owner.startsWith('editor:'));
+    if (editorOpen && this.editors.size > 0) {
+      // One editor applies the whole edit (undoable in Monaco); its
+      // didChange syncs the registry. Failure applies nothing here.
+      const result = (await this.requestEditor('workspace/applyEdit', {
+        label: params.label,
+        edit: { changes: { [open.uri]: edits } },
+      }).catch((error: unknown) => ({
+        applied: false,
+        failureReason: error instanceof Error ? error.message : String(error),
+      }))) as { applied?: boolean; failureReason?: string } | null;
+      if (!result?.applied) return result?.failureReason ?? 'Editor refused the edit';
+      return null;
+    }
+    let text = open?.text ?? (await readFile(abs, 'utf8'));
+    for (const edit of [...edits].sort(compareEditsDescending)) {
+      text = applyTextChange(text, { range: edit.range, text: edit.newText });
+    }
+    await writeFile(abs, text, 'utf8');
+    if (open) {
+      open.text = text;
+      open.version += 1;
+      this.connection?.notify('textDocument/didChange', {
+        textDocument: { uri: open.uri, version: open.version },
+        contentChanges: [{ text }],
+      });
+      void this.refreshDiagnostics(open);
+    }
+    return null;
+  }
+
+  /** Server->editor request (applyEdit); resolved by the WS layer. */
+  private requestEditor(method: string, params: unknown): Promise<unknown> {
+    const editor = [...this.editors][0];
+    if (!editor) return Promise.reject(new Error('No editor attached'));
+    const id = `dockflow-editor-${++this.editorRequestCounter}`;
+    return new Promise((resolve, reject) => {
+      const timer = setTimeout(() => {
+        this.pendingEditorRequests.delete(id);
+        reject(new Error(`Editor did not answer ${method}`));
+      }, 10_000);
+      this.pendingEditorRequests.set(id, {
+        resolve: (value) => {
+          clearTimeout(timer);
+          resolve(value);
+        },
+        reject: (error) => {
+          clearTimeout(timer);
+          reject(error);
+        },
+      });
+      editor.send({ jsonrpc: '2.0', id, method, params });
+    });
+  }
+
+  /** WS layer forwards editor responses (id, no method) here. */
+  handleEditorResponse(message: {
+    id?: unknown;
+    result?: unknown;
+    error?: { message?: string };
+  }): boolean {
+    if (typeof message.id !== 'string') return false;
+    const pending = this.pendingEditorRequests.get(message.id);
+    if (!pending) return false;
+    this.pendingEditorRequests.delete(message.id);
+    if (message.error) pending.reject(new Error(message.error.message ?? 'Editor request failed'));
+    else pending.resolve(message.result ?? null);
+    return true;
+  }
+
+  /** Diagnostics cached for one document (code-action context). */
+  cachedDiagnostics(uri: string): Diagnostic[] {
+    return this.diagnostics.get(documentKey(uri)) ?? [];
   }
 
   // ---- editor attach ------------------------------------------------------
@@ -535,19 +677,6 @@ interface TextChangeLike {
     end: { line: number; character: number };
   };
   text: string;
-}
-
-interface WorkspaceEditLike {
-  changes?: Record<string, { range: NonNullable<TextChangeLike['range']>; newText: string }[]>;
-}
-
-function compareEditsDescending(
-  a: { range: NonNullable<TextChangeLike['range']> },
-  b: { range: NonNullable<TextChangeLike['range']> },
-): number {
-  return (
-    b.range.start.line - a.range.start.line || b.range.start.character - a.range.start.character
-  );
 }
 
 /** Apply one LSP content change to a text buffer. */

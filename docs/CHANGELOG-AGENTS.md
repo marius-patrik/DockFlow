@@ -726,3 +726,11 @@ Older entries: `docs/maintenance-log-archive.md`.
   `presentations.templates`/`createFromTemplate`), Save a Copy
   (`presentations.duplicate`), delete/reset slide, deck statistics
   (`presentations.statistics`); 4 parity boxes flipped, slide-smoke ok.
+- 2026-12-27: LSP slice 2 (plan `docs/plans/lsp.md`): agent
+  prepareRename/rename/codeActions/applyCodeAction/format tools
+  (auto-MCP), applyEdit broker now edits editor-open buffers through
+  Monaco (host->editor request over the LSP WebSocket, undoable) and
+  supports documentChanges create/rename/delete; Problems panel
+  (`problems`, grouped/filterable diagnostics, click navigates).
+  Smoke: rename across files + formatting + code actions vs real
+  tsc --lsp.
