@@ -158,7 +158,7 @@ check(
   'templates evaluate',
   SMART_PLAYLIST_TEMPLATES.every(
     (template) => evaluateSmartPlaylist(tracks, template.rules, now).length >= 0,
-  ) && SMART_PLAYLIST_TEMPLATES.length === 7,
+  ) && SMART_PLAYLIST_TEMPLATES.length === 9,
 );
 check(
   'parse rejects bad field',
