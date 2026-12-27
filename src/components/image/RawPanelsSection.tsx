@@ -19,7 +19,7 @@ export function RawPanelsSection({
   onDone,
 }: {
   doc: Doc;
-  activeLayer: string;
+  activeLayer: string | null;
   onDone: () => void;
 }) {
   const trpc = useTRPC();
@@ -34,7 +34,7 @@ export function RawPanelsSection({
     enabled: false,
   });
   const histogram = useQuery({
-    ...trpc.image.rawHistogram.queryOptions({ id: doc.id, layerId: activeLayer }),
+    ...trpc.image.rawHistogram.queryOptions({ id: doc.id, layerId: activeLayer ?? '' }),
     enabled: Boolean(activeLayer),
   });
   const develop = useMutation(trpc.image.rawDevelop.mutationOptions({ onSuccess: onDone }));
@@ -85,7 +85,7 @@ export function RawPanelsSection({
               probe &&
               develop.mutate({
                 id: doc.id,
-                layerId: activeLayer,
+                layerId: activeLayer ?? '',
                 settings: probe.settings as never,
                 masks: probe.masks as never,
                 asNewLayer: true,
