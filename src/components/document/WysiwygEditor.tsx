@@ -16,7 +16,6 @@ import {
   AlignLeftIcon,
   AlignRightIcon,
   BoldIcon,
-  ChevronDownIcon,
   ItalicIcon,
   LinkIcon,
   ListIcon,
@@ -51,6 +50,12 @@ import {
 import { type ReactNode, useCallback, useEffect, useRef, useState } from 'react';
 import { HexColorPicker } from 'react-colorful';
 import { useTranslation } from 'react-i18next';
+import {
+  DocumentFindBar,
+  type DocumentFindMode,
+  FindHighlightExtension,
+  findEditorMatches,
+} from '@/components/document/DocumentFindBar';
 import { HoverAnimatedIcon, toolbarAnimatedIcon } from '@/components/pdf/animated-icon';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -77,6 +82,7 @@ import {
   UNDERLINE_STYLES,
   type UnderlineStyle,
 } from '@/lib/document/character-format';
+import { DEFAULT_FIND_OPTIONS } from '@/lib/document/find-replace';
 import {
   BULLET_STYLES,
   BULLET_SYMBOLS,
@@ -759,29 +765,17 @@ const clampZoom = (value: number) =>
 
 function findInEditor(editor: Editor, query: string, fromSelectionEnd = true): boolean {
   if (!query) return false;
-  const needle = query.toLowerCase();
-  const { doc, selection } = editor.state;
-  const start = fromSelectionEnd ? selection.to : 0;
-  let found: { from: number; to: number } | null = null;
-  let first: { from: number; to: number } | null = null;
-  doc.descendants((node, pos) => {
-    if (found || !node.isText || !node.text) return !found;
-    const haystack = node.text.toLowerCase();
-    let at = haystack.indexOf(needle);
-    while (at !== -1) {
-      const range = { from: pos + at, to: pos + at + needle.length };
-      if (!first) first = range;
-      if (range.from >= start) {
-        found = range;
-        return false;
-      }
-      at = haystack.indexOf(needle, at + 1);
-    }
-    return true;
-  });
-  const target = found ?? first;
+  const matches = findEditorMatches(editor, query, DEFAULT_FIND_OPTIONS);
+  if (!matches.length) return false;
+  const start = fromSelectionEnd ? editor.state.selection.to : 0;
+  const target = matches.find((match) => match.from >= start) ?? matches[0];
   if (!target) return false;
-  editor.chain().focus().setTextSelection(target).scrollIntoView().run();
+  editor
+    .chain()
+    .focus()
+    .setTextSelection({ from: target.from, to: Math.max(target.from, target.to) })
+    .scrollIntoView()
+    .run();
   return true;
 }
 
@@ -796,10 +790,7 @@ export function WysiwygEditor({
   onCounts,
 }: Props) {
   const { t } = useTranslation();
-  const [findOpen, setFindOpen] = useState(false);
-  const [findQuery, setFindQuery] = useState('');
-  const [replaceQuery, setReplaceQuery] = useState('');
-  const [findMiss, setFindMiss] = useState(false);
+  const [findMode, setFindMode] = useState<DocumentFindMode | null>(null);
   const [linkOpen, setLinkOpen] = useState(false);
   const [showMarks, setShowMarks] = useState(false);
   const [sortHeaderRow, setSortHeaderRow] = useState(false);
@@ -868,6 +859,7 @@ export function WysiwygEditor({
       ParagraphFormatExtension,
       FormattingMarksExtension,
       StyleInstancesExtension,
+      FindHighlightExtension,
       ListFormatExtension,
       Image.configure({ allowBase64: true }),
       TableKit.configure({ table: { resizable: true } }),
@@ -943,49 +935,8 @@ export function WysiwygEditor({
   }, [editor]);
 
   useEffect(() => {
-    if (findSignal > 0) setFindOpen(true);
+    if (findSignal > 0) setFindMode('find');
   }, [findSignal]);
-
-  const runFind = useCallback(
-    (query: string) => {
-      if (!editor) return;
-      setFindMiss(query.trim() !== '' && !findInEditor(editor, query));
-    },
-    [editor],
-  );
-
-  const replaceOne = useCallback(() => {
-    if (!editor || !findQuery) return;
-    const { from, to } = editor.state.selection;
-    const selected = editor.state.doc.textBetween(from, to);
-    if (selected.toLowerCase() === findQuery.toLowerCase()) {
-      editor.chain().focus().insertContentAt({ from, to }, replaceQuery).run();
-    }
-    runFind(findQuery);
-  }, [editor, findQuery, replaceQuery, runFind]);
-
-  const replaceAll = useCallback(() => {
-    if (!editor || !findQuery) return;
-    const needle = findQuery.toLowerCase();
-    const ranges: Array<{ from: number; to: number }> = [];
-    editor.state.doc.descendants((node, pos) => {
-      if (!node.isText || !node.text) return true;
-      const haystack = node.text.toLowerCase();
-      let at = haystack.indexOf(needle);
-      while (at !== -1) {
-        ranges.push({ from: pos + at, to: pos + at + needle.length });
-        at = haystack.indexOf(needle, at + Math.max(1, needle.length));
-      }
-      return true;
-    });
-    // Replace back-to-front so earlier positions stay valid.
-    let chain = editor.chain().focus();
-    for (const range of [...ranges].reverse()) {
-      chain = chain.insertContentAt(range, replaceQuery);
-    }
-    chain.run();
-    setFindMiss(ranges.length === 0);
-  }, [editor, findQuery, replaceQuery]);
 
   const applyChangeCase = useCallback(
     (mode: ChangeCaseMode) => {
@@ -1037,6 +988,22 @@ export function WysiwygEditor({
       if ((event.ctrlKey || event.metaKey) && event.shiftKey && event.code === 'Digit8') {
         event.preventDefault();
         toggleShowMarks();
+        return;
+      }
+      // Word Ctrl+F / Ctrl+H / Ctrl+G open the find bar in that mode.
+      if ((event.ctrlKey || event.metaKey) && !event.shiftKey && !event.altKey) {
+        const mode =
+          event.code === 'KeyF'
+            ? 'find'
+            : event.code === 'KeyH'
+              ? 'replace'
+              : event.code === 'KeyG'
+                ? 'goto'
+                : null;
+        if (mode) {
+          event.preventDefault();
+          setFindMode(mode);
+        }
       }
     };
     dom.addEventListener('keydown', onKeyDown);
@@ -2799,63 +2766,13 @@ export function WysiwygEditor({
           </Button>
         </div>
       ) : null}
-      {findOpen ? (
-        <div className="flex h-9 shrink-0 items-center gap-1 border-b border-border bg-(--shell-background) px-2">
-          <Input
-            value={findQuery}
-            autoFocus
-            placeholder={t('document.findPlaceholder', 'Find…')}
-            className={`h-7 max-w-56 text-xs ${findMiss ? 'border-destructive' : ''}`}
-            onChange={(event) => {
-              setFindQuery(event.target.value);
-              setFindMiss(false);
-            }}
-            onKeyDown={(event) => {
-              if (event.key === 'Enter') runFind(findQuery);
-              if (event.key === 'Escape') setFindOpen(false);
-            }}
-          />
-          <Input
-            value={replaceQuery}
-            placeholder={t('document.replacePlaceholder', 'Replace with…')}
-            className="h-7 max-w-56 text-xs"
-            onChange={(event) => setReplaceQuery(event.target.value)}
-            onKeyDown={(event) => {
-              if (event.key === 'Enter') replaceOne();
-              if (event.key === 'Escape') setFindOpen(false);
-            }}
-          />
-          <Button
-            size="sm"
-            variant="ghost"
-            className="size-7 p-0"
-            aria-label={t('document.findNext', 'Find next')}
-            onClick={() => runFind(findQuery)}
-          >
-            <HoverAnimatedIcon icon={ChevronDownIcon} size={15} />
-          </Button>
-          <Button size="sm" variant="secondary" className="h-7 text-xs" onClick={replaceOne}>
-            {t('document.replace', 'Replace')}
-          </Button>
-          <Button size="sm" variant="secondary" className="h-7 text-xs" onClick={replaceAll}>
-            {t('document.replaceAll', 'Replace all')}
-          </Button>
-          {findMiss ? (
-            <span className="text-xs text-destructive">
-              {t('document.noResults', 'No results')}
-            </span>
-          ) : null}
-          <span className="flex-1" />
-          <Button
-            size="sm"
-            variant="ghost"
-            className="size-7 p-0"
-            aria-label={t('document.close', 'Close')}
-            onClick={() => setFindOpen(false)}
-          >
-            <HoverAnimatedIcon icon={XIcon} size={15} />
-          </Button>
-        </div>
+      {findMode && editor ? (
+        <DocumentFindBar
+          editor={editor}
+          mode={findMode}
+          onModeChange={setFindMode}
+          onClose={() => setFindMode(null)}
+        />
       ) : null}
       {toolBar === 'highlight' ? (
         <div className="flex shrink-0 flex-wrap items-start gap-3 border-b border-border bg-(--shell-background) px-2 py-2">

@@ -209,7 +209,7 @@
 .dockflow-doc-show-marks .tiptap h5::after,
 .dockflow-doc-show-marks .tiptap h6::after,
 .dockflow-doc-show-marks .tiptap li > p::after {
-  content: '¶';
+  content: "¶";
   color: var(--muted-foreground);
   opacity: 0.55;
   margin-left: 0.15em;
@@ -240,4 +240,15 @@
 .dockflow-doc-editor .tiptap .dockflow-doc-style-instance {
   background: color-mix(in srgb, var(--primary) 22%, transparent);
   border-radius: 2px;
+}
+
+/* Find results: every match tinted, the current one stronger. */
+.dockflow-doc-editor .tiptap .dockflow-doc-find-match {
+  background: color-mix(in srgb, var(--primary) 18%, transparent);
+  border-radius: 2px;
+}
+.dockflow-doc-editor .tiptap .dockflow-doc-find-current {
+  background: color-mix(in srgb, var(--primary) 45%, transparent);
+  border-radius: 2px;
+  outline: 1px solid var(--primary);
 }
