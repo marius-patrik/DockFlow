@@ -464,6 +464,23 @@ export const blenderRouter = t.router({
             mergeThreshold: z.number().finite().min(0).optional(),
           }),
           z.object({ type: z.literal('shadeSmooth'), smooth: z.boolean() }),
+          z.object({
+            type: z.literal('bevelEdges'),
+            edges: z
+              .array(z.tuple([z.number().int().min(0), z.number().int().min(0)]))
+              .min(1)
+              .max(100000),
+            width: z.number().finite().positive(),
+            segments: z.number().int().min(1).max(16).optional(),
+            profile: z.number().finite().min(0).max(1).optional(),
+            clampOverlap: z.boolean().optional(),
+          }),
+          z.object({
+            type: z.literal('loopCut'),
+            edge: z.tuple([z.number().int().min(0), z.number().int().min(0)]),
+            cuts: z.number().int().min(1).max(64).optional(),
+            factor: z.number().finite().min(0).max(1).optional(),
+          }),
         ]),
       }),
     )

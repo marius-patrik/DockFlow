@@ -44,6 +44,10 @@ export function BlenderPanel() {
   const [extrudeDistance, setExtrudeDistance] = useState(0.5);
   const [insetThickness, setInsetThickness] = useState(0.1);
   const [proportionalRadius, setProportionalRadius] = useState(0);
+  const [bevelWidth, setBevelWidth] = useState(0.1);
+  const [bevelSegments, setBevelSegments] = useState(2);
+  const [loopCuts, setLoopCuts] = useState(1);
+  const [loopFactor, setLoopFactor] = useState(0.5);
   const [rendererKind, setRendererKind] = useState<'webgpu' | 'webgl'>('webgpu');
   const [error, setError] = useState<string | null>(null);
   const fileRef = useRef<HTMLInputElement>(null);
@@ -151,6 +155,22 @@ export function BlenderPanel() {
       setEditSelection({ vertices: [], edges: [], faces: [] });
       return result;
     });
+  };
+
+  const selectedEdges = (): Array<[number, number]> =>
+    editSelection.edges
+      .map((key) => key.split('-').map(Number) as [number, number])
+      .filter(([a, b]) => Number.isInteger(a) && Number.isInteger(b));
+  const runBevel = () =>
+    runMeshOperator({
+      type: 'bevelEdges',
+      edges: selectedEdges(),
+      width: bevelWidth,
+      segments: bevelSegments,
+    });
+  const runLoopCut = () => {
+    const [edge] = selectedEdges();
+    if (edge) runMeshOperator({ type: 'loopCut', edge, cuts: loopCuts, factor: loopFactor });
   };
 
   const selectAllEdit = () => {
@@ -340,6 +360,18 @@ export function BlenderPanel() {
               }),
           },
           {
+            id: 'blender.mesh.bevel',
+            label: 'Bevel Edges (Ctrl+B)',
+            disabled: editSelection.edges.length === 0,
+            onSelect: runBevel,
+          },
+          {
+            id: 'blender.mesh.loopCut',
+            label: 'Loop Cut and Slide (Ctrl+R)',
+            disabled: editSelection.edges.length === 0,
+            onSelect: runLoopCut,
+          },
+          {
             id: 'blender.mesh.smooth',
             label: 'Smooth Vertices',
             onSelect: () =>
@@ -503,6 +535,20 @@ export function BlenderPanel() {
             faceIndices: editSelection.faces,
             thickness: insetThickness,
           });
+        } else if (
+          event.key.toLowerCase() === 'b' &&
+          (event.ctrlKey || event.metaKey) &&
+          editSelection.edges.length > 0
+        ) {
+          event.preventDefault();
+          runBevel();
+        } else if (
+          event.key.toLowerCase() === 'r' &&
+          (event.ctrlKey || event.metaKey) &&
+          editSelection.edges.length > 0
+        ) {
+          event.preventDefault();
+          runLoopCut();
         } else if (event.key.toLowerCase() === 'x' && editSelection.faces.length > 0) {
           runMeshOperator({ type: 'deleteFaces', faceIndices: editSelection.faces });
         }
@@ -743,6 +789,53 @@ export function BlenderPanel() {
                 onChange={(event) => setProportionalRadius(Number(event.target.value) || 0)}
               />
             </label>
+            <label className="block text-xs text-muted-foreground" htmlFor="bevel-width">
+              Bevel width (Ctrl+B, edge select)
+              <Input
+                id="bevel-width"
+                type="number"
+                step="0.05"
+                min="0"
+                value={bevelWidth}
+                onChange={(event) => setBevelWidth(Number(event.target.value) || 0)}
+              />
+            </label>
+            <label className="block text-xs text-muted-foreground" htmlFor="bevel-segments">
+              Bevel segments
+              <Input
+                id="bevel-segments"
+                type="number"
+                step="1"
+                min="1"
+                max="16"
+                value={bevelSegments}
+                onChange={(event) => setBevelSegments(Number(event.target.value) || 1)}
+              />
+            </label>
+            <label className="block text-xs text-muted-foreground" htmlFor="loop-cuts">
+              Loop cuts (Ctrl+R, edge select)
+              <Input
+                id="loop-cuts"
+                type="number"
+                step="1"
+                min="1"
+                max="64"
+                value={loopCuts}
+                onChange={(event) => setLoopCuts(Number(event.target.value) || 1)}
+              />
+            </label>
+            <label className="block text-xs text-muted-foreground" htmlFor="loop-factor">
+              Loop cut position (single cut, 0–1)
+              <Input
+                id="loop-factor"
+                type="number"
+                step="0.1"
+                min="0"
+                max="1"
+                value={loopFactor}
+                onChange={(event) => setLoopFactor(Number(event.target.value) || 0.5)}
+              />
+            </label>
             <div className="grid grid-cols-3 gap-1">
               {(['X', 'Y', 'Z'] as const).map((axis, axisIndex) => (
                 <Button
@@ -766,7 +859,7 @@ export function BlenderPanel() {
               ))}
             </div>
             <p className="text-xs text-muted-foreground">
-              Tab object/edit · 1/2/3 select mode · E extrude · I inset · X delete · A all ·
+              Tab object/edit · 1/2/3 select mode · E extrude · I inset · Ctrl+B bevel · Ctrl+R loop cut · X delete · A all ·
               Shift-click adds
             </p>
           </div>

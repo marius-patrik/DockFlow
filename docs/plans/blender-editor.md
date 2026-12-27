@@ -1,6 +1,12 @@
 # Plan + contract: Blender-parity 3D editor panel
 
-Status: slice 3 implemented 2026-12-27 (modifier stack: Array/Mirror/Subdivision Catmull-Clark+Simple/Solidify/Simple Deform/Triangulate/Smooth, add/reorder/duplicate/mute/apply, server evaluation + glTF export applied; constraint stack: Copy Location/Rotation/Scale/Transforms, Limit Location/Rotation/Scale, Damped Track, influence/axes/target, cycle-safe; panel stack UI; MCP tools auto-projected). Slice 2 implemented 2026-12-27 (Patrik picked three.js WebGPU +
+Status: slice 4 implemented 2026-12-27 (bevel edges Ctrl+B: width,
+segments, profile, clamp overlap, miter seams at adjacent edges,
+corner patches, manifold-verified on cube/cylinder/torus/sphere;
+loop cut and slide Ctrl+R: edge-ring walk across quads, cuts count,
+single-cut slide factor, open strips + closed loops; both server
+operators via blender.meshOperator, auto-MCP, Mesh menu + sidebar
+parameters). Slice 3 implemented 2026-12-27 (modifier stack: Array/Mirror/Subdivision Catmull-Clark+Simple/Solidify/Simple Deform/Triangulate/Smooth, add/reorder/duplicate/mute/apply, server evaluation + glTF export applied; constraint stack: Copy Location/Rotation/Scale/Transforms, Limit Location/Rotation/Scale, Damped Track, influence/axes/target, cycle-safe; panel stack UI; MCP tools auto-projected). Slice 2 implemented 2026-12-27 (Patrik picked three.js WebGPU +
 manifold-3d + Rapier + headless Cycles). Slice 1: panel + WebGPU
 viewport + object mode + glTF import/export + MCP tools. Slice 2 (mesh
 modelling, §6 item 2 core): editable mesh model on objects
@@ -14,9 +20,9 @@ panel (Tab, 1/2/3 vertex/edge/face select with screen-space + raycast
 picking, shift-add, overlay wireframe/vertices/selection, Mesh toolbar
 menu, operator parameters + statistics in the sidebar, E/I/X/A keys);
 edited meshes render in the viewport and export through glTF.
-Remaining slice-2 scope: bevel, loop cut, knife, proportional/mirror
-compose in modal tools, curves/text/metaballs (§5), multi-object
-editing. Parity checklist: `docs/parity/blender.md` (715 boxes,
+Remaining slice-2 scope: knife, bevel vertex mode + modal tools,
+loop-cut smoothness/even/flipped, proportional/mirror compose in
+modal tools, curves/text/metaballs (§5), multi-object editing. Parity checklist: `docs/parity/blender.md` (715 boxes,
 slice-1/2 items partial, none flipped until full parity behaviour
 verifies).
 
